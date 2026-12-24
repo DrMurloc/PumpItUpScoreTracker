@@ -9,6 +9,7 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
 {
     private const string BehindTheirKindOfYear = "dialog.sh-year";
     private const string BehindTheirType = "dialog.sh-type";
+    private const string SizeOfTheTitleOnTheCard = "document.querySelector('.card h2').style.fontSize";
 
     private Guid _companion;
     private string _recap = null!;
@@ -43,6 +44,22 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
         await ExpectSlide(slide);
     }
 
+    private Task GoToTheCardAndStopItAsItComesIn()
+    {
+        return Page.EvaluateAsync("""
+            () => new Promise(done => {
+                const card = document.querySelector('.card');
+                new MutationObserver((_, observer) => {
+                    if (!card.classList.contains('in')) return;
+                    observer.disconnect();
+                    card.getAnimations({ subtree: true }).forEach(animation => animation.pause());
+                    done();
+                }).observe(card, { attributeFilter: ['class'] });
+                document.querySelector('.deck').scrollTo({ top: card.offsetTop, behavior: 'instant' });
+            })
+            """);
+    }
+
     private async Task OpenThePageBehind(string slide)
     {
         await Page.Locator($".s.{slide} .door").ClickAsync();
@@ -62,7 +79,7 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
         await OpenOn(slide);
         await OpenThePageBehind(slide);
 
-        var covers = await Page.EvaluateAsync<bool>("""
+        await Page.WaitForFunctionAsync("""
             () => {
                 const { left, top, width, height } = document.querySelector('dialog').getBoundingClientRect();
                 return left === 0 && Math.abs(top) < 1 && width === innerWidth && Math.abs(height - innerHeight) < 1;
@@ -73,7 +90,6 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
         else if (closedBy == "Escape") await Page.Keyboard.PressAsync("Escape");
         else await Page.GoBackAsync();
 
-        Assert.True(covers, "the page behind the slide leaves something of the deck in sight");
         await Expect(Page.Locator("dialog")).ToHaveCountAsync(0);
         await ExpectSlide(slide);
         await Expect(Page).ToHaveURLAsync(Fixture.BaseUrl + _recap);
@@ -145,6 +161,36 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
             """);
         await Page.Keyboard.PressAsync("Escape");
         await ExpectSlide("year");
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-017")]
+    public async Task ASlideIsFittedBeforeItComesInHoweverSoonSomebodyGetsThere()
+    {
+        await OpenOn("card");
+        var gotThereLater = await Page.EvaluateAsync<string>(SizeOfTheTitleOnTheCard);
+
+        await Page.AddInitScriptAsync("window.requestIdleCallback = () => 0;");
+        await Page.GotoAsync(_recap);
+        await Page.WaitForFunctionAsync("document.querySelector('.life .at') !== null");
+        await Page.Keyboard.PressAsync("End");
+        await ExpectSlide("card");
+
+        Assert.Equal(gotThereLater, await Page.EvaluateAsync<string>(SizeOfTheTitleOnTheCard));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-017")]
+    public async Task UnfoldingWhileASlideComesInFitsItsTitleAsIfItHadBeenOpenedThatBig()
+    {
+        await OpenOn("card", 750, 740);
+        var openedAnew = await Page.EvaluateAsync<string>(SizeOfTheTitleOnTheCard);
+
+        await Open(_recap, 390, 844);
+        await GoToTheCardAndStopItAsItComesIn();
+        await Page.SetViewportSizeAsync(750, 740);
+
+        await Page.WaitForFunctionAsync($"size => {SizeOfTheTitleOnTheCard} === size", openedAnew);
     }
 
     [Fact]

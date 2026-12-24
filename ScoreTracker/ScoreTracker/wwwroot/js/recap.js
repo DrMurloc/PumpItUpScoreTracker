@@ -109,6 +109,7 @@ async function rest(slide) {
 }
 
 function land(slide) {
+    prepare(slide);
     at = slides.indexOf(slide);
     [...life.children].forEach((bar, i) => {
         bar.classList.toggle('on', i < at);
@@ -255,6 +256,7 @@ document.addEventListener('touchstart', () => {}, { passive: true });
 
 addEventListener('resize', async () => {
     turning++;
+    [slides[at], ...openSheets()].forEach(place => place.classList.remove('in'));
     openSheets().forEach(fit);
     ready.clear();
     prepare(slides[at]);

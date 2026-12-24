@@ -287,6 +287,7 @@ b.v{font-weight:inherit}
 .sh-year h3{font-size:2.6rem;line-height:1.06;margin-top:2.8rem}
 .sh-year .mates{display:flex;flex-wrap:wrap;gap:.9rem 1.8rem;margin-top:1.2rem;align-items:center;font-size:2.1rem;line-height:1.1}
 .sh-year .mates .mate{display:flex;align-items:center;gap:.9rem;min-height:4.4rem;max-width:100%}
+.sh-year .mates .mate>:last-child{min-width:0;overflow-wrap:anywhere}
 .sh-year .mates .face{width:4rem;height:4rem;font-size:2rem}
 .sh-year .mates .rest{color:var(--soft)}
 .sh-year ol{padding-top:7.4rem}
