@@ -122,11 +122,7 @@
     {
         _offersToForget = false;
         var outcome = await start();
-        if (outcome == ImportStartOutcome.Started)
-        {
-            _isFormOpen = false;
-            Import.DropTypedLogin();
-        }
+        if (outcome == ImportStartOutcome.Started) _isFormOpen = _isFormOpen && Import.HasTypedAnything;
         else if (_isFormOpen || outcome is ImportStartOutcome.InvalidCredentials or ImportStartOutcome.CredentialUnlockFailed) ShowForm("password");
     }
 

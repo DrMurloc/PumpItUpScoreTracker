@@ -79,6 +79,8 @@ public sealed class ScoreImport(
 
     public bool HasTypedLogin => !string.IsNullOrWhiteSpace(Username) && !string.IsNullOrWhiteSpace(Password);
 
+    public bool HasTypedAnything => Username.Length + Password.Length > 0;
+
     public string Result => Imported > 0 ? l["Imported {0} new scores", Imported] : l["No new scores found"];
 
     public string SessionAddress => $"/Player/{currentUser.User.Id}/Sessions";
@@ -128,7 +130,9 @@ public sealed class ScoreImport(
         if (!Begin()) return null;
         var (username, password) = (Username, Password);
         var outcome = await Start(new TypedCredentialSource(username, password));
-        if (outcome == ImportStartOutcome.Started && Remembers) await KeepWhileItRuns(username, password);
+        if (outcome != ImportStartOutcome.Started) return outcome;
+        if (Remembers) await KeepWhileItRuns(username, password);
+        if (_place == ImportPlace.Menu && (username, password) == (Username, Password)) DropTypedLogin();
         return outcome;
     }
 
@@ -180,16 +184,16 @@ public sealed class ScoreImport(
         await ForgetHere();
     }
 
-    public void DropTypedLogin()
-    {
-        Username = Password = "";
-        Remembers = false;
-    }
-
     public void StartOver()
     {
         DropTypedLogin();
         SayNothing();
+    }
+
+    private void DropTypedLogin()
+    {
+        Username = Password = "";
+        Remembers = false;
     }
 
     private bool Begin()

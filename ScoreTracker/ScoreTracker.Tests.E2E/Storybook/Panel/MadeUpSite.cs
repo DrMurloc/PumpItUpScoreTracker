@@ -97,6 +97,11 @@ public static class MadeUpSite
         return Hub.PublishAsync(UiTopics.User(WhoeverIsAsked.PlayerOne.Id), new ImportStatusUpdatedEvent(WhoeverIsAsked.PlayerOne.Id, status, saved.ToArray(), MixEnum.Phoenix2));
     }
 
+    public static Task ReportAFailureAsync(string error)
+    {
+        return Hub.PublishAsync(UiTopics.User(WhoeverIsAsked.PlayerOne.Id), new ImportStatusErrorEvent(WhoeverIsAsked.PlayerOne.Id, error, MixEnum.Phoenix2));
+    }
+
     private sealed class SettingsOfPlayerOne : IUiSettingsAccessor
     {
         private readonly Dictionary<string, string> _settings = new() { ["GameTag"] = "PLAYERONE" };

@@ -413,6 +413,26 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
     }
 
     [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    [Trait("Verifies", "MENUIMP-012")]
+    public async Task WhatIsTypedIsStillInItsBoxesOnceAnImportFromElsewhereHasFailed(Engine engine)
+    {
+        await OpenTheFormAsync(engine);
+        await TypeTheLoginAsync(ImportStartOutcome.Started);
+        await MadeUpSite.ReportAsync("Logging In");
+        await Expect(Import.GetByRole(AriaRole.Status)).ToContainTextAsync("Logging In");
+        await Expect(Username).ToBeHiddenAsync();
+
+        await MadeUpSite.ReportAFailureAsync("It failed.");
+
+        await Expect(Import.GetByRole(AriaRole.Alert)).ToHaveTextAsync("It failed.");
+        await ExpectTheLoginAsync(ImportStartOutcome.Started);
+        await Button.ClickAsync();
+        await ExpectSentAsync($"Started {Password}");
+    }
+
+    [Theory]
     [InlineData(Engine.Chrome, Desktop)]
     [InlineData(Engine.Safari, Desktop)]
     [InlineData(Engine.Chrome, Phone)]

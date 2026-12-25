@@ -71,6 +71,36 @@ public sealed class ScoreImportTests : ImportTestBase
     }
 
     [Theory]
+    [InlineData(ImportPlace.Menu, "")]
+    [InlineData(ImportPlace.Widget, "hunter2")]
+    [Trait("Verifies", "MENUIMP-009")]
+    public async Task OnceItIsTakenTheMenuLetsGoOfTheLoginThatWasSent(ImportPlace place, string left)
+    {
+        var import = WithTheLoginTyped(place);
+
+        await import.StartWithTypedLogin();
+
+        Assert.Equal(left, import.Password);
+    }
+
+    [Fact]
+    [Trait("Verifies", "MENUIMP-009")]
+    public async Task WhatIsTypedAfterThePressIsNeitherKeptNorDropped()
+    {
+        var import = WithTheLoginTyped(remembers: true);
+        var answer = GivenAnAnswerThatTakesItsTime();
+        var press = import.StartWithTypedLogin();
+
+        import.Password = "hunter3";
+        answer.SetResult(new ImportStartResult(ImportStartOutcome.Started));
+        await press;
+        await HearAnErrorAsync("It failed.");
+
+        Assert.Equal(("player", "hunter3"), (import.Username, import.Password));
+        Mediator.Verify(m => m.Send(It.Is<StoreImportCredentialCommand>(c => c.Password.Reveal() == "hunter2"), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
     [InlineData(ImportStartOutcome.InvalidCredentials)]
     [InlineData(ImportStartOutcome.AlreadyRunning)]
     [InlineData(ImportStartOutcome.CoolingDown)]

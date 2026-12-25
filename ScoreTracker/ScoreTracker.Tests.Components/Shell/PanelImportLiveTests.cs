@@ -150,6 +150,39 @@ public sealed class PanelImportLiveTests : ImportTestBase
         Assert.Empty(live.FindAll("input"));
     }
 
+    [Fact]
+    [Trait("Verifies", "MENUIMP-009")]
+    [Trait("Verifies", "MENUIMP-012")]
+    public async Task APasswordTypedAfterThePressOutlivesTheImportThatWasSentWithTheOldOne()
+    {
+        var answer = GivenAnAnswerThatTakesItsTime();
+        var live = await RenderTheFormAsync();
+        var press = live.FindAll("button").Last(button => Words(button) == "Import Scores").ClickAsync(new MouseEventArgs());
+        await Boxes(live)[1].ChangeAsync(new ChangeEventArgs { Value = "hunter3" });
+        answer.SetResult(new ImportStartResult(ImportStartOutcome.Started));
+        await press;
+        Assert.Equal("Starting import… You can leave this page.", Drawn(live));
+
+        await HearAnErrorAsync("PIUGame.com stopped responding, so this import couldn't finish.");
+
+        Assert.Equal("Import Scores | Close | Import Scores | PIUGame.com stopped responding, so this import couldn't finish.", Drawn(live));
+        Assert.Equal(["player", "hunter3"], Typed(live));
+    }
+
+    [Fact]
+    [Trait("Verifies", "MENUIMP-012")]
+    public async Task WhatIsTypedAndNotSentOutlivesAnImportFromElsewhere()
+    {
+        var live = await RenderTheFormAsync();
+        await HearAsync("Logging In");
+        Assert.Equal("Logging In You can leave this page.", Drawn(live));
+
+        await HearAnErrorAsync("It failed.");
+
+        Assert.Equal("Import Scores | Close | Import Scores | It failed.", Drawn(live));
+        Assert.Equal(["player", "hunter2"], Typed(live));
+    }
+
     [Theory]
     [InlineData(ImportStartOutcome.InvalidCredentials, "Invalid username or password.")]
     [InlineData(ImportStartOutcome.CoolingDown, "You can import again in 4 min.")]
