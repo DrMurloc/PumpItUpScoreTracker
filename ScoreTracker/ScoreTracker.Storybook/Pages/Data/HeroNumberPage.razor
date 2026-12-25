@@ -1,0 +1,71 @@
+<style>
+.pg-inks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr));gap:2rem 1.5rem}
+.pg-inks>div{display:grid;grid-row:span 2;grid-template-rows:subgrid;gap:.75rem;align-items:start}
+.pg-inks>div>p{margin:0;padding-top:.625rem;border-top:1px solid var(--line);font-size:.8125rem;line-height:1.45;color:var(--mix-ink-muted)}
+.pg-inks>div>p>b{display:block;font:600 1rem/1.3 var(--font-display);color:var(--mix-ink)}
+.pg-sizes{display:grid;grid-template-columns:7rem 10rem minmax(0,1fr);gap:1.5rem;align-items:end}
+@@container stage (max-width:32rem){.pg-sizes{grid-template-columns:minmax(0,1fr)}}
+.pg-rooms{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start}.pg-rooms>*{max-width:100%}
+.pg-pair .duo-stage{align-content:start}
+.pg-all{width:100%}
+</style>
+
+<Play />
+
+<Section Title="At the top of a page">
+    <p>In a <a href="/Components/PageHead">page head</a> it takes the place of the title. The small capitals above it are its name.</p>
+    <Example Of="typeof(Examples.HeroNumber.AtTheTop)" />
+</Section>
+
+<Section Title="When it changes">
+    <p>It counts once, from what it was, and only when it changes in front of you. A glow means a line was crossed: import twice.</p>
+    <Example Of="typeof(Examples.HeroNumber.WhenItChanges)" Narrow="true" Live="true" />
+</Section>
+
+<Section Title="Four inks">
+    <Example Of="typeof(Examples.HeroNumber.FourInks)" />
+</Section>
+
+<Section Title="Three sizes">
+    <p>28, 40 and 58: in a widget, in a panel, at the top of a page.</p>
+    <Example Of="typeof(Examples.HeroNumber.ThreeSizes)" />
+</Section>
+
+<Section Title="Tight places">
+    <p>It takes the largest size that fits, down to 22. No number is ever cut.</p>
+    <Example Of="typeof(Examples.HeroNumber.TightPlaces)" />
+</Section>
+
+<Section Title="Before there’s a number">
+    <States Min="190">
+        <State Label="Loading"><Panel><HeroNumber Load="Load.First" Label="PUMBILITY" Value="17,737.55" Ink="HeroInk.Gold" Note="@InTheWorld" /></Panel></State>
+        <State Label="Nothing yet"><Panel><HeroNumber Label="PUMBILITY" Value="@null" Note="Import scores to get yours" /></Panel></State>
+        <State Label="There"><Panel><HeroNumber Label="PUMBILITY" Value="17,738" Ink="HeroInk.Gold" Note="@InTheWorld" /></Panel></State>
+    </States>
+</Section>
+
+<Section Title="One a page">
+    <Duo Class="pg-pair">
+        <Do Title="One number, then its parts" Note="The rest are stat tiles, which you compare."><div class="piu-stack pg-all" data-gap="16"><HeroNumber Label="PUMBILITY" Value="17,737.55" Size="Size.Large" Ink="HeroInk.Gold" /><StatTiles Label="By type" Items="@([new("Singles", "17,650.95"), new("Doubles", "17,388.67")])" /></div></Do>
+        <Dont Title="Three that shout" Note="None of them is what the page is about."><div class="piu-stack pg-all" data-gap="16"><HeroNumber Label="PUMBILITY" Value="17,737.55" Size="Size.Large" Ink="HeroInk.Gold" /><HeroNumber Label="Singles" Value="17,650.95" Size="Size.Large" Ink="HeroInk.Gold" /><HeroNumber Label="Doubles" Value="17,388.67" Size="Size.Large" Ink="HeroInk.Gold" /></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private const int Place = 754;
+
+    private static readonly string InTheWorld = $"#{Place} in the world";
+
+    internal static readonly Playground Playground = new(typeof(HeroNumber),
+        new("Value") { Start = "17,737.55" }, new("Size", "small", "medium", "large") { Start = "large" }, new("Ink", "plain", "gold", "prism") { Start = "gold" },
+        new("Note") { Start = "true" }, new("Loading") { Start = "false" }, new("Width") { From = 110, To = 350, Start = "350" })
+    {
+        Sets = turned =>
+        [
+            ("Label", "PUMBILITY"), ("Note", turned.Is("Note") ? $"#{Place}, up 55 places since July" : null), ("Load", turned.Is("Loading") ? Load.First : Load.Ready)
+        ],
+        Around = (number, turned) => @<div style="width:@(turned["Width"])px;max-width:min(100%,calc(100vw - 4.25rem))">@number</div>
+    };
+
+    internal static readonly RenderFragment Picture = @<HeroNumber Label="PUMBILITY" Value="17,737.55" Size="Size.Large" Ink="HeroInk.Gold" />;
+}

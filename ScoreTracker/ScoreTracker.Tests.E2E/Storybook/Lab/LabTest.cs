@@ -49,7 +49,7 @@ public abstract class LabTest(StorybookFixture storybook) : IAsyncLifetime
         await Page.AddInitScriptAsync("addEventListener('popstate', () => setTimeout(() => window.wentBack?.()))");
         if (before != null) await before(Page);
         await Page.GotoAsync($"/Lab/{what}");
-        if (what == "Live") await Expect(Box("ticks")).Not.ToHaveTextAsync("0");
+        if (what is "Live" or "LiveLines") await Expect(Box("ticks")).Not.ToHaveTextAsync("0");
         Line.EachWay = TimeSpan.FromMilliseconds(75);
         Page.Request += (_, request) =>
         {
@@ -81,9 +81,9 @@ public abstract class LabTest(StorybookFixture storybook) : IAsyncLifetime
     protected Task ExpectClosedAsync(string id) => Expect(Page.Locator($"#{id}:modal")).ToHaveCountAsync(0);
 
     protected Task ExpectFocusAsync(string on) => Page.WaitForFunctionAsync(
-        "on => { const at = document.activeElement; return (at.id || at.getAttribute('aria-label') || at.textContent).trim().startsWith(on); }", on, new PageWaitForFunctionOptions { Timeout = 5_000 });
+        "on => { const at = document.activeElement; return (at.id || at.getAttribute('aria-label') || at.textContent).trim().startsWith(on); }", on);
 
-    protected Task ExpectStepAsync() => Page.WaitForFunctionAsync("history.state?.piuDialog !== undefined", null, new PageWaitForFunctionOptions { Timeout = 5_000 });
+    protected Task ExpectStepAsync() => Page.WaitForFunctionAsync("history.state?.piuDialog !== undefined");
 
     protected async Task ExpectOneBackToLeaveAsync()
     {

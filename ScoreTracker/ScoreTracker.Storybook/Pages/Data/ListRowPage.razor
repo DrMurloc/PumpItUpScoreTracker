@@ -1,0 +1,43 @@
+<style>
+.pg-wide{width:100%}
+</style>
+
+<Section Title="What you reached">
+    <Example Of="typeof(Examples.ListRow.Milestones)" Title="A Tag leads and says what kind of news it is. The end says from where to where." />
+</Section>
+
+<Section Title="Checks and jobs">
+    <Example Of="typeof(Examples.ListRow.Checks)" Title="A sign says how each check went. The one that failed says how to fix it." />
+</Section>
+
+<Section Title="Every state">
+    <States Min="280">
+        <State Label="At rest"><ul class="piu-list pg-wide"><ListRow Href="#" Title="Friday bracket" Note="5 charts, S20 to S23" /></ul></State>
+        <State Label="Under a mouse"><ul class="piu-list pg-wide"><ListRow data-force="hover" Href="#" Title="Friday bracket" Note="5 charts, S20 to S23" /></ul></State>
+        <State Label="Under a finger"><ul class="piu-list pg-wide"><ListRow data-force="active" Href="#" Title="Friday bracket" Note="5 charts, S20 to S23" /></ul></State>
+        <State Label="Reached by keyboard"><ul class="piu-list pg-wide"><ListRow data-force="focus" Href="#" Title="Friday bracket" Note="5 charts, S20 to S23" /></ul></State>
+        <State Label="Picked"><ul class="piu-list pg-wide"><ListRow OnClick="Nothing" Picked="true" Title="Friday bracket" Note="5 charts, S20 to S23" /></ul></State>
+        <State Label="Working" Note="It was pressed and hasn’t answered yet"><ul class="piu-list pg-wide"><ListRow OnClick="Nothing" Busy="true" Title="Friday bracket" Note="5 charts, S20 to S23" /></ul></State>
+        <State Label="Off" Note="It doesn’t count"><ul class="piu-list pg-wide"><ListRow Off="true" Title="Friday bracket" Note="Its charts left the game" /></ul></State>
+        <State Label="Coming"><ul class="piu-list pg-wide"><ListRow Load="Load.First" Title="" /></ul></State>
+    </States>
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.ListRow.Narrow)" Title="Narrow, the Tag is over the name." Phone="true" NoCode="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="The row is the button" Note="A Tag stands only where it tells one row from the others."><ul class="piu-list pg-wide"><ListRow Href="#" Title="Bay Area Pump" Note="42 members" TagWords="Creator" /><ListRow Href="#" Title="NorCal Pump" Note="31 members" /><ListRow Href="#" Title="Seoul Steps" Note="118 members" /></ul></Do>
+        <Dont Title="The same words in every row" Note="Three small targets where there could be three big ones."><ul class="piu-list pg-wide"><ListRow Title="Bay Area Pump" Note="42 members" TagWords="Public"><Actions><Button Size="Size.Small">Open</Button></Actions></ListRow><ListRow Title="NorCal Pump" Note="31 members" TagWords="Public"><Actions><Button Size="Size.Small">Open</Button></Actions></ListRow><ListRow Title="Seoul Steps" Note="118 members" TagWords="Public"><Actions><Button Size="Size.Small">Open</Button></Actions></ListRow></ul></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static void Nothing()
+    {
+    }
+
+    internal static readonly RenderFragment Picture = @<ul class="piu-list" style="width:300px"><ListRow Href="#" Title="Bay Area Pump" Note="42 members" TagWords="Creator" /><ListRow Href="#" Title="Seoul Steps" Note="118 members" /></ul>;
+}

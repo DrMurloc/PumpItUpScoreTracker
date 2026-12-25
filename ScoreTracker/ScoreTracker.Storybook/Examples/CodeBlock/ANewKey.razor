@@ -1,0 +1,11 @@
+<div class="pg-stack">
+    <CodeBlock Label="Your new key" Text="piu_example_not_a_key" Secret="true" Once="true" />
+    <CodeBlock Label="Your players" Text="@Request" />
+</div>
+
+@code {
+    private const string Request = """
+        curl "https://piuscores.arroweclip.se/api/v2/players" \
+          --header "Authorization: Bearer $PIU_KEY"
+        """;
+}

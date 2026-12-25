@@ -1,0 +1,11 @@
+<StatTiles Items="_rival" Label="You and TWISTR" />
+
+@code {
+    private readonly IReadOnlyList<StatItem> _rival =
+    [
+        new("Ahead on", "4") { Note = "of 1,187 shared", Tone = Tone.Good },
+        new("Singles level", "21.80") { Other = new("TWISTR", "26.84") },
+        new("Doubles level", "22.30") { Other = new("TWISTR", "27.05") },
+        new("Average grade", "S+") { Other = new("TWISTR", "SS") }
+    ];
+}

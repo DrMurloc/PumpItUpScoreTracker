@@ -1,6 +1,6 @@
 <div class="dont">
     <div class="duo-stage" lang="@Reader.Language">@ChildContent</div>
-    <p><b>@Title</b>@Note</p>
+    <p><b>@Title</b>@Note@Says</p>
 </div>
 
 @code {
@@ -9,8 +9,10 @@
     public string Title { get; set; } = "";
 
     [Parameter]
-    [EditorRequired]
-    public string Note { get; set; } = "";
+    public string? Note { get; set; }
+
+    [Parameter]
+    public RenderFragment? Says { get; set; }
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }

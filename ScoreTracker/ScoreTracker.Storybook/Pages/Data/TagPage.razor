@@ -1,0 +1,51 @@
+<style>
+.pg-side{display:grid;gap:1.25rem;min-width:0;width:100%;max-width:22rem;text-align:start}
+.pg-tones td:last-child{color:var(--mix-ink-muted)}
+@@media(max-width:600px){.pg-tones :is(th,td):nth-child(4){display:none}}
+.pg-tiers{display:flex;flex-wrap:wrap;gap:.375rem}dd>.pg-tiers{margin-top:.1875rem}
+.pg-wide{width:100%;text-align:start}
+.pg-loud{display:inline-flex;align-items:center;height:1.5rem;padding:0 .5rem;border-radius:99px;background:var(--danger);color:var(--mix-bg);font:500 .8125rem/1 var(--font-body)}
+</style>
+
+<Play />
+
+<Section Title="Five tones and Live">
+    <p>The words say it. The color only helps you find it.</p>
+    <table class="map pg-tones">
+        <thead><tr><th>Tag</th><th>Tone</th><th>What it says</th><th>Also</th></tr></thead>
+        <tbody>
+        <tr><td><Tag Words="Draft" /></td><td>Plain</td><td>What something is. The default.</td><td>Private, Rest</td></tr>
+        <tr><td><Tag Words="New" Tone="Tone.Info" /></td><td>Info</td><td>News.</td><td>New season</td></tr>
+        <tr><td><Tag Words="Passed" Tone="Tone.Good" /></td><td>Good</td><td>Done, on or fine.</td><td>Connected</td></tr>
+        <tr><td><Tag Words="Ends soon" Tone="Tone.Caution" /></td><td>Caution</td><td>It asks something of you, and there’s time.</td><td>Not connected</td></tr>
+        <tr><td><Tag Words="Banned" Tone="Tone.Danger" /></td><td>Danger</td><td>Stopped or broken.</td><td>Expired, Failed</td></tr>
+        <tr><td><Tag Words="Live" Live="true" /></td><td>Good</td><td>Happening now. Only this one is round and moves.</td><td>On the board</td></tr>
+        </tbody>
+    </table>
+</Section>
+
+<Section Title="A tier’s own color">
+    <Example Of="typeof(Examples.Tag.Lifted)" Title="A dark color is lifted until you can read it." />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Outlined" Note="You see one thing to press."><ul class="piu-list pg-wide" aria-label="Members"><ListRow Title="HOLDTIGHT" TagWords="Banned" Tone="Tone.Danger"><Actions><Button Size="Size.Small">Unban</Button></Actions></ListRow></ul></Do>
+        <Dont Title="Filled" Note="It looks like a button, and does nothing."><ul class="piu-list pg-wide" aria-label="Members"><ListRow Title="HOLDTIGHT"><End><span class="pg-loud">Banned</span></End><Actions><Button Size="Size.Small">Unban</Button></Actions></ListRow></ul></Dont>
+    </Duo>
+    <Duo>
+        <Do Title="One or two that matter" Note="The rest is a line of words."><ul class="piu-list pg-wide" aria-label="Events"><ListRow Title="Friday Bracket" Note="Invite only, 7 players" Href="#"><End><Tag Words="Ends soon" Tone="Tone.Caution" /></End></ListRow></ul></Do>
+        <Dont Title="Everything in a box" Note="Four colors, and none of them stands out."><ul class="piu-list pg-wide" aria-label="Events"><ListRow Title="Friday Bracket" Href="#"><End><span class="pg-tiers"><Tag Words="Ends soon" Tone="Tone.Caution" /><Tag Words="Invite only" Tone="Tone.Info" /><Tag Words="7 players" /><Tag Words="Joined" Tone="Tone.Good" /></span></End></ListRow></ul></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly Playground Playground = new(typeof(Tag),
+        new("Words") { Start = "Ends soon" }, new("Tone", "plain", "info", "good", "caution", "danger") { Start = "caution" },
+        new("Icon", "none", "done", "private", "timer"), new("Live"))
+    {
+        Around = (tag, _) => @<div class="pg-side"><SectionHead Title="Weekly Charts" Note="36 charts, until Monday">@tag</SectionHead><ul class="piu-list" aria-label="Events"><ListRow Title="Friday Bracket" Note="Invite only, 7 players" Href="#"><End>@tag</End></ListRow></ul></div>
+    };
+
+    internal static readonly RenderFragment Picture = @<div style="display:grid;gap:14px;width:280px"><div style="display:flex;align-items:center;gap:8px"><b class="piu-h2">Weekly Charts</b><Tag Words="Live" Live="true" /></div><div style="display:flex;gap:6px"><Tag Words="Draft" /><Tag Words="New" Tone="Tone.Info" /><Tag Words="Ends soon" Tone="Tone.Caution" /><Tag Words="Banned" Tone="Tone.Danger" /></div></div>;
+}

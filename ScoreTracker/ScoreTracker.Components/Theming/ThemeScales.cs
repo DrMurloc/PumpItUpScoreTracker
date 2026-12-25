@@ -70,6 +70,20 @@ public static class ThemeScales
         _ => "var(--diff-unrecorded)"
     };
 
+    internal static string? TierColorOf(TierColor tier) => tier switch
+    {
+        TierColor.None => null,
+        TierColor.Highest => CssVar(RarityBand.Prism),
+        TierColor.VeryHigh => CssVar(RarityBand.Sapphire),
+        TierColor.High => CssVar(RarityBand.Gold),
+        TierColor.Average => CssVar(RarityBand.Emerald),
+        TierColor.Low => CssVar(RarityBand.Silver),
+        TierColor.VeryLow or TierColor.Lowest => CssVar(RarityBand.Common),
+        _ => Enum.TryParse<TierListCategory>(tier.ToString(), out var difficulty)
+            ? DifficultyColor(difficulty)
+            : $"var(--grade-{tier.ToString().ToLowerInvariant()})"
+    };
+
     public static string PlateColor(PhoenixPlate? plate) =>
         plate == null
             ? "var(--plate-none)"

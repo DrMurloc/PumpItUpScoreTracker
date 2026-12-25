@@ -1,0 +1,11 @@
+<Panel Title="Iolite Sky" Note="D21 on Phoenix 2">
+    <FactRows PerLine="2" Items="_facts" />
+</Panel>
+
+@code {
+    private readonly IReadOnlyList<Fact> _facts =
+    [
+        new("Notes per second", "7.2"), new("Pass rate", "62% of 215") { Help = "Of everyone with a score on it here, public or not." },
+        new("Debut", "Phoenix, 4 Jul 2023"), new("Added in Phoenix 2", "9 Jul 2026"), new("Channel", "Original") { Href = "#" }, new("Length", "2:01")
+    ];
+}

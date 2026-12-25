@@ -1,0 +1,36 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@attribute [Says("One to three words that say what something is. It’s text, so nothing to press, and nothing to reach with the keyboard.")]
+
+<span @attributes="More" class="piu-tag" data-tone="@(Live && Tone == Tone.Plain ? Tone.Good.Sign() : Tone.Sign())" data-live="@Live.When()" data-tier="@((_color != null).When())"
+      style="@(_color == null ? null : $"--tier:{_color}")">@if (Live) {<i class="dot" aria-hidden="true"></i>} else if (Icon is { } icon) {@IconArt.Draw(icon)}@Words</span>
+
+@code {
+    private string? _color;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("One to three words. They stay on one line")]
+    public string Words { get; set; } = "";
+
+    [Parameter]
+    [Says("Plain, Info, Good, Caution or Danger. With Live, Good")]
+    public Tone Tone { get; set; }
+
+    [Parameter]
+    [Says("Before the words. Rarely: the words have to be enough")]
+    public IconName? Icon { get; set; }
+
+    [Parameter]
+    [Says("Happening now: round, with a slow dot")]
+    public bool Live { get; set; }
+
+    [Parameter]
+    [Says("A tier, a difficulty or a grade, for its color. Then Tone does nothing")]
+    public TierColor Tier { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected override void OnParametersSet() => _color = ThemeScales.TierColorOf(Tier);
+}

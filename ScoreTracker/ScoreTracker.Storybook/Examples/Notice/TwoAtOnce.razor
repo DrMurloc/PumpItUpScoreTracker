@@ -1,0 +1,23 @@
+<div class="pg-stack">
+    <Notice Tone="Tone.Danger" Title="PIU Scores restarted while your last import was running.">
+        <ChildContent>Everything it saved is already in — but anything it hadn’t reached yet is still missing. Importing again picks up whatever didn’t land.</ChildContent>
+        <Actions><Button Size="Size.Small" Icon="IconName.Refresh">Import again</Button></Actions>
+    </Notice>
+    @if (_asks)
+    {
+        <Notice Title="An account with game tag KELLERKIND already exists, is that you?">
+            <Actions>
+                <Button Size="Size.Small">Review and merge</Button>
+                <Button Size="Size.Small" Kind="Kind.Quiet" OnClick="() => _asks = false">Not mine</Button>
+            </Actions>
+        </Notice>
+    }
+    else
+    {
+        <div class="pg-gone"><Button Size="Size.Small" Kind="Kind.Quiet" Icon="IconName.Restart" OnClick="() => _asks = true">Ask me again</Button></div>
+    }
+</div>
+
+@code {
+    private bool _asks = true;
+}

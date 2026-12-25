@@ -1,0 +1,38 @@
+<div class="pg-stack">
+    <CodeBlock Label="What your tool receives" Text="@Payload" Lines="10" />
+    <CodeBlock Label="The same, as it arrives" Text="@AsItArrives" />
+</div>
+
+@code {
+    private const string Payload = """
+        {
+          "deliveryId": "0d9b6c1e-5f27-4a83-b1c4-2e7a90d3f658",
+          "schemaVersion": 1,
+          "sentAt": "2026-10-21T19:42:08+00:00",
+          "test": false,
+          "player": {
+            "mix": "Phoenix2",
+            "scoringModel": "phoenix",
+            "userId": "b07d44e1-6c1e-4a57-9d02-5b8e07c4a913",
+            "username": "NIGHTJAR",
+            "gameTag": "NIGHTJAR"
+          },
+          "sessionId": "e4a1c07b-2f3d-4b69-8c15-90d7b6e2a5f4",
+          "changes": [
+            {
+              "chartId": "3f9c21ab-77d0-4be2-9a15-c40e6d8b1f27",
+              "isNewPass": false,
+              "oldScore": 968597,
+              "newScore": 971066,
+              "oldLetterGrade": null,
+              "newLetterGrade": null,
+              "plate": "MarvelousGame",
+              "isBroken": false
+            }
+          ],
+          "next": null
+        }
+        """;
+
+    private static readonly string AsItArrives = string.Concat(Payload.Split('\n').Select(line => line.Trim())).Replace("\": ", "\":");
+}

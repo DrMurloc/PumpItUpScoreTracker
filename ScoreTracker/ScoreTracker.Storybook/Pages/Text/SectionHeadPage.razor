@@ -1,0 +1,45 @@
+<style>
+.pg-in{display:grid;align-content:center;min-height:178px;width:100%}
+.pg-rule{margin:0;max-width:62ch;font-size:var(--type-body);line-height:1.5}
+.pg-heads>div>.duo-stage{place-items:start stretch;min-height:6.5rem}
+</style>
+
+<Play />
+
+<Section Title="Numbered">
+    <Example Of="typeof(Examples.SectionHead.Numbered)" Title="The parts of something to read, in order." />
+</Section>
+
+<Section Title="Tight places">
+    <Example Of="typeof(Examples.SectionHead.TightPlaces)" Title="The link goes under the title, never into it." Phone="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo Class="pg-heads">
+        <Do Title="The note is the answer" Note="It’s worth reading before the board."><SectionHead Title="Your peers" Note="You’re #11 of 94" /></Do>
+        <Dont Title="Not what the section is" Note="The title says that, and a ? explains it."><SectionHead Title="Your peers" Note="How you compare with players near your level" /></Dont>
+    </Duo>
+    <Duo Class="pg-heads">
+        <Do Title="Say that it’s empty" Note="And how the first one gets there."><div class="piu-stack" data-gap="8"><SectionHead Title="To Do" Count="0" /><p class="piu-text" data-tone="muted">The bookmark on a chart puts it here.</p></div></Do>
+        <Dont Title="No heading over nothing" Note="It looks like something didn’t load."><SectionHead Title="To Do" /></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private const string Gain = "What each chart would add if you scored on it what your peers do.";
+
+    internal static readonly Playground Playground = new(typeof(SectionHead),
+        new("Title") { Start = "Where you gain" }, new("Note") { Start = "Three D23 charts are worth 16 points together" }, new("Count"), new("Number"),
+        new("Actions", "none", "link", "icons") { Start = "link" }, new("Help") { Start = "false" })
+    {
+        Wide = true,
+        Sets = turned =>
+        [
+            ("Help", turned.Is("Help") ? new Named($"@(\"{Gain}\")", (HelpText)Gain) : null),
+            ("Actions", turned["Actions"] switch { "link" => typeof(Examples.SectionHead.SeeAll), "icons" => typeof(Examples.SectionHead.SettingsAndShare), _ => null })
+        ],
+        Around = (head, _) => @<section class="piu-stack pg-in" data-gap="12">@head</section>
+    };
+
+    internal static readonly RenderFragment Picture = @<SectionHead Title="Best scores" Count="90"><Actions><TextLink Href="#" Quiet="true">See all</TextLink></Actions></SectionHead>;
+}
