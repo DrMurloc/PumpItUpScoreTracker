@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
+using ScoreTracker.Components;
 using ScoreTracker.Storybook;
 using ScoreTracker.Storybook.Frame;
 using ScoreTracker.Tests.E2E.Storybook.Lab;
@@ -31,6 +32,7 @@ public static class StorybookHost
         builder.Logging.ClearProviders();
         builder.Services.AddRazorComponents().AddInteractiveServerComponents();
         builder.Services.AddSingleton<IStringLocalizer, WordsAsWritten>();
+        builder.Services.AddScoped<Toasts>();
         builder.Services.AddMadeUpSite();
 
         var app = builder.Build();

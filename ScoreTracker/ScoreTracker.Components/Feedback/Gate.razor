@@ -1,0 +1,80 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Stands where the page would, under the same top bar. The page still answers with the truth: 404 for Gone and DeadLink, 500 for Broken, and search engines are told to leave the others out.")]
+@inject IStringLocalizer L
+
+<section @attributes="More" class="piu-gate" data-reason="@Reason.Name()" aria-labelledby="@_id">
+    <div class="in">
+        <div class="words">
+            @if (Preview == null)
+            {
+                @(Icon is { } icon ? IconArt.Draw(icon) : IconArt.Draw(Own.Picture))
+            }
+            <h1 class="title" id="@_id">@(Title ?? Own.Title)</h1>
+            @if (Note != null)
+            {
+                <p class="note">@Note</p>
+            }
+            <div class="piu-actions">@if (Actions != null) {@Actions} else {<Button Kind="Kind.Primary" Icon="@Own.WayIcon" Href="@Own.Href">@Own.Way</Button>}</div>
+            @if (Reason == GateReason.SignIn && Address != null)
+            {
+                <p class="back">@L["You’ll come back here after signing in."]</p>
+            }
+        </div>
+        @if (Preview != null)
+        {
+            <figure class="preview"><div class="piece" inert>@Preview</div><figcaption>@L["What it looks like, with a made-up player"]</figcaption></figure>
+        }
+    </div>
+</section>
+
+@code {
+    private readonly string _id = $"gate-{Guid.NewGuid():N}"[..13];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("SignIn, Private, Gone, DeadLink, NeverInThisMix, NotBuiltYet, NoScores, or Broken when the server failed before there was a page. It picks the icon, and the words and the way on when you give none.")]
+    public GateReason Reason { get; set; }
+
+    [Parameter]
+    [Says("A whole sentence: “Sign in to see your PUMBILITY”. Never a noun put into one: that doesn’t translate.")]
+    public string? Title { get; set; }
+
+    [Parameter]
+    [Says("What would help: who can see it, where to ask.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("In place of the reason’s own.")]
+    public IconName? Icon { get; set; }
+
+    [Parameter]
+    [Says("This page’s own. Signing in comes back to it and the gate says so, and another mix and Try again lead to it.")]
+    public string? Address { get; set; }
+
+    [Parameter]
+    [Says("One way on. SignIn has the ways to sign in here, or one button that leads to them.")]
+    public RenderFragment? Actions { get; set; }
+
+    [Parameter]
+    [Says("SignIn and NoScores only: the page itself, drawn with a made-up player. Nothing in it can be pressed.")]
+    public RenderFragment? Preview { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string Here => Address ?? "/";
+
+    private string InPhoenix2 => $"/Mix/Set?mix=Phoenix2&redirectUrl={Uri.EscapeDataString(Here)}";
+
+    private (string Picture, string Title, string Way, IconName? WayIcon, string Href) Own => Reason switch
+    {
+        GateReason.Private => ("lock", L["This profile is private"], L["Player rankings"], null, "/PlayerRankings"),
+        GateReason.Gone => ("do-not-disturb", L["This page is gone"], L["Go to the home page"], null, "/"),
+        GateReason.DeadLink => ("link-off", L["This link doesn’t work any more"], L["Go to the home page"], null, "/"),
+        GateReason.NeverInThisMix => ("swap-horiz", L["This mix never had it"], L["See it in Phoenix 2"], null, InPhoenix2),
+        GateReason.NotBuiltYet => ("construction", L["This page isn’t ready for this mix yet"], L["See it in Phoenix 2"], null, InPhoenix2),
+        GateReason.NoScores => ("cloud-upload", L["This page starts with your first scores"], L["Import your scores"], null, "/UploadPhoenixScores"),
+        GateReason.Broken => ("error", L["This page broke"], L["Try again"], IconName.Refresh, Here),
+        _ => ("login", L["Sign in to see this page"], L["Sign in"], IconName.SignIn, SignIn.ThenBackTo(Address))
+    };
+}

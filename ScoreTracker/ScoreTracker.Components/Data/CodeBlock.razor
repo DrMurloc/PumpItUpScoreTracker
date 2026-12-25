@@ -11,7 +11,7 @@
         {
             <button type="button" class="piu-btn" data-kind="quiet" data-size="small" aria-controls="@_id" aria-expanded="@(Shown ? "true" : "false")" @onclick="() => Shown = !Shown">@IconArt.Draw(IconName.Visible, Hidden)<span class="label">@(Shown ? L["Hide"] : L["Show"])</span></button>
         }
-        <button type="button" class="piu-btn" data-kind="quiet" data-size="small" data-copy="@(Hidden ? null : Text)" data-copy-secret="@Hidden.When()" data-said="@L["Copied"]" @onclick="HandOver">@CopyMark.Pictures<span class="label">@L["Copy"]</span></button>
+        <CopyButton Kind="Kind.Quiet" Size="Size.Small" Label="@L["Copy"]" Text="@(Hidden ? null : Text)" data-copy-secret="@Hidden.When()" @onclick="HandOver" />
     </figcaption>
     <pre id="@_id" role="region" aria-labelledby="@($"{_id}-l")"><code>@if (Hidden) {<span role="img" aria-label="@L["Hidden"]">••••••••••••</span>} else {@Text}</code></pre>
     @if (Once)

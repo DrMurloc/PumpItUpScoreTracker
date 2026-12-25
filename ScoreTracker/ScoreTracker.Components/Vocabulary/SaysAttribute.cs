@@ -1,6 +1,6 @@
 namespace ScoreTracker.Components;
 
-[AttributeUsage(AttributeTargets.Property | AttributeTargets.Class)]
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Class | AttributeTargets.Method)]
 public sealed class SaysAttribute(string words) : Attribute
 {
     public string Words { get; } = words;

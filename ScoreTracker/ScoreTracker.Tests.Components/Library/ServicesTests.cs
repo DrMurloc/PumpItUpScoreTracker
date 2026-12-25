@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
 using ScoreTracker.Components;
 using ScoreTracker.Storybook;
 using Xunit;
@@ -12,7 +13,7 @@ namespace ScoreTracker.Tests.Components.Library;
 
 public sealed class ServicesTests
 {
-    private static readonly Type[] MayAskFor = [typeof(IStringLocalizer)];
+    private static readonly Type[] MayAskFor = [typeof(IStringLocalizer), typeof(ILogger<>), typeof(Toasts)];
 
     [Theory]
     [Trait("Verifies", "STORY-008")]
@@ -21,7 +22,7 @@ public sealed class ServicesTests
     public void AComponentAsksOnlyForTheServicesOnTheList(Type inAssembly)
     {
         Problems.None(inAssembly.Assembly.GetTypes().Where(typeof(IComponent).IsAssignableFrom)
-            .SelectMany(component => AsksFor(component).Except(MayAskFor)
+            .SelectMany(component => AsksFor(component).Where(service => !MayAskFor.Contains(service.IsGenericType ? service.GetGenericTypeDefinition() : service))
                 .Select(service => $"{component.Name} asks for {service.Name}: the page hands a component what it shows")));
     }
 

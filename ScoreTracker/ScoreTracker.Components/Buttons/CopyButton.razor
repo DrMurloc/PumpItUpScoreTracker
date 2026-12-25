@@ -1,0 +1,41 @@
+@namespace ScoreTracker.Components
+@attribute [Says("A Button, or an IconButton with `IconOnly`. The text is in the page before the press, so it copies at once and without a connection. Safari can refuse a copy that arrives late. In a menu, a `MenuItem` with `Copies` does the same.")]
+@attribute [AnswersKey("Enter, Space", "Copies. “Copied” is read aloud once.")]
+@attribute [AnswersKey("Escape", "Closes the box with the text.")]
+@inject IStringLocalizer L
+
+<button type="button" @attributes="More" class="@(IconOnly ? "piu-iconbtn" : "piu-btn")" data-kind="@(IconOnly ? null : Kind.Name())" data-size="@Size.Word()" aria-label="@(IconOnly ? Label : null)" data-tip="@(IconOnly ? Label : null)"
+        data-copy="@Text" data-said="@(Said == Unnamed ? L["Copied"] : Said)" data-hand="@CopyMark.ByHand(L)">@CopyMark.On(IconName.Copy)@if (!IconOnly) {<span class="label">@Label</span>}</button>
+
+@code {
+    private const string Unnamed = "Copied";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What is copied.")]
+    public string? Text { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What it does: “Copy invite link”. Read aloud when there are no words to see.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [Says("What it says for two seconds after. When it’s too long for the button it shows just above.")]
+    public string Said { get; set; } = Unnamed;
+
+    [Parameter]
+    [Says("No words. Only right beside what it copies.")]
+    public bool IconOnly { get; set; }
+
+    [Parameter]
+    [Says("As Button.")]
+    public Kind Kind { get; set; }
+
+    [Parameter]
+    [Says("As Button.")]
+    public Size Size { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

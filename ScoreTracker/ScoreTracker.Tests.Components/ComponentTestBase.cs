@@ -6,6 +6,7 @@ using Moq;
 using MudBlazor;
 using MudBlazor.Services;
 using ScoreTracker.ChartIntelligence.Contracts.Queries;
+using ScoreTracker.Components;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Enums;
@@ -64,5 +65,6 @@ public abstract class ComponentTestBase : TestContext
             .Returns((string key, object[] args) => new LocalizedString(key, string.Format(key, args)));
         Services.AddSingleton(localizer.Object);
         Services.AddSingleton<IStringLocalizer>(localizer.Object);
+        Services.AddScoped<Toasts>();
     }
 }

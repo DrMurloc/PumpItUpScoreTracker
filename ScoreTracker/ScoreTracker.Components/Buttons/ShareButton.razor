@@ -1,0 +1,47 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Opens the phone’s own share sheet. On a computer, or where there is none, it copies the link.")]
+@attribute [AnswersKey("Enter, Space", "Opens the sheet, or copies the link.")]
+@inject IStringLocalizer L
+
+<button type="button" @attributes="More" class="@(IconOnly ? "piu-iconbtn" : "piu-btn")" data-kind="@(IconOnly ? null : Kind.Name())" data-size="@Size.Word()" aria-label="@(IconOnly ? Label : null)" data-tip="@(IconOnly ? Label : null)"
+        data-share="@(Href ?? "")" data-title="@Title" data-picture="@Picture" data-said="@(Said == Unnamed ? L["Link copied"] : Said)" data-hand="@CopyMark.ByHand(L)">@CopyMark.On(IconName.Share)@if (!IconOnly) {<span class="label">@Label</span>}</button>
+
+@code {
+    private const string Unnamed = "Link copied";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("“Share this session”.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [Says("The page to send. This page when nothing is set.")]
+    public string? Href { get; set; }
+
+    [Parameter]
+    [Says("What the other app shows above the link. The page’s title when nothing is set.")]
+    public string? Title { get; set; }
+
+    [Parameter]
+    [Says("The address of a picture to send along. The button works while it’s fetched, then the sheet opens.")]
+    public string? Picture { get; set; }
+
+    [Parameter]
+    [Says("What it says where there’s no sheet.")]
+    public string Said { get; set; } = Unnamed;
+
+    [Parameter]
+    [Says("No words: share is a sign everyone knows.")]
+    public bool IconOnly { get; set; }
+
+    [Parameter]
+    [Says("As Button.")]
+    public Kind Kind { get; set; }
+
+    [Parameter]
+    [Says("As Button.")]
+    public Size Size { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}
