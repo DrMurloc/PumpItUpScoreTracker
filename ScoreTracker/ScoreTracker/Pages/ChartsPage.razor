@@ -14,7 +14,7 @@
 
     @if (_firstPage != null)
     {
-        <div class="srp-plain" data-plain-list>
+        <div class="srp-plain" data-plain-list data-gives-way-at-end>
             <p class="srp-plain-count">@L["{0} charts", _firstPage.TotalCount.ToString("N0")]</p>
             <ul class="srp-plain-charts">
                 @foreach (var chart in _firstPage.Results.Select(r => r.Chart))

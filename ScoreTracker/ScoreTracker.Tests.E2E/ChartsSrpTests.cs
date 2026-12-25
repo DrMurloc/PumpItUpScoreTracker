@@ -157,6 +157,67 @@ public sealed class ChartsSrpTests : IAsyncLifetime
         await Expect(_page).ToHaveTitleAsync("Song List and Charts — Phoenix | PIU Scores");
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "CHARTS-025")]
+    public async Task AReaderWhoGetsToThePlainListsEndGetsThePagerAndKeepsTheirPlace(bool beforeTheLivePageIsUp)
+    {
+        for (var i = 0; i < 27; i++)
+            await _fixture.Seed.SeedPhoenixChartAsync($"Filler {i:00}", 15, "Single");
+        var hold = new TaskCompletionSource();
+        await _page.RouteAsync("**/_blazor/negotiate**", async route =>
+        {
+            await hold.Task;
+            await route.ContinueAsync();
+        });
+        var plain = _page.Locator(".srp-plain");
+        var pager = _page.Locator(".srp-pager");
+        await _page.SetViewportSizeAsync(390, 844);
+        await _page.GotoAsync("/Charts");
+
+        string[] place;
+        if (beforeTheLivePageIsUp)
+        {
+            place = await ScrollToTheEnd();
+            await Expect(plain).ToBeVisibleAsync();
+            hold.SetResult();
+        }
+        else
+        {
+            await _page.EvaluateAsync("window.scrollTo(0, 300)");
+            await Expect(_page.Locator(".srp-plain[data-reading]")).ToBeVisibleAsync();
+            hold.SetResult();
+            await Expect(_page.Locator("[data-island-ready]"))
+                .ToBeAttachedAsync(new LocatorAssertionsToBeAttachedOptions { Timeout = 60_000 });
+            await Expect(pager).ToBeHiddenAsync();
+            await Expect(plain).ToBeVisibleAsync();
+            place = await ScrollToTheEnd();
+        }
+
+        await Expect(pager).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
+        await Expect(plain).ToBeHiddenAsync();
+        await _page.WaitForFunctionAsync("""
+            ([href, top]) => {
+                const card = document.querySelector(`.srp-card-link[href="${href}"]`);
+                return Math.abs(card.getBoundingClientRect().top - top) < 60;
+            }
+            """, place);
+    }
+
+    private Task<string[]> ScrollToTheEnd()
+    {
+        return _page.EvaluateAsync<string[]>("""
+            () => {
+                window.scrollTo(0, document.documentElement.scrollHeight);
+                const bar = document.querySelector('.shell-appbar').getBoundingClientRect().bottom;
+                const row = [...document.querySelectorAll('.srp-plain-chart')]
+                    .find(r => r.getBoundingClientRect().top >= bar);
+                return [row.querySelector('a').getAttribute('href'), String(row.getBoundingClientRect().top)];
+            }
+            """);
+    }
+
     private async Task ShowsTheList()
     {
         await _page.WaitForFunctionAsync("window.seen.at(-1) === 'list'", null,

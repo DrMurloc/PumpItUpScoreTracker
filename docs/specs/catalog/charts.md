@@ -514,7 +514,9 @@ The first response of `/Charts` MUST carry the heading "Charts", the mix's name 
 count "{n} charts" and the first page of results as the page opens (see CHARTS-001, CHARTS-013): each chart by its
 song's name and its difficulty as a link to its page (see CPAGE-001), its artist, and its BPM where the song has one. An
 address with a query MUST carry no result until the live connection is up. The live list MUST take the plain one's place
-once it has its own results to show.
+once it has its own results to show, but a reader who has scrolled into the plain list MUST keep it until they are back
+at its top or its end is on screen. At its end, the chart at the top of their screen MUST still be on screen in the live
+list. A reload MUST start at the top, and the tab MUST keep the title of SEO-018 once the live connection is up.
 
 #### Scenario: a reader that runs no script
 - **GIVEN** Phoenix 2's catalog holds 1,234 charts and is the mix in view
@@ -525,3 +527,8 @@ once it has its own results to show.
 - **GIVEN** a reader that runs no script
 - **WHEN** they request `/Charts?LevelMin=20`
 - **THEN** the answer carries the heading and no result
+
+#### Scenario: the end of the plain list, before the live one is up
+- **GIVEN** a visitor on a phone has scrolled to the 24th chart of the plain list, and the mix in view holds 1,234
+- **WHEN** the live list has its first results
+- **THEN** it takes the plain one's place, with the chart they were reading still on screen and the pager under the 24th

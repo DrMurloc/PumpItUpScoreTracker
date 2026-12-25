@@ -30,6 +30,8 @@ public sealed class TierListTests : IAsyncLifetime
         var single = await _fixture.Seed.SeedPhoenixChartAsync("Solo Circuit", 18, "Single");
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", easy1, "Easy", 0);
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", easy2, "Easy", 1);
+        await _fixture.Seed.SeedScoringLevelAsync(easy1, 20.1);
+        await _fixture.Seed.SeedScoringLevelAsync(easy2, 20.6);
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", hard, "Hard", 0);
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", overrated, "Overrated", 0);
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", single, "Medium", 0);
@@ -313,6 +315,12 @@ public sealed class TierListTests : IAsyncLifetime
             .ToBeAttachedAsync(new LocatorAssertionsToBeAttachedOptions { Timeout = 60_000 });
         await Expect(Toolbar()).ToBeHiddenAsync();
         Assert.Equal(before, (await row.BoundingBoxAsync())!.Y, 1.0);
+
+        await _page.EvaluateAsync("window.scrollTo(0, document.documentElement.scrollHeight)");
+        await Expect(_page.Locator(".tier-plain-next")).ToBeInViewportAsync(
+            new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
+        await Expect(_page.Locator(".tier-plain[data-reading]")).ToBeVisibleAsync();
+        await Expect(Toolbar()).ToBeHiddenAsync();
 
         await _page.EvaluateAsync("window.scrollTo(0, 0)");
 
