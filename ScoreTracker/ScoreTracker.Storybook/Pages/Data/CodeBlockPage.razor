@@ -22,6 +22,13 @@
     <Example Of="typeof(Examples.CodeBlock.ANewKey)" Title="“I’ve saved it” takes a line of its own." Phone="true" Live="true" />
 </Section>
 
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Hidden until you ask" Note="A stream or a screenshot shows dots."><div class="pg-wide"><LiveExample Name="@typeof(HiddenToken).FullName" @rendermode="RenderMode.InteractiveServer" /></div></Do>
+        <Dont Title="In a field, for all to see" Note="It looks like something to fill in, too."><div class="pg-wide"><TextField Label="API Token" Value="@Token" Disabled="true" /></div></Dont>
+    </Duo>
+</Section>
+
 @code {
     internal const string Token = "piu_example_not_a_key";
     private const string Webhook = "https://set-planner.example/hook";

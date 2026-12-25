@@ -1,0 +1,11 @@
+<div class="pg-two">
+    <TextField Label="Your note" Note="Only you can read it." Lines="6" MaxLength="500" @bind-Value="_note" />
+    <TextField Label="Your note" Note="Only you can read it." Lines="6" MaxLength="500" @bind-Value="_pasted" data-shows-its-end />
+</div>
+
+@code {
+    private const string Note = "Breathe at the break, not before it. Right foot first on the run after it, then stay low and let the bar carry the turns. If I’m tired by the second drill I went out too hard, so hold back on the first and count eights. Shoes, not socks. Last time I lost it forty notes from the end, looking at my life bar instead of the arrows. Don’t look at the bar. Film it from behind this time. First a pass, then SS. After that it can wait until I have the legs for it";
+
+    private string _note = Note;
+    private string _pasted = $"{Note}. Then the long version, and then I can stop thinking about it.";
+}

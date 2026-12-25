@@ -6,6 +6,7 @@ using ScoreTracker.Storybook.Pages.Charts;
 using ScoreTracker.Storybook.Pages.Choices;
 using ScoreTracker.Storybook.Pages.Data;
 using ScoreTracker.Storybook.Pages.Feedback;
+using ScoreTracker.Storybook.Pages.Fields;
 using ScoreTracker.Storybook.Pages.GettingStarted;
 using ScoreTracker.Storybook.Pages.Layout;
 using ScoreTracker.Storybook.Pages.Overlays;
@@ -142,6 +143,23 @@ public static class Stories
             OtherWords = "checkbox tick check agree tristate boolean form",
             Components = [typeof(Checkbox)],
             Picture = CheckboxPage.Picture
+        },
+        new("Field", "Field", typeof(FieldPage), Components, "Fields")
+        {
+            Lede = "The frame every box to fill in shares: its name above, help and mistakes below.",
+            OtherWords = "form field label helper error validation required optional wrapper",
+            Components = [typeof(Field)],
+            Playground = FieldPage.Playground,
+            Picture = FieldPage.Picture
+        },
+        new("TextField", "Text field", typeof(TextFieldPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "A box you type words into: one line, many lines, a search or a password.",
+            OtherWords = "input textbox textarea search password email url multiline comment login",
+            Components = [typeof(TextField), typeof(LoginFields)],
+            Records = [typeof(PiuLogin)],
+            Picture = TextFieldPage.Picture
         },
         new("Dialog", "Dialog", typeof(DialogPage), Components, "Overlays")
         {
