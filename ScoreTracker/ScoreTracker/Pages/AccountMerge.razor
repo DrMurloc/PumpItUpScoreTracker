@@ -134,6 +134,7 @@
 @inject ICurrentUserAccessor CurrentUser
 @inject AccountProofService Proofs
 @inject NavigationManager NavManager
+@inject IJSRuntime JS
 @inject ISnackbar Snackbar
 @code {
     private enum MergeStep
@@ -320,6 +321,7 @@
             else
             {
                 Snackbar.Add(L["You kept the other account, log in again to continue"], Severity.Info);
+                await JS.InvokeVoidAsync("shell.forgetRecents");
                 NavManager.NavigateTo("/Logout", true);
             }
         }

@@ -3,6 +3,7 @@
 <div class="sh-answers" data-panel="answers" data-clarity-mask="true">
     <p class="sh-say" role="status" data-panel="nothing" data-text="@L["Nothing is called “{0}” on {1}.", "{0}", Mix.GetName()]" data-closest="@L["Closest:"]" hidden></p>
     <div role="listbox" id="@Id" aria-label="@L["Find a page, chart or player"]" data-panel="list">
+        <div data-panel="recent"></div>
         <div role="group" aria-label="@L["Start here"]" data-panel="start">
             <h3 class="sh-head">@L["Start here"]</h3>
             @foreach (var start in Model.Start)

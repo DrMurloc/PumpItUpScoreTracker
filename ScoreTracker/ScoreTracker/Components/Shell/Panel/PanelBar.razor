@@ -2,7 +2,7 @@
 @using System.Text.Json
 
 <header class="piu-page sh-bar" data-panel="bar" data-mix="@Palettes.SlugFor(Model.Shell.ThemeMix)"
-        data-known="@JsonSerializer.Serialize(Model.Facts, JsonSerializerOptions.Web)">
+        data-here="@Model.Here" data-known="@JsonSerializer.Serialize(Model.Facts, JsonSerializerOptions.Web)">
     <Button Kind="Kind.Quiet" popovertarget="@PanelId" aria-haspopup="dialog" data-panel="menu"><PanelIcon Drawing="@Icons.Material.Filled.Menu" />@L["Menu"]</Button>
     <a href="/" class="sh-wordmark">PIU SCORES</a>
     <div class="sh-find">

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
@@ -10,7 +11,7 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
     private static readonly LocatorAssertionsToBeVisibleOptions OnceConnected = new() { Timeout = 60_000 };
 
     private static readonly string[] OnlyOfThePanel =
-        { "shell-panel", "src=\"js/site-search", "_content/ScoreTracker.Components", "data-panel", "/Search/", "piu-" };
+        { "shell-panel", "shell-recents", "src=\"js/site-search", "_content/ScoreTracker.Components", "data-panel", "/Search/", "piu-" };
 
     private IBrowserContext _browser = null!;
     private IPage _page = null!;
@@ -93,6 +94,39 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
         await _page.EvaluateAsync("shell.setDockState(false, true)");
         await Expect(_page.Locator("[data-panel=bar]")).ToBeHiddenAsync();
         Assert.Empty(failed);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RECENT-004")]
+    [Trait("Verifies", "RECENT-011")]
+    [Trait("Verifies", "SIGNIN-011")]
+    public async Task TheOwnersPagesAndTheFolderThePageOpensAreKeptUntilTheySignOut()
+    {
+        const string lists = "JSON.stringify(Object.entries(localStorage).filter(([key]) => key.startsWith('recent-pages')))";
+        var owner = await fixture.Seed.SeedOwnerAsync();
+        await SignInAsync(owner);
+        await _page.GotoAsync("/Mix/Set?mix=Phoenix2&redirectUrl=/Titles");
+        await _page.GotoAsync("/TierLists");
+        await Expect(_page).ToHaveURLAsync(new Regex(@"/TierLists/Double/18\?", RegexOptions.None, TimeSpan.FromSeconds(1)), new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
+
+        await _page.GotoAsync("/Account");
+        Assert.Equal($$"""[["recent-pages:{{owner}}","{\"pages\":[\"account\",\"titles\"],\"folders\":[\"d18\"]}"]]""", await _page.EvaluateAsync<string>(lists));
+        await _page.Locator("main a[href='/Logout']").ClickAsync();
+
+        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Login");
+        Assert.Equal("[]", await _page.EvaluateAsync<string>(lists));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TOGGLE-003")]
+    public async Task WhileItIsHiddenNothingIsKeptForAnotherPlayer()
+    {
+        await SignInAsync(await fixture.Seed.SeedUserAsync("PLAYERONE"));
+
+        await _page.GotoAsync("/Titles");
+        await _page.EvaluateAsync("shell.forgetRecents()");
+
+        Assert.False(await _page.EvaluateAsync<bool>("Object.keys(localStorage).some(key => key.startsWith('recent-pages')) || 'recentPages' in window"));
     }
 
     [Fact]

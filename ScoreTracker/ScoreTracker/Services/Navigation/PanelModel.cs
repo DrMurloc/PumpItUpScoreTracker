@@ -8,7 +8,10 @@ public sealed record PanelModel(
     string ImportAddress,
     ILookup<DestinationGroup, PanelEntry> Menu,
     IReadOnlyList<SearchPage> Start,
-    PanelFacts Facts);
+    PanelFacts Facts)
+{
+    public string? Here { get; init; }
+}
 
 public sealed record PanelEntry(string Id, string Name, string To, string Icon)
 {
@@ -22,6 +25,8 @@ public sealed record PanelEntry(string Id, string Name, string To, string Icon)
 }
 
 public sealed record PanelFacts(
+    Guid? Viewer,
+    bool HasFolders,
     string Songs,
     string Destinations,
     string People,

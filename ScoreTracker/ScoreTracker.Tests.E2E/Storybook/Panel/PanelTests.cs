@@ -5,93 +5,13 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Panel;
 
-[Collection("Storybook")]
-public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
+public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(storybook)
 {
-    private const string Here = "/TierLists/Single/21?mix=phoenix-2";
-
     private static readonly string Rival = PersonNamed("TWISTR", "#0212", "rival");
-
-    private readonly List<string> _broken = [];
-    private string _people = "[]";
-    private IPage _page = null!;
-
-    private ILocator Menu => _page.Locator("[data-panel=menu]");
-
-    private ILocator Panel => _page.Locator("[data-panel=panel]");
-
-    private ILocator Box => _page.Locator("[data-panel=box] input");
-
-    private ILocator Mix => _page.Locator("[data-panel=mix]");
-
-    private ILocator Mixes => _page.Locator("[data-panel=mixes]");
-
-    private ILocator Rows => _page.Locator("[data-panel=list] [role=option]:visible");
-
-    private ILocator Marked => _page.Locator("[role=option][aria-selected=true]");
-
-    private ILocator Lit => _page.Locator("[data-panel=pages] [data-lit]");
-
-    public Task InitializeAsync()
-    {
-        return Task.CompletedTask;
-    }
-
-    public async Task DisposeAsync()
-    {
-        await _page.CloseAsync();
-        Assert.Empty(_broken);
-    }
 
     private static string PersonNamed(string name, string? tag = null, string? mark = null)
     {
         return System.Text.Json.JsonSerializer.Serialize(new { name, tag, mark, picture = "https://piu.test/face.png", flag = "https://piu.test/flag.png", to = "/Player/7" });
-    }
-
-    private async Task OpenAsync(string address = Here, Engine engine = Engine.Chrome, int width = 1280, bool runsScripts = true,
-        ReducedMotion motion = ReducedMotion.NoPreference)
-    {
-        _page = await storybook.BlankAsync(engine, new BrowserNewPageOptions
-        {
-            ViewportSize = new ViewportSize { Width = width, Height = 800 }, JavaScriptEnabled = runsScripts, ReducedMotion = motion
-        }, _ => { });
-        _page.PageError += (_, error) => _broken.Add(error);
-        await _page.RouteAsync("**/Search/People/**", route => _people.Length == 0 ? route.AbortAsync()
-            : route.FulfillAsync(new RouteFulfillOptions { ContentType = "application/json", Body = _people }));
-        await _page.GotoAsync(address);
-    }
-
-    private async Task TypeAsync(string text)
-    {
-        await Box.ClickAsync();
-        await Box.FillAsync(text);
-        await Expect(_page.Locator("[data-panel=found] .sh-wait")).ToHaveCountAsync(0);
-    }
-
-    private static async Task<string[]> WordsOf(ILocator rows, string part = "[data-part=name]")
-    {
-        return (await rows.Locator(part).AllInnerTextsAsync()).Select(text => text.Trim()).ToArray();
-    }
-
-    private async Task ExpectOpenAsync()
-    {
-        await Expect(Panel).ToBeVisibleAsync();
-        await Expect(Box).ToBeFocusedAsync();
-        await Expect(Box).ToHaveValueAsync("");
-        await Expect(Menu).ToHaveAttributeAsync("aria-expanded", "true");
-        await Expect(Box).ToHaveAttributeAsync("aria-expanded", "true");
-    }
-
-    private async Task ExpectClosedAsync()
-    {
-        await Expect(Panel).ToBeHiddenAsync();
-        await Expect(Menu).ToHaveAttributeAsync("aria-expanded", "false");
-        await Expect(Box).ToHaveAttributeAsync("aria-expanded", "false");
-    }
-
-    private Task ExpectAddressAsync(string address)
-    {
-        return Expect(_page).ToHaveURLAsync(new Regex($"{Regex.Escape(address)}$", RegexOptions.None, TimeSpan.FromSeconds(1)));
     }
 
     [Theory]
@@ -103,13 +23,13 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         await OpenAsync(engine: engine);
         var waysIn = new Func<Task>[]
         {
-            () => Menu.ClickAsync(), () => Box.ClickAsync(), () => _page.Keyboard.PressAsync("Control+K"),
-            () => _page.Keyboard.PressAsync("Meta+K"), () => _page.Keyboard.PressAsync("/")
+            () => Menu.ClickAsync(), () => Box.ClickAsync(), () => Page.Keyboard.PressAsync("Control+K"),
+            () => Page.Keyboard.PressAsync("Meta+K"), () => Page.Keyboard.PressAsync("/")
         };
         var waysOut = new Func<Task>[]
         {
-            () => Menu.ClickAsync(), () => _page.Keyboard.PressAsync("Escape"), () => _page.Mouse.ClickAsync(8, 700),
-            () => _page.Keyboard.PressAsync("Control+K"), () => _page.Keyboard.PressAsync("Escape")
+            () => Menu.ClickAsync(), () => Page.Keyboard.PressAsync("Escape"), () => Page.Mouse.ClickAsync(8, 700),
+            () => Page.Keyboard.PressAsync("Control+K"), () => Page.Keyboard.PressAsync("Escape")
         };
 
         foreach (var (goIn, goOut) in waysIn.Zip(waysOut))
@@ -126,11 +46,11 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
     public async Task ASlashInATextBoxIsASlash()
     {
         await OpenAsync();
-        await _page.Locator("#own").FocusAsync();
+        await Page.Locator("#own").FocusAsync();
 
-        await _page.Keyboard.TypeAsync("a/b");
+        await Page.Keyboard.TypeAsync("a/b");
 
-        await Expect(_page.Locator("#own")).ToHaveValueAsync("a/b");
+        await Expect(Page.Locator("#own")).ToHaveValueAsync("a/b");
         await ExpectClosedAsync();
     }
 
@@ -141,11 +61,11 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         await OpenAsync();
         await TypeAsync("pumb");
 
-        await _page.Keyboard.PressAsync("Escape");
+        await Page.Keyboard.PressAsync("Escape");
         await ExpectOpenAsync();
-        await Expect(_page.Locator("[data-panel=start]")).ToBeVisibleAsync();
+        await Expect(Page.Locator("[data-panel=start]")).ToBeVisibleAsync();
 
-        await _page.Keyboard.PressAsync("Escape");
+        await Page.Keyboard.PressAsync("Escape");
         await ExpectClosedAsync();
     }
 
@@ -167,13 +87,13 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         await ExpectOpenAsync();
         await Expect(Mixes).ToBeHiddenAsync();
 
-        await _page.Locator("[data-panel=face]").ClickAsync();
-        await Expect(_page.Locator(own)).ToBeVisibleAsync();
+        await Page.Locator("[data-panel=face]").ClickAsync();
+        await Expect(Page.Locator(own)).ToBeVisibleAsync();
         await ExpectClosedAsync();
 
         await Mix.ClickAsync();
         await Expect(Mixes).ToBeVisibleAsync();
-        await Expect(_page.Locator(own)).ToBeHiddenAsync();
+        await Expect(Page.Locator(own)).ToBeHiddenAsync();
         await Mix.ClickAsync();
         await Expect(Mixes).ToBeHiddenAsync();
     }
@@ -222,7 +142,7 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         Assert.Equal(["Doubles 22"], await WordsOf(Marked));
         await Expect(Marked.Locator(".sh-where")).ToHaveTextAsync("Tier List");
         await Expect(Marked.Locator("img")).ToHaveAttributeAsync("src", new Regex("Phoenix2/d22", RegexOptions.None, TimeSpan.FromSeconds(1)));
-        await _page.Keyboard.PressAsync("Enter");
+        await Page.Keyboard.PressAsync("Enter");
 
         await ExpectAddressAsync("/TierLists/Double/22");
     }
@@ -233,15 +153,15 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
     {
         var mayCome = new TaskCompletionSource();
         await OpenAsync();
-        await _page.RouteAsync("**/Search/Songs/**", async route =>
+        await Page.RouteAsync("**/Search/Songs/**", async route =>
         {
             await mayCome.Task;
             await route.ContinueAsync();
         });
-        await _page.Keyboard.PressAsync("/");
-        await _page.Keyboard.TypeAsync("d22");
-        await _page.Keyboard.PressAsync("Enter");
-        await Expect(_page.Locator("[data-panel=found] .sh-wait")).ToBeVisibleAsync();
+        await Page.Keyboard.PressAsync("/");
+        await Page.Keyboard.TypeAsync("d22");
+        await Page.Keyboard.PressAsync("Enter");
+        await Expect(Page.Locator("[data-panel=found] .sh-wait")).ToBeVisibleAsync();
 
         mayCome.SetResult();
 
@@ -254,13 +174,13 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
     {
         var asked = new List<IRequest>();
         await OpenAsync();
-        _page.Request += (_, request) => asked.Add(request);
-        await _page.Mouse.MoveAsync(8, 700);
+        Page.Request += (_, request) => asked.Add(request);
+        await Page.Mouse.MoveAsync(8, 700);
         Assert.Empty(asked);
 
-        await _page.RunAndWaitForRequestAsync(() => Box.HoverAsync(), "**/Search/Destinations/phoenix-2/en-US/*");
+        await Page.RunAndWaitForRequestAsync(() => Box.HoverAsync(), "**/Search/Destinations/phoenix-2/en-US/*");
         Assert.Equal(2, asked.Count(request => request.Url.Contains("/Search/")));
-        var people = await _page.RunAndWaitForRequestAsync(() => TypeAsync("twis"), "**/Search/People/phoenix-2");
+        var people = await Page.RunAndWaitForRequestAsync(() => TypeAsync("twis"), "**/Search/People/phoenix-2");
 
         Assert.Equal(("POST", "name=twis"), (people.Method, people.PostData));
         Assert.DoesNotContain(asked, request => request.Url.Contains("twis"));
@@ -278,7 +198,7 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         await Expect(Marked.Locator("[data-part=line]")).ToHaveTextAsync("What to play next to raise your PUMBILITY");
         await Expect(Marked.Locator("kbd")).ToBeVisibleAsync();
         Assert.Equal(["PUMBILITY Calculator", "PUMBILITY Breakdown", "PUMBILITY tier list"],
-            await WordsOf(_page.GetByRole(AriaRole.Group, new PageGetByRoleOptions { Name = "Pages" })));
+            await WordsOf(Page.GetByRole(AriaRole.Group, new PageGetByRoleOptions { Name = "Pages" })));
         Assert.Equal(["pumbility-calculator", "pumbility", "pumbility-pumbility-breakdown"],
             await Lit.EvaluateAllAsync<string[]>("all => all.map(entry => entry.dataset.entry)"));
         await Expect(Panel.GetByText("Rivals")).ToHaveCSSAsync("opacity", "0.32");
@@ -289,7 +209,7 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         await TypeAsync("canada");
         Assert.Equal(["community:Canada"], await Lit.EvaluateAllAsync<string[]>("all => all.map(entry => entry.dataset.entry)"));
 
-        await _page.Locator("[data-panel=empty]").ClickAsync();
+        await Page.Locator("[data-panel=empty]").ClickAsync();
         await Expect(Lit).ToHaveCountAsync(0);
         await Expect(Panel.Locator("[data-entry=rivals]")).ToHaveCSSAsync("opacity", "1");
     }
@@ -302,12 +222,12 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         await OpenAsync();
         await TypeAsync("friday");
         Assert.Equal(["Friday Bracket"], await WordsOf(Marked));
-        await _page.Keyboard.PressAsync("Enter");
+        await Page.Keyboard.PressAsync("Enter");
         await ExpectAddressAsync("/Tournament/77777777-7777-7777-7777-777777777777/Qualifiers");
 
-        await _page.GotoAsync(Here);
+        await Page.GotoAsync(Here);
         await TypeAsync("planner");
-        await Expect(_page.Locator("[data-id=march-of-murlocs-planner]")).ToHaveAttributeAsync("data-answer", "");
+        await Expect(Page.Locator("[data-id=march-of-murlocs-planner]")).ToHaveAttributeAsync("data-answer", "");
         await TypeAsync("clear");
         await Expect(Rows.Locator("[data-part=word]").First).ToHaveTextAsync("clear rate");
     }
@@ -325,7 +245,7 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
 
         await Expect(Marked).ToHaveAttributeAsync("data-id", id);
         await Expect(Marked.Locator(".sh-where")).ToHaveTextAsync("Sign in");
-        await _page.Keyboard.PressAsync("Enter");
+        await Page.Keyboard.PressAsync("Enter");
 
         await ExpectAddressAsync(address);
     }
@@ -341,7 +261,7 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         Assert.Equal(["S22", "D20", "D23"], await BallsAsync(Marked));
         await Expect(Marked.Locator("[data-part=more]")).ToHaveTextAsync("+5");
         await Expect(Marked.Locator("kbd")).ToBeHiddenAsync();
-        Assert.Equal(["Gargoyle - FULL SONG -"], await WordsOf(_page.GetByRole(AriaRole.Group, new PageGetByRoleOptions { Name = "Charts", Exact = true })));
+        Assert.Equal(["Gargoyle - FULL SONG -"], await WordsOf(Page.GetByRole(AriaRole.Group, new PageGetByRoleOptions { Name = "Charts", Exact = true })));
         await Marked.Locator(".sh-ball").Nth(1).ClickAsync();
 
         await ExpectAddressAsync("/Charts/phoenix-2/gargoyle/d20");
@@ -357,7 +277,7 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         Assert.Equal(["PARADOXX - SHORT CUT -"], await WordsOf(Marked));
         Assert.Equal(["S24"], await BallsAsync(Marked, "[data-on]"));
         await Expect(Rows.Nth(1).Locator("[data-part=without]")).ToHaveTextAsync("No S24");
-        await _page.Keyboard.PressAsync("Enter");
+        await Page.Keyboard.PressAsync("Enter");
 
         await ExpectAddressAsync("/Charts/phoenix-2/paradoxx-short-cut/s24");
     }
@@ -384,7 +304,7 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         await TypeAsync("brasil");
 
         Assert.Equal(["Brazil"], await WordsOf(Marked));
-        await _page.Keyboard.PressAsync("Enter");
+        await Page.Keyboard.PressAsync("Enter");
 
         await ExpectAddressAsync("/Community/Leaderboard?CommunityName=Brazil");
     }
@@ -396,17 +316,17 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
     {
         var mayCome = new TaskCompletionSource();
         await OpenAsync();
-        await _page.RouteAsync("**/Search/People/**", async route =>
+        await Page.RouteAsync("**/Search/People/**", async route =>
         {
             await mayCome.Task;
             await route.FulfillAsync(new RouteFulfillOptions { ContentType = "application/json", Body = $"[{Rival}]" });
         });
         await Box.ClickAsync();
         await Box.FillAsync("twis");
-        await Expect(_page.Locator("[data-panel=found] .sh-wait")).ToBeVisibleAsync();
+        await Expect(Page.Locator("[data-panel=found] .sh-wait")).ToBeVisibleAsync();
         await Expect(Rows).ToHaveCountAsync(1);
         var before = await Rows.First.BoundingBoxAsync();
-        await _page.Keyboard.PressAsync("ArrowRight");
+        await Page.Keyboard.PressAsync("ArrowRight");
 
         mayCome.SetResult();
 
@@ -418,8 +338,8 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         Assert.Equal((before!.X, before.Y, before.Height), (after!.X, after.Y, after.Height));
         Assert.Equal(["Twist of Fate (feat. Ruriling)"], await WordsOf(Marked));
         await Expect(Marked.Locator("[data-on]")).ToHaveCountAsync(1);
-        await _page.Keyboard.PressAsync("ArrowDown");
-        await _page.Keyboard.PressAsync("Enter");
+        await Page.Keyboard.PressAsync("ArrowDown");
+        await Page.Keyboard.PressAsync("Enter");
         await ExpectAddressAsync("/Player/7");
     }
 
@@ -427,7 +347,7 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
     [Trait("Verifies", "SEARCH-022")]
     public async Task WithoutTheServerOnlyPlayersAreMissing()
     {
-        _people = "";
+        People = "";
         await OpenAsync();
         await TypeAsync("gargoyle");
         await Expect(Panel.GetByText("Players need a connection. Everything else here works without one.")).ToBeVisibleAsync();
@@ -444,7 +364,7 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
     [Trait("Verifies", "SEARCH-022")]
     public async Task SomebodyElsesNameIsPutInAsText()
     {
-        _people = $"[{PersonNamed("<img src=x onerror=alert(1)>", "<b>")}]";
+        People = $"[{PersonNamed("<img src=x onerror=alert(1)>", "<b>")}]";
         await OpenAsync();
         await TypeAsync("zzqqxx");
 
@@ -465,14 +385,14 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         await Expect(Rows).ToHaveCountAsync(1);
         Assert.Equal(["Switch to Phoenix"], await WordsOf(Rows));
         await Expect(Marked).ToHaveCountAsync(0);
-        await _page.Keyboard.PressAsync("Enter");
+        await Page.Keyboard.PressAsync("Enter");
         await Expect(Panel).ToBeVisibleAsync();
 
         await TypeAsync("phoenix");
         Assert.Equal(["Phoenix Score Calculator"], await WordsOf(Marked));
-        await _page.Keyboard.PressAsync("ArrowUp");
+        await Page.Keyboard.PressAsync("ArrowUp");
         Assert.Equal(["Switch to Phoenix"], await WordsOf(Marked));
-        await _page.Keyboard.PressAsync("Enter");
+        await Page.Keyboard.PressAsync("Enter");
 
         await ExpectAddressAsync($"/Mix/Set?mix=Phoenix&redirectUrl={HttpUtility.UrlEncode(Here).Replace("%2f", "%2F").Replace("%3f", "%3F").Replace("%3d", "%3D")}");
     }
@@ -501,7 +421,7 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         Assert.Equal(["Import Scores", "PUMBILITY", "Tier Lists", "Weekly Charts", "Titles", "Communities"], await WordsOf(Rows));
         Assert.Equal(["Import Scores"], await WordsOf(Marked));
 
-        await _page.Locator("[data-panel=level]").ClickAsync();
+        await Page.Locator("[data-panel=level]").ClickAsync();
 
         await Expect(Box).ToHaveValueAsync("D22");
         await Expect(Box).ToBeFocusedAsync();
@@ -518,19 +438,19 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         await TypeAsync("gargoyle");
         await Expect(Rows).ToHaveCountAsync(2);
 
-        await _page.Keyboard.PressAsync("ArrowUp");
+        await Page.Keyboard.PressAsync("ArrowUp");
         Assert.Equal(["Gargoyle - FULL SONG -"], await WordsOf(Marked));
-        await _page.Keyboard.PressAsync("ArrowDown");
+        await Page.Keyboard.PressAsync("ArrowDown");
         Assert.Equal(["Gargoyle"], await WordsOf(Marked));
-        await _page.Keyboard.PressAsync("ArrowLeft");
+        await Page.Keyboard.PressAsync("ArrowLeft");
         Assert.Equal(["D23"], await BallsAsync(Marked, "[data-on]"));
         foreach (var ball in new[] { "S22", "D20" })
         {
-            await _page.Keyboard.PressAsync("ArrowRight");
+            await Page.Keyboard.PressAsync("ArrowRight");
             Assert.Equal([ball], await BallsAsync(Marked, "[data-on]"));
         }
 
-        await _page.Keyboard.PressAsync("Enter");
+        await Page.Keyboard.PressAsync("Enter");
         await ExpectAddressAsync("/Charts/phoenix-2/gargoyle/d20");
     }
 
@@ -542,9 +462,9 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         await TypeAsync("gargoyle");
         await Box.EvaluateAsync("box => box.setSelectionRange(7, 7)");
 
-        await _page.Keyboard.PressAsync("ArrowRight");
+        await Page.Keyboard.PressAsync("ArrowRight");
         await Expect(Marked.Locator("[data-on]")).ToHaveCountAsync(0);
-        await _page.Keyboard.PressAsync("ArrowRight");
+        await Page.Keyboard.PressAsync("ArrowRight");
 
         Assert.Equal(["S22"], await BallsAsync(Marked, "[data-on]"));
     }
@@ -589,13 +509,13 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         await TypeAsync("gargoyle");
         await Expect(Rows).ToHaveCountAsync(2);
 
-        await Expect(_page.GetByRole(AriaRole.Combobox, new PageGetByRoleOptions { Name = "Find a page, chart or player" })).ToBeFocusedAsync();
-        await Expect(_page.Locator($"#{await Box.GetAttributeAsync("aria-controls")}")).ToHaveRoleAsync(AriaRole.Listbox);
+        await Expect(Page.GetByRole(AriaRole.Combobox, new PageGetByRoleOptions { Name = "Find a page, chart or player" })).ToBeFocusedAsync();
+        await Expect(Page.Locator($"#{await Box.GetAttributeAsync("aria-controls")}")).ToHaveRoleAsync(AriaRole.Listbox);
         Assert.Equal(["1 of 2", "2 of 2"], await Rows.EvaluateAllAsync<string[]>(
             "rows => rows.map(row => `${row.getAttribute('aria-posinset')} of ${row.getAttribute('aria-setsize')}`)"));
         await Expect(Marked).ToHaveIdAsync((await Box.GetAttributeAsync("aria-activedescendant"))!);
 
-        await _page.Keyboard.PressAsync("ArrowRight");
+        await Page.Keyboard.PressAsync("ArrowRight");
         await Expect(Marked.Locator("[data-on]")).ToHaveIdAsync((await Box.GetAttributeAsync("aria-activedescendant"))!);
         await Expect(Marked.Locator("[data-on]")).ToHaveAccessibleNameAsync("S22");
     }
@@ -608,14 +528,14 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         await TypeAsync("gargoyle");
         await Expect(Rows).ToHaveCountAsync(2);
 
-        await _page.Keyboard.PressAsync("Tab");
+        await Page.Keyboard.PressAsync("Tab");
         await Expect(Rows.First).ToBeFocusedAsync();
-        await _page.Keyboard.PressAsync("ArrowDown");
+        await Page.Keyboard.PressAsync("ArrowDown");
         await Expect(Rows.Nth(1)).ToBeFocusedAsync();
-        await _page.Keyboard.PressAsync("Tab");
+        await Page.Keyboard.PressAsync("Tab");
         await Expect(Panel.Locator("[data-entry=tier-lists]")).ToBeFocusedAsync();
-        await _page.Keyboard.PressAsync("Shift+Tab");
-        await _page.Keyboard.PressAsync("Enter");
+        await Page.Keyboard.PressAsync("Shift+Tab");
+        await Page.Keyboard.PressAsync("Enter");
 
         await ExpectAddressAsync("/Charts/phoenix-2/gargoyle-full-song/s21");
     }
@@ -628,11 +548,11 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
     {
         const string bar = "document.querySelector('[data-panel=bar]')";
         await OpenAsync(motion: motion);
-        await _page.Locator("#here").ClickAsync();
+        await Page.Locator("#here").ClickAsync();
         await Menu.ClickAsync();
-        Assert.False(await _page.EvaluateAsync<bool>($"'leaving' in {bar}.dataset"));
+        Assert.False(await Page.EvaluateAsync<bool>($"'leaving' in {bar}.dataset"));
 
-        var light = await _page.EvaluateAsync<string[]>($$"""
+        var light = await Page.EvaluateAsync<string[]>($$"""
             () => {
                 document.getElementById('link').click();
                 const light = getComputedStyle({{bar}}.querySelector('.sh-light'));
@@ -642,7 +562,7 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
 
         Assert.Equal(["true", lasts, atFirst], light);
         await ExpectAddressAsync("/TierLists/Single/21");
-        Assert.False(await _page.EvaluateAsync<bool>($"'leaving' in {bar}.dataset"));
+        Assert.False(await Page.EvaluateAsync<bool>($"'leaving' in {bar}.dataset"));
     }
 
     [Fact]
@@ -652,13 +572,13 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
     {
         await OpenAsync();
         await Menu.ClickAsync();
-        await _page.Context.RouteAsync("https://discord.gg/**", route => route.FulfillAsync(new RouteFulfillOptions { ContentType = "text/html", Body = "Discord" }));
+        await Page.Context.RouteAsync("https://discord.gg/**", route => route.FulfillAsync(new RouteFulfillOptions { ContentType = "text/html", Body = "Discord" }));
 
-        var tab = await _page.Context.RunAndWaitForPageAsync(() => Panel.Locator("[data-entry=discord]").ClickAsync());
+        var tab = await Page.Context.RunAndWaitForPageAsync(() => Panel.Locator("[data-entry=discord]").ClickAsync());
 
         await tab.CloseAsync();
         await ExpectAddressAsync(Here);
-        await Expect(_page.Locator("[data-leaving]")).ToHaveCountAsync(0);
+        await Expect(Page.Locator("[data-leaving]")).ToHaveCountAsync(0);
     }
 
     [Fact]
@@ -666,14 +586,14 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
     public async Task ThePagesOwnButtonOpensThePanelAndTheImportsDotIsOnYourFace()
     {
         await OpenAsync();
-        await _page.Locator("#find").ClickAsync();
+        await Page.Locator("#find").ClickAsync();
         await ExpectOpenAsync();
 
-        await _page.EvaluateAsync("shell.setImportPulse(true)");
-        await Expect(_page.Locator("[data-panel=importing]")).ToBeVisibleAsync();
-        Assert.True(await _page.EvaluateAsync<bool>("isImporting"));
-        await _page.EvaluateAsync("shell.setImportPulse(false)");
-        await Expect(_page.Locator("[data-panel=importing]")).ToBeHiddenAsync();
+        await Page.EvaluateAsync("shell.setImportPulse(true)");
+        await Expect(Page.Locator("[data-panel=importing]")).ToBeVisibleAsync();
+        Assert.True(await Page.EvaluateAsync<bool>("isImporting"));
+        await Page.EvaluateAsync("shell.setImportPulse(false)");
+        await Expect(Page.Locator("[data-panel=importing]")).ToBeHiddenAsync();
     }
 
     [Fact]
@@ -682,13 +602,13 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
     {
         await OpenAsync(width: 959);
 
-        await _page.Keyboard.PressAsync("/");
-        await _page.Keyboard.PressAsync("Control+K");
-        await _page.EvaluateAsync("shell.openSearch()");
+        await Page.Keyboard.PressAsync("/");
+        await Page.Keyboard.PressAsync("Control+K");
+        await Page.EvaluateAsync("shell.openSearch()");
 
-        await Expect(_page.Locator("[data-panel=bar]")).ToBeHiddenAsync();
+        await Expect(Page.Locator("[data-panel=bar]")).ToBeHiddenAsync();
         await Expect(Panel).ToBeHiddenAsync();
-        Assert.True(await _page.EvaluateAsync<bool>("askedTheOldShell"));
+        Assert.True(await Page.EvaluateAsync<bool>("askedTheOldShell"));
     }
 
     [Theory]
@@ -715,29 +635,5 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         await TypeAsync("zzqqxx");
         await Expect(Panel.Locator("[data-panel=nothing]")).ToBeVisibleAsync();
         await ExpectNothingCutOffAsync();
-    }
-
-    private async Task ExpectNothingCutOffAsync()
-    {
-        Assert.Empty(await _page.EvaluateAsync<string[]>("""
-            () => {
-                const seen = [...document.querySelectorAll('[data-panel=bar] :is(.sh-title, .sh-title > *, .sh-where, .sh-say, h3, h4, [data-entry], .piu-btn, input)')].filter(e => e.checkVisibility());
-                const ends = document.querySelector('[data-panel=panel]').getBoundingClientRect();
-                const wide = document.createElement('canvas').getContext('2d');
-                return seen.flatMap(e => {
-                    const at = e.getBoundingClientRect(), found = [];
-                    if (getComputedStyle(e).display !== 'inline' && (e.scrollWidth > e.clientWidth + 1 || !e.matches('.piu-btn') && e.scrollHeight > e.clientHeight + 3)) found.push('is cut');
-                    if (e.closest('[data-panel=panel]') && at.right > ends.right) found.push('sticks out');
-                    wide.font = getComputedStyle(e).font;
-                    if (e.matches('input') && wide.measureText(e.placeholder).width > e.clientWidth) found.push('has no room for its words');
-                    return found.map(what => `${e.textContent.trim() || e.placeholder} ${what}`);
-                }).concat(document.documentElement.scrollWidth > innerWidth ? ['the page scrolls sideways'] : []);
-            }
-            """));
-    }
-
-    private static async Task<string[]> BallsAsync(ILocator row, string which = "")
-    {
-        return await row.Locator($".sh-ball{which} img").EvaluateAllAsync<string[]>("balls => balls.map(ball => ball.alt)");
     }
 }

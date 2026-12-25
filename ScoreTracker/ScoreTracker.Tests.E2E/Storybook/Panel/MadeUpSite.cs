@@ -67,10 +67,14 @@ public static class MadeUpSite
 
     private sealed class WhoeverIsAsked(IHttpContextAccessor http) : ICurrentUserAccessor
     {
-        public bool IsLoggedIn => !$"{http.HttpContext!.Request.QueryString}{http.HttpContext.Request.Headers.Referer}".Contains("visitor");
+        private static readonly User PlayerOne = Player("11111111-1111-1111-1111-111111111111", "PlayerOne");
+        private static readonly User PlayerSix = Player("66666666-6666-6666-6666-666666666666", "PlayerSix");
 
-        public User User { get; } = new(Guid.Parse("11111111-1111-1111-1111-111111111111"), Name.From("PlayerOne"), true, null,
-            new Uri("https://piuimages.arroweclip.se/avatars/playerone.png"), null);
+        private string Asked => $"{http.HttpContext!.Request.QueryString}{http.HttpContext.Request.Headers.Referer}";
+
+        public bool IsLoggedIn => !Asked.Contains("visitor");
+
+        public User User => Asked.Contains("playersix") ? PlayerSix : PlayerOne;
 
         public bool IsLoggedInAsAdmin => false;
 
@@ -82,6 +86,11 @@ public static class MadeUpSite
         public void SetScopedUser(User user)
         {
             throw new NotSupportedException();
+        }
+
+        private static User Player(string id, string name)
+        {
+            return new User(Guid.Parse(id), Name.From(name), true, null, new Uri("https://piuimages.arroweclip.se/avatars/player.png"), null);
         }
     }
 

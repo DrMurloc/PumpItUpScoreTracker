@@ -17,6 +17,12 @@ namespace ScoreTracker.Tests.E2E.Storybook.Panel;
 [Route("/Panel")]
 [Route("/TierLists")]
 [Route("/TierLists/{Side}/{Level}")]
+[Route("/Titles")]
+[Route("/Pumbility")]
+[Route("/WeeklyCharts")]
+[Route("/Charts")]
+[Route("/Community/Leaderboard")]
+[Route("/Communities/Invite/{Code}")]
 public sealed class PanelPage : ComponentBase
 {
     private const string Shell = """
@@ -69,7 +75,7 @@ public sealed class PanelPage : ComponentBase
               <span onclick="shell.openSearch()"><button id="find" type="button">Find a chart</button></span>
             </main>
             {Shell}
-            {string.Concat(LibraryFiles.Scripts.Select(file => LibraryFiles.Folder + file).Concat(["js/site-search.js", "js/shell-panel.js"]).Select(file => $"<script src=\"{file}\"></script>"))}
+            {string.Concat(LibraryFiles.Scripts.Select(file => LibraryFiles.Folder + file).Concat(["js/site-search.js", "js/shell-recents.js", "js/shell-panel.js"]).Select(file => $"<script src=\"{file}\"></script>"))}
             </body></html>
             """);
     }

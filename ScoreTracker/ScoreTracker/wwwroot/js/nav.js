@@ -275,6 +275,8 @@
             var dot = document.getElementById('shell-import-pulse');
             if (dot) dot.hidden = !running;
         },
+        forgetRecents: function () {
+        },
         refreshActiveNav: refreshActiveNav
     };
 

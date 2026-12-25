@@ -53,7 +53,7 @@
 <template data-empty="ball" data-pictures="@JsonSerializer.Serialize(Pictures)">
     <a class="sh-ball" tabindex="-1"><img alt="" data-part="picture" /><span class="sh-chip" data-part="chip"></span></a>
 </template>
-@foreach (var (kind, title) in new[] { ("pages", L["Pages"]), ("songs", L["Charts"]), ("communities", L["Communities"]), ("people", L["Players"]) })
+@foreach (var (kind, title) in new[] { ("recent-pages", L["Recent pages"]), ("recent-folders", L["Recent folders"]), ("pages", L["Pages"]), ("songs", L["Charts"]), ("communities", L["Communities"]), ("people", L["Players"]) })
 {
     <template data-empty="@kind">
         <div role="group" aria-label="@title">
@@ -62,6 +62,9 @@
     </template>
 }
 <template data-empty="folders"><div role="group" aria-label="@L["Tier Lists"]"></div></template>
+<template data-empty="balls"><div class="sh-row" role="option" aria-selected="false" tabindex="-1" data-folders><span class="sh-balls" data-part="balls"></span></div></template>
+<template data-empty="clear"><Button Kind="Kind.Quiet" Size="LibrarySize.Small" data-part="clear">@L["Recent pages: Clear"]</Button></template>
+<template data-empty="forget"><IconButton Icon="IconName.Close" Label="@L["Forget {0}", "{0}"]" Size="LibrarySize.Small" ShowsName="false" tabindex="-1" data-part="forget" /></template>
 <template data-empty="wait"><div class="sh-wait"></div></template>
 <template data-empty="offline"><p class="sh-say">@L["Players need a connection. Everything else here works without one."]</p></template>
 
@@ -74,7 +77,7 @@
         .Where(type => type != ChartType.HalfDouble || MixProfiles.For(Mix).Art.HasHalfDoubleBubble)
         .ToDictionary(type => type.GetShortHand().ToLowerInvariant(), PictureOf)
         .Concat(Enum.GetValues<ChartTypeCategory>()
-            .Select(side => KeyValuePair.Create($"folder-{side.GetShortHand()[..1].ToLowerInvariant()}", PictureOf(side.TypeOn(Mix)))))
+            .Select(side => KeyValuePair.Create($"folder-{SearchFolders.LetterOf(side)}", PictureOf(side.TypeOn(Mix)))))
         .ToDictionary();
 
     private string PictureOf(ChartType type) => ShareCardImages.DifficultyBubble(Mix, type, type.GetShortHand() + Level);

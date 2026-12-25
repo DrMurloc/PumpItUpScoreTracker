@@ -29,6 +29,8 @@ public sealed class PanelModelFactory(
     private const int CommunitiesInTheMenu = 3;
     private const int PagesToStartWith = 6;
 
+    private static readonly string[] NeverKept = { "home", "login", "logout" };
+
     private static readonly string[] Importers = { "import-scores", "upload-xx-scores" };
 
     private static readonly string[] StartOfAPlayer =
@@ -62,7 +64,7 @@ public sealed class PanelModelFactory(
             Entries(shell, viewer, communities, tournaments).ToLookup(e => e.Group, e => e.Entry),
             (shell.IsLoggedIn ? StartOfAPlayer : StartOfAVisitor).Where(offered.ContainsKey).Take(PagesToStartWith)
             .Select(id => pages.PageOf(offered[id], shell.IsLoggedIn)).ToArray(),
-            new PanelFacts(await songs, await destinations, $"/Search/People/{ChartSlugs.MixSlug(mix)}",
+            new PanelFacts(shell.UserId, HasFolders(shell), await songs, await destinations, $"/Search/People/{ChartSlugs.MixSlug(mix)}",
                 new Dictionary<string, string>
                 {
                     [Destination.Me] = shell.UserId?.ToString() ?? OwnPageRedirectController.Me,
@@ -70,7 +72,10 @@ public sealed class PanelModelFactory(
                     ["{level}"] = folder[1]
                 },
                 Destinations.All.Where(d => d.NeedsRecap && !shell.HasRecap).Select(d => d.Id).ToArray(),
-                communities, await levels, tournaments));
+                communities, await levels, tournaments))
+        {
+            Here = WorthKeeping(shell, tournaments)
+        };
     }
 
     private IEnumerable<(DestinationGroup Group, PanelEntry Entry)> Entries(ShellViewModel shell,
@@ -142,12 +147,35 @@ public sealed class PanelModelFactory(
 
     private static string? Here(ShellViewModel shell)
     {
-        var parts = shell.ReturnUrl.Split('?', 2);
         var path = shell.ActivePath.TrimEnd('/');
         if ($"{path}/".StartsWith("/TierLists/", StringComparison.OrdinalIgnoreCase)) return TierLists;
-        if (Destinations.At(path, shell.UserId) is { } destination) return destination.Id;
-        return path.Equals("/Community/Leaderboard", StringComparison.OrdinalIgnoreCase) && parts.Length > 1 &&
-               QueryHelpers.ParseQuery(parts[1]).TryGetValue("CommunityName", out var name)
+        return Destinations.At(path, shell.UserId)?.Id ?? CommunityAt(shell);
+    }
+
+    private static string? WorthKeeping(ShellViewModel shell, IEnumerable<SearchPage> tournaments)
+    {
+        var path = shell.ActivePath.TrimEnd('/');
+        if (path.Split('/') is ["", var root, var side, var level] &&
+            root.Equals("TierLists", StringComparison.OrdinalIgnoreCase))
+            return HasFolders(shell) && ChartTypeCategories.TryParse(side, out var category) &&
+                   int.TryParse(level, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+                ? $"{SearchFolders.LetterOf(category)}{number}"
+                : null;
+        var here = Destinations.At(shell.ReturnUrl, shell.UserId)?.Id ?? CommunityAt(shell) ??
+                   tournaments.FirstOrDefault(t => t.To.Equals(path, StringComparison.OrdinalIgnoreCase))?.Id;
+        return NeverKept.Contains(here) || (here == TierLists && HasFolders(shell)) ? null : here;
+    }
+
+    private static bool HasFolders(ShellViewModel shell)
+    {
+        return !shell.CurrentMix.UsesLegacyScoring();
+    }
+
+    private static string? CommunityAt(ShellViewModel shell)
+    {
+        var query = shell.ReturnUrl.Split('?', 2).ElementAtOrDefault(1);
+        return shell.ActivePath.TrimEnd('/').Equals("/Community/Leaderboard", StringComparison.OrdinalIgnoreCase) &&
+               QueryHelpers.ParseQuery(query).TryGetValue("CommunityName", out var name)
             ? IdOfCommunity(name.ToString())
             : null;
     }
