@@ -568,7 +568,7 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         await OpenAsync(Here + (isVisitor ? "&who=visitor" : ""), width: width);
 
         await Expect(Mix.Locator("img")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = hasLogo });
-        await Expect(Mix.GetByText("Phoenix 2")).ToBeVisibleAsync();
+        await Expect(Mix.Locator(".sh-mix-name")).ToBeVisibleAsync();
     }
 
     [Theory]

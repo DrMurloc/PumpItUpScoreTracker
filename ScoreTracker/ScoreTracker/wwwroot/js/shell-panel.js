@@ -11,6 +11,9 @@
     const FOLDER = /^[sdc]\d+$/;
     const FOLDER_ADDRESS = /^\/TierLists\/(Single|Double|CoOp)\/(\d+)\/?$/i;
     const HANGUL = /[ㄱ-힣ᄀ-ᇿ]/;
+    const ANY_LETTER = /./su;
+    const READABLE_LETTER = /[\p{L}\p{N}]/u;
+    const MOST_PLAYERS_OF_A_CO_OP = 5;
     const KEY_OF_AN_UNFINISHED_LETTER = 229;
     const DESKTOP = 960;
     const TABLET = 700;
@@ -91,32 +94,34 @@
         return row;
     }
 
-    const pictures = JSON.parse(document.querySelector('template[data-empty=ball]').dataset.pictures);
+    const firstLetterOf = (name, letter) => letter.exec(name)?.[0].toUpperCase() ?? '?';
+    const emptyBalls = [...document.querySelectorAll('template[data-any-level]')].map(template => template.dataset);
+    const kindsOfBalls = new Set(emptyBalls.map(ball => ball.empty));
+    const { anyLevel } = emptyBalls[0];
 
-    function drawBall({ type, level, name, to }) {
-        const ball = empty('ball');
-        const picture = part(ball, 'picture');
-        const chip = part(ball, 'chip');
-        chip.textContent = name;
+    function drawBall({ kind, level, to }) {
+        const ball = empty(`ball-${kind}`);
+        const [picture, words] = ball.children;
+        const withItsLevel = text => text.replace(anyLevel, level);
+        picture.src = withItsLevel(picture.getAttribute('src'));
+        picture.alt = withItsLevel(picture.alt);
+        words.setAttribute('aria-label', picture.alt);
+        words.firstElementChild.textContent = withItsLevel(words.textContent);
         if (to) ball.href = to;
-        const showChip = () => {
-            picture.remove();
-            chip.hidden = false;
-        };
-        if (!pictures[type]) {
-            showChip();
-            return ball;
-        }
-        chip.hidden = true;
-        picture.alt = name;
-        picture.addEventListener('error', showChip, { once: true });
-        picture.src = say(pictures[type], level);
         return ball;
     }
 
-    const ballOfChart = chart => drawBall({
-        type: chart.shown === chart.code ? chart.type : null, level: chart.level, name: chart.shown.toUpperCase(), to: chart.to
-    });
+    function drawName(chart) {
+        const ball = empty('ball');
+        part(ball, 'chip').textContent = chart.shown.toUpperCase();
+        ball.href = chart.to;
+        return ball;
+    }
+
+    const hasABall = ({ type, level, code, shown }) => shown === code && kindsOfBalls.has(`ball-${type}`)
+        && !(type === 'coop' && level > MOST_PLAYERS_OF_A_CO_OP);
+    const ballOfChart = chart => hasABall(chart) ? drawBall({ kind: chart.type, level: chart.level, to: chart.to }) : drawName(chart);
+    const ballOfFolder = ({ side, level, to }) => drawBall({ kind: `folder-${side}`, level, to });
 
     const idOf = row => row.kind === 'community' ? `community:${row.name}` : row.id;
 
@@ -139,7 +144,7 @@
         },
         folder(folder) {
             const row = empty('folder');
-            part(row, 'ball').replaceWith(...drawBall({ type: `folder-${folder.side}`, level: folder.level, name: folder.code.toUpperCase() }).childNodes);
+            part(row, 'ball').replaceWith(...ballOfFolder(folder).childNodes);
             fill(row, 'name', folder.name);
             row.dataset.id = TIER_LISTS;
             return leadTo(row, folder.to);
@@ -147,7 +152,9 @@
         song(song, isAnswer, typed, index, mostBalls) {
             const row = empty('song');
             const { charts, more } = index.balls(song, mostBalls(Boolean(song.without)));
-            part(row, 'jacket').src = song.picture;
+            const jacket = part(row, 'jacket');
+            jacket.src = song.picture;
+            jacket.nextElementSibling.dataset.first = firstLetterOf(song.name, ANY_LETTER);
             fill(row, 'name', song.name);
             fill(row, 'korean', (isKorean || HANGUL.test(typed)) && song.korean);
             fill(row, 'without', song.without && say(part(row, 'without').dataset.text, song.without));
@@ -164,15 +171,22 @@
         },
         person(person) {
             const row = empty('person');
-            const name = part(row, 'name');
-            part(row, 'face').src = person.picture;
-            fill(row, 'name', person.name);
+            const face = part(row, 'face');
+            const player = part(row, 'player');
+            const [flag, name, country] = player.children;
+            face.dataset.letter = firstLetterOf(person.name, READABLE_LETTER);
+            face.firstElementChild.src = person.picture;
+            name.textContent = person.name;
+            if (person.flag) {
+                flag.src = person.flag;
+                country.textContent = say(country.textContent, person.country);
+            } else {
+                delete player.dataset.flag;
+                flag.remove();
+                country.remove();
+            }
             fill(row, 'tag', person.tag);
             for (const mark of ['you', 'rival', 'community']) if (mark !== person.mark) part(row, mark).remove();
-            if (person.flag) {
-                name.classList.add('sh-flag');
-                name.style.setProperty('--flag', `url(${JSON.stringify(person.flag)})`);
-            }
             return leadTo(row, person.to);
         },
         recentPage(id, page) {
@@ -185,8 +199,7 @@
         },
         recentFolders(folders) {
             const row = empty('balls');
-            part(row, 'balls').append(...folders.map(({ side, level, code, to }) =>
-                drawBall({ type: `folder-${side}`, level, name: code.toUpperCase(), to })));
+            part(row, 'balls').append(...folders.map(ballOfFolder));
             row.dataset.wanted = 0;
             return row;
         }
