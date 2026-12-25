@@ -41,7 +41,7 @@ namespace ScoreTracker.Web.Controllers
             pages.AddRange((await _mediator.Send(new GetMoMSeasonsQuery(MixEnum.Phoenix), cancellationToken))
                 .Where(s => !s.Season.IsLive)
                 .Select(s => "https://piuscores.arroweclip.se" + MoMText.SeasonPath(s.Season.Id)));
-            pages.AddRange(charts
+            pages.AddRange((await _mediator.Send(new GetChartsQuery(MixEnum.Phoenix2), cancellationToken))
                 .Where(c => c.Type.Category() != ChartTypeCategory.CoOp)
                 .Select(c => (Type: c.Type.Category(), Level: (int)c.Level))
                 .Distinct()

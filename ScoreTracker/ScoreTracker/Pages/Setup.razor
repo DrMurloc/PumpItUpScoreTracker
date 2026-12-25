@@ -614,7 +614,7 @@
     private string _country = string.Empty;
     private string _culture = SupportedCultures.Automatic;
     private bool _isPublic;
-    private MixEnum _mix = MixEnum.Phoenix2;
+    private MixEnum _mix = IUiSettingsAccessor.DefaultMix;
     private bool _mixPicked;
     private IReadOnlyList<CountryRecord> _countries = Array.Empty<CountryRecord>();
 

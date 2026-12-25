@@ -3330,6 +3330,9 @@
   <data name="Easiest to score first, from your Score tier list" xml:space="preserve">
     <value>スコアを出しやすい順 — 自分のスコアティアリスト基準</value>
   </data>
+  <data name="Easiest: {0}, {1}, {2}. Hardest: {3}, {4}, {5}." xml:space="preserve">
+    <value>最も簡単な譜面：{0}、{1}、{2}。最も難しい譜面：{3}、{4}、{5}。</value>
+  </data>
   <data name="Easy" xml:space="preserve">
     <value>簡単</value>
   </data>
@@ -3469,6 +3472,9 @@
   </data>
   <data name="Every grade stacked per folder, with a broken / unplayed cap for the folder count." xml:space="preserve">
     <value>フォルダごとに全グレードを積み上げ、未クリア／未プレイの区分でフォルダ総数も表示。</value>
+  </data>
+  <data name="Every level on {0}, its charts sorted from the easiest to the hardest." xml:space="preserve">
+    <value>{0}の全レベルの譜面を、最も簡単なものから最も難しいものまで順に並べています。</value>
   </data>
   <data name="Every level, every grade" xml:space="preserve">
     <value>全レベル、全ランク</value>
@@ -15277,6 +15283,9 @@
   </data>
   <data name="{0} without" xml:space="preserve">
     <value>なし{0}</value>
+  </data>
+  <data name="{0} {1} charts on {2}, sorted by how hard they are to pass." xml:space="preserve">
+    <value>{2}の{1}の譜面{0}件を、クリアの難しさ順に並べています。</value>
   </data>
   <data name="{0} {1}% → **{2}%**" xml:space="preserve">
     <value>{0} {1}% → **{2}%**</value>

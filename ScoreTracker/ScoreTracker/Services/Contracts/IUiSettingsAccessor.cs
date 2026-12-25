@@ -4,6 +4,8 @@ namespace ScoreTracker.Web.Services.Contracts;
 
 public interface IUiSettingsAccessor
 {
+    const MixEnum DefaultMix = MixEnum.Phoenix2;
+
     const string MixSettingKey = "Universal__CurrentMix";
 
     const string SetupCompletedSettingKey = "Universal__SetupCompleted";

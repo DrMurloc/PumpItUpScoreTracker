@@ -211,20 +211,79 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task UiSettingsRoundTripPreservesKeyValuePairsAsJson()
+    [Trait("Verifies", "ACCOUNT-014")]
+    public async Task ASavedSettingJoinsTheOthersAndReplacesOnlyItself()
     {
         var userId = await _seed.SeedUserAsync();
-        var settings = new Dictionary<string, string>
-        {
-            ["theme"] = "dark",
-            ["PreviousPageCount"] = "42"
-        };
 
-        await BuildRepository().SaveUserUiSettings(userId, settings);
+        await BuildRepository().SaveUserUiSetting(userId, "theme", "dark");
+        await BuildRepository().SaveUserUiSetting(userId, "PreviousPageCount", "42");
+        await BuildRepository().SaveUserUiSetting(userId, "THEME", "Líght \"☆\"");
 
         var retrieved = await BuildRepository().GetUserUiSettings(userId);
-        Assert.Equal("dark", retrieved["theme"]);
+        Assert.Equal(2, retrieved.Count);
+        Assert.Equal("Líght \"☆\"", retrieved["theme"]);
         Assert.Equal("42", retrieved["PreviousPageCount"]);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-014")]
+    public async Task AClearedSettingLeavesTheOthersAndClearingANeverSavedOneChangesNothing()
+    {
+        var userId = await _seed.SeedUserAsync();
+        await BuildRepository().ClearUserUiSetting(userId, "Culture");
+        Assert.Empty(await BuildRepository().GetUserUiSettings(userId));
+
+        await BuildRepository().SaveUserUiSetting(userId, "Culture", "en-US");
+        await BuildRepository().SaveUserUiSetting(userId, "theme", "dark");
+        await BuildRepository().ClearUserUiSetting(userId, "Culture");
+        await BuildRepository().ClearUserUiSetting(userId, "NeverSaved");
+
+        Assert.Equal(new Dictionary<string, string> { ["theme"] = "dark" },
+            await BuildRepository().GetUserUiSettings(userId));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Verifies", "ACCOUNT-014")]
+    public async Task SettingsSavedAtTheSameMomentAreAllKept(bool hasSettingsAlready)
+    {
+        var userId = await _seed.SeedUserAsync();
+        if (hasSettingsAlready) await BuildRepository().SaveUserUiSetting(userId, "theme", "dark");
+        await using var holder = await _fixture.DbContextFactory.CreateDbContextAsync();
+        await using var hold = await holder.Database.BeginTransactionAsync();
+        await holder.Database.ExecuteSqlRawAsync(
+            "SELECT TOP (1) 1 FROM scores.UserSettings WITH (TABLOCK, HOLDLOCK)");
+
+        var saves = new[]
+        {
+            BuildRepository().SaveUserUiSetting(userId, "NoticeSeen", "true"),
+            BuildRepository().SaveUserUiSetting(userId, "Universal__CurrentMix", "Phoenix"),
+            BuildRepository().SaveUserUiSetting(userId, "Universal__SetupCompleted", "true")
+        };
+        await SavesHeldBack(saves.Length);
+        await hold.CommitAsync();
+        await Task.WhenAll(saves);
+
+        var kept = await BuildRepository().GetUserUiSettings(userId);
+        Assert.Equal("true", kept["NoticeSeen"]);
+        Assert.Equal("Phoenix", kept["Universal__CurrentMix"]);
+        Assert.Equal("true", kept["Universal__SetupCompleted"]);
+        Assert.Equal(hasSettingsAlready ? 4 : 3, kept.Count);
+    }
+
+    private async Task SavesHeldBack(int count)
+    {
+        await using var spy = await _fixture.DbContextFactory.CreateDbContextAsync();
+        var giveUp = DateTime.UtcNow.AddSeconds(20);
+        while (await spy.Database.SqlQueryRaw<int>(
+                       "SELECT COUNT(*) AS Value FROM sys.dm_exec_requests WHERE blocking_session_id <> 0 AND database_id = DB_ID()")
+                   .SingleAsync() < count)
+        {
+            Assert.True(DateTime.UtcNow < giveUp, "the saves never waited for each other");
+            await Task.Delay(50);
+        }
     }
 
     [Fact]
@@ -233,12 +292,11 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
         var on = await _seed.SeedUserAsync();
         var alsoOn = await _seed.SeedUserAsync();
         var another = await _seed.SeedUserAsync();
-        await BuildRepository().SaveUserUiSettings(on, new Dictionary<string, string>
-            { ["Universal__HardmodeOptIn"] = "true", ["theme"] = "dark" });
-        await BuildRepository().SaveUserUiSettings(alsoOn, new Dictionary<string, string>
-            { ["Universal__HardmodeOptIn"] = "yes" });
-        await BuildRepository().SaveUserUiSettings(another, new Dictionary<string, string>
-            { ["UniversalXXHardmodeOptIn"] = "true", ["note"] = "Universal__HardmodeOptIn" });
+        await BuildRepository().SaveUserUiSetting(on, "Universal__HardmodeOptIn", "true");
+        await BuildRepository().SaveUserUiSetting(on, "theme", "dark");
+        await BuildRepository().SaveUserUiSetting(alsoOn, "Universal__HardmodeOptIn", "yes");
+        await BuildRepository().SaveUserUiSetting(another, "UniversalXXHardmodeOptIn", "true");
+        await BuildRepository().SaveUserUiSetting(another, "note", "Universal__HardmodeOptIn");
 
         Assert.Equal(new Dictionary<Guid, string> { [on] = "true", [alsoOn] = "yes" },
             await BuildRepository().GetUiSetting("Universal__HardmodeOptIn"));

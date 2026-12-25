@@ -6,7 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.EventCompetition.Contracts;
 using ScoreTracker.EventCompetition.Contracts.Queries;
+using ScoreTracker.Rivals.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Web.Components.MoM;
 using ScoreTracker.Web.Pages.Competition.MoM;
 using ScoreTracker.Web.Services;
 using Xunit;
@@ -77,6 +79,32 @@ public sealed partial class MoMSeasonPageTests
         Assert.NotEmpty(cut.FindAll("[data-testid=mom-board-row]"));
         Assert.Empty(cut.FindAll("[data-testid=mom-no-boards]"));
         Assert.DoesNotContain("scoring is settled", cut.Markup);
+    }
+
+    [Fact]
+    [Trait("Verifies", "MOM-001")]
+    public void AnEndedSeasonThatOnlyPhoenixPlayedNamesPhoenixAndReadsTheRestByIt()
+    {
+        SignIn();
+        _mix = MixEnum.Phoenix2;
+        Page();
+        Mediator.Setup(m => m.Send(It.IsAny<GetMoMSeasonPageQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new MoMSeasonPage(
+                new MoMSeasonSummary(Guid.NewGuid(), "March of Murlocs 2", Now.AddMonths(-8), Now.AddMonths(-6), false),
+                new[]
+                {
+                    new MoMBoardView(Doubles, ChartType.Double, MixEnum.Phoenix, TimeSpan.FromMinutes(105),
+                        new[] { Row(1, Player("김재현"), 59319) }, null)
+                }, null, null));
+
+        var cut = RenderComponent<Season>();
+
+        Assert.Equal("Phoenix · March of Murlocs", cut.Find(".pmb-eyebrow").TextContent.Trim());
+        Assert.Contains("59,319", cut.Find("[data-testid=mom-board-row]").TextContent);
+        Assert.Empty(cut.FindAll("[data-testid=mom-no-boards]"));
+        Assert.Equal(MixEnum.Phoenix, cut.FindComponent<MoMPastSeasonsIsland>().Instance.Mix);
+        Mediator.Verify(m => m.Send(It.Is<GetMyRivalsQuery>(q => q.Mix == MixEnum.Phoenix), It.IsAny<CancellationToken>()), Times.Once);
+        Mediator.Verify(m => m.Send(It.Is<GetMyRivalsQuery>(q => q.Mix != MixEnum.Phoenix), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]

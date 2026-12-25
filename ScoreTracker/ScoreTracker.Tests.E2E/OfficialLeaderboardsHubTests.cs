@@ -1,4 +1,5 @@
 ﻿using Microsoft.Playwright;
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
 
@@ -22,7 +23,7 @@ public sealed class OfficialLeaderboardsHubTests : IAsyncLifetime
         await _fixture.ResetDatabaseAsync();
         var chartId = await _fixture.Seed.SeedPhoenixChartAsync("Wire Inferno", 26, "Double");
         await _fixture.Seed.SeedOfficialSnapshotAsync(chartId, "Wire Inferno D26", SealedAt);
-        _browser = await _fixture.NewBrowserContextAsync();
+        _browser = await _fixture.NewBrowserContextAsync(MixEnum.Phoenix);
         _page = await _browser.NewPageAsync();
     }
 

@@ -1285,7 +1285,7 @@ else
     {
         if (folder.Category == ChartTypeCategory.CoOp)
         {
-            NavManager.NavigateTo($"/TierLists/{folder.Category}/{folder.Level}");
+            NavManager.NavigateTo($"/TierLists/{folder.Category}/{folder.Level}", forceLoad: true);
             return;
         }
 
@@ -1321,7 +1321,7 @@ else
         _currentMix = await UiSettings.GetSelectedMix();
         if (!_currentMix.HasPumbility())
         {
-            NavManager.NavigateTo("/TierLists");
+            NavManager.NavigateTo("/TierLists", forceLoad: true);
             return;
         }
 
@@ -1335,7 +1335,7 @@ else
 
         if (_folder == ChartTypeCategory.CoOp)
         {
-            NavManager.NavigateTo($"/TierLists/{_folder}/{_level}");
+            NavManager.NavigateTo($"/TierLists/{_folder}/{_level}", forceLoad: true);
             return;
         }
 

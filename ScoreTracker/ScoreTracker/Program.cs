@@ -266,6 +266,7 @@ builder.Services.AddScoped<SearchFiles>();
 builder.Services.AddScoped<SearchPeople>();
 builder.Services.AddScoped<ScoreTracker.Web.Services.SessionBreakdownBuilder>();
 builder.Services.AddScoped<ChartUrlResolver>();
+builder.Services.AddScoped<PlainTierLists>();
 builder.Services.AddScoped<StaticHeadResolver>();
 builder.Services.AddScoped<IImportCredentialClientStore, ImportCredentialClientStore>();
 builder.Services.AddScoped<BrokenScorePreference>();
