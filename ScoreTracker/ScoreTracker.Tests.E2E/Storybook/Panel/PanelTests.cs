@@ -549,21 +549,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
     [Trait("Verifies", "NAV-025")]
     public async Task ABrowserThatKnowsNoPopoverShowsThePageAndMenuStillWorks(Engine engine, int width)
     {
-        await OpenAsync(engine: engine, width: width);
-        await Page.RouteAsync("**/*", async route =>
-        {
-            if (route.Request.ResourceType is not ("document" or "stylesheet" or "script") || !route.Request.Url.StartsWith("http://127.0.0.1", StringComparison.Ordinal))
-            {
-                await route.FallbackAsync();
-                return;
-            }
-
-            var answer = await route.FetchAsync();
-            var body = (await answer.TextAsync()).Replace(":popover-open", ":nobody-knows-this").Replace("[popover]", "[data-popover]")
-                .Replace(" popover=", " data-popover=").Replace(" popover ", " data-popover ");
-            await route.FulfillAsync(new RouteFulfillOptions { Response = answer, Body = body });
-        });
-        await Page.GotoAsync(Here);
+        await OpenWithoutPopoversAsync(Here, engine, width);
 
         await ExpectClosedAsync();
         await Expect(Mixes).ToBeHiddenAsync();

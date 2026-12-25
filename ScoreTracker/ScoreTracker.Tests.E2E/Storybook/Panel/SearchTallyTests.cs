@@ -210,6 +210,48 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
 
     [Fact]
     [Trait("Verifies", "SEARCH-027")]
+    public async Task GoInTheMiddleOfAWordCountsAsARowTaken()
+    {
+        await OpenHereAsync(width: Phone);
+        await Menu.TapAsync();
+        var devTools = await Page.Context.NewCDPSessionAsync(Page);
+        await devTools.SendAsync("Input.imeSetComposition",
+            new Dictionary<string, object> { ["text"] = "d22", ["selectionStart"] = 3, ["selectionEnd"] = 3 });
+        await Expect(Marked).ToContainTextAsync("Doubles 22");
+
+        await devTools.SendAsync("Input.dispatchKeyEvent",
+            new Dictionary<string, object> { ["type"] = "rawKeyDown", ["key"] = "Enter", ["code"] = "Enter", ["windowsVirtualKeyCode"] = 13 });
+
+        await ExpectAddressAsync("/TierLists/Double/22");
+        await ExpectEndedAsync("how=taken&asked=short&screen=phone");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome, 1280, "desktop")]
+    [InlineData(Engine.Chrome, Phone, "phone")]
+    [InlineData(Engine.Safari, 1280, "desktop")]
+    [InlineData(Engine.Safari, Phone, "phone")]
+    [Trait("Verifies", "SEARCH-027")]
+    public async Task ABrowserThatKnowsNoPopoverCountsEachSearchOnce(Engine engine, int width, string screen)
+    {
+        await OpenWithoutPopoversAsync(_here, engine, width);
+        await Menu.ClickAsync();
+        await TypeAsync("gargoyle");
+        await Menu.ClickAsync();
+        await ExpectClosedAsync();
+        await ExpectEndedAsync($"how=answers&asked=short&screen={screen}");
+
+        await Menu.ClickAsync();
+        await TypeAsync("d22");
+        await Page.Keyboard.PressAsync("Enter");
+
+        await ExpectAddressAsync("/TierLists/Double/22");
+        await ExpectEndedAsync($"how=answers&asked=short&screen={screen}", $"how=taken&asked=short&screen={screen}");
+        ForgiveTheLibrary();
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-027")]
     public async Task ATabletThatTurnsCarriesTheSearchOver()
     {
         await OpenHereAsync(width: 768);
