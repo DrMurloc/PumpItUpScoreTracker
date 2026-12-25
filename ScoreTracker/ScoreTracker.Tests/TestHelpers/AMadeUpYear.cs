@@ -56,9 +56,16 @@ internal static class AMadeUpYear
     public static (RecapShared Shared, IReadOnlyDictionary<Guid, Recap> Recaps) WorkedOut(this EverybodyBuilder everybody,
         IReadOnlyDictionary<Guid, RecapSummary>? before = null)
     {
-        var (shared, recaps) = new RecapMaker(NullLogger<RecapMaker>.Instance).Make(everybody.Build(),
+        var (morning, recaps) = new RecapMaker(NullLogger<RecapMaker>.Instance).Make(everybody.Build(),
             before ?? new Dictionary<Guid, RecapSummary>(), InDecember);
-        return (shared, recaps.ToDictionary(recap => recap.UserId));
+        return (morning.InEveryDeck(), recaps.ToDictionary(recap => recap.UserId));
+    }
+
+    public static RecapDeck DeckAfterTheMorningOf(this RecapPlayer player, EverybodyBuilder everybody)
+    {
+        var maker = new RecapMaker(NullLogger<RecapMaker>.Instance);
+        var (morning, _) = maker.Make(everybody.Build(), new Dictionary<Guid, RecapSummary>(), InDecember);
+        return maker.MakeOne(player, null, morning)!.Deck;
     }
 
     public static RecapDeck DeckOf(RecapPlayer player, params RecapPlayer[] others)

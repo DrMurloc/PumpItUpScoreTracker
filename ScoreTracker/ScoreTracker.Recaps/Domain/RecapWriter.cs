@@ -25,11 +25,11 @@ internal static class RecapWriter
                     achievement => achievement.Value.InNumbers())
             },
             Deck2026.Of(year, who, achievements, morning.Edition.Mixes.Where(player.Scores.Mixes.ContainsKey)
-                .Select(mix => FactsOf(player.Scores.Mixes[mix], player.WorldPlaces.GetValueOrDefault(mix), morning))
+                .Select(mix => FactsOf(player.Scores.Mixes[mix], year.Year.Person, player.WorldPlaces.GetValueOrDefault(mix), morning))
                 .ToArray(), morning));
     }
 
-    private static PlainFacts FactsOf(PlayerOnMix player, IReadOnlyList<AccountPlacement>? worldPlaces, Morning morning)
+    private static PlainFacts FactsOf(PlayerOnMix player, Guid person, IReadOnlyList<AccountPlacement>? worldPlaces, Morning morning)
     {
         return new PlainFacts(player.Mix, player.Plays.Count, player.PassedCharts.Count, player.Sessions.Count,
             player.DatedPlays.Select(p => p.At.UtcDateTime.Date).Distinct().Count(),
@@ -37,7 +37,7 @@ internal static class RecapWriter
             player.Plays.Sum(p => p.Chart.Song.Duration.TotalHours),
             HardestPassOf(player),
             WorldPlaces.BestOf(worldPlaces ?? Array.Empty<AccountPlacement>(), morning.Charts[player.Mix]),
-            AheadOfTheMost.Of(player, morning.BestPasses[player.Mix]));
+            AheadOfTheMost.Of(player, person, morning.BestPasses[player.Mix]));
     }
 
     private static HardestPass? HardestPassOf(PlayerOnMix player)

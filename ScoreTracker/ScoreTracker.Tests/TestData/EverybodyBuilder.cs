@@ -72,8 +72,9 @@ internal sealed class EverybodyBuilder
         var mixes = RecapEditions.Year2026.Mixes;
         return new Everybody(RecapEditions.Year2026, _players,
             mixes.ToDictionary(mix => mix, _ => (IReadOnlyDictionary<Guid, Chart>)charts),
-            mixes.ToDictionary(mix => mix, mix => new BestPasses(_players.Where(player => !player.IsSecondAccount)
-                .Select(player => player.Scores.Mixes.GetValueOrDefault(mix)).OfType<PlayerOnMix>())),
+            mixes.ToDictionary(mix => mix, mix => new BestPasses(_players
+                .Where(player => !player.IsSecondAccount && player.Scores.Mixes.ContainsKey(mix))
+                .Select(player => (player.Id, player.Scores.Mixes[mix])))),
             _communities, _popularity, _hardmodeCharts, _weeklyCharts, _brackets);
     }
 }

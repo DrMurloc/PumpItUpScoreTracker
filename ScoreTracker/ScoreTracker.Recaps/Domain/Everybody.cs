@@ -14,4 +14,7 @@ internal sealed record Everybody(
     IReadOnlyDictionary<Guid, double> Popularity,
     IReadOnlySet<Guid> HardmodeCharts,
     IReadOnlySet<WeeklyBoardChart> WeeklyCharts,
-    IReadOnlyDictionary<Guid, decimal> BracketShares);
+    IReadOnlyDictionary<Guid, decimal> BracketShares)
+{
+    public OnWorldBoards OnWorldBoards { get; init; } = OnWorldBoards.Nobody;
+}

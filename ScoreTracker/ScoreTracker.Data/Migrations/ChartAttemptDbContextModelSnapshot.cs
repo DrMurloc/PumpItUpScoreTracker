@@ -4140,6 +4140,20 @@ namespace ScoreTracker.Data.Migrations
                     b.ToTable("Recap", "scores");
                 });
 
+            modelBuilder.Entity("ScoreTracker.Recaps.Infrastructure.Entities.RecapMorningEntity", b =>
+                {
+                    b.Property<string>("Edition")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<byte[]>("Morning")
+                        .HasColumnType("varbinary(max)");
+
+                    b.HasKey("Edition");
+
+                    b.ToTable("RecapEdition", "scores");
+                });
+
             modelBuilder.Entity("ScoreTracker.Rivals.Infrastructure.Entities.RivalBlockEntity", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -5197,6 +5211,15 @@ namespace ScoreTracker.Data.Migrations
                     b.HasOne("ScoreTracker.Randomizer.Infrastructure.Entities.RandomizerDrawEntity", null)
                         .WithMany()
                         .HasForeignKey("DrawId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ScoreTracker.Recaps.Infrastructure.Entities.RecapMorningEntity", b =>
+                {
+                    b.HasOne("ScoreTracker.Recaps.Infrastructure.Entities.RecapEditionEntity", null)
+                        .WithOne()
+                        .HasForeignKey("ScoreTracker.Recaps.Infrastructure.Entities.RecapMorningEntity", "Edition")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

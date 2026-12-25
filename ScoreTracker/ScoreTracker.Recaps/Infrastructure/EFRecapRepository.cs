@@ -2,12 +2,15 @@ using Microsoft.EntityFrameworkCore;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Domain;
+using ScoreTracker.Recaps.Domain.Year2026;
 using ScoreTracker.Recaps.Infrastructure.Entities;
 
 namespace ScoreTracker.Recaps.Infrastructure;
 
 internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext> factory) : IRecapRepository
 {
+    private const int SecondsForAMorning = 180;
+
     public async Task Save(string edition, DateTimeOffset workedOutAt, IReadOnlyCollection<Recap> recaps,
         CancellationToken cancellationToken)
     {
@@ -55,7 +58,7 @@ internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext>
         if (row == null)
         {
             row = new RecapEditionEntity { Edition = edition };
-            database.Add(row);
+            database.AddRange(row, new RecapMorningEntity { Edition = edition });
         }
         else if (row.WorkedOutAt > workedOutAt)
         {
@@ -65,6 +68,32 @@ internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext>
         row.Shared = RecapJson.Write(shared);
         row.WorkedOutAt = workedOutAt;
         await database.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task SaveMorning(Morning morning, CancellationToken cancellationToken)
+    {
+        var written = MorningOnRecord.Write(morning);
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        database.Database.SetCommandTimeout(SecondsForAMorning);
+        await database.Set<RecapMorningEntity>().Where(m => m.Edition == morning.Edition.Key)
+            .ExecuteUpdateAsync(row => row.SetProperty(m => m.Morning, written), cancellationToken);
+    }
+
+    public async Task<Morning?> GetMorning(string edition, CancellationToken cancellationToken)
+    {
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        database.Database.SetCommandTimeout(SecondsForAMorning);
+        return await database.Set<RecapMorningEntity>().Where(m => m.Edition == edition).Select(m => m.Morning)
+            .FirstOrDefaultAsync(cancellationToken) is { } written
+            ? MorningOnRecord.Read(written)
+            : null;
+    }
+
+    public async Task DeleteMorning(string edition, CancellationToken cancellationToken)
+    {
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        await database.Set<RecapMorningEntity>().Where(m => m.Edition == edition && m.Morning != null)
+            .ExecuteUpdateAsync(row => row.SetProperty(m => m.Morning, (byte[]?)null), cancellationToken);
     }
 
     public async Task Delete(string edition, Guid userId, CancellationToken cancellationToken)

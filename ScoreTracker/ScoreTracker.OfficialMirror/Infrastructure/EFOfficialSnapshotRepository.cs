@@ -696,8 +696,7 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         var mixId = MixIds.For(mix);
         var weeks = database.Set<OfficialLeaderboardSnapshotEntity>()
             .Where(s => s.MixId == mixId && s.CompletedAt >= from && s.CompletedAt < until);
-        var tags = database.Set<OfficialPlayerEntity>().Where(p => p.MixId == mixId && p.UserId != null);
-        if (userId != null) tags = tags.Where(p => p.UserId == userId);
+        var tags = TagsOf(database, mixId, userId);
         var placements = Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope);
         var bigEnough = from p in placements
             join week in weeks on p.SnapshotId equals week.Id
@@ -738,23 +737,29 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
     }
 
     public async Task<IReadOnlyList<AccountOnBoard>> GetAccountsOnChartBoards(MixEnum mix, DateTimeOffset until,
-        PlacementScope scope, CancellationToken ct)
+        Guid? userId, PlacementScope scope, CancellationToken ct)
     {
         await using var database = await _factory.CreateDbContextAsync(ct);
         var mixId = MixIds.For(mix);
         var latestWeek = database.Set<OfficialLeaderboardSnapshotEntity>()
             .Where(s => s.MixId == mixId && s.CompletedAt < until)
             .OrderByDescending(s => s.CompletedAt).Select(s => s.Id).Take(1);
+        var tags = TagsOf(database, mixId, userId);
         var held = await (from p in Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope)
                 where latestWeek.Contains(p.SnapshotId)
-                join tag in database.Set<OfficialPlayerEntity>().Where(t => t.MixId == mixId && t.UserId != null)
-                    on p.PlayerId equals tag.Id
+                join tag in tags on p.PlayerId equals tag.Id
                 join board in database.Set<OfficialLeaderboardEntity>()
                         .Where(b => b.LeaderboardType == LeaderboardTypes.Chart && b.ChartId != null)
                     on p.LeaderboardId equals board.Id
                 select new { UserId = tag.UserId!.Value, ChartId = board.ChartId!.Value })
             .Distinct().ToArrayAsync(ct);
         return held.Select(h => new AccountOnBoard(h.UserId, h.ChartId)).ToArray();
+    }
+
+    private static IQueryable<OfficialPlayerEntity> TagsOf(ChartAttemptDbContext database, Guid mixId, Guid? userId)
+    {
+        var tags = database.Set<OfficialPlayerEntity>().Where(p => p.MixId == mixId && p.UserId != null);
+        return userId == null ? tags : tags.Where(p => p.UserId == userId);
     }
 
     public async Task<IReadOnlyDictionary<Guid, double>> GetAveragePopularity(MixEnum mix, CancellationToken ct)

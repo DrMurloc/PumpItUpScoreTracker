@@ -1,4 +1,5 @@
 using ScoreTracker.Recaps.Contracts;
+using ScoreTracker.Recaps.Domain.Year2026;
 
 namespace ScoreTracker.Recaps.Domain;
 
@@ -12,6 +13,12 @@ internal interface IRecapRepository
 
     Task SaveShared(string edition, DateTimeOffset workedOutAt, RecapShared shared,
         CancellationToken cancellationToken);
+
+    Task SaveMorning(Morning morning, CancellationToken cancellationToken);
+
+    Task<Morning?> GetMorning(string edition, CancellationToken cancellationToken);
+
+    Task DeleteMorning(string edition, CancellationToken cancellationToken);
 
     Task Delete(string edition, Guid userId, CancellationToken cancellationToken);
 

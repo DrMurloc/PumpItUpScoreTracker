@@ -117,9 +117,9 @@ public sealed class AccountPlacementTests : IAsyncLifetime
         Assert.Empty(await Read());
     }
 
-    private Task<IReadOnlyList<AccountOnBoard>> ReadTheBoardsTheyAreOn(DateTimeOffset until)
+    private Task<IReadOnlyList<AccountOnBoard>> ReadTheBoardsTheyAreOn(DateTimeOffset until, Guid? userId = null)
     {
-        return _boards.GetAccountsOnChartBoards(MixEnum.Phoenix2, until, CancellationToken.None);
+        return _boards.GetAccountsOnChartBoards(MixEnum.Phoenix2, until, userId, CancellationToken.None);
     }
 
     [Fact]
@@ -133,6 +133,8 @@ public sealed class AccountPlacementTests : IAsyncLifetime
 
         Assert.Equal(new AccountOnBoard(Account, Slam), Assert.Single(await ReadTheBoardsTheyAreOn(YearEnds)));
         Assert.Equal(new AccountOnBoard(Account, Skybound), Assert.Single(await ReadTheBoardsTheyAreOn(September.AddDays(3))));
+        Assert.Equal(new AccountOnBoard(Account, Slam), Assert.Single(await ReadTheBoardsTheyAreOn(YearEnds, Account)));
+        Assert.Empty(await ReadTheBoardsTheyAreOn(YearEnds, Guid.NewGuid()));
         Assert.Empty(await ReadTheBoardsTheyAreOn(September));
 
         await AWeek(September.AddDays(21), true, true, LeaderboardTypes.Chart, (Skybound, 1, 110, 24));

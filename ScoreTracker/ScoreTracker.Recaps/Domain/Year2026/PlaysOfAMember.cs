@@ -49,7 +49,7 @@ internal sealed class PlaysOfAMember
         Country = year.Year.Player.Country?.ToString();
         Songs = year.Phoenix2.DatedPlays.Count;
         WorldBoards = year.Year.Player.WorldBoards.ToArray();
-        BestScores = passed.Where(chart => chart.BestScore is { } score && everybodys.HasNothingAbove(chart.Chart.Id, score))
+        BestScores = passed.Where(chart => chart.BestScore is { } score && everybodys.HasNothingAbove(chart.Chart.Id, score, member.Id))
             .Select(chart => chart.Chart.Id).ToArray();
         FirstPasses = year.FirstDatedPasses.Select(pass => (pass.Chart.Id, pass.At.ToUnixTimeSeconds())).ToArray();
         CoOps = passed.Where(chart => chart.Chart.Type == ChartType.CoOp).Select(chart => chart.Chart.Id).ToArray();

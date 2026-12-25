@@ -36,7 +36,7 @@ internal sealed class Crowd
         _stepArtistShares = SharesOf(charts.SelectMany(chart => Charts.StepArtistsOf(chart.Chart)), charts.Length);
     }
 
-    public ChartsOfTheYear Charts { get; }
+    public ChartsOfTheYear Charts { get; set; }
 
     public OtherPeoplesRuns HardFirstPasses { get; }
 

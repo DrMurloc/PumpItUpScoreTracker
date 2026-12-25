@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Recaps.Domain;
+using ScoreTracker.Recaps.Domain.Year2026;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Tests.TestData;
@@ -78,6 +79,26 @@ public sealed class SecondAccountsTests
     {
         Assert.Empty(Among(Plays(14), Enumerable.Range(0, 10).Select(i => APlay(3 * i, score: 940_000))));
         Assert.Empty(Among(Plays(14), Enumerable.Range(0, 10).Select(i => APlay(3 * i, perfects: 899))));
+    }
+
+    private static Guid? FirstAccountOfTheNewOne(IEnumerable<RecapPlay> old, IEnumerable<RecapPlay> renewed)
+    {
+        return SecondAccounts.FirstAccountOf(New, On(MixEnum.Phoenix2, renewed),
+            new FinishedTogether(old.Select(play => (Old, play))));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-010")]
+    public void SomebodyNewIsReadAsTheOneTheyShareTenPlaysWithByTheSameRules()
+    {
+        Assert.Equal(Old, FirstAccountOfTheNewOne(Plays(14), Plays(10)));
+        Assert.Equal(Old, FirstAccountOfTheNewOne(Plays(14), Enumerable.Range(0, 10).Select(i => APlay(3 * i, perfects: null))));
+        Assert.Null(FirstAccountOfTheNewOne(Plays(14), Plays(9)));
+        Assert.Null(FirstAccountOfTheNewOne(Plays(14), Enumerable.Range(0, 10).Select(i => APlay(3 * i, score: 940_000))));
+        Assert.Null(FirstAccountOfTheNewOne(Plays(14), Enumerable.Range(0, 10).Select(i => APlay(3 * i, perfects: 899))));
+
+        var perfectGames = Enumerable.Range(0, 40).Select(i => APlay(3 * i, 1_000_000)).ToArray();
+        Assert.Null(FirstAccountOfTheNewOne(perfectGames, perfectGames));
     }
 
     [Theory]

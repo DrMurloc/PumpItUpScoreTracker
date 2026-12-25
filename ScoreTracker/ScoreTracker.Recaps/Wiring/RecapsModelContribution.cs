@@ -10,5 +10,8 @@ public sealed class RecapsModelContribution : IDbModelContribution
     {
         modelBuilder.Entity<RecapEntity>().ToTable("Recap");
         modelBuilder.Entity<RecapEditionEntity>().ToTable("RecapEdition");
+        modelBuilder.Entity<RecapMorningEntity>().ToTable("RecapEdition")
+            .HasOne<RecapEditionEntity>().WithOne().HasForeignKey<RecapMorningEntity>(morning => morning.Edition)
+            .Metadata.IsRequiredDependent = true;
     }
 }

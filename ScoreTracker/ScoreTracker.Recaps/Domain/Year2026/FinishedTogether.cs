@@ -47,10 +47,11 @@ internal sealed class FinishedTogether
     }
 }
 
-internal readonly record struct Finish(Guid Person, long At, Guid ChartId, int? Score, bool IsAJudgedPerfectGame)
+internal readonly record struct Finish(Guid Person, long At, Guid ChartId, int? Score, int? Perfects, bool IsAJudgedPerfectGame)
 {
     public Finish(Guid person, RecapPlay play)
-        : this(person, play.At.UtcTicks, play.Chart.Id, play.Score, play is { IsAPerfectGame: true, HasJudgments: true })
+        : this(person, play.At.UtcTicks, play.Chart.Id, play.Score, play.Judgements?.Perfects,
+            play is { IsAPerfectGame: true, HasJudgments: true })
     {
     }
 }

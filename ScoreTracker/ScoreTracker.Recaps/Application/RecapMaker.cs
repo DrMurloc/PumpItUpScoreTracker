@@ -8,7 +8,7 @@ namespace ScoreTracker.Recaps.Application;
 
 internal sealed class RecapMaker(ILogger<RecapMaker> logger)
 {
-    public (RecapShared Shared, IEnumerable<Recap> Recaps) Make(Everybody everybody,
+    public (Morning Morning, IEnumerable<Recap> Recaps) Make(Everybody everybody,
         IReadOnlyDictionary<Guid, RecapSummary> before, DateTimeOffset now)
     {
         var crowd = new Crowd(everybody);
@@ -26,9 +26,20 @@ internal sealed class RecapMaker(ILogger<RecapMaker> logger)
         var morning = new Morning(everybody, compared, everybody.Players
             .Where(player => who.ContainsKey(player.Id) && numbers[player.Id].IsCounted)
             .Select(player => (numbers[player.Id], achievements[player.Id], who[player.Id])).ToArray());
-        return (morning.InEveryDeck(), everybody.Players.Where(player => who.ContainsKey(player.Id))
+        return (morning, everybody.Players.Where(player => who.ContainsKey(player.Id))
             .Select(player => Try(player, () => RecapWriter.Write(numbers[player.Id].Year, who[player.Id], achievements[player.Id],
                 morning))).OfType<Recap>());
+    }
+
+    public Recap? MakeOne(RecapPlayer player, RecapSummary? before, Morning morning)
+    {
+        return Try(player, () =>
+        {
+            var others = morning.Compared.Others;
+            var badges = Badges.Of(player, others.Crowd);
+            var year = new TheirYear(new PlayersYear(player, others.Crowd, badges));
+            return RecapWriter.Write(year, morning.Compared.WhoIs(year, before), Achievements.Of(player, badges, others), morning);
+        });
     }
 
     private Dictionary<Guid, T> Each<T>(IEnumerable<RecapPlayer> players, Func<RecapPlayer, T> workOut) where T : class
