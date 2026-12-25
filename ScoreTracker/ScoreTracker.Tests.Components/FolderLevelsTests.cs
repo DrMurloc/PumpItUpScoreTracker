@@ -1,6 +1,6 @@
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
-using ScoreTracker.Web.Components;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components;

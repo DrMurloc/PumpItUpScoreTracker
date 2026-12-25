@@ -1,44 +1,6 @@
+using ScoreTracker.Components.Theming;
+
 namespace ScoreTracker.Web.Services.Theming;
-
-public enum ScoreColorSystem
-{
-    JudgementSpectrum,
-
-    Classic,
-
-    GradeMetals,
-
-    Podium,
-
-    SingleHue,
-
-    ResultScreen,
-
-    ThreeSteps,
-
-    ActualGrade,
-
-    None
-}
-
-public enum GlowRule
-{
-    PerfectGames,
-    TopPlaces,
-    TopPercent,
-    Off,
-
-    UnderPointsToNextGrade,
-
-    LastPercentOfGrade
-}
-
-public enum GlowStrength
-{
-    One,
-
-    BrighterTheCloser
-}
 
 public sealed record ScoreColorSettings(
     ScoreColorSystem System,
@@ -60,6 +22,8 @@ public sealed record ScoreColorSettings(
 
     public static ScoreColorSettings Default { get; } = new(ScoreColorSystem.JudgementSpectrum, GlowRule.TopPercent,
         DefaultPercent);
+
+    public ScoreColors Colors => new(System, Glow, GlowThreshold, Strength);
 
     public bool UsesStanding => System is not (ScoreColorSystem.ActualGrade or ScoreColorSystem.None);
 

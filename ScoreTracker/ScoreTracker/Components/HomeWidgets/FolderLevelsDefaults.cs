@@ -1,4 +1,5 @@
 ﻿using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Web.Components;
 using ScoreTracker.Web.Services.HomeDashboard;
 
