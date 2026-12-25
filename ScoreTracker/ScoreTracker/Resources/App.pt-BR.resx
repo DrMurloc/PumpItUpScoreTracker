@@ -2407,6 +2407,9 @@
   <data name="Co-op, with people, on purpose." xml:space="preserve">
     <value>Co-op, com gente, de propósito.</value>
   </data>
+  <data name="Co-op, {0} players" xml:space="preserve">
+    <value>Co-op, {0} jogadores</value>
+  </data>
   <data name="CO-OP: priced at a flat 2,000 base, never counted in the total." xml:space="preserve">
     <value>CO-OP: precificado numa base fixa de 2.000, nunca contado no total.</value>
   </data>

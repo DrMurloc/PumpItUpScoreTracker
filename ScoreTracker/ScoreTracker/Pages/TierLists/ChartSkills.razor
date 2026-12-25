@@ -904,10 +904,6 @@ else
     [SupplyParameterFromQuery(Name = "TierListType")]
     public string? TierListType { get; set; } = string.Empty;
 
-    [Parameter] public string? ChartTypeRoute { get; set; }
-
-    [Parameter] public int? LevelRoute { get; set; }
-
     private DateTimeOffset _now = DateTimeOffset.Now;
 
     private IDictionary<Guid, RecordedPhoenixScore> _scores = new Dictionary<Guid, RecordedPhoenixScore>();
@@ -1574,7 +1570,9 @@ else
     }
 
     private string _groupBy = "Difficulty";
+    private string _rememberedView = "Difficulty";
     private int _level = 18;
+    private (ChartTypeCategory Category, int Level) _openedOn;
     private IReadOnlyDictionary<Guid, PeerStanding> _standings = new Dictionary<Guid, PeerStanding>();
 
     private readonly Dictionary<Guid, Web.Components.PeerScore> _tableScores = new();
@@ -1673,6 +1671,13 @@ else
         _folder = folder.Category;
         _level = folder.Level;
         _thinCohort = null;
+        FallToWhatIsOffered();
+        await SetQueryString();
+        await Recalculate();
+    }
+
+    private void FallToWhatIsOffered()
+    {
         if (_folder == ChartTypeCategory.CoOp && _level is < 2 or > 5)
         {
             _level = 2;
@@ -1685,8 +1690,55 @@ else
         {
             _tierListType = "Pass";
         }
-        await SetQueryString();
-        await Recalculate();
+    }
+
+    private bool IsViewOffered(string view) =>
+        ValidGroupings.Contains(view) && (CurrentUser.IsLoggedIn || view is not ("Score" or "Age" or "Score Ranking"))
+                                      && (view != "Personalized" || CanPersonalize);
+
+    private string[] Address =>
+        new Uri(NavManager.Uri).AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+    private void ReadFolderFromAddress()
+    {
+        if (Address is not [_, var type, var number])
+        {
+            return;
+        }
+        if (ChartTypeCategories.TryParse(type, out var folder))
+        {
+            _folder = folder;
+        }
+        if (int.TryParse(number, out var level) && level is >= 1 and <= 29)
+        {
+            _level = level;
+        }
+    }
+
+    private void ReadListFromAddress()
+    {
+        _tierListType = LensKeys.FirstOrDefault(k => string.Equals(k, TierListType, StringComparison.OrdinalIgnoreCase))
+                        ?? _tierListType;
+    }
+
+    private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        if (Address.Length is not (1 or 3) || !Address[0].Equals("TierLists", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+        (_folder, _level) = _openedOn;
+        ReadFolderFromAddress();
+        _thinCohort = null;
+        if (!IsLegacy)
+        {
+            ReadListFromAddress();
+            FallToWhatIsOffered();
+            _groupBy = IsViewOffered(_rememberedView) && LensesFor(_rememberedView).Contains(_tierListType)
+                ? _rememberedView
+                : "Difficulty";
+        }
+        await Reload();
     }
 
     private async Task ChangeLens(string lens)
@@ -1737,6 +1789,7 @@ else
 
     private async Task ApplyGroupingChange()
     {
+        _rememberedView = _groupBy;
         RegroupEntries();
         await UiSettings.SetSetting("TierLists__GroupBy", _groupBy);
         StateHasChanged();
@@ -1786,7 +1839,13 @@ else
         StateHasChanged();
     }
 
-    private async Task Recalculate()
+    private Task Recalculate()
+    {
+        _rememberedView = _groupBy;
+        return Reload();
+    }
+
+    private async Task Reload()
     {
         _reloadCts?.Cancel();
         _reloadCts = new CancellationTokenSource();
@@ -1795,13 +1854,14 @@ else
         {
             await LoadFolder(cancellationToken);
         }
-        catch (OperationCanceledException)
+        catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
         }
     }
 
     public void Dispose()
     {
+        NavManager.LocationChanged -= OnLocationChanged;
         _reloadCts?.Cancel();
         _reloadCts?.Dispose();
     }
@@ -1841,7 +1901,7 @@ else
 
         await UiSettings.SetSetting("TierLists__Level", _level.ToString(), cancellationToken);
         await UiSettings.SetSetting("TierLists__ChartType", _folder.ToString(), cancellationToken);
-        await UiSettings.SetSetting("TierLists__GroupBy", _groupBy, cancellationToken);
+        await UiSettings.SetSetting("TierLists__GroupBy", _rememberedView, cancellationToken);
         if (!IsLegacy)
         {
             await UiSettings.SetSetting("TierLists__ListType", _tierListType, cancellationToken);
@@ -1921,7 +1981,7 @@ else
 
         if (_thinCohort != null && _groupBy == "Personalized")
         {
-            _groupBy = "Difficulty";
+            _groupBy = _rememberedView = "Difficulty";
             await UiSettings.SetSetting("TierLists__GroupBy", _groupBy, cancellationToken);
             await LoadFolder(cancellationToken);
             return;
@@ -2325,7 +2385,9 @@ else
                 _level = biggest.Level;
             }
 
-            await LoadFolder(CancellationToken.None);
+            _openedOn = (_folder, _level);
+            NavManager.LocationChanged += OnLocationChanged;
+            await Recalculate();
             return;
         }
 
@@ -2416,36 +2478,10 @@ else
         {
             _folder = chartTypeParam;
         }
-        if (ChartTypeCategories.TryParse(ChartTypeRoute, out var routeType))
-        {
-            _folder = routeType;
-        }
-        if (LevelRoute is >= 1 and <= 29)
-        {
-            _level = LevelRoute.Value;
-        }
-        var queryLens = TierListType == null
-            ? null
-            : LensKeys.FirstOrDefault(k => string.Equals(k, TierListType, StringComparison.OrdinalIgnoreCase));
-        if (queryLens != null)
-        {
-            _tierListType = queryLens;
-        }
-
-        if (_folder == ChartTypeCategory.CoOp && _level is < 2 or > 5)
-        {
-            _level = 2;
-        }
-        if (_tierListType == "Chabala" && !ChabalaAvailable)
-        {
-            _tierListType = "Pass";
-        }
-        if (_tierListType == "PUMBILITY" && !PumbilityAvailable)
-        {
-            _tierListType = "Pass";
-        }
-        if (!ValidGroupings.Contains(_groupBy) || (!CurrentUser.IsLoggedIn && _groupBy is "Score" or "Age" or "Score Ranking")
-            || (_groupBy == "Personalized" && !CanPersonalize))
+        ReadFolderFromAddress();
+        ReadListFromAddress();
+        FallToWhatIsOffered();
+        if (!IsViewOffered(_groupBy))
         {
             _groupBy = "Difficulty";
         }
@@ -2455,6 +2491,8 @@ else
             _tierListType = LensesFor(_groupBy).First();
         }
 
+        _openedOn = (_folder, _level);
+        NavManager.LocationChanged += OnLocationChanged;
         await SetQueryString(replace: true);
         await Recalculate();
     }

@@ -306,4 +306,5 @@ figure.piu-code>figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:0 
 .piu-listbar>.view{min-width:0;max-width:100%}.piu-listbar>.view>.piu-seg{flex-wrap:wrap}
 .piu-listrow[data-mark]{--a:var(--community);--b:var(--community);background:linear-gradient(90deg,color-mix(in srgb,var(--a) 13%,transparent) 50%,color-mix(in srgb,var(--b) 13%,transparent) 50%);box-shadow:inset 3px 0 0 var(--a),inset -3px 0 0 var(--b)}
 .piu-listrow[data-mark=rival]{--a:var(--rival);--b:var(--rival)}.piu-listrow[data-mark=both]{--a:var(--rival)}
+.piu-pager[aria-busy=true]>:not([aria-current]){opacity:.74}
 @media(prefers-reduced-motion:no-preference){.piu-tag[data-live]>.dot{animation:piu-skel 1.8s ease-in-out infinite}}

@@ -1,0 +1,9 @@
+@inherits MyCharts
+<div class="piu-charts pg-jobs">
+    <figure><ChartCard Item="@(Mine("Big Daddy D23") with { Note = "2:02 long" })" OnToDo="@Save("Big Daddy D23")" /><figcaption><b>Nothing yet</b></figcaption></figure>
+    <figure><ChartCard Item="@(Mine("Further S24", toDo: true) with { Note = "1:58 long" })" OnToDo="@Save("Further S24")" /><figcaption><b>To Do</b></figcaption></figure>
+    <figure><ChartCard Item="@(Mine("The End of the World ft. Skizzo S20") with { Note = "2:01 long" })" OnToDo="@Save("The End of the World ft. Skizzo S20")" /><figcaption><b>In your top 50</b></figcaption></figure>
+    <figure><ChartCard Item="@(Mine("Cycling! D20") with { Note = "Played 14 Aug" })" OnToDo="@Save("Cycling! D20")" /><figcaption><b>Passed</b></figcaption></figure>
+    <figure><ChartCard Item="@(Mine("STAGER S19") with { Note = "Passed in Phoenix" })" OnToDo="@Save("STAGER S19")" /><figcaption><b>Passed on another mix</b></figcaption></figure>
+    <figure><ChartCard Item="@(Mine("ERRORCODE: 0 S25") with { Note = "3:02 long" })" OnToDo="@Save("ERRORCODE: 0 S25")" /><figcaption><b>Played, not passed</b></figcaption></figure>
+</div>

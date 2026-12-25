@@ -2407,6 +2407,9 @@
   <data name="Co-op, with people, on purpose." xml:space="preserve">
     <value>코옵을, 사람들과, 그것도 일부러 했습니다.</value>
   </data>
+  <data name="Co-op, {0} players" xml:space="preserve">
+    <value>코옵, {0}명</value>
+  </data>
   <data name="CO-OP: priced at a flat 2,000 base, never counted in the total." xml:space="preserve">
     <value>CO-OP: 고정 베이스 2,000으로 책정, 총합에는 미포함.</value>
   </data>

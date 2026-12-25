@@ -1,0 +1,33 @@
+<style>
+.states-row{--min:9.375rem}
+.state{align-items:start;justify-items:start;text-align:left}
+.state-part{min-height:0;align-content:start;justify-items:start}
+.pg-agree{border-top:1px solid var(--line-strong)}
+.pg-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));column-gap:1.5rem}
+.pg-columns>:first-child{grid-column:1/-1;border-bottom:1px solid var(--line);margin-bottom:.25rem;padding-bottom:.6875rem}
+</style>
+
+<Example Of="typeof(Examples.Checkbox.DeleteScores)" Title="Nothing happens until you press the button. A bar in the box means some of the ones under it." Narrow="true" Live="true" />
+
+<Section Title="A long list, a long line">
+    <Example Of="typeof(Examples.Checkbox.ExportCharts)" Title="One box over all of them, and how many are ticked." Live="true" />
+    <Example Of="typeof(Examples.Checkbox.ALongLine)" Title="The box stays beside the first line, and the whole row is the press area." Phone="true" NoCode="true" />
+</Section>
+
+<Section Title="Every state">
+    <States>
+        <State Label="At rest"><Checkbox Label="Remember me" /></State>
+        <State Label="Under a mouse"><Checkbox Label="Remember me" data-force="hover" /></State>
+        <State Label="Reached by keyboard"><Checkbox Label="Remember me" data-force="focus" /></State>
+        <State Label="Ticked"><Checkbox Label="Remember me" Value="true" /></State>
+        <State Label="Some of them"><Checkbox Label="Everything" Mixed="true" /></State>
+        <State Label="Off"><Checkbox Label="Remember me" Disabled="true" /></State>
+        <State Label="Ticked and off"><Checkbox Label="Remember me" Value="true" Disabled="true" /></State>
+        <State Label="Off, with the reason"><Checkbox Label="Play history" Disabled="true" Why="Select a mix first." /></State>
+        <State Label="Has to be ticked"><Checkbox Label="I’ve read the rules" Error="Tick this to go on." /></State>
+    </States>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div class="piu-checks" data-ruled style="width:11rem"><Checkbox Label="Everything" Mixed="true" /><Checkbox Label="Phoenix 2" Value="true" /><Checkbox Label="Phoenix" /></div>;
+}

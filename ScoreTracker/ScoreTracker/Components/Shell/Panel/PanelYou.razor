@@ -2,10 +2,10 @@
 
 <Menu Label="@Model.PlayerName" data-place="bottom end" data-panel="own">
     <Opener>
-        <Button Kind="Kind.Quiet" aria-label="@Model.PlayerName" data-panel="face"><img src="@Model.Shell.AvatarUrl" alt="" onerror="@FallBack" /><span class="sh-importing" title="@L["Importing scores…"]" data-panel="importing" hidden></span></Button>
+        <Button Kind="Kind.Quiet" aria-label="@Model.PlayerName" data-panel="face"><PlayerFace Player="You" Size="ArtSize.Tile" Hidden="true" /><span class="sh-importing" title="@L["Importing scores…"]" data-panel="importing" hidden></span></Button>
     </Opener>
     <ChildContent>
-        <MenuItem Href="@($"/Player/{Model.Shell.UserId}")" Note="@L["Your page"]" data-own><img src="@Model.Shell.AvatarUrl" alt="" onerror="@FallBack" />@Model.PlayerName</MenuItem>
+        <MenuItem Href="@($"/Player/{Model.Shell.UserId}")" Note="@L["Your page"]" data-own><PlayerFace Player="You" Size="ArtSize.Card" Hidden="true" />@Model.PlayerName</MenuItem>
         <MenuGroup>
             <MenuItem Icon="IconName.Upload" Href="@Model.ImportAddress">@L["Import Scores"]</MenuItem>
             <MenuItem Icon="IconName.Account" Href="/Account">@L["Account"]</MenuItem>
@@ -15,7 +15,7 @@
 </Menu>
 
 @code {
-    private const string FallBack = $"this.onerror=null;this.src='{ShellModelFactory.DefaultAvatar}'";
-
     [Parameter] [EditorRequired] public PanelModel Model { get; set; } = null!;
+
+    private PlayerCard You => new(Model.PlayerName) { Picture = Model.Shell.AvatarUrl };
 }

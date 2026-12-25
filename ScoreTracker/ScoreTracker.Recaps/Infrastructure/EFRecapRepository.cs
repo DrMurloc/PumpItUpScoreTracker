@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Recaps.Contracts;
@@ -11,6 +12,7 @@ internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext>
     public async Task Save(string edition, DateTimeOffset workedOutAt, IReadOnlyCollection<Recap> recaps,
         CancellationToken cancellationToken)
     {
+        var started = Stopwatch.GetTimestamp();
         var players = recaps.Select(r => r.UserId).ToArray();
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
         var kept = await database.Set<RecapEntity>()
@@ -32,6 +34,7 @@ internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext>
         }
 
         await database.SaveChangesAsync(cancellationToken);
+        await SmallPieces.RestSince(started, cancellationToken);
     }
 
     public async Task DeleteAllBut(string edition, DateTimeOffset workedOutAt, IReadOnlySet<Guid> players,

@@ -1,0 +1,340 @@
+@namespace ScoreTracker.Components
+@typeparam T where T : BoardEntry
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@implements IDisposable
+@attribute [Says("It draws its rows with BoardRow and decides who is marked: you, a rival, someone in your communities. Where everyone is in your communities, that sign is left out. The key at its foot has only the signs that are on the page.")]
+@attribute [AnswersKey("Tab", "Player, then the row’s own button.")]
+@attribute [AnswersKey("Enter", "In “Find a player”: goes to the first one found.")]
+@attribute [AnswersKey("Esc", "Empties it.")]
+@inject IStringLocalizer L
+
+<div @attributes="Rest" class="piu-boardbox" data-load="@LoadNow.Word()" data-found="@_foundFor" aria-busy="@(LoadNow == Load.Ready ? null : "true")" inert="@(LoadNow == Load.Replacing)">
+    @if (Find != null)
+    {
+        <div class="top">
+            <div class="piu-field find"><span class="piu-box" data-find data-text>@IconArt.Draw(IconName.Search)<input type="search" @bind="_words" @bind:event="oninput" @bind:after="Search" placeholder="@L["Find a player"]" aria-label="@L["Find a player"]" autocomplete="off" enterkeyhint="search" spellcheck="false" />@if (_words.Length > 0) {<button type="button" class="piu-iconbtn" data-size="small" aria-label="@L["Clear"]" @onclick="Clear">@IconArt.Draw(IconName.Close)</button>}</span></div>
+            <span class="@(_found is { Count: 0 } ? "count piu-hide" : "count")" role="status">@HowMany</span>
+        </div>
+    }
+    <CascadingValue Value="_look">
+        <ol class="piu-board" aria-label="@Name" data-holds="@_isHere.When()" data-wide="@Columns.Any(column => column.Wide).When()" data-still="@_look.IsStill.When()" data-size="@(IsSmall ? "small" : null)" style="@_look.Tracks">
+            @if (HasHead)
+            {
+                @Head
+            }
+            @if (LoadNow == Load.First)
+            {
+                @for (var i = 0; i < RowsAtFirst; i++)
+                {
+                    @Grey(i)
+                }
+            }
+            else
+            {
+                @foreach (var (entry, key) in Keyed(_shown))
+                {
+                    <BoardRow @key="key" Entry="entry" Size="Size" Under="@Under?.Invoke(entry)" />
+                }
+                @if (_between > 0 && !IsSmall)
+                {
+                    <li class="gap"><span>@L["{0} more", _between.ToString("N0")]</span></li>
+                }
+                @if (_held != null)
+                {
+                    <BoardRow Entry="_held" Held="!IsAWidget || _held.Place == null" Size="Size" Under="WhatItTakes" />
+                }
+                @if (_shown.Count == 0)
+                {
+                    <li class="none">@(_found == null ? Empty : L["No one here is called “{0}”.", _words.Trim()])</li>
+                }
+            }
+        </ol>
+    </CascadingValue>
+    @if (LoadNow != Load.First && (HasPages || SeesAll != null || _signs.Count > 0))
+    {
+        <div class="foot">
+            @if (SeesAll != null)
+            {
+                <a class="all" href="@SeesAll">@L["See all {0}", Count.ToString("N0")]@IconArt.Draw(IconName.On)</a>
+            }
+            @if (HasPages)
+            {
+                <Pager Page="Page" Count="Count" PageHref="PageHref" />
+            }
+            @if (_signs.Count > 0)
+            {
+                <div class="piu-marks" role="group" aria-label="@L["What the signs mean"]">@foreach (var sign in _signs) {<span data-mark="@sign.Mark">@IconArt.Draw(sign.Picture)@sign.Words</span>}</div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private const int RowsOnAPage = 50;
+    private const int RowsAtFirst = 10;
+    private const int Short = 10;
+    private const string ForExample = "753";
+
+    private static readonly double[] GreyNames = [7.5, 5, 8.25, 6, 6.75, 4.5, 7, 5.5, 6.25, 5];
+
+    private BoardLook<T> _look = null!;
+    private IReadOnlyList<T> _shown = [];
+    private T? _held;
+    private int _between;
+    private bool _isHere;
+    private IReadOnlyList<(string Mark, IconName Picture, string Words)> _signs = [];
+
+    private string _words = "";
+    private IReadOnlyList<T>? _found;
+    private string? _foundFor;
+    private bool _isFinding;
+    private CancellationTokenSource? _search;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Place, last place, player, numbers. A chart, a score or a grade comes with its mix.")]
+    public IReadOnlyList<T> Rows { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The numbers, each with the step at which it goes: 1 goes first. The last one always stays.")]
+    public IReadOnlyList<Column<T>> Columns { get; set; } = [];
+
+    [Parameter]
+    [Says("Your row, also when it isn’t among Rows. It’s held at the foot of the screen, above the Dock on a phone, until your real row is on the page.")]
+    public T? You { get; set; }
+
+    [Parameter]
+    [Says($"What the next place takes: “2.35 to #{ForExample}”. Not on the board: what gets you on it.")]
+    public string? Gap { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Players in all.")]
+    public int Count { get; set; }
+
+    [Parameter]
+    [Says("The page you’re on. Pages of 50.")]
+    public int Page { get; set; } = 1;
+
+    [Parameter]
+    [Says("Addresses for the pages, so they are links and Back works.")]
+    public Func<int, string>? PageHref { get; set; }
+
+    [Parameter]
+    [Says("Set it and “Find a player” is above. Pressing someone found goes to their page and lights their row.")]
+    public Func<string, CancellationToken, Task<IReadOnlyList<Found<T>>>>? Find { get; set; }
+
+    [Parameter]
+    [Says("Only the first few, then you, then “Show all”.")]
+    public int? Top { get; set; }
+
+    [Parameter]
+    [Says("`Small` is place, name and the number that ranks, 24 high, for the first few on a card.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("`First` draws ten grey rows. `Refreshing` dims what’s there.")]
+    public Load Load { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The words when nobody is on it.")]
+    public string Empty { get; set; } = "";
+
+    [Parameter]
+    [Says("What a row shows when it’s opened. Set it and every row has a chevron. One is open at a time.")]
+    public RenderFragment<T>? Under { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool IsSmall => Size == Size.Small;
+
+    private bool IsAWidget => Top != null;
+
+    private Load LoadNow => Load == Load.Ready && _isFinding ? Load.Refreshing : Load;
+
+    private bool HasPages => PageHref != null && !IsAWidget && _found == null && Count > RowsOnAPage;
+
+    private string? SeesAll => IsAWidget && !IsSmall && _shown.Count < Count ? PageHref?.Invoke(1) : null;
+
+    private bool HasHead => Columns.Count > 1 && !IsSmall && (_shown.Count > 0 || LoadNow == Load.First);
+
+    private IReadOnlyDictionary<string, object>? Rest => More?.Where(each => each.Key != "aria-label").ToDictionary(each => each.Key, each => each.Value);
+
+    private string? Name => More?.GetValueOrDefault("aria-label") is not string name ? null : HasPages ? L["{0}, page {1}", name, At] : name;
+
+    private int At => Math.Clamp(Page, 1, Pager.PagesOf(Count, RowsOnAPage));
+
+    private string? HowMany => _found?.Count switch
+    {
+        null => HasPages ? null : L["{0} players", Count.ToString("N0")].Value,
+        0 => L["Nobody found"].Value,
+        > RowsOnAPage => L["{0} found, the first {1} here", _found.Count.ToString("N0"), RowsOnAPage].Value,
+        _ => L["{0} found", _found.Count].Value
+    };
+
+    private RenderFragment? WhatItTakes => Gap == null ? null : @<text>@Gap</text>;
+
+    protected override void OnParametersSet() => Arrange();
+
+    public void Dispose() => _search?.Dispose();
+
+    private void Arrange()
+    {
+        var isShort = Rows.Count >= Count && Count <= Short;
+        var rows = _found?.Take(RowsOnAPage).ToArray() ?? (Top is { } top && !isShort ? Rows.Take(top) : Rows);
+        var all = Marked(rows);
+        _shown = all;
+        _held = _found == null && You is { } you && !all.Any(IsYou) ? you with { Mark = PlayerMark.You } : null;
+        _isHere = !IsAWidget && all.Length > Short && all.Any(IsYou);
+        _between = _held == null || !IsAWidget || all.Length == 0 ? 0 : Math.Max(0, (_held.Row ?? _held.Place ?? Count + 1) - 1 - all.Length);
+        _signs = SignsOf(all).ToArray();
+        _look = new BoardLook<T>(Columns, _held == null ? all : [.. all, _held])
+        {
+            HasEnds = _found != null || Under != null, OpensByItself = _found == null && Under != null, IsAbove = YourPage < At, Left = _found == null ? default : EventCallback.Factory.Create(this, Clear),
+            WayTo = entry => IsAWidget || entry.Place is not { } place ? null
+                : ReferenceEquals(entry, _held) ? PageHref?.Invoke(YourPage)
+                : _found != null ? PageHref?.Invoke(PageOf(entry.Row ?? place))
+                : null
+        };
+    }
+
+    private int YourPage => _held?.Row is { } row ? PageOf(row) : (_held?.Place, _shown.FirstOrDefault()?.Place, _shown.LastOrDefault()?.Place) switch
+    {
+        (null, _, _) => At,
+        var (yours, _, last) when last < yours => Math.Max(PageOf(yours.Value), At + 1),
+        var (yours, _, last) when last == yours => At + 1,
+        var (yours, first, _) when first == yours => At - 1,
+        var (yours, _, _) => PageOf(yours.Value)
+    };
+
+    private static int PageOf(int place) => (place - 1) / RowsOnAPage + 1;
+
+    private bool IsYou(T entry) => entry.Mark == PlayerMark.You || (You != null && entry.Player == You.Player);
+
+    private T[] Marked(IEnumerable<T> given)
+    {
+        var rows = given.ToArray();
+        var others = rows.Where(row => !IsYou(row)).ToArray();
+        var isACommunitysOwn = others.Length > 1 && others.All(row => row.Mark is PlayerMark.Community or PlayerMark.Both);
+        return rows.Select(row => IsYou(row) ? row with { Mark = PlayerMark.You }
+            : isACommunitysOwn ? row with { Mark = row.Mark == PlayerMark.Both ? PlayerMark.Rival : PlayerMark.None }
+            : row).ToArray();
+    }
+
+    private IEnumerable<(string Mark, IconName Picture, string Words)> SignsOf(IReadOnlyList<T> rows)
+    {
+        if (IsSmall) yield break;
+        if (rows.Any(row => row.Mark is PlayerMark.Rival or PlayerMark.Both)) yield return ("rival", IconName.Rivals, L["Rival"]);
+        if (rows.Any(row => row.Mark is PlayerMark.Community or PlayerMark.Both)) yield return ("community", IconName.Communities, L["In your communities"]);
+        if (rows.Any(row => row.Proof is { Photo: null })) yield return ("imported", IconName.Done, L["Imported"]);
+        if (rows.Any(row => row.Proof is { Photo: not null })) yield return ("photo", IconName.Photo, L["Photo proof"]);
+    }
+
+    private static IEnumerable<(T Row, object Key)> Keyed(IEnumerable<T> rows)
+    {
+        var seen = new Dictionary<(string, int?), int>();
+        foreach (var row in rows)
+        {
+            var key = (row.Player.Name, row.Place);
+            var before = seen.GetValueOrDefault(key);
+            seen[key] = before + 1;
+            yield return (row, (key, before));
+        }
+    }
+
+    private async Task Search()
+    {
+        _search?.Cancel();
+        if (_words.Trim().Length == 0)
+        {
+            Clear();
+            return;
+        }
+
+        var mine = _search = new CancellationTokenSource();
+        var words = _words.Trim();
+        _isFinding = true;
+        try
+        {
+            var found = await Find!(words, mine.Token);
+            if (mine != _search) return;
+            _found = found.Select(each => each.Item).ToArray();
+            _foundFor = words;
+            _isFinding = false;
+            Arrange();
+        }
+        catch (OperationCanceledException) when (mine.IsCancellationRequested)
+        {
+        }
+    }
+
+    private void Clear()
+    {
+        _search?.Cancel();
+        _search = null;
+        _words = "";
+        _found = null;
+        _foundFor = null;
+        _isFinding = false;
+        Arrange();
+    }
+
+    private RenderFragment Head
+    {
+        get
+        {
+            var explains = Columns.Any(column => column.Help != null) || Enumerable.Range(0, Columns.Count).Any(at => _look.Kind(at) == CellKind.Playstyle);
+            return @<li class="head" aria-hidden="@(explains ? null : "true")" data-lone="@((Columns.Count(column => column.Drop == 0) == 1).When())">
+                <span class="place"></span><span class="change"></span><span></span>
+                @for (var i = 0; i < Columns.Count; i++)
+                {
+                    var at = i;
+                    <span class="cell" data-drop="@_look.Drop(at)" data-words="@((_look.Kind(at) == CellKind.Playstyle).When())">@HeadOf(at)</span>
+                }
+                @if (_look.HasProof)
+                {
+                    <span class="proof"></span>
+                }
+                @if (_look.HasEnds)
+                {
+                    <span class="end"></span>
+                }
+            </li>;
+        }
+    }
+
+    private RenderFragment HeadOf(int at)
+    {
+        var column = Columns[at];
+        if (column.Help != null) return @<span class="asks">@column.Title<HelpTip Label="@column.Title" Text="column.Help" /></span>;
+        if (_look.Kind(at) != CellKind.Playstyle) return @<text>@column.Title</text>;
+        return @<span class="asks">@column.Title<HelpTip Label="@column.Title" Title="@column.Title" Text="@L["The average score of the fifty charts that make up someone’s PUMBILITY."]" Picture="Playstyles" /></span>;
+    }
+
+    private RenderFragment Playstyles => @<span class="piu-playstyles"><dl>@foreach (var style in Enum.GetValues<RecapPlayerType>()) {<div><dt><PlaystyleTag Playstyle="style" /></dt><dd>@FromTo(style, (_shown.FirstOrDefault() ?? _held)!.Mix)</dd></div>}</dl></span>;
+
+    private string FromTo(RecapPlayerType style, MixEnum mix)
+    {
+        var (from, next) = (RecapPlayerTypeCalculator.FloorFor(style, mix), style == RecapPlayerType.Perfectionist ? null : RecapPlayerTypeCalculator.FloorFor(style + 1, mix));
+        return from == null ? L["under {0}", $"{next:N0}"] : next == null ? L["{0} and up", $"{from:N0}"] : L["{0} to {1}", $"{from:N0}", $"{next - 1:N0}"];
+    }
+
+    private RenderFragment Grey(int row) => @<li class="row" aria-hidden="true">
+        <span class="place"><i class="piu-skel" style="@Rem(row < RowsAtFirst - 1 ? .625 : 1.125)"></i></span><span class="change"></span>
+        <span class="who"><i class="piu-skel piu-face"></i><i class="piu-skel" style="@Rem(GreyNames[row])"></i></span>
+        @for (var i = 0; i < Math.Max(1, Columns.Count); i++)
+        {
+            <span class="cell" data-drop="@(i < Columns.Count ? _look.Drop(i) : null)"><i class="piu-skel" style="@Rem(4.5)"></i></span>
+        }
+        @if (_look.HasEnds)
+        {
+            <span class="end"></span>
+        }
+    </li>;
+
+    private static string Rem(double width) => FormattableString.Invariant($"width:{width}rem");
+}

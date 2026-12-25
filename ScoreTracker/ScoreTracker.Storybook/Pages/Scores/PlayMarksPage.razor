@@ -2,7 +2,10 @@
 .map td .pg-rule{display:block;margin-top:2px;font-size:13px;color:var(--mix-ink-muted)}
 .pg-open{display:grid;gap:.375rem;justify-items:start;max-width:17.5rem}.pg-open>button{margin-inline-start:0}.pg-open .piu-pop{width:100%}
 .pg-rem{--min:max(9rem,30%)}
+.pg-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),1fr));gap:.75rem}
 </style>
+
+<Example Of="typeof(Examples.PlayMarks.ANight)" Title="A night’s plays. Press the marks to read them all in words." Flush="true" />
 
 <Section Title="All thirteen">
     <p>They always come in this order, so the first one is the one that matters most.</p>
@@ -15,6 +18,11 @@
             }
         </tbody>
     </table></div>
+</Section>
+
+<Section Title="On a card">
+    <p>A card has room for the first one. A tile has none.</p>
+    <Example Of="typeof(Examples.PlayMarks.OnACard)" Title="The night’s best." />
 </Section>
 
 <Section Title="Every state">

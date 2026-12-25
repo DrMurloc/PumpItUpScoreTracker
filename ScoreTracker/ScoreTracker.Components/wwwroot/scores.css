@@ -36,8 +36,8 @@ button.piu-judge[data-size=small]::after{content:"";position:absolute;inset:-10p
 @media(hover:hover){button.piu-judge:hover{background:var(--fill-2)}}
 button.piu-judge:active{background:var(--press)}
 button.piu-judge:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
-.piu-standing>.in{gap:0}
-.piu-standing>.in[data-flush]{padding:.625rem 0 .375rem}
+.piu-standing{display:grid}
+.piu-pop>.in[data-flush]:has(>.piu-standing){padding:.625rem 0 .375rem}
 .piu-standing .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1rem;padding:0 1rem .625rem}
 .piu-standing .where{margin:0;font:600 var(--type-lead)/1.25 var(--font-display);letter-spacing:.005em}
 .piu-standing .where:has(>b){font-weight:500;color:var(--mix-ink-muted)}

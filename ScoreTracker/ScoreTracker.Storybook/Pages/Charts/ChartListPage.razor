@@ -1,0 +1,82 @@
+<style>
+.pg-looks{display:grid;margin:0;padding:0;list-style:none}
+.pg-looks>li{display:grid;grid-template-columns:7rem minmax(0,1fr);column-gap:1rem;align-items:start;padding-block:1.25rem;border-top:1px solid var(--line)}
+.pg-looks>li:first-child{padding-top:0;border-top:0}.pg-looks>li:last-child{padding-bottom:0}
+.pg-looks p{margin:0;font-size:var(--type-note);line-height:1.45;color:var(--mix-ink-muted)}
+.pg-looks p>b{display:block;margin-bottom:.125rem;font:600 var(--type-title)/1.2 var(--font-display);letter-spacing:.005em;color:var(--mix-ink)}
+.pg-looks .key,.pg-quiet .key{display:none}
+.pg-gap{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+.pg-end{display:flex;justify-content:flex-end}
+.pg-full{width:100%}
+.pg-few{width:100%}
+.pg-few :is(.piu-chart,.piu-chartrow):nth-child(n+5),.pg-few .piu-tile:nth-child(n+10){display:none}
+.pg-line{margin:0;font-variant-numeric:tabular-nums}
+@@container stage (max-width:36rem){.pg-looks>li{grid-template-columns:minmax(0,1fr);row-gap:.75rem}.pg-end{display:none}}
+</style>
+
+<Example Of="typeof(Examples.ChartList.EverySingle20)" Title="Every Single 20. Fold a tier, bookmark a chart." Live="true" />
+
+<Section Title="Three looks">
+    <Example Of="typeof(Examples.ChartList.ThreeLooks)" Title="The same three charts. Where a phone fits 8 cards, it fits 27 tiles or 11 rows." Plain="true" Live="true" />
+</Section>
+
+<Section Title="Rows in order">
+    <p>Where there’s room for columns, press a head to sort, and again to turn it round.</p>
+    <Example Of="typeof(Examples.ChartList.RowsInOrder)" Plain="true" Live="true" />
+</Section>
+
+<Section Title="Columns you pick">
+    <p>Tick as many as you like. One without room is left out, and the box says which. On a phone there’s no box: a row has the number you sort by.</p>
+    <Example Of="typeof(Examples.ChartList.ColumnsYouPick)" Plain="true" Live="true" />
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.ChartList.OnAPhone)" Title="Two cards or three tiles across, and rows on two lines. The columns go, but the number you sort by stays." Phone="true" NoCode="true" Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <EachMix Context="mix">
+        <States Min="290">
+            <State Label="First load" Note="Grey shapes, where the charts will be."><div class="pg-few"><ChartList Load="Load.First" Empty="@NoneMatch" aria-label="High" /></div></State>
+            <State Label="Loading again" Note="What you had stays, dimmed."><div class="pg-full pg-quiet"><ChartList Load="Load.Refreshing" Items="High(mix)" OnToDo="_ => { }" Empty="@NoneMatch" aria-label="High" /></div></State>
+            <State Label="First load, tiles"><div class="pg-few"><ChartList Load="Load.First" Density="UiDensity.Compact" Empty="@NoneMatch" aria-label="High" /></div></State>
+            <State Label="First load, rows"><div class="pg-few"><ChartList Load="Load.First" Density="UiDensity.Table" Empty="@NoneMatch" aria-label="High" /></div></State>
+            <State Label="Nothing to show"><ChartList Empty="@NoneMatch" aria-label="High" /></State>
+            <State Label="One chart" Note="As wide as it is among others."><ChartList Items="@([SampleScores.On("Scorpion King D23", mix) with { Yours = [ChartState.ToDo, ChartState.Passed] }])" OnToDo="_ => { }" Empty="@NoneMatch" aria-label="High" /></State>
+        </States>
+    </EachMix>
+</Section>
+
+<Section Title="Picking">
+    <Example Of="typeof(Examples.ChartList.Picking)" Title="Where a press picks, it doesn’t open anything. Pick a few." Live="true" />
+</Section>
+
+<Section Title="Whose scores">
+    <Duo>
+        <Do Title="What’s true of all is said once" Note="A border you see everywhere tells you nothing."><EachMix Context="mix"><div class="pg-full"><ChartList Items="YourSix(mix)" Density="UiDensity.Compact" Empty="No scores yet" aria-label="Your top 50" /></div></EachMix></Do>
+        <Dont Title="Fifty gold borders" Note="The page already says it’s your top 50."><EachMix Context="mix"><div class="piu-chartlist pg-full"><div class="piu-tiles">@foreach (var item in YourSix(mix)) {<ChartTile Item="item" />}</div><div class="key"><BorderLegend Shown="OnlyTop50" /></div></div></EachMix></Dont>
+    </Duo>
+    <Example Of="typeof(Examples.ChartList.TheirScores)" Title="TWISTR’s scores have no borders and no key. The bookmarks are yours." Plain="true" Live="true" />
+</Section>
+
+@code {
+    private const string NoneMatch = "No charts match these filters";
+
+    private static readonly HashSet<ChartState> OnlyTop50 = [ChartState.Top50];
+
+    private static ChartItem[] High(MixEnum mix) =>
+    [
+        SampleScores.On("See S22", mix), SampleScores.On("Star Command D23", mix) with { Yours = [ChartState.ToDo, ChartState.Top50] }, SampleScores.On("Point Break D23", mix), SampleScores.On("Demon of Laplace D23", mix)
+    ];
+
+    private static ChartItem[] YourSix(MixEnum mix) =>
+        new[] { "Cleaner - SHORT CUT - S22", "Odin D23", "4NT S22", "PRiMA MATERiA S21", "Paradoxx S26", "8 6 - FULL SONG - S21" }.Select(chart => SampleScores.On(chart, mix)).ToArray();
+
+    private static readonly ChartGroup[] Average =
+    [
+        new("Average", new[] { "Dancing S20", "INFINITY S21", "Hi Bi D22", "Iolite Sky D21", "GLORIA D21", "Dement ~After Legend~ D20" }.Select(chart => SampleScores.On(chart, MixEnum.Phoenix2))
+            .Select(item => item.Chart == SampleCharts.IoliteSky ? item with { Yours = [ChartState.ToDo, ChartState.Top50] } : item).ToArray()) { Color = TierColor.Average, Folds = false }
+    ];
+
+    internal static readonly RenderFragment Picture = @<div style="width:340px;padding:16px"><ChartList Groups="Average" Density="UiDensity.Compact" Empty="No scores yet" aria-label="Average" /></div>;
+}

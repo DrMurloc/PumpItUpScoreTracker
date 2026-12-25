@@ -152,4 +152,18 @@ public sealed class AccountPlacementTests : IAsyncLifetime
 
         Assert.Empty(await ReadTheBoardsTheyAreOn(YearEnds));
     }
+
+    [Fact]
+    [Trait("Verifies", "DECK-005")]
+    [Trait("Verifies", "DECK-011")]
+    public async Task EveryBoardOfAWeekIsReadHoweverManyThereAre()
+    {
+        const int atOnce = EFOfficialSnapshotRepository.BoardsCountedAtOnce;
+        var charts = Enumerable.Range(0, atOnce + 1).Select(_ => Guid.NewGuid()).ToArray();
+        var big = new[] { 0, atOnce - 1, atOnce }.Select(i => charts[i]).ToHashSet();
+        await AWeek(September, true, charts.Select(chart => (chart, 1, big.Contains(chart) ? NamesOnABoard : 1, 1)).ToArray());
+
+        Assert.Equal(big, (await Read()).Select(place => place.ChartId).ToHashSet());
+        Assert.Equal(charts.ToHashSet(), (await ReadTheBoardsTheyAreOn(YearEnds)).Select(on => on.ChartId).ToHashSet());
+    }
 }

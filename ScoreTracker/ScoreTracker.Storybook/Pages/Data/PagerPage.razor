@@ -1,0 +1,57 @@
+<style>
+.pg-window .piu-board{max-height:18.5rem;align-content:start;overflow-y:auto;scrollbar-width:thin}
+.pg-window .piu-board:focus-visible{outline:2px solid var(--mix-primary);outline-offset:-2px}
+.pg-foot{padding:.625rem 1rem .75rem;border-top:1px solid var(--line)}
+.pg-foot:has(.piu-more){padding-top:0}
+@@container (max-width:26rem){.pg-foot{padding-inline:.75rem}}
+.pg-wide{width:100%;text-align:start}
+.pg-mud{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .875rem;font-size:var(--type-note);color:var(--mix-ink-muted)}
+.pg-mud>.size{display:inline-flex;align-items:center;gap:.25rem;padding:.125rem .25rem .125rem .5rem;border-bottom:1px solid var(--line-strong);color:var(--mix-ink)}
+.pg-mud>.size .piu-icon{width:1.25rem;height:1.25rem}
+.pg-mud>.piu-row{margin-left:auto}
+</style>
+
+<Example Of="typeof(Examples.Pager.TwelveHundredScores)" Title="Press a page. The list starts at its top, and the page is in the address, so Back works." />
+<Snippet Of="Pager/InTheAddress" />
+
+<Section Title="Show more">
+    <p>Numbers are for boards, where you look for a place. What you read from the newest down has one button.</p>
+    <Example Of="typeof(Examples.Pager.ShowMore)" Title="It adds to the end and keeps your place. The last time, it says there’s nothing left." Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <p>With one page there’s nothing to turn, so nothing is drawn.</p>
+    <States Min="480">
+        <State Label="The first page"><div class="pg-wide"><Pager Count="1204" PageHref="To" /></div></State>
+        <State Label="In the middle"><div class="pg-wide"><Pager Count="1204" Page="13" PageHref="To" /></div></State>
+        <State Label="The last page" Note="An old address that asks for page 40 gets this one too"><div class="pg-wide"><Pager Count="1204" Page="40" PageHref="To" /></div></State>
+        <State Label="A page is coming"><div class="pg-wide"><Pager Count="1204" Page="13" PageHref="To" Busy="true" /></div></State>
+        <State Label="Few pages"><div class="pg-wide"><Pager Count="180" Page="2" PageHref="To" /></div></State>
+        <State Label="More"><div class="pg-wide"><Pager LoadMore="true" Count="47" PerPage="20" /></div></State>
+        <State Label="More is coming"><div class="pg-wide"><Pager LoadMore="true" Busy="true" Count="47" PerPage="20" /></div></State>
+        <State Label="Nothing left"><div class="pg-wide"><Pager LoadMore="true" Page="3" Count="47" PerPage="20" /></div></State>
+    </States>
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.Pager.OnAPhone)" Title="Two arrows as big as a thumb, and where you are between them." Phone="true" Live="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Fifty to a page, always" Note="Place 50 is at the end of page 1, for everyone."><div class="pg-wide"><Panel Flush="true">@LastTwo<div class="pg-foot"><Pager Count="1204" PageHref="To" /></div></Panel></div></Do>
+        <Dont Title="A setting nobody came for" Note="And no way to page 12 but eleven presses."><div class="pg-wide"><Panel Flush="true">@LastTwo<div class="pg-foot pg-mud"><span>Rows per page</span><span class="size">10<Icon Name="IconName.Expand" /></span><span>41-50 of 1204</span><div class="piu-row" data-gap="0" data-nowrap><IconButton Icon="IconName.Previous" Label="Previous" Size="Size.Small" ShowsName="false" /><IconButton Icon="IconName.Next" Label="Next" Size="Size.Small" ShowsName="false" /></div></div></Panel></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly Func<int, string> To = _ => "#";
+
+    private static readonly Column<SampleEntry>[] Score = [new("Score", entry => entry.Score)];
+
+    private static readonly SampleEntry[] Two = [SampleEntry.With(SamplePlayers.Mateo, 49, 996_430), SampleEntry.With(SamplePlayers.Dewi, 50, 996_425)];
+
+    private static readonly RenderFragment LastTwo = @<Board Rows="Two" Columns="Score" Count="2" Empty="Nobody here has played this yet." aria-label="Scores" />;
+
+    internal static readonly RenderFragment Picture = @<div style="width:330px;display:grid;gap:24px"><Pager Count="1204" Page="13" PageHref="To" /><Pager LoadMore="true" Count="47" PerPage="20" /></div>;
+}

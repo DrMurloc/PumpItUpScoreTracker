@@ -1,0 +1,21 @@
+<div class="pg-pair">
+    <div class="pg-desk" data-drawn>
+        <FolderPicker Mix="Mix" Value="_single21" AllowAll="true" ProgressOf="SampleTiers.PassedOf" />
+        <div class="list" inert><ChartList Groups="SampleTiers.Of(_single21, Mix).Take(2).ToArray()" Density="UiDensity.Compact" Empty="No charts in this folder" /></div>
+    </div>
+    <div class="pg-phone" inert data-drawn="sheet">
+        <PageFrame><div class="piu-stack" data-gap="16">
+            <PageHead Title="Tier Lists" Note="@($"Ranked by {SampleTiers.RankedBy(_double22, Mix)}")" />
+            <div class="picker"><FolderPicker Mix="Mix" Value="_double22" /></div>
+            <ChartList Groups="SampleTiers.Of(_double22, Mix).Take(1).ToArray()" Density="UiDensity.Compact" Empty="No charts in this folder" />
+        </div></PageFrame>
+        <span class="dark"></span>
+        <FolderPicker Mix="Mix" Value="_double22" IsOff="folder => !SampleTiers.Has(folder)" WhyOff="@SampleTiers.WhyNot(Mix)" />
+    </div>
+</div>
+
+@code {
+    private static readonly Folder _single21 = new(ChartType.Single, 21);
+
+    private Folder _double22 => new(ChartTypeCategory.Double.TypeOn(Mix), 22);
+}

@@ -1,0 +1,11 @@
+<div class="pg-panel"><Panel Title="Folder levels">
+    <FolderPicker Mix="Mix" @bind-Values="_folders" IsOff="folder => IsFull && !_folders!.Contains(folder)" WhyOff="@(IsFull ? $"This size holds {Holds}. Take one out to pick another." : null)" />
+</Panel></div>
+
+@code {
+    private const int Holds = 2;
+
+    private IReadOnlyList<Folder>? _folders = [new(ChartType.Single, 21), new(ChartType.Single, 22)];
+
+    private bool IsFull => _folders!.Count == Holds;
+}

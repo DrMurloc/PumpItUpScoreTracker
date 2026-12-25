@@ -1,0 +1,100 @@
+<style>
+.pg-four{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 1rem;max-width:36rem;margin-inline:auto}
+.pg-four>.piu-tile{grid-area:1/2/3/3;zoom:2.4;width:7.2rem}
+.pg-four>p{margin:0;display:grid;grid-template-columns:auto minmax(.5rem,1fr);align-items:center;gap:.125rem .5rem;font:600 var(--type-lead)/1.25 var(--font-display);color:var(--mix-ink)}
+.pg-four>p>small{grid-column:1/-1;font:400 var(--type-dense)/1.4 var(--font-body);color:var(--mix-ink-muted)}
+.pg-four>p>i{height:1px;background:var(--mix-ink-muted);position:relative;z-index:5}
+.pg-four>p>i::after{content:"";position:absolute;top:-2px;right:-2px;width:5px;height:5px;border-radius:50%;background:var(--mix-ink)}
+.pg-four>[data-at~=left]{grid-column:1}
+.pg-four>[data-at~=left]>i{margin-right:-1.375rem}
+.pg-four>[data-at~=right]{grid-column:3;grid-template-columns:minmax(.5rem,1fr) auto}
+.pg-four>[data-at~=right]>small{text-align:right}
+.pg-four>[data-at~=right]>i{margin-left:-1.375rem}
+.pg-four>[data-at~=right]>i::after{right:auto;left:-2px}
+.pg-four>[data-at~=top]{grid-row:1;align-self:start;padding-top:1.625rem}
+.pg-four>[data-at~=foot]{grid-row:2;align-self:end}
+.pg-four>[data-at~=foot]{padding-bottom:1.125rem}
+.pg-four>[data-at~=foot]>small{order:-1}
+.pg-kinds{gap:1rem .375rem}
+.pg-kinds>figure{margin:0}
+.pg-kinds figcaption{padding:.375rem .125rem 0;margin:0;font-size:var(--type-note);line-height:1.35;color:var(--mix-ink-muted);max-width:none}
+.pg-kinds figcaption>b{display:block;font:600 var(--type-body)/1.3 var(--font-display);color:var(--mix-ink)}
+.pg-wall{max-height:16.5rem;overflow:auto;overscroll-behavior:contain;padding:4px;margin:-4px;border-radius:var(--round-2);scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+.pg-wall:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+.pg-size{position:relative;height:1.5rem;color:var(--mix-ink-muted);font:600 var(--type-note)/1 var(--font-display)}
+.pg-size>span{position:absolute;left:0;bottom:.375rem;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.375rem}
+.pg-size>span::before,.pg-size>span::after{content:"";height:1px;background:currentColor}
+.pg-wide{width:100%}
+@@container stage (max-width:36rem){
+  .piu-tiles>[role=listitem]:nth-child(10):last-child{display:none}
+  .pg-four{gap:0 .625rem}
+  .pg-four>.piu-tile{zoom:1.4;width:7.2rem}
+  .pg-four>p{font-size:var(--type-body)}
+  .pg-four>p>small{display:none}
+  .pg-four>[data-at~=left]>i{margin-right:-.875rem}
+  .pg-four>[data-at~=right]>i{margin-left:-.875rem}
+  .pg-four>[data-at~=top]{padding-top:.75rem}
+  .pg-four>[data-at~=foot]{padding-bottom:.625rem}
+}
+@@container stage (max-width:16rem){
+  .pg-four{grid-template-columns:1fr 1fr;gap:.25rem 1rem}
+  .pg-four>.piu-tile{grid-area:1/1/2/3;zoom:1;width:100%}
+  .pg-four>p[data-at]{display:block;padding:0}
+  .pg-four>p[data-at~=left]{grid-column:1}.pg-four>p[data-at~=right]{grid-column:2;text-align:right}
+  .pg-four>p[data-at~=top]{grid-row:2}.pg-four>p[data-at~=foot]{grid-row:3}
+  .pg-four>p>i{display:none}
+}
+</style>
+
+<Example Of="typeof(Examples.ChartTile.ByTier)" Title="Every Single 21, by how many hold it in their top 50. Press one." />
+
+<Section Title="Four corners">
+    <Example Of="typeof(Examples.ChartTile.FourCorners)" NoCode="true" />
+    <p>The name isn’t on it, nor the score. A mouse or the keyboard brings both up, with the note a card would have. A screen reader says them, and the dialog a press opens starts with them.</p>
+</Section>
+
+<Section Title="The number">
+    <p>What it’s worth, until the list is about something else.</p>
+    <Example Of="typeof(Examples.ChartTile.TheNumber)" />
+</Section>
+
+<Section Title="Every state">
+    <EachMix Context="mix">
+        <States Min="138">
+            <State Label="Nothing yet"><ChartTile Item="@SampleScores.On("Big Daddy D23", mix)" /></State>
+            <State Label="To Do"><ChartTile Item="@(Third(mix) with { Yours = [ChartState.ToDo, ChartState.Top50] })" /></State>
+            <State Label="In your top 50"><ChartTile Item="Third(mix)" /></State>
+            <State Label="Passed"><ChartTile Item="@SampleScores.On("Another Truth D21", mix)" /></State>
+            <State Label="Passed on another mix"><ChartTile Item="@SampleScores.On("STAGER S19", mix)" /></State>
+            <State Label="Played, not passed" Note="A grey grade is a broken one."><ChartTile Item="@SampleScores.On("ERRORCODE: 0 S25", mix)" /></State>
+            <State Label="Under a mouse" Note="“4NT · 977,427 · #3 in your top 50” comes after a moment."><ChartTile Item="@(Third(mix) with { Note = "#3 in your top 50" })" data-force="hover" /></State>
+            <State Label="Under a finger"><ChartTile Item="Third(mix)" data-force="active" /></State>
+            <State Label="Reached by keyboard" Note="The same words, at once."><ChartTile Item="@(Third(mix) with { Note = "#3 in your top 50" })" data-force="focus" /></State>
+            <State Label="Picked"><ChartTile Item="@(Third(mix) with { Yours = [ChartState.ToDo, ChartState.Top50], Picked = true })" /></State>
+            <State Label="Off" Note="It doesn’t count here."><ChartTile Item="@(Third(mix) with { Off = true })" /></State>
+            <State Label="Loading"><div class="pg-wide"><Loading Skeleton="SkeletonShape.Tile" Count="1" /></div></State>
+            <State Label="Passed, in its grade’s color" Note="On a picture you download, if you like."><ChartTile Item="@SampleScores.On("Escape S21", mix)" PassColor="PassColor.Grade" /></State>
+            <State Label="Or in its plate’s" Note="A Perfect Game glows there."><ChartTile Item="@(SampleScores.On("The End of the World ft. Skizzo S20", mix) with { Yours = [ChartState.Passed] })" PassColor="PassColor.Plate" /></State>
+            <State Label="In the top 50 of its type" Note="On a picture you download. Dotted, beside the solid gold of the fifty that count."><ChartTile Item="@(SampleScores.On("Necromancy S20", mix) with { Yours = [ChartState.Top50OfItsType, ChartState.Passed] })" /></State>
+        </States>
+    </EachMix>
+</Section>
+
+<Section Title="Picking">
+    <Example Of="typeof(Examples.ChartTile.Picking)" Title="Press a chart to put it in the plan. Press it again to take it out." Live="true" />
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.ChartTile.OnAPhone)" Title="Three across. Your top 50 has no gold: every tile would have it, so the key says it once." Phone="true" />
+</Section>
+
+<Section Title="Tight places">
+    <Example Of="typeof(Examples.ChartTile.TightPlaces)" NoCode="true" />
+    <Example Of="typeof(Examples.ChartTile.AllNinety)" Title="All ninety. Only the ones near the screen are drawn, and each keeps its place, so nothing jumps." NoCode="true" />
+</Section>
+
+@code {
+    private static ChartItem Third(MixEnum mix) => SampleScores.On("4NT S22", mix);
+
+    internal static readonly RenderFragment Picture = @<div class="piu-tiles" style="grid-template-columns:1fr 1fr;width:260px"><ChartTile Item="@SampleScores.On("Paved Garden S22", MixEnum.Phoenix2)" /><ChartTile Item="@SampleScores.On("Murdoch vs Otada D21", MixEnum.Phoenix2)" /><ChartTile Item="@(SampleScores.On("Little Munchkin S21", MixEnum.Phoenix2) with { Yours = [ChartState.ToDo] })" /><ChartTile Item="@SampleScores.On("INFINITY S21", MixEnum.Phoenix2)" /></div>;
+}

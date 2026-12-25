@@ -1,0 +1,21 @@
+<div class="piu-stack" data-gap="16">
+    <div class="pg-yours">
+        <div class="worn"><TitleBadge Name="DIAMOND LV.4" Mix="Mix" /><div><span class="piu-eyebrow">Your title</span><b class="name" translate="no">[P.B] DIAMOND</b></div></div>
+        <div><ProgressBar Label="Titles earned" Value="97" Max="272" /><small>219 tracked here, 53 from the official import</small></div>
+    </div>
+    <Panel Title="Skill" Note="@($"{SampleTitles.Skill.Sum(ladder => ladder.Earned)} of {SampleTitles.Skill.Sum(ladder => ladder.Steps.Count)} earned")">
+        @foreach (var ladder in SampleTitles.Skill)
+        {
+            <TitleLadder Name="@ladder.Name" Mix="Mix" Steps="ladder.Steps" Words="@($"{ladder.Earned} of {ladder.Steps.Count}")" PickedStep="@(_isOpen ? _open.Steps[_at].Name : null)" OnPick="step => Show(ladder, step)" />
+        }
+    </Panel>
+</div>
+<ScoreTracker.Storybook.Pages.Progress.TitleDialog Ladder="_open" @bind-At="_at" @bind-Open="_isOpen" AtSide="true" />
+
+@code {
+    private SampleLadder _open = SampleTitles.Skill[0];
+    private int _at;
+    private bool _isOpen;
+
+    private void Show(SampleLadder ladder, TitleStep step) => (_open, _at, _isOpen) = (ladder, ladder.Steps.ToList().IndexOf(step), true);
+}

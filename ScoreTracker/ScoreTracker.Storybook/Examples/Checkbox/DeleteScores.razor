@@ -1,0 +1,28 @@
+<Panel Title="Delete scores">
+    <ChildContent>
+        <div class="piu-checks" role="group" aria-label="Which mixes" data-ruled>
+            <Checkbox Label="Everything" Note="@($"{_mixes.Sum(mix => mix.Scores):N0} scores")" Value="@(_picked.Count == _mixes.Length)" Mixed="@(_picked.Count > 0 && _picked.Count < _mixes.Length)" ValueChanged="PickAll" />
+            @foreach (var (name, scores) in _mixes)
+            {
+                <Checkbox Label="@name" Note="@($"{scores:N0} scores")" Value="@_picked.Contains(name)" ValueChanged="on => Pick(name, on)" />
+            }
+        </div>
+        <div class="piu-checks pg-agree" data-ruled><Checkbox Label="I understand this can’t be undone." @bind-Value="_agreed" /></div>
+    </ChildContent>
+    <Foot>
+        <Actions><Button Kind="Kind.Primary" Tone="Tone.Danger" Disabled="@(Count == 0 || !_agreed)">@(Count == 0 ? "Select what to delete" : $"Delete {Count:N0} scores")</Button></Actions>
+    </Foot>
+</Panel>
+
+@code {
+    private static readonly (string Name, int Scores)[] _mixes = [("Phoenix 2", 1204), ("Phoenix", 718), ("XX", 388)];
+
+    private HashSet<string> _picked = ["Phoenix 2", "XX"];
+    private bool _agreed;
+
+    private int Count => _mixes.Where(mix => _picked.Contains(mix.Name)).Sum(mix => mix.Scores);
+
+    private void PickAll(bool on) => _picked = on ? _mixes.Select(mix => mix.Name).ToHashSet() : [];
+
+    private void Pick(string mix, bool on) => _ = on ? _picked.Add(mix) : _picked.Remove(mix);
+}

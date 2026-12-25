@@ -1,0 +1,13 @@
+<div class="pg-two">
+    <Panel Title="World ranking" Flush="true"><Board Rows="SampleRanking.All.Take(3).ToArray()" Columns="_pumbility" You="SampleRanking.Nightjar" Top="3" Count="SampleRanking.All.Count" PageHref="@(page => "#")" Empty="No rankings yet." aria-label="World ranking" /></Panel>
+    <Panel Title="Friday Bracket" Flush="true"><Board Rows="_friday" Columns="_whole" You="_friday[4]" Top="3" Count="7" Empty="No rankings yet." aria-label="Friday Bracket" /></Panel>
+</div>
+
+@code {
+    private static readonly Column<SampleEntry>[] _pumbility = [new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))];
+
+    private static readonly Column<SampleEntry>[] _whole = [new("PUMBILITY", entry => entry.Pumbility.ToString("N0"))];
+
+    private static readonly SampleEntry[] _friday = new[] { SamplePlayers.Luzia, SamplePlayers.Brackets, SamplePlayers.Otterpop, SamplePlayers.Marisol, SamplePlayers.Nightjar, SamplePlayers.Holdtight, SamplePlayers.Jonas }
+        .Select((player, at) => SampleRanking.Of(player) with { Place = at + 1, Was = null, Mark = player == SamplePlayers.Brackets ? PlayerMark.Rival : PlayerMark.None }).ToArray();
+}

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Globalization;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Components;
 using ScoreTracker.Components;
 
@@ -21,7 +22,8 @@ public sealed class Settings
 
     private Settings(Type type)
     {
-        Name = Heading = type.Name;
+        Name = NameOf(type);
+        Heading = HeadingOf(type);
         IsTag = IsComponent(type);
         Says = type.GetCustomAttribute<SaysAttribute>()?.Words;
         if (!IsTag)
@@ -33,9 +35,10 @@ public sealed class Settings
         Keys = type.GetCustomAttributes<AnswersKeyAttribute>().ToArray();
         Variables = type.GetCustomAttributes<ReadsVariableAttribute>().ToArray();
 
-        var untouched = Activator.CreateInstance(type);
-        var all = PropertiesOf(type)
-            .Select(p => (p.PropertyType, Setting: new Setting(p.Name, TypeName(p), Default(p, untouched), WordsOf(p))))
+        var made = Made(type);
+        var untouched = Activator.CreateInstance(made);
+        var all = PropertiesOf(Open(type))
+            .Select(p => (p.PropertyType, Setting: new Setting(p.Name, TypeName(p, type), Default(made.GetProperty(p.Name)!, untouched), WordsOf(p))))
             .ToArray();
         Content = all.Where(p => IsContent(p.PropertyType)).Select(p => p.Setting).ToArray();
         Events = all.Where(p => IsEvent(p.PropertyType)).Select(p => p.Setting).ToArray();
@@ -76,15 +79,45 @@ public sealed class Settings
         return typeof(IComponent).IsAssignableFrom(type);
     }
 
+    public static string NameOf(Type type)
+    {
+        return type.IsGenericType ? type.Name[..type.Name.IndexOf('`')] : type.Name;
+    }
+
+    private static string HeadingOf(Type type)
+    {
+        return type is { IsGenericType: true } && !type.GetGenericArguments().Any(one => one.IsGenericParameter && LeastOf(one) != null)
+            ? $"{NameOf(type)}<{string.Join(", ", type.GetGenericArguments().Select(NameOf))}>"
+            : NameOf(type);
+    }
+
+    private static Type Made(Type type)
+    {
+        return type.IsGenericTypeDefinition ? type.MakeGenericType(type.GetGenericArguments().Select(one => LeastOf(one) ?? typeof(object)).ToArray()) : type;
+    }
+
+    private static Type Open(Type type)
+    {
+        return type.IsGenericType ? type.GetGenericTypeDefinition() : type;
+    }
+
+    private static Type? LeastOf(Type parameter)
+    {
+        return parameter.GetGenericParameterConstraints().FirstOrDefault(least => least.IsClass);
+    }
+
     private static IEnumerable<Setting> OfRecord(Type record)
     {
-        var ways = record.GetConstructors();
-        var untouched = ways[0].Invoke(ways[0].GetParameters().Select(Unset).ToArray());
-        foreach (var property in record.GetProperties().OrderBy(p => p.MetadataToken))
+        var open = Open(record);
+        var ways = open.GetConstructors();
+        var made = Made(record);
+        var way = made.GetConstructors()[0];
+        var untouched = way.Invoke(way.GetParameters().Select(Unset).ToArray());
+        foreach (var property in open.GetProperties().OrderBy(p => p.MetadataToken))
         {
-            var given = ways.SelectMany(way => way.GetParameters()).Where(p => p.Name!.Equals(property.Name, StringComparison.OrdinalIgnoreCase)).ToArray();
-            yield return new Setting(property.Name, given.Length == 0 ? TypeName(property) : TypeName(given),
-                given.Length > 0 && !given.Any(p => p.HasDefaultValue) ? "required" : Default(property, untouched), WordsOf(property));
+            var given = ways.SelectMany(each => each.GetParameters()).Where(p => p.Name!.Equals(property.Name, StringComparison.OrdinalIgnoreCase)).ToArray();
+            yield return new Setting(property.Name, given.Length == 0 ? TypeName(property, record) : TypeName(given, record),
+                (given.Length > 0 && !given.Any(p => p.HasDefaultValue)) || property.IsDefined(typeof(RequiredMemberAttribute)) ? "required" : Default(made.GetProperty(property.Name)!, untouched), WordsOf(property));
         }
     }
 
@@ -115,28 +148,32 @@ public sealed class Settings
         return type.IsGenericType && type.GetGenericTypeDefinition() == open;
     }
 
-    private static string TypeName(PropertyInfo property)
+    private static string TypeName(PropertyInfo property, Type of)
     {
-        return TypeName(new NullabilityInfoContext().Create(property));
+        return TypeName(new NullabilityInfoContext().Create(property), of);
     }
 
-    private static string TypeName(IReadOnlyList<ParameterInfo> given)
+    private static string TypeName(IReadOnlyList<ParameterInfo> given, Type of)
     {
-        var names = given.Select(p => TypeName(new NullabilityInfoContext().Create(p))).ToArray();
+        var names = given.Select(p => TypeName(new NullabilityInfoContext().Create(p), of)).ToArray();
         return names is [var one] ? one : string.Join(" or ", names.Select(name => name.TrimEnd('?')).Distinct());
     }
 
-    private static string TypeName(NullabilityInfo info)
+    private static string TypeName(NullabilityInfo info, Type of)
     {
         var type = Nullable.GetUnderlyingType(info.Type) ?? info.Type;
+        if (type.IsGenericParameter && LeastOf(type) == null) return of.GetGenericArguments()[type.GenericParameterPosition].Name;
         var name = type switch
         {
             _ when type == typeof(string) => "string",
             _ when type == typeof(bool) => "bool",
             _ when type == typeof(int) => "int",
             _ when type == typeof(double) => "double",
-            { IsGenericType: true } =>
-                $"{type.Name[..type.Name.IndexOf('`')]}<{string.Join(", ", info.GenericTypeArguments.Select(TypeName))}>",
+            _ when type == typeof(object) => "object",
+            { IsGenericParameter: true } => (LeastOf(type) ?? type).Name,
+            { IsArray: true } => $"{TypeName(info.ElementType!, of)}[]",
+            _ when type.IsAssignableTo(typeof(ITuple)) => $"({string.Join(", ", info.GenericTypeArguments.Select(one => TypeName(one, of)))})",
+            { IsGenericType: true } => $"{NameOf(type)}<{string.Join(", ", info.GenericTypeArguments.Select(one => TypeName(one, of)))}>",
             _ => type.Name
         };
         return info.ReadState == NullabilityState.Nullable ? $"{name}?" : name;

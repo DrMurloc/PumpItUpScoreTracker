@@ -53,7 +53,7 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
         var waysOut = new Func<Task>[]
         {
             () => Page.Keyboard.PressAsync("Escape"), () => Page.Locator("[data-panel=bar] [data-panel=empty]").ClickAsync(),
-            () => Page.Mouse.ClickAsync(8, 700), () => Menu.ClickAsync(), () => Box.FillAsync(""), () => Page.GotoAsync("/Titles")
+            () => Page.Mouse.ClickAsync(8, 700), () => Menu.ClickAsync(), () => Box.FillAsync(""), LeaveWithNoRouteToStopTheCountAsync
         };
 
         foreach (var goOut in waysOut)
@@ -63,6 +63,12 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
         }
 
         await ExpectEndedAsync(Enumerable.Repeat("how=answers&asked=short&screen=desktop", waysOut.Length).ToArray());
+
+        async Task LeaveWithNoRouteToStopTheCountAsync()
+        {
+            await Page.UnrouteAllAsync();
+            await Page.GotoAsync("about:blank");
+        }
     }
 
     [Theory]

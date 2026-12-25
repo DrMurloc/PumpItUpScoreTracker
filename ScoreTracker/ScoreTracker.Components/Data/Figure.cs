@@ -38,6 +38,12 @@ internal static class Figure
         builder.AddContent(4, words[(at + amount.Length)..]);
     };
 
+    public static string FirstIn(string words)
+    {
+        var from = words.AsSpan().IndexOfAnyInRange('0', '9');
+        return from < 0 ? "" : string.Concat(words.Skip(from).TakeWhile(letter => char.IsAsciiDigit(letter) || letter is '.' or ',' or '\u00a0' or '\u202f')).TrimEnd('.', ',', '\u00a0', '\u202f');
+    }
+
     public static string AtTheStartOf(string words) =>
         string.Concat(words.TakeWhile(letter => char.IsAsciiDigit(letter) || letter is '.' or ',' or ':' or '\u00a0' or '\u202f')).TrimEnd('\u00a0', '\u202f');
 

@@ -1,0 +1,24 @@
+<Panel Title="Export charts">
+    <ChildContent>
+        <div class="piu-checks pg-columns" role="group" aria-label="Columns">
+            <Checkbox Label="Every column" Note="@($"{_picked.Count} of {_columns.Length}")" Value="@(_picked.Count == _columns.Length)" Mixed="@(_picked.Count > 0 && _picked.Count < _columns.Length)" ValueChanged="PickAll" />
+            @foreach (var column in _columns)
+            {
+                <Checkbox Label="@column" Value="@_picked.Contains(column)" ValueChanged="on => Pick(column, on)" />
+            }
+        </div>
+    </ChildContent>
+    <Foot>
+        <Actions><Button Kind="Kind.Primary" Icon="IconName.Download" Disabled="@(_picked.Count == 0)">Download CSV</Button></Actions>
+    </Foot>
+</Panel>
+
+@code {
+    private static readonly string[] _columns = ["Song", "Type", "Level", "Step artist", "BPM", "Song type", "Channel", "Note count", "Badges", "My score", "My grade", "My plate"];
+
+    private HashSet<string> _picked = ["Song", "Type", "Level", "BPM", "My score", "My grade", "My plate"];
+
+    private void PickAll(bool on) => _picked = on ? [.. _columns] : [];
+
+    private void Pick(string column, bool on) => _ = on ? _picked.Add(column) : _picked.Remove(column);
+}

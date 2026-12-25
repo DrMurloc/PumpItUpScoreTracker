@@ -1,0 +1,59 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@attribute [Says("`ChartList` draws it once, at the foot of the whole list, however many groups it has. A `Board` has its own line for you, rivals and community.")]
+@inject IStringLocalizer L
+
+<ul @attributes="More" class="piu-legend" aria-label="@(AsMarks ? L["What the marks mean"] : L["What the borders mean"])">
+    @if (Shown.Count == 1 && !Shown.Contains(ChartState.None))
+    {
+        <li>@Shown.Single().WordsForAll(L)</li>
+    }
+    else
+    {
+        @foreach (var state in Shown.Where(state => state != ChartState.None).Order())
+        {
+            <li>@if (AsMarks) {@Mark(state)} else {<span class="piu-swatch" data-state="@state.Slug()"></span>}@state.Words(L)</li>
+        }
+    }
+    @if (PeerColors && Steps.Count > 0)
+    {
+        <li class="peers"><span>@(IsPodium ? L["#{0} of your peers", Steps.Count] : L["Behind most peers"])</span><span class="ramp" aria-hidden="true">@foreach (var (color, at) in Steps.Select((color, at) => (color, at))) {<i style="@FormattableString.Invariant($"--c:{color};--i:{Highest * at / (Steps.Count - 1):0.##}")"></i>}</span><span>@(IsPodium ? "#1" : L["Ahead of nearly all"])</span></li>
+    }
+    @if (Href != null)
+    {
+        <li><TextLink Href="@Href">@L["Change my colors"]</TextLink></li>
+    }
+</ul>
+
+@code {
+    private const double Highest = 5;
+
+    [CascadingParameter]
+    private ScoreColors? Theirs { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The ones in the list, `None` among them. With one and no `None` every chart has it: the key is a sentence, and the list draws no border.")]
+    public IReadOnlySet<ChartState> Shown { get; set; } = null!;
+
+    [Parameter]
+    [Says("The row’s marks in place of borders.")]
+    public bool AsMarks { get; set; }
+
+    [Parameter]
+    [Says("Adds what the colors of your standing mean, in the set the reader picked. A set that isn’t about peers has no line.")]
+    public bool PeerColors { get; set; }
+
+    [Parameter]
+    [Says("Adds “Change my colors”. The address of the account page.")]
+    public string? Href { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private IReadOnlyList<string> Steps => (Theirs ?? ScoreColors.Usual).Steps;
+
+    private bool IsPodium => Theirs?.Set == ScoreColorSystem.Podium;
+
+    internal static RenderFragment Mark(ChartState state) => @<span class="piu-mark" data-is="@state.Slug()" aria-hidden="true">@if (state.Picture() is { } picture) {@IconArt.Draw(picture)}</span>;
+}

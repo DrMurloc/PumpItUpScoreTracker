@@ -39,8 +39,10 @@ Clear all. What it shows until its live connection is up is in CHARTS-025, and i
 
 ### Requirement: CHARTS-002 The address carries the whole search
 Every filter, the sort and the page MUST be read from the query string when `/Charts` loads and written back to the
-address on every change without reloading the page, so the address opens the same search for anyone; only values
-that differ from the default MUST be written. A list MUST be comma separated. A name from a fixed set - a chart type,
+address on every change, as a new step in the browser's history and without reloading the page, so the address opens
+the same search for anyone; only values that differ from the default MUST be written. Going back or forward through
+those steps MUST show the search the address then holds, in the list, the chips and the Filters drawer alike, without the
+page loading again and without a new step. A list MUST be comma separated. A name from a fixed set - a chart type,
 song type, channel, debut mix, slot, rung, plate, score state, list, grade or sort - MUST be read in any letter case,
 and one that names nothing in its set MUST be dropped; artists, badges and versions are kept as written. A key about
 the player's own scores or lists MUST be ignored for a visitor who is not signed in.
@@ -76,6 +78,12 @@ the player's own scores or lists MUST be ignored for a visitor who is not signed
 - **WHEN** they open `/Charts?LevelMin=20&LevelMax=20&Type=Double&Song=wire`
 - **THEN** the list holds Phoenix's D20 charts whose song names contain "wire"
 - **AND** the chip row reads "Song Name: “wire”", "Level 20" and "Double"
+
+#### Scenario: back through the pages
+- **GIVEN** a visitor opened `/Charts`, went to page 2 and then to page 3
+- **WHEN** they go back
+- **THEN** the second page is shown and the address reads `/Charts?Page=2`
+- **AND** going back once more shows the first page with no filter
 
 ### Requirement: CHARTS-003 Older addresses still land on the chart list
 `GET StepArtists`, in any letter case, `GET Chart` with no chart id, and `GET Record` MUST answer a permanent redirect

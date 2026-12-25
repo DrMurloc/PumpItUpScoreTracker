@@ -1,0 +1,23 @@
+<div class="pg-two">
+    <Panel Title="Gargoyle D20" Note="Best scores on piugame.com" Flush="true"><Board Rows="_best" Columns="_score" You="_notOnIt" Top="4" Count="300" Gap="990,807 gets you on it" Empty="Nobody here has played this yet." aria-label="Best scores on Gargoyle D20" /></Panel>
+    <Panel Title="Odin D23" Note="Everyone on PIU Scores" Flush="true"><Board Rows="_around" Columns="_score" You="_around[2]" Count="6" Empty="Nobody here has played this yet." aria-label="Best scores on Odin D23" /></Panel>
+</div>
+
+@code {
+    private static readonly Column<SampleEntry>[] _score = [new("Score", entry => @<Score Value="new ScoreEntry(entry.Score, entry.Plate)" Mix="entry.Mix" Size="Size.Small" />)];
+
+    private static readonly SampleEntry _notOnIt = SampleEntry.With(SamplePlayers.Nightjar, null, 986_540);
+
+    private static readonly SampleEntry[] _best =
+    [
+        SampleEntry.With(SamplePlayers.Zeromiss, 1, 1_000_000, PhoenixPlate.PerfectGame), SampleEntry.With(SamplePlayers.Neonpad, 1, 1_000_000, PhoenixPlate.PerfectGame), SampleEntry.With(SamplePlayers.Solene, 1, 1_000_000, PhoenixPlate.PerfectGame),
+        SampleEntry.With(SamplePlayers.Twistr, 4, 999_282) with { Mark = PlayerMark.Rival }
+    ];
+
+    private static readonly SampleEntry[] _around =
+    [
+        SampleEntry.With(SamplePlayers.From("South Korea", "LUNARJIGSAW"), 11, 982_554, PhoenixPlate.TalentedGame), SampleEntry.With(SamplePlayers.Rocio, 12, 982_276, PhoenixPlate.TalentedGame) with { Mark = PlayerMark.Rival },
+        SampleEntry.With(SamplePlayers.Nightjar, 12, 982_276, PhoenixPlate.TalentedGame), SampleEntry.With(SamplePlayers.Narae, 12, 982_276, PhoenixPlate.TalentedGame) with { Mark = PlayerMark.Community },
+        SampleEntry.With(SamplePlayers.From("Brazil", "FUZZYTOE"), 15, 982_063, PhoenixPlate.TalentedGame), SampleEntry.With(SamplePlayers.Halfdouble, 16, 982_006, PhoenixPlate.TalentedGame) with { Mark = PlayerMark.Community }
+    ];
+}

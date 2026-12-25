@@ -1,0 +1,164 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@using ScoreTracker.SharedKernel.ValueTypes
+@attribute [Says("Only for a score of the person looking. Anyone else’s is `Score`. The color set and the line that makes it glow come from their own settings.")]
+@attribute [AnswersKey("Enter, Space", "Open the box.")]
+@attribute [AnswersKey("Tab", "Through its lines.")]
+@attribute [AnswersKey("Esc", "Close it, and back to the score.")]
+@attribute [ReadsVariable("--score", "from the color set", "The number’s color.")]
+@inject IStringLocalizer L
+
+@if (Plain)
+{
+    <span @attributes="More" class="piu-score" data-size="@Size.Word()" data-shape="@_drawn.Shape" data-glow="@_ink.IsLit.When()" data-broken="@_drawn.IsBroken.When()" data-full="@_drawn.IsFull.When()" style="@Colored">@Inside</span>
+}
+else
+{
+    <button type="button" @attributes="More" class="piu-score" data-size="@Size.Word()" data-shape="@_drawn.Shape" data-glow="@_ink.IsLit.When()" data-broken="@_drawn.IsBroken.When()" data-full="@_drawn.IsFull.When()" style="@Colored"
+            popovertarget="@_id" aria-expanded="false" @onclick="Ask">@Inside</button>
+    @if (_isAsked || !RendererInfo.IsInteractive)
+    {
+        <Popover id="@_id" Label="@L["Your peers on {0}", $"{Chart.Song.Name} {Chart.DifficultyDisplay}"]" Wide="true" Flush="true" Load="@(IsOnItsWay ? Load.First : Load.Ready)" ChildContent="Box" Foot="@Foot" />
+    }
+}
+
+@code {
+    private readonly string _id = $"own-{Guid.NewGuid():N}"[..12];
+
+    private DrawnScore _drawn = null!;
+    private GradeProgress? _progress;
+    private ScoreInk _ink;
+    private bool _isAsked;
+
+    [CascadingParameter]
+    private ScoreColors? Theirs { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Which chart. The box names it.")]
+    public Chart Chart { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Your score on it.")]
+    public ScoreEntry Score { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("As on `Score`.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [Says("Your place among all your peers and in each group of them: rivals first, then communities, countries, World, your competitive level and your PUMBILITY peers. Each says how many in it haven’t passed the chart, and how many passes are from the official boards. `null` when no peers are picked: plain ink, and the box says how to pick them.")]
+    public PeerStanding? Standing { get; set; }
+
+    [Parameter]
+    [Says("As on `Score`.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("Prints “#11 of 94” beside it, or “12 of 88 have it too” for a Perfect Game.")]
+    public bool ShowPlace { get; set; }
+
+    [Parameter]
+    [Says("A color set, the line that lights it and how strongly, to try out before it’s saved. `null` takes the player’s own.")]
+    public ScoreColors? Colors { get; set; }
+
+    [Parameter]
+    [Says("The color without the press: inside something that’s one target, or in a picture to share.")]
+    public bool Plain { get; set; }
+
+    [Parameter]
+    [Says("A group’s line was pressed. Without it, that board opens in `ChartDetails`.")]
+    public EventCallback<PeerBoard> OnOpenBoard { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool IsOnItsWay => ReferenceEquals(Standing, PeerStanding.OnItsWay);
+
+    private bool IsPerfect => _progress is { IsPerfectGame: true };
+
+    private bool IsShared => IsPerfect && Standing is { PerfectGames: > 0 };
+
+    private int? Place => _drawn.IsBroken ? null : Standing?.Place;
+
+    private string? Colored => _ink switch
+    {
+        { Color: null } => null,
+        { IsLit: true, Closeness: { } near } => FormattableString.Invariant($"--score:{_ink.Color};--near:{near:0.##}"),
+        _ => $"--score:{_ink.Color}"
+    };
+
+    protected override void OnParametersSet()
+    {
+        _drawn = new DrawnScore(Score, Mix);
+        _progress = Score is { Number: { } number, Result.IsBroken: false } && !Mix.UsesLegacyScoring() ? GradeProgress.Of(PhoenixScore.From(number), Mix) : null;
+        _ink = _progress == null ? default : (Colors ?? Theirs ?? ScoreColors.Usual).InkOf(Place, Standing?.Of ?? 0, _progress);
+    }
+
+    private void Ask() => _isAsked = true;
+
+    private RenderFragment Inside => @<text>@_drawn.Inside(L)@if (ShowPlace && Place is { } place) {<span class="place">@(IsShared ? L["{0} of {1} have it too", Standing!.PerfectGames, Standing.Passed] : L["#{0} of {1}", place, Standing!.Of])</span>}</text>;
+
+    private RenderFragment Box => @<div class="piu-standing">
+        @if (Standing is not { } standing)
+        {
+            <div class="top"><p class="where">@L["You have no peer groups selected."]</p></div>
+            <p class="say">@L["Scores render plain until you choose some."]</p>
+            <div class="pick"><Button Href="/Account?tab=peers" Block="true">@L["Choose peers"]</Button></div>
+        }
+        else if (_drawn.IsBroken)
+        {
+            <div class="top"><p class="where">@L["{0} of your peers have passed it", standing.Passed]</p></div>
+            <p class="say">@L["A broken score has no place among them."]</p>
+            @Groups(standing, board => L["{0} passed", board.Passed])
+        }
+        else if (standing.Place is not { } place)
+        {
+            <div class="top"><p class="where">@L["None of your {0} peers have passed this yet", standing.Peers]</p>@Next</div>
+            @if (standing.Broke > 0)
+            {
+                <p class="say">@L["{0} of them tried and broke.", standing.Broke]</p>
+            }
+            @Groups(standing, board => L["{0} of {1}", board.Passed, board.Peers])
+        }
+        else
+        {
+            <div class="top"><p class="where" style="@(_ink.Color == null ? null : $"--score:{_ink.Color}")">@if (IsShared) {<b>@GameMarks.Plate(PhoenixPlate.PerfectGame, Mix)</b>@($" {L["{0} of {1} peers have it too", standing.PerfectGames, standing.Passed]}")} else {@Figure.WithBold(L["#{0} of {1} peers", place, standing.Of], $"#{place}")}</p>@Next</div>
+            @Groups(standing, board => board.Passed == 0 ? L["No passes yet"] : L["#{0} of {1}", board.Ahead + 1, board.Passed + 1])
+        }
+    </div>;
+
+    private RenderFragment Next => @<text>@if (_progress is { IsPerfectGame: false } progress) {<p class="next"><span>@L["{0} to", progress.PointsToNext.ToString("N0")]</span>@(progress.NextGrade is { } grade ? GameMarks.Letter(grade, Mix) : GameMarks.Plate(PhoenixPlate.PerfectGame, Mix))</p>}</text>;
+
+    private RenderFragment Groups(PeerStanding standing, Func<PeerBoard, string> says) => @<text>@if (standing.Boards.Count > 0)
+    {
+        <div class="groups">
+            @foreach (var board in standing.Boards)
+            {
+                <button type="button" class="row" @onclick="() => OnOpenBoard.InvokeAsync(board)">@SignOf(board.Group)<span class="what">@board.Name@if (board.NotPassed > 0 || board.FromOfficialBoards > 0) {<small>@if (board.NotPassed > 0) {<span>@(board.NotPassed == 1 ? L["1 hasn’t passed it"] : L["{0} haven’t passed it", board.NotPassed])</span>}@if (board.NotPassed > 0 && board.FromOfficialBoards > 0) {@(", ")}@if (board.FromOfficialBoards > 0) {<span>@L["{0} from the official boards", board.FromOfficialBoards]</span>}</small>}</span><b data-none="@((board.Passed == 0).When())">@says(board)</b>@IconArt.Draw(IconName.Next)</button>
+            }
+        </div>
+    }</text>;
+
+    private RenderFragment? Foot => Place == null || Standing is not { } standing ? null : @<text><span>@NotPassed(standing)</span>@if (standing.OfficialAsOf is { } day) {<span><Time At="day" As="TimeStyle.Day" Prefix="@L["Official board data, as of {0}."]" /></span>}</text>;
+
+    private string NotPassed(PeerStanding standing)
+    {
+        if (standing.NotPassed == 0) return L["Every peer has passed it"];
+        string left = standing.NotPassed == 1 ? L["1 more hasn’t passed it"] : L["{0} more haven’t passed it", standing.NotPassed];
+        return standing.Broke == 0 ? left : L["{0}, {1} of them broke", left, standing.Broke];
+    }
+
+    private static RenderFragment SignOf(PeerGroup group) => group switch
+    {
+        PeerGroup.Rivals => @<span class="piu-sign" style="--m:var(--rival)">@IconArt.Draw(IconName.Rivals)</span>,
+        PeerGroup.Community => @<span class="piu-sign" style="--m:var(--community)">@IconArt.Draw(IconName.Communities)</span>,
+        PeerGroup.CompetitiveLevel => @<text>@IconArt.Draw(IconName.Graph)</text>,
+        PeerGroup.Pumbility => @<text>@IconArt.Draw(IconName.Pumbility)</text>,
+        _ => @<text>@IconArt.Draw(IconName.OfficialPlace)</text>
+    };
+}

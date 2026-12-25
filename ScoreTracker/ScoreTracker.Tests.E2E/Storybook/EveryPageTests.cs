@@ -28,7 +28,11 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
                      ("a dialog with a key", "Dialog", "main:has(.live:not([inert]) > #key) [data-opens=key]"),
                      ("a menu", "Popover", "[popovertarget][aria-label^=More]"),
                      ("a menu with one row picked", "Icon", ".pg-places [popovertarget]"),
-                     ("what a play earned", "PlayMarks", ".ex button.piu-earned >> nth=0")
+                     ("what a play earned", "PlayMarks", ".ex button.piu-earned:visible >> nth=0"),
+                     ("your place among your peers", "OwnScore", ".live:not([inert]) .piu-chart button.piu-score:visible >> nth=0"),
+                     ("your place on the song with the longest name", "ChartCard", "#tight-places .live:not([inert]) .piu-chart button.piu-score:visible >> nth=0"),
+                     ("every folder", "FolderPicker", ".live:not([inert]) .now:visible >> nth=0"),
+                     ("a title and who has it", "TitleLadder", ".live:not([inert]) .step:visible >> nth=1")
                  })
         foreach (var width in new[] { 1280, 390 })
         foreach (var engine in Enum.GetValues<Engine>())
@@ -53,6 +57,8 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
     [InlineData("the search", "Button", "#find-btn", 390, Engine.Safari)]
     [InlineData("a help box", "HelpTip", ".pg-two figure:last-child .piu-term", 1280, Engine.Chrome)]
     [InlineData("a help box", "HelpTip", ".pg-two figure:last-child .piu-term", 390, Engine.Safari)]
+    [InlineData("the columns", "ChartList", ".live:not([inert]) .piu-columnpicker button:visible >> nth=0", 1280, Engine.Chrome)]
+    [InlineData("the columns", "ChartList", ".live:not([inert]) .piu-columnpicker button:visible >> nth=0", 1280, Engine.Safari)]
     [MemberData(nameof(WhatOpens))]
     public async Task NothingIsWrongWithABoxOnceItIsOpen(string box, string page, string button, int width, Engine engine)
     {

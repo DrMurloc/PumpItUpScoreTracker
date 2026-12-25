@@ -1,12 +1,20 @@
 <style>
 .pg-center{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;min-height:178px}
 .pg-bars{display:grid;gap:1.25rem;width:100%}
+.pg-time{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+.pg-time .piu-text{min-height:1.3em}
+.pg-time>.piu-rowsbox{margin-inline:-.75rem}
 </style>
 
 <Play />
 
 <Section Title="What an import brought">
     <Example Of="typeof(Examples.ProgressBar.WhatAnImportBrought)" Title="The lighter tip is new. Longest first, so the nearest title is on top." />
+</Section>
+
+<Section Title="A budget that runs out">
+    <p>Add the charts one by one. Under five minutes it turns to caution, the last one runs over, and then nothing more goes in.</p>
+    <Example Of="typeof(Examples.ProgressBar.ABudget)" Live="true" />
 </Section>
 
 <Section Title="Levels on the way">

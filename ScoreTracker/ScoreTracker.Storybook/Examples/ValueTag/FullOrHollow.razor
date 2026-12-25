@@ -1,0 +1,11 @@
+<div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+    @foreach (var (place, chart) in _end)
+    {
+        var mine = SampleScores.Of(chart);
+        <ChartRow Number="@place.ToString()" Item="@(mine.In(Mix) with { Value = mine.Worth!.Value.ToString("N2") })" />
+    }
+</div></div>
+
+@code {
+    private static readonly (int Place, string Chart)[] _end = [(48, "PARADOXX - SHORT CUT - S21"), (49, "Giselle D22"), (50, "Rush-More S22"), (51, "Necromancy S20"), (52, "Solve My Hurt - SHORT CUT - S20")];
+}

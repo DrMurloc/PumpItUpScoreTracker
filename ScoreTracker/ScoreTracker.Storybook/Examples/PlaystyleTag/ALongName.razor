@@ -1,0 +1,13 @@
+<Panel Flush="true"><div data-presses=".row:nth-child(3) > .end > .open"><Board Rows="_three" Columns="_columns" Count="3" Empty="No rankings yet." aria-label="A long name gives way">
+    <Under Context="entry"><FactRows Items="@([new("Average score", entry.Average.ToString("N0"))])" /></Under>
+</Board></div></Panel>
+
+@code {
+    private static readonly SampleEntry[] _three = new[] { SamplePlayers.Twistr, SamplePlayers.Luzia, SamplePlayers.LongestName }.Select(player => SampleRanking.Of(player) with { Mark = PlayerMark.None }).ToArray();
+
+    private static readonly Column<SampleEntry>[] _columns =
+    [
+        new("Playstyle", entry => @<PlaystyleTag Playstyle="entry.Playstyle!.Value" />) { Drop = 1 }, new("Singles", entry => entry.Singles.ToString("N2")) { Drop = 2, Quiet = true },
+        new("Doubles", entry => entry.Doubles.ToString("N2")) { Drop = 3, Quiet = true }, new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))
+    ];
+}

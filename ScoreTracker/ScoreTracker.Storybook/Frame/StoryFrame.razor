@@ -67,7 +67,7 @@
                             <a href="@Story.Href#api">API</a>
                             @if (Story.Components.Count > 0)
                             {
-                                <span class="razor">@foreach (var component in Story.Components) {<code>@component.Name</code>}</span>
+                                <span class="razor">@foreach (var component in Story.Components) {<code>@Settings.NameOf(component)</code>}</span>
                             }
                         </nav>
                     }
@@ -156,7 +156,7 @@
         @foreach (var story in stories)
         {
             <a class="nav-link" href="@story.Href" aria-current="@(story == Story ? "page" : null)" data-of="@(story.Sub ?? story.Group)"
-               data-names="@string.Join(" ", story.Components.Select(c => c.Name).Append(story.OtherWords))"
+               data-names="@string.Join(" ", story.Components.Select(Settings.NameOf).Append(story.OtherWords))"
                data-about="@story.Lede @story.Group"><span>@story.Title</span></a>
         }
     </text>;

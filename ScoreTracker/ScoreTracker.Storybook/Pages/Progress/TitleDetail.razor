@@ -1,0 +1,58 @@
+@using ScoreTracker.Components.Theming
+<div class="pg-detail">
+    @if (Asks is { } asks)
+    {
+        <ChartCard Item="@(new ChartItem(asks.Chart, MixEnum.Phoenix2) { Score = asks.Score is { } best ? new ScoreEntry(best, SampleChartBoard.Likely(best)) : null, Yours = [asks.Score == null ? ChartState.None : ChartState.Passed] })">
+            <Actions><span class="start"><span class="pg-needs"><small>Needs</small><GameArt Art="ArtKind.Grade" Name="SSS" Mix="MixEnum.Phoenix2" />or better</span></span></Actions>
+        </ChartCard>
+        @if (asks.Score is { } score and < SampleTitles.Needed)
+        {
+            <p class="piu-text"><b>@((SampleTitles.Needed - score).ToString("N0"))</b> to SSS</p>
+        }
+    }
+    else
+    {
+        <p class="piu-text">Earn the ten titles below it.</p>
+        <ProgressBar Label="Titles earned" Value="Ladder.Earned" Max="Ladder.Asks.Count" />
+    }
+    <div><h3 class="piu-eyebrow">How rare</h3><p class="rare"><b class="piu-rare" data-rare="@Rarity.ToString().ToLowerInvariant()">@Share.ToString("P1").Replace(" ", "")</b>@Holders of @SampleTitles.Tracked.ToString("N0") tracked players</p></div>
+    <div>
+        <h3 class="piu-eyebrow">Who has it</h3>
+        @if (Shown.Length > 0)
+        {
+            <ul class="who">@foreach (var player in Shown) {<li><PlayerName Player="player" Mark="@(player == SamplePlayers.Nightjar ? PlayerMark.You : PlayerMark.None)" Size="ArtSize.Tile" /></li>}</ul>
+        }
+        <p class="more">@if (Hidden > 0) {@($"{Hidden} more keep their profile private.")<br />}@if (Above > 0) {@($"+{Above} {(Above == 1 ? "other has" : "others have")} climbed higher on this ladder.")}</p>
+    </div>
+</div>
+
+@code {
+    private static readonly PlayerCard[] Known =
+    [
+        SamplePlayers.Luzia, SamplePlayers.Brackets, SamplePlayers.Wolfgait, SamplePlayers.Pepperjack, SamplePlayers.Kiri, SamplePlayers.Rocio, SamplePlayers.Maplebar, SamplePlayers.Halfdouble, SamplePlayers.Sndboard
+    ];
+
+    [Parameter]
+    [EditorRequired]
+    public SampleLadder Ladder { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    public int At { get; set; }
+
+    private SampleAsk? Asks => Ladder.Asks.ElementAtOrDefault(At);
+
+    private int Holders => Ladder.Holders[At];
+
+    private int Above => Ladder.Holders.ElementAtOrDefault(At + 1);
+
+    private double Share => Holders / (double)SampleTitles.Tracked;
+
+    private RarityBand Rarity => ThemeScales.BandFor(1 - Share);
+
+    private bool IsYours => At == Ladder.Earned - 1;
+
+    private PlayerCard[] Shown => [.. IsYours ? new[] { SamplePlayers.Nightjar } : [], .. Known.Skip(At % 4).Take(Math.Max(0, Math.Min(Holders - Above, 3 + At % 2) - (IsYours ? 1 : 0)))];
+
+    private int Hidden => Holders - Above - Shown.Length;
+}

@@ -1,0 +1,12 @@
+@inherits MyCharts
+<div class="pg-places">
+    <div class="card"><ChartCard Item="@Gain("Big Daddy D23", "+4.9", "S at 970,000")" OnToDo="@Save("Big Daddy D23")" /></div>
+    <div class="card"><ChartCard Item="@Gain("Further S24", "+3.3", "AA at 920,000")" OnToDo="@Save("Further S24")" /></div>
+    <div class="tile"><ChartTile Item="@Mine("Big Daddy D23")" /></div>
+    <div class="tile"><ChartTile Item="@Mine("Further S24")" /></div>
+</div>
+<div class="pg-under"><div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0"><ChartRow Item="@Gain("Big Daddy D23", "+4.9", "S at 970,000")" /><ChartRow Item="@Gain("Solve My Hurt - SHORT CUT - S20", "+2.1", "SSS+ at 995,000")" /></div></div></div>
+
+@code {
+    private ChartItem Gain(string chart, string value, string note) => WithoutItsBorder(chart) with { Value = value, Note = note };
+}

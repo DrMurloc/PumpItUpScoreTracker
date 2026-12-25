@@ -1,0 +1,14 @@
+<div class="pg-cards">
+    @foreach (var (chart, mark) in _best)
+    {
+        <ChartCard Item="@(SampleScores.On(chart, Mix) with { Yours = [] })"><Corner><PlayMarks Items="[mark]" Limit="1" /></Corner></ChartCard>
+    }
+</div>
+
+@code {
+    private static readonly (string Chart, PlayMark Mark)[] _best =
+    [
+        ("Paradoxx S26", new(PlayMarkKind.Top50, "#6", "In your PUMBILITY top 50")), ("Star Command D23", new(PlayMarkKind.Top50, "#12", "In your PUMBILITY top 50")), ("Point Break D23", new(PlayMarkKind.Top50, "#18", "In your PUMBILITY top 50")),
+        ("ERRORCODE: 0 S25", new(PlayMarkKind.First, "3rd in S25", "One of your first passes in this folder"))
+    ];
+}

@@ -34,7 +34,7 @@ public sealed class TierListsPlainListTests : ComponentTestBase
         Services.AddMemoryCache(o => o.Clock = clock.Object);
         Services.AddScoped<PlainTierLists>();
         SetRendererInfo(new RendererInfo("Static", false));
-        ComponentFactories.AddStub<ChartSkills>(p => $"<live>{p.Get(c => c.ChartTypeRoute)}/{p.Get(c => c.LevelRoute)}</live>");
+        ComponentFactories.AddStub<ChartSkills>("<live></live>");
         ViewMix(MixEnum.Phoenix2);
     }
 
@@ -263,7 +263,7 @@ public sealed class TierListsPlainListTests : ComponentTestBase
 
         Assert.Empty(page.FindAll(".tier-plain"));
         Assert.Empty(page.FindAll("script"));
-        Assert.Equal($"{type}/{level}", page.Find("live").TextContent);
+        Assert.Single(page.FindAll("live"));
         Mediator.Verify(m => m.Send(It.IsAny<GetBlendedTierListQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }

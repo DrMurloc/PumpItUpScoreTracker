@@ -97,7 +97,7 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IAsyncLifetime
         await Expect(Panel.Locator("[data-panel=found] .sh-wait")).ToHaveCountAsync(0);
     }
 
-    protected static async Task<string[]> WordsOf(ILocator rows, string part = "[data-part=name]")
+    protected static async Task<string[]> WordsOf(ILocator rows, string part = ":is([data-part=name], .piu-player > .name)")
     {
         return (await rows.Locator(part).AllInnerTextsAsync()).Select(text => text.Trim()).ToArray();
     }
@@ -151,6 +151,6 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IAsyncLifetime
 
     protected static async Task<string[]> BallsAsync(ILocator row, string which = "")
     {
-        return await row.Locator($".sh-ball{which} img").EvaluateAllAsync<string[]>("balls => balls.map(ball => ball.alt)");
+        return await row.Locator($".sh-ball{which} [data-instead]").EvaluateAllAsync<string[]>("balls => balls.map(ball => ball.textContent)");
     }
 }

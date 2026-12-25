@@ -1,5 +1,6 @@
 using System.Linq;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Web.Components;
 using ScoreTracker.Web.Components.HomeWidgets;
 using ScoreTracker.Web.Services.HomeDashboard;

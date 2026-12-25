@@ -1,0 +1,62 @@
+.piu-folderpicker{display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0}
+.piu-folderpicker::before{content:"";width:22.5rem;max-width:100%}
+.piu-folderpicker:not([data-several]){position:sticky;top:var(--bar-h,0px);z-index:var(--layer-sticky);max-width:22.5rem;padding-block:.375rem;margin-block:-.375rem}
+.piu-folderpicker[data-stuck]{border-image:linear-gradient(var(--mix-bg) calc(100% - 1px),color-mix(in srgb,var(--mix-ink) 11%,var(--mix-bg)) 0) fill 0//0 100vw}
+.piu-folderpicker>.in{--inner:calc(var(--round-2) - 1px);container:folders/inline-size;display:flex;min-width:0;min-height:var(--control);border:1px solid var(--line-strong);border-radius:var(--round-2);background:var(--fill-1)}
+.piu-folderpicker>.in>button{position:relative;display:flex;align-items:center;min-width:0;padding:0;border:0;background:none;color:var(--mix-ink);font:600 var(--type-body)/1 var(--font-display);letter-spacing:.012em;font-variant-numeric:tabular-nums;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color var(--fast),color var(--fast)}
+.piu-folderpicker>.in>button::after{content:"";position:absolute;inset:50% 0 auto;height:max(100%,var(--touch));translate:0 -50%}
+.piu-folderpicker .step{flex:0 0 5.25rem;gap:.125rem;color:var(--mix-ink-muted)}
+.piu-folderpicker .step>.piu-icon{width:1.5rem;height:1.5rem;color:var(--mix-ink)}
+.piu-folderpicker .step:first-child{padding-left:.375rem;border-radius:var(--inner) 0 0 var(--inner)}
+.piu-folderpicker .step:last-of-type{justify-content:flex-end;padding-right:.375rem;border-radius:0 var(--inner) var(--inner) 0}
+.piu-folderpicker>.in>.now{flex:1;justify-content:center;gap:.25rem;padding-inline:.375rem;box-shadow:-1px 0 var(--line-strong),1px 0 var(--line-strong)}
+.piu-folderpicker .what{display:flex;align-items:center;justify-content:center;gap:.5rem;min-width:0;margin-left:1.5rem}
+.piu-folderpicker .what>b{min-width:0;font:600 var(--type-title)/1 var(--font-display);letter-spacing:.005em;white-space:nowrap}
+.piu-folderpicker .what>.piu-bubble{--bubble:1.75rem}
+.piu-folderpicker .what>.piu-icon{width:1.375rem;height:1.375rem;color:var(--mix-ink-muted)}
+.piu-folderpicker .what>.piu-icon~b{font-size:var(--type-lead);white-space:normal;overflow-wrap:anywhere;text-align:start}
+.piu-folderpicker .now>.piu-icon{width:1.25rem;height:1.25rem;color:var(--mix-ink-muted);transition:rotate var(--base) var(--ease)}
+@media(hover:hover){.piu-folderpicker>.in>button:hover:not([aria-disabled=true],[aria-expanded=true]){background:var(--fill-2);color:var(--mix-ink)}}
+.piu-folderpicker>.in>button:active:not([aria-disabled=true]){background:var(--press);color:var(--mix-ink)}
+.piu-folderpicker .now:is([aria-expanded=true],[data-opened]):not([aria-disabled=true]){background:var(--on)}
+.piu-folderpicker .now:is([aria-expanded=true],[data-opened])>.piu-icon{rotate:180deg}
+.piu-folderpicker>.in>button:focus-visible{outline:2px solid var(--ring);outline-offset:-2px;border-radius:var(--inner)}
+.piu-folderpicker>.in>button[aria-disabled=true]{cursor:default;color:color-mix(in srgb,var(--mix-ink) 46%,transparent)}
+.piu-folderpicker>.in>button[aria-disabled=true]>.piu-icon{color:color-mix(in srgb,var(--mix-ink) 30%,transparent)}
+.piu-folderpicker .now[aria-disabled=true]>.what{opacity:.75}
+@container folders (max-width:21rem){.piu-folderpicker .step{flex-basis:4.5rem}.piu-folderpicker[value=all] .step{flex-basis:max(2.25rem,var(--touch))}.piu-folderpicker>.in>.now{padding-inline:.125rem}.piu-folderpicker .what{margin-left:0}}
+@container folders (max-width:18rem){.piu-folderpicker[value] .step{flex-basis:max(2.25rem,var(--touch));justify-content:center;padding-inline:0}.piu-folderpicker .to{display:none}}
+@container folders (max-width:14rem){.piu-folderpicker[value] .step{flex-basis:max(1.625rem,var(--touch))}.piu-folderpicker>.in>.now{padding-inline:.25rem}.piu-folderpicker .what>:not(b){display:none}.piu-folderpicker[value] .what>b{font-size:min(var(--type-lead),10.5cqi)}}
+.piu-folderpicker>.piu-pop[data-inline]{margin-top:.375rem}
+.piu-folders .types>label{padding-inline:.5rem}
+.piu-folders .grids{container:folders/inline-size;display:grid;grid-template-columns:minmax(0,1fr)}
+.piu-folders .levels{--cols:10;--lv:2.25rem;grid-area:1/1;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-content:start;gap:2px;visibility:hidden}
+.piu-folders:not(:has(.types)) .levels,.piu-folders:has(.types input[value=s]:checked) .levels[data-type=s],.piu-folders:has(.types input[value=d]:checked) .levels[data-type=d],.piu-folders:has(.types input[value=hd]:checked) .levels[data-type=hd],.piu-folders:has(.types input[value=coop]:checked) .levels[data-type=coop]{visibility:visible}
+.piu-folders .lv{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:var(--lv,2.5rem);padding:0;border:0;border-radius:var(--round-2);background:none;color:var(--mix-ink);font:600 var(--lv-type,var(--type-lead))/1 var(--font-display);letter-spacing:.012em;font-variant-numeric:tabular-nums;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color var(--fast)}
+@media(hover:hover){.piu-folders .lv:hover:not(:disabled,[aria-disabled=true]){background:var(--fill-2)}}
+.piu-folders .lv:active:not(:disabled,[aria-disabled=true]){background:var(--press)}
+.piu-folders .lv:is([aria-current=true],[aria-pressed=true]):not(:active){background:var(--on);box-shadow:inset 0 0 0 1px var(--on-line)}
+.piu-folders .lv:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+.piu-folders .lv:is(:disabled,[aria-disabled=true]){cursor:default;color:color-mix(in srgb,var(--mix-ink) 32%,transparent)}
+.piu-folders .grids[data-shares] .levels:not([data-type=coop])>.lv:not(:disabled){padding-bottom:.3125rem}
+.piu-folders .lv>i{position:absolute;inset:auto .3125rem .25rem;height:3px;border-radius:var(--round-full);background:linear-gradient(var(--ok),var(--ok)) 0/calc(var(--p)*100%) 100% no-repeat,var(--fill-3)}
+.piu-folders .levels[data-type=coop]{grid-template-columns:repeat(4,minmax(0,1fr));align-content:stretch}
+.piu-folders .levels[data-type=coop]>.lv{flex-direction:column;gap:.375rem;min-height:4.75rem;font-size:var(--type-dense);--bubble:2.25rem}
+.piu-folders .every{gap:.5rem;width:100%;border:1px solid var(--line-strong);background:var(--fill-1)}
+.piu-folders .every:is([aria-current=true]):not(:active){border-color:transparent}
+.piu-folders .every>.piu-icon{width:1.25rem;height:1.25rem;color:var(--mix-ink-muted)}
+.piu-folders .says{margin:0;font:400 var(--type-note)/1.4 var(--font-body);color:var(--mix-ink-muted);text-wrap:pretty}
+.piu-folders:has(.types input:checked:not([data-greys])) .why{visibility:hidden}
+.piu-folders:has(.types input:checked:not([data-greys])) .grids:not([data-shares]):has(+.says) .levels[data-type=coop]{margin-bottom:calc(-.5rem - 1.4 * var(--type-note))}
+.piu-pop[data-sheet] .piu-folders{--lv-type:1.25rem}
+.piu-pop[data-sheet] .piu-folders .levels{--cols:5;--lv:max(2.75rem,var(--touch));gap:4px}
+.piu-pop[data-sheet] .piu-folders .levels[data-type=coop]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.piu-pop[data-sheet] .piu-folders .levels[data-type=coop]>.lv{gap:.75rem;font-size:var(--type-body);--bubble:2.625rem}
+.piu-pop[data-sheet] .piu-folders .every{min-height:3rem}
+.piu-folderpicker[data-several]>:not(:last-child){margin-bottom:.75rem}
+.piu-folderpicker .given{display:inline-flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;gap:.25rem .5rem}
+.piu-folderpicker .rows>.none{margin:0;padding:.875rem 1rem;border:1px dashed var(--line-strong);border-radius:var(--round-3);font:400 var(--type-dense)/1.4 var(--font-body);color:var(--mix-ink-muted);text-align:center}
+@container folders (max-width:18rem){.piu-folders .levels{--cols:5;--lv:2.5rem}}
+@media(pointer:coarse){@container folders (max-width:30rem){.piu-folders .levels{--cols:5;--lv:max(2.75rem,var(--touch));--lv-type:1.25rem;gap:4px}}}
+.piu-pop>.in>.piu-folders{display:grid;gap:.5rem;min-width:0}
+.piu-folders .types>label:not(:has(:checked),:hover,:active){color:var(--ink-on-tint)}

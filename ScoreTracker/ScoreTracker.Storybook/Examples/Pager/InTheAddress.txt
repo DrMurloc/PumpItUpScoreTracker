@@ -1,0 +1,7 @@
+<Pager Page="Page" Count="_count"
+       PageHref="@(page => Navigation.GetUriWithQueryParameter("page", page))" />
+
+@code {
+    [SupplyParameterFromQuery]
+    public int Page { get; set; } = 1;
+}

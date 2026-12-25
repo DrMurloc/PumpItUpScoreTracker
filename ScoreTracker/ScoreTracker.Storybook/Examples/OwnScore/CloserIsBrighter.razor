@@ -1,0 +1,15 @@
+<ul class="pg-steps">
+    @foreach (var score in _closer)
+    {
+        <li>
+            <OwnScore Chart="SampleCharts.Odin" Score="new ScoreEntry(score, PhoenixPlate.TalentedGame)" Mix="Mix" Standing="@SampleScores.Of("Odin D23").Standing" Colors="_brighter" Plain="true" />
+            <small>@(985_000 - score) to SS+</small>
+        </li>
+    }
+</ul>
+
+@code {
+    private static readonly int[] _closer = [984_050, 984_400, 984_700, 984_990];
+
+    private static readonly ScoreColors _brighter = new(ScoreColorSystem.JudgementSpectrum, GlowRule.UnderPointsToNextGrade, 1000, GlowStrength.BrighterTheCloser);
+}

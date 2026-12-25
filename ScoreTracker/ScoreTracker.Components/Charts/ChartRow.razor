@@ -1,0 +1,122 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("`ChartList` draws rows in its Table density, with one head over them. It takes the same `ChartItem` as the card and the tile, and Chart card lists what’s in one. The note is under the name, at every width.")]
+@attribute [AnswersKey("Tab", "The chart, then your score, then the bookmark.")]
+@attribute [AnswersKey("Enter", "Opens the chart, or picks it.")]
+@attribute [AnswersKey("Ctrl + Enter", "Opens the chart’s own page in a new tab.")]
+@inject IStringLocalizer L
+
+<div role="listitem" @attributes="More" class="piu-chartrow" data-chart="@Item.Chart.Id" data-twin="@Item.List?.Twin" data-joined="@Joined.When()" data-picked="@Item.Picked.When()" data-off="@Item.Off.When()">
+    @if (HasMarks)
+    {
+        <span class="mine">@if (_mark != ChartState.None) {@BorderLegend.Mark(_mark)}</span>
+    }
+    @if (Number != null)
+    {
+        <span class="number">@Number</span>
+    }
+    @((Bubble.Of(Item.Chart, Item.Mix) with { Glow = Item.Glow, IsOff = Item.Off }).Drawn(L))
+    @GameMarks.Jacket(Item.Chart.Song)
+    <span class="who">
+        <span class="top">
+            @if (OnOpen.HasDelegate)
+            {
+                <button type="button" class="name" aria-pressed="@(Item.Picked ? "true" : "false")" translate="no" @onclick="() => OnOpen.InvokeAsync(Item.Chart)">@Named</button>
+            }
+            else
+            {
+                <a class="name" href="/Chart/@Item.Chart.Id" translate="no">@Named</a>
+            }
+            @(Earned ?? Item.List?.Corner)
+        </span>
+        @if ((Item.List?.Note ?? (Item.Note == null ? null : @<text>@Item.Note</text>)) is { } note)
+        {
+            <span class="note">@note</span>
+        }
+    </span>
+    @foreach (var fact in Facts)
+    {
+        <span class="fact">@fact</span>
+    }
+    @foreach (var fact in Item.List?.Facts ?? [])
+    {
+        <span class="fact">@fact</span>
+    }
+    @if (Item.ShowScore)
+    {
+        @ChartScore.Of(Item, L, RendererInfo.IsInteractive || AssignedRenderMode == null)
+    }
+    else
+    {
+        <span class="none"></span>
+    }
+    @if (Item.Value != null)
+    {
+        <ValueTag Value="@Item.Value" Hollow="Item.IsHollow" />
+    }
+    @if (End != null || Item.Picked || OnOpen.HasDelegate)
+    {
+        <span class="end">@if (End != null) {@End} else if (Item.Picked) {<span class="pick">@IconArt.Draw(IconName.Done)</span>}</span>
+    }
+    else if (HasBookmark)
+    {
+        <IconButton Icon="IconName.ToDo" Label="@L["To Do"]" Size="Size.Small" ShowsName="false" Pressed="Item.IsToDo" OnClick="() => OnToDo.InvokeAsync(!Item.IsToDo)" />
+    }
+    @if (Under != null)
+    {
+        <div class="under">@Under</div>
+    }
+</div>
+
+@code {
+    private ChartState _mark;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The chart and everything that’s true about it here.")]
+    public ChartItem Item { get; set; } = null!;
+
+    [Parameter]
+    [Says("Columns between the name and the score. Four at most: they go one at a time, the last one first.")]
+    public IReadOnlyList<string> Facts { get; set; } = [];
+
+    [Parameter]
+    [Says("Before the bubble: the order of play, or a place.")]
+    public string? Number { get; set; }
+
+    [Parameter]
+    [Says("The chart of the row above, played again. A line joins their bubbles; how many tries it took is in the note.")]
+    public bool Joined { get; set; }
+
+    [Parameter]
+    [Says("At the end, in place of the bookmark: a `Change`, or a button. What a `Change` is measured by goes into the note.")]
+    public RenderFragment? End { get; set; }
+
+    [Parameter]
+    [Says("`PlayMarks`, after the name.")]
+    public RenderFragment? Earned { get; set; }
+
+    [Parameter]
+    [Says("A line below: `Judgements`, or a part that opens.")]
+    public RenderFragment? Under { get; set; }
+
+    [Parameter]
+    [Says("The bookmark was pressed. Without it there’s no bookmark.")]
+    public EventCallback<bool> OnToDo { get; set; }
+
+    [Parameter]
+    [Says("The row was pressed. Without it, `ChartDetails` opens over the page. Set it where a press picks.")]
+    public EventCallback<Chart> OnOpen { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool HasBookmark => OnToDo.HasDelegate && End == null && !OnOpen.HasDelegate && !Item.Picked;
+
+    private bool HasMarks => !Item.IsTheirs && (Item.List?.HasMarks ?? Item.Yours.Any(state => !(HasBookmark && state == ChartState.ToDo)));
+
+    protected override void OnParametersSet() => _mark = Item.News().FirstOrDefault(state => !(HasBookmark && state == ChartState.ToDo));
+
+    private RenderFragment Named => @<text>@Item.Chart.Song.Name<span class="piu-hide">@ChartWords.After(Item, Item.News().FirstOrDefault(), OnOpen.HasDelegate, L)</span></text>;
+}

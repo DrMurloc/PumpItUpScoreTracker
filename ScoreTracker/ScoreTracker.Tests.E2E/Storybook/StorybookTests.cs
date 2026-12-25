@@ -142,7 +142,7 @@ public sealed class StorybookTests(StorybookFixture storybook)
     [Theory]
     [Trait("Verifies", "LIB-002")]
     [InlineData("/Components/Button", ".piu-btn[data-size=small]")]
-    [InlineData("/Components/IconButton", ".piu-iconbtn[data-size=small]")]
+    [InlineData("/Components/IconButton", ".pg-sizes .piu-iconbtn[data-size=small]")]
     public async Task AFingerHas44PixelsHoweverSmallItIsDrawn(string address, string part)
     {
         var page = await storybook.OpenAsync(address, 390);

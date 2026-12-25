@@ -1,0 +1,11 @@
+@inherits MyCharts
+<div class="pg-view" tabindex="0" role="region" aria-label="Every chart by tier" data-starts-in=".piu-band:nth-of-type(2) .piu-chartrow:nth-child(3)">
+    <ChartList Groups="Tiers" Density="UiDensity.Table" OnToDo="SaveToDo" Empty="No charts match these filters" aria-label="Every chart by tier" />
+</div>
+
+@code {
+    private ChartGroup[] Tiers => SampleScores.Tiers.Select(tier => new ChartGroup(tier.Name, tier.Charts.Select(score => Mine(score.Name)).ToArray())
+    {
+        Color = tier.Color, Note = $"{tier.Charts.Count(score => score.Rank != null)} of {tier.Charts.Count} in your top 50", Sticks = true
+    }).ToArray();
+}

@@ -1,0 +1,18 @@
+@inherits MyCharts
+<div class="piu-charts pg-cards">
+    <ChartCard Item="@(Mine("Odin D23") with { Skills = _odin })" OnToDo="@Save("Odin D23")" />
+    <ChartCard Item="@(Mine("Neo Catharsis S25") with { Skills = _neoCatharsis })" OnToDo="@Save("Neo Catharsis S25")" />
+    <ChartCard Item="@(Mine("8 6 - FULL SONG - D23") with { Skills = _eightSix })" OnToDo="@Save("8 6 - FULL SONG - D23")" />
+</div>
+
+@code {
+    private static readonly Skill[] _odin =
+    [
+        new("Twists", SkillKind.Twists) { Core = true }, new("Drills", SkillKind.StaminaAndRuns) { Core = true }, new("Bracket Runs", SkillKind.Brackets) { Core = true }, new("Runs", SkillKind.StaminaAndRuns), new("Mid-6 Doubles", SkillKind.DoublesTech),
+        new("Jumps", SkillKind.Tech), new("Far Twists", SkillKind.Twists), new("Splits", SkillKind.DoublesTech), new("Fast", SkillKind.None)
+    ];
+
+    private static readonly Skill[] _neoCatharsis = [new("Very Fast", SkillKind.None) { Core = true }, new("Runs", SkillKind.StaminaAndRuns) { Core = true }, new("Footswitches", SkillKind.Tech), new("Doublesteps", SkillKind.Tech)];
+
+    private static readonly Skill[] _eightSix = [new("Splits", SkillKind.DoublesTech) { Core = true }, new("Brackets", SkillKind.Brackets), new("Runs", SkillKind.StaminaAndRuns), new("Fast", SkillKind.None)];
+}

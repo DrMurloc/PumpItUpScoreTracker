@@ -1,0 +1,105 @@
+<style>
+.pg-key{padding:.625rem .5rem .75rem;border-top:1px solid var(--line)}
+.pg-fit{margin-inline:auto;border-inline:1px dashed var(--line-strong)}
+.pg-widget{width:min(17.5rem,100%);margin-inline:auto}
+.pg-grey{filter:grayscale(1)}
+.pg-full{width:100%;text-align:start}
+.pg-bars .piu-chartrow::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:3px solid var(--pg-bar,transparent)}
+</style>
+
+<Example Of="typeof(Examples.ChartRow.TopOfYourFifty)" Title="The top of your 50. Press a row, or its bookmark." Flush="true" Live="true" />
+
+<Section Title="Try it">
+    <p>Drag the width. The facts go first, then the picture. The name, the score and the number at the end always stay.</p>
+    <Play />
+</Section>
+
+<Section Title="Five marks">
+    <Example Of="typeof(Examples.ChartRow.FiveMarks)" Title="What a card says with its border, a row says with a shape." Flush="true" Live="true" />
+    <Duo>
+        <Do Title="A shape" Note="Read it in grey: top 50, passed, To Do, nothing yet."><EachMix Context="mix"><div class="pg-full pg-grey"><div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+            <ChartRow Item="@SampleScores.On("The Reverie S21", mix)" /><ChartRow Item="@SampleScores.On("Cycling! D20", mix)" />
+            <ChartRow Item="@(SampleScores.On("Further S24", mix) with { Yours = [ChartState.ToDo] })" /><ChartRow Item="@SampleScores.On("Big Daddy D23", mix)" />
+        </div></div></div></EachMix></Do>
+        <Dont Title="A colored bar" Note="Read it in grey: the same thing three times. On a board a bar is a player."><EachMix Context="mix"><div class="pg-full pg-grey pg-bars"><div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+            <ChartRow Item="@(SampleScores.On("The Reverie S21", mix) with { Yours = [ChartState.None] })" style="--pg-bar:var(--rarity-gold)" /><ChartRow Item="@(SampleScores.On("Cycling! D20", mix) with { Yours = [ChartState.None] })" style="--pg-bar:var(--ok)" />
+            <ChartRow Item="@SampleScores.On("Further S24", mix)" style="--pg-bar:var(--todo)" /><ChartRow Item="@SampleScores.On("Big Daddy D23", mix)" />
+        </div></div></div></EachMix></Dont>
+    </Duo>
+</Section>
+
+<Section Title="Under a row">
+    <Example Of="typeof(Examples.ChartRow.ANight)" Title="A night, in the order it was played." Flush="true" />
+    <Example Of="typeof(Examples.ChartRow.PeersAroundYou)" Title="Press an arrow for the peers around you." Flush="true" Live="true" />
+</Section>
+
+<Section Title="At the end">
+    <Example Of="typeof(Examples.ChartRow.WhatAnImportBrought)" Title="What an import brought. A mark says what a play earned, the end says what it added. A line joins two tries at one chart." Flush="true" />
+    <Example Of="typeof(Examples.ChartRow.AgainstTheExpected)" Title="Your scores in S22, against the ones expected of you." Flush="true" />
+    <Example Of="typeof(Examples.ChartRow.RatedHigher)" Title="A chart that Phoenix 2 rates higher. That list isn’t about scores, so it shows none." Flush="true" />
+</Section>
+
+<Section Title="Every state">
+    <EachMix Context="mix">
+        <States Min="270">
+            @foreach (var (label, held, item) in Held(mix))
+            {
+                <State Label="@label"><div class="pg-full" data-offline="@(label == "No connection" ? "" : null)"><div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0"><ChartRow Item="item" OnToDo="ChartCardPage.Save" data-force="@held" /></div></div></div></State>
+            }
+            <State Label="Loading"><div class="pg-full"><Loading Count="1" /></div></State>
+        </States>
+    </EachMix>
+</Section>
+
+<Section Title="Tight places">
+    <Example Of="typeof(Examples.ChartRow.TightPlaces)" Title="Two Gargoyles, no picture, two letters, seven digits, and a name that has to be cut." Flush="true" Live="true" />
+    <Example Of="typeof(Examples.ChartRow.InAWidget)" Title="280 wide, in a widget. Each gain has the score that earns it." Live="true" />
+</Section>
+
+@code {
+    private static (string Label, string? Held, ChartItem Item)[] Held(MixEnum mix)
+    {
+        var altale = SampleScores.On("Altale D23", mix) with { Yours = [] };
+        return
+        [
+            ("At rest", null, altale), ("Under a mouse", "hover", altale), ("Under a finger", "active", altale), ("Reached by keyboard", "focus", altale), ("Picked", null, altale with { Picked = true }),
+            ("Off", null, altale with { Off = true }), ("No connection", null, altale)
+        ];
+    }
+
+    internal static readonly Playground Playground = new(typeof(ChartRow),
+        new("Width") { From = 200, To = 1000, Start = "700" }, new("FactsOf", "none", "1", "2", "3") { Label = "Facts", Start = "3" }, new("ValueOf", "worth", "gain", "points") { Label = "Value" }, new("Numbers") { Label = "With a number", Start = "false" },
+        new("Picked") { Label = "First one picked", Start = "false" }, new("Off") { Label = "First one off", Start = "false" }, new("ToDo") { Label = "With a bookmark", Start = "true" })
+    {
+        Wide = true,
+        Sets = turned =>
+        [
+            ("Item", new Named("item") { In = mix => ItemOf(SampleScores.On("INFINITY S21", mix), turned["ValueOf"], "+2.4", "SS+ at 985,000", "1,022") with { Picked = turned.Is("Picked"), Off = turned.Is("Off") } }),
+            ("Number", turned.Is("Numbers") ? "1" : null), ("OnToDo", turned.Is("ToDo") ? new Named("SaveToDo", ChartCardPage.Save) : null), .. ShownFacts(turned)
+        ],
+        Around = (row, turned) => @<RowsBeside Turned="turned" Row="row" />,
+        Code = turned => $"ChartItem item = new(chart, mix)\n{{\n    Score = score, Standing = standing,\n{ValueCode(turned["ValueOf"])}{(turned.Is("Picked") ? "    Picked = true,\n" : "")}{(turned.Is("Off") ? "    Off = true,\n" : "")}}};"
+    };
+
+    private static (string, object?)[] ShownFacts(Turned turned)
+    {
+        var facts = FactsOf(turned, "1:59", "175 BPM", "Lunatic Sounds");
+        return facts.Length == 0 ? [] : [("Facts", new Named($"[{string.Join(", ", new[] { "length", "speed", "artist" }.Take(facts.Length))}]", facts))];
+    }
+
+    private static string ValueCode(string kind) => kind switch
+    {
+        "gain" => "    Value = \"+2.4\", Note = \"SS+ at 985,000\",\n",
+        "points" => "    Value = \"1,022\",\n",
+        _ => "    Value = \"354\",\n"
+    };
+
+    internal static string[] FactsOf(Turned turned, params string[] facts) => turned["FactsOf"] == "none" ? [] : facts.Take(turned["FactsOf"][0] - '0').ToArray();
+
+    internal static ChartItem ItemOf(ChartItem item, string kind, string gain, string note, string? points) => item with
+    {
+        Yours = [], Value = kind switch { "gain" => gain, "points" => points, _ => item.Value }, Note = kind == "gain" ? note : null
+    };
+
+    internal static readonly RenderFragment Picture = @<div class="piu-rowsbox" style="width:390px"><div class="piu-rows" role="list" data-facts="0">@foreach (var chart in new[] { "Cleaner - SHORT CUT - S22", "Odin D23", "4NT S22" }) {<ChartRow Item="@(SampleScores.On(chart, MixEnum.Phoenix2) with { Yours = [] })" @attributes="ChartCardPage.WithABookmark" />}</div></div>;
+}

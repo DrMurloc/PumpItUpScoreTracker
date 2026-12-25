@@ -1,7 +1,7 @@
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
 
-namespace ScoreTracker.Web.Components;
+namespace ScoreTracker.SharedKernel.Models;
 
 public static class FolderLevels
 {

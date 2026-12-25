@@ -1,0 +1,32 @@
+<div class="pg-gap">
+    <div class="pg-end"><ColumnPicker Columns="_columns" @bind-Shown="_shown" /></div>
+    <ChartList Items="_charts.By(_sort!, _columns)" Density="UiDensity.Table" Columns="_columns" Shown="_shown" @bind-Sort="_sort" Empty="No charts match these filters" aria-label="Single 21" />
+</div>
+
+@code {
+    private static readonly Dictionary<string, SampleFacts> _facts = new()
+    {
+        ["8 6 - FULL SONG - S21"] = new("Very Easy", TierColor.VeryEasy, 15, "167", 8.1, 2156), ["Caprice of DJ Otada S21"] = new("Hard", TierColor.Hard, 17, "180", 6.2, 904),
+        ["Gargoyle - FULL SONG - S21"] = new("Easy", TierColor.Easy, 32, null, 7.3, 2760), ["INFINITY S21"] = new("Medium", TierColor.Medium, 46, "175", 8.2, 980),
+        ["PARADOXX - SHORT CUT - S21"] = new("Hard", TierColor.Hard, 139, "220", 10.6, 678), ["Escape S21"] = new("1+ Level Harder", TierColor.Underrated, 1438, null, 7.2, 852),
+        ["Vacuum S21"] = new("1+ Level Harder", TierColor.Underrated, 1164, "200", 9.5, 1098), ["Altale S21"] = new("Very Easy", TierColor.VeryEasy, 5, null, 7.2, 1098)
+    };
+
+    private static readonly Column<ChartItem>[] _columns =
+    [
+        new("Pass difficulty", item => @<Tag Words="@Of(item).Difficulty" Tier="Of(item).Tier" />) { SortKey = item => Of(item).Tier },
+        new("Popularity", item => $"#{Of(item).Place:N0}") { Number = true, SortKey = item => Of(item).Place }, new("BPM", item => Of(item).Speed) { Number = true, Drop = 2 },
+        new("Notes per second", item => Of(item).NotesPerSecond.ToString("N1")) { Number = true, Drop = 1 }, new("Notes", item => Of(item).Notes) { Number = true, Drop = 3 },
+        new("Length", item => item.Chart.Song.Duration.ToString(@"m\:ss")) { Number = true, SortKey = item => item.Chart.Song.Duration }
+    ];
+
+    private SortBy? _sort = new("Popularity", Down: false);
+    private IReadOnlySet<string> _shown = new HashSet<string> { "Popularity", "Length" };
+    private ChartItem[] _charts = [];
+
+    protected override void OnInitialized() => _charts = _facts.Keys.Select(chart => SampleScores.On(chart, Mix)).ToArray();
+
+    private static SampleFacts Of(ChartItem item) => _facts[SampleScores.Of(item.Chart).Name];
+
+    private sealed record SampleFacts(string Difficulty, TierColor Tier, int Place, string? Speed, double NotesPerSecond, int Notes);
+}

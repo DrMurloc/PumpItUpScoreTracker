@@ -1,0 +1,13 @@
+<Board Rows="_page" Columns="_columns" Count="_count" Empty="No rankings yet." />
+
+@code {
+    private static readonly Column<WorldEntry>[] _columns =
+    [
+        new("Playstyle", entry => @<PlaystyleTag Playstyle="entry.Playstyle" />) { Drop = 1 },
+        new("Singles", entry => entry.Singles.ToString("N2")) { Drop = 2, Quiet = true },
+        new("Doubles", entry => entry.Doubles.ToString("N2")) { Drop = 3, Quiet = true },
+        new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))
+    ];
+
+    private sealed record WorldEntry(PlayerCard Player, MixEnum Mix, RecapPlayerType Playstyle, double Singles, double Doubles, double Pumbility) : BoardEntry(Player, Mix);
+}

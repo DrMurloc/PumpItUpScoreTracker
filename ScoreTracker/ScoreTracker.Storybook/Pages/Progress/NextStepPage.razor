@@ -1,0 +1,28 @@
+<style>
+.pg-play{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;width:100%}
+.pg-cell{width:100%;padding-inline:.5rem;text-align:start}
+:has(>.pg-cell){align-self:start}
+.pg-widget{width:280px;max-width:100%}
+</style>
+
+<Example Of="typeof(Examples.NextStep.OneByOne)" Title="Play them one by one: the gap closes, the charts go, and the title is yours." Live="true" />
+
+<Section Title="Every state">
+    <States Min="280">
+        <State Label="Nearly there" Note="Cut, never rounded: it can’t say 0 before you’re there."><div class="pg-cell"><NextStep Reached="DIAMOND LV.4" Goal="DIAMOND LV.5" Value="17799.97" Low="17600" High="17800" Gap="0.03 to go" /></div></State>
+        <State Label="Just reached"><div class="pg-cell"><NextStep Reached="[D] ADVANCED LV.8" Goal="[D] ADVANCED LV.9" Value="17403.37" Low="17100" High="17400" Gap="" /></div></State>
+        <State Label="Nothing above"><div class="pg-cell"><NextStep Reached="ABYSS ABSOLUTE" Goal="@null" Value="20697.38" Low="20000" High="null" Gap="" /></div></State>
+        <State Label="Can’t be known"><div class="pg-cell"><NextStep Reached="GOLD MEMBER" Goal="PLATINUM MEMBER" Value="0" Low="0" High="null" Gap="Play 500 charts. Only piugame.com keeps count." /></div></State>
+        <State Label="Brand new" Note="No title yet, so the bar starts at 0."><div class="pg-cell"><NextStep Reached="No title yet" Goal="[S] INTERMEDIATE LV.1" Value="1820.40" Low="0" High="5000" Gap="3,179.60 to go" /></div></State>
+        <State Label="No chart is enough" Note="Then none is offered."><div class="pg-cell"><NextStep Reached="DIAMOND LV.4" Goal="RED BERYL LV.1" Value="17737.55" Low="17600" High="18000" Gap="262.45 to go" Href="#" /></div></State>
+    </States>
+</Section>
+
+<Section Title="Tight places">
+    <Example Of="typeof(Examples.NextStep.TwoLongNames)" Title="Two long names and a song that doesn’t fit, on a phone." Phone="true" />
+    <Example Of="typeof(Examples.NextStep.InAWidget)" Title="In a widget there’s no room for charts. It says how far, and goes to them." Center="true" />
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<NextStep Reached="[D] ADVANCED LV.8" Goal="[D] ADVANCED LV.9" Value="17388.67" Low="17100" High="17400" Gap="11.33 to go" />;
+}

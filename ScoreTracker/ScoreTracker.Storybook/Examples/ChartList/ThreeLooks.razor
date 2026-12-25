@@ -1,0 +1,10 @@
+@inherits MyCharts
+<ul class="pg-looks">
+    <li><p><b>Comfortable</b>The name, the score and your bookmark.</p><ChartList Items="Three" OnToDo="SaveToDo" Empty="No scores yet" aria-label="Comfortable" /></li>
+    <li><p><b>Compact</b>The most charts at once.</p><ChartList Items="Three" Density="UiDensity.Compact" OnToDo="SaveToDo" Empty="No scores yet" aria-label="Compact" /></li>
+    <li><p><b>Table</b>Exact numbers, one under the other.</p><ChartList Items="Three" Density="UiDensity.Table" OnToDo="SaveToDo" Empty="No scores yet" aria-label="Table" /></li>
+</ul>
+
+@code {
+    private ChartItem[] Three => [Mine("4NT S22"), Mine("Viyella's Nightmare S23"), Mine("Indestructible D22", toDo: true)];
+}

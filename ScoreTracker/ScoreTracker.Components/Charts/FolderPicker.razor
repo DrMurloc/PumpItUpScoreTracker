@@ -1,0 +1,228 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@attribute [Says("Stands right above its list, in the same box, and stays under the top bar for as long as that box is in view.")]
+@attribute [AnswersKey("← →", "On the arrows or the name: a step.")]
+@attribute [AnswersKey("↓", "On the name: opens the panel, at your folder.")]
+@attribute [AnswersKey("Arrows, Home, End", "In the panel: from level to level, over the grey ones.")]
+@attribute [AnswersKey("Page Up, Page Down", "In the panel: the type before or after, at the same level.")]
+@attribute [AnswersKey("2 1", "In the panel: goes to level 21.")]
+@attribute [AnswersKey("Enter, Space", "Picks it.")]
+@attribute [AnswersKey("Escape", "Closes the panel and picks nothing.")]
+@attribute [ReadsVariable("--bar-h", "3rem", "How tall the top bar is. The picker stays right under it.")]
+@inject IStringLocalizer L
+
+@if (Values != null)
+{
+    <div @attributes="More" class="piu-folderpicker piu-folders" role="group" aria-label="@Name" data-several>
+        @Panel
+        <div class="rows">
+            @if (Values.Count == 0)
+            {
+                <p class="none">@L["Nothing picked yet."]</p>
+            }
+            else
+            {
+                <ul class="piu-list" aria-label="@L["Picked folders"]" style="border:0;border-radius:0;background:none">
+                    @foreach (var folder in Values.OrderBy(folder => _types.IndexOf(folder.Type)).ThenBy(folder => folder.Level))
+                    {
+                        <ListRow @key="folder" Title="@NameOf(folder)" End="@End?.Invoke(folder)" style="--x:0px">
+                            <Lead>@BubbleOf(folder, "--bubble:1.625rem")</Lead>
+                            <Actions><IconButton Icon="IconName.Close" Label="@L["Take {0} out", NameOf(folder)]" Size="Size.Small" ShowsName="false" OnClick="() => Turn(folder)" /></Actions>
+                        </ListRow>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div @attributes="More" class="piu-folderpicker" role="group" aria-label="@Name" value="@Value.Code" data-heard="@_heard" @onfolderpicked="Heard" @onfolderpicked:stopPropagation="true">
+        <div class="in">
+            @Step(-1, L["Previous"], L["Previous: {0}"])
+            <button type="button" class="now" popovertarget="@(Disabled ? null : _id)" aria-expanded="false" aria-disabled="@(Disabled ? "true" : null)">
+                <span class="piu-hide">@($"{Name}: ")</span><span class="what">@(Value.Level == null ? @<text>@IconArt.Draw("apps")</text> : BubbleOf(Value, null))<b>@NameOf(Value)</b></span>@IconArt.Draw(IconName.Expand)
+            </button>
+            @Step(1, L["Next"], L["Next: {0}"])
+        </div>
+        <span class="piu-hide" role="status"></span>
+        <Popover id="@_id" Label="@Name" Wide="true" data-place="bottom center"><div class="piu-folders">@Panel</div></Popover>
+    </div>
+}
+
+@code {
+    private const string Unnamed = "Folder";
+
+    private readonly string _id = $"folder-{Guid.NewGuid():N}"[..14];
+
+    private List<ChartType> _types = [];
+    private HashSet<Folder> _off = [];
+    private int _heard;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Which types and levels there are, and their pictures.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [Says("A type and a level. Without a level it’s all folders.")]
+    public Folder Value { get; set; }
+
+    [Parameter]
+    [Says("Several at once, in place of `Value`. Then the panel is open, with a ListRow for each under it.")]
+    public IReadOnlyList<Folder>? Values { get; set; }
+
+    [Parameter]
+    [Says("True greys an empty folder, and the steps go over it. A type with only grey ones is grey too. If that’s Co-op, it isn’t there.")]
+    public Func<Folder, bool>? IsOff { get; set; }
+
+    [Parameter]
+    [Says("Why some are grey: one line under the levels, on a type that has grey ones.")]
+    public string? WhyOff { get; set; }
+
+    [Parameter]
+    [Says("Adds “All folders”. There are no steps from there.")]
+    public bool AllowAll { get; set; }
+
+    [Parameter]
+    [Says("0 to 1: how much of a folder you’ve passed, as a line under its level.")]
+    public Func<Folder, double>? ProgressOf { get; set; }
+
+    [Parameter]
+    [Says("Its name, read aloud, and the title of the panel on a phone.")]
+    public string Label { get; set; } = Unnamed;
+
+    [Parameter]
+    [Says("While the list changes, if that takes long. The name can still be read.")]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    [Says("At the end of a picked folder’s row, such as a NumberField for its weight. Its context is the folder.")]
+    public RenderFragment<Folder>? End { get; set; }
+
+    [Parameter]
+    [Says("At once when a level is picked, and a quarter second after the last step.")]
+    public EventCallback<Folder> ValueChanged { get; set; }
+
+    [Parameter]
+    [Says("With `Values`: a folder was picked or taken out.")]
+    public EventCallback<IReadOnlyList<Folder>> ValuesChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string Name => Label == Unnamed ? L["Folder"] : Label;
+
+    protected override void OnParametersSet()
+    {
+        var types = ChartTypeCategories.CategoriesFor(Mix).Select(category => category.TypeOn(Mix)).ToArray();
+        _off = types.SelectMany(Folder.Of).Where(folder => IsOff?.Invoke(folder) == true).ToHashSet();
+        _types = types.Where(type => type != ChartType.CoOp || Values != null || !Folder.Of(type).All(_off.Contains)).ToList();
+    }
+
+    private Task Heard(FolderPickedEventArgs e)
+    {
+        _heard = e.Number;
+        var folder = Folder.From(e.Folder);
+        return folder == Value ? Task.CompletedTask : ValueChanged.InvokeAsync(folder);
+    }
+
+    private Task Turn(Folder folder)
+    {
+        var picked = Values ?? [];
+        return ValuesChanged.InvokeAsync(picked.Contains(folder) ? picked.Where(each => each != folder).ToArray() : [.. picked, folder]);
+    }
+
+    private bool IsPicked(Folder folder) => Values?.Contains(folder) ?? folder == Value;
+
+    private bool IsAllGrey(ChartType type) => Folder.Of(type).All(_off.Contains);
+
+    private ChartType Shown => (Values?.FirstOrDefault() ?? Value) is { Level: not null } folder && _types.Contains(folder.Type) ? folder.Type : _types.FirstOrDefault(type => !IsAllGrey(type), _types[0]);
+
+    private Folder? Beside(int by)
+    {
+        if (Value.Level is not { } from) return null;
+        var free = Folder.Of(Value.Type).Where(folder => !_off.Contains(folder) && (folder.Level - from) * by > 0).ToArray();
+        return free.Length == 0 ? null : by > 0 ? free[0] : free[^1];
+    }
+
+    private string NameOf(Folder folder) => folder switch
+    {
+        { Level: null } => L["All folders"],
+        { Type: ChartType.CoOp, Level: { } players } => L["Co-op ×{0}", players],
+        _ => folder.ToString()
+    };
+
+    private static string BriefOf(Folder folder) => folder.Type == ChartType.CoOp ? $"×{folder.Level}" : folder.ToString();
+
+    private RenderFragment BubbleOf(Folder folder, string? style, bool isOff = false) => (new Bubble(folder.Type, folder.Level, null, null, Mix) with { Style = style, IsOff = isOff }).Drawn(L);
+
+    private string? PictureOf(Folder folder) => GamePictures.IsLabel(Mix, folder.Type, null, null) ? null : GamePictures.Bubble(Mix, folder.Type, folder.ToString());
+
+    private static string TypeOf(ChartType type) => type switch
+    {
+        ChartType.Double => "d",
+        ChartType.HalfDouble => "hd",
+        ChartType.CoOp => "coop",
+        _ => "s"
+    };
+
+    private string WordsOf(ChartType type) => type switch
+    {
+        ChartType.Double => L["Doubles"],
+        ChartType.HalfDouble => L["Half-Doubles"],
+        ChartType.CoOp => L["Co-op"],
+        _ => L["Singles"]
+    };
+
+    private RenderFragment Step(int by, string words, string towards)
+    {
+        var to = Beside(by);
+        return @<button type="button" class="step" data-walk="@by" aria-disabled="@(to == null || Disabled ? "true" : null)" aria-label="@(to is { } next ? towards.Replace("{0}", NameOf(next)) : words)" data-says="@towards" data-none="@words">@if (by < 0) {@IconArt.Draw(IconName.Previous)}<span class="to">@(to is { } folder ? BriefOf(folder) : "")</span>@if (by > 0) {@IconArt.Draw(IconName.Next)}</button>;
+    }
+
+    private RenderFragment Panel => @<text>
+        @if (_types.Count > 1)
+        {
+            <div class="piu-seg types" role="radiogroup" aria-label="@L["Type"]" data-block>
+                @foreach (var type in _types)
+                {
+                    var picked = Values?.Count(folder => folder.Type == type) ?? 0;
+                    <label @key="type"><input type="radio" name="@($"{_id}-type")" value="@TypeOf(type)" checked="@(type == Shown)" disabled="@IsAllGrey(type)" data-greys="@Folder.Of(type).Any(_off.Contains).When()" data-local /><span>@WordsOf(type)</span>@if (picked > 0) {<small>@picked</small>}</label>
+                }
+            </div>
+        }
+        <div class="grids" data-shares="@((ProgressOf != null).When())">
+            @foreach (var type in _types)
+            {
+                var folders = Folder.Of(type).ToArray();
+                var entry = folders.FirstOrDefault(folder => !_off.Contains(folder) && IsPicked(folder), folders.FirstOrDefault(folder => !_off.Contains(folder)));
+                <div class="levels" @key="type" data-type="@TypeOf(type)" role="group" aria-label="@WordsOf(type)" aria-describedby="@(WhyOff != null && folders.Any(_off.Contains) ? $"{_id}-why" : null)">
+                    @foreach (var folder in folders)
+                    {
+                        @Level(folder, folder == entry)
+                    }
+                </div>
+            }
+        </div>
+        @if (ProgressOf != null || WhyOff != null)
+        {
+            <p class="says">@if (ProgressOf != null) {@L["The line is how much you’ve passed."]}@if (WhyOff != null) {@(" ")<span id="@($"{_id}-why")" class="why">@WhyOff</span>}</p>
+        }
+        @if (AllowAll)
+        {
+            <button type="button" class="lv every" data-folder="all" data-name="@L["All folders"]" aria-current="@(Values == null && Value.Level == null ? "true" : null)">@IconArt.Draw("apps")<span>@L["All folders"]</span></button>
+        }
+    </text>;
+
+    private RenderFragment Level(Folder folder, bool isEntry)
+    {
+        var (isOff, level) = (_off.Contains(folder), folder.Level ?? 0);
+        var passed = ProgressOf != null && !isOff ? Math.Clamp(ProgressOf(folder), 0, 1) : (double?)null;
+        var aloud = new Bubble(folder.Type, folder.Level, null, null, Mix).Aloud(L);
+        return @<button type="button" class="lv" data-folder="@folder.Code" data-name="@(Values == null ? NameOf(folder) : null)" data-brief="@(Values == null ? BriefOf(folder) : null)" data-pic="@(Values == null ? PictureOf(folder) : null)" disabled="@isOff" tabindex="@(isEntry ? null : -1)"
+                        aria-pressed="@(Values == null ? null : IsPicked(folder) ? "true" : "false")" aria-current="@(Values == null && IsPicked(folder) ? "true" : null)" aria-label="@(passed is { } share ? $"{aloud}, {L["{0}% passed", (int)(share * 100)]}" : aloud)"
+                        @onclick="@(Values == null ? default : EventCallback.Factory.Create(this, () => Turn(folder)))">@if (folder.Type == ChartType.CoOp) {@BubbleOf(folder, null, isOff)<span>@L["{0} players", level]</span>} else {@level}@if (passed is { } line) {<i style="@FormattableString.Invariant($"--p:{line:0.###}")"></i>}</button>;
+    }
+}

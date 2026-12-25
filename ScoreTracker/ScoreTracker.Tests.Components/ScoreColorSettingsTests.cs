@@ -1,3 +1,4 @@
+using ScoreTracker.Components.Theming;
 using ScoreTracker.Web.Services.Theming;
 using Xunit;
 

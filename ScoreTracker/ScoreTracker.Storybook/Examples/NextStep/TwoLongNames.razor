@@ -1,0 +1,13 @@
+<Panel Title="Next title">
+    <NextStep Reached="[S] INTERMEDIATE LV.10" Goal="[S] ADVANCED LV.1" Value="14997.90" Low="14000" High="15000" Gap="2.10 to go" Ways="_ways" Href="#" />
+</Panel>
+
+@code {
+    private ChartItem[] _ways = [];
+
+    protected override void OnInitialized() => _ways =
+    [
+        SampleScores.On("Pneumonoultramicroscopicsilicovolcanoconiosis ft. Kagamine Len/GUMI S20", Mix) with { Yours = [], Note = "833 to SSS+", Value = "+2.3" },
+        SampleScores.On("Good Night - FULL SONG - S21", Mix) with { Yours = [], Note = "4,061 to SSS", Value = "+2.4" }
+    ];
+}

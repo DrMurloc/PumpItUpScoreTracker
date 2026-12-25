@@ -1,0 +1,8 @@
+<Board Rows="_club" Columns="_pumbility" You="SampleRanking.Nightjar" Count="_club.Length" Empty="No rankings yet." aria-label="NorCal Pump" />
+
+@code {
+    private static readonly Column<SampleEntry>[] _pumbility = [new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))];
+
+    private static readonly SampleEntry[] _club =
+        new[] { SamplePlayers.Luzia, SamplePlayers.Brackets, SamplePlayers.Otterpop, SamplePlayers.Marisol, SamplePlayers.Nightjar, SamplePlayers.Holdtight, SamplePlayers.Jonas }.Select(SampleRanking.Of).ToArray();
+}
