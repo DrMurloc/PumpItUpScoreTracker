@@ -244,6 +244,20 @@ public sealed class Deck2026Tests
         Assert.Equal((13, 1), (shared.CoOpTitleHolders.Count, shared.CoOpTitleHolders[^1]));
     }
 
+    [Fact]
+    [Trait("Verifies", "Y26-010")]
+    public void TheCoOpsThereAreAreTheOnesFromBeforeTheYearEnded()
+    {
+        Chart CoOp(int players, DateOnly added) => new ChartBuilder().WithSongName($"For {players} {added}").WithType(ChartType.CoOp)
+            .WithLevel(players).WithPlayerCount(players).WithAddedIn("1.05.0", added).Build();
+        var (atTheEnd, inJanuary) = (new DateOnly(2026, 12, 23), new DateOnly(2027, 1, 14));
+
+        var shared = new EverybodyBuilder().WithCharts(CoOp(2, atTheEnd), CoOp(2, inJanuary), CoOp(3, atTheEnd), CoOp(5, atTheEnd))
+            .With(Playing(5)).WorkedOut().Shared;
+
+        Assert.Equal([(2, 1), (3, 1), (5, 1)], shared.CoOpsByPlayers.Select(players => (players.Key, players.Value)));
+    }
+
     private static RecapPlayer OnRise(params (int Song, int Score, MixEnum Mode)[] scores)
     {
         return scores.Aggregate(new RecapPlayerBuilder(), (player, score) => player.Passed(Songs[score.Song], score.Score, score.Mode)
