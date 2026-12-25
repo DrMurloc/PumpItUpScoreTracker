@@ -20,7 +20,7 @@ public sealed class PanelModelFactory(
     FeatureGate features,
     SearchFiles files,
     IMemoryCache cache,
-    IStringLocalizer<App> texts)
+    IStringLocalizer<App> l)
 {
     private const string TierLists = "tier-lists";
     private const string Communities = "communities";
@@ -51,7 +51,7 @@ public sealed class PanelModelFactory(
         var communities = await communitiesRead;
         var viewer = new DestinationViewer(shell.IsLoggedIn, shell.HasRecap, features.IsOn);
         var offered = Destinations.Offered(mix, viewer).ToDictionary(d => d.Id);
-        var pages = new SearchDestinationsBuilder(texts, mix, language);
+        var pages = new SearchDestinationsBuilder(l, mix, language);
         var tournaments = shell.HighlightedEvents.Where(t => !t.IsMoM).Select(PageOf).ToArray();
         var folder = (shell.LastFolder ?? UsualFolder).Split('/');
 
@@ -80,7 +80,7 @@ public sealed class PanelModelFactory(
         foreach (var destination in Destinations.Menu(shell.CurrentMix, viewer))
         {
             yield return (destination.Group, new PanelEntry(destination.Id,
-                destination.Texts(texts, shell.CurrentMix).Label,
+                destination.Texts(l, shell.CurrentMix).Label,
                 destination.AddressFor(shell.UserId ?? Guid.Empty), destination.Icon)
             {
                 Section = destination.Section,
@@ -103,8 +103,8 @@ public sealed class PanelModelFactory(
 
         if (!shell.IsLoggedIn)
             yield return (DestinationGroup.MyProgress,
-                new PanelEntry("login", texts["Sign in"], "/Login", Icons.Material.Filled.Login)
-                    { Note = texts["For PUMBILITY, sessions and imports"] });
+                new PanelEntry("login", l["Sign in"], "/Login", Icons.Material.Filled.Login)
+                    { Note = l["For PUMBILITY, sessions and imports"] });
     }
 
     private SearchPage PageOf(TournamentRecord tournament)
@@ -113,7 +113,7 @@ public sealed class PanelModelFactory(
             ? $"/Tournament/Stamina/{tournament.Id}"
             : tournament.LinkOverride?.ToString() ?? $"/Tournament/{tournament.Id}/Qualifiers";
         return new SearchPage($"tournament:{tournament.Id}", to, Icons.Material.Filled.Event, tournament.Name,
-            string.Empty, new[] { texts["Tournament"].Value }, texts["Compete"], null, true, false, null);
+            string.Empty, new[] { l["Tournament"].Value }, l["Compete"], null, true, false, null);
     }
 
     private async Task<IReadOnlyList<string>> OwnCommunities(Guid? userId, CancellationToken cancellationToken)

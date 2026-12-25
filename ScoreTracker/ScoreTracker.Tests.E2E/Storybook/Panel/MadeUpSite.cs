@@ -1,3 +1,4 @@
+using System.Globalization;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -32,6 +33,15 @@ public static class MadeUpSite
             .AddSingleton<IStringLocalizer<App>>(new StringLocalizer<App>(new ResourceManagerStringLocalizerFactory(
                 Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance)))
             .AddScoped<FeatureGate>().AddScoped<SearchFiles>().AddScoped<PanelModelFactory>();
+    }
+
+    public static void UseTheLanguageAskedFor(this WebApplication app)
+    {
+        app.Use((http, next) =>
+        {
+            if (http.Request.Query["language"] is [{ } language]) CultureInfo.CurrentUICulture = CultureInfo.CurrentCulture = new CultureInfo(language);
+            return next(http);
+        });
     }
 
     public static void MapMadeUpSite(this WebApplication app)

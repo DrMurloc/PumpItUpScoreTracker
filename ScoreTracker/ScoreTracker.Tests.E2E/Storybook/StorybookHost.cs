@@ -35,6 +35,7 @@ public static class StorybookHost
 
         var app = builder.Build();
         app.UseRequestLocalization("en-US");
+        app.UseTheLanguageAskedFor();
         app.UseAntiforgery();
         app.MapStaticAssets(Assets);
         app.MapMadeUpSite();

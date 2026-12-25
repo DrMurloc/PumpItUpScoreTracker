@@ -40,7 +40,6 @@ public sealed class PanelPage : ComponentBase
     protected override async Task OnInitializedAsync()
     {
         var mix = MadeUpSite.MixOf(Http.Request.Query["mix"]);
-        CultureInfo.CurrentUICulture = CultureInfo.CurrentCulture = new CultureInfo(Http.Request.Query["language"].FirstOrDefault() ?? "en-US");
         _model = await Factory.BuildAsync(new ShellViewModel(CurrentUser.IsLoggedIn, CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null, "PlayerOne (PLAYERONE)",
             CurrentUser.User.ProfileImage.ToString(), mix, mix, false, [Tournament], Http.Request.Path, $"{Http.Request.Path}{Http.Request.QueryString}"));
     }

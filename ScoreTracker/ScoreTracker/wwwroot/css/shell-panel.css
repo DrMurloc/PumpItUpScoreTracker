@@ -689,6 +689,18 @@ details details > .sh-choice:not(summary) {
     text-wrap: pretty;
 }
 
+@media (max-width: 1059.98px) {
+    .sh-row:has(small) > .sh-where {
+        align-self: flex-start;
+        padding-top: .25rem;
+    }
+
+    .sh-row:has(small) > .sh-key {
+        position: absolute;
+        inset: auto .625rem .5rem auto;
+    }
+}
+
 .sh-title > i {
     margin-left: .375rem;
     font: 400 var(--type-note)/1 var(--font-body);
