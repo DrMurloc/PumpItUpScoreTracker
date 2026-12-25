@@ -382,13 +382,18 @@
             return mixes.length;
         }
 
+        function whatItSays() {
+            if (!nothing.hidden) return 'nothing';
+            return found.querySelector('[role=option]') ? 'answers' : null;
+        }
+
         function redraw(keepsTheMark) {
             const kept = [marked, ball];
             const at = show();
             countRows();
             mark(...keepsTheMark ? kept : [at]);
             light(Boolean(text()));
-            tally.see(text(), nothing.hidden && Boolean(found.querySelector('[role=option]')));
+            tally.see(text(), whatItSays());
         }
 
         function take(row = rows[marked]) {

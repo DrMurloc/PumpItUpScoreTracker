@@ -84,6 +84,48 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
         await ExpectEndedAsync($"how={how}&asked={asked}&screen=desktop");
     }
 
+    [Theory]
+    [InlineData("Songs", "late")]
+    [InlineData("Songs", "failed")]
+    [InlineData("People", "late")]
+    [InlineData("People", "refused")]
+    [Trait("Verifies", "SEARCH-027")]
+    public async Task ASearchThatWasNeverAnsweredIsNotCounted(string asked, string answer)
+    {
+        var address = $"**/Search/{asked}/**";
+        var left = new TaskCompletionSource();
+        Func<IRoute, Task> handle = async route =>
+        {
+            if (answer == "refused") await route.FulfillAsync(new RouteFulfillOptions { Status = 429 });
+            else if (answer == "failed") await route.AbortAsync();
+            else
+            {
+                await left.Task;
+                await route.ContinueAsync();
+            }
+        };
+        await OpenHereAsync();
+        await Page.RouteAsync(address, handle);
+        var waits = Panel.Locator(asked == "People" ? "[data-panel=found] [role=group] .sh-wait" : "[data-panel=found] > .sh-wait");
+
+        await Page.RunAndWaitForRequestAsync(async () =>
+        {
+            await Box.ClickAsync();
+            await Box.FillAsync(FourWords);
+        }, address);
+        await Expect(waits).ToHaveCountAsync(answer == "late" ? 1 : 0);
+        if (answer == "refused") await Expect(Panel.GetByText("Players need a connection. Everything else here works without one.")).ToBeVisibleAsync();
+        await Expect(Panel.Locator("[data-panel=nothing]")).ToBeHiddenAsync();
+        await Expect(Rows).ToHaveCountAsync(0);
+        await Page.Keyboard.PressAsync("Escape");
+        left.SetResult();
+        await Page.UnrouteAsync(address, handle);
+        await TypeAsync("gargoyle");
+        await Page.Keyboard.PressAsync("Escape");
+
+        await ExpectEndedAsync("how=answers&asked=short&screen=desktop");
+    }
+
     [Fact]
     [Trait("Verifies", "SEARCH-027")]
     public async Task ASearchErasedLetterByLetterCountsAsItStoodAndACorrectedOneAsItEnds()

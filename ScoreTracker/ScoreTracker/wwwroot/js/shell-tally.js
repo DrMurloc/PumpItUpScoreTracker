@@ -17,21 +17,22 @@ window.searchTally = (() => {
         function send(search, how) {
             if (!search) return;
             drop();
+            if (!how) return;
             navigator.sendBeacon?.('/Search/Ended', new URLSearchParams({
                 how, asked: isQuestion(search.text) ? 'question' : 'short', screen: isPhone() ? 'phone' : 'desktop'
             }));
         }
 
-        const leaveAt = search => send(search, search?.hasAnswers ? 'answers' : 'nothing');
+        const leaveAt = search => send(search, search?.answer);
 
-        function see(text, hasAnswers) {
+        function see(text, answer) {
             if (!text) {
                 leaveAt(beforeErasing);
                 counted = '';
                 return;
             }
             if (!stands && text === counted) return;
-            stands = { text, hasAnswers };
+            stands = { text, answer };
             const isErasing = beforeErasing?.text.startsWith(text) && beforeErasing.text !== text;
             if (!isErasing) beforeErasing = stands;
         }
