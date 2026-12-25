@@ -274,13 +274,15 @@ stages:
     displayName: 'Storybook (Linux, every page)'
     dependsOn: Touched
     condition: and(succeeded(), ne(dependencies.Touched.outputs['scope.e2e'], 'false'))
-    # A machine for each engine, or a hundred pages take ten minutes.
+    # A machine for each engine, or a hundred pages take twenty minutes.
     strategy:
       matrix:
         Chrome:
-          engine: 'DisplayName!~Safari'
+          browser: 'chromium'
+          tests: 'DisplayName!~Safari'
         Safari:
-          engine: 'DisplayName~Safari'
+          browser: 'webkit'
+          tests: 'DisplayName~Safari'
     pool:
       vmImage: 'ubuntu-latest'
     steps:
@@ -290,13 +292,15 @@ stages:
         packageType: 'sdk'
         version: '10.0.x'
 
-    - script: dotnet build ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj -c $(buildConfiguration)
+    # The storybook never opens a database, so the migrations stay out: they're most of what this build compiles.
+    # The analyzers have their say in the Windows job.
+    - script: dotnet build ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj -c $(buildConfiguration) -p:WithoutMigrations=true -p:RunAnalyzers=false
       displayName: 'Build E2E project'
 
-    - script: pwsh ScoreTracker/ScoreTracker.Tests.E2E/bin/$(buildConfiguration)/net10.0/playwright.ps1 install --with-deps chromium webkit
-      displayName: 'Install the engines of Chrome and Safari'
+    - script: pwsh ScoreTracker/ScoreTracker.Tests.E2E/bin/$(buildConfiguration)/net10.0/playwright.ps1 install --with-deps $(browser)
+      displayName: 'Install the engine'
 
-    - script: dotnet test ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj -c $(buildConfiguration) --no-build --filter "FullyQualifiedName~ScoreTracker.Tests.E2E.Storybook&$(engine)" --logger "console;verbosity=normal" --logger "trx;LogFileName=storybook.trx" --results-directory $(Agent.TempDirectory)
+    - script: nproc && free -m && dotnet test ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj -c $(buildConfiguration) --no-build --filter "FullyQualifiedName~ScoreTracker.Tests.E2E.Storybook&$(tests)" --logger "console;verbosity=normal" --logger "trx;LogFileName=storybook.trx" --results-directory $(Agent.TempDirectory)
       displayName: 'Open every page of the storybook'
 
     - task: PublishTestResults@2

@@ -13,6 +13,12 @@
     <InternalsVisibleTo Include="ScoreTracker.Tests.Api" />
   </ItemGroup>
 
+  <!-- Half a million lines that take a minute and a half to compile, for a build that never opens a database:
+       the storybook's jobs in azure-pipelines.yml ask for it. Never for anything that ships. -->
+  <ItemGroup Condition="'$(WithoutMigrations)' == 'true'">
+    <Compile Remove="Migrations\**" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Anthropic" Version="12.39.0" />
     <PackageReference Include="Azure.Identity" Version="1.14.2" />
