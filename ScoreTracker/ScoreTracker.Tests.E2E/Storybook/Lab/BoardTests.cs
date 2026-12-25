@@ -74,16 +74,51 @@ public sealed class BoardTests(StorybookFixture storybook) : LabTest(storybook)
     [InlineData(Engine.Safari)]
     public async Task WhoIsFoundIsLitOnTheirPageAndTheSearchIsOver(Engine engine)
     {
-        await OpenAsync("LiveBoards", engine);
+        await OpenAsync("LiveBoards", engine, before: SayWhoIsLitAsync);
         await Page.GetByLabel("Find a player").FillAsync("jonas");
         await Expect(Page.Locator("#world .row")).ToHaveCountAsync(1);
 
         await Page.Keyboard.PressAsync("Enter");
 
-        await Expect(Page.Locator("#world .row[data-lit]")).ToContainTextAsync("Jonas");
+        await Page.WaitForFunctionAsync("location.search.includes('page=25') && window.lit.includes('Jonas')");
         await Expect(Page.GetByLabel("Find a player")).ToHaveValueAsync("");
         await Expect(Page.Locator("#world .row:not(.pinned)")).ToHaveCountAsync(50);
         await Expect(Page.Locator("#world .row[data-lit]")).ToHaveCountAsync(0);
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome, "")]
+    [InlineData(Engine.Safari, "")]
+    [InlineData(Engine.Chrome, "j")]
+    [InlineData(Engine.Safari, "j")]
+    public async Task EnterWaitsForTheAnswerAndGoesToWhoWasTyped(Engine engine, string first)
+    {
+        await OpenAsync("LiveBoards?slow=150", engine, before: SayWhoIsLitAsync);
+        await Page.GetByLabel("Find a player").FocusAsync();
+        if (first.Length > 0)
+        {
+            await Page.Keyboard.TypeAsync(first);
+            await Expect(Page.Locator("#world .piu-boardbox")).ToHaveAttributeAsync("data-found", first);
+        }
+
+        await Page.Keyboard.TypeAsync("jonas"[first.Length..]);
+        await Page.Keyboard.PressAsync("Enter");
+
+        await Page.WaitForFunctionAsync("location.search.includes('page=25') && window.lit.includes('Jonas')");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task SomebodyFoundOnThePageYouAreOnIsLitThereToo(Engine engine)
+    {
+        await OpenAsync("LiveBoards", engine, before: SayWhoIsLitAsync);
+        await Page.GetByLabel("Find a player").FillAsync("luzia");
+        await Expect(Page.Locator("#world .row")).ToHaveCountAsync(1);
+
+        await Page.Keyboard.PressAsync("Enter");
+
+        await Page.WaitForFunctionAsync("location.search.includes('page=1') && window.lit.includes('Luzia')");
     }
 
     [Theory]
@@ -136,4 +171,9 @@ public sealed class BoardTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Page.Locator("#more")).ToContainTextAsync("That’s all 10");
         await ExpectFocusAsync("Night 9");
     }
+
+    private static Task SayWhoIsLitAsync(IPage page) => page.AddInitScriptAsync("""
+        window.lit = []; new MutationObserver(all => { for (const { target } of all) if (target.dataset.lit !== undefined) window.lit.push(target.querySelector('.piu-player > .name').textContent); })
+          .observe(document, { subtree: true, attributes: true, attributeFilter: ['data-lit'] });
+        """);
 }

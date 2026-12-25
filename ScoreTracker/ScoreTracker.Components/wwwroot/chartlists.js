@@ -1,34 +1,47 @@
 (() => {
-  const LIST = '.piu-chartlist', at = el => el.getBoundingClientRect().top;
+  const LIST = '.piu-chartlist', WAITS = 10000, box = el => el.getBoundingClientRect(), at = el => box(el).top;
   const paneOf = el => { for (let pane = el.parentElement; pane; pane = pane.parentElement) if (/auto|scroll/.test(getComputedStyle(pane).overflowY) && pane.scrollHeight > pane.clientHeight) return pane; return document.scrollingElement; };
   const move = (pane, by) => pane.scrollBy({ top: by, behavior: 'instant' });
 
-  const firstWhole = list => {
-    const { left, width, top } = list.getBoundingClientRect(), x = left + Math.min(48, width / 2), hit = y => { const el = document.elementFromPoint(x, y); return el && list.contains(el) ? el : null; };
-    if (top > 0 && hit(top + 2)) return null;
-    for (let y = 2, edge = null; y < innerHeight; y += 12) { const el = hit(y); if (!el) continue; edge ??= y; const chart = el.closest('[data-chart]'); if (chart && at(chart) > edge - 12) return chart; }
+  const edgeOf = ({ list, pane }) => {
+    const { left, width, top } = box(list), x = left + Math.min(48, width / 2); let y = Math.max(0, top, pane === document.scrollingElement ? 0 : at(pane)) + 2;
+    while (y < innerHeight) { const el = document.elementFromPoint(x, y); if (!el) return null; if (list.contains(el)) return top > y - 3 ? null : y; y = Math.max(y + 12, box(el).bottom + 2); }
     return null;
   };
-  const places = new Map(), chartOf = ({ list, chart }) => list.querySelector(`[data-chart="${CSS.escape(chart)}"]`);
-  const remember = () => {
-    for (const list of document.querySelectorAll(LIST)) {
-      const was = places.get(list), pane = paneOf(list), same = was && Math.abs(pane.scrollTop - was.scrolled) < 2 && chartOf(was), seen = same || firstWhole(list);
-      if (seen) places.set(list, { list, pane, chart: seen.dataset.chart, top: at(seen), scrolled: pane.scrollTop, waits: true }); else places.delete(list);
-    }
-    for (const list of places.keys()) if (!list.isConnected) places.delete(list);
+  const firstWhole = place => {
+    const { list } = place, { top, bottom, width } = box(list); if (!width || bottom < 0 || top > innerHeight) return null;
+    place.edge ??= edgeOf(place); if (place.edge === null || top > place.edge - 3) return null;
+    const charts = place.charts ??= [...list.querySelectorAll('[data-chart]')].filter(chart => chart.checkVisibility()); let from = 0, to = charts.length;
+    while (from < to) { const half = from + to >> 1; if (at(charts[half]) > place.edge - 12) to = half; else from = half + 1; }
+    return charts[from] && at(charts[from]) < innerHeight ? charts[from] : null;
   };
-  const keep = place => { const chart = chartOf(place); if (!chart) return; move(place.pane, at(chart) - place.top); place.scrolled = place.pane.scrollTop; };
+  const chartOf = ({ list, el }) => {
+    if (!el || el.isConnected) return el; const { chart, twin } = el.dataset, same = `[data-chart="${CSS.escape(chart)}"]`;
+    return list.querySelector(same + (twin ? `[data-twin="${twin}"]` : ':not([data-twin])')) ?? list.querySelector(same);
+  };
+  const places = new Map(), stand = (place, el) => { place.el = el; place.top = el && at(el); };
+  const remember = () => {
+    for (const list of places.keys()) if (!list.isConnected) places.delete(list);
+    for (const list of document.querySelectorAll(LIST)) {
+      const was = places.get(list), kept = was?.keptAt !== undefined && chartOf(was), isStill = kept && Math.abs(at(kept) - was.keptAt) < 2;
+      const place = { list, pane: paneOf(list), until: performance.now() + WAITS, keptAt: isStill ? was.keptAt : undefined }; stand(place, isStill ? kept : firstWhole(place)); places.set(list, place);
+    }
+  };
+  const keep = place => { const chart = chartOf(place); if (!chart) return; move(place.pane, at(chart) - place.top); place.el = chart; place.keptAt = at(chart); };
   const grown = new ResizeObserver(all => requestAnimationFrame(() => all.forEach(({ target }) => { const place = places.get(target); if (place?.isKept) keep(place); })));
   const letGo = () => places.forEach(place => { place.isKept = false; grown.unobserve(place.list); });
   for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) document.addEventListener(type, letGo, { capture: true, passive: true });
   for (const type of ['click', 'change']) document.addEventListener(type, remember, true);
-  document.addEventListener('scroll', () => places.forEach(place => { const chart = place.waits && !place.isKept && chartOf(place); if (chart) { place.top = at(chart); place.scrolled = place.pane.scrollTop; } }), { capture: true, passive: true });
+  document.addEventListener('scroll', () => { const now = performance.now(); places.forEach(place => {
+    if (place.isKept) return; if (place.until < now) { places.delete(place.list); return; }
+    place.keptAt = undefined; stand(place, firstWhole(place));
+  }); }, { capture: true, passive: true });
 
   const turned = new MutationObserver(all => {
     for (const { target: list, attributeName } of all) {
       sayWhatHasNoRoom(); if (attributeName !== 'data-density') continue;
       const place = places.get(list); if (!PIU.calm()) list.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
-      if (!place) continue; place.waits = false; place.isKept = true; keep(place); grown.observe(list);
+      if (!place) continue; Object.assign(place, { until: 0, isKept: true, charts: null }); keep(place); grown.observe(list);
     }
   });
   PIU.arrives(LIST, list => turned.observe(list, { attributes: true, attributeFilter: ['data-density', 'style'] }));

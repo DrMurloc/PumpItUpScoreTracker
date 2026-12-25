@@ -30,6 +30,8 @@ public sealed record ScoreColors(
 
     private static readonly string[] Podium = ["var(--plate-sg)", "var(--plate-mg)", "var(--plate-fg)"];
 
+    internal IReadOnlyList<string> Steps => Set == ScoreColorSystem.Podium ? Podium.Reverse().ToArray() : ByShareBehind.TryGetValue(Set, out var steps) ? steps.Colors.Select(color => color ?? "var(--mix-ink)").ToArray() : [];
+
     public ScoreInk InkOf(int? place, int of, GradeProgress? progress)
     {
         var isPerfectGame = progress is { IsPerfectGame: true };
