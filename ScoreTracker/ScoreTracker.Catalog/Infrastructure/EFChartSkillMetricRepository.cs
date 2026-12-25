@@ -97,10 +97,9 @@ internal sealed class EFChartSkillMetricRepository : IChartSkillMetricRepository
 
     public async Task<IReadOnlyDictionary<Guid, decimal>> GetBracketShares(CancellationToken cancellationToken = default)
     {
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        return await database.Set<ChartSkillMetricEntity>()
-            .Where(e => e.Source == PiuCenterMetrics.Source && e.MetricName == BracketShare)
-            .ToDictionaryAsync(e => e.ChartId, e => e.Value, cancellationToken);
+        return (await GetAllMetrics(PiuCenterMetrics.Source, cancellationToken)).Values
+            .SelectMany(metrics => metrics.Where(m => m.MetricName == BracketShare))
+            .ToDictionary(m => m.ChartId, m => m.Value);
     }
 
     private async Task<IReadOnlyDictionary<Guid, IReadOnlyList<ChartSkillMetric>>> GetAllMetrics(string source,
