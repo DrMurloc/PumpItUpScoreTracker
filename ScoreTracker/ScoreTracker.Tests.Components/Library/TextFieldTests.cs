@@ -61,6 +61,26 @@ public sealed class TextFieldTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIB-018")]
+    public async Task WhatThePageWritesWaitsUntilTheReaderHasStoppedAndMoreLettersTakeItsPlace()
+    {
+        var field = Draw(_ => { });
+        await WriteAsync(field, on: true);
+        await TypeAsync(field, "bay ");
+        field.SetParametersAndRender(p => p.Add(f => f.Value, "BAY"));
+        Assert.Equal(("bay ", "1"), (TextIn(field), field.Find("input").GetAttribute("data-put")));
+
+        await TypeAsync(field, "bay area");
+        await WriteAsync(field, on: false);
+        Assert.Equal(("bay area", "1"), (TextIn(field), field.Find("input").GetAttribute("data-put")));
+
+        await WriteAsync(field, on: true);
+        field.SetParametersAndRender(p => p.Add(f => f.Value, "BAY AREA"));
+        await WriteAsync(field, on: false);
+        Assert.Equal(("BAY AREA", "2"), (TextIn(field), field.Find("input").GetAttribute("data-put")));
+    }
+
+    [Fact]
     public async Task ATextThatIsHeardTwiceIsToldOnce()
     {
         var field = Draw(_ => { });

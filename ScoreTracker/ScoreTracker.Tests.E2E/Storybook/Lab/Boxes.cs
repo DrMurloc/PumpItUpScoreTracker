@@ -15,6 +15,7 @@ public sealed class Boxes : ComponentBase, IDisposable
     private int _ticks;
     private int _told;
     private int _entered;
+    private int _came;
     private string _sent = "";
     private string? _wrong;
     private bool _asks;
@@ -33,7 +34,7 @@ public sealed class Boxes : ComponentBase, IDisposable
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("div style=height:14rem;overflow:hidden", Draw.All([Draw.Box("b id=ticks", Draw.Words(_ticks)), Draw.Box("p id=told", Draw.Words($"told {_told}")), Draw.Box("p id=sent", Draw.Words(_sent)),
+        builder.AddContent(0, Draw.Box("div style=height:14rem;overflow:hidden", Draw.All([Draw.Box("b id=ticks", Draw.Words(_ticks)), Draw.Box("p id=told", Draw.Words($"told {_told}")), Draw.Box("p id=sent", Draw.Words(_sent)), Draw.Box("p id=came", Draw.Words($"{_came} letters came")),
             Draw.Box("p id=login-is", Draw.Words($"{_login.Username}, {_login.Password.Length} letters, {(_login.Remember ? "remembered" : "forgotten")}, entered {_entered}{(_asks ? ", asks" : "")}")),
             .. Names.Where(name => name != "secret").Select(name => Draw.Box($"p id=page-{name}", Draw.Words($"[{_texts[name]}]")))])));
         builder.AddContent(1, Typing("song", text => { _told++; _texts["song"] = text; }, ("InputType", TextType.Search)));
@@ -87,6 +88,7 @@ public sealed class Boxes : ComponentBase, IDisposable
     private void Import()
     {
         _entered++;
+        _came = _login.Password.Length;
         (_refused, _login) = ("piugame.com said no.", _login with { Password = "" });
     }
 

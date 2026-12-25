@@ -67,6 +67,66 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "LIB-018")]
+    [InlineData("Home", "xbay", Engine.Chrome)]
+    [InlineData("Home", "xbay", Engine.Safari)]
+    [InlineData("ControlOrMeta+a", "x", Engine.Chrome)]
+    [InlineData("ControlOrMeta+a", "x", Engine.Safari)]
+    public async Task TheNextLetterGoesWhereTheReaderMovedTheCursorThoughThePageAnsweredInBetween(string key, string text, Engine engine)
+    {
+        await OpenOnASlowLineAsync(engine);
+        await TypeAsync("trimmed", "bay");
+        await Page.Keyboard.PressAsync(key);
+        await Expect(Box("page-trimmed")).ToHaveTextAsync("[BAY]");
+        await Page.Keyboard.TypeAsync("x");
+
+        await Expect(In("trimmed")).ToHaveValueAsync(text);
+        await Expect(Box("page-trimmed")).ToHaveTextAsync($"[{text.ToUpperInvariant()}]");
+        await In("link").ClickAsync();
+        await Expect(In("trimmed")).ToHaveValueAsync(text.ToUpperInvariant());
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-018")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AnAnswerThatWasOnItsWayBeforeTheFirstLetterMovesNeitherTheLettersNorTheCursor(Engine engine)
+    {
+        await OpenAsync("LiveBoxes", engine);
+        Line.EachWay = TimeSpan.FromSeconds(1);
+        await In("loaded").ClickAsync();
+        await Page.Keyboard.TypeAsync("bay");
+        await Page.Keyboard.PressAsync("Home");
+        await In("loaded").EvaluateAsync("box => { box.value = 'what was saved'; box.dataset.put = '2'; }");
+        await Page.Keyboard.TypeAsync("x");
+
+        await Expect(In("loaded")).ToHaveValueAsync("xbay");
+        await Expect(Box("page-loaded")).ToHaveTextAsync("[xbay]");
+    }
+
+    [Fact]
+    [Trait("Verifies", "LIB-018")]
+    public async Task AKoreanLetterIsNotDoubledWhenThePageAnswersInTheMiddleOfIt()
+    {
+        await OpenAsync("LiveBoxes", Engine.Chrome);
+        Line.EachWay = TimeSpan.FromSeconds(1);
+        await Page.EvaluateAsync("window.told = 0; document.addEventListener('change', () => { window.told++; })");
+        await In("trimmed").ClickAsync();
+        var keyboard = await Page.Context.NewCDPSessionAsync(Page);
+
+        await keyboard.SendAsync("Input.insertText", new Dictionary<string, object> { ["text"] = "한 " });
+        await Page.WaitForFunctionAsync("window.told === 1");
+        await ComposeAsync(keyboard, "ㄱ");
+        await Expect(Box("page-trimmed")).Not.ToHaveTextAsync("[]");
+        await ComposeAsync(keyboard, "구");
+        await ComposeAsync(keyboard, "국");
+        await keyboard.SendAsync("Input.insertText", new Dictionary<string, object> { ["text"] = "국" });
+
+        await Expect(In("trimmed")).ToHaveValueAsync("한 국");
+        await Expect(Box("page-trimmed")).ToHaveTextAsync("[한 국]");
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-018")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task WhatThePageLoadsComesUnlessSomeoneIsTypingThere(Engine engine)
@@ -262,6 +322,36 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task GoInTheMiddleOfAWordGoesOnFromBothBoxesTheWayAndroidsKeyboardsSendIt(bool isShown)
+    {
+        await OpenAsync("LiveBoxes", Engine.Chrome, phone: true);
+        Line.EachWay = HalfOfASlowLine;
+        await Name.FillAsync("");
+        await Page.EvaluateAsync("window.sent = []; document.addEventListener('keydown', key => window.sent.push(`${key.key} ${key.keyCode} ${key.isComposing}`), true)");
+        var keyboard = await Page.Context.NewCDPSessionAsync(Page);
+
+        await ComposeAsync(keyboard, "NARAE");
+        await PressGoAsync();
+        await Expect(Password).ToBeFocusedAsync();
+        await Expect(Name).ToHaveValueAsync("NARAE");
+        if (isShown) await Page.Locator("#login [data-reveal]").TapAsync();
+        await Password.TapAsync();
+        await ComposeAsync(keyboard, "stepmania");
+        await PressGoAsync();
+
+        await Expect(Box("login-is")).ToHaveTextAsync("NARAE, 0 letters, forgotten, entered 1");
+        await Expect(Box("came")).ToHaveTextAsync("9 letters came");
+        await Expect(Password).ToHaveValueAsync("");
+        Assert.Equal(["Enter 13 true", "Enter 13 true"], await Page.EvaluateAsync<string[]>("window.sent"));
+        return;
+
+        Task PressGoAsync() => keyboard.SendAsync("Input.dispatchKeyEvent",
+            new Dictionary<string, object> { ["type"] = "rawKeyDown", ["key"] = "Enter", ["code"] = "Enter", ["windowsVirtualKeyCode"] = 13 });
+    }
+
+    [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task ALoginThatAPasswordManagerFilledInIsHeardAndCanBeEmptiedWithoutTheReaderEverBeingInTheBoxes(Engine engine)
@@ -368,6 +458,9 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
             await Expect(In("comment")).ToBeFocusedAsync();
         }
     }
+
+    private static Task ComposeAsync(ICDPSession keyboard, string text) => keyboard.SendAsync("Input.imeSetComposition",
+        new Dictionary<string, object> { ["text"] = text, ["selectionStart"] = text.Length, ["selectionEnd"] = text.Length });
 
     private Task<bool> WasTakenAsync() => Page.EvaluateAsync<bool>("window.wasTaken");
 
