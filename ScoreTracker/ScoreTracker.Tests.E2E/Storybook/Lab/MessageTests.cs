@@ -85,7 +85,7 @@ public sealed class MessageTests(StorybookFixture storybook) : LabTest(storybook
     public async Task ItStaysEightSecondsLongerUnderAMouseOrWithTheFocusAndAFailureStays(Engine engine)
     {
         await OpenAsync("LiveAnswers", engine, before: page => page.Clock.InstallAsync());
-        await Page.Clock.PauseAtAsync(DateTime.UtcNow.AddSeconds(2));
+        await StopTheClockAsync();
         foreach (var (press, messages) in new[] { ("fail", 1), ("say", 2) })
         {
             await PressAsync(press);

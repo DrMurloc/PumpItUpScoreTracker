@@ -7,6 +7,8 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
 {
     protected const string MessagesStandAHundredTimesLonger = "const now = performance.now.bind(performance); performance.now = () => now() / 100;";
 
+    private static readonly TimeSpan LaterThanABusyMachineIsWithIt = TimeSpan.FromSeconds(20);
+
     private readonly List<string> _asked = [];
     private readonly List<string> _broken = [];
 
@@ -58,6 +60,8 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
             if (!new Uri(request.Url).AbsolutePath.StartsWith("/_", StringComparison.Ordinal)) _asked.Add(request.Url);
         };
     }
+
+    protected Task StopTheClockAsync() => Page.Clock.PauseAtAsync(DateTime.UtcNow + LaterThanABusyMachineIsWithIt);
 
     protected ILocator Box(string id) => Page.Locator($"#{id}");
 

@@ -28,7 +28,7 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
             await page.Clock.InstallAsync();
             await page.AddInitScriptAsync(WatchesTheCard);
         });
-        await Page.Clock.PauseAtAsync(DateTime.UtcNow.AddSeconds(2));
+        await StopTheClockAsync();
 
         Line.Cut();
         await Expect(Offline).ToHaveCountAsync(1, Patiently);

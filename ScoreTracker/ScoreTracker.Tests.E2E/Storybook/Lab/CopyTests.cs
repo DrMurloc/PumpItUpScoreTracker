@@ -104,7 +104,7 @@ public sealed class CopyTests(StorybookFixture storybook) : LabTest(storybook)
             await each.Clock.InstallAsync();
             await each.AddInitScriptAsync(script);
         });
-        await Page.Clock.PauseAtAsync(DateTime.UtcNow.AddSeconds(2));
+        await StopTheClockAsync();
     }
 
     private async Task CutAsync()

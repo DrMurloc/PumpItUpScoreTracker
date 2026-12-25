@@ -13,7 +13,7 @@ public sealed class PatienceTests(StorybookFixture storybook) : LabTest(storyboo
     public async Task WithNothingToCountTwelveLinesTakeTurnsAndARedrawStartsNoneOver(Engine engine)
     {
         await OpenAsync("LiveAnswers", engine, before: page => page.Clock.InstallAsync());
-        await Page.Clock.PauseAtAsync(DateTime.UtcNow.AddSeconds(2));
+        await StopTheClockAsync();
         var line = Box("wait").Locator("[data-lines]");
         var said = new List<string>();
 
