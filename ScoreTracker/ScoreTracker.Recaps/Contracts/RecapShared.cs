@@ -6,6 +6,10 @@ public sealed record RecapShared(int Players)
 
     public int PlayersOnRise { get; init; }
 
+    public IReadOnlyDictionary<PlayerType2026, int> PlayersOfEachType { get; init; } = new Dictionary<PlayerType2026, int>();
+
+    public IReadOnlyDictionary<KindOfYear2026, int> PlayersOfEachKind { get; init; } = new Dictionary<KindOfYear2026, int>();
+
     public IReadOnlyDictionary<Badge2026, int> BadgeHolders { get; init; } = new Dictionary<Badge2026, int>();
 
     public IReadOnlyDictionary<Achievement2026, int> AchievementHolders { get; init; } =

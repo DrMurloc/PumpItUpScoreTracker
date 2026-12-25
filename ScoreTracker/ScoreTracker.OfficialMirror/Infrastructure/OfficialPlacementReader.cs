@@ -19,10 +19,10 @@ internal sealed class OfficialPlacementReader(IMediator mediator, BoardPeerReade
             cancellationToken);
     }
 
-    public Task<IReadOnlyList<AccountOnBoard>> GetAccountsOnChartBoards(MixEnum mix, DateTimeOffset until,
-        CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<AccountOnBoard>> GetAccountsOnChartBoards(MixEnum mix, DateTimeOffset from,
+        DateTimeOffset until, CancellationToken cancellationToken = default)
     {
-        return snapshots.GetAccountsOnChartBoards(mix, until, PlacementScope.OfficialOnly, cancellationToken);
+        return snapshots.GetAccountsOnChartBoards(mix, from, until, PlacementScope.OfficialOnly, cancellationToken);
     }
 
     public Task<IReadOnlyDictionary<Guid, double>> GetAveragePopularity(MixEnum mix,

@@ -12,6 +12,7 @@ internal sealed class GetRecapHandler(
         ICommunityReader communities,
         ICurrentUserAccessor currentUser,
         IRecapRepository recaps,
+        EverybodysSummaries everybodysSummaries,
         IDateTimeOffsetAccessor dateTime)
     : IRequestHandler<GetRecapQuery, SeenRecap?>
 {
@@ -28,9 +29,7 @@ internal sealed class GetRecapHandler(
 
         var seen = await SeenBy(viewer, kept.Deck.EverybodyInIt().Where(id => id != player.Id).Distinct().ToArray(),
             cancellationToken);
-        var summaries = seen.Count == 0
-            ? new Dictionary<Guid, RecapSummary>()
-            : await recaps.GetSummaries(request.Edition, seen.Keys.ToArray(), cancellationToken);
+        var summaries = await everybodysSummaries.Of(request.Edition, seen, cancellationToken);
         return new SeenRecap(player.Id, isYours, seen.Values.Append(you).ToDictionary(person => person.Id), kept.Deck)
         {
             WorkedOutOn = DateOnly.FromDateTime(kept.WorkedOutAt.UtcDateTime),

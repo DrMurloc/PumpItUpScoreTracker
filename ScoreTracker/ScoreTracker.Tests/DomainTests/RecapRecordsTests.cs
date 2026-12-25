@@ -73,7 +73,7 @@ public sealed class RecapRecordsTests
         var proofs = typeof(AchievementProof).GetNestedTypes().Where(type => type.IsSubclassOf(typeof(AchievementProof)))
             .Select(type => type.Name).ToArray();
 
-        Assert.Equal(30, proofs.Length);
+        Assert.Equal(36, proofs.Length);
         Assert.Empty(proofs.Except(Enum.GetNames<Achievement2026>()));
     }
 

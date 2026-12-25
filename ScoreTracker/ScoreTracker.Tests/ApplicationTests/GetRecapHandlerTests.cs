@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
@@ -29,6 +30,7 @@ public sealed class GetRecapHandlerTests
         Cover = new CoverSlide(new[] { MixEnum.Phoenix2, MixEnum.Phoenix }, false)
     };
 
+    private readonly MemoryCache _cache = new(new MemoryCacheOptions());
     private readonly Mock<ICommunityReader> _communities = new();
     private readonly Mock<ICurrentUserAccessor> _currentUser = new();
     private readonly Mock<IRecapRepository> _recaps = new();
@@ -54,10 +56,8 @@ public sealed class GetRecapHandlerTests
 
     private void GivenSummaries(params (Guid Player, PlayerType2026 Type)[] summaries)
     {
-        _recaps.Setup(r => r.GetSummaries("2026", It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((string _, IReadOnlyCollection<Guid> players, CancellationToken _) => summaries
-                .Where(summary => players.Contains(summary.Player))
-                .ToDictionary(summary => summary.Player, summary => new RecapSummary(false) { Type = summary.Type }));
+        _recaps.Setup(r => r.GetSummaries("2026", null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(summaries.ToDictionary(summary => summary.Player, summary => new RecapSummary(false) { Type = summary.Type }));
     }
 
     private static RecapDeck DeckOfACommunity(Guid community, params Guid[] others)
@@ -115,7 +115,7 @@ public sealed class GetRecapHandlerTests
     private Task<SeenRecap?> Open(string edition = "2026")
     {
         return new GetRecapHandler(_users.Object, _visibility.Object, _communities.Object, _currentUser.Object,
-                _recaps.Object, FakeDateTime.At(_now).Object)
+                _recaps.Object, new EverybodysSummaries(_recaps.Object, _cache), FakeDateTime.At(_now).Object)
             .Handle(new GetRecapQuery(edition, PlayerOne), CancellationToken.None);
     }
 
@@ -288,7 +288,7 @@ public sealed class GetRecapHandlerTests
     [Fact]
     [Trait("Verifies", "DECK-014")]
     [Trait("Verifies", "Y26FLAG-009")]
-    public async Task APagesSummariesAreReadForThePeopleTheViewerMaySeeAlone()
+    public async Task OnlyThePeopleTheViewerMaySeeComeWithTheirSummaries()
     {
         var (seen, hidden) = (Guid.NewGuid(), Guid.NewGuid());
         GivenPlayerOne(isPublic: true);
@@ -300,8 +300,45 @@ public sealed class GetRecapHandlerTests
 
         Assert.Equal(new[] { (PlayerOne, PlayerType2026.Hipster), (seen, PlayerType2026.Grinder) }.ToHashSet(),
             recap!.Summaries.Select(summary => (summary.Key, summary.Value.Type!.Value)).ToHashSet());
-        _recaps.Verify(r => r.GetSummaries("2026", It.Is<IReadOnlyCollection<Guid>>(ids => ids.Single() == seen),
-            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-014")]
+    [Trait("Verifies", "Y26-022")]
+    public async Task EverybodysSummariesAreReadOnceForAllAndWhoMaySeeWhomEveryTime()
+    {
+        var one = Guid.NewGuid();
+        GivenPlayerOne(isPublic: true);
+        GivenTheDeck(Deck with { Known = [one] });
+        GivenPeople(Somebody(one, true));
+        GivenSummaries((one, PlayerType2026.Grinder));
+        Assert.Contains(one, (await Open())!.Summaries.Keys);
+
+        GivenPeople(Somebody(one, false));
+        var recap = await Open();
+
+        Assert.DoesNotContain(one, recap!.Summaries.Keys);
+        Assert.DoesNotContain(one, recap.People.Keys);
+        _recaps.Verify(r => r.GetSummaries("2026", null, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-020")]
+    [Trait("Verifies", "Y26-022")]
+    public async Task WhoeverTheDeckKnowsOrShowsInFirstPlaceIsReadAsTheViewerMaySeeThem()
+    {
+        var (known, first, partner, hidden) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        GivenPlayerOne(isPublic: true);
+        GivenTheDeck(Deck with
+        {
+            Known = [known, hidden], InTheWorld = new InTheWorld([new PlaceOnAChart(1, Guid.NewGuid())]) { InFirstToo = [first, hidden] },
+            More = new MoreSlide([new MoreDoor.DancePartner(partner, 5, 1)])
+        });
+        GivenPeople(Somebody(known, true), Somebody(first, true), Somebody(partner, true), Somebody(hidden, false));
+
+        var recap = await Open();
+
+        Assert.Equal(new[] { PlayerOne, known, first, partner }.ToHashSet(), recap!.People.Keys.ToHashSet());
     }
 
     [Theory]

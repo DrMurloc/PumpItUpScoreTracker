@@ -50,8 +50,25 @@ internal static class AchievementProofs
             [Achievement2026.TheFullReportCard] = _ => new AchievementProof.TheFullReportCard()
         };
 
+    private static readonly IReadOnlyDictionary<Achievement2026, Func<Deed, AchievementProof>> OnTheirOwnPageAlone =
+        new Dictionary<Achievement2026, Func<Deed, AchievementProof>>
+        {
+            [Achievement2026.AndStayDown] = did => new AchievementProof.AndStayDown(did.Chart!.Id, did.Number!.Value),
+            [Achievement2026.ACoolMillion] = did => new AchievementProof.ACoolMillion(did.Chart!.Id),
+            [Achievement2026.AnyDayNow] = did => new AchievementProof.AnyDayNow(did.Chart!.Id, did.Number!.Value, did.Score!.Value),
+            [Achievement2026.ClearlyHasFriends] = did => new AchievementProof.ClearlyHasFriends(did.Number!.Value, did.Of!.Value),
+            [Achievement2026.FriendshipIsMagic] = did => new AchievementProof.FriendshipIsMagic(did.Number!.Value, did.Of!.Value),
+            [Achievement2026.TechnicallyNumberOneInTheWorld] = did =>
+                new AchievementProof.TechnicallyNumberOneInTheWorld(did.Chart!.Id)
+        };
+
     public static AchievementProof? ProofOf(Achievement2026 achievement, Deed did)
     {
         return All.TryGetValue(achievement, out var proof) ? proof(did) : null;
+    }
+
+    public static AchievementProof? WhatTheyDid(Achievement2026 achievement, Deed did)
+    {
+        return OnTheirOwnPageAlone.TryGetValue(achievement, out var proof) ? proof(did) : ProofOf(achievement, did);
     }
 }

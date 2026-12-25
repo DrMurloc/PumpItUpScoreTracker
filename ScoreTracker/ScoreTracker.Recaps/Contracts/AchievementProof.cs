@@ -65,4 +65,16 @@ public abstract record AchievementProof : Proof
     public sealed record HandHolders : AchievementProof;
 
     public sealed record TheFullReportCard : AchievementProof;
+
+    public sealed record AndStayDown(Guid ChartId, int Fails) : AchievementProof;
+
+    public sealed record ACoolMillion(Guid ChartId) : AchievementProof;
+
+    public sealed record AnyDayNow(Guid ChartId, int Plays, int Best) : AchievementProof;
+
+    public sealed record ClearlyHasFriends(int CoOps, int OfCoOps) : AchievementProof;
+
+    public sealed record FriendshipIsMagic(int CoOps, int OfCoOps) : AchievementProof;
+
+    public sealed record TechnicallyNumberOneInTheWorld(Guid ChartId) : AchievementProof;
 }

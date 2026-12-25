@@ -99,8 +99,8 @@ public sealed class RebuildRecapsTests
         boards.Setup(b => b.GetAccountPlacements(It.IsAny<MixEnum>(), RecapEditions.Year2026.From,
                 RecapEditions.Year2026.Until, 100, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<AccountPlacement>());
-        boards.Setup(b => b.GetAccountsOnChartBoards(MixEnum.Phoenix2, RecapEditions.Year2026.Until,
-            It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<AccountOnBoard>());
+        boards.Setup(b => b.GetAccountsOnChartBoards(MixEnum.Phoenix2, RecapEditions.Year2026.From,
+            RecapEditions.Year2026.Until, It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<AccountOnBoard>());
         boards.Setup(b => b.GetAveragePopularity(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, double>());
         var challenges = new Mock<IChallengeEntryReader>();

@@ -13,6 +13,7 @@ internal sealed class PlayersNumbers
 
         AsAMember = new PlaysOfAMember(Year, member, everybodysOnPhoenix2);
         StandsOut = new WhereTheyStandOut(Year);
+        WeeksInFirst = FirstPlaces.WeeksOf(year.Player);
         if (!member.PlaysPhoenix2) return;
 
         Shares = MostPeople.SharesOf(year);
@@ -26,6 +27,8 @@ internal sealed class PlayersNumbers
     public PlaysOfAMember? AsAMember { get; }
 
     public WhereTheyStandOut? StandsOut { get; }
+
+    public IReadOnlyList<(Guid ChartId, DateTimeOffset Week)> WeeksInFirst { get; } = [];
 
     public IReadOnlyDictionary<Badge2026, Share>? Shares { get; }
 

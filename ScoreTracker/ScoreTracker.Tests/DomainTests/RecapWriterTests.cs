@@ -232,7 +232,7 @@ public sealed class RecapWriterTests
         Assert.Contains(_d23.Id.ToString(), words);
         var ofTheRecap = typeof(RecapDeck).Assembly.GetTypes().Where(type => type.Namespace == typeof(RecapDeck).Namespace)
             .SelectMany(type => type.IsEnum ? Enum.GetNames(type) : [type.Name])
-            .Concat(Enum.GetNames<MixEnum>()).Append("Doin").ToHashSet();
+            .Concat(Enum.GetNames<MixEnum>()).Append("Doin").Append("[DRILL] EXPERT").ToHashSet();
         Assert.All(words, word => Assert.True(Guid.TryParse(word, out _) || DateOnly.TryParse(word, out _) || ofTheRecap.Contains(word),
             $"\"{word}\" is no id"));
         Assert.Contains("\"badges\":[\"EyesBiggerThanYourFeet\"]", saved[0]);

@@ -10,6 +10,7 @@ internal sealed class Morning
     private readonly IReadOnlyDictionary<Badge2026, int> _badgeHolders;
     private readonly IReadOnlyDictionary<Guid, WhoTheyAre> _everybody;
     private readonly IReadOnlySet<Guid> _onRise;
+    private readonly int _playersOnPhoenix2;
     private readonly IReadOnlyList<int> _rungs;
 
     public Morning(Everybody everybody, Compared compared,
@@ -19,6 +20,7 @@ internal sealed class Morning
         Charts = everybody.Charts;
         BestPasses = everybody.BestPasses;
         Compared = compared;
+        FirstPlaces = new FirstPlaces(counted.Select(person => person.Person));
         _everybody = counted.ToDictionary(person => person.Person.Year.Year.Player.Id, person => person.Who);
         _onRise = counted.Where(person => person.Person.Year.ChartsOnRise > 0).Select(person => person.Person.Year.Year.Player.Id)
             .ToHashSet();
@@ -26,6 +28,7 @@ internal sealed class Morning
             .Select(person => TheirCoOps.RungOf(person.Person.Year.Year.Player)).OfType<int>().ToArray();
         _badgeHolders = Badges.All.Keys.ToDictionary(badge => badge, badge => counted.Count(person => person.Person.Year.Year.Holds(badge)));
         _achievementHolders = Achievements.HoldersAmong(counted.Select(person => person.Achievements).ToArray());
+        _playersOnPhoenix2 = compared.Others.Members.Values.Count(member => member.PlaysPhoenix2 && _everybody.ContainsKey(member.Id));
     }
 
     public RecapEdition Edition { get; }
@@ -36,9 +39,17 @@ internal sealed class Morning
 
     public Compared Compared { get; }
 
+    public FirstPlaces FirstPlaces { get; }
+
     public int HoldersOf(Achievement2026 achievement)
     {
         return _achievementHolders[achievement];
+    }
+
+    public Holders HoldersWithTheSecondAccount(TheirYear year, IEnumerable<Badge2026> badges, IEnumerable<Achievement2026> achievements)
+    {
+        return new Holders(_playersOnPhoenix2 + 1, _onRise.Count + (year.ChartsOnRise > 0 ? 1 : 0), WithOneMore(_badgeHolders, badges),
+            WithOneMore(_achievementHolders, achievements));
     }
 
     public PlayerType2026? TypeOf(Guid person)
@@ -76,8 +87,10 @@ internal sealed class Morning
     {
         return new RecapShared(_everybody.Count)
         {
-            PlayersOnPhoenix2 = Compared.Others.Members.Values.Count(member => member.PlaysPhoenix2 && _everybody.ContainsKey(member.Id)),
+            PlayersOnPhoenix2 = _playersOnPhoenix2,
             PlayersOnRise = _onRise.Count,
+            PlayersOfEachType = CountOf(_everybody.Values.Select(person => person.Type?.Type)),
+            PlayersOfEachKind = CountOf(_everybody.Values.Select(person => (KindOfYear2026?)person.What.Kind)),
             BadgeHolders = _badgeHolders,
             AchievementHolders = _achievementHolders,
             CoOpsByPlayers = TheirCoOps.ByPlayers(Compared.Others.Crowd.Charts.ThereByTheEndOfIt.Where(TheirCoOps.IsACoOp)),
@@ -85,6 +98,12 @@ internal sealed class Morning
             Flags = Compared.Groups.Flags,
             Communities = Compared.Groups.Communities
         };
+    }
+
+    private static IReadOnlyDictionary<T, int> WithOneMore<T>(IReadOnlyDictionary<T, int> holders, IEnumerable<T> held) where T : notnull
+    {
+        var more = held.ToHashSet();
+        return holders.ToDictionary(thing => thing.Key, thing => thing.Value + (more.Contains(thing.Key) ? 1 : 0));
     }
 
     private static IReadOnlyDictionary<T, int> CountOf<T>(IEnumerable<T?> people) where T : struct

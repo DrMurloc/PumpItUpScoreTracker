@@ -94,8 +94,8 @@ internal sealed class EverybodyReader(
             worldPlaces[mix] = (await officialBoards.GetAccountPlacements(mix, edition.From, edition.Until,
                 NamesOnAWorldBoard, cancellationToken: cancellationToken)).ToLookup(p => p.UserId);
 
-        var onWorldBoards = (await officialBoards.GetAccountsOnChartBoards(MixEnum.Phoenix2, edition.Until, cancellationToken))
-            .ToLookup(tag => tag.UserId, tag => tag.ChartId);
+        var onWorldBoards = (await officialBoards.GetAccountsOnChartBoards(MixEnum.Phoenix2, edition.From, edition.Until,
+            cancellationToken)).ToLookup(tag => tag.UserId);
         var firstSeen = await ratingHistory.GetFirstSeen(null, cancellationToken);
         var onPhoenix = (await ratingHistory.GetHistory(MixEnum.Phoenix,
                 players.Where(player => TellsItsYearOnPhoenix(player.Value)).Select(player => player.Key), cancellationToken))
@@ -116,7 +116,8 @@ internal sealed class EverybodyReader(
                 FirstSeen = firstSeen.TryGetValue(player.Key, out var seen) ? seen : null,
                 PhoenixRatings = new RatedOnPhoenix(LastOf(onPhoenix[player.Key].Where(rated => rated.Date < edition.From)),
                     LastOf(onPhoenix[player.Key].Where(rated => edition.Covers(rated.Date)))),
-                WorldBoards = onWorldBoards[player.Key].ToHashSet()
+                WorldBoards = onWorldBoards[player.Key].Where(board => board.IsStillThere).Select(board => board.ChartId).ToHashSet(),
+                WorldBoardsOfTheTime = onWorldBoards[player.Key].Count()
             })
             .ToArray();
     }

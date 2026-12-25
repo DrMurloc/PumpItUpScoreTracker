@@ -31,7 +31,11 @@ public sealed record RecapDeck(IReadOnlyList<PlainFacts> Facts)
 
     public MoreSlide? More { get; init; }
 
+    public InTheWorld? InTheWorld { get; init; }
+
     public WholeSetSlide? TheWholeSet { get; init; }
+
+    public IReadOnlyList<Guid> Known { get; init; } = Array.Empty<Guid>();
 
     public IReadOnlyList<MixEnum> MixesOfItsCharts()
     {
@@ -46,8 +50,8 @@ public sealed record RecapDeck(IReadOnlyList<PlainFacts> Facts)
     {
         return new[]
         {
-            Year?.Known, Type?.Known, Flag?.Others.Select(one => one.Id), Community?.Others.Select(one => one.Id),
-            More?.Doors.OfType<MoreDoor.DancePartner>().Select(partner => partner.PersonId)
+            Known, Year?.Known, Type?.Known, Flag?.Others.Select(one => one.Id), Community?.Others.Select(one => one.Id),
+            More?.Doors.OfType<MoreDoor.DancePartner>().Select(partner => partner.PersonId), InTheWorld?.InFirstToo
         }.OfType<IEnumerable<Guid>>().SelectMany(people => people);
     }
 }

@@ -21,7 +21,7 @@ internal static class LoveLife
             (PartInYourLife.TheFling, song => song is { Sessions: 1, Plays: >= 3, SessionsSince: >= 3 }, song => song.Plays)
         };
 
-    public static IReadOnlyList<(PartInYourLife Part, Name Song)> Of(PlayerOnMix player, Told told)
+    public static IReadOnlyList<(PartInYourLife Part, SongInSessions Song)> Of(PlayerOnMix player, Told told)
     {
         if (player.Sessions.Count < SessionsToTell) return [];
 
@@ -29,17 +29,24 @@ internal static class LoveLife
             .Where(play => !told.Has(play.Play.Chart.Song)).GroupBy(play => play.Play.Chart.Song.WithoutItsCut())
             .Select(song => new SongInSessions(song.Key, song.Count(), song.Count(play => !play.Play.IsBroken),
                 song.Select(play => play.Session).Distinct().Count(), song.First().Session, song.Last().Session,
-                player.Sessions.Count))
-            .OrderBy(song => song.Song.ToString(), StringComparer.Ordinal).ToArray();
-        var life = new List<(PartInYourLife Part, Name Song)>();
+                player.Sessions.Count)
+            {
+                FirstDay = TheirYear.DayOf(song.First().Play.At), LastDay = TheirYear.DayOf(song.Last().Play.At)
+            })
+            .OrderBy(song => song.Name.ToString(), StringComparer.Ordinal).ToArray();
+        var life = new List<(PartInYourLife Part, SongInSessions Song)>();
         foreach (var (part, plays, most) in Parts)
-            if (songs.Where(song => plays(song) && life.All(taken => taken.Song != song.Song)).MaxBy(most) is { } song)
-                life.Add((part, song.Song));
+            if (songs.Where(song => plays(song) && life.All(taken => taken.Song.Name != song.Name)).MaxBy(most) is { } song)
+                life.Add((part, song));
         return life.Count >= PartsToTell ? life : [];
     }
+}
 
-    private sealed record SongInSessions(Name Song, int Plays, int Passes, int Sessions, int First, int Last, int Of)
-    {
-        public int SessionsSince => Of - Last;
-    }
+internal sealed record SongInSessions(Name Name, int Plays, int Passes, int Sessions, int First, int Last, int Of)
+{
+    public DateOnly FirstDay { get; init; }
+
+    public DateOnly LastDay { get; init; }
+
+    public int SessionsSince => Of - Last;
 }
