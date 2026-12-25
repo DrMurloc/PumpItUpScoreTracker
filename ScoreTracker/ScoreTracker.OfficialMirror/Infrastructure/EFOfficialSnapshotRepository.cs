@@ -692,9 +692,10 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
     {
         var mixId = MixIds.For(mix);
         var best = new Dictionary<(Guid, Guid), HeldPlace>();
-        await foreach (var held in userId == null
-                           ? EverybodysPlaces(mixId, from, until, minimumNames, scope, ct)
-                           : TheirPlaces(mixId, from, until, minimumNames, userId.Value, scope, ct))
+        var places = userId is { } player
+            ? TheirPlaces(mixId, from, until, minimumNames, player, scope, ct)
+            : EverybodysPlaces(mixId, from, until, minimumNames, scope, ct);
+        await foreach (var held in places.WithCancellation(ct))
             if (!best.TryGetValue((held.UserId, held.ChartId), out var kept) || held.Place < kept.Place
                 || (held.Place == kept.Place && held.CompletedAt >= kept.CompletedAt))
                 best[(held.UserId, held.ChartId)] = held;
@@ -723,17 +724,18 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         }
 
         var pieces = await ChartBoardsInPieces(mixId, ct);
-        foreach (var week in weeks)
-        foreach (var boards in pieces)
-        foreach (var held in await SmallPieces.ThenRest(async () =>
-                 {
-                     await using var database = await _factory.CreateDbContextAsync(ct);
-                     return await HeldPlaces(database,
-                         database.Set<OfficialLeaderboardSnapshotEntity>().Where(w => w.Id == week),
-                         PlacementsOn(database, week, boards, scope), TagsOf(database, mixId), minimumNames)
-                         .ToArrayAsync(ct);
-                 }, ct))
-            yield return held;
+        foreach (var (week, boards) in weeks.SelectMany(week => pieces.Select(boards => (week, boards))))
+        {
+            var places = await SmallPieces.ThenRest(async () =>
+            {
+                await using var database = await _factory.CreateDbContextAsync(ct);
+                return await HeldPlaces(database,
+                        database.Set<OfficialLeaderboardSnapshotEntity>().Where(w => w.Id == week),
+                        PlacementsOn(database, week, boards, scope), TagsOf(database, mixId), minimumNames)
+                    .ToArrayAsync(ct);
+            }, ct);
+            foreach (var held in places) yield return held;
+        }
     }
 
     private static IQueryable<HeldPlace> HeldPlaces(ChartAttemptDbContext database,
