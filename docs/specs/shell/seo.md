@@ -91,6 +91,7 @@ MUST fall back to the bare head of SEO-001 in the cases of the second table.
 | `/MarchOfMurlocs`, `/MarchOfMurlocs/{season id}` | SEO-009 | none | SEO-009 |
 | `/MarchOfMurlocs/Rules` | SEO-009 | none | `/MarchOfMurlocs/Rules` |
 | `/WeeklyCharts` | see WEEKLY-020 | see DAILY-015 | `/WeeklyCharts` |
+| the routes of SEO-019 | SEO-019 | none | the route itself |
 
 | Route | Falls back to the bare head when |
 |---|---|
@@ -99,7 +100,7 @@ MUST fall back to the bare head of SEO-001 in the cases of the second table.
 | Mix Changes | the path has one segment, or more than two, after `/MixChanges`; a slug names no mix; or both slugs name the same mix |
 | either calculator | the path has more than one segment after the calculator's route, or the slug names no mix the calculator serves |
 | a March of Murlocs season | what follows `/MarchOfMurlocs/` is not an id, or is an id no season has; or there is no season for the bare route to show |
-| `/WeeklyCharts`, `/MarchOfMurlocs`, `/MarchOfMurlocs/Rules` | the path ends in a slash |
+| `/WeeklyCharts`, `/MarchOfMurlocs`, `/MarchOfMurlocs/Rules`, the routes of SEO-019 | the path ends in a slash |
 
 #### Scenario: a calculator for a mix without a formula
 - **GIVEN** XX has no PUMBILITY formula
@@ -306,7 +307,7 @@ CATALOG-001).
 | 9 | `/ChartRandomizer` |
 | 10 | `/PhoenixCalculator/phoenix-2`, `/PhoenixCalculator/phoenix` |
 | 11 | `/PumbilityCalculator/phoenix-2`, `/PumbilityCalculator/phoenix` |
-| 12 | `/LifeCalculator`, `/PhoenixToXXCalculator` |
+| 12 | `/LifeCalculator` |
 
 #### Scenario: the Rules page
 - **GIVEN** the site is running
@@ -376,3 +377,22 @@ The head of `/Charts` MUST be titled "Song List and Charts — {mix}" and descri
 - **THEN** the document title is "Song List and Charts — Phoenix 2 | PIU Scores"
 - **AND** the description opens "Every chart on Phoenix 2: 410 songs and 1,234 charts."
 - **AND** the canonical address is `https://example.com/Charts`
+
+### Requirement: SEO-019 Two tools and the leaderboards name themselves
+The routes below MUST carry the title and description the table gives, in the page's language.
+
+| Route | Title | Description |
+|---|---|---|
+| `/LifeCalculator` | "Life Calculator" | "What a miss actually costs you, and how much clean combo it takes to earn it back." |
+| `/ChartRandomizer` | "Chart Randomizer" | "Draw random charts by type and level, then protect or veto what comes up." |
+| `/Leaderboards` | "Leaderboards" | "Where everyone who records their scores here stands, on every board." |
+| `/Leaderboards/Rankings` | "Rankings — Leaderboards" | as `/Leaderboards` |
+| `/Leaderboards/Challenges` | "Weekly & Daily — Leaderboards" | as `/Leaderboards` |
+| `/Leaderboards/Numbers` | "By the Numbers — Leaderboards" | as `/Leaderboards` |
+| `/Leaderboards/HowItsCounted` | "How It's Counted — Leaderboards" | as `/Leaderboards` |
+
+#### Scenario: a link pasted into a chat
+- **GIVEN** a page in English
+- **WHEN** a link preview reads `/LifeCalculator`
+- **THEN** `og:title` is "Life Calculator"
+- **AND** `og:description` opens "What a miss actually costs you"
