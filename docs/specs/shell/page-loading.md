@@ -38,6 +38,7 @@ page under the app bar MUST open a live connection, the pages in the table inclu
 | Page | Address |
 |---|---|
 | The chart page | `/Charts/{MixSlug}/{SongSlug}/{DifficultySlug}` |
+| Charts | `/Charts` (what each part waits for is in CHARTS-025) |
 | Weekly Charts | `/WeeklyCharts` |
 | Tier Lists, for a visitor who is not signed in | `/TierLists`, `/TierLists/{ChartTypeRoute}/{LevelRoute}` (what each part waits for is in TIERS-028) |
 | Mix Changes | `/MixChanges`, `/MixChanges/{FromSlug}/{ToSlug}` (what each part waits for is in MIXDIFF-016) |

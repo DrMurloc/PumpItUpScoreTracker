@@ -40,7 +40,7 @@ own is built from cannot be read, the page MUST fail as PAGE-013 describes rathe
 
 #### Scenario: a page with no head of its own
 - **GIVEN** a crawler's request is answered in English
-- **WHEN** the crawler requests `/Charts`
+- **WHEN** the crawler requests `/Rivals`
 - **THEN** the document title is "PIU Scores"
 - **AND** the response carries no description and no preview tags
 
@@ -83,6 +83,7 @@ MUST fall back to the bare head of SEO-001 in the cases of the second table.
 | Route | Title and description | Preview image | Canonical address |
 |---|---|---|---|
 | `/Charts/{mix}/{song}/{difficulty}` | SEO-005, SEO-006 | the song's jacket | the chart's canonical address (see CPAGE-001) |
+| `/Charts` | SEO-018 | none | `/Charts` |
 | `/TierLists`, `/TierLists/{folder}/{level}` | SEO-017 | none | `/TierLists`, `/TierLists/{Single\|Double\|CoOp}/{level}` |
 | `/MixChanges`, `/MixChanges/{from}/{to}` | SEO-007 | none | `/MixChanges/{from}/{to}` |
 | `/PumbilityCalculator`, `/PumbilityCalculator/{mix}` | SEO-008 | none | `/PumbilityCalculator/{mix}` |
@@ -93,7 +94,7 @@ MUST fall back to the bare head of SEO-001 in the cases of the second table.
 
 | Route | Falls back to the bare head when |
 |---|---|
-| a chart page | the path has other than three segments after `/Charts`, or the three name no chart on the mix they name |
+| a chart page | the path has one, two or more than three segments after `/Charts`, or the three name no chart on the mix they name |
 | either tier list route | the first response carries no list for a visitor who is not signed in (see TIERS-028) |
 | Mix Changes | the path has one segment, or more than two, after `/MixChanges`; a slug names no mix; or both slugs name the same mix |
 | either calculator | the path has more than one segment after the calculator's route, or the slug names no mix the calculator serves |
@@ -296,7 +297,7 @@ CATALOG-001).
 |---|---|
 | 1 | `/Welcome` |
 | 2 | every chart page of SEO-015 |
-| 3 | `/TierLists` |
+| 3 | `/Charts` and `/TierLists` |
 | 4 | `/WeeklyCharts` |
 | 5 | `/MarchOfMurlocs` and `/MarchOfMurlocs/Rules` |
 | 6 | `/MarchOfMurlocs/{season id}` for every season that is not live and has a board on Phoenix, the latest to start first |
@@ -363,3 +364,15 @@ charts MUST carry the description's first sentence alone. A signed-in player's p
 - **THEN** the document title is "S20 Tier List — Phoenix 2 | PIU Scores"
 - **AND** the description opens "210 S20 charts on Phoenix 2, sorted by how hard they are to pass. Easiest: "
 - **AND** the canonical address is `https://example.com/TierLists/Single/20`
+
+### Requirement: SEO-018 The chart list's head says how much it holds
+The head of `/Charts` MUST be titled "Song List and Charts — {mix}" and described "Every chart on {mix}: {s} songs and
+{c} charts. Search by song, artist, step artist, level, BPM or skill.", in the page's language, for the mix in view,
+{c} counting the charts CHARTS-001 lists and {s} their songs, whatever the address's query.
+
+#### Scenario: a filtered address
+- **GIVEN** a crawler's mix in view is Phoenix 2, whose list holds 410 songs and 1,234 charts, and its request is answered in English
+- **WHEN** it requests `/Charts?LevelMin=20`
+- **THEN** the document title is "Song List and Charts — Phoenix 2 | PIU Scores"
+- **AND** the description opens "Every chart on Phoenix 2: 410 songs and 1,234 charts."
+- **AND** the canonical address is `https://example.com/Charts`

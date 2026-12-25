@@ -3497,6 +3497,9 @@
   <data name="Every chart in {0}, the folders your peers build their PUMBILITY from, with the ones fewest of them keep first. These are likely to be the hardest charts to score in your level range. A folder counts when at least half your peers keep a chart from it." xml:space="preserve">
     <value>Algro murgl gropmur {0}, a glargub morp maglmurp murgablar grglblarg PUMBILITY blarg, mag a mrp mggl ub grglblarg mrgloru murpargl. Blu blub murgab ro bru a mrrrglmrgl murgl ro mrglrgl gropmur morp grorpmurm murm. A glargub grorpgl ob og mggl blugro morp maglmurp mrgloru a murgl blarg ug.</value>
   </data>
+  <data name="Every chart on {0}: {1} songs and {2} charts. Search by song, artist, step artist, level, BPM or skill." xml:space="preserve">
+    <value>Murgglorg murgl ap {0}: {1} mrgl ro {2} murgl. Grrglgro murm mrgl, maglrgl, glorgmagl maglrgl, grorpmurm, BPM argl morgmurm.</value>
+  </data>
   <data name="Every chart passed" xml:space="preserve">
     <value>Murgglorg murgl rglplgl</value>
   </data>
@@ -11114,6 +11117,9 @@
   </data>
   <data name="song length ÷ 2:00" xml:space="preserve">
     <value>mrogl grulm ÷ 2:00</value>
+  </data>
+  <data name="Song List and Charts — {0}" xml:space="preserve">
+    <value>Mrgl Grog ro Murgl — {0}</value>
   </data>
   <data name="Song Name" xml:space="preserve">
     <value>Mrgl Mrg</value>

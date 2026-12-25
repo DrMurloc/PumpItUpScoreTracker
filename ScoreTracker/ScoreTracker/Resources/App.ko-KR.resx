@@ -3481,6 +3481,9 @@
   <data name="Every chart in {0}, the folders your peers build their PUMBILITY from, with the ones fewest of them keep first. These are likely to be the hardest charts to score in your level range. A folder counts when at least half your peers keep a chart from it." xml:space="preserve">
     <value>동료들이 PUMBILITY를 쌓는 폴더 {0}의 모든 채보를, 보유한 동료가 적은 순으로 보여줍니다. 내 레벨대에서 점수를 내기 가장 어려운 채보일 가능성이 높습니다. 동료의 절반 이상이 채보를 보유한 폴더가 포함됩니다.</value>
   </data>
+  <data name="Every chart on {0}: {1} songs and {2} charts. Search by song, artist, step artist, level, BPM or skill." xml:space="preserve">
+    <value>{0}의 모든 채보: {1}곡, 채보 {2}개. 곡, 작곡자, 스텝 아티스트, 레벨, BPM, 스킬로 검색하세요.</value>
+  </data>
   <data name="Every chart passed" xml:space="preserve">
     <value>클리어한 모든 채보</value>
   </data>
@@ -11061,6 +11064,9 @@
   </data>
   <data name="song length ÷ 2:00" xml:space="preserve">
     <value>곡 길이 ÷ 2:00</value>
+  </data>
+  <data name="Song List and Charts — {0}" xml:space="preserve">
+    <value>곡 목록과 채보 — {0}</value>
   </data>
   <data name="Song Name" xml:space="preserve">
     <value>노래 이름</value>
