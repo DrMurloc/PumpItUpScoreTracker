@@ -1,7 +1,7 @@
 ---
 prefix: DECK
 claims:
-  routes: ["/Player/{UserId:guid}/Recap/{Edition}"]
+  routes: ["/Player/{UserId:guid}/Recap/{Edition}", "/Recap/{Edition}"]
   jobs: [rebuild-recaps]
 ---
 # Recaps - a stretch of a player's Pump It Up, worked out and told back to them
@@ -13,8 +13,8 @@ from everything PIU Scores holds and kept as a deck of slides at an address of i
 later one needs only its own time, rules and words. This spec holds what every recap shares: the time it covers, what
 counts as a play in it, who has one, when it's worked out and when it's final, who may open it, whose names it shows,
 and how the deck behaves. What the 2026 recap says, and to whom, is in specs of its own (see Y26-001, Y26TYPE-001,
-Y26BADGE-001, Y26FEAT-001, Y26FLAG-001). Which plays are kept at all is the score history's spec (see HISTORY-001),
-and the official PIU site's behavior is not described here.
+Y26BADGE-001, Y26FEAT-001, Y26FLAG-001, Y26OTHER-001). Which plays are kept at all is the score history's spec (see
+HISTORY-001), and the official PIU site's behavior is not described here.
 
 ## Requirements
 
@@ -45,7 +45,7 @@ can be higher than the same number on the player's page, which starts later (see
 |---|---|
 | an official import, from the recent plays | a dated play: the time it was played |
 | an official import, from the best list, kept at the date of its card (see BEST-011) | a dated play: that date |
-| `POST api/v2/players/me/plays` | a dated play: its `playedAt`, except what the PIU Scores Watcher read off Rise's song list, which has only the time it was sent |
+| `POST api/v2/players/me/plays` | a dated play: its `playedAt`, except what the PIU Scores Watcher read off Rise's song list, which has only the time it was sent (see Y26OTHER-009) |
 | an official import, from the best list, kept at the time it was saved, because its card has no date | a play without a date |
 | the Record Score form, `POST api/phoenixScores` or a spreadsheet upload | a play without a date |
 
@@ -341,3 +341,12 @@ less than an hour ago. Working the same scores out twice MUST give the same reca
 - **GIVEN** PlayerThirty's import brings nine new fails on Vector D24 and no record
 - **WHEN** a minute has passed
 - **THEN** their recap counts the nine fails
+
+### Requirement: DECK-022 `/Recap/{Edition}` leads to your own
+`/Recap/{Edition}` MUST send a signed-in player to their own recap of that name, and a visitor who isn't signed in to
+`/Login`, coming back to `/Recap/{Edition}` once they have signed in (see SIGNIN-008).
+
+#### Scenario: a link for everybody
+- **GIVEN** a visitor who isn't signed in opens `/Recap/2026`
+- **WHEN** they sign in as PlayerThirtyOne
+- **THEN** PlayerThirtyOne's 2026 recap opens
