@@ -197,7 +197,7 @@
 @code {
     [CascadingParameter] private HttpContext HttpContext { get; set; } = null!;
 
-    private static readonly string[] ComesWithItsPage = { "_content/ScoreTracker.", "js/shell-panel." };
+    private static readonly string[] ComesWithItsPage = { "_content/ScoreTracker.", "js/shell-panel.", "js/shell-recents." };
 
     private static ImportMapDefinition? _modules;
 
@@ -221,7 +221,7 @@
 
     private RenderFragment? PanelScripts => _panel == null
         ? null
-        : @<text><script src="@Assets["js/site-search.js"]"></script><script src="@Assets["js/shell-panel.js"]"></script></text>;
+        : @<text><script src="@Assets["js/site-search.js"]"></script><script src="@Assets["js/shell-recents.js"]"></script><script src="@Assets["js/shell-panel.js"]"></script></text>;
 
     private ImportMapDefinition Modules => _modules ??= ImportMapDefinition.FromResourceCollection(new ResourceAssetCollection(
         Assets.Where(asset => !ComesWithItsPage.Any(start => asset.Url.StartsWith(start, StringComparison.Ordinal))).ToArray()));

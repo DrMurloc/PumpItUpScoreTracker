@@ -4045,6 +4045,9 @@
   <data name="Forget here" xml:space="preserve">
     <value>Esquecer aqui</value>
   </data>
+  <data name="Forget {0}" xml:space="preserve">
+    <value>Remover {0} das páginas recentes</value>
+  </data>
   <data name="Formula reverse-engineered by MR_WEQ · letter-grade ranges pinned by daryen." xml:space="preserve">
     <value>Fórmula decifrada por MR_WEQ · faixas de letras fixadas por daryen.</value>
   </data>
@@ -9148,8 +9151,17 @@
   <data name="Recent failures" xml:space="preserve">
     <value>Falhas recentes</value>
   </data>
+  <data name="Recent folders" xml:space="preserve">
+    <value>Pastas recentes</value>
+  </data>
   <data name="Recent imports" xml:space="preserve">
     <value>Importações recentes</value>
+  </data>
+  <data name="Recent pages" xml:space="preserve">
+    <value>Páginas recentes</value>
+  </data>
+  <data name="Recent pages: Clear" xml:space="preserve">
+    <value>Limpar</value>
   </data>
   <data name="Reconnecting…" xml:space="preserve">
     <value>Reconectando…</value>

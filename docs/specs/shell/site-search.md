@@ -7,13 +7,14 @@ prefix: SEARCH
 
 One box finds anything on the site: its pages, the folders of the tier lists, the songs and charts of the mix in view,
 communities and players. It stands in the app bar with the mix pill in it, and shows what it finds in the panel it
-shares with the menu (see NAV-025, NAV-026). Everything but the players is answered in the browser, on the keystroke.
-Visitors and signed-in players search alike; what differs is which players they may see, and which of a page's rows say
-"Sign in". On a screen narrower than 960 px the bottom nav's search sheet (see NAV-015) has a search of its own, which
-finds charts and players alone, as SEARCH-002, SEARCH-003 and SEARCH-008 to SEARCH-011 say. This spec also owns how the
-chart pickers on the site match and order charts (see SEARCH-006). Which charts a mix holds (see CATALOG-004), who may
-see a player (see VISIBLE-002), which board players a search finds (see OPLAYER-004), what the menu holds (see NAV-023)
-and the 404 page's "Find a chart", which opens the search (see PAGE-010), are stated elsewhere.
+shares with the menu (see NAV-025, NAV-026), and where the player was last before anything is typed (see RECENT-001).
+Everything but the players is answered in the browser, on the keystroke. Visitors and signed-in players search alike;
+what differs is which players they may see, and which of a page's rows say "Sign in". On a screen narrower than 960 px
+the bottom nav's search sheet (see NAV-015) has a search of its own, which finds charts and players alone, as
+SEARCH-002, SEARCH-003 and SEARCH-008 to SEARCH-011 say. This spec also owns how the chart pickers on the site match
+and order charts (see SEARCH-006). Which charts a mix holds (see CATALOG-004), who may see a player (see VISIBLE-002),
+which board players a search finds (see OPLAYER-004), what the menu holds (see NAV-023) and the 404 page's "Find a
+chart", which opens the search (see PAGE-010), are stated elsewhere.
 
 ## Requirements
 
@@ -199,9 +200,10 @@ down (see PAGE-003).
 - **THEN** the songs listed are Rise's
 
 ### Requirement: SEARCH-014 An empty box offers pages to start with
-While the box is empty, or holds only spaces, the panel MUST list under "Start here" the first six of the pages below
-that the mix in view has (see NAV-004), and then "Try a song, a player, or a level like D22", whose D22 is a button
-that types it. It MUST NOT list a chart or a player.
+While the box is empty, or holds only spaces, the panel MUST show the recent pages and folders (see RECENT-001,
+RECENT-002). With fewer than two recent pages it MUST also list, under "Start here", the first six of the pages below
+that the mix in view has (see NAV-004), less one that is a recent page already, and then "Try a song, a player, or a
+level like D22", whose D22 is a button that types it. It MUST NOT list a chart or a player.
 
 | Viewer | The pages, in order |
 |---|---|
@@ -209,9 +211,14 @@ that types it. It MUST NOT list a chart or a player.
 | a visitor who has not signed in | Tier Lists, Weekly Charts, Charts, the Official Rankings, PUMBILITY Calculator, the mix's importer |
 
 #### Scenario: a player on XX
-- **GIVEN** PlayerOne is signed in and viewing XX
+- **GIVEN** PlayerOne is signed in and viewing XX, and has opened no other page in this browser
 - **WHEN** they open the panel
 - **THEN** "Start here" lists Upload XX Scores, Tier Lists, Titles, Communities and Charts
+
+#### Scenario: two recent pages are enough
+- **GIVEN** PlayerOne's recent pages are Titles and Rivals
+- **WHEN** they open the panel on `/Charts`
+- **THEN** "Recent pages" lists both, and "Start here" is not shown
 
 ### Requirement: SEARCH-015 The answer first, then sections in a fixed order
 What is typed MUST be answered with the rows of the table, in this order, a section without rows leaving out its
@@ -433,8 +440,9 @@ box to the rows and then to the menu.
 | Key | Does |
 |---|---|
 | Down, Up | marks the next or the row before, going round at the ends |
-| Right, Left | on a song's row, marks its next ball or the one before, going round; Right first runs to the end of what is typed |
+| Right, Left | on a song's row and on the recent folders, marks the next ball or the one before, going round; Right first runs to the end of what is typed |
 | Enter | takes the marked row, or the marked ball |
+| Delete | takes a recent page out, as RECENT-009 says |
 | Escape | as NAV-025 says |
 
 #### Scenario: one chart of a song
@@ -451,6 +459,7 @@ browser's own way to open a new tab works on it.
 | a page | its address, as the menu does (see NAV-010) |
 | a page that says "Sign in" | `/Login`, which leads on to that page (see SIGNIN-008) |
 | a tier list folder | `/TierLists/{Single, Double or CoOp}/{level}` |
+| the recent folders | the folder whose ball is marked, or the first |
 | a song | the chart whose ball is marked, or the first ball shown, at its address on the mix in view (see CPAGE-001) |
 | a ball | that chart |
 | a community | its leaderboard, `/Community/Leaderboard?CommunityName={name}` |

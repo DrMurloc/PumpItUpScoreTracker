@@ -9,6 +9,9 @@
     const PAGES_WHEN_NOTHING_IS_FOUND = 4;
     const NONE = -1;
     const TIER_LISTS = 'tier-lists';
+    const FEWEST_RECENT_PAGES = 2;
+    const FOLDER = /^[sdc]\d+$/;
+    const FOLDER_ADDRESS = /^\/TierLists\/(Single|Double|CoOp)\/(\d+)\/?$/i;
     const HANGUL = /[ㄱ-힣ᄀ-ᇿ]/;
     const KEY_OF_AN_UNFINISHED_LETTER = 229;
 
@@ -20,6 +23,28 @@
     const say = (text, ...holes) => holes.reduce((said, hole, at) => said.replace(`{${at}}`, () => hole), text);
     const isUnfinished = event => event.isComposing || event.keyCode === KEY_OF_AN_UNFINISHED_LETTER;
     const leavesTheSite = address => !address.startsWith('/');
+
+    const recents = recentPages.of(facts.viewer);
+    const here = {};
+
+    function arriveAt(id) {
+        const kind = FOLDER.test(id) ? 'folders' : 'pages';
+        here[kind] = id;
+        recents.keep(kind, id);
+    }
+
+    function followTheFolders(step) {
+        const original = history[step];
+        history[step] = function (...how) {
+            original.apply(this, how);
+            const [, side, level] = FOLDER_ADDRESS.exec(location.pathname) ?? [];
+            if (side) arriveAt(`${side[0].toLowerCase()}${Number(level)}`);
+        };
+    }
+
+    const arrivedAt = piece('answers').dataset.here;
+    if (arrivedAt) arriveAt(arrivedAt.toLowerCase());
+    if (facts.hasFolders) for (const step of ['pushState', 'replaceState']) followTheFolders(step);
 
     function empty(name) {
         return document.querySelector(`template[data-empty="${name}"]`).content.firstElementChild.cloneNode(true);
@@ -64,6 +89,8 @@
         type: chart.shown === chart.code ? chart.type : null, level: chart.level, name: chart.shown.toUpperCase(), to: chart.to
     });
 
+    const idOf = row => row.kind === 'community' ? `community:${row.name}` : row.id;
+
     const draw = {
         mix(mix) {
             const here = encodeURIComponent(location.pathname + location.search);
@@ -103,7 +130,7 @@
         community(community) {
             const row = empty('community');
             fill(row, 'name', community.name);
-            row.dataset.id = `community:${community.name}`;
+            row.dataset.id = idOf(community);
             return leadTo(row, community.to);
         },
         person(person) {
@@ -118,6 +145,21 @@
                 name.style.setProperty('--flag', `url(${JSON.stringify(person.flag)})`);
             }
             return leadTo(row, person.to);
+        },
+        recentPage(id, page) {
+            const row = draw[page.kind](page);
+            const forget = empty('forget');
+            forget.setAttribute('aria-label', say(forget.getAttribute('aria-label'), page.name));
+            row.append(forget);
+            row.dataset.recent = id;
+            return row;
+        },
+        recentFolders(folders) {
+            const row = empty('balls');
+            part(row, 'balls').append(...folders.map(({ side, level, code, to }) =>
+                drawBall({ type: `folder-${side}`, level, name: code.toUpperCase(), to })));
+            row.dataset.wanted = 0;
+            return row;
         }
     };
 
@@ -137,9 +179,14 @@
         const pages = [...destinations.pages, ...facts.tournaments]
             .filter(page => !facts.leftOut.includes(page.id))
             .map(page => ({ ...page, to: addressOf(page) }));
-        return siteSearch.over({
+        const index = siteSearch.over({
             songs, destinations: { ...destinations, pages }, ownCommunities: facts.ownCommunities, levels: facts.levels
         });
+        const offered = {
+            pages: new Map([...index.pages, ...index.communities].map(row => [idOf(row).toLowerCase(), row])),
+            folders: new Map(index.folders.map(folder => [folder.code, folder]))
+        };
+        return { ...index, offered };
     }).catch(error => {
         reading = null;
         throw error;
@@ -151,9 +198,10 @@
         return answer.json();
     }
 
-    function searchIn({ box, answers, menu }) {
+    function searchIn({ box, answers, menu, mostRecent }) {
         const input = box.querySelector('input');
         const list = piece('list', answers);
+        const recent = piece('recent', answers);
         const found = piece('found', answers);
         const start = piece('start', answers);
         const nothing = piece('nothing', answers);
@@ -169,18 +217,22 @@
         let ball = NONE;
         let hasMoved = false;
         let isPreparing = false;
+        let isWaiting = false;
         let takesTheFirst = false;
         let drawings = 0;
 
         const text = () => input.value.trim();
         const ballsOf = row => [...row?.querySelectorAll('.sh-ball') ?? []];
+        const isOfFolders = row => 'folders' in row.dataset;
+        const linkOf = row => part(row, 'link') ?? ballsOf(row)[0];
 
-        function mark(at, atBall = NONE) {
+        function mark(at, atBall = NONE, isPointedAt = false) {
             marked = at;
             ball = atBall;
             rows.forEach((row, each) => {
                 const isMarked = each === at;
-                const wanted = Number(row.dataset.wanted ?? NONE);
+                const showsNone = isOfFolders(row) && (!isMarked || isPointedAt);
+                const wanted = showsNone ? NONE : Number(row.dataset.wanted ?? NONE);
                 const shown = isMarked && atBall !== NONE ? atBall : wanted;
                 row.setAttribute('aria-selected', String(isMarked));
                 row.tabIndex = isMarked ? 0 : -1;
@@ -212,9 +264,43 @@
             }
         }
 
-        function showStart(most) {
+        function showStart(most, without = []) {
             start.hidden = most === 0;
-            [...start.querySelectorAll('[role=option]')].forEach((row, at) => { row.hidden = at >= most; });
+            [...start.querySelectorAll('[role=option]')].forEach((row, at) => {
+                row.hidden = at >= most || without.includes(row.dataset.id);
+            });
+        }
+
+        function drawRecent(section, rows, hasClear) {
+            const drawn = empty(section);
+            if (hasClear) drawn.querySelector('h3').append(empty('clear'));
+            drawn.append(...rows);
+            return drawn;
+        }
+
+        function showWhereYouWere() {
+            const kept = recents.read();
+            const elsewhere = kind => kept[kind].filter(id => id !== here[kind]);
+            isWaiting = !index && isPreparing && ['pages', 'folders'].some(kind => elsewhere(kind).length > 0);
+            if (isWaiting) {
+                recent.append(empty('wait'));
+                showStart(0);
+                tryThis.hidden = true;
+                return;
+            }
+
+            const offered = kind => index ? elsewhere(kind).filter(id => index.offered[kind].has(id)).slice(0, mostRecent[kind]()) : [];
+            const pages = offered('pages');
+            const folders = offered('folders');
+            const isNewHere = pages.length < FEWEST_RECENT_PAGES;
+            if (pages.length > 0) {
+                recent.append(drawRecent('recent-pages', pages.map(id => draw.recentPage(id, index.offered.pages.get(id))), true));
+            }
+            if (folders.length > 0) {
+                recent.append(drawRecent('recent-folders', [draw.recentFolders(folders.map(code => index.offered.folders.get(code)))], pages.length === 0));
+            }
+            showStart(isNewHere ? Infinity : 0, pages);
+            tryThis.hidden = !isNewHere;
         }
 
         function drawSection({ kind, rows: found, all }, typed) {
@@ -238,13 +324,15 @@
             emptyTheBox.hidden = !input.value;
             tryThis.hidden = Boolean(typed);
             nothing.hidden = true;
+            recent.replaceChildren();
+            isWaiting = Boolean(typed) && !index && isPreparing;
             if (!typed) {
                 found.replaceChildren();
-                showStart(Infinity);
+                showWhereYouWere();
                 return 0;
             }
             if (!index) {
-                found.replaceChildren(...isPreparing ? [empty('wait')] : []);
+                found.replaceChildren(...isWaiting ? [empty('wait')] : []);
                 showStart(0);
                 return 0;
             }
@@ -275,7 +363,22 @@
         }
 
         function take(row = rows[marked]) {
-            (ball === NONE ? part(row, 'link') : ballsOf(row)[ball]).click();
+            (ball === NONE ? linkOf(row) : ballsOf(row)[ball]).click();
+        }
+
+        function forget(row) {
+            if (!row?.dataset.recent) return false;
+            const at = rows.indexOf(row);
+            recents.forget('pages', row.dataset.recent);
+            redraw(false);
+            mark(Math.min(at, rows.length - 1));
+            return true;
+        }
+
+        function forgetEverything() {
+            recents.clear();
+            redraw(false);
+            input.focus();
         }
 
         function lookForPeople() {
@@ -298,9 +401,10 @@
             index = files;
             isPreparing = false;
             takesTheFirst = false;
-            if (!text()) return;
+            if (!isWaiting) return;
             redraw(false);
-            if (takesOne && rows[marked]) take();
+            const hasTheFirst = text() || recent.hasChildNodes();
+            if (takesOne && hasTheFirst && rows[marked]) take();
         }
 
         function prepare() {
@@ -312,8 +416,8 @@
         function typed() {
             hasMoved = false;
             takesTheFirst = false;
-            lookForPeople();
             prepare();
+            lookForPeople();
             redraw(false);
         }
 
@@ -349,8 +453,9 @@
                 ArrowLeft: () => moveBall(-1),
                 Enter: () => {
                     if (rows[marked]) take();
-                    else takesTheFirst = isPreparing && Boolean(text());
-                }
+                    else takesTheFirst = isWaiting;
+                },
+                Delete: () => !input.value && forget(rows[marked])
             };
             if (!keys[event.key] || keys[event.key]() === false) return;
             event.preventDefault();
@@ -365,11 +470,13 @@
         answers.addEventListener('mousedown', event => event.preventDefault());
         answers.addEventListener('pointermove', event => {
             const row = event.pointerType === 'mouse' && event.target.closest('[role=option]');
-            if (row && row !== rows[marked]) mark(rows.indexOf(row));
+            if (row && row !== rows[marked]) mark(rows.indexOf(row), NONE, true);
         });
         answers.addEventListener('click', event => {
             const row = event.target.closest('[role=option]');
-            if (row && !event.target.closest('a')) part(row, 'link').click();
+            if (event.target.closest('[data-part=clear]')) forgetEverything();
+            else if (event.target.closest('[data-part=forget]')) forget(row);
+            else if (row && !event.target.closest('a')) linkOf(row).click();
         });
         emptyTheBox.addEventListener('click', () => {
             write('');
@@ -386,7 +493,11 @@
     const box = piece('box');
     const panel = piece('panel');
     const menuButton = piece('menu');
-    const search = searchIn({ box, answers: piece('answers'), menu: piece('pages') });
+    const isAtLeast = width => matchMedia(`(min-width: ${width}px)`).matches;
+    const search = searchIn({
+        box, answers: piece('answers'), menu: piece('pages'),
+        mostRecent: { pages: () => 5, folders: () => isAtLeast(1360) ? 7 : isAtLeast(1060) ? 6 : 5 }
+    });
 
     const isOnScreen = () => bar.getClientRects().length > 0;
     const isOpen = () => panel.matches(':popover-open');
