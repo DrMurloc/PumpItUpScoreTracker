@@ -67,7 +67,7 @@
     <DialogActions>
         <MudButton Variant="Variant.Text" OnClick="() => VisibleChanged.InvokeAsync(false)">@L["Close"]</MudButton>
         <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Download"
-                   Href="@ExportUrl" Target="_top" Disabled="_selectedCount == 0">@L["Download CSV"]</MudButton>
+                   Href="@ExportUrl" Target="_top" download Disabled="_selectedCount == 0">@L["Download CSV"]</MudButton>
     </DialogActions>
 </MudDialog>
 
