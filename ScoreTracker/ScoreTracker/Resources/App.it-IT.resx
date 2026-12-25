@@ -1715,6 +1715,18 @@
   <data name="both" xml:space="preserve">
     <value>entrambi</value>
   </data>
+  <data name="Bottom bar: Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Bottom bar: Sign in" xml:space="preserve">
+    <value>Accedi</value>
+  </data>
+  <data name="Bottom bar: Tiers" xml:space="preserve">
+    <value>Tier List</value>
+  </data>
+  <data name="Bottom bar: Weekly" xml:space="preserve">
+    <value>Settimana</value>
+  </data>
   <data name="Boundaries" xml:space="preserve">
     <value>Bordi</value>
   </data>

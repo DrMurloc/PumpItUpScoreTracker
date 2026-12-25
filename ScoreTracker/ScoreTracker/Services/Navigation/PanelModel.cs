@@ -8,6 +8,7 @@ public sealed record PanelModel(
     string ImportAddress,
     ILookup<DestinationGroup, PanelEntry> Menu,
     IReadOnlyList<SearchPage> Start,
+    IReadOnlyList<PanelEntry> Slots,
     PanelFacts Facts)
 {
     public string? Here { get; init; }

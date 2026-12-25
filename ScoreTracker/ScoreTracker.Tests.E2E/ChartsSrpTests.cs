@@ -158,11 +158,14 @@ public sealed class ChartsSrpTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
+    [InlineData(true, "Dark")]
+    [InlineData(false, "Dark")]
+    [InlineData(true, "Live")]
+    [InlineData(false, "Live")]
     [Trait("Verifies", "CHARTS-025")]
-    public async Task AReaderWhoGetsToThePlainListsEndGetsThePagerAndKeepsTheirPlace(bool beforeTheLivePageIsUp)
+    public async Task AReaderWhoGetsToThePlainListsEndGetsThePagerAndKeepsTheirPlace(bool beforeTheLivePageIsUp, string menuPanel)
     {
+        await _fixture.Seed.SeedToggleAsync("MenuPanel", menuPanel);
         for (var i = 0; i < 27; i++)
             await _fixture.Seed.SeedPhoenixChartAsync($"Filler {i:00}", 15, "Single");
         var hold = new TaskCompletionSource();
@@ -210,7 +213,7 @@ public sealed class ChartsSrpTests : IAsyncLifetime
         return _page.EvaluateAsync<string[]>("""
             () => {
                 window.scrollTo(0, document.documentElement.scrollHeight);
-                const bar = document.querySelector('.shell-appbar').getBoundingClientRect().bottom;
+                const bar = document.querySelector('.shell-appbar, [data-panel=bar]').getBoundingClientRect().bottom;
                 const row = [...document.querySelectorAll('.srp-plain-chart')]
                     .find(r => r.getBoundingClientRect().top >= bar);
                 return [row.querySelector('a').getAttribute('href'), String(row.getBoundingClientRect().top)];

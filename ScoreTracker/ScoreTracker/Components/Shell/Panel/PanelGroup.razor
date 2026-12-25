@@ -10,10 +10,12 @@
             {
                 <h4>@(part.Key ? L["Leaderboards: Official"] : L["PIU Scores"])</h4>
             }
-            @foreach (var entry in part)
-            {
-                <PanelLink Entry="entry" />
-            }
+            <div class="sh-entries">
+                @foreach (var entry in part)
+                {
+                    <PanelLink Entry="entry" HasIcon="HasIcons" />
+                }
+            </div>
         }
     </section>
 }
@@ -24,4 +26,6 @@
     [Parameter] [EditorRequired] public IEnumerable<PanelEntry> Entries { get; set; } = null!;
 
     [Parameter] public bool InParts { get; set; }
+
+    [Parameter] public bool HasIcons { get; set; }
 }

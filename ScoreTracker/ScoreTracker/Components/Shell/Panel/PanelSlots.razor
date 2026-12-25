@@ -1,0 +1,13 @@
+@namespace ScoreTracker.Web.Components
+
+<nav class="piu-page sh-slots" data-panel="slots" data-mix="@Palettes.SlugFor(Model.Shell.ThemeMix)">
+    @foreach (var slot in Model.Slots)
+    {
+        <a href="@slot.To" aria-current="@(slot.IsHere ? "page" : null)" data-panel="slot"><PanelIcon Drawing="@slot.Icon" /><span>@slot.Name</span></a>
+    }
+    <button type="button" popovertarget="@PanelSheet.Id" aria-haspopup="dialog" aria-expanded="false" data-panel="open"><PanelIcon Drawing="@Icons.Material.Filled.Menu" /><span>@L["Menu"]</span></button>
+</nav>
+
+@code {
+    [Parameter] [EditorRequired] public PanelModel Model { get; set; } = null!;
+}

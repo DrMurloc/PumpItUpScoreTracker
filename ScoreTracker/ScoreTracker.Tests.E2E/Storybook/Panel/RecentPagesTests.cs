@@ -14,11 +14,7 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
     private static readonly string[] SixPages = ["pumbility", "community:canada", "weekly-charts", "titles", "my-sessions", "rivals"];
     private static readonly string[] EightFolders = ["d22", "s22", "d23", "s20", "d21", "s23", "d20", "c3"];
 
-    private ILocator RecentPages => Page.GetByRole(AriaRole.Group, new PageGetByRoleOptions { Name = "Recent pages" }).GetByRole(AriaRole.Option);
-
-    private ILocator RecentFolders => Page.GetByRole(AriaRole.Group, new PageGetByRoleOptions { Name = "Recent folders" }).GetByRole(AriaRole.Option);
-
-    private ILocator Start => Page.Locator("[data-panel=start]");
+    private ILocator Start => Panel.Locator("[data-panel=start]");
 
     private ILocator Clear => Panel.Locator("[data-part=clear]");
 

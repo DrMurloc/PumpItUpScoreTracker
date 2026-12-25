@@ -1715,6 +1715,18 @@
   <data name="both" xml:space="preserve">
     <value>両方</value>
   </data>
+  <data name="Bottom bar: Home" xml:space="preserve">
+    <value>ホーム</value>
+  </data>
+  <data name="Bottom bar: Sign in" xml:space="preserve">
+    <value>ログイン</value>
+  </data>
+  <data name="Bottom bar: Tiers" xml:space="preserve">
+    <value>ティア</value>
+  </data>
+  <data name="Bottom bar: Weekly" xml:space="preserve">
+    <value>週間譜面</value>
+  </data>
   <data name="Boundaries" xml:space="preserve">
     <value>枠線</value>
   </data>

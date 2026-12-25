@@ -1715,6 +1715,18 @@
   <data name="both" xml:space="preserve">
     <value>both</value>
   </data>
+  <data name="Bottom bar: Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Bottom bar: Sign in" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Bottom bar: Tiers" xml:space="preserve">
+    <value>Tiers</value>
+  </data>
+  <data name="Bottom bar: Weekly" xml:space="preserve">
+    <value>Weekly</value>
+  </data>
   <data name="Boundaries" xml:space="preserve">
     <value>Boundaries</value>
   </data>
