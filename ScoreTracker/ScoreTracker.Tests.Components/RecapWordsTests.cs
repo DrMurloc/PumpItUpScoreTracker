@@ -119,6 +119,13 @@ public sealed class RecapWordsTests : RecapTestBase
 
     [Fact]
     [Trait("Verifies", "DECK-017")]
+    public void AGapInsideAKoreanTitleIsNoWiderThanOneBetweenItsWords()
+    {
+        Assert.Equal(TitleFace.WidthOf("코옵") + 22 + TitleFace.WidthOf("7") + TitleFace.WidthOf("개"), TitleFace.WidthOf("코옵\u00a07개"), 3);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-017")]
     public void TheLongestSongMayBreakInItsMiddle()
     {
         var song = ChartOf("Pneumonoultramicroscopicsilicovolcanoconiosis ft. Kagamine Len/GUMI", ChartType.Single, 16);
