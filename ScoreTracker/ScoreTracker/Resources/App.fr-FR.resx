@@ -3436,6 +3436,9 @@
   <data name="Every chart in {0}, the folders your peers build their PUMBILITY from, with the ones fewest of them keep first. These are likely to be the hardest charts to score in your level range. A folder counts when at least half your peers keep a chart from it." xml:space="preserve">
     <value>Chaque chart de {0}, les dossiers dont tes pairs tirent leur PUMBILITY, en commençant par ceux que le moins d'entre eux gardent. Ce sont sans doute les charts les plus durs à scorer dans ta tranche de niveaux. Un dossier compte quand au moins la moitié de tes pairs y gardent un chart.</value>
   </data>
+  <data name="Every chart on {0}: {1} songs and {2} charts. Search by song, artist, step artist, level, BPM or skill." xml:space="preserve">
+    <value>Tous les charts de {0} : {1} chansons et {2} charts. Recherchez par chanson, artiste, step artist, niveau, BPM ou compétence.</value>
+  </data>
   <data name="Every chart passed" xml:space="preserve">
     <value>Tous les charts passés</value>
   </data>
@@ -10846,6 +10849,9 @@
   </data>
   <data name="song length ÷ 2:00" xml:space="preserve">
     <value>durée de la chanson ÷ 2:00</value>
+  </data>
+  <data name="Song List and Charts — {0}" xml:space="preserve">
+    <value>Liste des chansons et des charts — {0}</value>
   </data>
   <data name="Song Name" xml:space="preserve">
     <value>Nom de la chanson</value>

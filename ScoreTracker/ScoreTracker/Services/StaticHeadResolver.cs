@@ -66,8 +66,10 @@ public sealed class StaticHeadResolver
             return await ResolveMixChanges(pair, currentMix, cancellationToken);
 
         if (!path.StartsWithSegments("/Charts", out var rest)) return null;
-        var segments = rest.Value?.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
-        if (segments is not { Length: 3 }) return null;
+        var segments = rest.Value?.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries)
+                       ?? Array.Empty<string>();
+        if (segments.Length == 0) return await ResolveChartList(currentMix, cancellationToken);
+        if (segments.Length != 3) return null;
 
         var resolution = await _charts.ResolveHistorical(segments[0], segments[1], segments[2],
             ChartUrlResolver.DefaultMix, cancellationToken);
@@ -128,6 +130,17 @@ public sealed class StaticHeadResolver
         if (previous.Level == history.Levels[index].Level) return null;
 
         return $"Rerated from {chart.Type.GetShortHand()}{previous.Level} in {previous.Mix.GetName()}.";
+    }
+
+    private async Task<StaticHeadModel> ResolveChartList(MixEnum mix, CancellationToken cancellationToken)
+    {
+        var charts = (await _mediator.Send(new GetChartsQuery(mix), cancellationToken)).ToArray();
+        var songs = charts.Select(c => c.Song.Name).Distinct().Count();
+        return new StaticHeadModel(ChartListText.Title(_localizer, mix),
+            _localizer[
+                "Every chart on {0}: {1} songs and {2} charts. Search by song, artist, step artist, level, BPM or skill.",
+                mix.GetName(), songs.ToString("N0"), charts.Length.ToString("N0")],
+            null, "https://piuscores.arroweclip.se/Charts");
     }
 
     private async Task<StaticHeadModel?> ResolveTierLists(PathString rest, MixEnum mix,

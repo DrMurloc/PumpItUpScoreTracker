@@ -308,6 +308,44 @@ public sealed class StaticHeadResolverTests
         Assert.DoesNotContain("Rerated", head.Description);
     }
 
+    [Theory]
+    [InlineData("/Charts")]
+    [InlineData("/charts/")]
+    [Trait("Verifies", "SEO-018")]
+    [Trait("Verifies", "SEO-003")]
+    public async Task TheChartListsHeadCountsTheMixsSongsOnceInAnyLetterCaseAndItsCharts(string path)
+    {
+        EmptyCatalogs();
+        Catalog(MixEnum.Phoenix2, Enumerable.Range(0, 1230).Select(i => Named($"Song {i % 408}"))
+            .Append(Named("Can-can ~Orpheus in the Party Mix~")).Append(Named("Can-Can ~Orpheus in The Party Mix~"))
+            .Append(Named("Allegro Con Fuoco")).Append(Named("Allegro Con Fuoco")).ToArray());
+
+        var head = await Resolve(MixEnum.Phoenix2, path);
+
+        Assert.Equal(new StaticHeadModel("Song List and Charts — Phoenix 2",
+            "Every chart on Phoenix 2: 410 songs and 1,234 charts. Search by song, artist, step artist, level, BPM or skill.",
+            null, "https://piuscores.arroweclip.se/Charts"), head);
+        _mediator.Verify(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    private static Chart Named(string song)
+    {
+        return ChartSlugsTests.BuildChart(Guid.NewGuid(), song, MixEnum.Phoenix2, 20, ChartType.Single);
+    }
+
+    [Theory]
+    [InlineData("/Charts/phoenix-2")]
+    [InlineData("/Charts/phoenix-2/iolite-sky")]
+    [InlineData("/Charts/phoenix-2/iolite-sky/d21/more")]
+    [Trait("Verifies", "SEO-004")]
+    public async Task APathUnderTheChartListThatIsNoChartPageHasNoHeadOfItsOwn(string path)
+    {
+        EmptyCatalogs();
+        Catalog(MixEnum.Phoenix2, Chart(_chartId, MixEnum.Phoenix2, 21));
+
+        Assert.Null(await Resolve(MixEnum.Phoenix2, path));
+    }
+
     private async Task<string> DescriptionOfPopTheTrack(Bpm? bpm, int? notes, params ChartVerdictFacet[] facets)
     {
         EmptyCatalogs();
