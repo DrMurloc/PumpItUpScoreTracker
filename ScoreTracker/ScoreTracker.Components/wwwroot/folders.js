@@ -5,7 +5,7 @@
   const cellOf = (picker, code) => picker.querySelector(`.lv[data-folder="${CSS.escape(code)}"]`), free = (picker, type) => all(`.levels[data-type=${type}] > .lv`, picker).filter(cell => !isOff(cell));
   const nearest = (cells, far) => [...cells].sort((a, b) => Math.abs(far(a)) - Math.abs(far(b)))[0];
   const beside = (picker, code, by) => code === 'all' ? null : free(picker, typeOf(code)).filter(cell => (levelOf(cell.dataset.folder) - levelOf(code)) * by > 0).at(by > 0 ? 0 : -1) ?? null;
-  const write = (el, words) => { if (el.firstChild?.nodeType !== Node.TEXT_NODE) el.insertBefore(document.createTextNode(''), el.firstChild); el.firstChild.data = words; };
+  const write = (el, words) => { if (el.firstChild?.nodeType !== Node.TEXT_NODE) el.prepend(''); el.firstChild.nodeValue = words; };
 
   const show = (picker, code, by = 0) => {
     const cell = cellOf(picker, code), what = picker.querySelector('.what'), picture = what.querySelector('img'), instead = what.querySelector('[data-instead]');
