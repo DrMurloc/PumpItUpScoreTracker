@@ -263,7 +263,7 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
     {
         _recaps.Setup(r => r.SaveMorning(It.IsAny<Morning>(), It.IsAny<CancellationToken>())).ThrowsAsync(new TimeoutException());
 
-        await Assert.ThrowsAsync<TimeoutException>(WorkEverybodyOut);
+        await WorkEverybodyOut();
         Assert.Equal((2, 2), (_saved.Count, _shared!.Players));
 
         await Import(PlayerOne, new PlayBuilder().On(_chart).At(Played.AddDays(9)));
@@ -303,7 +303,7 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
         await Save(0);
         await LetTheTimePass();
         ItIs(Evening.AddMinutes(20));
-        await Assert.ThrowsAsync<TimeoutException>(WorkEverybodyOut);
+        await WorkEverybodyOut();
 
         await Save(20 * 60 + 3_500);
         await LetTheTimePass();
@@ -351,14 +351,16 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
         Assert.Equal(Evening.AddSeconds(75), _saved[PlayerOne].At);
     }
 
-    [Fact]
+    [Theory]
     [Trait("Verifies", "DECK-006")]
     [Trait("Verifies", "DECK-021")]
-    public async Task AnImportWhileTheDailyRunReadsShowsAtOnceAndIsComparedWithThatRunWhenItsDone()
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AnImportWhileTheDailyRunReadsOrComparesShowsAtOnceAndIsComparedWithThatRunWhenItsDone(bool isStillReading)
     {
         await WorkEverybodyOut();
         GivenAPass(Newcomer);
-        var reading = TheNextRunReadsUntilItsTold();
+        var reading = isStillReading ? TheNextRunReadsUntilItsTold() : TheNextRunComparesUntilItsTold();
         ItIs(Evening);
         var run = WorkEverybodyOut();
 

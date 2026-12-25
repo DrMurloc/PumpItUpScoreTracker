@@ -3,10 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using Moq;
 using ScoreTracker.Domain.Models.Titles.Phoenix2;
 using ScoreTracker.Domain.Records;
+using ScoreTracker.Recaps.Application;
 using ScoreTracker.Recaps.Contracts;
+using ScoreTracker.Recaps.Contracts.Messages;
 using ScoreTracker.Recaps.Domain;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -191,9 +194,55 @@ public sealed class RebuildRecapsTests : RecapSagaTestBase
 
         await WorkEverybodyOut();
 
-        Assert.Equal(2, calls);
+        Assert.Equal(5, calls);
         _recaps.Verify(r => r.SaveShared("2026", December, It.IsAny<RecapShared>(), It.IsAny<CancellationToken>()),
             Times.Once);
+    }
+
+    private async Task<IReadOnlyList<(LogLevel Level, string Said)>> WhatARunLogs()
+    {
+        var log = new Mock<ILogger<RecapSaga>>();
+        await AfterAStart(log.Object).Consume(Message(new RebuildRecapsCommand()));
+        return log.Invocations.Where(call => call.Method.Name == nameof(ILogger.Log))
+            .Select(call => ((LogLevel)call.Arguments[0], call.Arguments[2].ToString()!)).ToArray();
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-005")]
+    public async Task ARunSaysThatItStartedAndThenHowManyItWorkedOutInWhatTime()
+    {
+        _scores.Setup(s => s.GetRecords(null, It.IsAny<CancellationToken>())).Returns(() =>
+        {
+            _clock.SetupGet(c => c.Now).Returns(December.AddMinutes(12));
+            return Streamed(_records);
+        });
+
+        Assert.Equal(new[]
+        {
+            (LogLevel.Information, "Working out the 2026 recaps started"),
+            (LogLevel.Information, "Worked out the 2026 recaps of 2 of 2 players in 00:12:00")
+        }, await WhatARunLogs());
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-005")]
+    public async Task ARunThatFailsLeavesEveryRecapAsItWasAndTheNextOneStartsFromTheBeginning()
+    {
+        _scores.Setup(s => s.GetRecords(null, It.IsAny<CancellationToken>()))
+            .Returns(() => Streamed(_records, Task.FromException(new TimeoutException())));
+
+        Assert.Equal((LogLevel.Error, "Working out the 2026 recaps failed"), (await WhatARunLogs()).Last());
+
+        _recaps.Verify(r => r.Save(It.IsAny<string>(), It.IsAny<DateTimeOffset>(),
+            It.IsAny<IReadOnlyCollection<Recap>>(), It.IsAny<CancellationToken>()), Times.Never);
+        _recaps.Verify(r => r.DeleteAllBut(It.IsAny<string>(), It.IsAny<DateTimeOffset>(),
+            It.IsAny<IReadOnlySet<Guid>>(), It.IsAny<CancellationToken>()), Times.Never);
+        _recaps.Verify(r => r.SaveShared(It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<RecapShared>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+
+        _scores.Setup(s => s.GetRecords(null, It.IsAny<CancellationToken>())).Returns(() => Streamed(_records));
+        await WorkEverybodyOut();
+        Assert.Equal(new[] { PlayerOne, PlayerTwo }.ToHashSet(), _saved.Keys.ToHashSet());
     }
 
     [Fact]

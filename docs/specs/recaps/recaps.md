@@ -92,18 +92,27 @@ player SHALL have one, and each player MUST have at most one of each recap, whic
 Where recurring jobs are not parked (`PreventRecurringJobs`), `rebuild-recaps` MUST run every day at 11:45 UTC, after
 the day's account purge (see PURGE-002), and MUST work out again, from everything stored, the recap of every player
 DECK-004 names, for every recap that isn't final. A player it no longer names MUST lose theirs. The first run after a
-release that changes a recap's rules MUST choose every type and kind of year anew (see Y26TYPE-008, Y26TYPE-018).
+release that changes a recap's rules MUST choose every type and kind of year anew (see Y26TYPE-008, Y26TYPE-018). The
+run MUST read and write a little at a time and rest after each piece as long as the piece took, so that other work gets
+through. One that fails or that a restart cuts off MUST leave every recap it hasn't saved as it was, and the next one
+MUST start from the beginning.
 
 #### Scenario: a corrected level
 - **GIVEN** a chart PlayerSeven passed has had its level corrected from 21 to 22, and PlayerSeven has played nothing since
 - **WHEN** `rebuild-recaps` runs
 - **THEN** their recap counts that pass at level 22
 
+#### Scenario: a restart in the middle of a run
+- **GIVEN** `rebuild-recaps` has read scores since 11:45 UTC and hasn't saved a recap yet
+- **WHEN** the site restarts at 11:52
+- **THEN** every recap reads as it did before the run
+- **AND** the next day's run works everybody out again
+
 ### Requirement: DECK-006 One run at a time, and never an older recap over a newer one
 Everybody's recaps MUST be worked out one run at a time: while one works, the next MUST wait until it's done. A
-player's own recap (see DECK-021) MUST NOT wait for a run that is still reading scores: it's compared with what the run
-before found, and MUST be worked out once more when that run is done. A run MUST NOT save a player's recap over one
-that was worked out from newer scores.
+player's own recap (see DECK-021) MUST NOT wait for a run: until that run has compared everybody, theirs is compared
+with what the run before found, and it MUST be worked out once more when the run is done. A run MUST NOT save a
+player's recap over one that was worked out from newer scores.
 
 #### Scenario: an import during the daily run
 - **GIVEN** `rebuild-recaps` began at 11:45 UTC and reads everybody's scores until 12:00, and PlayerEight's import saves three new passes at 11:46

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MassTransit;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ScoreTracker.Domain.Events;
@@ -98,11 +99,11 @@ public abstract class RecapSagaTestBase
         GivenAPass(PlayerTwo);
     }
 
-    private protected RecapSaga AfterAStart()
+    private protected RecapSaga AfterAStart(ILogger<RecapSaga>? log = null)
     {
         return new RecapSaga(Reader(), new RecapMaker(NullLogger<RecapMaker>.Instance), _recaps.Object, _gate,
             new RecapRuns(_clock.Object), new KeptMornings(_recaps.Object), _busyPlayers, _purged, _scheduler.Object,
-            _clock.Object, NullLogger<RecapSaga>.Instance);
+            _clock.Object, log ?? NullLogger<RecapSaga>.Instance);
     }
 
     private protected EverybodyReader Reader()
@@ -182,6 +183,17 @@ public abstract class RecapSagaTestBase
         var reading = new TaskCompletionSource();
         _scores.Setup(s => s.GetRecords(null, It.IsAny<CancellationToken>())).Returns(() => Streamed(_records, reading.Task));
         return reading;
+    }
+
+    protected TaskCompletionSource TheNextRunComparesUntilItsTold()
+    {
+        var comparing = new TaskCompletionSource();
+        _recaps.Setup(r => r.GetSummaries("2026", null, It.IsAny<CancellationToken>())).Returns(async () =>
+        {
+            await comparing.Task;
+            return _saved.ToDictionary(saved => saved.Key, saved => saved.Value.Recap.Summary);
+        });
+        return comparing;
     }
 
     protected Task Delete(bool bestScores = true, bool playHistory = false, MixEnum mix = MixEnum.Phoenix2)

@@ -25,15 +25,22 @@ internal sealed class RecapSaga(
         IConsumer<RecapSaga.WorkOutOnceQuietCommand>,
         IConsumer<PlayerScoreDataDeletedEvent>
 {
-    private const int RecapsSavedTogether = 100;
+    private const int RecapsSavedTogether = 25;
 
     public sealed record WorkOutOnceQuietCommand(Guid UserId);
 
     public async Task Consume(ConsumeContext<RebuildRecapsCommand> context)
     {
         foreach (var edition in RecapEditions.All)
-            if (edition.IsFinalAt(dateTime.Now)) await mornings.Forget(edition, context.CancellationToken);
-            else await WorkEverybodyOut(edition, context.CancellationToken);
+            try
+            {
+                if (edition.IsFinalAt(dateTime.Now)) await mornings.Forget(edition, context.CancellationToken);
+                else await WorkEverybodyOut(edition, context.CancellationToken);
+            }
+            catch (Exception ex) when (!context.CancellationToken.IsCancellationRequested)
+            {
+                logger.LogError(ex, "Working out the {Edition} recaps failed", edition.Key);
+            }
     }
 
     public async Task Consume(ConsumeContext<WorkOutOnceQuietCommand> context)
@@ -69,36 +76,56 @@ internal sealed class RecapSaga(
     {
         using var run = await runs.Start(cancellationToken);
         var readAt = dateTime.Now;
+        logger.LogInformation("Working out the {Edition} recaps started", edition.Key);
         var everybody = await reader.Read(edition, cancellationToken);
-        var morning = await WorkOutAndSave(everybody, readAt, cancellationToken);
-        await recaps.SaveMorning(morning, cancellationToken);
-    }
-
-    private async Task<Morning> WorkOutAndSave(Everybody everybody, DateTimeOffset readAt, CancellationToken cancellationToken)
-    {
-        using var turn = await gate.Enter(cancellationToken);
-        var edition = everybody.Edition;
         everybody = everybody with { Players = everybody.Players.Where(player => !purged.Contains(player.Id)).ToArray() };
         var players = everybody.Players.Select(player => player.Id).ToHashSet();
-        var meanwhile = runs.WhoHadATurnMeanwhile();
         var before = await recaps.GetSummaries(edition.Key, null, cancellationToken);
         var (morning, workedOut) = maker.Make(everybody, before, readAt);
         mornings.Keep(morning);
         var saved = 0;
-        foreach (var together in workedOut.Where(recap => !meanwhile.Contains(recap.UserId)).Chunk(RecapsSavedTogether))
-            saved += await Save(edition, readAt, together, cancellationToken);
+        foreach (var together in workedOut.Chunk(RecapsSavedTogether))
+            saved += await SaveWhoHadNoTurnMeanwhile(edition, readAt, together, cancellationToken);
 
         await recaps.DeleteAllBut(edition.Key, readAt, players, cancellationToken);
         await recaps.SaveShared(edition.Key, readAt, morning.InEveryDeck(), cancellationToken);
-        logger.LogInformation("Worked out the {Edition} recaps of {Saved} of {Total} players", edition.Key, saved,
-            players.Count);
-        if (!edition.IsFinalAt(dateTime.Now))
-            foreach (var userId in meanwhile) await WorkOut(userId, morning, cancellationToken);
-
-        return morning;
+        saved += await WorkOutWhoHadATurnMeanwhile(morning, cancellationToken);
+        logger.LogInformation("Worked out the {Edition} recaps of {Saved} of {Total} players in {Elapsed}", edition.Key,
+            saved, players.Count, dateTime.Now - readAt);
+        await Save(morning, cancellationToken);
     }
 
-    private async Task WorkOut(Guid userId, Morning morning, CancellationToken cancellationToken)
+    private async Task<int> SaveWhoHadNoTurnMeanwhile(RecapEdition edition, DateTimeOffset readAt,
+        IReadOnlyCollection<Recap> workedOut, CancellationToken cancellationToken)
+    {
+        using var turn = await gate.Enter(cancellationToken);
+        var meanwhile = runs.WhoHadATurnMeanwhile();
+        var theirs = workedOut.Where(recap => !meanwhile.Contains(recap.UserId) && !purged.Contains(recap.UserId)).ToArray();
+        try
+        {
+            await recaps.Save(edition.Key, readAt, theirs, cancellationToken);
+            return theirs.Length;
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogError(ex, "Saving {Recaps} recaps of {Edition} failed", theirs.Length, edition.Key);
+            return 0;
+        }
+    }
+
+    private async Task<int> WorkOutWhoHadATurnMeanwhile(Morning morning, CancellationToken cancellationToken)
+    {
+        var saved = 0;
+        foreach (var userId in runs.WhoHadATurnMeanwhile())
+        {
+            using var turn = await gate.Enter(cancellationToken);
+            if (!morning.Edition.IsFinalAt(dateTime.Now) && await WorkOut(userId, morning, cancellationToken)) saved++;
+        }
+
+        return saved;
+    }
+
+    private async Task<bool> WorkOut(Guid userId, Morning morning, CancellationToken cancellationToken)
     {
         var (edition, readAt) = (morning.Edition.Key, dateTime.Now);
         try
@@ -106,35 +133,34 @@ internal sealed class RecapSaga(
             if (await reader.ReadOne(userId, morning, cancellationToken) is not { } player)
             {
                 await recaps.Delete(edition, userId, cancellationToken);
-                return;
+                return false;
             }
 
-            if (player.FirstSeen == null) return;
+            if (player.FirstSeen == null) return false;
 
             var before = await recaps.GetSummaries(edition, new[] { userId }, cancellationToken);
-            if (maker.MakeOne(player, before.GetValueOrDefault(userId), morning) is not { } recap) return;
+            if (maker.MakeOne(player, before.GetValueOrDefault(userId), morning) is not { } recap) return false;
 
             await recaps.Save(edition, readAt, new[] { recap }, cancellationToken);
             logger.LogInformation("Worked out the {Edition} recap of {UserId} in {Elapsed}", edition, userId, dateTime.Now - readAt);
+            return true;
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
             logger.LogError(ex, "Working out the {Edition} recap of {UserId} alone failed", edition, userId);
+            return false;
         }
     }
 
-    private async Task<int> Save(RecapEdition edition, DateTimeOffset readAt, IReadOnlyCollection<Recap> workedOut,
-        CancellationToken cancellationToken)
+    private async Task Save(Morning morning, CancellationToken cancellationToken)
     {
         try
         {
-            await recaps.Save(edition.Key, readAt, workedOut, cancellationToken);
-            return workedOut.Count;
+            await recaps.SaveMorning(morning, cancellationToken);
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
-            logger.LogError(ex, "Saving {Recaps} recaps of {Edition} failed", workedOut.Count, edition.Key);
-            return 0;
+            logger.LogError(ex, "Saving what the {Edition} recaps are compared with failed", morning.Edition.Key);
         }
     }
 }
