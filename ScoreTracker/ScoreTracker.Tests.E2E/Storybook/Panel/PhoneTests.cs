@@ -67,6 +67,8 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         var devTools = await Page.Context.NewCDPSessionAsync(Page);
         await TouchAsync("touchStart", 420);
         for (var y = 400; y >= 200; y -= 20) await TouchAsync("touchMove", y);
+        await Page.WaitForTimeoutAsync(200);
+        await TouchAsync("touchMove", 200);
         await TouchAsync("touchEnd");
 
         Task TouchAsync(string type, params int[] at)
@@ -85,6 +87,7 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
 
     private async Task<LocatorBoundingBoxResult> BoxOfAsync(ILocator what)
     {
+        await Page.EvaluateAsync("Promise.all([...document.querySelectorAll('[data-panel=sheet], [data-panel=slots]')].flatMap(each => each.getAnimations()).map(moving => moving.finished))");
         return (await what.BoundingBoxAsync())!;
     }
 

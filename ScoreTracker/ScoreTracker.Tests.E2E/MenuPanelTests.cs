@@ -71,7 +71,7 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
         Assert.All(new[] { "data-panel=\"menu\"", "data-entry=\"rivals\"", "data-panel=\"sheet\"", "data-panel=\"slots\"" },
             piece => Assert.Contains(piece, html));
         Assert.All(OnlyOfTodaysShell, piece => Assert.DoesNotContain(piece, html));
-        var scripts = new[] { "src=\"js/shell-panel.", "overlays.", "_framework/blazor.web", "src=\"js/reconnect." }
+        var scripts = new[] { "src=\"js/shell-panel.", "src=\"_content/ScoreTracker.Components/overlays.", "src=\"_framework/blazor.web", "src=\"js/reconnect." }
             .Select(script => html.IndexOf(script, StringComparison.Ordinal)).ToArray();
         Assert.Equal(scripts.Order(), scripts);
     }
