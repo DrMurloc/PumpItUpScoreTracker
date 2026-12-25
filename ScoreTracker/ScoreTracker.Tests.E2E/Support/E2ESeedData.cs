@@ -238,6 +238,13 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
+    public async Task SeedRecapSummaryAsync(Guid userId, string summary, CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE [scores].[Recap] SET [Summary] = {summary} WHERE [Edition] = {"2026"} AND [UserId] = {userId}", cancellationToken);
+    }
+
     public async Task SeedWhatRecapsShareAsync(string shared, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
