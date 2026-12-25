@@ -289,10 +289,10 @@ stages:
           tests: 'DisplayName!~Safari&FullyQualifiedName!~Storybook.Lab&FullyQualifiedName!~Storybook.Panel&(DisplayName!~1280|(FullyQualifiedName!~EveryPageTests&FullyQualifiedName!~LostPicturesTests))'
         Safari_lab_and_menu:
           browser: 'webkit'
-          tests: 'DisplayName~Safari&(FullyQualifiedName~Storybook.Lab|FullyQualifiedName~Storybook.Panel)'
+          tests: 'DisplayName~Safari&(FullyQualifiedName~Storybook.Lab|FullyQualifiedName~Storybook.Panel|FullyQualifiedName~BrokenPageTests)'
         Safari_rest:
           browser: 'webkit'
-          tests: 'DisplayName~Safari&FullyQualifiedName!~Storybook.Lab&FullyQualifiedName!~Storybook.Panel'
+          tests: 'DisplayName~Safari&FullyQualifiedName!~Storybook.Lab&FullyQualifiedName!~Storybook.Panel&FullyQualifiedName!~BrokenPageTests'
     pool:
       vmImage: 'ubuntu-latest'
     steps:
