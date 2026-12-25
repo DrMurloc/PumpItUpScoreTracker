@@ -148,6 +148,129 @@ public sealed class ChartsPageTests : ComponentTestBase
         cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".srp-card")));
     }
 
+    [Fact]
+    [Trait("Verifies", "CHARTS-002")]
+    public async Task BackAndForwardShowTheSearchOfTheAddressInOneSearchAndAddNoStep()
+    {
+        AnswerWithThePageNumber();
+        var cut = RenderComponent<Charts>();
+        await PressPage(cut, 2);
+        await PressPage(cut, 3);
+        ShowsPage(cut, 3);
+        var steps = Steps();
+        var searches = Searches();
+
+        Step("/Charts?Page=2");
+        ShowsPage(cut, 2);
+        Step("/Charts");
+        ShowsPage(cut, 1);
+        Step("/Charts?Page=2");
+        ShowsPage(cut, 2);
+        Assert.Equal(steps, Steps());
+        Assert.Equal(searches + 3, Searches());
+
+        await PressPage(cut, 4);
+        ShowsPage(cut, 4);
+        Step("/Charts?Page=2");
+        ShowsPage(cut, 2);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTS-002")]
+    [Trait("Verifies", "CHARTS-004")]
+    public async Task AStepSetsTheFiltersTheSortTheChipsAndTheDrawer()
+    {
+        var cut = RenderComponent<Charts>();
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".srp-card").Count));
+        await cut.Find("button[aria-label=Filters]").ClickAsync(new MouseEventArgs());
+
+        Step("/Charts?Song=bee&LevelMin=20&LevelMax=22&Type=Double&SongType=Remix&Sort=Name&Dir=desc");
+
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Equal(("bee", 20, 22, ChartSearchSort.Name, true), (_lastQuery!.SongNameContains, _lastQuery.LevelMin,
+                _lastQuery.LevelMax, _lastQuery.Sort, _lastQuery.SortDescending));
+            Assert.Equal(new[] { "⇅ Name ↓", "Song Name: “bee”", "Level 20–22", "Double", "Remix" }, Chips(cut));
+            Assert.Equal("bee", cut.FindAll(".srp-drawer input")[0].GetAttribute("value"));
+            Assert.Equal(new[] { "Double", "Remix" },
+                cut.FindAll(".srp-facet-chip-on").Select(c => c.TextContent.Trim()));
+        });
+
+        Step("/Charts");
+
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Equal(new SearchChartsQuery { Mix = MixEnum.Phoenix },
+                _lastQuery! with { UserId = null, IncludeFacetCounts = false });
+            Assert.Empty(Chips(cut));
+            Assert.Equal(string.Empty, cut.FindAll(".srp-drawer input")[0].GetAttribute("value") ?? string.Empty);
+            Assert.Empty(cut.FindAll(".srp-facet-chip-on"));
+        });
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTS-002")]
+    public async Task QuickStepsBackEndOnTheLastAddressWhenAnEarlierSearchComesInLate()
+    {
+        AnswerWithThePageNumber();
+        var cut = RenderComponent<Charts>();
+        await PressPage(cut, 2);
+        var late = new TaskCompletionSource<ChartSearchResultPage>();
+        _mediator.Setup(m => m.Send(It.Is<SearchChartsQuery>(q => q.Page == 3), It.IsAny<CancellationToken>()))
+            .Returns(late.Task);
+        var pressing = PressPage(cut, 3);
+
+        Step("/Charts?Page=2");
+        Step("/Charts");
+        ShowsPage(cut, 1);
+        late.SetResult(new ChartSearchResultPage(new[] { MakeResult("Page 3", 20) }, 96));
+        await pressing;
+
+        ShowsPage(cut, 1);
+    }
+
+    private void AnswerWithThePageNumber()
+    {
+        _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IRequest<ChartSearchResultPage> q, CancellationToken _) =>
+                new ChartSearchResultPage(new[] { MakeResult($"Page {((SearchChartsQuery)q).Page}", 20) }, 96));
+    }
+
+    private static Task PressPage(IRenderedComponent<Charts> cut, int page)
+    {
+        return cut.InvokeAsync(() => cut.FindComponent<MudPagination>().Instance.SelectedChanged.InvokeAsync(page));
+    }
+
+    private static void ShowsPage(IRenderedComponent<Charts> cut, int page)
+    {
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Contains($"Page {page}", Assert.Single(cut.FindAll(".srp-card")).TextContent);
+            Assert.Equal(page, cut.FindComponent<MudPagination>().Instance.Selected);
+            Assert.Empty(cut.FindAll(".srp-count .mud-progress-circular"));
+        });
+    }
+
+    private static string[] Chips(IRenderedComponent<Charts> cut)
+    {
+        return cut.FindAll(".srp-chip").Select(c => c.TextContent.Trim()).ToArray();
+    }
+
+    private void Step(string address)
+    {
+        Services.GetRequiredService<NavigationManager>().NavigateTo(address);
+    }
+
+    private int Steps()
+    {
+        return JSInterop.Invocations["history.pushState"].Count;
+    }
+
+    private int Searches()
+    {
+        return _mediator.Invocations.Count(i => i.Arguments[0] is SearchChartsQuery);
+    }
+
     private TaskCompletionSource<ChartSearchResultPage> HoldTheSearch()
     {
         var held = new TaskCompletionSource<ChartSearchResultPage>();
