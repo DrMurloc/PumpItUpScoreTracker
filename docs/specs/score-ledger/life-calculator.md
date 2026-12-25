@@ -69,13 +69,18 @@ life, and a perfect pays 9 and a great 8 at the capped multiplier, and a perfect
 whatever the mix in view; the page, its chart included, wears the theme as every page does (see THEME-002,
 THEME-003), and the judgment and lifebar colors stay the game's (see THEME-013). The page MUST be headed
 "Life Calculator" under "Tools", with "What a miss actually costs you, and how much clean combo it takes to earn it
-back." beneath, and its tab MUST read "PIU Life Calculator". The judgment names on its keys MUST read Perfect, Great,
-Good, Bad and Miss in every language.
+back." beneath, and once its live connection is up the tab MUST read "PIU Life Calculator". The judgment names on its
+keys MUST read Perfect, Great, Good, Bad and Miss in every language.
 
 #### Scenario: a Prime visitor
 - **GIVEN** a visitor who is not signed in has Prime as the mix in view
 - **WHEN** they open `/LifeCalculator`
 - **THEN** the page shows a level 23 bar at 500 of 2,587 max, as it does on Phoenix 2
+
+#### Scenario: the tab, before and after
+- **GIVEN** a visitor has opened `/LifeCalculator` in English, and its tab reads "Life Calculator | PIU Scores"
+- **WHEN** the live connection comes up
+- **THEN** the tab reads "PIU Life Calculator"
 
 ### Requirement: LIFECALC-004 The calculator opens at song start on level 23
 The calculator MUST open on level 23 with a run at song start - 500 life, a gain multiplier of 0.10 and a combo of 0 -

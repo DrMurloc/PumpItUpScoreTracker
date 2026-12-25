@@ -152,6 +152,7 @@ MUST be sent straight to its return address, or to the home page when there is n
 | `/CommunityTools/Invite/{code}`, from its "Sign in to continue" button only: the page itself opens for anyone (see TOOLDIR-014) | that invite's address |
 | `/Developers` | `/Developers` |
 | a tool's console (`/Developers/{toolId}` and the pages under it) | the console page the visitor opened |
+| any page, from a row of the search that says "Sign in" (see SEARCH-026) | the page the row names |
 
 | Return address | Kept |
 |---|---|
@@ -198,7 +199,8 @@ ended MUST be treated as not signed in until it signs in again.
 
 ### Requirement: SIGNIN-011 Signing out
 Signing out MUST be a link to `/Logout`, which MUST sign the visitor out and return them to `/Login`. Signing out
-also forgets the language the browser remembered, as LANG-005 states. The avatar menu (see NAV-009) and the Account
+also forgets the language the browser remembered, as LANG-005 states, and the account's recent pages and folders in that
+browser (see RECENT-011). The avatar menu (see NAV-009) and the Account
 page's Logout button MUST link to it.
 
 #### Scenario: Logout from the avatar menu

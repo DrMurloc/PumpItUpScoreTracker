@@ -1,0 +1,9 @@
+@namespace ScoreTracker.Web.Components
+
+<svg class="piu-icon" viewBox="0 0 24 24" aria-hidden="true" @attributes="More">@((MarkupString)Drawing)</svg>
+
+@code {
+    [Parameter] public string Drawing { get; set; } = string.Empty;
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? More { get; set; }
+}

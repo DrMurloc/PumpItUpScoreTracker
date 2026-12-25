@@ -23,8 +23,8 @@ public sealed class MixChangesTests : IAsyncLifetime
     {
         await _fixture.ResetDatabaseAsync();
         for (var i = 0; i < 60; i++)
-            await _fixture.Seed.SeedChartCopyAsync(MixEnum.Phoenix2,
-                await _fixture.Seed.SeedPhoenixChartAsync($"Song {i:00}", 20, "Double"), 21);
+            await _fixture.Seed.SeedChartOnAnotherMixAsync(
+                await _fixture.Seed.SeedPhoenixChartAsync($"Song {i:00}", 20, "Double"), MixEnum.Phoenix2, 21);
         await _fixture.Seed.SeedPhoenixChartAsync("Nxde", 17, "Single");
         _browser = await _fixture.NewBrowserContextAsync();
         _page = await _browser.NewPageAsync();
@@ -82,6 +82,7 @@ public sealed class MixChangesTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-004")]
     [Trait("Verifies", "MIXDIFF-016")]
     public async Task SomeoneReadingTheListKeepsItUntilTheyAreBackAtItsTop()
     {
@@ -109,5 +110,25 @@ public sealed class MixChangesTests : IAsyncLifetime
 
         await Expect(_page.Locator(".mc-tabs")).ToBeVisibleAsync();
         await Expect(_page.Locator(".mc-lists")).ToBeHiddenAsync();
+    }
+
+    [Fact]
+    [Trait("Verifies", "MIXDIFF-016")]
+    public async Task AReloadStartsAtTheTop()
+    {
+        await _page.GotoAsync(Pair);
+        await ShowsTheTabsAtTheTop();
+
+        await _page.EvaluateAsync("window.scrollTo(0, 500)");
+        await _page.ReloadAsync();
+        await ShowsTheTabsAtTheTop();
+    }
+
+    private async Task ShowsTheTabsAtTheTop()
+    {
+        await Expect(_page.Locator(".mc-tabs"))
+            .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
+        Assert.Equal(0, await _page.EvaluateAsync<int>("Math.round(window.scrollY)"));
+        Assert.True(await _page.EvaluateAsync<int>("document.documentElement.scrollHeight - window.innerHeight") > 500);
     }
 }

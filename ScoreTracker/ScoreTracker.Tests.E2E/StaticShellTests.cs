@@ -57,7 +57,6 @@ public sealed class StaticShellTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "SEARCH-001")]
     public async Task TheSearchIslandOpensItsPopover()
     {
         var watch = new PageErrorWatch(_page, _output);
@@ -79,7 +78,6 @@ public sealed class StaticShellTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "NAV-015")]
-    [Trait("Verifies", "SEARCH-001")]
     public async Task TheMobileSearchSheetOpensFocusedOnItsField()
     {
         var watch = new PageErrorWatch(_page, _output);

@@ -1,0 +1,10 @@
+@namespace ScoreTracker.Web.Components
+
+<TextLink Href="@Entry.To" Quiet="true" IsCurrent="@Entry.IsHere" NewTab="@(!Entry.To.StartsWith('/'))" ChildContent="Words"
+          data-entry="@Entry.Id" data-set-in="@(Entry.IsSetIn ? string.Empty : null)" data-clarity-mask="@(Entry.IsSetIn ? "true" : null)" />
+
+@code {
+    [Parameter] [EditorRequired] public PanelEntry Entry { get; set; } = null!;
+
+    private RenderFragment Words => @<span>@Entry.Name@if (Entry.Note != null) {<small>@Entry.Note</small>}</span>;
+}

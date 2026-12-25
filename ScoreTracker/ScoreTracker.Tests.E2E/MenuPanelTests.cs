@@ -1,0 +1,164 @@
+using System.Text.RegularExpressions;
+using Microsoft.Playwright;
+using ScoreTracker.Tests.E2E.Support;
+using static Microsoft.Playwright.Assertions;
+
+namespace ScoreTracker.Tests.E2E;
+
+[Collection("E2E")]
+public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
+{
+    private static readonly LocatorAssertionsToBeVisibleOptions OnceConnected = new() { Timeout = 60_000 };
+
+    private static readonly string[] OnlyOfThePanel =
+        { "shell-panel", "shell-recents", "src=\"js/site-search", "_content/ScoreTracker.Components", "data-panel", "/Search/", "piu-" };
+
+    private IBrowserContext _browser = null!;
+    private IPage _page = null!;
+
+    public async Task InitializeAsync()
+    {
+        await fixture.ResetDatabaseAsync();
+        await fixture.Seed.SeedPhoenixChartAsync("Conflict", 20, "Single");
+        await fixture.Seed.SeedPhoenix2ChartAsync("Gargoyle", 22, "Double");
+        await fixture.Seed.SeedToggleAsync("MenuPanel", "SemiDark");
+        _browser = await fixture.NewBrowserContextAsync();
+        _page = await _browser.NewPageAsync();
+    }
+
+    public async Task DisposeAsync()
+    {
+        await _browser.DisposeAsync();
+    }
+
+    private async Task SignInAsync(Guid userId)
+    {
+        await _page.GotoAsync("/Login");
+        await _page.EvaluateAsync(
+            "id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })",
+            userId.ToString());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Verifies", "TOGGLE-003")]
+    public async Task WhileItIsHiddenAnotherPlayersPageHasNothingOfIt(bool isSignedIn)
+    {
+        if (isSignedIn) await SignInAsync(await fixture.Seed.SeedUserAsync("PLAYERONE"));
+
+        foreach (var address in new[] { "/TierLists", "/About", "/nothing-here" })
+        {
+            var html = await (await _page.APIRequest.GetAsync($"{fixture.BaseUrl}{address}")).TextAsync();
+
+            Assert.Contains("""<header class="shell-appbar">""", html);
+            Assert.All(OnlyOfThePanel, piece => Assert.DoesNotContain(piece, html));
+        }
+    }
+
+    [Fact]
+    [Trait("Verifies", "PAGE-001")]
+    [Trait("Verifies", "NAV-001")]
+    public async Task TheOwnersFirstResponseHasTheBarAndTheWholeMenu()
+    {
+        await SignInAsync(await fixture.Seed.SeedOwnerAsync());
+
+        var html = await (await _page.APIRequest.GetAsync($"{fixture.BaseUrl}/About")).TextAsync();
+
+        Assert.All(new[] { "data-panel=\"menu\"", "data-entry=\"rivals\"", "class=\"bottom-nav", "data-more-sheet" },
+            piece => Assert.Contains(piece, html));
+        Assert.True(html.IndexOf("overlays.", StringComparison.Ordinal) < html.IndexOf("reconnect.", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CURMIX-003")]
+    [Trait("Verifies", "NAV-016")]
+    public async Task TheOwnerSearchesSwitchesTheMixAndStaysOnThePage()
+    {
+        var failed = new List<string>();
+        _page.PageError += (_, error) => failed.Add(error);
+        await SignInAsync(await fixture.Seed.SeedOwnerAsync());
+        await _page.GotoAsync("/Mix/Set?mix=Phoenix&redirectUrl=/Charts");
+        await Expect(_page.GetByText("Conflict").First).ToBeVisibleAsync(OnceConnected);
+
+        await _page.Keyboard.PressAsync("Control+K");
+        await _page.Keyboard.TypeAsync("conflict");
+        await Expect(_page.Locator("[role=option][aria-selected=true]")).ToContainTextAsync("Conflict");
+        await _page.Locator("[data-panel=box] input").FillAsync("p2");
+        await _page.Locator("[role=option]", new PageLocatorOptions { HasText = "Phoenix 2" }).ClickAsync();
+
+        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Charts");
+        await Expect(_page.Locator("[data-panel=mix]")).ToHaveAccessibleNameAsync("Mix: Phoenix 2");
+        await Expect(_page.GetByText("Gargoyle").First).ToBeVisibleAsync(OnceConnected);
+
+        await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Export CSV" }).ClickAsync();
+        var file = await _page.RunAndWaitForDownloadAsync(() => _page.GetByText("Download CSV").ClickAsync());
+        Assert.Equal("charts_phoenix-2.csv", file.SuggestedFilename);
+        await Expect(_page.Locator("[data-leaving]")).ToHaveCountAsync(0);
+
+        await _page.EvaluateAsync("shell.setDockState(false, true)");
+        await Expect(_page.Locator("[data-panel=bar]")).ToBeHiddenAsync();
+        Assert.Empty(failed);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RECENT-004")]
+    [Trait("Verifies", "RECENT-011")]
+    [Trait("Verifies", "SIGNIN-011")]
+    public async Task TheOwnersPagesAndTheFolderThePageOpensAreKeptUntilTheySignOut()
+    {
+        const string lists = "JSON.stringify(Object.entries(localStorage).filter(([key]) => key.startsWith('recent-pages')))";
+        var owner = await fixture.Seed.SeedOwnerAsync();
+        await SignInAsync(owner);
+        await _page.GotoAsync("/Mix/Set?mix=Phoenix2&redirectUrl=/Titles");
+        await _page.GotoAsync("/TierLists");
+        await Expect(_page).ToHaveURLAsync(new Regex(@"/TierLists/Double/18\?", RegexOptions.None, TimeSpan.FromSeconds(1)), new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
+
+        await _page.GotoAsync("/Account");
+        Assert.Equal($$"""[["recent-pages:{{owner}}","{\"pages\":[\"account\",\"titles\"],\"folders\":[\"d18\"]}"]]""", await _page.EvaluateAsync<string>(lists));
+        await _page.Locator("main a[href='/Logout']").ClickAsync();
+
+        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Login");
+        Assert.Equal("[]", await _page.EvaluateAsync<string>(lists));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TOGGLE-003")]
+    public async Task WhileItIsHiddenNothingIsKeptForAnotherPlayerAndSigningOutIsAsItWas()
+    {
+        await SignInAsync(await fixture.Seed.SeedUserAsync("PLAYERONE"));
+
+        await _page.GotoAsync("/Titles");
+        Assert.False(await _page.EvaluateAsync<bool>("Object.keys(localStorage).some(key => key.startsWith('recent-pages')) || 'recentPages' in window"));
+
+        var signedOut = await _page.APIRequest.GetAsync($"{fixture.BaseUrl}/Logout", new APIRequestContextOptions { MaxRedirects = 0 });
+        Assert.Equal((302, "/Login", ""), (signedOut.Status, signedOut.Headers["location"], await signedOut.TextAsync()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "NAV-001")]
+    [Trait("Verifies", "NAV-015")]
+    public async Task OnAPhoneTheOwnerKeepsTodaysBarAndSheets()
+    {
+        await _page.SetViewportSizeAsync(390, 844);
+        await SignInAsync(await fixture.Seed.SeedOwnerAsync());
+        await _page.GotoAsync("/About");
+
+        await Expect(_page.Locator("[data-panel=bar]")).ToBeHiddenAsync();
+        await Expect(_page.Locator("header.shell-appbar .mix-pill")).ToBeVisibleAsync();
+        await _page.Locator("[data-search-btn]").ClickAsync();
+        await Expect(_page.Locator("[data-search-sheet] input")).ToBeFocusedAsync(new LocatorAssertionsToBeFocusedOptions { Timeout = 60_000 });
+    }
+
+    [Fact]
+    [Trait("Verifies", "SIGNIN-008")]
+    public async Task YourOwnPageIsFoundAfterSigningIn()
+    {
+        var player = await fixture.Seed.SeedUserAsync("PLAYERONE");
+        await SignInAsync(player);
+
+        await _page.GotoAsync("/Player/Me/Sessions");
+
+        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Player/{player}/Sessions");
+    }
+}
