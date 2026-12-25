@@ -1,5 +1,5 @@
 (() => {
-  const NEXT = 'piu-next', FRESH = 15000, PAGER = '.piu-pager', LISTS = 'ol, ul, table, [role=list]', ANSWERS = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+  const NEXT = 'piu-next', FRESH = 30000, PAGER = '.piu-pager', LISTS = 'ol, ul, table, [role=list]', ANSWERS = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
   const carry = way => { try { if (way) sessionStorage.setItem(NEXT, JSON.stringify({ ...way, at: Date.now() })); else sessionStorage.removeItem(NEXT); } catch { } };
   const carried = (() => { try { const way = JSON.parse(sessionStorage.getItem(NEXT)); sessionStorage.removeItem(NEXT); return way && Date.now() - way.at < FRESH ? way : null; } catch { return null; } })();
 

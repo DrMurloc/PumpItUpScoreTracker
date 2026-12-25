@@ -75,13 +75,13 @@ public sealed class BoardTests(StorybookFixture storybook) : LabTest(storybook)
     [InlineData(Engine.Safari)]
     public async Task WhoIsFoundIsLitOnTheirPageAndTheSearchIsOver(Engine engine)
     {
-        await OpenAsync("LiveBoards", engine);
+        await OpenAsync("LiveBoards", engine, before: SayWhoIsLitAsync);
         await Page.GetByLabel("Find a player").FillAsync("jonas");
         await Expect(Page.Locator("#world .row")).ToHaveCountAsync(1);
 
         await Page.Keyboard.PressAsync("Enter");
 
-        await Expect(Page.Locator("#world .row[data-lit]")).ToContainTextAsync("Jonas");
+        await Page.WaitForFunctionAsync("location.search.includes('page=25') && window.lit.includes('Jonas')");
         await Expect(Page.GetByLabel("Find a player")).ToHaveValueAsync("");
         await Expect(Page.Locator("#world .row:not(.pinned)")).ToHaveCountAsync(50);
         await Expect(Page.Locator("#world .row[data-lit]")).ToHaveCountAsync(0);
