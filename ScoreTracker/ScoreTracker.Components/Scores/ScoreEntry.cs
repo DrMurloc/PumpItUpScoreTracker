@@ -10,7 +10,7 @@ public sealed record ScoreEntry
     public static readonly ScoreEntry Broken = new(null, null, ScoreResult.Broken, null);
 
     public ScoreEntry(PhoenixScore number, ScoreResult result = default)
-        : this(number, null, number == PhoenixScore.Max ? PhoenixPlate.PerfectGame : result, null)
+        : this(number, null, number == PhoenixScore.Max && !result.IsBroken ? PhoenixPlate.PerfectGame : result, null)
     {
     }
 
@@ -37,7 +37,7 @@ public sealed record ScoreEntry
         End = end;
     }
 
-    [Says("Missing when nobody typed it. 1,000,000 is always a Perfect Game.")]
+    [Says("Missing when nobody typed it. 1,000,000 is always a Perfect Game, typed or not. Broken stays Broken.")]
     public int? Number { get; }
 
     [Says("Where the number is missing, and always on XX: there it’s the letter somebody typed.")]

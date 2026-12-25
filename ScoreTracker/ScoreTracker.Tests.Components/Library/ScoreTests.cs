@@ -78,14 +78,29 @@ public sealed class ScoreTests : ComponentTestBase
     }
 
     [Fact]
-    public void AMillionIsAPerfectGameWhateverWasTyped()
+    public void AMillionIsAPerfectGameWhateverPlateWasTyped()
     {
-        foreach (var entry in new[] { new ScoreEntry(1_000_000), new ScoreEntry(1_000_000, PhoenixPlate.FairGame), new ScoreEntry(1_000_000, ScoreResult.Broken) })
+        foreach (var entry in new[] { new ScoreEntry(1_000_000), new ScoreEntry(1_000_000, PhoenixPlate.FairGame) })
         {
             var score = Draw(entry, MixEnum.Phoenix2);
             Assert.Equal("Perfect Game", score.Find("img.piu-plate").GetAttribute("alt"));
             Assert.True(score.Find(".piu-score").HasAttribute("data-full"));
-            Assert.Empty(score.FindAll(".broken"));
+        }
+    }
+
+    [Theory]
+    [Trait("Verifies", "GAMELIB-001")]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Rise)]
+    [InlineData(MixEnum.RiseArcade)]
+    public void NoNumberGivesABrokenScoreAPlateNotEvenAMillion(MixEnum mix)
+    {
+        foreach (var number in Enumerable.Range(0, 101).Select(step => step * 10_000))
+        {
+            var score = Draw(new ScoreEntry(number, ScoreResult.Broken), mix);
+            Assert.Equal("Broken", score.Find(".broken").TextContent);
+            Assert.Empty(score.FindAll(".piu-plate"));
         }
     }
 
