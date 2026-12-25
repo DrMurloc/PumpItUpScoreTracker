@@ -99,7 +99,7 @@ public sealed class StaticShellTests : IAsyncLifetime
     {
         { "/Charts/phoenix/conflict/s20", "Conflict S20 | PIU Scores" },
         { "/Charts", "Song List and Charts — Phoenix | PIU Scores" },
-        { "/TierLists", "S20 Tier List — Phoenix | PIU Scores" },
+        { "/TierLists", "PIU Tier List" },
         { "/TierLists/Single/20", "S20 Tier List — Phoenix | PIU Scores" },
         { "/WeeklyCharts", "Weekly Charts | PIU Scores" },
         { "/MixChanges", "Mix Changes" },
@@ -131,6 +131,16 @@ public sealed class StaticShellTests : IAsyncLifetime
         await Expect(_page.Locator("title[data-first]"))
             .ToHaveCountAsync(0, new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
         await Expect(_page).ToHaveTitleAsync(title, new PageAssertionsToHaveTitleOptions { Timeout = 60_000 });
+
+        await _page.EvaluateAsync("""
+            new Promise(settled => {
+                let quiet = setTimeout(settled, 500);
+                new MutationObserver(() => {
+                    clearTimeout(quiet);
+                    quiet = setTimeout(settled, 500);
+                }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+            })
+            """);
 
         await _page.EvaluateAsync("document.querySelector('head > title').dataset.beforeThePause = ''");
         Assert.True(await _page.EvaluateAsync<bool>("Blazor.pauseCircuit()"), "the page was not paused");

@@ -235,10 +235,10 @@ public sealed class ChartsSrpTests : IAsyncLifetime
 
         await _page.Locator("button[aria-label=Filters]").ClickAsync();
         var songInput = _page.Locator(".srp-drawer input").First;
-        await songInput.FillAsync("Filler 0");
+        await songInput.FillAsync("Solo");
         await songInput.BlurAsync();
-        await ShowsResults("?Song=Filler%200", null, "Filler 00");
-        await Expect(_page.Locator(".srp-chip")).ToHaveTextAsync(new[] { "Song Name: “Filler 0”" });
+        await ShowsResults("?Song=Solo", null, "Solo Circuit");
+        await Expect(_page.Locator(".srp-chip")).ToHaveTextAsync(new[] { "Song Name: “Solo”" });
         var steps = await _page.EvaluateAsync<int>("history.length");
 
         await _page.GoBackAsync();
@@ -246,8 +246,8 @@ public sealed class ChartsSrpTests : IAsyncLifetime
         await Expect(_page.Locator(".srp-chip")).ToHaveCountAsync(0);
         await Expect(songInput).ToHaveValueAsync("");
         await _page.GoForwardAsync();
-        await ShowsResults("?Song=Filler%200", null, "Filler 00");
-        await Expect(songInput).ToHaveValueAsync("Filler 0");
+        await ShowsResults("?Song=Solo", null, "Solo Circuit");
+        await Expect(songInput).ToHaveValueAsync("Solo");
         await _page.EvaluateAsync("""
             new Promise(done => {
                 let left = 3;
