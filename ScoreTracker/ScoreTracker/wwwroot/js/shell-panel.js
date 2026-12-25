@@ -63,6 +63,7 @@
     function arrive() {
         address = location.href;
         markTheSlot();
+        keepTheFolder();
     }
 
     function follow(step) {
@@ -70,7 +71,6 @@
         history[step] = function (...how) {
             original.apply(this, how);
             arrive();
-            keepTheFolder();
         };
     }
 

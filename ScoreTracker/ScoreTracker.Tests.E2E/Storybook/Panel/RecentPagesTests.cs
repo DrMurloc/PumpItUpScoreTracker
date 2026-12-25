@@ -224,6 +224,21 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RECENT-006")]
+    public async Task GoingBackLeavesOutTheFolderYouAreOnAgain()
+    {
+        await OpenAsync("/TierLists/Double/20");
+        foreach (var level in new[] { 21, 22, 23 })
+            await Page.EvaluateAsync($"history.pushState(null, '', '/TierLists/Double/{level}?TierListType=Pass')");
+        await Page.EvaluateAsync("new Promise(arrived => { addEventListener('popstate', arrived, { once: true }); history.back(); }).then(() => {})");
+
+        await Menu.ClickAsync();
+        await Expect(RecentFolders).ToHaveCountAsync(1);
+
+        Assert.Equal(["D23", "D21", "D20"], await BallsAsync(RecentFolders));
+    }
+
+    [Fact]
     [Trait("Verifies", "RECENT-004")]
     [Trait("Verifies", "RECENT-007")]
     public async Task AnOlderMixKeepsNoFolderAndShowsNone()

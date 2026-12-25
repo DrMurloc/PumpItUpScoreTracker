@@ -114,10 +114,10 @@ MUST fall back to the bare head of SEO-001 in the cases of the second table.
 
 ### Requirement: SEO-005 A chart page's head names the chart on the mix in view
 A chart page's head MUST name the chart by its song's name and its difficulty in shorthand (see CATALOG-006), as in
-"Iolite Sky D21" and "Conflict S20", read from the chart's copy on the visitor's mix in view (see CURMIX-005) when that
-mix carries it (see CATALOG-004), and otherwise from the newest mix on the timeline that carries it. Its preview image
-MUST be the song's jacket, and its canonical address MUST be the chart's canonical address (see CPAGE-001) whichever
-copy the head was read from.
+"Iolite Sky D21" and "Conflict S20", read from the copy of the chart the page shows (see CPAGE-006): the one on the
+visitor's mix in view (see CURMIX-005) when that mix carries it (see CATALOG-004), and otherwise the one on the mix its
+address names. Its preview image MUST be the song's jacket, and its canonical address MUST be the chart's canonical
+address (see CPAGE-001) whichever copy the head was read from.
 
 #### Scenario: a rerated chart seen from Phoenix 2
 - **GIVEN** Iolite Sky's double is D20 on Phoenix and D21 on Phoenix 2, and a visitor's mix in view is Phoenix 2
@@ -129,11 +129,17 @@ copy the head was read from.
 - **GIVEN** a chart is carried only by Phoenix, at D20, and Phoenix 2, at D21
 - **AND** a visitor's mix in view is XX
 - **WHEN** that visitor's request for the chart's page is answered
-- **THEN** the head names the chart at D21, read from Phoenix 2
+- **THEN** the head names the chart at D20, read from Phoenix, the mix its address names
+
+#### Scenario: a chart only older mixes carry
+- **GIVEN** Mr. Fire Fighter's single is S6 on Zero, the mix it debuted on, and S7 on the newest mix that carries it
+- **AND** a visitor's mix in view is Phoenix 2, which does not carry it
+- **WHEN** that visitor's request for `/Charts/zero/mr-fire-fighter/s6` is answered
+- **THEN** the head's title is "Mr. Fire Fighter S6", as the page's heading reads
 
 ### Requirement: SEO-006 A chart page's description leads with the chart's numbers
 A chart page's description MUST be the parts below, in this order, a space between them, written in English in every
-language, for the mix the head was read from (see SEO-005): its BPM and note count written as the fact tiles write them
+language, for the copy of the chart the page shows (see SEO-005): its BPM and note count written as the fact tiles write them
 (see CPAGE-010), its pass rate written as CSTATS-001 writes it, its count of tracked scores grouped in thousands the way
 the page's language writes numbers (see LANG-010), and its rerate read against the chart's level on the mix just before
 that one among the mixes that carry the chart, in the order of its levels across mixes (see CSTATS-016).
@@ -324,12 +330,18 @@ CATALOG-001).
 The sitemap MUST list every chart in Phoenix's catalog at its Phoenix address, and every other chart at the address of
 the mix it debuted on when that mix's catalog carries it, each by its song and difficulty slugs rather than its id, so
 that each chart is listed once, at its canonical address (see CPAGE-001); a chart that neither Phoenix's catalog nor
-its debut mix's carries, and a ghost chart (see GHOST-002), MUST NOT be listed.
+its debut mix's carries, a ghost chart (see GHOST-002), and a chart whose address names another one, where two charts of
+a mix share a song and a difficulty (see CPAGE-003), MUST NOT be listed.
 
 #### Scenario: a chart Phoenix dropped
 - **GIVEN** a chart that debuted on XX, is in XX's catalog and is not in Phoenix's
 - **WHEN** a crawler reads `sitemap.xml`
 - **THEN** it lists the chart at its `https://example.com/Charts/xx/...` address and at no other
+
+#### Scenario: two charts at one address
+- **GIVEN** two charts that debuted on Prime 2 are both Pick Me D16 there, and Phoenix's catalog has neither
+- **WHEN** a crawler reads `sitemap.xml`
+- **THEN** it lists `https://example.com/Charts/prime-2/pick-me/d16` once
 
 ### Requirement: SEO-016 `robots.txt` keeps crawlers off what is not content
 `robots.txt` MUST address every crawler (`User-agent: *`), disallow exactly the paths below, each written in the
