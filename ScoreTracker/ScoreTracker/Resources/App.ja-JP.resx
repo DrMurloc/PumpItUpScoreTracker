@@ -5052,6 +5052,9 @@
   <data name="Importing again will bring these scores straight back." xml:space="preserve">
     <value>もう一度インポートすると、これらのスコアはそのまま戻ります。</value>
   </data>
+  <data name="Importing needs a connection." xml:space="preserve">
+    <value>インポートには接続が必要です。</value>
+  </data>
   <data name="Importing scores…" xml:space="preserve">
     <value>スコアをインポート中…</value>
   </data>

@@ -5035,6 +5035,9 @@
   <data name="Importing again will bring these scores straight back." xml:space="preserve">
     <value>Importar de novo trará essas pontuações de volta na hora.</value>
   </data>
+  <data name="Importing needs a connection." xml:space="preserve">
+    <value>Para importar, é preciso ter conexão.</value>
+  </data>
   <data name="Importing scores…" xml:space="preserve">
     <value>Importando pontuações…</value>
   </data>
