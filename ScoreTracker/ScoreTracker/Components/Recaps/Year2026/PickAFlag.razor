@@ -1,0 +1,81 @@
+<RecapSlide Name="invite">
+    <i class="lamp"></i>
+    <div class="stage band"></div>
+    <i class="pool"></i>
+    @if (_asksForAFlag)
+    {
+        <i class="bare"></i>
+    }
+    <div class="half l" aria-hidden="true">@Half(0)</div>
+    <div class="half r" aria-hidden="true">@Half(1)</div>
+    @if (_asksForACommunity)
+    {
+        <div class="feet" aria-hidden="true"><Emblem Of="SignArt.Foot" /><Emblem Of="SignArt.Foot" /></div>
+    }
+    <div class="@(_asksForAFlag && _asksForACommunity ? "top both" : "top")">
+        <h2 id="t-invite" data-fit="@(_asksForAFlag && _asksForACommunity ? 3 : 2)">
+            <Say Text="@(_asksForAFlag ? _asksForACommunity ? L["Pick a flag, find your people."] : L["Pick a flag."] : L["Find your people."])" BreaksWhereMarked="true" />
+        </h2>
+        @if (!_asksForAFlag)
+        {
+            <p class="why"><Say Text="@L["Join a community, and your friends show up on these pages."]" /></p>
+        }
+        else if (Recap.Shared.Flags.EveryGroupIsTopThreeAtSomething)
+        {
+            <p class="why"><Say Text="@L["Every flag with five players or more is top three at something."]" /></p>
+        }
+    </div>
+    <Press To="@(_asksForAFlag ? "/Account" : "/Communities")" Says="@(_asksForAFlag ? L["Pick a flag"] : L["Find a community"])" />
+</RecapSlide>
+
+@code {
+    private const int Places = 10;
+
+    private static readonly PlayerType2026[] Fill =
+    [
+        PlayerType2026.PartyPlayer, PlayerType2026.Explorer, PlayerType2026.Trendsetter, PlayerType2026.Specialist,
+        PlayerType2026.WildCard, PlayerType2026.Hipster, PlayerType2026.Marathoner, PlayerType2026.Perfectionist,
+        PlayerType2026.PassPusher, PlayerType2026.Collector
+    ];
+
+    private static readonly string[] Flags =
+    [
+        "Korea", "Brazil", "United States of America", "Chile", "Spain", "Canada", "Mexico", "Australia", "France", "Peru",
+        "Indonesia", "Italy"
+    ];
+
+    private bool _asksForACommunity;
+    private bool _asksForAFlag;
+    private IReadOnlyList<(RecapPerson? Person, Pose As, string? Flag)> _line = Array.Empty<(RecapPerson?, Pose, string?)>();
+
+    protected override void OnParametersSet()
+    {
+        _asksForAFlag = Recap.Deck.Flag == null;
+        _asksForACommunity = Recap.Deck.Community == null;
+        var known = Recap.EverybodySeen.Where(person => person != Recap.Player).OrderBy(person => person.Picture == null).ToArray();
+        if (_asksForAFlag)
+            known = known.Where(person => FlagArt.AddressOf(person.Country ?? string.Empty) != null).DistinctBy(person => person.Country).ToArray();
+        known = known.Take(Places).ToArray();
+        var flags = Flags.Except(known.Select(person => person.Country)).ToArray();
+        _line = Enumerable.Range(0, Places).Select(place =>
+        {
+            var person = known.ElementAtOrDefault(place);
+            var pose = place < 2 ? Poses.Waving : Poses.Of(person == null ? Fill[place] : Recap.SummaryOf(person.Id)?.Type);
+            return (person, pose, !_asksForAFlag ? null : person?.Country ?? flags[place - known.Length]);
+        }).ToArray();
+    }
+
+    private RenderFragment Half(int side) => __builder =>
+    {
+        foreach (var (person, pose, flag) in _line.Where((_, place) => place % 2 == side))
+        {
+            <div class="one">
+                @if (flag != null)
+                {
+                    <i class="pole"><i class="cloth"><FlagPaint Of="@flag" /></i></i>
+                }
+                <Figure As="pose" Of="person" />
+            </div>
+        }
+    };
+}

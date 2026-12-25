@@ -74,11 +74,26 @@ internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext>
             .ExecuteDeleteAsync(cancellationToken);
     }
 
-    public async Task<KeptDeck?> GetDeck(string edition, Guid userId, CancellationToken cancellationToken)
+    public async Task<KeptRecap?> Get(string edition, Guid userId, CancellationToken cancellationToken)
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
-        var kept = await database.Set<RecapEntity>().Where(r => r.Edition == edition && r.UserId == userId)
-            .Select(r => new { r.Deck, r.WorkedOutAt }).FirstOrDefaultAsync(cancellationToken);
-        return kept == null ? null : new KeptDeck(RecapJson.Read<RecapDeck>(kept.Deck)!, kept.WorkedOutAt);
+        var kept = await (from recap in database.Set<RecapEntity>()
+            where recap.Edition == edition && recap.UserId == userId
+            from shared in database.Set<RecapEditionEntity>().Where(e => e.Edition == recap.Edition).DefaultIfEmpty()
+            select new { recap.Summary, recap.Deck, recap.WorkedOutAt, Shared = shared == null ? null : shared.Shared })
+            .FirstOrDefaultAsync(cancellationToken);
+        return kept == null
+            ? null
+            : new KeptRecap(RecapJson.Read<RecapSummary>(kept.Summary)!, RecapJson.Read<RecapDeck>(kept.Deck)!,
+                kept.Shared == null ? new RecapShared(0) : RecapJson.Read<RecapShared>(kept.Shared)!, kept.WorkedOutAt);
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, RecapSummary>> GetSummaries(string edition,
+        IReadOnlyCollection<Guid> players, CancellationToken cancellationToken)
+    {
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        return await database.Set<RecapEntity>().Where(r => r.Edition == edition && players.Contains(r.UserId))
+            .Select(r => new { r.UserId, r.Summary })
+            .ToDictionaryAsync(r => r.UserId, r => RecapJson.Read<RecapSummary>(r.Summary)!, cancellationToken);
     }
 }
