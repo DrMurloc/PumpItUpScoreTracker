@@ -128,20 +128,21 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         await ShowKeyboardAsync(AboveAKeyboard);
 
         var sheet = await BoxOfAsync(Panel);
-        Assert.Equal((0, AboveAKeyboard), (sheet.Y, sheet.Y + sheet.Height));
+        AssertSamePlaces([0, AboveAKeyboard], [sheet.Y, sheet.Y + sheet.Height]);
         Assert.Equal(["PUMBILITY", "United States of America", "Weekly Charts", "Titles"], await WordsOf(RecentPages));
         Assert.Equal(["D22", "S22", "D23", "S20", "D24", "S23"], await BallsAsync(RecentFolders));
         var folders = await BoxOfAsync(RecentFolders);
         Assert.InRange(folders.Y + folders.Height, 0, AboveAKeyboard);
-        Assert.Single((await RecentFolders.Locator(".sh-ball").EvaluateAllAsync<double[]>("balls => balls.map(ball => ball.getBoundingClientRect().top)")).Distinct());
+        var tops = await RecentFolders.Locator(".sh-ball").EvaluateAllAsync<double[]>("balls => balls.map(ball => ball.getBoundingClientRect().top)");
+        AssertSamePlaces(tops.Select(_ => tops[0]).ToArray(), tops);
 
         await ShowKeyboardAsync(AboveAKeyboard, 60);
-        Assert.Equal(60, (await BoxOfAsync(Panel)).Y);
+        AssertSamePlaces([60], [(await BoxOfAsync(Panel)).Y]);
         await ShowKeyboardAsync(400, 100, 2);
-        Assert.Equal(0, (await BoxOfAsync(Panel)).Y);
+        AssertSamePlaces([0], [(await BoxOfAsync(Panel)).Y]);
         await ShowKeyboardAsync(null);
         sheet = await BoxOfAsync(Panel);
-        Assert.Equal((await BoxOfAsync(Slots)).Y, sheet.Y + sheet.Height);
+        AssertSamePlaces([(await BoxOfAsync(Slots)).Y], [sheet.Y + sheet.Height]);
     }
 
     [Theory]
@@ -504,7 +505,7 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
             }
             """);
         var dock = Page.Locator(".page-dock");
-        Assert.Equal((await BoxOfAsync(Slots)).Y, (await BoxOfAsync(dock)).Y + (await BoxOfAsync(dock)).Height);
+        AssertSamePlaces([(await BoxOfAsync(Slots)).Y], [(await BoxOfAsync(dock)).Y + (await BoxOfAsync(dock)).Height]);
 
         await Page.EvaluateAsync("scrollTo(0, 400)");
         await Expect(Slots).Not.ToBeInViewportAsync();
@@ -554,7 +555,7 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         var words = await BoxOfAsync(Menu.Locator("span"));
         Assert.InRange(words.Y + words.Height, 0, 800 - homeBar);
         var sheet = await BoxOfAsync(Panel);
-        Assert.Equal((await BoxOfAsync(Slots)).Y, sheet.Y + sheet.Height);
+        AssertSamePlaces([(await BoxOfAsync(Slots)).Y], [sheet.Y + sheet.Height]);
     }
 
     [Theory]

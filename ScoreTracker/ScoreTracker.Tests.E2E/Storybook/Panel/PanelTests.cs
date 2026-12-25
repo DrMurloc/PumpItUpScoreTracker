@@ -386,7 +386,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Expect(person.Locator(".sh-mark")).ToHaveTextAsync("Rival");
         await Expect(person.Locator("[data-part=tag]")).ToHaveTextAsync("#0212");
         var after = await Rows.First.BoundingBoxAsync();
-        Assert.Equal((before!.X, before.Y, before.Height), (after!.X, after.Y, after.Height));
+        AssertSamePlaces([before!.X, before.Y, before.Height], [after!.X, after.Y, after.Height]);
         Assert.Equal(["Twist of Fate (feat. Ruriling)"], await WordsOf(Marked));
         await Expect(Marked.Locator("[data-on]")).ToHaveCountAsync(1);
         await Page.Keyboard.PressAsync("ArrowDown");

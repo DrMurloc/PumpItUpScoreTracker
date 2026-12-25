@@ -9,6 +9,8 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IAsyncLifetime
 {
     protected const string Here = "/TierLists/Single/21?mix=phoenix-2";
 
+    private const double HalfAPixel = 0.5;
+
     private readonly List<string> _broken = [];
     private IPage _page = null!;
     private bool _isPhone;
@@ -139,6 +141,12 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IAsyncLifetime
                 }).concat(document.documentElement.scrollWidth > innerWidth ? ['the page scrolls sideways'] : []);
             }
             """));
+    }
+
+    protected static void AssertSamePlaces(double[] expected, double[] actual)
+    {
+        Assert.Equal(expected.Length, actual.Length);
+        Assert.All(expected.Zip(actual), place => Assert.Equal(place.First, place.Second, HalfAPixel));
     }
 
     protected static async Task<string[]> BallsAsync(ILocator row, string which = "")
