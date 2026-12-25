@@ -48,8 +48,10 @@ public sealed record MixFeatures(
     bool ScoresWatcher,
     bool Hardmode = false)
 {
-    public static readonly MixFeatures Phoenix = new(true, true, true, true, ScoresWatcher: false);
+    public static readonly MixFeatures Phoenix = new(true, true, true, true, ScoresWatcher: false) { Titles = true };
     public static readonly MixFeatures None = new(false, false, false, false, ScoresWatcher: false);
+
+    public bool Titles { get; init; }
 }
 
 public sealed record MixProfile(
@@ -98,6 +100,7 @@ public static class MixProfiles
     private static IReadOnlyDictionary<MixEnum, MixProfile> Build()
     {
         var all = Enum.GetValues<MixEnum>().ToDictionary(m => m, _ => Legacy);
+        all[MixEnum.XX] = Legacy with { Features = MixFeatures.None with { Titles = true } };
         all[MixEnum.Phoenix] = new MixProfile(
             ScoringModel.Phoenix, GradeLadder.Phoenix1, AwardSet.PhoenixPlates, OfficialSite: MixEnum.Phoenix,
             Platform.Pad, HasLifebarModel: true, SingleDoubleCoOp,
@@ -112,13 +115,13 @@ public static class MixProfiles
             ScoringModel.Phoenix, GradeLadder.Rise, AwardSet.RiseMarks, OfficialSite: null, Platform.Keyboard,
             HasLifebarModel: false, new[] { ChartType.Single, ChartType.HalfDouble },
             new MixArt("Phoenix2", "Rise", HasHalfDoubleBubble: true),
-            MixFeatures.None with { ScoresWatcher = true, WeeklyBoard = true }, RiseSitting, PumbilityRules.Phoenix2,
+            MixFeatures.None with { ScoresWatcher = true, WeeklyBoard = true, Titles = true }, RiseSitting, PumbilityRules.Phoenix2,
             OfficialRankingDepth: null);
         all[MixEnum.RiseArcade] = new MixProfile(
             ScoringModel.Phoenix, GradeLadder.Phoenix2, AwardSet.PhoenixPlates, OfficialSite: null,
             Platform.Keyboard, HasLifebarModel: false, new[] { ChartType.Single, ChartType.Double },
             new MixArt("Phoenix2", null, HasHalfDoubleBubble: true),
-            MixFeatures.None with { ScoresWatcher = true, WeeklyBoard = true }, RiseSitting, PumbilityRules.Phoenix2,
+            MixFeatures.None with { ScoresWatcher = true, WeeklyBoard = true, Titles = true }, RiseSitting, PumbilityRules.Phoenix2,
             OfficialRankingDepth: null);
         return all;
     }

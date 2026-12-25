@@ -56,4 +56,9 @@ public static class MixCapabilities
     {
         return mix == MixEnum.Phoenix2;
     }
+
+    public static bool HasTitles(this MixEnum mix)
+    {
+        return MixProfiles.For(mix).Features.Titles;
+    }
 }
