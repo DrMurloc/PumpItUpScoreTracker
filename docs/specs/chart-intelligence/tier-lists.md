@@ -22,12 +22,14 @@ Details (see DETAILS-001) and the Download image dialog (see DLIMG-001) have the
 
 ### Requirement: TIERS-001 One folder of the mix in view, open to everyone
 `/TierLists` and `/TierLists/{folder}/{level}` MUST show one folder of the mix in view (see CURMIX-005) - one type of
-chart at one level, as CATALOG-008 and CATALOG-009 say - to every visitor, signed in or not; a mix with legacy scoring
-shows what TIERS-021 says. On a mix with Phoenix scoring the folder type and the level MUST each be the first that
-applies in the table, and a CoOp folder outside 2 to 5 players MUST open at 2. Once the page has its folder, the
-address MUST be rewritten in place to `/TierLists/{Single|Double|CoOp}/{level}?TierListType={list}`, the list as
-TIERS-005 writes it, without the page loading again, and every later change of folder or list the viewer makes MUST
-write its new address the same way as a new step in the browser's history; the move PMBTL-013 makes replaces it.
+chart at one level, as CATALOG-008 and CATALOG-009 say - to every visitor, signed in or not, after what TIERS-028 shows
+first; a mix with legacy scoring shows what TIERS-021 says. On a mix with Phoenix scoring the folder type and the level
+MUST each be the first that applies in the table, and a CoOp folder outside 2 to 5 players MUST open at 2. Once the page
+has its folder, the address MUST be rewritten in place to `/TierLists/{Single|Double|CoOp}/{level}?TierListType={list}`,
+the list as TIERS-005 writes it, without the page loading again, and every later change of folder or list the viewer
+makes MUST write its new address the same way as a new step in the browser's history; the move PMBTL-013 makes replaces
+it. The tab MUST follow the folder on screen: it reads the document title SEO-017 gives that folder's address, or "PIU
+Tier List" on a mix with legacy scoring and in a folder the mix does not hold.
 
 | Source | Used when |
 |---|---|
@@ -46,6 +48,16 @@ write its new address the same way as a new step in the browser's history; the m
 - **GIVEN** a visitor last viewed Singles 18
 - **WHEN** they open `/TierLists/double/22`
 - **THEN** the page shows the Doubles 22 folder
+
+#### Scenario: the tab after a change of folder
+- **GIVEN** a visitor is on Doubles 22 with Phoenix 2 in view
+- **WHEN** they pick Doubles 23
+- **THEN** the tab reads "D23 Tier List — Phoenix 2 | PIU Scores"
+
+#### Scenario: the tab in a folder the mix does not hold
+- **GIVEN** Phoenix 2 holds no Singles 29 chart
+- **WHEN** a visitor opens `/TierLists/Single/29` with Phoenix 2 in view
+- **THEN** the tab reads "PIU Tier List"
 
 ### Requirement: TIERS-002 Older addresses answer with a permanent redirect
 The addresses in the table MUST answer with a permanent redirect (301) to `/TierLists/{type}/{level}`, carrying a
@@ -469,17 +481,23 @@ SPEED-006), and Ranked by MUST NOT be remembered.
 - **THEN** the page opens on Community
 
 ### Requirement: TIERS-026 Loading, and a list that changed since
-While a folder's list loads, on every view, the page MUST show "Compiling your personalized tier list.", or for a visitor
-who is not signed in and has just opened the page the lists of TIERS-028 in its place, with the folder
-picker, the View, Ranked by and Shown Difficulty selects and Download off, and a chart a list names that the folder does
-not hold MUST be left out without a word. On a mix with Phoenix scoring the list a folder shows MUST be read once and
-kept for up to six hours, or until an hour passes without it being read, and for a minute only when it found nothing
-under PUMBILITY; a change to a list therefore shows on the page within six hours.
+While a folder's list loads, on every view, the page MUST show "Compiling your personalized tier list.", with the folder
+picker, the View, Ranked by and Shown Difficulty selects and Download off. While the plain list of TIERS-028 shows, that
+sentence, the picker, the selects and Download MUST NOT show at all. A chart a list names that the folder does not hold
+MUST be left out without a word. On a mix with Phoenix scoring the list a folder shows MUST be read once and kept for up
+to six hours, or until an hour passes without it being read, and for a minute only when it found nothing under PUMBILITY;
+a change to a list therefore shows on the page within six hours.
 
 #### Scenario: a rebuild after a visit
 - **GIVEN** a visitor viewed Doubles 20 ranked by Pass Difficulty at 10:00 UTC, and the list was rebuilt at 10:30 UTC
 - **WHEN** they open Doubles 20 again at 16:30 UTC
 - **THEN** the sections show the rebuilt list
+
+#### Scenario: a visitor's first moments on a folder
+- **GIVEN** a visitor who is not signed in has opened `/TierLists/Double/20`
+- **WHEN** the live connection comes up and the folder's list is still loading
+- **THEN** the page still shows the plain list of TIERS-028
+- **AND** it shows no folder picker, no select and no Download
 
 ### Requirement: TIERS-027 What a player without a linked RISE account is not shown
 For a signed-in player who does not count as linked (see CHANNEL-015), the page MUST leave out of its list each chart that
@@ -504,10 +522,12 @@ Folder Stats and every tier MUST be the same whether the charts are listed or no
 
 ### Requirement: TIERS-028 The first response carries the list for a visitor who is not signed in
 The first response to a visitor who is not signed in MUST carry what the table says, as plain text and links, for the mix
-in view. The page the other requirements describe MUST take its place once that page has its own list to show. A folder's
-list MUST be the Community view's sections ranked by Pass Difficulty, in the order of TIERS-006 and TIERS-008, whatever
-list the address names or the viewer was last shown. It MUST NOT carry any of it on a mix with legacy scoring, for a
-folder the mix in view does not hold (see CATALOG-008), or for a signed-in player, who would see another list first.
+in view. A folder's list MUST be the Community view's sections ranked by Pass Difficulty, in the order of TIERS-006 and
+TIERS-008 by scoring levels up to an hour old, whatever list the address names or the viewer was last shown. It MUST NOT
+carry any of it on a mix with legacy scoring, for a folder the mix in view does not hold (see CATALOG-008), or for a
+signed-in player, who would see another list first. The page the other requirements describe - on `/TierLists`, the
+folder TIERS-001 opens - MUST take the plain list's place once it has its own list to show, but a reader who has scrolled
+into the plain list MUST keep it until they are back at its top. A reload MUST start at the top.
 
 | Address | Carries |
 |---|---|
@@ -524,6 +544,21 @@ folder the mix in view does not hold (see CATALOG-008), or for a signed-in playe
 - **GIVEN** Phoenix 2 holds Singles, Doubles and CoOp folders
 - **WHEN** a reader that runs no script requests `/TierLists` with Phoenix 2 in view
 - **THEN** the answer links to every one of them
+
+#### Scenario: every folder first, then the last one
+- **GIVEN** a visitor who is not signed in last viewed Singles 18
+- **WHEN** they open `/TierLists`
+- **THEN** it shows a link to every folder, and then the Singles 18 folder in their place
+
+#### Scenario: a visitor who has started reading
+- **GIVEN** a visitor who is not signed in has scrolled into the plain list of `/TierLists/Double/20`
+- **WHEN** the live page has its list
+- **THEN** the plain list stays, and the live page takes its place once they are back at its top
+
+#### Scenario: scoring levels measured again
+- **GIVEN** a visitor opened Doubles 20 at 05:00 UTC, and its charts' scoring levels were measured again at 05:10 UTC
+- **WHEN** another visitor opens it at 05:30 UTC
+- **THEN** the plain list orders each section by the levels from before 05:10 UTC, and the live page by the new ones
 
 #### Scenario: a signed-in player
 - **GIVEN** PlayerOne is signed in and last viewed the Personalized view

@@ -67,6 +67,7 @@ public sealed class LayoutContractTests : IAsyncLifetime
         "Draw random charts by type and level, then protect or veto what comes up.")]
     [Trait("Verifies", "SEO-019")]
     [Trait("Verifies", "SEO-001")]
+    [Trait("Verifies", "LIFECALC-003")]
     public async Task AToolNamesItselfInItsFirstResponseAndOnlyOnceWhenItIsLive(string address, string title,
         string tabOnceLive, string description)
     {

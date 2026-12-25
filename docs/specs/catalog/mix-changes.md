@@ -75,7 +75,7 @@ Below the song lookup the page MUST show the first case of the table that applie
 
 | Case | What shows |
 |---|---|
-| the tabs and the song lookup are not ready yet | the plain lists of MIXDIFF-016 |
+| the tabs and the song lookup are not ready yet, or the reader has scrolled into the plain lists and is not back at their top | the plain lists of MIXDIFF-016 |
 | `From` and `To` are the same mix | "Pick two different mixes.", and the song lookup offers no songs |
 | no chart was re-rated and no song or chart arrived or left (see MIXDIFF-005), whatever happened to note counts | "Nothing changed between these two mixes.", and no tabs |
 | anything else | the tabs (see MIXDIFF-006) |
@@ -85,6 +85,11 @@ Below the song lookup the page MUST show the first case of the table that applie
 - **WHEN** the page has loaded
 - **THEN** it reads "Pick two different mixes."
 - **AND** no tabs are shown
+
+#### Scenario: the tabs are ready, and the reader is halfway down
+- **GIVEN** a visitor has scrolled into the plain lists of `/MixChanges/phoenix/phoenix-2`
+- **WHEN** the tabs and the song lookup are ready
+- **THEN** the page still shows the plain lists, and no tabs
 
 ### Requirement: MIXDIFF-005 How each chart is counted
 The page MUST match charts across the two mixes by their one chart identity, and songs by name without regard to letter
@@ -284,9 +289,10 @@ A request for `GET ChartCompare` MUST be answered with a permanent redirect (301
 ### Requirement: MIXDIFF-016 The first response lists every change
 The page's first response MUST carry its heading, its line naming the pair, and every change between the two mixes, as
 plain lists under the headings the tabs use (see MIXDIFF-006), in the table's order, leaving out a list with nothing in
-it. Each chart MUST be a link to its page (see CPAGE-001) on the mix the table names. The lists MUST stay until the tabs
-and the song lookup are ready, which then take their place without the page moving to another scroll position. Where
-MIXDIFF-004 shows a sentence in place of the tabs, the first response MUST carry that sentence and no list.
+it. Each chart MUST be a link to its page (see CPAGE-001) on the mix the table names. The tabs and the song lookup MUST
+take the plain lists' place once they are ready, without the page moving to another scroll position, but a reader who has
+scrolled into the plain lists MUST keep them until they are back at their top. A reload MUST start at the top.
+Where MIXDIFF-004 shows a sentence in place of the tabs, the first response MUST carry that sentence and no list.
 
 | List | Holds | Links to |
 |---|---|---|
@@ -300,6 +306,16 @@ MIXDIFF-004 shows a sentence in place of the tabs, the first response MUST carry
 - **WHEN** a reader that runs no script requests `/MixChanges/phoenix/phoenix-2`
 - **THEN** under `Re-rated`, the "D20 folder" list holds Iolite Sky with D20 and D21, linking to its chart page
 - **AND** `Left` holds Nxde with its charts
+
+#### Scenario: a reader who has started reading
+- **GIVEN** a visitor has scrolled to the thirtieth chart of `Re-rated` before the tabs are ready
+- **WHEN** the tabs are ready
+- **THEN** the plain lists stay where they are, and the tabs take their place once the visitor is back at their top
+
+#### Scenario: a reload halfway down
+- **GIVEN** a visitor has scrolled halfway down the page
+- **WHEN** they reload it
+- **THEN** the page starts at the top
 
 #### Scenario: a pair with nothing between them
 - **GIVEN** no chart was re-rated and no song or chart arrived or left between two mixes
