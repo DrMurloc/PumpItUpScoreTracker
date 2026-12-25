@@ -85,10 +85,10 @@ public sealed class RecapPeopleTests(E2EAppFixture fixture) : RecapBrowserTestBa
 
         await Expect(Page.Locator($"{OnePerson} h2")).ToHaveTextAsync("COMPANION");
         await Expect(Page.Locator($"{OnePerson} .is")).ToContainTextAsync("Hipster");
-        await Expect(Page.Locator($"{OnePerson} .first li")).ToHaveTextAsync("Pump Mashter49 of 718 players");
+        await Expect(Page.Locator($"{OnePerson} .first li")).ToHaveTextAsync("Pump Mashter 49 of 718 players");
         await Expect(Page.Locator($"{OnePerson} .ask p")).ToHaveTextAsync("912,219, the same backward.");
         await Page.ReloadAsync();
-        await Expect(Page.Locator($"{OnePerson} .first li")).ToHaveTextAsync("Pump Mashter49 of 718 players");
+        await Expect(Page.Locator($"{OnePerson} .first li")).ToHaveTextAsync("Pump Mashter 49 of 718 players");
         await Page.GoBackAsync();
         await Expect(Page.Locator(OnePerson)).ToHaveCountAsync(0);
         await Expect(Page.Locator(EverybodyUnderTheFlag)).ToBeVisibleAsync();

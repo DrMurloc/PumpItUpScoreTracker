@@ -127,9 +127,10 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
 
         await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
         var row = Assert.Single(await database.Set<RecapEditionEntity>().ToArrayAsync());
-        Assert.Equal(("2026",
-                "{\"players\":1147,\"badgeHolders\":{\"PumpMashter\":49},\"achievementHolders\":{\"TacoCat\":152}}", Tuesday),
-            (row.Edition, row.Shared, row.WorkedOutAt));
+        var shared = RecapJson.Read<RecapShared>(row.Shared)!;
+        Assert.Equal(("2026", Tuesday, 1_147), (row.Edition, row.WorkedOutAt, shared.Players));
+        Assert.Equal((49, 152),
+            (shared.BadgeHolders[Badge2026.PumpMashter], shared.AchievementHolders[Achievement2026.TacoCat]));
     }
 
     [Fact]
