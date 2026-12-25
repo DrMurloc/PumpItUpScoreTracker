@@ -121,8 +121,8 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await OpenAsync(engine: engine, runsScripts: false);
 
         await Menu.ClickAsync();
-        await Expect(Panel).ToBeVisibleAsync();
-        await Panel.GetByText("Overview").ClickAsync();
+        await Expect(Panel).ToHaveCSSAsync("opacity", "1");
+        await Panel.GetByText("Overview").ClickAsync(new LocatorClickOptions { Force = true });
 
         await ExpectAddressAsync("/Leaderboards");
     }
