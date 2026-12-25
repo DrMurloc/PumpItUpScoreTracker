@@ -36,6 +36,15 @@ public sealed class SiteSearchTests(StorybookFixture storybook)
     [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
+    [Trait("Verifies", "SEARCH-015")]
+    [Trait("Verifies", "SEARCH-016")]
+    [Trait("Verifies", "SEARCH-017")]
+    [Trait("Verifies", "SEARCH-018")]
+    [Trait("Verifies", "SEARCH-019")]
+    [Trait("Verifies", "SEARCH-020")]
+    [Trait("Verifies", "SEARCH-021")]
+    [Trait("Verifies", "SEARCH-023")]
+    [Trait("Verifies", "SEARCH-024")]
     public async Task EverythingPeopleTypeGetsItsAnswer(Engine engine)
     {
         var wrong = (await AskAllAsync(engine))

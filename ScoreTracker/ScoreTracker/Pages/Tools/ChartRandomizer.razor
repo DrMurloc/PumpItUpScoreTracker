@@ -28,11 +28,6 @@
 @using ScoreTracker.Web.Services.Contracts
 
 <PageTitle>@(_contextTournamentId == null ? (string)L["Chart Randomizer"] : ContextName)</PageTitle>
-<HeadContent>
-    <meta name="description" content="Randomize and protect/veto Pump It Up charts"/>
-    <meta property="og:title" content="PIU Chart Randomizer">
-    <meta property="og:description" content="Randomize and protect/veto Pump It Up charts">
-</HeadContent>
 
 @{
     RenderFragment newMatchBody =

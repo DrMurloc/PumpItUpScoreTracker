@@ -294,7 +294,7 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     [InlineData(MixEnum.Phoenix2, "/UploadPhoenixScores")]
     [InlineData(MixEnum.XX, "/UploadXXScores")]
     [InlineData(MixEnum.Prime2, "/UploadXXScores")]
-    [Trait("Verifies", "NAV-005")]
+    [Trait("Verifies", "NAV-024")]
     public void ImportPointsAtTheImporterThatMixUses(MixEnum mix, string expected)
     {
         Assert.Contains(expected, AllHrefs(Render(Model(mix: mix))));

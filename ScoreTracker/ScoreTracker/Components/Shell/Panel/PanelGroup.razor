@@ -1,0 +1,27 @@
+@namespace ScoreTracker.Web.Components
+
+@if (Entries.Any())
+{
+    <section class="sh-group">
+        <h3>@Title</h3>
+        @foreach (var part in Entries.GroupBy(e => InParts && e.Section == DestinationSection.OfficialLeaderboards).OrderBy(p => p.Key))
+        {
+            @if (InParts)
+            {
+                <h4>@(part.Key ? L["Leaderboards: Official"] : L["PIU Scores"])</h4>
+            }
+            @foreach (var entry in part)
+            {
+                <PanelLink Entry="entry" />
+            }
+        }
+    </section>
+}
+
+@code {
+    [Parameter] [EditorRequired] public string Title { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public IEnumerable<PanelEntry> Entries { get; set; } = null!;
+
+    [Parameter] public bool InParts { get; set; }
+}

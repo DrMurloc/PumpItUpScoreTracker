@@ -17,7 +17,7 @@
         <div class="srp-plain" data-plain-list data-gives-way-at-end>
             <p class="srp-plain-count">@L["{0} charts", _firstPage.TotalCount.ToString("N0")]</p>
             <ul class="srp-plain-charts">
-                @foreach (var chart in _firstPage.Results.Select(r => r.Chart))
+                @foreach (var chart in _firstPage.Charts)
                 {
                     <li class="srp-plain-chart">
                         <a class="srp-plain-link" href="@chart.CanonicalPath()">@chart.Song.Name @chart.DifficultyDisplay</a>
@@ -43,13 +43,13 @@
     [CascadingParameter] private HttpContext HttpContext { get; set; } = null!;
 
     private MixEnum _mix;
-    private ChartSearchResultPage? _firstPage;
+    private ChartListFirstPage? _firstPage;
 
     protected override async Task OnInitializedAsync()
     {
         _mix = await UiSettings.GetSelectedMix(HttpContext.RequestAborted);
         if (HttpContext.Request.Query.Count > 0 || LivePage.IsUpAlready(HttpContext.Request)) return;
 
-        _firstPage = await Mediator.Send(new SearchChartsQuery { Mix = _mix }, HttpContext.RequestAborted);
+        _firstPage = await Mediator.Send(new GetChartListFirstPageQuery(_mix));
     }
 }

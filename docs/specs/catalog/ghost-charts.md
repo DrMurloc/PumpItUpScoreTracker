@@ -67,7 +67,7 @@ songs share a name.
 #### Scenario: found by name
 - **GIVEN** Midnight Sonata S23 is a ghost chart on Rise, and a visitor's mix in view is Rise
 - **WHEN** they type "midnight sonata" in the search box
-- **THEN** the `Charts` section lists Midnight Sonata S23
+- **THEN** Midnight Sonata is listed, with its S23
 
 #### Scenario: one song with both kinds
 - **GIVEN** Conflict holds an S20 and a D24 on Phoenix 2, and an HD21 and an HD18 that are ghost charts there
