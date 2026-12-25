@@ -478,6 +478,50 @@ public sealed class SearchChartsHandlerTests
             Times.Once);
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.XX)]
+    [Trait("Verifies", "CHARTS-025")]
+    [Trait("Verifies", "CHARTS-013")]
+    public async Task TheFirstPageIsTheOneTheSearchOpensWithReadFromTheChartsAndTheirOrderAlone(MixEnum mix)
+    {
+        var charts = Enumerable.Range(0, 40)
+            .Select(i => MakeChart(Guid.NewGuid(), mix, $"Song {i * 7 % 40:00}", 20 + i % 3)).ToArray();
+        SeedMix(mix, charts);
+        var measured = charts.Where((_, i) => i % 4 != 0).ToDictionary(c => c.Id, c => c.Level + c.Song.Name.ToString()[^1] % 10 * .1);
+        _scoringLevels.Setup(s => s.GetScoringLevels(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(measured);
+        _ratings.Setup(r => r.GetAllChartRatedDifficulties(MixEnum.XX, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(measured.Select(m => new ChartDifficultyRatingRecord(m.Key, m.Value, 3, 0)).ToArray());
+        var handler = BuildHandler();
+
+        var first = await handler.Handle(new GetChartListFirstPageQuery(mix), CancellationToken.None);
+
+        _scores.VerifyNoOtherCalls();
+        _metrics.VerifyNoOtherCalls();
+        _tierLists.VerifyNoOtherCalls();
+        var search = await handler.Handle(new SearchChartsQuery { Mix = mix }, CancellationToken.None);
+        Assert.Equal(24, first.Charts.Count);
+        Assert.Equal(search.Results.Select(r => r.Chart.Id), first.Charts.Select(c => c.Id));
+        Assert.Equal(search.TotalCount, first.TotalCount);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.XX)]
+    [Trait("Verifies", "CHARTS-024")]
+    public async Task TheFirstPageAndTheSearchReadTheirOrderOnceSoItNeverDiffers(MixEnum mix)
+    {
+        SeedMix(mix, MakeChart(Guid.NewGuid(), mix, "Cached", 20));
+        var handler = BuildHandler();
+
+        await handler.Handle(new GetChartListFirstPageQuery(mix), CancellationToken.None);
+        await handler.Handle(new SearchChartsQuery { Mix = mix }, CancellationToken.None);
+        await handler.Handle(new GetChartListFirstPageQuery(mix), CancellationToken.None);
+
+        Assert.Equal(1, _scoringLevels.Invocations.Count + _ratings.Invocations.Count);
+    }
+
     private static Chart Stamped(Chart chart, string version, int order, DateOnly? date = null)
     {
         var added = new VersionStamp(chart.Mix, version, date, order);

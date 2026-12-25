@@ -3249,6 +3249,9 @@
   <data name="Draw pushed to Discord" xml:space="preserve">
     <value>Blubrgl gruplogro ro Discord</value>
   </data>
+  <data name="Draw random charts by type and level, then protect or veto what comes up." xml:space="preserve">
+    <value>Blubrgl romorg murgl murm morg ap grorpmurm, mrplurg gurgurgl ol momo rglmorg gurgglarg gro.</value>
+  </data>
   <data name="Draw random charts for a set or a match" xml:space="preserve">
     <value>Blubrgl romorg murgl ro a grolp argl a blurgur</value>
   </data>
@@ -13320,6 +13323,9 @@
   </data>
   <data name="Where every song starts you." xml:space="preserve">
     <value>Blarggrorp murgglorg mrgl rglmagl blub.</value>
+  </data>
+  <data name="Where everyone who records their scores here stands, on every board." xml:space="preserve">
+    <value>Blarggrorp lurgblargmurg lurg blubgrorp grglblarg mgrlgmrg blubmorg morggrrgl, ap murgglorg mrglblarg.</value>
   </data>
   <data name="Where it typically sits" xml:space="preserve">
     <value>Gorpo ug rorggl mrogl</value>

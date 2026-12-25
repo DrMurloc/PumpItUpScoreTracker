@@ -76,6 +76,36 @@ public sealed class LeaderboardsTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SEO-019")]
+    [Trait("Verifies", "SEO-001")]
+    [Trait("Verifies", "SEO-003")]
+    public async Task EachPageNamesItselfInItsFirstResponseAndTheNumbersOwnPagesDoNot()
+    {
+        await _fixture.Seed.SeedToggleAsync("Leaderboards", "Live");
+
+        foreach (var (address, title) in new[]
+                 {
+                     (Overview, "Leaderboards"), (Rankings, "Rankings — Leaderboards"),
+                     (Challenges, "Weekly & Daily — Leaderboards"), (Numbers, "By the Numbers — Leaderboards"),
+                     (HowItsCounted, "How It's Counted — Leaderboards")
+                 })
+        {
+            var html = await FirstResponse(address);
+            Assert.Contains($"<title>{title} | PIU Scores</title>", html);
+            Assert.Contains($"property=\"og:title\" content=\"{title}\"", html);
+            Assert.Contains("name=\"description\" content=\"Where everyone who records their scores here stands, on every board.\"", html);
+            Assert.Contains($"rel=\"canonical\" href=\"https://piuscores.arroweclip.se{address}\"", html);
+        }
+
+        Assert.Contains("<title>PIU Scores</title>", await FirstResponse(Numbers + "/Arrows"));
+    }
+
+    private async Task<string> FirstResponse(string address)
+    {
+        return WebUtility.HtmlDecode(await (await _page.APIRequest.GetAsync(_fixture.BaseUrl + address)).TextAsync());
+    }
+
+    [Fact]
     [Trait("Verifies", "TOGGLE-002")]
     [Trait("Verifies", "TOGGLE-003")]
     public async Task WhileItIsHiddenNobodyButTheOwnerMeetsIt()
@@ -90,6 +120,8 @@ public sealed class LeaderboardsTests : IAsyncLifetime
         {
             Assert.Equal((int)HttpStatusCode.NotFound, page.Status);
             Assert.Contains("nf-miss", await page.TextAsync());
+            Assert.Contains("<title>PIU Scores</title>", await page.TextAsync());
+            Assert.DoesNotContain("property=\"og:title\"", await page.TextAsync());
         }
 
         foreach (var page in hidden.Append(missing).Append(await _page.APIRequest.GetAsync(_fixture.BaseUrl + "/TierLists")))

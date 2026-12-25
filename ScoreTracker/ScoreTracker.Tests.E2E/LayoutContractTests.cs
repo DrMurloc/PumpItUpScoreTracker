@@ -60,6 +60,28 @@ public sealed class LayoutContractTests : IAsyncLifetime
             .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
     }
 
+    [Theory]
+    [InlineData("/LifeCalculator", "Life Calculator", "PIU Life Calculator",
+        "What a miss actually costs you, and how much clean combo it takes to earn it back.")]
+    [InlineData("/ChartRandomizer", "Chart Randomizer", "Chart Randomizer",
+        "Draw random charts by type and level, then protect or veto what comes up.")]
+    [Trait("Verifies", "SEO-019")]
+    [Trait("Verifies", "SEO-001")]
+    [Trait("Verifies", "LIFECALC-003")]
+    public async Task AToolNamesItselfInItsFirstResponseAndOnlyOnceWhenItIsLive(string address, string title,
+        string tabOnceLive, string description)
+    {
+        var first = await (await _page.GotoAsync(address))!.TextAsync();
+        Assert.Contains($"<title>{title} | PIU Scores</title>", first);
+        Assert.Contains($"property=\"og:description\" content=\"{description}\"", first);
+
+        await Expect(_page).ToHaveTitleAsync(tabOnceLive, new PageAssertionsToHaveTitleOptions { Timeout = 60_000 });
+        await Expect(_page.Locator("meta[name=description]")).ToHaveCountAsync(1);
+        await Expect(_page.Locator("meta[name=description]")).ToHaveAttributeAsync("content", description);
+        await Expect(_page.Locator("meta[property='og:title']")).ToHaveCountAsync(1);
+        await Expect(_page.Locator("meta[property='og:title']")).ToHaveAttributeAsync("content", title);
+    }
+
     [Fact]
     [Trait("Verifies", "NAV-004")]
     [Trait("Verifies", "LIFECALC-003")]

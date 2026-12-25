@@ -3,6 +3,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Internal;
 using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.ChartIntelligence.Contracts;
@@ -24,10 +25,13 @@ public sealed class TierListsPlainListTests : ComponentTestBase
     private readonly List<Chart> _charts = new();
     private readonly List<SongTierListEntry> _ranked = new();
     private readonly Dictionary<Guid, double> _scoringLevels = new();
+    private DateTimeOffset _now = new(2026, 12, 24, 5, 0, 0, TimeSpan.Zero);
 
     public TierListsPlainListTests()
     {
-        Services.AddMemoryCache();
+        var clock = new Mock<ISystemClock>();
+        clock.SetupGet(c => c.UtcNow).Returns(() => _now);
+        Services.AddMemoryCache(o => o.Clock = clock.Object);
         Services.AddScoped<PlainTierLists>();
         SetRendererInfo(new RendererInfo("Static", false));
         ComponentFactories.AddStub<ChartSkills>(p => $"<live>{p.Get(c => c.ChartTypeRoute)}/{p.Get(c => c.LevelRoute)}</live>");
@@ -39,7 +43,7 @@ public sealed class TierListsPlainListTests : ComponentTestBase
         UiSettings.Setup(s => s.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(mix);
         Mediator.Setup(m => m.Send(new GetChartsQuery(mix), It.IsAny<CancellationToken>())).ReturnsAsync(_charts);
         Mediator.Setup(m => m.Send(new GetChartScoringLevelsQuery(mix), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(_scoringLevels);
+            .ReturnsAsync(() => new Dictionary<Guid, double>(_scoringLevels));
         Mediator.Setup(m => m.Send(It.Is<GetBlendedTierListQuery>(q =>
                     q.Mix == mix && q.Lens == "Pass" && !q.Personalized && q.UserId == null),
                 It.IsAny<CancellationToken>()))
@@ -227,6 +231,30 @@ public sealed class TierListsPlainListTests : ComponentTestBase
         Mediator.Verify(m => m.Send(It.IsAny<GetBlendedTierListQuery>(), It.IsAny<CancellationToken>()),
             Times.Exactly(2));
         Mediator.Verify(m => m.Send(It.IsAny<GetChartScoringLevelsQuery>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-028")]
+    public async Task ScoringLevelsMeasuredAgainOrderTheListWithinTheHour()
+    {
+        var conflict = Add("Conflict", ChartType.Double, 20, TierListCategory.Medium, 20.1);
+        Add("Digitalis", ChartType.Double, 20, TierListCategory.Medium, 20.4);
+        Assert.Equal(new[] { "Conflict", "Digitalis" }, await ListedToAnotherVisitor());
+
+        _scoringLevels[conflict.Id] = 20.9;
+        _now = _now.AddMinutes(59);
+        Assert.Equal(new[] { "Conflict", "Digitalis" }, await ListedToAnotherVisitor());
+
+        _now = _now.AddMinutes(1);
+        Assert.Equal(new[] { "Digitalis", "Conflict" }, await ListedToAnotherVisitor());
+    }
+
+    private async Task<string[]> ListedToAnotherVisitor()
+    {
+        using var visit = Services.CreateScope();
+        var list = await visit.ServiceProvider.GetRequiredService<PlainTierLists>()
+            .Folder(MixEnum.Phoenix2, "Double", 20, CancellationToken.None);
+        return list!.Sections.SelectMany(s => s.Charts).Select(c => c.Song.Name.ToString()).ToArray();
     }
 
     private void AssertOnlyTheLivePage(string? type, int? level)

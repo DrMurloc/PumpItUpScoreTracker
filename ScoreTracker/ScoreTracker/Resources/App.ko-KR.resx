@@ -3235,6 +3235,9 @@
   <data name="Draw pushed to Discord" xml:space="preserve">
     <value>추첨 결과를 Discord로 보냈습니다</value>
   </data>
+  <data name="Draw random charts by type and level, then protect or veto what comes up." xml:space="preserve">
+    <value>종류와 레벨별로 채보를 무작위로 뽑은 뒤, 나온 채보를 보호하거나 밴하세요.</value>
+  </data>
   <data name="Draw random charts for a set or a match" xml:space="preserve">
     <value>세트나 대회에 쓸 채보를 무작위로 뽑기</value>
   </data>
@@ -13257,6 +13260,9 @@
   </data>
   <data name="Where every song starts you." xml:space="preserve">
     <value>모든 곡이 여기서 시작합니다.</value>
+  </data>
+  <data name="Where everyone who records their scores here stands, on every board." xml:space="preserve">
+    <value>이곳에 점수를 기록하는 모든 플레이어의 보드별 순위입니다.</value>
   </data>
   <data name="Where it typically sits" xml:space="preserve">
     <value>보통 순위</value>

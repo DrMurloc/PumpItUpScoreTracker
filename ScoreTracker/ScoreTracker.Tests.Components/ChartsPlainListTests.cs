@@ -1,5 +1,4 @@
 using Bunit;
-using MediatR;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Http;
 using Moq;
@@ -17,7 +16,6 @@ namespace ScoreTracker.Tests.Components;
 public sealed class ChartsPlainListTests : ComponentTestBase
 {
     private readonly DefaultHttpContext _request = new();
-    private readonly List<SearchChartsQuery> _searches = new();
     private readonly List<Chart> _found = new();
     private int _total;
 
@@ -26,10 +24,8 @@ public sealed class ChartsPlainListTests : ComponentTestBase
         SetRendererInfo(new RendererInfo("Static", false));
         ComponentFactories.AddStub<Charts>("<live></live>");
         UiSettings.Setup(s => s.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Phoenix2);
-        Mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()))
-            .Callback<IRequest<ChartSearchResultPage>, CancellationToken>((q, _) => _searches.Add((SearchChartsQuery)q))
-            .ReturnsAsync(() => new ChartSearchResultPage(
-                _found.Select(c => ChartsPageTests.ResultOf(c)).ToArray(), _total));
+        Mediator.Setup(m => m.Send(new GetChartListFirstPageQuery(MixEnum.Phoenix2), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => new ChartListFirstPage(_found, _total));
     }
 
     private void Find(string song, ChartType type, int level, string artist, Bpm? bpm, LegacySlot? slot = null)
@@ -76,13 +72,16 @@ public sealed class ChartsPlainListTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "CHARTS-025")]
-    public void ThePlainListIsOneSearchOfTheMixInViewWithNothingOfAPlayers()
+    public void AVisitorWhoLeavesDoesNotStopAReadTheNextOneNeeds()
     {
-        CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
+        using var leaving = new CancellationTokenSource();
+        _request.RequestAborted = leaving.Token;
 
         Open();
 
-        Assert.Equal(new SearchChartsQuery { Mix = MixEnum.Phoenix2 }, Assert.Single(_searches));
+        Mediator.Verify(m => m.Send(new GetChartListFirstPageQuery(MixEnum.Phoenix2), CancellationToken.None),
+            Times.Once);
+        Mediator.VerifyNoOtherCalls();
     }
 
     [Theory]
@@ -117,6 +116,6 @@ public sealed class ChartsPlainListTests : ComponentTestBase
         Assert.Empty(page.FindAll("[data-plain-list]"));
         Assert.Empty(page.FindAll("script"));
         Assert.Single(page.FindAll("live"));
-        Assert.Empty(_searches);
+        Mediator.VerifyNoOtherCalls();
     }
 }
