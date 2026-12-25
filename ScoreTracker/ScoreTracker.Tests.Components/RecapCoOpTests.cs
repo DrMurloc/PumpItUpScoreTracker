@@ -13,9 +13,9 @@ public sealed class RecapCoOpTests : RecapTestBase
         CoOpTitleHolders = [128, 61, 42, 36, 30, 26, 20, 16, 15, 13, 9, 6, 5]
     };
 
-    private IElement DrawCoOps(CoOpSlide slide)
+    private IElement DrawCoOps(CoOpSlide slide, RecapShared? shared = null)
     {
-        return Draw(Seen(SeenBy(DeckOf() with { CoOps = slide }, true) with { Shared = Shared })).Find(".coop");
+        return Draw(Seen(SeenBy(DeckOf() with { CoOps = slide }, true) with { Shared = shared ?? Shared })).Find(".coop");
     }
 
     [Fact]
@@ -29,6 +29,29 @@ public sealed class RecapCoOpTests : RecapTestBase
         Assert.Equal(new[] { "5 of 115", "0 of 22", "0 of 6", "0 of 1" }, slide.QuerySelectorAll(".by li").Select(Words));
         Assert.Null(slide.QuerySelector(".lad .me:not(.fig)"));
         Assert.Equal("LV.1128", Words(slide.QuerySelector(".lad .nx")!));
+    }
+
+    [Theory]
+    [InlineData(null, "Phoenix 2 has 151.")]
+    [InlineData(1, "Passed five of Phoenix 2’s 151 co-ops.")]
+    [Trait("Verifies", "Y26-010")]
+    public void HowManyCoOpsThereAreIsCountedAndNotWrittenDown(int? rung, string says)
+    {
+        var slide = DrawCoOps(new CoOpSlide(new Dictionary<int, int> { [2] = 5 }) { Rung = rung },
+            Shared with { CoOpsByPlayers = new Dictionary<int, int> { [2] = 120, [3] = 24, [4] = 6, [5] = 1 } });
+
+        Assert.Equal(says, Words(slide.QuerySelector(".why")!));
+        Assert.Equal("5 of 120", Words(slide.QuerySelector(".by li")!));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(1)]
+    [Trait("Verifies", "Y26-010")]
+    public void WhereNobodyHasCountedThemTheSentenceIsLeftOut(int? rung)
+    {
+        Assert.Null(DrawCoOps(new CoOpSlide(new Dictionary<int, int> { [2] = 5 }) { Rung = rung }, new RecapShared(1_146))
+            .QuerySelector(".why"));
     }
 
     [Fact]

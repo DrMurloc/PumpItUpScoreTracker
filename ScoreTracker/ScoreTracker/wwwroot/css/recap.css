@@ -1163,7 +1163,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .every .far.new .num{left:1.6rem;bottom:.9rem}
 .every .trip~.tm{left:1.8rem;right:1.8rem;width:auto;top:calc(var(--h1) * 2 + var(--H) + 10.4rem);bottom:1.2rem;font-size:2.5rem}
 }
-@media (max-aspect-ratio:3/4) and (min-aspect-ratio:3/5){
+@media (max-aspect-ratio:3/4) and (min-aspect-ratio:13/20){
 .every .wall:not(.tall)~.low{display:grid;grid-template-columns:22rem 1fr;align-items:start;gap:0;top:calc(var(--H) * 2 + 10rem);font-size:2.6rem}
 .every .want .v-mix{white-space:normal}
 .every .duo{height:12rem}
@@ -1237,7 +1237,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .coop .k{position:absolute;left:calc(var(--m) + 3rem);top:8.6rem;font-size:3rem;line-height:1;font-stretch:80%}
 .coop h2{position:absolute;left:calc(var(--m) + 2.8rem);top:12.4rem;width:35.4rem;height:25.6rem;font-size:17rem;line-height:.82}
 .coop .tx{position:absolute;left:calc(var(--m) + 3.2rem);top:40.6rem;width:34rem;height:16rem;display:grid;align-content:start;row-gap:.6em;font-size:2.8rem;line-height:1.12}
-.coop .why .v{color:var(--gold);font-weight:700}
+.coop .got .p0{color:var(--gold);font-weight:700}
 .coop .far{font-size:.82em;line-height:1.16;color:var(--soft)}
 .coop .far .p0{color:var(--gold);font-weight:700}
 .coop .by{position:absolute;left:calc(var(--m) + 2.6rem);bottom:2.4rem;width:37.6rem;display:grid;grid-template-columns:repeat(4,1fr);column-gap:1rem;font-size:2rem;line-height:1;text-align:center}
@@ -1342,10 +1342,11 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .flag .carry{grid-column:1/3;order:-1;justify-self:start;width:max-content;max-width:calc(100% + 3rem);margin:-1rem 0 0 -3rem;padding:0 3.4rem 0 3rem;font-size:2.3rem;font-weight:700;line-height:1.7;--h:3.9rem}
 .flag .all{display:flex;align-items:center;gap:1.2rem;height:5rem;padding:0 2.2rem 0 2.8rem;font-size:2.3rem;font-weight:700;white-space:nowrap;background:var(--tile);color:var(--acid);--h:5rem}
 .flag .few .hero{order:0}
-.flag .us{position:absolute;inset:auto 0 0;display:flex;justify-content:center;align-items:flex-end;gap:3rem;padding:0 3rem;background:linear-gradient(#0000 calc(100% - 4.4rem),var(--ground) 0)}
+.flag .us{position:absolute;inset:auto 0 0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,max-content);justify-content:center;align-items:end;gap:3rem;padding:0 3rem;background:linear-gradient(#0000 calc(100% - 4.4rem),var(--ground) 0)}
 .flag .us li,.flag .us button{display:block;text-align:center}
 .flag .us .fig{width:21rem;margin:0 auto -.3rem;translate:calc(var(--s) * 3.1%) 0;filter:drop-shadow(.28rem 0 0 var(--pit)) drop-shadow(-.28rem 0 0 var(--pit)) drop-shadow(0 .28rem 0 var(--pit)) drop-shadow(0 -.28rem 0 var(--pit))}
-.flag .us b{display:block;font-size:2.6rem;font-weight:600;line-height:4.4rem;white-space:nowrap}
+.flag .us b{display:block;min-height:4.4rem;font-size:2.6rem;font-weight:600;line-height:4.4rem;white-space:nowrap}
+.flag .us [data-fit]{display:block}
 .flag .us .me b{color:var(--gold)}
 .flag .alone{font-size:3.4rem;line-height:1.16;grid-column:1/3;text-align:center}
 @media (max-aspect-ratio:3/4){
@@ -1390,6 +1391,17 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .flag .us .fig{width:26rem}
 .flag .us b{font-size:3rem}
 .flag .alone{font-size:3.8rem}
+}
+.flag .us:has(li:nth-child(3)){grid-auto-columns:minmax(0,var(--each));gap:1.4rem;--each:22.6rem}
+.flag .us:has(li:nth-child(3)) :is(button,.fig){width:100%}
+.flag .us:has(li:nth-child(3)) b{display:grid;align-content:center;height:4.4rem;font-size:2.1rem;line-height:1;white-space:normal}
+@media (max-aspect-ratio:3/4){
+.flag .us:has(li:nth-child(3)){--each:16.4rem}
+.flag .us:has(li:nth-child(3)) b{font-size:1.8rem}
+}
+@media (min-aspect-ratio:5/4){
+.flag .us:has(li:nth-child(3)){gap:4rem;--each:26rem}
+.flag .us:has(li:nth-child(3)) b{font-size:2.4rem}
 }
 .flag.wait .hero .paint,.flag.wait .bar{transform:translateX(-101%)}
 .flag.wait :is(h2,.place,.own,.nm,.row .num,.us li,.words>*){opacity:0}
@@ -1641,14 +1653,14 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .crew .ground .num{grid-area:2/1;height:3.8rem;margin:.2rem 0 0 -.4rem}
 .crew .ground .chev{grid-area:2/3}
 }
-@media (max-aspect-ratio:3/4) and (max-width:599px){
+@media (max-aspect-ratio:3/4) and (max-width:599px),(max-aspect-ratio:273/400){
 .crew .photo{--z:var(--zp);--d:var(--dp);--c:var(--cp)}
 .crew .stand li,.crew .few li{order:var(--op)}
 .crew .few .nm{height:calc(var(--z) * 1.24 * var(--lp,1))}
 .crew .at.p{display:block}
 .crew .stand .no-p,.crew .front .no-p{display:none}
 }
-@media (max-aspect-ratio:3/4) and (min-width:600px){
+@media (min-aspect-ratio:273/400) and (max-aspect-ratio:3/4) and (min-width:600px){
 .crew .photo{--z:var(--zt);--d:var(--dt);--c:var(--ct)}
 .crew .stand li,.crew .few li{order:var(--ot)}
 .crew .few .nm{height:calc(var(--z) * 1.24 * var(--lt,1))}

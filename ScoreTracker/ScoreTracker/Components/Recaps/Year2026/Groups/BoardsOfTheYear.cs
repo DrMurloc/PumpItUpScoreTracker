@@ -13,7 +13,7 @@ public sealed class BoardsOfTheYear(OpenedRecap recap, IStringLocalizer<App> L)
     private const int FirstRows = 5;
     private const double ShortestBar = .03;
 
-    private readonly int _coOps = recap.Shared.CoOpsByPlayers.Values.Sum();
+    private readonly int _coOps = recap.Shared.CoOps();
 
     public IReadOnlyList<KindOfGroup> Kinds()
     {

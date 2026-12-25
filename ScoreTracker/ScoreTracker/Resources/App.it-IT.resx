@@ -8025,8 +8025,8 @@
   <data name="Passed {0} days later." xml:space="preserve">
     <value>Pass dopo {0} giorni.</value>
   </data>
-  <data name="Passed {0} of Phoenix 2's 144 co-ops." xml:space="preserve">
-    <value>Co-op di Phoenix 2 passati: {0} su 144.</value>
+  <data name="Passed {0} of Phoenix 2's {1} co-ops." xml:space="preserve">
+    <value>Co-op di Phoenix 2 passati: {0} su {1}.</value>
   </data>
   <data name="Passed {0} with {1}." xml:space="preserve">
     <value>{0} passato con {1}.</value>
@@ -8266,8 +8266,8 @@
   <data name="Phoenix 2 does price a CO-OP chart, at a flat base of {0} — the way Phoenix priced one at {1} — but that is the CO-OP Rating, a separate number with its own titles and board. It adds nothing to PUMBILITY on either mix." xml:space="preserve">
 	  <value>Phoenix 2 un prezzo al chart CO-OP glielo dà, una base fissa di {0} — come Phoenix la dava a {1} — ma quello è il Rating CO-OP, un numero a sé con i suoi titoli e la sua classifica. Non aggiunge nulla alla PUMBILITY su nessuno dei due Mix.</value>
   </data>
-  <data name="Phoenix 2 has 144." xml:space="preserve">
-    <value>Phoenix 2 ne ha 144.</value>
+  <data name="Phoenix 2 has {0}." xml:space="preserve">
+    <value>Phoenix 2 ne ha {0}.</value>
   </data>
   <data name="Phoenix 2 imports the charts from your play history." xml:space="preserve">
     <value>Su Phoenix 2 i chart si importano dalla tua cronologia di gioco.</value>

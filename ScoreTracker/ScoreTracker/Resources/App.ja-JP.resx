@@ -8025,8 +8025,8 @@
   <data name="Passed {0} days later." xml:space="preserve">
     <value>{0}日越しのクリア</value>
   </data>
-  <data name="Passed {0} of Phoenix 2's 144 co-ops." xml:space="preserve">
-    <value>Phoenix 2のCO-OP、​144譜面中​{0}譜面を​クリアしました。</value>
+  <data name="Passed {0} of Phoenix 2's {1} co-ops." xml:space="preserve">
+    <value>Phoenix 2のCO-OP、​{1}譜面中​{0}譜面を​クリアしました。</value>
   </data>
   <data name="Passed {0} with {1}." xml:space="preserve">
     <value>{0}を{1}点でクリア</value>
@@ -8266,8 +8266,8 @@
   <data name="Phoenix 2 does price a CO-OP chart, at a flat base of {0} — the way Phoenix priced one at {1} — but that is the CO-OP Rating, a separate number with its own titles and board. It adds nothing to PUMBILITY on either mix." xml:space="preserve">
 	  <value>Phoenix 2もCO-OP譜面に値を付けます — Phoenixが{1}で付けたように固定ベース{0}で — ただしそれはCO-OPレーティングという別の数字で、独自の称号とボードを持ちます。どちらのバージョンでもPUMBILITYには何も足しません。</value>
   </data>
-  <data name="Phoenix 2 has 144." xml:space="preserve">
-    <value>Phoenix 2には144譜面もあります。</value>
+  <data name="Phoenix 2 has {0}." xml:space="preserve">
+    <value>Phoenix 2には{0}譜面もあります。</value>
   </data>
   <data name="Phoenix 2 imports the charts from your play history." xml:space="preserve">
     <value>Phoenix 2 ではプレイ履歴から譜面を取り込めます。</value>

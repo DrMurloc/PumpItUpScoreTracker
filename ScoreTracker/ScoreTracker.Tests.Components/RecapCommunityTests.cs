@@ -1,6 +1,7 @@
 using AngleSharp.Dom;
 using Bunit;
 using ScoreTracker.Recaps.Contracts;
+using ScoreTracker.Web.Components.Recaps.Year2026.Groups;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components;
@@ -174,6 +175,23 @@ public sealed class RecapCommunityTests : RecapTestBase
             var counted = int.Parse(new string(Words(deck.Find($".crew .gate.{screen}")).Where(char.IsDigit).ToArray()));
             Assert.Equal(95, named + counted);
         }
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26FLAG-004")]
+    public void SomebodyWithAShortNameTakesTheRoomTheirFaceNeeds()
+    {
+        var you = new InAGroup(PlayerTwo, PlayerType2026.Regular, true);
+        var people = PeopleNamed(Enumerable.Range(0, 40).Select(i => $"P{i}").ToArray())
+            .Select(person => new InAGroup(person, PlayerType2026.Regular)).ToArray();
+
+        Assert.All(PhotoScreen.All, screen =>
+        {
+            var photo = PhotoOfACrowd.On(screen, screen.High, you, people, [], [], 5);
+
+            Assert.Equal(40, photo.Named.Sum(row => row.Count));
+            Assert.All(photo.Named, row => Assert.InRange(row.Count * photo.Face, 1, screen.Wide + .001));
+        });
     }
 
     private static string NameIn(IElement item)

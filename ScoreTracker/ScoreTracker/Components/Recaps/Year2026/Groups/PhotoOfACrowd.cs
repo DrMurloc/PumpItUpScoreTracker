@@ -23,7 +23,7 @@ public sealed record PhotoOfACrowd(double Letters, double Face, IReadOnlyList<IR
         var back = Back(unseen, heads, door);
         foreach (var (letters, face) in screen.Sizes)
         {
-            var rows = RowsOf(named, letters, screen);
+            var rows = RowsOf(named, letters, face, screen);
             if (Fits(rows, back, letters, face)) return new PhotoOfACrowd(letters, face, rows, back, beside);
         }
 
@@ -45,7 +45,7 @@ public sealed record PhotoOfACrowd(double Letters, double Face, IReadOnlyList<IR
 
         PhotoOfACrowd With(int count)
         {
-            return new PhotoOfACrowd(smallest.Letters, smallest.Face, RowsOf(named.Take(count).ToArray(), smallest.Letters, screen),
+            return new PhotoOfACrowd(smallest.Letters, smallest.Face, RowsOf(named.Take(count).ToArray(), smallest.Letters, smallest.Face, screen),
                 Back(named.Skip(count).Concat(unseen).ToArray(), heads, door), beside);
         }
     }
@@ -62,7 +62,7 @@ public sealed record PhotoOfACrowd(double Letters, double Face, IReadOnlyList<IR
     }
 
     private static IReadOnlyList<IReadOnlyList<InAGroup>> RowsOf(IReadOnlyList<InAGroup> people, double letters,
-        PhotoScreen screen)
+        double face, PhotoScreen screen)
     {
         var fewest = Cut(screen.Wide).Count;
         var (tooNarrow, wideEnough) = (screen.Wide * .3, screen.Wide);
@@ -85,7 +85,7 @@ public sealed record PhotoOfACrowd(double Letters, double Face, IReadOnlyList<IR
                 var used = 0d;
                 foreach (var person in left)
                 {
-                    var width = Math.Max(person.NameWidth * letters + AroundAName, screen.NarrowestPerson);
+                    var width = Math.Max(person.NameWidth * letters + AroundAName, Math.Max(face, screen.NarrowestPerson));
                     if (row.Count > 0 && used + width > wide) continue;
 
                     used += width;
