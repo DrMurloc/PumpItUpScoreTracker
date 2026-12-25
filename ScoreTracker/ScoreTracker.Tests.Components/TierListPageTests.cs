@@ -221,6 +221,46 @@ public sealed class TierListPageTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "TIERS-001")]
+    public async Task AStepOutOfAListThatIsStillLoadingKeepsThePageWhateverTheDroppedReadThrows()
+    {
+        var charts = OnePerLevel(MixEnum.Phoenix2, 23, 24, 25);
+        RanksEverything(charts);
+        var cut = RenderFolder(MixEnum.Phoenix2, charts);
+        Mediator.Setup(m => m.Send(It.Is<GetBlendedTierListQuery>(q => q.Level != 23), It.IsAny<CancellationToken>()))
+            .Returns((IRequest<TierListResult> _, CancellationToken dropped) =>
+            {
+                var reading = new TaskCompletionSource<TierListResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+                dropped.Register(() => reading.SetException(
+                    new InvalidOperationException("A severe error occurred on the current command.")));
+                return reading.Task;
+            });
+        var pressing = PressNextFolder(cut);
+
+        Step("/TierLists/Double/24?TierListType=Score");
+        Step("/TierLists/Double/23?TierListType=Score");
+        await pressing;
+
+        AssertShows(cut, 23, "Score");
+        RanksEverything(charts);
+        await PressNextFolder(cut);
+        AssertShows(cut, 24, "Score");
+    }
+
+    [Fact]
+    [Trait("Verifies", "PAGE-008")]
+    public async Task AReadThatFailsByItselfIsStillAFailure()
+    {
+        var charts = OnePerLevel(MixEnum.Phoenix2, 24, 25);
+        RanksEverything(charts);
+        var cut = RenderFolder(MixEnum.Phoenix2, charts);
+        Mediator.Setup(m => m.Send(It.Is<GetBlendedTierListQuery>(q => q.Level == 25), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("The database is gone."));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => PressNextFolder(cut));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-001")]
     [Trait("Verifies", "TIERS-025")]
     public async Task AStepBackToAListTheViewDoesNotOfferShowsItOnCommunityAndForgetsNoView()
     {

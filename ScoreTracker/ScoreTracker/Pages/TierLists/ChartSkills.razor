@@ -1854,7 +1854,7 @@ else
         {
             await LoadFolder(cancellationToken);
         }
-        catch (OperationCanceledException)
+        catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
         }
     }
