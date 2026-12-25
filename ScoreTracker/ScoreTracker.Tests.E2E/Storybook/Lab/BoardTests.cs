@@ -3,7 +3,6 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-[Collection("Storybook")]
 public sealed class BoardTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private const string InSight = "row => { const at = row.getBoundingClientRect(), foot = document.querySelector('#dock')?.getBoundingClientRect().top ?? innerHeight; return at.top >= 0 && at.bottom <= foot + 1; }";

@@ -5,8 +5,7 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook;
 
-[Collection("Storybook")]
-public sealed class LibraryTests(StorybookFixture storybook)
+public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<StorybookFixture>
 {
     [Theory]
     [Trait("Verifies", "LIB-005")]
@@ -193,10 +192,11 @@ public sealed class LibraryTests(StorybookFixture storybook)
         Assert.Equal([1, 1, 1, 1, 1, 1], met);
     }
 
-    [Fact]
-    public async Task ALineThatFitsInItsOwnFontStopsScrollingOnceTheFontIsThere()
+    [Theory]
+    [InlineData(Engine.Safari)]
+    public async Task ALineThatFitsInItsOwnFontStopsScrollingOnceTheFontIsThere(Engine engine)
     {
-        var page = await storybook.BlankAsync(Engine.Safari, new BrowserNewPageOptions(), _ => { });
+        var page = await storybook.BlankAsync(engine, new BrowserNewPageOptions(), _ => { });
         var fonts = new TaskCompletionSource();
         await page.RouteAsync("**/*.woff2", async route =>
         {

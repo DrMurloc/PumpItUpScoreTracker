@@ -3,7 +3,6 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-[Collection("Storybook")]
 public sealed class LostLineTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private ILocator Lost => Page.Locator("#components-reconnect-modal.components-reconnect-show, #components-reconnect-modal.components-reconnect-retrying");

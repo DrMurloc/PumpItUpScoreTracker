@@ -42,6 +42,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The storybook's classes run side by side. They mostly wait, so eight at once suit a machine with four cores. -->
+    <None Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- What the storybook's suite reads on a page: each runs inside the page it looks at. -->
     <None Include="Storybook\Look\*.js" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

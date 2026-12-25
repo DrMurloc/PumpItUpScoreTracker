@@ -4,8 +4,7 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Panel;
 
-[Collection("Storybook")]
-public abstract class PanelTestBase(StorybookFixture storybook) : IAsyncLifetime
+public abstract class PanelTestBase(StorybookFixture storybook) : IClassFixture<StorybookFixture>, IAsyncLifetime
 {
     protected const string Here = "/TierLists/Single/21?mix=phoenix-2";
 

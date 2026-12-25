@@ -3,7 +3,6 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-[Collection("Storybook")]
 public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private ILocator Open => Page.Locator(".piu-float:popover-open");
@@ -87,7 +86,7 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
     [InlineData(Engine.Safari)]
     public async Task WhatARowCopiedShowsOnTheMenusButtonForAMoment(Engine engine)
     {
-        await OpenAsync("Plain", engine);
+        await OpenAsync("Plain", engine, ownClipboard: true);
         var (button, tip) = (Button("Your comment"), Page.Locator(".piu-tip[data-said]:popover-open"));
         var width = (await button.BoundingBoxAsync())!.Width;
         await button.ClickAsync();

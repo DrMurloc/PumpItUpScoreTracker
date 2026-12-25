@@ -16,8 +16,7 @@ using ScoreTracker.Web.Services.Search;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Search;
 
-[Collection("Storybook")]
-public sealed class SiteSearchTests(StorybookFixture storybook)
+public sealed class SiteSearchTests(StorybookFixture storybook) : IClassFixture<StorybookFixture>
 {
     private const string PageOfWorld = "communities-world";
 

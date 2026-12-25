@@ -3,8 +3,7 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-[Collection("Storybook")]
-public sealed class TimeTests(StorybookFixture storybook) : IAsyncLifetime
+public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<StorybookFixture>, IAsyncLifetime
 {
     private const string Seoul = "Asia/Seoul";
     private const string SanFrancisco = "America/Los_Angeles";
@@ -85,7 +84,8 @@ public sealed class TimeTests(StorybookFixture storybook) : IAsyncLifetime
 
         foreach (var (minutes, ago) in new[] { (1, "1 min ago"), (58, "59 min ago"), (1, "1 h ago"), (60, "2 h ago"), (24 * 60, "yesterday"), (5 * 24 * 60, "6 days ago"), (24 * 60, "20 Oct") })
         {
-            await _page.Clock.RunForAsync(minutes * 60_000);
+            if (minutes > 1) await _page.Clock.FastForwardAsync((minutes - 1) * 60_000);
+            await _page.Clock.RunForAsync(60_000);
             await SaysAsync(("en-updated", $"Updated {ago}"));
         }
     }

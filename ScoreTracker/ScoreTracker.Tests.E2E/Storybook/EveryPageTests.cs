@@ -2,8 +2,7 @@ using ScoreTracker.Storybook;
 
 namespace ScoreTracker.Tests.E2E.Storybook;
 
-[Collection("Storybook")]
-[TestCaseOrderer("ScoreTracker.Tests.E2E.Storybook.SelectedPages", "ScoreTracker.Tests.E2E")]
+[TestCaseOrderer("ScoreTracker.Tests.E2E.Storybook.SelectedVisits", "ScoreTracker.Tests.E2E")]
 public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
 {
     public static TheoryData<string, int, Engine> Openings()
@@ -47,7 +46,7 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
     {
         var opening = new Opening(page, width, engine);
 
-        AssertNothing(opening.ToString(), await pages.WrongWithAsync(opening));
+        AssertNothing(opening.ToString(), (await pages.FindingsOfAsync(new Visit(opening))).Wrong);
     }
 
     [Theory]
@@ -64,13 +63,7 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
     {
         var opening = new Opening(page, width, engine);
 
-        var wrong = await pages.LookAtAsync(opening, async window =>
-        {
-            await window.Locator(button).ClickAsync();
-            await window.WaitForFunctionAsync("document.querySelector(':modal, :popover-open')");
-        });
-
-        AssertNothing($"{box} on {opening}", wrong);
+        AssertNothing($"{box} on {opening}", (await pages.FindingsOfAsync(new Visit(opening, button))).Wrong);
     }
 
     private static void AssertNothing(string about, IReadOnlyList<string> wrong)

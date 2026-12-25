@@ -2,7 +2,6 @@ using Microsoft.Playwright;
 
 namespace ScoreTracker.Tests.E2E.Storybook;
 
-[Collection("Storybook")]
 public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
 {
     private const string Line = "A line of words that is longer than any example is wide, so that it runs out of the one it stands in on a phone, on a laptop and on the widest screen there is";
@@ -156,10 +155,11 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
         Assert.StartsWith("the Tab key goes past it: <button type=\"button\" class=\"piu-btn\"", Assert.Single(wrong));
     }
 
-    [Fact]
-    public async Task ALiveExampleThatNeverComesUpIsNamed()
+    [Theory]
+    [InlineData(Engine.Safari)]
+    public async Task ALiveExampleThatNeverComesUpIsNamed(Engine engine)
     {
-        var wrong = await pages.LookAtAsync(new Opening("Text", 1280, Engine.Safari),
+        var wrong = await pages.LookAtAsync(new Opening("Text", 1280, engine),
             page => page.EvaluateAsync("document.querySelector('main').insertAdjacentHTML('beforeend', '<p class=\"live\" aria-busy=\"true\">Late</p>')"), 100);
 
         Assert.Equal(["a live example never came up: <p class=\"live\" aria-busy=\"true\"> “Late”"], wrong);
@@ -183,11 +183,12 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
         Assert.Equal(["nothing on it can be pressed", "no words were found on it", "nothing of the library is on it"], wrong);
     }
 
-    [Fact]
-    public async Task APictureIsAnsweredWithoutTheInternet()
+    [Theory]
+    [InlineData(Engine.Safari)]
+    public async Task APictureIsAnsweredWithoutTheInternet(Engine engine)
     {
         string? size = null;
-        await pages.LookAtAsync(new Opening("Button", 1280, Engine.Safari), async page =>
+        await pages.LookAtAsync(new Opening("Button", 1280, engine), async page =>
             size = await page.EvaluateAsync<string>("""
                                                     async () => {
                                                       const picture = Object.assign(new Image(), { src: 'https://piuimages.example/songs/odin.png' });

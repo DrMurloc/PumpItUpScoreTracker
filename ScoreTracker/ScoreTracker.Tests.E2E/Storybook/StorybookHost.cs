@@ -40,6 +40,7 @@ public static class StorybookHost
         app.MapStaticAssets(Assets);
         app.MapMadeUpSite();
         app.MapRazorComponents<WhateverIsAsked>().AddInteractiveServerRenderMode().WithStaticAssets(Assets);
+        app.MapFallback(() => Results.Text("Nobody made up this page.", statusCode: StatusCodes.Status404NotFound));
         return app;
     }
 

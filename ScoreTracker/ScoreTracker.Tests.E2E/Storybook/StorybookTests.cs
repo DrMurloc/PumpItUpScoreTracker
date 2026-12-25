@@ -6,8 +6,7 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook;
 
-[Collection("Storybook")]
-public sealed class StorybookTests(StorybookFixture storybook)
+public sealed class StorybookTests(StorybookFixture storybook) : IClassFixture<StorybookFixture>
 {
     [Fact]
     [Trait("Verifies", "STORY-003")]
@@ -97,7 +96,7 @@ public sealed class StorybookTests(StorybookFixture storybook)
     [Trait("Verifies", "STORY-006")]
     public async Task CopyTakesTheWholeFile()
     {
-        var page = await storybook.OpenAsync("/Components/Button");
+        var page = await storybook.OpenAsync("/Components/Button", ownClipboard: true);
         await page.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
         var example = page.Locator(".ex").Filter(new LocatorFilterOptions { Has = page.Locator(".live") });
 

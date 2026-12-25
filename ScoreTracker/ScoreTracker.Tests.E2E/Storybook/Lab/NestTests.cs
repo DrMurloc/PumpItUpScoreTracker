@@ -3,7 +3,6 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-[Collection("Storybook")]
 public sealed class NestTests(StorybookFixture storybook) : LabTest(storybook)
 {
     public static TheoryData<string, string, Engine> Nests()

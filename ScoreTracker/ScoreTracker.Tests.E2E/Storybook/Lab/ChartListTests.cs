@@ -3,7 +3,6 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-[Collection("Storybook")]
 public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private const string AtTheTop = "() => { const at = [...document.querySelectorAll('#all [data-chart]')].map(chart => ({ chart: chart.dataset.chart, top: chart.getBoundingClientRect().top })).filter(each => each.top > 47).sort((a, b) => a.top - b.top); return at[0].chart; }";

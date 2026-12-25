@@ -3,7 +3,7 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public abstract class LabTest(StorybookFixture storybook) : IAsyncLifetime
+public abstract class LabTest(StorybookFixture storybook) : IClassFixture<StorybookFixture>, IAsyncLifetime
 {
     private readonly List<string> _asked = [];
     private readonly List<string> _broken = [];
@@ -36,12 +36,12 @@ public abstract class LabTest(StorybookFixture storybook) : IAsyncLifetime
         Assert.Empty(_broken);
     }
 
-    protected async Task OpenAsync(string what, Engine engine, bool phone = false, Func<IPage, Task>? before = null)
+    protected async Task OpenAsync(string what, Engine engine, bool phone = false, Func<IPage, Task>? before = null, bool ownClipboard = false)
     {
         Page = await storybook.BlankAsync(engine, new BrowserNewPageOptions
         {
             BaseURL = Line.Address.ToString(), ViewportSize = new ViewportSize { Width = phone ? 390 : 1280, Height = 800 }, IsMobile = phone, HasTouch = phone
-        }, _ => { });
+        }, _ => { }, ownClipboard);
         Page.PageError += (_, error) =>
         {
             if (error.Contains("ScoreTracker.Components", StringComparison.Ordinal)) _broken.Add(error);
