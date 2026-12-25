@@ -14,7 +14,9 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IClassFixture<
     private IPage _page = null!;
     private bool _isPhone;
 
-    protected string People { get; set; } = "[]";
+    private const string Nobody = "[]";
+
+    protected string People { get; set; } = Nobody;
 
     protected IPage Page => _page;
 
@@ -60,10 +62,12 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IClassFixture<
             ViewportSize = new ViewportSize { Width = width, Height = 800 }, HasTouch = _isPhone, JavaScriptEnabled = runsScripts, ReducedMotion = motion
         }, _ => { });
         _page.PageError += (_, error) => _broken.Add(error);
-        await _page.RouteAsync("**/Search/People/**", route => People.Length == 0 ? route.AbortAsync()
-            : route.FulfillAsync(new RouteFulfillOptions { ContentType = "application/json", Body = People }));
+        if (People != Nobody) await AnswerForPeopleAsync();
         await _page.GotoAsync(address);
     }
+
+    protected Task AnswerForPeopleAsync() => _page.RouteAsync("**/Search/People/**", route => People.Length == 0 ? route.AbortAsync()
+        : route.FulfillAsync(new RouteFulfillOptions { ContentType = "application/json", Body = People }));
 
     protected async Task OpenWithoutPopoversAsync(string address, Engine engine, int width)
     {

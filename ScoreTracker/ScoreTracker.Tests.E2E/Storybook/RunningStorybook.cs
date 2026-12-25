@@ -7,10 +7,12 @@ namespace ScoreTracker.Tests.E2E.Storybook;
 internal sealed class RunningStorybook
 {
     private const int OutlastsABusyMachine = 30_000;
+    private static readonly string[] PaintsNothing = ["--force-gpu-mem-available-mb=1", "--log-level=3"];
 
     private static readonly Lazy<Task<RunningStorybook>> TheOne = new(StartAsync);
 
     private readonly ConcurrentDictionary<Engine, Lazy<Task<IBrowser>>> _browsers = new();
+    private readonly MadeUpInternet _internet = new();
     private readonly IPlaywright _playwright;
 
     private RunningStorybook(WebApplication site, IPlaywright playwright) =>
@@ -44,5 +46,11 @@ internal sealed class RunningStorybook
         return await LaunchAsync(engine);
     }
 
-    private Task<IBrowser> LaunchAsync(Engine engine) => (engine == Engine.Safari ? _playwright.Webkit : _playwright.Chromium).LaunchAsync();
+    private Task<IBrowser> LaunchAsync(Engine engine)
+    {
+        var outside = new Proxy { Server = _internet.Address, Bypass = "127.0.0.1" };
+        return engine == Engine.Safari
+            ? _playwright.Webkit.LaunchAsync(new BrowserTypeLaunchOptions { Proxy = outside })
+            : _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Proxy = outside, Args = PaintsNothing });
+    }
 }

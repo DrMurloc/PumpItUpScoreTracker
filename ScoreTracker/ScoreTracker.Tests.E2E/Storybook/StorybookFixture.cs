@@ -1,11 +1,10 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace ScoreTracker.Tests.E2E.Storybook;
 
 public sealed class StorybookFixture : IAsyncLifetime
 {
-    private const string Picture = """<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="gray"/></svg>""";
+    private const int LongestLoadOnABusyMachine = 90_000;
 
     private RunningStorybook _storybook = null!;
     private IPage? _open;
@@ -31,20 +30,15 @@ public sealed class StorybookFixture : IAsyncLifetime
     {
         var browser = ownClipboard ? await _storybook.BrowserOfItsOwnAsync(engine) : await _storybook.SharedBrowserAsync(engine);
         options.BaseURL ??= Http.BaseAddress!.ToString();
+        options.IgnoreHTTPSErrors = true;
         var page = await browser.NewPageAsync(options);
         if (ownClipboard) page.Close += (_, _) => _ = browser.CloseAsync();
-        await page.RouteAsync(new Regex($"^(?!{Regex.Escape(options.BaseURL)}|data:|blob:)", RegexOptions.None, TimeSpan.FromSeconds(1)),
-            route => AnswerAsync(route, asksTheInternet));
+        page.SetDefaultNavigationTimeout(LongestLoadOnABusyMachine);
+        page.Request += (_, request) =>
+        {
+            if (request.Url.StartsWith("http", StringComparison.Ordinal) && !request.Url.StartsWith(options.BaseURL, StringComparison.Ordinal) && !MadeUpInternet.Answers(request.Url, request.ResourceType))
+                asksTheInternet(request.Url);
+        };
         return page;
-    }
-
-    private static Task AnswerAsync(IRoute route, Action<string> asksTheInternet)
-    {
-        if (route.Request.ResourceType == "image")
-            return route.FulfillAsync(new RouteFulfillOptions { ContentType = "image/svg+xml", Body = Picture });
-        if (route.Request.Url.StartsWith("https://fonts.googleapis.com/", StringComparison.Ordinal))
-            return route.FulfillAsync(new RouteFulfillOptions { ContentType = "text/css", Body = "" });
-        asksTheInternet(route.Request.Url);
-        return route.AbortAsync();
     }
 }
