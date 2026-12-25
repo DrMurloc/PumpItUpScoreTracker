@@ -21,7 +21,7 @@ public sealed class CopyTests(StorybookFixture storybook) : LabTest(storybook)
     [InlineData("LiveAnswers", true, Engine.Safari)]
     public async Task ItIsCopiedOnThePressAndTheButtonSaysSoWithoutChangingItsSize(string page, bool isCut, Engine engine)
     {
-        await OpenAsync(page, engine, before: each => each.AddInitScriptAsync(Writes));
+        await OpenWithItsClockStoppedAsync(page, engine, Writes);
         if (isCut) await CutAsync();
         var was = await Box("copy").BoundingBoxAsync();
 
@@ -39,6 +39,7 @@ public sealed class CopyTests(StorybookFixture storybook) : LabTest(storybook)
         await PressAsync("copy-icon");
         await Expect(Tip.Last).ToHaveTextAsync("Copied");
         Assert.Equal([Answers.Link, Answers.Link, Answers.Link], await Page.EvaluateAsync<string[]>("copied"));
+        await Page.Clock.RunForAsync(2_000);
         await Expect(Box("copy")).ToHaveTextAsync("Copy link", new LocatorAssertionsToHaveTextOptions { UseInnerText = true });
         await Expect(Tip).ToHaveCountAsync(0);
     }
@@ -53,7 +54,7 @@ public sealed class CopyTests(StorybookFixture storybook) : LabTest(storybook)
     [InlineData(Engine.Safari, "The address")]
     public async Task WhenTheBrowserRefusesTheTextOpensUnderTheButtonAlreadySelected(Engine engine, string what)
     {
-        await OpenAsync("LiveAnswers", engine, before: each => each.AddInitScriptAsync(Refuses));
+        await OpenWithItsClockStoppedAsync("LiveAnswers", engine, Refuses);
         var button = what switch { "copy" => Box("copy"), "The address" => Box("code").GetByRole(AriaRole.Button), _ => Button("Your comment") };
         await PressItAsync();
 
@@ -67,6 +68,7 @@ public sealed class CopyTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(button).ToBeFocusedAsync();
         await PressItAsync();
         await field.EvaluateAsync("field => field.dispatchEvent(new ClipboardEvent('copy', { bubbles: true }))");
+        await Page.Clock.RunForAsync(100);
         await Expect(ByHand).ToHaveCountAsync(0);
         await Expect(button).ToHaveAttributeAsync("data-done", "yes");
 
@@ -82,7 +84,7 @@ public sealed class CopyTests(StorybookFixture storybook) : LabTest(storybook)
     [InlineData(Engine.Safari)]
     public async Task APhoneOpensItsOwnSheetWithThePageAndWhereThereIsNoneTheLinkIsCopied(Engine engine)
     {
-        await OpenAsync("Answers", engine, phone: true, before: each => each.AddInitScriptAsync($"{Writes} window.shared = []; navigator.share = async what => {{ shared.push(what); if (window.noSheet) throw new Error('no'); }};"));
+        await OpenWithItsClockStoppedAsync("Answers", engine, $"{Writes} window.shared = []; navigator.share = async what => {{ shared.push(what); if (window.noSheet) throw new Error('no'); }};", phone: true);
 
         await PressAsync("share");
         await Page.WaitForFunctionAsync("shared.length === 1");
@@ -93,6 +95,16 @@ public sealed class CopyTests(StorybookFixture storybook) : LabTest(storybook)
         await PressAsync("share");
         await Expect(Box("share")).ToHaveAttributeAsync("data-done", "yes");
         Assert.Equal([$"{Line.Address}Charts/phoenix-2/odin/d23"], await Page.EvaluateAsync<string[]>("copied"));
+    }
+
+    private async Task OpenWithItsClockStoppedAsync(string page, Engine engine, string script, bool phone = false)
+    {
+        await OpenAsync(page, engine, phone, async each =>
+        {
+            await each.Clock.InstallAsync();
+            await each.AddInitScriptAsync(script);
+        });
+        await Page.Clock.PauseAtAsync(DateTime.UtcNow.AddSeconds(2));
     }
 
     private async Task CutAsync()
