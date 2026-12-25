@@ -1,6 +1,9 @@
 using Bunit;
 using ScoreTracker.Components;
+using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Storybook;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components.Library;
@@ -47,6 +50,27 @@ public sealed class FolderBarTests : ComponentTestBase
         var bar = Draw(size, grades, p => p.Add(b => b.ShowLevel, true));
 
         Assert.Equal((share, heldAt == null ? null : "S"), (bar.Find(".held > b").TextContent, bar.FindAll(".held > [data-instead]").SingleOrDefault()?.TextContent));
+    }
+
+    [Theory]
+    [Trait("Verifies", "FOLDER-003")]
+    [Trait("Verifies", "FOLDER-004")]
+    [InlineData(1)]
+    [InlineData(7)]
+    [InlineData(11)]
+    [InlineData(37)]
+    [InlineData(96)]
+    public void ItsLevelIsTheOneTheSiteWorksOutForTheSameFolder(int size)
+    {
+        var charts = Enumerable.Range(0, size).Select(_ => SampleCharts.Odin with { Id = Guid.NewGuid() }).ToArray();
+        for (var passed = 0; passed <= size; passed++)
+        {
+            var scores = charts.Take(passed).Select((chart, at) => (chart.Id, Score: 1_000_000 - at * 5_000)).ToDictionary(play => play.Id, play => play.Score);
+            var level = FolderLevelRecord.For(MixEnum.Phoenix2, ChartType.Double, DifficultyLevel.From(23), charts, scores);
+            var bar = Draw(size, scores.Values.GroupBy(score => PhoenixScore.From(score).LetterGradeFor(MixEnum.Phoenix2)).Select(grade => (grade.Key, grade.Count())).ToArray(), p => p.Add(b => b.ShowLevel, true));
+
+            Assert.Equal((level.IsLamped ? "Folder Lamp" : $"{level.CompletionPercent}%", level.Grade?.GetName()), (bar.Find(".held > b").TextContent, bar.FindAll(".held > [data-instead]").SingleOrDefault()?.TextContent));
+        }
     }
 
     [Fact]
