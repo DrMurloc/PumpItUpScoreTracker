@@ -16,6 +16,7 @@ public sealed class Lines : ComponentBase, IDisposable
     private int _total = 17701;
     private bool _longer;
     private string _folder = "S21";
+    private string _fetched = "";
     private DateTimeOffset _at = Played;
 
     protected override void OnAfterRender(bool firstRender)
@@ -43,7 +44,7 @@ public sealed class Lines : ComponentBase, IDisposable
         builder.AddContent(11, Draw.Part<FactRows>(("Items", new Fact[] { new(_longer ? "The number of your tool" : "Tool ID", "7c41e0aa") { Copy = "7c41e0aa" } }), ("id", "facts")));
         builder.AddContent(12, Draw.Part<SectionHead>(("Title", "The session"), ("Number", _longer ? "1204" : "1"), ("id", "head")));
         builder.AddContent(13, Press("longer", "Longer words", () => _longer = true));
-        builder.AddContent(14, Draw.Part<Fold>(("Title", $"{_folder} Hard"), ("RememberAs", $"Lab__{_folder}__Hard"), ("Open", true), ("id", "group"), ("ChildContent", Draw.Words("Three charts."))));
+        builder.AddContent(14, Draw.Part<Fold>(("Title", $"{_folder} Hard"), ("RememberAs", $"Lab__{_folder}__Hard"), ("Open", true), ("id", "group"), ("OnOpened", Does(() => _fetched = _folder)), ("ChildContent", Draw.Words($"The charts of {_fetched}"))));
         builder.AddContent(15, Draw.Part<Notice>(("RememberAs", $"Lab__{_folder}__News"), ("id", "folder-news"), ("ChildContent", Draw.Words($"{_folder} has a new chart."))));
         builder.AddContent(16, Press("other-folder", "The other folder", () => _folder = _folder == "S21" ? "S22" : "S21"));
     }

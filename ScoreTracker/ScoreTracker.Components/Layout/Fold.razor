@@ -8,6 +8,7 @@
 @code {
     private readonly string _name = $"fold-{Guid.NewGuid():N}"[..13];
 
+    private string? _was;
     private bool _opened;
 
     [Parameter]
@@ -45,6 +46,12 @@
 
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (_was != RememberAs) _opened = false;
+        _was = RememberAs;
+    }
 
     private Task Heard(OpenChangedEventArgs e)
     {

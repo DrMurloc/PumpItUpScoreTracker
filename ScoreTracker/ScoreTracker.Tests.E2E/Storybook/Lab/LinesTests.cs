@@ -120,6 +120,7 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
 
         await PressAsync("other-folder");
         await FolderAsync("S22", open: true, news: true);
+        await Expect(Page.Locator("#group > .inside")).ToHaveTextAsync("The charts of S22");
 
         await PressAsync("other-folder");
         await FolderAsync("S21", open: false, news: false);
