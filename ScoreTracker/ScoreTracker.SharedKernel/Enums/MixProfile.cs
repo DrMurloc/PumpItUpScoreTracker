@@ -49,12 +49,11 @@ public sealed record MixFeatures(
     bool Hardmode = false,
     bool ChabalaTierList = false,
     bool Phoenix1Carryover = false,
-    bool RiseLink = false)
+    bool RiseLink = false,
+    bool Titles = false)
 {
-    public static readonly MixFeatures Phoenix = new(true, true, true, true, ScoresWatcher: false) { Titles = true };
+    public static readonly MixFeatures Phoenix = new(true, true, true, true, ScoresWatcher: false, Titles: true);
     public static readonly MixFeatures None = new(false, false, false, false, ScoresWatcher: false);
-
-    public bool Titles { get; init; }
 }
 
 public sealed record MixProfile(

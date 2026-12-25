@@ -122,6 +122,14 @@ public sealed class MixProfilesTests
 
     [Theory]
     [MemberData(nameof(EveryMix))]
+    [Trait("Verifies", "TITLE-001")]
+    public void AMixWithAListOfTitlesSaysSo(MixEnum mix)
+    {
+        Assert.Equal(mix is MixEnum.XX or MixEnum.Phoenix or MixEnum.Phoenix2 or MixEnum.Rise or MixEnum.RiseArcade, mix.HasTitles());
+    }
+
+    [Theory]
+    [MemberData(nameof(EveryMix))]
     [Trait("Verifies", "RANKINGS-014")]
     public void OnlyAMixWithOfficialBoardsHasARankingDepthAndEachItsOwn(MixEnum mix)
     {
