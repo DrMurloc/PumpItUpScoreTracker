@@ -1,0 +1,80 @@
+@namespace ScoreTracker.Components
+@attribute [Says("A hidden secret isn’t in the page. Show asks the server for it, and Copy takes it to the clipboard without showing it.")]
+@attribute [AnswersKey("Tab", "Show, Copy, then the text itself when it scrolls")]
+@attribute [AnswersKey("Arrow keys", "Scroll the text")]
+@inject IStringLocalizer L
+
+<figure @attributes="More" class="piu-code" data-hidden="@Hidden.When()" data-once="@Once.When()" style="--lines:@Lines">
+    <figcaption>
+        <span class="label" id="@($"{_id}-l")">@Label</span>
+        @if (Secret)
+        {
+            <button type="button" class="piu-btn" data-kind="quiet" data-size="small" aria-controls="@_id" aria-expanded="@(Shown ? "true" : "false")" @onclick="() => Shown = !Shown">@IconArt.Draw(IconName.Visible, Hidden)<span class="label">@(Shown ? L["Hide"] : L["Show"])</span></button>
+        }
+        <button type="button" class="piu-btn" data-kind="quiet" data-size="small" data-copy="@(Hidden ? null : Text)" data-copy-secret="@Hidden.When()" data-said="@L["Copied"]" @onclick="HandOver">@CopyMark.Pictures<span class="label">@L["Copy"]</span></button>
+    </figcaption>
+    <pre id="@_id" role="region" aria-labelledby="@($"{_id}-l")"><code>@if (Hidden) {<span role="img" aria-label="@L["Hidden"]">••••••••••••</span>} else {@Text}</code></pre>
+    @if (Once)
+    {
+        <div class="once"><p>@IconArt.Draw(IconName.Careful)<span>@L["This is the only time you’ll see it."]</span></p><Button Kind="Kind.Primary" OnClick="OnKept">@L["I’ve saved it"]</Button></div>
+    }
+    @if (_handedOver)
+    {
+        <data value="@Text" hidden></data>
+    }
+</figure>
+
+@code {
+    private readonly string _id = $"code-{Guid.NewGuid():N}"[..13];
+
+    private string? _was;
+    private bool _handedOver;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The code, the address or the secret")]
+    public string Text { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What it is: Your token, Webhook address")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [Says("Dots until Show is pressed")]
+    public bool Secret { get; set; }
+
+    [Parameter]
+    [Says("Says this is the only time you’ll see it, until “I’ve saved it” is pressed")]
+    public bool Once { get; set; }
+
+    [Parameter]
+    [Says("Its height in lines, before it scrolls")]
+    public int Lines { get; set; } = 12;
+
+    [Parameter]
+    [Says("“I’ve saved it” was pressed. Let go of the secret and close the box")]
+    public EventCallback OnKept { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected bool Shown { get; set; }
+
+    private bool Hidden => Secret && !Shown;
+
+    protected override void OnParametersSet()
+    {
+        if (_was != null && _was != Text) Shown = false;
+        _was = Text;
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!_handedOver) return;
+        _handedOver = false;
+        StateHasChanged();
+    }
+
+    private void HandOver() => _handedOver = Hidden;
+}

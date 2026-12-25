@@ -1,0 +1,36 @@
+namespace ScoreTracker.Components;
+
+public enum TierColor
+{
+    None,
+    Highest,
+    VeryHigh,
+    High,
+    Average,
+    Low,
+    VeryLow,
+    Lowest,
+    Overrated,
+    VeryEasy,
+    Easy,
+    Medium,
+    Hard,
+    VeryHard,
+    Underrated,
+    F,
+    D,
+    C,
+    B,
+    A,
+    APlus,
+    AA,
+    AAPlus,
+    AAA,
+    AAAPlus,
+    S,
+    SPlus,
+    SS,
+    SSPlus,
+    SSS,
+    SSSPlus
+}

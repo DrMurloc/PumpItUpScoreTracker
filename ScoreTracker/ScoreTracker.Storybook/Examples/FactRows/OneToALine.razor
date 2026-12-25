@@ -1,0 +1,10 @@
+<Panel Title="Set Planner">
+    <FactRows PerLine="2" Items="@([
+        new("Shared with", "Haneul, TheLongestNameOnTheBoard and Solène"),
+        new("Webhook address", Webhook) { Copy = Webhook },
+        new("Calls today", "1,310")])" />
+</Panel>
+
+@code {
+    private const string Webhook = "https://set-planner.example/hooks/piu-scores/imports?tool=7c41e0aa&mix=phoenix2&v=1";
+}

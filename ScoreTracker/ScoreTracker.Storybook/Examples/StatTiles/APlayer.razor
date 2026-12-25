@@ -1,0 +1,13 @@
+<StatTiles Items="_player" Label="NIGHTJAR in numbers" />
+
+@code {
+    private const int Place = 754;
+
+    private readonly IReadOnlyList<StatItem> _player =
+    [
+        new("PUMBILITY", "17,738") { Note = $"#{Place} in the world" },
+        new("Singles level", "21.80") { Note = "Up 0.14 since 29 July" },
+        new("Doubles level", "22.30") { Note = "Up 0.13 since 29 July" },
+        new("Charts passed", "1,204") { Note = "of 4,812", Href = "#" }
+    ];
+}

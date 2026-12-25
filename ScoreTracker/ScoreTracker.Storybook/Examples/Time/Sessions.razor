@@ -1,0 +1,34 @@
+<Panel Flush="true">
+    @if (_open is { } session)
+    {
+        <div class="pg-page">
+            <PageHead Size="Size.Small" Title="@($"{session.Charts} charts")" Crumbs="Way" @onclick="() => _open = null">
+                <p class="piu-text" data-size="dense" data-tone="muted"><Time At="session.At" As="TimeStyle.DateTime" /></p>
+            </PageHead>
+            <FactRows Items="@([new("Levels", session.Levels), new("Length", session.Length)])" />
+        </div>
+    }
+    else
+    {
+        <ul class="piu-list" aria-label="TWISTR’s sessions">
+            @foreach (var each in _sessions)
+            {
+                <ListRow Title="@($"{each.Charts} charts, {each.Levels}")" OnClick="() => _open = each"><Time At="each.At" Prefix="Played {0}" /></ListRow>
+            }
+        </ul>
+    }
+</Panel>
+
+@code {
+    private static readonly IReadOnlyList<Crumb> Way = [new("TWISTR", "#"), new("Sessions", "#")];
+
+    private readonly IReadOnlyList<Session> _sessions =
+    [
+        new(Moments.Now.AddHours(-3), 18, "21 to 24", "1:02:40"), new(Moments.Now.AddDays(-1), 9, "20 to 22", "0:28:15"),
+        new(Moments.Now.AddDays(-6), 36, "22 to 25", "1:45:00"), new(Moments.Played, 24, "19 to 23", "1:14:20")
+    ];
+
+    private Session? _open;
+
+    private sealed record Session(DateTimeOffset At, int Charts, string Levels, string Length);
+}

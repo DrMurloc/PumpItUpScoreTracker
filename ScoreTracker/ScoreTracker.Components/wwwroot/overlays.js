@@ -86,8 +86,9 @@
   addEventListener('popstate', e => {
     const from = here, was = own; look(); if (was === here || own && own === from) e.stopImmediatePropagation();
     if (own) return; setTimeout(() => { if (!beneath()) history.scrollRestoration = 'auto'; });
-    if (!stepped) { if (was === here) history.back(); return; }
-    stepped = false; const d = openDialog(); if (!d) return; leave(d); if (d.open) step();
+    const d = openDialog(), had = stepped; stepped = false;
+    if (!had || !d) { if (was === here) history.back(); return; }
+    leave(d); if (d.open) step();
   });
 
   const beside = (d, e) => { const at = d.getBoundingClientRect(); return e.clientX < at.left || e.clientX > at.right || e.clientY < at.top || e.clientY > at.bottom; };

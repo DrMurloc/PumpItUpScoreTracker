@@ -72,6 +72,90 @@ public sealed class LibraryTests(StorybookFixture storybook)
         await Expect(tooLong).Not.ToHaveJSPropertyAsync("scrollLeft", 0);
     }
 
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task OnlyCodeThatRunsOutOfItsBoxTakesTheKeyboardAndScrollsWithTheArrowKeys(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/CodeBlock", engine: engine);
+        var (tooLong, fits) = (page.Locator("#long-text .piu-code > pre").First, page.Locator("#every-state .piu-code > pre").First);
+        await Expect(tooLong).ToHaveAttributeAsync("tabindex", "0");
+        await Expect(fits).Not.ToHaveAttributeAsync("tabindex", "0");
+
+        await tooLong.FocusAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+
+        await Expect(tooLong).Not.ToHaveJSPropertyAsync("scrollTop", 0);
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task EverySecretOnThePageOfCodeBlockIsShownAndCopied(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/CodeBlock", engine: engine);
+        await Expect(page.Locator(".live[aria-busy]")).ToHaveCountAsync(0);
+        var secrets = page.Locator("#examples .piu-code:has([aria-expanded])");
+        await Expect(secrets).ToHaveCountAsync(4);
+
+        foreach (var secret in await secrets.AllAsync())
+        {
+            var (press, copy) = (secret.Locator("figcaption button").First, secret.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Copy", Exact = true }));
+            await copy.ClickAsync();
+            await Expect(copy).ToHaveAttributeAsync("data-done", "yes");
+
+            var before = await press.InnerTextAsync();
+            await press.ClickAsync();
+            await Expect(press).ToHaveTextAsync(before == "Show" ? "Hide" : "Show");
+        }
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ANoticeThatWasClosedForGoodComesBackInTheStorybookWithAPress(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/Notice", engine: engine);
+        var (notice, close, again) = (page.Locator("#closed-for-good .piu-notice"), page.Locator("#closed-for-good .piu-notice > button"), page.Locator("#closed-for-good").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Show it again" }));
+        await Expect(notice).ToBeVisibleAsync();
+        await Expect(again).ToBeHiddenAsync();
+
+        await close.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(notice).ToBeHiddenAsync();
+        await Expect(again).ToBeFocusedAsync();
+        await page.ReloadAsync();
+        await Expect(again).ToBeVisibleAsync();
+        await Expect(notice).ToBeHiddenAsync();
+
+        await again.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(notice).ToBeVisibleAsync();
+        await Expect(close).ToBeFocusedAsync();
+        await Expect(again).ToBeHiddenAsync();
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-007")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ADialogWithAKeyIsLeftOnlyOnceTheKeyIsSaved(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/Dialog", engine: engine);
+        await Expect(page.Locator(".live:not([aria-busy]) > dialog")).ToHaveCountAsync(1);
+        var dialog = page.Locator("#key:modal");
+        await page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "a new API key" }).ClickAsync();
+        await Expect(dialog).ToHaveCountAsync(1);
+
+        await page.Keyboard.PressAsync("Escape");
+        await page.Mouse.ClickAsync(5, 300);
+        await dialog.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Show" }).ClickAsync();
+        await Expect(dialog.Locator("pre")).ToHaveTextAsync("piu_example_not_a_key");
+
+        await dialog.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "I’ve saved it" }).ClickAsync();
+        await Expect(dialog).ToHaveCountAsync(0);
+    }
+
     [Fact]
     public async Task ALineThatFitsInItsOwnFontStopsScrollingOnceTheFontIsThere()
     {

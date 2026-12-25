@@ -1,0 +1,7 @@
+<Dialog Id="key" Title="A key for Combo Counter" Closes="CloseRule.OnlyByButton" @bind-Open="_open">
+    <CodeBlock Label="Your new key" Text="piu_example_not_a_key" Secret="true" Once="true" OnKept="() => _open = false" />
+</Dialog>
+
+@code {
+    private bool _open;
+}

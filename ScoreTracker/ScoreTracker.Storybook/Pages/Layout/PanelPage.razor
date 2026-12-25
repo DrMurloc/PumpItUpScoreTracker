@@ -33,13 +33,13 @@
 @code {
     internal static readonly Playground Playground = new(typeof(Panel),
         new("Title") { Start = "October" }, new("Note") { Start = "Best 12 charts count" }, new("Heading", "title", "eyebrow"),
-        new("Body", "words", "loading"), new("Foot") { Start = "true" }, new("Width") { From = 240, To = 620, Start = "420" })
+        new("Body", "words", "loading", "empty"), new("Foot") { Start = "true" }, new("Width") { From = 240, To = 620, Start = "420" })
     {
         Wide = true,
         Sets = turned =>
         [
             ("Title", turned["Heading"] == "title" ? turned["Title"] : null), ("Eyebrow", turned["Heading"] == "eyebrow" ? turned["Title"] : null),
-            ("Flush", turned["Body"] == "loading"), ("ChildContent", turned["Body"] == "loading" ? typeof(Examples.Panel.Waiting) : typeof(Examples.Panel.Words)),
+            ("Flush", turned["Body"] == "loading"), ("ChildContent", turned["Body"] switch { "loading" => typeof(Examples.Panel.Waiting), "empty" => typeof(Examples.Panel.Nobody), _ => typeof(Examples.Panel.Words) }),
             ("Foot", turned.Is("Foot") ? typeof(Examples.Panel.SeeAll) : null)
         ],
         Around = (panel, turned) => @<div style="width:@(turned["Width"])px;max-width:100%;margin:auto">@panel</div>

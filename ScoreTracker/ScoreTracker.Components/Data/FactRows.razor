@@ -1,0 +1,52 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@attribute [Says("It draws a dl, so a screen reader reads each name with its value. Where there’s less than 500 px, a value of more than 38 letters goes under its name on its own.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-factsbox"><dl class="piu-factrows" data-pairs="@(PerLine == 2 ? "2" : null)" data-above="@LabelsAbove.When()" aria-busy="@(Waits ? "true" : null)">
+    @foreach (var (fact, at) in Items.Select((fact, at) => (fact, at)))
+    {
+        <div class="fact" data-long="@((!Waits && IsLong(fact)).When())"><dt>@fact.Label@if (fact.Help != null) {@NoBreak<HelpTip Label="@fact.Label" Text="fact.Help" />}</dt><dd>@if (Waits) {<span class="piu-skel" aria-hidden="true" style="width:@Widths[at % Widths.Length];height:.75rem"></span>} else {@ValueOf(fact)}</dd></div>
+    }
+</dl></div>
+
+@code {
+    private const string NoBreak = "\u00a0";
+    private const int LongerThan = 38;
+
+    private static readonly string[] Widths = ["7rem", "4.5rem", "9rem", "6rem"];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The facts, in the order you’d read them")]
+    public IReadOnlyList<Fact> Items { get; set; } = [];
+
+    [Parameter]
+    [Says("1 or 2. Always 1 under 500 px")]
+    public int PerLine { get; set; } = 1;
+
+    [Parameter]
+    [Says("Every label over its value, for sentences")]
+    public bool LabelsAbove { get; set; }
+
+    [Parameter]
+    [Says("`First` draws the names with grey values")]
+    public Load Load { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool Waits => Load == Load.First;
+
+    private static bool IsLong(Fact fact) => (fact.Value is string words ? words.Length : InContent.LettersOf(fact.Value as RenderFragment)) > LongerThan;
+
+    private RenderFragment ValueOf(Fact fact) => @<text>@if (fact.Value is null or "") {<span class="none">@L["Unknown"]</span>} else if (fact.Href != null) {<TextLink Href="@fact.Href">@Written(fact.Value)</TextLink>} else if (fact.Copy != null) {<code>@Written(fact.Value)</code>} else {@Written(fact.Value)}@if (fact.Copy != null) {@Copies(fact)}</text>;
+
+    private RenderFragment Copies(Fact fact)
+    {
+        string name = L["Copy {0}", CultureInfo.CurrentUICulture.TextInfo.ToLower(fact.Label)];
+        return @<button type="button" class="piu-iconbtn" data-size="small" aria-label="@name" data-tip="@name" data-copy="@fact.Copy" data-said="@L["Copied"]">@CopyMark.Pictures</button>;
+    }
+
+    private static RenderFragment Written(object value) => value as RenderFragment ?? (builder => builder.AddContent(0, value));
+}
