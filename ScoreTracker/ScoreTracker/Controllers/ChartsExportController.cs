@@ -34,7 +34,7 @@ public class ChartsExportController : Controller
     {
         var mix = Enum.TryParse<MixEnum>(Request.Query["Mix"], true, out var explicitMix)
             ? explicitMix
-            : await _uiSettings.GetSelectedMix(cancellationToken);
+            : await MixWithoutTheParameter(cancellationToken);
         var userId = _currentUser.IsLoggedIn ? _currentUser.User.Id : (Guid?)null;
         var query = ChartSearchUrlParser.Parse(Request.Query, mix, userId);
 
@@ -71,5 +71,13 @@ public class ChartsExportController : Controller
 
         var scopeSlug = ChartSlugs.MixSlug(mix);
         return File(CsvText.ToBytes(csv), CsvText.ContentType, $"charts_{scopeSlug}.csv");
+    }
+
+    private async Task<MixEnum> MixWithoutTheParameter(CancellationToken cancellationToken)
+    {
+        var saved = _currentUser.IsLoggedIn
+            ? await _uiSettings.GetSetting(IUiSettingsAccessor.MixSettingKey, cancellationToken)
+            : null;
+        return Enum.TryParse<MixEnum>(saved, out var mix) ? mix : MixEnum.Phoenix;
     }
 }

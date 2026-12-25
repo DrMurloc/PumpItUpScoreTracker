@@ -17,10 +17,6 @@ internal sealed class ClearUserUiSettingHandler : IRequestHandler<ClearUserUiSet
 
     public async Task Handle(ClearUserUiSettingCommand request, CancellationToken cancellationToken)
     {
-        var settings = await _users.GetUserUiSettings(_currentUser.User.Id, cancellationToken);
-
-        if (!settings.Remove(request.SettingName)) return;
-
-        await _users.SaveUserUiSettings(_currentUser.User.Id, settings, cancellationToken);
+        await _users.ClearUserUiSetting(_currentUser.User.Id, request.SettingName, cancellationToken);
     }
 }

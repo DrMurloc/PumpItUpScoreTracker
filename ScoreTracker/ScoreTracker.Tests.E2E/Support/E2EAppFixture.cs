@@ -16,7 +16,9 @@ using ScoreTracker.CompositionRoot;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.OfficialMirror.Wiring;
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.Integration.Fixtures;
+using ScoreTracker.Web.Services;
 using Testcontainers.MsSql;
 using WireMock.Server;
 
@@ -124,9 +126,15 @@ public sealed class E2EAppFixture : IAsyncLifetime
         PiuGame.MapPiuGameSite();
     }
 
-    public Task<IBrowserContext> NewBrowserContextAsync()
+    public async Task<IBrowserContext> NewBrowserContextAsync(MixEnum? pickedMix = null)
     {
-        return Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = BaseUrl });
+        var context = await Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = BaseUrl });
+        if (pickedMix is { } mix)
+            await context.AddCookiesAsync(new[]
+            {
+                new Cookie { Name = ShellModelFactory.MixCookieName, Value = mix.ToString(), Url = BaseUrl }
+            });
+        return context;
     }
 
     public async Task DisposeAsync()

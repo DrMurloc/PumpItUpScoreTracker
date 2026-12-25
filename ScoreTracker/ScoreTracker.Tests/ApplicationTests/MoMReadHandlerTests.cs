@@ -83,6 +83,7 @@ public sealed class MoMReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-022")]
     public async Task AMixWithNoBoardsAnywhereGetsTheSeasonWithNoBoardsAndNoNeighbours()
     {
         var (f, winter, _, _) = Board();
@@ -114,6 +115,44 @@ public sealed class MoMReadHandlerTests
         Assert.Equal("March of Murlocs 2", phoenix!.Previous!.Name);
         Assert.Equal(new[] { "Winter 2025" }, phoenix2Listing.Select(l => l.Season.Name));
         Assert.Equal(new[] { "Winter 2025", "March of Murlocs 2" }, phoenixListing.Select(l => l.Season.Name));
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
+    [Trait("Verifies", "MOM-001")]
+    [Trait("Verifies", "MOM-021")]
+    public async Task AnEndedSeasonThatOnlyPhoenixPlayedShowsPhoenixsResultsAndNeighbours(MixEnum asked)
+    {
+        var (f, _, kim, _) = Board();
+        var mom2 = f.Seasons.Single(s => s.Name == "March of Murlocs 2");
+        var practice = f.Season("Practice", Feb.AddMonths(-16), Feb.AddMonths(-15));
+        f.Board(practice, ChartType.Double);
+        f.Session(f.Boards.Single(b => b.SeasonId == mom2.Id), f.Users.Single(u => u.Id == kim), 48000,
+            Feb.AddMonths(-7));
+
+        var page = await f.Handler().Handle(new GetMoMSeasonPageQuery(asked, mom2.Id, kim), CancellationToken.None);
+
+        var board = Assert.Single(page!.Boards);
+        Assert.Equal(MixEnum.Phoenix, board.Mix);
+        Assert.Equal(48000, Assert.Single(board.Rows).TotalScore);
+        Assert.Equal(1, board.Viewer!.Place);
+        Assert.Equal(practice.Id, page.Previous!.Id);
+        Assert.Equal("Winter 2025", page.Next!.Name);
+    }
+
+    [Fact]
+    [Trait("Verifies", "MOM-001")]
+    public async Task AnEndedSeasonWithBoardsOnBothMixesShowsTheOneAskedFor()
+    {
+        var (f, _, _, _) = Board();
+        var mom2 = f.Seasons.Single(s => s.Name == "March of Murlocs 2");
+        var onPhoenix2 = f.Board(mom2, ChartType.Double, MixEnum.Phoenix2);
+
+        var page = await f.Handler().Handle(new GetMoMSeasonPageQuery(MixEnum.Phoenix2, mom2.Id), CancellationToken.None);
+
+        Assert.Equal(onPhoenix2.Id, Assert.Single(page!.Boards).BoardId);
+        Assert.Null(page.Next);
     }
 
     [Fact]

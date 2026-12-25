@@ -247,7 +247,7 @@ body.front-door {
 }
 .front-door .tier-name {
     font-size: 13.5px; color: var(--mix-ink-muted);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    overflow-wrap: anywhere;
 }
 
 .front-door .score-row {

@@ -1,4 +1,5 @@
 ﻿using Microsoft.Playwright;
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
 
@@ -30,7 +31,7 @@ public sealed class PlayerPageTests : IAsyncLifetime
             await _fixture.Seed.SeedPhoenixChartAsync($"Double {level}", level, "Double");
         }
 
-        _browser = await _fixture.NewBrowserContextAsync();
+        _browser = await _fixture.NewBrowserContextAsync(MixEnum.Phoenix);
         _page = await _browser.NewPageAsync();
     }
 

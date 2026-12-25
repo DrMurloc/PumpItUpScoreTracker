@@ -32,11 +32,12 @@ public sealed class UiSettingsAccessor : IUiSettingsAccessor
     {
         if (_shell.CurrentMix is { } resolved) return resolved;
 
-        if (!_currentUser.IsLoggedIn) return MixEnum.Phoenix;
+        if (!_currentUser.IsLoggedIn) return IUiSettingsAccessor.DefaultMix;
 
         var settings = await _mediator.Send(new GetUserUiSettingsQuery(), cancellationToken);
-        if (!settings.ContainsKey(MixKey)) return MixEnum.Phoenix;
-        return Enum.TryParse<MixEnum>(settings[MixKey], out var mix) ? mix : MixEnum.Phoenix;
+        return settings.TryGetValue(MixKey, out var saved) && Enum.TryParse<MixEnum>(saved, out var mix)
+            ? mix
+            : IUiSettingsAccessor.DefaultMix;
     }
 
     public async Task SetSelectedMix(MixEnum mix, CancellationToken cancellationToken = default)

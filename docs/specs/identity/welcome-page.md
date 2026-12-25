@@ -127,17 +127,15 @@ with the number of bars, beside the exact total of the bars' counts. The counts 
 - **WHEN** a visitor opens `/Welcome`
 - **THEN** the pulse draws 10 bars, 2026-07-03 through 2026-07-12
 
-### Requirement: WELCOME-007 The tier list card shows Phoenix's Singles 21 folder
+### Requirement: WELCOME-007 The tier list card shows Phoenix 2's Singles 21 folder
 The showcase's first card MUST be headed "Tier lists, backed by data" beside an S21 difficulty bubble, with a tag
 "From {0} scores" giving Scores tracked (see WELCOME-005) shortened as the table says, and the line "Difficulty bands
 computed from the community's real pass and score data — recalculated as scores come in, not argued into a wiki."
-It MUST show Phoenix's Singles 21 charts as they stand on the stored tier list named `Pass`, in the bands
-Easy, Medium, Hard and Very Hard in that order, leaving out a band with no chart and every other band of the list;
-each band MUST show its first two charts in the list's own order, with their jackets and song names, then "+ {0}
-more" when it holds more. The card MUST end with "Every level, Singles and Doubles" linking to `/TierLists`, and
-MUST be held for up to an hour before it is read again. No job writes a list named `Pass` (the community Pass
-Difficulty list is kept as `Pass Count`, see CTIER-001, CTIER-012), so the card shows only what an older release left
-under that name, if anything.
+It MUST show Phoenix 2's Singles 21 charts as `/TierLists` ranks them by Pass Difficulty for everyone (see TIERS-005), in
+the bands Easy, Medium, Hard and Very Hard in that order, leaving out a band with no chart and every other band of the
+list; each band MUST show its first two charts in the order `/TierLists` shows them (see TIERS-008), with their jackets
+and song names, then "+ {0} more" when it holds more. The card MUST end with "Every level, Singles and Doubles" linking
+to `/TierLists`, and MUST be held for up to an hour before it is read again.
 
 | Scores tracked | The tag shows |
 |---|---|
@@ -145,13 +143,13 @@ under that name, if anything.
 | 1,000,000 and over | the millions, rounded to one decimal place with a trailing .0 dropped and the page language's decimal mark (see LANG-010), then `M+`: 1,013,507 shows "From 1M+ scores", 1,540,000 shows "From 1.5M+ scores", 1,960,000 shows "From 2M+ scores" |
 
 #### Scenario: a band with three charts
-- **GIVEN** the stored `Pass` list's Singles 21 Hard band holds three charts, Gargoyle first
+- **GIVEN** Phoenix 2's Singles 21 folder, ranked by Pass Difficulty, holds three Hard charts, Gargoyle first
 - **WHEN** a visitor opens `/Welcome`
 - **THEN** the Hard row names Gargoyle and the next chart, then "+ 1 more"
 
-### Requirement: WELCOME-008 This week's charts card shows Phoenix's weekly board
+### Requirement: WELCOME-008 This week's charts card shows Phoenix 2's weekly board
 The second card MUST be headed "This week's charts", with the line "One shared board, one week — everyone posts their
-best on the same charts.", and MUST show up to two charts from Phoenix's weekly board: the charts holding an entry
+best on the same charts.", and MUST show up to two charts from Phoenix 2's weekly board: the charts holding an entry
 that is not broken first, then the lower level first. Each row MUST show the chart's jacket, song name and difficulty
 bubble, and, when the chart holds an entry that is not broken, "leader" with the highest such entry's score and no
 player's name. Beside the heading a tag "Rotates in {0}d {1}h" MUST count down to the board's earliest chart
@@ -162,7 +160,7 @@ charts, the leaders and the expiration MUST be held for up to an hour before the
 hour after the board rotates the tag reads "Rotates in 0d 0h".
 
 #### Scenario: an empty chart waits behind a played one
-- **GIVEN** Phoenix's weekly board holds eight charts, and only its D24 chart holds an entry, PlayerTwo's unbroken 951,200
+- **GIVEN** Phoenix 2's weekly board holds eight charts, and only its D24 chart holds an entry, PlayerTwo's unbroken 951,200
 - **WHEN** a visitor opens `/Welcome`
 - **THEN** the first row is the D24 chart with "leader" and 951,200, and no player's name
 - **AND** the card says "+ 6 more on this week's board"

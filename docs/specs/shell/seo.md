@@ -202,9 +202,9 @@ the head of the visitor's mix in view when it is one of the two, and Phoenix 2's
 A March of Murlocs season head MUST be titled "March of Murlocs · {season}", its "March of Murlocs · " the same in
 every language, for the season the bare `/MarchOfMurlocs` shows and for the season the id names otherwise, and
 described "The quarterly Pump It Up stamina ladder: 1 hour 45 minutes to bank as many points as you can. {n} sessions
-on the {season} boards." in the page's language, {n} counting the season's published sessions on the mix in view's
-boards, on Phoenix's when the mix in view runs no March of Murlocs (see MOM-001). Its canonical address MUST be
-`/MarchOfMurlocs` while the season is live, even when the id names it, and `/MarchOfMurlocs/{season id}` otherwise.
+on the {season} boards." in the page's language, {n} counting the season's published sessions on the boards of the mix
+the season page shows (see MOM-001). Its canonical address MUST be `/MarchOfMurlocs` while the season is live, even
+when the id names it, and `/MarchOfMurlocs/{season id}` otherwise.
 `/MarchOfMurlocs/Rules` MUST be titled "March of Murlocs · How March of Murlocs works" and described "One session of 1
 hour 45 minutes. Play as many charts as you can and bank points for how hard each one is and how well you played it.
 The board ranks sessions, so every attempt is its own shot.", its "How March of Murlocs works" and its description in
@@ -218,6 +218,11 @@ MOM-014).
 - **THEN** the title is "March of Murlocs · Winter 2099"
 - **AND** the description ends "12 sessions on the Winter 2099 boards."
 - **AND** the canonical address is `https://example.com/MarchOfMurlocs`
+
+#### Scenario: an ended season that only Phoenix played
+- **GIVEN** Winter 2025 has ended with 16 published sessions, all on Phoenix boards, and has no Phoenix 2 board
+- **WHEN** a search engine, which has never picked a mix, requests `/MarchOfMurlocs/{Winter 2025's id}`
+- **THEN** the description ends "16 sessions on the Winter 2025 boards."
 
 ### Requirement: SEO-010 Structured data describes what each page is
 The head MUST carry structured data for search engines on the routes below, each as one graph in the standard

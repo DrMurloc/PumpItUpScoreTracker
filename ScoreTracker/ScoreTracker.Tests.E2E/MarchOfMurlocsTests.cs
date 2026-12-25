@@ -4,6 +4,7 @@ using ScoreTracker.Data.Persistence;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
+using WebUtility = System.Net.WebUtility;
 
 namespace ScoreTracker.Tests.E2E;
 
@@ -34,7 +35,7 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
         _phoenix2Board = await _fixture.Seed.SeedMoMBoardAsync(seasonId, "Winter 2099", MixIds.Phoenix2);
         _kimSession = await _fixture.Seed.SeedMoMSessionAsync(_boardId, kim, slam, 976489, 59319, now.AddDays(-7));
         await _fixture.Seed.SeedMoMSessionAsync(_boardId, rival, slam, 983047, 57325, now.AddDays(-5));
-        _browser = await _fixture.NewBrowserContextAsync();
+        _browser = await _fixture.NewBrowserContextAsync(MixEnum.Phoenix);
         _page = await _browser.NewPageAsync();
     }
 
@@ -96,6 +97,33 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
 
         var sitemap = await _page.APIRequest.GetAsync($"{_fixture.BaseUrl}/sitemap.xml");
         Assert.Contains("https://piuscores.arroweclip.se/MarchOfMurlocs/Rules", await sitemap.TextAsync());
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
+    [Trait("Verifies", "MOM-001")]
+    [Trait("Verifies", "SEO-009")]
+    public async Task AnEndedSeasonThatOnlyPhoenixPlayedShowsItsResultsOnEveryMix(MixEnum? picked)
+    {
+        var chart = await _fixture.Seed.SeedPhoenixChartAsync("Gargoyle", 20, "Double");
+        var winner = await _fixture.Seed.SeedUserAsync("PLAYERONE");
+        var second = await _fixture.Seed.SeedUserAsync("PLAYERTWO");
+        var ended = DateTimeOffset.UtcNow.AddDays(-300);
+        var (season, board) = await _fixture.Seed.SeedMoMSeasonAsync("Winter 2098", ended.AddDays(-60), ended);
+        await _fixture.Seed.SeedMoMSessionAsync(board, winner, chart, 976489, 48123, ended.AddDays(-9));
+        await _fixture.Seed.SeedMoMSessionAsync(board, second, chart, 951200, 41780, ended.AddDays(-5));
+        await using var browser = await _fixture.NewBrowserContextAsync(picked);
+
+        var response = await browser.APIRequest.GetAsync($"{_fixture.BaseUrl}/MarchOfMurlocs/{season}");
+        var html = WebUtility.HtmlDecode(await response.TextAsync());
+
+        Assert.Contains("<span>Phoenix · March of Murlocs</span>", html);
+        Assert.Contains("48,123", html);
+        Assert.Contains("PLAYERTWO", html);
+        Assert.Contains("2 sessions on the Winter 2098 boards.", html);
+        Assert.DoesNotContain("mom-no-boards", html);
     }
 
     [Fact]

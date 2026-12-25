@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
 using Xunit.Abstractions;
 using static Microsoft.Playwright.Assertions;
@@ -32,7 +33,7 @@ public sealed class StaticShellTests : IAsyncLifetime
     {
         await _fixture.ResetDatabaseAsync();
         await _fixture.Seed.SeedPhoenixChartAsync("Conflict", 20, "Single");
-        _browser = await _fixture.NewBrowserContextAsync();
+        _browser = await _fixture.NewBrowserContextAsync(MixEnum.Phoenix);
         _page = await _browser.NewPageAsync();
     }
 

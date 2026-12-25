@@ -1,4 +1,5 @@
 using Microsoft.Playwright;
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
 
@@ -26,7 +27,7 @@ public sealed class WeeklyChartsTests : IAsyncLifetime
         await _fixture.Seed.SeedWeeklyChartAsync(_chartId, DateTimeOffset.UtcNow.AddDays(3));
         var rival = await _fixture.Seed.SeedUserAsync("RIVAL");
         await _fixture.Seed.SeedWeeklyEntryAsync(rival, _chartId, 990_000);
-        _browser = await _fixture.NewBrowserContextAsync();
+        _browser = await _fixture.NewBrowserContextAsync(MixEnum.Phoenix);
         _page = await _browser.NewPageAsync();
     }
 
