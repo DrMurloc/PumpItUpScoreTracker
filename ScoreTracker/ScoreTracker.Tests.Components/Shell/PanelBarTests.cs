@@ -107,6 +107,7 @@ public sealed class PanelBarTests : PanelTestBase
         {
             Assert.Equal("noopener", a.GetAttribute("rel"));
             Assert.Contains("(opens a new tab)", a.TextContent);
+            Assert.Contains(a.FirstElementChild!.TextContent, new[] { "Elsewhere Open", "Discord" });
         });
     }
 
@@ -171,5 +172,20 @@ public sealed class PanelBarTests : PanelTestBase
 
         Assert.Equal("true", bar.Find("[data-panel=box] input").GetAttribute("data-clarity-mask"));
         Assert.Equal("true", bar.Find("[data-panel=answers]").GetAttribute("data-clarity-mask"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-012")]
+    public async Task YourOwnCommunitiesAreMaskedFromTheAnalyticsWhereverTheyStand()
+    {
+        GivenCommunities(("Example Crew", 12));
+
+        var naming = (await RenderAsync(address: "/Community/Leaderboard?CommunityName=Example%20Crew")).FindAll("*").Where(element =>
+            element.ChildNodes.OfType<IText>().Any(text => text.Data.Contains("Example Crew")) ||
+            element.Attributes.Any(attribute => attribute.Value.Contains("Example Crew") || attribute.Value.Contains("Example%20Crew"))).ToArray();
+
+        Assert.True(naming.Length > 1);
+        Assert.Contains(naming, element => element.GetAttribute("data-here") == "community:Example Crew");
+        Assert.All(naming, element => Assert.NotNull(element.Closest("[data-clarity-mask=true]")));
     }
 }

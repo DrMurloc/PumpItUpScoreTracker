@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
@@ -96,6 +97,7 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
         await Expect(Start).ToBeHiddenAsync();
         await Expect(Panel.Locator("[data-panel=try]")).ToBeHiddenAsync();
         await Expect(Rows).ToHaveCountAsync(5);
+        Assert.True(await RecentPages.EvaluateAllAsync<bool>("rows => rows.every(row => row.closest('[data-clarity-mask=true]'))"));
 
         await TypeAsync("rivals");
         await Expect(RecentPages).ToHaveCountAsync(0);
@@ -474,7 +476,59 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
         {
             await ExpectNewHereAsync();
             await ExpectAddressAsync("/Charts");
+
+            await Page.UnrouteAsync("**/Search/Destinations/**");
+            await Menu.ClickAsync();
+            await Menu.ClickAsync();
+            await Expect(RecentPages).ToHaveCountAsync(2);
+            await ExpectAddressAsync("/Charts");
         }
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome, true)]
+    [InlineData(Engine.Chrome, false)]
+    [InlineData(Engine.Safari, true)]
+    [InlineData(Engine.Safari, false)]
+    [Trait("Verifies", "RECENT-001")]
+    [Trait("Verifies", "NAV-025")]
+    public async Task APanelOpenedBeforeTheScriptShowsWhereYouWereOnceItKnowsAndEnterOpensNothingElse(Engine engine, bool pressesEnter)
+    {
+        var script = new TaskCompletionSource();
+        var names = new TaskCompletionSource();
+        await OpenAsync("/Charts", engine);
+        await KeepAsync(["titles", "pumbility"], ["d22"]);
+        await Page.RouteAsync(new Regex("shell-panel.*js$", RegexOptions.None, TimeSpan.FromSeconds(1)), async route =>
+        {
+            await script.Task;
+            await route.ContinueAsync();
+        });
+        await Page.RouteAsync("**/Search/Destinations/**", async route =>
+        {
+            await names.Task;
+            await route.ContinueAsync();
+        });
+        await Page.GotoAsync("/Charts", new PageGotoOptions { WaitUntil = WaitUntilState.Commit });
+        await Menu.EvaluateAsync("menu => menu.click()");
+        await Expect(Start).ToBeVisibleAsync();
+
+        script.SetResult();
+        await Expect(Panel.Locator("[data-panel=recent] .sh-wait")).ToBeVisibleAsync();
+        await ExpectOpenAsync();
+        await Expect(Rows).ToHaveCountAsync(0);
+        if (pressesEnter) await Page.Keyboard.PressAsync("Enter");
+        await ExpectAddressAsync("/Charts");
+
+        names.SetResult();
+        if (pressesEnter)
+        {
+            await ExpectAddressAsync("/Titles");
+            return;
+        }
+
+        await Expect(RecentPages).ToHaveCountAsync(2);
+        Assert.Equal(["Titles"], await WordsOf(Marked));
+        await ExpectAddressAsync("/Charts");
     }
 
     [Theory]

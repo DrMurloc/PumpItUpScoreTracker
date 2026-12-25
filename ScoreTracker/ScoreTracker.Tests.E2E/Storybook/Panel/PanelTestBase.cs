@@ -98,7 +98,7 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IAsyncLifetime
                 const wide = document.createElement('canvas').getContext('2d');
                 return seen.flatMap(e => {
                     const at = e.getBoundingClientRect(), found = [];
-                    if (getComputedStyle(e).display !== 'inline' && (e.scrollWidth > e.clientWidth + 1 || !e.matches('.piu-btn') && e.scrollHeight > e.clientHeight + 3)) found.push('is cut');
+                    if (getComputedStyle(e).display !== 'inline' && (e.scrollWidth > e.clientWidth + 1 || !e.matches('.piu-btn') && e.scrollHeight > e.clientHeight + 3)) found.push(`is cut: ${e.scrollWidth} by ${e.scrollHeight} in ${e.clientWidth} by ${e.clientHeight}`);
                     if (e.closest('[data-panel=panel]') && at.right > ends.right) found.push('sticks out');
                     wide.font = getComputedStyle(e).font;
                     if (e.matches('input') && wide.measureText(e.placeholder).width > e.clientWidth) found.push('has no room for its words');
