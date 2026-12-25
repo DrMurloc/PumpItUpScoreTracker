@@ -102,6 +102,30 @@ public sealed class FrontDoorDispatcherTests : IAsyncLifetime
             "the names are cut off instead of wrapping");
     }
 
+    [Theory]
+    [InlineData(360)]
+    [InlineData(390)]
+    [InlineData(961)]
+    [Trait("Verifies", "WELCOME-008")]
+    public async Task TheWeeklyCardsNamesWrapInsideTheScreen(int width)
+    {
+        foreach (var song in new[] { "Phoenix Opening - SHORT CUT -", "Bbooooooooooooooooooooooooooooooooooooooooooooom" })
+        {
+            var chart = await _fixture.Seed.SeedPhoenix2ChartAsync(song, 21, "Single");
+            await _fixture.Seed.SeedWeeklyChartAsync(chart, DateTimeOffset.UtcNow.AddDays(3), MixEnum.Phoenix2);
+            await _fixture.Seed.SeedWeeklyEntryAsync(_user, chart, 951_200, mix: MixEnum.Phoenix2);
+        }
+
+        await _page.SetViewportSizeAsync(width, 844);
+        await _page.GotoAsync("/Welcome");
+
+        await Expect(_page.Locator(".score-row .who")).ToHaveCountAsync(2);
+        Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
+        Assert.True(await _page.EvaluateAsync<bool>(
+            "[...document.querySelectorAll('.score-row .nm')].every(e => e.scrollWidth <= e.clientWidth)"),
+            "a name is cut off instead of wrapping");
+    }
+
     [Fact]
     [Trait("Verifies", "WELCOME-001")]
     [Trait("Verifies", "HOME-001")]

@@ -255,7 +255,7 @@ body.front-door {
     font-size: 13.5px;
 }
 .front-door .score-row .nm {
-    flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    flex: 1; min-width: 0; overflow-wrap: anywhere;
     display: flex; align-items: center; gap: 6px;
 }
 .front-door .score-row .nm.muted { color: var(--mix-ink-muted); }
