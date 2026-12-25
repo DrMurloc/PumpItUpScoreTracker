@@ -272,6 +272,33 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task WhateverIsReadForAPageOrARunLeavesTheMorningWhereItIs()
+    {
+        var watch = new ReadWatch();
+        var recaps = new EFRecapRepository(watch.On(_fixture));
+        var read = new Dictionary<string, Func<Task>>
+        {
+            [nameof(IRecapRepository.Save)] = () => recaps.Save("2026", Monday, new[] { new Recap(PlayerOne, new RecapSummary(false), new RecapDeck(Array.Empty<PlainFacts>())) }, CancellationToken.None),
+            [nameof(IRecapRepository.SaveShared)] = () => recaps.SaveShared("2026", Monday, new RecapShared(1), CancellationToken.None),
+            [nameof(IRecapRepository.Get)] = () => recaps.Get("2026", PlayerOne, CancellationToken.None),
+            [nameof(IRecapRepository.GetSummaries)] = () => recaps.GetSummaries("2026", null, CancellationToken.None),
+            [nameof(IRecapRepository.DeleteAllBut)] = () => recaps.DeleteAllBut("2026", Monday, new HashSet<Guid>(), CancellationToken.None),
+            [nameof(IRecapRepository.Delete)] = () => recaps.Delete("2026", PlayerOne, CancellationToken.None)
+        };
+        Assert.Equal(typeof(IRecapRepository).GetMethods().Select(method => method.Name).Order(), read.Keys
+            .Concat(new[] { nameof(IRecapRepository.SaveMorning), nameof(IRecapRepository.GetMorning), nameof(IRecapRepository.DeleteMorning) }).Order());
+
+        foreach (var once in new[] { 1, 2 })
+            foreach (var ask in read.Values) await ask();
+
+        Assert.NotEmpty(watch.Reads);
+        Assert.DoesNotContain(watch.Reads, read => read.Sql.Contains("Morning", StringComparison.Ordinal));
+        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        Assert.Equal(new[] { "Edition", "Shared", "WorkedOutAt" }, database.Model.FindEntityType(typeof(RecapEditionEntity))!
+            .GetProperties().Select(property => property.Name).Order());
+    }
+
+    [Fact]
     [Trait("Verifies", "PURGE-004")]
     [Trait("Verifies", "DECK-009")]
     public async Task APurgedAccountHasNoRecapLeft()

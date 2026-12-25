@@ -38,8 +38,8 @@ internal static class OnRise
 
     private static TopScore? TopScoreOf(ScoreOnRise score, TheirYear year, BestPasses everybodys)
     {
-        var others = everybodys.People(score.ChartId) - (year.Year.Player.IsSecondAccount ? 0 : 1);
-        return others + 1 >= PeopleOfATopScore && everybodys.HasNothingAbove(score.ChartId, score.Score)
+        var others = everybodys.People(score.ChartId, year.Year.Person);
+        return others + 1 >= PeopleOfATopScore && everybodys.HasNothingAbove(score.ChartId, score.Score, year.Year.Person)
             ? new TopScore(score, others)
             : null;
     }

@@ -13,11 +13,11 @@ milestones the announcement reached are recorded: a PUMBILITY gain, a raised com
 Folder Lamp, a better estimated place on an official PUMBILITY board (see RANKINGS-018). Both are written when the
 announcement is captured and kept as they were, so a session still says what it earned after the player's top 50 has
 moved on. The capture then publishes one event that the Sessions page, the Discord session card, the highlight feeds
-(see BIGWIN-001), the Phoenix Recap and the score batches read. This spec says which highlights and milestones exist,
-what earns each, what each carries, what a failure costs and what deletes them. How the Sessions page and the session
-card (see CARD-006, CARD-012) draw them, what the Hardmode switch hides from them, and the ratings, titles, folder
-standings, Hardmode pools and seasons themselves, each have their own spec. The official PIU site's boards are read only
-through the official-mirror specs; their behavior is not described here.
+(see BIGWIN-001), the Phoenix Recap, the recaps (see DECK-021) and the score batches read. This spec says which
+highlights and milestones exist, what earns each, what each carries, what a failure costs and what deletes them. How
+the Sessions page and the session card (see CARD-006, CARD-012) draw them, what the Hardmode switch hides from them,
+and the ratings, titles, folder standings, Hardmode pools and seasons themselves, each have their own spec. The
+official PIU site's boards are read only through the official-mirror specs; their behavior is not described here.
 
 ## Requirements
 
