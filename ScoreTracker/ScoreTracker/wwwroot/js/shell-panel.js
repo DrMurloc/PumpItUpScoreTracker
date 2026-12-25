@@ -4,6 +4,8 @@
 
     const PAUSE_BEFORE_ASKING_FOR_PEOPLE = 250;
     const BALLS_IN_A_ROW = 4;
+    const BALLS_BESIDE_A_MISSING_LEVEL = 2;
+    const LONGEST_WAIT_FOR_A_FILE = 10_000;
     const PAGES_WHEN_NOTHING_IS_FOUND = 4;
     const NONE = -1;
     const TIER_LISTS = 'tier-lists';
@@ -13,9 +15,10 @@
     const HANGUL = /[ㄱ-힣ᄀ-ᇿ]/;
     const KEY_OF_AN_UNFINISHED_LETTER = 229;
 
-    const facts = JSON.parse(bar.dataset.known);
     const isKorean = document.documentElement.lang === 'ko';
+    const isNarrow = matchMedia('(max-width: 1359.98px)');
     const piece = (name, within = bar) => within.querySelector(`[data-panel=${name}]`);
+    const facts = JSON.parse(piece('answers').dataset.known);
     const part = (row, name) => row.querySelector(`[data-part=${name}]`);
     const say = (text, ...holes) => holes.reduce((said, hole, at) => said.replace(`{${at}}`, () => hole), text);
     const isUnfinished = event => event.isComposing || event.keyCode === KEY_OF_AN_UNFINISHED_LETTER;
@@ -39,7 +42,8 @@
         };
     }
 
-    if (bar.dataset.here) arriveAt(bar.dataset.here.toLowerCase());
+    const arrivedAt = piece('answers').dataset.here;
+    if (arrivedAt) arriveAt(arrivedAt.toLowerCase());
     if (facts.hasFolders) for (const step of ['pushState', 'replaceState']) followTheFolders(step);
 
     function empty(name) {
@@ -113,7 +117,7 @@
         },
         song(song, isAnswer, typed, index) {
             const row = empty('song');
-            const { charts, more } = index.balls(song, BALLS_IN_A_ROW);
+            const { charts, more } = index.balls(song, song.without && isNarrow.matches ? BALLS_BESIDE_A_MISSING_LEVEL : BALLS_IN_A_ROW);
             part(row, 'jacket').src = song.picture;
             fill(row, 'name', song.name);
             fill(row, 'korean', (isKorean || HANGUL.test(typed)) && song.korean);
@@ -160,7 +164,7 @@
     };
 
     const read = async address => {
-        const answer = await fetch(address);
+        const answer = await fetch(address, { signal: AbortSignal.timeout(LONGEST_WAIT_FOR_A_FILE) });
         if (!answer.ok) throw new Error(`${address} answered ${answer.status}`);
         return answer.json();
     };
@@ -183,9 +187,9 @@
             folders: new Map(index.folders.map(folder => [folder.code, folder]))
         };
         return { ...index, offered };
-    }).catch(() => {
+    }).catch(error => {
         reading = null;
-        return null;
+        throw error;
     });
 
     async function askForPeople(name, signal) {
@@ -321,14 +325,14 @@
             tryThis.hidden = Boolean(typed);
             nothing.hidden = true;
             recent.replaceChildren();
-            isWaiting = Boolean(typed) && !index;
+            isWaiting = Boolean(typed) && !index && isPreparing;
             if (!typed) {
                 found.replaceChildren();
                 showWhereYouWere();
                 return 0;
             }
             if (!index) {
-                found.replaceChildren(empty('wait'));
+                found.replaceChildren(...isWaiting ? [empty('wait')] : []);
                 showStart(0);
                 return 0;
             }
@@ -392,16 +396,21 @@
             }, PAUSE_BEFORE_ASKING_FOR_PEOPLE);
         }
 
-        async function prepare() {
-            if (index || isPreparing) return;
-            isPreparing = true;
-            index = await readFiles();
+        function begin(files) {
+            const takesOne = takesTheFirst;
+            index = files;
             isPreparing = false;
-            if (!isWaiting || !index && text()) return;
+            takesTheFirst = false;
+            if (!isWaiting) return;
             redraw(false);
             const hasTheFirst = text() || recent.hasChildNodes();
-            if (takesTheFirst && hasTheFirst && rows[marked]) take();
-            takesTheFirst = false;
+            if (takesOne && hasTheFirst && rows[marked]) take();
+        }
+
+        function prepare() {
+            if (index || isPreparing) return;
+            isPreparing = true;
+            readFiles().then(begin, () => begin(null));
         }
 
         function typed() {
@@ -579,5 +588,6 @@
     };
 
     setOpen(isOpen());
-    if (search.input.value && isOnScreen()) open();
+    if (isOpen()) search.write(search.input.value);
+    if (isOpen() || search.input.value && isOnScreen()) open();
 })();

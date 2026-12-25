@@ -168,6 +168,54 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await ExpectAddressAsync("/TierLists/Double/22");
     }
 
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    [Trait("Verifies", "NAV-025")]
+    public async Task APanelOpenedBeforeTheScriptIsThereIsSetUpWhenItStarts(Engine engine)
+    {
+        var mayCome = new TaskCompletionSource();
+        await OpenAsync(engine: engine);
+        await Page.RouteAsync(new Regex("shell-panel.*js$", RegexOptions.None, TimeSpan.FromSeconds(1)), async route =>
+        {
+            await mayCome.Task;
+            await route.ContinueAsync();
+        });
+        await Page.GotoAsync(Here, new PageGotoOptions { WaitUntil = WaitUntilState.Commit });
+        await Menu.EvaluateAsync("menu => menu.click()");
+        await Expect(Panel).ToBeVisibleAsync();
+        await Expect(Marked).ToHaveCountAsync(0);
+
+        mayCome.SetResult();
+
+        await ExpectOpenAsync();
+        await Expect(Marked).ToContainTextAsync("Import Scores");
+        await Page.Keyboard.PressAsync("ArrowDown");
+        await Expect(Marked).ToContainTextAsync("PUMBILITY");
+        await Page.Keyboard.PressAsync("Enter");
+        await ExpectAddressAsync("/Pumbility");
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-013")]
+    public async Task FilesThatCannotBeReadLeaveNothingWaitingAndTheNextLetterTriesAgain()
+    {
+        const string songs = "**/Search/Songs/**";
+        await OpenAsync();
+        await Page.RouteAsync(songs, route => route.AbortAsync());
+        await Page.Keyboard.PressAsync("/");
+        await Page.Keyboard.TypeAsync("d2");
+        await Page.Keyboard.PressAsync("Enter");
+        await Expect(Page.Locator("[data-panel=found] .sh-wait")).ToHaveCountAsync(0);
+        await Expect(Rows).ToHaveCountAsync(0);
+
+        await Page.UnrouteAsync(songs);
+        await Page.Keyboard.TypeAsync("2");
+
+        await Expect(Marked).ToContainTextAsync("Doubles 22");
+        await ExpectAddressAsync(Here);
+    }
+
     [Fact]
     [Trait("Verifies", "SEARCH-012")]
     public async Task TheFilesAreAskedForWhenTheBoxIsReachedAndANameIsInNoAddress()
@@ -201,7 +249,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
             await WordsOf(Page.GetByRole(AriaRole.Group, new PageGetByRoleOptions { Name = "Pages" })));
         Assert.Equal(["pumbility-calculator", "pumbility", "pumbility-pumbility-breakdown"],
             await Lit.EvaluateAllAsync<string[]>("all => all.map(entry => entry.dataset.entry)"));
-        await Expect(Panel.GetByText("Rivals")).ToHaveCSSAsync("opacity", "0.32");
+        await Expect(Panel.Locator("[data-entry=rivals]")).ToHaveCSSAsync("opacity", "0.32");
 
         await TypeAsync("d22");
         Assert.Equal(["tier-lists"], await Lit.EvaluateAllAsync<string[]>("all => all.map(entry => entry.dataset.entry)"));
@@ -568,7 +616,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
     [Fact]
     [Trait("Verifies", "NAV-010")]
     [Trait("Verifies", "NAV-027")]
-    public async Task ALinkThatOpensANewTabLeavesThePageAndTheLightAlone()
+    public async Task ANewTabAndADownloadLeaveThePageAndTheLightAlone()
     {
         await OpenAsync();
         await Menu.ClickAsync();
@@ -577,6 +625,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         var tab = await Page.Context.RunAndWaitForPageAsync(() => Panel.Locator("[data-entry=discord]").ClickAsync());
 
         await tab.CloseAsync();
+        await Page.RunAndWaitForDownloadAsync(() => Page.Locator("#file").ClickAsync());
         await ExpectAddressAsync(Here);
         await Expect(Page.Locator("[data-leaving]")).ToHaveCountAsync(0);
     }
@@ -631,6 +680,9 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Menu.ClickAsync();
         await ExpectNothingCutOffAsync();
         await TypeAsync("pumb");
+        await ExpectNothingCutOffAsync();
+        await TypeAsync("gargoyle s3");
+        await Expect(Rows).ToHaveCountAsync(2);
         await ExpectNothingCutOffAsync();
         await TypeAsync("zzqqxx");
         await Expect(Panel.Locator("[data-panel=nothing]")).ToBeVisibleAsync();

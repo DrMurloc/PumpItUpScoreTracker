@@ -71,7 +71,8 @@ public sealed class PanelPage : ComponentBase
         builder.AddMarkupContent(3, $"""
             <main class="shell-main" style="height:200rem;padding-inline:1rem">
               <h1>{Http.Request.Path}</h1><p><input id="own" aria-label="A box of the page" /></p>
-              <p><a id="link" href="/TierLists/Single/21">Another page</a> <a id="here" href="{Http.Request.Path}{Http.Request.QueryString}#own">Here</a></p>
+              <p><a id="link" href="/TierLists/Single/21">Another page</a> <a id="here" href="{Http.Request.Path}{Http.Request.QueryString}#own">Here</a>
+              <a id="file" href="/Search/Songs/phoenix-2/x" download>A file</a></p>
               <span onclick="shell.openSearch()"><button id="find" type="button">Find a chart</button></span>
             </main>
             {Shell}

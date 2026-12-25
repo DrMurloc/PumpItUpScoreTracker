@@ -143,14 +143,14 @@ public sealed class RecentPageAddressTests : PanelTestBase
     [InlineData(true)]
     [InlineData(false)]
     [Trait("Verifies", "RECENT-008")]
-    public async Task TheBarSaysWhereYouAreAndWhoseListItIs(bool isSignedIn)
+    public async Task ThePanelSaysWhereYouAreAndWhoseListItIs(bool isSignedIn)
     {
         var model = await BuildAsync(isSignedIn: isSignedIn, address: "/Titles");
 
-        var bar = RenderComponent<PanelBar>(p => p.Add(b => b.Model, model)).Find("header");
+        var answers = RenderComponent<PanelBar>(p => p.Add(b => b.Model, model)).Find("[data-panel=answers]");
 
-        Assert.Equal("titles", bar.GetAttribute("data-here"));
-        var viewer = JsonDocument.Parse(bar.GetAttribute("data-known")!).RootElement.GetProperty("viewer");
+        Assert.Equal("titles", answers.GetAttribute("data-here"));
+        var viewer = JsonDocument.Parse(answers.GetAttribute("data-known")!).RootElement.GetProperty("viewer");
         Assert.Equal(isSignedIn ? PlayerSix.Id.ToString() : null, viewer.GetString());
     }
 

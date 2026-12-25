@@ -56,8 +56,9 @@ public sealed class LogoutControllerTests
         Assert.Contains($"localStorage.removeItem('recent-pages:{account.Id}');", page.Content);
         Assert.Contains("location.replace('/Login');", page.Content);
         Assert.Contains("""<noscript><meta http-equiv="refresh" content="0;url=/Login" /></noscript>""", page.Content);
-        Assert.DoesNotContain(account.Name.ToString(), page.Content);
-        Assert.DoesNotContain("piu.test", page.Content);
+        Assert.Equal(2, page.Content!.Split("<script>").Length);
+        Assert.All(new[] { account.Name.ToString(), "piu.test", "<script ", "src=", "<link", "clarity" },
+            piece => Assert.DoesNotContain(piece, page.Content, StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
