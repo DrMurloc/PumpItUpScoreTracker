@@ -969,7 +969,8 @@ details details > .sh-choice:not(summary) {
 }
 
 .sh-import,
-.sh-import-live {
+.sh-import-live,
+.sh-import-form {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: .625rem;
@@ -979,6 +980,8 @@ details details > .sh-choice:not(summary) {
     display: contents;
 }
 
+.sh-import-form[hidden],
+.sh-import .piu-login > .keep,
 .sh-import-live:not([data-stage]),
 .sh-import:has([data-stage]) > [data-panel=import-at-rest] {
     display: none;
@@ -1113,12 +1116,51 @@ details details > .sh-choice:not(summary) {
     gap: .5rem;
 }
 
+.sh-import .piu-login {
+    --gap: .625rem;
+    align-items: end;
+}
+
 .sh-ends {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
     gap: .5rem .75rem;
+}
+
+.sh-ends > .piu-check {
+    flex: 9999 1 10rem;
+    font-size: var(--type-dense);
+}
+
+.sh-ends > .piu-btn {
+    flex: 1 0 auto;
+}
+
+.sh-consent {
+    display: grid;
+    gap: .75rem;
+    line-height: 1.5;
+}
+
+.sh-consent > ul {
+    display: grid;
+    gap: .625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sh-consent > ul > li {
+    display: flex;
+    gap: .75rem;
+}
+
+.sh-consent > ul > li > .piu-icon {
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    color: var(--mix-ink-muted);
 }
 
 .sh-note,

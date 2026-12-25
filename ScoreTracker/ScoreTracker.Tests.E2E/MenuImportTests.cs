@@ -10,14 +10,15 @@ namespace ScoreTracker.Tests.E2E;
 [Collection("E2E")]
 public sealed class MenuImportTests(E2EAppFixture fixture) : IAsyncLifetime
 {
-    private static readonly LocatorAssertionsToBeVisibleOptions Soon = new() { Timeout = 60_000 };
+    private const float OnceConnected = 60_000;
+    private const float OnceImported = 120_000;
 
     private IBrowserContext _browser = null!;
     private IPage _page = null!;
 
     private ILocator Import => _page.Locator("[data-panel=panel] [data-panel=import]");
 
-    private ILocator ImportScores => Import.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Import Scores", Exact = true });
+    private ILocator ImportScores => Import.Locator("[data-panel=import-now]").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Import Scores", Exact = true });
 
     public async Task InitializeAsync()
     {
@@ -27,7 +28,6 @@ public sealed class MenuImportTests(E2EAppFixture fixture) : IAsyncLifetime
         _browser = await fixture.NewBrowserContextAsync();
         _page = await _browser.NewPageAsync();
         await PiuGameLoginFlow.LogInAsNewUserAsync(_page, "Phoenix");
-        await RememberThePasswordAsync();
     }
 
     public async Task DisposeAsync()
@@ -35,26 +35,22 @@ public sealed class MenuImportTests(E2EAppFixture fixture) : IAsyncLifetime
         await _browser.DisposeAsync();
     }
 
-    private async Task RememberThePasswordAsync()
+    private async Task OpenTheFormAsync()
     {
-        await _page.GotoAsync("/UploadPhoenixScores");
-        await FillAsync("main input[name=username]", PiuGameLoginFlow.Username);
-        await FillAsync("main input[name=password]", PiuGameLoginFlow.Password);
-        await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Remember my password on this device" }).ClickAsync();
-        await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "I understand — remember it" }).ClickAsync();
-        await Expect(_page.Locator("main").GetByText("Saved on this device")).ToBeVisibleAsync(Soon);
-
-        async Task FillAsync(string field, string text)
-        {
-            await _page.Locator(field).FillAsync(text, new LocatorFillOptions { Timeout = 60_000 });
-            await _page.Locator(field).BlurAsync();
-        }
+        await _page.Keyboard.PressAsync("Control+K");
+        await Expect(ImportScores).ToBeEnabledAsync(new LocatorAssertionsToBeEnabledOptions { Timeout = OnceConnected });
+        await ImportScores.ClickAsync();
+        await Import.GetByLabel("PIUGame.com Username").FillAsync(PiuGameLoginFlow.Username);
     }
 
-    private async Task OpenThePanelOnAsync(string address)
+    private Task<string?> SavedLoginAsync()
     {
-        await _page.GotoAsync(address);
-        await _page.Keyboard.PressAsync("Control+K");
+        return _page.EvaluateAsync<string?>("localStorage.getItem('piu.importCredential.v1')");
+    }
+
+    private Task ExpectAsync(string words, float timeout = OnceConnected)
+    {
+        return Expect(Import).ToContainTextAsync(words, new LocatorAssertionsToContainTextOptions { Timeout = timeout });
     }
 
     private void TheSiteTakesItsTime()
@@ -65,50 +61,69 @@ public sealed class MenuImportTests(E2EAppFixture fixture) : IAsyncLifetime
                 .WithBodyFromFile(Path.Combine(AppContext.BaseDirectory, "PiuGame", "Fixtures", "BestScores_SinglePage.html")));
     }
 
-    [Fact]
-    [Trait("Verifies", "MENUIMP-003")]
-    [Trait("Verifies", "MENUIMP-011")]
-    [Trait("Verifies", "MENUIMP-012")]
-    [Trait("Verifies", "IMPORT-012")]
-    public async Task OnePressImportsFromAnyPageAndTheWidgetAndTheNextPageShowIt()
+    private async Task<int[]> NumbersAsync(FormattableString sql)
     {
-        TheSiteTakesItsTime();
-        await _page.GotoAsync("/");
-        var widget = _page.Locator(".dash-cell", new PageLocatorOptions { HasText = "Saved credentials loaded" });
-        await Expect(widget).ToBeVisibleAsync(Soon);
-        await _page.Keyboard.PressAsync("Control+K");
-        await Expect(ImportScores).ToBeEnabledAsync(new LocatorAssertionsToBeEnabledOptions { Timeout = 60_000 });
-
-        await ImportScores.ClickAsync();
-
-        await Expect(Import).ToContainTextAsync("You can leave this page.");
-        await Expect(_page.Locator(".import-progress")).ToContainTextAsync("You can leave this page.");
-        await Expect(_page.Locator("[data-panel=importing]")).ToBeVisibleAsync(Soon);
-        await OpenThePanelOnAsync("/About");
-        await Expect(Import).ToContainTextAsync("Import complete", new LocatorAssertionsToContainTextOptions { Timeout = 120_000 });
-        await Expect(_page.Locator("[data-panel=importing]")).ToBeHiddenAsync();
         await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
-        Assert.Contains(1_000_000, await database.Database.SqlQuery<int>($"SELECT Score AS [Value] FROM scores.PhoenixRecord WHERE Score IS NOT NULL").ToArrayAsync());
+        return await database.Database.SqlQuery<int>(sql).ToArrayAsync();
     }
 
     [Fact]
+    [Trait("Verifies", "MENUIMP-003")]
+    [Trait("Verifies", "MENUIMP-009")]
+    [Trait("Verifies", "MENUIMP-011")]
+    [Trait("Verifies", "IMPORT-012")]
+    public async Task TypedOnceItImportsAndTheWidgetAndTheNextPageShowItAndTheDeviceRemembers()
+    {
+        TheSiteTakesItsTime();
+        await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Create" }).ClickAsync(new LocatorClickOptions { Timeout = OnceConnected });
+        await Expect(_page.Locator(".import-typed")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = OnceConnected });
+        await OpenTheFormAsync();
+        await Import.GetByLabel("PIUGame.com Password").FillAsync(PiuGameLoginFlow.Password);
+        await Import.GetByRole(AriaRole.Checkbox).ClickAsync();
+        await Import.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "I understand — remember it" }).ClickAsync();
+        await Expect(Import.GetByRole(AriaRole.Checkbox)).ToBeCheckedAsync();
+        Assert.Null(await SavedLoginAsync());
+
+        await ImportScores.ClickAsync();
+
+        await ExpectAsync("You can leave this page.");
+        await Expect(_page.Locator(".import-progress")).ToContainTextAsync("You can leave this page.");
+        await Expect(_page.Locator("[data-panel=importing]")).ToBeVisibleAsync();
+        await _page.WaitForFunctionAsync("localStorage.getItem('piu.importCredential.v1') !== null");
+        Assert.DoesNotContain(PiuGameLoginFlow.Password, await SavedLoginAsync());
+        await _page.GotoAsync("/About");
+        await _page.Keyboard.PressAsync("Control+K");
+        await ExpectAsync("Import complete", OnceImported);
+        await Expect(_page.Locator("[data-panel=importing]")).ToBeHiddenAsync();
+        Assert.Contains(1_000_000, await NumbersAsync($"SELECT Score AS [Value] FROM scores.PhoenixRecord WHERE Score IS NOT NULL"));
+        await _page.GotoAsync("/PhoenixCalculator");
+        await _page.Keyboard.PressAsync("Control+K");
+        await ExpectAsync("Saved on this device");
+    }
+
+    [Fact]
+    [Trait("Verifies", "MENUIMP-009")]
     [Trait("Verifies", "MENUIMP-010")]
     [Trait("Verifies", "IMPORT-009")]
-    public async Task APasswordTheSiteRefusesStartsNothingAndTheNextPressNeedNotWait()
+    public async Task AMistypedPasswordStartsNothingAndTheRightOneNeedNotWait()
     {
         fixture.PiuGame.Reset();
         fixture.PiuGame.MapPiuGameInvalidLogin();
-        await OpenThePanelOnAsync("/About");
-        await ImportScores.ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
+        await _page.GotoAsync("/About");
+        await OpenTheFormAsync();
+        var password = Import.GetByLabel("PIUGame.com Password");
+        await password.FillAsync("mistyped");
+        await password.PressAsync("Enter");
 
-        await Expect(Import.GetByRole(AriaRole.Alert)).ToHaveTextAsync("Invalid username or password.", new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 });
-        await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
-        Assert.Equal(0, await database.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM scores.ImportResult").SingleAsync());
+        await Expect(Import.GetByRole(AriaRole.Alert)).ToHaveTextAsync("Invalid username or password.", new LocatorAssertionsToHaveTextOptions { Timeout = OnceConnected });
+        await Expect(password).ToHaveValueAsync("mistyped");
+        Assert.Equal(0, (await NumbersAsync($"SELECT COUNT(*) AS [Value] FROM scores.ImportResult")).Single());
         fixture.PiuGame.Reset();
         fixture.PiuGame.MapPiuGameSite();
-        await Import.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Close" }).ClickAsync();
-        await ImportScores.ClickAsync();
+        await password.FillAsync(PiuGameLoginFlow.Password);
+        await password.PressAsync("Enter");
 
-        await Expect(Import).ToContainTextAsync("Import complete", new LocatorAssertionsToContainTextOptions { Timeout = 120_000 });
+        await ExpectAsync("Import complete", OnceImported);
+        Assert.Null(await SavedLoginAsync());
     }
 }

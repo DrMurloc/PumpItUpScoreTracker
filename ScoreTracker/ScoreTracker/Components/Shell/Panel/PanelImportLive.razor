@@ -3,8 +3,13 @@
 @using ScoreTracker.OfficialMirror.Contracts
 @implements IDisposable
 @inject ScoreImport Import
+@inject IJSRuntime Js
 
 <div class="sh-import-live" data-panel="import-now" data-stage="@Stage" @onopenchanged="Open">
+    @if (_isFormOpen)
+    {
+        <PanelImportForm Import="Import" IsHidden="@(Import.Stage != ImportStage.Ready)" OnImport="() => Press(Import.StartWithTypedLogin)" OnClose="CloseForm" />
+    }
     @if (Stage != null)
     {
         @switch (Import.Stage)
@@ -28,7 +33,6 @@
                 break;
 
             case ImportStage.Ready when _isFormOpen:
-                <PanelImportForm Import="Import" OnImport="() => Press(Import.StartWithTypedLogin)" OnClose="CloseForm" />
                 break;
 
             case ImportStage.Ready when Import.HasSavedLogin:
@@ -64,6 +68,7 @@
     private IDisposable? _following;
     private bool _isFormOpen;
     private bool _offersToForget;
+    private string? _boxForTheCursor;
 
     [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
 
@@ -88,10 +93,23 @@
         if (!Import.HasRead) await Import.ReadSavedLogin();
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_boxForTheCursor is not { } box) return;
+        _boxForTheCursor = null;
+        await Js.InvokeVoidAsync("shell.putTheCursorIn", box);
+    }
+
     private void OpenForm()
     {
         Import.StartOver();
+        ShowForm("username");
+    }
+
+    private void ShowForm(string boxForTheCursor)
+    {
         _isFormOpen = true;
+        _boxForTheCursor = boxForTheCursor;
     }
 
     private void CloseForm()
@@ -103,16 +121,13 @@
     private async Task Press(Func<Task<ImportStartOutcome?>> start)
     {
         _offersToForget = false;
-        switch (await start())
+        var outcome = await start();
+        if (outcome == ImportStartOutcome.Started)
         {
-            case ImportStartOutcome.Started:
-                _isFormOpen = false;
-                Import.DropTypedLogin();
-                break;
-            case ImportStartOutcome.InvalidCredentials or ImportStartOutcome.CredentialUnlockFailed:
-                _isFormOpen = true;
-                break;
+            _isFormOpen = false;
+            Import.DropTypedLogin();
         }
+        else if (_isFormOpen || outcome is ImportStartOutcome.InvalidCredentials or ImportStartOutcome.CredentialUnlockFailed) ShowForm("password");
     }
 
     private Task Forget(Func<Task> forget)

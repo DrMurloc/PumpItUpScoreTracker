@@ -1,19 +1,48 @@
 @namespace ScoreTracker.Web.Components
 
-<div class="sh-line">
-    <p><b>@L["Import Scores"]</b></p>
-    <IconButton Icon="IconName.Close" Label="@L["Close"]" Size="LibrarySize.Small" ShowsName="false" OnClick="OnClose" />
+<div class="sh-import-form" hidden="@IsHidden" data-panel="import-form">
+    <div class="sh-line">
+        <p><b>@L["Import Scores"]</b></p>
+        <IconButton Icon="IconName.Close" Label="@L["Close"]" Size="LibrarySize.Small" ShowsName="false" OnClick="OnClose" data-panel="import-shut" />
+    </div>
+    @if (Import.CouldNotUnlock)
+    {
+        <p class="sh-note">@L["Couldn't unlock your saved password. Enter it to import."]</p>
+    }
+    <LoginFields Value="new PiuLogin(Import.Username, Import.Password, Import.Remembers)" ValueChanged="Hear" OnEnter="GoAsync" CanRemember="false" />
+    <div class="sh-ends">
+        <Checkbox Label="@L["Remember my password on this device"]" Value="_isTicked" ValueChanged="RememberAsync" />
+        <Button Kind="Kind.Primary" Icon="IconName.Upload" Disabled="@(!Import.HasTypedLogin)" OnClick="GoAsync" data-panel="import-go">@L["Import Scores"]</Button>
+    </div>
 </div>
-@if (Import.CouldNotUnlock)
-{
-    <p class="sh-note">@L["Couldn't unlock your saved password. Enter it to import."]</p>
-}
-<div class="sh-ends"><Button Kind="Kind.Primary" Icon="IconName.Upload" Disabled="@(!Import.HasTypedLogin)" OnClick="OnImport">@L["Import Scores"]</Button></div>
+<PanelImportConsent @ref="_consent" />
 
 @code {
+    private PanelImportConsent _consent = null!;
+    private bool _isTicked;
+
     [Parameter] [EditorRequired] public ScoreImport Import { get; set; } = null!;
+
+    [Parameter] public bool IsHidden { get; set; }
 
     [Parameter] public EventCallback OnImport { get; set; }
 
     [Parameter] public EventCallback OnClose { get; set; }
+
+    private void Hear(PiuLogin login)
+    {
+        Import.Username = login.Username;
+        Import.Password = login.Password;
+    }
+
+    private async Task RememberAsync(bool isWanted)
+    {
+        _isTicked = isWanted;
+        _isTicked = Import.Remembers = isWanted && await Import.MayRemember(_consent.AskAsync);
+    }
+
+    private Task GoAsync()
+    {
+        return Import.HasTypedLogin ? OnImport.InvokeAsync() : Task.CompletedTask;
+    }
 }

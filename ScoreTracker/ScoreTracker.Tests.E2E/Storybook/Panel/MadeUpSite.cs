@@ -13,6 +13,7 @@ using ScoreTracker.Domain.Events;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Identity.Contracts;
 using ScoreTracker.Identity.Contracts.Commands;
 using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.OfficialMirror.Contracts.Commands;
@@ -36,6 +37,8 @@ public static class MadeUpSite
     public static ConcurrentQueue<EndedSearch> EndedSearches { get; } = new();
 
     public static UiNotificationHub Hub { get; } = new();
+
+    public static ConcurrentQueue<string> Logins { get; } = new();
 
     public static IServiceCollection AddMadeUpSite(this IServiceCollection services)
     {
@@ -96,9 +99,11 @@ public static class MadeUpSite
 
     private sealed class SettingsOfPlayerOne : IUiSettingsAccessor
     {
+        private readonly Dictionary<string, string> _settings = new() { ["GameTag"] = "PLAYERONE" };
+
         public Task<string?> GetSetting(string key, CancellationToken cancellationToken = default, Guid? userId = null)
         {
-            return Task.FromResult(key == "GameTag" ? "PLAYERONE" : null);
+            return Task.FromResult(_settings.GetValueOrDefault(key));
         }
 
         public Task<MixEnum> GetSelectedMix(CancellationToken cancellationToken = default)
@@ -113,7 +118,8 @@ public static class MadeUpSite
 
         public Task SetSetting(string key, string value, CancellationToken cancellationToken = default)
         {
-            throw new NotSupportedException();
+            _settings[key] = value;
+            return Task.CompletedTask;
         }
 
         public Task ClearSetting(string key, CancellationToken cancellationToken = default)
@@ -171,7 +177,9 @@ public static class MadeUpSite
                     Community("United States of America", 700)
                 },
                 GetPlayerStatsQuery stats => new PlayerStatsRecord(stats.UserId, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 22.2, 22.8),
-                StartOfficialImportCommand { Source: StoredCredentialSource { Ciphertext: var end } } => new ImportStartResult(Enum.Parse<ImportStartOutcome>(end), TimeSpan.FromMinutes(4)),
+                StartOfficialImportCommand { Source: StoredCredentialSource { Ciphertext: var end } } => EndingIn(end),
+                StartOfficialImportCommand { Source: TypedCredentialSource typed } => EndingIn(typed.Username.Reveal(), typed.Password.Reveal()),
+                StoreImportCredentialCommand => new StoredImportCredential(Guid.NewGuid(), nameof(ImportStartOutcome.CoolingDown)),
                 _ => throw new NotSupportedException($"Nobody made up an answer to {request.GetType().Name}.")
             };
             return Task.FromResult((TResponse)answer);
@@ -206,6 +214,12 @@ public static class MadeUpSite
             where TNotification : INotification
         {
             throw new NotSupportedException();
+        }
+
+        private static ImportStartResult EndingIn(string outcome, string? password = null)
+        {
+            if (password != null) Logins.Enqueue($"{outcome} {password}");
+            return new ImportStartResult(Enum.Parse<ImportStartOutcome>(outcome), TimeSpan.FromMinutes(4));
         }
 
         private static CommunityOverviewRecord Community(string name, int members)

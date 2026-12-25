@@ -1,18 +1,22 @@
 using System;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using AngleSharp.Dom;
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Moq;
 using ScoreTracker.Components;
 using ScoreTracker.OfficialMirror.Contracts;
+using ScoreTracker.OfficialMirror.Contracts.Commands;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web;
 using ScoreTracker.Web.Components;
+using ScoreTracker.Web.Services;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components.Shell;
@@ -26,6 +30,7 @@ public sealed class PanelImportLiveTests : ImportTestBase
 
     private IRenderedComponent<PanelImportLive> Render(MixEnum mix = MixEnum.Phoenix2)
     {
+        this.RenderInteractive();
         return RenderComponent<PanelImportLive>(p => p.Add(live => live.Mix, mix));
     }
 
@@ -43,7 +48,7 @@ public sealed class PanelImportLiveTests : ImportTestBase
 
     private static Task PressAsync(IRenderedComponent<PanelImportLive> live, string words)
     {
-        return live.FindAll("button").Single(button => Words(button) == words).ClickAsync(new MouseEventArgs());
+        return live.FindAll("button").Single(button => button.Closest("dialog") == null && Words(button) == words).ClickAsync(new MouseEventArgs());
     }
 
     private static string Words(IElement element)
@@ -54,7 +59,151 @@ public sealed class PanelImportLiveTests : ImportTestBase
 
     private static string Drawn(IRenderedComponent<PanelImportLive> live)
     {
-        return string.Join(" | ", live.FindAll("p, button, a").Select(piece => Words(piece) + (piece.HasAttribute("disabled") ? " (off)" : "")));
+        return string.Join(" | ", live.FindAll("p, button, a").Where(piece => piece.Closest("[hidden], .piu-login, dialog") == null).Select(piece => Words(piece) + (piece.HasAttribute("disabled") ? " (off)" : "")));
+    }
+
+    private async Task<IRenderedComponent<PanelImportLive>> RenderTheFormAsync(string username = "player", string password = "hunter2")
+    {
+        var live = await RenderOpenAsync();
+        await PressAsync(live, "Import Scores");
+        await TypeAsync(live, username, password);
+        return live;
+    }
+
+    private static async Task TypeAsync(IRenderedComponent<PanelImportLive> live, string username, string password)
+    {
+        await Boxes(live)[0].ChangeAsync(new ChangeEventArgs { Value = username });
+        await Boxes(live)[1].ChangeAsync(new ChangeEventArgs { Value = password });
+    }
+
+    private static IElement[] Boxes(IRenderedComponent<PanelImportLive> live)
+    {
+        return live.FindAll(".piu-login .piu-box > input").ToArray();
+    }
+
+    private static string[] Typed(IRenderedComponent<PanelImportLive> live)
+    {
+        return Boxes(live).Select(box => box.GetAttribute("value")!).ToArray();
+    }
+
+    private static IElement Tick(IRenderedComponent<PanelImportLive> live)
+    {
+        return live.Find(".sh-ends input[type=checkbox]");
+    }
+
+    private static Task AnswerAsync(IRenderedComponent<PanelImportLive> live, string words)
+    {
+        return words == "Cancel"
+            ? live.Find("dialog").TriggerEventAsync("onopenchanged", new OpenChangedEventArgs { Open = false })
+            : live.FindAll("dialog button").Single(button => Words(button) == words).ClickAsync(new MouseEventArgs());
+    }
+
+    private string[] CursorsPut()
+    {
+        return JSInterop.Invocations["shell.putTheCursorIn"].Select(call => (string)call.Arguments[0]!).ToArray();
+    }
+
+    [Theory]
+    [InlineData("player", "", false)]
+    [InlineData(" ", "hunter2", false)]
+    [InlineData("player", "hunter2", true)]
+    [Trait("Verifies", "MENUIMP-006")]
+    public async Task TheFormAsksForBothAndIsOffUntilTheyAreTyped(string username, string password, bool isOn)
+    {
+        var live = await RenderTheFormAsync(username, password);
+
+        Assert.Equal(isOn ? "Import Scores | Close | Import Scores" : Form, Drawn(live));
+        Assert.Equal(["username", "password"], Boxes(live).Select(box => box.GetAttribute("name")));
+        Assert.All(PasswordManagerHints.PiuGamePassword, hint => Assert.Equal(hint.Value, Boxes(live)[1].GetAttribute(hint.Key)));
+        Assert.Equal("Remember my password on this device", live.Find(".sh-ends .piu-check").TextContent.Trim());
+        Assert.Equal(["username"], CursorsPut());
+    }
+
+    [Theory]
+    [InlineData("hunter2", 1)]
+    [InlineData("", 0)]
+    [Trait("Verifies", "MENUIMP-007")]
+    public async Task EnterInThePasswordImportsOnceBothAreTyped(string password, int imports)
+    {
+        var live = await RenderTheFormAsync(password: password);
+
+        await Boxes(live)[1].TriggerEventAsync("onwriting", new WritingEventArgs { ByEnter = true });
+
+        Mediator.Verify(m => m.Send(It.IsAny<StartOfficialImportCommand>(), It.IsAny<CancellationToken>()), Times.Exactly(imports));
+    }
+
+    [Fact]
+    [Trait("Verifies", "MENUIMP-009")]
+    [Trait("Verifies", "MENUIMP-011")]
+    public async Task WhileTheSiteIsAskedTheBoxesAreOnlyHiddenAndOnceItHasTakenTheLoginTheyAreGone()
+    {
+        var answer = GivenAnAnswerThatTakesItsTime();
+        var live = await RenderTheFormAsync();
+
+        var press = live.FindAll("button").Last(button => Words(button) == "Import Scores").ClickAsync(new MouseEventArgs());
+        Assert.Equal("Starting import… You can leave this page.", Drawn(live));
+        Assert.Equal(["player", "hunter2"], Typed(live));
+        answer.SetResult(new ImportStartResult(ImportStartOutcome.Started));
+        await press;
+
+        Assert.Equal("Starting import… You can leave this page.", Drawn(live));
+        Assert.Empty(live.FindAll("input"));
+    }
+
+    [Theory]
+    [InlineData(ImportStartOutcome.InvalidCredentials, "Invalid username or password.")]
+    [InlineData(ImportStartOutcome.CoolingDown, "You can import again in 4 min.")]
+    [InlineData(ImportStartOutcome.AlreadyRunning, "An import is already running")]
+    [Trait("Verifies", "MENUIMP-010")]
+    public async Task ARefusedLoginIsStillInItsBoxesWithTheReasonUnderIt(ImportStartOutcome outcome, string reason)
+    {
+        GivenTheAnswer(outcome, TimeSpan.FromSeconds(181));
+        var live = await RenderTheFormAsync();
+
+        await live.FindAll("button").Last(button => Words(button) == "Import Scores").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal($"Import Scores | Close | Import Scores | {reason}", Drawn(live));
+        Assert.Equal(["player", "hunter2"], Typed(live));
+        Assert.Equal(["username", "password"], CursorsPut());
+    }
+
+    [Fact]
+    [Trait("Verifies", "MENUIMP-007")]
+    public async Task ClosingTheFormDropsWhatWasTyped()
+    {
+        var live = await RenderTheFormAsync();
+
+        await PressAsync(live, "Close");
+        Assert.Empty(live.FindAll("input"));
+        await PressAsync(live, "Import Scores");
+
+        Assert.Equal(["", ""], Typed(live));
+    }
+
+    [Fact]
+    [Trait("Verifies", "MENUIMP-008")]
+    public async Task TheTickExplainsItselfOnceAndNothingTypedIsLost()
+    {
+        var live = await RenderTheFormAsync();
+        Assert.False(live.Find("dialog").HasAttribute("data-wish"));
+
+        var tick = Tick(live).ChangeAsync(new ChangeEventArgs { Value = true });
+        Assert.StartsWith("open", live.Find("dialog").GetAttribute("data-wish"));
+        await AnswerAsync(live, "Cancel");
+        await tick;
+        Assert.False(Tick(live).HasAttribute("checked"));
+
+        tick = Tick(live).ChangeAsync(new ChangeEventArgs { Value = true });
+        await AnswerAsync(live, "I understand — remember it");
+        await tick;
+        Assert.True(Tick(live).HasAttribute("checked"));
+        Assert.StartsWith("close", live.Find("dialog").GetAttribute("data-wish"));
+        Assert.Equal(["player", "hunter2"], Typed(live));
+
+        await Tick(live).ChangeAsync(new ChangeEventArgs { Value = false });
+        await Tick(live).ChangeAsync(new ChangeEventArgs { Value = true });
+        Assert.True(Tick(live).HasAttribute("checked"));
+        Assert.StartsWith("close", live.Find("dialog").GetAttribute("data-wish"));
     }
 
     [Fact]

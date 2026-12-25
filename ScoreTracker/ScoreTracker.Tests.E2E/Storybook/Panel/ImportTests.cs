@@ -10,14 +10,27 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
     private const string Connected = $"{Here}&connects";
     private const int Phone = 390;
     private const int Desktop = 1280;
+    private const string Password = "stepmania";
 
     private readonly Relay _line = new(storybook.Http.BaseAddress!);
 
     private ILocator Import => Panel.Locator("[data-panel=import]");
 
-    private ILocator Button => Import.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Import Scores", Exact = true });
+    private ILocator AtRest => Import.Locator("[data-panel=import-at-rest] button");
+
+    private ILocator Button => Import.Locator("[data-panel=import-now]").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Import Scores", Exact = true });
 
     private ILocator Tag => Import.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "PLAYERONE Saved on this device" });
+
+    private ILocator Fields => Page.Locator(".piu-login input, input[type=password]");
+
+    private ILocator Username => Import.GetByLabel("PIUGame.com Username");
+
+    private ILocator Input => Import.GetByLabel("PIUGame.com Password");
+
+    private ILocator Tick => Import.GetByRole(AriaRole.Checkbox, new LocatorGetByRoleOptions { Name = "Remember my password on this device" });
+
+    private ILocator Question => Page.Locator("[data-panel=import] dialog:modal");
 
     private ILocator Offline => Import.GetByText("Importing needs a connection.");
 
@@ -161,7 +174,7 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
         }));
 
         await Menu.ClickAsync();
-        await Expect(Button).ToBeDisabledAsync();
+        await Expect(AtRest).ToBeDisabledAsync();
         Assert.False(await Offline.IsVisibleAsync());
         await Expect(Offline).ToBeVisibleAsync();
         await TypeAsync("gargoyle");
@@ -171,6 +184,7 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
 
         await Expect(Tag).ToBeVisibleAsync();
         await Expect(Button).ToBeEnabledAsync();
+        await Expect(AtRest).ToBeHiddenAsync();
         await Expect(Offline).ToBeHiddenAsync();
     }
 
@@ -268,6 +282,234 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
         var desktop = Page.Locator("[data-panel=panel] [data-panel=import]");
         await Expect(desktop).ToContainTextAsync("Forget everywhere");
         await Expect(desktop.GetByText("Import Scores", new LocatorGetByTextOptions { Exact = true }).Locator("visible=true")).ToHaveCountAsync(1);
+    }
+
+    private async Task OpenTheFormAsync(Engine engine = Engine.Chrome, int width = Desktop, Func<IPage, Task>? before = null)
+    {
+        await OpenWithAsync(null, engine, width, before: before);
+        await Menu.ClickAsync();
+        await Button.ClickAsync();
+        await Expect(Username).ToBeFocusedAsync();
+    }
+
+    private async Task TypeTheLoginAsync(ImportStartOutcome outcome, string password = Password)
+    {
+        await Username.FillAsync(outcome.ToString());
+        await Username.PressAsync("Enter");
+        await Expect(Input).ToBeFocusedAsync();
+        await Page.Keyboard.TypeAsync(password);
+    }
+
+    private static async Task ExpectSentAsync(string login)
+    {
+        for (var wait = 0; wait < 100 && MadeUpSite.Logins.LastOrDefault() != login; wait++) await Task.Delay(100);
+        Assert.Equal(login, MadeUpSite.Logins.LastOrDefault());
+    }
+
+    private async Task ExpectTheLoginAsync(ImportStartOutcome outcome)
+    {
+        await Expect(Username).ToHaveValueAsync(outcome.ToString());
+        await Expect(Input).ToHaveValueAsync(Password);
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome, Desktop)]
+    [InlineData(Engine.Safari, Desktop)]
+    [InlineData(Engine.Chrome, Phone)]
+    [InlineData(Engine.Safari, Phone)]
+    [Trait("Verifies", "MENUIMP-006")]
+    [Trait("Verifies", "MENUIMP-007")]
+    public async Task EnterGoesFromTheNameToThePasswordAndThenImports(Engine engine, int width)
+    {
+        await OpenWithAsync(null, engine, width);
+        await Menu.ClickAsync();
+        await Expect(Button).ToBeEnabledAsync();
+        await Expect(Fields).ToHaveCountAsync(0);
+
+        await Button.ClickAsync();
+        await Expect(Username).ToBeFocusedAsync();
+        await Expect(Button).ToBeDisabledAsync();
+        await TypeTheLoginAsync(ImportStartOutcome.Started);
+        await Page.Keyboard.PressAsync("Enter");
+
+        await Expect(Import.GetByRole(AriaRole.Status)).ToContainTextAsync("Starting import…");
+        await Expect(Fields).ToHaveCountAsync(0);
+        await Expect(Box).ToBeFocusedAsync();
+        await ExpectSentAsync($"Started {Password}");
+        Assert.Null(await Page.EvaluateAsync<string?>("localStorage.getItem('piu.importCredential.v1')"));
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    [Trait("Verifies", "MENUIMP-006")]
+    public async Task APressRightAfterTheLastLetterIsNotLostAndHasEveryLetter(Engine engine)
+    {
+        await OpenTheFormAsync(engine);
+        await Username.FillAsync(nameof(ImportStartOutcome.Started));
+        await Expect(Button).ToBeDisabledAsync();
+        var place = (await Button.BoundingBoxAsync())!;
+        await Input.FocusAsync();
+        var password = $"stepmania-{engine}";
+        await Page.Keyboard.TypeAsync(password);
+
+        await Page.Mouse.ClickAsync(place.X + place.Width / 2, place.Y + place.Height / 2);
+
+        await Expect(Import.GetByRole(AriaRole.Status)).ToContainTextAsync("Starting import…");
+        await ExpectSentAsync($"Started {password}");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    [Trait("Verifies", "MENUIMP-007")]
+    [Trait("Verifies", "NAV-025")]
+    public async Task EveryWayOutOfTheFormDropsWhatWasTypedAndLeavesThePanelOpen(Engine engine)
+    {
+        await OpenTheFormAsync(engine);
+        var waysOut = new Func<Task>[]
+        {
+            () => Username.PressAsync("Escape"), () => Input.PressAsync("Escape"),
+            () => Import.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Close" }).ClickAsync()
+        };
+
+        foreach (var goOut in waysOut)
+        {
+            await TypeTheLoginAsync(ImportStartOutcome.Started, "a/b");
+            await Expect(Input).ToHaveValueAsync("a/b");
+            await goOut();
+            await Expect(Fields).ToHaveCountAsync(0);
+            await Expect(Box).ToBeFocusedAsync();
+            await Expect(Panel).ToBeVisibleAsync();
+            await Button.ClickAsync();
+            await Expect(Username).ToBeFocusedAsync();
+            await Expect(Username).ToHaveValueAsync("");
+            await Expect(Input).ToHaveValueAsync("");
+        }
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome, ImportStartOutcome.InvalidCredentials, "Invalid username or password.")]
+    [InlineData(Engine.Safari, ImportStartOutcome.InvalidCredentials, "Invalid username or password.")]
+    [InlineData(Engine.Chrome, ImportStartOutcome.CoolingDown, "You can import again in 4 min.")]
+    [InlineData(Engine.Chrome, ImportStartOutcome.AlreadyRunning, "An import is already running")]
+    [Trait("Verifies", "MENUIMP-010")]
+    public async Task ARefusedPressKeepsWhatWasTypedAndPutsTheCursorInThePassword(Engine engine, ImportStartOutcome outcome, string words)
+    {
+        await OpenTheFormAsync(engine);
+        await TypeTheLoginAsync(outcome);
+
+        await Button.ClickAsync();
+
+        await Expect(Import.GetByRole(AriaRole.Alert)).ToHaveTextAsync(words);
+        await ExpectTheLoginAsync(outcome);
+        await Expect(Input).ToBeFocusedAsync();
+        await Expect(Button).ToBeEnabledAsync();
+        await Page.Keyboard.PressAsync("End");
+        await Page.Keyboard.TypeAsync("2");
+        await Page.Keyboard.PressAsync("Enter");
+        await Expect(Import.GetByRole(AriaRole.Alert)).ToHaveTextAsync(words);
+        await ExpectSentAsync($"{outcome} {Password}2");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome, Desktop)]
+    [InlineData(Engine.Safari, Desktop)]
+    [InlineData(Engine.Chrome, Phone)]
+    [InlineData(Engine.Safari, Phone)]
+    [Trait("Verifies", "MENUIMP-008")]
+    [Trait("Verifies", "MENUIMP-009")]
+    public async Task RememberExplainsItselfAndKeepsTheLoginOnceItIsTaken(Engine engine, int width)
+    {
+        await OpenTheFormAsync(engine, width);
+        await TypeTheLoginAsync(ImportStartOutcome.Started);
+        var waysOut = new Func<Task>[]
+        {
+            () => Question.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Cancel" }).ClickAsync(),
+            () => Page.Keyboard.PressAsync("Escape"), () => Page.EvaluateAsync("history.back()")
+        };
+
+        foreach (var goOut in waysOut)
+        {
+            await Tick.ClickAsync();
+            await Expect(Question).ToBeVisibleAsync();
+            await Page.WaitForTimeoutAsync(300);
+            await goOut();
+            await Expect(Question).ToBeHiddenAsync();
+            await Expect(Tick).Not.ToBeCheckedAsync();
+            await ExpectTheLoginAsync(ImportStartOutcome.Started);
+            await Expect(Panel).ToBeVisibleAsync();
+        }
+
+        await Tick.ClickAsync();
+        await Question.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "I understand — remember it" }).ClickAsync();
+        await Expect(Question).ToBeHiddenAsync();
+        await Expect(Tick).ToBeCheckedAsync();
+        await ExpectTheLoginAsync(ImportStartOutcome.Started);
+        await Tick.ClickAsync();
+        await Expect(Tick).Not.ToBeCheckedAsync();
+        await Tick.ClickAsync();
+        await Expect(Tick).ToBeCheckedAsync();
+        await Expect(Question).ToBeHiddenAsync();
+        Assert.Null(await Page.EvaluateAsync<string?>("localStorage.getItem('piu.importCredential.v1')"));
+
+        await Button.ClickAsync();
+        await Expect(Import.GetByRole(AriaRole.Status)).ToBeVisibleAsync();
+        await Page.WaitForFunctionAsync("localStorage.getItem('piu.importCredential.v1') !== null");
+        await Page.GotoAsync(Connected);
+        await Menu.ClickAsync();
+        await Expect(Tag).ToBeVisibleAsync();
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    [Trait("Verifies", "MENUIMP-010")]
+    [Trait("Verifies", "MENUIMP-013")]
+    public async Task WhatIsTypedWhileTheLineIsLostIsThereOnceItIsBack(Engine engine)
+    {
+        await OpenTheFormAsync(engine);
+        await Username.FillAsync(nameof(ImportStartOutcome.Started));
+        await Input.FocusAsync();
+
+        _line.Cut();
+        await Expect(Import).ToHaveAttributeAsync("data-offline", "");
+        var password = $"written-offline-{engine}";
+        await Page.Keyboard.TypeAsync(password);
+        await Expect(Button).ToBeDisabledAsync();
+        await Expect(Offline).ToBeVisibleAsync();
+        _line.Restore();
+
+        await Expect(Button).ToBeEnabledAsync();
+        await Expect(Input).ToHaveValueAsync(password);
+        await Button.ClickAsync();
+        await Expect(Import.GetByRole(AriaRole.Status)).ToContainTextAsync("Starting import…");
+        await ExpectSentAsync($"Started {password}");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    [Trait("Verifies", "IMPORT-014")]
+    [Trait("Verifies", "MENUIMP-009")]
+    public async Task ThePasswordIsNowhereButInItsBox(Engine engine)
+    {
+        var told = new List<string>();
+        await OpenTheFormAsync(engine, before: page =>
+        {
+            page.Console += (_, message) => told.Add(message.Text);
+            page.Request += (_, request) => told.Add($"{request.Url} {request.PostData}");
+            return Task.CompletedTask;
+        });
+        await TypeTheLoginAsync(ImportStartOutcome.InvalidCredentials);
+        await Page.Keyboard.PressAsync("Enter");
+        await Expect(Import.GetByRole(AriaRole.Alert)).ToBeVisibleAsync();
+
+        told.Add(await Page.EvaluateAsync<string>("document.documentElement.outerHTML + location.href + JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + JSON.stringify(history.state) + document.cookie"));
+
+        Assert.DoesNotContain(told, each => each.Contains(Password, StringComparison.OrdinalIgnoreCase));
+        await Expect(Import).ToHaveAttributeAsync("data-clarity-mask", "true");
+        await Expect(Page.Locator("form")).ToHaveCountAsync(0);
     }
 
     [Theory]
