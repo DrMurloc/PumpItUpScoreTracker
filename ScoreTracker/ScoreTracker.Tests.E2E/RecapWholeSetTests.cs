@@ -214,6 +214,17 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
 
     [Fact]
     [Trait("Verifies", "Y26-021")]
+    public async Task APressOnTheScaleGoesToTheThingBesideIt()
+    {
+        await GoToTheSet(1440, 900);
+
+        await Page.Locator(".set .sc").ClickAsync();
+
+        await ExpectOpen(57);
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-021")]
     public async Task WithOneKindChosenAPageClosesOnTheSameThingAlsoAfterAReload()
     {
         await GoToTheSet();
