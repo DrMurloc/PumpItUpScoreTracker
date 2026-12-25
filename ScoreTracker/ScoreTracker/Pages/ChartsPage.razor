@@ -1,0 +1,55 @@
+@page "/Charts"
+@using MediatR
+@using ScoreTracker.Catalog.Contracts
+@using ScoreTracker.Catalog.Contracts.Queries
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.Web.Services
+@using ScoreTracker.Web.Services.Contracts
+
+<div class="srp">
+    <div class="srp-head">
+        <h1 class="srp-title">@L["Charts"]</h1>
+        <span class="srp-head-mix">@_mix.GetName()</span>
+    </div>
+
+    @if (_firstPage != null)
+    {
+        <div class="srp-plain" data-plain-list>
+            <p class="srp-plain-count">@L["{0} charts", _firstPage.TotalCount.ToString("N0")]</p>
+            <ul class="srp-plain-charts">
+                @foreach (var chart in _firstPage.Results.Select(r => r.Chart))
+                {
+                    <li class="srp-plain-chart">
+                        <a class="srp-plain-link" href="@chart.CanonicalPath()">@chart.Song.Name @chart.DifficultyDisplay</a>
+                        <div class="srp-card-artist">@chart.Song.Artist</div>
+                        @if (chart.Song.Bpm is { } bpm)
+                        {
+                            <div class="srp-card-facts">@L["BPM"] @bpm.ToString()</div>
+                        }
+                    </li>
+                }
+            </ul>
+        </div>
+        <script src="@Assets["js/plain-list.js"]"></script>
+    }
+
+    <Charts @rendermode="RenderModes.Interactive"></Charts>
+</div>
+
+@inject IMediator Mediator
+@inject IUiSettingsAccessor UiSettings
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = null!;
+
+    private MixEnum _mix;
+    private ChartSearchResultPage? _firstPage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _mix = await UiSettings.GetSelectedMix(HttpContext.RequestAborted);
+        if (HttpContext.Request.Query.Count > 0 || LivePage.IsUpAlready(HttpContext.Request)) return;
+
+        _firstPage = await Mediator.Send(new SearchChartsQuery { Mix = _mix }, HttpContext.RequestAborted);
+    }
+}

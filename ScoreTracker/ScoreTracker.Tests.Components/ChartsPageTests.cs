@@ -96,14 +96,75 @@ public sealed class ChartsPageTests : ComponentTestBase
             new Song(song, SongType.Arcade, new Uri("https://piu.test/art.png"),
                 TimeSpan.FromSeconds(125), "BanYa", bpm ?? Bpm.From(160, 160)),
             ChartType.Double, level, mix, "SUNNY", 700);
-        return new ChartSearchResult(chart, mix,
+        return ResultOf(chart, my, badges, communityVote, passDifficulty);
+    }
+
+    internal static ChartSearchResult ResultOf(Chart chart, ChartSearchMyState? my = null,
+        IReadOnlyList<ChartBadge>? badges = null, TierListCategory? communityVote = null,
+        TierListCategory? passDifficulty = null)
+    {
+        return new ChartSearchResult(chart, chart.OriginalMix,
             badges ?? Array.Empty<ChartBadge>(), 11.2m,
             passDifficulty, null, communityVote, 21.4, null, 40, 2, my);
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, false)]
+    [InlineData(MixEnum.Phoenix2, true)]
+    [InlineData(MixEnum.XX, false)]
+    [Trait("Verifies", "CHARTS-025")]
+    [Trait("Verifies", "CHARTS-013")]
+    public void ThePageOpensOnTheSearchThePlainListShows(MixEnum mix, bool signedIn)
+    {
+        _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(mix);
+        if (signedIn) SignIn();
+
+        RenderComponent<Charts>().WaitForAssertion(() => Assert.NotNull(_lastQuery));
+
+        Assert.Equal(new SearchChartsQuery { Mix = mix },
+            _lastQuery! with { UserId = null, IncludeFacetCounts = false });
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTS-025")]
+    public async Task ThePageSaysItHasOpenedWithItsFirstResultsAndTakesThatBackForNoLaterSearch()
+    {
+        var first = HoldTheSearch();
+        var cut = RenderComponent<Charts>();
+
+        Assert.Single(cut.FindAll(".mud-progress-circular"));
+        Assert.Empty(cut.FindAll("[data-island-ready]"));
+
+        first.SetResult(new ChartSearchResultPage(new[] { MakeResult("District 1", 21), MakeResult("Bee", 23) }, 2));
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Equal(2, cut.FindAll(".srp-card").Count);
+            Assert.Single(cut.FindAll("[data-island-ready]"));
+        });
+        Assert.Equal("Song List and Charts — Phoenix | PIU Scores",
+            Render(cut.FindComponent<PageTitle>().Instance.ChildContent!).Markup);
+
+        var second = HoldTheSearch();
+        await cut.Find("button[aria-label=Filters]").ClickAsync(new MouseEventArgs());
+        var changing = cut.FindAll(".srp-drawer input")[0].ChangeAsync(new ChangeEventArgs { Value = "bee" });
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".mud-progress-circular")));
+        Assert.Single(cut.FindAll("[data-island-ready]"));
+
+        second.SetResult(new ChartSearchResultPage(new[] { MakeResult("Bee", 23) }, 1));
+        await changing;
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".srp-card")));
+    }
+
+    private TaskCompletionSource<ChartSearchResultPage> HoldTheSearch()
+    {
+        var held = new TaskCompletionSource<ChartSearchResultPage>();
+        _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>())).Returns(held.Task);
+        return held;
+    }
+
     [Fact]
     [Trait("Verifies", "CHARTS-001")]
-    public void TheStackRendersHeaderCountAndCards()
+    public void TheStackRendersCountAndCards()
     {
         var cut = RenderComponent<Charts>();
 
@@ -112,7 +173,6 @@ public sealed class ChartsPageTests : ComponentTestBase
             Assert.Contains("2 charts", cut.Markup);
             Assert.Equal(2, cut.FindAll(".srp-card").Count);
         });
-        Assert.Equal(MixEnum.Phoenix.GetName(), cut.Find(".srp-head-mix").TextContent.Trim());
         Assert.DoesNotContain("srp-search", cut.Markup);
     }
 
@@ -686,7 +746,6 @@ public sealed class ChartsPageTests : ComponentTestBase
         var cut = RenderComponent<Charts>();
 
         cut.WaitForAssertion(() => Assert.Equal(MixEnum.Phoenix, _lastQuery!.Mix));
-        Assert.Contains("Phoenix", cut.Find(".srp-head").TextContent);
         Assert.Empty(cut.FindAll(".srp-chip-row .mud-chip"));
     }
 

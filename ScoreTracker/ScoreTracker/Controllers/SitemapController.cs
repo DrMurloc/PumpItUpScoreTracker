@@ -34,6 +34,7 @@ namespace ScoreTracker.Web.Controllers
                 pages.AddRange((await _mediator.Send(new GetChartsQuery(mix), cancellationToken))
                     .Where(c => c.OriginalMix == mix && !current.Contains(c.Id))
                     .Select(chart => $"https://piuscores.arroweclip.se{chart.CanonicalPath()}"));
+            pages.Add("https://piuscores.arroweclip.se/Charts");
             pages.Add("https://piuscores.arroweclip.se/TierLists");
             pages.Add("https://piuscores.arroweclip.se/WeeklyCharts");
             pages.Add("https://piuscores.arroweclip.se" + MoMText.SeasonRoute);

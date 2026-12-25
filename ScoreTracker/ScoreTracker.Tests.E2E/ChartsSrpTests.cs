@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
+using ScoreTracker.Web.Services;
 using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E;
@@ -60,6 +61,116 @@ public sealed class ChartsSrpTests : IAsyncLifetime
             .Filter(new LocatorFilterOptions { HasTextString = "More info" }).First.ClickAsync();
         await Expect(_page).ToHaveURLAsync(new Regex("/Charts/phoenix/wire-shock/d20"),
             new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
+    }
+
+    private const string WhatShows = """
+        window.seen = [];
+        (function look() {
+            const shows = s => [...document.querySelectorAll(s)].some(e => e.getClientRects().length);
+            if (document.querySelector('.srp')) {
+                const now = [shows('.srp-plain') && 'plain', shows('.srp-count .mud-progress-circular') && 'waiting',
+                    shows('.srp-card') && 'list'].filter(Boolean).join('+') || 'heading';
+                if (window.seen.at(-1) !== now) window.seen.push(now);
+            }
+            requestAnimationFrame(look);
+        })();
+        """;
+
+    [Fact]
+    [Trait("Verifies", "CHARTS-025")]
+    [Trait("Verifies", "SEO-018")]
+    public async Task AReaderThatRunsNoScriptGetsTheFirstPageAndOnAFilteredAddressTheHeadingAlone()
+    {
+        for (var i = 0; i < 22; i++)
+            await _fixture.Seed.SeedPhoenixChartAsync($"Filler {i:00}", 15, "Single");
+        await using var plain = await _fixture.Browser.NewContextAsync(new BrowserNewContextOptions
+            { BaseURL = _fixture.BaseUrl, JavaScriptEnabled = false });
+        await plain.AddCookiesAsync(new[]
+        {
+            new Cookie
+            {
+                Name = ShellModelFactory.MixCookieName, Value = nameof(MixEnum.Phoenix), Url = _fixture.BaseUrl
+            }
+        });
+        var page = await plain.NewPageAsync();
+
+        await page.GotoAsync("/Charts");
+
+        await HasTheChartListsHead(page);
+        await Expect(page.Locator(".srp-plain-count")).ToHaveTextAsync("25 charts");
+        var links = page.Locator("main a[href^='/Charts/phoenix/']");
+        await Expect(links).ToHaveCountAsync(24);
+        Assert.Equal(new[] { "Stub Groove D20", "Wire Shock D20", "Solo Circuit S18", "Filler 00 S15" },
+            (await links.AllTextContentsAsync()).Take(4));
+
+        await page.GotoAsync("/Charts?LevelMin=20");
+
+        await HasTheChartListsHead(page);
+        await Expect(page.Locator(".srp-plain")).ToHaveCountAsync(0);
+        await Expect(links).ToHaveCountAsync(0);
+    }
+
+    private static async Task HasTheChartListsHead(IPage page)
+    {
+        await Expect(page).ToHaveTitleAsync("Song List and Charts — Phoenix | PIU Scores");
+        await Expect(page.Locator("meta[name=description]")).ToHaveAttributeAsync("content",
+            new Regex("^Every chart on Phoenix: 25 songs and 25 charts\\. ", RegexOptions.None, TimeSpan.FromSeconds(1)));
+        await Expect(page.Locator("link[rel=canonical]"))
+            .ToHaveAttributeAsync("href", "https://piuscores.arroweclip.se/Charts");
+        await Expect(page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Level = 1 })).ToHaveTextAsync("Charts");
+        await Expect(page.Locator(".srp-head-mix")).ToHaveTextAsync("Phoenix");
+    }
+
+    [Theory]
+    [InlineData("/Charts", false, 390, 844, new[] { "plain", "list" })]
+    [InlineData("/Charts", true, 1280, 900, new[] { "plain", "list" })]
+    [InlineData("/Charts?LevelMin=20", false, 390, 844, new[] { "heading", "waiting", "list" })]
+    [Trait("Verifies", "CHARTS-025")]
+    [Trait("Verifies", "PAGE-002")]
+    public async Task ThePageTakesThePlainListsPlaceWithNothingInBetweenAndForGood(string address, bool signedIn,
+        int width, int height, string[] states)
+    {
+        if (signedIn) await SignIn();
+        await _page.SetViewportSizeAsync(width, height);
+        await _page.AddInitScriptAsync(WhatShows);
+
+        await _page.GotoAsync(address);
+        await ShowsTheList();
+        Assert.Equal(states, await _page.EvaluateAsync<string[]>("window.seen"));
+        await Expect(_page).ToHaveTitleAsync("Song List and Charts — Phoenix | PIU Scores");
+
+        await _page.Locator("button[aria-label=Filters]").ClickAsync();
+        var songInput = _page.Locator(".srp-drawer input").First;
+        await songInput.FillAsync("Wire");
+        await songInput.BlurAsync();
+        await Expect(_page.Locator(".srp-card")).ToHaveCountAsync(1);
+        await _page.GoBackAsync();
+        await _page.GoForwardAsync();
+        await Expect(_page).ToHaveURLAsync(new Regex("Song=Wire", RegexOptions.None, TimeSpan.FromSeconds(1)));
+        await _page.EvaluateAsync("Blazor.pauseCircuit()");
+        await _page.EvaluateAsync("Blazor.resumeCircuit()");
+        await ShowsTheList();
+
+        Assert.Equal(states.Count(s => s == "plain"),
+            (await _page.EvaluateAsync<string[]>("window.seen")).Count(s => s.Contains("plain")));
+        await Expect(_page.Locator(".srp-title")).ToHaveCountAsync(1);
+        await Expect(_page).ToHaveTitleAsync("Song List and Charts — Phoenix | PIU Scores");
+    }
+
+    private async Task ShowsTheList()
+    {
+        await _page.WaitForFunctionAsync("window.seen.at(-1) === 'list'", null,
+            new PageWaitForFunctionOptions { Timeout = 60_000 });
+    }
+
+    private async Task SignIn()
+    {
+        var player = await _fixture.Seed.SeedUserAsync("PLAYERONE");
+        await _page.GotoAsync("/Login");
+        await _page.EvaluateAsync(
+            "id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })",
+            player.ToString());
+        await _page.GotoAsync("/Mix/Set?mix=Phoenix&redirectUrl=" + Uri.EscapeDataString("/LifeCalculator"));
     }
 
     [Fact]
