@@ -341,9 +341,10 @@ Escape MUST empty the box first and close the panel only when pressed again.
 ### Requirement: NAV-026 The panel holds the search at its left and the menu at its right
 From 960 pixels wide the panel MUST open under the app bar with what the search shows at its left (see SEARCH-014,
 SEARCH-015) and the menu at its right in three columns - Songs & Charts over Calculators, My Progress over Compete, and
-Leaderboards - above the strip. The entry of the page the viewer is on MUST be marked, Tier Lists on every folder's
-address. While something is typed, the menu MUST light up the entries of the pages and communities the search lists,
-and Tier Lists when it lists a folder, and dim the rest; it MUST NOT move an entry, hide one or stop one from working.
+Leaderboards - above the strip. At the foot of its left side a signed-in player has the import (see MENUIMP-001). The
+entry of the page the viewer is on MUST be marked, Tier Lists on every folder's address. While something is typed, the
+menu MUST light up the entries of the pages and communities the search lists, and Tier Lists when it lists a folder,
+and dim the rest; it MUST NOT move an entry, hide one or stop one from working.
 
 #### Scenario: seeing where an answer lives
 - **GIVEN** PlayerSix is signed in and viewing Phoenix 2
@@ -392,16 +393,17 @@ held, and each MUST do what the second table says.
 ### Requirement: NAV-029 Below 960 pixels the panel is one sheet
 Below 960 pixels wide the panel MUST open as a sheet over the page, above the bottom nav, with "Back" and the search
 box at its top and the cursor in the box, so a phone's keyboard comes up. Under them it MUST hold the table's parts, in
-order, and while something is typed what the search finds and nothing else (see SEARCH-015). Every entry of the menu
-MUST be there, one press away, two side by side or three from 700 pixels wide, each with its icon from 360 pixels.
-Scrolling the sheet MUST put the keyboard away, and pressing the search box MUST bring it back. The sheet MUST close as
-NAV-025 says, and on "Back" and the phone's own Back too, which MUST leave the player where they were on the page
-behind it. That page MUST NOT scroll while the sheet is open.
+order, and while something is typed what the search finds (see SEARCH-015), with the import when it is what was looked
+for, and nothing else. Every entry of the menu MUST be there, one press away, two side by side or three from 700 pixels
+wide, each with its icon from 360 pixels. Scrolling the sheet MUST put the keyboard away, and pressing the search box
+MUST bring it back. The sheet MUST close as NAV-025 says, and on "Back" and the phone's own Back too, which MUST leave
+the player where they were on the page behind it. That page MUST NOT scroll while the sheet is open.
 
 | Order | Part |
 |---|---|
-| 1 | what an empty box shows (see SEARCH-014) |
-| 2 | the menu's groups (see NAV-023), as My Progress, Songs & Charts, Compete, Leaderboards, Calculators, Community |
+| 1 | the import, for a signed-in player (see MENUIMP-001) |
+| 2 | what an empty box shows (see SEARCH-014) |
+| 3 | the menu's groups (see NAV-023), as My Progress, Songs & Charts, Compete, Leaderboards, Calculators, Community |
 
 #### Scenario: from the bottom nav to a page
 - **GIVEN** PlayerOne is on `/Charts` on a phone
