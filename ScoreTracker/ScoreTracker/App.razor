@@ -33,7 +33,7 @@
     <link href="@Assets["css/site.css"]" rel="stylesheet" />
     <link href="@Assets["css/charts.css"]" rel="stylesheet" />
     <style>@((MarkupString)MixThemes.CssVariablesFor(_shell.ThemeMix))</style>
-    <title>@(_head != null ? $"{_head.Title} | PIU Scores" : L["PIU Scores"].Value)</title>
+    <title>@Title</title>
     @if (_panel != null)
     {
         <style>@((MarkupString)Palettes.LibraryVariables)</style>
@@ -79,7 +79,7 @@
         }
     }
     <ImportMap ImportMapDefinition="Modules" />
-    <HeadOutlet @rendermode="RenderModes.Interactive" />
+    <LiveHead @rendermode="RenderModes.Interactive" Title="@Title" @key="nameof(LiveHead)" />
     <script type="text/javascript">
         (function(c,l,a,r,i,t,y){
             c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -202,6 +202,8 @@
     private PanelModel? _panel;
     private StaticHeadModel? _head;
     private Story? _story;
+
+    private string Title => _head != null ? $"{_head.Title} | PIU Scores" : L["PIU Scores"].Value;
 
     private RenderFragment Shell
     {

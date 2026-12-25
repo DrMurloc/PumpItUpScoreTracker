@@ -173,6 +173,219 @@ public sealed class TierListPageTests : ComponentTestBase
         Assert.Equal(new[] { "PIU Tier List" }, TitlesOf(cut));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "TIERS-001")]
+    public async Task BackAndForwardShowTheFolderAndListOfTheAddressInOneReadAndAddNoStep(bool signedIn)
+    {
+        _signedIn = signedIn;
+        var charts = OnePerLevel(MixEnum.Phoenix2, 23, 24, 25);
+        RanksEverything(charts);
+        var cut = RenderFolder(MixEnum.Phoenix2, charts);
+        await PressNextFolder(cut);
+        AssertShows(cut, 25, "Score");
+        var steps = Steps();
+
+        Step("/TierLists/Double/24?TierListType=Score");
+        AssertShows(cut, 24, "Score");
+        Step("/TierLists/Double/25?TierListType=Score");
+        AssertShows(cut, 25, "Score");
+        Step("/TierLists/Double/23?TierListType=PG");
+        AssertShows(cut, 23, "PG");
+
+        Assert.Equal(steps, Steps());
+        Mediator.Verify(m => m.Send(It.IsAny<GetBlendedTierListQuery>(), It.IsAny<CancellationToken>()), Times.Exactly(5));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-001")]
+    public async Task QuickStepsBackEndOnTheLastAddressWhenAnEarlierListComesInLate()
+    {
+        var charts = OnePerLevel(MixEnum.Phoenix2, 23, 24, 25);
+        RanksEverything(charts);
+        var cut = RenderFolder(MixEnum.Phoenix2, charts);
+        var late = new TaskCompletionSource<TierListResult>();
+        Mediator.Setup(m => m.Send(It.Is<GetBlendedTierListQuery>(q => q.Level == 25), It.IsAny<CancellationToken>()))
+            .Returns(late.Task);
+        var pressing = PressNextFolder(cut);
+
+        Step("/TierLists/Double/24?TierListType=Score");
+        Step("/TierLists/Double/23?TierListType=Score");
+        AssertShows(cut, 23, "Score");
+        late.SetResult(Ranked(charts));
+        await pressing;
+
+        AssertShows(cut, 23, "Score");
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-001")]
+    public async Task AStepOutOfAListThatIsStillLoadingKeepsThePageWhateverTheDroppedReadThrows()
+    {
+        var charts = OnePerLevel(MixEnum.Phoenix2, 23, 24, 25);
+        RanksEverything(charts);
+        var cut = RenderFolder(MixEnum.Phoenix2, charts);
+        Mediator.Setup(m => m.Send(It.Is<GetBlendedTierListQuery>(q => q.Level != 23), It.IsAny<CancellationToken>()))
+            .Returns((IRequest<TierListResult> _, CancellationToken dropped) =>
+            {
+                var reading = new TaskCompletionSource<TierListResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+                dropped.Register(() => reading.SetException(
+                    new InvalidOperationException("A severe error occurred on the current command.")));
+                return reading.Task;
+            });
+        var pressing = PressNextFolder(cut);
+
+        Step("/TierLists/Double/24?TierListType=Score");
+        Step("/TierLists/Double/23?TierListType=Score");
+        await pressing;
+
+        AssertShows(cut, 23, "Score");
+        RanksEverything(charts);
+        await PressNextFolder(cut);
+        AssertShows(cut, 24, "Score");
+    }
+
+    [Fact]
+    [Trait("Verifies", "PAGE-008")]
+    public async Task AReadThatFailsByItselfIsStillAFailure()
+    {
+        var charts = OnePerLevel(MixEnum.Phoenix2, 24, 25);
+        RanksEverything(charts);
+        var cut = RenderFolder(MixEnum.Phoenix2, charts);
+        Mediator.Setup(m => m.Send(It.Is<GetBlendedTierListQuery>(q => q.Level == 25), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("The database is gone."));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => PressNextFolder(cut));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-001")]
+    [Trait("Verifies", "TIERS-025")]
+    public async Task AStepBackToAListTheViewDoesNotOfferShowsItOnCommunityAndForgetsNoView()
+    {
+        var charts = OnePerLevel(MixEnum.Phoenix2, 24);
+        RanksEverything(charts);
+        var cut = RenderFolder(MixEnum.Phoenix2, charts);
+        await PickList(cut, "Pass");
+        await PressView(cut, "Personalized");
+        AssertShows(cut, 24, "PUMBILITY");
+        Assert.Equal("Personalized", PickedView(cut));
+        UiSettings.Invocations.Clear();
+
+        Step("/TierLists/Double/24?TierListType=Pass");
+
+        AssertShows(cut, 24, "Pass");
+        Assert.Equal("Community", PickedView(cut));
+        UiSettings.Verify(s => s.SetSetting("TierLists__GroupBy", It.Is<string>(v => v != "Personalized"),
+            It.IsAny<CancellationToken>()), Times.Never);
+
+        Step("/TierLists/Double/24?TierListType=PUMBILITY");
+
+        AssertShows(cut, 24, "PUMBILITY");
+        Assert.Equal("Personalized", PickedView(cut));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-001")]
+    [Trait("Verifies", "TIERS-021")]
+    public async Task OnAMixWithLegacyScoringTheBareAddressGoesBackToTheFolderItOpenedOn()
+    {
+        _signedIn = false;
+        var charts = OnePerLevel(MixEnum.XX, 18, 19, 20);
+        Mediator.Setup(m => m.Send(new GetCommunityTierListQuery(MixEnum.XX), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(charts.Select(c => new SongTierListEntry("Community", c.Id, TierListCategory.Medium, 0)).ToArray());
+        var cut = RenderFolder(MixEnum.XX, charts);
+        Assert.Equal(new[] { "Song 18" }, Listed(cut));
+        await PressNextFolder(cut);
+        await PressNextFolder(cut);
+        Assert.Equal(new[] { "Song 20" }, Listed(cut));
+
+        Step("/TierLists/Double/19?TierListType=Community");
+        cut.WaitForAssertion(() => Assert.Equal(new[] { "Song 19" }, Listed(cut)));
+        Step("/TierLists");
+        cut.WaitForAssertion(() => Assert.Equal(new[] { "Song 18" }, Listed(cut)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-025")]
+    public void LeavingForAnotherPageReadsAndRemembersNoFolder()
+    {
+        var charts = OnePerLevel(MixEnum.Phoenix2, 24);
+        RanksEverything(charts);
+        RenderFolder(MixEnum.Phoenix2, charts);
+        UiSettings.Invocations.Clear();
+
+        Step("/Charts/phoenix-2/song-24/d24");
+        Step("/Charts");
+
+        UiSettings.Verify(s => s.SetSetting(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    private static Chart[] OnePerLevel(MixEnum mix, params int[] levels)
+    {
+        return levels.Select(level => ChartOn(mix, ChartType.Double, $"Song {level}") with { Level = level }).ToArray();
+    }
+
+    private static TierListResult Ranked(Chart[] charts)
+    {
+        return new TierListResult(
+            charts.Select(c => new SongTierListEntry("Final", c.Id, TierListCategory.Medium, 0)).ToArray(), false, PeerCount: 9);
+    }
+
+    private void RanksEverything(Chart[] charts)
+    {
+        Mediator.Setup(m => m.Send(It.IsAny<GetBlendedTierListQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Ranked(charts));
+        Mediator.Setup(m => m.Send(It.IsAny<GetPumbilityFoldersQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<PumbilityFolderRecord>());
+    }
+
+    private void Step(string address)
+    {
+        Services.GetRequiredService<NavigationManager>().NavigateTo(address);
+    }
+
+    private int Steps()
+    {
+        return JSInterop.Invocations["history.pushState"].Count;
+    }
+
+    private static Task PressNextFolder(IRenderedComponent<ChartSkills> cut)
+    {
+        return cut.Find("button[aria-label='Next Folder']").ClickAsync(new MouseEventArgs());
+    }
+
+    private static Task PressView(IRenderedComponent<ChartSkills> cut, string view)
+    {
+        return cut.FindAll(".tier-views-group button").Single(b => b.TextContent.Trim() == view).ClickAsync(new MouseEventArgs());
+    }
+
+    private static string PickedView(IRenderedComponent<ChartSkills> cut)
+    {
+        return Assert.Single(cut.FindAll(".tier-views-group .mud-button-filled")).TextContent.Trim();
+    }
+
+    private static MudSelect<string> RankedBy(IRenderedComponent<ChartSkills> cut)
+    {
+        return cut.FindComponents<MudSelect<string>>().Single(s => s.Instance.Label == "Ranked by").Instance;
+    }
+
+    private static Task PickList(IRenderedComponent<ChartSkills> cut, string list)
+    {
+        return cut.InvokeAsync(() => RankedBy(cut).ValueChanged.InvokeAsync(list));
+    }
+
+    private void AssertShows(IRenderedComponent<ChartSkills> cut, int level, string list)
+    {
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Equal(new[] { $"Song {level}" }, Listed(cut));
+            Assert.Equal(list, RankedBy(cut).Value);
+            Assert.Equal(new[] { $"D{level} Tier List — Phoenix 2 | PIU Scores" }, TitlesOf(cut));
+        });
+    }
+
     private TaskCompletionSource HoldTheList()
     {
         var held = new TaskCompletionSource();
@@ -656,9 +869,7 @@ public sealed class TierListPageTests : ComponentTestBase
         this.RenderInteractive();
         var folder = charts[0].Type.Category().ToString();
         Services.GetRequiredService<NavigationManager>().NavigateTo($"/TierLists/{folder}/24?TierListType=Score");
-        return RenderComponent<ChartSkills>(page => page
-            .Add(p => p.ChartTypeRoute, folder)
-            .Add(p => p.LevelRoute, 24));
+        return RenderComponent<ChartSkills>();
     }
 
     private static RecordedPhoenixScore Pass(Chart chart, int score)
