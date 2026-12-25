@@ -380,13 +380,15 @@ public sealed class StaticHeadResolverTests
         Catalog(MixEnum.Phoenix2, Enumerable.Range(0, 1230).Select(i => Named($"Song {i % 408}"))
             .Append(Named("Can-can ~Orpheus in the Party Mix~")).Append(Named("Can-Can ~Orpheus in The Party Mix~"))
             .Append(Named("Allegro Con Fuoco")).Append(Named("Allegro Con Fuoco")).ToArray());
+        using var leaving = new CancellationTokenSource();
 
-        var head = await Resolve(MixEnum.Phoenix2, path);
+        var head = await Build().Resolve(path, MixEnum.Phoenix2, leaving.Token);
 
         Assert.Equal(new StaticHeadModel("Song List and Charts — Phoenix 2",
             "Every chart on Phoenix 2: 410 songs and 1,234 charts. Search by song, artist, step artist, level, BPM or skill.",
             null, "https://piuscores.arroweclip.se/Charts"), head);
-        _mediator.Verify(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()), Times.Never);
+        _mediator.Verify(m => m.Send(new GetChartsQuery(MixEnum.Phoenix2), CancellationToken.None), Times.Once);
+        _mediator.VerifyNoOtherCalls();
     }
 
     private static Chart Named(string song)

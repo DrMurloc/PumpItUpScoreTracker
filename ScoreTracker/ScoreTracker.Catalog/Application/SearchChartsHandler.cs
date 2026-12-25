@@ -11,7 +11,8 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Catalog.Application;
 
-internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, ChartSearchResultPage>
+internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, ChartSearchResultPage>,
+    IRequestHandler<GetChartListFirstPageQuery, ChartListFirstPage>
 {
     private readonly IMemoryCache _cache;
     private readonly IChartRepository _charts;
@@ -64,6 +65,21 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
         return new ChartSearchResultPage(page, total,
             request.IncludeFacetCounts ? CountFacets(projected, request, myRecords) : null);
     }
+
+    public async Task<ChartListFirstPage> Handle(GetChartListFirstPageQuery request,
+        CancellationToken cancellationToken)
+    {
+        var search = new SearchChartsQuery { Mix = request.Mix };
+        var charts = await _charts.GetCharts(request.Mix, cancellationToken: cancellationToken);
+        var measured = Measured(request.Mix, await GetDifficultySignals(request.Mix, cancellationToken));
+        var rows = charts.Select(c => Project(c, NoMetrics, measured)).ToArray();
+
+        return new ChartListFirstPage(Sort(rows, search).Take(search.PageSize).Select(r => r.Chart).ToArray(),
+            rows.Length);
+    }
+
+    private static readonly IReadOnlyDictionary<Guid, IReadOnlyList<ChartSkillMetric>> NoMetrics =
+        new Dictionary<Guid, IReadOnlyList<ChartSkillMetric>>();
 
     private static IEnumerable<ChartSearchResult> Filter(IEnumerable<ChartSearchResult> rows,
         SearchChartsQuery q, IReadOnlyDictionary<Guid, MyRecord>? myRecords)
@@ -165,6 +181,31 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
         IReadOnlyDictionary<Guid, double> VoteRatings,
         IReadOnlyDictionary<Guid, ChartScoreAggregate> Aggregates);
 
+    private static CommunityBundle Measured(MixEnum mix, IReadOnlyDictionary<Guid, double> signals)
+    {
+        var noTiers = new Dictionary<Guid, TierListCategory>();
+        var noSignals = new Dictionary<Guid, double>();
+        return new CommunityBundle(noTiers, noTiers, noTiers,
+            mix.UsesLegacyScoring() ? noSignals : signals,
+            mix.UsesLegacyScoring() ? signals : noSignals,
+            new Dictionary<Guid, ChartScoreAggregate>());
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, double>> GetDifficultySignals(MixEnum mix,
+        CancellationToken cancellationToken)
+    {
+        return (await _cache.GetOrCreateAsync(CacheKeys.Mix("ChartSearch", mix, "DifficultySignals"), async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = UntilNextRecompute();
+
+            return mix.UsesLegacyScoring()
+                ? (await _ratings.GetAllChartRatedDifficulties(mix, cancellationToken))
+                .ToDictionary(r => r.ChartId, r => r.Difficulty)
+                : (await _scoringLevels.GetScoringLevels(mix, cancellationToken))
+                .ToDictionary(kv => kv.Key, kv => kv.Value);
+        }))!;
+    }
+
     private async Task<CommunityBundle> GetCommunityBundle(MixEnum mix, CancellationToken cancellationToken)
     {
         return (await _cache.GetOrCreateAsync(CacheKeys.Mix("ChartSearch", mix, "Community"), async entry =>
@@ -178,8 +219,7 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
             {
                 var voteTiers = (await _tierLists.GetAllEntries(mix, "Difficulty", cancellationToken))
                     .ToDictionary(e => e.ChartId, e => e.Category);
-                var voteRatings = (await _ratings.GetAllChartRatedDifficulties(mix, cancellationToken))
-                    .ToDictionary(r => r.ChartId, r => r.Difficulty);
+                var voteRatings = await GetDifficultySignals(mix, cancellationToken);
                 return new CommunityBundle(
                     new Dictionary<Guid, TierListCategory>(),
                     new Dictionary<Guid, TierListCategory>(),
@@ -193,8 +233,7 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
                 .ToDictionary(e => e.ChartId, e => e.Category);
             var scoreTiers = (await _tierLists.GetAllEntries(mix, "Scores", cancellationToken))
                 .ToDictionary(e => e.ChartId, e => e.Category);
-            var scoringLevels = (await _scoringLevels.GetScoringLevels(mix, cancellationToken))
-                .ToDictionary(kv => kv.Key, kv => kv.Value);
+            var scoringLevels = await GetDifficultySignals(mix, cancellationToken);
             return new CommunityBundle(passTiers, scoreTiers,
                 new Dictionary<Guid, TierListCategory>(),
                 scoringLevels,

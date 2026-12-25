@@ -82,7 +82,7 @@ public sealed class StaticHeadResolver
         if (!path.StartsWithSegments("/Charts", out var rest)) return null;
         var segments = rest.Value?.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries)
                        ?? Array.Empty<string>();
-        if (segments.Length == 0) return await ResolveChartList(currentMix, cancellationToken);
+        if (segments.Length == 0) return await ResolveChartList(currentMix);
         if (segments.Length != 3) return null;
 
         var resolution = await _charts.ResolveHistorical(segments[0], segments[1], segments[2],
@@ -166,9 +166,9 @@ public sealed class StaticHeadResolver
             null, $"https://piuscores.arroweclip.se{route}");
     }
 
-    private async Task<StaticHeadModel> ResolveChartList(MixEnum mix, CancellationToken cancellationToken)
+    private async Task<StaticHeadModel> ResolveChartList(MixEnum mix)
     {
-        var charts = (await _mediator.Send(new GetChartsQuery(mix), cancellationToken)).ToArray();
+        var charts = (await _mediator.Send(new GetChartsQuery(mix))).ToArray();
         var songs = charts.Select(c => c.Song.Name).Distinct().Count();
         return new StaticHeadModel(ChartListText.Title(_localizer, mix),
             _localizer[
