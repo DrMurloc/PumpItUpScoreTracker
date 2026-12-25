@@ -13,6 +13,9 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
     private static readonly string[] OnlyOfThePanel =
         { "shell-panel", "shell-recents", "src=\"js/site-search", "_content/ScoreTracker.Components", "data-panel", "/Search/", "piu-" };
 
+    private static readonly string[] OnlyOfTodaysShell =
+        { "class=\"shell-appbar", "class=\"bottom-nav", "data-more-sheet", "data-search-sheet", "src=\"js/nav." };
+
     private IBrowserContext _browser = null!;
     private IPage _page = null!;
 
@@ -51,7 +54,7 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
         {
             var html = await (await _page.APIRequest.GetAsync($"{fixture.BaseUrl}{address}")).TextAsync();
 
-            Assert.Contains("""<header class="shell-appbar">""", html);
+            Assert.All(OnlyOfTodaysShell, piece => Assert.Contains(piece, html));
             Assert.All(OnlyOfThePanel, piece => Assert.DoesNotContain(piece, html));
         }
     }
@@ -65,9 +68,12 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
 
         var html = await (await _page.APIRequest.GetAsync($"{fixture.BaseUrl}/About")).TextAsync();
 
-        Assert.All(new[] { "data-panel=\"menu\"", "data-entry=\"rivals\"", "class=\"bottom-nav", "data-more-sheet" },
+        Assert.All(new[] { "data-panel=\"menu\"", "data-entry=\"rivals\"", "data-panel=\"sheet\"", "data-panel=\"slots\"" },
             piece => Assert.Contains(piece, html));
-        Assert.True(html.IndexOf("overlays.", StringComparison.Ordinal) < html.IndexOf("reconnect.", StringComparison.Ordinal));
+        Assert.All(OnlyOfTodaysShell, piece => Assert.DoesNotContain(piece, html));
+        var scripts = new[] { "src=\"js/shell-panel.", "overlays.", "_framework/blazor.web", "src=\"js/reconnect." }
+            .Select(script => html.IndexOf(script, StringComparison.Ordinal)).ToArray();
+        Assert.Equal(scripts.Order(), scripts);
     }
 
     [Fact]
@@ -84,7 +90,7 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
         await _page.Keyboard.PressAsync("Control+K");
         await _page.Keyboard.TypeAsync("conflict");
         await Expect(_page.Locator("[role=option][aria-selected=true]")).ToContainTextAsync("Conflict");
-        await _page.Locator("[data-panel=box] input").FillAsync("p2");
+        await _page.Locator("[data-panel=bar] [data-panel=box] input").FillAsync("p2");
         await _page.Locator("[role=option]", new PageLocatorOptions { HasText = "Phoenix 2" }).ClickAsync();
 
         await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Charts");
@@ -137,17 +143,29 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "NAV-001")]
-    [Trait("Verifies", "NAV-015")]
-    public async Task OnAPhoneTheOwnerKeepsTodaysBarAndSheets()
+    [Trait("Verifies", "NAV-029")]
+    public async Task OnAPhoneBackClosesTheSheetAndThePageIsNotLoadedAgain()
     {
+        const string sheet = "[data-panel=sheet]";
         await _page.SetViewportSizeAsync(390, 844);
         await SignInAsync(await fixture.Seed.SeedOwnerAsync());
-        await _page.GotoAsync("/About");
+        await _page.GotoAsync("/Titles");
+        await _page.GotoAsync("/Mix/Set?mix=Phoenix&redirectUrl=/Charts");
+        await Expect(_page.GetByText("Conflict").First).ToBeVisibleAsync(OnceConnected);
+        await _page.EvaluateAsync("window.isTheSamePage = true");
 
-        await Expect(_page.Locator("[data-panel=bar]")).ToBeHiddenAsync();
-        await Expect(_page.Locator("header.shell-appbar .mix-pill")).ToBeVisibleAsync();
-        await _page.Locator("[data-search-btn]").ClickAsync();
-        await Expect(_page.Locator("[data-search-sheet] input")).ToBeFocusedAsync(new LocatorAssertionsToBeFocusedOptions { Timeout = 60_000 });
+        await _page.Locator("[data-panel=open]").ClickAsync();
+        await Expect(_page.Locator($"{sheet} input")).ToBeFocusedAsync();
+        await _page.Keyboard.TypeAsync("conflict");
+        await Expect(_page.Locator($"{sheet} [role=option][aria-selected=true]")).ToContainTextAsync("Conflict");
+        await _page.EvaluateAsync("history.back()");
+        await Expect(_page.Locator(sheet)).ToBeHiddenAsync();
+        await _page.WaitForTimeoutAsync(500);
+
+        Assert.True(await _page.EvaluateAsync<bool>("window.isTheSamePage"));
+        Assert.EndsWith("/Charts", _page.Url);
+        await _page.EvaluateAsync("history.back()");
+        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Titles");
     }
 
     [Fact]

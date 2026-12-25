@@ -77,7 +77,6 @@ public sealed class StaticShellTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "NAV-015")]
     public async Task TheMobileSearchSheetOpensFocusedOnItsField()
     {
         var watch = new PageErrorWatch(_page, _output);

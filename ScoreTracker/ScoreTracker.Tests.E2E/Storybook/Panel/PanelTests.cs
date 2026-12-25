@@ -63,7 +63,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
 
         await Page.Keyboard.PressAsync("Escape");
         await ExpectOpenAsync();
-        await Expect(Page.Locator("[data-panel=start]")).ToBeVisibleAsync();
+        await Expect(Panel.Locator("[data-panel=start]")).ToBeVisibleAsync();
 
         await Page.Keyboard.PressAsync("Escape");
         await ExpectClosedAsync();
@@ -161,7 +161,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Page.Keyboard.PressAsync("/");
         await Page.Keyboard.TypeAsync("d22");
         await Page.Keyboard.PressAsync("Enter");
-        await Expect(Page.Locator("[data-panel=found] .sh-wait")).ToBeVisibleAsync();
+        await Expect(Panel.Locator("[data-panel=found] .sh-wait")).ToBeVisibleAsync();
 
         mayCome.SetResult();
 
@@ -169,13 +169,15 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
     }
 
     [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
+    [InlineData(Engine.Chrome, 1280)]
+    [InlineData(Engine.Safari, 1280)]
+    [InlineData(Engine.Chrome, 390)]
+    [InlineData(Engine.Safari, 390)]
     [Trait("Verifies", "NAV-025")]
-    public async Task APanelOpenedBeforeTheScriptIsThereIsSetUpWhenItStarts(Engine engine)
+    public async Task APanelOpenedBeforeTheScriptIsThereIsSetUpWhenItStarts(Engine engine, int width)
     {
         var mayCome = new TaskCompletionSource();
-        await OpenAsync(engine: engine);
+        await OpenAsync(engine: engine, width: width);
         await Page.RouteAsync(new Regex("shell-panel.*js$", RegexOptions.None, TimeSpan.FromSeconds(1)), async route =>
         {
             await mayCome.Task;
@@ -206,7 +208,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Page.Keyboard.PressAsync("/");
         await Page.Keyboard.TypeAsync("d2");
         await Page.Keyboard.PressAsync("Enter");
-        await Expect(Page.Locator("[data-panel=found] .sh-wait")).ToHaveCountAsync(0);
+        await Expect(Panel.Locator("[data-panel=found] .sh-wait")).ToHaveCountAsync(0);
         await Expect(Rows).ToHaveCountAsync(0);
 
         await Page.UnrouteAsync(songs);
@@ -257,7 +259,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await TypeAsync("canada");
         Assert.Equal(["community:Canada"], await Lit.EvaluateAllAsync<string[]>("all => all.map(entry => entry.dataset.entry)"));
 
-        await Page.Locator("[data-panel=empty]").ClickAsync();
+        await Surface.Locator("[data-panel=empty]").ClickAsync();
         await Expect(Lit).ToHaveCountAsync(0);
         await Expect(Panel.Locator("[data-entry=rivals]")).ToHaveCSSAsync("opacity", "1");
     }
@@ -371,7 +373,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         });
         await Box.ClickAsync();
         await Box.FillAsync("twis");
-        await Expect(Page.Locator("[data-panel=found] .sh-wait")).ToBeVisibleAsync();
+        await Expect(Panel.Locator("[data-panel=found] .sh-wait")).ToBeVisibleAsync();
         await Expect(Rows).ToHaveCountAsync(1);
         var before = await Rows.First.BoundingBoxAsync();
         await Page.Keyboard.PressAsync("ArrowRight");
@@ -469,7 +471,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         Assert.Equal(["Import Scores", "PUMBILITY", "Tier Lists", "Weekly Charts", "Titles", "Communities"], await WordsOf(Rows));
         Assert.Equal(["Import Scores"], await WordsOf(Marked));
 
-        await Page.Locator("[data-panel=level]").ClickAsync();
+        await Panel.Locator("[data-panel=level]").ClickAsync();
 
         await Expect(Box).ToHaveValueAsync("D22");
         await Expect(Box).ToBeFocusedAsync();
@@ -630,34 +632,37 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Expect(Page.Locator("[data-leaving]")).ToHaveCountAsync(0);
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(1280)]
+    [InlineData(390)]
     [Trait("Verifies", "PAGE-010")]
-    public async Task ThePagesOwnButtonOpensThePanelAndTheImportsDotIsOnYourFace()
+    public async Task ThePagesOwnButtonOpensThePanelAndTheImportsDotIsOnYourFace(int width)
     {
-        await OpenAsync();
+        await OpenAsync(width: width);
         await Page.Locator("#find").ClickAsync();
         await ExpectOpenAsync();
 
         await Page.EvaluateAsync("shell.setImportPulse(true)");
         await Expect(Page.Locator("[data-panel=importing]")).ToBeVisibleAsync();
-        Assert.True(await Page.EvaluateAsync<bool>("isImporting"));
         await Page.EvaluateAsync("shell.setImportPulse(false)");
         await Expect(Page.Locator("[data-panel=importing]")).ToBeHiddenAsync();
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(960, true)]
+    [InlineData(959, false)]
     [Trait("Verifies", "NAV-001")]
-    public async Task BelowNineHundredAndSixtyPixelsTheBarAndItsKeysAreNotThere()
+    [Trait("Verifies", "CURMIX-001")]
+    public async Task TheBarHoldsMenuAndTheSearchOrTheSlotsStandAtTheFoot(int width, bool isWide)
     {
-        await OpenAsync(width: 959);
+        await OpenAsync(width: width);
 
-        await Page.Keyboard.PressAsync("/");
-        await Page.Keyboard.PressAsync("Control+K");
-        await Page.EvaluateAsync("shell.openSearch()");
-
-        await Expect(Page.Locator("[data-panel=bar]")).ToBeHiddenAsync();
-        await Expect(Panel).ToBeHiddenAsync();
-        Assert.True(await Page.EvaluateAsync<bool>("askedTheOldShell"));
+        foreach (var each in new[] { "[data-panel=bar]", ".sh-wordmark", "[data-panel=mix]", "[data-panel=mix] img", "[data-panel=face]" })
+            await Expect(Page.Locator(each)).ToBeVisibleAsync();
+        await Expect(Page.Locator("[data-panel=menu]")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = isWide });
+        await Expect(Page.Locator("[data-panel=bar] [data-panel=box] input")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = isWide });
+        await Expect(Page.Locator("[data-panel=slots]")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = !isWide });
+        await Expect(Mix.GetByText("Phoenix 2")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = !isWide });
     }
 
     [Theory]
