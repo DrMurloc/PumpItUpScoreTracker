@@ -1,0 +1,175 @@
+<RecapSlide Name="set">
+    <style>@((MarkupString)_hall.Styles)</style>
+    <div class="run" tabindex="-1">
+        <div class="len" style="--n:@_things.Count">
+            <i class="sn"></i>
+            @for (var i = 0; i < _things.Count; i++)
+            {
+                <i class="sn" style="--i:@i"></i>
+            }
+            <div class="stage" data-who="@string.Join(' ', _everybody)" data-n="@_players.OnPhoenix2" data-types="@_players.WithAType" data-years="@_players.WithARecap">
+                <div class="hall">
+                    @for (var i = 0; i < _hall.Rows; i++)
+                    {
+                        <i class="r"></i>
+                    }
+                    <button class="all" aria-label="@L["Who has it"]" disabled></button>
+                    <i class="beam"></i>
+                    @foreach (var (person, number, seat) in _seated)
+                    {
+                        <span class="@(number == SeatsInTheHall.You ? "w me" : "w")" data-w="@number" data-page="@RecapSheet.AddressOf(PersonDoor.Sheet, person.Id)" data-q="@seat" data-sheet="@(seat < Hall.SeatsWithADoor ? RecapSheet.AddressOf(PersonDoor.Sheet, person.Id) : null)">
+                            @if (number == SeatsInTheHall.You)
+                            {
+                                <i></i>
+                            }
+                            <Face Of="person" /><b class="@(SeatsInTheHall.WidthOfTheTag(person.Name) > LongTag ? "lo" : null)"><PersonName Of="person" MayBreakBetweenItsParts="true" /></b>
+                        </span>
+                    }
+                </div>
+                <div class="@(_kindsHaveRoomForWords ? "kinds" : "kinds nw")">
+                    @foreach (var (kind, art, words, count) in _kinds)
+                    {
+                        <button data-only="@kind.Key()" aria-pressed="false" aria-label="@words">@art<b class="nu">@count</b><b class="wo">@words</b></button>
+                    }
+                </div>
+                @foreach (var (whom, players) in new[] { ("a", _players.OnPhoenix2), ("t", _players.WithAType), ("y", _players.WithARecap) })
+                {
+                    <p class="cap @whom"><Say Text="@L["Recap: {0} players"]" With="[players]" Plainly="true" /></p>
+                }
+                @foreach (var step in _things)
+                {
+                    <p class="ct"><NumberArt Text="@Recap.Words.Count(step.Thing.Holders)" Skin="@(step.Thing.IsYours ? NumberArt.Gold : NumberArt.Ink)" /><span><Say Text="@step.Of.Text" With="step.Of.With" /></span></p>
+                }
+                <div class="side">
+                    <header class="hd" style="--set-u:1">
+                        <h2 id="t-set" data-fit="3"><Say Text="@L["The Whole Set"]" /></h2>
+                        <p data-fit="1">
+                            @if (Slide.Yours < WorthCounting)
+                            {
+                                <Say Text="@L["115 things to find."]" />
+                            }
+                            else
+                            {
+                                <Say Text="@L["{0} of 115 are yours."]" With="[Slide.Yours]" />
+                            }
+                        </p>
+                        <p class="of-type"><Say Text="@L["Types: {0} of {1}"]" With="[Yours(KindOfThing.Type), All(KindOfThing.Type)]" /></p>
+                        <p class="of-year"><Say Text="@L["Kinds of year: {0} of {1}"]" With="[Yours(KindOfThing.Year), All(KindOfThing.Year)]" /></p>
+                        <p class="of-badge"><Say Text="@L["Badges: {0} of {1}"]" With="[Yours(KindOfThing.Badge), All(KindOfThing.Badge)]" /></p>
+                        <p class="of-achievement"><Say Text="@L["Achievements: {0} of {1}"]" With="[Yours(KindOfThing.Achievement), All(KindOfThing.Achievement)]" /></p>
+                    </header>
+                    <ol>
+                        @for (var i = 0; i < _things.Count; i++)
+                        {
+                            var (thing, name, meaning, _, who) = _things[i];
+                            var sizeWhenClosed = NameOnAStep.SizeOnAClosedStep(_names[i]);
+                            <li class="@($"st{(thing.IsYours ? " me" : null)}{(i < StepsSeenAtFirst ? " on" : null)}")" style="--i:@Math.Min(i, 9);--set-d:@(i + 1);--set-u:1;@NameOnAStep.StyleOf(_names[i], Recap.Words.Plain(meaning))" data-k="@thing.Kind.Key()" data-n="@thing.Holders" data-of="@thing.Of" data-who="@who">
+                                <ThingDoor Of="thing">
+                                    <i class="g"></i>
+                                    <span class="@(thing.Badge != null ? "p" : "p q")"><ThingArt Of="thing" Skin="@(thing.Badge != null && thing.IsYours ? SignSkin.Gold : SignSkin.Flat)" IsOnACalendar="true" /></span>
+                                    <span class="c"><b>@Recap.Words.Count(thing.Holders)</b><span class="@sizeWhenClosed"><Say Text="@name.Text" With="name.With" /></span></span>
+                                    <span class="o"><small><Say Text="@L.KindOf(thing)" /></small><strong><Say Text="@name.Text" With="name.With" /></strong><em><Say Text="@meaning" /></em><Chevron /></span>
+                                </ThingDoor>
+                            </li>
+                        }
+                    </ol>
+                </div>
+                <button class="gg" aria-label="@L["Where you are"]">
+                    <span class="sc">
+                        <svg viewBox="0 0 100 @_things.Count" preserveAspectRatio="none" aria-hidden="true">
+                            <path class="hill" d="@_hill" />
+                            @for (var i = 0; i < _things.Count; i++)
+                            {
+                                var thing = _things[i].Thing;
+                                <rect class="@($"{thing.Kind.Key()}{(thing.IsYours ? " y" : null)}")" style="--i:@i" x="@Invariant($"{100 - LineOf(thing):0.0}")" y="@Invariant($"{i + .16:0.00}")" width="@Invariant($"{LineOf(thing):0.0}")" height=".68" />
+                            }
+                        </svg>
+                        <i style="--at:0"></i>
+                    </span>
+                    <span class="no"><Say Text="@L["Recap: {0} of {1}"]" With="[1, _things.Count]" /></span>
+                </button>
+                <button class="door nx" data-go="next" aria-label="@L["Next"]"><Chevron /></button>
+            </div>
+        </div>
+    </div>
+</RecapSlide>
+
+@code {
+    private const int WorthCounting = 3;
+    private const int StepsSeenAtFirst = 5;
+    private const double LongTag = 7;
+    private const double ShortestLine = 9;
+    private const double LongestLine = 76;
+    private const double RoomForTheKinds = 22;
+
+    private IReadOnlyList<int> _everybody = [];
+    private Hall _hall = null!;
+    private string _hill = string.Empty;
+    private IReadOnlyList<(KindOfThing Kind, RenderFragment Art, string Words, int Count)> _kinds = [];
+    private bool _kindsHaveRoomForWords;
+    private double _most;
+    private IReadOnlyList<string> _names = [];
+    private (int WithAType, int WithARecap, int OnPhoenix2) _players;
+    private IReadOnlyList<(RecapPerson Person, int Number, int? Seat)> _seated = [];
+    private IReadOnlyList<(Thing Thing, Sentence Name, string Meaning, Sentence Of, string Who)> _things = [];
+
+    [Parameter] [EditorRequired] public WholeSetSlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        var things = Recap.Things.MostCommonFirst;
+        _players = Recap.Things.Players;
+        _most = Math.Sqrt(Math.Max(1, things[0].Holders));
+        _hall = new Hall(_players.WithARecap, _players.OnPhoenix2);
+        var people = Recap.Known.Prepend(Recap.Player).Distinct().ToArray();
+        var seats = new SeatsInTheHall(people);
+        _everybody = seats.For(Enumerable.Range(0, Math.Min(Hall.Faces, people.Length)).ToArray());
+        var summaries = people.Select(person => Recap.SummaryOf(person.Id)).ToArray();
+        var who = things.Select(thing => seats.For(Enumerable.Range(0, people.Length)
+            .Where(i => i == SeatsInTheHall.You ? thing.IsYours : summaries[i] is { } summary && thing.IsHeldBy(summary)).Take(Hall.Faces).ToArray())).ToArray();
+        _seated = _everybody.Concat(who.SelectMany(seated => seated)).Distinct().Select(i => (people[i], i, Seat: IndexOf(_everybody, i))).ToArray();
+        _things = things.Select((thing, i) => (thing, L.NameOf(thing, Recap.Player), L.MeaningOf(thing), L.OutOf(thing), string.Join(' ', who[i]))).ToArray();
+        _names = _things.Select(step => Recap.Words.Say(step.Name.Text, step.Name.With).ToString()).ToArray();
+        _kinds =
+        [
+            Of(Recap.Things.Of(PlayerType2026.PumpMashter), L["{0} types"]), Of(Recap.Things.Of(KindOfYear2026.TheRebuild), L["{0} kinds of year"]),
+            Of(Recap.Things.Of(Badge2026.PumpMashter), L["{0} badges"]), Of(Recap.Things.Of(Achievement2026.TacoCat), L["{0} achievements"])
+        ];
+        _hill = $"M100 0{string.Concat(things.Select((thing, i) => Invariant($"L{100 - LineOf(thing):0.0} {i}V{i + 1}")))}H100Z";
+        _kindsHaveRoomForWords = TextFace.WidthOf(string.Concat(_kinds.Select(kind => kind.Words))) <= RoomForTheKinds;
+    }
+
+    private (KindOfThing Kind, RenderFragment Art, string Words, int Count) Of(Thing sample, string words)
+    {
+        return (sample.Kind, Art(sample), Recap.Words.Plain(words, All(sample.Kind)), All(sample.Kind));
+    }
+
+    private int All(KindOfThing kind)
+    {
+        return _things.Count(step => step.Thing.Kind == kind);
+    }
+
+    private int Yours(KindOfThing kind)
+    {
+        return _things.Count(step => step.Thing.Kind == kind && step.Thing.IsYours);
+    }
+
+    private double LineOf(Thing thing)
+    {
+        return Math.Max(ShortestLine, Math.Sqrt(thing.Holders) / _most * LongestLine);
+    }
+
+    private static int? IndexOf(IReadOnlyList<int> seats, int person)
+    {
+        for (var seat = 0; seat < seats.Count; seat++)
+            if (seats[seat] == person)
+                return seat;
+
+        return null;
+    }
+
+    private static RenderFragment Art(Thing thing) => __builder =>
+    {
+        <ThingArt Of="thing" Skin="SignSkin.Flat" IsOnACalendar="true" />
+    };
+}

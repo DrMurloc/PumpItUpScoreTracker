@@ -15,7 +15,9 @@ namespace ScoreTracker.Tests.Components;
 public sealed class RecapTitleLettersTests : RecapTestBase
 {
     private const string InTheTitleFace = "h1, h2, h3, h4, .tt, .pad .go, .k, .rc-l, .br span, ol b, ol i, .grudge .you, "
-        + ".under .tag, .crew .cloth, .sh-boards .kinds label, .sh-who .is b, .sh-who .ask em, .sh-who .song";
+        + ".under .tag, .crew .cloth, .sh-boards .kinds label, .sh-who .is b, .sh-who .ask em, .sh-who .song, "
+        + ".set .kinds b, .set .hd p, .set .c b, .set small, .set strong, .sh-thing small, .and, .sh-fan .la, .sh-owes .f p, .sh-third th, "
+        + ".sh-anyday li em";
     private const string GivenByOthers = ".na, .v-person, .v-community, .v-song, .v-chart, .v-artist";
 
     private const string Country = "Chile";
@@ -71,6 +73,13 @@ public sealed class RecapTitleLettersTests : RecapTestBase
             CoOps = new CoOpSlide(new Dictionary<int, int> { [2] = 31 }) { Rung = 1, Rating = 412 }
         };
         yield return DeckOf() with { CoOps = new CoOpSlide(new Dictionary<int, int> { [2] = 31 }) };
+        yield return DeckOf() with { TheWholeSet = new WholeSetSlide(30), Known = [PlayerTwo.Id] };
+        foreach (var door in RecapDoorsTests.WhatEachDoorSays)
+            yield return DeckOf() with
+            {
+                More = new MoreSlide([(MoreDoor)door[0], new MoreDoor.WhereTheTimeWent(60, 15)]),
+                InTheWorld = new InTheWorld([new PlaceOnAChart(1, LogIn.Id), new PlaceOnAChart(2, LogIn.Id)]) { OthersInFirst = 40, InFirstToo = [PlayerTwo.Id] }
+            };
     }
 
     private static IEnumerable<RecapDeck> DecksAmongOthers()
@@ -136,7 +145,7 @@ public sealed class RecapTitleLettersTests : RecapTestBase
                     Achievements = new Dictionary<Achievement2026, Achieved> { [Achievement2026.TacoCat] = new(LogIn.Id, null, null, 912_219) }
                 }
             }
-        }, LogIn, OnRise));
+        }, [.. RecapDoorsTests.Charts, OnRise]));
     }
 
     [Theory]

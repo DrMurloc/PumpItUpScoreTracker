@@ -3,7 +3,7 @@
         @for (var i = 0; i < Ring.Count; i++)
         {
             <li style="--n:@i;--f:@OnASquareScreen[i];--p:@OnAnUprightScreen[i];--w:@OnAWideScreen[i]">
-                <span class="as"><Say Text="@L.NameOf(Ring[i])" /><span class="st"><Figure As="Poses.Of(Ring[i])" Of="Recap.Player" Class="me" /></span></span>
+                @TheirType(Ring[i])
             </li>
         }
     </ol>
@@ -41,6 +41,11 @@
             ? L["{0} more play and you'll have one."]
             : L["{0} more plays and you'll have one."];
     }
+
+    private RenderFragment TheirType(PlayerType2026 type) => __builder =>
+    {
+        <ThingDoor Of="Recap.Things.Of(type)" Class="as"><Say Text="@L.NameOf(type)" /><span class="st"><Figure As="Poses.Of(type)" Of="Recap.Player" Class="me" /></span></ThingDoor>
+    };
 
     private static IReadOnlyList<string> Around(int columns, int rows)
     {

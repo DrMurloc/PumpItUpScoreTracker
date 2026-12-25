@@ -21,5 +21,12 @@
                 }
             </symbol>
         }
+        @foreach (var sign in SignArt.KindsOfYear.Values)
+        {
+            <symbol id="rc-c-@sign.Id" viewBox="0 0 64 64" overflow="visible">
+                @((MarkupString)SignArt.Calendar)
+                <use href="#rc-s-@sign.Id" width="64" height="64" style="fill:var(--k);--sh:var(--k2,var(--k));--cut:var(--c)" transform="translate(32 42.2) scale(.55) translate(-32 -32)" />
+            </symbol>
+        }
     </defs>
 </svg>

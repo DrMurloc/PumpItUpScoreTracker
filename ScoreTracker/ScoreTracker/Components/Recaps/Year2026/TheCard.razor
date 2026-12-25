@@ -48,28 +48,14 @@
             {
                 var proof = _proofs[i];
                 <li class="@($"{proof.Kind}{(IsLong(proof) ? " long" : null)}")" style="--n:@i">
-                    <span class="row">
-                        <span class="art">
-                            @if (proof.Badge is { } badge)
-                            {
-                                <BadgeArt Of="badge" />
-                            }
-                            else if (proof.Sign is { } sign)
-                            {
-                                <Emblem Of="sign" />
-                            }
-                            else if (proof.Chart is { } chart)
-                            {
-                                <SongPicture Of="chart" WithItsBall="true" />
-                            }
-                            else if (proof.Count is { } count)
-                            {
-                                <NumberArt Text="@Recap.Words.Count(count)" />
-                            }
-                        </span>
-                        <span class="w" data-fit="box"><span class="tt"><Say Text="@proof.Name.Text" With="proof.Name.With" /></span><span
-                                class="p"><Say Sentences="proof.Line" /></span></span>
-                    </span>
+                    @if (proof.LeadsTo != null)
+                    {
+                        <button class="row" data-sheet="@proof.LeadsTo">@Told(proof)</button>
+                    }
+                    else
+                    {
+                        <span class="row">@Told(proof)</span>
+                    }
                 </li>
             }
         </ol>
@@ -120,6 +106,30 @@
         return name.Length > ManyLetters
             || WidthOf(name) > (TitleFace.IsInSquareLetters(name) ? 9.6 : 12);
     }
+
+    private RenderFragment Told(ProofOnTheCard proof) => __builder =>
+    {
+        <span class="art">
+            @if (proof.Badge is { } badge)
+            {
+                <BadgeArt Of="badge" />
+            }
+            else if (proof.Sign is { } sign)
+            {
+                <Emblem Of="sign" />
+            }
+            else if (proof.Chart is { } chart)
+            {
+                <SongPicture Of="chart" WithItsBall="true" />
+            }
+            else if (proof.Count is { } count)
+            {
+                <NumberArt Text="@Recap.Words.Count(count)" />
+            }
+        </span>
+        <span class="w" data-fit="box"><span class="tt"><Say Text="@proof.Name.Text" With="proof.Name.With" /></span><span
+                class="p"><Say Sentences="proof.Line" /></span></span>
+    };
 
     private static double WidthOf(string name)
     {

@@ -1,0 +1,45 @@
+<RecapSheet Name="@Sheet">
+    <div class="pg">
+        <h2 id="t-@Sheet" data-fit="2"><Say Text="@(Of.IsFanClubPresident ? L["Fan Club President"] : L["More than most"])" /></h2>
+        @if (Of.IsFanClubPresident)
+        {
+            <span class="b"><BadgeArt Of="Badge2026.FanClubPresident" /></span>
+        }
+        else
+        {
+            <p class="ar tt" data-fit="2"><Label Text="@Of.Artist" /></p>
+        }
+        <p class="sy"><Say Text="@L["You play {0} {1} times as often as everybody else."]" With="[SaidValue.Artist(Of.Artist), Of.TimesTheUsual]" /></p>
+        <ul class="nn">
+            <li><Say Text="@(Of.Plays == 1 ? L["*{0}* play"] : L["*{0}* plays"])" With="[Of.Plays]" /></li>
+            @foreach (var (song, sessions) in Recap.StillThere(Of.Songs))
+            {
+                <li><Say Text="@(sessions == 1 ? L["{0}, in {1} session"] : L["{0}, in {1} sessions"])" With="[SaidValue.SongOf(song), SaidValue.Few(sessions)]" /></li>
+            }
+        </ul>
+        <FistWithLightSticks Times="Of.TimesTheUsual" IsYours="true" />
+        <FistWithLightSticks Times="1" />
+        <svg class="cr" viewBox="0 340 1860 80" aria-hidden="true">
+            @for (var row = 0; row < 2; row++)
+            {
+                <path d="@RowFromBehind(row)" fill="var(--@(row == 0 ? "panel" : "pit"))" />
+            }
+        </svg>
+        <b class="la me"><Say Text="@L["You"]" /></b>
+        <b class="la el"><Say Text="@L["Everybody else"]" /></b>
+    </div>
+</RecapSheet>
+
+@code {
+    public const string Sheet = "sh-fan";
+
+    private const int PeopleInARow = 31;
+
+    [Parameter] [EditorRequired] public MoreDoor.MoreThanMost Of { get; set; } = null!;
+
+    private static string RowFromBehind(int row)
+    {
+        return string.Concat(Enumerable.Range(0, PeopleInARow).Select(i =>
+            $"M{i * 62 + row * 31 - 36} {434 + row * 20 + (i * 7 + row * 3) % 5 * 5}v-14q0-24 26-26v-6a26 26 0 1 1 20 0v6q26 2 26 26v14z"));
+    }
+}

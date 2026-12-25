@@ -1,0 +1,40 @@
+<RecapSlide Name="more">
+    <h2 id="t-more" data-fit="1"><Say Text="@L["More from your year"]" /></h2>
+    <ul class="wall" style="@WallOfDoors.StyleOf(Doors.Count)">
+        @for (var i = 0; i < Doors.Count; i++)
+        {
+            var door = Doors[i];
+            <li style="--n:@i;@WallOfDoors.StyleOf(i, Doors.Count)">
+                <button data-sheet="@door.Sheet">
+                    <span class="tt" data-fit="@(FitsOnALine(door.Name) ? 1 : 2)"><Say Text="@door.Name" /></span>
+                    <span class="@(IsShort(door) ? "tx short" : "tx")" data-fit="box"><span><Say Sentences="door.Line" /></span></span>
+                    <Emblem Of="door.Sign" />
+                </button>
+            </li>
+        }
+    </ul>
+</RecapSlide>
+
+@code {
+    private const int ManyDoors = 5;
+    private const int LettersOnALine = 22;
+    private const int LettersOverASign = 30;
+    private const double WidthOnALine = 11;
+    private const double WidthOverASign = 15;
+    private const double BetweenWords = .14;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<DoorOnTheWall> Doors { get; set; } = null!;
+
+    private bool FitsOnALine(string name)
+    {
+        var plain = Recap.Words.Plain(name);
+        return Doors.Count >= ManyDoors && plain.Length <= LettersOnALine
+            && TitleFace.WidthOf(plain.Split([' ', '\u00a0']), BetweenWords) < WidthOnALine;
+    }
+
+    private bool IsShort(DoorOnTheWall door)
+    {
+        var plain = string.Join(' ', door.Line.Select(line => Recap.Words.Plain(line.Text, line.With)));
+        return plain.Length <= LettersOverASign && TextFace.WidthOf(plain) < WidthOverASign;
+    }
+}

@@ -1,24 +1,15 @@
-<svg class="bdg" viewBox="0 0 120 70" aria-hidden="true">
-    <use href="#rc-hollow" />
-    <g clip-path="url(#rc-hex)">
-        <image href="@_small" data-full="@_full"
-               onerror="this.onerror=null;this.setAttribute('href',this.dataset.full)"
-               x="@Invariant($"{_x:0.0}")" y="@Invariant($"{_y:0.0}")"
-               width="@Invariant($"{_width:0.0}")" height="@Invariant($"{_height:0.0}")" preserveAspectRatio="xMidYMid slice" />
-    </g>
-    <use href="#rc-rim-@(Skin == SignSkin.Ink ? "ink" : "gold")" />
-</svg>
+<span class="bdg" style="@_look" aria-hidden="true">
+    <i><Picture Address="_picture" /></i>
+    <svg viewBox="0 0 120 70"><use href="#rc-hollow" /><use href="#rc-rim-@(Skin == SignSkin.Ink ? "ink" : "gold")" /></svg>
+</span>
 
 @code {
     private const double HalfTheWindowsWidth = 53;
     private const double HalfTheWindowsHeight = 29;
+    private static readonly (double Left, double Top, double Width, double Height) Window = (8, 7, 104, 56);
 
-    private string? _small;
-    private string _full = string.Empty;
-    private double _x;
-    private double _y;
-    private double _width;
-    private double _height;
+    private string _look = string.Empty;
+    private Uri _picture = null!;
 
     [Parameter] [EditorRequired] public Badge2026 Of { get; set; }
 
@@ -27,10 +18,12 @@
     protected override void OnParametersSet()
     {
         var picture = BadgePictures.Of(Of);
-        (_small, _full) = (SmallCopies.Of(picture.Address), picture.Address.ToString());
-        (_width, _height) = (112 * picture.Zoom, 63 * picture.Zoom);
-        _x = 60 - _width * Within(picture.Across, HalfTheWindowsWidth / _width);
-        _y = 35 - _height * Within(picture.Down, HalfTheWindowsHeight / _height);
+        _picture = picture.Address;
+        var (width, height) = (112 * picture.Zoom, 63 * picture.Zoom);
+        var x = 60 - width * Within(picture.Across, HalfTheWindowsWidth / width);
+        var y = 35 - height * Within(picture.Down, HalfTheWindowsHeight / height);
+        _look = Invariant($"--x:{(x - Window.Left) / Window.Width * 100:0.0}%;--y:{(y - Window.Top) / Window.Height * 100:0.0}%;")
+            + Invariant($"--w:{width / Window.Width * 100:0.0}%;--h:{height / Window.Height * 100:0.0}%");
     }
 
     private static double Within(double percent, double margin)

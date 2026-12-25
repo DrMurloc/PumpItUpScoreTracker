@@ -1,0 +1,35 @@
+<div class="ha @(IsYours ? "me" : "el")">
+    <svg viewBox="-60 0 120 420" aria-hidden="true">
+        <g class="up">
+            <g>
+                @foreach (var stick in LightStick.For(Times))
+                {
+                    <g class="sk" style="--t:@Invariant($"{stick.Leans:0.0}")deg">
+                        <path d="M0 300V232" stroke="var(--rail)" stroke-width="17" /><path d="M-13 236h26v-14h-26z" fill="var(--@_dark)" />
+                        @if (stick.IsPartlyLit)
+                        {
+                            <path d="M0 206V64" stroke="var(--rail)" stroke-width="24" stroke-linecap="round" />
+                        }
+                        <Neon Path="@Invariant($"M0 206V{stick.LitUpTo:0}")" Color="@(IsYours ? "gold" : "soft")" Width="22" Layers="18" />
+                    </g>
+                }
+            </g>
+            <path d="M-27 420L-24 330H24L27 420Z" fill="var(--@_skin)" /><path d="M-39 292q0-18 18-18h44q18 0 18 18v30q0 22-22 22h-36q-22 0-22-22z" fill="var(--@_skin)" stroke="var(--ground)" stroke-width="5" /><path d="M-36 280q4-3 15-3h44q9 0 13 5" fill="none" stroke="var(--@_light)" stroke-width="4" stroke-linecap="round" /><path d="M-36 296h52M-36 311h52M-34 326h48" stroke="var(--@_dark)" stroke-width="4.5" stroke-linecap="round" /><path d="M20 344q18-6 18-26v-26q0-10-9-10t-9 10v18q0 10-14 12" fill="var(--@_skin)" stroke="var(--@_dark)" stroke-width="4" />
+        </g>
+    </svg>
+</div>
+
+@code {
+    private string _dark = string.Empty;
+    private string _light = string.Empty;
+    private string _skin = string.Empty;
+
+    [Parameter] [EditorRequired] public double Times { get; set; }
+
+    [Parameter] public bool IsYours { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        (_skin, _dark, _light) = IsYours ? ("gold", "bronze", "gold-hi") : ("mist", "moss", "soft");
+    }
+}

@@ -18,6 +18,18 @@ public static partial class TextFace
         });
     }
 
+    public static double RoomFor(string text)
+    {
+        return RecapWords.WithoutMarks(text).EnumerateRunes().Sum(letter => letter.Value switch
+        {
+            > '\u2e80' => 1,
+            'i' or 'l' or 'j' or 't' or 'f' or 'I' or '.' or ',' or '\'' or '!' or '|' => .3,
+            'm' or 'w' or 'M' or 'W' or '@' => .72,
+            (>= 'A' and <= 'Z') or (>= '0' and <= '9') or (>= '\u0400' and <= '\u04ff') => .55,
+            _ => .46
+        });
+    }
+
     public static string MayBreakBetweenItsParts(string name)
     {
         return BetweenTwoWordsInOne().Replace(name.Replace("_", $"_{RecapWords.LineMayEnd}"), $"$1{RecapWords.LineMayEnd}");

@@ -1,0 +1,24 @@
+<div class="afar" style="@(Wide is { } wide ? Invariant($"--w:{wide:0.##}rem") : null)" aria-hidden="true" data-copy="@PartsOf(As)" data-times="@People"></div>
+
+@code {
+    private const int WaysToStand = 5;
+
+    [Parameter] [EditorRequired] public int People { get; set; }
+
+    [Parameter] public PlayerType2026? As { get; set; }
+
+    [Parameter] public double? Wide { get; set; }
+
+    public static IEnumerable<(string Part, PlayerType2026 Type, int From)> Parts()
+    {
+        return Enumerable.Range(0, WaysToStand).Select(from => ($"c{from}", PlayerType2026.WildCard, from))
+            .Concat(SignArt.Types.Keys.Where(type => type != PlayerType2026.WildCard).Select(type => ($"c{type}", type, 0)));
+    }
+
+    private static string PartsOf(PlayerType2026? type)
+    {
+        return type is null or PlayerType2026.WildCard
+            ? string.Join(' ', Enumerable.Range(0, WaysToStand).Select(i => $"c{i * 7 % WaysToStand}"))
+            : $"c{type}";
+    }
+}

@@ -23,9 +23,11 @@ public sealed partial class MockedProofs(Func<string, Guid> chartCalled)
 
     public Proof Read(string name, JsonElement line, double? mostPeople = null)
     {
+        var record = RecordCalled(name);
+        var isFirstByName = record == typeof(AchievementProof.TechnicallyNumberOneInTheWorld);
         var values = new Queue<JsonElement>(ValuesOf(line, "name").Concat(line.GetProperty("a").EnumerateArray())
-            .Where(value => value.GetProperty("as").GetString() != "person"));
-        var constructor = RecordCalled(name).GetConstructors().Single(c => c.GetParameters().FirstOrDefault()?.ParameterType.IsSubclassOf(typeof(Proof)) != true);
+            .Where(value => value.GetProperty("as").GetString() is var kind && kind != "person" && !(kind == "place" && isFirstByName)));
+        var constructor = record.GetConstructors().Single(c => c.GetParameters().FirstOrDefault()?.ParameterType.IsSubclassOf(typeof(Proof)) != true);
         var level = 0;
         return (Proof)constructor.Invoke(constructor.GetParameters().Select(parameter => parameter switch
         {

@@ -1,0 +1,36 @@
+<RecapSheet Name="@Sheet">
+    <div class="@(_other == null ? "pg result solo" : "pg result")">
+        <div class="one">
+            <ResultRoom Of="_chart" />
+            <h2 id="t-@Sheet" data-fit="2"><Say Text="@L["Hardest pass"]" /></h2>
+            <div class="shot cut-l"><SongPicture Of="_chart" RoomForTheName="(62, 27)" /></div>
+            <Orb Of="_chart" />
+            <div class="what" data-fit="box"><p><Say Text="{0}" With="[SaidValue.InANarrowPlace(_chart)]" /></p></div>
+            <NumberArt Text="@Recap.Words.Count(Of.Score)" Skin="@NumberArt.Ink" />
+        </div>
+        @if (_other != null)
+        {
+            <div class="also">
+                <ResultRoom Of="_other" />
+                <SongPicture Of="_other" WithItsBall="true" />
+                <div class="tx" data-fit="box"><h3><Say Text="@(_other.Type == SharedKernel.Enums.ChartType.Single ? L["Singles"] : L["Doubles"])" /></h3><p><Say Text="{0}" With="[SaidValue.InANarrowPlace(_other)]" /></p></div>
+                <NumberArt Text="@Recap.Words.Count(Of.OfTheOtherType!.Score)" Skin="@NumberArt.Ink" />
+            </div>
+        }
+    </div>
+</RecapSheet>
+
+@code {
+    public const string Sheet = "sh-hard";
+
+    private Chart _chart = null!;
+    private Chart? _other;
+
+    [Parameter] [EditorRequired] public MoreDoor.HardestPass Of { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _chart = Recap.ChartOn(MixEnum.Phoenix2, Of.ChartId)!;
+        _other = Of.OfTheOtherType is { } other ? Recap.ChartOn(MixEnum.Phoenix2, other.ChartId) : null;
+    }
+}

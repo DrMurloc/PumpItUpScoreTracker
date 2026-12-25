@@ -1,0 +1,58 @@
+<RecapSheet Name="@Sheet">
+    <div class="pg n@(_songs.Count)" style="--k:@_songs.Count">
+        <h2 id="t-@Sheet" data-fit="1"><Say Text="@L["Your love life"]" /></h2>
+        @for (var i = 0; i < _songs.Count; i++)
+        {
+            var (life, song) = _songs[i];
+            var (panel, name, look, story) = StoryOf(life);
+            <div class="st @look" style="--n:@i">
+                <ArrowWithASong Of="song" Panel="panel" InARow="@(panel == PanelShapes.Middle ? Math.Min(PlaysInARow, life.Plays) : 1)" />
+                <div class="tx"><p class="k"><Say Text="@name" /></p><h3 data-fit="4"><Say Text="{0}" With="[SaidValue.InANarrowPlace(song, false)]" /></h3><p class="d"><Say Text="@story.Text" With="story.With" /></p></div>
+            </div>
+        }
+    </div>
+</RecapSheet>
+
+@code {
+    public const string Sheet = "sh-love";
+
+    private const int PlaysInARow = 5;
+    private const int DaysCounted = 13;
+
+    private IReadOnlyList<(SongInYourLife Life, Chart Song)> _songs = [];
+
+    [Parameter] [EditorRequired] public MoreDoor.YourLoveLife Of { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _songs = Of.Songs.Select(song => (Life: song, Song: Recap.ChartOn(MixEnum.Phoenix2, song.ChartOfTheSongId)))
+            .Where(song => song.Song != null).Select(song => (song.Life, song.Song!)).ToArray();
+    }
+
+    private (int Panel, string Name, string Look, Sentence Story) StoryOf(SongInYourLife song)
+    {
+        return song.Part switch
+        {
+            PartInYourLife.ItsComplicated => (PanelShapes.LowerLeft, L["It's complicated"], "is", song.Passes switch
+            {
+                0 => new Sentence(L["{0} plays, not one pass."], song.Plays),
+                1 => new Sentence(L["{0} plays, one pass."], song.Plays),
+                _ => new Sentence(L["{0} plays, {1} passes."], song.Plays, song.Passes)
+            }),
+            PartInYourLife.TheEx => (PanelShapes.LowerRight, L["The ex"], "ex", new Sentence(
+                L["{0} sessions together. Nothing since {1}."], SaidValue.Few(song.Sessions),
+                Recap.IsYours ? song.LastDay : SaidValue.MonthOf(song.LastDay))),
+            PartInYourLife.NewCrush => (PanelShapes.UpperRight, L["New crush"], "new", DaysOf(song) is var days && days > DaysCounted
+                ? new Sentence(L["{0} sessions in {1} weeks."], SaidValue.Few(song.Sessions),
+                    SaidValue.Few((int)Math.Round(days / 7d, MidpointRounding.AwayFromZero)))
+                : new Sentence(L["{0} sessions in {1} days."], SaidValue.Few(song.Sessions), SaidValue.Few(days))),
+            _ => (PanelShapes.Middle, L["The fling"], "one",
+                new Sentence(L["{0} plays in one session, then never again."], SaidValue.Few(song.Plays)))
+        };
+    }
+
+    private static int DaysOf(SongInYourLife song)
+    {
+        return song.LastDay.DayNumber - song.FirstDay.DayNumber + 1;
+    }
+}

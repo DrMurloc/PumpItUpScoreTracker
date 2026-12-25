@@ -42,11 +42,13 @@ public sealed partial class RecapCast(string folder)
         var people = PeopleSeenBy(viewer, told);
         var plays = new MockedPlays(told, ChartCalled);
         var groups = new MockedGroups(told, IdOf);
+        var doors = new MockedDoors(told, ChartCalled, IdOf, _things);
         return new SeenRecap(IdOf(Player), viewer == Self, people, new RecapDeck(Array.Empty<PlainFacts>())
         {
             Cover = CoverOf(told), Goodbye = GoodbyeOf(told), Year = YearOf(told), Type = TypeOf(told), Early = EarlyOf(told),
             Grudge = plays.Grudge(), Rise = plays.Rise(), OlderMixes = plays.OlderPumps(), CoOps = plays.CoOps(),
-            Flag = groups.Flag(), Community = groups.Community(), Card = CardOf(told)
+            Flag = groups.Flag(), Community = groups.Community(), Card = CardOf(told), More = doors.More(), InTheWorld = doors.InTheWorld(),
+            TheWholeSet = doors.TheWholeSet(), Known = doors.Known()
         })
         {
             WorkedOutOn = new DateOnly(2027, 1, 14), Shared = SharedOf(told, groups),
@@ -62,6 +64,7 @@ public sealed partial class RecapCast(string folder)
         return new RecapShared(1_146)
         {
             PlayersOnPhoenix2 = 718, PlayersOnRise = 28, Flags = groups.Flags(), Communities = groups.Communities(),
+            PlayersOfEachType = _things.HoldersOf<PlayerType2026>("type"), PlayersOfEachKind = _things.HoldersOf<KindOfYear2026>("year"),
             BadgeHolders = _things.HoldersOf<Badge2026>("badge"), AchievementHolders = _things.HoldersOf<Achievement2026>("achievement"),
             CoOpsByPlayers = coOps is { } passed && passed.TryGetProperty("all", out _) ? MockedPlays.ByPlayers(passed, "all") : new Dictionary<int, int>(),
             CoOpTitleHolders = coOps is { } facts && facts.TryGetProperty("holders", out var holders)

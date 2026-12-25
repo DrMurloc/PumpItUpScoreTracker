@@ -1,0 +1,16 @@
+@if (Of.Badge is { } badge)
+{
+    <BadgeArt Of="badge" Skin="@(Skin == SignSkin.Flat || (Skin == SignSkin.Dark && !Of.IsYours) ? SignSkin.Ink : Skin)" />
+}
+else
+{
+    <Emblem Of="Of.Sign()" Skin="Skin" IsOnACalendar="IsOnACalendar && Of.Year != null" />
+}
+
+@code {
+    [Parameter] [EditorRequired] public Thing Of { get; set; } = null!;
+
+    [Parameter] public SignSkin Skin { get; set; }
+
+    [Parameter] public bool IsOnACalendar { get; set; }
+}

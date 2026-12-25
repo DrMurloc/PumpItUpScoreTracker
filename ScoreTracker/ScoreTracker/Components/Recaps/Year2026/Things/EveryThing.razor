@@ -1,0 +1,26 @@
+@foreach (var thing in Recap.Things.MostCommonFirst)
+{
+    <ThingSheet Of="thing" WhatYouDid="@_did.GetValueOrDefault(thing.Key)" />
+}
+@foreach (var person in Recap.Known.Prepend(Recap.Player).Distinct())
+{
+    <template data-part="@PersonInARow.PartOf(Recap, person)"><PersonInARow Of="person" /></template>
+}
+@foreach (var (part, type, from) in FromAfar.Parts())
+{
+    <template data-part="@part"><Crowd Of="type" Count="1" From="from" /></template>
+}
+
+@code {
+    private IReadOnlyDictionary<string, Proof> _did = new Dictionary<string, Proof>();
+
+    protected override void OnParametersSet()
+    {
+        _did = (Recap.Deck.TheWholeSet?.WhatYouDid ?? []).Select(proof => (Thing: proof switch
+        {
+            BadgeProof badge => Recap.Things.Of(badge.Badge),
+            AchievementProof achievement => Recap.Things.Of(achievement.Achievement()),
+            _ => null
+        }, Proof: proof)).Where(told => told.Thing != null).ToDictionary(told => told.Thing!.Key, told => told.Proof);
+    }
+}

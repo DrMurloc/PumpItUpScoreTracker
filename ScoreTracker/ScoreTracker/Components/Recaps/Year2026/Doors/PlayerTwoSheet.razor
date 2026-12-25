@@ -1,0 +1,79 @@
+<RecapSheet Name="@Sheet">
+    <div class="pg">
+        <h2 id="t-@Sheet" data-fit="2"><Say Text="@L["Who's Got Player 2?"]" /></h2>
+        <p class="why"><Say Text="@L["You passed {0} co-ops on Phoenix. Phoenix 2 has {1} waiting."]" With="[Of.CoOpsOnPhoenix, Recap.Shared.CoOps()]" /></p>
+        <div class="du">
+            <svg class="gh" viewBox="0 0 63.2 64" aria-hidden="true"><g transform="translate(63 1) scale(-1 1)" fill="none" stroke="var(--sage)" stroke-width="1.05" stroke-dasharray="2.9 2.3" stroke-linecap="round"><path d="@Body" /><circle cx="14.8" cy="12.4" r="7.8" /></g></svg>
+            <div class="me">
+                <svg viewBox="0 0 63.2 64" aria-hidden="true"><g transform="translate(0 1)"><path d="@Body" fill="var(--pit)" stroke="var(--pit)" stroke-width="4" stroke-linejoin="round" /><path d="@Body" fill="url(#rc-e-gold)" filter="url(#rc-bevel-gold)" /><circle cx="14.8" cy="12.4" r="9.4" fill="var(--pit)" /><circle cx="14.8" cy="12.4" r="8.4" fill="var(--gold)" /></g></svg>
+                <Face Of="Recap.Player" />
+            </div>
+        </div>
+        @if (_ask.Count > 0)
+        {
+            <div class="ask">
+                <h3><Say Text="@L["Ask them"]" /></h3>
+                @foreach (var (person, why) in _ask)
+                {
+                    <PersonDoor Of="person"><Face Of="person" /><span><b><PersonName Of="person" /></b><small><Say Text="@L.NameOf(why, person).Text" /></small></span></PersonDoor>
+                }
+            </div>
+        }
+        <ul>
+            @foreach (var (people, coOps) in Recap.Shared.CoOpsByPlayers.OrderBy(size => size.Key))
+            {
+                var passed = Of.PassedOnPhoenix2ByPlayers.GetValueOrDefault(people);
+                <li>
+                    <svg viewBox="0 0 @(people * 30 - 4) 34" aria-hidden="true">
+                        @for (var i = 0; i < people; i++)
+                        {
+                            <g transform="translate(@(i * 30) 0)" fill="@(i == 0 ? "var(--gold)" : "none")" stroke="@(i == 0 ? null : "var(--sage)")" stroke-width="@(i == 0 ? null : "2.2")" stroke-dasharray="@(i == 0 ? null : "4 2.6")"><circle cx="13" cy="8" r="6.5" /><path d="M2.5 32V27Q2.5 18 10 18H16Q23.5 18 23.5 27V32Z" /></g>
+                        }
+                    </svg>
+                    <i>×@people</i>
+                    @if (_hasPassedSome)
+                    {
+                        <span class="@(passed > 0 ? "on" : null)"><Say Text="@L["Recap: {0} of {1}"]" With="[Math.Min(passed, coOps), coOps]" /></span>
+                    }
+                    else
+                    {
+                        <b>@Recap.Words.Count(coOps)</b>
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+</RecapSheet>
+
+@code {
+    public const string Sheet = "sh-coops";
+
+    private const int PeopleToAsk = 4;
+
+    private const string Body =
+        "M7.35 24.7Q8.2 23 11.19 22.82L15.4 22.57Q16.6 22.5 17.25 23.35L17.25 23.35Q17.9 24.2 18.42 23.12L23.96 11.56Q25 9.4 27.2 10.36" +
+        "L28.5 10.94Q30.7 11.9 29.61 14.04L23.11 26.82Q22.2 28.6 22.27 30.6L22.53 38.4Q22.6 40.4 23.13 42.33L27.57 58.37Q28.1 60.3 26.17 60.82" +
+        "L23.03 61.68Q21.1 62.2 20.58 60.27L16.71 45.97Q16.5 45.2 16.3 45.98L12.69 60.16Q12.2 62.1 10.24 61.7L6.86 61Q4.9 60.6 5.32 58.65" +
+        "L8.68 43.15Q9.1 41.2 8.99 39.2L8.78 35.2Q8.75 34.6 8.52 35.15L6.76 39.28Q5.9 41.3 3.92 40.35L2.88 39.85Q.9 38.9 1.8 36.89L5.27 29.14" +
+        "Q6.5 26.4 7.35 24.7Z";
+
+    private IReadOnlyList<(RecapPerson Person, Thing Why)> _ask = [];
+    private bool _hasPassedSome;
+
+    [Parameter] [EditorRequired] public MoreDoor.WhosGotPlayer2 Of { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        var things = Recap.Things;
+        Thing[] company =
+        [
+            things.Of(Badge2026.EverybodysPlayerTwo), things.Of(Achievement2026.FriendshipIsMagic), things.Of(Achievement2026.ClearlyHasFriends),
+            things.Of(Badge2026.WhosGotPlayer2), things.Of(Badge2026.JoinedAtTheBar), things.Of(PlayerType2026.PartyPlayer), things.Of(Achievement2026.PerfectCouple)
+        ];
+        _hasPassedSome = Of.PassedOnPhoenix2ByPlayers.Values.Any(passed => passed > 0);
+        _ask = Recap.Known.Where(person => person != Recap.Player)
+            .Select(person => (Person: person, Why: company.Where(thing => Recap.SummaryOf(person.Id) is { } summary && thing.IsHeldBy(summary)).ToArray()))
+            .Where(person => person.Why.Length > 0).OrderByDescending(person => person.Why.Length).Take(PeopleToAsk)
+            .Select(person => (person.Person, person.Why[0])).ToArray();
+    }
+}

@@ -1,13 +1,17 @@
-<Emblem Of="@(Of.Type is { } type ? SignArt.Types[type] : SignArt.KindsOfYear[Of.Year!.Value])" Skin="@(Of.IsYoursToo ? SignSkin.Gold : SignSkin.Ink)" />
-<b><Say Text="@(Of.Type is { } called ? L.NameOf(called) : L.NameOf(Of.Year!.Value))" /></b>
-<span>
-    <Say Text="@(Of.Type is { } does ? L.MeaningOf(does) : L.MeaningOf(Of.Year!.Value))" />
-    @if (Of.IsYoursToo)
-    {
-        @(" ")<i><Say Text="@L["You too."]" /></i>
-    }
-</span>
+<ThingDoor Of="Of" Class="@(Of.IsYours ? "thing too" : "thing")">
+    <ThingArt Of="Of" Skin="@(Of.IsYours ? SignSkin.Gold : SignSkin.Ink)" />
+    <b><Say Text="@L.NameOf(Of, Recap.Player).Text" /></b>
+    <span>
+        <Say Text="@L.MeaningOf(Of)" />
+        @if (Of.IsYours && !IsOnYourOwnPage)
+        {
+            @(" ")<i><Say Text="@L["You too."]" /></i>
+        }
+    </span>
+</ThingDoor>
 
 @code {
-    [Parameter] [EditorRequired] public KindOfPlayer Of { get; set; } = null!;
+    [Parameter] [EditorRequired] public Thing Of { get; set; } = null!;
+
+    [Parameter] public bool IsOnYourOwnPage { get; set; }
 }

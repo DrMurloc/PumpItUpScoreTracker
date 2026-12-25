@@ -148,9 +148,30 @@ public abstract class RecapTestBase : ComponentTestBase
             .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
     }
 
+    protected static string PartByPart(IElement element)
+    {
+        return string.Join(' ', element.Children.Select(Words).Where(words => words.Length > 0));
+    }
+
     protected static IElement Behind(IRenderedComponent<Deck> deck, string sheet)
     {
         return ((IHtmlTemplateElement)deck.Find($"template[data-behind={sheet}]")).Content.QuerySelector("dialog")!;
+    }
+
+    protected static IElement OpenedAsTheScriptDoes(IRenderedComponent<Deck> deck, string sheet)
+    {
+        var page = Behind(deck, sheet);
+        foreach (var place in page.QuerySelectorAll("[data-copy]").ToArray())
+        {
+            var own = place.ChildNodes.ToArray();
+            var parts = place.GetAttribute("data-copy")!.Split(' ')
+                .Select(part => ((IHtmlTemplateElement)deck.Find($"template[data-part=\"{part}\"]")).Content).ToArray();
+            for (var i = 0; i < int.Parse(place.GetAttribute("data-times") ?? $"{parts.Length}"); i++)
+                place.Append(parts[i % parts.Length].Clone());
+            place.QuerySelector("[data-own]")?.Append(own);
+        }
+
+        return page;
     }
 
     protected static IEnumerable<string> LabelsIn(IElement place)

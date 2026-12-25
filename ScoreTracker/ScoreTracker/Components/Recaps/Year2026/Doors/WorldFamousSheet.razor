@@ -1,0 +1,182 @@
+@if (_places is [var (best, bestOn), ..])
+{
+    <RecapSheet Name="@Sheet">
+        <div class="@($"pg{(_others > 0 ? " tied" : null)}{(HasARest ? null : " solo")}")">
+            <div class="top">
+                <h2 id="t-@Sheet" data-fit="1"><Say Text="@L["World Famous"]" /></h2>
+                <p class="said" data-fit="box"><Say Text="@L["{0} in the world on {1}."]" With="[SaidValue.Place(best), bestOn]" /></p>
+                <SongPicture Of="bestOn" WithItsBall="true" />
+                <div class="globe">
+                    <div class="sea">
+                        <svg class="lights" viewBox="0 0 750 360" aria-hidden="true">
+                            @foreach (var (light, i) in NightSky.Lights(Of.Boards, Of.BoardsStillThere, HasARest ? 352 : 235).Select((light, i) => (light, i)))
+                            {
+                                <g style="--n:@i">
+                                    @if (light.Dark != null)
+                                    {
+                                        <path d="@light.Dark" stroke="color-mix(in srgb,var(--sky) 30%,var(--sea))" stroke-width="@Invariant($"{light.Size * 1.8:0.#}")" />
+                                    }
+                                    @if (light.Lit != null)
+                                    {
+                                        <path d="@light.Lit" stroke="var(--gold)" stroke-opacity=".2" stroke-width="@Invariant($"{light.Size * 5.4:0.#}")" /><path d="@light.Lit" stroke="var(--gold-hi)" stroke-width="@Invariant($"{light.Size * 2:0.#}")" />
+                                    }
+                                </g>
+                            }
+                        </svg>
+                        @for (var i = _inFull - 1; i >= 0; i--)
+                        {
+                            var person = i < _seen.Count ? _seen[i] : null;
+                            if (person == null)
+                            {
+                                <span class="up far" style="@SpotOf(i)"><Figure As="Poses.Cheering" /></span>
+                            }
+                            else if (NamedWhereTheyStand)
+                            {
+                                <PersonDoor Of="person" Class="up" Style="@SpotOf(i)"><Figure As="Poses.Cheering" Of="person" /><b data-fit="@LinesOf(person)"><PersonName Of="person" /></b></PersonDoor>
+                            }
+                            else
+                            {
+                                <span class="up" style="@SpotOf(i)"><Figure As="Poses.Cheering" Of="person" /></span>
+                            }
+                        }
+                        <div class="up you"><Figure As="Poses.Cheering" Of="Recap.Player" Class="me" /></div>
+                        @if (_others > _inFull)
+                        {
+                            var (line, rows) = NightSky.Crowd(_others - _inFull);
+                            <svg class="crowd" viewBox="0 0 750 360" aria-hidden="true">
+                                @foreach (var (row, i) in rows.Select((row, i) => (row, i)))
+                                {
+                                    <g style="--n:@i"><g stroke="var(--night)"><path d="@row.Bodies" stroke-width="@Invariant($"{line * 2.6:0.#}")" /><path d="@row.Heads" stroke-width="@Invariant($"{line * 4.4:0.#}")" /></g><g stroke="color-mix(in srgb,var(--ink) @(row.Bright)%,var(--sea))"><path d="@row.Bodies" stroke-width="@Invariant($"{line:0.#}")" /><path d="@row.Heads" stroke-width="@Invariant($"{line * 2.7:0.#}")" /></g></g>
+                                }
+                            </svg>
+                        }
+                    </div>
+                </div>
+                <div class="foot">
+                    @foreach (var sentences in _foot)
+                    {
+                        <p><Say Sentences="sentences" /></p>
+                    }
+                </div>
+            </div>
+            @if (HasARest)
+            {
+                <div class="@(_listed.Count > ManyInAList ? "rest many" : "rest")">
+                    @if (_listed.Count > 0)
+                    {
+                        <section class="with">
+                            <h3><Say Text="@L["Up there with you"]" /></h3>
+                            <ul>
+                                @foreach (var person in _listed)
+                                {
+                                    <li><PersonDoor Of="person"><Face Of="person" /><b data-fit="@LinesOf(person)"><PersonName Of="person" /></b></PersonDoor></li>
+                                }
+                                @if (_others > _listed.Count)
+                                {
+                                    <li class="and"><Say Text="@L["and {0} more"]" With="[_others - _listed.Count]" /></li>
+                                }
+                            </ul>
+                        </section>
+                    }
+                    @if (_nextBest.Count > 0)
+                    {
+                        <section>
+                            <h3><Say Text="@L["Your next best"]" /></h3>
+                            <ul class="ls">
+                                @foreach (var (place, chart) in _nextBest)
+                                {
+                                    <Track Of="chart" WithItsBall="true" Number="@L.RankOf(place, RankedAmong.Players)" />
+                                }
+                            </ul>
+                        </section>
+                    }
+                </div>
+            }
+        </div>
+    </RecapSheet>
+}
+
+@code {
+    public const string Sheet = "sh-world";
+
+    private const int DrawnInFull = 8;
+    private const int ManyInAList = 6;
+    private const int NextBestBesideAList = 4;
+    private const int LettersOnALine = 14;
+
+    private IReadOnlyList<IReadOnlyList<Sentence>> _foot = [];
+    private int _inFull;
+    private IReadOnlyList<RecapPerson> _listed = [];
+    private IReadOnlyList<(int Place, Chart Chart)> _nextBest = [];
+    private int _others;
+    private IReadOnlyList<(int Place, Chart Chart)> _places = [];
+    private IReadOnlyList<RecapPerson> _seen = [];
+
+    [Parameter] [EditorRequired] public InTheWorld Of { get; set; } = null!;
+
+    private bool HasARest => _nextBest.Count + _listed.Count > 0;
+
+    private bool NamedWhereTheyStand => _others <= DrawnInFull && _seen.Count < 3;
+
+    protected override void OnParametersSet()
+    {
+        var places = Of.Places.Select(place => (place.Place, Chart: Recap.ChartOn(MixEnum.Phoenix2, place.ChartId))).ToArray();
+        _places = places is [(_, not null), ..]
+            ? places.Where(place => place.Chart != null).Select(place => (place.Place, place.Chart!)).ToArray()
+            : [];
+        _others = Of.OthersInFirst ?? 0;
+        _seen = _others > 0 ? Of.InFirstToo.Select(Recap.PersonOf).OfType<RecapPerson>().Take(_others).ToArray() : [];
+        _inFull = _others <= DrawnInFull ? _others : Math.Min(DrawnInFull, _seen.Count);
+        _listed = NamedWhereTheyStand ? [] : _seen;
+        _nextBest = _places.Skip(1).Take(_listed.Count > 0 ? NextBestBesideAList : int.MaxValue).ToArray();
+        _foot = Foot().ToArray();
+    }
+
+    private IEnumerable<IReadOnlyList<Sentence>> Foot()
+    {
+        if (Of.OthersInFirst != null)
+            yield return
+            [
+                _others switch
+                {
+                    0 => new Sentence(L["That place is all yours."]),
+                    1 => new Sentence(L["You share that place with one other player."]),
+                    _ => new Sentence(L["You share that place with {0} others."], SaidValue.Few(_others))
+                }
+            ];
+
+        var still = new Sentence(Of.BoardsStillThere == 1 ? L["*One still has it.*"] : L["*{0} still have it.*"], SaidValue.Few(Of.BoardsStillThere));
+        if (Of.Boards > Of.BoardsStillThere)
+        {
+            var went = new Sentence(L["Your name went up on {0} of the world's boards."], SaidValue.Few(Of.Boards));
+            if (Of.OthersInFirst != null && Of.BoardsStillThere > 0)
+            {
+                yield return [went, still];
+                yield break;
+            }
+
+            yield return [went];
+            if (Of.BoardsStillThere > 0) yield return [still];
+        }
+        else if (Of.BoardsStillThere > 0)
+        {
+            yield return
+            [
+                Of.BoardsStillThere == 1
+                    ? new Sentence(L["One of the world's boards carries your name."])
+                    : new Sentence(L["{0} of the world's boards carry your name."], SaidValue.Few(Of.BoardsStillThere))
+            ];
+        }
+    }
+
+    private string SpotOf(int i)
+    {
+        var x = (i % 2 == 1 ? -1 : 1) * (13.4 + (_inFull > 6 ? 8.8 : 11) * (i / 2));
+        return Invariant($"--x:{x:0.#};--y:{NightSky.GroundAt(x * 7.5) / 7.5:0.#};--t:{Math.Asin(x * 7.5 / NightSky.Radius) * 180 / Math.PI * .7:0.#};--n:{i + 1}");
+    }
+
+    private static int LinesOf(RecapPerson person)
+    {
+        return person.Name.EnumerateRunes().Count() > LettersOnALine ? 2 : 1;
+    }
+}

@@ -1,0 +1,61 @@
+<RecapSheet Name="@Sheet">
+    <div class="pg">
+        <h2 id="t-@Sheet" data-fit="1"><Say Text="@L["You vs. the old you"]" /></h2>
+        <div class="two" style="--at:@Invariant($"{Of.WonByTheOldYou * 100d / Math.Max(1, Of.WonByTheOldYou + Of.WonByTheNewYou):0.0}")%">
+            <i class="ed"></i><i class="nw"></i>
+            <div class="p o"><Face Of="Recap.Player" /><span><Say Text="@L["Old you"]" /></span><b class="tt" data-fit="1"><Say Text="{0}" With="[Of.WonByTheOldYou]" /></b></div>
+            <div class="p n"><Face Of="Recap.Player" /><span><Say Text="@L["New you"]" /></span><b class="tt" data-fit="1"><Say Text="{0}" With="[Of.WonByTheNewYou]" /></b></div>
+            <p class="tag"><Say Text="@L["On the same {0} charts"]" With="[Of.Charts]" /></p>
+        </div>
+        @if (_best is [var (chart, then, now), ..])
+        {
+            <div class="hero">
+                <SongPicture Of="chart" WithItsBall="true" />
+                <div>
+                    <p><Say Text="@L["{0}: {1} then, {2} now."]" With="[chart, then, now]" /></p>
+                    <p class="tt" data-fit="2"><Say Text="@(now > then ? L["You beat it by {0}."] : L["The closest: {0} to go."])" With="[Math.Abs(now - then)]" /></p>
+                </div>
+            </div>
+        }
+        <div class="ls">
+            @if (_standing.Count > 0)
+            {
+                <section><h3><Say Text="@L["Still standing"]" /></h3><ul>@Rows(_standing)</ul></section>
+            }
+            @if (_alsoBeaten.Count > 0)
+            {
+                <section class="won"><h3><Say Text="@L["Also beaten"]" /></h3><ul>@Rows(_alsoBeaten)</ul></section>
+            }
+        </div>
+    </div>
+</RecapSheet>
+
+@code {
+    public const string Sheet = "sh-old";
+
+    private IReadOnlyList<(Chart Chart, int Then, int Now)> _alsoBeaten = [];
+    private IReadOnlyList<(Chart Chart, int Then, int Now)> _best = [];
+    private IReadOnlyList<(Chart Chart, int Then, int Now)> _standing = [];
+
+    [Parameter] [EditorRequired] public MoreDoor.YouVersusTheOldYou Of { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _best = Scored(Of.BeatenByTheMost);
+        _alsoBeaten = _best.Skip(1).Where(chart => chart.Now > chart.Then).ToArray();
+        _standing = Scored(Of.StillStanding);
+    }
+
+    private IReadOnlyList<(Chart Chart, int Then, int Now)> Scored(IReadOnlyList<ThenAndNow> charts)
+    {
+        return Recap.StillThere(charts).Select(chart => (chart.Chart, chart.Then ?? 0, chart.Now ?? 0)).ToArray();
+    }
+
+    private RenderFragment Rows(IReadOnlyList<(Chart Chart, int Then, int Now)> charts) => __builder =>
+    {
+        foreach (var (chart, then, now) in charts)
+        {
+            <Track Of="chart" WithItsBall="true" Number="@($"{(now > then ? '+' : '−')}{Recap.Words.Count(Math.Abs(now - then))}")" />
+        }
+    };
+}

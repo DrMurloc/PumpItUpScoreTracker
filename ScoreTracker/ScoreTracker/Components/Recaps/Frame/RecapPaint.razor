@@ -9,7 +9,13 @@
                 <stop offset="1" stop-color="var(--@(skin)4)" />
             </linearGradient>
         }
-        <path id="rc-hollow" d="M15 1H105L118.5 35L105 69H15L1.5 35Z" fill="var(--pit)" stroke="var(--pit)" stroke-width="3" stroke-linejoin="round" />
+        <linearGradient id="rc-pg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--sky-hi)" />
+            <stop offset="0.5" stop-color="var(--sky)" />
+            <stop offset="0.5" stop-color="var(--sky-lo)" />
+            <stop offset="1" stop-color="var(--sky)" />
+        </linearGradient>
+        <path id="rc-hollow" d="M15 1H105L118.5 35L105 69H15L1.5 35Z" fill="none" stroke="var(--pit)" stroke-width="3" stroke-linejoin="round" />
         @foreach (var (skin, metal, light, dim, shade) in new[] { ("gold", "rim", "cream", "1", "bronze"), ("ink", "iron", "ink", ".55", "line") })
         {
             <linearGradient id="rc-@metal" x1="0" y1="0" x2="0" y2="1">
@@ -24,7 +30,6 @@
                 <path d="M105 68.4H15L2 35" fill="none" stroke="var(--@shade)" stroke-width="1.3" />
             </g>
         }
-        <clipPath id="rc-hex"><path d="M19 7H101L112 35L101 63H19L8 35Z" /></clipPath>
         @foreach (var digit in MachineDigits.All)
         {
             <path id="@digit.Id" fill-rule="evenodd" d="@digit.Path" />

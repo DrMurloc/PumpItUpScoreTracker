@@ -35,8 +35,8 @@
                 {
                     var players = Slide.Players.GetValueOrDefault(type);
                     <li class="@(type == Slide.Type ? "me" : null)" style="--v:@Bars.Long(players, _most)">
-                        <span class="row"><Emblem Of="SignArt.Types[type]" Skin="SignSkin.Flat" /><span><b><Say
-                            Text="@L.NameOf(type)" /><small>@players</small></b><span><Say Text="@L.MeaningOf(type)" /></span></span></span>
+                        <ThingDoor Of="Recap.Things.Of(type)" Class="row"><Emblem Of="SignArt.Types[type]" Skin="SignSkin.Flat" /><span><b><Say
+                            Text="@L.NameOf(type)" /><small>@players</small></b><span><Say Text="@L.MeaningOf(type)" /></span></span></ThingDoor>
                     </li>
                 }
             </ol>

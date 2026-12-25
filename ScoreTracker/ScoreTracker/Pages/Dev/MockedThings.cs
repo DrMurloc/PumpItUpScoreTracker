@@ -24,6 +24,11 @@ public sealed class MockedThings
             .ToDictionary(thing => MockedDeck.Named<T>(thing.Name), thing => thing.Holders);
     }
 
+    public string NameOf(string id)
+    {
+        return _things[id].Name.Replace("{Name}", "{0}");
+    }
+
     public RecapSummary SummaryOf(JsonElement person, Func<string, Guid> chartCalled)
     {
         var held = person.TryGetProperty("has", out var has)

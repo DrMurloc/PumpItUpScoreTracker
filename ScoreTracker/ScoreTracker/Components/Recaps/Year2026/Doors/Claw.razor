@@ -1,0 +1,86 @@
+<button class="cl" data-again aria-label="@L["Try again"]">
+    <svg class="rail" viewBox="0 0 340 432" aria-hidden="true"><path d="M-900 2H1300V16H-900Z" fill="var(--steel)" stroke="var(--pit)" stroke-width="4" /><path d="M-900 4.5H1300" stroke="var(--mist)" stroke-opacity=".7" stroke-width="2.5" />@Part("M12 -10H32V28H12Z", "mist")</svg>
+    <span class="ride">
+        <span class="hang">
+            <i class="gl"></i>
+            <svg viewBox="0 0 340 432" aria-hidden="true">
+                @Part("M160 20H180V40H160Z", "mist")
+                @Part("M160 180H180L177 226Q170 240 163 226Z", "steel")
+                <g transform="rotate(-18 221 262)">
+                    <g class="slip">
+                        <rect x="84" y="285" width="172" height="112" rx="20" fill="var(--pit)" stroke="var(--pit)" stroke-width="16" />
+                        @foreach (var x in new[] { 119, 221 })
+                        {
+                            @foreach (var (color, width) in Ring)
+                            {
+                                <ellipse cx="@x" cy="272" rx="11" ry="16" fill="none" stroke="var(--@color)" stroke-width="@width" />
+                            }
+                        }
+                        <rect x="84" y="285" width="172" height="112" rx="20" fill="var(--night)" stroke="url(#rc-pg)" stroke-width="7" />
+                        <g text-anchor="middle" style="font:italic 900 @Invariant($"{_size:0.0}")px var(--T);font-stretch:75%">@((MarkupString)_prize)</g>
+                    </g>
+                </g>
+                @Part("M122 166H218L204 190H136Z", "mist")
+                @Arm
+                <g transform="translate(340 0) scale(-1 1)">@Arm</g>
+                <g transform="rotate(-18 221 262)">
+                    <g class="slip">
+                        @foreach (var (color, width) in Ring)
+                        {
+                            <path d="M220 256A11 16 0 0 0 210.1 274" fill="none" stroke="var(--@color)" stroke-width="@width" />
+                        }
+                    </g>
+                </g>
+                <circle cx="190" cy="179" r="5" fill="var(--moss)" /><circle cx="150" cy="179" r="5" fill="var(--moss)" />
+            </svg>
+            <span class="scr"><SongPicture Of="Of" WithItsBall="true" /></span>
+        </span>
+        <svg class="tro" viewBox="0 0 340 432" aria-hidden="true">@Part("M136 -6H204Q210 -6 210 0V18Q210 24 204 24H136Q130 24 130 18V0Q130 -6 136 -6Z", "soft")<path d="M137 -2.5H203" stroke="var(--white)" stroke-width="3" stroke-linecap="round" /><circle cx="150" cy="10" r="7" fill="var(--moss)" stroke="var(--pit)" stroke-width="3" /><circle cx="190" cy="10" r="7" fill="var(--moss)" stroke="var(--pit)" stroke-width="3" /></svg>
+    </span>
+</button>
+
+@code {
+    private const int PrizeIsWide = 146;
+    private const int MiddleOfThePrize = 341;
+    private const double LineHeight = .88;
+
+    private static readonly (string Color, string Width)[] Ring = [("pit", "10.5"), ("sky-hi", "5")];
+
+    private string _prize = string.Empty;
+    private double _size;
+
+    [Parameter] [EditorRequired] public Chart Of { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        var lines = TitleFace.InOneLineOrTwo(RecapWords.Typeset(L["Perfect Game"]), SizeOf, 1);
+        _size = SizeOf(lines);
+        _prize = string.Concat(lines.Select((line, i) => LineOfThePrize(line, i - (lines.Count - 1) / 2d)));
+    }
+
+    private static double SizeOf(IReadOnlyList<string> lines)
+    {
+        return Math.Min(lines.Count > 1 ? 50 : 60, PrizeIsWide / (lines.Max(TitleFace.WidthOf) / 100));
+    }
+
+    private string LineOfThePrize(string line, double fromTheMiddle)
+    {
+        var fitted = TitleFace.IsInSquareLetters(line)
+            ? Invariant($"textLength=\"{TitleFace.WidthOf(line) / 100 * _size:0.0}\" lengthAdjust=\"spacingAndGlyphs\" ")
+            : string.Empty;
+        return Invariant($"<text {fitted}x=\"168\" y=\"{MiddleOfThePrize + _size * .34 + fromTheMiddle * _size * LineHeight:0.0}\" fill=\"url(#rc-pg)\">")
+            + $"{System.Net.WebUtility.HtmlEncode(RecapWords.WithoutMarks(line))}</text>";
+    }
+
+    private static RenderFragment Part(string shape, string color, string width = "4") => __builder =>
+    {
+        <path d="@shape" fill="var(--@color)" stroke="var(--pit)" stroke-width="@width" stroke-linejoin="round" />
+    };
+
+    private static RenderFragment Arm => __builder =>
+    {
+        @Part("M190 172L254 208Q271 218 262 234L236 268Q227 279 216 271L200 260L208 249L221 256L243 229Q247 223 241 219L182 188Z", "soft", "5")
+        <path d="M193 178L251 211Q264 219 257 230" fill="none" stroke="var(--white)" stroke-opacity=".8" stroke-width="3" stroke-linecap="round" />
+        <path d="M262 234L236 268Q227 279 216 271" fill="none" stroke="var(--sage)" stroke-width="3" stroke-linecap="round" transform="translate(-3 -3)" />
+    };
+}

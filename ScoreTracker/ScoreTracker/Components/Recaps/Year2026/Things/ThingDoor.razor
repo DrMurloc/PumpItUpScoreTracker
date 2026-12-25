@@ -1,0 +1,16 @@
+<button class="@Class" data-sheet="@AddressOf(Of)">@ChildContent</button>
+
+@code {
+    public const string Sheet = "sh-thing";
+
+    [Parameter] [EditorRequired] public Thing Of { get; set; } = null!;
+
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    public static string AddressOf(Thing thing)
+    {
+        return RecapSheet.AddressOf(Sheet, thing.Key);
+    }
+}

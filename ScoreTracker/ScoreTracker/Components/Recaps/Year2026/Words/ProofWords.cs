@@ -195,6 +195,20 @@ public static class ProofWords
                 One(L["Passed the Canon D co-op."]),
             AchievementProof.TheFullReportCard =>
                 One(L["Passed with every grade, F to SSS+."]),
+            AchievementProof.AndStayDown p =>
+                OnPhoenix2(recap, p.ChartId, chart => p.Fails == 1
+                    ? One(L["{0}: {1}"], chart, new Sentence(L["Passed after {0} fail."], p.Fails))
+                    : One(L["{0}, after {1} fails."], chart, Few(p.Fails))),
+            AchievementProof.ACoolMillion p =>
+                OnPhoenix2(recap, p.ChartId, chart => One(L["A Perfect Game on {0}."], chart)),
+            AchievementProof.AnyDayNow p =>
+                OnPhoenix2(recap, p.ChartId, chart => One(L["{0}: {1} plays, best {2}."], chart, p.Plays, p.Best)),
+            AchievementProof.ClearlyHasFriends p =>
+                One(L["{0} of the {1} two-player co-ops, passed."], p.CoOps, p.OfCoOps),
+            AchievementProof.FriendshipIsMagic p =>
+                One(L["{0} of the {1} two-player co-ops, passed."], p.CoOps, p.OfCoOps),
+            AchievementProof.TechnicallyNumberOneInTheWorld p =>
+                OnPhoenix2(recap, p.ChartId, chart => One(L["{0} in the world on {1}."], Place(1), chart)),
             _ => throw new ArgumentOutOfRangeException(nameof(proof), proof, null)
         };
     }

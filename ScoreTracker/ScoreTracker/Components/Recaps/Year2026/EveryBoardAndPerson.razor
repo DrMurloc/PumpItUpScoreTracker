@@ -6,7 +6,7 @@
 {
     <PersonSheet Of="page" />
 }
-@foreach (var kind in _pages.SelectMany(page => page.Kinds).Distinct())
+@foreach (var kind in _pages.Where(page => !page.IsThePlayer).SelectMany(page => page.Kinds).Distinct())
 {
     <template data-part="@kind.Key"><KindTile Of="kind" /></template>
 }
@@ -17,6 +17,7 @@
 @if (_pages.Count > 0)
 {
     <template data-part="@PersonSheet.You"><Figure As="Poses.Of(Recap.SummaryOf(Recap.Player.Id)?.Type)" Of="Recap.Player" Class="me you" /></template>
+    <EveryThing />
 }
 
 @code {
@@ -26,7 +27,8 @@
     protected override void OnParametersSet()
     {
         _kinds = new BoardsOfTheYear(Recap, L).Kinds();
-        _pages = Recap.EverybodySeen.Where(person => person != Recap.Player)
-            .Select(person => new PersonsPage(Recap, person)).ToArray();
+        _pages = Recap.HasPagesOfTheThings
+            ? Recap.EverybodySeen.Prepend(Recap.Player).Distinct().Select(person => new PersonsPage(Recap, person)).ToArray()
+            : [];
     }
 }

@@ -1,0 +1,53 @@
+<RecapSheet Name="@Sheet">
+    <div class="pg">
+        <h2 id="t-@Sheet" data-fit="2"><Say Text="@L["Owes You One"]" /></h2>
+        <SongPicture Of="_chart" WithItsBall="true" />
+        <div class="w">
+            <p>@RecapWords.NameOf(_chart)</p>
+            @if (Of.Score is { } score)
+            {
+                <NumberArt Text="@Recap.Words.Count(score)" />
+            }
+        </div>
+        @Field(2.14, "sq")
+        @Field(1.62, "up")
+        @Field(5.3, "wd")
+    </div>
+</RecapSheet>
+
+@code {
+    public const string Sheet = "sh-owes";
+
+    private const double BetweenWords = .14;
+
+    private Chart _chart = null!;
+
+    [Parameter] [EditorRequired] public MoreDoor.OwesYouOne Of { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _chart = Recap.ChartOn(MixEnum.Phoenix2, Of.ChartId)!;
+    }
+
+    private RenderFragment Field(double timesAsWideAsHigh, string screen) => __builder =>
+    {
+        var inARow = (int)Math.Round(Math.Sqrt(Of.Notes * timesAsWideAsHigh), MidpointRounding.AwayFromZero);
+        var rows = (int)Math.Ceiling((double)Of.Notes / inARow);
+        var (x, y) = ((int)Math.Round(inARow * .64, MidpointRounding.AwayFromZero), (int)Math.Round(rows * .42, MidpointRounding.AwayFromZero));
+        var said = Recap.Words.Plain(L["One Miss"]);
+        <div class="f @screen" style="--c:@inARow;--r:@rows;--x:@Invariant($"{(x + .5) / inARow * 100:0.00}")%;--y:@Invariant($"{(y + .5) / rows * 100:0.00}")%">
+            <svg viewBox="0 0 @inARow @rows" aria-hidden="true"><path d="@string.Concat(Enumerable.Range(0, rows).Select(row => Lights(row, row < rows - 1 ? inARow : Of.Notes - inARow * (rows - 1), row == y ? x : null)))" /></svg>
+            <p class="n"><Say Text="@L["{0} notes"]" With="[Of.Notes]" /></p>
+            <i></i>
+            <p class="m" style="--w:@Invariant($"{TitleFace.WidthOf(said.Split([' ', '\u00a0']), BetweenWords) * 1.03:0.00}")"><Say Text="@L["One Miss"]" /></p>
+        </div>
+    };
+
+    private static string Lights(int row, int count, int? theOneThatIsOut)
+    {
+        var end = Invariant($"{count - .495:0.###}");
+        return theOneThatIsOut is { } x
+            ? Invariant($"M.5 {row + .5}H{x - .495:0.###}M{x + 1.5} {row + .5}H{end}")
+            : Invariant($"M.5 {row + .5}H{end}");
+    }
+}

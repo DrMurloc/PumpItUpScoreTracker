@@ -1,0 +1,53 @@
+@foreach (var door in Doors)
+{
+    switch (door.Behind)
+    {
+        case MoreDoor.HardestPass hardest:
+            <HardestPassSheet Of="hardest" />
+            break;
+        case MoreDoor.StuckInYourFeet stuck:
+            <StuckInYourFeetSheet Of="stuck" />
+            break;
+        case MoreDoor.BlameAndThankThesePeople people:
+            <BlameAndThankSheet Of="people" />
+            break;
+        case MoreDoor.YourLoveLife life:
+            <LoveLifeSheet Of="life" />
+            break;
+        case MoreDoor.YouVersusTheOldYou old:
+            <OldYouSheet Of="old" />
+            break;
+        case MoreDoor.DancePartner partner:
+            <DancePartnerSheet Of="partner" />
+            break;
+        case MoreDoor.WhereTheTimeWent time:
+            <WhereTheTimeWentSheet Of="time" />
+            break;
+        case MoreDoor.WhatYouPulledOff rarest:
+            <WhatYouPulledOffSheet Of="rarest" />
+            break;
+        case MoreDoor.MoreThanMost artist:
+            <MoreThanMostSheet Of="artist" />
+            break;
+        case MoreDoor.OwesYouOne owes:
+            <OwesYouOneSheet Of="owes" />
+            break;
+        case MoreDoor.ThirdCabinetsTheCharm third:
+            <ThirdCabinetSheet Of="third" />
+            break;
+        case MoreDoor.WhosGotPlayer2 coOps:
+            <PlayerTwoSheet Of="coOps" />
+            break;
+        case MoreDoor.AnyDayNow almost:
+            <AnyDayNowSheet Of="almost" />
+            break;
+    }
+}
+@if (Recap.Deck.InTheWorld is { } world)
+{
+    <WorldFamousSheet Of="world" />
+}
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<DoorOnTheWall> Doors { get; set; } = null!;
+}
