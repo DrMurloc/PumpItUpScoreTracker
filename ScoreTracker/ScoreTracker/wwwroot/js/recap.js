@@ -14,7 +14,7 @@ const whenIdle = window.requestIdleCallback ?? (run => setTimeout(run, 50));
 const nextFrame = () => new Promise(done => requestAnimationFrame(done));
 const openSheets = () => [...document.querySelectorAll('dialog[open]')];
 const wantedSheets = () => history.state?.sheets ?? [];
-const templateOf = address => document.querySelector(`template[data-behind="${address.split('#')[0]}"]`);
+const waiting = address => document.querySelector(`[data-behind="${address.split('#')[0]}"]`);
 
 function largest(low, high, tries, fits) {
     for (let i = 0; i < tries; i++) {
@@ -145,11 +145,18 @@ function scrollsItself(element, step) {
     return false;
 }
 
+function built(kept) {
+    const page = document.createElement('template');
+    page.innerHTML = kept.innerHTML;
+    return page.content;
+}
+
 function show(address) {
-    const sheet = templateOf(address)?.content.firstElementChild.cloneNode(true);
-    if (!sheet) return;
+    const kept = waiting(address);
+    if (!kept) return;
+    const sheet = built(kept).firstElementChild;
     for (const place of sheet.querySelectorAll('[data-copy]')) {
-        place.append(document.querySelector(`template[data-part="${place.dataset.copy}"]`).content.cloneNode(true));
+        place.append(built(document.querySelector(`[data-part="${place.dataset.copy}"]`)));
     }
     const [, choice] = address.split('#');
     const chosen = choice && sheet.querySelector(`input[value="${choice}"]`);
@@ -224,7 +231,7 @@ document.addEventListener('click', e => {
     if ('close' in pressed.dataset) pressed.closest('dialog').close();
     else if ('share' in pressed.dataset) void share(pressed);
     else if ('go' in pressed.dataset) goTo(at + 1);
-    else if (templateOf(pressed.dataset.sheet)) {
+    else if (waiting(pressed.dataset.sheet)) {
         history.pushState({ sheets: [...wantedSheets(), pressed.dataset.sheet], from: slides[at].dataset.s }, '');
         show(pressed.dataset.sheet);
     }

@@ -1,6 +1,8 @@
 using AngleSharp.Dom;
 using Bunit;
 using ScoreTracker.Recaps.Contracts;
+using ScoreTracker.Tests.ArchitectureTests;
+using ScoreTracker.Web.Components.Recaps.Parts;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components;
@@ -141,6 +143,18 @@ public sealed class RecapFlagTests : RecapTestBase
         Assert.Equal(new[] { "PLAYERTWO", "PLAYERTHREE" }.Order(), deck.FindAll(".under .front button[data-sheet^=sh-who] b").Select(Words).Order());
         Assert.Equal("and 12 more", Words(deck.Find(".under .rest .p")));
         Assert.All(hidden, one => Assert.DoesNotContain(one.Id.ToString(), deck.Markup));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26FLAG-001")]
+    public void EveryFlagThatIsDrawnHasItsPicturesAndAnyOtherIsAPlainCloth()
+    {
+        var files = SourceTree.Files().ToHashSet();
+
+        Assert.All(FlagArt.Countries.SelectMany(country => new[] { FlagArt.AddressOf(country), FlagArt.AddressOf(country, true) }),
+            flag => Assert.Contains($"ScoreTracker/ScoreTracker/wwwroot{flag}", files));
+        Assert.Equal("img", DrawFlag(new FlagSlide(Ours, [], 0), Nothing).Find(".flag .paint").LocalName);
+        Assert.Equal("i", DrawFlag(new FlagSlide("Narnia", [], 0), Nothing).Find(".flag .paint").LocalName);
     }
 
     [Fact]

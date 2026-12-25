@@ -170,6 +170,32 @@ public sealed class RecapWordsTests : RecapTestBase
     }
 
     [Theory]
+    [InlineData("en-US", "{0} charts", "", "3,038", "", "charts")]
+    [InlineData("ja-JP", "{0}譜面", "", "3,038", "譜面", "")]
+    [InlineData("ko-KR", "{0}개 채보", "", "3,038", "개", "채보")]
+    [InlineData("ko-KR", "채보 {0}개", "채보", "3,038", "개", "")]
+    [Trait("Verifies", "Y26FLAG-007")]
+    public void WhatStandsAroundANumberDrawnBigIsWrittenBesideIt(string language, string text, string before, string number,
+        string counter, string after)
+    {
+        Assert.Equal(new AroundANumber(before, number, counter, after),
+            AroundANumber.In(WordsIn(language).Say(text, SaidValue.Drawn(3_038))));
+    }
+
+    [Theory]
+    [InlineData("en-US", "{0}, {1}", "{0} and {1}", "The Rebirth, Exceed 2 and Infinity.")]
+    [InlineData("es-ES", "{0}, {1}", "{0} y {1}", "The Rebirth, Exceed 2 e Infinity.")]
+    [InlineData("ja-JP", "{0}、{1}", "{0}、{1}", "The Rebirth、Exceed 2、Infinity.")]
+    [Trait("Verifies", "Y26-009")]
+    public void SeveralOfThemAreJoinedAsTheLanguageJoinsThem(string language, string comma, string and, string said)
+    {
+        SaidValue[] mixes = [MixEnum.Rebirth, MixEnum.Exceed2, MixEnum.Infinity];
+
+        Assert.Equal(said, WordsIn(language).Say("{0}.", SaidValue.AllOf(mixes, new ListWords(comma, and))).ToString().Replace('\u00a0', ' '));
+        Assert.Equal(3, WordsIn(language).Say("{0}.", SaidValue.AllOf(mixes, new ListWords(comma, and), true)).ToString().Split(comma[3]).Length);
+    }
+
+    [Theory]
     [InlineData("en-US", "96%", "0.4%", "1.6")]
     [InlineData("es-ES", "96\u00a0%", "0,4\u00a0%", "1,6")]
     [InlineData("fr-FR", "96\u00a0%", "0,4\u00a0%", "1,6")]

@@ -1,5 +1,6 @@
 @using System.Globalization
 @using ScoreTracker.Web.Components.Recaps
+@using ScoreTracker.Web.Components.Recaps.Frame
 @using ScoreTracker.Web.Components.Recaps.Year2026
 @model OpenedRecap
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
@@ -16,6 +17,6 @@
     <script type="module" src="/js/recap.js" asp-append-version="true"></script>
 </head>
 <body>
-<component type="typeof(Deck)" render-mode="Static" param-Recap="Model" />
+@(new PagesBehindAsText(await Html.RenderComponentAsync<Deck>(RenderMode.Static, new { Recap = Model })))
 </body>
 </html>

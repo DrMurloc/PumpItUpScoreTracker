@@ -71,7 +71,7 @@ b.v{font-weight:inherit}
 .np .t{margin-left:-1.5rem;display:flex;flex-direction:column;align-items:flex-start;white-space:nowrap}
 .np small{display:flex;align-items:center;font:600 1.5rem/2rem var(--B);padding:0 4rem 0 2.1rem;color:var(--white);background:linear-gradient(#ffffff38,#ffffff00 48%),linear-gradient(90deg,#7C8982,#323D37 55%,#1B241FE6 78%,#1B241F00);-webkit-mask:linear-gradient(90deg,#000 76%,#0000);mask:linear-gradient(90deg,#000 76%,#0000)}
 .np small svg{width:.75rem;height:1.2rem;margin-right:.5rem;overflow:visible;color:var(--acid)}
-.np b{max-width:calc(100vw - 6.5rem);font:700 2.1rem/1.1905 var(--B);background:var(--white);color:var(--black);padding:0 1.9rem 0 2.2rem;clip-path:polygon(0 0,100% 0,calc(100% - .8rem) 100%,0 100%)}
+.np b{max-width:var(--plate-ends,calc(100vw - 6.5rem));font:700 2.1rem/1.1905 var(--B);background:var(--white);color:var(--black);padding:0 1.9rem 0 2.2rem;clip-path:polygon(0 0,100% 0,calc(100% - .8rem) 100%,0 100%)}
 @media (max-aspect-ratio:3/4){.np{left:1.2rem;top:1.2rem;height:4.6rem}.np .av{width:4.6rem;height:4.6rem}}
 @media (hover:hover){.np:hover b{background:var(--gold)}.np:hover small svg{translate:-.2rem 0}}
 .np:active b{background:var(--gold)}
@@ -784,7 +784,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 @keyframes card-open{from{width:50.5%}}
 @keyframes card-tada{0%{opacity:0;transform:translateY(3rem) scaleY(.6)}50%{opacity:1;transform:translateY(-1.8rem) scaleY(1.06)}100%{transform:none}}
 .grudge{--col:calc(var(--c) + .8rem)}
-.grudge .np{left:var(--c)}
+.grudge .np{--plate-ends:calc(50vw - 6rem);left:var(--c)}
 .grudge .it{position:absolute;left:0;top:0;width:50%;height:100%;overflow:hidden;background:linear-gradient(var(--wine),var(--wine-lo));box-shadow:0 -2rem var(--wine)}
 .grudge .pic{width:100%;height:21.1rem;aspect-ratio:auto;-webkit-mask:linear-gradient(#000 80%,#0000);mask:linear-gradient(#000 80%,#0000)}
 .grudge .nopic{background:linear-gradient(200deg,var(--red-lo),var(--wine))}
@@ -807,7 +807,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .grudge .you .num{height:min(14.6rem,20rem / var(--a))}
 @media (max-aspect-ratio:3/4){
 .grudge{--red:calc(var(--screen) * .585);--p:calc(var(--red) * .365)}
-.grudge .np{left:1.2rem;top:calc(var(--red) + 1.4rem)}
+.grudge .np{--plate-ends:initial;left:1.2rem;top:calc(var(--red) + 1.4rem)}
 .grudge .it{width:100%;height:var(--red)}
 .grudge .pic{height:var(--p)}
 .grudge .nopic b{padding-bottom:2.6rem}
@@ -822,7 +822,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 }
 @media (min-aspect-ratio:5/4){
 .grudge{--w:calc(100vw - 2 * var(--m));--p:calc(var(--w) * .26);--x:calc(var(--m) + var(--w) * .335 + 2.4rem)}
-.grudge .np{left:2rem}
+.grudge .np{--plate-ends:initial;left:2rem}
 .grudge .it{width:calc(var(--m) + var(--w) * .7);clip-path:polygon(0 0,100% 0,calc(100% - 15.73rem) 100%,0 100%)}
 .grudge .fails{left:calc(var(--m) + 4rem);bottom:4.4rem;width:calc(var(--w) * .3);height:min(60rem,var(--w) * .3 / var(--a))}
 .grudge .pic{position:absolute;right:0;top:0;width:calc(var(--w) * .462);height:var(--p);-webkit-mask:linear-gradient(90deg,#0000,#000 26%),linear-gradient(#000 80%,#0000);mask:linear-gradient(90deg,#0000,#000 26%),linear-gradient(#000 80%,#0000);-webkit-mask-composite:source-in;mask-composite:intersect}
@@ -1107,7 +1107,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .every .tm{font-size:.79em;color:var(--soft)}
 .every .day .tm{padding:2rem 2.4rem 0 0}
 .every:has(.trip){--H:24.4rem;--w1:41rem;--h1:23.06rem}
-.every:has(.trip) .np{left:calc(var(--m) + var(--w1) + 1.2rem)}
+.every:has(.trip) .np{--plate-ends:calc(100vw - var(--m) - var(--w1) - 5.7rem);left:calc(var(--m) + var(--w1) + 1.2rem)}
 .every .trip{top:calc(var(--h1) + .7rem)}
 .every .trip .sl{height:var(--H)}
 .every .trip .a{bottom:calc(var(--H) - 14rem)}
@@ -1150,7 +1150,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .every .day .tm{padding:1.5rem 1.8rem 0;font-size:.86em}
 .every:has(.trip){--w1:100%;--H:16rem;--h1:calc((var(--screen) - var(--H) - 23.4rem) / 2)}
 .every .trip{top:calc(var(--h1) + 7.8rem)}
-.every:has(.trip) .np{left:1.2rem}
+.every:has(.trip) .np{--plate-ends:initial;left:1.2rem}
 .every .trip :is(.nm,.yr){display:none}
 .every .trip .a{top:50%;bottom:auto;translate:0 -54%}
 .every .trip .tt{font-size:min(12rem,(100vw - 3.4rem) / var(--ep))}
@@ -1299,7 +1299,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .coop.in .two{animation:coop-climb var(--t) .06s cubic-bezier(.35,.1,.5,1) both}
 .coop.in .two .fig{animation:coop-sway calc(var(--t) / 4) .06s 4 ease-in-out}
 .coop.in .two .fig+.fig{animation-direction:reverse}
-.coop.in .lad li::before,.coop.in .lad li::after{animation:coop-dark calc(.06s + var(--t) * (var(--i) + 1) / (var(--r) + 1)) step-end}
+.coop.in .lad li::before,.coop.in .lad li::after{animation:coop-dark calc(.06s + var(--t) * min(1,(var(--i) + 1) / max(1,var(--r) + 1))) step-end}
 .coop.in .on .pl,.coop.in .me .pl{animation:coop-dim calc(.06s + var(--t) * (var(--i) + 1) / (var(--r) + 1)) step-end}
 .coop.in .rail{animation:coop-rail calc(.06s + var(--t)) step-end}
 .coop.in .why{animation:rise .24s .44s both}
@@ -1619,6 +1619,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .crew .ground>:first-child:not(.num){grid-area:1/1/2/3}
 .crew .ground>:first-child:not(.num)+b{grid-area:2/1/3/3}
 @media (3/4 < aspect-ratio < 5/4){
+.crew:has(.head:not(.calm)>:only-child) .np{--plate-ends:18.4rem}
 .crew .head:not(.calm)>:only-child{width:calc(100% - 23.4rem);margin-left:auto}
 .crew .head:not(.calm):has(>:only-child){padding:1.6rem 1.6rem 0}
 .crew .at.q{display:block}
@@ -1658,6 +1659,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .crew .nm{font-size:max(1.6rem,min(1.9rem,9.8rem / var(--r,1)))}
 }
 @media (min-aspect-ratio:5/4){
+.crew .np{--plate-ends:22rem}
 .crew .head{padding:2rem 0 0}
 .crew .cloth{width:calc(100% - 56rem);margin:0 auto;font-stretch:98%}
 .crew h2.cloth{height:10rem;font-size:9rem}
@@ -1769,7 +1771,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .sh-who .ask p{margin-top:.5rem;font-size:2rem;line-height:1.06;font-weight:700;color:var(--umber)}
 .sh-who .ground{grid-column:1/3;background:linear-gradient(var(--rail),var(--panel) 5.6rem,var(--ground) 8rem);border-top:.3rem solid var(--acid);padding:1rem 3rem 0}
 .sh-who .ground+.ground{margin-top:2.4rem;background:none;border-top:.1rem solid var(--line)}
-.sh-who h3{display:flex;align-items:center;gap:1.2rem;min-height:4.4rem;font-size:3.4rem;line-height:1}
+.sh-who h3{display:flex;align-items:center;gap:1.2rem;min-height:4.4rem;font-size:3.4rem;line-height:1;overflow-wrap:anywhere}
 .sh-who h3 .num{height:3.2rem}
 .sh-who ul{display:grid;grid-template-columns:1fr 1fr;gap:.4rem 3rem;margin-top:.8rem}
 .sh-who li .thing{display:grid;grid-template-columns:8rem minmax(0,1fr);column-gap:1.4rem;align-items:center;width:100%;min-height:6.4rem;padding:.6rem 0}
@@ -1845,7 +1847,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .sh-who.in .pow{animation:sh-who-pow .26s .37s}
 .sh-who.in .ask{animation:sh-who-say .22s .62s both;transform-origin:72% 100%}
 .sh-who.in :is(.is .thing,.ground){animation:fade .24s .1s both}
-.sh-who.wait :is(.you,.ask,.is button,.ground){opacity:0}
+.sh-who.wait :is(.you,.ask,.is .thing,.ground){opacity:0}
 @keyframes sh-who-run{from{transform:translateX(30rem)}68%{transform:translateX(-4.6rem) rotate(-9deg);animation-timing-function:ease-out}88%{transform:translateX(.8rem) rotate(2.4deg)}}
 @keyframes sh-who-bump{34%{transform:translateX(-2.6rem) rotate(-8deg)}70%{transform:translateX(.5rem) rotate(1.8deg)}}
 @keyframes sh-who-pow{from{opacity:1;scale:.4}55%{opacity:1;scale:1}to{opacity:0;scale:1.3}}
@@ -1919,8 +1921,29 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .card .yr .tt:not(#x){--room:24.4rem;font-size:min(5rem,var(--room) / var(--wide) / 1.24);white-space:nowrap}
 .card .say span:not(#x){font-size:.72em}
 .card .w:not(#x){font-size:1.7rem}
+:is(.grudge,.rise,.coop,.flag,.under,.crew,.invite) h2:not(#x){font-stretch:62%}
+.grudge h2:not(#x),.under h2:not(#x){font-size:6rem}
+.grudge .nm:not(#x){--room:29rem;font-size:clamp(1.1rem,var(--room) * 1.7 / var(--k),2.7rem);overflow-wrap:anywhere}
+.rise h2:not(#x){font-size:7.5rem}
+.rise .tx:not(#x){font-size:1.9rem}
+.every .low:not(#x){font-size:2.5rem}
+.coop h2:not(#x){font-size:8.6rem}
+.flag h2:not(#x){font-size:8.6rem}
+.crew .say:not(#x){font-size:5.3rem}
+.crew .cloth:not(#x){container-type:inline-size}
+.crew .cloth span:not(#x){font-size:min(1em,84cqw / var(--k));font-stretch:75%;white-space:nowrap}
+.invite h2:not(#x){font-size:9rem}
 }
 @media (scripting:none) and (max-aspect-ratio:3/4){
+.grudge h2:not(#x){font-size:5.4rem}
+.grudge .nm:not(#x){--room:33rem;font-size:clamp(1.1rem,var(--room) * 1.7 / var(--k),2.5rem)}
+.rise h2:not(#x){font-size:3.8rem}
+.rise .tx:not(#x),.coop .tx:not(#x){font-size:2.05rem}
+.every .low:not(#x){font-size:1.95rem}
+.coop h2:not(#x),.flag h2:not(#x){font-size:5.1rem}
+.under h2:not(#x){font-size:4.8rem}
+.crew .say:not(#x){font-size:4.3rem}
+.invite h2:not(#x){font-size:6.9rem}
 .year .tx:not(#x){font-size:1.95rem}
 .early h2:not(#x){font-size:3.6rem}
 .card .w:not(#x){font-size:1.75rem}
@@ -1930,4 +1953,21 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .card .yr .tt:not(#x){--room:11.6rem}
 .type .tx:not(#x){font-size:2.9rem}
 .card .w:not(#x){font-size:1.9rem}
+.grudge .nm:not(#x){--room:21rem;font-size:clamp(1.4rem,var(--room) * 1.7 / var(--k),2.8rem)}
+.rise h2:not(#x){font-size:5.2rem}
+.rise .tx:not(#x){font-size:2.9rem}
+.every .low:not(#x){font-size:2.9rem}
+.coop h2:not(#x){font-size:14rem}
+.coop .tx:not(#x){font-size:2.5rem}
+.flag h2:not(#x){font-size:11rem}
+.under h2:not(#x),.crew .say:not(#x){font-size:6.5rem}
+.invite h2:not(#x){font-size:8.6rem}
+}
+@media (scripting:none) and (min-aspect-ratio:5/4) and (max-height:559px){
+.grudge h2:not(#x),.crew .say:not(#x){font-size:4.8rem}
+.rise h2:not(#x){font-size:4rem}
+.rise .tx:not(#x){font-size:2.5rem}
+.every .low:not(#x){font-size:2.3rem}
+.coop h2:not(#x){font-size:11.4rem}
+.invite h2:not(#x){font-size:7.5rem}
 }

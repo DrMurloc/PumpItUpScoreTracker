@@ -17,8 +17,8 @@ public static class TowerSizes
         var uprightLeft = Math.Min(37.8 - broadest * upright * HalfAPerson,
             Math.Max(26, kinds.Max(kind => 2.2 + kind.Name * 1.7 + kind.People * upright * HalfAPerson))) - 19.5;
         var flatLeft = Math.Min(12.9, kinds.Min(kind => 34.4 - kind.Name * 1.8 - kind.People * flat * HalfAPerson)) - 18.3;
-        return Invariant($"--hp:{upright:0.00}rem;--hq:{flat:0.00}rem;--sp:{uprightLeft:0.0}rem;--sq:{flatLeft:0.0}rem;")
-            + Invariant($"--fw:{SideBySide(kinds, 47):0.00}rem;--fx:{SideBySide(kinds, 72):0.00}rem");
+        return Invariant($"--hp:{upright:F2}rem;--hq:{flat:F2}rem;--sp:{uprightLeft:0.0}rem;--sq:{flatLeft:0.0}rem;")
+            + Invariant($"--fw:{SideBySide(kinds, 47):F2}rem;--fx:{SideBySide(kinds, 72):F2}rem");
     }
 
     private static double SideBySide(IReadOnlyList<(int People, double Name)> kinds, double wide)

@@ -4,7 +4,7 @@
         {
             <SongPicture Of="_chart" RoomForTheName="(84, 40)" />
             <ChartBall Of="_chart" />
-            <p class="nm" data-fit="3"><Say Text="{0}" With="[_chart]" /></p>
+            <p class="nm" data-fit="3" style="--k:@Invariant($"{TextFace.WidthOf(RecapWords.NameOf(_chart)):0.0}")"><Say Text="{0}" With="[_chart]" /></p>
         }
         <div aria-hidden="@IsSaidInWords"><TallNumber Text="@_number" Tall="@Slammed(_number)" Skin="@TallNumber.RedHotAndCracked" Line="5" Class="fails" /></div>
     </div>

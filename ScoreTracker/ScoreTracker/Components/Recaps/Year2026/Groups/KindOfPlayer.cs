@@ -6,7 +6,7 @@ public sealed record KindOfPlayer(PlayerType2026? Type, KindOfYear2026? Year, bo
 {
     public const string YouToo = "-too";
 
-    public string Key => $"{Type?.ToString() ?? Year.ToString()}{(IsYoursToo ? YouToo : null)}";
+    public string Key => $"is-{Type?.ToString() ?? Year.ToString()}{(IsYoursToo ? YouToo : null)}";
 
     public static IEnumerable<KindOfPlayer> Of(RecapSummary summary, RecapSummary yours)
     {

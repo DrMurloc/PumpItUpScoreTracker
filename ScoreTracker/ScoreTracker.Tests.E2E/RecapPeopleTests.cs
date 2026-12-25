@@ -40,6 +40,7 @@ public sealed class RecapPeopleTests(E2EAppFixture fixture) : RecapBrowserTestBa
             {
               "facts": [],
               "cover": { "mixes": ["Phoenix2"], "isOnKeyboard": false },
+              "coOps": { "passedByPlayers": { "2": 3 } },
               "flag": { "country": "Chile", "known": 0, "others": [{ "id": "{{_companion}}", "type": "Hipster" }, { "id": "{{_stranger}}", "type": "Regular" }{{regulars}}] },
               "community": { "communityId": "{{crew}}", "players": 3, "others": [{ "id": "{{_member}}", "type": "Grinder" }, { "id": "{{_stranger}}" }] }
             }
@@ -58,6 +59,19 @@ public sealed class RecapPeopleTests(E2EAppFixture fixture) : RecapBrowserTestBa
     }
 
     [Fact]
+    [Trait("Verifies", "DECK-019")]
+    public async Task EachOfThemComesInAndThenStandsStill()
+    {
+        await Open(_recap, 390, 844);
+        foreach (var slide in new[] { "coop", "flag", "under", "crew" })
+        {
+            await GoTo(slide);
+            await ExpectSlide(slide);
+            await Expect(Page.Locator(".s.in")).ToHaveCountAsync(0);
+        }
+    }
+
+    [Fact]
     [Trait("Verifies", "DECK-018")]
     [Trait("Verifies", "Y26FLAG-008")]
     [Trait("Verifies", "Y26FLAG-009")]
@@ -73,6 +87,8 @@ public sealed class RecapPeopleTests(E2EAppFixture fixture) : RecapBrowserTestBa
         await Expect(Page.Locator($"{OnePerson} .is")).ToContainTextAsync("Hipster");
         await Expect(Page.Locator($"{OnePerson} .first li")).ToHaveTextAsync("Pump Mashter49 of 718 players");
         await Expect(Page.Locator($"{OnePerson} .ask p")).ToHaveTextAsync("912,219, the same backward.");
+        await Page.ReloadAsync();
+        await Expect(Page.Locator($"{OnePerson} .first li")).ToHaveTextAsync("Pump Mashter49 of 718 players");
         await Page.GoBackAsync();
         await Expect(Page.Locator(OnePerson)).ToHaveCountAsync(0);
         await Expect(Page.Locator(EverybodyUnderTheFlag)).ToBeVisibleAsync();
@@ -97,6 +113,7 @@ public sealed class RecapPeopleTests(E2EAppFixture fixture) : RecapBrowserTestBa
         await Expect(Page.Locator($"{EveryBoard} .open:visible h3")).ToHaveTextAsync(board);
         await Page.Locator($"{EveryBoard} .x").ClickAsync();
         await Expect(Page.Locator("dialog")).ToHaveCountAsync(0);
+        await ExpectSlide(slide);
     }
 
     [Fact]

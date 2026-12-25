@@ -317,7 +317,9 @@ public sealed partial class RecapWords(CultureInfo language, int year)
     [GeneratedRegex("^[\\s¿¡\"“«„(「『]+$", RegexOptions.None, GivesUpAfter)]
     private static partial Regex OnlyOpens();
 
-    [GeneratedRegex(@"^(?:[^\s\u200b、。]{1,5}(?=\u200b)|位|[\uac00-\ud7afa-zªº°]+)", RegexOptions.None, GivesUpAfter)]
+    [GeneratedRegex(
+        @"^(?:[^\s\u200b、。]{1,5}(?=\u200b)|人目|番目|位|人|名|回|曲|譜面|個|件|日間|日|分|時間|点|枚|種類|種|台|年|セッション|ノーツ|[\uac00-\ud7afa-zà-ÿªº°]+)",
+        RegexOptions.None, GivesUpAfter)]
     private static partial Regex CounterOfANumber();
 
     [GeneratedRegex(@"(?:n\.?\s?[º°]|n\.|no\.|#)[\s\u00a0]*$", RegexOptions.IgnoreCase, GivesUpAfter)]

@@ -73,6 +73,19 @@ public sealed class RecapPeopleTests : RecapTestBase
 
     [Fact]
     [Trait("Verifies", "Y26FLAG-009")]
+    public void ABadgeCalledLikeATypeIsNotTakenForTheType()
+    {
+        var deck = DrawWith(Theirs with { Type = PlayerType2026.PumpMashter }, Yours with { Type = PlayerType2026.PumpMashter });
+        var page = PageOf(deck);
+
+        Assert.StartsWith("Pump Mashter", Words(page.QuerySelector(".is .too")!));
+        Assert.EndsWith("You too.", Words(page.QuerySelector(".is .too")!));
+        Assert.Contains("Pump Mashter 49 of 718 players", page.QuerySelectorAll(".first li").Select(Words));
+        Assert.All(deck.FindAll("template[data-part]").GroupBy(part => part.GetAttribute("data-part")), part => Assert.Single(part));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26FLAG-009")]
     public void ItAsksAboutOneChartAndWhatHappenedOnIt()
     {
         var page = PageOf(DrawWith(Theirs));

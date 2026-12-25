@@ -3,11 +3,11 @@
         @if (_unbeaten != null)
         {
             <h2 id="t-crew" class="say" data-fit="2"><Say Text="@_unbeaten" /></h2>
-            <p class="cloth"><span data-fit="1">@NameOnTheCloth</span></p>
+            <p class="cloth" style="@_lengthOfTheName"><span data-fit="1">@NameOnTheCloth</span></p>
         }
         else
         {
-            <h2 id="t-crew" class="cloth"><span data-fit="2">@NameOnTheCloth</span></h2>
+            <h2 id="t-crew" class="cloth" style="@_lengthOfTheName"><span data-fit="2">@NameOnTheCloth</span></h2>
         }
     </div>
     <div class="photo" style="@_sizes">
@@ -30,8 +30,11 @@
         <Chevron />
     </button>
 </RecapSlide>
-<EverybodySheet Key="@EverybodySheet.InTheCommunity" Everybody="Slide.Others" Title="@(_name ?? L["Your community"])"
-                IsGiven="_name != null" Line="_players" />
+@if (_crowds.Values.Any(photo => photo.InTheBack.Count > 0))
+{
+    <EverybodySheet Key="@EverybodySheet.InTheCommunity" Everybody="Slide.Others" Title="@(_name ?? L["Your community"])"
+                    IsGiven="_name != null" Line="_players" />
+}
 
 @code {
     private const int EachInFull = 14;
@@ -44,6 +47,7 @@
     private IReadOnlyList<InAGroup> _all = Array.Empty<InAGroup>();
     private Sentence _bestAt = null!;
     private string _everybody = string.Empty;
+    private string _lengthOfTheName = string.Empty;
     private bool _isACrowd;
     private string? _name;
     private int? _place;
@@ -72,6 +76,7 @@
         var own = Recap.Deck.Type?.Type;
         _everybody = RecapSheet.AddressOf(EverybodySheet.Sheet, EverybodySheet.InTheCommunity);
         _name = Recap.NameOfCommunity(Slide.CommunityId);
+        _lengthOfTheName = Invariant($"--k:{TitleFace.WidthOf(_name ?? L["Your community"]) / 100:0.0}");
         _unbeaten = Slide.NobodyDoesItMore && own is { } type ? L.NobodyDoesItMore(type) : null;
         _players = Players();
         Boards(own);

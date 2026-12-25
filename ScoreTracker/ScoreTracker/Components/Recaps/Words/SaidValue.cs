@@ -69,11 +69,6 @@ public sealed class SaidValue
         return new SaidValue("community", _ => name);
     }
 
-    public static SaidValue Flag(string country)
-    {
-        return new SaidValue("flag", _ => RecapWords.Typeset(country));
-    }
-
     public static SaidValue Year(int year)
     {
         return new SaidValue("year", _ => year.ToString(CultureInfo.InvariantCulture));

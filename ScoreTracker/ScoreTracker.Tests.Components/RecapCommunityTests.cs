@@ -111,7 +111,6 @@ public sealed class RecapCommunityTests : RecapTestBase
 
         Assert.Equal("Your community", Words(deck.Find(".crew .cloth")));
         Assert.Equal("Five players on Phoenix 2.", Words(deck.Find(".crew .many")));
-        Assert.Equal("Your community", Words(Behind(deck, "sh-crew-community").QuerySelector("h2")!));
         Assert.Equal(new[] { "A community", "Step Club", "Your community" }, Behind(deck, "sh-boards").QuerySelectorAll(".row .nm").Select(Words));
         Assert.DoesNotContain("Example Crew", deck.Markup);
         Assert.DoesNotContain(Crew.ToString(), deck.Markup);
@@ -137,15 +136,24 @@ public sealed class RecapCommunityTests : RecapTestBase
         var hidden = Hidden(3, PlayerType2026.Grinder);
         var deck = DrawCrew(With([
             .. hidden, new Somebody(People[0].Id, PlayerType2026.Grinder), new Somebody(People[1].Id, PlayerType2026.Grinder),
-            .. Hidden(2, PlayerType2026.Loyalist), .. Hidden(1, null)
-        ]), isYours: false);
+            .. Hidden(12, PlayerType2026.Loyalist), .. Hidden(1, null)
+        ]), isYours: false, mayReadItsName: false);
 
+        Assert.Equal("sh-crew-community", deck.Find(".crew .gate button").GetAttribute("data-sheet"));
         var page = Behind(deck, "sh-crew-community");
-        Assert.Equal(new[] { "5 Grinders", "1 Regular", "2 Loyalists", "1 too early to call" }, page.QuerySelectorAll("h3").Select(Words));
+        Assert.Equal("Your community", Words(page.QuerySelector("h2")!));
+        Assert.Equal(new[] { "5 Grinders", "1 Regular", "12 Loyalists", "1 too early to call" }, page.QuerySelectorAll("h3").Select(Words));
         Assert.Equal(new[] { "PLAYERTWO", "PLAYERTHREE", "and 3 more" }, page.QuerySelectorAll("section:first-child li").Select(NameIn));
         Assert.Equal(People.Select(person => $"sh-who-{person.Id}"), page.QuerySelectorAll("button[data-sheet]").Select(door => door.GetAttribute("data-sheet")));
-        Assert.Equal("Nine players on Phoenix 2.", Words(page.QuerySelector(".top .many")!));
+        Assert.Equal("19 players on Phoenix 2.", Words(page.QuerySelector(".top .many")!));
         Assert.All(hidden, one => Assert.DoesNotContain(one.Id.ToString(), deck.Markup));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26FLAG-008")]
+    public void WhereEverybodyStandsInFrontThereIsNoPageBehind()
+    {
+        Assert.Empty(DrawCrew(With(Hidden(13, PlayerType2026.Grinder))).FindAll("template[data-behind=sh-crew-community]"));
     }
 
     [Fact]
