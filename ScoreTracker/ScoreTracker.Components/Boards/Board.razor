@@ -9,7 +9,7 @@
 @attribute [AnswersKey("Esc", "Empties it.")]
 @inject IStringLocalizer L
 
-<div @attributes="Rest" class="piu-boardbox" data-load="@LoadNow.Word()" aria-busy="@(LoadNow == Load.Ready ? null : "true")" inert="@(LoadNow == Load.Replacing)">
+<div @attributes="Rest" class="piu-boardbox" data-load="@LoadNow.Word()" data-found="@_foundFor" aria-busy="@(LoadNow == Load.Ready ? null : "true")" inert="@(LoadNow == Load.Replacing)">
     @if (Find != null)
     {
         <div class="top">
@@ -87,6 +87,7 @@
 
     private string _words = "";
     private IReadOnlyList<T>? _found;
+    private string? _foundFor;
     private bool _isFinding;
     private CancellationTokenSource? _search;
 
@@ -189,19 +190,19 @@
         _shown = all;
         _held = _found == null && You is { } you && !all.Any(IsYou) ? you with { Mark = PlayerMark.You } : null;
         _isHere = !IsAWidget && all.Length > Short && all.Any(IsYou);
-        _between = _held == null || !IsAWidget || all.Length == 0 ? 0 : Math.Max(0, (_held.Place ?? Count + 1) - (all[^1].Place ?? 0) - 1);
+        _between = _held == null || !IsAWidget || all.Length == 0 ? 0 : Math.Max(0, (_held.Row ?? _held.Place ?? Count + 1) - 1 - all.Length);
         _signs = SignsOf(all).ToArray();
         _look = new BoardLook<T>(Columns, _held == null ? all : [.. all, _held])
         {
             HasEnds = _found != null || Under != null, OpensByItself = _found == null && Under != null, IsAbove = YourPage < At, Left = _found == null ? default : EventCallback.Factory.Create(this, Clear),
             WayTo = entry => IsAWidget || entry.Place is not { } place ? null
                 : ReferenceEquals(entry, _held) ? PageHref?.Invoke(YourPage)
-                : _found != null ? PageHref?.Invoke(PageOf(place))
+                : _found != null ? PageHref?.Invoke(PageOf(entry.Row ?? place))
                 : null
         };
     }
 
-    private int YourPage => (_held?.Place, _shown.FirstOrDefault()?.Place, _shown.LastOrDefault()?.Place) switch
+    private int YourPage => _held?.Row is { } row ? PageOf(row) : (_held?.Place, _shown.FirstOrDefault()?.Place, _shown.LastOrDefault()?.Place) switch
     {
         (null, _, _) => At,
         var (yours, _, last) when last < yours => Math.Max(PageOf(yours.Value), At + 1),
@@ -255,12 +256,14 @@
         }
 
         var mine = _search = new CancellationTokenSource();
+        var words = _words.Trim();
         _isFinding = true;
         try
         {
-            var found = await Find!(_words.Trim(), mine.Token);
+            var found = await Find!(words, mine.Token);
             if (mine != _search) return;
             _found = found.Select(each => each.Item).ToArray();
+            _foundFor = words;
             _isFinding = false;
             Arrange();
         }
@@ -275,6 +278,7 @@
         _search = null;
         _words = "";
         _found = null;
+        _foundFor = null;
         _isFinding = false;
         Arrange();
     }
@@ -311,7 +315,7 @@
         return @<span class="asks">@column.Title<HelpTip Label="@column.Title" Title="@column.Title" Text="@L["The average score of the fifty charts that make up someone’s PUMBILITY."]" Picture="Playstyles" /></span>;
     }
 
-    private RenderFragment Playstyles => @<span class="piu-playstyles"><dl>@foreach (var style in Enum.GetValues<RecapPlayerType>()) {<div><dt><PlaystyleTag Playstyle="style" /></dt><dd>@FromTo(style, Rows[0].Mix)</dd></div>}</dl></span>;
+    private RenderFragment Playstyles => @<span class="piu-playstyles"><dl>@foreach (var style in Enum.GetValues<RecapPlayerType>()) {<div><dt><PlaystyleTag Playstyle="style" /></dt><dd>@FromTo(style, (_shown.FirstOrDefault() ?? _held)!.Mix)</dd></div>}</dl></span>;
 
     private string FromTo(RecapPlayerType style, MixEnum mix)
     {

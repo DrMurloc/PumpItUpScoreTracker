@@ -178,7 +178,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await In("note").FillAsync(pasted[..47]);
         await Expect(count).ToBeHiddenAsync();
         await Page.Keyboard.TypeAsync("x");
-        await Expect(count).ToHaveTextAsync("12\u202fleft");
+        await Expect(count).ToHaveTextAsync("12 \u2060left");
         await In("note").FillAsync(pasted);
         await Expect(count).ToHaveTextAsync("18 over");
         await Expect(count).ToHaveAttributeAsync("data-over", "");
@@ -340,6 +340,33 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await In("sends").PressAsync("Enter");
         await Expect(Box("sent")).ToHaveTextAsync("one, two.");
         await Expect(In("sends")).ToHaveValueAsync("");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task WhatIsDiscardedInADialogIsGoneForThePageTooAndThePageCanWriteThereAgain(Engine engine)
+    {
+        await OpenOnASlowLineAsync(engine);
+        await OpenAsksAsync();
+        await Page.Keyboard.TypeAsync("count eights");
+        await Expect(Box("page-comment")).ToHaveTextAsync("[count eights]");
+        await Page.Keyboard.PressAsync("Escape");
+        await Page.Locator("#asks [data-discard]").ClickAsync();
+        await ExpectClosedAsync("asks");
+        await Expect(Box("page-comment")).ToHaveTextAsync("[]");
+
+        await PressAsync("another-chart");
+        await OpenAsksAsync();
+        await Expect(In("comment")).ToHaveValueAsync("the other chart's");
+        return;
+
+        async Task OpenAsksAsync()
+        {
+            await PressAsync("open-asks");
+            await ExpectOpenAsync("asks");
+            await Expect(In("comment")).ToBeFocusedAsync();
+        }
     }
 
     private Task<bool> WasTakenAsync() => Page.EvaluateAsync<bool>("window.wasTaken");

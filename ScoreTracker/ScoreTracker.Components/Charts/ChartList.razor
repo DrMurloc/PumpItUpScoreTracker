@@ -20,13 +20,13 @@
             }
             @if (Groups == null)
             {
-                @Charts(_all, null)
+                @Charts(_charts[0], null)
             }
             else
             {
-                @foreach (var (group, key) in Keyed(_groups, group => group.RememberAs ?? group.Title))
+                @foreach (var ((group, key, _), charts) in Keyed(_groups, group => group.RememberAs ?? group.Title, []).Zip(_charts))
                 {
-                    <TierSection @key="key" Title="@group.Title" Color="group.Color" Count="group.Charts.Count" Note="@group.Note" Folds="group.Folds" Open="group.Open" RememberAs="@group.RememberAs" Sticks="group.Sticks">@Charts(group.Charts, group.Title)</TierSection>
+                    <TierSection @key="key" Title="@group.Title" Color="group.Color" Count="group.Charts.Count" Note="@group.Note" Folds="group.Folds" Open="group.Open" RememberAs="@group.RememberAs" Sticks="group.Sticks">@Charts(charts, group.Title)</TierSection>
                 }
             }
             @if (_said.Count > 0 || _news.Count > 0 || HasPeerColors)
@@ -54,12 +54,16 @@
 
     private IReadOnlyList<ChartGroup> _groups = [];
     private IReadOnlyList<ChartItem> _all = [];
+    private IReadOnlyList<(ChartItem Item, object Key, int Before)[]> _charts = [];
     private IReadOnlyList<Column<ChartItem>> _columns = [];
     private Column<ChartItem>? _sorted;
     private IReadOnlyList<ChartState> _said = [];
     private IReadOnlyList<ChartState> _news = [];
     private bool _hasMarks;
     private string? _tracks;
+
+    [CascadingParameter]
+    private ScoreColors? Theirs { get; set; }
 
     [Parameter]
     [Says("The charts, in the order you want them. Each one says its mix.")]
@@ -135,7 +139,9 @@
         _ => 12
     };
 
-    private bool HasPeerColors => Density != UiDensity.Compact && _all.Any(item => item.HasPeerColor);
+    private bool HasPeerColors => Density != UiDensity.Compact && (Theirs ?? ScoreColors.Usual).Steps.Count > 0 && _all.Any(item => item.HasPeerColor);
+
+    private bool HasBookmark(ChartItem item) => OnToDo.HasDelegate && Actions == null && !OnOpen.HasDelegate && !item.Picked;
 
     protected override void OnParametersSet()
     {
@@ -145,7 +151,9 @@
         _columns = Columns.Where(column => Shown == null || column == _sorted || Shown.Contains(column.Title)).ToArray();
         _said = WhatAllOfThemAre().ToArray();
         _news = _all.SelectMany(item => NewsOf(item)).Distinct().Order().ToArray();
-        _hasMarks = Density == UiDensity.Table && _news.Any(state => state != ChartState.ToDo);
+        var seen = new Dictionary<Guid, int>();
+        _charts = _groups.Select(group => Keyed(group.Charts, item => item.Chart.Id, seen).ToArray()).ToArray();
+        _hasMarks = Density == UiDensity.Table && _all.Any(item => NewsOf(item).Any(state => state != ChartState.ToDo || !HasBookmark(item)));
         _tracks = Density == UiDensity.Table && _all.Count > 0 ? $"--cols:{Tracks.Written}" : null;
     }
 
@@ -163,45 +171,49 @@
         return Density == UiDensity.Table ? news.Where(state => state == ChartState.ToDo).Concat(news.Where(state => state != ChartState.ToDo).Take(1)) : news.Take(1);
     }
 
-    private RenderFragment Charts(IReadOnlyList<ChartItem> items, string? name) => Density switch
+    private RenderFragment Charts((ChartItem Item, object Key, int Before)[] items, string? name) => Density switch
     {
         UiDensity.Compact => @<div class="piu-tiles" role="list" aria-label="@name">
-            @foreach (var (item, key) in Keyed(items, KeyOf))
+            @foreach (var (item, key, before) in items)
             {
-                <div role="listitem" @key="key"><ChartTile Item="AsATile(item)" Value="@SortedValue(item)" OnOpen="OnOpen" /></div>
+                <div role="listitem" @key="key"><ChartTile Item="AsATile(item, before)" Value="@SortedValue(item)" OnOpen="OnOpen" /></div>
             }
         </div>,
         UiDensity.Table => @<div class="piu-rowsbox" role="list" aria-label="@name">
-            @foreach (var rows in Keyed(items, KeyOf).Chunk(RowsDrawnTogether))
+            @foreach (var rows in items.Chunk(RowsDrawnTogether))
             {
                 <div class="piu-rows" data-facts="@_columns.Count" style="--n:@rows.Length">
-                    @foreach (var (item, key) in rows)
+                    @foreach (var (item, key, before) in rows)
                     {
-                        <ChartRow @key="key" Item="AsARow(item)" End="@Actions?.Invoke(item)" OnToDo="ToDoOf(item)" OnOpen="OnOpen" />
+                        <ChartRow @key="key" Item="AsARow(item, before)" End="@Actions?.Invoke(item)" OnToDo="ToDoOf(item)" OnOpen="OnOpen" />
                     }
                 </div>
             }
         </div>,
         _ => @<div class="piu-charts" role="list" aria-label="@name">
-            @foreach (var (item, key) in Keyed(items, KeyOf))
+            @foreach (var (item, key, before) in items)
             {
-                <ChartCard @key="key" role="listitem" Item="AsACard(item)" Corner="@Corner?.Invoke(item)" Actions="@Actions?.Invoke(item)" OnToDo="ToDoOf(item)" OnOpen="OnOpen" />
+                <ChartCard @key="key" role="listitem" Item="AsACard(item, before)" Corner="@Corner?.Invoke(item)" Actions="@Actions?.Invoke(item)" OnToDo="ToDoOf(item)" OnOpen="OnOpen" />
             }
         </div>
     };
 
-    private ChartItem AsACard(ChartItem item) => item with { List = new InAList { Said = _said }, Note = item.Note ?? _sorted?.WordsOf(item) };
+    private ChartItem AsACard(ChartItem item, int before) => item with { List = InIt(before) with { Note = item.Note == null ? SortedPart(item) : null }, Note = item.Note ?? _sorted?.WordsOf(item) };
 
-    private ChartItem AsATile(ChartItem item) => item with { List = new InAList { Said = _said, Corner = Corner?.Invoke(item) } };
+    private ChartItem AsATile(ChartItem item, int before) => item with { List = InIt(before) with { Corner = Corner?.Invoke(item), Value = SortedPart(item) } };
 
-    private ChartItem AsARow(ChartItem item) => item with
+    private ChartItem AsARow(ChartItem item, int before) => item with
     {
-        List = new InAList
+        List = InIt(before) with
         {
-            Said = _said, HasMarks = _hasMarks, Corner = Corner?.Invoke(item), Facts = _columns.Select(column => Fact(column, item)).ToArray(),
+            HasMarks = _hasMarks, Corner = Corner?.Invoke(item), Facts = _columns.Select(column => Fact(column, item)).ToArray(),
             Note = _sorted is { Number: false } sorted && !sorted.IsEmptyFor(item) ? SortedNote(sorted, item) : null
         }
     };
+
+    private InAList InIt(int before) => new() { Said = _said, Twin = before > 0 ? before : null };
+
+    private RenderFragment? SortedPart(ChartItem item) => _sorted is { } sorted && sorted.WordsOf(item) == null && !sorted.IsEmptyFor(item) ? sorted.Cell(item) : null;
 
     private string? SortedValue(ChartItem item) =>
         _sorted != null ? _sorted.WordsOf(item) ?? Figure.Dash
@@ -220,17 +232,14 @@
 
     private EventCallback<bool> ToDoOf(ChartItem item) => OnToDo.HasDelegate ? EventCallback.Factory.Create<bool>(this, () => OnToDo.InvokeAsync(item)) : default;
 
-    private static (Guid Chart, MixEnum Mix) KeyOf(ChartItem item) => (item.Chart.Id, item.Mix);
-
-    private static IEnumerable<(T Item, object Key)> Keyed<T, TKey>(IEnumerable<T> items, Func<T, TKey> keyOf) where TKey : notnull
+    private static IEnumerable<(T Item, object Key, int Before)> Keyed<T, TKey>(IEnumerable<T> items, Func<T, TKey> keyOf, Dictionary<TKey, int> seen) where TKey : notnull
     {
-        var seen = new Dictionary<TKey, int>();
         foreach (var item in items)
         {
             var key = keyOf(item);
             var before = seen.GetValueOrDefault(key);
             seen[key] = before + 1;
-            yield return (item, (key, before));
+            yield return (item, (key, before), before);
         }
     }
 

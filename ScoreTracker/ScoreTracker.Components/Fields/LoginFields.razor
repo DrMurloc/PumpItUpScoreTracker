@@ -17,13 +17,10 @@
         {
             <Checkbox Label="@L["Remember my password on this device"]" Value="Value.Remember" ValueChanged="TellAsync" />
         }
-        @if (CanRemember || !Value.Remember)
+        <p class="help" data-said="once">@(CanRemember ? L["Used to sign in, never stored — unless you turn on Remember."] : L["Used to sign in, never stored."])</p>
+        @if (CanRemember)
         {
-            <p class="help" data-said="once">@(CanRemember ? L["Used to sign in, never stored — unless you turn on Remember."] : L["Used to sign in, never stored."])</p>
-        }
-        @if (CanRemember || Value.Remember)
-        {
-            <p class="help" data-said="@(CanRemember ? "kept" : null)">@L["A sealed copy stays on this device, and only an import opens it. Use a password you have nowhere else."]</p>
+            <p class="help" data-said="kept">@L["A sealed copy stays on this device, and only an import opens it. Use a password you have nowhere else."]</p>
         }
     </div>
 </div>

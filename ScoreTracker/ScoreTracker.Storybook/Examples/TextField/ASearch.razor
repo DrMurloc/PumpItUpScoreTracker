@@ -1,3 +1,4 @@
+@inherits MyCharts
 <Panel Title="Charts">
     <div class="piu-stack" data-gap="12">
         <TextField Label="Song name" InputType="TextType.Search" Value="@_song" ValueChanged="Find" />
@@ -11,7 +12,7 @@
                 <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
                     @foreach (var score in _found)
                     {
-                        <ChartRow @key="score.Chart.Id" Item="@score.In(Mix)" />
+                        <ChartRow @key="score.Name" Item="@WithoutItsBorder(score.Name)" OnToDo="@Save(score.Name)" />
                     }
                 </div></div>
             }

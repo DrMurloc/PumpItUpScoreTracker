@@ -7,7 +7,7 @@
 @attribute [AnswersKey("Ctrl + Enter", "Opens the chart’s own page in a new tab.")]
 @inject IStringLocalizer L
 
-<div role="listitem" @attributes="More" class="piu-chartrow" data-chart="@Item.Chart.Id" data-joined="@Joined.When()" data-picked="@Item.Picked.When()" data-off="@Item.Off.When()">
+<div role="listitem" @attributes="More" class="piu-chartrow" data-chart="@Item.Chart.Id" data-twin="@Item.List?.Twin" data-joined="@Joined.When()" data-picked="@Item.Picked.When()" data-off="@Item.Off.When()">
     @if (HasMarks)
     {
         <span class="mine">@if (_mark != ChartState.None) {@BorderLegend.Mark(_mark)}</span>
@@ -45,7 +45,7 @@
     }
     @if (Item.ShowScore)
     {
-        @ChartScore.Of(Item, L, RendererInfo.IsInteractive)
+        @ChartScore.Of(Item, L, RendererInfo.IsInteractive || AssignedRenderMode == null)
     }
     else
     {

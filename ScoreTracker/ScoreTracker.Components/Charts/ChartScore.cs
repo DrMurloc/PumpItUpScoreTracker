@@ -5,7 +5,7 @@ namespace ScoreTracker.Components;
 
 internal static class ChartScore
 {
-    public static RenderFragment Of(ChartItem item, IStringLocalizer l, bool isLive) => builder =>
+    public static RenderFragment Of(ChartItem item, IStringLocalizer l, bool canBePressed) => builder =>
     {
         if (item.Score is not { } score)
         {
@@ -21,7 +21,7 @@ internal static class ChartScore
             builder.AddComponentParameter(5, nameof(OwnScore.Score), score);
             builder.AddComponentParameter(6, nameof(OwnScore.Mix), item.Mix);
             builder.AddComponentParameter(7, nameof(OwnScore.Standing), standing);
-            builder.AddComponentParameter(8, nameof(OwnScore.Plain), item.List != null && !isLive);
+            builder.AddComponentParameter(8, nameof(OwnScore.Plain), item.List != null && !canBePressed);
             builder.CloseComponent();
         }
         else

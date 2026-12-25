@@ -27,7 +27,7 @@
         [
             ("Help", turned["Help"].Length == 0 ? null : new Named(turned["Help"], (HelpText)turned["Help"])),
             ("Why", turned.Is("Disabled") ? "A community keeps its name." : null),
-            ("Value", new Named("@_name", "Bay Area Pump"))
+            ("Value", new Named("_name", "Bay Area Pump") { IsBound = true })
         ],
         Around = (field, _) => @<div class="piu-stack" style="width:min(100%,24rem)">@field</div>
     };

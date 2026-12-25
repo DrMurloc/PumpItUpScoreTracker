@@ -89,7 +89,7 @@
             }
             @if (IsSearch)
             {
-                <button type="button" class="piu-iconbtn" data-size="small" data-clear data-local aria-label="@L["Clear"]">@IconArt.Draw(IconName.Close)</button>
+                <button type="button" class="piu-iconbtn" data-size="small" data-clear data-local aria-label="@L["Clear"]" disabled="@Disabled">@IconArt.Draw(IconName.Close)</button>
             }
         }
     </span>;
@@ -100,7 +100,7 @@
         {
             if (MaxLength is not { } most || IsSearch) return null;
             var (left, near) = (most - _put.Length, Math.Min(CountsFrom, most / LastPart));
-            var (under, over) = (L["{0}\u202fleft"].Value, L["{0} over"].Value);
+            var (under, over) = (L["{0} \u2060left"].Value, L["{0} over"].Value);
             return @<span @key="_puts" class="piu-tail count" data-left="@most" data-words="@($"{under}|{over}")" hidden="@(left > near)" data-over="@((left < 0).When())">@string.Format(left < 0 ? over : under, Math.Abs(left).ToString("N0"))</span>;
         }
     }

@@ -80,6 +80,20 @@ public sealed class BoardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "GAMELIB-007")]
+    public async Task ARowThatSaysWhichOneItIsIsFoundInOnePressHoweverManyShareItsPlace()
+    {
+        var (you, jonas) = (You with { Place = 1, Row = 111 }, SampleRanking.Of(SamplePlayers.Jonas) with { Place = 1, Row = 60 });
+        var first = SampleRanking.All.Take(50).Select(entry => entry with { Place = 1 }).ToArray();
+        var board = RenderComponent<Board<SampleEntry>>(p => p.Add(b => b.Rows, first).Add(b => b.Columns, Pumbility).Add(b => b.You, you).Add(b => b.Count, 220).Add(b => b.PageHref, page => $"?page={page}")
+            .Add(b => b.Find, (_, _) => Task.FromResult<IReadOnlyList<Found<SampleEntry>>>([new Found<SampleEntry>(jonas, FoundKind.Player, "Jonas")])));
+
+        Assert.Equal("?page=3", board.Find(".pinned .go").GetAttribute("href"));
+        await board.Find(".top input").InputAsync(new ChangeEventArgs { Value = "jonas" });
+        Assert.Equal("?page=2", board.Find(".row .go").GetAttribute("href"));
+    }
+
+    [Fact]
     [Trait("Verifies", "GAMELIB-008")]
     public void ItTurnsFiftyAtATimeAndAnOldLinkGetsTheLastPage()
     {
@@ -118,6 +132,29 @@ public sealed class BoardTests : ComponentTestBase
         Assert.Empty(widget.FindAll(".pinned, .piu-pager"));
     }
 
+    [Theory]
+    [InlineData("3 more", 7, 1, 2, 3)]
+    [InlineData(null, 4, 1, 1, 1)]
+    [InlineData("3 more", 7, 1, 1, 1)]
+    [InlineData(null, 4, 1, 2, 2)]
+    [InlineData("28 more", null, 1, 1, 1)]
+    public void WhoIsBetweenIsCountedAlsoWhereTheLastOnesShareAPlace(string? says, int? yours, params int[] places)
+    {
+        var rows = places.Select((place, at) => SampleRanking.All[at] with { Place = place }).ToArray();
+        var widget = RenderComponent<Board<SampleEntry>>(p => p.Add(b => b.Rows, rows).Add(b => b.Columns, Pumbility).Add(b => b.You, You with { Place = yours }).Add(b => b.Top, 3).Add(b => b.Count, 31));
+
+        Assert.Equal(says == null ? [] : [says], widget.FindAll(".gap").Select(gap => gap.TextContent.Trim()));
+    }
+
+    [Fact]
+    public void SharingFirstPlaceWithMoreThanAWidgetShowsItCountsTheRowsBetween()
+    {
+        var rows = SampleRanking.All.Take(3).Select(entry => entry with { Place = 1 }).ToArray();
+        var widget = RenderComponent<Board<SampleEntry>>(p => p.Add(b => b.Rows, rows).Add(b => b.Columns, Pumbility).Add(b => b.You, You with { Place = 1, Row = 111 }).Add(b => b.Top, 3).Add(b => b.Count, 220));
+
+        Assert.Equal("107 more", widget.Find(".gap").TextContent.Trim());
+    }
+
     [Fact]
     public void AShortBoardIsShownWhole()
     {
@@ -133,12 +170,30 @@ public sealed class BoardTests : ComponentTestBase
     {
         var board = Page(1, 3018, words => SampleRanking.All.Where(entry => entry.Player.Name.Contains(words, StringComparison.OrdinalIgnoreCase)));
 
-        await board.Find(".top input").InputAsync(new ChangeEventArgs { Value = "jonas" });
-        Assert.Equal(("1 found", "?page=25"), (board.Find(".top > .count").TextContent, board.Find(".row .go").GetAttribute("href")));
+        Assert.Null(board.Find(".piu-boardbox").GetAttribute("data-found"));
+        await board.Find(".top input").InputAsync(new ChangeEventArgs { Value = " jonas " });
+        Assert.Equal(("1 found", "?page=25", "jonas"), (board.Find(".top > .count").TextContent, board.Find(".row .go").GetAttribute("href"), board.Find(".piu-boardbox").GetAttribute("data-found")));
         Assert.Empty(board.FindAll(".pinned, .piu-pager"));
 
         await board.Find(".row .go").ClickAsync(new MouseEventArgs());
         Assert.Equal((50, "", 1), (board.FindAll(".row:not(.pinned)").Count, board.Find(".top input").GetAttribute("value") ?? "", board.FindAll(".pinned").Count));
+        Assert.Null(board.Find(".piu-boardbox").GetAttribute("data-found"));
+    }
+
+    [Fact]
+    public async Task UntilTheNextAnswerIsThereItSaysWhichWordsTheRowsAreFor()
+    {
+        var second = new TaskCompletionSource<IReadOnlyList<Found<SampleEntry>>>();
+        var board = RenderComponent<Board<SampleEntry>>(p => p.Add(b => b.Rows, SampleRanking.All.Take(50).ToArray()).Add(b => b.Columns, Pumbility).Add(b => b.Count, 3018)
+            .Add(b => b.Find, (words, _) => words == "m" ? Task.FromResult<IReadOnlyList<Found<SampleEntry>>>([]) : second.Task));
+
+        await board.Find(".top input").InputAsync(new ChangeEventArgs { Value = "m" });
+        var typed = board.Find(".top input").InputAsync(new ChangeEventArgs { Value = "mateo" });
+        Assert.Equal(("m", "true"), (board.Find(".piu-boardbox").GetAttribute("data-found"), board.Find(".piu-boardbox").GetAttribute("aria-busy")));
+
+        second.SetResult([]);
+        await typed;
+        Assert.Equal(("mateo", null), (board.Find(".piu-boardbox").GetAttribute("data-found"), board.Find(".piu-boardbox").GetAttribute("aria-busy")));
     }
 
     [Fact]
@@ -161,6 +216,22 @@ public sealed class BoardTests : ComponentTestBase
         Assert.DoesNotContain("Nobody", board.Markup);
         board.SetParametersAndRender(p => p.Add(b => b.Load, Load.Ready));
         Assert.Equal("Nobody here has played this yet.", board.Find(".none").TextContent);
+    }
+
+    [Fact]
+    [Trait("Verifies", "LIB-010")]
+    public void ItWaitsForItsRowsAlsoWhenItKnowsYouAndExplainsThePlaystyles()
+    {
+        Column<SampleEntry>[] columns = [new("Playstyle", entry => builder =>
+        {
+            builder.OpenComponent<PlaystyleTag>(0);
+            builder.AddComponentParameter(1, nameof(PlaystyleTag.Playstyle), entry.Playstyle);
+            builder.CloseComponent();
+        }) { Drop = 1 }, Pumbility[0]];
+
+        var board = RenderComponent<Board<SampleEntry>>(p => p.Add(b => b.Rows, []).Add(b => b.Columns, columns).Add(b => b.You, You).Add(b => b.Load, Load.First));
+
+        Assert.Equal((10, 1), (board.FindAll(".row").Count, board.FindAll(".head .piu-help-mark").Count));
     }
 
     [Fact]

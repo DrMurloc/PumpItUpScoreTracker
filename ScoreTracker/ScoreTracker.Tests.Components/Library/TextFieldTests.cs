@@ -110,9 +110,9 @@ public sealed class TextFieldTests : ComponentTestBase
     }
 
     [Theory]
-    [InlineData(449, true, null, "51\u202fleft")]
-    [InlineData(450, false, null, "50\u202fleft")]
-    [InlineData(500, false, null, "0\u202fleft")]
+    [InlineData(449, true, null, "51 \u2060left")]
+    [InlineData(450, false, null, "50 \u2060left")]
+    [InlineData(500, false, null, "0 \u2060left")]
     [InlineData(512, false, "", "12 over")]
     public void TheCountComesNearTheEndAndSaysByHowMuchATextIsTooLong(int letters, bool hidden, string? over, string words)
     {
