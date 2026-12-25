@@ -25,4 +25,6 @@ internal sealed record RecapPlayer(
     public RatedOnPhoenix PhoenixRatings { get; init; } = RatedOnPhoenix.Never;
 
     public IReadOnlySet<Guid> WorldBoards { get; init; } = new HashSet<Guid>();
+
+    public IReadOnlySet<Guid>? CommunitiesNow { get; init; }
 }

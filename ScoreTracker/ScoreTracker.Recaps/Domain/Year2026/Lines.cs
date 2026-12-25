@@ -48,7 +48,7 @@ internal sealed class Lines(TheirYear year, ChosenType? type, WhatHappened what,
 
     public Line? AheadOf(int people)
     {
-        return AheadOfTheMost.Of(year.Phoenix2, morning.BestPasses[MixEnum.Phoenix2]) is { } ahead && ahead.People >= people
+        return AheadOfTheMost.Of(year.Phoenix2, year.Year.Person, morning.BestPasses[MixEnum.Phoenix2]) is { } ahead && ahead.People >= people
             ? new Line(new PlainProof.AheadOf(ahead.People, ahead.ChartId), _charts[ahead.ChartId])
             : null;
     }
