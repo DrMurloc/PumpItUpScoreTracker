@@ -16,10 +16,9 @@ else
 }
 
 @code {
-    private const double Whole = 10;
-    private const double Tiny = 1e-9;
+    private const decimal Smallest = .01m;
 
-    private double _amount;
+    private decimal _size;
     private string _written = "";
 
     [Parameter]
@@ -51,7 +50,7 @@ else
 
     private string? SizeWord => Size?.Name();
 
-    private bool IsNone => _amount == 0;
+    private bool IsNone => _size < Smallest;
 
     private bool IsUp => By > 0;
 
@@ -64,11 +63,8 @@ else
 
     protected override void OnParametersSet()
     {
-        var size = Math.Abs(By ?? 0);
-        var decimals = size >= Whole || size == Math.Floor(size) ? 0 : size >= 1 ? 1 : 2;
-        var step = Math.Pow(10, decimals);
-        _amount = Math.Floor(size * step + Tiny) / step;
-        _written = _amount.ToString($"N{decimals}");
+        _size = Gains.WithoutNoise(By ?? 0);
+        _written = decimal.IsInteger(_size) ? _size.ToString("N0") : Gains.Written(_size);
     }
 
     private RenderFragment Moved => @<text>@if (IsNone) {@Figure.Dash} else if (Of == ChangeKind.Amount) {@($"{(IsUp ? "+" : "−")}{_written}")} else {<svg class="tri" data-down="@((!IsUp).When())" viewBox="0 0 10 8" aria-hidden="true"><path d="M5 0 10 8H0Z" /></svg>@_written}</text>;
@@ -80,7 +76,7 @@ else
             string? moved = (IsNone, Of) switch
             {
                 (true, _) => L["No change"],
-                (_, ChangeKind.Places) when _amount == 1 => IsUp ? L["Up 1 place"] : L["Down 1 place"],
+                (_, ChangeKind.Places) when _size == 1 => IsUp ? L["Up 1 place"] : L["Down 1 place"],
                 (_, ChangeKind.Places) => IsUp ? L["Up {0} places", _written] : L["Down {0} places", _written],
                 (_, ChangeKind.Difficulty) => IsUp ? L["{0} harder", _written] : L["{0} easier", _written],
                 _ when Since == null => (string?)null,
