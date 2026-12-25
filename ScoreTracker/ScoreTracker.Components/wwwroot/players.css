@@ -326,3 +326,6 @@ button.piu-commentbox:active>.piu-box{background:var(--press)}
 .piu-board .note:has(>.piu-tag){display:flex;flex-wrap:wrap;gap:.1875rem;padding-top:.125rem}.piu-board .note>.piu-tag{min-height:1rem;padding:0 .25rem;font-size:var(--type-small);letter-spacing:.03em}
 .piu-comment .words>.cut{padding-inline-start:.25rem;margin-inline-start:-.25rem}
 .piu-player>.flag[data-lost]{display:block!important;visibility:hidden}
+.piu-board>.row>.more>.piu-factsbox{display:contents}
+.piu-board>.row>.more .fact{grid-template-columns:none;align-items:start}
+.piu-boardbox:is([data-load=refreshing],[data-load=replacing]) .piu-delta:not([data-way=up]){color:var(--ink-on-tint)}

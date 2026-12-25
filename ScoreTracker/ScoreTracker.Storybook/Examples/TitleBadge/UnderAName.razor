@@ -1,0 +1,15 @@
+<Panel Title="Bay Area Pump" Flush="true">
+    @foreach (var (player, place, was, level) in _members)
+    {
+        <BoardRow Entry="@(SampleRanking.Of(player) with { Place = place, Was = was, Mark = player == SamplePlayers.Nightjar ? PlayerMark.You : PlayerMark.None })" Columns="_pumbility">
+            <Under><TitleBadge Name="@level" Mix="Mix" Size="Size.Small" ShowName="true" /></Under>
+        </BoardRow>
+    }
+</Panel>
+
+@code {
+    private static readonly Column<SampleEntry>[] _pumbility = [new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))];
+
+    private static readonly (PlayerCard Player, int Place, int Was, string Level)[] _members =
+        [(SamplePlayers.Brackets, 2, 2, "ABYSS ABSOLUTE"), (SamplePlayers.Otterpop, 3, 4, "DIAMOND LV.5"), (SamplePlayers.Marisol, 4, 3, "DIAMOND LV.4"), (SamplePlayers.Nightjar, 5, 5, "DIAMOND LV.4")];
+}

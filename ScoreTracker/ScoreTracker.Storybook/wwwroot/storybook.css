@@ -250,6 +250,7 @@ html[data-calm] :is(*,*::before,*::after){transition-duration:.01ms!important;an
 .gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}
 .gal-card{position:relative;display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line);border-radius:12px;overflow:clip;background:color-mix(in srgb,var(--mix-bg) 60%,transparent);transition:border-color .15s}
 .gal-pic{position:relative;height:168px;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(120% 100% at 50% 0,color-mix(in srgb,var(--mix-surface) 70%,transparent),transparent);pointer-events:none}
+.gal-pic :is(.piu-chartlist .key,.piu-boardbox>.foot){display:none}
 .gal-in{position:absolute;left:50%;top:50%;translate:-50% -50%;display:grid;justify-items:center;align-content:center;gap:10px;transform-origin:50% 50%;opacity:0;transition:opacity .25s;font-size:1rem}
 .gal-in>*{max-width:100%}
 .gal-in>:is(.piu-chart,.piu-panel,.piu-loading,.piu-field,.piu-range,.piu-notice,.piu-toast,.piu-boardbox,.piu-rowsbox,.piu-band,.piu-dialog,.piu-stats,.piu-meter,.piu-gauge,.piu-tabs,.piu-head,.piu-pagehead,.piu-sectionhead,.piu-scroll){width:100%}

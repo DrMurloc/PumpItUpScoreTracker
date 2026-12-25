@@ -23,7 +23,11 @@ public sealed class Knob(string name, params string[] options)
 
 public sealed record Named(string Code, object? Value = null)
 {
-    public static readonly Named ReadersMix = new("Mix", MixEnum.Phoenix2);
+    public static readonly Named ReadersMix = new("Mix") { In = mix => mix };
+
+    public Func<MixEnum, object?>? In { get; init; }
+
+    public object? For(MixEnum mix) => In == null ? Value : In(mix);
 }
 
 public sealed class Turned(IEnumerable<Knob> knobs)
@@ -65,6 +69,8 @@ public sealed class Playground
 
     public Func<RenderFragment, Turned, RenderFragment> Around { get; init; } = (part, _) => part;
 
+    public Func<Turned, string?> Code { get; init; } = _ => null;
+
     public KnobLook LookOf(Knob knob)
     {
         if (knob.To > knob.From) return KnobLook.Slider;
@@ -73,12 +79,12 @@ public sealed class Playground
         return knob.Start is "true" or "false" || Setting(knob.Name)?.PropertyType == typeof(bool) ? KnobLook.Switch : KnobLook.Box;
     }
 
-    public bool FollowsTheMix(Turned turned) => Shown(turned).Values.Contains(Named.ReadersMix);
+    public bool FollowsTheMix(Turned turned) => Shown(turned).Values.Any(value => value is Named { In: not null });
 
     public RenderFragment Draw(Turned turned, MixEnum mix = MixEnum.Phoenix2)
     {
-        var parameters = Shown(turned).Where(set => set.Value is not Named { Value: null })
-            .ToDictionary(set => set.Key, set => IsContent(set.Key) ? ContentOf(set.Value) : Equals(set.Value, Named.ReadersMix) ? mix : set.Value is Named named ? named.Value : set.Value);
+        var parameters = Shown(turned).Select(set => (set.Key, Value: set.Value is Named named ? named.For(mix) : set.Value, IsNamed: set.Value is Named)).Where(set => !set.IsNamed || set.Value != null)
+            .ToDictionary(set => set.Key, set => IsContent(set.Key) ? ContentOf(set.Value) : set.Value);
         return Around(builder =>
         {
             builder.OpenComponent<DynamicComponent>(0);
@@ -88,22 +94,24 @@ public sealed class Playground
         }, turned);
     }
 
-    public string Write(Turned turned)
+    public string Write(Turned turned) => Code(turned) is { } code ? $"{Tag(turned)}\n\n@code {{{Indented(code)}\n}}" : Tag(turned);
+
+    private string Tag(Turned turned)
     {
         var shown = Shown(turned);
-        var tag = new StringBuilder($"<{Component.Name}");
+        var tag = new StringBuilder($"<{Settings.NameOf(Component)}");
         foreach (var setting in _settings.Where(s => !IsContent(s.Name) && shown.ContainsKey(s.Name))) tag.Append(Attribute(setting, shown[setting.Name]));
         var slots = _settings.Where(s => IsContent(s.Name) && shown.GetValueOrDefault(s.Name) != null).ToArray();
         if (slots.Length == 0) return tag.Append(" />").ToString();
         tag.Append('>');
-        if (slots is [{ Name: "ChildContent" }] && shown["ChildContent"] is string words) return tag.Append($"{words}</{Component.Name}>").ToString();
+        if (slots is [{ Name: "ChildContent" }] && shown["ChildContent"] is string words) return tag.Append($"{words}</{Settings.NameOf(Component)}>").ToString();
         foreach (var slot in slots)
         {
             var text = shown[slot.Name] is Type file ? ExampleFile.TextOf(file) : (string)shown[slot.Name]!;
             tag.Append(slots.Length == 1 && slot.Name == "ChildContent" ? Indented(text) : Indented($"<{slot.Name}>{Indented(text)}\n</{slot.Name}>"));
         }
 
-        return tag.Append($"\n</{Component.Name}>").ToString();
+        return tag.Append($"\n</{Settings.NameOf(Component)}>").ToString();
     }
 
     public IReadOnlyDictionary<string, object?> Shown(Turned turned)

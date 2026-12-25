@@ -20,7 +20,7 @@
 </div>
 
 @code {
-    private readonly BoxBeside _box = new($"pop-{Guid.NewGuid():N}"[..12]);
+    private BoxBeside _box = new($"pop-{Guid.NewGuid():N}"[..12]);
 
     private bool _open;
 
@@ -69,6 +69,11 @@
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
     private bool Waits => Load == Load.First;
+
+    protected override void OnInitialized()
+    {
+        if (More?.GetValueOrDefault("id") is string id) _box = new BoxBeside(id);
+    }
 
     private Task Heard(OpenChangedEventArgs e)
     {

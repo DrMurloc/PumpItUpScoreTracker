@@ -1,0 +1,24 @@
+<div style="width:min(30rem,100%)" data-drawn><Dialog Title="Odin">
+    <Lead><DifficultyBubble Chart="SampleCharts.Odin" Mix="Mix" Size="ArtSize.Card" /></Lead>
+    <ChildContent><div class="piu-stack" data-gap="24">
+        <section class="piu-stack" data-gap="12">
+            <SectionHead HeadingLevel="3" Title="Your scores" Count="3" />
+            <FactRows Items="@([new("12 Oct", One(982_276, PhoenixPlate.TalentedGame)), new("28 Sep", One(975_404, PhoenixPlate.TalentedGame)), new("14 Aug", One(969_296, PhoenixPlate.FairGame))])" />
+        </section>
+        <section class="piu-stack" data-gap="12">
+            <SectionHead HeadingLevel="3" Title="Your peers" Note="You’re #11 of 94"><Actions><TextLink Href="#" Quiet="true">See the board</TextLink></Actions></SectionHead>
+            <Board Rows="_around" Columns="_score" You="_around[1]" Count="3" Empty="Nobody here has played this yet." aria-label="Your peers on Odin" />
+        </section>
+    </div></ChildContent>
+</Dialog></div>
+
+@code {
+    private static readonly SampleEntry[] _around =
+    [
+        SampleEntry.With(SamplePlayers.From("South Korea", "LUNARJIGSAW"), 10, 982_554), SampleEntry.With(SamplePlayers.Nightjar, 11, 982_276), SampleEntry.With(SamplePlayers.Rocio, 11, 982_276) with { Mark = PlayerMark.Rival }
+    ];
+
+    private static readonly Column<SampleEntry>[] _score = [new("Score", entry => entry.Score)];
+
+    private RenderFragment One(int score, PhoenixPlate plate) => @<Score Value="new ScoreEntry(score, plate)" Mix="Mix" Size="Size.Small" />;
+}

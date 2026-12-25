@@ -1,0 +1,31 @@
+<Panel Title="Sessions" Note="Phoenix 2" Flush="true">
+    <ul class="piu-list" aria-label="Sessions">
+        @foreach (var (day, brought, points) in _sessions.Take(_page * PerPage))
+        {
+            <ListRow Href="#" Title="@day" Note="@brought"><End>@if (points is { } by) {<Change By="by" />}</End></ListRow>
+        }
+    </ul>
+    <div class="pg-foot"><Pager LoadMore="true" Page="_page" PerPage="PerPage" Count="_sessions.Length" Busy="_busy" PageChanged="LoadNext" /></div>
+</Panel>
+
+@code {
+    private const int PerPage = 4;
+
+    private static readonly (string Day, string Brought, double? Points)[] _sessions =
+    [
+        ("Wed 21 Oct", "14 passes, 6 upscores", 36.35), ("Tue 20 Oct", "11 passes, 4 upscores", 34.09), ("Sun 18 Oct", "9 passes, 2 upscores", 12.74), ("Wed 14 Oct", "11 upscores", 4.91), ("Sun 11 Oct", "3 passes", null),
+        ("Thu 8 Oct", "21 passes, 4 upscores", 91.4), ("Sun 4 Oct", "6 passes, 8 upscores", 9.82), ("Wed 30 Sep", "2 passes, 5 upscores", 3.18), ("Sun 27 Sep", "17 passes, 1 upscore", 18.05), ("Thu 24 Sep", "4 upscores", 2.11),
+        ("Sat 19 Sep", "12 passes, 3 upscores", 14.66), ("Sun 13 Sep", "8 passes, 2 upscores", 6.3)
+    ];
+
+    private int _page = 1;
+    private bool _busy;
+
+    private async Task LoadNext(int page)
+    {
+        _busy = true;
+        await Task.Delay(800);
+        _busy = false;
+        _page = page;
+    }
+}

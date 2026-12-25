@@ -10,6 +10,7 @@ internal sealed class Relay : IAsyncDisposable
     private readonly int _port;
     private CancellationTokenSource _line = new();
     private TcpListener _listener = null!;
+    private TaskCompletionSource? _held;
 
     public Relay(Uri to)
     {
@@ -35,6 +36,10 @@ internal sealed class Relay : IAsyncDisposable
         _listener.Start();
         _ = TakeAsync(_listener, _line.Token);
     }
+
+    public void Hold() => _held = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public void LetGo() => _held?.TrySetResult();
 
     public ValueTask DisposeAsync()
     {
@@ -79,6 +84,7 @@ internal sealed class Relay : IAsyncDisposable
             {
                 var early = due - Environment.TickCount64;
                 if (early > 0) await Task.Delay((int)early, cut);
+                if (_held is { } held) await held.Task.WaitAsync(cut);
                 await to.GetStream().WriteAsync(bytes, cut);
             }
         }, cut);

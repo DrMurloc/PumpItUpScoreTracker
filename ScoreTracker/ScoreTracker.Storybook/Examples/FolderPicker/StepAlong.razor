@@ -1,0 +1,38 @@
+<div class="pg-address"><IconButton Icon="IconName.Back" Label="Back" Size="Size.Small" ShowsName="false" Disabled="_before.Count == 0" OnClick="Back" /><span translate="no">@Address</span></div>
+<div class="pg-window" tabindex="0" role="region" aria-label="Tier Lists">
+    <PageFrame><div class="piu-stack" data-gap="16">
+        <PageHead Title="Tier Lists" Note="@($"Ranked by {SampleTiers.RankedBy(_shown, Mix)}")" />
+        <FolderPicker Mix="Mix" Value="_folder" ValueChanged="Go" IsOff="folder => !SampleTiers.Has(folder)" WhyOff="@SampleTiers.WhyNot(Mix)" />
+        <ChartList Groups="SampleTiers.Of(_shown, Mix)" Density="UiDensity.Compact" Load="_load" Empty="No charts in this folder" />
+    </div></PageFrame>
+</div>
+
+@code {
+    private static readonly TimeSpan _onItsWay = TimeSpan.FromMilliseconds(350);
+
+    private readonly Stack<Folder> _before = [];
+
+    private Folder _folder = new(ChartType.Single, 21);
+    private Folder _shown = new(ChartType.Single, 21);
+    private Load _load;
+
+    private string Address => $"/TierLists/{_folder.Type.Category()}/{_folder.Level}";
+
+    private Task Go(Folder folder)
+    {
+        _before.Push(_folder);
+        return Show(folder);
+    }
+
+    private Task Back() => Show(_before.Pop());
+
+    private async Task Show(Folder folder)
+    {
+        _folder = folder;
+        _load = Load.Refreshing;
+        await Task.Delay(_onItsWay);
+        if (folder != _folder) return;
+        _shown = folder;
+        _load = Load.Ready;
+    }
+}

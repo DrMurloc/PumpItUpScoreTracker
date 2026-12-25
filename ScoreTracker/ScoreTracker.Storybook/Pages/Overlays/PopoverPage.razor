@@ -1,4 +1,18 @@
 <style>
+.pg-scene{position:relative;isolation:isolate;width:100%;min-width:0}
+.pg-real{margin:0;font-size:13.5px;color:var(--mix-ink-muted)}
+.pg-open{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem .75rem;padding-top:1.5rem}
+.pg-phone{position:relative;width:392px;border:8px solid color-mix(in srgb,var(--mix-ink) 12%,black);border-radius:34px;overflow:clip;background:var(--mix-bg);isolation:isolate}
+.pg-phone>.page{padding:1rem .75rem;display:grid;gap:1rem}
+.pg-phone .piu-float[data-sheet]{position:absolute;z-index:3;inset:auto 0 0;max-height:88%;overflow:hidden}
+.pg-phone .piu-chart{position:static}
+.pg-phone>.dark{position:absolute;inset:0;z-index:2;background:var(--scrim)}
+.pg-pair{display:flex;flex-wrap:wrap;gap:26px 20px;justify-content:center;align-items:start}
+.pg-pair>.pg-scene{width:22.5rem;max-width:100%}
+.pg-pair>.pg-phone{height:746px;zoom:.57}
+@@media(max-width:699.98px){.pg-pair>.pg-phone{zoom:.84}}
+@@media(max-width:359.98px){.pg-pair>.pg-phone{zoom:.72}}
+.pg-scroll{max-height:13.4rem;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:var(--round-3)}
 .pg-cell{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;width:100%;min-width:0;text-align:start}
 .pg-why{display:flex;gap:.625rem;align-items:flex-start;margin:0;font:400 var(--type-dense)/1.45 var(--font-body);color:var(--mix-ink-muted)}
 .pg-why>.piu-icon{width:1.25rem;height:1.25rem;flex:none}.pg-why>span{min-width:0;overflow-wrap:anywhere}
@@ -12,9 +26,12 @@
 @@container which (max-width:14rem){.pg-which>li{grid-template-columns:minmax(0,1fr)}.pg-which .try{grid-row:auto;grid-column:1}}
 </style>
 
+<Example Of="typeof(Examples.Popover.YourScore)" Title="Your score on Odin, pressed. On a phone a wide box, or a tall one, comes up from the bottom." />
+
 <Section Title="Where it opens">
     <p class="rule">It opens on a press, never on hover.</p>
     <p>Under what you pressed, from its left edge. At the edge of the screen it slides in, and with no room below it opens upwards.</p>
+    <Example Of="typeof(Examples.Popover.PressThenScroll)" Title="Press a row’s marks, then scroll. The box stays with them, and closes when they’re out of sight." Flush="true" NoCode="true" />
 </Section>
 
 <Section Title="While it fills">

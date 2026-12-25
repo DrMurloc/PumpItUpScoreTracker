@@ -1,0 +1,73 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("`ChartList` draws tiles in its Compact density. It takes the same `ChartItem` as the card and the row, and Chart card lists what’s in one. Its tip says the name, the score and the item’s `Note`.")]
+@attribute [AnswersKey("Tab", "From tile to tile, with the name above each.")]
+@attribute [AnswersKey("Enter", "Opens the chart, or picks it.")]
+@attribute [AnswersKey("Ctrl + Enter", "Opens the chart’s own page in a new tab.")]
+@inject IStringLocalizer L
+
+@if (OnOpen.HasDelegate)
+{
+    <button type="button" @attributes="More" class="piu-tile" aria-pressed="@(Item.Picked ? "true" : "false")" data-state="@_state.Slug()" data-lit="@_isLit.When()" data-picked="@Item.Picked.When()" data-off="@Item.Off.When()"
+            data-chart="@Item.Chart.Id" data-twin="@Item.List?.Twin" data-tip="@Tip" data-name="@Item.Chart.Song.Name" style="@_edge" @onclick="() => OnOpen.InvokeAsync(Item.Chart)">@Inside</button>
+}
+else
+{
+    <a @attributes="More" class="piu-tile" href="/Chart/@Item.Chart.Id" data-state="@_state.Slug()" data-lit="@_isLit.When()" data-picked="@Item.Picked.When()" data-off="@Item.Off.When()"
+       data-chart="@Item.Chart.Id" data-twin="@Item.List?.Twin" data-tip="@Tip" data-name="@Item.Chart.Song.Name" style="@_edge">@Inside</a>
+}
+
+@code {
+    private ChartState _state;
+    private DrawnScore? _score;
+    private string? _edge;
+    private bool _isLit;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The chart and everything that’s true about it here.")]
+    public ChartItem Item { get; set; } = null!;
+
+    [Parameter]
+    [Says("Bottom right, in place of the item’s own: seven letters at most.")]
+    public string? Value { get; set; }
+
+    [Parameter]
+    [Says("`Grade` or `Plate`: a pass’s border has that color, and a Perfect Game glows. For the look at a picture somebody downloads.")]
+    public PassColor PassColor { get; set; }
+
+    [Parameter]
+    [Says("The tile was pressed. Without it, `ChartDetails` opens over the page. Set it where a press picks.")]
+    public EventCallback<Chart> OnOpen { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _state = Item.News().FirstOrDefault();
+        _score = Item is { ShowScore: true, Score: { } score } ? new DrawnScore(score, Item.Mix, ScoreParts.GradeOnly) : null;
+        var color = _state != ChartState.Passed || _score is not { IsBroken: false } pass ? null
+            : PassColor == PassColor.Grade && pass.Letter is { } letter ? ThemeScales.GradeColor(letter)
+            : PassColor == PassColor.Plate && pass.Plate is { } plate ? ThemeScales.PlateColor(plate)
+            : null;
+        _edge = color == null ? null : $"--edge-c:{color}";
+        _isLit = color != null && _score?.Plate == PhoenixPlate.PerfectGame;
+    }
+
+    private string? Shown => Value ?? Item.Value;
+
+    private RenderFragment? Part => Item.List?.Value;
+
+    private string Tip => string.Join(" · ", new[] { Letters.WithBreaks(Item.Chart.Song.Name), _score?.Aloud(L), Item.Note }.OfType<string>());
+
+    private string Aloud => string.Join(", ", new string?[]
+    {
+        Item.Chart.Song.Name, Bubble.Of(Item.Chart, Item.Mix).Aloud(L), Item.ShowScore ? _score?.Aloud(L) ?? L["Not played"].Value : null,
+        _state is ChartState.None or ChartState.Played ? null : _state.Words(L), Item.Note, Part == null ? Shown : null, Item.Picked && !OnOpen.HasDelegate ? L["Picked"].Value : null, Item.Off ? L["Off"].Value : null
+    }.OfType<string>());
+
+    private RenderFragment Inside => @<text><span class="piu-hide">@Aloud@(Part == null ? null : ", ")</span>@GameMarks.Cover(Item.Chart.Song)@((Bubble.Of(Item.Chart, Item.Mix) with { Glow = Item.Glow, IsOff = Item.Off }).Drawn(L))@if (Item.List?.Corner is { } corner) {<span class="corner">@corner</span>}@if (_score is { Letter: { } letter }) {<span class="grade" aria-hidden="true">@GameMarks.Letter(letter, Item.Mix, _score.IsBroken, false)</span>}@if (Part != null) {<span class="piu-value">@Part</span>} else if (Shown != null) {<ValueTag Value="@Shown" Hollow="@(Value == null && Item.IsHollow)" aria-hidden="true" />}@if (Item.Picked) {<span class="pick">@IconArt.Draw(IconName.Done)</span>}</text>;
+}

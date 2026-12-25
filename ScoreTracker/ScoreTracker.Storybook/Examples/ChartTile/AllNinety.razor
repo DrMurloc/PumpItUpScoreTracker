@@ -1,0 +1,15 @@
+<div class="pg-wall" tabindex="0" role="region" aria-label="All ninety">
+    <div class="piu-tiles" role="list">
+        @foreach (var item in _all)
+        {
+            <div role="listitem"><ChartTile Item="item" /></div>
+        }
+    </div>
+</div>
+
+@code {
+    private static readonly string[] _toDo = ["Little Munchkin S21", "Ultimatum S21", "Vacuum S21", "Further S24"];
+
+    private static readonly ChartItem[] _all = SampleScores.All.OrderByDescending(score => (int)score.Chart.Level).ThenByDescending(score => score.Worth ?? 0).ThenByDescending(score => score.Number ?? 0)
+        .Select(score => (score.Name, Item: score.In(MixEnum.Phoenix2))).Select(each => _toDo.Contains(each.Name) ? each.Item with { Yours = [ChartState.ToDo, .. each.Item.Yours] } : each.Item).ToArray();
+}

@@ -1,0 +1,286 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@attribute [AnswersKey("Tab", "From chart to chart, in the order you see them.")]
+@attribute [AnswersKey("Enter", "Opens the chart, or picks it.")]
+@inject IStringLocalizer L
+
+<div role="group" @attributes="More" class="piu-chartlist" data-density="@Density.Name()" data-picking="@OnOpen.HasDelegate.When()" data-marks="@_hasMarks.When()" style="@_tracks">
+    <Loading Load="Load" Skeleton="Shape" Count="HowMany">
+        @if (_all.Count == 0)
+        {
+            <EmptyState Words="@Empty" />
+        }
+        else
+        {
+            @if (Density == UiDensity.Table && (_columns.Count > 0 || Sort != null))
+            {
+                @Heads
+            }
+            @if (Groups == null)
+            {
+                @Charts(_charts[0], null)
+            }
+            else
+            {
+                @foreach (var ((group, key, _), charts) in Keyed(_groups, group => group.RememberAs ?? group.Title, []).Zip(_charts))
+                {
+                    <TierSection @key="key" Title="@group.Title" Color="group.Color" Count="group.Charts.Count" Note="@group.Note" Folds="group.Folds" Open="group.Open" RememberAs="@group.RememberAs" Sticks="group.Sticks">@Charts(charts, group.Title)</TierSection>
+                }
+            }
+            @if (_said.Count > 0 || _news.Count > 0 || HasPeerColors)
+            {
+                <div class="key">
+                    @foreach (var state in _said)
+                    {
+                        <BorderLegend Shown="new HashSet<ChartState> { state }" />
+                    }
+                    @if (_news.Count > 0 || HasPeerColors)
+                    {
+                        <BorderLegend Shown="_news.Append(ChartState.None).ToHashSet()" AsMarks="Density == UiDensity.Table" PeerColors="HasPeerColors" />
+                    }
+                </div>
+            }
+        }
+    </Loading>
+</div>
+
+@code {
+    private const string ByName = "Chart";
+    private const string ByScore = "Score";
+    private const string ByWorth = "PUMBILITY";
+    private const int RowsDrawnTogether = 24;
+
+    private IReadOnlyList<ChartGroup> _groups = [];
+    private IReadOnlyList<ChartItem> _all = [];
+    private IReadOnlyList<(ChartItem Item, object Key, int Before)[]> _charts = [];
+    private IReadOnlyList<Column<ChartItem>> _columns = [];
+    private Column<ChartItem>? _sorted;
+    private IReadOnlyList<ChartState> _said = [];
+    private IReadOnlyList<ChartState> _news = [];
+    private bool _hasMarks;
+    private string? _tracks;
+
+    [CascadingParameter]
+    private ScoreColors? Theirs { get; set; }
+
+    [Parameter]
+    [Says("The charts, in the order you want them. Each one says its mix.")]
+    public IReadOnlyList<ChartItem> Items { get; set; } = [];
+
+    [Parameter]
+    [Says("The charts by tier, by grade or by week, in place of `Items`. A group with no charts left isn’t drawn.")]
+    public IReadOnlyList<ChartGroup>? Groups { get; set; }
+
+    [Parameter]
+    [Says("The look: cards, tiles or rows. Bind it to a `DensitySwitch`.")]
+    public UiDensity Density { get; set; }
+
+    [Parameter]
+    [Says("More facts, in rows only. Where there’s no room they leave by `Drop`, as in a `Table`.")]
+    public IReadOnlyList<Column<ChartItem>> Columns { get; set; } = [];
+
+    [Parameter]
+    [Says("The head over the scores, in rows. On a mix with letters only it’s `Grade`.")]
+    public string? ScoreHead { get; set; } = ByScore;
+
+    [Parameter]
+    [Says("The titles of the `Columns` that are drawn. Null is all of them. The one it’s sorted by is always there.")]
+    public IReadOnlySet<string>? Shown { get; set; }
+
+    [Parameter]
+    [Says("What it’s in order of. Rows get heads to press, and cards and tiles show that number too.")]
+    public SortBy? Sort { get; set; }
+
+    [Parameter]
+    [Says("`First` draws grey shapes in the look you have. `Refreshing` dims what’s there.")]
+    public Load Load { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("One line for when there are no charts.")]
+    public string Empty { get; set; } = "";
+
+    [Parameter]
+    [Says("A card’s or tile’s top right corner. In a row it comes after the name.")]
+    public RenderFragment<ChartItem>? Corner { get; set; }
+
+    [Parameter]
+    [Says("A line of its own at the foot of a card, and the end of a row. A tile has no room for it.")]
+    public RenderFragment<ChartItem>? Actions { get; set; }
+
+    [Parameter]
+    [Says("A bookmark was pressed. Without it there are no bookmarks.")]
+    public EventCallback<ChartItem> OnToDo { get; set; }
+
+    [Parameter]
+    [Says("For a page where a press picks. Without it a press opens `ChartDetails`.")]
+    public EventCallback<Chart> OnOpen { get; set; }
+
+    [Parameter]
+    [Says("A head was pressed. The first press starts that order the way the list bar does, the next one turns it round. The page puts the charts in order.")]
+    public EventCallback<SortBy> SortChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private SkeletonShape Shape => Density switch
+    {
+        UiDensity.Compact => SkeletonShape.Tile,
+        UiDensity.Table => SkeletonShape.ChartRow,
+        _ => SkeletonShape.Card
+    };
+
+    private int HowMany => Density switch
+    {
+        UiDensity.Compact => 18,
+        UiDensity.Table => 8,
+        _ => 12
+    };
+
+    private bool HasPeerColors => Density != UiDensity.Compact && (Theirs ?? ScoreColors.Usual).Steps.Count > 0 && _all.Any(item => item.HasPeerColor);
+
+    private bool HasBookmark(ChartItem item) => OnToDo.HasDelegate && Actions == null && !OnOpen.HasDelegate && !item.Picked;
+
+    protected override void OnParametersSet()
+    {
+        _groups = (Groups ?? [new ChartGroup("", Items)]).Where(group => group.Charts.Count > 0).ToArray();
+        _all = _groups.SelectMany(group => group.Charts).ToArray();
+        _sorted = Columns.FirstOrDefault(column => column.Is(Sort?.Name));
+        _columns = Columns.Where(column => Shown == null || column == _sorted || Shown.Contains(column.Title)).ToArray();
+        _said = WhatAllOfThemAre().ToArray();
+        _news = _all.SelectMany(item => NewsOf(item)).Distinct().Order().ToArray();
+        var seen = new Dictionary<Guid, int>();
+        _charts = _groups.Select(group => Keyed(group.Charts, item => item.Chart.Id, seen).ToArray()).ToArray();
+        _hasMarks = Density == UiDensity.Table && _all.Any(item => NewsOf(item).Any(state => state != ChartState.ToDo || !HasBookmark(item)));
+        _tracks = Density == UiDensity.Table && _all.Count > 0 ? $"--cols:{Tracks.Written}" : null;
+    }
+
+    private IEnumerable<ChartState> WhatAllOfThemAre()
+    {
+        if (_all.Count < 2 || _all.Any(item => item.IsTheirs)) yield break;
+        if (_all.All(item => item.IsToDo)) yield return ChartState.ToDo;
+        var rest = _all.Select(item => item.Yours.Where(state => state is not (ChartState.None or ChartState.ToDo)).Order().FirstOrDefault()).Distinct().ToArray();
+        if (rest is [not ChartState.None]) yield return rest[0];
+    }
+
+    private IEnumerable<ChartState> NewsOf(ChartItem item)
+    {
+        var news = (item with { List = new InAList { Said = _said } }).News().ToArray();
+        return Density == UiDensity.Table ? news.Where(state => state == ChartState.ToDo).Concat(news.Where(state => state != ChartState.ToDo).Take(1)) : news.Take(1);
+    }
+
+    private RenderFragment Charts((ChartItem Item, object Key, int Before)[] items, string? name) => Density switch
+    {
+        UiDensity.Compact => @<div class="piu-tiles" role="list" aria-label="@name">
+            @foreach (var (item, key, before) in items)
+            {
+                <div role="listitem" @key="key"><ChartTile Item="AsATile(item, before)" Value="@SortedValue(item)" OnOpen="OnOpen" /></div>
+            }
+        </div>,
+        UiDensity.Table => @<div class="piu-rowsbox" role="list" aria-label="@name">
+            @foreach (var rows in items.Chunk(RowsDrawnTogether))
+            {
+                <div class="piu-rows" data-facts="@_columns.Count" style="--n:@rows.Length">
+                    @foreach (var (item, key, before) in rows)
+                    {
+                        <ChartRow @key="key" Item="AsARow(item, before)" End="@Actions?.Invoke(item)" OnToDo="ToDoOf(item)" OnOpen="OnOpen" />
+                    }
+                </div>
+            }
+        </div>,
+        _ => @<div class="piu-charts" role="list" aria-label="@name">
+            @foreach (var (item, key, before) in items)
+            {
+                <ChartCard @key="key" role="listitem" Item="AsACard(item, before)" Corner="@Corner?.Invoke(item)" Actions="@Actions?.Invoke(item)" OnToDo="ToDoOf(item)" OnOpen="OnOpen" />
+            }
+        </div>
+    };
+
+    private ChartItem AsACard(ChartItem item, int before) => item with { List = InIt(before) with { Note = item.Note == null ? SortedPart(item) : null }, Note = item.Note ?? _sorted?.WordsOf(item) };
+
+    private ChartItem AsATile(ChartItem item, int before) => item with { List = InIt(before) with { Corner = Corner?.Invoke(item), Value = SortedPart(item) } };
+
+    private ChartItem AsARow(ChartItem item, int before) => item with
+    {
+        List = InIt(before) with
+        {
+            HasMarks = _hasMarks, Corner = Corner?.Invoke(item), Facts = _columns.Select(column => Fact(column, item)).ToArray(),
+            Note = _sorted is { Number: false } sorted && !sorted.IsEmptyFor(item) ? SortedNote(sorted, item) : null
+        }
+    };
+
+    private InAList InIt(int before) => new() { Said = _said, Twin = before > 0 ? before : null };
+
+    private RenderFragment? SortedPart(ChartItem item) => _sorted is { } sorted && sorted.WordsOf(item) == null && !sorted.IsEmptyFor(item) ? sorted.Cell(item) : null;
+
+    private string? SortedValue(ChartItem item) =>
+        _sorted != null ? _sorted.WordsOf(item) ?? Figure.Dash
+        : IsSortedBy(ByScore) && item is { ShowScore: true, Score.Number: { } number } ? number.ToString("N0")
+        : null;
+
+    private RenderFragment Fact(Column<ChartItem> column, ChartItem item)
+    {
+        RenderFragment said = @<text><span class="piu-hide">@column.Title</span>@(" ")@if (column.IsEmptyFor(item)) {@Figure.Dash} else {@column.Cell(item)}</text>;
+        var look = string.Join(" ", new[] { column.Number ? "n" : null, column == _sorted ? "by" : null }.OfType<string>());
+        return look.Length == 0 ? said : @<span class="@look">@said</span>;
+    }
+
+    private static RenderFragment SortedNote(Column<ChartItem> column, ChartItem item) =>
+        @<text><span class="by" data-first="@((item.Note != null).When())">@column.Cell(item)</span>@if (item.Note != null) {@(" ")<span class="own">@item.Note</span>}</text>;
+
+    private EventCallback<bool> ToDoOf(ChartItem item) => OnToDo.HasDelegate ? EventCallback.Factory.Create<bool>(this, () => OnToDo.InvokeAsync(item)) : default;
+
+    private static IEnumerable<(T Item, object Key, int Before)> Keyed<T, TKey>(IEnumerable<T> items, Func<T, TKey> keyOf, Dictionary<TKey, int> seen) where TKey : notnull
+    {
+        foreach (var item in items)
+        {
+            var key = keyOf(item);
+            var before = seen.GetValueOrDefault(key);
+            seen[key] = before + 1;
+            yield return (item, (key, before), before);
+        }
+    }
+
+    private bool IsSortedBy(string name) => name.Equals(Sort?.Name, StringComparison.OrdinalIgnoreCase);
+
+    private bool HasWorth => _all.Any(item => item.Value != null);
+
+    private bool HasScores => _all.Any(item => item.ShowScore);
+
+    private bool HasAnEnd => Actions != null || OnOpen.HasDelegate || OnToDo.HasDelegate;
+
+    private RowTracks Tracks => new()
+    {
+        Columns = _columns, Sorted = _sorted, Bubble = _all.Max(item => Bubble.Of(item.Chart, item.Mix).RowWidth),
+        HasMarks = _hasMarks, HasScores = HasScores, HasWorth = HasWorth, HasButtons = OnOpen.HasDelegate || OnToDo.HasDelegate, HasEndOfItsOwn = Actions != null
+    };
+
+    private RenderFragment Heads => @<div class="heads" role="group" aria-label="@(Sort != null ? L["Sort by"] : L["Columns"])">
+        @Head(ByName, L["Chart"], "chart", null, true, true)
+        @foreach (var column in _columns)
+        {
+            @Head(column.Title, column.Title, column.Number ? "fact n" : "fact", column.Title, column.SortKey != null, !column.Number)
+        }
+        @if (HasScores)
+        {
+            @Head(ByScore, ScoreHead is null or ByScore ? L["Score"] : ScoreHead, HasWorth || HasAnEnd ? "score" : "score last", null, true, false)
+        }
+        @if (HasWorth)
+        {
+            @Head(ByWorth, L["PUMBILITY"], HasAnEnd ? "value" : "value last", null, true, false)
+        }
+        @if (Actions != null)
+        {
+            <span class="end" aria-hidden="true" inert>@Actions(_all[0])</span>
+        }
+    </div>;
+
+    private RenderFragment Head(string name, string words, string place, string? column, bool canSort, bool isWords)
+    {
+        var on = IsSortedBy(name) ? Sort : null;
+        string way = isWords ? on is { Down: true } ? L["Z to A"] : L["A to Z"] : on is { Down: true } ? L["highest first"] : L["lowest first"];
+        return @<span class="@place" data-column="@column" data-way="@(on == null ? null : on.Down ? "down" : "up")">@if (canSort && SortChanged.HasDelegate) {<button type="button" class="sort" aria-pressed="@(on == null ? "false" : "true")" @onclick="() => SortChanged.InvokeAsync(new SortBy(name, on == null ? !isWords : !on.Down))">@words@if (on != null) {<span class="piu-hide">, @way</span>}</button>} else {<span>@words</span>}</span>;
+    }
+}

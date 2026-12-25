@@ -1,0 +1,20 @@
+@inherits MyCharts
+<div class="pg-list">
+    <div class="piu-charts" role="list">
+        @foreach (var (chart, note) in _charts)
+        {
+            <ChartCard role="listitem" Item="@(Mine(chart, toDo: chart == "Good Night S20") with { Note = note })" OnToDo="@Save(chart)" />
+        }
+    </div>
+    <BorderLegend Shown="_borders" />
+</div>
+
+@code {
+    private static readonly (string Chart, string Note)[] _charts =
+    [
+        ("Chase Me S20", "#32 in your top 50"), ("Solve My Hurt - SHORT CUT - S20", "Played 14 Aug"), ("Good Night S20", "#44 in your top 50"), ("MilK S20", "Played 28 Sep"), ("Necromancy S20", "Played 12 Oct"),
+        ("Kokugen Kairou Labyrinth S20", "#43 in your top 50")
+    ];
+
+    private HashSet<ChartState> _borders => _charts.Select(each => Mine(each.Chart, toDo: each.Chart == "Good Night S20").Yours.DefaultIfEmpty().Min()).ToHashSet();
+}

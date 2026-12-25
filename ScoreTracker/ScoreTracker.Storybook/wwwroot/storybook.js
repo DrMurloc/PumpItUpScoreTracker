@@ -89,7 +89,8 @@
   document.addEventListener('click', e => e.target.closest('[data-more]')?.closest('[data-cut]').removeAttribute('data-cut'));
 
   $$('[data-drawn] [popover]').forEach(box => {
-    const by = $(`[popovertarget="${box.id}"]`); box.removeAttribute('popover'); box.dataset.inline = ''; if (!by) return; by.removeAttribute('popovertarget'); by.dataset.opened = '';
+    const by = $(`[popovertarget="${box.id}"]`); box.removeAttribute('popover'); box.dataset.inline = ''; if (box.closest('.ex-phone, [data-drawn=sheet]')) box.dataset.sheet = ''; if (!by) return; by.removeAttribute('popovertarget'); by.dataset.opened = '';
+    if (by.closest('.piu-chart')) by.closest('.pg-scene, [data-drawn=sheet]').append(box);
     const scene = by.closest('.pg-scene'); if (!scene) return;
     const hang = () => {
       box.style.left = box.style.top = '0'; const o = box.getBoundingClientRect(), at = PIU.spotOf(by), room = scene.getBoundingClientRect(), top = at.bottom - room.top + 6;
@@ -101,6 +102,41 @@
     const box = Object.assign(document.createElement('div'), { id: d.id, className: d.className }); Object.assign(box.dataset, d.dataset, { inline: '' }, d.closest('.ex-phone') && { shape: 'sheet' });
     box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', d.getAttribute('aria-labelledby')); box.append(...d.childNodes); d.replaceWith(box);
   });
+  const nameParts = box => {
+    const draw = () => {
+      const all = box.getBoundingClientRect(), card = box.firstElementChild.getBoundingClientRect(); if (!all.width) return;
+      for (const name of $$(':scope > b', box)) {
+        const piece = $(name.dataset.of, box)?.getBoundingClientRect(), line = name.nextElementSibling, left = name.dataset.side === 'left', isCover = name.dataset.of === '.cover'; if (!piece) continue;
+        const y = piece.top + piece.height * (isCover ? .52 : .5) - all.top; name.style.top = `${y}px`; line.style.top = `${Math.round(y)}px`;
+        const at = name.getBoundingClientRect(), from = left ? at.right - all.left + 8 : (isCover ? card.right - 14 : piece.right) - all.left + 3, to = left ? piece.left - all.left - 3 : at.left - all.left - 8;
+        line.style.left = `${from}px`; line.style.width = `${Math.max(0, to - from)}px`;
+      }
+    };
+    new ResizeObserver(draw).observe(box); void document.fonts.ready.then(draw); new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-mix'] });
+  };
+  PIU.arrives('[data-names-parts]', nameParts);
+  const stageOf = part => { let box = part.parentElement; while (/^(contents|none)$/.test(getComputedStyle(box).display)) box = box.parentElement; return box; };
+  const roomIn = box => { const { paddingLeft, paddingRight } = getComputedStyle(box); return box.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight); };
+  const fit = part => { const width = +part.dataset.fits, room = roomIn(stageOf(part)); if (room <= 0) return; part.style.width = `${width}px`; part.style.zoom = Math.min(1, room / width); };
+  const rooms = new ResizeObserver(all => all.forEach(({ target }) => $$('[data-fits]', target).forEach(fit)));
+  const fitted = new MutationObserver(all => all.forEach(({ target }) => fit(target)));
+  PIU.arrives('[data-fits]', part => {
+    const stage = stageOf(part), room = roomIn(stage), slide = part.closest('.live:not([inert])')?.querySelector('input[type=range]');
+    fit(part); fitted.observe(part, { attributes: true, attributeFilter: ['data-fits'] }); rooms.observe(stage);
+    if (slide && slide.value !== part.dataset.onAPhone && room > 0 && room < 480) { slide.value = part.dataset.onAPhone; slide.dispatchEvent(new Event('input', { bubbles: true })); }
+  });
+  $$('[data-measures]').forEach(size => {
+    const row = size.parentElement, says = size.firstElementChild, measure = () => { const width = $(size.dataset.measures, row).getBoundingClientRect().width; if (!width) return; says.style.width = `${width}px`; says.textContent = Math.round(width); };
+    new ResizeObserver(measure).observe(row);
+  });
+  $$('[data-drags]').forEach(box => {
+    const range = $('input[type=range]', box), says = $('output', box), part = box.lastElementChild, draw = () => { says.textContent = range.value; part.style.width = `${range.value / 16}rem`; };
+    range.addEventListener('input', draw);
+    new ResizeObserver(() => { const room = Math.min(640, Math.round(range.offsetWidth)), isFull = range.value === range.max; if (!room) return; range.max = room; if (isFull || range.value > room) range.value = room; draw(); }).observe(range);
+  });
+  PIU.arrives('[data-starts-in]', pane => { pane.scrollTop += $(pane.dataset.startsIn, pane).getBoundingClientRect().top - pane.getBoundingClientRect().top; });
+  addEventListener('load', () => $$('[data-presses]').forEach(box => $(box.dataset.presses, box).click()));
+
   const scaled = new ResizeObserver(all => all.forEach(({ target }) => { const page = target.firstElementChild; page.style.scale = target.clientWidth / page.dataset.scaled; }));
   $$('[data-scaled]').forEach(page => scaled.observe(page.parentElement));
 
@@ -140,6 +176,7 @@
     for (const sheet of document.styleSheets) if (sheet.href?.includes('/_content/ScoreTracker.Components/')) walk(sheet.cssRules, x => x);
     document.head.append(Object.assign(document.createElement('style'), { textContent: out.join('\n') }));
   };
+  $$('[data-held-part]').forEach(el => { $(el.dataset.heldPart, el).dataset.force = el.dataset.held; });
   $$('.piu-statbox[data-force]').forEach(box => { $('.piu-stat', box).dataset.force = box.dataset.force; });
   $$('[data-force=done] [data-copy]').forEach(button => { button.dataset.done = 'yes'; $('.label', button).textContent = button.dataset.said; });
   $$('[data-counts-pictures]').forEach(line => {

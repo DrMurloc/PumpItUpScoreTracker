@@ -1,0 +1,10 @@
+<Panel Title="March of Murlocs" Note="Fall 2026, best session of each player" Flush="true"><Board Rows="SampleNight.Fall" Columns="_columns" Count="6" Empty="No sessions yet." aria-label="March of Murlocs, Fall 2026" /></Panel>
+
+@code {
+    private static readonly Column<SampleNight>[] _columns =
+    [
+        new("Charts", night => night.Charts) { Drop = 2, Brief = "{0} charts", Quiet = true }, new("Avg lvl", night => night.Level.ToString("N2")) { Drop = 2, Brief = "{0} lvl", Quiet = true },
+        new("Downtime", night => night.Downtime) { Drop = 1, Brief = "{0} rest", Quiet = true }, new("Date", night => night.Date) { Drop = 1, Quiet = true },
+        new("Video", night => @<text>@if (night.HasVideo) {<Icon Name="IconName.Watch" Label="Video" />}</text>) { Drop = 1, Quiet = true }, new("Points", night => night.Points)
+    ];
+}

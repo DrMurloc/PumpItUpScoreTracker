@@ -9,4 +9,9 @@ internal static class BunitInteractive
     {
         context.Renderer.SetRendererInfo(new RendererInfo("Server", true));
     }
+
+    internal static void RenderStatic(this TestContext context)
+    {
+        context.Renderer.SetRendererInfo(new RendererInfo("Static", false));
+    }
 }

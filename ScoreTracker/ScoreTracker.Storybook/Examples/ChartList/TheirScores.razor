@@ -1,0 +1,18 @@
+<ChartList Items="_scores" OnToDo="SaveToDo" Empty="No scores yet" aria-label="TWISTR’s scores" />
+
+@code {
+    private static readonly (string Chart, int Score, PhoenixPlate Plate, string Worth)[] _theirs =
+    [
+        ("Paradoxx S26", 962_058, PhoenixPlate.TalentedGame, "402"), ("Achluoias S24", 984_631, PhoenixPlate.MarvelousGame, "384"), ("Star Command D23", 995_753, PhoenixPlate.MarvelousGame, "369"),
+        ("Big Daddy D23", 990_025, PhoenixPlate.MarvelousGame, "367"), ("Odin D23", 993_806, PhoenixPlate.MarvelousGame, "367"), ("Further S24", 900_857, PhoenixPlate.TalentedGame, "347")
+    ];
+
+    private IReadOnlyList<ChartItem> _scores = [];
+
+    protected override void OnInitialized() => _scores = _theirs.Select(each => new ChartItem(SampleScores.Of(each.Chart).Chart, Mix)
+    {
+        Score = new ScoreEntry(each.Score, each.Plate), Value = each.Worth, ScoreOf = SamplePlayers.Twistr, Yours = each.Chart is "Star Command D23" or "Further S24" ? [ChartState.ToDo] : []
+    }).ToArray();
+
+    private void SaveToDo(ChartItem item) => _scores = [.. _scores.Select(each => each == item ? each with { Yours = each.Yours.Count > 0 ? [] : [ChartState.ToDo] } : each)];
+}

@@ -1,0 +1,22 @@
+<div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+    @foreach (var (chart, players, around) in _near)
+    {
+        var open = _open == chart;
+        <ChartRow Item="@(SampleScores.On(chart, Mix) with { Yours = [] })">
+            <End><IconButton Icon="@(open ? IconName.Collapse : IconName.Expand)" Label="Peers around you" Size="Size.Small" ShowsName="false" aria-expanded="@(open ? "true" : "false")" OnClick="() => _open = open ? null : chart" /></End>
+            <Under>@if (open) {<Board Rows="around" Columns="_score" You="around[1]" Top="3" Count="players" PageHref="@(_ => "#")" Empty="Nobody here has played this yet." aria-label="@($"{chart}, around you")" />}</Under>
+        </ChartRow>
+    }
+</div></div>
+
+@code {
+    private static readonly Column<SampleEntry>[] _score = [new("Score", entry => entry.Score)];
+
+    private static readonly (string Chart, int Players, SampleEntry[] Around)[] _near =
+    [
+        ("Point Break D23", 86, [SampleEntry.With(SamplePlayers.Otterpop, 16, 974_852), SampleEntry.With(SamplePlayers.Nightjar, 17, 973_542), SampleEntry.With(SamplePlayers.Holdtight, 18, 972_563)]),
+        ("Demon of Laplace D23", 78, [SampleEntry.With(SamplePlayers.Marisol, 35, 970_128), SampleEntry.With(SamplePlayers.Nightjar, 36, 970_024), SampleEntry.With(SamplePlayers.Otterpop, 37, 969_442)])
+    ];
+
+    private string? _open = "Point Break D23";
+}

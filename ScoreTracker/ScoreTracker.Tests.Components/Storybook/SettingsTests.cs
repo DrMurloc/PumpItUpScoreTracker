@@ -41,20 +41,60 @@ public sealed class SettingsTests : StorybookTestBase
     public void ARecordASettingAsksForIsOnThePageOfItsComponentWithWordsForEachOfItsOwn()
     {
         Problems.None(Stories.All.SelectMany(story => story.Components.SelectMany(component => Settings.PropertiesOf(component))
-            .Select(setting => RecordIn(setting.PropertyType)).OfType<Type>().Distinct().Select(record =>
-                !story.Records.Contains(record) ? $"{story.Title} asks for a {record.Name}: name it in its Records"
-                : Settings.Of(record).Parameters.FirstOrDefault(setting => string.IsNullOrWhiteSpace(setting.Says)) is { } silent ? $"{record.Name}.{silent.Name} has no words: put them beside it in [Says(\"…\")]"
+            .SelectMany(setting => RecordsIn(setting.PropertyType)).Distinct().Select(record =>
+                !story.Records.Any(listed => Open(listed) == record) ? $"{story.Title} asks for a {Settings.NameOf(record)}: name it in its Records"
+                : Settings.Of(record).Parameters.FirstOrDefault(setting => string.IsNullOrWhiteSpace(setting.Says)) is { } silent ? $"{Settings.NameOf(record)}.{silent.Name} has no words: put them beside it in [Says(\"…\")]"
                 : null)));
-        Assert.Equal(typeof(Crumb), RecordIn(typeof(IReadOnlyList<Crumb>)));
-        Assert.Null(RecordIn(typeof(Size)));
+        Assert.Equal([typeof(Crumb)], RecordsIn(typeof(IReadOnlyList<Crumb>)));
+        Assert.Equal([typeof(ChartItem), typeof(Column<>)], RecordsIn(typeof(IReadOnlyList<Column<ChartItem>>)));
+        Assert.Empty(RecordsIn(typeof(Size)));
     }
 
     private static IEnumerable<(string, string, string)> Listed(Type type) => Settings.Of(type).Parameters.Select(setting => (setting.Name, setting.Type, setting.Default));
 
-    private static Type? RecordIn(Type type)
+    private static IEnumerable<Type> RecordsIn(Type type)
     {
-        var one = type.IsGenericType ? type.GetGenericArguments()[0] : type;
-        return one.Assembly == typeof(Crumb).Assembly && one.GetMethod("<Clone>$") != null ? one : null;
+        if (type.IsGenericParameter) return type.GetGenericParameterConstraints().SelectMany(RecordsIn);
+        var inside = type.GetGenericArguments().SelectMany(RecordsIn);
+        return type.Assembly == typeof(Crumb).Assembly && type.GetMethod("<Clone>$") != null ? inside.Append(Open(type)) : inside;
+    }
+
+    private static Type Open(Type type) => type.IsGenericType ? type.GetGenericTypeDefinition() : type;
+
+    [Fact]
+    [Trait("Verifies", "STORY-007")]
+    public void AComponentAndARecordOfSomeTypeAreListedTheWayOneWritesThem()
+    {
+        Assert.Equal(("Board", "Board"), (Settings.Of(typeof(Board<>)).Name, Settings.Of(typeof(Board<>)).Heading));
+        Assert.Contains(("Rows", "IReadOnlyList<BoardEntry>", "required"), Listed(typeof(Board<>)));
+        Assert.Contains(("Columns", "IReadOnlyList<Column<BoardEntry>>", "required"), Listed(typeof(Board<>)));
+        Assert.Contains(("You", "BoardEntry?", "null"), Listed(typeof(Board<>)));
+        Assert.Contains(("Find", "Func<string, CancellationToken, Task<IReadOnlyList<Found<BoardEntry>>>>?", "null"), Listed(typeof(Board<>)));
+
+        Assert.Equal(("ColumnPicker", "ColumnPicker<T>"), (Settings.Of(typeof(ColumnPicker<>)).Name, Settings.Of(typeof(ColumnPicker<>)).Heading));
+        Assert.Contains(("Columns", "IReadOnlyList<Column<T>>", "required"), Listed(typeof(ColumnPicker<>)));
+
+        Assert.Equal(("Column", "Column<BoardEntry>"), (Settings.Of(typeof(Column<BoardEntry>)).Name, Settings.Of(typeof(Column<BoardEntry>)).Heading));
+        Assert.Contains(("Title", "string", "required"), Listed(typeof(Column<BoardEntry>)));
+        Assert.Contains(("SortKey", "Func<BoardEntry, object?>?", "null"), Listed(typeof(Column<BoardEntry>)));
+    }
+
+    [Fact]
+    public void WhatCSharpWritesInItsOwnWayIsWrittenThatWayToo()
+    {
+        Assert.Equal([("Names", "string[]", "required"), ("Best", "(string, int)?", "null"), ("Anything", "object", "required")], Listed(typeof(Odd)));
+    }
+
+    private sealed record Odd
+    {
+        [Says("Who is on it.")]
+        public required string[] Names { get; init; }
+
+        [Says("Who is first, and with what.")]
+        public (string Name, int Score)? Best { get; init; }
+
+        [Says("Whatever it is.")]
+        public required object Anything { get; init; }
     }
 
     private sealed class NoNames : ComponentBase

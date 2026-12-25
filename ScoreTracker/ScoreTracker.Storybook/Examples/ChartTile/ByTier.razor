@@ -1,0 +1,18 @@
+@inherits MyCharts
+<ChartList Groups="_tiers" Density="UiDensity.Compact" Empty="No charts here" />
+
+@code {
+    private IReadOnlyList<ChartGroup> _tiers = [];
+
+    protected override void OnInitialized() => _tiers =
+    [
+        Tier("Strong", TierColor.VeryHigh, "8 6 - FULL SONG - S21", "PRiMA MATERiA S21", "Altale S21"),
+        Tier("Solid", TierColor.High, "Caprice of DJ Otada S21", "Good Night - FULL SONG - S21", "The Reverie S21", "YOU AND I S21", "Gargoyle - FULL SONG - S21"),
+        Tier("Average", TierColor.Average, "INFINITY S21", "Telling Fortune Flower S21", "Glimmer Gleam S21", "Solve My Hurt S21"),
+        Tier("Modest", TierColor.Low, "PARADOXX - SHORT CUT - S21", "Acquire S21", "Little Munchkin S21", "Dream To Nightmare S21", "Paradoxx S21"),
+        Tier("Poor", TierColor.Lowest, "Beethoven Influenza S21", "Ultimatum S21", "Escape S21", "Vacuum S21", "HTTP S21", "Full Moon S21")
+    ];
+
+    private ChartGroup Tier(string name, TierColor color, params string[] charts) =>
+        new(name, charts.Select(chart => Mine(chart, toDo: chart is "Little Munchkin S21" or "Ultimatum S21" or "Vacuum S21")).ToArray()) { Color = color, Folds = false };
+}

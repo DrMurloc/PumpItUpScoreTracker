@@ -1,0 +1,13 @@
+<div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+    @foreach (var (chart, expected) in _expected)
+    {
+        var item = SampleScores.On(chart, Mix);
+        <ChartRow Item="@(item with { Yours = [], Value = null, Note = $"Expected {expected:N0}" })">
+            <End><Change By="@(item.Score!.Number - expected)" /></End>
+        </ChartRow>
+    }
+</div></div>
+
+@code {
+    private static readonly (string Chart, int Expected)[] _expected = [("Cleaner - SHORT CUT - S22", 976_470), ("4NT S22", 975_446), ("See S22", 975_061), ("Destr0yer S22", 969_341)];
+}

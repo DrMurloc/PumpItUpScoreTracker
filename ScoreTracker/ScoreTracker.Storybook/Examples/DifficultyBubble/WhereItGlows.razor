@@ -1,0 +1,12 @@
+<div class="pg-where">
+    <ChartCard Item="@(SampleScores.On("See S22", MixEnum.Phoenix2) with { Glow = BubbleGlow.Rare, Note = "#11 in your top 50", Yours = _isToDo ? [ChartState.ToDo, ChartState.Top50] : [ChartState.Top50] })" OnToDo="on => _isToDo = on" />
+    <ChartTile Item="@(SampleScores.On("Cleaner - SHORT CUT - S22", MixEnum.Phoenix2) with { Glow = BubbleGlow.Held })" />
+    <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+        <ChartRow Item="@(SampleScores.On("See S22", MixEnum.Phoenix2) with { Yours = [], Glow = BubbleGlow.Rare })" /><ChartRow Item="@(SampleScores.On("Cleaner - SHORT CUT - S22", MixEnum.Phoenix2) with { Yours = [], Glow = BubbleGlow.Held })" />
+        <ChartRow Item="@(SampleScores.On("4NT S22", MixEnum.Phoenix2) with { Yours = [] })" />
+    </div></div>
+</div>
+
+@code {
+    private bool _isToDo;
+}

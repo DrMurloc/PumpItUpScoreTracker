@@ -1,0 +1,20 @@
+<Panel Flush="true"><div data-presses=".row:nth-child(5) > .end > .open"><Board Rows="_club" Columns="_columns" You="_club[3]" Count="6" Empty="No rankings yet." aria-label="Playstyles on a board">
+    <Under Context="entry"><FactRows Items="@([new("Average score", entry.Average.ToString("N0"))])" /></Under>
+</Board></div></Panel>
+
+@code {
+    private static readonly ClubEntry[] _club =
+    [
+        new(SamplePlayers.Brackets, RecapPlayerType.PassRefiner, 2044, 26.31, 20_077, 970_821) { Place = 1, Mark = PlayerMark.Rival }, new(SamplePlayers.Narae, RecapPlayerType.Perfectionist, 1126, 25.77, 19_441, 985_171) { Place = 2 },
+        new(SamplePlayers.Marisol, RecapPlayerType.Competitive, 1377, 21.98, 17_753, 983_438) { Place = 3 }, new(SamplePlayers.Nightjar, RecapPlayerType.BalancedPlayer, 1592, 22.13, 17_738, 979_496) { Place = 4 },
+        new(SamplePlayers.Holdtight, RecapPlayerType.PassPusher, 2418, 22.30, 17_702, 964_695) { Place = 5 }, new(SamplePlayers.Ines, null, 8, 17.68, 2561, 942_353) { Place = 6 }
+    ];
+
+    private static readonly Column<ClubEntry>[] _columns =
+    [
+        new("Playstyle", entry => @<text>@if (entry.Playstyle is { } playstyle) {<PlaystyleTag Playstyle="playstyle" />}</text>) { Drop = 2 },
+        new("Charts", entry => entry.Charts) { Drop = 1, Quiet = true }, new("Comp. level", entry => entry.Level.ToString("N2")) { Quiet = true }, new("PUMBILITY", entry => entry.Pumbility)
+    ];
+
+    private sealed record ClubEntry(PlayerCard Player, RecapPlayerType? Playstyle, int Charts, double Level, int Pumbility, int Average) : BoardEntry(Player, MixEnum.Phoenix2);
+}

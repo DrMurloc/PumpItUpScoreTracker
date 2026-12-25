@@ -1,0 +1,11 @@
+<div class="pg-cards">
+    <figure><div style="width:10.5rem"><ChartCard Item="@(SampleScores.On("Spooky Macaron S20", Mix) with { Yours = [] })"><Corner><Tag Words="New chart" Tone="Tone.Info" /></Corner></ChartCard></div>168 px</figure>
+    <figure><div style="width:10.5rem"><ChartCard Item="@(SampleScores.On("Spooky Macaron S20", Mix) with { Yours = [] })"><Corner><Tag Words="Em andamento" Live="true" /></Corner></ChartCard></div>168 px, in Portuguese</figure>
+    <figure><div style="width:6rem"><ChartList Items="_one" Density="UiDensity.Compact" Empty="No charts yet"><Corner><Tag Words="Em andamento" Live="true" /></Corner></ChartList></div>96 px: no room</figure>
+</div>
+
+@code {
+    private ChartItem[] _one = [];
+
+    protected override void OnInitialized() => _one = [SampleScores.On("Spooky Macaron S20", Mix) with { Yours = [] }];
+}

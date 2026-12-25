@@ -1,0 +1,74 @@
+<style>
+.pg-address{display:flex;align-items:center;gap:.375rem;min-width:0;padding:.25rem .75rem .25rem .375rem;border-bottom:1px solid var(--line);background:var(--fill-1)}
+.pg-address>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 var(--type-note)/1.6 var(--font-code);color:var(--mix-ink-muted)}
+.pg-window{--bar-h:0px;height:31rem;overflow:auto;overscroll-behavior:contain;background:var(--mix-bg)}
+.pg-window:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+.pg-pair{display:flex;flex-wrap:wrap;gap:1.75rem 1.5rem;justify-content:center;align-items:start}
+.pg-desk{position:relative;width:22.5rem;max-width:100%}
+.pg-desk>.list{display:none}
+@@container stage (min-width:36rem){.pg-desk{height:425px;overflow:clip}.pg-desk .piu-pop{position:absolute;inset:calc(100% - .375rem) 0 auto}.pg-desk>.list{display:block;margin-top:2.25rem}}
+@@container folders (min-width:17rem){.pg-desk .levels{--cols:10;--lv:2.25rem;--lv-type:var(--type-lead);gap:2px}}
+.pg-phone{position:relative;width:392px;height:746px;border:8px solid color-mix(in srgb,var(--mix-ink) 12%,black);border-radius:34px;overflow:clip;background:var(--mix-bg);zoom:.57;isolation:isolate}
+.pg-phone .picker .piu-pop{display:none}
+.pg-phone>.dark{position:absolute;inset:0;z-index:40;background:var(--scrim)}
+.pg-phone>.piu-folderpicker{position:static}
+.pg-phone>.piu-folderpicker>.in{display:none}
+.pg-phone>.piu-folderpicker>.piu-pop{position:absolute;z-index:41;inset:auto 0 0;max-height:90%;overflow:auto}
+@@media(max-width:699.98px){.pg-phone{zoom:.84}}
+.pg-panel{max-width:26rem;margin-inline:auto}
+.pg-count{display:grid;grid-template-columns:minmax(0,22.5rem) minmax(0,1fr);align-items:center;gap:1rem 2rem}
+@@container stage (max-width:34rem){.pg-count{grid-template-columns:minmax(0,1fr)}}
+.pg-ground{padding:1.625rem min(1.5rem,5cqi);background:var(--mix-bg);color:var(--mix-ink)}
+.pg-ground>*{max-width:22.5rem;margin-inline:auto}
+.pg-tight{display:grid;grid-template-columns:260px minmax(0,1fr);gap:1.75rem 2rem;align-items:start}
+.pg-tight>:first-child{display:grid;gap:1rem;width:260px;max-width:100%}
+@@container stage (max-width:36rem){.pg-tight{grid-template-columns:minmax(0,1fr)}}
+.pg-full{display:grid;gap:.5rem;width:100%}
+</style>
+
+<Example Of="typeof(Examples.FolderPicker.StepAlong)" Title="Step along, or press the name for every folder. Scroll and it stays. Back goes to the folder before." Flush="true" Live="true" />
+
+<Section Title="Every folder">
+    <p>A level’s last digit is always in the same column: 21 is under 11. Press another type, and the panel stays open and as tall as it was.</p>
+    <Example Of="typeof(Examples.FolderPicker.OnADeskAndAPhone)" Title="Over the list on a desktop. On a phone it comes up from the bottom." />
+</Section>
+
+<Section Title="Several at once">
+    <p>For a draw or a widget the panel is open, and what’s picked is under it.</p>
+    <Example Of="typeof(Examples.FolderPicker.Several)" Title="Pick a level, or take one out." Live="true" />
+    <Example Of="typeof(Examples.FolderPicker.NoMoreThanTwo)" Title="This widget holds two, so the rest are grey. Take one out and they’re back." Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="290">
+        <State Label="At rest">@On(21)</State>
+        <State Label="Under a mouse">@On(21, "hover", ".step:last-of-type")</State>
+        <State Label="Under a finger">@On(21, "active", ".step:last-of-type")</State>
+        <State Label="Reached by keyboard">@On(21, "focus", ".now")</State>
+        <State Label="The first folder">@On(1)</State>
+        <State Label="The last folder">@On(26)</State>
+        <State Label="Beside grey ones" Note="S23 and S24 are empty: the step goes over them."><FolderPicker Mix="MixEnum.Phoenix2" Value="new Folder(ChartType.Single, 22)" IsOff="folder => folder is { Type: ChartType.Single, Level: 23 or 24 }" /></State>
+        <State Label="All folders"><FolderPicker Mix="MixEnum.Phoenix2" Value="Folder.All" AllowAll="true" /></State>
+        <State Label="While the list changes"><FolderPicker Mix="MixEnum.Phoenix2" Value="new Folder(ChartType.Single, 21)" Disabled="true" /></State>
+        <State Label="No connection"><div data-offline class="pg-full">@On(21)</div></State>
+    </States>
+</Section>
+
+<Section Title="Five presses, one load">
+    <Example Of="typeof(Examples.FolderPicker.OneLoad)" Title="Press Next five times, fast. The name keeps up with you, and the page hears of it once." Live="true" />
+</Section>
+
+<Section Title="Another mix">
+    <p>The mix says which types there are. RISE has Half-Doubles and no Co-op, so that button isn’t there.</p>
+    <Example Of="typeof(Examples.FolderPicker.OnRise)" Flush="true" NoCode="true" />
+</Section>
+
+<Section Title="Tight places">
+    <Example Of="typeof(Examples.FolderPicker.TightPlaces)" Title="At 260 wide the arrows stand alone. In a page’s head it comes right under the title." NoCode="true" />
+</Section>
+
+@code {
+    private static RenderFragment On(int level, string? held = null, string? part = null) => @<FolderPicker Mix="MixEnum.Phoenix2" Value="new Folder(ChartType.Single, level)" data-held="@held" data-held-part="@part" />;
+
+    internal static readonly RenderFragment Picture = @<div data-drawn><FolderPicker Mix="MixEnum.Phoenix2" Value="new Folder(ChartType.Single, 21)" ProgressOf="SampleTiers.PassedOf" /></div>;
+}

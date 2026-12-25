@@ -52,7 +52,7 @@ public sealed class EveryComponentTests : StorybookTestBase
     [InlineData(typeof(Thirteen), "Thirteen has 13 settings, and 12 is the most: it's two components")]
     public void ASettingWithoutWordsAndOneTooManyAreFound(Type component, string problem)
     {
-        Assert.Equal([problem], Missing(component, Stories.All[0], [$"<{component.Name} />"]));
+        Assert.Equal([problem], Missing(component, Stories.All[0], [$"<{Settings.NameOf(component)} />"]));
     }
 
     [Fact]
@@ -68,33 +68,33 @@ public sealed class EveryComponentTests : StorybookTestBase
     {
         Problems.None(Library.SelectMany(component => Settings.Of(component).Parameters
             .Where(setting => OneNameOneType.TryGetValue(setting.Name, out var type) && setting.Type.TrimEnd('?') != type)
-            .Select(setting => $"{component.Name}.{setting.Name} is {setting.Type}, and everywhere else it's {OneNameOneType[setting.Name]}")));
+            .Select(setting => $"{Settings.NameOf(component)}.{setting.Name} is {setting.Type}, and everywhere else it's {OneNameOneType[setting.Name]}")));
     }
 
     private static IEnumerable<string> ExamplesOn(IRenderedFragment page)
     {
         return page.FindComponents<Example>().Select(example => ExampleFile.TextOf(example.Instance.Of))
             .Concat(page.FindComponents<Snippet>().Select(snippet => ExampleFile.TextOf(snippet.Instance.Of)))
-            .Concat(page.FindComponents<State>().SelectMany(state => state.FindComponents<ComponentBase>()).Select(drawn => $"<{drawn.Instance.GetType().Name} />"));
+            .Concat(page.FindComponents<State>().SelectMany(state => state.FindComponents<ComponentBase>()).Select(drawn => $"<{Settings.NameOf(drawn.Instance.GetType())} />"));
     }
 
     private static IEnumerable<string> Missing(Type component, Story? page, IReadOnlyList<string> examples)
     {
         if (page == null)
         {
-            yield return $"{component.Name} has no page: give it one in Stories";
+            yield return $"{Settings.NameOf(component)} has no page: give it one in Stories";
             yield break;
         }
 
-        if (!examples.Any(text => Regex.IsMatch(text, $@"<{component.Name}[\s/>]")))
-            yield return $"{component.Name} isn't in any example on its page";
+        if (!examples.Any(text => Regex.IsMatch(text, $@"<{Settings.NameOf(component)}[\s/>]")))
+            yield return $"{Settings.NameOf(component)} isn't in any example on its page";
 
         var settings = Settings.Of(component);
         foreach (var setting in settings.Parameters.Concat(settings.Content).Concat(settings.Events)
                      .Where(setting => string.IsNullOrWhiteSpace(setting.Says)))
-            yield return $"{component.Name}.{setting.Name} has no words: put them beside it in [Says(\"…\")]";
+            yield return $"{Settings.NameOf(component)}.{setting.Name} has no words: put them beside it in [Says(\"…\")]";
         if (settings.Parameters.Count > MostSettings)
-            yield return $"{component.Name} has {settings.Parameters.Count} settings, and {MostSettings} is the most: it's two components";
+            yield return $"{Settings.NameOf(component)} has {settings.Parameters.Count} settings, and {MostSettings} is the most: it's two components";
     }
 
     private class Fine : ComponentBase

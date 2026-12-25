@@ -1,0 +1,11 @@
+<Panel Flush="true"><Board Rows="_hard" Columns="_columns" Count="6" Empty="No rankings yet." aria-label="Hard rows" /></Panel>
+
+@code {
+    private static readonly Column<SampleEntry>[] _columns = [new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))];
+
+    private static readonly SampleEntry[] _hard =
+    [
+        SampleRanking.Of(SamplePlayers.LongestName), SampleRanking.Of(SamplePlayers.Otterpop) with { Player = SamplePlayers.Otterpop with { IsPrivate = true } }, SampleRanking.Nightjar, SampleRanking.Of(SamplePlayers.Holdtight),
+        SampleRanking.Of(SamplePlayers.Jonas), SampleRanking.Of(SamplePlayers.Padawan)
+    ];
+}

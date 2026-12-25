@@ -5,9 +5,13 @@
 .pg-kinds>.top{font:500 var(--type-note)/1.2 var(--font-display);color:var(--mix-ink-muted)}
 .pg-kinds>.top+*{border-top-color:var(--line-strong)}
 .pg-kinds>*>b{font:600 var(--type-body)/1.2 var(--font-display)}
-@@container stage (max-width:32rem){.pg-kinds{grid-template-columns:auto minmax(0,1fr);column-gap:.75rem}.pg-kinds>*>:nth-child(4){grid-column:1/-1}.pg-kinds>.top>:nth-child(4){display:none}.pg-kinds>*{row-gap:.375rem}.pg-kinds>*>b{grid-column:1/-1}.pg-kinds>.top>:first-child{display:none}}
+.pg-narrow{display:flex;flex-wrap:wrap;gap:.75rem}
+.pg-narrow>*{width:9.875rem}
+@@container stage (max-width:32rem){.pg-cards>:nth-child(3){display:none}.pg-kinds{grid-template-columns:auto minmax(0,1fr);column-gap:.75rem}.pg-kinds>*>:nth-child(4){grid-column:1/-1}.pg-kinds>.top>:nth-child(4){display:none}.pg-kinds>*{row-gap:.375rem}.pg-kinds>*>b{grid-column:1/-1}.pg-kinds>.top>:first-child{display:none}}
 @@container stage (max-width:16rem){.pg-kinds{display:block}.pg-kinds>*{display:flex;flex-wrap:wrap;gap:.375rem}.pg-kinds>*+*{margin-top:.75rem}.pg-kinds>*>b{flex:0 0 100%}.pg-kinds>.top{display:none}.pg-kinds>.top+*{margin-top:0;padding-top:0;border-top:0}}
 </style>
+
+<Example Of="typeof(Examples.SkillTag.OnACard)" Title="Charts. A card has all of them, core ones first. A tile or a row has none." Live="true" />
 
 <Section Title="Five kinds">
     <p>The color is the kind. The filled ones are what the chart is known for. With a ✦, few charts of its folder have it.</p>
@@ -25,6 +29,10 @@
         <State Label="Reached by keyboard"><SkillTag Name="Bracket Runs" Category="SkillKind.Brackets" Href="#" data-force="focus" /></State>
         <State Label="Core, under a mouse"><SkillTag Name="Bracket Runs" Category="SkillKind.Brackets" Core="true" Href="#" data-force="hover" /></State>
     </States>
+</Section>
+
+<Section Title="In nine languages">
+    <Example Of="typeof(Examples.SkillTag.InOtherLanguages)" Title="The longest one in Spanish and in French, and one in Japanese, on cards as narrow as they get." Live="true" />
 </Section>
 
 @code {

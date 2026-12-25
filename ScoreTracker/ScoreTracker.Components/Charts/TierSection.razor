@@ -1,0 +1,60 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@attribute [AnswersKey("Enter or Space", "Folds it, or opens it.")]
+
+@if (Folds)
+{
+    <details @attributes="More" @key="@(RememberAs ?? Title)" class="piu-band" open="@Open" data-remember="@RememberAs" data-none="@((Ink == null).When())" data-sticks="@Sticks.When()" style="@Band"><summary>@IconArt.Draw(IconName.Next)@Head</summary><div class="inside">@ChildContent</div></details>
+}
+else
+{
+    <section @attributes="More" class="piu-band" data-none="@((Ink == null).When())" data-sticks="@Sticks.When()" style="@Band"><header>@Head</header>@ChildContent</section>
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("The tier, the grade or the week.")]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    [Says("Of the name and its bar. `None` has no bar.")]
+    public TierColor Color { get; set; }
+
+    [Parameter]
+    [Says("How many are in it.")]
+    public int? Count { get; set; }
+
+    [Parameter]
+    [Says("At the right end, folded or not: “12 of 18 passed”.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("`false` is a plain heading.")]
+    public bool Folds { get; set; } = true;
+
+    [Parameter]
+    [Says("How it starts for someone who hasn’t pressed it.")]
+    public bool Open { get; set; } = true;
+
+    [Parameter]
+    [Says("Its name in the page’s own setting. Folded or open, it’s kept there, so what people have folded stays folded.")]
+    public string? RememberAs { get; set; }
+
+    [Parameter]
+    [Says("Its name waits at the top while you’re among what’s in it. Only on a page without a FolderPicker.")]
+    public bool Sticks { get; set; }
+
+    [Parameter]
+    [Says("What’s in it.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string? Ink => ThemeScales.TierColorOf(Color);
+
+    private string? Band => Ink == null ? null : $"--band:{Ink}";
+
+    private RenderFragment Head => @<text><h3 class="name">@Title</h3>@if (Count is { } count) {<span class="count">@count.ToString("N0")</span>}@if (Note != null) {<span class="piu-tail">@Note</span>}</text>;
+}

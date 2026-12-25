@@ -11,9 +11,13 @@ namespace ScoreTracker.Tests.Components.Library;
 
 public sealed class NextRowTests : ComponentTestBase
 {
-    private static readonly Regex EachDrawingsOwn = new("(?<=\")(pop|help)-[0-9a-f]+(?=\")|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
+    private static readonly Regex EachDrawingsOwn = new("(?<=\")(pop|help|own|folder|row|name|why)-[0-9a-f]+(?=(-type|-why)?\")|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
 
     private static readonly PlayMark InTheTop50 = new(PlayMarkKind.Top50, "6th", "In your PUMBILITY top 50");
+
+    private static readonly ChartItem First = SampleScores.On("Odin D23", MixEnum.Phoenix2) with { Yours = [ChartState.ToDo, ChartState.Top50], Note = "#11 of 94 peers", Picked = true, Glow = BubbleGlow.Rare, Skills = [new("Twists", SkillKind.Twists) { Core = true }] };
+
+    private static readonly ChartItem Next = SampleScores.On("Further S24", MixEnum.Phoenix);
 
     private static readonly IReadOnlyDictionary<Type, (string Setting, object? One, object? Next)[]> Parts = new Dictionary<Type, (string Setting, object? One, object? Next)[]>
     {
@@ -33,10 +37,26 @@ public sealed class NextRowTests : ComponentTestBase
         [typeof(PlaystyleTag)] = [("Playstyle", RecapPlayerType.PassPusher, RecapPlayerType.Perfectionist), ("Short", false, true)],
         [typeof(TitleBadge)] = [("Name", "DIAMOND LV.4", "[S] EXPERT LV.4"), ("Mix", MixEnum.Phoenix2, MixEnum.Phoenix), ("ShowName", false, true)],
         [typeof(ProgressBar)] = [("Value", 737.55, 12d), ("Max", 1000d, 214d), ("Gained", 36.35, 0d), ("Label", "DIAMOND to RED BERYL", "Drills"), ("Words", null, "12 of 214")],
-        [typeof(FolderBar)] = [("GradeCounts", Grades((PhoenixLetterGrade.SSS, 3), (PhoenixLetterGrade.A, 5)), Grades((PhoenixLetterGrade.AA, 4))), ("Total", 84, 4), ("Mix", MixEnum.Phoenix2, MixEnum.Phoenix)]
+        [typeof(FolderBar)] = [("GradeCounts", Grades((PhoenixLetterGrade.SSS, 3), (PhoenixLetterGrade.A, 5)), Grades((PhoenixLetterGrade.AA, 4))), ("Total", 84, 4), ("Mix", MixEnum.Phoenix2, MixEnum.Phoenix)],
+        [typeof(ChartCard)] = [("Item", First, Next)],
+        [typeof(ChartTile)] = [("Item", First, Next), ("Value", "4:26", null)],
+        [typeof(ChartRow)] = [("Item", First, Next), ("Number", "2", null), ("Facts", new[] { "2:07" }, Array.Empty<string>()), ("Joined", false, true)],
+        [typeof(BorderLegend)] = [("Shown", new HashSet<ChartState> { ChartState.None, ChartState.ToDo, ChartState.Passed }, new HashSet<ChartState> { ChartState.Top50 }), ("AsMarks", true, false), ("PeerColors", true, false)],
+        [typeof(OwnScore)] = [("Chart", First.Chart, Next.Chart), ("Score", First.Score, new ScoreEntry(855_091, ScoreResult.Broken)), ("Mix", MixEnum.Phoenix2, MixEnum.Phoenix), ("Standing", First.Standing, null), ("ShowPlace", true, false)],
+        [typeof(TierSection)] = [("Title", "Very High", "Week of 19 Oct"), ("Color", TierColor.VeryHigh, TierColor.None), ("Count", 6, null), ("Note", "6 of 6 cleared", null)],
+        [typeof(Checkbox)] = [("Label", "Phoenix 2", "Everything"), ("Value", true, false), ("Mixed", false, true), ("Note", "1,204 scores", null), ("Error", null, "Tick this to go on.")],
+        [typeof(Pager)] = [("Page", 2, 25), ("Count", 180, 1204), ("PageHref", (int page) => $"?page={page}", (int page) => $"?page={page}")],
+        [typeof(NextStep)] = [("Reached", "LV.8", "LV.9"), ("Goal", "LV.9", null), ("Value", 17388.67, 20697.38), ("Low", 17100d, 20000d), ("High", 17400d, null), ("Gap", "11.33 to go", ""), ("Ways", new[] { First with { Value = "+4.9" } }, Array.Empty<ChartItem>())],
+        [typeof(TitleLadder)] = [("Name", "BRACKET", "PRIME"), ("Mix", MixEnum.Phoenix2, MixEnum.Phoenix), ("Steps", SampleTitles.Steps("BRACKET", "1:earned|2:40|3"), SampleTitles.Bosses[2].Steps), ("Words", "1 of 3", "1 of 2")],
+        [typeof(FolderPicker)] = [("Mix", MixEnum.Phoenix2, MixEnum.Rise), ("Value", new Folder(ChartType.Single, 21), new Folder(ChartType.HalfDouble, 12)), ("AllowAll", true, false)]
     };
 
     public static TheoryData<string> Names() => new(Parts.Keys.Select(part => part.Name));
+
+    public NextRowTests()
+    {
+        this.RenderStatic();
+    }
 
     [Theory]
     [MemberData(nameof(Names))]

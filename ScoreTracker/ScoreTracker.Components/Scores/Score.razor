@@ -1,36 +1,10 @@
 @namespace ScoreTracker.Components
-@using ScoreTracker.Components.Theming
 @using ScoreTracker.SharedKernel.Enums
-@using ScoreTracker.SharedKernel.ValueTypes
 @attribute [Says("Anyone’s score on a chart. It never opens anything: your own, colored and pressed, is `OwnScore`.")]
 @attribute [ReadsVariable("--score", "var(--mix-ink)", "The number’s color. Only `OwnScore` sets it.")]
 @inject IStringLocalizer L
 
-@if (Value.End is { } end)
-{
-    <span @attributes="More" class="piu-score" data-size="@Size.Word()" data-shape="number" data-broken><span class="n" data-word data-ended>@EndedBy(end)</span></span>
-}
-else
-{
-    <span @attributes="More" class="piu-score" data-size="@Size.Word()" data-shape="@Shape" data-broken="@IsBroken.When()" data-full="@IsFull.When()">
-        @if (HasArt)
-        {
-            <span class="art">@GameMarks.Letter(Letter!.Value, Mix, IsBroken)@if (!GradeAlone && Plate is { } plate) {@GameMarks.Plate(plate, Mix)}</span>
-        }
-        @if (HasNumber)
-        {
-            <span class="n">@Value.Number!.Value.ToString("N0")</span>
-        }
-        else if (!HasArt)
-        {
-            <span class="n" data-word>@(IsBroken ? L["Broken"] : L["Passed"])</span>
-        }
-        @if (IsBroken && (HasArt || HasNumber))
-        {
-            <span class="@(GradeAlone ? "piu-hide" : "broken")">@L["Broken"]</span>
-        }
-    </span>
-}
+<span @attributes="More" class="piu-score" data-size="@Size.Word()" data-shape="@Drawn.Shape" data-broken="@Drawn.IsBroken.When()" data-full="@Drawn.IsFull.When()">@Drawn.Inside(L)</span>
 
 @code {
     [Parameter]
@@ -54,37 +28,5 @@ else
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
-    private bool IsBroken => Value.Result.IsBroken;
-
-    private PhoenixLetterGrade? Letter => Value.Grade ?? (Value.Number is { } number && !Mix.UsesLegacyScoring() ? PhoenixScore.From(number).LetterGradeFor(Mix) : null);
-
-    private PhoenixPlate? Plate => Value.Result.Plate is { } plate && Mix.AwardsOf().Contains(plate) ? plate : null;
-
-    private bool HasArt => Letter != null && (Show != ScoreParts.NumberOnly || Value.Number == null);
-
-    private bool HasNumber => Value.Number != null && (Show != ScoreParts.GradeOnly || Letter == null);
-
-    private bool GradeAlone => HasArt && Show == ScoreParts.GradeOnly;
-
-    private bool IsFull => HasNumber && !Mix.UsesLegacyScoring() && Value.Number == (int)PhoenixScore.Max;
-
-    private string Shape => HasArt ? HasNumber ? "stack" : "grade" : "number";
-
-    private RenderFragment EndedBy(StageEnd end)
-    {
-        var cause = end.Cause;
-        if (cause.IsNamed)
-        {
-            var target = cause.PassGrade is { } grade ? grade.GetName() : cause.PassPlate!.Value.GetShorthand();
-            return @<text><span class="art"><GameArt Art="ArtKind.Command" Name="@($"Pass {target}")" Size="Size.Small" Hidden="true" /></span><span class="piu-hide">@L["Pass {0} ended this stage", target]</span>@if (end.PercentIn is { } far) {@($" {L["{0}% in", far]}")}</text>;
-        }
-
-        string words = cause switch
-        {
-            { IsWalkOff: true } => end.PercentIn is { } at ? L["Walk off · {0}% in", at] : L["Walk off"],
-            { IsNonLifebarBreak: true } => end.MaybeTheOtherPad ? L["Stage break · likely a Pass command on the other pad"] : L["Stage break · couldn't determine what caused stage break"],
-            _ => end.PercentIn is { } at ? L["Stage break · {0}% in", at] : L["Stage break"]
-        };
-        return @<text>@words</text>;
-    }
+    private DrawnScore Drawn => new(Value, Mix, Show);
 }

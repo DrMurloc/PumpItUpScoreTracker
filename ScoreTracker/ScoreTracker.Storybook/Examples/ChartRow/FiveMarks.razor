@@ -1,0 +1,14 @@
+@inherits MyCharts
+<div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+    <ChartRow Item="@Mine("The Reverie S21")" OnToDo="@Save("The Reverie S21")" />
+    <ChartRow Item="@Mine("The End of the World ft. Skizzo S20", toDo: true)" OnToDo="@Save("The End of the World ft. Skizzo S20")" />
+    <ChartRow Item="@Mine("Cycling! D20")" OnToDo="@Save("Cycling! D20")" />
+    <ChartRow Item="@Mine("STAGER S19")" OnToDo="@Save("STAGER S19")" />
+    <ChartRow Item="@Mine("ERRORCODE: 0 S25")" OnToDo="@Save("ERRORCODE: 0 S25")" />
+    <ChartRow Item="@Mine("Big Daddy D23")" OnToDo="@Save("Big Daddy D23")" />
+</div></div>
+<div class="pg-key"><BorderLegend AsMarks="true" Shown="_marks" /></div>
+
+@code {
+    private static readonly HashSet<ChartState> _marks = [ChartState.None, ChartState.ToDo, ChartState.Top50, ChartState.Passed, ChartState.PassedElsewhere, ChartState.Played];
+}

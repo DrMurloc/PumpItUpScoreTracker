@@ -1,0 +1,112 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("`ChartList` draws it for you in a list. Use it alone for one chart.")]
+@attribute [AnswersKey("Tab", "The chart, then your score, then the bookmark.")]
+@attribute [AnswersKey("Enter", "Opens the chart, or picks it.")]
+@attribute [AnswersKey("Ctrl + Enter", "Opens the chart’s own page in a new tab.")]
+@inject IStringLocalizer L
+
+@if (More?.ContainsKey("role") == true)
+{
+    <div @attributes="More" class="piu-chart" data-state="@_state.Slug()" data-picked="@Item.Picked.When()" data-off="@Item.Off.When()" data-chart="@Item.Chart.Id" data-twin="@Item.List?.Twin">@Inside</div>
+}
+else
+{
+    <article @attributes="More" class="piu-chart" data-state="@_state.Slug()" data-picked="@Item.Picked.When()" data-off="@Item.Off.When()" data-chart="@Item.Chart.Id" data-twin="@Item.List?.Twin">@Inside</article>
+}
+
+@code {
+    private const int LongValue = 4;
+    private const int LongestValue = 6;
+
+    private ChartState _state;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The chart and everything that’s true about it here.")]
+    public ChartItem Item { get; set; } = null!;
+
+    [Parameter]
+    [Says("Top right of the picture: a place, a `Tag`, a `PlayMark`, “92% alike”.")]
+    public RenderFragment? Corner { get; set; }
+
+    [Parameter]
+    [Says("What belongs to this one chart, in lines under it: the first three of its week and you.")]
+    public RenderFragment? Under { get; set; }
+
+    [Parameter]
+    [Says("One line of buttons at the foot, only where the page is a job, such as a draw.")]
+    public RenderFragment? Actions { get; set; }
+
+    [Parameter]
+    [Says("The bookmark was pressed. Without it there’s no bookmark.")]
+    public EventCallback<bool> OnToDo { get; set; }
+
+    [Parameter]
+    [Says("The card was pressed. Without it, `ChartDetails` opens over the page. Set it where a press picks.")]
+    public EventCallback<Chart> OnOpen { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool HasLine => Item.ShowScore || Item.Value != null;
+
+    private RenderFragment? Line => Item.Note is { } words ? @<text>@words</text> : Item.List?.Note;
+
+    private bool HasSkillsAtItsFoot => Item.Skills.Count > 0 && Line == null && Actions == null;
+
+    private string? Wide => Item.Value?.Length switch
+    {
+        > LongestValue => "more",
+        > LongValue => "",
+        _ => null
+    };
+
+    protected override void OnParametersSet() => _state = Item.News().FirstOrDefault();
+
+    private RenderFragment Inside => @<text>
+        <div class="cover">@GameMarks.Cover(Item.Chart.Song)@((Bubble.Of(Item.Chart, Item.Mix) with { Glow = Item.Glow, IsOff = Item.Off }).Drawn(L))@if (Corner != null) {<span class="corner">@Corner</span>}@if (Item.Picked) {<span class="pick">@IconArt.Draw(IconName.Done)</span>}</div>
+        <div class="over" data-bare="@((!HasLine).When())">
+            @if (OnOpen.HasDelegate)
+            {
+                <button type="button" class="name piu-clip" aria-pressed="@(Item.Picked ? "true" : "false")" translate="no" @onclick="() => OnOpen.InvokeAsync(Item.Chart)">@Named</button>
+            }
+            else
+            {
+                <a class="name piu-clip" href="/Chart/@Item.Chart.Id" translate="no">@Named</a>
+            }
+            @if (HasLine)
+            {
+                <div class="line" data-wide="@Wide">@if (Item.ShowScore) {@ChartScore.Of(Item, L, RendererInfo.IsInteractive || AssignedRenderMode == null)}@if (Item.Value != null) {<ValueTag Value="@Item.Value" Hollow="Item.IsHollow" />}</div>
+            }
+        </div>
+        @if (Item.Skills.Count > 0 && !HasSkillsAtItsFoot)
+        {
+            <div class="more"><div class="skills">@Skills</div></div>
+        }
+        <div class="foot" data-bare="@((Line == null && !HasSkillsAtItsFoot && Actions == null && !OnToDo.HasDelegate).When())" data-acts="@((Actions != null).When())">
+            @if (Line != null)
+            {
+                <span class="start">@Line</span>
+            }
+            else if (HasSkillsAtItsFoot)
+            {
+                <span class="start skills">@Skills</span>
+            }
+            @Actions
+            @if (OnToDo.HasDelegate)
+            {
+                <IconButton Icon="IconName.ToDo" Label="@L["To Do"]" Size="Size.Small" ShowsName="false" Pressed="Item.IsToDo" OnClick="() => OnToDo.InvokeAsync(!Item.IsToDo)" />
+            }
+        </div>
+        @if (Under != null)
+        {
+            <div class="under">@Under</div>
+        }
+    </text>;
+
+    private RenderFragment Named => @<text>@Item.Chart.Song.Name<span class="piu-hide">@ChartWords.After(Item, _state, OnOpen.HasDelegate, L)</span></text>;
+
+    private RenderFragment Skills => @<text>@foreach (var skill in Item.Skills) {<SkillTag Name="@skill.Name" Category="skill.Category" Parts="skill.Parts" Amount="@skill.Amount" Core="skill.Core" Rare="skill.Rare" />}</text>;
+}

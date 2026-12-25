@@ -1,0 +1,18 @@
+@inherits MyCharts
+<div class="pg-tier">
+    <TierSection Title="Average" Color="TierColor.Average" Count="6" Folds="false">
+        <div class="piu-charts" role="list">
+            <ChartCard role="listitem" Item="@(Mine("Iolite Sky D21") with { Note = "#4 of 94 peers" })" OnToDo="@Save("Iolite Sky D21")" />
+            <ChartCard role="listitem" Item="@(Mine("Nostalgia D21", toDo: true) with { Note = "#56 of 87 peers" })" OnToDo="@Save("Nostalgia D21")" />
+            <ChartCard role="listitem" Item="@(Mine("F(R)IEND D21") with { Note = "#20 of 93 peers" })" OnToDo="@Save("F(R)IEND D21")" />
+            <ChartCard role="listitem" Item="@(Mine("Appassionata D21") with { Note = "#17 of 82 peers" })" OnToDo="@Save("Appassionata D21")" />
+            <ChartCard role="listitem" Item="@(Mine("Showdown D21") with { Note = "#37 of 75 peers" })" OnToDo="@Save("Showdown D21")" />
+            <ChartCard role="listitem" Item="@(Mine("GLORIA D21") with { Note = "#31 of 94 peers" })" OnToDo="@Save("GLORIA D21")" />
+        </div>
+    </TierSection>
+    <BorderLegend Shown="_borders" PeerColors="@(!Mix.UsesLegacyScoring())" />
+</div>
+
+@code {
+    private static readonly HashSet<ChartState> _borders = [ChartState.None, ChartState.ToDo, ChartState.Top50, ChartState.Passed];
+}

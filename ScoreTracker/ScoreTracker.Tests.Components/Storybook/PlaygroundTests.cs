@@ -99,7 +99,7 @@ public sealed class PlaygroundTests : StorybookTestBase
             var turned = new Turned(playground.Knobs) { [knob.Name] = option };
 
             Assert.NotEmpty(Render(playground.Draw(turned)).Nodes);
-            Assert.StartsWith($"<{playground.Component.Name}", playground.Write(turned));
+            Assert.StartsWith($"<{Settings.NameOf(playground.Component)}", playground.Write(turned));
         }
     }
 

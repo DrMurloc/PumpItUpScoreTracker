@@ -1,0 +1,27 @@
+<div data-presses=".row:nth-child(2) > .end > .open"><Board Rows="_three" Columns="_pumbility" You="_three[1]" Count="3" Empty="No rankings yet." aria-label="Three with their best charts">
+    <Under Context="entry"><div class="piu-tiles">
+        @foreach (var item in _best[entry.Player.Name].Select(best => Of(entry, best)))
+        {
+            <ChartTile Item="item" />
+        }
+    </div></Under>
+</Board></div>
+
+@code {
+    private static readonly Column<SampleEntry>[] _pumbility = [new("PUMBILITY", entry => entry.Pumbility.ToString("N0"))];
+
+    private static readonly SampleEntry[] _three =
+    [
+        SampleRanking.Of(SamplePlayers.Marisol) with { Place = 4, Was = 4, Mark = PlayerMark.None }, SampleRanking.Nightjar with { Place = 5, Was = 6 }, SampleRanking.Of(SamplePlayers.Holdtight) with { Place = 6, Was = 5, Mark = PlayerMark.None }
+    ];
+
+    private static readonly Dictionary<string, (string Chart, int Score, string Worth)[]> _best = new()
+    {
+        ["Marisol"] = [("4NT S22", 975_988, "360"), ("8 6 - FULL SONG - S21", 991_025, "359"), ("Doppelganger S22", 973_248, "357"), ("The Reverie S21", 987_229, "357")],
+        ["NIGHTJAR"] = [("Cleaner - SHORT CUT - S22", 0, ""), ("Odin D23", 0, ""), ("4NT S22", 0, ""), ("PRiMA MATERiA S21", 0, "")],
+        ["HOLDTIGHT"] = [("Odin D23", 981_332, "361"), ("Altale D23", 975_410, "358"), ("Star Command D23", 972_096, "357"), ("Point Break D23", 972_563, "356")]
+    };
+
+    private ChartItem Of(SampleEntry entry, (string Chart, int Score, string Worth) best) => entry.Player == SamplePlayers.Nightjar ? SampleScores.On(best.Chart, Mix)
+        : new ChartItem(SampleScores.Of(best.Chart).Chart, Mix) { Score = new ScoreEntry(best.Score), Value = best.Worth, ScoreOf = entry.Player };
+}

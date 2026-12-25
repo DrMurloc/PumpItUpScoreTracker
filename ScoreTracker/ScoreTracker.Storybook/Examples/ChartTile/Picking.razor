@@ -1,0 +1,24 @@
+@using System.Collections.Immutable
+<div class="piu-stack">
+    <div class="piu-tiles" role="list">
+        @foreach (var chart in _charts)
+        {
+            <div role="listitem"><ChartTile Item="@(SampleScores.On(chart, Mix) with { Yours = [], Picked = _plan.Contains(Of(chart)) })" Value="@Length(Of(chart))" OnOpen="Toggle" /></div>
+        }
+    </div>
+    <p class="piu-text" aria-live="polite">@Sum</p>
+</div>
+
+@code {
+    private static readonly string[] _charts = ["Dancing S20", "See S22", "4NT S22", "Curiosity Overdrive S20", "INFINITY S21", "Altale D23", "ALiVE D21", "GLORIA D21", "Underworld ft. Skizzo (PIU Edit.) D22", "Caprice of DJ Otada S21"];
+
+    private ImmutableList<Chart> _plan = [Of("See S22"), Of("Altale D23")];
+
+    private string Sum => _plan.Count == 0 ? "Nothing in the plan yet" : $"{_plan.Count} {(_plan.Count == 1 ? "chart" : "charts")}, {TimeSpan.FromSeconds(_plan.Sum(chart => chart.Song.Duration.TotalSeconds)):m\\:ss} of play";
+
+    private void Toggle(Chart chart) => _plan = _plan.Contains(chart) ? _plan.Remove(chart) : _plan.Add(chart);
+
+    private static Chart Of(string chart) => SampleScores.Of(chart).Chart;
+
+    private static string Length(Chart chart) => chart.Song.Duration.ToString(@"m\:ss");
+}

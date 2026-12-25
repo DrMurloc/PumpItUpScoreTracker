@@ -1,0 +1,144 @@
+@namespace ScoreTracker.Components
+@typeparam T where T : BoardEntry
+@using System.Globalization
+@attribute [Says("Board draws these for you. Use one by itself only for a single standing, such as your place at the top of a page.")]
+@attribute [AnswersKey("Tab", "The player, then the row.")]
+@attribute [AnswersKey("Enter", "Opens the player, or the row.")]
+@inject IStringLocalizer L
+
+@if (InABoard == null)
+{
+    <div class="piu-boardbox"><ol class="piu-board" data-still="@_look.IsStill.When()" data-size="@(Size == Size.Small ? "small" : null)" style="@_look.Tracks">@Row</ol></div>
+}
+else
+{
+    @Row
+}
+
+@code {
+    private const int First = 3;
+    private const decimal FromHereWithoutCents = 1000;
+
+    private readonly string _more = $"row-{Guid.NewGuid():N}"[..12];
+
+    private BoardLook<T> _look = null!;
+
+    [CascadingParameter]
+    private BoardLook<T>? InABoard { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Place, last place, player, mark, numbers.")]
+    public T Entry { get; set; } = null!;
+
+    [Parameter]
+    [Says("The numbers and the step at which each one goes, as on Board.")]
+    public IReadOnlyList<Column<T>> Columns { get; set; } = [];
+
+    [Parameter]
+    [Says("Stands apart from the list, with a line above it.")]
+    public bool Held { get; set; }
+
+    [Parameter]
+    [Says("`Under` is shown.")]
+    public bool Open { get; set; }
+
+    [Parameter]
+    [Says("As on Board, which hands it on. `Small` is place, name and one number.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("What it shows when it’s open. Under a held row: one line, such as what the next place takes.")]
+    public RenderFragment? Under { get; set; }
+
+    [Parameter]
+    [Says("The cells written out, for a row that ends in a button: the X that takes a rival away. It’s in place of `Cells`.")]
+    public RenderFragment? CellContent { get; set; }
+
+    [Parameter]
+    [Says("The row was pressed. Set it and a chevron is at the end.")]
+    public EventCallback OnOpen { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool Opens => !Held && (OnOpen.HasDelegate || _look.OpensByItself);
+
+    private string? Way => _look.WayTo(Entry);
+
+    private bool Goes => Held && (OnOpen.HasDelegate || Way != null);
+
+    private bool HasEnd => InABoard == null ? Opens : _look.HasEnds;
+
+    protected override void OnParametersSet() => _look = InABoard ?? new BoardLook<T>(Columns, [Entry]) { HasEnds = !Held && OnOpen.HasDelegate };
+
+    private RenderFragment Row => @<li @attributes="More" class="@(Held ? "row pinned" : "row")" data-mark="@Entry.Mark.Word()" data-press="@((Opens || Way != null || Goes).When())">
+        <span class="place" data-top="@((Entry.Place <= First).When())">@(Entry.Place?.ToString("N0") ?? Figure.Dash)</span>
+        <span class="change">@if (!_look.IsStill && Entry.Place is { } place) {<Change By="@(Entry.Was - place)" Of="ChangeKind.Places" />}</span>
+        <span class="who"><PlayerName Player="Entry.Player" Plain="Goes" Face="Size != Size.Small" Flag="Size != Size.Small" />@PlayerSigns.Of(Entry.Mark, L, "piu-sign gives")@if (Entry.Tag != null) {<Tag Words="@Entry.Tag" />}</span>
+        @if (CellContent != null)
+        {
+            @CellContent
+        }
+        else
+        {
+            @for (var i = 0; i < _look.Columns.Count; i++)
+            {
+                var at = i;
+                <span class="cell" data-drop="@_look.Drop(at)" data-quiet="@_look.Columns[at].Quiet.When()" data-words="@((_look.Kind(at) == CellKind.Playstyle).When())">@Cell(at)</span>
+            }
+        }
+        @if (_look.HasProof)
+        {
+            <span class="proof">@ProofOf(Entry.Proof)</span>
+        }
+        @if (HasEnd)
+        {
+            <span class="end">@End</span>
+        }
+        @Briefly
+        @if (Under != null && !Opens || Goes)
+        {
+            <span class="under"><span>@Under</span>@if (Goes) {@GoToYourPlace}</span>
+        }
+        @if (Opens && Under != null && (Open || _look.OpensByItself))
+        {
+            <div class="more" id="@_more" hidden="@(!Open)">@Gone@Under</div>
+        }
+    </li>;
+
+    private RenderFragment End => @<text>@if (Opens) {<button type="button" class="open" aria-expanded="@(Open ? "true" : "false")" aria-controls="@(Open || _look.OpensByItself ? _more : null)" aria-label="@L["More about {0}", Entry.Player.Name]" @onclick="OnOpen">@IconArt.Draw(IconName.Expand)</button>} else if (Way != null && !Held) {<a class="go" href="@Way" data-way-to="@Entry.Player.Name" aria-label="@L["Show {0} in the list", Entry.Player.Name]" @onclick="_look.Left">@IconArt.Draw(IconName.On)</a>}</text>;
+
+    private RenderFragment GoToYourPlace => @<text>@if (Way != null) {<a class="go" href="@Way">@Words</a>}
+ else {<button type="button" class="go" @onclick="OnOpen">@Words</button>}</text>;
+
+    private RenderFragment Words => @<text><span>@L["Go to your place"]</span>@IconArt.Draw(_look.IsAbove ? IconName.Up : IconName.Down)</text>;
+
+    private RenderFragment Cell(int at)
+    {
+        var column = _look.Columns[at];
+        return column.IsEmptyFor(Entry) ? @<text></text>
+            : _look.Kind(at) is CellKind.Playstyle or CellKind.Picture ? column.Cell(Entry)
+            : @<text><span class="piu-hide">@($"{column.Title} ")</span>@(column.WordsOf(Entry) is { } words ? Amount(words) : column.Cell(Entry))</text>;
+    }
+
+    private static RenderFragment Amount(string words)
+    {
+        if (Figure.Split(words).Cents.Length == 0 || !decimal.TryParse(words, NumberStyles.Number, CultureInfo.CurrentCulture, out var amount) || Math.Abs(amount) < FromHereWithoutCents) return @<text>@words</text>;
+        return @<text><span class="to2">@Figure.WithQuietCents(words)</span><span class="to0" aria-hidden="true">@Math.Round(amount, MidpointRounding.AwayFromZero).ToString("N0")</span></text>;
+    }
+
+    private IEnumerable<int> Dropped => Enumerable.Range(0, _look.Columns.Count).Where(at => _look.Steps[at] > 0 && !_look.Columns[at].IsEmptyFor(Entry));
+
+    private RenderFragment Gone => @<text>@if (Dropped.Where(at => _look.Columns[at].Brief == null && _look.Kind(at) != CellKind.Picture).ToArray() is { Length: > 0 } gone)
+    {
+        <dl>@foreach (var at in gone) {<div data-in="@_look.Steps[at]"><dt>@_look.Columns[at].Title</dt><dd>@(_look.Columns[at].WordsOf(Entry) is { } words ? Figure.WithQuietCents(words) : _look.Columns[at].Cell(Entry))</dd></div>}</dl>
+    }</text>;
+
+    private RenderFragment Briefly => @<text>@if (Dropped.Where(at => _look.Columns[at].Brief != null).ToArray() is { Length: > 0 } brief)
+    {
+        <span class="under brief" data-in="@brief.Min(at => _look.Steps[at])">@foreach (var (at, i) in brief.Select((at, i) => (at, i))) {@if (i > 0) {<span class="brief" data-in="@Math.Max(_look.Steps[at], _look.Steps[brief[i - 1]])"> · </span>}<span class="brief" data-in="@_look.Steps[at]">@string.Format(CultureInfo.CurrentCulture, _look.Columns[at].Brief!, _look.Columns[at].WordsOf(Entry))</span>}</span>
+    }</text>;
+
+    private RenderFragment ProofOf(ScoreProof? proof) => @<text>@if (proof is { Photo: { } photo }) {<a href="@photo" target="_blank" rel="noopener" aria-label="@L["The photo of {0}, opens a new tab", Entry.Player.Name]">@IconArt.Draw(IconName.Photo)</a>} else if (proof != null) {<svg class="piu-icon" viewBox="0 0 24 24" role="img" aria-label="@L["Imported"]">@IconArt.Of(IconName.Done)</svg>}</text>;
+}

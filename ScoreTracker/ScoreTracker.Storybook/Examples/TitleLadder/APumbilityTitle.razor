@@ -1,0 +1,36 @@
+<div data-drawn><Dialog Title="[P.B] DIAMOND" Eyebrow="PUMBILITY" Size="Size.Small"><div class="pg-detail">
+    <p class="piu-text">PUMBILITY of 17,000 or more.</p>
+    <ProgressBar Label="You’re on LV.4" Words="62.45 to LV.5" Value="737.55" Max="1000" Marks="@([new("LV.2", 200), new("LV.3", 400), new("LV.4", 600), new("LV.5", 800)])" />
+    <div>
+        <h3 class="piu-eyebrow">Suggested level</h3>
+        <ul class="asks">
+            @foreach (var (grade, single, twice) in _asks)
+            {
+                <li><DifficultyBubble Type="ChartType.Single" Level="single" Mix="Mix" Size="ArtSize.Card" /><DifficultyBubble Type="ChartType.Double" Level="twice" Mix="Mix" Size="ArtSize.Card" />at <GameArt Art="ArtKind.Grade" Name="@grade" Mix="Mix" Size="Size.Small" /></li>
+            }
+        </ul>
+        <p class="more">Fifty charts, TG plate.</p>
+    </div>
+    <div><h3 class="piu-eyebrow">How rare</h3><p class="rare"><b class="piu-rare" data-rare="gold">12%</b>209 of 1,689 tracked players</p></div>
+    <div>
+        <h3 class="piu-eyebrow">Who has it</h3>
+        @foreach (var (level, from, players) in _levels)
+        {
+            <div class="lv" data-none="@(players.Length == 0 ? "" : null)"><TitleBadge Name="@($"DIAMOND LV.{level}")" Mix="Mix" Size="Size.Small" ShowName="true" /><span>@from</span><span>@(players.Length == 0 ? "–" : players.Length)</span></div>
+            @if (players.Length > 0)
+            {
+                <ul class="who">@foreach (var player in players) {<li><PlayerName Player="player" Mark="@(player == SamplePlayers.Nightjar ? PlayerMark.You : PlayerMark.None)" /><b>@SampleRanking.Of(player).Pumbility.ToString("N0")</b></li>}</ul>
+            }
+        }
+        <p class="more">41 more keep their profile private.<br />+164 others have climbed higher on this ladder.</p>
+    </div>
+</div></Dialog></div>
+
+@code {
+    private static readonly (string Grade, int Single, int Double)[] _asks = [("SSS+", 19, 20), ("SS", 20, 21), ("AAA", 22, 23)];
+
+    private static readonly (int Level, string From, PlayerCard[] Players)[] _levels =
+    [
+        (5, "17,800", [SamplePlayers.Otterpop]), (4, "17,600", [SamplePlayers.Marisol, SamplePlayers.Nightjar, SamplePlayers.Holdtight]), (3, "17,400", []), (2, "17,200", []), (1, "17,000", [])
+    ];
+}

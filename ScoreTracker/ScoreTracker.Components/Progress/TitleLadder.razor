@@ -1,0 +1,96 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@attribute [AnswersKey("← →", "The step before or after.")]
+@attribute [AnswersKey("↑ ↓", "The step above or below, where a ladder wraps.")]
+@attribute [AnswersKey("Home, End", "The first and the last step.")]
+@attribute [AnswersKey("Tab", "Into a ladder at the step you’re on, then on to the next ladder.")]
+@inject IStringLocalizer L
+
+<section @attributes="More" class="piu-ladder" aria-label="@Name" data-one="@IsAlone.When()" data-art="@Steps.Any(step => step.Chart != null).When()" data-rare="@(IsAlone && Steps[0].State == StepState.Earned ? Steps[0].Rarity?.Name() : null)"><div class="in">
+    <h3 class="name" translate="no">@Name</h3>
+    <ol class="steps">
+        @for (var i = 0; i < Steps.Count; i++)
+        {
+            var step = Steps[i];
+            <li><button type="button" class="step" data-state="@Slug(step)" data-art="@((step.Chart != null).When())" data-wide="@IsWide(step).When()" data-off="@step.Off.When()" aria-haspopup="dialog" aria-pressed="@(PickedStep == null ? null : PickedStep == step.Name ? "true" : "false")"
+                        tabindex="@(i == Entry ? 0 : -1)" style="@FarAlong(step)" @onclick="() => OnPick.InvokeAsync(step)"><span class="piu-hide">@Aloud(step)</span>@if (step.Chart is { } chart) {@GameMarks.Jacket(chart.Song)@Bubble.Of(chart, Mix).Drawn(L)} else if (!IsAlone) {<span class="n" translate="no" aria-hidden="true">@(step.Words ?? step.Name)</span>}@if (step.State == StepState.Working) {<i class="far"></i>} else if (step.State == StepState.Earned) {<i class="mark">@IconArt.Draw(IconName.Done)</i>} else if (step.State == StepState.OfficialOnly) {<i class="mark">@IconArt.Draw(IconName.Private)</i>}</button></li>
+        }
+    </ol>
+    @if (Words.Length > 0)
+    {
+        <span class="words">@Figure.WithBold(Words, Figure.FirstIn(Words))</span>
+    }
+</div></section>
+
+@code {
+    private const int ShortWords = 2;
+    private const double LeastSeen = .12;
+    private const double MostSeen = .94;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The family, as the game writes it.")]
+    public string Name { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Which titles and pictures exist.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("In order: name, state, how far, how rare, and the chart it asks for if that’s one chart.")]
+    public IReadOnlyList<TitleStep> Steps { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("“7 of 11”. Empty for a family of one.")]
+    public string Words { get; set; } = "";
+
+    [Parameter]
+    [Says("The step whose detail is open.")]
+    public string? PickedStep { get; set; }
+
+    [Parameter]
+    [Says("A step was pressed.")]
+    public EventCallback<TitleStep> OnPick { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool IsAlone => Steps.Count == 1;
+
+    private int Entry
+    {
+        get
+        {
+            var steps = Steps.ToList();
+            return new[] { steps.FindIndex(step => step.Name == PickedStep), steps.FindIndex(step => step.State == StepState.Working), steps.FindIndex(step => step.State == StepState.NotYet), 0 }.First(at => at >= 0);
+        }
+    }
+
+    private static string Slug(TitleStep step) => step.State switch
+    {
+        StepState.Earned => "earned",
+        StepState.Working => "working",
+        StepState.OfficialOnly => "official",
+        _ => "none"
+    };
+
+    private bool IsWide(TitleStep step) => step.Chart == null && !IsAlone && (step.Words ?? step.Name) is { Length: > ShortWords } words && !words.All(char.IsAsciiDigit);
+
+    private static string? FarAlong(TitleStep step) => step.State == StepState.Working ? FormattableString.Invariant($"--at:{Math.Clamp(step.Progress, LeastSeen, MostSeen) * 100:0.#}%") : null;
+
+    private string Aloud(TitleStep step)
+    {
+        string state = step.State switch
+        {
+            StepState.Earned => L["earned"],
+            StepState.Working => L["{0}% of the way", (int)(step.Progress * 100)],
+            StepState.OfficialOnly => L["only an official import can tell"],
+            _ => L["not yet"]
+        };
+        return step.Chart is { } chart ? $"{step.Name}, {chart.Song.Name}, {Bubble.Of(chart, Mix).Aloud(L)}, {state}" : $"{step.Name}, {state}";
+    }
+}

@@ -6,6 +6,11 @@ namespace ScoreTracker.Tests.Components.Library;
 
 public sealed class EmptyStateTests : ComponentTestBase
 {
+    public EmptyStateTests()
+    {
+        this.RenderStatic();
+    }
+
     [Fact]
     [Trait("Verifies", "LIB-010")]
     public void AListWithNothingInItSaysWhyAndOneThatDidNotLoadSaysThatAndOffersToTryAgain()
@@ -29,7 +34,10 @@ public sealed class EmptyStateTests : ComponentTestBase
         var rows = RenderComponent<StatTiles>(p => p.Add(x => x.Label, "Yours").Add(x => x.Items, Enumerable.Range(1, 5).Select(at => new StatItem($"Number {at}", null) { Note = "Needs 50 scores" }).ToArray()).Add(x => x.Load, Load.First));
         var facts = RenderComponent<FactRows>(p => p.Add(x => x.Items, [new Fact("Steps by")]).Add(x => x.Load, Load.First));
 
-        Assert.All(new IRenderedFragment[] { number, tiles, rows, facts }, part =>
+        var charts = RenderComponent<ChartList>(p => p.Add(x => x.Empty, "Unknown list").Add(x => x.Load, Load.First));
+        var board = RenderComponent<Board<BoardEntry>>(p => p.Add(x => x.Rows, []).Add(x => x.Columns, []).Add(x => x.Empty, "Unknown board").Add(x => x.Load, Load.First));
+
+        Assert.All(new IRenderedFragment[] { number, tiles, rows, facts, charts, board }, part =>
         {
             Assert.DoesNotMatch("–|Unknown|Needs|Import", part.Markup);
             Assert.NotEmpty(part.FindAll(".piu-skel"));

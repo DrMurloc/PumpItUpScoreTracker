@@ -1,6 +1,9 @@
 using ScoreTracker.Components;
+using ScoreTracker.Components.Theming;
+using ScoreTracker.Storybook.Pages.Boards;
 using ScoreTracker.Storybook.Pages.Buttons;
 using ScoreTracker.Storybook.Pages.Charts;
+using ScoreTracker.Storybook.Pages.Choices;
 using ScoreTracker.Storybook.Pages.Data;
 using ScoreTracker.Storybook.Pages.Feedback;
 using ScoreTracker.Storybook.Pages.GettingStarted;
@@ -132,6 +135,14 @@ public static class Stories
             Picture = IconButtonPage.Picture,
             PictureWidth = 220
         },
+        new("Checkbox", "Checkbox", typeof(CheckboxPage), Components, "Choices")
+        {
+            WorksWith = WorksWith.TheBrowser,
+            Lede = "A box to tick, for something that counts when you press Save or Delete.",
+            OtherWords = "checkbox tick check agree tristate boolean form",
+            Components = [typeof(Checkbox)],
+            Picture = CheckboxPage.Picture
+        },
         new("Dialog", "Dialog", typeof(DialogPage), Components, "Overlays")
         {
             Lede = "A box on top of the page for one job, which you finish or close.",
@@ -177,6 +188,15 @@ public static class Stories
             OtherWords = "spinner skeleton progress placeholder shimmer busy wait pad patience",
             Components = [typeof(Loading)],
             Picture = LoadingPage.Picture
+        },
+        new("Pager", "Pager", typeof(PagerPage), Components, "Data")
+        {
+            WorksWith = WorksWith.TheBrowser,
+            Lede = "Moves through a long list, a page at a time or by showing more.",
+            OtherWords = "pagination pages next previous load more show more infinite pages and more",
+            Components = [typeof(Pager)],
+            Picture = PagerPage.Picture,
+            PictureWidth = 330
         },
         new("ListRow", "List row", typeof(ListRowPage), Components, "Data")
         {
@@ -249,6 +269,16 @@ public static class Stories
             Picture = PlayMarksPage.Picture,
             PictureWidth = 190
         },
+        new("OwnScore", "Own score", typeof(OwnScorePage), GameComponents, "Scores")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "Your score, in the color of how it stands among your peers, and what that means when you press it.",
+            OtherWords = "peer score glow standing peers comparison color percentile rivals mine your score",
+            Components = [typeof(OwnScore)],
+            Records = [typeof(ScoreEntry), typeof(PeerStanding), typeof(PeerBoard), typeof(ScoreColors)],
+            Playground = OwnScorePage.Playground,
+            Picture = OwnScorePage.Picture
+        },
         new("GameArt", "Game art", typeof(GameArtPage), GameComponents, "Scores")
         {
             Lede = "The game’s own pictures: grades, plates, commands, flags and mix logos.",
@@ -297,6 +327,33 @@ public static class Stories
             Playground = ChartNamePage.Playground,
             Picture = ChartNamePage.Picture
         },
+        new("ChartCard", "Chart card", typeof(ChartCardPage), GameComponents, "Charts")
+        {
+            Lede = "One chart as a card: its picture, its name, and what you got on it.",
+            OtherWords = "card chart tier list comfortable song tile jacket score grade plate border gold",
+            Components = [typeof(ChartCard)],
+            Records = [typeof(ChartItem), typeof(Skill)],
+            Playground = ChartCardPage.Playground,
+            Picture = ChartCardPage.Picture
+        },
+        new("ChartTile", "Chart tile", typeof(ChartTilePage), GameComponents, "Charts")
+        {
+            Lede = "One chart as a small picture with your grade on it.",
+            OtherWords = "compact tile sticker small grid thumbnail mini",
+            Components = [typeof(ChartTile)],
+            Records = [typeof(ChartItem)],
+            Picture = ChartTilePage.Picture
+        },
+        new("ChartRow", "Chart row", typeof(ChartRowPage), GameComponents, "Charts")
+        {
+            Lede = "One chart as a line: bubble, picture, name, score, and the number that matters here.",
+            OtherWords = "row table density list line compact chart session",
+            Components = [typeof(ChartRow)],
+            Records = [typeof(ChartItem)],
+            Playground = ChartRowPage.Playground,
+            Picture = ChartRowPage.Picture,
+            PictureWidth = 420
+        },
         new("SkillTag", "Skill tag", typeof(SkillTagPage), GameComponents, "Charts")
         {
             Lede = "A small label for what a chart asks of you: twists, brackets, stamina.",
@@ -304,6 +361,40 @@ public static class Stories
             Components = [typeof(SkillTag)],
             Records = [typeof(SkillPart)],
             Picture = SkillTagPage.Picture
+        },
+        new("ChartList", "Chart list", typeof(ChartListPage), GameComponents, "Charts")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "A set of charts, shown the way you like: cards, small tiles or rows.",
+            OtherWords = "grid list charts density cards tiles table collection virtualize columns pick show hide",
+            Components = [typeof(ChartList), typeof(ColumnPicker<>)],
+            Records = [typeof(ChartItem), typeof(ChartGroup), typeof(Column<ChartItem>), typeof(SortBy)],
+            Picture = ChartListPage.Picture,
+            PictureWidth = 340
+        },
+        new("TierSection", "Tier section", typeof(TierSectionPage), GameComponents, "Charts")
+        {
+            WorksWith = WorksWith.TheBrowser,
+            Lede = "One tier of a tier list: its name, its color, how many charts, and the charts.",
+            OtherWords = "tier list group section band collapse category highest lowest",
+            Components = [typeof(TierSection)],
+            Picture = TierSectionPage.Picture
+        },
+        new("BorderLegend", "Border legend", typeof(BorderLegendPage), GameComponents, "Charts")
+        {
+            Lede = "What the borders around charts mean.",
+            OtherWords = "legend key borders colors meaning explain dashed gold green border key",
+            Components = [typeof(BorderLegend)],
+            Picture = BorderLegendPage.Picture
+        },
+        new("FolderPicker", "Folder picker", typeof(FolderPickerPage), GameComponents, "Charts")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "Steps through levels: one back, the grid of all levels, one forward.",
+            OtherWords = "level folder difficulty stepper previous next grid picker",
+            Components = [typeof(FolderPicker)],
+            Picture = FolderPickerPage.Picture,
+            PictureWidth = 420
         },
         new("PlayerName", "Player name", typeof(PlayerNamePage), GameComponents, "Players")
         {
@@ -330,6 +421,26 @@ public static class Stories
             Playground = PlaystyleTagPage.Playground,
             Picture = PlaystyleTagPage.Picture
         },
+        new("Board", "Board", typeof(BoardPage), GameComponents, "Boards")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "A ranking: places, players and their numbers, with your own row always in view.",
+            OtherWords = "leaderboard ranking ranks places standings scoreboard top players position",
+            Components = [typeof(Board<>)],
+            Records = [typeof(BoardEntry), typeof(Column<BoardEntry>), typeof(Found<BoardEntry>)],
+            Picture = BoardPage.Picture,
+            PictureWidth = 420
+        },
+        new("BoardRow", "Board row", typeof(BoardRowPage), GameComponents, "Boards")
+        {
+            Lede = "One line of a ranking: place, player, number.",
+            OtherWords = "leaderboard row rank place player entry standing highlight me",
+            Components = [typeof(BoardRow<>)],
+            Records = [typeof(BoardEntry), typeof(ScoreProof), typeof(Column<BoardEntry>)],
+            Playground = BoardRowPage.Playground,
+            Picture = BoardRowPage.Picture,
+            PictureWidth = 420
+        },
         new("ProgressBar", "Progress bar", typeof(ProgressBarPage), GameComponents, "Progress")
         {
             Lede = "How far something is on its way to a goal.",
@@ -346,6 +457,24 @@ public static class Stories
             Components = [typeof(FolderBar)],
             Picture = FolderBarPage.Picture
         },
+        new("NextStep", "Next step", typeof(NextStepPage), GameComponents, "Progress")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "The next goal in reach: what it is, how far you are, and what would get you there.",
+            OtherWords = "goal next milestone target title level progress suggestion recommend gauge",
+            Components = [typeof(NextStep)],
+            Records = [typeof(ChartItem)],
+            Picture = NextStepPage.Picture
+        },
+        new("TitleLadder", "Title ladder", typeof(TitleLadderPage), GameComponents, "Progress")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "The steps of a title, which ones you have and which one is next.",
+            OtherWords = "titles achievements rungs levels badges skill bracket expert advanced pip",
+            Components = [typeof(TitleLadder)],
+            Records = [typeof(TitleStep)],
+            Picture = TitleLadderPage.Picture
+        },
         new("TitleBadge", "Title badge", typeof(TitleBadgePage), GameComponents, "Progress")
         {
             Lede = "The picture of a title or a PUMBILITY level.",
@@ -358,7 +487,7 @@ public static class Stories
     public static Story? Find(string? name)
     {
         return All.FirstOrDefault(story => Same(story.Name, name ?? "") || Same(story.Title, name) ||
-                                           story.Components.Any(c => Same(c.Name, name)));
+                                           story.Components.Any(c => Same(Settings.NameOf(c), name)));
     }
 
     private static bool Same(string one, string? other)

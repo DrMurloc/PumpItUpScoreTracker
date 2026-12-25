@@ -1,0 +1,21 @@
+@inherits InTheReadersMix
+<div class="pg-fit" data-fits="@Turned["Width"]" data-on-a-phone="390"><div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="@Turned["FactsOf"].Replace("none", "0")">
+    @Row
+    <ChartRow Item="@Of("Further S24", "+3.3", "AA at 920,000", null)" Number="@Number(2)" Facts="@ChartRowPage.FactsOf(Turned, "1:58", "194 BPM", "Doin")" OnToDo="ToDo" />
+    <ChartRow Item="@Of("Underworld ft. Skizzo (PIU Edit.) D22", "+2.4", "SS at 980,000", "1,121")" Number="@Number(3)" Facts="@ChartRowPage.FactsOf(Turned, "1:51", "190 BPM", "MonstDeath vs Neutral Moon")" OnToDo="ToDo" />
+</div></div></div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public Turned Turned { get; set; } = null!;
+
+    [Parameter]
+    public RenderFragment? Row { get; set; }
+
+    private EventCallback<bool> ToDo => Turned.Is("ToDo") ? ChartCardPage.Save : default;
+
+    private string? Number(int number) => Turned.Is("Numbers") ? number.ToString() : null;
+
+    private ChartItem Of(string chart, string gain, string note, string? points) => ChartRowPage.ItemOf(SampleScores.On(chart, Mix), Turned["ValueOf"], gain, note, points);
+}

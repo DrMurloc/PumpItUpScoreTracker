@@ -1,0 +1,13 @@
+@inherits MyCharts
+<div class="pg-widget"><Panel Title="Suggested" Flush="true">
+    <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+        @foreach (var (chart, gain, note) in _suggested)
+        {
+            <ChartRow Item="@(WithoutItsBorder(chart) with { Value = gain, Note = note })" OnToDo="@Save(chart)" />
+        }
+    </div></div>
+</Panel></div>
+
+@code {
+    private static readonly (string Chart, string Gain, string Note)[] _suggested = [("Big Daddy D23", "+4.9", "S at 970,000"), ("Further S24", "+3.3", "AA at 920,000"), ("Solve My Hurt - SHORT CUT - S20", "+2.1", "SSS+ at 995,000")];
+}

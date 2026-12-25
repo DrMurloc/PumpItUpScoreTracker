@@ -1,0 +1,72 @@
+@inherits MyCharts
+<div class="piu-charts pg-jobs">
+    <figure>
+        <ChartCard Item="@(Mine("Odin D23") with { Note = "#11 of 94 peers", Skills = [Core("Twists", SkillKind.Twists), Core("Drills", SkillKind.StaminaAndRuns), Core("Bracket Runs", SkillKind.Brackets)] })" OnToDo="@Save("Odin D23")" />
+        <figcaption><b>Tier list</b></figcaption>
+    </figure>
+    <figure>
+        <ChartCard Item="@(Mine("8 6 - FULL SONG - D23") with { Note = "4:26 long", Skills = [Core("Splits", SkillKind.DoublesTech), new("Brackets", SkillKind.Brackets), new("Runs", SkillKind.StaminaAndRuns), new("Fast", SkillKind.None)] })" OnToDo="@Save("8 6 - FULL SONG - D23")" />
+        <figcaption><b>Charts, by length</b></figcaption>
+    </figure>
+    <figure>
+        <ChartCard Item="@(Mine("Another Truth D21") with { Note = "136 BPM", Skills = [new("Twists", SkillKind.Twists), new("Brackets", SkillKind.Brackets)] })" OnToDo="@Save("Another Truth D21")">
+            <Corner><ValueTag Value="92% alike" /></Corner>
+        </ChartCard>
+        <figcaption><b>Charts like this</b></figcaption>
+    </figure>
+    <figure>
+        <ChartCard Item="@Mine("That Kitty (PIU Edit.) D22")">
+            <Actions>
+                <Button Kind="Kind.Quiet" Size="Size.Small">Protect</Button>
+                <Button Kind="Kind.Quiet" Size="Size.Small">Veto</Button>
+            </Actions>
+        </ChartCard>
+        <figcaption><b>A draw</b></figcaption>
+    </figure>
+    <figure>
+        <ChartCard Item="@(Mine("Big Daddy D23") with { Value = "+4.9", Note = "S at 970,000" })" OnToDo="@Save("Big Daddy D23")" />
+        <figcaption><b>Suggested</b></figcaption>
+    </figure>
+    <figure>
+        <ChartCard Item="@(Mine("Star Command D23") with { Note = "Up 3,410 on 21 Oct" })" OnToDo="@Save("Star Command D23")">
+            <Corner><PlayMarks Items="_earned" Limit="1" /></Corner>
+        </ChartCard>
+        <figcaption><b>A session’s best</b></figcaption>
+    </figure>
+    <figure>
+        <ChartCard Item="@(WithoutItsBorder("ALiVE D21") with { Value = "1,189", Note = "Play 9" })" OnToDo="@Save("ALiVE D21")" />
+        <figcaption><b>March of Murlocs</b></figcaption>
+    </figure>
+    <figure>
+        <ChartCard Item="@(WithoutItsBorder("Achluoias S24") with { Value = "1,233", Note = "2:02 long", Picked = _isPicked })" OnOpen="() => _isPicked = !_isPicked" />
+        <figcaption><b>Planner</b></figcaption>
+    </figure>
+    <figure>
+        <ChartCard Item="@(Mine("Paradoxx S26") with { Note = "Up 2 this week" })" OnToDo="@Save("Paradoxx S26")">
+            <Corner><ValueTag Value="#1" /></Corner>
+        </ChartCard>
+        <figcaption><b>Popular charts</b></figcaption>
+    </figure>
+    <figure>
+        <ChartCard Item="@(Mine("SONIC BOOM S23") with { Note = "2 of 3 played" })" OnToDo="@Save("SONIC BOOM S23")">
+            <Corner><Tag Words="Counts" Tone="Tone.Good" Icon="IconName.Done" /></Corner>
+        </ChartCard>
+        <figcaption><b>Qualifiers</b></figcaption>
+    </figure>
+    <figure>
+        <ChartCard Item="@(Mine("See S22") with { Glow = BubbleGlow.Rare, Note = "In 3 people’s top 50" })" OnToDo="@Save("See S22")" />
+        <figcaption><b>Hardmode</b></figcaption>
+    </figure>
+    <figure>
+        <ChartCard Item="@(Mine("Caprice of DJ Otada S21") with { ScoreOf = SamplePlayers.Twistr, Score = new ScoreEntry(987_220, PhoenixPlate.MarvelousGame), Value = null, Note = "1,423 behind you" })" OnToDo="@Save("Caprice of DJ Otada S21")" />
+        <figcaption><b>Someone else’s scores</b></figcaption>
+    </figure>
+</div>
+
+@code {
+    private static readonly PlayMark[] _earned = [new(PlayMarkKind.Top50, "#12", "In your PUMBILITY top 50")];
+
+    private bool _isPicked = true;
+
+    private static Skill Core(string name, SkillKind kind) => new(name, kind) { Core = true };
+}

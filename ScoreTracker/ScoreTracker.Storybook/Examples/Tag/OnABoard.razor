@@ -1,0 +1,10 @@
+<Panel Title="Odin D23" Note="Official board, with PIU Scores" Flush="true"><Board Rows="_three" Columns="_score" Count="3" Empty="Nobody here has played this yet." aria-label="Odin D23" /></Panel>
+
+@code {
+    private static readonly Column<SampleEntry>[] _score = [new("Score", entry => entry.Score)];
+
+    private static readonly SampleEntry[] _three =
+    [
+        SampleEntry.With(SamplePlayers.Brackets, 7, 994_139), SampleEntry.With(SamplePlayers.From("Brazil", "BREEZYMUFFIN"), 8, 994_115) with { Tag = "PIU Scores" }, SampleEntry.With(SamplePlayers.Kiri, 9, 993_584) with { Tag = "PIU Scores" }
+    ];
+}

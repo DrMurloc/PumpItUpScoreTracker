@@ -16,6 +16,8 @@
 .pg-lit figcaption{max-width:12rem;font-size:var(--type-note);line-height:1.4;color:var(--mix-ink-muted);text-wrap:balance}
 .pg-lit b{font:600 var(--type-lead)/1.25 var(--font-display);letter-spacing:.005em;color:var(--mix-ink)}
 .pg-lit figcaption>b{display:block}
+.pg-where{display:grid;grid-template-columns:10.5rem 6.5rem minmax(0,1fr);gap:1rem;align-items:center}
+.pg-old{display:grid;grid-template-columns:10.5rem minmax(0,1fr);gap:1rem;align-items:center}
 .pg-names{display:flex;flex-wrap:wrap;gap:.75rem .625rem;margin:0;padding:0;list-style:none}
 .pg-none{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem 1rem;align-items:start;justify-items:center;margin:0;text-align:center}
 .pg-none figure{display:grid;justify-items:center;gap:.625rem;margin:0}
@@ -27,9 +29,11 @@
 @@container stage (max-width:36rem){
   .pg-all{grid-template-columns:minmax(0,1fr);gap:.5rem}.pg-all dd{--bubble:1.875rem;gap:.375rem .25rem;margin-bottom:.875rem}.pg-all dd:last-child{margin-bottom:0}.pg-all[data-pg-small] dd{--bubble:2.125rem}
   .pg-songs>li{padding-inline:.875rem}
+  .pg-where{grid-template-columns:minmax(0,1fr) 6.5rem;justify-items:start}.pg-where>*{width:100%}.pg-where>:last-child{grid-column:1/-1}
+  .pg-old{grid-template-columns:minmax(0,1fr)}.pg-old>:first-child{width:10.5rem;max-width:100%}
   :is(.pg-lit,.pg-none){grid-template-columns:minmax(0,1fr);justify-items:start;text-align:start}:is(.pg-lit,.pg-none) figure{grid-template-columns:8.25rem minmax(0,1fr);align-items:center;align-content:center;justify-items:start;text-align:start}
 }
-@@container stage (max-width:16rem){:is(.pg-lit,.pg-none) figure{grid-template-columns:minmax(0,1fr)}.pg-all dd{--bubble:1.75rem}.pg-songs{grid-template-columns:auto minmax(0,1fr)}.pg-songs>li>span:last-child{grid-column:2;margin-top:.375rem}}
+@@container stage (max-width:16rem){:is(.pg-lit,.pg-none) figure,.pg-where{grid-template-columns:minmax(0,1fr)}.pg-all dd{--bubble:1.75rem}.pg-songs{grid-template-columns:auto minmax(0,1fr)}.pg-songs>li>span:last-child{grid-column:2;margin-top:.375rem}}
 </style>
 
 <Example Of="typeof(Examples.DifficultyBubble.EveryLevel)" Title="The game’s own pictures. Change the mix at the top and they change with it." />
@@ -41,11 +45,13 @@
 <Section Title="When it glows">
     <p>On Phoenix 2 only. Chart Details says the same thing in words, so nobody has to learn the colors.</p>
     <Example Of="typeof(Examples.DifficultyBubble.WhenItGlows)" />
+    <Example Of="typeof(Examples.DifficultyBubble.WhereItGlows)" Title="On a card, a tile and a row." NoCode="true" Live="true" />
 </Section>
 
 <Section Title="Before Exceed">
     <p>A chart had a name beside its level then, and one song can have a Hard 6 and a Crazy 6. So the name is in the label, as high as the picture would be. A Co-op of an older mix gets one too: it has a level as well as its players.</p>
     <Example Of="typeof(Examples.DifficultyBubble.BeforeExceed)" />
+    <Example Of="typeof(Examples.DifficultyBubble.OneSongsThree)" Title="One song’s three charts. A pass is a letter there, or only a pass." NoCode="true" Live="true" />
 </Section>
 
 <Section Title="Three sets">

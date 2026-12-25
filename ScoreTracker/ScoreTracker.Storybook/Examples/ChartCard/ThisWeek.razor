@@ -1,0 +1,23 @@
+@inherits MyCharts
+<div class="piu-charts" role="list" aria-label="This week’s charts">
+    @foreach (var week in _weeks)
+    {
+        <ChartCard role="listitem" Item="@(Mine(week.Chart, week.IsToDo) with { Note = $"{week.Entries} entries" })" OnToDo="@Save(week.Chart)">
+            <Corner><ValueTag Value="@($"#{week.You.Place}")" /></Corner>
+            <Under><Board Rows="week.Rows" Columns="_score" You="week.You" Top="week.Rows.Length" Count="week.Entries" Size="Size.Small" Empty="No entries yet." aria-label="The first three and you" /></Under>
+        </ChartCard>
+    }
+</div>
+
+@code {
+    private static readonly Column<SampleEntry>[] _score = [new("Score", entry => entry.Score)];
+
+    private static readonly Week[] _weeks =
+    [
+        new("Hi Bi D22", 31, false, SampleEntry.With(SamplePlayers.Nightjar, 7, 984_877), SampleEntry.With(SamplePlayers.Twistr, 1, 996_398), SampleEntry.With(SamplePlayers.Neonpad, 2, 994_040), SampleEntry.With(SamplePlayers.Luzia, 3, 990_587)),
+        new("Curiosity Overdrive S20", 44, false, SampleEntry.With(SamplePlayers.Nightjar, 3, 997_927), SampleEntry.With(SamplePlayers.Kaiju7, 1, 999_287), SampleEntry.With(SamplePlayers.Solene, 2, 998_560), SampleEntry.With(SamplePlayers.Nightjar, 3, 997_927), SampleEntry.With(SamplePlayers.Mateo, 4, 997_116)),
+        new("Gargoyle - FULL SONG - S21", 38, true, SampleEntry.With(SamplePlayers.Nightjar, 5, 989_455), SampleEntry.With(SamplePlayers.Zeromiss, 1, 998_494), SampleEntry.With(SamplePlayers.Haneul, 2, 996_497), SampleEntry.With(SamplePlayers.Kaiju7, 3, 993_886))
+    ];
+
+    private sealed record Week(string Chart, int Entries, bool IsToDo, SampleEntry You, params SampleEntry[] Rows);
+}

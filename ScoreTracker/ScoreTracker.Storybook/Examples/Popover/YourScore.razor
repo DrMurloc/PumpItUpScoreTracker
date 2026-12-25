@@ -1,0 +1,17 @@
+<div class="pg-pair" inert>
+    <div class="pg-scene" data-drawn="open"><div class="piu-charts">
+        <ChartCard Item="@(SampleScores.On("Odin D23", Mix) with { Yours = [], Standing = SampleStandings.Odin })" OnToDo="_ => { }" />
+        <ChartCard Item="@(SampleScores.On("Altale D23", Mix) with { Yours = [], Standing = null })" OnToDo="_ => { }" />
+    </div></div>
+    <div class="pg-phone" data-drawn="sheet">
+        <div class="page"><div class="piu-charts">
+            <ChartCard Item="@(SampleScores.On("Odin D23", Mix) with { Yours = [], Standing = SampleStandings.Odin })" OnToDo="_ => { }" />
+            @foreach (var chart in new[] { "Altale D23", "Star Command D23", "Point Break D23", "Demon of Laplace D23", "8 6 - FULL SONG - D23" })
+            {
+                <ChartCard Item="@(SampleScores.On(chart, Mix) with { Yours = [], Standing = null })" OnToDo="_ => { }" />
+            }
+        </div></div>
+        <span class="dark"></span>
+    </div>
+</div>
+<div class="pg-open"><span class="pg-real">Press it</span><OwnScore Chart="SampleCharts.Odin" Score="@(SampleScores.Of("Odin D23").EntryOn(Mix)!)" Mix="Mix" Standing="SampleStandings.Odin" /></div>
