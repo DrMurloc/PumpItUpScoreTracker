@@ -17,5 +17,10 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - HARDMODE-007 The Official Boards tab lists board players (removed 2026-12-23): the list moved with the board. Replaced by BOARDS-013.
 - HARDMODE-008 Find a player, ten rows a page (removed 2026-12-23): the board has the section's own search and pages. Replaced by BOARDS-008.
 - HISTORY-013 Backfill max combos re-solves every judged play (removed 2026-12-24): it fills in what is missing and leaves the rest alone. Replaced by HISTORY-015.
+- NAV-002 The menus and what each viewer is offered (removed 2026-12-24): the menus became one, with other groups. Replaced by NAV-023.
+- NAV-003 Tier Lists moves into Play below 1280 pixels (removed 2026-12-24): the menu is the same at every desktop width.
+- NAV-005 Import Scores in the menus goes to the mix's importer, in the avatar menu always to the Phoenix one (removed 2026-12-24): the avatar menu goes to the mix's importer too. Replaced by NAV-024.
+- NAV-008 A menu opens on a click, one at a time (removed 2026-12-24): Menu and the search open one panel. Replaced by NAV-025.
 - RAND-015 Most of the Chart Randomizer reads in English in every locale (removed 2026-12-20): its words are translated. Replaced by RAND-017.
+- SEARCH-001 One search box on every page, in the app bar or a sheet (removed 2026-12-24): the app bar has a search of its own. Replaced by SEARCH-013.
 - SPECTATE-009 The page's words are in English in every language (removed 2026-12-20): they are translated. Replaced by SPECTATE-010.

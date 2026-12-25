@@ -19,18 +19,29 @@ the mix in view says so with one shared notice; both are described here.
 ## Requirements
 
 ### Requirement: CURMIX-001 The mix pill names the mix in view
-Every page that carries the app bar (see NAV-001) MUST carry the mix pill in it at every screen width, labeled with
-the full name of the mix in view, except while a page takes the whole screen (see NAV-016).
+Every page that carries the app bar (see NAV-001) MUST carry the mix pill in it at every screen width, naming the mix
+in view as the table says, except while a page takes the whole screen (see NAV-016). A screen reader MUST be told the
+mix's full name every time.
+
+| Screen | The pill shows |
+|---|---|
+| 960 pixels and up, inside the search box | the mix's logo; with Rise's logo, which the two share, "Arcade" beside it for Rise Arcade; the full name for a mix without a logo |
+| below 960 pixels | the full name |
 
 #### Scenario: a Fiesta EX viewer
-- **GIVEN** a visitor's mix in view is Fiesta EX
+- **GIVEN** a visitor's mix in view is Fiesta EX, which has no logo
 - **WHEN** they open `/Charts`
 - **THEN** the mix pill reads "Fiesta EX"
+
+#### Scenario: Rise Arcade on a desktop
+- **GIVEN** a visitor's mix in view is Rise Arcade
+- **WHEN** they open `/Charts` on a desktop
+- **THEN** the mix pill shows Rise's logo and "Arcade"
 
 ### Requirement: CURMIX-002 The pill's menu lists every mix
 Opening the mix pill MUST list the five primary mixes first, each led by its game's logo, and then a "More Mixes"
 row that opens the older mixes grouped into collections, each collection opening in place and listing its mixes as
-text without a logo. The menu MUST open and close as every app bar menu does (see NAV-008), and MUST work before the
+text without a logo. The menu MUST open and close as NAV-025 says, and MUST work before the
 page's live connection is up (see PAGE-003).
 
 | Row | Its mixes, in order |
@@ -151,13 +162,13 @@ MUST show another mix instead, as the table says, while the mix pill still names
 - **GIVEN** a visitor's browser last picked XX
 - **WHEN** they open `/Charts`
 - **THEN** the chart list shows the XX catalog
-- **AND** the mix pill reads "XX"
+- **AND** the mix pill names XX
 
 #### Scenario: an official board on a mix that has none
 - **GIVEN** a visitor's mix in view is Rise
 - **WHEN** they open `/OfficialLeaderboards/Rankings`
 - **THEN** the page shows Phoenix's official rankings
-- **AND** the mix pill reads "Rise"
+- **AND** the mix pill names Rise
 
 ### Requirement: CURMIX-008 What a page says when the mix in view cannot answer it
 A page that cannot answer for the mix in view MUST say so with one notice, in one of two shapes the page picks, naming

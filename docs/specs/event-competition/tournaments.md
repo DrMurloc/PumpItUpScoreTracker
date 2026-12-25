@@ -9,7 +9,7 @@ claims:
 ## Purpose
 
 A tournament on PIU Scores is either listed - a tournament the maintainer curates, which partner tools read through
-`GET api/tournaments` and which can be highlighted in the Compete menu - or unlisted, the small kind any signed-in
+`GET api/tournaments` and which can be highlighted under Compete in the menu - or unlisted, the small kind any signed-in
 player makes from the Chart Randomizer to run a bracket's draws. Whoever makes one is its Head TO, and brings helpers
 in by handing out invite links that make the person who follows one a TO or an Assistant; the Head TO and the
 maintainer manage the staff, the invite links and the Discord channel the tournament's draws are pushed to, from
@@ -65,14 +65,14 @@ from Running for on the Chart Randomizer, and anyone else only by its address.
 Listing, unlisting and highlighting a tournament MUST NOT be offered on any page or by any API: a tournament made on
 the site stays unlisted (see TOURN-002), and which tournaments are listed and highlighted is the maintainer's to keep,
 outside the site's pages.
-Apart from the March of Murlocs boards, which the Compete menu leaves out (see NAV-006), a tournament MUST be
-highlighted only while it is listed and marked highlighted, and each highlighted tournament MUST join the Compete menu
-as NAV-006 says.
+Apart from the March of Murlocs boards, which the menu does not list this way (see NAV-006), a tournament MUST be
+highlighted only while it is listed and marked highlighted, and each highlighted tournament MUST join Compete in the
+menu as NAV-006 says.
 
 #### Scenario: a listed tournament the maintainer highlights
 - **GIVEN** the listed tournament "Example Stamina Cup" is not highlighted
 - **WHEN** the maintainer marks its record highlighted
-- **THEN** it joins the Compete menu (see NAV-006)
+- **THEN** it joins Compete in the menu (see NAV-006)
 
 ### Requirement: TOURN-004 The Staff section
 Manage tournament (see TDRAW-007) MUST hold a Staff section for the Head TO and the maintainer only, listing every
