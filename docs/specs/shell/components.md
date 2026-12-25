@@ -132,3 +132,57 @@ again, and MUST NOT look empty.
 - **WHEN** a list of them fails to load
 - **THEN** it says that it couldn't load them and offers Try again
 - **AND** it doesn't say that there are none
+
+### Requirement: LIB-011 A message can be read, and undone
+A message about something that happened MUST stay for eight seconds, longer while a finger or a mouse is on it, and one
+about a failure MUST stay until it is closed. At most three MUST show at once, the oldest making room. A message MUST
+stand above an open dialog, where it can be pressed. Where what happened can be taken back, the message MUST offer Undo.
+
+#### Scenario: three rivals, quickly
+- **GIVEN** PlayerFour removes three rivals within five seconds
+- **WHEN** they press Undo in the message, which says three were removed
+- **THEN** all three are back
+
+### Requirement: LIB-012 What can't be taken back asks where it was pressed
+A button for something that can't be taken back MUST ask its question in its own place, naming what goes, and MUST have
+the focus on the way out. A double press MUST NOT answer it. Escape MUST close the question and nothing around it.
+
+#### Scenario: a double press on Ban
+- **GIVEN** a row for PlayerFive with a Ban button
+- **WHEN** someone presses it twice, quickly
+- **THEN** the row asks whether to ban PlayerFive
+- **AND** nobody is banned
+
+### Requirement: LIB-013 Copying never waits for the server
+A button that copies MUST copy on the press itself, also while the connection is down, and MUST say on the button that
+it did. When the browser doesn't allow it, the text MUST open under the button, already selected.
+
+#### Scenario: copied without a connection
+- **GIVEN** the live connection is down
+- **WHEN** someone presses Copy link
+- **THEN** the link is on the clipboard and the button says so
+
+### Requirement: LIB-014 A dropped connection turns off what needs it, and loses nothing
+When the live connection drops, what needs the server MUST go quiet and everything the browser does alone MUST go on.
+What was typed MUST stay. A press made while it is down MUST NOT be sent later by itself. The card about it MUST wait two
+seconds, unless a press needs the server before that.
+
+#### Scenario: a short drop
+- **GIVEN** a page on which nobody presses anything
+- **WHEN** its connection drops and is back after one second
+- **THEN** no card has shown
+
+#### Scenario: a press during the drop
+- **GIVEN** the connection dropped half a second ago
+- **WHEN** the reader presses Save
+- **THEN** the card shows at once
+- **AND** nothing is saved when the connection is back, until they press it again
+
+### Requirement: LIB-015 A long wait says what is happening
+Something that takes ten seconds or more MUST say what it is doing. Where it can count, it MUST show how far it is, and
+that MUST NOT go backwards. It MUST say that the page can be left only when that is true.
+
+#### Scenario: an import counts
+- **GIVEN** an import has saved 60 of 120 charts
+- **WHEN** the reader looks at its card
+- **THEN** it says 60 of 120, with a bar half full
