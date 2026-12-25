@@ -13,7 +13,8 @@ keystroke. Visitors and signed-in players search alike; what differs is which pl
 page's rows say "Sign in". This spec also owns how the chart pickers on the site match and order charts (see
 SEARCH-006), which is not how the search does. Which charts a mix holds (see CATALOG-004), who may see a player (see
 VISIBLE-002), which board players a search finds (see OPLAYER-004), what the menu holds (see NAV-023) and the 404
-page's "Find a chart", which opens the search (see PAGE-010), are stated elsewhere.
+page's "Find a chart", which opens the search (see PAGE-010), are stated elsewhere. So that the maintainer sees how
+often the search has no answer, searches are counted by the day, and nothing of them is kept (see SEARCH-027).
 
 ## Requirements
 
@@ -392,3 +393,32 @@ browser's own way to open a new tab works on it.
 - **GIVEN** a search lists the board tag ROXY#4471, which is linked to no account
 - **WHEN** the visitor takes the row
 - **THEN** `/OfficialLeaderboards/Players?player=ROXY%234471` loads
+
+### Requirement: SEARCH-027 A search is counted by the day, and nothing of it is kept
+One search MUST run from the first letter typed until a row is taken or the box is left - closed, emptied, or its page
+left - and MUST then add one to a total of its UTC day, split by the three things in the table and by nothing else.
+What was typed, what was taken, who searched, the page's language and any time finer than the day MUST NOT be kept. A
+count that cannot be saved MUST be lost without a word, and the page MUST NOT wait for one. How many counts one visitor
+may send has a limit.
+
+| Split by | Its values |
+|---|---|
+| how it ended | a row was taken; it was left with answers showing; it was left with nothing found, "Closest:" (see SEARCH-024) counting as nothing found |
+| how it was asked | in four words or more, or with a question mark at its end; or shorter |
+| the screen | a phone, below 960 pixels wide; or a desktop |
+
+#### Scenario: a question nobody answers
+- **GIVEN** PlayerOne, on a phone, has typed "how do i pass d22?" and nothing is found
+- **WHEN** they close the sheet at 21:40 UTC on 2027-01-12
+- **THEN** the total of 2027-01-12 for searches left with nothing found, asked as a question, on a phone, is one higher
+- **AND** neither the question nor PlayerOne is kept anywhere
+
+### Requirement: SEARCH-028 The maintainer reads the last 30 days
+The admin home (see NAV-018) MUST show the maintainer, in one table and in English in every language, how many searches
+the last 30 days had, how many of them were left with nothing found, and how many of those were questions, for phones
+and for desktops (see SEARCH-027).
+
+#### Scenario: a look at the month
+- **GIVEN** the maintainer is on `/Admin` on 2027-01-31
+- **WHEN** they look at the table of searches
+- **THEN** it says how many searches found nothing on phones and on desktops, and no word anybody typed
