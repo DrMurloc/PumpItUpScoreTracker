@@ -112,7 +112,7 @@
         line.style.left = `${from}px`; line.style.width = `${Math.max(0, to - from)}px`;
       }
     };
-    new ResizeObserver(draw).observe(box); document.fonts.ready.then(draw); new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-mix'] });
+    new ResizeObserver(draw).observe(box); void document.fonts.ready.then(draw); new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-mix'] });
   };
   PIU.arrives('[data-names-parts]', nameParts);
   const stageOf = part => { let box = part.parentElement; while (/^(contents|none)$/.test(getComputedStyle(box).display)) box = box.parentElement; return box; };
