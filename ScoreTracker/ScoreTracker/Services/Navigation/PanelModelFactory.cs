@@ -1,0 +1,159 @@
+using System.Globalization;
+using MediatR;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Localization;
+using MudBlazor;
+using ScoreTracker.Communities.Contracts.Queries;
+using ScoreTracker.Domain.Records;
+using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.PlayerProgress.Contracts.Queries;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Web.Controllers;
+using ScoreTracker.Web.Services.Search;
+
+namespace ScoreTracker.Web.Services.Navigation;
+
+public sealed class PanelModelFactory(
+    IMediator mediator,
+    ICurrentUserAccessor currentUser,
+    FeatureGate features,
+    SearchFiles files,
+    IMemoryCache cache,
+    IStringLocalizer<App> texts)
+{
+    private const string TierLists = "tier-lists";
+    private const string Communities = "communities";
+    private const string World = "World";
+    private const string UsualFolder = "Double/18";
+    private const int CommunitiesInTheMenu = 3;
+    private const int PagesToStartWith = 6;
+
+    private static readonly string[] Importers = { "import-scores", "upload-xx-scores" };
+
+    private static readonly string[] StartOfAPlayer =
+        Importers.Concat(new[] { "pumbility", TierLists, "weekly-charts", "titles", Communities, "charts" }).ToArray();
+
+    private static readonly string[] StartOfAVisitor =
+        new[] { TierLists, "weekly-charts", "charts", "official-leaderboards-rankings", "pumbility-calculator" }
+            .Concat(Importers).ToArray();
+
+    public async Task<PanelModel> BuildAsync(ShellViewModel shell, CancellationToken cancellationToken = default)
+    {
+        var mix = shell.CurrentMix;
+        var language = SupportedCultures.Normalize(CultureInfo.CurrentUICulture.Name);
+        var songs = files.SongsAddress(mix, cancellationToken);
+        var destinations = files.DestinationsAddress(mix, language, cancellationToken);
+        var communitiesRead = OwnCommunities(shell.UserId, cancellationToken);
+        var levels = Levels(shell.UserId, mix, cancellationToken);
+        await Task.WhenAll(songs, destinations, communitiesRead, levels);
+
+        var communities = await communitiesRead;
+        var viewer = new DestinationViewer(shell.IsLoggedIn, shell.HasRecap, features.IsOn);
+        var offered = Destinations.Offered(mix, viewer).ToDictionary(d => d.Id);
+        var pages = new SearchDestinationsBuilder(texts, mix, language);
+        var tournaments = shell.HighlightedEvents.Where(t => !t.IsMoM).Select(PageOf).ToArray();
+        var folder = (shell.LastFolder ?? UsualFolder).Split('/');
+
+        return new PanelModel(
+            shell,
+            shell.IsLoggedIn ? currentUser.User.Name.ToString() : string.Empty,
+            offered[Importers.Single(offered.ContainsKey)].Address,
+            Entries(shell, viewer, communities, tournaments).ToLookup(e => e.Group, e => e.Entry),
+            (shell.IsLoggedIn ? StartOfAPlayer : StartOfAVisitor).Where(offered.ContainsKey).Take(PagesToStartWith)
+            .Select(id => pages.PageOf(offered[id], shell.IsLoggedIn)).ToArray(),
+            new PanelFacts(await songs, await destinations, $"/Search/People/{ChartSlugs.MixSlug(mix)}",
+                new Dictionary<string, string>
+                {
+                    [Destination.Me] = shell.UserId?.ToString() ?? OwnPageRedirectController.Me,
+                    ["{type}"] = folder[0],
+                    ["{level}"] = folder[1]
+                },
+                Destinations.All.Where(d => d.NeedsRecap && !shell.HasRecap).Select(d => d.Id).ToArray(),
+                communities, await levels, tournaments));
+    }
+
+    private IEnumerable<(DestinationGroup Group, PanelEntry Entry)> Entries(ShellViewModel shell,
+        DestinationViewer viewer, IReadOnlyList<string> communities, IReadOnlyList<SearchPage> tournaments)
+    {
+        var here = Here(shell);
+        foreach (var destination in Destinations.Menu(shell.CurrentMix, viewer))
+        {
+            yield return (destination.Group, new PanelEntry(destination.Id,
+                destination.Texts(texts, shell.CurrentMix).Label,
+                destination.AddressFor(shell.UserId ?? Guid.Empty), destination.Icon)
+            {
+                Section = destination.Section,
+                IsHere = destination.Id == here
+            });
+            if (destination.Id != Communities) continue;
+            foreach (var name in communities.Take(CommunitiesInTheMenu))
+                yield return (destination.Group,
+                    new PanelEntry(IdOfCommunity(name), name,
+                        $"/Community/Leaderboard?CommunityName={Uri.EscapeDataString(name)}", destination.Icon)
+                    {
+                        IsSetIn = true,
+                        IsHere = IdOfCommunity(name) == here
+                    });
+        }
+
+        foreach (var tournament in tournaments)
+            yield return (DestinationGroup.Compete,
+                new PanelEntry(tournament.Id, tournament.Name, tournament.To, tournament.Icon));
+
+        if (!shell.IsLoggedIn)
+            yield return (DestinationGroup.MyProgress,
+                new PanelEntry("login", texts["Sign in"], "/Login", Icons.Material.Filled.Login)
+                    { Note = texts["For PUMBILITY, sessions and imports"] });
+    }
+
+    private SearchPage PageOf(TournamentRecord tournament)
+    {
+        var to = tournament.Type == TournamentType.Stamina
+            ? $"/Tournament/Stamina/{tournament.Id}"
+            : tournament.LinkOverride?.ToString() ?? $"/Tournament/{tournament.Id}/Qualifiers";
+        return new SearchPage($"tournament:{tournament.Id}", to, Icons.Material.Filled.Event, tournament.Name,
+            string.Empty, new[] { texts["Tournament"].Value }, texts["Compete"], null, true, false, null);
+    }
+
+    private async Task<IReadOnlyList<string>> OwnCommunities(Guid? userId, CancellationToken cancellationToken)
+    {
+        if (userId == null) return Array.Empty<string>();
+        return (await cache.GetOrCreateAsync($"{nameof(PanelModelFactory)}__Communities__{userId}", async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = ShellModelFactory.SettingsTtl;
+            return (await mediator.Send(new GetMyCommunitiesQuery(), cancellationToken))
+                .OrderByDescending(c => c.MemberCount).ThenBy(c => c.CommunityName.ToString())
+                .Select(c => c.CommunityName.ToString()).Where(name => name != World).ToArray();
+        }))!;
+    }
+
+    private async Task<IReadOnlyDictionary<string, int>> Levels(Guid? userId, MixEnum mix,
+        CancellationToken cancellationToken)
+    {
+        if (userId == null) return new Dictionary<string, int>();
+        var stats = await mediator.Send(new GetPlayerStatsQuery(userId.Value, mix), cancellationToken);
+        return new Dictionary<string, int>
+        {
+            ["s"] = (int)Math.Round(stats.SinglesCompetitiveLevel),
+            ["d"] = (int)Math.Round(stats.DoublesCompetitiveLevel)
+        };
+    }
+
+    private static string? Here(ShellViewModel shell)
+    {
+        var parts = shell.ReturnUrl.Split('?', 2);
+        var path = shell.ActivePath.TrimEnd('/');
+        if ($"{path}/".StartsWith("/TierLists/", StringComparison.OrdinalIgnoreCase)) return TierLists;
+        if (Destinations.At(path, shell.UserId) is { } destination) return destination.Id;
+        return path.Equals("/Community/Leaderboard", StringComparison.OrdinalIgnoreCase) && parts.Length > 1 &&
+               QueryHelpers.ParseQuery(parts[1]).TryGetValue("CommunityName", out var name)
+            ? IdOfCommunity(name.ToString())
+            : null;
+    }
+
+    private static string IdOfCommunity(string name)
+    {
+        return name == World ? "communities-world" : $"community:{name}";
+    }
+}

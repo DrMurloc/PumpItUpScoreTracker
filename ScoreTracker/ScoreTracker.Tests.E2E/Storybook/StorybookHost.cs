@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using ScoreTracker.Storybook;
 using ScoreTracker.Storybook.Frame;
 using ScoreTracker.Tests.E2E.Storybook.Lab;
+using ScoreTracker.Tests.E2E.Storybook.Panel;
 
 namespace ScoreTracker.Tests.E2E.Storybook;
 
@@ -30,11 +31,13 @@ public static class StorybookHost
         builder.Logging.ClearProviders();
         builder.Services.AddRazorComponents().AddInteractiveServerComponents();
         builder.Services.AddSingleton<IStringLocalizer, WordsAsWritten>();
+        builder.Services.AddMadeUpSite();
 
         var app = builder.Build();
         app.UseRequestLocalization("en-US");
         app.UseAntiforgery();
         app.MapStaticAssets(Assets);
+        app.MapMadeUpSite();
         app.MapRazorComponents<WhateverIsAsked>().AddInteractiveServerRenderMode().WithStaticAssets(Assets);
         return app;
     }

@@ -1,0 +1,81 @@
+@namespace ScoreTracker.Web.Components
+@using System.Text.Json
+@using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
+
+@foreach (var mix in MixChoices.Primary.Where(m => m != Mix))
+{
+    <template data-empty="mix-@mix">
+        <PanelRow Name="@L["Switch to {0}", mix.GetName()]"><Slot><img class="sh-logo" src="@MixChoices.LogoFor(mix)" alt="" /></Slot></PanelRow>
+    </template>
+}
+<template data-empty="page">
+    <PanelRow>
+        <Slot><PanelIcon data-part="icon" /></Slot>
+        <Beside><i data-part="word"></i><small data-part="line"></small></Beside>
+        <End><span class="sh-where"><span data-part="where"></span><b data-part="sign-in">@L["Sign in"]</b></span></End>
+    </PanelRow>
+</template>
+<template data-empty="folder">
+    <PanelRow>
+        <Slot><span data-part="ball"></span></Slot>
+        <End><span class="sh-where">@L["Tier List"]</span></End>
+    </PanelRow>
+</template>
+<template data-empty="song">
+    <PanelRow>
+        <Slot><img class="sh-jacket" alt="" data-part="jacket" /></Slot>
+        <Beside><i data-part="korean" lang="ko"></i></Beside>
+        <End>
+            <span class="sh-without" data-part="without" data-text="@L["Search: No {0}", "{0}"]"></span>
+            <span class="sh-balls" data-part="balls"><span class="sh-more" data-part="more"></span></span>
+        </End>
+    </PanelRow>
+</template>
+<template data-empty="community">
+    <PanelRow>
+        <Slot><PanelIcon Drawing="@Icons.Material.Filled.Groups" /></Slot>
+        <End><span class="sh-where">@L["Leaderboard"]</span></End>
+    </PanelRow>
+</template>
+<template data-empty="person">
+    <PanelRow>
+        <Slot><img class="sh-portrait" alt="" data-part="face" onerror="@($"this.onerror=null;this.src='{ShellModelFactory.DefaultAvatar}'")" /></Slot>
+        <End>
+            <span class="sh-where">
+                <span class="sh-mark" data-part="you"><PanelIcon Drawing="@Icons.Material.Filled.Person" />@L["You"]</span>
+                <span class="sh-mark" data-part="rival"><Icon Name="IconName.Rivals" />@L["Rival"]</span>
+                <span class="sh-mark" data-part="community"><Icon Name="IconName.Communities" />@L["In your community"]</span>
+                <span data-part="tag"></span>
+            </span>
+        </End>
+    </PanelRow>
+</template>
+<template data-empty="ball" data-pictures="@JsonSerializer.Serialize(Pictures)">
+    <a class="sh-ball" tabindex="-1"><img alt="" data-part="picture" /><span class="sh-chip" data-part="chip"></span></a>
+</template>
+@foreach (var (kind, title) in new[] { ("pages", L["Pages"]), ("songs", L["Charts"]), ("communities", L["Communities"]), ("people", L["Players"]) })
+{
+    <template data-empty="@kind">
+        <div role="group" aria-label="@title">
+            <h3 class="sh-head">@title.Value@if (kind == "songs") {<TextLink Href="/Charts" Quiet="true" data-part="all" data-text="@L["See all {0}", "{0}"]" />}</h3>
+        </div>
+    </template>
+}
+<template data-empty="folders"><div role="group" aria-label="@L["Tier Lists"]"></div></template>
+<template data-empty="wait"><div class="sh-wait"></div></template>
+<template data-empty="offline"><p class="sh-say">@L["Players need a connection. Everything else here works without one."]</p></template>
+
+@code {
+    private const string Level = "{0}";
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    private Dictionary<string, string> Pictures => Enum.GetValues<ChartType>()
+        .Where(type => type != ChartType.HalfDouble || MixProfiles.For(Mix).Art.HasHalfDoubleBubble)
+        .ToDictionary(type => type.GetShortHand().ToLowerInvariant(), PictureOf)
+        .Concat(Enum.GetValues<ChartTypeCategory>()
+            .Select(side => KeyValuePair.Create($"folder-{side.GetShortHand()[..1].ToLowerInvariant()}", PictureOf(side.TypeOn(Mix)))))
+        .ToDictionary();
+
+    private string PictureOf(ChartType type) => ShareCardImages.DifficultyBubble(Mix, type, type.GetShortHand() + Level);
+}

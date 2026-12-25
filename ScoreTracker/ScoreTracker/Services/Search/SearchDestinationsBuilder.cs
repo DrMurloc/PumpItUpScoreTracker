@@ -28,7 +28,7 @@ public sealed class SearchDestinationsBuilder(IStringLocalizer<App> l, MixEnum m
             communities.Order(StringComparer.OrdinalIgnoreCase).ToArray());
     }
 
-    private SearchPage PageOf(Destination destination, bool isSignedIn)
+    public SearchPage PageOf(Destination destination, bool isSignedIn)
     {
         var own = Own(() => destination.Texts(l, mix));
         var english = English(() => destination.Texts(l, mix));

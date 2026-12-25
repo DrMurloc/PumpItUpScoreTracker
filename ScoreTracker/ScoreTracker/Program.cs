@@ -262,6 +262,7 @@ builder.Services.AddScoped<StorybookAddress>();
 builder.Services.AddScoped<PageDockService>();
 builder.Services.AddScoped<ShellContext>();
 builder.Services.AddScoped<ShellModelFactory>();
+builder.Services.AddScoped<ScoreTracker.Web.Services.Navigation.PanelModelFactory>();
 builder.Services.AddScoped<SearchFiles>();
 builder.Services.AddScoped<SearchPeople>();
 builder.Services.AddScoped<ScoreTracker.Web.Services.SessionBreakdownBuilder>();

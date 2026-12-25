@@ -1,0 +1,24 @@
+@namespace ScoreTracker.Web.Components
+
+<div class="sh-row" role="option" aria-selected="false" tabindex="-1" @attributes="More">
+    <span class="sh-slot">@Slot</span>
+    <a class="sh-title" href="@To" tabindex="-1" data-part="link">@if (Named != null) {@Named} else {<span data-part="name">@Name</span>}@Beside</a>
+    @End
+    <kbd class="sh-key" aria-hidden="true">Enter</kbd>
+</div>
+
+@code {
+    [Parameter] public string? To { get; set; }
+
+    [Parameter] public string? Name { get; set; }
+
+    [Parameter] public RenderFragment? Slot { get; set; }
+
+    [Parameter] public RenderFragment? Named { get; set; }
+
+    [Parameter] public RenderFragment? Beside { get; set; }
+
+    [Parameter] public RenderFragment? End { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? More { get; set; }
+}
