@@ -707,10 +707,12 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         int[] weeks;
         await using (var database = await _factory.CreateDbContextAsync(ct))
         {
+            if (userId != null && !await TagsOf(database, mixId, userId).AnyAsync(ct)) yield break;
+
             weeks = await FinishedWeeks(database, mixId, from, until).Select(w => w.Id).ToArrayAsync(ct);
         }
 
-        var pieces = userId == null ? await ChartBoardsInPieces(mixId, ct) : new[] { (First: 0, Last: int.MaxValue) };
+        var pieces = userId == null ? await ChartBoardsInPieces(mixId, ct) : AllBoards;
         foreach (var (week, boards) in weeks.SelectMany(week => pieces.Select(boards => (week, boards))))
         {
             var places = await SmallPieces.ThenRest(async () =>
