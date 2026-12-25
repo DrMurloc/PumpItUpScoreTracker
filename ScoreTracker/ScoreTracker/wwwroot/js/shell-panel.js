@@ -248,7 +248,7 @@
         if (desktop.isOpen() || phone.isOpen()) PIU.tell(island, 'import', true);
     }
 
-    const question = () => liveImport?.querySelector('dialog:modal');
+    const question = () => liveImport?.querySelector('dialog[open]');
 
     function letTheImportGo() {
         const go = liveImport && piece('import-go', liveImport);

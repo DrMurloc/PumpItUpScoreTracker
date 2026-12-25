@@ -1140,6 +1140,7 @@ details details > .sh-choice:not(summary) {
 .sh-consent {
     display: grid;
     gap: .75rem;
+    font-size: var(--type-dense);
     line-height: 1.5;
 }
 
