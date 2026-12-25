@@ -17,7 +17,7 @@ public sealed class RecapWordsTests : RecapTestBase
     {
         return string.Concat(said.Stretches.Select(s =>
         {
-            var words = string.Concat(s.Pieces.Select(p => p.Kind == null ? p.Text : $"[{p.Place}{p.Kind}:{p.Text}]"));
+            var words = string.Concat(s.Pieces.Select(p => p.Kind == null ? p.Text : $"[{p.Place}{p.Kind}:{p.Text}{(p.Counter.Length > 0 ? "+" + p.Counter : null)}]"));
             return s.IsGold ? $"<{words}>" : words;
         }));
     }
@@ -125,5 +125,72 @@ public sealed class RecapWordsTests : RecapTestBase
 
         Assert.Equal(5, RecapWords.NameOf(song).Count(c => c == '\u00ad'));
         Assert.DoesNotContain('\u00ad', new RecapWords(CultureInfo.CurrentUICulture, 2026).Plain("{0}", song));
+    }
+
+    [Theory]
+    [InlineData("en-US", 6, "[0few:Six] more plays, and [1few:six] again.")]
+    [InlineData("en-US", 10, "[0count:10] more plays, and [1count:10] again.")]
+    [InlineData("es-ES", 6, "[0count:6] more plays, and [1count:6] again.")]
+    public void OnlyEnglishWritesSmallNumbersOutWithACapitalWhereTheyOpenASentence(string language, int count, string said)
+    {
+        Assert.Equal(said, Marked(WordsIn(language).Say("{0} more plays, and {1} again.", SaidValue.Few(count), SaidValue.Few(count))));
+    }
+
+    [Theory]
+    [InlineData("en-US", "{0} in the world", "[0place:1st] in the world")]
+    [InlineData("es-ES", "N.º\u00a0{0} del mundo", "[0place:N.º\u00a01] del mundo")]
+    [InlineData("fr-FR", "N°\u00a0{0} mondial", "[0place:N°\u00a01] mondial")]
+    [InlineData("ja-JP", "世界\u200b{0}位", "世界\u200b[0place:1位]")]
+    [InlineData("ko-KR", "세계 {0}위", "세계 [0place:1위]")]
+    [Trait("Verifies", "Y26-007")]
+    public void APlaceTakesItsSignOrItsCounterAlong(string language, string text, string said)
+    {
+        Assert.Equal(said, Marked(WordsIn(language).Say(text, SaidValue.Place(1))));
+    }
+
+    [Theory]
+    [InlineData(2, "2nd")]
+    [InlineData(3, "3rd")]
+    [InlineData(11, "11th")]
+    [InlineData(21, "21st")]
+    [InlineData(112, "112th")]
+    public void AnEnglishPlaceEndsAsItIsSpoken(int place, string written)
+    {
+        Assert.Equal(written, WordsIn("en-US").Place(place));
+    }
+
+    [Theory]
+    [InlineData("en-US", "{0} more plays and you'll have one.", "[0drawn:44] more plays and you’ll have one.")]
+    [InlineData("ja-JP", "あと\u200b{0}回\u200bプレイすると、当確が出ます。", "あと\u200b[0drawn:44+回]\u200bプレイすると、当確が出ます。")]
+    [InlineData("ko-KR", "{0}판 더 하면 결과가 나옵니다.", "[0drawn:44+판] 더 하면 결과가 나옵니다.")]
+    [Trait("Verifies", "Y26-006")]
+    public void ANumberDrawnBigTakesItsCounterAlong(string language, string text, string said)
+    {
+        Assert.Equal(said, Marked(WordsIn(language).Say(text, SaidValue.Drawn(44))));
+    }
+
+    [Theory]
+    [InlineData("en-US", "96%", "0.4%", "1.6")]
+    [InlineData("es-ES", "96\u00a0%", "0,4\u00a0%", "1,6")]
+    [InlineData("fr-FR", "96\u00a0%", "0,4\u00a0%", "1,6")]
+    [InlineData("pt-BR", "96%", "0,4%", "1,6")]
+    [InlineData("ko-KR", "96%", "0.4%", "1.6")]
+    [Trait("Verifies", "Y26-005")]
+    public void AShareIsWrittenAsItsLanguageWritesIt(string language, string share, string small, string times)
+    {
+        var words = WordsIn(language);
+
+        Assert.Equal((share, small, times), (words.Percent(.957, 0), words.Percent(.0042, 1), words.OneDecimal(1.62)));
+    }
+
+    [Theory]
+    [InlineData("en-US", "June", "June")]
+    [InlineData("es-ES", "Junio", "junio")]
+    [InlineData("ko-KR", "6월", "6월")]
+    [Trait("Verifies", "Y26-004")]
+    public void AMonthHasACapitalWhereItOpensASentence(string language, string first, string later)
+    {
+        Assert.Equal($"[0month:{first}]: [1month:{later}].", Marked(WordsIn(language).Say("{0}: {1}.",
+            SaidValue.MonthOf(new DateOnly(2026, 6, 24)), SaidValue.MonthOf(new DateOnly(2026, 6, 24)))));
     }
 }

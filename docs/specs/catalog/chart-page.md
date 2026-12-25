@@ -127,11 +127,12 @@ same mix, even where it is not the visitor's mix in view.
 - **THEN** its Chart Stats and its leaderboard are XX's
 
 ### Requirement: CPAGE-007 The page's sections, in order
-The page MUST hold the sections below, in this order, and leave out a section only where the table says.
+The page MUST hold the sections below, in this order, and leave out a section only where the table says. The hero's
+heading MUST be the page's one top heading, and every other section's heading MUST be a heading one level below it.
 
 | Section | Heading and caption | Shown |
 |---|---|---|
-| the hero | the song's name (see CPAGE-009 to CPAGE-013) | always |
+| the hero | the song's name and the chart's difficulty (see CPAGE-009 to CPAGE-013) | always |
 | Chart Stats (see CSTATS-003) | "Chart Stats" | always |
 | the step chart, at the anchor `#step-chart` | "Step chart", "Time runs downward — arrows colored by panel, feet, or timing." | only where the chart has a step chart on the mix (see CPAGE-014) |
 | History | "History", "Level changes across mixes, from the catalog record." | except where CPAGE-017 leaves it out |
@@ -161,13 +162,13 @@ and the rest MUST appear once the page's live connection is up.
 #### Scenario: a reader that runs no script
 - **GIVEN** Conflict S20 is in Phoenix's catalog
 - **WHEN** a reader that runs no script requests `/Charts/phoenix/conflict/s20`
-- **THEN** the answer carries "Conflict" as the page's heading
+- **THEN** the answer carries "Conflict S20" as the page's heading
 - **AND** it carries no leaderboard rows
 
 ### Requirement: CPAGE-009 The hero names the chart, its song and the song's other charts
 The hero MUST show the jacket, which plays the chart's video in an embedded player where it has one (see VIDEO-002),
-the song's name as the page's heading, the song's type, "song by {artist}" and "· steps by {step
-artist}", the last left out where the chart has no step artist or its step artist is "Unknown". Where the song has
+the song's name and the chart's difficulty (see CATALOG-006) as the page's heading, as in "Conflict S20", the song's
+type, "song by {artist}" and "· steps by {step artist}", the last left out where the chart has no step artist or its step artist is "Unknown". Where the song has
 more than one chart on the mix, ghost charts and the rest each counted by themselves (see GHOST-003), the hero MUST show
 every one of them as a difficulty bubble, singles first, then
 doubles, single performance, double performance, co-op and half-double, each type by level from lowest, the chart
@@ -176,8 +177,8 @@ itself in its place and not a link, and every other chart a link to that chart's
 #### Scenario: a song with three charts
 - **GIVEN** Conflict has an S20, a D24 and an S12 on Phoenix
 - **WHEN** a visitor opens Conflict S20's page
-- **THEN** the bubbles read S12, S20, D24
-- **AND** S12 and D24 are links while S20 is not
+- **THEN** the page's heading reads "Conflict S20"
+- **AND** the bubbles read S12, S20, D24, where S12 and D24 are links and S20 is not
 
 ### Requirement: CPAGE-010 The fact tiles
 Under the chart's identity the hero MUST show the tiles below, in this order, each where the table says, and they

@@ -44,7 +44,7 @@ else
             }
             else
             {
-                <span class="mom-hero-place" data-testid="mom-hero-place">@v.Place<small>@MoMText.OrdinalSuffix(v.Place)</small></span>
+                <span class="mom-hero-place" data-testid="mom-hero-place">@v.Place<small>@PlaceText.OrdinalSuffix(v.Place)</small></span>
             }
             <div class="sbd-hero-who">
                 <span class="sbd-hero-title">
@@ -61,7 +61,7 @@ else
             <div class="sbd-tally">
                 <div>
                     <span class="mom-hero-total" data-testid="mom-hero-total">@v.TotalScore.ToString("N0")</span>
-                    <span class="sbd-tally-k">@L["Points"]@(v.IsDraft ? string.Empty : $" · {MoMText.Ordinal(v.Place, L)} {L["of {0}", v.Of]}")</span>
+                    <span class="sbd-tally-k">@L["Points"]@(v.IsDraft ? string.Empty : $" · {PlaceText.Ordinal(v.Place, L)} {L["of {0}", v.Of]}")</span>
                 </div>
             </div>
         </div>

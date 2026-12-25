@@ -48,7 +48,7 @@ public sealed class GhostChartPageTests : IAsyncLifetime
             userId.ToString());
         await _page.GotoAsync("/Mix/Set?mix=Rise&redirectUrl=" + Uri.EscapeDataString(GhostPage));
 
-        await Expect(_page.Locator(".chart-hero-title")).ToHaveTextAsync("Galactic Terminus");
+        await Expect(_page.Locator(".chart-hero-title")).ToHaveTextAsync("Galactic Terminus S19");
         await Expect(_page.Locator(".chart-hero-siblings")).ToHaveCountAsync(0);
 
         var edit = _page.Locator(".chart-record-edit");
@@ -77,17 +77,17 @@ public sealed class GhostChartPageTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("/Charts/rise/conflict/hd21", "/Charts/phoenix-2/conflict/hd18")]
-    [InlineData("/Charts/phoenix-2/conflict/s20", "/Charts/phoenix-2/conflict/d24")]
+    [InlineData("/Charts/rise/conflict/hd21", "Conflict HD21", "/Charts/phoenix-2/conflict/hd18")]
+    [InlineData("/Charts/phoenix-2/conflict/s20", "Conflict S20", "/Charts/phoenix-2/conflict/d24")]
     [Trait("Verifies", "GHOST-003")]
     [Trait("Verifies", "CPAGE-009")]
-    public async Task WhereOneSongHoldsBothKindsAPageLinksToItsOwnKindOnly(string page, string onlyLink)
+    public async Task WhereOneSongHoldsBothKindsAPageLinksToItsOwnKindOnly(string page, string heading, string onlyLink)
     {
         await SeedConflictOnPhoenix2WithRisesHalfDoubles();
 
         await _page.GotoAsync("/Mix/Set?mix=Phoenix2&redirectUrl=" + Uri.EscapeDataString(page));
 
-        await Expect(_page.Locator(".chart-hero-title")).ToHaveTextAsync("Conflict");
+        await Expect(_page.Locator(".chart-hero-title")).ToHaveTextAsync(heading);
         await Expect(_page.Locator(".chart-hero-siblings a")).ToHaveCountAsync(1);
         await Expect(_page.Locator(".chart-hero-siblings a")).ToHaveAttributeAsync("href", onlyLink);
     }

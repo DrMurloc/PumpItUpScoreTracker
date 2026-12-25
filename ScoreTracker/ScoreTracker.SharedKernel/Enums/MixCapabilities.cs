@@ -52,6 +52,21 @@ public static class MixCapabilities
         return MixProfiles.For(mix).Features.Hardmode;
     }
 
+    public static bool HasChabalaTierList(this MixEnum mix)
+    {
+        return MixProfiles.For(mix).Features.ChabalaTierList;
+    }
+
+    public static bool HasPhoenix1Carryover(this MixEnum mix)
+    {
+        return MixProfiles.For(mix).Features.Phoenix1Carryover;
+    }
+
+    public static bool HasRiseLink(this MixEnum mix)
+    {
+        return MixProfiles.For(mix).Features.RiseLink;
+    }
+
     public static bool HasSeasons(this MixEnum mix)
     {
         return mix == MixEnum.Phoenix2;

@@ -1,0 +1,282 @@
+using Microsoft.Extensions.Localization;
+using ScoreTracker.Recaps.Contracts;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Web.Components.Recaps.Words;
+using static ScoreTracker.Web.Components.Recaps.Words.SaidValue;
+using Chart = ScoreTracker.SharedKernel.Models.Chart;
+
+namespace ScoreTracker.Web.Components.Recaps.Year2026.Words;
+
+public static class ProofWords
+{
+    public const double HardlyAny = .01;
+
+    public static IReadOnlyList<Sentence>? LineOf(this IStringLocalizer<App> L, BadgeProof proof, OpenedRecap recap)
+    {
+        return proof switch
+        {
+            BadgeProof.CantItsThursday when !recap.IsYours => null,
+            BadgeProof.PumpMashter p =>
+                One(L["On hard first passes: {0} times the usual Bads, {1} times the usual Misses."],
+                    p.TimesTheBads, p.TimesTheMisses),
+            BadgeProof.LeftItOnRead p =>
+                One(L["When an arrow goes wrong, it's a Miss {0} of the time. Everybody else: {1}."],
+                    Percent(p.Misses), Percent(p.EverybodyElse)),
+            BadgeProof.ItsCalledGreatForAReason p =>
+                One(L["{0} of slips are Greats. Everybody else: {1}."], Percent(p.Greats), Percent(p.EverybodyElse)),
+            BadgeProof.SightreadOrSecretPractice p =>
+                One(L["First passes on hard charts land {0} points above other people's."], p.PointsAbove),
+            BadgeProof.RoughGameGoodTime p => One(L["The usual first pass on a hard chart: {0}."], p.UsualGrade),
+            BadgeProof.GoesDownSwinging p =>
+                One(L["On {0} lost runs: {1} times the usual Goods and Bads for every Miss."],
+                    p.LostRuns, p.TimesTheGoodsAndBads),
+            BadgeProof.EyesBiggerThanYourFeet p => One(L["{0} of {1} plays ended in a break."], p.Breaks, p.Plays),
+            BadgeProof.IfAtFirstYouDontSss { Goal: { } goal } p =>
+                One(L["Stopped {0} runs once the {1} was gone."], Few(p.StoppedRuns), goal),
+            BadgeProof.IfAtFirstYouDontSss p => One(L["Stopped {0} runs once the goal was gone."], Few(p.StoppedRuns)),
+            BadgeProof.ExitStageBreak p => One(L["Walked off {0} of {1} lost runs."], p.WalkOffs, p.LostRuns),
+            BadgeProof.DoYouWorkHere p => One(L["On a pad {0} of {1} days."], p.Days, p.OfDays),
+            BadgeProof.CantItsThursday { Days: [var one] } =>
+                One(L["On a pad {0} of {1} {2}."], one.Played, one.Of, On(L, one.Day)),
+            BadgeProof.CantItsThursday { Days: [var one, var other] } =>
+                One(L["On a pad {0} of {1} {2} and {3} of {4} {5}."],
+                    one.Played, one.Of, On(L, one.Day), other.Played, other.Of, On(L, other.Day)),
+            BadgeProof.AWildNameAppeared p =>
+                One(L["The longest wait between two sessions: {0} days."], Few(p.LongestWaitInDays)),
+            BadgeProof.JustOneCredit p =>
+                One(L["The usual session: {0}, {1} songs."], Time(L, recap, p.UsualMinutes), Few(p.Songs)),
+            BadgeProof.SirWereClosing p =>
+                One(L["The usual session: {0}. The longest: {1}."],
+                    Time(L, recap, p.UsualMinutes), Time(L, recap, p.LongestMinutes)),
+            BadgeProof.StretchFirst p => One(L["The first song sits {0} levels below the rest."], p.LevelsBelow),
+            BadgeProof.TheNationalAnthem p =>
+                On(recap, p.ChartOfTheSongId, song => One(L["{0} opened {1} of {2} sessions."],
+                    SongOf(song), p.Opened, p.Sessions)),
+            BadgeProof.BestTwoOutOfThree p =>
+                AndMostPeople(L, p.MostPeople, new Sentence(L["After {0} of {1} fails, the same chart again."],
+                    p.SameChart, p.Fails)),
+            BadgeProof.ThatOneDidntCount p =>
+                AndMostPeople(L, p.MostPeople, new Sentence(L["After {0} of {1} passes, the same chart again."],
+                    p.SameChart, p.Passes)),
+            BadgeProof.TheUsualPlease p => One(L["{0} of plays were old favorites."], Percent(p.OldFavorites)),
+            BadgeProof.NoSecondDates p =>
+                One(L["{0} of plays were a chart never touched before, on either game."], Percent(p.NewCharts)),
+            BadgeProof.ThisIsntOver p =>
+                One(L["Went back another day for {0} of the {1} charts that won."], p.WentBack, p.ChartsThatWon),
+            BadgeProof.NewSongSmell p =>
+                Share(L, p.OnlyDated ? L["{0} of {1} dated plays were songs new in Phoenix 2, {2}."]
+                    : L["{0} of {1} plays were songs new in Phoenix 2, {2}."], p.NewSongs, p.Plays, p.MostPeople),
+            BadgeProof.BanYaRaisedYouRight p =>
+                Share(L, p.OnlyDated ? L["{0} of {1} dated plays were songs from before Fiesta, {2}."]
+                    : L["{0} of {1} plays were songs from before Fiesta, {2}."], p.OldSongs, p.Plays, p.MostPeople),
+            BadgeProof.WillDanceForTitles p =>
+                Share(L, p.OnlyDated ? L["{0} of {1} dated plays were charts that carry a title, {2}."]
+                    : L["{0} of {1} plays were charts that carry a title, {2}."], p.TitleCharts, p.Plays, p.MostPeople),
+            BadgeProof.MainDancer p =>
+                Share(L, p.OnlyDated ? L["{0} of {1} dated plays were K-Pop, {2}."]
+                    : L["{0} of {1} plays were K-Pop, {2}."], p.KPop, p.Plays, p.MostPeople),
+            BadgeProof.PlacesToBe p =>
+                Share(L, p.OnlyDated ? L["{0} of {1} dated plays were Short Cuts, {2}."]
+                    : L["{0} of {1} plays were Short Cuts, {2}."], p.ShortCuts, p.Plays, p.MostPeople),
+            BadgeProof.AreWeThereYet p =>
+                Share(L, p.OnlyDated ? L["{0} of {1} dated plays were Full Songs or Remixes, {2}."]
+                    : L["{0} of {1} plays were Full Songs or Remixes, {2}."], p.LongSongs, p.Plays, p.MostPeople),
+            BadgeProof.WhatsTheOtherPadFor { Doubles: 0 } => One(L["Not one doubles play on Phoenix 2."]),
+            BadgeProof.WhatsTheOtherPadFor p =>
+                One(p.Doubles == 1 ? L["{0} of {1} plays was doubles."] : L["{0} of {1} plays were doubles."],
+                    Few(p.Doubles), p.Plays),
+            BadgeProof.IPaidForTheWholeStage { Singles: 0 } => One(L["Not one singles play on Phoenix 2."]),
+            BadgeProof.IPaidForTheWholeStage p =>
+                One(p.Singles == 1 ? L["{0} of {1} plays was singles."] : L["{0} of {1} plays were singles."],
+                    Few(p.Singles), p.Plays),
+            BadgeProof.WhosGotPlayer2 p => One(L["{0} of {1} plays were co-ops."], p.CoOps, p.Plays),
+            BadgeProof.OneFolderAtATime p =>
+                One(L["{0}: {1} of its {2} charts."], Level(p.Type, p.Level), p.Charts, p.OfCharts),
+            BadgeProof.TheWholeBuffet p =>
+                One(L["{0} to {1} in one session."], Level(p.Type, p.Lowest), Level(p.Type, p.Highest)),
+            BadgeProof.ButDoesItCount p =>
+                One(L["Once the top 50 was full: {0} of {1} plays could have raised PUMBILITY."],
+                    p.CouldHaveCounted, p.Plays),
+            BadgeProof.PumbilityNeverHeardOfHer p =>
+                One(L["Once the top 50 was full: {0} of {1} plays couldn't have raised PUMBILITY. Played anyway."],
+                    p.CouldNotHaveCounted, p.Plays),
+            BadgeProof.BeforeItWasCool p =>
+                Share(L, L["{0} of {1} charts were ones the world skips, {2}."],
+                    p.SkippedCharts, p.Charts, p.MostPeople),
+            BadgeProof.EasyModeIsRightThere p =>
+                Share(L, L["{0} of {1} charts were Hardmode, {2}."], p.HardmodeCharts, p.Charts, p.MostPeople),
+            BadgeProof.IsItMondayYet p => One(L["On the Weekly Charts {0} of {1} weeks."], p.Weeks, p.OfWeeks),
+            BadgeProof.FanClubPresident p =>
+                One(L["Plays {0} {1} times as often as everybody else."], Artist(p.Artist), p.TimesTheUsual),
+            BadgeProof.EverybodysPlayerTwo p => One(L["Played together with {0} people."], Few(p.People)),
+            BadgeProof.JoinedAtTheBar p =>
+                One(L["{0} of plays were together with the same person."], Percent(p.Together)),
+            BadgeProof.FeetFirst p =>
+                One(L["{0} charts with feet and with hands. The feet won {1}."], p.Charts, p.FeetWon),
+            BadgeProof.LookNoFeet p =>
+                One(L["{0} charts with feet and with hands. The hands won {1}."], p.Charts, p.HandsWon),
+            _ => null
+        };
+    }
+
+    public static (Sentence Name, IReadOnlyList<Sentence>? Line) WordsOf(this IStringLocalizer<App> L,
+        AchievementProof proof, OpenedRecap recap)
+    {
+        return proof switch
+        {
+            AchievementProof.IllBeBack p => (new Sentence(L["I'll Be Back"]),
+                On(recap, p.ChartId, chart => One(L["{0}, {1} days later."], chart, p.DaysLater))),
+            AchievementProof.OneSingleGreat p => (new Sentence(L["One. Single. Great."]),
+                On(recap, p.ChartId, chart => One(L["{0}. The rest was Perfect."], chart))),
+            AchievementProof.FullDiscography p => (new Sentence(L["Full Discography"]),
+                One(L["Every {0} song: all {1}."], Artist(p.Artist), Few(p.Songs))),
+            AchievementProof.WhatsEveryoneComplainingAbout p => (new Sentence(L["What's Everyone Complaining About?"]),
+                On(recap, p.ChartId, chart =>
+                    One(L["{0}, first try. {1} of {2} others did that."], chart, Few(p.OthersWhoDid), p.Others))),
+            AchievementProof.TacoCat p => (new Sentence(L["Taco Cat"]),
+                On(recap, p.ChartId, chart => One(L["{0} on {1}. Read it backward."], p.Score, chart))),
+            AchievementProof.TenNotesFromHome p => (new Sentence(L["Ten Notes From Home"]),
+                On(recap, p.ChartId, chart =>
+                    One(p.NotesLeft == 1
+                            ? L["{0}, {1} note from the end."]
+                            : L["{0}, {1} notes from the end."],
+                        chart, Few(p.NotesLeft)))),
+            AchievementProof.OkayNowICanGoHome p => (new Sentence(L["Okay, Now I Can Go Home"]),
+                On(recap, p.ChartId, chart =>
+                    One(p.Fails == 1
+                            ? L["{0}, after {1} fail, as the last song of the night."]
+                            : L["{0}, after {1} fails, as the last song of the night."],
+                        chart, Few(p.Fails)))),
+            AchievementProof.TitleHunter p => (new Sentence(L["Title Hunter"]),
+                One(L["{0} of every title in the game."], Percent(p.Titles))),
+            AchievementProof.NewShoes p => (new Sentence(L["New Shoes?"]),
+                One(L["{0} old scores replayed in one night, all of them beaten."], Few(p.BeatenScores))),
+            AchievementProof.WhatAreYouDoingUpHere p => (new Sentence(L["What Are You Doing Up Here?"]),
+                On(recap, p.ChartId, chart => One(L["Passed {0}, far above the rest."], chart))),
+            AchievementProof.StairwayToHeaven p => (new Sentence(L["Stairway to Heaven"]),
+                One(L["Level {0} to {1}, one song at a time."], p.From, p.To)),
+            AchievementProof.TheLongWayToAMillion p => (new Sentence(L["The Long Way to a Million"]),
+                On(recap, p.ChartId, chart => One(L["A Perfect Game on {0}, on try {1}."], chart, Few(p.Tries)))),
+            AchievementProof.Completionist p => (new Sentence(L["Completionist"]),
+                One(L["{0}: {1} of {2} charts passed."], Level(p.Type, p.Level), p.Passed, p.Charts)),
+            AchievementProof.HowLowCanYouGo p => (new Sentence(L["How Low Can You Go?"]),
+                On(recap, p.ChartId, chart => One(L["Passed {0} with {1}."], chart, p.Score))),
+            AchievementProof.HowIsThatAPass p => (new Sentence(L["How Is That a Pass?"]),
+                On(recap, p.ChartId, chart => One(L["{0}, passed with {1} Misses."], chart, p.Misses))),
+            AchievementProof.RoundEleven p => (new Sentence(L["Round Eleven"]),
+                On(recap, p.ChartId, chart => One(L["{0}, after {1} fails."], chart, Few(p.Fails)))),
+            AchievementProof.SpecialSnowflake p => (new Sentence(L["Special Snowflake"]),
+                One(L["Holds {0}. {1} of players do."], Title(p.Title), Percent(p.Players, 1))),
+            AchievementProof.TheWholeSongAndDance p => (new Sentence(L["The Whole Song and Dance"]),
+                On(recap, p.ChartOfTheSongId, song => One(L["All {0} charts of {1}."], Few(p.Charts), SongOf(song)))),
+            AchievementProof.IPlayed1948D29AndAllIGotWasThisLousyBadge => (
+                new Sentence(L["I Played 1948 D29 and All I Got Was This Lousy Badge"]),
+                One(L["Pressed start on 1948 D29."])),
+            AchievementProof.YouKnowPumpItUpDoesntDoLampsRight p => (
+                new Sentence(L["You Know Pump It Up Doesn't Do Lamps, Right?"]),
+                One(L["Every {0} there is: {1} of {2}."], Level(p.Type, p.Level), p.Passed, p.Charts)),
+            AchievementProof.NoArrowLeftBehind p => (new Sentence(L["No Arrow Left Behind"]),
+                On(recap, p.ChartId, chart => One(L["{0}: {1} Bads, not one Miss."], chart, p.Bads))),
+            AchievementProof.FirstThroughTheWall p => (new Sentence(L["First Through the Wall"]),
+                On(recap, p.ChartId, chart =>
+                    One(L["First here to pass {0}. {1} had failed it."], chart, Few(p.FailedBefore)))),
+            AchievementProof.GrandMashter p => (new Sentence(L["Grand Mashter"]),
+                One(L["{0} charts at S24 and up, by any means necessary."], p.Charts)),
+            AchievementProof.BigFeetOrInjuredBack p => (new Sentence(L["Big Feet or Injured Back?"]),
+                On(recap, p.ChartId, chart => One(L["{0} on {1}, a wall of brackets."], p.Score, chart))),
+            AchievementProof.Twinsies p => (new Sentence(L["Twinsies"]),
+                On(recap, p.ChartId, chart => One(L["{0} on {1}. So did the person playing along."], p.Score, chart))),
+            AchievementProof.SeriouslyLeaveSomeTitlesForTheRestOfUs p => (new Sentence(L["Seriously, Leave Some Titles for the Rest of Us"]),
+                One(L["{0} of every title in the game."], Percent(p.Titles))),
+            AchievementProof.PerfectCouple p => (new Sentence(L["Perfect Couple"]),
+                On(recap, p.ChartId, chart => One(L["Two Perfect Games at once on {0}."], chart))),
+            AchievementProof.NowYouCanPlayTheGame p => (new Sentence(L["Now You Can Play the Game"]),
+                On(recap, p.ChartId, chart => One(L["Passed {0}."], chart))),
+            AchievementProof.HandHolders => (new Sentence(L["Hand Holders"]), One(L["Passed the Canon D co-op."])),
+            AchievementProof.TheFullReportCard => (new Sentence(L["The Full Report Card"]),
+                One(L["Passed with every grade, F to SSS+."])),
+            _ => throw new ArgumentOutOfRangeException(nameof(proof), proof, null)
+        };
+    }
+
+    public static (Sentence Name, IReadOnlyList<Sentence>? Line) WordsOf(this IStringLocalizer<App> L, PlainProof proof,
+        OpenedRecap recap)
+    {
+        return proof switch
+        {
+            PlainProof.PlaceInTheWorld p => (new Sentence(L["{0} in the world"], Place(p.Place)),
+                On(recap, p.ChartId, chart => One(L["{0}."], chart))),
+            PlainProof.HardestPass p => (new Sentence(L["Hardest pass"]),
+                On(recap, p.ChartId, chart => One(L["{0}, {1}."], chart, p.Score))),
+            PlainProof.BestScore p => (new Sentence(L["Best Score"]),
+                On(recap, p.ChartId, chart => One(L["{0} on {1}."], p.Score, chart))),
+            PlainProof.AheadOf p =>
+                (new Sentence(L["Ahead of {0} people"], p.People), On(recap, p.ChartId, chart => One(L["{0}."],
+                    chart))),
+            PlainProof.PerfectGame p => (new Sentence(L["A Perfect Game"]),
+                On(recap, p.ChartId, chart => One(L["{0}."], chart))),
+            PlainProof.PerfectGames p => (new Sentence(L["Perfect Games"]), One(L["{0} of them."], Few(p.Charts))),
+            PlainProof.TopScoresOnRise p => (new Sentence(L["Top score here"]),
+                One(L["{0} Rise charts."], Few(p.Charts))),
+            PlainProof.ChartsPassed p => (new Sentence(L["Recap: On the board"]),
+                One(p.Charts == 1 ? L["{0} chart passed."] : L["{0} charts passed."], Few(p.Charts))),
+            PlainProof.ChartsPassedOnPhoenix p => (new Sentence(L["On record"]),
+                One(p.Charts == 1
+                        ? L["{0} chart passed on Phoenix."]
+                        : L["{0} charts passed on Phoenix."],
+                    Few(p.Charts))),
+            _ => throw new ArgumentOutOfRangeException(nameof(proof), proof, null)
+        };
+    }
+
+    private static IReadOnlyList<Sentence> One(string text, params IReadOnlyList<SaidValue> values)
+    {
+        return new[] { new Sentence(text, values) };
+    }
+
+    private static IReadOnlyList<Sentence>? On(OpenedRecap recap, Guid chartId, Func<Chart, IReadOnlyList<Sentence>> say)
+    {
+        return recap.ChartOf(chartId) is { } chart ? say(chart) : null;
+    }
+
+    private static IReadOnlyList<Sentence> Share(IStringLocalizer<App> L, string text, int count, int of,
+        double mostPeople)
+    {
+        return AndMostPeople(L, mostPeople, new Sentence(text, count, of, Percent((double)count / of)));
+    }
+
+    private static IReadOnlyList<Sentence> AndMostPeople(IStringLocalizer<App> L, double mostPeople, Sentence own)
+    {
+        return new[]
+        {
+            own, mostPeople < HardlyAny
+                ? new Sentence(L["Most people: hardly any."])
+                : new Sentence(L["Most people: {0}."], Percent(mostPeople))
+        };
+    }
+
+    private static SaidValue Time(IStringLocalizer<App> L, OpenedRecap recap, int minutes)
+    {
+        var (hours, left) = Math.DivRem(minutes, 60);
+        return Duration(recap.Words.Time((hours, left) switch
+        {
+            (0, _) => recap.Words.Say(L["{0} min"], left),
+            (_, 0) => recap.Words.Say(L["{0} h"], hours),
+            _ => recap.Words.Say(L["{0} h {1} min"], hours, left)
+        }));
+    }
+
+    private static SaidValue On(IStringLocalizer<App> L, DayOfWeek day)
+    {
+        return Weekday(day switch
+        {
+            DayOfWeek.Monday => L["Mondays"],
+            DayOfWeek.Tuesday => L["Tuesdays"],
+            DayOfWeek.Wednesday => L["Wednesdays"],
+            DayOfWeek.Thursday => L["Thursdays"],
+            DayOfWeek.Friday => L["Fridays"],
+            DayOfWeek.Saturday => L["Saturdays"],
+            _ => L["Sundays"]
+        });
+    }
+}

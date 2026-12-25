@@ -2,12 +2,13 @@
 @attribute [Says("A real `<details>`: it opens before the page is connected, and the browser’s own search finds what’s inside. On paper every fold is open.")]
 @attribute [AnswersKey("Enter, Space", "Opens or shuts it.")]
 
-<details @attributes="More" class="piu-fold" open="@Open" name="@OneOpen" data-plain="@((!Boxed).When())" data-remember="@RememberAs" data-tells="@(OnOpened.HasDelegate ? _name : null)"
+<details @attributes="More" @key="RememberAs" class="piu-fold" open="@Open" name="@OneOpen" data-plain="@((!Boxed).When())" data-remember="@RememberAs" data-tells="@(OnOpened.HasDelegate ? _name : null)"
          @onopenchanged="Heard" @onopenchanged:stopPropagation="true"><summary>@IconArt.Draw(IconName.Next)<span class="words"><span>@Title</span>@if (Note != null) {<small>@Note</small>}</span></summary><div class="inside">@ChildContent</div></details>
 
 @code {
     private readonly string _name = $"fold-{Guid.NewGuid():N}"[..13];
 
+    private string? _was;
     private bool _opened;
 
     [Parameter]
@@ -45,6 +46,12 @@
 
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (_was != RememberAs) _opened = false;
+        _was = RememberAs;
+    }
 
     private Task Heard(OpenChangedEventArgs e)
     {

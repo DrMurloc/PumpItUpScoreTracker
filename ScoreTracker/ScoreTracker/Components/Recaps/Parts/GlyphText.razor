@@ -1,0 +1,28 @@
+<text class="rc-l" textLength="@_squeezedTo" lengthAdjust="@(_squeezedTo == null ? null : "spacingAndGlyphs")"
+      transform="@Transform" fill="@Fill" stroke="@Stroke" stroke-width="@StrokeWidth" stroke-linejoin="@StrokeLineJoin"
+      opacity="@Opacity">@Letter</text>
+
+@code {
+    private string? _squeezedTo;
+
+    [Parameter] [EditorRequired] public string Letter { get; set; } = string.Empty;
+
+    [Parameter] public double? SqueezedTo { get; set; }
+
+    [Parameter] public string? Transform { get; set; }
+
+    [Parameter] public string? Fill { get; set; }
+
+    [Parameter] public string? Stroke { get; set; }
+
+    [Parameter] public string? StrokeWidth { get; set; }
+
+    [Parameter] public string? StrokeLineJoin { get; set; }
+
+    [Parameter] public string? Opacity { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _squeezedTo = SqueezedTo is { } width ? Invariant($"{width:0.0}") : null;
+    }
+}

@@ -1,0 +1,25 @@
+<filter id="@Id" x="-6" y="-6" width="76" height="76" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feOffset in="SourceAlpha" dx="1" dy="1" result="p" />
+    <feComposite in="SourceAlpha" in2="p" operator="out" result="hi" />
+    <feOffset in="SourceAlpha" dx="-1.15" dy="-1.15" result="q" />
+    <feComposite in="SourceAlpha" in2="q" operator="out" result="lo" />
+    <feFlood style="flood-color:var(--white)" flood-opacity="@Invariant($"{Light}")" />
+    <feComposite in2="hi" operator="in" result="H" />
+    <feFlood style="flood-color:var(--@Shade)" flood-opacity="@Invariant($"{Strength}")" />
+    <feComposite in2="lo" operator="in" result="L" />
+    <feMerge>
+        <feMergeNode in="SourceGraphic" />
+        <feMergeNode in="L" />
+        <feMergeNode in="H" />
+    </feMerge>
+</filter>
+
+@code {
+    [Parameter] [EditorRequired] public string Id { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public double Light { get; set; }
+
+    [Parameter] [EditorRequired] public string Shade { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public double Strength { get; set; }
+}

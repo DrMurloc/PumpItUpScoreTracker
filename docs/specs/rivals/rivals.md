@@ -296,10 +296,11 @@ wins of the 30 newest batches in their rivals feed on the mix in view (see BIGWI
 batch, with the note "Green marks a rival who's also in one of your communities." under them. A row MUST show its
 winner's avatar and name - the name, when the winner's profile is public, as a link to their Sessions page, opened on
 the batch's session when it carries one, and as plain text otherwise - say how long ago its batch was, and show its
-big wins, a big win on a chart opening that chart's details. A row MUST be marked green when its winner is listed in
-the player's "Rivals of you" with the "Crew" tag (see RIVAL-008). With rivals and no big wins it MUST read "No wins
-from your rivals yet" and "Rare PGs, big titles and top scores from the piuscores players you rival show up here.
-Board-only rivals don't post wins.". A player with no rivals MUST see no feed.
+big wins, a big win on a chart opening that chart's details and a first pass in a folder reading as COMPWID-014 says.
+A row MUST be marked green when its winner is listed in the player's "Rivals of you" with the "Crew" tag (see
+RIVAL-008). With rivals and no big wins it MUST read "No wins from your rivals yet" and "Rare PGs, big titles and top
+scores from the piuscores players you rival show up here. Board-only rivals don't post wins.". A player with no rivals
+MUST see no feed.
 
 #### Scenario: no rivals
 - **GIVEN** PlayerOne holds no rivals

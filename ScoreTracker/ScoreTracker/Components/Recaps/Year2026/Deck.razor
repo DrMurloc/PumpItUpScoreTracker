@@ -8,6 +8,22 @@
     {
         <Goodbye Slide="goodbye" />
     }
+    @if (Recap.Deck.Year is { } year)
+    {
+        <YourYear Slide="year" />
+    }
+    @if (Recap.Deck.Type is { } type)
+    {
+        <YourType Slide="type" />
+    }
+    @if (Recap.Deck.Early is { } early)
+    {
+        <TooEarly Slide="early" />
+    }
+    @if (Recap.Deck is { Card: { } card, Year: { } ledBy })
+    {
+        <TheCard Slide="card" Year="ledBy" Type="Recap.Deck.Type" />
+    }
 </RecapFrame>
 
 @code {

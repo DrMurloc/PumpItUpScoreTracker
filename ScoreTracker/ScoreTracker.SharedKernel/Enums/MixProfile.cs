@@ -46,7 +46,10 @@ public sealed record MixFeatures(
     bool MarchOfMurlocs,
     bool PhoenixCalculators,
     bool ScoresWatcher,
-    bool Hardmode = false)
+    bool Hardmode = false,
+    bool ChabalaTierList = false,
+    bool Phoenix1Carryover = false,
+    bool RiseLink = false)
 {
     public static readonly MixFeatures Phoenix = new(true, true, true, true, ScoresWatcher: false) { Titles = true };
     public static readonly MixFeatures None = new(false, false, false, false, ScoresWatcher: false);
@@ -104,12 +107,14 @@ public static class MixProfiles
         all[MixEnum.Phoenix] = new MixProfile(
             ScoringModel.Phoenix, GradeLadder.Phoenix1, AwardSet.PhoenixPlates, OfficialSite: MixEnum.Phoenix,
             Platform.Pad, HasLifebarModel: true, SingleDoubleCoOp,
-            new MixArt("Phoenix", null, HasHalfDoubleBubble: false), MixFeatures.Phoenix, QuarterHourSitting,
+            new MixArt("Phoenix", null, HasHalfDoubleBubble: false),
+            MixFeatures.Phoenix with { ChabalaTierList = true }, QuarterHourSitting,
             PumbilityRules.Phoenix, OfficialRankingDepth: 1000);
         all[MixEnum.Phoenix2] = new MixProfile(
             ScoringModel.Phoenix, GradeLadder.Phoenix2, AwardSet.PhoenixPlates, OfficialSite: MixEnum.Phoenix2,
             Platform.Pad, HasLifebarModel: true, SingleDoubleCoOp,
-            new MixArt("Phoenix2", null, HasHalfDoubleBubble: true), MixFeatures.Phoenix with { Hardmode = true },
+            new MixArt("Phoenix2", null, HasHalfDoubleBubble: true),
+            MixFeatures.Phoenix with { Hardmode = true, Phoenix1Carryover = true, RiseLink = true },
             QuarterHourSitting, PumbilityRules.Phoenix2, OfficialRankingDepth: 7000);
         all[MixEnum.Rise] = new MixProfile(
             ScoringModel.Phoenix, GradeLadder.Rise, AwardSet.RiseMarks, OfficialSite: null, Platform.Keyboard,

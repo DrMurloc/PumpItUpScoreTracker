@@ -1,0 +1,73 @@
+<div class="bg">
+    <div class="hd"><BadgeArt Of="_badge" /><h4><Say Text="@_name.Text" With="_name.With" Plainly="true" /></h4><p class="mn"><Say Text="@L.MeaningOf(_badge)" /></p></div>
+    <div class="pf">
+        @if (_line != null)
+        {
+            <p class="@(_comparesWithMostPeople && _saysAPercent ? "pr vs" : "pr")"><Say Sentences="_line" /></p>
+        }
+        @if (_bars.Count > 0)
+        {
+            <div class="brs">
+                @foreach (var bar in _bars)
+                {
+                    <div class="@($"br {bar.Kind}{(bar.MostPeople == null ? " solo" : null)}")">
+                        <span>@(bar.Name == null ? null : Recap.Words.Plain(bar.Name))</span>
+                        <i class="y" style="--v:@Bars.Long(bar.You, bar.Full)"></i>
+                        @if (bar.MostPeople is { } most)
+                        {
+                            <i style="--v:@Bars.Long(most, bar.Full)"></i>
+                        }
+                    </div>
+                }
+                @if (_comparesWithMostPeople)
+                {
+                    <p class="key"><b><Say Text="@L["You"]" /></b><b><Say Text="@L["Most people"]" /></b></p>
+                }
+            </div>
+        }
+        <div class="q" style="--p:@Invariant($"{_behind / (double)InLine:0.##}")">
+            @if (_behind > 0)
+            {
+                <Crowd Of="Type" Count="_behind" />
+            }
+            <Figure As="Poses.Of(Type)" Of="Recap.Player" Class="me" />
+            @if (_behind < InLine)
+            {
+                <Crowd Of="Type" Count="InLine - _behind" From="_behind" Class="up" />
+            }
+        </div>
+        <p class="st"><Say Text="@_ahead.Text" With="_ahead.With" Plainly="true" /></p>
+    </div>
+</div>
+
+@code {
+    private const int InLine = 20;
+    private const double AlmostEverybody = .99;
+
+    private Sentence _ahead = null!;
+    private Badge2026 _badge;
+    private IReadOnlyList<Bar> _bars = Array.Empty<Bar>();
+    private int _behind;
+    private bool _comparesWithMostPeople;
+    private IReadOnlyList<Sentence>? _line;
+    private Sentence _name = null!;
+    private bool _saysAPercent;
+
+    [Parameter] [EditorRequired] public Habit Of { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public PlayerType2026 Type { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _badge = Of.Proof.Badge;
+        _name = L.NameOf(_badge, Recap);
+        _line = L.LineOf(Of.Proof, Recap);
+        _saysAPercent = _line?.Any(sentence => sentence.With.Any(value => value.Kind == "percent")) == true;
+        _bars = _line == null ? Array.Empty<Bar>() : Bars.Of(Of.Proof, L);
+        _comparesWithMostPeople = _bars.Any(bar => bar.MostPeople != null);
+        _behind = Math.Min(InLine, (int)Strokes.Rounded(Of.AheadOf * InLine));
+        _ahead = Of.AheadOf > AlmostEverybody
+            ? new Sentence(L["Hardly anybody does this more than you."])
+            : new Sentence(L["You do this more than *{0}* of players."], SaidValue.Percent(Of.AheadOf));
+    }
+}

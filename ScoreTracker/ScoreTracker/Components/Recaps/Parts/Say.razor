@@ -1,50 +1,71 @@
-@if (_said.EndsLinesWhereMarked)
+@for (var i = 0; i < _said.Count; i++)
 {
-    <bdi class="kp">@Words</bdi>
-}
-else
-{
-    @Words
+    if (i > 0)
+    {
+        @Recap.Words.BetweenSentences
+    }
+    if (_said[i].Said.EndsLinesWhereMarked)
+    {
+        <bdi class="kp">@Words(_said[i])</bdi>
+    }
+    else
+    {
+        @Words(_said[i])
+    }
 }
 
 @code {
-    private Said _said = null!;
+    private readonly List<(Said Said, int ValuesBefore)> _said = new();
 
-    [Parameter] [EditorRequired] public string Text { get; set; } = string.Empty;
+    [Parameter] public string Text { get; set; } = string.Empty;
 
     [Parameter] public IReadOnlyList<SaidValue> With { get; set; } = Array.Empty<SaidValue>();
 
+    [Parameter] public IReadOnlyList<Sentence>? Sentences { get; set; }
+
+    [Parameter] public bool Plainly { get; set; }
+
     protected override void OnParametersSet()
     {
-        _said = Recap.Words.Say(Text, With);
+        _said.Clear();
+        var values = 0;
+        foreach (var sentence in Sentences ?? [new Sentence(Text, With)])
+        {
+            _said.Add((Recap.Words.Say(sentence.Text, sentence.With), values));
+            values += sentence.With.Count;
+        }
     }
 
-    private RenderFragment Words => __builder =>
+    private RenderFragment Words((Said Said, int ValuesBefore) said) => __builder =>
     {
-        foreach (var stretch in _said.Stretches)
+        foreach (var stretch in said.Said.Stretches)
         {
             if (stretch.IsGold)
             {
-                <em>@Stretch(stretch)</em>
+                <em>@Stretch(stretch, said.ValuesBefore)</em>
             }
             else
             {
-                @Stretch(stretch)
+                @Stretch(stretch, said.ValuesBefore)
             }
         }
     };
 
-    private static RenderFragment Stretch(SaidStretch stretch) => __builder =>
+    private RenderFragment Stretch(SaidStretch stretch, int valuesBefore) => __builder =>
     {
         foreach (var piece in stretch.Pieces)
         {
-            if (piece.Kind == null)
+            if (piece.Kind == null || Plainly)
             {
                 @piece.Text
             }
+            else if (piece.Kind == SaidValue.DrawnBig)
+            {
+                <NumberArt Text="@piece.Text" Counter="@piece.Counter" />
+            }
             else
             {
-                <b class="v p@(piece.Place) v-@(piece.Kind)">@piece.Text</b>
+                <b class="v p@(piece.Place + valuesBefore) v-@(piece.Kind)">@piece.Text</b>
             }
         }
     };

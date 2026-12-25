@@ -249,7 +249,7 @@ A big win on a chart MUST show the chart's jacket and difficulty and, in a row, 
 the full caption on hover; and the score as a whole number beside its letter grade on the feed's mix, or beside the
 Perfect Game plate for a rare Perfect Game. A strip card's hover MUST read "{song} ({difficulty}) · {full caption}".
 A big win on a chart the feed's mix does not hold MUST read "{difficulty} {song} · {full caption}" in a row, and as
-🏅 with no words on a strip card.
+🏅 with no words on a strip card. 1st, 2nd and 3rd MUST read the way the page's language writes them.
 
 | Big win (see BIGWIN-002) | Short caption | Full caption |
 |---|---|---|
@@ -263,6 +263,11 @@ A big win on a chart the feed's mix does not hold MUST read "{difficulty} {song}
 - **GIVEN** PlayerTwenty's S22 score is a big win among the best of their peers, at place 3 of 130 peer scores
 - **WHEN** a clubmate opens a 2x2 Highlights feed
 - **THEN** the score's caption reads "📊 Top 3%", with "📊 top 3% of peers" on hover
+
+#### Scenario: a first pass on a Japanese page
+- **GIVEN** PlayerTwenty's S22 score is a big win as the first pass in its folder, and a clubmate's page is in 日本語
+- **WHEN** the clubmate opens a 2x2 Highlights feed
+- **THEN** the score's caption reads "🆕 1位 · S22"
 
 ### Requirement: COMPWID-015 How the other big wins read
 A big win that is not on a chart MUST read as the table says.

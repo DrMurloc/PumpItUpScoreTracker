@@ -63,6 +63,14 @@ public sealed class RecurringJobRunner
         Task.WhenAll(Enum.GetValues<MixEnum>().Where(m => m.HasWeeklyBoard())
             .Select(m => _bus.Publish(new RotateDailyStepCommand(m))));
 
+    public Task PublishCountScores() =>
+        _bus.Publish(new CountScoresCommand());
+
+    public Task PublishMeasureCalculatorScores() =>
+        Task.WhenAll(
+            _bus.Publish(new MeasureCalculatorScoresCommand(MixEnum.Phoenix2)),
+            _bus.Publish(new MeasureCalculatorScoresCommand(MixEnum.Phoenix)));
+
     public Task PublishRebuildLeaderboards() =>
         _bus.Publish(new RebuildLeaderboardsCommand());
 
@@ -97,6 +105,11 @@ public sealed class RecurringJobRunner
 
     public Task PublishStartPhoenix2LeaderboardImport() =>
         _bus.Publish(new StartLeaderboardImportCommand(MixEnum.Phoenix2));
+
+    public Task PublishFinishSupplementedRollUp() =>
+        Task.WhenAll(
+            _bus.Publish(new FinishSupplementedRollUpCommand(MixEnum.Phoenix)),
+            _bus.Publish(new FinishSupplementedRollUpCommand(MixEnum.Phoenix2)));
 
     public Task PublishTryScheduleMoM() =>
         _bus.Publish(new TryScheduleMoMCommand());

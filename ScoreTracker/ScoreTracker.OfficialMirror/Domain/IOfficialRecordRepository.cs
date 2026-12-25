@@ -15,6 +15,9 @@ internal interface IOfficialRecordRepository
     Task WriteHighlights(int snapshotId, MixEnum mix, IReadOnlyCollection<HighlightRow> rows,
         bool isSupplemented, CancellationToken ct);
 
+    Task ReplaceHighlights(int snapshotId, MixEnum mix, IReadOnlyCollection<HighlightRow> rows,
+        bool isSupplemented, CancellationToken ct);
+
     Task<IReadOnlyList<HighlightRow>> GetHighlights(int snapshotId, bool isSupplemented, CancellationToken ct);
     Task DeleteHighlights(MixEnum mix, CancellationToken ct);
 

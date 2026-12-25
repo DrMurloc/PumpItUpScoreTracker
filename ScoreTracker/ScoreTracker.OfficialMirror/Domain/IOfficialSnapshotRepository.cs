@@ -35,12 +35,16 @@ internal interface IOfficialSnapshotRepository
     Task WritePlacements(int snapshotId, IReadOnlyCollection<PlacementRow> rows, CancellationToken ct);
     Task<IReadOnlyList<PlacementRow>> GetPlacements(int snapshotId, PlacementScope scope, CancellationToken ct);
 
+    Task<IReadOnlyList<PlacementRow>> GetPlacementsInPieces(int snapshotId, IReadOnlyCollection<int> leaderboardIds,
+        PlacementScope scope, CancellationToken ct);
+
     Task<IReadOnlyList<ChartBoardScore>> GetChartBoardScoresIn(MixEnum mix, int snapshotId,
         PlacementScope scope, CancellationToken ct);
 
-    Task DeleteSupplementedPlacements(int snapshotId, CancellationToken ct);
+    Task<int> ReplaceSupplemented(int snapshotId, IReadOnlyCollection<PlacementRow> stored,
+        IReadOnlyCollection<PlacementRow> wanted, CancellationToken ct);
 
-    Task<bool> AnySupplemented(MixEnum mix, CancellationToken ct);
+    Task<bool> AnySupplementedBefore(MixEnum mix, int snapshotId, CancellationToken ct);
 
     Task<(int Players, int Rows)> CountSupplemented(int snapshotId, CancellationToken ct);
     Task WritePopularity(int snapshotId, IReadOnlyCollection<(Guid ChartId, int Place)> rows, CancellationToken ct);

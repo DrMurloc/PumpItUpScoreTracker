@@ -1,0 +1,21 @@
+<span class="@($"cu {Side}")" aria-hidden="true">
+    <i></i>
+    <svg viewBox="0 0 100 400" preserveAspectRatio="none">
+        @for (var i = 0; i < Folds.Count; i++)
+        {
+            <path d="@Invariant($"M{Folds[i]}-8C{Folds[i] * .96:0.##} 110 {Folds[i] * .7:0.##} 200 {6 + i * 6} 246")" stroke-width="@Invariant($"{3 + i * .8:0.#}")" />
+        }
+        @foreach (var fold in BelowTheTie)
+        {
+            <path d="@Invariant($"M{fold * .8:0.##} 262C{fold * 1.2:0.##} 306 {fold * 1.1:0.##} 350 {fold} 408")" stroke-width="3" />
+        }
+        <path class="tie" d="M-4 238C12 259 26 257 37 241V259C26 275 12 277-4 258Z" />
+    </svg>
+</span>
+
+@code {
+    private static readonly IReadOnlyList<double> Folds = [22, 44, 66, 86];
+    private static readonly IReadOnlyList<double> BelowTheTie = [13, 27];
+
+    [Parameter] [EditorRequired] public string Side { get; set; } = string.Empty;
+}

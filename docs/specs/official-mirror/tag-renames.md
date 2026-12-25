@@ -150,9 +150,9 @@ rank change counts from the old tag's place.
 - **THEN** BOARDTWO#5678 appears in no debut of the week's highlights
 
 ### Requirement: RENAME-008 What a merge does
-A merge MUST move the vanished tag's whole history onto its candidate, as the table says, in one step that lands
-whole or not at all, and MUST NOT be taken back: nothing restores the old tag once it is merged. The vanished tag
-stays listed under `Tags that left the boards`, both tags named.
+A merge MUST move the vanished tag's whole history onto its candidate, as the table says, a little at a time (see
+RENAME-014), and MUST NOT be taken back: nothing restores the old tag once it is merged. The vanished tag stays listed
+under `Tags that left the boards`, both tags named.
 
 | What the vanished tag held | After the merge |
 |---|---|
@@ -171,7 +171,8 @@ stays listed under `Tags that left the boards`, both tags named.
 
 ### Requirement: RENAME-009 A merge that cannot stand is refused
 A merge MUST be refused, moving nothing, when either tag's board player is gone or the two are linked to
-different PIU Scores accounts, and the vanished tag MUST then be marked dismissed and announce nothing.
+different PIU Scores accounts as it starts, and the vanished tag MUST then be marked dismissed and announce nothing. A
+link made while a merge works MUST NOT stop it: the candidate keeps its own.
 
 #### Scenario: the candidate was merged away first
 - **GIVEN** BOARDONE#1234 waits with BOARDTWO#5678 as its candidate
@@ -259,3 +260,18 @@ candidate or is settled MUST merge nothing.
 - **WHEN** the maintainer presses `Dismiss`
 - **THEN** BOARDONE#1234 reads "dismissed"
 - **AND** both tags keep their own history
+
+### Requirement: RENAME-014 A merge moves a little at a time, the newest week first
+A merge MUST move the vanished tag's board rows in small pieces, the newest week first, each piece landing whole
+together with the rows it removes, and MUST rest after each as long as the piece took, so that other work gets through.
+The weekly highlights, the link and the board player MUST change with the last piece. A merge that a restart or an error
+cuts off MUST keep the pieces that landed, so the candidate holds the newest part of the history and the vanished tag
+still holds the older part; the vanished tag MUST go on waiting for the maintainer, and merging it again MUST carry on
+from there. Only one merge MUST work at a time across the site, and none while a supplemented roll-up works (see
+SUPPL-013): another waits, and does nothing when the tag it was asked for has been settled meanwhile.
+
+#### Scenario: a merge cut off halfway
+- **GIVEN** BOARDONE#1234 held rows in fourteen weeks, and a restart cut its merge onto BOARDTWO#5678 off when the newest nine had moved
+- **WHEN** the maintainer accepts BOARDONE#1234 again
+- **THEN** the rows of the other five weeks belong to BOARDTWO#5678 too
+- **AND** BOARDONE#1234 reads "merged by you"

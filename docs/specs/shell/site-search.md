@@ -176,3 +176,18 @@ next character arrived MUST end quietly, listing no players for its term, and MU
 - **GIVEN** a page has just opened, the mix in view holds Gargoyle D22, and the search box is still loading the mix's charts
 - **WHEN** a player types "gargoyle"
 - **THEN** once the charts have loaded, the list shows Gargoyle D22 without another keystroke
+
+### Requirement: SEARCH-012 The browser holds pages and songs, and only the server knows people
+What the search answers by itself MUST come from two files the browser keeps: the songs and charts of the mix in view,
+and the pages, tier list folders and communities everyone may read (see CMTY-006), for the page's language, the mix and
+whether the viewer is signed in. The files MUST NOT hold a player, a board player, a Private community or anything
+about the viewer. Players MUST be asked of the server, which MUST answer with the players that viewer may see (see
+VISIBLE-002) and the board players of the mix (see OPLAYER-004), and nobody else. What was typed MUST NOT be part of an
+address, be written to a log or reach the analytics every page loads (see PAGE-018). How often a visitor may ask has a
+limit.
+
+#### Scenario: a private player and a private community
+- **GIVEN** PlayerOne's profile is private, and they are the creator of Example Crew, a Private community
+- **WHEN** a visitor who is not signed in opens a page and reads everything the search has loaded
+- **THEN** neither PlayerOne nor Example Crew is in it
+- **AND** asking the server for "PlayerOne" finds nobody

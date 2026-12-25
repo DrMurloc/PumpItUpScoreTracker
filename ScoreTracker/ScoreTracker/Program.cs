@@ -44,6 +44,7 @@ using ScoreTracker.Web.Security;
 using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.Contracts;
 using ScoreTracker.Web.Services.Localization;
+using ScoreTracker.Web.Services.Search;
 using ScoreTracker.Web.Services.UiNotifications;
 using ScoreTracker.Web.Shared;
 using ScoreTracker.Web.Swagger;
@@ -170,7 +171,7 @@ builder.Services.AddAuthentication("DefaultAuthentication")
     .AddScheme<AuthenticationSchemeOptions, ToolKeyAuthenticationScheme>(
         ToolKeyAuthenticationScheme.SchemeName, o => { });
 
-builder.Services.AddRateLimiter(o => o.AddApiV2Policy());
+builder.Services.AddRateLimiter(o => o.AddApiV2Policy().AddPolicy<string, SearchLimit>(SearchLimit.PolicyName));
 builder.Services.AddSwaggerExamplesFromAssemblyOf<RecordPhoenixScoreDtoExample>();
 builder.Services.AddSwaggerGen(o =>
 {
@@ -261,6 +262,8 @@ builder.Services.AddScoped<StorybookAddress>();
 builder.Services.AddScoped<PageDockService>();
 builder.Services.AddScoped<ShellContext>();
 builder.Services.AddScoped<ShellModelFactory>();
+builder.Services.AddScoped<SearchFiles>();
+builder.Services.AddScoped<SearchPeople>();
 builder.Services.AddScoped<ScoreTracker.Web.Services.SessionBreakdownBuilder>();
 builder.Services.AddScoped<ChartUrlResolver>();
 builder.Services.AddScoped<StaticHeadResolver>();
@@ -376,6 +379,8 @@ var recurringJobs = new (string Id, System.Linq.Expressions.Expression<Func<Recu
     ("update-weekly-charts",             r => r.PublishUpdateWeeklyCharts(),              "0 5 * * *"),
     ("rotate-daily-step",                r => r.PublishRotateDailyStep(),                 "0 5 * * *"),
     ("rebuild-leaderboards",             r => r.PublishRebuildLeaderboards(),             "20 5 * * *"),
+    ("count-scores",                     r => r.PublishCountScores(),                     "10 */6 * * *"),
+    ("measure-calculator-scores",        r => r.PublishMeasureCalculatorScores(),         "10 3 * * *"),
     ("process-pass-tier-list",           r => r.PublishProcessPassTierList(),             "30 9 * * *"),
     ("process-pumbility-tier-list",      r => r.PublishProcessPumbilityTierList(),        "30 10 * * *"),
     ("calculate-chart-letter-difficulties", r => r.PublishCalculateChartLetterDifficulties(), "0 10 * * *"),
@@ -383,6 +388,7 @@ var recurringJobs = new (string Id, System.Linq.Expressions.Expression<Func<Recu
     ("rebuild-chart-pumbility-presence", r => r.PublishRebuildChartPresence(),            "30 12 * * *"),
 
     ("start-phoenix2-leaderboard-import", r => r.PublishStartPhoenix2LeaderboardImport(),  "30 16 * * 0"),
+    ("finish-supplemented-roll-up",      r => r.PublishFinishSupplementedRollUp(),        "50 * * * *"),
     ("rebuild-hardmode-charts",          r => r.PublishRebuildHardmodeCharts(),           "0 18 * * 0"),
     ("try-schedule-mom",                 r => r.PublishTryScheduleMoM(),                  "0 11 * * *"),
     ("roll-season",                      r => r.PublishRollSeason(),                      "15 11 * * *"),

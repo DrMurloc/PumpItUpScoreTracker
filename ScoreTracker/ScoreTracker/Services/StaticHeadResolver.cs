@@ -80,23 +80,35 @@ public sealed class StaticHeadResolver
 
     private async Task<string> Description(Chart chart, CancellationToken cancellationToken)
     {
-        var identity =
-            $"Statistics and leaderboards for {chart.Song.Name} {chart.DifficultyString} by {chart.Song.Artist}.";
-        const string tail = "Difficulty verdict, skill breakdown, and the full leaderboard on PIU Scores.";
         var facets = (await _mediator.Send(new GetChartVerdictQuery(chart.Id, chart.Mix), cancellationToken))
             .ToArray();
-        var rerate = RerateClause(chart, facets.OfType<HistoryVerdict>().FirstOrDefault());
-        var population = facets.OfType<PopulationVerdict>().FirstOrDefault();
-        if (population is not { ScoresTracked: > 0 }) return $"{identity}{rerate} {tail}";
-
-        var scores = population.ScoresTracked == 1 ? "score" : "scores";
-        var passRate = (int)Math.Round(population.PassRate * 100);
-        return $"{identity}{rerate} {population.ScoresTracked:N0} {scores} tracked, {passRate}% pass rate. {tail}";
+        var sentences = new[]
+        {
+            Numbers(chart, facets.OfType<PopulationVerdict>().FirstOrDefault()),
+            Rerate(chart, facets.OfType<HistoryVerdict>().FirstOrDefault()),
+            $"Difficulty, stats and leaderboard for {chart.Song.Name} {chart.DifficultyString} by {chart.Song.Artist}."
+        };
+        return string.Join(' ', sentences.OfType<string>());
     }
 
-    private static string RerateClause(Chart chart, HistoryVerdict? history)
+    private static string? Numbers(Chart chart, PopulationVerdict? population)
     {
-        if (history == null) return string.Empty;
+        var numbers = new List<string>();
+        if (chart.Song.Bpm is { } bpm) numbers.Add($"{BpmText.Of(bpm)} BPM");
+        if (chart.NoteCount > 0) numbers.Add($"{chart.NoteCount:N0} notes");
+        if (population is { ScoresTracked: > 0 })
+        {
+            var passRate = (int)Math.Round(population.PassRate * 100);
+            var scores = population.ScoresTracked == 1 ? "score" : "scores";
+            numbers.Add($"{passRate}% pass rate over {population.ScoresTracked:N0} {scores}");
+        }
+
+        return numbers.Count == 0 ? null : $"{string.Join(", ", numbers)}.";
+    }
+
+    private static string? Rerate(Chart chart, HistoryVerdict? history)
+    {
+        if (history == null) return null;
         var index = -1;
         for (var i = 0; i < history.Levels.Count; i++)
             if (history.Levels[i].Mix == chart.Mix)
@@ -105,12 +117,11 @@ public sealed class StaticHeadResolver
                 break;
             }
 
-        if (index <= 0) return string.Empty;
+        if (index <= 0) return null;
         var previous = history.Levels[index - 1];
-        if (previous.Level == history.Levels[index].Level) return string.Empty;
+        if (previous.Level == history.Levels[index].Level) return null;
 
-        var shorthand = $"{chart.Type.GetShortHand()}{previous.Level}";
-        return $" Rerated from {shorthand} in {previous.Mix.GetName()}.";
+        return $"Rerated from {chart.Type.GetShortHand()}{previous.Level} in {previous.Mix.GetName()}.";
     }
 
     private async Task<StaticHeadModel?> ResolveMixChanges(PathString pair, MixEnum currentMix,

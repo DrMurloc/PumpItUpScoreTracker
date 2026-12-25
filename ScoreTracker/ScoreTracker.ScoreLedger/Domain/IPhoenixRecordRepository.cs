@@ -69,11 +69,6 @@ internal interface IPhoenixRecordRepository
 
     Task DeleteAllForUser(Guid userId, MixEnum? mix = null, CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<Guid>> GetUsersWithJudgedRecords(MixEnum mix, CancellationToken cancellationToken = default);
-
-    Task SetMaxCombos(MixEnum mix, Guid userId, IReadOnlyList<(Guid ChartId, int? MaxCombo)> combos,
-        CancellationToken cancellationToken = default);
-
     Task UpdateBestAttempt(MixEnum mix, Guid userId, RecordedPhoenixScore score, SeasonId season,
         CancellationToken cancellationToken = default);
 

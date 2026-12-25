@@ -4,10 +4,9 @@ namespace ScoreTracker.ScoreLedger.Domain;
 
 internal interface ILedgerStatsRepository
 {
-    Task<LedgerTotals> GetTotals(CancellationToken cancellationToken);
-
-    Task<IReadOnlyList<LedgerDayVolume>> GetDailyVolumes(DateTimeOffset sinceUtc,
-        CancellationToken cancellationToken);
+    Task<LedgerCount?> GetLastCount(CancellationToken cancellationToken);
+    Task<LedgerCount> Count(DateTimeOffset sinceUtc, CancellationToken cancellationToken);
+    Task Keep(LedgerCount count, DateTimeOffset countedAt, CancellationToken cancellationToken);
 }
 
-internal sealed record LedgerTotals(long PhoenixRecords, long LegacyAttempts);
+internal sealed record LedgerCount(long PhoenixRecords, long LegacyAttempts, IReadOnlyList<LedgerDayVolume> Days);

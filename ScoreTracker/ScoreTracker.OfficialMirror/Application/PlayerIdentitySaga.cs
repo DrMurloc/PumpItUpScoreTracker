@@ -29,9 +29,9 @@ internal sealed class PlayerIdentitySaga :
     }
 
     public Task Handle(AcceptRenameProposalCommand request, CancellationToken cancellationToken) =>
-        Merge(request.ProposalId,
+        BoardHistoryGate.OneAtATime(() => Merge(request.ProposalId,
             request.Unattended ? ProposalStatuses.AutoAccepted : ProposalStatuses.Accepted,
-            cancellationToken);
+            cancellationToken), cancellationToken);
 
     private async Task Merge(int proposalId, string resolution, CancellationToken cancellationToken)
     {
@@ -42,7 +42,21 @@ internal sealed class PlayerIdentitySaga :
             return;
         }
 
-        var outcome = await _identity.MergePlayers(proposal.OldPlayerId, newPlayerId, cancellationToken);
+        _logger.LogInformation("Merging {Old} into {New} (finding {ProposalId})", proposal.OldUsername,
+            proposal.NewUsername, proposal.Id);
+        MergeOutcome outcome;
+        try
+        {
+            outcome = await _identity.MergePlayers(proposal.OldPlayerId, newPlayerId, cancellationToken);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            _logger.LogError(e,
+                "Merging {Old} into {New} failed; the weeks that moved stay, and finding {ProposalId} still waits",
+                proposal.OldUsername, proposal.NewUsername, proposal.Id);
+            throw;
+        }
+
         if (outcome != MergeOutcome.Merged)
         {
             _logger.LogWarning("Refused to merge {Old} into {New} ({Outcome}); finding {ProposalId} dismissed",

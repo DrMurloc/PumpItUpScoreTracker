@@ -5,10 +5,14 @@
     }
     else
     {
-        <span class="nopic" style="--z:@Invariant($"{NameSize:0.0}")">
+        <span class="@(WithItsBall ? "nopic by" : "nopic")" style="--z:@Invariant($"{NameSize:0.0}")">
             <svg viewBox="0 0 100 100" aria-hidden="true"><path d="@PanelShapes.ArrowPath" /></svg>
             <b>@RecapWords.LongWordsMayBreak(Name)</b>
         </span>
+    }
+    @if (WithItsBall)
+    {
+        <ChartBall Of="Of" />
     }
 </span>
 
@@ -18,7 +22,11 @@
 
     [Parameter] [EditorRequired] public Chart Of { get; set; } = null!;
 
-    [Parameter] public (double Width, double Height) RoomForTheName { get; set; } = (88, 46);
+    [Parameter] public bool WithItsBall { get; set; }
+
+    [Parameter] public (double Width, double Height)? RoomForTheName { get; set; }
+
+    private (double Width, double Height) Room => RoomForTheName ?? (WithItsBall ? 60 : 88, 46);
 
     private string Name => RecapWords.SongOf(Of);
 
@@ -40,7 +48,7 @@
         var used = 0d;
         foreach (var width in words.Select(w => w * size))
         {
-            if (used > 0 && used + width > RoomForTheName.Width)
+            if (used > 0 && used + width > Room.Width)
             {
                 lines++;
                 used = 0;
@@ -49,6 +57,6 @@
             used += width;
         }
 
-        return words.Max() * size <= RoomForTheName.Width && lines * size * .94 <= RoomForTheName.Height;
+        return words.Max() * size <= Room.Width && lines * size * .94 <= Room.Height;
     }
 }

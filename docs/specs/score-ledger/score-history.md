@@ -14,7 +14,7 @@ comes out too low. A signed-in player reads their own as the Score History on a
 chart; the Sessions page (see SESSION-017, VISIBLE-003), the API's journal read (see SCOREAPI-006), the step chart's
 markers (see STEPS-015) and a chart's Lowest Passing board (see CHARTLB-017) read the same plays under their own
 specs. This spec states which plays are kept and how, how a play is classified and numbered, what ended a stage break,
-the Score History list, and the maintainer's two re-solves. What becomes a record (see BEST-002), a score's date (see
+the Score History list, and the maintainer's two backfills. What becomes a record (see BEST-002), a score's date (see
 BEST-011), stored sessions (see UNDO-001) and deleting a player's history (see BEST-013) have their own specs; the
 official PIU site's behavior is not described here.
 
@@ -286,16 +286,6 @@ first pass with a score, and there MUST be none when that pass was the session's
 - **WHEN** their next play on it in that session is their first pass
 - **THEN** the pass counts three attempts before the clear
 
-### Requirement: HISTORY-013 Backfill max combos re-solves every judged play
-Backfill max combos on the admin home (see NAV-019) MUST re-solve the max combo of every all-time record and every
-kept play that carries judgments, on every Phoenix-scored mix, one player at a time, as HISTORY-006 says, those that
-already have one included, and MUST change nothing else: a seasonal personal best keeps the max combo it was written with.
-
-#### Scenario: a corrected note count
-- **GIVEN** PlayerOne's kept D22 pass scoring 967,647 was judged 950 Perfect, 30 Great, 10 Good, 5 Bad and 5 Miss and has no max combo, because Phoenix 2 then held 1,010 notes for the chart, and the count has since been corrected to 1,000
-- **WHEN** the maintainer chooses Backfill max combos
-- **THEN** the kept pass carries a max combo of 400
-
 ### Requirement: HISTORY-014 Backfill stage break causes re-solves every judged stage break
 Backfill stage break causes on the admin home (see NAV-019) MUST work out again what ended every stage break that
 carries judgments on Phoenix and Phoenix 2, one player at a time, as HISTORY-007 says, those already solved
@@ -306,3 +296,22 @@ with no stored session MUST be solved together by chart and calendar day. It MUS
 - **GIVEN** PlayerTwo has two judged Phoenix stage breaks on one S20 on the same day, with no stored session
 - **WHEN** the maintainer chooses Backfill stage break causes
 - **THEN** the two are solved together, as replays of one command
+
+### Requirement: HISTORY-015 Backfill max combos fills in the ones that are missing
+Backfill max combos on the admin home (see NAV-019) MUST solve the max combo, as HISTORY-006 says, of every all-time
+record and every kept play on every Phoenix-scored mix that carries judgments and has none, and MUST change nothing
+else: a max combo that is there stays as it is, and so does a seasonal personal best. It MUST read the records and plays
+a small stretch at a time and save each max combo on its own, and MUST rest after each stretch as long as the stretch
+took, so that other work gets through. One that a restart or an error cuts off MUST keep what it saved, and choosing it
+again MUST fill in what is still missing.
+
+#### Scenario: a corrected note count
+- **GIVEN** PlayerOne's kept D22 pass scoring 967,647 was judged 950 Perfect, 30 Great, 10 Good, 5 Bad and 5 Miss and has no max combo, because Phoenix 2 then held 1,010 notes for the chart, and the count has since been corrected to 1,000
+- **WHEN** the maintainer chooses Backfill max combos
+- **THEN** the kept pass carries a max combo of 400
+
+#### Scenario: cut off halfway
+- **GIVEN** a restart cut Backfill max combos off when it had filled in 900 of 1,900 missing max combos
+- **WHEN** the maintainer chooses it again
+- **THEN** the other 1,000 are filled in
+- **AND** the first 900 are as they were

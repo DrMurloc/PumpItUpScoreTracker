@@ -48,6 +48,26 @@ public sealed class FoldTests : ComponentTestBase
     }
 
     [Fact]
+    public async Task AnotherGroupUnderTheSameTagIsAskedForTooAndEachOnlyOnce()
+    {
+        var (group, asked) = ("S21", new List<string>());
+        var fold = RenderComponent<Fold>(p => p.Add(f => f.Title, "S21 Hard").Add(f => f.RememberAs, "Folder__S21").Add(f => f.OnOpened, EventCallback.Factory.Create(this, () => asked.Add(group))));
+        await OpenAsync();
+        fold.SetParametersAndRender(p => p.Add(f => f.Note, "3 charts"));
+        await OpenAsync();
+        Assert.Equal(["S21"], asked);
+
+        group = "S22";
+        fold.SetParametersAndRender(p => p.Add(f => f.Title, "S22 Hard").Add(f => f.RememberAs, "Folder__S22"));
+        await OpenAsync();
+        await OpenAsync();
+        Assert.Equal(["S21", "S22"], asked);
+        return;
+
+        Task OpenAsync() => fold.Find("details").TriggerEventAsync("onopenchanged", new OpenChangedEventArgs { Id = fold.Find("details").GetAttribute("data-tells")!, Open = true });
+    }
+
+    [Fact]
     public void ThePageHearsNothingWhenNothingIsFetched()
     {
         Assert.Null(RenderComponent<Fold>(p => p.Add(f => f.Title, "Older mixes")).Find("details").GetAttribute("data-tells"));

@@ -135,6 +135,23 @@ internal sealed class EFOfficialRecordRepository : IOfficialRecordRepository
     {
         if (rows.Count == 0) return;
         await using var database = await _factory.CreateDbContextAsync(ct);
+        await AddHighlights(database, snapshotId, mix, rows, isSupplemented, ct);
+    }
+
+    public async Task ReplaceHighlights(int snapshotId, MixEnum mix, IReadOnlyCollection<HighlightRow> rows,
+        bool isSupplemented, CancellationToken ct)
+    {
+        await using var database = await _factory.CreateDbContextAsync(ct);
+        await using var transaction = await database.Database.BeginTransactionAsync(ct);
+        await database.Set<OfficialWeeklyHighlightEntity>()
+            .Where(h => h.SnapshotId == snapshotId && h.IsSupplemented == isSupplemented).ExecuteDeleteAsync(ct);
+        await AddHighlights(database, snapshotId, mix, rows, isSupplemented, ct);
+        await transaction.CommitAsync(ct);
+    }
+
+    private static async Task AddHighlights(ChartAttemptDbContext database, int snapshotId, MixEnum mix,
+        IReadOnlyCollection<HighlightRow> rows, bool isSupplemented, CancellationToken ct)
+    {
         var mixId = MixIds.For(mix);
         await database.Set<OfficialWeeklyHighlightEntity>().AddRangeAsync(rows.Select(r =>
             new OfficialWeeklyHighlightEntity

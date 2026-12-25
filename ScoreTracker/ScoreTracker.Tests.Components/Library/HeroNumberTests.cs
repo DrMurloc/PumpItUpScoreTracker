@@ -70,6 +70,21 @@ public sealed class HeroNumberTests : ComponentTestBase
         Assert.Equal("17701", number.Find("[data-count-from]").GetAttribute("data-count-from"));
     }
 
+    [Fact]
+    public void OneThatIsLoadedAgainIsSimplyThereAndCountsWhenItChangesNext()
+    {
+        var number = RenderComponent<HeroNumber>(p => p.Add(x => x.Label, "PUMBILITY").Add(x => x.Value, "17,701.20"));
+        number.SetParametersAndRender(p => p.Add(x => x.Value, "17,737.55"));
+
+        number.SetParametersAndRender(p => p.Add(x => x.Load, Load.First));
+        number.SetParametersAndRender(p => p.Add(x => x.Load, Load.Ready));
+        Assert.Empty(number.FindAll("[data-count-from]"));
+        Assert.Equal("17,737.55", number.Find(".n").TextContent);
+
+        number.SetParametersAndRender(p => p.Add(x => x.Value, "17,802.45"));
+        Assert.Equal("17737", number.Find("[data-count-from]").GetAttribute("data-count-from"));
+    }
+
     [Theory]
     [InlineData("–", "17,701.20")]
     [InlineData("S+", "SS")]

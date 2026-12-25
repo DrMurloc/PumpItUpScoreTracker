@@ -1,0 +1,44 @@
+<div class="bg">
+    <div class="hd free">
+        <p class="saw"><Say Sentences="L.LineOf(Played)" /></p>
+        <div class="lv" aria-hidden="true">
+            @for (var level = 1; level <= HighestLevel; level++)
+            {
+                var isPlayed = level >= Played.LowestLevel && level <= Played.HighestLevel;
+                <i class="@(isPlayed ? "on" : null)" style="@(isPlayed ? $"--n:{level - Played.LowestLevel}" : null)"></i>
+            }
+        </div>
+        <p class="ends" style="--lo:@Played.LowestLevel;--hi:@Played.HighestLevel"><span>@Played.LowestLevel</span><span>@Played.HighestLevel</span></p>
+        <p class="no"><Say Text="@L["There are {0} badges for habits. No single one explains you."]" With="[Enum.GetValues<Badge2026>().Length]" Plainly="true" /></p>
+    </div>
+    <div class="pf">
+        <ul class="hand" aria-hidden="true">
+            @for (var i = 0; i <= Others.Count; i++)
+            {
+                var isTheirs = i == Others.Count;
+                <li class="@(isTheirs ? "me" : null)" style="--a:@Invariant($"{(i - Others.Count * .56) * 3.8:0.0}")">
+                    @if (isTheirs)
+                    {
+                        <Emblem Of="SignArt.Types[Type]" Skin="SignSkin.Dark" />
+                        <Figure As="Poses.Of(Type)" Of="Recap.Player" Class="me" />
+                    }
+                    else
+                    {
+                        <Emblem Of="SignArt.Types[Others[i]]" Skin="SignSkin.Flat" />
+                    }
+                </li>
+            }
+        </ul>
+        <p class="saw"><Say Text="@L["A Wild Card plays as any of the others."]" /></p>
+    </div>
+</div>
+
+@code {
+    private const int HighestLevel = 28;
+
+    [Parameter] [EditorRequired] public WhatTheyPlayed Played { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public PlayerType2026 Type { get; set; }
+
+    [Parameter] [EditorRequired] public IReadOnlyList<PlayerType2026> Others { get; set; } = null!;
+}

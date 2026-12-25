@@ -4,9 +4,8 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MassTransit;
-using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
 using Moq;
-using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.ScoreLedger.Application;
@@ -22,175 +21,134 @@ namespace ScoreTracker.Tests.ApplicationTests;
 
 public sealed class BackfillMaxCombosConsumerTests
 {
-    private static readonly Guid Alice = Guid.NewGuid();
-    private static readonly Guid Bob = Guid.NewGuid();
     private static readonly Guid Chart = Guid.NewGuid();
-    private static readonly DateTimeOffset At = new(2026, 8, 1, 12, 0, 0, TimeSpan.Zero);
-
     private static readonly JudgementCounts Counts = new(900, 40, 5, 2, 3);
     private static readonly PhoenixScore Score = new ScoreScreen(900, 40, 5, 2, 3, 947).CalculatePhoenixScore;
 
+    private readonly Mock<IMaxComboRepository> _combos = new();
+    private readonly Mock<IChartRepository> _charts = new();
+    private readonly Mock<ILogger<BackfillMaxCombosConsumer>> _logger = new();
+
     [Fact]
-    [Trait("Verifies", "HISTORY-013")]
-    public async Task EveryPlayerWithAJudgedRowInEitherStoreIsVisitedAndBothStoresAreWritten()
+    [Trait("Verifies", "HISTORY-015")]
+    public async Task AMissingMaxComboIsSolvedOnTheRecordAndOnThePlay()
     {
-        var ctx = new ConsumerContext();
-        ctx.GivenNoteCount(MixEnum.Phoenix, Chart, 950);
-        ctx.GivenJudgedRecord(MixEnum.Phoenix, Alice);
-        ctx.GivenJudgedEntry(MixEnum.Phoenix, Bob);
+        GivenNoteCount(MixEnum.Phoenix, 950);
+        var record = Missing(MixEnum.Phoenix, isRecord: true);
+        var play = Missing(MixEnum.Phoenix, isRecord: false);
 
-        await ctx.Consumer.Consume(Context());
+        await Backfill(record, play);
 
-        ctx.Records.Verify(r => r.SetMaxCombos(MixEnum.Phoenix, Alice,
-            It.Is<IReadOnlyList<(Guid ChartId, int? MaxCombo)>>(c => c.Count == 1 && c[0].ChartId == Chart && c[0].MaxCombo == 947),
-            It.IsAny<CancellationToken>()), Times.Once);
-        ctx.Journal.Verify(j => j.SetMaxCombos(Bob, MixEnum.Phoenix,
-            It.Is<IReadOnlyList<(Guid ChartId, DateTimeOffset OccurredAt, int? MaxCombo)>>(c =>
-                c.Count == 1 && c[0].ChartId == Chart && c[0].OccurredAt == At && c[0].MaxCombo == 947),
-            It.IsAny<CancellationToken>()), Times.Once);
-        ctx.Journal.Verify(j => j.SetMaxCombos(Alice, MixEnum.Phoenix,
-            It.Is<IReadOnlyList<(Guid ChartId, DateTimeOffset OccurredAt, int? MaxCombo)>>(c => c.Count == 0),
-            It.IsAny<CancellationToken>()), Times.Once);
+        VerifyFilled(record, 947, Times.Once());
+        VerifyFilled(play, 947, Times.Once());
     }
 
     [Fact]
-    [Trait("Verifies", "HISTORY-013")]
-    public async Task ACorrectedNoteCountChangesTheAnswerOnTheNextPress()
+    [Trait("Verifies", "HISTORY-015")]
+    public async Task ACorrectedNoteCountIsSolvedOnTheNextPress()
     {
-        var ctx = new ConsumerContext();
-        ctx.GivenJudgedRecord(MixEnum.Phoenix, Alice, storedCombo: 947);
-        ctx.GivenNoteCount(MixEnum.Phoenix, Chart, 1000);
+        var play = Missing(MixEnum.Phoenix, isRecord: false);
+        GivenNoteCount(MixEnum.Phoenix, 1000);
+        await Backfill(play);
+        _combos.Verify(c => c.Fill(It.IsAny<MissingMaxCombo>(), It.IsAny<int>(), It.IsAny<CancellationToken>()),
+            Times.Never);
 
-        await ctx.Consumer.Consume(Context());
-        ctx.Records.Verify(r => r.SetMaxCombos(MixEnum.Phoenix, Alice,
-            It.Is<IReadOnlyList<(Guid ChartId, int? MaxCombo)>>(c => c[0].MaxCombo == null),
-            It.IsAny<CancellationToken>()), Times.Once);
+        GivenNoteCount(MixEnum.Phoenix, 950);
+        await Backfill(play);
 
-        ctx.GivenNoteCount(MixEnum.Phoenix, Chart, 950);
-        await ctx.Consumer.Consume(Context());
-        ctx.Records.Verify(r => r.SetMaxCombos(MixEnum.Phoenix, Alice,
-            It.Is<IReadOnlyList<(Guid ChartId, int? MaxCombo)>>(c => c[0].MaxCombo == 947),
-            It.IsAny<CancellationToken>()), Times.Once);
+        VerifyFilled(play, 947, Times.Once());
     }
 
     [Fact]
-    [Trait("Verifies", "HISTORY-013")]
-    public async Task APassOnAChartWithNoCountIsSolvedAgainstItsOwnTotal()
+    [Trait("Verifies", "HISTORY-015")]
+    public async Task APassOnAChartWithNoCountIsSolvedAgainstItsOwnTotalAndABrokenRunIsNot()
     {
-        var ctx = new ConsumerContext();
-        ctx.GivenJudgedRecord(MixEnum.Rise, Alice);
-        ctx.GivenJudgedEntry(MixEnum.Rise, Alice);
+        var pass = Missing(MixEnum.Rise, isRecord: true);
+        var broken = pass with { Id = Guid.NewGuid(), IsBroken = true };
 
-        await ctx.Consumer.Consume(Context());
+        await Backfill(pass, broken);
 
-        ctx.Records.Verify(r => r.SetMaxCombos(MixEnum.Rise, Alice,
-            It.Is<IReadOnlyList<(Guid ChartId, int? MaxCombo)>>(c => c.Count == 1 && c[0].MaxCombo == 947),
-            It.IsAny<CancellationToken>()), Times.Once);
-        ctx.Journal.Verify(j => j.SetMaxCombos(Alice, MixEnum.Rise,
-            It.Is<IReadOnlyList<(Guid ChartId, DateTimeOffset OccurredAt, int? MaxCombo)>>(c =>
-                c.Count == 1 && c[0].MaxCombo == 947),
-            It.IsAny<CancellationToken>()), Times.Once);
+        VerifyFilled(pass, 947, Times.Once());
+        VerifyFilled(broken, 947, Times.Never());
     }
 
     [Fact]
-    [Trait("Verifies", "HISTORY-013")]
-    public async Task AStageBreakRowSolvesToNothingAndUnjudgedRowsAreNeverRead()
+    public async Task TheCatalogIsAskedOncePerChartHoweverManyPlaysItHas()
     {
-        var ctx = new ConsumerContext();
-        ctx.GivenNoteCount(MixEnum.Phoenix2, Chart, 1163);
-        ctx.Journal.Setup(j => j.GetUsersWithJudgedEntries(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { Bob });
-        ctx.Journal.Setup(j => j.GetJudgedEntries(Bob, MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[]
-            {
-                new ScoreJournalEntry(At, ScoreJournalEntry.OfficialImportSource, Bob, Chart, null, null, true,
-                    MixEnum.Phoenix2, null, new JudgementCounts(134, 2, 0, 0, 70), false, IsStageBroken: true)
-            });
+        GivenNoteCount(MixEnum.Phoenix, 950);
 
-        await ctx.Consumer.Consume(Context());
+        await Backfill(Missing(MixEnum.Phoenix, true), Missing(MixEnum.Phoenix, false), Missing(MixEnum.Phoenix, false));
 
-        ctx.Journal.Verify(j => j.SetMaxCombos(Bob, MixEnum.Phoenix2,
-            It.Is<IReadOnlyList<(Guid ChartId, DateTimeOffset OccurredAt, int? MaxCombo)>>(c =>
-                c.Count == 1 && c[0].MaxCombo == null),
-            It.IsAny<CancellationToken>()), Times.Once);
+        _charts.Verify(c => c.GetChart(MixEnum.Phoenix, Chart, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
-    public async Task TheCatalogIsAskedOncePerChartPerPlayer()
+    public async Task ARunSaysThatItStartedAndWhatItFilledIn()
     {
-        var ctx = new ConsumerContext();
-        ctx.GivenNoteCount(MixEnum.Phoenix, Chart, 950);
-        ctx.GivenJudgedRecord(MixEnum.Phoenix, Alice);
-        ctx.GivenJudgedEntry(MixEnum.Phoenix, Alice);
+        GivenNoteCount(MixEnum.Phoenix2, 1000);
 
-        await ctx.Consumer.Consume(Context());
+        await Backfill(Missing(MixEnum.Rise, true), Missing(MixEnum.Rise, false), Missing(MixEnum.Phoenix2, false));
 
-        ctx.Charts.Verify(c => c.GetChart(MixEnum.Phoenix, Chart, It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Equal(new[]
+        {
+            (LogLevel.Information, "Max combo backfill started"),
+            (LogLevel.Information, "Max combo backfill finished: filled in Rise 2; 1 can't be solved")
+        }, Logged());
+    }
+
+    [Fact]
+    public async Task ARunThatFailsSaysSoAndWhatStays()
+    {
+        _combos.Setup(c => c.GetMissing(It.IsAny<CancellationToken>()))
+            .Returns(OneAndThenAnError(Missing(MixEnum.Rise, true)));
+
+        await Assert.ThrowsAsync<TimeoutException>(() => Consumer().Consume(Context()));
+
+        Assert.Equal((LogLevel.Error, "Max combo backfill failed; what it filled in stays (Rise 1)"), Logged().Last());
+    }
+
+    private static MissingMaxCombo Missing(MixEnum mix, bool isRecord) =>
+        new(Guid.NewGuid(), isRecord, Guid.NewGuid(), mix, Chart, Counts, Score, false);
+
+    private void GivenNoteCount(MixEnum mix, int noteCount) =>
+        _charts.Setup(c => c.GetChart(mix, Chart, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ChartBuilder().WithId(Chart).WithNoteCount(noteCount).Build());
+
+    private BackfillMaxCombosConsumer Consumer() => new(_combos.Object, _charts.Object, _logger.Object);
+
+    private Task Backfill(params MissingMaxCombo[] missing)
+    {
+        _combos.Setup(c => c.GetMissing(It.IsAny<CancellationToken>())).Returns(OneByOne(missing));
+        return Consumer().Consume(Context());
+    }
+
+    private void VerifyFilled(MissingMaxCombo missing, int maxCombo, Times times) =>
+        _combos.Verify(c => c.Fill(missing, maxCombo, It.IsAny<CancellationToken>()), times);
+
+    private IEnumerable<(LogLevel, string)> Logged() =>
+        _logger.Invocations.Where(i => i.Method.Name == nameof(ILogger.Log))
+            .Select(i => ((LogLevel)i.Arguments[0], i.Arguments[2].ToString()!));
+
+    private static async IAsyncEnumerable<MissingMaxCombo> OneByOne(params MissingMaxCombo[] missing)
+    {
+        foreach (var row in missing)
+        {
+            await Task.Yield();
+            yield return row;
+        }
+    }
+
+    private static async IAsyncEnumerable<MissingMaxCombo> OneAndThenAnError(MissingMaxCombo first)
+    {
+        await foreach (var row in OneByOne(first)) yield return row;
+        throw new TimeoutException();
     }
 
     private static ConsumeContext<BackfillMaxCombosCommand> Context()
     {
-        var ctx = new Mock<ConsumeContext<BackfillMaxCombosCommand>>();
-        ctx.SetupGet(c => c.Message).Returns(new BackfillMaxCombosCommand());
-        ctx.SetupGet(c => c.CancellationToken).Returns(CancellationToken.None);
-        return ctx.Object;
-    }
-
-    private sealed class ConsumerContext
-    {
-        public Mock<IPhoenixRecordRepository> Records { get; } = new();
-        public Mock<IScoreJournalRepository> Journal { get; } = new();
-        public Mock<IChartRepository> Charts { get; } = new();
-        public BackfillMaxCombosConsumer Consumer { get; }
-
-        private readonly Dictionary<MixEnum, List<Guid>> _recordUsers = new();
-        private readonly Dictionary<MixEnum, List<Guid>> _journalUsers = new();
-
-        public ConsumerContext()
-        {
-            Records.Setup(r => r.GetUsersWithJudgedRecords(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((MixEnum mix, CancellationToken _) =>
-                    _recordUsers.GetValueOrDefault(mix, new List<Guid>()).ToArray());
-            Journal.Setup(j => j.GetUsersWithJudgedEntries(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((MixEnum mix, CancellationToken _) =>
-                    _journalUsers.GetValueOrDefault(mix, new List<Guid>()).ToArray());
-            Records.Setup(r => r.GetRecordedScores(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
-            Journal.Setup(j => j.GetJudgedEntries(It.IsAny<Guid>(), It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(Array.Empty<ScoreJournalEntry>());
-            Consumer = new BackfillMaxCombosConsumer(Records.Object, Journal.Object, Charts.Object,
-                NullLogger<BackfillMaxCombosConsumer>.Instance);
-        }
-
-        public void GivenNoteCount(MixEnum mix, Guid chartId, int noteCount)
-        {
-            Charts.Setup(c => c.GetChart(mix, chartId, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new ChartBuilder().WithId(chartId).WithNoteCount(noteCount).Build());
-        }
-
-        public void GivenJudgedRecord(MixEnum mix, Guid userId, int? storedCombo = null)
-        {
-            _recordUsers.TryAdd(mix, new List<Guid>());
-            _recordUsers[mix].Add(userId);
-            Records.Setup(r => r.GetRecordedScores(mix, userId, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new[]
-                {
-                    new RecordedPhoenixScore(Chart, Score, PhoenixPlate.FairGame, false, At,
-                        ScoreJournalEntry.OfficialImportSource, Counts with { MaxCombo = storedCombo }),
-                    new RecordedPhoenixScore(Guid.NewGuid(), 900000, PhoenixPlate.RoughGame, false, At)
-                });
-        }
-
-        public void GivenJudgedEntry(MixEnum mix, Guid userId)
-        {
-            _journalUsers.TryAdd(mix, new List<Guid>());
-            _journalUsers[mix].Add(userId);
-            Journal.Setup(j => j.GetJudgedEntries(userId, mix, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new[]
-                {
-                    new ScoreJournalEntry(At, ScoreJournalEntry.OfficialImportSource, userId, Chart, Score,
-                        PhoenixPlate.FairGame, false, mix, null, Counts, false)
-                });
-        }
+        var context = new Mock<ConsumeContext<BackfillMaxCombosCommand>>();
+        context.SetupGet(c => c.Message).Returns(new BackfillMaxCombosCommand());
+        context.SetupGet(c => c.CancellationToken).Returns(CancellationToken.None);
+        return context.Object;
     }
 }

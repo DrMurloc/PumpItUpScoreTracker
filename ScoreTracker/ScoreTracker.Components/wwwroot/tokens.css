@@ -52,6 +52,8 @@
   --layer-bar:30;
 }
 
+:root:lang(ja){--font-display:'Barlow Condensed','Yu Gothic UI','Hiragino Sans','Meiryo','Malgun Gothic','Apple SD Gothic Neo',sans-serif}
+
 @media (prefers-reduced-motion:reduce){:root{--fast:.01ms;--base:.01ms;--slow:.01ms}}
 
 :root,[data-mix]{

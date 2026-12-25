@@ -13,17 +13,17 @@
     <States Min="270">
         <State Label="At rest"><div class="pg-wide"><CodeBlock Label="Webhook address" Text="@Webhook" /></div></State>
         <State Label="Copied"><div class="pg-wide"><CodeBlock Label="Webhook address" Text="@Webhook" data-force="done" /></div></State>
-        <State Label="Hidden"><div class="pg-wide"><CodeBlock Label="Your token" Text="@Token" Secret="true" /></div></State>
-        <State Label="Shown"><div class="pg-wide"><ShownCodeBlock Label="Your token" Text="@Token" Secret="true" /></div></State>
+        <State Label="Hidden"><div class="pg-wide"><LiveExample Name="@typeof(HiddenToken).FullName" @rendermode="RenderMode.InteractiveServer" /></div></State>
+        <State Label="Shown"><div class="pg-wide"><LiveExample Name="@typeof(ShownToken).FullName" @rendermode="RenderMode.InteractiveServer" /></div></State>
     </States>
 </Section>
 
 <Section Title="On a phone">
-    <Example Of="typeof(Examples.CodeBlock.ANewKey)" Title="“I’ve saved it” takes a line of its own." Phone="true" />
+    <Example Of="typeof(Examples.CodeBlock.ANewKey)" Title="“I’ve saved it” takes a line of its own." Phone="true" Live="true" />
 </Section>
 
 @code {
-    private const string Token = "piu_example_not_a_key";
+    internal const string Token = "piu_example_not_a_key";
     private const string Webhook = "https://set-planner.example/hook";
 
     internal static readonly RenderFragment Picture = @<div style="width:420px"><CodeBlock Label="Your new key" Text="@Token" Secret="true" Once="true" /></div>;
