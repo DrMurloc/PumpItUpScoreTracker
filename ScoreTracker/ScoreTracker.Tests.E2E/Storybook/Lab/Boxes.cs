@@ -8,7 +8,7 @@ public sealed class Boxes : ComponentBase, IDisposable
 {
     public const string Kept = "a secret the page had";
 
-    private static readonly string[] Names = ["song", "slow", "trimmed", "loaded", "link", "note", "sends", "secret"];
+    private static readonly string[] Names = ["song", "slow", "trimmed", "loaded", "link", "note", "sends", "secret", "comment"];
 
     private readonly Dictionary<string, string> _texts = Names.ToDictionary(name => name, _ => "");
     private Timer? _timer;
@@ -67,7 +67,14 @@ public sealed class Boxes : ComponentBase, IDisposable
             Import();
             return Task.CompletedTask;
         }));
-        builder.AddMarkupContent(15, """<p><input id="own" aria-label="A box of the page" /></p>""");
+        builder.AddContent(15, Draw.Part<Button>(("Opens", "asks"), ("id", "open-asks"), ("ChildContent", Draw.Words("Comment"))));
+        builder.AddContent(16, Draw.Part<Dialog>(("Id", "asks"), ("Title", "Comment"), ("Closes", CloseRule.AskFirst), ("ChildContent", Draw.All(Typing("comment", text => _texts["comment"] = text, ("Lines", 3), ("data-focus", ""))))));
+        builder.AddContent(17, Press("another-chart", "Another chart", () =>
+        {
+            _texts["comment"] = "the other chart's";
+            return Task.CompletedTask;
+        }));
+        builder.AddMarkupContent(18, """<p><input id="own" aria-label="A box of the page" /></p>""");
     }
 
     private void Hear(PiuLogin login)

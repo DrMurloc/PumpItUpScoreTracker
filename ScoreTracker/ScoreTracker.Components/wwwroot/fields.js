@@ -39,7 +39,7 @@
   const settle = (box, isPut) => {
     const mine = of(box), isTheirs = mine.text !== undefined && (!mine.isDone || isUnheard(box));
     if (!isTheirs) { mine.text = undefined; if (isPut) reveal(box, false); return; }
-    if (!isPut || box.value === mine.text) return; const text = box.value;
+    if (!isPut) return; const text = box.value; mine.held = undefined; if (text === mine.text) return;
     put(box, mine.text); if (!isUnheard(box)) mine.held = text; if (document.activeElement === box && mine.at[0] !== null) box.setSelectionRange(...mine.at);
   };
   new MutationObserver(all => all.forEach(({ target, attributeName }) => settle(target, attributeName === 'data-put'))).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-heard', 'data-put'] });

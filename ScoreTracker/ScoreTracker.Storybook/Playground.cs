@@ -27,6 +27,8 @@ public sealed record Named(string Code, object? Value = null)
 
     public Func<MixEnum, object?>? In { get; init; }
 
+    public bool IsBound { get; init; }
+
     public object? For(MixEnum mix) => In == null ? Value : In(mix);
 }
 
@@ -142,7 +144,7 @@ public sealed class Playground
         {
             true => $" {setting.Name}",
             false => $" {setting.Name}=\"false\"",
-            Named named => $" {setting.Name}=\"{named.Code}\"",
+            Named named => $" {(named.IsBound ? "@bind-" : null)}{setting.Name}=\"{named.Code}\"",
             Enum word => $" {setting.Name}=\"{word.GetType().Name}.{word}\"",
             _ => FormattableString.Invariant($" {setting.Name}=\"{value}\"")
         };
