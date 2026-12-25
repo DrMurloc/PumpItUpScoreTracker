@@ -26,7 +26,7 @@ mix's full name every time.
 | Screen | The pill shows |
 |---|---|
 | 960 pixels and up, inside the search box | the mix's logo; with Rise's logo, which the two share, "Arcade" beside it for Rise Arcade; the full name for a mix without a logo |
-| below 960 pixels | the full name |
+| below 960 pixels | the logo, when the mix has one, and the full name; the name alone below 430 pixels for a visitor who has not signed in |
 
 #### Scenario: a Fiesta EX viewer
 - **GIVEN** a visitor's mix in view is Fiesta EX, which has no logo

@@ -14,11 +14,7 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
     private static readonly string[] SixPages = ["pumbility", "community:canada", "weekly-charts", "titles", "my-sessions", "rivals"];
     private static readonly string[] EightFolders = ["d22", "s22", "d23", "s20", "d21", "s23", "d20", "c3"];
 
-    private ILocator RecentPages => Page.GetByRole(AriaRole.Group, new PageGetByRoleOptions { Name = "Recent pages" }).GetByRole(AriaRole.Option);
-
-    private ILocator RecentFolders => Page.GetByRole(AriaRole.Group, new PageGetByRoleOptions { Name = "Recent folders" }).GetByRole(AriaRole.Option);
-
-    private ILocator Start => Page.Locator("[data-panel=start]");
+    private ILocator Start => Panel.Locator("[data-panel=start]");
 
     private ILocator Clear => Panel.Locator("[data-part=clear]");
 
@@ -225,6 +221,21 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
 
         Assert.Equal(["D21", "D20"], await BallsAsync(RecentFolders));
         Assert.Equal("""{"pages":[],"folders":["c3","d21","d20"]}""", await KeptAsync());
+    }
+
+    [Fact]
+    [Trait("Verifies", "RECENT-006")]
+    public async Task GoingBackLeavesOutTheFolderYouAreOnAgain()
+    {
+        await OpenAsync("/TierLists/Double/20");
+        foreach (var level in new[] { 21, 22, 23 })
+            await Page.EvaluateAsync($"history.pushState(null, '', '/TierLists/Double/{level}?TierListType=Pass')");
+        await Page.EvaluateAsync("new Promise(arrived => { addEventListener('popstate', arrived, { once: true }); history.back(); }).then(() => {})");
+
+        await Menu.ClickAsync();
+        await Expect(RecentFolders).ToHaveCountAsync(1);
+
+        Assert.Equal(["D23", "D21", "D20"], await BallsAsync(RecentFolders));
     }
 
     [Fact]

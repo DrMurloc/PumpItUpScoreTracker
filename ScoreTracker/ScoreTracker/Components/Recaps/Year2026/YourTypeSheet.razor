@@ -19,7 +19,7 @@
                 <ul class="@_room">
                     @foreach (var person in _named)
                     {
-                        <li><span class="mate"><Figure As="Poses.Of(Slide.Type)" Of="person" /><PersonName Of="person" /></span></li>
+                        <li><PersonDoor Of="person" Class="mate"><Figure As="Poses.Of(Slide.Type)" Of="person" /><PersonName Of="person" /></PersonDoor></li>
                     }
                     @if (_more > 0)
                     {

@@ -82,7 +82,7 @@ public sealed class MockedRecapTests : IDisposable
         Assert.Equal(new[] { MixEnum.Phoenix2, MixEnum.RiseArcade }, recap.Deck.Cover!.Mixes);
         Assert.True(recap.Deck.Cover.IsOnKeyboard);
         Assert.Equal((415, new DateOnly(2026, 8, 1)), (recap.Deck.Goodbye!.PassedCharts, recap.Deck.Goodbye.LastSong!.Day));
-        var chart = recap.ChartOf(recap.Deck.Goodbye.LastSong.ChartId)!;
+        var chart = recap.ChartOn(MixEnum.Phoenix2, recap.Deck.Goodbye.LastSong.ChartId)!;
         Assert.Equal(("Log In", "S20"), ((string)chart.Song.Name, chart.DifficultyString));
         Assert.Contains("jackets/login.jpg", chart.Song.ImagePath.ToString());
         Assert.IsType<NotFoundResult>(page.OnGet("nobody"));

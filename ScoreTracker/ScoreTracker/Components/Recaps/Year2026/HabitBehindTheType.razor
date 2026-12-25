@@ -60,7 +60,7 @@
     protected override void OnParametersSet()
     {
         _badge = Of.Proof.Badge;
-        _name = L.NameOf(_badge, Recap);
+        _name = L.NameOf(_badge, Recap.Player);
         _line = L.LineOf(Of.Proof, Recap);
         _saysAPercent = _line?.Any(sentence => sentence.With.Any(value => value.Kind == "percent")) == true;
         _bars = _line == null ? Array.Empty<Bar>() : Bars.Of(Of.Proof, L);

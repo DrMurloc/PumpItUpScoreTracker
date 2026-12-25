@@ -15,6 +15,10 @@ public sealed record Pose(Spot Head, IReadOnlyList<Spot> Trunk, IReadOnlyList<IR
 
     public double? Top { get; init; }
 
+    public double? MovedToTheMiddleBy { get; init; }
+
+    public double OffTheMiddle => MovedToTheMiddleBy ?? Math.Min(0, Width / 2 - 4 - Head.X);
+
     public double HighestPoint => Math.Min(Head.Y - HeadRadius, Top ?? double.MaxValue);
 
     public double Height => Ground - HighestPoint + .4;

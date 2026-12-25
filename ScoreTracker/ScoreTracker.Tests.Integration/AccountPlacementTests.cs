@@ -116,4 +116,49 @@ public sealed class AccountPlacementTests : IAsyncLifetime
 
         Assert.Empty(await Read());
     }
+
+    private Task<IReadOnlyList<AccountOnBoard>> ReadTheBoardsTheyAreOn(DateTimeOffset until)
+    {
+        return _boards.GetAccountsOnChartBoards(MixEnum.Phoenix2, until, CancellationToken.None);
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26FLAG-011")]
+    [Trait("Verifies", "SUPPL-011")]
+    public async Task TheWorldsBoardsAnAccountIsOnAreThoseOfTheLatestFinishedWeekWithoutTheRowsPiuScoresAdded()
+    {
+        await AWeek(September, true, (Skybound, 1, 110, 24));
+        await AWeek(September.AddDays(7), true, false, LeaderboardTypes.Chart, (Slam, 40, 9, 1));
+        await AWeek(September.AddDays(14), false, (Skybound, 1, 110, 24));
+
+        Assert.Equal(new AccountOnBoard(Account, Slam), Assert.Single(await ReadTheBoardsTheyAreOn(YearEnds)));
+        Assert.Equal(new AccountOnBoard(Account, Skybound), Assert.Single(await ReadTheBoardsTheyAreOn(September.AddDays(3))));
+        Assert.Empty(await ReadTheBoardsTheyAreOn(September));
+
+        await AWeek(September.AddDays(21), true, true, LeaderboardTypes.Chart, (Skybound, 1, 110, 24));
+        Assert.Empty(await ReadTheBoardsTheyAreOn(YearEnds));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26FLAG-011")]
+    public async Task ARatingBoardIsNoneOfTheWorldsBoardsAndATagWithoutAnAccountIsNobodysName()
+    {
+        await AWeek(September, true, false, LeaderboardTypes.Rating, (Slam, 1, 120, 1));
+
+        Assert.Empty(await ReadTheBoardsTheyAreOn(YearEnds));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-005")]
+    [Trait("Verifies", "DECK-011")]
+    public async Task EveryBoardOfAWeekIsReadHoweverManyThereAre()
+    {
+        const int atOnce = EFOfficialSnapshotRepository.BoardsCountedAtOnce;
+        var charts = Enumerable.Range(0, atOnce + 1).Select(_ => Guid.NewGuid()).ToArray();
+        var big = new[] { 0, atOnce - 1, atOnce }.Select(i => charts[i]).ToHashSet();
+        await AWeek(September, true, charts.Select(chart => (chart, 1, big.Contains(chart) ? NamesOnABoard : 1, 1)).ToArray());
+
+        Assert.Equal(big, (await Read()).Select(place => place.ChartId).ToHashSet());
+        Assert.Equal(charts.ToHashSet(), (await ReadTheBoardsTheyAreOn(YearEnds)).Select(on => on.ChartId).ToHashSet());
+    }
 }

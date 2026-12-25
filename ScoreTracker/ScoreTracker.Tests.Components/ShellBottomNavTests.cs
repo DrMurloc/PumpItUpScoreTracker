@@ -28,7 +28,6 @@ public sealed class ShellBottomNavTests : ComponentTestBase
     [InlineData(MixEnum.Rise, new[] { "Tiers", "Weekly", "Login", "Search", "More" })]
     [InlineData(MixEnum.RiseArcade, new[] { "Tiers", "Weekly", "Login", "Search", "More" })]
     [InlineData(MixEnum.XX, new[] { "Tiers", "Login", "Search", "More" })]
-    [Trait("Verifies", "NAV-011")]
     public void AVisitorsUprightBottomNavHoldsWeeklyOnlyOnAMixThatRunsABoard(MixEnum mix, string[] slots)
     {
         var nav = RenderComponent<ShellBottomNav>(p => p.Add(c => c.Model, Visitor(mix)));

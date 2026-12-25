@@ -8,13 +8,13 @@ claims:
 ## Purpose
 
 Every page carries the same chrome: an app bar across the top with Menu, the PIU SCORES wordmark, the search box with
-the mix pill in it, and the avatar menu or "Sign in"; and, at phone and tablet widths, a bottom nav with a More sheet
-holding everything the bottom nav has no room for. Menu and the search box open one panel under the bar, with the
-search at its left and every page at its right. What the menu offers depends on who is looking - a visitor who has not
-signed in, a signed-in player, the maintainer - and on the mix in view. This spec states what each viewer is offered
-and how the panel, the sheets and the bottom nav behave. What the search finds (see SEARCH-015), the mix pill and the
-mix a page shows (see CURMIX-001, CURMIX-007), the import pulse on the avatar, and each destination page have specs of
-their own. The menu links the site's Discord server; Discord's behavior is not described here.
+the mix pill in it, and the avatar menu or "Sign in"; and, at phone and tablet widths, a bottom nav whose last slot is
+Menu. Menu and the search box open one panel, with the search and every page in it: under the bar on a desktop, a sheet
+over the whole page on a phone. What the menu offers depends on who is looking - a visitor who has not signed in, a
+signed-in player, the maintainer - and on the mix in view. This spec states what each viewer is offered and how the
+panel and the bottom nav behave. What the search finds (see SEARCH-015), the mix pill and the mix a page shows (see
+CURMIX-001, CURMIX-007), the import pulse on the avatar, and each destination page have specs of their own. The menu
+links the site's Discord server; Discord's behavior is not described here.
 
 The maintainer also has the admin home, `/Admin`: links to every admin page and the actions the maintainer starts
 by hand. This spec states who may open an admin page, indexes each action by its button text to the feature whose
@@ -26,18 +26,18 @@ stated by the recurring jobs spec (see JOBS-003, JOBS-007).
 ### Requirement: NAV-001 Desktop widths get Menu and the search, narrower widths the bottom nav
 Every page except the Welcome page (`/Welcome`, also served at `/Login`), a recap (see DECK-016), `/Privacy`, the error
 page and the storybook (see STORY-004) MUST carry the app bar, holding what the table gives for the width, in order.
-Below 960 pixels wide the page MUST carry the bottom nav, its More sheet and its search sheet too. The pages without
-the app bar carry no bottom nav either.
+Below 960 pixels wide the page MUST carry the bottom nav (see NAV-028) too, whose Menu opens the menu and the search
+(see NAV-029). The pages without the app bar carry no bottom nav either.
 
 | Viewport width | The app bar | At the foot of the screen |
 |---|---|---|
 | 960 pixels and up | Menu, the PIU SCORES wordmark linking to `/`, the search box with the mix pill in it (see SEARCH-013), and the avatar or "Sign in" (see NAV-009) | nothing |
-| below 960 pixels | the wordmark, the mix pill, and the avatar or the sign-in link | the bottom nav |
+| below 960 pixels | the wordmark, the mix pill, and the avatar or "Sign in" | the bottom nav |
 
 #### Scenario: a phone
 - **GIVEN** a visitor's browser is 390 pixels wide
 - **WHEN** they open `/Charts`
-- **THEN** the app bar shows the wordmark, the mix pill and the sign-in link, but no Menu and no search box
+- **THEN** the app bar shows the wordmark, the mix pill and "Sign in", but no Menu and no search box
 - **AND** the bottom nav is at the foot of the screen
 
 ### Requirement: NAV-004 What each mix offers
@@ -45,7 +45,7 @@ A menu entry tied to a feature MUST be offered only on the mixes (see CATALOG-00
 says, Titles on the mixes with titles (see TITLE-001), and every other entry MUST be offered on every mix. Leaving an
 entry out MUST NOT stop its page from opening by address: which mix such a page then shows, and what it says for a mix
 that cannot answer it, is stated by the current mix spec (see CURMIX-007, CURMIX-008). The same table MUST hold for the
-More sheet, the bottom nav (see NAV-011, NAV-013) and the pages the search finds (see SEARCH-017).
+bottom nav (see NAV-028) and the pages the search finds (see SEARCH-017).
 
 | Mix in view | PUMBILITY, PUMBILITY Breakdown, Weekly Charts, Overview, Weekly & Daily, By the Numbers | Titles | My Recap | Popularity, March of Murlocs, the Official part of Leaderboards, Phoenix Score Calculator, PUMBILITY Calculator |
 |---|---|---|---|---|
@@ -67,11 +67,10 @@ More sheet, the bottom nav (see NAV-011, NAV-013) and the pages the search finds
 - **THEN** My Progress holds Upload XX Scores and My Sessions, and Leaderboards holds Rankings alone
 
 ### Requirement: NAV-006 Highlighted tournaments join Compete
-The Compete groups of the menu and of the More sheet MUST list, after their fixed entries, each tournament that is
-highlighted and is not a March of Murlocs board, by its name, linking as the table says (which tournaments are
-highlighted: see TOURN-003), and the search MUST find it by that name (see SEARCH-017). A change to which tournaments
-are highlighted MUST reach all of them within 75 minutes: they hold their list up to 15 minutes, over a tournament list
-held up to an hour.
+The menu's Compete group MUST list, after its fixed entries, each tournament that is highlighted and is not a March of
+Murlocs board, by its name, linking as the table says (which tournaments are highlighted: see TOURN-003), and the
+search MUST find it by that name (see SEARCH-017). A change to which tournaments are highlighted MUST reach both within
+75 minutes: they hold their list up to 15 minutes, over a tournament list held up to an hour.
 
 | The tournament | Its entry links to |
 |---|---|
@@ -95,23 +94,21 @@ newly been given MUST reach the menu within 30 minutes. What a recap holds is no
 - **THEN** My Recap is not under My Progress
 
 ### Requirement: NAV-009 The avatar menu, or the sign-in link
-A signed-in player MUST see their avatar at the right of the app bar, and pressing it MUST open a menu holding what the
-table gives for the width, in this order. A visitor MUST see a link to `/Login` there instead: "Sign in" in words from
-960 pixels wide, and an icon titled "Login" below that. A new avatar, and a GameTag an official import brings, MUST
-show in the app bar from the next page they open; a GameTag changed any other way - a deletion request, its cancel, a
-merge undone - MUST leave the old one showing until the next official import. Which avatar a player wears (see
-AVATAR-002), signing in and out (see SIGNIN-001, SIGNIN-011) and the pulse the avatar shows during an import (see
-IMPORT-012) are not described here.
+A signed-in player MUST see their avatar at the right of the app bar, and pressing it MUST open a menu holding the
+entries of the table, in this order. A visitor MUST see "Sign in" there instead, in words, linking to `/Login`. A new
+avatar MUST show in the app bar from the next page they open. Which avatar a player wears (see AVATAR-002), signing in
+and out (see SIGNIN-001, SIGNIN-011) and the pulse the avatar shows during an import (see IMPORT-012) are not described
+here.
 
-| From 960 pixels wide | Below 960 pixels |
+| Entry | Does |
 |---|---|
-| the player's avatar and name over "Your page", which open their player page, `/Player/{their id}` | the player's name, followed by their GameTag in parentheses when they have one |
-| Import Scores, which opens the mix's importer (see NAV-024) | Import Scores, which opens `/UploadPhoenixScores` |
-| Account, which opens `/Account` | the same |
-| Logout, which signs them out | the same |
+| the player's avatar and name, over "Your page" | opens their player page, `/Player/{their id}` |
+| Import Scores | opens the mix's importer (see NAV-024) |
+| Account | opens `/Account` |
+| Logout | signs them out |
 
 #### Scenario: opening your own page
-- **GIVEN** PlayerFive is signed in on a desktop
+- **GIVEN** PlayerFive is signed in
 - **WHEN** they open the avatar menu
 - **THEN** it is headed by their avatar and "PlayerFive" over "Your page", linking to their player page
 - **AND** below that it holds Import Scores, Account and Logout
@@ -127,85 +124,16 @@ came from but never which page (see PAGE-017); what it shows is not described he
 - **THEN** the site's Discord server opens in a new tab
 - **AND** `/TierLists` stays open in the first tab
 
-### Requirement: NAV-011 The bottom nav's slots
-Below 960 pixels wide the bottom nav MUST hold the slots below, in this order, each shown as the table says.
-
-| Slot | Does | Shown |
-|---|---|---|
-| Play | goes to `/` | to signed-in players |
-| Tiers | goes to `/TierLists` | always |
-| Weekly | goes to `/WeeklyCharts` | on a mix with a weekly board |
-| Login | goes to `/Login` | to visitors who have not signed in |
-| Communities | goes to `/Communities` | only when the screen is at least as wide as it is tall |
-| Search | opens the search sheet (see NAV-015) | always |
-| More | opens the More sheet (see NAV-013) | always |
-
-#### Scenario: a visitor on XX
-- **GIVEN** a visitor's phone is held upright and they are viewing XX
-- **WHEN** they look at the bottom nav
-- **THEN** it reads Tiers, Login, Search, More
-
-#### Scenario: a visitor on Rise
-- **GIVEN** a visitor's phone is held upright and they are viewing Rise
-- **WHEN** they look at the bottom nav
-- **THEN** it reads Tiers, Weekly, Login, Search, More
-
 ### Requirement: NAV-012 The bottom nav marks where you are
-The bottom nav MUST mark the slot for the page being shown: Play only on `/` itself, and every other slot on its own
+The bottom nav MUST mark the slot for the page being shown: Home only on `/` itself, and every other slot on its own
 address and every address under it, ignoring letter case. The mark MUST follow the page as the player moves between
-pages and goes back and forward.
+pages and goes back and forward. While Menu's sheet is open Menu MUST be marked instead.
 
 #### Scenario: a weekly chart's address
 - **GIVEN** a visitor is viewing Phoenix
 - **WHEN** they open `/weeklycharts`
 - **THEN** the Weekly slot is marked
 - **AND** no other slot is
-
-### Requirement: NAV-013 The More sheet holds its entries in groups
-The More sheet MUST hold the groups below, in this order, then About on its own after them, each entry going where
-NAV-023 says and shown to the viewers and on the mixes the menu has it for (see NAV-004), Overview on every mix. Import
-Scores MUST be called that on every mix (see NAV-024). Every entry MUST appear in the sheet once, and every group MUST
-always be shown.
-
-| Group | Its entries, in order |
-|---|---|
-| My Progress | PUMBILITY, My Recap, My Sessions, Titles |
-| Compete | Rivals, Weekly Charts, Chart Randomizer, March of Murlocs, the highlighted tournaments (see NAV-006) |
-| Leaderboards, under "PIU Scores" | Overview, Weekly & Daily, By the Numbers |
-| Leaderboards, under "Official" | This Week, Rankings, Players, Popularity, What It Takes |
-| Community | Communities, Community Tools, Discord |
-| Tools | Charts, Import Scores, Phoenix Score Calculator, PUMBILITY Calculator, Lifebar Calculator, Mix Changes |
-
-#### Scenario: the Tools group for a signed-in player on Phoenix
-- **GIVEN** PlayerOne is signed in and viewing Phoenix
-- **WHEN** they open the More sheet's Tools group
-- **THEN** it holds Charts, Import Scores, Phoenix Score Calculator, PUMBILITY Calculator, Lifebar Calculator and Mix Changes
-
-### Requirement: NAV-014 The More sheet is a grid where there is room, sections where there is not
-On a screen at least as wide as it is tall, or at least 700 pixels wide, the More sheet MUST show every group at once,
-each entry one tap away. On a narrower, taller screen it MUST show only the group names and About, and choosing a
-group MUST show that group's entries alone under a back bar naming the group; the back bar and Escape MUST return to
-the group names. The sheet MUST switch between the two when the screen changes shape while it is open, and reopening
-it MUST start from the group names.
-
-#### Scenario: an upright phone
-- **GIVEN** a player's phone is 390 pixels wide and held upright
-- **WHEN** they open the More sheet and choose Compete
-- **THEN** only Compete's entries are shown, under a back bar reading "Compete"
-
-### Requirement: NAV-015 One sheet at a time, and the search sheet is ready to type
-The More sheet and the search sheet MUST each open from their bottom nav slot and close when that slot is tapped
-again, and opening one MUST close the other. An open sheet MUST close on a tap on the dimmed page behind it, on
-choosing one of its links, on Escape - which MUST return focus to the slot that opened it, once Escape has brought
-the More sheet back to its group names (see NAV-014) - and when the page moves to another address, but not when a
-page only rewrites its own address. The search sheet MUST open at the top of the screen under the words "Find a
-chart or player", with the cursor in its search box once the page's live connection is up. What the search finds is
-stated by the site search spec (see SEARCH-002).
-
-#### Scenario: opening search
-- **GIVEN** a visitor on a phone is on `/TierLists` and its live connection is up
-- **WHEN** they tap Search
-- **THEN** the search sheet opens with the cursor in its search box
 
 ### Requirement: NAV-016 The bottom nav slides away on scroll, and a page may dock actions above it or take the whole screen
 Below 960 pixels wide, on every page, scrolling down more than 8 pixels MUST slide the bottom nav away, and scrolling
@@ -224,9 +152,9 @@ what the Chart Randomizer puts in its bar is stated in RAND-016.
 - **AND** the randomizer's own actions stay at the foot of the screen
 
 ### Requirement: NAV-017 The admin pages are for the maintainer
-Every admin page MUST be for the maintainer alone, the menus, the sheets and the bottom nav MUST NOT link to one, and
-the search MUST NOT find one: the maintainer opens the admin home by its address. Another viewer who opens one MUST be
-turned away as the table says.
+Every admin page MUST be for the maintainer alone, the menu and the bottom nav MUST NOT link to one, and the search
+MUST NOT find one: the maintainer opens the admin home by its address. Another viewer who opens one MUST be turned away
+as the table says.
 
 | Admin page | A signed-in player who is not the maintainer | A visitor who has not signed in |
 |---|---|---|
@@ -247,7 +175,7 @@ turned away as the table says.
 
 ### Requirement: NAV-018 The admin home links every admin page
 The admin home, titled "Admin", MUST link each admin page by the button below; what each page does is stated by the
-requirement named beside it.
+requirement named beside it. It MUST also show the searches of the last 30 days (see SEARCH-028).
 
 | Button | Opens | Stated by |
 |---|---|---|
@@ -330,7 +258,7 @@ The menu MUST hold the groups and entries below, in this order, each shown to th
 mixes NAV-004 says, and an entry MUST link to its page; a page's own spec says who may use it once there. A visitor who
 has not signed in MUST also find "Sign in" at the end of My Progress, over "For PUMBILITY, sessions and imports",
 linking to `/Login`. A group or a part left without an entry MUST NOT be shown. The strip MUST stand under the groups,
-without a heading.
+without a heading on a desktop and headed "Community" in the sheet (see NAV-029).
 
 | Group | Entry | Goes to | Shown to |
 |---|---|---|---|
@@ -378,24 +306,24 @@ without a heading.
 - **AND** Chile and Example Crew stand under Communities, and World does not
 
 ### Requirement: NAV-024 Import Scores goes to the mix's importer
-The importer the menu, the More sheet and, from 960 pixels wide, the avatar menu lead to MUST be `/UploadXXScores` on a
-mix that keeps letter-grade scores (see CATALOG-002) and `/UploadPhoenixScores` on every other mix.
+The importer the menu and the avatar menu lead to MUST be `/UploadXXScores` on a mix that keeps letter-grade scores
+(see CATALOG-002) and `/UploadPhoenixScores` on every other mix.
 
 #### Scenario: the avatar menu on XX
-- **GIVEN** PlayerThree is signed in and viewing XX on a desktop
+- **GIVEN** PlayerThree is signed in and viewing XX
 - **WHEN** they choose Import Scores in the avatar menu
 - **THEN** `/UploadXXScores` opens
 
 ### Requirement: NAV-025 Menu and the search open one panel, and only one thing is open at a time
-From 960 pixels wide, Menu and the search box MUST open the same panel, as the table says, always with the cursor in an
-empty search box. The mix pill (see CURMIX-002) and the avatar (see NAV-009) MUST each open a menu of their own when
-pressed and close it when pressed again. Opening one of the three MUST close the others, and pointing at one MUST NOT
-open it. What is open MUST close on a press outside it, on following one of its links, and on Escape; with something
-typed in the search box, Escape MUST empty the box first and close the panel only when pressed again.
+Menu and the search box MUST open the same panel, as the table says, always with the cursor in an empty search box. The
+mix pill (see CURMIX-002) and the avatar (see NAV-009) MUST each open a menu of their own when pressed and close it
+when pressed again. Opening one of the three MUST close the others, and pointing at one MUST NOT open it. What is open
+MUST close on a press outside it, on following one of its links, and on Escape; with something typed in the search box,
+Escape MUST empty the box first and close the panel only when pressed again.
 
 | Press | The panel |
 |---|---|
-| Menu | opens, or closes when it is open |
+| Menu, in the app bar or in the bottom nav | opens, or closes when it is open |
 | the search box | opens |
 | Ctrl+K, or Cmd+K | opens, or closes when it is open |
 | `/` | opens; pressed in any text box it types a slash and does nothing else |
@@ -423,11 +351,65 @@ and Tier Lists when it lists a folder, and dim the rest; it MUST NOT move an ent
 - **THEN** PUMBILITY, PUMBILITY Breakdown and PUMBILITY Calculator are lit in the menu, and every other entry is dimmed
 
 ### Requirement: NAV-027 A light runs along the app bar until the next page is there
-From 960 pixels wide, from the press on a link that opens another page of the site until that page is there, a light
-MUST run along the foot of the app bar; a device that asks for less motion MUST get a light that stands still. A link
-that opens a new tab MUST NOT start it.
+From the press on a link that opens another page of the site until that page is there, a light MUST run along the foot
+of the app bar; a device that asks for less motion MUST get a light that stands still. A link that opens a new tab MUST
+NOT start it.
 
 #### Scenario: a slow page
 - **GIVEN** a visitor on a slow connection has the panel open
 - **WHEN** they press Tier Lists
 - **THEN** the panel closes and the light runs along the app bar until `/TierLists` is there
+
+### Requirement: NAV-028 The bottom nav's slots
+Below 960 pixels wide the bottom nav MUST hold the slots the first table gives, in that order, however the screen is
+held, and each MUST do what the second table says.
+
+| Viewer | On a mix with PUMBILITY: Phoenix, Phoenix 2, Rise, Rise Arcade | On XX and every older mix |
+|---|---|---|
+| a signed-in player | Home, Tiers, Weekly, PUMBILITY, Menu | Home, Tiers, Charts, Menu |
+| a visitor who has not signed in | Tiers, Weekly, Charts, Sign in, Menu | Tiers, Charts, Sign in, Menu |
+
+| Slot | Does |
+|---|---|
+| Home | goes to `/` |
+| Tiers | goes to `/TierLists` |
+| Weekly | goes to `/WeeklyCharts` |
+| PUMBILITY | goes to `/Pumbility` |
+| Charts | goes to `/Charts` |
+| Sign in | goes to `/Login` |
+| Menu | opens the sheet (see NAV-029) |
+
+#### Scenario: a signed-in player on Rise
+- **GIVEN** PlayerTwo is signed in and viewing Rise on a phone
+- **WHEN** they look at the bottom nav
+- **THEN** it reads Home, Tiers, Weekly, PUMBILITY, Menu
+
+#### Scenario: a visitor on XX
+- **GIVEN** a visitor on a phone is viewing XX
+- **WHEN** they look at the bottom nav
+- **THEN** it reads Tiers, Charts, Sign in, Menu
+
+### Requirement: NAV-029 Below 960 pixels the panel is one sheet
+Below 960 pixels wide the panel MUST open as a sheet over the page, above the bottom nav, with "Back" and the search
+box at its top and the cursor in the box, so a phone's keyboard comes up. Under them it MUST hold the table's parts, in
+order, and while something is typed what the search finds and nothing else (see SEARCH-015). Every entry of the menu
+MUST be there, one press away, two side by side or three from 700 pixels wide, each with its icon from 360 pixels.
+Scrolling the sheet MUST put the keyboard away, and pressing the search box MUST bring it back. The sheet MUST close as
+NAV-025 says, and on "Back" and the phone's own Back too, which MUST leave the player where they were on the page
+behind it. That page MUST NOT scroll while the sheet is open.
+
+| Order | Part |
+|---|---|
+| 1 | what an empty box shows (see SEARCH-014) |
+| 2 | the menu's groups (see NAV-023), as My Progress, Songs & Charts, Compete, Leaderboards, Calculators, Community |
+
+#### Scenario: from the bottom nav to a page
+- **GIVEN** PlayerOne is on `/Charts` on a phone
+- **WHEN** they press Menu
+- **THEN** the sheet opens with the cursor in its search box and the keyboard up
+- **AND** every page of the menu is further down the same sheet
+
+#### Scenario: typing on a phone
+- **GIVEN** PlayerOne has the sheet open on a phone, with Phoenix 2 in view
+- **WHEN** they type "pumb"
+- **THEN** the sheet holds the answer PUMBILITY and the rows after it, and no menu group

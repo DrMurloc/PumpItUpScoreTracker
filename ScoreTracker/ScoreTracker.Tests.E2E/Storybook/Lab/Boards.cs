@@ -27,6 +27,9 @@ public sealed class Boards : ComponentBase, IDisposable
     [SupplyParameterFromQuery]
     public string? Foot { get; set; }
 
+    [SupplyParameterFromQuery]
+    public int? Slow { get; set; }
+
     private int At => Math.Clamp(Page ?? 1, 1, (All.Count - 1) / PerPage + 1);
 
     private string Address => $"{new Uri(Site.Uri).AbsolutePath}?{(Foot == null ? "" : "foot=1&")}page=";
@@ -45,13 +48,18 @@ public sealed class Boards : ComponentBase, IDisposable
         builder.AddMarkupContent(2, "<p style=\"height:12rem\">Above the board</p>");
         builder.AddContent(3, Draw.Box("div id=world", Draw.Part<Board<SampleEntry>>(("Rows", All.Skip((At - 1) * PerPage).Take(PerPage).ToArray()), ("Columns", Columns), ("Count", All.Count), ("Page", At), ("PageHref", (int page) => $"{Address}{page}"),
             ("You", SampleRanking.Nightjar), ("Gap", "2.35 to #753"), ("Empty", "Nobody"), ("aria-label", "World"), ("Under", (RenderFragment<SampleEntry>)(entry => Draw.Part<FactRows>(("Items", new Fact[] { new("Average score", $"{entry.Average:N0}") })))),
-            ("Find", (string words, CancellationToken _) => Task.FromResult<IReadOnlyList<Found<SampleEntry>>>(All.Where(entry => entry.Player.Name.Contains(words, StringComparison.OrdinalIgnoreCase))
-                .Select(entry => new Found<SampleEntry>(entry, FoundKind.Player, entry.Player.Name)).ToArray())))));
+            ("Find", (Func<string, CancellationToken, Task<IReadOnlyList<Found<SampleEntry>>>>)FindAsync))));
         builder.AddMarkupContent(4, "<p style=\"height:50rem\">Under the board</p>");
         builder.AddContent(5, Draw.Box("ol id=turned", Draw.All(Enumerable.Range((_page - 1) * PerPage + 1, PerPage).Select(place => Draw.Box("li", Draw.Words($"Number {place}"))).ToArray())));
         builder.AddContent(6, Draw.Box("div id=turner", Draw.Part<Pager>(("Page", _page), ("Count", 200), ("PageChanged", EventCallback.Factory.Create<int>(this, page => _page = page)))));
         builder.AddContent(7, Draw.Box("ul id=feed", Draw.All(Enumerable.Range(1, Math.Min(_more, 10)).Select(row => Draw.Box("li", Draw.Html($"<a href=\"#\">Night {row}</a>"))).ToArray())));
         builder.AddContent(8, Draw.Box("div id=more", Draw.Part<Pager>(("LoadMore", true), ("Page", (_more + 3) / 4), ("PerPage", 4), ("Count", 10), ("PageChanged", EventCallback.Factory.Create<int>(this, page => _more = page * 4)))));
+    }
+
+    private async Task<IReadOnlyList<Found<SampleEntry>>> FindAsync(string words, CancellationToken stop)
+    {
+        await Task.Delay(Slow ?? 0, stop);
+        return All.Where(entry => entry.Player.Name.Contains(words, StringComparison.OrdinalIgnoreCase)).Select(entry => new Found<SampleEntry>(entry, FoundKind.Player, entry.Player.Name)).ToArray();
     }
 
     private void Tick()

@@ -1,0 +1,21 @@
+<div class="nm">
+    @if (_said.Before.Length > 0)
+    {
+        <p>@_said.Before</p>
+    }
+    <NumberArt Text="@_said.Number" Counter="@_said.Counter" Skin="@Skin" />
+    <p>@_said.After</p>
+</div>
+
+@code {
+    private AroundANumber _said = null!;
+
+    [Parameter] [EditorRequired] public Sentence Of { get; set; } = null!;
+
+    [Parameter] public string Skin { get; set; } = NumberArt.Gold;
+
+    protected override void OnParametersSet()
+    {
+        _said = AroundANumber.In(Recap.Words.Say(Of.Text, Of.With));
+    }
+}

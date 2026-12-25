@@ -1,0 +1,48 @@
+<li class="@_class" style="--w:@Invariant($"{Of.Share * 100:0.0}")%;--j:@Turn;--k:@Invariant($"{Of.WidthOfItsName:0.00}")">
+    <span class="bar cut-r">
+        @if (Of.Flag != null)
+        {
+            <FlagPaint Of="@Of.Flag" IsAStrip="true" />
+        }
+    </span>
+    <NumberArt Text="@(Of.IsYours ? L.RankOf(Of.Place, Among) : Recap.Words.Count(Of.Place))" Skin="@_skin" Line="_line" Lean="AsMuchAsTheBar" />
+    <b class="nm">@Of.Name</b>
+    <span class="val">
+        @if (_saysWhatIsCounted && Of.Figure.Before.Length > 0)
+        {
+            <small>@Of.Figure.Before</small>
+        }
+        <NumberArt Text="@Of.Figure.Number" Counter="@Of.Figure.Counter" Skin="@_skin" Line="_line" Lean="AsMuchAsTheBar" />
+        @if (_saysWhatIsCounted && Of.Figure.After.Length > 0)
+        {
+            <small>@Of.Figure.After</small>
+        }
+    </span>
+</li>
+
+@code {
+    private const int AsMuchAsTheBar = 12;
+    private const int FirstRows = 5;
+
+    private string _class = string.Empty;
+    private double _line;
+    private bool _saysWhatIsCounted;
+    private string _skin = string.Empty;
+
+    [Parameter] [EditorRequired] public RowOnABoard Of { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public int Turn { get; set; }
+
+    [Parameter] [EditorRequired] public RankedAmong Among { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _saysWhatIsCounted = Of.IsYours || Of.SaysWhatIsCounted;
+        (_skin, _line) = Of.IsYours ? (NumberArt.Gold, 5) : (NumberArt.Ink, 7);
+        _class = string.Join(' ', new[]
+        {
+            "row", Of.IsYours ? "me" : null, Of.IsYours && Turn >= FirstRows ? "out" : null,
+            Of is { HasNoName: true, IsYours: false } ? "blank" : null, Of is { SaysWhatIsCounted: true, IsYours: false } ? "says" : null
+        }.OfType<string>());
+    }
+}

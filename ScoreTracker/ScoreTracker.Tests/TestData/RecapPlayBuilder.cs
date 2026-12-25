@@ -17,6 +17,8 @@ internal sealed class RecapPlayBuilder
     private bool _isWalkOff;
     private bool _isNonLifebarBreak;
     private JudgementCounts? _judgements;
+    private PhoenixLetterGrade? _stoppedForGrade;
+    private PhoenixPlate? _stoppedForPlate;
 
     public RecapPlayBuilder On(Chart chart) { _chart = chart; return this; }
     public RecapPlayBuilder At(DateTimeOffset at) { _at = at; return this; }
@@ -37,12 +39,19 @@ internal sealed class RecapPlayBuilder
 
     public RecapPlayBuilder WalkedOff() { _isWalkOff = true; return CutShort(); }
 
-    public RecapPlayBuilder Stopped() { _isNonLifebarBreak = true; return CutShort(); }
+    public RecapPlayBuilder Stopped(PhoenixLetterGrade? forGrade = null, PhoenixPlate? forPlate = null)
+    {
+        (_isNonLifebarBreak, _stoppedForGrade, _stoppedForPlate) = (true, forGrade, forPlate);
+        return CutShort();
+    }
 
     public RecapPlay Build()
     {
         return new RecapPlay(_chart, _at, _hasADate, _score, _plate, _isBroken, _isStageBroken, _isWalkOff,
-            _isNonLifebarBreak, _judgements);
+            _isNonLifebarBreak, _judgements)
+        {
+            StoppedForGrade = _stoppedForGrade, StoppedForPlate = _stoppedForPlate
+        };
     }
 
     public static implicit operator RecapPlay(RecapPlayBuilder b) => b.Build();

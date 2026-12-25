@@ -17,6 +17,8 @@ internal sealed class ChartsOfTheYear
     private const decimal BracketsOfAWall = .7m;
 
     private readonly IReadOnlyDictionary<Name, IReadOnlyList<Name>> _artists;
+    private readonly IReadOnlyDictionary<Name, Chart> _chartsOfSongs;
+    private readonly IReadOnlyDictionary<Name, IReadOnlyList<Name>> _stepArtists;
 
     public ChartsOfTheYear(Everybody everybody)
     {
@@ -28,6 +30,8 @@ internal sealed class ChartsOfTheYear
                 var oldest = song.Min(chart => chart.OriginalMix.DisplayOrder());
                 return song.Select(chart => (chart.Id, Oldest: oldest));
             }).ToArray();
+        Mixes = new MixesOfSongs(charts);
+        MixesOnRise = new MixesOfSongs(everybody.Charts[MixEnum.Rise].Values.Concat(everybody.Charts[MixEnum.RiseArcade].Values));
         OfNewSongs = ages.Where(chart => chart.Oldest == MixEnum.Phoenix2.DisplayOrder())
             .Select(chart => chart.Id).ToHashSet();
         FromBeforeFiesta = ages.Where(chart => chart.Oldest < MixEnum.Fiesta.DisplayOrder())
@@ -43,6 +47,11 @@ internal sealed class ChartsOfTheYear
             .ToHashSet();
         _artists = charts.Select(chart => chart.Song.Artist).Distinct()
             .ToDictionary(credit => credit, Artists.OfSongs.Credited);
+        _stepArtists = charts.Select(chart => chart.StepArtist).OfType<Name>().Where(credit => credit != Artists.NoCredit)
+            .Distinct().ToDictionary(credit => credit, Artists.OfSteps.Credited);
+        _chartsOfSongs = charts.GroupBy(chart => chart.Song.WithoutItsCut())
+            .ToDictionary(song => song.Key, song => song.OrderBy(chart => chart.Song.Name != song.Key)
+                .ThenBy(chart => chart.Song.Name.ToString(), StringComparer.Ordinal).ThenBy(chart => chart.Id).First());
         Hardmode = everybody.HardmodeCharts;
         OnTheWeeklyBoards = everybody.WeeklyCharts
             .Where(board => board.Week < PlayDay.Of(everybody.Edition.Until)).ToHashSet();
@@ -69,6 +78,10 @@ internal sealed class ChartsOfTheYear
 
     public IReadOnlyList<Chart> ThereByTheEndOfIt { get; }
 
+    public MixesOfSongs Mixes { get; }
+
+    public MixesOfSongs MixesOnRise { get; }
+
     public IReadOnlyList<IReadOnlyList<Chart>> BigSongs { get; }
 
     public IReadOnlyDictionary<Folder, IReadOnlyList<Chart>> Folders { get; }
@@ -92,6 +105,18 @@ internal sealed class ChartsOfTheYear
     public IReadOnlyList<Name> ArtistsOf(Song song)
     {
         return _artists[song.Artist];
+    }
+
+    public IReadOnlyList<Name> StepArtistsOf(Chart chart)
+    {
+        return chart.StepArtist is { } credit && _stepArtists.TryGetValue(credit, out var artists)
+            ? artists
+            : Array.Empty<Name>();
+    }
+
+    public Chart AChartOf(Name songWithoutItsCut)
+    {
+        return _chartsOfSongs[songWithoutItsCut];
     }
 
     private static IEnumerable<Guid> LeastPlayedHalfOf(IEnumerable<Chart> folder,

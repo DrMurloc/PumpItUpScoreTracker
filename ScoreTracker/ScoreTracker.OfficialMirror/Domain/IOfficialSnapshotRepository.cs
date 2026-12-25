@@ -99,6 +99,9 @@ internal interface IOfficialSnapshotRepository
     Task<IReadOnlyList<(int SnapshotId, Guid ChartId, int Place)>> GetPopularityHistory(MixEnum mix,
         int snapshots, CancellationToken ct);
 
+    Task<IReadOnlyList<AccountOnBoard>> GetAccountsOnChartBoards(MixEnum mix, DateTimeOffset until, PlacementScope scope,
+        CancellationToken ct);
+
     Task<IReadOnlyDictionary<Guid, double>> GetAveragePopularity(MixEnum mix, CancellationToken ct);
 
     Task<IReadOnlyList<(int SnapshotId, DateTimeOffset CompletedAt, decimal MinScore, int Count)>>

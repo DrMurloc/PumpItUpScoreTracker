@@ -13,6 +13,7 @@
 @using ScoreTracker.Web.Services.Contracts
 @using ScoreTracker.Web.Services.Theming
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
+@implements IDisposable
 @if (_title != null)
 {
     <PageTitle>@_title</PageTitle>
@@ -1025,6 +1026,7 @@ else
         _title = $"{ChartListText.Title(L, _mix)} | PIU Scores";
         _mixVersions = await Mediator.Send(new GetMixVersionsQuery(_mix)) ?? Array.Empty<MixVersionRecord>();
         ParseQuery();
+        NavManager.LocationChanged += OnLocationChanged;
         if (CurrentUser.IsLoggedIn)
         {
             var saves = (await Mediator.Send(new GetSavedChartsQuery())).ToArray();
@@ -1042,6 +1044,23 @@ else
 
         await LoadPage();
         _opened = true;
+    }
+
+    private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        if (!new Uri(e.Location).AbsolutePath.TrimEnd('/').Equals("/Charts", StringComparison.OrdinalIgnoreCase)) return;
+
+        ParseQuery();
+        ShowFiltersCarryingValues();
+        var loading = LoadPage();
+        StateHasChanged();
+        await loading;
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        NavManager.LocationChanged -= OnLocationChanged;
     }
 
     private async Task SetDensity(UiDensity density)
@@ -1116,10 +1135,15 @@ else
         };
     }
 
+    private int _latestSearch;
+
     private async Task LoadPage()
     {
+        var search = ++_latestSearch;
         _isLoading = true;
         var page = await Mediator.Send(BuildQuery());
+        if (search != _latestSearch) return;
+
         _results = page.Results;
         _totalCount = page.TotalCount;
         _facetCounts = page.FacetCounts;
@@ -1127,6 +1151,8 @@ else
         {
             _pageNumber = Math.Max(1, PageCount);
             page = await Mediator.Send(BuildQuery());
+            if (search != _latestSearch) return;
+
             _results = page.Results;
             _totalCount = page.TotalCount;
             _facetCounts = page.FacetCounts;

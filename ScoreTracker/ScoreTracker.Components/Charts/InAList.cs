@@ -8,9 +8,13 @@ internal sealed record InAList
 
     public bool HasMarks { get; init; }
 
+    public int? Twin { get; init; }
+
     public RenderFragment? Corner { get; init; }
 
     public IReadOnlyList<RenderFragment> Facts { get; init; } = [];
 
     public RenderFragment? Note { get; init; }
+
+    public RenderFragment? Value { get; init; }
 }

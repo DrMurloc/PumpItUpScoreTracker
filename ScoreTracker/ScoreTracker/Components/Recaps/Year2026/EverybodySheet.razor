@@ -1,0 +1,105 @@
+<RecapSheet Name="@Sheet" Key="Key">
+    <div class="top">
+        @if (Flag != null)
+        {
+            <FlagPaint Of="@Flag" />
+        }
+        <h2 id="t-@RecapSheet.AddressOf(Sheet, Key)" data-fit="2">
+            @if (IsGiven && Recap.Words.NamesGoWithoutTheTitleFace)
+            {
+                <span class="na">@Title</span>
+            }
+            else
+            {
+                @Title
+            }
+        </h2>
+        <p class="many cut"><Say Text="@Line.Text" With="Line.With" /></p>
+    </div>
+    <div class="all">
+        @for (var i = 0; i < _groups.Count; i++)
+        {
+            var (type, players, seen) = _groups[i];
+            var isYours = type == _own;
+            <section class="@ClassOf(isYours, seen.Count == 0)" style="--i:@i">
+                <h3>
+                    @if (type is { } sign)
+                    {
+                        <Emblem Of="SignArt.Types[sign]" Skin="@(isYours ? SignSkin.Gold : SignSkin.Ink)" />
+                    }
+                    @{ var many = L.HowMany(type, players); }
+                    <Say Text="@many.Text" With="many.With" Plainly="true" />
+                </h3>
+                @if (seen.Count > 0)
+                {
+                    <ul>
+                        @foreach (var person in seen)
+                        {
+                            @if (person == Recap.Player)
+                            {
+                                <li class="me"><span><Face Of="person" /><b><Say Text="@L["You"]" /></b></span></li>
+                            }
+                            else
+                            {
+                                <li><PersonDoor Of="person"><Face Of="person" /><b style="--r:@Invariant($"{LongestWordOf(person):0.00}")"><PersonName Of="person" /></b></PersonDoor></li>
+                            }
+                        }
+                        @if (players > seen.Count)
+                        {
+                            <li class="rest"><span><i></i><Say Text="@L["and {0} more"]" With="[players - seen.Count]" Plainly="true" /></span></li>
+                        }
+                    </ul>
+                }
+            </section>
+        }
+    </div>
+</RecapSheet>
+
+@code {
+    public const string Sheet = "sh-crew";
+    public const string InTheCommunity = "community";
+    public const string UnderTheFlag = "flag";
+
+    private IReadOnlyList<(PlayerType2026? Type, int Players, IReadOnlyList<RecapPerson> Seen)> _groups =
+        Array.Empty<(PlayerType2026?, int, IReadOnlyList<RecapPerson>)>();
+
+    private PlayerType2026? _own;
+
+    [Parameter] [EditorRequired] public string Key { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<Somebody> Everybody { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string Title { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public Sentence Line { get; set; } = null!;
+
+    [Parameter] public bool IsGiven { get; set; }
+
+    [Parameter] public string? Flag { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _own = Recap.Deck.Type?.Type;
+        _groups = Everybody.Prepend(new Somebody(Recap.Player.Id, _own)).GroupBy(one => one.Type)
+            .Select(group => (Type: group.Key, Players: group.Count(),
+                Seen: (IReadOnlyList<RecapPerson>)group.Select(one => Recap.PersonOf(one.Id)).OfType<RecapPerson>().ToArray()))
+            .OrderBy(group => group.Seen.Count == 0).ThenBy(group => group.Type == null).ThenByDescending(group => group.Players)
+            .ToArray();
+    }
+
+    private static string? ClassOf(bool isYours, bool isOnlyCounted)
+    {
+        return (isYours, isOnlyCounted) switch
+        {
+            (true, true) => "mine bare",
+            (true, false) => "mine",
+            (false, true) => "bare",
+            _ => null
+        };
+    }
+
+    private static double LongestWordOf(RecapPerson person)
+    {
+        return person.Name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Max(TextFace.WidthOf);
+    }
+}

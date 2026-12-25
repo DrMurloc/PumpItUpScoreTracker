@@ -31,7 +31,7 @@ The contract is what we agreed: the ask, the acceptance criteria, the locked dec
 - **Confusing** counts only when the page says something false or someone can't finish what we agreed.
 - **A security hole, lost data or a change we can't undo** counts before anyone hits it.
 - **If the contract itself is wrong,** ask once, fix the contract, then build. During a run, the question goes on the wrap-up ticket instead.
-- **Done** means each criterion is proven on data like production's.
+- **Use real data** to confirm a suspected bug or a complex change. Most questions about it are settled in scoping.
 
 ## The run
 
@@ -58,7 +58,7 @@ When the last ticket is built, the final review reads everything built in the ep
 
 One builder makes every fix on the last ticket's pull request, and brings the specs back in line where they drifted ([builder.md](builder.md), "For the wrap-up"). CI runs the test suites whole on that pull request, and it isn't ready before they're green. **A fix that would add a feature or change the architecture waits for the owner:** it moves to heading 2, and if it's a security hole, the feature can't go Live before it's answered. The security reviewer checks its findings are closed.
 
-**The report** opens with a numbered list of what the owner has to do: the pull requests, in the order to merge them, then what to run after the deploy. After that: what to try in production, once as the owner and once signed out, where nothing may look new; the calls the run made that a player would notice; how many lines were dropped; and any bug it came across that players already hit today. The questions come last, numbered, each with a recommendation. No ideas.
+**The report** opens with a numbered list of what the owner has to do: the pull requests, in the order to merge them, then what to run after the deploy. After that: what to try in production, once as the owner and once signed out, where nothing may look new; the calls the run made that a player would notice; how many lines were dropped; and any bug it came across that players already hit today. Those bugs stay on the wrap-up: nobody builds one, or offers to, unless the owner picks it. The questions come last, numbered, each with a recommendation. No ideas.
 
 ## Going live
 

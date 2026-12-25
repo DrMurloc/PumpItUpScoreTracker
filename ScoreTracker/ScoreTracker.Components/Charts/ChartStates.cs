@@ -48,6 +48,7 @@ internal static class ChartStates
     public static IEnumerable<ChartState> News(this ChartItem item)
     {
         var said = item.List?.Said ?? [];
-        return item.IsTheirs ? [] : item.Yours.Where(state => state != ChartState.None && !said.Contains(state) && !(state == ChartState.Passed && said.Contains(ChartState.Top50))).Order();
+        var isTheRestSaid = said.Any(state => state != ChartState.ToDo);
+        return item.IsTheirs ? [] : item.Yours.Where(state => state != ChartState.None && !said.Contains(state) && (state == ChartState.ToDo || !isTheRestSaid)).Order();
     }
 }

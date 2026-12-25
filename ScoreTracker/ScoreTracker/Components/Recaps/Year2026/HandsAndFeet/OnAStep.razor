@@ -1,0 +1,22 @@
+@if (_wide > FitsAnyStep)
+{
+    <TallNumber Text="@_text" Tall="@Math.Min(150, (int)Math.Round(_wide * .74, MidpointRounding.AwayFromZero))" Skin="@Skin" Class="slim" />
+}
+<NumberArt Text="@_text" Skin="@Skin" />
+
+@code {
+    private const int FitsAnyStep = 150;
+
+    private string _text = string.Empty;
+    private int _wide;
+
+    [Parameter] [EditorRequired] public int Count { get; set; }
+
+    [Parameter] [EditorRequired] public string Skin { get; set; } = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        _text = Recap.Words.Count(Count);
+        _wide = _text.Sum(letter => (MachineDigits.Of(letter)?.Width ?? 12) + 8);
+    }
+}

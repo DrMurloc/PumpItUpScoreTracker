@@ -54,6 +54,21 @@ public sealed class RecapCardTests : RecapTestBase
         Assert.Equal("PLAYERONE", Words(card.QuerySelector(".who b")!));
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, "Log In S20, 971,204.")]
+    [InlineData(MixEnum.Phoenix, "Log In S21, 971,204.")]
+    [InlineData(MixEnum.Rise, null)]
+    [Trait("Verifies", "Y26-007")]
+    public void AChartHasTheLevelOfTheMixItWasPassedOnAndIsNeverReadFromAnother(MixEnum mix, string? says)
+    {
+        var card = Draw(Seen(SeenBy(DeckOf() with
+        {
+            Year = AYear(Comeback), Card = new CardSlide([new PlainProof.HardestPass(LogIn.Id, 971_204) { Mix = mix }])
+        }, true), LogIn, LogIn with { Mix = MixEnum.Phoenix, Level = 21 })).Find(".card");
+
+        Assert.Equal(says, card.QuerySelector(".pf li .p") is { } line ? Words(line) : null);
+    }
+
     [Fact]
     [Trait("Verifies", "Y26-007")]
     public void AWildCardsCardLeadsWithTheKindOfYearAndDoesNotSayWildCard()

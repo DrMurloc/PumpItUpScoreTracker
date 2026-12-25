@@ -29,6 +29,11 @@ internal static class ScoresAndPlates
 
     public static Deed? AlmostPerfectAgainAndAgain(PlayersYear year)
     {
+        return AlmostPerfectCharts(year).FirstOrDefault();
+    }
+
+    public static IEnumerable<Deed> AlmostPerfectCharts(PlayersYear year)
+    {
         return year.Phoenix2.Plays.GroupBy(play => play.Chart.Id)
             .Where(plays => plays.Count() >= PlaysOfAnyDayNow)
             .Select(plays => (Plays: plays.Count(), Best: year.Phoenix2.PassedCharts.GetValueOrDefault(plays.Key)))
@@ -40,8 +45,7 @@ internal static class ScoresAndPlates
             .Select(chart => new Deed
             {
                 Chart = chart.Best.Chart, Number = chart.Plays, Score = chart.Best.BestScore
-            })
-            .FirstOrDefault();
+            });
     }
 
     public static Deed? TheSameBackward(PlayersYear year)

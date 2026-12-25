@@ -25,6 +25,10 @@
 
     [Parameter] public bool Plainly { get; set; }
 
+    [Parameter] public bool BreaksWhereMarked { get; set; }
+
+    [Parameter] public RenderFragment<string>? Label { get; set; }
+
     protected override void OnParametersSet()
     {
         _said.Clear();
@@ -42,30 +46,55 @@
         {
             if (stretch.IsGold)
             {
-                <em>@Stretch(stretch, said.ValuesBefore)</em>
+                <em>@Written(stretch.Pieces, said.ValuesBefore)</em>
             }
             else
             {
-                @Stretch(stretch, said.ValuesBefore)
+                @Written(stretch.Pieces, said.ValuesBefore)
             }
         }
     };
 
-    private RenderFragment Stretch(SaidStretch stretch, int valuesBefore) => __builder =>
+    private RenderFragment Written(IEnumerable<SaidPiece> pieces, int valuesBefore) => __builder =>
     {
-        foreach (var piece in stretch.Pieces)
+        foreach (var piece in pieces)
         {
-            if (piece.Kind == null || Plainly)
+            if (piece.Kind == SaidPiece.StaysTogether)
+            {
+                <bdi class="ho">@Written(piece.Parts, 0)</bdi>
+            }
+            else if (piece.Kind == SaidPiece.LineBreak)
             {
                 @piece.Text
+                if (BreaksWhereMarked)
+                {
+                    <br />
+                }
+            }
+            else if (piece.Kind == null || Plainly)
+            {
+                @piece.Whole
             }
             else if (piece.Kind == SaidValue.DrawnBig)
             {
                 <NumberArt Text="@piece.Text" Counter="@piece.Counter" />
             }
+            else if (piece.Kind == SaidValue.Label && Label != null)
+            {
+                @Label(piece.Text)
+            }
             else
             {
-                <b class="v p@(piece.Place + valuesBefore) v-@(piece.Kind)">@piece.Text</b>
+                <b class="v @(piece.Place is { } place ? $"p{place + valuesBefore} " : null)v-@(piece.Kind)">
+                    @if (piece.Parts.Count > 0)
+                    {
+                        @Written(piece.Parts, 0)
+                    }
+                    else
+                    {
+                        @piece.Text
+                    }
+                </b>
             }
         }
     };

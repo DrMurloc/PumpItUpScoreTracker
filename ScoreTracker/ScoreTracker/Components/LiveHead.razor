@@ -1,0 +1,8 @@
+@namespace ScoreTracker.Web.Components
+
+<HeadOutlet />
+<PageTitle>@Title</PageTitle>
+
+@code {
+    [Parameter] [EditorRequired] public string Title { get; set; } = string.Empty;
+}

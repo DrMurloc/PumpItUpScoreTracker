@@ -15,13 +15,10 @@ internal sealed class FinishedTogether
                 .DistinctBy(finish => (finish.Person, finish.At / TimeSpan.TicksPerSecond)).ToArray());
     }
 
-    public IReadOnlyDictionary<Guid, int> SongsWithEachOther(Guid person, IEnumerable<RecapPlay> datedPlays)
+    public ILookup<Guid, RecapPlay> SongsWithEachOther(Guid person, IEnumerable<RecapPlay> datedPlays)
     {
-        var songs = new Dictionary<Guid, int>();
-        foreach (var other in datedPlays.SelectMany(play =>
-                     OthersAtTheSameMoment(person, play).Select(other => other.Person).Distinct()))
-            songs[other] = songs.GetValueOrDefault(other) + 1;
-        return songs;
+        return datedPlays.SelectMany(play => OthersAtTheSameMoment(person, play).Select(other => other.Person).Distinct()
+            .Select(other => (Other: other, Play: play))).ToLookup(song => song.Other, song => song.Play);
     }
 
     public IEnumerable<Finish> OthersAtTheSameMoment(Guid person, RecapPlay play)

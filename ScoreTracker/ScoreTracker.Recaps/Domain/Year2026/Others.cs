@@ -7,7 +7,7 @@ namespace ScoreTracker.Recaps.Domain.Year2026;
 internal sealed class Others
 {
     private readonly IReadOnlyList<(Guid Person, IReadOnlySet<Badge2026> Badges)> _badges;
-    private readonly ILookup<Guid, IReadOnlyList<Member>> _communities;
+    private readonly ILookup<Guid, (Guid Id, IReadOnlyList<Member> Members)> _communities;
     private readonly ILookup<Name, Member> _flags;
     private readonly ILookup<Name, Guid> _titles;
     private readonly IReadOnlySet<Guid> _titled;
@@ -33,20 +33,21 @@ internal sealed class Others
             .ToLookup(held => held.Title, held => held.Id);
         _titled = onPhoenix2.Where(player => player.Titles.Count > 0).Select(player => player.Id).ToHashSet();
 
-        var members = players.ToDictionary(player => player.Id, player => new Member(player));
+        Members = players.ToDictionary(player => player.Id, player => new Member(player));
         _flags = players.Where(player => player.Country != null)
-            .ToLookup(player => player.Country!.Value, player => members[player.Id]);
+            .ToLookup(player => player.Country!.Value, player => Members[player.Id]);
         _communities = everybody.Communities
-            .Select(community => (community.Members, OnPhoenix2: (IReadOnlyList<Member>)community.Members
-                .Where(members.ContainsKey).Select(member => members[member]).Where(member => member.PlaysPhoenix2)
-                .ToArray()))
-            .SelectMany(community => community.Members.Select(member => (Member: member, community.OnPhoenix2)))
-            .ToLookup(community => community.Member, community => community.OnPhoenix2);
+            .Select(community => (community.Members, Counted: (community.Id, (IReadOnlyList<Member>)community.Members
+                .Where(Members.ContainsKey).Select(member => Members[member]).ToArray())))
+            .SelectMany(community => community.Members.Select(member => (Member: member, community.Counted)))
+            .ToLookup(community => community.Member, community => community.Counted);
     }
 
     public Crowd Crowd { get; }
 
     public DateOnly Today { get; }
+
+    public IReadOnlyDictionary<Guid, Member> Members { get; }
 
     public FirstTries FirstTries { get; }
 
@@ -63,8 +64,14 @@ internal sealed class Others
 
     public IEnumerable<IReadOnlyList<Member>> CommunitiesOf(PlayersYear year)
     {
-        return _communities[year.Player.Id]
-            .Select(community => community.Where(member => member.Id != year.Person).ToArray());
+        return EverybodyInTheCommunitiesOf(year)
+            .Select(community => community.Others.Where(member => member.PlaysPhoenix2).ToArray());
+    }
+
+    public IEnumerable<(Guid Id, IReadOnlyList<Member> Others)> EverybodyInTheCommunitiesOf(PlayersYear year)
+    {
+        return _communities[year.Player.Id].Select(community => (community.Id,
+            (IReadOnlyList<Member>)community.Members.Where(member => member.Id != year.Person).ToArray()));
     }
 
     public int Holding(Name title, Guid leavingOut)

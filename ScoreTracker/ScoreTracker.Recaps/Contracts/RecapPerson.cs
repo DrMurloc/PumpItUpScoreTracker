@@ -5,9 +5,12 @@ namespace ScoreTracker.Recaps.Contracts;
 
 public sealed partial record RecapPerson(Guid Id, string Name, Uri? Picture)
 {
+    public string? Country { get; init; }
+
     public static RecapPerson Of(User user)
     {
-        return new RecapPerson(user.Id, Tag().Replace(user.Name, string.Empty), user.ProfileImage);
+        return new RecapPerson(user.Id, Tag().Replace(user.Name, string.Empty), user.ProfileImage)
+            { Country = user.Country?.ToString() };
     }
 
     [GeneratedRegex(@"(?<=\S)\s*#\d{4}$", RegexOptions.None, 1_000)]

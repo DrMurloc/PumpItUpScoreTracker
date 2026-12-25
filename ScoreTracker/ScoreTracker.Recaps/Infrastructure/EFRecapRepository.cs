@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Recaps.Contracts;
@@ -11,6 +12,7 @@ internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext>
     public async Task Save(string edition, DateTimeOffset workedOutAt, IReadOnlyCollection<Recap> recaps,
         CancellationToken cancellationToken)
     {
+        var started = Stopwatch.GetTimestamp();
         var players = recaps.Select(r => r.UserId).ToArray();
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
         var kept = await database.Set<RecapEntity>()
@@ -32,6 +34,7 @@ internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext>
         }
 
         await database.SaveChangesAsync(cancellationToken);
+        await SmallPieces.RestSince(started, cancellationToken);
     }
 
     public async Task DeleteAllBut(string edition, DateTimeOffset workedOutAt, IReadOnlySet<Guid> players,
@@ -74,11 +77,28 @@ internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext>
             .ExecuteDeleteAsync(cancellationToken);
     }
 
-    public async Task<KeptDeck?> GetDeck(string edition, Guid userId, CancellationToken cancellationToken)
+    public async Task<KeptRecap?> Get(string edition, Guid userId, CancellationToken cancellationToken)
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
-        var kept = await database.Set<RecapEntity>().Where(r => r.Edition == edition && r.UserId == userId)
-            .Select(r => new { r.Deck, r.WorkedOutAt }).FirstOrDefaultAsync(cancellationToken);
-        return kept == null ? null : new KeptDeck(RecapJson.Read<RecapDeck>(kept.Deck)!, kept.WorkedOutAt);
+        var kept = await (from recap in database.Set<RecapEntity>()
+            where recap.Edition == edition && recap.UserId == userId
+            from shared in database.Set<RecapEditionEntity>().Where(e => e.Edition == recap.Edition).DefaultIfEmpty()
+            select new { recap.Summary, recap.Deck, recap.WorkedOutAt, Shared = shared == null ? null : shared.Shared })
+            .FirstOrDefaultAsync(cancellationToken);
+        return kept == null
+            ? null
+            : new KeptRecap(RecapJson.Read<RecapSummary>(kept.Summary)!, RecapJson.Read<RecapDeck>(kept.Deck)!,
+                kept.Shared == null ? new RecapShared(0) : RecapJson.Read<RecapShared>(kept.Shared)!, kept.WorkedOutAt);
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, RecapSummary>> GetSummaries(string edition,
+        IReadOnlyCollection<Guid>? players, CancellationToken cancellationToken)
+    {
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        var kept = database.Set<RecapEntity>().Where(r => r.Edition == edition);
+        var summaries = await (players == null ? kept : kept.Where(r => players.Contains(r.UserId)))
+            .Select(r => new { r.UserId, r.Summary }).ToArrayAsync(cancellationToken);
+        return summaries.Select(r => (r.UserId, Summary: RecapJson.ReadWhereItStillCan<RecapSummary>(r.Summary)))
+            .Where(r => r.Summary != null).ToDictionary(r => r.UserId, r => r.Summary!);
     }
 }

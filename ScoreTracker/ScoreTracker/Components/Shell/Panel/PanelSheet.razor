@@ -1,0 +1,27 @@
+@namespace ScoreTracker.Web.Components
+
+<div class="piu-page sh-sheet" id="@Id" popover="manual" role="dialog" aria-label="@L["Menu"]" data-panel="sheet" data-mix="@Palettes.SlugFor(Model.Shell.ThemeMix)">
+    <div class="sh-top">
+        <IconButton Icon="IconName.Back" Label="@L["Back"]" ShowsName="false" popovertarget="@Id" data-panel="back" />
+        <PanelBox AnswersId="@AnswersId" HasTheCursorFirst="true" />
+    </div>
+    <div class="sh-scroll" data-panel="scroll">
+        <PanelAnswers Model="Model" Id="@AnswersId" />
+        <nav class="sh-menu" aria-label="@L["Menu"]" data-panel="pages">
+            <PanelGroup Title="@L["My Progress"]" Entries="Model.Menu[DestinationGroup.MyProgress]" HasIcons="true" />
+            <PanelGroup Title="@L["Songs & Charts"]" Entries="Model.Menu[DestinationGroup.SongsAndCharts]" HasIcons="true" />
+            <PanelGroup Title="@L["Compete"]" Entries="Model.Menu[DestinationGroup.Compete]" HasIcons="true" />
+            <PanelGroup Title="@L["Leaderboards"]" Entries="Model.Menu[DestinationGroup.Leaderboards]" InParts="true" HasIcons="true" />
+            <PanelGroup Title="@L["Calculators"]" Entries="Model.Menu[DestinationGroup.Calculators]" HasIcons="true" />
+            <PanelGroup Title="@L["Menu: Community"]" Entries="Model.Menu[DestinationGroup.Community].Concat(Model.Menu[DestinationGroup.About])" HasIcons="true" />
+        </nav>
+    </div>
+</div>
+
+@code {
+    public const string Id = "shell-sheet";
+
+    private const string AnswersId = "shell-sheet-answers";
+
+    [Parameter] [EditorRequired] public PanelModel Model { get; set; } = null!;
+}

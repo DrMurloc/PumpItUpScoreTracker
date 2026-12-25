@@ -1,0 +1,75 @@
+<svg class="tp" viewBox="0 0 @Seen.Width @Seen.Height" aria-hidden="true">
+    @Fill([Ground(9)], "tile")
+    @Fill([Ground(4)], "pit")
+    @Fill(Dark.Select(key => key.Front), "well")
+    @Fill(Dark.Select(key => key.Top), "rail")
+    @Fill(Arrows.Select(key => key.Front), "acid-lo")
+    @Fill(Arrows.Select(key => key.Top), "acid")
+    @Fill(Middles.Select(key => key.Front), "gold-deep")
+    @Fill(Middles.Select(key => key.Top), "gold")
+    <g class="f">@Fill(Arrows.Concat(Middles).Select(key => key.Top), "acid-pale")</g>
+</svg>
+
+@code {
+    private const int Raised = 11;
+    private const int KeysInARow = 9;
+    private const int KeysInABlock = 3;
+    private const int Rows = 3;
+    private const double Across = 292 / 9.6;
+    private const int Down = 73;
+    private const double BetweenBlocks = .3;
+
+    private static readonly Lens Seen = Lens.OnAStep;
+
+    private static readonly IReadOnlyList<Key> All = Enumerable.Range(0, Rows).SelectMany(row => Enumerable
+        .Range(0, KeysInARow).Select(column => Key.At(column + column / KeysInABlock * BetweenBlocks, row, 1, Lit(column, row)))).ToArray();
+
+    private static readonly IReadOnlyList<Key> Dark = new[] { (0, 2.1), (2.2, 5.2), (7.5, 2.1) }
+        .Select(key => Key.At(key.Item1, Rows, key.Item2, Light.None)).Concat(All.Where(key => key.Light == Light.None)).ToArray();
+
+    private static readonly IReadOnlyList<Key> Arrows = All.Where(key => key.Light == Light.Arrow).ToArray();
+    private static readonly IReadOnlyList<Key> Middles = All.Where(key => key.Light == Light.Middle).ToArray();
+
+    private static Light Lit(int column, int row)
+    {
+        var isInTheMiddleBlock = column / KeysInABlock == 1;
+        if (isInTheMiddleBlock || column % KeysInABlock == 1 != (row == 1)) return Light.None;
+
+        return row == 1 ? Light.Middle : Light.Arrow;
+    }
+
+    private static Spot[] Ground(int beyond)
+    {
+        return [new(-beyond, -beyond), new(300 + beyond, -beyond), new(300 + beyond, 300 + beyond), new(-beyond, 300 + beyond)];
+    }
+
+    private static RenderFragment Fill(IEnumerable<IReadOnlyList<Spot>> shapes, string color)
+    {
+        return @<path fill="var(--@color)" d="@string.Concat(shapes.Select(Outline))" />;
+    }
+
+    private static string Outline(IReadOnlyList<Spot> shape)
+    {
+        return $"M{string.Join('L', shape.Select(Seen.See).Select(spot => Invariant($"{spot.X:0.#} {spot.Y:0.#}")))}Z";
+    }
+
+    private enum Light
+    {
+        None,
+        Arrow,
+        Middle
+    }
+
+    private sealed record Key(IReadOnlyList<Spot> Top, IReadOnlyList<Spot> Front, Light Light)
+    {
+        public static Key At(double column, int row, double wide, Light light)
+        {
+            var left = 4 + column * Across + .8;
+            var right = left + wide * Across - 1.6;
+            var top = 4 + row * Down;
+            return new Key(
+                [new(left + 1.6, top + 3, Raised), new(right - 1.6, top + 3, Raised), new(right - 1.6, top + 65, Raised), new(left + 1.6, top + 65, Raised)],
+                [new(left, top + 70), new(right, top + 70), new(right - 1.6, top + 65, Raised), new(left + 1.6, top + 65, Raised)], light);
+        }
+    }
+}

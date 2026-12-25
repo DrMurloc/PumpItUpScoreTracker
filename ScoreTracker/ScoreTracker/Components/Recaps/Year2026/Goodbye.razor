@@ -45,7 +45,7 @@
 
     protected override void OnParametersSet()
     {
-        _lastChart = Slide.LastSong is { } last ? Recap.ChartOf(last.ChartId) : null;
+        _lastChart = Slide.LastSong is { } last ? Recap.ChartOn(MixEnum.Phoenix2, last.ChartId) : null;
     }
 
     private static int HowFarGone(int column, int row)

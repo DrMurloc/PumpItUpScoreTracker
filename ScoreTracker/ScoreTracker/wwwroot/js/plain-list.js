@@ -16,7 +16,7 @@
     }
 
     function topOfTheScreen() {
-        var bar = document.querySelector('.shell-appbar').getBoundingClientRect().bottom;
+        var bar = document.querySelector('.shell-appbar, [data-panel=bar]').getBoundingClientRect().bottom;
         var row = Array.from(list.querySelectorAll('li')).find(li => li.getBoundingClientRect().top >= bar);
         return row && { href: row.querySelector('a').getAttribute('href'), top: row.getBoundingClientRect().top };
     }

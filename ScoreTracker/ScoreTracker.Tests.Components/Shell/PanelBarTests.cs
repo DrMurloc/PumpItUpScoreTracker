@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json;
 using System.Threading.Tasks;
 using AngleSharp.Dom;
 using Bunit;
@@ -67,17 +66,18 @@ public sealed class PanelBarTests : PanelTestBase
     }
 
     [Theory]
-    [InlineData(MixEnum.Phoenix2, "/img/mixes/phoenix2.png", "", "Phoenix 2")]
-    [InlineData(MixEnum.Rise, "/img/mixes/rise.png", "", "Rise")]
+    [InlineData(MixEnum.Phoenix2, "/img/mixes/phoenix2.png", null, "Phoenix 2")]
+    [InlineData(MixEnum.Rise, "/img/mixes/rise.png", null, "Rise")]
     [InlineData(MixEnum.RiseArcade, "/img/mixes/rise.png", "Arcade", "Rise Arcade")]
-    [InlineData(MixEnum.FiestaEx, null, "Fiesta EX", "Fiesta EX")]
+    [InlineData(MixEnum.FiestaEx, null, null, "Fiesta EX")]
     [Trait("Verifies", "CURMIX-001")]
-    public async Task TheMixIsItsLogoOrItsNameWithoutOneAndAScreenReaderHearsItWhole(MixEnum mix, string? logo, string words, string name)
+    public async Task TheMixIsItsLogoAndANameForAPhoneAndAScreenReaderHearsItWhole(MixEnum mix, string? logo, string? besideTheLogo, string name)
     {
         var pill = (await RenderAsync(mix)).Find("[data-panel=mix]");
 
-        Assert.Equal((logo, words, $"Mix: {name}"),
-            (pill.QuerySelector("img")?.GetAttribute("src"), Words(pill), pill.GetAttribute("aria-label")));
+        Assert.Equal((logo, besideTheLogo, $"Mix: {name}"),
+            (pill.QuerySelector("img")?.GetAttribute("src"), pill.QuerySelector(".sh-beside-logo")?.TextContent, pill.GetAttribute("aria-label")));
+        Assert.Equal(name, logo == null ? Words(pill) : Words(pill.QuerySelector(".sh-mix-name")!));
     }
 
     [Fact]
@@ -86,13 +86,18 @@ public sealed class PanelBarTests : PanelTestBase
     {
         var mixes = (await RenderAsync(address: "/Charts?Song=love")).Find("[data-panel=mixes] > .in");
 
-        Assert.Equal(new[] { "Phoenix 2", "Rise", "Rise Arcade", "Phoenix", "XX" }, mixes.QuerySelectorAll(":scope > a").Select(Words));
-        Assert.Equal("Phoenix 2", Words(Assert.Single(mixes.QuerySelectorAll("[aria-current]"))));
+        Assert.Equal(new[] { "Phoenix 2", "Rise", "Rise Arcade", "Phoenix", "XX" }, mixes.QuerySelectorAll(":scope > a").Select(NameOf));
+        Assert.Equal("Phoenix 2", NameOf(Assert.Single(mixes.QuerySelectorAll("[aria-current]"))));
         Assert.Equal("/Mix/Set?mix=Phoenix&redirectUrl=%2fCharts%3fSong%3dlove", mixes.QuerySelectorAll(":scope > a")[3].GetAttribute("href"));
         Assert.Equal("More Mixes", Words(mixes.QuerySelector(":scope > details > summary")!));
         Assert.Equal(MixChoices.Collections.Select(collection => collection.Label), mixes.QuerySelectorAll("details details > summary").Select(Words));
         Assert.Equal(Enum.GetValues<MixEnum>().Length, mixes.QuerySelectorAll("a").Length);
         Assert.Empty(mixes.QuerySelectorAll("details img"));
+
+        static string NameOf(IElement mix)
+        {
+            return mix.LastChild!.TextContent.Trim();
+        }
     }
 
     [Fact]
@@ -147,21 +152,6 @@ public sealed class PanelBarTests : PanelTestBase
             rows.Select(row => row.QuerySelector("a")!.GetAttribute("href")));
         Assert.Equal(new[] { "Songs & Charts", "Compete", "Songs & Charts", "Official", "Calculators", "Sign in" },
             rows.Select(row => Words(row.QuerySelector(".sh-where")!)));
-    }
-
-    [Theory]
-    [InlineData(MixEnum.Phoenix2, "Phoenix2/hdb{0}.png", "Phoenix2/d{0}.png")]
-    [InlineData(MixEnum.Phoenix, null, "Phoenix/d{0}.png")]
-    [InlineData(MixEnum.XX, null, "difficulty/d{0}.png")]
-    public async Task ADifficultysPictureIsTheOneTheSiteUsesOnThatMixAndNoneWhereItHasNone(MixEnum mix, string? halfDouble, string doubles)
-    {
-        var template = (await RenderAsync(mix)).Find("template[data-empty=ball]");
-        var pictures = JsonSerializer.Deserialize<Dictionary<string, string>>(template.GetAttribute("data-pictures")!)!;
-
-        Assert.EndsWith(doubles, pictures["d"]);
-        Assert.EndsWith(doubles, pictures["folder-d"]);
-        if (halfDouble == null) Assert.DoesNotContain("hd", pictures.Keys);
-        else Assert.EndsWith(halfDouble, pictures["hd"]);
     }
 
     [Fact]

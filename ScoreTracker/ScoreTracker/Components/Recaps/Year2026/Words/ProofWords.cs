@@ -16,6 +16,7 @@ public static class ProofWords
         return proof switch
         {
             BadgeProof.CantItsThursday when !recap.IsYours => null,
+            BadgeProof.IsItMondayYet weeks when !weeks.TellsItsWeeks() => null,
             BadgeProof.PumpMashter p =>
                 One(L["On hard first passes: {0} times the usual Bads, {1} times the usual Misses."],
                     p.TimesTheBads, p.TimesTheMisses),
@@ -50,7 +51,7 @@ public static class ProofWords
                     Time(L, recap, p.UsualMinutes), Time(L, recap, p.LongestMinutes)),
             BadgeProof.StretchFirst p => One(L["The first song sits {0} levels below the rest."], p.LevelsBelow),
             BadgeProof.TheNationalAnthem p =>
-                On(recap, p.ChartOfTheSongId, song => One(L["{0} opened {1} of {2} sessions."],
+                OnPhoenix2(recap, p.ChartOfTheSongId, song => One(L["{0} opened {1} of {2} sessions."],
                     SongOf(song), p.Opened, p.Sessions)),
             BadgeProof.BestTwoOutOfThree p =>
                 AndMostPeople(L, p.MostPeople, new Sentence(L["After {0} of {1} fails, the same chart again."],
@@ -119,82 +120,81 @@ public static class ProofWords
         };
     }
 
-    public static (Sentence Name, IReadOnlyList<Sentence>? Line) WordsOf(this IStringLocalizer<App> L,
+    public static IReadOnlyList<Sentence>? LineOf(this IStringLocalizer<App> L,
         AchievementProof proof, OpenedRecap recap)
     {
         return proof switch
         {
-            AchievementProof.IllBeBack p => (new Sentence(L["I'll Be Back"]),
-                On(recap, p.ChartId, chart => One(L["{0}, {1} days later."], chart, p.DaysLater))),
-            AchievementProof.OneSingleGreat p => (new Sentence(L["One. Single. Great."]),
-                On(recap, p.ChartId, chart => One(L["{0}. The rest was Perfect."], chart))),
-            AchievementProof.FullDiscography p => (new Sentence(L["Full Discography"]),
-                One(L["Every {0} song: all {1}."], Artist(p.Artist), Few(p.Songs))),
-            AchievementProof.WhatsEveryoneComplainingAbout p => (new Sentence(L["What's Everyone Complaining About?"]),
-                On(recap, p.ChartId, chart =>
-                    One(L["{0}, first try. {1} of {2} others did that."], chart, Few(p.OthersWhoDid), p.Others))),
-            AchievementProof.TacoCat p => (new Sentence(L["Taco Cat"]),
-                On(recap, p.ChartId, chart => One(L["{0} on {1}. Read it backward."], p.Score, chart))),
-            AchievementProof.TenNotesFromHome p => (new Sentence(L["Ten Notes From Home"]),
-                On(recap, p.ChartId, chart =>
+            AchievementProof.IllBeBack p =>
+                OnPhoenix2(recap, p.ChartId, chart => One(L["{0}, {1} days later."], chart, p.DaysLater)),
+            AchievementProof.OneSingleGreat p =>
+                OnPhoenix2(recap, p.ChartId, chart => One(L["{0}. The rest was Perfect."], chart)),
+            AchievementProof.FullDiscography p =>
+                One(L["Every {0} song: all {1}."], Artist(p.Artist), Few(p.Songs)),
+            AchievementProof.WhatsEveryoneComplainingAbout p =>
+                OnPhoenix2(recap, p.ChartId, chart =>
+                    One(L["{0}, first try. {1} of {2} others did that."], chart, Few(p.OthersWhoDid), p.Others)),
+            AchievementProof.TacoCat p =>
+                OnPhoenix2(recap, p.ChartId, chart => One(L["{0} on {1}. Read it backward."], p.Score, chart)),
+            AchievementProof.TenNotesFromHome p =>
+                OnPhoenix2(recap, p.ChartId, chart =>
                     One(p.NotesLeft == 1
                             ? L["{0}, {1} note from the end."]
                             : L["{0}, {1} notes from the end."],
-                        chart, Few(p.NotesLeft)))),
-            AchievementProof.OkayNowICanGoHome p => (new Sentence(L["Okay, Now I Can Go Home"]),
-                On(recap, p.ChartId, chart =>
+                        chart, Few(p.NotesLeft))),
+            AchievementProof.OkayNowICanGoHome p =>
+                OnPhoenix2(recap, p.ChartId, chart =>
                     One(p.Fails == 1
                             ? L["{0}, after {1} fail, as the last song of the night."]
                             : L["{0}, after {1} fails, as the last song of the night."],
-                        chart, Few(p.Fails)))),
-            AchievementProof.TitleHunter p => (new Sentence(L["Title Hunter"]),
-                One(L["{0} of every title in the game."], Percent(p.Titles))),
-            AchievementProof.NewShoes p => (new Sentence(L["New Shoes?"]),
-                One(L["{0} old scores replayed in one night, all of them beaten."], Few(p.BeatenScores))),
-            AchievementProof.WhatAreYouDoingUpHere p => (new Sentence(L["What Are You Doing Up Here?"]),
-                On(recap, p.ChartId, chart => One(L["Passed {0}, far above the rest."], chart))),
-            AchievementProof.StairwayToHeaven p => (new Sentence(L["Stairway to Heaven"]),
-                One(L["Level {0} to {1}, one song at a time."], p.From, p.To)),
-            AchievementProof.TheLongWayToAMillion p => (new Sentence(L["The Long Way to a Million"]),
-                On(recap, p.ChartId, chart => One(L["A Perfect Game on {0}, on try {1}."], chart, Few(p.Tries)))),
-            AchievementProof.Completionist p => (new Sentence(L["Completionist"]),
-                One(L["{0}: {1} of {2} charts passed."], Level(p.Type, p.Level), p.Passed, p.Charts)),
-            AchievementProof.HowLowCanYouGo p => (new Sentence(L["How Low Can You Go?"]),
-                On(recap, p.ChartId, chart => One(L["Passed {0} with {1}."], chart, p.Score))),
-            AchievementProof.HowIsThatAPass p => (new Sentence(L["How Is That a Pass?"]),
-                On(recap, p.ChartId, chart => One(L["{0}, passed with {1} Misses."], chart, p.Misses))),
-            AchievementProof.RoundEleven p => (new Sentence(L["Round Eleven"]),
-                On(recap, p.ChartId, chart => One(L["{0}, after {1} fails."], chart, Few(p.Fails)))),
-            AchievementProof.SpecialSnowflake p => (new Sentence(L["Special Snowflake"]),
-                One(L["Holds {0}. {1} of players do."], Title(p.Title), Percent(p.Players, 1))),
-            AchievementProof.TheWholeSongAndDance p => (new Sentence(L["The Whole Song and Dance"]),
-                On(recap, p.ChartOfTheSongId, song => One(L["All {0} charts of {1}."], Few(p.Charts), SongOf(song)))),
-            AchievementProof.IPlayed1948D29AndAllIGotWasThisLousyBadge => (
-                new Sentence(L["I Played 1948 D29 and All I Got Was This Lousy Badge"]),
-                One(L["Pressed start on 1948 D29."])),
-            AchievementProof.YouKnowPumpItUpDoesntDoLampsRight p => (
-                new Sentence(L["You Know Pump It Up Doesn't Do Lamps, Right?"]),
-                One(L["Every {0} there is: {1} of {2}."], Level(p.Type, p.Level), p.Passed, p.Charts)),
-            AchievementProof.NoArrowLeftBehind p => (new Sentence(L["No Arrow Left Behind"]),
-                On(recap, p.ChartId, chart => One(L["{0}: {1} Bads, not one Miss."], chart, p.Bads))),
-            AchievementProof.FirstThroughTheWall p => (new Sentence(L["First Through the Wall"]),
-                On(recap, p.ChartId, chart =>
-                    One(L["First here to pass {0}. {1} had failed it."], chart, Few(p.FailedBefore)))),
-            AchievementProof.GrandMashter p => (new Sentence(L["Grand Mashter"]),
-                One(L["{0} charts at S24 and up, by any means necessary."], p.Charts)),
-            AchievementProof.BigFeetOrInjuredBack p => (new Sentence(L["Big Feet or Injured Back?"]),
-                On(recap, p.ChartId, chart => One(L["{0} on {1}, a wall of brackets."], p.Score, chart))),
-            AchievementProof.Twinsies p => (new Sentence(L["Twinsies"]),
-                On(recap, p.ChartId, chart => One(L["{0} on {1}. So did the person playing along."], p.Score, chart))),
-            AchievementProof.SeriouslyLeaveSomeTitlesForTheRestOfUs p => (new Sentence(L["Seriously, Leave Some Titles for the Rest of Us"]),
-                One(L["{0} of every title in the game."], Percent(p.Titles))),
-            AchievementProof.PerfectCouple p => (new Sentence(L["Perfect Couple"]),
-                On(recap, p.ChartId, chart => One(L["Two Perfect Games at once on {0}."], chart))),
-            AchievementProof.NowYouCanPlayTheGame p => (new Sentence(L["Now You Can Play the Game"]),
-                On(recap, p.ChartId, chart => One(L["Passed {0}."], chart))),
-            AchievementProof.HandHolders => (new Sentence(L["Hand Holders"]), One(L["Passed the Canon D co-op."])),
-            AchievementProof.TheFullReportCard => (new Sentence(L["The Full Report Card"]),
-                One(L["Passed with every grade, F to SSS+."])),
+                        chart, Few(p.Fails))),
+            AchievementProof.TitleHunter p =>
+                One(L["{0} of every title in the game."], Percent(p.Titles)),
+            AchievementProof.NewShoes p =>
+                One(L["{0} old scores replayed in one night, all of them beaten."], Few(p.BeatenScores)),
+            AchievementProof.WhatAreYouDoingUpHere p =>
+                OnPhoenix2(recap, p.ChartId, chart => One(L["Passed {0}, far above the rest."], chart)),
+            AchievementProof.StairwayToHeaven p =>
+                One(L["Level {0} to {1}, one song at a time."], p.From, p.To),
+            AchievementProof.TheLongWayToAMillion p =>
+                OnPhoenix2(recap, p.ChartId, chart => One(L["A Perfect Game on {0}, on try {1}."], chart, Few(p.Tries))),
+            AchievementProof.Completionist p =>
+                One(L["{0}: {1} of {2} charts passed."], Level(p.Type, p.Level), p.Passed, p.Charts),
+            AchievementProof.HowLowCanYouGo p =>
+                OnPhoenix2(recap, p.ChartId, chart => One(L["Passed {0} with {1}."], chart, p.Score)),
+            AchievementProof.HowIsThatAPass p =>
+                OnPhoenix2(recap, p.ChartId, chart => One(L["{0}, passed with {1} Misses."], chart, p.Misses)),
+            AchievementProof.RoundEleven p =>
+                OnPhoenix2(recap, p.ChartId, chart => One(L["{0}, after {1} fails."], chart, Few(p.Fails))),
+            AchievementProof.SpecialSnowflake p =>
+                One(L["Holds {0}. {1} of players do."], Title(p.Title), Percent(p.Players, 1)),
+            AchievementProof.TheWholeSongAndDance p =>
+                OnPhoenix2(recap, p.ChartOfTheSongId, song => One(L["All {0} charts of {1}."], Few(p.Charts), SongOf(song))),
+            AchievementProof.IPlayed1948D29AndAllIGotWasThisLousyBadge =>
+                One(L["Pressed start on 1948 D29."]),
+            AchievementProof.YouKnowPumpItUpDoesntDoLampsRight p =>
+                One(L["Every {0} there is: {1} of {2}."], Level(p.Type, p.Level), p.Passed, p.Charts),
+            AchievementProof.NoArrowLeftBehind p =>
+                OnPhoenix2(recap, p.ChartId, chart => One(L["{0}: {1} Bads, not one Miss."], chart, p.Bads)),
+            AchievementProof.FirstThroughTheWall p =>
+                OnPhoenix2(recap, p.ChartId, chart =>
+                    One(L["First here to pass {0}. {1} had failed it."], chart, Few(p.FailedBefore))),
+            AchievementProof.GrandMashter p =>
+                One(L["{0} charts at S24 and up, by any means necessary."], p.Charts),
+            AchievementProof.BigFeetOrInjuredBack p =>
+                OnPhoenix2(recap, p.ChartId, chart => One(L["{0} on {1}, a wall of brackets."], p.Score, chart)),
+            AchievementProof.Twinsies p =>
+                OnPhoenix2(recap, p.ChartId, chart => One(L["{0} on {1}. So did the person playing along."], p.Score, chart)),
+            AchievementProof.SeriouslyLeaveSomeTitlesForTheRestOfUs p =>
+                One(L["{0} of every title in the game."], Percent(p.Titles)),
+            AchievementProof.PerfectCouple p =>
+                OnPhoenix2(recap, p.ChartId, chart => One(L["Two Perfect Games at once on {0}."], chart)),
+            AchievementProof.NowYouCanPlayTheGame p =>
+                OnPhoenix2(recap, p.ChartId, chart => One(L["Passed {0}."], chart)),
+            AchievementProof.HandHolders =>
+                One(L["Passed the Canon D co-op."]),
+            AchievementProof.TheFullReportCard =>
+                One(L["Passed with every grade, F to SSS+."]),
             _ => throw new ArgumentOutOfRangeException(nameof(proof), proof, null)
         };
     }
@@ -205,16 +205,16 @@ public static class ProofWords
         return proof switch
         {
             PlainProof.PlaceInTheWorld p => (new Sentence(L["{0} in the world"], Place(p.Place)),
-                On(recap, p.ChartId, chart => One(L["{0}."], chart))),
+                On(recap, p.Mix, p.ChartId, chart => One(L["{0}."], chart))),
             PlainProof.HardestPass p => (new Sentence(L["Hardest pass"]),
-                On(recap, p.ChartId, chart => One(L["{0}, {1}."], chart, p.Score))),
+                On(recap, p.Mix, p.ChartId, chart => One(L["{0}, {1}."], chart, p.Score))),
             PlainProof.BestScore p => (new Sentence(L["Best Score"]),
-                On(recap, p.ChartId, chart => One(L["{0} on {1}."], p.Score, chart))),
+                On(recap, p.Mix, p.ChartId, chart => One(L["{0} on {1}."], p.Score, chart))),
             PlainProof.AheadOf p =>
-                (new Sentence(L["Ahead of {0} people"], p.People), On(recap, p.ChartId, chart => One(L["{0}."],
+                (new Sentence(L["Ahead of {0} people"], p.People), On(recap, p.Mix, p.ChartId, chart => One(L["{0}."],
                     chart))),
             PlainProof.PerfectGame p => (new Sentence(L["A Perfect Game"]),
-                On(recap, p.ChartId, chart => One(L["{0}."], chart))),
+                On(recap, p.Mix, p.ChartId, chart => One(L["{0}."], chart))),
             PlainProof.PerfectGames p => (new Sentence(L["Perfect Games"]), One(L["{0} of them."], Few(p.Charts))),
             PlainProof.TopScoresOnRise p => (new Sentence(L["Top score here"]),
                 One(L["{0} Rise charts."], Few(p.Charts))),
@@ -234,9 +234,16 @@ public static class ProofWords
         return new[] { new Sentence(text, values) };
     }
 
-    private static IReadOnlyList<Sentence>? On(OpenedRecap recap, Guid chartId, Func<Chart, IReadOnlyList<Sentence>> say)
+    private static IReadOnlyList<Sentence>? OnPhoenix2(OpenedRecap recap, Guid chartId,
+        Func<Chart, IReadOnlyList<Sentence>> say)
     {
-        return recap.ChartOf(chartId) is { } chart ? say(chart) : null;
+        return On(recap, MixEnum.Phoenix2, chartId, say);
+    }
+
+    private static IReadOnlyList<Sentence>? On(OpenedRecap recap, MixEnum mix, Guid chartId,
+        Func<Chart, IReadOnlyList<Sentence>> say)
+    {
+        return recap.ChartOn(mix, chartId) is { } chart ? say(chart) : null;
     }
 
     private static IReadOnlyList<Sentence> Share(IStringLocalizer<App> L, string text, int count, int of,

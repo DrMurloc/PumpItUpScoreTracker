@@ -26,6 +26,8 @@
 
     [Parameter] public bool EndsWhereItsSignEnds { get; set; }
 
+    [Parameter] public string? Class { get; set; }
+
     private bool IsMetal => Skin is SignSkin.Gold or SignSkin.Ink;
 
     protected override void OnParametersSet()
@@ -34,7 +36,7 @@
         _class = string.Join(' ', new[]
         {
             "em", Skin == SignSkin.Flat ? "em-flat" : null, Skin == SignSkin.Dark ? "em-dark" : null,
-            EndsWhereItsSignEnds ? "sign" : null
+            EndsWhereItsSignEnds ? "sign" : null, Class
         }.OfType<string>());
         _side = EndsWhereItsSignEnds ? Invariant($"{Sign.Side}") : null;
         _box = EndsWhereItsSignEnds

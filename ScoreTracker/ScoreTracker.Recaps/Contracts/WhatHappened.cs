@@ -31,7 +31,10 @@ public abstract record WhatHappened([property: JsonIgnore] KindOfYear2026 Kind)
         DateOnly? FirstDay, DateOnly? LastDay) : WhatHappened(KindOfYear2026.TheBreakthrough);
 
     public sealed record TheBreakthroughOnPhoenix(ChartType Type, int Before, int Now, int? ScoredCharts)
-        : WhatHappened(KindOfYear2026.TheBreakthrough);
+        : WhatHappened(KindOfYear2026.TheBreakthrough)
+    {
+        public Guid? FirstChartWhenNotTheirHardestOfAll { get; init; }
+    }
 
     public sealed record TheLastDance(DateOnly LastSeen, int? PassedCharts, int? ScoredCharts, int DaysOnPhoenix)
         : WhatHappened(KindOfYear2026.TheLastDance);

@@ -1,0 +1,45 @@
+using ScoreTracker.Recaps.Contracts;
+using ScoreTracker.SharedKernel.ValueTypes;
+
+namespace ScoreTracker.Recaps.Domain.Year2026;
+
+internal static class LoveLife
+{
+    private const int SessionsToTell = 4;
+    private const int PartsToTell = 2;
+    private const double TheLatest = .35;
+
+    private static readonly IReadOnlyList<(PartInYourLife Part, Func<SongInSessions, bool> Plays, Func<SongInSessions, int> Most)> Parts =
+        new (PartInYourLife, Func<SongInSessions, bool>, Func<SongInSessions, int>)[]
+        {
+            (PartInYourLife.ItsComplicated, song => song is { Plays: >= 5, Sessions: >= 2 } && song.Passes * 5 <= song.Plays * 2,
+                song => song.Plays),
+            (PartInYourLife.TheEx, song => song.Sessions >= 3 && song.SessionsSince >= Math.Max(4, song.Of * TheLatest),
+                song => song.Sessions),
+            (PartInYourLife.NewCrush, song => song.Sessions >= 2 && song.First > song.Of * (1 - TheLatest) && song.SessionsSince <= 2,
+                song => song.Sessions),
+            (PartInYourLife.TheFling, song => song is { Sessions: 1, Plays: >= 3, SessionsSince: >= 3 }, song => song.Plays)
+        };
+
+    public static IReadOnlyList<(PartInYourLife Part, Name Song)> Of(PlayerOnMix player, Told told)
+    {
+        if (player.Sessions.Count < SessionsToTell) return [];
+
+        var songs = player.Sessions.SelectMany((session, i) => session.Select(play => (Play: play, Session: i + 1)))
+            .Where(play => !told.Has(play.Play.Chart.Song)).GroupBy(play => play.Play.Chart.Song.WithoutItsCut())
+            .Select(song => new SongInSessions(song.Key, song.Count(), song.Count(play => !play.Play.IsBroken),
+                song.Select(play => play.Session).Distinct().Count(), song.First().Session, song.Last().Session,
+                player.Sessions.Count))
+            .OrderBy(song => song.Song.ToString(), StringComparer.Ordinal).ToArray();
+        var life = new List<(PartInYourLife Part, Name Song)>();
+        foreach (var (part, plays, most) in Parts)
+            if (songs.Where(song => plays(song) && life.All(taken => taken.Song != song.Song)).MaxBy(most) is { } song)
+                life.Add((part, song.Song));
+        return life.Count >= PartsToTell ? life : [];
+    }
+
+    private sealed record SongInSessions(Name Song, int Plays, int Passes, int Sessions, int First, int Last, int Of)
+    {
+        public int SessionsSince => Of - Last;
+    }
+}

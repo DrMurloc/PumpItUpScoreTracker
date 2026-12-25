@@ -1,0 +1,170 @@
+<RecapSlide Name="crew">
+    <div class="@(_isACrowd ? "head" : "head calm")">
+        @if (_unbeaten != null)
+        {
+            <h2 id="t-crew" class="say" data-fit="2"><Say Text="@_unbeaten" /></h2>
+            <p class="cloth" style="@_lengthOfTheName"><span data-fit="1">@NameOnTheCloth</span></p>
+        }
+        else
+        {
+            <h2 id="t-crew" class="cloth" style="@_lengthOfTheName"><span data-fit="2">@NameOnTheCloth</span></h2>
+        }
+    </div>
+    <div class="photo" style="@_sizes">
+        @if (_isACrowd)
+        {
+            <CrowdInThePhoto Of="_crowds" Seen="_seen" You="_you" Everybody="@_everybody" />
+        }
+        else
+        {
+            <FewInThePhoto Of="_few" People="_all" />
+        }
+    </div>
+    <button class="ground" data-sheet="sh-boards#@BoardsOfTheYear.OfCommunities">
+        @if (_place is { } place)
+        {
+            <NumberArt Text="@L.RankOf(place, RankedAmong.Communities)" />
+        }
+        <span class="many"><Say Text="@_players.Text" With="_players.With" /></span>
+        <b><Say Text="@_bestAt.Text" With="_bestAt.With" /></b>
+        <Chevron />
+    </button>
+</RecapSlide>
+@if (_crowds.Values.Any(photo => photo.InTheBack.Count > 0))
+{
+    <EverybodySheet Key="@EverybodySheet.InTheCommunity" Everybody="Slide.Others" Title="@(_name ?? L["Your community"])"
+                    IsGiven="_name != null" Line="_players" />
+}
+
+@code {
+    private const int EachInFull = 14;
+    private const int BoardsNamed = 2;
+    private const int BoardsTheFlagNames = 3;
+    private const int TwoDigits = 88;
+
+    private readonly Dictionary<PhotoScreen, PhotoOfACrowd> _crowds = new();
+    private readonly Dictionary<PhotoScreen, PhotoOfAFew> _few = new();
+    private IReadOnlyList<InAGroup> _all = Array.Empty<InAGroup>();
+    private Sentence _bestAt = null!;
+    private string _everybody = string.Empty;
+    private string _lengthOfTheName = string.Empty;
+    private bool _isACrowd;
+    private string? _name;
+    private int? _place;
+    private Sentence _players = null!;
+    private IReadOnlyList<InAGroup> _seen = Array.Empty<InAGroup>();
+    private string _sizes = string.Empty;
+    private string? _unbeaten;
+    private InAGroup _you = null!;
+
+    [Parameter] [EditorRequired] public CommunitySlide Slide { get; set; } = null!;
+
+    private RenderFragment NameOnTheCloth => __builder =>
+    {
+        if (_name != null && Recap.Words.NamesGoWithoutTheTitleFace)
+        {
+            <span class="na">@_name</span>
+        }
+        else
+        {
+            @(_name ?? L["Your community"])
+        }
+    };
+
+    protected override void OnParametersSet()
+    {
+        var own = Recap.Deck.Type?.Type;
+        _everybody = RecapSheet.AddressOf(EverybodySheet.Sheet, EverybodySheet.InTheCommunity);
+        _name = Recap.NameOfCommunity(Slide.CommunityId);
+        _lengthOfTheName = Invariant($"--k:{TitleFace.WidthOf(_name ?? L["Your community"]) / 100:0.0}");
+        _unbeaten = Slide.NobodyDoesItMore && own is { } type ? L.NobodyDoesItMore(type) : null;
+        _players = Players();
+        Boards(own);
+
+        _you = new InAGroup(Recap.Player, own, true);
+        var others = Slide.Others.Select(other => new InAGroup(Recap.PersonOf(other.Id), other.Type)).ToArray();
+        _seen = others.Where(other => other.Person != null).ToArray();
+        var unseen = others.Where(other => other.Person == null).ToArray();
+        _all = [_you, .. _seen, .. unseen];
+        _isACrowd = _all.Count > EachInFull;
+        TakeThePhoto(unseen);
+    }
+
+    private Sentence Players()
+    {
+        var players = SaidValue.Few(Slide.Players);
+        if (Slide.PlayersOnRise is { } onRise)
+            return onRise == 1
+                ? new Sentence(L["{0} players here this year, and you're the one on Rise."], players)
+                : new Sentence(L["{0} players here this year. {1} of them play Rise."], players, SaidValue.Few(onRise));
+
+        if (_unbeaten != null && _name != null)
+            return new Sentence(L["{0} players on Phoenix 2, in {1}."], players, SaidValue.Community(_name));
+
+        return new Sentence(Slide.Players == 1 ? L["{0} player on Phoenix 2."] : L["{0} players on Phoenix 2."], players);
+    }
+
+    private void Boards(PlayerType2026? own)
+    {
+        var communities = Recap.Shared.Communities;
+        var toldByTheFlag = Recap.Deck.Flag is { } flag
+            ? Recap.Shared.Flags.BestAt(flag.Country, BoardsTheFlagNames, []).Boards
+            : Array.Empty<GroupBoard2026>();
+        var best = communities.BestAt(Slide.CommunityId, BoardsNamed, toldByTheFlag);
+        _place = best.Boards.Count > 0 ? best.Boards.Min(board => communities.PlaceOf(Slide.CommunityId, board)!.Place) : null;
+        _bestAt = best switch
+        {
+            { Boards.Count: 0 } => Slide.MostCommonTypeBeside(own) is { } among
+                ? new Sentence(L["{0} among them."], L.HowMany(among.Type, among.Players, true))
+                : new Sentence(L["Every board"]),
+            { IsFirst: true } => new Sentence(L["1st of {0} communities: {1}."], communities.Groups, Named(best.Boards)),
+            _ => new Sentence(L["Top three of {0} communities: {1}."], communities.Groups, Named(best.Boards))
+        };
+    }
+
+    private SaidValue Named(IReadOnlyList<GroupBoard2026> boards)
+    {
+        return boards is [var only]
+            ? SaidValue.Called(L.NameOf(only))
+            : SaidValue.AllOf(boards.Select(board => SaidValue.Called(L.NameOf(board))).ToArray(), ListWords.In(L));
+    }
+
+    private void TakeThePhoto(IReadOnlyList<InAGroup> unseen)
+    {
+        _crowds.Clear();
+        _few.Clear();
+        var front = ClosestWithShortNames();
+        var door = TextFace.WidthOf(Recap.Words.Say(L["and {0} more"], TwoDigits).ToString());
+        foreach (var screen in PhotoScreen.All)
+            if (_isACrowd) _crowds[screen] = PhotoOfACrowd.On(screen, RoomOn(screen), _you, _seen, unseen, front, door);
+            else _few[screen] = PhotoOfAFew.On(screen, RoomOn(screen), _all);
+
+        _sizes = string.Join(';', PhotoScreen.All.Select(screen => _isACrowd
+            ? Invariant($"--z{screen.Key}:{_crowds[screen].Letters}rem;--c{screen.Key}:{screen.HeadInTheBack:0.00}rem;--d{screen.Key}:{_crowds[screen].Face}rem")
+            : Invariant($"--z{screen.Key}:{_few[screen].Letters}rem;--c{screen.Key}:{_few[screen].Each:0.00}rem")));
+    }
+
+    private double RoomOn(PhotoScreen screen)
+    {
+        var words = HasASecondLine ? TextFace.WidthOf(Recap.Words.Say(_bestAt.Text, _bestAt.With).ToString()) : 0;
+        return screen.High - (_unbeaten != null ? screen.SentenceTakes : 0)
+            + (_isACrowd && _unbeaten == null ? screen.BesideTheNameplate : 0) - 4.2
+            - Math.Max(4.2, Math.Ceiling(words * screen.WordsBelow.Letters / screen.WordsBelow.Wide) * screen.WordsBelow.Letters * 1.12);
+    }
+
+    private bool HasASecondLine => _bestAt.With.Count > 0;
+
+    private IReadOnlyList<InAGroup> ClosestWithShortNames()
+    {
+        const int abreast = 4;
+        var closest = _seen.Take(EachInFull).ToArray();
+        var first = Shortest(closest, 3.8);
+        return [.. first, .. Shortest(closest.Except(first).ToArray(), 4.8)];
+
+        static InAGroup[] Shortest(IReadOnlyCollection<InAGroup> people, double most)
+        {
+            var fit = people.Where(person => person.NameWidth <= most).Take(abreast).ToArray();
+            return [.. fit, .. people.Except(fit).OrderBy(person => person.NameWidth).Take(abreast - fit.Length)];
+        }
+    }
+}

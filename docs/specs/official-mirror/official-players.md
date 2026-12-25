@@ -52,7 +52,7 @@ or one that starts with `#`, MUST be printed whole.
 | a player chip on This Week, Rankings and the Hardmode board | the name, with the full tag as the name's tooltip |
 | This Week's debuts, the player a new number one dethroned, and the weekly Discord digest | the name alone |
 | the board player's own header on `Players` (see OPLAYER-010), the names `Players` offers, the board tag picker on `/Rivals` (see RIVAL-006) and a chart's Official board (see CHARTLB-011) | the full tag |
-| the site search's rows | the name, with the `#` and digits beside it (see SEARCH-009, SEARCH-022) |
+| the site search's rows | the name, with the `#` and digits beside it (see SEARCH-022) |
 
 #### Scenario: a spaced tag in a link
 - **GIVEN** the board player BOARDONE#1234 is on the Phoenix 2 boards

@@ -12,6 +12,7 @@ public sealed class RecapYearTests : RecapTestBase
 {
     private static readonly Chart IoliteSky = ChartOf("Iolite Sky", ChartType.Single, 23);
     private static readonly Chart GoodNight = ChartOf("Good Night", ChartType.Single, 23);
+    private static readonly Chart Napalm = ChartOn(MixEnum.Phoenix, "Napalm", ChartType.Double, 23);
     private static readonly IReadOnlyList<SoFar> NoDays = Array.Empty<SoFar>();
     private static readonly WhatHappened Rebuild = new WhatHappened.TheRebuild(199, 66, NoDays);
 
@@ -27,6 +28,7 @@ public sealed class RecapYearTests : RecapTestBase
         { new WhatHappened.TheBreakthrough(ChartType.Double, 21, 23, IoliteSky.Id, null, null, null), ["Your hardest doubles pass on Phoenix was D21. Now it’s D23: Iolite Sky."] },
         { new WhatHappened.TheBreakthrough(ChartType.Single, 22, 23, Guid.NewGuid(), null, null, null), ["Your hardest pass was S22. Now it’s S23."] },
         { new WhatHappened.TheBreakthroughOnPhoenix(ChartType.Single, 18, 19, 7), ["Your hardest pass was S18. Now it’s S19.", "You scored seven charts this year."] },
+        { new WhatHappened.TheBreakthroughOnPhoenix(ChartType.Double, 22, 23, null) { FirstChartWhenNotTheirHardestOfAll = Napalm.Id }, ["Your hardest doubles pass on Phoenix was D22. Now it’s D23: Napalm."] },
         { new WhatHappened.TheGrudgeMatch(GoodNight.Id, [false, true, false, true]), ["One chart took over.", "Good Night S23: two fails, two passes."] },
         { new WhatHappened.TheGrudgeMatch(GoodNight.Id, [false, false, true]), ["One chart took over.", "Good Night S23: two fails, one pass."] },
         { new WhatHappened.TheGrudgeMatch(Guid.NewGuid(), [false]), ["One chart took over."] },
@@ -59,11 +61,13 @@ public sealed class RecapYearTests : RecapTestBase
     [Trait("Verifies", "Y26-004")]
     public void EachKindOfYearSaysWhatHappenedInThePlayersOwnNumbers(WhatHappened what, string[] lines)
     {
-        var year = Draw(Opened(DeckOf() with { Year = AYear(what) }, charts: [IoliteSky, GoodNight])).Find(".year");
+        var year = Draw(Opened(DeckOf() with { Year = AYear(what) }, charts: [IoliteSky, GoodNight, Napalm])).Find(".year");
 
         Assert.Equal(lines, year.QuerySelectorAll(".tx p").Select(Words));
         Assert.Equal(3, year.QuerySelectorAll(".st").Length);
         Assert.All(year.QuerySelectorAll(".st"), board => Assert.NotEmpty(board.QuerySelectorAll(".tb")));
+        Assert.Equal(what is WhatHappened.TheBreakthroughOnPhoenix { FirstChartWhenNotTheirHardestOfAll: not null },
+            (DeckOf() with { Year = AYear(what) }).MixesOfItsCharts().Contains(MixEnum.Phoenix));
     }
 
     [Theory]

@@ -10,8 +10,11 @@ public sealed class SaidValue
     public const string Counted = "count";
     public const string DrawnBig = "drawn";
     public const string InOrder = "place";
+    public const string Label = "label";
+    public const string List = "list";
     public const string Small = "few";
 
+    private readonly Func<RecapWords, bool, IReadOnlyList<SaidPiece>>? _parts;
     private readonly bool _startsWithACapital;
     private readonly Func<RecapWords, string> _write;
 
@@ -22,12 +25,23 @@ public sealed class SaidValue
         _startsWithACapital = startsWithACapital;
     }
 
+    private SaidValue(string kind, Func<RecapWords, bool, IReadOnlyList<SaidPiece>> parts)
+        : this(kind, _ => string.Empty)
+    {
+        _parts = parts;
+    }
+
     public string Kind { get; }
 
     public string In(RecapWords words, bool opensASentence)
     {
         var written = _write(words);
         return opensASentence && _startsWithACapital ? words.WithACapital(written) : written;
+    }
+
+    public IReadOnlyList<SaidPiece>? PartsIn(RecapWords words, bool opensASentence)
+    {
+        return _parts?.Invoke(words, opensASentence);
     }
 
     public static SaidValue Few(int count)
@@ -38,6 +52,36 @@ public sealed class SaidValue
     public static SaidValue Drawn(int count)
     {
         return new SaidValue(DrawnBig, words => words.Count(count));
+    }
+
+    public static SaidValue DrawnPercent(double share, int decimals)
+    {
+        return new SaidValue(DrawnBig, words => words.Percent(share, decimals));
+    }
+
+    public static SaidValue Called(string name)
+    {
+        return new SaidValue(Label, _ => RecapWords.Typeset(name));
+    }
+
+    public static SaidValue Community(string name)
+    {
+        return new SaidValue("community", _ => name);
+    }
+
+    public static SaidValue Year(int year)
+    {
+        return new SaidValue("year", _ => year.ToString(CultureInfo.InvariantCulture));
+    }
+
+    public static SaidValue AllOf(IReadOnlyList<SaidValue> values, ListWords between, bool goesOn = false)
+    {
+        return new SaidValue(List, (words, opensASentence) => words.Joined(values, between, goesOn, opensASentence));
+    }
+
+    public static SaidValue Whole(IReadOnlyList<SaidPiece> pieces)
+    {
+        return new SaidValue(string.Empty, (_, _) => pieces);
     }
 
     public static SaidValue Place(int place)
@@ -75,6 +119,13 @@ public sealed class SaidValue
         return new SaidValue("song", _ => RecapWords.LongWordsMayBreak(RecapWords.SongOf(chart)));
     }
 
+    public static SaidValue InANarrowPlace(Chart chart, bool withItsLevel = true)
+    {
+        return withItsLevel
+            ? new SaidValue("chart", _ => RecapWords.StarsMayBreak(RecapWords.NameOf(chart)))
+            : new SaidValue("song", _ => RecapWords.StarsMayBreak(RecapWords.LongWordsMayBreak(RecapWords.SongOf(chart))));
+    }
+
     public static SaidValue Artist(string artist)
     {
         return new SaidValue("artist", _ => artist);
@@ -107,12 +158,17 @@ public sealed class SaidValue
 
     public static implicit operator SaidValue(MixEnum mix)
     {
-        return new SaidValue("mix", _ => RecapWords.Typeset(mix.GetName()));
+        return new SaidValue("mix", _ => RecapWords.NameOf(mix));
     }
 
     public static implicit operator SaidValue(RecapPerson person)
     {
         return new SaidValue("person", _ => person.Name);
+    }
+
+    public static implicit operator SaidValue(Sentence sentence)
+    {
+        return new SaidValue(string.Empty, (words, opensASentence) => words.Pieces(sentence, opensASentence));
     }
 
     public static implicit operator SaidValue(PhoenixLetterGrade grade)

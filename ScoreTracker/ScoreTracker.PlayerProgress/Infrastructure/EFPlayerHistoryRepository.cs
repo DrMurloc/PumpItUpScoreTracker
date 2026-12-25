@@ -59,6 +59,17 @@ namespace ScoreTracker.PlayerProgress.Infrastructure
                 .ToArrayAsync(cancellationToken);
         }
 
+        public async Task<IReadOnlyDictionary<Guid, DateTimeOffset>> GetFirstSeen(Guid? userId,
+            CancellationToken cancellationToken)
+        {
+            await using var database = await factory.CreateDbContextAsync(cancellationToken);
+            return await database.Set<PlayerHistoryEntity>()
+                .Where(r => userId == null || r.UserId == userId)
+                .GroupBy(r => r.UserId)
+                .Select(player => new { UserId = player.Key, FirstSeen = player.Min(r => r.Date) })
+                .ToDictionaryAsync(player => player.UserId, player => player.FirstSeen, cancellationToken);
+        }
+
         public async Task DeleteHistoryForUser(Guid userId, CancellationToken cancellationToken)
         {
             await using var database = await factory.CreateDbContextAsync(cancellationToken);

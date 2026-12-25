@@ -9,16 +9,16 @@ A player goes back to the same few pages, and to the same few folders of the tie
 the panel the search and the menu share shows the pages and the folders they opened last, one press away. Both are kept
 in the browser and nowhere else, a list for each account, and go when the player signs out. Songs, charts and other
 players are not kept: those are found by typing. This spec says what is kept, what is shown and how it goes. The panel
-itself (see NAV-025, NAV-026), what an empty box offers somebody who has been nowhere yet (see SEARCH-014) and what
+itself (see NAV-026, NAV-029), what an empty box offers somebody who has been nowhere yet (see SEARCH-014) and what
 typing finds (see SEARCH-015) are stated elsewhere.
 
 ## Requirements
 
 ### Requirement: RECENT-001 An empty box shows the pages you opened last
-While the search box is empty, the panel MUST show under "Recent pages" the five pages opened last, the newest first
-and each page once, whether or not the page's live connection is up. A row MUST show the page's icon and name and where
-it lives, as a page the search finds does (see SEARCH-017), and a community's leaderboard the community's name and
-"Leaderboard". With no page to show, the heading MUST NOT be shown.
+While the search box is empty, the panel MUST show under "Recent pages" the five pages opened last, or four below 700
+pixels wide, the newest first and each page once, whether or not the page's live connection is up. A row MUST show the
+page's icon and name and where it lives, as a page the search finds does (see SEARCH-017), and a community's
+leaderboard the community's name and "Leaderboard". With no page to show, the heading MUST NOT be shown.
 
 #### Scenario: back to PUMBILITY
 - **GIVEN** PlayerOne opened `/Titles`, then `/Pumbility`, then `/WeeklyCharts`
@@ -33,7 +33,8 @@ folder's row does (see SEARCH-026). With no folder to show, the row and its head
 
 | Screen | Folders |
 |---|---|
-| 960 to 1059 pixels | 5 |
+| below 700 pixels | 6 |
+| 700 to 1059 pixels | 5 |
 | 1060 to 1359 pixels | 6 |
 | 1360 pixels and up | 7 |
 
@@ -114,9 +115,9 @@ nowhere sees.
 - **THEN** nothing PlayerFive opened is listed
 
 ### Requirement: RECENT-009 One page can be taken out
-Each row of "Recent pages" MUST carry an ✕, "Forget {page}", shown while the row is marked, that takes that page out at
-once without opening it. Delete MUST do the same to the marked row while the box is empty. The next newest page MUST
-take its spot, and a page taken out MUST be kept again the next time it is opened.
+Each row of "Recent pages" MUST carry an ✕, "Forget {page}", shown while the row is marked and always below 960 pixels
+wide, that takes that page out at once without opening it. Delete MUST do the same to the marked row while the box is
+empty. The next newest page MUST take its spot, and a page taken out MUST be kept again the next time it is opened.
 
 #### Scenario: taking one out
 - **GIVEN** PlayerOne's "Recent pages" lists PUMBILITY, Titles and Rivals

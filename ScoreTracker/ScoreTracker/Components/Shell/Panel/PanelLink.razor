@@ -6,5 +6,7 @@
 @code {
     [Parameter] [EditorRequired] public PanelEntry Entry { get; set; } = null!;
 
-    private RenderFragment Words => @<span>@Entry.Name@if (Entry.Note != null) {<small>@Entry.Note</small>}</span>;
+    [Parameter] public bool HasIcon { get; set; }
+
+    private RenderFragment Words => @<text>@if (HasIcon && Entry.Note == null) {<PanelIcon Drawing="@Entry.Icon" />}<span>@Entry.Name@if (Entry.Note != null) {<small>@Entry.Note</small>}</span></text>;
 }

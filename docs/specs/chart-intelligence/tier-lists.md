@@ -28,7 +28,10 @@ MUST each be the first that applies in the table, and a CoOp folder outside 2 to
 has its folder, the address MUST be rewritten in place to `/TierLists/{Single|Double|CoOp}/{level}?TierListType={list}`,
 the list as TIERS-005 writes it, without the page loading again, and every later change of folder or list the viewer
 makes MUST write its new address the same way as a new step in the browser's history; the move PMBTL-013 makes replaces
-it. The tab MUST follow the folder on screen: it reads the document title SEO-017 gives that folder's address, or "PIU
+it. Going back or forward through those steps MUST show the folder and the list the address then names, without the page
+loading again and without a new step: on the view last picked, or on Community, that pick still remembered, where the
+view does not offer the list (see TIERS-005). An address that names no folder MUST go back to the one the page opened on.
+The tab MUST follow the folder on screen: it reads the document title SEO-017 gives that folder's address, or "PIU
 Tier List" on a mix with legacy scoring and in a folder the mix does not hold.
 
 | Source | Used when |
@@ -53,6 +56,18 @@ Tier List" on a mix with legacy scoring and in a folder the mix does not hold.
 - **GIVEN** a visitor is on Doubles 22 with Phoenix 2 in view
 - **WHEN** they pick Doubles 23
 - **THEN** the tab reads "D23 Tier List — Phoenix 2 | PIU Scores"
+
+#### Scenario: back to the folder the page was opened on
+- **GIVEN** a visitor opened `/TierLists/Single/20` and pressed ► once
+- **WHEN** they go back
+- **THEN** the page shows the Singles 20 folder and the tab names it
+- **AND** going forward shows Singles 21 again
+
+#### Scenario: back to a list the view does not offer
+- **GIVEN** PlayerOne was on the Community view of Doubles 24, ranked by Pass Difficulty, and picked Personalized, which ranks by PUMBILITY
+- **WHEN** they go back
+- **THEN** the page shows the Community view, ranked by Pass Difficulty
+- **AND** going forward shows the Personalized view, ranked by PUMBILITY
 
 #### Scenario: the tab in a folder the mix does not hold
 - **GIVEN** Phoenix 2 holds no Singles 29 chart
@@ -399,8 +414,8 @@ With a mix with legacy scoring in view, the page MUST rank every folder by the C
 no Ranked by or Shown Difficulty select and no Personalized view, and when no chart of the mix has a rating, or the mix
 has no charts, it MUST say "Tier lists for XX and older coming soon" and show nothing else. The folder MUST be the one
 last shown to this viewer, otherwise Doubles 18, and when the mix has no chart in that folder, the mix's Singles or
-Doubles folder with the most charts; the address's folder, level and `TierListType` MUST NOT be read, and the address
-MUST NOT be rewritten when the page opens. A signed-in player's cards MUST show their best's letter grade and the
+Doubles folder with the most charts; when the page opens, the address's folder, level and `TierListType` MUST NOT be
+read, and the address MUST NOT be rewritten. A signed-in player's cards MUST show their best's letter grade and the
 Passed and To Do borders, and the Table's tier column, where shown, MUST read "Community Rating".
 
 #### Scenario: a remembered folder Prime does not have

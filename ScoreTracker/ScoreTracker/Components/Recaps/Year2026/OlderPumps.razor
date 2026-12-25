@@ -1,0 +1,144 @@
+<RecapSlide Name="every">
+    <h2 id="t-every" class="vh"><Say Text="@_title.Text" With="_title.With" /></h2>
+    @if (_isATimeMachine)
+    {
+        var (old, now) = _songs!.Value;
+        @PictureOf(old, Slide.TwoSongs!.Oldest, "far one old")
+        <div class="wall trip" style="--n:@_mixes.Count" aria-hidden="true">
+            @for (var i = 0; i < _mixes.Count; i++)
+            {
+                <Slat Mix="_mixes[i].Mix" Turn="i" Of="_mixes.Count" Title="TitleOnASlat" />
+            }
+        </div>
+        @PictureOf(now, Slide.TwoSongs.Newest, "far one new")
+        <div class="tm" data-fit="box"><p><Say Sentences="_day!" /></p></div>
+    }
+    else
+    {
+        <div class="@(_day == null ? "wall rows tall" : "wall rows")" style="--n:@SlatsOfAWall" aria-hidden="true">
+            @for (var i = 0; i < _mixes.Count; i++)
+            {
+                var songs = _mixes[i].Songs;
+                <Slat Mix="_mixes[i].Mix" Turn="i" Of="SlatsOfAWall" Title="TitleOnASlat" IsMissing="songs == 0"
+                      Height="@(songs == 0 ? 0 : Math.Sqrt(songs / (double)_most))" Class="@PlaceInItsRow(i)" />
+            }
+        </div>
+        <div class="low" data-fit="box">
+            <div class="words">
+                @foreach (var (line, i) in _lines.Select((line, i) => (line, i)))
+                {
+                    <p class="@(i == 0 ? null : "want")"><Say Text="@line.Text" With="line.With" /></p>
+                }
+            </div>
+            @if (_day != null)
+            {
+                var (old, now) = _songs!.Value;
+                <div class="day">
+                    <div class="duo">
+                        @PictureOf(old, Slide.TwoSongs!.Oldest, "one old")
+                        @PictureOf(now, Slide.TwoSongs.Newest, "one new")
+                    </div>
+                    <p class="tm"><Say Sentences="_day" /></p>
+                </div>
+            }
+        </div>
+    }
+</RecapSlide>
+
+@code {
+    private const int SlatsOfAWall = 2 * Slat.InARow;
+    private const int FillsAWall = 50;
+
+    private readonly List<Sentence> _lines = new();
+    private IReadOnlyList<TitleAcrossAWall> _across = Array.Empty<TitleAcrossAWall>();
+    private IReadOnlyList<Sentence>? _day;
+    private bool _isATimeMachine;
+    private IReadOnlyList<SongsOfAMix> _mixes = Array.Empty<SongsOfAMix>();
+    private int _most;
+    private (Chart Old, Chart Now)? _songs;
+    private Sentence _title = null!;
+
+    [Parameter] [EditorRequired] public OlderMixesSlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _songs = Slide.TwoSongs is { } two && Recap.ChartOn(MixEnum.Phoenix2, two.Oldest.ChartOfTheSongId) is { } old
+                                           && Recap.ChartOn(MixEnum.Phoenix2, two.Newest.ChartOfTheSongId) is { } now
+            ? (old, now)
+            : null;
+        _day = _songs is { } songs ? DayOf(Slide.TwoSongs!, songs.Old, songs.Now) : null;
+        _isATimeMachine = Slide.Form() == OlderMixesForm.TimeMachine && _day != null;
+        _lines.Clear();
+        if (_isATimeMachine) TimeMachine(Slide.TwoSongs!);
+        else Wall();
+    }
+
+    private void TimeMachine(TwoSongsOfADay two)
+    {
+        _title = new Sentence(L["Time Machine"]);
+        _mixes = Slide.Mixes.Concat([new SongsOfAMix(MixEnum.Phoenix, 1), new SongsOfAMix(MixEnum.Phoenix2, 1)])
+            .Where(mix => OlderMixes.CameOutIn[mix.Mix] >= two.Oldest.CameOutIn() && OlderMixes.CameOutIn[mix.Mix] <= two.Newest.CameOutIn())
+            .ToArray();
+        _across = [TitleAcrossAWall.Of(Recap.Words.Say(_title.Text).ToString(), 35.6 / 9.6, 70 / 13d, 112 / 15.6)];
+    }
+
+    private void Wall()
+    {
+        _mixes = Slide.Mixes;
+        _most = Math.Max(FillsAWall, _mixes.Max(mix => mix.Songs));
+        var missing = Slide.Missing();
+        var played = _mixes.Count - missing.Count;
+        if (Slide.Form() == OlderMixesForm.EveryPump)
+        {
+            _title = new Sentence(L["Every Pump Since 1999"]);
+            _lines.Add(missing.Count == 0
+                ? new Sentence(L["This year you played songs from all {0} older mixes still in the game."], _mixes.Count)
+                : new Sentence(L["This year you played songs from {0} of the {1} older mixes still in the game."], played, _mixes.Count));
+            if (missing.Count > 0)
+                _lines.Add(new Sentence(L["{0} would finish the set."], missing is [var only]
+                    ? only
+                    : SaidValue.AllOf(missing.Select(mix => (SaidValue)mix).ToArray(), ListWords.In(L))));
+        }
+        else
+        {
+            _title = new Sentence(L["Songs from {0} older Pumps"], played);
+            _lines.Add(new Sentence(Slide.IsOnRise ? L["Rise has songs from {0}."] : L["{0} are still in the game."], _mixes.Count));
+        }
+
+        _across = TitleAcrossAWall.InTwoEvenLines(Recap.Words.Say(_title.Text, _title.With).ToString())
+            .Select(line => TitleAcrossAWall.Of(line, 35.6 / 7.6, 70 / 14.2, 112 / 15.6)).ToArray();
+    }
+
+    private IReadOnlyList<Sentence> DayOf(TwoSongsOfADay two, Chart old, Chart now)
+    {
+        var day = new Sentence(L["One day in {0} you played {1}, from {2}, and {3}, from {4}."], SaidValue.MonthOf(two.Day),
+            SaidValue.SongOf(old), SaidValue.Year(two.Oldest.CameOutIn()), SaidValue.SongOf(now), SaidValue.Year(two.Newest.CameOutIn()));
+        return two.WerePlayedCloseTogether()
+            ? [day, new Sentence(two.MinutesApart == 1 ? L["{0} minute apart."] : L["{0} minutes apart."], SaidValue.Few(two.MinutesApart))]
+            : [day];
+    }
+
+    private static string? PlaceInItsRow(int slat)
+    {
+        return slat switch
+        {
+            Slat.InARow - 1 => "tail",
+            Slat.InARow => "r1 head",
+            > Slat.InARow => "r1",
+            _ => null
+        };
+    }
+
+    private RenderFragment TitleOnASlat => __builder =>
+    {
+        for (var i = 0; i < _across.Count; i++)
+        {
+            <b class="tt @(i == 0 ? "a" : "b")" style="@_across[i].Style">@_across[i].Text</b>
+        }
+    };
+
+    private static RenderFragment PictureOf(Chart song, SongOfAMix from, string cssClass)
+    {
+        return @<div class="@cssClass"><SongPicture Of="song" RoomForTheName="(74, 34)" /><NumberArt Text="@Invariant($"{from.CameOutIn()}")" Skin="@NumberArt.Ink" Line="6" /></div>;
+    }
+}

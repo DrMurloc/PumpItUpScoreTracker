@@ -1,0 +1,106 @@
+<RecapSlide Name="coop">
+    <p class="k tt"><Say Text="@L["Your co-ops"]" /></p>
+    <h2 id="t-coop" data-fit="3">
+        @if (_rung is { } rung)
+        {
+            <Label Text="@CoOpLadder.Rungs[rung].Title" />
+        }
+        else
+        {
+            <Label Text="@Recap.Words.Say(L["{0} co-ops passed"], SaidValue.Few(_passed)).ToString()" Skin="GlyphSkin.Ink" />
+        }
+    </h2>
+    <div class="tx" data-fit="box">
+        @if (_rung == null && _all > 0)
+        {
+            <p class="why"><Say Text="@L["Phoenix 2 has {0}."]" With="[_all]" /></p>
+        }
+        else if (_passed > 0 && _all > 0)
+        {
+            <p class="why got"><Say Text="@L["Passed {0} of Phoenix 2's {1} co-ops."]" With="[SaidValue.Few(_passed), _all]" /></p>
+        }
+        @if (HowFar() is { } far)
+        {
+            <p class="far"><Say Text="@far.Text" With="far.With" /></p>
+        }
+    </div>
+    <ul class="by">
+        @foreach (var ((players, all), i) in Recap.Shared.CoOpsByPlayers.OrderBy(kind => kind.Key).Select((kind, i) => (kind, i)))
+        {
+            var passed = Slide.PassedByPlayers.GetValueOrDefault(players);
+            <li class="@(passed == 0 ? "zero" : null)" style="--n:@i;--p:@Invariant($"{(double)passed / all}")">
+                <CoOpBall For="players" /><span><Say Text="@L["Recap: {0} of {1}"]" With="[passed, all]" /></span><i></i>
+            </li>
+        }
+    </ul>
+    <div class="lad" style="--r:@(_rung ?? -1);--at:@(_rung ?? 0);--t:@Invariant($"{.2 + ((_rung ?? -1) + 1) * .035:0.00}")s">
+        <b class="rail"></b><b class="rail"></b><b class="rail"></b><b class="rail"></b><i class="ground"></i>
+        <ol>
+            @for (var i = CoOpLadder.Rungs.Count - 1; i >= 0; i--)
+            {
+                <li class="@ClassOf(i)" style="@StyleOf(i)">
+                    <span class="pl"><span class="tt">@CoOpLadder.Rungs[i].Name</span><small>@Recap.Words.Count(Recap.Shared.CoOpTitleHolders.ElementAtOrDefault(i))</small></span>
+                </li>
+            }
+        </ol>
+        <span class="head"><Say Text="@L["Players"]" /></span>
+        <span class="@(_rung == null ? "two down" : "two")"><Figure As="Poses.Cheering" Of="Recap.Player" Class="me" /><Figure As="Poses.Cheering" /></span>
+    </div>
+</RecapSlide>
+
+@code {
+    private const double AtLeastABit = .03;
+
+    private int _all;
+    private int _passed;
+    private int? _rung;
+
+    [Parameter] [EditorRequired] public CoOpSlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _all = Recap.Shared.CoOps();
+        _passed = Slide.Passed();
+        _rung = Slide.Rung - 1;
+    }
+
+    private Sentence? HowFar()
+    {
+        var holders = Recap.Shared.CoOpTitleHolders;
+        return _rung switch
+        {
+            null => Slide.Rating is { } rating
+                ? new Sentence(L["The first [CO-OP] title is {0} points away."], (int)(CoOpLadder.Rungs[0].Rating - rating))
+                : null,
+            0 => new Sentence(L["{0} players here have a [CO-OP] title."], holders.FirstOrDefault()),
+            { } rung => new Sentence(L["{0} of the {1} players here with a [CO-OP] title made it this far."],
+                SaidValue.Few(holders.ElementAtOrDefault(rung)), holders.FirstOrDefault())
+        };
+    }
+
+    private string? ClassOf(int rung)
+    {
+        if (rung < _rung) return "on";
+
+        if (rung == _rung) return "me";
+
+        return IsNext(rung) ? "nx" : null;
+    }
+
+    private string StyleOf(int rung)
+    {
+        return IsNext(rung) ? Invariant($"--i:{rung};--p:{TowardsTheNext():0.000}") : $"--i:{rung}";
+    }
+
+    private bool IsNext(int rung)
+    {
+        return rung == (_rung ?? -1) + 1;
+    }
+
+    private double TowardsTheNext()
+    {
+        var from = _rung is { } rung ? CoOpLadder.Rungs[rung].Rating : 0;
+        var next = CoOpLadder.Rungs[(_rung ?? -1) + 1].Rating;
+        return Math.Clamp(((Slide.Rating ?? 0) - from) / (next - from), AtLeastABit, 1);
+    }
+}

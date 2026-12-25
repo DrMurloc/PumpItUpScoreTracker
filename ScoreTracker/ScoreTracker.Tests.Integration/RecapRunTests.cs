@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -109,5 +110,59 @@ public sealed class RecapRunTests : IAsyncLifetime
         await Delete(playerOne, MixEnum.Phoenix);
         await Run();
         Assert.Equal(playerTwo, Assert.Single(await Recaps()).Key);
+    }
+
+    private async Task<JsonNode> SummaryOf(Guid userId, Action<JsonNode>? changed = null)
+    {
+        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        var row = await database.Set<RecapEntity>().SingleAsync(r => r.UserId == userId);
+        var summary = JsonNode.Parse(row.Summary)!;
+        if (changed == null) return summary;
+
+        changed(summary);
+        row.Summary = summary.ToJsonString();
+        await database.SaveChangesAsync();
+        return summary;
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-005")]
+    [Trait("Verifies", "Y26TYPE-008")]
+    public async Task ARunKeepsTheTypeTheOneBeforeSavedAndARunWithOtherRulesDoesNot()
+    {
+        var player = await _seed.SeedUserAsync();
+        var chart = await _seed.SeedPhoenixChartAsync(20);
+        await _seed.AddToMixAsync(chart, TestDataSeeder.Phoenix2MixId, 20);
+        await _site.GetRequiredService<IScoreJournalRepository>().AppendObservations(Enumerable.Range(0, 50).Select(i =>
+            new ScoreJournalEntry(Played.AddMinutes(4 * i), ScoreJournalEntry.OfficialImportSource, player, chart, 950_000 + i,
+                PhoenixPlate.FairGame, false, MixEnum.Phoenix2, Judgements: new JudgementCounts(900, 40, 5, 2, 3))).ToArray(),
+            CancellationToken.None);
+
+        await Run();
+        var chosen = (await SummaryOf(player))["type"]!.GetValue<string>();
+        Assert.Equal(("Specialist", "WhatsTheOtherPadFor"), (chosen, (await SummaryOf(player))["behindTheType"]!.GetValue<string>()));
+
+        await SummaryOf(player, summary => summary["type"] = "Collector");
+        await Run();
+        Assert.Equal("Collector", (await SummaryOf(player))["type"]!.GetValue<string>());
+
+        await SummaryOf(player, summary => summary["rules"] = 0);
+        await Run();
+        Assert.Equal(chosen, (await SummaryOf(player))["type"]!.GetValue<string>());
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26TYPE-014")]
+    public async Task SomebodyWasFirstSeenOnTheirFirstRatingOnAnyMix()
+    {
+        var (playerOne, playerTwo) = (await _seed.SeedUserAsync(), await _seed.SeedUserAsync());
+        var history = _site.GetRequiredService<IPlayerHistoryRepository>();
+        foreach (var (player, mix, day) in new[] { (playerOne, MixEnum.Phoenix2, 9), (playerOne, MixEnum.Phoenix, 4), (playerOne, MixEnum.Rise, 6), (playerTwo, MixEnum.Phoenix, 7) })
+            await history.WriteHistory(mix, new PlayerRatingRecord(player, Played.AddDays(day), 17, 17, 17, 0, 12), CancellationToken.None);
+
+        Assert.Equal(new Dictionary<Guid, DateTimeOffset> { [playerOne] = Played.AddDays(4), [playerTwo] = Played.AddDays(7) },
+            await history.GetFirstSeen(null, CancellationToken.None));
+        Assert.Equal(Played.AddDays(7), Assert.Single(await history.GetFirstSeen(playerTwo, CancellationToken.None)).Value);
+        Assert.Empty(await history.GetFirstSeen(Guid.NewGuid(), CancellationToken.None));
     }
 }

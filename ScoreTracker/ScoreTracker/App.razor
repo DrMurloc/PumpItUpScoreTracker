@@ -33,7 +33,7 @@
     <link href="@Assets["css/site.css"]" rel="stylesheet" />
     <link href="@Assets["css/charts.css"]" rel="stylesheet" />
     <style>@((MarkupString)MixThemes.CssVariablesFor(_shell.ThemeMix))</style>
-    <title>@(_head != null ? $"{_head.Title} | PIU Scores" : L["PIU Scores"].Value)</title>
+    <title>@Title</title>
     @if (_panel != null)
     {
         <style>@((MarkupString)Palettes.LibraryVariables)</style>
@@ -79,7 +79,7 @@
         }
     }
     <ImportMap ImportMapDefinition="Modules" />
-    <HeadOutlet @rendermode="RenderModes.Interactive" />
+    <LiveHead @rendermode="RenderModes.Interactive" Title="@Title" @key="nameof(LiveHead)" />
     <script type="text/javascript">
         (function(c,l,a,r,i,t,y){
             c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -108,10 +108,7 @@
 <body data-enhance-nav="false" class="@MixThemes.CssClassFor(_shell.ThemeMix)">
 <MudProviders @rendermode="RenderModes.Interactive" ThemeMix="_shell.ThemeMix" />
 
-@Bar
-<ShellMoreSheet Model="_shell" />
-<ShellSearchSheet Model="_shell" />
-<ShellBottomNav Model="_shell" />
+@Shell
 <ShellImportPulse @rendermode="RenderModes.Interactive" />
 <ShellMixSeed @rendermode="RenderModes.Interactive" CurrentMix="_shell.CurrentMix" />
 
@@ -178,11 +175,11 @@
     <a class="dismiss">🗙</a>
 </div>
 
-@(LibraryScripts)<script src="_framework/blazor.web.js" autostart="false"></script>
+@(PanelScripts)<script src="_framework/blazor.web.js" autostart="false"></script>
 <script src="@Assets["js/reconnect.js"]"></script>
 <script src="@Assets["_content/MudBlazor/MudBlazor.min.js"]"></script>
 <script src="@Assets["js/page-dock.js"]"></script>
-<script src="@Assets["js/nav.js"]"></script>@(PanelScripts)
+@(MenuScript)
 <script src="@Assets["js/dashboard-grid.js"]"></script>
 <script src="@Assets["js/credential-storage.js"]"></script>
 <script src="@Assets["js/pumbility-calculator.js"]"></script>
@@ -197,7 +194,7 @@
 @code {
     [CascadingParameter] private HttpContext HttpContext { get; set; } = null!;
 
-    private static readonly string[] ComesWithItsPage = { "_content/ScoreTracker.", "js/shell-panel.", "js/shell-recents." };
+    private static readonly string[] ComesWithItsPage = { "_content/ScoreTracker.", "js/shell-panel.", "js/shell-recents.", "js/shell-tally." };
 
     private static ImportMapDefinition? _modules;
 
@@ -206,22 +203,32 @@
     private StaticHeadModel? _head;
     private Story? _story;
 
-    private RenderFragment Bar
+    private string Title => _head != null ? $"{_head.Title} | PIU Scores" : L["PIU Scores"].Value;
+
+    private RenderFragment Shell
     {
         get
         {
             if (_panel != null) return @<PanelShell Model="_panel" />;
-            return @<ShellBar Model="_shell" />;
+            return @<text><ShellBar Model="_shell" />
+<ShellMoreSheet Model="_shell" />
+<ShellSearchSheet Model="_shell" />
+<ShellBottomNav Model="_shell" /></text>;
         }
     }
 
-    private RenderFragment? LibraryScripts => _panel == null
-        ? null
-        : @<text>@foreach (var file in LibraryFiles.Scripts) {<script src="@Assets[LibraryFiles.Folder + file]"></script>}</text>;
-
     private RenderFragment? PanelScripts => _panel == null
         ? null
-        : @<text><script src="@Assets["js/site-search.js"]"></script><script src="@Assets["js/shell-recents.js"]"></script><script src="@Assets["js/shell-panel.js"]"></script></text>;
+        : @<text><script src="@Assets["js/site-search.js"]"></script><script src="@Assets["js/shell-recents.js"]"></script><script src="@Assets["js/shell-tally.js"]"></script><script src="@Assets["js/shell-panel.js"]"></script>@foreach (var file in LibraryFiles.Scripts) {<script src="@Assets[LibraryFiles.Folder + file]"></script>}</text>;
+
+    private RenderFragment? MenuScript
+    {
+        get
+        {
+            if (_panel != null) return null;
+            return @<script src="@Assets["js/nav.js"]"></script>;
+        }
+    }
 
     private ImportMapDefinition Modules => _modules ??= ImportMapDefinition.FromResourceCollection(new ResourceAssetCollection(
         Assets.Where(asset => !ComesWithItsPage.Any(start => asset.Url.StartsWith(start, StringComparison.Ordinal))).ToArray()));

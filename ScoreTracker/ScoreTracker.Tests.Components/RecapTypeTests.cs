@@ -93,6 +93,20 @@ public sealed class RecapTypeTests : RecapTestBase
         if (isYours) Assert.Equal("On a pad 8 of 11 Saturdays and 5 of 11 Tuesdays.", Words(deck.Find(".type .proof")));
     }
 
+    [Theory]
+    [InlineData(6, 12, true)]
+    [InlineData(5, 12, false)]
+    [InlineData(0, 0, false)]
+    [Trait("Verifies", "Y26BADGE-025")]
+    public void TheWeeklyChartsHaveNoNumberUnderHalfTheWeeks(int weeks, int ofWeeks, bool hasANumber)
+    {
+        var deck = DrawType(AType(PlayerType2026.Regular, new BadgeProof.IsItMondayYet(weeks, ofWeeks)));
+
+        Assert.Equal("You never let a Weekly Chart go by.", Words(deck.Find(".type .how")));
+        Assert.Equal(hasANumber ? 1 : 0, deck.FindAll(".type .proof").Count);
+        Assert.Equal(hasANumber ? 2 : 0, Behind(deck, "sh-type").QuerySelectorAll(".pr, .br").Length);
+    }
+
     [Fact]
     [Trait("Verifies", "Y26-005")]
     public void ThePageBehindItSaysWhyHabitByHabit()

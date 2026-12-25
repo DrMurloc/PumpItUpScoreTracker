@@ -55,13 +55,33 @@ public abstract class RecapTestBase : ComponentTestBase
 
     protected static OpenedRecap Seen(RecapDeck deck, bool isYours, params RecapPerson[] others)
     {
-        return Seen(new SeenRecap(PlayerOne, isYours,
-            others.Append(new RecapPerson(PlayerOne, "PLAYERONE", null)).ToDictionary(p => p.Id), deck), LogIn);
+        return Seen(SeenBy(deck, isYours, others), LogIn);
     }
 
-    private static OpenedRecap Seen(SeenRecap seen, params Chart[] charts)
+    protected static SeenRecap SeenBy(RecapDeck deck, bool isYours, params RecapPerson[] others)
+    {
+        return new SeenRecap(PlayerOne, isYours,
+            others.Append(new RecapPerson(PlayerOne, "PLAYERONE", null)).ToDictionary(p => p.Id), deck);
+    }
+
+    protected static OpenedRecap Seen(SeenRecap seen, params Chart[] charts)
     {
         return new OpenedRecap(RecapEditions.Year2026, seen, seen.Deck!, charts);
+    }
+
+    protected static Chart ChartOn(MixEnum mix, string song, ChartType type, int level)
+    {
+        return ChartOf(song, type, level) with { Mix = mix };
+    }
+
+    protected static RecapPerson[] PeopleNamed(params string[] names)
+    {
+        return names.Select(name => new RecapPerson(Guid.NewGuid(), name, null)).ToArray();
+    }
+
+    protected static Somebody[] Hidden(int players, PlayerType2026? type)
+    {
+        return Enumerable.Range(0, players).Select(_ => new Somebody(Guid.NewGuid(), type)).ToArray();
     }
 
     protected static RecapDeck DeckOf(CoverSlide? cover = null, GoodbyeSlide? goodbye = null)
@@ -131,6 +151,11 @@ public abstract class RecapTestBase : ComponentTestBase
     protected static IElement Behind(IRenderedComponent<Deck> deck, string sheet)
     {
         return ((IHtmlTemplateElement)deck.Find($"template[data-behind={sheet}]")).Content.QuerySelector("dialog")!;
+    }
+
+    protected static IEnumerable<string> LabelsIn(IElement place)
+    {
+        return place.QuerySelectorAll("svg[aria-label]").Select(number => number.GetAttribute("aria-label")!);
     }
 
     protected IRenderedComponent<Deck> Draw(OpenedRecap recap)

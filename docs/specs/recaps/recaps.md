@@ -12,8 +12,9 @@ A recap tells a player how a stretch of time went for them: the plays, charts, p
 from everything PIU Scores holds and kept as a deck of slides at an address of its own. The 2026 recap is one, and a
 later one needs only its own time, rules and words. This spec holds what every recap shares: the time it covers, what
 counts as a play in it, who has one, when it's worked out and when it's final, who may open it, whose names it shows,
-and how the deck behaves. What the 2026 recap says on its slides is a spec of its own (see Y26-001). Which plays are
-kept at all is the score history's spec (see HISTORY-001), and the official PIU site's behavior is not described here.
+and how the deck behaves. What the 2026 recap says, and to whom, is in specs of its own (see Y26-001, Y26TYPE-001,
+Y26BADGE-001, Y26FEAT-001, Y26FLAG-001). Which plays are kept at all is the score history's spec (see HISTORY-001),
+and the official PIU site's behavior is not described here.
 
 ## Requirements
 
@@ -90,12 +91,22 @@ player SHALL have one, and each player MUST have at most one of each recap, whic
 ### Requirement: DECK-005 `rebuild-recaps` works everybody out every day
 Where recurring jobs are not parked (`PreventRecurringJobs`), `rebuild-recaps` MUST run every day at 11:45 UTC, after
 the day's account purge (see PURGE-002), and MUST work out again, from everything stored, the recap of every player
-DECK-004 names, for every recap that isn't final. A player it no longer names MUST lose theirs.
+DECK-004 names, for every recap that isn't final. A player it no longer names MUST lose theirs. The first run after a
+release that changes a recap's rules MUST choose every type and kind of year anew (see Y26TYPE-008, Y26TYPE-018). The
+run MUST read scores and official boards a little at a time, save a few recaps at a time, and rest after each piece as
+long as the piece took, so that other work gets through. One that fails or that a restart cuts off MUST leave every
+recap it hasn't saved as it was, and the next one MUST start from the beginning.
 
 #### Scenario: a corrected level
 - **GIVEN** a chart PlayerSeven passed has had its level corrected from 21 to 22, and PlayerSeven has played nothing since
 - **WHEN** `rebuild-recaps` runs
 - **THEN** their recap counts that pass at level 22
+
+#### Scenario: a restart in the middle of a run
+- **GIVEN** `rebuild-recaps` has read scores since 11:45 UTC and hasn't saved a recap yet
+- **WHEN** the site restarts at 11:52
+- **THEN** every recap reads as it did before the run
+- **AND** the next day's run works everybody out again
 
 ### Requirement: DECK-006 One run at a time, and never an older recap over a newer one
 Recaps MUST be worked out one run at a time: while one works, the next MUST wait until it's done. A run MUST NOT save

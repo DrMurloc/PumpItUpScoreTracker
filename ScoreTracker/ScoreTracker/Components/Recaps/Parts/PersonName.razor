@@ -1,12 +1,21 @@
 @if (Recap.Words.NamesGoWithoutTheTitleFace)
 {
-    <span class="na">@Of.Name</span>
+    <span class="na">@_name</span>
 }
 else
 {
-    @Of.Name
+    @_name
 }
 
 @code {
+    private string _name = string.Empty;
+
     [Parameter] [EditorRequired] public RecapPerson Of { get; set; } = null!;
+
+    [Parameter] public bool MayBreakBetweenItsParts { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _name = MayBreakBetweenItsParts ? TextFace.MayBreakBetweenItsParts(Of.Name) : Of.Name;
+    }
 }

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Web.Services;
 
 namespace ScoreTracker.Web.Controllers
@@ -25,15 +26,13 @@ namespace ScoreTracker.Web.Controllers
         [Route("sitemap.xml")]
         public async Task<IActionResult> GetSitemap(CancellationToken cancellationToken)
         {
-            var charts = (await _mediator.Send(new GetChartsQuery(ChartUrlResolver.DefaultMix), cancellationToken))
-                .ToArray();
+            var charts = await ChartsAndGhosts(ChartUrlResolver.DefaultMix, cancellationToken);
             var pages = new List<string> { "https://piuscores.arroweclip.se/Welcome" };
-            pages.AddRange(charts.Select(chart => $"https://piuscores.arroweclip.se{chart.CanonicalPath()}"));
+            pages.AddRange(ChartPages(charts, _ => true));
             var current = charts.Select(c => c.Id).ToHashSet();
             foreach (var mix in Enum.GetValues<MixEnum>().Where(m => m != ChartUrlResolver.DefaultMix))
-                pages.AddRange((await _mediator.Send(new GetChartsQuery(mix), cancellationToken))
-                    .Where(c => c.OriginalMix == mix && !current.Contains(c.Id))
-                    .Select(chart => $"https://piuscores.arroweclip.se{chart.CanonicalPath()}"));
+                pages.AddRange(ChartPages(await ChartsAndGhosts(mix, cancellationToken),
+                    c => c.OriginalMix == mix && !current.Contains(c.Id)));
             pages.Add("https://piuscores.arroweclip.se/Charts");
             pages.Add("https://piuscores.arroweclip.se/TierLists");
             pages.Add("https://piuscores.arroweclip.se/WeeklyCharts");
@@ -70,6 +69,18 @@ namespace ScoreTracker.Web.Controllers
             }
 
             return Content(xml.ToString(), "application/xml; charset=utf-8");
+        }
+
+        private async Task<IReadOnlyList<Chart>> ChartsAndGhosts(MixEnum mix, CancellationToken cancellationToken)
+        {
+            return (await _mediator.Send(new GetChartsQuery(mix, IncludeGhosts: true), cancellationToken)).ToArray();
+        }
+
+        private static IEnumerable<string> ChartPages(IEnumerable<Chart> charts, Func<Chart, bool> isListedHere)
+        {
+            return ChartUrlResolver.OnePerAddress(charts)
+                .Where(c => !c.IsGhost && isListedHere(c))
+                .Select(c => $"https://piuscores.arroweclip.se{c.CanonicalPath()}");
         }
 
         /// <summary>

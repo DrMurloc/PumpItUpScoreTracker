@@ -24,6 +24,18 @@ internal static class RecapJson
         return JsonSerializer.Deserialize<T>(json, Options);
     }
 
+    public static T? ReadWhereItStillCan<T>(string json) where T : class
+    {
+        try
+        {
+            return Read<T>(json);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
     private static void SayWhichRecordItIs(JsonTypeInfo written)
     {
         var contracts = typeof(RecapDeck).Assembly;

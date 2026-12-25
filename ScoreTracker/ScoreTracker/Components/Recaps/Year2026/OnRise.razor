@@ -1,0 +1,136 @@
+<RecapSlide Name="rise">
+    <div class="all @_kind" style="--l:@_lines.Count">
+        <div class="wo">
+            <h2 id="t-rise" data-fit="@(_kind switch { "top one" => 6, "top" => 3, _ => 2 })"><Say Text="@_title.Text" With="_title.With" /></h2>
+            <div class="tx" data-fit="box">
+                @foreach (var (line, picture) in _lines)
+                {
+                    @if (picture == null)
+                    {
+                        <p><Say Sentences="line" /></p>
+                    }
+                    else
+                    {
+                        <div class="hard"><SongPicture Of="picture" WithItsBall="true" /><p><Say Sentences="line" /></p></div>
+                    }
+                }
+            </div>
+        </div>
+        @if (_versus is { } versus)
+        {
+            var isEven = versus.FeetWon == versus.HandsWon;
+            @if (_feetWon)
+            {
+                <StepOfTheStage IsLeft="true" On="StepOfTheStage.Standing.OnTheirFeet" Who="Recap.Player"><Front><OnAStep Count="versus.FeetWon" Skin="@NumberArt.Gold" /></Front></StepOfTheStage>
+                <StepOfTheStage On="StepOfTheStage.Standing.OnTheirHands" Who="Recap.Player"><Front><OnAStep Count="versus.HandsWon" Skin="@(isEven ? NumberArt.Gold : NumberArt.Ink)" /></Front></StepOfTheStage>
+            }
+            else
+            {
+                <StepOfTheStage IsLeft="true" On="StepOfTheStage.Standing.OnTheirHands" Who="Recap.Player"><Front><OnAStep Count="versus.HandsWon" Skin="@NumberArt.Gold" /></Front></StepOfTheStage>
+                <StepOfTheStage On="StepOfTheStage.Standing.OnTheirFeet" IsWaving="true" Who="Recap.Player"><Front><OnAStep Count="versus.FeetWon" Skin="@NumberArt.Ink" /></Front></StepOfTheStage>
+            }
+        }
+        else if (_kind == "off")
+        {
+            <StepOfTheStage IsLeft="true"><Emblem Of="SignArt.Shoes" Class="shoes" /></StepOfTheStage>
+            <StepOfTheStage On="StepOfTheStage.Standing.OnTheirHands" Who="Recap.Player"><Front><NumberArt Text="@Recap.Words.Count(Slide.PassedCharts)" /></Front></StepOfTheStage>
+        }
+        else
+        {
+            <StepOfTheStage IsLeft="true" On="StepOfTheStage.Standing.OnTheirHands" Who="Recap.Player"><Front><NumberArt Text="@L.RankOf(1, RankedAmong.Players)" /></Front></StepOfTheStage>
+            @if (_only != null)
+            {
+                <StepOfTheStage><SongPicture Of="_only" WithItsBall="true" /></StepOfTheStage>
+            }
+            else
+            {
+                <StepOfTheStage On="StepOfTheStage.Standing.OnTheirHands"><Front><NumberArt Text="@L.RankOf(2, RankedAmong.Players)" Skin="@NumberArt.Ink" /></Front></StepOfTheStage>
+            }
+        }
+        <Door To="sh-rise" Says="@Recap.Words.Plain(L["You on Rise"])" />
+    </div>
+</RecapSlide>
+<OnRiseSheet Slide="Slide" />
+
+@code {
+    private readonly List<(IReadOnlyList<Sentence> Line, Chart? Picture)> _lines = new();
+    private bool _feetWon;
+    private string _kind = string.Empty;
+    private Chart? _only;
+    private Sentence _title = null!;
+    private BothWays? _versus;
+
+    [Parameter] [EditorRequired] public RiseSlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _lines.Clear();
+        _only = Slide is { TopScores: 1, HardestTopScores: [var only, ..] } ? Recap.ChartOn(only.Score) : null;
+        _versus = Slide.HandsAgainstFeet();
+        if (_versus is { } versus) HandsAgainstFeet(versus);
+        else if (Slide.TopScores > 1 || _only != null) TopScores();
+        else ShoesOff();
+    }
+
+    private void HandsAgainstFeet(BothWays versus)
+    {
+        var (feet, hands) = (versus.FeetWon, versus.HandsWon);
+        _feetWon = feet >= hands;
+        _kind = feet == hands ? "vs even" : "vs";
+        _title = new Sentence(feet == hands ? L["Too close to call."] : _feetWon ? L["Your feet won."] : L["Your hands won."]);
+        Tell(_feetWon
+            ? new Sentence(L["Feet {0}, hands {1}, on {2} charts played both ways."], feet, hands, versus.Charts)
+            : new Sentence(L["Hands {0}, feet {1}, on {2} charts played both ways."], hands, feet, versus.Charts), versus.Ties() switch
+        {
+            0 => null,
+            1 => new Sentence(L["{0} tie."], SaidValue.Few(1)),
+            var ties => new Sentence(L["{0} ties."], SaidValue.Few(ties))
+        });
+        var widest = (_feetWon ? versus.WidestForTheFeet : versus.WidestForTheHands).FirstOrDefault();
+        if (feet != hands && widest != null && Recap.ChartOnAPad(widest.ChartId) is { } chart)
+            Tell(new Sentence(L["By the most on {0}: {1} to {2}."], chart, Math.Max(widest.Feet, widest.Hands), Math.Min(widest.Feet, widest.Hands)));
+        if (Slide.TopScores > 0)
+            Tell(new Sentence(Slide.TopScores == 1
+                ? L["Nobody here beats you on {0} Rise chart."]
+                : L["Nobody here beats you on {0} Rise charts."], SaidValue.Few(Slide.TopScores)));
+        else TellHowManyTheyPassed();
+    }
+
+    private void TopScores()
+    {
+        _kind = _only != null ? "top one" : "top";
+        var better = new Sentence(L["On Rise, nobody on PIU Scores has a better one."]);
+        if (_only != null)
+        {
+            _title = new Sentence(L["Top score here on {0}."], _only);
+            Tell(new Sentence(L["{0}."], Slide.HardestTopScores[0].Score.Score), better);
+        }
+        else
+        {
+            _title = new Sentence(L["Top score here on {0} charts."], Slide.TopScores);
+            Tell(better);
+        }
+
+        TellHowManyTheyPassed();
+    }
+
+    private void ShoesOff()
+    {
+        _kind = "off";
+        _title = new Sentence(L["Shoes off."]);
+        Tell(new Sentence(L["{0} charts passed on Rise."], SaidValue.Few(Slide.PassedCharts)));
+        if (Recap.ChartOn(Slide.Hardest) is { } hardest)
+            _lines.Add(([new Sentence(L["The hardest: {0}, {1}."], hardest, Slide.Hardest.Score)], hardest));
+    }
+
+    private void TellHowManyTheyPassed()
+    {
+        if (!Slide.PassedChartsAreToldElsewhere)
+            Tell(new Sentence(L["{0} charts on Rise so far."], SaidValue.Few(Slide.PassedCharts)));
+    }
+
+    private void Tell(params IEnumerable<Sentence?> line)
+    {
+        _lines.Add((line.OfType<Sentence>().ToArray(), null));
+    }
+}

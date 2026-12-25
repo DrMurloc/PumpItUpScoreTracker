@@ -292,6 +292,21 @@ namespace ScoreTracker.Communities.Infrastructure
                 .ToArray();
         }
 
+        async Task<IReadOnlyDictionary<Guid, Name>> ICommunityReader.GetNamesReadBy(Guid? viewerId,
+            IReadOnlyCollection<Guid> communityIds, CancellationToken cancellationToken)
+        {
+            var banned = nameof(CommunityRole.Banned);
+            var isPrivate = nameof(CommunityPrivacyType.Private);
+            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+            return await database.Set<CommunityEntity>()
+                .Where(c => communityIds.Contains(c.Id) && (c.PrivacyType != isPrivate ||
+                                                            database.Set<CommunityMembershipEntity>().Any(m =>
+                                                                m.CommunityId == c.Id && m.UserId == viewerId &&
+                                                                m.Role != banned)))
+                .Select(c => new { c.Id, c.Name })
+                .ToDictionaryAsync(c => c.Id, c => Name.From(c.Name), cancellationToken);
+        }
+
         async Task<IReadOnlyDictionary<Name, IReadOnlyList<Guid>>> ICommunityReader.GetUserCommunityMembers(
             Guid userId, CancellationToken cancellationToken)
         {

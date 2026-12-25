@@ -5,11 +5,12 @@
         <Button Kind="Kind.Quiet" Size="LibrarySize.Small" aria-label="@L["Mix: {0}", Shell.CurrentMix.GetName()]" data-panel="mix">
             @if (Shell.CurrentMix.IsPrimary())
             {
-                <img src="@MixChoices.LogoFor(Shell.CurrentMix)" alt="" />
+                <GameArt Art="ArtKind.Mix" Name="@Shell.CurrentMix.GetName()" Hidden="true" />
                 @if (Shell.CurrentMix == MixEnum.RiseArcade)
                 {
-                    <span>Arcade</span>
+                    <span class="sh-beside-logo">Arcade</span>
                 }
+                <span class="sh-mix-name">@Shell.CurrentMix.GetName()</span>
             }
             else
             {
@@ -21,7 +22,7 @@
         @foreach (var mix in MixChoices.Primary)
         {
             <a class="sh-choice" href="@MixChoices.AddressOf(mix, Shell.ReturnUrl)" aria-current="@(mix == Shell.CurrentMix ? "true" : null)">
-                <img src="@MixChoices.LogoFor(mix)" alt="" />@mix.GetName()
+                <GameArt Art="ArtKind.Mix" Name="@mix.GetName()" Hidden="true" />@mix.GetName()
             </a>
         }
         <hr />

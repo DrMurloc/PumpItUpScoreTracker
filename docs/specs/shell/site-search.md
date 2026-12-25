@@ -6,52 +6,25 @@ prefix: SEARCH
 ## Purpose
 
 One box finds anything on the site: its pages, the folders of the tier lists, the songs and charts of the mix in view,
-communities and players. It stands in the app bar with the mix pill in it, and shows what it finds in the panel it
-shares with the menu (see NAV-025, NAV-026), and where the player was last before anything is typed (see RECENT-001).
-Everything but the players is answered in the browser, on the keystroke. Visitors and signed-in players search alike;
-what differs is which players they may see, and which of a page's rows say "Sign in". On a screen narrower than 960 px
-the bottom nav's search sheet (see NAV-015) has a search of its own, which finds charts and players alone, as
-SEARCH-002, SEARCH-003 and SEARCH-008 to SEARCH-011 say. This spec also owns how the chart pickers on the site match
-and order charts (see SEARCH-006). Which charts a mix holds (see CATALOG-004), who may see a player (see VISIBLE-002),
-which board players a search finds (see OPLAYER-004), what the menu holds (see NAV-023) and the 404 page's "Find a
-chart", which opens the search (see PAGE-010), are stated elsewhere.
+communities and players. It stands in the app bar with the mix pill in it, or on a phone at the top of the menu's
+sheet, and shows what it finds in the panel it shares with the menu (see NAV-026, NAV-029), and where the player was
+last before anything is typed (see RECENT-001). Everything but the players is answered in the browser, on the
+keystroke. Visitors and signed-in players search alike; what differs is which players they may see, and which of a
+page's rows say "Sign in". This spec also owns how the chart pickers on the site match and order charts (see
+SEARCH-006), which is not how the search does. Which charts a mix holds (see CATALOG-004), who may see a player (see
+VISIBLE-002), which board players a search finds (see OPLAYER-004), what the menu holds (see NAV-023) and the 404
+page's "Find a chart", which opens the search (see PAGE-010), are stated elsewhere. So that the maintainer sees how
+often the search has no answer, searches are counted by the day, and nothing of them is kept (see SEARCH-027).
 
 ## Requirements
 
-### Requirement: SEARCH-002 Three sections in a fixed order, each capped and labelled
-The search sheet MUST list up to three sections in this order, each under its label, and a section with no rows MUST
-NOT show its label. A label row MUST NOT be selectable, by pointer or by the arrow keys.
-
-| Section | Label | Rows at most | What it finds |
-|---|---|---|---|
-| Charts | `Charts` | 8 | the charts of the mix in view (see CATALOG-004), matched and ordered as SEARCH-004 and SEARCH-005 say |
-| Site players | `Players` | 4 | the players the viewer may see, as SEARCH-007 says |
-| Board players | `Board players` | 4 | the board players of the mix in view, as SEARCH-009 says |
-
-#### Scenario: a term with no board players
-- **GIVEN** the mix in view is Phoenix 2, twelve of its charts and two visible players contain "ro", and no board player's tag does
-- **WHEN** a player types "ro"
-- **THEN** the list shows `Charts` with 8 charts, then `Players` with 2 players
-- **AND** no `Board players` label is shown
-
-### Requirement: SEARCH-003 A blank box lists charts only
-A search sheet whose box is empty, or holds only spaces, MUST list the first 8 charts of the mix in view in the order
-SEARCH-005 gives a blank term, and MUST NOT look up or list any player, site or board.
-
-#### Scenario: opening the box before typing
-- **GIVEN** the mix in view is Phoenix 2
-- **WHEN** a visitor puts the cursor in the empty box
-- **THEN** the list shows the `Charts` section with the mix's first 8 charts by song name
-- **AND** no `Players` or `Board players` section is shown
-
 ### Requirement: SEARCH-004 A chart picker finds a chart by its song name and difficulty
-A chart picker (see SEARCH-006), and the search sheet, MUST search a chart by its display name, the song name, a space
-and the chart's difficulty as the site writes it (`Gargoyle D22`; on a legacy mix that names difficulty slots, the slot
-and level, such as `Hard 6`). A chart MUST match when its display name contains the term, letter case ignored, after
-the term's leading and trailing spaces are dropped. A term that ends in a space and a difficulty shorthand MUST be read
-as that difficulty, as the table says, and MUST then match only charts of that type and level whose display name
-contains the rest of the term. Two charts with the same display name on a mix, letter case ignored, MUST be listed
-once.
+A chart picker (see SEARCH-006) MUST search a chart by its display name, the song name, a space and the chart's
+difficulty as the site writes it (`Gargoyle D22`; on a legacy mix that names difficulty slots, the slot and level, such
+as `Hard 6`). A chart MUST match when its display name contains the term, letter case ignored, after the term's leading
+and trailing spaces are dropped. A term that ends in a space and a difficulty shorthand MUST be read as that
+difficulty, as the table says, and MUST then match only charts of that type and level whose display name contains the
+rest of the term. Two charts with the same display name on a mix, letter case ignored, MUST be listed once.
 
 | The term ends in | Read as |
 |---|---|
@@ -115,63 +88,6 @@ be ordered by the rungs below, and alphabetically by site name within a rung.
 - **WHEN** a visitor types "roxy"
 - **THEN** the one player found is Zed
 
-### Requirement: SEARCH-008 A player row shows who it is and how they relate to you
-A `Players` row of the search sheet MUST show the player's avatar and site name, their game tag beside it when the tag
-differs from the name (letter case ignored), and "You" when the row is the viewer. The row MUST carry the mark a site
-player's row carries (see VISIBLE-005).
-
-#### Scenario: a game tag that is the name
-- **GIVEN** a public player named Roxy whose game tag is ROXY
-- **WHEN** a visitor's search lists them
-- **THEN** the row shows Roxy and no game tag
-
-### Requirement: SEARCH-009 A board player row shows the tag's name and its link
-The `Board players` section MUST list the board players of the mix in view that a search finds (see OPLAYER-004), and
-a mix with none lists no section. A row MUST show the tag's avatar, or the site's default avatar when the tag has
-none, the tag's name (see OPLAYER-002) with the `#` and digits beside it, and "You" when the tag is linked to the
-viewer's account. A board tag linked to a public account MUST carry the mark "Linked to a site account". A linked
-tag's row MUST be marked on its account's bases the way SEARCH-008 marks a player row, and an unlinked tag's row MUST
-NOT be marked. The two sections MUST never be merged: a player found as a site player and through a board tag linked
-to them keeps a row in each.
-
-#### Scenario: a linked board tag
-- **GIVEN** the public player Roxy, who shares the community Example Crew with the viewer, is linked to the board tag ROXY#4471
-- **WHEN** the viewer types "ro" with Phoenix 2 in view
-- **THEN** the `Board players` row reads ROXY with #4471 beside it and carries "Linked to a site account"
-- **AND** the row is marked as a member of a community the viewer shares
-
-### Requirement: SEARCH-010 Picking a row opens its page
-Picking a row of the search sheet MUST open the row's page in a full page load, as the table says; picking a label row
-MUST do nothing.
-
-| Row | Opens |
-|---|---|
-| a chart | the chart's page at its address on the mix in view, which redirects to the canonical address when that is another (see CPAGE-001, CPAGE-004) |
-| a site player | `/Player/{id}`, the player's page |
-| a board player | `/OfficialLeaderboards/Players?player=<tag>`, the official Players page for that tag, the tag URL-escaped (`ROXY%234471`) |
-
-#### Scenario: picking a board player
-- **GIVEN** a search lists the board tag ROXY#4471
-- **WHEN** the visitor picks it
-- **THEN** the page `/OfficialLeaderboards/Players?player=ROXY%234471` loads
-
-### Requirement: SEARCH-011 The search runs once typing pauses
-The search sheet's search MUST run once 250 ms pass with no new keystroke. One that runs while the charts of the mix in
-view are still loading MUST wait for them, and MUST NOT answer as if the mix had none. A player or board lookup
-abandoned because the next character arrived MUST end quietly, listing no players for its term, and MUST NOT surface as
-an error.
-
-#### Scenario: typing on
-- **GIVEN** a player has typed "ro" and its player lookup is still running
-- **WHEN** they type "x"
-- **THEN** the "ro" lookup ends listing no players
-- **AND** no error is shown
-
-#### Scenario: typing before the charts have loaded
-- **GIVEN** a page has just opened, the mix in view holds Gargoyle D22, and the search box is still loading the mix's charts
-- **WHEN** a player types "gargoyle"
-- **THEN** once the charts have loaded, the list shows Gargoyle D22 without another keystroke
-
 ### Requirement: SEARCH-012 The browser holds pages and songs, and only the server knows people
 What the search answers by itself MUST come from two files the browser keeps: the songs and charts of the mix in view,
 and the pages, tier list folders and communities everyone may read (see CMTY-006), for the page's language, the mix and
@@ -187,12 +103,16 @@ limit.
 - **THEN** neither PlayerOne nor Example Crew is in it
 - **AND** asking the server for "PlayerOne" finds nobody
 
-### Requirement: SEARCH-013 One search box in the app bar
-Every page that carries the app bar (see NAV-001) MUST carry one search box in it from 960 px wide, reading "Find a
-page, chart or player" while it is empty, with the mix pill at its start (see CURMIX-001) and, while the panel is
-closed, the keys that open it, "Ctrl K", at its end. Once something is typed it MUST show an ✕, "Empty the box". It
-MUST search the mix in view (see CURMIX-007), and MUST answer before the page's live connection is up and while it is
-down (see PAGE-003).
+### Requirement: SEARCH-013 One search box, in the app bar or in the sheet
+Every page that carries the app bar (see NAV-001) MUST carry one search box, reading "Find a page, chart or player"
+while it is empty and standing where the table says. Once something is typed it MUST show an ✕, "Empty the box". It
+MUST search the mix in view (see CURMIX-007), find the same on every screen, and answer before the page's live
+connection is up and while it is down (see PAGE-003).
+
+| Screen | The search box |
+|---|---|
+| 960 pixels and up | in the app bar, with the mix pill at its start (see CURMIX-001) and, while the panel is closed, the keys that open it, "Ctrl K", at its end |
+| below 960 pixels | at the top of the sheet the bottom nav's Menu opens (see NAV-029) |
 
 #### Scenario: typing on a page that has just opened
 - **GIVEN** a visitor on a desktop is viewing Rise, and the page's live connection is not up yet
@@ -333,14 +253,15 @@ or the lowest for a viewer without one (see SEARCH-019). On a mix with legacy sc
 A song of the mix in view MUST be found by its name or its Korean name, in every language, and MUST be one row: its
 jacket, its name, and a difficulty ball for each of its charts, each ball a link to its chart. The Korean name MUST
 stand beside the name on a page in 한국어, and wherever Korean is typed. Songs on the same line of SEARCH-016 MUST be
-ordered shortest name first, then by name. When a song has more than four charts, its row MUST hold the three nearest
-the level typed, or else the player's own level, and "+{n}" for the others, a co-op chart counting as one level away.
-The player's own level is their Singles or Doubles competitive level on the mix (see RATING-008), as a whole number; a
-viewer without one MUST get the lowest charts. When more than five songs match, and `/Charts` finds each of them for
-what was typed, "See all {n}" beside "Charts" MUST open `/Charts` searching for it (see CHARTS-002).
+ordered shortest name first, then by name. A row has room for four balls, or nine from 700 to 959 pixels wide. When a
+song has more charts than that, its row MUST hold one ball fewer, those nearest the level typed or else the player's
+own level, and "+{n}" for the others, a co-op chart counting as one level away. The player's own level is their Singles
+or Doubles competitive level on the mix (see RATING-008), as a whole number; a viewer without one MUST get the lowest
+charts. When more than five songs match, and `/Charts` finds each of them for what was typed, "See all {n}" beside
+"Charts" MUST open `/Charts` searching for it (see CHARTS-002).
 
 #### Scenario: a song with eight charts
-- **GIVEN** PlayerOne's singles level is 22 and their doubles level 23, and Gargoyle holds S4, S7, S11, S18, S22, D14, D20 and D23 on Phoenix 2
+- **GIVEN** PlayerOne is on a phone, their singles level is 22 and their doubles level 23, and Gargoyle holds S4, S7, S11, S18, S22, D14, D20 and D23 on Phoenix 2
 - **WHEN** they type "gargoyle" with Phoenix 2 in view
 - **THEN** the answer is Gargoyle, with S22, D20, D23 and "+5"
 - **AND** "Charts" lists Gargoyle - FULL SONG -
@@ -383,9 +304,10 @@ board players of the mix in view who are none of them (see OPLAYER-004). A row M
 name, over their country's flag when they have one, and the `#` and digits of their tag. A board tag linked to a listed
 player MUST share that player's row; one linked to a player the viewer may not see MUST stand as any other tag, saying
 nothing of the link. For a signed-in viewer a row MUST carry in words the first that fits of "You", "Rival" and "In
-your community", on the bases of VISIBLE-005. Players MUST be looked up once 250 ms pass with no new keystroke, a
-placeholder row standing there until they come, and a lookup the next letter overtakes MUST end without a word. When
-the server cannot be reached the section MUST read "Players need a connection. Everything else here works without one."
+your community", on the bases of VISIBLE-005, below 960 pixels as an icon alone. Players MUST be looked up once 250 ms
+pass with no new keystroke, a placeholder row standing there until they come, and a lookup the next letter overtakes
+MUST end without a word. When the server cannot be reached the section MUST read "Players need a connection. Everything
+else here works without one."
 
 #### Scenario: a rival with a linked tag
 - **GIVEN** PlayerNine holds the public player Roxy as a rival, and Roxy is linked to the board tag ROXY#4471
@@ -434,8 +356,9 @@ With none that near it MUST list, under "Start here", the first four pages of SE
 One row MUST be marked from the start: the answer, which says "Enter" at its end unless it is a song, or else the first
 row that is no mix (see SEARCH-023). The keys MUST do what the table says while the cursor is in the box, the pointer
 over a row MUST mark it, and a key a Korean or Japanese keyboard is still using to put a letter together MUST NOT move
-or take a row. A screen reader MUST be told how many rows there are and which one is marked, and Tab MUST go from the
-box to the rows and then to the menu.
+or take a row. Below 960 pixels wide only the answer MUST look marked, without the word "Enter", and the Go key of a
+phone's keyboard MUST do what Enter does. A screen reader MUST be told how many rows there are and which one is marked,
+and Tab MUST go from the box to the rows and then to the menu.
 
 | Key | Does |
 |---|---|
@@ -470,3 +393,32 @@ browser's own way to open a new tab works on it.
 - **GIVEN** a search lists the board tag ROXY#4471, which is linked to no account
 - **WHEN** the visitor takes the row
 - **THEN** `/OfficialLeaderboards/Players?player=ROXY%234471` loads
+
+### Requirement: SEARCH-027 A search is counted by the day, and nothing of it is kept
+One search MUST run from the first letter typed until a row is taken or the box is left - closed, emptied, or its page
+left - and MUST then add one to a total of its UTC day, split by the three things in the table and by nothing else.
+What was typed, what was taken, who searched, the page's language and any time finer than the day MUST NOT be kept. A
+count that cannot be saved MUST be lost without a word, and the page MUST NOT wait for one. How many counts one visitor
+may send has a limit.
+
+| Split by | Its values |
+|---|---|
+| how it ended | a row was taken; it was left with answers showing; it was left with nothing found, "Closest:" (see SEARCH-024) counting as nothing found |
+| how it was asked | in four words or more, or with a question mark at its end; or shorter |
+| the screen | a phone, below 960 pixels wide; or a desktop |
+
+#### Scenario: a question nobody answers
+- **GIVEN** PlayerOne, on a phone, has typed "how do i pass d22?" and nothing is found
+- **WHEN** they close the sheet at 21:40 UTC on 2027-01-12
+- **THEN** the total of 2027-01-12 for searches left with nothing found, asked as a question, on a phone, is one higher
+- **AND** neither the question nor PlayerOne is kept anywhere
+
+### Requirement: SEARCH-028 The maintainer reads the last 30 days
+The admin home (see NAV-018) MUST show the maintainer, in one table and in English in every language, how many searches
+the last 30 days had, how many of them were left with nothing found, and how many of those were questions, for phones
+and for desktops (see SEARCH-027).
+
+#### Scenario: a look at the month
+- **GIVEN** the maintainer is on `/Admin` on 2027-01-31
+- **WHEN** they look at the table of searches
+- **THEN** it says how many searches found nothing on phones and on desktops, and no word anybody typed

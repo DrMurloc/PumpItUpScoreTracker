@@ -67,10 +67,9 @@ public sealed class ChartUrlResolver
         if (!MixesBySlug.TryGetValue(mixSlug.ToLowerInvariant(), out var mix)) return null;
         var song = songSlug.ToLowerInvariant();
         var difficulty = difficultySlug.ToLowerInvariant();
-        var match = (await Charts(mix, cancellationToken))
-            .Where(c => ChartSlugs.DifficultySlug(c) == difficulty &&
-                        ChartSlugs.SlugifySong(c.Song.Name) == song)
-            .OrderBy(c => c.Id)
+        var match = OnePerAddress((await Charts(mix, cancellationToken))
+                .Where(c => ChartSlugs.DifficultySlug(c) == difficulty &&
+                            ChartSlugs.SlugifySong(c.Song.Name) == song))
             .FirstOrDefault();
         if (match == null) return null;
 
@@ -83,6 +82,11 @@ public sealed class ChartUrlResolver
     {
         return await FindInMix(viewerMix, chartId, cancellationToken)
                ?? await FindInMix(urlMix, chartId, cancellationToken);
+    }
+
+    public static IEnumerable<Chart> OnePerAddress(IEnumerable<Chart> charts)
+    {
+        return charts.GroupBy(c => c.CanonicalPath()).Select(sharing => sharing.MinBy(c => c.Id)!);
     }
 
     private async Task<Chart?> FindInMix(MixEnum mix, Guid chartId, CancellationToken cancellationToken)

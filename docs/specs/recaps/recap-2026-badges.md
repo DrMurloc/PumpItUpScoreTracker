@@ -7,10 +7,11 @@ prefix: Y26BADGE
 
 A badge of the 2026 recap names a habit of a player's, such as Goes Down Swinging or Sir, We're Closing: how they hit,
 when they play, what they play next, what they pick, and who they play with. There are 43. Each is measured on the
-player's own plays of the year, each has a minimum of its own, and nobody has to play much to earn one. Elsewhere on
-the site a badge is a skill a chart asks for; here it's always a habit of a player's. This spec says what each badge
-measures, the least it takes to measure it, and where its bar is. What counts as a play, a dated play, a session and a
-second account is the recaps spec's (see DECK-002, DECK-003, DECK-010).
+player's own plays of the year, each has a minimum of its own, and nobody has to play much to earn one. A player's
+type rests on their badges (see Y26TYPE-002), and their card is backed up by them (see Y26-013). Elsewhere on the site
+a badge is a skill a chart asks for; here it's always a habit of a player's. This spec says what each badge measures,
+the least it takes to measure it, and where its bar is. What counts as a play, a dated play, a session and a second
+account is the recaps spec's (see DECK-002, DECK-003, DECK-010).
 
 ## Requirements
 
@@ -140,12 +141,12 @@ MUST be left out here and in Y26BADGE-005 to Y26BADGE-007.
 - **THEN** they have Eyes Bigger Than Your Feet, with 15 of 30, and If at First You Don't SSS
 
 ### Requirement: Y26BADGE-009 A player's own day
-Where a badge or an achievement goes by a player's days, a day MUST start in the middle of their quietest hours and
-not at midnight: the middle of the longest stretch of the clock that holds no more than 2% of their dated plays, every
-session weighing the same, over Phoenix 2 and, from their first dated play there on, Phoenix. That moment MUST read
-06:00 on the player's own clock, which gives each day its date and weekday. The clock MUST be the one nearest the time
-of the country on their account, and without a country one at most 13 and a half hours ahead of UTC. A day MUST count
-as played when a session began on it.
+Where a badge, an achievement or a board (see Y26FLAG-011) goes by a player's days, a day MUST start in the middle of
+their quietest hours and not at midnight: the middle of the longest stretch of the clock that holds no more than 2% of
+their dated plays, every session weighing the same, over Phoenix 2 and, from their first dated play there on, Phoenix.
+That moment MUST read 06:00 on the player's own clock, which gives each day its date and weekday. The clock MUST be
+the one nearest the time of the country on their account, and without a country one at most 13 and a half hours ahead
+of UTC. A day MUST count as played when a session began on it.
 
 #### Scenario: a song after midnight
 - **GIVEN** PlayerTen plays between 19:00 and 02:00 by their own clock, and never in the morning
@@ -333,9 +334,10 @@ is, those without a play counting too. Weeks and days that begin after the time 
 ### Requirement: Y26BADGE-021 Fan Club President: one artist, over and over
 Fan Club President MUST be measured as how many times bigger one song artist's share of the player's charts is than
 their share of everybody's, for the artist where that is most: dated plays, each chart once a session, and for
-everybody those of every player with 50 plays or more in one pile, the player included. The different spellings of a
-name MUST be one artist, and a song by two artists MUST count for both. It takes 15 such plays, three songs and five
-sessions of the artist, and 50 plays in all, and MUST be earned at 4 times or more.
+everybody those of every player with 50 plays or more in one pile, the player included. An artist nobody in that pile
+has played MUST NOT be compared. The different spellings of a name MUST be one artist, and a song by two artists MUST
+count for both. It takes 15 such plays, three songs and five sessions of the artist, and 50 plays in all, and MUST be
+earned at 4 times or more.
 
 #### Scenario: a song by two artists
 - **GIVEN** PlayerTwentyTwo plays Versailles, a song by HyuN and MIIM, in six sessions
@@ -382,3 +384,27 @@ Feet! not looked at.
 - **GIVEN** PlayerTwentySix has 80 plays, holds Look, No Feet! and no other badge
 - **WHEN** their recap is worked out
 - **THEN** they have None of the Above too
+
+### Requirement: Y26BADGE-025 The number a badge is told with
+Where a badge backs something up, it MUST be told with its measure in the player's own numbers, over the plays its
+rule counts, except as the table says. A share MUST be rounded to a whole percent on screen. The badges of
+Y26BADGE-016 on dated plays, both of Y26BADGE-019, Best Two Out of Three and That One Didn't Count MUST add what most
+people do: the share of the player in the middle among those with 30 such plays or more, and "hardly any" when it's
+under 1%. A share of dated plays MUST say so when fewer than 70% of the player's plays have a date.
+
+| Badge | It's told with |
+|---|---|
+| Rough Game, Good Time | the letter grade of the middle score among their first passes on singles and doubles no more than two levels below their competitive level for the type (see RATING-008) |
+| If at First You Don't SSS | how many runs they stopped, and the grade they stopped for most often (see HISTORY-007), or "the goal" when that was a plate or none is known |
+| A Wild {Name} Appeared | the longest wait between two days played |
+| Just One Credit, Sir, We're Closing | the length of the middle session, with the songs in the middle one for the first and the longest session for the second |
+| No Second Dates | the share of all their plays that were the first of a chart they hadn't passed on Phoenix either |
+| One Folder at a Time | the folder they've played most different charts of, and how many of how many |
+| The Whole Buffet | the lowest and the highest level of one type in the session where those were furthest apart, of two alike the one that went higher |
+| What's the Other Pad For?, I Paid for the Whole Stage | how many plays were of the other kind, or that not one was |
+| Is It Monday Yet? | the weeks with a weekly chart out of their weeks, and no number at all when those are fewer than half |
+
+#### Scenario: most people
+- **GIVEN** 42 of PlayerTwentySeven's 120 dated plays, all their plays, are K-Pop, and the player in the middle plays 12%
+- **WHEN** their type is told
+- **THEN** it reads "42 of 120 plays were K-Pop, 35%. Most people: 12%."

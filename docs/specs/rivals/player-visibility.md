@@ -127,7 +127,7 @@ winner its community half brought, World members included (see COMPWID-016); and
 list follows it only for the sources of peers the viewer picked (see PEERS-003, PROGWID-007). A community MUST mark its
 members only when it is one the viewer belongs to, World and the country communities aside. The marks MUST be the same
 colors in every theme, the rival, community and split marks each a tint across the row with a bar down each edge. The
-site search MUST say the mark in words instead (see SEARCH-022), and the search sheet the viewer's own alone, "You".
+site search MUST say the mark in words, or as an icon, instead (see SEARCH-022).
 
 | Order | The row's player | The mark |
 |---|---|---|

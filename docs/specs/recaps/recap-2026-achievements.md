@@ -7,9 +7,10 @@ prefix: Y26FEAT
 
 An achievement of the 2026 recap is something a player did, once, that is worth telling: a pass after eleven fails, a
 Perfect Game at the same second as somebody else's, a whole folder passed. There are 43, some held by most players and
-some by a handful, and nearly all of them name the chart, the number or the day they were earned with. This spec says
-what each one takes, and which of several is the one that's told. What counts as a play, a dated play and a session is
-the recaps spec's (see DECK-002, DECK-003); fails, stopped runs and walk-offs are the badges' (see Y26BADGE-002).
+some by a handful, and nearly all of them name the chart, the number or the day they were earned with. They back up a
+player's card (see Y26-013) and fill a door of More from your year (see Y26-016). This spec says what each one takes,
+and which of several is the one that's told. What counts as a play, a dated play and a session is the recaps spec's
+(see DECK-002, DECK-003); fails, stopped runs and walk-offs are the badges' (see Y26BADGE-002).
 
 ## Requirements
 

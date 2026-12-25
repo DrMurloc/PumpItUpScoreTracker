@@ -1,14 +1,12 @@
 <svg class="bdg" viewBox="0 0 120 70" aria-hidden="true">
-    <path d="M15 1H105L118.5 35L105 69H15L1.5 35Z" fill="var(--pit)" stroke="var(--pit)" stroke-width="3" stroke-linejoin="round" />
+    <use href="#rc-hollow" />
     <g clip-path="url(#rc-hex)">
         <image href="@_small" data-full="@_full"
                onerror="this.onerror=null;this.setAttribute('href',this.dataset.full)"
                x="@Invariant($"{_x:0.0}")" y="@Invariant($"{_y:0.0}")"
                width="@Invariant($"{_width:0.0}")" height="@Invariant($"{_height:0.0}")" preserveAspectRatio="xMidYMid slice" />
     </g>
-    <path d="M15 1H105L118.5 35L105 69H15L1.5 35Z M20 8 9.2 35 20 62H100L110.8 35 100 8Z" fill-rule="evenodd" fill="url(#rc-rim)" />
-    <path d="M15 1.6H105L118 35" fill="none" stroke="var(--cream)" stroke-width="1.3" />
-    <path d="M105 68.4H15L2 35" fill="none" stroke="var(--bronze)" stroke-width="1.3" />
+    <use href="#rc-rim-@(Skin == SignSkin.Ink ? "ink" : "gold")" />
 </svg>
 
 @code {
@@ -23,6 +21,8 @@
     private double _height;
 
     [Parameter] [EditorRequired] public Badge2026 Of { get; set; }
+
+    [Parameter] public SignSkin Skin { get; set; }
 
     protected override void OnParametersSet()
     {

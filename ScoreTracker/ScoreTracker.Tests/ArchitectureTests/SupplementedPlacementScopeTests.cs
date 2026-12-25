@@ -67,7 +67,7 @@ public sealed class SupplementedPlacementScopeTests
             "GetPlacements", "GetPlacementsInPieces", "GetBoardPlacements", "GetPlacementDetails", "GetPlayerTimeline",
             "GetSeenPlayerIds", "GetBoardFloorHistory",
             "GetChartPlacementsFor", "GetChartScoresIn", "GetChartBoardDepths", "GetChartBoardScoresIn",
-            "GetAccountPlacements"
+            "GetAccountPlacements", "GetAccountsOnChartBoards"
         };
 
         var violations = port.Split(';')

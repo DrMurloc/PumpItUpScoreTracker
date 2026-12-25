@@ -1,0 +1,161 @@
+<RecapSlide Name="under">
+    <div class="over"><FlagPaint Of="@Slide.Country" /></div>
+    <p class="tag cut-r">@RecapWords.Typeset(Slide.Country)</p>
+    <div class="words">
+        <h2 id="t-under" data-fit="2">
+            @if (_knowsSome)
+            {
+                <Say Text="@L["You know {0} of them."]" With="[Slide.Known]" />
+            }
+            else
+            {
+                <Say Text="@L["You're one of {0}."]" With="[Slide.Players()]" />
+            }
+        </h2>
+        <button class="mix" data-sheet="@_everybody"><Say Text="@_mix.Text" With="_mix.With" />@(Recap.Words.IsEnglish ? null : "\u2060")<Chevron /></button>
+    </div>
+    <button class="tower" data-sheet="@_everybody" style="@_sizes">
+        @foreach (var (row, i) in _rows.Select((row, i) => (row, i)))
+        {
+            <span class="@(row.IsYours ? "kind mine" : "kind")" style="--i:@i">
+                <span class="ppl">
+                    @foreach (var stretch in row.Stretches())
+                    {
+                        <Crowd Of="row.Type" Count="stretch.People" From="stretch.From" Class="@stretch.Class" />
+                    }
+                </span>
+                <small><Say Text="@row.Name.Text" With="row.Name.With" Plainly="true" /></small>
+            </span>
+        }
+    </button>
+    <ol class="front">
+        @foreach (var (person, i) in _front.Select((person, i) => (Person: (NamedPerson?)person, I: i)).Prepend((null, -1)).FromTheMiddle().Select((one, i) => (one, i)))
+        {
+            @if (person.Person is { } named)
+            {
+                <li class="@OnlyWhereTheyFit(person.I)" style="--i:@i">
+                    <PersonDoor Of="named.Person">
+                        <b style="--r:@Invariant($"{named.Width:0.00}");--two:@Invariant($"{named.WidthOnTwoLines:0.00}")"><PersonName Of="named.Person" MayBreakBetweenItsParts="true" /></b>
+                        <Figure As="Poses.Of(named.Type)" Of="named.Person" />
+                    </PersonDoor>
+                </li>
+            }
+            else
+            {
+                <li class="me" style="--i:@i"><span class="one"><b><Say Text="@L["You"]" /></b><Figure As="Poses.Of(_own)" Of="Recap.Player" Class="me" /></span></li>
+            }
+        }
+        @if (!Recap.IsYours)
+        {
+            <li class="rest" style="--i:8">
+                <button data-sheet="@_everybody">
+                    @foreach (var (screen, fit) in _fit)
+                    {
+                        <b class="@screen"><Say Text="@L["and {0} more"].Value.Replace(' ', '\u00a0')" With="[Slide.Others.Count - fit]" Plainly="true" /><Chevron /></b>
+                    }
+                    <span class="group">
+                        @foreach (var i in new[] { 1, 0, 2 })
+                        {
+                            <Figure As="Poses.Of(_rows[i % _rows.Count].Type)" />
+                        }
+                    </span>
+                </button>
+            </li>
+        }
+    </ol>
+</RecapSlide>
+<EverybodySheet Key="@EverybodySheet.UnderTheFlag" Everybody="Slide.Others" Title="@RecapWords.Typeset(Slide.Country)" Flag="@Slide.Country"
+                Line="@(new Sentence(L["{0} players under this flag"], Slide.Players()))" />
+
+@code {
+    private const int NamesToChooseFrom = 12;
+    private const double AShortName = 4.1;
+    private const double AShortNameOnTwoLines = 5.4;
+    private const double BetweenNames = .9;
+
+    private string _everybody = string.Empty;
+    private IReadOnlyDictionary<string, int> _fit = new Dictionary<string, int>();
+    private IReadOnlyList<NamedPerson> _front = Array.Empty<NamedPerson>();
+    private bool _knowsSome;
+    private Sentence _mix = null!;
+    private PlayerType2026? _own;
+    private IReadOnlyList<RowOfTheTower> _rows = Array.Empty<RowOfTheTower>();
+    private string _sizes = string.Empty;
+
+    [Parameter] [EditorRequired] public FlagSlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _everybody = RecapSheet.AddressOf(EverybodySheet.Sheet, EverybodySheet.UnderTheFlag);
+        _own = Recap.Deck.Type?.Type;
+        _knowsSome = Recap.IsYours && Slide.KnowsSomeOfThem();
+        var lit = Slide.Others.Take(_knowsSome ? Slide.Known : 0).ByType().ToDictionary(type => type.Type, type => type.Players);
+        _rows = Slide.Others.Append(new Somebody(Recap.Player.Id, _own)).ByType()
+            .Select(type => new RowOfTheTower(type.Type, type.Players, lit.GetValueOrDefault(type.Type), type.Type == _own,
+                L.HowMany(type.Type, type.Players))).ToArray();
+        _mix = Mix();
+        Measure();
+        LineUp();
+    }
+
+    private Sentence Mix()
+    {
+        var most = Slide.MostCommonTypesBeside(_own).Select(type => L.HowMany(type.Type, type.Players))
+            .Select(many => (SaidValue)(many with { Text = many.Text.Replace("{0} ", "{0}\u00a0") })).ToArray();
+        var together = SaidValue.AllOf(most, ListWords.In(L), true);
+        return Slide.KnowsSomeOfThem()
+            ? new Sentence(L["{0} players under this flag: {1} and more."], Slide.Players(), together)
+            : new Sentence(L["{0} and more."], together);
+    }
+
+    private void Measure()
+    {
+        var words = TextFace.WidthOf(Recap.Words.Say(_mix.Text, _mix.With).ToString());
+        _sizes = TowerSizes.Of(_rows.Select(row => (row.People, TextFace.WidthOf(Recap.Words.Say(row.Name.Text, row.Name.With).ToString()))).ToArray(),
+            (int)Math.Ceiling(words * (Recap.Words.IsJapanese ? 2.4 : 2) / 34), _knowsSome || !Recap.Words.IsEnglish);
+    }
+
+    private void LineUp()
+    {
+        var most = Recap.IsYours ? 8 : 7;
+        var seen = Slide.Others.Select(other => Recap.PersonOf(other.Id) is { } person ? new NamedPerson(person, other.Type) : null)
+            .OfType<NamedPerson>().ToArray();
+        var ofEachType = seen.Where(person => person.Type != null).DistinctBy(person => person.Type).Take(most).ToArray();
+        _front = ofEachType.Concat(seen.Except(ofEachType)).Take(NamesToChooseFrom)
+            .OrderBy(person => person.Width > AShortName).ThenBy(person => person.WidthOnTwoLines > AShortNameOnTwoLines)
+            .Take(most).ToArray();
+        var rest = Recap.IsYours ? 0 : 1;
+        _fit = new Dictionary<string, int>
+        {
+            ["p"] = Abreast(4 - rest, 37.6, 1.6, 6, 6 + rest * 7.6), ["q"] = Abreast(6 - rest, 73, 1.6, 8.4, 8.4 + rest * 9),
+            ["x"] = Abreast(most, 90, 1.8, 8.6, 8.6 + rest * 10)
+        };
+    }
+
+    private int Abreast(int most, double wide, double letters, double cell, double taken)
+    {
+        return _front.Take(most).TakeWhile(person => (taken += Math.Max(person.WidthOnTwoLines * letters + BetweenNames, cell)) <= wide).Count();
+    }
+
+    private string OnlyWhereTheyFit(int place)
+    {
+        return string.Join(' ', _fit.Where(screen => place >= screen.Value).Select(screen => $"no-{screen.Key}"));
+    }
+
+    private sealed record RowOfTheTower(PlayerType2026 Type, int People, int Lit, bool IsYours, Sentence Name)
+    {
+        public IEnumerable<(int People, int From, string? Class)> Stretches()
+        {
+            var you = IsYours ? 1 : 0;
+            var lit = Math.Min(People - you, Lit);
+            var left = (int)Math.Ceiling((People - you - lit) / 2d);
+            var litOnTheLeft = (int)Math.Ceiling(lit / 2d);
+            return new[]
+            {
+                (left, 0, null), (litOnTheLeft, left, "lit"), (you, left + litOnTheLeft, "you"),
+                (lit - litOnTheLeft, left + litOnTheLeft + you, "lit"),
+                (People - you - lit - left, left + lit + you, (string?)null)
+            }.Where(stretch => stretch.Item1 > 0);
+        }
+    }
+}

@@ -73,7 +73,7 @@ public sealed class WhoTheyPlayWithTests
                 .WithLevel(18).Build()).At(Evening.AddSeconds(secondsLater)).Build())
         });
 
-        Assert.Equal(times, together.SongsWithEachOther(Guid.NewGuid(), new[] { play.Build() }).GetValueOrDefault(partner));
+        Assert.Equal(times, together.SongsWithEachOther(Guid.NewGuid(), new[] { play.Build() })[partner].Count());
     }
 
     [Fact]

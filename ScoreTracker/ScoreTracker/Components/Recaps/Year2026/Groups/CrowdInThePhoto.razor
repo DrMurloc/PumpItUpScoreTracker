@@ -1,0 +1,97 @@
+<ol class="stand">
+    @for (var i = 0; i < Seen.Count; i++)
+    {
+        var person = Seen[i];
+        <li class="@($"pp {NotOn(screen => _spots[screen].ContainsKey(person))}")" style="--i:@i;@PlacesOf(person)">
+            <PersonDoor Of="person.Person!"><Face Of="person.Person!" /><b><PersonName Of="person.Person!" /></b></PersonDoor>
+        </li>
+    }
+    @foreach (var (screen, photo) in Of)
+    {
+        @for (var row = 0; row < photo.Named.Count; row++)
+        {
+            @EndOfARow(screen, row)
+        }
+        @for (var row = 0; row < Math.Min(photo.InTheBack.Count, RowsInTheBack); row++)
+        {
+            var at = photo.Named.Count + row;
+            @for (var head = 0; head < photo.InTheBack[row].Count; head++)
+            {
+                <li class="at @screen.Key hd" style="order:@(at * ARow + head * 2)" aria-hidden="true">
+                    @if (photo.InTheBack[row][head].Person is { } person)
+                    {
+                        <Face Of="person" />
+                    }
+                    else
+                    {
+                        <span class="face"></span>
+                    }
+                </li>
+            }
+            @EndOfARow(screen, at)
+        }
+        @if (photo.InTheBack.Count > 0)
+        {
+            <li class="at @screen.Key gate" style="order:@(photo.Named.Count * ARow + (photo.InTheBack[0].Count + 1) / 2 * 2 - 1)">
+                <button data-sheet="@Everybody"><Say Text="@L["and {0} more"]" With="[photo.InTheBack.Sum(row => row.Count)]" Plainly="true" /><Chevron /></button>
+            </li>
+        }
+    }
+</ol>
+<ol class="front">
+    @foreach (var person in Of.Values.MaxBy(photo => photo.BesideYou.Count)!.BesideYou.Prepend(You).FromTheMiddle())
+    {
+        @if (person.IsYou)
+        {
+            <li class="me"><Figure As="Poses.Of(person.Type)" Of="person.Person" Class="me" /><b class="nm"><Say Text="@L["You"]" /></b></li>
+        }
+        else
+        {
+            <li class="@NotOn(screen => Of[screen].BesideYou.Contains(person))">
+                <PersonDoor Of="person.Person!">
+                    <Figure As="Poses.Of(person.Type)" Of="person.Person" />
+                    <b class="nm" style="--r:@Invariant($"{person.NameWidth:0.00}")"><PersonName Of="person.Person!" /></b>
+                </PersonDoor>
+            </li>
+        }
+    }
+</ol>
+
+@code {
+    private const int ARow = 100;
+    private const int RowsInTheBack = 5;
+
+    private readonly Dictionary<PhotoScreen, IReadOnlyDictionary<InAGroup, int>> _spots = new();
+
+    [Parameter] [EditorRequired] public IReadOnlyDictionary<PhotoScreen, PhotoOfACrowd> Of { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<InAGroup> Seen { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public InAGroup You { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string Everybody { get; set; } = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        _spots.Clear();
+        foreach (var (screen, photo) in Of)
+            _spots[screen] = photo.Named.SelectMany((row, y) => row.Select((person, x) => (person, Spot: y * ARow + x * 2)))
+                .ToDictionary(placed => placed.person, placed => placed.Spot);
+    }
+
+    private string NotOn(Func<PhotoScreen, bool> isOn)
+    {
+        return string.Join(' ', Of.Keys.Where(screen => !isOn(screen)).Select(screen => $"no-{screen.Key}"));
+    }
+
+    private string PlacesOf(InAGroup person)
+    {
+        return string.Join(';', Of.Keys.Where(screen => _spots[screen].ContainsKey(person))
+            .Select(screen => $"--o{screen.Key}:{_spots[screen][person]}"));
+    }
+
+    private static RenderFragment EndOfARow(PhotoScreen screen, int row)
+    {
+        return @<li class="at @screen.Key br" style="order:@(row * ARow + ARow - 1)" aria-hidden="true"></li>;
+    }
+}

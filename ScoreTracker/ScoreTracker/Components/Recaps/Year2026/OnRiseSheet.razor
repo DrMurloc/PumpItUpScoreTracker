@@ -1,0 +1,202 @@
+<RecapSheet Name="sh-rise">
+    <div class="@(_lists.Count > 0 ? "pg" : "pg solo")">
+        <div class="su">
+            <h2 id="t-sh-rise" data-fit="1"><Say Text="@L["You on Rise"]" /></h2>
+            @if (_versus is { } versus)
+            {
+                <div class="ta">
+                    <div class="@(_isEven ? "bo lv" : "bo")">
+                        @Side(_feetWon, NumberArt.Gold)
+                        <p>
+                            <Say Text="@L["{0} charts played both ways"]" With="[versus.Charts]" Plainly="true" />
+                            @if (versus.Ties() > 0)
+                            {
+                                <br />
+                                <Say Text="@(versus.Ties() == 1 ? L["{0} tie"] : L["{0} ties"])" With="[SaidValue.Few(versus.Ties())]" Plainly="true" />
+                            }
+                        </p>
+                        @Side(!_feetWon, _isEven ? NumberArt.Gold : NumberArt.Ink)
+                    </div>
+                    <WallOfResults Won="Math.Max(versus.FeetWon, versus.HandsWon)" Ties="versus.Ties()" Lost="Math.Min(versus.FeetWon, versus.HandsWon)" />
+                </div>
+            }
+            else if (Slide.TopScores > 0)
+            {
+                <div class="ta">
+                    <BigNumber Of="@(new Sentence(Slide.TopScores == 1
+                                   ? L["{0} chart where nobody here has a better score"]
+                                   : L["{0} charts where nobody here has a better score"], SaidValue.Drawn(Slide.TopScores)))" />
+                </div>
+            }
+            @if (_first is { } first)
+            {
+                <div class="he">
+                    <SongPicture Of="first.Chart" WithItsBall="true" />
+                    <div>
+                        <p class="tt" data-fit="2"><Say Text="{0}" With="[SaidValue.InANarrowPlace(first.Chart)]" /></p>
+                        <div class="du">
+                            @if (first.Both is { } both)
+                            {
+                                @Score(both.Feet, both.Feet > both.Hands, true)
+                                @Score(both.Hands, both.Hands > both.Feet, false)
+                            }
+                            else
+                            {
+                                @Score(first.Score, true, null)
+                            }
+                        </div>
+                        <small><Say Text="@first.Says.Text" With="first.Says.With" Plainly="true" /></small>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="ls">
+            @foreach (var list in _lists)
+            {
+                <section>
+                    <h3><Say Text="@list.Heading.Text" With="list.Heading.With" /></h3>
+                    <ul>
+                        @foreach (var played in list.Charts)
+                        {
+                            <li>
+                                <SongPicture Of="played.Chart" WithItsBall="true" />
+                                <div>
+                                    <p style="--w:@Invariant($"{WidestWordOf(played.Chart):0.0}")"><Say Text="{0}" With="[SaidValue.InANarrowPlace(played.Chart, false)]" /></p>
+                                    <div class="ps">
+                                        @if (played.Both is { } both)
+                                        {
+                                            @Small(both.Feet, both.Feet > both.Hands, true)
+                                            @Small(both.Hands, both.Hands > both.Feet, false)
+                                        }
+                                        else
+                                        {
+                                            @Small(played.Score, true, null)
+                                        }
+                                    </div>
+                                    @if (played.Both == null)
+                                    {
+                                        <small><Say Text="@played.Says.Text" With="played.Says.With" Plainly="true" /></small>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                    @if (list.More > 0)
+                    {
+                        <p class="mo"><Say Text="@L["Things: and {0} more"]" With="[list.More]" Plainly="true" /></p>
+                    }
+                </section>
+            }
+            <div class="th">
+                <BigNumber Of="@(new Sentence(Slide.PassedCharts == 1 ? L["{0} chart on Rise"] : L["{0} charts on Rise"], SaidValue.Drawn(Slide.PassedCharts)))" Skin="@NumberArt.Ink" />
+                @if (Slide.PerfectGames > 0)
+                {
+                    <BigNumber Of="@(new Sentence(Slide.PerfectGames == 1 ? L["{0} Perfect Game"] : L["{0} Perfect Games"], SaidValue.Drawn(Slide.PerfectGames)))" Skin="@NumberArt.Ink" />
+                }
+                @if (_hardest != null && _first?.Chart != _hardest)
+                {
+                    <div class="hd"><SongPicture Of="_hardest" WithItsBall="true" /><p><Say Text="@L["The hardest: {0}, {1}."]" With="[_hardest, Slide.Hardest.Score]" /></p></div>
+                }
+            </div>
+        </div>
+    </div>
+</RecapSheet>
+
+@code {
+    private const int ChartsInAList = 24;
+
+    private readonly List<(Sentence Heading, IReadOnlyList<Played> Charts, int More)> _lists = new();
+    private bool _feetWon;
+    private Played? _first;
+    private Chart? _hardest;
+    private bool _isEven;
+    private BothWays? _versus;
+
+    [Parameter] [EditorRequired] public RiseSlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _lists.Clear();
+        _first = null;
+        _hardest = Recap.ChartOn(Slide.Hardest);
+        _versus = Slide.HandsAgainstFeet();
+        var tops = Slide.HardestTopScores.Take(ChartsInAList).Select(top => Told(Recap.ChartOn(top.Score), top)).OfType<Played>().ToArray();
+        if (_versus is { } versus)
+        {
+            _isEven = versus.FeetWon == versus.HandsWon;
+            _feetWon = versus.FeetWon >= versus.HandsWon;
+            var (won, lost) = (Won(versus, _feetWon), Won(versus, !_feetWon));
+            _first = won.FirstOrDefault();
+            List(HeadingOf(versus, _feetWon), won.Skip(1), _feetWon ? versus.FeetWon : versus.HandsWon, won.Count);
+            List(HeadingOf(versus, !_feetWon), lost, _feetWon ? versus.HandsWon : versus.FeetWon, lost.Count);
+            List(new Sentence(Slide.TopScores == 1 ? L["{0} top score here"] : L["{0} top scores here"], Slide.TopScores), tops, Slide.TopScores, tops.Length);
+        }
+        else if (tops.Length > 0)
+        {
+            _first = tops[0];
+            List(new Sentence(Slide.TopScores > tops.Length ? L["The hardest of them"] : L["The rest of them"]), tops.Skip(1), Slide.TopScores, tops.Length);
+        }
+
+        if (_first == null && _hardest != null)
+            _first = new Played(_hardest, Slide.Hardest.Score, null, new Sentence(L["Your hardest one on Rise."]));
+    }
+
+    private Played? Told(Chart? chart, TopScore top)
+    {
+        return chart == null ? null : new Played(chart, top.Score.Score, null, new Sentence(L["{0} others played it."], SaidValue.Few(top.Others)));
+    }
+
+    private IReadOnlyList<Played> Won(BothWays versus, bool byFeet)
+    {
+        return (byFeet ? versus.WidestForTheFeet : versus.WidestForTheHands).Take(ChartsInAList)
+            .Select(both => Recap.ChartOnAPad(both.ChartId) is { } chart
+                ? new Played(chart, 0, both, new Sentence(byFeet ? L["Feet by {0}."] : L["Hands by {0}."], Math.Abs(both.Feet - both.Hands)))
+                : null).OfType<Played>().ToArray();
+    }
+
+    private Sentence HeadingOf(BothWays versus, bool feet)
+    {
+        return feet ? new Sentence(L["Your feet won {0}"], versus.FeetWon) : new Sentence(L["Your hands won {0}"], versus.HandsWon);
+    }
+
+    private void List(Sentence heading, IEnumerable<Played> charts, int all, int told)
+    {
+        var listed = charts.ToArray();
+        if (listed.Length > 0) _lists.Add((heading, listed, all - told));
+    }
+
+    private static double WidestWordOf(Chart chart)
+    {
+        return RecapWords.InNarrowParts(RecapWords.SongOf(chart)).Max(TextFace.WidthOf);
+    }
+
+    private RenderFragment Side(bool feet, string skin)
+    {
+        return @<div class="sd">
+            <b class="vh"><Say Text="@(feet ? L["Feet"] : L["Recap: Hands"])" /></b>
+            <Emblem Of="@(feet ? SignArt.Foot : SignArt.Hand)" Skin="@(skin == NumberArt.Gold ? SignSkin.Gold : SignSkin.Ink)" />
+            <NumberArt Text="@Recap.Words.Count(feet ? _versus!.FeetWon : _versus!.HandsWon)" Skin="@skin" />
+        </div>;
+    }
+
+    private RenderFragment Score(int score, bool hasWon, bool? feet)
+    {
+        return @<span class="@(hasWon ? "won" : null)">@SignOf(feet)<NumberArt Text="@Recap.Words.Count(score)" Skin="@(hasWon ? NumberArt.Gold : NumberArt.Ink)" /></span>;
+    }
+
+    private RenderFragment Small(int score, bool hasWon, bool? feet)
+    {
+        return @<span class="@(hasWon ? "sc won" : "sc")">@SignOf(feet)<b>@Recap.Words.Count(score)</b></span>;
+    }
+
+    private RenderFragment SignOf(bool? feet) => __builder =>
+    {
+        if (feet is { } isFeet)
+        {
+            <i class="vh"><Say Text="@(isFeet ? L["Feet"] : L["Recap: Hands"])" /></i>
+            <Emblem Of="@(isFeet ? SignArt.Foot : SignArt.Hand)" Skin="SignSkin.Flat" />
+        }
+    };
+
+    private sealed record Played(Chart Chart, int Score, FeetAndHands? Both, Sentence Says);
+}

@@ -22,7 +22,7 @@
                 <div class="mates">
                     @foreach (var person in _named)
                     {
-                        <span class="mate"><Face Of="person" /><span><PersonName Of="person" /></span></span>
+                        <PersonDoor Of="person" Class="mate"><Face Of="person" /><span><PersonName Of="person" /></span></PersonDoor>
                     }
                     @if (_more > 0)
                     {

@@ -1,12 +1,9 @@
 @namespace ScoreTracker.Web.Components
 
 <PanelBar Model="Model" />
-<header class="shell-appbar shell-mobile-only">
-    <a href="/" class="wordmark mr-2">PIU SCORES</a>
-    <span class="shell-spacer"></span>
-    <ShellMixMenu Model="Model.Shell" />
-    <ShellUserMenu Model="Model.Shell" />
-</header>
+<PanelSheet Model="Model" />
+<PanelSlots Model="Model" />
+<PanelEmptyRows Mix="Model.Shell.CurrentMix" />
 
 @code {
     [Parameter] [EditorRequired] public PanelModel Model { get; set; } = null!;

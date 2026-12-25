@@ -1,0 +1,118 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ScoreTracker.Recaps.Contracts;
+using ScoreTracker.Recaps.Domain;
+using ScoreTracker.Recaps.Infrastructure;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.Tests.TestData;
+using ScoreTracker.Tests.TestHelpers;
+using Xunit;
+
+namespace ScoreTracker.Tests.ApplicationTests;
+
+public sealed class RecapMakerTests
+{
+    private static readonly Chart Conflict = new ChartBuilder().WithSongName("Conflict").WithLevel(21).Build();
+
+    private static RecapPlayer Playing(int plays)
+    {
+        return new RecapPlayerBuilder().From("Peru").Played(AMadeUpYear.Plays(plays, _ => Conflict).InSessionsOf(20)).Passed(Conflict).Build();
+    }
+
+    private static RecapPlayer WithOddDataFor(string stage)
+    {
+        var player = Playing(60);
+        return stage switch
+        {
+            "the badges" => player with { Imports = null! },
+            "what others are compared with" => player with { WorldBoards = null! },
+            _ => player with { WorldPlaces = null! }
+        };
+    }
+
+    [Theory]
+    [Trait("Verifies", "DECK-007")]
+    [InlineData("the badges")]
+    [InlineData("what others are compared with")]
+    [InlineData("the deck")]
+    public void OnePlayersOddDataCostsNobodyElseTheirRecap(string stage)
+    {
+        var others = Enumerable.Range(0, 6).Select(_ => Playing(60)).ToArray();
+        var odd = WithOddDataFor(stage);
+
+        var (shared, recaps) = new EverybodyBuilder().With(others).With(odd).WorkedOut();
+
+        Assert.False(recaps.ContainsKey(odd.Id));
+        Assert.Equal(others.Select(player => player.Id).ToHashSet(), recaps.Keys.ToHashSet());
+        Assert.All(recaps.Values, recap => Assert.NotNull(recap.Deck.Card));
+        Assert.True(shared.Flags.IsRanked("Peru"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-004")]
+    [Trait("Verifies", "Y26-005")]
+    public void HowManyShareATypeAndAKindOfYearIsCountedOverEverybodyAndASecondAccountOverEverybodyButTheFirst()
+    {
+        var first = Playing(60);
+        var second = new RecapPlayerBuilder().AsSecondAccountOf(first.Id).Played(AMadeUpYear.Plays(60, i => AMadeUpYear.Charts(1, 9 + i % 9,
+            ChartType.Double, $"Song {i}")[0]).InSessionsOf(20)).Build();
+        var players = new[] { first, second, Playing(60), Playing(12) };
+
+        var (shared, recaps) = new EverybodyBuilder().With(players).WorkedOut();
+
+        Assert.Equal(3, shared.Players);
+        Assert.Equal((2, 2), (recaps[first.Id].Deck.Type!.Players.Values.Sum(), recaps[second.Id].Deck.Type!.Players.Values.Sum()));
+        Assert.Equal(2, recaps[first.Id].Deck.Type!.Players[recaps[first.Id].Summary.Type!.Value]);
+        Assert.Equal(2, recaps[second.Id].Deck.Type!.Players[recaps[second.Id].Summary.Type!.Value]);
+        Assert.Equal((3, 3), (recaps[first.Id].Deck.Year!.Players.Values.Sum(), recaps[second.Id].Deck.Year!.Players.Values.Sum()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-015")]
+    public void NothingATypeRestsOnIsToldAgainOnTheCardOrBehindADoor()
+    {
+        Chart Song(string artist, int i) => new ChartBuilder().WithSongName($"{artist} {i}").WithArtist(artist).WithStepArtist("EXC").WithLevel(12 + i % 4).Build();
+        var fan = new RecapPlayerBuilder().Played(AMadeUpYear.Plays(60, i => i % 6 < 4 ? Song("Doin", i) : Song("BanYa", i)).InSessionsOf(6)).Build();
+        var others = Enumerable.Range(0, 9).Select(player => new RecapPlayerBuilder().Played(AMadeUpYear.Plays(60, i => i == player
+            ? Song("Doin", i) : Song("BanYa", i)).InSessionsOf(20, AMadeUpYear.AMondayEvening.AddDays(20 + player))).Build()).ToArray();
+
+        var deck = AMadeUpYear.DeckOf(fan, others);
+
+        var behind = Assert.IsType<BadgeProof.FanClubPresident>(deck.Type!.Habits[0].Proof);
+        Assert.Equal((PlayerType2026.Loyalist, "Doin"), (deck.Type.Type, behind.Artist));
+        Assert.DoesNotContain(deck.Card!.Proofs, proof => proof is BadgeProof.FanClubPresident);
+        Assert.Equal("BanYa", Assert.Single(deck.More!.Doors.OfType<MoreDoor.BlameAndThankThesePeople>()).SongArtist);
+        Assert.DoesNotContain(deck.More.Doors, door => door is MoreDoor.MoreThanMost);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-007")]
+    [Trait("Verifies", "Y26BADGE-021")]
+    public void AnArtistNobodyElseHasPlayedMakesNoNumberThatCannotBeSaved()
+    {
+        Chart Song(string artist, int i) => new ChartBuilder().WithSongName($"{artist} {i}").WithArtist(artist).WithLevel(12 + i % 4).Build();
+        RecapPlayerBuilder Fan(string artist) => new RecapPlayerBuilder().Played(AMadeUpYear.Plays(80, i => Song(artist, i % 40)).InSessionsOf(10));
+        var first = Fan("BanYa").Build();
+        var second = Fan("Somebody new").AsSecondAccountOf(first.Id).Build();
+
+        var recap = new EverybodyBuilder().With(first, second).WorkedOut().Recaps[second.Id];
+
+        Assert.DoesNotContain(Badge2026.FanClubPresident, recap.Summary.Badges);
+        Assert.NotEmpty(RecapJson.Write(recap.Deck));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-002")]
+    [Trait("Verifies", "Y26-012")]
+    public void TheWholeSetCountsTheTypeTheYearTheBadgesAndTheAchievements()
+    {
+        var (_, recaps) = new EverybodyBuilder().With(Playing(60), Playing(12)).With(new RecapPlayerBuilder()
+            .Played(Conflict, AMadeUpYear.AMondayEvening, mix: MixEnum.Phoenix).Passed(Conflict, mix: MixEnum.Phoenix)).WorkedOut();
+
+        Assert.Equal(2, recaps.Values.Count(recap => recap.Deck.TheWholeSet != null));
+        Assert.All(recaps.Values.Where(recap => recap.Deck.TheWholeSet != null), recap => Assert.Equal(1
+            + (recap.Summary.Type == null ? 0 : 1) + recap.Summary.Badges.Count + recap.Summary.Achievements.Count, recap.Deck.TheWholeSet!.Yours));
+    }
+}

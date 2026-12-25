@@ -139,9 +139,9 @@ public sealed class LeaderboardsTests : IAsyncLifetime
         foreach (var address in addresses)
             Assert.Equal((int)HttpStatusCode.OK, (await _page.APIRequest.GetAsync(_fixture.BaseUrl + address)).Status);
         await _page.GotoAsync("/TierLists");
-        await Expect(_page.Locator($"[data-panel=pages] a[href='{Overview}']")).ToHaveCountAsync(1);
-        await Expect(_page.Locator($"[data-panel=pages] a[href='{Challenges}']")).ToHaveCountAsync(1);
-        await Expect(_page.Locator($"[data-panel=pages] a[href='{Numbers}']")).ToHaveCountAsync(1);
+        await Expect(_page.Locator($"[data-panel=bar] [data-panel=pages] a[href='{Overview}']")).ToHaveCountAsync(1);
+        await Expect(_page.Locator($"[data-panel=bar] [data-panel=pages] a[href='{Challenges}']")).ToHaveCountAsync(1);
+        await Expect(_page.Locator($"[data-panel=bar] [data-panel=pages] a[href='{Numbers}']")).ToHaveCountAsync(1);
     }
 
     [Theory]

@@ -1,21 +1,17 @@
 @namespace ScoreTracker.Web.Components
+@using System.Text.Json
 
 <header class="piu-page sh-bar" data-panel="bar" data-mix="@Palettes.SlugFor(Model.Shell.ThemeMix)">
     <Button Kind="Kind.Quiet" popovertarget="@PanelId" aria-haspopup="dialog" data-panel="menu"><PanelIcon Drawing="@Icons.Material.Filled.Menu" />@L["Menu"]</Button>
     <a href="/" class="sh-wordmark">PIU SCORES</a>
     <div class="sh-find">
-        <div class="sh-box" data-panel="box">
-            <PanelMixes Shell="Model.Shell" />
-            <Icon Name="IconName.Search" />
-            <input type="search" role="combobox" aria-expanded="false" aria-controls="@AnswersId" aria-autocomplete="list"
-                   aria-label="@L["Find a page, chart or player"]" placeholder="@L["Find a page, chart or player"]" enterkeyhint="go"
-                   autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-clarity-mask="true" />
-            <IconButton Icon="IconName.Close" Label="@L["Empty the box"]" Size="LibrarySize.Small" ShowsName="false" tabindex="-1" data-panel="empty" hidden />
-            <kbd class="sh-key" aria-hidden="true">Ctrl K</kbd>
-        </div>
+        <PanelBox AnswersId="@AnswersId">
+            <Before><PanelMixes Shell="Model.Shell" /></Before>
+            <After><kbd class="sh-key" aria-hidden="true">Ctrl K</kbd></After>
+        </PanelBox>
         <div class="sh-panel" id="@PanelId" popover="manual" role="dialog" aria-label="@L["Menu"]" data-panel="panel">
             <div class="sh-left">
-                <PanelAnswers Model="Model" Id="@AnswersId" />
+                <PanelAnswers Model="Model" Id="@AnswersId" data-here="@Model.Here" data-known="@JsonSerializer.Serialize(Model.Facts, JsonSerializerOptions.Web)" />
             </div>
             <PanelMenu Menu="Model.Menu" />
         </div>

@@ -1,0 +1,13 @@
+<button class="@Class" data-sheet="@RecapSheet.AddressOf(Sheet, Of.Id)" style="@Style">@ChildContent</button>
+
+@code {
+    public const string Sheet = "sh-who";
+
+    [Parameter] [EditorRequired] public RecapPerson Of { get; set; } = null!;
+
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter] public string? Style { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

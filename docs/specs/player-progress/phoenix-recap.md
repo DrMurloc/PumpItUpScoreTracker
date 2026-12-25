@@ -391,7 +391,7 @@ view is Phoenix.
 | Where | The link | Offered |
 |---|---|---|
 | a player's page | "Phoenix Recap →", beside Sessions | as PLAYER-014 says, whether or not the player holds a recap |
-| the menu and the More sheet | My Recap | as NAV-007 says, to a signed-in player who holds a recap |
+| the menu | My Recap | as NAV-007 says, to a signed-in player who holds a recap |
 | a community's leaderboard (see CBOARD-005) | a flame button titled "Phoenix Recap" on a member's row | when the member is public, whether or not they hold a recap |
 
 #### Scenario: a private member on a community leaderboard

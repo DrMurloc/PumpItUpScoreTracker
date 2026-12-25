@@ -9,28 +9,37 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IAsyncLifetime
 {
     protected const string Here = "/TierLists/Single/21?mix=phoenix-2";
 
+    private const double HalfAPixel = 0.5;
+
     private readonly List<string> _broken = [];
     private IPage _page = null!;
+    private bool _isPhone;
 
     protected string People { get; set; } = "[]";
 
     protected IPage Page => _page;
 
-    protected ILocator Menu => _page.Locator("[data-panel=menu]");
+    protected ILocator Surface => _page.Locator(_isPhone ? "[data-panel=sheet]" : "[data-panel=bar]");
 
-    protected ILocator Panel => _page.Locator("[data-panel=panel]");
+    protected ILocator Menu => _page.Locator(_isPhone ? "[data-panel=open]" : "[data-panel=menu]");
 
-    protected ILocator Box => _page.Locator("[data-panel=box] input");
+    protected ILocator Panel => _page.Locator(_isPhone ? "[data-panel=sheet]" : "[data-panel=panel]");
+
+    protected ILocator Box => Surface.Locator("[data-panel=box] input");
 
     protected ILocator Mix => _page.Locator("[data-panel=mix]");
 
     protected ILocator Mixes => _page.Locator("[data-panel=mixes]");
 
-    protected ILocator Rows => _page.Locator("[data-panel=list] [role=option]:visible");
+    protected ILocator Rows => Panel.Locator("[data-panel=list] [role=option]:visible");
 
-    protected ILocator Marked => _page.Locator("[role=option][aria-selected=true]");
+    protected ILocator Marked => Panel.Locator("[role=option][aria-selected=true]");
 
-    protected ILocator Lit => _page.Locator("[data-panel=pages] [data-lit]");
+    protected ILocator Lit => Panel.Locator("[data-panel=pages] [data-lit]");
+
+    protected ILocator RecentPages => _page.GetByRole(AriaRole.Group, new PageGetByRoleOptions { Name = "Recent pages" }).GetByRole(AriaRole.Option);
+
+    protected ILocator RecentFolders => _page.GetByRole(AriaRole.Group, new PageGetByRoleOptions { Name = "Recent folders" }).GetByRole(AriaRole.Option);
 
     public Task InitializeAsync()
     {
@@ -46,9 +55,10 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IAsyncLifetime
     protected async Task OpenAsync(string address = Here, Engine engine = Engine.Chrome, int width = 1280, bool runsScripts = true,
         ReducedMotion motion = ReducedMotion.NoPreference)
     {
+        _isPhone = width < 960;
         _page = await storybook.BlankAsync(engine, new BrowserNewPageOptions
         {
-            ViewportSize = new ViewportSize { Width = width, Height = 800 }, JavaScriptEnabled = runsScripts, ReducedMotion = motion
+            ViewportSize = new ViewportSize { Width = width, Height = 800 }, HasTouch = _isPhone, JavaScriptEnabled = runsScripts, ReducedMotion = motion
         }, _ => { });
         _page.PageError += (_, error) => _broken.Add(error);
         await _page.RouteAsync("**/Search/People/**", route => People.Length == 0 ? route.AbortAsync()
@@ -56,14 +66,38 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IAsyncLifetime
         await _page.GotoAsync(address);
     }
 
+    protected async Task OpenWithoutPopoversAsync(string address, Engine engine, int width)
+    {
+        await OpenAsync(address, engine, width);
+        await Page.RouteAsync("**/*", async route =>
+        {
+            if (route.Request.ResourceType is not ("document" or "stylesheet" or "script") || !route.Request.Url.StartsWith("http://127.0.0.1", StringComparison.Ordinal))
+            {
+                await route.FallbackAsync();
+                return;
+            }
+
+            var answer = await route.FetchAsync();
+            var body = (await answer.TextAsync()).Replace(":popover-open", ":nobody-knows-this").Replace("[popover]", "[data-popover]")
+                .Replace(" popover=", " data-popover=").Replace(" popover ", " data-popover ");
+            await route.FulfillAsync(new RouteFulfillOptions { Response = answer, Body = body });
+        });
+        await Page.GotoAsync(address);
+    }
+
+    protected void ForgiveTheLibrary()
+    {
+        _broken.RemoveAll(error => error.Contains("overlays.js") || error.Contains("piu.js"));
+    }
+
     protected async Task TypeAsync(string text)
     {
         await Box.ClickAsync();
         await Box.FillAsync(text);
-        await Expect(_page.Locator("[data-panel=found] .sh-wait")).ToHaveCountAsync(0);
+        await Expect(Panel.Locator("[data-panel=found] .sh-wait")).ToHaveCountAsync(0);
     }
 
-    protected static async Task<string[]> WordsOf(ILocator rows, string part = "[data-part=name]")
+    protected static async Task<string[]> WordsOf(ILocator rows, string part = ":is([data-part=name], .piu-player > .name)")
     {
         return (await rows.Locator(part).AllInnerTextsAsync()).Select(text => text.Trim()).ToArray();
     }
@@ -93,23 +127,30 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IAsyncLifetime
     {
         Assert.Empty(await _page.EvaluateAsync<string[]>("""
             () => {
-                const seen = [...document.querySelectorAll('[data-panel=bar] :is(.sh-title, .sh-title > *, .sh-where, .sh-say, h3, h4, [data-entry], .piu-btn, input)')].filter(e => e.checkVisibility());
-                const ends = document.querySelector('[data-panel=panel]').getBoundingClientRect();
+                const seen = [...document.querySelectorAll(':is([data-panel=bar], [data-panel=sheet], [data-panel=slots]) :is(.sh-title, .sh-title > *, .sh-where, .sh-say, h3, h4, [data-entry], .piu-btn, input, [data-panel=slot] > span, [data-panel=open] > span)')].filter(e => e.checkVisibility());
+                const panel = '[data-panel=panel]:popover-open, [data-panel=sheet]:popover-open';
+                const ends = document.querySelector(panel)?.getBoundingClientRect();
                 const wide = document.createElement('canvas').getContext('2d');
                 return seen.flatMap(e => {
                     const at = e.getBoundingClientRect(), found = [];
                     if (getComputedStyle(e).display !== 'inline' && (e.scrollWidth > e.clientWidth + 1 || !e.matches('.piu-btn') && e.scrollHeight > e.clientHeight + 3)) found.push(`is cut: ${e.scrollWidth} by ${e.scrollHeight} in ${e.clientWidth} by ${e.clientHeight}`);
-                    if (e.closest('[data-panel=panel]') && at.right > ends.right) found.push('sticks out');
+                    if (e.closest(panel) && at.right > ends.right || at.right > innerWidth) found.push('sticks out');
                     wide.font = getComputedStyle(e).font;
-                    if (e.matches('input') && wide.measureText(e.placeholder).width > e.clientWidth) found.push('has no room for its words');
+                    if (e.matches('input') && !e.value && wide.measureText(e.placeholder).width > e.clientWidth) found.push('has no room for its words');
                     return found.map(what => `${e.textContent.trim() || e.placeholder} ${what}`);
                 }).concat(document.documentElement.scrollWidth > innerWidth ? ['the page scrolls sideways'] : []);
             }
             """));
     }
 
+    protected static void AssertSamePlaces(double[] expected, double[] actual)
+    {
+        Assert.Equal(expected.Length, actual.Length);
+        Assert.All(expected.Zip(actual), place => Assert.Equal(place.First, place.Second, HalfAPixel));
+    }
+
     protected static async Task<string[]> BallsAsync(ILocator row, string which = "")
     {
-        return await row.Locator($".sh-ball{which} img").EvaluateAllAsync<string[]>("balls => balls.map(ball => ball.alt)");
+        return await row.Locator($".sh-ball{which} [data-instead]").EvaluateAllAsync<string[]>("balls => balls.map(ball => ball.textContent)");
     }
 }

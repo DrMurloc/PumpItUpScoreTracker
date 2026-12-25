@@ -17,12 +17,17 @@ internal sealed class RecapPlayerBuilder
     private readonly Dictionary<MixEnum, List<RecapPlay>> _plays = new();
     private readonly List<DateTimeOffset> _imports = new();
     private readonly List<DayEntry> _dailySteps = new();
+    private readonly List<KeptRecord> _olderMixes = new();
+    private readonly Dictionary<Guid, int?> _passedOnPhoenixBefore = new();
     private readonly List<Name> _titles = new();
+    private readonly HashSet<Guid> _worldBoards = new();
     private Guid _id = Guid.NewGuid();
     private Guid? _secondAccountOf;
     private PlayerStatsRecord? _ratings;
     private Name? _country;
     private bool _showsHardmode;
+    private DateTimeOffset? _firstSeen;
+    private RatedOnPhoenix _ratedOnPhoenix = RatedOnPhoenix.Never;
 
     public RecapPlayerBuilder WithId(Guid id) { _id = id; return this; }
 
@@ -33,6 +38,29 @@ internal sealed class RecapPlayerBuilder
     public RecapPlayerBuilder ShowingHardmode() { _showsHardmode = true; return this; }
 
     public RecapPlayerBuilder Holding(IEnumerable<Name> titles) { _titles.AddRange(titles); return this; }
+
+    public RecapPlayerBuilder FirstSeen(DateTimeOffset at) { _firstSeen = at; return this; }
+
+    public RecapPlayerBuilder RatedOnPhoenixBefore(DateOnly lastDay, double level, double? now = null, int firstPasses = 0)
+    {
+        _ratedOnPhoenix = new RatedOnPhoenix(new Rated(lastDay, level, 100),
+            now is { } since ? new Rated(new DateOnly(2026, 11, 2), since, 100 + firstPasses) : null);
+        return this;
+    }
+
+    public RecapPlayerBuilder WithAScoreOn(MixEnum olderMix, Chart chart, bool isBroken = false)
+    {
+        _olderMixes.Add(new KeptRecord(_id, olderMix, chart.Id, null, null, isBroken, new DateTimeOffset(2022, 5, 1, 0, 0, 0, TimeSpan.Zero)));
+        return this;
+    }
+
+    public RecapPlayerBuilder PassedOnPhoenixBefore(IEnumerable<Chart> charts, int? best = 950_000)
+    {
+        foreach (var chart in charts) _passedOnPhoenixBefore[chart.Id] = best;
+        return this;
+    }
+
+    public RecapPlayerBuilder OnWorldBoards(params Guid[] charts) { _worldBoards.UnionWith(charts); return this; }
 
     public RecapPlayerBuilder AtLevel(double level)
     {
@@ -70,9 +98,9 @@ internal sealed class RecapPlayerBuilder
         return this;
     }
 
-    public RecapPlayerBuilder Passed(IEnumerable<Chart> charts, int? best = 950_000)
+    public RecapPlayerBuilder Passed(IEnumerable<Chart> charts, int? best = 950_000, MixEnum mix = MixEnum.Phoenix2)
     {
-        return charts.Aggregate(this, (builder, chart) => builder.Passed(chart, best));
+        return charts.Aggregate(this, (builder, chart) => builder.Passed(chart, best, mix));
     }
 
     public RecapPlayerBuilder Placed(Chart chart, int place, int names = 300, int namesInFirst = 1,
@@ -88,10 +116,13 @@ internal sealed class RecapPlayerBuilder
                 _plays.Keys.Union(_passed.Keys).ToDictionary(mix => mix, mix => new PlayerOnMix(mix,
                     _plays.GetValueOrDefault(mix) ?? new List<RecapPlay>(),
                     _passed.GetValueOrDefault(mix) ?? new Dictionary<Guid, PassedChart>())),
-                Array.Empty<KeptRecord>(), new Dictionary<Guid, int?>(), true),
+                _olderMixes, _passedOnPhoenixBefore, true),
             null, _imports,
             _places.ToDictionary(mix => mix.Key, mix => (IReadOnlyList<AccountPlacement>)mix.Value),
-            _dailySteps, _ratings, _country, _showsHardmode, _titles);
+            _dailySteps, _ratings, _country, _showsHardmode, _titles)
+        {
+            FirstSeen = _firstSeen, PhoenixRatings = _ratedOnPhoenix, WorldBoards = _worldBoards
+        };
     }
 
     public static implicit operator RecapPlayer(RecapPlayerBuilder b) => b.Build();

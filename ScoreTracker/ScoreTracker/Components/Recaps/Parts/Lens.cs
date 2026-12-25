@@ -4,12 +4,16 @@ namespace ScoreTracker.Web.Components.Recaps.Parts;
 
 public sealed class Lens(double far = 1.62, double near = 2.52, double back = 398, double front = 752, double raisedBy = 0)
 {
-    public const int Width = 750;
-    public const int Height = 740;
     private const int Ground = 300;
+
+    public static readonly Lens OnAStep = new(.86, 1.02, 8, 92) { Width = 330, Height = 96 };
 
     private readonly double _depth = Ground / (1 / far - 1 / near);
     private readonly double _drop = (front - back) / (near - far);
+
+    public int Width { get; private init; } = 750;
+
+    public int Height { get; private init; } = 740;
 
     public double ScaleAt(double y)
     {

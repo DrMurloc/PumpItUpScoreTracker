@@ -1,0 +1,93 @@
+<RecapSlide Name="grudge">
+    <div class="it">
+        @if (_chart != null)
+        {
+            <SongPicture Of="_chart" RoomForTheName="(84, 40)" />
+            <ChartBall Of="_chart" />
+            <p class="nm" data-fit="3" style="--k:@Invariant($"{TextFace.WidthOf(RecapWords.NameOf(_chart)):0.0}")"><Say Text="{0}" With="[_chart]" /></p>
+        }
+        <div aria-hidden="@IsSaidInWords"><TallNumber Text="@_number" Tall="@Slammed(_number)" Skin="@TallNumber.RedHotAndCracked" Line="5" Class="fails" /></div>
+    </div>
+    <h2 id="t-grudge" data-fit="3"><Say Text="@L["The chart that would not die"]" /></h2>
+    @if (_chart != null)
+    {
+        <p class="vh"><Say Text="@L["{0}: {1}. You: {2}."]" With="[_chart, _fails, _passes]" /></p>
+    }
+    <div class="foot">
+        <div class="how">
+            <svg class="runs" viewBox="0 0 @Invariant($"{Row + _runs.Lean:0.0}") @_runs.Height" aria-hidden="true">
+                <path class="f" d="@PathOf(false)" />
+                <path class="w" d="@PathOf(true)" />
+                @if (_passes == 0)
+                {
+                    <path class="o" d="@_runs.At(Slide.Passes.Count)" />
+                }
+            </svg>
+            @if (_passes == 0)
+            {
+                <p class="yet"><Say Text="@L["It's still waiting."]" /></p>
+            }
+        </div>
+        <div class="you" aria-hidden="@IsSaidInWords"><b><Say Text="@L["You"]" /></b><NumberArt Text="@Recap.Words.Count(_passes)" /></div>
+    </div>
+</RecapSlide>
+
+@code {
+    private const int Row = 320;
+
+    private Runs _runs = null!;
+    private Chart? _chart;
+    private int _fails;
+    private string _number = string.Empty;
+    private int _passes;
+
+    [Parameter] [EditorRequired] public GrudgeSlide Slide { get; set; } = null!;
+
+    private string? IsSaidInWords => _chart == null ? null : "true";
+
+    protected override void OnParametersSet()
+    {
+        _chart = Recap.ChartOn(MixEnum.Phoenix2, Slide.ChartId);
+        _passes = Slide.Passes.Count(isAPass => isAPass);
+        _fails = Slide.Passes.Count - _passes;
+        _number = Recap.Words.Count(_fails);
+        _runs = Runs.For(Slide.Passes.Count + (_passes == 0 ? 1 : 0));
+    }
+
+    private static int Slammed(string number)
+    {
+        return 52 + number.Sum(letter => letter == '1' ? 48 : char.IsDigit(letter) ? 72 : 30);
+    }
+
+    private string PathOf(bool passes)
+    {
+        return string.Concat(Slide.Passes.Select((isAPass, i) => isAPass == passes ? _runs.At(i) : string.Empty));
+    }
+
+    private sealed record Runs(int Columns, double Tall, int Between, int Height)
+    {
+        private const int OneRow = 26;
+        private const int TwoRows = 64;
+        private const int InARow = 60;
+        private const double Slant = .2126;
+
+        public double Lean => Tall * Slant;
+
+        private double Apart => (double)Row / Columns;
+
+        public static Runs For(int runs)
+        {
+            var rows = runs <= OneRow ? 1 : runs <= TwoRows ? 2 : (int)Math.Ceiling(runs / (double)InARow);
+            var (tall, between) = rows switch { 1 => (30, 6), 2 => (22, 6), _ => (13, 4) };
+            return new Runs(Math.Max(12, (int)Math.Ceiling(runs / (double)rows)), tall, between,
+                rows * (tall + between) - between);
+        }
+
+        public string At(int run)
+        {
+            var (row, column) = Math.DivRem(run, Columns);
+            var width = Apart * .74;
+            return Invariant($"M{column * Apart + Lean:0.0} {row * (Tall + Between):0.0}h{width:0.0}l-{Lean:0.0} {Tall}h-{width:0.0}z");
+        }
+    }
+}

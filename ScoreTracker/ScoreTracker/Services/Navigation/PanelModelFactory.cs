@@ -24,20 +24,25 @@ public sealed class PanelModelFactory(
 {
     private const string TierLists = "tier-lists";
     private const string Communities = "communities";
+    private const string Home = "home";
+    private const string Login = "login";
+    private const string Weekly = "weekly-charts";
+    private const string Pumbility = "pumbility";
+    private const string Charts = "charts";
     private const string World = "World";
     private const string UsualFolder = "Double/18";
     private const int CommunitiesInTheMenu = 3;
     private const int PagesToStartWith = 6;
 
-    private static readonly string[] NeverKept = { "home", "login", "logout" };
+    private static readonly string[] NeverKept = { Home, Login, "logout" };
 
     private static readonly string[] Importers = { "import-scores", "upload-xx-scores" };
 
     private static readonly string[] StartOfAPlayer =
-        Importers.Concat(new[] { "pumbility", TierLists, "weekly-charts", "titles", Communities, "charts" }).ToArray();
+        Importers.Concat(new[] { Pumbility, TierLists, Weekly, "titles", Communities, Charts }).ToArray();
 
     private static readonly string[] StartOfAVisitor =
-        new[] { TierLists, "weekly-charts", "charts", "official-leaderboards-rankings", "pumbility-calculator" }
+        new[] { TierLists, Weekly, Charts, "official-leaderboards-rankings", "pumbility-calculator" }
             .Concat(Importers).ToArray();
 
     public async Task<PanelModel> BuildAsync(ShellViewModel shell, CancellationToken cancellationToken = default)
@@ -64,6 +69,7 @@ public sealed class PanelModelFactory(
             Entries(shell, viewer, communities, tournaments).ToLookup(e => e.Group, e => e.Entry),
             (shell.IsLoggedIn ? StartOfAPlayer : StartOfAVisitor).Where(offered.ContainsKey).Take(PagesToStartWith)
             .Select(id => pages.PageOf(offered[id], shell.IsLoggedIn)).ToArray(),
+            SlotsOf(shell, offered).ToArray(),
             new PanelFacts(shell.UserId, HasFolders(shell), await songs, await destinations, $"/Search/People/{ChartSlugs.MixSlug(mix)}",
                 new Dictionary<string, string>
                 {
@@ -110,6 +116,36 @@ public sealed class PanelModelFactory(
             yield return (DestinationGroup.MyProgress,
                 new PanelEntry("login", l["Sign in"], "/Login", Icons.Material.Filled.Login)
                     { Note = l["For PUMBILITY, sessions and imports"] });
+    }
+
+    private IEnumerable<PanelEntry> SlotsOf(ShellViewModel shell, IReadOnlyDictionary<string, Destination> offered)
+    {
+        var slots = shell.IsLoggedIn
+            ? new[] { Home, TierLists, Weekly, offered.ContainsKey(Pumbility) ? Pumbility : Charts }
+            : new[] { TierLists, Weekly, Charts, Login };
+        return slots.Where(offered.ContainsKey).Select(id => offered[id]).Select(destination =>
+            new PanelEntry(destination.Id, NameOnASlot(destination, shell.CurrentMix), destination.Address, destination.Icon)
+                { IsHere = IsAtOrUnder(shell.ActivePath, destination.Address) });
+    }
+
+    private string NameOnASlot(Destination destination, MixEnum mix)
+    {
+        return destination.Id switch
+        {
+            Home => l["Bottom bar: Home"],
+            TierLists => l["Bottom bar: Tiers"],
+            Weekly => l["Bottom bar: Weekly"],
+            Login => l["Bottom bar: Sign in"],
+            _ => destination.Texts(l, mix).Label
+        };
+    }
+
+    private static bool IsAtOrUnder(string path, string address)
+    {
+        var own = path.TrimEnd('/');
+        return address == "/"
+            ? own.Length == 0
+            : $"{own}/".StartsWith($"{address}/", StringComparison.OrdinalIgnoreCase);
     }
 
     private SearchPage PageOf(TournamentRecord tournament)

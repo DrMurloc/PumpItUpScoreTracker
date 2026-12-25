@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.EventCompetition.Contracts;
@@ -12,6 +14,7 @@ using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Web.Controllers;
+using ScoreTracker.Web.Services;
 using Xunit;
 using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
@@ -26,7 +29,7 @@ public sealed class SitemapControllerTests
         var mediator = new Mock<IMediator>();
         mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<Chart>());
-        mediator.Setup(m => m.Send(new GetChartsQuery(MixEnum.Phoenix), It.IsAny<CancellationToken>()))
+        mediator.Setup(m => m.Send(new GetChartsQuery(MixEnum.Phoenix, null, null, null, true), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { Make(MixEnum.Phoenix, ChartType.Single, 5), Make(MixEnum.Phoenix, ChartType.Double, 23) });
         mediator.Setup(m => m.Send(new GetChartsQuery(MixEnum.Phoenix2), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
@@ -56,7 +59,7 @@ public sealed class SitemapControllerTests
         var mediator = new Mock<IMediator>();
         mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<Chart>());
-        mediator.Setup(m => m.Send(new GetChartsQuery(MixEnum.Phoenix), It.IsAny<CancellationToken>()))
+        mediator.Setup(m => m.Send(new GetChartsQuery(MixEnum.Phoenix, null, null, null, true), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { Make(MixEnum.Phoenix, ChartType.Single, 5) });
         mediator.Setup(m => m.Send(It.IsAny<GetMoMSeasonsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<MoMSeasonListing>());
@@ -86,6 +89,54 @@ public sealed class SitemapControllerTests
             .Select(e => new Uri(e.Value).AbsolutePath).ToArray();
         Assert.Equal("/LifeCalculator", pages[^1]);
         Assert.DoesNotContain("/PhoenixToXXCalculator", pages);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEO-015")]
+    public async Task WhereTwoChartsShareAnAddressOnlyTheOneItOpensIsListed()
+    {
+        var charts = new[]
+        {
+            On(MixEnum.Prime2, 2, "Pick Me", 16), On(MixEnum.Prime2, 1, "Pick Me", 16),
+            On(MixEnum.Fiesta, 3, "Adios", 6), On(MixEnum.Fiesta, 4, "Adios", 6), On(MixEnum.Phoenix, 3, "Adios", 8),
+            On(MixEnum.Phoenix, 6, "Twin", 9), On(MixEnum.Phoenix, 5, "Twin", 9), On(MixEnum.Fiesta, 6, "Twin", 4),
+            On(MixEnum.Nx, 7, "Shadow", 5) with { IsGhost = true }, On(MixEnum.Nx, 8, "Shadow", 5),
+            On(MixEnum.Nx, 9, "Alone", 5)
+        };
+        var mediator = new Mock<IMediator>();
+        mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IRequest<IEnumerable<Chart>> request, CancellationToken _) =>
+            {
+                var query = (GetChartsQuery)request;
+                return charts.Where(c => c.Mix == query.Mix && (query.IncludeGhosts || !c.IsGhost)).ToArray();
+            });
+        mediator.Setup(m => m.Send(It.IsAny<GetMoMSeasonsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<MoMSeasonListing>());
+
+        var result = Assert.IsType<ContentResult>(
+            await new SitemapController(mediator.Object).GetSitemap(CancellationToken.None));
+
+        var listed = XDocument.Parse(result.Content!).Descendants().Where(e => e.Name.LocalName == "loc")
+            .Select(e => new Uri(e.Value).AbsolutePath).Where(p => p.StartsWith("/Charts/")).ToArray();
+        Assert.Equal(new[]
+        {
+            "/Charts/nx-new-xenesis/alone/s5", "/Charts/phoenix/adios/s8", "/Charts/phoenix/twin/s9",
+            "/Charts/prime-2/pick-me/s16"
+        }, listed.OrderBy(p => p, StringComparer.Ordinal));
+        var addresses = new ChartUrlResolver(mediator.Object, new MemoryCache(new MemoryCacheOptions()));
+        foreach (var path in listed)
+        {
+            var parts = path.Split('/');
+            var opened = await addresses.ResolveHistorical(parts[2], parts[3], parts[4], MixEnum.Phoenix, CancellationToken.None);
+            Assert.Equal(path, opened!.CanonicalPath);
+        }
+    }
+
+    private static Chart On(MixEnum mix, int id, string song, int level)
+    {
+        var debut = id is 3 or 6 ? MixEnum.Fiesta : mix;
+        return ChartSlugsTests.BuildChart(new Guid(id, 0, 0, new byte[8]), song, mix, level, ChartType.Single)
+            with { OriginalMix = debut };
     }
 
     private static Chart Make(MixEnum mix, ChartType type, int level)

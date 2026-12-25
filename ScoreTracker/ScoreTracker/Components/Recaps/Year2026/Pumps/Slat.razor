@@ -1,0 +1,27 @@
+<i class="@($"sl {Class}{(Turn == 0 ? " first" : null)}{(Turn == Of - 1 ? " last" : null)}{(IsMissing ? " gap" : null)}")"
+   style="--i:@Turn;--u:@Invariant($"{Height:0.00}");--c:@(Turn % InARow);--q:@Invariant($"{(double)Turn / (Of - 1):0.000}")">
+    <span class="win">@Title</span>
+    @if (IsMissing)
+    {
+        <i class="pc"><span class="win">@Title</span></i>
+    }
+    <b class="nm">@RecapWords.NameOf(Mix)</b><b class="yr">’@((OlderMixes.CameOutIn[Mix] % 100).ToString("00"))</b>
+</i>
+
+@code {
+    public const int InARow = 11;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public int Turn { get; set; }
+
+    [Parameter] [EditorRequired] public int Of { get; set; }
+
+    [Parameter] [EditorRequired] public RenderFragment Title { get; set; } = null!;
+
+    [Parameter] public double Height { get; set; }
+
+    [Parameter] public bool IsMissing { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+}

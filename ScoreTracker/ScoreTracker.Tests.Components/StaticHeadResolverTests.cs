@@ -282,6 +282,48 @@ public sealed class StaticHeadResolverTests
         return Build().Resolve(new PathString(path), mix, CancellationToken.None);
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, "/Charts/phoenix/iolite-sky/d20", 21, MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Phoenix, "/Charts/phoenix/iolite-sky/d20", 20, MixEnum.Phoenix)]
+    [InlineData(MixEnum.XX, "/Charts/phoenix/iolite-sky/d20", 20, MixEnum.Phoenix)]
+    [InlineData(MixEnum.XX, "/Charts/phoenix-2/iolite-sky/d21", 21, MixEnum.Phoenix2)]
+    [Trait("Verifies", "SEO-005")]
+    [Trait("Verifies", "SEO-006")]
+    public async Task AChartsHeadIsReadFromTheMixInViewElseFromTheMixItsAddressNames(MixEnum inView, string path,
+        int level, MixEnum shown)
+    {
+        EmptyCatalogs();
+        Catalog(MixEnum.Phoenix, Chart(_chartId, MixEnum.Phoenix, 20));
+        Catalog(MixEnum.Phoenix2, Chart(_chartId, MixEnum.Phoenix2, 21));
+        Verdicts();
+        _mediator.Setup(m => m.Send(new GetChartVerdictQuery(_chartId, shown), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ChartVerdictFacet[] { new PopulationVerdict(147, 0.94) });
+
+        var head = await Resolve(inView, path);
+
+        Assert.Equal($"Iolite Sky D{level}", head!.Title);
+        Assert.Contains("94% pass rate over 147 scores.", head.Description);
+        Assert.Contains($"for Iolite Sky D{level} by", head.Description);
+        Assert.Equal("https://piuscores.arroweclip.se/Charts/phoenix/iolite-sky/d20", head.Canonical);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEO-005")]
+    public async Task AnOldMixesChartIsTitledWithTheLevelItsPageShowsNotTheNewestMixs()
+    {
+        EmptyCatalogs();
+        Catalog(MixEnum.Zero, ChartSlugsTests.BuildChart(_chartId, "Mr. Fire Fighter", MixEnum.Zero, 6, ChartType.Single)
+            with { OriginalMix = MixEnum.Zero });
+        Catalog(MixEnum.XX, ChartSlugsTests.BuildChart(_chartId, "Mr. Fire Fighter", MixEnum.XX, 7, ChartType.Single)
+            with { OriginalMix = MixEnum.Zero });
+        Verdicts();
+
+        var head = await Resolve(MixEnum.Phoenix2, "/Charts/zero/mr-fire-fighter/s6");
+
+        Assert.Equal("Mr. Fire Fighter S6", head!.Title);
+        Assert.Equal("https://piuscores.arroweclip.se/Charts/zero/mr-fire-fighter/s6", head.Canonical);
+    }
+
     [Fact]
     [Trait("Verifies", "SEO-006")]
     public async Task ARerateIsNamedInTheDescriptionWithTheMixItMovedFrom()

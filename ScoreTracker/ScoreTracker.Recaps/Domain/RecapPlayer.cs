@@ -19,4 +19,10 @@ internal sealed record RecapPlayer(
     IReadOnlyList<Name> Titles)
 {
     public bool IsSecondAccount => SecondAccountOf != null;
+
+    public DateTimeOffset? FirstSeen { get; init; }
+
+    public RatedOnPhoenix PhoenixRatings { get; init; } = RatedOnPhoenix.Never;
+
+    public IReadOnlySet<Guid> WorldBoards { get; init; } = new HashSet<Guid>();
 }
