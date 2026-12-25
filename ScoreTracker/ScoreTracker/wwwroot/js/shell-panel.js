@@ -712,7 +712,7 @@
     });
 
     document.addEventListener('pointerdown', event => {
-        if (!event.target.closest('[data-panel=panel], [data-panel=box], [data-panel=menu], [data-panel=sheet], [data-panel=open]')) inView().close();
+        if (!event.target.closest('[data-panel=panel], [data-panel=box], [data-panel=menu], [data-panel=sheet], [data-panel=slots]')) inView().close();
     }, true);
     bar.addEventListener('beforetoggle', event => {
         if (event.target !== piece('panel') && event.newState === 'open') inView().close();
