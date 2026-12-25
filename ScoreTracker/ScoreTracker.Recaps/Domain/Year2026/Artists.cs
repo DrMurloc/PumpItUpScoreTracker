@@ -12,7 +12,7 @@ internal sealed partial class Artists
 
     public static readonly Artists OfSteps = new("step-artist-aliases.csv");
 
-    private static readonly Name NoCredit = "Unknown";
+    public static readonly Name NoCredit = "Unknown";
 
     private static readonly IReadOnlyDictionary<Name, Name> CreditsTheCatalogLacks = new Dictionary<Name, Name>
     {

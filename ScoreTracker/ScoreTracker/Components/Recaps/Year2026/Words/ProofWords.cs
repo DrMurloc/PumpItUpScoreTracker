@@ -16,6 +16,7 @@ public static class ProofWords
         return proof switch
         {
             BadgeProof.CantItsThursday when !recap.IsYours => null,
+            BadgeProof.IsItMondayYet weeks when !weeks.TellsItsWeeks() => null,
             BadgeProof.PumpMashter p =>
                 One(L["On hard first passes: {0} times the usual Bads, {1} times the usual Misses."],
                     p.TimesTheBads, p.TimesTheMisses),

@@ -19,7 +19,8 @@ public sealed record GroupBoards<TGroup>(int Groups,
 
     public BestAt BestAt(TGroup group, int boardsAtMost, IReadOnlyCollection<GroupBoard2026> toldAlready)
     {
-        var places = PlacesOf(group).Where(standing => standing.Place <= TopThree && !toldAlready.Contains(standing.Board))
+        var places = PlacesOf(group).Where(standing => standing.Place <= TopThree && !toldAlready.Contains(standing.Board)
+                && PlaceOf(group, standing.Board)!.Figure > 0)
             .ToArray();
         var isFirst = places is [{ Place: 1 }, ..];
         return new BestAt(isFirst, places.Where(standing => !isFirst || standing.Place == 1)

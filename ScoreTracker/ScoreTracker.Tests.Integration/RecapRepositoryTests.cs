@@ -243,6 +243,20 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "DECK-007")]
+    public async Task ASummaryThatCantBeReadAnyMoreCountsAsNoneAndStopsNobodyElses()
+    {
+        await Save(Monday, (PlayerOne, 441), (PlayerTwo, 12));
+        await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            await database.Set<RecapEntity>().Where(r => r.UserId == PlayerOne)
+                .ExecuteUpdateAsync(r => r.SetProperty(row => row.Summary, "{\"type\":\"Stargazer\"}"));
+        }
+
+        Assert.Equal(PlayerTwo, Assert.Single(await _recaps.GetSummaries("2026", null, CancellationToken.None)).Key);
+    }
+
+    [Fact]
     [Trait("Verifies", "DECK-008")]
     public async Task ADeckSavedBeforeASlideExistedStillOpens()
     {

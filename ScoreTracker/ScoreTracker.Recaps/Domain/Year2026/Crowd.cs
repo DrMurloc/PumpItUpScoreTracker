@@ -7,7 +7,8 @@ internal sealed class Crowd
 {
     private const int PeopleNearby = 60;
 
-    private readonly IReadOnlyDictionary<Name, double> _artistShares;
+    private readonly IReadOnlyDictionary<Name, double> _songArtistShares;
+    private readonly IReadOnlyDictionary<Name, double> _stepArtistShares;
     private readonly IReadOnlyList<(Guid Person, double Level, double Points)> _onHardFirstPasses;
 
     public Crowd(Everybody everybody)
@@ -31,9 +32,8 @@ internal sealed class Crowd
 
         var charts = people.Where(person => person.Phoenix2.Plays.Count >= PlayersYear.EnoughPlays)
             .SelectMany(person => WhatTheyPick.ChartsOfEachSession(person.Phoenix2)).ToArray();
-        _artistShares = charts.SelectMany(chart => Charts.ArtistsOf(chart.Chart.Song))
-            .GroupBy(artist => artist)
-            .ToDictionary(artist => artist.Key, artist => artist.Count() / (double)charts.Length);
+        _songArtistShares = SharesOf(charts.SelectMany(chart => Charts.ArtistsOf(chart.Chart.Song)), charts.Length);
+        _stepArtistShares = SharesOf(charts.SelectMany(chart => Charts.StepArtistsOf(chart.Chart)), charts.Length);
     }
 
     public ChartsOfTheYear Charts { get; }
@@ -44,9 +44,14 @@ internal sealed class Crowd
 
     public FinishedTogether Together { get; }
 
-    public double ShareOf(Name artist)
+    public double ShareOfSongsBy(Name artist)
     {
-        return _artistShares.GetValueOrDefault(artist);
+        return _songArtistShares.GetValueOrDefault(artist);
+    }
+
+    public double ShareOfStepsBy(Name artist)
+    {
+        return _stepArtistShares.GetValueOrDefault(artist);
     }
 
     public int? PeopleNearbyBelow(Guid person, double level, double points)
@@ -55,5 +60,10 @@ internal sealed class Crowd
             .OrderBy(other => Math.Abs(other.Level - level)).ThenBy(other => other.Person)
             .Take(PeopleNearby).ToArray();
         return nearby.Length < PeopleNearby ? null : nearby.Count(other => other.Points < points);
+    }
+
+    private static IReadOnlyDictionary<Name, double> SharesOf(IEnumerable<Name> artists, int charts)
+    {
+        return artists.CountBy(artist => artist).ToDictionary(artist => artist.Key, artist => artist.Value / (double)charts);
     }
 }

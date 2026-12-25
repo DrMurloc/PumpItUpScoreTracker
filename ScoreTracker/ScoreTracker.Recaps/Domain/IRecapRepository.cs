@@ -17,6 +17,6 @@ internal interface IRecapRepository
 
     Task<KeptRecap?> Get(string edition, Guid userId, CancellationToken cancellationToken);
 
-    Task<IReadOnlyDictionary<Guid, RecapSummary>> GetSummaries(string edition, IReadOnlyCollection<Guid> players,
+    Task<IReadOnlyDictionary<Guid, RecapSummary>> GetSummaries(string edition, IReadOnlyCollection<Guid>? players,
         CancellationToken cancellationToken);
 }

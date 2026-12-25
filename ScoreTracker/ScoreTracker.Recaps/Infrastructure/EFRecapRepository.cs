@@ -89,11 +89,13 @@ internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext>
     }
 
     public async Task<IReadOnlyDictionary<Guid, RecapSummary>> GetSummaries(string edition,
-        IReadOnlyCollection<Guid> players, CancellationToken cancellationToken)
+        IReadOnlyCollection<Guid>? players, CancellationToken cancellationToken)
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
-        return await database.Set<RecapEntity>().Where(r => r.Edition == edition && players.Contains(r.UserId))
-            .Select(r => new { r.UserId, r.Summary })
-            .ToDictionaryAsync(r => r.UserId, r => RecapJson.Read<RecapSummary>(r.Summary)!, cancellationToken);
+        var kept = database.Set<RecapEntity>().Where(r => r.Edition == edition);
+        var summaries = await (players == null ? kept : kept.Where(r => players.Contains(r.UserId)))
+            .Select(r => new { r.UserId, r.Summary }).ToArrayAsync(cancellationToken);
+        return summaries.Select(r => (r.UserId, Summary: RecapJson.ReadWhereItStillCan<RecapSummary>(r.Summary)))
+            .Where(r => r.Summary != null).ToDictionary(r => r.UserId, r => r.Summary!);
     }
 }

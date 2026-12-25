@@ -12,7 +12,11 @@ public sealed record RecapSummary(bool IsSecondAccount)
         Achievement2026.OneSingleGreat, Achievement2026.TheWholeSongAndDance
     };
 
+    public int Rules { get; init; }
+
     public PlayerType2026? Type { get; init; }
+
+    public Badge2026? BehindTheType { get; init; }
 
     public KindOfYear2026? Year { get; init; }
 

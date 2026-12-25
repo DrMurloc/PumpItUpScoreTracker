@@ -18,6 +18,16 @@ internal sealed class BestPasses
         _scores = scores.ToDictionary(chart => chart.Key, chart => chart.Value.Order().ToArray());
     }
 
+    public int People(Guid chartId)
+    {
+        return _scores.TryGetValue(chartId, out var scores) ? scores.Length : 0;
+    }
+
+    public bool HasNothingAbove(Guid chartId, int score)
+    {
+        return !_scores.TryGetValue(chartId, out var scores) || scores[^1] <= score;
+    }
+
     public int PeopleBelow(Guid chartId, int score)
     {
         if (!_scores.TryGetValue(chartId, out var scores)) return 0;
