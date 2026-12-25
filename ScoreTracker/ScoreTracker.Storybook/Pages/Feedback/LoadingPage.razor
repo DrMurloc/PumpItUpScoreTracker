@@ -42,5 +42,5 @@
 </Section>
 
 @code {
-    internal static readonly RenderFragment Picture = @<Loading Skeleton="SkeletonShape.Card" Count="2" />;
+    internal static readonly RenderFragment Picture = @<EachMix Context="mix"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;width:100%"><Loading Skeleton="SkeletonShape.Card" Count="1" /><ChartCard Item="@(SampleScores.On("Iolite Sky D21", mix) with { Yours = [] })" /></div></EachMix>;
 }

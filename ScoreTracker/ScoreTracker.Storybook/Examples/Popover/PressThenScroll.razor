@@ -1,0 +1,19 @@
+<div class="pg-scroll" tabindex="0" role="region" aria-label="A night’s plays"><div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+    @foreach (var (chart, marks) in _plays)
+    {
+        <ChartRow Item="@(SampleScores.On(chart, Mix) with { Yours = [], Value = null })" Earned="@(marks.Length == 0 ? null : Drawn(marks))" />
+    }
+</div></div></div>
+
+@code {
+    private static readonly (string Chart, PlayMark[] Marks)[] _plays =
+    [
+        ("Paradoxx S26", [new(PlayMarkKind.Top50, "#6", "In your PUMBILITY top 50"), new(PlayMarkKind.Gain, "+7.6", "What this play added to your PUMBILITY"), new(PlayMarkKind.First, "1st in S26", "One of your first passes in this folder"), new(PlayMarkKind.Tries, "12 tries", "Attempts before this clear")]),
+        ("Star Command D23", [new(PlayMarkKind.Top50, "#12", "In your PUMBILITY top 50"), new(PlayMarkKind.Gain, "+5.3", "What this play added to your PUMBILITY")]),
+        ("Point Break D23", [new(PlayMarkKind.Top50, "#18", "In your PUMBILITY top 50"), new(PlayMarkKind.Gain, "+4.9", "What this play added to your PUMBILITY")]),
+        ("1950 S25", [new(PlayMarkKind.First, "3rd in S25", "One of your first passes in this folder"), new(PlayMarkKind.Tries, "9 tries", "Attempts before this clear")]),
+        ("Cycling! D20", []), ("Gargoyle D20", []), ("Odin D23", []), ("Altale D23", [])
+    ];
+
+    private static RenderFragment Drawn(PlayMark[] marks) => @<PlayMarks Items="marks" />;
+}

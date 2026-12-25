@@ -45,5 +45,13 @@
         Around = (panel, turned) => @<div style="width:@(turned["Width"])px;max-width:100%;margin:auto">@panel</div>
     };
 
-    internal static readonly RenderFragment Picture = @<Panel Title="October" Note="Best 12 charts count"><p class="piu-text">What you play on them counts at its PUMBILITY, best first.</p></Panel>;
+    private static readonly Column<SampleEntry>[] Points = [new("Points", entry => entry.Score)];
+
+    private static readonly SampleEntry[] October =
+    [
+        SampleEntry.With(SamplePlayers.Twistr, 1, 4_468) with { Was = 2, Mark = PlayerMark.Rival }, SampleEntry.With(SamplePlayers.Luzia, 2, 4_424) with { Was = 1, Mark = PlayerMark.Community },
+        SampleEntry.With(SamplePlayers.Brackets, 3, 4_390) with { Was = 3, Mark = PlayerMark.Both }
+    ];
+
+    internal static readonly RenderFragment Picture = @<Panel Title="October" Note="Best 12 charts count" Flush="true"><Board Rows="October" Columns="Points" Count="October.Length" Empty="Nobody has played yet." aria-label="October" /></Panel>;
 }

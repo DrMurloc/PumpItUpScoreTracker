@@ -1,0 +1,13 @@
+@inherits MyCharts
+<div class="pg-card"><ChartCard Item="@(Mine("Hi Bi D22") with { Note = "31 entries" })" OnToDo="@Save("Hi Bi D22")">
+    <Corner><ValueTag Value="#7" /></Corner>
+    <Under><Board Size="Size.Small" Rows="_first" Columns="_score" You="_you" Top="3" Count="31" Empty="No entries yet." aria-label="The first three and you" /></Under>
+</ChartCard></div>
+
+@code {
+    private static readonly Column<SampleEntry>[] _score = [new("Score", entry => entry.Score)];
+
+    private static readonly SampleEntry _you = SampleEntry.With(SamplePlayers.Nightjar, 7, 984_877);
+
+    private static readonly SampleEntry[] _first = [SampleEntry.With(SamplePlayers.Twistr, 1, 996_398), SampleEntry.With(SamplePlayers.Neonpad, 2, 994_040), SampleEntry.With(SamplePlayers.Luzia, 3, 990_587)];
+}

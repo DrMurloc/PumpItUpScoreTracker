@@ -1,14 +1,18 @@
 <Panel>
     <ChildContent>
-        <HeroNumber Label="PUMBILITY" Value="@Totals[_at].Total" Size="Size.Large" Ink="HeroInk.Gold" Crossed="@(_at == Totals.Length - 1)">
-            <Change>@if (Totals[_at].Gained is { } gained) {<Change By="gained" />}</Change>
+        <HeroNumber Label="PUMBILITY" Value="@Now.Total.ToString("N2")" Size="Size.Large" Ink="HeroInk.Gold" Crossed="@(_at == Totals.Length - 1)">
+            <Change>@if (Now.Gained is { } gained) {<Change By="gained" />}</Change>
         </HeroNumber>
+        <NextStep Reached="@Now.Level" Goal="@Now.Next" Value="Now.Total" Low="Now.From" High="Now.To" Gap="@($"{Now.To - Now.Total:N2} to go")" />
     </ChildContent>
     <Foot><Button Icon="@(_at == Totals.Length - 1 ? IconName.Restart : IconName.Upload)" OnClick="() => _at = (_at + 1) % Totals.Length">@(_at == Totals.Length - 1 ? "Start again" : "Import scores")</Button></Foot>
 </Panel>
 
 @code {
-    private static readonly (string Total, double? Gained)[] Totals = [("17,701.20", null), ("17,737.55", 36.35), ("17,802.45", 64.9)];
+    private static readonly (double Total, double? Gained, string Level, double From, string Next, double To)[] Totals =
+        [(17701.20, null, "DIAMOND LV.4", 17600, "LV.5", 17800), (17737.55, 36.35, "DIAMOND LV.4", 17600, "LV.5", 17800), (17802.45, 64.9, "DIAMOND LV.5", 17800, "RED BERYL", 18000)];
 
     private int _at;
+
+    private (double Total, double? Gained, string Level, double From, string Next, double To) Now => Totals[_at];
 }

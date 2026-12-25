@@ -1,0 +1,9 @@
+@inherits MyCharts
+<ChartList Groups="Solid" Density="UiDensity.Table" OnToDo="SaveToDo" Empty="No charts match these filters" aria-label="What your peers play" />
+
+@code {
+    private ChartGroup[] Solid =>
+    [
+        new("Solid", [Mine("Caprice of DJ Otada S21"), Mine("Point Break D23", toDo: true), Mine("What Happened D23"), Mine("STAGER S19"), Mine("ERRORCODE: 0 S25"), Mine("Big Daddy D23")]) { Color = TierColor.High, Note = "2 of 6 in your top 50" }
+    ];
+}

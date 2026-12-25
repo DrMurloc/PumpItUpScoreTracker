@@ -1,0 +1,14 @@
+@inherits MyCharts
+<ChartList Groups="Best" OnToDo="SaveToDo" Empty="No scores yet" aria-label="Your top 50">
+    <Corner><ValueTag Value="@($"#{SampleScores.Of(context.Chart).Rank}")" /></Corner>
+</ChartList>
+
+@code {
+    private ChartGroup[] Best =>
+    [
+        new("Highest", All("Cleaner - SHORT CUT - S22", "Odin D23")) { Color = TierColor.Highest, Folds = false },
+        new("Very High", All("4NT S22", "PRiMA MATERiA S21", "Altale S21", "Paradoxx S26", "8 6 - FULL SONG - S21", "Altale D23")) { Color = TierColor.VeryHigh, Folds = false }
+    ];
+
+    private ChartItem[] All(params string[] charts) => charts.Select(chart => Mine(chart)).ToArray();
+}

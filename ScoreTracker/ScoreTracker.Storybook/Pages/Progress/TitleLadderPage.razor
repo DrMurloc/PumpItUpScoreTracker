@@ -1,0 +1,81 @@
+<style>
+.pg-two{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr));column-gap:2rem}
+.pg-two{clip-path:inset(-8px -8px 2px)}
+.pg-two>.piu-ladder,.pg-two>.piu-ladder+.piu-ladder{border-top:0;border-bottom:1px solid var(--line)}
+.pg-two>.piu-ladder:last-child>.in{padding-bottom:.75rem}
+.pg-two>.piu-ladder[data-one]:last-child>.in{padding-bottom:.5rem}
+.pg-state{display:grid;align-items:center;width:100%;min-height:2.75rem}
+.pg-state .steps{justify-content:center}
+.pg-state :is(.name,.words,li+li){display:none}
+.pg-detail{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem}
+.pg-detail .rare{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .625rem;margin:.375rem 0 0;font-size:var(--type-dense);color:var(--mix-ink-muted)}
+.pg-detail .rare>b{font:700 var(--type-head)/1 var(--font-display);font-variant-numeric:tabular-nums}
+.pg-detail .who{list-style:none;margin:.25rem 0 0;padding:0}
+.pg-detail .who>li{display:flex;align-items:center;min-height:2.75rem;border-bottom:1px solid var(--line)}
+.pg-detail .who>li>b{margin-inline-start:auto;font:600 var(--type-lead)/1 var(--font-display);font-variant-numeric:tabular-nums}
+.pg-detail .asks{display:grid;gap:.5rem;margin:.5rem 0 0;padding:0;list-style:none}
+.pg-detail .asks>li{display:flex;align-items:center;gap:.375rem;font-size:var(--type-body);color:var(--mix-ink-muted)}
+.pg-detail .lv{display:grid;grid-template-columns:minmax(0,1fr) auto 1.5rem;align-items:center;gap:.75rem;min-height:2.5rem;border-bottom:1px solid var(--line);font:500 var(--type-body)/1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--mix-ink-muted)}
+.pg-detail .lv>:last-child{text-align:end}.pg-detail .lv[data-none] img.gem{opacity:.45}
+.pg-detail .lv+.who{margin:0;padding-inline-start:1.75rem}
+.pg-detail .more{margin:.625rem 0 0;font-size:var(--type-dense);line-height:1.5;color:var(--mix-ink-muted)}
+.pg-needs{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.125rem .375rem;color:var(--mix-ink)}
+.pg-needs>small{font:600 var(--type-small)/1 var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--mix-ink-muted)}
+.pg-needs>.piu-art{--art:.9375rem}
+.pg-turn{flex:1 1 40%;display:flex}
+.pg-turn:last-child{justify-content:flex-end}
+.pg-yours{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));align-items:center;gap:1rem 2rem}
+.pg-yours>.worn{display:flex;align-items:center;gap:.75rem}
+.pg-yours b.name{display:block;margin-top:.25rem;font:700 var(--type-head)/1 var(--font-display)}
+.pg-yours small{display:block;margin-top:.5rem;font-size:var(--type-note);color:var(--mix-ink-muted)}
+</style>
+
+<Example Of="typeof(Examples.TitleLadder.Skill)" Title="Press a step for what it asks and who has it." Live="true" />
+
+<Section Title="The detail">
+    <Example Of="typeof(Examples.TitleLadder.TheDetail)" Title="What a press opens: at the side of a page, from below on a phone. The foot goes to the step before and after." Center="true" />
+    <Example Of="typeof(Examples.TitleLadder.APumbilityTitle)" Title="A PUMBILITY title: where you stand in it, what would get someone there, and who is on which level." Center="true" />
+</Section>
+
+<Section Title="Boss breakers">
+    <Example Of="typeof(Examples.TitleLadder.BossBreakers)" Title="A step that asks for one chart shows it." />
+</Section>
+
+<Section Title="Only an official import">
+    <p>Some titles count things the site never sees. They carry a lock until an official import says otherwise.</p>
+    <Example Of="typeof(Examples.TitleLadder.OnlyAnImport)" />
+</Section>
+
+<Section Title="A title by itself">
+    <Example Of="typeof(Examples.TitleLadder.ByItself)" Title="Its square, then its name, in the color of how rare it is once you have it. The whole row is the button." />
+</Section>
+
+<Section Title="Every state">
+    <States Min="112">
+        <State Label="Earned">@One("2", "earned")</State>
+        <State Label="Working on it" Note="7 of its 10 titles. One that asks for a single chart is earned or not.">@One("EXPERT", "70")</State>
+        <State Label="Not yet">@One("9")</State>
+        <State Label="Official only">@One("VIP", "official")</State>
+        <State Label="Under a mouse">@One("7", "60", held: "hover")</State>
+        <State Label="Reached by keyboard">@One("7", "60", held: "focus")</State>
+        <State Label="Its detail is open">@One("7", isOpen: true)</State>
+        <State Label="Filtered out">@One("7", "60", isOff: true)</State>
+    </States>
+    <Example Of="typeof(Examples.TitleLadder.AllEarned)" Title="All earned." />
+</Section>
+
+<Section Title="Tight places">
+    <Example Of="typeof(Examples.TitleLadder.ThirteenSteps)" Title="Thirteen steps wrap under the name, each still wide enough for a thumb." Phone="true" />
+</Section>
+
+@code {
+    private static readonly TitleStep Other = SampleTitles.Step("BRACKET", "1", "earned");
+
+    private static RenderFragment One(string words, string? state = null, string? held = null, bool isOpen = false, bool isOff = false)
+    {
+        var step = SampleTitles.Step("BRACKET", words, state) with { Off = isOff };
+        return @<div class="pg-state"><TitleLadder Name="BRACKET" Mix="MixEnum.Phoenix2" Steps="[step, Other]" Words="" PickedStep="@(isOpen ? step.Name : null)" data-held="@held" data-held-part=".step" /></div>;
+    }
+
+    internal static readonly RenderFragment Picture = @<TitleLadder Name="BRACKET" Mix="MixEnum.Phoenix2" Steps="@SampleTitles.Steps("BRACKET", "1:earned|2:earned|3:earned|4|5|6|7|8|9|10|EXPERT:30")" Words="3 of 11" />;
+}

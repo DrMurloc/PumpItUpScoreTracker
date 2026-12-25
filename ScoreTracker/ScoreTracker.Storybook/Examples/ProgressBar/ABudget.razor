@@ -1,0 +1,34 @@
+<Panel Title="March of Murlocs, Fall 2026"><div class="pg-time">
+    <ProgressBar Label="Session time" Value="_used.TotalSeconds" Max="_limit.TotalSeconds" Gained="_last.TotalSeconds" Tone="@(Left < _nearlyGone ? Tone.Caution : Tone.Plain)" Words="@($"{Clock(_used)} of {Clock(_limit)}, {Clock(Left.Duration())} {(Left < TimeSpan.Zero ? "over" : "left")}")" />
+    <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+        @foreach (var chart in _songs)
+        {
+            var (isIn, name) = (_taken.Contains(chart), chart.Song.Name);
+            <ChartRow Item="new ChartItem(chart, Mix) { ShowScore = false, Note = Clock(chart.Song.Duration), Off = IsFull && !isIn }">
+                <End><IconButton Icon="@(isIn ? IconName.Done : IconName.Add)" Label="@(isIn ? $"Take {name} out" : $"Add {name}")" Pressed="@(isIn ? true : null)" Disabled="IsFull && !isIn" OnClick="() => Turn(chart)" /></End>
+            </ChartRow>
+        }
+    </div></div>
+    <p class="piu-text" data-size="note" data-tone="muted">@(IsFull ? "The time is up. Nothing more can start." : "A chart may start until the bar is full. The last one may run over and counts in full.")</p>
+</div></Panel>
+
+@code {
+    private static readonly TimeSpan _limit = new(1, 45, 0);
+    private static readonly TimeSpan _before = new(1, 38, 20);
+    private static readonly TimeSpan _nearlyGone = TimeSpan.FromMinutes(5);
+    private static readonly Chart[] _songs = [SampleCharts.Odin, SampleCharts.Altale, SampleCharts.EightSixFullSongDouble];
+
+    private readonly HashSet<Chart> _taken = [];
+
+    private TimeSpan _last;
+
+    private TimeSpan _used => _taken.Aggregate(_before, (sum, chart) => sum + chart.Song.Duration);
+
+    private TimeSpan Left => _limit - _used;
+
+    private bool IsFull => Left <= TimeSpan.Zero;
+
+    private void Turn(Chart chart) => _last = _taken.Add(chart) ? chart.Song.Duration : _taken.Remove(chart) ? TimeSpan.Zero : _last;
+
+    private static string Clock(TimeSpan time) => time.ToString(time.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss");
+}

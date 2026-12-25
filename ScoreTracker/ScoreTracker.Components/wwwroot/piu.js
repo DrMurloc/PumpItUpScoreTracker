@@ -28,11 +28,17 @@
   const arrivals = [];
   const arrives = (what, tell) => { arrivals.push([what, tell]); document.querySelectorAll(what).forEach(tell); };
   new MutationObserver(all => {
-    for (const { addedNodes } of all) for (const n of addedNodes) if (n.nodeType === 1) for (const [what, tell] of arrivals) { if (n.matches(what)) tell(n); n.querySelectorAll(what).forEach(tell); }
+    const added = new Set(); for (const { addedNodes } of all) for (const n of addedNodes) if (n.nodeType === 1) added.add(n);
+    for (const n of added) if (!added.has(n.parentNode)) for (const [what, tell] of arrivals) { if (n.matches(what)) tell(n); n.querySelectorAll(what).forEach(tell); }
   }).observe(document, { subtree: true, childList: true });
 
-  let opener = null;
-  document.addEventListener('click', e => { const by = e.target.closest?.('[popovertarget]'); if (!by) return; opener = by; by.focus({ preventScroll: true }); }, true);
+  let opener = null, awaited = null;
+  document.addEventListener('click', e => {
+    const by = e.target.closest?.('[popovertarget]'), box = by?.getAttribute('popovertarget'); awaited = by && !document.getElementById(box) ? box : null;
+    if (by) { opener = by; by.focus({ preventScroll: true }); }
+  }, true);
+  arrives('.piu-float[popover]', box => { if (box.id !== awaited) return; awaited = null; box.showPopover(); });
+
   const openerOf = box => opener?.isConnected && opener.getAttribute('popovertarget') === box.id ? opener : document.querySelector(`[popovertarget="${box.id}"]`);
   const spotOf = by => {
     const { left, right, width, top, bottom } = by.getBoundingClientRect(), tile = by.matches('.piu-info') && by.closest('.piu-hero, .piu-stat'); if (!tile) return { left, right, width, top, bottom };
@@ -57,7 +63,7 @@
     if (e.newState === 'open') place(box, by); by.setAttribute('aria-expanded', String(e.newState === 'open'));
   }, true);
 
-  const EVENTS = ['openchanged'], said = new Map();
+  const EVENTS = ['openchanged', 'folderpicked'], said = new Map();
   document.addEventListener('DOMContentLoaded', () => EVENTS.forEach(name => window.Blazor?.registerCustomEventType(name, { createEventArgs: e => e.detail })));
   const say = ({ to, id, open }) => to.dispatchEvent(new CustomEvent('openchanged', { bubbles: true, detail: { id, open } }));
   const tell = (to, id, open) => { const last = { to, id, open }; said.set(`${to.id}/${id}`, last); say(last); };

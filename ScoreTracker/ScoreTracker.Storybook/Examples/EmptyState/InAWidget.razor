@@ -1,3 +1,6 @@
 <div class="pg-home">
+    <Panel Title="Weekly Charts" Flush="true"><div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+        <ChartRow Item="@(SampleScores.On("Dancing S20", Mix) with { Yours = [], Value = null })" /><ChartRow Item="@(SampleScores.On("Giselle D22", Mix) with { Yours = [], Value = null })" />
+    </div></div></Panel>
     <Panel Title="Your sessions"><EmptyState Small="true" Words="No session this week." /></Panel>
 </div>

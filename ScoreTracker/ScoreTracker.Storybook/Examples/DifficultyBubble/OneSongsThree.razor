@@ -1,0 +1,25 @@
+<div class="pg-old">
+    <ChartCard Item="@(Hard with { Note = "Played 14 Aug" })" OnToDo="on => Save(LegacySlot.Hard, on)" />
+    <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+        <ChartRow Item="Hard" OnToDo="on => Save(LegacySlot.Hard, on)" /><ChartRow Item="Crazy" OnToDo="on => Save(LegacySlot.Crazy, on)" /><ChartRow Item="Nightmare" OnToDo="on => Save(LegacySlot.Nightmare, on)" />
+    </div></div>
+</div>
+
+@code {
+    private static readonly Chart _anotherTruth = SampleScores.Of("Another Truth D21").Chart;
+
+    private readonly HashSet<LegacySlot> _toDo = [];
+
+    private ChartItem Hard => InXX(ChartType.Single, 6, LegacySlot.Hard, new ScoreEntry(XXLetterGrade.SS));
+
+    private ChartItem Crazy => InXX(ChartType.Single, 6, LegacySlot.Crazy, ScoreEntry.Passed);
+
+    private ChartItem Nightmare => InXX(ChartType.Double, 12, LegacySlot.Nightmare, null);
+
+    private ChartItem InXX(ChartType type, int level, LegacySlot slot, ScoreEntry? score) => new(_anotherTruth with { Type = type, Level = level, Slot = slot }, MixEnum.XX)
+    {
+        Score = score, Yours = [.. _toDo.Contains(slot) ? new[] { ChartState.ToDo } : [], score == null ? ChartState.None : ChartState.Passed]
+    };
+
+    private void Save(LegacySlot slot, bool on) => _ = on ? _toDo.Add(slot) : _toDo.Remove(slot);
+}

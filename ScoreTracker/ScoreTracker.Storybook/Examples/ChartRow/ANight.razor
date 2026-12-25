@@ -1,0 +1,16 @@
+<div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+    @foreach (var (order, chart, points, counts) in _plays)
+    {
+        <ChartRow Item="@(SampleScores.On(chart, Mix) with { Yours = [], Value = points })" Number="@order">
+            <Under><Judgements Counts="counts" Mix="Mix" Size="Size.Small" /></Under>
+        </ChartRow>
+    }
+</div></div>
+
+@code {
+    private static readonly (string Order, string Chart, string Points, JudgementCounts Counts)[] _plays =
+    [
+        ("1", "Dancing S20", "966", new(809, 4, 2, 0, 0, 813)), ("2", "Caprice of DJ Otada S21", "1,319", new(886, 13, 2, 1, 2, 781)),
+        ("3", "See S22", "1,135", new(844, 32, 8, 0, 3, 497)), ("4", "4NT S22", "1,072", new(984, 41, 3, 3, 0, 655))
+    ];
+}

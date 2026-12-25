@@ -1,0 +1,18 @@
+@inherits MyCharts
+<ChartList Groups="Tiers" Sort="_sort" OnToDo="SaveToDo" Empty="No charts match these filters" aria-label="Every Single 20" />
+
+@code {
+    private static readonly SortBy _sort = new("PUMBILITY", Down: true);
+
+    private ChartGroup[] Tiers =>
+    [
+        new("Solid", All("The End of the World ft. Skizzo S20", "Curiosity Overdrive S20", "Spooky Macaron S20")) { Color = TierColor.High, Note = "3 of 3 in your top 50" },
+        new("Average", All("Dancing S20")) { Color = TierColor.Average, Note = "1 of 1 in your top 50" },
+        new("Modest", All("Chase Me S20", "Pneumonoultramicroscopicsilicovolcanoconiosis ft. Kagamine Len/GUMI S20", "Good Night S20", "Kokugen Kairou Labyrinth S20", "8 6 S20", "Necromancy S20", "Solve My Hurt - SHORT CUT - S20", "MilK S20"))
+        {
+            Color = TierColor.Low, Note = "5 of 8 in your top 50", RememberAs = "tiers-modest"
+        }
+    ];
+
+    private ChartItem[] All(params string[] charts) => charts.Select(chart => Mine(chart, toDo: chart == "Solve My Hurt - SHORT CUT - S20")).ToArray();
+}

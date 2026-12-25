@@ -15,6 +15,10 @@
 .pg-ask{display:grid;justify-items:start;gap:.875rem;width:100%;max-width:18rem;font:400 var(--type-body)/1.5 var(--font-body)}
 .pg-ask>span{display:flex;align-items:center;gap:.375rem}
 .pg-high .duo-stage{min-height:150px}
+.pg-best{display:grid;gap:.75rem;width:100%;max-width:18rem}
+.pg-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.pg-tiles>*{position:relative;display:grid;min-width:0}
+.pg-tiles>*>.piu-info{position:absolute;top:.25rem;right:.25rem;margin:0;background:var(--mix-surface-muted)}
 </style>
 
 <Example Of="typeof(Examples.HelpTip.OneNumber)" />
@@ -42,6 +46,12 @@
 </Section>
 
 <Section Title="Where it doesn’t go">
+    <EachMix Context="mix">
+        <Duo>
+            <Do Title="Once, on the heading" Note="One mark explains every number below it."><div class="pg-best"><SectionHead Title="Your best charts" Help="HelpText.Pumbility" /><div class="pg-tiles">@foreach (var chart in Best) {<ChartTile Item="@SampleScores.On(chart, mix)" />}</div></div></Do>
+            <Dont Title="On every tile" Note="The same words fifty times, over the art."><div class="pg-best"><SectionHead Title="Your best charts" /><div class="pg-tiles">@foreach (var chart in Best) {<span><ChartTile Item="@SampleScores.On(chart, mix)" /><HelpTip Text="HelpText.Pumbility" /></span>}</div></div></Dont>
+        </Duo>
+    </EachMix>
     <Duo Class="pg-high">
         <Do Title="Printed, when it decides" Note="It’s read on the way to the button."><div class="pg-ask"><div>This deletes your Phoenix scores. It can’t be undone.</div><Button Kind="Kind.Primary" Tone="Tone.Danger">Delete my scores</Button></div></Do>
         <Dont Title="Behind a mark" Note="What it does is only said to those who ask."><div class="pg-ask"><span><Button Kind="Kind.Primary" Tone="Tone.Danger">Delete my scores</Button><HelpTip Label="Delete my scores" Text="@("This deletes your Phoenix scores. It can’t be undone.")" /></span></div></Dont>
@@ -49,6 +59,8 @@
 </Section>
 
 @code {
+    private static readonly string[] Best = ["Cleaner - SHORT CUT - S22", "Odin D23", "4NT S22"];
+
     private const string Gain = "What it would add to your PUMBILITY.";
 
     private static RenderFragment Both(string? held) => @<span class="pg-both"><span>Gain <HelpTip Label="Gain" Text="@Gain" data-force="@held" /></span><HelpTip Text="HelpText.Peers" Word="peers" data-force="@held" /></span>;

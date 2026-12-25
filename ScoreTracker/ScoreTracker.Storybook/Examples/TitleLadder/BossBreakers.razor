@@ -1,0 +1,6 @@
+<Panel Title="Boss breaker" Note="4 of 12 earned"><div class="pg-two">
+    @foreach (var (name, steps) in SampleTitles.Bosses)
+    {
+        <TitleLadder Name="@name" Mix="Mix" Steps="steps" Words="@($"{steps.Count(step => step.State == StepState.Earned)} of 2")" />
+    }
+</div></Panel>

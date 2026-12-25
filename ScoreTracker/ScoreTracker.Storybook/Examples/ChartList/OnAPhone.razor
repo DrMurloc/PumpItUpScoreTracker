@@ -1,0 +1,13 @@
+@inherits MyCharts
+<ChartList Items="_longest" Density="UiDensity.Table" Columns="_columns" Sort="_sort" OnToDo="SaveToDo" Empty="No charts match these filters" aria-label="Single 22" />
+
+@code {
+    private static readonly SortBy _sort = new("Length", Down: true);
+
+    private static readonly Column<ChartItem>[] _columns = [new("Length", item => item.Chart.Song.Duration.ToString(@"m\:ss")) { Number = true, SortKey = item => item.Chart.Song.Duration }];
+
+    private ChartItem[] _longest = [];
+
+    protected override void OnInitialized() => _longest = new[] { "4NT S22", "See S22", "Rush-More S22", "Paved Garden S22", "Destr0yer S22", "Clematis Rapsodia S22" }
+        .Select(chart => Mine(chart, toDo: chart == "Paved Garden S22")).OrderByDescending(item => item.Chart.Song.Duration).ToArray();
+}

@@ -1,0 +1,21 @@
+<Panel Title="Gargoyle - FULL SONG - S21" Note="This week, 10 players" Flush="true">
+    <Board Rows="_week" Columns="_score" You="_week[4]" Count="10" Empty="No entries yet." aria-label="This week on Gargoyle - FULL SONG -" />
+</Panel>
+
+@code {
+    private static readonly ScoreProof _photo = new("https://example.com/photo");
+
+    private static readonly Column<SampleEntry>[] _score =
+    [
+        new("Score", entry => @<Score Value="@(entry.Player == SamplePlayers.Jonas ? new ScoreEntry(entry.Score, ScoreResult.Broken) : SampleChartBoard.Of(entry))" Mix="entry.Mix" Size="Size.Small" />)
+    ];
+
+    private static readonly SampleEntry[] _week =
+    [
+        SampleEntry.With(SamplePlayers.Zeromiss, 1, 998_494) with { Proof = ScoreProof.Imported }, SampleEntry.With(SamplePlayers.Haneul, 2, 996_497) with { Proof = ScoreProof.Imported },
+        SampleEntry.With(SamplePlayers.Kaiju7, 3, 993_886) with { Proof = _photo }, SampleEntry.With(SamplePlayers.Solene, 4, 990_412) with { Proof = ScoreProof.Imported },
+        SampleEntry.With(SamplePlayers.Nightjar, 5, 989_455) with { Proof = ScoreProof.Imported }, SampleEntry.With(SamplePlayers.Twistr, 6, 987_806) with { Proof = _photo, Mark = PlayerMark.Rival },
+        SampleEntry.With(SamplePlayers.Otterpop, 7, 981_782) with { Proof = _photo, Mark = PlayerMark.Community }, SampleEntry.With(SamplePlayers.Marisol, 8, 974_444) with { Proof = ScoreProof.Imported, Mark = PlayerMark.Community },
+        SampleEntry.With(SamplePlayers.Holdtight, 9, 968_687) with { Mark = PlayerMark.Community }, SampleEntry.With(SamplePlayers.Jonas, 10, 942_282) with { Proof = _photo, Mark = PlayerMark.Community }
+    ];
+}

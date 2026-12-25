@@ -1,0 +1,8 @@
+<div class="pg-size" aria-hidden="true" data-measures=".piu-tile"><span>115</span></div>
+<ChartList Items="_first" Density="UiDensity.Compact" Empty="No scores yet" aria-label="Your top 50" />
+
+@code {
+    private ChartItem[] _first = [];
+
+    protected override void OnInitialized() => _first = SampleScores.TopFifty.Take(15).Select(score => SampleScores.On(score.Name, Mix)).ToArray();
+}

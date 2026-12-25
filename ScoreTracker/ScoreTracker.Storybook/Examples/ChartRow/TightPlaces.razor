@@ -1,0 +1,11 @@
+@inherits MyCharts
+<div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+    @foreach (var chart in _hard)
+    {
+        <ChartRow Item="@WithoutItsBorder(chart)" OnToDo="@Save(chart)" />
+    }
+</div></div>
+
+@code {
+    private static readonly string[] _hard = ["Gargoyle - FULL SONG - S21", "Gargoyle D20", "Digitalis D21", "8 6 S20", "The End of the World ft. Skizzo S20", "Pneumonoultramicroscopicsilicovolcanoconiosis ft. Kagamine Len/GUMI S20"];
+}

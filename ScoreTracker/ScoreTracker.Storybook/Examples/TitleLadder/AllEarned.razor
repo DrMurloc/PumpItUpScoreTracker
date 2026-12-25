@@ -1,0 +1,5 @@
+<TitleLadder Name="GIMMICK" Mix="Mix" Steps="_all" Words="11 of 11" />
+
+@code {
+    private static readonly TitleStep[] _all = [.. Enumerable.Range(1, 10).Select(level => new TitleStep($"[GIMMICK] LV.{level}", StepState.Earned) { Words = $"{level}" }), new("[GIMMICK] EXPERT", StepState.Earned) { Words = "EXPERT" }];
+}

@@ -1,0 +1,11 @@
+<div class="pg-grey">
+    <div class="piu-tiles">
+        <ChartTile Item="@(SampleScores.On("Further S24", Mix) with { Yours = [ChartState.ToDo] })" /><ChartTile Item="@SampleScores.On("INFINITY S21", Mix)" /><ChartTile Item="@SampleScores.On("Cycling! D20", Mix)" />
+        <ChartTile Item="@SampleScores.On("STAGER S19", Mix)" /><ChartTile Item="@SampleScores.On("ERRORCODE: 0 S25", Mix)" />
+    </div>
+    <BorderLegend Shown="_all" />
+</div>
+
+@code {
+    private static readonly HashSet<ChartState> _all = [ChartState.ToDo, ChartState.Top50, ChartState.Passed, ChartState.PassedElsewhere, ChartState.Played];
+}

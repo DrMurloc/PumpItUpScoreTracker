@@ -1,0 +1,10 @@
+@inherits MyCharts
+<div class="pg-same">
+    <ChartList Items="@([First("Cleaner - SHORT CUT - S22", "Played 12 Oct"), First("4NT S22", "Played 3 Aug"), First("PRiMA MATERiA S21", "Played 21 Oct")])" OnToDo="SaveToDo" Empty="No scores yet">
+        <Corner><ValueTag Value="@($"#{SampleScores.Of(context.Chart).Rank}")" /></Corner>
+    </ChartList>
+</div>
+
+@code {
+    private ChartItem First(string chart, string note) => Mine(chart) with { Note = note };
+}

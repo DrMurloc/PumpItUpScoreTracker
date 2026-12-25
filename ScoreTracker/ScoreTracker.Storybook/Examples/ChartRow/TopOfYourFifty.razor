@@ -1,0 +1,14 @@
+@inherits MyCharts
+<div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+    @foreach (var score in SampleScores.TopFifty.Take(6))
+    {
+        <ChartRow Item="@(Mine(score.Name, toDo: score.Rank == 3) with { Value = score.Worth?.ToString("N2"), Yours = ToDoOnly(Mine(score.Name, toDo: score.Rank == 3)) })" Number="@score.Rank.ToString()" OnToDo="@Save(score.Name)" />
+    }
+</div></div>
+<div class="pg-key"><BorderLegend Shown="_all" /></div>
+
+@code {
+    private static readonly HashSet<ChartState> _all = [ChartState.Top50];
+
+    private static ChartState[] ToDoOnly(ChartItem item) => item.Yours.Contains(ChartState.ToDo) ? [ChartState.ToDo] : [];
+}

@@ -49,7 +49,7 @@ public abstract class LabTest(StorybookFixture storybook) : IAsyncLifetime
         await Page.AddInitScriptAsync("addEventListener('popstate', () => setTimeout(() => window.wentBack?.()))");
         if (before != null) await before(Page);
         await Page.GotoAsync($"/Lab/{what}");
-        if (what is "Live" or "LiveLines" or "LiveMarks") await Expect(Box("ticks")).Not.ToHaveTextAsync("0");
+        if (what.StartsWith("Live", StringComparison.Ordinal)) await Expect(Box("ticks")).Not.ToHaveTextAsync("0");
         Line.EachWay = TimeSpan.FromMilliseconds(75);
         Page.Request += (_, request) =>
         {
@@ -100,6 +100,14 @@ public abstract class LabTest(StorybookFixture storybook) : IAsyncLifetime
     protected Task BackAsync() => Page.EvaluateAsync("() => new Promise(done => { window.wentBack = done; history.back(); })");
 
     protected Task FramesAsync(int many) => Page.EvaluateAsync("async many => { while (many--) await new Promise(requestAnimationFrame); }", many);
+
+    protected Task<string[]> WhatKeptItsOldSizeAsync(string parts) => Page.EvaluateAsync<string[]>("""
+        which => {
+          const parts = [...document.querySelectorAll(which)], sizes = () => parts.map(part => { const at = part.getBoundingClientRect(); return `${at.width.toFixed()} by ${at.height.toFixed()}`; });
+          const now = sizes(); document.body.style.display = 'none'; document.body.getBoundingClientRect(); document.body.style.display = '';
+          const afresh = sizes(); return parts.map((part, i) => now[i] === afresh[i] ? '' : `${now[i]}, and ${afresh[i]} drawn afresh: ${part.outerHTML}`).filter(Boolean);
+        }
+        """, parts);
 
     protected async Task PullAsync(string id, float from, float by) => await PullDownFromAsync((await Box(id).BoundingBoxAsync())!.Y + from, by);
 

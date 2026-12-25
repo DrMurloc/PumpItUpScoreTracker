@@ -1,0 +1,124 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Boards have it already. A folder of charts never needs one: levels split it.")]
+@attribute [AnswersKey("Tab", "Previous, each page, next")]
+@attribute [AnswersKey("Enter", "Opens that page. The focus goes to the top of the list")]
+@inject IStringLocalizer L
+
+@if (LoadMore)
+{
+    <div @attributes="More" class="piu-more">
+        @if (Left > 0)
+        {
+            <Button Busy="Busy" OnClick="() => PageChanged.InvokeAsync(Page + 1)">@L["Show {0} more", Math.Min(PerPage, Left).ToString("N0")]</Button>
+            <span class="of">@L["{0} of {1}", (Count - Left).ToString("N0"), Count.ToString("N0")]</span>
+        }
+        else
+        {
+            <p class="all">@L["That’s all {0}", Count.ToString("N0")]</p>
+        }
+        <span class="piu-hide" role="status">@_said</span>
+    </div>
+}
+else if (Pages > 1)
+{
+    <nav @attributes="More" class="piu-pager" aria-label="@L["Pages"]" aria-busy="@(Busy ? "true" : null)" data-at="@At">
+        @Step(At - 1, IconName.Previous, L["Previous page"], "prev")
+        @foreach (var number in Numbers)
+        {
+            @if (number is { } one)
+            {
+                @To(one, @<text>@one.ToString("N0")</text>, L["Page {0}", one.ToString("N0")], "no", null)
+            }
+            else
+            {
+                <span class="gap" aria-hidden="true">…</span>
+            }
+        }
+
+        <span class="here"><b>@At.ToString("N0")</b> @L["of {0}", Pages.ToString("N0")]</span>
+        @Step(At + 1, IconName.Next, L["Next page"], "next")
+        <span class="of">@L["{0} to {1} of {2}", ((At - 1) * PerPage + 1).ToString("N0"), Math.Min(At * PerPage, Count).ToString("N0"), Count.ToString("N0")]</span>
+    </nav>
+}
+
+@code {
+    private const int Around = 1;
+    private const int AtAnEnd = 4;
+
+    private int _was;
+    private string? _said;
+
+    [Parameter]
+    [Says("The page you’re on. Past the end, it’s the last one")]
+    public int Page { get; set; } = 1;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("How many there are in all")]
+    public int Count { get; set; }
+
+    [Parameter]
+    [Says("How many go on a page. A feed takes 20")]
+    public int PerPage { get; set; } = 50;
+
+    [Parameter]
+    [Says("The address of each page, so they’re links and Back works")]
+    public Func<int, string>? PageHref { get; set; }
+
+    [Parameter]
+    [Says("In place of addresses, inside a dialog and with LoadMore")]
+    public EventCallback<int> PageChanged { get; set; }
+
+    [Parameter]
+    [Says("One button, Show 20 more, in place of numbers")]
+    public bool LoadMore { get; set; }
+
+    [Parameter]
+    [Says("The next page is on its way")]
+    public bool Busy { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    internal static int PagesOf(int count, int perPage) => Math.Max(1, (count + perPage - 1) / perPage);
+
+    private int Pages => PagesOf(Count, PerPage);
+
+    private int At => Math.Clamp(Page, 1, Pages);
+
+    private int Left => Math.Max(0, Count - Page * PerPage);
+
+    protected override void OnParametersSet()
+    {
+        if (LoadMore && _was > 0 && Page > _was) _said = L["{0} more shown", (Math.Min(Page * PerPage, Count) - Math.Min(_was * PerPage, Count)).ToString("N0")];
+        _was = Page;
+    }
+
+    private IEnumerable<int?> Numbers
+    {
+        get
+        {
+            var before = 0;
+            foreach (var page in Enumerable.Range(1, Pages).Where(IsShown))
+            {
+                if (page - before == 2) yield return page - 1;
+                else if (page - before > 2) yield return null;
+                yield return before = page;
+            }
+        }
+    }
+
+    private bool IsShown(int page) =>
+        page == 1 || page == Pages || Math.Abs(page - At) <= Around || (At < AtAnEnd && page <= AtAnEnd) || (Pages - At < AtAnEnd - 1 && Pages - page < AtAnEnd);
+
+    private RenderFragment Step(int page, IconName picture, string words, string way) => To(page, @<text>@IconArt.Draw(picture)</text>, words, "step", way);
+
+    private RenderFragment To(int page, RenderFragment shown, string words, string look, string? way)
+    {
+        var isOff = page < 1 || page > Pages;
+        var current = page == At ? "page" : null;
+        return PageHref != null
+            ? @<a href="@(isOff ? null : PageHref(page))" role="@(isOff ? "link" : null)" aria-disabled="@(isOff ? "true" : null)" aria-label="@words" aria-current="@current" class="@look" rel="@way">@shown</a>
+            : @<button type="button" disabled="@isOff" aria-label="@words" aria-current="@current" class="@look" @onclick="() => PageChanged.InvokeAsync(page)">@shown</button>;
+    }
+}

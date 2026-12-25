@@ -1,0 +1,137 @@
+<style>
+.pg-tier,.pg-same{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+.pg-parts{position:relative;display:grid;grid-template-columns:5.5rem minmax(0,20rem) 5.5rem;justify-content:center;gap:0 1.75rem;padding-block:.75rem 1.25rem}
+.pg-parts>.piu-chart{zoom:1.6;grid-column:2}
+.pg-parts>b{position:absolute;translate:0 -50%;font:600 var(--type-body)/1 var(--font-display);color:var(--mix-ink)}
+.pg-parts>b[data-side=left]{left:0;width:5.5rem;text-align:right}
+.pg-parts>b[data-side=right]{right:0;width:5.5rem}
+.pg-parts>i{position:absolute;height:1px;background:var(--mix-ink-muted)}
+.pg-parts>i::after{content:"";position:absolute;top:-2px;right:-2px;width:5px;height:5px;border-radius:50%;background:var(--mix-ink)}
+.pg-parts>i[data-side=right]::after{right:auto;left:-2px}
+.pg-says{display:grid;grid:repeat(4,auto)/auto-flow minmax(0,1fr);column-gap:2rem;margin:0;font-size:var(--type-dense);line-height:1.45}
+.pg-says>div{padding:.5rem 0;border-top:1px solid var(--line)}
+.pg-says dt{display:flex;justify-content:space-between;align-items:baseline;font:600 var(--type-lead)/1.25 var(--font-display)}
+.pg-says small{font:500 var(--type-note)/1.5 var(--font-display);color:var(--mix-ink-muted);font-variant-numeric:tabular-nums}
+.pg-says dd{margin:0;color:var(--mix-ink-muted)}
+.pg-jobs{gap:0 .625rem;margin-bottom:-1.25rem}
+.pg-jobs>figure{margin:0;min-width:0;display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
+.pg-jobs figcaption{overflow-wrap:anywhere;padding:.5rem .125rem 1.25rem;margin:0;font-size:var(--type-note);line-height:1.35;color:var(--mix-ink-muted);max-width:none}
+.pg-jobs figcaption>b{display:block;font:600 var(--type-lead)/1.25 var(--font-display);color:var(--mix-ink)}
+.pg-one{width:min(100%,12.5rem)}
+.pg-quiet{width:100%;text-align:start}
+@@container stage (max-width:36rem){
+  .pg-parts{grid-template-columns:3.25rem minmax(0,1fr) 3.25rem;gap:0 .875rem}
+  .pg-parts>.piu-chart{zoom:1.12}
+  .pg-parts>b{font-size:var(--type-dense)}
+  .pg-parts>b[data-side]{width:3.25rem}
+  .pg-says{grid:auto-flow/minmax(0,1fr)}
+  .piu-charts[aria-label="This week’s charts"]>:nth-child(3),.pg-same .piu-chart:nth-child(3){display:none}
+}
+@@container stage (max-width:16rem){.pg-parts{grid-template-columns:minmax(0,1fr)}.pg-parts>.piu-chart{grid-column:1}.pg-parts>:is(b,i){display:none}}
+</style>
+
+<Example Of="typeof(Examples.ChartCard.PressOne)" Title="Press a card, or its bookmark." Live="true" />
+
+<Section Title="What’s on it">
+    <Example Of="typeof(Examples.ChartCard.WhatsOnIt)" NoCode="true" Live="true" />
+</Section>
+
+<Section Title="Try it">
+    <Play />
+</Section>
+
+<Section Title="One card, every job">
+    <p>Thirteen lists.</p>
+    <Example Of="typeof(Examples.ChartCard.EveryJob)" Live="true" />
+    <Example Of="typeof(Examples.ChartCard.ThisWeek)" Title="Weekly Charts. Each carries its first three, and you." Live="true" />
+</Section>
+
+<Section Title="The border is about you">
+    <p class="rule">The page says what’s true. The card picks the border.</p>
+    <Example Of="typeof(Examples.ChartCard.AboutYou)" Title="Press a bookmark. The dashes come and go with it." Live="true" />
+    <Snippet Of="ChartCard/States" />
+    <Example Of="typeof(Examples.ChartCard.AllTheSame)" Title="Where every border would be the same, none is drawn and the key says it. Someone else’s scores have none either." Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <EachMix Context="mix">
+        <States Min="150">
+            <State Label="At rest"><ChartCard Item="Thirteenth(mix)" OnToDo="Save" /></State>
+            <State Label="Under a mouse" Note="A line, and no lift."><ChartCard Item="Thirteenth(mix)" OnToDo="Save" data-force="hover" /></State>
+            <State Label="Under a finger"><ChartCard Item="Thirteenth(mix)" OnToDo="Save" data-force="active" /></State>
+            <State Label="Reached by keyboard"><ChartCard Item="Thirteenth(mix)" OnToDo="Save" data-force="focus" /></State>
+            <State Label="Picked" Note="The outline is outside the border."><ChartCard Item="@(Thirteenth(mix) with { Yours = [ChartState.ToDo, ChartState.Top50], Picked = true })" OnToDo="Save" /></State>
+            <State Label="Off" Note="It doesn’t count here. The note says why."><ChartCard Item="@(Thirteenth(mix) with { Note = "Vetoed", Off = true })" OnToDo="Save" /></State>
+            <State Label="Loading"><div class="pg-quiet"><Loading Skeleton="SkeletonShape.Card" Count="1" /></div></State>
+            <State Label="No connection" Note="It still opens what it knows. The bookmark waits."><div data-offline class="pg-quiet"><ChartCard Item="Thirteenth(mix)" OnToDo="Save" /></div></State>
+        </States>
+    </EachMix>
+</Section>
+
+<Section Title="Tight places">
+    <Example Of="typeof(Examples.ChartCard.TightPlaces)" NoCode="true" Live="true" />
+    <Duo>
+        <Do Title="What it is, and one quiet line" Note="What you can do with it is a press away, in the chart’s dialog."><EachMix Context="mix"><div class="pg-one"><ChartCard Item="WithSixBadges(mix)" OnToDo="Save" /></div></EachMix></Do>
+        <Dont Title="Buttons on every card" Note="Three more to hit by mistake while you scroll."><EachMix Context="mix"><div class="pg-one"><ChartCard Item="WithSixBadges(mix)" OnToDo="Save"><Actions><IconButton Icon="IconName.Watch" Label="Watch" Size="Size.Small" /><IconButton Icon="IconName.Info" Label="About" Size="Size.Small" /><IconButton Icon="IconName.Edit" Label="Edit" Size="Size.Small" /></Actions></ChartCard></div></EachMix></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly EventCallback<bool> Save = EventCallback.Factory.Create<bool>(new object(), _ => { });
+
+    internal static readonly IReadOnlyDictionary<string, object> WithABookmark = new Dictionary<string, object> { ["OnToDo"] = Save };
+
+    private static ChartItem Thirteenth(MixEnum mix) => SampleScores.On("The Reverie S21", mix) with { Note = "#13 in your top 50" };
+
+    private static ChartItem WithSixBadges(MixEnum mix) => SampleScores.On("Telling Fortune Flower S21", mix) with
+    {
+        Note = "1:53 long",
+        Skills =
+        [
+            new("Twists", SkillKind.Twists) { Core = true }, new("Brackets", SkillKind.Brackets), new("Drills", SkillKind.StaminaAndRuns), new("Jacks", SkillKind.Tech), new("Runs", SkillKind.StaminaAndRuns), new("Fast", SkillKind.None)
+        ]
+    };
+
+    internal static readonly Playground Playground = new(typeof(ChartCard),
+        new("State", "none", "to-do", "top-50", "passed", "passed-elsewhere", "played") { Label = "What’s yours", Start = "top-50" }, new("CornerOf", "none", "place", "tag") { Label = "Corner" },
+        new("ValueOf", "worth", "gain", "points") { Label = "Value and note" }, new("Picked") { Start = "false" }, new("Off") { Start = "false" }, new("ToDo") { Label = "With a bookmark", Start = "true" },
+        new("Width") { From = 136, To = 300, Start = "200" })
+    {
+        Wide = true,
+        Sets = turned =>
+        [
+            ("Item", new Named("item") { In = mix => ItemOf(turned, mix) }), ("OnToDo", turned.Is("ToDo") ? new Named("SaveToDo", Save) : null),
+            ("Corner", turned["CornerOf"] switch { "place" => typeof(Examples.ChartCard.Place), "tag" => typeof(Examples.ChartCard.New), _ => null })
+        ],
+        Around = (card, turned) => @<div style="width:calc(@(turned["Width"])rem / 16);max-width:100%;margin-inline:auto">@card</div>,
+        Code = CodeOf
+    };
+
+    private static ChartItem ItemOf(Turned turned, MixEnum mix)
+    {
+        var infinity = SampleScores.On("INFINITY S21", mix);
+        var state = Enum.Parse<ChartState>(turned["State"].Replace("-", ""), true);
+        return infinity with
+        {
+            Yours = state == ChartState.Top50 ? [state, ChartState.Passed] : [state], Picked = turned.Is("Picked"), Off = turned.Is("Off"),
+            Score = state switch { ChartState.None or ChartState.PassedElsewhere => null, ChartState.Played => new ScoreEntry(infinity.Score!.Number!.Value, ScoreResult.Broken), _ => infinity.Score },
+            Value = turned["ValueOf"] switch { "gain" => "+2.4", "points" => "1,022", _ => state is ChartState.ToDo or ChartState.Top50 or ChartState.Passed ? infinity.Value : null },
+            Note = turned["ValueOf"] switch { "gain" => "SS+ at 985,000", "points" => "Play 7", _ => "1:59 long" }
+        };
+    }
+
+    private static string CodeOf(Turned turned)
+    {
+        var state = Enum.Parse<ChartState>(turned["State"].Replace("-", ""), true);
+        string?[] sets =
+        [
+            state is ChartState.None or ChartState.PassedElsewhere ? null : "Score = score, Standing = standing,",
+            state switch { ChartState.None => null, ChartState.Top50 => "Yours = [ChartState.Top50, ChartState.Passed],", _ => $"Yours = [ChartState.{state}]," },
+            turned["ValueOf"] switch { "gain" => "Value = \"+2.4\", Note = \"SS+ at 985,000\",", "points" => "Value = \"1,022\", Note = \"Play 7\",", _ => "Value = worth, Note = length," },
+            turned.Is("Picked") ? "Picked = true," : null, turned.Is("Off") ? "Off = true," : null
+        ];
+        return $"ChartItem item = new(chart, mix)\n{{\n{string.Join("\n", sets.OfType<string>().Select(line => $"    {line}"))}\n}};";
+    }
+
+    internal static readonly RenderFragment Picture = @<div style="width:200px"><ChartCard Item="@(SampleScores.On("Iolite Sky D21", MixEnum.Phoenix2) with { Note = "#4 of 94 peers" })" @attributes="WithABookmark" /></div>;
+}

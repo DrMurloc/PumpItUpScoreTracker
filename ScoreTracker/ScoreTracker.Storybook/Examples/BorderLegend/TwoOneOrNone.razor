@@ -1,0 +1,12 @@
+<div class="pg-lists">
+    <figure><figcaption>Two kinds</figcaption><div class="piu-tiles"><ChartTile Item="@ToDo("Further S24")" /><ChartTile Item="@SampleScores.On("Neo Catharsis S25", Mix)" /></div><BorderLegend Shown="@(new HashSet<ChartState> { ChartState.ToDo, ChartState.Passed })" /></figure>
+    <figure><figcaption>One kind, and a chart with none</figcaption><div class="piu-tiles"><ChartTile Item="@ToDo("Further S24")" /><ChartTile Item="@SampleScores.On("Big Daddy D23", Mix)" /></div><BorderLegend Shown="@(new HashSet<ChartState> { ChartState.None, ChartState.ToDo })" /></figure>
+    <figure><figcaption>All the same: said in words</figcaption><div class="piu-tiles"><ChartTile Item="@(SampleScores.On("Cleaner - SHORT CUT - S22", Mix) with { Yours = [] })" /><ChartTile Item="@(SampleScores.On("4NT S22", Mix) with { Yours = [] })" /></div><BorderLegend Shown="@(new HashSet<ChartState> { ChartState.Top50 })" /></figure>
+    <figure><figcaption>Someone else’s scores: no key</figcaption><div class="piu-tiles"><ChartTile Item="@Theirs("Odin D23", 993_806)" /><ChartTile Item="@Theirs("Caprice of DJ Otada S21", 987_220)" /></div></figure>
+</div>
+
+@code {
+    private ChartItem ToDo(string chart) => SampleScores.On(chart, Mix) with { Yours = [ChartState.ToDo] };
+
+    private ChartItem Theirs(string chart, int score) => SampleScores.On(chart, Mix) with { ScoreOf = SamplePlayers.Twistr, Score = new ScoreEntry(score), Value = null };
+}

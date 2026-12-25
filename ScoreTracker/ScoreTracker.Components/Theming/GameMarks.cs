@@ -34,6 +34,14 @@ internal static class GameMarks
         FirstLetter(builder, song, style, shape, isOff, false);
     };
 
+    public static RenderFragment Cover(Song song) => builder =>
+    {
+        builder.OpenElement(0, "img");
+        builder.AddAttribute(2, "class", "art");
+        Load(builder, song, false);
+        builder.CloseElement();
+    };
+
     public static RenderFragment FadedJacket(Song song, bool isEager) => builder =>
     {
         builder.OpenElement(0, "img");

@@ -1,0 +1,65 @@
+<style>
+.pg-list{display:grid;grid-template-columns:minmax(0,1fr);gap:.875rem}
+.pg-means{container:means/inline-size}
+.pg-means .pg-map td{vertical-align:middle}
+.pg-map :is(th,td):nth-child(-n+2){width:5.5rem}
+.pg-map .piu-swatch{width:3rem;height:1.75rem;border-radius:var(--round-2)}
+.pg-map .piu-legend{display:block}
+.pg-map .piu-legend>li{gap:0;font-size:0}
+.pg-map .piu-mark,.pg-map .piu-mark>.piu-icon{width:1.25rem;height:1.25rem}
+.pg-map .says{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:0 1rem;align-items:baseline;color:var(--mix-ink-muted)}
+.pg-map b{font:600 var(--type-lead)/1.3 var(--font-display);letter-spacing:.005em;color:var(--mix-ink)}
+.pg-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.75rem 2rem}
+.pg-lists>figure{margin:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;align-content:start}
+.pg-lists .piu-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pg-lists figcaption{font:600 var(--type-body)/1.3 var(--font-display);letter-spacing:.005em;color:var(--mix-ink)}
+.pg-key{padding:.625rem .5rem .75rem;border-top:1px solid var(--line)}
+.pg-grey{display:grid;grid-template-columns:minmax(0,1fr);gap:.875rem;filter:grayscale(1)}
+@@container stage (max-width:36rem){
+  .pg-lists{grid-template-columns:minmax(0,1fr)}
+}
+@@container means (max-width:36rem){
+  .pg-map .says{grid-template-columns:minmax(0,1fr)}.pg-map :is(th,td):nth-child(-n+2){width:4.25rem}.pg-map :is(th,td):last-child{padding-right:0}
+}
+@@container means (max-width:16rem){
+  .pg-map :is(th,td):nth-child(-n+2){width:auto;padding-right:.5rem}.pg-map .piu-swatch{width:2rem;height:1.25rem}.pg-map b{font-size:var(--type-body)}
+}
+</style>
+
+<Example Of="typeof(Examples.BorderLegend.PressABookmark)" Title="Press a bookmark. The key shows only what’s there." Live="true" />
+
+<Section Title="Five borders, five marks">
+    <p class="rule">When two are true of a chart, the upper one is drawn.</p>
+    <div class="scroll pg-means"><table class="map pg-map">
+        <thead><tr><th>On a card</th><th>In a row</th><th>What it says</th></tr></thead>
+        <tbody>
+        @foreach (var (state, slug, name, says) in _five)
+        {
+            <tr><td><span class="piu-swatch" data-state="@slug"></span></td><td class="pg-mark"><BorderLegend AsMarks="true" Shown="new HashSet<ChartState> { ChartState.None, state }" /></td><td><div class="says"><b>@name</b><span>@says</span></div></td></tr>
+        }
+        </tbody>
+    </table></div>
+</Section>
+
+<Section Title="Two, one or none">
+    <Example Of="typeof(Examples.BorderLegend.TwoOneOrNone)" />
+</Section>
+
+<Section Title="Under rows">
+    <Example Of="typeof(Examples.BorderLegend.UnderRows)" Title="The scores here have the color of your standing, so the key says that too." Flush="true" Live="true" />
+</Section>
+
+<Section Title="Tight places">
+    <Example Of="typeof(Examples.BorderLegend.WithoutColor)" Title="Without color. Thick and thin dashes, dots and a second line still tell them apart." NoCode="true" />
+    <Example Of="typeof(Examples.BorderLegend.InSpanish)" Title="In Spanish, on a phone." Phone="true" NoCode="true" />
+</Section>
+
+@code {
+    private static readonly (ChartState State, string Slug, string Name, string Says)[] _five =
+    [
+        (ChartState.ToDo, "todo", "To Do", "You put it on your list"), (ChartState.Top50, "top", "In your top 50", "It’s one of the 50 your PUMBILITY is made of"), (ChartState.Passed, "passed", "Passed", "You have a pass on it in this mix"),
+        (ChartState.PassedElsewhere, "elsewhere", "Passed on another mix", "Your only pass on it is in another mix"), (ChartState.Played, "played", "Played, not passed", "Every run so far is Broken")
+    ];
+
+    internal static readonly RenderFragment Picture = @<BorderLegend Shown="@(new HashSet<ChartState> { ChartState.None, ChartState.ToDo, ChartState.Top50, ChartState.Passed, ChartState.PassedElsewhere, ChartState.Played })" style="display:grid;gap:.5rem" />;
+}

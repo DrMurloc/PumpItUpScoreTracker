@@ -6,9 +6,13 @@ public static class LibraryFiles
 
     public static readonly IReadOnlyList<string> Styles =
     [
-        "tokens.css", "reset.css", "base.css", "game.css", "text.css", "layout.css", "press.css", "overlays.css", "feedback.css",
-        "lists.css", "scores.css", "charts.css", "chartpage.css", "players.css", "progress.css"
+        "tokens.css", "reset.css", "base.css", "game.css", "text.css", "layout.css", "press.css", "choices.css", "overlays.css", "feedback.css",
+        "lists.css", "scores.css", "charts.css", "chartlists.css", "folders.css", "chartpage.css", "players.css", "progress.css"
     ];
 
-    public static readonly IReadOnlyList<string> Scripts = ["piu.js", "text.js", "layout.js", "press.js", "overlays.js", "feedback.js", "game.js", "charts.js"];
+    public static readonly IReadOnlyList<string> Scripts =
+    [
+        "piu.js", "text.js", "layout.js", "press.js", "choices.js", "overlays.js", "feedback.js", "lists.js", "game.js", "charts.js", "chartlists.js", "folders.js",
+        "players.js", "progress.js"
+    ];
 }

@@ -1,0 +1,27 @@
+<Panel Title="Caprice of DJ Otada S21" Note="Everyone on PIU Scores" Flush="true"><div class="pg-window">
+    <Board Rows="_scores.Skip((At - 1) * PerPage).Take(PerPage).ToArray()" Columns="_score" Count="_scores.Count" Page="At" PageHref="@(page => $"/Components/Pager?page={page}")" You="_you" Gap="@Gap" Empty="Nobody here has played this yet." aria-label="Scores on Caprice of DJ Otada S21" />
+</div></Panel>
+
+@code {
+    private const int PerPage = 50;
+
+    private static readonly IReadOnlyList<SampleEntry> _scores = SampleChartBoard.CapriceOfDjOtada;
+
+    private static readonly SampleEntry _you = _scores.First(entry => entry.Player == SamplePlayers.Nightjar);
+
+    private static readonly Column<SampleEntry>[] _score = [new("Score", entry => @<Score Value="SampleChartBoard.Of(entry)" Mix="entry.Mix" Size="Size.Small" />)];
+
+    [SupplyParameterFromQuery]
+    public int? Page { get; set; }
+
+    private int At => Math.Clamp(Page ?? 1, 1, (_scores.Count - 1) / PerPage + 1);
+
+    private static string Gap
+    {
+        get
+        {
+            var next = _scores.Last(entry => entry.Place < _you.Place);
+            return $"{next.Score - _you.Score:N0} to #{next.Place:N0}";
+        }
+    }
+}

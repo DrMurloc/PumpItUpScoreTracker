@@ -1,0 +1,15 @@
+<div class="pg-phone"><Panel Title="Odin D23" Note="This week, 63 players" Flush="true">
+    <Board Rows="_four" Columns="_score" You="_you" Count="63" PageHref="@(page => "#")" Gap="447 to #11" Empty="No entries yet." aria-label="One that’s held" />
+</Panel></div>
+
+@code {
+    private static readonly Column<SampleEntry>[] _score = [new("Score", entry => @<Score Value="SampleChartBoard.Of(entry)" Mix="entry.Mix" Size="Size.Small" />)];
+
+    private static readonly SampleEntry _you = SampleEntry.With(SamplePlayers.Nightjar, 12, 982_276, PhoenixPlate.TalentedGame);
+
+    private static readonly SampleEntry[] _four =
+    [
+        SampleEntry.With(SamplePlayers.Luzia, 1, 994_459, PhoenixPlate.SuperbGame) with { Mark = PlayerMark.Community }, SampleEntry.With(SamplePlayers.Twistr, 2, 993_806, PhoenixPlate.MarvelousGame) with { Mark = PlayerMark.Rival },
+        SampleEntry.With(SamplePlayers.Brackets, 3, 990_294, PhoenixPlate.MarvelousGame) with { Mark = PlayerMark.Both }, SampleEntry.With(SamplePlayers.From("Canada", "LEMONFERRET"), 4, 989_509, PhoenixPlate.MarvelousGame)
+    ];
+}

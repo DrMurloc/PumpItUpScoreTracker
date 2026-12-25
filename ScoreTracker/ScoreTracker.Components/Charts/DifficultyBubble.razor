@@ -61,14 +61,6 @@ else
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
-    private ChartType Kind => Chart?.Type ?? Type ?? ChartType.Single;
-
-    private int? Number => Chart is { } chart ? chart.Level : Level;
-
-    private LegacySlot? Named => Chart is { } chart ? chart.Slot : Slot;
-
-    private int? Crew => Chart is { } chart ? GamePictures.PlayersBesideItsLevel(chart) : Players;
-
     private string? Height => Size switch
     {
         ArtSize.Tile => "--bubble:1.5rem",
@@ -77,47 +69,9 @@ else
         _ => null
     };
 
-    private string Side => Kind switch
+    private RenderFragment Drawn(IReadOnlyDictionary<string, object>? more, string? height)
     {
-        ChartType.Double => L["Double"],
-        ChartType.HalfDouble => L["Half-Double"],
-        ChartType.SinglePerformance => L["Single Performance"],
-        ChartType.DoublePerformance => L["Double Performance"],
-        _ => L["Single"]
-    };
-
-    private string Aloud =>
-        Crew is { } crew ? L["Co-op, {0} players, level {1}", crew, Number ?? 0]
-        : Named is { } name ? $"{name.GetName()} {Number}, {Side}"
-        : Kind == ChartType.CoOp ? L["Co-op, {0} players", Number ?? 0]
-        : Number is { } level ? $"{Side} {level}"
-        : L["{0}, no level yet", Side];
-
-    private string Circle => Kind switch
-    {
-        ChartType.CoOp => "coop",
-        ChartType.Double or ChartType.HalfDouble or ChartType.DoublePerformance => "d",
-        _ => "s"
-    };
-
-    private string Short => Kind == ChartType.CoOp ? $"×{Number}" : $"{Kind.GetShortHand()}{Number?.ToString() ?? "?"}";
-
-    private RenderFragment Drawn(IReadOnlyDictionary<string, object>? more, string? height) =>
-        GamePictures.IsLabel(Mix, Kind, Named, Crew) ? Label(more, height)
-        : Number is not { } level ? WithoutALevel(more, height)
-        : new GamePicture("piu-bubble", GamePictures.Bubble(Mix, Kind, $"{Kind.GetShortHand()}{level}"), PictureShapes.Of(Mix, Kind), PictureShapes.Bubble)
-        {
-            Says = Aloud, Words = Short, InACircleFor = Circle, Style = height, More = more,
-            Marks = new Dictionary<string, string?> { ["data-off"] = Off.When(), ["data-glow"] = Mix.HasHardmode() && !Off ? Glow.Word() : null }
-        }.Drawn;
-
-    private RenderFragment Label(IReadOnlyDictionary<string, object>? more, string? height) =>
-        @<span @attributes="more" class="piu-bubble" role="img" aria-label="@Aloud" data-slot="@LabelColor" data-off="@Off.When()" style="@height"><b>@LabelWords</b><i>@(Number?.ToString() ?? "?")</i></span>;
-
-    private RenderFragment WithoutALevel(IReadOnlyDictionary<string, object>? more, string? height) =>
-        @<span @attributes="more" class="piu-bubble" role="img" aria-label="@Aloud" data-none="@Circle" data-off="@Off.When()" style="@height"><b>@Short</b></span>;
-
-    private string LabelColor => Crew != null ? "coop" : Named != null ? ThemeScales.SlotSlug(Named) : "hd";
-
-    private string LabelWords => Crew is { } crew ? L["Co-op ×{0}", crew] : Named?.GetName() ?? ChartType.HalfDouble.GetShortHand();
+        var bubble = Chart is { } chart ? Bubble.Of(chart, Mix) : new Bubble(Type ?? ChartType.Single, Level, Slot, Players, Mix);
+        return (bubble with { Says = bubble.Aloud(L), Glow = Glow, IsOff = Off, Style = height, More = more }).Drawn(L);
+    }
 }

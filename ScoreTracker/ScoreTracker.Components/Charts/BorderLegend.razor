@@ -1,0 +1,50 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@attribute [Says("`ChartList` draws it once, at the foot of the whole list, however many groups it has. A `Board` has its own line for you, rivals and community.")]
+@inject IStringLocalizer L
+
+<ul @attributes="More" class="piu-legend" aria-label="@(AsMarks ? L["What the marks mean"] : L["What the borders mean"])">
+    @if (Shown.Count == 1 && !Shown.Contains(ChartState.None))
+    {
+        <li>@Shown.Single().WordsForAll(L)</li>
+    }
+    else
+    {
+        @foreach (var state in Shown.Where(state => state != ChartState.None).Order())
+        {
+            <li>@if (AsMarks) {@Mark(state)} else {<span class="piu-swatch" data-state="@state.Slug()"></span>}@state.Words(L)</li>
+        }
+    }
+    @if (PeerColors)
+    {
+        <li class="peers"><span>@L["Behind most peers"]</span><span class="ramp" aria-hidden="true">@foreach (var band in Enum.GetValues<RarityBand>()) {<i style="--c:@ThemeScales.CssVar(band)"></i>}</span><span>@L["Ahead of nearly all"]</span></li>
+    }
+    @if (Href != null)
+    {
+        <li><TextLink Href="@Href">@L["Change my colors"]</TextLink></li>
+    }
+</ul>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("The ones in the list, `None` among them. With one and no `None` every chart has it: the key is a sentence, and the list draws no border.")]
+    public IReadOnlySet<ChartState> Shown { get; set; } = null!;
+
+    [Parameter]
+    [Says("The row’s marks in place of borders.")]
+    public bool AsMarks { get; set; }
+
+    [Parameter]
+    [Says("Adds the colors of your standing, from behind most peers to ahead of nearly all.")]
+    public bool PeerColors { get; set; }
+
+    [Parameter]
+    [Says("Adds “Change my colors”. The address of the account page.")]
+    public string? Href { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    internal static RenderFragment Mark(ChartState state) => @<span class="piu-mark" data-is="@state.Slug()" aria-hidden="true">@if (state.Picture() is { } picture) {@IconArt.Draw(picture)}</span>;
+}

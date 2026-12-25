@@ -1,0 +1,33 @@
+@using System.Globalization
+<Panel Title="World ranking" Note="Official board data, as of 18 Oct." Flush="true"><div class="pg-world">
+    <Board Rows="_all.Skip((At - 1) * PerPage).Take(PerPage).ToArray()" Columns="_columns" Count="_all.Count" Page="At" PageHref="@(page => $"/Components/Board?page={page}")"
+           You="SampleRanking.Nightjar" Gap="@SampleRanking.Gap" Find="FindPlayers" Empty="No rankings yet." aria-label="PUMBILITY, world">
+        <Under Context="entry">
+            <FactRows Items="@([new("Average score", entry.Average.ToString("N0"))])" />
+            <TextLink Href="#" Arrow="Arrow.On">@(entry.Player == SamplePlayers.Nightjar ? "Your" : "Their") top 50</TextLink>
+        </Under>
+    </Board>
+</div></Panel>
+
+@code {
+    private const int PerPage = 50;
+
+    private static readonly IReadOnlyList<SampleEntry> _all = SampleRanking.All;
+
+    private static readonly Column<SampleEntry>[] _columns =
+    [
+        new("Playstyle", entry => @<PlaystyleTag Playstyle="entry.Playstyle!.Value" />) { Drop = 1 },
+        new("Singles", entry => entry.Singles.ToString("N2")) { Drop = 2, Quiet = true },
+        new("Doubles", entry => entry.Doubles.ToString("N2")) { Drop = 3, Quiet = true },
+        new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))
+    ];
+
+    [SupplyParameterFromQuery]
+    public int? Page { get; set; }
+
+    private int At => Math.Clamp(Page ?? 1, 1, (_all.Count - 1) / PerPage + 1);
+
+    private static Task<IReadOnlyList<Found<SampleEntry>>> FindPlayers(string words, CancellationToken cancel) => Task.FromResult<IReadOnlyList<Found<SampleEntry>>>(
+        _all.Where(entry => CultureInfo.InvariantCulture.CompareInfo.IndexOf(entry.Player.Name, words, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0)
+            .Select(entry => new Found<SampleEntry>(entry, FoundKind.Player, entry.Player.Name)).ToArray());
+}

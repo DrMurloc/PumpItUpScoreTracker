@@ -6,6 +6,12 @@
 .pg-kinds .how b{display:block;font:500 var(--type-note)/1.5 var(--font-code);color:var(--mix-ink);overflow-wrap:anywhere}
 .pg-row{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem}
 @@container stage (max-width:30rem){.pg-kinds>div{grid-template-columns:minmax(0,1fr);padding:.875rem 1rem}}
+.pg-site{display:grid;border:1px solid var(--line-strong);border-radius:var(--round-3);background:var(--mix-bg);overflow:clip}
+.pg-site>.at{margin:0;padding:.5rem 1rem;border-bottom:1px solid var(--line);background:var(--fill-1);font:500 var(--type-dense)/1.5 var(--font-code);color:var(--mix-ink-muted);overflow-wrap:anywhere}
+.pg-site>.page{grid-area:2/1;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:1rem;padding:1.125rem 1rem}
+.pg-site>.page[inert]{visibility:hidden}
+.pg-says{margin:0;min-height:3em;font-size:var(--type-body);line-height:1.5}
+.pg-says b{font-weight:500}
 .pg-slim{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;width:20rem;max-width:100%;margin-inline:auto}
 .pg-slim p{margin:0;line-height:1.5}
 .pg-pair>div{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
@@ -18,6 +24,11 @@
 </style>
 
 <Example Of="typeof(Examples.TextLink.Kinds)" Flush="true" />
+
+<Section Title="Goes or does">
+    <p>A link goes somewhere, a <a href="/Components/Button">button</a> does something. Press both.</p>
+    <Example Of="typeof(Examples.TextLink.GoesSomewhere)" Narrow="true" NoCode="true" Live="true" />
+</Section>
 
 <Section Title="Long and awkward">
     <Example Of="typeof(Examples.TextLink.LongAndAwkward)" Plain="true" />

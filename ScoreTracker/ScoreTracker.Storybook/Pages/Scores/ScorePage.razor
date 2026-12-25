@@ -19,7 +19,7 @@
 <Play />
 
 <Section Title="Down the ladder">
-    <p>The grade over its plate, and the number beside them. The number is plain ink. Your own has a color, on every card, row and result. On a board your row says it’s you, so there it stays plain.</p>
+    <p>The grade over its plate, and the number beside them. The number is plain ink. <a href="/Components/OwnScore">Your own</a> has a color, on every card, row and result. On a board your row says it’s you, so there it stays plain.</p>
     <Example Of="typeof(Examples.Score.DownTheLadder)" />
 </Section>
 
@@ -64,7 +64,7 @@
         Sets = turned => [("Value", new Named("_best", BestOf(int.Parse(turned["Number"]), turned.Is("Broken"), turned.Is("Bare"))))]
     };
 
-    private static ScoreEntry BestOf(int number, bool isBroken, bool isBare) =>
+    internal static ScoreEntry BestOf(int number, bool isBroken, bool isBare) =>
         new(number, isBroken ? ScoreResult.Broken : isBare ? default : Likely.First(plate => number >= plate.From).Plate);
 
     internal static readonly RenderFragment Picture = @<Score Value="new ScoreEntry(986_593, PhoenixPlate.MarvelousGame)" Mix="MixEnum.Phoenix2" Size="Size.Large" />;

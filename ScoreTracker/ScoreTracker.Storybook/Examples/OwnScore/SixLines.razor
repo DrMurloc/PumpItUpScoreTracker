@@ -1,0 +1,24 @@
+<div class="pg-lines"><ul class="pg-glow">
+    <li><b></b><small class="wide">#34 of 96<br />1,357 to SSS</small><small>#5 of 90<br />3,407 to SSS</small><small>#19 of 87<br />18 to SSS</small><small>#1 of 89<br />Perfect Game</small></li>
+    @foreach (var (name, line, at) in _lines)
+    {
+        <li>
+            <b>@name</b>
+            @foreach (var chart in _four)
+            {
+                var mine = SampleScores.Of(chart);
+                <OwnScore Chart="mine.Chart" Score="mine.EntryOn(Mix)!" Mix="Mix" Standing="mine.Standing" Colors="new ScoreColors(ScoreColorSystem.JudgementSpectrum, line, at)" Size="Size.Small" Plain="true" />
+            }
+        </li>
+    }
+</ul></div>
+
+@code {
+    private static readonly string[] _four = ["Caprice of DJ Otada S21", "Cleaner - SHORT CUT - S22", "The Reverie S21", "The End of the World ft. Skizzo S20"];
+
+    private static readonly (string Name, GlowRule Line, int At)[] _lines =
+    [
+        ("Perfect Games only", GlowRule.PerfectGames, 0), ("Top 3 places", GlowRule.TopPlaces, 3), ("Top 10%", GlowRule.TopPercent, 10), ("Under 1,000 points from the next grade", GlowRule.UnderPointsToNextGrade, 1000),
+        ("In the last 30% of a grade", GlowRule.LastPercentOfGrade, 30), ("Off", GlowRule.Off, 0)
+    ];
+}

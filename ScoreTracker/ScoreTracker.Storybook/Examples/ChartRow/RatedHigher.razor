@@ -1,0 +1,14 @@
+<div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+    <ChartRow Item="@(new ChartItem(_now, MixEnum.Phoenix2) { ShowScore = false })">
+        <End>
+            <Change By="1" Of="ChangeKind.Difficulty">
+                <From><DifficultyBubble Type="ChartType.Double" Level="20" Mix="MixEnum.Phoenix" /></From>
+                <To><DifficultyBubble Chart="_now" Mix="MixEnum.Phoenix2" /></To>
+            </Change>
+        </End>
+    </ChartRow>
+</div></div>
+
+@code {
+    private readonly Chart _now = SampleCharts.IoliteSky;
+}

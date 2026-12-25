@@ -176,6 +176,24 @@ public sealed class LibraryTests(StorybookFixture storybook)
     }
 
     [Fact]
+    public async Task WhatAppearsIsMetOnceHoweverItIsPutTogether()
+    {
+        var page = await storybook.OpenAsync("/Components/Button", 1280, Engine.Chrome);
+
+        var met = await page.EvaluateAsync<int[]>("""
+            async () => {
+              const met = new Map(), list = document.createElement('ul'); PIU.arrives('[data-probe]', el => met.set(el, (met.get(el) ?? 0) + 1));
+              document.body.append(list);
+              for (let row = 0; row < 3; row++) { const item = document.createElement('li'), name = document.createElement('b'); item.dataset.probe = name.dataset.probe = ''; list.append(item); item.append(name); }
+              await new Promise(requestAnimationFrame);
+              return [...met.values()];
+            }
+            """);
+
+        Assert.Equal([1, 1, 1, 1, 1, 1], met);
+    }
+
+    [Fact]
     public async Task ALineThatFitsInItsOwnFontStopsScrollingOnceTheFontIsThere()
     {
         var page = await storybook.BlankAsync(Engine.Safari, new BrowserNewPageOptions(), _ => { });

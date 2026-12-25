@@ -1,0 +1,116 @@
+<style>
+.pg-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18.5rem),1fr));gap:1rem;align-items:start;width:100%}
+.pg-two small{display:block;margin-bottom:.5rem;font-size:var(--type-note);line-height:1.4;color:var(--mix-ink-muted)}
+.pg-grey{filter:grayscale(1)}
+.pg-wide{padding:1rem}
+.pg-wide>input{width:100%;height:2.75rem;margin:0 0 .25rem;accent-color:var(--mix-primary)}
+.pg-wide>div{margin-inline:auto;max-width:100%}
+.pg-wide>p{display:flex;justify-content:space-between;margin:0;font-size:var(--type-note);line-height:1.4;color:var(--mix-ink-muted)}
+.pg-wide output{font-variant-numeric:tabular-nums;color:var(--mix-ink)}
+.pg-phone{padding:1rem 1rem 0}
+.pg-phone>.piu-panel{border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+:is(.pg-phone,.pg-wide,.duo-stage) .foot{display:none}
+.pg-top .state{align-items:start}
+.pg-lit .row{outline:2px solid var(--you);outline-offset:-2px}
+.pg-top .state-part>*{width:100%}
+.pg-full{width:100%}
+.pg-bars{overflow:clip;border-radius:calc(var(--round-3) - 1px)}
+.pg-bars>li,.pg-bars>li:last-child{background:color-mix(in srgb,var(--ok) 13%,transparent);box-shadow:inset 3px 0 0 var(--ok),inset -3px 0 0 var(--ok)}
+</style>
+
+<Play />
+
+<Section Title="Whose row it is">
+    <p>One shape for everyone you know: a tint, a bar at each end, and a word or a sign after the name.</p>
+    <Example Of="typeof(Examples.BoardRow.WhoseRow)" Plain="true" />
+</Section>
+
+<Section Title="Places and moves">
+    <Example Of="typeof(Examples.BoardRow.PlacesAndMoves)" Title="The first three are a little bigger, and that’s all they get. Down is quiet, not red." Flush="true" />
+</Section>
+
+<Section Title="As it gets narrower">
+    <Example Of="typeof(Examples.BoardRow.Narrower)" Title="Drag it. The playstyle shortens, then goes. Then Singles, then Doubles." Flush="true" NoCode="true" />
+    <Snippet Of="BoardRow/Columns" />
+</Section>
+
+<Section Title="Open, held, alone">
+    <Example Of="typeof(Examples.BoardRow.OneThatOpens)" Title="The whole row opens it. The name is still its own link." Flush="true" Live="true" />
+    <Example Of="typeof(Examples.BoardRow.Held)" Title="Held: your place while you’re further up the list. Pressing it takes you there." Phone="true" Flush="true" />
+    <Example Of="typeof(Examples.BoardRow.ByItself)" Title="By itself, for a single standing at the top of a page." Narrow="true" />
+</Section>
+
+<Section Title="Tight places">
+    <Example Of="typeof(Examples.BoardRow.TightPlaces)" Phone="true" />
+    <div class="scroll"><table class="map">
+        <thead><tr><th>Row</th><th>What happens</th></tr></thead>
+        <tbody>
+            <tr><td>24 letters</td><td>The name is cut. It’s whole on the player’s page.</td></tr>
+            <tr><td>A private page</td><td>A name, not a link.</td></tr>
+            <tr><td>You, beside people you know</td><td>You get a word, they get a sign.</td></tr>
+            <tr><td>You, with no room for the word</td><td>“You” goes before your name is cut. The row has your color.</td></tr>
+            <tr><td>Place 1,204, up 146</td><td>Both columns are as wide as their widest row.</td></tr>
+            <tr><td>Not on it last week, and no picture</td><td>“New”, and the first letter.</td></tr>
+        </tbody>
+    </table></div>
+</Section>
+
+<Section Title="Every state">
+    <div class="pg-top"><States Min="290">
+        <State Label="At rest"><Panel Flush="true">@Neonpad(null, null)</Panel></State>
+        <State Label="Under a mouse"><Panel Flush="true">@Neonpad("hover", null)</Panel></State>
+        <State Label="Name reached by keyboard"><Panel Flush="true">@Neonpad(null, "a.piu-player")</Panel></State>
+        <State Label="Row reached by keyboard"><Panel Flush="true">@Neonpad(null, ".open")</Panel></State>
+        <State Label="Just found" Note="For a second and a half."><div class="pg-lit"><Panel Flush="true"><BoardRow Entry="SampleRanking.Of(SamplePlayers.Neonpad)" Columns="Pumbility" OnOpen="() => { }" /></Panel></div></State>
+        <State Label="Small" Note="On a chart’s card, 24 high."><Panel Flush="true"><Board Size="Size.Small" Rows="FirstAndYou" Columns="Score" Count="31" Top="2" Empty="No entries yet." aria-label="Small" /></Panel></State>
+        <State Label="With a tag" Note="Under the name where it’s narrow."><Panel Flush="true"><BoardRow Entry="@(SampleEntry.With(SamplePlayers.Kiri, 9, 993_584) with { Tag = "PIU Scores" })" Columns="Score" /></Panel></State>
+    </States></div>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="A bar is a person" Note="You, a rival, or someone from your communities."><div class="pg-full"><Panel Flush="true"><Board Rows="@(new[] { SamplePlayers.Twistr, SamplePlayers.Neonpad, SamplePlayers.Luzia }.Select(SampleRanking.Of).ToArray())" Columns="Pumbility" Count="3" Empty="No rankings yet." aria-label="A bar is a person" /></Panel></div></Do>
+        <Dont Title="Not a passed chart" Note="Then a bar means “passed” here, and something else again on the next page."><div class="pg-full"><Panel Flush="true"><EachMix Context="mix"><ul class="piu-list pg-bars"><ListRow Title="Gargoyle" Note="You passed it on 12 Oct"><Lead><DifficultyBubble Type="ChartType.Double" Level="20" Mix="mix" /></Lead></ListRow><ListRow Title="Odin" Note="You passed it on 3 Oct"><Lead><DifficultyBubble Chart="SampleCharts.Odin" Mix="mix" /></Lead></ListRow></ul></EachMix></Panel></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly Column<SampleEntry>[] Pumbility = [new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))];
+
+    private static readonly Column<SampleEntry>[] Score = [new("Score", entry => entry.Score)];
+
+    private static readonly SampleEntry[] FirstAndYou = [SampleEntry.With(SamplePlayers.Twistr, 1, 996_398), SampleEntry.With(SamplePlayers.Nightjar, 7, 984_877) with { Mark = PlayerMark.You }];
+
+    private RenderFragment Neonpad(string? held, string? reached) => @<BoardRow Entry="SampleRanking.Of(SamplePlayers.Neonpad)" Columns="Pumbility" OnOpen="() => { }" data-force="@held" data-held="@(reached == null ? null : "focus")" data-held-part="@reached" />;
+
+    private static readonly IReadOnlyDictionary<string, PlayerCard> Players = new Dictionary<string, PlayerCard>
+    {
+        ["NIGHTJAR"] = SamplePlayers.Nightjar, ["TWISTR"] = SamplePlayers.Twistr, ["Luzia"] = SamplePlayers.Luzia, ["BRACKETS"] = SamplePlayers.Brackets, ["Mateo"] = SamplePlayers.Mateo
+    };
+
+    private static readonly Column<SampleEntry>[] ThreeNumbers =
+    [
+        new("Playstyle", entry => @<PlaystyleTag Playstyle="entry.Playstyle!.Value" />) { Drop = 1 }, new("Singles", entry => entry.Singles.ToString("N2")) { Drop = 2, Quiet = true },
+        new("Doubles", entry => entry.Doubles.ToString("N2")) { Drop = 3, Quiet = true }, Pumbility[0]
+    ];
+
+    internal static readonly Playground Playground = new(typeof(BoardRow<SampleEntry>),
+        new("Player", [.. Players.Keys]) { Start = "TWISTR" }, new("Place") { From = 1, To = 20, Start = "3" }, new("Was") { Label = "Last week", From = 1, To = 20, Start = "2" }, new("Mark", "none", "you", "rival", "community", "both") { Start = "rival" },
+        new("Numbers") { Label = "Three numbers", Start = "true" }, new("Open") { Start = "false" }, new("Held") { Start = "false" })
+    {
+        Wide = true,
+        Sets = turned =>
+        [
+            ("Entry", new Named("entry", EntryOf(turned))), ("Columns", new Named("_columns", turned.Is("Numbers") ? ThreeNumbers : Pumbility)), ("OnOpen", new Named("Toggle", EventCallback.Factory.Create(new object(), () => { }))),
+            ("Under", turned.Is("Held") ? typeof(Examples.BoardRow.ToTheNext) : typeof(Examples.BoardRow.Facts))
+        ],
+        Around = (row, _) => @<div class="pg-full"><Panel Flush="true">@row</Panel></div>
+    };
+
+    private static SampleEntry EntryOf(Turned turned) => SampleRanking.Of(SamplePlayers.Twistr) with
+    {
+        Player = Players[turned["Player"]], Place = int.Parse(turned["Place"]), Was = int.Parse(turned["Was"]), Mark = Enum.Parse<PlayerMark>(turned["Mark"], true)
+    };
+
+    internal static readonly RenderFragment Picture = @<Panel Flush="true"><Board Rows="@(new[] { SamplePlayers.Twistr, SamplePlayers.Neonpad, SamplePlayers.Luzia, SamplePlayers.Nightjar }.Select(SampleRanking.Of).ToArray())" Columns="Pumbility" Count="4" Empty="No rankings yet." aria-label="PUMBILITY" /></Panel>;
+}
