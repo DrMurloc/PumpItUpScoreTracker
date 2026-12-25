@@ -111,11 +111,10 @@ tell them from older ones and they are ten or more, unless its other lines have 
 The slide MUST name the player's type, one of sixteen (see Y26TYPE-001), with one line for the habit it rests on, that
 habit in the player's own numbers (see Y26BADGE-025), and "{0} of {1} players are one.", counted among everybody who
 has a type. A Wild Card whose type rests on no habit MUST read "No pattern anyone could name.", with how many songs
-they passed, by how many artists they played, on plays with a date or without, and the lowest and the highest level
-they passed, co-ops aside. The slide MUST open a page that says why: each habit of the type the player has, with what
-it means, its number, and what share of the players it's measured for they're ahead of, "Hardly anybody does this more
-than you." above 99%; who the player knows of the same type (see DECK-014); and all sixteen with how many players
-each.
+they passed, how many artists those songs are by, and the lowest and the highest level they passed, co-ops aside. The
+slide MUST open a page that says why: each habit of the type the player has, with what it means, its number, and what
+share of the players it's measured for they're ahead of, "Hardly anybody does this more than you." above 99%; who the
+player knows of the same type (see DECK-014); and all sixteen with how many players each.
 
 #### Scenario: a masher
 - **GIVEN** PlayerSeven is a Pump Mashter with 1.6 times the usual Bads and 0.7 times the usual Misses on hard first passes, one of 12 among 230 players with a type

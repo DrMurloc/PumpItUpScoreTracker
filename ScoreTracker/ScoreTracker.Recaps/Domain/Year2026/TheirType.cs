@@ -30,7 +30,7 @@ internal static class TheirType
         return levels.Length == 0
             ? null
             : new WhatTheyPlayed(passed.Select(chart => chart.Song.WithoutItsCut()).Distinct().Count(),
-                year.Phoenix2.Plays.Select(play => play.Chart.Song.Artist).Where(artist => artist != Artists.NoCredit).Distinct().Count(),
+                passed.Select(chart => chart.Song.Artist).Where(artist => artist != Artists.NoCredit).Distinct().Count(),
                 levels.Min(), levels.Max());
     }
 }

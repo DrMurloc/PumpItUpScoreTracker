@@ -359,12 +359,13 @@ public sealed class TypesTests
 
     [Fact]
     [Trait("Verifies", "Y26-005")]
-    public void AWildCardsArtistsAreThoseOfEveryPlayWithADateOrWithout()
+    public void AWildCardsArtistsAreThoseOfTheSongsTheyPassed()
     {
         Chart By(string artist, int level) => new ChartBuilder().WithSongName($"By {artist}").WithArtist(artist).WithLevel(level).Build();
         var (banYa, shk, unknown) = (By("BanYa", 7), By("SHK", 21), By("Unknown", 12));
         var others = Enumerable.Range(1, 40).Select(i => By($"Artist {i}", 15)).ToArray();
         var player = new RecapPlayerBuilder().Played(banYa, AMadeUpYear.AMondayEvening)
+            .Played(By("Doin", 18), AMadeUpYear.AMondayEvening.AddMinutes(4), isBroken: true)
             .Played(others.Append(shk).Append(unknown).Select(chart => new RecapPlayBuilder().On(chart).WithoutADate().Build()))
             .Passed(others.Append(banYa).Append(shk).Append(unknown));
         var lines = new AMadeUpDeck().Lines(player);
