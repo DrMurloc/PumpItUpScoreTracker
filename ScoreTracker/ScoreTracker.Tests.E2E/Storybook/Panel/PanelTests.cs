@@ -435,21 +435,12 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
     [Trait("Verifies", "SEARCH-022")]
     public async Task PeopleComeLastMoveNothingAndSayWhoTheyAreToYou()
     {
-        var mayCome = new TaskCompletionSource();
-        await OpenAsync();
-        await Page.RouteAsync("**/Search/People/**", async route =>
-        {
-            await mayCome.Task;
-            await route.FulfillAsync(new RouteFulfillOptions { ContentType = "application/json", Body = $"[{Rival}]" });
-        });
-        await Box.ClickAsync();
-        await Box.FillAsync("twis");
+        var letThemCome = await TypeWhilePlayersAreOnTheirWayAsync(Engine.Chrome);
         await Expect(Panel.Locator("[data-panel=found] .sh-wait")).ToBeVisibleAsync();
-        await Expect(Rows).ToHaveCountAsync(1);
         var before = await Rows.First.BoundingBoxAsync();
         await Page.Keyboard.PressAsync("ArrowRight");
 
-        mayCome.SetResult();
+        letThemCome();
 
         var person = Rows.Nth(1);
         await Expect(person).ToContainTextAsync("TWISTR");
@@ -462,6 +453,61 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Page.Keyboard.PressAsync("ArrowDown");
         await Page.Keyboard.PressAsync("Enter");
         await ExpectAddressAsync("/Player/7");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    [Trait("Verifies", "SEARCH-015")]
+    [Trait("Verifies", "SEARCH-025")]
+    public async Task ARowThatHasTheFocusKeepsItWhenPlayersArriveAndEnterOpensIt(Engine engine)
+    {
+        var letThemCome = await TypeWhilePlayersAreOnTheirWayAsync(engine);
+        await Page.Keyboard.PressAsync("Tab");
+        await Expect(Rows.First).ToBeFocusedAsync();
+
+        letThemCome();
+        await Expect(Rows).ToHaveCountAsync(2);
+
+        await Expect(Rows.First).ToBeFocusedAsync();
+        Assert.Equal(["1 of 2", "2 of 2"], await Rows.EvaluateAllAsync<string[]>(
+            "rows => rows.map(row => `${row.getAttribute('aria-posinset')} of ${row.getAttribute('aria-setsize')}`)"));
+        await Expect(Marked).ToHaveIdAsync((await Box.GetAttributeAsync("aria-activedescendant"))!);
+        await Page.Keyboard.PressAsync("Enter");
+        await ExpectAddressAsync("/Charts/phoenix-2/twist-of-fate-feat-ruriling/s19");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    [Trait("Verifies", "SEARCH-015")]
+    [Trait("Verifies", "SEARCH-026")]
+    public async Task APressThatBeganBeforePlayersArrivedOpensItsRow(Engine engine)
+    {
+        var letThemCome = await TypeWhilePlayersAreOnTheirWayAsync(engine);
+        await Rows.First.Locator("[data-part=name]").HoverAsync();
+        await Page.Mouse.DownAsync();
+
+        letThemCome();
+        await Expect(Rows).ToHaveCountAsync(2);
+        await Page.Mouse.UpAsync();
+
+        await ExpectAddressAsync("/Charts/phoenix-2/twist-of-fate-feat-ruriling/s19");
+    }
+
+    private async Task<Action> TypeWhilePlayersAreOnTheirWayAsync(Engine engine)
+    {
+        var mayCome = new TaskCompletionSource();
+        await OpenAsync(engine: engine);
+        await Page.RouteAsync("**/Search/People/**", async route =>
+        {
+            await mayCome.Task;
+            await route.FulfillAsync(new RouteFulfillOptions { ContentType = "application/json", Body = $"[{Rival}]" });
+        });
+        await Box.ClickAsync();
+        await Box.FillAsync("twis");
+        await Expect(Rows).ToHaveCountAsync(1);
+        return mayCome.SetResult;
     }
 
     [Fact]

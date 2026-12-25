@@ -286,9 +286,11 @@
             else input.removeAttribute('aria-activedescendant');
         }
 
-        function countRows() {
-            drawings += 1;
-            mark(NONE);
+        function countRows(areStillThere) {
+            if (!areStillThere) {
+                drawings += 1;
+                mark(NONE);
+            }
             rows = [...list.querySelectorAll('[role=option]')].filter(row => !row.hidden && !row.closest('[hidden]'));
             rows.forEach((row, at) => {
                 row.id = `${list.id}-${drawings}-${at}`;
@@ -355,13 +357,18 @@
         }
 
         function drawWhyNobodyIsThere() {
-            if (people) return [];
             const section = empty('people');
             section.append(empty(people === null ? 'offline' : 'wait'));
-            return [section];
+            return section;
         }
 
-        function show() {
+        function drawAnswer(answer, typed) {
+            const row = draw[answer.kind](answer, true, typed, index, mostBalls);
+            row.dataset.answer = '';
+            return row;
+        }
+
+        function show(addsPeople) {
             const typed = text();
             emptyTheBox.hidden = !input.value;
             tryThis.hidden = Boolean(typed);
@@ -380,10 +387,15 @@
             }
 
             const { mixes, answer, sections, isClosest, isNothing } = index.ask(typed, people);
-            const top = answer && draw[answer.kind](answer, true, typed, index, mostBalls);
-            top?.setAttribute('data-answer', '');
-            found.replaceChildren(...mixes.map(mix => draw.mix(mix)), ...(top ? [top] : []),
-                ...sections.map(section => drawSection(section, typed)), ...drawWhyNobodyIsThere());
+            const parts = [
+                ...mixes.map(mix => () => draw.mix(mix)),
+                ...answer ? [() => drawAnswer(answer, typed)] : [],
+                ...sections.map(section => () => drawSection(section, typed)),
+                ...people ? [] : [drawWhyNobodyIsThere]
+            ];
+            const staying = addsPeople ? Math.max(0, found.children.length - 1) : 0;
+            for (const part of [...found.children].slice(staying)) part.remove();
+            found.append(...parts.slice(staying).map(part => part()));
             const nobodyKnows = isNothing && people !== null;
             showStart(nobodyKnows ? PAGES_WHEN_NOTHING_IS_FOUND : 0);
             if (isClosest || nobodyKnows) {
@@ -401,10 +413,10 @@
             return found.querySelector('[role=option]') ? 'answers' : null;
         }
 
-        function redraw(keepsTheMark) {
+        function redraw(keepsTheMark, addsPeople = false) {
             const kept = [marked, ball];
-            const at = show();
-            countRows();
+            const at = show(addsPeople);
+            countRows(addsPeople);
             mark(...keepsTheMark ? kept : [at]);
             light(Boolean(text()));
             tally.see(text(), whatItSays());
@@ -440,7 +452,7 @@
                 const answer = await askForPeople(name, mine.signal).catch(() => null);
                 if (mine.signal.aborted) return;
                 people = answer;
-                redraw(true);
+                redraw(true, true);
             }, PAUSE_BEFORE_ASKING_FOR_PEOPLE);
         }
 
