@@ -14,7 +14,9 @@ public sealed partial class RecapWords(CultureInfo language, int year)
     private const char StaysTogether = '\u2060';
     private const char SpaceThatHolds = '\u00a0';
     private const string Star = "*";
+    private const string NextLine = "|";
     private const int GivesUpAfter = 1_000;
+    private const int ShortEnoughToStayTogether = 14;
 
     public static readonly IReadOnlyList<string> WrittenOut = new[]
         { "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine" };
@@ -25,14 +27,49 @@ public sealed partial class RecapWords(CultureInfo language, int year)
 
     public bool IsEnglish => language.Name == "en-US";
 
-    private bool IsJapanese => language.TwoLetterISOLanguageName == "ja";
+    public bool IsJapanese => language.TwoLetterISOLanguageName == "ja";
 
     public Said Say(string text, params IReadOnlyList<SaidValue> values)
+    {
+        return Say(text, values, true);
+    }
+
+    public IReadOnlyList<SaidPiece> Pieces(Sentence sentence, bool opensASentence)
+    {
+        var pieces = Say(sentence.Text, sentence.With, opensASentence).Stretches.SelectMany(s => s.Pieces).ToArray();
+        return IsJapanese && pieces.Sum(piece => piece.Whole.Length) < ShortEnoughToStayTogether
+            ? new[] { new SaidPiece(string.Empty, Kind: SaidPiece.StaysTogether) { Parts = pieces } }
+            : pieces;
+    }
+
+    public IReadOnlyList<SaidPiece> Joined(IReadOnlyList<SaidValue> values, ListWords between, bool goesOn,
+        bool opensASentence)
+    {
+        var parts = values.Select((value, i) => Written(value, string.Empty, string.Empty, null, opensASentence && i == 0))
+            .ToArray();
+        var hasALast = !goesOn && parts.Length > 1;
+        var joined = parts[..(hasALast ? ^1 : ^0)].Aggregate((first, second) => Join(between.Comma, first, second));
+        return hasALast ? Join(BeforeAnI(between.And, parts[^1]), joined, parts[^1]) : joined;
+    }
+
+    private IReadOnlyList<SaidPiece> Join(string text, IReadOnlyList<SaidPiece> first, IReadOnlyList<SaidPiece> second)
+    {
+        return Say(text, [SaidValue.Whole(first), SaidValue.Whole(second)], false).Stretches.SelectMany(s => s.Pieces)
+            .ToArray();
+    }
+
+    private string BeforeAnI(string and, IReadOnlyList<SaidPiece> next)
+    {
+        return language.TwoLetterISOLanguageName == "es" && StartsLikeAnI().IsMatch(string.Concat(next.Select(p => p.Whole)))
+            ? and.Replace(" y ", " e ")
+            : and;
+    }
+
+    private Said Say(string text, IReadOnlyList<SaidValue> values, bool opensASentence)
     {
         var stretches = new List<SaidStretch> { new(false, new List<SaidPiece>()) };
         var parts = PlaceOrStar().Split(text.Replace(WordMayBreak.ToString(), string.Empty));
         var written = Written(parts, values);
-        var opensASentence = true;
         SaidPiece? value = null;
         for (var i = 0; i < parts.Length; i++)
         {
@@ -42,10 +79,18 @@ public sealed partial class RecapWords(CultureInfo language, int year)
             {
                 stretches.Add(new SaidStretch(!stretches[^1].IsGold, new List<SaidPiece>()));
             }
+            else if (parts[i] == NextLine)
+            {
+                stretches[^1].Pieces.Add(new SaidPiece(BetweenSentences, Kind: SaidPiece.LineBreak));
+            }
             else if (written.TryGetValue(i, out var write))
             {
-                value = write(opensASentence);
-                stretches[^1].Pieces.Add(value);
+                foreach (var piece in write(opensASentence))
+                {
+                    stretches[^1].Pieces.Add(piece);
+                    value = piece;
+                }
+
                 opensASentence = false;
             }
             else
@@ -135,6 +180,16 @@ public sealed partial class RecapWords(CultureInfo language, int year)
         return chart.Type == ChartType.CoOp ? $"Co-op ×{chart.PlayerCount}" : chart.DifficultyString;
     }
 
+    public static string NameOf(MixEnum mix)
+    {
+        return Typeset(mix switch
+        {
+            MixEnum.Nx => "NX",
+            MixEnum.Nx2 => "NX2",
+            _ => mix.GetName()
+        });
+    }
+
     public static string LevelOf(ChartType type, int level)
     {
         return $"{type.GetShortHand()}{level}";
@@ -144,6 +199,17 @@ public sealed partial class RecapWords(CultureInfo language, int year)
     {
         return name.Replace("Pneumonoultramicroscopicsilicovolcanoconiosis",
             "Pneumono\u00adultra\u00admicroscopic\u00adsilico\u00advolcano\u00adconiosis");
+    }
+
+    public static string StarsMayBreak(string name)
+    {
+        return name.Replace("☆", $"☆{LineMayEnd}");
+    }
+
+    public static IReadOnlyList<string> InNarrowParts(string name)
+    {
+        return StarsMayBreak(LongWordsMayBreak(name))
+            .Split([' ', SpaceThatHolds, WordMayBreak, LineMayEnd], StringSplitOptions.RemoveEmptyEntries);
     }
 
     public static string Typeset(string text)
@@ -160,9 +226,10 @@ public sealed partial class RecapWords(CultureInfo language, int year)
         return string.Concat(text.Where(letter => letter is not (LineMayEnd or WordMayBreak or StaysTogether)));
     }
 
-    private Dictionary<int, Func<bool, SaidPiece>> Written(string[] parts, IReadOnlyList<SaidValue> values)
+    private Dictionary<int, Func<bool, IReadOnlyList<SaidPiece>>> Written(string[] parts,
+        IReadOnlyList<SaidValue> values)
     {
-        var written = new Dictionary<int, Func<bool, SaidPiece>>();
+        var written = new Dictionary<int, Func<bool, IReadOnlyList<SaidPiece>>>();
         for (var i = 1; i < parts.Length; i += 2)
         {
             if (parts[i][0] != '{') continue;
@@ -175,13 +242,26 @@ public sealed partial class RecapWords(CultureInfo language, int year)
                 SaidValue.DrawnBig => (string.Empty, TakenFrom(parts, i + 1, CounterOfANumber())),
                 _ => (string.Empty, string.Empty)
             };
-            var kind = value.Kind == SaidValue.Small && !IsEnglish ? SaidValue.Counted : value.Kind;
-            written[i] = opensASentence => value.Kind == SaidValue.DrawnBig
-                ? new SaidPiece(value.In(this, opensASentence), at, kind) { Counter = counter }
-                : new SaidPiece(sign + value.In(this, opensASentence) + counter, at, kind);
+            written[i] = opensASentence => Written(value, sign, counter, at, opensASentence);
         }
 
         return written;
+    }
+
+    private IReadOnlyList<SaidPiece> Written(SaidValue value, string sign, string counter, int? at, bool opensASentence)
+    {
+        if (value.PartsIn(this, opensASentence) is { } parts)
+            return value.Kind == SaidValue.List
+                ? new[] { new SaidPiece(string.Empty, at, value.Kind) { Parts = parts } }
+                : parts;
+
+        var kind = value.Kind == SaidValue.Small && !IsEnglish ? SaidValue.Counted : value.Kind;
+        return new[]
+        {
+            value.Kind == SaidValue.DrawnBig
+                ? new SaidPiece(value.In(this, opensASentence), at, kind) { Counter = counter }
+                : new SaidPiece(sign + value.In(this, opensASentence) + counter, at, kind)
+        };
     }
 
     private string TakenFrom(string[] parts, int part, Regex whatBelongsToTheNumber)
@@ -198,7 +278,7 @@ public sealed partial class RecapWords(CultureInfo language, int year)
         var typeset = Typeset(text);
         if (value == null) return typeset;
 
-        if (typeset[0] is '.' or '。' && EndOfASentence().IsMatch(value.Text)) typeset = typeset[1..];
+        if (typeset[0] is '.' or '。' && EndOfASentence().IsMatch(value.Whole)) typeset = typeset[1..];
         return IsJapanese && typeset is [>= '\u3040' and <= '\u9fff', ..] ? StaysTogether + typeset : typeset;
     }
 
@@ -213,7 +293,7 @@ public sealed partial class RecapWords(CultureInfo language, int year)
             m => m.Groups[1].Value + SpaceThatHolds + (m.Groups[2].Success ? $"de{SpaceThatHolds}" : string.Empty));
     }
 
-    [GeneratedRegex(@"(\{\d+\}|\*)", RegexOptions.None, GivesUpAfter)]
+    [GeneratedRegex(@"(\{\d+\}|[*|])", RegexOptions.None, GivesUpAfter)]
     private static partial Regex PlaceOrStar();
 
     [GeneratedRegex(@"(Ph\p{L}+) 2(?!\d)", RegexOptions.None, GivesUpAfter)]
@@ -231,10 +311,15 @@ public sealed partial class RecapWords(CultureInfo language, int year)
     [GeneratedRegex("[.!?。！？][\"”’)」』]*$", RegexOptions.None, GivesUpAfter)]
     private static partial Regex EndOfASentence();
 
+    [GeneratedRegex("^h?i(?!e)", RegexOptions.IgnoreCase, GivesUpAfter)]
+    private static partial Regex StartsLikeAnI();
+
     [GeneratedRegex("^[\\s¿¡\"“«„(「『]+$", RegexOptions.None, GivesUpAfter)]
     private static partial Regex OnlyOpens();
 
-    [GeneratedRegex(@"^(?:[^\s\u200b、。]{1,5}(?=\u200b)|位|[\uac00-\ud7afa-zªº°]+)", RegexOptions.None, GivesUpAfter)]
+    [GeneratedRegex(
+        @"^(?:[^\s\u200b、。]{1,5}(?=\u200b)|人目|番目|位|人|名|回|曲|譜面|個|件|日間|日|分|時間|点|枚|種類|種|台|年|セッション|ノーツ|[\uac00-\ud7afa-zà-ÿªº°]+)",
+        RegexOptions.None, GivesUpAfter)]
     private static partial Regex CounterOfANumber();
 
     [GeneratedRegex(@"(?:n\.?\s?[º°]|n\.|no\.|#)[\s\u00a0]*$", RegexOptions.IgnoreCase, GivesUpAfter)]

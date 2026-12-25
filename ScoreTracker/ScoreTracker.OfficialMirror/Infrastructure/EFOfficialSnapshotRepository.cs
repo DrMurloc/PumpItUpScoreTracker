@@ -737,6 +737,26 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         return best.Values.Select(b => b.Placement).ToArray();
     }
 
+    public async Task<IReadOnlyList<AccountOnBoard>> GetAccountsOnChartBoards(MixEnum mix, DateTimeOffset until,
+        PlacementScope scope, CancellationToken ct)
+    {
+        await using var database = await _factory.CreateDbContextAsync(ct);
+        var mixId = MixIds.For(mix);
+        var latestWeek = database.Set<OfficialLeaderboardSnapshotEntity>()
+            .Where(s => s.MixId == mixId && s.CompletedAt < until)
+            .OrderByDescending(s => s.CompletedAt).Select(s => s.Id).Take(1);
+        var held = await (from p in Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope)
+                where latestWeek.Contains(p.SnapshotId)
+                join tag in database.Set<OfficialPlayerEntity>().Where(t => t.MixId == mixId && t.UserId != null)
+                    on p.PlayerId equals tag.Id
+                join board in database.Set<OfficialLeaderboardEntity>()
+                        .Where(b => b.LeaderboardType == LeaderboardTypes.Chart && b.ChartId != null)
+                    on p.LeaderboardId equals board.Id
+                select new { UserId = tag.UserId!.Value, ChartId = board.ChartId!.Value })
+            .Distinct().ToArrayAsync(ct);
+        return held.Select(h => new AccountOnBoard(h.UserId, h.ChartId)).ToArray();
+    }
+
     public async Task<IReadOnlyDictionary<Guid, double>> GetAveragePopularity(MixEnum mix, CancellationToken ct)
     {
         await using var database = await _factory.CreateDbContextAsync(ct);

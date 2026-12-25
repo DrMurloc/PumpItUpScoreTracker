@@ -9,21 +9,20 @@ claims:
 
 Every page drawn under the app bar - every page except the Welcome page (`/Welcome`, also at `/Login`), a recap (see
 DECK-016), `/Privacy`, the error page and the storybook (see NAV-001) - arrives in two steps. The first response is
-real HTML: the app bar with its panel and menus, the bottom nav and the More sheet, and, on a handful of pages, the
-page's whole content. A live connection to the server then opens, and brings to life what needs it: the search sheet's
-box and the buttons inside the pages that run on it. This spec says what works before that connection is up and while
-it is down, what the reconnect card says, what an address no page answers gets back, and what a player sees when the
-server fails. It also covers the assets and headers every response carries. The theme a page wears (see THEME-002), its
-head (see SEO-001), the search itself (see SEARCH-015) and what the menu holds (see NAV-023) have specs of their own.
-Two outside services are loaded on every page under the app bar, Google Fonts and Microsoft Clarity; their behavior is
-not described here.
+real HTML: the app bar with its panel and menus, the bottom nav, and, on a handful of pages, the page's whole content.
+A live connection to the server then opens, and brings to life what needs it: the buttons inside the pages that run on
+it. This spec says what works before that connection is up and while it is down, what the reconnect card says, what an
+address no page answers gets back, and what a player sees when the server fails. It also covers the assets and headers
+every response carries. The theme a page wears (see THEME-002), its head (see SEO-001), the search itself (see
+SEARCH-015) and what the menu holds (see NAV-023) have specs of their own. Two outside services are loaded on every
+page under the app bar, Google Fonts and Microsoft Clarity; their behavior is not described here.
 
 ## Requirements
 
 ### Requirement: PAGE-001 The first response carries the app bar
 Every page under the app bar MUST arrive in its first response with the app bar, the menu, the mix pill, the avatar
-menu, the bottom nav and the More sheet as real HTML, already in the theme the page wears (see THEME-002), and MUST NOT
-be drawn a second time when its live connection opens.
+menu and the bottom nav as real HTML, already in the theme the page wears (see THEME-002), and MUST NOT be drawn a
+second time when its live connection opens.
 
 #### Scenario: a visitor on a slow connection
 - **GIVEN** a visitor opens `/TierLists`
@@ -61,10 +60,10 @@ page under the app bar MUST open a live connection, the pages in the table inclu
 - **THEN** the app bar is on screen and the titles are not
 
 ### Requirement: PAGE-003 Scrolling, links, the menu and the search work without the live connection
-Before a page's live connection is up, and while it is down, scrolling, every link, the app bar's search, its panel and
-its menus (see NAV-025), and opening and closing the More sheet and the search sheet MUST work; the search's players
-alone need the server to be in reach (see SEARCH-022). The search sheet's box and the buttons inside a page that runs
-on the connection MUST work only while it is up.
+Before a page's live connection is up, and while it is down, scrolling, every link, the bottom nav, the panel with its
+menu and its search, and the mix pill's and the avatar's menus (see NAV-025) MUST work, on every screen; the search's
+players alone need the server to be in reach (see SEARCH-022). The buttons inside a page that runs on the connection
+MUST work only while it is up.
 
 #### Scenario: following a menu link during an outage
 - **GIVEN** PlayerOne's live connection on `/TierLists` has dropped
@@ -72,8 +71,8 @@ on the connection MUST work only while it is up.
 - **THEN** the linked page loads
 
 #### Scenario: searching before the page is connected
-- **GIVEN** a visitor on a desktop has just opened `/TierLists`, and its live connection is not up yet
-- **WHEN** they type "d22" in the search box and press Enter
+- **GIVEN** a visitor has just opened `/TierLists`, and its live connection is not up yet
+- **WHEN** they type "d22" in the search and press Enter, or Go on a phone
 - **THEN** `/TierLists/Double/22` loads
 
 ### Requirement: PAGE-004 Every link click is a full page load
@@ -116,12 +115,18 @@ connection is up.
 
 ### Requirement: PAGE-007 The server keeps a dropped page for up to an hour
 The server MUST keep a page whose live connection dropped for up to one hour, so that a reconnect within that time
-brings the page back as it was; a reconnect after the hour MUST be refused.
+brings the page back as it was; a reconnect after the hour MUST be refused. A page that resumes (see PAGE-006) MUST keep
+its tab's title: the one its first response carried (see SEO-001), or the one its live part has set since.
 
 #### Scenario: back within the hour
 - **GIVEN** PlayerThree's phone lost signal on a filled-in form for twenty minutes
 - **WHEN** they press "Try again"
 - **THEN** the page reconnects with what they had typed still in the form
+
+#### Scenario: a tab that slept
+- **GIVEN** PlayerOne left `/WeeklyCharts` open in a tab named "Weekly Charts | PIU Scores", and the server paused it
+- **WHEN** they press "Resume"
+- **THEN** the tab still reads "Weekly Charts | PIU Scores"
 
 ### Requirement: PAGE-008 A failure inside the live connection shows the error bar
 Where the site runs outside development (`ASPNETCORE_ENVIRONMENT`), the error bar a failure inside a page's live
@@ -156,16 +161,14 @@ success.
 - **THEN** the answer is not found
 - **AND** the 404 page shows under the app bar with "404 — Page not found"
 
-### Requirement: PAGE-010 The 404 page's Find a chart opens whichever search the screen has
-"Find a chart" MUST open the search sheet on a screen that shows the bottom nav (see NAV-015), whose box is there only
-once the page's live connection is up, and on a wider screen MUST put the cursor in the app bar's search box, which
-opens the panel (see NAV-025).
+### Requirement: PAGE-010 The 404 page's Find a chart opens the search
+"Find a chart" MUST open the panel with the cursor in the search box (see NAV-025), on every screen and before the
+page's live connection is up.
 
-#### Scenario: on a desktop
-- **GIVEN** a visitor on a desktop screen is on the 404 page
+#### Scenario: on a phone
+- **GIVEN** a visitor on a phone is on the 404 page
 - **WHEN** they press "Find a chart"
-- **THEN** the cursor is in the app bar's search box
-- **AND** the panel is open
+- **THEN** the sheet is open with the cursor in its search box
 
 ### Requirement: PAGE-011 Addresses under api/ and dev/ get a bare 404
 An unanswered address whose path starts with the segment `api` or `dev`, in any letter case, MUST be answered as not

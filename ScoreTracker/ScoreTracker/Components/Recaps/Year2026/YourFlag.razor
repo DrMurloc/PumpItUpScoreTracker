@@ -1,0 +1,150 @@
+<RecapSlide Name="flag">
+    @if (_places.Count > 0)
+    {
+        var hasSomebodyAhead = _places.Any(place => place.Over.Count > 0);
+        <ol class="@(hasSomebodyAhead ? "stack led" : "stack")">
+            <li class="@(hasSomebodyAhead ? "hero" : "hero top")">
+                <FlagPaint Of="@Slide.Country" />
+                <h2 id="t-flag" data-fit="2">@RecapWords.Typeset(Slide.Country)</h2>
+                @for (var i = 0; i < _places.Count; i++)
+                {
+                    var own = _places[i].Own;
+                    <span class="place b@(i)"><NumberArt Text="@L.RankOf(own.Place, RankedAmong.Flags)" /></span>
+                    <span class="own b@(i)">
+                        @if (own.Figure.Before.Length > 0)
+                        {
+                            <small>@own.Figure.Before</small>
+                        }
+                        <NumberArt Text="@own.Figure.Number" Counter="@own.Figure.Counter" Skin="@NumberArt.Ink" Line="6" />
+                        @if (own.Figure.After.Length > 0)
+                        {
+                            <small>@own.Figure.After</small>
+                        }
+                    </span>
+                }
+            </li>
+            @for (var i = 0; i < _places.Count; i++)
+            {
+                @foreach (var (row, j) in _places[i].Over.Select((row, j) => (row, j)))
+                {
+                    @Row(row, i, 10 + j, j)
+                }
+                @foreach (var (row, j) in _places[i].Under.Select((row, j) => (row, j)))
+                {
+                    @Row(row, i, 60 + j, j)
+                }
+            }
+        </ol>
+        <div class="words">
+            @if (Slide.WorldBoards is { } boards)
+            {
+                <p class="carry plate cut-r" data-fit="1"><Say Text="@L["{0} of the world's boards carry your name."]" With="[boards]" /></p>
+            }
+            <p class="claim">
+                @if (_best.Boards.Count == 0)
+                {
+                    <b class="on"><Say Text="@L.NameOf(_places[0].Board)" /></b>
+                }
+                <Say Text="@_claim.Text" With="_claim.With">
+                    <Label Context="name">
+                        @if (_places.Count > 1)
+                        {
+                            var place = IndexOf(name);
+                            <label>@name<input type="radio" name="flag-board" value="@place" checked="@(place == 0)" /></label>
+                        }
+                        else
+                        {
+                            <b class="v v-label on">@name</b>
+                        }
+                    </Label>
+                </Say>
+            </p>
+            <button class="all cut" data-sheet="sh-boards#@BoardsOfTheYear.OfFlags"><Say Text="@L["Every board"]" /><Chevron /></button>
+        </div>
+    }
+    else
+    {
+        <ol class="stack few">
+            <li class="hero top">
+                <FlagPaint Of="@Slide.Country" />
+                <h2 id="t-flag" data-fit="2">@RecapWords.Typeset(Slide.Country)</h2>
+                <ol class="us">
+                    @foreach (var other in Slide.Others.Take(BesideYou))
+                    {
+                        <li>
+                            @if (Recap.PersonOf(other.Id) is { } person)
+                            {
+                                <PersonDoor Of="person"><Figure As="Poses.Of(other.Type)" Of="person" /><b><span data-fit="2"><PersonName Of="person" /></span></b></PersonDoor>
+                            }
+                            else
+                            {
+                                <Figure As="Poses.Of(other.Type)" /><b></b>
+                            }
+                        </li>
+                    }
+                    <li class="me"><Figure As="Poses.Of(Recap.Deck.Type?.Type)" Of="Recap.Player" Class="me" /><b><Say Text="@L["You"]" /></b></li>
+                </ol>
+            </li>
+        </ol>
+        <div class="words">
+            <p class="alone">
+                @if (Slide.Others.Count == 0)
+                {
+                    <Say Text="@L["You're the only one here under this flag. So far."]" />
+                }
+                else
+                {
+                    <Say Text="@L["{0} players under this flag, and you're one of them."]" With="[SaidValue.Few(Slide.Players())]" />
+                }
+            </p>
+        </div>
+    }
+</RecapSlide>
+
+@code {
+    private const int BesideYou = 3;
+    private const int BoardsNamed = 3;
+
+    private BestAt _best = null!;
+    private Sentence _claim = null!;
+    private IReadOnlyList<PlaceOnABoard> _places = Array.Empty<PlaceOnABoard>();
+
+    [Parameter] [EditorRequired] public FlagSlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        var flags = Recap.Shared.Flags;
+        var boards = new BoardsOfTheYear(Recap, L);
+        _best = flags.BestAt(Slide.Country, BoardsNamed, []);
+        _places = (_best.Boards.Count > 0 ? _best.Boards : flags.WhereItStandsBest(Slide.Country))
+            .Select(board => boards.PlaceOf(Slide.Country, board)).OfType<PlaceOnABoard>().ToArray();
+        _claim = _best switch
+        {
+            { Boards.Count: 0 } => new Sentence(L["One of {0} flags with five players or more."], flags.Groups),
+            { IsFirst: true } => new Sentence(L["1st of {0} flags: {1}."], flags.Groups, Named(_best.Boards)),
+            _ => new Sentence(L["Top three of {0} flags: {1}."], flags.Groups, Named(_best.Boards))
+        };
+    }
+
+    private SaidValue Named(IReadOnlyList<GroupBoard2026> boards)
+    {
+        return boards is [var only]
+            ? SaidValue.Called(L.NameOf(only))
+            : SaidValue.AllOf(boards.Select(board => SaidValue.Called(L.NameOf(board))).ToArray(), ListWords.In(L));
+    }
+
+    private int IndexOf(string name)
+    {
+        return _places.Select((place, i) => (place, i)).First(one => RecapWords.Typeset(L.NameOf(one.place.Board)) == name).i;
+    }
+
+    private static RenderFragment Row(RowOnABoard row, int board, int order, int turn)
+    {
+        return @<li class="row b@(board)" style="--o:@order;--j:@(turn + 1);--w:@Invariant($"{row.Share * 100:0.0}")%;--k:@Invariant($"{row.WidthOfItsName:0.00}")">
+            <span class="bar cut-r"><FlagPaint Of="@(row.Flag!)" IsAStrip="true" /></span>
+            <NumberArt Text="@row.Place.ToString()" Skin="@NumberArt.Ink" Line="7" Lean="12" />
+            <b class="nm">@row.Name</b>
+            <NumberArt Text="@row.Figure.Number" Counter="@row.Figure.Counter" Skin="@NumberArt.Ink" Line="7" Lean="12" Class="val" />
+        </li>;
+    }
+}

@@ -30,6 +30,11 @@ internal sealed record Deed
         };
     }
 
+    public double ShareOfThemAll()
+    {
+        return Number!.Value / (double)Of!.Value;
+    }
+
     public Achieved InNumbers()
     {
         return new Achieved(Chart?.Id, Number, Of, Score);

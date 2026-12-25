@@ -14,7 +14,7 @@ internal static class Badges
         new(Badge2026.GoesDownSwinging, Bar.AtLeast(2), HowTheyHit.FightInLostRuns),
         new(Badge2026.EyesBiggerThanYourFeet, Bar.AtLeast(.5), HowTheyHit.PlaysFailed),
         new(Badge2026.IfAtFirstYouDontSss, Bar.AtLeast(.05), HowTheyHit.PlaysStopped),
-        new(Badge2026.ExitStageBreak, Bar.AtLeast(.25), HowTheyHit.FailsWalkedOff),
+        new(Badge2026.ExitStageBreak, Bar.AtLeast(.25), year => HowTheyHit.WalkOffs(year).From(10)),
 
         new(Badge2026.DoYouWorkHere, Bar.AtLeast(.5), WhenTheyPlay.DaysPlayed),
         new(Badge2026.CantItsThursday, Bar.AtLeast(SetWeekdays.ShareOfTwoWeekdays), WhenTheyPlay.DaysOnTwoWeekdays),
@@ -24,27 +24,31 @@ internal static class Badges
         new(Badge2026.StretchFirst, Bar.AtLeast(4), WhenTheyPlay.LevelsBelowTheMiddle),
         new(Badge2026.TheNationalAnthem, Bar.AtLeast(.2), WhenTheyPlay.SessionsTheSameSongOpens),
 
-        new(Badge2026.BestTwoOutOfThree, Bar.AtLeast(1 / 3.0), WhatTheyPlayNext.SameChartAfterALostRun),
-        new(Badge2026.ThatOneDidntCount, Bar.AtLeast(.1), WhatTheyPlayNext.SameChartAfterAPass),
-        new(Badge2026.TheUsualPlease, Bar.AtLeast(.4), WhatTheyPlayNext.ChartsPassedInAnEarlierSession),
-        new(Badge2026.NoSecondDates, Bar.AtLeast(.9), WhatTheyPlayNext.FirstTries),
-        new(Badge2026.ThisIsntOver, Bar.AtLeast(.5), WhatTheyPlayNext.GoingBackToChartsThatWon),
+        new(Badge2026.BestTwoOutOfThree, Bar.AtLeast(1 / 3.0), OfFiftyPlays(WhatTheyPlayNext.SameChartAfterALostRun, 10)),
+        new(Badge2026.ThatOneDidntCount, Bar.AtLeast(.1), OfFiftyPlays(WhatTheyPlayNext.SameChartAfterAPass, 30)),
+        new(Badge2026.TheUsualPlease, Bar.AtLeast(.4), OfFiftyPlays(WhatTheyPlayNext.ChartsPassedInAnEarlierSession, 50)),
+        new(Badge2026.NoSecondDates, Bar.AtLeast(.9), OfFiftyPlays(WhatTheyPlayNext.FirstTries, 50)),
+        new(Badge2026.ThisIsntOver, Bar.AtLeast(.5), OfFiftyPlays(WhatTheyPlayNext.GoingBackToChartsThatWon, 15)),
 
-        new(Badge2026.NewSongSmell, Bar.AtLeast(.5), WhatTheyPick.NewSongs),
-        new(Badge2026.BanYaRaisedYouRight, Bar.AtLeast(.12), WhatTheyPick.SongsFromBeforeFiesta),
-        new(Badge2026.WillDanceForTitles, Bar.AtLeast(.1), WhatTheyPick.TitleCharts),
-        new(Badge2026.MainDancer, Bar.AtLeast(.2), WhatTheyPick.KPop),
-        new(Badge2026.PlacesToBe, Bar.AtLeast(.07), WhatTheyPick.ShortCuts),
-        new(Badge2026.AreWeThereYet, Bar.AtLeast(.05), WhatTheyPick.LongSongs),
-        new(Badge2026.WhatsTheOtherPadFor, Bar.AtLeast(.95), WhatTheyPick.Singles),
-        new(Badge2026.IPaidForTheWholeStage, Bar.AtLeast(.8), WhatTheyPick.Doubles),
-        new(Badge2026.WhosGotPlayer2, Bar.AtLeast(.08), WhatTheyPick.CoOps),
+        new(Badge2026.NewSongSmell, Bar.AtLeast(.5), OfFiftyPlays(WhatTheyPick.NewSongs, 50)),
+        new(Badge2026.BanYaRaisedYouRight, Bar.AtLeast(.12), OfFiftyPlays(WhatTheyPick.SongsFromBeforeFiesta, 50)),
+        new(Badge2026.WillDanceForTitles, Bar.AtLeast(.1), OfFiftyPlays(WhatTheyPick.TitleCharts, 50)),
+        new(Badge2026.MainDancer, Bar.AtLeast(.2), OfFiftyPlays(WhatTheyPick.KPop, 50)),
+        new(Badge2026.PlacesToBe, Bar.AtLeast(.07), OfFiftyPlays(WhatTheyPick.ShortCuts, 50)),
+        new(Badge2026.AreWeThereYet, Bar.AtLeast(.05), OfFiftyPlays(WhatTheyPick.LongSongs, 50)),
+        new(Badge2026.WhatsTheOtherPadFor, Bar.AtLeast(.95), OfFiftyPlays(WhatTheyPick.Singles, 50)),
+        new(Badge2026.IPaidForTheWholeStage, Bar.AtLeast(.8), OfFiftyPlays(WhatTheyPick.Doubles, 50)),
+        new(Badge2026.WhosGotPlayer2, Bar.AtLeast(.08),
+            OfFiftyPlays(WhatTheyPick.CoOps, 50, WhatTheyPick.HasCoOpsInSeveralSessions)),
         new(Badge2026.OneFolderAtATime, Bar.AtLeast(.25), WhatTheyPick.ChartsOfTheSameFolder),
         new(Badge2026.TheWholeBuffet, Bar.AtLeast(2.9), WhatTheyPick.LevelsApart),
-        new(Badge2026.ButDoesItCount, Bar.AtLeast(.95), WhatTheyPick.PlaysThatCouldHaveCounted),
-        new(Badge2026.PumbilityNeverHeardOfHer, Bar.AtLeast(.5), WhatTheyPick.PlaysThatCouldNotHaveCounted),
-        new(Badge2026.BeforeItWasCool, Bar.AtLeast(.375), WhatTheyPick.ChartsTheWorldPlaysLeast),
-        new(Badge2026.EasyModeIsRightThere, Bar.AtLeast(.1), WhatTheyPick.HardmodeCharts),
+        new(Badge2026.ButDoesItCount, Bar.AtLeast(.95), OfFiftyPlays(WhatTheyPick.PlaysThatCouldHaveCounted, 50)),
+        new(Badge2026.PumbilityNeverHeardOfHer, Bar.AtLeast(.5),
+            OfFiftyPlays(year => WhatTheyPick.PlaysThatCouldHaveCounted(year).TheRest, 50)),
+        new(Badge2026.BeforeItWasCool, Bar.AtLeast(.375),
+            OfFiftyPlays(WhatTheyPick.ChartsTheWorldPlaysLeast, 30, year => !year.Holds(Badge2026.EasyModeIsRightThere))),
+        new(Badge2026.EasyModeIsRightThere, Bar.AtLeast(.1),
+            OfFiftyPlays(WhatTheyPick.HardmodeCharts, 30, year => year.Player.ShowsHardmode)),
         new(Badge2026.IsItMondayYet, Bar.AtLeast(.5), WhatTheyPick.WeeksOnTheWeeklyCharts),
         new(Badge2026.FanClubPresident, Bar.AtLeast(4), WhatTheyPick.TimesTheUsualShareOfOneArtist),
 
@@ -71,6 +75,12 @@ internal static class Badges
     {
         return All.Keys.ToDictionary(key => key,
             key => players.Count(player => player.TryGetValue(key, out var measured) && measured.IsEarned));
+    }
+
+    private static Func<PlayersYear, Measure?> OfFiftyPlays(Func<PlayersYear, Share> shareOf, int least,
+        Func<PlayersYear, bool>? hasTheRest = null)
+    {
+        return year => year.HasFiftyPlays ? shareOf(year).From(least, hasTheRest?.Invoke(year) ?? true) : null;
     }
 
     private static Measure? OtherBadges(PlayersYear year)

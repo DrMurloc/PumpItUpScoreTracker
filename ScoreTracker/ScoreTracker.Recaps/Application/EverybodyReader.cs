@@ -1,8 +1,10 @@
 using ScoreTracker.Domain.Models.Titles.Phoenix2;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Domain;
+using ScoreTracker.Recaps.Domain.Year2026;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -17,6 +19,7 @@ internal sealed class EverybodyReader(
     ICommunityReader communities,
     IHardmodeChartReader hardmode,
     IPlayerStatsReader ratings,
+    IPlayerHistoryRepository ratingHistory,
     ITitleRepository titles,
     IChartSkillReader skills,
     IUserReader users,
@@ -91,6 +94,13 @@ internal sealed class EverybodyReader(
             worldPlaces[mix] = (await officialBoards.GetAccountPlacements(mix, edition.From, edition.Until,
                 NamesOnAWorldBoard, cancellationToken: cancellationToken)).ToLookup(p => p.UserId);
 
+        var onWorldBoards = (await officialBoards.GetAccountsOnChartBoards(MixEnum.Phoenix2, edition.Until, cancellationToken))
+            .ToLookup(tag => tag.UserId, tag => tag.ChartId);
+        var firstSeen = await ratingHistory.GetFirstSeen(null, cancellationToken);
+        var onPhoenix = (await ratingHistory.GetHistory(MixEnum.Phoenix,
+                players.Where(player => TellsItsYearOnPhoenix(player.Value)).Select(player => player.Key), cancellationToken))
+            .ToLookup(rated => rated.UserId);
+
         return players.Select(player => new RecapPlayer(player.Key,
                 secondAccounts.TryGetValue(player.Key, out var first) ? first : null, player.Value,
                 lastPhoenixPlays.GetValueOrDefault(player.Key),
@@ -101,7 +111,26 @@ internal sealed class EverybodyReader(
                 rated.GetValueOrDefault(player.Key),
                 countries.GetValueOrDefault(player.Key),
                 !string.IsNullOrWhiteSpace(hardmodeSwitches.GetValueOrDefault(player.Key)),
-                titlesHeld[player.Key].ToArray()))
+                titlesHeld[player.Key].ToArray())
+            {
+                FirstSeen = firstSeen.TryGetValue(player.Key, out var seen) ? seen : null,
+                PhoenixRatings = new RatedOnPhoenix(LastOf(onPhoenix[player.Key].Where(rated => rated.Date < edition.From)),
+                    LastOf(onPhoenix[player.Key].Where(rated => edition.Covers(rated.Date)))),
+                WorldBoards = onWorldBoards[player.Key].ToHashSet()
+            })
             .ToArray();
+    }
+
+    private static bool TellsItsYearOnPhoenix(PlayerScores player)
+    {
+        return player.Mixes.GetValueOrDefault(MixEnum.Phoenix)?.Plays.Count > 0
+            && !(player.Mixes.GetValueOrDefault(MixEnum.Phoenix2)?.Plays.Count >= PlayersYear.EnoughPlays);
+    }
+
+    private static Rated? LastOf(IEnumerable<PlayerRatingRecord> history)
+    {
+        return history.MaxBy(rated => rated.Date) is { } last
+            ? new Rated(DateOnly.FromDateTime(last.Date.UtcDateTime), last.CompetitiveLevel, last.PassCount)
+            : null;
     }
 }

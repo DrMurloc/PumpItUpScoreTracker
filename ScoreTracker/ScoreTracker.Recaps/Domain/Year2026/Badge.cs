@@ -29,6 +29,11 @@ internal readonly record struct Bar(double At, bool IsTheMost)
     {
         return IsTheMost ? value <= At : value >= At;
     }
+
+    public bool PutsAhead(double value, double other)
+    {
+        return IsTheMost ? value < other : value > other;
+    }
 }
 
 internal readonly record struct Measure(double Value, bool HasTheRest = true, bool IsEarnedAnotherWay = false);

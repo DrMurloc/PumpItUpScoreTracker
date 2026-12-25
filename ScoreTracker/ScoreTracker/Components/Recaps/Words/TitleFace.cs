@@ -6,6 +6,9 @@ namespace ScoreTracker.Web.Components.Recaps.Words;
 
 public static partial class TitleFace
 {
+    private const char HoldsTwoWordsTogether = '\u00a0';
+    private const double GapBetweenSquareLetters = 22;
+
     private static readonly IReadOnlyDictionary<double, string> LettersByWidth = new Dictionary<double, string>
     {
         [14] = " ", [20.4] = "ijlíìîïı", [21.1] = "ł", [21.5] = "'", [22.2] = "IÍÌÎÏİ", [23.8] = "’", [24.3] = ".,:;",
@@ -62,8 +65,9 @@ public static partial class TitleFace
         foreach (var (letter, i) in letters.Select((letter, i) => (letter, i)))
         {
             if (isKnown && i > 0) x += Kerned(letters[i - 1], letter);
-            placed.Add(new TitleLetter(letter.ToString(), x, WidthOf(letter), !Widths.ContainsKey(letter)));
-            x += WidthOf(letter);
+            var width = letter.Value == HoldsTwoWordsTogether ? GapBetweenSquareLetters : WidthOf(letter);
+            placed.Add(new TitleLetter(letter.ToString(), x, width, !Widths.ContainsKey(letter)));
+            x += width;
         }
 
         return placed;

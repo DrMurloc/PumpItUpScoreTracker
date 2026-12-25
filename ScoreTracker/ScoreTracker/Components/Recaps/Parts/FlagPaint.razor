@@ -1,0 +1,14 @@
+@if (FlagArt.AddressOf(Of, IsAStrip) is { } address)
+{
+    <img class="paint" src="@address" alt="" loading="lazy" />
+}
+else
+{
+    <i class="paint"></i>
+}
+
+@code {
+    [Parameter] [EditorRequired] public string Of { get; set; } = string.Empty;
+
+    [Parameter] public bool IsAStrip { get; set; }
+}

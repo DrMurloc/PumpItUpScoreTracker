@@ -1,0 +1,61 @@
+<RecapSheet Name="sh-boards">
+    @if (Kinds.Count > 1)
+    {
+        <h2 id="t-sh-boards" class="vh"><Say Text="@L["Every board"]" /></h2>
+    }
+    <div class="kinds">
+        @if (Kinds.Count > 1)
+        {
+            @foreach (var kind in Kinds)
+            {
+                <label class="cut"><Say Text="@kind.Title" /><input type="radio" name="boards-kind" value="@kind.Key" checked="@(kind == Kinds[0])" /></label>
+            }
+        }
+        else
+        {
+            <h2 id="t-sh-boards"><Say Text="@Kinds[0].Title" /></h2>
+        }
+    </div>
+    @foreach (var kind in Kinds)
+    {
+        <div class="kind @kind.Class">
+            @if (kind.Rule is { } rule)
+            {
+                <p class="rule"><Say Text="@rule.Text" With="rule.With" /></p>
+            }
+            @for (var i = 0; i < kind.Boards.Count; i++)
+            {
+                var board = kind.Boards[i];
+                <label class="line">
+                    <input type="radio" name="boards-@kind.Key" value="@i" checked="@(i == 0)" />
+                    <span class="pl">
+                        @if (board.OwnPlace is { } place)
+                        {
+                            <NumberArt Text="@L.RankOf(place, kind.Among)" Line="0" />
+                        }
+                    </span>
+                    <Say Text="@board.Name" />
+                </label>
+                <div class="open">
+                    <h3><Say Text="@board.Name" /></h3>
+                    <p class="how">
+                        @if (board.Meaning != null)
+                        {
+                            <Say Text="@board.Meaning" />
+                        }
+                    </p>
+                    <ol class="rows">
+                        @for (var j = 0; j < board.Rows.Count; j++)
+                        {
+                            <BoardRow Of="board.Rows[j]" Turn="j" Among="kind.Among" />
+                        }
+                    </ol>
+                </div>
+            }
+        </div>
+    }
+</RecapSheet>
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<KindOfGroup> Kinds { get; set; } = null!;
+}

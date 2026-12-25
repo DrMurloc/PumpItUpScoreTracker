@@ -16,6 +16,8 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
     private static readonly DateTimeOffset Tuesday = Monday.AddDays(1);
     private static readonly Guid PlayerOne = Guid.NewGuid();
     private static readonly Guid PlayerTwo = Guid.NewGuid();
+    private static readonly Guid PlayerThree = Guid.NewGuid();
+    private static readonly Guid Crew = Guid.NewGuid();
     private static readonly Guid Chart = Guid.NewGuid();
 
     private readonly SqlServerFixture _fixture;
@@ -125,9 +127,10 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
 
         await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
         var row = Assert.Single(await database.Set<RecapEditionEntity>().ToArrayAsync());
-        Assert.Equal(("2026",
-                "{\"players\":1147,\"badgeHolders\":{\"PumpMashter\":49},\"achievementHolders\":{\"TacoCat\":152}}", Tuesday),
-            (row.Edition, row.Shared, row.WorkedOutAt));
+        var shared = RecapJson.Read<RecapShared>(row.Shared)!;
+        Assert.Equal(("2026", Tuesday, 1_147), (row.Edition, row.WorkedOutAt, shared.Players));
+        Assert.Equal((49, 152),
+            (shared.BadgeHolders[Badge2026.PumpMashter], shared.AchievementHolders[Achievement2026.TacoCat]));
     }
 
     [Fact]
@@ -143,13 +146,28 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
             Type = new TypeSlide(PlayerType2026.Regular,
                 new[] { new Habit(new BadgeProof.CantItsThursday(new[] { new SetDay(8, 11, DayOfWeek.Saturday) }), .97) },
                 new Dictionary<PlayerType2026, int> { [PlayerType2026.Regular] = 64 }, Array.Empty<Guid>()),
+            Grudge = new GrudgeSlide(Chart, new[] { false, false, true }),
+            Rise = new RiseSlide(69, 1, new ScoreOnRise(Chart, MixEnum.RiseArcade, 812_345))
+            {
+                PlayedBothWays = new BothWays(8, 4, 3, new[] { new FeetAndHands(Chart, 990_000, 912_000) },
+                    Array.Empty<FeetAndHands>()),
+                TopScores = 1, HardestTopScores = new[] { new TopScore(new ScoreOnRise(Chart, MixEnum.Rise, 1_000_000), 12) }
+            },
+            OlderMixes = new OlderMixesSlide(new[] { new SongsOfAMix(MixEnum.FirstDanceFloor, 4), new SongsOfAMix(MixEnum.Zero, 0) })
+            {
+                TwoSongs = new TwoSongsOfADay(new DateOnly(2026, 8, 1), new SongOfAMix(Chart, MixEnum.FirstDanceFloor),
+                    new SongOfAMix(Chart, MixEnum.Phoenix2), 12)
+            },
+            CoOps = new CoOpSlide(new Dictionary<int, int> { [2] = 10, [5] = 1 }) { Rung = 1, Rating = 1_273.4 },
+            Flag = new FlagSlide("Chile", new[] { new Somebody(PlayerThree, PlayerType2026.Grinder) }, 1) { WorldBoards = 12 },
+            Community = new CommunitySlide(Crew, new[] { new Somebody(PlayerThree, null) }, 2) { PlayersOnRise = 1 },
             Card = new CardSlide(new Proof[] { new PlainProof.PlaceInTheWorld(1, Chart), new AchievementProof.HandHolders() })
         };
         await _recaps.Save("2026", Monday, new[] { new Recap(PlayerOne, new RecapSummary(false), saved) },
             CancellationToken.None);
         await Save("winter-2027", Monday, (PlayerOne, 9));
 
-        var read = await _recaps.GetDeck("2026", PlayerOne, CancellationToken.None);
+        var read = await _recaps.Get("2026", PlayerOne, CancellationToken.None);
 
         Assert.NotNull(read);
         Assert.Equal(Monday, read.WorkedOutAt);
@@ -158,11 +176,84 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
         Assert.Equal(saved.Goodbye, read.Deck.Goodbye);
         Assert.Equal(new[] { false, true }, Assert.IsType<WhatHappened.TheGrudgeMatch>(read.Deck.Year!.What).Passes);
         Assert.Equal(53, read.Deck.Year.Players[KindOfYear2026.TheGrudgeMatch]);
-        Assert.Equal(new[] { PlayerTwo }, read.Deck.EverybodyInIt());
+        Assert.Equal(new[] { PlayerTwo, PlayerThree, PlayerThree }, read.Deck.EverybodyInIt());
         Assert.Equal(new SetDay(8, 11, DayOfWeek.Saturday),
             Assert.Single(Assert.IsType<BadgeProof.CantItsThursday>(Assert.Single(read.Deck.Type!.Habits).Proof).Days));
+        Assert.Equal(saved.Grudge.Passes, read.Deck.Grudge!.Passes);
+        Assert.Equal((saved.Rise.Hardest, saved.Rise.HardestTopScores[0]), (read.Deck.Rise!.Hardest, read.Deck.Rise.HardestTopScores[0]));
+        Assert.Equal(saved.Rise.PlayedBothWays.WidestForTheFeet, read.Deck.Rise.HandsAgainstFeet()!.WidestForTheFeet);
+        Assert.Equal(new[] { MixEnum.Zero }, read.Deck.OlderMixes!.Missing());
+        Assert.Equal(saved.OlderMixes.TwoSongs, read.Deck.OlderMixes.TwoSongs);
+        Assert.Equal((11, 1, 1_273.4), (read.Deck.CoOps!.Passed(), read.Deck.CoOps.Rung, read.Deck.CoOps.Rating));
+        Assert.Equal(("Chile", 1, 12), (read.Deck.Flag!.Country, read.Deck.Flag.Known, read.Deck.Flag.WorldBoards));
+        Assert.Equal(saved.Flag.Others, read.Deck.Flag.Others);
+        Assert.Equal((Crew, 2, 1), (read.Deck.Community!.CommunityId, read.Deck.Community.Players, read.Deck.Community.PlayersOnRise));
         Assert.Equal(saved.Card.Proofs, read.Deck.Card!.Proofs);
-        Assert.Null(await _recaps.GetDeck("2026", PlayerTwo, CancellationToken.None));
+        Assert.Null(await _recaps.Get("2026", PlayerTwo, CancellationToken.None));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26FLAG-007")]
+    public async Task ADeckComesWithWhatEveryDeckOfItsRecapShares()
+    {
+        await Save(Monday, (PlayerOne, 441));
+        await Save("winter-2027", Monday, (PlayerOne, 9));
+        await _recaps.SaveShared("2026", Monday, new RecapShared(1_146)
+        {
+            PlayersOnPhoenix2 = 718, PlayersOnRise = 28, CoOpTitleHolders = new[] { 128, 61 },
+            CoOpsByPlayers = new Dictionary<int, int> { [2] = 115, [5] = 1 },
+            Flags = new GroupBoards<string>(21, new Dictionary<GroupBoard2026, IReadOnlyList<Standing<string>>>
+            {
+                [GroupBoard2026.KPop] = new[] { new Standing<string>("Korea", 1, .31), new Standing<string>("Chile", 2, .28) }
+            }) { EveryGroupIsTopThreeAtSomething = true },
+            Communities = new GroupBoards<Guid>(27, new Dictionary<GroupBoard2026, IReadOnlyList<Standing<Guid>>>
+            {
+                [GroupBoard2026.Songs] = new[] { new Standing<Guid>(Crew, 1, 80.5) }
+            })
+        }, CancellationToken.None);
+
+        var shared = (await _recaps.Get("2026", PlayerOne, CancellationToken.None))!.Shared;
+
+        Assert.Equal((1_146, 718, 28), (shared.Players, shared.PlayersOnPhoenix2, shared.PlayersOnRise));
+        Assert.Equal((61, 115), (shared.CoOpTitleHolders[1], shared.CoOpsByPlayers[2]));
+        Assert.Equal((21, true), (shared.Flags.Groups, shared.Flags.EveryGroupIsTopThreeAtSomething));
+        Assert.Equal(new Standing<string>("Chile", 2, .28), shared.Flags.PlaceOf("Chile", GroupBoard2026.KPop));
+        Assert.Equal(new Standing<Guid>(Crew, 1, 80.5), shared.Communities.PlaceOf(Crew, GroupBoard2026.Songs));
+        Assert.Equal(0, (await _recaps.Get("winter-2027", PlayerOne, CancellationToken.None))!.Shared.Players);
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26FLAG-009")]
+    public async Task SummariesAreReadForWhoIsAskedForInThatRecapAlone()
+    {
+        await _recaps.Save("2026", Monday, new[] { PlayerOne, PlayerTwo, PlayerThree }.Select((player, i) =>
+            new Recap(player, new RecapSummary(false)
+            {
+                Type = (PlayerType2026)i, Year = KindOfYear2026.TheMarathon, Badges = new[] { Badge2026.PumpMashter },
+                Achievements = new Dictionary<Achievement2026, Achieved> { [Achievement2026.AnyDayNow] = new(Chart, 14, null, 996_020) }
+            }, new RecapDeck(Array.Empty<PlainFacts>()))).ToArray(), CancellationToken.None);
+        await Save("winter-2027", Monday, (PlayerTwo, 9));
+
+        var read = await _recaps.GetSummaries("2026", new[] { PlayerTwo, PlayerThree, Guid.NewGuid() }, CancellationToken.None);
+
+        Assert.Equal(new[] { PlayerTwo, PlayerThree }.ToHashSet(), read.Keys.ToHashSet());
+        Assert.Equal(((PlayerType2026)1, KindOfYear2026.TheMarathon), (read[PlayerTwo].Type, read[PlayerTwo].Year));
+        Assert.Equal(new Story(Achievement2026.AnyDayNow, Chart, new Achieved(Chart, 14, null, 996_020)),
+            Assert.Single(read[PlayerTwo].Stories()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-007")]
+    public async Task ASummaryThatCantBeReadAnyMoreCountsAsNoneAndStopsNobodyElses()
+    {
+        await Save(Monday, (PlayerOne, 441), (PlayerTwo, 12));
+        await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            await database.Set<RecapEntity>().Where(r => r.UserId == PlayerOne)
+                .ExecuteUpdateAsync(r => r.SetProperty(row => row.Summary, "{\"type\":\"Stargazer\"}"));
+        }
+
+        Assert.Equal(PlayerTwo, Assert.Single(await _recaps.GetSummaries("2026", null, CancellationToken.None)).Key);
     }
 
     [Fact]
@@ -171,9 +262,10 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
     {
         await Save(Monday, (PlayerOne, 441));
 
-        var read = await _recaps.GetDeck("2026", PlayerOne, CancellationToken.None);
+        var read = await _recaps.Get("2026", PlayerOne, CancellationToken.None);
 
         Assert.Equal(441, Assert.Single(read!.Deck.Facts).Plays);
+        Assert.Equal(0, read.Shared.Players);
         Assert.Null(read.Deck.Cover);
         Assert.Null(read.Deck.Card);
         Assert.Empty(read.Deck.EverybodyInIt());

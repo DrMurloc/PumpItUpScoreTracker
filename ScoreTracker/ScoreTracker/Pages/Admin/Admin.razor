@@ -5,6 +5,7 @@
 @rendermode RenderModes.Interactive
 @layout AdminLayout
 @using MediatR
+@using ScoreTracker.Catalog.Contracts
 @using ScoreTracker.Catalog.Contracts.Queries
 @using ScoreTracker.Communities.Contracts.Messages
 @using ScoreTracker.Domain.SecondaryPorts
@@ -58,6 +59,32 @@
                data-testid="@($"rebuild-speed-tier-list-{mix}")">@L["Rebuild {0} Speed tier list", mix.GetName()]</MudButton>
 }
 
+<MudCard>
+    <MudCardHeader>Searches, last 30 days</MudCardHeader>
+    <MudCardContent>
+        <MudSimpleTable Dense="true" data-testid="search-counts">
+            <thead>
+            <tr>
+                <th>Screen</th>
+                <th>Searches</th>
+                <th>Found nothing</th>
+                <th>Questions that found nothing</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var count in _searchCounts)
+            {
+                <tr>
+                    <td>@(count.IsPhone ? "Phones" : "Desktops")</td>
+                    <td>@count.Searches</td>
+                    <td>@count.FoundNothing</td>
+                    <td>@count.QuestionsThatFoundNothing</td>
+                </tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+    </MudCardContent>
+</MudCard>
 <MudCard>
     <MudCardHeader>@L["Credential security"]</MudCardHeader>
     <MudCardContent>
@@ -211,6 +238,7 @@
     private string _videoUrl = string.Empty;
     private string _videoChannel = string.Empty;
     private bool _isSaving = false;
+    private IReadOnlyList<SearchCountRecord> _searchCounts = Array.Empty<SearchCountRecord>();
 
     private Task<IEnumerable<string>> Search(string song) =>
         Task.FromResult(SongNames.Where(n => n.ToLower().Contains(song?.ToLower() ?? ""))
@@ -354,6 +382,7 @@
             return;
         }
         SongNames = (await Mediator.Send(new GetChartsQuery(await UiSettings.GetSelectedMix()))).Select(c => c.Song.Name.ToString()).Distinct().ToArray();
+        _searchCounts = await Mediator.Send(new GetSearchCountsQuery());
     }
 
     private ScoreTracker.Domain.Models.User? _lockTargetUser;

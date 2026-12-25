@@ -3,8 +3,6 @@
     if (!bar) return;
 
     const PAUSE_BEFORE_ASKING_FOR_PEOPLE = 250;
-    const BALLS_IN_A_ROW = 4;
-    const BALLS_BESIDE_A_MISSING_LEVEL = 2;
     const LONGEST_WAIT_FOR_A_FILE = 10_000;
     const PAGES_WHEN_NOTHING_IS_FOUND = 4;
     const NONE = -1;
@@ -14,17 +12,25 @@
     const FOLDER_ADDRESS = /^\/TierLists\/(Single|Double|CoOp)\/(\d+)\/?$/i;
     const HANGUL = /[ㄱ-힣ᄀ-ᇿ]/;
     const KEY_OF_AN_UNFINISHED_LETTER = 229;
+    const DESKTOP = 960;
+    const TABLET = 700;
+    const LOWEST_KEYBOARD = 80;
+    const ZOOMED_IN = 1.05;
+    const SHORTEST_FLICK = 10;
+    const MIDDLE = 1;
 
     const isKorean = document.documentElement.lang === 'ko';
-    const isNarrow = matchMedia('(max-width: 1359.98px)');
     const piece = (name, within = bar) => within.querySelector(`[data-panel=${name}]`);
     const facts = JSON.parse(piece('answers').dataset.known);
     const part = (row, name) => row.querySelector(`[data-part=${name}]`);
     const say = (text, ...holes) => holes.reduce((said, hole, at) => said.replace(`{${at}}`, () => hole), text);
-    const isUnfinished = event => event.isComposing || event.keyCode === KEY_OF_AN_UNFINISHED_LETTER;
+    const isUnfinished = event => event.keyCode === KEY_OF_AN_UNFINISHED_LETTER;
+    const knowsPopovers = CSS.supports('selector(:popover-open)');
     const leavesTheSite = address => !address.startsWith('/');
+    const isAtLeast = width => matchMedia(`(min-width: ${width}px)`).matches;
 
     const recents = recentPages.of(facts.viewer);
+    const tally = searchTally.on(() => !isAtLeast(DESKTOP));
     const here = {};
 
     function arriveAt(id) {
@@ -33,18 +39,41 @@
         recents.keep(kind, id);
     }
 
-    function followTheFolders(step) {
+    const slots = [...document.querySelectorAll('[data-panel=slot]')];
+    const withItsEnd = path => `${path.replace(/\/+$/, '')}/`.toLowerCase();
+    let address = location.href;
+
+    function markTheSlot() {
+        const at = withItsEnd(location.pathname);
+        for (const slot of slots) {
+            const own = withItsEnd(slot.pathname);
+            if (own === '/' ? at === own : at.startsWith(own)) slot.setAttribute('aria-current', 'page');
+            else slot.removeAttribute('aria-current');
+        }
+    }
+
+    function keepTheFolder() {
+        const [, side, level] = facts.hasFolders && FOLDER_ADDRESS.exec(location.pathname) || [];
+        if (side) arriveAt(`${side[0].toLowerCase()}${Number(level)}`);
+    }
+
+    function arrive() {
+        address = location.href;
+        markTheSlot();
+        keepTheFolder();
+    }
+
+    function follow(step) {
         const original = history[step];
         history[step] = function (...how) {
             original.apply(this, how);
-            const [, side, level] = FOLDER_ADDRESS.exec(location.pathname) ?? [];
-            if (side) arriveAt(`${side[0].toLowerCase()}${Number(level)}`);
+            arrive();
         };
     }
 
     const arrivedAt = piece('answers').dataset.here;
     if (arrivedAt) arriveAt(arrivedAt.toLowerCase());
-    if (facts.hasFolders) for (const step of ['pushState', 'replaceState']) followTheFolders(step);
+    for (const step of ['pushState', 'replaceState']) follow(step);
 
     function empty(name) {
         return document.querySelector(`template[data-empty="${name}"]`).content.firstElementChild.cloneNode(true);
@@ -115,9 +144,9 @@
             row.dataset.id = TIER_LISTS;
             return leadTo(row, folder.to);
         },
-        song(song, isAnswer, typed, index) {
+        song(song, isAnswer, typed, index, mostBalls) {
             const row = empty('song');
-            const { charts, more } = index.balls(song, song.without && isNarrow.matches ? BALLS_BESIDE_A_MISSING_LEVEL : BALLS_IN_A_ROW);
+            const { charts, more } = index.balls(song, mostBalls(Boolean(song.without)));
             part(row, 'jacket').src = song.picture;
             fill(row, 'name', song.name);
             fill(row, 'korean', (isKorean || HANGUL.test(typed)) && song.korean);
@@ -198,7 +227,7 @@
         return answer.json();
     }
 
-    function searchIn({ box, answers, menu, mostRecent }) {
+    function searchIn({ box, answers, menu, mostBalls, mostRecent }) {
         const input = box.querySelector('input');
         const list = piece('list', answers);
         const recent = piece('recent', answers);
@@ -305,7 +334,7 @@
 
         function drawSection({ kind, rows: found, all }, typed) {
             const section = empty(kind);
-            section.append(...found.map(row => draw[row.kind](row, false, typed, index)));
+            section.append(...found.map(row => draw[row.kind](row, false, typed, index, mostBalls)));
             if (kind !== 'songs') return section;
             if (all) Object.assign(part(section, 'all'), { href: all.to, textContent: say(part(section, 'all').dataset.text, all.count) });
             else part(section, 'all').remove();
@@ -338,7 +367,7 @@
             }
 
             const { mixes, answer, sections, isClosest, isNothing } = index.ask(typed, people);
-            const top = answer && draw[answer.kind](answer, true, typed, index);
+            const top = answer && draw[answer.kind](answer, true, typed, index, mostBalls);
             top?.setAttribute('data-answer', '');
             found.replaceChildren(...mixes.map(mix => draw.mix(mix)), ...(top ? [top] : []),
                 ...sections.map(section => drawSection(section, typed)), ...drawWhyNobodyIsThere());
@@ -354,12 +383,18 @@
             return mixes.length;
         }
 
+        function whatItSays() {
+            if (!nothing.hidden) return 'nothing';
+            return found.querySelector('[role=option]') ? 'answers' : null;
+        }
+
         function redraw(keepsTheMark) {
             const kept = [marked, ball];
             const at = show();
             countRows();
             mark(...keepsTheMark ? kept : [at]);
             light(Boolean(text()));
+            tally.see(text(), whatItSays());
         }
 
         function take(row = rows[marked]) {
@@ -422,6 +457,7 @@
         }
 
         function write(words) {
+            if (!words) tally.leave();
             input.value = words;
             typed();
         }
@@ -469,7 +505,7 @@
         answers.addEventListener('keydown', onKey);
         answers.addEventListener('mousedown', event => event.preventDefault());
         answers.addEventListener('pointermove', event => {
-            const row = event.pointerType === 'mouse' && event.target.closest('[role=option]');
+            const row = event.pointerType === 'mouse' && isAtLeast(DESKTOP) && event.target.closest('[role=option]');
             if (row && row !== rows[marked]) mark(rows.indexOf(row), NONE, true);
         });
         answers.addEventListener('click', event => {
@@ -477,6 +513,10 @@
             if (event.target.closest('[data-part=clear]')) forgetEverything();
             else if (event.target.closest('[data-part=forget]')) forget(row);
             else if (row && !event.target.closest('a')) linkOf(row).click();
+            else if (row) tally.take();
+        });
+        answers.addEventListener('auxclick', event => {
+            if (event.button === MIDDLE && event.target.closest('[role=option] a')) tally.take();
         });
         emptyTheBox.addEventListener('click', () => {
             write('');
@@ -487,51 +527,150 @@
             input.focus();
         });
 
-        return { input, write, isEmpty: () => !input.value };
+        return { input, write, redraw, isEmpty: () => !input.value };
     }
 
-    const box = piece('box');
-    const panel = piece('panel');
-    const menuButton = piece('menu');
-    const isAtLeast = width => matchMedia(`(min-width: ${width}px)`).matches;
-    const search = searchIn({
-        box, answers: piece('answers'), menu: piece('pages'),
-        mostRecent: { pages: () => 5, folders: () => isAtLeast(1360) ? 7 : isAtLeast(1060) ? 6 : 5 }
+    function panelOf({ panel, menuButton, box, opened = () => {}, ...limits }) {
+        const search = searchIn({ box, answers: piece('answers', panel), menu: piece('pages', panel), ...limits });
+        const { input } = search;
+        const isOpen = () => knowsPopovers ? panel.matches(':popover-open') : panel.hasAttribute('data-stands-open');
+        let isReady = false;
+
+        function sayWhetherItIsOpen() {
+            for (const each of [menuButton, input]) each.setAttribute('aria-expanded', String(isOpen()));
+        }
+
+        function stand(isIt) {
+            if (knowsPopovers) panel.togglePopover(isIt);
+            else {
+                panel.toggleAttribute('data-stands-open', isIt);
+                sayWhetherItIsOpen();
+            }
+        }
+
+        function open(words = input.value) {
+            const isNew = !isReady;
+            if (isNew) {
+                isReady = true;
+                if (knowsPopovers) for (const float of bar.querySelectorAll('.piu-float:popover-open')) float.hidePopover();
+                stand(true);
+                search.write(words);
+            }
+            input.focus({ preventScroll: true });
+            if (isNew) opened();
+        }
+
+        function close() {
+            if (!isOpen()) return;
+            isReady = false;
+            stand(false);
+            input.blur();
+            search.write('');
+        }
+
+        function toggle() {
+            if (isOpen()) close();
+            else open();
+        }
+
+        function onEscape() {
+            if (!isOpen()) return false;
+            if (search.isEmpty()) close();
+            else {
+                search.write('');
+                input.focus();
+            }
+            return true;
+        }
+
+        panel.addEventListener('toggle', sayWhetherItIsOpen);
+        menuButton.addEventListener('click', event => {
+            event.preventDefault();
+            toggle();
+        });
+        input.addEventListener('focus', () => open());
+        input.addEventListener('input', () => open());
+        box.addEventListener('click', event => {
+            if (!event.target.closest('button, .piu-float')) open();
+        });
+
+        return { ...search, isOpen, open, close, toggle, onEscape, sayWhetherItIsOpen };
+    }
+
+    function foldersOnADesktop() {
+        if (isAtLeast(1360)) return 7;
+        return isAtLeast(1060) ? 6 : 5;
+    }
+
+    function ballsOnAPhone(lacksTheLevel) {
+        if (isAtLeast(TABLET)) return 9;
+        return lacksTheLevel && !isAtLeast(390) ? 2 : 4;
+    }
+
+    const desktop = panelOf({
+        panel: piece('panel'), menuButton: piece('menu'), box: piece('box'),
+        mostBalls: lacksTheLevel => lacksTheLevel && !isAtLeast(1360) ? 2 : 4,
+        mostRecent: { pages: () => 5, folders: foldersOnADesktop }
+    });
+
+    const sheet = piece('sheet', document);
+    const scroller = piece('scroll', sheet);
+    const phone = panelOf({
+        panel: sheet, menuButton: piece('open', document), box: piece('box', sheet),
+        mostBalls: ballsOnAPhone,
+        mostRecent: { pages: () => isAtLeast(TABLET) ? 5 : 4, folders: () => isAtLeast(TABLET) ? 5 : 6 },
+        opened() {
+            scroller.scrollTop = 0;
+            makeItAStep();
+        }
     });
 
     const isOnScreen = () => bar.getClientRects().length > 0;
-    const isOpen = () => panel.matches(':popover-open');
+    const inView = () => isAtLeast(DESKTOP) ? desktop : phone;
 
-    function setOpen(isIt) {
-        menuButton.setAttribute('aria-expanded', String(isIt));
-        search.input.setAttribute('aria-expanded', String(isIt));
+    function makeItAStep() {
+        if (history.state?.piuDialog) return;
+        history.scrollRestoration = 'manual';
+        history.pushState({ ...history.state, piuDialog: location.href }, '');
+        history.scrollRestoration = 'auto';
     }
 
-    function open() {
-        if (!isOpen()) {
-            for (const float of bar.querySelectorAll('.piu-float:popover-open')) float.hidePopover();
-            panel.showPopover();
-            search.write(search.input.value);
-        }
-        search.input.focus({ preventScroll: true });
+    window.addEventListener('popstate', event => {
+        if (phone.isOpen()) {
+            event.stopImmediatePropagation();
+            history.replaceState(history.state, '', address);
+            setTimeout(() => { history.scrollRestoration = 'auto'; });
+            phone.close();
+        } else arrive();
+    }, true);
+
+    piece('back', sheet).addEventListener('click', event => {
+        event.preventDefault();
+        phone.close();
+    });
+
+    function stayAboveTheKeyboard() {
+        const { height, offsetTop, scale } = window.visualViewport;
+        const isUp = document.activeElement === phone.input && scale < ZOOMED_IN
+            && document.documentElement.clientHeight - height > LOWEST_KEYBOARD;
+        sheet.toggleAttribute('data-above-keyboard', isUp);
+        sheet.style.setProperty('--sh-seen-from', `${offsetTop}px`);
+        sheet.style.setProperty('--sh-seen', `${height}px`);
     }
 
-    function close() {
-        if (!isOpen()) return;
-        panel.hidePopover();
-        search.input.blur();
-        search.write('');
-    }
+    for (const change of ['resize', 'scroll']) window.visualViewport.addEventListener(change, stayAboveTheKeyboard);
+    for (const change of ['focus', 'blur']) phone.input.addEventListener(change, stayAboveTheKeyboard);
 
-    function onEscape() {
-        if (!isOpen()) return false;
-        if (search.isEmpty()) close();
-        else {
-            search.write('');
-            search.input.focus();
-        }
-        return true;
-    }
+    let isByFinger = false;
+    scroller.addEventListener('pointerdown', event => { isByFinger = event.pointerType !== 'mouse'; });
+    for (const back of ['focus', 'keydown']) phone.input.addEventListener(back, () => { isByFinger = false; });
+    phone.input.addEventListener('input', () => { scroller.scrollTop = 0; });
+    scroller.addEventListener('mousedown', event => {
+        if (!isTextBox(event.target)) event.preventDefault();
+    });
+    scroller.addEventListener('scroll', () => {
+        if (isByFinger && phone.isEmpty() && scroller.scrollTop > SHORTEST_FLICK) phone.input.blur();
+    }, { passive: true });
 
     const isTextBox = at => at.isContentEditable || at.matches('input, textarea, select');
 
@@ -540,32 +679,31 @@
         const withControl = event.ctrlKey || event.metaKey;
         if (withControl && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
             event.preventDefault();
-            if (isOpen()) close();
-            else open();
+            inView().toggle();
         } else if (event.key === '/' && !withControl && !event.altKey && !isTextBox(event.target)) {
             event.preventDefault();
-            open();
-        } else if (event.key === 'Escape' && onEscape()) event.preventDefault();
+            inView().open();
+        } else if (event.key === 'Escape' && inView().onEscape()) event.preventDefault();
     });
 
-    panel.addEventListener('toggle', event => setOpen(event.newState === 'open'));
-    menuButton.addEventListener('click', event => {
-        event.preventDefault();
-        if (isOpen()) close();
-        else open();
-    });
-    search.input.addEventListener('focus', open);
-    search.input.addEventListener('input', open);
-    box.addEventListener('click', event => {
-        if (!event.target.closest('button, .piu-float')) open();
-    });
     document.addEventListener('pointerdown', event => {
-        if (!event.target.closest('[data-panel=panel], [data-panel=box], [data-panel=menu]')) close();
+        if (!event.target.closest('[data-panel=panel], [data-panel=box], [data-panel=menu], [data-panel=sheet], [data-panel=open]')) inView().close();
     }, true);
     bar.addEventListener('beforetoggle', event => {
-        if (event.target !== panel && event.newState === 'open') close();
+        if (event.target !== piece('panel') && event.newState === 'open') inView().close();
     }, true);
-    matchMedia('(min-width: 960px)').addEventListener('change', close);
+
+    matchMedia(`(min-width: ${DESKTOP}px)`).addEventListener('change', () => {
+        const left = [desktop, phone].find(each => each.isOpen());
+        if (!left) return;
+        const words = left.input.value;
+        tally.drop();
+        left.close();
+        inView().open(words);
+    });
+    matchMedia(`(min-width: ${TABLET}px)`).addEventListener('change', () => {
+        if (phone.isOpen()) phone.redraw(true);
+    });
 
     const opensAnotherPage = link => link.origin === location.origin && !link.hasAttribute('download')
         && ['', '_self', '_top'].includes(link.target)
@@ -574,20 +712,26 @@
     window.addEventListener('click', event => {
         const link = event.target.closest?.('a[href]');
         if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        if (bar.contains(link)) close();
+        inView().close();
         if (opensAnotherPage(link)) bar.dataset.leaving = '';
     });
     window.addEventListener('pageshow', () => delete bar.dataset.leaving);
 
     const importing = piece('importing');
-    const { openSearch, setImportPulse } = shell;
-    shell.openSearch = () => isOnScreen() ? open() : openSearch();
-    shell.setImportPulse = isRunning => {
-        setImportPulse(isRunning);
-        if (importing) importing.hidden = !isRunning;
+    window.shell = {
+        openSearch: () => inView().open(),
+        setDockState(hasDock, isFullScreen) {
+            document.documentElement.classList.toggle('has-dock', Boolean(hasDock));
+            document.documentElement.classList.toggle('focus-mode', Boolean(isFullScreen));
+        },
+        setImportPulse(isRunning) {
+            if (importing) importing.hidden = !isRunning;
+        }
     };
+    document.addEventListener('DOMContentLoaded', () => pageDock.watch());
 
-    setOpen(isOpen());
-    if (isOpen()) search.write(search.input.value);
-    if (isOpen() || search.input.value && isOnScreen()) open();
+    for (const each of [desktop, phone]) {
+        each.sayWhetherItIsOpen();
+        if (each.isOpen() || each.input.value && each === inView() && isOnScreen()) each.open();
+    }
 })();

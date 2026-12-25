@@ -54,7 +54,6 @@ public sealed class ShellNavTests : ComponentTestBase
     [InlineData(MixEnum.Phoenix)]
     [InlineData(MixEnum.Phoenix2)]
     [Trait("Verifies", "NAV-004")]
-    [Trait("Verifies", "NAV-013")]
     public void AMixWithOfficialBoardsHasPiuScoresFirstThenOfficial(MixEnum mix)
     {
         Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
@@ -71,7 +70,6 @@ public sealed class ShellNavTests : ComponentTestBase
     [InlineData(MixEnum.XX, false)]
     [InlineData(MixEnum.Prime2, false)]
     [Trait("Verifies", "NAV-004")]
-    [Trait("Verifies", "NAV-013")]
     public void EveryOtherMixHasThePiuScoresPartAlone(MixEnum mix, bool hasWeeklyBoard)
     {
         Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
