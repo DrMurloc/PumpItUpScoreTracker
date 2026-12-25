@@ -22,6 +22,7 @@ public static class CatalogRegistrationExtensions
         services.AddTransient<IAvatarRepository, EFAvatarRepository>();
         services.AddTransient<IMixVersionRepository, EFMixVersionRepository>();
         services.AddTransient<ISongMixRepository, EFSongMixRepository>();
+        services.AddTransient<ISearchTallyRepository, EFSearchTallyRepository>();
         services.AddTransient<StepChartIngest>();
         services.AddSingleton<IDbModelContribution, CatalogModelContribution>();
         return services;

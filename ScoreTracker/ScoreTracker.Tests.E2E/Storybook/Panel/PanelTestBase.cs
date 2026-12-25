@@ -66,6 +66,25 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IAsyncLifetime
         await _page.GotoAsync(address);
     }
 
+    protected async Task OpenWithoutPopoversAsync(string address, Engine engine, int width)
+    {
+        await OpenAsync(address, engine, width);
+        await Page.RouteAsync("**/*", async route =>
+        {
+            if (route.Request.ResourceType is not ("document" or "stylesheet" or "script") || !route.Request.Url.StartsWith("http://127.0.0.1", StringComparison.Ordinal))
+            {
+                await route.FallbackAsync();
+                return;
+            }
+
+            var answer = await route.FetchAsync();
+            var body = (await answer.TextAsync()).Replace(":popover-open", ":nobody-knows-this").Replace("[popover]", "[data-popover]")
+                .Replace(" popover=", " data-popover=").Replace(" popover ", " data-popover ");
+            await route.FulfillAsync(new RouteFulfillOptions { Response = answer, Body = body });
+        });
+        await Page.GotoAsync(address);
+    }
+
     protected void ForgiveTheLibrary()
     {
         _broken.RemoveAll(error => error.Contains("overlays.js") || error.Contains("piu.js"));

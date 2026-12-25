@@ -19,6 +19,8 @@ public sealed class CatalogModelContribution : IDbModelContribution
         modelBuilder.Entity<ChartFolderBaselineEntity>().ToTable("ChartFolderBaseline")
             .HasKey(e => new { e.MixId, e.ChartType, e.Level, e.Badge });
 
+        modelBuilder.Entity<SearchTallyEntity>().ToTable("SearchTally");
+
         modelBuilder.Entity<ChartVideoEntity>().ToTable("ChartVideo")
             .HasOne<ChartEntity>()
             .WithMany()
