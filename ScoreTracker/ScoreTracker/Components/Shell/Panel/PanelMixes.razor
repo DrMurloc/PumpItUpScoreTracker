@@ -1,0 +1,46 @@
+@namespace ScoreTracker.Web.Components
+
+<Popover Label="@L["Mix"]" Flush="true" data-panel="mixes">
+    <Opener>
+        <Button Kind="Kind.Quiet" Size="LibrarySize.Small" aria-label="@L["Mix: {0}", Shell.CurrentMix.GetName()]" data-panel="mix">
+            @if (Shell.CurrentMix.IsPrimary())
+            {
+                <img src="@MixChoices.LogoFor(Shell.CurrentMix)" alt="" />
+                @if (Shell.CurrentMix == MixEnum.RiseArcade)
+                {
+                    <span>Arcade</span>
+                }
+            }
+            else
+            {
+                @Shell.CurrentMix.GetName()
+            }
+        </Button>
+    </Opener>
+    <ChildContent>
+        @foreach (var mix in MixChoices.Primary)
+        {
+            <a class="sh-choice" href="@MixChoices.AddressOf(mix, Shell.ReturnUrl)" aria-current="@(mix == Shell.CurrentMix ? "true" : null)">
+                <img src="@MixChoices.LogoFor(mix)" alt="" />@mix.GetName()
+            </a>
+        }
+        <hr />
+        <details>
+            <summary class="sh-choice"><PanelIcon Drawing="@Icons.Material.Filled.History" />@L["More Mixes"]</summary>
+            @foreach (var (label, mixes) in MixChoices.Collections)
+            {
+                <details>
+                    <summary class="sh-choice"><Icon Name="IconName.Next" />@L[label]</summary>
+                    @foreach (var mix in mixes)
+                    {
+                        <a class="sh-choice" href="@MixChoices.AddressOf(mix, Shell.ReturnUrl)" aria-current="@(mix == Shell.CurrentMix ? "true" : null)">@mix.GetName()</a>
+                    }
+                </details>
+            }
+        </details>
+    </ChildContent>
+</Popover>
+
+@code {
+    [Parameter] [EditorRequired] public ShellViewModel Shell { get; set; } = null!;
+}

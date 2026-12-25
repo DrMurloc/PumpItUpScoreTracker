@@ -1,0 +1,27 @@
+@namespace ScoreTracker.Web.Components
+
+<nav class="sh-menu" aria-label="@L["Menu"]" data-panel="pages">
+    <div class="sh-columns">
+        <div>
+            <PanelGroup Title="@L["Songs & Charts"]" Entries="Menu[DestinationGroup.SongsAndCharts]" />
+            <PanelGroup Title="@L["Calculators"]" Entries="Menu[DestinationGroup.Calculators]" />
+        </div>
+        <div>
+            <PanelGroup Title="@L["My Progress"]" Entries="Menu[DestinationGroup.MyProgress]" />
+            <PanelGroup Title="@L["Compete"]" Entries="Menu[DestinationGroup.Compete]" />
+        </div>
+        <div>
+            <PanelGroup Title="@L["Leaderboards"]" Entries="Menu[DestinationGroup.Leaderboards]" InParts="true" />
+        </div>
+    </div>
+    <div class="sh-strip">
+        @foreach (var entry in Menu[DestinationGroup.Community].Concat(Menu[DestinationGroup.About]))
+        {
+            <PanelLink Entry="entry" />
+        }
+    </div>
+</nav>
+
+@code {
+    [Parameter] [EditorRequired] public ILookup<DestinationGroup, PanelEntry> Menu { get; set; } = null!;
+}

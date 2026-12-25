@@ -148,6 +148,31 @@ public sealed class TierListPageTests : ComponentTestBase
         Assert.Equal(new[] { "D25 Tier List — Phoenix 2 | PIU Scores" }, TitlesOf(cut));
     }
 
+    [Fact]
+    [Trait("Verifies", "TIERS-001")]
+    public void InAFolderTheMixDoesNotHoldTheTabReadsPiuTierList()
+    {
+        var cut = RenderFolder(MixEnum.Phoenix2,
+            new[] { ChartOn(MixEnum.Phoenix2, ChartType.Double, "Conflict") with { Level = 23 } });
+
+        Assert.Equal(new[] { "PIU Tier List" }, TitlesOf(cut));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-001")]
+    public void OnAMixWithLegacyScoringTheTabReadsPiuTierList()
+    {
+        _signedIn = false;
+        var chart = ChartOn(MixEnum.XX, ChartType.Double, "Conflict");
+        Mediator.Setup(m => m.Send(new GetCommunityTierListQuery(MixEnum.XX), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new SongTierListEntry("Community", chart.Id, TierListCategory.Medium, 0) });
+
+        var cut = RenderFolder(MixEnum.XX, new[] { chart });
+
+        Assert.Single(cut.FindAll(".tier-chart-card"));
+        Assert.Equal(new[] { "PIU Tier List" }, TitlesOf(cut));
+    }
+
     private TaskCompletionSource HoldTheList()
     {
         var held = new TaskCompletionSource();

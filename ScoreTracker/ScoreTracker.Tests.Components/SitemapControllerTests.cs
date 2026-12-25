@@ -49,6 +49,45 @@ public sealed class SitemapControllerTests
             .Select(e => new Uri(e.Value).AbsolutePath));
     }
 
+    [Fact]
+    [Trait("Verifies", "SEO-014")]
+    public async Task TheChartListComesOnceAfterItsChartPagesAndBeforeTheTierLists()
+    {
+        var mediator = new Mock<IMediator>();
+        mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<Chart>());
+        mediator.Setup(m => m.Send(new GetChartsQuery(MixEnum.Phoenix), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { Make(MixEnum.Phoenix, ChartType.Single, 5) });
+        mediator.Setup(m => m.Send(It.IsAny<GetMoMSeasonsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<MoMSeasonListing>());
+
+        var result = Assert.IsType<ContentResult>(
+            await new SitemapController(mediator.Object).GetSitemap(CancellationToken.None));
+
+        Assert.Equal(new[] { "/Welcome", "/Charts/phoenix/song-single-5/s5", "/Charts", "/TierLists" },
+            XDocument.Parse(result.Content!).Descendants().Where(e => e.Name.LocalName == "loc").Take(4)
+                .Select(e => new Uri(e.Value).AbsolutePath));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEO-014")]
+    public async Task TheLifeCalculatorComesLastAndTheOldPhoenixToXXCalculatorIsNotListed()
+    {
+        var mediator = new Mock<IMediator>();
+        mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<Chart>());
+        mediator.Setup(m => m.Send(It.IsAny<GetMoMSeasonsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<MoMSeasonListing>());
+
+        var result = Assert.IsType<ContentResult>(
+            await new SitemapController(mediator.Object).GetSitemap(CancellationToken.None));
+
+        var pages = XDocument.Parse(result.Content!).Descendants().Where(e => e.Name.LocalName == "loc")
+            .Select(e => new Uri(e.Value).AbsolutePath).ToArray();
+        Assert.Equal("/LifeCalculator", pages[^1]);
+        Assert.DoesNotContain("/PhoenixToXXCalculator", pages);
+    }
+
     private static Chart Make(MixEnum mix, ChartType type, int level)
     {
         return ChartSlugsTests.BuildChart(Guid.NewGuid(), $"Song {type} {level}", mix, level, type);

@@ -3,11 +3,13 @@ using Microsoft.Extensions.Localization;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.ChartIntelligence.Contracts;
 using ScoreTracker.ChartIntelligence.Contracts.Queries;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.WeeklyChallenge.Contracts.Queries;
 using ScoreTracker.Web.Components;
+using ScoreTracker.Web.Components.Leaderboards;
 using ScoreTracker.Web.Services.PumbilityCalculator;
 using ScoreTracker.Web.Services.ScoreCalculator;
 
@@ -27,13 +29,15 @@ public sealed record MixDiffHeadModel(string FromMix, string ToMix, int Rerated,
 public sealed class StaticHeadResolver
 {
     private readonly ChartUrlResolver _charts;
+    private readonly FeatureGate _features;
     private readonly IStringLocalizer<App> _localizer;
     private readonly IMediator _mediator;
     private readonly PlainTierLists _tierLists;
 
     public StaticHeadResolver(ChartUrlResolver charts, IMediator mediator,
-        IStringLocalizer<App> localizer, PlainTierLists tierLists)
+        IStringLocalizer<App> localizer, PlainTierLists tierLists, FeatureGate features)
     {
+        _features = features;
         _tierLists = tierLists;
         _charts = charts;
         _mediator = mediator;
@@ -53,6 +57,16 @@ public sealed class StaticHeadResolver
             && Guid.TryParse(momRest.Value?.Trim('/'), out var momSeason))
             return await ResolveMarchOfMurlocs(momSeason, currentMix, cancellationToken);
 
+        if (path.Equals("/LifeCalculator", StringComparison.OrdinalIgnoreCase))
+            return new StaticHeadModel(_localizer["Life Calculator"],
+                _localizer["What a miss actually costs you, and how much clean combo it takes to earn it back."],
+                null, "https://piuscores.arroweclip.se/LifeCalculator");
+        if (path.Equals("/ChartRandomizer", StringComparison.OrdinalIgnoreCase))
+            return new StaticHeadModel(_localizer["Chart Randomizer"],
+                _localizer["Draw random charts by type and level, then protect or veto what comes up."],
+                null, "https://piuscores.arroweclip.se/ChartRandomizer");
+        if (path.StartsWithSegments(LeaderboardsFrame.Overview)) return ResolveLeaderboards(path);
+
         if (path.StartsWithSegments("/TierLists", out var folder))
             return await ResolveTierLists(folder, currentMix, cancellationToken);
 
@@ -66,8 +80,10 @@ public sealed class StaticHeadResolver
             return await ResolveMixChanges(pair, currentMix, cancellationToken);
 
         if (!path.StartsWithSegments("/Charts", out var rest)) return null;
-        var segments = rest.Value?.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
-        if (segments is not { Length: 3 }) return null;
+        var segments = rest.Value?.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries)
+                       ?? Array.Empty<string>();
+        if (segments.Length == 0) return await ResolveChartList(currentMix);
+        if (segments.Length != 3) return null;
 
         var resolution = await _charts.ResolveHistorical(segments[0], segments[1], segments[2],
             ChartUrlResolver.DefaultMix, cancellationToken);
@@ -128,6 +144,37 @@ public sealed class StaticHeadResolver
         if (previous.Level == history.Levels[index].Level) return null;
 
         return $"Rerated from {chart.Type.GetShortHand()}{previous.Level} in {previous.Mix.GetName()}.";
+    }
+
+    private StaticHeadModel? ResolveLeaderboards(PathString path)
+    {
+        if (!_features.IsOn(FeatureToggle.Leaderboards)) return null;
+
+        var section = _localizer["Leaderboards"].Value;
+        var (route, title) = new[]
+        {
+            (LeaderboardsFrame.Overview, section),
+            (LeaderboardsFrame.Rankings, $"{_localizer["Leaderboards: Rankings"]} — {section}"),
+            (LeaderboardsFrame.Challenges, $"{_localizer["Weekly & Daily"]} — {section}"),
+            (LeaderboardsFrame.Numbers, $"{_localizer["By the Numbers"]} — {section}"),
+            (LeaderboardsFrame.HowItsCounted, $"{_localizer["How It's Counted"]} — {section}")
+        }.FirstOrDefault(page => path.Equals(page.Item1, StringComparison.OrdinalIgnoreCase));
+        if (route == null) return null;
+
+        return new StaticHeadModel(title,
+            _localizer["Where everyone who records their scores here stands, on every board."],
+            null, $"https://piuscores.arroweclip.se{route}");
+    }
+
+    private async Task<StaticHeadModel> ResolveChartList(MixEnum mix)
+    {
+        var charts = (await _mediator.Send(new GetChartsQuery(mix))).ToArray();
+        var songs = charts.Select(c => c.Song.Name).Distinct().Count();
+        return new StaticHeadModel(ChartListText.Title(_localizer, mix),
+            _localizer[
+                "Every chart on {0}: {1} songs and {2} charts. Search by song, artist, step artist, level, BPM or skill.",
+                mix.GetName(), songs.ToString("N0"), charts.Length.ToString("N0")],
+            null, "https://piuscores.arroweclip.se/Charts");
     }
 
     private async Task<StaticHeadModel?> ResolveTierLists(PathString rest, MixEnum mix,

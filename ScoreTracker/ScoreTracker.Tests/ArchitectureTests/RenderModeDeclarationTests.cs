@@ -21,6 +21,7 @@ public sealed class RenderModeDeclarationTests
     private static readonly HashSet<string> StaticPages = new(StringComparer.Ordinal)
     {
         "ChartDetails.razor",
+        "ChartsPage.razor",
         "Components.razor",
         "NotFound.razor",
         "NotFoundCatchAll.razor",

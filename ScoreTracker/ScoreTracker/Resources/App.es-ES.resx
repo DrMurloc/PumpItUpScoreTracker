@@ -166,6 +166,9 @@
   <data name="(edited)" xml:space="preserve">
     <value>(editado)</value>
   </data>
+  <data name="(opens a new tab)" xml:space="preserve">
+    <value>(se abre en una pestaña nueva)</value>
+  </data>
   <data name="(Optional) Also delete historical data" xml:space="preserve">
     <value>(Opcional) Eliminar también el historial</value>
   </data>
@@ -2242,6 +2245,9 @@
   <data name="Closest · Singles" xml:space="preserve">
     <value>Más cercanos · Singles</value>
   </data>
+  <data name="Closest:" xml:space="preserve">
+    <value>Lo más parecido:</value>
+  </data>
   <data name="closing" xml:space="preserve">
     <value>cierre</value>
   </data>
@@ -3217,6 +3223,9 @@
   <data name="Draw pushed to Discord" xml:space="preserve">
     <value>Sorteo publicado en Discord</value>
   </data>
+  <data name="Draw random charts by type and level, then protect or veto what comes up." xml:space="preserve">
+    <value>Sortea charts por tipo y nivel, y luego protege o veta los que salgan.</value>
+  </data>
   <data name="Draw random charts for a set or a match" xml:space="preserve">
     <value>Sortea charts para un set o un duelo</value>
   </data>
@@ -3346,6 +3355,9 @@
   <data name="Effective Level" xml:space="preserve">
     <value>Nivel efectivo</value>
   </data>
+  <data name="Empty the box" xml:space="preserve">
+    <value>Vaciar el buscador</value>
+  </data>
   <data name="End Date" xml:space="preserve">
     <value>Fecha de fin</value>
   </data>
@@ -3420,6 +3432,9 @@
   </data>
   <data name="Every chart in {0}, the folders your peers build their PUMBILITY from, with the ones fewest of them keep first. These are likely to be the hardest charts to score in your level range. A folder counts when at least half your peers keep a chart from it." xml:space="preserve">
     <value>Cada chart de {0}, las carpetas de las que tus pares sacan su PUMBILITY, con los que menos de ellos guardan primero. Probablemente sean los charts más difíciles de puntuar de tu rango de niveles. Una carpeta cuenta cuando al menos la mitad de tus pares guarda un chart de ella.</value>
+  </data>
+  <data name="Every chart on {0}: {1} songs and {2} charts. Search by song, artist, step artist, level, BPM or skill." xml:space="preserve">
+    <value>Todos los charts de {0}: {1} canciones y {2} charts. Busca por canción, artista, step artist, nivel, BPM o skill.</value>
   </data>
   <data name="Every chart passed" xml:space="preserve">
     <value>Todos los charts pasados</value>
@@ -3850,6 +3865,9 @@
   <data name="Find a chart or player" xml:space="preserve">
     <value>Buscar un chart o jugador</value>
   </data>
+  <data name="Find a page, chart or player" xml:space="preserve">
+    <value>Busca página, chart o jugador</value>
+  </data>
   <data name="Find a player" xml:space="preserve">
     <value>Buscar jugador/a</value>
   </data>
@@ -3997,6 +4015,9 @@
   <data name="For competitors" xml:space="preserve">
     <value>Para competidores</value>
   </data>
+  <data name="For PUMBILITY, sessions and imports" xml:space="preserve">
+    <value>Para PUMBILITY, sesiones e importaciones</value>
+  </data>
   <data name="For re-importing older scores" xml:space="preserve">
     <value>Para reimportar puntuaciones antiguas</value>
   </data>
@@ -4023,6 +4044,9 @@
   </data>
   <data name="Forget here" xml:space="preserve">
     <value>Olvidar aquí</value>
+  </data>
+  <data name="Forget {0}" xml:space="preserve">
+    <value>Quitar {0} de recientes</value>
   </data>
   <data name="Formula reverse-engineered by MR_WEQ · letter-grade ranges pinned by daryen." xml:space="preserve">
     <value>Fórmula descifrada por MR_WEQ · rangos de letras fijados por daryen.</value>
@@ -4947,6 +4971,9 @@
   </data>
   <data name="in your communities" xml:space="preserve">
     <value>en tus comunidades</value>
+  </data>
+  <data name="In your community" xml:space="preserve">
+    <value>De tu comunidad</value>
   </data>
   <data name="In your Hardmode fifty" xml:space="preserve">
     <value>En tus cincuenta de Hardmode</value>
@@ -5959,6 +5986,9 @@
   <data name="Members of the communities you tick. Your country and World are communities too." xml:space="preserve">
     <value>Miembros de las comunidades que marques. Tu país y World también son comunidades.</value>
   </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Menú</value>
+  </data>
   <data name="Menu: Community" xml:space="preserve">
     <value>Ayuda y herramientas</value>
   </data>
@@ -6078,6 +6108,9 @@
   </data>
   <data name="Mix set to {0}" xml:space="preserve">
     <value>Versión cambiada a {0}</value>
+  </data>
+  <data name="Mix: {0}" xml:space="preserve">
+    <value>Versión: {0}</value>
   </data>
   <data name="mixed" xml:space="preserve">
     <value>mezclado</value>
@@ -7072,6 +7105,9 @@
   <data name="Nothing in your pool yet — every non-broken pass at level 10 or above takes a slot." xml:space="preserve">
     <value>Aún no hay nada en tu conjunto: todo pase sin romper de nivel 10 o superior ocupa una plaza.</value>
   </data>
+  <data name="Nothing is called “{0}” on {1}." xml:space="preserve">
+    <value>No hay nada llamado «{0}» en {1}.</value>
+  </data>
   <data name="Nothing is capped. Harder charts are faded, still tickable." xml:space="preserve">
     <value>Nada tiene tope. Los charts más duros se ven atenuados, pero se pueden marcar.</value>
   </data>
@@ -7665,6 +7701,9 @@
   </data>
   <data name="Page not found" xml:space="preserve">
     <value>Página no encontrada</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>Páginas</value>
   </data>
   <data name="Paragon" xml:space="preserve">
     <value>Paragon</value>
@@ -8349,6 +8388,9 @@
   </data>
   <data name="Players Like You" xml:space="preserve">
     <value>Jugadores como tú</value>
+  </data>
+  <data name="Players need a connection. Everything else here works without one." xml:space="preserve">
+    <value>Para buscar jugadores hace falta conexión. Lo demás funciona sin ella.</value>
   </data>
   <data name="players on the board" xml:space="preserve">
     <value>jugadores en el tablero</value>
@@ -9109,8 +9151,17 @@
   <data name="Recent failures" xml:space="preserve">
     <value>Fallos recientes</value>
   </data>
+  <data name="Recent folders" xml:space="preserve">
+    <value>Folders recientes</value>
+  </data>
   <data name="Recent imports" xml:space="preserve">
     <value>Importaciones recientes</value>
+  </data>
+  <data name="Recent pages" xml:space="preserve">
+    <value>Páginas recientes</value>
+  </data>
+  <data name="Recent pages: Clear" xml:space="preserve">
+    <value>Vaciar</value>
   </data>
   <data name="Reconnecting…" xml:space="preserve">
     <value>Reconectando…</value>
@@ -10198,6 +10249,9 @@
   <data name="Search words: your-page-in-numbers" xml:space="preserve">
     <value>mis estadísticas, horas jugadas, flechas, racha</value>
   </data>
+  <data name="Search: No {0}" xml:space="preserve">
+    <value>Sin {0}</value>
+  </data>
   <data name="Search: Undo" xml:space="preserve">
     <value>Deshacer una importación</value>
   </data>
@@ -10221,6 +10275,9 @@
   </data>
   <data name="Secret" xml:space="preserve">
     <value>Secreto</value>
+  </data>
+  <data name="See all {0}" xml:space="preserve">
+    <value>Ver los {0}</value>
   </data>
   <data name="see and manage what this channel is registered for" xml:space="preserve">
     <value>consulta y gestiona los registros de este canal</value>
@@ -10795,6 +10852,9 @@
   <data name="song length ÷ 2:00" xml:space="preserve">
     <value>duración de la canción ÷ 2:00</value>
   </data>
+  <data name="Song List and Charts — {0}" xml:space="preserve">
+    <value>Lista de canciones y charts — {0}</value>
+  </data>
   <data name="Song Name" xml:space="preserve">
     <value>Nombre de la canción</value>
   </data>
@@ -10950,6 +11010,9 @@
   </data>
   <data name="Start Date" xml:space="preserve">
     <value>Fecha de inicio</value>
+  </data>
+  <data name="Start here" xml:space="preserve">
+    <value>Empieza por aquí</value>
   </data>
   <data name="Started" xml:space="preserve">
     <value>Inicio</value>
@@ -11166,6 +11229,9 @@
   </data>
   <data name="Switch on a filter to narrow what this chart is compared against." xml:space="preserve">
     <value>Activa un filtro para acotar con qué se compara este chart.</value>
+  </data>
+  <data name="Switch to {0}" xml:space="preserve">
+    <value>Cambiar a {0}</value>
   </data>
   <data name="Table" xml:space="preserve">
     <value>Tabla</value>
@@ -12403,6 +12469,9 @@
   <data name="Try a level and a grade" xml:space="preserve">
     <value>Prueba un nivel y una nota</value>
   </data>
+  <data name="Try a song, a player, or a level like {0}" xml:space="preserve">
+    <value>Prueba con canciones, jugadores o un nivel como {0}</value>
+  </data>
   <data name="Try again" xml:space="preserve">
     <value>Reintentar</value>
   </data>
@@ -13179,6 +13248,9 @@
   </data>
   <data name="Where every song starts you." xml:space="preserve">
     <value>Donde te deja el inicio de cada canción.</value>
+  </data>
+  <data name="Where everyone who records their scores here stands, on every board." xml:space="preserve">
+    <value>El puesto de todos los que registran aquí sus scores, en cada leaderboard.</value>
   </data>
   <data name="Where it typically sits" xml:space="preserve">
     <value>Dónde suele quedar</value>

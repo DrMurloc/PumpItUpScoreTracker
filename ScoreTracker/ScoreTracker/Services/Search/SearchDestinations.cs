@@ -1,3 +1,5 @@
+using ScoreTracker.SharedKernel.Enums;
+
 namespace ScoreTracker.Web.Services.Search;
 
 public sealed record SearchDestinations(
@@ -29,6 +31,12 @@ public sealed record SearchFolders(
     IReadOnlyList<int> Levels,
     string Name,
     IReadOnlyList<string> Words,
-    SearchTexts English);
+    SearchTexts English)
+{
+    public static string LetterOf(ChartTypeCategory side)
+    {
+        return side.GetShortHand()[..1].ToLowerInvariant();
+    }
+}
 
 public sealed record SearchMix(string Id, string Name, IReadOnlyList<string> Words);

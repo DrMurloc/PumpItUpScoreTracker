@@ -1,34 +1,26 @@
 ---
 prefix: SEARCH
 ---
-# Site search - finding a chart or a player from the app bar
+# Site search - finding a page, a chart, a community or a player from any page
 
 ## Purpose
 
-Every page with the app bar carries one search box, "Find a chart or player". It finds the charts of the mix in view,
-the players on PIU Scores the viewer may see, and the board players of that mix on the official boards, and picking a
-row opens its page. Anonymous visitors and signed-in players search alike; what differs is which players they may see.
-This spec also owns how a chart-name search matches and orders, which every chart picker on the site uses as well.
-Which charts a mix holds (see CATALOG-004), who may see a player (see VISIBLE-002), which board players a search finds
-(see OPLAYER-004) and how a board tag is shown (see OPLAYER-002) are stated elsewhere, as are the sheet that holds the
-box on a phone (see NAV-015) and the 404 page's "Find a chart", which opens it (see PAGE-010).
+One box finds anything on the site: its pages, the folders of the tier lists, the songs and charts of the mix in view,
+communities and players. It stands in the app bar with the mix pill in it, and shows what it finds in the panel it
+shares with the menu (see NAV-025, NAV-026), and where the player was last before anything is typed (see RECENT-001).
+Everything but the players is answered in the browser, on the keystroke. Visitors and signed-in players search alike;
+what differs is which players they may see, and which of a page's rows say "Sign in". On a screen narrower than 960 px
+the bottom nav's search sheet (see NAV-015) has a search of its own, which finds charts and players alone, as
+SEARCH-002, SEARCH-003 and SEARCH-008 to SEARCH-011 say. This spec also owns how the chart pickers on the site match
+and order charts (see SEARCH-006). Which charts a mix holds (see CATALOG-004), who may see a player (see VISIBLE-002),
+which board players a search finds (see OPLAYER-004), what the menu holds (see NAV-023) and the 404 page's "Find a
+chart", which opens the search (see PAGE-010), are stated elsewhere.
 
 ## Requirements
 
-### Requirement: SEARCH-001 One search box on every page, in the app bar or a sheet
-Every page that carries the app bar (see NAV-001) MUST carry one search box with the placeholder "Find a chart or
-player": in the app bar on a screen 960 px wide or more, and in the search sheet the bottom nav's Search opens on a
-narrower one (see NAV-015). Both MUST be the same search, reading the mix in view (see CURMIX-007), and the box MUST
-be there only once the page's live connection is up (see PAGE-003).
-
-#### Scenario: searching on a phone
-- **GIVEN** a visitor on a 390 px wide phone is viewing Rise, and the page's live connection is up
-- **WHEN** they type "gar" in the search sheet's box
-- **THEN** the charts listed are Rise's
-
 ### Requirement: SEARCH-002 Three sections in a fixed order, each capped and labelled
-The list MUST show up to three sections in this order, each under its label, and a section with no rows MUST NOT show
-its label. A label row MUST NOT be selectable, by pointer or by the arrow keys.
+The search sheet MUST list up to three sections in this order, each under its label, and a section with no rows MUST
+NOT show its label. A label row MUST NOT be selectable, by pointer or by the arrow keys.
 
 | Section | Label | Rows at most | What it finds |
 |---|---|---|---|
@@ -43,8 +35,8 @@ its label. A label row MUST NOT be selectable, by pointer or by the arrow keys.
 - **AND** no `Board players` label is shown
 
 ### Requirement: SEARCH-003 A blank box lists charts only
-A box that is empty, or holds only spaces, MUST list the first 8 charts of the mix in view in the order SEARCH-005
-gives a blank term, and MUST NOT look up or list any player, site or board.
+A search sheet whose box is empty, or holds only spaces, MUST list the first 8 charts of the mix in view in the order
+SEARCH-005 gives a blank term, and MUST NOT look up or list any player, site or board.
 
 #### Scenario: opening the box before typing
 - **GIVEN** the mix in view is Phoenix 2
@@ -52,13 +44,14 @@ gives a blank term, and MUST NOT look up or list any player, site or board.
 - **THEN** the list shows the `Charts` section with the mix's first 8 charts by song name
 - **AND** no `Players` or `Board players` section is shown
 
-### Requirement: SEARCH-004 A chart matches on its song name and difficulty
-A chart MUST be searched by its display name, the song name, a space and the chart's difficulty as the site writes it
-(`Gargoyle D22`; on a legacy mix that names difficulty slots, the slot and level, such as `Hard 6`). A chart MUST match
-when its display name contains the term, letter case ignored, after the term's leading and trailing spaces are
-dropped. A term that ends in a space and a difficulty shorthand MUST be read as that difficulty, as the table says, and
-MUST then match only charts of that type and level whose display name contains the rest of the term. Two charts with
-the same display name on a mix, letter case ignored, MUST be listed once.
+### Requirement: SEARCH-004 A chart picker finds a chart by its song name and difficulty
+A chart picker (see SEARCH-006), and the search sheet, MUST search a chart by its display name, the song name, a space
+and the chart's difficulty as the site writes it (`Gargoyle D22`; on a legacy mix that names difficulty slots, the slot
+and level, such as `Hard 6`). A chart MUST match when its display name contains the term, letter case ignored, after
+the term's leading and trailing spaces are dropped. A term that ends in a space and a difficulty shorthand MUST be read
+as that difficulty, as the table says, and MUST then match only charts of that type and level whose display name
+contains the rest of the term. Two charts with the same display name on a mix, letter case ignored, MUST be listed
+once.
 
 | The term ends in | Read as |
 |---|---|
@@ -78,8 +71,8 @@ the same display name on a mix, letter case ignored, MUST be listed once.
 - **THEN** the charts listed are Gargoyle D22, Gargoyle - FULL SONG - D22, then Rock the house D22
 
 ### Requirement: SEARCH-005 An exact song name leads, then type, then level
-Matching charts MUST be ordered with the charts whose song name equals the term, letter case ignored, first, and the
-rest after them by song name; within either group, and between charts of the same song, by chart type in the order
+The charts SEARCH-004 finds MUST be ordered with those whose song name equals the term, letter case ignored, first, and
+the rest after them by song name; within either group, and between charts of the same song, by chart type in the order
 Single, Double, Single Performance, Double Performance, Co-Op, Half-Double, then by level, lowest first. A blank term
 MUST list the whole catalog of the mix by song name, then type, then level.
 
@@ -99,10 +92,10 @@ the Chart Randomizer's add-a-chart box and the maintainer's PIU Center alias pag
 - **THEN** the one suggestion is Gargoyle S19
 
 ### Requirement: SEARCH-007 A player matches on site name or game tag, best match first
-The `Players` section MUST search only the players the viewer may see (see VISIBLE-002), and MUST find a player whose
-site name or game tag contains the term, letter case ignored, after the term's leading and trailing spaces are
-dropped, with no minimum length: one character finds a player named with that character alone, an emoji included.
-Matches MUST be ordered by the rungs below, and alphabetically by site name within a rung.
+A search for site players MUST find only players the viewer may see (see VISIBLE-002), and MUST find a player whose
+site name or game tag contains the term, letter case ignored, after the term's leading and trailing spaces are dropped,
+with no minimum length: one character finds a player named with that character alone, an emoji included. Matches MUST
+be ordered by the rungs below, and alphabetically by site name within a rung.
 
 | Rung | The term is |
 |---|---|
@@ -115,17 +108,17 @@ Matches MUST be ordered by the rungs below, and alphabetically by site name with
 #### Scenario: a one-letter player
 - **GIVEN** public players named Andy, Ed, Dave, D and Bob
 - **WHEN** a visitor types "d"
-- **THEN** the `Players` section lists D, Dave, Andy, then Ed
+- **THEN** the players found are D, Dave, Andy, then Ed, in that order
 
 #### Scenario: a match on the game tag
 - **GIVEN** a public player named Zed whose game tag is ROXY#3, and a public player named Roxanne
 - **WHEN** a visitor types "roxy"
-- **THEN** the `Players` section lists Zed only
+- **THEN** the one player found is Zed
 
 ### Requirement: SEARCH-008 A player row shows who it is and how they relate to you
-A `Players` row MUST show the player's avatar and site name, their game tag beside it when the tag differs from the
-name (letter case ignored), and "You" when the row is the viewer. The row MUST carry the mark a site player's row
-carries (see VISIBLE-005).
+A `Players` row of the search sheet MUST show the player's avatar and site name, their game tag beside it when the tag
+differs from the name (letter case ignored), and "You" when the row is the viewer. The row MUST carry the mark a site
+player's row carries (see VISIBLE-005).
 
 #### Scenario: a game tag that is the name
 - **GIVEN** a public player named Roxy whose game tag is ROXY
@@ -148,7 +141,8 @@ to them keeps a row in each.
 - **AND** the row is marked as a member of a community the viewer shares
 
 ### Requirement: SEARCH-010 Picking a row opens its page
-Picking a row MUST open the row's page in a full page load, as the table says; picking a label row MUST do nothing.
+Picking a row of the search sheet MUST open the row's page in a full page load, as the table says; picking a label row
+MUST do nothing.
 
 | Row | Opens |
 |---|---|
@@ -162,9 +156,10 @@ Picking a row MUST open the row's page in a full page load, as the table says; p
 - **THEN** the page `/OfficialLeaderboards/Players?player=ROXY%234471` loads
 
 ### Requirement: SEARCH-011 The search runs once typing pauses
-A search MUST run once 250 ms pass with no new keystroke. One that runs while the charts of the mix in view are still
-loading MUST wait for them, and MUST NOT answer as if the mix had none. A player or board lookup abandoned because the
-next character arrived MUST end quietly, listing no players for its term, and MUST NOT surface as an error.
+The search sheet's search MUST run once 250 ms pass with no new keystroke. One that runs while the charts of the mix in
+view are still loading MUST wait for them, and MUST NOT answer as if the mix had none. A player or board lookup
+abandoned because the next character arrived MUST end quietly, listing no players for its term, and MUST NOT surface as
+an error.
 
 #### Scenario: typing on
 - **GIVEN** a player has typed "ro" and its player lookup is still running
@@ -191,3 +186,287 @@ limit.
 - **WHEN** a visitor who is not signed in opens a page and reads everything the search has loaded
 - **THEN** neither PlayerOne nor Example Crew is in it
 - **AND** asking the server for "PlayerOne" finds nobody
+
+### Requirement: SEARCH-013 One search box in the app bar
+Every page that carries the app bar (see NAV-001) MUST carry one search box in it from 960 px wide, reading "Find a
+page, chart or player" while it is empty, with the mix pill at its start (see CURMIX-001) and, while the panel is
+closed, the keys that open it, "Ctrl K", at its end. Once something is typed it MUST show an ✕, "Empty the box". It
+MUST search the mix in view (see CURMIX-007), and MUST answer before the page's live connection is up and while it is
+down (see PAGE-003).
+
+#### Scenario: typing on a page that has just opened
+- **GIVEN** a visitor on a desktop is viewing Rise, and the page's live connection is not up yet
+- **WHEN** they type "gar" in the search box
+- **THEN** the songs listed are Rise's
+
+### Requirement: SEARCH-014 An empty box offers pages to start with
+While the box is empty, or holds only spaces, the panel MUST show the recent pages and folders (see RECENT-001,
+RECENT-002). With fewer than two recent pages it MUST also list, under "Start here", the first six of the pages below
+that the mix in view has (see NAV-004), less one that is a recent page already, and then "Try a song, a player, or a
+level like D22", whose D22 is a button that types it. It MUST NOT list a chart or a player.
+
+| Viewer | The pages, in order |
+|---|---|
+| a signed-in player | the mix's importer (see NAV-024), PUMBILITY, Tier Lists, Weekly Charts, Titles, Communities, Charts |
+| a visitor who has not signed in | Tier Lists, Weekly Charts, Charts, the Official Rankings, PUMBILITY Calculator, the mix's importer |
+
+#### Scenario: a player on XX
+- **GIVEN** PlayerOne is signed in and viewing XX, and has opened no other page in this browser
+- **WHEN** they open the panel
+- **THEN** "Start here" lists Upload XX Scores, Tier Lists, Titles, Communities and Charts
+
+#### Scenario: two recent pages are enough
+- **GIVEN** PlayerOne's recent pages are Titles and Rivals
+- **WHEN** they open the panel on `/Charts`
+- **THEN** "Recent pages" lists both, and "Start here" is not shown
+
+### Requirement: SEARCH-015 The answer first, then sections in a fixed order
+What is typed MUST be answered with the rows of the table, in this order, a section without rows leaving out its
+heading. The answer MUST be the best match of all, as SEARCH-016 ranks them, when that is better than a match inside a
+word; between equals it MUST be the first of a tier list folder, a page of the menu or one that belongs to no other
+page, a song, a community, and any other page. Players come later than the rest (see SEARCH-022), so a player MUST be
+the answer only when there is no other and no mix to switch to. The answer MUST NOT be listed again below, and a page
+that is the answer MUST show its one line. A section whose best match is inside a word MUST hold two rows at most and
+stand after the others. Every row but the players' MUST follow each keystroke at once.
+
+| Order | Heading | Rows at most | What it holds |
+|---|---|---|---|
+| 1 | none | one for each | the mixes to switch to (see SEARCH-023) |
+| 2 | none | 1 | the answer |
+| 3 | none | 2; 3 when what is typed starts with a number or with "co" | tier list folders (see SEARCH-018) |
+| 4 | "Pages" | 3 | pages (see SEARCH-017) |
+| 5 | "Charts" | 4 | songs (see SEARCH-019) |
+| 6 | "Communities" | 2 | communities (see SEARCH-021) |
+| 7 | "Players" | 3 | site players and board players (see SEARCH-022) |
+
+#### Scenario: a page as the answer
+- **GIVEN** PlayerOne is signed in and viewing Phoenix 2
+- **WHEN** they type "pumb"
+- **THEN** the answer is PUMBILITY, with "What to play next to raise your PUMBILITY" under its name
+- **AND** "Pages" lists PUMBILITY Calculator, PUMBILITY Breakdown and PUMBILITY tier list
+
+#### Scenario: a player comes late
+- **GIVEN** a visitor is viewing Phoenix 2, which holds the song Twist of Fate (feat. Ruriling), and a public player is named TWISTR
+- **WHEN** they type "twis"
+- **THEN** the answer is Twist of Fate (feat. Ruriling) at once, and stays it when "Players" lists TWISTR
+
+#### Scenario: a match inside a word
+- **GIVEN** a visitor is viewing Phoenix 2, which holds the song Le Nozze di Figaro ~Celebrazione Remix~
+- **WHEN** they type "braz"
+- **THEN** the answer is the community Brazil
+- **AND** "Charts", after it, lists Le Nozze di Figaro ~Celebrazione Remix~
+
+### Requirement: SEARCH-016 How what is typed matches a name
+A name MUST match what is typed by the first line of the table that fits, a lower line being a worse match. Capitals,
+accents, spaces and signs MUST NOT count, hiragana and katakana MUST find each other, and a Korean syllable typed
+halfway MUST find the whole one. In every language a page's English name MUST match as well as the one the page shows.
+
+| Line | What is typed is |
+|---|---|
+| 1 | the whole name |
+| 2 | the start of the name |
+| 3 | the start of a later word in it |
+| 4 | several words, each the start of a word in the name, in any order |
+| 5 | inside a word, three letters or more, or two in Japanese |
+
+#### Scenario: typing the way people do
+- **GIVEN** a visitor is viewing Phoenix 2, with the page in the language the example names
+- **WHEN** they type what the example gives
+- **THEN** the answer is the one beside it
+
+| Typed | Page's language | The answer |
+|---|---|---|
+| full gargoyle | English | Gargoyle - FULL SONG - |
+| allegro piu | English | Allegro Più Mosso |
+| 가고ㅇ | English | Gargoyle, whose Korean name is 가고일 |
+| らいふ | 日本語 | Lifebar Calculator, called ライフバー計算 there |
+| tier list | Português | Tier Lists, called Faixas de dificuldade there |
+
+### Requirement: SEARCH-017 The search finds every page, and what is inside one
+The search MUST find the pages of the menu (see NAV-023), the other pages a player can open, and the parts of a page
+worth going to on their own, such as Planner under March of Murlocs or Sign-In Methods under Account, each only on the
+mixes that have it. A page MUST be found as the table says; between equals the menu's pages MUST come first, then those
+that belong to no other page. A row MUST say where its page lives: the page it belongs to, or else its group in the
+menu, "PIU Scores" or "Official" for the leaderboards; and a row found by a search word MUST show that word beside the
+name. A page that needs an account MUST be found for a visitor too, with "Sign in" in that spot.
+
+| What is typed | Counts as (see SEARCH-016) |
+|---|---|
+| its name | the line it matches on |
+| the name of the page it belongs to, then its own, such as "tier lists pg" | line 4 |
+| one of its search words, such as "upload" for Import Scores | line 2 |
+| the start of a search word, three letters or more | line 3 |
+| several words that each start a word of its name, its one line or its search words, such as "sss calc" for Phoenix Score Calculator | line 4 |
+
+#### Scenario: two pages called Rankings
+- **GIVEN** a visitor is viewing Phoenix 2
+- **WHEN** they type "rankings"
+- **THEN** the answer is the Rankings that says "PIU Scores", and the first row under "Pages" is the one that says "Official"
+
+#### Scenario: a visitor looks for the importer
+- **GIVEN** a visitor who has not signed in is viewing Phoenix
+- **WHEN** they type "import"
+- **THEN** the answer is Import Scores, with "Sign in" at its end
+
+### Requirement: SEARCH-018 A level or a folder's name finds the tier list folder
+A tier list folder of the mix in view (see CATALOG-008) MUST be found by what the table says, and its row MUST show the
+folder's difficulty ball, its name, such as "Doubles 22" or "CO-OP 3", and "Tier List"; a mix's own name for a side,
+such as Rise's H. DOUBLE, MUST be used there. Between equals the folder nearest the player's own level MUST come first,
+or the lowest for a viewer without one (see SEARCH-019). On a mix with legacy scoring, whose tier lists read no address
+(see TIERS-021), folders MUST NOT be found.
+
+| Typed | Finds |
+|---|---|
+| `d22`, with or without "tier", "tiers" or "tier list" before it, or "tier" or "tier list" after it | Doubles 22 |
+| `doubles 22`, `double 22`, or what the page's language calls the two sides | Doubles 22 |
+| the start of either, such as `d2` | the folders it starts |
+| a number alone, such as `22` | Singles 22, then Doubles 22 |
+| `co-op 3`, `coop 3`, `c3` | CO-OP 3 |
+| `co-op`, `coop` | every CO-OP folder, the fewest players first |
+
+#### Scenario: a level alone
+- **GIVEN** a visitor is viewing Phoenix 2
+- **WHEN** they type "d22"
+- **THEN** the answer is Doubles 22, marked "Tier List"
+
+### Requirement: SEARCH-019 A song is one row, with its difficulties
+A song of the mix in view MUST be found by its name or its Korean name, in every language, and MUST be one row: its
+jacket, its name, and a difficulty ball for each of its charts, each ball a link to its chart. The Korean name MUST
+stand beside the name on a page in 한국어, and wherever Korean is typed. Songs on the same line of SEARCH-016 MUST be
+ordered shortest name first, then by name. When a song has more than four charts, its row MUST hold the three nearest
+the level typed, or else the player's own level, and "+{n}" for the others, a co-op chart counting as one level away.
+The player's own level is their Singles or Doubles competitive level on the mix (see RATING-008), as a whole number; a
+viewer without one MUST get the lowest charts. When more than five songs match, and `/Charts` finds each of them for
+what was typed, "See all {n}" beside "Charts" MUST open `/Charts` searching for it (see CHARTS-002).
+
+#### Scenario: a song with eight charts
+- **GIVEN** PlayerOne's singles level is 22 and their doubles level 23, and Gargoyle holds S4, S7, S11, S18, S22, D14, D20 and D23 on Phoenix 2
+- **WHEN** they type "gargoyle" with Phoenix 2 in view
+- **THEN** the answer is Gargoyle, with S22, D20, D23 and "+5"
+- **AND** "Charts" lists Gargoyle - FULL SONG -
+
+### Requirement: SEARCH-020 A song with a level is that chart
+When what is typed ends in a level - S, D or C and a number, with or without a space between them, in either case -
+songs MUST be found as the table says.
+
+| Typed | Under "Charts", or as the answer |
+|---|---|
+| a song and a level | the songs of that name that have the chart, its ball marked, then those that don't, each saying "No {level}" |
+| a level alone | after its folder (see SEARCH-018), songs that have a chart of that level, its ball marked, and "See all {n}", which opens `/Charts` on that type and level |
+
+#### Scenario: only the short cut has it
+- **GIVEN** a visitor is viewing Phoenix 2, where PARADOXX - SHORT CUT - holds an S24 and Paradoxx none
+- **WHEN** they type "paradoxx s24"
+- **THEN** the answer is PARADOXX - SHORT CUT -, its S24 marked
+- **AND** "Charts" lists Paradoxx, saying "No S24"
+
+### Requirement: SEARCH-021 A community is found by its name
+The communities everyone may read, those of the countries among them, and for a signed-in player the Private ones they
+belong to MUST be found by name, on lines 1 to 4 of SEARCH-016, the player's own first between equals; a Private
+community MUST NOT be found by anybody else (see CMTY-006). A country MUST also be found by its name in the page's
+language and by a short name people use, such as "usa". A row MUST show the community's name and "Leaderboard". World
+MUST be found once, as a page that opens its board (see CBOARD-001), and not a second time under "Communities".
+
+#### Scenario: Brazil on a Portuguese page
+- **GIVEN** a visitor's page is in Português
+- **WHEN** they type "brasil"
+- **THEN** the answer is the community Brazil
+
+#### Scenario: somebody else's Private community
+- **GIVEN** Example Crew is Private, and PlayerSeven does not belong to it
+- **WHEN** they type "example crew"
+- **THEN** no community is listed
+
+### Requirement: SEARCH-022 Site players and board players share one section
+"Players" MUST list the site players the viewer may see, matched and ordered as SEARCH-007 says, and after them the
+board players of the mix in view who are none of them (see OPLAYER-004). A row MUST show the player's avatar, their
+name, over their country's flag when they have one, and the `#` and digits of their tag. A board tag linked to a listed
+player MUST share that player's row; one linked to a player the viewer may not see MUST stand as any other tag, saying
+nothing of the link. For a signed-in viewer a row MUST carry in words the first that fits of "You", "Rival" and "In
+your community", on the bases of VISIBLE-005. Players MUST be looked up once 250 ms pass with no new keystroke, a
+placeholder row standing there until they come, and a lookup the next letter overtakes MUST end without a word. When
+the server cannot be reached the section MUST read "Players need a connection. Everything else here works without one."
+
+#### Scenario: a rival with a linked tag
+- **GIVEN** PlayerNine holds the public player Roxy as a rival, and Roxy is linked to the board tag ROXY#4471
+- **WHEN** PlayerNine types "roxy" with Phoenix 2 in view
+- **THEN** one row reads Roxy, with #4471 and "Rival"
+
+#### Scenario: the network is gone
+- **GIVEN** a visitor has `/Charts` open on a laptop that has just lost its network
+- **WHEN** they type "gargoyle"
+- **THEN** Gargoyle is listed
+- **AND** "Players" reads "Players need a connection. Everything else here works without one."
+
+### Requirement: SEARCH-023 Switching the mix is offered, and never what Enter does by itself
+Typing the name of another of the five mixes the mix pill leads with (see CURMIX-002), or its start, or one of its
+short names, MUST offer "Switch to {mix}" with the mix's logo above everything else. Such a row MUST NOT be marked by
+itself: the row below it MUST be, and with no row below it Enter MUST do nothing. Taking it MUST do what picking the
+mix from the pill does (see CURMIX-003).
+
+| Mix | Its short names, besides what the page's language calls it |
+|---|---|
+| Phoenix 2 | `p2`, `px2` |
+| Phoenix | `p1`, `phoenix 1` |
+| XX | `20th` |
+| Rise Arcade | `arcade` |
+
+#### Scenario: Enter on a mix's name
+- **GIVEN** a visitor viewing Phoenix 2 has typed "phoenix"
+- **WHEN** they press Enter
+- **THEN** the answer below "Switch to Phoenix", Phoenix Score Calculator, opens
+- **AND** Phoenix 2 is still the mix in view
+
+### Requirement: SEARCH-024 Nothing by that name gets the closest ones
+When nothing matches what is typed, and the server has found no player or could not be asked, the panel MUST say
+"Nothing is called “{typed}” on {mix}." and then, after "Closest:", list at most three pages and three songs whose
+name, the start of it, or a page's search word is spelled nearly like it: one letter off for four to six letters, two
+for seven or more, two swapped letters counting as one; the nearest first, and the menu's pages first between equals.
+With none that near it MUST list, under "Start here", the first four pages of SEARCH-014.
+
+#### Scenario: a misspelled song
+- **GIVEN** a visitor is viewing Phoenix 2
+- **WHEN** they type "gargoil"
+- **THEN** the panel says "Nothing is called “gargoil” on Phoenix 2. Closest:"
+- **AND** "Charts" lists Gargoyle, then Gargoyle - FULL SONG -
+
+### Requirement: SEARCH-025 The keyboard moves one mark and takes one row
+One row MUST be marked from the start: the answer, which says "Enter" at its end unless it is a song, or else the first
+row that is no mix (see SEARCH-023). The keys MUST do what the table says while the cursor is in the box, the pointer
+over a row MUST mark it, and a key a Korean or Japanese keyboard is still using to put a letter together MUST NOT move
+or take a row. A screen reader MUST be told how many rows there are and which one is marked, and Tab MUST go from the
+box to the rows and then to the menu.
+
+| Key | Does |
+|---|---|
+| Down, Up | marks the next or the row before, going round at the ends |
+| Right, Left | on a song's row and on the recent folders, marks the next ball or the one before, going round; Right first runs to the end of what is typed |
+| Enter | takes the marked row, or the marked ball |
+| Delete | takes a recent page out, as RECENT-009 says |
+| Escape | as NAV-025 says |
+
+#### Scenario: one chart of a song
+- **GIVEN** PlayerOne has typed "gargoyle", and the answer shows S22, D20 and D23 with none marked
+- **WHEN** they press Right twice, then Enter
+- **THEN** Gargoyle D20's page opens
+
+### Requirement: SEARCH-026 Taking a row opens its page
+Taking a row MUST open what the table says, in a full page load (see PAGE-004); every row MUST also be a link, so a
+browser's own way to open a new tab works on it.
+
+| Row | Opens |
+|---|---|
+| a page | its address, as the menu does (see NAV-010) |
+| a page that says "Sign in" | `/Login`, which leads on to that page (see SIGNIN-008) |
+| a tier list folder | `/TierLists/{Single, Double or CoOp}/{level}` |
+| the recent folders | the folder whose ball is marked, or the first |
+| a song | the chart whose ball is marked, or the first ball shown, at its address on the mix in view (see CPAGE-001) |
+| a ball | that chart |
+| a community | its leaderboard, `/Community/Leaderboard?CommunityName={name}` |
+| a site player | `/Player/{id}` |
+| a board player | `/OfficialLeaderboards/Players?player={tag}`, the tag URL-escaped (`ROXY%234471`) |
+
+#### Scenario: taking a board player
+- **GIVEN** a search lists the board tag ROXY#4471, which is linked to no account
+- **WHEN** the visitor takes the row
+- **THEN** `/OfficialLeaderboards/Players?player=ROXY%234471` loads

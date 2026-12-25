@@ -56,6 +56,7 @@ public sealed class ChartsExportDialogTests : ComponentTestBase
         {
             var download = cut.FindAll("a").Single(a => a.TextContent.Contains("Download CSV"));
             var href = download.GetAttribute("href")!;
+            Assert.True(download.HasAttribute("download"));
             Assert.Contains("/Charts/Export.csv", href);
             Assert.Contains("LevelMin=19", href);
             Assert.Contains("Type=Double", href);

@@ -13,7 +13,7 @@ namespace ScoreTracker.Tests.E2E.Storybook;
 internal static class MudBlazorBeside
 {
     private const string Stylesheet = """<link rel="stylesheet" data-beside href="/_content/MudBlazor/MudBlazor.min.css">""";
-    private const string BodyOfTheSite = """
+    public const string BodyOfTheSite = """
                                          <style>body {
                                            font: var(--mud-typography-default-weight) var(--mud-typography-default-size)/var(--mud-typography-default-lineheight) var(--mud-typography-default-family) !important;
                                            letter-spacing: var(--mud-typography-default-letterspacing) !important;

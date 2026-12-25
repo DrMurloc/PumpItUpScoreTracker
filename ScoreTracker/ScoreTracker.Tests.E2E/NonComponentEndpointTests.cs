@@ -43,6 +43,21 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
         Assert.DoesNotContain("shell-appbar", body);
     }
 
+    [Theory]
+    [InlineData("/Charts", new[] { "ChartMix", "ChartScoringLevel" })]
+    [InlineData("/Charts?LevelMin=20", new[] { "ChartMix" })]
+    [Trait("Verifies", "CHARTS-025")]
+    public async Task TheChartListsFirstResponseReadsChartsAndTheirOrderAndNoScoresOrSkillNumbers(string address,
+        string[] reads)
+    {
+        var statements = await _fixture.Statements.During(async () =>
+            Assert.Contains("Song List and Charts", await _client.GetStringAsync(address)));
+
+        var heavy = new[] { "PhoenixRecord", "XXBestAttempt", "ChartSkillMetric", "TierListEntry" };
+        Assert.DoesNotContain(statements, s => heavy.Any(table => s.Contains($"[{table}]")));
+        Assert.All(reads, table => Assert.Single(statements, s => s.Contains($"FROM [scores].[{table}]")));
+    }
+
     [Fact]
     [Trait("Verifies", "APICONV-012")]
     public async Task SwaggerStillServes()

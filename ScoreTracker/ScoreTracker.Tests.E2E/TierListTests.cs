@@ -224,6 +224,7 @@ public sealed class TierListTests : IAsyncLifetime
             const shows = s => [...document.querySelectorAll(s)].some(e => e.getClientRects().length);
             if (document.querySelector('.tier-plain, .tier-page')) {
                 const now = [shows('.tier-plain') && 'plain', shows('.patience-card') && 'waiting',
+                    shows('.tier-plain') && shows('.tier-toolbar, .tier-content-bar') && 'controls',
                     shows('.tier-page .tier-section') && 'list'].filter(Boolean).join('+') || 'nothing';
                 if (window.seen.at(-1) !== now) window.seen.push(now);
             }
@@ -316,10 +317,42 @@ public sealed class TierListTests : IAsyncLifetime
         await Expect(Toolbar()).ToBeHiddenAsync();
         Assert.Equal(before, (await row.BoundingBoxAsync())!.Y, 1.0);
 
+        await _page.EvaluateAsync("window.scrollTo(0, document.documentElement.scrollHeight)");
+        await Expect(_page.Locator(".tier-plain-next")).ToBeInViewportAsync(
+            new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
+        await Expect(_page.Locator(".tier-plain[data-reading]")).ToBeVisibleAsync();
+        await Expect(Toolbar()).ToBeHiddenAsync();
+
         await _page.EvaluateAsync("window.scrollTo(0, 0)");
 
         await Expect(Toolbar()).ToBeVisibleAsync();
         await Expect(_page.Locator(".tier-plain")).ToBeHiddenAsync();
+
+        await _page.EvaluateAsync("window.scrollTo(0, 150)");
+        await _page.ReloadAsync();
+
+        await Expect(Toolbar()).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
+        Assert.Equal(0, await _page.EvaluateAsync<int>("Math.round(window.scrollY)"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-028")]
+    [Trait("Verifies", "TIERS-001")]
+    public async Task WithoutAFolderInTheAddressAVisitorGetsEveryFolderAndThenTheirLastOne()
+    {
+        await _page.GotoAsync("/TierLists/Single/18");
+        await Expect(SectionNamed("Medium"))
+            .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
+        await _page.AddInitScriptAsync(WhatShows);
+
+        var first = await (await _page.GotoAsync("/TierLists"))!.TextAsync();
+        await _page.WaitForFunctionAsync("window.seen.at(-1) === 'list'", null,
+            new PageWaitForFunctionOptions { Timeout = 60_000 });
+
+        Assert.Contains("href=\"/TierLists/Single/18\"", first);
+        Assert.Contains("href=\"/TierLists/Double/20\"", first);
+        Assert.Equal(new[] { "plain", "list" }, await _page.EvaluateAsync<string[]>("window.seen"));
+        await Expect(Toolbar().Locator(".folder-picker-anchor")).ToHaveTextAsync("S18");
     }
 
     [Theory]

@@ -19,6 +19,8 @@ public sealed class ShellModelFactory
 
     private const string GameTagKey = "GameTag";
     private const string ProfileImageKey = "ProfileImage";
+    private const string FolderTypeKey = "TierLists__ChartType";
+    private const string FolderLevelKey = "TierLists__Level";
 
     public const string DefaultAvatar =
         "https://piuimages.arroweclip.se/avatars/4f617606e7751b2dc2559d80f09c40bf.png";
@@ -71,7 +73,18 @@ public sealed class ShellModelFactory
             loggedIn && await HasRecap(userId!.Value, cancellationToken),
             await GetHighlightedEvents(cancellationToken),
             http.Request.Path.HasValue ? http.Request.Path.Value! : "/",
-            $"{(http.Request.Path.HasValue ? http.Request.Path.ToUriComponent() : "/")}{http.Request.QueryString}");
+            $"{(http.Request.Path.HasValue ? http.Request.Path.ToUriComponent() : "/")}{http.Request.QueryString}")
+        {
+            LastFolder = LastFolder(settings)
+        };
+    }
+
+    private static string? LastFolder(IDictionary<string, string> settings)
+    {
+        return Setting(settings, FolderTypeKey) is { Length: > 0 } type &&
+               Setting(settings, FolderLevelKey) is { Length: > 0 } level
+            ? $"{type}/{level}"
+            : null;
     }
 
     private static string? Setting(IDictionary<string, string> settings, string key) =>

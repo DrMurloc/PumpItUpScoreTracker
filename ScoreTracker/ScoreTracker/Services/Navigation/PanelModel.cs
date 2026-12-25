@@ -1,0 +1,37 @@
+using ScoreTracker.Web.Services.Search;
+
+namespace ScoreTracker.Web.Services.Navigation;
+
+public sealed record PanelModel(
+    ShellViewModel Shell,
+    string PlayerName,
+    string ImportAddress,
+    ILookup<DestinationGroup, PanelEntry> Menu,
+    IReadOnlyList<SearchPage> Start,
+    PanelFacts Facts)
+{
+    public string? Here { get; init; }
+}
+
+public sealed record PanelEntry(string Id, string Name, string To, string Icon)
+{
+    public DestinationSection? Section { get; init; }
+
+    public bool IsHere { get; init; }
+
+    public bool IsSetIn { get; init; }
+
+    public string? Note { get; init; }
+}
+
+public sealed record PanelFacts(
+    Guid? Viewer,
+    bool HasFolders,
+    string Songs,
+    string Destinations,
+    string People,
+    IReadOnlyDictionary<string, string> Holes,
+    IReadOnlyList<string> LeftOut,
+    IReadOnlyList<string> OwnCommunities,
+    IReadOnlyDictionary<string, int> Levels,
+    IReadOnlyList<SearchPage> Tournaments);

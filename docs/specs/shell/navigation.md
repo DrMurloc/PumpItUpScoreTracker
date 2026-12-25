@@ -3,18 +3,18 @@ prefix: NAV
 claims:
   routes: [/Admin]
 ---
-# Navigation - the app bar, the menus, the bottom nav and the admin home
+# Navigation - the app bar, the menu, the bottom nav and the admin home
 
 ## Purpose
 
-Every page carries the same chrome: an app bar across the top with the PIU SCORES wordmark, the menus, the search
-box, the mix pill and the avatar menu or a sign-in link, and, at phone and tablet widths, a bottom nav with a More
-sheet holding everything the bottom nav has no room for. What the menus offer depends on who is looking - a visitor
-who has not signed in, a signed-in player, the maintainer - and on the mix in view: a link is left out only when the
-thing it points at does not exist for that mix. This spec states what each viewer is offered and how the menus,
-sheets and bottom nav behave. The search box (see SEARCH-001), the mix pill and the mix a page shows (see CURMIX-001,
-CURMIX-007), the import pulse on the avatar, and each destination page have specs of their own. The Community menu
-links the site's Discord server; Discord's behavior is not described here.
+Every page carries the same chrome: an app bar across the top with Menu, the PIU SCORES wordmark, the search box with
+the mix pill in it, and the avatar menu or "Sign in"; and, at phone and tablet widths, a bottom nav with a More sheet
+holding everything the bottom nav has no room for. Menu and the search box open one panel under the bar, with the
+search at its left and every page at its right. What the menu offers depends on who is looking - a visitor who has not
+signed in, a signed-in player, the maintainer - and on the mix in view. This spec states what each viewer is offered
+and how the panel, the sheets and the bottom nav behave. What the search finds (see SEARCH-015), the mix pill and the
+mix a page shows (see CURMIX-001, CURMIX-007), the import pulse on the avatar, and each destination page have specs of
+their own. The menu links the site's Discord server; Discord's behavior is not described here.
 
 The maintainer also has the admin home, `/Admin`: links to every admin page and the actions the maintainer starts
 by hand. This spec states who may open an admin page, indexes each action by its button text to the feature whose
@@ -23,129 +23,55 @@ stated by the recurring jobs spec (see JOBS-003, JOBS-007).
 
 ## Requirements
 
-### Requirement: NAV-001 Desktop widths get the menus, narrower widths the bottom nav
-Every page except the Welcome page (`/Welcome`, also served at `/Login`), a recap (see DECK-016), `/Privacy`, the
-error page and the storybook (see STORY-004) MUST carry the app bar, holding in order the PIU SCORES wordmark linking
-to `/`, the menus, the search box, the mix pill, and the avatar menu for a signed-in player or a sign-in link for a
-visitor, with the menus and the search box shown only at the widths the table gives. Below 960 pixels wide the page
-MUST carry the bottom nav, its More sheet and its search sheet in their place. The pages without the app bar carry no
-bottom nav either.
+### Requirement: NAV-001 Desktop widths get Menu and the search, narrower widths the bottom nav
+Every page except the Welcome page (`/Welcome`, also served at `/Login`), a recap (see DECK-016), `/Privacy`, the error
+page and the storybook (see STORY-004) MUST carry the app bar, holding what the table gives for the width, in order.
+Below 960 pixels wide the page MUST carry the bottom nav, its More sheet and its search sheet too. The pages without
+the app bar carry no bottom nav either.
 
-| Viewport width | Menus and search box in the app bar | Bottom nav, More sheet and search sheet |
+| Viewport width | The app bar | At the foot of the screen |
 |---|---|---|
-| 960 pixels and up | shown | not shown |
-| below 960 pixels | not shown | shown |
+| 960 pixels and up | Menu, the PIU SCORES wordmark linking to `/`, the search box with the mix pill in it (see SEARCH-013), and the avatar or "Sign in" (see NAV-009) | nothing |
+| below 960 pixels | the wordmark, the mix pill, and the avatar or the sign-in link | the bottom nav |
 
 #### Scenario: a phone
 - **GIVEN** a visitor's browser is 390 pixels wide
 - **WHEN** they open `/Charts`
-- **THEN** the app bar shows the wordmark, the mix pill and the sign-in link, but no menus and no search box
+- **THEN** the app bar shows the wordmark, the mix pill and the sign-in link, but no Menu and no search box
 - **AND** the bottom nav is at the foot of the screen
 
-### Requirement: NAV-002 The menus and what each viewer is offered
-The app bar's menus MUST hold the entries below, in this order, each shown to the viewers and on the mixes the table
-names; a menu entry MUST link to its page, and a page's own spec says who may use it once there. A visitor who has not
-signed in MUST be offered every entry shown to everyone - every entry but Home, Import Scores, PUMBILITY, My Recap and
-My Sessions. The Leaderboards menu MUST hold two parts, headed "PIU Scores" and "Official", the second only on a mix
-with official boards. Every menu MUST always be shown, even when the viewer and the mix leave one of them with no
-entries.
-
-| Menu | Entry | Goes to | Shown to | On the mix in view |
-|---|---|---|---|---|
-| Play | Home | `/` | signed-in players | every mix |
-| Play | Tier Lists | `/TierLists` | everyone | every mix, below 1280 pixels wide (see NAV-003) |
-| Play | Charts | `/Charts` | everyone | every mix |
-| Play | Import Scores | the mix's importer (see NAV-005) | signed-in players | every mix |
-| (top level) | Tier Lists | `/TierLists` | everyone | every mix, from 1280 pixels wide (see NAV-003) |
-| My Progress | PUMBILITY | `/Pumbility` | signed-in players | a mix with PUMBILITY |
-| My Progress | My Recap | `/Player/{their id}/PhoenixRecap` | signed-in players with a recap (see NAV-007) | Phoenix |
-| My Progress | My Sessions | `/Player/{their id}/Sessions` | signed-in players | every mix |
-| My Progress | Titles | `/Titles` | everyone | a mix with a title ladder |
-| Compete | Rivals | `/Rivals` | everyone | every mix |
-| Compete | Weekly Charts | `/WeeklyCharts` | everyone | a mix with a weekly board |
-| Compete | Chart Randomizer | `/ChartRandomizer` | everyone | every mix |
-| Compete | March of Murlocs | `/MarchOfMurlocs` | everyone | a mix with March of Murlocs |
-| Compete | each highlighted tournament (see NAV-006) | that tournament's page | everyone | every mix |
-| Leaderboards, PIU Scores | Overview | `/Leaderboards` | everyone | every mix |
-| Leaderboards, PIU Scores | Weekly & Daily | `/Leaderboards/Challenges` | everyone | a mix with a weekly board |
-| Leaderboards, PIU Scores | By the Numbers | `/Leaderboards/Numbers` | everyone | a mix with PUMBILITY |
-| Leaderboards, Official | This Week | `/OfficialLeaderboards` | everyone | a mix with official boards |
-| Leaderboards, Official | Rankings | `/OfficialLeaderboards/Rankings` | everyone | a mix with official boards |
-| Leaderboards, Official | Players | `/OfficialLeaderboards/Players` | everyone | a mix with official boards |
-| Leaderboards, Official | Popularity | `/OfficialLeaderboards/Popularity` | everyone | a mix with official boards |
-| Leaderboards, Official | What It Takes | `/OfficialLeaderboards/WhatItTakes` | everyone | a mix with official boards |
-| Community | Communities | `/Communities` | everyone | every mix |
-| Community | Community Tools | `/CommunityTools` | everyone | every mix |
-| Community | Discord | the site's Discord server, in a new tab | everyone | every mix |
-| Tools | Phoenix Score Calculator | `/PhoenixCalculator` | everyone | a mix with the Phoenix calculators |
-| Tools | PUMBILITY Calculator | `/PumbilityCalculator` | everyone | a mix with the Phoenix calculators |
-| Tools | Lifebar Calculator | `/LifeCalculator` | everyone | every mix |
-| Tools | Mix Changes | `/MixChanges` | everyone | every mix |
-| Tools | About | `/About` | everyone | every mix |
-
-#### Scenario: a visitor on Phoenix 2
-- **GIVEN** a visitor who has not signed in is viewing Phoenix 2
-- **WHEN** they open the My Progress menu
-- **THEN** it holds Titles only
-
-#### Scenario: a signed-in player on Phoenix 2
-- **GIVEN** PlayerOne is signed in and viewing Phoenix 2
-- **WHEN** they open the My Progress menu
-- **THEN** it holds PUMBILITY, My Sessions and Titles
-
-### Requirement: NAV-003 Tier Lists moves into Play below 1280 pixels
-At 1280 pixels wide and up Tier Lists MUST be its own link in the app bar, between the Play and My Progress menus, and
-MUST NOT appear in Play; below 1280 pixels it MUST appear as Play's second entry instead, and the app bar MUST NOT
-show it on its own.
-
-#### Scenario: a tablet in landscape
-- **GIVEN** a visitor's browser is 1180 pixels wide
-- **WHEN** they open the Play menu
-- **THEN** it holds Tier Lists and Charts
-- **AND** the app bar shows no Tier Lists link of its own
-
 ### Requirement: NAV-004 What each mix offers
-A menu entry tied to a feature MUST be offered only on the mixes (see CATALOG-001) that have that feature, as the
-table says, Titles on the mixes with titles (see TITLE-001), and every other entry MUST be offered on every mix.
-Leaving an entry out MUST NOT stop its page from opening by address: which mix such a page then shows, and what it
-says for a mix that cannot answer it, is stated by the current mix spec (see CURMIX-007, CURMIX-008). The same table
-MUST hold for the More sheet and the bottom nav (see NAV-011, NAV-013).
+A menu entry tied to a feature MUST be offered only on the mixes (see CATALOG-001) that have that feature, as the table
+says, Titles on the mixes with titles (see TITLE-001), and every other entry MUST be offered on every mix. Leaving an
+entry out MUST NOT stop its page from opening by address: which mix such a page then shows, and what it says for a mix
+that cannot answer it, is stated by the current mix spec (see CURMIX-007, CURMIX-008). The same table MUST hold for the
+More sheet, the bottom nav (see NAV-011, NAV-013) and the pages the search finds (see SEARCH-017).
 
-| Mix in view | PUMBILITY | My Recap | Titles | Weekly Charts | March of Murlocs | Leaderboards, Official | Phoenix Score Calculator, PUMBILITY Calculator | Import Scores goes to |
-|---|---|---|---|---|---|---|---|---|
-| Phoenix | yes | yes | yes | yes | yes | yes | yes | `/UploadPhoenixScores` |
-| Phoenix 2 | yes | no | yes | yes | yes | yes | yes | `/UploadPhoenixScores` |
-| Rise, Rise Arcade | yes | no | yes | yes | no | no | no | `/UploadPhoenixScores` |
-| XX | no | no | yes | no | no | no | no | `/UploadXXScores` |
-| Prime 2 and every other older mix | no | no | no | no | no | no | no | `/UploadXXScores` |
+| Mix in view | PUMBILITY, PUMBILITY Breakdown, Weekly Charts, Overview, Weekly & Daily, By the Numbers | Titles | My Recap | Popularity, March of Murlocs, the Official part of Leaderboards, Phoenix Score Calculator, PUMBILITY Calculator |
+|---|---|---|---|---|
+| Phoenix | yes | yes | yes | yes |
+| Phoenix 2 | yes | yes | no | yes |
+| Rise, Rise Arcade | yes | yes | no | no |
+| XX | no | yes | no | no |
+| Prime 2 and every other older mix | no | no | no | no |
 
 #### Scenario: a player on Rise
 - **GIVEN** PlayerTwo is signed in and viewing Rise
-- **WHEN** they look over the menus
-- **THEN** PUMBILITY, My Sessions, Titles, Weekly Charts and the PIU Scores part of Leaderboards are offered
-- **AND** March of Murlocs, the Official part of Leaderboards and the two Phoenix calculators are not
+- **WHEN** they open the menu
+- **THEN** it offers PUMBILITY, My Sessions, Titles, Weekly Charts and the PIU Scores part of Leaderboards
+- **AND** it offers no Popularity, March of Murlocs, Official part of Leaderboards or Phoenix calculator
 
 #### Scenario: a player on Prime 2
 - **GIVEN** PlayerThree is signed in and viewing Prime 2
-- **WHEN** they open the Play menu
-- **THEN** Import Scores goes to `/UploadXXScores`
-
-### Requirement: NAV-005 Import Scores in the menus goes to the mix's importer, in the avatar menu always to the Phoenix one
-Import Scores in the Play menu and in the More sheet MUST go to `/UploadXXScores` on a mix that keeps letter-grade
-scores (see CATALOG-002) and to `/UploadPhoenixScores` on every other mix, and Import Scores in the avatar menu MUST
-go to `/UploadPhoenixScores` on every mix. What `/UploadPhoenixScores` shows on a mix that keeps letter-grade scores
-is stated by the current mix spec (see CURMIX-009).
-
-#### Scenario: the avatar menu on XX
-- **GIVEN** PlayerThree is signed in and viewing XX
-- **WHEN** they choose Import Scores in the avatar menu
-- **THEN** `/UploadPhoenixScores` opens
+- **WHEN** they open the menu
+- **THEN** My Progress holds Upload XX Scores and My Sessions, and Leaderboards holds Rankings alone
 
 ### Requirement: NAV-006 Highlighted tournaments join Compete
-Compete and the More sheet's Compete group MUST list, after their fixed entries, each tournament that is highlighted
-and is not a March of Murlocs board, by its name, linking as the table says (which tournaments are highlighted: see
-TOURN-003). A change to which tournaments are highlighted MUST reach the menus within 75 minutes: the menus hold their
-list up to 15 minutes, over a tournament list held up to an hour.
+The Compete groups of the menu and of the More sheet MUST list, after their fixed entries, each tournament that is
+highlighted and is not a March of Murlocs board, by its name, linking as the table says (which tournaments are
+highlighted: see TOURN-003), and the search MUST find it by that name (see SEARCH-017). A change to which tournaments
+are highlighted MUST reach all of them within 75 minutes: they hold their list up to 15 minutes, over a tournament list
+held up to an hour.
 
 | The tournament | Its entry links to |
 |---|---|
@@ -156,53 +82,48 @@ list up to 15 minutes, over a tournament list held up to an hour.
 
 #### Scenario: a highlighted stamina tournament
 - **GIVEN** the stamina tournament "Example Stamina Cup" is highlighted
-- **WHEN** a visitor opens the Compete menu
-- **THEN** its last entry is "Example Stamina Cup", linking to that tournament's stamina page
+- **WHEN** a visitor opens the menu
+- **THEN** the last entry under Compete is "Example Stamina Cup", linking to that tournament's stamina page
 
 ### Requirement: NAV-007 My Recap appears for a player who has a recap
 My Recap MUST be offered only to a signed-in player who has a Phoenix Recap, and only on Phoenix. A recap a player has
-newly been given MUST reach the menus within 30 minutes. What a recap holds is not described here (see RECAP-006).
+newly been given MUST reach the menu within 30 minutes. What a recap holds is not described here (see RECAP-006).
 
 #### Scenario: a player without a recap
 - **GIVEN** PlayerFour is signed in, viewing Phoenix, and has no Phoenix Recap
-- **WHEN** they open the My Progress menu
-- **THEN** My Recap is not in it
-
-### Requirement: NAV-008 A menu opens on a click, one at a time
-Every menu in the app bar - the menus of NAV-002, the mix pill's and the avatar menu - MUST open when its name is
-clicked and close when it is clicked again, and opening one MUST close any other. An open menu MUST close on a click
-outside it, on choosing one of its entries, and on Escape, which MUST return focus to the menu's name. A menu MUST NOT
-open on hover, and a menu that would run past the right edge of the window MUST shift left to stay inside it, never
-past the left edge.
-
-#### Scenario: opening a second menu
-- **GIVEN** the Compete menu is open
-- **WHEN** the visitor clicks Tools
-- **THEN** Tools is the only menu open
+- **WHEN** they open the menu
+- **THEN** My Recap is not under My Progress
 
 ### Requirement: NAV-009 The avatar menu, or the sign-in link
-A signed-in player MUST see their avatar at the right of the app bar, and clicking it MUST open a menu headed by their
-name - followed by their GameTag in parentheses when they have one - and holding Import Scores, Account (to
-`/Account`) and Logout, which signs them out. A visitor MUST see a sign-in icon there instead, titled "Login" and
-linking to `/Login`. A new avatar, and a GameTag an official import brings, MUST show in the app bar from the next
-page they open; a GameTag changed any other way - a deletion request, its cancel, a merge undone - MUST leave the old
-one showing until the next official import. Which avatar a player wears (see AVATAR-002), signing in and out (see
-SIGNIN-001, SIGNIN-011) and the pulse the avatar shows during an import (see IMPORT-012) are not described here.
+A signed-in player MUST see their avatar at the right of the app bar, and pressing it MUST open a menu holding what the
+table gives for the width, in this order. A visitor MUST see a link to `/Login` there instead: "Sign in" in words from
+960 pixels wide, and an icon titled "Login" below that. A new avatar, and a GameTag an official import brings, MUST
+show in the app bar from the next page they open; a GameTag changed any other way - a deletion request, its cancel, a
+merge undone - MUST leave the old one showing until the next official import. Which avatar a player wears (see
+AVATAR-002), signing in and out (see SIGNIN-001, SIGNIN-011) and the pulse the avatar shows during an import (see
+IMPORT-012) are not described here.
 
-#### Scenario: a player with a GameTag
-- **GIVEN** PlayerFive is signed in and their GameTag is EXAMPLE
+| From 960 pixels wide | Below 960 pixels |
+|---|---|
+| the player's avatar and name over "Your page", which open their player page, `/Player/{their id}` | the player's name, followed by their GameTag in parentheses when they have one |
+| Import Scores, which opens the mix's importer (see NAV-024) | Import Scores, which opens `/UploadPhoenixScores` |
+| Account, which opens `/Account` | the same |
+| Logout, which signs them out | the same |
+
+#### Scenario: opening your own page
+- **GIVEN** PlayerFive is signed in on a desktop
 - **WHEN** they open the avatar menu
-- **THEN** it is headed "PlayerFive (EXAMPLE)"
-- **AND** it holds Import Scores, Account and Logout
+- **THEN** it is headed by their avatar and "PlayerFive" over "Your page", linking to their player page
+- **AND** below that it holds Import Scores, Account and Logout
 
 ### Requirement: NAV-010 Links that leave the site open a new tab
-The Discord entry and a highlighted tournament's own link MUST open in a new tab, and every other menu entry MUST
-open in the same tab. The destination is told which site the visit came from but never which page (see PAGE-017);
-what it shows is not described here.
+The Discord entry and a highlighted tournament's own link MUST open in a new tab, from the menu and from the search
+alike, and everything else either one leads to MUST open in the same tab. The destination is told which site the visit
+came from but never which page (see PAGE-017); what it shows is not described here.
 
 #### Scenario: the Discord entry
 - **GIVEN** a visitor is on `/TierLists`
-- **WHEN** they choose Discord in the Community menu
+- **WHEN** they choose Discord in the menu
 - **THEN** the site's Discord server opens in a new tab
 - **AND** `/TierLists` stays open in the first tab
 
@@ -240,19 +161,20 @@ pages and goes back and forward.
 - **THEN** the Weekly slot is marked
 - **AND** no other slot is
 
-### Requirement: NAV-013 The More sheet holds the menus' entries in groups
-The More sheet MUST hold the groups My Progress, Compete, Leaderboards, Community and Tools, in that order, then About
-on its own after them, holding the same entries as the menus of the same name for the same viewers and mixes (see
-NAV-002, NAV-004), except as the table says. Every entry MUST appear in the sheet once, and every group MUST always be
-shown.
+### Requirement: NAV-013 The More sheet holds its entries in groups
+The More sheet MUST hold the groups below, in this order, then About on its own after them, each entry going where
+NAV-023 says and shown to the viewers and on the mixes the menu has it for (see NAV-004), Overview on every mix. Import
+Scores MUST be called that on every mix (see NAV-024). Every entry MUST appear in the sheet once, and every group MUST
+always be shown.
 
-| Entry | In the menus | In the More sheet |
-|---|---|---|
-| Home | Play | not in the sheet; the bottom nav's Play slot goes there |
-| Tier Lists | Play or the app bar | not in the sheet; the bottom nav's Tiers slot goes there |
-| Charts | Play | Tools, first |
-| Import Scores | Play | Tools, after Charts |
-| About | Tools | after every group |
+| Group | Its entries, in order |
+|---|---|
+| My Progress | PUMBILITY, My Recap, My Sessions, Titles |
+| Compete | Rivals, Weekly Charts, Chart Randomizer, March of Murlocs, the highlighted tournaments (see NAV-006) |
+| Leaderboards, under "PIU Scores" | Overview, Weekly & Daily, By the Numbers |
+| Leaderboards, under "Official" | This Week, Rankings, Players, Popularity, What It Takes |
+| Community | Communities, Community Tools, Discord |
+| Tools | Charts, Import Scores, Phoenix Score Calculator, PUMBILITY Calculator, Lifebar Calculator, Mix Changes |
 
 #### Scenario: the Tools group for a signed-in player on Phoenix
 - **GIVEN** PlayerOne is signed in and viewing Phoenix
@@ -302,8 +224,9 @@ what the Chart Randomizer puts in its bar is stated in RAND-016.
 - **AND** the randomizer's own actions stay at the foot of the screen
 
 ### Requirement: NAV-017 The admin pages are for the maintainer
-Every admin page MUST be for the maintainer alone, and the menus, the sheets and the bottom nav MUST NOT link to one:
-the maintainer opens the admin home by its address. Another viewer who opens one MUST be turned away as the table says.
+Every admin page MUST be for the maintainer alone, the menus, the sheets and the bottom nav MUST NOT link to one, and
+the search MUST NOT find one: the maintainer opens the admin home by its address. Another viewer who opens one MUST be
+turned away as the table says.
 
 | Admin page | A signed-in player who is not the maintainer | A visitor who has not signed in |
 |---|---|---|
@@ -401,3 +324,110 @@ and MUST then show the chart's current video and channel name for editing; Save 
 - **GIVEN** the maintainer has picked Iolite Sky D21 under Update Chart
 - **WHEN** they save a video and a channel name for it
 - **THEN** the page says "Chart saved"
+
+### Requirement: NAV-023 The menu's groups, and what each viewer is offered
+The menu MUST hold the groups and entries below, in this order, each shown to the viewers the table names and on the
+mixes NAV-004 says, and an entry MUST link to its page; a page's own spec says who may use it once there. A visitor who
+has not signed in MUST also find "Sign in" at the end of My Progress, over "For PUMBILITY, sessions and imports",
+linking to `/Login`. A group or a part left without an entry MUST NOT be shown. The strip MUST stand under the groups,
+without a heading.
+
+| Group | Entry | Goes to | Shown to |
+|---|---|---|---|
+| Songs & Charts | Tier Lists | `/TierLists` | everyone |
+| Songs & Charts | Charts | `/Charts` | everyone |
+| Songs & Charts | Popularity | `/OfficialLeaderboards/Popularity` | everyone |
+| Songs & Charts | Chart Randomizer | `/ChartRandomizer` | everyone |
+| Songs & Charts | Mix Changes | `/MixChanges` | everyone |
+| Calculators | Phoenix Score Calculator | `/PhoenixCalculator` | everyone |
+| Calculators | PUMBILITY Calculator | `/PumbilityCalculator` | everyone |
+| Calculators | Lifebar Calculator | `/LifeCalculator` | everyone |
+| My Progress | PUMBILITY | `/Pumbility` | signed-in players |
+| My Progress | PUMBILITY Breakdown | `/Pumbility/Breakdown` | signed-in players |
+| My Progress | Import Scores, or Upload XX Scores on a mix that keeps letter-grade scores | the mix's importer (see NAV-024) | signed-in players |
+| My Progress | My Sessions | `/Player/{their id}/Sessions` | signed-in players |
+| My Progress | Titles | `/Titles` | everyone |
+| My Progress | My Recap | `/Player/{their id}/PhoenixRecap` | signed-in players with a recap (see NAV-007) |
+| Compete | Weekly Charts | `/WeeklyCharts` | everyone |
+| Compete | Communities | `/Communities` | everyone |
+| Compete, set in under Communities | the three communities the player belongs to that have the most members, World aside, the largest first | that community's leaderboard (see CBOARD-001) | signed-in players |
+| Compete | March of Murlocs | `/MarchOfMurlocs` | everyone |
+| Compete | Rivals | `/Rivals` | everyone |
+| Compete | each highlighted tournament (see NAV-006) | that tournament's page | everyone |
+| Leaderboards, under "PIU Scores" | Overview | `/Leaderboards` | everyone |
+| Leaderboards, under "PIU Scores" | Rankings | `/Leaderboards/Rankings` | everyone |
+| Leaderboards, under "PIU Scores" | Weekly & Daily | `/Leaderboards/Challenges` | everyone |
+| Leaderboards, under "PIU Scores" | By the Numbers | `/Leaderboards/Numbers` | everyone |
+| Leaderboards, under "Official" | This Week | `/OfficialLeaderboards` | everyone |
+| Leaderboards, under "Official" | Rankings | `/OfficialLeaderboards/Rankings` | everyone |
+| Leaderboards, under "Official" | Players | `/OfficialLeaderboards/Players` | everyone |
+| Leaderboards, under "Official" | What It Takes | `/OfficialLeaderboards/WhatItTakes` | everyone |
+| the strip | Community Tools | `/CommunityTools` | everyone |
+| the strip | Discord | the site's Discord server | everyone |
+| the strip | About | `/About` | everyone |
+
+#### Scenario: a visitor on Phoenix 2
+- **GIVEN** a visitor who has not signed in is viewing Phoenix 2
+- **WHEN** they open the menu
+- **THEN** My Progress holds Titles, then "Sign in", and nothing else
+
+#### Scenario: a signed-in player on Phoenix 2
+- **GIVEN** PlayerSix is signed in, viewing Phoenix 2, and belongs to World, to Chile and to Example Crew
+- **WHEN** they open the menu
+- **THEN** My Progress holds PUMBILITY, PUMBILITY Breakdown, Import Scores, My Sessions and Titles
+- **AND** Chile and Example Crew stand under Communities, and World does not
+
+### Requirement: NAV-024 Import Scores goes to the mix's importer
+The importer the menu, the More sheet and, from 960 pixels wide, the avatar menu lead to MUST be `/UploadXXScores` on a
+mix that keeps letter-grade scores (see CATALOG-002) and `/UploadPhoenixScores` on every other mix.
+
+#### Scenario: the avatar menu on XX
+- **GIVEN** PlayerThree is signed in and viewing XX on a desktop
+- **WHEN** they choose Import Scores in the avatar menu
+- **THEN** `/UploadXXScores` opens
+
+### Requirement: NAV-025 Menu and the search open one panel, and only one thing is open at a time
+From 960 pixels wide, Menu and the search box MUST open the same panel, as the table says, always with the cursor in an
+empty search box. The mix pill (see CURMIX-002) and the avatar (see NAV-009) MUST each open a menu of their own when
+pressed and close it when pressed again. Opening one of the three MUST close the others, and pointing at one MUST NOT
+open it. What is open MUST close on a press outside it, on following one of its links, and on Escape; with something
+typed in the search box, Escape MUST empty the box first and close the panel only when pressed again.
+
+| Press | The panel |
+|---|---|
+| Menu | opens, or closes when it is open |
+| the search box | opens |
+| Ctrl+K, or Cmd+K | opens, or closes when it is open |
+| `/` | opens; pressed in any text box it types a slash and does nothing else |
+
+#### Scenario: opening the menu while the mixes are open
+- **GIVEN** a visitor on a desktop has opened the mix pill
+- **WHEN** they press Menu
+- **THEN** the panel is open, with the cursor in its search box, and the list of mixes is closed
+
+#### Scenario: a slash in a text box
+- **GIVEN** a visitor on a desktop is typing in a text box of `/Charts`
+- **WHEN** they press `/`
+- **THEN** the text box holds a slash and the panel stays closed
+
+### Requirement: NAV-026 The panel holds the search at its left and the menu at its right
+From 960 pixels wide the panel MUST open under the app bar with what the search shows at its left (see SEARCH-014,
+SEARCH-015) and the menu at its right in three columns - Songs & Charts over Calculators, My Progress over Compete, and
+Leaderboards - above the strip. The entry of the page the viewer is on MUST be marked, Tier Lists on every folder's
+address. While something is typed, the menu MUST light up the entries of the pages and communities the search lists,
+and Tier Lists when it lists a folder, and dim the rest; it MUST NOT move an entry, hide one or stop one from working.
+
+#### Scenario: seeing where an answer lives
+- **GIVEN** PlayerSix is signed in and viewing Phoenix 2
+- **WHEN** they type "pumb"
+- **THEN** PUMBILITY, PUMBILITY Breakdown and PUMBILITY Calculator are lit in the menu, and every other entry is dimmed
+
+### Requirement: NAV-027 A light runs along the app bar until the next page is there
+From 960 pixels wide, from the press on a link that opens another page of the site until that page is there, a light
+MUST run along the foot of the app bar; a device that asks for less motion MUST get a light that stands still. A link
+that opens a new tab MUST NOT start it.
+
+#### Scenario: a slow page
+- **GIVEN** a visitor on a slow connection has the panel open
+- **WHEN** they press Tier Lists
+- **THEN** the panel closes and the light runs along the app bar until `/TierLists` is there
