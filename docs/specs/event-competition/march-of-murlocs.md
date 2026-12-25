@@ -18,7 +18,7 @@ at `/MarchOfMurlocs`, every past season, the Past seasons dialog and the rules a
 tournament addresses send their readers to the season. Recording a session - drafting, importing, publishing and
 deleting it (see MOMREC-002, MOMREC-014) - one session's breakdown (see MOMBRK-001) and the Planner (see MOMPLAN-001)
 each have their own spec; so do the head each page serves to search engines (see SEO-009), what the pages show before
-their live connection is up (see PAGE-002) and the March of Murlocs entry in the Compete menu (see NAV-002).
+their live connection is up (see PAGE-002) and the menu's March of Murlocs entry (see NAV-023).
 
 ## Requirements
 

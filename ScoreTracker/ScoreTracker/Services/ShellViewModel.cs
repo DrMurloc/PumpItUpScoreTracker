@@ -15,4 +15,7 @@ public sealed record ShellViewModel(
     bool HasRecap,
     IReadOnlyList<TournamentRecord> HighlightedEvents,
     string ActivePath,
-    string ReturnUrl);
+    string ReturnUrl)
+{
+    public string? LastFolder { get; init; }
+}

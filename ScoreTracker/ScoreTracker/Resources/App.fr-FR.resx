@@ -166,6 +166,9 @@
   <data name="(edited)" xml:space="preserve">
     <value>(modifié)</value>
   </data>
+  <data name="(opens a new tab)" xml:space="preserve">
+    <value>(ouvre un nouvel onglet)</value>
+  </data>
   <data name="(Optional) Also delete historical data" xml:space="preserve">
     <value>(Optionnel) Supprimer aussi les données historiques</value>
   </data>
@@ -2252,6 +2255,9 @@
   <data name="Closest · Singles" xml:space="preserve">
     <value>Plus proches · Singles</value>
   </data>
+  <data name="Closest:" xml:space="preserve">
+    <value>Les plus proches :</value>
+  </data>
   <data name="closing" xml:space="preserve">
     <value>clôture</value>
   </data>
@@ -3362,6 +3368,9 @@
   <data name="Effective Level" xml:space="preserve">
     <value>Niveau effectif</value>
   </data>
+  <data name="Empty the box" xml:space="preserve">
+    <value>Effacer la recherche</value>
+  </data>
   <data name="End Date" xml:space="preserve">
     <value>Date de fin</value>
   </data>
@@ -3872,6 +3881,9 @@
   <data name="Find a chart or player" xml:space="preserve">
     <value>Chercher un chart ou un joueur</value>
   </data>
+  <data name="Find a page, chart or player" xml:space="preserve">
+    <value>Chercher page, chart ou joueur</value>
+  </data>
   <data name="Find a player" xml:space="preserve">
     <value>Trouver un joueur</value>
   </data>
@@ -4018,6 +4030,9 @@
   </data>
   <data name="For competitors" xml:space="preserve">
     <value>Pour les compétiteurs</value>
+  </data>
+  <data name="For PUMBILITY, sessions and imports" xml:space="preserve">
+    <value>Pour votre PUMBILITY, vos sessions et vos imports</value>
   </data>
   <data name="For re-importing older scores" xml:space="preserve">
     <value>Pour réimporter d'anciens scores</value>
@@ -4969,6 +4984,9 @@
   </data>
   <data name="in your communities" xml:space="preserve">
     <value>dans vos communautés</value>
+  </data>
+  <data name="In your community" xml:space="preserve">
+    <value>De votre communauté</value>
   </data>
   <data name="In your Hardmode fifty" xml:space="preserve">
     <value>Dans vos cinquante Hardmode</value>
@@ -5989,6 +6007,9 @@
   <data name="Members of the communities you tick. Your country and World are communities too." xml:space="preserve">
     <value>Les membres des communautés cochées. Ton pays et World sont aussi des communautés.</value>
   </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
   <data name="Menu: Community" xml:space="preserve">
     <value>Autour du site</value>
   </data>
@@ -6111,6 +6132,9 @@
   </data>
   <data name="Mix set to {0}" xml:space="preserve">
     <value>Mix réglé sur {0}</value>
+  </data>
+  <data name="Mix: {0}" xml:space="preserve">
+    <value>Mix : {0}</value>
   </data>
   <data name="mixed" xml:space="preserve">
     <value>mixte</value>
@@ -7108,6 +7132,9 @@
   <data name="Nothing in your pool yet — every non-broken pass at level 10 or above takes a slot." xml:space="preserve">
     <value>Rien dans ton ensemble pour l'instant — tout clear non cassé de niveau 10 ou plus prend une place.</value>
   </data>
+  <data name="Nothing is called “{0}” on {1}." xml:space="preserve">
+    <value>Rien ne s'appelle « {0} » sur {1}.</value>
+  </data>
   <data name="Nothing is capped. Harder charts are faded, still tickable." xml:space="preserve">
     <value>Rien n'est plafonné. Les charts plus dures sont atténuées, mais restent cochables.</value>
   </data>
@@ -7702,6 +7729,9 @@
   </data>
   <data name="Page not found" xml:space="preserve">
     <value>Page introuvable</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>Pages</value>
   </data>
   <data name="Paragon" xml:space="preserve">
     <value>Paragon</value>
@@ -8390,6 +8420,9 @@
   </data>
   <data name="Players Like You" xml:space="preserve">
     <value>Joueurs comme vous</value>
+  </data>
+  <data name="Players need a connection. Everything else here works without one." xml:space="preserve">
+    <value>La recherche de joueurs attend la reconnexion. Tout le reste ici fonctionne.</value>
   </data>
   <data name="players on the board" xml:space="preserve">
     <value>joueurs sur le tableau</value>
@@ -10250,6 +10283,9 @@
   <data name="Search words: your-page-in-numbers" xml:space="preserve">
     <value>temps de jeu, flèches, mes stats, série</value>
   </data>
+  <data name="Search: No {0}" xml:space="preserve">
+    <value>Sans {0}</value>
+  </data>
   <data name="Search: Undo" xml:space="preserve">
     <value>Annuler un import</value>
   </data>
@@ -10273,6 +10309,9 @@
   </data>
   <data name="Secret" xml:space="preserve">
     <value>Secret</value>
+  </data>
+  <data name="See all {0}" xml:space="preserve">
+    <value>Voir les {0}</value>
   </data>
   <data name="see and manage what this channel is registered for" xml:space="preserve">
     <value>voir et gérer les enregistrements de ce salon</value>
@@ -11015,6 +11054,9 @@
   <data name="Start Date" xml:space="preserve">
     <value>Date de début</value>
   </data>
+  <data name="Start here" xml:space="preserve">
+    <value>Pour commencer</value>
+  </data>
   <data name="Started" xml:space="preserve">
     <value>Début</value>
   </data>
@@ -11231,6 +11273,9 @@
   </data>
   <data name="Switch on a filter to narrow what this chart is compared against." xml:space="preserve">
     <value>Activez un filtre pour restreindre ce à quoi ce chart est comparé.</value>
+  </data>
+  <data name="Switch to {0}" xml:space="preserve">
+    <value>Passer à {0}</value>
   </data>
   <data name="Table" xml:space="preserve">
     <value>Tableau</value>
@@ -12469,6 +12514,9 @@
   </data>
   <data name="Try a level and a grade" xml:space="preserve">
     <value>Essaie un niveau et une note</value>
+  </data>
+  <data name="Try a song, a player, or a level like {0}" xml:space="preserve">
+    <value>Essayez une chanson, un joueur ou un niveau comme {0}</value>
   </data>
   <data name="Try again" xml:space="preserve">
     <value>Réessayer</value>

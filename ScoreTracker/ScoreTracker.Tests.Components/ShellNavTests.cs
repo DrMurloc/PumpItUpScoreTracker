@@ -53,7 +53,6 @@ public sealed class ShellNavTests : ComponentTestBase
     [Theory]
     [InlineData(MixEnum.Phoenix)]
     [InlineData(MixEnum.Phoenix2)]
-    [Trait("Verifies", "NAV-002")]
     [Trait("Verifies", "NAV-004")]
     [Trait("Verifies", "NAV-013")]
     public void AMixWithOfficialBoardsHasPiuScoresFirstThenOfficial(MixEnum mix)
@@ -71,7 +70,6 @@ public sealed class ShellNavTests : ComponentTestBase
     [InlineData(MixEnum.RiseArcade, true)]
     [InlineData(MixEnum.XX, false)]
     [InlineData(MixEnum.Prime2, false)]
-    [Trait("Verifies", "NAV-002")]
     [Trait("Verifies", "NAV-004")]
     [Trait("Verifies", "NAV-013")]
     public void EveryOtherMixHasThePiuScoresPartAlone(MixEnum mix, bool hasWeeklyBoard)

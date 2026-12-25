@@ -166,6 +166,9 @@
   <data name="(edited)" xml:space="preserve">
     <value>(編集済み)</value>
   </data>
+  <data name="(opens a new tab)" xml:space="preserve">
+    <value>（新しいタブで開きます）</value>
+  </data>
   <data name="(Optional) Also delete historical data" xml:space="preserve">
 	  <value>（任意）履歴データも削除する</value>
   </data>
@@ -2252,6 +2255,9 @@
   <data name="Closest · Singles" xml:space="preserve">
     <value>最も近い · Singles</value>
   </data>
+  <data name="Closest:" xml:space="preserve">
+    <value>もしかして：</value>
+  </data>
   <data name="closing" xml:space="preserve">
     <value>締め</value>
   </data>
@@ -3363,6 +3369,9 @@
   <data name="Effective Level" xml:space="preserve">
 	  <value>実効レベル</value>
   </data>
+  <data name="Empty the box" xml:space="preserve">
+    <value>入力を消去</value>
+  </data>
   <data name="End Date" xml:space="preserve">
 	  <value>終了日</value>
   </data>
@@ -3873,6 +3882,9 @@
   <data name="Find a chart or player" xml:space="preserve">
     <value>チャートやプレーヤーを探す</value>
   </data>
+  <data name="Find a page, chart or player" xml:space="preserve">
+    <value>ページ・譜面・プレイヤー検索</value>
+  </data>
   <data name="Find a player" xml:space="preserve">
     <value>プレイヤーを探す</value>
   </data>
@@ -4019,6 +4031,9 @@
   </data>
   <data name="For competitors" xml:space="preserve">
     <value>競技勢に</value>
+  </data>
+  <data name="For PUMBILITY, sessions and imports" xml:space="preserve">
+    <value>PUMBILITY、セッション、インポートが使えます</value>
   </data>
   <data name="For re-importing older scores" xml:space="preserve">
     <value>古いスコアの再インポート用</value>
@@ -4970,6 +4985,9 @@
   </data>
   <data name="in your communities" xml:space="preserve">
     <value>自分のコミュニティ内</value>
+  </data>
+  <data name="In your community" xml:space="preserve">
+    <value>同じコミュニティ</value>
   </data>
   <data name="In your Hardmode fifty" xml:space="preserve">
     <value>Hardmode のトップ50入り</value>
@@ -5990,6 +6008,9 @@
   <data name="Members of the communities you tick. Your country and World are communities too." xml:space="preserve">
     <value>チェックしたコミュニティのメンバーです。あなたの国とWorldもコミュニティです。</value>
   </data>
+  <data name="Menu" xml:space="preserve">
+    <value>メニュー</value>
+  </data>
   <data name="Menu: Community" xml:space="preserve">
     <value>その他</value>
   </data>
@@ -6112,6 +6133,9 @@
   </data>
   <data name="Mix set to {0}" xml:space="preserve">
     <value>バージョンを {0} に設定しました</value>
+  </data>
+  <data name="Mix: {0}" xml:space="preserve">
+    <value>バージョン：{0}</value>
   </data>
   <data name="mixed" xml:space="preserve">
     <value>混在</value>
@@ -7109,6 +7133,9 @@
   <data name="Nothing in your pool yet — every non-broken pass at level 10 or above takes a slot." xml:space="preserve">
     <value>プールにはまだ何もありません — レベル 10 以上でステージブレイクしていないクリアはすべて 1 枠を占めます。</value>
   </data>
+  <data name="Nothing is called “{0}” on {1}." xml:space="preserve">
+    <value>{1} で「{0}」は見つかりませんでした。</value>
+  </data>
   <data name="Nothing is capped. Harder charts are faded, still tickable." xml:space="preserve">
     <value>上限はありません。難しい譜面は薄く表示されますが、選べます。</value>
   </data>
@@ -7703,6 +7730,9 @@
   </data>
   <data name="Page not found" xml:space="preserve">
     <value>ページが見つかりません</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>ページ</value>
   </data>
   <data name="Paragon" xml:space="preserve">
     <value>パラゴン</value>
@@ -8391,6 +8421,9 @@
   </data>
   <data name="Players Like You" xml:space="preserve">
     <value>あなたに近いプレイヤー</value>
+  </data>
+  <data name="Players need a connection. Everything else here works without one." xml:space="preserve">
+    <value>プレイヤーの検索には接続が必要です。それ以外は接続なしでも使えます。</value>
   </data>
   <data name="players on the board" xml:space="preserve">
     <value>ボード掲載プレイヤー</value>
@@ -10251,6 +10284,9 @@
   <data name="Search words: your-page-in-numbers" xml:space="preserve">
     <value>統計, 総プレイ時間, プレイ回数, 歩数</value>
   </data>
+  <data name="Search: No {0}" xml:space="preserve">
+    <value>{0}なし</value>
+  </data>
   <data name="Search: Undo" xml:space="preserve">
     <value>インポートの取り消し</value>
   </data>
@@ -10274,6 +10310,9 @@
   </data>
   <data name="Secret" xml:space="preserve">
     <value>シークレット</value>
+  </data>
+  <data name="See all {0}" xml:space="preserve">
+    <value>全{0}件を見る</value>
   </data>
   <data name="see and manage what this channel is registered for" xml:space="preserve">
     <value>このチャンネルの登録状況を確認・管理</value>
@@ -11016,6 +11055,9 @@
   <data name="Start Date" xml:space="preserve">
 	  <value>開始日</value>
   </data>
+  <data name="Start here" xml:space="preserve">
+    <value>まずはここから</value>
+  </data>
   <data name="Started" xml:space="preserve">
     <value>開始</value>
   </data>
@@ -11232,6 +11274,9 @@
   </data>
   <data name="Switch on a filter to narrow what this chart is compared against." xml:space="preserve">
     <value>フィルターをオンにすると、この譜面の比較対象を絞り込めます。</value>
+  </data>
+  <data name="Switch to {0}" xml:space="preserve">
+    <value>{0} に切り替え</value>
   </data>
   <data name="Table" xml:space="preserve">
     <value>テーブル</value>
@@ -12470,6 +12515,9 @@
   </data>
   <data name="Try a level and a grade" xml:space="preserve">
     <value>レベルとグレードを試す</value>
+  </data>
+  <data name="Try a song, a player, or a level like {0}" xml:space="preserve">
+    <value>曲名、プレイヤー名、{0}のようなレベルで検索できます</value>
   </data>
   <data name="Try again" xml:space="preserve">
     <value>再試行</value>

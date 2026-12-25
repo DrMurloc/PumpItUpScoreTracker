@@ -13,7 +13,7 @@ Phoenix 2 and Rise, and a chart keeps one identity across every mix that carries
 `/MixChanges`, compares the catalogs of any two of those mixes: which charts were re-rated, which songs and charts
 arrived and left, and, where both mixes record note counts, which charts changed their note count. A song lookup above
 the lists answers what happened to one song or one chart, "nothing moved" included. Anyone can use it without signing
-in; the Tools menu links it for every mix (see NAV-002). The page's head for search engines is described elsewhere
+in; the menu links it on every mix (see NAV-023). The page's head for search engines is described elsewhere
 (see SEO-007).
 
 ## Requirements
