@@ -30,6 +30,8 @@ public sealed class TierListTests : IAsyncLifetime
         var single = await _fixture.Seed.SeedPhoenixChartAsync("Solo Circuit", 18, "Single");
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", easy1, "Easy", 0);
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", easy2, "Easy", 1);
+        await _fixture.Seed.SeedScoringLevelAsync(easy1, 20.1);
+        await _fixture.Seed.SeedScoringLevelAsync(easy2, 20.6);
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", hard, "Hard", 0);
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", overrated, "Overrated", 0);
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", single, "Medium", 0);
