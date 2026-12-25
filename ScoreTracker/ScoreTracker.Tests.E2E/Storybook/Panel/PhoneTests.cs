@@ -486,14 +486,16 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
     [Trait("Verifies", "PAGE-003")]
     public async Task WithoutScriptsTheSheetOpensClosesAndItsLinksWork(Engine engine)
     {
+        var onceItStands = new LocatorTapOptions { Force = true };
         await OpenAsync(engine: engine, width: Phone, runsScripts: false);
 
         await Menu.TapAsync();
-        await Expect(Panel).ToBeVisibleAsync();
-        await Back.TapAsync();
+        await Expect(Panel).ToHaveCSSAsync("opacity", "1");
+        await Back.TapAsync(onceItStands);
         await Expect(Panel).ToBeHiddenAsync();
         await Menu.TapAsync();
-        await MenuOfPages.GetByText("Titles").TapAsync(new LocatorTapOptions { Force = true });
+        await Expect(Panel).ToHaveCSSAsync("opacity", "1");
+        await MenuOfPages.GetByText("Titles").TapAsync(onceItStands);
 
         await ExpectAddressAsync("/Titles");
     }
