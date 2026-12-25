@@ -39,8 +39,9 @@ public interface IUserRepository
 
     Task<IDictionary<string, string>> GetUserUiSettings(Guid userId, CancellationToken cancellationToken = default);
 
-    Task SaveUserUiSettings(Guid userId, IDictionary<string, string> settings,
-        CancellationToken cancellationToken = default);
+    Task SaveUserUiSetting(Guid userId, string setting, string value, CancellationToken cancellationToken = default);
+
+    Task ClearUserUiSetting(Guid userId, string setting, CancellationToken cancellationToken = default);
 
     Task<Guid?> GetUserApiToken(Guid userId, CancellationToken cancellationToken = default);
     Task<User?> GetUserByApiToken(Guid apiToken, CancellationToken cancellationToken = default);
