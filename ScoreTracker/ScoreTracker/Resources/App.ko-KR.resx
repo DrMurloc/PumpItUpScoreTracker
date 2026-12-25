@@ -1672,6 +1672,18 @@
   <data name="both" xml:space="preserve">
     <value>둘 다</value>
   </data>
+  <data name="Bottom bar: Home" xml:space="preserve">
+    <value>홈</value>
+  </data>
+  <data name="Bottom bar: Sign in" xml:space="preserve">
+    <value>로그인</value>
+  </data>
+  <data name="Bottom bar: Tiers" xml:space="preserve">
+    <value>서열표</value>
+  </data>
+  <data name="Bottom bar: Weekly" xml:space="preserve">
+    <value>주간</value>
+  </data>
   <data name="Boundaries" xml:space="preserve">
     <value>테두리</value>
   </data>

@@ -1672,6 +1672,18 @@
   <data name="both" xml:space="preserve">
     <value>ambos</value>
   </data>
+  <data name="Bottom bar: Home" xml:space="preserve">
+    <value>Inicio</value>
+  </data>
+  <data name="Bottom bar: Sign in" xml:space="preserve">
+    <value>Entrar</value>
+  </data>
+  <data name="Bottom bar: Tiers" xml:space="preserve">
+    <value>Tiers</value>
+  </data>
+  <data name="Bottom bar: Weekly" xml:space="preserve">
+    <value>Semanal</value>
+  </data>
   <data name="Boundaries" xml:space="preserve">
     <value>Bordes</value>
   </data>

@@ -1679,6 +1679,18 @@
   <data name="both" xml:space="preserve">
     <value>ambo</value>
   </data>
+  <data name="Bottom bar: Home" xml:space="preserve">
+    <value>Blargplgl</value>
+  </data>
+  <data name="Bottom bar: Sign in" xml:space="preserve">
+    <value>Mrpmurp mrp</value>
+  </data>
+  <data name="Bottom bar: Tiers" xml:space="preserve">
+    <value>Murggrorp</value>
+  </data>
+  <data name="Bottom bar: Weekly" xml:space="preserve">
+    <value>Murmmr</value>
+  </data>
   <data name="Boundaries" xml:space="preserve">
     <value>Bramglorg</value>
   </data>
