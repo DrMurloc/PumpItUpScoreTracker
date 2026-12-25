@@ -330,12 +330,18 @@ CATALOG-001).
 The sitemap MUST list every chart in Phoenix's catalog at its Phoenix address, and every other chart at the address of
 the mix it debuted on when that mix's catalog carries it, each by its song and difficulty slugs rather than its id, so
 that each chart is listed once, at its canonical address (see CPAGE-001); a chart that neither Phoenix's catalog nor
-its debut mix's carries, and a ghost chart (see GHOST-002), MUST NOT be listed.
+its debut mix's carries, a ghost chart (see GHOST-002), and a chart whose address names another one, where two charts of
+a mix share a song and a difficulty (see CPAGE-003), MUST NOT be listed.
 
 #### Scenario: a chart Phoenix dropped
 - **GIVEN** a chart that debuted on XX, is in XX's catalog and is not in Phoenix's
 - **WHEN** a crawler reads `sitemap.xml`
 - **THEN** it lists the chart at its `https://example.com/Charts/xx/...` address and at no other
+
+#### Scenario: two charts at one address
+- **GIVEN** two charts that debuted on Prime 2 are both Pick Me D16 there, and Phoenix's catalog has neither
+- **WHEN** a crawler reads `sitemap.xml`
+- **THEN** it lists `https://example.com/Charts/prime-2/pick-me/d16` once
 
 ### Requirement: SEO-016 `robots.txt` keeps crawlers off what is not content
 `robots.txt` MUST address every crawler (`User-agent: *`), disallow exactly the paths below, each written in the
