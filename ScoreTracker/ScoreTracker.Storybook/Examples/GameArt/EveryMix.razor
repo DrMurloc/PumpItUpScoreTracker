@@ -1,0 +1,21 @@
+<ul class="pg-mixes">
+    @foreach (var (mix, grades) in _mixes)
+    {
+        <li>
+            <GameArt Art="ArtKind.Mix" Name="@mix.GetName()" />
+            <span>@foreach (var grade in grades) {<GameArt Art="ArtKind.Grade" Name="@grade" Mix="mix" Size="Size.Small" />}</span>
+        </li>
+    }
+</ul>
+
+@code {
+    private static readonly (MixEnum Mix, IEnumerable<string> Grades)[] _mixes =
+    [
+        (MixEnum.Phoenix2, GradesOf(MixEnum.Phoenix2)),
+        (MixEnum.Phoenix, GradesOf(MixEnum.Phoenix)),
+        (MixEnum.XX, Enum.GetNames<XXLetterGrade>().Reverse()),
+        (MixEnum.Rise, GradesOf(MixEnum.Rise))
+    ];
+
+    private static IEnumerable<string> GradesOf(MixEnum mix) => PhoenixLetterGradeHelperMethods.LadderFor(mix).Reverse().Select(grade => grade.GetName());
+}

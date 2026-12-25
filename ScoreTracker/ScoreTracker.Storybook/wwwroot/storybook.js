@@ -35,7 +35,7 @@
   $('#hard').addEventListener('change', () => { pick('hard', new Set($$('[data-hard]:checked').map(box => box.dataset.hard))); hardCases(); });
   hardCases();
 
-  main.addEventListener('click', e => { const a = e.target.closest('a[href="#"]'); if (!a) return; e.preventDefault(); const box = a.dataset.opens && document.getElementById(a.dataset.opens); if (box && !box.closest('[inert]')) box.showModal(); });
+  main.addEventListener('click', e => { const a = e.target.closest('a[href="#"], a[href^="/Chart/"]'); if (!a) return; e.preventDefault(); const box = a.dataset.opens && document.getElementById(a.dataset.opens); if (box && !box.closest('[inert]')) box.showModal(); });
 
   const drawer = open => { root.toggleAttribute('data-nav-open', open); $('#nav-btn').setAttribute('aria-expanded', open); };
   $('#nav-btn').onclick = () => drawer(!root.hasAttribute('data-nav-open'));
@@ -79,7 +79,7 @@
       const ex = b.closest('.ex'), code = $('.code', ex), on = b.getAttribute('aria-pressed') !== 'true', pane = $(`[data-pane="${b.dataset.code}"]`, code);
       $$('.ex-bar button', ex).forEach(x => x.setAttribute('aria-pressed', x === b && on)); code.hidden = !on;
       $$('.code-pane', code).forEach(p => { p.hidden = p !== pane; });
-      if (on && b.dataset.code === 'html') $('code', pane).innerHTML = color(pretty(withoutComments($('.live', ex) || $('.ex-stage', ex))));
+      if (on && b.dataset.code === 'html') $('code', pane).innerHTML = color(pretty(withoutComments($(`.in-mix[data-of=${picked.mix}]`, ex) || $('.live', ex) || $('.ex-stage', ex))));
     }
     const c = e.target.closest('[data-copy-code]'); if (!c) return;
     try { await navigator.clipboard.writeText($('code', c.parentElement).textContent); c.textContent = 'Copied'; } catch { c.textContent = 'Select and copy'; }
@@ -92,7 +92,7 @@
     const by = $(`[popovertarget="${box.id}"]`); box.removeAttribute('popover'); box.dataset.inline = ''; if (!by) return; by.removeAttribute('popovertarget'); by.dataset.opened = '';
     const scene = by.closest('.pg-scene'); if (!scene) return;
     const hang = () => {
-      box.style.left = box.style.top = '0'; const o = box.getBoundingClientRect(), at = by.getBoundingClientRect(), room = scene.getBoundingClientRect(), top = at.bottom - room.top + 6;
+      box.style.left = box.style.top = '0'; const o = box.getBoundingClientRect(), at = PIU.spotOf(by), room = scene.getBoundingClientRect(), top = at.bottom - room.top + 6;
       box.style.left = `${Math.max(0, Math.min(at.left - room.left, room.width - o.width))}px`; box.style.top = `${top}px`; scene.style.minHeight = `${top + o.height}px`;
     };
     new ResizeObserver(() => requestAnimationFrame(hang)).observe(scene);
@@ -142,6 +142,12 @@
   };
   $$('.piu-statbox[data-force]').forEach(box => { $('.piu-stat', box).dataset.force = box.dataset.force; });
   $$('[data-force=done] [data-copy]').forEach(button => { button.dataset.done = 'yes'; $('.label', button).textContent = button.dataset.said; });
+  $$('[data-counts-pictures]').forEach(line => {
+    const box = line.previousElementSibling, came = new Set(), count = picture => { if (picture.naturalWidth) came.add(picture); $('b', line).textContent = came.size; };
+    box.addEventListener('load', e => count(e.target), true); $$('img', box).forEach(count);
+  });
+  const holdLost = picture => { if (picture.matches?.('[src$="#gone"], [data-force~=lost], [data-force~=lost] *')) picture.dataset.lost = ''; };
+  document.addEventListener('load', e => holdLost(e.target), true); $$('img').forEach(holdLost);
   if ($('[data-force]')) { if (document.readyState === 'complete') holdStill(); else addEventListener('load', holdStill); }
 
   const sizes = new ResizeObserver(all => all.forEach(({ target: i }) => {

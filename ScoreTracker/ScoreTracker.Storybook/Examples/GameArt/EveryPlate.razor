@@ -1,0 +1,6 @@
+<ul class="pg-wall names">
+    @foreach (var plate in MixEnum.Phoenix2.AwardsOf())
+    {
+        <li><GameArt Art="ArtKind.Plate" Name="@plate.GetName()" Mix="MixEnum.Phoenix2" Size="Size.Large" Hidden="true" /><small>@plate.GetName()</small></li>
+    }
+</ul>

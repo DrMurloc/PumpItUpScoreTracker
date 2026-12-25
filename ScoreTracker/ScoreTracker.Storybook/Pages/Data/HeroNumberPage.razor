@@ -58,14 +58,15 @@
 
     internal static readonly Playground Playground = new(typeof(HeroNumber),
         new("Value") { Start = "17,737.55" }, new("Size", "small", "medium", "large") { Start = "large" }, new("Ink", "plain", "gold", "prism") { Start = "gold" },
-        new("Note") { Start = "true" }, new("Loading") { Start = "false" }, new("Width") { From = 110, To = 350, Start = "350" })
+        new("Note") { Start = "true" }, new("Change") { Start = "true" }, new("Lead") { Start = "false" }, new("Loading") { Start = "false" }, new("Width") { From = 110, To = 350, Start = "350" })
     {
         Sets = turned =>
         [
-            ("Label", "PUMBILITY"), ("Note", turned.Is("Note") ? $"#{Place}, up 55 places since July" : null), ("Load", turned.Is("Loading") ? Load.First : Load.Ready)
+            ("Label", "PUMBILITY"), ("Note", turned.Is("Note") ? $"#{Place}, up 55 places since July" : null), ("Load", turned.Is("Loading") ? Load.First : Load.Ready),
+            ("Change", turned.Is("Change") ? typeof(Examples.HeroNumber.ItsChange) : null), ("Lead", turned.Is("Lead") ? typeof(Examples.HeroNumber.ItsFace) : null)
         ],
         Around = (number, turned) => @<div style="width:@(turned["Width"])px;max-width:min(100%,calc(100vw - 4.25rem))">@number</div>
     };
 
-    internal static readonly RenderFragment Picture = @<HeroNumber Label="PUMBILITY" Value="17,737.55" Size="Size.Large" Ink="HeroInk.Gold" />;
+    internal static readonly RenderFragment Picture = @<HeroNumber Label="PUMBILITY" Value="17,737.55" Size="Size.Large" Ink="HeroInk.Gold"><Change><Change By="36" /></Change></HeroNumber>;
 }

@@ -1,6 +1,6 @@
 <div class="live@(Waits ? " piu-skel" : null)" aria-busy="@(Waits ? "true" : null)" inert="@Waits">
     <div class="@(_play.Wide ? "play play-wide" : "play")">
-        <div class="@(_play.Wide ? "play-stage ex-stage" : "play-stage ex-stage ex-center")" lang="@Language">@_play.Draw(_turned)</div>
+        <div class="@(_play.Wide ? "play-stage ex-stage" : "play-stage ex-stage ex-center")" lang="@Language">@if (_play.FollowsTheMix(_turned)) {<EachMix Context="mix">@_play.Draw(_turned, mix)</EachMix>} else {@_play.Draw(_turned)}</div>
         <div class="play-knobs" role="group" aria-label="Controls">
             <h3>Controls</h3>
             @foreach (var knob in _play.Knobs)

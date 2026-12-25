@@ -1,0 +1,21 @@
+@namespace ScoreTracker.Web.Components
+
+<div class="sh-box" data-panel="box">
+    @Before
+    <Icon Name="IconName.Search" />
+    <input type="search" role="combobox" aria-expanded="false" aria-controls="@AnswersId" aria-autocomplete="list"
+           aria-label="@L["Find a page, chart or player"]" placeholder="@L["Find a page, chart or player"]" enterkeyhint="go"
+           autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus="@HasTheCursorFirst" data-clarity-mask="true" />
+    <IconButton Icon="IconName.Close" Label="@L["Empty the box"]" Size="LibrarySize.Small" ShowsName="false" tabindex="-1" data-panel="empty" hidden />
+    @After
+</div>
+
+@code {
+    [Parameter] [EditorRequired] public string AnswersId { get; set; } = string.Empty;
+
+    [Parameter] public bool HasTheCursorFirst { get; set; }
+
+    [Parameter] public RenderFragment? Before { get; set; }
+
+    [Parameter] public RenderFragment? After { get; set; }
+}

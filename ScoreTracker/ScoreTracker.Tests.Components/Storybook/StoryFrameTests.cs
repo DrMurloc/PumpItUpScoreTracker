@@ -179,7 +179,7 @@ public sealed class StoryFrameTests : StorybookTestBase
 
     private static IEnumerable<Type> InPlayground(Playground playground)
     {
-        return playground.Knobs.SelectMany(knob => knob.Options.DefaultIfEmpty(knob.Start).Select(option =>
+        return playground.Knobs.SelectMany(knob => (playground.LookOf(knob) == KnobLook.Switch ? ["true", "false"] : knob.Options.DefaultIfEmpty(knob.Start)).Select(option =>
             {
                 var turned = new Turned(playground.Knobs) { [knob.Name] = option };
                 return playground.Shown(turned).Values.OfType<Type>();

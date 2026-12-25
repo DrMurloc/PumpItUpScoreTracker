@@ -1,0 +1,12 @@
+<FactRows Items="Night" />
+
+@code {
+    private IReadOnlyList<Fact> Night =>
+    [
+        new("Charts", "14"),
+        new("First one", @<ChartName Chart="SampleCharts.Dancing" Mix="Mix" Size="Size.Small" />),
+        new("Went up most", @<ChartName Chart="SampleCharts.StarCommand" Mix="Mix" Size="Size.Small" />),
+        new("Hardest", @<ChartName Chart="SampleCharts.NeoCatharsis" Mix="Mix" Size="Size.Small" />),
+        new("Best score", @<ChartName Chart="SampleCharts.CapriceOfDjOtada" Mix="Mix" Size="Size.Small" />)
+    ];
+}

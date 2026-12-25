@@ -27,7 +27,8 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
                      ("a dialog with a number", "Dialog", "[data-opens=going]"),
                      ("a dialog with a key", "Dialog", "main:has(.live:not([inert]) > #key) [data-opens=key]"),
                      ("a menu", "Popover", "[popovertarget][aria-label^=More]"),
-                     ("a menu with one row picked", "Icon", ".pg-places [popovertarget]")
+                     ("a menu with one row picked", "Icon", ".pg-places [popovertarget]"),
+                     ("what a play earned", "PlayMarks", ".ex button.piu-earned >> nth=0")
                  })
         foreach (var width in new[] { 1280, 390 })
         foreach (var engine in Enum.GetValues<Engine>())

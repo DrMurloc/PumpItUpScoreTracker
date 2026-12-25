@@ -1,0 +1,47 @@
+@namespace ScoreTracker.Components
+@using System.Text
+@attribute [Says("Hidden from screen readers, because the name is always beside it.")]
+
+<span @attributes="More" class="piu-monogram" data-letters="@LettersOf(Name)" data-hue="@HueOf(Name)" aria-hidden="true" style="--face:@Faces.HeightOf(Size)">@if (Picture != null) {<img src="@Picture" alt="" />}</span>
+
+@code {
+    private const int Hues = 6;
+    private const uint Start = 2166136261;
+    private const uint Step = 16777619;
+
+    private static readonly char[] Between = [' ', '\t', '\n', '\u00a0', '-', '–', '_', '/', '.'];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The letters and the color come from it: the first letters of its first two words, or the first two letters of one word.")]
+    public string Name { get; set; } = "";
+
+    [Parameter]
+    [Says("Its own mark, when it has one. The letters lie under it, so they show when it doesn’t load.")]
+    public string? Picture { get; set; }
+
+    [Parameter]
+    [Says("`Row` 24, `Tile` 32, `Card` 40, `Page` 56, as PlayerFace.")]
+    public ArtSize Size { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private static string LettersOf(string name)
+    {
+        var words = name.Split(Between).Select(word => word.EnumerateRunes().Where(Rune.IsLetterOrDigit).ToArray()).Where(word => word.Length > 0).ToArray();
+        if (words.Length == 0) return "?";
+        if (StandsAlone(words[0][0].Value)) return words[0][0].ToString();
+        var second = words.Length > 1 ? words[1][0].ToString() : words[0].Length > 1 ? words[0][1].ToString() : "";
+        return $"{words[0][0]}{second}".ToUpperInvariant();
+    }
+
+    private static bool StandsAlone(int letter) => letter is >= 0x1100 and <= 0x11ff or >= 0x3040 and <= 0x30ff or >= 0x3130 and <= 0x318f or >= 0x3400 and <= 0x9fff or >= 0xac00 and <= 0xd7af or >= 0x20000;
+
+    private static uint HueOf(string name)
+    {
+        var hash = Start;
+        foreach (var letter in name.Trim().ToLowerInvariant().EnumerateRunes()) hash = unchecked((hash ^ (uint)letter.Value) * Step);
+        return (hash ^ (hash >> 13)) % Hues + 1;
+    }
+}

@@ -1,0 +1,44 @@
+<svg class="wl" viewBox="0 0 @(_columns * 10 + 1) @(_rows * 10)" preserveAspectRatio="none" style="--rows:@_rows;--cols:@_columns" aria-hidden="true">
+    @for (var i = 0; i < _blocks.Length; i++)
+    {
+        @if (_blocks[i].Length > 0)
+        {
+            <path class="w@(i)" d="@_blocks[i]" />
+        }
+    }
+</svg>
+
+@code {
+    private const int BlocksAtMost = 240;
+    private const int Across = 48;
+
+    private string[] _blocks = [];
+    private int _columns;
+    private int _rows;
+
+    [Parameter] [EditorRequired] public int Won { get; set; }
+
+    [Parameter] [EditorRequired] public int Ties { get; set; }
+
+    [Parameter] [EditorRequired] public int Lost { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var share = Math.Min(1, (double)BlocksAtMost / (Won + Ties + Lost));
+        var blocks = new[] { Won, Ties, Lost }
+            .Select(charts => charts == 0 ? 0 : Math.Max(1, (int)Math.Round(charts * share, MidpointRounding.AwayFromZero))).ToArray();
+        _rows = Math.Max(1, (int)Math.Ceiling(blocks.Sum() / (double)Across));
+        _columns = (int)Math.Ceiling(blocks.Sum() / (double)_rows);
+        var from = 0;
+        _blocks = blocks.Select(count =>
+        {
+            from += count;
+            return string.Concat(Enumerable.Range(from - count, count).Select(Block));
+        }).ToArray();
+    }
+
+    private string Block(int which)
+    {
+        return Invariant($"M{which / _rows * 10 + 2} {which % _rows * 10 + .8}h7l-1.2 8.4h-7z");
+    }
+}

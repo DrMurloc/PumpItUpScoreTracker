@@ -152,3 +152,4 @@ a.piu-player:focus-visible{outline:2px solid var(--ring);outline-offset:3px;bord
 .piu-marks i{width:.625rem;height:.625rem;border-radius:3px;background:var(--m)}
 .piu-marks .piu-icon{width:1rem;height:1rem;color:color-mix(in srgb,var(--m) 78%,var(--mix-ink))}
 .piu-grade[data-inline]{display:inline-block;vertical-align:-.15em}
+img[data-lost],:not(img[data-lost])+[data-instead]{display:none!important}

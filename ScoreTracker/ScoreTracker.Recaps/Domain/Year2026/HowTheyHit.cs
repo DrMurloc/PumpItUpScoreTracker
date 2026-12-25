@@ -1,3 +1,5 @@
+using ScoreTracker.SharedKernel.Enums;
+
 namespace ScoreTracker.Recaps.Domain.Year2026;
 
 internal static class HowTheyHit
@@ -5,7 +7,6 @@ internal static class HowTheyHit
     private const int HardFirstPassesToJudge = 10;
     private const int LostRunsToJudge = 10;
     private const int PlaysToJudge = 40;
-    private const int FailsToJudge = 10;
     private const int FewestStops = 5;
 
     private const int Greats = 0;
@@ -18,21 +19,34 @@ internal static class HowTheyHit
 
     public static Measure? BadsForEveryMiss(PlayersYear year)
     {
-        if (SlipsOf(year) is not var (own, others)) return null;
+        return TimesTheUsual(year) is var (bads, misses) ? new Measure(bads / misses, bads >= 1) : null;
+    }
 
-        var bads = (own[Bads] + 1) / (others[Bads] + 1);
-        var misses = (own[Misses] + 1) / (others[Misses] + 1);
-        return new Measure(bads / misses, bads >= 1);
+    public static (double Bads, double Misses)? TimesTheUsual(PlayersYear year)
+    {
+        return SlipsOf(year) is var (own, others)
+            ? ((own[Bads] + 1) / (others[Bads] + 1), (own[Misses] + 1) / (others[Misses] + 1))
+            : null;
     }
 
     public static Measure? MoreMissesAmongTheSlips(PlayersYear year)
     {
-        return MoreOfTheSlips(year, Misses);
+        return MoreThanOthers(MissesAmongTheSlips(year));
+    }
+
+    public static (double Own, double Others)? MissesAmongTheSlips(PlayersYear year)
+    {
+        return AmongTheSlips(year, Misses);
     }
 
     public static Measure? MoreGreatsAmongTheSlips(PlayersYear year)
     {
-        return MoreOfTheSlips(year, Greats);
+        return MoreThanOthers(GreatsAmongTheSlips(year));
+    }
+
+    public static (double Own, double Others)? GreatsAmongTheSlips(PlayersYear year)
+    {
+        return AmongTheSlips(year, Greats);
     }
 
     public static Measure? PeopleNearbyBelow(PlayersYear year)
@@ -56,26 +70,37 @@ internal static class HowTheyHit
 
     public static Measure? PlaysFailed(PlayersYear year)
     {
-        var plays = SinceFailsAreKept(year);
-        var finished = plays.Count(play => !play.IsAStop);
-        return plays.Count >= PlaysToJudge && finished > 0
-            ? new Measure(plays.Count(play => play.IsAFail) / (double)finished)
-            : null;
+        return Stops(year).All >= PlaysToJudge ? Fails(year).From(1) : null;
+    }
+
+    public static Share Fails(PlayersYear year)
+    {
+        return Share.Of(SinceFailsAreKept(year).Where(play => !play.IsAStop).ToArray(), play => play.IsAFail);
     }
 
     public static Measure? PlaysStopped(PlayersYear year)
     {
-        var plays = SinceFailsAreKept(year);
-        var stops = plays.Count(play => play.IsAStop);
-        return plays.Count >= PlaysToJudge ? new Measure(stops / (double)plays.Count, stops >= FewestStops) : null;
+        var stops = Stops(year);
+        return stops.From(PlaysToJudge, stops.Part >= FewestStops);
     }
 
-    public static Measure? FailsWalkedOff(PlayersYear year)
+    public static Share Stops(PlayersYear year)
     {
-        var fails = SinceFailsAreKept(year).Where(play => play.IsAFail).ToArray();
-        return fails.Length >= FailsToJudge
-            ? new Measure(fails.Count(fail => fail.IsWalkOff) / (double)fails.Length)
-            : null;
+        return Share.Of(SinceFailsAreKept(year), play => play.IsAStop);
+    }
+
+    public static PhoenixLetterGrade? TheGoalOfTheStops(PlayersYear year)
+    {
+        return SinceFailsAreKept(year).Where(play => play.IsAStop)
+            .Select(stop => (Grade: stop.StoppedForGrade, Plate: stop.StoppedForGrade == null ? stop.StoppedForPlate : null))
+            .Where(goal => goal.Grade != null || goal.Plate != null).GroupBy(goal => goal)
+            .OrderByDescending(goal => goal.Count()).ThenByDescending(goal => goal.Key.Grade)
+            .Select(goal => goal.Key.Grade).FirstOrDefault();
+    }
+
+    public static Share WalkOffs(PlayersYear year)
+    {
+        return Share.Of(SinceFailsAreKept(year).Where(play => play.IsAFail).ToArray(), fail => fail.IsWalkOff);
     }
 
     public static double[] MarksOf(RecapPlay run)
@@ -100,10 +125,15 @@ internal static class HowTheyHit
         return compared is { Count: > 0 } ? compared.Average(run => run.Own[Score] - run.Others[Score]) : null;
     }
 
-    private static Measure? MoreOfTheSlips(PlayersYear year, int judgment)
+    private static Measure? MoreThanOthers((double Own, double Others)? share)
+    {
+        return share is var (own, others) ? new Measure(own - others) : null;
+    }
+
+    private static (double Own, double Others)? AmongTheSlips(PlayersYear year, int judgment)
     {
         return SlipsOf(year) is var (own, others) && own.Sum() > 0
-            ? new Measure(own[judgment] / own.Sum() - others[judgment] / others.Sum())
+            ? (own[judgment] / own.Sum(), others[judgment] / others.Sum())
             : null;
     }
 

@@ -83,7 +83,6 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "NAV-013")]
     public void GroupsRenderInTheSameOrderAsTheDesktopMenus()
     {
         var sheet = Render(Model());
@@ -141,7 +140,6 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "NAV-014")]
     public void TheDrillAffordancesShipInertForNavJsToPromote()
     {
         var sheet = Render(Model());

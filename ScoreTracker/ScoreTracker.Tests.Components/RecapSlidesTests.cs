@@ -1,7 +1,10 @@
+using System.Text.Encodings.Web;
 using AngleSharp.Dom;
 using Bunit;
+using Microsoft.AspNetCore.Html;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Web.Components.Recaps.Frame;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components;
@@ -10,6 +13,21 @@ public sealed class RecapSlidesTests : RecapTestBase
 {
     private static readonly CoverSlide OnThePad = new(new[] { MixEnum.Phoenix2, MixEnum.Phoenix }, false);
     private static readonly GoodbyeSlide WithoutASong = new(415, null);
+
+    [Fact]
+    [Trait("Verifies", "DECK-018")]
+    public async Task WhatWaitsBehindASlideIsSentAsTextSoTheBrowserBuildsNoneOfItBeforeSomebodyOpensIt()
+    {
+        var recap = new PagesBehindAsText(new HtmlString("<p>A</p><template data-behind=\"sh-x\"><b>1 &lt; 2</b></template>"));
+        await using var page = new StringWriter();
+        await using var atOnce = new StringWriter();
+
+        await recap.WriteToAsync(page);
+        recap.WriteTo(atOnce, HtmlEncoder.Default);
+
+        Assert.Equal("<p>A</p><script type=\"text/html\" data-behind=\"sh-x\"><b>1 &lt; 2</b></script>", page.ToString());
+        Assert.Equal(page.ToString(), atOnce.ToString());
+    }
 
     [Fact]
     [Trait("Verifies", "Y26-001")]

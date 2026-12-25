@@ -1,10 +1,14 @@
 <Panel>
-    <ChildContent><HeroNumber Label="PUMBILITY" Value="@Totals[_at]" Size="Size.Large" Ink="HeroInk.Gold" Crossed="@(_at == Totals.Length - 1)" /></ChildContent>
+    <ChildContent>
+        <HeroNumber Label="PUMBILITY" Value="@Totals[_at].Total" Size="Size.Large" Ink="HeroInk.Gold" Crossed="@(_at == Totals.Length - 1)">
+            <Change>@if (Totals[_at].Gained is { } gained) {<Change By="gained" />}</Change>
+        </HeroNumber>
+    </ChildContent>
     <Foot><Button Icon="@(_at == Totals.Length - 1 ? IconName.Restart : IconName.Upload)" OnClick="() => _at = (_at + 1) % Totals.Length">@(_at == Totals.Length - 1 ? "Start again" : "Import scores")</Button></Foot>
 </Panel>
 
 @code {
-    private static readonly string[] Totals = ["17,701.20", "17,737.55", "17,802.45"];
+    private static readonly (string Total, double? Gained)[] Totals = [("17,701.20", null), ("17,737.55", 36.35), ("17,802.45", 64.9)];
 
     private int _at;
 }

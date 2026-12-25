@@ -1,0 +1,15 @@
+<Panel Title="Singles, by grade">
+    <div class="pg-folders">
+        @foreach (var folder in _folders)
+        {
+            <FolderBar GradeCounts="folder.Grades" Total="folder.Charts" Mix="MixEnum.Phoenix2" Href="#">
+                <Lead><DifficultyBubble Type="ChartType.Single" Level="folder.Level" Mix="MixEnum.Phoenix2" Size="ArtSize.Tile" /></Lead>
+            </FolderBar>
+        }
+    </div>
+</Panel>
+
+@code {
+    private static readonly SampleFolder[] _folders =
+        [SampleFolders.S20, SampleFolders.S21, SampleFolders.S22, SampleFolders.S23, SampleFolders.S24, SampleFolders.S25, SampleFolders.S26];
+}

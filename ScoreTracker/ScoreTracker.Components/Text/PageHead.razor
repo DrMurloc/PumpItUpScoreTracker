@@ -18,14 +18,14 @@
         }
         @if (Lead != null)
         {
-            <div class="lead">@Lead</div>
+            <div class="lead">@if (IsComing) {<span class="piu-skel" style="width:3.5rem;height:3.5rem;border-radius:.7rem"></span>} else {@Lead}</div>
         }
         <div class="titles">
             @if (BigNumber != null)
             {
                 @BigNumber
             }
-            else if (string.IsNullOrEmpty(Title))
+            else if (IsComing)
             {
                 <h1 class="piu-h1" aria-busy="true"><span class="piu-skel" style="width:min(14rem,70%)"></span><span class="piu-hide">@L["Loading"]</span></h1>
             }
@@ -108,6 +108,8 @@
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
     private bool HasWay => Crumbs is { Count: > 0 };
+
+    private bool IsComing => BigNumber == null && string.IsNullOrEmpty(Title);
 
     private bool HasCapitals => BigNumber != null || Eyebrow != null || (EyebrowLink != null && !HasWay);
 

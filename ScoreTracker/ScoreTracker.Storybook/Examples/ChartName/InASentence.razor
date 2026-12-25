@@ -1,0 +1,19 @@
+@using ScoreTracker.Storybook.Examples.Time
+<ul class="pg-feed">
+    <li>
+        <p>You passed <ChartName Chart="SampleCharts.NeoCatharsis" Mix="Mix" Size="Size.Small" ShowPicture="false" /> for the first time.</p>
+        <Time At="@Moments.Now.AddHours(-3)" />
+    </li>
+    <li>
+        <p><ChartName Chart="SampleCharts.StarCommand" Mix="Mix" Size="Size.Small" ShowPicture="false" /> went up 2,469, to 971,066.</p>
+        <Time At="@Moments.Now.AddHours(-3)" />
+    </li>
+    <li>
+        <p><ChartName Chart="SampleCharts.Dancing" Mix="Mix" Size="Size.Small" ShowPicture="false" /> is #20 in your top 50.</p>
+        <Time At="@Moments.Now.AddDays(-2)" />
+    </li>
+    <li>
+        <p>TWISTR is 11,530 ahead of you on <ChartName Chart="SampleCharts.Odin" Mix="Mix" Size="Size.Small" ShowPicture="false" />.</p>
+        <Time At="@Moments.Day(10, 12).AddHours(20)" />
+    </li>
+</ul>

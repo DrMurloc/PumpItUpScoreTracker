@@ -1,0 +1,17 @@
+<FactRows Items="_facts" />
+
+@code {
+    private static readonly Fact[] _facts =
+    [
+        new("World", @<Change By="55" Of="ChangeKind.Places"><From>#@(809)</From><To>#@(754)</To></Change>),
+        new("Competitive level", @<Change><From>22.00</From><To>22.13</To></Change>),
+        new("Iolite Sky", @<Change By="1" Of="ChangeKind.Difficulty">
+            <From><DifficultyBubble Type="ChartType.Double" Level="20" Mix="MixEnum.Phoenix" /></From>
+            <To><DifficultyBubble Type="ChartType.Double" Level="21" Mix="MixEnum.Phoenix2" /></To>
+        </Change>),
+        new("Its tier", @<Change>
+            <From><Tag Words="Hard" Tier="TierColor.Hard" /></From>
+            <To><Tag Words="Very Hard" Tier="TierColor.VeryHard" /></To>
+        </Change>)
+    ];
+}

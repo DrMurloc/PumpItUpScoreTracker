@@ -21,6 +21,16 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - NAV-003 Tier Lists moves into Play below 1280 pixels (removed 2026-12-24): the menu is the same at every desktop width.
 - NAV-005 Import Scores in the menus goes to the mix's importer, in the avatar menu always to the Phoenix one (removed 2026-12-24): the avatar menu goes to the mix's importer too. Replaced by NAV-024.
 - NAV-008 A menu opens on a click, one at a time (removed 2026-12-24): Menu and the search open one panel. Replaced by NAV-025.
+- NAV-011 The bottom nav's slots (removed 2026-12-24): Search and More became one Menu, and PUMBILITY or Charts took the spot. Replaced by NAV-028.
+- NAV-013 The More sheet holds the menus' entries in groups (removed 2026-12-24): the phone has the same menu as the desktop. Replaced by NAV-023.
+- NAV-014 The More sheet is a grid where there is room, sections where there is not (removed 2026-12-24): every page is one press away on every screen. Replaced by NAV-029.
+- NAV-015 One sheet at a time, and the search sheet is ready to type (removed 2026-12-24): the menu and the search are one sheet. Replaced by NAV-029.
 - RAND-015 Most of the Chart Randomizer reads in English in every locale (removed 2026-12-20): its words are translated. Replaced by RAND-017.
 - SEARCH-001 One search box on every page, in the app bar or a sheet (removed 2026-12-24): the app bar has a search of its own. Replaced by SEARCH-013.
+- SEARCH-002 Three sections in a fixed order, each capped and labelled (removed 2026-12-24): the search finds pages, folders and communities too, and leads with the answer. Replaced by SEARCH-015.
+- SEARCH-003 A blank box lists charts only (removed 2026-12-24): it shows where the player was last. Replaced by SEARCH-014.
+- SEARCH-008 A player row shows who it is and how they relate to you (removed 2026-12-24): the row says it in words. Replaced by SEARCH-022.
+- SEARCH-009 A board player row shows the tag's name and its link (removed 2026-12-24): site players and board players share one section. Replaced by SEARCH-022.
+- SEARCH-010 Picking a row opens its page (removed 2026-12-24): there are more kinds of row. Replaced by SEARCH-026.
+- SEARCH-011 The search runs once typing pauses (removed 2026-12-24): only players wait for a pause. Replaced by SEARCH-022.
 - SPECTATE-009 The page's words are in English in every language (removed 2026-12-20): they are translated. Replaced by SPECTATE-010.

@@ -1,3 +1,5 @@
+using ScoreTracker.SharedKernel.Enums;
+
 namespace ScoreTracker.Recaps.Contracts;
 
 [ExcludeFromCodeCoverage]
@@ -6,6 +8,8 @@ public abstract record Proof;
 [ExcludeFromCodeCoverage]
 public abstract record PlainProof : Proof
 {
+    public MixEnum Mix { get; init; } = MixEnum.Phoenix2;
+
     public sealed record PlaceInTheWorld(int Place, Guid ChartId) : PlainProof;
 
     public sealed record HardestPass(Guid ChartId, int Score) : PlainProof;

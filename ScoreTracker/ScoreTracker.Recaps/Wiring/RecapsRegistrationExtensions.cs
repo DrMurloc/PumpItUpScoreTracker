@@ -14,6 +14,7 @@ public static class RecapsRegistrationExtensions
         services.AddTransient<IRecapRepository, EFRecapRepository>();
         services.AddTransient<IAccountPurgeRepository, EFAccountPurgeRepository>();
         services.AddTransient<EverybodyReader>();
+        services.AddTransient<RecapMaker>();
         services.AddSingleton<RecapGate>();
         services.AddSingleton<PurgedAccounts>();
         services.AddSingleton<IDbModelContribution, RecapsModelContribution>();

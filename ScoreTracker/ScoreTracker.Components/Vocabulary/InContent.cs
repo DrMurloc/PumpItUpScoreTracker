@@ -11,6 +11,10 @@ internal static class InContent
         FramesOf(content).FirstOrDefault(frame => frame.FrameType is RenderTreeFrameType.Component or RenderTreeFrameType.Element) is { FrameType: RenderTreeFrameType.Component } first
         && first.ComponentType == typeof(T);
 
+    public static object? SettingOf<T>(RenderFragment? content, string setting) where T : IComponent => FramesOf(content)
+        .SkipWhile(frame => frame.FrameType != RenderTreeFrameType.Component || frame.ComponentType != typeof(T)).Skip(1).TakeWhile(frame => frame.FrameType == RenderTreeFrameType.Attribute)
+        .Where(frame => frame.AttributeName == setting).Select(frame => frame.AttributeValue).FirstOrDefault();
+
     public static int LettersOf(RenderFragment? content) => FramesOf(content).Sum(frame => frame.FrameType switch
     {
         RenderTreeFrameType.Text => frame.TextContent.Length,

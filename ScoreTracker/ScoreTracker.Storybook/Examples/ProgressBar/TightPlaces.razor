@@ -1,0 +1,13 @@
+<Panel Title="Títulos em que você está trabalhando">
+    <div class="pg-bars">
+        <ProgressBar Label="[S] EXPERT até SINGLE MASTER" Value="150.95" Max="1500" Words="150,95 de 1.500" Marks="_levels" />
+        <ProgressBar Label="Pontuações lidas da sua conta no piugame.com" Value="1041" Max="1689" Words="1.041 de 1.689 pontuações" />
+    </div>
+</Panel>
+
+@code {
+    private static readonly BarMark[] _levels =
+    [
+        new("LV.2", 200), new("LV.3", 400), new("LV.4", 600), new("LV.5", 800), new("LV.6", 1000), new("LV.7", 1100), new("LV.8", 1200), new("LV.9", 1300), new("LV.10", 1400)
+    ];
+}

@@ -1,0 +1,69 @@
+<style>
+.map td .pg-rule{display:block;margin-top:2px;font-size:13px;color:var(--mix-ink-muted)}
+.pg-open{display:grid;gap:.375rem;justify-items:start;max-width:17.5rem}.pg-open>button{margin-inline-start:0}.pg-open .piu-pop{width:100%}
+.pg-rem{--min:max(9rem,30%)}
+</style>
+
+<Section Title="All thirteen">
+    <p>They always come in this order, so the first one is the one that matters most.</p>
+    <div class="scroll"><table class="map">
+        <thead><tr><th>Mark</th><th>In words</th></tr></thead>
+        <tbody>
+            @foreach (var (mark, rule) in AllThirteen)
+            {
+                <tr><td><PlayMarks Items="[mark]" Limit="1" /></td><td>@mark.Words@if (rule != null) {<span class="pg-rule">@rule</span>}</td></tr>
+            }
+        </tbody>
+    </table></div>
+</Section>
+
+<Section Title="Every state">
+    <div class="pg-rem">
+        <States>
+            <State Label="Two"><PlayMarks Items="Two" /></State>
+            <State Label="More than two"><PlayMarks Items="Five" /></State>
+            <State Label="None" Note="Draws nothing"><PlayMarks Items="[]" /></State>
+            <State Label="Under a mouse"><PlayMarks Items="Five" data-force="hover" /></State>
+            <State Label="Under a finger"><PlayMarks Items="Five" data-force="active" /></State>
+            <State Label="Reached by keyboard"><PlayMarks Items="Five" data-force="focus" /></State>
+        </States>
+    </div>
+</Section>
+
+<Section Title="Opened">
+    <Example Of="typeof(Examples.PlayMarks.NineInFrench)" Title="Nine on one play, in French. Without Hardmode its two aren’t there." Drawn="true" />
+</Section>
+
+@code {
+    private static readonly PlayMark InTheTop50 = new(PlayMarkKind.Top50, $"#{12}", "In your PUMBILITY top 50");
+    private static readonly PlayMark Gained = new(PlayMarkKind.Gain, "+5.3", "What this play added to your PUMBILITY");
+    private static readonly PlayMark Tried = new(PlayMarkKind.Tries, "9 tries", "Attempts before this clear");
+    private static readonly PlayMark OneOfTheFirst = new(PlayMarkKind.First, "3rd in S25", "One of your first passes in this folder");
+    private static readonly PlayMark OnTheOfficialBoard = new(PlayMarkKind.Official, $"~#{412}", "Estimated place on the official board");
+
+    private static readonly PlayMark[] Two = [InTheTop50, Gained];
+
+    private static readonly PlayMark[] Five =
+    [
+        InTheTop50 with { Number = $"#{6}" }, Gained with { Number = "+7.6" }, OneOfTheFirst with { Number = "1st in S26" }, OnTheOfficialBoard, Tried with { Number = "12 tries" }
+    ];
+
+    private static readonly (PlayMark Mark, string? Rule)[] AllThirteen =
+    [
+        (InTheTop50, null),
+        (Gained, null),
+        (new(PlayMarkKind.Hardmode, $"#{7}", "In your Hardmode fifty"), null),
+        (new(PlayMarkKind.HardmodeGain, "+3.1", "What this play added to your Hardmode pool"), null),
+        (new(PlayMarkKind.Folder, "D20", "Nearly complete folder"), "From 90% passed."),
+        (new(PlayMarkKind.Rates, "23.5", "What this score rates, 1.4 above your level when the session reached it"), "Only when it’s above."),
+        (OneOfTheFirst, null),
+        (OnTheOfficialBoard, null),
+        (Tried with { Number = "7 tries" }, null),
+        (new(PlayMarkKind.Elsewhere, "other mix", "Passed in other mixes"), null),
+        (new(PlayMarkKind.OverPhoenix, "+4,210 over Phoenix", "The first Phoenix 2 score to beat your Phoenix best"), null),
+        (new(PlayMarkKind.Better, "+1,921 better", "Upscore"), null),
+        (new(PlayMarkKind.FirstPass, "New pass", "Your first pass on this chart"), null)
+    ];
+
+    internal static readonly RenderFragment Picture = @<div class="piu-stack" data-gap="12"><PlayMarks Items="Two" /><PlayMarks Items="[OneOfTheFirst, Tried]" /><PlayMarks Items="[AllThirteen[4].Mark, OnTheOfficialBoard]" /></div>;
+}

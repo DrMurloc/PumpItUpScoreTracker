@@ -18,7 +18,7 @@
 
     private static string BadgeUrl(Phoenix2PumbilityLevel rung)
     {
-        return $"https://piuimages.arroweclip.se/pumbility/p2/pumbility_{rung.Index:00}.png";
+        return GamePictures.PumbilityLevel(rung.Index);
     }
 
     private string AltText(Phoenix2PumbilityLevel rung)

@@ -6,7 +6,7 @@ namespace ScoreTracker.Web.Components.Recaps.Year2026.Words;
 
 public static class BadgeWords
 {
-    public static Sentence NameOf(this IStringLocalizer<App> L, Badge2026 badge, OpenedRecap recap)
+    public static Sentence NameOf(this IStringLocalizer<App> L, Badge2026 badge, RecapPerson player)
     {
         return badge switch
         {
@@ -21,7 +21,7 @@ public static class BadgeWords
             Badge2026.ExitStageBreak => new Sentence(L["Exit, Stage Break"]),
             Badge2026.DoYouWorkHere => new Sentence(L["Do You Work Here?"]),
             Badge2026.CantItsThursday => new Sentence(L["Can't, It's Thursday"]),
-            Badge2026.AWildNameAppeared => new Sentence(L["A Wild {0} Appeared"], recap.Player),
+            Badge2026.AWildNameAppeared => new Sentence(L["A Wild {0} Appeared"], player),
             Badge2026.JustOneCredit => new Sentence(L["Just One Credit"]),
             Badge2026.SirWereClosing => new Sentence(L["Sir, We're Closing"]),
             Badge2026.StretchFirst => new Sentence(L["Stretch First"]),

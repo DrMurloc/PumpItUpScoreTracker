@@ -1,0 +1,82 @@
+<RecapSheet Name="@PersonDoor.Sheet" Key="Of.Person.Id">
+    <div class="pg">
+        <div class="scene">
+            <div class="hi">
+                <h2 id="t-@RecapSheet.AddressOf(PersonDoor.Sheet, Of.Person.Id)" data-fit="2"><PersonName Of="Of.Person" /></h2>
+                <p class="from">
+                    @if (Of.Community != null)
+                    {
+                        <span class="cut">@Of.Community</span>
+                    }
+                    @if (Of.Person.Country is { } country)
+                    {
+                        <span class="land cut"><FlagPaint Of="@country" /><b class="cut">@RecapWords.Typeset(country)</b></span>
+                    }
+                </p>
+            </div>
+            <div class="is">
+                @foreach (var kind in Of.Kinds)
+                {
+                    <div class="@(kind.IsYoursToo ? "thing too" : "thing")" data-copy="@kind.Key"></div>
+                }
+            </div>
+            <div class="meet">
+                @if (Of.Story is var (chart, story))
+                {
+                    var says = L.StoryOf(story);
+                    <div class="ask">
+                        <SongPicture Of="chart" WithItsBall="true" />
+                        <div><em><Say Text="@L["So,"]" /></em><b class="song"><Say Text="@L["{0}?"]" With="[chart]" /></b><p><Say Text="@says.Text" With="says.With" /></p></div>
+                    </div>
+                }
+                <div class="two">
+                    <Figure As="Poses.Of(Of.Type)" Of="Of.Person" Class="them" />
+                    <span data-copy="@You"></span>
+                    <svg class="pow" viewBox="0 0 70 70" aria-hidden="true"><path d="M35 24V4M46 28 60 13M49 38H68M24 28 10 13M21 38H2" /></svg>
+                </div>
+            </div>
+            <i class="floor"></i>
+        </div>
+        <div class="side">
+            @if (Of.InCommon.Count > 0)
+            {
+                <section class="ground first">
+                    <h3><span><Say Text="@L["Common ground"]" /></span><NumberArt Text="@Recap.Words.Count(Of.InCommon.Count)" Line="0" /></h3>
+                    <ul>@Tiles(Of.InCommon)</ul>
+                </section>
+            }
+            @if (Of.TheirsAlone.Count > 0)
+            {
+                <section class="@(Of.InCommon.Count > 0 ? "ground" : "ground first")">
+                    <h3><Say Text="@L["What {0} has been up to"]" With="[Of.Person]" Plainly="true" /></h3>
+                    <ul>@Tiles(Of.TheirsAlone)</ul>
+                    @if (Of.MoreOfTheirs > 0)
+                    {
+                        <p class="rest"><Say Text="@L["Things: and {0} more"]" With="[Of.MoreOfTheirs]" Plainly="true" /></p>
+                    }
+                </section>
+            }
+        </div>
+    </div>
+</RecapSheet>
+
+@code {
+    public const string You = "you";
+
+    [Parameter] [EditorRequired] public PersonsPage Of { get; set; } = null!;
+
+    private RenderFragment Tiles(IEnumerable<ThingHeld> things) => __builder =>
+    {
+        foreach (var thing in things)
+        {
+            @if (thing.NamesItsHolder)
+            {
+                <li><ThingTile Of="thing" Holder="Of.Person" /></li>
+            }
+            else
+            {
+                <li data-copy="@thing.Key"></li>
+            }
+        }
+    };
+}

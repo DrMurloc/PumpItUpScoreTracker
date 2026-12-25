@@ -6,7 +6,6 @@ namespace ScoreTracker.Recaps.Domain.Year2026;
 internal sealed record OwnDays(IReadOnlyList<DateOnly> Played, int All)
 {
     private static readonly OwnDays None = new(Array.Empty<DateOnly>(), 0);
-    private static readonly DateTimeOffset Phoenix2Opened = new(2026, 7, 9, 0, 0, 0, TimeSpan.Zero);
     private static readonly DateOnly PhoenixCountsForAFlagSince = new(2026, 7, 1);
     private static readonly DateTimeOffset TheEnd = RecapEditions.Year2026.Until.AddTicks(-1);
 
@@ -19,6 +18,16 @@ internal sealed record OwnDays(IReadOnlyList<DateOnly> Played, int All)
         var last = player.Imports.Select(import => import < TheEnd ? import : TheEnd).Append(sessions[^1][^1].At).Max();
         return new OwnDays(sessions.Select(session => clock.DayOf(session[0].At)).Distinct().ToArray(),
             clock.DayOf(last).DayNumber - clock.DayOf(onPhoenix2[0].At).DayNumber + 1);
+    }
+
+    public IReadOnlyList<int> Waits()
+    {
+        return Played.Zip(Played.Skip(1), (day, next) => next.DayNumber - day.DayNumber).ToArray();
+    }
+
+    public int HowMany(DayOfWeek weekday)
+    {
+        return Enumerable.Range(0, All).Count(day => Played[0].AddDays(day).DayOfWeek == weekday);
     }
 
     public static RecapPlay? FirstPlayOnPhoenix2(RecapPlayer player)
@@ -47,7 +56,7 @@ internal sealed record OwnDays(IReadOnlyList<DateOnly> Played, int All)
 
     private static IEnumerable<RecapPlay> PlaysOnPhoenix2(RecapPlayer player)
     {
-        return DatedPlaysOf(player, MixEnum.Phoenix2).Where(play => play.At >= Phoenix2Opened);
+        return DatedPlaysOf(player, MixEnum.Phoenix2).Where(play => play.At >= TheYear.Phoenix2Opened);
     }
 
     private static IReadOnlyList<RecapPlay> DatedPlaysOf(RecapPlayer player, MixEnum mix)

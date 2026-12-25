@@ -1,5 +1,5 @@
-<template data-behind="@Name">
-    <dialog class="@($"sheet {Name}")" tabindex="-1" aria-labelledby="t-@Name">
+<template data-behind="@Address">
+    <dialog class="@($"sheet {Name}")" tabindex="-1" aria-labelledby="t-@Address">
         <button class="x" data-close aria-label="@L["Close"]"></button>
         @ChildContent
     </dialog>
@@ -8,5 +8,14 @@
 @code {
     [Parameter] [EditorRequired] public string Name { get; set; } = string.Empty;
 
+    [Parameter] public object? Key { get; set; }
+
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string Address => Key == null ? Name : AddressOf(Name, Key);
+
+    public static string AddressOf(string name, object key)
+    {
+        return $"{name}-{key}";
+    }
 }

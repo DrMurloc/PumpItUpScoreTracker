@@ -10,16 +10,17 @@ internal static class PumbilityPool
     private static readonly ScoringConfiguration Pumbility =
         ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix2, false);
 
-    public static IReadOnlyList<bool> CouldBeRaisedOnceItIsFull(PlayerOnMix player)
+    public static IReadOnlyList<PoolPlay> PlaysOnceItIsFull(PlayerOnMix player)
     {
         var worthOfACharts = new Dictionary<Guid, double>();
         var worths = new List<double>();
-        var could = new List<bool>();
+        var plays = new List<PoolPlay>();
         foreach (var play in player.Plays.Where(play => !play.IsWalkOff))
         {
             if (worths.Count >= Size)
-                could.Add(Pumbility.GetScore(play.Chart, RecapPlay.PerfectScore, PhoenixPlate.PerfectGame, false)
-                          > worths[^Size]);
+                plays.Add(new PoolPlay(
+                    Pumbility.GetScore(play.Chart, RecapPlay.PerfectScore, PhoenixPlate.PerfectGame, false) > worths[^Size],
+                    worthOfACharts.TryGetValue(play.Chart.Id, out var own) && own >= worths[^Size]));
             if (play.IsBroken || play.Score is not { } score) continue;
 
             var worth = Pumbility.GetScore(play.Chart, score, play.Plate ?? PhoenixPlate.RoughGame, false);
@@ -32,6 +33,8 @@ internal static class PumbilityPool
             worthOfACharts[play.Chart.Id] = worth;
         }
 
-        return could;
+        return plays;
     }
 }
+
+internal readonly record struct PoolPlay(bool CouldRaiseIt, bool IsOnOneOfItsCharts);

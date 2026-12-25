@@ -1,0 +1,13 @@
+<div class="pg-long">
+    <PageHead Crumbs="_rankings" Title="TWISTR" Note="@($"#{3} on the official board")">
+        <Lead><PlayerFace Player="SamplePlayers.Twistr" Size="ArtSize.Page" /></Lead>
+        <Actions><Button Href="#">Head to head</Button><IconButton Icon="IconName.More" Label="More" /></Actions>
+    </PageHead>
+    <PageHead Eyebrow="Community" Title="Bay Area Pump" Note="42 members, 1,310 passes this month">
+        <Lead><Monogram Name="Bay Area Pump" Size="ArtSize.Page" /></Lead>
+    </PageHead>
+</div>
+
+@code {
+    private static readonly Crumb[] _rankings = [new("Rankings", "#")];
+}

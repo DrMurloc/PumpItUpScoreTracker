@@ -1,0 +1,58 @@
+<style>
+.pg-center{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;min-height:178px}
+.pg-bars{display:grid;gap:1.25rem;width:100%}
+</style>
+
+<Play />
+
+<Section Title="What an import brought">
+    <Example Of="typeof(Examples.ProgressBar.WhatAnImportBrought)" Title="The lighter tip is new. Longest first, so the nearest title is on top." />
+</Section>
+
+<Section Title="Levels on the way">
+    <Example Of="typeof(Examples.ProgressBar.LevelsOnTheWay)" Title="Marks are where the levels really are. The ones you’ve passed are lit." />
+</Section>
+
+<Section Title="Three heights">
+    <Example Of="typeof(Examples.ProgressBar.ThreeHeights)" Title="4 in a row or a tile, 8 on a page, 12 when it’s what the page is about." Narrow="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="250">
+        <State Label="Nothing yet"><ProgressBar Label="Scores read" Value="0" Max="214" /></State>
+        <State Label="On its way"><ProgressBar Label="Scores read" Value="41" Max="214" /></State>
+        <State Label="Just gained"><ProgressBar Label="[S] EXPERT LV.2" Value="150.95" Max="200" Gained="20.39" /></State>
+        <State Label="The least you can gain" Note="0.12 of 1,000 still shows."><ProgressBar Label="RED BERYL" Value="737.55" Max="1000" Gained=".12" /></State>
+        <State Label="99.6%" Note="It stops short, so it doesn’t look done."><ProgressBar Label="RED BERYL" Value="996" Max="1000" /></State>
+        <State Label="Done"><ProgressBar Label="Scores read" Value="214" Max="214" Words="214 scores" Tone="Tone.Good" /></State>
+        <State Label="Nearly gone"><ProgressBar Label="Session time" Value="6128" Max="6300" Words="2:52 left" Tone="Tone.Caution" /></State>
+        <State Label="Over"><ProgressBar Label="Session time" Value="6430" Max="6300" Words="2:10 over" Tone="Tone.Caution" /></State>
+        <State Label="Nobody knows how much" Note="No bar. The pad and what it’s doing."><div class="piu-row" data-gap="8"><span class="piu-pad" style="--pad:1.125rem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="piu-h3">Signing in to piugame.com</span></div></State>
+    </States>
+</Section>
+
+<Section Title="Tight places">
+    <Example Of="typeof(Examples.ProgressBar.TightPlaces)" Title="Words that would touch are left out, their marks stay. A long name goes on two lines." Phone="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Name both ends" Note="What it is on the left, how much of how much on the right."><ProgressBar Label="Scores read" Value="41" Max="214" /></Do>
+        <Dont Title="A bar with nothing said" Note="Nobody knows what fills up, or what happens at the end."><span class="piu-meter" role="progressbar" aria-label="Progress" aria-valuenow="19" aria-valuemin="0" aria-valuemax="100" style="width:100%"><i style="--v:.19"></i></span></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly BarMark[] Levels = [new("LV.2", 200), new("LV.3", 400), new("LV.4", 600), new("LV.5", 800)];
+
+    internal static readonly Playground Playground = new(typeof(ProgressBar),
+        new("Value") { From = 0, To = 1000, Start = "737.55" }, new("Gained") { From = 0, To = 400, Start = "36.35" }, new("Size", "small", "medium", "large") { Start = "medium" },
+        new("Tone", "plain", "good", "caution"), new("Levels") { Label = "Marks", Start = "true" }, new("Label") { Start = "DIAMOND to RED BERYL" })
+    {
+        Wide = true,
+        Sets = turned => [("Max", 1000.0), ("Marks", turned.Is("Levels") ? new Named("_levels", Levels) : Array.Empty<BarMark>())],
+        Around = (bar, _) => @<div class="pg-center">@bar</div>
+    };
+
+    internal static readonly RenderFragment Picture = @<ProgressBar Label="DIAMOND LV.5" Value="137.55" Max="200" Gained="12.74" />;
+}

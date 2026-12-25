@@ -127,6 +127,8 @@ internal static class IconArt
 
     public static MarkupString Of(string picture) => new(Drawings[picture]);
 
+    public static MarkupString Draw(string picture) => new($"<svg class=\"piu-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\">{Of(picture)}</svg>");
+
     public static MarkupString Draw(IconName name, bool on = false, string mark = "") =>
         new($"<svg class=\"piu-icon\" {mark} viewBox=\"0 0 24 24\" aria-hidden=\"true\">{Of(name, on)}</svg>");
 

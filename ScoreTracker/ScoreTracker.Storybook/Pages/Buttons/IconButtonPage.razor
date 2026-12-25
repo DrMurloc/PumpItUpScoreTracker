@@ -1,5 +1,7 @@
 <style>
 .pg-place{width:100%;max-width:22rem}
+.pg-drawn{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem;width:100%;max-width:19rem}
+.pg-drawn>:first-child{flex:1 1 auto}
 .pg-known{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:1.125rem .25rem}
 .pg-known span{display:grid;align-content:start;justify-items:center;gap:.125rem;font-size:var(--type-note);line-height:1.35;color:var(--mix-ink-muted);text-align:center}
 table.pg-sizes.map td{vertical-align:middle}
@@ -42,6 +44,15 @@ table.pg-sizes.map td{vertical-align:middle}
     </States>
 </Section>
 
+<Section Title="Do and don’t">
+    <EachMix Context="mix">
+        <Duo>
+            <Do Title="Words for a page’s own idea" Note="Protect and Veto only exist in a draw."><div class="pg-drawn"><ChartName Chart="SampleCharts.Odin" Mix="mix" ShowPicture="false" Plain="true" /><Button Size="Size.Small">Protect</Button><Button Size="Size.Small">Veto</Button></div></Do>
+            <Dont Title="Not a picture to learn" Note="One red bin is Veto here, and Revoke further down the same page."><div class="pg-drawn"><ChartName Chart="SampleCharts.Odin" Mix="mix" ShowPicture="false" Plain="true" /><IconButton Size="Size.Small" Icon="IconName.Protect" Label="Protect" /><IconButton Size="Size.Small" Tone="Tone.Danger" Icon="IconName.Delete" Label="Veto" /></div></Dont>
+        </Duo>
+    </EachMix>
+</Section>
+
 @code {
     internal static readonly Playground Playground = new(typeof(IconButton),
         new("Icon", "close", "copy", "download", "share", "edit", "delete", "more") { Start = "share" },
@@ -49,7 +60,7 @@ table.pg-sizes.map td{vertical-align:middle}
         new("Busy"), new("Disabled"))
     {
         Sets = turned => [("Label", NameOf(turned)), ("OnClick", new Named(NameOf(turned)))],
-        Around = (button, turned) => @<div class="pg-place"><Panel><div class="piu-row" data-gap="12" data-nowrap><span class="piu-text" data-size="lead" data-weight="600" translate="no">Odin</span><span class="piu-tail" style="@(turned["Kind"] == "quiet" ? "margin-right:-.5625rem" : null)">@button</span></div></Panel></div>
+        Around = (button, turned) => @<div class="pg-place"><Panel><div class="piu-row" data-gap="12" data-nowrap><ChartName Chart="SampleCharts.Odin" Mix="MixEnum.Phoenix2" Note="@($"#{2} in your top 50")" Plain="true" /><span class="piu-tail" style="@(turned["Kind"] == "quiet" ? "margin-right:-.5625rem" : null)">@button</span></div></Panel></div>
     };
 
     private static string NameOf(Turned turned) => $"{turned["Icon"][..1].ToUpperInvariant()}{turned["Icon"][1..]}";
