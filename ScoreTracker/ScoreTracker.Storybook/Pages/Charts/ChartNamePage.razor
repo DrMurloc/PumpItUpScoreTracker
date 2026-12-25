@@ -1,9 +1,9 @@
 <style>
 .pg-feed{display:grid;margin:0;padding:0;list-style:none}
-.pg-feed>li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:1.25rem;padding:.8125rem 1.25rem}
+.pg-feed>li{display:flex;align-items:baseline;gap:0 1.25rem;padding:.8125rem 1.25rem}
 .pg-feed>li+li{border-top:1px solid var(--line)}
-.pg-feed p{margin:0;font-size:var(--type-body);line-height:1.75}
-.pg-feed .piu-time{font-size:var(--type-note);color:var(--mix-ink-muted);white-space:nowrap}
+.pg-feed p{flex:1;min-width:0;margin:0;font-size:var(--type-body);line-height:1.75}
+.pg-feed .piu-time{flex:none;font-size:var(--type-note);color:var(--mix-ink-muted);white-space:nowrap}
 .pg-room{width:100%;contain:inline-size}
 .pg-fit{container-type:inline-size;width:var(--pg-w);max-width:100%;margin-inline:auto;padding-block:.5rem;border-inline:1px dashed var(--line-strong)}
 .pg-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 1.75rem;align-items:start}
@@ -13,7 +13,7 @@
 .pg-cell{container-type:inline-size;display:grid;align-items:center;width:15rem;max-width:100%;min-height:4rem;padding:.625rem .75rem;border:1px solid var(--line);border-radius:var(--round-2);background:var(--mix-surface)}
 .pg-say{margin:0;font-size:var(--type-body);line-height:1.75}
 @@container stage (max-width:36rem){.pg-feed>li{padding-inline:.875rem}.pg-two{grid-template-columns:minmax(0,1fr)}}
-@@container stage (max-width:16rem){.pg-feed>li{grid-template-columns:minmax(0,1fr)}}
+@@container stage (max-width:16rem){.pg-feed>li{flex-wrap:wrap}.pg-feed p{flex-basis:100%}}
 </style>
 
 <Example Of="typeof(Examples.ChartName.InASentence)" Title="A chart where a word would be. Press one." Flush="true" />
