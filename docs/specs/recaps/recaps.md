@@ -296,3 +296,22 @@ The last slide MUST say, in small print, when the recap was last worked out: "Up
 - **GIVEN** PlayerTwentyEight's 2026 recap was last worked out on 14 January 2027
 - **WHEN** they reach the last slide
 - **THEN** it reads "Updated January 14"
+
+### Requirement: DECK-021 A player's own recap follows their scores within a minute
+When a player's plays or scores have changed, their own recap MUST be worked out again, theirs alone, once their
+ratings and titles are saved (see HILITE-001), and MUST show within a minute of that: after an import, a first one and
+one that raised no record (see BATCH-008) included, after typed scores are announced (see BATCH-003), and after an
+undo or a deletion. What it says about everybody else MUST be as the last daily run found it (see DECK-005). When the
+site has started since that run, everybody MUST be worked out first, so the first player after a start waits longer.
+Working the same scores out twice MUST give the same recap.
+
+#### Scenario: a first import
+- **GIVEN** PlayerTwentyNine has never imported, and the daily run has been
+- **WHEN** their first Phoenix 2 import has ended and their ratings and titles are saved
+- **THEN** within a minute they have a recap
+- **AND** it compares them with everybody as of that morning
+
+#### Scenario: an import that raised nothing
+- **GIVEN** PlayerThirty's import brings nine new fails on Vector D24 and no record
+- **WHEN** a minute has passed
+- **THEN** their recap counts the nine fails
