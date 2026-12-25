@@ -31,7 +31,7 @@ The contract is what we agreed: the ask, the acceptance criteria, the locked dec
 - **Confusing** counts only when the page says something false or someone can't finish what we agreed.
 - **A security hole, lost data or a change we can't undo** counts before anyone hits it.
 - **If the contract itself is wrong,** ask once, fix the contract, then build. During a run, the question goes on the wrap-up ticket instead.
-- **Done** means each criterion is proven on data like production's.
+- **Use real data** to confirm a suspected bug or a complex change. Most questions about it are settled in scoping.
 
 ## The run
 
