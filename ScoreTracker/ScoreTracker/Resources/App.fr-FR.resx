@@ -3230,6 +3230,9 @@
   <data name="Draw pushed to Discord" xml:space="preserve">
     <value>Tirage publié sur Discord</value>
   </data>
+  <data name="Draw random charts by type and level, then protect or veto what comes up." xml:space="preserve">
+    <value>Tirez des charts au sort par type et par niveau, puis protégez ou bannissez ce qui sort.</value>
+  </data>
   <data name="Draw random charts for a set or a match" xml:space="preserve">
     <value>Tirez des charts au sort pour un set ou un match</value>
   </data>
@@ -13246,6 +13249,9 @@
   </data>
   <data name="Where every song starts you." xml:space="preserve">
     <value>Là où chaque chanson vous place au départ.</value>
+  </data>
+  <data name="Where everyone who records their scores here stands, on every board." xml:space="preserve">
+    <value>Où en sont tous ceux qui enregistrent leurs scores ici, dans chaque classement.</value>
   </data>
   <data name="Where it typically sits" xml:space="preserve">
     <value>Où il se situe en général</value>
