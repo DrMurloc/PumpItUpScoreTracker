@@ -3,6 +3,7 @@ using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web.Components.Recaps.Words;
 using static ScoreTracker.Web.Components.Recaps.Words.SaidValue;
+using Chart = ScoreTracker.SharedKernel.Models.Chart;
 
 namespace ScoreTracker.Web.Components.Recaps.Year2026.Words;
 
@@ -107,11 +108,15 @@ public static class YearWords
                 Stayed(L, year),
                 Scored(L, year.ScoredCharts)
             ],
-            WhatHappened.TheBreakthrough year => [HigherOnPhoenix2(L, year, recap)],
+            WhatHappened.TheBreakthrough year =>
+            [
+                Higher(L, year.Type, year.Before, year.Now, recap.ChartOn(MixEnum.Phoenix2, year.FirstChartId))
+            ],
             WhatHappened.TheBreakthroughOnPhoenix year =>
             [
-                new Sentence(L["Your hardest pass was {0}. Now it's {1}."], Level(year.Type, year.Before),
-                    Level(year.Type, year.Now)),
+                Higher(L, year.Type, year.Before, year.Now, year.FirstChartWhenNotTheirHardestOfAll is { } first
+                    ? recap.ChartOn(MixEnum.Phoenix, first)
+                    : null),
                 Scored(L, year.ScoredCharts)
             ],
             WhatHappened.TheLastDance year =>
@@ -183,16 +188,15 @@ public static class YearWords
             : L["{0} plays on Phoenix since, over {1} days."], since.Plays, Few(since.Days));
     }
 
-    private static Sentence HigherOnPhoenix2(IStringLocalizer<App> L, WhatHappened.TheBreakthrough year,
-        OpenedRecap recap)
+    private static Sentence Higher(IStringLocalizer<App> L, ChartType type, int before, int now, Chart? chart)
     {
-        var (before, now) = (Level(year.Type, year.Before), Level(year.Type, year.Now));
-        if (recap.ChartOn(MixEnum.Phoenix2, year.FirstChartId) is not { } chart)
-            return new Sentence(L["Your hardest pass was {0}. Now it's {1}."], before, now);
+        if (chart == null)
+            return new Sentence(L["Your hardest pass was {0}. Now it's {1}."], Level(type, before), Level(type, now));
 
-        return new Sentence(year.Type == ChartType.Single
+        return new Sentence(type == ChartType.Single
             ? L["Your hardest singles pass on Phoenix was {0}. Now it's {1}: {2}."]
-            : L["Your hardest doubles pass on Phoenix was {0}. Now it's {1}: {2}."], before, now, SongOf(chart));
+            : L["Your hardest doubles pass on Phoenix was {0}. Now it's {1}: {2}."], Level(type, before), Level(type, now),
+            SongOf(chart));
     }
 
     private static Sentence? Fought(IStringLocalizer<App> L, WhatHappened.TheGrudgeMatch year, OpenedRecap recap)

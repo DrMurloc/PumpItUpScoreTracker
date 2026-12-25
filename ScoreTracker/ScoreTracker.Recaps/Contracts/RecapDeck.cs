@@ -29,9 +29,16 @@ public sealed record RecapDeck(IReadOnlyList<PlainFacts> Facts)
 
     public CardSlide? Card { get; init; }
 
+    public MoreSlide? More { get; init; }
+
+    public WholeSetSlide? TheWholeSet { get; init; }
+
     public IReadOnlyList<MixEnum> MixesOfItsCharts()
     {
         return (Card?.Proofs ?? []).OfType<PlainProof>().Select(proof => proof.Mix).Concat(Rise?.MixesOfItsCharts() ?? [])
+            .Concat(Year?.What is WhatHappened.TheBreakthroughOnPhoenix { FirstChartWhenNotTheirHardestOfAll: not null }
+                ? [MixEnum.Phoenix]
+                : [])
             .Prepend(MixEnum.Phoenix2).Distinct().ToArray();
     }
 
@@ -39,7 +46,8 @@ public sealed record RecapDeck(IReadOnlyList<PlainFacts> Facts)
     {
         return new[]
         {
-            Year?.Known, Type?.Known, Flag?.Others.Select(one => one.Id), Community?.Others.Select(one => one.Id)
+            Year?.Known, Type?.Known, Flag?.Others.Select(one => one.Id), Community?.Others.Select(one => one.Id),
+            More?.Doors.OfType<MoreDoor.DancePartner>().Select(partner => partner.PersonId)
         }.OfType<IEnumerable<Guid>>().SelectMany(people => people);
     }
 }

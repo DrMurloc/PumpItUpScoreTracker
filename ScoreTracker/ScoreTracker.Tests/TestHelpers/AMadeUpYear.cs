@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.Extensions.Logging.Abstractions;
+using ScoreTracker.Recaps.Application;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Domain;
 using ScoreTracker.Recaps.Domain.Year2026;
@@ -49,6 +51,25 @@ internal static class AMadeUpYear
         var crowd = new Crowd(all);
         var badges = all.Players.ToDictionary(other => other.Id, other => Badges.Of(other, crowd));
         return Achievements.Of(player, badges[player.Id], new Others(all, crowd, badges, now ?? InDecember));
+    }
+
+    public static (RecapShared Shared, IReadOnlyDictionary<Guid, Recap> Recaps) WorkedOut(this EverybodyBuilder everybody,
+        IReadOnlyDictionary<Guid, RecapSummary>? before = null)
+    {
+        var (shared, recaps) = new RecapMaker(NullLogger<RecapMaker>.Instance).Make(everybody.Build(),
+            before ?? new Dictionary<Guid, RecapSummary>(), InDecember);
+        return (shared, recaps.ToDictionary(recap => recap.UserId));
+    }
+
+    public static RecapDeck DeckOf(RecapPlayer player, params RecapPlayer[] others)
+    {
+        return new EverybodyBuilder().With(others).With(player).WorkedOut().Recaps[player.Id].Deck;
+    }
+
+    public static PlayersYear Holding(this RecapPlayer player, Crowd crowd, params (Badge2026 Badge, double Value)[] badges)
+    {
+        return new PlayersYear(player, crowd,
+            badges.ToDictionary(badge => badge.Badge, badge => new MeasuredBadge(badge.Value, true)));
     }
 
     public static Chart[] Charts(int count, int level, ChartType type = ChartType.Single, string song = "Song")

@@ -8,12 +8,10 @@ namespace ScoreTracker.Recaps.Domain.Year2026;
 
 internal static class WhatTheyPick
 {
-    private const int PlaysToJudge = 50;
     private const int FewestSessionsWithACoOp = 3;
     private const int SessionsToJudge = 3;
     private const int ChartsOfAFolderSession = 6;
     private const int ChartsOfABuffet = 4;
-    private const int ChartsToJudge = 30;
     private const int LowestHardmodeLevel = 14;
     private const int FewestWeeks = 4;
     private const int DailyStepsInstead = 5;
@@ -24,55 +22,57 @@ internal static class WhatTheyPick
     private static readonly DateTimeOffset HardmodeOpened = new(2026, 9, 15, 13, 0, 0, TimeSpan.Zero);
     private static readonly DateOnly FirstWeek = new(2026, 7, 20);
 
-    public static Measure? NewSongs(PlayersYear year)
+    public static Share NewSongs(PlayersYear year)
     {
         return ShareOfDatedPlays(year, play => year.Crowd.Charts.OfNewSongs.Contains(play.Chart.Id));
     }
 
-    public static Measure? SongsFromBeforeFiesta(PlayersYear year)
+    public static Share SongsFromBeforeFiesta(PlayersYear year)
     {
         return ShareOfDatedPlays(year, play => year.Crowd.Charts.FromBeforeFiesta.Contains(play.Chart.Id));
     }
 
-    public static Measure? TitleCharts(PlayersYear year)
+    public static Share TitleCharts(PlayersYear year)
     {
         return ShareOfDatedPlays(year, play => year.Crowd.Charts.ThatCarryATitle.Contains(play.Chart.Id));
     }
 
-    public static Measure? KPop(PlayersYear year)
+    public static Share KPop(PlayersYear year)
     {
         return ShareOfDatedPlays(year, play => play.Chart.Song.Channel == Channel.KPop);
     }
 
-    public static Measure? ShortCuts(PlayersYear year)
+    public static Share ShortCuts(PlayersYear year)
     {
         return ShareOfDatedPlays(year, play => play.Chart.Song.Type == SongType.ShortCut);
     }
 
-    public static Measure? LongSongs(PlayersYear year)
+    public static Share LongSongs(PlayersYear year)
     {
         return ShareOfDatedPlays(year, play => play.Chart.Song.Type is SongType.FullSong or SongType.Remix);
     }
 
-    public static Measure? Singles(PlayersYear year)
+    public static Share Singles(PlayersYear year)
     {
-        return ShareOfSinglesAndDoubles(year, ChartType.Single);
+        return Share.Of(PlaysToTheEnd(year).Where(play => play.Chart.IsASingleOrDouble()).ToArray(),
+            play => play.Chart.Type == ChartType.Single);
     }
 
-    public static Measure? Doubles(PlayersYear year)
+    public static Share Doubles(PlayersYear year)
     {
-        return ShareOfSinglesAndDoubles(year, ChartType.Double);
+        return Singles(year).TheRest;
     }
 
-    public static Measure? CoOps(PlayersYear year)
+    public static Share CoOps(PlayersYear year)
     {
-        var plays = year.Phoenix2.Plays.Where(play => !play.IsWalkOff).ToArray();
-        var coOps = plays.Where(play => play.Chart.Type == ChartType.CoOp).ToArray();
-        var sessions = year.Phoenix2.Sessions.Count(session => session.Any(play => play.Chart.Type == ChartType.CoOp))
-                       + coOps.Where(play => !play.HasADate).Select(play => play.At.UtcDateTime.Date).Distinct().Count();
-        return plays.Length >= PlaysToJudge
-            ? new Measure(coOps.Length / (double)plays.Length, sessions >= FewestSessionsWithACoOp)
-            : null;
+        return Share.Of(PlaysToTheEnd(year).ToArray(), IsACoOp);
+    }
+
+    public static bool HasCoOpsInSeveralSessions(PlayersYear year)
+    {
+        return year.Phoenix2.Sessions.Count(session => session.Any(IsACoOp))
+            + PlaysToTheEnd(year).Where(play => IsACoOp(play) && !play.HasADate).Select(play => play.At.UtcDateTime.Date)
+                .Distinct().Count() >= FewestSessionsWithACoOp;
     }
 
     public static Measure? ChartsOfTheSameFolder(PlayersYear year)
@@ -98,76 +98,85 @@ internal static class WhatTheyPick
             : null;
     }
 
-    public static Measure? PlaysThatCouldHaveCounted(PlayersYear year)
+    public static (Folder Folder, Share Charts)? TheFolderPlayedMost(PlayersYear year)
     {
-        return PumbilityPool.CouldBeRaisedOnceItIsFull(year.Phoenix2) is { Count: >= PlaysToJudge } plays
-            ? new Measure(plays.Count(could => could) / (double)plays.Count)
-            : null;
+        return PlaysToTheEnd(year).Select(play => play.Chart).Where(chart => chart.IsASingleOrDouble())
+            .DistinctBy(chart => chart.Id).GroupBy(chart => chart.Folder())
+            .OrderByDescending(folder => folder.Count()).ThenByDescending(folder => folder.Key.Level)
+            .ThenByDescending(folder => folder.Key.Type)
+            .Select(folder => ((Folder, Share)?)(folder.Key, new Share(folder.Count(),
+                year.Crowd.Charts.ThereByTheEndOfIt.Count(chart => chart.Folder() == folder.Key))))
+            .FirstOrDefault();
     }
 
-    public static Measure? PlaysThatCouldNotHaveCounted(PlayersYear year)
+    public static (ChartType Type, int Lowest, int Highest)? TheWidestSession(PlayersYear year)
     {
-        return PumbilityPool.CouldBeRaisedOnceItIsFull(year.Phoenix2) is { Count: >= PlaysToJudge } plays
-            ? new Measure(plays.Count(could => !could) / (double)plays.Count)
-            : null;
+        return SinglesAndDoublesOfEachSession(year.Phoenix2)
+            .SelectMany(charts => charts.GroupBy(chart => chart.Type).Where(type => type.Count() >= ChartsOfABuffet))
+            .Select(type => (type.Key, Lowest: type.Min(chart => (int)chart.Level), Highest: type.Max(chart => (int)chart.Level)))
+            .OrderByDescending(type => type.Highest - type.Lowest).ThenByDescending(type => type.Highest)
+            .ThenByDescending(type => type.Key)
+            .Select(type => ((ChartType, int, int)?)type).FirstOrDefault();
     }
 
-    public static Measure? ChartsTheWorldPlaysLeast(PlayersYear year)
+    public static Share PlaysThatCouldHaveCounted(PlayersYear year)
     {
-        var charts = year.Phoenix2.DatedPlays
+        return Share.Of(PumbilityPool.PlaysOnceItIsFull(year.Phoenix2), play => play.CouldRaiseIt);
+    }
+
+    public static Share ChartsTheWorldPlaysLeast(PlayersYear year)
+    {
+        return Share.Of(year.Phoenix2.DatedPlays
             .Where(play => play.Chart.IsASingleOrDouble() && !year.Crowd.Charts.OfNewSongs.Contains(play.Chart.Id))
-            .Select(play => play.Chart.Id).Distinct().ToArray();
-        return year.HasFiftyPlays && charts.Length >= ChartsToJudge
-            ? new Measure(charts.Count(year.Crowd.Charts.PlayedLeast.Contains) / (double)charts.Length,
-                !year.Holds(Badge2026.EasyModeIsRightThere))
-            : null;
+            .Select(play => play.Chart.Id).Distinct().ToArray(), year.Crowd.Charts.PlayedLeast.Contains);
     }
 
-    public static Measure? HardmodeCharts(PlayersYear year)
+    public static Share HardmodeCharts(PlayersYear year)
     {
-        var charts = year.Phoenix2.Plays
+        return Share.Of(year.Phoenix2.Plays
             .Where(play => play.At >= HardmodeOpened && !play.IsWalkOff && play.Chart.IsASingleOrDouble()
                            && play.Chart.Level >= LowestHardmodeLevel)
-            .Select(play => play.Chart.Id).Distinct().ToArray();
-        return year.HasFiftyPlays && charts.Length >= ChartsToJudge
-            ? new Measure(charts.Count(year.Crowd.Charts.Hardmode.Contains) / (double)charts.Length,
-                year.Player.ShowsHardmode)
-            : null;
+            .Select(play => play.Chart.Id).Distinct().ToArray(), year.Crowd.Charts.Hardmode.Contains);
     }
 
     public static Measure? WeeksOnTheWeeklyCharts(PlayersYear year)
     {
         if (!year.HasFiftyPlays) return null;
 
+        var weeks = WeeksOfTheWeeklyCharts(year);
+        var hasDailySteps = year.Player.DailySteps.Select(entry => entry.Day)
+            .Where(day => day < PlayDay.Of(RecapEditions.Year2026.Until)).Distinct().Count() >= DailyStepsInstead;
+        if (weeks.All == 0) return hasDailySteps ? new Measure(0, IsEarnedAnotherWay: true) : null;
+
+        return new Measure(weeks.Value, weeks.Part >= FewestWeeks, hasDailySteps);
+    }
+
+    public static Share WeeksOfTheWeeklyCharts(PlayersYear year)
+    {
         var boards = year.Crowd.Charts.OnTheWeeklyBoards;
         var lastWeek = boards.Select(board => board.Week).DefaultIfEmpty(DateOnly.MinValue).Max();
         var plays = year.Phoenix2.DatedPlays
             .Select(play => (play.IsWalkOff, On: new WeeklyBoardChart(PlayWeek.Of(PlayDay.Of(play.At)), play.Chart.Id)))
             .Where(play => play.On.Week >= FirstWeek && play.On.Week <= lastWeek).ToArray();
-        var hasDailySteps = year.Player.DailySteps.Select(entry => entry.Day)
-            .Where(day => day < PlayDay.Of(RecapEditions.Year2026.Until)).Distinct().Count() >= DailyStepsInstead;
-        if (plays.Length == 0) return hasDailySteps ? new Measure(0, IsEarnedAnotherWay: true) : null;
-
-        var weeks = plays.Where(play => !play.IsWalkOff && boards.Contains(play.On)).Select(play => play.On.Week)
-            .Distinct().Count();
-        var allWeeks = (lastWeek.DayNumber - plays.Min(play => play.On.Week).DayNumber) / 7 + 1;
-        return new Measure(weeks / (double)allWeeks, weeks >= FewestWeeks, hasDailySteps);
+        return plays.Length == 0
+            ? default
+            : new Share(plays.Where(play => !play.IsWalkOff && boards.Contains(play.On)).Select(play => play.On.Week)
+                    .Distinct().Count(),
+                (lastWeek.DayNumber - plays.Min(play => play.On.Week).DayNumber) / 7 + 1);
     }
 
     public static Measure? TimesTheUsualShareOfOneArtist(PlayersYear year)
     {
-        var charts = ChartsOfEachSession(year.Phoenix2).ToArray();
-        if (!year.HasFiftyPlays || charts.Length == 0) return null;
+        return year.HasFiftyPlays && year.Phoenix2.DatedPlays.Count > 0
+            ? new Measure(TheArtistOf(year)?.TimesTheUsual ?? 0)
+            : null;
+    }
 
-        return new Measure(charts
-            .SelectMany(chart => year.Crowd.Charts.ArtistsOf(chart.Chart.Song)
-                .Select(artist => (Artist: artist, chart.Chart.Song.Name, chart.Session)))
-            .GroupBy(play => play.Artist)
-            .Where(artist => artist.Count() >= PlaysOfAnArtist
-                             && artist.Select(play => play.Name).Distinct().Count() >= SongsOfAnArtist
-                             && artist.Select(play => play.Session).Distinct().Count() >= SessionsOfAnArtist)
-            .Select(artist => artist.Count() / (double)charts.Length / year.Crowd.ShareOf(artist.Key))
-            .DefaultIfEmpty(0).Max());
+    public static ArtistPlayed? TheArtistOf(PlayersYear year)
+    {
+        return ArtistsPlayed.OfSongs(year)
+            .Where(artist => artist is { Charts: >= PlaysOfAnArtist, Songs: >= SongsOfAnArtist, Sessions: >= SessionsOfAnArtist })
+            .FurthestAboveEverybody();
     }
 
     public static IEnumerable<(Chart Chart, int Session)> ChartsOfEachSession(PlayerOnMix player)
@@ -176,21 +185,22 @@ internal static class WhatTheyPick
             session.Select(play => play.Chart).DistinctBy(chart => chart.Id).Select(chart => (chart, i)));
     }
 
-    private static Measure? ShareOfDatedPlays(PlayersYear year, Func<RecapPlay, bool> counts)
+    private static Share ShareOfDatedPlays(PlayersYear year, Func<RecapPlay, bool> counts)
     {
-        var plays = year.Phoenix2.DatedPlays;
-        return plays.Count >= PlaysToJudge ? new Measure(plays.Count(counts) / (double)plays.Count) : null;
+        return Share.Of(year.Phoenix2.DatedPlays, counts);
     }
 
-    private static Measure? ShareOfSinglesAndDoubles(PlayersYear year, ChartType type)
+    private static IEnumerable<RecapPlay> PlaysToTheEnd(PlayersYear year)
     {
-        var plays = year.Phoenix2.Plays.Where(play => !play.IsWalkOff && play.Chart.IsASingleOrDouble()).ToArray();
-        return plays.Length >= PlaysToJudge
-            ? new Measure(plays.Count(play => play.Chart.Type == type) / (double)plays.Length)
-            : null;
+        return year.Phoenix2.Plays.Where(play => !play.IsWalkOff);
     }
 
-    private static IEnumerable<IReadOnlyList<Chart>> SinglesAndDoublesOfEachSession(PlayerOnMix player)
+    private static bool IsACoOp(RecapPlay play)
+    {
+        return play.Chart.Type == ChartType.CoOp;
+    }
+
+    public static IEnumerable<IReadOnlyList<Chart>> SinglesAndDoublesOfEachSession(PlayerOnMix player)
     {
         return player.Sessions.Select(session => session
             .Where(play => !play.IsWalkOff && play.Chart.IsASingleOrDouble())

@@ -33,6 +33,7 @@ public sealed class RequirementCoverageTests
         "docs/specs/recaps/recap-2026-achievements.md",
         "docs/specs/recaps/recap-2026-badges.md",
         "docs/specs/recaps/recap-2026-flags-and-communities.md",
+        "docs/specs/recaps/recap-2026-types-and-years.md",
         "docs/specs/recaps/recap-2026.md",
         "docs/specs/recaps/recaps.md",
         "docs/specs/score-ledger/personal-bests.md",

@@ -12,6 +12,7 @@ using ScoreTracker.Recaps.Infrastructure.Entities;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Tests.TestData;
+using ScoreTracker.Tests.TestHelpers;
 using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
@@ -38,8 +39,20 @@ public sealed class RecapWriterTests
     private static Recap Write(RecapPlayer player, Everybody everybody,
         IReadOnlyDictionary<Achievement2026, Deed> achievements, params (Badge2026 Badge, bool IsEarned)[] badges)
     {
-        return RecapWriter.Write(player, everybody,
-            badges.ToDictionary(badge => badge.Badge, badge => new MeasuredBadge(.5, badge.IsEarned)), achievements);
+        return Write(player, everybody, achievements, null, badges);
+    }
+
+    private static Recap Write(RecapPlayer player, Everybody everybody,
+        IReadOnlyDictionary<Achievement2026, Deed> achievements, ChosenType? type,
+        params (Badge2026 Badge, bool IsEarned)[] badges)
+    {
+        var crowd = new Crowd(everybody);
+        var others = new Others(everybody, crowd, new Dictionary<Guid, IReadOnlyDictionary<Badge2026, MeasuredBadge>>(),
+            AMadeUpYear.InDecember);
+        var morning = new Morning(everybody, new Compared(everybody, others, []), []);
+        return RecapWriter.Write(new TheirYear(new PlayersYear(player, crowd,
+                badges.ToDictionary(badge => badge.Badge, badge => new MeasuredBadge(.5, badge.IsEarned)))),
+            new WhoTheyAre(type, new WhatHappened.TheMarathon([])), achievements, morning);
     }
 
     private PlainFacts FactsOf(RecapPlayer player, params RecapPlayer[] others)
@@ -207,22 +220,25 @@ public sealed class RecapWriterTests
                 [Achievement2026.AnyDayNow] = new() { Chart = _s17, Number = 6, Score = 998_100 },
                 [Achievement2026.FullDiscography] = new() { Artist = "Doin", Number = 12, Day = new DateOnly(2026, 8, 9) },
                 [Achievement2026.SpecialSnowflake] = new() { Title = "[DRILL] EXPERT", Number = 5, Of = 710 }
-            }, (Badge2026.AWildNameAppeared, true));
+            }, (Badge2026.EyesBiggerThanYourFeet, true));
         var shared = new RecapShared(5)
         {
-            BadgeHolders = new Dictionary<Badge2026, int> { [Badge2026.AWildNameAppeared] = 1 },
+            BadgeHolders = new Dictionary<Badge2026, int> { [Badge2026.EyesBiggerThanYourFeet] = 1 },
             AchievementHolders = new Dictionary<Achievement2026, int> { [Achievement2026.AnyDayNow] = 1 }
         };
 
         var saved = new[] { RecapJson.Write(recap.Summary), RecapJson.Write(recap.Deck), RecapJson.Write(shared) };
         var words = saved.SelectMany(json => WordsIn(JsonDocument.Parse(json).RootElement)).ToArray();
         Assert.Contains(_d23.Id.ToString(), words);
-        Assert.All(words, word => Assert.True(Guid.TryParse(word, out _) || Enum.TryParse<MixEnum>(word, out _)
-            || Enum.TryParse<Badge2026>(word, out _), $"\"{word}\" is no id"));
-        Assert.Contains("\"badges\":[\"AWildNameAppeared\"]", saved[0]);
+        var ofTheRecap = typeof(RecapDeck).Assembly.GetTypes().Where(type => type.Namespace == typeof(RecapDeck).Namespace)
+            .SelectMany(type => type.IsEnum ? Enum.GetNames(type) : [type.Name])
+            .Concat(Enum.GetNames<MixEnum>()).Append("Doin").ToHashSet();
+        Assert.All(words, word => Assert.True(Guid.TryParse(word, out _) || DateOnly.TryParse(word, out _) || ofTheRecap.Contains(word),
+            $"\"{word}\" is no id"));
+        Assert.Contains("\"badges\":[\"EyesBiggerThanYourFeet\"]", saved[0]);
         Assert.Contains($"\"achievements\":{{\"AnyDayNow\":{{\"chartId\":\"{_s17.Id}\",\"number\":6,\"score\":998100}},"
                         + "\"FullDiscography\":{\"number\":12},\"SpecialSnowflake\":{\"number\":5,\"of\":710}}", saved[0]);
-        Assert.Contains("\"badgeHolders\":{\"AWildNameAppeared\":1}", saved[2]);
+        Assert.Contains("\"badgeHolders\":{\"EyesBiggerThanYourFeet\":1}", saved[2]);
         Assert.Contains("\"achievementHolders\":{\"AnyDayNow\":1}", saved[2]);
         Assert.Equal(recap.Summary.Achievements, RecapJson.Read<RecapSummary>(saved[0])!.Achievements);
     }
@@ -234,11 +250,20 @@ public sealed class RecapWriterTests
 
         var summary = Write(player, Everybody(player),
             Enum.GetValues<Achievement2026>().ToDictionary(achievement => achievement, AsLongAsItGets),
-            Enum.GetValues<Badge2026>().Select(badge => (badge, true)).ToArray()).Summary;
+            Enum.GetValues<Badge2026>().Select(badge => (badge, true)).ToArray()).Summary with
+            {
+                Rules = int.MaxValue, Type = Longest<PlayerType2026>(), BehindTheType = Longest<Badge2026>(),
+                Year = Longest<KindOfYear2026>()
+            };
 
         var column = typeof(RecapEntity).GetProperty(nameof(RecapEntity.Summary))!
             .GetCustomAttribute<MaxLengthAttribute>()!.Length;
         Assert.InRange(RecapJson.Write(summary).Length, 0, column);
+    }
+
+    private static T Longest<T>() where T : struct, Enum
+    {
+        return Enum.GetValues<T>().MaxBy(value => value.ToString().Length);
     }
 
     private Deed AsLongAsItGets(Achievement2026 achievement)

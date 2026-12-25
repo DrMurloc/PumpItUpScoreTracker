@@ -42,6 +42,8 @@ internal sealed class PlayersYear
 
     public bool HasFiftyPlays => Phoenix2.Plays.Count >= EnoughPlays;
 
+    public bool HasDatesOnMostPlays => Phoenix2.DatedPlays.Count * 10 >= Phoenix2.Plays.Count * 7;
+
     public bool IsWhole(int session)
     {
         return _isWhole.Value[session];
@@ -50,6 +52,11 @@ internal sealed class PlayersYear
     public bool Holds(Badge2026 badge)
     {
         return Measured(badge) is { IsEarned: true };
+    }
+
+    public double ValueOf(Badge2026 badge)
+    {
+        return Measured(badge)!.Value.Value;
     }
 
     public MeasuredBadge? Measured(Badge2026 badge)

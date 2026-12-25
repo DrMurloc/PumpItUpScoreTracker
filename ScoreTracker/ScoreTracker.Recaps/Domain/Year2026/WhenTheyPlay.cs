@@ -1,3 +1,5 @@
+using ScoreTracker.SharedKernel.ValueTypes;
+
 namespace ScoreTracker.Recaps.Domain.Year2026;
 
 internal static class WhenTheyPlay
@@ -34,7 +36,7 @@ internal static class WhenTheyPlay
         var days = OwnDays.Of(year.Player);
         if (days is not { Played.Count: >= 5, All: >= 56 }) return null;
 
-        var waits = days.Played.Zip(days.Played.Skip(1), (day, next) => next.DayNumber - day.DayNumber).ToArray();
+        var waits = days.Waits();
         return new Measure(days.Played.Count * DaysInAWeek / (double)days.All,
             waits.Min() <= ShortestWait && waits.Max() >= LongestWait && !SetWeekdays.Are(days.Played));
     }
@@ -42,7 +44,12 @@ internal static class WhenTheyPlay
     public static Measure? MinutesOfASession(PlayersYear year)
     {
         var sessions = year.Phoenix2.Sessions;
-        return sessions.Count >= SessionsToJudge ? new Measure(Middle.Of(sessions.Select(MinutesOf))) : null;
+        return sessions.Count >= SessionsToJudge ? new Measure(Middle.Of(MinutesOfEachSession(year))) : null;
+    }
+
+    public static IEnumerable<double> MinutesOfEachSession(PlayersYear year)
+    {
+        return year.Phoenix2.Sessions.Select(MinutesOf);
     }
 
     public static Measure? LevelsBelowTheMiddle(PlayersYear year)
@@ -56,13 +63,19 @@ internal static class WhenTheyPlay
 
     public static Measure? SessionsTheSameSongOpens(PlayersYear year)
     {
+        return TheOpeningSong(year) is var (_, sessions)
+            ? sessions.From(OpeningsToJudge, sessions.Part >= FewestOpeningsOfOneSong)
+            : null;
+    }
+
+    public static (Name Song, Share Sessions)? TheOpeningSong(PlayersYear year)
+    {
         var openings = year.Phoenix2.Sessions
             .Where((session, i) => session.Count >= SongsOfAnOpening && year.IsWhole(i))
             .Select(session => session[0].Chart.Song.WithoutItsCut()).ToArray();
-        if (openings.Length < OpeningsToJudge) return null;
-
-        var most = openings.GroupBy(song => song).Max(song => song.Count());
-        return new Measure(most / (double)openings.Length, most >= FewestOpeningsOfOneSong);
+        return openings.GroupBy(song => song).OrderByDescending(song => song.Count())
+            .ThenBy(song => song.Key.ToString(), StringComparer.Ordinal)
+            .Select(song => ((Name, Share)?)(song.Key, new Share(song.Count(), openings.Length))).FirstOrDefault();
     }
 
     private static double MinutesOf(IReadOnlyList<RecapPlay> session)
