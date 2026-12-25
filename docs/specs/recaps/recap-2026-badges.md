@@ -394,12 +394,12 @@ under 1%. A share of dated plays MUST say so when fewer than 70% of the player's
 | Badge | It's told with |
 |---|---|
 | Rough Game, Good Time | the letter grade of the middle score among their first passes on singles and doubles no more than two levels below their competitive level for the type (see RATING-008) |
-| If at First You Don't SSS | how many runs they stopped, and the target they stopped for most often (see HISTORY-007), or "the goal" when none is known |
+| If at First You Don't SSS | how many runs they stopped, and the grade they stopped for most often (see HISTORY-007), or "the goal" when that was a plate or none is known |
 | A Wild {Name} Appeared | the longest wait between two days played |
 | Just One Credit, Sir, We're Closing | the length of the middle session, with the songs in the middle one for the first and the longest session for the second |
 | No Second Dates | the share of all their plays that were the first of a chart they hadn't passed on Phoenix either |
 | One Folder at a Time | the folder they've played most different charts of, and how many of how many |
-| The Whole Buffet | the lowest and the highest level of one type in the session where those were furthest apart |
+| The Whole Buffet | the lowest and the highest level of one type in the session where those were furthest apart, of two alike the one that went higher |
 | What's the Other Pad For?, I Paid for the Whole Stage | how many plays were of the other kind, or that not one was |
 | Is It Monday Yet? | the weeks with a weekly chart out of their weeks, and no number at all when those are fewer than half |
 

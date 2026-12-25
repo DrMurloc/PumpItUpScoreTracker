@@ -83,7 +83,7 @@ thirteen with how many had each.
 | The Rebuild | how many of their Phoenix passes they've passed again on Phoenix 2, and how many of those came out better, when any did |
 | New Ground | "You left the old charts behind.", and how many of the charts they passed on Phoenix 2 they had never passed on Phoenix; for a year on Phoenix alone, how many they passed for the first time |
 | The Upgrade | how many old charts they replayed, and on how many they beat their old score; for a year on Phoenix alone, how many old scores they beat |
-| The Breakthrough | their hardest singles pass before and now, or their hardest doubles pass, whichever rose more and singles when they rose alike, with the first chart they passed at the new level; for a year on Phoenix alone, the two levels |
+| The Breakthrough | their hardest singles pass before and now, or their hardest doubles pass, whichever rose more and singles when they rose alike, with the first chart they passed at the new level; for a year on Phoenix alone, the two levels of whichever of the two rose to the higher one, said of singles or doubles and with that chart only when their hardest pass of the other kind was above the old level |
 | The Grudge Match | "One chart took over.", and that chart with its fails and passes |
 | The Comeback | how many days they were away from both Phoenixes, the day they were back, and their plays on both since |
 | The Climb | the level they started at and the one they finished at; for a year on Phoenix alone, their competitive level then and now, to one decimal |
@@ -253,7 +253,7 @@ already has the badge or achievement beside it in the second.
 | a badge that contradicts their type | the type's row in Y26TYPE-006 names it |
 | No Second Dates | their year is New Ground, The Rebuild or The Upgrade |
 | BanYa Raised You Right | their year is New Ground |
-| anything about co-ops, a [CO-OP] title of Special Snowflake's included | they have the slide about their co-ops |
+| Clearly Has Friends, Friendship Is Magic, and a [CO-OP] title of Special Snowflake's | they have the slide about their co-ops |
 | the second of Completionist and You Know Pump It Up Doesn't Do Lamps, Right? | the first is on the card |
 | How Low Can You Go? | their lowest pass on record is under 100,000 |
 | Is It Monday Yet? | they earned it on the Daily Step and played the Weekly Charts in fewer than half of their weeks |
@@ -296,7 +296,7 @@ song together.
 |---|---|---|
 | "Hardest pass" | the highest level they've passed among singles and doubles, on the chart with the best score there whose song isn't taken | not told on the card, and no chart of that level named by The Breakthrough |
 | "Stuck in Your Feet" | the song they played in the most sessions | three sessions |
-| "Blame These People, Thank These People" | the step artist furthest above everybody's share when that's twice as often or more, measured as Y26BADGE-021 does over ten plays and three songs or more, and otherwise the one in the most sessions; and the song artist in the most sessions | a dated play of each; a chart whose step artist isn't known counts for nobody |
+| "Blame These People, Thank These People" | the step artist furthest above everybody's share when that's twice as often or more, measured as Y26BADGE-021 does over ten plays and three songs or more, and otherwise the one in the most sessions; and the song artist in the most sessions | a dated play of each; a chart whose step artist, or a song whose artist, isn't known counts for nobody |
 | "Your love life" | two songs or more and what they were to the player (see Y26-018) | four sessions |
 | "You vs. the old you" | of the charts they've passed on Phoenix and Phoenix 2 with different scores, how many each of the two won | ten such charts and 50 plays, and a year that isn't The Upgrade or The Rebuild |
 | "Dance Partner" | the person they finished the most songs together with (see Y26BADGE-022), how many, and over how many nights | five songs; not when Everybody's Player Two or Joined at the Bar is behind their type or on their card |

@@ -154,11 +154,11 @@ in the middle of the group, or halfway between the two in the middle, and those 
 | Charts the rest of the world skips | what Before It Was Cool measures |
 | Always a new chart | what No Second Dates measures |
 | Went back for revenge | what This Isn't Over measures |
+| Old scores beaten | the share of rematches won, a rematch being a chart passed on Phoenix and Phoenix 2 with different scores, for players with 20 or more |
 | Title charts | what Will Dance for Titles measures |
 | Weekly Charts | what Is It Monday Yet? measures by its weeks |
 | Songs from before Fiesta | what BanYa Raised You Right measures |
 | Played together | what Joined at the Bar measures |
-| Old scores beaten | the share of rematches won, a rematch being a chart passed on Phoenix and Phoenix 2 with different scores, for players with 20 or more |
 
 #### Scenario: a score from a spreadsheet
 - **GIVEN** the best score on Slam S18 was uploaded by PlayerTen, whose flag is Peru, and has no date
@@ -177,8 +177,9 @@ Y26BADGE-001) MUST count, and a group with fewer than five of them MUST NOT be o
 
 ### Requirement: Y26FLAG-013 Which boards a slide names
 Where a slide names what a group is first at, or in the top three at, it MUST take the better places first, and among
-equal places the order of Y26FLAG-011. "Co-ops passed together" MUST NOT be named on a slide; it stands in the list of
-every board. A slide's words and the boards behind it MUST come from one count.
+equal places the order of Y26FLAG-011. A board where the group's figure is 0 MUST NOT be named, whatever place that
+is, and neither MUST "Co-ops passed together"; both stand in the list of every board. A slide's words and the boards
+behind it MUST come from one count.
 
 #### Scenario: first at five
 - **GIVEN** a flag is first at Played together, K-Pop, Songs per player, First to pass a chart and Co-ops passed together
@@ -187,7 +188,8 @@ every board. A slide's words and the boards behind it MUST come from one count.
 
 ### Requirement: Y26FLAG-014 "Every flag ... is top three at something" is said only while it's true
 "Every flag with five players or more is top three at something." MUST be shown, where a recap asks for a flag and
-over the boards of the flags, only while every ranked flag is in the top three of one board or more.
+over the boards of the flags, only while every ranked flag is in the top three of one board or more with a figure
+above 0.
 
 #### Scenario: a flag that slips
 - **GIVEN** since this morning one flag with six players is fourth at best

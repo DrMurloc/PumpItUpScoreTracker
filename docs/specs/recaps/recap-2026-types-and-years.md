@@ -122,8 +122,9 @@ column, one Y26TYPE-002 left out included.
 ### Requirement: Y26TYPE-007 How the type is chosen
 A player who holds Pump Mashter MUST be a Pump Mashter, whatever else they hold. For everybody else each type MUST add
 up what its badges are worth (see Y26TYPE-004), those left out by Y26TYPE-002 not counted, and the highest sum among
-the types Y26TYPE-006 doesn't pass over MUST win. When none is left, they MUST be a Wild Card. The badge behind a type
-MUST be the one of its badges the player ranks highest on, and the type's line and number MUST be that badge's.
+the types Y26TYPE-006 doesn't pass over MUST win, equal sums by the type's name. When none is left, they MUST be a
+Wild Card. The badge behind a type MUST be the one of its badges the player ranks highest on, and the type's line and
+number MUST be that badge's.
 
 #### Scenario: a masher who also does something else better
 - **GIVEN** PlayerSeven is 40th of 500 on Pump Mashter and 2nd of 500 on New Song Smell, and holds both
@@ -180,12 +181,12 @@ different scores, and the first four kinds MUST also take ten charts passed on P
 | Kind | True when | They stand out by |
 |---|---|---|
 | The Rebuild | half or more of the charts they've passed on Phoenix 2 were passed on Phoenix | that share |
-| New Ground | 60% or more of the charts they've passed on Phoenix 2 were never passed on Phoenix | that share |
 | The Upgrade | they have 20 rematches or more and won 60% or more of them | the share won |
 | The Breakthrough | their hardest single or their hardest double is above their hardest on Phoenix (see Y26TYPE-016) | the levels gained, then the hours of songs played |
+| New Ground | 60% or more of the charts they've passed on Phoenix 2 were never passed on Phoenix | that share |
 | The Grudge Match | they failed one single or double eight times or more, counted as Y26-008 counts | the fails |
-| The Comeback | 28 days or more lie between two days they played Phoenix 2, and five sessions or more hold a pass | the days away from Phoenix 2 |
-| The Climb | they've passed fewer than ten charts on Phoenix, their hardest single is two levels or more above the hardest single of their first three sessions with a pass, or the same is true of their doubles, and five sessions or more hold a pass | the levels gained, then the hours of songs played |
+| The Comeback | 28 days or more lie between two days they played Phoenix 2, and five sessions or more hold a pass on a single or double | the days away from Phoenix 2 |
+| The Climb | they've passed fewer than ten charts on Phoenix, their hardest single is two levels or more above the hardest single of their first three sessions with a pass on a single or double, or the same is true of their doubles, and there are five such sessions or more | the levels gained, then the hours of songs played |
 | The Marathon | they are among the 15% of these players who played Phoenix 2 on the most days, ties included | the days |
 | The Debut | they've passed fewer than ten charts on Phoenix, and no other kind is true | |
 
@@ -197,8 +198,8 @@ different scores, and the first four kinds MUST also take ten charts passed on P
 ### Requirement: Y26TYPE-012 The kind somebody stands out in most
 Of the kinds true for a player, the winner MUST be the one where their place is the best: their place by the last
 column of Y26TYPE-011 among everybody it's true for, those who tie taking the middle of their places, divided by how
-many players with 50 plays or more there are. The winner MUST then hold as Y26TYPE-013 says; when it doesn't, no other
-true one is tried and Y26TYPE-014 decides.
+many players with 50 plays or more there are. Of two with the same place it MUST be the one higher up in that table.
+The winner MUST then hold as Y26TYPE-013 says; when it doesn't, no other true one is tried and Y26TYPE-014 decides.
 
 #### Scenario: a rare thing beats a common one
 - **GIVEN** of 200 players PlayerThirteen is 30th of the 80 for whom The Rebuild is true and 6th of the 20 for whom The Comeback is
@@ -225,7 +226,7 @@ need nothing more, and The Debut goes by Y26TYPE-014.
 ### Requirement: Y26TYPE-014 When nothing stands out, the first that fits
 The year of a player whose winner didn't hold, and of one with fewer than 50 plays on Phoenix 2, MUST be the first in
 the table that fits. A player was first seen on the day of the first row of their rating history, on any mix (see
-RATING-011).
+RATING-011); one without such a row wasn't first seen in 2026.
 
 | Order | Kind | It fits |
 |---|---|---|
@@ -266,12 +267,12 @@ A player with a score on Phoenix this year and none on Phoenix 2 MUST have the k
 in most, their place taken as Y26TYPE-012 says among everybody with a score on Phoenix this year and fewer than 50
 plays on Phoenix 2. The first four rows MUST count only when the last day in their Phoenix rating history before 2026
 falls from October to December 2025, because otherwise nobody can tell this year's scores from older ones. When none
-is true, the first of the second table that fits MUST be theirs. A player was last seen on Phoenix on the last day
-their rating history there or a dated play of theirs has.
+is true, the first of the second table that fits MUST be theirs. A player was last seen on Phoenix on the last day a
+score of theirs there was played or came in.
 
 | Kind | True when | They stand out by |
 |---|---|---|
-| The Upgrade | they beat 20 old passes or more this year, and those make 60% or more of the charts they passed this year | how many |
+| The Upgrade | they beat 20 old passes or more this year, and charts they had passed before make 60% or more of those they passed this year | how many they beat |
 | New Ground | they passed 20 charts or more for the first time, and those make 60% or more of the charts they passed this year | how many |
 | The Breakthrough | they passed a harder single, or a harder double, than any before 2026 | the competitive level gained |
 | The Climb | their competitive level rose by 1 or more since the end of 2025 | the levels gained |
