@@ -2,6 +2,8 @@
 
 PIU Scores: a Blazor Server site and MVC API for tracking Pump It Up scores, leaderboards, tournaments and progress.
 
+**Prefer the simple fix.** When reasonable, remove or change what caused a problem before adding a branch, an option or a guard around it. That goes for these docs too: correct the line that misled, and don't add a rule for one mistake.
+
 @docs/ARCHITECTURE.md
 
 ## Docs
