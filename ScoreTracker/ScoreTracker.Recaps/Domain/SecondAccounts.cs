@@ -1,3 +1,4 @@
+using ScoreTracker.Recaps.Domain.Year2026;
 using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Recaps.Domain;
@@ -25,17 +26,28 @@ internal static class SecondAccounts
             .ToDictionary(second => second.Key, second => second.MaxBy(first => players[first].Plays.Count));
     }
 
+    public static Guid? FirstAccountOf(Guid player, PlayerScores scores, FinishedTogether everybodys)
+    {
+        return (scores.Mixes.GetValueOrDefault(MixEnum.Phoenix2)?.DatedPlays ?? Array.Empty<RecapPlay>())
+            .Where(play => !play.IsAPerfectGame)
+            .SelectMany(play => everybodys.OthersAtTheSameMoment(player, play)
+                .Where(other => other.At == play.At.UtcTicks && other.ChartId == play.Chart.Id && other.Score == play.Score
+                    && AreTheSame(play.Score, play.Judgements?.Perfects, other.Perfects))
+                .Select(other => other.Person))
+            .CountBy(person => person).Where(shared => shared.Value >= SharedPlaysOfOneCard)
+            .OrderByDescending(shared => shared.Value).Select(shared => (Guid?)shared.Key).FirstOrDefault();
+    }
+
     private static IEnumerable<(Guid One, Guid Other)> PairsOf(IReadOnlyList<(Guid UserId, RecapPlay Play)> held)
     {
         for (var i = 0; i < held.Count; i++)
             for (var j = i + 1; j < held.Count; j++)
-                if (AreTheSame(held[i].Play, held[j].Play))
+                if (AreTheSame(held[i].Play.Score, held[i].Play.Judgements?.Perfects, held[j].Play.Judgements?.Perfects))
                     yield return (held[i].UserId, held[j].UserId);
     }
 
-    private static bool AreTheSame(RecapPlay one, RecapPlay other)
+    private static bool AreTheSame(int? score, int? perfects, int? othersPerfects)
     {
-        return one.Judgements?.Perfects == other.Judgements?.Perfects
-               || (one.Score != null && (one.Judgements == null || other.Judgements == null));
+        return perfects == othersPerfects || (score != null && (perfects == null || othersPerfects == null));
     }
 }

@@ -52,7 +52,7 @@ internal sealed class PlayerNumberSaga(
     public async Task Consume(ConsumeContext<CountOnceQuietCommand> context)
     {
         var (userId, mix) = context.Message;
-        if (!busyPlayers.TryStopWaiting(userId, mix, dateTime.Now, out var quietAt))
+        if (!busyPlayers.TryStopWaiting((userId, mix), dateTime.Now, out var quietAt))
         {
             await CountAt(quietAt, userId, mix, context.CancellationToken);
             return;
@@ -105,7 +105,7 @@ internal sealed class PlayerNumberSaga(
         if (!Mixes.Contains(mix)) return;
 
         var quietAt = dateTime.Now + QuietTime;
-        if (busyPlayers.StartWaiting(userId, mix, quietAt)) await CountAt(quietAt, userId, mix, cancellationToken);
+        if (busyPlayers.StartWaiting((userId, mix), quietAt)) await CountAt(quietAt, userId, mix, cancellationToken);
     }
 
     private Task CountAt(DateTimeOffset quietAt, Guid userId, MixEnum mix, CancellationToken cancellationToken)
