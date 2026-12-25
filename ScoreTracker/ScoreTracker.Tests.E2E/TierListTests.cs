@@ -378,19 +378,40 @@ public sealed class TierListTests : IAsyncLifetime
         await _page.GotoAsync("/TierLists/Double/20");
         await ShowsFolder(20, "Mock Parade");
         await Expect(_page).ToHaveTitleAsync("D20 Tier List — Phoenix | PIU Scores");
+        await _page.EvaluateAsync("window.neverReloaded = true");
         await NextFolder().ClickAsync();
         await ShowsFolder(21, "One Up");
-        await NextFolder().ClickAsync();
-        await ShowsFolder(22, "Two Up");
 
         await _page.GoBackAsync();
-        await ShowsFolder(21, "One Up");
-        await _page.GoBackAsync();
         await ShowsFolder(20, "Mock Parade");
+        await Expect(_page).ToHaveTitleAsync("D20 Tier List — Phoenix | PIU Scores");
         await _page.GoForwardAsync();
         await ShowsFolder(21, "One Up");
         await Expect(_page).ToHaveTitleAsync("D21 Tier List — Phoenix | PIU Scores");
 
+        await NextFolder().ClickAsync();
+        await ShowsFolder(22, "Two Up");
+        await _page.Locator(".tier-lens-wrap .mud-input-control").ClickAsync();
+        await _page.Locator(".mud-popover-open .mud-list-item").GetByText("Score Difficulty").ClickAsync();
+        await ShowsFolder(22, "Two Up", "Score");
+        var steps = await _page.EvaluateAsync<int>("history.length");
+
+        await _page.GoBackAsync();
+        await ShowsFolder(22, "Two Up");
+        await _page.GoForwardAsync();
+        await ShowsFolder(22, "Two Up", "Score");
+        await _page.EvaluateAsync("""
+            new Promise(done => {
+                let left = 3;
+                addEventListener('popstate', () => --left ? history.back() : done());
+                history.back();
+            })
+            """);
+        await ShowsFolder(20, "Mock Parade");
+        await Expect(_page).ToHaveTitleAsync("D20 Tier List — Phoenix | PIU Scores");
+
+        Assert.Equal(steps, await _page.EvaluateAsync<int>("history.length"));
+        Assert.True(await _page.EvaluateAsync<bool>("window.neverReloaded === true"), "the page was loaded again");
         var seen = await _page.EvaluateAsync<string[]>("window.seen");
         Assert.Equal(signedIn ? 0 : 1, seen.Count(s => s.Contains("plain")));
         if (!signedIn) Assert.Equal("plain", seen[0]);
@@ -401,10 +422,12 @@ public sealed class TierListTests : IAsyncLifetime
         return Toolbar().GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Next Folder" });
     }
 
-    private async Task ShowsFolder(int level, string song)
+    private async Task ShowsFolder(int level, string song, string list = "Pass")
     {
-        await Expect(_page).ToHaveURLAsync(new Regex($@"/TierLists/Double/{level}\?TierListType=Pass"),
+        await Expect(_page).ToHaveURLAsync($"{_fixture.BaseUrl}/TierLists/Double/{level}?TierListType={list}",
             new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
+        await Expect(_page.Locator(".tier-lens-wrap .mud-input-control")).ToContainTextAsync($"{list} Difficulty",
+            new LocatorAssertionsToContainTextOptions { Timeout = 60_000 });
         await Expect(_page.Locator(".tier-chart-card-name").Filter(new LocatorFilterOptions { HasText = song }))
             .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
         await Expect(Toolbar().Locator(".folder-picker-anchor")).ToHaveTextAsync($"D{level}");
