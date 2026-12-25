@@ -24,8 +24,7 @@ CURMIX-007), under the title "Charts" and the mix's name, with the count "{n} ch
 search; the mix MUST NOT appear as a filter or a chip.
 Results MUST come 24 to a page with a pager when there is more than one page, and an address naming a page past the
 last MUST show the last page instead. A search that matches nothing MUST say "No charts match these filters" and offer
-Clear all. Until the page's live connection is up it shows no results (see PAGE-002), and it carries no head of its own
-(see SEO-001).
+Clear all. What it shows until its live connection is up is in CHARTS-025, and its head in SEO-018.
 
 #### Scenario: a first look
 - **GIVEN** a visitor's mix in view is Phoenix 2, whose catalog holds 1,234 charts
@@ -509,3 +508,20 @@ own best scores and lists MUST NOT wait for that refresh.
 - **GIVEN** the page last read Phoenix's community numbers at 14:00 UTC on 2026-11-23, when Conflict S20 had 40 scores
 - **WHEN** a new player records a score on it at 09:00 UTC on 2026-11-24 and a visitor opens `/Charts` at 10:00 UTC
 - **THEN** its card still reads "40 scores"
+
+### Requirement: CHARTS-025 The first response carries the first page
+The first response of `/Charts` MUST carry the heading "Charts", the mix's name and, when the address has no query, the
+count "{n} charts" and the first page of results as the page opens (see CHARTS-001, CHARTS-013): each chart by its
+song's name and its difficulty as a link to its page (see CPAGE-001), its artist, and its BPM where the song has one. An
+address with a query MUST carry no result until the live connection is up. The live list MUST take the plain one's place
+once it has its own results to show.
+
+#### Scenario: a reader that runs no script
+- **GIVEN** Phoenix 2's catalog holds 1,234 charts and is the mix in view
+- **WHEN** a reader that runs no script requests `/Charts`
+- **THEN** the answer reads "1,234 charts" and holds 24 links to chart pages
+
+#### Scenario: a filtered address
+- **GIVEN** a reader that runs no script
+- **WHEN** they request `/Charts?LevelMin=20`
+- **THEN** the answer carries the heading and no result
