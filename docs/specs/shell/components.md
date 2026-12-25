@@ -186,3 +186,23 @@ that MUST NOT go backwards. It MUST say that the page can be left only when that
 - **GIVEN** an import has saved 60 of 120 charts
 - **WHEN** the reader looks at its card
 - **THEN** it says 60 of 120, with a bar half full
+
+### Requirement: LIB-016 A choice shows at once, and goes back when it's refused
+A switch, a checkbox, a segment, a chip or a list MUST show the reader's choice on the press, before the server has
+answered. When the server refuses it, it MUST go back to what holds, and say so.
+
+#### Scenario: a setting that doesn't save
+- **GIVEN** a switch that is off
+- **WHEN** the reader turns it on and the server can't save it
+- **THEN** it was on at once
+- **AND** it is off again, with a line that says it didn't save
+
+### Requirement: LIB-017 A choice that belongs in the address is a link
+Where a page keeps a choice in its address, each answer MUST be a real link: it works without the live connection, opens
+a new tab when asked to, and Back undoes it.
+
+#### Scenario: another board, in a new tab
+- **GIVEN** a page with Daily, Weekly and Monthly in its address, on Daily
+- **WHEN** someone opens Weekly with the middle button of the mouse
+- **THEN** a new tab shows the page on Weekly
+- **AND** the first tab is still on Daily
