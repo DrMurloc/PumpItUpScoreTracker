@@ -13,7 +13,7 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 ///     integration suite, because it never reaches a database. And the storybook's browser tests run in a job of
 ///     their own with the engines of Chrome and Safari, whenever the other browser tests do: the two jobs split one
 ///     project by namespace, so a filter that no longer matches would leave tests that run nowhere. For the same
-///     reason each test of the storybook is on exactly one of its machines, the one with the engine in its name.
+///     reason each test of the storybook is on exactly one of its machines, one that has the engine in its name.
 ///     Those machines build without the migrations, which no page of the storybook needs, and no other job may: the
 ///     site it ships would start on an old database.
 /// </summary>
@@ -58,10 +58,10 @@ public sealed class PipelineTests
     }
 
     [Fact]
-    public void EachTestOfTheStorybookRunsOnOneOfItsMachinesTheOneWithItsBrowser()
+    public void EachTestOfTheStorybookRunsOnOneOfItsMachinesOneWithItsBrowser()
     {
-        var machines = Regex.Matches(Job("StorybookTests"), @"browser: '(?<browser>\w+)'\s+tests: '(?<tests>[^']+)'", RegexOptions.None, TimeSpan.FromSeconds(1))
-            .Select(machine => (Browser: machine.Groups["browser"].Value, Tests: machine.Groups["tests"].Value)).ToArray();
+        var machines = Regex.Matches(Job("StorybookTests"), @"browser: '(?<browsers>[^']+)'\s+tests: '(?<tests>[^']+)'", RegexOptions.None, TimeSpan.FromSeconds(1))
+            .Select(machine => (Browsers: machine.Groups["browsers"].Value.Split(' '), Tests: machine.Groups["tests"].Value)).ToArray();
         var classes = SourceTree.Files().Where(file => file.StartsWith("ScoreTracker/ScoreTracker.Tests.E2E/Storybook/", StringComparison.Ordinal) && file.EndsWith("Tests.cs", StringComparison.Ordinal))
             .Select(file => file["ScoreTracker/".Length..^".cs".Length].Replace('/', '.')).ToArray();
         Assert.Contains($"{Storybook}.EveryPageTests", classes);
@@ -72,7 +72,7 @@ public sealed class PipelineTests
         foreach (var (engine, browser) in new[] { ("", "chromium"), ("Chrome", "chromium"), ("Safari", "webkit") })
         {
             var test = $"{name}.Any(width: {width}, engine: {engine})";
-            Assert.True(machines.Where(machine => Picks(machine.Tests, test)).Select(machine => machine.Browser).SequenceEqual([browser]), $"{test} has to run on one machine, with {browser}.");
+            Assert.True(machines.Where(machine => Picks(machine.Tests, test)).ToArray() is [var only] && only.Browsers.Contains(browser), $"{test} has to run on one machine, with {browser}.");
         }
     }
 

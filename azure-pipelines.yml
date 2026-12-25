@@ -275,7 +275,7 @@ stages:
     dependsOn: Touched
     condition: and(succeeded(), ne(dependencies.Touched.outputs['scope.e2e'], 'false'))
     # These machines have two cores, and the tests keep both busy: on one machine for each engine a hundred pages would
-    # take twenty minutes. The last one of an engine takes whatever its others don't name.
+    # take twenty minutes. The last one has both engines and takes whatever the others don't name.
     strategy:
       matrix:
         Chrome_wide_pages:
@@ -284,15 +284,15 @@ stages:
         Chrome_lab_and_menu:
           browser: 'chromium'
           tests: 'DisplayName!~Safari&(FullyQualifiedName~Storybook.Lab|FullyQualifiedName~Storybook.Panel)'
-        Chrome_rest:
-          browser: 'chromium'
-          tests: 'DisplayName!~Safari&FullyQualifiedName!~Storybook.Lab&FullyQualifiedName!~Storybook.Panel&(DisplayName!~1280|(FullyQualifiedName!~EveryPageTests&FullyQualifiedName!~LostPicturesTests))'
+        Safari_pages:
+          browser: 'webkit'
+          tests: 'DisplayName~Safari&(FullyQualifiedName~EveryPageTests|FullyQualifiedName~LostPicturesTests)'
         Safari_lab_and_menu:
           browser: 'webkit'
-          tests: 'DisplayName~Safari&(FullyQualifiedName~Storybook.Lab|FullyQualifiedName~Storybook.Panel|FullyQualifiedName~BrokenPageTests)'
-        Safari_rest:
-          browser: 'webkit'
-          tests: 'DisplayName~Safari&FullyQualifiedName!~Storybook.Lab&FullyQualifiedName!~Storybook.Panel&FullyQualifiedName!~BrokenPageTests'
+          tests: 'DisplayName~Safari&(FullyQualifiedName~Storybook.Lab|FullyQualifiedName~Storybook.Panel)'
+        Everything_else:
+          browser: 'chromium webkit'
+          tests: 'FullyQualifiedName!~Storybook.Lab&FullyQualifiedName!~Storybook.Panel&((FullyQualifiedName!~EveryPageTests&FullyQualifiedName!~LostPicturesTests)|(DisplayName!~Safari&DisplayName!~1280))'
     pool:
       vmImage: 'ubuntu-latest'
     steps:
@@ -306,22 +306,22 @@ stages:
         version: '10.0.x'
 
     # The storybook never opens a database, so the migrations stay out: they're most of what this build compiles.
-    # The analyzers have their say in the Windows job. The engine is fetched meanwhile, by the program playwright.ps1
+    # The analyzers have their say in the Windows job. The engines are fetched meanwhile, by the program playwright.ps1
     # starts too, because the last minute of the build leaves a core with nothing to do.
     - script: |
         project=ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj
         dotnet restore $project -p:WithoutMigrations=true || exit 1
         playwright=$(ls -d ~/.nuget/packages/microsoft.playwright/*/.playwright)
         chmod +x $playwright/node/linux-x64/node
-        nice $playwright/node/linux-x64/node $playwright/package/cli.js install --with-deps $(browser) > $(Agent.TempDirectory)/engine.txt 2>&1 &
-        engine=$!
+        nice $playwright/node/linux-x64/node $playwright/package/cli.js install --with-deps $(browser) > $(Agent.TempDirectory)/engines.txt 2>&1 &
+        engines=$!
         dotnet build $project -c $(buildConfiguration) --no-restore -p:WithoutMigrations=true -p:RunAnalyzers=false
         built=$?
-        wait $engine
+        wait $engines
         fetched=$?
-        cat $(Agent.TempDirectory)/engine.txt
+        cat $(Agent.TempDirectory)/engines.txt
         [ $built = 0 ] && [ $fetched = 0 ]
-      displayName: 'Build E2E project and fetch the engine'
+      displayName: 'Build E2E project and fetch the engines'
 
     # These machines have no graphics card. Safari's engine would draw through one made of software, which costs it more
     # than drawing by itself. And .NET doesn't measure what it compiles: that pays off after minutes, and until then the
