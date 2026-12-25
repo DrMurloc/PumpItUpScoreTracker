@@ -9,7 +9,7 @@
     return null;
   };
   const firstWhole = place => {
-    const { list } = place, { top, bottom, width } = box(list); if (!width || bottom < 0 || top > innerHeight / 2) return null;
+    const { list } = place, { top, bottom, width } = box(list); if (!width || bottom < 0 || top > innerHeight) return null;
     place.edge ??= edgeOf(place); if (place.edge === null || top > place.edge - 3) return null;
     const charts = place.charts ??= [...list.querySelectorAll('[data-chart]')].filter(chart => chart.checkVisibility()); let from = 0, to = charts.length;
     while (from < to) { const half = from + to >> 1; if (at(charts[half]) > place.edge - 12) to = half; else from = half + 1; }

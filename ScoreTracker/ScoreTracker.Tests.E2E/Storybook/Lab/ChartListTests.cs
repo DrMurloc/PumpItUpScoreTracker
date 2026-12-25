@@ -102,6 +102,27 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
     }
 
     [Theory]
+    [Trait("Verifies", "GAMELIB-006")]
+    [InlineData(Engine.Chrome, 900)]
+    [InlineData(Engine.Safari, 900)]
+    [InlineData(Engine.Chrome, 40)]
+    [InlineData(Engine.Safari, 40)]
+    public async Task InAPaneThatScrollsItKeepsTheChartToo(Engine engine, int down)
+    {
+        const string first = "() => { const pane = document.querySelector('#all').getBoundingClientRect().top; return [...document.querySelectorAll('#all [data-chart]')].find(chart => chart.getBoundingClientRect().top > pane - 2).dataset.chart; }";
+        await OpenAsync("LiveCharts?pane=1", engine);
+        await Page.EvaluateAsync("down => document.querySelector('#all').scrollTop = down", down);
+        await FramesAsync(3);
+        var chart = await Page.EvaluateAsync<string>(first);
+        var was = await TopOfAsync(chart);
+
+        await LookAtItAsAsync("Table", false);
+
+        Assert.InRange(was, 440, 700);
+        Assert.InRange(Math.Abs(await TopOfAsync(chart) - was), 0, 2);
+    }
+
+    [Theory]
     [Trait("Verifies", "GAMELIB-004")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]

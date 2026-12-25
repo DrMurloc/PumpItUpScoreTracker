@@ -27,6 +27,9 @@ public sealed class Charts : ComponentBase, IDisposable
     [SupplyParameterFromQuery]
     public string? Weeks { get; set; }
 
+    [SupplyParameterFromQuery]
+    public string? Pane { get; set; }
+
     protected override void OnAfterRender(bool firstRender)
     {
         if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
@@ -42,7 +45,7 @@ public sealed class Charts : ComponentBase, IDisposable
             Draw.Part<ColumnPicker<ChartItem>>(("Columns", Columns), ("Shown", _shown), ("ShownChanged", EventCallback.Factory.Create<IReadOnlySet<string>>(this, shown => _shown = shown)), ("RememberAs", "lab-columns")))));
         var all = Forty.Select(Item).ToArray();
         ChartGroup[]? weeks = Weeks == null ? null : [new("Week of 19 Oct", all[..20]) { Folds = false }, new("Week of 12 Oct", [.. all[20..30], .. all[..10]]) { Folds = false }, new("Week of 5 Oct", all[30..]) { Folds = false }];
-        builder.AddContent(1, Draw.Box("div id=all", Draw.Part<ChartList>(("Items", all), ("Groups", weeks), ("Density", _density), ("Columns", Columns), ("Shown", _shown), ("Empty", "No charts"),
+        builder.AddContent(1, Draw.Box(Pane == null ? "div id=all" : "div id=all style=height:18rem;margin-top:26rem;overflow:auto", Draw.Part<ChartList>(("Items", all), ("Groups", weeks), ("Density", _density), ("Columns", Columns), ("Shown", _shown), ("Empty", "No charts"),
             ("OnToDo", EventCallback.Factory.Create<ChartItem>(this, item => _ = _toDo.Remove(Name(item.Chart)) || _toDo.Add(Name(item.Chart)))))));
         ChartGroup[] tiers = [new("Strong", [Item(Forty[0])]) { RememberAs = "lab-strong" }, new("Solid", [Item(Forty[1])]) { RememberAs = "lab-solid" }];
         builder.AddContent(2, Draw.Box("div id=tiers", Draw.Part<ChartList>(("Groups", _isStrongGone ? tiers[1..] : tiers), ("Density", UiDensity.Compact), ("Empty", "No charts"))));
