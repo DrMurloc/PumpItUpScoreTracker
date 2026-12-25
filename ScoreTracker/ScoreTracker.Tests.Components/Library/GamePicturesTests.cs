@@ -1,5 +1,4 @@
 using ScoreTracker.Components.Theming;
-using ScoreTracker.Domain.Models.Titles;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Storybook;
 using Xunit;
@@ -51,12 +50,5 @@ public sealed class GamePicturesTests
         Assert.Equal($"{Root}commands/Pass_Plate_MG.png", GamePictures.PassCommand(PhoenixPlate.MarvelousGame));
         Assert.Equal($"{Root}pumbility/p2/pumbility_04.png", GamePictures.PumbilityLevel(4));
         Assert.Equal(["/img/mixes/phoenix2.png", "/img/mixes/rise.png", "/img/mixes/rise.png"], new[] { MixEnum.Phoenix2, MixEnum.Rise, MixEnum.RiseArcade }.Select(GamePictures.Logo));
-    }
-
-    [Fact]
-    [Trait("Verifies", "TITLE-001")]
-    public void AMixHasTitlesWhereTheSiteHasAListOfThem()
-    {
-        Assert.Equal(Enum.GetValues<MixEnum>().Where(mix => TitleLists.For(mix) != null || mix == MixEnum.XX), Enum.GetValues<MixEnum>().Where(mix => mix.HasTitles()));
     }
 }
