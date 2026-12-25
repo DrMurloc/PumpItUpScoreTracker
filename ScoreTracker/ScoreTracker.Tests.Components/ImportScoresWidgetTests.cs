@@ -37,6 +37,7 @@ public sealed class ImportScoresWidgetTests : ComponentTestBase
         Services.AddSingleton(store.Object);
         Services.AddSingleton<IUiNotificationHub>(_hub);
         Services.AddScoped<BrokenScorePreference>();
+        Services.AddTransient<ScoreImport>();
         Services.AddSingleton(_snackbar.Object);
     }
 
