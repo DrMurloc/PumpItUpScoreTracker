@@ -14,8 +14,6 @@ internal sealed class SqlWatch : DbCommandInterceptor, IDbTransactionInterceptor
 {
     public List<(string Sql, int Rows)> Changes { get; } = new();
 
-    public List<string> Reads { get; } = new();
-
     public int Commits { get; private set; }
 
     public Func<string, Task> AfterChange { get; set; } = _ => Task.CompletedTask;
@@ -33,7 +31,6 @@ internal sealed class SqlWatch : DbCommandInterceptor, IDbTransactionInterceptor
     public override async ValueTask<DbDataReader> ReaderExecutedAsync(DbCommand command,
         CommandExecutedEventData eventData, DbDataReader result, CancellationToken cancellationToken = default)
     {
-        Reads.Add(command.CommandText);
         if (eventData.CommandSource == CommandSource.SaveChanges) await AfterChange(command.CommandText);
         return result;
     }

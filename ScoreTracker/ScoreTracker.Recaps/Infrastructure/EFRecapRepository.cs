@@ -10,7 +10,7 @@ namespace ScoreTracker.Recaps.Infrastructure;
 
 internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext> factory) : IRecapRepository
 {
-    private const int SecondsForAMorning = 180;
+    public int BytesOfAMorningAtOnce { get; init; } = 1_000_000;
 
     public async Task Save(string edition, DateTimeOffset workedOutAt, IReadOnlyCollection<Recap> recaps,
         CancellationToken cancellationToken)
@@ -75,17 +75,20 @@ internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext>
 
     public async Task SaveMorning(Morning morning, CancellationToken cancellationToken)
     {
+        var edition = morning.Edition.Key;
         var written = MorningOnRecord.Write(morning);
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
-        database.Database.SetCommandTimeout(SecondsForAMorning);
-        await database.Set<RecapMorningEntity>().Where(m => m.Edition == morning.Edition.Key)
-            .ExecuteUpdateAsync(row => row.SetProperty(m => m.Morning, written), cancellationToken);
+        await database.Set<RecapMorningEntity>().Where(m => m.Edition == edition)
+            .ExecuteUpdateAsync(row => row.SetProperty(m => m.Morning, Array.Empty<byte>()), cancellationToken);
+        foreach (var piece in written.Chunk(BytesOfAMorningAtOnce))
+            await SmallPieces.ThenRest(() => database.Database.ExecuteSqlAsync(
+                $"UPDATE scores.RecapEdition SET Morning.WRITE({piece}, NULL, 0) WHERE Edition = {edition}",
+                cancellationToken), cancellationToken);
     }
 
     public async Task<Morning?> GetMorning(string edition, CancellationToken cancellationToken)
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
-        database.Database.SetCommandTimeout(SecondsForAMorning);
         return await database.Set<RecapMorningEntity>().Where(m => m.Edition == edition).Select(m => m.Morning)
             .FirstOrDefaultAsync(cancellationToken) is { } written
             ? MorningOnRecord.Read(written)

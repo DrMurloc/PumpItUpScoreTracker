@@ -274,7 +274,7 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task WhateverIsReadForAPageOrARunLeavesTheMorningWhereItIs()
     {
-        var watch = new SqlWatch();
+        var watch = new ReadWatch();
         var recaps = new EFRecapRepository(watch.On(_fixture));
         var read = new Dictionary<string, Func<Task>>
         {
@@ -292,7 +292,7 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
             foreach (var ask in read.Values) await ask();
 
         Assert.NotEmpty(watch.Reads);
-        Assert.DoesNotContain(watch.Reads, sql => sql.Contains("SELECT", StringComparison.Ordinal) && sql.Contains("Morning", StringComparison.Ordinal));
+        Assert.DoesNotContain(watch.Reads, read => read.Sql.Contains("Morning", StringComparison.Ordinal));
         await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
         Assert.Equal(new[] { "Edition", "Shared", "WorkedOutAt" }, database.Model.FindEntityType(typeof(RecapEditionEntity))!
             .GetProperties().Select(property => property.Name).Order());

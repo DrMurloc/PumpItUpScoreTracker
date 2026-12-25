@@ -14,6 +14,8 @@ using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Recaps.Application;
 using ScoreTracker.Recaps.Contracts.Messages;
+using ScoreTracker.Recaps.Domain;
+using ScoreTracker.Recaps.Infrastructure;
 using ScoreTracker.Recaps.Infrastructure.Entities;
 using ScoreTracker.ScoreLedger.Contracts;
 using ScoreTracker.ScoreLedger.Contracts.Commands;
@@ -222,6 +224,22 @@ public sealed class RecapRunTests : IAsyncLifetime
 
         Assert.Equal(new[] { ("Phoenix2", 1, 1, (int?)1) }, (await Recaps())[playerOne]);
         Assert.Equal((_now, morning), (await WorkedOutAt(playerOne), await WorkedOutAt(playerTwo)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-005")]
+    public async Task AMorningIsSavedInPiecesThatAddUpAlsoOverALongerOne()
+    {
+        await TwoPlayersOnOneChart();
+        await Run();
+        var inOnePiece = (await Morning())!;
+        var morning = (await _site.GetRequiredService<IRecapRepository>().GetMorning("2026", CancellationToken.None))!;
+
+        var watch = new SqlWatch();
+        await new EFRecapRepository(watch.On(_fixture)) { BytesOfAMorningAtOnce = 500 }.SaveMorning(morning, CancellationToken.None);
+
+        Assert.Equal(inOnePiece, await Morning());
+        Assert.Equal(1 + (inOnePiece.Length + 499) / 500, watch.Changes.Count);
     }
 
     [Fact]
