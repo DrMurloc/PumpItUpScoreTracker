@@ -1,0 +1,47 @@
+<style>
+.pg-280{width:17.5rem;max-width:100%;margin-inline:auto}
+</style>
+
+<div data-asks-at="1"><Example Of="typeof(Examples.ConfirmButton.ABan)" Title="Press Ban. The row asks, names who goes, and waits. A double tap can’t answer it." Live="true" /></div>
+
+<Section Title="Among other buttons">
+    <Example Of="typeof(Examples.ConfirmButton.ATool)" Title="Press Connect. Nothing is lost here, so nothing is red. It says what the tool gets before it gets it." Live="true" />
+</Section>
+
+<Section Title="From an icon or a menu">
+    <Example Of="typeof(Examples.ConfirmButton.ABin)" Title="A bin says enough at rest. The question brings the words." Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="300">
+        <State Label="At rest"><ConfirmButton Question="Revoke “Production”?" Yes="Revoke key">Revoke</ConfirmButton></State>
+        <State Label="Off"><ConfirmButton Disabled="true" Why="Make someone else the creator first" Question="Leave?" Yes="Leave">Leave</ConfirmButton></State>
+        <State Label="Asking"><ConfirmButton data-force="asking" Question="Revoke “Production”?" Yes="Revoke key">Revoke</ConfirmButton></State>
+        <State Label="Under a mouse"><span data-held-part="[data-yes]" data-held="hover"><ConfirmButton data-force="asking" Question="Revoke “Production”?" Yes="Revoke key">Revoke</ConfirmButton></span></State>
+        <State Label="Working"><ConfirmButton data-force="busy" Question="Revoke “Production”?" Yes="Revoke key">Revoke</ConfirmButton></State>
+        <State Label="It didn’t work"><ConfirmButton data-force="failed" Question="Revoke “Production”?" Yes="Revoke key" Error="Couldn’t revoke it.">Revoke</ConfirmButton></State>
+    </States>
+</Section>
+
+<Section Title="When it fails">
+    <Example Of="typeof(Examples.ConfirmButton.AKey)" Title="Revoke one. The first try fails and says so in the same place. The second works." Live="true" />
+</Section>
+
+<Section Title="Tight places">
+    <div lang="fr"><Example Of="typeof(Examples.ConfirmButton.InFrench)" Title="On a phone, with a long name, in French." Phone="true" NoCode="true" /></div>
+    <Example Of="typeof(Examples.ConfirmButton.InACard)" Title="In a card 280 wide." NoCode="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <p>It’s for what can’t be put back, and for what you do to someone else. For the rest there’s <a href="/Components/Toast">Undo</a>. A question with something to fill in, like why, is a small <a href="/Components/Dialog">dialog</a>.</p>
+    <Duo>
+        <Do Title="Say what goes, twice" Note="In the question and on the answer."><ConfirmButton data-force="asking" Question="Delete this comment?" Yes="Delete comment">Delete</ConfirmButton></Do>
+        <Dont Title="Not a yes or no" Note="Nobody can answer it without reading back."><ConfirmButton data-force="asking" Question="Are you sure?" Yes="Yes" No="No">Delete</ConfirmButton></Dont>
+        <Do Title="Undo before asking" Note="It costs nothing to put back, so just do it."><StillToast Icon="IconName.Done" Does="Undo">Removed Daily Step from your home page</StillToast></Do>
+        <Dont Title="Not for small things" Note="Asked too often, people stop reading."><ConfirmButton data-force="asking" Question="Remove Daily Step from your home page?" Yes="Remove Daily Step">Remove</ConfirmButton></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<Panel><ConfirmButton data-force="asking" Question="Delete this comment?" Yes="Delete comment">Delete</ConfirmButton></Panel>;
+}

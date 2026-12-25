@@ -1,0 +1,39 @@
+<Panel Title="Keys" Note="Two can be active at once, so rotating one costs no downtime.">
+    <div class="pg-stack pg-keys">
+        @if (_isNew)
+        {
+            <CodeBlock Label="Your new key" Text="piu_example_not_a_key" Secret="true" Once="true" OnKept="Keep" />
+        }
+        else if (_isKept)
+        {
+            <ul class="piu-list" aria-label="Keys">
+                <ListRow Title="Ends in _key" Note="Made just now, never used">
+                    <Lead><Icon Name="IconName.Key" /></Lead>
+                    <Actions>
+                        <ConfirmButton Kind="Kind.Quiet" Size="Size.Small" Question="Revoke this key?" Note="Set Planner can’t read scores with it any more."
+                                       Yes="Revoke" OnConfirm="Revoke">Revoke</ConfirmButton>
+                    </Actions>
+                </ListRow>
+            </ul>
+        }
+        else
+        {
+            <EmptyState Words="No key yet"><Actions><Button Icon="IconName.Add" OnClick="Make">Make a key</Button></Actions></EmptyState>
+        }
+    </div>
+</Panel>
+
+@code {
+    private bool _isNew = true;
+    private bool _isKept;
+
+    private void Make() => _isNew = true;
+
+    private void Keep() => (_isNew, _isKept) = (false, true);
+
+    private async Task Revoke()
+    {
+        await Task.Delay(600);
+        _isKept = false;
+    }
+}

@@ -41,6 +41,15 @@
     </table></div>
     <p>When the site itself has something to ask, it’s one thing each time a page opens: first <TextLink Href="#" data-opens="going">an account about to be deleted</TextLink>, on every page, then <TextLink Href="#" data-opens="broke">an import that broke off</TextLink>, then <TextLink Href="#" data-opens="recap">a new recap</TextLink>.</p>
     <Duo>
+        <Do Title="Ask where the press was">
+            <ChildContent><ConfirmButton data-force="asking" Question="Delete this comment?" Yes="Delete comment">Delete</ConfirmButton></ChildContent>
+            <Says>The question takes the button’s place. <a href="/Components/ConfirmButton">Confirm button</a> does it.</Says>
+        </Do>
+        <Dont Title="Not a dialog to ask yes or no" Note="The button can ask that itself.">
+            <div class="pg-drawn" data-drawn><Dialog Title="Are you sure?" Size="Size.Small"><ChildContent><div class="piu-text">This action cannot be undone.</div></ChildContent><Foot><Button Kind="Kind.Quiet">No</Button><Button Kind="Kind.Primary">Yes</Button></Foot></Dialog></div>
+        </Dont>
+    </Duo>
+    <Duo>
         <Do Title="News waits its turn">
             <ChildContent><Notice Tone="Tone.Plain" RememberAs="Dialog__CommunityToolsNews">Community tools can read your scores now. <TextLink Href="#">See which</TextLink>, or <TextLink Href="#">turn it off</TextLink>.</Notice></ChildContent>
             <Says>A <a href="/Components/Notice">Notice</a> stays in the page until closed.</Says>

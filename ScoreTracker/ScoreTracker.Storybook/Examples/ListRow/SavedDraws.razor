@@ -1,0 +1,32 @@
+@inject Toasts Toasts
+
+<Panel Title="Saved draws" Flush="true">
+    @if (_draws.Length > 0)
+    {
+        <ul class="piu-list">
+            @foreach (var (name, note) in _draws)
+            {
+                <ListRow @key="name" OnClick="@(() => Toasts.Say($"This draws {name}"))" Title="@name" Note="@note">
+                    <Actions>
+                        <IconButton Icon="IconName.Edit" Label="@($"Edit {name}")" OnClick="@(() => Toasts.Say($"This opens the settings of {name}"))" />
+                        <ConfirmButton Icon="IconName.Delete" Label="@($"Delete {name}")" Question="@($"Delete “{name}”?")" Yes="Delete draw" OnConfirm="() => Delete(name)" />
+                    </Actions>
+                </ListRow>
+            }
+        </ul>
+    }
+    else
+    {
+        <EmptyState Small="true" Words="No saved draws." />
+    }
+</Panel>
+
+@code {
+    private (string Name, string Note)[] _draws = [("Friday bracket", "5 charts, S20 to S23"), ("Warm-up", "3 charts, D14 to D17")];
+
+    private async Task Delete(string name)
+    {
+        await Task.Delay(600);
+        _draws = [.. _draws.Where(each => each.Name != name)];
+    }
+}

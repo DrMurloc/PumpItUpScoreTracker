@@ -1,0 +1,37 @@
+@inject Toasts Toasts
+
+<Button Icon="IconName.Folder" Opens="sets">Saved sets</Button>
+<Dialog Id="sets" Title="Saved sets" Size="Size.Small" Flush="true">
+    @if (_sets.Length > 0)
+    {
+        <ul class="pg-sets">
+            @foreach (var set in _sets)
+            {
+                <li @key="set"><span>@set</span><Button Size="Size.Small">Open</Button><IconButton Icon="IconName.Delete" Size="Size.Small" Label="@($"Delete {set}")" OnClick="() => Delete(set)" /></li>
+            }
+        </ul>
+    }
+    else
+    {
+        <EmptyState Small="true" Words="No saved sets." />
+    }
+</Dialog>
+
+@code {
+    private static readonly string[] All = ["Doubles warm-up", "Thursday, 40 minutes", "All the brackets I hate"];
+
+    private string[] _sets = All;
+
+    private void Delete(string set)
+    {
+        _sets = [.. _sets.Where(each => each != set)];
+        Toasts.Undo($"Deleted {set}", count => $"Deleted {count} sets", () => PutBack(set), $"{set} is back");
+    }
+
+    private Task PutBack(string set)
+    {
+        _sets = [.. All.Where(each => each == set || _sets.Contains(each))];
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+}

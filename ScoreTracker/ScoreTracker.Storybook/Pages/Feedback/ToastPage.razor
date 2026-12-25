@@ -1,0 +1,34 @@
+<style>
+.pg-kinds{display:grid;gap:1.25rem;width:100%;list-style:none;margin:0;padding:0}
+.pg-kinds>li{display:grid;grid-template-columns:minmax(0,25rem) auto;justify-content:space-between;align-items:center;gap:.5rem 1.25rem}
+.pg-kinds>li>small{grid-column:1/-1;font-size:var(--type-note);line-height:1.45;color:var(--mix-ink-muted);margin-top:-.125rem}
+.pg-kinds>li+li{border-top:1px solid var(--line);padding-top:1.25rem}
+@@container (max-width:30rem){.pg-kinds>li{grid-template-columns:minmax(0,1fr)}.pg-kinds>li>.piu-btn{justify-self:start;order:2}.pg-kinds>li>small{order:1;margin:0}}
+.pg-sets{list-style:none;margin:0;padding:0}
+.pg-sets>li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.75rem;padding:.5rem .75rem .5rem 1.125rem;min-height:3.25rem;font:600 var(--type-lead)/1.25 var(--font-display)}
+.pg-sets>li+li{border-top:1px solid var(--line)}
+</style>
+
+<Example Of="typeof(Examples.Toast.ThreeRivals)" Title="Remove a rival, or all three fast. The message counts them, and Undo puts them all back." Live="true" />
+
+<Section Title="What it says">
+    <p class="rule">Eight seconds, longer while you touch it. An error stays until you close it.</p>
+    <Example Of="typeof(Examples.Toast.FourKinds)" Title="Press all four. Three stay, and the oldest makes room." Live="true" NoCode="true" />
+    <Snippet Of="Toast/FourWays" />
+</Section>
+
+<Section Title="In a dialog">
+    <p>An open dialog shuts off everything behind it, a message in the corner too. So the message moves into the dialog.</p>
+    <Example Of="typeof(Examples.Toast.SavedSets)" Title="Delete a set in the planner, then press Undo without closing anything." Live="true" Center="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Say who, and offer the way back" Note="You see if you pressed the wrong row."><StillToast Icon="IconName.Done" Does="Undo" Runs="true">Removed TWISTR from your rivals</StillToast></Do>
+        <Dont Title="Say only that it worked" Note="Nobody can tell which row it was."><StillToast Icon="IconName.Good" Tone="Tone.Good">Rival removed.</StillToast></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<StillToast Icon="IconName.Done" Does="Undo" Runs="true">Removed TWISTR from your rivals</StillToast>;
+}

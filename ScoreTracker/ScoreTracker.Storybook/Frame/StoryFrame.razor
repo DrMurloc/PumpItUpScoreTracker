@@ -1,4 +1,3 @@
-@inject IStringLocalizer L
 <header class="bar">
     <button type="button" id="nav-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
     <a class="brand" href="@Stories.All[0].Href"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="var(--mix-primary)"><rect x="9" y="9" width="6" height="6" rx="1" /><path d="M2 2h6v6H2zM16 2h6v6h-6zM2 16h6v6H2zM16 16h6v6h-6z" opacity=".55" /></g></svg>PIU Scores <span>components</span></a>
@@ -28,7 +27,6 @@
         </div>
     </div>
 </header>
-@LostLine.Words(L)
 <template data-again><div class="again"><Button Kind="Kind.Quiet" Size="Size.Small" Icon="IconName.Restart" data-local>Show it again</Button></div></template>
 <nav class="nav" id="nav" aria-label="Library">
     @foreach (var group in Stories.All.GroupBy(s => s.Group))

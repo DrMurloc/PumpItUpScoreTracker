@@ -1,0 +1,28 @@
+<div class="pg-why">
+    <div>
+        <Gate Reason="GateReason.Private" Title="You can’t see this player" Note="It’s private, or the address is wrong. An invite from them would open it." />
+    </div>
+    <div>
+        <Gate Reason="GateReason.Gone" Icon="IconName.Search" Title="This chart is gone" Note="Its name or its level may have changed since this link was made.">
+            <Actions><Button Kind="Kind.Primary" Href="/Charts">Search charts</Button></Actions>
+        </Gate>
+    </div>
+    <div>
+        <Gate Reason="GateReason.DeadLink" Title="This invite code has expired" Note="Ask a member for a new link.">
+            <Actions><Button Kind="Kind.Primary" Href="/Communities">Browse communities</Button></Actions>
+        </Gate>
+    </div>
+    <div>
+        <Gate Reason="GateReason.NoScores" Title="Import your scores first" Note="PUMBILITY is worked out from them. It takes a few minutes.">
+            <Actions><Button Kind="Kind.Primary" Href="/UploadPhoenixScores">Import scores</Button></Actions>
+        </Gate>
+    </div>
+    <div>
+        <Gate Reason="GateReason.Private" Icon="IconName.Veto" Title="You can’t rejoin Bay Area Pump" Note="You were banned from it. Someone who runs it can lift that.">
+            <Actions><Button Kind="Kind.Primary" Href="/Communities">Browse communities</Button></Actions>
+        </Gate>
+    </div>
+    <div>
+        <Gate Reason="GateReason.Broken" Note="It isn’t you, and what you saved is safe. If it keeps breaking, say so on Discord with this number: 0HNC8Q2V." />
+    </div>
+</div>

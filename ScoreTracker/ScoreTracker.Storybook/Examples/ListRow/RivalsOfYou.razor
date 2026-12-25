@@ -1,0 +1,33 @@
+<Panel Title="Rivals of you" Note="They see your scores among their rivals" Flush="true">
+    @if (_rivals.Length > 0)
+    {
+        <ul class="piu-list">
+            @foreach (var (rival, note) in _rivals)
+            {
+                <ListRow @key="rival.Name" Href="#" Title="@rival.Name" Note="@note" TagWords="@(rival == SamplePlayers.Luzia ? "Crew" : null)">
+                    <Lead><PlayerFace Player="rival" Size="ArtSize.Card" Hidden="true" /></Lead>
+                    <End>@if (rival == SamplePlayers.Marisol) {<Tag Words="Private" />}</End>
+                    <Actions>
+                        <ConfirmButton Kind="Kind.Quiet" Size="Size.Small" Question="@($"Remove {rival.Name}?")" Note="They can add you again."
+                                       Yes="@($"Remove {rival.Name}")" OnConfirm="() => Remove(rival)">Remove</ConfirmButton>
+                    </Actions>
+                </ListRow>
+            }
+        </ul>
+    }
+    else
+    {
+        <EmptyState Small="true" Words="Nobody has you as a rival." />
+    }
+</Panel>
+
+@code {
+    private (PlayerCard Who, string Note)[] _rivals =
+        [(SamplePlayers.Luzia, "Added you 3 Oct, and you rival them too"), (SamplePlayers.Mateo, "Added you 14 Aug"), (SamplePlayers.Marisol, "Added you 2 Jun")];
+
+    private async Task Remove(PlayerCard rival)
+    {
+        await Task.Delay(600);
+        _rivals = [.. _rivals.Where(each => each.Who != rival)];
+    }
+}

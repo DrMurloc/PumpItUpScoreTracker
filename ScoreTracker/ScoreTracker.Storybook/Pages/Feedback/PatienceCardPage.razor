@@ -1,0 +1,45 @@
+<style>
+.pg-lines{max-width:640px;margin:12px 0 0;font-size:14px;line-height:1.7;color:var(--mix-ink-muted)}
+.pg-now{width:100%}
+.pg-now[data-offline] .piu-patience :is(.gone,.leave){animation-delay:0s}
+.pg-still{width:100%}
+.pg-still .pad>i::after{animation:none}.pg-still .pad>i:nth-child(3)::after{opacity:1}
+.ex-stage:has(>.pg-phone){padding:0}
+.pg-phone{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);gap:1rem;height:32rem;padding:1rem}
+.pg-both{display:grid;gap:.75rem;width:100%;text-align:start}
+.pg-both>p{margin:0;font-size:var(--type-dense);line-height:1.5}.pg-both>p>small{display:block;font-size:var(--type-note);color:var(--mix-ink-muted)}
+.duo-stage>.piu-patience{align-self:stretch}
+</style>
+
+<Section Title="Nothing to count">
+    <Example Of="typeof(Examples.PatienceCard.NothingToCount)" Title="Then there’s no bar. The site’s own twelve lines take turns, so you can see it’s alive." />
+    <p class="pg-lines">Applying baby powder · Applying Gorilla Tape to the sensors · Counting perfects · Cueing the next song · Feeding it another credit · Finding the beat · Reading the step chart · Searching for Molex connectors · Stretching first · Waiting on the sensors · Warming up the pad · Wiping off the baby powder</p>
+</Section>
+
+<Section Title="One you can stop">
+    <Example Of="typeof(Examples.PatienceCard.OneYouCanStop)" Title="Press Stop. What’s saved stays, and it says how much that is." Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="236">
+        <State Label="Nothing to count"><PatienceCard Title="Working out your tier list" /></State>
+        <State Label="Counted" Note="and you can leave"><PatienceCard Title="Reading your scores" Note="Page 7 of 12" Progress=".525" CanLeave="true" /></State>
+        <State Label="No connection" Note="said after two seconds"><div class="pg-now" data-offline><PatienceCard Title="Reading your scores" Note="Page 7 of 12" Progress=".525" CanLeave="true" /></div></State>
+        <State Label="Less movement" Note="the pad stands still, the words still change"><div class="pg-still"><PatienceCard Title="Working out your peers" /></div></State>
+    </States>
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.PatienceCard.UnderAHead)" Title="It has all the room under the page’s head, until the page is there." Phone="true" NoCode="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="One wait in one place" Note="It says how far it is, and then it’s gone."><PatienceCard Title="Reading your scores" Note="Page 4 of 12" Progress=".3" CanLeave="true" /></Do>
+        <Dont Title="Words here, grey shapes there" Note="Two things to watch for one answer."><div class="pg-both"><p>Reading page 4 of 12 (New Passes)<small>You can leave this page.</small></p><p><small>Imported scores will appear here as they come in.</small></p><span class="piu-skel" style="height:3rem"></span><span class="piu-skel" style="height:3rem"></span><span class="piu-skel" style="height:3rem"></span></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<PatienceCard Title="Reading your scores" Note="Page 4 of 12" Progress=".3" />;
+}

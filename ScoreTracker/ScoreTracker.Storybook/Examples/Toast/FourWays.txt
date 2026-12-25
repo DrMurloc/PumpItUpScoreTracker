@@ -1,0 +1,6 @@
+@inject Toasts Toasts
+
+Toasts.Undo(L["Removed {0} from your home page", widget.Title], () => PutBack(widget));
+Toasts.Go(L["Import finished. {0} new scores.", count], L["See them"], $"/Player/{Me}/Sessions?session={session}");
+Toasts.Fail(L["Couldn’t save the draw."], SaveDraw);
+Toasts.Say(L["The draw is on Discord"]);

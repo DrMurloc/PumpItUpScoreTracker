@@ -1,0 +1,24 @@
+@inject Toasts Toasts
+
+<ul class="pg-kinds">
+    <li><StillToast Icon="IconName.Done" Does="Undo" Runs="true" OnPress="Undo">Removed Suggested charts from your home page</StillToast><Button Size="Size.Small" OnClick="Undo">Show it</Button><small>You did it, and it can be put back.</small></li>
+    <li><StillToast Icon="IconName.Good" Tone="Tone.Good" Does="See them" OnPress="Go">Import finished. 14 new scores.</StillToast><Button Size="Size.Small" OnClick="Go">Show it</Button><small>It happened while you were somewhere else.</small></li>
+    <li><StillToast Icon="IconName.Wrong" Tone="Tone.Danger" Does="Try again" OnPress="Fail">Couldn’t save the draw.</StillToast><Button Size="Size.Small" OnClick="Fail">Show it</Button><small>It went wrong, and nothing here says so.</small></li>
+    <li><StillToast Icon="IconName.Good" Tone="Tone.Good" OnPress="Say">The draw is on Discord</StillToast><Button Size="Size.Small" OnClick="Say">Show it</Button><small>It worked, in a place you can’t see from here.</small></li>
+</ul>
+
+@code {
+    private void Undo() => Toasts.Undo("Removed Suggested charts from your home page", () => Task.CompletedTask, "Suggested charts is back in its place");
+
+    private void Go() => Toasts.Go("Import finished. 14 new scores.", "See them", "#");
+
+    private void Fail() => Toasts.Fail("Couldn’t save the draw.", SaveDraw);
+
+    private void Say() => Toasts.Say("The draw is on Discord");
+
+    private async Task SaveDraw()
+    {
+        await Task.Delay(600);
+        Toasts.Say("The draw is saved");
+    }
+}

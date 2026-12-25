@@ -178,7 +178,18 @@
   };
   $$('[data-held-part]').forEach(el => { $(el.dataset.heldPart, el).dataset.force = el.dataset.held; });
   $$('.piu-statbox[data-force]').forEach(box => { $('.piu-stat', box).dataset.force = box.dataset.force; });
-  $$('[data-force=done] [data-copy]').forEach(button => { button.dataset.done = 'yes'; $('.label', button).textContent = button.dataset.said; });
+  PIU.arrives(':is([data-force=done] [data-copy], [data-copy][data-force=done])', button => { const label = $('.label', button); button.style.minWidth = getComputedStyle(button).width; button.dataset.done = 'yes'; if (label) label.textContent = button.dataset.said; });
+  PIU.arrives('.piu-confirm:is([data-force=asking], [data-force=busy], [data-force=failed])', question => {
+    const { force } = question.dataset, yes = $('[data-yes]', question); PIU.asks(question, true); if (force === 'failed') $('.ask', question).dataset.failed = '';
+    if (force === 'busy') { PIU.working(yes, true); $('[data-no]', question).disabled = true; }
+  });
+  PIU.arrives('.live:not([inert])', live => { const box = live.closest('[data-asks-at]'); if (box) PIU.asks($$('.piu-confirm', live)[box.dataset.asksAt]); });
+  $$('[data-card]').forEach(place => {
+    const still = $('#components-reconnect-modal').cloneNode(true); for (const name of ['id', 'popover', 'role']) still.removeAttribute(name); $$('[id]', still).forEach((number, at) => { number.removeAttribute('id'); number.textContent = [place.dataset.attempt, 12][at]; });
+    Object.assign(still.dataset, { state: place.dataset.card, inline: '' }); if (place.dataset.typed !== undefined) still.dataset.typed = ''; place.replaceWith(still);
+  });
+  $$('[data-box-of]').forEach(place => { const box = PIU.handBox($(place.dataset.boxOf)); box.dataset.inline = ''; box.removeAttribute('popover'); place.replaceWith(box); });
+  addEventListener('click', e => { const b = e.target.closest?.('[data-refuses]'); if (!b) return; e.stopPropagation(); PIU.byHand(b); }, true);
   $$('[data-counts-pictures]').forEach(line => {
     const box = line.previousElementSibling, came = new Set(), count = picture => { if (picture.naturalWidth) came.add(picture); $('b', line).textContent = came.size; };
     box.addEventListener('load', e => count(e.target), true); $$('img', box).forEach(count);

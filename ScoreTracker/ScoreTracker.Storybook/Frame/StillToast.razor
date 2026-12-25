@@ -1,0 +1,45 @@
+<div class="piu-toast" data-tone="@Sign">
+    <Icon Name="Icon" /><span>@ChildContent</span>
+    @if (Does == null)
+    {
+        <span></span>
+    }
+    else
+    {
+        <button type="button" class="piu-btn act" data-kind="quiet" data-tone="primary" data-size="small" @onclick="OnPress"><span class="label">@Does</span></button>
+    }
+    <button type="button" class="piu-iconbtn" aria-label="Dismiss" data-size="small" @onclick="OnPress"><Icon Name="IconName.Close" /></button>
+    @if (Runs)
+    {
+        <span class="life"></span>
+    }
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public IconName Icon { get; set; }
+
+    [Parameter]
+    public Tone Tone { get; set; }
+
+    [Parameter]
+    public string? Does { get; set; }
+
+    [Parameter]
+    public bool Runs { get; set; }
+
+    [Parameter]
+    public EventCallback OnPress { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    public RenderFragment? ChildContent { get; set; }
+
+    private string? Sign => Tone switch
+    {
+        Tone.Good => "ok",
+        Tone.Danger => "danger",
+        _ => null
+    };
+}

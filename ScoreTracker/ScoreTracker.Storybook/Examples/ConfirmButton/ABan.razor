@@ -1,0 +1,35 @@
+<Panel Title="Members" Note="Bay Area Pump" Flush="true">
+    <ul class="piu-list">
+        @foreach (var (member, joined) in Members)
+        {
+            var isBanned = _banned.Contains(member.Name);
+            <ListRow @key="member.Name" Title="@member.Name" Note="@($"Joined {joined}")" TagWords="@(isBanned ? "Banned" : member == SamplePlayers.Luzia ? "Admin" : null)" Tone="@(isBanned ? Tone.Danger : Tone.Plain)">
+                <Lead><PlayerFace Player="member" Size="ArtSize.Card" Hidden="true" /></Lead>
+                <Actions>
+                    @if (isBanned)
+                    {
+                        <Button Kind="Kind.Quiet" Size="Size.Small" OnClick="() => _banned.Remove(member.Name)">Unban</Button>
+                    }
+                    else
+                    {
+                        <ConfirmButton Kind="Kind.Quiet" Size="Size.Small"
+                                       Question="@($"Ban {member.Name} from Bay Area Pump?")" Note="They can’t rejoin until someone lifts it."
+                                       Yes="@($"Ban {member.Name}")" Error="@($"Couldn’t ban {member.Name}.")" OnConfirm="() => Ban(member)">Ban</ConfirmButton>
+                    }
+                </Actions>
+            </ListRow>
+        }
+    </ul>
+</Panel>
+
+@code {
+    private static readonly (PlayerCard Who, string Joined)[] Members = [(SamplePlayers.Luzia, "3 Apr"), (SamplePlayers.Haneul, "19 May"), (SamplePlayers.Maplebar, "30 Jun"), (SamplePlayers.Mateo, "14 Aug")];
+
+    private readonly HashSet<string> _banned = [];
+
+    private async Task Ban(PlayerCard member)
+    {
+        await Task.Delay(700);
+        _banned.Add(member.Name);
+    }
+}
