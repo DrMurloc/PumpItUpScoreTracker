@@ -53,16 +53,18 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IAsyncLifetime
     }
 
     protected async Task OpenAsync(string address = Here, Engine engine = Engine.Chrome, int width = 1280, bool runsScripts = true,
-        ReducedMotion motion = ReducedMotion.NoPreference)
+        ReducedMotion motion = ReducedMotion.NoPreference, Uri? through = null, Func<IPage, Task>? before = null)
     {
         _isPhone = width < 960;
         _page = await storybook.BlankAsync(engine, new BrowserNewPageOptions
         {
-            ViewportSize = new ViewportSize { Width = width, Height = 800 }, HasTouch = _isPhone, JavaScriptEnabled = runsScripts, ReducedMotion = motion
+            ViewportSize = new ViewportSize { Width = width, Height = 800 }, HasTouch = _isPhone, JavaScriptEnabled = runsScripts, ReducedMotion = motion,
+            BaseURL = through?.ToString()
         }, _ => { });
         _page.PageError += (_, error) => _broken.Add(error);
         await _page.RouteAsync("**/Search/People/**", route => People.Length == 0 ? route.AbortAsync()
             : route.FulfillAsync(new RouteFulfillOptions { ContentType = "application/json", Body = People }));
+        if (before != null) await before(_page);
         await _page.GotoAsync(address);
     }
 
@@ -127,7 +129,7 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IAsyncLifetime
     {
         Assert.Empty(await _page.EvaluateAsync<string[]>("""
             () => {
-                const seen = [...document.querySelectorAll(':is([data-panel=bar], [data-panel=sheet], [data-panel=slots]) :is(.sh-title, .sh-title > *, .sh-where, .sh-say, h3, h4, [data-entry], .piu-btn, input, [data-panel=slot] > span, [data-panel=open] > span)')].filter(e => e.checkVisibility());
+                const seen = [...document.querySelectorAll(':is([data-panel=bar], [data-panel=sheet], [data-panel=slots]) :is(.sh-title, .sh-title > *, .sh-where, .sh-say, .sh-line > p, .sh-who, .sh-note, .sh-wrong, h3, h4, [data-entry], .piu-btn, input, [data-panel=slot] > span, [data-panel=open] > span)')].filter(e => e.checkVisibility());
                 const panel = '[data-panel=panel]:popover-open, [data-panel=sheet]:popover-open';
                 const ends = document.querySelector(panel)?.getBoundingClientRect();
                 const wide = document.createElement('canvas').getContext('2d');

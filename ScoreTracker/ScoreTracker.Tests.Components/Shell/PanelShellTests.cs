@@ -84,7 +84,7 @@ public sealed class PanelShellTests : PanelTestBase
         var sheet = shell.Find("[data-panel=sheet]");
 
         Assert.Equal(new[] { "Back", "box" }, sheet.FirstElementChild!.Children.Select(c => c.GetAttribute("aria-label") ?? c.GetAttribute("data-panel")));
-        Assert.Equal(new[] { "answers", "pages" }, sheet.QuerySelector("[data-panel=scroll]")!.Children.Select(c => c.GetAttribute("data-panel")));
+        Assert.Equal(new[] { "import", "answers", "pages" }, sheet.QuerySelector("[data-panel=scroll]")!.Children.Select(c => c.GetAttribute("data-panel")));
         Assert.Equal(new[] { "My Progress", "Songs & Charts", "Compete", "Leaderboards", "Calculators", "Community" },
             sheet.QuerySelectorAll("[data-panel=pages] h3").Select(Words));
         Assert.Equal(new[] { "Weekly Charts", "Communities", "Chile", "Example Crew", "March of Murlocs", "Rivals", "Friday Bracket" },
@@ -123,6 +123,61 @@ public sealed class PanelShellTests : PanelTestBase
         Assert.Equal(2, shell.FindAll("input").Count);
         Assert.Equal(shell.FindAll("template").Select(row => row.GetAttribute("data-empty")).Distinct().Count(), shell.FindAll("template").Count);
         Assert.Empty(shell.FindAll(".shell-appbar, .bottom-nav, [data-more-sheet], [data-search-sheet]"));
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
+    [Trait("Verifies", "MENUIMP-001")]
+    [Trait("Verifies", "MENUIMP-013")]
+    [Trait("Verifies", "PAGE-003")]
+    public async Task ThePageItselfDrawsTheImportSwitchedOffInBothPanels(MixEnum mix)
+    {
+        var shell = await RenderAsync(mix);
+
+        Assert.Equal(new[] { "answers", "import" }, shell.Find(".sh-left").Children.Select(c => c.GetAttribute("data-panel")));
+        var places = shell.FindAll("[data-panel=import]");
+        Assert.Equal(new[] { "import-scores", "import-scores" }, places.Select(place => place.GetAttribute("data-importer")));
+        Assert.All(places, place =>
+        {
+            Assert.Equal("Import Scores Importing needs a connection.", Words(place));
+            Assert.True(place.QuerySelector("button")!.HasAttribute("disabled"));
+        });
+        Assert.Single(shell.FindComponents<PanelImportLive>());
+        Assert.Empty(shell.FindAll("[data-panel=import] input"));
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Rise, "PIU Scores Watcher records your RISE plays as you play. How it works", "import-scores", "/UploadPhoenixScores")]
+    [InlineData(MixEnum.RiseArcade, "PIU Scores Watcher records your RISE plays as you play. How it works", "import-scores", "/UploadPhoenixScores")]
+    [InlineData(MixEnum.XX, "XX scores import from a spreadsheet. Upload file", "upload-xx-scores", "/UploadXXScores")]
+    [InlineData(MixEnum.Prime2, "Prime 2 scores import from a spreadsheet. Upload file", "upload-xx-scores", "/UploadXXScores")]
+    [Trait("Verifies", "MENUIMP-002")]
+    [Trait("Verifies", "XXUP-001")]
+    public async Task AMixWithoutALoginSaysWhatItDoesInsteadAndNeedsNoConnection(MixEnum mix, string words, string importer, string address)
+    {
+        var shell = await RenderAsync(mix);
+
+        Assert.All(shell.FindAll("[data-panel=import]"), place =>
+        {
+            Assert.Equal((words, importer), (Words(place), place.GetAttribute("data-importer")));
+            Assert.Equal(address, Assert.Single(place.QuerySelectorAll("a, button")).GetAttribute("href"));
+        });
+        Assert.Equal(2, shell.FindAll("[data-panel=import]").Count);
+        Assert.Empty(shell.FindComponents<PanelImportLive>());
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Rise)]
+    [InlineData(MixEnum.XX)]
+    [Trait("Verifies", "MENUIMP-001")]
+    public async Task AVisitorHasNoImport(MixEnum mix)
+    {
+        var shell = await RenderAsync(mix, isSignedIn: false);
+
+        Assert.Empty(shell.FindAll("[data-panel^=import]:not([data-panel=importing])"));
+        Assert.Empty(shell.FindComponents<PanelImportLive>());
     }
 
     [Theory]

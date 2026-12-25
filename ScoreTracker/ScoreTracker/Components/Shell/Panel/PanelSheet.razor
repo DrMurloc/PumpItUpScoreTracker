@@ -6,6 +6,7 @@
         <PanelBox AnswersId="@AnswersId" HasTheCursorFirst="true" />
     </div>
     <div class="sh-scroll" data-panel="scroll">
+        <PanelImport Model="Model" />
         <PanelAnswers Model="Model" Id="@AnswersId" />
         <nav class="sh-menu" aria-label="@L["Menu"]" data-panel="pages">
             <PanelGroup Title="@L["My Progress"]" Entries="Model.Menu[DestinationGroup.MyProgress]" HasIcons="true" />

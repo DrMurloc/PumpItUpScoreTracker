@@ -18,6 +18,7 @@ using ScoreTracker.Tests.Components.Search;
 using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.Navigation;
 using ScoreTracker.Web.Services.Search;
+using ScoreTracker.Web.Services.UiNotifications;
 
 namespace ScoreTracker.Tests.Components.Shell;
 
@@ -41,6 +42,8 @@ public abstract class PanelTestBase : ComponentTestBase
         Services.AddSingleton(SearchDestinationsBuilderTests.Texts);
         Services.AddMemoryCache();
         Services.AddScoped<SearchFiles>().AddScoped<PanelModelFactory>();
+        Services.AddSingleton(Mock.Of<IImportCredentialClientStore>()).AddSingleton<IUiNotificationHub, UiNotificationHub>()
+            .AddScoped<BrokenScorePreference>().AddTransient<ScoreImport>();
     }
 
     protected void GivenCommunities(params (string Name, int Members)[] communities)

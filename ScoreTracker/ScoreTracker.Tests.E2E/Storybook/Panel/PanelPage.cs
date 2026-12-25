@@ -29,6 +29,13 @@ public sealed class PanelPage : ComponentBase
         <script>window.stepsHeard = 0; addEventListener('popstate', () => { stepsHeard += 1; });</script>
         """;
 
+    private const string LikeTheSite = """
+        <div id="components-reconnect-modal"></div>
+        <script src="_framework/blazor.web.js" autostart="false"></script>
+        <script>Blazor.start({ circuit: { reconnectionOptions: { maxRetries: 200, retryIntervalMilliseconds: 150 } } });</script>
+        <script src="js/credential-storage.js"></script>
+        """;
+
     private static readonly TournamentRecord Tournament = new(Guid.Parse("77777777-7777-7777-7777-777777777777"), "Friday Bracket", 8,
         TournamentType.Match, "Remote", true, null, null, null, false);
 
@@ -78,6 +85,7 @@ public sealed class PanelPage : ComponentBase
             {string.Concat(new[] { "site-search", "shell-recents", "shell-tally", "shell-panel" }.Select(name => Script($"js/{name}.js")))}
             {string.Concat(LibraryFiles.Scripts.Select(file => Script(LibraryFiles.Folder + file)))}
             {WhatBlazorHears}
+            {(Http.Request.Query.ContainsKey("connects") ? LikeTheSite : "")}
             {Script("js/page-dock.js")}
             </body></html>
             """);

@@ -1,0 +1,19 @@
+@namespace ScoreTracker.Web.Components
+
+<div class="sh-line">
+    <p><b>@L["Import Scores"]</b></p>
+    <IconButton Icon="IconName.Close" Label="@L["Close"]" Size="LibrarySize.Small" ShowsName="false" OnClick="OnClose" />
+</div>
+@if (Import.CouldNotUnlock)
+{
+    <p class="sh-note">@L["Couldn't unlock your saved password. Enter it to import."]</p>
+}
+<div class="sh-ends"><Button Kind="Kind.Primary" Icon="IconName.Upload" Disabled="@(!Import.HasTypedLogin)" OnClick="OnImport">@L["Import Scores"]</Button></div>
+
+@code {
+    [Parameter] [EditorRequired] public ScoreImport Import { get; set; } = null!;
+
+    [Parameter] public EventCallback OnImport { get; set; }
+
+    [Parameter] public EventCallback OnClose { get; set; }
+}

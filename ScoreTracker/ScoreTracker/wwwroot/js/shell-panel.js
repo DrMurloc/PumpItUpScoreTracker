@@ -240,7 +240,19 @@
         return answer.json();
     }
 
-    function searchIn({ box, answers, menu, mostBalls, mostRecent }) {
+    const liveImport = piece('import-live', document);
+
+    const bringTheImportTo = panel => liveImport && piece('import-offline', panel).before(liveImport);
+
+    function tellTheImportItIsSeen(island) {
+        if (desktop.isOpen() || phone.isOpen()) PIU.tell(island, 'import', true);
+    }
+
+    document.addEventListener('components-reconnect-state-changed', event => {
+        for (const each of document.querySelectorAll('[data-panel=import]')) each.toggleAttribute('data-offline', event.detail.state !== 'hide');
+    }, true);
+
+    function searchIn({ box, answers, menu, theImport, isImportFirst, mostBalls, mostRecent }) {
         const input = box.querySelector('input');
         const list = piece('list', answers);
         const recent = piece('recent', answers);
@@ -268,9 +280,19 @@
         const isOfFolders = row => 'folders' in row.dataset;
         const linkOf = row => part(row, 'link') ?? ballsOf(row)[0];
 
+        function placeTheImport() {
+            if (!theImport) return;
+            const isTyped = Boolean(text());
+            theImport.hidden = isTyped && rows[marked]?.dataset.id !== theImport.dataset.importer;
+            if (!isImportFirst) return;
+            const beside = isTyped ? answers.nextElementSibling : answers.previousElementSibling;
+            if (beside !== theImport) answers[isTyped ? 'after' : 'before'](theImport);
+        }
+
         function mark(at, atBall = NONE, isPointedAt = false) {
             marked = at;
             ball = atBall;
+            if (!isPointedAt) placeTheImport();
             rows.forEach((row, each) => {
                 const isMarked = each === at;
                 const showsNone = isOfFolders(row) && (!isMarked || isPointedAt);
@@ -529,6 +551,9 @@
         box.addEventListener('keydown', onKey);
         answers.addEventListener('keydown', onKey);
         answers.addEventListener('mousedown', event => event.preventDefault());
+        theImport?.addEventListener('mousedown', event => {
+            if (!isTextBox(event.target)) event.preventDefault();
+        });
         answers.addEventListener('pointermove', event => {
             const row = event.pointerType === 'mouse' && isAtLeast(DESKTOP) && event.target.closest('[role=option]');
             if (row && row !== rows[marked]) mark(rows.indexOf(row), NONE, true);
@@ -556,7 +581,7 @@
     }
 
     function panelOf({ panel, menuButton, box, opened = () => {}, ...limits }) {
-        const search = searchIn({ box, answers: piece('answers', panel), menu: piece('pages', panel), ...limits });
+        const search = searchIn({ box, answers: piece('answers', panel), menu: piece('pages', panel), theImport: piece('import', panel), ...limits });
         const { input } = search;
         const isOpen = () => knowsPopovers ? panel.matches(':popover-open') : panel.hasAttribute('data-stands-open');
         let isReady = false;
@@ -579,6 +604,7 @@
                 isReady = true;
                 if (knowsPopovers) for (const float of bar.querySelectorAll('.piu-float:popover-open')) float.hidePopover();
                 stand(true);
+                bringTheImportTo(panel);
                 search.write(words);
             }
             input.focus({ preventScroll: true });
@@ -641,7 +667,7 @@
     const sheet = piece('sheet', document);
     const scroller = piece('scroll', sheet);
     const phone = panelOf({
-        panel: sheet, menuButton: piece('open', document), box: piece('box', sheet),
+        panel: sheet, menuButton: piece('open', document), box: piece('box', sheet), isImportFirst: true,
         mostBalls: ballsOnAPhone,
         mostRecent: { pages: () => isAtLeast(TABLET) ? 5 : 4, folders: () => isAtLeast(TABLET) ? 5 : 6 },
         opened() {
@@ -649,6 +675,18 @@
             makeItAStep();
         }
     });
+
+    function keepTheCursorInThePanel() {
+        let last = null;
+        liveImport.addEventListener('focusin', event => { last = event.target; });
+        new MutationObserver(() => {
+            if (!last || last.isConnected) return;
+            last = null;
+            if (document.activeElement === document.body && inView().isOpen()) inView().input.focus({ preventScroll: true });
+        }).observe(liveImport, { childList: true, subtree: true });
+    }
+
+    if (liveImport) keepTheCursorInThePanel();
 
     const isOnScreen = () => bar.getClientRects().length > 0;
     const inView = () => isAtLeast(DESKTOP) ? desktop : phone;
@@ -753,7 +791,10 @@
             if (importing) importing.hidden = !isRunning;
         }
     };
-    document.addEventListener('DOMContentLoaded', () => pageDock.watch());
+    document.addEventListener('DOMContentLoaded', () => {
+        pageDock.watch();
+        PIU.arrives('[data-panel=import-now]', tellTheImportItIsSeen);
+    });
 
     for (const each of [desktop, phone]) {
         each.sayWhetherItIsOpen();

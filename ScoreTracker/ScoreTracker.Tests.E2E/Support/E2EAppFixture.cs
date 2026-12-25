@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using System.Data.Common;
+using System.Security.Cryptography;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -67,6 +68,7 @@ public sealed class E2EAppFixture : IAsyncLifetime
             builder.UseSetting("DevAuth:Enabled", "true");
             foreach (var setting in StubbedPiuGameUrls)
                 builder.UseSetting($"PiuGame:{setting}", PiuGame.Urls[0]);
+            builder.UseSetting("KeyVault:LocalKey", Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
             builder.UseSetting("Discord:ClientId", "e2e-dummy");
             builder.UseSetting("Discord:ClientSecret", "e2e-dummy");
             builder.UseSetting("Google:ClientId", "e2e-dummy");
