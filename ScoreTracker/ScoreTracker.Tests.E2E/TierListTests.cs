@@ -316,6 +316,12 @@ public sealed class TierListTests : IAsyncLifetime
         await Expect(Toolbar()).ToBeHiddenAsync();
         Assert.Equal(before, (await row.BoundingBoxAsync())!.Y, 1.0);
 
+        await _page.EvaluateAsync("window.scrollTo(0, document.documentElement.scrollHeight)");
+        await Expect(_page.Locator(".tier-plain-next")).ToBeInViewportAsync(
+            new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
+        await Expect(_page.Locator(".tier-plain[data-reading]")).ToBeVisibleAsync();
+        await Expect(Toolbar()).ToBeHiddenAsync();
+
         await _page.EvaluateAsync("window.scrollTo(0, 0)");
 
         await Expect(Toolbar()).ToBeVisibleAsync();
