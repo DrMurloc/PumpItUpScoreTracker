@@ -4003,6 +4003,9 @@
   <data name="For competitors" xml:space="preserve">
     <value>경쟁자를 위해</value>
   </data>
+  <data name="For PUMBILITY, sessions and imports" xml:space="preserve">
+    <value>PUMBILITY, 세션, 점수 가져오기에 필요</value>
+  </data>
   <data name="For re-importing older scores" xml:space="preserve">
     <value>예전 점수를 다시 가져올 때 사용</value>
   </data>

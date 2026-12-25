@@ -4020,6 +4020,9 @@
   <data name="For competitors" xml:space="preserve">
     <value>競技勢に</value>
   </data>
+  <data name="For PUMBILITY, sessions and imports" xml:space="preserve">
+    <value>PUMBILITY、セッション、インポートが使えます</value>
+  </data>
   <data name="For re-importing older scores" xml:space="preserve">
     <value>古いスコアの再インポート用</value>
   </data>

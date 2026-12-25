@@ -4019,6 +4019,9 @@
   <data name="For competitors" xml:space="preserve">
     <value>Pour les compétiteurs</value>
   </data>
+  <data name="For PUMBILITY, sessions and imports" xml:space="preserve">
+    <value>Pour votre PUMBILITY, vos sessions et vos imports</value>
+  </data>
   <data name="For re-importing older scores" xml:space="preserve">
     <value>Pour réimporter d'anciens scores</value>
   </data>

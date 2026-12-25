@@ -4020,6 +4020,9 @@
   <data name="For competitors" xml:space="preserve">
     <value>Per i competitori</value>
   </data>
+  <data name="For PUMBILITY, sessions and imports" xml:space="preserve">
+    <value>Per PUMBILITY, sessioni e importazioni</value>
+  </data>
   <data name="For re-importing older scores" xml:space="preserve">
     <value>Per reimportare punteggi più vecchi</value>
   </data>
