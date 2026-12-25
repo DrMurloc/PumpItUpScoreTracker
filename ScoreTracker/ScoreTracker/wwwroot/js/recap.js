@@ -351,7 +351,7 @@ function climbThrough(slide) {
         const line = between(0, Math.floor((y - top) / height * things.length), things.length - 1);
         const yours = [0, -1, 1, -2, 2].map(away => things[line + away]).find(thing => steps.includes(thing) && thing.classList.contains('me'));
         const distance = thing => Math.abs(things.indexOf(thing) - line);
-        return steps.indexOf(yours ?? steps.reduce((best, thing) => distance(thing) < distance(best) ? thing : best));
+        return steps.indexOf(yours ?? steps.reduce((best, thing) => distance(thing) < distance(best) ? thing : best, steps[0]));
     }
 
     function headFor(step) {
@@ -378,7 +378,7 @@ function climbThrough(slide) {
         if (kind) only(kind.dataset.only);
         if (gauge) headFor(nearest(e.clientY));
     });
-    return { slide, by, measure, get open() { return wanted ?? open; }, set open(step) { open = step; } };
+    return { slide, by, measure, get open() { return things.indexOf(steps[wanted ?? open]); }, set open(step) { open = step; } };
 }
 
 function goOn(step) {

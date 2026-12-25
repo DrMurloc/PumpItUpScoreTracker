@@ -105,10 +105,10 @@ public sealed class BehindTheDoorsTests
     [Trait("Verifies", "Y26-020")]
     public void ACreditOfTwoOnTheDoorHasARowOfItsOwnBesideEachOfThem()
     {
-        var door = Behind<MoreDoor.BlameAndThankThesePeople>(PlayingInSessions([By("ANDAMIRO", "Cashew & D_AAN")], [By("ANDAMIRO", "Cashew & D_AAN")],
-            [By("ANDAMIRO", "Cashew")]));
+        var door = Behind<MoreDoor.BlameAndThankThesePeople>(PlayingInSessions([By("EXC", "Cashew & D_AAN")], [By("EXC", "Cashew & D_AAN")],
+            [By("EXC", "Cashew")]));
 
-        Assert.Equal([new ArtistInSessions("ANDAMIRO", 3)], door.StepArtists);
+        Assert.Equal([new ArtistInSessions("EXC", 3)], door.StepArtists);
         Assert.Equal([new ArtistInSessions("Cashew", 3), new ArtistInSessions("Cashew & D_AAN", 2), new ArtistInSessions("D_AAN", 2)], door.SongArtists);
     }
 
@@ -163,7 +163,7 @@ public sealed class BehindTheDoorsTests
             new AMadeUpDeck([.. Fillers, .. easier]).Beside(partner));
 
         Assert.Equal((partner.Id, 7, 1), (door.PersonId, door.Songs, door.Nights));
-        Assert.Equal((3, 1), (door.WonByYou, door.WonByThem));
+        Assert.Equal((6, 3, 1), (door.OnTheSameChart, door.WonByYou, door.WonByThem));
         Assert.Equal(Fillers.Take(6).Select(chart => chart.Id), door.ChartsOfTheSongs);
     }
 
@@ -189,9 +189,10 @@ public sealed class BehindTheDoorsTests
         Chart[] Evening(int doin, int banYa) => [.. doins.Take(doin), .. banYas.Take(banYa)];
         var everybody = Enumerable.Range(0, 9).Select(_ => PlayingInSessions(Evening(2, 60)).Build()).ToArray();
 
-        var door = Behind<MoreDoor.MoreThanMost>(PlayingInSessions(Evening(12, 10), Evening(4, 10), Evening(1, 13)), new AMadeUpDeck(Fillers).Beside(everybody));
+        var door = Behind<MoreDoor.MoreThanMost>(PlayingInSessions([.. Evening(12, 10), doins[0], doins[0]], Evening(4, 10), Evening(1, 13)),
+            new AMadeUpDeck(Fillers).Beside(everybody));
 
-        Assert.Equal(("Doin", 17), (door.Artist, door.Plays));
+        Assert.Equal(("Doin", 19), (door.Artist, door.Plays));
         Assert.Equal([(doins[0].Id, 3), (doins[1].Id, 2), (doins[2].Id, 2)], door.Songs.Select(song => (song.ChartId, song.Sessions)));
     }
 

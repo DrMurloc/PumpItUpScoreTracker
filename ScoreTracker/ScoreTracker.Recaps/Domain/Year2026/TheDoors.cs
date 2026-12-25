@@ -9,6 +9,7 @@ internal sealed class TheDoors(Lines lines, Told told)
 {
     private const int DoorsToTell = 2;
     private const int SessionsOfASong = 3;
+    private const int SessionsToBlameAnybodyFor = 3;
     private const int PlaysOfAnArtist = 10;
     private const int SongsOfAnArtist = 3;
     private const double TimesOfAStepArtist = 2;
@@ -19,6 +20,7 @@ internal sealed class TheDoors(Lines lines, Told told)
     private const int DatedPlaysToTell = 30;
     private const double HoursThere = 3;
     private const double HoursOfSongs = 1;
+    private const double HoursBesides = 1;
     private const int HeldByNotMany = 160;
     private const int ChartsOnThreeMixes = 5;
     private const int CoOpsOnPhoenix = 5;
@@ -72,10 +74,10 @@ internal sealed class TheDoors(Lines lines, Told told)
         Name? SongCredit(Chart chart) => chart.Song.Artist;
         var above = AboveEverybody(ArtistsPlayed.OfSteps(_year), TimesOfAStepArtist);
         var step = above?.Artist.ToString()
-            ?? InTheMostSessions.Credits(_player, StepCredit).Select(credit => credit.Credit.ToString()).FirstOrDefault();
+            ?? InTheMostSessions.Makers(_player, _charts.StepArtistsOf).Select(artist => artist.Artist.ToString()).FirstOrDefault();
         var song = InTheMostSessions.Credits(_player, SongCredit).Select(credit => credit.Credit.ToString())
             .FirstOrDefault(artist => !told.HasArtist(artist));
-        if (step == null || song == null) return null;
+        if (step == null || song == null || _player.Sessions.Count < SessionsToBlameAnybodyFor) return null;
 
         told.AddArtist(song);
         return new MoreDoor.BlameAndThankThesePeople(step, song)
@@ -133,7 +135,7 @@ internal sealed class TheDoors(Lines lines, Told told)
 
         var there = HoursOf(_player.Sessions.Select(session => session[^1].At - session[0].At + TheLastSong));
         var songs = HoursOf(_player.DatedPlays.Select(play => play.Chart.Song.Duration));
-        return there >= HoursThere && songs >= HoursOfSongs
+        return there >= HoursThere && songs >= HoursOfSongs && there - songs >= HoursBesides
             ? new MoreDoor.WhereTheTimeWent((int)Math.Round(there), (int)Math.Round(songs))
                 { MinutesAtTheArcade = (int)(there * 60), MinutesOfSongs = (int)(songs * 60) }
             : null;
@@ -158,7 +160,8 @@ internal sealed class TheDoors(Lines lines, Told told)
             TimesOfASongArtist) is { } artist
             ? new MoreDoor.MoreThanMost(artist.Artist.ToString(), artist.TimesTheUsual)
             {
-                IsFanClubPresident = _year.Holds(Badge2026.FanClubPresident), Plays = artist.Charts,
+                IsFanClubPresident = _year.Holds(Badge2026.FanClubPresident),
+                Plays = _player.DatedPlays.Count(play => _charts.ArtistsOf(play.Chart.Song).Contains(artist.Artist)),
                 Songs = BehindTheDoors.SongsBy(artist.Artist, _year)
             }
             : null;

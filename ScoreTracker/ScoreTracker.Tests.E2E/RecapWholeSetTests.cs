@@ -214,6 +214,25 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
 
     [Fact]
     [Trait("Verifies", "Y26-021")]
+    public async Task WithOneKindChosenAPageClosesOnTheSameThingAlsoAfterAReload()
+    {
+        await GoToTheSet();
+        await Page.Locator(".set .kinds button").Nth(2).ClickAsync();
+        await Page.Keyboard.PressAsync("PageDown");
+        await Page.WaitForFunctionAsync($"{WhereItSaysYouAre} === 5");
+        var open = await Page.EvaluateAsync<int>(TheOpenOne);
+
+        await Page.Locator(".set .st").Nth(open).ClickAsync(new LocatorClickOptions { Position = new Position { X = 60, Y = 60 } });
+        await Expect(Page.Locator("dialog.sh-thing h2")).ToBeVisibleAsync();
+        await Page.ReloadAsync();
+        await Page.Locator("dialog .x").ClickAsync();
+
+        Assert.NotEqual(5, open);
+        await ExpectOpen(open);
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-021")]
     public async Task ItsPicturesAreAskedForWhenSomebodyGetsNearIt()
     {
         var asked = new List<string>();

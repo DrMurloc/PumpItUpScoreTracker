@@ -137,7 +137,8 @@ public sealed class MockedDoors(JsonElement told, Func<string, Guid> chartCalled
         var won = facts.GetProperty("won") is { ValueKind: JsonValueKind.Array } both ? (both[0].GetInt32(), both[1].GetInt32()) : (0, 0);
         return new MoreDoor.DancePartner(idOf(facts.GetProperty("who").GetRawText()), Number(said[0]), Number(said[1]))
         {
-            ChartsOfTheSongs = Rows(facts.GetProperty("list")).Take(6).Select(Chart).ToArray(), WonByYou = won.Item1, WonByThem = won.Item2
+            ChartsOfTheSongs = Rows(facts.GetProperty("list")).Take(6).Select(Chart).ToArray(), OnTheSameChart = won.Item1 + won.Item2,
+            WonByYou = won.Item1, WonByThem = won.Item2
         };
     }
 

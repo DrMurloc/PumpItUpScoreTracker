@@ -81,16 +81,16 @@
 
     private IReadOnlyList<Sentence> WhoWon()
     {
-        var (you, they, onTheSameChart) = (Of.WonByYou, Of.WonByThem, Of.WonByYou + Of.WonByThem);
+        var (you, they, onTheSameChart) = (Of.WonByYou, Of.WonByThem, Of.OnTheSameChart);
         if (onTheSameChart < 2) return [];
 
         var most = SaidValue.Few(Math.Max(you, they));
-        var won = you == they
-            ? new Sentence(L["*Dead even: {0} each.*"], most)
+        Sentence[] won = you + they == 0 ? [] : you == they
+            ? [new Sentence(L["*Dead even: {0} each.*"], most)]
             : you > they
-                ? new Sentence(they > 0 ? L["*You won {0}.*"] : L["*You won all {0}.*"], most)
-                : new Sentence(you > 0 ? L["*You let them win {0}.*"] : L["*You let them win all {0}.*"], most);
-        return onTheSameChart == Of.Songs ? [won] : [new Sentence(L["{0} times on the same chart."], SaidValue.Few(onTheSameChart)), won];
+                ? [new Sentence(you < onTheSameChart ? L["*You won {0}.*"] : L["*You won all {0}.*"], most)]
+                : [new Sentence(they < onTheSameChart ? L["*You let them win {0}.*"] : L["*You let them win all {0}.*"], most)];
+        return onTheSameChart == Of.Songs ? won : [new Sentence(L["{0} times on the same chart."], SaidValue.Few(onTheSameChart)), .. won];
     }
 
     private static string Head(int x, int y)

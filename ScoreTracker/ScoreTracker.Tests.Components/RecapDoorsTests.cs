@@ -56,7 +56,7 @@ public sealed class RecapDoorsTests : RecapTestBase
             "You vs. the old you", "On 12 old charts: old you 5, new you 7."
         },
         {
-            new MoreDoor.DancePartner(PlayerTwo.Id, 38, 7) { ChartsOfTheSongs = [LogIn.Id, Slam.Id], WonByYou = 3, WonByThem = 1 },
+            new MoreDoor.DancePartner(PlayerTwo.Id, 38, 7) { ChartsOfTheSongs = [LogIn.Id, Slam.Id], OnTheSameChart = 4, WonByYou = 3, WonByThem = 1 },
             "Dance Partner", "38 songs together, seven nights."
         },
         { new MoreDoor.WorldFamous(8, LogIn.Id), "World Famous", "8th in the world on Log In S20." },
@@ -202,16 +202,22 @@ public sealed class RecapDoorsTests : RecapTestBase
     }
 
     [Theory]
-    [InlineData(38, 3, 1, "Four times on the same chart. You won three.")]
-    [InlineData(4, 4, 0, "You won all four.")]
-    [InlineData(4, 1, 3, "You let them win three.")]
-    [InlineData(9, 0, 9, "You let them win all nine.")]
-    [InlineData(4, 2, 2, "Dead even: two each.")]
-    [InlineData(38, 1, 0, null)]
+    [InlineData(38, 4, 3, 1, "Four times on the same chart. You won three.")]
+    [InlineData(38, 7, 3, 1, "Seven times on the same chart. You won three.")]
+    [InlineData(38, 7, 0, 0, "Seven times on the same chart.")]
+    [InlineData(4, 4, 4, 0, "You won all four.")]
+    [InlineData(4, 4, 3, 0, "You won three.")]
+    [InlineData(4, 4, 1, 3, "You let them win three.")]
+    [InlineData(9, 9, 0, 9, "You let them win all nine.")]
+    [InlineData(9, 9, 0, 8, "You let them win eight.")]
+    [InlineData(4, 4, 2, 2, "Dead even: two each.")]
+    [InlineData(38, 1, 1, 0, null)]
+    [InlineData(4, 4, 0, 0, null)]
     [Trait("Verifies", "Y26-020")]
-    public void WhoDancedBetterIsToldWhereItWasTheSameChart(int songs, int you, int they, string? says)
+    public void WhoDancedBetterIsToldWhereItWasTheSameChart(int songs, int onTheSameChart, int you, int they, string? says)
     {
-        var page = Behind(DrawDoors([new MoreDoor.DancePartner(PlayerTwo.Id, songs, 1) { WonByYou = you, WonByThem = they }, TheTime], seen: PlayerTwo), "sh-dance");
+        var page = Behind(DrawDoors([new MoreDoor.DancePartner(PlayerTwo.Id, songs, 1)
+            { OnTheSameChart = onTheSameChart, WonByYou = you, WonByThem = they }, TheTime], seen: PlayerTwo), "sh-dance");
 
         Assert.Equal(says, page.QuerySelectorAll(".tx p").Skip(2).Select(Words).SingleOrDefault());
         Assert.Equal(songs, page.QuerySelectorAll(".floor path").Length);
@@ -222,7 +228,7 @@ public sealed class RecapDoorsTests : RecapTestBase
     [Trait("Verifies", "DECK-014")]
     public void APartnerTheVisitorMayNotSeeHasNoNameNoFaceAndNoScore()
     {
-        var deck = DrawDoors([new MoreDoor.DancePartner(PlayerTwo.Id, 38, 7) { ChartsOfTheSongs = [LogIn.Id], WonByYou = 3, WonByThem = 1 }, TheTime], false);
+        var deck = DrawDoors([new MoreDoor.DancePartner(PlayerTwo.Id, 38, 7) { ChartsOfTheSongs = [LogIn.Id], OnTheSameChart = 4, WonByYou = 3, WonByThem = 1 }, TheTime], false);
         var page = Behind(deck, "sh-dance");
 
         Assert.Equal(["38 songs together, seven nights.", "You finished them in the same second."], page.QuerySelectorAll(".tx p").Select(Words));

@@ -83,12 +83,13 @@ internal static class BehindTheDoors
     public static MoreDoor.DancePartner With(this MoreDoor.DancePartner door, PlayersYear year)
     {
         var songs = year.Crowd.Together.SongsWithEachOther(year.Person, year.Phoenix2.DatedPlays)[door.PersonId].ToArray();
-        var onTheSameChart = songs.Select(play => (Own: play.Score, Theirs: year.Crowd.Together.OthersAtTheSameMoment(year.Person, play)
-                .Where(other => other.Person == door.PersonId && other.ChartId == play.Chart.Id).Select(other => other.Score).FirstOrDefault()))
-            .ToArray();
+        var onTheSameChart = songs.SelectMany(play => year.Crowd.Together.OthersAtTheSameMoment(year.Person, play)
+            .Where(other => other.Person == door.PersonId && other.ChartId == play.Chart.Id).Take(1)
+            .Select(other => (Own: play.Score, Theirs: other.Score))).ToArray();
         return door with
         {
             ChartsOfTheSongs = songs.DistinctBy(play => play.Chart.Song.Name).Take(SongsOfAFloor).Select(play => play.Chart.Id).ToArray(),
+            OnTheSameChart = onTheSameChart.Length,
             WonByYou = onTheSameChart.Count(scores => scores.Own > scores.Theirs),
             WonByThem = onTheSameChart.Count(scores => scores.Own < scores.Theirs)
         };

@@ -151,7 +151,7 @@ The slide MUST be shown to a player with five fails or more on one single or dou
 Grudge Match, which tells it already. It MUST name the chart with the most fails, how many there were and how many
 times the player has passed it, and "It's still waiting." when they never have. Here and for The Grudge Match, a run
 the player stopped on purpose MUST NOT count as a fail, and neither MUST one where 5% of the notes or fewer were a
-Perfect, a Great or a Good.
+Perfect, a Great or a Good. Of more than 1,000 tries on it the last 1,000 MUST be the ones that count.
 
 #### Scenario: nobody on the pad
 - **GIVEN** PlayerTen has four fails on Vector S22 and a fifth run on it where 12 of 1,050 notes were hit
@@ -303,12 +303,12 @@ song together.
 |---|---|---|
 | "Hardest pass" | the highest level they've passed among singles and doubles, on the chart with the best score there whose song isn't taken | not told on the card, and no chart of that level named by The Breakthrough |
 | "Stuck in Your Feet" | the song they played in the most sessions | three sessions |
-| "Blame These People, Thank These People" | the step artist furthest above everybody's share when that's twice as often or more, measured as Y26BADGE-021 does over ten plays and three songs or more, and otherwise the one in the most sessions; and the song artist in the most sessions | a dated play of each; a chart whose step artist, or a song whose artist, isn't known counts for nobody |
+| "Blame These People, Thank These People" | the step artist furthest above everybody's share when that's twice as often or more, measured as Y26BADGE-021 does over ten plays and three songs or more, and otherwise the one in the most sessions; and the song artist in the most sessions | three sessions; a chart whose step artist, or a song whose artist, isn't known counts for nobody, and a step credit of ANDAMIRO, the company, neither |
 | "Your love life" | two songs or more and what they were to the player (see Y26-018) | four sessions |
 | "You vs. the old you" | of the charts they've passed on Phoenix and Phoenix 2 with different scores, how many each of the two won | ten such charts and 50 plays, and a year that isn't The Upgrade or The Rebuild |
 | "Dance Partner" | the person they finished the most songs together with (see Y26BADGE-022), how many, and over how many nights | five songs; not when Everybody's Player Two or Joined at the Bar is behind their type or on their card |
 | "World Famous" | their place in the world (see DECK-011) | 50th or better, not told yet |
-| "Where the time went" | the hours at the arcade, from the first play of each session to its last plus 150 seconds, and the hours with a song on | 30 dated plays and a date on 70% of all their plays; three hours there and one with a song on |
+| "Where the time went" | the hours at the arcade, from the first play of each session to its last plus 150 seconds, and the hours with a song on | 30 dated plays and a date on 70% of all their plays; three hours there and one with a song on, and an hour more there than with a song on |
 | "What you pulled off" | the rarest achievement not told yet that Y26-014 gives a line | that 160 people or fewer have it |
 | "Fan Club President", or "More than most" for a player without that badge | the song artist whose share of their plays is furthest above everybody's (see Y26BADGE-021) | 2.5 times as often, ten plays, three songs, and 50 plays in all; not when that badge is behind their type |
 | "Owes You One" | the chart with the most notes that they passed with exactly one Miss and no Bad | one such pass |
@@ -369,7 +369,7 @@ say how many more there are, unless the table says how many it holds.
 | Blame These People, Thank These People | the five step artists and the five song artists in the most of their sessions, and the two its line names, with how many sessions each was in, however they are credited |
 | Your love life | each song and its story: plays and passes for It's complicated, the sessions and the last day for The ex, the sessions and over how long for New crush, the plays for The fling |
 | You vs. the old you | both numbers, the chart they beat by the most, up to three more they beat, and the three old scores that still stand furthest above |
-| Dance Partner | the two of them, up to six of the songs, and who had the better score on the ones where both played the same chart |
+| Dance Partner | the two of them, up to six of the songs, how often both played the same chart, and who had the better score there more often |
 | World Famous | the place and its chart, how many share a first place and who of them the viewer may see, how many of the world's boards carried the player's name this year and how many still do, and up to seven next best places |
 | Where the time went | the hours, and how many went to waiting in line or picking the next one |
 | What you pulled off | that achievement and the player's others worth telling, the rarest first, with how many players have each |
@@ -389,8 +389,9 @@ The slide MUST read "{0} of 115 are yours." from three up and "115 things to fin
 type, kind of year, badges and achievements. It MUST show all 115, 16 types, 13 kinds of year, 43 badges and 43
 achievements, from the one most people have to the one fewest do, the player's lit, each with how many have it, out of
 how many, and who has it among the people the player knows, as far as the viewer may see them (see DECK-014). Choosing
-one MUST open its page (see Y26-022). How many it's out of MUST be as the table says. Its pictures MUST NOT load
-before the viewer gets near it.
+one MUST open its page (see Y26-022). How many it's out of MUST be as the table says. A player whose recap was worked
+out after the daily run (see DECK-021) MUST count with what they have by then, and a second account (see DECK-010) in
+place of the first. Its pictures MUST NOT load before the viewer gets near it.
 
 One of them MUST be open at a time. A swipe, the wheel, the arrow keys, Page Up, Page Down and a press on the scale
 beside them MUST lead through them, and the deck MUST go on only at either end. One of the four kinds alone MUST be

@@ -137,6 +137,18 @@ public sealed class TheDoorsTests
     }
 
     [Theory]
+    [Trait("Verifies", "Y26-016")]
+    [InlineData(2, false)]
+    [InlineData(3, true)]
+    public void SomebodyIsBlamedFromThreeSessionsOnAndTheCompanyNever(int sessions, bool isThere)
+    {
+        var player = PlayingInSessions(Enumerable.Range(0, sessions)
+            .Select(i => new[] { By("ANDAMIRO", 1), By(i == 0 ? "EXC & ANDAMIRO" : "ANDAMIRO", 2) }).ToArray());
+
+        Assert.Equal(isThere ? new MoreDoor.BlameAndThankThesePeople("EXC", "Doin") : null, TheDoor<MoreDoor.BlameAndThankThesePeople>(player));
+    }
+
+    [Theory]
     [Trait("Verifies", "Y26-015")]
     [InlineData("RiraN", "RiraN ft. Negoto Bunnyla", true)]
     [InlineData("RiraN ft. Negoto Bunnyla", "RiraN", true)]
@@ -207,6 +219,19 @@ public sealed class TheDoorsTests
         Assert.Equal(new MoreDoor.WorldFamous(50, DoTheDance.Id), Famous(Player(50), told));
         Assert.Null(Famous(Player(51), told));
         Assert.Null(Famous(Player(50), new Told { HasTheirPlaceInTheWorld = true }));
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26-016")]
+    [InlineData(61, true)]
+    [InlineData(62, false)]
+    [InlineData(400, false)]
+    public void TheHoursAreToldWhenAnHourIsLeftBesidesTheSongs(int plays, bool isThere)
+    {
+        var sentInTwoBundles = Enumerable.Range(0, plays)
+            .Select(i => new RecapPlayBuilder().On(Fillers[i % 30]).At(Evening.AddHours(i < plays / 2 ? 0 : 3)).Build());
+
+        Assert.Equal(isThere, TheDoor<MoreDoor.WhereTheTimeWent>(new RecapPlayerBuilder().Played(sentInTwoBundles)) != null);
     }
 
     [Theory]

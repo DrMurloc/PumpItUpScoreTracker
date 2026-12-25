@@ -44,6 +44,8 @@ public abstract record MoreDoor
     {
         public IReadOnlyList<Guid> ChartsOfTheSongs { get; init; } = Array.Empty<Guid>();
 
+        public int OnTheSameChart { get; init; }
+
         public int WonByYou { get; init; }
 
         public int WonByThem { get; init; }
