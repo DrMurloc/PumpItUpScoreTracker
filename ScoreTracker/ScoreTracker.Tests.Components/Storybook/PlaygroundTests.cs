@@ -117,7 +117,7 @@ public sealed class PlaygroundTests : StorybookTestBase
         var others = playground.LookOf(knob) switch
         {
             KnobLook.Switch => [start.Is(knob.Name) ? "false" : "true"],
-            KnobLook.Slider => [$"{knob.To}"],
+            KnobLook.Slider => [$"{knob.From}", $"{knob.To}"],
             KnobLook.Box => ["12"],
             _ => knob.Options
         };

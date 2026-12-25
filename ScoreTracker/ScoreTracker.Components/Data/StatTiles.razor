@@ -1,0 +1,121 @@
+@namespace ScoreTracker.Components
+@attribute [Says("For numbers you compare. The one number a page is about is a `HeroNumber`.")]
+@inject IStringLocalizer L
+
+@if (Items.Count > MostTiles)
+{
+    <div @attributes="More" class="piu-statrows" role="group" aria-label="@Label" data-joined="@Joined.When()" aria-busy="@(Waits ? "true" : null)"><FactRows Items="Items.Select(item => new Fact(item.Label, InARow(item)) { Help = item.Help }).ToArray()" /></div>
+}
+else
+{
+    <div @attributes="More" class="piu-statbox" aria-busy="@(Waits ? "true" : null)"><div class="piu-stats" role="group" aria-label="@Label" data-n="@Items.Count" data-size="@Size.Word()" data-joined="@Joined.When()" data-under="@HasUnder.When()"
+        style="@FormattableString.Invariant($"--em:{Widest:0.00};--lines:{Lines}")">
+        @foreach (var item in Items)
+        {
+            if (item.Href != null)
+            {
+                <a class="piu-stat" href="@item.Href" data-two="@HasTwo(item).When()" data-blank="@IsBlank(item).When()" aria-current="@(item.Current ? "true" : null)">@Inside(item)</a>
+            }
+            else if (item.OnPress != null)
+            {
+                <button type="button" class="piu-stat" data-two="@HasTwo(item).When()" data-blank="@IsBlank(item).When()" aria-pressed="@(item.Current ? "true" : "false")" @onclick="item.OnPress">@Inside(item)</button>
+            }
+            else
+            {
+                <div class="piu-stat" data-two="@HasTwo(item).When()" data-blank="@IsBlank(item).When()" aria-current="@(item.Current ? "true" : null)">@Inside(item)</div>
+            }
+        }
+    </div></div>
+}
+
+@code {
+    private const int MostTiles = 4;
+    private const int MostDots = 24;
+    private const double Narrowest = 1.5;
+    private const double Between = 1;
+    private const double UnitSize = .62;
+    private const double BeforeUnit = .2;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Two to four. With a fifth the whole set is drawn as `FactRows`, each number with its note under it.")]
+    public IReadOnlyList<StatItem> Items { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What the set is, read aloud.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [Says("Numbers of 16, 22 or 28 px, or smaller when they wouldn’t fit.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("One box with thin lines, for numbers that belong together.")]
+    public bool Joined { get; set; }
+
+    [Parameter]
+    [Says("`First` draws the names with grey numbers.")]
+    public Load Load { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool Waits => Load == Load.First;
+
+    private bool HasUnder => Items.Any(item => item.Under != null);
+
+    private double Widest => Items.Select(WidthOf).Append(Narrowest).Max();
+
+    private int Lines => 2 + (Items.Any(item => item.Note != null || item.Other != null) ? 1 : 0) + (Items.Any(item => item.Standing != null) ? 1 : 0) + (HasUnder ? 1 : 0);
+
+    private static double WidthOf(StatItem item) => Figure.WidthOf(item.Value) + item switch
+    {
+        { Other: { } other } => Figure.WidthOf(other.Value) + Between,
+        { Unit: { } unit } => Figure.WidthOf(unit) * UnitSize + BeforeUnit,
+        _ => 0
+    };
+
+    private static bool HasTwo(StatItem item) => item.Other != null;
+
+    private bool IsBlank(StatItem item) => !Waits && item.Picture == null && Figure.IsNone(item.Value);
+
+    private RenderFragment Inside(StatItem item) => @<text><span class="piu-eyebrow">@if (item.Key != null) {<i class="key" style="--key:var(--@item.Key)"></i>}<span>@item.Label</span>@if (item.Help != null) {<HelpTip Label="@item.Label" Text="item.Help" />}@if (item.Href != null || item.OnPress != null) {@IconArt.Draw(IconName.Next)}</span>
+        <span class="value piu-num" data-tone="@item.Tone.Sign()" style="@Lean(item.Value, item.Picture)"><span class="n">@Number(item.Value, item.Picture)</span>@if (item.Unit != null && !Waits) {<span class="unit">@item.Unit</span>}</span>
+        @if (item.Other is { } other)
+        {
+            <span class="value piu-num other" style="@Lean(other.Value, other.Picture)"><span class="n">@Number(other.Value, other.Picture)</span></span>
+            <span class="sub">@L["You"]</span>
+            <span class="sub other">@other.Name</span>
+        }
+        else if (item.Note != null)
+        {
+            <span class="sub">@if (Waits) {@Grey} else {@item.Note}</span>
+        }
+        @if (item.Standing is { } standing)
+        {
+            <span class="stand" data-first="@((standing.Place == 1).When())" data-off="@((standing.Place == null).When())">@if (Waits) {@Grey} else {<text>@WordsOf(standing)@if (standing.Against is { } them) {<span class="piu-hide">, @them.Name #@them.Place</span>}@Dots(standing)</text>}</span>
+        }
+        @if (item.Under != null && !Waits)
+        {
+            <span class="under">@item.Under</span>
+        }</text>;
+
+    private RenderFragment InARow(StatItem item) => @<text>@if (Waits) {@Grey} else {<b>@if (item.Href != null) {<TextLink Href="@item.Href">@Alone(item)</TextLink>} else {@Alone(item)}</b>@if (NoteOf(item) is { } note) {<small>@note</small>}@if (item.Standing is { } standing) {<small class="stand" data-first="@((standing.Place == 1).When())">@WordsOf(standing)</small>}}</text>;
+
+    private RenderFragment Alone(StatItem item) => @<text>@if (item.Picture != null) {<span class="pic" style="--lean:0">@item.Picture</span>} else {@Number(item.Value, null)}@item.Unit</text>;
+
+    private static string? NoteOf(StatItem item) => item.Other is { } other ? $"{other.Name} {Figure.Shown(other.Value)}" : item.Note;
+
+    private RenderFragment Number(string? number, RenderFragment? picture) => Waits ? Grey : picture ?? (IsASmallShare(number) ? builder => builder.AddContent(0, number) : Figure.WithQuietCents(number));
+
+    private string? Lean(string? number, RenderFragment? picture) => Waits ? null : FormattableString.Invariant($"--lean:{(picture == null ? Figure.LeanOf(number) : 0)}");
+
+    private string WordsOf(Standing standing) => standing.Words ?? (standing.Place is { } place ? L["#{0} of {1}", place, standing.Of.ToString("N0")] : L["Not on the board"]);
+
+    private static bool IsASmallShare(string? number) => number?.TrimStart('+', '-', '−') is ['0', '.' or ',', ..];
+
+    private static readonly RenderFragment Grey = @<span class="piu-skel"></span>;
+
+    private static RenderFragment Dots(Standing standing) => @<text>@if (standing.Of is > 1 and <= MostDots && !(standing.Place > standing.Of)) {<span class="dots" aria-hidden="true">@for (var place = standing.Of; place > 0; place--) {<i class="@(place == standing.Place ? "you" : place == standing.Against?.Place ? "them" : null)"></i>}</span>}</text>;
+}

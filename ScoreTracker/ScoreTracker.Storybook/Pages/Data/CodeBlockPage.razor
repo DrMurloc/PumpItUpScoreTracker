@@ -1,0 +1,30 @@
+<style>
+.pg-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;width:100%;text-align:start}
+.pg-wide{width:100%;text-align:start}
+</style>
+
+<Example Of="typeof(Examples.CodeBlock.YourToken)" Title="Press Copy, then Show. Your token never has to be on the screen to be copied." Live="true" />
+
+<Section Title="Long text">
+    <Example Of="typeof(Examples.CodeBlock.ADelivery)" Title="It scrolls inside its box, down or sideways. The page doesn’t move with it." />
+</Section>
+
+<Section Title="Every state">
+    <States Min="270">
+        <State Label="At rest"><div class="pg-wide"><CodeBlock Label="Webhook address" Text="@Webhook" /></div></State>
+        <State Label="Copied"><div class="pg-wide"><CodeBlock Label="Webhook address" Text="@Webhook" data-force="done" /></div></State>
+        <State Label="Hidden"><div class="pg-wide"><LiveExample Name="@typeof(HiddenToken).FullName" @rendermode="RenderMode.InteractiveServer" /></div></State>
+        <State Label="Shown"><div class="pg-wide"><LiveExample Name="@typeof(ShownToken).FullName" @rendermode="RenderMode.InteractiveServer" /></div></State>
+    </States>
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.CodeBlock.ANewKey)" Title="“I’ve saved it” takes a line of its own." Phone="true" Live="true" />
+</Section>
+
+@code {
+    internal const string Token = "piu_example_not_a_key";
+    private const string Webhook = "https://set-planner.example/hook";
+
+    internal static readonly RenderFragment Picture = @<div style="width:420px"><CodeBlock Label="Your new key" Text="@Token" Secret="true" Once="true" /></div>;
+}

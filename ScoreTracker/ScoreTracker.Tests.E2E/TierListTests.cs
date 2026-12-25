@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
+using ScoreTracker.Web.Services;
 using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E;
@@ -29,6 +30,8 @@ public sealed class TierListTests : IAsyncLifetime
         var single = await _fixture.Seed.SeedPhoenixChartAsync("Solo Circuit", 18, "Single");
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", easy1, "Easy", 0);
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", easy2, "Easy", 1);
+        await _fixture.Seed.SeedScoringLevelAsync(easy1, 20.1);
+        await _fixture.Seed.SeedScoringLevelAsync(easy2, 20.6);
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", hard, "Hard", 0);
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", overrated, "Overrated", 0);
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", single, "Medium", 0);
@@ -215,6 +218,171 @@ public sealed class TierListTests : IAsyncLifetime
             .ToBeCheckedAsync(new LocatorAssertionsToBeCheckedOptions { Timeout = 60_000 });
     }
 
+    private const string WhatShows = """
+        window.seen = [];
+        (function look() {
+            const shows = s => [...document.querySelectorAll(s)].some(e => e.getClientRects().length);
+            if (document.querySelector('.tier-plain, .tier-page')) {
+                const now = [shows('.tier-plain') && 'plain', shows('.patience-card') && 'waiting',
+                    shows('.tier-page .tier-section') && 'list'].filter(Boolean).join('+') || 'nothing';
+                if (window.seen.at(-1) !== now) window.seen.push(now);
+            }
+            requestAnimationFrame(look);
+        })();
+        """;
+
+    [Fact]
+    [Trait("Verifies", "TIERS-028")]
+    [Trait("Verifies", "SEO-017")]
+    public async Task AReaderThatRunsNoScriptGetsAFoldersListAndTheWayToEveryFolder()
+    {
+        await _fixture.Seed.SeedPhoenixChartAsync("Next Door", 21, "Double");
+        await using var plain = await _fixture.Browser.NewContextAsync(new BrowserNewContextOptions
+            { BaseURL = _fixture.BaseUrl, JavaScriptEnabled = false });
+        await plain.AddCookiesAsync(new[]
+        {
+            new Cookie
+            {
+                Name = ShellModelFactory.MixCookieName, Value = nameof(MixEnum.Phoenix), Url = _fixture.BaseUrl
+            }
+        });
+        var page = await plain.NewPageAsync();
+
+        await page.GotoAsync("/TierLists/Double/20?TierListType=PG");
+
+        await Expect(page).ToHaveTitleAsync("D20 Tier List — Phoenix | PIU Scores");
+        await Expect(page.Locator("link[rel=canonical]"))
+            .ToHaveAttributeAsync("href", "https://piuscores.arroweclip.se/TierLists/Double/20");
+        await Expect(page.GetByRole(AriaRole.Heading)).ToHaveTextAsync(new[]
+            { "D20 Tier List", "1+ Level Easier", "Easy", "Hard" });
+        await Expect(page.Locator(".tier-plain-chart")).ToHaveTextAsync(new[]
+            { "Wire Shock", "E2E Anthem", "Stub Groove", "Mock Parade" });
+        await Expect(page.Locator("a[href='/Charts/phoenix/mock-parade/d20']")).ToBeVisibleAsync();
+
+        await page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "D21 Tier List" }).ClickAsync();
+        await Expect(page.Locator(".tier-plain-chart")).ToHaveTextAsync(new[] { "Next Door" });
+
+        await page.Locator(".tier-plain a[href='/TierLists']").ClickAsync();
+        await Expect(page).ToHaveTitleAsync("Tier Lists — Phoenix | PIU Scores");
+        await Expect(page.Locator(".tier-plain-folder")).ToHaveTextAsync(new[] { "S18", "D20", "D21" });
+    }
+
+    [Theory]
+    [InlineData("/TierLists/Double/20", 390, 844)]
+    [InlineData("/TierLists", 1280, 900)]
+    [Trait("Verifies", "TIERS-028")]
+    [Trait("Verifies", "TIERS-026")]
+    public async Task ThePageTakesThePlainListsPlaceWithNothingInBetweenAndForGood(string address, int width, int height)
+    {
+        await _fixture.Seed.SeedPhoenixChartAsync("Where A First Visit Opens", 18, "Double");
+        await _page.SetViewportSizeAsync(width, height);
+        await _page.AddInitScriptAsync(WhatShows);
+        await _page.GotoAsync(address);
+
+        await _page.WaitForFunctionAsync("window.seen.at(-1) === 'list'", null,
+            new PageWaitForFunctionOptions { Timeout = 60_000 });
+        await Expect(Toolbar()).ToBeVisibleAsync();
+        Assert.Equal(new[] { "plain", "list" }, await _page.EvaluateAsync<string[]>("window.seen"));
+
+        await _page.EvaluateAsync("Blazor.pauseCircuit()");
+        await _page.EvaluateAsync("Blazor.resumeCircuit()");
+
+        await _page.WaitForFunctionAsync("window.seen.includes('waiting') && window.seen.at(-1) === 'list'", null,
+            new PageWaitForFunctionOptions { Timeout = 60_000 });
+        Assert.Single(await _page.EvaluateAsync<string[]>("window.seen"), "plain");
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-028")]
+    public async Task SomeoneReadingThePlainListKeepsItUntilTheyAreBackAtItsTop()
+    {
+        var hold = new TaskCompletionSource();
+        await _page.RouteAsync("**/_blazor/negotiate**", async route =>
+        {
+            await hold.Task;
+            await route.ContinueAsync();
+        });
+        await _page.SetViewportSizeAsync(390, 300);
+        await _page.GotoAsync("/TierLists/Double/20");
+        await _page.EvaluateAsync("window.scrollTo(0, 150)");
+        await Expect(_page.Locator(".tier-plain[data-reading]")).ToBeVisibleAsync();
+        var row = _page.Locator(".tier-plain-chart").Last;
+        var before = (await row.BoundingBoxAsync())!.Y;
+
+        hold.SetResult();
+
+        await Expect(_page.Locator("[data-island-ready]"))
+            .ToBeAttachedAsync(new LocatorAssertionsToBeAttachedOptions { Timeout = 60_000 });
+        await Expect(Toolbar()).ToBeHiddenAsync();
+        Assert.Equal(before, (await row.BoundingBoxAsync())!.Y, 1.0);
+
+        await _page.EvaluateAsync("window.scrollTo(0, document.documentElement.scrollHeight)");
+        await Expect(_page.Locator(".tier-plain-next")).ToBeInViewportAsync(
+            new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
+        await Expect(_page.Locator(".tier-plain[data-reading]")).ToBeVisibleAsync();
+        await Expect(Toolbar()).ToBeHiddenAsync();
+
+        await _page.EvaluateAsync("window.scrollTo(0, 0)");
+
+        await Expect(Toolbar()).ToBeVisibleAsync();
+        await Expect(_page.Locator(".tier-plain")).ToBeHiddenAsync();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Verifies", "TIERS-001")]
+    [Trait("Verifies", "TIERS-028")]
+    public async Task BackAndForwardWalkTheFoldersAndOnlyAVisitorsFirstLoadHasAPlainList(bool signedIn)
+    {
+        await _fixture.Seed.SeedPhoenixChartAsync("One Up", 21, "Double");
+        await _fixture.Seed.SeedPhoenixChartAsync("Two Up", 22, "Double");
+        if (signedIn)
+        {
+            var player = await _fixture.Seed.SeedUserAsync("PLAYERONE");
+            await _page.GotoAsync("/Login");
+            await _page.EvaluateAsync(
+                "id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })",
+                player.ToString());
+            await _page.GotoAsync("/Mix/Set?mix=Phoenix&redirectUrl=" + Uri.EscapeDataString("/LifeCalculator"));
+        }
+
+        await _page.AddInitScriptAsync(WhatShows);
+        await _page.GotoAsync("/TierLists/Double/20");
+        await ShowsFolder(20, "Mock Parade");
+        await Expect(_page).ToHaveTitleAsync("D20 Tier List — Phoenix | PIU Scores");
+        await NextFolder().ClickAsync();
+        await ShowsFolder(21, "One Up");
+        await NextFolder().ClickAsync();
+        await ShowsFolder(22, "Two Up");
+
+        await _page.GoBackAsync();
+        await ShowsFolder(21, "One Up");
+        await _page.GoBackAsync();
+        await ShowsFolder(20, "Mock Parade");
+        await _page.GoForwardAsync();
+        await ShowsFolder(21, "One Up");
+        await Expect(_page).ToHaveTitleAsync("D21 Tier List — Phoenix | PIU Scores");
+
+        var seen = await _page.EvaluateAsync<string[]>("window.seen");
+        Assert.Equal(signedIn ? 0 : 1, seen.Count(s => s.Contains("plain")));
+        if (!signedIn) Assert.Equal("plain", seen[0]);
+    }
+
+    private ILocator NextFolder()
+    {
+        return Toolbar().GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Next Folder" });
+    }
+
+    private async Task ShowsFolder(int level, string song)
+    {
+        await Expect(_page).ToHaveURLAsync(new Regex($@"/TierLists/Double/{level}\?TierListType=Pass"),
+            new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
+        await Expect(_page.Locator(".tier-chart-card-name").Filter(new LocatorFilterOptions { HasText = song }))
+            .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
+        await Expect(Toolbar().Locator(".folder-picker-anchor")).ToHaveTextAsync($"D{level}");
+    }
+
     private ILocator Toolbar()
     {
         return _page.Locator(".tier-toolbar");
@@ -222,6 +390,7 @@ public sealed class TierListTests : IAsyncLifetime
 
     private ILocator SectionNamed(string name)
     {
-        return _page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = name, Exact = true });
+        return _page.Locator(".tier-page")
+            .GetByRole(AriaRole.Heading, new LocatorGetByRoleOptions { Name = name, Exact = true });
     }
 }

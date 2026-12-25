@@ -35,7 +35,7 @@
   $('#hard').addEventListener('change', () => { pick('hard', new Set($$('[data-hard]:checked').map(box => box.dataset.hard))); hardCases(); });
   hardCases();
 
-  main.addEventListener('click', e => { const a = e.target.closest('a[href="#"]'); if (!a) return; e.preventDefault(); if (a.dataset.opens) document.getElementById(a.dataset.opens).showModal(); });
+  main.addEventListener('click', e => { const a = e.target.closest('a[href="#"]'); if (!a) return; e.preventDefault(); const box = a.dataset.opens && document.getElementById(a.dataset.opens); if (box && !box.closest('[inert]')) box.showModal(); });
 
   const drawer = open => { root.toggleAttribute('data-nav-open', open); $('#nav-btn').setAttribute('aria-expanded', open); };
   $('#nav-btn').onclick = () => drawer(!root.hasAttribute('data-nav-open'));
@@ -115,6 +115,14 @@
   });
   measure(); new MutationObserver(measure).observe(root, { attributes: true, attributeFilter: ['data-mix'] });
 
+  $$('[data-left] time[data-words]').forEach(time => { time.dataset.words = time.closest('[data-left]').dataset.left; });
+
+  $$('.piu-notice[data-remember]').forEach(notice => {
+    const back = $('template[data-again]').content.firstElementChild.cloneNode(true), press = $('button', back), shows = () => { back.hidden = !notice.hidden; if (!back.hidden && document.activeElement === notice.parentElement) press.focus({ preventScroll: true }); };
+    press.addEventListener('click', () => { PIU.keep(notice.dataset.remember, null); notice.hidden = false; $('[data-remove]', notice).focus({ preventScroll: true }); });
+    notice.after(back); shows(); new MutationObserver(shows).observe(notice, { attributes: true, attributeFilter: ['hidden'] });
+  });
+
   const holdStill = () => {
     const KINDS = [[':hover', 'hover'], [':active', 'active'], [':focus-visible', 'focus'], [':focus-within', 'focus']], out = [];
     const held = selector => KINDS.filter(([pseudo]) => selector.includes(pseudo)).flatMap(([pseudo, kind]) => {
@@ -132,6 +140,8 @@
     for (const sheet of document.styleSheets) if (sheet.href?.includes('/_content/ScoreTracker.Components/')) walk(sheet.cssRules, x => x);
     document.head.append(Object.assign(document.createElement('style'), { textContent: out.join('\n') }));
   };
+  $$('.piu-statbox[data-force]').forEach(box => { $('.piu-stat', box).dataset.force = box.dataset.force; });
+  $$('[data-force=done] [data-copy]').forEach(button => { button.dataset.done = 'yes'; $('.label', button).textContent = button.dataset.said; });
   if ($('[data-force]')) { if (document.readyState === 'complete') holdStill(); else addEventListener('load', holdStill); }
 
   const sizes = new ResizeObserver(all => all.forEach(({ target: i }) => {

@@ -3336,6 +3336,9 @@
   <data name="Easiest to score first, from your Score tier list" xml:space="preserve">
     <value>スコアを出しやすい順 — 自分のスコアティアリスト基準</value>
   </data>
+  <data name="Easiest: {0}, {1}, {2}. Hardest: {3}, {4}, {5}." xml:space="preserve">
+    <value>最も簡単な譜面：{0}、{1}、{2}。最も難しい譜面：{3}、{4}、{5}。</value>
+  </data>
   <data name="Easy" xml:space="preserve">
     <value>簡単</value>
   </data>
@@ -3443,6 +3446,9 @@
   <data name="Every chart in {0}, the folders your peers build their PUMBILITY from, with the ones fewest of them keep first. These are likely to be the hardest charts to score in your level range. A folder counts when at least half your peers keep a chart from it." xml:space="preserve">
     <value>ピアがPUMBILITYを築いているフォルダ {0} のすべての譜面を、持っているピアが少ない順に示します。あなたのレベル帯でスコアを出すのが最も難しい譜面である可能性が高いです。ピアの半数以上が譜面を持っているフォルダが対象です。</value>
   </data>
+  <data name="Every chart on {0}: {1} songs and {2} charts. Search by song, artist, step artist, level, BPM or skill." xml:space="preserve">
+    <value>{0}の全譜面：{1}曲、{2}譜面。曲名・アーティスト・譜面作者・レベル・BPM・スキルで検索できます。</value>
+  </data>
   <data name="Every chart passed" xml:space="preserve">
     <value>クリアした全譜面</value>
   </data>
@@ -3478,6 +3484,9 @@
   </data>
   <data name="Every grade stacked per folder, with a broken / unplayed cap for the folder count." xml:space="preserve">
     <value>フォルダごとに全グレードを積み上げ、未クリア／未プレイの区分でフォルダ総数も表示。</value>
+  </data>
+  <data name="Every level on {0}, its charts sorted from the easiest to the hardest." xml:space="preserve">
+    <value>{0}の全レベルの譜面を、最も簡単なものから最も難しいものまで順に並べています。</value>
   </data>
   <data name="Every level, every grade" xml:space="preserve">
     <value>全レベル、全ランク</value>
@@ -10893,6 +10902,9 @@
   <data name="song length ÷ 2:00" xml:space="preserve">
     <value>曲の長さ ÷ 2:00</value>
   </data>
+  <data name="Song List and Charts — {0}" xml:space="preserve">
+    <value>曲リストと譜面 — {0}</value>
+  </data>
   <data name="Song Name" xml:space="preserve">
     <value>曲名</value>
   </data>
@@ -15337,6 +15349,9 @@
   </data>
   <data name="{0} without" xml:space="preserve">
     <value>なし{0}</value>
+  </data>
+  <data name="{0} {1} charts on {2}, sorted by how hard they are to pass." xml:space="preserve">
+    <value>{2}の{1}の譜面{0}件を、クリアの難しさ順に並べています。</value>
   </data>
   <data name="{0} {1}% → **{2}%**" xml:space="preserve">
     <value>{0} {1}% → **{2}%**</value>

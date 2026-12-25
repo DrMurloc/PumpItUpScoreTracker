@@ -1,0 +1,14 @@
+@foreach (var (question, answer) in Questions)
+{
+    <Fold Title="@question" OneOpen="march-questions" Open="@(question == Questions[0].Question)"><p class="piu-text">@answer</p></Fold>
+}
+
+@code {
+    private static readonly IReadOnlyList<(string Question, string Answer)> Questions =
+    [
+        ("Who times me?", "You do, or a friend does. Timestamps from your play history help."),
+        ("Can I play in a public arcade?", "Absolutely. Mind the arcade’s rules and its traffic: 1:45 straight is hard to coordinate."),
+        ("Why 1:45 and not 2 hours?", "Scheduling. Back-to-back players fit two-hour slots with time to swap."),
+        ("The in-game countdown lies, right?", "About 1.5 real seconds per in-game second. Plan with a stopwatch.")
+    ];
+}

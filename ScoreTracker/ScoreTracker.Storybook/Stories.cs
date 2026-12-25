@@ -1,5 +1,6 @@
 using ScoreTracker.Components;
 using ScoreTracker.Storybook.Pages.Buttons;
+using ScoreTracker.Storybook.Pages.Data;
 using ScoreTracker.Storybook.Pages.Feedback;
 using ScoreTracker.Storybook.Pages.GettingStarted;
 using ScoreTracker.Storybook.Pages.Layout;
@@ -45,12 +46,38 @@ public static class Stories
             Playground = PanelPage.Playground,
             Picture = PanelPage.Picture
         },
+        new("Fold", "Fold", typeof(FoldPage), Components, "Layout")
+        {
+            Lede = "A heading you press to show or hide what is under it.",
+            OtherWords = "accordion expansion collapse details summary disclosure chevron expand",
+            Components = [typeof(Fold)],
+            WorksWith = WorksWith.TheBrowser,
+            Picture = FoldPage.Picture
+        },
         new("Text", "Text", typeof(TextPage), Components, "Text")
         {
             Lede = "The ten sizes and four weights every word on the site is written in.",
             OtherWords = "typography typo font heading caption overline body size weight eyebrow muted truncate ellipsis numbers",
             Classes = TextPage.Classes,
             Picture = TextPage.Picture
+        },
+        new("PageHead", "Page head", typeof(PageHeadPage), Components, "Text")
+        {
+            Lede = "The top of a page: where you are, its name or its number, one line about it, and the one or two things you can do.",
+            OtherWords = "title header h1 breadcrumbs back hero page name subtitle",
+            Components = [typeof(PageHead)],
+            Records = [typeof(Crumb)],
+            Playground = PageHeadPage.Playground,
+            Picture = PageHeadPage.Picture,
+            PictureWidth = 420
+        },
+        new("SectionHead", "Section head", typeof(SectionHeadPage), Components, "Text")
+        {
+            Lede = "The heading of one part of a page, with a count, a “?” and one small action.",
+            OtherWords = "heading h2 h3 subtitle section title count see all",
+            Components = [typeof(SectionHead)],
+            Playground = SectionHeadPage.Playground,
+            Picture = SectionHeadPage.Picture
         },
         new("TextLink", "Link", typeof(TextLinkPage), Components, "Text")
         {
@@ -65,6 +92,15 @@ public static class Stories
             OtherWords = "icons svg material glyph symbols picture pictogram",
             Components = [typeof(Icon)],
             Picture = IconPage.Picture
+        },
+        new("Time", "Time", typeof(TimePage), Components, "Text")
+        {
+            Lede = "A moment, written the way you write it and in your own time zone.",
+            OtherWords = "date datetime relative ago countdown deadline timezone clock last updated days left",
+            Components = [typeof(Time)],
+            WorksWith = WorksWith.TheScript,
+            Picture = TimePage.Picture,
+            PictureWidth = 260
         },
         new("HelpTip", "Help tip", typeof(HelpTipPage), Components, "Text")
         {
@@ -117,12 +153,77 @@ public static class Stories
             Picture = MenuPage.Picture,
             PictureWidth = 240
         },
+        new("Notice", "Notice", typeof(NoticePage), Components, "Feedback")
+        {
+            Lede = "A message that’s on the page: something to know, or something to do before you go on.",
+            OtherWords = "alert banner callout message warning info error success pointer",
+            Components = [typeof(Notice)],
+            Picture = NoticePage.Picture
+        },
+        new("EmptyState", "Empty state", typeof(EmptyStatePage), Components, "Feedback")
+        {
+            Lede = "What a list says when there is nothing in it, and what to do about it.",
+            OtherWords = "no results blank zero placeholder nothing found nothing here",
+            Components = [typeof(EmptyState)],
+            Picture = EmptyStatePage.Picture
+        },
         new("Loading", "Loading", typeof(LoadingPage), Components, "Feedback")
         {
             Lede = "What you see while something is on its way.",
             OtherWords = "spinner skeleton progress placeholder shimmer busy wait pad patience",
             Components = [typeof(Loading)],
             Picture = LoadingPage.Picture
+        },
+        new("ListRow", "List row", typeof(ListRowPage), Components, "Data")
+        {
+            Lede = "One thing in a list, with a picture, a name, a line about it and what you can do with it.",
+            OtherWords = "item entry member person job avatar actions",
+            Components = [typeof(ListRow)],
+            Picture = ListRowPage.Picture
+        },
+        new("FactRows", "Fact rows", typeof(FactRowsPage), Components, "Data")
+        {
+            Lede = "Names and their values, one pair to a line.",
+            OtherWords = "definition list key value label details properties metadata facts",
+            Components = [typeof(FactRows)],
+            Records = [typeof(Fact)],
+            Picture = FactRowsPage.Picture
+        },
+        new("StatTiles", "Stat tiles", typeof(StatTilesPage), Components, "Data")
+        {
+            Lede = "A few numbers in a line, each with its name above it.",
+            OtherWords = "stats kpi metrics numbers figures dashboard summary",
+            Components = [typeof(StatTiles)],
+            Records = [typeof(StatItem)],
+            Playground = StatTilesPage.Playground,
+            Picture = StatTilesPage.Picture,
+            PictureWidth = 420
+        },
+        new("HeroNumber", "Hero number", typeof(HeroNumberPage), Components, "Data")
+        {
+            Lede = "The one big number a page is about.",
+            OtherWords = "total figure headline pumbility standing rank display",
+            Components = [typeof(HeroNumber)],
+            Playground = HeroNumberPage.Playground,
+            Picture = HeroNumberPage.Picture
+        },
+        new("Tag", "Tag", typeof(TagPage), Components, "Data")
+        {
+            Lede = "A word or two in a small box that tells you what something is.",
+            OtherWords = "chip badge label status pill live marker state new",
+            Components = [typeof(Tag)],
+            Playground = TagPage.Playground,
+            Picture = TagPage.Picture,
+            PictureWidth = 280
+        },
+        new("CodeBlock", "Code block", typeof(CodeBlockPage), Components, "Data")
+        {
+            Lede = "Text for a computer, with a copy button, and secrets that show once.",
+            OtherWords = "api key token secret webhook pre monospace snippet",
+            Components = [typeof(CodeBlock)],
+            WorksWith = WorksWith.TheScript,
+            Picture = CodeBlockPage.Picture,
+            PictureWidth = 440
         }
     ];
 

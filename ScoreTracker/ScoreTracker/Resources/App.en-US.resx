@@ -3336,6 +3336,9 @@
   <data name="Easiest to score first, from your Score tier list" xml:space="preserve">
     <value>Easiest to score first, from your Score tier list</value>
   </data>
+  <data name="Easiest: {0}, {1}, {2}. Hardest: {3}, {4}, {5}." xml:space="preserve">
+    <value>Easiest: {0}, {1}, {2}. Hardest: {3}, {4}, {5}.</value>
+  </data>
   <data name="Easy" xml:space="preserve">
     <value>Easy</value>
   </data>
@@ -3443,6 +3446,9 @@
   <data name="Every chart in {0}, the folders your peers build their PUMBILITY from, with the ones fewest of them keep first. These are likely to be the hardest charts to score in your level range. A folder counts when at least half your peers keep a chart from it." xml:space="preserve">
     <value>Every chart in {0}, the folders your peers build their PUMBILITY from, with the ones fewest of them keep first. These are likely to be the hardest charts to score in your level range. A folder counts when at least half your peers keep a chart from it.</value>
   </data>
+  <data name="Every chart on {0}: {1} songs and {2} charts. Search by song, artist, step artist, level, BPM or skill." xml:space="preserve">
+    <value>Every chart on {0}: {1} songs and {2} charts. Search by song, artist, step artist, level, BPM or skill.</value>
+  </data>
   <data name="Every chart passed" xml:space="preserve">
     <value>Every chart passed</value>
   </data>
@@ -3478,6 +3484,9 @@
   </data>
   <data name="Every grade stacked per folder, with a broken / unplayed cap for the folder count." xml:space="preserve">
     <value>Every grade stacked per folder, with a broken / unplayed cap for the folder count.</value>
+  </data>
+  <data name="Every level on {0}, its charts sorted from the easiest to the hardest." xml:space="preserve">
+    <value>Every level on {0}, its charts sorted from the easiest to the hardest.</value>
   </data>
   <data name="Every level, every grade" xml:space="preserve">
     <value>Every level, every grade</value>
@@ -10893,6 +10902,9 @@
   <data name="song length ÷ 2:00" xml:space="preserve">
     <value>song length ÷ 2:00</value>
   </data>
+  <data name="Song List and Charts — {0}" xml:space="preserve">
+    <value>Song List and Charts — {0}</value>
+  </data>
   <data name="Song Name" xml:space="preserve">
     <value>Song Name</value>
   </data>
@@ -15338,6 +15350,9 @@
   </data>
   <data name="{0} without" xml:space="preserve">
     <value>{0} without</value>
+  </data>
+  <data name="{0} {1} charts on {2}, sorted by how hard they are to pass." xml:space="preserve">
+    <value>{0} {1} charts on {2}, sorted by how hard they are to pass.</value>
   </data>
   <data name="{0} {1}% → **{2}%**" xml:space="preserve">
     <value>{0} {1}% → **{2}%**</value>

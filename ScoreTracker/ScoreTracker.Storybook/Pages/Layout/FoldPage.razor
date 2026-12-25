@@ -1,0 +1,28 @@
+<style>
+.pg-older{width:100%;max-width:16rem}
+</style>
+
+<Example Of="typeof(Examples.Fold.Remembered)" Title="Open one, go to another page and come back. It’s still open." />
+
+<Section Title="One at a time">
+    <Example Of="typeof(Examples.Fold.TakingTurns)" Title="Folds that share a name take turns: opening one shuts the other." />
+</Section>
+
+<Section Title="Every state">
+    <States Min="260">
+        <State Label="Shut"><div class="pg-older"><Fold Title="Older mixes" Note="28" /></div></State>
+        <State Label="Under a mouse"><div class="pg-older"><Fold Title="Older mixes" Note="28" data-force="hover" /></div></State>
+        <State Label="Under a finger"><div class="pg-older"><Fold Title="Older mixes" Note="28" data-force="active" /></div></State>
+        <State Label="Reached by keyboard"><div class="pg-older"><Fold Title="Older mixes" Note="28" data-force="focus" /></div></State>
+        <State Label="Open"><div class="pg-older"><Fold Title="Older mixes" Note="28" Open="true"><div class="piu-text">Prime 2, Infinity, Pro 2 and 25 more.</div></Fold></div></State>
+        <State Label="Nothing in it" Note="It says so. It never opens on empty."><div class="pg-older"><Fold Title="Recent imports" Note="None" Open="true"><div class="piu-text" data-tone="muted">No imports yet.</div></Fold></div></State>
+    </States>
+</Section>
+
+<Section Title="Long words">
+    <Example Of="typeof(Examples.Fold.LongWords)" Title="A note that doesn’t fit beside the title goes under it." Phone="true" NoCode="true" />
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div style="width:100%"><Fold Title="Manual import" /><Fold Title="What gets imported" Open="true"><p class="piu-text">Your new and improved scores.</p></Fold><Fold Title="Recent imports" Note="5 imports" /></div>;
+}

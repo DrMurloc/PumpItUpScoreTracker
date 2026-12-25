@@ -223,6 +223,29 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
+    public async Task ABackInTheMomentThePageTakesTheDialogAwayLeavesThePageToo(Engine engine)
+    {
+        await OpenAsync("Live", engine, before: async page =>
+        {
+            await page.AddInitScriptAsync("{ const real = window.setTimeout; window.setTimeout = (what, ms, ...more) => real(what, ms || 300, ...more); }");
+            await FromAnotherPageAsync(page);
+        });
+        await PressAsync("show");
+        await ExpectOpenAsync("gone");
+        await ExpectStepAsync();
+        await Page.EvaluateAsync("""
+            () => new MutationObserver((_, watch) => { if (document.getElementById('gone')) return; watch.disconnect(); history.back(); })
+              .observe(document, { childList: true, subtree: true })
+            """);
+
+        await PressAsync("go");
+
+        await Expect(Page).ToHaveURLAsync($"{Line.Address}Lab/Rows");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
     public async Task AfterOneThePageTookAwayOneBackLeavesThePage(Engine engine)
     {
         await OpenAsync("Live", engine, before: FromAnotherPageAsync);

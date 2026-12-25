@@ -38,7 +38,9 @@ page under the app bar MUST open a live connection, the pages in the table inclu
 | Page | Address |
 |---|---|
 | The chart page | `/Charts/{MixSlug}/{SongSlug}/{DifficultySlug}` |
+| Charts | `/Charts` (what each part waits for is in CHARTS-025) |
 | Weekly Charts | `/WeeklyCharts` |
+| Tier Lists, for a visitor who is not signed in | `/TierLists`, `/TierLists/{ChartTypeRoute}/{LevelRoute}` (what each part waits for is in TIERS-028) |
 | Mix Changes | `/MixChanges`, `/MixChanges/{FromSlug}/{ToSlug}` (what each part waits for is in MIXDIFF-016) |
 | PIU Scores Leaderboards | `/Leaderboards`, `/Leaderboards/Rankings`, `/Leaderboards/Challenges`, `/Leaderboards/Numbers`, `/Leaderboards/Numbers/{Number}`, `/Leaderboards/HowItsCounted` |
 | PUMBILITY Calculator | `/PumbilityCalculator`, `/PumbilityCalculator/{MixSlug}` (see PMBCALC-005) |
@@ -53,9 +55,9 @@ page under the app bar MUST open a live connection, the pages in the table inclu
 - **THEN** the chart's name and its content are in the HTML
 
 #### Scenario: a page that runs on the connection
-- **GIVEN** a visitor opens `/TierLists`
+- **GIVEN** a visitor opens `/Titles`
 - **WHEN** the first response arrives, before the live connection is up
-- **THEN** the app bar is on screen and the tier list is not
+- **THEN** the app bar is on screen and the titles are not
 
 ### Requirement: PAGE-003 Scrolling, links, the menu and the search work without the live connection
 Before a page's live connection is up, and while it is down, scrolling, every link, the bottom nav, the panel with its

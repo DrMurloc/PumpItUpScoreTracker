@@ -24,6 +24,8 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
                      ("a dialog", "Dialog", "[commandfor=leave][command=show-modal]"),
                      ("a dialog that only its button closes", "Dialog", "[data-opens=broke] >> nth=0"),
                      ("a dialog with one thing to do", "Dialog", "[data-opens=recap]"),
+                     ("a dialog with a number", "Dialog", "[data-opens=going]"),
+                     ("a dialog with a key", "Dialog", "main:has(.live:not([inert]) > #key) [data-opens=key]"),
                      ("a menu", "Popover", "[popovertarget][aria-label^=More]"),
                      ("a menu with one row picked", "Icon", ".pg-places [popovertarget]")
                  })

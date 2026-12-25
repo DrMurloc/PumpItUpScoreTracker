@@ -1,0 +1,22 @@
+<FactRows LabelsAbove="true" Items="@([new("For its level", Row(ForItsLevel)), new("PUMBILITY", Row(Pumbility)), new("Grades", Row(Grades))])" />
+
+@code {
+    private static readonly (string, TierColor)[] ForItsLevel =
+    [
+        ("1+ Level Easier", TierColor.Overrated), ("Very Easy", TierColor.VeryEasy), ("Easy", TierColor.Easy), ("Medium", TierColor.Medium), ("Hard", TierColor.Hard),
+        ("Very Hard", TierColor.VeryHard), ("1+ Level Harder", TierColor.Underrated)
+    ];
+
+    private static readonly (string, TierColor)[] Pumbility =
+    [
+        ("Lowest", TierColor.Lowest), ("Very Low", TierColor.VeryLow), ("Low", TierColor.Low), ("Average", TierColor.Average), ("High", TierColor.High),
+        ("Very High", TierColor.VeryHigh), ("Highest", TierColor.Highest)
+    ];
+
+    private static readonly (string, TierColor)[] Grades =
+    [
+        ("F", TierColor.F), ("A", TierColor.A), ("AAA", TierColor.AAA), ("S", TierColor.S), ("SS", TierColor.SS), ("SSS", TierColor.SSS), ("SSS+", TierColor.SSSPlus)
+    ];
+
+    private static RenderFragment Row((string Words, TierColor Tier)[] tiers) => @<span class="pg-tiers">@foreach (var (words, tier) in tiers) {<Tag Words="@words" Tier="tier" />}</span>;
+}

@@ -1,0 +1,11 @@
+<Panel Title="Set Planner" Note="For its maker">
+    <FactRows Items="@([
+        new("Tool ID", ToolId) { Copy = ToolId },
+        new("Webhook address", Webhook) { Copy = Webhook },
+        new("Last answer", "200, 4 min ago")])" />
+</Panel>
+
+@code {
+    private const string ToolId = "7c41e0aa-93d2-4f6b-8a57-1f0e2b9d6c35";
+    private const string Webhook = "https://set-planner.example/hooks/piu-scores/imports?tool=7c41e0aa&mix=phoenix2&v=1";
+}

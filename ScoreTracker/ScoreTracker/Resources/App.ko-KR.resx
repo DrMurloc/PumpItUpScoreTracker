@@ -3322,6 +3322,9 @@
   <data name="Easiest to score first, from your Score tier list" xml:space="preserve">
     <value>점수 내기 쉬운 순 — 내 점수 티어 리스트 기준</value>
   </data>
+  <data name="Easiest: {0}, {1}, {2}. Hardest: {3}, {4}, {5}." xml:space="preserve">
+    <value>가장 쉬운 채보: {0}, {1}, {2}. 가장 어려운 채보: {3}, {4}, {5}.</value>
+  </data>
   <data name="Easy" xml:space="preserve">
     <value>쉬움</value>
   </data>
@@ -3427,6 +3430,9 @@
   <data name="Every chart in {0}, the folders your peers build their PUMBILITY from, with the ones fewest of them keep first. These are likely to be the hardest charts to score in your level range. A folder counts when at least half your peers keep a chart from it." xml:space="preserve">
     <value>동료들이 PUMBILITY를 쌓는 폴더 {0}의 모든 채보를, 보유한 동료가 적은 순으로 보여줍니다. 내 레벨대에서 점수를 내기 가장 어려운 채보일 가능성이 높습니다. 동료의 절반 이상이 채보를 보유한 폴더가 포함됩니다.</value>
   </data>
+  <data name="Every chart on {0}: {1} songs and {2} charts. Search by song, artist, step artist, level, BPM or skill." xml:space="preserve">
+    <value>{0}의 모든 채보: {1}곡, 채보 {2}개. 곡, 작곡자, 스텝 아티스트, 레벨, BPM, 스킬로 검색하세요.</value>
+  </data>
   <data name="Every chart passed" xml:space="preserve">
     <value>클리어한 모든 채보</value>
   </data>
@@ -3462,6 +3468,9 @@
   </data>
   <data name="Every grade stacked per folder, with a broken / unplayed cap for the folder count." xml:space="preserve">
     <value>폴더별로 모든 등급을 쌓고, 실패 / 미플레이 구간으로 폴더 전체 수까지 표시.</value>
+  </data>
+  <data name="Every level on {0}, its charts sorted from the easiest to the hardest." xml:space="preserve">
+    <value>{0}의 모든 레벨, 채보를 가장 쉬운 것부터 가장 어려운 것까지 정렬했습니다.</value>
   </data>
   <data name="Every level, every grade" xml:space="preserve">
     <value>모든 레벨, 모든 등급</value>
@@ -10840,6 +10849,9 @@
   <data name="song length ÷ 2:00" xml:space="preserve">
     <value>곡 길이 ÷ 2:00</value>
   </data>
+  <data name="Song List and Charts — {0}" xml:space="preserve">
+    <value>곡 목록과 채보 — {0}</value>
+  </data>
   <data name="Song Name" xml:space="preserve">
     <value>노래 이름</value>
   </data>
@@ -15270,6 +15282,9 @@
   </data>
   <data name="{0} without" xml:space="preserve">
     <value>없음 {0}</value>
+  </data>
+  <data name="{0} {1} charts on {2}, sorted by how hard they are to pass." xml:space="preserve">
+    <value>{2}의 {1} 채보 {0}개를 클리어하기 어려운 정도에 따라 정렬했습니다.</value>
   </data>
   <data name="{0} {1}% → **{2}%**" xml:space="preserve">
     <value>{0} {1}% → **{2}%**</value>

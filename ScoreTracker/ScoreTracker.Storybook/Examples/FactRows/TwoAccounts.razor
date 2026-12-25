@@ -1,0 +1,23 @@
+<div class="pg-pair">
+    <Panel Title="NIGHTJAR">
+        <Actions><Tag Words="Most history" /></Actions>
+        <ChildContent><FactRows Items="_first" /></ChildContent>
+        <Foot><Button Block="true">Keep this account</Button></Foot>
+    </Panel>
+    <Panel Title="NIGHTJAR 2">
+        <ChildContent><FactRows Items="_second" /></ChildContent>
+        <Foot><Button Block="true">Keep this account</Button></Foot>
+    </Panel>
+</div>
+
+@code {
+    private readonly IReadOnlyList<Fact> _first =
+    [
+        new("Phoenix 2", "1,204 scores"), new("Phoenix", "718 scores"), new("First score", "8 Jul 2023"), new("Last score", "3 h ago"), new("Signs in with", "Discord, Google")
+    ];
+
+    private readonly IReadOnlyList<Fact> _second =
+    [
+        new("Phoenix 2", "37 scores"), new("Phoenix", "None"), new("First score", "11 Jul 2026"), new("Last score", "2 Aug"), new("Signs in with", "PIUGAME")
+    ];
+}

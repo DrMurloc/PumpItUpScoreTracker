@@ -1,0 +1,91 @@
+<style>
+.pg-pool{display:grid;gap:.75rem}
+.pg-bar{display:flex;gap:2px;height:1.125rem}
+.pg-bar>i{flex:var(--pg-w) 0 0;background:var(--pg-c);border-radius:var(--round-1);transition:opacity var(--base)}
+.pg-pool:has(.piu-stat:first-child[aria-pressed=true]) .pg-bar>i:last-child,.pg-pool:has(.piu-stat:last-child[aria-pressed=true]) .pg-bar>i:first-child{opacity:.28}
+.pg-pair{display:flex;flex-wrap:wrap;align-items:flex-start;gap:1.5rem 1.25rem}
+.pg-pair>*{flex:1 1 300px;max-width:358px;min-width:0}
+.pg-do .duo-stage{align-content:start}
+</style>
+
+<Play />
+
+<Section Title="Two real sets">
+    <Example Of="typeof(Examples.StatTiles.APlayer)" Title="A player’s page. One with an arrow opens its list." />
+    <Example Of="typeof(Examples.StatTiles.ARival)" Title="You against a rival. Yours comes first and is the loud one." />
+</Section>
+
+<Section Title="Press one">
+    <p>A tile can be the key of a graph and a filter at the same time. Press one, and press it again for all.</p>
+    <Example Of="typeof(Examples.StatTiles.PressOne)" Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="150">
+        <State Label="At rest">@One(new("Downtime", "29") { Unit = "%" })</State>
+        <State Label="Opens something">@One(ToDo)</State>
+        <State Label="Under a mouse">@One(ToDo, "hover")</State>
+        <State Label="Under a finger">@One(ToDo, "active")</State>
+        <State Label="Reached by keyboard">@One(ToDo, "focus")</State>
+        <State Label="Picked, or where you are">@One(new("Singles", "36") { OnPress = Nothing, Current = true })</State>
+        <State Label="Where it stands" Note="BRACKETS, second, is marked too">@One(new("Average grade", "S") { Standing = new(6, 11) { Against = ("BRACKETS", 2) } })</State>
+        <State Label="Among many" Note="Past 24 the words say it alone">@One(new("PUMBILITY", "17,738") { Standing = new(754, 3018) })</State>
+        <State Label="A draft" Note="No dot of yours">@One(new("Charts", "36") { Standing = new(null, 11) })</State>
+        <State Label="Not known">@One(new("PUMBILITY", null) { Note = "Needs 50 scores" })</State>
+        <State Label="Loading"><StatTiles Load="Load.First" Label="Loading" Items="@([new("Charts passed", "1,204") { Note = "of 4,812" }])" /></State>
+    </States>
+</Section>
+
+<Section Title="On a phone">
+    <p>Four are two by two, and their numbers share one size: the largest that all of them fit in. A fifth number makes them all rows, at any width.</p>
+    <Example Of="typeof(Examples.StatTiles.OnAPhone)" Plain="true" NoCode="true" />
+</Section>
+
+<Section Title="Leave out what doesn’t apply">
+    <Duo Class="pg-do">
+        <Do Title="Two that say something" Note="This player doesn’t play Co-op, so there’s no tile for it."><StatTiles Label="Levels" Items="@([new("Singles level", "21.80"), new("Doubles level", "22.30")])" /></Do>
+        <Dont Title="A zero nobody scored" Note="It reads as a bad result. A dash is for a number that’s still to come."><StatTiles Label="Levels" Items="@([new("Singles level", "21.80"), new("Doubles level", "22.30"), new("Co-op level", "0.00")])" /></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private const string Rival = "BRACKETS";
+
+    private static readonly StatItem ToDo = new("To Do", "14") { Href = "#" };
+
+    internal static readonly Playground Playground = new(typeof(StatTiles),
+        new("Items") { Label = "How many", From = 2, To = 5, Start = "4" }, new("Width") { From = 200, To = 620, Start = "620" },
+        new("Size", "small", "medium", "large") { Start = "large" }, new("Joined") { Start = "true" }, new("Notes") { Start = "true" },
+        new("Standing") { Label = "Where it stands", Start = "true" }, new("Against") { Label = $"Against {Rival}", Start = "false" }, new("Loading") { Start = "false" })
+    {
+        Wide = true,
+        Sets = turned =>
+        [
+            ("Items", new Named("_night", Night(turned).Take(int.Parse(turned["Items"])).ToArray())), ("Label", "The night in numbers"),
+            ("Load", turned.Is("Loading") ? Load.First : Load.Ready)
+        ],
+        Around = (tiles, turned) => @<div style="width:@(turned["Width"])px;max-width:min(100%,calc(100vw - 4.25rem));margin:auto">@tiles</div>
+    };
+
+    internal static readonly RenderFragment Picture = @<StatTiles Size="Size.Large" Joined="true" Label="The night in numbers" Items="@([
+        new("Charts", "36") { Standing = new(1, 11) { Words = "Most on the board" } }, new("Difficulty", "22.32") { Standing = new(4, 11) },
+        new("Grade", "S") { Standing = new(6, 11) }, new("Downtime", "30:38") { Standing = new(3, 11) }])" />;
+
+    private static IEnumerable<StatItem> Night(Turned turned)
+    {
+        yield return new StatItem("Charts", "36") { Note = Said("1:14:22 of songs"), Standing = At(1, 5, "Most on the board") };
+        yield return new StatItem("Average difficulty", "22.32") { Note = Said("21.8 by folder"), Standing = At(4, 3) };
+        yield return new StatItem("Average grade", "S") { Note = Said("972,387"), Standing = At(6, 2) };
+        yield return new StatItem("Downtime", "30:38") { Note = Said("Not on a chart"), Standing = At(3, 4) };
+        yield return new StatItem("Points", "42,587");
+
+        string? Said(string note) => turned.Is("Notes") ? note : null;
+        Standing? At(int place, int theirs, string? words = null) => turned.Is("Standing") ? new Standing(place, 11) { Words = words, Against = turned.Is("Against") ? (Rival, theirs) : null } : null;
+    }
+
+    private static RenderFragment One(StatItem item, string? held = null) => @<StatTiles Items="[item]" Label="@item.Label" data-force="@held" />;
+
+    private static void Nothing()
+    {
+    }
+}

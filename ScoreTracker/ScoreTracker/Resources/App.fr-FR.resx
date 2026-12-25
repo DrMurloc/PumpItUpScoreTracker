@@ -3335,6 +3335,9 @@
   <data name="Easiest to score first, from your Score tier list" xml:space="preserve">
     <value>Du plus facile à scorer — d'après votre tier list Score</value>
   </data>
+  <data name="Easiest: {0}, {1}, {2}. Hardest: {3}, {4}, {5}." xml:space="preserve">
+    <value>Les plus faciles : {0}, {1}, {2}. Les plus difficiles : {3}, {4}, {5}.</value>
+  </data>
   <data name="Easy" xml:space="preserve">
     <value>Facile</value>
   </data>
@@ -3442,6 +3445,9 @@
   <data name="Every chart in {0}, the folders your peers build their PUMBILITY from, with the ones fewest of them keep first. These are likely to be the hardest charts to score in your level range. A folder counts when at least half your peers keep a chart from it." xml:space="preserve">
     <value>Chaque chart de {0}, les dossiers dont tes pairs tirent leur PUMBILITY, en commençant par ceux que le moins d'entre eux gardent. Ce sont sans doute les charts les plus durs à scorer dans ta tranche de niveaux. Un dossier compte quand au moins la moitié de tes pairs y gardent un chart.</value>
   </data>
+  <data name="Every chart on {0}: {1} songs and {2} charts. Search by song, artist, step artist, level, BPM or skill." xml:space="preserve">
+    <value>Tous les charts de {0} : {1} chansons et {2} charts. Recherchez par chanson, artiste, step artist, niveau, BPM ou compétence.</value>
+  </data>
   <data name="Every chart passed" xml:space="preserve">
     <value>Tous les charts passés</value>
   </data>
@@ -3477,6 +3483,9 @@
   </data>
   <data name="Every grade stacked per folder, with a broken / unplayed cap for the folder count." xml:space="preserve">
     <value>Chaque note empilée par dossier, avec un segment cassé / non joué pour le total du dossier.</value>
+  </data>
+  <data name="Every level on {0}, its charts sorted from the easiest to the hardest." xml:space="preserve">
+    <value>Tous les niveaux de {0}, leurs charts triés du plus facile au plus difficile.</value>
   </data>
   <data name="Every level, every grade" xml:space="preserve">
     <value>Chaque niveau, chaque grade</value>
@@ -10892,6 +10901,9 @@
   <data name="song length ÷ 2:00" xml:space="preserve">
     <value>durée de la chanson ÷ 2:00</value>
   </data>
+  <data name="Song List and Charts — {0}" xml:space="preserve">
+    <value>Liste des chansons et des charts — {0}</value>
+  </data>
   <data name="Song Name" xml:space="preserve">
     <value>Nom de la chanson</value>
   </data>
@@ -15336,6 +15348,9 @@
   </data>
   <data name="{0} without" xml:space="preserve">
     <value>{0} sans</value>
+  </data>
+  <data name="{0} {1} charts on {2}, sorted by how hard they are to pass." xml:space="preserve">
+    <value>{0} charts {1} sur {2}, triés selon leur difficulté à passer.</value>
   </data>
   <data name="{0} {1}% → **{2}%**" xml:space="preserve">
     <value>{0} {1}% → **{2}%**</value>

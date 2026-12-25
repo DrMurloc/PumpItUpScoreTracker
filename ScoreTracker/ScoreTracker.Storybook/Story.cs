@@ -10,6 +10,8 @@ public sealed record Story(string Name, string Title, Type Page, string Group, s
 
     public IReadOnlyList<Type> Components { get; init; } = [];
 
+    public IReadOnlyList<Type> Records { get; init; } = [];
+
     public IReadOnlyList<Settings> Classes { get; init; } = [];
 
     public WorksWith WorksWith { get; init; }

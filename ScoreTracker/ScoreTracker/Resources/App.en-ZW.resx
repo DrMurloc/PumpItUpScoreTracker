@@ -3336,6 +3336,9 @@
   <data name="Easiest to score first, from your Score tier list" xml:space="preserve">
     <value>Mrrrgl grgl mrglrgl murpargl, romurg gromurp Mrglrgl mrpgrrgl grog</value>
   </data>
+  <data name="Easiest: {0}, {1}, {2}. Hardest: {3}, {4}, {5}." xml:space="preserve">
+    <value>Mrrrgl: {0}, {1}, {2}. Mrglmrgl: {3}, {4}, {5}.</value>
+  </data>
   <data name="Easy" xml:space="preserve">
     <value>Mrgl</value>
   </data>
@@ -3443,6 +3446,9 @@
   <data name="Every chart in {0}, the folders your peers build their PUMBILITY from, with the ones fewest of them keep first. These are likely to be the hardest charts to score in your level range. A folder counts when at least half your peers keep a chart from it." xml:space="preserve">
     <value>Algro murgl gropmur {0}, a glargub morp maglmurp murgablar grglblarg PUMBILITY blarg, mag a mrp mggl ub grglblarg mrgloru murpargl. Blu blub murgab ro bru a mrrrglmrgl murgl ro mrglrgl gropmur morp grorpmurm murm. A glargub grorpgl ob og mggl blugro morp maglmurp mrgloru a murgl blarg ug.</value>
   </data>
+  <data name="Every chart on {0}: {1} songs and {2} charts. Search by song, artist, step artist, level, BPM or skill." xml:space="preserve">
+    <value>Murgglorg murgl ap {0}: {1} mrgl ro {2} murgl. Grrglgro murm mrgl, maglrgl, glorgmagl maglrgl, grorpmurm, BPM argl morgmurm.</value>
+  </data>
   <data name="Every chart passed" xml:space="preserve">
     <value>Murgglorg murgl rglplgl</value>
   </data>
@@ -3478,6 +3484,9 @@
   </data>
   <data name="Every grade stacked per folder, with a broken / unplayed cap for the folder count." xml:space="preserve">
     <value>Murgglorg rorgl rglblarggl morg grrgllurg, glgrgl gro morgl / lurgarglmurg blgrl ro mrp grrgllurg glorgmurp.</value>
+  </data>
+  <data name="Every level on {0}, its charts sorted from the easiest to the hardest." xml:space="preserve">
+    <value>Murgglorg grorpmurm ap {0}, argl murgl grogla romurg mrp mrrrgl ro mrp mrglmrgl.</value>
   </data>
   <data name="Every level, every grade" xml:space="preserve">
     <value>Mrglro grorpmurm, mrglro rorgl</value>
@@ -10893,6 +10902,9 @@
   <data name="song length ÷ 2:00" xml:space="preserve">
     <value>mrogl grulm ÷ 2:00</value>
   </data>
+  <data name="Song List and Charts — {0}" xml:space="preserve">
+    <value>Mrgl Grog ro Murgl — {0}</value>
+  </data>
   <data name="Song Name" xml:space="preserve">
     <value>Mrgl Mrg</value>
   </data>
@@ -15338,6 +15350,9 @@
   </data>
   <data name="{0} without" xml:space="preserve">
     <value>{0} bo</value>
+  </data>
+  <data name="{0} {1} charts on {2}, sorted by how hard they are to pass." xml:space="preserve">
+    <value>{0} {1} murgl ap {2}, grogla murm gro mrglmrgl maglgro urg grgl maglplgl.</value>
   </data>
   <data name="{0} {1}% → **{2}%**" xml:space="preserve">
     <value>{0} {1}% → **{2}%**</value>

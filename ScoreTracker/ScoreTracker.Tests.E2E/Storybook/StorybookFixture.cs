@@ -7,6 +7,7 @@ namespace ScoreTracker.Tests.E2E.Storybook;
 
 public sealed class StorybookFixture : IAsyncLifetime
 {
+    private const int OutlastsABusyMachine = 30_000;
     private const string Picture = """<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="gray"/></svg>""";
 
     private readonly ConcurrentDictionary<Engine, Lazy<Task<IBrowser>>> _browsers = new();
@@ -18,6 +19,7 @@ public sealed class StorybookFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
+        Assertions.SetDefaultExpectTimeout(OutlastsABusyMachine);
         _app = StorybookHost.Create();
         await _app.StartAsync();
         Http = new HttpClient { BaseAddress = new Uri(_app.Urls.First()) };

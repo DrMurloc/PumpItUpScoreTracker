@@ -1,0 +1,161 @@
+@namespace ScoreTracker.Components
+@attribute [Says("One thing in a list. Rows are in a ul, which brings its own ground and gives it up inside a Panel.")]
+@attribute [AnswersKey("Tab", "The row, then each of its buttons")]
+@attribute [AnswersKey("Enter", "Opens the row, or presses the button")]
+@inject IStringLocalizer L
+
+@if (Load == Load.First)
+{
+    <li @attributes="More" class="piu-listrow" aria-hidden="true"><span class="lead"><span class="piu-skel" style="width:2.5rem;height:2.5rem;border-radius:50%"></span></span><div class="line"><div class="main"><div class="words"><span class="piu-skel" style="width:8rem;height:.875rem"></span><span class="piu-skel" style="width:11rem;height:.625rem"></span></div></div></div></li>
+}
+else
+{
+    <li @attributes="More" class="piu-listrow" data-press="@Goes.When()" data-picked="@Picked.When()" data-off="@Off.When()" data-tone="@(_sign == null ? null : Tone.Sign())"
+        aria-busy="@(Busy ? "true" : null)" data-lead="@(_tagLeads ? "tag" : Leads ? "" : null)">
+        @if (Leads)
+        {
+            <span class="lead">@Lead@if (_sign is { } sign) {<svg class="piu-icon mark" viewBox="0 0 24 24" role="@(sign.Says == null ? null : "img")" aria-label="@sign.Says" aria-hidden="@(sign.Says == null ? "true" : null)">@IconArt.Of(sign.Picture)</svg>}</span>
+        }
+        <div class="line">
+            <div class="main">
+                <div class="words">
+                    @if (Href != null)
+                    {
+                        <a class="title" href="@Href" aria-current="@(Picked ? "true" : null)">@Title</a>
+                    }
+                    else if (OnClick.HasDelegate)
+                    {
+                        <button type="button" class="title" aria-pressed="@(_picks ? Picked ? "true" : "false" : null)" @onclick="Press">@Title</button>
+                    }
+                    else
+                    {
+                        <span class="title">@Title</span>
+                    }
+                    @if (Note != null || ChildContent != null)
+                    {
+                        <span class="note">@Note@ChildContent</span>
+                    }
+                </div>
+                @if (TagWords != null || End != null)
+                {
+                    <span class="end">@if (TagWords != null) {<Tag Words="@TagWords" Tone="Tone" />}@End</span>
+                }
+            </div>
+            @if (Actions != null)
+            {
+                <div class="acts">@Actions</div>
+            }
+        </div>
+        @if (Picked)
+        {
+            <span class="go">@IconArt.Draw(IconName.Done)</span>
+        }
+        else if (Busy)
+        {
+            <span class="go">@WaitingMark.OnAButton</span>
+        }
+        else if (Goes && !(OnClick.HasDelegate && _picks))
+        {
+            <span class="go">@IconArt.Draw(IconName.Next)</span>
+        }
+        @if (Under != null)
+        {
+            <div class="under">@Under</div>
+        }
+    </li>
+}
+
+@code {
+    private bool _picks;
+    private bool _tagLeads;
+    private (string Picture, string? Says)? _sign;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The name. A long one wraps, it’s never cut")]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    [Says("The muted line under it")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("Makes the whole row a link")]
+    public string? Href { get; set; }
+
+    [Parameter]
+    [Says("A Tag at the end: Creator, Draft, Banned")]
+    public string? TagWords { get; set; }
+
+    [Parameter]
+    [Says("The tone of that Tag. Without one, a sign at the start: a check, a cross, a warning")]
+    public Tone Tone { get; set; }
+
+    [Parameter]
+    [Says("An outline and a check")]
+    public bool Picked { get; set; }
+
+    [Parameter]
+    [Says("Grey: it doesn’t count, or it left")]
+    public bool Off { get; set; }
+
+    [Parameter]
+    [Says("It was pressed and hasn’t answered yet: the waiting mark in the arrow’s place")]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    [Says("`First` draws a grey row")]
+    public Load Load { get; set; }
+
+    [Parameter]
+    [Says("The line under the name, when it’s more than words: a Time")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("A PlayerFace, Monogram, Jacket or Icon, or a Tag. The names of a list start on one line")]
+    public RenderFragment? Lead { get; set; }
+
+    [Parameter]
+    [Says("A Time, a Change, a number or a second Tag")]
+    public RenderFragment? End { get; set; }
+
+    [Parameter]
+    [Says("At most two buttons, or one ConfirmButton. They go under the name before it’s squeezed")]
+    public RenderFragment? Actions { get; set; }
+
+    [Parameter]
+    [Says("A line of its own, for a ProgressBar, a song’s bubbles or an open part")]
+    public RenderFragment? Under { get; set; }
+
+    [Parameter]
+    [Says("In place of an address, inside a dialog or to pick")]
+    public EventCallback OnClick { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool Goes => Href != null || OnClick.HasDelegate;
+
+    private bool Leads => Lead != null || _sign != null;
+
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        _picks = parameters.TryGetValue<bool>(nameof(Picked), out _);
+        return base.SetParametersAsync(parameters);
+    }
+
+    protected override void OnParametersSet()
+    {
+        _tagLeads = InContent.StartsWith<Tag>(Lead);
+        _sign = Lead != null || TagWords != null ? null : Tone switch
+        {
+            Tone.Good => ("check-circle", L["Good"]),
+            Tone.Danger => ("cancel", L["Not good"]),
+            Tone.Caution => ("warning", L["Look at this"]),
+            Tone.Info => ("info", null),
+            _ => null
+        };
+    }
+
+    private Task Press() => Busy ? Task.CompletedTask : OnClick.InvokeAsync();
+}

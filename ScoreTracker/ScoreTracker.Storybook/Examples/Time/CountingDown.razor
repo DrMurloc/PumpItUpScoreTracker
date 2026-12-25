@@ -1,0 +1,15 @@
+<div class="piu-stack" data-gap="32">
+    <ul class="pg-rows pg-count">
+        <li><span><b>March of Murlocs</b><small>@Moments.Season</small></span><Time At="@Moments.SeasonEnds" As="TimeStyle.Left" Ends="Closed" /></li>
+        <li><span><b>Daily Step</b><small>Today’s chart</small></span><Time At="@Moments.NextStep" As="TimeStyle.Left" Ends="Closed" /></li>
+        <li><span><b>Your night</b><small>1:45:00 from the first chart</small></span><Time At="@_nightEnds" As="TimeStyle.Left" Ends="Time’s up" /></li>
+        <li><span><b>Round 2</b><small>Picks close</small></span><Time At="@_picksClose" As="TimeStyle.Left" Ends="Closed" /></li>
+    </ul>
+    <div class="piu-row"><Button Size="Size.Small" OnClick="() => _nightEnds = Moments.In(1d / 6)">Skip your session to its last ten seconds</Button></div>
+</div>
+
+@code {
+    private readonly DateTimeOffset _picksClose = Moments.In(38.2);
+
+    private DateTimeOffset _nightEnds = Moments.In(91);
+}
