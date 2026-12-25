@@ -18,17 +18,15 @@
 }
 
 @code {
-    private const string Root = "https://piuimages.arroweclip.se/commands";
-
     [Parameter] public PhoenixPlate? Plate { get; set; }
 
     [Parameter] public PhoenixLetterGrade? Grade { get; set; }
 
     [Parameter] public int Height { get; set; } = 22;
 
-    private string PlateImage => $"{Root}/Pass_Plate_{Plate!.Value.GetShorthand()}.png";
+    private string PlateImage => GamePictures.PassCommand(Plate!.Value);
 
-    private string GradeImage => $"{Root}/Pass_Grade_{Grade!.Value.GetName()}.png";
+    private string GradeImage => GamePictures.PassCommand(Grade!.Value);
 
     private string Label(string target) => L["Pass {0} ended this stage", target];
 }

@@ -11,7 +11,7 @@
         @foreach (var mix in Primary)
         {
             <ShellMenuItem Href="@SetMixHref(mix)" FullLoad="true">
-                <span class="mix-row-mark"><img class="mix-row-logo" src="@LogoFor(mix)" alt=""/></span>
+                <span class="mix-row-mark"><img class="mix-row-logo" src="@GamePictures.Logo(mix)" alt=""/></span>
                 <span>@mix.GetName()</span>
             </ShellMenuItem>
         }
@@ -69,10 +69,4 @@
 
     private string SetMixHref(MixEnum mix) =>
         $"/Mix/Set?mix={mix}&redirectUrl={HttpUtility.UrlEncode(Model.ReturnUrl)}";
-
-    public static string LogoFor(MixEnum mix) => mix switch
-    {
-        MixEnum.RiseArcade => "/img/mixes/rise.png",
-        _ => $"/img/mixes/{mix.ToString().ToLowerInvariant()}.png"
-    };
 }
