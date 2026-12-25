@@ -36,8 +36,6 @@ public sealed class ChartsExportControllerTests
 
     public ChartsExportControllerTests()
     {
-        _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(MixEnum.Phoenix);
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
         _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()))
             .Callback<IRequest<ChartSearchResultPage>, CancellationToken>((q, _) => _lastQuery = (SearchChartsQuery)q)
@@ -84,6 +82,26 @@ public sealed class ChartsExportControllerTests
         Assert.StartsWith("Song,Level,Mix", csv);
         Assert.Null(_lastQuery!.Page);
         Assert.Equal(19, _lastQuery.LevelMin);
+    }
+
+    [Theory]
+    [InlineData("?Columns=Song", null, MixEnum.Phoenix)]
+    [InlineData("?Columns=Song", "", MixEnum.Phoenix)]
+    [InlineData("?Columns=Song", "Phoenix2", MixEnum.Phoenix2)]
+    [InlineData("?Columns=Song&Mix=prime", "Phoenix2", MixEnum.Prime)]
+    [Trait("Verifies", "EXPORT-006")]
+    public async Task WithoutAMixTheFileIsForTheAccountsMixAndForPhoenixWhenThereIsNone(string query,
+        string? savedMix, MixEnum expected)
+    {
+        _currentUser.SetupGet(c => c.IsLoggedIn).Returns(savedMix != null);
+        _currentUser.SetupGet(c => c.User)
+            .Returns(new User(Guid.NewGuid(), "PlayerOne", true, null, new Uri("https://piu.test/avatar.png"), null));
+        _uiSettings.Setup(u => u.GetSetting(IUiSettingsAccessor.MixSettingKey, It.IsAny<CancellationToken>(), null))
+            .ReturnsAsync(savedMix == "" ? null : savedMix);
+
+        await BuildController(query).Export(CancellationToken.None);
+
+        Assert.Equal(expected, _lastQuery!.Mix);
     }
 
     [Fact]

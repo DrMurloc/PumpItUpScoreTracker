@@ -1,0 +1,63 @@
+@namespace ScoreTracker.Components
+@attribute [Says("The icon and the words say the tone, never the color alone. It leaves when its reason does: only one with RememberAs has an X.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" @key="RememberAs" class="piu-notice" data-tone="@Tone.Sign()" role="@(!Live ? "note" : Tone == Tone.Danger ? "alert" : "status")" data-remember="@RememberAs" hidden="@(RememberAs != null)">
+    <svg class="piu-icon" viewBox="0 0 24 24" aria-hidden="true">@IconArt.Of(Picture)</svg>
+    <div class="text">
+        @if (Title != null)
+        {
+            <b>@Title</b>
+        }
+        @if (ChildContent != null)
+        {
+            <p>@ChildContent</p>
+        }
+        @if (Actions != null)
+        {
+            <div class="piu-actions">@Actions</div>
+        }
+    </div>
+    @if (RememberAs != null)
+    {
+        <IconButton Icon="IconName.Close" Size="Size.Small" Label="@L["Hide this"]" data-remove data-local />
+    }
+</div>
+
+@code {
+    [Parameter]
+    [Says("Plain, Info, Good, Caution or Danger. Danger is for what is wrong now, Caution for what can still go right.")]
+    public Tone Tone { get; set; } = Tone.Info;
+
+    [Parameter]
+    [Says("What is the matter, in one line. Without it the text is one line of its own.")]
+    public string? Title { get; set; }
+
+    [Parameter]
+    [Says("A settings key. Adds the X, and once closed it stays closed on all of your devices. It isn’t drawn until the setting is read, so a closed one never flashes.")]
+    public string? RememberAs { get; set; }
+
+    [Parameter]
+    [Says("Read aloud when it appears. For one that comes while the page is open.")]
+    public bool Live { get; set; }
+
+    [Parameter]
+    [Says("The text: what it means for you. One or two sentences.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("One or two small buttons, the likely one first.")]
+    public RenderFragment? Actions { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string Picture => Tone switch
+    {
+        Tone.Good => "check-circle",
+        Tone.Caution => "warning",
+        Tone.Danger => "error",
+        Tone.Info => "info",
+        _ => "info-outline"
+    };
+}

@@ -208,7 +208,8 @@ alone. What a token reaches is stated by APIAUTH-001.
 ### Requirement: ACCOUNT-014 Where a remembered choice is kept
 A choice the site remembers for a viewer - a density, a tab, a filter, the mix, a language, a Site Theme, the Hardmode
 switch - MUST be kept as the table says, and a choice made in a browser while signed out MUST NOT be carried onto
-the account on sign-in. A saved choice MUST answer from the next page load, on any device the player is signed in on.
+the account on sign-in. A saved choice MUST answer from the next page load, on any device the player is signed in on,
+and choices saved at the same moment MUST all be kept, on an account that had none saved included.
 Four are kept differently as well, as their own specs say: the mix, which the browser also remembers (see
 CURMIX-003), the language, which the browser remembers for a visitor who is not signed in (see LANG-005), the
 step chart's choices, which only the browser keeps (see STEPS-010), and the Chart Randomizer's density and remembered
@@ -218,6 +219,12 @@ settings, which it keeps only for a signed-in player (see RAND-005, RAND-007).
 |---|---|
 | signed in | on their account, for every device they sign in on, its name read in any letter case |
 | not signed in | in this browser only |
+
+#### Scenario: two choices at once on a new account
+- **GIVEN** a new account with no choice saved yet
+- **WHEN** its player presses Phoenix on `/Setup` while the page is still saving a choice of its own
+- **THEN** both choices are saved on the account
+- **AND** the page goes on working
 
 #### Scenario: a choice made before signing in
 - **GIVEN** a visitor who is not signed in picks the Compact density on `/Charts`, and their account has no density saved

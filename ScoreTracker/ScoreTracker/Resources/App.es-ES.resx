@@ -3373,6 +3373,9 @@
   <data name="Easiest to score first, from your Score tier list" xml:space="preserve">
     <value>Del más fácil de puntuar: según tu tier list de Score</value>
   </data>
+  <data name="Easiest: {0}, {1}, {2}. Hardest: {3}, {4}, {5}." xml:space="preserve">
+    <value>Los más fáciles: {0}, {1}, {2}. Los más difíciles: {3}, {4}, {5}.</value>
+  </data>
   <data name="Easy" xml:space="preserve">
     <value>Fácil</value>
   </data>
@@ -3516,6 +3519,9 @@
   </data>
   <data name="Every grade stacked per folder, with a broken / unplayed cap for the folder count." xml:space="preserve">
     <value>Cada nota apilada por carpeta, con un segmento roto / sin jugar para el total de la carpeta.</value>
+  </data>
+  <data name="Every level on {0}, its charts sorted from the easiest to the hardest." xml:space="preserve">
+    <value>Todos los niveles de {0}, con sus charts ordenados del más fácil al más difícil.</value>
   </data>
   <data name="Every level, every grade" xml:space="preserve">
     <value>Cada nivel, cada grado</value>
@@ -15479,7 +15485,7 @@
     <value>{0} pass</value>
   </data>
   <data name="{0} pass in this folder" xml:space="preserve">
-    <value>{0} paso en este folder</value>
+    <value>{0} pass en este folder</value>
   </data>
   <data name="{0} Pass Pusher" xml:space="preserve">
     <value>{0} de pass y punto</value>
@@ -15840,6 +15846,9 @@
   </data>
   <data name="{0} would finish the set." xml:space="preserve">
     <value>Para completar la colección: {0}.</value>
+  </data>
+  <data name="{0} {1} charts on {2}, sorted by how hard they are to pass." xml:space="preserve">
+    <value>{0} charts {1} en {2}, ordenados según lo difícil que es pasarlos.</value>
   </data>
   <data name="{0} {1}% → **{2}%**" xml:space="preserve">
     <value>{0} {1}% → **{2}%**</value>

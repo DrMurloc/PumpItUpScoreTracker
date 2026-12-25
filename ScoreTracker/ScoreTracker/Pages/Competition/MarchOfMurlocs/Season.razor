@@ -209,6 +209,7 @@ else
         _mix = selected is MixEnum.Phoenix or MixEnum.Phoenix2 ? selected : MixEnum.Phoenix;
         _page = await Mediator.Send(new GetMoMSeasonPageQuery(_mix, SeasonId, _viewerId));
         if (_page == null) return;
+        if (_page.Boards.Count > 0) _mix = _page.Boards[0].Mix;
         _board = PickBoard(_page.Boards);
         var span = (_page.Season.EndsAt - _page.Season.StartsAt).TotalSeconds;
         _progressPercent = span <= 0

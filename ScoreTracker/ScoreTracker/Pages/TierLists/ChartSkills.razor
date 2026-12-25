@@ -1,7 +1,4 @@
-﻿@page "/TierLists"
-@page "/TierLists/{ChartTypeRoute}/{LevelRoute:int}"
-@rendermode RenderModes.Interactive
-@using MediatR
+﻿@using MediatR
 @using ScoreTracker.Web.Enums
 @using ScoreTracker.Catalog.Contracts
 @using ScoreTracker.Catalog.Contracts.Queries
@@ -31,12 +28,10 @@
 @using ScoreTracker.Application.Queries
 @using System.Text.Json
 @implements IDisposable
-<PageTitle>@L["PIU Tier List"]</PageTitle>
-<HeadContent>
-    <meta name="description" content="PIU Charts organized by difficulty with optional personalization based on individual skill."/>
-    <meta property="og:title" content="PIU Tier List">
-    <meta property="og:description" content="PIU Charts organized by difficulty with optional personalization based on individual skill." >
-</HeadContent>
+@if (_title != null)
+{
+    <PageTitle>@_title</PageTitle>
+}
 @if (_currentMix.UsesLegacyScoring() && !_hasCommunityData)
 {
     <div class="tier-list-cta">
@@ -46,7 +41,7 @@
 }
 else
 {
-    <div class="tier-page">
+    <div class="tier-page" data-island-ready="@_opened">
     <div class="tier-toolbar">
         <div class="tier-toolbar-row">
             <FolderPicker Category="_folder" Mix="_currentMix" Level="_level" Disabled="_isLoading"
@@ -1014,6 +1009,8 @@ else
     private const string DensitySettingKey = "Density__TierLists";
     private UiDensity _density = UiDensity.Comfortable;
     private bool _isLoading = true;
+    private bool _opened;
+    private string? _title;
     private bool _showAge = false;
     private bool _filtersOpen = false;
     private bool _titlesCollapsed = true;
@@ -1853,6 +1850,9 @@ else
         _charts = _allCharts.Values
             .Where(c => c.Level == _level && c.Type.Category() == _folder)
             .ToDictionary(c => c.Id);
+        _title = IsLegacy || _charts.Count == 0
+            ? L["PIU Tier List"]
+            : $"{TierListText.Title(TierListText.Heading(L, _folder, _level, _currentMix), _currentMix)} | {L["PIU Scores"]}";
         _folderScores = _scores.Where(kv => _charts.ContainsKey(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value);
         _lacksRiseLink = CurrentUser.IsLoggedIn && _offersRiseChannel &&
                          !RiseLink.IsLinked(_riseLinkChoice, _scores.Values, _allCharts);
@@ -1905,6 +1905,7 @@ else
             ComputeFolderFilterRanges(_finalEntries.Select(e => _charts[e.ChartId]).ToArray());
             RegroupEntries();
             _isLoading = false;
+            _opened = true;
             StateHasChanged();
             return;
         }
@@ -1940,6 +1941,7 @@ else
 
         RegroupEntries();
         _isLoading = false;
+        _opened = true;
         StateHasChanged();
 
         if (!CurrentUser.IsLoggedIn)
@@ -1996,17 +1998,6 @@ else
 
     private const string NeutralSectionColor = "var(--mud-palette-text-secondary)";
 
-    private static readonly IDictionary<TierListCategory, string> _tierNames = new Dictionary<TierListCategory, string>()
-    {
-        { TierListCategory.Overrated, "1+ Level Easier" },
-        { TierListCategory.VeryEasy, "Very Easy" },
-        { TierListCategory.Easy, "Easy" },
-        { TierListCategory.Medium, "Medium" },
-        { TierListCategory.Hard, "Hard" },
-        { TierListCategory.VeryHard, "Very Hard" },
-        { TierListCategory.Underrated, "1+ Level Harder" },
-        { TierListCategory.Unrecorded, "Not Rated" }
-    };
     private static readonly IDictionary<TierListCategory, string> _scoreNames = new Dictionary<TierListCategory, string>()
     {
         { TierListCategory.Overrated, "Amazing" },
@@ -2083,7 +2074,7 @@ else
     private string TierName(TierListCategory category) =>
         _tierListType == "Chabala" && category == TierListCategory.Unrecorded ? "Subjective" :
         _tierListType == "PUMBILITY" ? PumbilityTierNames.NameOf(category) :
-        _tierNames[category];
+        TierListSections.NameOf(category);
 
     private string? TierCardLabel(SongTierListEntry entry)
     {
@@ -2100,21 +2091,12 @@ else
             ? MixThemes.PumbilityHex(_currentMix, category)
             : MixThemes.DifficultyHex(category);
 
-    private IEnumerable<SongTierListEntry> LensOrdered(IEnumerable<SongTierListEntry> entries)
-    {
-        return entries
-            .OrderBy(e => e.Category == TierListCategory.Unrecorded ? int.MaxValue : (int)e.Category)
-            .ThenBy(e => _scoringLevels.TryGetValue(e.ChartId, out var sl) ? sl : 0)
-            .ThenBy(e => e.Order);
-    }
+    private IEnumerable<SongTierListEntry> LensOrdered(IEnumerable<SongTierListEntry> entries) =>
+        TierListSections.InOrder(entries, _scoringLevels);
 
     private IReadOnlyList<TierGroup> GroupByTier()
     {
-        var groups = LensOrdered(_finalEntries)
-            .GroupBy(e => e.Category);
-        var ordered = groups
-            .OrderBy(g => g.Key == TierListCategory.Unrecorded ? int.MaxValue : (int)g.Key);
-        return ordered
+        return TierListSections.ByTier(_finalEntries, _scoringLevels)
             .Select(g =>
             {
                 var name = TierName(g.Key);
@@ -2299,6 +2281,7 @@ else
         _currentMix = await UiSettings.GetSelectedMix();
         if (IsLegacy)
         {
+            _title = L["PIU Tier List"];
             _tierListType = "Community";
             var legacyChartsTask = Mediator.Send(new GetChartsQuery(_currentMix));
             var communityTask = Mediator.Send(new GetCommunityTierListQuery(_currentMix));

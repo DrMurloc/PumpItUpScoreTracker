@@ -97,7 +97,8 @@
 .piu-sectionhead[data-size=large] .piu-h2{font-size:var(--type-head)}
 .piu-sectionhead{container:sectionhead/inline-size;display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1rem;width:100%;min-width:0}
 .piu-sectionhead>.titles{flex:1 1 auto;display:grid;gap:.25rem;min-width:0;max-width:100%}
-.piu-sectionhead[data-numbered]>.titles{grid-template-columns:auto minmax(0,1fr);column-gap:.5rem;align-items:baseline}
+.piu-sectionhead[data-numbered]>.titles{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.5rem}
+.piu-sectionhead[data-numbered]:not(:has(>.end>.piu-link))>.titles>.line{flex:1 1 0}
 .piu-sectionhead .no{font:500 var(--type-title)/1.15 var(--font-display);font-variant-numeric:tabular-nums;color:var(--mix-ink-muted)}
 .piu-sectionhead .line{flex:1 1 auto;min-width:0;text-wrap:balance;overflow-wrap:anywhere}
 .piu-sectionhead .line>:is(.piu-h2,.piu-eyebrow){display:inline}

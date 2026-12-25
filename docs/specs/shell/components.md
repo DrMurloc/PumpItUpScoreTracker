@@ -113,3 +113,22 @@ somewhere MUST be a real link, so it works before the live connection is up and 
 - **GIVEN** a menu with Edit, Copy and Delete, closed, and its button has the focus
 - **WHEN** someone presses Down and then D
 - **THEN** the menu is open and Delete has the focus
+
+### Requirement: LIB-009 A moment is written the reader's way
+A date or a time MUST be written in the reader's language and time zone. One that says how long ago something was MUST
+say so in minutes, hours or days for a week and be a date after that, with the year when it isn't this year.
+
+#### Scenario: two readers of one moment
+- **GIVEN** a comment was written at 23:30 UTC on 20 October
+- **WHEN** a reader in Seoul and one in San Francisco look at its date in December
+- **THEN** the first reads 21 October and the second 20 October, each in their own language
+
+### Requirement: LIB-010 Nothing there and nothing loaded are two different things
+A list with nothing in it MUST say why it is empty. One that couldn't be loaded MUST say that instead, with a way to try
+again, and MUST NOT look empty.
+
+#### Scenario: the scores don't load
+- **GIVEN** PlayerOne has 1,204 scores
+- **WHEN** a list of them fails to load
+- **THEN** it says that it couldn't load them and offers Try again
+- **AND** it doesn't say that there are none

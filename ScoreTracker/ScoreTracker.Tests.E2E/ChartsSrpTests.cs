@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
 
@@ -23,7 +24,7 @@ public sealed class ChartsSrpTests : IAsyncLifetime
         await _fixture.Seed.SeedPhoenixChartAsync("Wire Shock", 20, "Double");
         await _fixture.Seed.SeedPhoenixChartAsync("Stub Groove", 20, "Double");
         await _fixture.Seed.SeedPhoenixChartAsync("Solo Circuit", 18, "Single");
-        _browser = await _fixture.NewBrowserContextAsync();
+        _browser = await _fixture.NewBrowserContextAsync(MixEnum.Phoenix);
         _page = await _browser.NewPageAsync();
     }
 

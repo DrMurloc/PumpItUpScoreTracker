@@ -1,0 +1,70 @@
+@namespace ScoreTracker.Components
+
+<div @attributes="More" class="piu-sectionhead" data-numbered="@((Number != null).When())" data-long="@((Length > Fits).When())">
+    <div class="titles">
+        @if (Number != null)
+        {
+            <span class="no">@Number</span>
+        }
+        <div class="line">@Heading@if (Count is { } count) {<span class="n">@count.ToString("N0")</span>}@if (Help != null) {<HelpTip Label="@Title" Text="Help" />}@ChildContent</div>
+        @if (Note != null)
+        {
+            <p class="note">@Note</p>
+        }
+    </div>
+    @if (Actions != null)
+    {
+        <div class="end">@Actions</div>
+    }
+</div>
+
+@code {
+    private const int Fits = 24;
+    private const int AsWideAsAMark = 3;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The words.")]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    [Says("`3` inside something that has an h2 of its own. The size stays the same.")]
+    public int HeadingLevel { get; set; } = 2;
+
+    [Parameter]
+    [Says("A quiet number after the title. `0` is drawn too.")]
+    public int? Count { get; set; }
+
+    [Parameter]
+    [Says("One line that says the answer.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("A ? after the title that opens a `HelpTip`.")]
+    public HelpText? Help { get; set; }
+
+    [Parameter]
+    [Says("Stands before the title, for the parts of something to read.")]
+    public string? Number { get; set; }
+
+    [Parameter]
+    [Says("Beside the title: a Tag.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("One `TextLink`, or icon buttons. Filters go in a `ListBar` under it.")]
+    public RenderFragment? Actions { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private double Length => Letters.In(Title) + (Count == null ? 0 : AsWideAsAMark) + (Help == null ? 0 : AsWideAsAMark);
+
+    private RenderFragment Heading => builder =>
+    {
+        builder.OpenElement(0, $"h{HeadingLevel}");
+        builder.AddAttribute(1, "class", "piu-h2");
+        builder.AddContent(2, Title);
+        builder.CloseElement();
+    };
+}

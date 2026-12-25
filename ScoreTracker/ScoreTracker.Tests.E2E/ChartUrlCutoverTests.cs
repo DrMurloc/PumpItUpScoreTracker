@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
 
 namespace ScoreTracker.Tests.E2E;
@@ -46,6 +47,25 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
         Assert.Contains("<h1 class=\"chart-hero-title\">Conflict S20</h1>", body);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CURMIX-005")]
+    [Trait("Verifies", "CPAGE-006")]
+    public async Task AFirstVisitReadsPhoenix2sLevelAtTheAddressTheChartKeeps()
+    {
+        await _fixture.Seed.SeedChartOnAnotherMixAsync(_chartId, MixEnum.Phoenix2, 21);
+
+        var firstVisit = await _client.GetStringAsync(Canonical);
+        Assert.Contains("<title>Conflict S21 | PIU Scores</title>", firstVisit);
+        Assert.Contains($"href=\"https://piuscores.arroweclip.se{Canonical}\"", firstVisit);
+        Assert.Contains("mix-dot\"></i>Phoenix 2", firstVisit);
+
+        await _client.GetAsync("/Mix/Set?mix=Phoenix&redirectUrl=/Welcome");
+        var pickedPhoenix = await _client.GetStringAsync(Canonical);
+        Assert.Contains("<title>Conflict S20 | PIU Scores</title>", pickedPhoenix);
+        Assert.Contains("mix-dot\"></i>Phoenix", pickedPhoenix);
+        Assert.DoesNotContain("mix-dot\"></i>Phoenix 2", pickedPhoenix);
     }
 
     [Fact]

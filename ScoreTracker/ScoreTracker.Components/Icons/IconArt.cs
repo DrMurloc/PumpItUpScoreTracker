@@ -123,7 +123,9 @@ internal static class IconArt
             [IconName.Merge] = ("merge-type", "merge-type")
         };
 
-    public static MarkupString Of(IconName name, bool on = false) => new(Drawings[on ? Pictures[name].On : Pictures[name].Off]);
+    public static MarkupString Of(IconName name, bool on = false) => Of(on ? Pictures[name].On : Pictures[name].Off);
+
+    public static MarkupString Of(string picture) => new(Drawings[picture]);
 
     public static MarkupString Draw(IconName name, bool on = false, string mark = "") =>
         new($"<svg class=\"piu-icon\" {mark} viewBox=\"0 0 24 24\" aria-hidden=\"true\">{Of(name, on)}</svg>");

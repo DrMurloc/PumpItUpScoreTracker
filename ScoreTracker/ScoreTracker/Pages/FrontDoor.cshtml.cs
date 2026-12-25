@@ -15,12 +15,14 @@ using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Web.Configuration;
 using ScoreTracker.Web.Services;
+using ScoreTracker.Web.Services.Contracts;
 using ScoreTracker.WeeklyChallenge.Contracts.Queries;
 
 namespace ScoreTracker.Web.Pages;
 
 public sealed class FrontDoorModel : PageModel
 {
+    public const MixEnum ShowcaseMix = IUiSettingsAccessor.DefaultMix;
     public const int ShowcaseLevel = 21;
 
     private const string ShowcaseCacheKey = "FrontDoor_Showcase";
@@ -99,14 +101,14 @@ public sealed class FrontDoorModel : PageModel
 
     private async Task<ShowcaseData> ComposeShowcase(CancellationToken cancellationToken)
     {
-        var charts = (await _mediator.Send(new GetChartsQuery(MixEnum.Phoenix), cancellationToken))
+        var charts = (await _mediator.Send(new GetChartsQuery(ShowcaseMix), cancellationToken))
             .ToDictionary(c => c.Id);
 
-        var passEntries = await _mediator.Send(new GetTierListQuery("Pass"), cancellationToken);
-        var folder = passEntries
-            .Where(e => charts.TryGetValue(e.ChartId, out var c) &&
-                        c.Type == ChartType.Single && (int)c.Level == ShowcaseLevel)
-            .ToArray();
+        var ranked = await _mediator.Send(
+            new GetBlendedTierListQuery(ChartType.Single, ShowcaseLevel, "Pass", Mix: ShowcaseMix),
+            cancellationToken);
+        var scoringLevels = await _mediator.Send(new GetChartScoringLevelsQuery(ShowcaseMix), cancellationToken);
+        var folder = ranked.Entries.Where(e => charts.ContainsKey(e.ChartId)).ToArray();
         var bands = new[]
             {
                 TierListCategory.Easy, TierListCategory.Medium,
@@ -115,7 +117,8 @@ public sealed class FrontDoorModel : PageModel
             .Select(category =>
             {
                 var inBand = folder.Where(e => e.Category == category)
-                    .OrderBy(e => e.Order)
+                    .OrderBy(e => scoringLevels.TryGetValue(e.ChartId, out var level) ? level : 0)
+                    .ThenBy(e => e.Order)
                     .Select(e => charts[e.ChartId])
                     .ToArray();
                 return new FrontDoorTierBand(category, inBand.Take(2).ToArray(),
@@ -124,10 +127,10 @@ public sealed class FrontDoorModel : PageModel
             .Where(b => b.Charts.Count > 0)
             .ToArray();
 
-        var weeklyCharts = (await _mediator.Send(new GetWeeklyChartsQuery(), cancellationToken))
+        var weeklyCharts = (await _mediator.Send(new GetWeeklyChartsQuery(ShowcaseMix), cancellationToken))
             .Where(w => charts.ContainsKey(w.ChartId))
             .ToArray();
-        var leaders = (await _mediator.Send(new GetWeeklyChartEntriesQuery(), cancellationToken))
+        var leaders = (await _mediator.Send(new GetWeeklyChartEntriesQuery(Mix: ShowcaseMix), cancellationToken))
             .Where(e => !e.IsBroken)
             .GroupBy(e => e.ChartId)
             .ToDictionary(g => g.Key, g => g.Max(e => (int)e.Score));

@@ -1,0 +1,61 @@
+<style>
+.pg-center{display:grid;align-content:center;min-height:178px}
+.pg-head>div>.duo-stage{min-height:8.5rem}
+.pg-long{display:grid;gap:1.75rem}
+.pg-long>*+*{border-top:1px solid var(--line);padding-top:1.75rem}
+.pg-wait{display:grid;gap:1.25rem}
+</style>
+
+<Play />
+
+<Section Title="Three sizes">
+    <Example Of="typeof(Examples.PageHead.SmallOne)" Title="Small, for lists and admin pages. The crumbs are the way back." />
+    <Example Of="typeof(Examples.PageHead.MediumOne)" Title="Medium, for every other page." />
+</Section>
+
+<Section Title="Before the name is here">
+    <p>A grey line as tall as the name keeps its place. Until it comes, the browser’s tab says PIU Scores.</p>
+    <Example Of="typeof(Examples.PageHead.NotHereYet)" Live="true" />
+</Section>
+
+<Section Title="Tight places">
+    <p>A long name takes a second line, and buttons with words make room for it.</p>
+    <Example Of="typeof(Examples.PageHead.TightPlaces)" NoCode="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo Class="pg-head">
+        <Do Title="A line that tells you something" Note="What’s here, how many, until when."><PageHead Title="Weekly Charts" Note="36 charts, until Monday" /></Do>
+        <Dont Title="Not a line about the page" Note="People can see what it is."><PageHead Title="Weekly Charts" Note="Welcome! On this page you can view and record scores for the weekly charts." /></Dont>
+    </Duo>
+    <Duo>
+        <Do Title="Crumbs stop before this page" Note="The name is right under them."><PageHead Size="Size.Small" Crumbs="@Way("Communities", "Bay Area Pump")" Title="Members" /></Do>
+        <Dont Title="Not this page again" Note="The way back can’t lead right here."><PageHead Size="Size.Small" Crumbs="@Way("Home", "Communities", "Bay Area Pump", "Members")" Title="Members" /></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly Crumb HowItWorks = new("How it works", "#");
+
+    internal static readonly Playground Playground = new(typeof(PageHead),
+        new("Title") { Start = "PUMBILITY" }, new("Eyebrow") { Start = "Phoenix 2" }, new("Note") { Start = "The sum of your 50 best-rated charts." },
+        new("Size", "small", "medium", "large") { Start = "medium" }, new("Actions", "none", "icon", "button", "both"),
+        new("BigNumber") { Label = "Big number", Start = "true" }, new("Crumbs") { Start = "false" })
+    {
+        Wide = true,
+        Sets = turned =>
+        [
+            ("EyebrowLink", new Named("@_howItWorks", HowItWorks)), ("Crumbs", turned.Is("Crumbs") ? new Named("@_way", Way("Rankings")) : null),
+            ("BigNumber", turned.Is("BigNumber") ? typeof(Examples.PageHead.ItsNumber) : null),
+            ("Actions", turned["Actions"] switch
+            {
+                "icon" => typeof(Examples.PageHead.Share), "button" => typeof(Examples.PageHead.Import), "both" => typeof(Examples.PageHead.ImportAndShare), _ => null
+            })
+        ],
+        Around = (head, _) => @<div class="pg-center">@head</div>
+    };
+
+    internal static readonly RenderFragment Picture = @<PageHead Eyebrow="Phoenix 2" Title="PUMBILITY" EyebrowLink="HowItWorks" Note="The sum of your 50 best-rated charts."><BigNumber><HeroNumber Label="PUMBILITY" Value="17,737.55" Size="Size.Large" Ink="HeroInk.Gold" /></BigNumber></PageHead>;
+
+    private static IReadOnlyList<Crumb> Way(params string[] steps) => steps.Select(step => new Crumb(step, "#")).ToArray();
+}

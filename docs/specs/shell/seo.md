@@ -48,12 +48,12 @@ own is built from cannot be read, the page MUST fail as PAGE-013 describes rathe
 A title, description or preview tag a page sets for itself once its live connection is up MUST NOT be part of its
 first response, so a reader that runs no scripts MUST see only the head of SEO-001.
 
-#### Scenario: the tier list's own title
-- **GIVEN** `/TierLists` sets its own title, "PIU Tier List", and a description once its live connection is up
+#### Scenario: a page that names itself later
+- **GIVEN** `/Titles` sets its own title, "Titles", once its live connection is up
 - **AND** a crawler's request is answered in English
-- **WHEN** the crawler requests `/TierLists`
+- **WHEN** the crawler requests `/Titles`
 - **THEN** the document title is "PIU Scores"
-- **AND** neither the page's own title nor its description is in the response
+- **AND** "Titles" is not a title anywhere in the head
 
 ### Requirement: SEO-003 A head of its own names its canonical address, and its preview image where it has one
 Every head of its own MUST carry its canonical address (see SEO-004) as both `<link rel="canonical">` and `og:url`, a
@@ -83,6 +83,7 @@ MUST fall back to the bare head of SEO-001 in the cases of the second table.
 | Route | Title and description | Preview image | Canonical address |
 |---|---|---|---|
 | `/Charts/{mix}/{song}/{difficulty}` | SEO-005, SEO-006 | the song's jacket | the chart's canonical address (see CPAGE-001) |
+| `/TierLists`, `/TierLists/{folder}/{level}` | SEO-017 | none | `/TierLists`, `/TierLists/{Single\|Double\|CoOp}/{level}` |
 | `/MixChanges`, `/MixChanges/{from}/{to}` | SEO-007 | none | `/MixChanges/{from}/{to}` |
 | `/PumbilityCalculator`, `/PumbilityCalculator/{mix}` | SEO-008 | none | `/PumbilityCalculator/{mix}` |
 | `/PhoenixCalculator`, `/PhoenixCalculator/{mix}` | SEO-008 | none | `/PhoenixCalculator/{mix}` |
@@ -93,6 +94,7 @@ MUST fall back to the bare head of SEO-001 in the cases of the second table.
 | Route | Falls back to the bare head when |
 |---|---|
 | a chart page | the path has other than three segments after `/Charts`, or the three name no chart on the mix they name |
+| either tier list route | the first response carries no list for a visitor who is not signed in (see TIERS-028) |
 | Mix Changes | the path has one segment, or more than two, after `/MixChanges`; a slug names no mix; or both slugs name the same mix |
 | either calculator | the path has more than one segment after the calculator's route, or the slug names no mix the calculator serves |
 | a March of Murlocs season | what follows `/MarchOfMurlocs/` is not an id, or is an id no season has; or there is no season for the bare route to show |
@@ -202,9 +204,9 @@ the head of the visitor's mix in view when it is one of the two, and Phoenix 2's
 A March of Murlocs season head MUST be titled "March of Murlocs · {season}", its "March of Murlocs · " the same in
 every language, for the season the bare `/MarchOfMurlocs` shows and for the season the id names otherwise, and
 described "The quarterly Pump It Up stamina ladder: 1 hour 45 minutes to bank as many points as you can. {n} sessions
-on the {season} boards." in the page's language, {n} counting the season's published sessions on the mix in view's
-boards, on Phoenix's when the mix in view runs no March of Murlocs (see MOM-001). Its canonical address MUST be
-`/MarchOfMurlocs` while the season is live, even when the id names it, and `/MarchOfMurlocs/{season id}` otherwise.
+on the {season} boards." in the page's language, {n} counting the season's published sessions on the boards of the mix
+the season page shows (see MOM-001). Its canonical address MUST be `/MarchOfMurlocs` while the season is live, even
+when the id names it, and `/MarchOfMurlocs/{season id}` otherwise.
 `/MarchOfMurlocs/Rules` MUST be titled "March of Murlocs · How March of Murlocs works" and described "One session of 1
 hour 45 minutes. Play as many charts as you can and bank points for how hard each one is and how well you played it.
 The board ranks sessions, so every attempt is its own shot.", its "How March of Murlocs works" and its description in
@@ -218,6 +220,11 @@ MOM-014).
 - **THEN** the title is "March of Murlocs · Winter 2099"
 - **AND** the description ends "12 sessions on the Winter 2099 boards."
 - **AND** the canonical address is `https://example.com/MarchOfMurlocs`
+
+#### Scenario: an ended season that only Phoenix played
+- **GIVEN** Winter 2025 has ended with 16 published sessions, all on Phoenix boards, and has no Phoenix 2 board
+- **WHEN** a search engine, which has never picked a mix, requests `/MarchOfMurlocs/{Winter 2025's id}`
+- **THEN** the description ends "16 sessions on the Winter 2025 boards."
 
 ### Requirement: SEO-010 Structured data describes what each page is
 The head MUST carry structured data for search engines on the routes below, each as one graph in the standard
@@ -293,7 +300,7 @@ CATALOG-001).
 | 4 | `/WeeklyCharts` |
 | 5 | `/MarchOfMurlocs` and `/MarchOfMurlocs/Rules` |
 | 6 | `/MarchOfMurlocs/{season id}` for every season that is not live and has a board on Phoenix, the latest to start first |
-| 7 | `/TierLists/Single/{level}` for each of Phoenix's Singles folders, lowest level first, then `/TierLists/Double/{level}` for each of its Doubles folders |
+| 7 | `/TierLists/Single/{level}` for each of Phoenix 2's Singles folders, lowest level first, then `/TierLists/Double/{level}` for each of its Doubles folders |
 | 8 | `/MixChanges/{from}/{to}` for each mix and the one after it on the timeline, oldest pair first, then `/MixChanges/phoenix/phoenix-2` |
 | 9 | `/ChartRandomizer` |
 | 10 | `/PhoenixCalculator/phoenix-2`, `/PhoenixCalculator/phoenix` |
@@ -339,3 +346,20 @@ letter case shown, and point crawlers at `sitemap.xml` on the site's public addr
 - **WHEN** a crawler requests `robots.txt`
 - **THEN** it reads `Sitemap: https://example.com/sitemap.xml`
 - **AND** `Disallow: /Mix/Set`
+
+### Requirement: SEO-017 A tier list's head names its folder and its ends
+A tier list's head MUST be titled and described as the table says, in the page's language, for the mix in view, the
+folder written as CATALOG-009 says and its charts read in the order of TIERS-028. A folder with fewer than six rated
+charts MUST carry the description's first sentence alone. A signed-in player's page MUST carry the same head.
+
+| Route | Title | Description |
+|---|---|---|
+| `/TierLists` | "Tier Lists — {mix}" | "Every level on {mix}, its charts sorted from the easiest to the hardest." |
+| `/TierLists/{folder}/{level}` | "{folder} Tier List — {mix}" | "{n} {folder} charts on {mix}, sorted by how hard they are to pass. Easiest: {a}, {b}, {c}. Hardest: {x}, {y}, {z}." - the songs of the first three rated charts, and of the last three, the hardest first |
+
+#### Scenario: a folder's head
+- **GIVEN** Phoenix 2's Singles 20 folder holds 210 charts, and a crawler's request is answered in English
+- **WHEN** the crawler requests `/tierlists/single/20?TierListType=PG`
+- **THEN** the document title is "S20 Tier List — Phoenix 2 | PIU Scores"
+- **AND** the description opens "210 S20 charts on Phoenix 2, sorted by how hard they are to pass. Easiest: "
+- **AND** the canonical address is `https://example.com/TierLists/Single/20`

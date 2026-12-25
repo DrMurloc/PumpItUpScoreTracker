@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Globalization;
 using System.Reflection;
 using Microsoft.AspNetCore.Components;
@@ -18,18 +19,23 @@ public sealed class Settings
         Parameters = parameters;
     }
 
-    private Settings(Type component)
+    private Settings(Type type)
     {
-        Name = Heading = component.Name;
-        IsTag = true;
-        Says = component.GetCustomAttribute<SaysAttribute>()?.Words;
-        Keys = component.GetCustomAttributes<AnswersKeyAttribute>().ToArray();
-        Variables = component.GetCustomAttributes<ReadsVariableAttribute>().ToArray();
+        Name = Heading = type.Name;
+        IsTag = IsComponent(type);
+        Says = type.GetCustomAttribute<SaysAttribute>()?.Words;
+        if (!IsTag)
+        {
+            Parameters = OfRecord(type).ToArray();
+            return;
+        }
 
-        var untouched = Activator.CreateInstance(component);
-        var all = PropertiesOf(component)
-            .Select(p => (p.PropertyType, Setting: new Setting(p.Name, TypeName(p), Default(p, untouched),
-                p.GetCustomAttribute<SaysAttribute>()?.Words)))
+        Keys = type.GetCustomAttributes<AnswersKeyAttribute>().ToArray();
+        Variables = type.GetCustomAttributes<ReadsVariableAttribute>().ToArray();
+
+        var untouched = Activator.CreateInstance(type);
+        var all = PropertiesOf(type)
+            .Select(p => (p.PropertyType, Setting: new Setting(p.Name, TypeName(p), Default(p, untouched), WordsOf(p))))
             .ToArray();
         Content = all.Where(p => IsContent(p.PropertyType)).Select(p => p.Setting).ToArray();
         Events = all.Where(p => IsEvent(p.PropertyType)).Select(p => p.Setting).ToArray();
@@ -54,15 +60,44 @@ public sealed class Settings
 
     public IReadOnlyList<ReadsVariableAttribute> Variables { get; init; } = [];
 
-    public static Settings Of(Type component)
+    public static Settings Of(Type type)
     {
-        return new Settings(component);
+        return new Settings(type);
     }
 
     public static IReadOnlyList<PropertyInfo> PropertiesOf(Type component)
     {
         return component.GetProperties().Where(p => p.GetCustomAttribute<ParameterAttribute>() is { CaptureUnmatchedValues: false })
             .OrderBy(p => p.MetadataToken).ToArray();
+    }
+
+    public static bool IsComponent(Type type)
+    {
+        return typeof(IComponent).IsAssignableFrom(type);
+    }
+
+    private static IEnumerable<Setting> OfRecord(Type record)
+    {
+        var ways = record.GetConstructors();
+        var untouched = ways[0].Invoke(ways[0].GetParameters().Select(Unset).ToArray());
+        foreach (var property in record.GetProperties().OrderBy(p => p.MetadataToken))
+        {
+            var given = ways.SelectMany(way => way.GetParameters()).Where(p => p.Name!.Equals(property.Name, StringComparison.OrdinalIgnoreCase)).ToArray();
+            yield return new Setting(property.Name, given.Length == 0 ? TypeName(property) : TypeName(given),
+                given.Length > 0 && !given.Any(p => p.HasDefaultValue) ? "required" : Default(property, untouched), WordsOf(property));
+        }
+    }
+
+    private static object? Unset(ParameterInfo parameter)
+    {
+        if (parameter.HasDefaultValue) return parameter.DefaultValue;
+        if (parameter.ParameterType == typeof(string)) return "";
+        return parameter.ParameterType.IsValueType ? Activator.CreateInstance(parameter.ParameterType) : null;
+    }
+
+    private static string? WordsOf(MemberInfo property)
+    {
+        return property.GetCustomAttribute<SaysAttribute>()?.Words;
     }
 
     private static bool IsContent(Type type)
@@ -83,6 +118,12 @@ public sealed class Settings
     private static string TypeName(PropertyInfo property)
     {
         return TypeName(new NullabilityInfoContext().Create(property));
+    }
+
+    private static string TypeName(IReadOnlyList<ParameterInfo> given)
+    {
+        var names = given.Select(p => TypeName(new NullabilityInfoContext().Create(p))).ToArray();
+        return names is [var one] ? one : string.Join(" or ", names.Select(name => name.TrimEnd('?')).Distinct());
     }
 
     private static string TypeName(NullabilityInfo info)
@@ -109,6 +150,7 @@ public sealed class Settings
             null => "null",
             bool on => on ? "true" : "false",
             string words => $"“{words}”",
+            IEnumerable list when !list.Cast<object>().Any() => "empty",
             var value => Convert.ToString(value, CultureInfo.InvariantCulture)!
         };
     }

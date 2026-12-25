@@ -415,7 +415,7 @@ else
             _density = density;
         _mix = await UiSettings.GetSelectedMix(CancellationToken.None);
         var season = await Mediator.Send(new GetMoMSeasonPageQuery(_mix, null, CurrentUser.User.Id));
-        _boards = season?.Boards ?? Array.Empty<MoMBoardView>();
+        _boards = season?.Boards.Where(b => b.Mix == _mix).ToArray() ?? Array.Empty<MoMBoardView>();
         if (_boards.Count == 0) return;
 
         var board = BoardId ?? _boards.FirstOrDefault(b => b.ChartType == ChartType.Double)?.BoardId

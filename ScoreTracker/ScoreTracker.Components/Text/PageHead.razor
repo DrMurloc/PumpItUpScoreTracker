@@ -1,0 +1,123 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Every page has one, and it writes the page’s only `h1`. The top of a chart is a ChartHead.")]
+@inject IStringLocalizer L
+
+<header @attributes="More" class="piu-pagehead" data-size="@Size.Word()" data-number="@((BigNumber != null).When())" data-lead="@((Lead != null).When())" data-length="@Length">
+    <div class="in">
+        @if (HasWay)
+        {
+            <div class="crumb"><nav class="way" aria-label="@L["Where you are"]"><ol>@foreach (var step in Crumbs!) {<li><a class="piu-link" data-quiet href="@step.Href">@IconArt.Draw(IconName.Back)@step.Text</a></li>}</ol></nav>@if (!HasCapitals) {@Tail}</div>
+        }
+        @if (BigNumber != null)
+        {
+            <div class="crumb"><div class="piu-eyebrow">@if (Eyebrow != null) {@($"{Eyebrow} · ")}<h1>@Title</h1></div>@Tail</div>
+        }
+        else if (HasCapitals)
+        {
+            <div class="crumb">@if (Eyebrow != null) {<p class="piu-eyebrow">@Eyebrow</p>}@Tail</div>
+        }
+        @if (Lead != null)
+        {
+            <div class="lead">@Lead</div>
+        }
+        <div class="titles">
+            @if (BigNumber != null)
+            {
+                @BigNumber
+            }
+            else if (string.IsNullOrEmpty(Title))
+            {
+                <h1 class="piu-h1" aria-busy="true"><span class="piu-skel" style="width:min(14rem,70%)"></span><span class="piu-hide">@L["Loading"]</span></h1>
+            }
+            else
+            {
+                <h1 class="piu-h1">@Title</h1>
+            }
+            @if (Note == "")
+            {
+                <p class="piu-lede" aria-busy="true"><span class="piu-skel" style="width:min(20rem,90%)"></span><span class="piu-hide">@L["Loading"]</span></p>
+            }
+            else if (Note != null)
+            {
+                <p class="piu-lede">@Note</p>
+            }
+            @ChildContent
+            @if (Extra != null)
+            {
+                <div class="extra">@Extra</div>
+            }
+        </div>
+        @if (Actions != null)
+        {
+            <div class="piu-actions">@Actions</div>
+        }
+    </div>
+</header>
+
+@code {
+    private const int Some = 15;
+    private const int Many = 22;
+    private const int Most = 30;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The `h1`. With a BigNumber it moves into the small capitals.")]
+    public string? Title { get; set; }
+
+    [Parameter]
+    [Says("Small capitals above: the mix, the season, the tool.")]
+    public string? Eyebrow { get; set; }
+
+    [Parameter]
+    [Says("One quiet link at the end of that line: “How it works”.")]
+    public Crumb? EyebrowLink { get; set; }
+
+    [Parameter]
+    [Says("One line under the name. Empty text keeps its place while it loads.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("The way back, without this page. On a phone only the last step shows, with an arrow.")]
+    public IReadOnlyList<Crumb>? Crumbs { get; set; }
+
+    [Parameter]
+    [Says("`Small` 28, `Medium` 40, `Large` 58. A long name steps down on a phone.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("A HeroNumber, for a page about one number.")]
+    public RenderFragment? BigNumber { get; set; }
+
+    [Parameter]
+    [Says("A PlayerFace or a Monogram before the name.")]
+    public RenderFragment? Lead { get; set; }
+
+    [Parameter]
+    [Says("At the right, or under the name on a phone. One solid button at most.")]
+    public RenderFragment? Actions { get; set; }
+
+    [Parameter]
+    [Says("A line of tags or a Time under the note.")]
+    public RenderFragment? Extra { get; set; }
+
+    [Parameter]
+    [Says("Right under the note, as wide as the name’s column: a ProgressBar.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool HasWay => Crumbs is { Count: > 0 };
+
+    private bool HasCapitals => BigNumber != null || Eyebrow != null || (EyebrowLink != null && !HasWay);
+
+    private string? Length => Letters.In(Title) switch
+    {
+        > Most => "long",
+        > Many => "more",
+        > Some => "some",
+        _ => null
+    };
+
+    private RenderFragment? Tail => EyebrowLink is { } link ? @<span class="piu-tail"><TextLink Href="@link.Href" Quiet="true">@link.Text</TextLink></span> : null;
+}

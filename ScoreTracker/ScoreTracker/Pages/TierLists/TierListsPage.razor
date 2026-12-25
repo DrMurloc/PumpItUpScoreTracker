@@ -1,0 +1,93 @@
+@page "/TierLists"
+@page "/TierLists/{ChartTypeRoute}/{LevelRoute:int}"
+@using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@using ScoreTracker.Web.Components
+@using ScoreTracker.Web.Services.Contracts
+
+<div class="tier-lists">
+    @if (_list != null || _folders.Count > 0)
+    {
+        <div class="tier-plain" data-plain-list>
+            <h1 class="tier-plain-title">
+                @(_list == null ? TierListText.Heading(L) : TierListText.Heading(L, _list.Folder, _list.Level, _mix))
+            </h1>
+            <p class="tier-plain-mix">@_mix.GetName()</p>
+            @if (_list != null)
+            {
+                @foreach (var section in _list.Sections)
+                {
+                    <TierSection Name="@L[TierListSections.NameOf(section.Tier)]"
+                                 Color="@ThemeScales.DifficultyColor(section.Tier)" Count="section.Charts.Count"
+                                 Collapsible="false">
+                        <ul class="tier-plain-charts">
+                            @foreach (var chart in section.Charts)
+                            {
+                                <li><a class="tier-plain-chart" href="@chart.CanonicalPath()">@chart.Song.Name</a></li>
+                            }
+                        </ul>
+                    </TierSection>
+                }
+                <ul class="tier-plain-folders tier-plain-next">
+                    <li><a class="tier-plain-folder" href="/TierLists">@TierListText.Heading(L)</a></li>
+                    @foreach (var level in _list.NextDoor)
+                    {
+                        <li>
+                            <a class="tier-plain-folder" href="@($"/TierLists/{_list.Folder}/{level}")">
+                                @TierListText.Heading(L, _list.Folder, level, _mix)
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+            @foreach (var folder in _folders)
+            {
+                <h2 class="tier-plain-type">@FolderLabels.For(L, folder.Type, _mix)</h2>
+                <ul class="tier-plain-folders">
+                    @foreach (var level in folder.Levels)
+                    {
+                        <li>
+                            <a class="tier-plain-folder" href="@($"/TierLists/{folder.Type}/{level}")">
+                                @FolderLabels.WithLevel(L, folder.Type, _mix, level)
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+        <script src="@Assets["js/plain-list.js"]"></script>
+    }
+
+    <ChartSkills @rendermode="RenderModes.Interactive" ChartTypeRoute="@ChartTypeRoute" LevelRoute="LevelRoute"></ChartSkills>
+</div>
+
+@inject ICurrentUserAccessor CurrentUser
+@inject IUiSettingsAccessor UiSettings
+@inject PlainTierLists PlainLists
+
+@code {
+    [Parameter] public string? ChartTypeRoute { get; set; }
+
+    [Parameter] public int? LevelRoute { get; set; }
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = null!;
+
+    private MixEnum _mix;
+    private PlainTierList? _list;
+    private IReadOnlyList<PlainTierFolders> _folders = Array.Empty<PlainTierFolders>();
+
+    private bool LivePageIsUpAlready =>
+        HttpContext.Request.Headers.Accept.ToString().Contains("blazor-enhanced-nav=on", StringComparison.Ordinal);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (CurrentUser.IsLoggedIn || LivePageIsUpAlready) return;
+
+        _mix = await UiSettings.GetSelectedMix(HttpContext.RequestAborted);
+        if (LevelRoute is { } level)
+            _list = await PlainLists.Folder(_mix, ChartTypeRoute, level, HttpContext.RequestAborted);
+        else
+            _folders = await PlainLists.Folders(_mix, HttpContext.RequestAborted);
+    }
+}

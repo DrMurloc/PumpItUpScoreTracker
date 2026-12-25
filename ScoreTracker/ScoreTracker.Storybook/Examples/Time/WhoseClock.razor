@@ -1,0 +1,10 @@
+<ul class="pg-rows pg-where">
+    <li lang="en" data-zone="America/Chicago"><span><b>Chicago</b><small>English</small></span>@Both</li>
+    <li lang="pt-BR" data-zone="America/Sao_Paulo" data-left="faltam {0}"><span><b>São Paulo</b><small>Português</small></span>@Both</li>
+    <li lang="fr" data-zone="Europe/Paris" data-left="encore {0}"><span><b>Paris</b><small>Français</small></span>@Both</li>
+    <li lang="ko" data-zone="Asia/Seoul" data-left="{0} 남음"><span><b>Seoul</b><small>한국어</small></span>@Both</li>
+</ul>
+
+@code {
+    private static RenderFragment Both => @<span class="at"><Time At="@Moments.SeasonEnds" As="TimeStyle.DateTime" /><Time At="@Moments.SeasonEnds" As="TimeStyle.Left" /></span>;
+}

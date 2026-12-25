@@ -18,3 +18,11 @@
   document.addEventListener('click', e => { if (!e.target.closest?.('[data-waits]')) return; e.preventDefault(); e.stopImmediatePropagation(); }, true);
   document.addEventListener('keydown', e => { if (e.target.matches?.('select[data-waits], input[type=range][data-waits]') && !/^(Tab|Escape|Shift)$/.test(e.key)) e.preventDefault(); }, true);
 })();
+(() => {
+  const NOTICE = '.piu-notice[data-remember]', CLOSED = 'closed';
+  PIU.arrives(NOTICE, notice => { notice.hidden = PIU.kept(notice.dataset.remember) === CLOSED; });
+  document.addEventListener('click', e => {
+    const notice = e.target.closest?.('[data-remove]')?.closest(NOTICE); if (!notice) return;
+    PIU.keep(notice.dataset.remember, CLOSED); void PIU.closeUp(notice);
+  });
+})();

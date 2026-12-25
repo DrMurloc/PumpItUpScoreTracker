@@ -1,3 +1,27 @@
+@font-face {
+    font-family: "Barlow Condensed";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("/fonts/barlow-condensed-500.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Barlow Condensed";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("/fonts/barlow-condensed-600.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Barlow Condensed";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("/fonts/barlow-condensed-700.woff2") format("woff2");
+}
+
 * { box-sizing: border-box; }
 
 :root {
@@ -223,7 +247,7 @@ body.front-door {
 }
 .front-door .tier-name {
     font-size: 13.5px; color: var(--mix-ink-muted);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    overflow-wrap: anywhere;
 }
 
 .front-door .score-row {

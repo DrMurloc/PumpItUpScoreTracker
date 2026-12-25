@@ -1,0 +1,15 @@
+<div class="pg-wait">
+    <PageHead Eyebrow="Community" Title="@_community?.Name" Note="@(_community?.Line ?? "")" />
+    <div class="piu-row"><Button Size="Size.Small" Icon="IconName.Refresh" OnClick="Load">Load it</Button></div>
+</div>
+
+@code {
+    private (string Name, string Line)? _community;
+
+    private async Task Load()
+    {
+        _community = null;
+        await Task.Delay(1400);
+        _community = ("Bay Area Pump", "42 members, 1,310 passes this month");
+    }
+}

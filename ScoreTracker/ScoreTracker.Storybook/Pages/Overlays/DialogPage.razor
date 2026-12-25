@@ -14,6 +14,7 @@
 @@container widths (max-width:30rem){.pg-widths>li{grid-template-columns:104px minmax(0,1fr)}.pg-widths>li>.pg-mini{grid-row:span 2;align-self:start;margin-top:.25rem}.pg-widths>li>:is(.piu-btn,.acts){grid-column:2;justify-self:start}.pg-widths .acts{justify-content:flex-start}}
 .pg-ways td:not(:first-child),.pg-ways th:not(:first-child){text-align:center}
 .scroll:has(>.pg-ways)+p{margin-top:1rem}
+.pg-drawn{width:100%}
 .pg-ways .piu-icon{width:1.25rem;height:1.25rem;color:var(--ok);vertical-align:-4px}
 </style>
 
@@ -30,13 +31,27 @@
         <tr><td>Escape</td><td>@Closes</td><td>asks</td><td>nothing</td></tr>
         <tr><td>A press beside it</td><td>@Closes</td><td>asks</td><td>nothing</td></tr>
         <tr><td>A pull down</td><td>@Closes</td><td>asks</td><td>nothing</td></tr>
-        <tr><td>Use it for</td><td>nearly everything</td><td>typed words</td><td>a new API key, or what’s said <TextLink Href="#" data-opens="broke">only once</TextLink></td></tr>
+        <tr><td>Use it for</td><td>nearly everything</td><td>typed words</td><td><TextLink Href="#" data-opens="key">a new API key</TextLink>, or what’s said <TextLink Href="#" data-opens="broke">only once</TextLink></td></tr>
         </tbody>
     </table></div>
-    <p>When the site itself has something to ask, it’s one thing each time a page opens: first an account about to be deleted, on every page, then <TextLink Href="#" data-opens="broke">an import that broke off</TextLink>, then <TextLink Href="#" data-opens="recap">a new recap</TextLink>.</p>
+    <p>When the site itself has something to ask, it’s one thing each time a page opens: first <TextLink Href="#" data-opens="going">an account about to be deleted</TextLink>, on every page, then <TextLink Href="#" data-opens="broke">an import that broke off</TextLink>, then <TextLink Href="#" data-opens="recap">a new recap</TextLink>.</p>
+    <Duo>
+        <Do Title="News waits its turn">
+            <ChildContent><Notice Tone="Tone.Plain" RememberAs="Dialog__CommunityToolsNews">Community tools can read your scores now. <TextLink Href="#">See which</TextLink>, or <TextLink Href="#">turn it off</TextLink>.</Notice></ChildContent>
+            <Says>A <a href="/Components/Notice">Notice</a> stays in the page until closed.</Says>
+        </Do>
+        <Dont Title="Nobody pressed for this one" Note="It’s in front of what they came for.">
+            <div class="pg-drawn" data-drawn><Dialog Title="Community tools are here" Size="Size.Small"><ChildContent><div class="piu-text">Players build things on top of your scores.</div></ChildContent><Foot><Button Kind="Kind.Primary">Got it</Button></Foot></Dialog></div>
+        </Dont>
+    </Duo>
 </Section>
 
 <div lang="@Reader.Language">
+    <LiveExample Name="@typeof(KeyDialog).FullName" @rendermode="RenderMode.InteractiveServer" />
+    <Dialog Id="going" Title="This account is scheduled for deletion" Size="Size.Small">
+        <ChildContent><div class="piu-stack"><HeroNumber Label="" Value="2 days, 5 hours" Note="until everything is deleted" /><div class="piu-text">Your account is hidden right away and permanently deleted on Friday, 23 October 2026. Sign in before then to cancel.</div></div></ChildContent>
+        <Foot><Button Kind="Kind.Quiet" ClosesDialog="true">Not now</Button><Button Kind="Kind.Primary" ClosesDialog="true">Go to account page</Button></Foot>
+    </Dialog>
     <Dialog Id="broke" Title="Your import didn’t finish" Size="Size.Small" Closes="CloseRule.OnlyByButton">
         <ChildContent><div class="piu-text">PIU Scores restarted while your last import was running. Everything it saved is already in — but anything it hadn’t reached yet is still missing.</div></ChildContent>
         <Foot><Button Kind="Kind.Quiet" ClosesDialog="true">Not now</Button><Button Kind="Kind.Primary" ClosesDialog="true">Import again</Button></Foot>

@@ -3387,6 +3387,9 @@
   <data name="Easiest to score first, from your Score tier list" xml:space="preserve">
     <value>Easiest to score first, from your Score tier list</value>
   </data>
+  <data name="Easiest: {0}, {1}, {2}. Hardest: {3}, {4}, {5}." xml:space="preserve">
+    <value>Easiest: {0}, {1}, {2}. Hardest: {3}, {4}, {5}.</value>
+  </data>
   <data name="Easy" xml:space="preserve">
     <value>Easy</value>
   </data>
@@ -3532,6 +3535,9 @@
   </data>
   <data name="Every grade stacked per folder, with a broken / unplayed cap for the folder count." xml:space="preserve">
     <value>Every grade stacked per folder, with a broken / unplayed cap for the folder count.</value>
+  </data>
+  <data name="Every level on {0}, its charts sorted from the easiest to the hardest." xml:space="preserve">
+    <value>Every level on {0}, its charts sorted from the easiest to the hardest.</value>
   </data>
   <data name="Every level, every grade" xml:space="preserve">
     <value>Every level, every grade</value>
@@ -15908,6 +15914,9 @@
   </data>
   <data name="{0} would finish the set." xml:space="preserve">
     <value>{0} would finish the set.</value>
+  </data>
+  <data name="{0} {1} charts on {2}, sorted by how hard they are to pass." xml:space="preserve">
+    <value>{0} {1} charts on {2}, sorted by how hard they are to pass.</value>
   </data>
   <data name="{0} {1}% → **{2}%**" xml:space="preserve">
     <value>{0} {1}% → **{2}%**</value>

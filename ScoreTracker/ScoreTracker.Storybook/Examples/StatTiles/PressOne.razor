@@ -1,0 +1,12 @@
+<div class="pg-pool">
+    <div class="pg-bar" role="img" aria-label="Singles 12,773.08, Doubles 4,964.47"><i style="--pg-w:12773;--pg-c:var(--chart-singles)"></i><i style="--pg-w:4964;--pg-c:var(--chart-doubles)"></i></div>
+    <StatTiles Label="Your fifty by type" Items="@([
+        new("Singles", "12,773.08") { Note = "36 charts", Key = "chart-singles", OnPress = () => Show(ChartType.Single), Current = _only == ChartType.Single },
+        new("Doubles", "4,964.47") { Note = "14 charts", Key = "chart-doubles", OnPress = () => Show(ChartType.Double), Current = _only == ChartType.Double }])" />
+</div>
+
+@code {
+    private ChartType? _only;
+
+    private void Show(ChartType type) => _only = _only == type ? null : type;
+}

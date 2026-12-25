@@ -83,6 +83,19 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     private IRenderedComponent<Planner> Render() => RenderComponent<Planner>();
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-003")]
+    public void ItPlansNothingWhenTheSeasonAnswersWithAnotherMixsBoards()
+    {
+        Plan(mix: MixEnum.Phoenix);
+        _mix = MixEnum.Rise;
+
+        var cut = Render();
+
+        Assert.Contains("This season's boards are being set up.", cut.Find("[data-testid=mom-plan-empty]").TextContent);
+        Mediator.Verify(m => m.Send(It.IsAny<BuildMoMPlanQuery>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     [Trait("Verifies", "MOMPLAN-011")]
     [Trait("Verifies", "MOMPLAN-017")]
     [Trait("Verifies", "MOMPLAN-022")]
