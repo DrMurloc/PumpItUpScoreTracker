@@ -100,13 +100,22 @@ release that changes a recap's rules MUST choose every type and kind of year ane
 - **THEN** their recap counts that pass at level 22
 
 ### Requirement: DECK-006 One run at a time, and never an older recap over a newer one
-Recaps MUST be worked out one run at a time: while one works, the next MUST wait until it's done. A run MUST NOT save
-a player's recap over one that was worked out from newer scores.
+Everybody's recaps MUST be worked out one run at a time: while one works, the next MUST wait until it's done. A
+player's own recap (see DECK-021) MUST NOT wait for a run that is still reading scores: it's compared with what the run
+before found, and MUST be worked out once more when that run is done. A run MUST NOT save a player's recap over one
+that was worked out from newer scores.
 
 #### Scenario: an import during the daily run
-- **GIVEN** `rebuild-recaps` read everybody's scores at 11:45 UTC, and PlayerEight's import saves three new passes at 11:46
+- **GIVEN** `rebuild-recaps` began at 11:45 UTC and reads everybody's scores until 12:00, and PlayerEight's import saves three new passes at 11:46
 - **WHEN** both have finished
 - **THEN** PlayerEight's recap holds the three passes
+- **AND** it compares them with everybody as that run found them
+
+#### Scenario: before the daily run is done
+- **GIVEN** `rebuild-recaps` began at 11:45 UTC and reads everybody's scores until 12:00, and PlayerEight's import saves three new passes at 11:46
+- **WHEN** a minute has passed since the import's ratings were saved
+- **THEN** their recap holds the three passes
+- **AND** it compares them with everybody as the run of the day before found them
 
 ### Requirement: DECK-007 A recap that can't be worked out keeps the one before
 A player's recap that can't be worked out MUST stay as it was, and MUST NOT stop anybody else's, nor the import, the
@@ -120,9 +129,10 @@ announcement or anything else that set it off.
 
 ### Requirement: DECK-008 A final recap never changes again
 From the moment DECK-001 gives, a recap MUST NOT be worked out again and MUST NOT be made for a player who has none,
-whatever sets it off: an import, a typed score, an undo, or `rebuild-recaps`, run by hand or not. Only a deletion MUST
-reach it (see DECK-009). Whose names it shows MUST still follow who may see whom (see DECK-014), and it MUST keep
-opening.
+whatever sets it off: an import, a typed score, an undo, or `rebuild-recaps`, run by hand or not. A run that began
+before that moment MUST finish. What was kept to compare others with (see DECK-021) MUST be deleted. Only a deletion
+MUST reach a final recap (see DECK-009). Whose names it shows MUST still follow who may see whom (see DECK-014), and
+it MUST keep opening.
 
 #### Scenario: an import in February
 - **GIVEN** PlayerTen's 2026 recap was last worked out on 31 January 2027
@@ -131,7 +141,8 @@ opening.
 
 ### Requirement: DECK-009 A deletion takes the recap with it
 What a player deletes MUST leave their recap as the table says. A recap that's gone MUST NOT be counted or named in
-anybody else's from the next time theirs is worked out.
+anybody else's from the next daily run on (see DECK-005), nor be in what that run keeps to compare others with (see
+DECK-021).
 
 | What happens | Before the recap is final | Once it's final |
 |---|---|---|
@@ -301,15 +312,21 @@ The last slide MUST say, in small print, when the recap was last worked out: "Up
 When a player's plays or scores have changed, their own recap MUST be worked out again, theirs alone, once their
 ratings and titles are saved (see HILITE-001), and MUST show within a minute of that: after an import, a first one and
 one that raised no record (see BATCH-008) included, after typed scores are announced (see BATCH-003), and after an
-undo or a deletion. What it says about everybody else MUST be as the last daily run found it (see DECK-005). When the
-site has started since that run, everybody MUST be worked out first, so the first player after a start waits longer.
-Working the same scores out twice MUST give the same recap.
+undo or a deletion. What it says about everybody else MUST be as the last daily run found it (see DECK-005), also when
+the site has started since that run. Only after a release that changes what a run keeps for this, or a recap's rules,
+MUST everybody be worked out first: the first such player MUST set that run off, unless one is under way or was tried
+less than an hour ago. Working the same scores out twice MUST give the same recap.
 
 #### Scenario: a first import
 - **GIVEN** PlayerTwentyNine has never imported, and the daily run has been
 - **WHEN** their first Phoenix 2 import has ended and their ratings and titles are saved
 - **THEN** within a minute they have a recap
 - **AND** it compares them with everybody as of that morning
+
+#### Scenario: right after a deploy
+- **GIVEN** the daily run has been, and the site has started again since with a release that changed nothing about recaps
+- **WHEN** PlayerThirtyOne's import has ended and its ratings and titles are saved
+- **THEN** within a minute their recap holds it, compared with everybody as that run found them
 
 #### Scenario: an import that raised nothing
 - **GIVEN** PlayerThirty's import brings nine new fails on Vector D24 and no record

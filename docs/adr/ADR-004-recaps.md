@@ -23,11 +23,11 @@ The first recap, Your Phoenix Story, was built for one mix and one moment, and n
 | Table | Holds |
 |---|---|
 | `Recap`, one row per recap and player | `Summary`: what other people's pages show of them (type, year, things held, one story). `Deck`: their slides as numbers and ids. `WorkedOutAt` |
-| `RecapEdition`, one row per recap | what every deck shows alike: the flag and community boards, how many hold each thing |
+| `RecapEdition`, one row per recap | what every deck shows alike: the flag and community boards, how many hold each thing. `Morning`: what the last daily run compared everybody with, compressed, about 15 MB. No page reads it. Each run writes over it, so a purged account is out of it with the next one, and once the recap is final it's emptied |
 
 **D5. Names and sentences are never stored.** People are ids, and the page names whoever this viewer may see today (VISIBLE-002). The words are in the slides, through `L[...]`, where the language test finds them.
 
-**D6. Everybody is worked out once a day, at 11:45 UTC, and one player right after an import.** That one is compared with the morning's numbers, kept in memory. After a restart they're gone, and the next import works everybody out, about a minute. One at a time, so a long run can't save over a newer one. The page only reads.
+**D6. Everybody is worked out once a day, at 11:45 UTC, and one player right after an import.** That one is compared with the morning's numbers, kept in memory and in `RecapEdition`. A restart reads them back, and only a release that changes their shape or the rules needs a full run first. One run at a time, and none saves over a newer recap. The page only reads.
 
 **D7. A type stays while the badge behind it still holds, and a kind of year while it's still true.** Otherwise about 10 of 640 people would wake up to a different type each day without having played. Over three weeks of December, types that change fall from 41 of 117 people to 23 with this, and kinds of year from 23 to 4. The first run after a release that changes the rules starts fresh.
 
@@ -49,7 +49,6 @@ Two new tables, both cleared with the account. Once the new recap is Live, the o
 
 ## What it costs
 
-- After a deploy, the first person to import waits about a minute for theirs.
 - Somebody who first imports after 1 February has no 2026. They get a page that says it's closed.
 - Every new recap still needs its rules read by people. Code caught five of the eight kinds of mistake in the prototype.
 
