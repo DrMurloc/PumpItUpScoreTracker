@@ -88,7 +88,7 @@ public sealed class StaticHeadResolver
         var resolution = await _charts.ResolveHistorical(segments[0], segments[1], segments[2],
             ChartUrlResolver.DefaultMix, cancellationToken);
         if (resolution == null) return null;
-        var chart = await _charts.FindChart(resolution.ChartId, currentMix, cancellationToken);
+        var chart = await _charts.FindInMixOrUrlMix(resolution.ChartId, currentMix, resolution.Mix, cancellationToken);
         if (chart == null) return null;
 
         return new StaticHeadModel(

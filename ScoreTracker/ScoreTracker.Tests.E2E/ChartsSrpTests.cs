@@ -208,6 +208,80 @@ public sealed class ChartsSrpTests : IAsyncLifetime
             """, place);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Verifies", "CHARTS-002")]
+    public async Task BackAndForwardShowTheSearchOfTheAddressWithoutLoadingThePageOrAddingAStep(bool signedIn)
+    {
+        for (var i = 0; i < 60; i++)
+            await _fixture.Seed.SeedPhoenixChartAsync($"Filler {i:00}", 15, "Single");
+        if (signedIn) await SignIn();
+        await _page.AddInitScriptAsync(WhatShows);
+        await _page.GotoAsync("/Charts");
+        await ShowsTheList();
+        await _page.EvaluateAsync("window.neverReloaded = true");
+        await ShowsResults("", 1, "Stub Groove");
+        await Page(2).ClickAsync();
+        await ShowsResults("?Page=2", 2, "Filler 21");
+        await Page(3).ClickAsync();
+        await ShowsResults("?Page=3", 3, "Filler 45");
+
+        await _page.GoBackAsync();
+        await ShowsResults("?Page=2", 2, "Filler 21");
+        await _page.GoBackAsync();
+        await ShowsResults("", 1, "Stub Groove");
+        await _page.GoForwardAsync();
+        await ShowsResults("?Page=2", 2, "Filler 21");
+        await _page.GoForwardAsync();
+        await ShowsResults("?Page=3", 3, "Filler 45");
+
+        await _page.Locator("button[aria-label=Filters]").ClickAsync();
+        var songInput = _page.Locator(".srp-drawer input").First;
+        await songInput.FillAsync("Solo");
+        await songInput.BlurAsync();
+        await ShowsResults("?Song=Solo", null, "Solo Circuit");
+        await Expect(_page.Locator(".srp-chip")).ToHaveTextAsync(new[] { "Song Name: “Solo”" });
+        var steps = await _page.EvaluateAsync<int>("history.length");
+
+        await _page.GoBackAsync();
+        await ShowsResults("?Page=3", 3, "Filler 45");
+        await Expect(_page.Locator(".srp-chip")).ToHaveCountAsync(0);
+        await Expect(songInput).ToHaveValueAsync("");
+        await _page.GoForwardAsync();
+        await ShowsResults("?Song=Solo", null, "Solo Circuit");
+        await Expect(songInput).ToHaveValueAsync("Solo");
+        await _page.EvaluateAsync("""
+            new Promise(done => {
+                let left = 3;
+                addEventListener('popstate', () => --left ? history.back() : done());
+                history.back();
+            })
+            """);
+        await ShowsResults("", 1, "Stub Groove");
+        await Expect(songInput).ToHaveValueAsync("");
+
+        Assert.Equal(steps, await _page.EvaluateAsync<int>("history.length"));
+        Assert.True(await _page.EvaluateAsync<bool>("window.neverReloaded === true"), "the page was loaded again");
+        Assert.Single(await _page.EvaluateAsync<string[]>("window.seen"), "plain");
+    }
+
+    private ILocator Page(int page)
+    {
+        return _page.Locator(".srp-pager").GetByText($"{page}", new LocatorGetByTextOptions { Exact = true });
+    }
+
+    private async Task ShowsResults(string query, int? page, string first)
+    {
+        await Expect(_page).ToHaveURLAsync($"{_fixture.BaseUrl}/Charts{query}",
+            new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
+        await Expect(_page.Locator(".srp-card").First).ToContainTextAsync(first,
+            new LocatorAssertionsToContainTextOptions { Timeout = 60_000 });
+        if (page != null)
+            await Expect(_page.Locator(".srp-pager [aria-current=true], .srp-pager .mud-pagination-item-selected"))
+                .ToHaveTextAsync($"{page}");
+    }
+
     private Task<string[]> ScrollToTheEnd()
     {
         return _page.EvaluateAsync<string[]>("""

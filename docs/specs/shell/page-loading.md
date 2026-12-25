@@ -115,12 +115,18 @@ connection is up.
 
 ### Requirement: PAGE-007 The server keeps a dropped page for up to an hour
 The server MUST keep a page whose live connection dropped for up to one hour, so that a reconnect within that time
-brings the page back as it was; a reconnect after the hour MUST be refused.
+brings the page back as it was; a reconnect after the hour MUST be refused. A page that resumes (see PAGE-006) MUST keep
+its tab's title: the one its first response carried (see SEO-001), or the one its live part has set since.
 
 #### Scenario: back within the hour
 - **GIVEN** PlayerThree's phone lost signal on a filled-in form for twenty minutes
 - **WHEN** they press "Try again"
 - **THEN** the page reconnects with what they had typed still in the form
+
+#### Scenario: a tab that slept
+- **GIVEN** PlayerOne left `/WeeklyCharts` open in a tab named "Weekly Charts | PIU Scores", and the server paused it
+- **WHEN** they press "Resume"
+- **THEN** the tab still reads "Weekly Charts | PIU Scores"
 
 ### Requirement: PAGE-008 A failure inside the live connection shows the error bar
 Where the site runs outside development (`ASPNETCORE_ENVIRONMENT`), the error bar a failure inside a page's live
