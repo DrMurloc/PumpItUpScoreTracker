@@ -17,6 +17,7 @@
     const LOWEST_KEYBOARD = 80;
     const ZOOMED_IN = 1.05;
     const SHORTEST_FLICK = 10;
+    const MIDDLE = 1;
 
     const isKorean = document.documentElement.lang === 'ko';
     const piece = (name, within = bar) => within.querySelector(`[data-panel=${name}]`);
@@ -28,6 +29,7 @@
     const isAtLeast = width => matchMedia(`(min-width: ${width}px)`).matches;
 
     const recents = recentPages.of(facts.viewer);
+    const tally = searchTally.on(() => !isAtLeast(DESKTOP));
     const here = {};
 
     function arriveAt(id) {
@@ -386,6 +388,7 @@
             countRows();
             mark(...keepsTheMark ? kept : [at]);
             light(Boolean(text()));
+            tally.see(text(), nothing.hidden && Boolean(found.querySelector('[role=option]')));
         }
 
         function take(row = rows[marked]) {
@@ -448,6 +451,7 @@
         }
 
         function write(words) {
+            if (!words) tally.leave();
             input.value = words;
             typed();
         }
@@ -503,6 +507,10 @@
             if (event.target.closest('[data-part=clear]')) forgetEverything();
             else if (event.target.closest('[data-part=forget]')) forget(row);
             else if (row && !event.target.closest('a')) linkOf(row).click();
+            else if (row) tally.take();
+        });
+        answers.addEventListener('auxclick', event => {
+            if (event.button === MIDDLE && event.target.closest('[role=option] a')) tally.take();
         });
         emptyTheBox.addEventListener('click', () => {
             write('');
@@ -672,6 +680,7 @@
         const left = [desktop, phone].find(each => each.isOpen());
         if (!left) return;
         const words = left.input.value;
+        tally.drop();
         left.close();
         inView().open(words);
     });

@@ -304,6 +304,29 @@ namespace ScoreTracker.Data.Migrations
                     b.ToTable("MixVersion", "scores");
                 });
 
+            modelBuilder.Entity("ScoreTracker.Catalog.Infrastructure.Entities.SearchTallyEntity", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Ended")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<bool>("IsQuestion")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPhone")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("int");
+
+                    b.HasKey("Day", "Ended", "IsQuestion", "IsPhone");
+
+                    b.ToTable("SearchTally", "scores");
+                });
+
             modelBuilder.Entity("ScoreTracker.Catalog.Infrastructure.Entities.SongMixEntity", b =>
                 {
                     b.Property<Guid>("SongId")

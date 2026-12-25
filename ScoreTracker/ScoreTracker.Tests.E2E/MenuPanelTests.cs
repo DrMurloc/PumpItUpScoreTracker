@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Playwright;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
@@ -11,7 +12,7 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
     private static readonly LocatorAssertionsToBeVisibleOptions OnceConnected = new() { Timeout = 60_000 };
 
     private static readonly string[] OnlyOfThePanel =
-        { "shell-panel", "shell-recents", "src=\"js/site-search", "_content/ScoreTracker.Components", "data-panel", "/Search/", "piu-" };
+        { "shell-panel", "shell-recents", "shell-tally", "src=\"js/site-search", "_content/ScoreTracker.Components", "data-panel", "/Search/", "piu-" };
 
     private static readonly string[] OnlyOfTodaysShell =
         { "class=\"shell-appbar", "class=\"bottom-nav", "data-more-sheet", "data-search-sheet", "src=\"js/nav." };
@@ -105,6 +106,33 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
         await _page.EvaluateAsync("shell.setDockState(false, true)");
         await Expect(_page.Locator("[data-panel=bar]")).ToBeHiddenAsync();
         Assert.Empty(failed);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-027")]
+    [Trait("Verifies", "SEARCH-028")]
+    public async Task ASearchTheOwnerLeavesIsOnTheAdminHome()
+    {
+        await SignInAsync(await fixture.Seed.SeedOwnerAsync());
+        await _page.GotoAsync("/About");
+        await _page.Keyboard.PressAsync("Control+K");
+        await _page.Keyboard.TypeAsync("how do i pass zzqqxx?");
+        await Expect(_page.Locator("[data-panel=bar] [data-panel=nothing]")).ToBeVisibleAsync();
+        await _page.Keyboard.PressAsync("Escape");
+
+        var counted = Array.Empty<string>();
+        for (var wait = 0; wait < 100 && counted.Length == 0; wait++)
+        {
+            await Task.Delay(100);
+            await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
+            counted = await database.Database.SqlQuery<string>(
+                $"SELECT CONCAT(Ended, ' ', IsQuestion, ' ', IsPhone, ' ', Count) AS [Value] FROM scores.SearchTally").ToArrayAsync();
+        }
+
+        Assert.Equal(["LeftWithNothing 1 0 1"], counted);
+        await _page.GotoAsync("/Admin");
+        await Expect(_page.Locator("[data-testid=search-counts] tbody tr").Last)
+            .ToHaveTextAsync(new Regex(@"Desktops\s*1\s*1\s*1", RegexOptions.None, TimeSpan.FromSeconds(1)), new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 });
     }
 
     [Fact]

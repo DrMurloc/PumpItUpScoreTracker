@@ -75,7 +75,7 @@ public sealed class PanelPage : ComponentBase
               <a id="file" href="/Search/Songs/phoenix-2/x" download>A file</a></p>
               <span onclick="shell.openSearch()"><button id="find" type="button">Find a chart</button></span>
             </main>
-            {string.Concat(new[] { "site-search", "shell-recents", "shell-panel" }.Select(name => Script($"js/{name}.js")))}
+            {string.Concat(new[] { "site-search", "shell-recents", "shell-tally", "shell-panel" }.Select(name => Script($"js/{name}.js")))}
             {string.Concat(LibraryFiles.Scripts.Select(file => Script(LibraryFiles.Folder + file)))}
             {WhatBlazorHears}
             {Script("js/page-dock.js")}

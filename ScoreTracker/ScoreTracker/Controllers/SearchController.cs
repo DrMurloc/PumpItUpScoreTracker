@@ -1,5 +1,8 @@
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.Catalog.Contracts.Commands;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Web.Security;
 using ScoreTracker.Web.Services;
@@ -9,9 +12,14 @@ namespace ScoreTracker.Web.Controllers;
 
 [Route("Search")]
 [ApiExplorerSettings(IgnoreApi = true)]
-public sealed class SearchController(SearchFiles files, SearchPeople people) : Controller
+public sealed class SearchController(SearchFiles files, SearchPeople people, IMediator mediator) : Controller
 {
     private const int LongestQuestion = 2048;
+
+    private static readonly Dictionary<string, SearchEnd> Ends = new()
+    {
+        ["taken"] = SearchEnd.Taken, ["answers"] = SearchEnd.LeftWithAnswers, ["nothing"] = SearchEnd.LeftWithNothing
+    };
 
     [HttpGet("Songs/{mix}/{hash}")]
     public async Task<IActionResult> Songs(string mix, string hash, CancellationToken cancellationToken)
@@ -49,6 +57,28 @@ public sealed class SearchController(SearchFiles files, SearchPeople people) : C
         {
             return new EmptyResult();
         }
+    }
+
+    [HttpPost("Ended")]
+    [EnableRateLimiting(SearchLimit.PolicyName)]
+    [RequestSizeLimit(LongestQuestion)]
+    public async Task<IActionResult> Ended([FromForm] string? how, [FromForm] string? asked, [FromForm] string? screen)
+    {
+        if (!FormOrigin.IsThisSite(Request.Headers.Origin.ToString(), Request.Host.Value)) return BadRequest();
+        if (!Ends.TryGetValue(how ?? string.Empty, out var ended) || asked is not ("question" or "short") ||
+            screen is not ("phone" or "desktop"))
+            return BadRequest();
+
+        try
+        {
+            await mediator.Send(new CountSearchCommand(ended, asked == "question", screen == "phone"));
+        }
+        catch (Exception)
+        {
+            return new EmptyResult();
+        }
+
+        return NoContent();
     }
 
     private FileContentResult Answer(SearchFile file, string hash, string keptBy)

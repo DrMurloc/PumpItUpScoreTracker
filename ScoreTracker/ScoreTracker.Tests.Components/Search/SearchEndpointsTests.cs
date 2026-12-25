@@ -18,6 +18,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Moq;
+using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.Catalog.Contracts.Commands;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Communities.Contracts.Queries;
 using ScoreTracker.Domain.Models;
@@ -149,10 +151,25 @@ public sealed class SearchEndpointsTests : IAsyncLifetime
 
     private Task<HttpResponseMessage> Ask(string name, string mix = "phoenix-2", string? origin = null)
     {
-        var request = new HttpRequestMessage(HttpMethod.Post, $"/Search/People/{mix}")
+        return Post($"/Search/People/{mix}", new Dictionary<string, string> { ["name"] = name }, origin);
+    }
+
+    private Task<HttpResponseMessage> End(string how, string asked, string screen, string? origin = null)
+    {
+        return Post("/Search/Ended", new Dictionary<string, string>
         {
-            Content = new FormUrlEncodedContent(new Dictionary<string, string> { ["name"] = name })
-        };
+            ["how"] = how, ["asked"] = asked, ["screen"] = screen
+        }, origin);
+    }
+
+    private CountSearchCommand[] Counted()
+    {
+        return _mediator.Invocations.SelectMany(i => i.Arguments).OfType<CountSearchCommand>().ToArray();
+    }
+
+    private Task<HttpResponseMessage> Post(string address, Dictionary<string, string> form, string? origin)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, address) { Content = new FormUrlEncodedContent(form) };
         request.Headers.Add("Origin", origin ?? _client.BaseAddress!.GetLeftPart(UriPartial.Authority));
         return _client.SendAsync(request);
     }
@@ -287,6 +304,68 @@ public sealed class SearchEndpointsTests : IAsyncLifetime
 
         _viewer = PlayerOne;
         Assert.Equal(HttpStatusCode.OK, (await Ask("roxy")).StatusCode);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-027")]
+    public async Task ASearchEndsInOneOfTwelveWaysAndNothingElseIsTaken()
+    {
+        var ends = new Dictionary<string, SearchEnd>
+        {
+            ["taken"] = SearchEnd.Taken, ["answers"] = SearchEnd.LeftWithAnswers, ["nothing"] = SearchEnd.LeftWithNothing
+        };
+        var expected = new List<CountSearchCommand>();
+        foreach (var (how, ended) in ends)
+        foreach (var asked in new[] { "question", "short" })
+        foreach (var screen in new[] { "phone", "desktop" })
+        {
+            expected.Add(new CountSearchCommand(ended, asked == "question", screen == "phone"));
+            Assert.Equal(HttpStatusCode.NoContent, (await End(how, asked, screen)).StatusCode);
+        }
+
+        Assert.Equal(12, expected.Distinct().Count());
+        Assert.Equal(expected, Counted());
+        _mediator.Invocations.Clear();
+
+        foreach (var (how, asked, screen) in new[]
+                 {
+                     ("", "short", "phone"), ("0", "short", "phone"), ("Taken", "short", "phone"),
+                     ("taken,nothing", "short", "phone"), ("how do i pass d22?", "short", "phone"),
+                     ("taken", "", "phone"), ("taken", "true", "phone"), ("taken", "short", ""),
+                     ("taken", "short", "tablet")
+                 })
+            Assert.Equal(HttpStatusCode.BadRequest, (await End(how, asked, screen)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await End("taken", "short", "phone", "https://elsewhere.example")).StatusCode);
+        Assert.False((await _client.GetAsync("/Search/Ended?how=taken&asked=short&screen=phone")).IsSuccessStatusCode);
+        Assert.Empty(_mediator.Invocations);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-027")]
+    public async Task ACountThatCannotBeSavedIsLostWithoutAWordAndNoLogSaysHowASearchEnded()
+    {
+        _viewer = PlayerOne;
+        await End("nothing", "question", "phone");
+        _mediator.Setup(m => m.Send(It.IsAny<CountSearchCommand>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("The database is away."));
+
+        Assert.True((await End("nothing", "question", "phone")).IsSuccessStatusCode);
+
+        Assert.NotEmpty(_logged);
+        Assert.All(new[] { "nothing", "question", "phone", "The database is away.", PlayerOne.Id.ToString(), "PlayerOne" },
+            kept => Assert.DoesNotContain(_logged, line => line.Contains(kept, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-027")]
+    public async Task MoreCountsThanAPersonCanSendAreRefused()
+    {
+        for (var count = 0; count < SearchLimit.AsksPerMinute; count++)
+            Assert.Equal(HttpStatusCode.NoContent, (await End("taken", "short", "desktop")).StatusCode);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await End("taken", "short", "desktop")).StatusCode);
+        Assert.Equal(SearchLimit.AsksPerMinute, Counted().Length);
     }
 
     private sealed class Written(List<string> lines) : ILoggerProvider, ILogger

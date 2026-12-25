@@ -194,7 +194,7 @@
 @code {
     [CascadingParameter] private HttpContext HttpContext { get; set; } = null!;
 
-    private static readonly string[] ComesWithItsPage = { "_content/ScoreTracker.", "js/shell-panel.", "js/shell-recents." };
+    private static readonly string[] ComesWithItsPage = { "_content/ScoreTracker.", "js/shell-panel.", "js/shell-recents.", "js/shell-tally." };
 
     private static ImportMapDefinition? _modules;
 
@@ -217,7 +217,7 @@
 
     private RenderFragment? PanelScripts => _panel == null
         ? null
-        : @<text><script src="@Assets["js/site-search.js"]"></script><script src="@Assets["js/shell-recents.js"]"></script><script src="@Assets["js/shell-panel.js"]"></script>@foreach (var file in LibraryFiles.Scripts) {<script src="@Assets[LibraryFiles.Folder + file]"></script>}</text>;
+        : @<text><script src="@Assets["js/site-search.js"]"></script><script src="@Assets["js/shell-recents.js"]"></script><script src="@Assets["js/shell-tally.js"]"></script><script src="@Assets["js/shell-panel.js"]"></script>@foreach (var file in LibraryFiles.Scripts) {<script src="@Assets[LibraryFiles.Folder + file]"></script>}</text>;
 
     private RenderFragment? MenuScript
     {
