@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
@@ -22,8 +23,12 @@ using ScoreTracker.Web.Services.Search;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Panel;
 
+public sealed record EndedSearch(string SentFrom, string Origin, string Sent);
+
 public static class MadeUpSite
 {
+    public static ConcurrentQueue<EndedSearch> EndedSearches { get; } = new();
+
     public static IServiceCollection AddMadeUpSite(this IServiceCollection services)
     {
         return services.AddHttpContextAccessor().AddMemoryCache()
@@ -50,6 +55,11 @@ public static class MadeUpSite
             Results.Bytes((await files.Songs(MixOf(mix))).Content, "application/json"));
         app.MapGet("/Search/Destinations/{mix}/{language}/{hash}", async (string mix, string language, SearchFiles files) =>
             Results.Bytes((await files.Destinations(MixOf(mix), language)).Content, "application/json"));
+        app.MapPost("/Search/Ended", async (HttpRequest request) =>
+        {
+            using var body = new StreamReader(request.Body);
+            EndedSearches.Enqueue(new EndedSearch(request.Headers.Referer.ToString(), request.Headers.Origin.ToString(), await body.ReadToEndAsync()));
+        });
     }
 
     public static MixEnum MixOf(string? slug)

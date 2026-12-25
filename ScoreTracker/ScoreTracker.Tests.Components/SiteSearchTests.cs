@@ -70,7 +70,6 @@ public sealed class SiteSearchTests : ComponentTestBase
         cut.FindComponent<MudAutocomplete<SiteSearch.SearchHit>>().Instance.SearchFunc!(term, CancellationToken.None);
 
     [Fact]
-    [Trait("Verifies", "SEARCH-002")]
     public async Task ThreeSectionsInOrderEachCappedEachUnderALabelYouCannotPick()
     {
         var cut = Render();
@@ -104,7 +103,6 @@ public sealed class SiteSearchTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SEARCH-003")]
     public async Task ABlankBoxShowsChartsAndAsksTheServerNothing()
     {
         var cut = Render();
@@ -119,7 +117,6 @@ public sealed class SiteSearchTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SEARCH-009")]
     public async Task ALinkedBoardPlayerCarriesTheLinkedAccountsVisibilityAndAnUnlinkedOneNone()
     {
         var cut = Render();
@@ -132,7 +129,6 @@ public sealed class SiteSearchTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SEARCH-002")]
     public async Task ASectionWithNoRowsHasNoLabel()
     {
         Mediator.Setup(m => m.Send(It.IsAny<SearchOfficialBoardTagsQuery>(), It.IsAny<CancellationToken>()))
@@ -145,7 +141,6 @@ public sealed class SiteSearchTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SEARCH-011")]
     public async Task ASearchTypedBeforeTheChartsHaveLoadedWaitsForThem()
     {
         var loading = new TaskCompletionSource<IEnumerable<Chart>>();
@@ -160,7 +155,6 @@ public sealed class SiteSearchTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SEARCH-010")]
     public async Task PickingARowNavigatesToItsKindOfPage()
     {
         var cut = Render();

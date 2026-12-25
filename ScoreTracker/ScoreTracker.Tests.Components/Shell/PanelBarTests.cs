@@ -67,17 +67,18 @@ public sealed class PanelBarTests : PanelTestBase
     }
 
     [Theory]
-    [InlineData(MixEnum.Phoenix2, "/img/mixes/phoenix2.png", "", "Phoenix 2")]
-    [InlineData(MixEnum.Rise, "/img/mixes/rise.png", "", "Rise")]
+    [InlineData(MixEnum.Phoenix2, "/img/mixes/phoenix2.png", null, "Phoenix 2")]
+    [InlineData(MixEnum.Rise, "/img/mixes/rise.png", null, "Rise")]
     [InlineData(MixEnum.RiseArcade, "/img/mixes/rise.png", "Arcade", "Rise Arcade")]
-    [InlineData(MixEnum.FiestaEx, null, "Fiesta EX", "Fiesta EX")]
+    [InlineData(MixEnum.FiestaEx, null, null, "Fiesta EX")]
     [Trait("Verifies", "CURMIX-001")]
-    public async Task TheMixIsItsLogoOrItsNameWithoutOneAndAScreenReaderHearsItWhole(MixEnum mix, string? logo, string words, string name)
+    public async Task TheMixIsItsLogoAndANameForAPhoneAndAScreenReaderHearsItWhole(MixEnum mix, string? logo, string? besideTheLogo, string name)
     {
         var pill = (await RenderAsync(mix)).Find("[data-panel=mix]");
 
-        Assert.Equal((logo, words, $"Mix: {name}"),
-            (pill.QuerySelector("img")?.GetAttribute("src"), Words(pill), pill.GetAttribute("aria-label")));
+        Assert.Equal((logo, besideTheLogo, $"Mix: {name}"),
+            (pill.QuerySelector("img")?.GetAttribute("src"), pill.QuerySelector(".sh-beside-logo")?.TextContent, pill.GetAttribute("aria-label")));
+        Assert.Equal(name, logo == null ? Words(pill) : Words(pill.QuerySelector(".sh-mix-name")!));
     }
 
     [Fact]
@@ -153,9 +154,9 @@ public sealed class PanelBarTests : PanelTestBase
     [InlineData(MixEnum.Phoenix2, "Phoenix2/hdb{0}.png", "Phoenix2/d{0}.png")]
     [InlineData(MixEnum.Phoenix, null, "Phoenix/d{0}.png")]
     [InlineData(MixEnum.XX, null, "difficulty/d{0}.png")]
-    public async Task ADifficultysPictureIsTheOneTheSiteUsesOnThatMixAndNoneWhereItHasNone(MixEnum mix, string? halfDouble, string doubles)
+    public void ADifficultysPictureIsTheOneTheSiteUsesOnThatMixAndNoneWhereItHasNone(MixEnum mix, string? halfDouble, string doubles)
     {
-        var template = (await RenderAsync(mix)).Find("template[data-empty=ball]");
+        var template = RenderComponent<PanelEmptyRows>(p => p.Add(rows => rows.Mix, mix)).Find("template[data-empty=ball]");
         var pictures = JsonSerializer.Deserialize<Dictionary<string, string>>(template.GetAttribute("data-pictures")!)!;
 
         Assert.EndsWith(doubles, pictures["d"]);

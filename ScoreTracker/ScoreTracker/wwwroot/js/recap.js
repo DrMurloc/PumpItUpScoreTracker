@@ -7,6 +7,7 @@ const ready = new Set();
 const arrive = {};
 
 let at = 0;
+let isChoosing = false;
 let turning = 0;
 
 const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -14,7 +15,7 @@ const whenIdle = window.requestIdleCallback ?? (run => setTimeout(run, 50));
 const nextFrame = () => new Promise(done => requestAnimationFrame(done));
 const openSheets = () => [...document.querySelectorAll('dialog[open]')];
 const wantedSheets = () => history.state?.sheets ?? [];
-const templateOf = name => document.querySelector(`template[data-behind="${name}"]`);
+const waiting = address => document.querySelector(`[data-behind="${address.split('#')[0]}"]`);
 
 function largest(low, high, tries, fits) {
     for (let i = 0; i < tries; i++) {
@@ -145,9 +146,22 @@ function scrollsItself(element, step) {
     return false;
 }
 
-function show(name) {
-    const sheet = templateOf(name)?.content.firstElementChild.cloneNode(true);
-    if (!sheet) return;
+function built(kept) {
+    const page = document.createElement('template');
+    page.innerHTML = kept.innerHTML;
+    return page.content;
+}
+
+function show(address) {
+    const kept = waiting(address);
+    if (!kept) return;
+    const sheet = built(kept).firstElementChild;
+    for (const place of sheet.querySelectorAll('[data-copy]')) {
+        place.append(built(document.querySelector(`[data-part="${place.dataset.copy}"]`)));
+    }
+    const [, choice] = address.split('#');
+    const chosen = choice && sheet.querySelector(`input[value="${choice}"]`);
+    if (chosen) chosen.checked = true;
     sheet.addEventListener('close', () => {
         sheet.remove();
         if (openSheets().length < wantedSheets().length) history.back();
@@ -203,8 +217,13 @@ function goOn(step) {
     else deck.scrollBy({ top: step * Math.min(left, deck.clientHeight * .8), behavior: isCalm() ? 'instant' : 'smooth' });
 }
 
+addEventListener('focusin', e => {
+    isChoosing = e.target.matches('input:focus-visible');
+});
+
 addEventListener('keydown', e => {
-    if (openSheets().length || e.altKey || e.ctrlKey || e.metaKey || (e.key === ' ' && e.target.closest('button, a'))) return;
+    if (openSheets().length || e.altKey || e.ctrlKey || e.metaKey) return;
+    if ((isChoosing && e.target.matches('input')) || (e.key === ' ' && e.target.closest('button, a'))) return;
     if (e.key === 'Home') goTo(0, true);
     else if (e.key === 'End') goTo(slides.length - 1, true);
     else if (e.key in steps) goOn(steps[e.key]);
@@ -218,7 +237,7 @@ document.addEventListener('click', e => {
     if ('close' in pressed.dataset) pressed.closest('dialog').close();
     else if ('share' in pressed.dataset) void share(pressed);
     else if ('go' in pressed.dataset) goTo(at + 1);
-    else if (templateOf(pressed.dataset.sheet)) {
+    else if (waiting(pressed.dataset.sheet)) {
         history.pushState({ sheets: [...wantedSheets(), pressed.dataset.sheet], from: slides[at].dataset.s }, '');
         show(pressed.dataset.sheet);
     }

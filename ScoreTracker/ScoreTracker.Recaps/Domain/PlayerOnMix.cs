@@ -26,6 +26,8 @@ internal sealed class PlayerOnMix
 
     public IReadOnlyDictionary<Guid, PassedChart> PassedCharts { get; }
 
+    public bool HasAPassTooLowToBeReal { get; init; }
+
     public bool HasPassed(Chart chart)
     {
         return PassedCharts.ContainsKey(chart.Id);

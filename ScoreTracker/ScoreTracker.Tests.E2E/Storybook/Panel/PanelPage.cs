@@ -25,8 +25,8 @@ namespace ScoreTracker.Tests.E2E.Storybook.Panel;
 [Route("/Communities/Invite/{Code}")]
 public sealed class PanelPage : ComponentBase
 {
-    private const string Shell = """
-        <script>window.shell = { openSearch() { window.askedTheOldShell = true; }, setImportPulse(isRunning) { window.isImporting = isRunning; } };</script>
+    private const string WhatBlazorHears = """
+        <script>window.stepsHeard = 0; addEventListener('popstate', () => { stepsHeard += 1; });</script>
         """;
 
     private static readonly TournamentRecord Tournament = new(Guid.Parse("77777777-7777-7777-7777-777777777777"), "Friday Bracket", 8,
@@ -65,20 +65,27 @@ public sealed class PanelPage : ComponentBase
             {MudBlazorBeside.BodyOfTheSite}
             </head><body class="{MixThemes.CssClassFor(mix)}">
             """);
-        builder.OpenComponent<PanelBar>(1);
-        builder.AddComponentParameter(2, nameof(PanelBar.Model), _model);
+        builder.OpenComponent<PanelShell>(1);
+        builder.AddComponentParameter(2, nameof(PanelShell.Model), _model);
         builder.CloseComponent();
         builder.AddMarkupContent(3, $"""
             <main class="shell-main" style="height:200rem;padding-inline:1rem">
-              <h1>{Http.Request.Path}</h1><p><input id="own" aria-label="A box of the page" /></p>
+              <h1 style="font-size:1rem">{Http.Request.Path}</h1><p><input id="own" aria-label="A box of the page" /></p>
               <p><a id="link" href="/TierLists/Single/21">Another page</a> <a id="here" href="{Http.Request.Path}{Http.Request.QueryString}#own">Here</a>
               <a id="file" href="/Search/Songs/phoenix-2/x" download>A file</a></p>
               <span onclick="shell.openSearch()"><button id="find" type="button">Find a chart</button></span>
             </main>
-            {Shell}
-            {string.Concat(LibraryFiles.Scripts.Select(file => LibraryFiles.Folder + file).Concat(["js/site-search.js", "js/shell-recents.js", "js/shell-panel.js"]).Select(file => $"<script src=\"{file}\"></script>"))}
+            {string.Concat(new[] { "site-search", "shell-recents", "shell-tally", "shell-panel" }.Select(name => Script($"js/{name}.js")))}
+            {string.Concat(LibraryFiles.Scripts.Select(file => Script(LibraryFiles.Folder + file)))}
+            {WhatBlazorHears}
+            {Script("js/page-dock.js")}
             </body></html>
             """);
+    }
+
+    private static string Script(string file)
+    {
+        return $"<script src=\"{file}\"></script>";
     }
 
     private static string Stylesheet(string file)

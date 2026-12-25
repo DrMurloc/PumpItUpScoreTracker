@@ -29,6 +29,7 @@ public sealed class GetRecapHandlerTests
         Cover = new CoverSlide(new[] { MixEnum.Phoenix2, MixEnum.Phoenix }, false)
     };
 
+    private readonly Mock<ICommunityReader> _communities = new();
     private readonly Mock<ICurrentUserAccessor> _currentUser = new();
     private readonly Mock<IRecapRepository> _recaps = new();
     private readonly Mock<IUserReader> _users = new();
@@ -38,13 +39,33 @@ public sealed class GetRecapHandlerTests
     public GetRecapHandlerTests()
     {
         GivenTheDeck(Deck);
+        GivenSummaries();
+        _communities.Setup(c => c.GetNamesReadBy(It.IsAny<Guid?>(), It.IsAny<IReadOnlyCollection<Guid>>(),
+            It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<Guid, Name>());
         _visibility.Setup(v => v.GetAudience(null, It.IsAny<CancellationToken>())).ReturnsAsync(PlayerAudience.Anonymous);
     }
 
-    private void GivenTheDeck(RecapDeck deck)
+    private void GivenTheDeck(RecapDeck deck, RecapShared? shared = null)
     {
-        _recaps.Setup(r => r.GetDeck("2026", PlayerOne, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new KeptDeck(deck, InJanuary));
+        _recaps.Setup(r => r.Get("2026", PlayerOne, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new KeptRecap(new RecapSummary(false) { Type = PlayerType2026.Hipster }, deck,
+                shared ?? new RecapShared(1_146), InJanuary));
+    }
+
+    private void GivenSummaries(params (Guid Player, PlayerType2026 Type)[] summaries)
+    {
+        _recaps.Setup(r => r.GetSummaries("2026", It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string _, IReadOnlyCollection<Guid> players, CancellationToken _) => summaries
+                .Where(summary => players.Contains(summary.Player))
+                .ToDictionary(summary => summary.Player, summary => new RecapSummary(false) { Type = summary.Type }));
+    }
+
+    private static RecapDeck DeckOfACommunity(Guid community, params Guid[] others)
+    {
+        return Deck with
+        {
+            Community = new CommunitySlide(community, others.Select(id => new Somebody(id, null)).ToArray(), others.Length + 1)
+        };
     }
 
     private static RecapDeck DeckThatNames(IReadOnlyList<Guid> ofTheYear, IReadOnlyList<Guid> ofTheType)
@@ -93,8 +114,8 @@ public sealed class GetRecapHandlerTests
 
     private Task<SeenRecap?> Open(string edition = "2026")
     {
-        return new GetRecapHandler(_users.Object, _visibility.Object, _currentUser.Object, _recaps.Object,
-                FakeDateTime.At(_now).Object)
+        return new GetRecapHandler(_users.Object, _visibility.Object, _communities.Object, _currentUser.Object,
+                _recaps.Object, FakeDateTime.At(_now).Object)
             .Handle(new GetRecapQuery(edition, PlayerOne), CancellationToken.None);
     }
 
@@ -259,6 +280,59 @@ public sealed class GetRecapHandlerTests
         Assert.Equal(PlayerOne, Assert.Single((await Open())!.People).Key);
 
         _visibility.VerifyNoOtherCalls();
+        _communities.VerifyNoOtherCalls();
+        _recaps.Verify(r => r.Get("2026", PlayerOne, It.IsAny<CancellationToken>()), Times.Once);
+        _recaps.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-014")]
+    [Trait("Verifies", "Y26FLAG-009")]
+    public async Task APagesSummariesAreReadForThePeopleTheViewerMaySeeAlone()
+    {
+        var (seen, hidden) = (Guid.NewGuid(), Guid.NewGuid());
+        GivenPlayerOne(isPublic: true);
+        GivenTheDeck(DeckOfACommunity(Guid.NewGuid(), seen, hidden));
+        GivenPeople(Somebody(seen, true), Somebody(hidden, false));
+        GivenSummaries((seen, PlayerType2026.Grinder), (hidden, PlayerType2026.Loyalist));
+
+        var recap = await Open();
+
+        Assert.Equal(new[] { (PlayerOne, PlayerType2026.Hipster), (seen, PlayerType2026.Grinder) }.ToHashSet(),
+            recap!.Summaries.Select(summary => (summary.Key, summary.Value.Type!.Value)).ToHashSet());
+        _recaps.Verify(r => r.GetSummaries("2026", It.Is<IReadOnlyCollection<Guid>>(ids => ids.Single() == seen),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Verifies", "Y26FLAG-005")]
+    public async Task CommunitiesAreNamedAsThisViewerMayReadThemAllAskedForAtOnce(bool isSignedIn)
+    {
+        var (own, open, hidden) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        GivenPlayerOne(isPublic: true);
+        GivenTheDeck(DeckOfACommunity(own), new RecapShared(1_146)
+        {
+            Communities = new GroupBoards<Guid>(27, new Dictionary<GroupBoard2026, IReadOnlyList<Standing<Guid>>>
+            {
+                [GroupBoard2026.KPop] = new[] { new Standing<Guid>(open, 1, .3), new Standing<Guid>(hidden, 2, .2) },
+                [GroupBoard2026.Songs] = new[] { new Standing<Guid>(hidden, 1, 80), new Standing<Guid>(own, 2, 70) }
+            })
+        });
+        if (isSignedIn) TheVisitorKnows();
+        _communities.Setup(c => c.GetNamesReadBy(isSignedIn ? Visitor : null, It.IsAny<IReadOnlyCollection<Guid>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, Name> { [open] = Name.From("Example Crew") });
+
+        var recap = await Open();
+
+        Assert.Equal("Example Crew", Assert.Single(recap!.Communities, name => name.Key == open).Value);
+        Assert.Single(recap.Communities);
+        _communities.Verify(c => c.GetNamesReadBy(isSignedIn ? Visitor : null,
+            It.Is<IReadOnlyCollection<Guid>>(ids => ids.Count == 3 && ids.ToHashSet().SetEquals(new[] { own, open, hidden })),
+            It.IsAny<CancellationToken>()), Times.Once);
+        _communities.VerifyNoOtherCalls();
     }
 
     [Theory]

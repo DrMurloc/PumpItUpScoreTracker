@@ -1,0 +1,13 @@
+<Emblem Of="@(Of.Type is { } type ? SignArt.Types[type] : SignArt.KindsOfYear[Of.Year!.Value])" Skin="@(Of.IsYoursToo ? SignSkin.Gold : SignSkin.Ink)" />
+<b><Say Text="@(Of.Type is { } called ? L.NameOf(called) : L.NameOf(Of.Year!.Value))" /></b>
+<span>
+    <Say Text="@(Of.Type is { } does ? L.MeaningOf(does) : L.MeaningOf(Of.Year!.Value))" />
+    @if (Of.IsYoursToo)
+    {
+        @(" ")<i><Say Text="@L["You too."]" /></i>
+    }
+</span>
+
+@code {
+    [Parameter] [EditorRequired] public KindOfPlayer Of { get; set; } = null!;
+}

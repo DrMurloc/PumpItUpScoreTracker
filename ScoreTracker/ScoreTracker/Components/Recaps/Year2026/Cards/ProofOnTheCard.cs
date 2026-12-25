@@ -21,10 +21,10 @@ public sealed record ProofOnTheCard(string Kind, Sentence Name, IReadOnlyList<Se
     {
         return proof switch
         {
-            BadgeProof badge => With("bd", (L.NameOf(badge.Badge, recap), L.LineOf(badge, recap))) is { } told
+            BadgeProof badge => With("bd", (L.NameOf(badge.Badge, recap.Player), L.LineOf(badge, recap))) is { } told
                 ? told with { Badge = badge.Badge }
                 : null,
-            AchievementProof achievement => With("sg", L.WordsOf(achievement, recap)) is { } told
+            AchievementProof achievement => With("sg", (new Sentence(L.NameOf(achievement.Achievement())), L.LineOf(achievement, recap))) is { } told
                 ? told with { Sign = Signs.Of(achievement) }
                 : null,
             PlainProof plain => ChartOf(plain, recap) is { } chart
@@ -43,11 +43,11 @@ public sealed record ProofOnTheCard(string Kind, Sentence Name, IReadOnlyList<Se
     {
         return proof switch
         {
-            PlainProof.PlaceInTheWorld p => recap.ChartOf(p.ChartId),
-            PlainProof.HardestPass p => recap.ChartOf(p.ChartId),
-            PlainProof.BestScore p => recap.ChartOf(p.ChartId),
-            PlainProof.AheadOf p => recap.ChartOf(p.ChartId),
-            PlainProof.PerfectGame p => recap.ChartOf(p.ChartId),
+            PlainProof.PlaceInTheWorld p => recap.ChartOn(p.Mix, p.ChartId),
+            PlainProof.HardestPass p => recap.ChartOn(p.Mix, p.ChartId),
+            PlainProof.BestScore p => recap.ChartOn(p.Mix, p.ChartId),
+            PlainProof.AheadOf p => recap.ChartOn(p.Mix, p.ChartId),
+            PlainProof.PerfectGame p => recap.ChartOn(p.Mix, p.ChartId),
             _ => null
         };
     }

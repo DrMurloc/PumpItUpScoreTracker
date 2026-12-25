@@ -195,7 +195,7 @@ Every read in the table MUST use the official rows only, whatever the switch say
 | the tags that left the boards | RENAME-001 |
 | the Official Scores tier list | CTIER-011 |
 | Hardmode's Official Boards list, its rows and its playstyles | BOARDS-013, RANKINGS-021 |
-| a player's place in the world in a recap | DECK-011 |
+| a player's place in the world and the world's boards a flag or a community is on, in a recap | DECK-011, Y26FLAG-011 |
 | a chart's Official board in the chart details dialog opened anywhere outside This Week, Rankings, Players and Popularity | DETAILS-010 |
 | every `api/v2/official/*` read that is not asked for the supplemented reading | SUPPL-012 |
 

@@ -1,0 +1,116 @@
+@using System.Globalization
+<svg class="@($"num {Class}")" viewBox="0 0 @Invariant($"{_width:0.0}") @Tall" style="--a:@Invariant($"{_width / Tall:0.000}")" role="img" aria-label="@Text">
+    <defs>
+        <linearGradient id="@_metal" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="@Tall">
+            @foreach (var (at, shade) in IsCracked ? RedHot : Metal)
+            {
+                <stop offset="@Invariant($"{at}")" stop-color="var(--@Skin-@shade)" />
+            }
+        </linearGradient>
+        @foreach (var digit in _digits)
+        {
+            <clipPath id="@digit.Id"><path clip-rule="evenodd" d="@digit.Path" /></clipPath>
+        }
+    </defs>
+    <g transform="translate(@Invariant($"{Lean * Tall:0.00}") 0) skewX(-7)">
+        <g fill="var(--pit)" stroke="var(--pit)" stroke-width="@Invariant($"{Line * 2}")" stroke-linejoin="round">
+            @foreach (var digit in _digits)
+            {
+                <path transform="translate(@digit.X 0)" fill-rule="nonzero" d="@digit.Path" />
+            }
+        </g>
+        @foreach (var digit in _digits)
+        {
+            <g transform="translate(@digit.X 0)">
+                <path fill-rule="evenodd" d="@digit.Path" fill="url(#@_metal)" />
+                <g clip-path="url(#@digit.Id)" fill="none">
+                    <path d="@digit.Path" stroke="var(--@Skin-edge)" stroke-width="2.6" transform="translate(-1.1 -1.1)" opacity=".75" />
+                    <path d="@digit.Path" stroke="var(--@(IsCracked ? "tomb-hi" : "white"))" stroke-width="2.2" transform="translate(1 1)" opacity=".85" />
+                </g>
+                @if (IsCracked)
+                {
+                    <g class="cr" clip-path="url(#@digit.Id)" fill="none" stroke-miterlimit="6">
+                        <path stroke="var(--crack-hi)" stroke-width=".7" transform="translate(.7 .8)" opacity=".8" d="@digit.Cracks" />
+                        <path stroke="var(--crack)" stroke-width="1.05" d="@digit.Cracks" />
+                    </g>
+                }
+            </g>
+        }
+    </g>
+</svg>
+
+@code {
+    public const string RedHotAndCracked = "tomb";
+
+    private const int Gap = 8;
+    private const int Space = 20;
+    private const int Wide = 50;
+    private const int NextToTheFirstCrack = 20;
+
+    private static readonly double Lean = Math.Tan(7 * Math.PI / 180);
+    private static readonly (double At, int Shade)[] Metal = [(0, 1), (.5, 2), (.5, 3), (1, 4)];
+    private static readonly (double At, int Shade)[] RedHot = [(0, 1), (.32, 2), (.5, 3), (.5, 4), (1, 5)];
+
+    private static readonly IReadOnlyList<IReadOnlyList<string>> Cracks =
+    [
+        ["M44 27 36 33 38 40 30 46 31.5 53 23 58 24.5 64 15 69", "M30 46 23 42.5 17 45", "M31.5 53 36 57 33 62", "M12 -2 17 6 13 11 20 17 18 23"],
+        [
+            "M44 60 35 63 32 58 24 64 25 71 16 75", "M32 58 30 50 22 47", "M24 64 18 60", "M12 -2 17 7 25 9 23 16 31 21 42 19",
+            "M25 9 30 4", "M35 63 38 70 33 76 36 90"
+        ]
+    ];
+
+    private readonly List<(string Id, int X, string Path, string Cracks)> _digits = new();
+    private string _metal = string.Empty;
+    private double _width;
+
+    [Parameter] [EditorRequired] public string Text { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public int Tall { get; set; }
+
+    [Parameter] [EditorRequired] public string Skin { get; set; } = string.Empty;
+
+    [Parameter] public double Line { get; set; } = 4.5;
+
+    [Parameter] public string? Class { get; set; }
+
+    private bool IsCracked => Skin == RedHotAndCracked;
+
+    protected override void OnInitialized()
+    {
+        _metal = Recap.NewId();
+    }
+
+    protected override void OnParametersSet()
+    {
+        _digits.Clear();
+        var x = 0;
+        foreach (var letter in Text)
+        {
+            if (MachineDigits.Of(letter) is not { } digit)
+            {
+                x += Space;
+                continue;
+            }
+
+            _digits.Add((Recap.NewId(), x, MachineDigits.WithLongerStems(letter, Tall - MachineDigits.Height), CracksIn(digit, _digits.Count)));
+            x += digit.Width + Gap;
+        }
+
+        _width = x - Gap + Lean * Tall;
+    }
+
+    private string CracksIn(MachineDigit digit, int turn)
+    {
+        var (first, second) = turn % 2 == 0 ? (Cracks[0], Cracks[1]) : (Cracks[1], Cracks[0]);
+        return string.Concat(first.Select(crack => Placed(crack, 0))
+            .Concat(digit.Width > Wide ? second.Select(crack => Placed(crack, NextToTheFirstCrack)) : []));
+    }
+
+    private string Placed(string crack, int right)
+    {
+        var spots = crack[1..].Split(' ').Select(number => double.Parse(number, CultureInfo.InvariantCulture)).Chunk(2);
+        return "M" + string.Join(' ', spots.Select(spot =>
+            Invariant($"{spot[0] + right:0.0} {spot[1] * Tall / MachineDigits.Height:0.0}")));
+    }
+}

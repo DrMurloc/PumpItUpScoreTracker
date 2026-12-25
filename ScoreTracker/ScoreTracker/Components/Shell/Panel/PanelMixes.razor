@@ -8,8 +8,9 @@
                 <img src="@MixChoices.LogoFor(Shell.CurrentMix)" alt="" />
                 @if (Shell.CurrentMix == MixEnum.RiseArcade)
                 {
-                    <span>Arcade</span>
+                    <span class="sh-beside-logo">Arcade</span>
                 }
+                <span class="sh-mix-name">@Shell.CurrentMix.GetName()</span>
             }
             else
             {
