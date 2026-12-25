@@ -4,15 +4,18 @@
 
     const PAUSE_BEFORE_ASKING_FOR_PEOPLE = 250;
     const BALLS_IN_A_ROW = 4;
+    const BALLS_BESIDE_A_MISSING_LEVEL = 2;
+    const LONGEST_WAIT_FOR_A_FILE = 10_000;
     const PAGES_WHEN_NOTHING_IS_FOUND = 4;
     const NONE = -1;
     const TIER_LISTS = 'tier-lists';
     const HANGUL = /[ㄱ-힣ᄀ-ᇿ]/;
     const KEY_OF_AN_UNFINISHED_LETTER = 229;
 
-    const facts = JSON.parse(bar.dataset.known);
     const isKorean = document.documentElement.lang === 'ko';
+    const isNarrow = matchMedia('(max-width: 1359.98px)');
     const piece = (name, within = bar) => within.querySelector(`[data-panel=${name}]`);
+    const facts = JSON.parse(piece('answers').dataset.known);
     const part = (row, name) => row.querySelector(`[data-part=${name}]`);
     const say = (text, ...holes) => holes.reduce((said, hole, at) => said.replace(`{${at}}`, () => hole), text);
     const isUnfinished = event => event.isComposing || event.keyCode === KEY_OF_AN_UNFINISHED_LETTER;
@@ -87,7 +90,7 @@
         },
         song(song, isAnswer, typed, index) {
             const row = empty('song');
-            const { charts, more } = index.balls(song, BALLS_IN_A_ROW);
+            const { charts, more } = index.balls(song, song.without && isNarrow.matches ? BALLS_BESIDE_A_MISSING_LEVEL : BALLS_IN_A_ROW);
             part(row, 'jacket').src = song.picture;
             fill(row, 'name', song.name);
             fill(row, 'korean', (isKorean || HANGUL.test(typed)) && song.korean);
@@ -119,7 +122,7 @@
     };
 
     const read = async address => {
-        const answer = await fetch(address);
+        const answer = await fetch(address, { signal: AbortSignal.timeout(LONGEST_WAIT_FOR_A_FILE) });
         if (!answer.ok) throw new Error(`${address} answered ${answer.status}`);
         return answer.json();
     };
@@ -137,9 +140,9 @@
         return siteSearch.over({
             songs, destinations: { ...destinations, pages }, ownCommunities: facts.ownCommunities, levels: facts.levels
         });
-    }).catch(() => {
+    }).catch(error => {
         reading = null;
-        return null;
+        throw error;
     });
 
     async function askForPeople(name, signal) {
@@ -241,7 +244,7 @@
                 return 0;
             }
             if (!index) {
-                found.replaceChildren(empty('wait'));
+                found.replaceChildren(...isPreparing ? [empty('wait')] : []);
                 showStart(0);
                 return 0;
             }
@@ -290,23 +293,28 @@
             }, PAUSE_BEFORE_ASKING_FOR_PEOPLE);
         }
 
-        async function prepare() {
+        function begin(files) {
+            const takesOne = takesTheFirst;
+            index = files;
+            isPreparing = false;
+            takesTheFirst = false;
+            if (!text()) return;
+            redraw(false);
+            if (takesOne && rows[marked]) take();
+        }
+
+        function prepare() {
             if (index || isPreparing) return;
             isPreparing = true;
-            index = await readFiles();
-            isPreparing = false;
-            if (!index || !text()) return;
-            redraw(false);
-            if (takesTheFirst && rows[marked]) take();
-            takesTheFirst = false;
+            readFiles().then(begin, () => begin(null));
         }
 
         function typed() {
             hasMoved = false;
             takesTheFirst = false;
             lookForPeople();
-            redraw(false);
             prepare();
+            redraw(false);
         }
 
         function write(words) {
@@ -341,7 +349,7 @@
                 ArrowLeft: () => moveBall(-1),
                 Enter: () => {
                     if (rows[marked]) take();
-                    else takesTheFirst = Boolean(text()) && !index;
+                    else takesTheFirst = isPreparing && Boolean(text());
                 }
             };
             if (!keys[event.key] || keys[event.key]() === false) return;
@@ -469,5 +477,6 @@
     };
 
     setOpen(isOpen());
-    if (search.input.value && isOnScreen()) open();
+    if (isOpen()) search.write(search.input.value);
+    if (isOpen() || search.input.value && isOnScreen()) open();
 })();

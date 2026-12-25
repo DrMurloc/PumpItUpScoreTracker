@@ -59,7 +59,7 @@ public sealed class ComponentsTests : IAsyncLifetime
         var response = await _page.GotoAsync(address);
 
         Assert.Equal(404, response!.Status);
-        await Expect(_page.Locator("header.shell-appbar")).ToBeVisibleAsync();
+        await Expect(_page.Locator(owner ? "[data-panel=bar]" : "header.shell-appbar")).ToBeVisibleAsync();
         await Expect(_page.Locator(".nf-eyebrow")).ToBeVisibleAsync();
     }
 

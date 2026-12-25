@@ -701,6 +701,12 @@ details details > .sh-choice:not(summary) {
     }
 }
 
+.sh-title:has(~ .sh-without) {
+    -webkit-line-clamp: none;
+    padding-block: .25rem;
+    overflow-wrap: anywhere;
+}
+
 .sh-title > i {
     margin-left: .375rem;
     font: 400 var(--type-note)/1 var(--font-body);

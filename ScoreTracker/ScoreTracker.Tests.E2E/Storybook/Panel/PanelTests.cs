@@ -248,6 +248,54 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         await ExpectAddressAsync("/TierLists/Double/22");
     }
 
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    [Trait("Verifies", "NAV-025")]
+    public async Task APanelOpenedBeforeTheScriptIsThereIsSetUpWhenItStarts(Engine engine)
+    {
+        var mayCome = new TaskCompletionSource();
+        await OpenAsync(engine: engine);
+        await _page.RouteAsync(new Regex("shell-panel.*js$", RegexOptions.None, TimeSpan.FromSeconds(1)), async route =>
+        {
+            await mayCome.Task;
+            await route.ContinueAsync();
+        });
+        await _page.GotoAsync(Here, new PageGotoOptions { WaitUntil = WaitUntilState.Commit });
+        await Menu.EvaluateAsync("menu => menu.click()");
+        await Expect(Panel).ToBeVisibleAsync();
+        await Expect(Marked).ToHaveCountAsync(0);
+
+        mayCome.SetResult();
+
+        await ExpectOpenAsync();
+        await Expect(Marked).ToContainTextAsync("Import Scores");
+        await _page.Keyboard.PressAsync("ArrowDown");
+        await Expect(Marked).ToContainTextAsync("PUMBILITY");
+        await _page.Keyboard.PressAsync("Enter");
+        await ExpectAddressAsync("/Pumbility");
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-013")]
+    public async Task FilesThatCannotBeReadLeaveNothingWaitingAndTheNextLetterTriesAgain()
+    {
+        const string songs = "**/Search/Songs/**";
+        await OpenAsync();
+        await _page.RouteAsync(songs, route => route.AbortAsync());
+        await _page.Keyboard.PressAsync("/");
+        await _page.Keyboard.TypeAsync("d2");
+        await _page.Keyboard.PressAsync("Enter");
+        await Expect(_page.Locator("[data-panel=found] .sh-wait")).ToHaveCountAsync(0);
+        await Expect(Rows).ToHaveCountAsync(0);
+
+        await _page.UnrouteAsync(songs);
+        await _page.Keyboard.TypeAsync("2");
+
+        await Expect(Marked).ToContainTextAsync("Doubles 22");
+        await ExpectAddressAsync(Here);
+    }
+
     [Fact]
     [Trait("Verifies", "SEARCH-012")]
     public async Task TheFilesAreAskedForWhenTheBoxIsReachedAndANameIsInNoAddress()
@@ -281,7 +329,7 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
             await WordsOf(_page.GetByRole(AriaRole.Group, new PageGetByRoleOptions { Name = "Pages" })));
         Assert.Equal(["pumbility-calculator", "pumbility", "pumbility-pumbility-breakdown"],
             await Lit.EvaluateAllAsync<string[]>("all => all.map(entry => entry.dataset.entry)"));
-        await Expect(Panel.GetByText("Rivals")).ToHaveCSSAsync("opacity", "0.32");
+        await Expect(Panel.Locator("[data-entry=rivals]")).ToHaveCSSAsync("opacity", "0.32");
 
         await TypeAsync("d22");
         Assert.Equal(["tier-lists"], await Lit.EvaluateAllAsync<string[]>("all => all.map(entry => entry.dataset.entry)"));
@@ -648,7 +696,7 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
     [Fact]
     [Trait("Verifies", "NAV-010")]
     [Trait("Verifies", "NAV-027")]
-    public async Task ALinkThatOpensANewTabLeavesThePageAndTheLightAlone()
+    public async Task ANewTabAndADownloadLeaveThePageAndTheLightAlone()
     {
         await OpenAsync();
         await Menu.ClickAsync();
@@ -657,6 +705,7 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         var tab = await _page.Context.RunAndWaitForPageAsync(() => Panel.Locator("[data-entry=discord]").ClickAsync());
 
         await tab.CloseAsync();
+        await _page.RunAndWaitForDownloadAsync(() => _page.Locator("#file").ClickAsync());
         await ExpectAddressAsync(Here);
         await Expect(_page.Locator("[data-leaving]")).ToHaveCountAsync(0);
     }
@@ -712,6 +761,9 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
         await ExpectNothingCutOffAsync();
         await TypeAsync("pumb");
         await ExpectNothingCutOffAsync();
+        await TypeAsync("gargoyle s3");
+        await Expect(Rows).ToHaveCountAsync(2);
+        await ExpectNothingCutOffAsync();
         await TypeAsync("zzqqxx");
         await Expect(Panel.Locator("[data-panel=nothing]")).ToBeVisibleAsync();
         await ExpectNothingCutOffAsync();
@@ -726,7 +778,7 @@ public sealed class PanelTests(StorybookFixture storybook) : IAsyncLifetime
                 const wide = document.createElement('canvas').getContext('2d');
                 return seen.flatMap(e => {
                     const at = e.getBoundingClientRect(), found = [];
-                    if (getComputedStyle(e).display !== 'inline' && (e.scrollWidth > e.clientWidth + 1 || !e.matches('.piu-btn') && e.scrollHeight > e.clientHeight + 3)) found.push('is cut');
+                    if (getComputedStyle(e).display !== 'inline' && (e.scrollWidth > e.clientWidth + 1 || !e.matches('.piu-btn') && e.scrollHeight > e.clientHeight + 3)) found.push(`is cut: ${e.scrollWidth} by ${e.scrollHeight} in ${e.clientWidth} by ${e.clientHeight}`);
                     if (e.closest('[data-panel=panel]') && at.right > ends.right) found.push('sticks out');
                     wide.font = getComputedStyle(e).font;
                     if (e.matches('input') && wide.measureText(e.placeholder).width > e.clientWidth) found.push('has no room for its words');
