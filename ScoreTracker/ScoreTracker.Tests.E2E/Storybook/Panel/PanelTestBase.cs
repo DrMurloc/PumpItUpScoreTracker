@@ -64,6 +64,11 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IAsyncLifetime
         await _page.GotoAsync(address);
     }
 
+    protected void ForgiveTheLibrary()
+    {
+        _broken.RemoveAll(error => error.Contains("overlays.js") || error.Contains("piu.js"));
+    }
+
     protected async Task TypeAsync(string text)
     {
         await Box.ClickAsync();

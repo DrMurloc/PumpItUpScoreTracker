@@ -1251,8 +1251,11 @@ html[data-bar]:has(.sh-sheet:popover-open) {
 
 @media (min-width: 960px) {
     .sh-slots,
-    .sh-sheet:popover-open,
     .sh-mix-name {
+        display: none;
+    }
+
+    .sh-sheet:popover-open {
         display: none;
     }
 }
@@ -1322,5 +1325,30 @@ html[data-bar]:has(.sh-sheet:popover-open) {
 @media (prefers-reduced-motion: reduce) {
     .sh-slots {
         transition: none;
+    }
+}
+
+@supports not selector(:popover-open) {
+    .sh-panel:not([data-stands-open]),
+    .sh-sheet:not([data-stands-open]),
+    .sh-bar .piu-float {
+        display: none;
+    }
+
+    .sh-panel[data-stands-open] {
+        display: grid;
+    }
+
+    .sh-sheet[data-stands-open] {
+        z-index: 1301;
+        display: flex;
+    }
+
+    html:has(.sh-sheet[data-stands-open]) {
+        overflow: hidden;
+    }
+
+    html.nav-away .sh-slots {
+        transform: translateY(110%);
     }
 }

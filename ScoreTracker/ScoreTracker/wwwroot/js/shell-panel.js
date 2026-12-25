@@ -24,7 +24,8 @@
     const facts = JSON.parse(piece('answers').dataset.known);
     const part = (row, name) => row.querySelector(`[data-part=${name}]`);
     const say = (text, ...holes) => holes.reduce((said, hole, at) => said.replace(`{${at}}`, () => hole), text);
-    const isUnfinished = event => event.isComposing || event.keyCode === KEY_OF_AN_UNFINISHED_LETTER;
+    const isUnfinished = event => event.keyCode === KEY_OF_AN_UNFINISHED_LETTER;
+    const knowsPopovers = CSS.supports('selector(:popover-open)');
     const leavesTheSite = address => !address.startsWith('/');
     const isAtLeast = width => matchMedia(`(min-width: ${width}px)`).matches;
 
@@ -532,19 +533,27 @@
     function panelOf({ panel, menuButton, box, opened = () => {}, ...limits }) {
         const search = searchIn({ box, answers: piece('answers', panel), menu: piece('pages', panel), ...limits });
         const { input } = search;
-        const isOpen = () => panel.matches(':popover-open');
+        const isOpen = () => knowsPopovers ? panel.matches(':popover-open') : panel.hasAttribute('data-stands-open');
         let isReady = false;
 
         function sayWhetherItIsOpen() {
             for (const each of [menuButton, input]) each.setAttribute('aria-expanded', String(isOpen()));
         }
 
+        function stand(isIt) {
+            if (knowsPopovers) panel.togglePopover(isIt);
+            else {
+                panel.toggleAttribute('data-stands-open', isIt);
+                sayWhetherItIsOpen();
+            }
+        }
+
         function open(words = input.value) {
             const isNew = !isReady;
             if (isNew) {
                 isReady = true;
-                for (const float of bar.querySelectorAll('.piu-float:popover-open')) float.hidePopover();
-                if (!isOpen()) panel.showPopover();
+                if (knowsPopovers) for (const float of bar.querySelectorAll('.piu-float:popover-open')) float.hidePopover();
+                stand(true);
                 search.write(words);
             }
             input.focus({ preventScroll: true });
@@ -554,7 +563,7 @@
         function close() {
             if (!isOpen()) return;
             isReady = false;
-            panel.hidePopover();
+            stand(false);
             input.blur();
             search.write('');
         }
@@ -656,6 +665,9 @@
     scroller.addEventListener('pointerdown', event => { isByFinger = event.pointerType !== 'mouse'; });
     for (const back of ['focus', 'keydown']) phone.input.addEventListener(back, () => { isByFinger = false; });
     phone.input.addEventListener('input', () => { scroller.scrollTop = 0; });
+    scroller.addEventListener('mousedown', event => {
+        if (!isTextBox(event.target)) event.preventDefault();
+    });
     scroller.addEventListener('scroll', () => {
         if (isByFinger && phone.isEmpty() && scroller.scrollTop > SHORTEST_FLICK) phone.input.blur();
     }, { passive: true });

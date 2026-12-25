@@ -100,6 +100,7 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
     {
         await OpenAsync(engine: engine, width: Phone);
         await Expect(Box).ToBeAttachedAsync();
+        Assert.True(await Page.EvaluateAsync<bool>("document.activeElement === document.body"));
         await Page.EvaluateAsync("""
             () => {
                 window.addEventListener('click', () => { window.isInTheTap = true; }, true);
@@ -181,6 +182,43 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         await Expect(Panel.Locator("[data-panel=found] .sh-wait")).ToHaveCountAsync(0);
         await FlickAsync(engine);
         await Expect(Box).ToBeFocusedAsync();
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-025")]
+    public async Task GoInTheMiddleOfAWordTakesTheAnswerTheWayAndroidsKeyboardsSendIt()
+    {
+        await OpenAsync(width: Phone);
+        await Menu.TapAsync();
+        await Page.EvaluateAsync("document.addEventListener('keydown', key => sessionStorage.setItem('sent', `${key.key} ${key.keyCode} ${key.isComposing}`), true)");
+        var devTools = await Page.Context.NewCDPSessionAsync(Page);
+
+        await devTools.SendAsync("Input.imeSetComposition",
+            new Dictionary<string, object> { ["text"] = "d22", ["selectionStart"] = 3, ["selectionEnd"] = 3 });
+        await Expect(Marked).ToContainTextAsync("Doubles 22");
+        await devTools.SendAsync("Input.dispatchKeyEvent",
+            new Dictionary<string, object> { ["type"] = "rawKeyDown", ["key"] = "Enter", ["code"] = "Enter", ["windowsVirtualKeyCode"] = 13 });
+
+        await ExpectAddressAsync("/TierLists/Double/22");
+        Assert.Equal("Enter 13 true", await Page.EvaluateAsync<string>("sessionStorage.getItem('sent')"));
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    [Trait("Verifies", "NAV-029")]
+    public async Task APageOfTheMenuOpensThoughTheVisiblePartHasMovedDownWithTheKeyboard(Engine engine)
+    {
+        await OpenAsync(engine: engine, width: Phone);
+        await Menu.TapAsync();
+        await ExpectOpenAsync();
+        await ShowKeyboardAsync(AboveAKeyboard, 120);
+        var link = MenuOfPages.Locator("[data-entry=titles]");
+        await link.ScrollIntoViewIfNeededAsync();
+
+        await link.TapAsync();
+
+        await ExpectAddressAsync("/Titles");
     }
 
     [Theory]
@@ -570,6 +608,8 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
                 foreach (var width in new[] { 320, 360, 390, 430, 768, 959 })
                 {
                     await Page.SetViewportSizeAsync(width, 800);
+                    await Page.WaitForFunctionAsync("width => innerWidth === width", width);
+                    await Page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))))");
                     await ExpectNothingCutOffAsync();
                 }
             }
