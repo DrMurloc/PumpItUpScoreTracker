@@ -58,7 +58,6 @@ namespace ScoreTracker.Web.Controllers
             pages.AddRange(Web.Services.PumbilityCalculator.PumbilityCalculatorMixes.All
                 .Select(m => $"https://piuscores.arroweclip.se{Web.Services.PumbilityCalculator.PumbilityCalculatorMixes.PathFor(m)}"));
             pages.Add("https://piuscores.arroweclip.se/LifeCalculator");
-            pages.Add("https://piuscores.arroweclip.se/PhoenixToXXCalculator");
 
             var urlset = new XElement(Ns + "urlset",
                 pages.Select(page => new XElement(Ns + "url", new XElement(Ns + "loc", page))));

@@ -96,14 +96,7 @@ public sealed class ChartsPageTests : ComponentTestBase
             new Song(song, SongType.Arcade, new Uri("https://piu.test/art.png"),
                 TimeSpan.FromSeconds(125), "BanYa", bpm ?? Bpm.From(160, 160)),
             ChartType.Double, level, mix, "SUNNY", 700);
-        return ResultOf(chart, my, badges, communityVote, passDifficulty);
-    }
-
-    internal static ChartSearchResult ResultOf(Chart chart, ChartSearchMyState? my = null,
-        IReadOnlyList<ChartBadge>? badges = null, TierListCategory? communityVote = null,
-        TierListCategory? passDifficulty = null)
-    {
-        return new ChartSearchResult(chart, chart.OriginalMix,
+        return new ChartSearchResult(chart, mix,
             badges ?? Array.Empty<ChartBadge>(), 11.2m,
             passDifficulty, null, communityVote, 21.4, null, 40, 2, my);
     }

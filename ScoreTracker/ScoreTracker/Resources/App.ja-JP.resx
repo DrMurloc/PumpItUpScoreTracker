@@ -3231,6 +3231,9 @@
   <data name="Draw pushed to Discord" xml:space="preserve">
     <value>抽選結果を Discord に投稿しました</value>
   </data>
+  <data name="Draw random charts by type and level, then protect or veto what comes up." xml:space="preserve">
+    <value>タイプとレベルを選んで譜面をランダムに抽選し、出た譜面を保護または拒否できます。</value>
+  </data>
   <data name="Draw random charts for a set or a match" xml:space="preserve">
     <value>練習や試合の譜面をランダムに抽選できます</value>
   </data>
@@ -13247,6 +13250,9 @@
   </data>
   <data name="Where every song starts you." xml:space="preserve">
     <value>どの曲もここから始まります。</value>
+  </data>
+  <data name="Where everyone who records their scores here stands, on every board." xml:space="preserve">
+    <value>ここにスコアを記録している全プレイヤーの、すべてのランキングでの順位です。</value>
   </data>
   <data name="Where it typically sits" xml:space="preserve">
     <value>おおむねの順位</value>
