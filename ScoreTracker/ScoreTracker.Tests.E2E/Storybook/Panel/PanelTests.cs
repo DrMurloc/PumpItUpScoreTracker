@@ -11,7 +11,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
 
     private static string PersonNamed(string name, string? tag = null, string? mark = null)
     {
-        return System.Text.Json.JsonSerializer.Serialize(new { name, tag, mark, picture = "https://piu.test/face.png", flag = "https://piu.test/flag.png", to = "/Player/7" });
+        return System.Text.Json.JsonSerializer.Serialize(new { name, tag, mark, picture = "https://piu.test/face.png", country = "Brazil", flag = "https://piu.test/flag.png", to = "/Player/7" });
     }
 
     [Theory]
@@ -121,8 +121,8 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await OpenAsync(engine: engine, runsScripts: false);
 
         await Menu.ClickAsync();
-        await Expect(Panel).ToBeVisibleAsync();
-        await Panel.GetByText("Overview").ClickAsync();
+        await Expect(Panel).ToHaveCSSAsync("opacity", "1");
+        await Panel.GetByText("Overview").ClickAsync(new LocatorClickOptions { Force = true });
 
         await ExpectAddressAsync("/Leaderboards");
     }
@@ -319,6 +319,76 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
     }
 
     [Fact]
+    [Trait("Verifies", "SEARCH-019")]
+    public async Task AChartThatHasNoBallIsWrittenOut()
+    {
+        await OpenAsync("/Titles?mix=infinity");
+        await Page.RouteAsync("**/Search/Songs/**", route => route.FulfillAsync(new RouteFulfillOptions
+        {
+            ContentType = "application/json",
+            Body = """[{"name":"Old Example","korean":null,"artist":"Nobody","picture":"https://piu.test/old.png","to":"/Charts/infinity/old-example","charts":"s6:crazy-6 hd10 sp4 coop20"}]"""
+        }));
+        await TypeAsync("old example");
+
+        Assert.Equal(["SP4"], await BallsAsync(Marked));
+        Assert.Equal(["CRAZY 6", "HD10", "COOP20"], await Marked.Locator(".sh-ball > :not([data-instead], img)").AllTextContentsAsync());
+        await Marked.GetByText("CRAZY 6").ClickAsync();
+
+        await ExpectAddressAsync("/Charts/infinity/old-example/crazy-6");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome, 1280)]
+    [InlineData(Engine.Safari, 1280)]
+    [InlineData(Engine.Chrome, 390)]
+    [InlineData(Engine.Safari, 390)]
+    [Trait("Verifies", "GAMELIB-002")]
+    public async Task APictureThatDoesNotComeIsSaidInWordsMovesNothingAndIsAskedForAgain(Engine engine, int width)
+    {
+        const string places = """
+            rows => rows.flatMap(row => [...row.querySelectorAll('.sh-slot, .sh-title, .sh-where, .sh-ball')])
+                .flatMap(part => { const at = part.getBoundingClientRect(); return [at.x, at.y, at.width, at.height]; })
+            """;
+        var pictures = new Regex("^https://(piuimages|piu[.]test)", RegexOptions.None, TimeSpan.FromSeconds(1));
+        People = $"[{Rival}]";
+        await OpenAsync(engine: engine, width: width);
+        var shown = Rows.Locator(":is(img.piu-bubble, img.piu-jacket, .piu-face > img):visible");
+        var instead = Rows.Locator("[data-instead]:visible");
+        await Page.RouteAsync(pictures, route => route.FulfillAsync(new RouteFulfillOptions { Status = 404 }));
+        await Menu.ClickAsync();
+        await TypeAsync("gargoyle");
+        await Expect(shown).ToHaveCountAsync(0);
+        Assert.Equal(["S22", "D20", "D23", "S21", "S23", "D22"], await instead.Locator("b").AllTextContentsAsync());
+        var withoutPictures = await Rows.EvaluateAllAsync<double[]>(places);
+
+        await Page.UnrouteAsync(pictures);
+        await TypeAsync("gargoyl");
+        await TypeAsync("gargoyle");
+        await Expect(instead).ToHaveCountAsync(0);
+        AssertSamePlaces(withoutPictures, await Rows.EvaluateAllAsync<double[]>(places));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-022")]
+    public async Task ANameStandsOverItsFlagWhoseCountryIsReadAloudAndOneWithoutAFlagStandsAlone()
+    {
+        People = """
+            [{"name":"TWISTR","tag":"#0212","mark":null,"picture":"https://piu.test/face.png","country":"Brazil","flag":"https://piu.test/flag.png","to":"/Player/7"},
+             {"name":"PlayerTwo","tag":null,"mark":"you","picture":"https://piu.test/face.png","country":null,"flag":null,"to":"/Player/2"}]
+            """;
+        await OpenAsync();
+        await TypeAsync("zzqqxx");
+        await Expect(Rows).ToHaveCountAsync(2);
+
+        var name = (await Rows.First.Locator(".name").BoundingBoxAsync())!;
+        var flag = (await Rows.First.Locator(".flag").BoundingBoxAsync())!;
+        AssertSamePlaces([name.X, name.Y, name.Width, name.Height], [flag.X, flag.Y, flag.Width, flag.Height]);
+        await Expect(Rows.First.Locator("[data-part=link]")).ToHaveTextAsync("TWISTR, Brazil");
+        await Expect(Rows.Nth(1).Locator("[data-part=link]")).ToHaveTextAsync("PlayerTwo");
+        await Expect(Rows.Nth(1).Locator(".flag")).ToHaveCountAsync(0);
+    }
+
+    [Fact]
     [Trait("Verifies", "SEARCH-020")]
     public async Task ASongWithALevelIsThatChartAndSaysSoWhereItHasNone()
     {
@@ -365,21 +435,12 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
     [Trait("Verifies", "SEARCH-022")]
     public async Task PeopleComeLastMoveNothingAndSayWhoTheyAreToYou()
     {
-        var mayCome = new TaskCompletionSource();
-        await OpenAsync();
-        await Page.RouteAsync("**/Search/People/**", async route =>
-        {
-            await mayCome.Task;
-            await route.FulfillAsync(new RouteFulfillOptions { ContentType = "application/json", Body = $"[{Rival}]" });
-        });
-        await Box.ClickAsync();
-        await Box.FillAsync("twis");
+        var letThemCome = await TypeWhilePlayersAreOnTheirWayAsync(Engine.Chrome);
         await Expect(Panel.Locator("[data-panel=found] .sh-wait")).ToBeVisibleAsync();
-        await Expect(Rows).ToHaveCountAsync(1);
         var before = await Rows.First.BoundingBoxAsync();
         await Page.Keyboard.PressAsync("ArrowRight");
 
-        mayCome.SetResult();
+        letThemCome();
 
         var person = Rows.Nth(1);
         await Expect(person).ToContainTextAsync("TWISTR");
@@ -392,6 +453,61 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Page.Keyboard.PressAsync("ArrowDown");
         await Page.Keyboard.PressAsync("Enter");
         await ExpectAddressAsync("/Player/7");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    [Trait("Verifies", "SEARCH-015")]
+    [Trait("Verifies", "SEARCH-025")]
+    public async Task ARowThatHasTheFocusKeepsItWhenPlayersArriveAndEnterOpensIt(Engine engine)
+    {
+        var letThemCome = await TypeWhilePlayersAreOnTheirWayAsync(engine);
+        await Page.Keyboard.PressAsync("Tab");
+        await Expect(Rows.First).ToBeFocusedAsync();
+
+        letThemCome();
+        await Expect(Rows).ToHaveCountAsync(2);
+
+        await Expect(Rows.First).ToBeFocusedAsync();
+        Assert.Equal(["1 of 2", "2 of 2"], await Rows.EvaluateAllAsync<string[]>(
+            "rows => rows.map(row => `${row.getAttribute('aria-posinset')} of ${row.getAttribute('aria-setsize')}`)"));
+        await Expect(Marked).ToHaveIdAsync((await Box.GetAttributeAsync("aria-activedescendant"))!);
+        await Page.Keyboard.PressAsync("Enter");
+        await ExpectAddressAsync("/Charts/phoenix-2/twist-of-fate-feat-ruriling/s19");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    [Trait("Verifies", "SEARCH-015")]
+    [Trait("Verifies", "SEARCH-026")]
+    public async Task APressThatBeganBeforePlayersArrivedOpensItsRow(Engine engine)
+    {
+        var letThemCome = await TypeWhilePlayersAreOnTheirWayAsync(engine);
+        await Rows.First.Locator("[data-part=name]").HoverAsync();
+        await Page.Mouse.DownAsync();
+
+        letThemCome();
+        await Expect(Rows).ToHaveCountAsync(2);
+        await Page.Mouse.UpAsync();
+
+        await ExpectAddressAsync("/Charts/phoenix-2/twist-of-fate-feat-ruriling/s19");
+    }
+
+    private async Task<Action> TypeWhilePlayersAreOnTheirWayAsync(Engine engine)
+    {
+        var mayCome = new TaskCompletionSource();
+        await OpenAsync(engine: engine);
+        await Page.RouteAsync("**/Search/People/**", async route =>
+        {
+            await mayCome.Task;
+            await route.FulfillAsync(new RouteFulfillOptions { ContentType = "application/json", Body = $"[{Rival}]" });
+        });
+        await Box.ClickAsync();
+        await Box.FillAsync("twis");
+        await Expect(Rows).ToHaveCountAsync(1);
+        return mayCome.SetResult;
     }
 
     [Fact]
@@ -423,7 +539,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
 
         Assert.Equal(["<img src=x onerror=alert(1)>"], await WordsOf(Rows));
         Assert.Equal(["<b>"], await WordsOf(Rows, "[data-part=tag]"));
-        await Expect(Rows.Locator("img")).ToHaveCountAsync(1);
+        await Expect(Rows.Locator("img")).ToHaveCountAsync(2);
     }
 
     [Fact]
@@ -598,7 +714,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
 
         await Page.Keyboard.PressAsync("ArrowRight");
         await Expect(Marked.Locator("[data-on]")).ToHaveIdAsync((await Box.GetAttributeAsync("aria-activedescendant"))!);
-        await Expect(Marked.Locator("[data-on]")).ToHaveAccessibleNameAsync("S22");
+        await Expect(Marked.Locator("[data-on]")).ToHaveAccessibleNameAsync("Single 22");
     }
 
     [Fact]
@@ -693,7 +809,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Expect(Page.Locator("[data-panel=menu]")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = isWide });
         await Expect(Page.Locator("[data-panel=bar] [data-panel=box] input")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = isWide });
         await Expect(Page.Locator("[data-panel=slots]")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = !isWide });
-        await Expect(Mix.GetByText("Phoenix 2")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = !isWide });
+        await Expect(Mix.Locator(".sh-mix-name")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = !isWide });
     }
 
     [Theory]

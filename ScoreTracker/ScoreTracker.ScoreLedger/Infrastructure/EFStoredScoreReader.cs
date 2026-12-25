@@ -148,9 +148,10 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
     public async IAsyncEnumerable<KeptRecord> GetRecords(Guid? userId = null,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        await foreach (var r in userId is { } player
-                           ? Theirs<PhoenixRecordEntity>(player, _ => true, AsKept, cancellationToken)
-                           : EverybodysRecords(cancellationToken))
+        var records = userId is { } player
+            ? Theirs<PhoenixRecordEntity>(player, _ => true, AsKept, cancellationToken)
+            : EverybodysRecords(cancellationToken);
+        await foreach (var r in records.WithCancellation(cancellationToken))
             yield return new KeptRecord(r.UserId, MixIds.ToEnum(r.MixId), r.ChartId, r.Score,
                 PhoenixPlateHelperMethods.TryParse(r.Plate), r.IsBroken, r.RecordedDate);
 
@@ -169,10 +170,10 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var mixId = MixIds.For(mix);
-        await foreach (var pass in userId is { } player
-                           ? TheirPassesBefore(player, mixId, moment, cancellationToken)
-                           : EverybodysPassesBefore(mixId, moment, cancellationToken))
-            yield return pass;
+        var passes = userId is { } player
+            ? TheirPassesBefore(player, mixId, moment, cancellationToken)
+            : EverybodysPassesBefore(mixId, moment, cancellationToken);
+        await foreach (var pass in passes.WithCancellation(cancellationToken)) yield return pass;
     }
 
     public async Task<IReadOnlyList<ScoreJournalEntry>> GetLastDatedPlaysBefore(MixEnum mix, DateTimeOffset moment,
@@ -207,11 +208,11 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
             AsKept(journal.Where(e => e.OccurredAt >= from || e.Source == ScoreJournalEntry.OfficialImportSource
                                                            || e.Source.StartsWith(ScoreJournalEntry.PlaysApiSourcePrefix)));
 
-        await foreach (var play in userId is { } player
-                           ? Theirs(player, untilThen, SinceOrWithADate, cancellationToken)
-                           : factory.ReadInSlices<ScoreEventJournalEntity, ScoreEventJournalEntity>(e => e.Id,
-                               journal => SinceOrWithADate(journal.Where(untilThen)),
-                               cancellationToken: cancellationToken))
+        var plays = userId is { } player
+            ? Theirs(player, untilThen, SinceOrWithADate, cancellationToken)
+            : factory.ReadInSlices<ScoreEventJournalEntity, ScoreEventJournalEntity>(e => e.Id,
+                journal => SinceOrWithADate(journal.Where(untilThen)), cancellationToken: cancellationToken);
+        await foreach (var play in plays.WithCancellation(cancellationToken))
             yield return EFScoreJournalRepository.Map(play);
     }
 

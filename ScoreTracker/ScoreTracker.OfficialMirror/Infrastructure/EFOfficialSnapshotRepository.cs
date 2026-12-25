@@ -692,9 +692,7 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
     {
         var mixId = MixIds.For(mix);
         var best = new Dictionary<(Guid, Guid), HeldPlace>();
-        await foreach (var held in userId == null
-                           ? EverybodysPlaces(mixId, from, until, minimumNames, scope, ct)
-                           : TheirPlaces(mixId, from, until, minimumNames, userId.Value, scope, ct))
+        await foreach (var held in PlacesByWeek(mixId, from, until, minimumNames, userId, scope, ct))
             if (!best.TryGetValue((held.UserId, held.ChartId), out var kept) || held.Place < kept.Place
                 || (held.Place == kept.Place && held.CompletedAt >= kept.CompletedAt))
                 best[(held.UserId, held.ChartId)] = held;
@@ -703,18 +701,8 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
             .ToArray();
     }
 
-    private async IAsyncEnumerable<HeldPlace> TheirPlaces(Guid mixId, DateTimeOffset from, DateTimeOffset until,
-        int minimumNames, Guid userId, PlacementScope scope, [EnumeratorCancellation] CancellationToken ct)
-    {
-        await using var database = await _factory.CreateDbContextAsync(ct);
-        await foreach (var held in HeldPlaces(database, FinishedWeeks(database, mixId, from, until),
-                           Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope),
-                           TagsOf(database, mixId, userId), minimumNames).AsAsyncEnumerable().WithCancellation(ct))
-            yield return held;
-    }
-
-    private async IAsyncEnumerable<HeldPlace> EverybodysPlaces(Guid mixId, DateTimeOffset from, DateTimeOffset until,
-        int minimumNames, PlacementScope scope, [EnumeratorCancellation] CancellationToken ct)
+    private async IAsyncEnumerable<HeldPlace> PlacesByWeek(Guid mixId, DateTimeOffset from, DateTimeOffset until,
+        int minimumNames, Guid? userId, PlacementScope scope, [EnumeratorCancellation] CancellationToken ct)
     {
         int[] weeks;
         await using (var database = await _factory.CreateDbContextAsync(ct))
@@ -722,18 +710,19 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
             weeks = await FinishedWeeks(database, mixId, from, until).Select(w => w.Id).ToArrayAsync(ct);
         }
 
-        var pieces = await ChartBoardsInPieces(mixId, ct);
-        foreach (var week in weeks)
-        foreach (var boards in pieces)
-        foreach (var held in await SmallPieces.ThenRest(async () =>
-                 {
-                     await using var database = await _factory.CreateDbContextAsync(ct);
-                     return await HeldPlaces(database,
-                         database.Set<OfficialLeaderboardSnapshotEntity>().Where(w => w.Id == week),
-                         PlacementsOn(database, week, boards, scope), TagsOf(database, mixId), minimumNames)
-                         .ToArrayAsync(ct);
-                 }, ct))
-            yield return held;
+        var pieces = userId == null ? await ChartBoardsInPieces(mixId, ct) : new[] { (First: 0, Last: int.MaxValue) };
+        foreach (var (week, boards) in weeks.SelectMany(week => pieces.Select(boards => (week, boards))))
+        {
+            var places = await SmallPieces.ThenRest(async () =>
+            {
+                await using var database = await _factory.CreateDbContextAsync(ct);
+                return await HeldPlaces(database,
+                        database.Set<OfficialLeaderboardSnapshotEntity>().Where(w => w.Id == week),
+                        PlacementsOn(database, week, boards, scope), TagsOf(database, mixId, userId), minimumNames)
+                    .ToArrayAsync(ct);
+            }, ct);
+            foreach (var held in places) yield return held;
+        }
     }
 
     private static IQueryable<HeldPlace> HeldPlaces(ChartAttemptDbContext database,

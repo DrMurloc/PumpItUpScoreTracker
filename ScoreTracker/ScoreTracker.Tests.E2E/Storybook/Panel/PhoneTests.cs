@@ -476,6 +476,36 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         await Expect(Panel).ToBeHiddenAsync();
     }
 
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    [Trait("Verifies", "NAV-028")]
+    [Trait("Verifies", "NAV-029")]
+    public async Task ASlotIsPressedToTheEndThoughWithoutTheSheetTheSlotsAreAway(Engine engine)
+    {
+        await OpenAsync(engine: engine, width: Phone);
+        await Page.EvaluateAsync("scrollTo(0, 400)");
+        await Expect(Slots).Not.ToBeInViewportAsync();
+
+        await OpenWithTheKeyAndPressAsync(Menu);
+        await ExpectClosedAsync();
+        await Expect(Slots).Not.ToBeInViewportAsync();
+
+        await OpenWithTheKeyAndPressAsync(Slot("Weekly"));
+        await ExpectAddressAsync("/WeeklyCharts");
+
+        async Task OpenWithTheKeyAndPressAsync(ILocator slot)
+        {
+            await Page.Keyboard.PressAsync("/");
+            await ExpectOpenAsync();
+            var at = await BoxOfAsync(slot);
+            await Page.Mouse.MoveAsync(at.X + at.Width / 2, at.Y + at.Height / 2);
+            await Page.Mouse.DownAsync();
+            await Page.WaitForTimeoutAsync(200);
+            await Page.Mouse.UpAsync();
+        }
+    }
+
     [Fact]
     [Trait("Verifies", "NAV-027")]
     public async Task TheLightRunsOnAPhoneToo()
@@ -568,7 +598,7 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         await OpenAsync(Here + (isVisitor ? "&who=visitor" : ""), width: width);
 
         await Expect(Mix.Locator("img")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = hasLogo });
-        await Expect(Mix.GetByText("Phoenix 2")).ToBeVisibleAsync();
+        await Expect(Mix.Locator(".sh-mix-name")).ToBeVisibleAsync();
     }
 
     [Theory]

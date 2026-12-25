@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using AngleSharp.Dom;
+using AngleSharp.Html.Dom;
 using Bunit;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web.Components;
@@ -21,6 +22,16 @@ public sealed class PanelShellTests : PanelTestBase
     private static string Words(IElement element)
     {
         return string.Join(' ', element.TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    private static IElement EmptyRow(IRenderedComponent<PanelShell> shell, string kind)
+    {
+        return ((IHtmlTemplateElement)shell.Find($"template[data-empty='{kind}']")).Content.FirstElementChild!;
+    }
+
+    private static string[] KindsOfBalls(IRenderedComponent<PanelShell> shell)
+    {
+        return shell.FindAll("template[data-any-level]").Select(ball => ball.GetAttribute("data-empty")!["ball-".Length..]).ToArray();
     }
 
     [Theory]
@@ -112,6 +123,66 @@ public sealed class PanelShellTests : PanelTestBase
         Assert.Equal(2, shell.FindAll("input").Count);
         Assert.Equal(shell.FindAll("template").Select(row => row.GetAttribute("data-empty")).Distinct().Count(), shell.FindAll("template").Count);
         Assert.Empty(shell.FindAll(".shell-appbar, .bottom-nav, [data-more-sheet], [data-search-sheet]"));
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, "s d hd sp dp coop folder-s folder-d folder-c")]
+    [InlineData(MixEnum.Rise, "s d hd sp dp coop folder-s folder-d folder-c")]
+    [InlineData(MixEnum.RiseArcade, "s d hd sp dp coop folder-s folder-d folder-c")]
+    [InlineData(MixEnum.Phoenix, "s d sp dp coop folder-s folder-d folder-c")]
+    [InlineData(MixEnum.XX, "s d sp dp coop folder-s folder-d folder-c")]
+    [Trait("Verifies", "SEARCH-018")]
+    [Trait("Verifies", "SEARCH-019")]
+    public async Task EveryBallTheScriptFillsIsTheMixsOwnAndSaysItsLevelInEveryWord(MixEnum mix, string kinds)
+    {
+        var shell = await RenderAsync(mix);
+
+        Assert.Equal(kinds.Split(' ').Order(), KindsOfBalls(shell).Order());
+        Assert.All(KindsOfBalls(shell), kind =>
+        {
+            var anyLevel = shell.Find($"template[data-empty='ball-{kind}']").GetAttribute("data-any-level")!;
+            var ball = EmptyRow(shell, $"ball-{kind}");
+            var (picture, words) = (ball.QuerySelector("a > img.piu-bubble")!, ball.QuerySelector("a > img.piu-bubble + [data-instead]")!);
+            Assert.Equal(2, ball.Children.Length);
+            Assert.All(new[] { picture.GetAttribute("src"), picture.GetAttribute("alt"), words.GetAttribute("aria-label"), words.QuerySelector("b")!.TextContent },
+                text => Assert.Contains(anyLevel, text));
+            Assert.Equal(picture.GetAttribute("alt"), words.GetAttribute("aria-label"));
+        });
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, "hd", "Half-Double 9999", "/difficulty/Phoenix2/hdb9999.png")]
+    [InlineData(MixEnum.Phoenix2, "folder-d", "Double 9999", "/difficulty/Phoenix2/d9999.png")]
+    [InlineData(MixEnum.Rise, "folder-d", "Half-Double 9999", "/difficulty/Phoenix2/hdb9999.png")]
+    [InlineData(MixEnum.Phoenix, "s", "Single 9999", "/difficulty/Phoenix/s9999.png")]
+    [InlineData(MixEnum.XX, "d", "Double 9999", "/difficulty/d9999.png")]
+    [InlineData(MixEnum.XX, "coop", "Co-op, 9999 players", "/difficulty/coop9999.png")]
+    [Trait("Verifies", "SEARCH-018")]
+    [Trait("Verifies", "SEARCH-019")]
+    public async Task ABallIsReadAloudAndHasThePictureOfItsMix(MixEnum mix, string kind, string aloud, string picture)
+    {
+        var ball = EmptyRow(await RenderAsync(mix), $"ball-{kind}").QuerySelector("img")!;
+
+        Assert.Equal(aloud, ball.GetAttribute("alt"));
+        Assert.EndsWith(picture, ball.GetAttribute("src"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-019")]
+    [Trait("Verifies", "SEARCH-022")]
+    public async Task TheJacketTheFaceAndTheNameTheScriptFillsStandWhereItLooksForThem()
+    {
+        var shell = await RenderAsync();
+        var jacket = EmptyRow(shell, "song").QuerySelector("[data-part=jacket]")!;
+        var person = EmptyRow(shell, "person");
+        var (face, player) = (person.QuerySelector("[data-part=face]")!, person.QuerySelector("[data-part=link] > [data-part=player]")!);
+
+        Assert.Equal(("IMG", "eager"), (jacket.TagName, jacket.GetAttribute("loading")));
+        Assert.True(jacket.NextElementSibling!.HasAttribute("data-first"));
+        Assert.True(face.HasAttribute("data-letter"));
+        Assert.Equal("IMG", face.FirstElementChild!.TagName);
+        Assert.Equal(new[] { "flag", "name", "piu-hide" }, player.Children.Select(part => part.ClassName));
+        Assert.Equal(("SPAN", ", {0}"), (player.TagName, player.LastElementChild!.TextContent));
     }
 
     [Fact]

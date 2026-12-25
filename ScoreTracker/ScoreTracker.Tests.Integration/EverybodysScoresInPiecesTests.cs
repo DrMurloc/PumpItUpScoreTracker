@@ -159,7 +159,7 @@ public sealed class EverybodysScoresInPiecesTests : IAsyncLifetime
         Assert.Equal(3, watch.Reads.Count);
         Assert.Matches(@"^SELECT \[s\]\.\[Id\]\s+FROM", watch.Reads[0].Sql);
         Assert.All(watch.Reads.Skip(1), read => Assert.Matches(@"\[Id\] IN \(", read.Sql));
-        Assert.All(watch.Reads.Skip(1), read => Assert.InRange(System.Text.RegularExpressions.Regex.Matches(read.Sql, "@few").Count,
+        Assert.All(watch.Reads.Skip(1), read => Assert.InRange(read.Sql.Split("@few").Length - 1,
             1, EFStoredScoreReader.RowsOfAPlayerAtOnce));
     }
 
