@@ -1,0 +1,14 @@
+<div class="pg-widget">
+    <FolderBar GradeCounts="_one" Total="96" Mix="MixEnum.Phoenix2">
+        <Lead><DifficultyBubble Type="ChartType.Single" Level="20" Mix="MixEnum.Phoenix2" Size="ArtSize.Tile" /></Lead>
+    </FolderBar>
+    <FolderBar GradeCounts="_all" Total="102" Mix="MixEnum.Phoenix2">
+        <Lead><DifficultyBubble Type="ChartType.Single" Level="19" Mix="MixEnum.Phoenix2" Size="ArtSize.Tile" /></Lead>
+    </FolderBar>
+</div>
+
+@code {
+    private static readonly int[] _counts = [1, 1, 2, 3, 6, 5, 6, 7, 9, 11, 9, 8, 9, 7, 5, 3];
+    private static readonly Dictionary<PhoenixLetterGrade, int> _one = new() { [PhoenixLetterGrade.SSSPlus] = 1 };
+    private static readonly Dictionary<PhoenixLetterGrade, int> _all = Enum.GetValues<PhoenixLetterGrade>().Zip(_counts).ToDictionary(part => part.First, part => part.Second);
+}

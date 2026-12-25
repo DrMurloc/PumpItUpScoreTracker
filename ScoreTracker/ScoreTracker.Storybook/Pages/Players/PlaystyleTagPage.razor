@@ -1,0 +1,72 @@
+<style>
+.pg-pair{display:inline-flex;gap:.375rem;vertical-align:middle}
+.map td:not(:first-child){white-space:nowrap}
+.pg-open{position:relative;isolation:isolate;width:18rem;max-width:100%;margin-inline:auto}
+.pg-open .piu-playstyles{margin:0}
+.pg-open>.cap{padding-left:.75rem;font:600 var(--type-small)/1.2 var(--font-display);letter-spacing:.08em;color:var(--mix-ink-muted)}
+.pg-who{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem}
+.pg-tags{display:flex;flex-wrap:wrap;gap:.375rem;justify-content:center}
+.pg-share{display:flex;width:100%;height:1.5rem;border-radius:var(--round-1);overflow:hidden;font:600 var(--type-small)/1 var(--font-display);color:black}
+.pg-share>i{display:grid;place-items:center;font-style:normal;background:var(--c)}
+.pg-glow>.piu-tag:last-child{border-color:var(--tag);box-shadow:0 0 9px color-mix(in srgb,var(--tag) 60%,transparent)}
+</style>
+
+<Play />
+
+<Section Title="The five">
+    <p>They say how someone plays, not how well. The scores are the average over the fifty charts that make up their PUMBILITY.</p>
+    <div class="scroll"><table class="map">
+        <thead><tr><th>Playstyle</th><th>On Phoenix 2</th><th>On other mixes</th></tr></thead>
+        <tbody>
+            @foreach (var style in Enum.GetValues<RecapPlayerType>())
+            {
+                <tr><td><span class="pg-pair"><PlaystyleTag Playstyle="style" /><PlaystyleTag Playstyle="style" Short="true" /></span></td><td>@FromOn(style, MixEnum.Phoenix2)</td><td>@FromOn(style, MixEnum.Phoenix)</td></tr>
+            }
+        </tbody>
+    </table></div>
+</Section>
+
+<Section Title="On a board">
+    <Example Of="typeof(Examples.PlaystyleTag.WhatItSays)" Title="What the “?” says. The scores follow the mix." />
+</Section>
+
+<Section Title="Beside a name">
+    <Example Of="typeof(Examples.PlaystyleTag.BesideAName)" Title="On someone’s own page it’s a link, to the people who play like that." />
+</Section>
+
+<Section Title="Long words">
+    <Example Of="typeof(Examples.PlaystyleTag.InSpanish)" Title="Spanish has the longest. The letters are translated too." Center="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="130">
+        <State Label="Long"><PlaystyleTag Playstyle="RecapPlayerType.PassRefiner" /></State>
+        <State Label="Short"><PlaystyleTag Playstyle="RecapPlayerType.PassRefiner" Short="true" /></State>
+        <State Label="Link"><PlaystyleTag Playstyle="RecapPlayerType.PassRefiner" Href="#" /></State>
+        <State Label="Under a mouse"><PlaystyleTag Playstyle="RecapPlayerType.PassRefiner" Href="#" data-force="hover" /></State>
+        <State Label="Under a finger"><PlaystyleTag Playstyle="RecapPlayerType.PassRefiner" Href="#" data-force="active hover" /></State>
+        <State Label="Reached by keyboard"><PlaystyleTag Playstyle="RecapPlayerType.PassRefiner" Href="#" data-force="focus" /></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="One name" Note="The one their fifty charts say today."><PlaystyleTag Playstyle="RecapPlayerType.BalancedPlayer" /></Do>
+        <Dont Title="Not three shares" Note="It has to be read like a graph, and it still doesn’t say what they are."><div class="pg-share"><i style="--c:var(--ptype-1);width:22%">22%</i><i style="--c:var(--ptype-3);width:48%">48%</i><i style="--c:var(--ptype-4);width:30%">30%</i></div></Dont>
+        <Do Title="All five drawn alike" Note="None of them is the one to be."><div class="pg-tags"><PlaystyleTag Playstyle="RecapPlayerType.PassPusher" /><PlaystyleTag Playstyle="RecapPlayerType.Perfectionist" /></div></Do>
+        <Dont Title="No glow for one" Note="It looks like a prize."><div class="pg-tags pg-glow"><PlaystyleTag Playstyle="RecapPlayerType.PassPusher" /><PlaystyleTag Playstyle="RecapPlayerType.Perfectionist" /></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static string FromOn(RecapPlayerType style, MixEnum mix) =>
+        RecapPlayerTypeCalculator.FloorFor(style, mix) is { } floor ? $"from {floor:N0}" : $"under {RecapPlayerTypeCalculator.FloorFor(style + 1, mix):N0}";
+
+    internal static readonly Playground Playground = new(typeof(PlaystyleTag),
+        new("Style", "Pass Pusher", "Pass Refiner", "Balanced Player", "Competitive", "Perfectionist") { Label = "Playstyle", Start = "Balanced Player" }, new("Short"), new("Link") { Start = "false" })
+    {
+        Sets = turned => [("Playstyle", Enum.Parse<RecapPlayerType>(turned["Style"].Replace(" ", ""))), ("Href", turned.Is("Link") ? new Named("@PeopleLikeThat", "#") : null)]
+    };
+
+    internal static readonly RenderFragment Picture = @<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem">@foreach (var style in Enum.GetValues<RecapPlayerType>()) {<PlaystyleTag Playstyle="style" />}</div>;
+}

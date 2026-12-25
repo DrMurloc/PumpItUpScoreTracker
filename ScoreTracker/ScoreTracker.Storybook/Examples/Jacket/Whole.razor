@@ -1,0 +1,10 @@
+<div class="pg-wall">
+    @foreach (var name in _songs)
+    {
+        <Jacket Song="SampleSongs.Named(name)" Eager="true" />
+    }
+</div>
+
+@code {
+    private static readonly string[] _songs = ["INFINITY", "The Reverie", "Cycling!", "Vacuum", "Showdown", "Dancing", "Paved Garden", "That Kitty (PIU Edit.)"];
+}

@@ -1,0 +1,15 @@
+<ul class="piu-list" aria-label="Your communities">
+    @foreach (var (name, note) in _communities)
+    {
+        <ListRow Title="@name" Href="#" Note="@note">
+            <Lead><Monogram Name="@name" Size="ArtSize.Card" /></Lead>
+        </ListRow>
+    }
+</ul>
+
+@code {
+    private static readonly (string Name, string Note)[] _communities =
+    [
+        ("Bay Area Pump", "United States, 42 members"), ("Seoul Steps", "South Korea, 118 members"), ("Pump Berlin", "Germany, 27 members"), ("Friday Bracket", "Invite only, 7 players")
+    ];
+}

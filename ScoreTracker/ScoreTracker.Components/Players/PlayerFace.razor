@@ -1,0 +1,23 @@
+@namespace ScoreTracker.Components
+@attribute [Says("The picture alone, always a circle. Without a picture it’s the first letter of the name, and a picture that doesn’t load leaves the letter.")]
+@inject IStringLocalizer L
+
+@Faces.Of(Player, Hidden ? null : Player.HasLeft ? L["Someone who left"].Value : Player.Name, $"--face:{Faces.HeightOf(Size)}", More)
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("Whose face it is. The name is read aloud.")]
+    public PlayerCard Player { get; set; } = null!;
+
+    [Parameter]
+    [Says("The same four.")]
+    public ArtSize Size { get; set; }
+
+    [Parameter]
+    [Says("The name is beside it, so it isn’t read twice.")]
+    public bool Hidden { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

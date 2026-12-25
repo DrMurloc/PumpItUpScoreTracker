@@ -29,7 +29,7 @@
     <ul class="pg-which" lang="@Reader.Language">
         <li><b>Popover</b><span class="for">A few lines about one thing, or one setting.</span></li>
         <li><b><TextLink Href="/Components/Menu">Menu</TextLink></b><span class="for">Things to do, or one thing to pick.</span><span class="try"><Menu Label="More about this comment"><MenuItem Icon="IconName.Edit">Edit</MenuItem><MenuItem Icon="IconName.Delete" Tone="Tone.Danger">Delete</MenuItem></Menu></span></li>
-        <li><b><TextLink Href="/Components/HelpTip">Help tip</TextLink></b><span class="for">What a word means.</span><span class="try">PUMBILITY <HelpTip Text="HelpText.Pumbility" /></span></li>
+        <li><b><TextLink Href="/Components/HelpTip">Help tip</TextLink></b><span class="for">What a word means.</span><span class="try">PUMBILITY <EachMix><HelpTip Text="HelpText.Pumbility" /></EachMix></span></li>
         <li><b><TextLink Href="/Components/Dialog">Dialog</TextLink></b><span class="for">A whole job, with a button to finish it.</span></li>
     </ul>
 </Section>
@@ -37,8 +37,11 @@
 @code {
     private const string Peers = "Your peers on Odin D23";
 
-    internal static readonly RenderFragment Picture = @<div data-drawn><Popover Label="@Peers" Title="@Peers" Note="#11 of 94 peers">
-        <ChildContent>6 more haven’t passed it, 2 of them broke.</ChildContent>
-        <Foot>Official board data, as of 18 Oct.</Foot>
-    </Popover></div>;
+    private static readonly PlayMark[] Marks =
+    [
+        new(PlayMarkKind.Top50, $"#{6}", "In your PUMBILITY top 50"), new(PlayMarkKind.Gain, "+7.6", "What this play added to your PUMBILITY"),
+        new(PlayMarkKind.First, "1st in S26", "One of your first passes in this folder"), new(PlayMarkKind.Tries, "12 tries", "Attempts before this clear")
+    ];
+
+    internal static readonly RenderFragment Picture = @<div data-drawn style="grid-template-columns:max-content 1fr"><PlayMarks Items="Marks" /></div>;
 }

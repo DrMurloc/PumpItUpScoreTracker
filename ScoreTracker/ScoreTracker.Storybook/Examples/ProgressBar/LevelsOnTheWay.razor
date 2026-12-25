@@ -1,0 +1,10 @@
+<div class="pg-bars">
+    <ProgressBar Label="DIAMOND to RED BERYL" Value="737.55" Max="1000" Marks="_gems" />
+    <ProgressBar Label="[S] EXPERT to SINGLE MASTER" Value="150.95" Max="1500" Marks="_singles" />
+</div>
+
+@code {
+    private static readonly BarMark[] _gems = [new("LV.2", 200), new("LV.3", 400), new("LV.4", 600), new("LV.5", 800)];
+
+    private static readonly BarMark[] _singles = [.. _gems, new("LV.6", 1000), new("LV.7", 1100), new("LV.8", 1200), new("LV.9", 1300), new("LV.10", 1400)];
+}

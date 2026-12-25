@@ -1,0 +1,71 @@
+<style>
+.pg-feed{display:grid;margin:0;padding:0;list-style:none}
+.pg-feed>li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:1.25rem;padding:.8125rem 1.25rem}
+.pg-feed>li+li{border-top:1px solid var(--line)}
+.pg-feed p{margin:0;font-size:var(--type-body);line-height:1.75}
+.pg-feed .piu-time{font-size:var(--type-note);color:var(--mix-ink-muted);white-space:nowrap}
+.pg-room{width:100%;contain:inline-size}
+.pg-fit{container-type:inline-size;width:var(--pg-w);max-width:100%;margin-inline:auto;padding-block:.5rem;border-inline:1px dashed var(--line-strong)}
+.pg-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 1.75rem;align-items:start}
+.pg-two>figure{margin:0;min-width:0}
+.pg-two>figure>figcaption{margin-top:.5rem;text-wrap:pretty;font-size:var(--type-note);color:var(--mix-ink-muted)}
+.pg-two>figure>figcaption>b{display:block;font:600 var(--type-body)/1.3 var(--font-display);letter-spacing:.005em;color:var(--mix-ink)}
+.pg-cell{container-type:inline-size;display:grid;align-items:center;width:15rem;max-width:100%;min-height:4rem;padding:.625rem .75rem;border:1px solid var(--line);border-radius:var(--round-2);background:var(--mix-surface)}
+.pg-say{margin:0;font-size:var(--type-body);line-height:1.75}
+@@container stage (max-width:36rem){.pg-feed>li{padding-inline:.875rem}.pg-two{grid-template-columns:minmax(0,1fr)}}
+@@container stage (max-width:16rem){.pg-feed>li{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<Example Of="typeof(Examples.ChartName.InASentence)" Title="A chart where a word would be. Press one." Flush="true" />
+
+<Section Title="Try it">
+    <Play />
+</Section>
+
+<Section Title="In facts and search">
+    <Example Of="typeof(Examples.ChartName.InFacts)" Title="A night in five facts." />
+</Section>
+
+<Section Title="Every state">
+    <EachMix Context="mix">
+        <States Min="270">
+            <State Label="At rest"><ChartName Chart="SampleCharts.Infinity" Mix="mix" /></State>
+            <State Label="Under a mouse"><ChartName Chart="SampleCharts.Infinity" Mix="mix" data-force="hover" /></State>
+            <State Label="Under a finger"><ChartName Chart="SampleCharts.Infinity" Mix="mix" data-force="active" /></State>
+            <State Label="Reached by keyboard"><ChartName Chart="SampleCharts.Infinity" Mix="mix" data-force="focus" /></State>
+            <State Label="With a note"><ChartName Chart="SampleCharts.Infinity" Mix="mix" Note="Lunatic Sounds" /></State>
+            <State Label="Small"><ChartName Chart="SampleCharts.Infinity" Mix="mix" Size="Size.Small" /></State>
+            <State Label="Without the picture"><ChartName Chart="SampleCharts.Infinity" Mix="mix" ShowPicture="false" /></State>
+            <State Label="Not a link" Note="Nothing answers a mouse."><ChartName Chart="SampleCharts.Infinity" Mix="mix" Plain="true" /></State>
+        </States>
+    </EachMix>
+</Section>
+
+<Section Title="Tight places">
+    <Example Of="typeof(Examples.ChartName.TightPlaces)" NoCode="true" />
+</Section>
+
+<Section Title="Typed out">
+    <p>Only where no picture can go, like a page’s title or copied text, is it written Neo Catharsis S25.</p>
+    <Duo>
+        <Do Title="Bubble and name" Note="Seen before it’s read, and a press opens it."><EachMix Context="mix"><div class="pg-say">You passed <ChartName Chart="SampleCharts.NeoCatharsis" Mix="mix" Size="Size.Small" ShowPicture="false" /> for the first time.</div></EachMix></Do>
+        <Dont Title="Words" Note="One more word in the line, with nothing to press."><div class="pg-say">You passed Neo Catharsis S25 for the first time.</div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly IReadOnlyDictionary<string, Chart> Sample = new Dictionary<string, Chart>
+    {
+        ["Odin"] = SampleCharts.Odin, ["8 6"] = SampleCharts.EightSix, ["The longest"] = SampleCharts.LongestName, ["No picture"] = SampleCharts.WithoutAPicture
+    };
+
+    internal static readonly Playground Playground = new(typeof(ChartName),
+        new("Of", [.. Sample.Keys]) { Label = "Chart" }, new("Note") { Start = "Gram" }, new("Width") { From = 90, To = 360, Start = "300" },
+        new("ShowPicture") { Label = "With the picture", Start = "true" }, new("Small") { Start = "false" }, new("Plain") { Label = "Not a link" })
+    {
+        Sets = turned => [("Chart", new Named("chart", Sample[turned["Of"]])), ("Mix", Named.ReadersMix), ("Size", turned.Is("Small") ? Size.Small : Size.Medium)],
+        Around = (name, turned) => @<div class="pg-room"><div class="pg-fit" style="--pg-w:@(turned["Width"])px">@name</div></div>
+    };
+
+    internal static readonly RenderFragment Picture = @<EachMix Context="mix"><div style="display:grid;gap:.875rem;justify-items:start"><ChartName Chart="SampleCharts.Odin" Mix="mix" Note="Gram" /><ChartName Chart="SampleCharts.Infinity" Mix="mix" /><ChartName Chart="SampleCharts.NeoCatharsis" Mix="mix" Size="Size.Small" ShowPicture="false" /></div></EachMix>;
+}

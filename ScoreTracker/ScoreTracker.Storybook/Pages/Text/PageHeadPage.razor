@@ -11,6 +11,11 @@
 <Section Title="Three sizes">
     <Example Of="typeof(Examples.PageHead.SmallOne)" Title="Small, for lists and admin pages. The crumbs are the way back." />
     <Example Of="typeof(Examples.PageHead.MediumOne)" Title="Medium, for every other page." />
+    <Example Of="typeof(Examples.PageHead.LargeOne)" Title="Large, for a season or something to read." />
+</Section>
+
+<Section Title="A face or letters">
+    <Example Of="typeof(Examples.PageHead.AFaceOrLetters)" />
 </Section>
 
 <Section Title="Before the name is here">
@@ -40,13 +45,13 @@
     internal static readonly Playground Playground = new(typeof(PageHead),
         new("Title") { Start = "PUMBILITY" }, new("Eyebrow") { Start = "Phoenix 2" }, new("Note") { Start = "The sum of your 50 best-rated charts." },
         new("Size", "small", "medium", "large") { Start = "medium" }, new("Actions", "none", "icon", "button", "both"),
-        new("BigNumber") { Label = "Big number", Start = "true" }, new("Crumbs") { Start = "false" })
+        new("BigNumber") { Label = "Big number", Start = "true" }, new("Crumbs") { Start = "false" }, new("Lead") { Start = "false" })
     {
         Wide = true,
         Sets = turned =>
         [
             ("EyebrowLink", new Named("@_howItWorks", HowItWorks)), ("Crumbs", turned.Is("Crumbs") ? new Named("@_way", Way("Rankings")) : null),
-            ("BigNumber", turned.Is("BigNumber") ? typeof(Examples.PageHead.ItsNumber) : null),
+            ("Lead", turned.Is("Lead") ? typeof(Examples.PageHead.ItsFace) : null), ("BigNumber", turned.Is("BigNumber") ? typeof(Examples.PageHead.ItsNumber) : null),
             ("Actions", turned["Actions"] switch
             {
                 "icon" => typeof(Examples.PageHead.Share), "button" => typeof(Examples.PageHead.Import), "both" => typeof(Examples.PageHead.ImportAndShare), _ => null

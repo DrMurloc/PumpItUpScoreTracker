@@ -15,7 +15,7 @@
 
   <ItemGroup>
     <!-- An example is drawn and printed from the same file, so its text goes into the assembly as well. -->
-    <EmbeddedResource Include="Examples\**\*.razor;Examples\**\*.txt" />
+    <EmbeddedResource Include="Examples\**\*.razor;Examples\**\*.txt" Exclude="Examples\_Imports.razor" />
   </ItemGroup>
 
   <ItemGroup>

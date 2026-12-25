@@ -1,0 +1,10 @@
+<ul class="pg-flags">
+    @foreach (var country in _countries)
+    {
+        <li><GameArt Art="ArtKind.Flag" Name="@country" Picture="@SamplePlayers.FlagOf(country)" Hidden="true" />@country</li>
+    }
+</ul>
+
+@code {
+    private static readonly string[] _countries = ["Brazil", "Canada", "Chile", "France", "Germany", "South Korea", "Spain", "United States"];
+}

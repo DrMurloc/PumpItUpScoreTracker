@@ -1,0 +1,40 @@
+<style>
+.pg-gems{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:1.5rem .5rem;width:100%}
+.pg-gems>div{display:grid;justify-items:center;gap:.5rem;text-align:center}
+.pg-gems>div>span:last-child{font:600 var(--type-body)/1.15 var(--font-display);color:var(--mix-ink-muted)}
+.pg-sizes{display:flex;flex-wrap:wrap;align-items:center;gap:1.25rem 2.5rem}
+.pg-long{display:grid;justify-items:start;gap:1rem}
+</style>
+
+<Example Of="typeof(Examples.TitleBadge.BesideANumber)" Title="Beside a page’s own number." />
+
+<Section Title="The eight gems">
+    <Example Of="typeof(Examples.TitleBadge.EightGems)" Title="The site’s own pictures." />
+</Section>
+
+<Section Title="Three sizes">
+    <Example Of="typeof(Examples.TitleBadge.ThreeSizes)" Title="22 in a row, 44 in a panel, 60 beside a page’s own number." />
+</Section>
+
+<Section Title="Without a picture">
+    <p>Only PUMBILITY levels have one. Every other title is its words, in the height the picture would have had.</p>
+    <Example Of="typeof(Examples.TitleBadge.NewTitles)" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="190">
+        <State Label="At rest"><TitleBadge Name="DIAMOND LV.4" Mix="MixEnum.Phoenix2" /></State>
+        <State Label="With its name"><TitleBadge Name="DIAMOND LV.4" Mix="MixEnum.Phoenix2" ShowName="true" /></State>
+        <State Label="A link under a mouse"><TitleBadge Name="DIAMOND LV.4" Mix="MixEnum.Phoenix2" ShowName="true" Href="#" data-force="hover" /></State>
+        <State Label="Reached by keyboard"><TitleBadge Name="DIAMOND LV.4" Mix="MixEnum.Phoenix2" ShowName="true" Href="#" data-force="focus" /></State>
+        <State Label="No picture"><TitleBadge Name="[S] EXPERT LV.1" Mix="MixEnum.Phoenix2" /></State>
+    </States>
+</Section>
+
+<Section Title="Tight places">
+    <Example Of="typeof(Examples.TitleBadge.TightPlaces)" Title="The longest title there is, in the largest size." Phone="true" />
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<TitleBadge Name="DIAMOND LV.4" Mix="MixEnum.Phoenix2" ShowName="true" Size="Size.Large" />;
+}

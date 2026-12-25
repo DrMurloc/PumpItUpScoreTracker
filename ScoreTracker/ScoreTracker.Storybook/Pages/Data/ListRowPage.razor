@@ -2,12 +2,20 @@
 .pg-wide{width:100%}
 </style>
 
+<Example Of="typeof(Examples.ListRow.Communities)" Title="The whole row is the link. Press anywhere on it." />
+
+<Section Title="With buttons">
+    <p>A row can open something and still have buttons. A press on a button is never a press on the row.</p>
+    <Example Of="typeof(Examples.ListRow.ASongsCharts)" Title="A song, and a bubble for each chart. A press on a bubble opens that chart." />
+</Section>
+
 <Section Title="What you reached">
     <Example Of="typeof(Examples.ListRow.Milestones)" Title="A Tag leads and says what kind of news it is. The end says from where to where." />
 </Section>
 
 <Section Title="Checks and jobs">
     <Example Of="typeof(Examples.ListRow.Checks)" Title="A sign says how each check went. The one that failed says how to fix it." />
+    <Example Of="typeof(Examples.ListRow.AJob)" Title="A job’s progress has a line of its own, under the name." />
 </Section>
 
 <Section Title="Every state">
@@ -24,6 +32,7 @@
 </Section>
 
 <Section Title="On a phone">
+    <Example Of="typeof(Examples.ListRow.ALongName)" Title="A long name takes the lines it needs. Buttons go under it before it’s squeezed." Phone="true" />
     <Example Of="typeof(Examples.ListRow.Narrow)" Title="Narrow, the Tag is over the name." Phone="true" NoCode="true" />
 </Section>
 
@@ -39,5 +48,5 @@
     {
     }
 
-    internal static readonly RenderFragment Picture = @<ul class="piu-list" style="width:300px"><ListRow Href="#" Title="Bay Area Pump" Note="42 members" TagWords="Creator" /><ListRow Href="#" Title="Seoul Steps" Note="118 members" /></ul>;
+    internal static readonly RenderFragment Picture = @<ul class="piu-list" style="width:300px"><ListRow Href="#" Title="Bay Area Pump" Note="42 members" TagWords="Creator"><Lead><Monogram Name="Bay Area Pump" Size="ArtSize.Card" /></Lead></ListRow><ListRow Href="#" Title="Seoul Steps" Note="118 members"><Lead><Monogram Name="Seoul Steps" Size="ArtSize.Card" /></Lead></ListRow></ul>;
 }

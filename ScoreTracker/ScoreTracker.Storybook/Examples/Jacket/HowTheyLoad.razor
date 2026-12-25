@@ -1,0 +1,7 @@
+<div class="pg-scroll" tabindex="0" role="region" aria-label="Every song">
+    @foreach (var (song, at) in SampleSongs.All.Select((song, at) => (song, at)))
+    {
+        <Jacket Song="song" Size="ArtSize.Tile" Eager="at < 8" />
+    }
+</div>
+<p class="pg-count" data-counts-pictures><b>0</b> of @SampleSongs.All.Count pictures loaded</p>

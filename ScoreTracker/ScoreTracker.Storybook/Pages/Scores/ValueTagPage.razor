@@ -1,0 +1,14 @@
+<style>
+.pg-sizes{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1.25rem 2.5rem}
+.pg-sizes>div{display:grid;gap:.625rem;justify-items:start}
+.pg-sizes span:not([class]){display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.pg-sizes small{font:500 var(--type-note)/1.2 var(--font-display);color:var(--mix-ink-muted)}
+</style>
+
+<Section Title="Three sizes">
+    <Example Of="typeof(Examples.ValueTag.ThreeSizes)" />
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div class="piu-row" data-gap="16"><ValueTag Value="364.07" Size="Size.Large" /><ValueTag Value="341.04" Hollow="true" Size="Size.Large" /><ValueTag Value="+4.9" Size="Size.Large" /></div>;
+}

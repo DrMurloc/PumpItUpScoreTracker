@@ -1,0 +1,92 @@
+@namespace ScoreTracker.Components
+@attribute [Says("What something is worth is a `ValueTag`. How much it moved is a Change.")]
+@inject IStringLocalizer L
+
+@if (From != null && To != null)
+{
+    <span @attributes="More" class="piu-delta" data-way="@(By == null ? "ends" : Way)" data-size="@SizeWord"><span class="from">@From</span>@IconArt.Draw(IconName.On)<span class="piu-hide"> @L["changed to"] </span><span class="to">@To</span>@if (By != null) {<span class="by" role="@(Aloud == null ? null : "img")" aria-label="@Aloud">@Moved</span>}</span>
+}
+else if (By == null)
+{
+    <span @attributes="More" class="piu-delta" data-way="new" data-size="@SizeWord">@L["New"]</span>
+}
+else
+{
+    <span @attributes="More" class="piu-delta" data-way="@Way" data-size="@SizeWord" role="@(Aloud == null ? null : "img")" aria-label="@Aloud">@Moved</span>
+}
+
+@code {
+    private const double Whole = 10;
+    private const double Tiny = 1e-9;
+
+    private double _amount;
+    private string _written = "";
+
+    [Parameter]
+    [Says("The difference, up or harder above zero. It’s cut and never rounded up: whole from 10 up, one decimal from 1, two below. What’s cut to zero is no change. `null` with no `From` and `To` says “New”.")]
+    public double? By { get; set; }
+
+    [Parameter]
+    [Says("`Amount` has a sign, `Places` an arrow, `Difficulty` an arrow in a warm or a cool ink.")]
+    public ChangeKind Of { get; set; }
+
+    [Parameter]
+    [Says("“last week”. Read aloud: “Up 55 places, since last week”.")]
+    public string? Since { get; set; }
+
+    [Parameter]
+    [Says("12, 14 or 18 px. Without one it’s as large as the words it stands with.")]
+    public Size? Size { get; set; }
+
+    [Parameter]
+    [Says("What it was: a number, a `DifficultyBubble` or a `Tag`.")]
+    public RenderFragment? From { get; set; }
+
+    [Parameter]
+    [Says("What it is now.")]
+    public RenderFragment? To { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string? SizeWord => Size?.Name();
+
+    private bool IsNone => _amount == 0;
+
+    private bool IsUp => By > 0;
+
+    private string Way => (IsNone, Of) switch
+    {
+        (true, _) => "same",
+        (_, ChangeKind.Difficulty) => IsUp ? "harder" : "easier",
+        _ => IsUp ? "up" : "down"
+    };
+
+    protected override void OnParametersSet()
+    {
+        var size = Math.Abs(By ?? 0);
+        var decimals = size >= Whole || size == Math.Floor(size) ? 0 : size >= 1 ? 1 : 2;
+        var step = Math.Pow(10, decimals);
+        _amount = Math.Floor(size * step + Tiny) / step;
+        _written = _amount.ToString($"N{decimals}");
+    }
+
+    private RenderFragment Moved => @<text>@if (IsNone) {@Figure.Dash} else if (Of == ChangeKind.Amount) {@($"{(IsUp ? "+" : "−")}{_written}")} else {<svg class="tri" data-down="@((!IsUp).When())" viewBox="0 0 10 8" aria-hidden="true"><path d="M5 0 10 8H0Z" /></svg>@_written}</text>;
+
+    private string? Aloud
+    {
+        get
+        {
+            string? moved = (IsNone, Of) switch
+            {
+                (true, _) => L["No change"],
+                (_, ChangeKind.Places) when _amount == 1 => IsUp ? L["Up 1 place"] : L["Down 1 place"],
+                (_, ChangeKind.Places) => IsUp ? L["Up {0} places", _written] : L["Down {0} places", _written],
+                (_, ChangeKind.Difficulty) => IsUp ? L["{0} harder", _written] : L["{0} easier", _written],
+                _ when Since == null => (string?)null,
+                _ => IsUp ? L["Up {0}", _written] : L["Down {0}", _written]
+            };
+            return Since == null || moved == null ? moved : L["{0}, since {1}", moved, Since];
+        }
+    }
+}

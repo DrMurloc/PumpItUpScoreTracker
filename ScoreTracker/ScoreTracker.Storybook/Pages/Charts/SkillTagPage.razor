@@ -1,0 +1,32 @@
+<style>
+.pg-kinds{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr) minmax(0,1.5fr) minmax(0,1fr);gap:.75rem 1rem;margin:0}
+.pg-kinds>*{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:center;justify-items:start}
+.pg-kinds>*+*{padding-top:.75rem;border-top:1px solid var(--line)}
+.pg-kinds>.top{font:500 var(--type-note)/1.2 var(--font-display);color:var(--mix-ink-muted)}
+.pg-kinds>.top+*{border-top-color:var(--line-strong)}
+.pg-kinds>*>b{font:600 var(--type-body)/1.2 var(--font-display)}
+@@container stage (max-width:32rem){.pg-kinds{grid-template-columns:auto minmax(0,1fr);column-gap:.75rem}.pg-kinds>*>:nth-child(4){grid-column:1/-1}.pg-kinds>.top>:nth-child(4){display:none}.pg-kinds>*{row-gap:.375rem}.pg-kinds>*>b{grid-column:1/-1}.pg-kinds>.top>:first-child{display:none}}
+@@container stage (max-width:16rem){.pg-kinds{display:block}.pg-kinds>*{display:flex;flex-wrap:wrap;gap:.375rem}.pg-kinds>*+*{margin-top:.75rem}.pg-kinds>*>b{flex:0 0 100%}.pg-kinds>.top{display:none}.pg-kinds>.top+*{margin-top:0;padding-top:0;border-top:0}}
+</style>
+
+<Section Title="Five kinds">
+    <p>The color is the kind. The filled ones are what the chart is known for. With a ✦, few charts of its folder have it.</p>
+    <Example Of="typeof(Examples.SkillTag.FiveKinds)" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="132">
+        <State Label="At rest"><SkillTag Name="Bracket Runs" Category="SkillKind.Brackets" /></State>
+        <State Label="Core"><SkillTag Name="Bracket Runs" Category="SkillKind.Brackets" Core="true" /></State>
+        <State Label="With a number"><SkillTag Name="Bracket Runs" Category="SkillKind.Brackets" Amount="31%" /></State>
+        <State Label="Core, with a number"><SkillTag Name="Bracket Runs" Category="SkillKind.Brackets" Core="true" Amount="31%" /></State>
+        <State Label="A link, under a mouse"><SkillTag Name="Bracket Runs" Category="SkillKind.Brackets" Href="#" data-force="hover" /></State>
+        <State Label="Under a finger"><SkillTag Name="Bracket Runs" Category="SkillKind.Brackets" Href="#" data-force="active hover" /></State>
+        <State Label="Reached by keyboard"><SkillTag Name="Bracket Runs" Category="SkillKind.Brackets" Href="#" data-force="focus" /></State>
+        <State Label="Core, under a mouse"><SkillTag Name="Bracket Runs" Category="SkillKind.Brackets" Core="true" Href="#" data-force="hover" /></State>
+    </States>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div style="display:flex;flex-wrap:wrap;gap:.5rem .375rem;justify-content:center;zoom:1.3"><SkillTag Name="Twists" Category="SkillKind.Twists" Core="true" /><SkillTag Name="Bracket Runs" Category="SkillKind.Brackets" /><SkillTag Name="Drills" Category="SkillKind.StaminaAndRuns" Core="true" /><SkillTag Name="Splits" Category="SkillKind.DoublesTech" /><SkillTag Name="Footswitches" Category="SkillKind.Tech" Core="true" /></div>;
+}

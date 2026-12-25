@@ -1,4 +1,8 @@
 @namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@using ScoreTracker.SharedKernel.ValueTypes
 @attribute [Says("Every `Help` in the library takes what `Text` takes.")]
 @attribute [AnswersKey("Enter, Space", "Opens it, and closes it.")]
 @attribute [AnswersKey("Tab", "Goes on to its link, then on, and it closes.")]
@@ -16,11 +20,18 @@ else
 <span class="piu-float piu-help" popover id="@_id" role="note" aria-label="@(Title ?? _words.Label ?? Word)"><span class="pad">
     @if (Title != null) {<b>@Title</b>}
     <span>@_words.Text</span>
-    @if (Picture != null) {<span class="art">@Picture</span>}
+    @if ((Picture ?? ItsOwn) is { } picture) {<span class="art">@picture</span>}
     @if (_words.Href != null) {<a href="@_words.Href">@L["How it works"]@IconArt.Draw(IconName.Next)</a>}
 </span></span>
 
 @code {
+    private const int SampleLevel = 23;
+    private const int OwnLevel = 20;
+    private const int AtItsLevel = 965_000;
+    private const int OneLevelOf = 17_500;
+
+    private static readonly int[] NearYou = [931_854, 947_674, 962_450, 974_229, 988_694];
+
     private readonly string _id = $"help-{Guid.NewGuid():N}"[..13];
 
     private HelpWords _words = null!;
@@ -52,6 +63,61 @@ else
 
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    [CascadingParameter]
+    private MixEnum Mix { get; set; } = MixEnum.Phoenix2;
+
+    private RenderFragment? ItsOwn => _words.Picture switch
+    {
+        HelpPicture.WhatOneIsWorth when Mix.HasPumbility() => WhatOneIsWorth(),
+        HelpPicture.OneLevelUpAndDown when !Mix.UsesLegacyScoring() => OneLevelUpAndDown,
+        HelpPicture.TheMiddleOfFive when !Mix.UsesLegacyScoring() => TheMiddleOfFive,
+        HelpPicture.EveryPlate when Mix.AwardsOf().Count > 0 => EveryPlate,
+        _ => null
+    };
+
+    private ChartType SampleType => MixProfiles.For(Mix).ChartTypes.Contains(ChartType.Double) ? ChartType.Double : ChartType.Single;
+
+    private RenderFragment WhatOneIsWorth()
+    {
+        var (rules, type, grade) = (ScoringConfiguration.PumbilityScoring(Mix, false), SampleType, PhoenixLetterGrade.SS);
+        var plate = Mix.AwardsOf().Contains(PhoenixPlate.TalentedGame) ? PhoenixPlate.TalentedGame : Mix.AwardsOf()[0];
+        var (total, forGrade, forPlate) = (rules.GetScore(type, SampleLevel, grade.GetMinimumScoreFor(Mix), plate), rules.LetterGradeModifierFor(grade, type), rules.PlateModifierFor(plate, type));
+        var worth = total.ToString("N2");
+        if (!Mix.UsesPhoenix2Pumbility())
+            return @<span class="sum"><DifficultyBubble Type="type" Level="SampleLevel" Mix="Mix" loading="lazy" />@GameMarks.Letter(grade, Mix, isLazy: true)<b>@((total / forGrade).ToString("N0"))</b><i>×</i><b>@forGrade</b><i>=</i><b>@worth</b></span>;
+        return @<span class="sum"><DifficultyBubble Type="type" Level="SampleLevel" Mix="Mix" loading="lazy" />@GameMarks.Letter(grade, Mix, isLazy: true)@GameMarks.Plate(plate, Mix, isLazy: true)<b>@((total / (forGrade + forPlate)).ToString("N0"))</b><i>×</i><b><i>(</i>@forGrade</b><i>+</i><b>@forPlate<i>)</i></b><i>=</i><b>@worth</b></span>;
+    }
+
+    private RenderFragment OneLevelUpAndDown => @<span class="steps"><DifficultyBubble Type="SampleType" Level="OwnLevel" Mix="Mix" loading="lazy" />@foreach (var step in new[] { -1, 0, 1 }) {<span class="step"><b>@(OwnLevel + step)</b><i></i><small>@((AtItsLevel + step * OneLevelOf).ToString("N0"))</small></span>}</span>;
+
+    private RenderFragment TheMiddleOfFive
+    {
+        get
+        {
+            var middle = NearYou[NearYou.Length / 2];
+            return @<span class="five"><span class="line">@foreach (var score in NearYou) {<i style="left:@AlongTheLine(score)" data-mid="@((score == middle).When())"></i>}</span><small>@NearYou[0].ToString("N0")</small><b style="left:@AlongTheLine(middle)">@GameMarks.Letter(PhoenixScore.From(middle).LetterGradeFor(Mix), Mix, isLazy: true)@middle.ToString("N0")</b><small>@NearYou[^1].ToString("N0")</small></span>;
+        }
+    }
+
+    private static string AlongTheLine(int score) => FormattableString.Invariant($"{100.0 * (score - NearYou[0]) / (NearYou[^1] - NearYou[0]):0.0}%");
+
+    private RenderFragment EveryPlate => @<span class="marks">@foreach (var plate in Mix.AwardsOf().OrderDescending()) {@GameMarks.Plate(plate, Mix, isLazy: true)<span>@MeaningOf(plate)</span>}</span>;
+
+    private string MeaningOf(PhoenixPlate plate)
+    {
+        foreach (var rule in PhoenixPlateHelperMethods.Tolerances)
+            if (rule.Plate == plate)
+                return rule switch
+                {
+                    { Axis: PlateAxis.NonPerfects } => L["Perfects only"],
+                    { Axis: PlateAxis.GoodsBadsAndMisses } => L["Greats at worst"],
+                    { Axis: PlateAxis.BadsAndMisses } => L["No bads or misses"],
+                    { MaxAllowed: 0 } => L["No misses"],
+                    _ => L["Up to {0} misses", rule.MaxAllowed]
+                };
+        return L["Over {0} misses", PhoenixPlateHelperMethods.Tolerances.Max(rule => rule.MaxAllowed)];
+    }
 
     protected override void OnParametersSet()
     {

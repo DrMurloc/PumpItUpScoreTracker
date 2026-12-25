@@ -1,0 +1,10 @@
+<div class="pg-sizes">
+    @foreach (var (size, words) in _sizes)
+    {
+        <div><span><ValueTag Value="364" Size="size" /><ValueTag Value="341" Hollow="true" Size="size" /><ValueTag Value="+4.9" Size="size" /><ValueTag Value="868" Unit="pts" Size="size" /></span><small>@words</small></div>
+    }
+</div>
+
+@code {
+    private static readonly (Size Size, string Words)[] _sizes = [(Size.Small, "Small, 12: in a widget"), (Size.Medium, "Medium, 13: on every chart"), (Size.Large, "Large, 18: beside a big score")];
+}

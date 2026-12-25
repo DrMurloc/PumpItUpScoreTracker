@@ -1,0 +1,114 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-progress" data-size="@Size.Word()" data-tone="@Ink" data-over="@((Value > Max).When())">
+    <div class="line"><span class="label">@Label</span><span class="words">@if (Ink == "warn") {@IconArt.Draw(IconName.Careful)} else if (Ink == "ok" && Value >= Max) {@IconArt.Draw(IconName.Done)}<span>@Figure.WithBold(Said, Amount)</span></span></div>
+    @if (Marks.Count > 0)
+    {
+        <div class="marks" aria-hidden="true">@foreach (var (mark, hides) in Placed) {<span data-passed="@((Value >= mark.At).When())" data-hide="@hides" style="@FormattableString.Invariant($"--at:{ShareOf(mark.At):0.#####}")"><b>@mark.Words</b></span>}</div>
+    }
+    <span class="piu-meter" role="progressbar" aria-label="@Label" aria-valuenow="@((int)Math.Floor(ShareOf(Value) * 100))" aria-valuemin="0" aria-valuemax="100" aria-valuetext="@Said" data-gained="@IsNew.When()" style="@Look">
+        @if (IsNew)
+        {
+            <i class="was" style="@TwoParts"></i><i class="gain" style="@TwoParts"></i>
+        }
+        else
+        {
+            <i style="@FormattableString.Invariant($"--v:{ShareOf(Value):0.#####}")"></i>
+        }
+    </span>
+</div>
+
+@code {
+    private const double HalfALetter = .18;
+    private const double Edge = .25;
+    private const double Apart = .375;
+    private const double Narrowest = 7;
+
+    private static readonly int[] Rooms = [9, 12, 15, 18, 24, 32, 44, 60];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("How much.")]
+    public double Value { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The goal.")]
+    public double Max { get; set; } = 100;
+
+    [Parameter]
+    [Says("The part of Value that’s new. Drawn lighter, never under 5 px.")]
+    public double Gained { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What fills up.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [Says("The amount, at the right end: “61 of 100” when nothing is set. For time, and for “2:10 over”.")]
+    public string? Words { get; set; }
+
+    [Parameter]
+    [Says("Levels on the way: a word, and where it is in the bar’s own numbers.")]
+    public IReadOnlyList<BarMark> Marks { get; set; } = [];
+
+    [Parameter]
+    [Says("Good when it’s done, Caution when a budget is nearly gone or over.")]
+    public Tone Tone { get; set; }
+
+    [Parameter]
+    [Says("4, 8 or 12 high.")]
+    public Size Size { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string? Ink => Tone is Tone.Good or Tone.Caution ? Tone.Sign() : null;
+
+    private string Said => Words ?? L["{0} of {1}", Written(Value), Written(Max)];
+
+    private string Amount => Words == null ? Written(Value) : Figure.AtTheStartOf(Words);
+
+    private double Before => ShareOf(Value - Gained);
+
+    private bool IsNew => Gained > 0 && ShareOf(Value) > Before;
+
+    private string TwoParts => FormattableString.Invariant($"--from:{Before:0.#####};--v:{ShareOf(Value):0.#####}");
+
+    private string? Look
+    {
+        get
+        {
+            var height = Size switch { Size.Small => "--h:.25rem", Size.Large => "--h:.75rem", _ => null };
+            var color = Ink == null ? null : $"--bar:var(--{Ink})";
+            return (height, color) switch { (null, _) => color, (_, null) => height, _ => $"{height};{color}" };
+        }
+    }
+
+    private IEnumerable<(BarMark Mark, string? Hides)> Placed
+    {
+        get
+        {
+            var hides = Marks.Select(_ => new List<int>()).ToArray();
+            for (var room = 0; room < Rooms.Length; room++)
+            {
+                var (least, end) = (room == 0 ? Narrowest : Rooms[room - 1], -Edge);
+                for (var at = 0; at < Marks.Count; at++)
+                {
+                    var (half, middle) = (Marks[at].Words.Length * HalfALetter, ShareOf(Marks[at].At) * least);
+                    if (middle - half < end || middle + half > least + Edge) hides[at].Add(Rooms[room]);
+                    else end = middle + half + Apart;
+                }
+            }
+
+            return Marks.Zip(hides, (mark, hide) => (mark, hide.Count == 0 ? null : string.Join(' ', hide)));
+        }
+    }
+
+    private double ShareOf(double value) => Max <= 0 ? 0 : Math.Clamp(value / Max, 0, 1);
+
+    private static string Written(double value) => value.ToString(value == Math.Floor(value) ? "N0" : "N2", CultureInfo.CurrentCulture);
+}

@@ -1,0 +1,23 @@
+<dl class="pg-all">
+    <dt>Singles</dt>
+    <dd>
+        @foreach (var level in Enumerable.Range(19, 8))
+        {
+            <DifficultyBubble Type="ChartType.Single" Level="level" Mix="Mix" />
+        }
+    </dd>
+    <dt>Doubles</dt>
+    <dd>
+        @foreach (var level in Enumerable.Range(17, 7))
+        {
+            <DifficultyBubble Type="ChartType.Double" Level="level" Mix="Mix" />
+        }
+    </dd>
+    <dt>Co-op</dt>
+    <dd>
+        @foreach (var players in Enumerable.Range(2, 3))
+        {
+            <DifficultyBubble Type="ChartType.CoOp" Level="players" Mix="Mix" />
+        }
+    </dd>
+</dl>

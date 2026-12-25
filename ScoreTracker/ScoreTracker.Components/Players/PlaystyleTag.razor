@@ -1,0 +1,47 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.SharedKernel.Enums
+@attribute [Says("A label, or a link when it has an `Href`. Read aloud in full, also when it shows two letters.")]
+@inject IStringLocalizer L
+
+@if (Playstyle is { } style)
+{
+    if (Href != null)
+    {
+        <a @attributes="More" class="piu-tag piu-playstyle" href="@Href" data-short="@Short.When()" style="@ColorOf(style)">@Inside(style)@IconArt.Draw(IconName.Next)</a>
+    }
+    else
+    {
+        <span @attributes="More" class="piu-tag piu-playstyle" data-short="@Short.When()" style="@ColorOf(style)">@Inside(style)</span>
+    }
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("`PassPusher`, `PassRefiner`, `BalancedPlayer`, `Competitive`, `Perfectionist`. Empty when someone has too few scores to tell: nothing is drawn.")]
+    public RecapPlayerType? Playstyle { get; set; }
+
+    [Parameter]
+    [Says("Two letters. A Board does this by itself when it gets narrow.")]
+    public bool Short { get; set; }
+
+    [Parameter]
+    [Says("To the people who play like that.")]
+    public string? Href { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private static string ColorOf(RecapPlayerType style) => $"--tag:var(--ptype-{(int)style + 1})";
+
+    private (string Long, string Short) WordsOf(RecapPlayerType style) => style switch
+    {
+        RecapPlayerType.PassPusher => (L["Pass Pusher"], L["PP"]),
+        RecapPlayerType.PassRefiner => (L["Pass Refiner"], L["PR"]),
+        RecapPlayerType.BalancedPlayer => (L["Balanced Player"], L["BP"]),
+        RecapPlayerType.Competitive => (L["Competitive"], L["CP"]),
+        _ => (L["Perfectionist"], L["PF"])
+    };
+
+    private RenderFragment Inside(RecapPlayerType style) => @<text><span class="long">@WordsOf(style).Long</span><span class="short" aria-hidden="true">@WordsOf(style).Short</span></text>;
+}

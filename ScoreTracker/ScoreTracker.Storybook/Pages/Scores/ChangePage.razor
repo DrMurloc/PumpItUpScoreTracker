@@ -1,0 +1,59 @@
+<style>
+.pg-sizes{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1.25rem 2.5rem}
+.pg-sizes>div{display:grid;gap:.625rem;justify-items:start}
+.pg-sizes span:not([class]){display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1rem}
+.pg-sizes small{font:500 var(--type-note)/1.2 var(--font-display);color:var(--mix-ink-muted)}
+.pg-sizes .col{display:grid;gap:.375rem;justify-items:end;width:3.75rem;padding:.375rem;border-radius:var(--round-1);background:var(--fill-2)}
+.pg-rem{--min:max(7.5rem,20%)}
+.pg-red{color:var(--danger);font:700 1em/1.1 var(--font-display)}
+.pg-say{display:flex;align-items:baseline;gap:.75rem;font:700 var(--type-lead)/1.2 var(--font-display)}
+.pg-say>.name{font-weight:600}
+</style>
+
+<Example Of="typeof(Examples.Change.SinceJuly)" Title="On a player’s page, since July." />
+
+<Section Title="Three kinds">
+    <div class="scroll"><table class="map">
+        <thead><tr><th>Kind</th><th>Up</th><th>Down</th><th>Same</th><th>Use it for</th></tr></thead>
+        <tbody>
+            <tr><td><b>Places</b></td><td><Change By="55" Of="ChangeKind.Places" /></td><td><Change By="-12" Of="ChangeKind.Places" /></td><td><Change By="0" Of="ChangeKind.Places" /></td><td>Where someone stands on a board.</td></tr>
+            <tr><td><b>Amount</b></td><td><Change By="3.2" /></td><td><Change By="-0.4" /></td><td><Change By="0" /></td><td>PUMBILITY, points, a score.</td></tr>
+            <tr><td><b>Difficulty</b></td><td><Change By="1" Of="ChangeKind.Difficulty" /></td><td><Change By="-1" Of="ChangeKind.Difficulty" /></td><td><Change By="0" Of="ChangeKind.Difficulty" /></td><td>A chart’s level on another mix. Warm is harder, cool is easier, and neither is good or bad.</td></tr>
+        </tbody>
+    </table></div>
+</Section>
+
+<Section Title="What it was, what it is">
+    <p>When both ends matter, both are written. An end can be a number, a bubble or a tag.</p>
+    <Example Of="typeof(Examples.Change.BothEnds)" Narrow="true" />
+</Section>
+
+<Section Title="Sizes">
+    <Example Of="typeof(Examples.Change.Sizes)" />
+</Section>
+
+<Section Title="Every state">
+    <div class="pg-rem">
+        <States>
+            <State Label="Up"><Change By="55" Of="ChangeKind.Places" Size="Size.Large" /></State>
+            <State Label="Down" Note="Not red"><Change By="-12" Of="ChangeKind.Places" Size="Size.Large" /></State>
+            <State Label="The same"><Change By="0" Of="ChangeKind.Places" Size="Size.Large" /></State>
+            <State Label="Wasn’t there before"><Change Size="Size.Large" /></State>
+            <State Label="Harder"><Change By="1" Of="ChangeKind.Difficulty" Size="Size.Large" /></State>
+            <State Label="Easier"><Change By="-1" Of="ChangeKind.Difficulty" Size="Size.Large" /></State>
+            <State Label="0.004" Note="Too small to be one"><Change By=".004" Size="Size.Large" /></State>
+            <State Label="Unknown" Note="Nothing. A dash would say it stayed"><span></span></State>
+        </States>
+    </div>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="A fall steps back" Note="Someone else had a good week. That isn’t an error."><span class="pg-say"><span class="name">#@(779)</span><Change By="-19" Of="ChangeKind.Places" /></span></Do>
+        <Dont Title="Red, and a sign as well as an arrow" Note="Red is for what’s wrong or gone, and one of the two says it."><span class="pg-say"><span class="name">#@(779)</span><span class="pg-red">▼ −19</span></span></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div class="piu-row" data-gap="24"><Change By="55" Of="ChangeKind.Places" Size="Size.Large" /><Change By="3.2" Size="Size.Large" /><Change By="1" Of="ChangeKind.Difficulty" Size="Size.Large" /></div>;
+}

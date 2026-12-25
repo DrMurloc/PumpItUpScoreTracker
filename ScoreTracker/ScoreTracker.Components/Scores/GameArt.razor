@@ -1,0 +1,111 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@attribute [Says("Always the game’s own file, in its own shape. Difficulty is `DifficultyBubble`, a title is `TitleBadge`, a song’s picture is `Jacket`, and a flag behind a player’s name belongs to `PlayerName`.")]
+@inject IStringLocalizer L
+
+@if (_picture is { } picture)
+{
+    @picture.Drawn
+}
+else
+{
+    <span @attributes="More" class="piu-art" data-words data-kind="@Art.Name()" data-size="@Size.Word()" data-off="@Off.When()" aria-hidden="@(Hidden ? "true" : null)">@Name@if (Off) {<span class="piu-hide">, @L["not reached yet"]</span>}</span>
+}
+
+@code {
+    private const double UsuallyWide = 1.5;
+
+    private GamePicture? _picture;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("`Grade`, `Plate`, `Command`, `Mix` or `Flag`. A command is what a player sets to end the stage: “Pass SSS”.")]
+    public ArtKind Art { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Which one: “SSS+”, “Marvelous Game”, “Phoenix 2”, or a flag’s country. It’s read aloud, and printed when the picture doesn’t load.")]
+    public string Name { get; set; } = "";
+
+    [Parameter]
+    [Says("Which set. A grade and a plate need it, and throw without it.")]
+    public MixEnum? Mix { get; set; }
+
+    [Parameter]
+    [Says("The address of a flag, from the site’s list of countries. The others are found by their name.")]
+    public string? Picture { get; set; }
+
+    [Parameter]
+    [Says("18, 28 or 44 px high. A flag is always 14.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("Grey and faint: not reached yet. Read aloud as “not reached yet”.")]
+    public bool Off { get; set; }
+
+    [Parameter]
+    [Says("Not read aloud, because the words beside it already say it.")]
+    public bool Hidden { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var found = Art switch
+        {
+            ArtKind.Grade => LetterNamed(Name),
+            ArtKind.Plate => PlateNamed(Name),
+            ArtKind.Command => CommandNamed(Name),
+            ArtKind.Mix => LogoNamed(Name),
+            _ => Picture == null ? null : new Match(Picture, PictureShapes.Flag, "", Name)
+        };
+        _picture = found == null
+            ? null
+            : new GamePicture("piu-art", found.Src, found.Wide, UsuallyWide)
+            {
+                Says = Hidden ? "" : Off ? $"{found.Says}, {L["not reached yet"]}" : found.Says, Words = found.Words, More = More,
+                Marks = new Dictionary<string, string?> { ["data-kind"] = Art.Name(), ["data-size"] = Size.Word(), ["data-off"] = Off.When() }
+            };
+    }
+
+    private MixEnum Set => Mix ?? throw new InvalidOperationException($"{Art} “{Name}” needs its mix: every mix has a set of its own.");
+
+    private Match? LetterNamed(string name)
+    {
+        var ladder = Set.UsesLegacyScoring()
+            ? Enum.GetNames<XXLetterGrade>().Select(letter => Enum.Parse<PhoenixLetterGrade>(letter))
+            : PhoenixLetterGradeHelperMethods.LadderFor(Set);
+        return PhoenixLetterGradeHelperMethods.TryParse(name) is { } grade && ladder.Contains(grade)
+            ? new Match(GamePictures.Letter(grade, false, Set), PictureShapes.Of(Set, grade, false), name, name)
+            : null;
+    }
+
+    private Match? PlateNamed(string name)
+    {
+        foreach (var plate in Set.AwardsOf())
+            if (name == plate.GetName(Set) || name == plate.GetName())
+                return new Match(GamePictures.Plate(plate, Set), PictureShapes.Of(Set, plate), plate.GetShorthand(Set), plate.GetName(Set));
+        return null;
+    }
+
+    private static Match? CommandNamed(string name)
+    {
+        var target = name[(name.LastIndexOf(' ') + 1)..];
+        var src = PhoenixLetterGradeHelperMethods.TryParse(target) is { } grade ? GamePictures.PassCommand(grade)
+            : PhoenixPlateHelperMethods.TryParseShorthand(target) is { } plate ? GamePictures.PassCommand(plate)
+            : null;
+        return src == null ? null : new Match(src, PictureShapes.Command, name, name);
+    }
+
+    private static Match? LogoNamed(string name)
+    {
+        foreach (var mix in Enum.GetValues<MixEnum>())
+            if (name.Equals(mix.GetName(), StringComparison.OrdinalIgnoreCase) && PictureShapes.OfLogo(mix) is { } wide)
+                return new Match(GamePictures.Logo(mix), wide, name, name);
+        return null;
+    }
+
+    private sealed record Match(string Src, double Wide, string Words, string Says);
+}

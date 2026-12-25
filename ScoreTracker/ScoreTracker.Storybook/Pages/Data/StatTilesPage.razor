@@ -1,4 +1,5 @@
 <style>
+.pg-center{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;min-height:178px}
 .pg-pool{display:grid;gap:.75rem}
 .pg-bar{display:flex;gap:2px;height:1.125rem}
 .pg-bar>i{flex:var(--pg-w) 0 0;background:var(--pg-c);border-radius:var(--round-1);transition:opacity var(--base)}
@@ -28,9 +29,11 @@
         <State Label="Under a finger">@One(ToDo, "active")</State>
         <State Label="Reached by keyboard">@One(ToDo, "focus")</State>
         <State Label="Picked, or where you are">@One(new("Singles", "36") { OnPress = Nothing, Current = true })</State>
-        <State Label="Where it stands" Note="BRACKETS, second, is marked too">@One(new("Average grade", "S") { Standing = new(6, 11) { Against = ("BRACKETS", 2) } })</State>
+        <State Label="Where it stands" Note="BRACKETS, second, is marked too">@One(new("Average grade", "S") { Picture = GradeS, Standing = new(6, 11) { Against = ("BRACKETS", 2) } })</State>
         <State Label="Among many" Note="Past 24 the words say it alone">@One(new("PUMBILITY", "17,738") { Standing = new(754, 3018) })</State>
         <State Label="A draft" Note="No dot of yours">@One(new("Charts", "36") { Standing = new(null, 11) })</State>
+        <State Label="With a change">@One(new("Your place", $"#{754}") { Note = "of 3,018", Change = 55 })</State>
+        <State Label="With a bar" Note="For a number that has an end">@One(new("Gain multiplier", "0.42") { Note = "19 more Perfects to the cap", Under = Bar })</State>
         <State Label="Not known">@One(new("PUMBILITY", null) { Note = "Needs 50 scores" })</State>
         <State Label="Loading"><StatTiles Load="Load.First" Label="Loading" Items="@([new("Charts passed", "1,204") { Note = "of 4,812" }])" /></State>
     </States>
@@ -51,6 +54,10 @@
 @code {
     private const string Rival = "BRACKETS";
 
+    private static readonly RenderFragment GradeS = @<GameArt Art="ArtKind.Grade" Name="S" Mix="MixEnum.Phoenix2" />;
+
+    private static readonly RenderFragment Bar = @<ProgressBar Label="Gain multiplier" Value=".42" Max=".8" Words="0.42 of 0.80" />;
+
     private static readonly StatItem ToDo = new("To Do", "14") { Href = "#" };
 
     internal static readonly Playground Playground = new(typeof(StatTiles),
@@ -64,18 +71,18 @@
             ("Items", new Named("_night", Night(turned).Take(int.Parse(turned["Items"])).ToArray())), ("Label", "The night in numbers"),
             ("Load", turned.Is("Loading") ? Load.First : Load.Ready)
         ],
-        Around = (tiles, turned) => @<div style="width:@(turned["Width"])px;max-width:min(100%,calc(100vw - 4.25rem));margin:auto">@tiles</div>
+        Around = (tiles, turned) => @<div class="pg-center"><div style="width:@(turned["Width"])px;max-width:min(100%,calc(100vw - 4.25rem));margin:auto">@tiles</div></div>
     };
 
     internal static readonly RenderFragment Picture = @<StatTiles Size="Size.Large" Joined="true" Label="The night in numbers" Items="@([
         new("Charts", "36") { Standing = new(1, 11) { Words = "Most on the board" } }, new("Difficulty", "22.32") { Standing = new(4, 11) },
-        new("Grade", "S") { Standing = new(6, 11) }, new("Downtime", "30:38") { Standing = new(3, 11) }])" />;
+        new("Grade", "S") { Picture = GradeS, Standing = new(6, 11) }, new("Downtime", "30:38") { Standing = new(3, 11) }])" />;
 
     private static IEnumerable<StatItem> Night(Turned turned)
     {
         yield return new StatItem("Charts", "36") { Note = Said("1:14:22 of songs"), Standing = At(1, 5, "Most on the board") };
         yield return new StatItem("Average difficulty", "22.32") { Note = Said("21.8 by folder"), Standing = At(4, 3) };
-        yield return new StatItem("Average grade", "S") { Note = Said("972,387"), Standing = At(6, 2) };
+        yield return new StatItem("Average grade", "S") { Picture = GradeS, Note = Said("972,387"), Standing = At(6, 2) };
         yield return new StatItem("Downtime", "30:38") { Note = Said("Not on a chart"), Standing = At(3, 4) };
         yield return new StatItem("Points", "42,587");
 

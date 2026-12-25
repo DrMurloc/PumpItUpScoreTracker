@@ -1,0 +1,73 @@
+@namespace ScoreTracker.Components
+@attribute [Says("With none it draws nothing. It is one button, and what it opens lists every mark in words.")]
+@inject IStringLocalizer L
+
+@if (Items.Count > 0 && Limit == 1)
+{
+    <span @attributes="More" class="piu-earned" data-one>@Marked(InOrder.First())</span>
+}
+else if (Items.Count > 0)
+{
+    <Popover Label="@L["What this play earned"]" Opener="Button">
+        <ul class="piu-earned" data-words>
+            @foreach (var item in InOrder)
+            {
+                <li><span class="mark" data-kind="@KindOf(item)">@Picture(item)@if (item.Number != null) {<b>@item.Number</b>}</span><span class="say">@item.Words</span></li>
+            }
+        </ul>
+    </Popover>
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("What the play earned. It puts them in their order itself.")]
+    public IReadOnlyList<PlayMark> Items { get; set; } = [];
+
+    [Parameter]
+    [Says("How many are drawn before “+3”. `1` is for a card: a picture with no button, since the card itself is pressed.")]
+    public int Limit { get; set; } = 2;
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private IEnumerable<PlayMark> InOrder => Items.OrderBy(item => item.Kind);
+
+    private RenderFragment Button => builder =>
+    {
+        builder.OpenComponent<OpenerButton>(0);
+        builder.AddComponentParameter(1, nameof(OpenerButton.Class), "piu-earned");
+        builder.AddComponentParameter(2, nameof(OpenerButton.More), More);
+        builder.AddComponentParameter(3, nameof(OpenerButton.ChildContent), FirstFew);
+        builder.CloseComponent();
+    };
+
+    private RenderFragment FirstFew => @<text>@foreach (var item in InOrder.Take(Limit)) {@Marked(item)}@if (Items.Count > Limit) {<span class="more">+@(Items.Count - Limit)<span class="piu-hide"> @L["more marks"]</span></span>}</text>;
+
+    private static string KindOf(PlayMark item) => item.Kind switch
+    {
+        PlayMarkKind.Hardmode => "hard",
+        PlayMarkKind.HardmodeGain => "hard-gain",
+        PlayMarkKind.OverPhoenix => "over",
+        PlayMarkKind.FirstPass => "pass",
+        _ => item.Kind.Name()
+    };
+
+    private static IconName? PictureOf(PlayMark item) => item.Kind switch
+    {
+        PlayMarkKind.Top50 => IconName.Top50,
+        PlayMarkKind.Hardmode or PlayMarkKind.HardmodeGain => IconName.Hardmode,
+        PlayMarkKind.Folder => IconName.Folder,
+        PlayMarkKind.Rates => IconName.Popularity,
+        PlayMarkKind.First => IconName.First,
+        PlayMarkKind.Official => IconName.OfficialPlace,
+        PlayMarkKind.Tries => IconName.Refresh,
+        PlayMarkKind.Elsewhere => IconName.Sessions,
+        PlayMarkKind.FirstPass => IconName.Done,
+        _ => null
+    };
+
+    private static RenderFragment Picture(PlayMark item) => @<text>@if (PictureOf(item) is { } picture) {@IconArt.Draw(picture)}</text>;
+
+    private static RenderFragment Marked(PlayMark item) => @<span class="mark" data-kind="@KindOf(item)" role="img" aria-label="@(item.Number == null ? item.Words : $"{item.Number}, {item.Words}")">@Picture(item)@if (item.Number != null) {<b>@item.Number</b>}</span>;
+}

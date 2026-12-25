@@ -1,0 +1,21 @@
+<div class="pg-open pg-scene" data-drawn>
+    <span class="cap">Playstyle <HelpTip Label="Playstyle" Title="Playstyle" Text="@("The average score of the fifty charts that make up someone’s PUMBILITY.")">
+        <Picture>
+            <span class="piu-playstyles" style="font:400 var(--type-dense)/1.5 var(--font-body)"><dl>
+                @foreach (var style in Enum.GetValues<RecapPlayerType>())
+                {
+                    <div><dt><PlaystyleTag Playstyle="style" /></dt><dd>@FromTo(style)</dd></div>
+                }
+                <div class="yours"><dt>Yours</dt><dd>979,496</dd></div>
+            </dl></span>
+        </Picture>
+    </HelpTip></span>
+</div>
+
+@code {
+    private string FromTo(RecapPlayerType style)
+    {
+        var (from, next) = (RecapPlayerTypeCalculator.FloorFor(style, Mix), style == RecapPlayerType.Perfectionist ? null : RecapPlayerTypeCalculator.FloorFor(style + 1, Mix));
+        return from == null ? $"under {next:N0}" : next == null ? $"{from:N0} and up" : $"{from:N0} to {next - 1:N0}";
+    }
+}

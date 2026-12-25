@@ -30,9 +30,10 @@ public sealed class SettingsTests : StorybookTestBase
     }
 
     [Fact]
-    public void AListThatIsEmptyWhenNobodySetsItSaysSo()
+    public void WhatIsEmptyWhenNobodySetsItSaysSo()
     {
         Assert.Equal([("Names", "IReadOnlyList<string>", "empty")], Listed(typeof(NoNames)));
+        Assert.Contains(("Cause", "StageBreakCause", "default"), Listed(typeof(StageEnd)));
     }
 
     [Fact]

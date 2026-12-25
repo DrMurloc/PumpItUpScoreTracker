@@ -1,0 +1,123 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("Read aloud as “Single 22”, “Double 23”, “Co-op, 2 players” or “Crazy 6, Single”. It has no tip: the words are beside it, or on the page it opens.")]
+@attribute [AnswersKey("Tab", "Goes to it when it’s a link.")]
+@attribute [AnswersKey("Enter", "Opens it.")]
+@inject IStringLocalizer L
+
+@if (Href != null && !Off)
+{
+    <a @attributes="More" class="piu-bubblelink" href="@Href" style="@Height">@Drawn(null, null)</a>
+}
+else
+{
+    @Drawn(More, Height)
+}
+
+@code {
+    [Parameter]
+    [Says("The chart it stands for, in place of the next four: a Crazy 6 brings its name along, and a Co-op its players.")]
+    public Chart? Chart { get; set; }
+
+    [Parameter]
+    [Says("Where there’s no chart, like a folder: `Single`, `Double`, `CoOp`, `HalfDouble` or a performance type.")]
+    public ChartType? Type { get; set; }
+
+    [Parameter]
+    [Says("The number in it. For Co-op it’s the players. `null` when the level isn’t known yet.")]
+    public int? Level { get; set; }
+
+    [Parameter]
+    [Says("A chart’s name from before Exceed. Then it’s a label: “Crazy 6”, in that name’s color.")]
+    public LegacySlot? Slot { get; set; }
+
+    [Parameter]
+    [Says("For a Co-op whose `Level` isn’t its number of players, in the mixes up to XX. A label as well: “Co-op ×2 19”.")]
+    public int? Players { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The mix the chart is in: which set of pictures.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [Says("`Row` 28 px high, `Tile` 24, `Card` 30, `Page` 64.")]
+    public ArtSize Size { get; set; }
+
+    [Parameter]
+    [Says("`Rare` red, `Held` mint. Phoenix 2 only: elsewhere it stays dark.")]
+    public BubbleGlow Glow { get; set; }
+
+    [Parameter]
+    [Says("Makes it a link: to that chart, or to its folder.")]
+    public string? Href { get; set; }
+
+    [Parameter]
+    [Says("Grey: nothing in this folder, or not in your set.")]
+    public bool Off { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private ChartType Kind => Chart?.Type ?? Type ?? ChartType.Single;
+
+    private int? Number => Chart is { } chart ? chart.Level : Level;
+
+    private LegacySlot? Named => Chart is { } chart ? chart.Slot : Slot;
+
+    private int? Crew => Chart is { } chart ? GamePictures.PlayersBesideItsLevel(chart) : Players;
+
+    private string? Height => Size switch
+    {
+        ArtSize.Tile => "--bubble:1.5rem",
+        ArtSize.Card => "--bubble:1.875rem",
+        ArtSize.Page => "--bubble:4rem",
+        _ => null
+    };
+
+    private string Side => Kind switch
+    {
+        ChartType.Double => L["Double"],
+        ChartType.HalfDouble => L["Half-Double"],
+        ChartType.SinglePerformance => L["Single Performance"],
+        ChartType.DoublePerformance => L["Double Performance"],
+        _ => L["Single"]
+    };
+
+    private string Aloud =>
+        Crew is { } crew ? L["Co-op, {0} players, level {1}", crew, Number ?? 0]
+        : Named is { } name ? $"{name.GetName()} {Number}, {Side}"
+        : Kind == ChartType.CoOp ? L["Co-op, {0} players", Number ?? 0]
+        : Number is { } level ? $"{Side} {level}"
+        : L["{0}, no level yet", Side];
+
+    private string Circle => Kind switch
+    {
+        ChartType.CoOp => "coop",
+        ChartType.Double or ChartType.HalfDouble or ChartType.DoublePerformance => "d",
+        _ => "s"
+    };
+
+    private string Short => Kind == ChartType.CoOp ? $"×{Number}" : $"{Kind.GetShortHand()}{Number?.ToString() ?? "?"}";
+
+    private RenderFragment Drawn(IReadOnlyDictionary<string, object>? more, string? height) =>
+        GamePictures.IsLabel(Mix, Kind, Named, Crew) ? Label(more, height)
+        : Number is not { } level ? WithoutALevel(more, height)
+        : new GamePicture("piu-bubble", GamePictures.Bubble(Mix, Kind, $"{Kind.GetShortHand()}{level}"), PictureShapes.Of(Mix, Kind), PictureShapes.Bubble)
+        {
+            Says = Aloud, Words = Short, InACircleFor = Circle, Style = height, More = more,
+            Marks = new Dictionary<string, string?> { ["data-off"] = Off.When(), ["data-glow"] = Mix.HasHardmode() && !Off ? Glow.Word() : null }
+        }.Drawn;
+
+    private RenderFragment Label(IReadOnlyDictionary<string, object>? more, string? height) =>
+        @<span @attributes="more" class="piu-bubble" role="img" aria-label="@Aloud" data-slot="@LabelColor" data-off="@Off.When()" style="@height"><b>@LabelWords</b><i>@(Number?.ToString() ?? "?")</i></span>;
+
+    private RenderFragment WithoutALevel(IReadOnlyDictionary<string, object>? more, string? height) =>
+        @<span @attributes="more" class="piu-bubble" role="img" aria-label="@Aloud" data-none="@Circle" data-off="@Off.When()" style="@height"><b>@Short</b></span>;
+
+    private string LabelColor => Crew != null ? "coop" : Named != null ? ThemeScales.SlotSlug(Named) : "hd";
+
+    private string LabelWords => Crew is { } crew ? L["Co-op ×{0}", crew] : Named?.GetName() ?? ChartType.HalfDouble.GetShortHand();
+}
