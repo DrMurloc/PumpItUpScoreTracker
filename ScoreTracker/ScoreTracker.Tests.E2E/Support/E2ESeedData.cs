@@ -559,6 +559,15 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
+    public async Task SeedScoringLevelAsync(Guid chartId, double scoringLevel, MixEnum mix = MixEnum.Phoenix,
+        CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[ChartScoringLevel] ([Id], [ChartId], [MixId], [ScoringLevel]) VALUES ({Guid.NewGuid()}, {chartId}, {MixIds.For(mix)}, {scoringLevel})",
+            cancellationToken);
+    }
+
     public async Task<(Guid SeasonId, Guid BoardId)> SeedMoMSeasonAsync(string name, DateTimeOffset startsAt,
         DateTimeOffset endsAt, IReadOnlyDictionary<int, int>? levelRatings = null,
         CancellationToken cancellationToken = default)

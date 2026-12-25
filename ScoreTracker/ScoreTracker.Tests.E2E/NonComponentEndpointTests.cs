@@ -336,11 +336,12 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     [Trait("Verifies", "SEO-002")]
     public async Task UnmatchedRoutesFallBackToTheSiteTitle()
     {
-        var response = await _client.GetAsync("/TierLists");
+        var response = await _client.GetAsync("/Titles");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
         Assert.Contains("<title>PIU Scores</title>", body);
+        Assert.DoesNotContain("<title>Titles", body);
         Assert.DoesNotContain("property=\"og:image\"", body);
     }
 

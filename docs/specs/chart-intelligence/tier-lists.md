@@ -469,7 +469,8 @@ SPEED-006), and Ranked by MUST NOT be remembered.
 - **THEN** the page opens on Community
 
 ### Requirement: TIERS-026 Loading, and a list that changed since
-While a folder's list loads, on every view, the page MUST show "Compiling your personalized tier list." with the folder
+While a folder's list loads, on every view, the page MUST show "Compiling your personalized tier list.", or for a visitor
+who is not signed in and has just opened the page the lists of TIERS-028 in its place, with the folder
 picker, the View, Ranked by and Shown Difficulty selects and Download off, and a chart a list names that the folder does
 not hold MUST be left out without a word. On a mix with Phoenix scoring the list a folder shows MUST be read once and
 kept for up to six hours, or until an hour passes without it being read, and for a minute only when it found nothing
@@ -500,3 +501,31 @@ Folder Stats and every tier MUST be the same whether the charts are listed or no
 - **WHEN** they press "Show them"
 - **THEN** both are listed, each wearing the RISE wordmark
 - **AND** their "RISE linked" switch reads on
+
+### Requirement: TIERS-028 The first response carries the list for a visitor who is not signed in
+The first response to a visitor who is not signed in MUST carry what the table says, as plain text and links, for the mix
+in view. The page the other requirements describe MUST take its place once that page has its own list to show. A folder's
+list MUST be the Community view's sections ranked by Pass Difficulty, in the order of TIERS-006 and TIERS-008, whatever
+list the address names or the viewer was last shown. It MUST NOT carry any of it on a mix with legacy scoring, for a
+folder the mix in view does not hold (see CATALOG-008), or for a signed-in player, who would see another list first.
+
+| Address | Carries |
+|---|---|
+| `/TierLists` | the heading "Tier Lists", the mix's name, and a link to every folder the mix holds, grouped as the folder picker groups them, lowest level first |
+| `/TierLists/{folder}/{level}` | the heading "{folder} Tier List", the folder written as CATALOG-009 says, and the mix's name; each section under a heading of its tier's name, holding its charts as links to their pages (see CPAGE-001), each by its song's name; then links to `/TierLists` and to the same type's folders one level below and one above, where the mix holds them |
+
+#### Scenario: a reader that runs no script
+- **GIVEN** Phoenix 2's Singles 20 folder, ranked by Pass Difficulty, holds two Easy charts and one Hard chart
+- **WHEN** a reader that runs no script requests `/TierLists/Single/20` with Phoenix 2 in view
+- **THEN** the answer's heading reads "S20 Tier List", with "Easy" over two links to chart pages and "Hard" over one
+- **AND** it links to `/TierLists/Single/19` and `/TierLists/Single/21`
+
+#### Scenario: the way to every folder
+- **GIVEN** Phoenix 2 holds Singles, Doubles and CoOp folders
+- **WHEN** a reader that runs no script requests `/TierLists` with Phoenix 2 in view
+- **THEN** the answer links to every one of them
+
+#### Scenario: a signed-in player
+- **GIVEN** PlayerOne is signed in and last viewed the Personalized view
+- **WHEN** they open `/TierLists/Single/20`
+- **THEN** no Community list shows before their own

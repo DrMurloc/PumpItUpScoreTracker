@@ -34,6 +34,7 @@ public sealed class RenderModeDeclarationTests
         "Tools/PumbilityCalculator.razor",
         "Tools/PhoenixCalculator.razor",
         "Tools/MixChangesPage.razor",
+        "TierLists/TierListsPage.razor",
         "Competition/MarchOfMurlocs/Season.razor",
         "Competition/MarchOfMurlocs/Rules.razor"
     };
