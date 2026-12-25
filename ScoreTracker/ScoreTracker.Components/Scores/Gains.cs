@@ -6,7 +6,7 @@ public static class Gains
 
     private static readonly decimal[] Scales = [1m, 10m, 100m];
 
-    public static decimal WithoutNoise(double value) => (decimal)Math.Round(Math.Abs(value), NoiseFloor, MidpointRounding.AwayFromZero);
+    public static decimal WithoutNoise(double value) => (decimal)Math.Round(value, NoiseFloor, MidpointRounding.AwayFromZero);
 
     public static string Written(decimal value)
     {

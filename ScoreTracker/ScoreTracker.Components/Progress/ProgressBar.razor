@@ -110,5 +110,9 @@
 
     private double ShareOf(double value) => Max <= 0 ? 0 : Math.Clamp(value / Max, 0, 1);
 
-    private static string Written(double value) => value.ToString(value == Math.Floor(value) ? "N0" : "N2", CultureInfo.CurrentCulture);
+    private static string Written(double value)
+    {
+        var amount = Gains.WithoutNoise(value);
+        return amount.ToString(decimal.IsInteger(amount) ? "N0" : "N2", CultureInfo.CurrentCulture);
+    }
 }

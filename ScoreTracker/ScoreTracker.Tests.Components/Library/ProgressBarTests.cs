@@ -10,6 +10,7 @@ public sealed class ProgressBarTests : ComponentTestBase
     [InlineData(41, 214, "41 of 214", "41", "19")]
     [InlineData(137.55, 200, "137.55 of 200", "137.55", "68")]
     [InlineData(996, 1000, "996 of 1,000", "996", "99")]
+    [InlineData(60.0000000001, 100, "60 of 100", "60", "60")]
     [InlineData(214, 214, "214 of 214", "214", "100")]
     [InlineData(230, 214, "230 of 214", "230", "100")]
     [InlineData(5, 0, "5 of 0", "5", "0")]

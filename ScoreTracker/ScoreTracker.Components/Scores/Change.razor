@@ -63,7 +63,7 @@ else
 
     protected override void OnParametersSet()
     {
-        _size = Gains.WithoutNoise(By ?? 0);
+        _size = Math.Abs(Gains.WithoutNoise(By ?? 0));
         _written = decimal.IsInteger(_size) ? _size.ToString("N0") : Gains.Written(_size);
     }
 
