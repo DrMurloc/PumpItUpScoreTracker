@@ -5,12 +5,14 @@ using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using Microsoft.Playwright;
 
 namespace ScoreTracker.Tests.E2E.Storybook;
 
 internal sealed class MadeUpInternet
 {
     private const string Picture = """<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="gray"/></svg>""";
+    private const string Fonts = "fonts.googleapis.com";
     private const string EndOfHead = "\r\n\r\n";
     private const int LongestHead = 65_536;
 
@@ -26,7 +28,17 @@ internal sealed class MadeUpInternet
 
     public string Address { get; }
 
-    public static bool Answers(string address, string kind) => kind == "image" || address.StartsWith("https://fonts.googleapis.com/", StringComparison.Ordinal);
+    public static bool Answers(string address, string kind) => kind == "image" || IsForFonts(address);
+
+    public static Task AnswerAsync(IRoute route)
+    {
+        var (type, body) = Answer(IsForFonts(route.Request.Url));
+        return route.FulfillAsync(new RouteFulfillOptions { ContentType = type, Body = body });
+    }
+
+    private static bool IsForFonts(string address) => address.StartsWith($"https://{Fonts}/", StringComparison.Ordinal);
+
+    private static (string Type, string Body) Answer(bool isForFonts) => isForFonts ? ("text/css", "") : ("image/svg+xml", Picture);
 
     private async Task TakeAsync()
     {
@@ -73,8 +85,7 @@ internal sealed class MadeUpInternet
 
     private static byte[] AnswerTo(string head)
     {
-        var asksForStyles = head.Contains("\r\nhost: fonts.googleapis.com", StringComparison.OrdinalIgnoreCase);
-        var (type, body) = asksForStyles ? ("text/css", "") : ("image/svg+xml", Picture);
+        var (type, body) = Answer(head.Contains($"\r\nhost: {Fonts}", StringComparison.OrdinalIgnoreCase));
         return Encoding.ASCII.GetBytes($"HTTP/1.1 200 OK\r\nContent-Type: {type}\r\nContent-Length: {body.Length}\r\nCache-Control: public, max-age=31536000, immutable\r\nAccess-Control-Allow-Origin: *{EndOfHead}{body}");
     }
 

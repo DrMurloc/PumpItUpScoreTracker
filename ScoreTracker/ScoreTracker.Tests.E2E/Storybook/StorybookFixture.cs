@@ -36,9 +36,11 @@ public sealed class StorybookFixture : IAsyncLifetime
         page.SetDefaultNavigationTimeout(LongestLoadOnABusyMachine);
         page.Request += (_, request) =>
         {
-            if (request.Url.StartsWith("http", StringComparison.Ordinal) && !request.Url.StartsWith(options.BaseURL, StringComparison.Ordinal) && !MadeUpInternet.Answers(request.Url, request.ResourceType))
-                asksTheInternet(request.Url);
+            if (IsOutside(request.Url) && !MadeUpInternet.Answers(request.Url, request.ResourceType)) asksTheInternet(request.Url);
         };
+        if (RunningStorybook.HasTooFewLinesForTheInternet(engine)) await page.RouteAsync(IsOutside, MadeUpInternet.AnswerAsync);
         return page;
+
+        bool IsOutside(string address) => address.StartsWith("http", StringComparison.Ordinal) && !address.StartsWith(options.BaseURL, StringComparison.Ordinal);
     }
 }

@@ -22,6 +22,8 @@ internal sealed class RunningStorybook
 
     public static Task<RunningStorybook> GetAsync() => TheOne.Value;
 
+    public static bool HasTooFewLinesForTheInternet(Engine engine) => engine == Engine.Safari && OperatingSystem.IsWindows();
+
     public Task<IBrowser> SharedBrowserAsync(Engine engine) => _browsers.GetOrAdd(engine, each => new Lazy<Task<IBrowser>>(() => InstallAndLaunchAsync(each))).Value;
 
     public async Task<IBrowser> BrowserOfItsOwnAsync(Engine engine)
@@ -50,7 +52,7 @@ internal sealed class RunningStorybook
     {
         var outside = new Proxy { Server = _internet.Address, Bypass = "127.0.0.1" };
         return engine == Engine.Safari
-            ? _playwright.Webkit.LaunchAsync(new BrowserTypeLaunchOptions { Proxy = outside })
+            ? _playwright.Webkit.LaunchAsync(new BrowserTypeLaunchOptions { Proxy = HasTooFewLinesForTheInternet(engine) ? null : outside })
             : _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Proxy = outside, Args = PaintsNothing });
     }
 }
