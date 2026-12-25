@@ -52,7 +52,7 @@ or one that starts with `#`, MUST be printed whole.
 | a player chip on This Week, Rankings and the Hardmode board | the name, with the full tag as the name's tooltip |
 | This Week's debuts, the player a new number one dethroned, and the weekly Discord digest | the name alone |
 | the board player's own header on `Players` (see OPLAYER-010), the names `Players` offers, the board tag picker on `/Rivals` (see RIVAL-006) and a chart's Official board (see CHARTLB-011) | the full tag |
-| site search's `Board players` rows | the name, with the `#` and digits beside it (see SEARCH-009) |
+| the site search's rows | the name, with the `#` and digits beside it (see SEARCH-009, SEARCH-022) |
 
 #### Scenario: a spaced tag in a link
 - **GIVEN** the board player BOARDONE#1234 is on the Phoenix 2 boards
@@ -83,7 +83,7 @@ and a tag the mix does not know MUST read as no board player.
 - **THEN** the page shows GHOSTTWO#77's header with 0 chart boards and no placements
 
 ### Requirement: OPLAYER-004 Which board players a search finds
-A search for board players - site search's `Board players` section and the board tag picker on `/Rivals` - MUST find
+A search for board players - the site search and the board tag picker on `/Rivals` - MUST find
 the board tags of the mix in view that hold a row on any board of the latest sealed week, a PIU Scores Supplemented
 row included, whose tag contains the typed text anywhere. It MUST list them exact tag first, then tags that start with
 the text, then the rest, alphabetically within each, up to the number the searching page asks for. A blank search

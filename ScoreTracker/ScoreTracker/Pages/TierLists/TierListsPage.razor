@@ -77,12 +77,9 @@
     private PlainTierList? _list;
     private IReadOnlyList<PlainTierFolders> _folders = Array.Empty<PlainTierFolders>();
 
-    private bool LivePageIsUpAlready =>
-        HttpContext.Request.Headers.Accept.ToString().Contains("blazor-enhanced-nav=on", StringComparison.Ordinal);
-
     protected override async Task OnParametersSetAsync()
     {
-        if (CurrentUser.IsLoggedIn || LivePageIsUpAlready) return;
+        if (CurrentUser.IsLoggedIn || LivePage.IsUpAlready(HttpContext.Request)) return;
 
         _mix = await UiSettings.GetSelectedMix(HttpContext.RequestAborted);
         if (LevelRoute is { } level)

@@ -139,6 +139,7 @@ builder.Services.AddAuthentication("DefaultAuthentication")
             var invalidatedAt = await users.GetClaimsInvalidatedAt(userId, ctx.HttpContext.RequestAborted);
             if (issuedAt < invalidatedAt)
             {
+                ctx.HttpContext.Features.Set(new EndedSignIn(ctx.Principal!));
                 ctx.RejectPrincipal();
                 await ctx.HttpContext.SignOutAsync("DefaultAuthentication");
             }
@@ -262,6 +263,7 @@ builder.Services.AddScoped<StorybookAddress>();
 builder.Services.AddScoped<PageDockService>();
 builder.Services.AddScoped<ShellContext>();
 builder.Services.AddScoped<ShellModelFactory>();
+builder.Services.AddScoped<ScoreTracker.Web.Services.Navigation.PanelModelFactory>();
 builder.Services.AddScoped<SearchFiles>();
 builder.Services.AddScoped<SearchPeople>();
 builder.Services.AddScoped<ScoreTracker.Web.Services.SessionBreakdownBuilder>();

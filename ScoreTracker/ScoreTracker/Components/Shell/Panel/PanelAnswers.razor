@@ -1,0 +1,36 @@
+@namespace ScoreTracker.Web.Components
+@using System.Text.Json
+
+<div class="sh-answers" data-panel="answers" data-clarity-mask="true"
+     data-here="@Model.Here" data-known="@JsonSerializer.Serialize(Model.Facts, JsonSerializerOptions.Web)">
+    <p class="sh-say" role="status" data-panel="nothing" data-text="@L["Nothing is called “{0}” on {1}.", "{0}", Mix.GetName()]" data-closest="@L["Closest:"]" hidden></p>
+    <div role="listbox" id="@Id" aria-label="@L["Find a page, chart or player"]" data-panel="list">
+        <div data-panel="recent"></div>
+        <div role="group" aria-label="@L["Start here"]" data-panel="start">
+            <h3 class="sh-head">@L["Start here"]</h3>
+            @foreach (var start in Model.Start)
+            {
+                <PanelRow To="@(start.SignIn ? SignInReturnUrl.Append("/Login", start.To) : start.To)" Name="@start.Name" data-id="@start.Id">
+                    <Slot><PanelIcon Drawing="@start.Icon" /></Slot>
+                    <End><span class="sh-where">@if (start.SignIn) {<b>@L["Sign in"]</b>} else {@start.Where}</span></End>
+                </PanelRow>
+            }
+        </div>
+        <div data-panel="found"></div>
+    </div>
+    <p class="sh-say" data-panel="try">@Try[0]<Button Size="LibrarySize.Small" data-panel="level">@Example</Button>@Try[1]</p>
+</div>
+<PanelEmptyRows Mix="Mix" />
+
+@code {
+    private const string Example = "D22";
+    private const char Hole = '\u0001';
+
+    [Parameter] [EditorRequired] public PanelModel Model { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string Id { get; set; } = string.Empty;
+
+    private MixEnum Mix => Model.Shell.CurrentMix;
+
+    private string[] Try => L["Try a song, a player, or a level like {0}", Hole].Value.Split(Hole);
+}

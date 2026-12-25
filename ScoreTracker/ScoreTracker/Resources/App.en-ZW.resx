@@ -166,6 +166,9 @@
   <data name="(edited)" xml:space="preserve">
     <value>(blurgro)</value>
   </data>
+  <data name="(opens a new tab)" xml:space="preserve">
+    <value>(mrprgl a grgl burgl)</value>
+  </data>
   <data name="(Optional) Also delete historical data" xml:space="preserve">
 	  <value>(Blgrllurggrorp) Morgglorg lurggrgl mrgrglmrgl gromurm</value>
   </data>
@@ -2252,6 +2255,9 @@
   <data name="Closest · Singles" xml:space="preserve">
     <value>Murmurgmurp · Mrglrlgl</value>
   </data>
+  <data name="Closest:" xml:space="preserve">
+    <value>Murmurgmurp:</value>
+  </data>
   <data name="closing" xml:space="preserve">
     <value>grolmurgl</value>
   </data>
@@ -3231,6 +3237,9 @@
   <data name="Draw pushed to Discord" xml:space="preserve">
     <value>Blubrgl gruplogro ro Discord</value>
   </data>
+  <data name="Draw random charts by type and level, then protect or veto what comes up." xml:space="preserve">
+    <value>Blubrgl romorg murgl murm morg ap grorpmurm, mrplurg gurgurgl ol momo rglmorg gurgglarg gro.</value>
+  </data>
   <data name="Draw random charts for a set or a match" xml:space="preserve">
     <value>Blubrgl romorg murgl ro a grolp argl a blurgur</value>
   </data>
@@ -3360,6 +3369,9 @@
   <data name="Effective Level" xml:space="preserve">
 	  <value>Glorgrglmr Grorpmurm</value>
   </data>
+  <data name="Empty the box" xml:space="preserve">
+    <value>Blargmurg mrp lrgl</value>
+  </data>
   <data name="End Date" xml:space="preserve">
 	  <value>Gl Morgmrp</value>
   </data>
@@ -3436,6 +3448,9 @@
   </data>
   <data name="Every chart in {0}, the folders your peers build their PUMBILITY from, with the ones fewest of them keep first. These are likely to be the hardest charts to score in your level range. A folder counts when at least half your peers keep a chart from it." xml:space="preserve">
     <value>Algro murgl gropmur {0}, a glargub morp maglmurp murgablar grglblarg PUMBILITY blarg, mag a mrp mggl ub grglblarg mrgloru murpargl. Blu blub murgab ro bru a mrrrglmrgl murgl ro mrglrgl gropmur morp grorpmurm murm. A glargub grorpgl ob og mggl blugro morp maglmurp mrgloru a murgl blarg ug.</value>
+  </data>
+  <data name="Every chart on {0}: {1} songs and {2} charts. Search by song, artist, step artist, level, BPM or skill." xml:space="preserve">
+    <value>Murgglorg murgl ap {0}: {1} mrgl ro {2} murgl. Grrglgro murm mrgl, maglrgl, glorgmagl maglrgl, grorpmurm, BPM argl morgmurm.</value>
   </data>
   <data name="Every chart passed" xml:space="preserve">
     <value>Murgglorg murgl rglplgl</value>
@@ -3867,6 +3882,9 @@
   <data name="Find a chart or player" xml:space="preserve">
     <value>Blubgl gro murgl ol morp</value>
   </data>
+  <data name="Find a page, chart or player" xml:space="preserve">
+    <value>Blubgl a urggrgl, murgl argl morp</value>
+  </data>
   <data name="Find a player" xml:space="preserve">
     <value>Blubgl gro morp</value>
   </data>
@@ -4014,6 +4032,9 @@
   <data name="For competitors" xml:space="preserve">
     <value>Ro plglroblubglorg</value>
   </data>
+  <data name="For PUMBILITY, sessions and imports" xml:space="preserve">
+    <value>Ro PUMBILITY, orgab ro glorggl</value>
+  </data>
   <data name="For re-importing older scores" xml:space="preserve">
     <value>Ro gl-murggrrglmrgl grrglgro mgrlgmrg</value>
   </data>
@@ -4040,6 +4061,9 @@
   </data>
   <data name="Forget here" xml:space="preserve">
     <value>Urgurg blubmorg</value>
+  </data>
+  <data name="Forget {0}" xml:space="preserve">
+    <value>Urgurg {0}</value>
   </data>
   <data name="Formula reverse-engineered by MR_WEQ · letter-grade ranges pinned by daryen." xml:space="preserve">
     <value>Blargmurm blogub pa MR_WEQ · rorgl grolgub gurgro pa daryen.</value>
@@ -4964,6 +4988,9 @@
   </data>
   <data name="in your communities" xml:space="preserve">
     <value>gropmur gromurp grglrglplglblub</value>
+  </data>
+  <data name="In your community" xml:space="preserve">
+    <value>Mrp gromurp plglmurgblub</value>
   </data>
   <data name="In your Hardmode fifty" xml:space="preserve">
     <value>Mrglmorg grogmurgl gropmur</value>
@@ -5984,6 +6011,9 @@
   <data name="Members of the communities you tick. Your country and World are communities too." xml:space="preserve">
     <value>Urgurglorg ob ur grglrglplglblub murg grrglrorg. Morp glubmrpbrgl opa Grolurg ur grglrglplglblub plgl.</value>
   </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Murpblarg</value>
+  </data>
   <data name="Menu: Community" xml:space="preserve">
     <value>Plglmurgblub</value>
   </data>
@@ -6106,6 +6136,9 @@
   </data>
   <data name="Mix set to {0}" xml:space="preserve">
     <value>Mrg opalurg {0}</value>
+  </data>
+  <data name="Mix: {0}" xml:space="preserve">
+    <value>Mrg: {0}</value>
   </data>
   <data name="mixed" xml:space="preserve">
     <value>blomorb</value>
@@ -7103,6 +7136,9 @@
   <data name="Nothing in your pool yet — every non-broken pass at level 10 or above takes a slot." xml:space="preserve">
     <value>Mo mrgl argl morp blubgro blub — mrgl mrglrlgl ur grorpmurm 10 ur mrrgl blarg mrgl blubgro.</value>
   </data>
+  <data name="Nothing is called “{0}” on {1}." xml:space="preserve">
+    <value>Blarggllurg urg mrglgrorp “{0}” ap {1}.</value>
+  </data>
   <data name="Nothing is capped. Harder charts are faded, still tickable." xml:space="preserve">
     <value>Mua murgl grulm. Murm murgl grabl, ap blub grolab.</value>
   </data>
@@ -7697,6 +7733,9 @@
   </data>
   <data name="Page not found" xml:space="preserve">
     <value>Urggrgl murm arglurg</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>Gromagl</value>
   </data>
   <data name="Paragon" xml:space="preserve">
     <value>Mrpurggl</value>
@@ -8385,6 +8424,9 @@
   </data>
   <data name="Players Like You" xml:space="preserve">
     <value>Morp Plglro Blub</value>
+  </data>
+  <data name="Players need a connection. Everything else here works without one." xml:space="preserve">
+    <value>Morp grolm a galm. Grglmurpmurm ugmorg blubmorg glgrorp bo argl.</value>
   </data>
   <data name="players on the board" xml:space="preserve">
     <value>morp ap a mrglblarg</value>
@@ -9148,8 +9190,17 @@
   <data name="Recent failures" xml:space="preserve">
     <value>Rublarg morglrgl</value>
   </data>
+  <data name="Recent folders" xml:space="preserve">
+    <value>Blarggrrgl blargblgrlmurp</value>
+  </data>
   <data name="Recent imports" xml:space="preserve">
     <value>Blarggrrgl glorggl</value>
+  </data>
+  <data name="Recent pages" xml:space="preserve">
+    <value>Blarggrrgl gromagl</value>
+  </data>
+  <data name="Recent pages: Clear" xml:space="preserve">
+    <value>Mrpmurg</value>
   </data>
   <data name="Reconnecting…" xml:space="preserve">
     <value>Urgmaglgrrglmurg…</value>
@@ -10245,6 +10296,9 @@
   <data name="Search words: your-page-in-numbers" xml:space="preserve">
     <value></value>
   </data>
+  <data name="Search: No {0}" xml:space="preserve">
+    <value>Mo {0}</value>
+  </data>
   <data name="Search: Undo" xml:space="preserve">
     <value>Glop glorggl argl orgab</value>
   </data>
@@ -10268,6 +10322,9 @@
   </data>
   <data name="Secret" xml:space="preserve">
     <value>Grumb</value>
+  </data>
+  <data name="See all {0}" xml:space="preserve">
+    <value>Blarg rgl {0}</value>
   </data>
   <data name="see and manage what this channel is registered for" xml:space="preserve">
     <value>blarg ro blubblub rglmorg grglmrp glmurmblarg urg rolurgrgl ro</value>
@@ -10848,6 +10905,9 @@
   <data name="song length ÷ 2:00" xml:space="preserve">
     <value>mrogl grulm ÷ 2:00</value>
   </data>
+  <data name="Song List and Charts — {0}" xml:space="preserve">
+    <value>Mrgl Grog ro Murgl — {0}</value>
+  </data>
   <data name="Song Name" xml:space="preserve">
     <value>Mrgl Mrg</value>
   </data>
@@ -11006,6 +11066,9 @@
   </data>
   <data name="Start Date" xml:space="preserve">
 	  <value>Romurm Morgmrp</value>
+  </data>
+  <data name="Start here" xml:space="preserve">
+    <value>Romurm blubmorg</value>
   </data>
   <data name="Started" xml:space="preserve">
     <value>Maglmrpmurp</value>
@@ -11223,6 +11286,9 @@
   </data>
   <data name="Switch on a filter to narrow what this chart is compared against." xml:space="preserve">
     <value>Murmgrgl lurg gro grglmurg grgl arglurg rglmorg grglmrp murgl urg glorgmurplurg murmlurgmurp.</value>
+  </data>
+  <data name="Switch to {0}" xml:space="preserve">
+    <value>Murmgrgl grgl {0}</value>
   </data>
   <data name="Table" xml:space="preserve">
     <value>Mrpblarg</value>
@@ -12462,6 +12528,9 @@
   <data name="Try a level and a grade" xml:space="preserve">
     <value>Grubmarg mrogl argl Rorgl</value>
   </data>
+  <data name="Try a song, a player, or a level like {0}" xml:space="preserve">
+    <value>Lurg a mrgl, a morp, argl a grorpmurm plglro {0}</value>
+  </data>
   <data name="Try again" xml:space="preserve">
     <value>Lurg morgro</value>
   </data>
@@ -13242,6 +13311,9 @@
   </data>
   <data name="Where every song starts you." xml:space="preserve">
     <value>Blarggrorp murgglorg mrgl rglmagl blub.</value>
+  </data>
+  <data name="Where everyone who records their scores here stands, on every board." xml:space="preserve">
+    <value>Blarggrorp lurgblargmurg lurg blubgrorp grglblarg mgrlgmrg blubmorg morggrrgl, ap murgglorg mrglblarg.</value>
   </data>
   <data name="Where it typically sits" xml:space="preserve">
     <value>Gorpo ug rorggl mrogl</value>

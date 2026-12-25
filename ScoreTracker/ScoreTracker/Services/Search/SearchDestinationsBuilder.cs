@@ -28,7 +28,7 @@ public sealed class SearchDestinationsBuilder(IStringLocalizer<App> l, MixEnum m
             communities.Order(StringComparer.OrdinalIgnoreCase).ToArray());
     }
 
-    private SearchPage PageOf(Destination destination, bool isSignedIn)
+    public SearchPage PageOf(Destination destination, bool isSignedIn)
     {
         var own = Own(() => destination.Texts(l, mix));
         var english = English(() => destination.Texts(l, mix));
@@ -46,7 +46,7 @@ public sealed class SearchDestinationsBuilder(IStringLocalizer<App> l, MixEnum m
             ? usual
             : Own(() => $"{FolderLabels.For(l, side.Key, mix)} {Level}");
         var words = IsEnglish ? Array.Empty<string>() : Words(Own(() => WordsFor(side.Key)));
-        return new SearchFolders(side.Key.GetShortHand()[..1].ToLowerInvariant(), $"/TierLists/{side.Key}/{Level}",
+        return new SearchFolders(SearchFolders.LetterOf(side.Key), $"/TierLists/{side.Key}/{Level}",
             side.Select(c => (int)c.Level).Distinct().Order().ToArray(), name,
             name == usual ? words : words.Append(usual.Replace(Level, "").Trim()).ToArray(),
             new SearchTexts(English(() => NameOf(side.Key)), null, Words(English(() => WordsFor(side.Key)))));

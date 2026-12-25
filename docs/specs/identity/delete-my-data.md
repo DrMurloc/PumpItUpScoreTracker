@@ -210,8 +210,9 @@ letter case ignored; "Cancel" MUST close the dialog and empty the field.
 
 ### Requirement: DELDATA-013 Confirming schedules the deletion seven days out and signs out
 Confirming MUST schedule the account for deletion seven days from that moment, make it private with no game tag, end
-every sign-in it has (see SIGNIN-010), and sign the player out, landing on `/Login` (see SIGNIN-011). Confirming again
-for an account already scheduled MUST change nothing but sign the player out.
+every sign-in it has (see SIGNIN-010), and sign the player out, landing on `/Login` (see SIGNIN-011), their recent pages
+gone from that browser (see RECENT-011). Confirming again for an account already scheduled MUST change nothing but sign
+the player out.
 
 #### Scenario: scheduling a deletion
 - **GIVEN** PlayerEleven, public with the game tag ELEVEN, created no community

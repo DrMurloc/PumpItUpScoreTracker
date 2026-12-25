@@ -166,6 +166,9 @@
   <data name="(edited)" xml:space="preserve">
     <value>(edited)</value>
   </data>
+  <data name="(opens a new tab)" xml:space="preserve">
+    <value>(opens a new tab)</value>
+  </data>
   <data name="(Optional) Also delete historical data" xml:space="preserve">
 	  <value>(Optional) Also delete historical data</value>
   </data>
@@ -2252,6 +2255,9 @@
   <data name="Closest · Singles" xml:space="preserve">
     <value>Closest · Singles</value>
   </data>
+  <data name="Closest:" xml:space="preserve">
+    <value>Closest:</value>
+  </data>
   <data name="closing" xml:space="preserve">
     <value>closing</value>
   </data>
@@ -3231,6 +3237,9 @@
   <data name="Draw pushed to Discord" xml:space="preserve">
     <value>Draw pushed to Discord</value>
   </data>
+  <data name="Draw random charts by type and level, then protect or veto what comes up." xml:space="preserve">
+    <value>Draw random charts by type and level, then protect or veto what comes up.</value>
+  </data>
   <data name="Draw random charts for a set or a match" xml:space="preserve">
     <value>Draw random charts for a set or a match</value>
   </data>
@@ -3360,6 +3369,9 @@
   <data name="Effective Level" xml:space="preserve">
 	  <value>Effective Level</value>
   </data>
+  <data name="Empty the box" xml:space="preserve">
+    <value>Empty the box</value>
+  </data>
   <data name="End Date" xml:space="preserve">
 	  <value>End Date</value>
   </data>
@@ -3436,6 +3448,9 @@
   </data>
   <data name="Every chart in {0}, the folders your peers build their PUMBILITY from, with the ones fewest of them keep first. These are likely to be the hardest charts to score in your level range. A folder counts when at least half your peers keep a chart from it." xml:space="preserve">
     <value>Every chart in {0}, the folders your peers build their PUMBILITY from, with the ones fewest of them keep first. These are likely to be the hardest charts to score in your level range. A folder counts when at least half your peers keep a chart from it.</value>
+  </data>
+  <data name="Every chart on {0}: {1} songs and {2} charts. Search by song, artist, step artist, level, BPM or skill." xml:space="preserve">
+    <value>Every chart on {0}: {1} songs and {2} charts. Search by song, artist, step artist, level, BPM or skill.</value>
   </data>
   <data name="Every chart passed" xml:space="preserve">
     <value>Every chart passed</value>
@@ -3867,6 +3882,9 @@
   <data name="Find a chart or player" xml:space="preserve">
     <value>Find a chart or player</value>
   </data>
+  <data name="Find a page, chart or player" xml:space="preserve">
+    <value>Find a page, chart or player</value>
+  </data>
   <data name="Find a player" xml:space="preserve">
     <value>Find a player</value>
   </data>
@@ -4014,6 +4032,9 @@
   <data name="For competitors" xml:space="preserve">
     <value>For competitors</value>
   </data>
+  <data name="For PUMBILITY, sessions and imports" xml:space="preserve">
+    <value>For PUMBILITY, sessions and imports</value>
+  </data>
   <data name="For re-importing older scores" xml:space="preserve">
     <value>For re-importing older scores</value>
   </data>
@@ -4040,6 +4061,9 @@
   </data>
   <data name="Forget here" xml:space="preserve">
     <value>Forget here</value>
+  </data>
+  <data name="Forget {0}" xml:space="preserve">
+    <value>Forget {0}</value>
   </data>
   <data name="Formula reverse-engineered by MR_WEQ · letter-grade ranges pinned by daryen." xml:space="preserve">
     <value>Formula reverse-engineered by MR_WEQ · letter-grade ranges pinned by daryen.</value>
@@ -4964,6 +4988,9 @@
   </data>
   <data name="in your communities" xml:space="preserve">
     <value>in your communities</value>
+  </data>
+  <data name="In your community" xml:space="preserve">
+    <value>In your community</value>
   </data>
   <data name="In your Hardmode fifty" xml:space="preserve">
     <value>In your Hardmode fifty</value>
@@ -5984,6 +6011,9 @@
   <data name="Members of the communities you tick. Your country and World are communities too." xml:space="preserve">
     <value>Members of the communities you tick. Your country and World are communities too.</value>
   </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
   <data name="Menu: Community" xml:space="preserve">
     <value>Community</value>
   </data>
@@ -6106,6 +6136,9 @@
   </data>
   <data name="Mix set to {0}" xml:space="preserve">
     <value>Mix set to {0}</value>
+  </data>
+  <data name="Mix: {0}" xml:space="preserve">
+    <value>Mix: {0}</value>
   </data>
   <data name="mixed" xml:space="preserve">
     <value>mixed</value>
@@ -7103,6 +7136,9 @@
   <data name="Nothing in your pool yet — every non-broken pass at level 10 or above takes a slot." xml:space="preserve">
     <value>Nothing in your pool yet — every non-broken pass at level 10 or above takes a slot.</value>
   </data>
+  <data name="Nothing is called “{0}” on {1}." xml:space="preserve">
+    <value>Nothing is called “{0}” on {1}.</value>
+  </data>
   <data name="Nothing is capped. Harder charts are faded, still tickable." xml:space="preserve">
     <value>Nothing is capped. Harder charts are faded, still tickable.</value>
   </data>
@@ -7697,6 +7733,9 @@
   </data>
   <data name="Page not found" xml:space="preserve">
     <value>Page not found</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>Pages</value>
   </data>
   <data name="Paragon" xml:space="preserve">
     <value>Paragon</value>
@@ -8385,6 +8424,9 @@
   </data>
   <data name="Players Like You" xml:space="preserve">
     <value>Players Like You</value>
+  </data>
+  <data name="Players need a connection. Everything else here works without one." xml:space="preserve">
+    <value>Players need a connection. Everything else here works without one.</value>
   </data>
   <data name="players on the board" xml:space="preserve">
     <value>players on the board</value>
@@ -9148,8 +9190,17 @@
   <data name="Recent failures" xml:space="preserve">
     <value>Recent failures</value>
   </data>
+  <data name="Recent folders" xml:space="preserve">
+    <value>Recent folders</value>
+  </data>
   <data name="Recent imports" xml:space="preserve">
     <value>Recent imports</value>
+  </data>
+  <data name="Recent pages" xml:space="preserve">
+    <value>Recent pages</value>
+  </data>
+  <data name="Recent pages: Clear" xml:space="preserve">
+    <value>Clear</value>
   </data>
   <data name="Reconnecting…" xml:space="preserve">
     <value>Reconnecting…</value>
@@ -10245,6 +10296,9 @@
   <data name="Search words: your-page-in-numbers" xml:space="preserve">
     <value>stats, play time, arrows, streak, how much</value>
   </data>
+  <data name="Search: No {0}" xml:space="preserve">
+    <value>No {0}</value>
+  </data>
   <data name="Search: Undo" xml:space="preserve">
     <value>Undo</value>
   </data>
@@ -10268,6 +10322,9 @@
   </data>
   <data name="Secret" xml:space="preserve">
     <value>Secret</value>
+  </data>
+  <data name="See all {0}" xml:space="preserve">
+    <value>See all {0}</value>
   </data>
   <data name="see and manage what this channel is registered for" xml:space="preserve">
     <value>see and manage what this channel is registered for</value>
@@ -10848,6 +10905,9 @@
   <data name="song length ÷ 2:00" xml:space="preserve">
     <value>song length ÷ 2:00</value>
   </data>
+  <data name="Song List and Charts — {0}" xml:space="preserve">
+    <value>Song List and Charts — {0}</value>
+  </data>
   <data name="Song Name" xml:space="preserve">
     <value>Song Name</value>
   </data>
@@ -11006,6 +11066,9 @@
   </data>
   <data name="Start Date" xml:space="preserve">
 	  <value>Start Date</value>
+  </data>
+  <data name="Start here" xml:space="preserve">
+    <value>Start here</value>
   </data>
   <data name="Started" xml:space="preserve">
     <value>Started</value>
@@ -11223,6 +11286,9 @@
   </data>
   <data name="Switch on a filter to narrow what this chart is compared against." xml:space="preserve">
     <value>Switch on a filter to narrow what this chart is compared against.</value>
+  </data>
+  <data name="Switch to {0}" xml:space="preserve">
+    <value>Switch to {0}</value>
   </data>
   <data name="Table" xml:space="preserve">
     <value>Table</value>
@@ -12462,6 +12528,9 @@
   <data name="Try a level and a grade" xml:space="preserve">
     <value>Try a level and a grade</value>
   </data>
+  <data name="Try a song, a player, or a level like {0}" xml:space="preserve">
+    <value>Try a song, a player, or a level like {0}</value>
+  </data>
   <data name="Try again" xml:space="preserve">
     <value>Try again</value>
   </data>
@@ -13242,6 +13311,9 @@
   </data>
   <data name="Where every song starts you." xml:space="preserve">
     <value>Where every song starts you.</value>
+  </data>
+  <data name="Where everyone who records their scores here stands, on every board." xml:space="preserve">
+    <value>Where everyone who records their scores here stands, on every board.</value>
   </data>
   <data name="Where it typically sits" xml:space="preserve">
     <value>Where it typically sits</value>

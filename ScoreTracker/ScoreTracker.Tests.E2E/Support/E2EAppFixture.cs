@@ -46,6 +46,7 @@ public sealed class E2EAppFixture : IAsyncLifetime
     public string BaseUrl { get; private set; } = string.Empty;
     public IDbContextFactory<ChartAttemptDbContext> DbContextFactory { get; private set; } = null!;
     public E2ESeedData Seed { get; private set; } = null!;
+    public StatementLog Statements { get; } = new();
     public string ConnectionString => _sqlContainer?.GetConnectionString() ??
         throw new InvalidOperationException("Fixture not initialized. Call InitializeAsync first.");
 
@@ -78,6 +79,7 @@ public sealed class E2EAppFixture : IAsyncLifetime
                 services.AddSingleton<IFileUploadClient, FakeFileUploadClient>();
                 services.RemoveAll<IMemoryCache>();
                 services.AddSingleton<IMemoryCache>(_cache);
+                services.ConfigureDbContext<ChartAttemptDbContext>(o => o.AddInterceptors(Statements));
             });
         });
         _factory.UseKestrel();
