@@ -2301,6 +2301,9 @@
   <data name="CO-OP {0}" xml:space="preserve">
     <value>CO-OP {0}</value>
   </data>
+  <data name="Co-op, {0} players" xml:space="preserve">
+    <value>CO-OP、{0}人</value>
+  </data>
   <data name="CO-OP: priced at a flat 2,000 base, never counted in the total." xml:space="preserve">
     <value>CO-OP：固定ベース2,000で計算、合計には未算入。</value>
   </data>
