@@ -8,7 +8,7 @@
 #        SQL Server 2025 instance (ubuntu-latest ships Docker + Linux containers).
 #     3) Linux:   run the Playwright E2E suite — the real web app on Kestrel against an
 #        ephemeral SQL Server, with WireMock standing in for phoenix.piugame.com.
-#     4) Linux:   open every page of the storybook in Chrome's engine and in Safari's. No Docker.
+#     4) Linux:   open every page of the storybook in Chrome's engine and in Safari's, on five machines. No Docker.
 #     2, 3 and 4 run when the change could break what they cover, and always when code or tests change on main.
 #   Deploy — main-branch runs only, and never for a change to only docs, skills or tools. A deployment job against the 'production' environment:
 #        applies pending EF migrations (efbundle), then zip-deploys the Web app.
@@ -274,18 +274,31 @@ stages:
     displayName: 'Storybook (Linux, every page)'
     dependsOn: Touched
     condition: and(succeeded(), ne(dependencies.Touched.outputs['scope.e2e'], 'false'))
-    # A machine for each engine, or a hundred pages take twenty minutes.
+    # These machines have two cores, and the tests keep both busy: on one machine for each engine a hundred pages would
+    # take twenty minutes. The last one of an engine takes whatever its others don't name.
     strategy:
       matrix:
-        Chrome:
+        Chrome_wide_pages:
           browser: 'chromium'
-          tests: 'DisplayName!~Safari'
-        Safari:
+          tests: 'DisplayName!~Safari&DisplayName~1280&(FullyQualifiedName~EveryPageTests|FullyQualifiedName~LostPicturesTests)'
+        Chrome_lab_and_menu:
+          browser: 'chromium'
+          tests: 'DisplayName!~Safari&(FullyQualifiedName~Storybook.Lab|FullyQualifiedName~Storybook.Panel)'
+        Chrome_rest:
+          browser: 'chromium'
+          tests: 'DisplayName!~Safari&FullyQualifiedName!~Storybook.Lab&FullyQualifiedName!~Storybook.Panel&(DisplayName!~1280|(FullyQualifiedName!~EveryPageTests&FullyQualifiedName!~LostPicturesTests))'
+        Safari_lab_and_menu:
           browser: 'webkit'
-          tests: 'DisplayName~Safari'
+          tests: 'DisplayName~Safari&(FullyQualifiedName~Storybook.Lab|FullyQualifiedName~Storybook.Panel)'
+        Safari_rest:
+          browser: 'webkit'
+          tests: 'DisplayName~Safari&FullyQualifiedName!~Storybook.Lab&FullyQualifiedName!~Storybook.Panel'
     pool:
       vmImage: 'ubuntu-latest'
     steps:
+    - checkout: self
+      fetchDepth: 1
+
     - task: UseDotNet@2
       displayName: 'Install .NET 10 SDK'
       inputs:
@@ -293,19 +306,31 @@ stages:
         version: '10.0.x'
 
     # The storybook never opens a database, so the migrations stay out: they're most of what this build compiles.
-    # The analyzers have their say in the Windows job.
-    - script: dotnet build ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj -c $(buildConfiguration) -p:WithoutMigrations=true -p:RunAnalyzers=false
-      displayName: 'Build E2E project'
-
-    - script: pwsh ScoreTracker/ScoreTracker.Tests.E2E/bin/$(buildConfiguration)/net10.0/playwright.ps1 install --with-deps $(browser)
-      displayName: 'Install the engine'
+    # The analyzers have their say in the Windows job. The engine is fetched meanwhile, by the program playwright.ps1
+    # starts too, because the last minute of the build leaves a core with nothing to do.
+    - script: |
+        project=ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj
+        dotnet restore $project -p:WithoutMigrations=true || exit 1
+        playwright=$(ls -d ~/.nuget/packages/microsoft.playwright/*/.playwright)
+        chmod +x $playwright/node/linux-x64/node
+        nice $playwright/node/linux-x64/node $playwright/package/cli.js install --with-deps $(browser) > $(Agent.TempDirectory)/engine.txt 2>&1 &
+        engine=$!
+        dotnet build $project -c $(buildConfiguration) --no-restore -p:WithoutMigrations=true -p:RunAnalyzers=false
+        built=$?
+        wait $engine
+        fetched=$?
+        cat $(Agent.TempDirectory)/engine.txt
+        [ $built = 0 ] && [ $fetched = 0 ]
+      displayName: 'Build E2E project and fetch the engine'
 
     # These machines have no graphics card. Safari's engine would draw through one made of software, which costs it more
-    # than drawing by itself.
+    # than drawing by itself. And .NET doesn't measure what it compiles: that pays off after minutes, and until then the
+    # browsers want the core.
     - script: dotnet test ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj -c $(buildConfiguration) --no-build --filter "FullyQualifiedName~ScoreTracker.Tests.E2E.Storybook&$(tests)" --logger "console;verbosity=normal" --logger "trx;LogFileName=storybook.trx" --results-directory $(Agent.TempDirectory)
       displayName: 'Open every page of the storybook'
       env:
         WEBKIT_SKIA_ENABLE_CPU_RENDERING: 1
+        DOTNET_TieredPGO: 0
 
     - task: PublishTestResults@2
       displayName: 'Publish storybook test results'
