@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Domain;
+using ScoreTracker.Recaps.Infrastructure;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Tests.TestData;
@@ -84,6 +85,22 @@ public sealed class RecapMakerTests
         Assert.DoesNotContain(deck.Card!.Proofs, proof => proof is BadgeProof.FanClubPresident);
         Assert.Equal("BanYa", Assert.Single(deck.More!.Doors.OfType<MoreDoor.BlameAndThankThesePeople>()).SongArtist);
         Assert.DoesNotContain(deck.More.Doors, door => door is MoreDoor.MoreThanMost);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-007")]
+    [Trait("Verifies", "Y26BADGE-021")]
+    public void AnArtistNobodyElseHasPlayedMakesNoNumberThatCannotBeSaved()
+    {
+        Chart Song(string artist, int i) => new ChartBuilder().WithSongName($"{artist} {i}").WithArtist(artist).WithLevel(12 + i % 4).Build();
+        RecapPlayerBuilder Fan(string artist) => new RecapPlayerBuilder().Played(AMadeUpYear.Plays(80, i => Song(artist, i % 40)).InSessionsOf(10));
+        var first = Fan("BanYa").Build();
+        var second = Fan("Somebody new").AsSecondAccountOf(first.Id).Build();
+
+        var recap = new EverybodyBuilder().With(first, second).WorkedOut().Recaps[second.Id];
+
+        Assert.DoesNotContain(Badge2026.FanClubPresident, recap.Summary.Badges);
+        Assert.NotEmpty(RecapJson.Write(recap.Deck));
     }
 
     [Fact]

@@ -14,8 +14,11 @@ internal sealed class YearOnPhoenix
         var before = player.Scores.PassedOnPhoenixBefore;
         var charts = phoenix.Plays.Where(play => !play.IsBroken).GroupBy(pass => pass.Chart.Id)
             .Select(passes => (passes.First().Chart, Best: passes.Max(pass => pass.Score))).ToArray();
-        OldCharts = Share.Of(charts, chart => before.ContainsKey(chart.Chart.Id));
-        BeatenScores = charts.Count(chart => before.TryGetValue(chart.Chart.Id, out var old) && chart.Best > old);
+        var onRecordBefore = charts.Count(chart => before.ContainsKey(chart.Chart.Id));
+        var firstPasses = Math.Min(charts.Length - onRecordBefore, _ratings.PassesGained);
+        OldCharts = new Share(charts.Length - firstPasses, charts.Length);
+        BeatenScores = OldCharts.Part - onRecordBefore
+            + charts.Count(chart => before.TryGetValue(chart.Chart.Id, out var old) && chart.Best > old);
         var passedBefore = before.Keys.Where(phoenix.PassedCharts.ContainsKey).Select(chart => phoenix.PassedCharts[chart].Chart)
             .Where(chart => chart.IsASingleOrDouble()).ToArray();
         HigherThanBefore = HigherLevel.Between(passedBefore, charts.Select(chart => chart.Chart))

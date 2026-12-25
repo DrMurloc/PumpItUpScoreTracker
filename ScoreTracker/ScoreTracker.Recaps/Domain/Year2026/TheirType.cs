@@ -27,10 +27,10 @@ internal static class TheirType
     {
         var passed = year.Phoenix2.PassedCharts.Values.Select(chart => chart.Chart).ToArray();
         var levels = passed.Where(chart => chart.IsASingleOrDouble()).Select(chart => (int)chart.Level).ToArray();
-        var plays = year.Phoenix2.DatedPlays.Count > 0 ? year.Phoenix2.DatedPlays : year.Phoenix2.Plays;
         return levels.Length == 0
             ? null
             : new WhatTheyPlayed(passed.Select(chart => chart.Song.WithoutItsCut()).Distinct().Count(),
-                plays.Select(play => play.Chart.Song.Artist).Where(artist => artist != Artists.NoCredit).Distinct().Count(), levels.Min(), levels.Max());
+                year.Phoenix2.Plays.Select(play => play.Chart.Song.Artist).Where(artist => artist != Artists.NoCredit).Distinct().Count(),
+                levels.Min(), levels.Max());
     }
 }

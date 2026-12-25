@@ -20,7 +20,7 @@ internal static class ArtistsPlayed
     {
         var charts = WhatTheyPick.ChartsOfEachSession(year.Phoenix2).ToArray();
         return charts.SelectMany(chart => artistsOf(chart.Chart).Select(artist => (Artist: artist, chart.Chart, chart.Session)))
-            .GroupBy(chart => chart.Artist)
+            .GroupBy(chart => chart.Artist).Where(artist => everybodysShare(artist.Key) > 0)
             .Select(artist => new ArtistPlayed(artist.Key, artist.Count(),
                 artist.Select(chart => chart.Chart.Song.Name).Distinct().Count(),
                 artist.Select(chart => chart.Session).Distinct().Count(),

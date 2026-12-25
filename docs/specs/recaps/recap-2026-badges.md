@@ -334,9 +334,10 @@ is, those without a play counting too. Weeks and days that begin after the time 
 ### Requirement: Y26BADGE-021 Fan Club President: one artist, over and over
 Fan Club President MUST be measured as how many times bigger one song artist's share of the player's charts is than
 their share of everybody's, for the artist where that is most: dated plays, each chart once a session, and for
-everybody those of every player with 50 plays or more in one pile, the player included. The different spellings of a
-name MUST be one artist, and a song by two artists MUST count for both. It takes 15 such plays, three songs and five
-sessions of the artist, and 50 plays in all, and MUST be earned at 4 times or more.
+everybody those of every player with 50 plays or more in one pile, the player included. An artist nobody in that pile
+has played MUST NOT be compared. The different spellings of a name MUST be one artist, and a song by two artists MUST
+count for both. It takes 15 such plays, three songs and five sessions of the artist, and 50 plays in all, and MUST be
+earned at 4 times or more.
 
 #### Scenario: a song by two artists
 - **GIVEN** PlayerTwentyTwo plays Versailles, a song by HyuN and MIIM, in six sessions

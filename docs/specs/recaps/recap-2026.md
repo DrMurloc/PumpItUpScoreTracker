@@ -78,6 +78,9 @@ players had this kind of year." when fewer than 20 had, or "Nobody else had this
 with what the kind means, how many players had it, who the player knows that had it too (see DECK-014), and all
 thirteen with how many had each.
 
+For a year on Phoenix alone the slide MUST also say how many charts the player scored this year, where Y26TYPE-017 can
+tell them from older ones and they are ten or more, unless its other lines have said that number already.
+
 | Kind of year | Its lines |
 |---|---|
 | The Rebuild | how many of their Phoenix passes they've passed again on Phoenix 2, and how many of those came out better, when any did |
@@ -88,7 +91,7 @@ thirteen with how many had each.
 | The Comeback | how many days they were away from both Phoenixes, the day they were back, and their plays on both since |
 | The Climb | the level they started at and the one they finished at; for a year on Phoenix alone, their competitive level then and now, to one decimal |
 | The Marathon | "You were on a pad {0} days." |
-| The Debut | "Your story here starts this year.", with their first dated play and its day when there is one; or "This is the year you really got going." |
+| The Debut | "Your story here starts this year.", with their first dated play on Phoenix 2 and its day, unless they have a dated play from before it on Phoenix or on Rise; or "This is the year you really got going." |
 | The Cameo | how many songs they stopped by Phoenix 2 for, in how many sessions when any is dated; and from 20 Phoenix passes on, how many of those say they know their way around |
 | The Holdout | "Phoenix 2 came out. You stayed.", and their plays on Phoenix since and over how many days, or the day they were last seen there |
 | The Last Dance | the month they were last seen on Phoenix, "before Phoenix 2 came out" for a day before 25 June 2026 and "just as Phoenix 2 came out" from then on; and from ten charts on, "{0} passed charts, right where you left them." |
@@ -108,10 +111,11 @@ thirteen with how many had each.
 The slide MUST name the player's type, one of sixteen (see Y26TYPE-001), with one line for the habit it rests on, that
 habit in the player's own numbers (see Y26BADGE-025), and "{0} of {1} players are one.", counted among everybody who
 has a type. A Wild Card whose type rests on no habit MUST read "No pattern anyone could name.", with how many songs
-they passed, by how many artists they played, and the lowest and the highest level they passed, co-ops aside. The
-slide MUST open a page that says why: each habit of the type the player has, with what it means, its number, and what
-share of the players it's measured for they're ahead of, "Hardly anybody does this more than you." above 99%; who the
-player knows of the same type (see DECK-014); and all sixteen with how many players each.
+they passed, by how many artists they played, on plays with a date or without, and the lowest and the highest level
+they passed, co-ops aside. The slide MUST open a page that says why: each habit of the type the player has, with what
+it means, its number, and what share of the players it's measured for they're ahead of, "Hardly anybody does this more
+than you." above 99%; who the player knows of the same type (see DECK-014); and all sixteen with how many players
+each.
 
 #### Scenario: a masher
 - **GIVEN** PlayerSeven is a Pump Mashter with 1.6 times the usual Bads and 0.7 times the usual Misses on hard first passes, one of 12 among 230 players with a type
@@ -278,7 +282,8 @@ already has the badge or achievement beside it in the second.
 ### Requirement: Y26-015 Nothing is said twice
 A type's name MUST stand on two slides at most, its own and the card. A badge, an achievement, an artist and a place
 in the world MUST be told once in a deck: the slides choose first, then the card, then the doors of More from your
-year, and what is taken MUST give way to the next that fits. A song can come back, except where Y26-014 and Y26-017
+year, and what is taken MUST give way to the next that fits. An artist who has been told MUST count as told in every
+credit that names them, in any spelling (see Y26BADGE-021). A song can come back, except where Y26-014 and Y26-017
 keep it away. The deck of a player who only played Phoenix or only Rise this year MUST NOT be held to this: its card
 repeats its slides.
 

@@ -72,11 +72,13 @@ internal sealed class TheirYear
 
     public int DaysAwayFromPhoenix2 => LongestWait(DaysOnPhoenix2);
 
-    public int ChartsOnAPad => ChartsPlayedOn(Phoenix2) + ChartsPlayedOn(Phoenix);
+    public bool IsOnPhoenix2 => ChartsThisYearOn(Phoenix2) > 0;
+
+    public int ChartsOnAPad => ChartsThisYearOn(Phoenix2) + ChartsThisYearOn(Phoenix);
 
     public bool IsOnRiseAlone => ChartsOnAPad == 0;
 
-    public bool HasEverPlayedOnAPad => ChartsOnAPad + Phoenix2.PassedCharts.Count + Phoenix.PassedCharts.Count
+    public bool HasEverPlayedOnAPad => ChartsOnAPad + Phoenix.PassedCharts.Count
         + Year.Player.Scores.PassedOnPhoenixBefore.Count + Year.Player.Scores.OlderMixes.Count > 0;
 
     public IEnumerable<RecapPlay> FirstDatedPasses => Phoenix2.DatedPlays.Where(play => !play.IsBroken)
@@ -91,6 +93,12 @@ internal sealed class TheirYear
     {
         return Phoenix2.DatedPlays.Where(play => !play.IsBroken && play.Chart.Type == type).GroupBy(pass => DayOf(pass.At))
             .Select(day => new HardestOfADay(day.Key, day.Max(pass => (int)pass.Chart.Level))).ToArray();
+    }
+
+    public static int ChartsThisYearOn(PlayerOnMix player)
+    {
+        return player.Plays.Select(play => play.Chart.Id)
+            .Union(player.Mix == MixEnum.Phoenix2 ? player.PassedCharts.Keys : []).Count();
     }
 
     public static IReadOnlyList<DateOnly> DaysOf(IEnumerable<RecapPlay> plays)
@@ -125,11 +133,6 @@ internal sealed class TheirYear
         return Phoenix2.Sessions
             .Select(session => session.Where(play => !play.IsBroken && play.Chart.IsASingleOrDouble()).ToArray())
             .Where(passes => passes.Length > 0).ToArray();
-    }
-
-    private static int ChartsPlayedOn(PlayerOnMix player)
-    {
-        return player.Plays.DistinctBy(play => play.Chart.Id).Count();
     }
 
     private static Siege? MostFailedOf(PlayerOnMix player)

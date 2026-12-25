@@ -495,6 +495,29 @@ public sealed class RebuildRecapsTests
         Assert.Equal(1, _shared!.BadgeHolders[Badge2026.WhatsTheOtherPadFor]);
         Assert.Equal(0, _shared.BadgeHolders[Badge2026.IPaidForTheWholeStage]);
     }
+
+    [Fact]
+    [Trait("Verifies", "Y26TYPE-017")]
+    public async Task ThePassCountsOfTheLastRatingBeforeTheYearAndOfTheLastInItAreRead()
+    {
+        _plays.Add(new PlayBuilder().By(PlayerOne).Playing(MixEnum.Phoenix).On(_chart.Id).At(Played));
+        PlayerRatingRecord ARating(DateTimeOffset at, double level, int passes) => new(PlayerOne, at, level, 9, 9, 9, passes);
+        var reader = Reader();
+        _ratingHistory.Setup(r => r.GetHistory(MixEnum.Phoenix, It.Is<IEnumerable<Guid>>(ids => ids.Contains(PlayerOne)),
+            It.IsAny<CancellationToken>())).ReturnsAsync(new[]
+        {
+            ARating(RecapEditions.Year2026.From.AddDays(30), 17.5, 120), ARating(RecapEditions.Year2026.From.AddHours(-1), 17, 100),
+            ARating(RecapEditions.Year2026.From.AddDays(-90), 16, 40), ARating(RecapEditions.Year2026.Until.AddHours(-1), 18, 131),
+            ARating(RecapEditions.Year2026.Until, 19, 400)
+        });
+
+        var everybody = await reader.Read(RecapEditions.Year2026, CancellationToken.None);
+
+        var ratings = everybody.Players.Single(player => player.Id == PlayerOne).PhoenixRatings;
+        Assert.Equal(new RatedOnPhoenix(new Rated(new DateOnly(2026, 1, 1), 17, 100), new Rated(new DateOnly(2027, 1, 1), 18, 131)), ratings);
+        Assert.Equal(31, ratings.PassesGained);
+    }
+
     [Fact]
     [Trait("Verifies", "Y26FEAT-001")]
     [Trait("Verifies", "DECK-010")]

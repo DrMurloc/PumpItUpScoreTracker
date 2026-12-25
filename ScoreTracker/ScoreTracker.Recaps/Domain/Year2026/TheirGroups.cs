@@ -38,7 +38,7 @@ internal static class TheirGroups
 
         var (id, others) = onPhoenix2[0];
         return new CommunitySlide(id, people.InOrder(others).Select(morning.SomebodyCalled).ToArray(),
-            others.Length + (year.IsOnRiseAlone || year.Phoenix2.Plays.Count > 0 ? 1 : 0))
+            others.Length + (year.IsOnRiseAlone || year.IsOnPhoenix2 ? 1 : 0))
         {
             PlayersOnRise = year.IsOnRiseAlone
                 ? 1 + people.Communities.First(community => community.Id == id).Others.Count(member => morning.IsOnRise(member.Id))

@@ -154,9 +154,10 @@ as the first row of the table that fits them says.
 |---|---|
 | fits The Crossover (see Y26TYPE-010) | The Crossover |
 | has 50 plays or more on Phoenix 2 | the one they stand out in most (see Y26TYPE-011 to Y26TYPE-013), and when that doesn't hold the first that fits (see Y26TYPE-014) |
-| has 1 to 49 plays on Phoenix 2 | the first that fits (see Y26TYPE-014) |
-| played Phoenix this year and no Phoenix 2 | as Y26TYPE-017 says |
-| played only Rise or Rise Arcade | The Debut |
+| has fewer than 50 plays on Phoenix 2, or only best scores there | the first that fits (see Y26TYPE-014) |
+| played Phoenix this year and has nothing on Phoenix 2 | as Y26TYPE-017 says |
+| has a chart on Rise or Rise Arcade this year and nothing on a pad | The Debut |
+| anybody else | the first that fits (see Y26TYPE-014) |
 
 #### Scenario: a single song
 - **GIVEN** PlayerTen has 900 charts passed on Phoenix since 2024 and one play on Phoenix 2
@@ -166,7 +167,8 @@ as the first row of the table that fits them says.
 ### Requirement: Y26TYPE-010 The Crossover comes before every other
 The Crossover MUST be the year of a player with a score on a pad mix on record, in any year, who has either 50 charts
 or more on Rise this year, Rise Arcade counted in, and more than on Phoenix and Phoenix 2 together, or charts on Rise
-this year and none on a pad.
+this year and none on a pad. A best score on Phoenix 2 MUST count as a chart on a pad this year, also when no play of
+it is on record.
 
 #### Scenario: hands only, since September
 - **GIVEN** PlayerEleven's last pad score is an XX pass from 2022, and they have 14 charts on Rise this year and nothing else
@@ -235,7 +237,7 @@ RATING-011); one without such a row wasn't first seen in 2026.
 | 3 | The Comeback | when it holds as Y26TYPE-013 says |
 | 4 | The Climb | with 50 plays or more, when it holds as Y26TYPE-013 says |
 | 5 | The Debut | first seen on 1 July 2026 or later |
-| 6 | The Cameo | fewer than 50 plays on Phoenix 2 |
+| 6 | The Cameo | 1 to 49 plays on Phoenix 2 |
 | 7 | The Rebuild or New Ground | as in 2, with 20 charts passed on Phoenix in place of 100 |
 | 8 | The Debut | everybody else, with "This is the year you really got going." |
 
@@ -270,6 +272,11 @@ falls from October to December 2025, because otherwise nobody can tell this year
 is true, the first of the second table that fits MUST be theirs. A player was last seen on Phoenix on the last day a
 score of theirs there was played or came in.
 
+Of the charts they passed this year, no more MUST count as passed for the first time than their pass count grew by,
+from that day to the last one of their rating history in the year. The others MUST count as passed before, and those
+without a score on record from before 2026 as old scores beaten: until July 2026 only the best score on a chart was
+kept, at its latest date, so an old pass they beat this year looks like a new one.
+
 | Kind | True when | They stand out by |
 |---|---|---|
 | The Upgrade | they beat 20 old passes or more this year, and charts they had passed before make 60% or more of those they passed this year | how many they beat |
@@ -290,13 +297,24 @@ score of theirs there was played or came in.
 - **WHEN** their recap is worked out
 - **THEN** none of the 300 counts as passed for the first time this year, and their year is The Last Dance
 
+#### Scenario: old passes that look new
+- **GIVEN** PlayerTwenty passed 60 charts on Phoenix from January to May, none of them with an older score on record, and their pass count grew from 412 on 20 December 2025 to 427
+- **WHEN** their recap is worked out
+- **THEN** 15 count as passed for the first time and 45 as old scores beaten, and their year is The Upgrade
+
 ### Requirement: Y26TYPE-018 A kind of year stays while it's true
 A kind of year MUST stay a player's for as long as what made it theirs is still true, its row in Y26TYPE-011 with
 Y26TYPE-013, or its row in Y26TYPE-014 or Y26TYPE-017, even when they have come to stand out more in another, until
-the recap is final. A release that changes the rules MUST choose it anew (see DECK-005), and coming to fit The
-Crossover MUST change it.
+the recap is final. A row for everybody else is never what makes a kind theirs: The Last Dance, and The Debut of the
+last row in Y26TYPE-014, MUST give way to the first other kind that fits. A release that changes the rules MUST choose
+it anew (see DECK-005), and coming to fit The Crossover MUST change it.
 
 #### Scenario: another true thing
 - **GIVEN** PlayerNineteen's year is The Rebuild, and Sunday's import takes them higher among those for whom The Marathon is true, while half their charts are still old ones
 - **WHEN** their recap is worked out
 - **THEN** their year is still The Rebuild
+
+#### Scenario: seen again after all
+- **GIVEN** PlayerTwentyOne's year is The Last Dance, last seen on Phoenix in March, and in January they import 40 dated plays on Phoenix, all from December
+- **WHEN** their recap is worked out
+- **THEN** their year is The Holdout

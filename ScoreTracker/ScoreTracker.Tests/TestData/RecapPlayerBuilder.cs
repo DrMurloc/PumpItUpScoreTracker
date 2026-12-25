@@ -41,10 +41,10 @@ internal sealed class RecapPlayerBuilder
 
     public RecapPlayerBuilder FirstSeen(DateTimeOffset at) { _firstSeen = at; return this; }
 
-    public RecapPlayerBuilder RatedOnPhoenixBefore(DateOnly lastDay, double level, double? now = null)
+    public RecapPlayerBuilder RatedOnPhoenixBefore(DateOnly lastDay, double level, double? now = null, int firstPasses = 0)
     {
-        _ratedOnPhoenix = new RatedOnPhoenix(new Rated(lastDay, level),
-            now is { } since ? new Rated(new DateOnly(2026, 11, 2), since) : null);
+        _ratedOnPhoenix = new RatedOnPhoenix(new Rated(lastDay, level, 100),
+            now is { } since ? new Rated(new DateOnly(2026, 11, 2), since, 100 + firstPasses) : null);
         return this;
     }
 

@@ -10,7 +10,7 @@ internal sealed class Told
         { Achievement2026.Completionist, Achievement2026.YouKnowPumpItUpDoesntDoLampsRight };
 
     private readonly HashSet<Achievement2026> _achievements = new();
-    private readonly HashSet<string> _artists = new(StringComparer.Ordinal);
+    private readonly HashSet<Name> _artists = new();
     private readonly HashSet<Name> _songs = new();
 
     public HashSet<Badge2026> Badges { get; } = new();
@@ -34,7 +34,7 @@ internal sealed class Told
 
     public bool HasArtist(string artist)
     {
-        return _artists.Contains(artist);
+        return Artists.OfSongs.Credited(artist).Any(_artists.Contains);
     }
 
     public void Add(Song? song)
@@ -49,6 +49,6 @@ internal sealed class Told
 
     public void AddArtist(string artist)
     {
-        _artists.Add(artist);
+        _artists.UnionWith(Artists.OfSongs.Credited(artist));
     }
 }

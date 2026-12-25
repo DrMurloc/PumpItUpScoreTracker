@@ -10,13 +10,14 @@ namespace ScoreTracker.Tests.DomainTests.Year2026;
 
 public sealed class RulesOf2026Tests
 {
-    private const string FingerprintOfTheRules = "1:76151D78C7C65B95";
+    private const string FingerprintOfTheRules = "2:6625BC0A61982192";
 
     private static readonly string[] WhatDecidesATypeOrAKindOfYear =
     {
-        "BadgeRanks", "Badges", "Crowd", "FinishedTogether", "HigherLevel", "HowTheyHit", "JudgedRuns", "KindsOfYear", "OwnClock",
-        "OwnDays", "PlayersYear", "PumbilityHabit", "PumbilityPool", "SetWeekdays", "TheirYear", "Types", "WhatHappenedTo",
-        "WhatTheyPick", "WhatTheyPlayNext", "WhenTheyPlay", "WholeSessions", "WhoTheyPlayWith", "YearOnPhoenix"
+        "ArtistsPlayed", "BadgeRanks", "Badges", "Crowd", "FinishedTogether", "HigherLevel", "HowTheyHit", "JudgedRuns",
+        "KindsOfYear", "OwnClock", "OwnDays", "PlayersYear", "PumbilityHabit", "PumbilityPool", "SetWeekdays", "TheirYear",
+        "Types", "WhatHappenedTo", "WhatTheyPick", "WhatTheyPlayNext", "WhenTheyPlay", "WholeSessions", "WhoTheyPlayWith",
+        "YearOnPhoenix"
     };
 
     [Fact]

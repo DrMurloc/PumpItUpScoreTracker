@@ -111,11 +111,13 @@ internal static class WhatHappenedTo
 
     public static WhatHappened? Cameo(TheirYear year)
     {
+        if (year.Phoenix2.Plays.Count == 0) return null;
+
         var lastOnPhoenix2 = year.DaysOnPhoenix2.Select(day => (DateOnly?)day).LastOrDefault();
         return new WhatHappened.TheCameo(year.Phoenix2.Plays.Count,
             year.Phoenix2.Sessions.Count > 0 ? year.Phoenix2.Sessions.Count : null,
             year.PassedOnPhoenix >= PassesOfSomebodyHereBefore ? year.PassedOnPhoenix : null,
-            lastOnPhoenix2 == null || year.OnPhoenixAlone.DaysWithAScore.Any(day => day > lastOnPhoenix2));
+            TheirYear.DaysOf(year.Phoenix.DatedPlays).Any(day => day > lastOnPhoenix2));
     }
 
     public static WhatHappened? Crossover(TheirYear year)
@@ -129,12 +131,14 @@ internal static class WhatHappenedTo
 
     public static WhatHappened UpgradeOnPhoenix(TheirYear year)
     {
-        return new WhatHappened.TheUpgradeOnPhoenix(year.OnPhoenixAlone.BeatenScores, ScoredCharts(year));
+        return new WhatHappened.TheUpgradeOnPhoenix(year.OnPhoenixAlone.BeatenScores,
+            ScoredCharts(year, year.OnPhoenixAlone.BeatenScores));
     }
 
     public static WhatHappened NewGroundOnPhoenix(TheirYear year)
     {
-        return new WhatHappened.NewGroundOnPhoenix(year.OnPhoenixAlone.OldCharts.TheRest.Part, ScoredCharts(year));
+        var firstPasses = year.OnPhoenixAlone.OldCharts.TheRest.Part;
+        return new WhatHappened.NewGroundOnPhoenix(firstPasses, ScoredCharts(year, firstPasses));
     }
 
     public static WhatHappened BreakthroughOnPhoenix(TheirYear year)
@@ -158,7 +162,8 @@ internal static class WhatHappenedTo
 
     public static WhatHappened Holdout(TheirYear year)
     {
-        return new WhatHappened.TheHoldout(year.OnPhoenixAlone.DaysWithAScore, year.OnPhoenixAlone.SincePhoenix2, ScoredCharts(year));
+        var since = year.OnPhoenixAlone.SincePhoenix2;
+        return new WhatHappened.TheHoldout(year.OnPhoenixAlone.DaysWithAScore, since, ScoredCharts(year, since?.Plays));
     }
 
     public static WhatHappened? HoldoutLastSeenAfterPhoenix2(TheirYear year)
@@ -171,8 +176,8 @@ internal static class WhatHappenedTo
     public static WhatHappened LastDance(TheirYear year)
     {
         var days = year.OnPhoenixAlone.DaysWithAScore;
-        return new WhatHappened.TheLastDance(days[^1], year.PassedOnPhoenix >= ChartsWorthTelling ? year.PassedOnPhoenix : null,
-            ScoredCharts(year), days.Count);
+        var passed = year.PassedOnPhoenix >= ChartsWorthTelling ? year.PassedOnPhoenix : (int?)null;
+        return new WhatHappened.TheLastDance(days[^1], passed, ScoredCharts(year, passed), days.Count);
     }
 
     public static WhatHappened? DebutOnPhoenix(TheirYear year)
@@ -195,10 +200,16 @@ internal static class WhatHappenedTo
         var passes = SoFar(year.FirstDatedPasses.Where(pass => !year.Phoenix.HasPassed(pass.Chart)));
         return new WhatHappened.TheDebut(passes.Count > 2 ? passes : EachDay(year.OnPhoenixAlone.DaysWithAScore))
         {
-            FirstPlay = year.Phoenix2.DatedPlays.Count > 0
-                ? new FirstPlay(year.Phoenix2.DatedPlays[0].Chart.Id, TheirYear.DayOf(year.Phoenix2.DatedPlays[0].At))
+            FirstPlay = year.Phoenix2.DatedPlays.FirstOrDefault() is { } first && !HadPlayedAnotherMixBy(year, first.At)
+                ? new FirstPlay(first.Chart.Id, TheirYear.DayOf(first.At))
                 : null
         };
+    }
+
+    private static bool HadPlayedAnotherMixBy(TheirYear year, DateTimeOffset moment)
+    {
+        return year.Year.Player.LastDatedPhoenixPlayBefore != null
+            || year.OnAKeyboard.Append(year.Phoenix).SelectMany(mix => mix.DatedPlays).Any(play => play.At < moment);
     }
 
     private static bool IsFirstSeenThisYear(TheirYear year)
@@ -206,11 +217,12 @@ internal static class WhatHappenedTo
         return year.Year.Player.FirstSeen >= TheYearStarts;
     }
 
-    private static int? ScoredCharts(TheirYear year)
+    private static int? ScoredCharts(TheirYear year, int? alreadyTold = null)
     {
         return year.OnPhoenixAlone is { CanTellThisYearFromBefore: true, OldCharts.All: >= ChartsWorthTelling } on
-            ? on.OldCharts.All
-            : null;
+            && on.OldCharts.All != alreadyTold
+                ? on.OldCharts.All
+                : null;
     }
 
     private static IReadOnlyList<SoFar> SoFar(IEnumerable<RecapPlay> passes)

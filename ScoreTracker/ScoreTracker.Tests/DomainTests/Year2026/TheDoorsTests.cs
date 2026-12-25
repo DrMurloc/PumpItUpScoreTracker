@@ -142,6 +142,25 @@ public sealed class TheDoorsTests
     }
 
     [Theory]
+    [Trait("Verifies", "Y26-015")]
+    [InlineData("RiraN", "RiraN ft. Negoto Bunnyla", true)]
+    [InlineData("RiraN ft. Negoto Bunnyla", "RiraN", true)]
+    [InlineData("Tanchiky", "Tanchiky vs. RiraN", true)]
+    [InlineData("Memme", "memme", true)]
+    [InlineData("RiraN", "Negoto Bunnyla", false)]
+    [InlineData("SHK", "Doin", false)]
+    public void AnArtistIsWhoeverACreditNames(string told, string credit, bool isTold)
+    {
+        var already = new Told();
+        already.AddArtist(told);
+        var player = PlayingInSessions([By("EXC", 1, credit)], [By("EXC", 2, credit)], [By("EXC", 3, "BanYa")]);
+
+        Assert.Equal(isTold, already.HasArtist(credit));
+        Assert.Equal(new MoreDoor.BlameAndThankThesePeople("EXC", isTold ? "BanYa" : credit),
+            TheDoor<MoreDoor.BlameAndThankThesePeople>(player, told: already));
+    }
+
+    [Theory]
     [Trait("Verifies", "Y26-016")]
     [InlineData(10, 50, true)]
     [InlineData(9, 50, false)]

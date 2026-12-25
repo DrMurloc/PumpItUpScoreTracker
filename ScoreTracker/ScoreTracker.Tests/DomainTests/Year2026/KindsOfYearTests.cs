@@ -59,6 +59,63 @@ public sealed class KindsOfYearTests
     }
 
     [Theory]
+    [Trait("Verifies", "Y26-004")]
+    [InlineData(1, true, true, true)]
+    [InlineData(0, true, true, false)]
+    [InlineData(9, false, true, false)]
+    [InlineData(9, true, false, false)]
+    public void ACameoWentBackToPhoenixWhenTheyPlayedItOnADayAfterTheirLastOnPhoenix2(int daysAfter, bool hasADateOnPhoenix2,
+        bool hasADateOnPhoenix, bool wentBack)
+    {
+        var player = Somebody().Played(Conflict, InJuly, hasADateOnPhoenix2).Passed(Songs, mix: MixEnum.Phoenix)
+            .Played(Songs[0], InJuly.AddDays(daysAfter).AddHours(1), hasADateOnPhoenix, mix: MixEnum.Phoenix);
+
+        Assert.Equal(wentBack, Assert.IsType<WhatHappened.TheCameo>(WhatHappenedTo(player)).WentBackToPhoenix);
+    }
+
+    private static RecapPlayerBuilder WithoutTheirPlayHistory(int passesOnPhoenix2)
+    {
+        return Somebody().Passed(Songs.Skip(100).Take(passesOnPhoenix2));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26TYPE-009")]
+    public void BestScoresOnPhoenix2AloneAreNeitherADebutOnRiseNorAYearOnPhoenixAlone()
+    {
+        var onPhoenix2 = Assert.IsType<WhatHappened.TheDebut>(WhatHappenedTo(WithoutTheirPlayHistory(1)));
+        var stayingOnPhoenix = AMadeUpYear.Plays(12, i => Songs[i]).InSessionsOf(4, InJuly);
+        var onBoth = WithoutTheirPlayHistory(20).Passed(Songs.Take(20), mix: MixEnum.Phoenix).Played(stayingOnPhoenix, MixEnum.Phoenix);
+
+        Assert.Equal((true, null), (onPhoenix2.WasHereBefore, onPhoenix2.PlaceAmongRisePlayers));
+        Assert.Equal(new WhatHappened.NewGround(20, 20), WhatHappenedTo(onBoth));
+        Assert.Equal(KindOfYear2026.TheHoldout, KindOf(Somebody().Passed(Songs.Take(20), mix: MixEnum.Phoenix)
+            .Played(stayingOnPhoenix, MixEnum.Phoenix)));
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26TYPE-009")]
+    [Trait("Verifies", "Y26TYPE-010")]
+    [InlineData(0, KindOfYear2026.TheCrossover)]
+    [InlineData(1, KindOfYear2026.TheDebut)]
+    public void ABestScoreOnPhoenix2IsAChartOnAPadThisYear(int passesOnPhoenix2, KindOfYear2026 kind)
+    {
+        var player = WithoutTheirPlayHistory(passesOnPhoenix2).WithAScoreOn(MixEnum.XX, Conflict)
+            .Played(Songs[0], InMay, mix: MixEnum.Rise).Passed(Songs[0], mix: MixEnum.Rise);
+
+        Assert.Equal(kind, KindOf(player));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26TYPE-009")]
+    public void AFailOnRiseIsNoPlaceAmongThoseWhoBroughtRiseScores()
+    {
+        var debut = Assert.IsType<WhatHappened.TheDebut>(WhatHappenedTo(Somebody().Passed(Songs[0], mix: MixEnum.Phoenix)
+            .Played(Conflict, InMay, isBroken: true, mix: MixEnum.Rise)));
+
+        Assert.Null(debut.PlaceAmongRisePlayers);
+    }
+
+    [Theory]
     [Trait("Verifies", "Y26TYPE-009")]
     [InlineData(MixEnum.Rise)]
     [InlineData(MixEnum.RiseArcade)]
@@ -392,11 +449,44 @@ public sealed class KindsOfYearTests
         Assert.Equal(new FirstPlay(Conflict.Id, new DateOnly(2026, 7, 9)), debut.FirstPlay);
     }
 
-    private static RecapPlayerBuilder OnPhoenixAlone(int newCharts, int beaten = 0, int again = 0, int daysAfterJuly9 = -100)
+    [Theory]
+    [Trait("Verifies", "Y26-004")]
+    [InlineData("nothing", true)]
+    [InlineData("Phoenix the day after", true)]
+    [InlineData("Phoenix the day before, without a date", true)]
+    [InlineData("Phoenix the day before", false)]
+    [InlineData("Phoenix the year before", false)]
+    [InlineData("Rise the day before", false)]
+    [InlineData("Rise Arcade the day before", false)]
+    public void TheirFirstSongIsToldWhenNoDatedPlayOnAnotherMixCameBefore(string elsewhere, bool isTold)
     {
-        return Somebody().RatedOnPhoenixBefore(new DateOnly(2025, 12, 20), 17, 17).PassedOnPhoenixBefore(Songs.Take(100))
-            .Passed(Songs.Take(newCharts + 100), 960_000, MixEnum.Phoenix)
-            .Played(Enumerable.Range(0, beaten + again + newCharts).Select(i => new RecapPlayBuilder()
+        RecapPlayer player = new RecapPlayerBuilder().FirstSeen(InJuly).Played(Conflict, InJuly);
+        RecapPlayer With(DateTimeOffset at, MixEnum mix = MixEnum.Phoenix, bool hasADate = true) => new RecapPlayerBuilder()
+            .FirstSeen(InJuly).Played(Conflict, InJuly).Played(Songs[0], at, hasADate, mix: mix);
+        player = elsewhere switch
+        {
+            "Phoenix the day after" => With(InJuly.AddDays(1)),
+            "Phoenix the day before, without a date" => With(InJuly.AddDays(-1), hasADate: false),
+            "Phoenix the day before" => With(InJuly.AddDays(-1)),
+            "Rise the day before" => With(InJuly.AddDays(-1), MixEnum.Rise),
+            "Rise Arcade the day before" => With(InJuly.AddDays(-1), MixEnum.RiseArcade),
+            "Phoenix the year before" => player with
+            {
+                LastDatedPhoenixPlayBefore = new PlayBuilder().By(player.Id).Playing(MixEnum.Phoenix).On(Conflict.Id).At(YearsAgo)
+            },
+            _ => player
+        };
+
+        Assert.Equal(isTold ? new FirstPlay(Conflict.Id, new DateOnly(2026, 7, 9)) : null,
+            Assert.IsType<WhatHappened.TheDebut>(WhatHappenedTo(player)).FirstPlay);
+    }
+
+    private static RecapPlayerBuilder OnPhoenixAlone(int newCharts, int beaten = 0, int again = 0, int daysAfterJuly9 = -100,
+        int beatenWithoutTheOldScore = 0)
+    {
+        return Somebody().RatedOnPhoenixBefore(new DateOnly(2025, 12, 20), 17, 17, newCharts).PassedOnPhoenixBefore(Songs.Take(100))
+            .Passed(Songs.Take(newCharts + beatenWithoutTheOldScore + 100), 960_000, MixEnum.Phoenix)
+            .Played(Enumerable.Range(0, beaten + again + beatenWithoutTheOldScore + newCharts).Select(i => new RecapPlayBuilder()
                 .On(Songs[i < beaten + again ? i : 100 + i - beaten - again]).Scoring(i < beaten ? 960_000 : 940_000)
                 .WithoutADate().At(InJuly.AddDays(daysAfterJuly9)).Build()), MixEnum.Phoenix);
     }
@@ -424,6 +514,50 @@ public sealed class KindsOfYearTests
 
     [Theory]
     [Trait("Verifies", "Y26TYPE-017")]
+    [InlineData(30, 20, KindOfYear2026.NewGround)]
+    [InlineData(30, 21, KindOfYear2026.TheLastDance)]
+    [InlineData(13, 20, KindOfYear2026.TheUpgrade)]
+    [InlineData(14, 20, KindOfYear2026.TheLastDance)]
+    [InlineData(12, 19, KindOfYear2026.TheLastDance)]
+    public void OnlyAsManyChartsAreNewAsThePassCountGrewByAndTheRestAreOldScoresBeaten(int newCharts, int others, KindOfYear2026 kind)
+    {
+        Assert.Equal(kind, KindOf(OnPhoenixAlone(newCharts, beatenWithoutTheOldScore: others)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26TYPE-017")]
+    public void TheNumbersOfAYearOnPhoenixAloneGoByThePassCountToo()
+    {
+        var before = new DateOnly(2025, 12, 20);
+
+        Assert.Equal(new WhatHappened.NewGroundOnPhoenix(30, 50), WhatHappenedTo(OnPhoenixAlone(30, beatenWithoutTheOldScore: 20)));
+        Assert.Equal(new WhatHappened.TheUpgradeOnPhoenix(24, 40), WhatHappenedTo(OnPhoenixAlone(10, 4, 6, beatenWithoutTheOldScore: 20)));
+        Assert.Equal(new WhatHappened.TheUpgradeOnPhoenix(30, 35), WhatHappenedTo(OnPhoenixAlone(30, again: 5).RatedOnPhoenixBefore(before, 17)));
+        Assert.Equal(new WhatHappened.NewGroundOnPhoenix(30, 35),
+            WhatHappenedTo(OnPhoenixAlone(30, again: 5).RatedOnPhoenixBefore(before, 17, 17, 36)));
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26-004")]
+    [InlineData(1, 31)]
+    [InlineData(0, null)]
+    public void HowManyChartsTheyScoredIsLeftOutWhenThatNumberIsToldAlready(int others, int? told)
+    {
+        RecapPlayerBuilder LastSeenInMarch(int passes) => Somebody().RatedOnPhoenixBefore(new DateOnly(2025, 12, 20), 17, 17)
+            .PassedOnPhoenixBefore(Songs.Take(30 + others)).Passed(Songs.Take(30 + others), mix: MixEnum.Phoenix)
+            .Played(AMadeUpYear.Plays(passes, i => Songs[i]).InSessionsOf(50, InJuly.AddDays(-100)), MixEnum.Phoenix);
+        var stayed = LastSeenInMarch(others).Played(AMadeUpYear.Plays(30, i => Songs[others + i]).InSessionsOf(15, InJuly), MixEnum.Phoenix);
+
+        Assert.Equal(new WhatHappened.NewGroundOnPhoenix(30, told), WhatHappenedTo(OnPhoenixAlone(30, others)));
+        Assert.Equal(new WhatHappened.TheUpgradeOnPhoenix(30, told), WhatHappenedTo(OnPhoenixAlone(others, 30)));
+        Assert.Equal((30 + others, 30, told == null), WhatHappenedTo(LastSeenInMarch(30)) is WhatHappened.TheLastDance last
+            ? (last.PassedCharts, last.ScoredCharts ?? 30, last.ScoredCharts == null)
+            : default);
+        Assert.Equal((30, told), WhatHappenedTo(stayed) is WhatHappened.TheHoldout holdout ? (holdout.Since!.Plays, holdout.ScoredCharts) : default);
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26TYPE-017")]
     [InlineData(2025, 9, 30)]
     [InlineData(2024, 11, 2)]
     public void WithoutARatingFromTheAutumnBeforeNobodyCanTellOldScoresFromNew(int year, int month, int day)
@@ -431,6 +565,8 @@ public sealed class KindsOfYearTests
         var collection = OnPhoenixAlone(150).RatedOnPhoenixBefore(new DateOnly(year, month, day), 14, 17).Build();
 
         Assert.Equal(new WhatHappened.TheLastDance(new DateOnly(2026, 3, 31), 250, null, 1), WhatHappenedTo(collection));
+        Assert.Equal(new WhatHappened.TheLastDance(new DateOnly(2026, 3, 31), 250, null, 1),
+            WhatHappenedTo(collection with { PhoenixRatings = RatedOnPhoenix.Never }));
     }
 
     [Theory]
@@ -492,6 +628,17 @@ public sealed class KindsOfYearTests
             .Played(Songs[0], InJuly.AddDays(daysAfter), false, mix: MixEnum.Phoenix);
 
         Assert.Equal(kind, KindOf(player));
+        Assert.Equal(kind, WhatHappenedTo(player, KindOfYear2026.TheLastDance).Kind);
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26TYPE-018")]
+    [InlineData(4, KindOfYear2026.TheLastDance)]
+    [InlineData(5, KindOfYear2026.TheHoldout)]
+    public void ALastDanceGivesWayToWhateverElseFits(int plays, KindOfYear2026 kind)
+    {
+        Assert.Equal(kind, WhatHappenedTo(StayingOnPhoenix(plays, 1), KindOfYear2026.TheLastDance).Kind);
+        Assert.Equal(KindOfYear2026.TheDebut, WhatHappenedTo(StayingOnPhoenix(plays, 1).FirstSeen(InMay), KindOfYear2026.TheLastDance).Kind);
     }
 
     [Fact]

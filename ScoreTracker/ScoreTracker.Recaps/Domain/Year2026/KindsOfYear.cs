@@ -55,7 +55,7 @@ internal sealed class KindsOfYear
             year => year.OnPhoenixAlone is { CanTellThisYearFromBefore: true, LevelsGained: >= 1 },
             year => (year.OnPhoenixAlone.LevelsGained, 0), WhatHappenedTo.ClimbOnPhoenix),
         new(KindOfYear2026.TheHoldout,
-            year => year.OnPhoenixAlone.SincePhoenix2 is { Plays: >= 10, Days: >= 2 } && year.Phoenix2.Plays.Count == 0,
+            year => year.OnPhoenixAlone.SincePhoenix2 is { Plays: >= 10, Days: >= 2 } && !year.IsOnPhoenix2,
             year => (year.OnPhoenixAlone.SincePhoenix2!.Plays, 0), WhatHappenedTo.Holdout)
     };
 
@@ -64,8 +64,7 @@ internal sealed class KindsOfYear
         {
             WhatHappenedTo.DebutOnPhoenix,
             year => year.OnPhoenixAlone.SincePhoenix2 is { Plays: >= 5 } ? WhatHappenedTo.Holdout(year) : null,
-            WhatHappenedTo.HoldoutLastSeenAfterPhoenix2,
-            WhatHappenedTo.LastDance
+            WhatHappenedTo.HoldoutLastSeenAfterPhoenix2
         };
 
     private readonly IReadOnlyList<(Guid Person, DateTimeOffset At)> _firstOnRise;
@@ -88,14 +87,18 @@ internal sealed class KindsOfYear
     public WhatHappened Of(TheirYear year, KindOfYear2026? before = null)
     {
         if (WhatHappenedTo.Crossover(year) is { } crossover) return crossover;
-        if (year.Phoenix2.Plays.Count > 0)
-            return Choose(year, before, year.Year.HasFiftyPlays ? _withFiftyPlays : null, FirstThatFits);
-        return year.Phoenix.Plays.Count > 0
-            ? Choose(year, before, _onPhoenixAlone, FirstThatFitsOnPhoenixAlone)
-            : WhatHappenedTo.DebutOnRise(year, PlaceAmongRisePlayers(year));
+
+        if (!year.IsOnPhoenix2 && year.Phoenix.Plays.Count > 0)
+            return Choose(year, before, _onPhoenixAlone, FirstThatFitsOnPhoenixAlone) ?? WhatHappenedTo.LastDance(year);
+
+        if (!year.IsOnPhoenix2 && year.ChartsOnRise > 0)
+            return WhatHappenedTo.DebutOnRise(year, PlaceAmongRisePlayers(year));
+
+        return Choose(year, before, year.Year.HasFiftyPlays ? _withFiftyPlays : null, FirstThatFits)
+            ?? WhatHappenedTo.DebutOfSomebodyHereBefore(year);
     }
 
-    private static WhatHappened Choose(TheirYear year, KindOfYear2026? before, Field? field,
+    private static WhatHappened? Choose(TheirYear year, KindOfYear2026? before, Field? field,
         IReadOnlyList<Func<TheirYear, WhatHappened?>> firstThatFits)
     {
         var standingOut = field?.FromTheBestPlace(year) ?? [];
@@ -104,8 +107,7 @@ internal sealed class KindsOfYear
             : standingOut.Select(kind => kind.Tell).Concat(firstThatFits).Select(tell => tell(year))
                 .FirstOrDefault(told => told?.Kind == before);
         return stillTrue ?? standingOut.FirstOrDefault()?.Tell(year)
-            ?? firstThatFits.Select(tell => tell(year)).FirstOrDefault(told => told != null)
-            ?? WhatHappenedTo.DebutOfSomebodyHereBefore(year);
+            ?? firstThatFits.Select(tell => tell(year)).FirstOrDefault(told => told != null);
     }
 
     private static IEnumerable<KindThatStandsOut> KindsTrueFor(TheirYear year)

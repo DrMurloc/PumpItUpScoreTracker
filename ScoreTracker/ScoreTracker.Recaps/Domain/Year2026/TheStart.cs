@@ -20,7 +20,7 @@ internal static class TheStart
     public static CoverSlide Cover(TheirYear year, WhatHappened what, RecapEdition edition)
     {
         var scores = year.Year.Player.Scores;
-        var charts = scores.Mixes.Select(mix => (Mix: mix.Key, Charts: mix.Value.Plays.DistinctBy(play => play.Chart.Id).Count()))
+        var charts = scores.Mixes.Select(mix => (Mix: mix.Key, Charts: TheirYear.ChartsThisYearOn(mix.Value)))
             .Concat(scores.OlderMixes.Where(record => edition.Covers(record.RecordedAt)).GroupBy(record => record.Mix)
                 .Select(mix => (Mix: mix.Key, Charts: mix.DistinctBy(record => record.ChartId).Count())));
         return new CoverSlide(charts.Where(mix => mix.Charts > 0).OrderByDescending(mix => mix.Charts)

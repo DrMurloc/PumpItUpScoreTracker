@@ -130,7 +130,7 @@ internal sealed class EverybodyReader(
     private static Rated? LastOf(IEnumerable<PlayerRatingRecord> history)
     {
         return history.MaxBy(rated => rated.Date) is { } last
-            ? new Rated(DateOnly.FromDateTime(last.Date.UtcDateTime), last.CompetitiveLevel)
+            ? new Rated(DateOnly.FromDateTime(last.Date.UtcDateTime), last.CompetitiveLevel, last.PassCount)
             : null;
     }
 }
