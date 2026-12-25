@@ -236,6 +236,7 @@ function climbThrough(slide) {
     const eachIs = 6.6;
     const seatsWithADoor = 11;
     const facesStayFor = 130;
+    const gone = -.97;
     const one = selector => slide.querySelector(selector);
     const every = selector => [...slide.querySelectorAll(selector)];
     const number = (element, name) => Number(getComputedStyle(element).getPropertyValue(name));
@@ -300,7 +301,7 @@ function climbThrough(slide) {
         const top = run.scrollTop / rem;
         const at = top < toTheFirst ? top / toTheFirst - 1 : Math.min(steps.length - 1, (top - toTheFirst) / eachIs);
         const ofTheTitle = between(0, -at, 1).toFixed(3);
-        const near = new Set(steps.filter((_, i) => i - at > -1 && i - at < furthest));
+        const near = new Set(steps.filter((_, i) => i - at > gone && i - at < furthest));
         for (const thing of near) {
             const away = steps.indexOf(thing) - at;
             thing.style.setProperty('--set-d', away.toFixed(3));

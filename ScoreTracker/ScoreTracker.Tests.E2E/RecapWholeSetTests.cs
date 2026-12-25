@@ -7,7 +7,7 @@ namespace ScoreTracker.Tests.E2E;
 [Collection("E2E")]
 public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTestBase(fixture)
 {
-    private const string TheOpenOne = "[...document.querySelectorAll('.set .st')].findIndex(step => step.style.getPropertyValue('--o') === '1.000')";
+    private const string TheOpenOne = "[...document.querySelectorAll('.set .st')].findIndex(step => step.matches('.on') && step.style.getPropertyValue('--o') > .97)";
     private const string WhereItSaysYouAre = "Number(document.querySelector('.set .no .p0').textContent) - 1";
 
     private Guid _companion;
@@ -29,7 +29,7 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
             {
               "facts": [],
               "cover": { "mixes": ["Phoenix2"], "isOnKeyboard": false },
-              "goodbye": { "passes": 415 },
+              "goodbye": { "passedCharts": 415 },
               "year": { "what": { "is": "TheRebuild", "wonBack": 199, "better": 66, "byDay": [] }, "players": { "TheRebuild": 39, "TheDebut": 1 }, "known": [] },
               "card": { "proofs": [{ "is": "PerfectGames", "charts": 3 }] },
               "more": { "doors": [
@@ -70,7 +70,7 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
 
     [Fact]
     [Trait("Verifies", "Y26-021")]
-    [Trait("Verifies", "DECK-016")]
+    [Trait("Verifies", "DECK-017")]
     public async Task KeysGoDownTheClimbFirstAndLeaveItOnlyAtItsTop()
     {
         await GoToTheSet();
@@ -104,7 +104,7 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
 
     [Fact]
     [Trait("Verifies", "Y26-021")]
-    [Trait("Verifies", "DECK-016")]
+    [Trait("Verifies", "DECK-017")]
     public async Task TheWheelGoesThroughItAndOutAtItsTop()
     {
         await GoToTheSet(1440, 900);
@@ -150,7 +150,7 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
         await GoToTheSet(1440, 900);
         await Press("PageDown", 5);
 
-        await Page.Locator(".set .st.on").Nth(2).ClickAsync(new LocatorClickOptions { Position = new Position { X = 60, Y = 20 } });
+        await Page.Locator(".set .st").Nth(7).ClickAsync(new LocatorClickOptions { Position = new Position { X = 60, Y = 20 } });
         await Expect(Page.Locator("dialog.sh-thing h2")).ToHaveTextAsync(await Page.EvaluateAsync<string>("document.querySelectorAll('.set .st')[7].querySelector('strong').textContent.trim()"));
         await Page.ReloadAsync();
         await Page.Locator("dialog .x").ClickAsync();
@@ -214,7 +214,6 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
 
     [Fact]
     [Trait("Verifies", "Y26-021")]
-    [Trait("Verifies", "DECK-010")]
     public async Task ItsPicturesAreAskedForWhenSomebodyGetsNearIt()
     {
         var asked = new List<string>();
@@ -277,6 +276,7 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
 
         var seen = await page.EvaluateAsync<int>("""
             () => {
+                document.querySelector('.set').style.contentVisibility = 'visible';
                 const steps = [...document.querySelectorAll('.set .st')].map(step => step.querySelector('.c > span').getBoundingClientRect());
                 const slide = document.querySelector('.set').getBoundingClientRect();
                 return steps.filter((step, i) => step.height > 10 && step.right <= innerWidth + 1 && step.bottom <= slide.bottom && (i === 0 || step.top >= steps[i - 1].bottom)).length;

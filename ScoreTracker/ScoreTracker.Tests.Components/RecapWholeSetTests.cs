@@ -161,7 +161,6 @@ public sealed class RecapWholeSetTests : RecapTestBase
 
     [Fact]
     [Trait("Verifies", "Y26-021")]
-    [Trait("Verifies", "DECK-010")]
     public void EveryPictureWaitsUntilSomebodyGetsThere()
     {
         var deck = DrawSet(WithTheSet(seen: People));

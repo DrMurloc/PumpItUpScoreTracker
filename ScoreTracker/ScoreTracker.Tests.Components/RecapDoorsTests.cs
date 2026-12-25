@@ -124,7 +124,7 @@ public sealed class RecapDoorsTests : RecapTestBase
     [Theory]
     [MemberData(nameof(WhatEachDoorSays))]
     [Trait("Verifies", "Y26-019")]
-    [Trait("Verifies", "DECK-007")]
+    [Trait("Verifies", "DECK-008")]
     public void ARecapFromBeforeThatKnowsOnlyTheLineOfADoorStillOpens(MoreDoor door, string name, string line)
     {
         var constructor = door.GetType().GetConstructors().Single(c => c.GetParameters()[0].ParameterType != door.GetType());

@@ -392,6 +392,11 @@ how many, and who has it among the people the player knows, as far as the viewer
 one MUST open its page (see Y26-022). How many it's out of MUST be as the table says. Its pictures MUST NOT load
 before the viewer gets near it.
 
+One of them MUST be open at a time. A swipe, the wheel, the arrow keys, Page Up, Page Down and a press on the scale
+beside them MUST lead through them, and the deck MUST go on only at either end. One of the four kinds alone MUST be
+there to choose. Folding, unfolding and turning the screen MUST keep the open one, and closing a page MUST lead back to
+it, also when the page was reloaded in between.
+
 | Things | Out of |
 |---|---|
 | types | everybody with a type |
