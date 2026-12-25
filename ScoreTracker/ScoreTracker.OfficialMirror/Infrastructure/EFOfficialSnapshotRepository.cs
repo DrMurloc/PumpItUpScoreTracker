@@ -729,11 +729,12 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         int[] weeks;
         await using (var database = await _factory.CreateDbContextAsync(ct))
         {
-            weeks = await FinishedWeeks(database, mixId, from, until).OrderBy(w => w.CompletedAt).Select(w => w.Id)
-                .ToArrayAsync(ct);
+            weeks = userId != null && !await TagsOf(database, mixId, userId).AnyAsync(ct)
+                ? Array.Empty<int>()
+                : await FinishedWeeks(database, mixId, from, until).OrderBy(w => w.CompletedAt).Select(w => w.Id).ToArrayAsync(ct);
         }
 
-        var pieces = userId == null ? await ChartBoardsInPieces(mixId, ct) : new[] { (First: 0, Last: int.MaxValue) };
+        var pieces = userId == null ? await ChartBoardsInPieces(mixId, ct) : AllBoards;
         return weeks.SelectMany(week => pieces.Select(boards => (week, boards))).ToArray();
     }
 
@@ -792,6 +793,8 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
 
     internal const int BoardsCountedAtOnce = 200;
 
+    private static readonly IReadOnlyList<(int First, int Last)> AllBoards = new[] { (0, int.MaxValue) };
+
     private async Task<IReadOnlyList<(int First, int Last)>> ChartBoardsInPieces(Guid mixId, CancellationToken ct)
     {
         await using var database = await _factory.CreateDbContextAsync(ct);
@@ -809,18 +812,18 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
     }
 
     public async Task<IReadOnlyList<AccountOnBoard>> GetAccountsOnChartBoards(MixEnum mix, DateTimeOffset from,
-        DateTimeOffset until, PlacementScope scope, CancellationToken ct)
+        DateTimeOffset until, Guid? userId, PlacementScope scope, CancellationToken ct)
     {
         var mixId = MixIds.For(mix);
         var lastWeekOn = new Dictionary<(Guid UserId, Guid ChartId), int>();
-        var pieces = await WeekByWeek(mixId, from, until, null, ct);
+        var pieces = await WeekByWeek(mixId, from, until, userId, ct);
         foreach (var (week, boards) in pieces)
         {
             var names = await SmallPieces.ThenRest(async () =>
             {
                 await using var database = await _factory.CreateDbContextAsync(ct);
                 return await (from p in PlacementsOn(database, week, boards, scope)
-                        join tag in TagsOf(database, mixId) on p.PlayerId equals tag.Id
+                        join tag in TagsOf(database, mixId, userId) on p.PlayerId equals tag.Id
                         join board in ChartBoards(database) on p.LeaderboardId equals board.Id
                         select new { UserId = tag.UserId!.Value, ChartId = board.ChartId!.Value })
                     .ToArrayAsync(ct);

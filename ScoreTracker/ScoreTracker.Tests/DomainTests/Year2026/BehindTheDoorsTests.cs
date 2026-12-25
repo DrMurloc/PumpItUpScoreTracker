@@ -233,9 +233,9 @@ public sealed class BehindTheDoorsTests
     [Fact]
     [Trait("Verifies", "Y26-021")]
     [Trait("Verifies", "Y26-022")]
-    public void TheWholeSetKeepsWhatTheyDidAndASecondAccountsCountsThemIn()
+    public void TheWholeSetKeepsWhatTheyDidAndASecondAccountIsCountedInPlaceOfTheFirst()
     {
-        var first = new RecapPlayerBuilder().Played(Plays(9, i => Fillers[i]).InSessionsOf(9)).Passed(Slam, 1_000_000).Build();
+        var first = new RecapPlayerBuilder().Played(Plays(9, i => Fillers[i]).InSessionsOf(9)).Build();
         RecapPlayerBuilder Second() => new RecapPlayerBuilder().Played(Plays(9, i => Fillers[i]).InSessionsOf(9)).Passed(Slam, 1_000_000);
 
         var own = DeckOf(Second(), first).TheWholeSet!;
@@ -243,7 +243,7 @@ public sealed class BehindTheDoorsTests
 
         Assert.Contains(new AchievementProof.ACoolMillion(Slam.Id), own.WhatYouDid);
         Assert.Null(own.HoldersWithYou);
-        Assert.Equal((2, 2), (second.HoldersWithYou!.OfAchievements[Achievement2026.ACoolMillion], second.HoldersWithYou.PlayersOnPhoenix2));
+        Assert.Equal((1, 1), (second.HoldersWithYou!.OfAchievements[Achievement2026.ACoolMillion], second.HoldersWithYou.PlayersOnPhoenix2));
     }
 
     [Fact]

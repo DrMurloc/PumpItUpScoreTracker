@@ -12,9 +12,7 @@ internal static class TheWholeSet
         {
             WhatYouDid = badges.Select(badge => (Proof?)year.Year.ProofOf(badge, morning.Compared.MostPeople))
                 .Concat(achievements.Select(done => AchievementProofs.WhatTheyDid(done.Key, done.Value))).OfType<Proof>().ToArray(),
-            HoldersWithYou = year.Year.Player.IsSecondAccount
-                ? morning.HoldersWithTheSecondAccount(year, badges, achievements.Keys)
-                : null
+            HoldersWithYou = morning.HoldersUnlessAsThatMorning(year.Year.Person, WhatTheyHold.Of(year, who, achievements.Keys))
         };
     }
 }

@@ -17,6 +17,9 @@ public static class RecapsRegistrationExtensions
         services.AddTransient<RecapMaker>();
         services.AddTransient<EverybodysSummaries>();
         services.AddSingleton<RecapGate>();
+        services.AddSingleton<RecapRuns>();
+        services.AddSingleton<KeptMornings>();
+        services.AddSingleton<BusyPlayers>();
         services.AddSingleton<PurgedAccounts>();
         services.AddSingleton<IDbModelContribution, RecapsModelContribution>();
         return services;
@@ -24,7 +27,8 @@ public static class RecapsRegistrationExtensions
 
     public static void AddRecapsConsumers(this IRegistrationConfigurator configurator)
     {
-        configurator.AddConsumer<RecapSaga>();
+        configurator.AddConsumer<RecapSaga>().Endpoint(line => line.Name = "YearRecaps");
+        configurator.AddConsumer<ScoresChangedConsumer>();
         configurator.AddConsumer<AccountPurgeConsumer>();
     }
 }

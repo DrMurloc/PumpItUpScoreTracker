@@ -48,6 +48,7 @@ public sealed class RecapRunInPiecesTests : IAsyncLifetime
         services.AddSingleton(Mock.Of<IDateTimeOffsetAccessor>(d =>
             d.Now == new DateTimeOffset(2026, 12, 14, 11, 45, 0, TimeSpan.Zero)));
         services.AddSingleton(Mock.Of<IBus>());
+        services.AddSingleton(Mock.Of<IMessageScheduler>());
         services.AddTransient<RecapSaga>();
         _site = services.BuildServiceProvider();
     }

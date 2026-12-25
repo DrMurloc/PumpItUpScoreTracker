@@ -41,7 +41,7 @@ namespace ScoreTracker.Domain.SecondaryPorts
             CancellationToken cancellationToken = default);
 
         Task<IReadOnlyList<AccountOnBoard>> GetAccountsOnChartBoards(MixEnum mix, DateTimeOffset from,
-            DateTimeOffset until, CancellationToken cancellationToken = default);
+            DateTimeOffset until, Guid? userId = null, CancellationToken cancellationToken = default);
 
         Task<IReadOnlyDictionary<Guid, double>> GetAveragePopularity(MixEnum mix,
             CancellationToken cancellationToken = default);
