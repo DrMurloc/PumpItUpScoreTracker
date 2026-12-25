@@ -1,0 +1,31 @@
+<Dialog Title="@Ladder.Steps[At].Name" Eyebrow="Skill" Size="Size.Small" AtSide="AtSide" Open="Open" OpenChanged="OpenChanged">
+    <ChildContent><TitleDetail Ladder="Ladder" At="At" /></ChildContent>
+    <Foot>
+        <span class="pg-turn">@if (At > 0) {<Button Kind="Kind.Quiet" OnClick="() => AtChanged.InvokeAsync(At - 1)"><Icon Name="IconName.Previous" />@NameOf(At - 1)</Button>}</span>
+        <span class="pg-turn">@if (At < Ladder.Steps.Count - 1) {<Button Kind="Kind.Quiet" OnClick="() => AtChanged.InvokeAsync(At + 1)">@NameOf(At + 1)<Icon Name="IconName.Next" /></Button>}</span>
+    </Foot>
+</Dialog>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public SampleLadder Ladder { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    public int At { get; set; }
+
+    [Parameter]
+    public EventCallback<int> AtChanged { get; set; }
+
+    [Parameter]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    [Parameter]
+    public bool AtSide { get; set; }
+
+    private string NameOf(int at) => Ladder.Steps[at].Words is { } words && char.IsAsciiDigit(words[0]) ? $"LV.{words}" : Ladder.Steps[at].Words!;
+}

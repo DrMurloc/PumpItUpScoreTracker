@@ -1,12 +1,44 @@
 <style>
+.pg-places{display:flex;flex-wrap:wrap;gap:.5rem;align-items:start}
+.pg-places>.card{flex:1 1 9.5rem;max-width:10.5rem;min-width:0}
+.pg-places>.tile{flex:0 1 5.75rem;min-width:0}
+.pg-under{margin-top:1rem}
+.pg-tight{display:flex;flex-wrap:wrap;gap:1.25rem .625rem;align-items:start}
+.pg-tight>div{width:9.875rem;max-width:100%}
+.pg-tight>.row{width:17.5rem}
 .pg-sizes{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1.25rem 2.5rem}
 .pg-sizes>div{display:grid;gap:.625rem;justify-items:start}
 .pg-sizes span:not([class]){display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
 .pg-sizes small{font:500 var(--type-note)/1.2 var(--font-display);color:var(--mix-ink-muted)}
 </style>
 
+<Example Of="typeof(Examples.ValueTag.WhereItIs)" Title="The same box on a card, a tile and a row." Live="true" />
+
+<Section Title="Full or hollow">
+    <p>A full box counts in your top 50. A hollow one doesn’t.</p>
+    <Example Of="typeof(Examples.ValueTag.FullOrHollow)" Title="The end of the fifty and what comes after it, on PUMBILITY’s own page. Only there it has decimals." Flush="true" />
+</Section>
+
+<Section Title="A chance to gain">
+    <p>With a plus, it’s what a chart could add. What a play did add has no box: that’s a <a href="/Components/Change">Change</a>.</p>
+    <Example Of="typeof(Examples.ValueTag.AChanceToGain)" Title="A gain without its score says nothing, so the note names the score that earns it. A tile has no note, and no gain." Live="true" />
+</Section>
+
 <Section Title="Three sizes">
     <Example Of="typeof(Examples.ValueTag.ThreeSizes)" />
+</Section>
+
+<Section Title="Tight places">
+    <Example Of="typeof(Examples.ValueTag.TightPlaces)" Title="On Phoenix it has four digits. Cards 158 wide, where it’s whole, then rows 280 wide with decimals." Live="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <EachMix Context="mix">
+        <Duo>
+            <Do Title="At the end of the score’s line" Note="It says what that score is worth."><div style="width:10.5rem"><ChartCard Item="@(SampleScores.On("Cleaner - SHORT CUT - S22", mix) with { Yours = [] })" /></div></Do>
+            <Dont Title="On the picture" Note="Up there it could be anything about the chart."><div style="width:10.5rem"><ChartCard Item="@(SampleScores.On("Cleaner - SHORT CUT - S22", mix) with { Yours = [], Value = null })"><Corner><ValueTag Value="364" /></Corner></ChartCard></div></Dont>
+        </Duo>
+    </EachMix>
 </Section>
 
 @code {

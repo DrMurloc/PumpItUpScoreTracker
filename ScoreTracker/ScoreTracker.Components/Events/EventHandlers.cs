@@ -3,4 +3,7 @@ using Microsoft.AspNetCore.Components;
 namespace ScoreTracker.Components;
 
 [EventHandler("onopenchanged", typeof(OpenChangedEventArgs), true, true)]
+[EventHandler("onfolderpicked", typeof(FolderPickedEventArgs), true, true)]
+[EventHandler("onwriting", typeof(WritingEventArgs), true, true)]
+[EventHandler("ontickasked", typeof(TickAskedEventArgs), true, true)]
 public static class EventHandlers;

@@ -1,0 +1,60 @@
+@namespace ScoreTracker.Components
+@typeparam T
+@attribute [Says("The button beside the looks, and its box with a checkbox for each column. It belongs in `View` of the `ListBar`, for rows. On a phone rows have no columns, and it isn’t there.")]
+@inject IStringLocalizer L
+
+<span @attributes="More" class="piu-columnpicker" @key="RememberAs" data-remember="@RememberAs">
+    <Popover Label="@L["Columns"]" Title="@L["Columns"]" Wide="IsTwo" data-place="bottom end">
+        <Opener><IconButton Icon="IconName.WeeklyCharts" Label="@L["Columns"]" Kind="Kind.Secondary" Size="Size.Small" /></Opener>
+        <ChildContent>
+            @if (IsTwo)
+            {
+                <div class="piu-grid" style="--min:8.75rem;--gap:.25rem">@Boxes(Columns.Take(Half), L["Columns"])@Boxes(Columns.Skip(Half), L["More columns"])</div>
+            }
+            else
+            {
+                @Boxes(Columns, L["Columns"])
+            }
+        </ChildContent>
+        <Foot><span role="status" data-says="@L["No room here for {0}."]" data-more="@L["{0} more"]"></span></Foot>
+    </Popover>
+</span>
+
+@code {
+    private const int MostInOne = 5;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The same ones the list has.")]
+    public IReadOnlyList<Column<T>> Columns { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What’s ticked, by title.")]
+    public IReadOnlySet<string> Shown { get; set; } = new HashSet<string>();
+
+    [Parameter]
+    [Says("A settings key. What you tick is kept under it.")]
+    public string? RememberAs { get; set; }
+
+    [Parameter]
+    [Says("After each tick. The list changes at once.")]
+    public EventCallback<IReadOnlySet<string>> ShownChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool IsTwo => Columns.Count > MostInOne;
+
+    private int Half => (Columns.Count + 1) / 2;
+
+    private Task Turn(string column, bool on)
+    {
+        var shown = Shown.ToHashSet();
+        if (on) shown.Add(column);
+        else shown.Remove(column);
+        return ShownChanged.InvokeAsync(shown);
+    }
+
+    private RenderFragment Boxes(IEnumerable<Column<T>> columns, string label) => @<div class="piu-checks" role="group" aria-label="@label">@foreach (var column in columns) {<Checkbox @key="column.Title" data-column="@column.Title" Label="@column.Title" Value="Shown.Contains(column.Title)" ValueChanged="on => Turn(column.Title, on)" />}</div>;
+}

@@ -1,0 +1,20 @@
+<div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+    <ChartRow Item="@Play("Star Command D23")">
+        <Earned><PlayMarks Items="@([new(PlayMarkKind.Top50, "#12", "In your PUMBILITY top 50")])" /></Earned>
+        <End><Change By="5.3" /></End>
+    </ChartRow>
+    <ChartRow Item="@(Play("Point Break D23") with { Score = new ScoreEntry(new StageEnd(47)) })">
+        <End><Change By="0" /></End>
+    </ChartRow>
+    <ChartRow Item="@(Play("Point Break D23") with { Note = "Try 2" })" Joined="true">
+        <Earned><PlayMarks Items="@([new(PlayMarkKind.Top50, "#18", "In your PUMBILITY top 50")])" /></Earned>
+        <End><Change By="4.9" /></End>
+    </ChartRow>
+    <ChartRow Item="@Play("Cycling! D20")">
+        <End><Change By="0" /></End>
+    </ChartRow>
+</div></div>
+
+@code {
+    private ChartItem Play(string chart) => SampleScores.On(chart, Mix) with { Yours = [], Value = null };
+}

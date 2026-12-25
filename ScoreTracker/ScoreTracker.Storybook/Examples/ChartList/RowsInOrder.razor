@@ -1,0 +1,10 @@
+@inherits MyCharts
+<ChartList Items="_charts.Select(chart => Mine(chart)).By(_sort!, _columns)" Density="UiDensity.Table" Columns="_columns" @bind-Sort="_sort" OnToDo="SaveToDo" Empty="No charts match these filters" aria-label="Single 21" />
+
+@code {
+    private static readonly string[] _charts = ["8 6 - FULL SONG - S21", "Caprice of DJ Otada S21", "Gargoyle - FULL SONG - S21", "INFINITY S21", "PARADOXX - SHORT CUT - S21", "Escape S21", "Vacuum S21", "Altale S21"];
+
+    private static readonly Column<ChartItem>[] _columns = [new("Length", item => item.Chart.Song.Duration.ToString(@"m\:ss")) { Number = true, SortKey = item => item.Chart.Song.Duration }];
+
+    private SortBy? _sort = new("Length", Down: true);
+}

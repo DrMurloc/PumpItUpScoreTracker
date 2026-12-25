@@ -3,6 +3,16 @@
     <StatTiles Label="Your fifty by type" Items="@([
         new("Singles", "12,773.08") { Note = "36 charts", Key = "chart-singles", OnPress = () => Show(ChartType.Single), Current = _only == ChartType.Single },
         new("Doubles", "4,964.47") { Note = "14 charts", Key = "chart-doubles", OnPress = () => Show(ChartType.Double), Current = _only == ChartType.Double }])" />
+    <div class="piu-tiles">
+        @foreach (var score in SampleScores.TopFifty.Where(score => _only == null || score.Chart.Type == _only).Take(15))
+        {
+            <ChartTile @key="score.Name" Item="@(score.In(Mix) with { Yours = [] })" />
+        }
+    </div>
+    @if (_only != ChartType.Double)
+    {
+        <p><TextLink Href="#" Arrow="Arrow.On">@(_only == null ? "All 50 charts" : "All 36 singles")</TextLink></p>
+    }
 </div>
 
 @code {

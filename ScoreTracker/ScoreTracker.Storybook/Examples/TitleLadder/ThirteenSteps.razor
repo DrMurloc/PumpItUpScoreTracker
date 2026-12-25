@@ -1,0 +1,8 @@
+<Panel Title="CO-OP">
+    <TitleLadder Name="CO-OP" Mix="Mix" Steps="@SampleTitles.Steps("CO-OP", "1:earned|2:earned|3:earned|4:earned|5:42|6|7|8|9|10|ADVANCED|EXPERT|MASTER")" Words="4 of 13" />
+    <TitleLadder Name="LOVERS" Mix="Mix" Steps="_lovers" Words="0 of 3" />
+</Panel>
+
+@code {
+    private static readonly TitleStep[] _lovers = new[] { "Silver", "Gold", "Platinum" }.Select(metal => new TitleStep($"LOVERS ({metal})", StepState.OfficialOnly) { Words = metal }).ToArray();
+}

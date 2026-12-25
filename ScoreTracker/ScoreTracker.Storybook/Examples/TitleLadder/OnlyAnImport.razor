@@ -1,0 +1,7 @@
+<Panel Title="Play count">
+    <TitleLadder Name="MEMBER" Mix="Mix" Steps="_members" Words="0 of 6" />
+</Panel>
+
+@code {
+    private static readonly TitleStep[] _members = new[] { "GOLD", "PLATINUM", "DIAMOND", "VIP", "VVIP", "THE BLACK" }.Select(kind => new TitleStep($"{kind} MEMBER", StepState.OfficialOnly) { Words = kind }).ToArray();
+}

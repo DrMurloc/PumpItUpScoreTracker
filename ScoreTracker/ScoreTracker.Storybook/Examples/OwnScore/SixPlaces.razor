@@ -1,0 +1,19 @@
+<ul class="pg-steps six">
+    @foreach (var (chart, name) in _six)
+    {
+        var mine = SampleScores.Of(chart);
+        <li>
+            <OwnScore Chart="mine.Chart" Score="mine.EntryOn(Mix)!" Mix="Mix" Standing="mine.Standing" Colors="_quiet" Plain="true" />
+            <small>@($"#{mine.Standing!.Ahead + 1} of {mine.Standing.Passed + 1}, {name}")</small>
+        </li>
+    }
+</ul>
+
+@code {
+    private static readonly ScoreColors _quiet = new(ScoreColorSystem.JudgementSpectrum, GlowRule.Off, 0);
+
+    private static readonly (string Chart, string Name)[] _six =
+    [
+        ("4NT S22", "4NT S22"), ("Cleaner - SHORT CUT - S22", "Cleaner S22"), ("Odin D23", "Odin D23"), ("Star Command D23", "Star Command D23"), ("Scorpion King D23", "Scorpion King D23"), ("What Happened D23", "What Happened D23")
+    ];
+}

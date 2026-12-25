@@ -1,0 +1,105 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@inject IStringLocalizer L
+
+<section @attributes="More" class="piu-next" data-state="@State">
+    <p class="gap">@if (IsThere) {@IconArt.Draw(IconName.Done)}<span>@(Goal == null ? @<text>@Reached</text> : IsThere || High == null ? @<text>@Goal</text> : Figure.WithBold(Gap, Figure.FirstIn(Gap)))</span></p>
+    @if (Says is { Length: > 0 } words)
+    {
+        <p class="say">@words</p>
+    }
+    @if (Goal != null && High is { } high)
+    {
+        <div class="piu-gauge" role="meter" aria-label="@L["{0} to {1}", Reached, Goal]" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Math.Round(Share(high) * 100)" aria-valuetext="@(IsThere ? L["Reached"] : Gap)" style="@FormattableString.Invariant($"--was:0;--now:{Share(high):0.####};--steps:1")">
+            <span class="ends"><span>@Reached</span><span>@Goal</span></span>
+            <span class="bar" aria-hidden="true"><i class="ticks"></i><i class="was"></i><i class="gain"></i><i class="pin"></i></span>
+            <span class="note"><span>@Written(Low)</span><span>@(IsThere ? Written(high) : L["{0} of {1}", Written(Value), Written(high)])</span></span>
+        </div>
+    }
+    @if (Offered.Count > 0)
+    {
+        <div class="ways"><h3 class="piu-h3">@Promise</h3><div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">@foreach (var way in Offered) {<ChartRow Item="way" />}</div></div></div>
+    }
+    @if (Href != null)
+    {
+        <TextLink Href="@Href" Arrow="Arrow.On">@L["See all the ways"]</TextLink>
+    }
+</section>
+
+@code {
+    private const int MostWays = 3;
+    private const double NotQuiteThere = .985;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Where you are.")]
+    public string Reached { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The nearest goal, and only that one. None: you’re at the top.")]
+    public string? Goal { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Your number.")]
+    public double Value { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Where Reached starts.")]
+    public double Low { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Where Goal starts. None: it can’t be known, so there’s no scale.")]
+    public double? High { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("“11.33 to go”. Cut, never rounded.")]
+    public string Gap { get; set; } = "";
+
+    [Parameter]
+    [Says("Up to three charts that close the gap, each with what it brings. Leave them out when they don’t.")]
+    public IReadOnlyList<ChartItem> Ways { get; set; } = [];
+
+    [Parameter]
+    [Says("“See all the ways”.")]
+    public string? Href { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool IsThere => Goal != null && Value >= High;
+
+    private string? State => Goal == null ? "top" : IsThere ? "reached" : High == null ? "words" : null;
+
+    private string? Says => Goal == null ? Gap.Length > 0 ? Gap : L["This is the highest level there is."] : IsThere || High == null ? Gap : null;
+
+    private IReadOnlyList<ChartItem> Offered => Goal == null || IsThere ? [] : Ways.Take(MostWays).ToArray();
+
+    private double Share(double high) => IsThere ? 1 : Math.Clamp((Value - Low) / (high - Low), 0, NotQuiteThere);
+
+    private string Promise
+    {
+        get
+        {
+            var worth = Offered.Select(way => decimal.TryParse(way.Value, NumberStyles.Number, CultureInfo.CurrentCulture, out var brings) ? brings : 0).ToArray();
+            var left = (decimal)(High ?? 0) - (decimal)Value;
+            var (eachDoes, allDo) = (worth.Min() >= left, worth.Sum() >= left);
+            return (worth.Length, eachDoes, allDo) switch
+            {
+                (1, true, _) => L["This one gets you there"],
+                (1, _, _) => L["This one gets you closer"],
+                (_, true, _) => L["Any one of these gets you there"],
+                (2, _, true) => L["These two together get you there"],
+                (2, _, _) => L["These two get you closer"],
+                (_, _, true) => L["These three together get you there"],
+                _ => L["These three get you closer"]
+            };
+        }
+    }
+
+    private static string Written(double value) => value.ToString(double.IsInteger(value) ? "N0" : "N2");
+}

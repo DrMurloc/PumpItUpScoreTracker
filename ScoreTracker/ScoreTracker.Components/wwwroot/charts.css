@@ -1,8 +1,8 @@
 .piu-chart[data-chart]{--ground:var(--mix-surface);background:var(--ground)}
 .piu-chart[data-chart]>.cover::after{bottom:-1px;background:linear-gradient(180deg,transparent 26%,color-mix(in srgb,var(--ground) 70%,transparent) 58%,color-mix(in srgb,var(--ground) 91%,transparent) 76%,var(--ground))}
 :is(.piu-chart[data-chart]>.cover,.piu-jacket[data-fade])>.art{mask-image:linear-gradient(180deg,#000 26%,rgb(0 0 0/.3) 58%,rgb(0 0 0/.09) 76%,transparent)}
-:root:not([data-noart]) .piu-chart[data-chart]>.cover:has(>.art){background:none}
-:root:not([data-noart]) .piu-chart[data-chart]>.cover:has(>.art)::after{content:none}
+:root:not([data-noart]) .piu-chart[data-chart]>.cover:has(>.art:not([data-lost])){background:none}
+:root:not([data-noart]) .piu-chart[data-chart]>.cover:has(>.art:not([data-lost]))::after{content:none}
 [data-state=top]:is(.piu-chart,.piu-tile):not([data-off])::after,.piu-swatch[data-state=top]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mix-bg) 80%,transparent),inset 0 0 0 2px var(--edge-c)}
 .piu-chart[data-chart]:has(>.over>.name:active){--ground:color-mix(in srgb,var(--mix-primary) 16%,var(--mix-surface));background-image:none}
 .piu-chart>.over>.line>.piu-value{margin-inline-start:auto}
@@ -49,10 +49,10 @@ button.piu-tile{width:100%;font:inherit}
 .piu-tile>.piu-value[data-hollow],.piu-chart>.cover>.corner>.piu-value[data-hollow]{background:var(--chip-back)}
 .piu-tile>.grade{filter:drop-shadow(0 0 1px rgba(0,0,0,.9)) drop-shadow(0 1px 3px rgba(0,0,0,.7))}
 .piu-tile[data-lit]{box-shadow:0 0 .75rem color-mix(in srgb,var(--edge-c) 75%,transparent)}
-.piu-tile:is(:not(:has(>.art)),[data-noart] *)::before{padding:.375rem .375rem 0 2.125rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;height:max-content;max-height:2.375rem;text-align:left}
-.piu-tile:has(>.piu-bubble[data-slot]):is(:not(:has(>.art)),[data-noart] *)::before{padding:1.875rem .375rem 0;-webkit-line-clamp:1;max-height:3rem}
-@container tile (max-width:5rem){.piu-tile:is(:not(:has(>.art)),[data-noart] *)::before{padding:1.875rem .375rem 0;-webkit-line-clamp:1;max-height:3rem}}
-@container tile (min-width:5.0625rem){.piu-tile:is([data-picked],:has(>.corner)):not(:has(>.piu-bubble[data-slot])):is(:not(:has(>.art)),[data-noart] *)::before{padding-right:1.875rem}}
+.piu-tile:is(:not(:has(>.art:not([data-lost]))),[data-noart] *)::before{padding:.375rem .375rem 0 2.125rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;height:max-content;max-height:2.375rem;text-align:left}
+.piu-tile:has(>.piu-bubble[data-slot]):is(:not(:has(>.art:not([data-lost]))),[data-noart] *)::before{padding:1.875rem .375rem 0;-webkit-line-clamp:1;max-height:3rem}
+@container tile (max-width:5rem){.piu-tile:is(:not(:has(>.art:not([data-lost]))),[data-noart] *)::before{padding:1.875rem .375rem 0;-webkit-line-clamp:1;max-height:3rem}}
+@container tile (min-width:5.0625rem){.piu-tile:is([data-picked],:has(>.corner)):not(:has(>.piu-bubble[data-slot])):is(:not(:has(>.art:not([data-lost]))),[data-noart] *)::before{padding-right:1.875rem}}
 .piu-bubble[data-glow]{--lit:var(--hard-mark);filter:drop-shadow(0 0 1px var(--lit)) drop-shadow(0 0 1px var(--lit)) drop-shadow(0 0 calc(.1875rem + var(--bubble,1.75rem)*.1) var(--lit))}
 .piu-bubble[data-glow=held]{--lit:var(--easy-mark)}
 .piu-bubble[data-slot]{--c:var(--slot-neutral);display:inline-flex;align-items:center;gap:.26em;max-width:100%;padding-inline:calc(var(--bubble,1.75rem)*.34);border:2px solid color-mix(in srgb,var(--c) 85%,var(--mix-ink));border-radius:var(--round-full);background:var(--mix-surface-muted);color:color-mix(in srgb,var(--c) 38%,var(--mix-ink));font:600 calc(var(--bubble,1.75rem)*.5)/1 var(--font-display);letter-spacing:.005em;white-space:nowrap}
@@ -198,3 +198,4 @@ a.piu-chartname:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
 :is(img.piu-bubble,.piu-bubble[data-instead]){width:calc(var(--bubble,1.75rem) * var(--wide,1.212));object-fit:contain}
 .piu-bubble[data-instead]{display:grid}
 .piu-bubble[data-none]>b{font-size:max(.6875rem,calc(var(--bubble,1.75rem)*.46))}
+.piu-chart>.over>.line>.piu-float{position:fixed;pointer-events:auto}

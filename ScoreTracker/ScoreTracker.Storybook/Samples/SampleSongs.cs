@@ -66,6 +66,7 @@ public static class SampleSongs
         Song("TRICKL4SH 220", "Lite Show Magic", 120, "TRICKL4SH220"),
         Song("What Happened", "Throwdown", 120, "WhatHappened"),
         Song("Solve My Hurt", "Doin", 120, "SolveMyHurt"),
+        Song("Solve My Hurt - SHORT CUT -", "Doin", 60, "SolveMyHurtShortcut", SongType.ShortCut),
         Song("Dement ~After Legend~", "Lunatic Sounds", 120, "DementAfterLegend"),
         Song("Cycling!", "Yamajet feat. あまね (COOL&CREATE)", 120, "Cycling"),
         Song("Gargoyle", "Sanxion7", 115, "Gargoyle"),
@@ -97,6 +98,8 @@ public static class SampleSongs
     ];
 
     public static Song Named(string name) => All.First(song => song.Name == name);
+
+    public static Song WithoutAPicture(string name) => new(name, SongType.Arcade, new Uri(Pictures + SamplePictures.DidNotCome), TimeSpan.FromMinutes(2), "Unknown", null);
 
     private static Song Song(string name, string artist, int seconds, string picture, SongType type = SongType.Arcade) =>
         new(name, type, new Uri($"{Pictures}{picture}.png"), TimeSpan.FromSeconds(seconds), artist, null);

@@ -1,0 +1,35 @@
+<div class="piu-stack" data-gap="12">
+    <div class="pg-site">
+        <p class="at" aria-live="polite">@(_isThere ? "/TierLists/Double/23" : "/Charts/phoenix-2/odin/d23")</p>
+        <div class="page" inert="@_isThere">
+            <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0"><ChartRow Item="@(SampleScores.On("Odin D23", Mix) with { Yours = [], Note = "Gram" })" /></div></div>
+            <div class="piu-row" data-gap="16"><Button Icon="IconName.ToDo" aria-pressed="@(_isOnList ? "true" : "false")" OnClick="Bookmark">To Do</Button><span @onclick="Go"><TextLink Href="#" Arrow="Arrow.On">See the D23 tier list</TextLink></span></div>
+        </div>
+        <div class="page" inert="@(!_isThere)">
+            <div @onclick="Go"><PageHead Size="Size.Small" Crumbs="_back" Title="D23 tier list" /></div>
+            <div class="piu-tiles"><ChartTile Item="@SampleScores.On("Odin D23", Mix)" /><ChartTile Item="@SampleScores.On("Altale D23", Mix)" /><ChartTile Item="@SampleScores.On("Point Break D23", Mix)" /></div>
+        </div>
+    </div>
+    <p class="pg-says" role="status">@if (_changed != null) {<b>@_changed</b>}@(" ")@_says</p>
+</div>
+
+@code {
+    private static readonly Crumb[] _back = [new("Odin", "#")];
+
+    private bool _isThere;
+    private bool _isOnList;
+    private string? _changed;
+    private string _says = "The line at the top is the page’s address.";
+
+    private void Go()
+    {
+        _isThere = !_isThere;
+        (_changed, _says) = _isThere ? ("The address changed.", "You can send it to someone, open it in a new tab, or go back.") : ("The address changed back.", "");
+    }
+
+    private void Bookmark()
+    {
+        _isOnList = !_isOnList;
+        (_changed, _says) = ("The address is the same.", $"Odin is {(_isOnList ? "on" : "off")} your To Do list, and you’re still here.");
+    }
+}

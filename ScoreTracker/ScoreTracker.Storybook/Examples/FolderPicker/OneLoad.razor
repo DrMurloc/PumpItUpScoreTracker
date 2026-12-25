@@ -1,0 +1,16 @@
+<div class="pg-count">
+    <div @onclick="() => _presses++"><FolderPicker Mix="Mix" Value="_folder" ValueChanged="Load" /></div>
+    <FactRows Items="@([new("Presses", _presses.ToString()), new("Loads", _loads.ToString())])" />
+</div>
+
+@code {
+    private Folder _folder = new(ChartType.Single, 19);
+    private int _presses;
+    private int _loads;
+
+    private void Load(Folder folder)
+    {
+        _folder = folder;
+        _loads++;
+    }
+}

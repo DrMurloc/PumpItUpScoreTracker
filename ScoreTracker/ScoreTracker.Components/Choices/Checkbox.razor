@@ -1,0 +1,42 @@
+@namespace ScoreTracker.Components
+@using Microsoft.AspNetCore.Components.Forms
+@inherits FieldBase
+@attribute [Says("`Label`, `Note`, `Help`, `Error`, `Optional`, `Disabled` and `Why` are the seven words every field has.")]
+@attribute [AnswersKey("Space", "Ticks it, or takes the tick off.")]
+@inject IStringLocalizer L
+
+<label @attributes="More" class="piu-check" data-error="@((Error != null).When())">
+    <InputCheckbox Value="Value" ValueChanged="ValueChanged" ValueExpression="() => Value" name="@(null)" disabled="@Disabled" data-mixed="@Mixed.When()"
+                   aria-labelledby="@(Help == null ? null : _nameId)" aria-invalid="@(Error == null ? null : "true")" aria-describedby="@(Reason == null ? null : _reasonId)" />
+    <span class="text">@if (Help == null) {@Label} else {<span id="@_nameId">@Label</span><HelpTip Label="@Label" Text="Help" />}@if (Optional) {@(" ")<i>@L["optional"]</i>}@if (Note != null && Reason == null) {<small>@Note</small>}</span>
+    @if (Error != null)
+    {
+        <span class="error" id="@_reasonId" role="alert">@IconArt.Draw(IconName.Wrong)<span>@Error</span></span>
+    }
+    else if (Reason != null)
+    {
+        <span class="why" id="@_reasonId">@Reason</span>
+    }
+</label>
+
+@code {
+    private readonly string _nameId = $"name-{Guid.NewGuid():N}"[..13];
+    private readonly string _reasonId = $"why-{Guid.NewGuid():N}"[..12];
+
+    [Parameter]
+    [Says("Ticked or not.")]
+    public bool Value { get; set; }
+
+    [Parameter]
+    [Says("Some of the boxes under it are ticked. A press ticks them all.")]
+    public bool Mixed { get; set; }
+
+    [Parameter]
+    [Says("At each press.")]
+    public EventCallback<bool> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string? Reason => Error ?? (Disabled ? Why : null);
+}

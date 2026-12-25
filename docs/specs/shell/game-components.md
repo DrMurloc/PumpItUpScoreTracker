@@ -42,3 +42,80 @@ communities each with a sign of their own.
 - **WHEN** someone else sees their name on a board
 - **THEN** the name is there, and it isn't a link
 - **AND** nothing says that they are private
+
+### Requirement: GAMELIB-004 A chart's border is about you
+The border around a chart MUST say what the chart is to the reader, as the table says, with the upper line winning where
+two are true. Each MUST differ from the others in shape as well as in color. A border that every chart in a list would
+have MUST NOT be drawn, nor any border around someone else's scores, and the key under a list MUST name only what is in
+it.
+
+| What is true | The border |
+|---|---|
+| on your To Do list | thick dashes, blue |
+| in your top 50 | two lines, gold |
+| passed | one line, green |
+| passed on another mix | thin dashes, green |
+| played and not passed | dots, muted |
+
+#### Scenario: a To Do in your top 50
+- **GIVEN** Odin D23 is on PlayerOne's To Do list and in their top 50
+- **WHEN** a list with other charts shows it
+- **THEN** its border is the To Do one
+
+#### Scenario: your whole top 50
+- **GIVEN** a list with nothing in it but PlayerOne's top 50
+- **WHEN** it is drawn
+- **THEN** no chart has a border
+- **AND** the key says once that all of them are in the top 50
+
+### Requirement: GAMELIB-005 A chart card shows every badge it is given
+A chart card MUST show every badge its page gives it, at any width, and MUST NOT say in a number that there are more.
+Which of a chart's badges those are is in the page's spec.
+
+#### Scenario: six badges on a phone
+- **GIVEN** a page gives a card six badges
+- **WHEN** the card is shown on a phone
+- **THEN** all six are on the card
+
+### Requirement: GAMELIB-006 A list of charts has three looks and keeps your place
+A list of charts MUST offer Comfortable, Compact and Table and no other look. Changing the look MUST keep the chart at the
+top of the screen where it was, and the number the list is sorted by MUST show in all three.
+
+#### Scenario: from cards to tiles
+- **GIVEN** a list of 40 charts as cards, scrolled so that the twentieth is at the top
+- **WHEN** the reader picks Compact
+- **THEN** the twentieth is still at the top of the screen
+
+### Requirement: GAMELIB-007 Your own row is always in sight
+A board MUST hold the reader's own row at the edge of the screen until their real row is on it, and a press on the held one
+MUST go to their place. Equal scores MUST share a place, and the next one MUST skip as many. When the reader isn't on the
+board, their row MUST say what it takes.
+
+#### Scenario: place 754
+- **GIVEN** PlayerOne is #754 on a board that shows the first fifty
+- **WHEN** they open it
+- **THEN** their row is held at the foot
+- **AND** a press on it goes to the page with place 754
+
+#### Scenario: a tie
+- **GIVEN** two players have the same score, the best but one
+- **WHEN** the board shows them
+- **THEN** both are #2 and the next one is #4
+
+### Requirement: GAMELIB-008 A board turns fifty at a time, in the address
+A board with pages MUST show fifty to a page and MUST keep the page in the address, so Back and a shared link work. An
+address with a page past the end MUST show the last one. With one page there MUST be nothing to turn.
+
+#### Scenario: an old link
+- **GIVEN** a board of 754 players, which is sixteen pages
+- **WHEN** someone opens a link to page 40
+- **THEN** page 16 shows
+
+### Requirement: GAMELIB-009 Your score's color says how it stands
+The reader's own score MUST have the color of its standing among their peers (see PEERS-014), and a press on it MUST say
+the place in words. Anyone else's score MUST be plain.
+
+#### Scenario: a press on the color
+- **GIVEN** PlayerTwo is #9 of 94 peers on Odin D23
+- **WHEN** they press their score
+- **THEN** a box says that they are #9 of 94

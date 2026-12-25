@@ -1,0 +1,28 @@
+<div class="pg-two">
+    <ChartList Groups="_grades" Density="UiDensity.Compact" Empty="No scores yet" aria-label="Your top 50 by grade" />
+    <ChartList Groups="_weeks" Density="UiDensity.Compact" Empty="No scores yet" aria-label="Weekly Charts" />
+</div>
+
+@code {
+    private ChartGroup[] _grades = [];
+    private ChartGroup[] _weeks = [];
+
+    protected override void OnInitialized()
+    {
+        _grades =
+        [
+            new("SSS+", All("The End of the World ft. Skizzo S20", "Dancing S20", "Curiosity Overdrive S20", "Spooky Macaron S20", "Iolite Sky D21")) { Color = TierColor.SSSPlus, Note = "1,777 PUMBILITY" },
+            new("SSS", All("PRiMA MATERiA S21", "Altale S21", "8 6 - FULL SONG - S21", "Chase Me S20", "Digitalis D21", "ALiVE D21", "Pneumonoultramicroscopicsilicovolcanoconiosis ft. Kagamine Len/GUMI S20", "Kokugen Kairou Labyrinth S20", "Good Night S20", "8 6 S20", "F(R)IEND D21")) { Color = TierColor.SSS, Note = "3,891 PUMBILITY", Open = false },
+            new("SS+", All("Cleaner - SHORT CUT - S22", "The Reverie S21", "Good Night - FULL SONG - S21", "YOU AND I S21", "Caprice of DJ Otada S21", "Gargoyle - FULL SONG - S21")) { Color = TierColor.SSPlus, Note = "2,147 PUMBILITY", Open = false },
+            new("AA", All("Achluoias S24")) { Color = TierColor.AA, Note = "355 PUMBILITY", Open = false }
+        ];
+        _weeks =
+        [
+            new("Week of 19 Oct", All("Rush-More S22", "Giselle D22", "Cycling! D20")) { Note = "Best place #4" },
+            new("Week of 12 Oct", All("Hi Bi D22", "Murdoch vs Otada D21", "MilK S20")) { Note = "Best place #7", Open = false },
+            new("Week of 5 Oct", All("INFINITY S21", "Another Truth D21", "Le Grand Bleu D20")) { Note = "Best place #5", Open = false }
+        ];
+    }
+
+    private ChartItem[] All(params string[] charts) => charts.Select(chart => SampleScores.On(chart, Mix)).ToArray();
+}

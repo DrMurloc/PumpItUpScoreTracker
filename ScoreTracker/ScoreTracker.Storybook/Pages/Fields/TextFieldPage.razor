@@ -1,0 +1,66 @@
+<style>
+.pg-two{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,17.5rem),1fr))}
+.pg-end .state-part{align-self:end;min-height:0}.pg-end .state p,.pg-top .state{align-self:start}.pg-top .state-part{align-self:start}
+.pg-found{min-height:12.5rem;margin:0 -.75rem -.5rem}
+.pg-found>p{margin:.75rem .75rem;color:var(--mix-ink-muted)}
+.pg-slow{display:grid;gap:.625rem;width:100%;justify-items:start}
+.pg-slow>.piu-field{width:100%}
+.pg-slow>output{font-size:var(--type-dense);color:var(--mix-ink-muted);font-variant-numeric:tabular-nums}
+.pg-slow>output b{font:700 1.0625rem/1 var(--font-display);color:var(--mix-ink)}
+.pg-full{width:100%;text-align:start}
+</style>
+
+<Example Of="typeof(Examples.TextField.ASearch)" Title="Type a few letters of a song. Escape or the X empties it." Live="true" />
+
+<Section Title="Its kinds">
+    <div class="pg-end">
+        <States Min="230">
+            <State Label="Text" Note="names, reasons, anything"><TextField Label="Match name" Value="Semifinal, station 2" /></State>
+            <State Label="Search" Note="a glass for a label, and an X once there’s text"><TextField InputType="TextType.Search" Label="Find a player" /></State>
+            <State Label="Secret" Note="press the eye"><div class="pg-full"><LiveExample Name="@typeof(WebhookSecret).FullName" @rendermode="RenderMode.InteractiveServer" /></div></State>
+            <State Label="Url" Note="a phone shows / and .com"><TextField InputType="TextType.Url" Label="Video link" Optional="true" Placeholder="https://youtu.be/…" /></State>
+        </States>
+    </div>
+</Section>
+
+<Section Title="Many lines">
+    <Example Of="typeof(Examples.TextField.YourNote)" Title="It grows as you type, up to the six lines it was given. The count comes for the last fifty letters. A paste that’s too long is kept, and it says by how much." />
+</Section>
+
+<Section Title="The piugame.com login">
+    <p>One part, so the import, the sign-in page and merging accounts ask the same way. The first time an account ticks the box, the site’s own explanation comes first, and Cancel leaves the box empty.</p>
+    <Example Of="typeof(Examples.TextField.YourPiugameLogin)" Title="Tick the box and read what opens. After that the line under it is enough. Then press Import." Live="true" />
+</Section>
+
+<Section Title="On a slow line">
+    <p>Sixteen letters, twelve a second, and an answer that takes 300 ms to come back.</p>
+    <Button Icon="IconName.Edit" data-local data-types="@Sixteen">Type it</Button>
+    <Duo>
+        <Do Title="Bound" Note="The box is yours while you type in it. The server only listens."><div class="pg-slow" data-typed><TextField Label="Song name" Value="@Sixteen" /><output><b>@Sixteen.Length</b> of @Sixteen.Length letters</output></div></Do>
+        <Dont Title="Written back" Note="Every answer puts an older text in the box. On your own machine it never shows."><div class="pg-slow" data-typed="late"><TextField Label="Song name" Value="@Lost" /><output><b>@Lost.Length</b> of @Sixteen.Length letters</output></div></Dont>
+    </Duo>
+</Section>
+
+<Section Title="When the line drops">
+    <Example Of="typeof(Examples.TextField.NoConnection)" Title="What you typed stays and you can go on. It’s sent when you press Save again, never by itself." Narrow="true" />
+</Section>
+
+<Section Title="Every state">
+    <div class="pg-top">
+        <States Min="190">
+            <State Label="Empty" Note="an example in grey, never the name"><TextField Label="Community name" Placeholder="Bay Area Pump" /></State>
+            <State Label="Under a mouse"><TextField Label="Community name" Placeholder="Bay Area Pump" data-force="hover" /></State>
+            <State Label="Typing in it"><TextField Label="Community name" Value="Bay Area" data-force="focus" /></State>
+            <State Label="Looking it up" Note="after half a second"><LookingTextField InputType="TextType.Search" Label="Song name" Value="nigh" /></State>
+            <State Label="Wrong"><TextField InputType="TextType.Url" Label="Video link" Value="twitch.tv/twistr" Error="That isn’t a YouTube link." /></State>
+            <State Label="Off" Note="while it saves"><TextField Label="Community name" Value="Bay Area Pump" Disabled="true" /></State>
+        </States>
+    </div>
+</Section>
+
+@code {
+    private const string Sixteen = "theendoftheworld";
+    private const string Lost = "theefwd";
+
+    internal static readonly RenderFragment Picture = @<div class="piu-stack" data-gap="12" style="width:15rem"><TextField InputType="TextType.Search" Label="Song name" Value="night" /><TextField Label="Match name" Value="Semifinal, station 2" /></div>;
+}

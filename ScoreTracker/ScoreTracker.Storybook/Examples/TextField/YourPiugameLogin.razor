@@ -1,0 +1,79 @@
+<div class="pg-two">
+    <Panel Title="Import scores">
+        <div class="piu-stack" data-gap="16">
+            <LoginFields Value="@_import" ValueChanged="Hear" OnEnter="Import" Error="@_importRefused" />
+            <Actions><Button Kind="Kind.Primary" Busy="_imports" OnClick="Import">Import</Button></Actions>
+        </div>
+    </Panel>
+    <Panel Title="Sign in with PIUGAME">
+        <div class="piu-stack" data-gap="16">
+            <LoginFields Value="@_signIn" ValueChanged="HearSignIn" OnEnter="SignIn" Error="@_signInRefused" CanRemember="false" />
+            <Actions><Button Kind="Kind.Primary" Busy="_signsIn" OnClick="SignIn">Sign in</Button></Actions>
+        </div>
+    </Panel>
+</div>
+<Dialog Id="pg-remember" Title="Before PIU Scores remembers your password" @bind-Open="_asks">
+    <ChildContent>
+        <div class="piu-stack" data-gap="12">
+            <p class="piu-text">Turning this on is like writing your password on a sticky note you keep in your own pocket — except the note is in a code nobody can read by looking at it, not even me.</p>
+            <p class="piu-text">Reading it takes three things at once, held in three different places:</p>
+            <ul class="piu-list">
+                <ListRow Title="You hold the coded note" Note="On this device only. Useless on its own."><Lead><Icon Name="IconName.ThisDevice" /></Lead></ListRow>
+                <ListRow Title="PIU Scores holds a sealed key" Note="In its database, locked so it can’t be opened alone."><Lead><Icon Name="IconName.Key" /></Lead></ListRow>
+                <ListRow Title="PIU Scores holds the master key" Note="Locked in a vault inside Microsoft Azure."><Lead><Icon Name="IconName.Private" /></Lead></ListRow>
+            </ul>
+            <p class="piu-text">All three come together only for the split second you press Import — PIU Scores decodes it, logs in for you, and immediately forgets it. Your real password is never written down anywhere.</p>
+            <Notice Tone="Tone.Caution">Because a coded copy of your password lives on this device, please make sure your Pump It Up password is one you use only here — not the one that also opens your email or your bank.</Notice>
+            <Fold Title="For the technically curious — how it actually works">
+                <div class="piu-stack" data-gap="12">
+                    <p class="piu-text" data-size="dense">Your username and password are sealed together with AES-256-GCM under a random data key. That data key is wrapped by a master key that never leaves Azure Key Vault.</p>
+                    <p class="piu-text" data-size="dense">The ciphertext lives in your browser; the wrapped key lives in the database; the master key lives in Key Vault. Decryption needs all three — a dump of any one, or any two, yields nothing. No password is ever written to the database or the logs.</p>
+                    <p class="piu-text" data-size="dense">This is not zero-knowledge: because the login runs on the server, PIU Scores can technically decrypt your credential at the moment you import. It is never logged or kept — but you are trusting me with the same access PIU Scores already has on every manual import.</p>
+                </div>
+            </Fold>
+        </div>
+    </ChildContent>
+    <Foot>
+        <Button Kind="Kind.Quiet" ClosesDialog="true">Cancel</Button>
+        <Button Kind="Kind.Primary" OnClick="Remember">I understand — remember it</Button>
+    </Foot>
+</Dialog>
+
+@code {
+    private const string Refused = "piugame.com didn’t accept this name and password.";
+
+    private PiuLogin _import = new("TWISTR");
+    private PiuLogin _signIn = new("TWISTR");
+    private string? _importRefused;
+    private string? _signInRefused = Refused;
+    private bool _imports;
+    private bool _signsIn;
+    private bool _asks;
+    private bool _accepted;
+
+    private void Hear(PiuLogin login)
+    {
+        var isFirstTick = login.Remember && !_accepted;
+        if (isFirstTick) _asks = true;
+        if (login.Remember == _import.Remember) _importRefused = null;
+        _import = isFirstTick ? login with { Remember = false } : login;
+    }
+
+    private void HearSignIn(PiuLogin login) => (_signIn, _signInRefused) = (login, null);
+
+    private void Remember() => (_accepted, _asks, _import) = (true, false, _import with { Remember = true });
+
+    private async Task Import()
+    {
+        _imports = true;
+        await Task.Delay(900);
+        (_imports, _import, _importRefused) = (false, _import with { Password = "" }, Refused);
+    }
+
+    private async Task SignIn()
+    {
+        _signsIn = true;
+        await Task.Delay(900);
+        (_signsIn, _signIn, _signInRefused) = (false, _signIn with { Password = "" }, Refused);
+    }
+}

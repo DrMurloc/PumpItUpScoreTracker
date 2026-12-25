@@ -62,15 +62,11 @@ else
 
     private string Height => $"--face:{(Face ? Faces.HeightOf(Size) : "0rem")}";
 
-    private bool IsRival => Mark is PlayerMark.Rival or PlayerMark.Both;
-
-    private bool IsNear => Mark is PlayerMark.Community or PlayerMark.Both;
-
     private bool IsKnownHere => Checked && Mark == PlayerMark.None;
 
     private RenderFragment Inside => @<text>@if (HasFlag) {<img class="flag" src="@Player.Flag" alt="" />}@if (Face) {@Faces.Of(Player)}<span class="name">@Written</span>@if (HasFlag && Player.Country != null) {<span class="piu-hide">, @Player.Country</span>}@if (Note == null) {@Signs} else {@if (IsKnownHere || Mark != PlayerMark.None) {<span class="after">@Signs</span>}<span class="note">@Note</span>}</text>;
 
-    private RenderFragment Signs => @<text>@if (IsKnownHere) {<svg class="piu-icon checked" viewBox="0 0 24 24" role="img" aria-label="@L["On PIU Scores"]">@IconArt.Of(IconName.Official)</svg>}@if (Mark == PlayerMark.You) {<span class="piu-sign" style="--m:var(--you)">@L["You"]</span>}@if (IsRival) {<span class="piu-sign" style="--m:var(--rival)"><svg class="piu-icon" viewBox="0 0 24 24" role="img" aria-label="@L["Rival"]">@IconArt.Of(IconName.Rivals)</svg></span>}@if (IsNear) {<span class="piu-sign" style="--m:var(--community)"><svg class="piu-icon" viewBox="0 0 24 24" role="img" aria-label="@L["In your communities"]">@IconArt.Of(IconName.Communities)</svg></span>}</text>;
+    private RenderFragment Signs => @<text>@if (IsKnownHere) {<svg class="piu-icon checked" viewBox="0 0 24 24" role="img" aria-label="@L["On PIU Scores"]">@IconArt.Of(IconName.Official)</svg>}@PlayerSigns.Of(Mark, L)</text>;
 
     private RenderFragment Written => builder =>
     {

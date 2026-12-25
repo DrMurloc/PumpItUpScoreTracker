@@ -1,0 +1,17 @@
+<div class="pg-wide" data-drags>
+    <p><label for="pg-width">Width</label><output for="pg-width">640</output></p>
+    <input id="pg-width" type="range" min="300" max="640" value="640" aria-label="Width in pixels" />
+    <div style="width:40rem"><Panel Flush="true"><Board Rows="_four" Columns="_columns" Count="4" Empty="No rankings yet." aria-label="Getting narrower" /></Panel></div>
+</div>
+
+@code {
+    private static readonly SampleEntry[] _four = new[] { SamplePlayers.Neonpad, SamplePlayers.Luzia, SamplePlayers.LongestName, SamplePlayers.Nightjar }.Select(SampleRanking.Of).ToArray();
+
+    private static readonly Column<SampleEntry>[] _columns =
+    [
+        new("Playstyle", entry => @<PlaystyleTag Playstyle="entry.Playstyle!.Value" />) { Drop = 1 },
+        new("Singles", entry => entry.Singles.ToString("N2")) { Drop = 2, Quiet = true },
+        new("Doubles", entry => entry.Doubles.ToString("N2")) { Drop = 3, Quiet = true },
+        new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))
+    ];
+}

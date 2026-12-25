@@ -1,0 +1,85 @@
+<style>
+.pg-steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8.75rem),1fr));gap:1.25rem 1rem;margin:0;padding:0;list-style:none}
+.pg-steps.six{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(8.75rem,30%)),1fr))}
+.pg-steps>li{display:grid;gap:.375rem;justify-items:start;min-width:0}
+.pg-steps small,.pg-glow small{font:500 var(--type-note)/1.25 var(--font-display);color:var(--mix-ink-muted)}
+.pg-lines{container:lines/inline-size}
+.pg-glow{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,6.5rem) 6.875rem;margin:0;padding:0;list-style:none}
+.pg-glow>li{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;column-gap:.5rem;padding:.625rem 0;border-top:1px solid var(--line)}
+.pg-glow>li:first-child{border-top:0;padding-top:0;align-items:end}
+.pg-glow>li>b{font:600 var(--type-dense)/1.25 var(--font-display);text-wrap:balance}
+@@container lines (min-width:34rem){.pg-cards>:nth-child(4){display:none}}
+@@container lines (max-width:34rem){.pg-glow{grid-template-columns:repeat(3,minmax(0,1fr))}.pg-glow>li>b{grid-column:1/-1}.pg-glow :is(.wide,b+.piu-score){display:none}.pg-glow>li{row-gap:.5rem}}
+@@container lines (max-width:19rem){.pg-glow{grid-template-columns:repeat(3,6.5rem);overflow-x:auto}}
+.pg-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1.5rem;align-items:start}
+.pg-boxes>div,.pg-one{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem}
+.pg-rem{--min:max(9rem,30%)}
+</style>
+
+<Play />
+
+<Section Title="Press your score">
+    <p>The box says where the color comes from.</p>
+    <Example Of="typeof(Examples.OwnScore.OnCards)" Live="true" />
+    <Example Of="typeof(Examples.OwnScore.InRows)" Flush="true" Live="true" />
+    <Example Of="typeof(Examples.OwnScore.OnAPhone)" Title="On a phone it comes up from the bottom." Phone="true" Flush="true" />
+</Section>
+
+<Section Title="The color is your place">
+    <Example Of="typeof(Examples.OwnScore.SixPlaces)" Title="Most sets have six steps." />
+</Section>
+
+<Section Title="The glow is a line">
+    <p>You pick the line. Crossing it lights the score in the color it already had.</p>
+    <Example Of="typeof(Examples.OwnScore.SixLines)" />
+    <Example Of="typeof(Examples.OwnScore.CloserIsBrighter)" Title="A line near the next grade can also get brighter the closer you are." />
+</Section>
+
+<Section Title="Every state">
+    <EachMix Context="mix">
+        <div class="pg-rem"><States>
+            <State Label="At rest">@Odin(mix, null)</State>
+            <State Label="Under a mouse">@Odin(mix, "hover")</State>
+            <State Label="Under a finger">@Odin(mix, "active")</State>
+            <State Label="Reached by keyboard">@Odin(mix, "focus")</State>
+            <State Label="No peers picked" Note="Plain ink. It still opens"><OwnScore Chart="SampleCharts.Odin" Score="Mine(mix)" Mix="mix" /></State>
+            <State Label="Broken" Note="No color, no glow"><OwnScore Chart="@SampleScores.Of("ERRORCODE: 0 S25").Chart" Score="new ScoreEntry(850_905, ScoreResult.Broken)" Mix="mix" Standing="new PeerStanding(83, 83, 0, [])" /></State>
+            <State Label="With its place"><OwnScore Chart="SampleCharts.Odin" Score="Mine(mix)" Mix="mix" Standing="SampleStandings.Odin" ShowPlace="true" /></State>
+            <State Label="Not the only one" Note="Everyone with a Perfect Game is first"><OwnScore Chart="@SampleScores.Of("The End of the World ft. Skizzo S20").Chart" Score="@(SampleScores.Of("The End of the World ft. Skizzo S20").EntryOn(mix)!)" Mix="mix" Standing="SampleStandings.PerfectGames" ShowPlace="true" /></State>
+            <State Label="Only you have passed it" Note="Plain ink"><OwnScore Chart="@SampleScores.Of("Digitalis D21").Chart" Score="@(SampleScores.Of("Digitalis D21").EntryOn(mix)!)" Mix="mix" Standing="SampleStandings.NobodyYet" /></State>
+        </States></div>
+    </EachMix>
+    <Example Of="typeof(Examples.OwnScore.NoPlace)" Title="The box when there’s no place to give: no peers, only you, a broken score, and while it’s still counting." />
+</Section>
+
+@code {
+    private static ScoreEntry Mine(MixEnum mix) => SampleScores.Of("Odin D23").EntryOn(mix)!;
+
+    private static RenderFragment Odin(MixEnum mix, string? held) => @<OwnScore Chart="SampleCharts.Odin" Score="Mine(mix)" Mix="mix" Standing="SampleStandings.Odin" data-force="@held" />;
+
+    private static readonly IReadOnlyDictionary<string, ScoreColorSystem> Sets = new Dictionary<string, ScoreColorSystem>
+    {
+        ["spectrum"] = ScoreColorSystem.JudgementSpectrum, ["classic"] = ScoreColorSystem.Classic, ["metals"] = ScoreColorSystem.GradeMetals, ["podium"] = ScoreColorSystem.Podium, ["hue"] = ScoreColorSystem.SingleHue,
+        ["result"] = ScoreColorSystem.ResultScreen, ["steps"] = ScoreColorSystem.ThreeSteps, ["letter"] = ScoreColorSystem.ActualGrade, ["no-color"] = ScoreColorSystem.None
+    };
+
+    private static readonly IReadOnlyDictionary<string, (GlowRule Line, int At)> Lines = new Dictionary<string, (GlowRule Line, int At)>
+    {
+        ["perfect-games"] = (GlowRule.PerfectGames, 0), ["top-3-places"] = (GlowRule.TopPlaces, 3), ["top-10-percent"] = (GlowRule.TopPercent, 10), ["under-1000-from-the-next-grade"] = (GlowRule.UnderPointsToNextGrade, 1000),
+        ["last-30-percent-of-a-grade"] = (GlowRule.LastPercentOfGrade, 30), ["off"] = (GlowRule.Off, 0)
+    };
+
+    internal static readonly Playground Playground = new(typeof(OwnScore),
+        new("Place") { Label = "Place among 94", From = 1, To = 94, Start = "11" }, new("Set", [.. Sets.Keys]) { Label = "Color set" }, new("Line", [.. Lines.Keys]) { Label = "The line that lights it", Start = "top-10-percent" },
+        new("Number") { Label = "Score", From = 960_000, To = 1_000_000, Start = "982276" }, new("Size", "small", "medium", "large") { Start = "large" }, new("ShowPlace") { Start = "true" }, new("Plain") { Start = "false" })
+    {
+        Sets = turned =>
+        [
+            ("Chart", new Named("chart", SampleCharts.Odin)), ("Score", new Named("mine", ScorePage.BestOf(int.Parse(turned["Number"]), false, false))), ("Mix", Named.ReadersMix),
+            ("Standing", new Named("standing", SampleStandings.Odin with { Peers = 93, Passed = 93, Ahead = int.Parse(turned["Place"]) - 1 })),
+            ("Colors", new Named("_trying", new ScoreColors(Sets[turned["Set"]], Lines[turned["Line"]].Line, Lines[turned["Line"]].At)))
+        ]
+    };
+
+    internal static readonly RenderFragment Picture = @<EachMix Context="mix"><div class="piu-stack">@foreach (var chart in new[] { "Cleaner - SHORT CUT - S22", "Odin D23", "Star Command D23" }) {<OwnScore Chart="@SampleScores.Of(chart).Chart" Score="@(SampleScores.Of(chart).EntryOn(mix)!)" Mix="mix" Standing="@SampleScores.Of(chart).Standing" Size="Size.Large" ShowPlace="true" Plain="true" />}</div></EachMix>;
+}

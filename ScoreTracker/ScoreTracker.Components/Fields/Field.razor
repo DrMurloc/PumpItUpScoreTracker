@@ -1,0 +1,38 @@
+@namespace ScoreTracker.Components
+@inherits FieldBase
+@attribute [Says("TextField, NumberField, Select, SearchPicker, RangeSlider, DateField, FileDrop, MixPicker, PicturePick, Segmented, ChoiceChips, ChoiceCards, Checkbox, Switch and ScoreField take the first seven too. They come from one base class, `FieldBase`.")]
+@inject IStringLocalizer L
+
+@Around(this, _id, More, L, @<div class="slot">@ChildContent</div>, isGroup: true)
+
+@code {
+    private readonly string _id = NewId();
+
+    [Parameter]
+    [Says("The control, when it’s anything but one of the parts above.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    internal static string NewId() => $"field-{Guid.NewGuid():N}"[..14];
+
+    internal static RenderFragment Around(FieldBase field, string id, IReadOnlyDictionary<string, object>? more, IStringLocalizer L, RenderFragment box, bool isGroup = false, bool drawsLabel = true, bool isWrong = false, RenderFragment? besideLabel = null, RenderFragment? atTheEnd = null) => @<div @attributes="more" class="piu-field" role="@(isGroup ? "group" : null)" aria-labelledby="@(isGroup ? id : null)" aria-describedby="@(isGroup ? field.SaidBy(id) : null)" data-error="@((isWrong || field.Wrong != null).When())" data-off="@field.Disabled.When()">
+        @if (drawsLabel)
+        {
+            <div class="label">@if (isGroup) {<span id="@id">@NameOf(field, L)</span>} else {<label for="@id">@NameOf(field, L)</label>}@if (field.Help != null) {<HelpTip Label="@field.Label" Text="field.Help" />}@besideLabel</div>
+        }
+        @box
+        @if (field.Wrong != null)
+        {
+            <p class="error" id="@($"{id}-e")" role="alert">@IconArt.Draw(IconName.Wrong)<span>@field.Wrong</span></p>
+        }
+        @if (field.Under != null)
+        {
+            <p class="help" id="@($"{id}-n")">@field.Under</p>
+        }
+        @atTheEnd
+    </div>;
+
+    private static RenderFragment NameOf(FieldBase field, IStringLocalizer L) => @<text>@field.Label@if (field.Optional) {<i>@(" ")@L["optional"]</i>}</text>;
+}

@@ -1,0 +1,14 @@
+<Panel Title="Caprice of DJ Otada S21" Flush="true">
+    <Board Rows="LastThree" Columns="_score" Count="LastThree.Length" Empty="Nobody here has played this yet." aria-label="@($"Page {_page} of the scores on Caprice of DJ Otada S21")" />
+    <div class="pg-foot"><Pager Page="_page" Count="_scores.Count" PageChanged="page => _page = page" /></div>
+</Panel>
+
+@code {
+    private static readonly IReadOnlyList<SampleEntry> _scores = SampleChartBoard.CapriceOfDjOtada;
+
+    private static readonly Column<SampleEntry>[] _score = [new("Score", entry => @<Score Value="SampleChartBoard.Of(entry)" Mix="entry.Mix" Size="Size.Small" />)];
+
+    private int _page = 3;
+
+    private SampleEntry[] LastThree => _scores.Skip((_page - 1) * 50).Take(50).TakeLast(3).ToArray();
+}

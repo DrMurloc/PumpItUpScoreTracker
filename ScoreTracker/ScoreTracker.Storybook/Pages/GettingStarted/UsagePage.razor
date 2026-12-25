@@ -7,13 +7,18 @@
 .pg-enums dd{margin:0;display:flex;flex-wrap:wrap;gap:1rem 1.25rem;align-items:end;min-width:0}
 .pg-v{display:grid;gap:.5rem;justify-items:start;min-width:0}
 .pg-enums .pg-v>code{font-size:.75rem;background:none;padding:0;color:var(--mix-ink-muted)}
+.pg-load{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;width:100%}
+.pg-load .pg-v{justify-items:stretch}
+.pg-enums>.pg-wide{grid-template-columns:minmax(0,1fr);gap:1rem}
+.pg-dim{opacity:.86}
+.pg-people{width:100%}
 .pg-enums .pg-words{font-size:.75rem;background:none;padding:0}
 .pg-no{display:flex;flex-wrap:wrap;gap:.5rem .625rem;margin:0 0 1rem;padding:0;list-style:none}
 .pg-no li{font:500 .8125rem/1.4 var(--font-code);padding:.25rem .5rem;border:1px solid var(--line);border-radius:var(--round-1);color:var(--mix-ink-muted);text-decoration:line-through;text-decoration-color:var(--danger);text-decoration-thickness:1.5px}
 .pg-art{display:grid;grid-template-columns:auto repeat(4,auto);gap:.75rem 1.25rem;align-items:center;justify-items:start;justify-content:start;max-width:100%;overflow-x:auto;scrollbar-width:none}
 .pg-art span:not([class]){font-size:var(--type-note);line-height:1.2}
 .pg-art b:not(span *){font:600 var(--type-note)/1.2 var(--font-display);color:var(--mix-ink-muted)}
-@@media(max-width:620px){.pg-enums>div{grid-template-columns:minmax(0,1fr);gap:.75rem}.pg-art{gap:.625rem .75rem}}
+@@media(max-width:620px){.pg-enums>div{grid-template-columns:minmax(0,1fr);gap:.75rem}.pg-load{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-art{gap:.625rem .75rem}}
 </style>
 
 <Section Title="One page, start to finish">
@@ -31,12 +36,12 @@
             <dd lang="@Reader.Language"><span class="pg-v"><Tag Words="Draft" /><code>Plain</code></span><span class="pg-v"><Tag Words="Passed" Tone="Tone.Good" /><code>Good</code></span><span class="pg-v"><Tag Words="New season" Tone="Tone.Info" /><code>Info</code></span><span class="pg-v"><Tag Words="Unsaved" Tone="Tone.Caution" /><code>Caution</code></span><span class="pg-v"><Tag Words="Banned" Tone="Tone.Danger" /><code>Danger</code></span></dd></div>
         <div><dt><code>Size</code><span>One step down or one step up. Each part’s page says what that is in pixels.</span></dt>
             <dd lang="@Reader.Language"><span class="pg-v"><Button>Filters</Button><code>Medium</code></span><span class="pg-v"><Button Size="Size.Small">Filters</Button><code>Small</code></span><span class="pg-v"><Button Size="Size.Large">Filters</Button><code>Large</code></span></dd></div>
-        <div><dt><code>Load</code><span>What a list does while the server works.</span></dt>
-            <dd><code class="pg-words">Ready, First, Refreshing, Replacing</code></dd></div>
+        <div class="pg-wide"><dt><code>Load</code><span>What a list does while the server works.</span></dt>
+            <dd><EachMix Context="mix"><div class="pg-load"><span class="pg-v"><ChartCard Item="Played(mix)" /><code>Ready</code></span><span class="pg-v"><Loading Skeleton="SkeletonShape.Card" Count="1" /><code>First: shapes</code></span><span class="pg-v"><span class="pg-dim"><ChartCard Item="Played(mix)" /></span><code>Refreshing: dimmed</code></span><span class="pg-v"><span class="pg-dim" inert><ChartCard Item="Played(mix)" /></span><code>Replacing: no presses</code></span></div></EachMix></dd></div>
         <div><dt><code>ChartState</code><span>The border around a chart. When two are true, the first in this order wins.</span></dt>
-            <dd><code class="pg-words">None, ToDo, Top50, Passed, PassedElsewhere, Played</code></dd></div>
+            <dd><BorderLegend Shown="FiveBorders" /><code class="pg-words">None, ToDo, Top50, Passed, PassedElsewhere, Played</code></dd></div>
         <div><dt><code>PlayerMark</code><span>Whose row or name it is: a tint, a bar at both ends, and a word or a sign.</span></dt>
-            <dd><code class="pg-words">None, You, Rival, Community, Both</code></dd></div>
+            <dd><div class="pg-people"><Board Rows="FourPeople" Columns="Pumbility" Count="4" Empty="No rankings yet." aria-label="Whose row it is" /></div><code class="pg-words">None, You, Rival, Community, Both</code></dd></div>
         <div><dt><code>CloseRule</code><span>How a dialog may be left.</span></dt>
             <dd style="display:grid;gap:.375rem;font-size:var(--type-body);line-height:1.45"><span><code>Freely</code> Escape, the X, or a press beside it</span><span><code>AskFirst</code> the same, but typed work is asked about in its foot</span><span><code>OnlyByButton</code> an answer is needed; there is no X</span></dd></div>
         <div><dt><code>ArtSize</code><span>How big a picture is, named after the place it’s in.</span></dt>
@@ -116,3 +121,13 @@
     <p>Most examples have a <b>Razor</b> tab, what a page writes, and an <b>HTML</b> tab, what comes out. The flask at the top turns on long words, double text, no color or no pictures, on every page at once.</p>
     <p>The songs, their artists and levels are real. The players, their scores, the steps, the badges and the counts are made up.</p>
 </Section>
+
+@code {
+    private static readonly HashSet<ChartState> FiveBorders = [ChartState.None, ChartState.ToDo, ChartState.Top50, ChartState.Passed, ChartState.PassedElsewhere, ChartState.Played];
+
+    private static readonly Column<SampleEntry>[] Pumbility = [new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))];
+
+    private static readonly SampleEntry[] FourPeople = new[] { SamplePlayers.Neonpad, SamplePlayers.Nightjar, SamplePlayers.Twistr, SamplePlayers.Luzia }.Select(SampleRanking.Of).ToArray();
+
+    private static ChartItem Played(MixEnum mix) => SampleScores.On("Gargoyle D20", mix) with { Note = "14 Aug" };
+}

@@ -1,0 +1,62 @@
+<Panel Title="Your tool" data-form>
+    <ChildContent>
+        <div class="piu-stack" data-gap="16">
+            <div class="piu-grid" data-min="wide" data-gap="16">
+                <TextField Label="Name" Note="What players read before they share scores." Error="@_nameWrong" Value="@_name" ValueChanged="Name" data-force="focus" />
+                <TextField Label="Tool’s URL" InputType="TextType.Url" Error="@_linkWrong" Value="@_link" ValueChanged="Link" />
+            </div>
+            <TextField Label="Description" Lines="4" MaxLength="500" @bind-Value="_description" />
+            <TextField Label="Public source repository" Optional="true" InputType="TextType.Url" Placeholder="https://github.com/you/your-tool"
+                       Note="Players see a link to it next to your tool." Error="@_sourceWrong" Value="@_source" ValueChanged="Source" />
+        </div>
+    </ChildContent>
+    <Foot>
+        <Actions><Button Kind="Kind.Primary" Busy="_saves" OnClick="Save">Save</Button></Actions>
+    </Foot>
+</Panel>
+
+@code {
+    private const string NoName = "Give the tool a name.";
+    private const string NoLink = "Start it with https://.";
+
+    private string _name = "";
+    private string _link = "example.piutool.com";
+    private string _description = "Draws your week as one picture you can post.";
+    private string _source = "";
+
+    private string? _nameWrong = NoName;
+    private string? _linkWrong = NoLink;
+    private string? _sourceWrong;
+    private bool _saves;
+
+    private void Name(string text)
+    {
+        _name = text;
+        if (_nameWrong != null) _nameWrong = Named(text);
+    }
+
+    private void Link(string text)
+    {
+        _link = text;
+        if (_linkWrong != null) _linkWrong = Linked(text);
+    }
+
+    private void Source(string text)
+    {
+        _source = text;
+        if (_sourceWrong != null) _sourceWrong = Linked(text);
+    }
+
+    private async Task Save()
+    {
+        (_nameWrong, _linkWrong, _sourceWrong) = (Named(_name), Linked(_link), Linked(_source));
+        if (_nameWrong != null || _linkWrong != null || _sourceWrong != null) return;
+        _saves = true;
+        await Task.Delay(700);
+        _saves = false;
+    }
+
+    private static string? Named(string text) => string.IsNullOrWhiteSpace(text) ? NoName : null;
+
+    private static string? Linked(string text) => text.Length == 0 || text.StartsWith("https://", StringComparison.Ordinal) ? null : NoLink;
+}

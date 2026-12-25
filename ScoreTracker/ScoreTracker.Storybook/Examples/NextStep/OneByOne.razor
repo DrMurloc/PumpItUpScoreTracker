@@ -1,0 +1,35 @@
+<div class="pg-play">
+    <Panel Title="Next title">
+        @if (_isNext)
+        {
+            <NextStep Reached="[D] ADVANCED LV.9" Goal="[D] ADVANCED LV.10" Value="Doubles" Low="17400" High="17700" Gap="@($"{17700 - Doubles:N2} to go")" Href="#" />
+        }
+        else
+        {
+            <NextStep Reached="[D] ADVANCED LV.8" Goal="[D] ADVANCED LV.9" Value="Doubles" Low="17100" High="Next" Gap="@(IsThere ? "" : $"{Next - Doubles:N2} to go")" Ways="Left" Href="@(IsThere ? null : "#")" />
+        }
+    </Panel>
+    <Actions><Button OnClick="Play">@(_isNext ? "Start over" : IsThere ? "What’s next" : $"Play {Left[0].Chart.Song.Name}")</Button></Actions>
+</div>
+
+@code {
+    private const double Next = 17400;
+
+    private static readonly (string Chart, string Note)[] _ways = [("Solve My Hurt D23", "41 to AAA+"), ("Scorpion King D23", "4,328 to AAA"), ("What Happened D23", "5,745 to AAA+")];
+
+    private int _played;
+    private bool _isNext;
+
+    private double Doubles => 17388.67 + 4.9 * _played;
+
+    private bool IsThere => Doubles >= Next;
+
+    private ChartItem[] Left => _ways.Skip(_played).Select(way => SampleScores.On(way.Chart, Mix) with { Yours = [], Note = way.Note, Value = "+4.9" }).ToArray();
+
+    private void Play()
+    {
+        if (_isNext) (_isNext, _played) = (false, 0);
+        else if (IsThere) _isNext = true;
+        else _played++;
+    }
+}

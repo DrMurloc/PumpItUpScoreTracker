@@ -1,0 +1,10 @@
+<div class="pg-two">
+    <div><small>As it is</small><Panel Flush="true"><Board Rows="_five" Columns="_pumbility" Count="5" Empty="No rankings yet." aria-label="In color" /></Panel></div>
+    <div><small>For someone who doesn’t see the color</small><div class="pg-grey"><Panel Flush="true"><Board Rows="_five" Columns="_pumbility" Count="5" Empty="No rankings yet." aria-label="Without color" /></Panel></div></div>
+</div>
+
+@code {
+    private static readonly Column<SampleEntry>[] _pumbility = [new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))];
+
+    private static readonly SampleEntry[] _five = new[] { SamplePlayers.Twistr, SamplePlayers.Luzia, SamplePlayers.Brackets, SamplePlayers.Mateo, SamplePlayers.Nightjar }.Select(SampleRanking.Of).ToArray();
+}

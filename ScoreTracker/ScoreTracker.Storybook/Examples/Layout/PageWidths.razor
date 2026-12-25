@@ -3,8 +3,8 @@
         <div class="pg-win pg-hatch" aria-hidden="true"><div data-scaled="1600" inert>
             <PageFrame Width="Width.Narrow">
                 <div class="piu-stack" data-gap="24">
-                    <div><p class="piu-eyebrow">Invite</p><p class="piu-h1">Bay Area Pump</p></div>
-                    <Panel Title="Members" Note="In order of PUMBILITY" Flush="true"><Loading Skeleton="SkeletonShape.BoardRow" Count="4" /></Panel>
+                    <PageHead Eyebrow="Invite" Title="Bay Area Pump"><Lead><Monogram Name="Bay Area Pump" Size="ArtSize.Page" /></Lead></PageHead>
+                    <Panel Title="Members" Note="In order of PUMBILITY" Flush="true"><Board Rows="_members" Columns="_whole" Count="4" Empty="No members yet." aria-label="Members" /></Panel>
                     <Actions><Button Kind="Kind.Primary" Size="Size.Large">Join</Button><Button Size="Size.Large">Not now</Button></Actions>
                 </div>
             </PageFrame>
@@ -30,11 +30,25 @@
         <div class="pg-win pg-hatch" aria-hidden="true"><div data-scaled="1600" inert>
             <PageFrame Width="Width.Full">
                 <div class="piu-stack" data-gap="24">
-                    <p class="piu-h1">World ranking</p>
-                    <Loading Skeleton="SkeletonShape.BoardRow" Count="20" />
+                    <PageHead Title="World ranking" />
+                    <Board Rows="_world" Columns="_all" Count="20" Empty="No rankings yet." aria-label="World ranking" />
                 </div>
             </PageFrame>
         </div></div>
         <b>Full</b><span>Boards on a big screen</span>
     </li>
 </ul>
+
+@code {
+    private static readonly Column<SampleEntry>[] _whole = [new("PUMBILITY", entry => entry.Pumbility.ToString("N0"))];
+
+    private static readonly Column<SampleEntry>[] _all =
+    [
+        new("Singles", entry => entry.Singles.ToString("N2")) { Drop = 1, Quiet = true }, new("Doubles", entry => entry.Doubles.ToString("N2")) { Drop = 2, Quiet = true }, new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))
+    ];
+
+    private static readonly SampleEntry[] _members =
+        new[] { SamplePlayers.Luzia, SamplePlayers.Brackets, SamplePlayers.Otterpop, SamplePlayers.Marisol }.Select((player, at) => SampleRanking.Of(player) with { Place = at + 1, Was = null, Mark = PlayerMark.None }).ToArray();
+
+    private static readonly SampleEntry[] _world = SampleRanking.All.Take(20).ToArray();
+}

@@ -26,11 +26,23 @@ public static class SamplePlayers
     public static readonly PlayerCard Padawan = From("Chile", "PADAWAN");
     public static readonly PlayerCard Kiri = From("New Zealand", "Kiri", "p2/59cee2e0df4c4be1d318e986d491cc47");
     public static readonly PlayerCard Otterpop = From("United States", "OTTERPOP", "p2/0f5cbf9469906bbdb4a07deb62d02b4a");
+    public static readonly PlayerCard Solene = From("France", "Solène", "p2/0f5cbf9469906bbdb4a07deb62d02b4a");
+    public static readonly PlayerCard Wolfgait = From("Germany", "WOLFGAIT", "p2/5e72ea75748c6c3f010ed856d1614105");
+    public static readonly PlayerCard Dewi = From("Indonesia", "Dewi", "p2/38be9d13894a90c796c6dba77a72c49d");
+    public static readonly PlayerCard Sndboard = From("Canada", "SNDBOARD", "p2/0015ee3f24b5766ad193eee77d6e2a4e");
+    public static readonly PlayerCard Narae = From("South Korea", "Narae", "4f617606e7751b2dc2559d80f09c40bf");
+    public static readonly PlayerCard Quadrant = From("Brazil", "QUADRANT", "p2/0f5cbf9469906bbdb4a07deb62d02b4a");
+    public static readonly PlayerCard Marisol = From("Chile", "Marisol", "p2/a3b9583104258d96d9b163d03e749eec");
+    public static readonly PlayerCard Holdtight = From("United States", "HOLDTIGHT", "p2/5e72ea75748c6c3f010ed856d1614105");
+    public static readonly PlayerCard Jonas = From("Germany", "Jonas", "p2/759bb6007aa0a3a771c4424f1151a0a6");
+    public static readonly PlayerCard Ines = From("Spain", "Ines");
     public static readonly PlayerCard WhoLeft = new("") { HasLeft = true };
+
+    public static readonly IReadOnlyList<string> Faces = new[] { Nightjar, Zeromiss, Haneul, Twistr, Neonpad, Luzia, Kaiju7, Brackets, Mateo, Pepperjack, Halfdouble, Kiri, Otterpop }.Select(player => player.Picture!).ToArray();
 
     public static string FlagOf(string country) => $"{Pictures}Countries/{FlagsByAnotherName.GetValueOrDefault(country, country)}.png";
 
-    private static PlayerCard From(string country, string name, string? picture = null) => new(name)
+    internal static PlayerCard From(string country, string name, string? picture = null) => new(name)
     {
         Picture = picture == null ? null : $"{Pictures}avatars/{picture}.png", Country = country, Flag = FlagOf(country), Href = "#"
     };

@@ -95,7 +95,7 @@ a.piu-titlebadge:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
 .piu-next>.say{margin:0;font-size:var(--type-body);line-height:1.5;color:var(--mix-ink-muted)}
 .piu-next>.ways{display:grid;gap:.25rem;margin-top:.75rem;padding-top:.875rem;border-top:1px solid var(--line)}
 .piu-next>.ways>.piu-rowsbox{margin-inline:-.75rem}
-.piu-next>.all{justify-self:start;margin-top:.25rem}
+.piu-next>.piu-link{justify-self:start;margin-top:.25rem}
 .piu-next>.piu-gauge>.bar>.gain{border-radius:var(--round-full) 0 0 var(--round-full)}
 @media(prefers-reduced-motion:no-preference){@starting-style{.piu-next>.piu-gauge[style*="--old"]>.bar>.gain{width:calc(var(--old)*100%)}.piu-next>.piu-gauge[style*="--old"]>.bar>.pin{left:calc(var(--old)*100%)}}}
 .piu-next[data-state=reached]>.piu-gauge>.bar>.gain{box-shadow:0 0 .75rem 1px color-mix(in srgb,var(--mix-primary) 60%,transparent)}
@@ -198,3 +198,8 @@ a.piu-titlebadge:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
 @container (max-width:35rem){.piu-board .cell>.piu-titlebadge>.name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 .piu-next[data-state=words]>.gap span span{font-weight:500;color:var(--mix-ink-muted)}
 :where([class*="piu-"]) img.gem{scale:1.45}
+.piu-ladder[data-rare] .name{color:color-mix(in srgb,var(--rare) 78%,var(--mix-ink))}
+.piu-ladder .step[data-off]:not([aria-pressed=true]){--edge:var(--line);opacity:1;color:var(--mix-ink-muted)}
+.piu-ladder .step[data-off]:not([aria-pressed=true],:hover,:active){background:none}
+.piu-ladder .step[data-off]:not([aria-pressed=true])>:not(.n,.piu-hide){opacity:.28}
+.piu-ladder .step[data-off]:not([aria-pressed=true])>.n{opacity:.75}

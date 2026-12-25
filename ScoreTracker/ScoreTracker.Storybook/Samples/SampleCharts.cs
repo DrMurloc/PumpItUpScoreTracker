@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 
@@ -5,6 +6,8 @@ namespace ScoreTracker.Storybook;
 
 public static class SampleCharts
 {
+    private static readonly ConcurrentDictionary<(string Song, ChartType Type, int Level), Chart> Made = [];
+
     private static int _made;
 
     public static readonly Chart Odin = D("Odin", 23);
@@ -36,10 +39,13 @@ public static class SampleCharts
 
     public static Chart In(this Chart chart, MixEnum mix) => chart with { Mix = mix };
 
-    private static Chart S(string song, int level) => Make(song, ChartType.Single, level);
+    internal static Chart S(string song, int level) => Make(song, ChartType.Single, level);
 
-    private static Chart D(string song, int level) => Make(song, ChartType.Double, level);
+    internal static Chart D(string song, int level) => Make(song, ChartType.Double, level);
 
-    private static Chart Make(string song, ChartType type, int level) =>
-        new(new Guid(++_made, 0, 0, new byte[8]), MixEnum.Phoenix2, SampleSongs.Named(song), type, level, MixEnum.Phoenix2, null, null);
+    internal static Chart Of(string song, ChartType type, int level) => SampleSongs.All.Any(known => known.Name == song) ? Make(song, type, level) : Made.GetOrAdd((song, type, level), _ => New(SampleSongs.WithoutAPicture(song), type, level));
+
+    private static Chart Make(string song, ChartType type, int level) => Made.GetOrAdd((song, type, level), _ => New(SampleSongs.Named(song), type, level));
+
+    private static Chart New(Song song, ChartType type, int level) => new(new Guid(Interlocked.Increment(ref _made), 0, 0, new byte[8]), MixEnum.Phoenix2, song, type, level, MixEnum.Phoenix2, null, null);
 }

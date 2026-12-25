@@ -1,0 +1,9 @@
+<div class="pg-panel"><Panel Title="Levels" Note="For the next draw">
+    <FolderPicker Mix="Mix" @bind-Values="_folders" />
+</Panel></div>
+
+@code {
+    private IReadOnlyList<Folder>? _folders;
+
+    protected override void OnInitialized() => _folders = [new(ChartType.Single, 20), new(ChartType.Single, 21), new(ChartTypeCategory.Double.TypeOn(Mix), 22)];
+}

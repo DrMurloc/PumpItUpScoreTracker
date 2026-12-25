@@ -1,0 +1,19 @@
+<Panel Flush="true">
+    @foreach (var entry in _three)
+    {
+        <BoardRow Entry="entry" Columns="_columns" Open="_opened == entry" OnOpen="() => _opened = _opened == entry ? null : entry">
+            <Under>
+                <FactRows Items="@([new("Singles", entry.Singles.ToString("N2")), new("Doubles", entry.Doubles.ToString("N2")), new("Average score", entry.Average.ToString("N0"))])" />
+                <TextLink Href="#" Arrow="Arrow.On">Top 50</TextLink>
+            </Under>
+        </BoardRow>
+    }
+</Panel>
+
+@code {
+    private static readonly SampleEntry[] _three = new[] { SamplePlayers.Haneul, SamplePlayers.Twistr, SamplePlayers.Neonpad }.Select(SampleRanking.Of).ToArray();
+
+    private static readonly Column<SampleEntry>[] _columns = [new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))];
+
+    private SampleEntry? _opened = _three[1];
+}

@@ -1,0 +1,16 @@
+<div class="pg-field">
+    <TextField Label="Search by song name" InputType="TextType.Search" />
+    <IconButton Kind="Kind.Secondary" Icon="IconName.Filter" Label="Filters" Count="3" data-local />
+    <IconButton Kind="Kind.Secondary" Icon="IconName.Download" Label="Download" Busy="_makes" OnClick="Export" />
+</div>
+
+@code {
+    private bool _makes;
+
+    private async Task Export()
+    {
+        _makes = true;
+        await Task.Delay(1500);
+        _makes = false;
+    }
+}

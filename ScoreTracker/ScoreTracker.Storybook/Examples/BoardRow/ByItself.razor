@@ -1,0 +1,7 @@
+<Panel Title="Your place" Note="PUMBILITY, world" Flush="true">
+    <BoardRow Entry="@(SampleRanking.Nightjar with { Mark = PlayerMark.You })" Columns="_columns"><Under>@SampleRanking.Gap</Under></BoardRow>
+</Panel>
+
+@code {
+    private static readonly Column<SampleEntry>[] _columns = [new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))];
+}

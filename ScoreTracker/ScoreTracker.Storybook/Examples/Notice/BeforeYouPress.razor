@@ -1,0 +1,12 @@
+<div data-drawn><Dialog Title="Score Lab needs your PIUGame session">
+    <ChildContent><div class="piu-stack" data-gap="16">
+        <Notice Tone="Tone.Danger" Title="This gives Score Lab control of your PIUGame account.">Every time you import, PIU Scores hands this tool the session key it uses to sign in to piugame.com as you. While that key is alive it can do anything you can do there — change your card, change your settings, delete your PIUGame account.</Notice>
+        <div class="piu-text"><p>It is not limited to reading scores, and I can’t limit it. The key stays valid until piugame.com expires it.</p><p>This has nothing to do with your PIU Scores account, which stays under your control. Only connect if you trust the person who runs this tool.</p></div>
+        <Checkbox Label="I understand Score Lab will be able to act as me on piugame.com, including deleting my account there." @bind-Value="_knows" />
+    </div></ChildContent>
+    <Foot><Button Kind="Kind.Quiet">Cancel</Button><Button Kind="Kind.Primary" Tone="Tone.Danger" Disabled="@(!_knows)">I trust Solène — connect</Button></Foot>
+</Dialog></div>
+
+@code {
+    private bool _knows;
+}

@@ -1,0 +1,70 @@
+<style>
+.pg-world{--bar-h:0px}
+.pg-world .piu-board{max-height:min(34rem,68svh);overflow-y:auto;scrollbar-width:thin}
+.pg-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18.5rem),1fr));gap:1rem;align-items:start;width:100%}
+.pg-card{max-width:13rem;margin-inline:auto}
+.pg-top .state{align-items:start}
+.pg-top .row:nth-child(n+6),:is(.pg-top,.duo-stage) .foot{display:none}
+.pg-top .state-part>.piu-panel{width:100%;text-align:start}
+.pg-stack .cell{display:grid;font-size:var(--type-body);line-height:1.15}
+.duo-stage>:is(.piu-panel,.pg-stack){width:100%;text-align:start}
+</style>
+
+<Example Of="typeof(Examples.Board.WorldRanking)" Title="Turn pages, find a player, open a row. Your own row waits at the foot until you’re on its page." Flush="true" Live="true" />
+
+<Section Title="The top few">
+    <Example Of="typeof(Examples.Board.TheTopFew)" Title="Set Top for a widget: the first three, how many are between, and you. A short board is shown whole." Plain="true" />
+    <Example Of="typeof(Examples.Board.OnACard)" Title="Small, on a chart’s card: place, name and one number, 24 high." Narrow="true" Live="true" />
+</Section>
+
+<Section Title="Ties, and not on it yet">
+    <Example Of="typeof(Examples.Board.Ties)" Title="Equal scores share a place, and the next one skips. When you aren’t on a board, your row says what it takes." Plain="true" />
+</Section>
+
+<Section Title="A week’s board">
+    <Example Of="typeof(Examples.Board.AWeek)" Title="Each score says where it’s from, and the camera opens the photo. Broken ones are last." Flush="true" />
+</Section>
+
+<Section Title="Whole columns, or none">
+    <p>The page says which column goes first. A number is never cut, and never under another. What a board is compared by keeps a line under the name.</p>
+    <Example Of="typeof(Examples.Board.NightsOfASeason)" Title="Nights of a season, on a desktop." Flush="true" />
+    <Example Of="typeof(Examples.Board.NightsOnAPhone)" Title="The same on a phone. A line under the name keeps what the columns said, and the rest is in the row when you open it. On the narrowest phones the cents leave before a name is cut." Phone="true" />
+    <div class="scroll"><table class="map">
+        <thead><tr><th>Board</th><th>Always</th><th>Goes first, second, third</th></tr></thead>
+        <tbody>
+            <tr><td>World ranking</td><td>PUMBILITY</td><td>Playstyle, Singles, Doubles</td></tr>
+            <tr><td>A community</td><td>Comp. level and PUMBILITY</td><td>Charts, then playstyle</td></tr>
+            <tr><td>Hardmode</td><td>PUMBILITY</td><td>Playstyle, Charts held</td></tr>
+            <tr><td>A chart</td><td>Score, grade and plate</td><td>Nothing</td></tr>
+            <tr><td>March of Murlocs</td><td>Points, and a line with charts, level and downtime</td><td>Date and video</td></tr>
+        </tbody>
+    </table></div>
+</Section>
+
+<Section Title="Every state">
+    <div class="pg-top"><States Min="290">
+        <State Label="First load"><Panel Flush="true"><Board Rows="Nobody" Columns="Pumbility" Count="0" Load="Load.First" Empty="No rankings yet." aria-label="Loading" /></Panel></State>
+        <State Label="Another page is on its way" Note="The old one stays, dimmed."><Panel Flush="true"><Board Rows="FirstFive" Columns="Pumbility" Count="5" Load="Load.Refreshing" Empty="No rankings yet." aria-label="Refreshing" /></Panel></State>
+        <State Label="Nobody on it"><Panel Flush="true"><Board Rows="Nobody" Columns="Pumbility" Count="0" Empty="Nobody here has played this yet." aria-label="Empty" /></Panel></State>
+        <State Label="Nobody by that name"><Panel Flush="true"><Board Rows="Nobody" Columns="Pumbility" Count="0" Empty="No one here is called “murlok”." aria-label="Nothing found" /></Panel></State>
+    </States></div>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="One number when it’s narrow" Note="The one the board ranks by. The rest is in the opened row."><Panel Flush="true"><Board Rows="FirstFive.Take(3).ToArray()" Columns="Pumbility" Count="3" Empty="No rankings yet." aria-label="One number" /></Panel></Do>
+        <Dont Title="Three numbers under each other" Note="Fewer players fit, and it’s no longer clear which one ranks them."><div class="pg-stack"><Panel Flush="true"><Board Rows="FirstFive.Take(2).ToArray()" Columns="ThreeInOne" Count="2" Empty="No rankings yet." aria-label="Three numbers" /></Panel></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly SampleEntry[] Nobody = [];
+
+    private static readonly SampleEntry[] FirstFive = SampleRanking.All.Take(5).ToArray();
+
+    private static readonly Column<SampleEntry>[] Pumbility = [new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))];
+
+    private static readonly Column<SampleEntry>[] ThreeInOne = [new("PUMBILITY", entry => @<text><span>@entry.Pumbility.ToString("N0")</span><span>S @entry.Singles.ToString("N0")</span><span>D @entry.Doubles.ToString("N0")</span></text>)];
+
+    internal static readonly RenderFragment Picture = @<Panel Flush="true"><Board Rows="SampleRanking.All.Take(3).ToArray()" Columns="Pumbility" You="SampleRanking.Nightjar" Top="3" Count="SampleRanking.All.Count" Empty="No rankings yet." aria-label="World ranking" /></Panel>;
+}

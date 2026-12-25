@@ -1,0 +1,50 @@
+<style>
+.pg-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1.5rem;align-items:start}
+.pg-two>*{min-width:0}
+.pg-two .key{display:none}
+.pg-view{--bar-h:0px;height:30rem;padding:0 .75rem;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.pg-view>*{margin-block:.75rem 1.5rem}
+.pg-view:focus-visible{outline:2px solid var(--ring);outline-offset:-2px;border-radius:12px}
+.pg-full{width:100%}
+.pg-line{width:100%;padding-inline:.5rem}
+@@container stage (max-width:36rem){.pg-two{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<Example Of="typeof(Examples.TierSection.EveryTier)" Title="Every chart you have, by tier. Fold and open as you like: it’s remembered." />
+
+<Section Title="More than tiers">
+    <Example Of="typeof(Examples.TierSection.MoreThanTiers)" Title="Grades have their metal. A week, or anything else without a color, has no bar." />
+</Section>
+
+<Section Title="What the bar says">
+    <Example Of="typeof(Examples.TierSection.WhatPeersPlay)" Title="What your peers play. The bar is the tier’s, so it’s by the name. What’s yours is on each row, with a shape." Live="true" />
+    <Duo>
+        <Do Title="A folded tier still tells you" Note="You know which one to open."><div class="pg-full"><TierSection Title="Average" Color="TierColor.Average" Count="22" Note="9 of 22 in your top 50" Open="false" /><TierSection Title="Low" Color="TierColor.Low" Count="25" Note="17 of 25 in your top 50" Open="false" /><TierSection Title="Very Low" Color="TierColor.VeryLow" Count="4" Note="1 of 4 in your top 50" Open="false" /></div></Do>
+        <Dont Title="Three closed doors" Note="You open all of them to find out."><div class="pg-full"><TierSection Title="Average" Color="TierColor.Average" Open="false" /><TierSection Title="Low" Color="TierColor.Low" Open="false" /><TierSection Title="Very Low" Color="TierColor.VeryLow" Open="false" /></div></Dont>
+    </Duo>
+</Section>
+
+<Section Title="The name stays">
+    <p>On a page without a FolderPicker, a tier’s name can wait at the top while you’re among its charts. Fold it there, and the next one comes up.</p>
+    <Example Of="typeof(Examples.TierSection.TheNameStays)" Flush="true" NoCode="true" Live="true" />
+</Section>
+
+<Section Title="Without folding">
+    <Example Of="typeof(Examples.TierSection.WithoutFolding)" Title="A short list that’s always open has headings. There’s nothing to press." Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <p>A tier with no charts left after a filter isn’t drawn.</p>
+    <States Min="270">
+        <State Label="Folded"><div class="pg-line"><TierSection Title="Strong" Color="TierColor.VeryHigh" Count="6" Note="6 of 6 cleared" Open="false" /></div></State>
+        <State Label="Under a mouse" Note="The whole line folds it."><div class="pg-line"><TierSection Title="Strong" Color="TierColor.VeryHigh" Count="6" Note="6 of 6 cleared" Open="false" data-force="hover" /></div></State>
+        <State Label="Under a finger"><div class="pg-line"><TierSection Title="Strong" Color="TierColor.VeryHigh" Count="6" Note="6 of 6 cleared" Open="false" data-force="active" /></div></State>
+        <State Label="Reached by keyboard"><div class="pg-line"><TierSection Title="Strong" Color="TierColor.VeryHigh" Count="6" Note="6 of 6 cleared" Open="false" data-force="focus" /></div></State>
+        <State Label="Without folding"><div class="pg-line"><TierSection Title="Strong" Color="TierColor.VeryHigh" Count="6" Note="6 of 6 cleared" Folds="false" /></div></State>
+        <State Label="Long words" Note="The note goes under the name."><div class="pg-line"><TierSection Title="Überdurchschnittlich" Color="TierColor.High" Count="14" Note="14 von 14 in deinen Top 50" Open="false" /></div></State>
+    </States>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div style="width:300px;padding:16px"><TierSection Title="Highest" Color="TierColor.Highest" Count="2" Open="false" /><TierSection Title="Very High" Color="TierColor.VeryHigh" Count="6" Open="false" /><TierSection Title="High" Color="TierColor.High" Count="14" Open="false" /><TierSection Title="Average" Color="TierColor.Average" Count="22" Open="false" /></div>;
+}

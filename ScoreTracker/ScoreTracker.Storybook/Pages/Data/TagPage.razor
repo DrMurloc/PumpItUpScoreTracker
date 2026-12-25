@@ -1,5 +1,4 @@
 <style>
-.pg-side{display:grid;gap:1.25rem;min-width:0;width:100%;max-width:22rem;text-align:start}
 .pg-tones td:last-child{color:var(--mix-ink-muted)}
 @@media(max-width:600px){.pg-tones :is(th,td):nth-child(4){display:none}}
 .pg-tiers{display:flex;flex-wrap:wrap;gap:.375rem}dd>.pg-tiers{margin-top:.1875rem}
@@ -7,6 +6,11 @@
 .pg-top{display:grid;gap:.75rem;justify-items:start}
 .pg-line{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;color:var(--mix-ink-muted);font-size:var(--type-body)}
 .pg-loud{display:inline-flex;align-items:center;height:1.5rem;padding:0 .5rem;border-radius:99px;background:var(--danger);color:var(--mix-bg);font:500 .8125rem/1 var(--font-body)}
+.pg-places{display:grid;grid-template-columns:10.5rem minmax(0,1fr);gap:1.25rem 1.5rem;align-items:center;width:100%;text-align:start}
+.pg-side{display:grid;gap:1.25rem;min-width:0}
+.pg-cards{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1rem}
+.pg-cards figure{margin:0;display:grid;gap:.375rem;font-size:var(--type-note);color:var(--mix-ink-muted)}
+@@container stage (max-width:27rem){.pg-places{grid-template-columns:minmax(0,1fr)}.pg-places>.piu-chart{width:min(10.5rem,100%)}}
 </style>
 
 <Play />
@@ -31,6 +35,14 @@
     <Example Of="typeof(Examples.Tag.Lifted)" Title="A dark color is lifted until you can read it." />
 </Section>
 
+<Section Title="On a picture">
+    <Example Of="typeof(Examples.Tag.OnAPicture)" Title="On a jacket the ground is dark. A tag that doesn’t fit is left out, never cut." />
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.Tag.OnABoard)" Title="Under the name, which keeps its room. These two scores aren’t on piugame.com." Phone="true" />
+</Section>
+
 <Section Title="Do and don’t">
     <Duo>
         <Do Title="Outlined" Note="You see one thing to press."><ul class="piu-list pg-wide" aria-label="Members"><ListRow Title="HOLDTIGHT" TagWords="Banned" Tone="Tone.Danger"><Actions><Button Size="Size.Small">Unban</Button></Actions></ListRow></ul></Do>
@@ -47,7 +59,7 @@
         new("Words") { Start = "Ends soon" }, new("Tone", "plain", "info", "good", "caution", "danger") { Start = "caution" },
         new("Icon", "none", "done", "private", "timer"), new("Live"))
     {
-        Around = (tag, _) => @<div class="pg-side"><SectionHead Title="Weekly Charts" Note="36 charts, until Monday">@tag</SectionHead><ul class="piu-list" aria-label="Events"><ListRow Title="Friday Bracket" Note="Invite only, 7 players" Href="#"><End>@tag</End></ListRow></ul></div>
+        Around = (tag, _) => @<div class="pg-places"><ChartCard Item="@(SampleScores.On("Dancing S20", MixEnum.Phoenix2) with { Yours = [], Note = "Weekly chart" })"><Corner>@tag</Corner></ChartCard><div class="pg-side"><SectionHead Title="Weekly Charts" Note="36 charts, until Monday">@tag</SectionHead><ul class="piu-list" aria-label="Events"><ListRow Title="Friday Bracket" Note="Invite only, 7 players" Href="#"><End>@tag</End></ListRow></ul></div></div>
     };
 
     internal static readonly RenderFragment Picture = @<div style="display:grid;gap:14px;width:280px"><div style="display:flex;align-items:center;gap:8px"><b class="piu-h2">Weekly Charts</b><Tag Words="Live" Live="true" /></div><div style="display:flex;gap:6px"><Tag Words="Draft" /><Tag Words="New" Tone="Tone.Info" /><Tag Words="Ends soon" Tone="Tone.Caution" /><Tag Words="Banned" Tone="Tone.Danger" /></div></div>;

@@ -1,0 +1,8 @@
+<Panel Flush="true"><Board Rows="_six" Columns="_pumbility" Count="6" Empty="No rankings yet." aria-label="Places and moves" /></Panel>
+
+@code {
+    private static readonly Column<SampleEntry>[] _pumbility = [new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))];
+
+    private static readonly SampleEntry[] _six = new[] { SamplePlayers.Zeromiss, SamplePlayers.Haneul, SamplePlayers.Twistr, SamplePlayers.Neonpad, SamplePlayers.Pepperjack, SamplePlayers.Jonas }
+        .Select(player => SampleRanking.Of(player) with { Mark = PlayerMark.None }).ToArray();
+}

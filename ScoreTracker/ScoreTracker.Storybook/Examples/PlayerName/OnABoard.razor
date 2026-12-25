@@ -1,0 +1,10 @@
+<Panel Flush="true"><Board Rows="_four" Columns="_pumbility" Count="4" Empty="No rankings yet." aria-label="On a phone" /></Panel>
+
+@code {
+    private static readonly Column<SampleEntry>[] _pumbility = [new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))];
+
+    private static readonly SampleEntry[] _four =
+    [
+        SampleRanking.Of(SamplePlayers.Solene), SampleRanking.Of(SamplePlayers.Rocio), SampleRanking.Of(SamplePlayers.LongestName) with { Mark = PlayerMark.Both }, SampleRanking.Of(SamplePlayers.Padawan)
+    ];
+}
