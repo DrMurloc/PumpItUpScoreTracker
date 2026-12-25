@@ -11,7 +11,9 @@ using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.ChartIntelligence.Contracts;
 using ScoreTracker.ChartIntelligence.Contracts.Queries;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
+using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -25,13 +27,15 @@ namespace ScoreTracker.Tests.Components;
 public sealed class StaticHeadResolverTests
 {
     private readonly Mock<IMediator> _mediator = new();
+    private readonly FakeFeatureToggles _toggles = new();
     private readonly Guid _chartId = Guid.NewGuid();
 
     private StaticHeadResolver Build()
     {
         var urls = new ChartUrlResolver(_mediator.Object, new MemoryCache(new MemoryCacheOptions()));
         return new StaticHeadResolver(urls, _mediator.Object, PassThroughLocalizer(),
-            new PlainTierLists(_mediator.Object, new MemoryCache(new MemoryCacheOptions())));
+            new PlainTierLists(_mediator.Object, new MemoryCache(new MemoryCacheOptions())),
+            new FeatureGate(_toggles, Mock.Of<ICurrentUserAccessor>()));
     }
 
     private static IStringLocalizer<App> PassThroughLocalizer()
@@ -109,6 +113,63 @@ public sealed class StaticHeadResolverTests
     public async Task AMixWithoutAFormulaOrAnUnknownSlugHasNoCalculatorHead(string path)
     {
         Assert.Null(await Build().Resolve(path, MixEnum.Phoenix2, CancellationToken.None));
+    }
+
+    private const string LifeCalculator =
+        "What a miss actually costs you, and how much clean combo it takes to earn it back.";
+
+    private const string ChartRandomizer =
+        "Draw random charts by type and level, then protect or veto what comes up.";
+
+    private const string Leaderboards = "Where everyone who records their scores here stands, on every board.";
+
+    [Theory]
+    [InlineData("/LifeCalculator", "/LifeCalculator", "Life Calculator", LifeCalculator)]
+    [InlineData("/ChartRandomizer", "/ChartRandomizer", "Chart Randomizer", ChartRandomizer)]
+    [InlineData("/chartrandomizer", "/ChartRandomizer", "Chart Randomizer", ChartRandomizer)]
+    [InlineData("/Leaderboards", "/Leaderboards", "Leaderboards", Leaderboards)]
+    [InlineData("/Leaderboards/Rankings", "/Leaderboards/Rankings", "Leaderboards: Rankings — Leaderboards", Leaderboards)]
+    [InlineData("/Leaderboards/Challenges", "/Leaderboards/Challenges", "Weekly & Daily — Leaderboards", Leaderboards)]
+    [InlineData("/Leaderboards/Numbers", "/Leaderboards/Numbers", "By the Numbers — Leaderboards", Leaderboards)]
+    [InlineData("/leaderboards/howitscounted", "/Leaderboards/HowItsCounted", "How It's Counted — Leaderboards", Leaderboards)]
+    [Trait("Verifies", "SEO-019")]
+    [Trait("Verifies", "SEO-004")]
+    [Trait("Verifies", "SEO-003")]
+    public async Task TheTwoToolsAndTheLeaderboardsPagesNameThemselvesInAnyLetterCase(string path,
+        string canonical, string title, string description)
+    {
+        _toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
+
+        var head = await Resolve(MixEnum.Phoenix2, path);
+
+        Assert.Equal(new StaticHeadModel(title, description, null, $"https://piuscores.arroweclip.se{canonical}"), head);
+    }
+
+    [Theory]
+    [InlineData("/LifeCalculator/")]
+    [InlineData("/ChartRandomizer/")]
+    [InlineData("/ChartRandomizer/6b1f3c1e-5a53-4f0b-9f0e-0d8d6f0f7a11")]
+    [InlineData("/Leaderboards/")]
+    [InlineData("/Leaderboards/Rankings/")]
+    [InlineData("/Leaderboards/Numbers/Arrows")]
+    [InlineData("/Leaderboards/Nonsense")]
+    [Trait("Verifies", "SEO-004")]
+    public async Task AnAddressBesideThosePagesKeepsTheBareHead(string path)
+    {
+        _toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
+
+        Assert.Null(await Resolve(MixEnum.Phoenix2, path));
+    }
+
+    [Theory]
+    [InlineData("/Leaderboards")]
+    [InlineData("/Leaderboards/Rankings")]
+    [Trait("Verifies", "TOGGLE-002")]
+    public async Task WhileTheLeaderboardsAreHiddenTheirAddressesHaveNoHead(string path)
+    {
+        _toggles.Set(FeatureToggle.Leaderboards, FeatureState.SemiDark);
+
+        Assert.Null(await Resolve(MixEnum.Phoenix2, path));
     }
 
     private void TierLists(MixEnum mix, params (string Song, ChartType Type, int Level, TierListCategory Tier)[] folder)
