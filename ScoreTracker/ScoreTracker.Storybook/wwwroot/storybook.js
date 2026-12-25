@@ -178,7 +178,7 @@
   };
   $$('[data-held-part]').forEach(el => { $(el.dataset.heldPart, el).dataset.force = el.dataset.held; });
   $$('.piu-statbox[data-force]').forEach(box => { $('.piu-stat', box).dataset.force = box.dataset.force; });
-  PIU.arrives(':is([data-force=done] [data-copy], [data-copy][data-force=done])', button => { const label = $('.label', button); button.style.minWidth = getComputedStyle(button).width; button.dataset.done = 'yes'; if (label) label.textContent = button.dataset.said; });
+  PIU.arrives(':is([data-force=done] [data-copy], [data-copy][data-force=done])', async button => { await document.fonts.ready; const label = $('.label', button); button.style.minWidth = getComputedStyle(button).width; button.dataset.done = 'yes'; if (label) label.textContent = button.dataset.said; });
   PIU.arrives('.piu-confirm:is([data-force=asking], [data-force=busy], [data-force=failed])', question => {
     const { force } = question.dataset, yes = $('[data-yes]', question); PIU.asks(question, true); if (force === 'failed') $('.ask', question).dataset.failed = '';
     if (force === 'busy') { PIU.working(yes, true); $('[data-no]', question).disabled = true; }
