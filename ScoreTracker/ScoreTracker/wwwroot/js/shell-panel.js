@@ -37,14 +37,21 @@
         const original = history[step];
         history[step] = function (...how) {
             original.apply(this, how);
-            const [, side, level] = FOLDER_ADDRESS.exec(location.pathname) ?? [];
-            if (side) arriveAt(`${side[0].toLowerCase()}${Number(level)}`);
+            arriveAtTheFolder();
         };
+    }
+
+    function arriveAtTheFolder() {
+        const [, side, level] = FOLDER_ADDRESS.exec(location.pathname) ?? [];
+        if (side) arriveAt(`${side[0].toLowerCase()}${Number(level)}`);
     }
 
     const arrivedAt = piece('answers').dataset.here;
     if (arrivedAt) arriveAt(arrivedAt.toLowerCase());
-    if (facts.hasFolders) for (const step of ['pushState', 'replaceState']) followTheFolders(step);
+    if (facts.hasFolders) {
+        for (const step of ['pushState', 'replaceState']) followTheFolders(step);
+        window.addEventListener('popstate', arriveAtTheFolder);
+    }
 
     function empty(name) {
         return document.querySelector(`template[data-empty="${name}"]`).content.firstElementChild.cloneNode(true);
