@@ -1,24 +1,22 @@
+using ScoreTracker.SharedKernel.Enums;
+
 namespace ScoreTracker.Recaps.Domain.Year2026;
 
 internal static class WhatTheyPlayNext
 {
-    private const int LostRunsToJudge = 10;
-    private const int PassesToJudge = 30;
-    private const int PlaysToJudge = 50;
-    private const int ChartsToJudge = 15;
     private const int LastSessionsLeftOut = 3;
 
-    public static Measure? SameChartAfterALostRun(PlayersYear year)
+    public static Share SameChartAfterALostRun(PlayersYear year)
     {
-        return SameChartNext(year, play => play.IsALostRun, LostRunsToJudge);
+        return SameChartNext(year, play => play.IsALostRun);
     }
 
-    public static Measure? SameChartAfterAPass(PlayersYear year)
+    public static Share SameChartAfterAPass(PlayersYear year)
     {
-        return SameChartNext(year, play => !play.IsBroken, PassesToJudge);
+        return SameChartNext(year, play => !play.IsBroken);
     }
 
-    public static Measure? ChartsPassedInAnEarlierSession(PlayersYear year)
+    public static Share ChartsPassedInAnEarlierSession(PlayersYear year)
     {
         var passedIn = new Dictionary<Guid, int>();
         for (var i = 0; i < year.Phoenix2.Sessions.Count; i++)
@@ -29,14 +27,21 @@ internal static class WhatTheyPlayNext
             (play, session) => passedIn.TryGetValue(play.Chart.Id, out var passed) && passed < session);
     }
 
-    public static Measure? FirstTries(PlayersYear year)
+    public static Share FirstTries(PlayersYear year)
     {
         var firstTries = year.Phoenix2.Plays.DistinctBy(play => play.Chart.Id)
             .ToHashSet<RecapPlay>(ReferenceEqualityComparer.Instance);
         return ShareOfWholeSessions(year, (play, _) => firstTries.Contains(play));
     }
 
-    public static Measure? GoingBackToChartsThatWon(PlayersYear year)
+    public static Share ChartsNewOnBothGames(PlayersYear year)
+    {
+        var onPhoenix = year.Player.Scores.Mixes.GetValueOrDefault(MixEnum.Phoenix);
+        return new Share(year.Phoenix2.Plays.Select(play => play.Chart).DistinctBy(chart => chart.Id)
+            .Count(chart => onPhoenix?.HasPassed(chart) != true), year.Phoenix2.Plays.Count);
+    }
+
+    public static Share GoingBackToChartsThatWon(PlayersYear year)
     {
         var sessions = year.Phoenix2.Sessions;
         var passed = new HashSet<Guid>();
@@ -50,28 +55,21 @@ internal static class WhatTheyPlayNext
                 else if (!passed.Contains(chart.Key)) beatenIn.TryAdd(chart.Key, i);
             }
 
-        var beaten = beatenIn.Where(chart => chart.Value < sessions.Count - LastSessionsLeftOut).ToArray();
-        return year.HasFiftyPlays && beaten.Length >= ChartsToJudge
-            ? new Measure(beaten.Count(chart => lastPlayedIn[chart.Key] > chart.Value) / (double)beaten.Length)
-            : null;
+        return Share.Of(beatenIn.Where(chart => chart.Value < sessions.Count - LastSessionsLeftOut).ToArray(),
+            chart => lastPlayedIn[chart.Key] > chart.Value);
     }
 
-    private static Measure? SameChartNext(PlayersYear year, Func<RecapPlay, bool> after, int least)
+    private static Share SameChartNext(PlayersYear year, Func<RecapPlay, bool> after)
     {
-        var next = WholeSessionsOf(year)
+        return Share.Of(WholeSessionsOf(year)
             .SelectMany(session => session.Plays.Zip(session.Plays.Skip(1)))
-            .Where(plays => after(plays.First))
-            .Select(plays => plays.First.Chart.Id == plays.Second.Chart.Id).ToArray();
-        return year.HasFiftyPlays && next.Length >= least
-            ? new Measure(next.Count(isTheSame => isTheSame) / (double)next.Length)
-            : null;
+            .Where(plays => after(plays.First)).ToArray(), plays => plays.First.Chart.Id == plays.Second.Chart.Id);
     }
 
-    private static Measure? ShareOfWholeSessions(PlayersYear year, Func<RecapPlay, int, bool> counts)
+    private static Share ShareOfWholeSessions(PlayersYear year, Func<RecapPlay, int, bool> counts)
     {
-        var plays = WholeSessionsOf(year)
-            .SelectMany(session => session.Plays.Select(play => counts(play, session.Index))).ToArray();
-        return plays.Length >= PlaysToJudge ? new Measure(plays.Count(play => play) / (double)plays.Length) : null;
+        return Share.Of(WholeSessionsOf(year)
+            .SelectMany(session => session.Plays.Select(play => counts(play, session.Index))).ToArray(), isOne => isOne);
     }
 
     private static IEnumerable<(IReadOnlyList<RecapPlay> Plays, int Index)> WholeSessionsOf(PlayersYear year)

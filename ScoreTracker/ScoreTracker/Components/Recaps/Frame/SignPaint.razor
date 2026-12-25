@@ -7,7 +7,7 @@
         {
             <mask id="@id" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">@((MarkupString)art)</mask>
         }
-        @foreach (var sign in Signs.On(Recap.Deck))
+        @foreach (var sign in Signs.On(Recap))
         {
             <symbol id="rc-s-@sign.Id" viewBox="0 0 64 64" overflow="visible">
                 @if (sign.LiesOnACoin)

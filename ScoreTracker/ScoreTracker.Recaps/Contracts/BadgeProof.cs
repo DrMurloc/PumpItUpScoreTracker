@@ -95,7 +95,13 @@ public abstract record BadgeProof([property: JsonIgnore] Badge2026 Badge) : Proo
     public sealed record EasyModeIsRightThere(int HardmodeCharts, int Charts, double MostPeople)
         : BadgeProof(Badge2026.EasyModeIsRightThere);
 
-    public sealed record IsItMondayYet(int Weeks, int OfWeeks) : BadgeProof(Badge2026.IsItMondayYet);
+    public sealed record IsItMondayYet(int Weeks, int OfWeeks) : BadgeProof(Badge2026.IsItMondayYet)
+    {
+        public bool TellsItsWeeks()
+        {
+            return Weeks > 0 && Weeks * 2 >= OfWeeks;
+        }
+    }
 
     public sealed record FanClubPresident(string Artist, double TimesTheUsual) : BadgeProof(Badge2026.FanClubPresident);
 

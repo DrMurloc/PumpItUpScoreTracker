@@ -1,0 +1,49 @@
+<ol class="few">
+    @for (var i = 0; i < People.Count; i++)
+    {
+        var person = People[i];
+        <li class="@(person.IsYou ? "big me" : "big")" style="--i:@i;@PlacesOf(person)">
+            @if (person.IsYou)
+            {
+                <Figure As="Poses.Of(person.Type)" Of="person.Person" Class="me" /><b class="nm"><Say Text="@L["You"]" /></b>
+            }
+            else if (person.Person is { } named)
+            {
+                <PersonDoor Of="named">
+                    <Figure As="Poses.Of(person.Type)" Of="named" />
+                    <b class="nm" style="--r:@Invariant($"{person.NameWidth:0.00}")"><PersonName Of="named" MayBreakBetweenItsParts="true" /></b>
+                </PersonDoor>
+            }
+            else
+            {
+                <Figure As="Poses.Of(person.Type)" /><b class="nm"></b>
+            }
+        </li>
+    }
+    @foreach (var (screen, photo) in Of)
+    {
+        @for (var row = 0; row < photo.Rows.Count; row++)
+        {
+            <li class="at @screen.Key br" style="order:@(row * ARow + ARow - 1)" aria-hidden="true"></li>
+        }
+    }
+</ol>
+
+@code {
+    private const int ARow = 100;
+
+    [Parameter] [EditorRequired] public IReadOnlyDictionary<PhotoScreen, PhotoOfAFew> Of { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<InAGroup> People { get; set; } = null!;
+
+    private string PlacesOf(InAGroup person)
+    {
+        return string.Join(';', Of.Select(screen =>
+        {
+            var row = screen.Value.Rows.Select((people, y) => (people, y)).First(one => one.people.Contains(person)).y;
+            var place = screen.Value.Rows[row].FromTheMiddle().TakeWhile(one => one != person).Count();
+            var lines = screen.Value.LinesOfNames[row];
+            return $"--o{screen.Key.Key}:{row * ARow + place}{(lines > 1 ? $";--l{screen.Key.Key}:{lines}" : null)}";
+        }));
+    }
+}

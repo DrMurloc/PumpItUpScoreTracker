@@ -54,7 +54,12 @@ internal sealed class EverybodyBuilder
 
     public EverybodyBuilder WithACommunityOf(params RecapPlayer[] members)
     {
-        _communities.Add(new PlayerMadeCommunity(Guid.NewGuid(), members.Select(member => member.Id).ToArray()));
+        return WithACommunity(Guid.NewGuid(), members);
+    }
+
+    public EverybodyBuilder WithACommunity(Guid id, params RecapPlayer[] members)
+    {
+        _communities.Add(new PlayerMadeCommunity(id, members.Select(member => member.Id).ToArray()));
         return this;
     }
 

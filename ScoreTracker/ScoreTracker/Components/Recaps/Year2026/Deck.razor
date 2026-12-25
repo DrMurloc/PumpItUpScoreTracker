@@ -20,10 +20,43 @@
     {
         <TooEarly Slide="early" />
     }
+    @if (Recap.Deck.Grudge is { } grudge)
+    {
+        <TheChartThatBeatYou Slide="grudge" />
+    }
+    @if (Recap.Deck.Rise is { } rise)
+    {
+        <OnRise Slide="rise" />
+    }
+    @if (Recap.Deck.OlderMixes is { } olderMixes)
+    {
+        <OlderPumps Slide="olderMixes" />
+    }
+    @if (Recap.Deck.CoOps is { } coOps)
+    {
+        <YourCoOps Slide="coOps" />
+    }
+    @if (Recap.Deck.Flag is { } flag)
+    {
+        <YourFlag Slide="flag" />
+        @if (flag.MostCommonTypesBeside(Recap.Deck.Type?.Type).Count > 0)
+        {
+            <UnderYourFlag Slide="flag" />
+        }
+    }
+    @if (Recap.Deck.Community is { } community)
+    {
+        <YourCommunity Slide="community" />
+    }
+    @if (Recap is { IsYours: true, Deck: { Year: not null, Flag: null } or { Year: not null, Community: null } })
+    {
+        <PickAFlag />
+    }
     @if (Recap.Deck is { Card: { } card, Year: { } ledBy })
     {
         <TheCard Slide="card" Year="ledBy" Type="Recap.Deck.Type" />
     }
+    <EveryBoardAndPerson />
 </RecapFrame>
 
 @code {

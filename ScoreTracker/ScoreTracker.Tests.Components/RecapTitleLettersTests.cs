@@ -5,6 +5,8 @@ using AngleSharp.Html.Dom;
 using Bunit;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.Web.Components.Recaps;
 using ScoreTracker.Web.Components.Recaps.Words;
 using Xunit;
 
@@ -12,8 +14,19 @@ namespace ScoreTracker.Tests.Components;
 
 public sealed class RecapTitleLettersTests : RecapTestBase
 {
-    private const string InTheTitleFace = "h1, h2, h3, h4, .tt, .pad .go, .k, .rc-l, .br span, ol b, ol i";
+    private const string InTheTitleFace = "h1, h2, h3, h4, .tt, .pad .go, .k, .rc-l, .br span, ol b, ol i, .grudge .you, "
+        + ".under .tag, .crew .cloth, .sh-boards .kinds label, .sh-who .is b, .sh-who .ask em, .sh-who .song";
     private const string GivenByOthers = ".na, .v-person, .v-community, .v-song, .v-chart, .v-artist";
+
+    private const string Country = "Chile";
+
+    private static readonly Guid Crew = Guid.NewGuid();
+    private static readonly Chart OnRise = ChartOn(MixEnum.Rise, "Dizzy Dance", ChartType.HalfDouble, 23);
+
+    private static readonly RecapShared EveryBoard = new(1_146)
+    {
+        Flags = BoardsLedBy(Country), Communities = BoardsLedBy(Crew), CoOpsByPlayers = new Dictionary<int, int> { [2] = 144 }
+    };
 
     private static readonly IReadOnlySet<string> WordsUntilTheOldRecapGoes = new HashSet<string> { "스크롤", "パーフェクトゲーム" };
 
@@ -51,6 +64,79 @@ public sealed class RecapTitleLettersTests : RecapTestBase
             Year = year, Type = AType(PlayerType2026.PumpMashter, known: PlayerTwo.Id) with { Habits = habits },
             Card = new CardSlide(EveryRecord<Proof>().ToArray())
         };
+        foreach (var deck in DecksAmongOthers().Concat(DecksOnRise()).Concat(DecksWithOlderMixes())) yield return deck;
+        yield return DeckOf() with
+        {
+            Grudge = new GrudgeSlide(LogIn.Id, new[] { false, false, true }),
+            CoOps = new CoOpSlide(new Dictionary<int, int> { [2] = 31 }) { Rung = 1, Rating = 412 }
+        };
+        yield return DeckOf() with { CoOps = new CoOpSlide(new Dictionary<int, int> { [2] = 31 }) };
+    }
+
+    private static IEnumerable<RecapDeck> DecksAmongOthers()
+    {
+        var others = Enum.GetValues<PlayerType2026>().Select(type => new Somebody(Guid.NewGuid(), type))
+            .Append(new Somebody(Guid.NewGuid(), null)).Append(new Somebody(PlayerTwo.Id, PlayerType2026.Hipster)).ToArray();
+        var flag = new FlagSlide(Country, others, 3);
+        var crew = new CommunitySlide(Crew, others, others.Length + 1);
+        var year = AYear(new WhatHappened.TheRebuild(199, 66, Array.Empty<SoFar>()));
+        foreach (var type in Enum.GetValues<PlayerType2026>())
+            yield return DeckOf() with { Type = AType(type), Flag = flag, Community = crew with { NobodyDoesItMore = true } };
+        yield return DeckOf() with { Year = year, Flag = flag with { Known = 0 } };
+        yield return DeckOf() with { Year = year, Community = crew };
+        yield return DeckOf() with { Community = crew with { CommunityId = Guid.NewGuid() } };
+    }
+
+    private static IEnumerable<RecapDeck> DecksOnRise()
+    {
+        var score = new ScoreOnRise(OnRise.Id, MixEnum.Rise, 912_345);
+        var widest = new[] { new FeetAndHands(LogIn.Id, 990_000, 912_000) };
+        return new[] { (7, 4, 12), (4, 7, 1), (5, 5, 0), (0, 0, 12), (0, 0, 1), (0, 0, 0) }.Select(played =>
+        {
+            var (feet, hands, topScores) = played;
+            return DeckOf() with
+            {
+                Rise = new RiseSlide(69, 1, score)
+                {
+                    PlayedBothWays = new BothWays(feet + hands, feet, hands, widest, widest), TopScores = topScores,
+                    HardestTopScores = Enumerable.Repeat(new TopScore(score, 3), Math.Min(topScores, 1)).ToArray()
+                }
+            };
+        });
+    }
+
+    private static IEnumerable<RecapDeck> DecksWithOlderMixes()
+    {
+        var everyMix = OlderMixes.CameOutIn.Keys.Where(mix => mix is not (MixEnum.Phoenix or MixEnum.Phoenix2)).ToArray();
+        var onlySome = new OlderMixesSlide(everyMix.Select((mix, i) => new SongsOfAMix(mix, i % 2)).ToArray());
+        var ofADay = new TwoSongsOfADay(new DateOnly(2026, 8, 1), new SongOfAMix(LogIn.Id, MixEnum.FirstDanceFloor),
+            new SongOfAMix(LogIn.Id, MixEnum.Phoenix2), 12);
+        yield return DeckOf() with { OlderMixes = new OlderMixesSlide(everyMix.Select(mix => new SongsOfAMix(mix, 4)).ToArray()) };
+        yield return DeckOf() with { OlderMixes = onlySome };
+        yield return DeckOf() with { OlderMixes = onlySome with { TwoSongs = ofADay } };
+    }
+
+    private static GroupBoards<T> BoardsLedBy<T>(T group) where T : notnull
+    {
+        return new GroupBoards<T>(18, Enum.GetValues<GroupBoard2026>().ToDictionary(board => board,
+            _ => (IReadOnlyList<Standing<T>>)new[] { new Standing<T>(group, 1, .9) })) { EveryGroupIsTopThreeAtSomething = true };
+    }
+
+    private static IEnumerable<OpenedRecap> RecapsWithEveryTitle()
+    {
+        var years = Enum.GetValues<KindOfYear2026>();
+        return DecksWithEveryTitle().Select((deck, i) => Seen(SeenBy(deck, true, PlayerTwo) with
+        {
+            Shared = EveryBoard, Communities = new Dictionary<Guid, string> { [Crew] = "Example Crew" },
+            Summaries = new Dictionary<Guid, RecapSummary>
+            {
+                [PlayerTwo.Id] = new(false)
+                {
+                    Type = deck.Type?.Type ?? PlayerType2026.Hipster, Year = years[i % years.Length], Badges = Enum.GetValues<Badge2026>(),
+                    Achievements = new Dictionary<Achievement2026, Achieved> { [Achievement2026.TacoCat] = new(LogIn.Id, null, null, 912_219) }
+                }
+            }
+        }, LogIn, OnRise));
     }
 
     [Theory]
@@ -61,10 +147,10 @@ public sealed class RecapTitleLettersTests : RecapTestBase
     {
         In(language);
         var letters = LettersOf(font);
-        var titles = DecksWithEveryTitle().SelectMany(deck => TitlesOf(Draw(Seen(deck, true, PlayerTwo)))).Distinct()
+        var titles = RecapsWithEveryTitle().SelectMany(recap => TitlesOf(Draw(recap))).Distinct()
             .Where(words => Ours.IsMatch(words) && !WordsUntilTheOldRecapGoes.Contains(words)).ToArray();
 
-        Assert.True(titles.Length >= 100, $"only {titles.Length} titles to look at");
+        Assert.True(titles.Length >= 250, $"only {titles.Length} titles to look at");
         Assert.True(letters.Count > 100, $"only {letters.Count} letters read from {font}");
         Assert.Empty(titles.SelectMany(words => words.EnumerateRunes().Where(letter =>
             Ours.IsMatch(letter.ToString()) && !letters.Contains(letter)).Select(letter => $"{letter} of {words}")));

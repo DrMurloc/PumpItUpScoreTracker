@@ -15,12 +15,20 @@ internal sealed class ScoreBook(RecapEdition edition,
     public void Add(ScoreJournalEntry play)
     {
         int? score = play.Score;
-        if (!charts[play.Mix].TryGetValue(play.ChartId, out var chart) || IsATypingMistake(play.IsBroken, score))
+        if (!charts[play.Mix].TryGetValue(play.ChartId, out var chart)) return;
+        if (IsATypingMistake(play.IsBroken, score))
+        {
+            PageOf(play.UserId).On(play.Mix).HasAPassTooLowToBeReal = true;
             return;
+        }
 
         var page = PageOf(play.UserId);
         page.On(play.Mix).Plays.Add(new RecapPlay(chart, play.OccurredAt, play.HasADate, score, play.Plate,
-            play.IsBroken, play.IsStageBroken, play.Cause.IsWalkOff, play.Cause.IsNonLifebarBreak, play.Judgements));
+            play.IsBroken, play.IsStageBroken, play.Cause.IsWalkOff, play.Cause.IsNonLifebarBreak, play.Judgements)
+        {
+            StoppedForGrade = play.Cause.PassGrade,
+            StoppedForPlate = play.Cause.PassPlate
+        });
         page.HasAScoreInTheTime |= play.HasADate || score != null;
         if (!play.IsBroken) page.On(play.Mix).Pass(new PassedChart(chart, score, play.Plate));
     }
@@ -33,8 +41,12 @@ internal sealed class ScoreBook(RecapEdition edition,
             return;
         }
 
-        if (!onMix.TryGetValue(record.ChartId, out var chart) || IsATypingMistake(record.IsBroken, record.Score))
+        if (!onMix.TryGetValue(record.ChartId, out var chart)) return;
+        if (IsATypingMistake(record.IsBroken, record.Score))
+        {
+            PageOf(record.UserId).On(record.Mix).HasAPassTooLowToBeReal = true;
             return;
+        }
 
         var page = PageOf(record.UserId);
         page.HasAScoreInTheTime |= record.Score != null && edition.Covers(record.RecordedAt);
@@ -99,7 +111,8 @@ internal sealed class ScoreBook(RecapEdition edition,
                 On(MixEnum.Phoenix).Pass(new PassedChart(chart, PassedOnPhoenixBefore[chart.Id], null));
 
             return new PlayerScores(
-                _mixes.ToDictionary(m => m.Key, m => new PlayerOnMix(m.Key, m.Value.Plays, m.Value.PassedCharts)),
+                _mixes.ToDictionary(m => m.Key, m => new PlayerOnMix(m.Key, m.Value.Plays, m.Value.PassedCharts)
+                    { HasAPassTooLowToBeReal = m.Value.HasAPassTooLowToBeReal }),
                 OlderMixes, PassedOnPhoenixBefore, HasAScoreInTheTime);
         }
     }
@@ -109,6 +122,8 @@ internal sealed class ScoreBook(RecapEdition edition,
         public List<RecapPlay> Plays { get; } = new();
 
         public Dictionary<Guid, PassedChart> PassedCharts { get; } = new();
+
+        public bool HasAPassTooLowToBeReal { get; set; }
 
         public void Pass(PassedChart pass)
         {

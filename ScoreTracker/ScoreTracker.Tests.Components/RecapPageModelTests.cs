@@ -88,7 +88,32 @@ public sealed class RecapPageModelTests : RecapTestBase
         Assert.IsType<PageResult>(answer);
         Assert.Same(Told, page.Recap.Deck);
         Assert.Equal("PLAYERONE", page.Recap.Player.Name);
-        Assert.Same(LogIn, page.Recap.ChartOf(LogIn.Id));
+        Assert.Same(LogIn, page.Recap.ChartOn(MixEnum.Phoenix2, LogIn.Id));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-011")]
+    public async Task OnlyTheMixesWhoseChartsItNamesAreRead()
+    {
+        Toggles.Set(FeatureToggle.Recap2026, FeatureState.Live);
+        var onPhoenix = LogIn with { Mix = MixEnum.Phoenix, Level = 19 };
+        var inTheArcade = ChartOn(MixEnum.RiseArcade, "Slam", ChartType.Single, 18);
+        GivenARecap(Told with
+        {
+            Card = new CardSlide([new PlainProof.HardestPass(LogIn.Id, 990_000) { Mix = MixEnum.Phoenix }]),
+            Rise = new RiseSlide(69, 1, new ScoreOnRise(inTheArcade.Id, MixEnum.RiseArcade, 912_345))
+        });
+        foreach (var chart in new[] { onPhoenix, inTheArcade })
+            Mediator.Setup(m => m.Send(new GetChartsQuery(chart.Mix, null, null, null, false), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new[] { chart });
+
+        var (_, page) = await Open();
+
+        Assert.Equal(new[] { MixEnum.Phoenix2, MixEnum.Phoenix, MixEnum.RiseArcade },
+            Mediator.Invocations.Select(call => call.Arguments[0]).OfType<GetChartsQuery>().Select(asked => asked.Mix));
+        Assert.Same(LogIn, page.Recap.ChartOn(MixEnum.Phoenix2, LogIn.Id));
+        Assert.Same(onPhoenix, page.Recap.ChartOn(MixEnum.Phoenix, LogIn.Id));
+        Assert.Same(inTheArcade, page.Recap.ChartOn(MixEnum.RiseArcade, inTheArcade.Id));
     }
 
     [Fact]

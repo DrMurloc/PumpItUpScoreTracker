@@ -1,0 +1,7 @@
+@using ScoreTracker.SharedKernel.ValueTypes
+@using ScoreTracker.Web.Services
+<img class="ball" src="@ShareCardImages.DifficultyBubble(MixEnum.Phoenix2, ScoreTracker.SharedKernel.Enums.ChartType.CoOp, DifficultyLevel.From(For))" alt="@RecapWords.Typeset($"Co-op ×{For}")" loading="lazy" />
+
+@code {
+    [Parameter] [EditorRequired] public int For { get; set; }
+}
