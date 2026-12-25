@@ -284,6 +284,24 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
         await Expect(desktop.GetByText("Import Scores", new LocatorGetByTextOptions { Exact = true }).Locator("visible=true")).ToHaveCountAsync(1);
     }
 
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    [Trait("Verifies", "MENUIMP-010")]
+    public async Task TurningATabletKeepsWhatIsTypedAndItCanBeSent(Engine engine)
+    {
+        await OpenTheFormAsync(engine, 900);
+        await TypeTheLoginAsync(ImportStartOutcome.Started, $"turned-{engine}");
+
+        await Page.SetViewportSizeAsync(1200, 800);
+
+        var desktop = Page.Locator("[data-panel=panel] [data-panel=import]");
+        await Expect(desktop.GetByLabel("PIUGame.com Username")).ToHaveValueAsync(nameof(ImportStartOutcome.Started));
+        await Expect(desktop.GetByLabel("PIUGame.com Password")).ToHaveValueAsync($"turned-{engine}");
+        await desktop.Locator("[data-panel=import-go]").ClickAsync();
+        await ExpectSentAsync($"Started turned-{engine}");
+    }
+
     private async Task OpenTheFormAsync(Engine engine = Engine.Chrome, int width = Desktop, Func<IPage, Task>? before = null)
     {
         await OpenWithAsync(null, engine, width, before: before);
