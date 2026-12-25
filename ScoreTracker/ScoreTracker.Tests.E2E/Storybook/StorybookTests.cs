@@ -52,11 +52,15 @@ public sealed class StorybookTests(StorybookFixture storybook)
     public async Task OnAPhoneTheMenuWaitsBehindAButton()
     {
         var page = await storybook.OpenAsync("/Components/Button", 390);
+        var first = page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Using a component" });
         var back = page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Back to PIU Scores" });
+        await Expect(first).ToBeHiddenAsync();
         await Expect(back).ToBeHiddenAsync();
 
         await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Menu" }).ClickAsync();
 
+        await Expect(first).ToBeInViewportAsync();
+        await back.ScrollIntoViewIfNeededAsync();
         await Expect(back).ToBeInViewportAsync();
         await Expect(back).ToHaveAttributeAsync("href", "/");
     }

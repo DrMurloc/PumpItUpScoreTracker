@@ -1,4 +1,6 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
+using ScoreTracker.Storybook;
 using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook;
@@ -35,6 +37,23 @@ public sealed class LibraryTests(StorybookFixture storybook)
             await Expect(box).ToHaveCountAsync(0);
             await Expect(mark).ToHaveAttributeAsync("aria-expanded", "false");
         }
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AHelpMarkAtABigNumberOpensUnderTheNumberAndNotOverIt(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/HelpTip", engine: engine);
+        var asked = page.Locator(".pg-lead > figure:last-child >> visible=true");
+        var box = page.Locator(".piu-help:popover-open");
+
+        await asked.Locator(".piu-info").ClickAsync();
+        await Expect(box).ToContainTextAsync("The sum of your 50 best-rated charts.");
+        await page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
+
+        var number = (await asked.Locator(".n").BoundingBoxAsync())!;
+        Assert.InRange((await box.BoundingBoxAsync())!.Y - number.Y - number.Height, 0, 20);
     }
 
     [Theory]
@@ -227,5 +246,40 @@ public sealed class LibraryTests(StorybookFixture storybook)
         await Expect(button).ToHaveTextAsync("Record a score");
         await button.ClickAsync();
         Assert.Equal(1, await button.EvaluateAsync<int>("b => b.taps"));
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ASongNameThatIsCutShowsWholeUnderAMouseAndOneThatFitsSaysNothingMore(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/ChartName", engine: engine);
+        var names = page.Locator("#tight-places .piu-chartname >> visible=true");
+        var tip = page.Locator(".piu-tip:popover-open");
+        await names.First.ScrollIntoViewIfNeededAsync();
+        await page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
+
+        await names.First.HoverAsync();
+        await Expect(tip).ToBeVisibleAsync();
+        Assert.Equal(SampleCharts.LongestName.Song.Name.ToString(), (await tip.InnerTextAsync()).Replace("\u200b", ""));
+
+        await names.Nth(1).HoverAsync();
+        await Expect(tip).ToHaveCountAsync(0);
+        await Expect(names.Nth(1)).Not.ToHaveAttributeAsync("data-tip", new Regex(".", RegexOptions.None, TimeSpan.FromSeconds(1)));
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AChartOnAPageOfTheStorybookIsALinkThatStaysThere(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/ChartName", engine: engine);
+        var name = page.Locator("main .piu-chartname[href^='/Chart/'] >> visible=true").First;
+
+        await name.ClickAsync();
+        await page.EvaluateAsync("() => new Promise(requestAnimationFrame)");
+
+        Assert.EndsWith("/Components/ChartName", page.Url);
+        await Expect(name).ToBeVisibleAsync();
     }
 }
