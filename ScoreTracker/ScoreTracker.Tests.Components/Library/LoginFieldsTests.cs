@@ -118,14 +118,14 @@ public sealed class LoginFieldsTests : ComponentTestBase
     }
 
     [Theory]
-    [InlineData(false, "Used to sign in, never stored.")]
-    [InlineData(true, "A sealed copy stays on this device, and only an import opens it. Use a password you have nowhere else.")]
-    public void WithoutItsOwnTickTheLineFollowsWhatThePageRemembers(bool remembers, string line)
+    [InlineData(false, new[] { "Used to sign in, never stored." })]
+    [InlineData(true, new[] { "Used to sign in, never stored — unless you turn on Remember.", "A sealed copy stays on this device, and only an import opens it. Use a password you have nowhere else." })]
+    public void TheTickAndWhatItMeansAreOnlyThereWhereAPasswordCanBeRemembered(bool canRemember, string[] lines)
     {
-        var login = Draw(new PiuLogin("TWISTR", "", remembers), p => p.Add(l => l.CanRemember, false));
+        var login = Draw(new PiuLogin("TWISTR"), p => p.Add(l => l.CanRemember, canRemember));
 
-        Assert.Empty(login.FindAll(".piu-check"));
-        Assert.Equal([line], login.FindAll(".help").Select(help => help.TextContent));
+        Assert.Equal(canRemember ? 1 : 0, login.FindAll(".piu-check").Count);
+        Assert.Equal(lines, login.FindAll(".help").Select(help => help.TextContent));
     }
 
     private IRenderedComponent<LoginFields> Draw(PiuLogin login, Action<ComponentParameterCollectionBuilder<LoginFields>>? more = null) => RenderComponent<LoginFields>(p =>
