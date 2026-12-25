@@ -183,9 +183,8 @@ public sealed class RecapPeopleTests(E2EAppFixture fixture) : RecapBrowserTestBa
     [Trait("Verifies", "DECK-017")]
     public async Task ACommunityOfPeopleWithShortNamesIsWholeInItsPhoto(int width, int height)
     {
-        await Page.RouteAsync("https://e2e-files.invalid/**", picture => picture.AbortAsync());
-        var others = new List<string>();
-        for (var i = 0; i < 22; i++) others.Add($$"""{ "id": "{{await Fixture.Seed.SeedUserAsync($"P{i}")}}", "type": "Regular" }""");
+        var others = (await Fixture.Seed.SeedUsersAsync(Enumerable.Range(0, 22).Select(i => $"P{i}")))
+            .Select(id => $$"""{ "id": "{{id}}", "type": "Regular" }""");
 
         await OpenOn("crew", await AnotherRecap($$"""
             {
