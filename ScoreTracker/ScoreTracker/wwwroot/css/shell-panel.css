@@ -990,13 +990,14 @@ details details > .sh-choice:not(summary) {
 
 .sh-line {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: .75rem;
+    gap: .5rem .75rem;
     min-height: 2.5rem;
 }
 
 .sh-line > p {
-    flex: 1;
+    flex: 9999 1 8rem;
     min-width: 0;
     font-size: var(--type-dense);
     line-height: 1.35;
@@ -1041,8 +1042,8 @@ details details > .sh-choice:not(summary) {
     font-size: var(--type-body);
 }
 
-.sh-import .piu-btn[data-block] {
-    flex: 1;
+.sh-line > .piu-btn {
+    flex: 1 0 auto;
 }
 
 .sh-import .label:has(> .piu-icon) {
@@ -1059,7 +1060,7 @@ details details > .sh-choice:not(summary) {
 
 .sh-who {
     display: flex;
-    flex: 1;
+    flex: 9999 1 9rem;
     align-items: center;
     gap: .625rem;
     min-width: 0;

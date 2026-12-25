@@ -1,12 +1,17 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using AngleSharp.Dom;
 using Bunit;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using Moq;
 using ScoreTracker.Components;
 using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Web;
 using ScoreTracker.Web.Components;
 using Xunit;
 
@@ -216,6 +221,24 @@ public sealed class PanelImportLiveTests : ImportTestBase
         Assert.Equal("Import complete Imported 14 new scores | View your session", Drawn(live));
         Assert.Equal($"/Player/{Me}/Sessions", live.Find("a").GetAttribute("href"));
         Assert.Empty(Device.Invocations);
+    }
+
+    [Fact]
+    [Trait("Verifies", "MENUIMP-011")]
+    [Trait("Verifies", "MENUIMP-012")]
+    public async Task NewsFromElsewhereIsWrittenInTheReadersLanguage()
+    {
+        var words = new Mock<IStringLocalizer<App>>();
+        words.Setup(l => l[It.IsAny<string>()]).Returns((string key) => new LocalizedString(key, $"{key} ({CultureInfo.CurrentUICulture.Name})"));
+        Services.AddSingleton(words.Object);
+        CultureInfo.CurrentUICulture = new CultureInfo("ja-JP");
+        var live = Render();
+
+        CultureInfo.CurrentUICulture = new CultureInfo("en-US");
+        await HearAsync("Charts finished saving");
+
+        Assert.Equal("Import complete (ja-JP) No new scores found (ja-JP)", Drawn(live));
+        Assert.Equal("en-US", CultureInfo.CurrentUICulture.Name);
     }
 
     [Fact]
