@@ -199,7 +199,8 @@ ended MUST be treated as not signed in until it signs in again.
 
 ### Requirement: SIGNIN-011 Signing out
 Signing out MUST be a link to `/Logout`, which MUST sign the visitor out and return them to `/Login`. Signing out
-also forgets the language the browser remembered, as LANG-005 states. The avatar menu (see NAV-009) and the Account
+also forgets the language the browser remembered, as LANG-005 states, and the account's recent pages and folders in that
+browser (see RECENT-011). The avatar menu (see NAV-009) and the Account
 page's Logout button MUST link to it.
 
 #### Scenario: Logout from the avatar menu
