@@ -10,7 +10,7 @@ public sealed class LabPage : ComponentBase
 {
     private const string LikeTheSite = """
                                        <script src="_framework/blazor.web.js" autostart="false"></script>
-                                       <script>Blazor.start({ circuit: { reconnectionOptions: { maxRetries: 200, retryIntervalMilliseconds: 150 } } });</script>
+                                       <script>Blazor.start({ circuit: { reconnectionOptions: { maxRetries: Number(new URLSearchParams(location.search).get('tries') ?? 200), retryIntervalMilliseconds: 150 } } });</script>
                                        </body></html>
                                        """;
 
@@ -38,8 +38,11 @@ public sealed class LabPage : ComponentBase
             "Boards" => Draw.Part<Boards>(),
             "LiveFolders" => Draw.Live<Folders>(),
             "Times" => Draw.Part<Times>(),
+            "Answers" => Draw.Part<Answers>(),
+            "LiveAnswers" => Draw.Live<Answers>(),
             _ => Draw.Part<Rows>()
         }));
-        builder.AddMarkupContent(2, $"""<div id="components-reconnect-modal"></div>{string.Concat(LibraryFiles.Scripts.Select(file => $"<script src=\"{LibraryFiles.Folder}{file}\"></script>"))}{LikeTheSite}""");
+        builder.AddContent(2, What.EndsWith(nameof(Answers), StringComparison.Ordinal) ? Draw.Part<ReconnectCard>() : Draw.Html("""<div id="components-reconnect-modal"></div>"""));
+        builder.AddMarkupContent(3, $"""{string.Concat(LibraryFiles.Scripts.Select(file => $"<script src=\"{LibraryFiles.Folder}{file}\"></script>"))}{LikeTheSite}""");
     }
 }

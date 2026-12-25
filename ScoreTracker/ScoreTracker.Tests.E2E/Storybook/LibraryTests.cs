@@ -114,7 +114,7 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
         var page = await storybook.OpenAsync("/Components/CodeBlock", engine: engine);
         await Expect(page.Locator(".live[aria-busy]")).ToHaveCountAsync(0);
         var secrets = page.Locator("#examples .piu-code:has([aria-expanded])");
-        await Expect(secrets).ToHaveCountAsync(4);
+        await Expect(secrets).ToHaveCountAsync(5);
 
         foreach (var secret in await secrets.AllAsync())
         {

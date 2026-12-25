@@ -5,6 +5,8 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public abstract class LabTest(StorybookFixture storybook) : IClassFixture<StorybookFixture>, IAsyncLifetime
 {
+    protected const string MessagesStandAHundredTimesLonger = "const now = performance.now.bind(performance); performance.now = () => now() / 100;";
+
     private readonly List<string> _asked = [];
     private readonly List<string> _broken = [];
 
