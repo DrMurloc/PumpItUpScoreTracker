@@ -1,0 +1,14 @@
+@if (InTheReadersMix.Uses(Of))
+{
+    <EachMix><DynamicComponent Type="Of" /></EachMix>
+}
+else
+{
+    <DynamicComponent Type="Of" />
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public Type Of { get; set; } = null!;
+}

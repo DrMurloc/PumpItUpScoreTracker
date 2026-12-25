@@ -1,0 +1,18 @@
+<div class="pg-open">
+    <PlayMarks Items="_marks" />
+</div>
+
+@code {
+    private static readonly PlayMark[] _marks =
+    [
+        new(PlayMarkKind.Top50, "nº 8", "Dans votre top 50 PUMBILITY"),
+        new(PlayMarkKind.Gain, "+6,3", "Ajoutés à votre PUMBILITY"),
+        new(PlayMarkKind.Hardmode, "nº 3", "Dans vos cinquante Hardmode"),
+        new(PlayMarkKind.HardmodeGain, "+9,4", "Ajoutés à votre pool Hardmode"),
+        new(PlayMarkKind.Rates, "23,6", "Ce que vaut ce score, 1,4 au-dessus de votre niveau"),
+        new(PlayMarkKind.Official, "~nº 388", "Place estimée au classement officiel"),
+        new(PlayMarkKind.Tries, "2 essais", "Pour le réussir"),
+        new(PlayMarkKind.Elsewhere, "autre Mix", "Déjà réussi là-bas"),
+        new(PlayMarkKind.OverPhoenix, "+13 371", "Au-dessus de votre meilleur score Phoenix 1, pour la première fois")
+    ];
+}

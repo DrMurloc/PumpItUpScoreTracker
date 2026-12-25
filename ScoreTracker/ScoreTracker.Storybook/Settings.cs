@@ -151,6 +151,7 @@ public sealed class Settings
             bool on => on ? "true" : "false",
             string words => $"“{words}”",
             IEnumerable list when !list.Cast<object>().Any() => "empty",
+            ValueType value when value.GetType() is { IsPrimitive: false, IsEnum: false } type && value.Equals(Activator.CreateInstance(type)) => "default",
             var value => Convert.ToString(value, CultureInfo.InvariantCulture)!
         };
     }

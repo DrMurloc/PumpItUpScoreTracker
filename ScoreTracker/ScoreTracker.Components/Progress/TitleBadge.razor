@@ -1,0 +1,48 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+
+@if (Mix.HasTitles())
+{
+    if (Href != null)
+    {
+        <a @attributes="More" class="piu-titlebadge" href="@Href" data-size="@Size.Word()" translate="no">@Inside</a>
+    }
+    else
+    {
+        <span @attributes="More" class="piu-titlebadge" data-size="@Size.Word()" translate="no">@Inside</span>
+    }
+}
+
+@code {
+    private Gem? _gem;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The title as the game writes it: “DIAMOND LV.4”. It’s what a screen reader hears.")]
+    public string Name { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Which set of pictures. A mix without titles draws nothing.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [Says("22, 44 or 60 high.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("Prints the name beside the picture.")]
+    public bool ShowName { get; set; }
+
+    [Parameter]
+    [Says("Goes to its place on the titles page.")]
+    public string? Href { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected override void OnParametersSet() => _gem = Mix.UsesPhoenix2Pumbility() ? Gem.Of(Name) : null;
+
+    private RenderFragment Inside => @<text>@if (_gem is { } gem) {<img class="gem" src="@GamePictures.PumbilityLevel(gem.Index)" alt="@(ShowName ? "" : Name)" /><svg class="gem" data-instead viewBox="0 0 44 44" data-gem="@gem.Color" role="@(ShowName ? null : "img")" aria-label="@(ShowName ? null : Name)" aria-hidden="@(ShowName ? "true" : null)">@gem.Stone</svg>}@if (ShowName || _gem == null) {<span class="name">@Name</span>}</text>;
+}

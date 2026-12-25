@@ -1,0 +1,54 @@
+<style>
+.pg-sizes{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.875rem 1.5rem;align-items:center}
+.pg-sizes>span{font:600 var(--type-lead)/1.2 var(--font-display)}
+.pg-sizes>span>small{display:block;font:400 var(--type-note)/1.4 var(--font-body);color:var(--mix-ink-muted)}
+.pg-sizes>div{display:flex;align-items:center;gap:.625rem;min-width:0;font:600 var(--type-lead)/1.2 var(--font-display)}
+.pg-type{display:grid;gap:1rem;justify-items:center;font:600 var(--type-title)/1.2 var(--font-display);text-align:center}
+.pg-pair{display:flex;align-items:center;gap:.625rem;font:600 var(--type-lead)/1.2 var(--font-display)}
+.pg-round>.piu-monogram{border-radius:50%}
+@@container stage (max-width:16rem){.pg-sizes{grid-template-columns:minmax(0,1fr);gap:.375rem}.pg-sizes>span:not(:first-child){margin-top:.75rem}}
+</style>
+
+<Play />
+
+<Section Title="Communities">
+    <Example Of="typeof(Examples.Monogram.Communities)" Title="The color comes from the name, so it’s the same on every page and every day." Flush="true" />
+</Section>
+
+<Section Title="Tools">
+    <Example Of="typeof(Examples.Monogram.Tools)" Title="A tool with a picture, one without, and one whose picture didn’t load." Flush="true" />
+</Section>
+
+<Section Title="Four sizes">
+    <Example Of="typeof(Examples.Monogram.FourSizes)" />
+    <Example Of="typeof(Examples.Monogram.AtTheHead)" Title="At the head of its page." />
+</Section>
+
+<Section Title="Hard names">
+    <States Min="150">
+        <State Label="Bay Area Pump"><Monogram Name="Bay Area Pump" Size="ArtSize.Card" /></State>
+        <State Label="Busan Arrows" Note="Same letters, another color"><Monogram Name="Busan Arrows" Size="ArtSize.Card" /></State>
+        <State Label="서울 스텝스" Note="Korean: one letter is enough"><Monogram Name="서울 스텝스" Size="ArtSize.Card" /></State>
+        <State Label="#pumplisboa" Note="Starts after the sign"><Monogram Name="#pumplisboa" Size="ArtSize.Card" /></State>
+        <State Label="Élan" Note="One word: its first two"><Monogram Name="Élan" Size="ArtSize.Card" /></State>
+        <State Label="21 Club" Note="A number counts as a letter"><Monogram Name="21 Club" Size="ArtSize.Card" /></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Square, with the name beside it" Note="Round is for people."><div class="pg-pair"><Monogram Name="Seoul Steps" Size="ArtSize.Card" />Seoul Steps</div></Do>
+        <Dont Title="Never the letters alone" Note="Two communities can share both the letters and the color."><div class="pg-pair pg-round"><Monogram Name="Seoul Steps" Size="ArtSize.Card" /></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly Playground Playground = new(typeof(Monogram),
+        new("Name") { Label = "Name. Type your own", Start = "Bay Area Pump" }, new("Size", "row", "tile", "card", "page") { Start = "page" }, new("Own") { Label = "Has its own picture", Start = "false" })
+    {
+        Sets = turned => [("Picture", turned.Is("Own") ? new Named("@tool.Picture", SamplePictures.OfATool) : null)],
+        Around = (letters, turned) => @<div class="pg-type">@letters<span>@turned["Name"]</span></div>
+    };
+
+    internal static readonly RenderFragment Picture = @<div style="display:flex;justify-content:center;gap:14px"><Monogram Name="Bay Area Pump" Size="ArtSize.Page" /><Monogram Name="Seoul Steps" Size="ArtSize.Page" /><Monogram Name="Pump Berlin" Size="ArtSize.Page" /></div>;
+}

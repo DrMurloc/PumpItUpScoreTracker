@@ -1,0 +1,19 @@
+<div class="pg-lead">
+    <figure inert>
+        <div class="pg-scene" data-drawn>@Number</div>
+        <figcaption>Open</figcaption>
+    </figure>
+    <figure>
+        @Number
+        <figcaption>Press it</figcaption>
+    </figure>
+</div>
+
+@code {
+    private static readonly RenderFragment Number = @<div class="piu-hero" data-size="large" data-ink="gold">
+        <div class="say">
+            <div class="piu-eyebrow">PUMBILITY <HelpTip Text="HelpText.Pumbility" /></div>
+            <div class="figure"><span class="n piu-num">17,737<i>.55</i></span></div>
+        </div>
+    </div>;
+}

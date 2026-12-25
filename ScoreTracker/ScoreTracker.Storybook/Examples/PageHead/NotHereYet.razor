@@ -1,5 +1,7 @@
 <div class="pg-wait">
-    <PageHead Eyebrow="Community" Title="@_community?.Name" Note="@(_community?.Line ?? "")" />
+    <PageHead Eyebrow="Community" Title="@_community?.Name" Note="@(_community?.Line ?? "")">
+        <Lead><Monogram Name="@(_community?.Name ?? "")" Size="ArtSize.Page" /></Lead>
+    </PageHead>
     <div class="piu-row"><Button Size="Size.Small" Icon="IconName.Refresh" OnClick="Load">Load it</Button></div>
 </div>
 

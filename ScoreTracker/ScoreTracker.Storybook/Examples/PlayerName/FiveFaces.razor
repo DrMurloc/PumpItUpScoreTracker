@@ -1,0 +1,14 @@
+<p class="pg-line">
+    <span class="piu-faces">
+        @foreach (var player in _passed)
+        {
+            <PlayerFace Player="player" />
+        }
+        <b>+12</b>
+    </span>
+    <span>passed it this week</span>
+</p>
+
+@code {
+    private static readonly PlayerCard[] _passed = [SamplePlayers.Luzia, SamplePlayers.Brackets, SamplePlayers.Pepperjack, SamplePlayers.Maplebar, SamplePlayers.Halfdouble];
+}

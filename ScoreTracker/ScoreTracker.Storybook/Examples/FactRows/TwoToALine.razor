@@ -1,0 +1,16 @@
+@using ScoreTracker.Storybook.Examples.Time
+<Panel Title="Set Planner" Note="Plans a set night from the charts you still miss">
+    <FactRows PerLine="2" Items="_facts" />
+</Panel>
+
+@code {
+    private static readonly Fact[] _facts =
+    [
+        new("Made by", @<PlayerName Player="SamplePlayers.Kiri" />),
+        new("Players", "23"),
+        new("Source", "On GitHub") { Href = "#" },
+        new("Calls today", "1,310") { Help = "It counts from midnight, UTC." },
+        new("Added", "2 May"),
+        new("Last call", @<Time At="@Moments.In(-4)" />)
+    ];
+}

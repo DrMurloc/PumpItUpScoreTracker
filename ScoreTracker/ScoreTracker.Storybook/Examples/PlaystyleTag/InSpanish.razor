@@ -1,0 +1,19 @@
+<div class="pg-tags">
+    @foreach (var (word, _, color) in _words)
+    {
+        <span class="piu-tag piu-playstyle" style="--tag:var(--ptype-@color)"><span class="long">@word</span></span>
+    }
+</div>
+<div class="pg-tags" style="margin-top:.75rem">
+    @foreach (var (word, letters, color) in _words)
+    {
+        <span class="piu-tag piu-playstyle" data-short style="--tag:var(--ptype-@color)"><span class="long">@word</span><span class="short" aria-hidden="true">@letters</span></span>
+    }
+</div>
+
+@code {
+    private static readonly (string Word, string Letters, int Color)[] _words =
+    [
+        ("Cazador/a de passes", "CP", 1), ("Pulidor/a de passes", "PP", 2), ("Jugador/a equilibrado/a", "JE", 3), ("Competitivo", "CO", 4), ("Perfeccionista", "PF", 5)
+    ];
+}

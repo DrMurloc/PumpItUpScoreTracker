@@ -1,0 +1,67 @@
+<style>
+.pg-sizes{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.125rem 1.5rem;align-items:center}
+.pg-sizes>span:nth-child(odd){font:600 var(--type-lead)/1.2 var(--font-display)}
+.pg-sizes>span:nth-child(odd)>small{display:block;font:400 var(--type-note)/1.4 var(--font-body);color:var(--mix-ink-muted)}
+.pg-140{width:8.75rem;display:grid}
+.pg-line{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .625rem;font-size:var(--type-body);line-height:1.4}
+.pg-line>:is(.piu-icon,small){color:var(--mix-ink-muted)}
+.pg-line>.piu-icon{width:1.125rem;height:1.125rem;margin-right:-.25rem}
+.pg-names{list-style:none;margin:0;padding:0}
+.pg-names>li{display:flex;align-items:center;min-height:2.875rem;padding:.25rem 1rem}
+.pg-names>li+li{box-shadow:inset 0 1px 0 var(--line)}
+@@container stage (max-width:26rem){.pg-sizes{grid-template-columns:minmax(0,1fr);row-gap:.375rem}.pg-sizes>span:nth-child(odd):not(:first-child){margin-top:.875rem}}
+</style>
+
+<Play />
+
+<Section Title="Whose name it is">
+    <p>“You” is a word, used for nobody else. The others are signs, and the key says what they mean.</p>
+    <Example Of="typeof(Examples.PlayerName.WhoseItIs)" Flush="true" />
+</Section>
+
+<Section Title="Four sizes">
+    <Example Of="typeof(Examples.PlayerName.FourSizes)" />
+    <Example Of="typeof(Examples.PlayerName.LongName)" Title="On their own page a long name gets smaller letters. It’s never cut." Phone="true" NoCode="true" />
+</Section>
+
+<Section Title="A line under it">
+    <Example Of="typeof(Examples.PlayerName.WithALine)" Title="Two players called Haneul. The tag from piugame.com tells them apart." Flush="true" />
+</Section>
+
+<Section Title="Faces alone">
+    <p>PlayerFace is the picture without the name. The name is still read aloud.</p>
+    <Example Of="typeof(Examples.PlayerName.FiveFaces)" Title="Five faces and how many more." />
+</Section>
+
+<Section Title="Every state">
+    <States Min="170">
+        <State Label="At rest"><PlayerName Player="SamplePlayers.Neonpad" /></State>
+        <State Label="Under a mouse"><PlayerName Player="SamplePlayers.Neonpad" data-force="hover" /></State>
+        <State Label="Reached by keyboard"><PlayerName Player="SamplePlayers.Neonpad" data-force="focus" /></State>
+        <State Label="Keeps their page private" Note="Plain text. Nothing says why."><PlayerName Player="SamplePlayers.Kaiju7" /></State>
+        <State Label="No picture"><PlayerName Player="SamplePlayers.Padawan" /></State>
+        <State Label="Account deleted"><PlayerName Player="SamplePlayers.WhoLeft" /></State>
+        <State Label="No room" Note="140 wide"><span class="pg-140"><PlayerName Player="SamplePlayers.LongestName" /></span></State>
+        <State Label="Has an account here" Note="Only on the official boards."><PlayerName Player="SamplePlayers.Mateo" Checked="true" /></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Private is just a name" Note="Not a link, and that’s all."><PlayerName Player="SamplePlayers.Kaiju7" /></Do>
+        <Dont Title="No lock on it" Note="It turns a setting into something to ask about."><span class="pg-line"><PlayerName Player="SamplePlayers.Kaiju7" /><Icon Name="IconName.Private" /><small>Private profile</small></span></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly PlayerCard[] Sample = [SamplePlayers.Zeromiss, SamplePlayers.Twistr, SamplePlayers.Rocio, SamplePlayers.Padawan, SamplePlayers.LongestName];
+
+    internal static readonly Playground Playground = new(typeof(PlayerName),
+        new("Who", [.. Sample.Select(player => player.Name)]) { Label = "Player", Start = "TWISTR" }, new("Mark", "none", "you", "rival", "community", "both") { Start = "rival" },
+        new("Size", "row", "tile", "card", "page") { Start = "card" }, new("Note") { Start = "Pass Pusher" }, new("Face") { Start = "true" }, new("Flag") { Start = "true" }, new("Checked"), new("Plain"))
+    {
+        Sets = turned => [("Player", new Named("player", Sample.First(player => player.Name == turned["Who"])))]
+    };
+
+    internal static readonly RenderFragment Picture = @<div style="display:grid;gap:14px;justify-items:start"><PlayerName Player="SamplePlayers.Zeromiss" Size="ArtSize.Card" Plain="true" /><PlayerName Player="SamplePlayers.Twistr" Size="ArtSize.Card" Mark="PlayerMark.Rival" Plain="true" /><PlayerName Player="SamplePlayers.Nightjar" Size="ArtSize.Card" Mark="PlayerMark.You" Plain="true" /></div>;
+}

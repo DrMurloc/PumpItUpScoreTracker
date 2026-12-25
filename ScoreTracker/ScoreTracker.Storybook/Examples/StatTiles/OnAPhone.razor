@@ -2,8 +2,12 @@
     <StatTiles Size="Size.Large" Joined="true" Label="La soirée" Items="@([
         new("Charts", "36") { Note = "1:14:22 de chansons", Standing = new(1, 11) { Words = "Le plus du tableau" } },
         new("Difficulté moyenne", "22,32") { Note = "21,8 par dossier", Standing = new(4, 11) { Words = "#4 sur 11" } },
-        new("Grade moyen", "S") { Note = "972 387", Standing = new(6, 11) { Words = "#6 sur 11" } },
+        new("Grade moyen", "S") { Picture = _s, Note = "972 387", Standing = new(6, 11) { Words = "#6 sur 11" } },
         new("Temps mort", "30:38") { Note = "Hors d’un chart", Standing = new(3, 11) { Words = "#3 sur 11" } }])" />
     <StatTiles Joined="true" Label="La soirée" Items="@([
-        new("Points", "42 587"), new("Charts", "36"), new("Difficulté moyenne", "22,32"), new("Grade moyen", "S"), new("Temps mort", "30:38")])" />
+        new("Points", "42 587"), new("Charts", "36"), new("Difficulté moyenne", "22,32"), new("Grade moyen", "S") { Picture = _s }, new("Temps mort", "30:38")])" />
 </div>
+
+@code {
+    private static readonly RenderFragment _s = @<GameArt Art="ArtKind.Grade" Name="S" Mix="MixEnum.Phoenix2" />;
+}

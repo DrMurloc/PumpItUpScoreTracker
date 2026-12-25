@@ -1,0 +1,10 @@
+@foreach (var mix in Palettes.ThemedMixes)
+{
+    <div class="in-mix" data-of="@Palettes.SlugFor(mix)"><CascadingValue Value="mix" IsFixed="true">@ChildContent(mix)</CascadingValue></div>
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public RenderFragment<MixEnum> ChildContent { get; set; } = null!;
+}

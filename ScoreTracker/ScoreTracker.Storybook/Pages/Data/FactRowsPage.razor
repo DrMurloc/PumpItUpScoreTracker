@@ -7,7 +7,9 @@
 <Example Of="typeof(Examples.FactRows.TwoAccounts)" Title="Two accounts before they become one. Same facts, same order, so the difference shows." />
 
 <Section Title="What a value can be">
+    <Example Of="typeof(Examples.FactRows.WhatAValueCanBe)" Title="Words, a picture, a change, a link. Your mix is first." />
     <Example Of="typeof(Examples.FactRows.RestOfAChart)" Title="The rest of what’s known about that chart." />
+    <Example Of="typeof(Examples.FactRows.TwoToALine)" Title="Short ones are two to a line where there’s room." />
 </Section>
 
 <Section Title="To copy">
@@ -40,5 +42,12 @@
 @code {
     private static RenderFragment Few(params Fact[] facts) => @<div class="pg-few"><FactRows Items="facts" /></div>;
 
-    internal static readonly RenderFragment Picture = @<div style="width:300px"><Panel><FactRows Items="@([new("Song by", "Doin"), new("Length", "2:01"), new("Debut", "Phoenix, 4 Jul 2023")])" /></Panel></div>;
+    private static readonly Fact[] IoliteSky =
+    [
+        new("Phoenix", @<DifficultyBubble Type="ChartType.Double" Level="20" Mix="MixEnum.Phoenix" />),
+        new("Phoenix 2", @<text><DifficultyBubble Type="ChartType.Double" Level="21" Mix="MixEnum.Phoenix2" /><Change By="1" Of="ChangeKind.Difficulty" /></text>),
+        new("Song by", "Doin")
+    ];
+
+    internal static readonly RenderFragment Picture = @<div style="width:300px"><Panel><FactRows Items="IoliteSky" /></Panel></div>;
 }

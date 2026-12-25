@@ -1,10 +1,14 @@
 using ScoreTracker.Components;
 using ScoreTracker.Storybook.Pages.Buttons;
+using ScoreTracker.Storybook.Pages.Charts;
 using ScoreTracker.Storybook.Pages.Data;
 using ScoreTracker.Storybook.Pages.Feedback;
 using ScoreTracker.Storybook.Pages.GettingStarted;
 using ScoreTracker.Storybook.Pages.Layout;
 using ScoreTracker.Storybook.Pages.Overlays;
+using ScoreTracker.Storybook.Pages.Players;
+using ScoreTracker.Storybook.Pages.Progress;
+using ScoreTracker.Storybook.Pages.Scores;
 using ScoreTracker.Storybook.Pages.Text;
 
 namespace ScoreTracker.Storybook;
@@ -224,6 +228,130 @@ public static class Stories
             WorksWith = WorksWith.TheScript,
             Picture = CodeBlockPage.Picture,
             PictureWidth = 440
+        },
+        new("Score", "Score", typeof(ScorePage), GameComponents, "Scores")
+        {
+            Lede = "What someone got on a chart: the grade, the plate and the number.",
+            OtherWords = "grade plate result judgement perfect great good bad miss combo score breakdown letter",
+            Components = [typeof(Score), typeof(Judgements)],
+            Records = [typeof(ScoreEntry), typeof(StageEnd)],
+            Playground = ScorePage.Playground,
+            Picture = ScorePage.Picture,
+            PictureWidth = 260
+        },
+        new("PlayMarks", "Play marks", typeof(PlayMarksPage), GameComponents, "Scores")
+        {
+            Lede = "Small marks on a play: your top 50, a first in a folder, a place on the board.",
+            OtherWords = "badge emoji crown skull highlight top 50 hardmode debut attempts what a play earned",
+            Components = [typeof(PlayMarks)],
+            Records = [typeof(PlayMark)],
+            WorksWith = WorksWith.TheScript,
+            Picture = PlayMarksPage.Picture,
+            PictureWidth = 190
+        },
+        new("GameArt", "Game art", typeof(GameArtPage), GameComponents, "Scores")
+        {
+            Lede = "The game’s own pictures: grades, plates, commands, flags and mix logos.",
+            OtherWords = "image picture letter grade icon plate sprite logo flag badge art img",
+            Components = [typeof(GameArt)],
+            Picture = GameArtPage.Picture,
+            PictureWidth = 260
+        },
+        new("Change", "Change", typeof(ChangePage), GameComponents, "Scores")
+        {
+            Lede = "How much something went up or down, or what it was and what it is now.",
+            OtherWords = "delta difference trend arrow up down gain pumbility points value worth new harder easier rerated was now before after",
+            Components = [typeof(Change)],
+            Picture = ChangePage.Picture,
+            PictureWidth = 240
+        },
+        new("ValueTag", "Value tag", typeof(ValueTagPage), GameComponents, "Scores")
+        {
+            Lede = "The small box that says what a score is worth.",
+            OtherWords = "pumbility chip value points worth gain box badge",
+            Components = [typeof(ValueTag)],
+            Picture = ValueTagPage.Picture,
+            PictureWidth = 260
+        },
+        new("DifficultyBubble", "Difficulty bubble", typeof(DifficultyBubblePage), GameComponents, "Charts")
+        {
+            Lede = "The round picture that says how hard a chart is and whether it is Singles or Doubles.",
+            OtherWords = "level difficulty single double coop ball bubble folder",
+            Components = [typeof(DifficultyBubble)],
+            Playground = DifficultyBubblePage.Playground,
+            Picture = DifficultyBubblePage.Picture
+        },
+        new("Jacket", "Jacket", typeof(JacketPage), GameComponents, "Charts")
+        {
+            Lede = "A song’s picture.",
+            OtherWords = "song image cover art banner thumbnail picture video youtube",
+            Components = [typeof(Jacket)],
+            Playground = JacketPage.Playground,
+            Picture = JacketPage.Picture
+        },
+        new("ChartName", "Chart name", typeof(ChartNamePage), GameComponents, "Charts")
+        {
+            Lede = "A chart in one line: bubble, picture and song name, and it opens the chart.",
+            OtherWords = "song title link chart label inline cell name",
+            Components = [typeof(ChartName)],
+            Playground = ChartNamePage.Playground,
+            Picture = ChartNamePage.Picture
+        },
+        new("SkillTag", "Skill tag", typeof(SkillTagPage), GameComponents, "Charts")
+        {
+            Lede = "A small label for what a chart asks of you: twists, brackets, stamina.",
+            OtherWords = "badge skill twist bracket stamina run tech chip category badge of a chart",
+            Components = [typeof(SkillTag)],
+            Records = [typeof(SkillPart)],
+            Picture = SkillTagPage.Picture
+        },
+        new("PlayerName", "Player name", typeof(PlayerNamePage), GameComponents, "Players")
+        {
+            Lede = "A player: their picture, their flag and their name, and it goes to their page.",
+            OtherWords = "user avatar name flag country rival community label person face profile link",
+            Components = [typeof(PlayerName), typeof(PlayerFace)],
+            Records = [typeof(PlayerCard)],
+            Playground = PlayerNamePage.Playground,
+            Picture = PlayerNamePage.Picture
+        },
+        new("Monogram", "Monogram", typeof(MonogramPage), GameComponents, "Players")
+        {
+            Lede = "The square with letters that stands for a community or a tool.",
+            OtherWords = "community tool avatar letters initials square logo",
+            Components = [typeof(Monogram)],
+            Playground = MonogramPage.Playground,
+            Picture = MonogramPage.Picture
+        },
+        new("PlaystyleTag", "Playstyle tag", typeof(PlaystyleTagPage), GameComponents, "Players")
+        {
+            Lede = "A short label for how someone plays, such as Pass Pusher.",
+            OtherWords = "pass pusher refiner balanced competitive perfectionist archetype type playstyle",
+            Components = [typeof(PlaystyleTag)],
+            Playground = PlaystyleTagPage.Playground,
+            Picture = PlaystyleTagPage.Picture
+        },
+        new("ProgressBar", "Progress bar", typeof(ProgressBarPage), GameComponents, "Progress")
+        {
+            Lede = "How far something is on its way to a goal.",
+            OtherWords = "progress meter bar linear goal percentage budget level",
+            Components = [typeof(ProgressBar)],
+            Records = [typeof(BarMark)],
+            Playground = ProgressBarPage.Playground,
+            Picture = ProgressBarPage.Picture
+        },
+        new("FolderBar", "Folder bar", typeof(FolderBarPage), GameComponents, "Progress")
+        {
+            Lede = "One folder as a strip of color: how many charts you have at each grade.",
+            OtherWords = "spectrum lamp folder progress grades distribution strip clear",
+            Components = [typeof(FolderBar)],
+            Picture = FolderBarPage.Picture
+        },
+        new("TitleBadge", "Title badge", typeof(TitleBadgePage), GameComponents, "Progress")
+        {
+            Lede = "The picture of a title or a PUMBILITY level.",
+            OtherWords = "pumbility level title picture emblem expert",
+            Components = [typeof(TitleBadge)],
+            Picture = TitleBadgePage.Picture
         }
     ];
 

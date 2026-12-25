@@ -1,0 +1,6 @@
+<ul class="pg-wall">
+    @foreach (var grade in PhoenixLetterGradeHelperMethods.LadderFor(MixEnum.Phoenix2).Reverse())
+    {
+        <li><GameArt Art="ArtKind.Grade" Name="@grade.GetName()" Mix="MixEnum.Phoenix2" Size="Size.Large" /><small>@grade.GetMinimumScoreFor(MixEnum.Phoenix2)</small></li>
+    }
+</ul>

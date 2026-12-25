@@ -127,6 +127,8 @@ html[data-double]{font-size:200%}
 .ex-stage>.live{display:inherit;flex-wrap:inherit;gap:inherit;place-items:inherit}
 .ex-grid>.live{grid-column:1/-1;grid-template-columns:inherit}
 .live[aria-busy]>*{visibility:hidden}
+.in-mix{display:none}
+:is([data-mix=phoenix2] [data-of=phoenix2],[data-mix=phoenix] [data-of=phoenix],[data-mix=xx] [data-of=xx],[data-mix=rise] [data-of=rise],[data-mix=rise-arcade] [data-of=rise-arcade]).in-mix{display:contents}
 .ex-bar{display:flex;gap:4px;margin-top:6px;justify-content:flex-end}
 .ex-bar button{border:0;background:none;color:var(--mix-ink-muted);font:600 14.5px/1 var(--font-display);letter-spacing:.03em;padding:8px 10px;border-radius:6px;cursor:pointer}
 .ex-bar button:hover{color:var(--mix-ink);background:var(--fill-1)}

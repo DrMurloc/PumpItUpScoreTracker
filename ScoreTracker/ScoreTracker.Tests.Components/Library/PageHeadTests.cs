@@ -48,11 +48,12 @@ public sealed class PageHeadTests : ComponentTestBase
     [InlineData("")]
     public void ANameAndANoteThatAreStillComingKeepTheirPlace(string? title)
     {
-        var head = RenderComponent<PageHead>(p => p.Add(h => h.Title, title).Add(h => h.Note, ""));
+        var head = RenderComponent<PageHead>(p => p.Add(h => h.Title, title).Add(h => h.Note, "").Add(h => h.Lead, "<i>A face</i>"));
 
         Assert.Equal(("true", "Loading"), (head.Find("h1").GetAttribute("aria-busy"), head.Find("h1").TextContent));
         Assert.Equal("true", head.Find("p.piu-lede").GetAttribute("aria-busy"));
-        Assert.Equal(2, head.FindAll(".piu-skel").Count);
+        Assert.Equal(3, head.FindAll(".piu-skel").Count);
+        Assert.Equal("piu-skel", Assert.Single(head.Find(".lead").Children).ClassName);
         Assert.Empty(RenderComponent<PageHead>(p => p.Add(h => h.Title, "Charts")).FindAll(".piu-lede"));
     }
 

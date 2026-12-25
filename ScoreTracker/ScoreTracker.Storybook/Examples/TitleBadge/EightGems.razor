@@ -1,0 +1,10 @@
+<div class="pg-gems">
+    @foreach (var name in _gems)
+    {
+        <div><TitleBadge Name="@name" Mix="MixEnum.Phoenix2" /><span>@name</span></div>
+    }
+</div>
+
+@code {
+    private static readonly string[] _gems = ["BRONZE LV.1", "SILVER LV.2", "GOLD LV.3", "PLATINUM LV.5", "DIAMOND LV.4", "RED BERYL LV.1", "ALEXANDRITE LV.5", "ABYSS ABSOLUTE"];
+}

@@ -1,6 +1,8 @@
 using Bunit;
 using Microsoft.Extensions.Localization;
 using ScoreTracker.Components;
+using ScoreTracker.Components.Theming;
+using ScoreTracker.SharedKernel.Enums;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components.Library;
@@ -48,6 +50,36 @@ public sealed class HelpTipTests : ComponentTestBase
         Assert.Equal(("/PumbilityCalculator", "How it works"), (tip.Find("a").GetAttribute("href"), tip.Find("a").TextContent));
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, "sum", "steps", "five", "marks")]
+    [InlineData(MixEnum.Phoenix, "sum", "steps", "five", "marks")]
+    [InlineData(MixEnum.Rise, "sum", "steps", "five", "marks")]
+    [InlineData(MixEnum.RiseArcade, "sum", "steps", "five", "marks")]
+    [InlineData(MixEnum.XX, null, null, null, null)]
+    public void TheSitesOwnBringTheirPictureWhereTheMixHasWhatItShows(MixEnum mix, string? pumbility, string? level, string? projected, string? plates)
+    {
+        HelpText[] all = [HelpText.Pumbility, HelpText.CompetitiveLevel, HelpText.ProjectedScore, HelpText.Plates];
+
+        Assert.Equal([pumbility, level, projected, plates], all.Select(text => In(mix, text).FindAll(".art > span").SingleOrDefault()?.ClassName));
+        Assert.Equal(mix.AwardsOf().Select(plate => plate.GetName(mix)).Order(), In(mix, HelpText.Plates).FindAll(".marks > img").Select(picture => picture.GetAttribute("alt")).Order());
+        Assert.Empty(In(mix, HelpText.Peers).FindAll(".art"));
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Rise)]
+    [InlineData(MixEnum.RiseArcade)]
+    public void WhatOneChartIsWorthIsCountedAsTheMixDoes(MixEnum mix)
+    {
+        var sum = In(mix, HelpText.Pumbility).Find(".sum");
+        var numbers = sum.QuerySelectorAll("b").Where(number => !number.Matches("[data-instead] *")).Select(number => double.Parse(number.TextContent.Trim('(', ')'))).ToArray();
+        var (worth, each) = (numbers[^1], numbers[1..^1].Sum());
+
+        Assert.InRange(numbers[0] * each, worth - .6 * each, worth + .6 * each);
+        Assert.EndsWith(GamePictures.Letter(PhoenixLetterGrade.SS, false, mix), sum.QuerySelectorAll("img")[1].GetAttribute("src"));
+    }
+
     [Fact]
     public void ATitleAPictureAndALinkStandInOneBox()
     {
@@ -59,4 +91,6 @@ public sealed class HelpTipTests : ComponentTestBase
         Assert.Single(tip.FindAll(".art > img"));
         Assert.Equal("/Pumbility", tip.Find("a").GetAttribute("href"));
     }
+
+    private IRenderedComponent<HelpTip> In(MixEnum mix, HelpText text) => RenderComponent<HelpTip>(p => p.AddCascadingValue(mix).Add(t => t.Text, text));
 }

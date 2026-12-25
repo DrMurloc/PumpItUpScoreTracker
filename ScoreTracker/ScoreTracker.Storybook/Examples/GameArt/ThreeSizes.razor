@@ -1,0 +1,10 @@
+<div class="pg-size">
+    @foreach (var (size, words) in _sizes)
+    {
+        <div><span><GameArt Art="ArtKind.Grade" Name="SSS+" Mix="MixEnum.Phoenix2" Size="size" /><GameArt Art="ArtKind.Plate" Name="Perfect Game" Mix="MixEnum.Phoenix2" Size="size" /></span><small>@words</small></div>
+    }
+</div>
+
+@code {
+    private static readonly (Size Size, string Words)[] _sizes = [(Size.Small, "Small, 18 high"), (Size.Medium, "Medium, 28 high"), (Size.Large, "Large, 44 high")];
+}

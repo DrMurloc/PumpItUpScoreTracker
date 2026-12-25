@@ -29,6 +29,10 @@
 .pg-five{display:grid;justify-items:end;gap:.375rem;margin:0 auto;padding:0;list-style:none;width:max-content;font:700 var(--type-title)/1 var(--font-display)}
 .pg-five[data-loose]{font-variant-numeric:normal}
 .pg-five:not([data-loose]){font-variant-numeric:tabular-nums}
+.pg-over{position:relative;width:min(14rem,100cqw);margin-bottom:1.85rem}
+.pg-over>b{position:absolute;inset:auto .75rem .625rem;font:600 var(--type-lead)/1.2 var(--font-display);color:var(--mix-ink)}
+.pg-under{display:grid;gap:.5rem;width:min(14rem,100cqw)}
+.pg-under>b{font:600 var(--type-lead)/1.2 var(--font-display)}
 </style>
 
 <Example Of="typeof(Examples.Text.TenSizes)" />
@@ -67,10 +71,14 @@
     <Duo>
         <Do Title="Give every digit one width" Note="The eye can run down the thousands."><ul class="pg-five"><li>1,000,000</li><li>991,013</li><li>986,540</li><li>981,771</li><li>961,390</li></ul></Do>
         <Dont Title="Not as they come" Note="A 1 is half as wide as a 0, so nothing lines up."><ul class="pg-five" data-loose><li>1,000,000</li><li>991,013</li><li>986,540</li><li>981,771</li><li>961,390</li></ul></Dont>
+        <Do Title="Write under a picture" Note="It reads the same on every song."><div class="pg-under"><Jacket Song="Acquire" Size="ArtSize.Page" /><b translate="no">Acquire</b></div></Do>
+        <Dont Title="Not across it" Note="On light art the words are gone."><div class="pg-over"><Jacket Song="Acquire" Size="ArtSize.Page" /><b translate="no">Acquire</b></div></Dont>
     </Duo>
 </Section>
 
 @code {
+    private static readonly Song Acquire = SampleSongs.Named("Acquire");
+
     internal static readonly IReadOnlyList<Settings> Classes =
     [
         new Settings("piu-text", null, "A class on the tag that fits: `p`, `h2`, `span`, `td`. There is no Text component. Headings have their own parts, so a page rarely sets a size.",

@@ -1,0 +1,12 @@
+<div class="pg-two">
+    <figure><div class="pg-cell" style="width:11.25rem"><ChartName Chart="SampleCharts.LongestName" Mix="Mix" /></div><figcaption><b>The longest name, in 180 px</b>The picture leaves. A mouse or Tab shows all of it.</figcaption></figure>
+    <figure><div class="pg-cell"><ChartName Chart="SampleCharts.EightSix" Mix="Mix" /></div><figcaption><b>A name of numbers</b>The picture says it’s a song.</figcaption></figure>
+    <figure><div class="pg-cell"><ChartName Chart="SampleCharts.WithoutAPicture" Mix="Mix" /></div><figcaption><b>No picture</b>The song’s first letter.</figcaption></figure>
+    <figure><div class="pg-cell" lang="ko"><ChartName Chart="_inKorean" Mix="Mix" /></div><figcaption><b>In Korean</b>The song’s own name there.</figcaption></figure>
+    <figure><div class="pg-cell"><ChartName Chart="SampleCharts.Stager" Mix="MixEnum.Phoenix" Note="In Phoenix" /></div><figcaption><b>From another mix</b>The note says where.</figcaption></figure>
+    <figure><div class="pg-cell"><ChartName Chart="SampleCharts.NineteenFifty" Mix="Mix" Size="Size.Small" ShowPicture="false" /></div><figcaption><b>Small, no picture</b>The bubble keeps 1950 from being a year.</figcaption></figure>
+</div>
+
+@code {
+    private static readonly Chart _inKorean = SampleCharts.BeethovenInfluenza with { Song = SampleCharts.BeethovenInfluenza.Song with { Name = "베토벤 인플루엔자" } };
+}

@@ -1,0 +1,25 @@
+<Panel Title="Songs" Flush="true">
+    <ul class="piu-list">
+        @foreach (var charts in _songs)
+        {
+            <ListRow Title="@charts[0].Song.Name" Note="@charts[0].Song.Artist">
+                <Lead><Jacket Song="charts[0].Song" Size="ArtSize.Row" /></Lead>
+                <Under>
+                    <div class="piu-row" data-gap="6">
+                        @foreach (var chart in charts)
+                        {
+                            <DifficultyBubble Chart="chart" Mix="Mix" Href="@($"/Chart/{chart.Id}")" />
+                        }
+                    </div>
+                </Under>
+            </ListRow>
+        }
+    </ul>
+</Panel>
+
+@code {
+    private static readonly Chart[][] _songs =
+    [
+        [SampleCharts.EightSixFullSong, SampleCharts.EightSixFullSongDouble], [SampleCharts.AltaleSingle, SampleCharts.Altale], [SampleCharts.ParadoxxLower, SampleCharts.Paradoxx]
+    ];
+}

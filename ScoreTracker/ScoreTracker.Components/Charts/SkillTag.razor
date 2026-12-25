@@ -1,0 +1,51 @@
+@namespace ScoreTracker.Components
+@attribute [Says("The words come from the site’s own list, so they’re in the reader’s language. How a player plays is a `PlaystyleTag`.")]
+@inject IStringLocalizer L
+
+@if (Href != null)
+{
+    <a @attributes="More" class="piu-skill" href="@Href" data-core="@Core.When()" data-plain="@((Category == SkillKind.None).When())" style="@ColorOf(Category)">@Inside</a>
+}
+else
+{
+    <span @attributes="More" class="piu-skill" data-core="@Core.When()" data-plain="@((Category == SkillKind.None).When())" style="@ColorOf(Category)">@Inside</span>
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("The badge: `Brackets`, `Twists`, `Very Fast`.")]
+    public string Name { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Its color: `Brackets`, `Twists`, `StaminaAndRuns`, `Tech` or `DoublesTech`. `None` for a speed, a Difficulty Spike and the hardest part.")]
+    public SkillKind Category { get; set; }
+
+    [Parameter]
+    [Says("What the hardest part is made of, after its name, each in the color of its own kind.")]
+    public IReadOnlyList<SkillPart> Parts { get; set; } = [];
+
+    [Parameter]
+    [Says("How much of the chart it is, or how long: `38%`, `27s`.")]
+    public string? Amount { get; set; }
+
+    [Parameter]
+    [Says("One of the badges the chart is known for. Filled and heavier. They come first.")]
+    public bool Core { get; set; }
+
+    [Parameter]
+    [Says("Few charts of its folder have it. A ✦ is before its name.")]
+    public bool Rare { get; set; }
+
+    [Parameter]
+    [Says("To the charts that have it too. Without it, it’s only a word.")]
+    public string? Href { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private static string? ColorOf(SkillKind kind) => kind == SkillKind.None ? null : $"--kind:var(--badgecat-{kind.ToString().ToLowerInvariant()})";
+
+    private RenderFragment Inside => @<text>@if (Rare) {<i aria-hidden="true">✦</i><span class="piu-hide">@L["Rare:"]</span>@(" ")}@Name@foreach (var (part, at) in Parts.Select((part, at) => (part, at))) {@(" ")<span style="@ColorOf(part.Category)">@part.Name@(at < Parts.Count - 1 ? "," : "")</span>}@if (Amount != null) {@(" ")<b>@Amount</b>}</text>;
+}

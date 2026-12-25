@@ -32,6 +32,7 @@ public sealed class LabPage : ComponentBase
             "Live" => Draw.Live<Shelf>(),
             "Lines" => Draw.Part<Lines>(),
             "LiveLines" => Draw.Live<Lines>(),
+            "LiveMarks" => Draw.Live<Marks>(),
             "Times" => Draw.Part<Times>(),
             _ => Draw.Part<Rows>()
         }));

@@ -1,0 +1,41 @@
+<style>
+.pg-folders{display:grid;gap:1rem;width:100%}
+.pg-last{display:grid;gap:1rem;width:100%}
+.pg-in{padding-inline:.625rem;width:100%}
+.pg-widget{display:grid;gap:1rem;width:280px;max-width:100%}
+</style>
+
+<Example Of="typeof(Examples.FolderBar.SevenFolders)" Title="Seven folders. Best grade on the left, not passed yet on the right, and S20 has its lamp." />
+
+<Section Title="Light a lamp">
+    <Example Of="typeof(Examples.FolderBar.LightALamp)" Title="One chart is missing. Record it, and the whole strip lights in the color of its lowest grade." Live="true" />
+</Section>
+
+<Section Title="With its numbers">
+    <Example Of="typeof(Examples.FolderBar.WithItsNumbers)" Title="How much of it you’ve passed, and the grade you hold across that much. The marks are at 20, 40, 60 and 80%." />
+    <Example Of="typeof(Examples.FolderBar.TheLargest)" Title="The largest says how many, for a page about one folder." />
+    <Example Of="typeof(Examples.FolderBar.ByPlate)" Title="The same folder by plate." />
+</Section>
+
+<Section Title="Every state">
+    <States Min="250">
+        <State Label="Nothing passed"><div class="pg-in"><FolderBar GradeCounts="Nothing" Total="6" Mix="MixEnum.Phoenix2"><Lead>@Bubble(26)</Lead></FolderBar></div></State>
+        <State Label="Some passed"><div class="pg-in"><FolderBar GradeCounts="SampleFolders.S24.Grades" Total="37" Mix="MixEnum.Phoenix2"><Lead>@Bubble(24)</Lead></FolderBar></div></State>
+        <State Label="Its lamp"><div class="pg-in"><FolderBar GradeCounts="SampleFolders.S20.Grades" Total="96" Mix="MixEnum.Phoenix2"><Lead>@Bubble(20)</Lead></FolderBar></div></State>
+        <State Label="Under a mouse"><div class="pg-in"><FolderBar GradeCounts="SampleFolders.S24.Grades" Total="37" Mix="MixEnum.Phoenix2" Href="#" data-force="hover"><Lead>@Bubble(24)</Lead></FolderBar></div></State>
+        <State Label="Reached by keyboard"><div class="pg-in"><FolderBar GradeCounts="SampleFolders.S24.Grades" Total="37" Mix="MixEnum.Phoenix2" Href="#" data-force="focus"><Lead>@Bubble(24)</Lead></FolderBar></div></State>
+        <State Label="Small"><div class="pg-in"><FolderBar GradeCounts="SampleFolders.S24.Grades" Total="37" Mix="MixEnum.Phoenix2" Size="Size.Small" /></div></State>
+    </States>
+</Section>
+
+<Section Title="Tight places">
+    <Example Of="typeof(Examples.FolderBar.TightPlaces)" Title="In a widget 280 wide: one chart of 96 still shows, and so does every grade there is." Center="true" />
+</Section>
+
+@code {
+    private static readonly Dictionary<PhoenixLetterGrade, int> Nothing = [];
+
+    private static RenderFragment Bubble(int level) => @<DifficultyBubble Type="ChartType.Single" Level="level" Mix="MixEnum.Phoenix2" Size="ArtSize.Tile" />;
+
+    internal static readonly RenderFragment Picture = @<FolderBar GradeCounts="SampleFolders.S21.Grades" Total="84" Mix="MixEnum.Phoenix2"><Lead>@Bubble(21)</Lead></FolderBar>;
+}

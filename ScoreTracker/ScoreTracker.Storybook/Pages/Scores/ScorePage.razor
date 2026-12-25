@@ -1,0 +1,71 @@
+<style>
+.pg-ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8.75rem),1fr));gap:1.125rem 1rem;margin:0;padding:0;list-style:none}
+.pg-ladder>li{display:grid;gap:.375rem;align-content:start;justify-items:start;min-width:0}
+.pg-ladder small{font:500 var(--type-note)/1.2 var(--font-display);color:var(--mix-ink-muted);max-width:100%}
+.pg-rem{--min:9.25rem}
+.pg-mixes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,6.875rem),1fr));gap:1.25rem .75rem}
+.pg-mixes>div{display:grid;gap:.625rem;justify-items:start;align-content:start}
+.pg-mixes b{font:600 var(--type-dense)/1 var(--font-display);color:var(--mix-ink-muted)}
+.pg-mixes .piu-score{min-height:1.8125rem}
+.pg-sizes{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1.25rem 2.5rem}
+.pg-sizes>div{display:grid;gap:.625rem;justify-items:start}
+.pg-sizes small{font:500 var(--type-note)/1.2 var(--font-display);color:var(--mix-ink-muted)}
+.pg-tight{display:flex;flex-wrap:wrap;gap:1.25rem 2rem;align-items:flex-end}
+.pg-tight>div{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;min-width:0;max-width:100%}
+.pg-tight .box{width:var(--w);max-width:100%;padding:.5rem 0;border-inline:1px solid var(--on-line);display:grid;justify-items:center}
+.pg-tight small{font:500 var(--type-note)/1.2 var(--font-display);color:var(--mix-ink-muted);text-align:center}
+</style>
+
+<Play />
+
+<Section Title="Down the ladder">
+    <p>The grade over its plate, and the number beside them. The number is plain ink. Your own has a color, on every card, row and result. On a board your row says it’s you, so there it stays plain.</p>
+    <Example Of="typeof(Examples.Score.DownTheLadder)" />
+</Section>
+
+<Section Title="The mix decides">
+    <Example Of="typeof(Examples.Score.TheMixDecides)" Title="An AA on Phoenix 2 is an AA+ on Phoenix. XX has no plates, and this one was typed without its number." />
+</Section>
+
+<Section Title="Every state">
+    <div class="pg-rem">
+        <States>
+            <State Label="A Perfect Game"><Score Value="new ScoreEntry(1_000_000)" Mix="MixEnum.Phoenix2" /></State>
+            <State Label="Broken"><Score Value="new ScoreEntry(850_905, ScoreResult.Broken)" Mix="MixEnum.Phoenix2" /></State>
+            <State Label="No plate" Note="It was typed without one"><Score Value="new ScoreEntry(988_119)" Mix="MixEnum.Phoenix2" /></State>
+            <State Label="No number" Note="Only the grade and the plate are known"><Score Value="new ScoreEntry(PhoenixLetterGrade.SSPlus, PhoenixPlate.MarvelousGame)" Mix="MixEnum.Phoenix2" /></State>
+            <State Label="Only that it was passed"><Score Value="ScoreEntry.Passed" Mix="MixEnum.Phoenix2" /></State>
+            <State Label="The pictures didn’t load"><Score Value="new ScoreEntry(986_593, PhoenixPlate.MarvelousGame)" Mix="MixEnum.Phoenix2" data-force="lost" /></State>
+            <State Label="The life bar ran out"><Score Value="new ScoreEntry(new StageEnd(47))" Mix="MixEnum.Phoenix2" /></State>
+            <State Label="They walked off"><Score Value="new ScoreEntry(new StageEnd(12, StageBreakCause.WalkedOff))" Mix="MixEnum.Phoenix2" /></State>
+            <State Label="A Pass command ended it"><Score Value="new ScoreEntry(new StageEnd(63, new StageBreakCause(true, null, PhoenixLetterGrade.SSS)))" Mix="MixEnum.Phoenix2" /></State>
+        </States>
+    </div>
+</Section>
+
+<Section Title="Three sizes">
+    <Example Of="typeof(Examples.Score.ThreeSizes)" />
+</Section>
+
+<Section Title="Tight places">
+    <Example Of="typeof(Examples.Score.TightPlaces)" Title="Between the two lines is all the room there is." />
+</Section>
+
+@code {
+    private static readonly (int From, PhoenixPlate Plate)[] Likely =
+    [
+        (999_000, PhoenixPlate.UltimateGame), (996_500, PhoenixPlate.ExtremeGame), (992_000, PhoenixPlate.SuperbGame), (985_000, PhoenixPlate.MarvelousGame), (965_000, PhoenixPlate.TalentedGame), (930_000, PhoenixPlate.FairGame), (0, PhoenixPlate.RoughGame)
+    ];
+
+    internal static readonly Playground Playground = new(typeof(Score),
+        new("Number") { Label = "Score", From = 850_000, To = 1_000_000, Start = "986593" }, new("Mix", "phoenix-2", "phoenix", "rise", "rise-arcade"), new("Size", "small", "medium", "large") { Start = "large" },
+        new("Show", "full", "grade-only", "number-only"), new("Broken") { Start = "false" }, new("Bare") { Label = "Typed without a plate", Start = "false" })
+    {
+        Sets = turned => [("Value", new Named("_best", BestOf(int.Parse(turned["Number"]), turned.Is("Broken"), turned.Is("Bare"))))]
+    };
+
+    private static ScoreEntry BestOf(int number, bool isBroken, bool isBare) =>
+        new(number, isBroken ? ScoreResult.Broken : isBare ? default : Likely.First(plate => number >= plate.From).Plate);
+
+    internal static readonly RenderFragment Picture = @<Score Value="new ScoreEntry(986_593, PhoenixPlate.MarvelousGame)" Mix="MixEnum.Phoenix2" Size="Size.Large" />;
+}

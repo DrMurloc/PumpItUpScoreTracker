@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
@@ -128,6 +129,30 @@ public sealed class BarTests(StorybookFixture storybook)
         await Expect(page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "XX", Exact = true })).ToBeInViewportAsync();
         await Expect(page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Phone, 390" })).ToBeHiddenAsync();
         Assert.Equal(96, await page.EvaluateAsync<int>("document.querySelector('.bar').offsetHeight"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "STORY-010")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AnotherMixShowsThePicturesItHasWithoutAskingTheServer(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/DifficultyBubble", engine: engine);
+        await Expect(page.Locator(".live[aria-busy]")).ToHaveCountAsync(0);
+        var asked = new List<string>();
+        page.Request += (_, request) =>
+        {
+            if (request.Url.StartsWith(storybook.Http.BaseAddress!.ToString(), StringComparison.Ordinal)) asked.Add(request.Url);
+        };
+        var bubble = page.Locator("main .ex-stage img.piu-bubble >> visible=true").First;
+
+        foreach (var (mix, set) in new[] { ("Phoenix", "Phoenix/"), ("XX", ""), ("RISE", "Phoenix2/") })
+        {
+            await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = mix, Exact = true }).ClickAsync();
+            await Expect(bubble).ToHaveAttributeAsync("src", new Regex($"/difficulty/{set}[a-z0-9]+\\.png$", RegexOptions.None, TimeSpan.FromSeconds(1)));
+        }
+
+        Assert.Empty(asked);
     }
 
     private static async Task TurnAsync(IPage page, string hardCase)
