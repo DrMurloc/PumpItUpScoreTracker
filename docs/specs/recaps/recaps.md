@@ -93,9 +93,9 @@ Where recurring jobs are not parked (`PreventRecurringJobs`), `rebuild-recaps` M
 the day's account purge (see PURGE-002), and MUST work out again, from everything stored, the recap of every player
 DECK-004 names, for every recap that isn't final. A player it no longer names MUST lose theirs. The first run after a
 release that changes a recap's rules MUST choose every type and kind of year anew (see Y26TYPE-008, Y26TYPE-018). The
-run MUST read and write a little at a time and rest after each piece as long as the piece took, so that other work gets
-through. One that fails or that a restart cuts off MUST leave every recap it hasn't saved as it was, and the next one
-MUST start from the beginning.
+run MUST read scores and official boards a little at a time, save a few recaps at a time, and rest after each piece as
+long as the piece took, so that other work gets through. One that fails or that a restart cuts off MUST leave every
+recap it hasn't saved as it was, and the next one MUST start from the beginning.
 
 #### Scenario: a corrected level
 - **GIVEN** a chart PlayerSeven passed has had its level corrected from 21 to 22, and PlayerSeven has played nothing since
