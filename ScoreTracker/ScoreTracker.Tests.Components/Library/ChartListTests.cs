@@ -2,6 +2,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using ScoreTracker.Components;
+using ScoreTracker.Components.Theming;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Storybook;
@@ -46,6 +47,20 @@ public sealed class ChartListTests : ComponentTestBase
         Assert.Equal(["2:07", "2:00"], list.FindAll(where).Select(number => number.TextContent.Replace("Length", "").Trim()));
     }
 
+    [Theory]
+    [InlineData(UiDensity.Comfortable, ".foot > .start")]
+    [InlineData(UiDensity.Compact, ".piu-value")]
+    [InlineData(UiDensity.Table, ".fact > .by")]
+    [Trait("Verifies", "GAMELIB-006")]
+    public void SortedByAColumnThatHoldsAPartItIsThePartThatShows(UiDensity look, string where)
+    {
+        Column<ChartItem>[] columns = [new("Pass difficulty", Hardness) { SortKey = item => (int?)item.Chart.Level }];
+        var list = RenderComponent<ChartList>(p => p.Add(l => l.Items, [Top, Passed, Unplayed]).Add(l => l.Density, look).Add(l => l.Columns, columns).Add(l => l.Sort, new SortBy("Pass difficulty", true)));
+
+        Assert.Equal(["Hard", "Easy", "Hard"], list.FindAll($"{where} .piu-tag").Select(tag => tag.TextContent));
+        if (look == UiDensity.Compact) Assert.Equal("Odin, Double 23, 982,276, In your top 50, Hard", string.Concat(list.Find(".piu-tile").Children.Where(part => part.ClassName is "piu-hide" or "piu-value").Select(part => part.TextContent)));
+    }
+
     [Fact]
     [Trait("Verifies", "GAMELIB-004")]
     public void ABorderEveryChartWouldHaveIsNotDrawnAndTheKeySaysItOnce()
@@ -74,6 +89,38 @@ public sealed class ChartListTests : ComponentTestBase
 
         Assert.Equal([null, "todo"], list.FindAll(".piu-tile").Select(tile => tile.GetAttribute("data-state")));
         Assert.Equal(["All of these are in your top 50", "To Do"], list.FindAll(".key li").Select(line => line.TextContent));
+    }
+
+    [Theory]
+    [InlineData("All of these are in your top 50 of their type", ChartState.Top50OfItsType, ChartState.Passed)]
+    [InlineData("All of these are in your top 50", ChartState.Top50, ChartState.Passed, ChartState.PassedElsewhere)]
+    [InlineData("You’ve passed all of these", ChartState.Passed, ChartState.PassedElsewhere)]
+    [InlineData("You’ve passed all of these on another mix", ChartState.PassedElsewhere, ChartState.Played)]
+    [Trait("Verifies", "GAMELIB-004")]
+    public void WhatIsTrueOfAllOfThemLeavesNoWeakerBorderOnEachOfThem(string says, params ChartState[] yours)
+    {
+        foreach (var look in Enum.GetValues<UiDensity>())
+        {
+            var list = List([Top with { Yours = yours }, Passed with { Yours = yours }], look);
+
+            Assert.Empty(list.FindAll("[data-state], .mine > .piu-mark"));
+            Assert.Equal([says], list.FindAll(".key li:not(.peers)").Select(line => line.TextContent));
+        }
+    }
+
+    [Fact]
+    [Trait("Verifies", "GAMELIB-004")]
+    public void WhereAPressPicksAToDoHasItsMarkBecauseThereIsNoBookmark()
+    {
+        ChartItem[] items = [Top with { Yours = [ChartState.ToDo] }, Unplayed];
+        var picks = RenderComponent<ChartList>(p => p.Add(l => l.Items, items).Add(l => l.Density, UiDensity.Table).Add(l => l.OnToDo, _ => { }).Add(l => l.OnOpen, _ => { }));
+        var bookmarks = RenderComponent<ChartList>(p => p.Add(l => l.Items, items).Add(l => l.Density, UiDensity.Table).Add(l => l.OnToDo, _ => { }));
+
+        var picked = RenderComponent<ChartList>(p => p.Add(l => l.Items, [items[0] with { Picked = true }, Unplayed]).Add(l => l.Density, UiDensity.Table).Add(l => l.OnToDo, _ => { }));
+
+        foreach (var list in new[] { picks, picked }) Assert.Equal(["todo"], list.FindAll(".mine > .piu-mark").Select(mark => mark.GetAttribute("data-is")));
+        Assert.Equal((0, "true"), (bookmarks.FindAll(".mine").Count, bookmarks.Find(".piu-todo").GetAttribute("aria-pressed")));
+        foreach (var list in new[] { picks, bookmarks }) Assert.Equal(["To Do"], list.FindAll(".key li:not(.peers)").Select(line => line.TextContent));
     }
 
     [Theory]
@@ -115,6 +162,21 @@ public sealed class ChartListTests : ComponentTestBase
         Assert.Equal(times, list.FindAll(".key .peers").Count);
     }
 
+    [Theory]
+    [Trait("Verifies", "GAMELIB-009")]
+    [InlineData(ScoreColorSystem.JudgementSpectrum, 6)]
+    [InlineData(ScoreColorSystem.Classic, 7)]
+    [InlineData(ScoreColorSystem.Podium, 3)]
+    [InlineData(ScoreColorSystem.ActualGrade, 0)]
+    [InlineData(ScoreColorSystem.None, 0)]
+    public void TheKeyExplainsTheColorsTheReaderPickedAndNoneWhereTheyArentAboutPeers(ScoreColorSystem set, int steps)
+    {
+        var list = RenderComponent<CascadingValue<ScoreColors>>(p => p.Add(v => v.Value, ScoreColors.Usual with { Set = set }).AddChildContent<ChartList>(l => l.Add(x => x.Items, [Unplayed with { Score = Top.Score, Standing = Top.Standing }])));
+
+        Assert.Equal(steps, list.FindAll(".key .ramp > i").Count);
+        Assert.Equal(steps == 0 ? 0 : 1, list.FindAll(".key").Count);
+    }
+
     [Fact]
     public async Task AHeadSendsItsOrderAndTheNextPressTurnsItRound()
     {
@@ -140,6 +202,18 @@ public sealed class ChartListTests : ComponentTestBase
         Assert.Equal(2, list.FindAll(".fact").Count - list.FindAll(".heads .fact").Count);
     }
 
+    [Theory]
+    [InlineData(UiDensity.Comfortable)]
+    [InlineData(UiDensity.Compact)]
+    [InlineData(UiDensity.Table)]
+    public void AChartThatIsInItTwiceSaysWhichOneItIs(UiDensity look)
+    {
+        var groups = new ChartGroup[] { new("Week of 19 Oct", [Top, Passed]), new("Week of 12 Oct", [Unplayed, Top with { Mix = MixEnum.Phoenix }]), new("Week of 5 Oct", [Top]) };
+        var list = RenderComponent<ChartList>(p => p.Add(l => l.Groups, groups).Add(l => l.Density, look));
+
+        Assert.Equal([null, null, null, "1", "2"], list.FindAll("[data-chart]").Select(chart => chart.GetAttribute("data-twin")));
+    }
+
     [Fact]
     public void AGroupThatTakesTheNextOnesPlaceDoesNotTakeOverWhatWasFolded()
     {
@@ -153,15 +227,21 @@ public sealed class ChartListTests : ComponentTestBase
         Assert.Same(solid, list.FindComponent<TierSection>().Instance);
     }
 
-    [Fact]
-    public void OnAPageWithoutAConnectionALongListColorsYourScoresAndHasNoBoxesInIt()
+    [Theory]
+    [InlineData(UiDensity.Comfortable)]
+    [InlineData(UiDensity.Table)]
+    [Trait("Verifies", "GAMELIB-009")]
+    public void OnAPlainPageTheBoxesComeWithTheListAndOnALiveOneWithThePress(UiDensity look)
     {
-        var still = List([Top, Passed], UiDensity.Comfortable);
+        var plain = List([Top, Passed], look);
+        var firstDrawing = RenderComponent<ChartList>(p => p.Add(l => l.Items, [Top, Passed]).Add(l => l.Density, look).SetAssignedRenderMode(RenderMode.InteractiveServer));
         this.RenderInteractive();
-        var live = List([Top, Passed], UiDensity.Comfortable);
+        var live = RenderComponent<ChartList>(p => p.Add(l => l.Items, [Top, Passed]).Add(l => l.Density, look).SetAssignedRenderMode(RenderMode.InteractiveServer));
 
-        Assert.StartsWith("--score:", still.Find(".piu-score").GetAttribute("style"));
-        Assert.Empty(still.FindAll("[popover], [popovertarget]"));
+        Assert.Equal(plain.FindAll("[popovertarget]").Select(score => score.GetAttribute("popovertarget")), plain.FindAll("[popover]").Select(box => box.Id));
+        Assert.Equal("#11 of 94 peers", plain.Find("[popover] .where").TextContent);
+        Assert.StartsWith("--score:", firstDrawing.Find(".piu-score").GetAttribute("style"));
+        Assert.Empty(firstDrawing.FindAll("[popover], [popovertarget]"));
         Assert.Equal(2, live.FindAll("[popovertarget]").Count);
         Assert.Empty(live.FindAll("[popover]"));
     }
@@ -184,6 +264,13 @@ public sealed class ChartListTests : ComponentTestBase
     private static AngleSharp.Dom.IElement Head(IRenderedFragment list, string words) => list.FindAll(".heads .sort").Single(head => head.TextContent.Split(',')[0] == words);
 
     private static ChartItem On(string chart) => SampleScores.On(chart, MixEnum.Phoenix2);
+
+    private static RenderFragment Hardness(ChartItem item) => builder =>
+    {
+        builder.OpenComponent<Tag>(0);
+        builder.AddComponentParameter(1, nameof(Tag.Words), item.Chart.Level > 22 ? "Hard" : "Easy");
+        builder.CloseComponent();
+    };
 
     private IRenderedComponent<ChartList> List(ChartItem[] items, UiDensity look) => RenderComponent<ChartList>(p => p.Add(l => l.Items, items).Add(l => l.Density, look).Add(l => l.Empty, "No scores yet"));
 }

@@ -9,11 +9,11 @@
 
 @if (More?.ContainsKey("role") == true)
 {
-    <div @attributes="More" class="piu-chart" data-state="@_state.Slug()" data-picked="@Item.Picked.When()" data-off="@Item.Off.When()" data-chart="@Item.Chart.Id">@Inside</div>
+    <div @attributes="More" class="piu-chart" data-state="@_state.Slug()" data-picked="@Item.Picked.When()" data-off="@Item.Off.When()" data-chart="@Item.Chart.Id" data-twin="@Item.List?.Twin">@Inside</div>
 }
 else
 {
-    <article @attributes="More" class="piu-chart" data-state="@_state.Slug()" data-picked="@Item.Picked.When()" data-off="@Item.Off.When()" data-chart="@Item.Chart.Id">@Inside</article>
+    <article @attributes="More" class="piu-chart" data-state="@_state.Slug()" data-picked="@Item.Picked.When()" data-off="@Item.Off.When()" data-chart="@Item.Chart.Id" data-twin="@Item.List?.Twin">@Inside</article>
 }
 
 @code {
@@ -52,7 +52,9 @@ else
 
     private bool HasLine => Item.ShowScore || Item.Value != null;
 
-    private bool HasSkillsAtItsFoot => Item.Skills.Count > 0 && Item.Note == null && Actions == null;
+    private RenderFragment? Line => Item.Note is { } words ? @<text>@words</text> : Item.List?.Note;
+
+    private bool HasSkillsAtItsFoot => Item.Skills.Count > 0 && Line == null && Actions == null;
 
     private string? Wide => Item.Value?.Length switch
     {
@@ -76,17 +78,17 @@ else
             }
             @if (HasLine)
             {
-                <div class="line" data-wide="@Wide">@if (Item.ShowScore) {@ChartScore.Of(Item, L, RendererInfo.IsInteractive)}@if (Item.Value != null) {<ValueTag Value="@Item.Value" Hollow="Item.IsHollow" />}</div>
+                <div class="line" data-wide="@Wide">@if (Item.ShowScore) {@ChartScore.Of(Item, L, RendererInfo.IsInteractive || AssignedRenderMode == null)}@if (Item.Value != null) {<ValueTag Value="@Item.Value" Hollow="Item.IsHollow" />}</div>
             }
         </div>
         @if (Item.Skills.Count > 0 && !HasSkillsAtItsFoot)
         {
             <div class="more"><div class="skills">@Skills</div></div>
         }
-        <div class="foot" data-bare="@((Item.Note == null && !HasSkillsAtItsFoot && Actions == null && !OnToDo.HasDelegate).When())" data-acts="@((Actions != null).When())">
-            @if (Item.Note != null)
+        <div class="foot" data-bare="@((Line == null && !HasSkillsAtItsFoot && Actions == null && !OnToDo.HasDelegate).When())" data-acts="@((Actions != null).When())">
+            @if (Line != null)
             {
-                <span class="start">@Item.Note</span>
+                <span class="start">@Line</span>
             }
             else if (HasSkillsAtItsFoot)
             {

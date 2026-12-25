@@ -15,9 +15,9 @@
             <li>@if (AsMarks) {@Mark(state)} else {<span class="piu-swatch" data-state="@state.Slug()"></span>}@state.Words(L)</li>
         }
     }
-    @if (PeerColors)
+    @if (PeerColors && Steps.Count > 0)
     {
-        <li class="peers"><span>@L["Behind most peers"]</span><span class="ramp" aria-hidden="true">@foreach (var band in Enum.GetValues<RarityBand>()) {<i style="--c:@ThemeScales.CssVar(band)"></i>}</span><span>@L["Ahead of nearly all"]</span></li>
+        <li class="peers"><span>@(IsPodium ? L["#{0} of your peers", Steps.Count] : L["Behind most peers"])</span><span class="ramp" aria-hidden="true">@foreach (var (color, at) in Steps.Select((color, at) => (color, at))) {<i style="@FormattableString.Invariant($"--c:{color};--i:{Highest * at / (Steps.Count - 1):0.##}")"></i>}</span><span>@(IsPodium ? "#1" : L["Ahead of nearly all"])</span></li>
     }
     @if (Href != null)
     {
@@ -26,6 +26,11 @@
 </ul>
 
 @code {
+    private const double Highest = 5;
+
+    [CascadingParameter]
+    private ScoreColors? Theirs { get; set; }
+
     [Parameter]
     [EditorRequired]
     [Says("The ones in the list, `None` among them. With one and no `None` every chart has it: the key is a sentence, and the list draws no border.")]
@@ -36,7 +41,7 @@
     public bool AsMarks { get; set; }
 
     [Parameter]
-    [Says("Adds the colors of your standing, from behind most peers to ahead of nearly all.")]
+    [Says("Adds what the colors of your standing mean, in the set the reader picked. A set that isn’t about peers has no line.")]
     public bool PeerColors { get; set; }
 
     [Parameter]
@@ -45,6 +50,10 @@
 
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private IReadOnlyList<string> Steps => (Theirs ?? ScoreColors.Usual).Steps;
+
+    private bool IsPodium => Theirs?.Set == ScoreColorSystem.Podium;
 
     internal static RenderFragment Mark(ChartState state) => @<span class="piu-mark" data-is="@state.Slug()" aria-hidden="true">@if (state.Picture() is { } picture) {@IconArt.Draw(picture)}</span>;
 }

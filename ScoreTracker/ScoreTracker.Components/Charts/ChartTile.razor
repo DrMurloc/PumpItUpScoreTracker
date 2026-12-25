@@ -11,12 +11,12 @@
 @if (OnOpen.HasDelegate)
 {
     <button type="button" @attributes="More" class="piu-tile" aria-pressed="@(Item.Picked ? "true" : "false")" data-state="@_state.Slug()" data-lit="@_isLit.When()" data-picked="@Item.Picked.When()" data-off="@Item.Off.When()"
-            data-chart="@Item.Chart.Id" data-tip="@Tip" data-name="@Item.Chart.Song.Name" style="@_edge" @onclick="() => OnOpen.InvokeAsync(Item.Chart)">@Inside</button>
+            data-chart="@Item.Chart.Id" data-twin="@Item.List?.Twin" data-tip="@Tip" data-name="@Item.Chart.Song.Name" style="@_edge" @onclick="() => OnOpen.InvokeAsync(Item.Chart)">@Inside</button>
 }
 else
 {
     <a @attributes="More" class="piu-tile" href="/Chart/@Item.Chart.Id" data-state="@_state.Slug()" data-lit="@_isLit.When()" data-picked="@Item.Picked.When()" data-off="@Item.Off.When()"
-       data-chart="@Item.Chart.Id" data-tip="@Tip" data-name="@Item.Chart.Song.Name" style="@_edge">@Inside</a>
+       data-chart="@Item.Chart.Id" data-twin="@Item.List?.Twin" data-tip="@Tip" data-name="@Item.Chart.Song.Name" style="@_edge">@Inside</a>
 }
 
 @code {
@@ -59,13 +59,15 @@ else
 
     private string? Shown => Value ?? Item.Value;
 
+    private RenderFragment? Part => Item.List?.Value;
+
     private string Tip => string.Join(" · ", new[] { Letters.WithBreaks(Item.Chart.Song.Name), _score?.Aloud(L), Item.Note }.OfType<string>());
 
     private string Aloud => string.Join(", ", new string?[]
     {
         Item.Chart.Song.Name, Bubble.Of(Item.Chart, Item.Mix).Aloud(L), Item.ShowScore ? _score?.Aloud(L) ?? L["Not played"].Value : null,
-        _state is ChartState.None or ChartState.Played ? null : _state.Words(L), Item.Note, Shown, Item.Picked && !OnOpen.HasDelegate ? L["Picked"].Value : null, Item.Off ? L["Off"].Value : null
+        _state is ChartState.None or ChartState.Played ? null : _state.Words(L), Item.Note, Part == null ? Shown : null, Item.Picked && !OnOpen.HasDelegate ? L["Picked"].Value : null, Item.Off ? L["Off"].Value : null
     }.OfType<string>());
 
-    private RenderFragment Inside => @<text><span class="piu-hide">@Aloud</span>@GameMarks.Cover(Item.Chart.Song)@((Bubble.Of(Item.Chart, Item.Mix) with { Glow = Item.Glow, IsOff = Item.Off }).Drawn(L))@if (Item.List?.Corner is { } corner) {<span class="corner">@corner</span>}@if (_score is { Letter: { } letter }) {<span class="grade" aria-hidden="true">@GameMarks.Letter(letter, Item.Mix, _score.IsBroken, false)</span>}@if (Shown != null) {<ValueTag Value="@Shown" Hollow="@(Value == null && Item.IsHollow)" aria-hidden="true" />}@if (Item.Picked) {<span class="pick">@IconArt.Draw(IconName.Done)</span>}</text>;
+    private RenderFragment Inside => @<text><span class="piu-hide">@Aloud@(Part == null ? null : ", ")</span>@GameMarks.Cover(Item.Chart.Song)@((Bubble.Of(Item.Chart, Item.Mix) with { Glow = Item.Glow, IsOff = Item.Off }).Drawn(L))@if (Item.List?.Corner is { } corner) {<span class="corner">@corner</span>}@if (_score is { Letter: { } letter }) {<span class="grade" aria-hidden="true">@GameMarks.Letter(letter, Item.Mix, _score.IsBroken, false)</span>}@if (Part != null) {<span class="piu-value">@Part</span>} else if (Shown != null) {<ValueTag Value="@Shown" Hollow="@(Value == null && Item.IsHollow)" aria-hidden="true" />}@if (Item.Picked) {<span class="pick">@IconArt.Draw(IconName.Done)</span>}</text>;
 }
