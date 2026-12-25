@@ -300,8 +300,12 @@ stages:
     - script: pwsh ScoreTracker/ScoreTracker.Tests.E2E/bin/$(buildConfiguration)/net10.0/playwright.ps1 install --with-deps $(browser)
       displayName: 'Install the engine'
 
-    - script: nproc && free -m && dotnet test ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj -c $(buildConfiguration) --no-build --filter "FullyQualifiedName~ScoreTracker.Tests.E2E.Storybook&$(tests)" --logger "console;verbosity=normal" --logger "trx;LogFileName=storybook.trx" --results-directory $(Agent.TempDirectory)
+    # These machines have no graphics card. Safari's engine would draw through one made of software, which costs it more
+    # than drawing by itself.
+    - script: dotnet test ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj -c $(buildConfiguration) --no-build --filter "FullyQualifiedName~ScoreTracker.Tests.E2E.Storybook&$(tests)" --logger "console;verbosity=normal" --logger "trx;LogFileName=storybook.trx" --results-directory $(Agent.TempDirectory)
       displayName: 'Open every page of the storybook'
+      env:
+        WEBKIT_SKIA_ENABLE_CPU_RENDERING: 1
 
     - task: PublishTestResults@2
       displayName: 'Publish storybook test results'
