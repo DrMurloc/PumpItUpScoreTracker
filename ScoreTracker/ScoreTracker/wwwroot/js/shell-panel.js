@@ -12,7 +12,6 @@
     const FOLDER_ADDRESS = /^\/TierLists\/(Single|Double|CoOp)\/(\d+)\/?$/i;
     const HANGUL = /[ㄱ-힣ᄀ-ᇿ]/;
     const KEY_OF_AN_UNFINISHED_LETTER = 229;
-    const MIDDLE_BUTTON = 1;
 
     const facts = JSON.parse(bar.dataset.known);
     const isKorean = document.documentElement.lang === 'ko';
@@ -571,20 +570,9 @@
     });
     window.addEventListener('pageshow', () => delete bar.dataset.leaving);
 
-    function onSignOut(event) {
-        const link = event.target.closest?.('a[href]');
-        if (link?.origin === location.origin && /^\/logout\/?$/i.test(link.pathname)) recents.leave();
-    }
-
-    window.addEventListener('click', onSignOut, true);
-    window.addEventListener('auxclick', event => {
-        if (event.button === MIDDLE_BUTTON) onSignOut(event);
-    }, true);
-
     const importing = piece('importing');
     const { openSearch, setImportPulse } = shell;
     shell.openSearch = () => isOnScreen() ? open() : openSearch();
-    shell.forgetRecents = recents.leave;
     shell.setImportPulse = isRunning => {
         setImportPulse(isRunning);
         if (importing) importing.hidden = !isRunning;

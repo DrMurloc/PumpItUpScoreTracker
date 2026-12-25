@@ -337,7 +337,6 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
         await Page.GotoAsync("/Pumbility");
         await Menu.ClickAsync();
         await ExpectNewHereAsync();
-        await Page.EvaluateAsync("shell.forgetRecents()");
         await Page.Keyboard.PressAsync("Enter");
 
         await ExpectAddressAsync("/UploadPhoenixScores");
@@ -446,43 +445,6 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
         await Expect(Box).ToBeFocusedAsync();
         Assert.Null(await KeptAsync());
         Assert.Equal("""{"pages":["titles"],"folders":["s20"]}""", await KeptAsync(PlayerSix));
-    }
-
-    [Theory]
-    [InlineData("the face")]
-    [InlineData("the search")]
-    [InlineData("a new tab")]
-    [InlineData("a page")]
-    [Trait("Verifies", "RECENT-011")]
-    [Trait("Verifies", "SIGNIN-011")]
-    public async Task SigningOutEmptiesTheAccountsListsAndNobodyElses(string way)
-    {
-        await OpenAsync("/Charts");
-        await Page.Context.RouteAsync("**/Logout", route => route.FulfillAsync(new RouteFulfillOptions { ContentType = "text/html", Body = "Signed out" }));
-        await KeepAsync(["titles"], ["s20"], PlayerSix);
-        await KeepAsync(["rivals"], [], Visitor);
-        await KeepAsync(SixPages, EightFolders);
-
-        if (way == "the search")
-        {
-            await TypeAsync("logout");
-            await Page.Keyboard.PressAsync("Enter");
-        }
-        else if (way == "a page") await Page.EvaluateAsync("shell.forgetRecents()");
-        else
-        {
-            await Page.Locator("[data-panel=face]").ClickAsync();
-            var link = Page.Locator("[data-panel=own] a[href='/Logout']");
-            await link.ClickAsync(new LocatorClickOptions { Button = MouseButton.Right });
-            Assert.NotNull(await KeptAsync());
-            await link.ClickAsync(new LocatorClickOptions { Button = way == "a new tab" ? MouseButton.Middle : MouseButton.Left });
-        }
-
-        if (way is "the face" or "the search") await ExpectAddressAsync("/Logout");
-        else await Page.EvaluateAsync("history.pushState(null, '', '/TierLists/Double/21')");
-        Assert.Null(await KeptAsync());
-        Assert.Equal("""{"pages":["titles"],"folders":["s20"]}""", await KeptAsync(PlayerSix));
-        Assert.Equal("""{"pages":["rivals"],"folders":[]}""", await KeptAsync(Visitor));
     }
 
     [Theory]

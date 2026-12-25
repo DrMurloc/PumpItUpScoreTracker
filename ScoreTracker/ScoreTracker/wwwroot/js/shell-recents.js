@@ -7,7 +7,6 @@ window.recentPages = (() => {
 
     function of(viewer) {
         const key = `recent-pages:${viewer ?? 'visitor'}`;
-        let hasLeft = false;
 
         function read() {
             let kept = null;
@@ -26,7 +25,6 @@ window.recentPages = (() => {
         }
 
         function keep(kind, id) {
-            if (hasLeft) return;
             const kept = read();
             write({ ...kept, [kind]: idsIn([id, ...kept[kind]]) });
         }
@@ -43,12 +41,7 @@ window.recentPages = (() => {
             }
         }
 
-        function leave() {
-            hasLeft = true;
-            clear();
-        }
-
-        return { read, keep, forget, clear, leave };
+        return { read, keep, forget, clear };
     }
 
     return { of };

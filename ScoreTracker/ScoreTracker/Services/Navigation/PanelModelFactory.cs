@@ -74,7 +74,7 @@ public sealed class PanelModelFactory(
                 Destinations.All.Where(d => d.NeedsRecap && !shell.HasRecap).Select(d => d.Id).ToArray(),
                 communities, await levels, tournaments))
         {
-            Here = WorthKeeping(shell, tournaments)
+            Here = WorthKeeping(shell, offered.ContainsKey, tournaments)
         };
     }
 
@@ -152,7 +152,8 @@ public sealed class PanelModelFactory(
         return Destinations.At(path, shell.UserId)?.Id ?? CommunityAt(shell);
     }
 
-    private static string? WorthKeeping(ShellViewModel shell, IEnumerable<SearchPage> tournaments)
+    private static string? WorthKeeping(ShellViewModel shell, Func<string, bool> isOffered,
+        IEnumerable<SearchPage> tournaments)
     {
         var path = shell.ActivePath.TrimEnd('/');
         if (path.Split('/') is ["", var root, var side, var level] &&
@@ -161,9 +162,10 @@ public sealed class PanelModelFactory(
                    int.TryParse(level, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
                 ? $"{SearchFolders.LetterOf(category)}{number}"
                 : null;
-        var here = Destinations.At(shell.ReturnUrl, shell.UserId)?.Id ?? CommunityAt(shell) ??
+        if (Destinations.At(shell.ReturnUrl, shell.UserId) is not { Id: var here })
+            return CommunityAt(shell) ??
                    tournaments.FirstOrDefault(t => t.To.Equals(path, StringComparison.OrdinalIgnoreCase))?.Id;
-        return NeverKept.Contains(here) || (here == TierLists && HasFolders(shell)) ? null : here;
+        return !isOffered(here) || NeverKept.Contains(here) || (here == TierLists && HasFolders(shell)) ? null : here;
     }
 
     private static bool HasFolders(ShellViewModel shell)

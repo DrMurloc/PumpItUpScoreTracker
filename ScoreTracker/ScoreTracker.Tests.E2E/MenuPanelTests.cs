@@ -119,14 +119,15 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "TOGGLE-003")]
-    public async Task WhileItIsHiddenNothingIsKeptForAnotherPlayer()
+    public async Task WhileItIsHiddenNothingIsKeptForAnotherPlayerAndSigningOutIsAsItWas()
     {
         await SignInAsync(await fixture.Seed.SeedUserAsync("PLAYERONE"));
 
         await _page.GotoAsync("/Titles");
-        await _page.EvaluateAsync("shell.forgetRecents()");
-
         Assert.False(await _page.EvaluateAsync<bool>("Object.keys(localStorage).some(key => key.startsWith('recent-pages')) || 'recentPages' in window"));
+
+        var signedOut = await _page.APIRequest.GetAsync($"{fixture.BaseUrl}/Logout", new APIRequestContextOptions { MaxRedirects = 0 });
+        Assert.Equal((302, "/Login", ""), (signedOut.Status, signedOut.Headers["location"], await signedOut.TextAsync()));
     }
 
     [Fact]

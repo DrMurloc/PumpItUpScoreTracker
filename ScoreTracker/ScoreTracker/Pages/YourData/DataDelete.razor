@@ -150,7 +150,6 @@
 @inject ICurrentUserAccessor CurrentUser
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
-@inject IJSRuntime JS
 @code {
     private static readonly (ScoreDeletionItems Flag, string Label)[] ScoreItems =
     {
@@ -299,7 +298,6 @@
         }
 
         _showAccountDialog = false;
-        await JS.InvokeVoidAsync("shell.forgetRecents");
         Nav.NavigateTo("/logout", true);
     }
 

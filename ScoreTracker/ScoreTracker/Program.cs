@@ -139,6 +139,7 @@ builder.Services.AddAuthentication("DefaultAuthentication")
             var invalidatedAt = await users.GetClaimsInvalidatedAt(userId, ctx.HttpContext.RequestAborted);
             if (issuedAt < invalidatedAt)
             {
+                ctx.HttpContext.Features.Set(new EndedSignIn(ctx.Principal!));
                 ctx.RejectPrincipal();
                 await ctx.HttpContext.SignOutAsync("DefaultAuthentication");
             }

@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Bunit;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web.Components;
 using ScoreTracker.Web.Services.Navigation;
@@ -35,7 +36,6 @@ public sealed class RecentPageAddressTests : PanelTestBase
     [InlineData("/Tournament/" + Friday + "/Qualifiers", "tournament:" + Friday)]
     [InlineData("/Community/Leaderboard?CommunityName=Example%20Crew", "community:Example Crew")]
     [InlineData("/community/leaderboard?communityname=Example+Crew&sort=1", "community:Example Crew")]
-    [InlineData("/Community/Leaderboard?CommunityName=World", "communities-world")]
     [InlineData("/TierLists/Double/22", "d22")]
     [InlineData("/tierlists/single/21/?TierListType=Pass", "s21")]
     [InlineData("/TierLists/CoOp/3", "c3")]
@@ -112,6 +112,31 @@ public sealed class RecentPageAddressTests : PanelTestBase
         Assert.Equal(id, await HereAsync(address, MixEnum.XX));
         Assert.False((await BuildAsync(MixEnum.XX, address: address)).Facts.HasFolders);
         Assert.True((await BuildAsync(MixEnum.Rise)).Facts.HasFolders);
+    }
+
+    [Theory]
+    [InlineData("/Leaderboards", FeatureState.Live, "piu-scores-leaderboards-overview")]
+    [InlineData("/Leaderboards", FeatureState.SemiDark, null)]
+    [InlineData("/Leaderboards", FeatureState.Dark, null)]
+    [InlineData("/Community/Leaderboard?CommunityName=World", FeatureState.Live, null)]
+    [InlineData("/Community/Leaderboard?CommunityName=world", FeatureState.Dark, "communities-world")]
+    [Trait("Verifies", "RECENT-005")]
+    [Trait("Verifies", "TOGGLE-002")]
+    public async Task APageThatIsHiddenFromTheViewerDoesNotSayWhichItIs(string address, FeatureState leaderboards, string? id)
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, leaderboards);
+
+        Assert.Equal(id, await HereAsync(address));
+    }
+
+    [Theory]
+    [InlineData("/Pumbility", MixEnum.XX)]
+    [InlineData("/OfficialLeaderboards", MixEnum.Rise)]
+    [InlineData("/Player/66666666-6666-6666-6666-666666666666/PhoenixRecap", MixEnum.Phoenix)]
+    [Trait("Verifies", "RECENT-005")]
+    public async Task APageTheViewerIsNotOfferedIsNotKept(string address, MixEnum mix)
+    {
+        Assert.Null(await HereAsync(address, mix));
     }
 
     [Theory]
