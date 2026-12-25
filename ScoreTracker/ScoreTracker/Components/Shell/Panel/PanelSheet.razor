@@ -3,7 +3,7 @@
 <div class="piu-page sh-sheet" id="@Id" popover="manual" role="dialog" aria-label="@L["Menu"]" data-panel="sheet" data-mix="@Palettes.SlugFor(Model.Shell.ThemeMix)">
     <div class="sh-top">
         <IconButton Icon="IconName.Back" Label="@L["Back"]" ShowsName="false" popovertarget="@Id" data-panel="back" />
-        <PanelBox AnswersId="@AnswersId" />
+        <PanelBox AnswersId="@AnswersId" HasTheCursorFirst="true" />
     </div>
     <div class="sh-scroll" data-panel="scroll">
         <PanelAnswers Model="Model" Id="@AnswersId" />

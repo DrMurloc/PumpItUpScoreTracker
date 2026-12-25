@@ -85,7 +85,7 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
         _page.PageError += (_, error) => failed.Add(error);
         await SignInAsync(await fixture.Seed.SeedOwnerAsync());
         await _page.GotoAsync("/Mix/Set?mix=Phoenix&redirectUrl=/Charts");
-        await Expect(_page.GetByText("Conflict").First).ToBeVisibleAsync(OnceConnected);
+        await Expect(_page.Locator(".srp-card", new PageLocatorOptions { HasText = "Conflict" }).First).ToBeVisibleAsync(OnceConnected);
 
         await _page.Keyboard.PressAsync("Control+K");
         await _page.Keyboard.TypeAsync("conflict");
@@ -95,7 +95,7 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
 
         await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Charts");
         await Expect(_page.Locator("[data-panel=mix]")).ToHaveAccessibleNameAsync("Mix: Phoenix 2");
-        await Expect(_page.GetByText("Gargoyle").First).ToBeVisibleAsync(OnceConnected);
+        await Expect(_page.Locator(".srp-card", new PageLocatorOptions { HasText = "Gargoyle" }).First).ToBeVisibleAsync(OnceConnected);
 
         await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Export CSV" }).ClickAsync();
         var file = await _page.RunAndWaitForDownloadAsync(() => _page.GetByText("Download CSV").ClickAsync());
@@ -151,7 +151,7 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
         await SignInAsync(await fixture.Seed.SeedOwnerAsync());
         await _page.GotoAsync("/Titles");
         await _page.GotoAsync("/Mix/Set?mix=Phoenix&redirectUrl=/Charts");
-        await Expect(_page.GetByText("Conflict").First).ToBeVisibleAsync(OnceConnected);
+        await Expect(_page.Locator(".srp-card", new PageLocatorOptions { HasText = "Conflict" }).First).ToBeVisibleAsync(OnceConnected);
         await _page.EvaluateAsync("window.isTheSamePage = true");
 
         await _page.Locator("[data-panel=open]").ClickAsync();

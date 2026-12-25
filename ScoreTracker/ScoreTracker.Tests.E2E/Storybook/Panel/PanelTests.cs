@@ -187,6 +187,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Menu.EvaluateAsync("menu => menu.click()");
         await Expect(Panel).ToBeVisibleAsync();
         await Expect(Marked).ToHaveCountAsync(0);
+        if (width < 960) await Expect(Box).ToBeFocusedAsync();
 
         mayCome.SetResult();
 
@@ -520,20 +521,64 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
     }
 
     [Theory]
-    [InlineData("isComposing: true")]
-    [InlineData("keyCode: 229")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
     [Trait("Verifies", "SEARCH-025")]
-    public async Task AKeyThatStillPutsALetterTogetherTakesNoRow(string howTheBrowserSaysSo)
+    public async Task AKeyThatStillPutsALetterTogetherTakesNoRowAndAnEnterInTheMiddleOfAWordDoes(Engine engine)
     {
-        await OpenAsync();
+        const string press = """
+            (box, [key, keyCode]) => box.dispatchEvent(new KeyboardEvent('keydown', { key, keyCode: Number(keyCode), isComposing: true, bubbles: true, cancelable: true }))
+            """;
+        await OpenAsync(engine: engine);
         await TypeAsync("d22");
 
-        await Box.EvaluateAsync($$"""
-            box => ['Enter', 'ArrowDown'].forEach(key => box.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, {{howTheBrowserSaysSo}} })))
-            """);
-
+        await Box.EvaluateAsync(press, new[] { "Enter", "229" });
+        await Box.EvaluateAsync(press, new[] { "ArrowDown", "229" });
         Assert.Equal(["Doubles 22"], await WordsOf(Marked));
         await ExpectAddressAsync(Here);
+
+        await Box.EvaluateAsync(press, new[] { "Enter", "13" });
+        await ExpectAddressAsync("/TierLists/Double/22");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome, 1280)]
+    [InlineData(Engine.Chrome, 390)]
+    [InlineData(Engine.Safari, 1280)]
+    [InlineData(Engine.Safari, 390)]
+    [Trait("Verifies", "NAV-025")]
+    public async Task ABrowserThatKnowsNoPopoverShowsThePageAndMenuStillWorks(Engine engine, int width)
+    {
+        await OpenAsync(engine: engine, width: width);
+        await Page.RouteAsync("**/*", async route =>
+        {
+            if (route.Request.ResourceType is not ("document" or "stylesheet" or "script") || !route.Request.Url.StartsWith("http://127.0.0.1", StringComparison.Ordinal))
+            {
+                await route.FallbackAsync();
+                return;
+            }
+
+            var answer = await route.FetchAsync();
+            var body = (await answer.TextAsync()).Replace(":popover-open", ":nobody-knows-this").Replace("[popover]", "[data-popover]")
+                .Replace(" popover=", " data-popover=").Replace(" popover ", " data-popover ");
+            await route.FulfillAsync(new RouteFulfillOptions { Response = answer, Body = body });
+        });
+        await Page.GotoAsync(Here);
+
+        await ExpectClosedAsync();
+        await Expect(Mixes).ToBeHiddenAsync();
+        await Page.Locator("#own").ClickAsync();
+        await Expect(Page.Locator("#own")).ToBeFocusedAsync();
+        await Menu.ClickAsync();
+        await ExpectOpenAsync();
+        await Menu.ClickAsync();
+        await ExpectClosedAsync();
+        await Menu.ClickAsync();
+        await TypeAsync("d22");
+        await Page.Keyboard.PressAsync("Enter");
+
+        await ExpectAddressAsync("/TierLists/Double/22");
+        ForgiveTheLibrary();
     }
 
     [Fact]
