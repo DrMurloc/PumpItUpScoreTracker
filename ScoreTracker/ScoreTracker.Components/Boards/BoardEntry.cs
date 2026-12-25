@@ -10,6 +10,9 @@ public record BoardEntry(
     [Says("Empty when they aren’t on it: a dash. Equal scores carry the same place.")]
     public int? Place { get; init; }
 
+    [Says("Which row it is from the top. Only where more people share a place than fit on a page: then “Go to your place” finds the page.")]
+    public int? Row { get; init; }
+
     [Says("Last week’s place. Empty: “New”. When nobody on the board has one, there’s no column for it.")]
     public int? Was { get; init; }
 

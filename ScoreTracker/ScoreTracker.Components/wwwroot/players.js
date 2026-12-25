@@ -22,7 +22,7 @@
 
   document.addEventListener('keydown', e => {
     const box = e.target.closest?.(FIND); if (!box || e.isComposing) return;
-    if (e.key === 'Enter') { e.preventDefault(); box.closest(BOARDS).querySelector('.piu-board .go')?.click(); }
+    if (e.key === 'Enter') { e.preventDefault(); const board = box.closest(BOARDS), words = box.value.trim(); if (words) PIU.goTo(() => board.dataset.found === words ? board.querySelector('.piu-board .go') : null, go => go.click()); }
     if (e.key === 'Escape' && box.value) { e.preventDefault(); e.stopPropagation(); box.value = ''; box.dispatchEvent(new Event('input', { bubbles: true })); }
   });
 })();

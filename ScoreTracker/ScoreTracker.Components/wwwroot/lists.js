@@ -5,10 +5,10 @@
 
   let stop = () => { };
   const goTo = (find, reached) => {
-    stop(); let at = null; const look = () => { if (at?.isConnected) return; const el = find(); if (!el) return; at = el; carry(null); reached(el); };
-    const seen = new MutationObserver(look), over = setTimeout(() => stop(), FRESH), letGo = () => stop();
+    stop(); let at = null; const look = () => { if (at?.isConnected) return; const el = find(); if (!el) return; at = el; reached(el); };
+    const seen = new MutationObserver(look), over = setTimeout(() => stop(), FRESH), letGo = () => { stop(); if (at) carry(null); };
     stop = () => { seen.disconnect(); clearTimeout(over); ANSWERS.forEach(type => document.removeEventListener(type, letGo, true)); stop = () => { }; };
-    seen.observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-mark', 'data-at', 'class'] });
+    seen.observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-mark', 'data-at', 'data-found', 'class'] });
     ANSWERS.forEach(type => document.addEventListener(type, letGo, { capture: true, passive: true })); look();
   };
   const isPlain = e => e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
