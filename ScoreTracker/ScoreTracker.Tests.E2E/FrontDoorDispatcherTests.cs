@@ -1,4 +1,5 @@
 using Microsoft.Playwright;
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
 
@@ -74,6 +75,31 @@ public sealed class FrontDoorDispatcherTests : IAsyncLifetime
                 .ToHaveAttributeAsync("href", "https://piuscores.arroweclip.se/Welcome",
                     new LocatorAssertionsToHaveAttributeOptions { Timeout = 60_000 });
         }
+    }
+
+    [Theory]
+    [InlineData(360)]
+    [InlineData(390)]
+    [InlineData(961)]
+    [Trait("Verifies", "WELCOME-007")]
+    public async Task TheTierListCardsNamesWrapInsideTheScreen(int width)
+    {
+        foreach (var (song, order) in new[]
+                 {
+                     ("Halloween Party ~Multiverse~ - SHORT CUT -", 0),
+                     ("Stardream -Eurobeat Remix- - SHORT CUT -", 1),
+                     ("Hyperion - SHORT CUT -", 2)
+                 })
+            await _fixture.Seed.SeedTierListEntryAsync("Pass Count",
+                await _fixture.Seed.SeedPhoenix2ChartAsync(song, 21, "Single"), "Hard", order, MixEnum.Phoenix2);
+
+        await _page.SetViewportSizeAsync(width, 844);
+        await _page.GotoAsync("/Welcome");
+
+        await Expect(_page.Locator(".tier-name")).ToContainTextAsync("+ 1 more");
+        Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
+        Assert.True(await _page.Locator(".tier-name").EvaluateAsync<bool>("e => e.scrollWidth <= e.clientWidth"),
+            "the names are cut off instead of wrapping");
     }
 
     [Fact]

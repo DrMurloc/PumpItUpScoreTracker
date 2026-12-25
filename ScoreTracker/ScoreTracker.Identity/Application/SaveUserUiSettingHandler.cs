@@ -17,9 +17,6 @@ internal sealed class SaveUserUiSettingHandler : IRequestHandler<SaveUserUiSetti
 
     public async Task Handle(SaveUserUiSettingCommand request, CancellationToken cancellationToken)
     {
-        var settings = await _users.GetUserUiSettings(_currentUser.User.Id, cancellationToken);
-        settings[request.SettingName] = request.NewValue;
-        await _users.SaveUserUiSettings(_currentUser.User.Id, settings, cancellationToken);
-        
+        await _users.SaveUserUiSetting(_currentUser.User.Id, request.SettingName, request.NewValue, cancellationToken);
     }
 }

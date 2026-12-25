@@ -38,11 +38,13 @@ internal sealed partial class MoMReadHandler :
             : LiveSeason(seasons);
         if (season == null) return null;
         var allBoards = await _mom.GetBoards(seasons.Select(s => s.Id), cancellationToken);
-        var ofMix = seasons.Where(s => allBoards.Any(b => b.SeasonId == s.Id && b.Mix == request.Mix)).ToList();
+        var ofSeason = allBoards.Where(b => b.SeasonId == season.Id).ToArray();
+        var mix = MixToShow(season, ofSeason, request.Mix);
+        var ofMix = seasons.Where(s => allBoards.Any(b => b.SeasonId == s.Id && b.Mix == mix)).ToList();
         var previous = ofMix.Where(s => s.StartsAt < season.StartsAt).MaxBy(s => s.StartsAt);
         var next = ofMix.Where(s => s.StartsAt > season.StartsAt).MinBy(s => s.StartsAt);
 
-        var boards = BoardsInOrder(allBoards.Where(b => b.SeasonId == season.Id), request.Mix);
+        var boards = BoardsInOrder(ofSeason, mix);
         var sessions = await _mom.GetPublishedSessions(boards.Select(b => b.Id), cancellationToken);
         var players = await Players(sessions.Select(s => s.UserId), cancellationToken);
         var views = boards.Select(board =>
@@ -79,6 +81,14 @@ internal sealed partial class MoMReadHandler :
     {
         var now = _dateTime.Now;
         return season.StartsAt <= now && season.EndsAt > now;
+    }
+
+    private MixEnum MixToShow(MoMSeason season, IReadOnlyCollection<MoMBoardInfo> boards, MixEnum asked)
+    {
+        var hasEnded = season.EndsAt <= _dateTime.Now;
+        return hasEnded && boards.All(b => b.Mix != asked) && boards.Any(b => b.Mix == MixEnum.Phoenix)
+            ? MixEnum.Phoenix
+            : asked;
     }
 
     private MoMSeasonSummary Summary(MoMSeason season)

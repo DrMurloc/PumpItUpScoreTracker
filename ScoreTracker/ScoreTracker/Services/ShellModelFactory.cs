@@ -6,6 +6,7 @@ using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Web.Services.Contracts;
 using ScoreTracker.Web.Services.Theming;
 
 namespace ScoreTracker.Web.Services;
@@ -87,7 +88,7 @@ public sealed class ShellModelFactory
     {
         if (Enum.TryParse<MixEnum>(Setting(settings, MixSettingKey), out var saved)) return saved;
         if (Enum.TryParse<MixEnum>(http.Request.Cookies[MixCookieName], out var anonymous)) return anonymous;
-        return MixEnum.Phoenix;
+        return IUiSettingsAccessor.DefaultMix;
     }
 
     public static string SettingsCacheKey(Guid userId)

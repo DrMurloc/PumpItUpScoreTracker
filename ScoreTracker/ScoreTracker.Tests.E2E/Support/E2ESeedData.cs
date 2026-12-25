@@ -106,6 +106,21 @@ public sealed class E2ESeedData
         return await SeedChartAsync(MixIds.For(mix), songName, level, type, cancellationToken);
     }
 
+    public async Task SeedChartOnAnotherMixAsync(Guid chartId, MixEnum mix, int level,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureMixAsync(MixIds.For(mix), mix.ToString(), cancellationToken);
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        context.ChartMix.Add(new ChartMixEntity
+        {
+            Id = Guid.NewGuid(),
+            ChartId = chartId,
+            MixId = MixIds.For(mix),
+            Level = level
+        });
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task SeedChartCopyAsync(MixEnum mix, Guid chartId, int level,
         CancellationToken cancellationToken = default)
     {
@@ -309,11 +324,11 @@ public sealed class E2ESeedData
     }
 
     public async Task SeedWeeklyChartAsync(Guid chartId, DateTimeOffset expiration,
-        CancellationToken cancellationToken = default)
+        MixEnum mix = MixEnum.Phoenix, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[WeeklyTournamentChart] ([ChartId], [MixId], [ExpirationDate]) VALUES ({chartId}, {PhoenixMixId}, {expiration})",
+            $"INSERT INTO [scores].[WeeklyTournamentChart] ([ChartId], [MixId], [ExpirationDate]) VALUES ({chartId}, {MixIds.For(mix)}, {expiration})",
             cancellationToken);
     }
 
@@ -536,11 +551,11 @@ public sealed class E2ESeedData
     }
 
     public async Task SeedTierListEntryAsync(string tierListName, Guid chartId, string category, int order,
-        CancellationToken cancellationToken = default)
+        MixEnum mix = MixEnum.Phoenix, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[TierListEntry] ([Id], [TierListName], [ChartId], [Category], [Order]) VALUES ({Guid.NewGuid()}, {tierListName}, {chartId}, {category}, {order})",
+            $"INSERT INTO [scores].[TierListEntry] ([Id], [TierListName], [ChartId], [MixId], [Category], [Order]) VALUES ({Guid.NewGuid()}, {tierListName}, {chartId}, {MixIds.For(mix)}, {category}, {order})",
             cancellationToken);
     }
 
