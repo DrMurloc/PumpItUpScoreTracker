@@ -1,0 +1,35 @@
+<dl class="pg-all" data-pg-small>
+    <dt>Phoenix 2<small>and RISE, RISE Arcade</small></dt>
+    <dd>
+        @foreach (var level in new[] { 20, 22, 24 })
+        {
+            <DifficultyBubble Type="ChartType.Single" Level="level" Mix="MixEnum.Phoenix2" />
+        }
+        @foreach (var level in new[] { 20, 22, 26 })
+        {
+            <DifficultyBubble Type="ChartType.Double" Level="level" Mix="MixEnum.Phoenix2" />
+        }
+    </dd>
+    <dt>Phoenix</dt>
+    <dd>
+        @foreach (var level in new[] { 20, 22, 24 })
+        {
+            <DifficultyBubble Type="ChartType.Single" Level="level" Mix="MixEnum.Phoenix" />
+        }
+        @foreach (var level in new[] { 20, 22, 26 })
+        {
+            <DifficultyBubble Type="ChartType.Double" Level="level" Mix="MixEnum.Phoenix" />
+        }
+    </dd>
+    <dt>XX<small>and older</small></dt>
+    <dd>
+        @foreach (var level in new[] { 20, 22, 24 })
+        {
+            <DifficultyBubble Type="ChartType.Single" Level="level" Mix="MixEnum.XX" />
+        }
+        @foreach (var level in new[] { 20, 22, 26 })
+        {
+            <DifficultyBubble Type="ChartType.Double" Level="level" Mix="MixEnum.XX" />
+        }
+    </dd>
+</dl>

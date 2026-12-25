@@ -49,7 +49,7 @@ public abstract class LabTest(StorybookFixture storybook) : IAsyncLifetime
         await Page.AddInitScriptAsync("addEventListener('popstate', () => setTimeout(() => window.wentBack?.()))");
         if (before != null) await before(Page);
         await Page.GotoAsync($"/Lab/{what}");
-        if (what is "Live" or "LiveLines") await Expect(Box("ticks")).Not.ToHaveTextAsync("0");
+        if (what is "Live" or "LiveLines" or "LiveMarks") await Expect(Box("ticks")).Not.ToHaveTextAsync("0");
         Line.EachWay = TimeSpan.FromMilliseconds(75);
         Page.Request += (_, request) =>
         {

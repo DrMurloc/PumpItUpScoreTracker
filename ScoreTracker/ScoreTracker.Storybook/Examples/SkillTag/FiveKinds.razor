@@ -1,0 +1,13 @@
+<div class="pg-kinds">
+    <div class="top"><span></span><span>Core</span><span>Also there</span><span>With a number</span></div>
+    <div><b>Brackets</b><SkillTag Name="Brackets" Category="SkillKind.Brackets" Core="true" /><SkillTag Name="Bracket Runs" Category="SkillKind.Brackets" /><SkillTag Name="Bracket Drills" Category="SkillKind.Brackets" Amount="38%" /></div>
+    <div><b>Twists</b><SkillTag Name="Twists" Category="SkillKind.Twists" Core="true" /><SkillTag Name="Far Twists" Category="SkillKind.Twists" /><SkillTag Name="Over-90 Twists" Category="SkillKind.Twists" Amount="12%" /></div>
+    <div><b>Stamina and runs</b><SkillTag Name="Runs" Category="SkillKind.StaminaAndRuns" Core="true" /><SkillTag Name="Drills" Category="SkillKind.StaminaAndRuns" /><SkillTag Name="Longest run:" Category="SkillKind.StaminaAndRuns" Core="true" Amount="27s" /></div>
+    <div><b>Tech</b><SkillTag Name="Hands" Category="SkillKind.Tech" Core="true" Rare="true" /><SkillTag Name="Jacks" Category="SkillKind.Tech" /><SkillTag Name="Doublesteps" Category="SkillKind.Tech" Amount="9%" /></div>
+    <div><b>Doubles tech</b><SkillTag Name="Half-Double" Category="SkillKind.DoublesTech" Core="true" /><SkillTag Name="Yog Walks" Category="SkillKind.DoublesTech" /><SkillTag Name="Mid-6 Doubles" Category="SkillKind.DoublesTech" Amount="44%" /></div>
+    <div><b>None of them</b><SkillTag Name="Very Fast" Category="SkillKind.None" Core="true" /><SkillTag Name="Hardest 23s:" Category="SkillKind.None" Parts="_hardest" /><SkillTag Name="Difficulty Spike" Category="SkillKind.None" Core="true" Amount="+1.2" /></div>
+</div>
+
+@code {
+    private static readonly SkillPart[] _hardest = [new("Runs", SkillKind.StaminaAndRuns), new("Anchor Runs", SkillKind.StaminaAndRuns)];
+}

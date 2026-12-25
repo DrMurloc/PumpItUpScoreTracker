@@ -1,0 +1,102 @@
+<style>
+.pg-all{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:1.125rem 1.75rem;margin:0}
+.pg-all dt{font:600 var(--type-lead)/1.2 var(--font-display);letter-spacing:.005em}
+.pg-all dd{--bubble:2.5rem;display:flex;flex-wrap:wrap;gap:.5rem .625rem;margin:0}
+.pg-all .piu-bubble{--bubble:inherit}
+.pg-all[data-pg-small] dd{--bubble:2.25rem}
+.pg-all[data-pg-small] dt>small{display:block;font:400 var(--type-note)/1.4 var(--font-body);color:var(--mix-ink-muted)}
+.pg-songs{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;margin:0;padding:0;list-style:none}
+.pg-songs>li{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;column-gap:.875rem;padding:.75rem 1.25rem .875rem}
+.pg-songs>li+li{border-top:1px solid var(--line)}
+.pg-songs b{font:600 var(--type-lead)/1.25 var(--font-display);letter-spacing:.005em;overflow-wrap:anywhere}
+.pg-songs>li>span:last-child{display:flex;gap:.625rem}
+.pg-lit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem 1rem;justify-items:center;margin:0}
+.pg-lit figure{display:grid;justify-items:center;align-content:start;gap:1.125rem;margin:0;text-align:center}
+.pg-lit figure>span{display:flex;align-items:center;gap:1.5rem}
+.pg-lit figcaption{max-width:12rem;font-size:var(--type-note);line-height:1.4;color:var(--mix-ink-muted);text-wrap:balance}
+.pg-lit b{font:600 var(--type-lead)/1.25 var(--font-display);letter-spacing:.005em;color:var(--mix-ink)}
+.pg-lit figcaption>b{display:block}
+.pg-names{display:flex;flex-wrap:wrap;gap:.75rem .625rem;margin:0;padding:0;list-style:none}
+.pg-none{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem 1rem;align-items:start;justify-items:center;margin:0;text-align:center}
+.pg-none figure{display:grid;justify-items:center;gap:.625rem;margin:0}
+.pg-none figure>span{display:flex;align-items:center;gap:.75rem;min-height:4rem}
+.pg-none figcaption{max-width:9rem;font-size:var(--type-note);line-height:1.4;color:var(--mix-ink-muted);text-wrap:balance}
+.pg-chips{display:flex;gap:.5rem;--bubble:2.25rem}
+.pg-chips>.piu-bubble{--bubble:inherit}
+.pg-chips>b{display:inline-grid;place-items:center;min-width:2.5rem;height:1.75rem;padding-inline:.375rem;border:1px solid var(--c);border-radius:var(--round-1);background:color-mix(in srgb,var(--c) 26%,transparent);font:700 var(--type-body)/1 var(--font-display)}
+@@container stage (max-width:36rem){
+  .pg-all{grid-template-columns:minmax(0,1fr);gap:.5rem}.pg-all dd{--bubble:1.875rem;gap:.375rem .25rem;margin-bottom:.875rem}.pg-all dd:last-child{margin-bottom:0}.pg-all[data-pg-small] dd{--bubble:2.125rem}
+  .pg-songs>li{padding-inline:.875rem}
+  :is(.pg-lit,.pg-none){grid-template-columns:minmax(0,1fr);justify-items:start;text-align:start}:is(.pg-lit,.pg-none) figure{grid-template-columns:8.25rem minmax(0,1fr);align-items:center;align-content:center;justify-items:start;text-align:start}
+}
+@@container stage (max-width:16rem){:is(.pg-lit,.pg-none) figure{grid-template-columns:minmax(0,1fr)}.pg-all dd{--bubble:1.75rem}.pg-songs{grid-template-columns:auto minmax(0,1fr)}.pg-songs>li>span:last-child{grid-column:2;margin-top:.375rem}}
+</style>
+
+<Example Of="typeof(Examples.DifficultyBubble.EveryLevel)" Title="The game’s own pictures. Change the mix at the top and they change with it." />
+
+<Section Title="Try it">
+    <Play />
+</Section>
+
+<Section Title="When it glows">
+    <p>On Phoenix 2 only. Chart Details says the same thing in words, so nobody has to learn the colors.</p>
+    <Example Of="typeof(Examples.DifficultyBubble.WhenItGlows)" />
+</Section>
+
+<Section Title="Before Exceed">
+    <p>A chart had a name beside its level then, and one song can have a Hard 6 and a Crazy 6. So the name is in the label, as high as the picture would be. A Co-op of an older mix gets one too: it has a level as well as its players.</p>
+    <Example Of="typeof(Examples.DifficultyBubble.BeforeExceed)" />
+</Section>
+
+<Section Title="Three sets">
+    <p>The set goes with the mix the chart is in. A Phoenix score keeps the Phoenix picture on a Phoenix 2 page. XX and the older mixes have a set of their own.</p>
+    <Example Of="typeof(Examples.DifficultyBubble.ThreeSets)" NoCode="true" />
+</Section>
+
+<Section Title="As a link">
+    <Example Of="typeof(Examples.DifficultyBubble.ToTheOthers)" Title="To the other charts of a song. Press one." Flush="true" />
+    <EachMix Context="mix">
+        <States Min="138">
+            <State Label="Not a link"><DifficultyBubble Type="ChartType.Single" Level="22" Mix="mix" /></State>
+            <State Label="A link"><DifficultyBubble Type="ChartType.Single" Level="22" Mix="mix" Href="#" /></State>
+            <State Label="Under a mouse"><DifficultyBubble Type="ChartType.Single" Level="22" Mix="mix" Href="#" data-force="hover" /></State>
+            <State Label="Under a finger"><DifficultyBubble Type="ChartType.Single" Level="22" Mix="mix" Href="#" data-force="active" /></State>
+            <State Label="Reached by keyboard"><DifficultyBubble Type="ChartType.Single" Level="22" Mix="mix" Href="#" data-force="focus" /></State>
+            <State Label="Where you are"><DifficultyBubble Type="ChartType.Single" Level="22" Mix="mix" Href="#" aria-current="page" /></State>
+            <State Label="Off"><DifficultyBubble Type="ChartType.Single" Level="22" Mix="mix" Off="true" /></State>
+            <State Label="No picture"><DifficultyBubble Type="ChartType.Single" Level="22" Mix="mix" data-force="lost" /></State>
+        </States>
+    </EachMix>
+</Section>
+
+<Section Title="When there is no picture">
+    <Example Of="typeof(Examples.DifficultyBubble.NoPicture)" NoCode="true" />
+</Section>
+
+<Section Title="Never a chip">
+    <Duo>
+        <Do Title="The picture" Note="What players look for on the cabinet. Single or Double is in it as a word."><EachMix Context="mix"><div class="pg-chips"><DifficultyBubble Type="ChartType.Single" Level="22" Mix="mix" /><DifficultyBubble Type="ChartType.Double" Level="22" Mix="mix" /></div></EachMix></Do>
+        <Dont Title="A colored box" Note="Two of the same number, told apart by red and green."><div class="pg-chips"><b style="--c:var(--type-singles)">22</b><b style="--c:var(--type-doubles)">22</b></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly IReadOnlyDictionary<string, (ChartType Type, int? Level)> Sample = new Dictionary<string, (ChartType Type, int? Level)>
+    {
+        ["S22"] = (ChartType.Single, 22), ["D23"] = (ChartType.Double, 23), ["Co-op"] = (ChartType.CoOp, 2), ["Crazy 6"] = (ChartType.Single, 6),
+        ["Half-Double"] = (ChartType.HalfDouble, 8), ["No level"] = (ChartType.Single, null)
+    };
+
+    internal static readonly Playground Playground = new(typeof(DifficultyBubble),
+        new("Of", [.. Sample.Keys]) { Label = "Chart" }, new("Size", "row", "tile", "card", "page") { Start = "page" }, new("Glow", "none", "rare", "held"),
+        new("Link") { Label = "A link", Start = "false" }, new("Off"))
+    {
+        Sets = turned =>
+        [
+            ("Type", Sample[turned["Of"]].Type), ("Level", Sample[turned["Of"]].Level), ("Slot", turned["Of"] == "Crazy 6" ? LegacySlot.Crazy : null),
+            ("Mix", Named.ReadersMix), ("Href", turned.Is("Link") ? new Named("@url", "#") : null)
+        ]
+    };
+
+    internal static readonly RenderFragment Picture = @<EachMix Context="mix"><div style="display:flex;gap:.625rem"><DifficultyBubble Type="ChartType.Single" Level="22" Mix="mix" Size="ArtSize.Page" /><DifficultyBubble Type="ChartType.Double" Level="23" Mix="mix" Size="ArtSize.Page" /><DifficultyBubble Type="ChartType.CoOp" Level="2" Mix="mix" Size="ArtSize.Page" /></div></EachMix>;
+}

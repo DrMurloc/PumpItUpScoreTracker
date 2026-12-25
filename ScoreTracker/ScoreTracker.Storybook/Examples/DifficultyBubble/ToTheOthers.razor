@@ -1,0 +1,17 @@
+<ul class="pg-songs">
+    @foreach (var (lower, higher) in _songs)
+    {
+        <li>
+            <Jacket Song="higher.Song" Size="ArtSize.Row" />
+            <b translate="no">@higher.Song.Name</b>
+            <span><DifficultyBubble Chart="lower" Mix="Mix" Href="#" /><DifficultyBubble Chart="higher" Mix="Mix" Href="#" /></span>
+        </li>
+    }
+</ul>
+
+@code {
+    private static readonly (Chart Lower, Chart Higher)[] _songs =
+    [
+        (SampleCharts.AltaleSingle, SampleCharts.Altale), (SampleCharts.ParadoxxLower, SampleCharts.Paradoxx), (SampleCharts.SolveMyHurtSingle, SampleCharts.SolveMyHurt)
+    ];
+}

@@ -34,10 +34,15 @@
   let opener = null;
   document.addEventListener('click', e => { const by = e.target.closest?.('[popovertarget]'); if (!by) return; opener = by; by.focus({ preventScroll: true }); }, true);
   const openerOf = box => opener?.isConnected && opener.getAttribute('popovertarget') === box.id ? opener : document.querySelector(`[popovertarget="${box.id}"]`);
+  const spotOf = by => {
+    const { left, right, width, top, bottom } = by.getBoundingClientRect(), tile = by.matches('.piu-info') && by.closest('.piu-hero, .piu-stat'); if (!tile) return { left, right, width, top, bottom };
+    const number = tile.querySelector('.n'), low = number ? number.getBoundingClientRect().bottom + parseFloat(getComputedStyle(number).fontSize) * .14 : 0;
+    return { left, right, width, top, bottom: Math.max(tile.getBoundingClientRect().bottom, low) };
+  };
   const place = (box, by) => {
     if (box.dataset.sheet !== undefined) return;
     box.style.left = box.style.top = '0';
-    const at = by.getBoundingClientRect(), gap = 6, edge = 10, w = box.offsetWidth, h = box.offsetHeight, want = box.dataset.place || 'bottom start';
+    const at = spotOf(by), gap = 6, edge = 10, w = box.offsetWidth, h = box.offsetHeight, want = box.dataset.place || 'bottom start';
     const up = want.includes('top') || (at.bottom + gap + h > innerHeight - edge && at.top - gap - h > edge);
     const from = want.includes('end') ? at.right - w : want.includes('center') ? at.left + at.width / 2 - w / 2 : at.left;
     const x = Math.max(edge, Math.min(from, document.documentElement.clientWidth - w - edge)), y = Math.max(edge, up ? at.top - gap - h : Math.min(at.bottom + gap, innerHeight - edge - h));
@@ -71,5 +76,5 @@
     ask(by.dataset.asks, open);
   });
 
-  window.PIU = { arrives, openerOf, place, tell, forget };
+  window.PIU = { arrives, openerOf, spotOf, place, tell, forget };
 })();

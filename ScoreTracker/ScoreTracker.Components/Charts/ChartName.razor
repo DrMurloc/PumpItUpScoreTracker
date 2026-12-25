@@ -1,0 +1,50 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("A link to the chart. A press opens it over the page; Ctrl and a press, or the middle button, opens its own page in a new tab.")]
+@attribute [AnswersKey("Tab", "Reaches it, and shows the whole name when it’s cut.")]
+@attribute [AnswersKey("Enter", "Opens the chart.")]
+@attribute [AnswersKey("Ctrl + Enter", "Opens its page in a new tab.")]
+
+@if (Plain)
+{
+    <span @attributes="More" class="piu-chartname" data-size="@Size.Word()">@Inside</span>
+}
+else
+{
+    <a @attributes="More" class="piu-chartname" href="@($"/Chart/{Chart.Id}")" data-size="@Size.Word()">@Inside</a>
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("Which one.")]
+    public Chart Chart { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Which bubbles it takes, and which page it opens.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [Says("The small picture. Off in the middle of a sentence. In a box under 208 px it leaves by itself.")]
+    public bool ShowPicture { get; set; } = true;
+
+    [Parameter]
+    [Says("A quiet line under the name: the artist, “In Phoenix”.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("`Medium` or `Small`: pictures 28 or 22 high.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("No link, for inside something that’s pressed as a whole.")]
+    public bool Plain { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private RenderFragment Inside => @<text><DifficultyBubble Chart="Chart" Mix="Mix" />@if (ShowPicture) {@GameMarks.Jacket(Chart.Song)}<span class="who"><span class="name" translate="no">@Chart.Song.Name</span>@if (Note != null) {<span class="note">@Note</span>}</span></text>;
+}

@@ -1,6 +1,8 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using ScoreTracker.Components;
+using ScoreTracker.SharedKernel.Enums;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components.Library;
@@ -137,5 +139,32 @@ public sealed class StatTilesTests : ComponentTestBase
         Assert.Equal("bar", tiles.Find(".piu-stats[data-under] > .piu-stat > .under").TextContent);
     }
 
+    [Fact]
+    public void AChangeStandsBesideItsNumberAndBesideAPlaceItCountsPlaces()
+    {
+        var tiles = Draw(new StatItem("PUMBILITY", "17,738") { Change = 512.4 }, new StatItem("World", $"#{754}") { Change = 55 }, new StatItem("Charts", "36"));
+
+        Assert.Equal(["+512", "55"], tiles.FindAll(".value > .piu-delta").Select(change => change.TextContent));
+        Assert.Equal([null, "Up 55 places"], tiles.FindAll(".value > .piu-delta").Select(change => change.GetAttribute("aria-label")));
+    }
+
+    [Fact]
+    public void AGradesPictureLeansByTheRoomItsFileLeavesBeforeTheLetter()
+    {
+        var tiles = Draw(new StatItem("Average grade", "S") { Picture = Grade("S") }, new StatItem("Best grade", "SSS") { Picture = Grade("SSS") });
+
+        Assert.Equal(["--lean:0.22", "--lean:0"], tiles.FindAll(".value").Select(value => value.GetAttribute("style")));
+        Assert.Equal(["S", "SSS"], tiles.FindAll(".value > .n > img.piu-art").Select(picture => picture.GetAttribute("alt")));
+    }
+
     private IRenderedComponent<StatTiles> Draw(params StatItem[] items) => RenderComponent<StatTiles>(p => p.Add(x => x.Label, "Yours").Add(x => x.Items, items));
+
+    private static RenderFragment Grade(string name) => builder =>
+    {
+        builder.OpenComponent<GameArt>(0);
+        builder.AddComponentParameter(1, nameof(GameArt.Art), ArtKind.Grade);
+        builder.AddComponentParameter(2, nameof(GameArt.Name), name);
+        builder.AddComponentParameter(3, nameof(GameArt.Mix), MixEnum.Phoenix2);
+        builder.CloseComponent();
+    };
 }

@@ -1,0 +1,50 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("No words are read aloud for it: the song’s name is beside it. A video that plays in its place is a `ChartVideo`.")]
+
+@if (Fade)
+{
+    <span @attributes="More" class="piu-jacket" data-fade data-shape="@Shape.Word()" data-off="@Grey.When()" style="@Width">@GameMarks.FadedJacket(Song, Eager)</span>
+}
+else
+{
+    @GameMarks.Jacket(Song, Width, Shape.Word(), Grey, Eager, More)
+}
+
+@code {
+    private static readonly IReadOnlyDictionary<ArtSize, (string Wide, string Square)> Widths = new Dictionary<ArtSize, (string Wide, string Square)>
+    {
+        [ArtSize.Row] = ("4rem", "2.25rem"), [ArtSize.Tile] = ("8rem", "4.5rem"), [ArtSize.Card] = ("12rem", "6.75rem"), [ArtSize.Page] = ("24.4375rem", "13.75rem")
+    };
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Its picture and its name.")]
+    public Song Song { get; set; } = null!;
+
+    [Parameter]
+    [Says("`Wide` is 16 by 9. `Square` cuts the sides. `Cover` fills its box.")]
+    public JacketShape Shape { get; set; }
+
+    [Parameter]
+    [Says("`Row` 36 px high, `Tile` 72, `Card` 108, `Page` 220. `Cover` takes its size from the box.")]
+    public ArtSize Size { get; set; } = ArtSize.Card;
+
+    [Parameter]
+    [Says("Darkens toward the foot, so words can be read on it.")]
+    public bool Fade { get; set; }
+
+    [Parameter]
+    [Says("A broken run, or not in your set.")]
+    public bool Grey { get; set; }
+
+    [Parameter]
+    [Says("Loads at once. For the first ones on a page.")]
+    public bool Eager { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string? Width => Shape == JacketShape.Cover ? null : $"--jacket:{(Shape == JacketShape.Square ? Widths[Size].Square : Widths[Size].Wide)}";
+}

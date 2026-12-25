@@ -325,3 +325,4 @@ button.piu-commentbox:active>.piu-box{background:var(--press)}
 @container (max-width:26rem){.piu-board[data-wide]{grid-template-columns:auto auto minmax(0,1fr) repeat(calc(var(--cols,1) - var(--d1,0) - var(--dm,0) - var(--d2,0)),auto)}}
 .piu-board .note:has(>.piu-tag){display:flex;flex-wrap:wrap;gap:.1875rem;padding-top:.125rem}.piu-board .note>.piu-tag{min-height:1rem;padding:0 .25rem;font-size:var(--type-small);letter-spacing:.03em}
 .piu-comment .words>.cut{padding-inline-start:.25rem;margin-inline-start:-.25rem}
+.piu-player>.flag[data-lost]{display:block!important;visibility:hidden}

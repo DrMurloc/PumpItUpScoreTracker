@@ -1,0 +1,24 @@
+<ul class="pg-ladder">
+    @foreach (var (score, name) in _ladder)
+    {
+        <li><Score Value="score" Mix="MixEnum.Phoenix2" /><small>@name</small></li>
+    }
+</ul>
+
+@code {
+    private static readonly (ScoreEntry Score, string Name)[] _ladder =
+    [
+        (new(1_000_000), "The End of the World S20"),
+        (new(992_696, PhoenixPlate.TalentedGame), "8 6 - FULL SONG - S21"),
+        (new(986_593, PhoenixPlate.MarvelousGame), "Cleaner - SHORT CUT - S22"),
+        (new(982_276, PhoenixPlate.TalentedGame), "Odin D23"),
+        (new(977_427, PhoenixPlate.SuperbGame), "4NT S22"),
+        (new(971_066, PhoenixPlate.MarvelousGame), "Star Command D23"),
+        (new(969_418, PhoenixPlate.TalentedGame), "Rush-More S22"),
+        (new(954_255, PhoenixPlate.FairGame), "What Happened D23"),
+        (new(945_672, PhoenixPlate.FairGame), "Scorpion King D23"),
+        (new(928_410, PhoenixPlate.TalentedGame), "Achluoias S24"),
+        (new(900_857, PhoenixPlate.TalentedGame), "Further S24, TWISTR’s"),
+        (new(855_091, PhoenixPlate.FairGame), "Paradoxx S26")
+    ];
+}

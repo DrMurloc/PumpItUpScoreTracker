@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using ScoreTracker.Domain.Models.Titles;
 using ScoreTracker.SharedKernel.Enums;
 using Xunit;
 
@@ -118,6 +119,14 @@ public sealed class MixProfilesTests
     {
         Assert.Equal(mix == MixEnum.Phoenix2, mix.HasPhoenix1Carryover());
         Assert.Equal(mix == MixEnum.Phoenix2, mix.HasRiseLink());
+    }
+
+    [Theory]
+    [MemberData(nameof(EveryMix))]
+    [Trait("Verifies", "TITLE-001")]
+    public void AMixHasTitlesWhereTheSiteHasAListOfThem(MixEnum mix)
+    {
+        Assert.Equal(TitleLists.For(mix) != null || mix == MixEnum.XX, mix.HasTitles());
     }
 
     [Theory]

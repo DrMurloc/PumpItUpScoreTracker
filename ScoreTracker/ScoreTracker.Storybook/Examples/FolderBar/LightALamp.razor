@@ -1,0 +1,22 @@
+<div class="pg-last">
+    <FolderBar GradeCounts="_grades" Total="102" Mix="MixEnum.Phoenix2">
+        <Lead><DifficultyBubble Type="ChartType.Single" Level="19" Mix="MixEnum.Phoenix2" Size="ArtSize.Tile" /></Lead>
+    </FolderBar>
+    <div class="piu-row"><Button Icon="@(_isLit ? null : IconName.Add)" OnClick="Press">@(_isLit ? "Start over" : "Record STAGER, 977,240")</Button></div>
+</div>
+
+@code {
+    private bool _isLit;
+
+    private Dictionary<PhoenixLetterGrade, int> _grades = new()
+    {
+        [PhoenixLetterGrade.SSSPlus] = 9, [PhoenixLetterGrade.SSS] = 18, [PhoenixLetterGrade.SSPlus] = 24, [PhoenixLetterGrade.SS] = 19,
+        [PhoenixLetterGrade.SPlus] = 14, [PhoenixLetterGrade.S] = 9, [PhoenixLetterGrade.AAAPlus] = 6, [PhoenixLetterGrade.AAA] = 2
+    };
+
+    private void Press()
+    {
+        _isLit = !_isLit;
+        _grades = new Dictionary<PhoenixLetterGrade, int>(_grades) { [PhoenixLetterGrade.SPlus] = _isLit ? 15 : 14 };
+    }
+}

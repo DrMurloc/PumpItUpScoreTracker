@@ -1,0 +1,95 @@
+@namespace ScoreTracker.Components
+@using Microsoft.AspNetCore.Components.Rendering
+@attribute [Says("A link to the player’s page, unless they keep it private or `Plain` is set. Never a person drawn any other way.")]
+@attribute [AnswersKey("Enter", "Opens the player’s page.")]
+@inject IStringLocalizer L
+
+@if (Goes)
+{
+    <a @attributes="More" class="piu-player" href="@Player.Href" data-flag="@HasFlag.When()" data-size="@Size.Word()" data-long="@IsLong.When()" data-note="@((Note != null).When())" style="@Height">@Inside</a>
+}
+else
+{
+    <span @attributes="More" class="piu-player" data-flag="@HasFlag.When()" data-size="@Size.Word()" data-long="@IsLong.When()" data-note="@((Note != null).When())" data-gone="@Player.HasLeft.When()" style="@Height">@Inside</span>
+}
+
+@code {
+    private const int LongestWhole = 14;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Name, face, flag, address, and whether the page is private.")]
+    public PlayerCard Player { get; set; } = null!;
+
+    [Parameter]
+    [Says("`None`, `You`, `Rival`, `Community` or `Both`. Leave it out in a list where everyone would have it.")]
+    public PlayerMark Mark { get; set; }
+
+    [Parameter]
+    [Says("`Row` 24, `Tile` 32, `Card` 40, `Page` 56. The name grows with it from `Card`, and at `Page` it’s never cut.")]
+    public ArtSize Size { get; set; }
+
+    [Parameter]
+    [Says("Leaves the picture out.")]
+    public bool Face { get; set; } = true;
+
+    [Parameter]
+    [Says("Leaves the flag out. With it the country is read aloud after the name: “TWISTR, Brazil”.")]
+    public bool Flag { get; set; } = true;
+
+    [Parameter]
+    [Says("One line under the name: the piugame.com tag, a title.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("The name without its link, inside something that is already one.")]
+    public bool Plain { get; set; }
+
+    [Parameter]
+    [Says("A small check: this name on an official board belongs to an account here.")]
+    public bool Checked { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool Goes => Player is { Href: not null, IsPrivate: false, HasLeft: false } && !Plain;
+
+    private bool HasFlag => Flag && Player is { Flag: not null, HasLeft: false };
+
+    private bool IsLong => Size == ArtSize.Page && Name.EnumerateRunes().Count() > LongestWhole;
+
+    private string Name => Player.HasLeft ? L["Someone who left"] : Player.Name;
+
+    private string Height => $"--face:{(Face ? Faces.HeightOf(Size) : "0rem")}";
+
+    private bool IsRival => Mark is PlayerMark.Rival or PlayerMark.Both;
+
+    private bool IsNear => Mark is PlayerMark.Community or PlayerMark.Both;
+
+    private bool IsKnownHere => Checked && Mark == PlayerMark.None;
+
+    private RenderFragment Inside => @<text>@if (HasFlag) {<img class="flag" src="@Player.Flag" alt="" />}@if (Face) {@Faces.Of(Player)}<span class="name">@Written</span>@if (HasFlag && Player.Country != null) {<span class="piu-hide">, @Player.Country</span>}@if (Note == null) {@Signs} else {@if (IsKnownHere || Mark != PlayerMark.None) {<span class="after">@Signs</span>}<span class="note">@Note</span>}</text>;
+
+    private RenderFragment Signs => @<text>@if (IsKnownHere) {<svg class="piu-icon checked" viewBox="0 0 24 24" role="img" aria-label="@L["On PIU Scores"]">@IconArt.Of(IconName.Official)</svg>}@if (Mark == PlayerMark.You) {<span class="piu-sign" style="--m:var(--you)">@L["You"]</span>}@if (IsRival) {<span class="piu-sign" style="--m:var(--rival)"><svg class="piu-icon" viewBox="0 0 24 24" role="img" aria-label="@L["Rival"]">@IconArt.Of(IconName.Rivals)</svg></span>}@if (IsNear) {<span class="piu-sign" style="--m:var(--community)"><svg class="piu-icon" viewBox="0 0 24 24" role="img" aria-label="@L["In your communities"]">@IconArt.Of(IconName.Communities)</svg></span>}</text>;
+
+    private RenderFragment Written => builder =>
+    {
+        var from = 0;
+        if (Size == ArtSize.Page) from = Break(builder, Name);
+        builder.AddContent(2, Name[from..]);
+    };
+
+    private static int Break(RenderTreeBuilder builder, string name)
+    {
+        var from = 0;
+        for (var at = 1; at < name.Length; at++)
+        {
+            if (!char.IsLower(name[at - 1]) || !char.IsUpper(name[at])) continue;
+            builder.AddContent(0, name[from..at]);
+            builder.AddMarkupContent(1, "<wbr>");
+            from = at;
+        }
+
+        return from;
+    }
+}

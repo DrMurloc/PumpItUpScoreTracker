@@ -1,0 +1,27 @@
+@namespace ScoreTracker.Components
+@attribute [Says("A `ChartCard`, a `ChartTile` and a `ChartRow` draw it from `ChartItem.Value`.")]
+@inject IStringLocalizer L
+
+<span @attributes="More" class="piu-value" data-tone="@(Value.StartsWith('+') ? Tone.Good.Sign() : null)" data-hollow="@Hollow.When()" data-size="@Size.Word()">@Value@if (Unit != null) {@(" ")<i class="unit">@Unit</i>}@if (Hollow) {<span class="piu-hide">@L[", not in your top 50"]</span>}</span>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("“364”, “364.07” or “868”. One that begins with a plus is a gain and takes the good ink. The score that earns it is in the chart’s note: “S at 970,000”.")]
+    public string Value { get; set; } = "";
+
+    [Parameter]
+    [Says("“pts”, where a number alone could be PUMBILITY.")]
+    public string? Unit { get; set; }
+
+    [Parameter]
+    [Says("Only a line around it: it isn’t in your top 50. Read aloud, it says so.")]
+    public bool Hollow { get; set; }
+
+    [Parameter]
+    [Says("12, 13 or 18 px.")]
+    public Size Size { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

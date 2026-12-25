@@ -42,6 +42,7 @@ public sealed class RequirementCoverageTests
         "docs/specs/score-ledger/scores-api.md",
         "docs/specs/shell/components.md",
         "docs/specs/shell/feature-toggles.md",
+        "docs/specs/shell/game-components.md",
         "docs/specs/shell/recent-pages.md",
         "docs/specs/shell/storybook.md",
     };

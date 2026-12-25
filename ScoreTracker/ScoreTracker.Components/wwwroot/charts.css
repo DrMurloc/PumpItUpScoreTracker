@@ -35,7 +35,7 @@
 [data-off]:is(.piu-chart,.piu-tile,.piu-chartrow) :is(.art,.piu-jacket,.piu-bubble,.piu-grade,.piu-plate),:is(.piu-bubble,.piu-jacket)[data-off]{filter:grayscale(1) brightness(.62)}
 .piu-chart[data-off]>.over>.name,.piu-chartrow[data-off] .name,.piu-chartrow[data-off]>.mine>.piu-mark{color:var(--mix-ink-muted)}
 button:is(.piu-tile,.name){appearance:none;padding:0;border:0;text-align:left;cursor:pointer}
-button.name{background:none}
+:where([class*="piu-"]) button.name{background:none}
 button.piu-tile{width:100%;font:inherit}
 :is(.piu-chart,.piu-tile,.piu-chartrow):not([data-picked]) .pick{display:none}
 .piu-chartrow[data-picked]>.end>.pick{display:grid;place-items:center;width:1.25rem;height:1.25rem;margin-inline:.375rem;border-radius:50%;background:var(--mix-primary);color:var(--mix-primary-contrast)}
@@ -195,3 +195,6 @@ a.piu-chartname:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
 .piu-chartpeek>.piu-jacket{--jacket:100%;border-radius:var(--round-3)}
 .piu-chartpeek>.line{display:flex;align-items:center;gap:.75rem}
 .piu-chart>.more>p{margin:0}
+:is(img.piu-bubble,.piu-bubble[data-instead]){width:calc(var(--bubble,1.75rem) * var(--wide,1.212));object-fit:contain}
+.piu-bubble[data-instead]{display:grid}
+.piu-bubble[data-none]>b{font-size:max(.6875rem,calc(var(--bubble,1.75rem)*.46))}

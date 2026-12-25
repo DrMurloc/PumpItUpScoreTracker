@@ -1,0 +1,55 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("Five counts and the longest combo. They read aloud with their names, whatever is drawn.")]
+@attribute [AnswersKey("Enter, Space", "Open it, when it can be pressed.")]
+@inject IStringLocalizer L
+
+@if (OnOpen.HasDelegate)
+{
+    <button type="button" @attributes="More" class="piu-judge" data-size="@Size.Word()" aria-label="@L["What this score lost: {0}", Aloud]" @onclick="OnOpen">@Counted@IconArt.Draw(IconName.Next)</button>
+}
+else
+{
+    <span @attributes="More" class="piu-judge" role="img" data-size="@Size.Word()" aria-label="@Aloud">@Counted</span>
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("Perfect, Great, Good, Bad, Miss and the longest combo.")]
+    public JudgementCounts Counts { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Which judgements the mix has.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [Says("`Small` is one line: first letters for the words, and × for the combo.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("It was pressed. Without it the row can’t be pressed. Open `ScoreCost`.")]
+    public EventCallback OnOpen { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private IEnumerable<(Judgment Kind, string Word, string Letters, int Count, string Read)> Kinds =>
+    [
+        (Judgment.Perfect, L["Perfect"], "P", Counts.Perfects, L["{0} Perfect", Counts.Perfects.ToString("N0")]),
+        (Judgment.Great, L["Great"], "Gr", Counts.Greats, Counts.Greats == 1 ? L["1 Great"] : L["{0} Greats", Counts.Greats.ToString("N0")]),
+        (Judgment.Good, L["Good"], "Go", Counts.Goods, Counts.Goods == 1 ? L["1 Good"] : L["{0} Goods", Counts.Goods.ToString("N0")]),
+        (Judgment.Bad, L["Bad"], "B", Counts.Bads, Counts.Bads == 1 ? L["1 Bad"] : L["{0} Bads", Counts.Bads.ToString("N0")]),
+        (Judgment.Miss, L["Miss"], "M", Counts.Misses, Counts.Misses == 1 ? L["1 Miss"] : L["{0} Misses", Counts.Misses.ToString("N0")])
+    ];
+
+    private string Aloud => string.Join(", ", Kinds.Select(kind => kind.Read).Concat(Counts.MaxCombo is { } combo ? [L["longest combo {0}", combo.ToString("N0")]] : []));
+
+    private RenderFragment Counted => @<text>@foreach (var kind in Kinds) {@One(kind.Kind.Name(), Size == Size.Small ? kind.Letters : kind.Word, kind.Count.ToString("N0"), kind.Count == 0)}@if (Counts.MaxCombo is { } combo) {@One("combo", Size == Size.Small ? null : L["Combo"].Value, $"{(Size == Size.Small ? "×" : "")}{combo:N0}", false)}</text>;
+
+    private RenderFragment One(string judge, string? word, string count, bool isNone) => Size == Size.Small
+        ? @<span class="j" data-judge="@judge" data-none="@isNone.When()">@if (word != null) {<i>@word</i>}<b>@count</b></span>
+        : @<span class="j" data-judge="@judge" data-none="@isNone.When()"><b>@count</b><i>@word</i></span>;
+}

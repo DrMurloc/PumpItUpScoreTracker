@@ -36,6 +36,8 @@
 .pg-align>div>span{font-size:var(--type-dense);line-height:1.4;color:var(--mix-ink-muted)}
 .pg-align>div>span>code{display:block;width:max-content;margin-bottom:.25rem;color:var(--mix-ink)}
 .pg-align .piu-num{font-size:var(--type-head);line-height:1}
+.pg-give{flex:1 1 10rem}
+.pg-small{flex:none;width:6rem}
 @@container stage (max-width:30rem){.pg-align>div{grid-template-columns:minmax(0,1fr)}}
 </style>
 
@@ -98,13 +100,13 @@
     ];
 
     internal static readonly RenderFragment Picture = @<div style="display:grid;width:100%;gap:10px;padding:10px;border-radius:10px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mix-accent) 80%,transparent) 0 1px,transparent 1px 5px) color-mix(in srgb,var(--mix-accent) 22%,transparent)">
-        <div style="display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:10px">@Cell<div style="display:grid;gap:10px;align-content:space-between">@Cell@Cell</div></div>
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">@Cell@Cell@Cell</div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:10px">@Cell("Cleaner - SHORT CUT -")<div style="display:grid;gap:10px;align-content:space-between">@Cell("Star Command")@Cell("INFINITY")</div></div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">@Cell("8 6 - FULL SONG -")@Cell("Altale")@Cell("PRiMA MATERiA")</div>
     </div>;
 
     private static readonly RenderFragment SignIn = @<div class="piu-stack"><SectionHead HeadingLevel="3" Title="Sign-in" /><ul class="piu-list" aria-label="Sign-in"><ListRow Title="Discord" Note="Connected" /><ListRow Title="Google" Note="Not connected" /></ul></div>;
 
     private static readonly RenderFragment Tools = @<div class="piu-stack"><SectionHead HeadingLevel="3" Title="Tools" /><ul class="piu-list" aria-label="Tools"><ListRow Title="Set Planner" Note="Reads your scores" /><ListRow Title="Folder Counter" Note="Reads your scores" /></ul></div>;
 
-    private static RenderFragment Cell => @<span style="display:block;aspect-ratio:16/9;border-radius:4px;background:var(--mix-surface-muted)"></span>;
+    private static RenderFragment Cell(string song) => @<Jacket Song="SampleSongs.Named(song)" />;
 }

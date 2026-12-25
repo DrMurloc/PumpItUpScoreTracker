@@ -1,0 +1,57 @@
+<style>
+.pg-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(7rem,22%)),1fr));gap:1.5rem .75rem;margin:0;padding:0;list-style:none}
+.pg-wall>li{display:grid;gap:.5rem;justify-items:center;align-content:start;text-align:center}
+.pg-wall small{font:500 var(--type-note)/1.2 var(--font-display);font-variant-numeric:tabular-nums;color:var(--mix-ink-muted)}
+.pg-wall.names small{font-size:var(--type-body);color:var(--mix-ink)}
+.pg-mixes{display:grid;margin:0;padding:0;list-style:none}
+.pg-mixes>li{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;padding:.875rem 0;border-top:1px solid var(--line)}
+.pg-mixes>li:first-child{border-top:0;padding-top:0}.pg-mixes>li:last-child{padding-bottom:0}
+.pg-mixes>li>.piu-art{width:4.5rem;height:auto;aspect-ratio:var(--wide);line-height:1.6875rem}
+.pg-mixes span:not([class]){display:grid;grid-template-columns:repeat(auto-fill,minmax(3.125rem,1fr));justify-items:start;align-items:center;gap:.5rem 0;flex:1;min-width:min(100%,16rem)}
+.pg-size{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1.5rem 2.25rem}
+.pg-size>div{display:grid;gap:.625rem;justify-items:start}
+.pg-size span:not([class]){display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem}
+.pg-size small{font:500 var(--type-note)/1.2 var(--font-display);color:var(--mix-ink-muted)}
+.pg-flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(8.5rem,22%)),1fr));gap:.625rem 1rem;margin:0;padding:0;list-style:none}
+.pg-flags>li{display:flex;align-items:center;gap:.625rem;font:500 var(--type-body)/1.2 var(--font-display)}
+.pg-on{position:relative;display:grid;grid-template-columns:minmax(0,1fr);width:9.375rem;border-radius:var(--round-2);overflow:hidden}
+.pg-on>.piu-art{position:absolute;left:.375rem;bottom:.375rem}
+.pg-rem{--min:max(9rem,30%)}
+.pg-rem .piu-row>.piu-score{--g:2.75rem;--w:none}
+</style>
+
+<Example Of="typeof(Examples.GameArt.EveryGrade)" Title="Phoenix 2’s grades and the score each begins at." />
+
+<Section Title="Plates">
+    <Example Of="typeof(Examples.GameArt.EveryPlate)" Title="From lowest to best. The letters never stand without the full name near them." />
+</Section>
+
+<Section Title="Every mix has its own">
+    <p>Phoenix and Phoenix 2 share a set, and XX has eight grades and no plates.</p>
+    <Example Of="typeof(Examples.GameArt.EveryMix)" />
+</Section>
+
+<Section Title="Three sizes">
+    <p>The files are 44 to 48 high. Large is as big as they go.</p>
+    <Example Of="typeof(Examples.GameArt.ThreeSizes)" />
+    <Example Of="typeof(Examples.GameArt.Flags)" Title="A flag is 14 high in every size, and only in a list of countries." />
+</Section>
+
+<Section Title="Every state">
+    <div class="pg-rem">
+        <States>
+            <State Label="At rest"><GameArt Art="ArtKind.Grade" Name="SSS+" Mix="MixEnum.Phoenix2" Size="Size.Large" /></State>
+            <State Label="Off" Note="Not reached yet"><GameArt Art="ArtKind.Grade" Name="SSS+" Mix="MixEnum.Phoenix2" Size="Size.Large" Off="true" /></State>
+            <State Label="It didn’t load" Note="Its words, in the same space"><GameArt Art="ArtKind.Grade" Name="SSS+" Mix="MixEnum.Phoenix2" Size="Size.Large" data-force="lost" /></State>
+            <State Label="Broken" Note="The game has these too"><div class="piu-row"><Score Value="new ScoreEntry(PhoenixLetterGrade.S, ScoreResult.Broken)" Mix="MixEnum.Phoenix2" Show="ScoreParts.GradeOnly" /><Score Value="new ScoreEntry(PhoenixLetterGrade.AAA, ScoreResult.Broken)" Mix="MixEnum.Phoenix2" Show="ScoreParts.GradeOnly" /></div></State>
+            <State Label="On a picture" Note="No shade behind it"><span class="pg-on"><Jacket Song="PointBreak" /><GameArt Art="ArtKind.Grade" Name="S" Mix="MixEnum.Phoenix2" /></span></State>
+            <State Label="No picture" Note="A plate on XX"><GameArt Art="ArtKind.Plate" Name="Perfect Game" Mix="MixEnum.XX" /></State>
+        </States>
+    </div>
+</Section>
+
+@code {
+    private static readonly Song PointBreak = SampleSongs.Named("Point Break");
+
+    internal static readonly RenderFragment Picture = @<div class="piu-row"><GameArt Art="ArtKind.Grade" Name="SSS+" Mix="MixEnum.Phoenix2" Size="Size.Large" /><GameArt Art="ArtKind.Plate" Name="Perfect Game" Mix="MixEnum.Phoenix2" Size="Size.Large" /></div>;
+}

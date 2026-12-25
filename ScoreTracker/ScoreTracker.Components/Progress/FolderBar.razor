@@ -1,0 +1,146 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@inject IStringLocalizer L
+
+@if (Total > 0)
+{
+    if (Href != null)
+    {
+        <a @attributes="More" class="piu-folderbar" href="@Href" data-size="@Size.Word()" data-lamp="@IsLamp.When()" data-by="@(ByPlate ? "plate" : null)" style="@Look">@Inside</a>
+    }
+    else
+    {
+        <div @attributes="More" class="piu-folderbar" data-size="@Size.Word()" data-lamp="@IsLamp.When()" data-by="@(ByPlate ? "plate" : null)" style="@Look">@Inside</div>
+    }
+}
+
+@code {
+    private const int Whole = 100;
+
+    private static readonly int[] Steps = [20, 40, 60, 80];
+
+    private IReadOnlyList<Part> _parts = [];
+
+    [Parameter]
+    [Says("Charts at each grade. What’s missing from Total isn’t passed yet.")]
+    public IReadOnlyDictionary<PhoenixLetterGrade, int>? GradeCounts { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Charts in the folder. With none, nothing is drawn.")]
+    public int Total { get; set; }
+
+    [Parameter]
+    [Says("Charts at each plate, in place of the grades. One of the two is required.")]
+    public IReadOnlyDictionary<PhoenixPlate, int>? PlateCounts { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Which grades exist, and what they look like.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [Says("6, 12 or 24 high. The largest has its numbers.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("How much of it is passed and the grade held across that much, with marks at 20, 40, 60 and 80%. Grades only: plates have no level.")]
+    public bool ShowLevel { get; set; }
+
+    [Parameter]
+    [Says("Opens the folder. The whole row is the link.")]
+    public string? Href { get; set; }
+
+    [Parameter]
+    [Says("A DifficultyBubble, or words.")]
+    public RenderFragment? Lead { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool ByPlate => PlateCounts != null;
+
+    private bool HasLevel => ShowLevel && !ByPlate;
+
+    private bool IsLarge => Size == Size.Large;
+
+    private int Passed => _parts.Sum(part => part.Count);
+
+    private int Left => Math.Max(0, Total - Passed);
+
+    private bool IsLamp => Left == 0 && _parts.Count > 0;
+
+    private int Share => Math.Min(Whole, Whole * Passed / Total);
+
+    private int Step => IsLamp ? Whole : Steps.LastOrDefault(step => Share >= step);
+
+    private Part? Held
+    {
+        get
+        {
+            if (Step == 0) return null;
+            var (at, soFar) = ((Step * Total + Whole - 1) / Whole, 0);
+            return _parts.FirstOrDefault(part => (soFar += part.Count) >= at);
+        }
+    }
+
+    private string? Look
+    {
+        get
+        {
+            var height = Size switch { Size.Small => "--h:.375rem", Size.Large => "--h:1.5rem", _ => null };
+            var lamp = IsLamp ? $"--lamp:{_parts[^1].Color}" : null;
+            return (height, lamp) switch { (null, _) => lamp, (_, null) => height, _ => $"{height};{lamp}" };
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        _parts = PlateCounts is { } plates
+            ? Mix.AwardsOf().OrderDescending().Where(plate => plates.GetValueOrDefault(plate) > 0)
+                .Select(plate => new Part(plates[plate], plate.GetName(Mix), ThemeScales.PlateColor(plate), style => GameMarks.Plate(plate, Mix, false, style))).ToArray()
+            : PhoenixLetterGradeHelperMethods.LadderFor(Mix).Reverse().Where(grade => GradeCounts?.GetValueOrDefault(grade) > 0)
+                .Select(grade => new Part(GradeCounts![grade], grade.GetName(), Palettes.GradeVar(grade), style => GameMarks.Letter(grade, Mix, false, false, style))).ToArray();
+    }
+
+    private string Aloud
+    {
+        get
+        {
+            var counts = _parts.Select(part => $"{part.Count} {part.Name}").Concat(Left > 0 ? [L["{0} not passed yet", Left]] : []);
+            var folder = $"{(Total == 1 ? L["1 chart"] : L["{0} charts", Total])}. {string.Join(", ", counts)}.";
+            return IsLamp ? $"{folder} {L["Lamp earned: every chart at {0} or better.", _parts[^1].Name]}"
+                : !HasLevel ? folder
+                : $"{folder} {(Held is { } held ? L["{0}% passed, {1} or better across {2}%.", Share, held.Name, Step] : L["{0}% passed.", Share])}";
+        }
+    }
+
+    private RenderFragment Inside => @<span class="in">
+        @if (Lead != null)
+        {
+            <span class="lead">@Lead</span>
+        }
+        <span class="strip" role="img" aria-label="@Aloud">@foreach (var part in _parts) {<i style="--n:@part.Count;--c:@part.Color"><b>@part.Count</b></i>}@if (Left > 0) {<i class="rest" style="--n:@Left"><b>@Left</b></i>}</span>
+        @if (HasLevel && !IsLamp)
+        {
+            <span class="marks" aria-hidden="true">@foreach (var step in Steps) {<i style="--at:@(step)%" data-held="@((step < Step).When())" data-now="@((step == Step).When())"></i>}</span>
+        }
+        @if (HasLevel)
+        {
+            <span class="end" data-level aria-hidden="true">@if (!IsLamp && !IsLarge) {<span class="left">@StillLeft</span>}<span class="held">@if (Held is { } held) {@held.Draw(IsLarge ? "--art:1.5rem" : "--art:1rem")} else {<i></i>}<b>@(IsLamp ? L["Folder Lamp"] : $"{Share}%")</b></span></span>
+        }
+        else if (IsLamp || !IsLarge)
+        {
+            <span class="end" aria-hidden="true">@if (IsLamp) {@_parts[^1].Draw(IsLarge ? "--art:1.5rem" : "--art:1.125rem")} else {@StillLeft}</span>
+        }
+        @if (IsLarge)
+        {
+            <ul class="key" aria-hidden="true">@foreach (var part in _parts) {<li>@part.Draw("--art:1rem")<b>@part.Count</b></li>}@if (Left > 0) {<li class="rest"><i></i>@Figure.WithBold(L["{0} not passed", Left], Left.ToString())</li>}</ul>
+        }
+    </span>;
+
+    private string StillLeft => L["{0}\u00a0left", Left.ToString("N0")];
+
+    private sealed record Part(int Count, string Name, string Color, Func<string, RenderFragment> Draw);
+}

@@ -1,4 +1,5 @@
 using System.Web;
+using ScoreTracker.Components.Theming;
 using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Web.Services.Navigation;
@@ -36,10 +37,6 @@ public static class MixChoices
 
     public static string LogoFor(MixEnum mix)
     {
-        return mix switch
-        {
-            MixEnum.RiseArcade => "/img/mixes/rise.png",
-            _ => $"/img/mixes/{mix.ToString().ToLowerInvariant()}.png"
-        };
+        return GamePictures.Logo(mix);
     }
 }

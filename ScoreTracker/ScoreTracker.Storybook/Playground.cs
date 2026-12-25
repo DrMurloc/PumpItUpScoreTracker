@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Text;
 using Microsoft.AspNetCore.Components;
+using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Storybook;
 
@@ -20,7 +21,10 @@ public sealed class Knob(string name, params string[] options)
     public int To { get; init; }
 }
 
-public sealed record Named(string Code, object? Value = null);
+public sealed record Named(string Code, object? Value = null)
+{
+    public static readonly Named ReadersMix = new("Mix", MixEnum.Phoenix2);
+}
 
 public sealed class Turned(IEnumerable<Knob> knobs)
 {
@@ -69,10 +73,12 @@ public sealed class Playground
         return knob.Start is "true" or "false" || Setting(knob.Name)?.PropertyType == typeof(bool) ? KnobLook.Switch : KnobLook.Box;
     }
 
-    public RenderFragment Draw(Turned turned)
+    public bool FollowsTheMix(Turned turned) => Shown(turned).Values.Contains(Named.ReadersMix);
+
+    public RenderFragment Draw(Turned turned, MixEnum mix = MixEnum.Phoenix2)
     {
         var parameters = Shown(turned).Where(set => set.Value is not Named { Value: null })
-            .ToDictionary(set => set.Key, set => IsContent(set.Key) ? ContentOf(set.Value) : set.Value is Named named ? named.Value : set.Value);
+            .ToDictionary(set => set.Key, set => IsContent(set.Key) ? ContentOf(set.Value) : Equals(set.Value, Named.ReadersMix) ? mix : set.Value is Named named ? named.Value : set.Value);
         return Around(builder =>
         {
             builder.OpenComponent<DynamicComponent>(0);
@@ -117,6 +123,7 @@ public sealed class Playground
         if (word.Length == 0 || (word == "none" && knob.Options.Count > 0)) return setting.GetValue(_untouched);
         if (type.IsEnum) return Enum.Parse(type, word.Replace("-", ""), true);
         if (type == typeof(int)) return int.TryParse(word, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : setting.GetValue(_untouched);
+        if (type == typeof(double)) return double.TryParse(word, NumberStyles.Float, CultureInfo.InvariantCulture, out var amount) ? amount : setting.GetValue(_untouched);
         return word;
     }
 

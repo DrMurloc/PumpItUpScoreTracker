@@ -22,6 +22,25 @@ internal static class Figure
         if (cents.Length > 0) builder.AddMarkupContent(1, $"<i>{cents}</i>");
     };
 
+    public static RenderFragment WithBold(string words, string amount) => builder =>
+    {
+        var at = amount.Length == 0 ? -1 : words.IndexOf(amount, StringComparison.Ordinal);
+        if (at < 0)
+        {
+            builder.AddContent(0, words);
+            return;
+        }
+
+        builder.AddContent(1, words[..at]);
+        builder.OpenElement(2, "b");
+        builder.AddContent(3, amount);
+        builder.CloseElement();
+        builder.AddContent(4, words[(at + amount.Length)..]);
+    };
+
+    public static string AtTheStartOf(string words) =>
+        string.Concat(words.TakeWhile(letter => char.IsAsciiDigit(letter) || letter is '.' or ',' or ':' or '\u00a0' or '\u202f')).TrimEnd('\u00a0', '\u202f');
+
     public static (string Whole, string Cents) Split(string number)
     {
         var at = number.Length - Cents;

@@ -15,11 +15,16 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 ///         What stands in a dialog is followed as far as the source tells: its tags, the components those are made
 ///         of, the fragments it names from the same file, and, when it has a <c>data-slot</c>, what an
 ///         <c>&lt;OnDemand&gt;</c> draws there. Beside a dialog, and inside a <c>&lt;MudDialog&gt;</c>, MudBlazor is
-///         none of this rule's business.
+///         none of this rule's business. A tag in the library or in its storybook means one of theirs, also when a
+///         component of the site has the same name: neither project can reach the site.
 ///     </para>
 /// </summary>
 public sealed class NewDialogTests
 {
+    private const string Site = "ScoreTracker/ScoreTracker/";
+    private const string Library = "ScoreTracker/ScoreTracker.Components/";
+    private const string Storybook = "ScoreTracker/ScoreTracker.Storybook/";
+
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(5);
     private static readonly Regex Tag = new(@"<(?<name>[A-Z]\w*)", RegexOptions.None, Patience);
     private static readonly Regex Named = new(@"@(?<name>[A-Z_]\w*)", RegexOptions.None, Patience);
@@ -61,6 +66,20 @@ public sealed class NewDialogTests
         Assert.Empty(Problems(With(page)));
     }
 
+    [Theory]
+    [InlineData(Library, false)]
+    [InlineData(Storybook, false)]
+    [InlineData(Site, true)]
+    public void ANameTwoComponentsHaveIsTheSitesOnlyOnTheSite(string project, bool isFound)
+    {
+        var problems = Problems(new Dictionary<string, string>
+        {
+            [$"{project}Page.razor"] = "<Dialog Title=\"Odin\"><Bubble /></Dialog>", [$"{Library}Charts/Bubble.razor"] = "<img />", [$"{Site}Components/Bubble.razor"] = "<MudImage />"
+        });
+
+        Assert.Equal(isFound ? [$"{project}Page.razor:1 Dialog > Bubble > MudImage"] : [], problems);
+    }
+
     private static Dictionary<string, string> With(string page)
     {
         return new Dictionary<string, string>
@@ -94,7 +113,7 @@ public sealed class NewDialogTests
             foreach (var name in Tag.Matches(at.Markup).Select(m => m.Groups["name"].Value).Where(name => name != "Dialog"))
             {
                 if (name.StartsWith("Mud", StringComparison.Ordinal)) return $"{at.Trail} > {name}";
-                foreach (var file in files.Keys.Where(f => f.EndsWith($"/{name}.razor", StringComparison.Ordinal) && seen.Add(f)))
+                foreach (var file in files.Keys.Where(f => f.EndsWith($"/{name}.razor", StringComparison.Ordinal) && CanReach(at.File, f) && seen.Add(f)))
                     pending.Enqueue((file, files[file], $"{at.Trail} > {name}"));
             }
 
@@ -108,6 +127,11 @@ public sealed class NewDialogTests
         }
 
         return null;
+    }
+
+    private static bool CanReach(string from, string component)
+    {
+        return !component.StartsWith(Site, StringComparison.Ordinal) || !(from.StartsWith(Library, StringComparison.Ordinal) || from.StartsWith(Storybook, StringComparison.Ordinal));
     }
 
     private static string? FragmentIn(string text, string name)
