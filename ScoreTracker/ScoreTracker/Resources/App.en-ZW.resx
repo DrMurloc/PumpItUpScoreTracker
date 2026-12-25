@@ -8025,8 +8025,8 @@
   <data name="Passed {0} days later." xml:space="preserve">
     <value>Rglplgl {0} grrglmrgl blubblub.</value>
   </data>
-  <data name="Passed {0} of Phoenix 2's 144 co-ops." xml:space="preserve">
-    <value>Rglplgl {0} mrgl Phoenix 2'a 144 glorg-mr.</value>
+  <data name="Passed {0} of Phoenix 2's {1} co-ops." xml:space="preserve">
+    <value>Rglplgl {0} mrgl Phoenix 2'a {1} glorg-mr.</value>
   </data>
   <data name="Passed {0} with {1}." xml:space="preserve">
     <value>Rglplgl {0} glgrgl {1}.</value>
@@ -8266,8 +8266,8 @@
   <data name="Phoenix 2 does price a CO-OP chart, at a flat base of {0} — the way Phoenix priced one at {1} — but that is the CO-OP Rating, a separate number with its own titles and board. It adds nothing to PUMBILITY on either mix." xml:space="preserve">
 	  <value>Phoenix 2 gab arglglarg a CO-OP murgl, og a plom gogl ba {0} — a plag Phoenix gogl mrp og {1} — bum plab ur mrp CO-OP Mrglrg, a glorgargl mrpblarg murm murp mrgl mrglrgl ur mrglblarg. Mo roglub bomo ro PUMBILITY ap blgrlmrp mrg.</value>
   </data>
-  <data name="Phoenix 2 has 144." xml:space="preserve">
-    <value>Phoenix 2 rgl 144.</value>
+  <data name="Phoenix 2 has {0}." xml:space="preserve">
+    <value>Phoenix 2 rgl {0}.</value>
   </data>
   <data name="Phoenix 2 imports the charts from your play history." xml:space="preserve">
     <value>Phoenix 2 grubmurgl blu murgl mrgl blub lurg glorg.</value>
@@ -13683,9 +13683,6 @@
   </data>
   <data name="Where this score stands among your peers" xml:space="preserve">
     <value>Mrgbrgl mrp mrglrgl glarggrgl lurgmurp morp maglmurp</value>
-  </data>
-  <data name="Where you are" xml:space="preserve">
-    <value>Blarggrorp blub mrp</value>
   </data>
   <data name="Where you play, somebody else plays too." xml:space="preserve">
     <value>Blarggrorp blub grrglgrrgl, grogmurgl ugmorg lurg plgl.</value>

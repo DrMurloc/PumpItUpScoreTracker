@@ -11,13 +11,13 @@
         }
     </h2>
     <div class="tx" data-fit="box">
-        @if (_rung == null)
+        @if (_rung == null && _all > 0)
         {
-            <p class="why"><Say Text="@L["Phoenix 2 has 144."]" /></p>
+            <p class="why"><Say Text="@L["Phoenix 2 has {0}."]" With="[_all]" /></p>
         }
-        else if (_passed > 0)
+        else if (_passed > 0 && _all > 0)
         {
-            <p class="why"><Say Text="@L["Passed {0} of Phoenix 2's 144 co-ops."]" With="[SaidValue.Few(_passed)]" /></p>
+            <p class="why got"><Say Text="@L["Passed {0} of Phoenix 2's {1} co-ops."]" With="[SaidValue.Few(_passed), _all]" /></p>
         }
         @if (HowFar() is { } far)
         {
@@ -51,6 +51,7 @@
 @code {
     private const double AtLeastABit = .03;
 
+    private int _all;
     private int _passed;
     private int? _rung;
 
@@ -58,6 +59,7 @@
 
     protected override void OnParametersSet()
     {
+        _all = Recap.Shared.CoOps();
         _passed = Slide.Passed();
         _rung = Slide.Rung - 1;
     }

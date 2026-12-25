@@ -1,6 +1,5 @@
 namespace ScoreTracker.Recaps.Contracts;
 
-[ExcludeFromCodeCoverage]
 public sealed record RecapShared(int Players)
 {
     public int PlayersOnPhoenix2 { get; init; }
@@ -21,4 +20,9 @@ public sealed record RecapShared(int Players)
 
     public GroupBoards<Guid> Communities { get; init; } =
         new(0, new Dictionary<GroupBoard2026, IReadOnlyList<Standing<Guid>>>());
+
+    public int CoOps()
+    {
+        return CoOpsByPlayers.Values.Sum();
+    }
 }

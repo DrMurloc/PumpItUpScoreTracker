@@ -157,25 +157,40 @@ public sealed class E2ESeedData
     public async Task<Guid> SeedUserAsync(string name, bool isPublic = true,
         bool seenAnnouncements = true, CancellationToken cancellationToken = default)
     {
-        var userId = Guid.NewGuid();
+        var user = UserNamed(name, isPublic);
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
-        context.User.Add(new UserEntity
+        context.User.Add(user);
+        await context.SaveChangesAsync(cancellationToken);
+
+        if (seenAnnouncements)
+            await context.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO [scores].[UserSettings] ([UserId], [UiSettings]) VALUES ({user.Id}, {SeenAnnouncements})",
+                cancellationToken);
+
+        return user.Id;
+    }
+
+    public async Task<IReadOnlyList<Guid>> SeedUsersAsync(IEnumerable<string> names,
+        CancellationToken cancellationToken = default)
+    {
+        var users = names.Select(name => UserNamed(name, true)).ToArray();
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        context.User.AddRange(users);
+        await context.SaveChangesAsync(cancellationToken);
+        return users.Select(user => user.Id).ToArray();
+    }
+
+    private static UserEntity UserNamed(string name, bool isPublic)
+    {
+        return new UserEntity
         {
-            Id = userId,
+            Id = Guid.NewGuid(),
             Name = name,
             IsPublic = isPublic,
             ProfileImage = "https://e2e-files.invalid/avatar.png",
             IsContentLocked = false,
             ClaimsInvalidatedAt = new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero)
-        });
-        await context.SaveChangesAsync(cancellationToken);
-
-        if (seenAnnouncements)
-            await context.Database.ExecuteSqlInterpolatedAsync(
-                $"INSERT INTO [scores].[UserSettings] ([UserId], [UiSettings]) VALUES ({userId}, {SeenAnnouncements})",
-                cancellationToken);
-
-        return userId;
+        };
     }
 
     public static readonly Guid OwnerId = Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713");

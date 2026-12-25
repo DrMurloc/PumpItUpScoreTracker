@@ -74,7 +74,7 @@
                         <li>
                             @if (Recap.PersonOf(other.Id) is { } person)
                             {
-                                <PersonDoor Of="person"><Figure As="Poses.Of(other.Type)" Of="person" /><b><PersonName Of="person" /></b></PersonDoor>
+                                <PersonDoor Of="person"><Figure As="Poses.Of(other.Type)" Of="person" /><b><span data-fit="2"><PersonName Of="person" /></span></b></PersonDoor>
                             }
                             else
                             {

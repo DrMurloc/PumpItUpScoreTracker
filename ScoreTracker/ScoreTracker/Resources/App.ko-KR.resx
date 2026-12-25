@@ -7993,8 +7993,8 @@
   <data name="Passed {0} days later." xml:space="preserve">
     <value>{0}일 만에 클리어</value>
   </data>
-  <data name="Passed {0} of Phoenix 2's 144 co-ops." xml:space="preserve">
-    <value>Phoenix 2의 코옵 144개 중 {0}개를 클리어했습니다.</value>
+  <data name="Passed {0} of Phoenix 2's {1} co-ops." xml:space="preserve">
+    <value>Phoenix 2의 코옵 {1}개 중 {0}개를 클리어했습니다.</value>
   </data>
   <data name="Passed {0} with {1}." xml:space="preserve">
     <value>{0}, {1}점으로 클리어</value>
@@ -8233,8 +8233,8 @@
   <data name="Phoenix 2 does price a CO-OP chart, at a flat base of {0} — the way Phoenix priced one at {1} — but that is the CO-OP Rating, a separate number with its own titles and board. It adds nothing to PUMBILITY on either mix." xml:space="preserve">
 	  <value>Phoenix 2도 CO-OP 채보에 값을 매깁니다 — Phoenix가 {1}로 매겼듯이 고정 베이스 {0}으로 — 하지만 그것은 코옵 레이팅이라는 별도의 숫자로, 자체 칭호와 보드가 있습니다. 두 시리즈 모두에서 PUMBILITY에는 아무것도 더하지 않습니다.</value>
   </data>
-  <data name="Phoenix 2 has 144." xml:space="preserve">
-    <value>Phoenix 2에는 144개가 있습니다.</value>
+  <data name="Phoenix 2 has {0}." xml:space="preserve">
+    <value>Phoenix 2에는 {0}개가 있습니다.</value>
   </data>
   <data name="Phoenix 2 imports the charts from your play history." xml:space="preserve">
     <value>Phoenix 2에서는 플레이 기록에서 채보를 가져옵니다.</value>
@@ -13620,9 +13620,6 @@
   </data>
   <data name="Where this score stands among your peers" xml:space="preserve">
     <value>이 점수가 동료들 사이에서 어디에 있는지</value>
-  </data>
-  <data name="Where you are" xml:space="preserve">
-    <value>현재 위치</value>
   </data>
   <data name="Where you play, somebody else plays too." xml:space="preserve">
     <value>발판에 오르면 꼭 옆에 그 사람이 있습니다.</value>

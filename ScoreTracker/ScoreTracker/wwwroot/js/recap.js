@@ -7,6 +7,7 @@ const ready = new Set();
 const arrive = {};
 
 let at = 0;
+let isChoosing = false;
 let turning = 0;
 
 const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -216,8 +217,13 @@ function goOn(step) {
     else deck.scrollBy({ top: step * Math.min(left, deck.clientHeight * .8), behavior: isCalm() ? 'instant' : 'smooth' });
 }
 
+addEventListener('focusin', e => {
+    isChoosing = e.target.matches('input:focus-visible');
+});
+
 addEventListener('keydown', e => {
-    if (openSheets().length || e.altKey || e.ctrlKey || e.metaKey || (e.key === ' ' && e.target.closest('button, a'))) return;
+    if (openSheets().length || e.altKey || e.ctrlKey || e.metaKey) return;
+    if ((isChoosing && e.target.matches('input')) || (e.key === ' ' && e.target.closest('button, a'))) return;
     if (e.key === 'Home') goTo(0, true);
     else if (e.key === 'End') goTo(slides.length - 1, true);
     else if (e.key in steps) goOn(steps[e.key]);
