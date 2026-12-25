@@ -4033,6 +4033,9 @@
   <data name="Forget here" xml:space="preserve">
     <value>이 기기에서 삭제</value>
   </data>
+  <data name="Forget {0}" xml:space="preserve">
+    <value>최근 목록에서 빼기: {0}</value>
+  </data>
   <data name="Formula reverse-engineered by MR_WEQ · letter-grade ranges pinned by daryen." xml:space="preserve">
     <value>공식은 MR_WEQ 님이 역해석했으며 · 랭크 범위는 daryen 님이 확정했습니다.</value>
   </data>
@@ -9136,8 +9139,17 @@
   <data name="Recent failures" xml:space="preserve">
     <value>최근 실패</value>
   </data>
+  <data name="Recent folders" xml:space="preserve">
+    <value>최근 본 폴더</value>
+  </data>
   <data name="Recent imports" xml:space="preserve">
     <value>최근 가져오기</value>
+  </data>
+  <data name="Recent pages" xml:space="preserve">
+    <value>최근 본 페이지</value>
+  </data>
+  <data name="Recent pages: Clear" xml:space="preserve">
+    <value>목록 비우기</value>
   </data>
   <data name="Reconnecting…" xml:space="preserve">
     <value>다시 연결하는 중…</value>

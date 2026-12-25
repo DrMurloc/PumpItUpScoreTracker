@@ -4050,6 +4050,9 @@
   <data name="Forget here" xml:space="preserve">
     <value>Urgurg blubmorg</value>
   </data>
+  <data name="Forget {0}" xml:space="preserve">
+    <value>Urgurg {0}</value>
+  </data>
   <data name="Formula reverse-engineered by MR_WEQ · letter-grade ranges pinned by daryen." xml:space="preserve">
     <value>Blargmurm blogub pa MR_WEQ · rorgl grolgub gurgro pa daryen.</value>
   </data>
@@ -9175,8 +9178,17 @@
   <data name="Recent failures" xml:space="preserve">
     <value>Rublarg morglrgl</value>
   </data>
+  <data name="Recent folders" xml:space="preserve">
+    <value>Blarggrrgl blargblgrlmurp</value>
+  </data>
   <data name="Recent imports" xml:space="preserve">
     <value>Blarggrrgl glorggl</value>
+  </data>
+  <data name="Recent pages" xml:space="preserve">
+    <value>Blarggrrgl gromagl</value>
+  </data>
+  <data name="Recent pages: Clear" xml:space="preserve">
+    <value>Mrpmurg</value>
   </data>
   <data name="Reconnecting…" xml:space="preserve">
     <value>Urgmaglgrrglmurg…</value>
