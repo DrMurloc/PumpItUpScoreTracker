@@ -1,7 +1,5 @@
-using System.Data.Common;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.CompositionRoot;
@@ -33,7 +31,7 @@ public sealed class RecapRunInPiecesTests : IAsyncLifetime
 
     private readonly SqlServerFixture _fixture;
     private readonly TestDataSeeder _seed;
-    private readonly Reads _reads = new();
+    private readonly ReadWatch _watch = new();
     private readonly ServiceProvider _site;
 
     public RecapRunInPiecesTests(SqlServerFixture fixture)
@@ -46,7 +44,7 @@ public sealed class RecapRunInPiecesTests : IAsyncLifetime
         services.AddMediatR(o => o.RegisterServicesFromAssemblies(VerticalAssemblies.All()));
         services.AddInfrastructure(new AzureBlobConfiguration(),
             new SqlConfiguration { ConnectionString = fixture.ConnectionString }, new SendGridConfiguration());
-        services.ConfigureDbContext<ChartAttemptDbContext>(o => o.AddInterceptors(_reads));
+        services.ConfigureDbContext<ChartAttemptDbContext>(o => o.AddInterceptors(_watch));
         services.AddSingleton(Mock.Of<IDateTimeOffsetAccessor>(d =>
             d.Now == new DateTimeOffset(2026, 12, 14, 11, 45, 0, TimeSpan.Zero)));
         services.AddSingleton(Mock.Of<IBus>());
@@ -90,33 +88,19 @@ public sealed class RecapRunInPiecesTests : IAsyncLifetime
     public async Task NoReadOfARunTakesAWholeBigTableOrMoreThanTheUsualTime()
     {
         await GivenAPlayerWithARecordAndAPlaceOnABoard();
-        _reads.All.Clear();
+        _watch.Reads.Clear();
 
         await _site.GetRequiredService<RecapSaga>().Consume(Mock.Of<ConsumeContext<RebuildRecapsCommand>>(c =>
             c.Message == new RebuildRecapsCommand()));
 
         foreach (var table in new[] { "ScoreEventJournal", "PhoenixRecord", "OfficialLeaderboardPlacement" })
         {
-            var reads = _reads.All.Where(read => read.Sql.Contains($"[scores].[{table}]")).ToArray();
-            Assert.NotEmpty(reads);
-            Assert.All(reads, read => Assert.Matches(@"\[(Id|ChartId|LeaderboardId)\] >=? @", read.Sql));
+            Assert.NotEmpty(_watch.Of(table));
+            Assert.All(_watch.Of(table), sql => Assert.Matches(@"\[(Id|ChartId|LeaderboardId)\] >=? @", sql));
         }
 
-        Assert.All(_reads.All, read => Assert.Equal(TheUsualLimit, read.Limit));
+        Assert.All(_watch.Reads, read => Assert.Equal(TheUsualLimit, read.Limit));
         await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
         Assert.Equal(1, await database.Set<RecapEntity>().CountAsync());
-    }
-
-    private sealed class Reads : DbCommandInterceptor
-    {
-        public List<(string Sql, int Limit)> All { get; } = new();
-
-        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command,
-            CommandEventData eventData, InterceptionResult<DbDataReader> result,
-            CancellationToken cancellationToken = default)
-        {
-            if (eventData.CommandSource != CommandSource.SaveChanges) All.Add((command.CommandText, command.CommandTimeout));
-            return ValueTask.FromResult(result);
-        }
     }
 }

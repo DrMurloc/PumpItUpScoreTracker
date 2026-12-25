@@ -1,8 +1,13 @@
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Moq;
 using ScoreTracker.Catalog.Infrastructure;
 using ScoreTracker.Data.Persistence;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
+using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.ScoreLedger.Domain;
 using ScoreTracker.ScoreLedger.Infrastructure;
 using ScoreTracker.ScoreLedger.Infrastructure.Entities;
 using ScoreTracker.SharedKernel.Enums;
@@ -46,7 +51,7 @@ public sealed class EverybodysScoresInPiecesTests : IAsyncLifetime
         return ids.ToArray();
     }
 
-    private EFStoredScoreReader Reader() => new(_fixture.DbContextFactory,
+    private EFStoredScoreReader Reader(ReadWatch? watch = null) => new(watch?.On(_fixture) ?? _fixture.DbContextFactory,
         new EFChartRepository(new MemoryCache(new MemoryCacheOptions()), _fixture.DbContextFactory));
 
     private static async Task<T[]> All<T>(IAsyncEnumerable<T> rows)
@@ -75,6 +80,8 @@ public sealed class EverybodysScoresInPiecesTests : IAsyncLifetime
                 Play(player, chart, before.AddDays(1), import, 810_000 + 1000 * c + p, c % 5 == 0),
                 Play(player, chart, YearStarts.AddTicks(-1), "api:watcher-songlist", 700_000)
             };
+            played.AddRange(Enumerable.Range(1, 3).Select(days =>
+                Play(player, chart, before.AddDays(-days), ScoreJournalEntry.BackfillSource, 600_000)));
             if (p < 5) played.Add(Play(player, chart, YearStarts.AddDays(c), import, 900_000 + c));
             if (p > 3) played.Add(Play(player, chart, YearEnds.AddDays(-c - 1), import, 910_000 + c, mix: MixEnum.Phoenix2));
             return played;
@@ -111,11 +118,81 @@ public sealed class EverybodysScoresInPiecesTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "DECK-002")]
+    public async Task OnePlayersReadsGiveWhatEverybodysGiveForThem()
+    {
+        await SeedPlays();
+        foreach (var chart in _charts)
+            await new EFPhoenixRecordsRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()),
+                Mock.Of<IChartRepository>(), Mock.Of<IXXChartAttemptRepository>(), Mock.Of<IMediator>(),
+                Mock.Of<IPlayerStatsReader>(), new PeerScoreStore(_fixture.DbContextFactory)).UpdateBestAttempt(
+                MixEnum.Phoenix, _players[4], new RecordedPhoenixScore(chart, 900_000, null, false, YearStarts));
+        var mixes = new[] { MixEnum.Phoenix, MixEnum.Phoenix2 };
+        var plays = await All(Reader().GetPlays(mixes, YearStarts, YearEnds));
+        var passes = await All(Reader().GetPassesBefore(MixEnum.Phoenix, YearStarts));
+        var last = await Reader().GetLastDatedPlaysBefore(MixEnum.Phoenix, YearStarts);
+
+        foreach (var player in _players)
+        {
+            Assert.Equal(plays.Where(p => p.UserId == player).OrderBy(p => p.OccurredAt),
+                (await All(Reader().GetPlays(mixes, YearStarts, YearEnds, player))).OrderBy(p => p.OccurredAt));
+            Assert.Equal(passes.Where(p => p.UserId == player).OrderBy(p => p.ChartId),
+                (await All(Reader().GetPassesBefore(MixEnum.Phoenix, YearStarts, player))).OrderBy(p => p.ChartId));
+            Assert.Equal(last.Where(p => p.UserId == player),
+                await Reader().GetLastDatedPlaysBefore(MixEnum.Phoenix, YearStarts, player));
+        }
+
+        Assert.Equal((await All(Reader().GetRecords())).OrderBy(r => r.ChartId),
+            (await All(Reader().GetRecords(_players[4]))).OrderBy(r => r.ChartId));
+        Assert.Empty(await All(Reader().GetRecords(_players[0])));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-005")]
+    public async Task OnePlayersRowsAreFoundInAnIndexAndFetchedAFewHundredAtATimeByTheirIds()
+    {
+        var kept = (await SeedPlays()).Count(p => p.UserId == _players[4]);
+        Assert.InRange(kept, EFStoredScoreReader.RowsOfAPlayerAtOnce + 1, 2 * EFStoredScoreReader.RowsOfAPlayerAtOnce);
+        var watch = new ReadWatch();
+
+        await All(Reader(watch).GetPlays(new[] { MixEnum.Phoenix, MixEnum.Phoenix2 }, YearStarts, YearEnds, _players[4]));
+
+        Assert.Equal(3, watch.Reads.Count);
+        Assert.Matches(@"^SELECT \[s\]\.\[Id\]\s+FROM", watch.Reads[0].Sql);
+        Assert.All(watch.Reads.Skip(1), read => Assert.Matches(@"\[Id\] IN \(", read.Sql));
+        Assert.All(watch.Reads.Skip(1), read => Assert.InRange(System.Text.RegularExpressions.Regex.Matches(read.Sql, "@few").Count,
+            1, EFStoredScoreReader.RowsOfAPlayerAtOnce));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Verifies", "DECK-005")]
+    public async Task TheLastDatedPlaysComeWithTheReadOfThePlaysSinceThen(bool ofOnePlayer)
+    {
+        await SeedPlays();
+        Guid? player = ofOnePlayer ? _players[4] : null;
+        var watch = new ReadWatch();
+        var reader = Reader(watch);
+        await All(reader.GetPlays(new[] { MixEnum.Phoenix, MixEnum.Phoenix2 }, YearStarts, YearEnds, player));
+        watch.Reads.Clear();
+
+        var last = await reader.GetLastDatedPlaysBefore(MixEnum.Phoenix, YearStarts, player);
+
+        Assert.Empty(watch.Reads);
+        Assert.Equal((await Reader().GetLastDatedPlaysBefore(MixEnum.Phoenix, YearStarts, player)).OrderBy(p => p.UserId),
+            last.OrderBy(p => p.UserId));
+        Assert.Equal(ofOnePlayer ? 1 : _players.Length, last.Count);
+        Assert.Empty(await reader.GetLastDatedPlaysBefore(MixEnum.Phoenix2, YearStarts, player));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-002")]
     [Trait("Verifies", "DECK-005")]
     public async Task RecordsPastTheFirstPieceAreReadTooAndASeasonsAreNot()
     {
         const int seasons = 40;
         await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        database.Database.SetCommandTimeout(300);
         var kept = await database.Database.ExecuteSqlRawAsync(@"
             INSERT scores.PhoenixRecord (Id, UserId, ChartId, MixId, SeasonId, RecordedDate, Score, IsBroken)
             SELECT NEWID(), u.Id, c.Id, m.Id, s.value, '2026-10-03T12:00:00+00:00', 900000 + s.value, 0
