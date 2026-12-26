@@ -136,9 +136,9 @@ internal sealed class RecapSaga(
                 return false;
             }
 
-            if (player.FirstSeen == null) return false;
-
             var before = await recaps.GetSummaries(edition, new[] { userId }, cancellationToken);
+            if (player.FirstSeen == null && before.Count == 0) return false;
+
             if (maker.MakeOne(player, before.GetValueOrDefault(userId), morning) is not { } recap) return false;
 
             await recaps.Save(edition, readAt, new[] { recap }, cancellationToken);

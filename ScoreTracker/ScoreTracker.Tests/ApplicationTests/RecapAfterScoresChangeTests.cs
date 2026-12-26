@@ -236,6 +236,26 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DECK-009")]
+    [Trait("Verifies", "DECK-021")]
+    public async Task WhoeverDeletesTheirRatingHistoryTooGetsARecapOfWhatIsLeft()
+    {
+        _records.Add(new KeptRecord(PlayerOne, MixEnum.Phoenix2, _chart.Id, 950_000, null, false, Played));
+        for (var i = 0; i < 20; i++)
+            _plays.Add(new PlayBuilder().By(PlayerOne).On(_chart).At(Played.AddDays(7).AddMinutes(4 * i)));
+        await WorkEverybodyOut();
+        Assert.Equal((21, 1), (FactsOf(PlayerOne).Plays, FactsOf(PlayerOne).ChartsPassed));
+
+        _plays.RemoveAll(play => play.UserId == PlayerOne);
+        _firstSeen.Remove(PlayerOne);
+        await Save(0);
+        await Delete(bestScores: false, playHistory: true);
+        await LetTheTimePass();
+
+        Assert.Equal((0, 1), (FactsOf(PlayerOne).Plays, FactsOf(PlayerOne).ChartsPassed));
+    }
+
+    [Fact]
     [Trait("Verifies", "DECK-021")]
     public async Task AfterAStartTheFirstInLineReadsTheMorningBackAndNobodyWaitsForARun()
     {
