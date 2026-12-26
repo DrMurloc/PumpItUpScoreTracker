@@ -267,6 +267,7 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [Trait("Verifies", "LIB-016")]
     [InlineData(Engine.Chrome, "noted", "It starts again on Monday.")]
     [InlineData(Engine.Safari, "noted", "It starts again on Monday.")]
     [InlineData(Engine.Chrome, "reasoned", "Not with Weekly")]

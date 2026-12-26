@@ -2,7 +2,7 @@
 @using Microsoft.AspNetCore.Components.Forms
 @typeparam T
 @inherits ChoiceBase
-@attribute [Says("A set of radio buttons, so a screen reader says “2 of 3” by itself. The pick moves before the server answers. With one item left it draws the word alone. Also takes the seven words every field has: `Label`, `Note`, `Help`, `Error`, `Optional`, `Disabled` and `Why`. They’re on the Field page.")]
+@attribute [Says("A set of radio buttons, so a screen reader says “2 of 3” by itself. The pick moves before the server answers. With one item left it draws the word alone. With a `Note`, a `Help` or `Optional` its name shows above it. Also takes the seven words every field has: `Label`, `Note`, `Help`, `Error`, `Optional`, `Disabled` and `Why`. They’re on the Field page.")]
 @attribute [AnswersKey("Left / Right", "Moves the pick.")]
 @attribute [AnswersKey("Tab", "Leaves the whole group.")]
 @attribute [ReadsVariable("--on", "", "The tint of the one that’s on")]
