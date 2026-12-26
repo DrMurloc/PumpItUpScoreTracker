@@ -1,3 +1,5 @@
+using ScoreTracker.SharedKernel.Enums;
+
 namespace ScoreTracker.Recaps.Contracts;
 
 [ExcludeFromCodeCoverage]
@@ -78,6 +80,8 @@ public abstract record MoreDoor
 
     public sealed record ThirdCabinetsTheCharm(int Charts) : MoreDoor
     {
+        public MixEnum Newest { get; init; } = MixEnum.Phoenix2;
+
         public IReadOnlyList<ThenAndNow> Best { get; init; } = Array.Empty<ThenAndNow>();
     }
 

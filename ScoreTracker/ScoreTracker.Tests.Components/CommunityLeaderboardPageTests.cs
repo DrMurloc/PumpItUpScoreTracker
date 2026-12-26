@@ -49,14 +49,7 @@ public sealed class CommunityLeaderboardPageTests : ComponentTestBase
             .ReturnsAsync(Array.Empty<Chart>());
         _mediator.Setup(m => m.Send(It.IsAny<GetMyCommunitiesQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { new CommunityOverviewRecord(Name.From("Acme"), CommunityPrivacyType.Public, 1, false, Guid.NewGuid()) });
-        _mediator.Setup(m => m.Send(It.IsAny<GetCommunityLeaderboardQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[]
-            {
-                new CommunityLeaderboardRecord(Name.From("Tester"), true,
-                    new Uri("https://piu.test/avatar.png"), PlayerId,
-                    12000, 22, 500, 300, 900000, 867, 950000, 20.5, 871, 960000, 20.9, 852, 940000, 20.1,
-                    20.6, 20.8, 20.2)
-            });
+        GivenTheTesterIs(true);
         _mediator.Setup(m => m.Send(It.IsAny<GetMyCommunityRoleQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Communities.Contracts.CommunityRoleRecord(CommunityRole.Member, CommunityPermission.None));
         _mediator.Setup(m => m.Send(It.IsAny<GetCommunityPlayCountsQuery>(), It.IsAny<CancellationToken>()))
@@ -158,6 +151,18 @@ public sealed class CommunityLeaderboardPageTests : ComponentTestBase
         Assert.Equal(isRegional ? 0 : 1, cut.FindAll(".olb-grid-row").Count);
     }
 
+    private void GivenTheTesterIs(bool isPublic)
+    {
+        _mediator.Setup(m => m.Send(It.IsAny<GetCommunityLeaderboardQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new CommunityLeaderboardRecord(Name.From("Tester"), isPublic,
+                    new Uri("https://piu.test/avatar.png"), PlayerId,
+                    12000, 22, 500, 300, 900000, 867, 950000, 20.5, 871, 960000, 20.9, 852, 940000, 20.1,
+                    20.6, 20.8, 20.2)
+            });
+    }
+
     [Fact]
     [Trait("Verifies", "CBOARD-003")]
     [Trait("Verifies", "CBOARD-005")]
@@ -216,15 +221,33 @@ public sealed class CommunityLeaderboardPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "RECAP-022")]
-    public void RecapFlameOnlyRendersOnPhoenix()
+    public void UntilTheNewRecapIsOnTheFlameLeadsToTheOldOneOnPhoenixAlone()
     {
-        var cut = Render();
-        Assert.Contains("/PhoenixRecap", cut.Markup);
+        Assert.Equal("Phoenix Recap", Render().Find($"a[href='/Player/{PlayerId}/PhoenixRecap']").GetAttribute("title"));
 
         _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Phoenix2);
         var phoenix2 = Render();
         Assert.DoesNotContain("/PhoenixRecap", phoenix2.Markup);
+        Assert.DoesNotContain("/Recap/2026", phoenix2.Markup);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix, true)]
+    [InlineData(MixEnum.Rise, true)]
+    [InlineData(MixEnum.Rise, false)]
+    [Trait("Verifies", "CBOARD-005")]
+    [Trait("Verifies", "DECK-023")]
+    public void OnceItIsOnAPublicMembersRowCarriesTheSparkleOnEveryMix(MixEnum mix, bool isPublic)
+    {
+        Toggles.Set(FeatureToggle.Recap2026, FeatureState.Live);
+        _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(mix);
+        GivenTheTesterIs(isPublic);
+
+        var board = Render();
+
+        Assert.Equal(isPublic ? ["2026 Recap"] : [],
+            board.FindAll($"a[href='/Player/{PlayerId}/Recap/2026']").Select(button => button.GetAttribute("title")));
+        Assert.DoesNotContain("/PhoenixRecap", board.Markup);
     }
 
     [Fact]

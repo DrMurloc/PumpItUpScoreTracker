@@ -43,6 +43,9 @@ namespace ScoreTracker.Domain.SecondaryPorts
         Task<IReadOnlyList<AccountOnBoard>> GetAccountsOnChartBoards(MixEnum mix, DateTimeOffset from,
             DateTimeOffset until, Guid? userId = null, CancellationToken cancellationToken = default);
 
+        Task<IReadOnlyList<WeekOnBoards>> GetWeeksOnBoards(MixEnum mix, IReadOnlyCollection<Guid> userIds,
+            DateTimeOffset until, CancellationToken cancellationToken = default);
+
         Task<IReadOnlyDictionary<Guid, double>> GetAveragePopularity(MixEnum mix,
             CancellationToken cancellationToken = default);
     }
@@ -55,6 +58,9 @@ namespace ScoreTracker.Domain.SecondaryPorts
 
     [ExcludeFromCodeCoverage]
     public sealed record AccountOnBoard(Guid UserId, Guid ChartId, bool IsStillThere);
+
+    [ExcludeFromCodeCoverage]
+    public sealed record WeekOnBoards(Guid UserId, DateTimeOffset CompletedAt, int Boards, int BestPlace);
 
     [ExcludeFromCodeCoverage]
     public sealed record OfficialChartRanking(int Places, int LowestScore);

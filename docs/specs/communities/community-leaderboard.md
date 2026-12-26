@@ -100,7 +100,7 @@ leaderboard and colored as THEME-008 says, and a figure the page holds nothing f
 | Header | On Combined, Singles and Doubles | On CoOp | On a legacy mix |
 |---|---|---|---|
 | "#" | the place | the place | the place |
-| "Player" | the avatar and name, which open `/Player/{id}`, and the "Phoenix Recap" button as RECAP-022 says | the same | the same |
+| "Player" | the avatar and name, which open `/Player/{id}`, and the "2026 Recap" button as DECK-023 says | the same | the same |
 | "Playstyle" | the playstyle archetype, as RATING-014 says | the same | the same |
 | "Charts" | how many different charts the player's play history holds on the mix | the same | the same |
 | "Comp Lv", on CoOp "Completion" | the board's competitive level (see RATING-008), to two decimals: the competitive level on Combined, the Singles competitive level on Singles, the Doubles competitive level on Doubles | the co-op completion (see CBOARD-006) | the passes at SSS, SS, S and A, as "SSS / SS / S / A", under the heading "Comp Lv" |

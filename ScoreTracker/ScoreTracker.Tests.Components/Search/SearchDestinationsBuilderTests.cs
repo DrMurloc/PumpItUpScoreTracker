@@ -94,8 +94,7 @@ public sealed class SearchDestinationsBuilderTests
 
         Assert.Equal("/Player/{me}/Sessions", Page(file, "my-sessions").To);
         Assert.Equal("/TierLists/{type}/{level}/Breakdown", Page(file, "tier-lists-personalized-breakdown").To);
-        Assert.Contains("{me}", Page(file, "my-recap").To);
-        Assert.DoesNotContain(Build("en-US", MixEnum.Phoenix, false).Pages, p => p.Id == "my-recap");
+        Assert.Equal("/Player/{me}/Recap/2026", Page(file, "my-2026-recap").To);
     }
 
     [Fact]

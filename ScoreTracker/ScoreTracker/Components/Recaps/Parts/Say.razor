@@ -1,3 +1,7 @@
+@if (Pieces != null)
+{
+    @Written(Pieces, 0)
+}
 @for (var i = 0; i < _said.Count; i++)
 {
     if (i > 0)
@@ -23,6 +27,8 @@
 
     [Parameter] public IReadOnlyList<Sentence>? Sentences { get; set; }
 
+    [Parameter] public IReadOnlyList<SaidPiece>? Pieces { get; set; }
+
     [Parameter] public bool Plainly { get; set; }
 
     [Parameter] public bool BreaksWhereMarked { get; set; }
@@ -32,6 +38,8 @@
     protected override void OnParametersSet()
     {
         _said.Clear();
+        if (Pieces != null) return;
+
         var values = 0;
         foreach (var sentence in Sentences ?? [new Sentence(Text, With)])
         {

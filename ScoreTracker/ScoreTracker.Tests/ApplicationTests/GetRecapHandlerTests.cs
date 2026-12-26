@@ -38,6 +38,8 @@ public sealed class GetRecapHandlerTests
     private readonly Mock<IPlayerVisibilityReader> _visibility = new();
     private DateTimeOffset _now = InJanuary;
 
+    private WhatToShowInstead NobodysScoresAreRead => new(null!, _recaps.Object, FakeDateTime.At(_now).Object);
+
     public GetRecapHandlerTests()
     {
         GivenTheDeck(Deck);
@@ -115,7 +117,7 @@ public sealed class GetRecapHandlerTests
     private Task<SeenRecap?> Open(string edition = "2026")
     {
         return new GetRecapHandler(_users.Object, _visibility.Object, _communities.Object, _currentUser.Object,
-                _recaps.Object, new EverybodysSummaries(_recaps.Object, _cache), FakeDateTime.At(_now).Object)
+                _recaps.Object, new EverybodysSummaries(_recaps.Object, _cache), NobodysScoresAreRead, FakeDateTime.At(_now).Object)
             .Handle(new GetRecapQuery(edition, PlayerOne), CancellationToken.None);
     }
 
@@ -130,7 +132,7 @@ public sealed class GetRecapHandlerTests
 
         Assert.NotNull(recap);
         Assert.Same(Deck, recap.Deck);
-        Assert.False(recap.IsYours);
+        Assert.Equal((false, false), (recap.IsYours, recap.IsPrivate));
         Assert.Equal(new RecapPerson(PlayerOne, "PLAYERONE", new Uri("https://example.com/one.png")),
             recap.People[recap.PlayerId]);
     }
@@ -146,6 +148,7 @@ public sealed class GetRecapHandlerTests
         var recap = await Open();
 
         Assert.NotNull(recap);
+        Assert.True(recap.IsPrivate);
         Assert.True(recap.IsYours);
     }
 
@@ -171,17 +174,40 @@ public sealed class GetRecapHandlerTests
         _recaps.VerifyNoOtherCalls();
     }
 
-    [Fact]
+    [Theory]
+    [InlineData("2027-01-14T23:30:00Z", false, false)]
+    [InlineData("2027-01-14T23:30:00Z", true, false)]
+    [InlineData("2027-02-06T23:30:00Z", false, true)]
     [Trait("Verifies", "DECK-013")]
-    public async Task APlayerWithoutARecapIsStillKnownToWhoOpensIt()
+    [Trait("Verifies", "Y26OTHER-018")]
+    public async Task WhoeverOpensSomebodyWithoutARecapLearnsTheirNameAndNothingOfTheirScores(string now, bool isSignedIn, bool isFinal)
     {
         GivenPlayerOne(isPublic: true);
+        _recaps.Setup(r => r.Get("2026", PlayerOne, It.IsAny<CancellationToken>())).ReturnsAsync((KeptRecap?)null);
+        if (isSignedIn) SignedInAs(Visitor);
+        _now = DateTimeOffset.Parse(now);
 
-        var recap = await Open("winter-2027");
+        var recap = await Open();
 
         Assert.NotNull(recap);
         Assert.Null(recap.Deck);
-        Assert.Equal("PLAYERONE", recap.People[PlayerOne].Name);
+        Assert.Equal(new InPlaceOfARecap.SatThisOneOut(), recap.InItsPlace);
+        Assert.Equal((isFinal, isSignedIn), (recap.IsFinal, recap.IsSeenBySomebodySignedIn));
+        Assert.Equal("PLAYERONE", Assert.Single(recap.People).Value.Name);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Verifies", "Y26OTHER-017")]
+    public async Task TheLastSlideKnowsWhetherWhoeverLooksIsSignedIn(bool isSignedIn)
+    {
+        GivenPlayerOne(isPublic: true);
+        if (isSignedIn) TheVisitorKnows();
+
+        var recap = await Open();
+
+        Assert.Equal((false, isSignedIn, true), (recap!.IsYours, recap.IsSeenBySomebodySignedIn, recap.InItsPlace == null));
     }
 
     [Theory]

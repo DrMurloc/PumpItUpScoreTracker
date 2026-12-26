@@ -19,6 +19,8 @@ public sealed record RecapShared(int Players)
 
     public IReadOnlyList<int> CoOpTitleHolders { get; init; } = Array.Empty<int>();
 
+    public UsualImport? UsualImport { get; init; }
+
     public GroupBoards<string> Flags { get; init; } =
         new(0, new Dictionary<GroupBoard2026, IReadOnlyList<Standing<string>>>());
 
@@ -30,3 +32,6 @@ public sealed record RecapShared(int Players)
         return CoOpsByPlayers.Values.Sum();
     }
 }
+
+[ExcludeFromCodeCoverage]
+public sealed record UsualImport(int Plays, int PassedCharts, int Titles);

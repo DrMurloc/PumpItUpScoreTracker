@@ -17,8 +17,8 @@ public sealed class RecapTitleLettersTests : RecapTestBase
     private const string InTheTitleFace = "h1, h2, h3, h4, .tt, .pad .go, .k, .rc-l, .br span, ol b, ol i, .grudge .you, "
         + ".under .tag, .crew .cloth, .sh-boards .kinds label, .sh-who .is b, .sh-who .ask em, .sh-who .song, "
         + ".set .kinds b, .set .hd p, .set .c b, .set small, .set strong, .sh-thing small, .and, .sh-fan .la, .sh-owes .f p, .sh-third th, "
-        + ".sh-anyday li em";
-    private const string GivenByOthers = ".na, .v-person, .v-community, .v-song, .v-chart, .v-artist";
+        + ".sh-anyday li em, .known .v-place, .brought .said p:first-child, .empty .alt, .press > span";
+    private const string GivenByOthers = ".na, .v-person, .v-community, .v-song, .v-chart, .v-artist, small[data-fit]";
 
     private const string Country = "Chile";
 
@@ -66,7 +66,7 @@ public sealed class RecapTitleLettersTests : RecapTestBase
             Year = year, Type = AType(PlayerType2026.PumpMashter, known: PlayerTwo.Id) with { Habits = habits },
             Card = new CardSlide(EveryRecord<Proof>().ToArray())
         };
-        foreach (var deck in DecksAmongOthers().Concat(DecksOnRise()).Concat(DecksWithOlderMixes())) yield return deck;
+        foreach (var deck in DecksAmongOthers().Concat(DecksOnRise()).Concat(DecksWithOlderMixes()).Concat(DecksOfEverybodyElse())) yield return deck;
         yield return DeckOf() with
         {
             Grudge = new GrudgeSlide(LogIn.Id, new[] { false, false, true }),
@@ -125,6 +125,33 @@ public sealed class RecapTitleLettersTests : RecapTestBase
         yield return DeckOf() with { OlderMixes = onlySome with { TwoSongs = ofADay } };
     }
 
+    private static IEnumerable<RecapDeck> DecksOfEverybodyElse()
+    {
+        var score = new ScoreOnAMix(MixEnum.Phoenix2, LogIn.Id, 931_000);
+        var brought = new BroughtSlide(MixEnum.Phoenix2, 235) { Plays = 285, Since = new DateOnly(2026, 8, 3), Titles = 45 };
+        yield return DeckOf() with
+        {
+            Hello = new HelloSlide(813, false), Brought = brought, Ahead = new AheadSlide(24, score, true), HardestPass = score, Next = WhatComesNext.Phoenix2,
+            NameGotHereFirst = new NameGotHereFirstSlide([new WeekOnTheBoards(new DateOnly(2026, 9, 6), 36)]) { BestPlace = 11 }
+        };
+        yield return DeckOf() with
+        {
+            Brought = brought with { IsUndefeated = true, ChartsByName = [score], Plays = 1 }, Ahead = new AheadSlide(24, score, false),
+            Next = WhatComesNext.ImportAfterEverySession
+        };
+        yield return DeckOf() with { Next = WhatComesNext.KeepTheWatcherOpen };
+    }
+
+    private static IEnumerable<OpenedRecap> PagesInPlaceOfARecap()
+    {
+        yield return Without(new InPlaceOfARecap.NothingOnRecord(new UsualImport(89, 72, 15)));
+        yield return Without(new InPlaceOfARecap.OnItsWay());
+        yield return Without(new InPlaceOfARecap.NothingThisYear(239, 6, new ScoreOnAMix(MixEnum.Phoenix, LogIn.Id, 960_200)));
+        yield return Without(new InPlaceOfARecap.TooLate(120));
+        yield return Without(new InPlaceOfARecap.SatThisOneOut());
+        yield return Without(new InPlaceOfARecap.SatThisOneOut(), isSeenBySomebodySignedIn: false);
+    }
+
     private static GroupBoards<T> BoardsLedBy<T>(T group) where T : notnull
     {
         return new GroupBoards<T>(18, Enum.GetValues<GroupBoard2026>().ToDictionary(board => board,
@@ -145,7 +172,7 @@ public sealed class RecapTitleLettersTests : RecapTestBase
                     Achievements = new Dictionary<Achievement2026, Achieved> { [Achievement2026.TacoCat] = new(LogIn.Id, null, null, 912_219) }
                 }
             }
-        }, [.. RecapDoorsTests.Charts, OnRise]));
+        }, [.. RecapDoorsTests.Charts, OnRise])).Concat(PagesInPlaceOfARecap());
     }
 
     [Theory]

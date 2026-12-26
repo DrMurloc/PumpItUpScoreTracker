@@ -4,6 +4,15 @@ namespace ScoreTracker.Recaps.Domain;
 
 internal static class AheadOfTheMost
 {
+    private const int PeopleWorthASlide = 10;
+
+    public static AheadSlide? WorthASlide(PlayerOnMix player, Guid person, BestPasses everybody, bool isAlready)
+    {
+        return Of(player, person, everybody) is { People: >= PeopleWorthASlide } ahead
+            ? new AheadSlide(ahead.People, new ScoreOnAMix(player.Mix, ahead.ChartId, ahead.Score), isAlready)
+            : null;
+    }
+
     public static AheadOf? Of(PlayerOnMix player, Guid person, BestPasses everybody)
     {
         return player.PassedCharts.Values.Where(p => p.BestScore != null)

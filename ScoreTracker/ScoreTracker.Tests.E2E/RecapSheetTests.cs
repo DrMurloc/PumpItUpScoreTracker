@@ -175,6 +175,7 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
     [Trait("Verifies", "DECK-017")]
     public async Task ASlideIsFittedBeforeItComesInHoweverSoonSomebodyGetsThere()
     {
+        await SignInTheBrowserAsThePlayerOf(_recap);
         await OpenOn("card");
         var gotThereLater = await Page.EvaluateAsync<string>(SizeOfTheTitleOnTheCard);
 

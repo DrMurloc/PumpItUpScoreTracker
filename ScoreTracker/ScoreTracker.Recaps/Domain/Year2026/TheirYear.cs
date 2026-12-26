@@ -78,7 +78,7 @@ internal sealed class TheirYear
 
     public int ChartsOnAPad => ChartsThisYearOn(Phoenix2) + ChartsThisYearOn(Phoenix);
 
-    public bool IsOnRiseAlone => ChartsOnAPad == 0;
+    public bool IsOnRiseAlone => ChartsOnAPad == 0 && OnAKeyboard.Count > 0;
 
     public bool HasEverPlayedOnAPad => ChartsOnAPad + Phoenix.PassedCharts.Count
         + Year.Player.Scores.PassedOnPhoenixBefore.Count + Year.Player.Scores.OlderMixes.Count > 0;

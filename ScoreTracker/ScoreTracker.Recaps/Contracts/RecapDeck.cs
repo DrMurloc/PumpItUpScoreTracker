@@ -7,13 +7,23 @@ public sealed record RecapDeck(IReadOnlyList<PlainFacts> Facts)
 {
     public CoverSlide? Cover { get; init; }
 
+    public HelloSlide? Hello { get; init; }
+
+    public NameGotHereFirstSlide? NameGotHereFirst { get; init; }
+
+    public BroughtSlide? Brought { get; init; }
+
     public GoodbyeSlide? Goodbye { get; init; }
+
+    public AheadSlide? Ahead { get; init; }
 
     public YearSlide? Year { get; init; }
 
     public TypeSlide? Type { get; init; }
 
     public EarlySlide? Early { get; init; }
+
+    public ScoreOnAMix? HardestPass { get; init; }
 
     public GrudgeSlide? Grudge { get; init; }
 
@@ -35,11 +45,15 @@ public sealed record RecapDeck(IReadOnlyList<PlainFacts> Facts)
 
     public WholeSetSlide? TheWholeSet { get; init; }
 
+    public WhatComesNext? Next { get; init; }
+
     public IReadOnlyList<Guid> Known { get; init; } = Array.Empty<Guid>();
 
     public IReadOnlyList<MixEnum> MixesOfItsCharts()
     {
         return (Card?.Proofs ?? []).OfType<PlainProof>().Select(proof => proof.Mix).Concat(Rise?.MixesOfItsCharts() ?? [])
+            .Concat((Brought?.ChartsByName ?? []).Append(Ahead?.Score).Append(HardestPass).OfType<ScoreOnAMix>().Select(score => score.Mix))
+            .Concat((More?.Doors ?? []).OfType<MoreDoor.ThirdCabinetsTheCharm>().Select(third => third.Newest))
             .Concat(Year?.What is WhatHappened.TheBreakthroughOnPhoenix { FirstChartWhenNotTheirHardestOfAll: not null }
                 ? [MixEnum.Phoenix]
                 : [])

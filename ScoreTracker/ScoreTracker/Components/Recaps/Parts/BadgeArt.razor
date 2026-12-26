@@ -4,8 +4,6 @@
 </span>
 
 @code {
-    private const double HalfTheWindowsWidth = 53;
-    private const double HalfTheWindowsHeight = 29;
     private static readonly (double Left, double Top, double Width, double Height) Window = (8, 7, 104, 56);
 
     private string _look = string.Empty;
@@ -19,15 +17,8 @@
     {
         var picture = BadgePictures.Of(Of);
         _picture = picture.Address;
-        var (width, height) = (112 * picture.Zoom, 63 * picture.Zoom);
-        var x = 60 - width * Within(picture.Across, HalfTheWindowsWidth / width);
-        var y = 35 - height * Within(picture.Down, HalfTheWindowsHeight / height);
+        var (x, y, width, height) = picture.InItsFrame();
         _look = Invariant($"--x:{(x - Window.Left) / Window.Width * 100:0.0}%;--y:{(y - Window.Top) / Window.Height * 100:0.0}%;")
             + Invariant($"--w:{width / Window.Width * 100:0.0}%;--h:{height / Window.Height * 100:0.0}%");
-    }
-
-    private static double Within(double percent, double margin)
-    {
-        return Math.Max(margin, Math.Min(1 - margin, percent / 100));
     }
 }

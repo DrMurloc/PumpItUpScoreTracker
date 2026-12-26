@@ -1,17 +1,20 @@
 <RecapPaint />
 <CascadingValue Value="Of" IsFixed="true">
-    <main class="deck" tabindex="-1">
+    <main class="deck" tabindex="-1" data-asks-again="@Of.AsksAgainAs">
         @ChildContent
-        <p class="stamp">
-            @if (Of.IsFinal)
-            {
-                <Say Text="@L["Final. Worked out {0}."]" With="[Of.WorkedOutOn]" />
-            }
-            else
-            {
-                <Say Text="@L["Updated {0}"]" With="[Of.WorkedOutOn]" />
-            }
-        </p>
+        @if (Of.InItsPlace == null)
+        {
+            <p class="stamp">
+                @if (Of.IsFinal)
+                {
+                    <Say Text="@L["Final. Worked out {0}."]" With="[Of.WorkedOutOn]" />
+                }
+                else
+                {
+                    <Say Text="@L["Updated {0}"]" With="[Of.WorkedOutOn]" />
+                }
+            </p>
+        }
     </main>
     <SignPaint />
 </CascadingValue>

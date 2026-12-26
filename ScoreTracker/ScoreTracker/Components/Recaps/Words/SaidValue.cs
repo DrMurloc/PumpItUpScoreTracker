@@ -99,6 +99,11 @@ public sealed class SaidValue
         return new SaidValue("month", words => words.Month(day), true);
     }
 
+    public static SaidValue ShortDay(DateOnly day)
+    {
+        return new SaidValue("day", words => words.ShortDay(day));
+    }
+
     public static SaidValue Weekday(string days)
     {
         return new SaidValue("weekday", _ => days, true);

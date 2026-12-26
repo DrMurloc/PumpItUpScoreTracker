@@ -27,7 +27,7 @@ public sealed class DestinationsTests
         "pumbility-pumbility-breakdown", "pumbility-hardmode", "hardmode-which-charts-qualify", "pumbility-phoenix-1",
         "import-scores", "upload-xx-scores", "import-scores-score-check", "import-scores-recent-imports",
         "import-scores-manual-import-console-script-csv", "import-scores-piu-scores-watcher", "my-sessions", "titles",
-        "my-recap", "your-page", "your-page-folder-completion", "your-page-in-numbers", "home",
+        "my-recap", "my-2026-recap", "your-page", "your-page-folder-completion", "your-page-in-numbers", "home",
         "home-suggested-charts", "home-quick-record", "weekly-charts", "weekly-charts-daily-step",
         "weekly-charts-monthly-leaderboard", "weekly-charts-your-daily-step-history",
         "weekly-charts-charts-not-yet-featured", "communities", "communities-create-community",
@@ -58,20 +58,20 @@ public sealed class DestinationsTests
         [MixEnum.Phoenix2] =
             "tier-lists charts official-leaderboards-popularity chart-randomizer mix-changes phoenix-score-calculator " +
             "pumbility-calculator lifebar-calculator pumbility pumbility-pumbility-breakdown import-scores my-sessions " +
-            "titles weekly-charts communities march-of-murlocs rivals piu-scores-leaderboards-overview " +
+            "titles my-2026-recap weekly-charts communities march-of-murlocs rivals piu-scores-leaderboards-overview " +
             "piu-scores-leaderboards-rankings piu-scores-leaderboards-weekly-daily " +
             "piu-scores-leaderboards-by-the-numbers official-leaderboards-this-week official-leaderboards-rankings " +
             "official-leaderboards-players official-leaderboards-what-it-takes community-tools discord about",
         [MixEnum.Rise] =
             "tier-lists charts chart-randomizer mix-changes lifebar-calculator pumbility pumbility-pumbility-breakdown " +
-            "import-scores my-sessions titles weekly-charts communities rivals piu-scores-leaderboards-overview " +
+            "import-scores my-sessions titles my-2026-recap weekly-charts communities rivals piu-scores-leaderboards-overview " +
             "piu-scores-leaderboards-rankings piu-scores-leaderboards-weekly-daily " +
             "piu-scores-leaderboards-by-the-numbers community-tools discord about",
         [MixEnum.XX] =
-            "tier-lists charts chart-randomizer mix-changes lifebar-calculator upload-xx-scores my-sessions titles " +
+            "tier-lists charts chart-randomizer mix-changes lifebar-calculator upload-xx-scores my-sessions titles my-2026-recap " +
             "communities rivals piu-scores-leaderboards-rankings community-tools discord about",
         [MixEnum.Prime2] =
-            "tier-lists charts chart-randomizer mix-changes lifebar-calculator upload-xx-scores my-sessions " +
+            "tier-lists charts chart-randomizer mix-changes lifebar-calculator upload-xx-scores my-sessions my-2026-recap " +
             "communities rivals piu-scores-leaderboards-rankings community-tools discord about"
     };
 
@@ -150,12 +150,26 @@ public sealed class DestinationsTests
     }
 
     [Fact]
-    public void MyRecapIsOnlyThereForSomebodyWhoHasOne()
+    public void WhereTheNewRecapIsOffTheOldOneIsOnlyThereForSomebodyWhoHasOne()
     {
-        Assert.True(Offers(MixEnum.Phoenix, Player with { HasRecap = true }, "my-recap"));
-        Assert.False(Offers(MixEnum.Phoenix2, Player with { HasRecap = true }, "my-recap"));
-        Assert.False(Offers(MixEnum.Phoenix, Player, "my-recap"));
-        Assert.False(Offers(MixEnum.Phoenix, Visitor, "my-recap"));
+        var before = Player with { Sees = toggle => toggle != FeatureToggle.Recap2026 };
+
+        Assert.True(Offers(MixEnum.Phoenix, before with { HasRecap = true }, "my-recap"));
+        Assert.False(Offers(MixEnum.Phoenix2, before with { HasRecap = true }, "my-recap"));
+        Assert.False(Offers(MixEnum.Phoenix, before, "my-recap"));
+        Assert.False(Offers(MixEnum.Phoenix, before with { IsSignedIn = false }, "my-recap"));
+        Assert.All(Enum.GetValues<MixEnum>(), mix => Assert.False(Offers(mix, before with { HasRecap = true }, "my-2026-recap")));
+    }
+
+    [Fact]
+    [Trait("Verifies", "NAV-022")]
+    public void WhereItIsOnMyRecapIsTheNewOneOnEveryMixWithARecapOrWithout()
+    {
+        Assert.All(Enum.GetValues<MixEnum>(), mix =>
+        {
+            Assert.True(Offers(mix, Player, "my-2026-recap"));
+            Assert.False(Offers(mix, Player with { HasRecap = true }, "my-recap"));
+        });
     }
 
     [Fact]

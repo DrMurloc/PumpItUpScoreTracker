@@ -12,9 +12,9 @@ era - how their competitive level climbed, how much they played, their play styl
 players they climbed beside, the scores worth framing, their Weekly Charts run, their trophy shelf, and what their
 scores would be worth on Phoenix 2. Each player's recap is worked out again every time a batch of their Phoenix
 scores is announced, and the page shows it as it was last worked out. Anyone may open a public player's recap from
-its own address, a private player may open their own, and a signed-in player is pointed at theirs once. The ratings,
-titles, Weekly Charts and PUMBILITY numbers the slides read are each stated by their own specs; this spec says what
-the recap picks from them and how it shows them.
+its own address, and a private player may open their own; nothing on the site leads there, because every link leads to
+the 2026 recap (see DECK-023). The ratings, titles, Weekly Charts and PUMBILITY numbers the slides read are each
+stated by their own specs; this spec says what the recap picks from them and how it shows them.
 
 ## Requirements
 
@@ -383,35 +383,3 @@ best scores.
 - **GIVEN** 1,150 of PlayerOne's 1,204 passing bests sit on charts Phoenix 2 holds
 - **WHEN** they open their recap
 - **THEN** the finale reads "If your scores made the trip: 1,150 of your 1,204 passes map onto Phoenix 2 charts."
-
-### Requirement: RECAP-022 Where a recap is linked from
-Besides the pointer of RECAP-023, a recap MUST be linked only from the places in the table, each only when the mix in
-view is Phoenix.
-
-| Where | The link | Offered |
-|---|---|---|
-| a player's page | "Phoenix Recap →", beside Sessions | as PLAYER-014 says, whether or not the player holds a recap |
-| the menu | My Recap | as NAV-007 says, to a signed-in player who holds a recap |
-| a community's leaderboard (see CBOARD-005) | a flame button titled "Phoenix Recap" on a member's row | when the member is public, whether or not they hold a recap |
-
-#### Scenario: a private member on a community leaderboard
-- **GIVEN** PlayerFour is a private member of Example Crew, and PlayerOne is a public one
-- **WHEN** a visitor whose mix in view is Phoenix opens Example Crew's leaderboard
-- **THEN** PlayerOne's row carries the "Phoenix Recap" button and PlayerFour's does not
-
-#### Scenario: the leaderboard on Phoenix 2
-- **GIVEN** PlayerOne is a public member of Example Crew
-- **WHEN** a visitor whose mix in view is Phoenix 2 opens Example Crew's leaderboard
-- **THEN** no row carries the "Phoenix Recap" button
-
-### Requirement: RECAP-023 A signed-in player is pointed at their recap once
-A signed-in player who holds a recap MUST be shown, once, on the first page with the app bar they load after it
-exists, a dialog reading "Your Phoenix Story is ready" and "Three and a half years of Pump, one recap. Go see yours —
-and screenshot the good parts.", with Open, which goes to their recap, and Close. It MUST be remembered for the
-account (see ACCOUNT-014) as shown the moment it is shown, whichever button the player then presses, and MUST be
-shown whatever the mix in view. A player without a recap MUST NOT be shown it, and nothing is remembered for them.
-
-#### Scenario: the second page load
-- **GIVEN** PlayerOne holds a recap and was shown the dialog on their last page load
-- **WHEN** they load another page
-- **THEN** the dialog is not shown

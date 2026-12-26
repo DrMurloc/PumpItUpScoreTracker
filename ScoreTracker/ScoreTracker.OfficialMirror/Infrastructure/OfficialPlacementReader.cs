@@ -25,6 +25,12 @@ internal sealed class OfficialPlacementReader(IMediator mediator, BoardPeerReade
         return snapshots.GetAccountsOnChartBoards(mix, from, until, userId, PlacementScope.OfficialOnly, cancellationToken);
     }
 
+    public Task<IReadOnlyList<WeekOnBoards>> GetWeeksOnBoards(MixEnum mix, IReadOnlyCollection<Guid> userIds,
+        DateTimeOffset until, CancellationToken cancellationToken = default)
+    {
+        return snapshots.GetWeeksOnBoards(mix, userIds, until, PlacementScope.OfficialOnly, cancellationToken);
+    }
+
     public Task<IReadOnlyDictionary<Guid, double>> GetAveragePopularity(MixEnum mix,
         CancellationToken cancellationToken = default)
     {

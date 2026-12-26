@@ -8,6 +8,8 @@ public static partial class TitleFace
 {
     private const char HoldsTwoWordsTogether = '\u00a0';
     private const double GapBetweenSquareLetters = 22;
+    private const double BetweenWordsOfAName = .22;
+    private const string MarksOfAName = "_-.~|";
 
     private static readonly IReadOnlyDictionary<double, string> LettersByWidth = new Dictionary<double, string>
     {
@@ -97,6 +99,64 @@ public static partial class TitleFace
         }
 
         return best;
+    }
+
+    public static double WidthOfAName(string name)
+    {
+        return WidthOf(name.Split(' ', StringSplitOptions.RemoveEmptyEntries), BetweenWordsOfAName);
+    }
+
+    public static (string First, bool AreTwoWords, string Second)? InTwoRows(string name)
+    {
+        var letters = name.EnumerateRunes().Select(letter => letter.ToString()).ToArray();
+        (string First, bool AreTwoWords, string Second)? best = null;
+        var least = double.MaxValue;
+        for (var i = 2; i < letters.Length - 1; i++)
+        {
+            var isASpace = letters[i] == " ";
+            if (!isASpace && !MayBreakBetween(letters[i - 1], letters[i])) continue;
+
+            var first = string.Concat(letters[..i]).Trim();
+            var second = string.Concat(letters[(i + (isASpace ? 1 : 0))..]).Trim();
+            if (first.Length == 0 || second.Length == 0) continue;
+
+            var widest = Math.Max(WidthOfAName(first), WidthOfAName(second));
+            if (widest >= least) continue;
+
+            least = widest;
+            best = (first, isASpace, second);
+        }
+
+        return best;
+    }
+
+    private static bool MayBreakBetween(string letter, string next)
+    {
+        return (KindOf(letter), KindOf(next)) switch
+        {
+            _ when IsInSquareLetters(letter) && IsInSquareLetters(next) => true,
+            (LetterKind.Mark, not LetterKind.Mark) => MarksOfAName.Contains(letter),
+            (LetterKind.Small, LetterKind.Digit or LetterKind.Capital) => true,
+            (LetterKind.Digit, LetterKind.Capital or LetterKind.Small) => true,
+            _ => false
+        };
+    }
+
+    private static LetterKind KindOf(string letter)
+    {
+        var rune = letter.EnumerateRunes().First();
+        return Rune.IsDigit(rune) ? LetterKind.Digit
+            : Rune.IsUpper(rune) ? LetterKind.Capital
+            : Rune.IsLetter(rune) ? LetterKind.Small
+            : LetterKind.Mark;
+    }
+
+    private enum LetterKind
+    {
+        Digit,
+        Capital,
+        Small,
+        Mark
     }
 
     private static double WidthOf(Rune letter)

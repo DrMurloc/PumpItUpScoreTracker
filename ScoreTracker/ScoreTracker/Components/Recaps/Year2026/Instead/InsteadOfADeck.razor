@@ -1,0 +1,22 @@
+@switch (Page)
+{
+    case InPlaceOfARecap.NothingOnRecord nothing:
+        <ThePadIsYours Usual="nothing.Usual" />
+        break;
+    case InPlaceOfARecap.OnItsWay:
+        <ThePadIsYours IsOnItsWay="true" />
+        break;
+    case InPlaceOfARecap.NothingThisYear left:
+        <RightWhereYouLeftThem Left="left" />
+        break;
+    case InPlaceOfARecap.TooLate late:
+        <EarlyForTheNext Plays="late.Plays" />
+        break;
+    case InPlaceOfARecap.SatThisOneOut:
+        <SatThisOneOut />
+        break;
+}
+
+@code {
+    [Parameter] [EditorRequired] public InPlaceOfARecap Page { get; set; } = null!;
+}
