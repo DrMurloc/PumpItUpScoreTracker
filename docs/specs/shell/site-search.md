@@ -303,11 +303,11 @@ MUST be found once, as a page that opens its board (see CBOARD-001), and not a s
 board players of the mix in view who are none of them (see OPLAYER-004). A row MUST show the player's avatar, their
 name, over their country's flag when they have one, and the `#` and digits of their tag. A board tag linked to a listed
 player MUST share that player's row; one linked to a player the viewer may not see MUST stand as any other tag, saying
-nothing of the link. For a signed-in viewer a row MUST carry in words the first that fits of "You", "Rival" and "In
-your community", on the bases of VISIBLE-005, below 960 pixels as an icon alone. Players MUST be looked up once 250 ms
-pass with no new keystroke, a placeholder row standing there until they come, and a lookup the next letter overtakes
-MUST end without a word. When the server cannot be reached the section MUST read "Players need a connection. Everything
-else here works without one."
+nothing of the link. For a signed-in viewer a row MUST carry the first that fits of "You", "Rival" and "In your
+community", on the bases of VISIBLE-005: in words, but for the last, which is an icon alone, as all three are below 960
+pixels; a screen reader MUST hear the words. Players MUST be looked up once 250 ms pass with no new keystroke, a
+placeholder row standing there until they come, and a lookup the next letter overtakes MUST end without a word. When the
+server cannot be reached the section MUST read "Players need a connection. Everything else here works without one."
 
 #### Scenario: a rival with a linked tag
 - **GIVEN** PlayerNine holds the public player Roxy as a rival, and Roxy is linked to the board tag ROXY#4471

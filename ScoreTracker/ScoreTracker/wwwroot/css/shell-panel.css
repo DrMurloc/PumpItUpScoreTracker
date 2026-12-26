@@ -680,6 +680,7 @@ details details > .sh-choice:not(summary) {
     font: 600 var(--type-lead)/1.1 var(--font-display);
     letter-spacing: .005em;
     text-wrap: balance;
+    overflow-wrap: anywhere;
 }
 
 .sh-title:has(> small) {
@@ -701,7 +702,13 @@ details details > .sh-choice:not(summary) {
         padding-top: .25rem;
     }
 
-    .sh-row:has(small) > .sh-key {
+    .sh-panel .sh-row[data-answer]:has(.piu-player) > .sh-where {
+        align-self: flex-start;
+        padding-top: 0;
+    }
+
+    .sh-row:has(small) > .sh-key,
+    .sh-panel .sh-row[data-answer]:has(.piu-player) > .sh-key {
         position: absolute;
         inset: auto .625rem .5rem auto;
     }
@@ -710,7 +717,6 @@ details details > .sh-choice:not(summary) {
 .sh-title:has(~ .sh-without) {
     -webkit-line-clamp: none;
     padding-block: .25rem;
-    overflow-wrap: anywhere;
 }
 
 .sh-title > i {
@@ -836,7 +842,6 @@ details details > .sh-choice:not(summary) {
 
 .sh-row[data-recent] > .sh-title {
     display: block;
-    overflow-wrap: anywhere;
 }
 
 .sh-row[data-recent] > .sh-where {
@@ -1450,7 +1455,6 @@ html[data-bar]:has(.sh-sheet:popover-open) {
 .sh-scroll .sh-title {
     padding-block: .125rem;
     -webkit-line-clamp: none;
-    overflow-wrap: anywhere;
 }
 
 .sh-scroll .sh-row > .sh-key {
@@ -1463,7 +1467,7 @@ html[data-bar]:has(.sh-sheet:popover-open) {
     visibility: visible;
 }
 
-.sh-scroll .sh-mark > b {
+:is(.sh-scroll .sh-mark, .sh-mark[data-part=community]) > b {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1472,7 +1476,7 @@ html[data-bar]:has(.sh-sheet:popover-open) {
     white-space: nowrap;
 }
 
-.sh-scroll .sh-mark > .piu-icon {
+:is(.sh-scroll .sh-mark, .sh-mark[data-part=community]) > .piu-icon {
     width: 1.25rem;
     height: 1.25rem;
 }

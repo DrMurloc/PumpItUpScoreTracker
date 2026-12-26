@@ -388,6 +388,44 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Expect(Rows.Nth(1).Locator(".flag")).ToHaveCountAsync(0);
     }
 
+    [Theory]
+    [InlineData("en-US", "In your community")]
+    [InlineData("ko-KR", "같은 커뮤니티")]
+    [InlineData("it-IT", "Nella tua comunità")]
+    [Trait("Verifies", "SEARCH-022")]
+    public async Task SomebodyFromYourCommunityHasAnIconAndTheirWholeNameOverTheirFlag(string language, string words)
+    {
+        const string cutOrOutside = """
+            row => [...row.querySelectorAll('.name')].filter(name => name.scrollWidth > name.clientWidth)
+                .concat([...row.children].filter(each => each.getBoundingClientRect().right > row.getBoundingClientRect().right)).map(each => each.textContent.trim())
+            """;
+        People = """[{"name":"PlayerSixteen","tag":"#0212","mark":"community","picture":"https://piu.test/face.png","country":"Brazil","flag":"https://piu.test/flag.png","to":"/Player/7"}]""";
+        await OpenAsync($"{Here}&language={language}");
+        await TypeAsync("zzqqxx");
+        var mark = Rows.Locator(".sh-mark");
+        await Expect(mark).ToHaveTextAsync(words);
+
+        foreach (var width in new[] { 980, 1100, 1280, 1366 })
+        {
+            await Page.SetViewportSizeAsync(width, 800);
+            Assert.Empty(await Rows.EvaluateAsync<string[]>(cutOrOutside));
+            Assert.InRange((await mark.BoundingBoxAsync())!.Width, 14, 22);
+        }
+
+        await Expect(mark).ToHaveAttributeAsync("title", words);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NAV-026")]
+    public async Task ASongOfOneLongWordKeepsItsLastLetters()
+    {
+        await OpenAsync(width: 980);
+        await TypeAsync("extravaganza");
+
+        await Expect(Marked).ToContainTextAsync("Extravaganza");
+        await ExpectNothingCutOffAsync();
+    }
+
     [Fact]
     [Trait("Verifies", "SEARCH-020")]
     public async Task ASongWithALevelIsThatChartAndSaysSoWhereItHasNone()
