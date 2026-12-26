@@ -16,7 +16,7 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 /// </summary>
 public sealed class ViewPersistenceTests
 {
-    private const string Page = @"ScoreTracker\Pages\TierLists\ChartSkills.razor";
+    private const string Page = "ScoreTracker/Pages/TierLists/ChartSkills.razor";
 
     [Fact]
     [Trait("Verifies", "PERSTL-008")]
