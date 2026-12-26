@@ -175,7 +175,14 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
 
         await Menu.ClickAsync();
         await Expect(AtRest).ToBeDisabledAsync();
-        Assert.False(await Offline.IsVisibleAsync());
+        Assert.Equal("hidden", await Offline.EvaluateAsync<string>("""
+            line => {
+                line.style.animation = 'none';
+                line.getBoundingClientRect();
+                line.style.animation = '';
+                return getComputedStyle(line).visibility;
+            }
+            """));
         await Expect(Offline).ToBeVisibleAsync();
         await TypeAsync("gargoyle");
         await Expect(Rows.First).ToContainTextAsync("Gargoyle");
