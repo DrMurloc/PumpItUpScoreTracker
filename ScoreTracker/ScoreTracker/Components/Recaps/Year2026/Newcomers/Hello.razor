@@ -1,0 +1,50 @@
+<RecapSlide Name="hello" IsFirst="true" HasNameplate="false">
+    <div class="sc">
+        <Underfoot IsOnKeyboard="Slide.IsOnKeyboard" />
+        <div class="top">
+            <h1 id="t-hello" data-fit="4"><Say Text="@L["Welcome to {0}"]" With="[SaidValue.Called(TheSite)]" /></h1>
+            <div class="bulbs"><u></u><NameInLights Of="Recap.Player" /><u></u></div>
+            <p class="@(_throughTheDoor.EndsLinesWhereMarked ? "nth kp" : "nth")">
+                <Say Pieces="_around.PiecesBefore" /><b class="no">
+                    @if (Slide.Place > 1)
+                    {
+                        <i aria-hidden="true">@_theOneBefore</i>
+                    }
+                    <span>@_around.Number</span></b><Say Pieces="_around.PiecesAfter" />
+            </p>
+        </div>
+    </div>
+    <div class="dr" aria-hidden="true">@Door @Door</div>
+</RecapSlide>
+
+@code {
+    private const string TheSite = "PIU Scores";
+
+    private static readonly RenderFragment Door =
+        @<div>
+            <svg viewBox="0 0 100 100">
+                <path fill="var(--cloth-lo)" d="M0 0H77L80 3V9.500L67.500 22V34.500L100 67V70L85 85Z" />
+                <path fill="var(--leaf)" d="M0 0V77L3 80H9.500L22 67.500H34.500L67 100H70L85 85Z" />
+                <path fill="var(--leaf-lo)" d="M7 7H79.600L60.500 26.100V37.400L93.800 70.700 80 80Z" />
+                <path fill="var(--tile)" d="M7 7V79.600L26.100 60.500H37.400L70.700 93.800 80 80Z" />
+            </svg>
+        </div>;
+
+    private AroundANumber _around = null!;
+    private string _theOneBefore = string.Empty;
+    private Said _throughTheDoor = null!;
+
+    [Parameter] [EditorRequired] public HelloSlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _throughTheDoor = ThroughTheDoor(Slide.Place);
+        _around = AroundANumber.In(_throughTheDoor, SaidValue.InOrder);
+        _theOneBefore = AroundANumber.In(ThroughTheDoor(Slide.Place - 1), SaidValue.InOrder).Number;
+    }
+
+    private Said ThroughTheDoor(int place)
+    {
+        return Recap.Words.Say(L["{0} player through the door."], SaidValue.Place(place));
+    }
+}

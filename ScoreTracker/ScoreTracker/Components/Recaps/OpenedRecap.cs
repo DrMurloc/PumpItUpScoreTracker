@@ -7,32 +7,42 @@ using Chart = ScoreTracker.SharedKernel.Models.Chart;
 
 namespace ScoreTracker.Web.Components.Recaps;
 
-public sealed class OpenedRecap(RecapEdition edition, SeenRecap seen, RecapDeck deck, IEnumerable<Chart> charts)
+public sealed class OpenedRecap(RecapEdition edition, SeenRecap seen, IEnumerable<Chart> charts)
 {
+    private static readonly RecapDeck Nothing = new(Array.Empty<PlainFacts>());
+
     private readonly IReadOnlyDictionary<(MixEnum Mix, Guid Id), Chart> _charts = charts.ToDictionary(c => (c.Mix, c.Id));
     private readonly Dictionary<Guid, int> _numbers = new();
     private int _ids;
 
     public RecapEdition Edition { get; } = edition;
 
-    public RecapDeck Deck { get; } = deck;
+    public RecapDeck Deck { get; } = seen.Deck ?? Nothing;
+
+    public InPlaceOfARecap? InItsPlace { get; } = seen.InItsPlace;
+
+    public string? AsksAgainAs => InItsPlace is null or InPlaceOfARecap.TooLate or InPlaceOfARecap.SatThisOneOut
+        ? null
+        : InItsPlace.GetType().Name;
 
     public RecapShared Shared { get; } = seen.Shared;
 
     public RecapPerson Player { get; } = seen.People[seen.PlayerId];
 
-    public IReadOnlyList<RecapPerson> EverybodySeen { get; } = deck.EverybodyInIt().Distinct()
+    public IReadOnlyList<RecapPerson> EverybodySeen { get; } = (seen.Deck ?? Nothing).EverybodyInIt().Distinct()
         .Select(seen.People.GetValueOrDefault).OfType<RecapPerson>().Union(seen.People.Values).ToArray();
 
     public ThingsOfTheYear Things { get; } =
-        new(deck, seen.Shared, seen.Summaries.GetValueOrDefault(seen.PlayerId) ?? new RecapSummary(false));
+        new(seen.Deck ?? Nothing, seen.Shared, seen.Summaries.GetValueOrDefault(seen.PlayerId) ?? new RecapSummary(false));
 
     public IReadOnlyList<RecapPerson> Known { get; } =
-        deck.Known.Select(seen.People.GetValueOrDefault).OfType<RecapPerson>().ToArray();
+        (seen.Deck ?? Nothing).Known.Select(seen.People.GetValueOrDefault).OfType<RecapPerson>().ToArray();
 
-    public bool HasPagesOfTheThings => Deck.TheWholeSet != null || EverybodySeen.Any(person => person != Player);
+    public bool HasPagesOfTheThings => Deck.Year != null || Deck.TheWholeSet != null || EverybodySeen.Any(person => person != Player);
 
     public bool IsYours { get; } = seen.IsYours;
+
+    public bool IsSeenBySomebodySignedIn { get; } = seen.IsSeenBySomebodySignedIn;
 
     public DateOnly WorkedOutOn { get; } = seen.WorkedOutOn;
 
@@ -43,6 +53,8 @@ public sealed class OpenedRecap(RecapEdition edition, SeenRecap seen, RecapDeck 
     public string Home => $"/Player/{Player.Id}";
 
     public string Address => $"{Home}/Recap/{Edition.Key}";
+
+    public string AddressOfTheViewers => $"/Recap/{Edition.Key}";
 
     public Chart? ChartOn(MixEnum mix, Guid id)
     {

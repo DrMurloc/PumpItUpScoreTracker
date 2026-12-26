@@ -21,13 +21,12 @@ public sealed class RecapModel(IMediator mediator, FeatureGate features) : PageM
 
         var seen = await mediator.Send(new GetRecapQuery(asked.Key, userId), cancellationToken);
         if (seen == null) return LocalRedirect("/");
-        if (seen.Deck is not { Cover: not null } deck) return NotFound();
 
         var charts = new List<Chart>();
-        foreach (var mix in deck.MixesOfItsCharts())
+        foreach (var mix in seen.MixesOfItsCharts())
             charts.AddRange(await mediator.Send(new GetChartsQuery(mix), cancellationToken));
 
-        Recap = new OpenedRecap(asked, seen, deck, charts);
+        Recap = new OpenedRecap(asked, seen, charts);
         Response.Headers.CacheControl = "no-store";
         return Page();
     }

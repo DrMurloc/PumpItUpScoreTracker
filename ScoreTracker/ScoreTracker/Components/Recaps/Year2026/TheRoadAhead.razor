@@ -1,0 +1,43 @@
+<RecapSlide Name="next">
+    <div class="@(_leadsTo50 ? "top met" : "top")">
+        <h2 id="t-next" class="@(_isLong ? "long" : null)" data-fit="@(_isLong ? 3 : 2)"><Say Text="@_title" BreaksWhereMarked="true" /></h2>
+        <p class="tx"><Say Text="@_how" /></p>
+    </div>
+    <Lane To="@_to" Says="@(_isOnRise ? L["See my scores"] : L["Import my scores"])" Numbers="_leadsTo50 ? ToAType : OnAndOn" AtTheEnd="_leadsTo50 ? WhoeverTheyllTurnOutToBe : null" />
+</RecapSlide>
+
+@code {
+    private const int ManyLetters = 26;
+    private const double WideTitle = 12;
+
+    private static readonly int[] ToAType = [1, 10, 20, 30, 40, 50];
+    private static readonly int[] OnAndOn = [1, 2, 3, 4, 5, 6, 7, 8];
+
+    private static readonly RenderFragment WhoeverTheyllTurnOutToBe =
+        @<i class="who"><Figure As="Poses.AtEase" /><NumberArt Text="?" Skin="@NumberArt.Dark" /></i>;
+
+    private string _how = string.Empty;
+    private bool _isLong;
+    private bool _isOnRise;
+    private bool _leadsTo50;
+    private string _title = string.Empty;
+    private string _to = string.Empty;
+
+    [Parameter] [EditorRequired] public WhatComesNext Slide { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        (_leadsTo50, _isOnRise) = (Slide == WhatComesNext.Phoenix2, Slide == WhatComesNext.KeepTheWatcherOpen);
+        (_title, _how, _to) = Slide switch
+        {
+            WhatComesNext.Phoenix2 => (L["Phoenix 2 is waiting."],
+                L["Play it 50 times and this can tell you what kind of player you are."], Ways.ToImportPhoenix2),
+            WhatComesNext.ImportAfterEverySession => (L["From here on, every play counts."],
+                L["Import after every session and you keep them all."], Ways.ToImport),
+            _ => (L["From here on, every play counts."],
+                L["With the PIU Scores Watcher open, each one comes in by itself."], Recap.Home)
+        };
+        var plain = Recap.Words.Plain(_title);
+        _isLong = plain.Length > ManyLetters || TitleFace.WidthOfAName(plain) > WideTitle;
+    }
+}

@@ -17,11 +17,11 @@ public sealed class RecapPageModelTests : RecapTestBase
 {
     private static readonly RecapDeck Told = DeckOf(new CoverSlide(new[] { MixEnum.Phoenix2 }, false));
 
-    private void GivenARecap(RecapDeck? deck)
+    private void GivenARecap(RecapDeck? deck, InPlaceOfARecap? inItsPlace = null)
     {
         Mediator.Setup(m => m.Send(new GetRecapQuery("2026", PlayerOne), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new SeenRecap(PlayerOne, false,
-                new Dictionary<Guid, RecapPerson> { [PlayerOne] = new(PlayerOne, "PLAYERONE", null) }, deck));
+                new Dictionary<Guid, RecapPerson> { [PlayerOne] = new(PlayerOne, "PLAYERONE", null) }, deck) { InItsPlace = inItsPlace });
         Mediator.Setup(m => m.Send(new GetChartsQuery(MixEnum.Phoenix2, null, null, null, false),
             It.IsAny<CancellationToken>())).ReturnsAsync(new[] { LogIn });
     }
@@ -126,14 +126,34 @@ public sealed class RecapPageModelTests : RecapTestBase
         Assert.Equal("no-store", (await Open()).Page.Response.Headers.CacheControl);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task ARecapWithNoSlideToShowYetIsNotFound(bool isWorkedOut)
+    [Fact]
+    [Trait("Verifies", "Y26OTHER-001")]
+    public async Task AWelcomeIsAPageLikeAnyOther()
     {
         Toggles.Set(FeatureToggle.Recap2026, FeatureState.Live);
-        GivenARecap(isWorkedOut ? DeckOf() : null);
+        GivenARecap(DeckOf() with { Hello = new HelloSlide(813, false) });
 
-        Assert.IsType<NotFoundResult>((await Open()).Answer);
+        var (answer, page) = await Open();
+
+        Assert.IsType<PageResult>(answer);
+        Assert.NotNull(page.Recap.Deck.Hello);
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26OTHER-014")]
+    public async Task WithoutARecapThePageInItsPlaceOpensWithTheChartItNames()
+    {
+        Toggles.Set(FeatureToggle.Recap2026, FeatureState.Live);
+        var onPhoenix = LogIn with { Mix = MixEnum.Phoenix };
+        var left = new InPlaceOfARecap.NothingThisYear(2, 0, new ScoreOnAMix(MixEnum.Phoenix, onPhoenix.Id, 960_200));
+        GivenARecap(null, left);
+        Mediator.Setup(m => m.Send(new GetChartsQuery(MixEnum.Phoenix, null, null, null, false), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { onPhoenix });
+
+        var (answer, page) = await Open();
+
+        Assert.IsType<PageResult>(answer);
+        Assert.Same(left, page.Recap.InItsPlace);
+        Assert.Same(onPhoenix, page.Recap.ChartOn(MixEnum.Phoenix, onPhoenix.Id));
     }
 }

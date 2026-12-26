@@ -1,0 +1,32 @@
+<a class="lamps" href="@To" aria-label="@Recap.Words.Plain(Says)">
+    @foreach (var (screen, lens) in Screens)
+    {
+        <Pad Class="@screen" Through="lens" Shows="Pad.Half.TheArrows" />
+    }
+    <i class="beam"></i><i class="beam"></i><i class="pool"></i>
+    @foreach (var (screen, lens) in Screens)
+    {
+        <Pad Class="@screen" Through="lens" Shows="Pad.Half.TheMiddle" Text="@_onThePanel" />
+    }
+</a>
+
+@code {
+    private const double FitsOnALine = 5.2;
+    private const char SpaceThatHolds = '\u00a0';
+
+    private static readonly IReadOnlyList<(string Screen, Lens Lens)> Screens =
+    [
+        ("tall", Lens.OnTheFloor(600, 1.25, 2.6)), ("square", Lens.OnTheFloor(930, 1.72, 3.3)), ("wide", Lens.OnTheFloor(1_400, 2, 3.7))
+    ];
+
+    private string _onThePanel = string.Empty;
+
+    [Parameter] [EditorRequired] public string To { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public string Says { get; set; } = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        _onThePanel = TextFace.WidthOf(Says) < FitsOnALine ? Says.Replace(' ', SpaceThatHolds) : Says;
+    }
+}

@@ -1,0 +1,161 @@
+<RecapSlide Name="brought">
+    @if (_songs.Count > 0)
+    {
+        @Title("sm")
+        <div class="few">
+            <div class="said" data-fit="box">
+                @foreach (var line in _lines)
+                {
+                    <p><Say Text="@line.Text" With="line.With" /></p>
+                }
+            </div>
+            <div class="win">
+                <div class="tw" style="--k:@_songs.Count">
+                    <div class="up"><span class="beam"></span><Figure As="Poses.Cheering" Of="Recap.Player" Class="me" /></div>
+                    @foreach (var (chart, score) in _songs)
+                    {
+                        <div class="sl cut-r"><SongPicture Of="chart" WithItsBall="true" /><b>@Recap.Words.Count(score)</b></div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <span class="warm"></span>
+        @Title(null)
+        <ul class="n" style="@_wideNumbers">
+            @for (var i = 0; i < _numbers.Count; i++)
+            {
+                var number = _numbers[i];
+                <li class="@LayoutOf(i)">
+                    @if (number.Before.Length > 0)
+                    {
+                        <p>@number.Before</p>
+                    }
+                    <NumberArt Text="@number.Number" Counter="@number.Counter" />
+                    <p><Say Pieces="number.PiecesAfter" /></p>
+                </li>
+            }
+        </ul>
+        <div class="@(Slide.IsUndefeated ? "heap steep" : "heap")" style="@_heapSize" aria-hidden="true">
+            @foreach (var (batch, i) in _heap.InBatches().Select((batch, i) => (batch, i)))
+            {
+                <div style="--n:@i">
+                    @foreach (var (coin, j) in batch.Select((coin, j) => (coin, j)))
+                    {
+                        <i style="@StyleOf(coin.Broad, coin.Steep, _batch * i + j)"></i>
+                    }
+                </div>
+            }
+            @if (Slide.IsUndefeated)
+            {
+                <div class="on" style="@_onTop"><Figure As="Poses.Cheering" Of="Recap.Player" Class="me" /></div>
+            }
+        </div>
+        <span class="dusk"></span>
+    }
+</RecapSlide>
+
+@code {
+    private const int PlaysOfAStack = 6;
+    private const double WideNumber = 2.9;
+    private const int UsualRoomForWords = 30;
+
+    private int _batch;
+    private int _first;
+    private HeapOfCoins _heap = null!;
+    private string _heapSize = string.Empty;
+    private IReadOnlyList<Sentence> _lines = Array.Empty<Sentence>();
+    private IReadOnlyList<AroundANumber> _numbers = Array.Empty<AroundANumber>();
+    private string _onTop = string.Empty;
+    private IReadOnlyList<(Chart Chart, int Score)> _songs = Array.Empty<(Chart, int)>();
+    private string _wideNumbers = string.Empty;
+    private IReadOnlyList<double> _widths = Array.Empty<double>();
+
+    [Parameter] [EditorRequired] public BroughtSlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        var named = Slide.ChartsByName.Select(score => (Chart: Recap.ChartOn(score.Mix, score.ChartId), score.Score))
+            .Where(song => song.Chart != null).Select(song => (song.Chart!, song.Score)).ToArray();
+        _songs = Slide.Plays is null or <= PlaysOfAStack ? named : [];
+        var lines = LinesOf(named.Select(song => song.Item1).ToArray(), _songs.Count > 0 ? SaidValue.Few : SaidValue.Drawn).ToArray();
+        (_lines, _first) = (lines.Select(line => line.Line).ToArray(), lines[0].Number);
+        if (_songs.Count > 0) return;
+
+        _numbers = _lines.Select(line => AroundANumber.In(Recap.Words.Say(line.Text, line.With))).ToArray();
+        _widths = _numbers.Select(number => NumberArt.RatioOf(number.Number + number.Counter)).ToArray();
+        var besides = Recap.Words.IsEnglish ? 0 : 14 + 3 * _numbers.Skip(1).Sum(number => TextFace.WidthOf(number.After));
+        _wideNumbers = Invariant($"--sum:{_widths.Skip(1).Sum():0.00}") + (besides > UsualRoomForWords ? Invariant($";--words:{besides:0.0}rem") : null);
+        PileUp(Math.Min(_first, HeapOfCoins.CoinsAtMost));
+    }
+
+    private IEnumerable<(Sentence Line, int Number)> LinesOf(IReadOnlyList<Chart> named, Func<int, SaidValue> counted)
+    {
+        if (Slide.Plays is { } plays)
+            yield return (Slide.Since is { } since
+                ? new Sentence(plays == 1 ? L["{0} play, back to {1}."] : L["{0} plays, back to {1}."], counted(plays), since)
+                : new Sentence(plays == 1 ? L["{0} play."] : L["{0} plays."], counted(plays)), plays);
+
+        if (Slide.PassedCharts > 0) yield return (Passed(named, counted(Slide.PassedCharts), Slide.PassedCharts == 1), Slide.PassedCharts);
+
+        if (Slide.ChartsOnRise is { } onRise)
+            yield return (new Sentence(onRise == 1 ? L["And {0} chart on Rise."] : L["And {0} charts on Rise."], counted(onRise)), onRise);
+
+        if (Slide.Titles is { } titles) yield return (new Sentence(L["{0} titles."], counted(titles)), titles);
+
+        if (Slide.PerfectGames is { } perfect)
+            yield return (new Sentence(perfect == 1 ? L["{0} Perfect Game."] : L["{0} Perfect Games."], counted(perfect)), perfect);
+    }
+
+    private Sentence Passed(IReadOnlyList<Chart> named, SaidValue count, bool isOne)
+    {
+        if (named.Count == 0)
+            return Slide.Mix switch
+            {
+                MixEnum.Phoenix2 => new Sentence(isOne ? L["{0} chart passed."] : L["{0} charts passed."], count),
+                MixEnum.Phoenix => new Sentence(isOne ? L["{0} chart passed on Phoenix."] : L["{0} charts passed on Phoenix."], count),
+                _ => new Sentence(isOne ? L["{0} chart passed on Rise."] : L["{0} charts passed on Rise."], count)
+            };
+
+        var names = named is [var only] ? only : SaidValue.AllOf(named.Select(chart => (SaidValue)chart).ToArray(), ListWords.In(L));
+        return Slide.Mix == MixEnum.Phoenix2
+            ? new Sentence(isOne ? L["{0} chart passed: {1}."] : L["{0} charts passed: {1}."], count, names)
+            : new Sentence(isOne ? L["{0} chart passed on Rise: {1}."] : L["{0} charts passed on Rise: {1}."], count, names);
+    }
+
+    private void PileUp(int coins)
+    {
+        _heap = HeapOfCoins.Of(coins);
+        _batch = _heap.InBatches().First().Length;
+        var (broad, steep) = (HeapOfCoins.SizeOf(_heap.Coins.Select(coin => coin.Broad)), HeapOfCoins.SizeOf(_heap.Coins.Select(coin => coin.Steep)));
+        _heapSize = Invariant($"--w:{broad.Wide:0.0};--h:{broad.High:0.0};--W:{steep.Wide:0.0};--H:{steep.High:0.0}");
+        var top = _heap.Coins.Select(coin => coin.Steep).MaxBy(coin => coin.Height + coin.Size);
+        _onTop = Invariant($"--X:{top.FromTheRight};--Y:{top.Height + top.Size:0.0}");
+    }
+
+    private string LayoutOf(int line)
+    {
+        if (_lines[line].With.Any(value => value.Kind == SaidValue.List)) return "long";
+
+        return _widths[line] > WideNumber || (line == 0 && _numbers.Count > 1 && !Recap.Words.IsEnglish) ? "over" : string.Empty;
+    }
+
+    private static string StyleOf(RestingCoin broad, RestingCoin steep, int coin)
+    {
+        return Invariant($"--x:{broad.FromTheRight};--y:{broad.Height};--s:{broad.Size};--X:{steep.FromTheRight};--Y:{steep.Height};--S:{steep.Size};--a:{coin * 7 % 24}");
+    }
+
+    private RenderFragment Title(string? size) => __builder =>
+    {
+        @if (Slide.IsUndefeated)
+        {
+            <h2 id="t-brought" class="un" data-fit="1"><Label Text="@L["Undefeated."]" Edge="4.5" /></h2>
+        }
+        else
+        {
+            <h2 id="t-brought" class="@size" data-fit="3"><Say Text="@L["What you walked in with"]" /></h2>
+        }
+    };
+}

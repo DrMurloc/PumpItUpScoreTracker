@@ -1,0 +1,26 @@
+@if (_chart != null)
+{
+    <RecapSlide Name="best">
+        <div class="result">
+            <div class="one">
+                <ResultRoom Of="_chart" />
+                <h2 id="t-best" data-fit="3"><Say Text="@L["Your hardest pass"]" /></h2>
+                <div class="shot cut-l"><SongPicture Of="_chart" RoomForTheName="(70, 27)" /></div>
+                <Orb Of="_chart" />
+                <div class="what" data-fit="box"><p><Say Text="{0}" With="[_chart]" /></p></div>
+                <NumberArt Text="@Recap.Words.Count(Slide.Score)" Skin="@NumberArt.Ink" />
+            </div>
+        </div>
+    </RecapSlide>
+}
+
+@code {
+    private Chart? _chart;
+
+    [Parameter] [EditorRequired] public ScoreOnAMix Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _chart = Recap.ChartOn(Slide.Mix, Slide.ChartId);
+    }
+}

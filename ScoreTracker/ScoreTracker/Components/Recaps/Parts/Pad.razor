@@ -1,38 +1,44 @@
-<svg class="@(LiesOnAStep ? "pad tp" : "pad")" viewBox="0 0 @Seen.Width @Seen.Height" preserveAspectRatio="none" aria-hidden="true">
-    @Fill(Square(-9), "tile")
-    @Fill(Square(-4), "pit")
-    @foreach (var panel in Enumerable.Range(0, 9))
+<svg class="@(LiesOnAStep ? "pad tp" : $"pad {Class}".TrimEnd())" viewBox="0 0 @Seen.Width @Seen.Height" preserveAspectRatio="none" aria-hidden="true">
+    @if (Shows != Half.TheMiddle)
     {
-        @Fill(Square(2, 100).Select(s => new Spot(s.X + panel % 3 * 100, s.Y + panel / 3 * 100)), panel % 2 == 0 ? "quiet" : "well")
-    }
-    @foreach (var (panel, turn) in Arrows)
-    {
-        var (lit, dim) = panel is PanelShapes.UpperLeft or PanelShapes.UpperRight ? ("", "-lo") : ("-lo", "");
-        <g class="p" style="--n:@turn">
-            <Halo Points="@Seen.Points(On(panel, PanelShapes.Arrow))" Color="acid" Reach="20" Strength=".34" />
-            @Fill(On(panel, PanelShapes.HalfAnArrow), $"acid{lit}")
-            @Fill(On(panel, PanelShapes.OtherHalf(PanelShapes.HalfAnArrow)), $"acid{dim}")
-            @Fill(On(panel, Inside), $"leaf{lit}")
-            @Fill(On(panel, PanelShapes.OtherHalf(Inside)), $"leaf{dim}")
-            <g class="f">
-                @Fill(On(panel, PanelShapes.HalfAnArrow), "acid-pale")
-                @Fill(On(panel, PanelShapes.OtherHalf(PanelShapes.HalfAnArrow)), "acid-pale")
+        @Fill(Square(-9), "tile")
+        @Fill(Square(-4), "pit")
+        @foreach (var panel in Enumerable.Range(0, 9))
+        {
+            @Fill(Square(2, 100).Select(s => new Spot(s.X + panel % 3 * 100, s.Y + panel / 3 * 100)), panel % 2 == 0 ? "quiet" : "well")
+        }
+        @foreach (var (panel, turn) in Arrows)
+        {
+            var (lit, dim) = panel is PanelShapes.UpperLeft or PanelShapes.UpperRight ? ("", "-lo") : ("-lo", "");
+            <g class="p" style="--n:@turn">
+                <Halo Points="@Seen.Points(On(panel, PanelShapes.Arrow))" Color="acid" Reach="20" Strength=".34" />
+                @Fill(On(panel, PanelShapes.HalfAnArrow), $"acid{lit}")
+                @Fill(On(panel, PanelShapes.OtherHalf(PanelShapes.HalfAnArrow)), $"acid{dim}")
+                @Fill(On(panel, Inside), $"leaf{lit}")
+                @Fill(On(panel, PanelShapes.OtherHalf(Inside)), $"leaf{dim}")
+                <g class="f">
+                    @Fill(On(panel, PanelShapes.HalfAnArrow), "acid-pale")
+                    @Fill(On(panel, PanelShapes.OtherHalf(PanelShapes.HalfAnArrow)), "acid-pale")
+                </g>
             </g>
+        }
+    }
+    @if (Shows != Half.TheArrows)
+    {
+        <g class="p c" style="--n:4">
+            <Halo Points="@Seen.Points(InTheMiddle(Button))" Color="gold" Reach="26" Strength=".4" />
+            @Fill(InTheMiddle(Button), "gold-hi")
+            @Fill(InTheMiddle([new(18, 6), new(82, 6), new(94, 18), new(50, 50), new(6, 18)]), "straw")
+            @Fill(InTheMiddle([new(18, 94), new(82, 94), new(94, 82), new(50, 50), new(6, 82)]), "gold-deep")
+            @Fill(InTheMiddle(PanelShapes.Octagon(13, 9)), "gold")
+            @foreach (var (words, line) in _lines.Select((words, line) => (words, line)))
+            {
+                <PanelText Words="@words" Size="FaceSize" Transform="@PlaceOf(line)" />
+            }
+            <g class="f">@Fill(InTheMiddle(Button), "cream")</g>
         </g>
     }
-    <g class="p c" style="--n:4">
-        <Halo Points="@Seen.Points(InTheMiddle(Button))" Color="gold" Reach="26" Strength=".4" />
-        @Fill(InTheMiddle(Button), "gold-hi")
-        @Fill(InTheMiddle([new(18, 6), new(82, 6), new(94, 18), new(50, 50), new(6, 18)]), "straw")
-        @Fill(InTheMiddle([new(18, 94), new(82, 94), new(94, 82), new(50, 50), new(6, 82)]), "gold-deep")
-        @Fill(InTheMiddle(PanelShapes.Octagon(13, 9)), "gold")
-        @foreach (var (words, line) in _lines.Select((words, line) => (words, line)))
-        {
-            <PanelText Words="@words" Size="FaceSize" Transform="@PlaceOf(line)" />
-        }
-        <g class="f">@Fill(InTheMiddle(Button), "cream")</g>
-    </g>
-    @if (!LiesOnAStep)
+    @if (!LiesOnAStep && Through == null)
     {
         @foreach (var (top, turn, color) in new[] { (14, 0, "gold-hi"), (48, 1, "gold") })
         {
@@ -58,11 +64,17 @@
 
     [Parameter] public bool LiesOnAStep { get; set; }
 
-    private Lens Seen => LiesOnAStep ? Lens.OnAStep : InFrontOfYou;
+    [Parameter] public Lens? Through { get; set; }
+
+    [Parameter] public Half Shows { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+
+    private Lens Seen => Through ?? (LiesOnAStep ? Lens.OnAStep : InFrontOfYou);
 
     protected override void OnParametersSet()
     {
-        if (LiesOnAStep) return;
+        if (LiesOnAStep || Text.Length == 0) return;
 
         _lines = TitleFace.InOneLineOrTwo(Recap.Words.Say(Text).ToString(), SizeOf);
         _size = SizeOf(_lines);
@@ -79,6 +91,13 @@
         var middle = Seen.See(new Spot(150, WordsAt));
         var foot = middle.Y + _size * .3 + (line - (_lines.Count - 1) / 2d) * _size * .86;
         return Invariant($"translate({middle.X - 3:0.0} {foot:0.0}) scale({_size / FaceSize:0.000} {_size / FaceSize * .9:0.000})");
+    }
+
+    public enum Half
+    {
+        Both,
+        TheArrows,
+        TheMiddle
     }
 
     private static IEnumerable<Spot> On(int panel, IEnumerable<Spot> shape)

@@ -75,7 +75,7 @@ public sealed partial record DrawnNumber(IReadOnlyList<PlacedDigit> Digits, doub
     [GeneratedRegex(@"^([^\d.,%\s]+)\s*(?=\d)", RegexOptions.None, 1_000)]
     private static partial Regex BeforeTheNumber();
 
-    [GeneratedRegex(@"(\.?)([^\d.,%\s]+)$", RegexOptions.None, 1_000)]
+    [GeneratedRegex(@"(\.?)([^\d.,%?\s]+)$", RegexOptions.None, 1_000)]
     private static partial Regex AfterTheNumber();
 
     [GeneratedRegex("^[위位]", RegexOptions.None, 1_000)]

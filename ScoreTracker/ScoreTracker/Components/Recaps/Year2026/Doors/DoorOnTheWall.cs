@@ -56,9 +56,8 @@ public sealed record DoorOnTheWall(MoreDoor Behind, string Sheet, string Name, I
                     L["You play {0} {1} times as often as everybody else."], Artist(p.Artist), p.TimesTheUsual)),
             MoreDoor.OwesYouOne p => About(p.ChartId, OwesYouOneSheet.Sheet, L["Owes You One"],
                 chart => new Sentence(L["{0}. {1} notes, one Miss."], InANarrowPlace(chart), p.Notes)),
-            MoreDoor.ThirdCabinetsTheCharm p => p.Best.Any(best => recap.ChartOn(MixEnum.Phoenix2, best.ChartId) != null)
-                ? Named(ThirdCabinetSheet.Sheet, L["Third Cabinet's the Charm"],
-                    new Sentence(L["{0} charts passed on XX, Phoenix and Phoenix 2."], Few(p.Charts)))
+            MoreDoor.ThirdCabinetsTheCharm p => p.Best.Any(best => recap.ChartOn(p.Newest, best.ChartId) != null)
+                ? Named(ThirdCabinetSheet.Sheet, L["Third Cabinet's the Charm"], ThirdCabinetSheet.LineOf(p, L))
                 : null,
             MoreDoor.WhosGotPlayer2 p => Named(PlayerTwoSheet.Sheet, L["Who's Got Player 2?"],
                 new Sentence(L["You passed {0} co-ops on Phoenix. Phoenix 2 has {1} waiting."], p.CoOpsOnPhoenix,

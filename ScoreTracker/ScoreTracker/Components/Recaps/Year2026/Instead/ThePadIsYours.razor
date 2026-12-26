@@ -1,0 +1,34 @@
+<RecapSlide Name="empty" IsFirst="true">
+    @if (IsOnItsWay)
+    {
+        <LitPad Says="@L["See my scores"]" To="@Recap.Home" />
+    }
+    else
+    {
+        <LitPad Says="@L["Import my scores"]" To="@Ways.ToImportPhoenix2" />
+        <a class="alt" href="@Ways.ToImportRise">@L["I play RISE"]</a>
+    }
+    <div class="top">
+        <div class="tx" data-fit="box">
+            @if (IsOnItsWay)
+            {
+                <p><Say Text="@L["Your scores are in. Your recap shows up here by itself, usually within a minute."]" /></p>
+            }
+            else
+            {
+                <p><Say Text="@L["One import fills this in. It takes about a minute."]" /></p>
+                @if (Usual != null)
+                {
+                    <p class="usual"><Say Text="@L["It usually brings {0} plays, {1} passed charts and {2} titles."]" With="[Usual.Plays, Usual.PassedCharts, Usual.Titles]" /></p>
+                }
+            }
+        </div>
+        <h2 id="t-empty" data-fit="2"><Say Text="@L["The pad's all yours."]" /></h2>
+    </div>
+</RecapSlide>
+
+@code {
+    [Parameter] public UsualImport? Usual { get; set; }
+
+    [Parameter] public bool IsOnItsWay { get; set; }
+}

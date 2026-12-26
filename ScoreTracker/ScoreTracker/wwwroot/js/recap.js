@@ -7,6 +7,8 @@ const wheel = { at: 0, wentAt: 0, size: 0, most: 0, rises: 0, way: 0, isInside: 
 const ready = new Set();
 const arrive = {};
 
+const asksAgainAfter = 15_000;
+
 let at = 0;
 let isChoosing = false;
 let turning = 0;
@@ -462,6 +464,17 @@ addEventListener('resize', async () => {
     prepareTheRest();
 });
 
+async function askAgain() {
+    if (document.visibilityState !== 'visible') return;
+    try {
+        const answer = await fetch(location.href, { cache: 'no-store' });
+        const now = new DOMParser().parseFromString(await answer.text(), 'text/html').querySelector('.deck');
+        if (answer.ok && now?.dataset.asksAgain !== deck.dataset.asksAgain) location.reload();
+    } catch {
+        return;
+    }
+}
+
 function observe(margin, seen) {
     const observer = new IntersectionObserver(all => all.filter(one => one.isIntersecting).forEach(one => seen(one.target)),
         { root: deck, rootMargin: `${margin} 0px` });
@@ -492,3 +505,7 @@ const cameFrom = slides.findIndex(slide => slide.dataset.s === history.state?.fr
 if (cameFrom > 0) goTo(cameFrom, true);
 openTheWantedSheets();
 prepareTheRest();
+if ('asksAgain' in deck.dataset) {
+    setInterval(askAgain, asksAgainAfter);
+    document.addEventListener('visibilitychange', askAgain);
+}
