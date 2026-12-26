@@ -18,13 +18,16 @@ public sealed class SearchFiles(
     FeatureGate features,
     IMemoryCache cache)
 {
-    private static readonly TimeSpan AddressTtl = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan Ttl = TimeSpan.FromMinutes(5);
 
-    public async Task<SearchFile> Songs(MixEnum mix, CancellationToken cancellationToken = default)
+    public Task<SearchFile> Songs(MixEnum mix, CancellationToken cancellationToken = default)
     {
-        var charts = await mediator.Send(new GetChartsQuery(mix, IncludeGhosts: true), cancellationToken);
-        var koreanNames = await mediator.Send(new GetTranslatedSongNamesQuery("ko-KR"), cancellationToken);
-        return SearchFile.Holding(SearchSong.From(charts, koreanNames));
+        return Kept(CacheKeys.Mix("SearchSongs", mix), async () =>
+        {
+            var charts = await mediator.Send(new GetChartsQuery(mix, IncludeGhosts: true), cancellationToken);
+            var koreanNames = await mediator.Send(new GetTranslatedSongNamesQuery("ko-KR"), cancellationToken);
+            return SearchFile.Holding(SearchSong.From(charts, koreanNames));
+        });
     }
 
     public async Task<SearchFile> Destinations(MixEnum mix, string language,
@@ -38,27 +41,26 @@ public sealed class SearchFiles(
             communities.Select(c => c.CommunityName.ToString())));
     }
 
-    public Task<string> SongsAddress(MixEnum mix, CancellationToken cancellationToken = default)
+    public async Task<string> SongsAddress(MixEnum mix, CancellationToken cancellationToken = default)
     {
-        return Address(CacheKeys.Mix("SearchSongsAddress", mix), async () =>
-            $"/Search/Songs/{ChartSlugs.MixSlug(mix)}/{(await Songs(mix, cancellationToken)).Hash}");
+        return $"/Search/Songs/{ChartSlugs.MixSlug(mix)}/{(await Songs(mix, cancellationToken)).Hash}";
     }
 
     public Task<string> DestinationsAddress(MixEnum mix, string language,
         CancellationToken cancellationToken = default)
     {
         var seen = string.Join(',', Enum.GetValues<FeatureToggle>().Where(features.IsOn));
-        return Address(CacheKeys.Mix("SearchDestinationsAddress", mix, language, currentUser.IsLoggedIn, seen),
+        return Kept(CacheKeys.Mix("SearchDestinationsAddress", mix, language, currentUser.IsLoggedIn, seen),
             async () => $"/Search/Destinations/{ChartSlugs.MixSlug(mix)}/{language}/" +
                         (await Destinations(mix, language, cancellationToken)).Hash);
     }
 
-    private Task<string> Address(string key, Func<Task<string>> find)
+    private Task<T> Kept<T>(string key, Func<Task<T>> make)
     {
         return cache.GetOrCreateAsync(key, entry =>
         {
-            entry.AbsoluteExpirationRelativeToNow = AddressTtl;
-            return find();
+            entry.AbsoluteExpirationRelativeToNow = Ttl;
+            return make();
         })!;
     }
 }
