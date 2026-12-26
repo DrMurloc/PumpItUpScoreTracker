@@ -241,3 +241,41 @@ A text box MUST keep what the reader types, in the order they typed it, however 
 - **GIVEN** a search box, and a server that answers after 300 milliseconds
 - **WHEN** someone types sixteen letters at twelve letters a second
 - **THEN** the box holds the sixteen letters, in order
+
+### Requirement: LIB-019 A box says what is wrong and changes nothing
+A box MUST say what is wrong when the reader leaves it, not while they type, and MUST keep what they typed. Nothing they
+paste MUST be cut: a text that is too long says by how much. A number MUST be read with either a comma or a point for its
+decimals.
+
+#### Scenario: sixty cards
+- **GIVEN** a box for a number from 1 to 30
+- **WHEN** someone types 60 and leaves it
+- **THEN** it still says 60, and says what the most is
+
+### Requirement: LIB-020 A search lists the closest first, and never jumps back
+A search MUST list names that start with what was typed first, then names with a word that starts with it, then names
+that hold it anywhere. An answer to earlier letters MUST NOT replace one to later letters.
+
+#### Scenario: answers out of order
+- **GIVEN** someone typed "od" and then "odi"
+- **WHEN** the answer to "odi" comes before the answer to "od"
+- **THEN** the list stays the one for "odi"
+
+### Requirement: LIB-021 What others will see waits for one Save
+Changes that other people will see MUST wait for a single Save, which says how many there are. Leaving the page or the tab
+with some unsaved MUST ask first. When someone else saved in the meantime, the reader MUST see both and pick before
+anything is saved.
+
+#### Scenario: back to how it was
+- **GIVEN** a form with one change
+- **WHEN** the reader sets it back to what is saved
+- **THEN** the Save bar goes away
+
+### Requirement: LIB-022 Deleting a lot takes more than one press
+A form that deletes a lot MUST say what goes and what stays before it can be sent, and MUST take a tick, or a typed word
+for the biggest. Picking something else MUST take the tick back, and the button MUST name what goes.
+
+#### Scenario: another mix
+- **GIVEN** XX is picked, with 388 scores, and the tick is set
+- **WHEN** the reader picks Phoenix as well
+- **THEN** the tick is gone and the button is off
