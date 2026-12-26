@@ -66,7 +66,7 @@ public abstract class PanelTestBase : ComponentTestBase
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(isSignedIn);
         CurrentUser.SetupGet(c => c.User).Returns(PlayerSix);
         return Services.GetRequiredService<PanelModelFactory>().BuildAsync(new ShellViewModel(isSignedIn,
-            isSignedIn ? PlayerSix.Id : null, isSignedIn ? "PlayerSix (EXAMPLE)" : null, "https://piu.test/six.png", mix, mix,
+            isSignedIn ? PlayerSix.Id : null, "https://piu.test/six.png", mix, mix,
             hasRecap, tournaments, address.Split('?')[0], address) { LastFolder = lastFolder });
     }
 
