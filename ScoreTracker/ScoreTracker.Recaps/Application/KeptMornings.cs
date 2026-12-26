@@ -11,10 +11,9 @@ internal sealed class KeptMornings(IRecapRepository recaps)
 
     public async Task<Morning?> Of(RecapEdition edition, CancellationToken cancellationToken)
     {
-        if (!_mornings.TryGetValue(edition.Key, out var morning))
-            _mornings[edition.Key] = morning = await recaps.GetMorning(edition.Key, cancellationToken);
-
-        return morning;
+        return _mornings.TryGetValue(edition.Key, out var morning)
+            ? morning
+            : _mornings.GetOrAdd(edition.Key, await recaps.GetMorning(edition.Key, cancellationToken));
     }
 
     public void Keep(Morning morning)

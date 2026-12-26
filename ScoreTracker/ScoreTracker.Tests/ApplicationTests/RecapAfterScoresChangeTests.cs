@@ -257,6 +257,27 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
 
     [Fact]
     [Trait("Verifies", "DECK-021")]
+    public async Task AnOlderMorningReadBackWhileARunKeepsItsOwnReplacesNothing()
+    {
+        var kept = new List<Morning>();
+        _recaps.Setup(r => r.SaveMorning(It.IsAny<Morning>(), It.IsAny<CancellationToken>()))
+            .Callback((Morning morning, CancellationToken _) => kept.Add(morning)).Returns(Task.CompletedTask);
+        await WorkEverybodyOut();
+        await WorkEverybodyOut();
+        var readBack = new TaskCompletionSource<Morning?>();
+        _recaps.Setup(r => r.GetMorning("2026", It.IsAny<CancellationToken>())).Returns(readBack.Task);
+        var mornings = new KeptMornings(_recaps.Object);
+
+        var first = mornings.Of(RecapEditions.Year2026, CancellationToken.None);
+        mornings.Keep(kept[1]);
+        readBack.SetResult(kept[0]);
+
+        Assert.Same(kept[1], await first);
+        Assert.Same(kept[1], await mornings.Of(RecapEditions.Year2026, CancellationToken.None));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-021")]
     public async Task AfterAStartTheFirstInLineReadsTheMorningBackAndNobodyWaitsForARun()
     {
         var onRecord = Array.Empty<byte>();
