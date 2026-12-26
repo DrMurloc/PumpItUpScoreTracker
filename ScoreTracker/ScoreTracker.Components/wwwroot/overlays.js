@@ -126,12 +126,14 @@
     if (at.closest(`${DIALOG} > .head > [data-back]`)) back(d);
     const by = at.closest('[command=show-modal]'); if (by) press(by, e);
   }, true);
+  let isForAList = false;
   document.addEventListener('cancel', e => {
     const d = e.target; if (!d.matches(DIALOG)) return;
-    if (d.matches(LOCKED)) e.preventDefault(); else if (unsaved(d)) { e.preventDefault(); ask(d); }
+    if (d.matches(LOCKED) || isForAList) e.preventDefault(); else if (unsaved(d)) { e.preventDefault(); ask(d); }
+    isForAList = false;
   }, true);
   document.addEventListener('keydown', e => {
-    const d = e.key === 'Escape' && !e.isComposing && !e.target.closest?.('option') ? openDialog() : null; if (!d) return;
+    isForAList = e.key === 'Escape' && !!e.target.closest?.('option'); const d = e.key === 'Escape' && !e.isComposing && !isForAList ? openDialog() : null; if (!d) return;
     const floats = openFloats(), over = floats.filter(box => !box.contains(d)).at(-1), asking = d.matches('[data-asking]');
     if (floats.length || asking || d.matches(LOCKED) || unsaved(d)) e.preventDefault(); else return;
     if (over) over.hidePopover(); else if (asking) goOn(d); else leave(d);

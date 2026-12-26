@@ -329,24 +329,31 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         await ExpectShownAsync("in-last", "Remix");
     }
 
-    [Fact]
+    [Theory]
     [Trait("Verifies", "LIB-007")]
-    public async Task EscapeInAnOpenListShutsTheListAndTheDialogAsksOnTheNextOne()
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task EscapeInAnOpenListShutsTheListAndOnlyTheNextOneIsForTheDialog(Engine engine)
     {
-        await OpenChoicesAsync(Engine.Chrome);
-        await OpenDialogAsync("asks");
-        await PickAsync("in-last", "Arcade");
+        await OpenChoicesAsync(engine);
         var list = Box("in-list").Locator("select");
-        await list.PressAsync("Space");
-        await Page.WaitForFunctionAsync("document.activeElement.matches('option')");
+        foreach (var isChanged in new[] { false, true })
+        {
+            await OpenDialogAsync("asks");
+            if (isChanged) await PickAsync("in-last", "Arcade");
+            await list.PressAsync("Space");
+            await Page.WaitForFunctionAsync("document.activeElement.matches('option')");
 
-        await Page.Keyboard.PressAsync("Escape");
-        await Expect(list).ToBeFocusedAsync();
-        await Expect(Page.Locator("#asks .ask")).ToBeHiddenAsync();
-        await ExpectOpenAsync("asks");
+            await Page.Keyboard.PressAsync("Escape");
+            await Expect(list).ToBeFocusedAsync();
+            await FramesAsync(5);
+            await ExpectOpenAsync("asks");
+            await Expect(Page.Locator("#asks .ask")).ToBeHiddenAsync();
 
-        await Page.Keyboard.PressAsync("Escape");
-        await ExpectFocusAsync("Keep editing");
+            await Page.Keyboard.PressAsync("Escape");
+            if (isChanged) await ExpectFocusAsync("Keep editing");
+            else await ExpectClosedAsync("asks");
+        }
     }
 
     [Theory]
