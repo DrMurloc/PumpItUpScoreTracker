@@ -62,15 +62,16 @@
         var picked = Picked.ToHashSet();
         if (on) picked.Add(value);
         else picked.Remove(value);
-        return OneStays && picked.Count == 0 ? Task.CompletedTask : _pick.TellAsync(picked, ValuesChanged);
+        return OneStays && picked.Count == 0 ? Task.CompletedTask : TellAsync(_pick, picked, ValuesChanged);
     }
 
     private Task TurnAllAsync(bool on)
     {
-        var picked = Picked.ToHashSet();
-        if (on) picked.UnionWith(CanBePicked);
-        else picked.ExceptWith(CanBePicked);
-        return _pick.TellAsync(picked, ValuesChanged);
+        var (picked, canBePicked) = (Picked.ToHashSet(), CanBePicked);
+        var isNeeded = OneStays && !Items.Any(choice => choice.Disabled && picked.Contains(choice.Value));
+        if (on) picked.UnionWith(canBePicked);
+        else picked.ExceptWith(canBePicked.Skip(isNeeded ? 1 : 0));
+        return TellAsync(_pick, picked, ValuesChanged);
     }
 
     private RenderFragment? Buttons

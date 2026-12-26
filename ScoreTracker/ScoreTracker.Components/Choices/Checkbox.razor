@@ -28,7 +28,7 @@
 
     private bool IsOn => _pick.Or(Value);
 
-    private RenderFragment Box => @<InputCheckbox Value="IsOn" ValueChanged="on => _pick.TellAsync(on, ValueChanged)" ValueExpression="() => Value" name="@(null)" disabled="@Disabled" data-on="@IsOn.When()" data-mixed="@Mixed.When()"
+    private RenderFragment Box => @<InputCheckbox Value="IsOn" ValueChanged="on => TellAsync(_pick, on, ValueChanged)" ValueExpression="() => Value" name="@(null)" disabled="@Disabled" data-on="@IsOn.When()" data-mixed="@Mixed.When()"
                                         aria-labelledby="@NameIdOf(this, _id)" aria-invalid="@(Error == null ? null : "true")" aria-describedby="@ReasonIdOf(this, _id)" />;
 
     internal static string? NameIdOf(FieldBase field, string id) => field.Help == null ? null : $"{id}-t";

@@ -47,7 +47,7 @@
 
     private bool IsOn(Choice<T> choice) => EqualityComparer<T>.Default.Equals(choice.Value, _pick.Or(Value));
 
-    private Task PickAsync(string key) => _all.Where(each => each.Key == key).Select(each => _pick.TellAsync(each.Choice.Value, ValueChanged)).FirstOrDefault() ?? Task.CompletedTask;
+    private Task PickAsync(string key) => _all.Where(each => each.Key == key).Select(each => TellAsync(_pick, each.Choice.Value, ValueChanged)).FirstOrDefault() ?? Task.CompletedTask;
 
     private RenderFragment Cards => @<div class="piu-cards" data-per-line="@(PerLine > 1 ? PerLine : null)">
         <InputRadioGroup TValue="string" Name="@_id" Value="@Picked" ValueChanged="PickAsync" ValueExpression="() => Label">

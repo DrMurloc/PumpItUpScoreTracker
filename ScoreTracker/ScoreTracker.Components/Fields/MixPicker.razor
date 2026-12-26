@@ -86,7 +86,7 @@
 
     private string? WhyNot(MixEnum mix) => IsOffNow(mix) ? WhyOff?.Invoke(mix) : null;
 
-    private Task PickAsync(string? key) => _pick.TellAsync(Enum.TryParse<MixEnum>(key, out var mix) ? mix : null, ValueChanged);
+    private Task PickAsync(string? key) => TellAsync(_pick, Enum.TryParse<MixEnum>(key, out var mix) ? mix : null, ValueChanged);
 
     private string? LogoOfTheFace => _pick.Or(Value) is { } mix ? LogoOf(mix) : NoneWords == null ? null : LogoOfNone;
 
@@ -136,7 +136,7 @@
                     <p @key="name" class="piu-eyebrow old" hidden="@(!isWide)">@L[name]</p>
                     @foreach (var mix in mixes)
                     {
-                        <button @key="mix" type="button" role="menuitemradio" class="old" aria-checked="@(Is(mix) ? "true" : "false")" data-mix-is="@mix" data-logo="@Older" hidden="@(!isWide)" disabled="@(!isWide)"><span class="words"><b translate="no">@mix.GetName()</b></span>@Tick</button>
+                        <button @key="mix" type="button" role="menuitemradio" class="old" aria-checked="@(Is(mix) ? "true" : "false")" aria-disabled="@(IsOffNow(mix) ? "true" : null)" data-mix-is="@mix" data-logo="@Older" hidden="@(!isWide)" disabled="@(!isWide)"><span class="words"><b translate="no">@mix.GetName()</b>@if (WhyNot(mix) is { } why) {<small>@why</small>}</span>@Tick</button>
                     }
                 }
             }
