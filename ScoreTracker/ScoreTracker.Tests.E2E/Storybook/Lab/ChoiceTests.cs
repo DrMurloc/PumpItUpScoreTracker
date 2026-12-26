@@ -20,6 +20,8 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         })
         """;
 
+    private const string IsAtTheEnd = "(row => row.scrollLeft > row.scrollWidth - row.clientWidth - 2 ? row.scrollLeft : 0)(document.querySelector('#tab .piu-tabs'))";
+
     private const string APressGivesTheFocusToWhatIsAroundTheButton = """
         addEventListener('mousedown', e => { const button = e.target.closest('button'); if (!button) return; e.preventDefault(); button.parentElement.closest('dialog, [tabindex]')?.focus({ preventScroll: true }); });
         """;
@@ -366,25 +368,19 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.AddStyleTagAsync(new PageAddStyleTagOptions { Content = "#tab { width: 9rem }" });
         var row = Box("tab").Locator(".piu-tabs");
         await row.HoverAsync();
-        await Page.Mouse.WheelAsync(60, 0);
-        await Page.WaitForFunctionAsync("() => { const at = document.querySelector('#tab .piu-tabs').scrollLeft; window.still = at > 0 && at === window.was ? (window.still ?? 0) + 1 : 0; window.was = at; return window.still > 10; }");
-        var pulled = await ScrolledAsync();
+        await Page.Mouse.WheelAsync(400, 0);
+        await Page.WaitForFunctionAsync($"{IsAtTheEnd} > 0");
+        var pulled = await row.EvaluateAsync<double>("row => row.scrollLeft");
 
-        await AnotherCountComesAsync("1,234");
-        Assert.Equal(pulled, await ScrolledAsync());
+        await PressAsync("count");
+        await Expect(row.Locator(".piu-count")).ToHaveTextAsync("234");
+        await FramesAsync(5);
+        Assert.Equal(pulled, await row.EvaluateAsync<double>("row => row.scrollLeft"));
 
         await PickAsync("tab", "Stats");
-        await AnotherCountComesAsync("1,234,567");
-        await Page.WaitForFunctionAsync("(row => row.scrollLeft > row.scrollWidth - row.clientWidth - 2)(document.querySelector('#tab .piu-tabs'))");
-        return;
-
-        Task<double> ScrolledAsync() => row.EvaluateAsync<double>("row => row.scrollLeft");
-
-        async Task AnotherCountComesAsync(string count)
-        {
-            await row.Locator(".piu-count").EvaluateAsync("(count, words) => { count.textContent = words; }", count);
-            await FramesAsync(5);
-        }
+        await PressAsync("count");
+        await Expect(row.Locator(".piu-count")).ToHaveTextAsync("234,234");
+        await Page.WaitForFunctionAsync($"{IsAtTheEnd} > 0");
     }
 
     [Theory]

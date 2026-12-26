@@ -109,5 +109,5 @@ else
             }
         </div>;
 
-    private static RenderFragment Inside(TabItem tab) => @<text>@tab.Words@if (tab.Counting) {<span class="piu-count piu-skel"></span>} else if (tab.Count > 0) {<span class="piu-count">@tab.Count.Value.ToString("N0")</span>}</text>;
+    private static RenderFragment Inside(TabItem tab) => @<text>@tab.Words@if (tab.Counting || tab.Count > 0) {<span class="@(tab.Counting ? "piu-count piu-skel" : "piu-count")">@(tab.Counting ? null : tab.Count?.ToString("N0"))</span>}</text>;
 }
