@@ -29,6 +29,20 @@ public sealed class PatienceCardTests : ComponentTestBase
         Assert.Equal(("Page 2 of 9", "50"), (card.Find(".far").TextContent, card.Find("[role=progressbar]").GetAttribute("aria-valuenow")));
     }
 
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(3, 0)]
+    [Trait("Verifies", "LIB-015")]
+    public void WhileItsTotalIsNotKnownThereIsNoBarAndThenOneThatIsRight(int saved, int all)
+    {
+        var card = Counted($"{saved} of {all}", saved / (double)all);
+        Assert.Equal(($"{saved} of {all}", 0), (card.Find(".text > .note").TextContent, card.FindAll("[role=progressbar]").Count));
+
+        card.SetParametersAndRender(p => p.Add(c => c.Note, "30 of 120").Add(c => c.Progress, 30 / 120d));
+
+        Assert.Equal(("30 of 120", "25"), (card.Find(".far").TextContent, card.Find("[role=progressbar]").GetAttribute("aria-valuenow")));
+    }
+
     [Fact]
     [Trait("Verifies", "LIB-015")]
     public void WithNothingToCountItSaysWhatItDoesAndWhyAndALineThatTakesTurns()
