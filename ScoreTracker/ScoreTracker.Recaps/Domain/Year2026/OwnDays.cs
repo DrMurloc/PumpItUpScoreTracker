@@ -54,6 +54,13 @@ internal sealed record OwnDays(IReadOnlyList<DateOnly> Played, int All)
             .Concat(onPhoenix2.Select(play => clock.DayOf(play.At))).ToHashSet();
     }
 
+    public static ILookup<DateOnly, RecapPlay> OnEveryMix(RecapPlayer player, IReadOnlyList<IReadOnlyList<RecapPlay>> sessions)
+    {
+        var onPhoenix2 = PlaysOnPhoenix2(player).ToArray();
+        var clock = new OwnClock(onPhoenix2.Length > 0 ? SessionsOnBothSince(onPhoenix2, player) : sessions, player.Country);
+        return sessions.SelectMany(session => session).ToLookup(play => clock.DayOf(play.At));
+    }
+
     private static IEnumerable<RecapPlay> PlaysOnPhoenix2(RecapPlayer player)
     {
         return DatedPlaysOf(player, MixEnum.Phoenix2).Where(play => play.At >= TheYear.Phoenix2Opened);

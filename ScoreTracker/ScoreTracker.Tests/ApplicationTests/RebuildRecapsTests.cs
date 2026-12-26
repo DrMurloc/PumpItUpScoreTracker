@@ -54,6 +54,22 @@ public sealed class RebuildRecapsTests : RecapSagaTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "Y26-023")]
+    public async Task ScoresOnAnOlderMixAreInTheYearsNumbersWhenTheyAreFromTheYear()
+    {
+        _records.Add(new KeptRecord(PlayerOne, MixEnum.XX, _chart.Id, 80_000_000, null, false, Played));
+        _records.Add(new KeptRecord(PlayerOne, MixEnum.XX, Guid.NewGuid(), null, null, false, Played));
+        _records.Add(new KeptRecord(PlayerOne, MixEnum.Prime2, _chart.Id, null, null, false, Played.AddYears(-3)));
+
+        await WorkEverybodyOut();
+
+        Assert.Equal([new MixInNumbers(MixEnum.Phoenix2, 1, 0, 2), new MixInNumbers(MixEnum.XX, 1, 0, 2)], _saved[PlayerOne].Recap.Deck.Numbers!.Mixes);
+        Assert.Equal(950_000, _saved[PlayerOne].Recap.Deck.Numbers!.Points);
+        _charts.Verify(c => c.GetCharts(MixEnum.Prime2, It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(), It.IsAny<IEnumerable<Guid>?>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     [Trait("Verifies", "Y26OTHER-003")]
     [Trait("Verifies", "Y26OTHER-004")]
     [Trait("Verifies", "Y26OTHER-005")]

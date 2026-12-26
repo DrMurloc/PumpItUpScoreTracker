@@ -32,6 +32,7 @@ internal sealed class RecapPlayerBuilder
     private readonly List<WeekOnBoards> _weeksOnBoards = new();
     private int _titlesOnPhoenix;
     private RatedOnPhoenix _ratedOnPhoenix = RatedOnPhoenix.Never;
+    private readonly List<PlayerOnMix> _onOlderMixes = new();
 
     public RecapPlayerBuilder WithId(Guid id) { _id = id; return this; }
 
@@ -63,6 +64,12 @@ internal sealed class RecapPlayerBuilder
     public RecapPlayerBuilder WithAScoreOn(MixEnum olderMix, Chart chart, bool isBroken = false)
     {
         _olderMixes.Add(new KeptRecord(_id, olderMix, chart.Id, null, null, isBroken, new DateTimeOffset(2022, 5, 1, 0, 0, 0, TimeSpan.Zero)));
+        return this;
+    }
+
+    public RecapPlayerBuilder PlayedThisYearOn(MixEnum olderMix, params RecapPlay[] plays)
+    {
+        _onOlderMixes.Add(new PlayerOnMix(olderMix, plays, new Dictionary<Guid, PassedChart>()));
         return this;
     }
 
@@ -143,7 +150,7 @@ internal sealed class RecapPlayerBuilder
         {
             FirstSeen = _firstSeen, PhoenixRatings = _ratedOnPhoenix, WorldBoards = _worldBoards,
             WorldBoardsOfTheTime = _worldBoards.Count + _worldBoardsOfBefore, SeenBefore = _seenBefore, WeeksOnWorldBoards = _weeksOnBoards,
-            TitlesOnPhoenix = _titlesOnPhoenix
+            TitlesOnPhoenix = _titlesOnPhoenix, OnOlderMixes = _onOlderMixes
         };
     }
 

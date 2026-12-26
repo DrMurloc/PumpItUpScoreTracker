@@ -39,7 +39,8 @@ public sealed class Deck2026Tests
         Assert.NotNull(deck.Card);
         Assert.Equal(new RecapDeck(deck.Facts)
         {
-            Cover = deck.Cover, Year = deck.Year, Type = deck.Type, Card = deck.Card, More = deck.More, TheWholeSet = deck.TheWholeSet
+            Cover = deck.Cover, Numbers = deck.Numbers, Year = deck.Year, Type = deck.Type, Card = deck.Card, More = deck.More,
+            TheWholeSet = deck.TheWholeSet
         }, deck);
     }
 

@@ -180,6 +180,18 @@ public sealed class BehindTheDoorsTests
     }
 
     [Fact]
+    [Trait("Verifies", "Y26-016")]
+    [Trait("Verifies", "Y26-023")]
+    public void ASongThatBrokeOffIsOnOnlyAsFarAsItGotHereAndInTheYearInNumbers()
+    {
+        var plays = Enumerable.Range(0, 60).Select(i => new RecapPlayBuilder().On(Fillers[i % 7]).At(AMondayEvening.AddMinutes(4 * i)))
+            .Select((play, i) => (i % 2 == 0 ? play.Judged(1_000, 0, 0, 0, 0) : play.Judged(250, 0, 0, 0, 0).CutShort()).Build()).ToArray();
+
+        Assert.Equal(75, Behind<MoreDoor.WhereTheTimeWent>(new RecapPlayerBuilder().Played(plays)).MinutesOfSongs);
+        Assert.Equal(75, DeckOf(new RecapPlayerBuilder().Played(plays)).Numbers!.Minutes());
+    }
+
+    [Fact]
     [Trait("Verifies", "Y26-020")]
     public void AFavoriteArtistComesWithTheirPlaysAndThreeSongs()
     {

@@ -25,8 +25,6 @@ internal sealed class TheDoors(Lines lines, Told told)
     private const int ChartsOnThreeMixes = 5;
     private const int CoOpsOnPhoenix = 5;
 
-    private static readonly TimeSpan TheLastSong = TimeSpan.FromSeconds(150);
-
     private readonly ChartsOfTheYear _charts = lines.Year.Year.Crowd.Charts;
     private readonly PlayerOnMix _player = lines.Year.Phoenix2;
     private readonly PlayersYear _year = lines.Year.Year;
@@ -133,8 +131,8 @@ internal sealed class TheDoors(Lines lines, Told told)
     {
         if (!_year.HasDatesOnMostPlays || _player.DatedPlays.Count < DatedPlaysToTell) return null;
 
-        var there = HoursOf(_player.Sessions.Select(session => session[^1].At - session[0].At + TheLastSong));
-        var songs = HoursOf(_player.DatedPlays.Select(play => play.Chart.Song.Duration));
+        var there = TimeSpent.In(_player.Sessions).TotalHours;
+        var songs = TimeSpent.WithASongOn(_player.DatedPlays).TotalHours;
         return there >= HoursThere && songs >= HoursOfSongs && there - songs >= HoursBesides
             ? new MoreDoor.WhereTheTimeWent((int)Math.Round(there), (int)Math.Round(songs))
                 { MinutesAtTheArcade = (int)(there * 60), MinutesOfSongs = (int)(songs * 60) }
@@ -200,11 +198,6 @@ internal sealed class TheDoors(Lines lines, Told told)
     {
         return ScoresAndPlates.AlmostPerfectCharts(_year).Where(chart => !told.Has(chart.Chart!.Song)).Take(1)
             .Select(chart => new MoreDoor.AnyDayNow(Tell(chart.Chart!), chart.Number!.Value) { Best = chart.Score!.Value }).FirstOrDefault();
-    }
-
-    private static double HoursOf(IEnumerable<TimeSpan> times)
-    {
-        return new TimeSpan(times.Sum(time => time.Ticks)).TotalHours;
     }
 
     private bool IsTold(Badge2026 badge)

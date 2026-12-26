@@ -36,7 +36,7 @@ internal static class TheStart
     {
         var scores = year.Year.Player.Scores;
         var charts = scores.Mixes.Select(mix => (Mix: mix.Key, Charts: TheirYear.ChartsThisYearOn(mix.Value)))
-            .Concat(scores.OlderMixes.Where(record => edition.Covers(record.RecordedAt)).GroupBy(record => record.Mix)
+            .Concat(scores.OnOlderMixesIn(edition).GroupBy(record => record.Mix)
                 .Select(mix => (Mix: mix.Key, Charts: mix.DistinctBy(record => record.ChartId).Count())));
         return new CoverSlide(charts.Where(mix => mix.Charts > 0).OrderByDescending(mix => mix.Charts)
                 .ThenByDescending(mix => mix.Mix.DisplayOrder()).Select(mix => mix.Mix).ToArray(),

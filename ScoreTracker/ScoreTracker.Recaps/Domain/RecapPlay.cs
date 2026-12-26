@@ -25,6 +25,12 @@ internal sealed record RecapPlay(
 
     public bool HasJudgments => HasADate && Judgements != null;
 
+    public int? Steps => Judgements?.NoteCount ?? (IsBroken ? null : Chart.NoteCount);
+
+    public TimeSpan TimeWithTheSongOn => IsBroken && Judgements is { } judged && judged.NoteCount < Chart.NoteCount
+        ? Chart.Song.Duration * (judged.NoteCount / (double)Chart.NoteCount.Value)
+        : Chart.Song.Duration;
+
     public bool IsAStop => IsBroken && IsNonLifebarBreak;
 
     public bool IsAFail => IsBroken && !IsNonLifebarBreak;
