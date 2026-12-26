@@ -130,6 +130,8 @@ internal sealed class RecapSaga(
         var (edition, readAt) = (morning.Edition.Key, dateTime.Now);
         try
         {
+            if (await reader.IsLeftToTheDailyRun(userId, cancellationToken)) return false;
+
             if (await reader.ReadOne(userId, morning, cancellationToken) is not { } player)
             {
                 await recaps.Delete(edition, userId, cancellationToken);

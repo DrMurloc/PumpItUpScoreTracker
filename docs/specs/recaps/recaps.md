@@ -325,7 +325,8 @@ one that raised no record (see BATCH-008) included, after typed scores are annou
 undo or a deletion. What it says about everybody else MUST be as the last daily run found it (see DECK-005), also when
 the site has started since that run. Only after a release that changes what a run keeps for this, or a recap's rules,
 MUST everybody be worked out first: the first such player MUST set that run off, unless one is under way or was tried
-less than an hour ago. Working the same scores out twice MUST give the same recap.
+less than an hour ago. An account with far more plays than any player makes MUST be left to the daily run. Working the
+same scores out twice MUST give the same recap.
 
 #### Scenario: a first import
 - **GIVEN** PlayerTwentyNine has never imported, and the daily run has been

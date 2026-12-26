@@ -255,6 +255,24 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
         Assert.Equal((0, 1), (FactsOf(PlayerOne).Plays, FactsOf(PlayerOne).ChartsPassed));
     }
 
+    [Theory]
+    [Trait("Verifies", "DECK-021")]
+    [InlineData(20_000, true)]
+    [InlineData(20_001, false)]
+    public async Task AnAccountWithFarMorePlaysThanAnyPlayerMakesIsLeftToTheDailyRun(int plays, bool isWorkedOutAlone)
+    {
+        _scores.Setup(s => s.CountPlays(PlayerOne, It.IsAny<CancellationToken>())).ReturnsAsync(plays);
+        await WorkEverybodyOut();
+
+        await Import(PlayerOne, new PlayBuilder().On(_chart).At(Played.AddDays(9)));
+
+        Assert.Equal(isWorkedOutAlone ? 2 : 1, FactsOf(PlayerOne).Plays);
+        VerifyReadAlone(PlayerOne, isWorkedOutAlone ? Times.Once() : Times.Never());
+
+        await WorkEverybodyOut();
+        Assert.Equal(2, FactsOf(PlayerOne).Plays);
+    }
+
     [Fact]
     [Trait("Verifies", "DECK-021")]
     public async Task AnOlderMorningReadBackWhileARunKeepsItsOwnReplacesNothing()
