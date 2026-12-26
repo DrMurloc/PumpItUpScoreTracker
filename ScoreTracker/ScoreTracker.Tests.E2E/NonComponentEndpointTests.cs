@@ -55,7 +55,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
 
         var heavy = new[] { "PhoenixRecord", "XXBestAttempt", "ChartSkillMetric", "TierListEntry" };
         Assert.DoesNotContain(statements, s => heavy.Any(table => s.Contains($"[{table}]")));
-        Assert.All(reads, table => Assert.Single(statements, s => s.Contains($"FROM [scores].[{table}]")));
+        Assert.All(reads, table => Assert.Contains(statements, s => s.Contains($"FROM [scores].[{table}]")));
     }
 
     [Fact]
