@@ -18,7 +18,8 @@
 .pg-panel{max-width:26rem;margin-inline:auto}
 .pg-count{display:grid;grid-template-columns:minmax(0,22.5rem) minmax(0,1fr);align-items:center;gap:1rem 2rem}
 @@container stage (max-width:34rem){.pg-count{grid-template-columns:minmax(0,1fr)}}
-.ex-stage dialog[data-inline]{position:static;opacity:1;translate:none}
+.live:has(dialog[data-inline]){display:grid}
+.ex-stage dialog[data-inline]{position:static;justify-self:center;margin:0;opacity:1;translate:none}
 .pg-ground{padding:1.625rem min(1.5rem,5cqi);background:var(--mix-bg);color:var(--mix-ink)}
 .pg-ground>*{max-width:22.5rem;margin-inline:auto}
 .pg-tight{display:grid;grid-template-columns:260px minmax(0,1fr);gap:1.75rem 2rem;align-items:start}

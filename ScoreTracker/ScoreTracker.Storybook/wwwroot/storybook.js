@@ -88,7 +88,7 @@
 
   document.addEventListener('click', e => e.target.closest('[data-more]')?.closest('[data-cut]').removeAttribute('data-cut'));
 
-  PIU.arrives('[data-drawn] [popover]', box => {
+  PIU.arrives('[data-drawn] [popover]:not([data-shut] *)', box => {
     const by = $(`[popovertarget="${box.id}"]`); box.removeAttribute('popover'); box.dataset.inline = ''; if (box.closest('.ex-phone, [data-drawn=sheet]')) box.dataset.sheet = ''; if (!by) return; by.removeAttribute('popovertarget'); by.dataset.opened = '';
     if (by.closest('.piu-chart, .piu-chartrow')) by.closest('.pg-scene, [data-drawn=sheet]')?.append(box);
     const scene = by.closest('.pg-scene'); if (!scene) return;
@@ -127,6 +127,7 @@
   };
   PIU.arrives('[data-names-parts]', nameParts);
   const onNextFrame = does => new ResizeObserver(all => requestAnimationFrame(() => does(all)));
+  const onView = does => new MutationObserver(does).observe(root, { attributes: true, attributeFilter: ['data-view'] });
   const stageOf = part => { let box = part.parentElement; while (/^(contents|none)$/.test(getComputedStyle(box).display)) box = box.parentElement; return box; };
   const roomIn = box => { const { paddingLeft, paddingRight } = getComputedStyle(box); return box.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight); };
   const fit = part => { const width = +part.dataset.fits, room = roomIn(stageOf(part)); if (room <= 0) return; part.style.width = `${width}px`; part.style.zoom = Math.min(1, room / width); };
@@ -213,7 +214,7 @@
       const to = { ArrowLeft: on[at - 1], ArrowRight: on[at + 1], Home: on[0], End: on.at(-1) }[e.key] || near; if (to) { e.preventDefault(); to.focus(); }
     });
   });
-  const px = v => `${v.toFixed(2)}px`, num = s => parseFloat(s) || 0;
+  const px = v => `${v.toFixed(2)}px`, num = s => Number.parseFloat(s) || 0;
   const linesOf = rects => {
     const rows = [];
     for (const r of rects) { const row = rows.at(-1); if (row && r.y < row.bottom - 2) { row.kids.push(r); row.bottom = Math.max(row.bottom, r.y + r.h); row.top = Math.min(row.top, r.y); } else rows.push({ top: r.y, bottom: r.y + r.h, kids: [r] }); }
@@ -226,7 +227,7 @@
     const bandsOf = (box, kind, at) => {
       const cs = getComputedStyle(box), b = at(box);
       if (kind === 'page') { const l = num(cs.paddingLeft), t = num(cs.paddingTop), f = num(cs.paddingBottom), x = b.x + l * k, w = b.w - 2 * l * k; return [{ x: b.x, y: b.y, w: l * k, h: b.h }, { x: b.x + b.w - l * k, y: b.y, w: l * k, h: b.h }, { x, y: b.y, w, h: t * k, n: t, at: .2 }, { x, y: b.y + b.h - f * k, w, h: f * k, n: f, at: .2, too: true }]; }
-      const gx = num(cs.columnGap), gy = num(cs.rowGap), rows = linesOf([...box.children].map(at).filter(r => r.w && r.h)), out = [];
+      const gx = num(cs.columnGap), gy = num(cs.rowGap), rows = linesOf([...box.children].map(part => at(part)).filter(r => r.w && r.h)), out = [];
       rows.forEach((row, i) => {
         if (i) out.push({ x: b.x, y: rows[i - 1].bottom, w: b.w, h: row.top - rows[i - 1].bottom, n: gy });
         row.kids.slice(1).forEach(r => { const x = r.x - gx * k; if (x >= b.x && x + gx * k <= b.x + b.w) out.push({ x, y: row.top, w: gx * k, h: row.bottom - row.top, n: gx }); });
@@ -256,7 +257,7 @@
     widths.forEach(r => r.addEventListener('change', () => { wide = PAGES[r.value]; scene.scrollTop = 0; fit(); find(); }));
     whole.forEach(b => b.addEventListener('click', () => { all = !all; fit(); const other = whole.find(o => o !== b); other.focus({ preventScroll: true }); if (!all) other.scrollIntoView({ block: 'nearest' }); }));
     $('.pg-kinds', ray).addEventListener('click', e => { const b = e.target.closest('[data-pg-kind]'); if (!b) return; only = only === b.dataset.pgKind ? '' : b.dataset.pgKind; $$('[data-pg-kind]', ray).forEach(x => x.setAttribute('aria-pressed', x.dataset.pgKind === only)); shows.checked = true; draw(); find(); });
-    onNextFrame(fit).observe(scene); onNextFrame(() => { if (Math.abs(sheet.offsetHeight * k - num(scene.firstElementChild.style.height)) > 1) fit(); }).observe(sheet);
+    onNextFrame(fit).observe(scene); onNextFrame(() => { if (Math.abs(sheet.offsetHeight * k - num(scene.firstElementChild.style.height)) > 1) fit(); }).observe(sheet); onView(fit);
   });
   const SAYS = {
     lines: b => { const c = linesOf([...b.children].map(e => { const r = e.getBoundingClientRect(); return { y: r.top, h: r.height }; })).length; return `${c} ${c === 1 ? 'line' : 'lines'}`; },
@@ -284,7 +285,7 @@
     edge.addEventListener('keydown', e => { const to = { ArrowLeft: w - 10, ArrowDown: w - 10, ArrowRight: w + 10, ArrowUp: w + 10, PageDown: w - 100, PageUp: w + 100, Home: MIN, End: space() }[e.key]; if (to === undefined) return; e.preventDefault(); w = e.key === 'End' ? to : Math.round(to / 10) * 10; full = w >= space(); show(); });
     picks.forEach(r => r.addEventListener('change', () => go(r.value === 'All' ? space() : Math.min(+r.value, space()), r.value === 'All')));
     $$('[data-shows-it] input', el).forEach((r, at) => r.addEventListener('change', () => { its.forEach((g, i) => { g.hidden = i !== at; }); show(); }));
-    onNextFrame(show).observe(el);
+    onNextFrame(show).observe(el); onView(show);
   });
 
   const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });

@@ -1,5 +1,5 @@
 @inherits MyCharts
-<div class="pg-bar"><Segmented T="View" Block="true" Label="View" Items="_views" Value="_view" ValueChanged="Show" /><span class="piu-tail"><DensitySwitch RememberAs="StorybookTierLists" @bind-Value="_density" /></span></div>
+<div class="pg-bar"><Segmented T="View" Block="true" Label="View" Items="_views" Value="_view" ValueChanged="Show" /><span><DensitySwitch RememberAs="StorybookTierLists" @bind-Value="_density" /></span></div>
 <div class="pg-list" data-fades-out><ChartList Groups="Tiers" Density="_density" Load="_load" OnToDo="SaveToDo" Empty="No charts at this level" aria-label="Single 20" /></div>
 
 @code {

@@ -4,7 +4,8 @@
 .pg-when .say{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1.5rem}
 .pg-when .say>:first-child{font:700 var(--type-page)/1.1 var(--font-display)}
 .pg-when .say>:last-child{font-size:var(--type-body);color:var(--mix-ink-muted)}
-.pg-when .piu-range>:is(.label,output){display:none}
+.pg-when .piu-range>.label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pg-when .piu-range>output{display:none}
 .pg-when .piu-range>.track.single::after{left:calc(var(--r) + (100% - 2*var(--r))*var(--from,.28));right:calc(var(--r) + (100% - 2*var(--r))*(1 - var(--to,.5)))}
 .pg-when .track>i{position:absolute;top:calc(50% - 6px);left:calc(50% - 1px);width:2px;height:12px;border-radius:1px;background:var(--mix-ink-muted)}
 .pg-tongues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;padding-top:1rem;border-top:1px solid var(--line)}

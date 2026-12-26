@@ -14,7 +14,7 @@
     private int _asked;
     private Load _load = Load.First;
 
-    protected override Task OnInitializedAsync() => LoadIn(_seconds);
+    protected override Task OnInitializedAsync() => RendererInfo.IsInteractive ? LoadIn(_seconds) : Task.CompletedTask;
 
     private async Task LoadIn(double seconds)
     {
