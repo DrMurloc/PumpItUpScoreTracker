@@ -179,3 +179,56 @@
   document.addEventListener('toggle', e => { if (e.newState === 'open' && e.target.matches?.(MENU)) e.target.querySelector(':scope > [aria-checked=true]')?.scrollIntoView({ block: 'nearest' }); }, true);
   PIU.paintMix = paintMix;
 })();
+(() => {
+  const DROP = '[data-drop]', CHOOSER = '.file-in', LONGEST_SIDE = 2400, QUALITY = .86, A_WHILE = 200, MB = 1e6, TAKES_TEXT = 'input, textarea, [contenteditable]', turns = new WeakMap(); let isHanding = false;
+  const $ = (what, within) => within.querySelector(what), isOff = drop => drop.dataset.off !== undefined || drop.closest('[data-offline]') !== null, all = () => [...document.querySelectorAll(DROP)].filter(drop => !isOff(drop)), next = drop => { const turn = (turns.get(drop) ?? 0) + 1; turns.set(drop, turn); return turn; };
+  const endingOf = ({ name }) => { const at = name.lastIndexOf('.'); return at < 0 ? '' : name.slice(at).toLowerCase(); }, isForAPhoto = drop => drop.dataset.photo !== undefined;
+  const fits = (file, accept) => accept.split(',').map(kind => kind.trim().toLowerCase()).some(kind => kind.endsWith('/*') ? file.type.startsWith(kind.slice(0, -1)) : kind.startsWith('.') ? kind === endingOf(file) : kind === file.type);
+  const say = (drop, { name, size }, more) => $('.box', drop).dispatchEvent(new CustomEvent('filegiven', { bubbles: true, detail: { name, size, ...more } }));
+
+  const hide = drop => { const pic = $('.pic', drop), mine = $('[data-mine]', pic); if (!mine) return; URL.revokeObjectURL(mine.src); mine.remove(); pic.removeAttribute('data-given'); };
+  const show = (drop, file) => { hide(drop); const pic = $('.pic', drop), mine = Object.assign(document.createElement('img'), { alt: '', src: URL.createObjectURL(file) }); mine.dataset.mine = ''; pic.append(mine); pic.dataset.given = ''; };
+  const hand = (drop, file) => { const chooser = $(CHOOSER, drop), files = new DataTransfer(); files.items.add(file); chooser.files = files.files; isHanding = true; try { chooser.dispatchEvent(new Event('change', { bubbles: true })); } finally { isHanding = false; } };
+  const madeSmaller = async (file, most) => {
+    const photo = await createImageBitmap(file, { imageOrientation: 'from-image' }), by = Math.min(1, LONGEST_SIDE / Math.max(photo.width, photo.height)); if (by === 1 && file.size <= most) return file;
+    const paper = Object.assign(document.createElement('canvas'), { width: Math.round(photo.width * by), height: Math.round(photo.height * by) }); paper.getContext('2d').drawImage(photo, 0, 0, paper.width, paper.height);
+    const made = await new Promise(done => paper.toBlob(done, 'image/jpeg', QUALITY)), ending = endingOf(file); return made && made.size < file.size ? new File([made], `${ending ? file.name.slice(0, -ending.length) : file.name}.jpg`, { type: 'image/jpeg' }) : file;
+  };
+  const give = async (drop, file, isFolder = false) => {
+    if (!file || isOff(drop)) return; const turn = next(drop), { accept, max } = drop.dataset, most = max * MB, refuse = problem => { hide(drop); say(drop, file, { problem }); }; let given = file;
+    if (isFolder || !fits(file, accept)) { refuse(isFolder ? 'folder' : 'kind'); return; }
+    if (isForAPhoto(drop)) {
+      const slow = setTimeout(() => say(drop, file, { isBeingMadeSmaller: true }), A_WHILE); try { given = await madeSmaller(file, most); } catch { given = null; } finally { clearTimeout(slow); }
+      if (turns.get(drop) !== turn) return; if (!given) { refuse('broken'); return; }
+    }
+    if (given.size > most) { refuse('size'); return; }
+    if (isForAPhoto(drop)) show(drop, given); say(drop, file); hand(drop, given);
+  };
+
+  const carriesFiles = e => [...e.dataTransfer?.types ?? []].includes('Files'), dark = () => document.querySelectorAll(DROP).forEach(drop => { drop.removeAttribute('data-near'); drop.removeAttribute('data-over'); });
+  const oddOne = (type, drop) => type.startsWith('image/') ? isForAPhoto(drop) ? '' : 'picture' : type.startsWith('video/') ? 'video' : !isForAPhoto(drop) || !type ? '' : type === 'application/pdf' ? 'pdf' : 'other';
+  document.addEventListener('dragover', e => {
+    if (!carriesFiles(e) || !document.querySelector(DROP)) return; e.preventDefault(); const on = e.target.closest?.(DROP), at = on && !isOff(on) ? on : null; e.dataTransfer.dropEffect = at ? 'copy' : 'none';
+    for (const drop of all()) {
+      drop.dataset.near = ''; if (drop !== at) { drop.removeAttribute('data-over'); continue; }
+      const odd = oddOne(e.dataTransfer.items?.[0]?.type ?? '', drop), words = $('.let', drop); drop.dataset.over = odd ? 'no' : ''; words.firstChild.nodeValue = words.dataset[odd || (drop.dataset.drop === 'done' ? 'change' : 'add')];
+    }
+  });
+  document.addEventListener('dragleave', e => { if (!e.relatedTarget) dark(); }); document.addEventListener('dragend', dark);
+  document.addEventListener('drop', async e => {
+    if (!carriesFiles(e) || !document.querySelector(DROP)) return; e.preventDefault(); dark(); const drop = e.target.closest?.(DROP), files = [...e.dataTransfer.files]; if (!drop) return;
+    await give(drop, files.find(file => fits(file, drop.dataset.accept)) ?? files[0], e.dataTransfer.items?.[0]?.webkitGetAsEntry?.()?.isDirectory);
+  });
+  document.addEventListener('change', async e => {
+    const drop = e.target.type === 'file' && e.target.closest(DROP); if (!drop || isHanding) return; e.stopImmediatePropagation(); const [file] = e.target.files; if (!e.target.matches(CHOOSER)) e.target.value = ''; await give(drop, file);
+  }, true);
+  document.addEventListener('paste', async e => {
+    const [file] = e.clipboardData?.files ?? []; if (!file || e.target.matches?.(TAKES_TEXT) && e.clipboardData.types.includes('text/plain')) return;
+    const there = all(), drop = e.target.closest?.(DROP) ?? (there.length === 1 ? there[0] : null); if (drop) { e.preventDefault(); await give(drop, file); }
+  });
+  document.addEventListener('click', e => {
+    const by = e.target.closest?.(`${DROP} :is([data-gone], [data-again])`); if (!by) return; const drop = by.closest(DROP); if (by.dataset.gone !== undefined) { next(drop); hide(drop); } $(CHOOSER, drop).focus({ preventScroll: true });
+  });
+  new MutationObserver(changes => changes.forEach(({ target }) => { if (['empty', 'wrong'].includes(target.dataset.drop)) hide(target); })).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-drop'] });
+  PIU.give = give;
+})();

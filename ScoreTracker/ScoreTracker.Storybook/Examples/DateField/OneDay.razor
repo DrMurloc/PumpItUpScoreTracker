@@ -1,0 +1,17 @@
+<div class="pg-two">
+    <div class="pg-one">
+        <DateField Label="Expires" Optional="true" Min="_today" Note="Without a day the invite never expires." @bind-Value="_expires" />
+        <Actions>
+            <Button Size="Size.Small" OnClick="() => _expires = _today.AddDays(7)">In a week</Button>
+            <Button Size="Size.Small" OnClick="() => _expires = _today.AddMonths(1)">In a month</Button>
+        </Actions>
+    </div>
+    <DateField Label="Sessions before" Max="_today" @bind-Value="_before" />
+</div>
+
+@code {
+    private static readonly DateOnly _today = new(2026, 10, 21);
+
+    private DateOnly? _expires;
+    private DateOnly? _before = new DateOnly(2026, 8, 14);
+}

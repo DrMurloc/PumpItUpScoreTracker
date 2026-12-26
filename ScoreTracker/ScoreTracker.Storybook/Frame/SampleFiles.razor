@@ -1,0 +1,12 @@
+<ul class="pg-files">
+    @foreach (var file in Files)
+    {
+        <li><button type="button" class="pg-file" draggable="true" data-gives="@file.Name" data-weighs="@file.Size" data-wide="@(file.Width > 0 ? file.Width : null)" data-holds="@file.Text"><span class="at">@(file.Width > 0 ? null : file.Ending.ToUpperInvariant())</span><span><b translate="no">@file.Name</b><small>@file.InWords</small></span></button></li>
+    }
+</ul>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public IReadOnlyList<SampleFile> Files { get; set; } = [];
+}

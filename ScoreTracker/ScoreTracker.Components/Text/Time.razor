@@ -6,10 +6,6 @@
 <time @attributes="More" class="piu-time" datetime="@Moment(At)" data-as="@As.Name()" data-until="@(Until is { } until ? Moment(until) : null)" data-ends="@Ends" data-prefix="@Prefix" data-words="@Words" translate="no">@Plain</time>
 
 @code {
-    private const string Month = "MMM";
-    private const string Weekday = "dddd";
-    private const string InEnglish = "d MMM yyyy";
-
     [Parameter]
     [EditorRequired]
     [Says("The moment.")]
@@ -55,13 +51,5 @@
         ? at.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
         : at.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
 
-    private string DateOf(DateTimeOffset at)
-    {
-        var day = As == TimeStyle.Day ? at.DateTime : at.UtcDateTime;
-        var reader = CultureInfo.CurrentUICulture;
-        if (reader.TwoLetterISOLanguageName == "en") return day.ToString(InEnglish, CultureInfo.InvariantCulture);
-        var pattern = reader.DateTimeFormat.GetAllDateTimePatterns('d').FirstOrDefault(each => each.Contains(Month))
-            ?? reader.DateTimeFormat.GetAllDateTimePatterns('D').FirstOrDefault(each => !each.Contains(Weekday)) ?? InEnglish;
-        return day.ToString(pattern, reader);
-    }
+    private string DateOf(DateTimeOffset at) => Days.InWords(As == TimeStyle.Day ? at.DateTime : at.UtcDateTime);
 }

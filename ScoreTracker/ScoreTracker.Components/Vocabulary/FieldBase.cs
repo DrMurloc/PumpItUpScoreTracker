@@ -41,7 +41,7 @@ public abstract class FieldBase : ComponentBase
 
     protected internal virtual string? Wrong => Error;
 
-    internal string? Under => Disabled && Why != null ? Why : Note;
+    internal virtual string? Under => Disabled && Why != null ? Why : Note;
 
     internal string? SaidBy(string id) => Wrong != null ? $"{id}-e" : Under != null ? $"{id}-n" : null;
 }

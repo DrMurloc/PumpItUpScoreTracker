@@ -176,6 +176,39 @@
       if (!letters.length) { clearInterval(typing); setTimeout(() => { by.disabled = false; }, 400); }
     }, 1000 / 12);
   }));
+  PIU.arrives('[data-written-as] input', box => { box.type = 'text'; box.readOnly = true; box.value = box.closest('[data-written-as]').dataset.writtenAs; });
+  const RESULTS = [['PERFECT', 972, 'perfect'], ['GREAT', 13, 'great'], ['GOOD', 1, 'good'], ['BAD', 0, 'bad'], ['MISS', 1, 'miss'], ['MAX COMBO', 958, '']];
+  const photograph = async wide => {
+    await document.fonts.load('700 40px "Barlow Condensed"'); const photo = Object.assign(document.createElement('canvas'), { width: wide, height: Math.round(wide * .75) }), brush = photo.getContext('2d'), scale = wide / 1000, color = name => getComputedStyle(root).getPropertyValue(`--${name}`).trim();
+    const write = (words, x, y, size, ink = 'mix-ink', isAtTheEnd = false) => { brush.font = `700 ${size}px "Barlow Condensed", sans-serif`; brush.fillStyle = color(ink); brush.textAlign = isAtTheEnd ? 'right' : 'left'; brush.fillText(words, x, y); };
+    brush.scale(scale, scale);
+    const room = brush.createRadialGradient(500, 380, 200, 500, 380, 620); room.addColorStop(0, color('mix-surface-muted')); room.addColorStop(1, color('mix-bg')); brush.fillStyle = room; brush.fillRect(0, 0, 1000, 750);
+    brush.save(); brush.transform(.98, .04, -.025, .985, 26, -10); brush.fillStyle = color('mix-surface'); brush.fillRect(80, 80, 840, 590); const cover = brush.createLinearGradient(120, 130, 450, 316); cover.addColorStop(0, color('judg-perfect')); cover.addColorStop(1, color('mix-surface-muted')); brush.fillStyle = cover; brush.fillRect(120, 130, 330, 186);
+    write('4NT', 120, 372, 58); write('S22', 450, 372, 58, 'judg-bad', true); RESULTS.forEach(([name, count, kind], at) => { write(name, 510, 178 + at * 52, 40, kind ? `judg-${kind}` : 'mix-ink'); write(`${count}`, 880, 178 + at * 52, 44, 'mix-ink', true); }); write('977,427', 120, 590, 150);
+    brush.restore(); return photo;
+  };
+  const fileOf = async ({ gives, weighs, wide, holds }) => {
+    const parts = wide ? [await new Promise(async done => (await photograph(+wide)).toBlob(done, 'image/jpeg', .9))] : [holds ?? 'x'], type = wide ? 'image/jpeg' : gives.endsWith('.pdf') ? 'application/pdf' : gives.endsWith('.csv') ? 'text/csv' : '', file = new File(parts, gives, { type });
+    return file.size < weighs ? new File([file, new Uint8Array(weighs - file.size)], gives, { type }) : file;
+  };
+  const made = new WeakMap(), ready = by => made.get(by) ?? made.set(by, fileOf(by.dataset)).get(by); let carried = null, small = null;
+  const pictured = () => small ??= photograph(240), copyOf = photo => { const copy = Object.assign(document.createElement('canvas'), { width: photo.width, height: photo.height }); copy.getContext('2d').drawImage(photo, 0, 0); return copy; };
+  PIU.arrives('.pg-file', async by => {
+    let file = null; const make = async () => { file = await ready(by); }; for (const type of ['pointerenter', 'focus']) by.addEventListener(type, make, { once: true });
+    by.addEventListener('dragstart', e => { if (!file) { e.preventDefault(); return; } carried = file; e.dataTransfer.setData('text/plain', file.name); e.dataTransfer.effectAllowed = 'copy'; }); by.addEventListener('dragend', () => { carried = null; });
+    if (by.dataset.wide) $('.at', by).append(copyOf(await pictured()));
+  });
+  PIU.arrives(':is(.states, .ex-phone, .duo-stage) .piu-drop .pic > img', async picture => { if ($('.pg-file')) picture.src = (await pictured()).toDataURL('image/jpeg', .9); });
+  PIU.arrives('.piu-drop[data-over=no] .let', words => { words.firstChild.nodeValue = words.dataset.pdf; });
+  for (const type of ['dragover', 'drop']) main.addEventListener(type, e => {
+    if (!carried || !e.isTrusted) return; e.preventDefault(); e.stopPropagation(); const files = new DataTransfer(); files.items.add(carried);
+    e.target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: files })); e.dataTransfer.dropEffect = e.target.closest('.piu-drop') ? 'copy' : 'none';
+  });
+  document.addEventListener('click', async e => {
+    const by = e.target.closest?.('.pg-file'); if (!by) return; const drop = $('.piu-drop', by.closest('.live')), words = $('.let', drop), isFine = drop.dataset.photo !== undefined ? !!by.dataset.wide : by.dataset.gives.endsWith('.csv');
+    drop.dataset.over = isFine ? '' : 'no'; words.firstChild.nodeValue = words.dataset[isFine ? 'add' : by.dataset.gives.endsWith('.pdf') ? 'pdf' : by.dataset.wide ? 'picture' : 'other'];
+    const [file] = await Promise.all([ready(by), new Promise(done => setTimeout(done, 260))]); drop.removeAttribute('data-over'); await PIU.give(drop, file);
+  });
   const searchIn = part => $('[role=combobox]', part);
   const holdList = (picker, as) => { picker.dataset.held = picker.dataset.open = as; $('.hits', picker).removeAttribute('popover'); searchIn(picker).setAttribute('aria-expanded', 'true'); };
   const letGo = picker => {

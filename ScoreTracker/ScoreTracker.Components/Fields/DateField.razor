@@ -1,0 +1,91 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@inherits FieldBase
+@attribute [Says("Also takes Label, Note, Help, Error, Optional, Disabled and Why, explained on the Field page. The day in words takes the Note’s place once one is picked. Optional adds the X.")]
+@attribute [AnswersKey("Up, Down", "The day, month or year you’re on, one step.")]
+@attribute [AnswersKey("Space", "Opens the calendar.")]
+@attribute [AnswersKey("Esc", "Closes it.")]
+@inject IStringLocalizer L
+
+@Field.Around(this, _id, More, L, Box, drawsLabel: OwnName != null)
+
+@code {
+    private const string InTheBox = "yyyy-MM-dd";
+    private const string Input = "date";
+    private const string RoomForTheWords = "\u00a0";
+
+    private readonly string _id = Field.NewId();
+    private readonly Typed<DateOnly?> _typed = new(day => Written(day) ?? "");
+
+    private bool _isHalfTyped;
+
+    [Parameter]
+    [Says("The day. It has no hour and no time zone.")]
+    public DateOnly? Value { get; set; }
+
+    [Parameter]
+    [Says("The first day allowed. The field says so itself: “Pick 21 Oct 2026 or later.”")]
+    public DateOnly? Min { get; set; }
+
+    [Parameter]
+    [Says("The last day allowed: “Pick 21 Oct 2026 or earlier.”")]
+    public DateOnly? Max { get; set; }
+
+    [Parameter]
+    [Says("A whole day was typed or picked, or the box was emptied. `@bind-Value` uses it.")]
+    public EventCallback<DateOnly?> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected internal override string? Wrong => _typed.Wrong;
+
+    internal override string Under => Disabled && Why != null ? Why : Day is { } day ? Days.WithItsWeekday(day) : Note ?? RoomForTheWords;
+
+    private bool IsNoDay => _isHalfTyped || (Day == null && _typed.Text.Length > 0);
+
+    private DateOnly? Day => DateOnly.TryParseExact(_typed.Text, InTheBox, CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day : null;
+
+    private string? OutOfItsLimits => Day < Min ? L["Pick {0} or later.", Days.InWords(Min.Value)] : Day > Max ? L["Pick {0} or earlier.", Days.InWords(Max.Value)].Value : null;
+
+    protected override void OnParametersSet()
+    {
+        _typed.Take(Value);
+        Judge();
+    }
+
+    private void Judge() => _typed.Judge(IsNoDay ? L["Type the whole day, or clear the box."].Value : OutOfItsLimits ?? Error);
+
+    private async Task HearAsync(string? typed)
+    {
+        _isHalfTyped = false;
+        var isNew = _typed.Hear(typed);
+        Judge();
+        if (!isNew || IsNoDay) return;
+        _typed.Tell(Day);
+        await ValueChanged.InvokeAsync(Day);
+    }
+
+    private void HearWriting(WritingEventArgs writing)
+    {
+        _isHalfTyped = writing.IsHalfTyped;
+        _typed.Hear(writing);
+        Judge();
+    }
+
+    private RenderFragment Box => @<span class="piu-box" data-date data-disabled="@Disabled.When()" @onwriting="HearWriting">
+        <input id="@_id" type="@Input" autocomplete="off" min="@Written(Min)" max="@Written(Max ?? DateOnly.MaxValue)" disabled="@Disabled" aria-labelledby="@NamedBy" aria-invalid="@(Wrong == null ? null : "true")" aria-describedby="@(Wrong == null && Under == RoomForTheWords ? null : SaidBy(_id))"
+               data-enter data-empty="@((_typed.Text.Length == 0).When())" data-heard="@Live(_typed.Heard)" data-put="@Live(_typed.Puts)" @bind:get="Shown" @bind:set="HearAsync" />
+        <svg class="piu-icon cal" viewBox="0 0 24 24" aria-hidden="true">@IconArt.Of(IconName.Event)</svg>
+        @if (Optional && !Disabled)
+        {
+            <button type="button" class="piu-iconbtn" data-size="small" data-clear data-local aria-label="@L["Clear"]">@IconArt.Draw(IconName.Close)</button>
+        }
+    </span>;
+
+    private static string? Written(DateOnly? day) => day?.ToString(InTheBox, CultureInfo.InvariantCulture);
+
+    private string? Shown => RendererInfo.IsInteractive || _typed.Text.Length > 0 ? _typed.Text : null;
+
+    private int? Live(int count) => RendererInfo.IsInteractive ? count : null;
+}

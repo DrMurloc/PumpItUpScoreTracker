@@ -7,4 +7,5 @@ namespace ScoreTracker.Components;
 [EventHandler("onwriting", typeof(WritingEventArgs), true, true)]
 [EventHandler("ontickasked", typeof(TickAskedEventArgs), true, true)]
 [EventHandler("onpicked", typeof(PickedEventArgs), true, true)]
+[EventHandler("onfilegiven", typeof(FileGivenEventArgs), true, true)]
 public static class EventHandlers;

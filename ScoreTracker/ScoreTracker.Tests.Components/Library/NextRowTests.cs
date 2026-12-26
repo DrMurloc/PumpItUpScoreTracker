@@ -11,7 +11,7 @@ namespace ScoreTracker.Tests.Components.Library;
 
 public sealed class NextRowTests : ComponentTestBase
 {
-    private static readonly Regex EachDrawingsOwn = new("(?<=[\" ])(pop|help|own|folder|row|name|why|ask|field|login|seg|set|tick|flip|tabs|search)-[0-9a-f]+(?=(-[a-zA-Z0-9-]+)?[\" ])|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
+    private static readonly Regex EachDrawingsOwn = new("(?<=[\" ])(pop|help|own|folder|row|name|why|ask|field|login|seg|set|tick|flip|tabs|search|file)-[0-9a-f]+(?=(-[a-zA-Z0-9-]+)?[\" ])|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
 
     private static readonly Func<string, CancellationToken, Task<IReadOnlyList<Found<string>>>> NothingYet = (_, _) => Task.FromResult<IReadOnlyList<Found<string>>>([]);
 
@@ -51,6 +51,8 @@ public sealed class NextRowTests : ComponentTestBase
         [typeof(TextField)] = [("Label", "Match name", "Your note"), ("Value", "Semifinal, station 2", "Count eights."), ("MaxLength", 24, 500), ("Placeholder", null, "Final"), ("Error", "Give it a name.", null), ("InputType", TextType.Text, TextType.Url)],
         [typeof(NumberField<int>)] = [("Label", "Cards per draw", "Rest"), ("Value", 7, 1234), ("Min", 1, null), ("Max", 30, null), ("Step", 1, 5), ("Buttons", true, false), ("Quick", new[] { 3, 7 }, null), ("Unit", null, "sec"), ("Error", "That’s one too many.", null)],
         [typeof(SearchPicker<string>)] = [("Label", "Artist", "Add a rival"), ("Search", NothingYet, NothingYet), ("Value", "USAO", "Doin"), ("Placeholder", "Name", null), ("Recent", new[] { new Found<string>("Doin", FoundKind.Plain, "Doin") }, null), ("Error", null, "Pick somebody.")],
+        [typeof(DateField)] = [("Label", "Expires", "Sessions before"), ("Value", new DateOnly(2026, 10, 14), null), ("Min", new DateOnly(2026, 10, 21), null), ("Max", null, new DateOnly(2026, 12, 31)), ("Note", null, "Without a day the invite never expires."), ("Optional", true, false)],
+        [typeof(FileDrop)] = [("Label", "Photo of the result screen", "Scores file"), ("Accept", "image/*", ".csv"), ("MaxMb", 10, 2), ("Camera", true, false), ("PreviewUrl", "/photos/7.jpg", null), ("Progress", .4, null), ("Error", null, "There’s no Score column in it.")],
         [typeof(LoginFields)] = [("Value", new PiuLogin("TWISTR", "", true), new PiuLogin("NARAE")), ("Error", null, "piugame.com said no."), ("CanRemember", true, false)],
         [typeof(Segmented<string>)] = [("Label", "Period", "Charts"), ("Items", Answers("Daily", "Weekly", "Monthly"), Answers("Any", "Passed")), ("Value", "Weekly", "Any"), ("Block", true, false), ("Size", Size.Small, Size.Medium)],
         [typeof(Tabs)] = [("Label", "Pages", "Parts"), ("Items", new TabItem[] { new("Rankings", "/a"), new("Members", "/b") { Count = 2 } }, new TabItem[] { new("Scores", "/c"), new("Stats", "/d"), new("History", "/e") }), ("Value", "/b", "/c")],

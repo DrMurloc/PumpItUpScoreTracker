@@ -67,9 +67,10 @@
   PIU.figures = { typed, finish, showItsEnds };
 })();
 (() => {
-  const FIGURE = '.piu-box [data-figure]', BOX = `:is(.piu-field > .piu-box[data-text] > :is(input, textarea), ${FIGURE}, .piu-picker .piu-box > input[role=combobox])`, TICK = '.piu-login > .keep input[type=checkbox]', PAUSE = 300, PAUSE_IN_A_SEARCH = 250, ALOUD = 900, MOST_A_MESSAGE_CARRIES = 16000;
+  const FIGURE = '.piu-box [data-figure]', DAY = '.piu-box[data-date] > input', BOX = `:is(.piu-field > .piu-box[data-text] > :is(input, textarea), ${FIGURE}, ${DAY}, .piu-picker .piu-box > input[role=combobox])`, TICK = '.piu-login > .keep input[type=checkbox]', PAUSE = 300, PAUSE_IN_A_SEARCH = 250, ALOUD = 900, MOST_A_MESSAGE_CARRIES = 16000;
   const kept = new WeakMap(), waiting = new Set(), grows = CSS.supports('field-sizing', 'content'); let isDown = false;
   const of = box => kept.get(box) ?? kept.set(box, { told: 0, at: [null] }).get(box), near = (e, what) => e.target.closest?.(what), part = (box, what) => box.closest('.piu-field')?.querySelector(what), isFigure = box => box.matches(FIGURE);
+  const isDay = box => box.matches(DAY), isHalfTyped = box => box.validity.badInput, isAYearBegun = box => isDay(box) && box.value !== '' && box.value < '1000', showWhetherEmpty = box => box.toggleAttribute('data-empty', !box.value && !isHalfTyped(box));
   const on = (type, hear, first = false) => document.addEventListener(type, e => hear(e, e.target.matches?.(BOX) ? e.target : null), first);
   const say = (from, name, detail) => { if (!isDown) from.dispatchEvent(new CustomEvent(name, { bubbles: true, detail })); };
 
@@ -89,30 +90,30 @@
   const startOf = text => { let at = 0, bytes = 0; for (const letter of text) { bytes += bytesOf(letter.codePointAt(0)); if (bytes > MOST_A_MESSAGE_CARRIES) return text.slice(0, at); at += letter.length; } return text; };
   const isPastItsMost = (box, text) => text.length > (part(box, '.count')?.dataset.left ?? Infinity);
   const tooMany = box => { const start = startOf(box.value); return isPastItsMost(box, start) ? 0 : box.value.length - start.length; };
-  const sayWriting = (box, on, byEnter = false) => say(box.closest('.piu-box'), 'writing', { on, byEnter, tooMany: tooMany(box) });
+  const sayWriting = (box, on, byEnter = false) => say(box.closest('.piu-box'), 'writing', { on, byEnter, tooMany: tooMany(box), isHalfTyped: isHalfTyped(box) });
   const tellTheStart = (box, start) => {
     of(box).isStart = true; Object.defineProperty(box, 'value', { value: start, configurable: true });
     try { box.dispatchEvent(new Event('change', { bubbles: true })); } finally { delete box.value; of(box).isStart = false; }
   };
 
-  const tell = box => { clearTimeout(of(box).soon); if (isDown) return; waiting.delete(box); box.dispatchEvent(new Event('change', { bubbles: true })); };
+  const tell = box => { clearTimeout(of(box).soon); if (isDown || isHalfTyped(box)) return; waiting.delete(box); box.dispatchEvent(new Event('change', { bubbles: true })); };
   const tellAll = () => waiting.forEach(tell);
   const type = (box, text) => { box.value = text; box.dispatchEvent(new Event('input', { bubbles: true })); };
   const write = (box, text) => { type(box, text); tell(box); };
   const isUnheard = box => waiting.has(box) || of(box).told > +box.dataset.heard;
+  const begin = box => { of(box).isWriting = true; sayWriting(box, true); };
   const stop = (box, byEnter) => {
-    const mine = of(box), wrote = mine.isWriting; if (isFigure(box)) PIU.figures.finish(box); if (waiting.has(box)) tell(box);
+    const mine = of(box), wrote = mine.isWriting; if (isFigure(box)) PIU.figures.finish(box); if (waiting.has(box)) tell(box); if (isHalfTyped(box)) waiting.delete(box); if (isDay(box)) showWhetherEmpty(box);
     mine.isWriting = false; if (wrote || byEnter) sayWriting(box, false, byEnter);
   };
   const noteWhere = box => { of(box).at = [box.selectionStart, box.selectionEnd]; };
 
   on('input', (e, box) => {
-    if (!box) return; if (isFigure(box)) PIU.figures.typed(e, box); const mine = of(box), begins = document.activeElement === box && !mine.isWriting; mine.text = box.value; noteWhere(box);
-    if (begins) { mine.isWriting = true; sayWriting(box, true); }
-    clearTimeout(mine.soon); waiting.add(box); mine.soon = setTimeout(tell, box.matches('[role=combobox]') ? PAUSE_IN_A_SEARCH : PAUSE, box); count(box); grow(box);
+    if (!box) return; if (isFigure(box)) PIU.figures.typed(e, box); if (isDay(box)) showWhetherEmpty(box); const mine = of(box), begins = document.activeElement === box && !mine.isWriting; mine.text = box.value; noteWhere(box);
+    if (begins) begin(box); clearTimeout(mine.soon); waiting.add(box); if (!isAYearBegun(box)) mine.soon = setTimeout(tell, box.matches('[role=combobox]') ? PAUSE_IN_A_SEARCH : PAUSE, box); count(box); grow(box);
   }, true);
   on('change', (e, box) => {
-    if (!box) return; const mine = of(box); if (mine.isStart) { mine.told++; return; }
+    if (!box) return; if (e.isTrusted && isDay(box) && waiting.has(box)) { e.stopImmediatePropagation(); return; } const mine = of(box); if (mine.isStart) { mine.told++; return; }
     clearTimeout(mine.soon); waiting.delete(box); mine.text = box.value; const start = startOf(mine.text); if (start === mine.text) { mine.told++; return; }
     e.stopImmediatePropagation(); if (isPastItsMost(box, start)) tellTheStart(box, start); else sayWriting(box, !!mine.isWriting);
   }, true);
@@ -132,6 +133,8 @@
   };
   on('components-reconnect-state-changed', e => { isDown = e.detail.state !== 'hide'; if (!isDown) setTimeout(() => document.querySelectorAll(`${BOX}[data-heard]`).forEach(again), PAUSE); }, true);
 
+  on('keydown', (e, box) => { if (box && isDay(box) && !of(box).isWriting && !e.ctrlKey && !e.metaKey && (e.key.length === 1 && e.key !== ' ' || ['Backspace', 'Delete', 'ArrowUp', 'ArrowDown'].includes(e.key))) begin(box); });
+  on('keyup', (e, box) => { if (box && isDay(box)) showWhetherEmpty(box); });
   on('keydown', (e, box) => {
     if (!box || box.matches('textarea') || e.defaultPrevented || e.keyCode === 229) return;
     if (e.key === 'Escape' && box.type === 'search' && box.value) { e.preventDefault(); write(box, ''); }

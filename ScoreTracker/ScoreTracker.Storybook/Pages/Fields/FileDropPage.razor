@@ -1,0 +1,63 @@
+<style>
+.pg-give{display:grid;gap:1.25rem}
+.pg-files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:0;padding:0;list-style:none}
+.pg-files>li{margin:0;min-width:0}
+.pg-file{display:flex;align-items:center;gap:.75rem;width:100%;min-height:3.75rem;padding:.4375rem;border:1px solid var(--line);border-radius:var(--round-2);background:var(--fill-1);color:var(--mix-ink);font:600 var(--type-body)/1.25 var(--font-display);text-align:start;cursor:grab}
+.pg-file:hover{background:var(--fill-3)}
+.pg-file:active{cursor:grabbing}
+.pg-file:focus-visible{outline:2px solid var(--mix-primary);outline-offset:2px}
+.pg-file>span:last-child{min-width:0}
+.pg-file .at{flex:none;display:grid;place-items:center;font-size:var(--type-note);letter-spacing:.04em;width:2.75rem;height:2.75rem;border-radius:var(--round-1);background:var(--fill-2);color:var(--mix-ink-muted);overflow:hidden}
+.pg-file .at>canvas{width:100%;height:100%;object-fit:cover}
+.pg-file b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg-file small{display:block;font:400 var(--type-note)/1.3 var(--font-body);color:var(--mix-ink-muted)}
+@@container stage (max-width:36rem){.pg-files{grid-template-columns:minmax(0,1fr)}}
+.pg-top .states-row{column-gap:2rem}
+.pg-top .state{align-items:start}
+.pg-top .state-part{align-content:start}
+.pg-top .state-part>div{width:100%}
+.pg-form{display:grid;gap:1rem;width:100%}
+</style>
+
+<Section Title="Give it a file">
+    <Example Of="typeof(Examples.FileDrop.APhoto)" Title="Press one of these, or drag it onto the box. Your own photo works too, and stays on this page." Live="true" />
+</Section>
+
+<Section Title="Scores from a file">
+    <Example Of="typeof(Examples.FileDrop.ScoresFromAFile)" Title="The box says no to what doesn’t fit. The page reads what does, and says what was in it." Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <div class="pg-top"><States Min="280">
+        <State Label="Nothing yet"><FileDrop Accept="image/*" /></State>
+        <State Label="Under a mouse"><FileDrop Accept="image/*" data-force="hover" /></State>
+        <State Label="Reached by keyboard" Note="Enter opens the chooser"><FileDrop Accept="image/*" data-force="focus" /></State>
+        <State Label="A photo is held over it"><FileDrop Accept="image/*" data-over="" /></State>
+        <State Label="A PDF is held over it"><FileDrop Accept="image/*" data-over="no" /></State>
+        <State Label="On its way"><DrawnFileDrop Accept="image/*" Progress=".4" PreviewUrl="@Photo" /></State>
+        <State Label="There" Note="a name of 120 letters keeps its start and its kind"><DrawnFileDrop Accept="image/*" Shows="new(LongName, 400_000) { Was = 14_200_000 }" PreviewUrl="@Photo" /></State>
+        <State Label="Stopped on the way"><DrawnFileDrop Accept="image/*" Shows="new(DrawnFileDrop.Name, 3_100_000) { HasStopped = true }" PreviewUrl="@Photo" /></State>
+        <State Label="The wrong kind"><FileDrop Accept="image/*" Error="That’s a PDF. A photo is needed." /></State>
+        <State Label="Too big"><FileDrop Accept=".csv" Error="That’s 24.6 MB. The most is 10 MB." /></State>
+        <State Label="Off, and why"><FileDrop Accept="image/*" Disabled="true" Why="The qualifier closed on 12 Oct." /></State>
+    </States></div>
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.FileDrop.OnAPhone)" Title="Nothing can be dropped there, so it has buttons. The box keeps its height from the first press to the end." Phone="true" />
+</Section>
+
+<Section Title="Send it at once">
+    <Duo>
+        <Do Title="While they type" Note="The photo is there before the score is."><div class="pg-form"><DrawnFileDrop Label="Photo of the result screen" Accept="image/*" Progress=".4" PreviewUrl="@Photo" /><TextField Label="Score" Value="979," /><Button Kind="Kind.Primary" Block="true">Send</Button></div></Do>
+        <Dont Title="After Send" Note="The whole wait comes at the end, and a lost connection takes the score with it."><div class="pg-form"><DrawnFileDrop Label="Photo of the result screen" Accept="image/*" PreviewUrl="@Photo" /><TextField Label="Score" Value="977,427" Disabled="true" /><Button Kind="Kind.Primary" Block="true" Busy="true" Icon="IconName.Upload">Sending the photo, 12%</Button></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private const string LongName = "20261021_221407_first_pass_on_pneumonoultramicroscopicsilicovolcanoconiosis_after_two_years_of_trying_with_all_of_us.jpg";
+
+    private static readonly string Photo = $"{SampleCharts.FourNt.Song.ImagePath}";
+
+    internal static readonly RenderFragment Picture = @<div style="width:20rem"><DrawnFileDrop Label="Photo of the result screen" Accept="image/*" Progress=".62" PreviewUrl="@Photo" /></div>;
+}

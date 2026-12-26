@@ -7,4 +7,6 @@ public sealed class WritingEventArgs : EventArgs
     public bool ByEnter { get; set; }
 
     public int TooMany { get; set; }
+
+    public bool IsHalfTyped { get; set; }
 }

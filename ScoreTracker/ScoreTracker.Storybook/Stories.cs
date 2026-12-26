@@ -270,6 +270,23 @@ public static class Stories
             Records = [typeof(NumberSpan), typeof(FolderKind)],
             Picture = RangeSliderPage.Picture
         },
+        new("DateField", "Date field", typeof(DateFieldPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheBrowser,
+            Lede = "Picks a day.",
+            OtherWords = "picker calendar from to deadline",
+            Components = [typeof(DateField)],
+            Picture = DateFieldPage.Picture
+        },
+        new("FileDrop", "File drop", typeof(FileDropPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "Where you give the site a file or a photo.",
+            OtherWords = "upload drag photo camera csv attachment image proof",
+            Components = [typeof(FileDrop)],
+            Picture = FileDropPage.Picture,
+            PictureWidth = 340
+        },
         new("MixPicker", "Mix picker", typeof(MixPickerPage), Components, "Fields")
         {
             WorksWith = WorksWith.TheBrowser,

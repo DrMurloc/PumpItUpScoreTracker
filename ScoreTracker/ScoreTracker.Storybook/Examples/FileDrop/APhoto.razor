@@ -1,0 +1,30 @@
+@using Microsoft.AspNetCore.Components.Forms
+<div class="pg-give">
+    <FileDrop Label="Photo of the result screen" Note="Only the organizers see it." Accept="image/*" Camera="true" OnFile="SendAsync" Progress="_sent" />
+    <SampleFiles Files="SampleFile.ForAPhoto" />
+    <Switch Label="The connection drops on the way" @bind-Value="_drops" />
+</div>
+
+@code {
+    private const double WhereItDrops = .47;
+
+    private IBrowserFile? _file;
+    private double? _sent;
+    private int _turn;
+    private int _tries;
+    private bool _drops;
+
+    private async Task SendAsync(IBrowserFile? file)
+    {
+        var turn = ++_turn;
+        (_tries, _file, _sent) = (file == _file ? _tries + 1 : 1, file, file == null ? null : 0);
+        while (_sent < 1)
+        {
+            await Task.Delay(55);
+            if (turn != _turn) return;
+            _sent += .035;
+            if (_drops && _tries < 3 && _sent > WhereItDrops) throw new TimeoutException();
+            StateHasChanged();
+        }
+    }
+}
