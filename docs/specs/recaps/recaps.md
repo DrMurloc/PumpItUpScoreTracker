@@ -404,16 +404,22 @@ device without a share sheet their card MUST carry no such button.
 A public player's recap MUST carry preview tags in its first response, with a picture of their card as the preview
 image: 1200 by 630 pixels, drawn on the server from the recap as it stands, in the page's language, holding only what
 a visitor who isn't signed in may see (see DECK-014, DECK-015). It MUST show the player's name and picture, what the
-card leads with and up to two lines that back it up, with every letter drawn, Korean, Japanese and Cyrillic included;
-only a sign that isn't a letter of any of these, such as an emoji, is left out. A private player's link MUST carry
-nothing of theirs (see DECK-013), and one of a player with no recap no preview tags. The address of a private player's
-picture MUST answer as not found to everybody but the player themself, signed in, also when it worked before, and
-where there is no recap to everybody. How often one visitor may ask for a picture has a limit.
+card leads with and up to two lines that back it up, with the letters of every Latin alphabet, of Europe's Cyrillic
+ones, of Korean and of Japanese drawn, marks included; only a sign that is none of these, such as an emoji, is left
+out. A private player's link MUST carry nothing of theirs (see DECK-013), and one of a player with no recap no preview
+tags. The address of a private player's picture MUST answer as not found to everybody but the player themself, signed
+in, also when it worked before, and where there is no recap to everybody. How often one visitor may ask for a picture
+has a limit.
 
 #### Scenario: a link in a chat
 - **GIVEN** public PlayerThirtySix's card leads with Cool Head
 - **WHEN** their recap's address is pasted into a chat that shows previews
 - **THEN** the preview is the picture of their card, with their name and Cool Head
+
+#### Scenario: a letter few fonts have
+- **GIVEN** public PlayerThirtySeven calls themself Łukasz
+- **WHEN** their recap's address is pasted into a chat that shows previews
+- **THEN** the picture reads Łukasz, not ukasz
 
 #### Scenario: gone private since
 - **GIVEN** PlayerThirtySix makes their profile private after somebody saved the picture's address

@@ -11,12 +11,13 @@ internal sealed class RecapLettering
 
     private static readonly Lazy<SKTypeface> NamesInKorean = Font("recap-names-ko");
     private static readonly Lazy<SKTypeface> NamesInJapanese = Font("recap-names-ja");
+    private static readonly Lazy<SKTypeface> WhatTheOthersLack = Font("recap-names-more");
 
     public static readonly RecapLettering Titles = new(Font("recap-title"), Font("recap-title-ko"), Font("recap-title-ja"),
-        NamesInKorean, NamesInJapanese);
+        NamesInKorean, NamesInJapanese, WhatTheOthersLack);
 
-    public static readonly RecapLettering Bold = new(Font("barlow-condensed-700"), NamesInKorean, NamesInJapanese);
-    public static readonly RecapLettering Plain = new(Font("barlow-condensed-600"), NamesInKorean, NamesInJapanese);
+    public static readonly RecapLettering Bold = new(Font("barlow-condensed-700"), WhatTheOthersLack, NamesInKorean, NamesInJapanese);
+    public static readonly RecapLettering Plain = new(Font("barlow-condensed-600"), WhatTheOthersLack, NamesInKorean, NamesInJapanese);
 
     private readonly IReadOnlyList<Lazy<SKTypeface>> _faces;
 
