@@ -354,6 +354,7 @@ letter case shown, and point crawlers at `sitemap.xml` on the site's public addr
 | `/Dev/` | development pages |
 | `/Admin` | the maintainer's admin pages (see NAV-017) |
 | `/Mix/Set` | the link the mix pill offers on every page for each mix (see CURMIX-003) |
+| `/Components` | the storybook, whose scores are made up (see STORY-008) |
 
 #### Scenario: a crawler reads robots.txt
 - **GIVEN** the site is running

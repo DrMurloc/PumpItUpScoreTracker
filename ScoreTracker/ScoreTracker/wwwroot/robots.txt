@@ -4,5 +4,6 @@ Disallow: /api/
 Disallow: /Dev/
 Disallow: /Admin
 Disallow: /Mix/Set
+Disallow: /Components
 
 Sitemap: https://piuscores.arroweclip.se/sitemap.xml
