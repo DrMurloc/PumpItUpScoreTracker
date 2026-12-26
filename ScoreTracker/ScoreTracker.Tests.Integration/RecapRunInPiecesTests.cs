@@ -97,7 +97,7 @@ public sealed class RecapRunInPiecesTests : IAsyncLifetime
         await _site.GetRequiredService<RecapSaga>().Consume(Mock.Of<ConsumeContext<RebuildRecapsCommand>>(c =>
             c.Message == new RebuildRecapsCommand()));
 
-        var ofAFewNewcomers = Assert.Single(_watch.Of("OfficialLeaderboardPlacement"), sql => sql.Contains("[UserId] IN ("));
+        var ofAFewNewcomers = Assert.Single(_watch.Of("OfficialLeaderboardPlacement"), sql => sql.Contains("[UserId] = @") || sql.Contains("[UserId] IN (@"));
         foreach (var table in new[] { "ScoreEventJournal", "PhoenixRecord", "OfficialLeaderboardPlacement" })
         {
             var ofEverybody = _watch.Of(table).Where(sql => sql != ofAFewNewcomers).ToArray();

@@ -87,6 +87,7 @@ public sealed class RecapForEverybodyElseTests(E2EAppFixture fixture) : RecapBro
     [Trait("Verifies", "Y26OTHER-017")]
     public async Task TheRecapsAddressLeadsAVisitorThroughSigningInToTheirOwn()
     {
+        await Fixture.Seed.SeedPhoenixChartAsync("Conflict", 20, "Single");
         var (friend, player) = (await Fixture.Seed.SeedUserAsync("PLAYERTWO"), await Fixture.Seed.SeedUserAsync("PLAYERSEVENTEEN", false));
         await Fixture.Seed.SeedRecapAsync(friend, _deck);
         await Fixture.Seed.SeedRecapAsync(player, _deck);
@@ -95,7 +96,7 @@ public sealed class RecapForEverybodyElseTests(E2EAppFixture fixture) : RecapBro
         await ExpectSlide("yours");
         await Expect(Page.Locator(".s.in")).ToHaveCountAsync(0);
 
-        await Page.GetByRole(AriaRole.Link, new() { Name = "Sign in" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Sign in" }).Locator(".tall .c").ClickAsync();
         await Expect(Page).ToHaveURLAsync($"{Fixture.BaseUrl}/Login?returnUrl=%2FRecap%2F2026");
         await SignInTheBrowserAs(player);
         await Page.ReloadAsync();

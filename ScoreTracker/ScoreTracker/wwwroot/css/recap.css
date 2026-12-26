@@ -3421,6 +3421,9 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 @media (min-aspect-ratio:7/4){
 .hello .bulbs{--W:114}
 }
+@media (min-aspect-ratio:5/4) and (max-height:559px){
+.hello .bulbs{--W:84}
+}
 .hello.wait .dr,.hello.in .dr{display:block;position:absolute;inset:0;z-index:7;overflow:hidden;pointer-events:none}
 .hello .dr div{position:absolute;top:0;bottom:0;left:0;width:50%;background:linear-gradient(90deg,var(--well),var(--tile) 82%,var(--tile-hi));border-right:.35rem solid var(--acid-hi);box-shadow:0 0 5rem color-mix(in srgb,var(--acid) 40%,#0000)}
 .hello .dr div+div{left:50%;transform:scaleX(-1)}

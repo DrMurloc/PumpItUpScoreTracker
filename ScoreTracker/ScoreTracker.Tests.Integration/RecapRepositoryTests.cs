@@ -301,6 +301,7 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
             [nameof(IRecapRepository.Save)] = () => recaps.Save("2026", Monday, new[] { new Recap(PlayerOne, new RecapSummary(false), new RecapDeck(Array.Empty<PlainFacts>())) }, CancellationToken.None),
             [nameof(IRecapRepository.SaveShared)] = () => recaps.SaveShared("2026", Monday, new RecapShared(1), CancellationToken.None),
             [nameof(IRecapRepository.Get)] = () => recaps.Get("2026", PlayerOne, CancellationToken.None),
+            [nameof(IRecapRepository.GetShared)] = () => recaps.GetShared("2026", CancellationToken.None),
             [nameof(IRecapRepository.GetSummaries)] = () => recaps.GetSummaries("2026", null, CancellationToken.None),
             [nameof(IRecapRepository.DeleteAllBut)] = () => recaps.DeleteAllBut("2026", Monday, new HashSet<Guid>(), CancellationToken.None),
             [nameof(IRecapRepository.Delete)] = () => recaps.Delete("2026", PlayerOne, CancellationToken.None)
