@@ -20,10 +20,10 @@
   addEventListener('change', e => { const set = e.target.matches?.(PICK) && setOf(e.target); if (set) tell(e.target, set); });
   new MutationObserver(seen => new Set(seen.map(({ target }) => setOf(target))).forEach(set => { if (set) settle(set); }))
     .observe(document, { subtree: true, attributes: true, attributeFilter: ['data-picks', 'data-drawings', 'data-on', 'data-mixed'] });
-  document.addEventListener('components-reconnect-state-changed', e => {
-    if (e.detail.state !== 'hide') return; const unheard = all(SET).map(set => [set, stateOf(set).told]).filter(([set, told]) => +set.dataset.picks < told);
+  PIU.afterADrop(() => {
+    const unheard = all(SET).map(set => [set, stateOf(set).told]).filter(([set, told]) => +set.dataset.picks < told);
     setTimeout(() => { for (const [set, told] of unheard) if (stateOf(set).told === told) { stateOf(set).told = +set.dataset.picks; settle(set); } }, SOON);
-  }, true);
+  });
 
   PIU.arrives('.piu-check > input[data-mixed]', box => { box.indeterminate = true; });
   document.addEventListener('click', e => { if (e.target.closest?.('.piu-check .piu-help') && !e.target.closest('a')) e.preventDefault(); });
