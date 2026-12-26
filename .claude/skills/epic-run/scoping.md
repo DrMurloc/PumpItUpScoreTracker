@@ -28,6 +28,8 @@ How does it fit what's here? Read the code it changes, `docs/ARCHITECTURE.md` an
 
 Cut it into tickets. Each one works, merges alone and fits one builder. Order them by what they build on, riskiest first.
 
+**New components come before all of them,** in a ticket of their own, so any other page that needs one gets it sooner. Look up every part the mock uses in `ScoreTracker.Components` and in the open tickets: what neither has goes into that first ticket, with its storybook page, and no page ticket makes one.
+
 > **T3 - what it gives a player**
 > **Ask:** one or two sentences.
 > **Done when:** numbered lines you can see or test.
@@ -39,7 +41,7 @@ Cut it into tickets. Each one works, merges alone and fits one builder. Order th
 
 **Write the specs now,** from the mocks and the details, the way `docs/SPECS.md` says: every requirement the epic adds, changes or removes, ready to commit, sorted by the ticket that builds it. They wait in the epic's folder, and each ticket's pull request carries its own part, so `main` never describes something that isn't there. Each part passes the spec checks by itself: it names no requirement a later ticket brings. The owner reads them with the tickets.
 
-**Save sample rows** when the run will be in the cloud, which has no copy of production: `sample.sql`, in the epic's folder. Take their shape from the local copy: a few rows for every case a ticket names, the odd ones too (an empty field, an old mix, a player with nothing), with the songs and charts they need. The jackets keep their real addresses: without a picture, a chart card looks broken when it isn't. The people are made up: no real name, tag, email, token or login. Load it once into an empty, migrated database, to see that it goes in. Then put the whole folder in Drive, the mock's own files included: nothing else on this computer reaches the cloud.
+**Save sample rows** when the run will be in the cloud, which has no copy of production: `sample.sql`, in the epic's folder. It goes on top of the base rows every cloud machine gets, which already hold songs, charts, and players with their scores: the README in Drive's "Cloud base" folder lists them. Bring only what the tickets need and the base lacks. Take its shape from the local copy: a few rows for every case a ticket names, the odd ones too (an empty field, an old mix, a player with nothing). A song it adds keeps its jacket's real address: without a picture, a chart card looks broken when it isn't. The people are made up: no real name, tag, email, token or login. Load it once into an empty, migrated database, after the base, to see that it goes in. Then put the whole folder in Drive, the mock's own files included: nothing else on this computer reaches the cloud.
 
 **What could stop this run?** Settle each one, or cut the ticket that needs it:
 

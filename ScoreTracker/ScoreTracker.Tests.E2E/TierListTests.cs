@@ -100,8 +100,9 @@ public sealed class TierListTests : IAsyncLifetime
         await _page.GotoAsync("/LifeCalculator");
         await _page.GotoAsync("/TierLists");
 
-        await _page.Locator("[data-search-btn]").ClickAsync();
-        await Expect(_page.Locator("[data-search-sheet]")).ToHaveClassAsync(new Regex(@"\bopen\b"));
+        var sheet = _page.Locator("[data-panel=sheet]");
+        await _page.Locator("[data-panel=open]").ClickAsync();
+        await Expect(sheet).ToBeVisibleAsync();
 
         await Expect(_page).ToHaveURLAsync(new Regex(@"/TierLists/\w+/\d+\?TierListType="),
             new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
@@ -112,8 +113,10 @@ public sealed class TierListTests : IAsyncLifetime
             Assert.True(tierListLoads.Count == 1,
                 $"Expected the single document load, saw: {string.Join(", ", tierListLoads)}");
         }
-        await Expect(_page.Locator("[data-search-sheet]")).ToHaveClassAsync(new Regex(@"\bopen\b"));
+        await Expect(sheet).ToBeVisibleAsync();
 
+        await _page.EvaluateAsync("history.back()");
+        await Expect(sheet).ToBeHiddenAsync();
         await _page.GoBackAsync();
         await Expect(_page).ToHaveURLAsync(new Regex("/LifeCalculator"),
             new PageAssertionsToHaveURLOptions { Timeout = 60_000 });

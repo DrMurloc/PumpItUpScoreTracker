@@ -59,13 +59,12 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
         var firstVisit = await _client.GetStringAsync(Canonical);
         Assert.Contains("<title>Conflict S21 | PIU Scores</title>", firstVisit);
         Assert.Contains($"href=\"https://piuscores.arroweclip.se{Canonical}\"", firstVisit);
-        Assert.Contains("mix-dot\"></i>Phoenix 2", firstVisit);
+        Assert.Contains("aria-label=\"Mix: Phoenix 2\"", firstVisit);
 
         await _client.GetAsync("/Mix/Set?mix=Phoenix&redirectUrl=/Welcome");
         var pickedPhoenix = await _client.GetStringAsync(Canonical);
         Assert.Contains("<title>Conflict S20 | PIU Scores</title>", pickedPhoenix);
-        Assert.Contains("mix-dot\"></i>Phoenix", pickedPhoenix);
-        Assert.DoesNotContain("mix-dot\"></i>Phoenix 2", pickedPhoenix);
+        Assert.Contains("aria-label=\"Mix: Phoenix\"", pickedPhoenix);
     }
 
     [Fact]

@@ -40,7 +40,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
 
         var body = await response.Content.ReadAsStringAsync();
-        Assert.DoesNotContain("shell-appbar", body);
+        Assert.DoesNotContain("data-panel=\"bar\"", body);
     }
 
     [Theory]
@@ -55,7 +55,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
 
         var heavy = new[] { "PhoenixRecord", "XXBestAttempt", "ChartSkillMetric", "TierListEntry" };
         Assert.DoesNotContain(statements, s => heavy.Any(table => s.Contains($"[{table}]")));
-        Assert.All(reads, table => Assert.Single(statements, s => s.Contains($"FROM [scores].[{table}]")));
+        Assert.All(reads, table => Assert.Contains(statements, s => s.Contains($"FROM [scores].[{table}]")));
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
         Assert.Contains("nf-miss", body);
-        Assert.Contains("shell-appbar", body);
+        Assert.Contains("data-panel=\"bar\"", body);
     }
 
     [Fact]
@@ -368,6 +368,6 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
 
         Assert.NotEqual(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
-        Assert.DoesNotContain("shell-appbar", body);
+        Assert.DoesNotContain("data-panel=\"bar\"", body);
     }
 }

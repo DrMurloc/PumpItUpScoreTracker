@@ -1799,9 +1799,6 @@
   <data name="Board only" xml:space="preserve">
     <value>Mrglblarg argl</value>
   </data>
-  <data name="Board players" xml:space="preserve">
-    <value>Mrglblarg morp</value>
-  </data>
   <data name="Boards" xml:space="preserve">
     <value>Grrglplgl</value>
   </data>
@@ -4094,9 +4091,6 @@
   </data>
   <data name="Find a chart and its pages" xml:space="preserve">
     <value>Blubgl gro murgl ro argl gromagl</value>
-  </data>
-  <data name="Find a chart or player" xml:space="preserve">
-    <value>Blubgl gro murgl ol morp</value>
   </data>
   <data name="Find a community" xml:space="preserve">
     <value>Blubgl a plglmurgblub</value>
@@ -12949,9 +12943,6 @@
   </data>
   <data name="Tier lists, backed by data" xml:space="preserve">
     <value>Mrpgrrgl grog, grorpurg murm gromurm</value>
-  </data>
-  <data name="Tiers" xml:space="preserve">
-    <value>Murggrorp</value>
   </data>
   <data name="Ties break by total raw score." xml:space="preserve">
     <value>Grrglgro arglglorg murm urgargl magl mrglrgl.</value>

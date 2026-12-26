@@ -438,7 +438,7 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
     public async Task SetUserApiToken(Guid userId, Guid apiToken, CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        var entity = await database.UserApiToken.FirstOrDefaultAsync(api => api.Token == apiToken, cancellationToken);
+        var entity = await database.UserApiToken.FirstOrDefaultAsync(api => api.UserId == userId, cancellationToken);
         if (entity == null)
         {
             await database.UserApiToken.AddAsync(new UserApiTokenEntity
@@ -452,6 +452,8 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
         }
         else
         {
+            await database.UserApiToken.Where(api => api.UserId == userId && api.Id != entity.Id)
+                .ExecuteDeleteAsync(cancellationToken);
             entity.CurrentTokenUsageCount = 0;
             entity.Token = apiToken;
         }

@@ -1792,9 +1792,6 @@
   <data name="Board only" xml:space="preserve">
     <value>보드 전용</value>
   </data>
-  <data name="Board players" xml:space="preserve">
-    <value>보드 유저</value>
-  </data>
   <data name="Boards" xml:space="preserve">
     <value>보드</value>
   </data>
@@ -4077,9 +4074,6 @@
   </data>
   <data name="Find a chart and its pages" xml:space="preserve">
     <value>채보와 관련 페이지 찾기</value>
-  </data>
-  <data name="Find a chart or player" xml:space="preserve">
-    <value>채보 또는 유저 찾기</value>
   </data>
   <data name="Find a community" xml:space="preserve">
     <value>커뮤니티 찾기</value>
@@ -12891,9 +12885,6 @@
   </data>
   <data name="Tier lists, backed by data" xml:space="preserve">
     <value>데이터 기반 티어리스트</value>
-  </data>
-  <data name="Tiers" xml:space="preserve">
-    <value>티어</value>
   </data>
   <data name="Ties break by total raw score." xml:space="preserve">
     <value>동점은 총 원점수로 가립니다.</value>
