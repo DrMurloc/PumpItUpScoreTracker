@@ -72,7 +72,7 @@ html.focus-mode .sh-bar {
 }
 
 .sh-bar > .piu-btn[data-panel=menu] {
-    margin-left: -.5625rem;
+    margin-left: -.3125rem;
     padding: 1px .75rem 0 .5625rem;
     color: var(--mix-ink);
 }
@@ -97,6 +97,7 @@ html.focus-mode .sh-bar {
 }
 
 .sh-wordmark {
+    margin-left: -.25rem;
     padding: 1px .5rem 0 .25rem;
     font: 700 var(--type-lead)/2.5rem var(--font-display);
     letter-spacing: .075em;
@@ -1536,7 +1537,7 @@ html[data-bar]:has(.sh-sheet:popover-open) {
     }
 
     .sh-bar > .sh-wordmark {
-        margin-right: auto;
+        margin: 0 auto 0 0;
         padding: 1px 0 0;
     }
 

@@ -7,7 +7,7 @@ claims:
 
 ## Purpose
 
-Every page carries the same chrome: an app bar across the top with Menu, the PIU SCORES wordmark, the search box with
+Every page carries the same chrome: an app bar across the top with the PIU SCORES wordmark, Menu, the search box with
 the mix pill in it, and the avatar menu or "Sign in"; and, at phone and tablet widths, a bottom nav whose last slot is
 Menu. Menu and the search box open one panel, with the search and every page in it: under the bar on a desktop, a sheet
 over the whole page on a phone. What the menu offers depends on who is looking - a visitor who has not signed in, a
@@ -31,7 +31,7 @@ Below 960 pixels wide the page MUST carry the bottom nav (see NAV-028) too, whos
 
 | Viewport width | The app bar | At the foot of the screen |
 |---|---|---|
-| 960 pixels and up | Menu, the PIU SCORES wordmark linking to `/`, the search box with the mix pill in it (see SEARCH-013), and the avatar or "Sign in" (see NAV-009) | nothing |
+| 960 pixels and up | the PIU SCORES wordmark linking to `/`, Menu, the search box with the mix pill in it (see SEARCH-013), and the avatar or "Sign in" (see NAV-009) | nothing |
 | below 960 pixels | the wordmark, the mix pill, and the avatar or "Sign in" | the bottom nav |
 
 #### Scenario: a phone

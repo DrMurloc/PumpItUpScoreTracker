@@ -877,6 +877,30 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
     }
 
     [Theory]
+    [InlineData(980)]
+    [InlineData(1100)]
+    [InlineData(1280)]
+    [InlineData(1366)]
+    [Trait("Verifies", "NAV-001")]
+    public async Task TheNameStandsFirstThenMenuAndNothingInTheBarMovesWhenThePanelOpens(int width)
+    {
+        const string places = """
+            () => ['.sh-wordmark', '[data-panel=menu]', '[data-panel=bar] [data-panel=box]', '[data-panel=face]'].map(each => document.querySelector(each).getBoundingClientRect().left)
+            """;
+        await OpenAsync(width: width);
+        var closed = await Page.EvaluateAsync<double[]>(places);
+        Assert.Equal(closed.Order(), closed);
+        await Page.Locator(".sh-wordmark").FocusAsync();
+        await Page.Keyboard.PressAsync("Tab");
+        await Expect(Menu).ToBeFocusedAsync();
+
+        await Page.Keyboard.PressAsync("Enter");
+        await ExpectOpenAsync();
+
+        AssertSamePlaces(closed, await Page.EvaluateAsync<double[]>(places));
+    }
+
+    [Theory]
     [InlineData("en-US", 980)]
     [InlineData("pt-BR", 980)]
     [InlineData("ja-JP", 980)]
