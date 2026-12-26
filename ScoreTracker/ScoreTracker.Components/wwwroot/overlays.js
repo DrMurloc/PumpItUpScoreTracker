@@ -74,6 +74,7 @@
     seen.forEach(({ attributeName, target }) => { if (attributeName !== 'open' || !target.matches(DIALOG)) return; if (!target.open && target.matches(':modal')) stay(target); else turned.add(target); });
     if (turned.size || stepped && !openDialog()) { clearTimeout(soon); soon = setTimeout(settle); }
   }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'data-wish'] });
+  addEventListener('click', () => { if (turned.size) { clearTimeout(soon); settle(); } }, true);
 
   const beneath = () => history.state?.piuDialog ?? ''; let stepped = false, here = location.href, own = beneath();
   const look = () => { here = location.href; own = beneath(); };

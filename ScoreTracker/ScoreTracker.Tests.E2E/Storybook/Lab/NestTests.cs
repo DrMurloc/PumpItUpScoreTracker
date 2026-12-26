@@ -49,6 +49,26 @@ public sealed class NestTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "LIB-006")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
+    public async Task OneThatIsAskedForAgainBeforeABusyBrowserHasSaidItClosedStillOpens(Engine engine)
+    {
+        await OpenAsync("Live", engine);
+        await PressAsync("box");
+        await PressAsync("boxed-by-code");
+        await ExpectOpenAsync("boxed-code");
+        await ExpectStepAsync();
+        await Page.EvaluateAsync("() => { const later = window.setTimeout; window.setTimeout = (does, ms, ...given) => later(does, Math.max(ms ?? 0, 3000), ...given); }");
+
+        await Page.Keyboard.PressAsync("Escape");
+        await ExpectClosedAsync("boxed-code");
+        await PressAsync("boxed-by-code");
+
+        await ExpectOpenAsync("boxed-code");
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-006")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
     public async Task OneThatComesAfterTheReaderHasLeftHoldsNothing(Engine engine)
     {
         await OpenAsync("Live", engine);
