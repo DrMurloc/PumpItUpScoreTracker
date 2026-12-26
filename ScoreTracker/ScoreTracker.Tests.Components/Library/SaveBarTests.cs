@@ -83,6 +83,21 @@ public sealed class SaveBarTests : ComponentTestBase
     }
 
     [Fact]
+    public async Task ARefusalIsOverOnceSomethingElseIsChangedOrAllIsPutBack()
+    {
+        var bar = Draw(p => p.Add(b => b.Changes, 3).Add(b => b.OnSave, () => throw new TimeoutException()));
+        await Save(bar).ClickAsync(new());
+        Assert.Equal("failed", State(bar));
+
+        bar.SetParametersAndRender(p => p.Add(b => b.Changes, 4));
+        Assert.Equal(("changed", "4 changes", "Save"), (State(bar), Words(bar), Save(bar).TextContent));
+
+        await Save(bar).ClickAsync(new());
+        await bar.Find("[data-undo]").ClickAsync(new());
+        Assert.Equal("changed", State(bar));
+    }
+
+    [Fact]
     public void ThePageCanSayWhyItDidNotSaveAndNameTheButton()
     {
         var bar = Draw(p => p.Add(b => b.Changes, 3).Add(b => b.SaveWords, "Publish"));

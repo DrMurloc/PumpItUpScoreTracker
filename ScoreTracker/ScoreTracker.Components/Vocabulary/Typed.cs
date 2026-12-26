@@ -5,6 +5,7 @@ namespace ScoreTracker.Components;
 internal sealed class Typed<T>(Func<T, string> write)
 {
     private readonly Echoes<T> _echoes = new();
+    private T _fromThePage = default!;
     private string? _aside;
 
     public string Text { get; private set; } = "";
@@ -23,6 +24,7 @@ internal sealed class Typed<T>(Func<T, string> write)
 
     public void Take(T fromThePage)
     {
+        _fromThePage = fromThePage;
         if (!_echoes.IsNews(fromThePage)) return;
         if (IsWriting) _aside = write(fromThePage);
         else Put(write(fromThePage));
@@ -50,6 +52,12 @@ internal sealed class Typed<T>(Func<T, string> write)
     public void Hear(WritingEventArgs writing)
     {
         Heard++;
+        if (writing.IsTakenBack)
+        {
+            Put(write(_fromThePage));
+            return;
+        }
+
         (IsWriting, TooMany) = (writing.On, writing.TooMany);
         if (TooMany > 0) _aside = null;
         if (!IsWriting && _aside != null) Put(_aside);

@@ -386,6 +386,7 @@
     const { force } = question.dataset, yes = $('[data-yes]', question); PIU.asks(question, true); if (force === 'failed') $('.ask', question).dataset.failed = '';
     if (force === 'busy') { PIU.working(yes, true); $('[data-no]', question).disabled = true; }
   });
+  PIU.arrives('.live:not([inert]) [data-begins-by]', box => $(box.dataset.beginsBy, box)?.click());
   PIU.arrives('.live:not([inert])', live => { const box = live.closest('[data-asks-at]'); if (box) PIU.asks($$('.piu-confirm', live)[box.dataset.asksAt]); });
   $$('[data-card]').forEach(place => {
     const still = $('#components-reconnect-modal').cloneNode(true); for (const name of ['id', 'popover', 'role']) still.removeAttribute(name); $$('[id]', still).forEach((number, at) => { number.removeAttribute('id'); number.textContent = [place.dataset.attempt, 12][at]; });

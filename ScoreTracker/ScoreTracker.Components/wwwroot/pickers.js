@@ -233,12 +233,12 @@
   PIU.give = give;
 })();
 (() => {
-  const BAR = '.piu-savebar:not([data-inline])', DEMO = '[data-page]', HOME = `${DEMO}, dialog, .piu-page`, WRONG = '.piu-field[data-error], [data-problem]', BY_ITSELF = '[data-error=itself]', FIELD = ':is(input:not([type=hidden], [type=file]), select, textarea)', OFFLINE = '[data-offline]';
+  const BAR = '.piu-savebar:not([data-inline])', DEMO = '[data-page]', HOME = `${DEMO}, dialog, .piu-danger, .piu-page`, WRONG = '.piu-field[data-error], [data-problem]', BY_ITSELF = '[data-error=itself]', FIELD = ':is(input:not([type=hidden], [type=file]), select, textarea)', OFFLINE = '[data-offline]';
   const ARRIVES = 300, A_BREATH = 700, SOON = 60, STANDS = 1500, ROOM = 12, WORTH_SAVING = ['changed', 'failed', 'problems'], $ = (what, within) => within.querySelector(what), all = (what, within = document) => [...within.querySelectorAll(what)];
   const homeOf = el => el.closest(HOME) ?? document.body, bars = () => all(BAR), barAt = el => bars().find(bar => homeOf(bar) === homeOf(el)), wrongAt = bar => all(WRONG, homeOf(bar)).filter(each => homeOf(each) === homeOf(bar)), smooth = () => PIU.calm() ? 'auto' : 'smooth';
   const states = new WeakMap(), of = bar => states.get(bar) ?? states.set(bar, { was: 'none', last: null, wants: false, stopped: 0 }).get(bar); let going = null, isTelling = false, isFree = false;
   const hasChanges = bar => +bar.dataset.n > 0, holderOf = el => bars().find(bar => hasChanges(bar) && (bar.closest(DEMO) ?? document.documentElement).contains(el)), unsaved = () => bars().find(bar => hasChanges(bar) && !bar.closest(DEMO)) ?? null;
-  const tell = (bar, what) => { if (bar.closest(OFFLINE)) return; isTelling = true; try { $(`[data-${what}]`, bar).click(); } finally { isTelling = false; } };
+  const tell = (bar, what) => { if (bar.closest(OFFLINE)) return; if (what === 'go') PIU.takeBack(homeOf(bar)); isTelling = true; try { $(`[data-${what}]`, bar).click(); } finally { isTelling = false; } };
 
   const paneOf = el => { for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) if (/auto|scroll/.test(getComputedStyle(box).overflowY)) return box; return document.scrollingElement; };
   const uncover = bar => {
@@ -273,8 +273,9 @@
     if (isAnswer && at.closest('[data-go]')) { mine(); leave(); return; }
     if (bar && at.closest('[data-save]') && !at.closest(OFFLINE)) { mine(); save(bar); return; }
     if (bar && at.closest('[data-fix]')) { goToTheFirst(bar); return; }
+    if (bar && at.closest('[data-undo]')) { PIU.takeBack(homeOf(bar)); return; }
     if (going && !going.copy && !bar && homeOf(at) === homeOf(going.bar)) stay(false);
-    const way = isFree || !PIU.isPlain(e) ? null : wayAt(at), holder = way && holderOf(way); if (!holder) return;
+    const way = isFree || !navigator.onLine || !PIU.isPlain(e) ? null : wayAt(at), holder = way && holderOf(way); if (!holder) return;
     mine(); const menu = way.closest(':popover-open'), by = menu ? PIU.openerOf(menu) : way; menu?.hidePopover(); ask(holder, by, () => way.click());
   }, true);
   addEventListener('keydown', e => { if (!going || e.key !== 'Escape') return; e.preventDefault(); e.stopImmediatePropagation(); stay(); }, true);
@@ -286,7 +287,8 @@
   const goBack = bar => { const at = document.activeElement, { last } = of(bar); if (bar.contains(at) && at.matches(':focus-visible') && last?.isConnected) last.focus({ preventScroll: true }); };
   const goAway = bar => { const mine = of(bar); mine.leaves = setTimeout(() => { bar.dataset.out = ''; mine.leaves = setTimeout(() => { bar.dataset.state = 'none'; }, PIU.calm() ? 0 : ARRIVES); }, STANDS); };
   const turned = bar => {
-    const mine = of(bar), { state } = bar.dataset, { was } = mine; if (state === was) return; mine.was = state; say(bar); clearTimeout(mine.leaves); bar.removeAttribute('data-out'); if (state === 'asking' || was === 'asking') return;
+    const mine = of(bar), { state } = bar.dataset, { was } = mine; if (state === was) return; mine.was = state; say(bar); clearTimeout(mine.leaves); bar.removeAttribute('data-out'); if (state === 'asking') return;
+    if (was === 'asking' && going?.bar === bar && !going.copy) going = null;
     if (was === 'none') { isFree = false; bar.dataset.new = ''; setTimeout(() => bar.removeAttribute('data-new'), ARRIVES); requestAnimationFrame(() => uncover(bar)); }
     if (state === 'problems' && mine.wants) goToTheFirst(bar); if (state !== 'saving') mine.wants = false;
     if (state === 'saved' || state === 'none') goBack(bar); if (state === 'saved') goAway(bar);
@@ -298,7 +300,7 @@
   new MutationObserver(changes => changes.forEach(({ target, attributeName }) => { if (attributeName === 'data-error') recount(target); else if (target.matches(BAR)) seen[attributeName](target); }))
     .observe(document, { subtree: true, attributes: true, attributeFilter: ['data-error', ...Object.keys(seen)] });
   PIU.arrives(BAR, bar => { turned(bar); guard(); });
-  document.addEventListener('focusin', e => { const bar = barAt(e.target); if (!bar || bar.contains(e.target)) return; of(bar).last = e.target; requestAnimationFrame(() => uncover(bar)); });
+  document.addEventListener('focusin', e => { const bar = barAt(e.target); if (!bar || bar.contains(e.target)) return; of(bar).last = e.target; setTimeout(uncover, SOON, bar); });
   document.addEventListener('input', () => { isFree = false; }, true);
   window.visualViewport?.addEventListener('resize', () => { const bar = barAt(document.activeElement ?? document.body); if (bar) setTimeout(uncover, SOON, bar); });
   Object.assign(PIU, { isSavedByEnter, mayLeave: (from, go) => { const bar = isFree ? null : holderOf(from); if (bar) ask(bar, from, go); else go(); }, holdsBack: () => !isFree && unsaved() !== null, askOnBack: go => ask(unsaved(), document.activeElement, go) });

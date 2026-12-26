@@ -122,6 +122,12 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
 
     protected Task BackAsync() => Page.EvaluateAsync("() => new Promise(done => { window.wentBack = done; history.back(); })");
 
+    protected async Task TicksAsync(int many)
+    {
+        var from = int.Parse(await Box("ticks").InnerTextAsync());
+        await Page.WaitForFunctionAsync("until => +document.getElementById('ticks').textContent >= until", from + many, new PageWaitForFunctionOptions { PollingInterval = 50 });
+    }
+
     protected Task FramesAsync(int many) => Page.EvaluateAsync("async many => { while (many--) await new Promise(requestAnimationFrame); }", many);
 
     protected Task<string[]> WhatKeptItsOldSizeAsync(string parts) => Page.EvaluateAsync<string[]>("""

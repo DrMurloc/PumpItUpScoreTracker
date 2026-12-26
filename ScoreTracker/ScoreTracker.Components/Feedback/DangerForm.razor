@@ -1,0 +1,154 @@
+@namespace ScoreTracker.Components
+@using System.Text
+@using Microsoft.Extensions.Logging
+@attribute [Says("For a lot, for good. For one thing, a `ConfirmButton`. What can come back goes at once, with Undo.")]
+@attribute [AnswersKey("Tab", "From box to box, then to the button, also while it’s off.")]
+@attribute [AnswersKey("Enter, Space", "On the button while it’s off: to what’s missing.")]
+@attribute [AnswersKey("Enter", "In the word’s box: nothing. The button has to be pressed.")]
+@inject IStringLocalizer L
+@inject ILogger<DangerForm> Log
+
+<section @attributes="More" class="piu-danger" aria-labelledby="@_id">
+    <h2 class="title" id="@_id">@Title</h2>
+    @if (ChildContent != null)
+    {
+        <div class="what" role="group" aria-labelledby="@_id" inert="@IsBusy" @onchange="TakeBack" @onpicked="TakeBack">@ChildContent</div>
+    }
+    <div class="both" aria-live="polite">
+        <div class="goes"><h3>@L["What goes"]</h3><ul>@foreach (var line in Loses) {<li>@IconArt.Draw(IconName.Close)<span>@line</span></li>}@if (IsNothingPicked) {<li class="nil">@L["Nothing yet"]</li>}</ul></div>
+        @if (Keeps.Count > 0)
+        {
+            <div class="stays"><h3>@L["What stays"]</h3><ul>@foreach (var line in Keeps) {<li>@IconArt.Draw(IconName.Done)<span>@line</span></li>}</ul></div>
+        }
+    </div>
+    <div class="foot">
+        <div class="agree" inert="@IsBusy">
+            @if (TypeToAgree != null)
+            {
+                <p class="says">@Agree</p>
+                @WordBox
+            }
+            else
+            {
+                <Checkbox Label="@Agree" Disabled="IsNothingPicked" @bind-Value="IsTicked" />
+            }
+        </div>
+        @if (Problem != null)
+        {
+            <p class="error" role="alert">@IconArt.Draw(IconName.Wrong)<span>@Problem</span></p>
+        }
+        <Button Kind="Kind.Primary" Tone="Tone.Danger" Busy="IsBusy" OnClick="ConfirmAsync" aria-disabled="@(IsAgreed || IsBusy ? null : "true")">@(IsNothingPicked ? L["Select what to delete"] : Yes)</Button>
+    </div>
+</section>
+
+@code {
+    private readonly string _id = $"danger-{Guid.NewGuid():N}"[..15];
+
+    private (IReadOnlyList<string> Loses, string Yes)? _toAgreeTo;
+    private bool _isRunning;
+    private bool _hasFailed;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What it does: “Delete scores”.")]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    [Says("What goes, one line each, with its number: “1,204 Phoenix 2 scores”. Empty means nothing is picked: the button is off and says “Select what to delete”.")]
+    public IReadOnlyList<string> Loses { get; set; } = [];
+
+    [Parameter]
+    [Says("What stays, and until when it can come back.")]
+    public IReadOnlyList<string> Keeps { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The sentence to agree to. When `Loses` or `Yes` changes, the tick is taken back.")]
+    public string Agree { get; set; } = "";
+
+    [Parameter]
+    [Says("For the biggest: a word to type in place of the tick. Small letters and spaces around it don’t matter.")]
+    public string? TypeToAgree { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Names the act and how much: “Delete 1,592 scores”.")]
+    public string Yes { get; set; } = "";
+
+    [Parameter]
+    [Says("While it happens. Everything else in the form is off.")]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    [Says("Why it didn’t happen, and what is left. The agreement stays.")]
+    public string? Error { get; set; }
+
+    [Parameter]
+    [Says("What to pick from: a few Checkboxes, with their numbers as `Note`. When there’s more, ChoiceChips, a Field around Checkboxes and a Fold for what’s rarely wanted.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("Runs only when something is picked and agreed to.")]
+    public EventCallback OnConfirm { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected bool IsTicked { get; set; }
+
+    protected string Typed { get; set; } = "";
+
+    private bool IsNothingPicked => Loses.Count == 0;
+
+    private bool IsBusy => Busy || _isRunning;
+
+    private bool IsAgreed => !IsNothingPicked && (TypeToAgree == null ? IsTicked : Plain(Typed) == Plain(TypeToAgree));
+
+    private string? Problem => Error ?? (_hasFailed ? L["That didn’t work."].Value : null);
+
+    protected override void OnParametersSet()
+    {
+        if (_toAgreeTo is { } was && (was.Yes != Yes || !was.Loses.SequenceEqual(Loses))) TakeBack();
+        _toAgreeTo = (Loses.ToArray(), Yes);
+    }
+
+    private void TakeBack() => (IsTicked, Typed, _hasFailed) = (false, "", false);
+
+    private async Task ConfirmAsync()
+    {
+        if (!IsAgreed || IsBusy) return;
+        (_isRunning, _hasFailed) = (true, false);
+        try
+        {
+            await OnConfirm.InvokeAsync();
+            if (Error == null) TakeBack();
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "Deleting a lot failed");
+            _hasFailed = true;
+        }
+        finally
+        {
+            _isRunning = false;
+        }
+    }
+
+    private static string Plain(string word) => word.Normalize(NormalizationForm.FormKC).Trim().ToUpperInvariant();
+
+    private RenderFragment WordBox => builder =>
+    {
+        var isWrong = Typed.Trim().Length > 0 && !IsAgreed && !IsNothingPicked;
+        builder.OpenComponent<WordToType>(0);
+        builder.AddComponentParameter(1, nameof(WordToType.Word), TypeToAgree);
+        builder.AddComponentParameter(2, nameof(WordToType.Sentence), L["Type {0} to confirm"].Value);
+        builder.AddComponentParameter(3, nameof(TextField.Label), L["Type {0} to confirm", TypeToAgree!].Value);
+        builder.AddComponentParameter(4, nameof(TextField.Value), Typed);
+        builder.AddComponentParameter(5, nameof(TextField.ValueChanged), EventCallback.Factory.Create<string>(this, typed => Typed = typed));
+        builder.AddComponentParameter(6, nameof(TextField.Disabled), IsNothingPicked);
+        builder.AddComponentParameter(7, nameof(TextField.Error), isWrong ? L["That isn’t {0}.", TypeToAgree!].Value : null);
+        builder.AddComponentParameter(8, "data-word", TypeToAgree);
+        builder.AddComponentParameter(9, "autocapitalize", "none");
+        builder.CloseComponent();
+    };
+}

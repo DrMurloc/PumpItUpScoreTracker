@@ -384,6 +384,15 @@ public static class Stories
             WorksWith = WorksWith.TheScript,
             Picture = ReconnectCardPage.Picture
         },
+        new("DangerForm", "Danger form", typeof(DangerFormPage), Components, "Feedback")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "A form for deleting a lot, which stays off until you’ve said exactly what and that you mean it.",
+            OtherWords = "delete account destructive danger zone type to confirm remove data",
+            Components = [typeof(DangerForm)],
+            Picture = DangerFormPage.Picture,
+            PictureWidth = 460
+        },
         new("Pager", "Pager", typeof(PagerPage), Components, "Data")
         {
             WorksWith = WorksWith.TheBrowser,

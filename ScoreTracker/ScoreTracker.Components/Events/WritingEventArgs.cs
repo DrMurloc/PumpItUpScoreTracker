@@ -9,4 +9,6 @@ public sealed class WritingEventArgs : EventArgs
     public int TooMany { get; set; }
 
     public bool IsHalfTyped { get; set; }
+
+    public bool IsTakenBack { get; set; }
 }

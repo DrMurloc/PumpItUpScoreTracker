@@ -210,15 +210,71 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Bar).ToHaveAttributeAsync("data-state", "none");
     }
 
+    [Theory]
+    [Trait("Verifies", "LIB-021")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task UndoPutsBackWhatThePageNeverHeardToo(Engine engine)
+    {
+        await OpenAsync("LiveForms", engine);
+        await ChangeTheNameAsync();
+        await Cards.FillAsync("60");
+        await Page.Locator("#month input").FillAsync("20");
+        await Page.Keyboard.PressAsync("Tab");
+        await Expect(Page.Locator("#month > .error")).ToHaveTextAsync("Pick 9 or fewer.");
+
+        await Bar.Locator("[data-undo]").ClickAsync();
+
+        await Expect(Name).ToHaveValueAsync("Score Bot");
+        await Expect(Cards).ToHaveValueAsync("7");
+        await Expect(Page.Locator("#month input")).ToHaveValueAsync("3");
+        await Expect(Page.Locator(".error")).ToHaveCountAsync(0);
+        await Expect(Bar).ToHaveAttributeAsync("data-state", "none");
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-019")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ANumberInASentenceStopsTheSaveToo(Engine engine)
+    {
+        await OpenAsync("LiveForms", engine);
+        await ChangeTheNameAsync();
+        await Page.Locator("#month input").FillAsync("20");
+        await Page.Keyboard.PressAsync("Enter");
+
+        await Expect(Bar.Locator("[data-fix]")).ToHaveTextAsync("1 thing to fix");
+        await Expect(Page.Locator("#month input")).ToBeFocusedAsync();
+        await TicksAsync(3);
+        await Expect(Saved).ToHaveTextAsync("Score Bot, 7, True, saved 0");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task OnAPhoneItStandsAtTheFootAndNeverLiesOverTheBoxYoureIn(Engine engine)
+    {
+        await OpenAsync("LiveForms", engine, phone: true);
+        Assert.Equal("", await DockAsync());
+        await ChangeTheNameAsync();
+        await StillAsync(Bar.Locator(".in"));
+
+        var bar = (await Bar.Locator(".in").BoundingBoxAsync())!;
+        Assert.Equal((await Page.Locator("div.piu-page").BoundingBoxAsync())!.Width, bar.Width);
+        Assert.Equal(Math.Round(800 - bar.Y), Math.Round(double.Parse((await DockAsync()).Replace("px", ""), System.Globalization.CultureInfo.InvariantCulture)));
+        await Page.Locator("#end input").FocusAsync();
+        await Page.WaitForFunctionAsync("() => document.querySelector('#end input').getBoundingClientRect().bottom <= document.querySelector('#bar .in').getBoundingClientRect().top");
+
+        await Bar.Locator("[data-undo]").ClickAsync();
+        await Expect(Bar).ToHaveAttributeAsync("data-state", "none");
+        await Page.WaitForFunctionAsync("() => document.documentElement.style.getPropertyValue('--dock') === ''");
+    }
+
+    private Task<string> DockAsync() => Page.EvaluateAsync<string>("() => document.documentElement.style.getPropertyValue('--dock')");
+
     private async Task ChangeTheNameAsync()
     {
         await Name.FillAsync("Score Bot 2");
         await Expect(Bar.Locator(".words")).ToHaveTextAsync("1 change");
-    }
-
-    private async Task TicksAsync(int many)
-    {
-        var from = int.Parse(await Box("ticks").InnerTextAsync());
-        await Page.WaitForFunctionAsync("until => +document.getElementById('ticks').textContent >= until", from + many, new PageWaitForFunctionOptions { PollingInterval = 50 });
     }
 }

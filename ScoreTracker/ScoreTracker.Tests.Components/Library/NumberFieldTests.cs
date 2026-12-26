@@ -222,6 +222,31 @@ public sealed class NumberFieldTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIB-021")]
+    public async Task TakenBackItHoldsWhatThePageHasAgain()
+    {
+        var field = Draw(p => p.Add(f => f.Value, 7).Add(f => f.Max, 30));
+        await TypeAsync(field, "60");
+        Assert.Equal(("Pick 30 or fewer.", "itself"), (Wrong(field), field.Find(".piu-field").GetAttribute("data-error")));
+
+        await field.Find("input").TriggerEventAsync("onwriting", new WritingEventArgs { IsTakenBack = true });
+
+        Assert.Equal(("7", 0), (TextIn(field), field.FindAll(".error").Count));
+        Assert.Empty(_heard);
+    }
+
+    [Fact]
+    public async Task WhatThePageFindsWrongIsNotCountedAsItsOwn()
+    {
+        var field = Draw(p => p.Add(f => f.Value, 7).Add(f => f.Max, 30).Add(f => f.Error, "Too many for this format."));
+        Assert.Equal("", field.Find(".piu-field").GetAttribute("data-error"));
+
+        await TypeAsync(field, "60");
+
+        Assert.Equal("itself", field.Find(".piu-field").GetAttribute("data-error"));
+    }
+
+    [Fact]
     public void InAPageThatArrivesWholeTheNumberIsThere()
     {
         this.RenderStatic();

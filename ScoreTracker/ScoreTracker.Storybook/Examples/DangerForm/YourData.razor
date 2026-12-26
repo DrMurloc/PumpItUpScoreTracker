@@ -1,0 +1,65 @@
+@if (!IsOnAPhone)
+{
+    <div class="pg-knob"><Button Size="Size.Small" Icon="IconName.Upload" OnClick="() => _data.Import(14)">An import adds 14</Button><Switch Label="Let it fail" @bind-Value="_fails" /></div>
+}
+<div class="pg-in">
+    @if (_isGone)
+    {
+        <Notice Tone="Tone.Good" Title="@_data.Deleted" Live="true">
+            <ChildContent>@_data.WhatIsLeft</ChildContent>
+            <Actions><Button Size="Size.Small" Icon="IconName.Restart" OnClick="StartOver">Start over</Button></Actions>
+        </Notice>
+    }
+    else
+    {
+        <DangerForm Title="Delete your data" Loses="_data.Goes" Keeps="_data.Stays" Agree="I understand this can’t be undone." Yes="@_data.Yes" Error="@_error" OnConfirm="DeleteAsync">
+            <div class="pg-mixes">
+                <ChoiceChips T="MixEnum" Label="Which mixes" Items="_data.Choices" Values="_data.Mixes" ValuesChanged="mixes => Pick(() => _data.Pick(mixes))" AllAndNone="true" />
+                @if (!_data.ShowsEveryMix)
+                {
+                    <Button Size="Size.Small" Kind="Kind.Quiet" OnClick="() => _data.ShowsEveryMix = true">More mixes</Button>
+                }
+            </div>
+            <Field Label="What to delete in them"><div class="piu-checks">
+                @foreach (var kind in SampleDeletion.Kinds)
+                {
+                    <Checkbox Label="@kind" Disabled="_data.Mixes.Count == 0" Value="_data.Has(kind)" ValueChanged="on => Pick(() => _data.Turn(kind, on))" />
+                }
+            </div></Field>
+            <Fold Title="Ratings, entries and memberships" Note="Always on every mix"><div class="piu-checks">
+                @foreach (var kind in SampleDeletion.Given)
+                {
+                    <Checkbox Label="@kind" Value="_data.Has(kind)" ValueChanged="on => Pick(() => _data.Turn(kind, on))" />
+                }
+            </div></Fold>
+        </DangerForm>
+    }
+</div>
+
+@code {
+    private SampleDeletion _data = null!;
+    private string? _error;
+    private bool _fails;
+    private bool _isGone;
+
+    [Parameter]
+    public bool IsOnAPhone { get; set; }
+
+    protected override void OnInitialized() => StartOver();
+
+    private void Pick(Action pick)
+    {
+        _error = null;
+        pick();
+    }
+
+    private async Task DeleteAsync()
+    {
+        _error = null;
+        await Task.Delay(1100);
+        if (_fails) _error = "Couldn’t delete it all. Press again for the rest.";
+        else _isGone = true;
+    }
+
+    private void StartOver() => (_data, _isGone) = (IsOnAPhone ? new SampleDeletion(MixEnum.Phoenix) : new SampleDeletion(MixEnum.Phoenix2, MixEnum.XX), false);
+}

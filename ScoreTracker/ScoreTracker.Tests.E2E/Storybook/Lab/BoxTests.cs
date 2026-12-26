@@ -558,10 +558,4 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await In(box).ClickAsync();
         await Page.Keyboard.TypeAsync(text, new KeyboardTypeOptions { Delay = TwelveASecond });
     }
-
-    private async Task TicksAsync(int many)
-    {
-        var from = int.Parse(await Box("ticks").InnerTextAsync());
-        await Page.WaitForFunctionAsync("until => +document.getElementById('ticks').textContent >= until", from + many, new PageWaitForFunctionOptions { PollingInterval = 50 });
-    }
 }

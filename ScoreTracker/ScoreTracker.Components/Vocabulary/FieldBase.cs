@@ -37,6 +37,8 @@ public abstract class FieldBase : ComponentBase
 
     internal string? OwnName => Label.Length > 0 ? Label : null;
 
+    internal virtual RenderFragment Name => builder => builder.AddContent(0, Label);
+
     internal string? NamedBy => Label.Length > 0 ? null : Beside?.Id;
 
     protected internal virtual string? Wrong => Error;

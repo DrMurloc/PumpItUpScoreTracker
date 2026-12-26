@@ -41,9 +41,9 @@
 
     private IDisposable? _guard;
     private string? _asksAbout;
+    private int? _failedWith;
     private int _wrongByThemselves;
     private bool _isSaving;
-    private bool _hasFailed;
     private bool _hasSaved;
     private bool _isLeaving;
 
@@ -81,11 +81,13 @@
     protected virtual string State => IsSaving ? Saving
         : _hasSaved ? Saved
         : Changes == 0 ? Nothing
-        : _hasFailed || Error != null ? Failed
+        : HasFailed || Error != null ? Failed
         : Wrong > 0 ? ToFix
         : Changed;
 
-    private bool IsSaving => _isSaving || (Busy && !_hasFailed);
+    private bool HasFailed => _failedWith == Changes;
+
+    private bool IsSaving => _isSaving || (Busy && !HasFailed);
 
     private int Wrong => Math.Max(Problems, _wrongByThemselves);
 
@@ -116,7 +118,7 @@
     private async Task SaveAsync()
     {
         if (IsSaving) return;
-        (_isSaving, _hasFailed, _hasSaved, _wrongByThemselves) = (true, false, false, 0);
+        (_isSaving, _failedWith, _hasSaved, _wrongByThemselves) = (true, null, false, 0);
         try
         {
             await OnSave.InvokeAsync();
@@ -126,7 +128,7 @@
         catch (Exception problem)
         {
             Log.LogError(problem, "A save failed");
-            _hasFailed = true;
+            _failedWith = Changes;
         }
         finally
         {
@@ -136,7 +138,7 @@
 
     private Task UndoAsync()
     {
-        (_hasFailed, _hasSaved, _wrongByThemselves) = (false, false, 0);
+        (_failedWith, _hasSaved, _wrongByThemselves) = (null, false, 0);
         return OnUndo.InvokeAsync();
     }
 
@@ -151,7 +153,7 @@
         _isLeaving = true;
         try
         {
-            Site.NavigateTo(to);
+            Site.NavigateTo(to, forceLoad: true);
         }
         finally
         {

@@ -127,6 +127,21 @@ public sealed class DateFieldTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIB-021")]
+    public async Task HalfADayTakenBackIsTheDayThePageHas()
+    {
+        var field = Draw(p => p.Add(f => f.Value, Today));
+        await WriteAsync(field, on: true);
+        await WriteAsync(field, on: false, isHalfTyped: true);
+        Assert.Equal("Type the whole day, or clear the box.", Wrong(field));
+
+        await field.Find("input").TriggerEventAsync("onwriting", new WritingEventArgs { IsTakenBack = true });
+
+        Assert.Equal(("2026-10-21", 0, "2"), (InTheBox(field), field.FindAll(".error").Count, field.Find("input").GetAttribute("data-put")));
+        Assert.Empty(_heard);
+    }
+
+    [Fact]
     public void OnlyWhatMayStayEmptyHasAnXAndWhatIsOffSaysWhy()
     {
         Assert.Empty(Draw(_ => { }).FindAll("[data-clear]"));

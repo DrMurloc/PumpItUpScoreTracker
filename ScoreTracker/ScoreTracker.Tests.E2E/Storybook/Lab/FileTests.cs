@@ -151,10 +151,4 @@ public sealed class FileTests(StorybookFixture storybook) : LabTest(storybook)
           const paste = Object.assign(new Event('paste', { bubbles: true, cancelable: true }), { clipboardData: { files: [new File(['x'], name, { type })], types: withWords ? ['text/plain', 'Files'] : ['Files'] } }); document.activeElement.dispatchEvent(paste); return paste.defaultPrevented;
         }
         """, new { name, type, withWords });
-
-    private async Task TicksAsync(int many)
-    {
-        var from = int.Parse(await Box("ticks").InnerTextAsync());
-        await Page.WaitForFunctionAsync("until => +document.getElementById('ticks').textContent >= until", from + many, new PageWaitForFunctionOptions { PollingInterval = 50 });
-    }
 }

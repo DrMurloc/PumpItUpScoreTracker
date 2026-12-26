@@ -367,6 +367,27 @@ public sealed class SearchPickerTests : ComponentTestBase
         Assert.All(picker.FindAll("[role=option]"), row => Assert.Equal("false", row.GetAttribute("aria-selected")));
     }
 
+    [Fact]
+    [Trait("Verifies", "LIB-021")]
+    public async Task LettersThatWerentPickedAreGoneOnceTheyreTakenBack()
+    {
+        var chart = Charts[0];
+        var picker = Draw(p =>
+        {
+            Keeping(p);
+            p.Add(s => s.Value, chart);
+        });
+        await WriteAsync(picker, on: true);
+        await TypeAsync(picker, "zzz");
+        await WriteAsync(picker, on: false);
+        Assert.Equal(("zzz", "Nothing fits. Try other letters, or clear the box."), (TextIn(picker), Loose(picker)));
+
+        await picker.Find("input").TriggerEventAsync("onwriting", new WritingEventArgs { IsTakenBack = true });
+
+        Assert.Equal((chart.Song.Name.ToString(), ""), (TextIn(picker), Loose(picker)));
+        Assert.Empty(_told);
+    }
+
     private static Found<Chart> Of(Chart chart) => new(chart, FoundKind.Chart, chart.Song.Name) { Mix = MixEnum.Phoenix2 };
 
     private static Task<IReadOnlyList<Found<Chart>>> Find(string words) => Task.FromResult(Closest.Among(Charts.Select(Of), words));

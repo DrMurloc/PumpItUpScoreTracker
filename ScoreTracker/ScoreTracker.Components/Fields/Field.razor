@@ -20,6 +20,8 @@
 
     protected internal override string? Wrong => Error ?? _wrongInside.Select(each => each.Words).FirstOrDefault();
 
+    internal override bool IsWrongByItself => _wrongInside.Count > 0;
+
     protected override void OnInitialized() => _beside = new NameBeside(_id, $"{_id}-c") { Judge = Judge };
 
     private void Judge(object by, string? words)
@@ -51,5 +53,5 @@
 
     private static RenderFragment Explained(FieldBase field, string id) => @<text>@if (field.Under != null) {<p class="help" id="@($"{id}-n")">@field.Under</p>}</text>;
 
-    private static RenderFragment NameOf(FieldBase field, IStringLocalizer L) => @<text>@field.Label@if (field.Optional) {<i>@(" ")@L["optional"]</i>}</text>;
+    private static RenderFragment NameOf(FieldBase field, IStringLocalizer L) => @<text>@field.Name@if (field.Optional) {<i>@(" ")@L["optional"]</i>}</text>;
 }
