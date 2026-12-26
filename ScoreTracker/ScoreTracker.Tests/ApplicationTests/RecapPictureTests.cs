@@ -45,8 +45,9 @@ public sealed class RecapPictureTests
     [InlineData("東方の星", "recap-names-ja")]
     [InlineData("ダンサー", "recap-names-ja")]
     [InlineData("Дмитрий", "recap-names-ja")]
-    [InlineData("ŁĞŞČŘűđ", "recap-names-more")]
+    [InlineData("ŁĞŞČŘűđə", "recap-names-more")]
     [InlineData("ІЇЄҐўђљ", "recap-names-more")]
+    [InlineData("ΆΈΌήώϊΰ", "recap-names-more")]
     [Trait("Verifies", "DECK-026")]
     public async Task ANameIsDrawnInTheLettersOfOurOwnFiles(string name, string file)
     {
@@ -94,7 +95,12 @@ public sealed class RecapPictureTests
 
     [Theory]
     [InlineData('\u00c0', '\u017f')]
+    [InlineData('\u0218', '\u021b')]
+    [InlineData('\u1ea0', '\u1ef9')]
     [InlineData('\u0400', '\u045f')]
+    [InlineData('\u0388', '\u038a')]
+    [InlineData('\u038e', '\u03a1')]
+    [InlineData('\u03a3', '\u03ce')]
     [InlineData('\uac00', '\ud7a3')]
     [Trait("Verifies", "DECK-026")]
     public void EveryLetterOfTheseAlphabetsIsInOneOfOurFiles(char first, char last)
