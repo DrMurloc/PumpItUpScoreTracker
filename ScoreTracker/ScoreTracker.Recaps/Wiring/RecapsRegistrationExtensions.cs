@@ -15,6 +15,7 @@ public static class RecapsRegistrationExtensions
         services.AddTransient<IAccountPurgeRepository, EFAccountPurgeRepository>();
         services.AddTransient<EverybodyReader>();
         services.AddTransient<RecapMaker>();
+        services.AddTransient<EverybodysSummaries>();
         services.AddSingleton<RecapGate>();
         services.AddSingleton<RecapRuns>();
         services.AddSingleton<KeptMornings>();

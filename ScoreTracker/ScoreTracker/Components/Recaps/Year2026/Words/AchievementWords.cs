@@ -66,6 +66,57 @@ public static class AchievementWords
         };
     }
 
+    public static string MeaningOf(this IStringLocalizer<App> L, Achievement2026 achievement)
+    {
+        return achievement switch
+        {
+            Achievement2026.AndStayDown => L["It beat you. You came back and passed it."],
+            Achievement2026.RoundEleven => L["It beat you ten times. You came back and passed it."],
+            Achievement2026.IllBeBack => L["It beat you. A month later, you passed it."],
+            Achievement2026.OkayNowICanGoHome => L["You finally passed it, and that was the night's last song."],
+            Achievement2026.TheLongWayToAMillion => L["A Perfect Game on the fifth try or later."],
+            Achievement2026.ACoolMillion => L["You got a Perfect Game."],
+            Achievement2026.OneSingleGreat => L["All Perfects, except one Great."],
+            Achievement2026.AnyDayNow => L["SSS+ on a chart, five plays or more, and still no Perfect Game."],
+            Achievement2026.TacoCat => L["Your score reads the same backward."],
+            Achievement2026.HowLowCanYouGo => L["You passed with an F."],
+            Achievement2026.NoArrowLeftBehind => L["Ten Bads or more, and not one Miss."],
+            Achievement2026.DinnerForEight => L["You own all eight plates."],
+            Achievement2026.TheFullReportCard => L["You passed with every grade, F to SSS+."],
+            Achievement2026.TenNotesFromHome => L["The bar ran out with ten notes or fewer to go."],
+            Achievement2026.HowIsThatAPass => L["You passed with judgments that fail nine times in ten."],
+            Achievement2026.WhatsEveryoneComplainingAbout => L["You passed first try. Hardly anyone else did."],
+            Achievement2026.FirstThroughTheWall => L["Others here had failed it. You passed it first."],
+            Achievement2026.FullDiscography => L["You played every song by one artist."],
+            Achievement2026.TheWholeSongAndDance => L["You passed every chart of one song."],
+            Achievement2026.Completionist => L["One folder, nearly done."],
+            Achievement2026.YouKnowPumpItUpDoesntDoLampsRight => L["A whole folder, passed."],
+            Achievement2026.ClearlyHasFriends => L["Co-op, with people, on purpose."],
+            Achievement2026.FriendshipIsMagic => L["Over half the co-op charts, passed."],
+            Achievement2026.TitleHunter => L["A quarter of every title in the game."],
+            Achievement2026.SeriouslyLeaveSomeTitlesForTheRestOfUs => L["Over half of every title in the game."],
+            Achievement2026.SpecialSnowflake => L["You hold a title almost nobody has."],
+            Achievement2026.WhatAreYouDoingUpHere => L["One pass, far above all your others."],
+            Achievement2026.NowYouCanPlayTheGame => L["You passed a D27."],
+            Achievement2026.GrandMashter => L["S24 and up, by any means necessary."],
+            Achievement2026.BigFeetOrInjuredBack => L["An SSS+ on a wall of brackets."],
+            Achievement2026.HandHolders => L["You passed the Canon D co-op. Hands not verified."],
+            Achievement2026.IPlayed1948D29AndAllIGotWasThisLousyBadge => L["Nobody here has passed it. You pressed start."],
+            Achievement2026.NewShoes => L["Every old chart you replayed that night, you beat."],
+            Achievement2026.StairwayToHeaven => L["Six songs in a row, each one level higher."],
+            Achievement2026.Twinsies => L["You and your partner got the exact same score."],
+            Achievement2026.PerfectCouple => L["Two Perfect Games. Same song, same second."],
+            Achievement2026.TechnicallyNumberOneInTheWorld => L["First place on an official world board."],
+            Achievement2026.TheLastStand => L["Your community tried it. Only you passed."],
+            Achievement2026.OneSmallStep => L["The first Phoenix 2 song under your flag was yours."],
+            Achievement2026.FullHouse => L["Your whole community, or everyone under your flag, played on the same day."],
+            Achievement2026.NotOnMyWatch => L["Your flag's run came down to you, and you showed up."],
+            Achievement2026.JustHoldOnToAllFighters => L["Your community kept a 30-day run alive, and one day it was all you."],
+            Achievement2026.OneOfOne => L["Two badges that nobody else holds together."],
+            _ => throw new ArgumentOutOfRangeException(nameof(achievement), achievement, null)
+        };
+    }
+
     public static Sentence StoryOf(this IStringLocalizer<App> L, Story story)
     {
         var (number, of, score) = (story.What.Number ?? 0, story.What.Of ?? 0, story.What.Score ?? 0);

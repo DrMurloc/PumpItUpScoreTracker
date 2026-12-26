@@ -86,10 +86,10 @@ public sealed class AccountPlacementTests : IAsyncLifetime
 
         var placements = await Read();
 
-        Assert.Equal(new[]
-        {
-            new AccountPlacement(Account, Skybound, 1, 130, 3), new AccountPlacement(Account, Slam, 12, 140, 2)
-        }, placements.OrderBy(p => p.Place));
+        Assert.Equal([(Skybound, 1, 130, 3), (Slam, 12, 140, 2)],
+            placements.OrderBy(p => p.Place).Select(p => (p.ChartId, p.Place, p.Names, p.NamesInFirst)));
+        Assert.Equal([September.AddMinutes(41), September.AddDays(7).AddMinutes(41)], placements.Single(p => p.ChartId == Skybound).WeeksInFirst);
+        Assert.Empty(placements.Single(p => p.ChartId == Slam).WeeksInFirst);
         Assert.Equal(2, (await Read(Account)).Count);
         Assert.Empty(await Read(Guid.NewGuid()));
     }
@@ -103,7 +103,8 @@ public sealed class AccountPlacementTests : IAsyncLifetime
         await AWeek(September.AddDays(7), false, (Slam, 1, 120, 1));
         await AWeek(YearEnds.AddDays(2), true, (Slam, 2, 120, 1));
 
-        Assert.Equal(new AccountPlacement(Account, Slam, 30, 100, 1), Assert.Single(await Read()));
+        var only = Assert.Single(await Read());
+        Assert.Equal((Slam, 30, 100, 1), (only.ChartId, only.Place, only.Names, only.NamesInFirst));
     }
 
     [Fact]
@@ -119,26 +120,30 @@ public sealed class AccountPlacementTests : IAsyncLifetime
 
     private Task<IReadOnlyList<AccountOnBoard>> ReadTheBoardsTheyAreOn(DateTimeOffset until, Guid? userId = null)
     {
-        return _boards.GetAccountsOnChartBoards(MixEnum.Phoenix2, until, userId, CancellationToken.None);
+        return _boards.GetAccountsOnChartBoards(MixEnum.Phoenix2, YearStarts, until, userId, CancellationToken.None);
     }
 
     [Fact]
     [Trait("Verifies", "Y26FLAG-011")]
     [Trait("Verifies", "SUPPL-011")]
-    public async Task TheWorldsBoardsAnAccountIsOnAreThoseOfTheLatestFinishedWeekWithoutTheRowsPiuScoresAdded()
+    public async Task TheWorldsBoardsOfTheYearSayWhichOnesStillHaveTheNameInTheLatestFinishedWeekWithoutTheRowsPiuScoresAdded()
     {
+        await AWeek(YearStarts.AddDays(-7), true, (Skybound, 1, 120, 1));
+        Assert.Empty(await ReadTheBoardsTheyAreOn(YearEnds));
+
         await AWeek(September, true, (Skybound, 1, 110, 24));
         await AWeek(September.AddDays(7), true, false, LeaderboardTypes.Chart, (Slam, 40, 9, 1));
         await AWeek(September.AddDays(14), false, (Skybound, 1, 110, 24));
 
-        Assert.Equal(new AccountOnBoard(Account, Slam), Assert.Single(await ReadTheBoardsTheyAreOn(YearEnds)));
-        Assert.Equal(new AccountOnBoard(Account, Skybound), Assert.Single(await ReadTheBoardsTheyAreOn(September.AddDays(3))));
-        Assert.Equal(new AccountOnBoard(Account, Slam), Assert.Single(await ReadTheBoardsTheyAreOn(YearEnds, Account)));
+        Assert.Equal(new[] { new AccountOnBoard(Account, Skybound, false), new AccountOnBoard(Account, Slam, true) }.ToHashSet(),
+            (await ReadTheBoardsTheyAreOn(YearEnds)).ToHashSet());
+        Assert.Equal(new AccountOnBoard(Account, Skybound, true), Assert.Single(await ReadTheBoardsTheyAreOn(September.AddDays(3))));
+        Assert.Equal(2, (await ReadTheBoardsTheyAreOn(YearEnds, Account)).Count);
         Assert.Empty(await ReadTheBoardsTheyAreOn(YearEnds, Guid.NewGuid()));
         Assert.Empty(await ReadTheBoardsTheyAreOn(September));
 
         await AWeek(September.AddDays(21), true, true, LeaderboardTypes.Chart, (Skybound, 1, 110, 24));
-        Assert.Empty(await ReadTheBoardsTheyAreOn(YearEnds));
+        Assert.All(await ReadTheBoardsTheyAreOn(YearEnds), board => Assert.False(board.IsStillThere));
     }
 
     [Fact]

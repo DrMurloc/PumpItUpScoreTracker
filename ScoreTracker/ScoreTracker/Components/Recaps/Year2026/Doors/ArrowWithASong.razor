@@ -1,0 +1,55 @@
+<span class="ar a@(Panel)" style="--of:@(InARow - 1)">
+    @for (var i = 0; i < InARow; i++)
+    {
+        <svg viewBox="0 0 100 100" style="--i:@i;--up:@(InARow - 1 - i)" aria-hidden="true">
+            <polygon points="@Points(_body)" fill="var(--ground)" stroke="var(--ground)" stroke-width="6" stroke-linejoin="round" />
+            @foreach (var (shape, color) in _faces)
+            {
+                <polygon points="@Points(shape)" fill="var(--@color)" />
+            }
+            <polygon points="@Points(_window)" fill="var(--pit)" />
+        </svg>
+    }
+    <SongPicture Of="Of" />
+    @if (Of.Song.ImagePath.OriginalString.Length == 0)
+    {
+        <Emblem Of="SignArt.Types[PlayerType2026.Loyalist]" Skin="SignSkin.Flat" Class="heart" />
+    }
+</span>
+
+@code {
+    private IReadOnlyList<Spot> _body = [];
+    private IReadOnlyList<(IReadOnlyList<Spot> Shape, string Color)> _faces = [];
+    private IReadOnlyList<Spot> _window = [];
+
+    [Parameter] [EditorRequired] public Chart Of { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public int Panel { get; set; }
+
+    [Parameter] public int InARow { get; set; } = 1;
+
+    protected override void OnParametersSet()
+    {
+        if (Panel == PanelShapes.Middle)
+        {
+            _body = PanelShapes.Octagon(8, 11);
+            _window = PanelShapes.Octagon(14.5, 8);
+            _faces =
+            [
+                (_body, "gold"), ([new(19, 8), new(81, 8), new(92, 19), new(50, 50), new(8, 19)], "gold-hi"),
+                ([new(19, 92), new(81, 92), new(92, 81), new(50, 50), new(8, 81)], "gold-deep")
+            ];
+            return;
+        }
+
+        var (bright, deep) = Panel is PanelShapes.UpperLeft or PanelShapes.UpperRight ? ("miss", "red") : ("sky-lo", "sky-hi");
+        _body = PanelShapes.Turned(PanelShapes.Arrow, Panel);
+        _window = PanelShapes.Turned(PanelShapes.ArrowInside(6), Panel);
+        _faces = [(_body, bright), (PanelShapes.Turned(PanelShapes.OtherHalf(PanelShapes.HalfAnArrow), Panel), deep)];
+    }
+
+    private static string Points(IEnumerable<Spot> shape)
+    {
+        return string.Join(' ', shape.Select(spot => Invariant($"{spot.X:0.##},{spot.Y:0.##}")));
+    }
+}

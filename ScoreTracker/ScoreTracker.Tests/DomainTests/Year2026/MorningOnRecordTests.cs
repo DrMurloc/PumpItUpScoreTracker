@@ -46,7 +46,7 @@ public sealed class MorningOnRecordTests
             .Passed(singles, 900_000 + 5_000 * player).Passed(doubles, 990_000 - 5_000 * player)
             .Played(singles[..5].Select(chart => new RecapPlayBuilder().On(chart).At(AMondayEvening).Build()), MixEnum.Rise)
             .Passed(singles[..5], 950_000 + player, MixEnum.Rise)
-            .OnWorldBoards(singles[player].Id).Placed(singles[player], 1 + player).Build()).ToArray();
+            .OnWorldBoards(singles[player].Id).Placed(singles[player], 2 + player).InFirst(singles[player / 2], 2, AMondayEvening).Build()).ToArray();
         return new EverybodyBuilder().With(players).WithACommunityOf(players[..6]).WithTheMostPlayedFirst(singles)
             .WithHardmodeCharts(doubles).WithAWeeklyChart(new DateOnly(2026, 9, 21), singles[0]).WithBrackets(singles[1], .8m).Build();
     }
@@ -64,6 +64,7 @@ public sealed class MorningOnRecordTests
         var readBack = MorningOnRecord.Read(written)!;
         readBack.UseTheChartsThereAreNow(_everybody.Charts);
 
+        Assert.Contains(_everybody.Players, player => Maker.MakeOne(player, null, _morning)!.Deck.InTheWorld is { InFirstToo.Count: 1 });
         Assert.Equal(written, MorningOnRecord.Write(readBack));
         Assert.All(_everybody.Players, player => Assert.Equal(TextOf(Maker.MakeOne(player, null, _morning)),
             TextOf(Maker.MakeOne(player, null, readBack))));

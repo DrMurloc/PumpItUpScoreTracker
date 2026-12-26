@@ -595,8 +595,8 @@ public sealed class WeeklyTournamentSagaTests
 
     private static readonly DateTimeOffset RiseWeekEnd = new(2026, 12, 14, 5, 0, 0, TimeSpan.Zero);
 
-    private static JudgedPlaysRecordedEvent Posted(Guid userId, MixEnum mix,
-        params JudgedPlaysRecordedEvent.JudgedPlay[] plays) => new(userId, mix, plays);
+    private static PostedPlaysRecordedEvent Posted(Guid userId, MixEnum mix,
+        params PostedPlaysRecordedEvent.PostedPlay[] plays) => new(userId, mix, plays);
 
     private static void VerifyNoEntry(HandlerContext ctx)
     {
@@ -615,9 +615,9 @@ public sealed class WeeklyTournamentSagaTests
         var playerFive = Guid.NewGuid();
 
         await ctx.Saga.Consume(BuildContext(Posted(playerFive, MixEnum.Rise,
-            new JudgedPlaysRecordedEvent.JudgedPlay(s20.Id, 951_000, PhoenixPlate.SuperbGame, false,
+            new PostedPlaysRecordedEvent.PostedPlay(s20.Id, 951_000, PhoenixPlate.SuperbGame, false,
                 RiseWeekEnd.AddMinutes(-52)),
-            new JudgedPlaysRecordedEvent.JudgedPlay(Guid.NewGuid(), 990_000, PhoenixPlate.PerfectGame, false,
+            new PostedPlaysRecordedEvent.PostedPlay(Guid.NewGuid(), 990_000, PhoenixPlate.PerfectGame, false,
                 RiseWeekEnd.AddMinutes(-50)))));
 
         ctx.WeeklyTournies.Verify(w => w.SaveEntry(MixEnum.Rise,
@@ -632,6 +632,25 @@ public sealed class WeeklyTournamentSagaTests
 
     [Fact]
     [Trait("Verifies", "WEEKLY-025")]
+    public async Task ATooledPassWithNoPlateEntersTheBoard()
+    {
+        var hd21 = new ChartBuilder().WithType(ChartType.HalfDouble).WithLevel(21).WithMix(MixEnum.Rise).Build();
+        var ctx = new HandlerContext(hd21, MixEnum.Rise, RiseWeekEnd);
+        ctx.GivenStats(singlesCompetitive: 20, doublesCompetitive: 20);
+        ctx.GivenNoExistingEntries(hd21.Id);
+        var playerSix = Guid.NewGuid();
+
+        await ctx.Saga.Consume(BuildContext(Posted(playerSix, MixEnum.Rise,
+            new PostedPlaysRecordedEvent.PostedPlay(hd21.Id, 978_000, null, false, RiseWeekEnd.AddDays(-1)))));
+
+        ctx.WeeklyTournies.Verify(w => w.SaveEntry(MixEnum.Rise,
+            It.Is<WeeklyTournamentEntry>(e => e.UserId == playerSix && e.Score == (PhoenixScore)978_000
+                                              && !e.IsBroken && e.Plate == null),
+            ChallengeEntrySource.Tool, It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-025")]
     public async Task ATooledPlayFromBeforeTheBoardsWeekIsNotEntered()
     {
         var d22 = new ChartBuilder().WithType(ChartType.Double).WithLevel(22).WithMix(MixEnum.RiseArcade).Build();
@@ -641,7 +660,7 @@ public sealed class WeeklyTournamentSagaTests
         ctx.GivenNoExistingEntries(d22.Id);
 
         await ctx.Saga.Consume(BuildContext(Posted(Guid.NewGuid(), MixEnum.RiseArcade,
-            new JudgedPlaysRecordedEvent.JudgedPlay(d22.Id, 940_000, PhoenixPlate.SuperbGame, false,
+            new PostedPlaysRecordedEvent.PostedPlay(d22.Id, 940_000, PhoenixPlate.SuperbGame, false,
                 new DateTimeOffset(2026, 12, 14, 3, 0, 0, TimeSpan.Zero)))));
 
         VerifyNoEntry(ctx);
@@ -658,7 +677,7 @@ public sealed class WeeklyTournamentSagaTests
         ctx.GivenNoExistingEntries(conflict.Id);
 
         await ctx.Saga.Consume(BuildContext(Posted(Guid.NewGuid(), MixEnum.Phoenix2,
-            new JudgedPlaysRecordedEvent.JudgedPlay(conflict.Id, 950_000, PhoenixPlate.SuperbGame, false,
+            new PostedPlaysRecordedEvent.PostedPlay(conflict.Id, 950_000, PhoenixPlate.SuperbGame, false,
                 RiseWeekEnd.AddDays(-1)))));
 
         VerifyNoEntry(ctx);
@@ -679,7 +698,7 @@ public sealed class WeeklyTournamentSagaTests
         var playerNine = Guid.NewGuid();
 
         await ctx.Saga.Consume(BuildContext(Posted(playerNine, MixEnum.RiseArcade,
-            new JudgedPlaysRecordedEvent.JudgedPlay(conflict.Id, 950_000, PhoenixPlate.SuperbGame, false,
+            new PostedPlaysRecordedEvent.PostedPlay(conflict.Id, 950_000, PhoenixPlate.SuperbGame, false,
                 RiseWeekEnd.AddDays(-1)))));
 
         ctx.WeeklyTournies.Verify(w => w.SaveEntry(MixEnum.RiseArcade,
@@ -701,7 +720,7 @@ public sealed class WeeklyTournamentSagaTests
         var playerTen = Guid.NewGuid();
 
         await ctx.Saga.Consume(BuildContext(Posted(playerTen, MixEnum.Rise,
-            new JudgedPlaysRecordedEvent.JudgedPlay(s20.Id, 870_000, null, true, RiseWeekEnd.AddDays(-2)))));
+            new PostedPlaysRecordedEvent.PostedPlay(s20.Id, 870_000, null, true, RiseWeekEnd.AddDays(-2)))));
 
         ctx.WeeklyTournies.Verify(w => w.SaveEntry(MixEnum.Rise,
             It.Is<WeeklyTournamentEntry>(e => e.UserId == playerTen && e.Score == (PhoenixScore)870_000

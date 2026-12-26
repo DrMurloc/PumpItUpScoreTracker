@@ -6,6 +6,8 @@ namespace ScoreTracker.Recaps.Domain.Year2026;
 
 internal sealed class TheirYear
 {
+    private const int TriesKept = 1_000;
+
     private const int SessionsOfTheStart = 3;
     private const int PassesOfTheStart = 10;
 
@@ -142,7 +144,7 @@ internal sealed class TheirYear
             .OrderByDescending(fails => fails.Count()).ThenBy(fails => fails.First().Chart.FullName(), StringComparer.Ordinal)
             .Select(fails => new Siege(fails.First().Chart, fails.Count(), player.Plays
                 .Where(play => play.Chart.Id == fails.Key && (!play.IsBroken || play.IsARealFail))
-                .Select(play => !play.IsBroken).ToArray())).FirstOrDefault();
+                .Select(play => !play.IsBroken).TakeLast(TriesKept).ToArray())).FirstOrDefault();
     }
 
     private static IReadOnlyList<Rematch> RematchesOf(PlayerOnMix phoenix, PlayerOnMix phoenix2)

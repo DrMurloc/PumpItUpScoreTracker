@@ -23,7 +23,12 @@ internal sealed class Told
 
     public bool Has(Song song)
     {
-        return _songs.Contains(song.WithoutItsCut());
+        return Has(song.WithoutItsCut());
+    }
+
+    public bool Has(Name songWithoutItsCut)
+    {
+        return _songs.Contains(songWithoutItsCut);
     }
 
     public bool Has(Achievement2026 achievement)

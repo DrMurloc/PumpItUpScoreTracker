@@ -72,15 +72,11 @@ public sealed class BadgesTests
     {
         var holders = Badges.HoldersAmong(new[]
         {
-            new Dictionary<Badge2026, MeasuredBadge> { [Badge2026.MainDancer] = new(.3, true) },
-            new Dictionary<Badge2026, MeasuredBadge>
-            {
-                [Badge2026.MainDancer] = new(.2, true), [Badge2026.PlacesToBe] = new(.01, false)
-            }
+            new HashSet<Badge2026> { Badge2026.MainDancer }, new HashSet<Badge2026> { Badge2026.MainDancer, Badge2026.PlacesToBe }
         });
 
         Assert.Equal(43, holders.Count);
-        Assert.Equal((2, 0, 0), (holders[Badge2026.MainDancer], holders[Badge2026.PlacesToBe],
+        Assert.Equal((2, 1, 0), (holders[Badge2026.MainDancer], holders[Badge2026.PlacesToBe],
             holders[Badge2026.FeetFirst]));
     }
 }

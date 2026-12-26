@@ -2,6 +2,7 @@ const deck = document.querySelector('.deck');
 const slides = [...deck.querySelectorAll('.s')];
 const life = document.querySelector('.life');
 const steps = { ArrowDown: 1, PageDown: 1, ArrowRight: 1, ' ': 1, ArrowUp: -1, PageUp: -1, ArrowLeft: -1 };
+const climbs = { ArrowDown: 1, ArrowUp: -1, ' ': 1, PageDown: 6, PageUp: -6 };
 const wheel = { at: 0, wentAt: 0, size: 0, most: 0, rises: 0, way: 0, isInside: false };
 const ready = new Set();
 const arrive = {};
@@ -9,6 +10,7 @@ const arrive = {};
 let at = 0;
 let isChoosing = false;
 let turning = 0;
+let climb = null;
 
 const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const whenIdle = window.requestIdleCallback ?? (run => setTimeout(run, 50));
@@ -16,6 +18,10 @@ const nextFrame = () => new Promise(done => requestAnimationFrame(done));
 const openSheets = () => [...document.querySelectorAll('dialog[open]')];
 const wantedSheets = () => history.state?.sheets ?? [];
 const waiting = address => document.querySelector(`[data-behind="${address.split('#')[0]}"]`);
+
+function between(low, value, high) {
+    return Math.min(high, Math.max(low, value));
+}
 
 function largest(low, high, tries, fits) {
     for (let i = 0; i < tries; i++) {
@@ -92,6 +98,7 @@ function prepare(slide) {
     ready.add(slide);
     slide.style.contentVisibility = 'visible';
     fit(slide);
+    if (slide === climb?.slide) climb.measure();
 }
 
 function prepareTheRest() {
@@ -152,13 +159,20 @@ function built(kept) {
     return page.content;
 }
 
+function fill(place) {
+    const own = [...place.childNodes];
+    const parts = place.dataset.copy.split(' ').map(name => built(document.querySelector(`[data-part="${name}"]`)));
+    const times = Number(place.dataset.times) || parts.length;
+    for (let i = 0; i < times; i++) place.append(parts[i % parts.length].cloneNode(true));
+    place.querySelector('[data-own]')?.append(...own);
+}
+
 function show(address) {
     const kept = waiting(address);
     if (!kept) return;
     const sheet = built(kept).firstElementChild;
-    for (const place of sheet.querySelectorAll('[data-copy]')) {
-        place.append(built(document.querySelector(`[data-part="${place.dataset.copy}"]`)));
-    }
+    sheet.querySelectorAll('[data-copy]').forEach(fill);
+    sheet.querySelectorAll('[data-own]').forEach((row, i) => row.parentElement.style.setProperty('--n', Math.min(i, 16)));
     const [, choice] = address.split('#');
     const chosen = choice && sheet.querySelector(`input[value="${choice}"]`);
     if (chosen) chosen.checked = true;
@@ -196,6 +210,12 @@ async function copy(words, button) {
     }
 }
 
+function again(button) {
+    button.classList.remove('again');
+    button.getBoundingClientRect();
+    button.classList.add('again');
+}
+
 async function share(button) {
     const url = new URL(button.dataset.url, location).href;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
@@ -209,6 +229,156 @@ async function share(button) {
     await copy(url, button);
     button.classList.add('did');
     setTimeout(() => button.classList.remove('did'), 2200);
+}
+
+function climbThrough(slide) {
+    const toTheFirst = 30;
+    const eachIs = 6.6;
+    const seatsWithADoor = 11;
+    const facesStayFor = 130;
+    const gone = -.97;
+    const one = selector => slide.querySelector(selector);
+    const every = selector => [...slide.querySelectorAll(selector)];
+    const number = (element, name) => Number(getComputedStyle(element).getPropertyValue(name));
+    const [run, stage, title, beam, mark, lines, whoHasIt] = ['.run', '.stage', '.hd', '.beam', '.sc i', '.sc', '.all'].map(one);
+    const [things, counts, people, kinds] = ['.st', '.ct', '.w', '.kinds button'].map(every);
+
+    let steps = things;
+    let open = -1;
+    let wanted = null;
+    let shown = new Set(things.filter(thing => thing.classList.contains('on')));
+    let rem = 0;
+    let furthest = 0;
+    let rows = [];
+    let openedAt = 0;
+    let later = 0;
+
+    const topOf = step => (step < 0 ? 0 : toTheFirst + step * eachIs) * rem;
+
+    function goTo(step, isAtOnce) {
+        run.scrollTo({ top: topOf(step), behavior: isAtOnce || isCalm() ? 'instant' : 'smooth' });
+    }
+
+    function light(row, name, from, people) {
+        const lit = between(0, people - row.inFront, row.seats);
+        return `--${name}:${lit};--${from}:${Math.floor((row.seats - lit) / 2)}`;
+    }
+
+    function seat(person, place) {
+        if (place < 0) delete person.dataset.q;
+        else person.dataset.q = place;
+        if (place >= 0 && place < seatsWithADoor) person.dataset.sheet = person.dataset.page;
+        else delete person.dataset.sheet;
+    }
+
+    function openStep(step) {
+        const thing = steps[step];
+        const { who, n, of, types, years } = (thing ?? stage).dataset;
+        const everybody = { type: types, year: years }[stage.dataset.only] ?? n;
+        const holders = Number(thing ? n : everybody);
+        open = step;
+        if (open === wanted) wanted = null;
+        stage.classList.toggle('deep', step >= 0);
+        counts.forEach((count, i) => count.classList.toggle('on', things[i] === thing));
+        for (const row of rows) {
+            const seats = `${light(row, 'k', 'z', holders)};${light(row, 'ka', 'za', Number(of ?? holders))}`;
+            if (seats !== row.now) row.element.style.cssText = row.now = seats;
+        }
+        const seated = who.split(' ');
+        people.forEach(person => seat(person, seated.indexOf(person.dataset.w)));
+        beam.style.opacity = thing ? between(0, (8 - holders) / 5, 1) : 0;
+        beam.style.setProperty('--wide', holders < 2 ? 1 : holders < 4 ? 1.7 : 2);
+        one('.no .p0').textContent = Math.max(1, step + 1);
+        one('.no .p1').textContent = steps.length;
+        mark.style.setProperty('--at', things.indexOf(steps[Math.max(0, step)]));
+        whoHasIt.disabled = !thing;
+        if (thing) whoHasIt.dataset.sheet = thing.firstElementChild.dataset.sheet;
+        else delete whoHasIt.dataset.sheet;
+    }
+
+    function move() {
+        if (!rem) return;
+        const top = run.scrollTop / rem;
+        const at = top < toTheFirst ? top / toTheFirst - 1 : Math.min(steps.length - 1, (top - toTheFirst) / eachIs);
+        const ofTheTitle = between(0, -at, 1).toFixed(3);
+        const near = new Set(steps.filter((_, i) => i - at > gone && i - at < furthest));
+        for (const thing of near) {
+            const away = steps.indexOf(thing) - at;
+            thing.style.setProperty('--set-d', away.toFixed(3));
+            thing.style.setProperty('--set-u', ofTheTitle);
+            thing.style.setProperty('--o', Math.max(0, 1 - Math.abs(away)).toFixed(3));
+            thing.classList.add('on');
+        }
+        for (const thing of shown) if (!near.has(thing)) thing.classList.remove('on');
+        shown = near;
+        title.style.setProperty('--set-u', ofTheTitle);
+
+        const step = between(-1, Math.round(at), steps.length - 1);
+        if (step === open) return;
+        clearTimeout(later);
+        const wait = isCalm() ? 0 : facesStayFor - (performance.now() - openedAt);
+        if (wait > 0) {
+            later = setTimeout(move, wait);
+            return;
+        }
+        openedAt = performance.now();
+        openStep(step);
+    }
+
+    function measure() {
+        rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+        furthest = number(slide, '--last');
+        rows = every('.r').filter(row => row.offsetWidth)
+            .map(element => ({ element, seats: number(element, '--c'), inFront: number(element, '--f'), now: '' }));
+        goTo(open, true);
+        openStep(open);
+        move();
+    }
+
+    function only(kind) {
+        if (stage.dataset.only === kind) delete stage.dataset.only;
+        else stage.dataset.only = kind;
+        kinds.forEach(button => button.setAttribute('aria-pressed', button.dataset.only === stage.dataset.only));
+        steps = things.filter(thing => !stage.dataset.only || thing.dataset.k === stage.dataset.only);
+        one('.len').style.setProperty('--n', steps.length);
+        open = -1;
+        measure();
+    }
+
+    function nearest(y) {
+        const { top, height } = lines.getBoundingClientRect();
+        if (y < top) return -1;
+        const line = between(0, Math.floor((y - top) / height * things.length), things.length - 1);
+        const yours = [0, -1, 1, -2, 2].map(away => things[line + away]).find(thing => steps.includes(thing) && thing.classList.contains('me'));
+        const distance = thing => Math.abs(things.indexOf(thing) - line);
+        return steps.indexOf(yours ?? steps.reduce((best, thing) => distance(thing) < distance(best) ? thing : best, steps[0]));
+    }
+
+    function headFor(step) {
+        wanted = step;
+        goTo(step);
+    }
+
+    function by(some) {
+        const step = between(-1, (wanted ?? open) + some, steps.length - 1);
+        if (!some || step === (wanted ?? open)) return false;
+        headFor(step);
+        return true;
+    }
+
+    run.addEventListener('scroll', move, { passive: true });
+    run.addEventListener('scrollend', () => { wanted = null; });
+    deck.addEventListener('scroll', () => {
+        const isThere = Math.abs(run.getBoundingClientRect().top) < 2 || run.clientHeight > innerHeight + 4;
+        run.style.pointerEvents = isThere ? '' : 'none';
+    }, { passive: true });
+    slide.addEventListener('click', e => {
+        const [step, kind, gauge] = ['.st', '.kinds button', '.gg'].map(selector => e.target.closest(selector));
+        if (step) headFor(steps.indexOf(step));
+        if (kind) only(kind.dataset.only);
+        if (gauge) headFor(nearest(e.clientY));
+    });
+    return { slide, by, measure, get open() { return things.indexOf(steps[wanted ?? open]); }, set open(step) { open = step; } };
 }
 
 function goOn(step) {
@@ -226,19 +396,22 @@ addEventListener('keydown', e => {
     if ((isChoosing && e.target.matches('input')) || (e.key === ' ' && e.target.closest('button, a'))) return;
     if (e.key === 'Home') goTo(0, true);
     else if (e.key === 'End') goTo(slides.length - 1, true);
-    else if (e.key in steps) goOn(steps[e.key]);
-    else return;
+    else if (e.key in steps) {
+        if (slides[at] !== climb?.slide || unread(steps[e.key]) || !climb.by(climbs[e.key])) goOn(steps[e.key]);
+    } else return;
     e.preventDefault();
 });
 
 document.addEventListener('click', e => {
-    const pressed = e.target.closest('[data-go="next"], [data-sheet], [data-close], [data-share]');
+    const pressed = e.target.closest('[data-go="next"], [data-sheet], [data-close], [data-share], [data-again]');
     if (!pressed) return;
+    pressed.closest('.wall li')?.classList.add('lit');
     if ('close' in pressed.dataset) pressed.closest('dialog').close();
     else if ('share' in pressed.dataset) void share(pressed);
+    else if ('again' in pressed.dataset) again(pressed);
     else if ('go' in pressed.dataset) goTo(at + 1);
     else if (waiting(pressed.dataset.sheet)) {
-        history.pushState({ sheets: [...wantedSheets(), pressed.dataset.sheet], from: slides[at].dataset.s }, '');
+        history.pushState({ sheets: [...wantedSheets(), pressed.dataset.sheet], from: slides[at].dataset.s, step: climb?.open }, '');
         show(pressed.dataset.sheet);
     }
 });
@@ -301,6 +474,11 @@ function typefaces() {
         .map(([weight, family]) => document.fonts.load(`${weight} 1em ${root.getPropertyValue(family)}`)));
 }
 
+const set = slides.find(slide => slide.querySelector('.run'));
+if (set) {
+    climb = climbThrough(set);
+    climb.open = history.state?.step ?? -1;
+}
 if (!isCalm()) slides.filter(slide => !slide.classList.contains('in')).forEach(slide => slide.classList.add('wait'));
 if (slides.length > 1) life.innerHTML = '<i></i>'.repeat(slides.length);
 await typefaces();

@@ -34,6 +34,11 @@ public static class PanelShapes
         };
     }
 
+    public static IReadOnlyList<Spot> ArrowInside(double by)
+    {
+        return Whole(HalfAnArrowInside(by));
+    }
+
     public static IReadOnlyList<Spot> Octagon(double margin, double corner)
     {
         var (near, far) = (margin + corner, 100 - margin - corner);

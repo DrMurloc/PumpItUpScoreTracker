@@ -186,3 +186,11 @@ that MUST NOT go backwards. It MUST say that the page can be left only when that
 - **GIVEN** an import has saved 60 of 120 charts
 - **WHEN** the reader looks at its card
 - **THEN** it says 60 of 120, with a bar half full
+
+### Requirement: LIB-018 What is typed is never overwritten
+A text box MUST keep what the reader types, in the order they typed it, however slowly the server answers.
+
+#### Scenario: a slow line
+- **GIVEN** a search box, and a server that answers after 300 milliseconds
+- **WHEN** someone types sixteen letters at twelve letters a second
+- **THEN** the box holds the sixteen letters, in order

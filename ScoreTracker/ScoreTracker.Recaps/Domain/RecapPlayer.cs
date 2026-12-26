@@ -26,5 +26,7 @@ internal sealed record RecapPlayer(
 
     public IReadOnlySet<Guid> WorldBoards { get; init; } = new HashSet<Guid>();
 
+    public int WorldBoardsOfTheTime { get; init; }
+
     public IReadOnlySet<Guid>? CommunitiesNow { get; init; }
 }
