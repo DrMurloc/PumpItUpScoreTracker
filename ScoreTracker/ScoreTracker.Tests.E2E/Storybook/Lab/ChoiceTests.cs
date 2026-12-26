@@ -560,7 +560,7 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         }
     }
 
-    private Task<string[]> FramesAsync(string id) => Page.EvaluateAsync<string[]>(FramesUntilItRedrewThreeTimes, id);
+    private Task<string[]> FramesAsync(string id) => Page.EvaluateAsync<string[]>(FramesUntilItRedrewThreeTimes, id).WaitAsync(LongerThanItEverTakes);
 
     private static TheoryData<Engine, string, string, string, string> Both((string Id, string Pick, string Shows, string Then)[] all)
     {

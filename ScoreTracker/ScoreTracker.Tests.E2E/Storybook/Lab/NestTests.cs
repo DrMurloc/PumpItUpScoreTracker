@@ -77,18 +77,16 @@ public sealed class NestTests(StorybookFixture storybook) : LabTest(storybook)
         await ExpectOpenAsync($"{name}-code");
         await StillAsync(Box($"{name}-code"));
 
-        Assert.True(await Page.EvaluateAsync<bool>("""
-            id => new Promise(done => {
-              const dialog = document.getElementById(id), last = dialog.closest('.piu-menu') ?? dialog;
-              last.addEventListener('transitionend', async e => {
-                if (e.target !== last || last.matches(':modal, :popover-open')) return;
-                dialog.dataset.wish = 'open in that moment';
-                for (let frames = 0; frames < 5; frames++) await new Promise(requestAnimationFrame);
-                setTimeout(() => done(dialog.matches(':modal')));
-              });
-              dialog.close();
-            })
-            """, $"{name}-code"));
+        Assert.Equal("open", await Page.EvaluateAsync<string>("""
+            async id => {
+              const dialog = document.getElementById(id), last = dialog.closest('.piu-menu') ?? dialog, frame = () => new Promise(requestAnimationFrame);
+              if (!dialog.matches(':modal')) return 'shut before anybody closed it';
+              dialog.close(); while (last.matches(':modal, :popover-open')) await frame();
+              await Promise.allSettled(last.getAnimations().map(fade => fade.finished));
+              dialog.dataset.wish = 'open in that moment'; for (let frames = 0; frames < 5; frames++) await frame();
+              await new Promise(done => setTimeout(done)); return dialog.matches(':modal') ? 'open' : 'shut again';
+            }
+            """, $"{name}-code").WaitAsync(LongerThanItEverTakes));
     }
 
     [Theory]
