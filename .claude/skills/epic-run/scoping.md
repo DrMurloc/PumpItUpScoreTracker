@@ -28,6 +28,8 @@ How does it fit what's here? Read the code it changes, `docs/ARCHITECTURE.md` an
 
 Cut it into tickets. Each one works, merges alone and fits one builder. Order them by what they build on, riskiest first.
 
+**New components come before all of them,** in a ticket of their own, so any other page that needs one gets it sooner. Look up every part the mock uses in `ScoreTracker.Components` and in the open tickets: what neither has goes into that first ticket, with its storybook page, and no page ticket makes one.
+
 > **T3 - what it gives a player**
 > **Ask:** one or two sentences.
 > **Done when:** numbered lines you can see or test.
