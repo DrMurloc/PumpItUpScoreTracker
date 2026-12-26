@@ -1,6 +1,6 @@
 ---
 name: epic-run
-description: How anything gets built here, from idea to live - product scoping, architecture, tickets and their specs, the run, the wrap-up, more rounds, going live. Use it for "let's scope X", "break this down", "send it", "run the epic", "pick the run back up", "make it live", an urgent fix (a run of one), or "review this PR".
+description: How anything gets built here, from idea to live - product scoping, architecture, tickets and their specs, the run, the wrap-up, more rounds, going live. Use it for "let's scope X", "break this down", "send it", "run the epic", "pick the run back up", "check it on real data", "make it live", an urgent fix (a run of one), or "review this PR".
 argument-hint: "[an idea, an epic, a ticket or a pull request]"
 ---
 
@@ -18,7 +18,7 @@ argument-hint: "[an idea, an epic, a ticket or a pull request]"
 
 Stages 1 to 3 are in [scoping.md](scoping.md), and the owner gates each one. From "send it" on, nothing waits for them.
 
-**Where it lives:** outside this repo, which is public: `notes/epics/<epic>/`, in the `notes` folder beside the main checkout, and `notes/done/` once it's finished. An epic's folder holds `epic.md`, a file per ticket, the approved mocks and their languages, the specs and the ADR until a ticket carries them in, `run-log.md` and `wrap-up.md`. Write a decision there when it's made; the chat gets compacted.
+**Where it lives:** outside this repo, which is public: `notes/epics/<epic>/`, in the `notes` folder beside the main checkout, and `notes/done/` once it's finished. An epic's folder holds `epic.md`, a file per ticket, the approved mocks and their languages, the specs and the ADR until a ticket carries them in, `run-log.md` and `wrap-up.md`. Write a decision there when it's made; the chat gets compacted. In a cloud session, read [cloud.md](cloud.md) before anything else.
 
 **The toggle:** whatever players would see as new sits behind one: a member of `FeatureToggle` that the first ticket adds, one for each effort ([feature-toggles.md](../../../docs/specs/shell/feature-toggles.md)). Dark is nobody, Semi-Dark is the owner, Live is everyone. It starts Semi-Dark, and only the owner flips it, on `/Admin/Toggles`. It hides what players see, at the page, the menu, the widget or the post. Imports and changes to data aren't hidden.
 
@@ -48,15 +48,18 @@ The contract is what we agreed: the ask, the acceptance criteria, the locked dec
 
 ## The wrap-up
 
-`wrap-up.md` starts with the first line that needs it, under three headings:
+`wrap-up.md` starts with the first line that needs it, under four headings:
 
 1. **Must be fixed:** who hits it, doing what, with what data, and the smallest fix.
 2. **Only the owner can answer:** what keeps it from going live, with a recommendation.
-3. **To run after the deploy.**
+3. **To check on real data:** what a run in the cloud couldn't, with the page or the query, and what it should show.
+4. **To run after the deploy.**
 
 When the last ticket is built, the final review reads everything built in the epic. Then ask the working software question of each line under 1. Yes: the smallest fix. No: move the line to the end of the file, under "Dropped". Always fixed, without asking: security, lost data, what can't be undone, something live that got worse, and anything players would see that nobody asked for, which comes out.
 
 One builder makes every fix on the last ticket's pull request, and brings the specs back in line where they drifted ([builder.md](builder.md), "For the wrap-up"). CI runs the test suites whole on that pull request, and it isn't ready before they're green. **A fix that would add a feature or change the architecture waits for the owner:** it moves to heading 2, and if it's a security hole, the feature can't go Live before it's answered. The security reviewer checks its findings are closed.
+
+**After a run in the cloud,** the last pull request stays a draft until a session on the owner's computer has gone through heading 3, once, on the local copy of production. What it finds gets the same question as any other line, and its fixes go on that pull request.
 
 **The report** opens with a numbered list of what the owner has to do: the pull requests, in the order to merge them, then what to run after the deploy. After that: what to try in production, once as the owner and once signed out, where nothing may look new; the calls the run made that a player would notice; how many lines were dropped; and any bug it came across that players already hit today. Those bugs stay on the wrap-up: nobody builds one, or offers to, unless the owner picks it. The questions come last, numbered, each with a recommendation. No ideas.
 
