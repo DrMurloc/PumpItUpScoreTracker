@@ -252,10 +252,6 @@ body.theme-rise-arcade {
     }
 }
 
-:root {
-    --bottom-nav-h: calc(53px + env(safe-area-inset-bottom));
-}
-
 .page-dock {
     position: fixed;
     left: 0;
