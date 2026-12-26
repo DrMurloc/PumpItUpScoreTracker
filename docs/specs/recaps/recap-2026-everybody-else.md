@@ -149,7 +149,7 @@ be shown to anybody else looking.
 |---|---|---|
 | is new, on Phoenix alone | "From here on, every play counts." and "Import after every session and you keep them all." | Import Scores |
 | is new, on Rise alone and with no pad score on record | "From here on, every play counts." and "With the PIU Scores Watcher open, each one comes in by itself." | their player page, because Rise has nothing to import |
-| anybody else | "Phoenix 2 is waiting." and "Play it 50 times and this can tell you what kind of player you are." | Import Scores, with Phoenix 2 made the mix in view |
+| anybody else | "Phoenix 2 is waiting." and nothing more | Import Scores, with Phoenix 2 made the mix in view |
 
 #### Scenario: an old hand
 - **GIVEN** PlayerTwelve has played Phoenix since 2023 and no Phoenix 2

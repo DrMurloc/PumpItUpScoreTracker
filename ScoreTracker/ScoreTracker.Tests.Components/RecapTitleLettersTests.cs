@@ -58,7 +58,7 @@ public sealed class RecapTitleLettersTests : RecapTestBase
         var year = AYear(new WhatHappened.TheRebuild(199, 66, Array.Empty<SoFar>()), 103, PlayerTwo.Id);
         var habits = EveryRecord<BadgeProof>().Select(proof => new Habit(proof, .95)).ToArray();
         yield return DeckOf(new CoverSlide(new[] { MixEnum.Phoenix2 }, false), new GoodbyeSlide(415, null));
-        yield return DeckOf(new CoverSlide(new[] { MixEnum.Rise }, true)) with { Year = year, Early = new EarlySlide(44) };
+        yield return DeckOf(new CoverSlide(new[] { MixEnum.Rise }, true)) with { Year = year, Early = new EarlySlide() };
         yield return DeckOf() with
         {
             Year = year, Type = AType(PlayerType2026.PumpMashter, known: PlayerTwo.Id) with { Habits = habits },

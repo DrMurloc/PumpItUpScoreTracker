@@ -132,13 +132,13 @@ player knows of the same type (see DECK-014); and all sixteen with how many play
 - **THEN** the slide reads "When a chart gets too fast, you stomp through it.", "On hard first passes: 1.6 times the usual Bads, 0.7 times the usual Misses." and "12 of 230 players are one."
 
 ### Requirement: Y26-006 Too early to call
-A player with 1 to 49 plays on Phoenix 2 MUST read "Too early to call." and "{0} more plays and you'll have one." in
-place of a type, and MUST have a type the first time their recap is worked out with 50 plays or more.
+A player with 1 to 49 plays on Phoenix 2 MUST read "Too early to call." in place of a type, with no word on how many
+plays are missing, and MUST have a type the first time their recap is worked out with 50 plays or more.
 
 #### Scenario: six to go
 - **GIVEN** PlayerEight has 44 plays on Phoenix 2
 - **WHEN** they open their recap
-- **THEN** it reads "Six more plays and you'll have one."
+- **THEN** it reads "Too early to call." and promises them nothing
 
 ### Requirement: Y26-007 The card
 The card MUST lead with the player's type and its line, their kind of year under it, and MUST lead with the kind of

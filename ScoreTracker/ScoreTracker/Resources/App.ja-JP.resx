@@ -8857,9 +8857,6 @@
   <data name="Play count" xml:space="preserve">
     <value>プレイ数</value>
   </data>
-  <data name="Play it 50 times and this can tell you what kind of player you are." xml:space="preserve">
-    <value>50回踏めば、​どんな​プレイヤーか​ここで​分かります。</value>
-  </data>
   <data name="Play it twice and only your better score counts; the other never enters the session. The same song at another level is a different chart." xml:space="preserve">
     <value>2回プレイしても、数えるのは良い方のスコアだけ。もう一方はセッションに入りません。同じ曲でもレベルが違えば別の譜面です。</value>
   </data>
@@ -15895,12 +15892,6 @@
   </data>
   <data name="{0} more perfects to cap" xml:space="preserve">
     <value>上限まであと Perfect {0} 回</value>
-  </data>
-  <data name="{0} more play and you'll have one." xml:space="preserve">
-    <value>あと​{0}回​プレイすると、​当確が​出ます。</value>
-  </data>
-  <data name="{0} more plays and you'll have one." xml:space="preserve">
-    <value>あと​{0}回​プレイすると、​当確が​出ます。</value>
   </data>
   <data name="{0} more rivals have not played this." xml:space="preserve">
     <value>他に {0} 人のライバルがこれをプレイしていません。</value>

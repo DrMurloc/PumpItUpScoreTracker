@@ -36,9 +36,9 @@
     {
         <YourType Slide="type" />
     }
-    @if (Recap.Deck.Early is { } early)
+    @if (Recap.Deck.Early != null)
     {
-        <TooEarly Slide="early" />
+        <TooEarly />
     }
     @if (Recap.Deck.HardestPass is { } hardest)
     {

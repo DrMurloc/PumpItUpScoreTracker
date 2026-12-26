@@ -173,33 +173,14 @@ public sealed class RecapTypeTests : RecapTestBase
         Assert.Equal("and 84 more", Words(too.QuerySelector(".and")!));
     }
 
-    [Theory]
-    [InlineData(6, "Six more plays and you’ll have one.")]
-    [InlineData(1, "One more play and you’ll have one.")]
-    [InlineData(29, "29 more plays and you’ll have one.")]
+    [Fact]
     [Trait("Verifies", "Y26-006")]
-    public void WhoHasTooFewPlaysReadsHowManyAreMissing(int playsToGo, string says)
+    public void WhoHasTooFewPlaysReadsThatItsTooEarlyAndIsPromisedNothing()
     {
-        var early = Draw(Seen(DeckOf() with { Early = new EarlySlide(playsToGo) }, true)).Find(".early");
-        var said = early.QuerySelector(".go")!;
+        var early = Draw(Seen(DeckOf() with { Early = new EarlySlide() }, true)).Find(".early");
 
         Assert.Equal("Too early to call.", early.QuerySelector("h2 .label")!.GetAttribute("aria-label"));
-        Assert.Equal(says, $"{said.QuerySelector(".num")?.GetAttribute("aria-label")} {Words(said)}".Trim());
+        Assert.Equal("Your type", Words(Assert.Single(early.QuerySelectorAll(".mid p"))));
         Assert.Equal(16, early.QuerySelectorAll(".ring .fig.me").Length);
-    }
-
-    [Theory]
-    [InlineData("ko-KR", "44판", " 더 하면 결과가 나옵니다.")]
-    [InlineData("ja-JP", "44回", "あとプレイすると、当確が出ます。")]
-    [InlineData("fr-FR", "44", "Encore parties et on vous le dira.")]
-    [Trait("Verifies", "Y26-006")]
-    public void ANumberDrawnBigTakesItsCounterAlong(string language, string number, string rest)
-    {
-        In(language);
-        var said = Draw(Seen(DeckOf() with { Early = new EarlySlide(44) }, true)).Find(".early .go");
-
-        Assert.Equal(number, said.QuerySelector(".num")!.GetAttribute("aria-label"));
-        said.QuerySelector(".num")!.Remove();
-        Assert.Equal(rest.Trim(), Words(said));
     }
 }

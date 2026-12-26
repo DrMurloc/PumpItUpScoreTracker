@@ -8821,9 +8821,6 @@
   <data name="Play count" xml:space="preserve">
     <value>Contagem de plays</value>
   </data>
-  <data name="Play it 50 times and this can tell you what kind of player you are." xml:space="preserve">
-    <value>Faça 50 jogadas nele e descubra aqui qual é o seu tipo.</value>
-  </data>
   <data name="Play it twice and only your better score counts; the other never enters the session. The same song at another level is a different chart." xml:space="preserve">
     <value>Jogue duas vezes e só a sua melhor pontuação conta; a outra nunca entra na sessão. A mesma música em outro nível é um chart diferente.</value>
   </data>
@@ -15828,12 +15825,6 @@
   </data>
   <data name="{0} more perfects to cap" xml:space="preserve">
     <value>Mais {0} Perfects para o teto</value>
-  </data>
-  <data name="{0} more play and you'll have one." xml:space="preserve">
-    <value>Mais {0} jogada e você ganha o seu.</value>
-  </data>
-  <data name="{0} more plays and you'll have one." xml:space="preserve">
-    <value>Mais {0} jogadas e você ganha o seu.</value>
   </data>
   <data name="{0} more rivals have not played this." xml:space="preserve">
     <value>Outros {0} rivais não jogaram isto.</value>

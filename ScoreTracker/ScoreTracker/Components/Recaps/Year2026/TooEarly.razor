@@ -10,7 +10,6 @@
     <div class="mid">
         <p class="k tt" data-fit="1"><Say Text="@L["Your type"]" /></p>
         <h2 id="t-early" data-fit="4"><Label Text="@L["Too early to call."]" Skin="GlyphSkin.Ink" /></h2>
-        <p class="go"><Say Text="@_toGo" With="[_plays]" /></p>
     </div>
 </RecapSlide>
 
@@ -26,21 +25,6 @@
     private static readonly IReadOnlyList<string> OnASquareScreen = Around(5, 5);
     private static readonly IReadOnlyList<string> OnAnUprightScreen = Around(4, 6);
     private static readonly IReadOnlyList<string> OnAWideScreen = Around(6, 4);
-
-    private SaidValue _plays = null!;
-    private string _toGo = string.Empty;
-
-    [Parameter] [EditorRequired] public EarlySlide Slide { get; set; } = null!;
-
-    protected override void OnParametersSet()
-    {
-        _plays = Recap.Words.IsEnglish && Slide.PlaysToGo < RecapWords.WrittenOut.Count
-            ? SaidValue.Few(Slide.PlaysToGo)
-            : SaidValue.Drawn(Slide.PlaysToGo);
-        _toGo = Slide.PlaysToGo == 1
-            ? L["{0} more play and you'll have one."]
-            : L["{0} more plays and you'll have one."];
-    }
 
     private RenderFragment TheirType(PlayerType2026 type) => __builder =>
     {

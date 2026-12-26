@@ -548,9 +548,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .early .mid{position:absolute;left:20%;top:20%;width:60%;height:60%}
 .early .np{left:calc(20% + 2.4rem);top:calc(20% + 1.8rem)}
 .early .k{position:absolute;left:2.8rem;top:8.6rem;font-size:3rem;line-height:1;font-stretch:80%}
-.early h2{position:absolute;left:2.6rem;right:2.2rem;top:12.8rem;height:calc(100% - 21.2rem);font-size:22rem;line-height:.8}
-.early .go{position:absolute;left:2.8rem;right:1rem;bottom:2.2rem;font-size:2.7rem;line-height:1.15}
-.early .go .num{display:inline-block;height:1.72em;vertical-align:-.42em;margin-right:.2em}
+.early h2{position:absolute;left:2.6rem;right:2.2rem;top:12.8rem;height:calc(100% - 15rem);display:flex;align-items:center;font-size:22rem;line-height:.8}
 @media (max-aspect-ratio:3/4){
 .early .np{left:1.2rem;top:1.2rem}
 .early .ring{top:6.9rem;grid-template:repeat(6,1fr)/repeat(4,1fr)}
@@ -560,9 +558,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .early .ring .as:lang(ja){letter-spacing:-.05em}
 .early .mid{left:25%;top:calc(6.9rem + (100% - 6.9rem) / 6);width:50%;height:calc((100% - 6.9rem) * .6667)}
 .early .k{left:1.2rem;top:1.6rem;font-size:2.6rem}
-.early h2{left:1rem;right:.7rem;top:5.4rem;height:calc(100% - 14.2rem)}
-.early .go{left:1.2rem;right:.6rem;bottom:1.8rem;font-size:2.15rem}
-.early .go .num{height:1.9em}
+.early h2{left:1rem;right:.7rem;top:5.4rem;height:calc(100% - 7.2rem)}
 }
 @media (min-aspect-ratio:5/4){
 .early .ring{grid-template:repeat(4,1fr)/repeat(6,1fr)}
@@ -571,18 +567,16 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .early .mid{left:16.667%;top:25%;width:66.667%;height:50%}
 .early .np{left:calc(16.667% + 3rem);top:calc(25% + 1.8rem)}
 .early .k{left:3.4rem;top:8.4rem}
-.early h2{left:3.2rem;right:3rem;top:12.2rem;height:calc(100% - 19.6rem);display:flex;align-items:center}
-.early .go{left:3.4rem;bottom:1.8rem;font-size:3rem}
+.early h2{left:3.2rem;right:3rem;top:12.2rem;height:calc(100% - 14rem)}
 }
 .early.wait .ring .fig{color:var(--black)}
-.early.wait .ring .face,.early.wait h2,.early.wait .go{opacity:0}
+.early.wait .ring .face,.early.wait h2{opacity:0}
 .early.wait .ring .as{color:var(--sage)}
 .early.in .ring li::before{animation:early-run .3s calc(var(--n) * .034s) ease-out}
 .early.in .ring .fig{animation:early-wake .1s calc(.1s + var(--n) * .034s) both,early-pop .28s calc(var(--n) * .034s) ease-out}
 .early.in .ring .face{animation:fade .06s calc(.04s + var(--n) * .034s) both}
 .early.in .ring .as{animation:early-name .1s calc(.04s + var(--n) * .034s) both}
 .early.in h2{animation:early-drop .26s .56s both}
-.early.in .go{animation:rise .22s .72s both}
 @keyframes early-run{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
 @keyframes early-wake{from{color:var(--black)}}
 @keyframes early-pop{0%{transform:none}35%{transform:translateY(-.9rem) scale(1.06)}100%{transform:none}}

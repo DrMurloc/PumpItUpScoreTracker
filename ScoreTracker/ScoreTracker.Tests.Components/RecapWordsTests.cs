@@ -168,10 +168,10 @@ public sealed class RecapWordsTests : RecapTestBase
     }
 
     [Theory]
-    [InlineData("en-US", "{0} more plays and you'll have one.", "[0drawn:44] more plays and you’ll have one.")]
-    [InlineData("ja-JP", "あと\u200b{0}回\u200bプレイすると、当確が出ます。", "あと\u200b[0drawn:44+回]\u200bプレイすると、当確が出ます。")]
-    [InlineData("ko-KR", "{0}판 더 하면 결과가 나옵니다.", "[0drawn:44+판] 더 하면 결과가 나옵니다.")]
-    [Trait("Verifies", "Y26-006")]
+    [InlineData("en-US", "Ahead of {0} people.", "Ahead of [0drawn:44] people.")]
+    [InlineData("ja-JP", "なんと\u200b{0}人\u200bごぼう抜きです。", "なんと\u200b[0drawn:44+人]\u200bごぼう抜きです。")]
+    [InlineData("ko-KR", "채보 하나로 {0}명 제쳤습니다.", "채보 하나로 [0drawn:44+명] 제쳤습니다.")]
+    [Trait("Verifies", "Y26OTHER-006")]
     public void ANumberDrawnBigTakesItsCounterAlong(string language, string text, string said)
     {
         Assert.Equal(said, Marked(WordsIn(language).Say(text, SaidValue.Drawn(44))));
