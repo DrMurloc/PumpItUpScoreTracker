@@ -94,4 +94,4 @@
 :is(select,input[type=range])[data-waits]{pointer-events:none}
 .piu-reconnect .tries{white-space:nowrap}
 .piu-loading>.shapes{pointer-events:none}
-.piu-btn[data-kind=primary]:has(>[data-line-mark])>:not([data-line-mark]),.piu-btn:not([data-kind=primary])>[data-line-mark]{display:none}
+.piu-btn[data-kind=primary]:has(>[data-line-mark])>:where(.piu-icon,.piu-pad,.label,.piu-count):not([data-line-mark]),.piu-btn:not([data-kind=primary])>[data-line-mark]{display:none}
