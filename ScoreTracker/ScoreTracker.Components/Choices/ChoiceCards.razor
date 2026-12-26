@@ -1,0 +1,75 @@
+@namespace ScoreTracker.Components
+@using Microsoft.AspNetCore.Components.Forms
+@typeparam T
+@inherits ChoiceBase
+@attribute [Says("Also takes the seven words every field has: `Label`, `Note`, `Help`, `Error`, `Optional`, `Disabled` and `Why`. They’re on the Field page.")]
+@attribute [AnswersKey("Tab", "To the picked card, then into what it opened.")]
+@attribute [AnswersKey("Down", "Picks the next one.")]
+@attribute [AnswersKey("Up", "Picks the one before.")]
+@inject IStringLocalizer L
+
+@Field.Around(this, _id, More.With(("data-picks", Heard), ("data-drawings", Drawings)), L, Cards, role: "radiogroup", look: "piu-choices", drawsLabel: OwnName != null, isExplainedFirst: true)
+
+@code {
+    private readonly string _id = $"set-{Guid.NewGuid():N}"[..12];
+    private readonly Pick<T> _pick = new();
+
+    private IReadOnlyList<(Choice<T> Choice, string Key)> _all = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Two to six answers. Each has a value, words and a sentence, and can have a picture, or be off and say why.")]
+    public IReadOnlyList<Choice<T>> Items { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The picked one. `null` when nothing is picked yet.")]
+    public T Value { get; set; } = default!;
+
+    [Parameter]
+    [Says("1 or 2. Always 1 where there’s no room for two.")]
+    public int PerLine { get; set; } = 1;
+
+    [Parameter]
+    [Says("What opens inside the picked card, under its sentence. It gets the picked value.")]
+    public RenderFragment<T>? Detail { get; set; }
+
+    [Parameter]
+    [Says("After a pick.")]
+    public EventCallback<T> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string? Picked => _all.Where(each => IsOn(each.Choice)).Select(each => each.Key).FirstOrDefault();
+
+    protected override void OnParametersSet() => _all = Keyed.By(Items);
+
+    private bool IsOn(Choice<T> choice) => EqualityComparer<T>.Default.Equals(choice.Value, _pick.Or(Value));
+
+    private Task PickAsync(string key) => _all.Where(each => each.Key == key).Select(each => _pick.TellAsync(each.Choice.Value, ValueChanged)).FirstOrDefault() ?? Task.CompletedTask;
+
+    private RenderFragment Cards => @<div class="piu-cards" data-per-line="@(PerLine > 1 ? PerLine : null)">
+        <InputRadioGroup TValue="string" Name="@_id" Value="@Picked" ValueChanged="PickAsync" ValueExpression="() => Label">
+            @foreach (var ((choice, key), at) in _all.Select((each, at) => (each, at)))
+            {
+                var detail = Detail?.Invoke(choice.Value);
+                if (InContent.IsEmpty(detail))
+                {
+                    <label @key="key" class="piu-card-choice" @onpicked="Hear">@Inside(choice, key, $"{_id}-{at}")</label>
+                }
+                else
+                {
+                    <div @key="key" class="card"><label class="piu-card-choice" @onpicked="Hear">@Inside(choice, key, $"{_id}-{at}")</label><div class="more"><div class="in">@detail</div></div></div>
+                }
+            }
+        </InputRadioGroup>
+    </div>;
+
+    private RenderFragment Inside(Choice<T> choice, string key, string id)
+    {
+        var (isOff, why) = (Disabled || choice.Disabled, choice.Disabled ? choice.Why : null);
+        var says = string.Join(' ', new[] { choice.Note == null ? null : $"{id}-n", why == null ? null : $"{id}-w" }.OfType<string>());
+        return @<text><InputRadio TValue="string" Value="key" disabled="@isOff" aria-labelledby="@($"{id}-t")" aria-describedby="@(says.Length == 0 ? null : says)" data-on="@IsOn(choice).When()" /><b id="@($"{id}-t")">@choice.Words</b><span></span>@if (choice.Note != null) {<p id="@($"{id}-n")">@choice.Note</p>}@if (why != null) {<p class="why" id="@($"{id}-w")">@why</p>}@if (choice.Picture != null) {<span class="picture">@choice.Picture</span>}</text>;
+    }
+}

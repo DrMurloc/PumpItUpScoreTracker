@@ -1,0 +1,121 @@
+@namespace ScoreTracker.Components
+@using Microsoft.AspNetCore.Components.Forms
+@typeparam T
+@inherits ChoiceBase
+@attribute [Says("Also takes the seven words every field has: `Label`, `Note`, `Help`, `Error`, `Optional`, `Disabled` and `Why`. They’re on the Field page.")]
+@attribute [AnswersKey("Tab", "To the next chip.")]
+@attribute [AnswersKey("Space", "Picks it, or lets it go.")]
+@inject IStringLocalizer L
+
+@Field.Around(this, _id, More.With(("data-picks", Heard), ("data-one-stays", OneStays ? "" : null)), L, Set, role: "group", look: "piu-choices", drawsLabel: OwnName != null, besideLabel: Buttons, atTheEnd: OneStays ? Stays : null)
+
+@code {
+    private readonly string _id = $"set-{Guid.NewGuid():N}"[..12];
+    private readonly Pick<IReadOnlySet<T>> _pick = new();
+
+    private IReadOnlyList<(Choice<T> Choice, string Key)> _all = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The answers. Each has a value and words, and can have a count, a picture, a dot’s color, a group it’s in, or be off. A count of 0 steps back, and can still be pressed.")]
+    public IReadOnlyList<Choice<T>> Items { get; set; } = [];
+
+    [Parameter]
+    [Says("The picked ones.")]
+    public IReadOnlySet<T> Values { get; set; } = new HashSet<T>();
+
+    [Parameter]
+    [Says("All and None on the name’s line. For eight answers or more.")]
+    public bool AllAndNone { get; set; }
+
+    [Parameter]
+    [Says("One button in their place, such as “All 23”: it ticks every one, and pressed again it unticks them. For a list you take whole or in part, such as the columns of an export.")]
+    public string? All { get; set; }
+
+    [Parameter]
+    [Says("The last picked one can’t be let go. Without it, none picked is an answer too.")]
+    public bool OneStays { get; set; }
+
+    [Parameter]
+    [Says("The address a press on each one leads to, so they’re links, and they work on a page without a live connection. In place of `ValuesChanged`.")]
+    public Func<T, string>? ItemHref { get; set; }
+
+    [Parameter]
+    [Says("One line that a thumb pulls sideways. It wraps as usual where there’s room.")]
+    public bool Rail { get; set; }
+
+    [Parameter]
+    [Says("After a pick, with the new set.")]
+    public EventCallback<IReadOnlySet<T>> ValuesChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private IReadOnlySet<T> Picked => _pick.Or(Values);
+
+    private T[] CanBePicked => Items.Where(choice => !choice.Disabled).Select(choice => choice.Value).ToArray();
+
+    protected override void OnParametersSet() => _all = Keyed.By(Items);
+
+    private Task TurnAsync(T value, bool on)
+    {
+        var picked = Picked.ToHashSet();
+        if (on) picked.Add(value);
+        else picked.Remove(value);
+        return OneStays && picked.Count == 0 ? Task.CompletedTask : _pick.TellAsync(picked, ValuesChanged);
+    }
+
+    private Task TurnAllAsync(bool on)
+    {
+        var picked = Picked.ToHashSet();
+        if (on) picked.UnionWith(CanBePicked);
+        else picked.ExceptWith(CanBePicked);
+        return _pick.TellAsync(picked, ValuesChanged);
+    }
+
+    private RenderFragment? Buttons
+    {
+        get
+        {
+            if (ItemHref != null || (All == null && !AllAndNone)) return null;
+            var (hasAll, hasSome) = (CanBePicked.All(Picked.Contains), CanBePicked.Any(Picked.Contains));
+            return All != null
+                ? @<span class="all"><button type="button" data-turns="@(hasAll ? "off" : "on")" aria-pressed="@(hasAll ? "true" : "false")" disabled="@Disabled" @onclick="() => TurnAllAsync(!hasAll)">@All</button></span>
+                : @<span class="all"><button type="button" data-turns="on" aria-disabled="@(hasAll ? "true" : null)" disabled="@Disabled" @onclick="() => TurnAllAsync(true)">@L["All"]</button>@if (!OneStays) {<button type="button" data-turns="off" aria-disabled="@(hasSome ? null : "true")" disabled="@Disabled" @onclick="() => TurnAllAsync(false)">@L["None"]</button>}</span>;
+        }
+    }
+
+    private RenderFragment Set => @<div class="piu-chips" data-rail="@Rail.When()">
+        @if (Items.Any(choice => choice.Group != null))
+        {
+            @foreach (var (group, at) in _all.GroupBy(each => each.Choice.Group ?? "").Select((group, at) => (group, at)))
+            {
+                <div class="of" role="group" aria-labelledby="@($"{_id}-{at}")" @key="group.Key"><b id="@($"{_id}-{at}")">@group.Key</b><div>@Chips(group)</div></div>
+            }
+        }
+        else
+        {
+            @Chips(_all)
+        }
+    </div>;
+
+    private RenderFragment Chips(IEnumerable<(Choice<T> Choice, string Key)> chips) => @<text>
+        @foreach (var (choice, key) in chips)
+        {
+            var (on, isOff, isEmpty) = (Picked.Contains(choice.Value), Disabled || choice.Disabled, choice.Count == 0);
+            if (ItemHref != null)
+            {
+                var stays = !isOff && on && OneStays && Picked.Count == 1;
+                <a @key="key" class="piu-chip" data-tick data-zero="@isEmpty.When()" data-stays="@stays.When()" href="@(isOff || stays ? null : ItemHref(choice.Value))" role="@(isOff || stays ? "link" : null)" aria-disabled="@(isOff || stays ? "true" : null)" aria-current="@(on ? "true" : null)">@Inside(choice)</a>
+            }
+            else
+            {
+                <label @key="key" class="piu-chip" data-tick data-zero="@isEmpty.When()" @onpicked="Hear"><InputCheckbox Value="on" ValueChanged="now => TurnAsync(choice.Value, now)" ValueExpression="() => Optional" name="@(null)" disabled="@isOff" data-on="@on.When()" />@Inside(choice)</label>
+            }
+        }
+    </text>;
+
+    private static RenderFragment Inside(Choice<T> choice) => @<text>@if (choice.Icon is { } icon) {@IconArt.Draw(icon)}@if (choice.Dot != SkillKind.None) {<span class="dot" style="@($"--dot:{SkillTag.InkOf(choice.Dot)}")"></span>}@if (choice.Picture != null) {<span class="piu-hide">@choice.Words</span><span class="pic" aria-hidden="true">@choice.Picture</span>} else {@choice.Words}@if (choice.Count is { } count) {<small>@count.ToString("N0")</small>}</text>;
+
+    private RenderFragment Stays => @<p class="stays" role="status"><span>@L["One of them stays on."]</span></p>;
+}

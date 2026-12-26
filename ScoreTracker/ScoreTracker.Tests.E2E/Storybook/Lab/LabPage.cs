@@ -43,6 +43,10 @@ public sealed class LabPage : ComponentBase
             "Times" => Draw.Part<Times>(),
             "Answers" => Draw.Part<Answers>(),
             "LiveAnswers" => Draw.Live<Answers>(),
+            "Links" => Draw.Part<Links>(),
+            "LiveLinks" => Draw.Live<Links>(),
+            "Choices" => Draw.Part<Choices>(),
+            "LiveChoices" => Draw.Live<Choices>(),
             _ => Draw.Part<Rows>()
         }));
         builder.AddContent(2, What.EndsWith(nameof(Answers), StringComparison.Ordinal) ? Draw.Part<ReconnectCard>() : Draw.Html("""<div id="components-reconnect-modal"></div>"""));

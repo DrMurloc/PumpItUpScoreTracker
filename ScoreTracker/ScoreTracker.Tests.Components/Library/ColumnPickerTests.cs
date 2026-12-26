@@ -9,6 +9,11 @@ public sealed class ColumnPickerTests : ComponentTestBase
 {
     private static readonly Column<ChartItem>[] Six = new[] { "Pass difficulty", "Popularity", "BPM", "Notes per second", "Notes", "Length" }.Select(title => new Column<ChartItem>(title, _ => title)).ToArray();
 
+    public ColumnPickerTests()
+    {
+        this.RenderInteractive();
+    }
+
     [Fact]
     public async Task EachTickIsHeardAtOnceWithAllThatAreTicked()
     {

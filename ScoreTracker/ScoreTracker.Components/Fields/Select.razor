@@ -1,0 +1,145 @@
+@namespace ScoreTracker.Components
+@using Microsoft.AspNetCore.Components.Forms
+@typeparam T
+@inherits ChoiceBase
+@attribute [Says("Also takes Label, Note, Help, Error, Optional, Disabled and Why, explained on the Field page.")]
+@attribute [AnswersKey("Space", "Opens it.")]
+@attribute [AnswersKey("Up, Down", "Go through the rows.")]
+@attribute [AnswersKey("A letter", "Goes to the next row that starts with it.")]
+@attribute [AnswersKey("Enter", "Picks.")]
+@attribute [AnswersKey("Esc", "Closes it, and nothing changes.")]
+@inject IStringLocalizer L
+
+@Field.Around(this, _id, More.With(("data-picks", Heard), ("data-drawings", Drawings), ("data-inline", Inline ? "" : null), ("style", Beside == null ? null : $"--longest:{Longest}"), ("onpicked", Hearing)), L, Box, drawsLabel: OwnName != null)
+
+@code {
+    private const int AsWideAsAPicture = 4;
+
+    private readonly string _id = Field.NewId();
+    private readonly Pick<T> _pick = new();
+
+    private IReadOnlyList<(Choice<T> Choice, string Key)> _all = [];
+    private bool _isGone;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The rows. Each has a value and words, and can have a note, a picture, a count and a group, or be off and say why. One picture or note among them makes it the site’s own list.")]
+    public IReadOnlyList<Choice<T>> Items { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The picked one. When it’s no longer in Items it’s still shown, with “No longer available” under the box.")]
+    public T Value { get; set; } = default!;
+
+    [Parameter]
+    [Says("Adds a first row for no choice, in these words: “Any”, “Follow current mix”.")]
+    public string? NoneWords { get; set; }
+
+    [Parameter]
+    [Says("Shut, it shows the picked one’s picture and not its words, as the plate on a score. The words are still what’s read out.")]
+    public bool ShowsPicture { get; set; }
+
+    [Parameter]
+    [Says("No box, and the label in front: “Board: All”. For a list bar.")]
+    public bool Inline { get; set; }
+
+    [Parameter]
+    [Says("`First` while its rows are on the way: the box is there at once and off, with `NoneWords` in it.")]
+    public Load Load { get; set; }
+
+    [Parameter]
+    [Says("A new pick. `@bind-Value` uses it.")]
+    public EventCallback<T> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool Waits => Load == Load.First;
+
+    private bool IsOff => Disabled || Waits;
+
+    private bool IsRich => Items.Any(choice => choice.Picture != null || LineOf(choice) != null);
+
+    private int Longest => (int)Math.Ceiling(Items.Select(choice => Letters.In(choice.Words) + (choice.Picture == null ? 0 : AsWideAsAPicture)).Append(Letters.In(NoneWords)).Max());
+
+    private string Picked => _all.Where(each => EqualityComparer<T>.Default.Equals(each.Choice.Value, _pick.Or(Value))).Select(each => each.Key).FirstOrDefault() ?? "";
+
+    private string? Described => string.Join(' ', new[] { _isGone ? $"{_id}-g" : null, SaidBy(_id) }.OfType<string>()) is { Length: > 0 } ids ? ids : null;
+
+    protected override void OnParametersSet()
+    {
+        _isGone = !Waits && Value is not null && !Items.Any(choice => EqualityComparer<T>.Default.Equals(choice.Value, Value));
+        _all = Keyed.By(_isGone ? [new Choice<T>(Value, $"{Value}"), .. Items] : Items);
+    }
+
+    private Task PickAsync(string? key) => _pick.TellAsync(_all.Where(each => each.Key == key).Select(each => each.Choice.Value).FirstOrDefault()!, ValueChanged);
+
+    private RenderFragment Box => @<text>
+        <span class="piu-box" data-select data-size="@(Inline ? "small" : null)" data-disabled="@Disabled.When()">
+            @if (ShowsPicture)
+            {
+                <span class="pics" aria-hidden="true">@foreach (var (choice, key) in _all.Where(each => each.Choice.Picture != null)) {<span @key="key" data-of="@key" hidden="@(key != Picked)">@choice.Picture</span>}</span>
+            }
+            <InputSelect TValue="string" id="@_id" class="piu-select" name="@(null)" Value="@Picked" ValueChanged="PickAsync" ValueExpression="() => Label" disabled="@IsOff" data-rich="@IsRich.When()"
+                         aria-labelledby="@NamedBy" aria-invalid="@(Error == null ? null : "true")" aria-describedby="@Described" aria-busy="@(Waits ? "true" : null)">
+                <button type="button"><selectedcontent></selectedcontent></button>
+                <div class="head" aria-hidden="true">@Label</div>
+                @if (Waits)
+                {
+                    <option value="" data-on><span class="words">@(NoneWords ?? L["Loading"])</span></option>
+                }
+                else
+                {
+                    @if (NoneWords != null)
+                    {
+                        <option value="" class="none" data-on="@((Picked.Length == 0).When())"><span class="words"><span>@NoneWords</span></span></option>
+                    }
+                    @foreach (var (group, rows) in Groups)
+                    {
+                        @if (group == null)
+                        {
+                            @rows
+                        }
+                        else
+                        {
+                            <optgroup label="@group"><legend>@group</legend>@rows</optgroup>
+                        }
+                    }
+                }
+            </InputSelect>
+            @if (Waits) {@WaitingMark.InAList} else {<span class="chev">@IconArt.Draw(IconName.Expand)</span>}
+        </span>
+        @if (_isGone)
+        {
+            <p class="gone" id="@($"{_id}-g")">@IconArt.Draw(IconName.Careful)<span>@L["No longer available"]</span></p>
+        }
+    </text>;
+
+    private IEnumerable<(string? Group, RenderFragment Rows)> Groups
+    {
+        get
+        {
+            for (var at = 0; at < _all.Count;)
+            {
+                var group = _all[at].Choice.Group;
+                var same = _all.Skip(at).TakeWhile(each => each.Choice.Group == group).ToArray();
+                at += same.Length;
+                yield return (group, RowsOf(same));
+            }
+        }
+    }
+
+    private RenderFragment RowsOf(IReadOnlyList<(Choice<T> Choice, string Key)> rows) => @<text>
+        @foreach (var (choice, key) in rows)
+        {
+            var isGone = _isGone && key == _all[0].Key;
+            <option @key="@($"{key}|{LineOf(choice)}")" value="@key" class="@(isGone ? "gone" : null)" disabled="@(isGone || choice.Disabled)" data-on="@((key == Picked).When())" data-words="@(choice.Picture == null ? null : InWords(choice))">@Row(choice)</option>
+        }
+    </text>;
+
+    private static RenderFragment Row(Choice<T> choice) => @<text>@if (choice.Picture != null) {<span class="pic" aria-hidden="true">@choice.Picture</span>}<span class="words"><span>@choice.Words</span>@if (LineOf(choice) is { } line) {<i class="sep">, </i><small>@line</small>}</span>@if (choice.Count is { } count) {<i class="sep"> (</i><span class="n">@count.ToString("N0")</span><i class="sep">)</i>}</text>;
+
+    private static string? LineOf(Choice<T> choice) => choice.Disabled && choice.Why != null ? choice.Why : choice.Note;
+
+    private static string InWords(Choice<T> choice) => $"{choice.Words}{(LineOf(choice) is { } line ? $", {line}" : "")}{(choice.Count is { } count ? $" ({count:N0})" : "")}";
+}

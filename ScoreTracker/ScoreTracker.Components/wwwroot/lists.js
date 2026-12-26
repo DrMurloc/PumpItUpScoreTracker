@@ -12,7 +12,14 @@
     ANSWERS.forEach(type => document.addEventListener(type, letGo, { capture: true, passive: true })); look();
   };
   const isPlain = e => e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
-  Object.assign(PIU, { carry, carried, goTo, isPlain });
+  const A_FRAME = 300, NO_FRAMES = 60; let followed = null, isLeaving = false;
+  const follow = link => {
+    let isOver = false; const go = () => { if (isOver) return; isOver = true; followed = link; link.click(); followed = null; isLeaving = true; };
+    requestAnimationFrame(() => setTimeout(go)); setTimeout(go, isLeaving ? NO_FRAMES : A_FRAME);
+  };
+  const isFollowed = link => link === followed, isOnItsWay = () => isLeaving;
+  addEventListener('pageshow', () => { isLeaving = false; });
+  Object.assign(PIU, { carry, carried, goTo, isPlain, follow, isFollowed, isOnItsWay });
 
   const listOf = pager => {
     for (let around = pager; around && around !== document.body; around = around.parentElement) for (let el = around.previousElementSibling; el; el = el.previousElementSibling) { const list = el.matches(LISTS) ? el : el.querySelector(LISTS); if (list) return list; }

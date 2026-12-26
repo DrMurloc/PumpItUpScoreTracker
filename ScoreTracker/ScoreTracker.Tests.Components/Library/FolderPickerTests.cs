@@ -50,6 +50,20 @@ public sealed class FolderPickerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIB-017")]
+    public void WithAddressesTheStepsAndEveryLevelAreLinksAndWhatIsEmptyLeadsNowhere()
+    {
+        var picker = RenderComponent<FolderPicker>(p => p.Add(f => f.Mix, MixEnum.Phoenix2).Add(f => f.Value, new Folder(ChartType.Single, 22)).Add(f => f.AllowAll, true)
+            .Add(f => f.IsOff, folder => folder is { Type: ChartType.Single, Level: 23 }).Add(f => f.FolderHref, folder => folder.Level == null ? "/TierLists" : $"/TierLists/{folder}"));
+
+        Assert.Equal(["/TierLists/S21", "/TierLists/S24"], picker.FindAll("a.step").Select(step => step.GetAttribute("href")));
+        Assert.Equal([null, "/TierLists/S24"], picker.FindAll("[data-type=s] > a.lv").Skip(22).Take(2).Select(level => level.GetAttribute("href")));
+        Assert.Equal(("link", "true"), (picker.Find("[data-folder=s23]").GetAttribute("role"), picker.Find("[data-folder=s23]").GetAttribute("aria-disabled")));
+        Assert.Equal(("/TierLists", "s22"), (picker.Find("a.every").GetAttribute("href"), picker.Find("a[aria-current]").GetAttribute("data-folder")));
+        Assert.Empty(picker.FindAll("button.step, button.lv"));
+    }
+
+    [Fact]
     public void ThePanelStopsOnceForTheTabKeyAtYourFolder()
     {
         var picker = Picker(S21);

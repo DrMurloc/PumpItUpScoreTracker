@@ -1,0 +1,113 @@
+@namespace ScoreTracker.Components
+@attribute [Says("With addresses it’s a `<nav>` of real links and works with no script. With keys it’s a `tablist` with its panels.")]
+@attribute [AnswersKey("Tab", "Links: to the next one. Parts: into the row, then into the open part.")]
+@attribute [AnswersKey("Left, Right", "Parts only: opens the one beside it, and goes round at the ends.")]
+@attribute [AnswersKey("Home, End", "Parts only: the first, the last.")]
+@inject NavigationManager Site
+
+@if (End == null)
+{
+    @Row(More)
+}
+else
+{
+    <div @attributes="More" class="piu-tabline">@Row(null)<span class="end">@End</span></div>
+}
+@if (ChildContent != null)
+{
+    @foreach (var tab in Shown.Where(tab => _drawn.Contains(tab.AddressOrKey)))
+    {
+        <div @key="tab.AddressOrKey" id="@PanelOf(tab)" role="tabpanel" aria-labelledby="@($"{PanelOf(tab)}-tab")" hidden="@(!IsOpen(tab))">@ChildContent(tab.AddressOrKey)</div>
+    }
+}
+
+@code {
+    private readonly string _id = $"tabs-{Guid.NewGuid():N}"[..13];
+    private readonly Pick<string> _pick = new();
+    private readonly HashSet<string> _drawn = [];
+
+    private string _own = "";
+    private int _picks;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Names the row for a screen reader.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The names, in order. See below.")]
+    public IReadOnlyList<TabItem> Items { get; set; } = [];
+
+    [Parameter]
+    [Says("The part that’s open. With addresses the page you’re on is the open one.")]
+    public string? Value { get; set; }
+
+    [Parameter]
+    [Says("Parts only: what each one shows, given its key. Drawn when it’s first opened, and kept.")]
+    public RenderFragment<string>? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("One button or one switch, for all of them.")]
+    public RenderFragment? End { get; set; }
+
+    [Parameter]
+    [Says("Another part was opened.")]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string Open => _pick.Or(Value ?? (ChildContent == null ? Here : _own));
+
+    private string Here => Items.Where(IsThisPage).MaxBy(tab => tab.AddressOrKey.Length)?.AddressOrKey ?? "";
+
+    private bool StaysPlain => !RendererInfo.IsInteractive && AssignedRenderMode == null;
+
+    private IEnumerable<TabItem> Shown => Items.Where(tab => !tab.Hidden || IsOpen(tab));
+
+    protected override void OnParametersSet()
+    {
+        if (ChildContent == null) return;
+        if (Items.All(tab => tab.AddressOrKey != _own)) _own = Items.Count > 0 ? Items[0].AddressOrKey : "";
+        _drawn.IntersectWith(Items.Select(tab => tab.AddressOrKey));
+        if (StaysPlain) _drawn.UnionWith(Items.Select(tab => tab.AddressOrKey));
+        else _drawn.Add(Open);
+    }
+
+    private bool IsOpen(TabItem tab) => tab.AddressOrKey == Open;
+
+    private bool IsThisPage(TabItem tab)
+    {
+        var (page, to) = (Site.ToAbsoluteUri(Site.Uri), Site.ToAbsoluteUri(tab.AddressOrKey));
+        return page.AbsolutePath.Equals(to.AbsolutePath, StringComparison.OrdinalIgnoreCase) && QueryOf(to).IsSubsetOf(QueryOf(page));
+    }
+
+    private static HashSet<string> QueryOf(Uri address) => address.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries).Select(Uri.UnescapeDataString).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    private string PanelOf(TabItem tab) => $"{_id}-{tab.AddressOrKey.Replace(' ', '-')}";
+
+    private Task OpenAsync(TabItem tab)
+    {
+        _picks++;
+        _own = tab.AddressOrKey;
+        _drawn.Add(_own);
+        return _pick.TellAsync(_own, ValueChanged);
+    }
+
+    private RenderFragment Row(IReadOnlyDictionary<string, object>? more) => ChildContent == null
+        ? @<nav @attributes="more" class="piu-tabs" aria-label="@Label">
+            @foreach (var tab in Shown)
+            {
+                <a @key="tab.Words" href="@tab.AddressOrKey" aria-current="@(IsOpen(tab) ? "page" : null)">@Inside(tab)</a>
+            }
+        </nav>
+        : @<div @attributes="more" class="piu-tabs" role="tablist" aria-label="@Label" data-picks="@(RendererInfo.IsInteractive ? _picks : null)" data-open="@($"{_id}-{Open.Replace(' ', '-')}")">
+            @foreach (var tab in Shown)
+            {
+                <button @key="tab.Words" type="button" role="tab" id="@($"{PanelOf(tab)}-tab")" aria-selected="@(IsOpen(tab) ? "true" : "false")" aria-controls="@PanelOf(tab)" tabindex="@(IsOpen(tab) ? null : -1)" @onclick="() => OpenAsync(tab)">@Inside(tab)</button>
+            }
+        </div>;
+
+    private static RenderFragment Inside(TabItem tab) => @<text>@tab.Words@if (tab.Counting) {<span class="piu-count piu-skel"></span>} else if (tab.Count > 0) {<span class="piu-count">@tab.Count.Value.ToString("N0")</span>}</text>;
+}

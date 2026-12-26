@@ -1,0 +1,102 @@
+@namespace ScoreTracker.Components
+@using Microsoft.AspNetCore.Components.Forms
+@typeparam T
+@inherits ChoiceBase
+@attribute [Says("A set of radio buttons, so a screen reader says “2 of 3” by itself. The pick moves before the server answers. With one item left it draws the word alone. Also takes the seven words every field has: `Label`, `Note`, `Help`, `Error`, `Optional`, `Disabled` and `Why`. They’re on the Field page.")]
+@attribute [AnswersKey("Left / Right", "Moves the pick.")]
+@attribute [AnswersKey("Tab", "Leaves the whole group.")]
+@attribute [ReadsVariable("--on", "", "The tint of the one that’s on")]
+@attribute [ReadsVariable("--on-line", "", "The line around it")]
+@inject IStringLocalizer L
+
+@if (Items.Count == 1)
+{
+    <span @attributes="More" class="piu-h3">@if (OwnName != null) {<span class="piu-hide">@($"{OwnName}: ")</span>}@Items[0].Words</span>
+}
+else if (IsFramed)
+{
+    @Field.Around(this, _id, More, L, Row(null), role: Role, drawsLabel: OwnName != null, atTheEnd: Reasons)
+}
+else if (Why != null || Items.Any(choice => choice.Why != null))
+{
+    <span class="piu-why">@Row(More)@Reasons</span>
+}
+else
+{
+    @Row(More)@Reasons
+}
+
+@code {
+    private readonly string _id = $"seg-{Guid.NewGuid():N}"[..12];
+    private readonly Pick<T> _pick = new();
+
+    private IReadOnlyList<(Choice<T> Choice, string Key)> _all = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Two to five. Each has its words, and can have a `Count` behind them, a `Figure` over them, an `Icon`, or `Disabled` with a `Why`.")]
+    public IReadOnlyList<Choice<T>> Items { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The one that’s on. Never none.")]
+    public T Value { get; set; } = default!;
+
+    [Parameter]
+    [Says("As wide as what it’s in. For forms, and for a toolbar on a phone.")]
+    public bool Block { get; set; }
+
+    [Parameter]
+    [Says("The address of each answer, so they’re links, and they work on a page without a live connection. In place of `ValueChanged`.")]
+    public Func<T, string>? ItemHref { get; set; }
+
+    [Parameter]
+    [Says("`Small` 32, `Medium` 40.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("A new pick.")]
+    public EventCallback<T> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool IsFramed => Note != null || Help != null || Optional;
+
+    private string Role => ItemHref == null ? "radiogroup" : "group";
+
+    private string? Picked => _all.Where(each => IsOn(each.Choice)).Select(each => each.Key).FirstOrDefault();
+
+    private string[] Whys => Disabled ? Why == null || IsFramed ? [] : [Why] : Items.Where(choice => choice.Disabled).Select(choice => choice.Why).OfType<string>().Distinct().ToArray();
+
+    protected override void OnParametersSet() => _all = Keyed.By(Items);
+
+    private bool IsOn(Choice<T> choice) => EqualityComparer<T>.Default.Equals(choice.Value, _pick.Or(Value));
+
+    private Task PickAsync(string key) => _all.Where(each => each.Key == key).Select(each => _pick.TellAsync(each.Choice.Value, ValueChanged)).FirstOrDefault() ?? Task.CompletedTask;
+
+    private RenderFragment Row(IReadOnlyDictionary<string, object>? more) => @<div @attributes="more" class="piu-seg" role="@(IsFramed ? null : Role)" aria-label="@(IsFramed ? null : OwnName)" aria-labelledby="@(IsFramed ? null : NamedBy)" aria-describedby="@(IsFramed || Error == null ? null : $"{_id}-e")"
+                                           data-size="@Size.Word()" data-block="@Block.When()" data-figures="@Items.Any(choice => choice.Figure != null).When()" data-picks="@Heard" data-drawings="@Drawings" @onpicked="Hear">
+        @if (ItemHref != null)
+        {
+            @foreach (var (choice, key) in _all)
+            {
+                var isOff = Disabled || choice.Disabled;
+                <a @key="key" href="@(isOff ? null : ItemHref(choice.Value))" role="@(isOff ? "link" : null)" aria-disabled="@(isOff ? "true" : null)" aria-current="@(IsOn(choice) ? "page" : null)">@Inside(choice)</a>
+            }
+        }
+        else
+        {
+            <InputRadioGroup TValue="string" Name="@_id" Value="@Picked" ValueChanged="PickAsync" ValueExpression="() => Label">
+                @foreach (var (choice, key) in _all)
+                {
+                    <label @key="key" data-tip="@(choice.ShowsOnlyItsIcon ? choice.Words : null)"><InputRadio TValue="string" Value="key" disabled="@(Disabled || choice.Disabled)" aria-label="@(choice.ShowsOnlyItsIcon ? choice.Words : null)" data-on="@IsOn(choice).When()" />@Inside(choice)</label>
+                }
+            </InputRadioGroup>
+        }
+    </div>;
+
+    private static RenderFragment Inside(Choice<T> choice) => @<text>@if (choice.Icon is { } icon) {@IconArt.Draw(icon)}@if (!choice.ShowsOnlyItsIcon) {<span>@choice.Words</span>}@if (choice.Figure != null) {<small>@Figure.WithQuietCents(choice.Figure)</small>} else if (choice.Count is { } count) {<small>@count.ToString("N0")</small>}</text>;
+
+    private RenderFragment Reasons => @<text>@if (!IsFramed && Error != null) {<small class="piu-text" data-size="note" data-tone="danger" id="@($"{_id}-e")" role="alert">@IconArt.Draw(IconName.Wrong)@(" ")@Error</small>}@foreach (var why in Whys) {<small>@why</small>}</text>;
+}

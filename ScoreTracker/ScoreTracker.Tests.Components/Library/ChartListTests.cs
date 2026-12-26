@@ -193,6 +193,18 @@ public sealed class ChartListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIB-017")]
+    public void WithAddressesAHeadIsALinkToItsOrderAndTheOneItIsSortedByLeadsToTheOtherWayRound()
+    {
+        var list = RenderComponent<ChartList>(p => p.Add(l => l.Items, [Top, Passed]).Add(l => l.Density, UiDensity.Table).Add(l => l.Columns, Length).Add(l => l.Sort, new SortBy("Length", true))
+            .Add(l => l.SortHref, sort => $"?sort={sort.Name}{(sort.Down ? "-down" : "")}"));
+
+        Assert.Equal(["?sort=Chart", "?sort=Length", "?sort=Score-down", "?sort=PUMBILITY-down"], list.FindAll(".heads a").Select(head => head.GetAttribute("href")));
+        Assert.Equal("Length, highest first", list.Find(".heads a[aria-current=true]").TextContent);
+        Assert.Empty(list.FindAll(".heads button"));
+    }
+
+    [Fact]
     public void AColumnThatIsNotTickedIsLeftOutUnlessTheListIsSortedByIt()
     {
         Column<ChartItem>[] columns = [Length[0], new("Artist", item => item.Chart.Song.Artist), new("BPM", _ => "170") { Number = true, SortKey = _ => 170 }];

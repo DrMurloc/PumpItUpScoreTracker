@@ -2,7 +2,8 @@
   const root = document.documentElement, CARD = '#components-reconnect-modal.piu-reconnect', ACTS = ':is(button, select, input:is([type=checkbox], [type=radio], [type=range])):is([class*="piu-"], [class*="piu-"] *)';
   const HERE = '[command], [popovertarget], [data-copy], [data-share], [data-local], [data-local] *, [role=tab], [aria-busy=true], :disabled', LEAVES = 'a[href]:not([href^="#"], [target=_blank])', TYPED = 'textarea, input:is(:not([type]), [type=text], [type=url], [type=number])';
   const A_MOMENT = 500, card = () => document.querySelector(CARD), all = (what, within = document) => [...within.querySelectorAll(what)];
-  const isHere = el => el.matches(HERE) && (!el.matches('[popovertarget]') || document.getElementById(el.getAttribute('popovertarget')) !== null);
+  const isThere = (el, name) => !el.hasAttribute(name) || document.getElementById(el.getAttribute(name)) !== null;
+  const isHere = el => el.matches(HERE) && isThere(el, 'popovertarget') && (!el.matches('[role=tab]') || isThere(el, 'aria-controls'));
 
   const quiet = el => {
     if (el.dataset.waits !== undefined || isHere(el)) return;
