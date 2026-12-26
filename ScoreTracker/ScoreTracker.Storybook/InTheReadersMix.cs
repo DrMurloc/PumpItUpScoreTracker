@@ -7,7 +7,7 @@ namespace ScoreTracker.Storybook;
 public abstract class InTheReadersMix : ComponentBase
 {
     private static readonly string[] ExplainedWithAPicture = [nameof(HelpText.Pumbility), nameof(HelpText.CompetitiveLevel), nameof(HelpText.ProjectedScore), nameof(HelpText.Plates)];
-    private static readonly string[] HandsItOn = ["Mix=\"Mix\"", ", Mix)", "Mine(", "WithoutItsBorder(", .. ExplainedWithAPicture.Select(name => $"=\"HelpText.{name}\"")];
+    private static readonly string[] HandsItOn = ["Mix=\"Mix\"", ", Mix)", "Mine(", "WithoutItsBorder(", "<MixPicker ", .. ExplainedWithAPicture.Select(name => $"=\"HelpText.{name}\"")];
 
     [CascadingParameter]
     protected MixEnum Mix { get; set; } = MixEnum.Phoenix2;

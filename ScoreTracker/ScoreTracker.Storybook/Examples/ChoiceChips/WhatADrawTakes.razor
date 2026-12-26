@@ -1,0 +1,24 @@
+<ChoiceChips Label="Channels" Note="@Says" Items="_channels" @bind-Values="_from" />
+<ChoiceChips Label="Song types" OneStays="true" Items="_songTypes" @bind-Values="_types" />
+
+@code {
+    private static readonly Choice<string>[] _channels = Named("Original", "K-Pop", "World Music", "J-Music", "Xross");
+
+    private static readonly Choice<string>[] _songTypes = Named("Arcade", "Short cut", "Full song", "Remix");
+
+    private IReadOnlySet<string> _from = new HashSet<string> { "K-Pop", "World Music" };
+
+    private IReadOnlySet<string> _types = new HashSet<string> { "Arcade", "Remix" };
+
+    private string Says
+    {
+        get
+        {
+            var picked = _channels.Select(channel => channel.Value).Where(_from.Contains).ToArray();
+            return picked.Length == 0 ? "None picked draws from every channel." : picked.Length == _channels.Length ? "All of them is the same as none."
+                : $"Draws from {(picked.Length == 1 ? picked[0] : $"{string.Join(", ", picked[..^1])} and {picked[^1]}")}.";
+        }
+    }
+
+    private static Choice<string>[] Named(params string[] names) => names.Select(name => new Choice<string>(name, name)).ToArray();
+}

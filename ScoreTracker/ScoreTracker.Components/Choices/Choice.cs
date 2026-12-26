@@ -1,0 +1,36 @@
+using Microsoft.AspNetCore.Components;
+
+namespace ScoreTracker.Components;
+
+[Says("One answer. `Segmented`, `ChoiceChips`, `ChoiceCards` and `Select` take a list of them, and each draws what it has a place for.")]
+public sealed record Choice<T>([property: Says("What’s picked.")] T Value, [property: Says("Its words.")] string Words)
+{
+    [Says("What it means, in one sentence: under a card’s words, and a quiet second line in a list.")]
+    public string? Note { get; init; }
+
+    [Says("How many are behind it.")]
+    public int? Count { get; init; }
+
+    [Says("A number over its word: `17,737.55`. For a `Segmented`.")]
+    public string? Figure { get; init; }
+
+    [Says("In front of the words.")]
+    public IconName? Icon { get; init; }
+
+    [Says("A real picture of it. A chip shows it in place of the words, which are still read aloud.")]
+    public RenderFragment? Picture { get; init; }
+
+    [Says("A dot in the color of this kind of badge, in front of a chip’s words.")]
+    public SkillKind Dot { get; init; }
+
+    [Says("The name it stands under, with the others of it.")]
+    public string? Group { get; init; }
+
+    [Says("It can’t be picked. It stays where it is.")]
+    public bool Disabled { get; init; }
+
+    [Says("Why it can’t be picked. It’s printed.")]
+    public string? Why { get; init; }
+
+    internal bool ShowsOnlyItsIcon { get; init; }
+}

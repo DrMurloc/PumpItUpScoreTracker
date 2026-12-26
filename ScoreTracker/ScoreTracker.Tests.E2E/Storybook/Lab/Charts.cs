@@ -40,7 +40,7 @@ public sealed class Charts : ComponentBase, IDisposable
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         builder.AddContent(0, Draw.Box("div style=position:sticky;top:0;z-index:9;display:flex;height:3rem;overflow:hidden;background:var(--mix-bg)", Draw.All(
-            Draw.Box("b id=ticks", Draw.Words(_ticks)), Press("Comfortable", () => _density = UiDensity.Comfortable), Press("Compact", () => _density = UiDensity.Compact), Press("Table", () => _density = UiDensity.Table),
+            Draw.Box("b id=ticks", Draw.Words(_ticks)), Draw.Part<DensitySwitch>(("RememberAs", "Lab"), ("Value", _density), ("ValueChanged", EventCallback.Factory.Create<UiDensity>(this, look => _density = look))),
             Press("Gone", () => _isStrongGone = true),
             Draw.Part<ColumnPicker<ChartItem>>(("Columns", Columns), ("Shown", _shown), ("ShownChanged", EventCallback.Factory.Create<IReadOnlySet<string>>(this, shown => _shown = shown)), ("RememberAs", "lab-columns")))));
         var all = Forty.Select(Item).ToArray();

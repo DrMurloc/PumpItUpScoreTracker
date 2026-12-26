@@ -1,0 +1,21 @@
+@app.post("/hooks/piu")
+async def piu(request: Request):
+    if request.headers.get("X-PIU-Scores-Token") != PIU_TOKEN:
+        raise HTTPException(401)
+
+    body = await request.json()
+
+    # The verification call. Answer with your secret, nothing else.
+    if body.get("type") == "url_verification":
+        return PlainTextResponse(PIU_VERIFICATION_SECRET)
+
+    # X-PIU-Delivery-Id is stable across retries — dedupe on it.
+    delivery_id = request.headers["X-PIU-Delivery-Id"]
+    if delivery_id in seen:
+        return {"ok": True}
+    seen.add(delivery_id)
+
+    for score in body["scores"]:
+        upsert(score)
+
+    return {"ok": True}

@@ -1,0 +1,40 @@
+<div class="pg-phones" inert>
+    <figure>
+        <div class="pg-phone pg-scene"><div class="page">
+            <div class="piu-row"><b class="piu-text">7 charts, 18:11</b><span class="piu-tail" data-drawn><Popover Label="Rest between charts"><Opener><Button Icon="IconName.Timer">35 s</Button></Opener><ChildContent><RangeSlider Label="Rest between charts" Min="10" Max="180" Step="5" Value="@(new(To: 35))" Ticks="[10, 180]" Format="@(seconds => $"{seconds} s")" /></ChildContent></Popover></span></div>
+            <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+                @foreach (var (chart, number) in _set.Select((chart, at) => (chart, at + 1)))
+                {
+                    <ChartRow Number="@($"{number}")" Item="@(SampleScores.On(chart, Mix) with { Yours = [], Value = null })" />
+                }
+            </div></div>
+        </div></div>
+        <figcaption>Pressed at the right edge.</figcaption>
+    </figure>
+    <figure>
+        <div class="pg-phone pg-scene" data-pg-end><div class="page"><div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+            @foreach (var (chart, marks) in _plays)
+            {
+                <ChartRow Item="@(SampleScores.On(chart, Mix) with { Yours = [], Value = null })" Earned="@(marks.Length == 0 ? null : Drawn(marks, chart == Last))" />
+            }
+        </div></div></div></div>
+        <figcaption>Pressed at the bottom.</figcaption>
+    </figure>
+</div>
+
+@code {
+    private const string Last = "Paradoxx S26";
+
+    private static readonly string[] _set = ["Odin D23", "Paradoxx S26", "Point Break D23", "4NT S22", "Altale D23", "Achluoias S24", "Rush-More S22"];
+
+    private static readonly (string Chart, PlayMark[] Marks)[] _plays =
+    [
+        ("Odin D23", []), ("Altale D23", []), ("Gargoyle D20", []), ("Cycling! D20", [new(PlayMarkKind.Folder, "D20", "Every D20 passed")]),
+        ("1950 S25", [new(PlayMarkKind.First, "3rd in S25", "One of your first passes in this folder"), new(PlayMarkKind.Tries, "9 tries", "Attempts before this clear")]),
+        ("Point Break D23", [new(PlayMarkKind.Top50, "#18", "In your PUMBILITY top 50"), new(PlayMarkKind.Gain, "+4.9", "What this play added to your PUMBILITY")]),
+        ("Star Command D23", [new(PlayMarkKind.Top50, "#12", "In your PUMBILITY top 50"), new(PlayMarkKind.Gain, "+5.3", "What this play added to your PUMBILITY")]),
+        (Last, [new(PlayMarkKind.Top50, $"#{6}", "In your PUMBILITY top 50"), new(PlayMarkKind.Gain, "+7.6", "What this play added to your PUMBILITY"), new(PlayMarkKind.First, "1st in S26", "One of your first passes in this folder"), new(PlayMarkKind.Official, $"~#{412}", "Estimated place on the official board"), new(PlayMarkKind.Tries, "12 tries", "Attempts before this clear")])
+    ];
+
+    private static RenderFragment Drawn(PlayMark[] marks, bool isOpen) => @<span data-drawn="@(isOpen ? "" : null)"><PlayMarks Items="marks" /></span>;
+}

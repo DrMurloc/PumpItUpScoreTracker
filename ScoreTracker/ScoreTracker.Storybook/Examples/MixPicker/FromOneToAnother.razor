@@ -1,0 +1,12 @@
+<div class="pg-pair">
+    <MixPicker Label="From" Mixes="Mixes.All" @bind-Value="_from" />
+    <Icon Name="IconName.On" />
+    <MixPicker Label="To" Mixes="Mixes.All" @bind-Value="_to" />
+    <IconButton Icon="IconName.Swap" Label="Swap them" OnClick="() => (_from, _to) = (_to, _from)" />
+    <p>Every chart that moved, arrived or left between <b translate="no">@_from?.GetName()</b> and <b translate="no">@_to?.GetName()</b>.</p>
+</div>
+
+@code {
+    private MixEnum? _from = MixEnum.Phoenix;
+    private MixEnum? _to = MixEnum.Phoenix2;
+}

@@ -1,0 +1,38 @@
+using System.Net;
+using System.Net.Http.Json;
+
+var http = new HttpClient { BaseAddress = new("https://piuscores.arroweclip.se/") };
+http.DefaultRequestHeaders.Authorization = new("Bearer", "piu_scores_live_…ab12");
+
+// The players who shared with this tool, then each one's best scores by id.
+// A tool key has no "me" — that is a personal token's own scores.
+await foreach (var player in Rows<Player>("api/v2/players?limit=500"))
+    await foreach (var score in Rows<BestScore>(
+        $"api/v2/players/{player.UserId}/scores?mix=Phoenix2&limit=500"))
+        Console.WriteLine($"{player.Username}: {score.ChartId} {score.Score} {score.LetterGrade}");
+
+// Up to 500 rows a page. `next` is the full URL of the next page: follow it as it is
+// until it is null. 600 requests a minute per key: a 429 is waited out for its
+// Retry-After and asked again, and any other failure throws, so a sweep is never cut
+// short in silence.
+async IAsyncEnumerable<T> Rows<T>(string? url)
+{
+    while (url is not null)
+    {
+        using var response = await http.GetAsync(url);
+        if (response.StatusCode == HttpStatusCode.TooManyRequests)
+        {
+            await Task.Delay(response.Headers.RetryAfter?.Delta ?? TimeSpan.FromMinutes(1));
+            continue;
+        }
+        response.EnsureSuccessStatusCode();
+
+        var page = await response.Content.ReadFromJsonAsync<Page<T>>();
+        foreach (var row in page!.Data) yield return row;
+        url = page.Next;
+    }
+}
+
+record Page<T>(T[] Data, string? Next);
+record Player(Guid UserId, string Username);
+record BestScore(Guid ChartId, int? Score, string? LetterGrade, string? Plate, double? Pumbility);

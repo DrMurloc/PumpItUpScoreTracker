@@ -1,0 +1,17 @@
+<Panel><div class="piu-stack" data-gap="16">
+    <Segmented Block="true" Label="Pool" Items="_pools" @bind-Value="_pool" />
+    <div class="pg-pool"><div class="line"><b>@Now.Title</b><small>@Now.Left to @Now.Next</small></div><ProgressBar Label="@($"To {Now.Next}")" Value="Now.Share" Max="1" Words="@Now.Left" /></div>
+</div></Panel>
+
+@code {
+    private static readonly Dictionary<string, (string Title, string Left, string Next, double Share)> _titles = new()
+    {
+        ["All"] = ("DIAMOND LV.4", "62.45", "DIAMOND LV.5", .688), ["Singles"] = ("[S] EXPERT LV.1", "49.05", "[S] EXPERT LV.2", .755), ["Doubles"] = ("[D] ADVANCED LV.8", "11.33", "[D] ADVANCED LV.9", .962)
+    };
+
+    private static readonly Choice<string>[] _pools = [new("All", "All") { Figure = "17,737.55" }, new("Singles", "Singles") { Figure = "17,650.95" }, new("Doubles", "Doubles") { Figure = "17,388.67" }];
+
+    private string _pool = "All";
+
+    private (string Title, string Left, string Next, double Share) Now => _titles[_pool];
+}

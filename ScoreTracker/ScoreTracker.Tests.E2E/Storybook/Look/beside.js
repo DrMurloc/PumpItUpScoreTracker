@@ -13,15 +13,19 @@ Object.assign(window.look, (() => {
   };
 
   const beside = async styles => {
-    const kinds = new Map();
+    const first = document.head.firstChild, sheets = [];
+    document.head.insertAdjacentHTML('afterbegin', styles);
+    await Promise.all(all('head > link[data-beside]').map(link => link.sheet || new Promise(done => { link.onload = done; })));
+    for (let put = document.head.firstChild; put !== first; put = put.nextSibling) if (put.sheet) sheets.push(put.sheet);
+    const wear = isOn => sheets.forEach(sheet => { sheet.disabled = !isOn; }), kinds = new Map();
+    wear(false);
     for (const element of all('.page-body [class*="piu-"], .page-body [class*="piu-"] *')) {
       const kind = kindOf(element);
       if (!kinds.has(kind) && shown(element)) kinds.set(kind, element);
     }
     const parts = [...kinds.values()], worn = () => parts.map(element => { const style = getComputedStyle(element); return LOOKS.map(look => style.getPropertyValue(look)); });
-    const without = worn(), first = document.head.firstChild;
-    document.head.insertAdjacentHTML('afterbegin', styles);
-    await Promise.all(all('head > link[data-beside]').map(link => link.sheet || new Promise(done => { link.onload = done; })));
+    const without = worn();
+    wear(true);
     const found = worn().flatMap((looks, i) => {
       const other = LOOKS.map((look, k) => [look, without[i][k], looks[k]]).filter(([, was, now]) => now !== was);
       return other.length ? [`beside MudBlazor ${other.slice(0, 4).map(([look, was, now]) => `its ${look} is ${cut(now, 60)} and not ${cut(was, 60)}`).join(', ')}: ${name(parts[i])}`] : [];

@@ -1,1 +1,26 @@
-<Loading Skeleton="SkeletonShape.Card" Count="6" Label="Loading charts" />
+@inherits MyCharts
+<div class="pg-bar"><Segmented T="double" Label="How long the server takes" Items="_times" Value="_seconds" ValueChanged="LoadIn" /><IconButton Icon="IconName.Refresh" Kind="Kind.Secondary" Label="Load again" OnClick="() => LoadIn(_seconds)" /></div>
+<Loading Skeleton="SkeletonShape.Card" Count="6" Load="_load" Label="Loading charts">
+    <Long><PatienceCard Title="Working out your tier list" Note="This reads a few hundred players at your level." /></Long>
+    <ChildContent><div class="piu-charts">@foreach (var chart in _charts) {<ChartCard Item="WithoutItsBorder(chart)" OnToDo="@Save(chart)" />}</div></ChildContent>
+</Loading>
+
+@code {
+    private static readonly Choice<double>[] _times = new[] { .2, .8, 3, 12 }.Select(seconds => new Choice<double>(seconds, FormattableString.Invariant($"{seconds} s"))).ToArray();
+
+    private static readonly string[] _charts = ["Cleaner - SHORT CUT - S22", "4NT S22", "See S22", "Rush-More S22", "Paved Garden S22", "Clematis Rapsodia S22"];
+
+    private double _seconds = 3;
+    private int _asked;
+    private Load _load = Load.First;
+
+    protected override Task OnInitializedAsync() => RendererInfo.IsInteractive ? LoadIn(_seconds) : Task.CompletedTask;
+
+    private async Task LoadIn(double seconds)
+    {
+        var mine = ++_asked;
+        (_seconds, _load) = (seconds, Load.First);
+        await Task.Delay(TimeSpan.FromSeconds(seconds));
+        if (mine == _asked) _load = Load.Ready;
+    }
+}

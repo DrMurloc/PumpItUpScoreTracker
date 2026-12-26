@@ -9,6 +9,8 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
 
     protected static readonly LocatorAssertionsToHaveCountOptions Patiently = new() { Timeout = 60_000 };
 
+    protected static readonly TimeSpan LongerThanItEverTakes = TimeSpan.FromSeconds(60);
+
     private static readonly TimeSpan LaterThanABusyMachineIsWithIt = TimeSpan.FromSeconds(20);
 
     private readonly List<string> _asked = [];

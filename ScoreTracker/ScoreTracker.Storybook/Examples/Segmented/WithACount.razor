@@ -1,0 +1,5 @@
+<Segmented Label="Charts" Items="_shown" Value="@("Not passed")" />
+
+@code {
+    private static readonly Choice<string>[] _shown = [new("All", "All") { Count = 84 }, new("Passed", "Passed") { Count = 61 }, new("Not passed", "Not passed") { Count = 23 }];
+}

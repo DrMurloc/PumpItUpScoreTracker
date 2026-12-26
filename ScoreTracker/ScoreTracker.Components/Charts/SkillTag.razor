@@ -45,7 +45,9 @@ else
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
-    private static string? ColorOf(SkillKind kind) => kind == SkillKind.None ? null : $"--kind:var(--badgecat-{kind.ToString().ToLowerInvariant()})";
+    internal static string InkOf(SkillKind kind) => $"var(--badgecat-{kind.ToString().ToLowerInvariant()})";
+
+    private static string? ColorOf(SkillKind kind) => kind == SkillKind.None ? null : $"--kind:{InkOf(kind)}";
 
     private RenderFragment Inside => @<text>@if (Rare) {<i aria-hidden="true">✦</i><span class="piu-hide">@L["Rare:"]</span>@(" ")}@Name@foreach (var (part, at) in Parts.Select((part, at) => (part, at))) {@(" ")<span style="@ColorOf(part.Category)">@part.Name@(at < Parts.Count - 1 ? "," : "")</span>}@if (Amount != null) {@(" ")<b>@Amount</b>}</text>;
 }

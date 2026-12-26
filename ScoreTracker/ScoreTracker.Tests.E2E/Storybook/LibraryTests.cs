@@ -247,8 +247,9 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
     public async Task GreyShapesHoldTheirRoomFromTheStartAndShowAfterHalfASecond(Engine engine)
     {
         var page = await storybook.OpenAsync("/Components/Loading", engine: engine);
+        await page.Locator(".live:not([aria-busy]) .piu-seg > label:has-text('12 s') >> visible=true").ClickAsync();
 
-        var seen = await page.Locator(".shapes").First.EvaluateAsync<string[]>("""
+        var seen = await page.Locator(".live .shapes >> visible=true").EvaluateAsync<string[]>("""
             shapes => {
               shapes.style.animation = 'none';
               shapes.getBoundingClientRect();

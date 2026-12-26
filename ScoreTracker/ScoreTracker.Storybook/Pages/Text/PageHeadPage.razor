@@ -1,4 +1,9 @@
 <style>
+.pg-hand{display:grid;gap:1rem;max-width:24.375rem;margin-inline:auto}
+.pg-phone{height:27.5rem;overflow:hidden auto;scrollbar-width:none;padding:1rem;border:1px solid var(--line-strong);border-radius:var(--round-3);background:var(--mix-bg)}
+.pg-phone .piu-pagehead{margin-bottom:.875rem}
+.pg-tell{margin:0;text-align:center;font-size:var(--type-dense);line-height:1.45;color:var(--mix-ink-muted);font-variant-numeric:tabular-nums}
+.pg-tell b{font:600 var(--type-body)/1.3 var(--font-display);color:var(--mix-ink)}
 .pg-center{display:grid;align-content:center;min-height:178px}
 .pg-head>div>.duo-stage{min-height:8.5rem}
 .pg-long{display:grid;gap:1.75rem}
@@ -16,6 +21,11 @@
 
 <Section Title="A face or letters">
     <Example Of="typeof(Examples.PageHead.AFaceOrLetters)" />
+</Section>
+
+<Section Title="On a phone">
+    <p>The crumbs become one step back. An icon button stays beside the name, one with words goes under it.</p>
+    <Example Of="typeof(Examples.PageHead.OnAPhone)" NoCode="true" />
 </Section>
 
 <Section Title="Before the name is here">

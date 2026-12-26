@@ -1,0 +1,32 @@
+@namespace ScoreTracker.Components
+@inherits FieldBase
+@attribute [Says("A Segmented with its three answers fixed: Comfortable, Compact, Table. Always in this order, always these icons, and their names show under a mouse. Takes the seven words too.")]
+@inject IStringLocalizer L
+
+<Segmented @key="RememberAs" @attributes="More.With((nameof(Note), Note))" Label="@(Label.Length == 0 ? L["Density"] : Label)" Help="Help" Error="@Error" Optional="Optional" Disabled="Disabled" Why="@Why"
+           Items="Looks" Value="Value" ValueChanged="ValueChanged" data-remember="@($"Density__{RememberAs}")" />
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("The page’s name. The pick is kept in the browser as `Density__TierLists`.")]
+    public string RememberAs { get; set; } = "";
+
+    [Parameter]
+    [Says("The one that’s on.")]
+    public UiDensity Value { get; set; }
+
+    [Parameter]
+    [Says("A new pick. It’s saved already.")]
+    public EventCallback<UiDensity> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private Choice<UiDensity>[] Looks =>
+    [
+        new(UiDensity.Comfortable, L["Comfortable"]) { Icon = IconName.Comfortable, ShowsOnlyItsIcon = true },
+        new(UiDensity.Compact, L["Compact"]) { Icon = IconName.Compact, ShowsOnlyItsIcon = true },
+        new(UiDensity.Table, L["Table"]) { Icon = IconName.Table, ShowsOnlyItsIcon = true }
+    ];
+}

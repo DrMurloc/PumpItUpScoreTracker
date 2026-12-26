@@ -1,0 +1,4 @@
+<div class="pg-two">
+    <MixPicker Label="Record to" Mixes="[MixEnum.Phoenix2, MixEnum.Phoenix]" Value="MixEnum.Phoenix2" />
+    <MixPicker Label="Import to" Mixes="[MixEnum.Phoenix2, MixEnum.Phoenix, MixEnum.XX]" Value="MixEnum.Phoenix2" IsOff="mix => mix == MixEnum.XX" WhyOff="@(mix => $"{mix.GetName()} has no official import.")" />
+</div>

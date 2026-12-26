@@ -1,0 +1,29 @@
+@inherits MyCharts
+<div class="pg-bench" data-bench="across" data-min="170" data-cap="22.5">
+    <div class="top"><Segmented Size="Size.Small" Label="Smallest cell" Items="_cells" Value="170" data-shows-it /><Segmented Size="Size.Small" Label="Width of the grid" Items="_widths" Value="@("All")" /></div>
+    <div class="room">
+        <div class="box">
+            <div class="piu-grid" data-min="compact" data-it hidden>@foreach (var chart in Of(_small)) {<ChartTile Item="WithoutItsBorder(chart)" />}</div>
+            <div class="piu-grid" data-min="normal" data-it>@foreach (var chart in Of(_five)) {<ChartCard Item="WithoutItsBorder(chart)" OnToDo="@Save(chart)" />}</div>
+            <div class="piu-grid" data-min="wide" data-it hidden>
+                <Panel><NextStep Reached="DIAMOND LV.4" Goal="DIAMOND LV.5" Value="17737.55" Low="17600" High="17800" Gap="62.45 to go" /></Panel>
+                <Panel><NextStep Reached="[S] EXPERT LV.1" Goal="[S] EXPERT LV.2" Value="17650.95" Low="17500" High="17700" Gap="49.05 to go" /></Panel>
+                <Panel><NextStep Reached="[D] ADVANCED LV.8" Goal="[D] ADVANCED LV.9" Value="17388.67" Low="17100" High="17400" Gap="11.33 to go" /></Panel>
+            </div>
+        </div>
+        <div class="edge" data-bleeds role="slider" tabindex="0" aria-label="Width of the grid" aria-valuemin="170" aria-valuenow="0"></div>
+    </div>
+    <div class="foot"><span class="said"></span><b class="num" aria-hidden="true"></b></div>
+</div>
+
+@code {
+    private static readonly Choice<int>[] _cells = [new(96, "Compact") { Count = 96 }, new(170, "Normal") { Count = 170 }, new(280, "Wide") { Count = 280 }];
+
+    private static readonly Choice<string>[] _widths = new[] { "280", "358", "560", "All" }.Select(width => new Choice<string>(width, width)).ToArray();
+
+    private static readonly int[] _five = [85, 17, 86, 24, 21];
+
+    private static readonly int[] _small = [9, 10, 11, 13, 14, 15, 16, 18, 19, 20, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 37];
+
+    private static IEnumerable<string> Of(int[] charts) => charts.Select(at => SampleScores.All[at].Name);
+}

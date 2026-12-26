@@ -1,0 +1,19 @@
+<div class="pg-live">
+    <RangeSlider Label="Singles" Min="19" Max="26" @bind-Value="_levels" Bubbles="new FolderKind(Mix, ChartType.Single)" Ticks="[19, 20, 21, 22, 23, 24, 25, 26]" Counts="[1, 12, 24, 9, 3, 2, 3, 1]" />
+    <p class="pg-count"><b>@Charts.Length @(Charts.Length == 1 ? "chart" : "charts")</b>@if (Charts.Length > Most) {<span>the @Most hardest are shown</span>}</p>
+    <div class="pg-tiles">
+        @foreach (var score in Charts.Take(Most))
+        {
+            <ChartTile @key="score.Chart.Id" Item="@(SampleScores.On(score.Name, Mix) with { Yours = [] })" />
+        }
+    </div>
+</div>
+
+@code {
+    private const int Most = 14;
+
+    private NumberSpan _levels = new(22, 24);
+
+    private SampleScore[] Charts => SampleScores.All.Where(score => score.Chart.Type == ChartType.Single && score.Chart.Level >= _levels.From && score.Chart.Level <= _levels.To)
+        .OrderByDescending(score => (int)score.Chart.Level).ThenByDescending(score => score.Worth).ToArray();
+}

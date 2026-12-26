@@ -1,0 +1,10 @@
+<ChoiceChips Label="Badges" Items="_badges" @bind-Values="_picked" />
+
+@code {
+    private static readonly Choice<string>[] _badges = new[]
+    {
+        ("Brackets", SkillKind.Brackets), ("Twists", SkillKind.Twists), ("Runs", SkillKind.StaminaAndRuns), ("Drills", SkillKind.StaminaAndRuns), ("Footswitches", SkillKind.Tech), ("Splits", SkillKind.DoublesTech)
+    }.Select(badge => new Choice<string>(badge.Item1, badge.Item1) { Dot = badge.Item2 }).ToArray();
+
+    private IReadOnlySet<string> _picked = new HashSet<string> { "Brackets" };
+}

@@ -1,0 +1,150 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@using System.Text.Json
+@using ScoreTracker.SharedKernel.Enums
+@inherits ChoiceBase
+@attribute [Says("Has the seven words of every field as well: `Label`, `Note`, `Help`, `Error`, `Optional`, `Disabled`, `Why`.")]
+@attribute [AnswersKey("Left, Right, Up, Down", "One step.")]
+@attribute [AnswersKey("Page Up, Page Down", "Ten steps.")]
+@attribute [AnswersKey("Home, End", "To an end, or to the other handle.")]
+@inject IStringLocalizer L
+
+@Field.Around(this, _id, Marked, L, Line, role: IsSpan ? "group" : null, look: "piu-range", drawsLabel: OwnName != null)
+
+@code {
+    private const int TwoValuesAndAWord = 4;
+    private const int ShortTick = 4;
+    private const int LowestBar = 6;
+
+    private readonly string _id = Field.NewId();
+    private readonly Pick<NumberSpan> _pick = new();
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The left end.")]
+    public double Min { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The right end.")]
+    public double Max { get; set; } = 100;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("`From` and `To`. Leave `From` out for one handle.")]
+    public NumberSpan Value { get; set; } = new(0);
+
+    [Parameter]
+    [Says("The smallest move.")]
+    public double Step { get; set; } = 1;
+
+    [Parameter]
+    [Says("How a value is written: `1:45`, `S22`, `SSS`.")]
+    public Func<double, string>? Format { get; set; }
+
+    [Parameter]
+    [Says("Mix and chart type. Draws the level’s bubble as the handle.")]
+    public FolderKind? Bubbles { get; set; }
+
+    [Parameter]
+    [Says("The stops written under the track.")]
+    public IReadOnlyList<double>? Ticks { get; set; }
+
+    [Parameter]
+    [Says("How many there are at each stop, as small bars over the track.")]
+    public IReadOnlyList<int>? Counts { get; set; }
+
+    [Parameter]
+    [Says("What it says when nothing is left out: `Any`.")]
+    public string? NoneWords { get; set; }
+
+    [Parameter]
+    [Says("Once, when a handle is let go.")]
+    public EventCallback<NumberSpan> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private NumberSpan Now => _pick.Or(Value);
+
+    private bool IsSpan => Value.From != null;
+
+    private double Low => Now.From ?? Min;
+
+    private double High => Now.To;
+
+    private int LastStop => StopOf(Max);
+
+    private double PlaceOfAStep => IsSpan || Bubbles != null ? Step : 0;
+
+    private string[] Sentences => [L["{0} to {1}"], L["{0} only"], L["{0} and up"], L["Up to {0}"]];
+
+    private int Room => Math.Max(IsSpan ? Say(Max).Length * 2 + TwoValuesAndAWord : Say(Max).Length, NoneWords?.Length ?? 0);
+
+    private IReadOnlyDictionary<string, object> Marked => More.With(("data-picks", Heard), ("data-drawings", Drawings), ("data-bubbles", Bubbles == null ? null : ""), ("data-any", NoneWords), ("data-sentences", JsonSerializer.Serialize(Sentences)),
+        ("data-words", Format == null && Bubbles == null ? null : JsonSerializer.Serialize(Enumerable.Range(0, LastStop + 1).Select(stop => Say(Min + stop * Step)))), ("style", $"--room:{Room}"), ("onpicked", Hearing));
+
+    private string Words
+    {
+        get
+        {
+            var (low, high, sentences) = (StopOf(Low), StopOf(High), Sentences);
+            if (NoneWords != null && low == 0 && high == LastStop) return NoneWords;
+            if (!IsSpan) return Say(High);
+            return low == high ? string.Format(sentences[1], Say(Low))
+                : NoneWords != null && high == LastStop ? string.Format(sentences[2], Say(Low))
+                : NoneWords != null && low == 0 ? string.Format(sentences[3], Say(High))
+                : string.Format(sentences[0], Say(Low), Say(High));
+        }
+    }
+
+    private string Places => $"--a:{(IsSpan ? InvariantOf(PlaceOf(Low, isLast: false)) : "0")};--b:{InvariantOf(PlaceOf(High, isLast: IsSpan))}";
+
+    private int StopOf(double value) => (int)Math.Round((value - Min) / Step);
+
+    private double PlaceOf(double value, bool isLast) => (value - Min + (Bubbles != null ? Step / 2 : isLast ? Step : 0)) / Across;
+
+    private double Across => Math.Max(Max - Min + PlaceOfAStep, Step);
+
+    private string Say(double value) => Format?.Invoke(value) ?? (Bubbles is { } kind ? $"{kind.Type.GetShortHand()}{value:0}" : value.ToString("#,0.###", CultureInfo.CurrentCulture));
+
+    private static string InvariantOf(double number) => number.ToString("0.#####", CultureInfo.InvariantCulture);
+
+    private Task HearAsync(bool isLow, string? text)
+    {
+        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var to)) return Task.CompletedTask;
+        return TellAsync(_pick, isLow ? Now with { From = Math.Min(to, High) } : Now with { To = IsSpan ? Math.Max(to, Low) : to }, ValueChanged);
+    }
+
+    private RenderFragment Line => @<text>
+        <output aria-live="off">@Words</output>
+        @if (Counts is { Count: > 0 } counts)
+        {
+            <span class="hist" aria-hidden="true">@foreach (var (count, at) in counts.Select((count, at) => (count, at))) {<i style="@HeightOf(count, counts.Max())" data-in="@IsIn(at, counts.Count).When()"></i>}</span>
+        }
+        <span class="@(IsSpan ? "track" : "track single")" style="@Places" data-one="@((IsSpan && StopOf(Low) == StopOf(High)).When())">@if (IsSpan) {@Handle("from", true)}@Handle(IsSpan ? "to" : "value", false)</span>
+        @if (Ticks is { Count: > 0 } ticks)
+        {
+            <span class="ticks" aria-hidden="true">@foreach (var (tick, at) in ticks.Select((tick, at) => (tick, at))) {<span data-start="@((IsLong(tick) && at == 0).When())" data-end="@((IsLong(tick) && at == ticks.Count - 1).When())" style="@($"--at:{InvariantOf((tick - Min + PlaceOfAStep / 2) / Across)}")">@Written(tick)</span>}</span>
+        }
+    </text>;
+
+    private RenderFragment Handle(string thumb, bool isLow)
+    {
+        var value = isLow ? Low : High;
+        var name = !IsSpan ? null : (OwnName, isLow) switch { (null, true) => L["Lower end"].Value, (null, false) => L["Upper end"].Value, (_, true) => L["{0}, from", OwnName].Value, _ => L["{0}, to", OwnName].Value };
+        return @<text><input type="range" id="@(IsSpan ? null : _id)" min="@InvariantOf(Min)" max="@InvariantOf(Max)" step="@InvariantOf(Step)" data-thumb="@thumb" data-on="@InvariantOf(value)" disabled="@Disabled"
+                             aria-label="@name" aria-labelledby="@(IsSpan ? null : NamedBy)" aria-valuetext="@Say(value)" aria-invalid="@(Error == null ? null : "true")" aria-describedby="@SaidBy(_id)" @bind:get="InvariantOf(value)" @bind:set="text => HearAsync(isLow, text)" /><span class="hand" aria-hidden="true">@BubblesOf(value)</span></text>;
+    }
+
+    private RenderFragment? BubblesOf(double value) => Bubbles is not { } kind ? null
+        : @<text>@for (var stop = 0; stop <= LastStop; stop++) { var level = (int)Math.Round(Min + stop * Step); <span @key="level" data-of="@level" hidden="@(StopOf(value) != stop)"><DifficultyBubble Type="kind.Type" Level="level" Mix="kind.Mix" /></span> }</text>;
+
+    private static string HeightOf(int count, int most) => $"height:{InvariantOf(count == 0 ? 0 : Math.Round(Math.Max(LowestBar, 100.0 * count / most), 1))}%";
+
+    private bool IsIn(int at, int bars) => bars == 1 || (Min + (Max - Min) * at / (bars - 1)) is var value && StopOf(value) >= StopOf(Low) && StopOf(value) <= StopOf(High);
+
+    private string Written(double tick) => Format == null ? tick.ToString("#,0.###", CultureInfo.CurrentCulture) : Say(tick);
+
+    private bool IsLong(double tick) => Written(tick).Length > ShortTick;
+}

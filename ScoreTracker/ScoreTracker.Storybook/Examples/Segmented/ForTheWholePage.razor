@@ -1,0 +1,61 @@
+<div class="pg-week">
+    <PageHead Title="Weekly Charts" Note="@_notes[At]" />
+    <Segmented Block="true" Label="Period" Items="_periods" Value="At" ItemHref="@(period => $"/Components/Segmented?period={period}#for-the-whole-page")" />
+    <div class="pg-turns">
+        <div data-on="@On("Daily")"><Panel Flush="true">
+            <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0"><ChartRow Item="@(SampleScores.On("Star Command D23", MixEnum.Phoenix2) with { ShowScore = false, Value = null, Yours = [], Note = "58 on the board" })" /></div></div>
+            <Board Rows="_today[..2]" Columns="_score" You="_today[2]" Top="2" Count="58" Empty="Nobody has played it yet." aria-label="Daily Step" />
+        </Panel></div>
+        <div data-on="@On("Weekly")"><Panel Flush="true"><div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+            @foreach (var (chart, place, entries) in _yours)
+            {
+                <ChartRow Item="@(SampleScores.On(chart, MixEnum.Phoenix2) with { Value = place, Yours = [], Note = $"{entries} entries" })" />
+            }
+        </div></div></Panel></div>
+        <div data-on="@On("Monthly")"><Panel Title="October" Note="Each player’s best 12. A tie goes to the higher scores." Flush="true">
+            <Actions><Segmented Size="Size.Small" Label="Board" Items="_boards" @bind-Value="_board" /></Actions>
+            <ChildContent>
+                @if (Standings is { Length: > 0 } standings)
+                {
+                    <Board Rows="standings[..^1]" Columns="_columns" You="standings[^1]" Top="3" Count="48" Empty="No scores yet" aria-label="@($"October, {_board}")">
+                        <Under Context="player"><div class="piu-tiles">@foreach (var tile in player.Counted) {<ChartTile Item="tile" />}</div></Under>
+                    </Board>
+                }
+                else
+                {
+                    <EmptyState Words="No co-op yet this month" Note="Scores land here as the weeks close." />
+                }
+            </ChildContent>
+        </Panel></div>
+    </div>
+</div>
+
+@code {
+    private static readonly Choice<string>[] _periods = [new("Daily", "Daily"), new("Weekly", "Weekly"), new("Monthly", "Monthly")];
+
+    private static readonly Dictionary<string, string> _notes = new() { ["Daily"] = "One chart, until midnight", ["Weekly"] = "36 charts, until Monday", ["Monthly"] = "Your best 12 entries, until 31 Oct" };
+
+    private static readonly Choice<string>[] _boards = [new("Combined", "Combined"), new("Singles", "Singles"), new("Doubles", "Doubles"), new("Co-op", "Co-op")];
+
+    private static readonly SampleEntry[] _today = [SampleEntry.With(SamplePlayers.Twistr, 1, 990_973), SampleEntry.With(SamplePlayers.Brackets, 2, 988_666), SampleEntry.With(SamplePlayers.Nightjar, 9, 968_769)];
+
+    private static readonly Column<SampleEntry>[] _score = [new("Score", entry => entry.Score)];
+
+    private static readonly (string Chart, string Place, int Entries)[] _yours = [("Hi Bi D22", "#7", 31), ("Destr0yer S22", "#8", 27), ("Gargoyle - FULL SONG - S21", "#5", 38), ("Curiosity Overdrive S20", "#3", 44)];
+
+    private static readonly Column<SampleMonth>[] _columns =
+    [
+        new("Level", player => player.Level.ToString("N2")) { Drop = 2, Quiet = true }, new("Charts", player => player.Counted.Count) { Drop = 1, Quiet = true }, new("PUMBILITY", player => player.Points)
+    ];
+
+    private string _board = "Combined";
+
+    [SupplyParameterFromQuery]
+    public string? Period { get; set; }
+
+    private string At => Period != null && _notes.ContainsKey(Period) ? Period : "Weekly";
+
+    private SampleMonth[] Standings => SampleMonth.October(_board);
+
+    private string? On(string period) => period == At ? "" : null;
+}

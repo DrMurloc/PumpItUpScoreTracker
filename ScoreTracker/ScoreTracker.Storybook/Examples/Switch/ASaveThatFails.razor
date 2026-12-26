@@ -1,0 +1,17 @@
+<Switch Label="Show difficulty glow" Value="_glow" ValueChanged="Save" Busy="_saving" Error="@_error"
+        Note="Glows red on the charts in each folder that almost nobody holds in a PUMBILITY top 50, and green on the ones the most players hold. Phoenix 2, rebuilt every Sunday." />
+
+@code {
+    private bool _glow;
+    private bool _saving;
+    private string? _error;
+    private int _tries;
+
+    private async Task Save(bool on)
+    {
+        (_glow, _saving, _error) = (on, true, null);
+        await Task.Delay(1100);
+        if (_tries++ == 0) (_glow, _error) = (!on, "That didn’t save. Try again.");
+        _saving = false;
+    }
+}

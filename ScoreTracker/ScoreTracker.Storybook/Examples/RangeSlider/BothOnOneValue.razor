@@ -1,0 +1,11 @@
+<div class="pg-four">
+    <RangeSlider Label="Song length" Min="60" Max="380" Step="5" Format="Clock" @bind-Value="_length" />
+    <RangeSlider Label="Singles" Min="19" Max="26" Bubbles="new FolderKind(Mix, ChartType.Single)" @bind-Value="_levels" />
+</div>
+
+@code {
+    private NumberSpan _length = new(120, 120);
+    private NumberSpan _levels = new(22, 22);
+
+    private static string Clock(double seconds) => TimeSpan.FromSeconds(seconds).ToString("m\\:ss");
+}

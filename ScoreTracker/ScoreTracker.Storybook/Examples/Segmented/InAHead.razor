@@ -1,0 +1,15 @@
+<Panel Title="Your best" Flush="true">
+    <Actions><Segmented Size="Size.Small" Label="Charts" Items="_types" @bind-Value="_type" /></Actions>
+    <ChildContent><div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+        @foreach (var best in SampleScores.TopFifty.Where(score => _type == null || score.Chart.Type == _type).Take(3))
+        {
+            <ChartRow @key="best.Chart.Id" Item="@(best.In(Mix) with { Yours = [], Note = best.PlaceInTheTopFifty })" />
+        }
+    </div></div></ChildContent>
+</Panel>
+
+@code {
+    private static readonly Choice<ChartType?>[] _types = [new(null, "All"), new(ChartType.Single, "Singles"), new(ChartType.Double, "Doubles")];
+
+    private ChartType? _type;
+}
