@@ -1,0 +1,19 @@
+<Panel Flush="true">
+    <SettingRow Label="Record broken scores as your best" Note="Only on charts you haven’t passed." Saved="_saved"><Segmented T="string" Items="_ways" Value="@_way" ValueChanged="Save" /></SettingRow>
+</Panel>
+
+@code {
+    private static readonly Choice<string>[] _ways = [new("mix", "By mix"), new("always", "Always"), new("never", "Never")];
+
+    private string _way = "mix";
+    private SaveState _saved;
+    private int _tries;
+
+    private async Task Save(string way)
+    {
+        var was = _way;
+        (_way, _saved) = (way, SaveState.Saving);
+        await Task.Delay(900);
+        (_way, _saved) = _tries++ == 0 ? (was, SaveState.Failed) : (way, SaveState.Saved);
+    }
+}

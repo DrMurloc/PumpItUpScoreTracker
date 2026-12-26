@@ -1,0 +1,9 @@
+<div data-list-open lang="fr"><Select Label="Raison" Items="_reasons" Value="@("skills")" /><StillList Label="Raison" Items="_reasons" Value="@("skills")" /></div>
+
+@code {
+    private static readonly Choice<string>[] _reasons =
+    [
+        new("like", "Je n’aime pas ce chart"), new("skills", "Ne correspond pas à mes compétences personnelles"), new("category", "La catégorie ne m’intéresse pas"), new("relevant", "Non pertinent pour la catégorie"),
+        new("hide", "Je veux juste masquer ce chart"), new("other", "Autre")
+    ];
+}

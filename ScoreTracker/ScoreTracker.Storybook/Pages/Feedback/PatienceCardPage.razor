@@ -1,4 +1,7 @@
 <style>
+.pg-knob{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;padding:.625rem 1rem;border-bottom:1px solid var(--line);background:var(--fill-1);border-radius:var(--round-3) var(--round-3) 0 0}
+.pg-knob>.piu-btn{min-width:0;margin-inline-start:auto}
+.pg-in{display:grid;grid-template-columns:minmax(0,1fr);min-height:20.5rem;padding:1rem}
 .pg-lines{max-width:640px;margin:12px 0 0;font-size:14px;line-height:1.7;color:var(--mix-ink-muted)}
 .pg-now{width:100%}
 .pg-now[data-offline] .piu-patience :is(.gone,.leave){animation-delay:0s}
@@ -10,6 +13,8 @@
 .pg-both>p{margin:0;font-size:var(--type-dense);line-height:1.5}.pg-both>p>small{display:block;font-size:var(--type-note);color:var(--mix-ink-muted)}
 .duo-stage>.piu-patience{align-self:stretch}
 </style>
+
+<Example Of="typeof(Examples.PatienceCard.AnImport)" Title="An import counts its pages, shows each score as it’s saved, then gives way to what it brought. Drop the connection: once it’s back, the card is where the server is by then." Flush="true" Live="true" />
 
 <Section Title="Nothing to count">
     <Example Of="typeof(Examples.PatienceCard.NothingToCount)" Title="Then there’s no bar. The site’s own twelve lines take turns, so you can see it’s alive." />

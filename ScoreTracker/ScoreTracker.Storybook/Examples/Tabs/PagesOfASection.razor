@@ -1,0 +1,59 @@
+<PageHead Title="Official Leaderboards" Note="@(_supplemented ? "Last updated 18 Oct · 214 players added" : "Last updated 18 Oct")" />
+<Tabs Label="Official Leaderboards" Items="Pages" Value="@To(At)">
+    <End><Switch Label="PIU Scores Supplemented" @bind-Value="_supplemented" /></End>
+</Tabs>
+<div class="pg-body">
+    @switch (At)
+    {
+        case "This Week":
+            <SectionHead Title="Movers of the week" />
+            <Board Rows="_movers" Columns="_pumbility" Count="_movers.Length" Empty="Nobody moved" aria-label="Movers of the week" />
+            break;
+        case "Rankings":
+            <Board Rows="_best" Columns="_pumbility" Count="_best.Length" Empty="No rankings yet." aria-label="World ranking" />
+            break;
+        case "Players":
+            <TextField InputType="TextType.Search" Label="Find a player" />
+            <p>Pick a player to see their boards and their PUMBILITY over time.</p>
+            break;
+        case "Popularity":
+            <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+                @foreach (var (chart, place) in _popular.Select((chart, at) => (chart, at + 1)))
+                {
+                    <ChartRow Item="@(SampleScores.On(chart, MixEnum.Phoenix2) with { ShowScore = false, Value = null, Yours = [] })" Number="@($"{place}")" />
+                }
+            </div></div>
+            break;
+        default:
+            <StatTiles Label="What It Takes" Joined="true" Size="Size.Large" Items="@([new("Top 3", "20,472.61"), new("Top 10", "19,639.84"), new("Top 20", "19,390.02")])" />
+            break;
+    }
+</div>
+
+@code {
+    private static readonly string[] _names = ["This Week", "Rankings", "Players", "Popularity", "What It Takes"];
+
+    private static readonly Column<SampleEntry>[] _pumbility = [new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))];
+
+    private static readonly SampleEntry[] _movers = new[] { SamplePlayers.Luzia, SamplePlayers.Solene, SamplePlayers.Narae, SamplePlayers.Haneul }.Select(SampleRanking.Of).ToArray();
+
+    private static readonly SampleEntry[] _best = SampleRanking.All.Take(5).ToArray();
+
+    private static readonly string[] _popular = ["The End of the World ft. Skizzo S20", "Odin D23", "Spooky Macaron S20", "Altale D23"];
+
+    private bool _supplemented;
+
+    [SupplyParameterFromQuery]
+    public string? Page { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool? Supplemented { get; set; }
+
+    private string At => Page != null && _names.Contains(Page) ? Page : "Rankings";
+
+    private TabItem[] Pages => _names.Select(name => new TabItem(name, To(name)) { Hidden = _supplemented && name == "What It Takes" }).ToArray();
+
+    protected override void OnInitialized() => _supplemented = Supplemented == true;
+
+    private string To(string page) => $"/Components/Tabs?page={Uri.EscapeDataString(page)}{(_supplemented ? "&supplemented=true" : "")}";
+}

@@ -1,5 +1,6 @@
-<Panel Title="Gargoyle - FULL SONG - S21" Note="This week, 10 players" Flush="true">
-    <Board Rows="_week" Columns="_score" You="_week[4]" Count="10" Empty="No entries yet." aria-label="This week on Gargoyle - FULL SONG -" />
+<Panel Title="Gargoyle - FULL SONG - S21" Note="@($"This week, {(_onlyRelevant ? $"{Shown.Length} of {_week.Length}" : _week.Length)} players")" Flush="true">
+    <Actions><Switch Label="Relevant players" @bind-Value="_onlyRelevant" /></Actions>
+    <ChildContent><Board Rows="Shown" Columns="_score" You="_week[4]" Count="Shown.Length" Empty="No entries yet." aria-label="This week on Gargoyle - FULL SONG -" /></ChildContent>
 </Panel>
 
 @code {
@@ -10,6 +11,8 @@
         new("Score", entry => @<Score Value="@(entry.Player == SamplePlayers.Jonas ? new ScoreEntry(entry.Score, ScoreResult.Broken) : SampleChartBoard.Of(entry))" Mix="entry.Mix" Size="Size.Small" />)
     ];
 
+    private static readonly PlayerCard[] _relevant = [SamplePlayers.Nightjar, SamplePlayers.Otterpop, SamplePlayers.Marisol, SamplePlayers.Holdtight, SamplePlayers.Jonas];
+
     private static readonly SampleEntry[] _week =
     [
         SampleEntry.With(SamplePlayers.Zeromiss, 1, 998_494) with { Proof = ScoreProof.Imported }, SampleEntry.With(SamplePlayers.Haneul, 2, 996_497) with { Proof = ScoreProof.Imported },
@@ -18,4 +21,8 @@
         SampleEntry.With(SamplePlayers.Otterpop, 7, 981_782) with { Proof = _photo, Mark = PlayerMark.Community }, SampleEntry.With(SamplePlayers.Marisol, 8, 974_444) with { Proof = ScoreProof.Imported, Mark = PlayerMark.Community },
         SampleEntry.With(SamplePlayers.Holdtight, 9, 968_687) with { Mark = PlayerMark.Community }, SampleEntry.With(SamplePlayers.Jonas, 10, 942_282) with { Proof = _photo, Mark = PlayerMark.Community }
     ];
+
+    private bool _onlyRelevant;
+
+    private SampleEntry[] Shown => _onlyRelevant ? _week.Where(entry => _relevant.Contains(entry.Player)).Select((entry, at) => entry with { Place = at + 1 }).ToArray() : _week;
 }

@@ -1,0 +1,58 @@
+@inject Toasts Toasts
+<Dialog Id="setups" Title="Saved sets" Flush="true">
+    <ChildContent>
+        @if (Shown.Length > 0)
+        {
+            <ul class="piu-list" aria-label="Saved sets">
+                @foreach (var (name, note) in Shown)
+                {
+                    <ListRow @key="name" Title="@name" Note="@note"><Actions><IconButton Icon="IconName.Delete" Label="@($"Delete {name}")" ShowsName="false" OnClick="() => Delete(name)" /></Actions></ListRow>
+                }
+            </ul>
+        }
+        else
+        {
+            <EmptyState Small="true" Words="No saved sets yet." />
+        }
+    </ChildContent>
+    <Foot><Button Kind="Kind.Quiet" ClosesDialog="true">Close</Button><Button Kind="Kind.Primary" Icon="IconName.Add" OnClick="() => _names = true">Save this set</Button></Foot>
+</Dialog>
+<Dialog Id="name-it" Title="Name this set" Size="Size.Small" OnBack="() => _names = false" @bind-Open="_names">
+    <ChildContent><TextField Label="Name" MaxLength="50" Note="5 charts, up to S23. A name you have already is saved over." @bind-Value="_name" data-focus /></ChildContent>
+    <Foot><Button Kind="Kind.Quiet" OnClick="() => _names = false">Cancel</Button><Button Kind="Kind.Primary" Busy="_saves" OnClick="SaveAsync">Save</Button></Foot>
+</Dialog>
+
+@code {
+    private readonly List<(string Name, string Note)> _sets = [("Warm up", "4 charts, up to S18"), ("Doubles night", "7 charts, up to D23"), ("Tournament picks", "12 charts, up to S23"), ("Anything goes", "5 charts, any level")];
+    private readonly HashSet<string> _deleted = [];
+
+    private string _name = "Singles only";
+    private bool _names;
+    private bool _saves;
+
+    private (string Name, string Note)[] Shown => _sets.Where(set => !_deleted.Contains(set.Name)).ToArray();
+
+    private void Delete(string set)
+    {
+        _deleted.Add(set);
+        Toasts.Undo($"Deleted {set}", count => $"Deleted {count} sets", () => PutBack(set), $"{set} is back");
+    }
+
+    private Task PutBack(string set)
+    {
+        _deleted.Remove(set);
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private async Task SaveAsync()
+    {
+        _saves = true;
+        await Task.Delay(700);
+        var name = _name.Trim() is { Length: > 0 } given ? given : "Singles only";
+        _sets.RemoveAll(set => set.Name == name);
+        _sets.Insert(0, (name, "5 charts, up to S23"));
+        _deleted.Remove(name);
+        (_saves, _names) = (false, false);
+    }
+}

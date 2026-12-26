@@ -1,0 +1,32 @@
+@typeparam T
+<ul class="piu-options" role="listbox" aria-label="@Label" data-sheet="@(Sheet ? "" : null)" inert>
+    @if (Sheet)
+    {
+        <li role="presentation" class="head">@Label</li>
+    }
+    @foreach (var choice in Items)
+    {
+        var (on, line) = (Equals(choice.Value, Value), choice.Disabled ? choice.Why : choice.Note);
+        <li role="option" aria-selected="@(on ? "true" : "false")" aria-disabled="@(choice.Disabled ? "true" : null)" data-on="@(on ? "" : null)" data-off="@(choice.Disabled ? "" : null)" data-hot="@(Hot != null && Equals(choice.Value, Hot) ? "" : null)">@if (choice.Picture != null) {<span class="pic" aria-hidden="true">@choice.Picture</span>}<span class="words"><span>@choice.Words</span>@if (line != null) {<i class="sep">, </i><small>@line</small>}</span>@if (on) {<span class="tick"><Icon Name="IconName.Done" /></span>}</li>
+    }
+</ul>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    public IReadOnlyList<Choice<T>> Items { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    public T Value { get; set; } = default!;
+
+    [Parameter]
+    public T? Hot { get; set; }
+
+    [Parameter]
+    public bool Sheet { get; set; }
+}

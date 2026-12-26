@@ -1,0 +1,14 @@
+<div class="pg-when" data-when>
+    <div class="say"><Time At="@Moments.Now.AddHours(-3)" /><Time At="@Moments.Now.AddHours(-3)" As="TimeStyle.DateTime" /></div>
+    <RangeSlider Label="How far from now" Min="-100" Max="100" Value="new NumberSpan(-44)" Ticks="[-100, 0, 100]" Format="InWords" />
+    <div class="pg-tongues">
+        <div lang="ko"><b>한국어</b><Time At="@Moments.Now.AddHours(-3)" /></div>
+        <div lang="pt-BR"><b>Português</b><Time At="@Moments.Now.AddHours(-3)" /></div>
+        <div lang="fr"><b>Français</b><Time At="@Moments.Now.AddHours(-3)" /></div>
+        <div lang="ja"><b>日本語</b><Time At="@Moments.Now.AddHours(-3)" /></div>
+    </div>
+</div>
+
+@code {
+    private static string InWords(double far) => far < 0 ? "A year ago" : far > 0 ? "In two months" : "Now";
+}

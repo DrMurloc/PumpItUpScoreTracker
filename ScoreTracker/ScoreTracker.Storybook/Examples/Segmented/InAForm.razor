@@ -1,0 +1,8 @@
+<div class="piu-stack" data-gap="16">
+    <TextField Label="Name" Value="Bay Area Pump" />
+    <Field Label="Who can join"><Segmented Block="true" Items="_ways" Value="@("Invite required")" /></Field>
+</div>
+
+@code {
+    private static readonly Choice<string>[] _ways = [new("Public", "Public"), new("Invite required", "Invite required"), new("Private", "Private")];
+}

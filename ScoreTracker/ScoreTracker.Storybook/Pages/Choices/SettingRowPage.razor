@@ -1,0 +1,42 @@
+<style>
+.pg-now{margin:.5rem 0 0;padding-top:.625rem;border-top:1px solid var(--line);font-size:var(--type-dense);line-height:1.45}
+.pg-even>div{display:grid;grid-template-rows:1fr auto}
+.states-row{--min:15.625rem}
+.state{align-items:start}
+.pg-list,.pg-boxed{width:100%}
+.pg-boxed{display:grid;gap:.5rem}
+.pg-boxed>.piu-setting{border:1px solid var(--line-strong);border-radius:var(--round-3);padding-inline:.75rem}
+</style>
+
+<Example Of="typeof(Examples.SettingRow.PeersAndColors)" Title="Change one. It saves by itself, and says so after its name." Live="true" />
+
+<Section Title="While it saves">
+    <States>
+        <State Label="At rest"><Panel Flush="true"><SettingRow Label="Difficulty glow" Saved="SaveState.None"><Switch Value="true" /></SettingRow></Panel></State>
+        <State Label="Saving" Note="after half a second"><Panel Flush="true"><SettingRow Label="Difficulty glow" Saved="SaveState.Saving"><Switch Value="true" /></SettingRow></Panel></State>
+        <State Label="Saved" Note="for two seconds"><Panel Flush="true"><SettingRow Label="Difficulty glow" Saved="SaveState.Saved"><Switch Value="true" /></SettingRow></Panel></State>
+        <State Label="Couldn’t be saved"><Panel Flush="true"><SettingRow Label="Difficulty glow" Saved="SaveState.Failed"><Switch /></SettingRow></Panel></State>
+        <State Label="Reached by keyboard"><Panel Flush="true"><SettingRow Label="Difficulty glow" Saved="SaveState.None"><Switch Value="true" data-force="focus" /></SettingRow></Panel></State>
+        <State Label="Its control is off"><Panel Flush="true"><SettingRow Label="Show Hardmode charts" Note="Only Phoenix 2 has them."><Switch Disabled="true" /></SettingRow></Panel></State>
+    </States>
+    <Example Of="typeof(Examples.SettingRow.ASaveThatFails)" Title="A save that fails puts the old answer back. Try again picks yours once more, and works here." Narrow="true" Live="true" />
+</Section>
+
+<Section Title="A row under a row">
+    <Example Of="typeof(Examples.SettingRow.RowsUnderRows)" Title="Turn PUMBILITY on, and Scores off." Narrow="true" Live="true" />
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.SettingRow.InFrench)" Title="A control that needs more than half the line gets a line of its own." Phone="true" NoCode="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo Class="pg-even">
+        <Do Title="One list, a line between" Note="Your eye goes down the right edge."><div class="pg-list"><SettingRow Label="Letter grades"><Switch Value="true" /></SettingRow><SettingRow Label="Plates"><Switch Value="true" /></SettingRow></div></Do>
+        <Dont Title="A box around each" Note="Ten settings turn into ten cards."><div class="pg-boxed"><SettingRow Label="Letter grades"><Switch Value="true" /></SettingRow><SettingRow Label="Plates"><Switch Value="true" /></SettingRow></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div style="width:15.5rem"><SettingRow Label="Difficulty glow" Saved="SaveState.Saved"><Switch Value="true" /></SettingRow><SettingRow Label="Public profile"><Switch /></SettingRow></div>;
+}

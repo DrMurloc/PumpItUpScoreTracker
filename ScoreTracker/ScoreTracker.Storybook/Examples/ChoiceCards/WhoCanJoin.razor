@@ -1,0 +1,16 @@
+<ChoiceCards Label="Who can join Bay Area Pump" Items="_ways" Value="@("Invite required")">
+    <Detail Context="way">
+        @if (way == "Invite required")
+        {
+            <div class="pg-invite"><span><b translate="no">3f9c21ab…</b> never expires</span><CopyButton Size="Size.Small" Label="Copy link" Text="https://piuscores.arroweclip.se/Communities/Invite/3f9c21ab-6c1e-4a57-9d02-5b8e07c4a913" /></div>
+        }
+    </Detail>
+</ChoiceCards>
+
+@code {
+    private static readonly Choice<string>[] _ways =
+    [
+        new("Public", "Public") { Note = "Anyone can look, and join with one press." }, new("Invite required", "Invite required") { Note = "Anyone can look. Joining takes an invite link." },
+        new("Private", "Private") { Note = "Only members can see it. Joining takes an invite link." }
+    ];
+}

@@ -1,0 +1,28 @@
+@inherits MyCharts
+<div class="piu-stack" data-gap="24">
+    <section class="piu-stack" data-gap="12">
+        <SectionHead Title="Your peers" Note="Two are within 40 points of you" Help="HelpText.Peers"><Actions><TextLink Href="#" Quiet="true">See all 94</TextLink></Actions></SectionHead>
+        <Board Rows="_near" Columns="_whole" Count="3" Empty="Nobody is near you yet." aria-label="Your peers" />
+    </section>
+    <section class="piu-stack" data-gap="12">
+        <SectionHead Title="To Do" Count="14"><Actions><TextLink Href="#" Quiet="true">Open the list</TextLink></Actions></SectionHead>
+        <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+            <ChartRow Item="@(WithoutItsBorder("See S22", true) with { Note = "2,102 to S+" })" OnToDo="@Save("See S22")" />
+            <ChartRow Item="@(WithoutItsBorder("Gargoyle D20", true) with { Note = "3,460 to SSS" })" OnToDo="@Save("Gargoyle D20")" />
+        </div></div>
+    </section>
+    <section class="piu-stack" data-gap="12">
+        <SectionHead Title="Best scores"><Actions><DensitySwitch RememberAs="StorybookSectionHead" @bind-Value="_density" /></Actions></SectionHead>
+        <ChartList Items="_best.Select(chart => WithoutItsBorder(chart)).ToArray()" Density="_density" OnToDo="SaveToDo" Empty="No scores yet" aria-label="Best scores" />
+    </section>
+</div>
+
+@code {
+    private static readonly string[] _best = ["Cleaner - SHORT CUT - S22", "Odin D23", "4NT S22", "PRiMA MATERiA S21"];
+
+    private static readonly Column<SampleEntry>[] _whole = [new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))];
+
+    private static readonly SampleEntry[] _near = new[] { SamplePlayers.Marisol, SamplePlayers.Nightjar, SamplePlayers.Holdtight }.Select(player => SampleRanking.Of(player) with { Was = null }).ToArray();
+
+    private UiDensity _density = UiDensity.Compact;
+}

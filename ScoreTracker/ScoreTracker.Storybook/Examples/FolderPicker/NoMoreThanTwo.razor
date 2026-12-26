@@ -1,11 +1,21 @@
-<div class="pg-panel"><Panel Title="Folder levels">
-    <FolderPicker Mix="Mix" @bind-Values="_folders" IsOff="folder => IsFull && !_folders!.Contains(folder)" WhyOff="@(IsFull ? $"This size holds {Holds}. Take one out to pick another." : null)" />
-</Panel></div>
+<Dialog Title="Folder levels" Size="Size.Small" data-inline>
+    <SettingRow Label="Folders" Wide="true" Saved="_saved" Note="With none picked, the ones around your level.">
+        <FolderPicker Mix="Mix" Values="_folders" ValuesChanged="Save" IsOff="folder => IsFull && !_folders.Contains(folder)" WhyOff="@(IsFull ? $"This size holds {Holds}. Take one out to pick another." : null)" />
+    </SettingRow>
+</Dialog>
 
 @code {
     private const int Holds = 2;
 
-    private IReadOnlyList<Folder>? _folders = [new(ChartType.Single, 21), new(ChartType.Single, 22)];
+    private IReadOnlyList<Folder> _folders = [new(ChartType.Single, 21), new(ChartType.Single, 22)];
+    private SaveState _saved;
 
-    private bool IsFull => _folders!.Count == Holds;
+    private bool IsFull => _folders.Count == Holds;
+
+    private async Task Save(IReadOnlyList<Folder> folders)
+    {
+        (_folders, _saved) = (folders, SaveState.Saving);
+        await Task.Delay(700);
+        if (_folders == folders) _saved = SaveState.Saved;
+    }
 }

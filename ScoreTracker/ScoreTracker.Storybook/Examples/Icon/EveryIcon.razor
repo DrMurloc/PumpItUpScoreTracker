@@ -1,15 +1,23 @@
-<div data-cut>
+<div data-finder data-cut>
+    <div class="pg-find"><TextField InputType="TextType.Search" Label="Find an icon" Placeholder="A name or a use" /><p role="status" data-n>@Count icons. Press one to copy its name.</p></div>
     <div class="pg-all">
         @foreach (var (title, icons) in IconList.Groups)
         {
-            <h3 class="piu-eyebrow">@title</h3>
-            <div class="pg-icons">
-                @foreach (var icon in icons)
-                {
-                    <div class="pg-icon"><Icon Name="icon.Name" Size="Size.Large" /><span><b translate="no">@icon.Name</b><small>@icon.For</small></span></div>
-                }
+            <div role="group" aria-label="@title">
+                <h3 class="piu-eyebrow">@title</h3>
+                <div class="pg-icons">
+                    @foreach (var icon in icons)
+                    {
+                        <button type="button" class="pg-icon" data-copy="IconName.@icon.Name" data-said="IconName.@icon.Name copied" data-hand="Copy it from here|It’s selected. Press {0}.|It’s selected. Hold it, then pick Copy."><Icon Name="icon.Name" Size="Size.Large" /><span><b translate="no">@icon.Name</b><small>@icon.For</small></span></button>
+                    }
+                </div>
             </div>
         }
     </div>
-    <div class="pg-more"><Button Block="true" data-more>Show all @IconList.Groups.Sum(g => g.Icons.Count) icons</Button></div>
+    <div class="pg-more"><Button Block="true" data-more>Show all @Count icons</Button></div>
+    <div class="pg-none" data-none hidden><EmptyState Words="No icon for that" Note="Try what it does, like save or share." /></div>
 </div>
+
+@code {
+    private static readonly int Count = IconList.Groups.Sum(group => group.Icons.Count);
+}

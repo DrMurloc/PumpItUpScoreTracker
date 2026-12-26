@@ -18,6 +18,7 @@
 .pg-panel{max-width:26rem;margin-inline:auto}
 .pg-count{display:grid;grid-template-columns:minmax(0,22.5rem) minmax(0,1fr);align-items:center;gap:1rem 2rem}
 @@container stage (max-width:34rem){.pg-count{grid-template-columns:minmax(0,1fr)}}
+.ex-stage dialog[data-inline]{position:static;opacity:1;translate:none}
 .pg-ground{padding:1.625rem min(1.5rem,5cqi);background:var(--mix-bg);color:var(--mix-ink)}
 .pg-ground>*{max-width:22.5rem;margin-inline:auto}
 .pg-tight{display:grid;grid-template-columns:260px minmax(0,1fr);gap:1.75rem 2rem;align-items:start}
@@ -65,6 +66,16 @@
 
 <Section Title="Tight places">
     <Example Of="typeof(Examples.FolderPicker.TightPlaces)" Title="At 260 wide the arrows stand alone. In a page’s head it comes right under the title." NoCode="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="A span is a slider">
+            <ChildContent><div class="pg-full"><RangeSlider Label="Levels" Min="1" Max="26" Value="new NumberSpan(19, 23)" Bubbles="new FolderKind(MixEnum.Phoenix2, ChartType.Single)" /></div></ChildContent>
+            <Says>19 to 23 is one <a href="/Components/RangeSlider">RangeSlider</a>.</Says>
+        </Do>
+        <Dont Title="Not two pickers" Note="Nobody can tell which is the start, and it allows 23 to 19."><div class="pg-full">@On(19)@On(23)</div></Dont>
+    </Duo>
 </Section>
 
 @code {

@@ -1,0 +1,82 @@
+<style>
+.pg-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.625rem;padding:1rem}
+.pg-list{height:23.5rem;overflow:clip;padding:0 1rem;mask-image:linear-gradient(black calc(100% - 6rem),transparent)}
+.pg-list .piu-band+.piu-band{margin-top:1.25rem}
+.pg-week{display:grid;gap:1rem;padding:1.5rem}
+.pg-week>.piu-seg{justify-self:start}
+.pg-turns{display:grid;align-items:start}
+.pg-turns>*{grid-area:1/1;min-width:0}
+.pg-turns>:not([data-on]){visibility:hidden}
+.pg-pool{display:grid;gap:.5rem}
+.pg-pool>.line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.125rem .75rem}
+.pg-pool b{font:700 var(--type-title)/1.15 var(--font-display);letter-spacing:.01em}
+.pg-pool small{font-size:var(--type-note);color:var(--mix-ink-muted);font-variant-numeric:tabular-nums}
+.pg-pool>.piu-progress>.line{display:none}
+@@container stage (max-width:26rem){.pg-bar>.piu-seg{flex:1 0 100%}.pg-week{padding:1rem}.pg-week>.piu-seg{justify-self:stretch}.pg-week .piu-chartrow:nth-child(4){display:none}}
+</style>
+
+<Example Of="typeof(Examples.Segmented.TierList)" Title="The two groups above every tier list: what it’s ranked by, and how close you look. Press them." Flush="true" Live="true" />
+
+<Section Title="For the whole page">
+    <Example Of="typeof(Examples.Segmented.ForTheWholePage)" Title="Daily, Weekly and Monthly. The address keeps the pick, so a link opens on it. In Monthly, press a row to see what counts." Flush="true" Live="true" />
+</Section>
+
+<Section Title="With a number">
+    <Example Of="typeof(Examples.Segmented.WithANumber)" Title="A figure is over its word, so people compare before they press." Live="true" />
+    <Example Of="typeof(Examples.Segmented.WithACount)" Title="A count is behind it." Row="true" />
+</Section>
+
+<Section Title="In a form">
+    <Example Of="typeof(Examples.Segmented.InAForm)" Title="Full width, equal parts." Narrow="true" />
+</Section>
+
+<Section Title="In a panel’s head">
+    <Example Of="typeof(Examples.Segmented.InAHead)" Title="The small size, 32 high." Live="true" />
+</Section>
+
+<Section Title="One that can’t be picked">
+    <Example Of="typeof(Examples.Segmented.OneThatIsOff)" Title="It stays where it is, and the reason is printed. A tooltip can’t be read on a phone." />
+</Section>
+
+<Section Title="Every state">
+    <States Min="150">
+        <State Label="At rest"><Segmented Label="Charts" Items="Two" Value="@Any" /></State>
+        <State Label="Under a mouse"><div data-held="hover" data-held-part="label:last-child"><Segmented Label="Charts" Items="Two" Value="@Any" /></div></State>
+        <State Label="Reached by keyboard"><div data-held="focus" data-held-part="label"><Segmented Label="Charts" Items="Two" Value="@Any" /></div></State>
+        <State Label="The other one on"><Segmented Label="Charts" Items="Two" Value="@Passed" /></State>
+        <State Label="One off"><Segmented Label="Charts" Items="OneOff" Value="@Any" /></State>
+        <State Label="All off"><Segmented Label="Charts" Items="Two" Value="@Any" Disabled="true" /></State>
+    </States>
+</Section>
+
+<Section Title="Long words">
+    <Example Of="typeof(Examples.Segmented.InPortuguese)" Title="All four views, in Portuguese, on a phone. They wrap inside the same frame, and none is hidden." Phone="true" NoCode="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="One frame, one answer" Note="The tint says which one is on."><Segmented Label="Charts" Items="Types" Value="@Types[0].Value" /></Do>
+        <Dont Title="Not a solid button for what’s on" Note="It looks like something still to press."><Actions><Button Kind="Kind.Primary">Singles</Button><Button>Doubles</Button></Actions></Dont>
+        <Do Title="Tabs for another part of the page" Note="The page becomes about something else."><Tabs Label="Odin D23" Items="Places" Value="#scores" style="max-width:100%" /></Do>
+        <Dont Title="Not for places to go" Note="These three aren’t one thing cut three ways."><Segmented Label="Odin D23" Items="NotOneThing" Value="@("Scores")" /></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private const string Any = "Any";
+    private const string Passed = "Passed";
+
+    private static readonly Choice<string>[] Two = [new(Any, Any), new(Passed, Passed)];
+
+    private static readonly Choice<string>[] OneOff = [Two[0], Two[1] with { Disabled = true }];
+
+    private static readonly Choice<string>[] Types = [new("Singles", "Singles"), new("Doubles", "Doubles")];
+
+    private static readonly TabItem[] Places = [new("Scores", "#scores"), new("Comments", "#comments"), new("Stats", "#stats")];
+
+    private static readonly Choice<string>[] NotOneThing = [new("Scores", "Scores"), new("Comments", "Comments"), new("Stats", "Stats")];
+
+    private static readonly Choice<string>[] Three = [new("All", "All"), .. Types];
+
+    internal static readonly RenderFragment Picture = @<div class="piu-row" data-gap="8"><Segmented Label="Charts" Items="Three" Value="@("Singles")" /></div>;
+}

@@ -1,0 +1,23 @@
+<div class="pg-four">
+    <RangeSlider Label="Song length" Min="60" Max="380" Step="5" Format="Clock" Ticks="[60, 120, 180, 240, 300, 360]" NoneWords="Any" @bind-Value="_length" />
+    <RangeSlider Label="Grade" Min="0" Max="11" Format="grade => _grades[(int)grade]" Ticks="[0, 2, 4, 6, 8, 10]" NoneWords="Any" @bind-Value="_grade" />
+    <div class="piu-stack" data-gap="12">
+        <RangeSlider Label="Added in Phoenix" Min="0" Max="@(_versions.Length - 1)" Format="version => _versions[(int)version]" Ticks="[0, 9, 21]" NoneWords="Any" @bind-Value="_addedIn" />
+        <Switch Label="Debuts only" Note="Leaves out what an older mix had first." @bind-Value="_debutsOnly" />
+    </div>
+    <RangeSlider Label="Rest between charts" Min="10" Max="180" Step="5" Format="@(seconds => $"{seconds} s")" Ticks="[10, 60, 120, 180]" @bind-Value="_rest" />
+</div>
+
+@code {
+    private static readonly string[] _grades = ["A", "A+", "AA", "AA+", "AAA", "AAA+", "S", "S+", "SS", "SS+", "SSS", "SSS+"];
+
+    private static readonly string[] _versions = [.. Enumerable.Range(0, 9).Select(minor => $"v1.{minor:00}.0"), .. Enumerable.Range(0, 13).Select(minor => $"v2.{minor:00}.0")];
+
+    private NumberSpan _length = new(90, 135);
+    private NumberSpan _grade = new(6, 11);
+    private NumberSpan _addedIn = new(1, 8);
+    private NumberSpan _rest = new(To: 35);
+    private bool _debutsOnly;
+
+    private static string Clock(double seconds) => TimeSpan.FromSeconds(seconds).ToString("m\\:ss");
+}

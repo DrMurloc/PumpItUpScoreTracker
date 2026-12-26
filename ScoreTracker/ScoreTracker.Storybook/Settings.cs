@@ -37,7 +37,7 @@ public sealed class Settings
 
         var made = Made(type);
         var untouched = Activator.CreateInstance(made);
-        var all = PropertiesOf(Open(type))
+        var all = PropertiesOf(Open(type)).Where(p => p.DeclaringType != typeof(FieldBase) || type == typeof(Field))
             .Select(p => (p.PropertyType, Setting: new Setting(p.Name, TypeName(p, type), Default(made.GetProperty(p.Name)!, untouched), WordsOf(p))))
             .ToArray();
         Content = all.Where(p => IsContent(p.PropertyType)).Select(p => p.Setting).ToArray();

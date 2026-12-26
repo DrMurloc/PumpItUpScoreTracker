@@ -1,0 +1,8 @@
+<div class="piu-stack" data-gap="16">
+    <TextField Label="Community name" Value="Bay Area Pump It Up Freestyle and Speed Club" Error="A community with this name already exists. Pick another, or ask its creator for an invite." />
+    <Field Label="Who can join"><Segmented Block="true" Items="_ways" Value="@("Invite required")" /></Field>
+</div>
+
+@code {
+    private static readonly Choice<string>[] _ways = new[] { "Public", "Invite required", "Private" }.Select(way => new Choice<string>(way, way)).ToArray();
+}

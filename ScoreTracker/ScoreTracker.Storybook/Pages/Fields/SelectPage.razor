@@ -1,0 +1,89 @@
+<style>
+.pg-three{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))}
+.pg-two{display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));align-items:start}
+[data-list-open]{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem;min-width:0}
+.pg-on{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;justify-items:center;padding-block-end:1.5rem}
+.pg-phone{position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:min(100%,24.375rem);height:39rem;overflow:hidden;border-bottom:1px solid var(--line-strong);background:var(--mix-bg)}
+.pg-behind{position:absolute;inset:0;display:grid;align-content:start;gap:1rem;padding:1rem}
+.pg-behind::after{content:"";position:absolute;inset:0;background:var(--scrim)}
+.pg-phone>.piu-options{position:relative}
+.pg-own{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;align-content:start;width:min(100%,20rem);padding-inline:1rem}
+.pg-own figure{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;margin:0;overflow-wrap:anywhere}
+.pg-own figcaption{font-size:var(--type-note);line-height:1.45;color:var(--mix-ink-muted)}
+@@container (min-width:36rem){.pg-on{grid-template-columns:24.375rem minmax(0,1fr);padding:1.625rem 1.5rem}.pg-phone{border:1px solid var(--line-strong);border-radius:1.25rem}.pg-own{padding-inline:0}}
+.pg-sys{list-style:none;margin:0;padding:.375rem 0;border-radius:.75rem;background:var(--mix-ink);color:var(--mix-bg);font:400 1rem/1.25 system-ui,sans-serif}
+.pg-sys>li{padding:.375rem .75rem .375rem 2rem}
+.pg-sys>[data-on]::before{content:"✓";float:inline-start;margin-inline-start:-1.25rem}
+.pg-top .state,.pg-top .state-part,.pg-in{align-self:start}
+.pg-in{width:100%;max-width:max-content;min-width:0}
+</style>
+
+<Example Of="typeof(Examples.Select.ThreeKinds)" Title="Open all three: plain words, pictures, a second line." Live="true" />
+
+<Section Title="Open">
+    <Example Of="typeof(Examples.Select.Open)" Title="It’s under its box and is never narrower. A row that’s off says why." NoCode="true" />
+</Section>
+
+<Section Title="On a phone">
+    <p>Pictures and second lines come up from the bottom, under your thumb. Plain words keep the phone’s own list.</p>
+    <Example Of="typeof(Examples.Select.OnAPhone)" Flush="true" NoCode="true" />
+</Section>
+
+<Section Title="Not for three answers">
+    <p>Two to five short answers are a <a href="/Components/Segmented">Segmented</a>.</p>
+    <Duo>
+        <Do Title="Side by side" Note="You see what there is, and one press picks."><div class="pg-in"><Field Label="Chart type"><Segmented Items="Types" Value="@("All")" /></Field></div></Do>
+        <Dont Title="Behind a press" Note="Two presses, and until the first you can’t see what there is."><div class="pg-in"><Select Label="Chart type" Items="Types" Value="@("All")" /></div></Dont>
+    </Duo>
+</Section>
+
+<Section Title="A long list">
+    <Example Of="typeof(Examples.Select.ALongList)" Title="Sixty-four countries, by name: open it and type “new”. Two kinds of answers get a heading between them." Narrow="true" />
+</Section>
+
+<Section Title="Every state">
+    <div class="pg-top"><States Min="190">
+        <State Label="At rest"><Select Label="Reason" Items="Reasons" Value="@("Other")" /></State>
+        <State Label="Under a mouse"><Select Label="Reason" Items="Reasons" Value="@("Other")" data-force="hover" /></State>
+        <State Label="Reached by keyboard"><Select Label="Reason" Items="Reasons" Value="@("Other")" data-force="focus" /></State>
+        <State Label="None picked" Note="the words for it in grey"><Select Label="Mix" NoneWords="Follow current mix" Items="@Named("Phoenix 2", "Phoenix", "XX", "RISE", "RISE Arcade")" Value="@NoneYet" /></State>
+        <State Label="Loading its list" Note="the box is there at once"><Select Label="Game card" Load="Load.First" NoneWords="Loading your cards" Items="@Named()" Value="@NoneYet" /></State>
+        <State Label="Off"><Select Label="Board" Items="@Named("World", "Rivals", "Your peers", "Bay Area Pump")" Value="@("World")" Disabled="true" Why="Sign in to see the others." /></State>
+        <State Label="Its picture" Note="shut, the picked plate says it best"><Select Label="Result" ShowsPicture="true" Items="Results" Value="@("mg")" /></State>
+        <State Label="Wrong"><Select Label="Reason" NoneWords="Pick one" Items="Reasons" Value="@NoneYet" Error="Pick a reason." /></State>
+        <State Label="The picked one is gone" Note="it stays until you pick another"><Select Label="Saved settings" Items="Presets" Value="@("Semifinals")" /></State>
+    </States></div>
+</Section>
+
+<Section Title="Long words">
+    <Example Of="typeof(Examples.Select.InFrench)" Title="The box cuts them, the list never does. This is French, at 48 letters." Narrow="true" />
+</Section>
+
+@code {
+    private const string? NoneYet = null;
+
+    private static readonly Choice<string>[] Types = [new("All", "All"), new("Singles", "Singles"), new("Doubles", "Doubles")];
+
+    private static readonly Choice<string?>[] Reasons = Named("Doesn’t match my personal skills", "I don’t like the chart", "Not relevant to category", "I just want to hide the chart", "The category isn’t interesting to me", "Other");
+
+    private static readonly Choice<string>[] Results =
+    [
+        new("broken", "Broken"), Plate("tg", PhoenixPlate.TalentedGame, "up to 10 misses"), Plate("mg", PhoenixPlate.MarvelousGame, "up to 5 misses"), Plate("sg", PhoenixPlate.SuperbGame, "no misses")
+    ];
+
+    private static readonly Choice<string>[] Presets =
+    [
+        new("bracket", "Friday bracket") { Note = "Singles 18 to 21, 5 charts" }, new("warm-up", "Warm-up") { Note = "Doubles 14 to 17, 3 charts" }, new("finals", "Finals") { Note = "Doubles 23 to 25, 7 charts" }
+    ];
+
+    private static readonly Choice<string>[] Boards =
+    [
+        new("All", "All"), new("S22", "S22") { Picture = @<DifficultyBubble Type="ChartType.Single" Level="22" Mix="MixEnum.Phoenix2" /> }, new("D23", "D23") { Picture = @<DifficultyBubble Type="ChartType.Double" Level="23" Mix="MixEnum.Phoenix2" /> }
+    ];
+
+    private static Choice<string?>[] Named(params string[] names) => names.Select(name => new Choice<string?>(name, name)).ToArray();
+
+    private static Choice<string> Plate(string value, PhoenixPlate plate, string note) => new(value, plate.GetName()) { Note = note, Picture = @<GameArt Art="ArtKind.Plate" Name="@plate.GetName()" Mix="MixEnum.Phoenix2" Hidden="true" /> };
+
+    internal static readonly RenderFragment Picture = @<div data-list-open style="width:14rem"><Select Label="Board" Items="Boards" Value="@("S22")" /><StillList Label="Board" Items="Boards" Value="@("S22")" /></div>;
+}

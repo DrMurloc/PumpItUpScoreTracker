@@ -1,0 +1,55 @@
+@inherits MyCharts
+<div class="pg-bar"><Segmented T="View" Block="true" Label="View" Items="_views" Value="_view" ValueChanged="Show" /><span class="piu-tail"><DensitySwitch RememberAs="StorybookTierLists" @bind-Value="_density" /></span></div>
+<div class="pg-list" data-fades-out><ChartList Groups="Tiers" Density="_density" Load="_load" OnToDo="SaveToDo" Empty="No charts at this level" aria-label="Single 20" /></div>
+
+@code {
+    private static readonly Choice<View>[] _views = [new(View.Community, "Community"), new(View.Personalized, "Personalized"), new(View.MyScores, "My scores")];
+
+    private static readonly Dictionary<View, (string Name, TierColor Color, string[] Charts)[]> _tiers = new()
+    {
+        [View.Community] =
+        [
+            ("High", TierColor.High, ["Spooky Macaron S20", "The End of the World ft. Skizzo S20", "Curiosity Overdrive S20"]), ("Average", TierColor.Average, ["Dancing S20"]),
+            ("Low", TierColor.Low, ["8 6 S20", Longest, "Good Night S20", "Kokugen Kairou Labyrinth S20", "Chase Me S20", "Solve My Hurt - SHORT CUT - S20", "Necromancy S20", "MilK S20"])
+        ],
+        [View.Personalized] =
+        [
+            ("High", TierColor.High, ["The End of the World ft. Skizzo S20", "Spooky Macaron S20", "Dancing S20", "8 6 S20"]), ("Average", TierColor.Average, ["Curiosity Overdrive S20", Longest, "Good Night S20"]),
+            ("Low", TierColor.Low, ["Kokugen Kairou Labyrinth S20", "Chase Me S20", "Solve My Hurt - SHORT CUT - S20", "Necromancy S20", "MilK S20"])
+        ],
+        [View.MyScores] =
+        [
+            ("Amazing", TierColor.None, ["The End of the World ft. Skizzo S20"]), ("Very Good", TierColor.None, ["Spooky Macaron S20", "Curiosity Overdrive S20"]), ("Good", TierColor.None, ["Dancing S20"]),
+            ("Average", TierColor.None, ["8 6 S20", Longest, "Good Night S20", "Kokugen Kairou Labyrinth S20", "Chase Me S20"]), ("Very Low", TierColor.None, ["Solve My Hurt - SHORT CUT - S20", "Necromancy S20"]),
+            ("Why Don’t You Get Up and Dance, Man?", TierColor.None, ["MilK S20"])
+        ]
+    };
+
+    private const string Longest = "Pneumonoultramicroscopicsilicovolcanoconiosis ft. Kagamine Len/GUMI S20";
+
+    private View _view;
+    private View _loaded;
+    private Load _load;
+    private UiDensity _density;
+
+    private ChartGroup[] Tiers => _tiers[_loaded].Select(tier => new ChartGroup(tier.Name, tier.Charts.Select(chart => Mine(chart)).ToArray()) { Color = tier.Color, Folds = false }).ToArray();
+
+    private async Task Show(View view)
+    {
+        _view = view;
+        if (view == View.Personalized)
+        {
+            _load = Load.Replacing;
+            await Task.Delay(700);
+        }
+
+        if (view == _view) (_loaded, _load) = (view, Load.Ready);
+    }
+
+    private enum View
+    {
+        Community,
+        Personalized,
+        MyScores
+    }
+}

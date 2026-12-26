@@ -50,7 +50,8 @@ public sealed class PlaygroundTests : StorybookTestBase
         this.RenderInteractive();
         var play = Open("Panel").FindComponent<LivePlay>();
 
-        await Knob(play, "Body").QuerySelectorAll("input")[1].ChangeAsync(new ChangeEventArgs { Value = "on" });
+        await Knob(play, "Body").QuerySelectorAll("input")[2].ChangeAsync(new ChangeEventArgs { Value = "on" });
+        await Knob(play, "Actions").QuerySelector("input")!.ChangeAsync(new ChangeEventArgs { Value = false });
         Assert.Equal("""
                      <Panel Title="October" Note="Best 12 charts count" Flush>
                          <ChildContent>

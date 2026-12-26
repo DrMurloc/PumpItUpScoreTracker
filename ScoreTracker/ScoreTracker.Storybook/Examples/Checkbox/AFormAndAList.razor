@@ -1,0 +1,38 @@
+<div class="pg-two">
+    <Panel Title="Import scores"><div class="pg-form">
+        <TextField Label="piugame.com username" @bind-Value="_username" />
+        <div class="piu-checks" role="group" aria-label="Import">
+            <Checkbox Label="Remember my password on this device" @bind-Value="_remembers" />
+            <Checkbox Label="Record broken scores as your best" @bind-Value="_recordsBroken" />
+        </div>
+        <Actions><Button Kind="Kind.Primary" Busy="_imports" OnClick="Import">Import scores</Button></Actions>
+    </div></Panel>
+    <Panel Title="Weekly Charts">
+        <SettingRow Label="Singles"><Switch @bind-Value="_singles" /></SettingRow>
+        <SettingRow Label="Doubles"><Switch @bind-Value="_doubles" /></SettingRow>
+        <div class="pg-week">
+            @foreach (var item in _week.Select(chart => SampleScores.On(chart, Mix)).Where(item => item.Chart.Type == ChartType.Single ? _singles : _doubles))
+            {
+                <ChartTile @key="item.Chart.Id" Item="@(item with { Yours = [], ShowScore = false, Value = null })" />
+            }
+        </div>
+    </Panel>
+</div>
+
+@code {
+    private static readonly string[] _week = [.. new[] { 11, 2, 47, 20, 14, 33, 5, 40 }.Select(at => SampleScores.TopFifty[at].Name)];
+
+    private string _username = "TWISTR";
+    private bool _remembers = true;
+    private bool _recordsBroken;
+    private bool _imports;
+    private bool _singles = true;
+    private bool _doubles = true;
+
+    private async Task Import()
+    {
+        _imports = true;
+        await Task.Delay(700);
+        _imports = false;
+    }
+}
