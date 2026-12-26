@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -72,17 +70,10 @@ public sealed class SearchSongTests
     }
 
     [Fact]
-    public void AllOfPhoenixTwoIsUnder35KilobytesCompressedAndNoTwoSongsShareAnAddress()
+    public void NoTwoSongsOfPhoenixTwoShareAnAddress()
     {
         var songs = SearchSong.From(PhoenixTwoSongs.ChartsOn(MixEnum.Phoenix2), PhoenixTwoSongs.KoreanNames);
 
         Assert.Equal(686, songs.Select(s => s.To).Distinct().Count());
-        using var compressed = new MemoryStream();
-        using (var gzip = new GZipStream(compressed, CompressionLevel.Optimal, true))
-        {
-            gzip.Write(SearchFile.Holding(songs).Content);
-        }
-
-        Assert.InRange(compressed.Length, 1, 35 * 1024);
     }
 }

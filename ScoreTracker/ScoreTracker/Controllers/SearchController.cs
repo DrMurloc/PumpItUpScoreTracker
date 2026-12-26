@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Net.Http.Headers;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Commands;
 using ScoreTracker.Domain.Records;
@@ -15,6 +16,8 @@ namespace ScoreTracker.Web.Controllers;
 public sealed class SearchController(SearchFiles files, SearchPeople people, IMediator mediator) : Controller
 {
     private const int LongestQuestion = 2048;
+    private const string JsonFile = "application/json; charset=utf-8";
+    private const string Gzip = "gzip";
 
     private static readonly Dictionary<string, SearchEnd> Ends = new()
     {
@@ -84,6 +87,16 @@ public sealed class SearchController(SearchFiles files, SearchPeople people, IMe
     private FileContentResult Answer(SearchFile file, string hash, string keptBy)
     {
         Response.Headers.CacheControl = hash == file.Hash ? $"{keptBy}, max-age=31536000, immutable" : "no-store";
-        return File(file.Content, "application/json; charset=utf-8");
+        if (file.Packed == null) return File(file.Content, JsonFile);
+        Response.Headers.Vary = HeaderNames.AcceptEncoding;
+        if (!TakesGzip()) return File(file.Content, JsonFile);
+        Response.Headers.ContentEncoding = Gzip;
+        return File(file.Packed, JsonFile);
+    }
+
+    private bool TakesGzip()
+    {
+        return Request.GetTypedHeaders().AcceptEncoding.Any(way =>
+            way.Value.Equals(Gzip, StringComparison.OrdinalIgnoreCase) && way.Quality != 0);
     }
 }
