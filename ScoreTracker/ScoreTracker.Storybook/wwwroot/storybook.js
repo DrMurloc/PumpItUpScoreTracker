@@ -176,6 +176,29 @@
       if (!letters.length) { clearInterval(typing); setTimeout(() => { by.disabled = false; }, 400); }
     }, 1000 / 12);
   }));
+  const searchIn = part => $('[role=combobox]', part);
+  const holdList = (picker, as) => { picker.dataset.held = picker.dataset.open = as; $('.hits', picker).removeAttribute('popover'); searchIn(picker).setAttribute('aria-expanded', 'true'); };
+  const letGo = picker => {
+    for (const name of ['data-held', 'data-open']) picker.removeAttribute(name);
+    $('.hits', picker).setAttribute('popover', 'manual'); searchIn(picker).setAttribute('aria-expanded', 'false'); searchIn(picker).removeAttribute('aria-activedescendant');
+  };
+  const BEGUN = '[data-begins] .piu-picker[data-held=list]';
+  PIU.arrives('.piu-picker[data-held]', picker => { holdList(picker, picker.dataset.held); picker.dataset.answers ??= ''; });
+  PIU.arrives('[data-begins] .live:not([inert]) .piu-picker', picker => {
+    const all = $$('.piu-picker', picker.closest('.in-mix, .live')); holdList(picker, picker.dataset.held ?? 'list');
+    PIU.write(searchIn(picker), picker.closest('[data-begins]').dataset.begins.split('|')[all.indexOf(picker)]);
+  });
+  document.addEventListener('pointerdown', e => $$(BEGUN).forEach(picker => { if (!picker.contains(e.target) || e.target.closest('.piu-box')) letGo(picker); }), true);
+  document.addEventListener('keydown', e => { const picker = e.target.closest?.(BEGUN); if (picker && !['ArrowUp', 'ArrowDown', 'Enter', 'Tab', 'Shift'].includes(e.key)) letGo(picker); }, true);
+  document.addEventListener('click', e => { const row = e.target.closest?.(`${BEGUN} [role=option]`); if (row) setTimeout(letGo, 0, row.closest('.piu-picker')); });
+  document.addEventListener('pointerdown', e => {
+    const key = e.target.closest?.('[data-key]')?.dataset.key; if (!key) return; e.preventDefault(); const box = searchIn(e.target.closest('.in-mix, .live')); PIU.type(box, key === 'back' ? box.value.slice(0, -1) : box.value + key);
+  });
+  document.addEventListener('input', e => { if (e.target.closest?.('[data-asks-each-letter]')) PIU.tellNow(e.target); });
+  document.addEventListener('click', e => {
+    const by = e.target.closest?.('[data-types-fast]'); if (!by) return; const letters = [...by.dataset.typesFast], box = searchIn(by.closest('.in-mix, .live')); let typed = ''; box.focus({ preventScroll: true });
+    const typing = setInterval(() => { typed += letters.shift(); PIU.type(box, typed); if (!letters.length) clearInterval(typing); }, 90);
+  });
   PIU.arrives('[data-shows-its-end] textarea', box => { box.scrollTop = box.scrollHeight; });
   const toFirstWrong = form => $('.piu-field[data-error] input', form)?.focus(); let saved = null;
   document.addEventListener('focusin', e => e.target.closest('[data-form]')?.querySelector('[data-force=focus]')?.removeAttribute('data-force'));

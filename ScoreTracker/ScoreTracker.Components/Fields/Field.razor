@@ -7,6 +7,7 @@
 
 @code {
     private readonly string _id = NewId();
+    private readonly List<(object By, string Words)> _wrongInside = [];
 
     private NameBeside _beside = null!;
 
@@ -17,7 +18,19 @@
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
-    protected override void OnInitialized() => _beside = new NameBeside(_id, $"{_id}-c");
+    protected internal override string? Wrong => Error ?? _wrongInside.Select(each => each.Words).FirstOrDefault();
+
+    protected override void OnInitialized() => _beside = new NameBeside(_id, $"{_id}-c") { Judge = Judge };
+
+    private void Judge(object by, string? words)
+    {
+        var at = _wrongInside.FindIndex(each => each.By == by);
+        if ((at < 0 ? null : _wrongInside[at].Words) == words) return;
+        if (at < 0) _wrongInside.Add((by, words!));
+        else if (words == null) _wrongInside.RemoveAt(at);
+        else _wrongInside[at] = (by, words);
+        StateHasChanged();
+    }
 
     internal static string NewId() => $"field-{Guid.NewGuid():N}"[..14];
 

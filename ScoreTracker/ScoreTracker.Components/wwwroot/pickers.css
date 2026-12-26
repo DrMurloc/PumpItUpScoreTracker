@@ -275,3 +275,6 @@ html:has(.piu-picker[data-open=sheet]:not([data-held])>.in:popover-open){overflo
 .piu-picker>.loose:empty,.piu-picker>.loose:has(>.piu-hide:only-child){display:block;height:0;margin:0;padding:0}
 .piu-picker:focus{outline:0}
 .piu-mix .chev{display:flex}
+.piu-picker .none[data-line-down]{display:none;padding-bottom:.75rem}
+[data-offline] .piu-picker .hits>:is(.none,.list){display:none}
+[data-offline] .piu-picker .hits>.none[data-line-down]{display:block}

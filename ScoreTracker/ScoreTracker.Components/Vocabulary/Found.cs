@@ -11,6 +11,9 @@ public sealed record Found<T>(
     [Says("Matched too, and shown beside the name: a player’s game tag.")]
     public string? Also { get; init; }
 
+    [Says("A quiet line under the name: “#3 in the world”, “19,000 Singles”. A chart has its artist there by itself.")]
+    public string? Note { get; init; }
+
     [Says("Your rival, or in one of your communities: the sign after the name.")]
     public PlayerMark Mark { get; init; }
 

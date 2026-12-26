@@ -1,0 +1,11 @@
+<div class="piu-stack" data-gap="16">
+    <SearchPicker T="Chart" Label="Chart" Placeholder="Song or chart" Search="SampleSearch.Charts(Mix)" Recent="LastPlayed" @bind-Value="_chart" />
+    <SearchPicker T="PlayerCard" Label="Compare with" Placeholder="Player’s name" Search="SampleSearch.Players" @bind-Value="_player" />
+</div>
+
+@code {
+    private Chart? _chart = SampleScores.Of("Gargoyle D20").Chart;
+    private PlayerCard? _player = SamplePlayers.Twistr;
+
+    private Found<Chart>[] LastPlayed => [SampleSearch.Of(SampleScores.Of("Gargoyle - FULL SONG - S21").Chart, Mix), SampleSearch.Of(SampleCharts.Odin, Mix), SampleSearch.Of(SampleCharts.Altale, Mix)];
+}

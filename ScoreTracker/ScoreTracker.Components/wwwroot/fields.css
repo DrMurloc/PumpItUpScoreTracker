@@ -142,6 +142,8 @@
 .piu-login .help{margin:0;font-size:var(--type-note);line-height:1.45;color:var(--mix-ink-muted);text-wrap:pretty}
 .piu-login>.keep>.piu-check~.help{padding-inline-start:1.9375rem}
 .piu-login>.keep:has(:checked)>[data-said=once],.piu-login>.keep:not(:has(:checked))>[data-said=kept]{display:none}
+.piu-innumber~.wrong{flex:1 1 100%;display:flex;gap:.375rem;font-size:var(--type-note);line-height:1.45;color:var(--danger)}
+.piu-innumber~.wrong>.piu-icon{width:1rem;height:1rem;margin-top:.0625rem}
 .piu-stack:has(>.piu-field[data-width=half])>:where(.piu-check,.piu-seg,.piu-why,.piu-setting){grid-column:1/-1}
 .piu-box[data-select]>.chev{display:flex}
 :is(.piu-select,.piu-options) .pic{display:inline-flex;flex:none}

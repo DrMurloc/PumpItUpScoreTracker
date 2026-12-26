@@ -233,6 +233,15 @@ public static class Stories
             Records = [typeof(PiuLogin)],
             Picture = TextFieldPage.Picture
         },
+        new("NumberField", "Number field", typeof(NumberFieldPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "A box for a number that isn’t a score.",
+            OtherWords = "numeric input number stepper quantity min max spin",
+            Components = [typeof(NumberField<>)],
+            Playground = NumberFieldPage.Playground,
+            Picture = NumberFieldPage.Picture
+        },
         new("Select", "Select", typeof(SelectPage), Components, "Fields")
         {
             WorksWith = WorksWith.TheBrowser,
@@ -241,6 +250,16 @@ public static class Stories
             Components = [typeof(Select<>)],
             Records = [typeof(Choice<>)],
             Picture = SelectPage.Picture
+        },
+        new("SearchPicker", "Search picker", typeof(SearchPickerPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "Type a few letters, get matching charts, songs or players with their pictures, press one.",
+            OtherWords = "autocomplete typeahead combobox find player lookup and",
+            Components = [typeof(SearchPicker<>)],
+            Records = [typeof(Found<>)],
+            Picture = SearchPickerPage.Picture,
+            PictureWidth = 340
         },
         new("RangeSlider", "Range slider", typeof(RangeSliderPage), Components, "Fields")
         {

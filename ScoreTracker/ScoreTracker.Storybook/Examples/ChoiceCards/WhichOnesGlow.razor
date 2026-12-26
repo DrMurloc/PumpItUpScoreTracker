@@ -1,0 +1,81 @@
+<Panel>
+    <div class="pg-scores">
+        @foreach (var mine in _four)
+        {
+            <div>
+                <DifficultyBubble Chart="mine.Chart" Mix="Mix" />
+                <OwnScore Chart="mine.Chart" Score="mine.EntryOn(Mix)!" Mix="Mix" Standing="mine.Standing" Colors="Colors" Plain="true" />
+                <small>@Under(mine)</small>
+            </div>
+        }
+    </div>
+    <div class="pg-glow"><ChoiceCards Label="Glow" Items="Rules" @bind-Value="_rule">
+        <Detail Context="rule">
+            @if (rule == GlowRule.TopPlaces)
+            {
+                <NumberField T="int" Label="Top places" Buttons="true" Min="1" Max="50" @bind-Value="_places" />
+            }
+            else if (rule == GlowRule.TopPercent)
+            {
+                <NumberField T="int" Label="Top percent" Buttons="true" Min="1" Max="50" Unit="%" @bind-Value="_percent" />
+            }
+            else if (rule == GlowRule.UnderPointsToNextGrade)
+            {
+                <div class="piu-stack">
+                    <NumberField T="int" Label="Points from the next grade" Buttons="true" Min="1" Max="5000" Step="100" Quick="[500, 1000, 2500, 5000]" @bind-Value="_within" />
+                    @HowStrong
+                </div>
+            }
+            else if (rule == GlowRule.LastPercentOfGrade)
+            {
+                <div class="piu-stack">
+                    <NumberField T="int" Label="Percent of a grade" Buttons="true" Min="1" Max="100" Step="5" Unit="%" Quick="[10, 20, 30, 50, 100]" @bind-Value="_last" />
+                    @HowStrong
+                </div>
+            }
+        </Detail>
+    </ChoiceCards></div>
+</Panel>
+
+@code {
+    private static readonly SampleScore[] _four = new[] { "The End of the World ft. Skizzo S20", "Gargoyle - FULL SONG - S21", "Cleaner - SHORT CUT - S22", "Point Break D23" }.Select(SampleScores.Of).ToArray();
+
+    private static readonly Choice<GlowStrength>[] _strengths = [new(GlowStrength.One, "One glow"), new(GlowStrength.BrighterTheCloser, "Brighter the closer")];
+
+    private GlowRule _rule = GlowRule.TopPercent;
+    private GlowStrength _strength = GlowStrength.One;
+    private int? _places = 1;
+    private int? _percent = 10;
+    private int? _within = 1000;
+    private int? _last = 20;
+
+    private Choice<GlowRule>[] Rules =>
+    [
+        new(GlowRule.PerfectGames, "Perfect Games only") { Note = "A 1,000,000 glows; nothing else does." },
+        new(GlowRule.TopPlaces, _places is null or 1 ? "Top 1 place" : $"Top {_places} places") { Note = "Among your peers, by place — ties share a place." },
+        new(GlowRule.TopPercent, $"Top {_percent ?? 1}%") { Note = "Of your peers." },
+        new(GlowRule.UnderPointsToNextGrade, $"Under {_within ?? 1:N0} points from the next grade") { Note = "No peers needed. SSS+ counts a Perfect Game as its next line." },
+        new(GlowRule.LastPercentOfGrade, $"In the last {_last ?? 1}% of a grade") { Note = $"Grows with the grade: the last {LastOf(5_000)} points of an S, {LastOf(10_000)} of an AAA, {LastOf(100_000)} of a Phoenix 2 A." },
+        new(GlowRule.Off, "Off") { Note = "No glow anywhere, Perfect Games included." }
+    ];
+
+    private bool IsAboutTheGrade => _rule is GlowRule.UnderPointsToNextGrade or GlowRule.LastPercentOfGrade;
+
+    private ScoreColors Colors => new(ScoreColorSystem.JudgementSpectrum, _rule, _rule switch
+    {
+        GlowRule.TopPlaces => _places,
+        GlowRule.TopPercent => _percent,
+        GlowRule.UnderPointsToNextGrade => _within,
+        _ => _last
+    } ?? 1, _strength);
+
+    private RenderFragment HowStrong => @<Segmented Label="Glow strength" Block="true" Size="Size.Small" Items="_strengths" @bind-Value="_strength" />;
+
+    private string LastOf(int width) => $"{width * (_last ?? 1) / 100:N0}";
+
+    private string Under(SampleScore mine)
+    {
+        var progress = GradeProgress.Of(mine.Number!.Value, MixEnum.Phoenix2);
+        return IsAboutTheGrade && !progress.IsPerfectGame ? $"{progress.PointsToNext:N0} to {progress.NextGrade?.GetName() ?? "a Perfect Game"}" : $"#{mine.Standing!.Ahead + 1} of {mine.Standing.Passed + 1}";
+    }
+}

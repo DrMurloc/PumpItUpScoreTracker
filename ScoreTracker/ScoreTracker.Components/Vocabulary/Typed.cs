@@ -9,7 +9,7 @@ internal sealed class Typed<T>(Func<T, string> write)
 
     public string Text { get; private set; } = "";
 
-    public string Put { get; private set; } = "";
+    public string LastPut { get; private set; } = "";
 
     public int Puts { get; private set; }
 
@@ -25,7 +25,13 @@ internal sealed class Typed<T>(Func<T, string> write)
     {
         if (!_echoes.IsNews(fromThePage)) return;
         if (IsWriting) _aside = write(fromThePage);
-        else PutThere(write(fromThePage));
+        else Put(write(fromThePage));
+    }
+
+    public void Put(string text)
+    {
+        Puts++;
+        (Text, LastPut, _aside, IsWriting, TooMany) = (text, text, null, false, 0);
     }
 
     public void Tell(T toThePage) => _echoes.Tell(toThePage);
@@ -45,7 +51,7 @@ internal sealed class Typed<T>(Func<T, string> write)
     {
         (IsWriting, TooMany) = (writing.On, writing.TooMany);
         if (TooMany > 0) _aside = null;
-        if (!IsWriting && _aside != null) PutThere(_aside);
+        if (!IsWriting && _aside != null) Put(_aside);
     }
 
     public void Judge(string? wrong)
@@ -59,10 +65,4 @@ internal sealed class Typed<T>(Func<T, string> write)
         1 => L["That’s one letter too many."].Value,
         _ => L["That’s {0} letters too many.", TooMany.ToString("N0")].Value
     };
-
-    private void PutThere(string text)
-    {
-        Puts++;
-        (Text, Put, _aside, TooMany) = (text, text, null, 0);
-    }
 }

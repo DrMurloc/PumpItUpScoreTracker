@@ -11,7 +11,9 @@ namespace ScoreTracker.Tests.Components.Library;
 
 public sealed class NextRowTests : ComponentTestBase
 {
-    private static readonly Regex EachDrawingsOwn = new("(?<=\")(pop|help|own|folder|row|name|why|ask|field|login|seg|set|tick|flip|tabs)-[0-9a-f]+(?=(-[a-zA-Z0-9-]+)?( field-[0-9a-f]+-b)?\")|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
+    private static readonly Regex EachDrawingsOwn = new("(?<=[\" ])(pop|help|own|folder|row|name|why|ask|field|login|seg|set|tick|flip|tabs|search)-[0-9a-f]+(?=(-[a-zA-Z0-9-]+)?[\" ])|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
+
+    private static readonly Func<string, CancellationToken, Task<IReadOnlyList<Found<string>>>> NothingYet = (_, _) => Task.FromResult<IReadOnlyList<Found<string>>>([]);
 
     private static readonly PlayMark InTheTop50 = new(PlayMarkKind.Top50, "6th", "In your PUMBILITY top 50");
 
@@ -47,6 +49,8 @@ public sealed class NextRowTests : ComponentTestBase
         [typeof(Checkbox)] = [("Label", "Phoenix 2", "Everything"), ("Value", true, false), ("Mixed", false, true), ("Note", "1,204 scores", null), ("Error", null, "Tick this to go on.")],
         [typeof(Field)] = [("Label", "Glow", "Discord"), ("Note", "Ties share a place.", null), ("Error", null, "Pick 50 or fewer."), ("Optional", true, false), ("Disabled", false, true)],
         [typeof(TextField)] = [("Label", "Match name", "Your note"), ("Value", "Semifinal, station 2", "Count eights."), ("MaxLength", 24, 500), ("Placeholder", null, "Final"), ("Error", "Give it a name.", null), ("InputType", TextType.Text, TextType.Url)],
+        [typeof(NumberField<int>)] = [("Label", "Cards per draw", "Rest"), ("Value", 7, 1234), ("Min", 1, null), ("Max", 30, null), ("Step", 1, 5), ("Buttons", true, false), ("Quick", new[] { 3, 7 }, null), ("Unit", null, "sec"), ("Error", "That’s one too many.", null)],
+        [typeof(SearchPicker<string>)] = [("Label", "Artist", "Add a rival"), ("Search", NothingYet, NothingYet), ("Value", "USAO", "Doin"), ("Placeholder", "Name", null), ("Recent", new[] { new Found<string>("Doin", FoundKind.Plain, "Doin") }, null), ("Error", null, "Pick somebody.")],
         [typeof(LoginFields)] = [("Value", new PiuLogin("TWISTR", "", true), new PiuLogin("NARAE")), ("Error", null, "piugame.com said no."), ("CanRemember", true, false)],
         [typeof(Segmented<string>)] = [("Label", "Period", "Charts"), ("Items", Answers("Daily", "Weekly", "Monthly"), Answers("Any", "Passed")), ("Value", "Weekly", "Any"), ("Block", true, false), ("Size", Size.Small, Size.Medium)],
         [typeof(Tabs)] = [("Label", "Pages", "Parts"), ("Items", new TabItem[] { new("Rankings", "/a"), new("Members", "/b") { Count = 2 } }, new TabItem[] { new("Scores", "/c"), new("Stats", "/d"), new("History", "/e") }), ("Value", "/b", "/c")],

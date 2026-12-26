@@ -1,0 +1,46 @@
+<Panel Title="Score calculator" Note="Type the counts from a result screen.">
+    <ChildContent>
+        <div class="pg-six">
+            <NumberField T="int" Label="Perfect" Min="0" Max="9999" @bind-Value="_perfect" />
+            <NumberField T="int" Label="Great" Min="0" Max="9999" @bind-Value="_great" />
+            <NumberField T="int" Label="Good" Min="0" Max="9999" @bind-Value="_good" />
+            <NumberField T="int" Label="Bad" Min="0" Max="9999" @bind-Value="_bad" />
+            <NumberField T="int" Label="Miss" Min="0" Max="9999" @bind-Value="_miss" />
+            <NumberField T="int" Label="Max combo" Min="0" Max="9999" Error="@(_combo > Notes ? $"This play has {Notes:N0} notes." : null)" @bind-Value="_combo" />
+        </div>
+    </ChildContent>
+    <Foot>
+        <div class="pg-out" role="status">
+            @if (Notes is 0 or > 9999 || _combo > Notes)
+            {
+                @:Fill out the judgements to see results.
+            }
+            else
+            {
+                <Score Value="new ScoreEntry(Total, Plate)" Mix="MixEnum.Phoenix2" Size="Size.Large" />
+            }
+        </div>
+    </Foot>
+</Panel>
+
+@code {
+    private int? _perfect = 972;
+    private int? _great = 13;
+    private int? _good = 1;
+    private int? _bad = 0;
+    private int? _miss = 1;
+    private int? _combo = 601;
+
+    private int Notes => (_perfect ?? 0) + (_great ?? 0) + (_good ?? 0) + (_bad ?? 0) + (_miss ?? 0);
+
+    private int Total => (int)((.995 * ((_perfect ?? 0) + .6 * (_great ?? 0) + .2 * (_good ?? 0) + .1 * (_bad ?? 0)) + .005 * (_combo ?? 0)) / Notes * 1_000_000);
+
+    private PhoenixPlate Plate => (_miss ?? 0) switch
+    {
+        > 20 => PhoenixPlate.RoughGame,
+        > 10 => PhoenixPlate.FairGame,
+        > 5 => PhoenixPlate.TalentedGame,
+        > 0 => PhoenixPlate.MarvelousGame,
+        _ => _bad > 0 ? PhoenixPlate.SuperbGame : _good > 0 ? PhoenixPlate.ExtremeGame : _great > 0 ? PhoenixPlate.UltimateGame : PhoenixPlate.PerfectGame
+    };
+}

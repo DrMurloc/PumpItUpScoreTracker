@@ -11,6 +11,6 @@ public static class Closest
     internal static IReadOnlyList<Found<T>> First<T>(IEnumerable<Found<T>> found, string typed)
     {
         var (wanted, whole) = (new Wanted(typed), typed.Trim());
-        return found.OrderBy(wanted.In).ThenBy(each => !each.Name.Equals(whole, StringComparison.OrdinalIgnoreCase)).ToArray();
+        return found.GroupBy(each => each.Group).SelectMany(group => group.OrderBy(wanted.In).ThenBy(each => !each.Name.Equals(whole, StringComparison.OrdinalIgnoreCase))).ToArray();
     }
 }

@@ -54,7 +54,7 @@ public sealed class SettingsTests : StorybookTestBase
 
     private static IEnumerable<Type> RecordsIn(Type type)
     {
-        if (type.IsGenericParameter) return type.GetGenericParameterConstraints().SelectMany(RecordsIn);
+        if (type.IsGenericParameter) return type.GetGenericParameterConstraints().Where(least => least.IsClass).SelectMany(RecordsIn);
         var inside = type.GetGenericArguments().SelectMany(RecordsIn);
         return type.Assembly == typeof(Crumb).Assembly && type.GetMethod("<Clone>$") != null ? inside.Append(Open(type)) : inside;
     }
@@ -73,6 +73,12 @@ public sealed class SettingsTests : StorybookTestBase
 
         Assert.Equal(("ColumnPicker", "ColumnPicker<T>"), (Settings.Of(typeof(ColumnPicker<>)).Name, Settings.Of(typeof(ColumnPicker<>)).Heading));
         Assert.Contains(("Columns", "IReadOnlyList<Column<T>>", "required"), Listed(typeof(ColumnPicker<>)));
+
+        Assert.Equal(("NumberField", "NumberField<T>"), (Settings.Of(typeof(NumberField<>)).Name, Settings.Of(typeof(NumberField<>)).Heading));
+        Assert.Contains(("Min", "T?", "null"), Listed(typeof(NumberField<>)));
+        Assert.Contains(("Step", "T", "1"), Listed(typeof(NumberField<>)));
+        Assert.Contains(("Quick", "IReadOnlyList<T>?", "null"), Listed(typeof(NumberField<>)));
+        Assert.Contains(("ValueChanged", "EventCallback<T?>", "–"), Settings.Of(typeof(NumberField<>)).Events.Select(each => (each.Name, each.Type, "–")));
 
         Assert.Equal(("Column", "Column<BoardEntry>"), (Settings.Of(typeof(Column<BoardEntry>)).Name, Settings.Of(typeof(Column<BoardEntry>)).Heading));
         Assert.Contains(("Title", "string", "required"), Listed(typeof(Column<BoardEntry>)));

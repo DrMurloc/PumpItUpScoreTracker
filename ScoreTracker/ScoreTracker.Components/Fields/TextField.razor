@@ -94,7 +94,7 @@
         get
         {
             if (MaxLength is not { } most || IsSearch) return null;
-            var (left, near) = (most - _typed.Put.Length, Math.Min(CountsFrom, most / LastPart));
+            var (left, near) = (most - _typed.LastPut.Length, Math.Min(CountsFrom, most / LastPart));
             var (under, over) = (L["{0} \u2060left"].Value, L["{0} over"].Value);
             return @<span @key="_typed.Puts" class="piu-tail count" data-left="@most" data-words="@($"{under}|{over}")" hidden="@(left > near)" data-over="@((left < 0).When())">@string.Format(left < 0 ? over : under, Math.Abs(left).ToString("N0"))</span>;
         }

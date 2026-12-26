@@ -1,4 +1,107 @@
 (() => {
+  const PICKER = '.piu-picker', BOX = 'input[role=combobox]', OPTION = '.list [role=option]', HEIGHT = 432, NARROWEST = 320, EDGE = 16, small = matchMedia('(max-width: 699.98px), (max-height: 30rem) and (pointer: coarse)'), view = window.visualViewport, states = new WeakMap();
+  const boxOf = p => p.querySelector(BOX), hitsOf = p => p.querySelector('.hits'), innerOf = p => p.querySelector(':scope > .in'), rowsOf = p => [...p.querySelectorAll(OPTION)], isFree = row => row.getAttribute('aria-disabled') !== 'true', markedOf = rows => rows.findIndex(row => row.getAttribute('aria-selected') === 'true');
+  const stateOf = p => states.get(p) ?? states.set(p, { wants: false, takes: false, on: null }).get(p), isHeld = p => p.dataset.held !== undefined, isIn = p => p.contains(document.activeElement), isDown = p => p.closest('[data-offline]') !== null, isTyping = p => p.dataset.typing !== undefined;
+  const hasSomething = p => isDown(p) || p.querySelector('.hits > .none:not([hidden], [data-line-down]), .list > *') !== null, nameOf = p => p.querySelector(':scope > .label')?.textContent.trim() || boxOf(p).getAttribute('aria-label') || boxOf(p).placeholder;
+
+  const point = (p, row, sees = true) => {
+    const box = boxOf(p), rows = rowsOf(p); for (const each of rows) each.setAttribute('aria-selected', String(each === row));
+    if (!row) { box.removeAttribute('aria-activedescendant'); return; } box.setAttribute('aria-activedescendant', row.id); if (!sees) return;
+    const hits = hitsOf(p), list = hits.getBoundingClientRect(), { top, bottom } = row.getBoundingClientRect();
+    if (row === rows[0]) hits.scrollTop = 0; else if (top < list.top) hits.scrollTop -= list.top - top; else if (bottom > list.bottom) hits.scrollTop += bottom - list.bottom;
+  };
+  const paint = () => {
+    if (!window.CSS?.highlights) return; const ranges = [];
+    for (const row of document.querySelectorAll(`${PICKER}:is([data-open], [data-held]) .hit[data-letters]`)) {
+      const text = row.querySelector('.name')?.firstChild; if (text?.nodeType !== Node.TEXT_NODE) continue;
+      for (const place of row.dataset.letters.split(' ')) { const [from, to] = place.split('-').map(Number); if (!(to <= text.length)) continue; const range = new Range(); range.setStart(text, from); range.setEnd(text, to); ranges.push(range); }
+    }
+    CSS.highlights.set('piu-found', new Highlight(...ranges));
+  };
+  const seat = p => {
+    const inner = innerOf(p), hits = hitsOf(p); if (isHeld(p)) return;
+    if (p.dataset.open === 'sheet') { inner.style.setProperty('--tall', `${Math.round(view?.height ?? innerHeight)}px`); inner.style.setProperty('--lift', `${Math.round(view?.offsetTop ?? 0)}px`); return; }
+    const { top, bottom } = inner.getBoundingClientRect(); hits.style.width = `${Math.max(inner.offsetWidth, Math.min(NARROWEST, innerWidth - 20))}px`; hits.style.maxHeight = `${Math.min(HEIGHT, Math.max(innerHeight - bottom, top) - EDGE)}px`; PIU.place(hits, inner);
+  };
+  const seatAll = e => { if (!(e.target instanceof Element && e.target.closest('.hits'))) document.querySelectorAll(`${PICKER}[data-open]`).forEach(seat); };
+
+  const open = p => {
+    if (p.dataset.open) { seat(p); return; } const inner = innerOf(p), hits = hitsOf(p), box = boxOf(p);
+    if (small.matches) {
+      p.style.minHeight = `${p.offsetHeight}px`; hits.removeAttribute('popover'); p.dataset.open = 'sheet'; inner.popover = 'auto';
+      for (const [name, value] of [['role', 'dialog'], ['aria-modal', 'true'], ['aria-label', nameOf(p)]]) inner.setAttribute(name, value);
+      inner.showPopover(); box.focus({ preventScroll: true });
+    } else { p.dataset.open = 'list'; hits.showPopover(); }
+    box.setAttribute('aria-expanded', 'true'); seat(p); paint();
+  };
+  const shut = p => {
+    if (!p.dataset.open || isHeld(p)) return; const inner = innerOf(p), hits = hitsOf(p), box = boxOf(p), wasSheet = p.dataset.open === 'sheet', had = isIn(p); delete p.dataset.open;
+    if (wasSheet) {
+      box.blur(); if (inner.matches(':popover-open')) inner.hidePopover(); for (const name of ['popover', 'role', 'aria-modal', 'aria-label']) inner.removeAttribute(name); p.style.minHeight = ''; hits.setAttribute('popover', 'manual');
+      if (had) { p.tabIndex = -1; p.setAttribute('role', 'group'); p.setAttribute('aria-label', nameOf(p)); setTimeout(() => { if (document.activeElement === document.body) p.focus({ preventScroll: true }); }); }
+    } else hits.hidePopover();
+    box.setAttribute('aria-expanded', 'false'); point(p, null); paint();
+  };
+  const settle = p => { Object.assign(stateOf(p), { wants: false, takes: false }); shut(p); };
+
+  const answered = p => {
+    const state = stateOf(p); if (boxOf(p).value === (p.dataset.picked ?? '')) p.removeAttribute('data-typing'); if (!isHeld(p) && (!state.wants || !isIn(p))) return;
+    if (hasSomething(p)) open(p); else if (p.dataset.open === 'list') shut(p);
+    const rows = rowsOf(p), to = rows.find(row => isFree(row) && row.dataset.name === state.on) ?? rows.find(isFree); point(p, to); seat(p); paint();
+    if (state.takes && p.dataset.found === boxOf(p).value.trim()) { state.takes = false; to?.click(); }
+  };
+  new MutationObserver(all => new Set(all.map(({ target }) => target)).forEach(answered)).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-answers'] });
+
+  const take = (p, row) => {
+    if (!isFree(row) || row.dataset.again !== undefined) return; const state = stateOf(p), box = boxOf(p); if (row.dataset.try) { PIU.write(box, row.dataset.try); return; }
+    PIU.pickedIn(box, p.dataset.empties === undefined ? row.dataset.name : ''); p.removeAttribute('data-typing'); Object.assign(state, { wants: false, takes: false }); setTimeout(shut, 0, p);
+    if (box.value && document.activeElement === box) box.select();
+  };
+  document.addEventListener('input', e => {
+    const p = e.target.matches?.(BOX) && e.target.closest(PICKER); if (!p) return;
+    Object.assign(stateOf(p), { wants: true, takes: false, on: null }); p.toggleAttribute('data-typing', e.target.value !== ''); if (e.isTrusted && (small.matches || isDown(p))) open(p);
+  });
+  document.addEventListener('click', e => {
+    const p = e.target.closest?.(PICKER), row = e.target.closest?.(OPTION); if (!p || boxOf(p).disabled) return;
+    if (row) { take(p, row); return; } if (e.target.closest('[data-leave]')) { if (!isHeld(p)) settle(p); return; }
+    if (!e.target.closest('.piu-box') || e.target.closest('button') || p.dataset.open) return;
+    stateOf(p).wants = true; if (!isTyping(p)) boxOf(p).select(); if (small.matches || hasSomething(p)) { open(p); point(p, rowsOf(p).find(isFree)); }
+  });
+  PIU.arrives(`${PICKER} .hits`, hits => hits.addEventListener('mousedown', e => e.preventDefault()));
+  document.addEventListener('pointermove', e => { const row = e.pointerType === 'mouse' && e.target.closest?.(`${PICKER} ${OPTION}[aria-selected=false]`); if (row && isFree(row)) point(row.closest(PICKER), row, false); });
+  document.addEventListener('focusout', e => { const p = e.target.closest?.(PICKER); if (p && !p.contains(e.relatedTarget)) setTimeout(() => { if (document.hasFocus() && !isIn(p)) settle(p); }); });
+  document.addEventListener('toggle', e => { const p = e.newState === 'closed' && e.target.matches?.(`${PICKER} > .in`) && e.target.parentElement; if (p && p.dataset.open === 'sheet') settle(p); }, true);
+
+  const ON_KEY = {
+    move: (p, by) => {
+      const state = stateOf(p), rows = rowsOf(p); state.wants = true; if (!p.dataset.open) { if (hasSomething(p)) { open(p); point(p, rows.find(isFree)); } return; } if (!rows.length) return;
+      const to = rows[(markedOf(rows) + by + rows.length) % rows.length]; state.on = to.dataset.name; point(p, to);
+    },
+    take: (p, isHeldDown) => {
+      const state = stateOf(p), rows = rowsOf(p), words = boxOf(p).value.trim(); if (isHeldDown) return;
+      if (state.on !== null || !isTyping(p) || p.dataset.found === words) rows[markedOf(rows)]?.click(); else if (words && !isDown(p)) { state.takes = state.wants = true; PIU.tellNow(boxOf(p)); }
+    },
+    leave: p => { const isOpen = p.dataset.open && !isHeld(p); if (isOpen) shut(p); else { PIU.write(boxOf(p), p.dataset.picked ?? ''); p.removeAttribute('data-typing'); } Object.assign(stateOf(p), { wants: false, takes: false, on: null }); }
+  };
+  document.addEventListener('keydown', e => {
+    const p = e.target.matches?.(BOX) && e.target.closest(PICKER); if (!p || e.keyCode === 229) return; const by = { ArrowDown: 1, ArrowUp: -1 }[e.key], isOpen = p.dataset.open !== undefined;
+    if (by) { e.preventDefault(); ON_KEY.move(p, by); } else if (e.key === 'Tab') settle(p);
+    else if (e.key === 'Enter' && (isOpen || isTyping(p))) { e.preventDefault(); ON_KEY.take(p, e.repeat); }
+    else if (e.key === 'Escape' && (isOpen && !isHeld(p) || isTyping(p))) { e.preventDefault(); e.stopImmediatePropagation(); ON_KEY.leave(p); }
+  }, true);
+  document.addEventListener('components-reconnect-state-changed', () => document.querySelectorAll(PICKER).forEach(p => { stateOf(p).takes = false; }), true);
+  document.addEventListener('scroll', seatAll, { capture: true, passive: true }); addEventListener('resize', seatAll); for (const type of ['resize', 'scroll']) view?.addEventListener(type, seatAll);
+
+  document.addEventListener('click', e => {
+    const chip = e.target.closest?.(`${PICKER} > .picks [data-remove]`)?.parentElement; if (!chip) return; const picks = chip.parentElement, at = [...picks.children].indexOf(chip);
+    const gone = new MutationObserver(() => {
+      if (chip.isConnected) return; gone.disconnect(); if (document.activeElement !== document.body) return;
+      const next = picks.children[at] ?? picks.lastElementChild; if (next) next.querySelector('button').focus({ preventScroll: true }); else if (matchMedia('(hover: hover)').matches) boxOf(picks.closest(PICKER)).focus({ preventScroll: true });
+    });
+    gone.observe(picks, { childList: true });
+  });
+})();
+(() => {
   const RANGE = '.piu-range', TRACK = `${RANGE} > .track`, SIDEWAYS = 6, NEAR = 10, $ = (what, within) => within.querySelector(what), $$ = (what, within) => [...within.querySelectorAll(what)];
   const partsOf = range => {
     const track = $(':scope > .track', range), from = $('[data-thumb=from]', track), to = $('[data-thumb=to], [data-thumb=value]', track), min = +to.min, max = +to.max, step = +to.step || 1, hasBubbles = range.dataset.bubbles !== undefined;

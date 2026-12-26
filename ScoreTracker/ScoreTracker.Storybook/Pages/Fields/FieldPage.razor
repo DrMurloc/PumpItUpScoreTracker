@@ -1,4 +1,7 @@
 <style>
+.pg-two{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,17.5rem),1fr));align-items:start}
+.pg-width{display:grid;gap:1.25rem;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}
+@@container stage (max-width:35rem){.pg-width{grid-template-columns:minmax(0,1fr)}.pg-width>:last-child{display:none}}
 .pg-was{display:grid;gap:1.25rem;width:100%}
 .pg-was>span{position:relative;display:flex;align-items:end;min-height:3.25rem;padding-bottom:.4375rem;border-bottom:1px solid var(--field-edge);font-size:1rem}
 .pg-was i{position:absolute;inset:0 auto auto 0;max-width:75%;font-style:normal;font-size:.75rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -16,6 +19,7 @@
         <State Label="Optional" Note="a box you must fill in has no mark"><TextField Label="Video link" InputType="TextType.Url" Optional="true" Placeholder="https://youtu.be/…" /></State>
         <State Label="Note" Note="one line, under the box"><TextField Label="Community name" Value="Bay Area Pump" Note="It can’t be changed later." /></State>
         <State Label="Error" Note="takes the Note’s place"><TextField Label="Community name" Value="Bay Area Pump" Note="It can’t be changed later." Error="A community with this name already exists." /></State>
+        <State Label="Help" Note="press the ?"><NumberField T="int" Label="Standout bar" Value="60" Unit="%" Min="0" Max="99" Note="At 0 it’s off." Help="@("A chart counts as a standout when you beat this share of your peers on it.")" /></State>
         <State Label="Disabled, with Why" Note="grey, and still easy to read"><Select Label="Board" Items="Rivals" Value="@("Rivals")" Disabled="true" Why="Sign in to see your rivals." /></State>
     </States>
     <Play />
@@ -27,7 +31,11 @@
 
 <Section Title="Around anything">
     <p>The other fields draw this frame themselves. Write Field when what’s inside has none.</p>
-    <Example Of="typeof(Examples.Field.LinkDiscord)" Title="A button." />
+    <Example Of="typeof(Examples.Field.AroundAnything)" Title="A sentence with a number in it, and a button. Type 60 and leave the box." Live="true" />
+</Section>
+
+<Section Title="How wide">
+    <Example Of="typeof(Examples.Field.AsWideAsItsCell)" Title="As wide as its cell. The page’s grid puts two side by side while there’s room, else one under the other." Live="true" />
 </Section>
 
 <Section Title="Long words">

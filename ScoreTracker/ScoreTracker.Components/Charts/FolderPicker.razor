@@ -26,7 +26,7 @@
                 <ul class="piu-list" aria-label="@L["Picked folders"]" style="border:0;border-radius:0;background:none">
                     @foreach (var folder in Values.OrderBy(folder => _types.IndexOf(folder.Type)).ThenBy(folder => folder.Level))
                     {
-                        <ListRow @key="folder" Title="@NameOf(folder)" End="@End?.Invoke(folder)" style="--x:0px">
+                        <ListRow @key="folder" Title="@NameOf(folder)" End="@EndOf(folder)" style="--x:0px">
                             <Lead>@BubbleOf(folder, "--bubble:1.625rem")</Lead>
                             <Actions><IconButton Icon="IconName.Close" Label="@L["Take {0} out", NameOf(folder)]" Size="Size.Small" ShowsName="false" OnClick="() => Turn(folder)" /></Actions>
                         </ListRow>
@@ -157,6 +157,8 @@ else
         { Type: ChartType.CoOp, Level: { } players } => L["Co-op ×{0}", players],
         _ => folder.ToString()
     };
+
+    private RenderFragment? EndOf(Folder folder) => End == null ? null : @<span class="given">@End(folder)</span>;
 
     private static string BriefOf(Folder folder) => folder.Type == ChartType.CoOp ? $"×{folder.Level}" : folder.ToString();
 
