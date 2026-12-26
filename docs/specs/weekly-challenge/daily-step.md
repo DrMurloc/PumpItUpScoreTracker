@@ -11,7 +11,7 @@ claims:
 Phoenix, Phoenix 2, Rise and Rise Arcade each run a Daily Step beside their weekly board: one singles or doubles
 chart drawn every day at 05:00 UTC, a board holding everyone's entry on it, and once a week a Limbo Day, when an
 easy chart is drawn and the lowest passing score wins. Entries come from official imports on Phoenix and Phoenix 2,
-from the plays a tool posts as they are played on Rise and Rise Arcade, and from scores signed-in players record on
+from the plays a tool posts on Rise and Rise Arcade, and from scores signed-in players record on
 the board; when the day ends, its placements are kept as each player's Daily Step history. The board shows on
 `/WeeklyCharts`, whose other parts are Weekly Charts' spec, and on the home dashboard's Daily Step widget, whose
 display is the home dashboard's (see COMPWID-008, COMPWID-009). What the official PIU site, the official import and
@@ -305,23 +305,28 @@ chart of its weekly board in board order (see WEEKLY-004), with no image when it
 - **THEN** its preview image is that chart's jacket
 
 ### Requirement: DAILY-016 On Rise and Rise Arcade, the plays a tool posts enter today's board
-On Rise and Rise Arcade, which have no official site to import from, each judged play - one posted with its
-judgments (see PLAYAPI-005) - that `POST api/v2/players/me/plays` records on that mix's current Daily Step chart,
-played in the board's day (the 24 hours before it expires), MUST be entered for the player as the table says - not
-marked as imported (no ✔), with no photo - meeting any entry they already hold as DAILY-008 says, and the entry MUST
-show on the board within a minute of the endpoint answering, its sitting open or not (see PLAYAPI-017). A play
-without judgments, a walk-off (see BEST-006), a play on any other chart and a play from outside the board's day MUST
-NOT be entered, and a play posted on Phoenix or Phoenix 2 MUST NOT enter that mix's board.
+On Rise and Rise Arcade, which have no official site to import from, each play that `POST api/v2/players/me/plays`
+records on that mix's current Daily Step chart, with its `playedAt` in the board's day (the 24 hours before it
+expires), MUST be entered for the player as the table says, whatever its `source` says and whether or not it carries
+judgments (see PLAYAPI-005) - not marked as imported (no ✔), with no photo - meeting any entry they already hold as
+DAILY-008 says, and the entry MUST show on the board within a minute of the endpoint answering, its sitting open or
+not (see PLAYAPI-017). A walk-off (see BEST-006), a play on any other chart and a play from outside the board's day
+MUST NOT be entered, and a play posted on Phoenix or Phoenix 2 MUST NOT enter that mix's board.
 
 | The play | On a normal day | On a Limbo Day |
 |---|---|---|
-| a pass | entered with its score, and the award it is recorded with (see PLAYAPI-008) as its plate | entered as on a normal day |
+| a pass | entered with its score, and the award it is recorded with (see PLAYAPI-008, PLAYAPI-009) as its plate | entered as on a normal day |
 | a broken play | entered with its score, broken, with no plate (see PLAYAPI-010) | not entered |
 
 #### Scenario: a play before the reset, its sitting still open
 - **GIVEN** at 04:50 UTC on 2026-12-09 a tool posted PlayerTen's judged 955,000 pass on today's Rise chart, played at 04:48 UTC, and their sitting is still open
 - **WHEN** the Rise Daily Step rotates at 05:00 UTC on 2026-12-09
 - **THEN** the finished day keeps PlayerTen's 955,000 placement
+
+#### Scenario: a best read off the song list
+- **GIVEN** today is a normal day, today's Rise board is an HD18, and PlayerSixteen holds no entry on it
+- **WHEN** a tool posts PlayerSixteen's pass on that HD18 with `score` 978,000, no judgments, no `award` and a `playedAt` in the board's day
+- **THEN** PlayerSixteen's entry is 978,000, a pass with no plate
 
 #### Scenario: a break on Limbo Day
 - **GIVEN** today is Limbo Day on Rise Arcade, and PlayerEleven's entry on today's S8 is a 640,000 pass

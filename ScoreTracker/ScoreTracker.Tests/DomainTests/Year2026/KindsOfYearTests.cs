@@ -219,6 +219,18 @@ public sealed class KindsOfYearTests
             Assert.Equal((Conflict.Id, 8, 1), (grudge.ChartId, grudge.Passes.Count(isPassed => !isPassed), grudge.Passes.Count(isPassed => isPassed)));
     }
 
+    [Fact]
+    [Trait("Verifies", "Y26-008")]
+    public void OfAThousandTriesAndMoreTheLastThousandAreKept()
+    {
+        var player = Somebody().Played(AMadeUpYear.Plays(1_004, _ => Conflict).Select(play => play.Failed())
+                .Concat(AMadeUpYear.Plays(1, _ => Conflict)).Concat(AMadeUpYear.Plays(50, i => Songs[i])).InSessionsOf(2_000));
+
+        var grudge = Assert.IsType<WhatHappened.TheGrudgeMatch>(WhatHappenedTo(player.Build()));
+
+        Assert.Equal((1_000, true), (grudge.Passes.Count, grudge.Passes[^1]));
+    }
+
     private static RecapPlayerBuilder PlayingOn(IEnumerable<int> days, int songs = 10, Func<int, Chart>? chart = null)
     {
         return Somebody().Played(days.SelectMany((day, i) => AMadeUpYear.Plays(songs, song => (chart ?? (_ => Songs[song]))(i))

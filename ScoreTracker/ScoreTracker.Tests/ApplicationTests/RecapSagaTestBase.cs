@@ -111,7 +111,7 @@ public abstract class RecapSagaTestBase
         _boards.Setup(b => b.GetAccountPlacements(It.IsAny<MixEnum>(), RecapEditions.Year2026.From,
                 RecapEditions.Year2026.Until, 100, It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<AccountPlacement>());
-        _boards.Setup(b => b.GetAccountsOnChartBoards(MixEnum.Phoenix2, RecapEditions.Year2026.Until, It.IsAny<Guid?>(),
+        _boards.Setup(b => b.GetAccountsOnChartBoards(MixEnum.Phoenix2, RecapEditions.Year2026.From, RecapEditions.Year2026.Until, It.IsAny<Guid?>(),
             It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<AccountOnBoard>());
         _boards.Setup(b => b.GetAveragePopularity(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, double>());

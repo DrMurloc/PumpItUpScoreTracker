@@ -67,14 +67,13 @@ internal sealed class SittingSaga(
                 new CloseSittingCommand(request.UserId, request.Mix, sitting.Key), cancellationToken);
         }
 
-        var judged = request.Plays
-            .Where(p => p.Judgements != null && p.Score != null
-                        && !BestAttemptPolicy.IsWalkOff(p.IsBroken, p.Score, p.Judgements))
-            .Select(p => new JudgedPlaysRecordedEvent.JudgedPlay(p.ChartId, p.Score!.Value,
+        var posted = request.Plays
+            .Where(p => p.Score != null && !BestAttemptPolicy.IsWalkOff(p.IsBroken, p.Score, p.Judgements))
+            .Select(p => new PostedPlaysRecordedEvent.PostedPlay(p.ChartId, p.Score!.Value,
                 BestAttemptPolicy.PlateFor(p.IsBroken, p.Plate), p.IsBroken, p.PlayedAt))
             .ToArray();
-        if (judged.Length > 0)
-            await bus.Publish(new JudgedPlaysRecordedEvent(request.UserId, request.Mix, judged),
+        if (posted.Length > 0)
+            await bus.Publish(new PostedPlaysRecordedEvent(request.UserId, request.Mix, posted),
                 cancellationToken);
     }
 

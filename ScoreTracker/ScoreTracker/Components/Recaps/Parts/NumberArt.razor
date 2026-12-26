@@ -1,5 +1,5 @@
-<svg class="@(Class == null ? "num" : $"num {Class}")" viewBox="0 0 @Invariant($"{_width:0.0}") @MachineDigits.Height" style="--a:@Invariant($"{_width / MachineDigits.Height:0.000}")" role="img" aria-label="@($"{Text}{Counter}")">
-    <g transform="translate(@Invariant($"{Slant:0.00}") 0) skewX(-@Lean)">
+<svg class="@(Class == null ? "num" : $"num {Class}")" x="@InADrawing?.X" y="@InADrawing?.Y" width="@InADrawing?.Width" height="@InADrawing?.Height" viewBox="0 0 @Invariant($"{_width:0.0}") @MachineDigits.Height" style="--a:@Invariant($"{_width / MachineDigits.Height:0.000}")" role="img" aria-label="@($"{Text}{Counter}")">
+    <g transform="translate(@Invariant($"{Slant:0.00}") 0) skewX(-@Lean)" fill="@(Skin == Dark ? "var(--black)" : null)">
         @Row(_number.Digits, Line)
         @if (_number.Ending is { } ending)
         {
@@ -14,7 +14,7 @@
                 }
                 @foreach (var letter in words.Letters)
                 {
-                    <g transform="translate(@Invariant($"{letter.X}") 0)"><Glyph Of="letter" Skin="@(Skin == Ink ? GlyphSkin.Ink : GlyphSkin.Gold)" Edge="Line / words.Size" /></g>
+                    <g transform="translate(@Invariant($"{letter.X}") 0)"><Glyph Of="letter" Skin="@(Skin switch { Ink => GlyphSkin.Ink, Dark => GlyphSkin.Dark, _ => GlyphSkin.Gold })" Edge="Line / words.Size" /></g>
                 }
             </g>
         }
@@ -24,6 +24,7 @@
 @code {
     public const string Gold = "gold";
     public const string Ink = "ink";
+    public const string Dark = "dark";
 
     public static readonly IReadOnlyList<string> Skins = new[] { Gold, Ink };
 
@@ -42,6 +43,8 @@
 
     [Parameter] public string? Class { get; set; }
 
+    [Parameter] public (int X, int Y, int Width, int Height)? InADrawing { get; set; }
+
     private double Slant => Math.Tan(Lean * Math.PI / 180) * MachineDigits.Height;
 
     protected override void OnParametersSet()
@@ -52,7 +55,7 @@
 
     private RenderFragment Row(IReadOnlyList<PlacedDigit> digits, double line) => __builder =>
     {
-        if (line > 0)
+        if (line > 0 && Skin != Dark)
         {
             <g fill="var(--pit)" stroke="var(--pit)" stroke-width="@Invariant($"{line * 2:0.##}")" stroke-linejoin="round">
                 @foreach (var placed in digits)
@@ -63,7 +66,7 @@
         }
         foreach (var placed in digits)
         {
-            <use href="#@placed.Digit.Id-@Skin" x="@Invariant($"{placed.X}")" />
+            <use href="@(Skin == Dark ? $"#{placed.Digit.Id}" : $"#{placed.Digit.Id}-{Skin}")" x="@Invariant($"{placed.X}")" />
         }
     };
 }

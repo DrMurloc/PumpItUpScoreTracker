@@ -1,0 +1,75 @@
+<span class="coil" style="--n:@Loops">
+    @Half(2)
+    <SongPicture Of="Of" />
+    @Half(0)
+</span>
+
+@code {
+    private const double PictureWide = 452;
+    private const double PictureHigh = 254;
+    private const double FirstLoop = 22;
+    private const double LikeACircle = .5523;
+    private const double QuarterTurn = Math.PI / 2;
+
+    private double _step;
+    private double _sway;
+    private double _tube;
+
+    [Parameter] [EditorRequired] public Chart Of { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public int Loops { get; set; }
+
+    [Parameter] public double Thickest { get; set; } = 4;
+
+    [Parameter] public double Over { get; set; } = 23;
+
+    [Parameter] public int Layers { get; set; } = 12;
+
+    protected override void OnParametersSet()
+    {
+        _step = (PictureWide - 2 * FirstLoop) / Loops;
+        _sway = Math.Min(24, 14 + _step * .2);
+        _tube = Math.Max(.9, Math.Min(Thickest, _step * .17 + .5));
+    }
+
+    private RenderFragment Half(int from) => __builder =>
+    {
+        var id = Recap.NewId();
+        <svg class="co" viewBox="0 0 @PictureWide @PictureHigh" aria-hidden="true">
+            <defs><path id="@id" d="@string.Concat(Enumerable.Range(0, Loops).Select(loop => LoopFrom(loop * 4 + from)))" /></defs>
+            <g class="neon">
+                @foreach (var (width, opacity) in Glow.Strokes(_tube, _tube * 3.3, .62, Layers))
+                {
+                    <use href="#@id" stroke="var(--gold)" stroke-width="@Invariant($"{width:0.0}")" opacity="@Invariant($"{opacity:0.000}")" />
+                }
+                <use href="#@id" stroke="var(--gold)" stroke-width="@Invariant($"{_tube:0.0}")" />
+                <use href="#@id" stroke="var(--white)" stroke-width="@Invariant($"{_tube * .3:0.0}")" opacity=".75" />
+            </g>
+        </svg>
+    };
+
+    private string LoopFrom(int turn)
+    {
+        var start = At(turn);
+        return Invariant($"M{start.X:0.#} {start.Y:0.#}") + Quarter(turn) + Quarter(turn + 1);
+    }
+
+    private string Quarter(int turn)
+    {
+        var (from, to, leaving, arriving) = (At(turn), At(turn + 1), Way(turn), Way(turn + 1));
+        return Invariant($"C{from.X + leaving.X * LikeACircle:0.#} {from.Y + leaving.Y * LikeACircle:0.#} ")
+            + Invariant($"{to.X - arriving.X * LikeACircle:0.#} {to.Y - arriving.Y * LikeACircle:0.#} {to.X:0.#} {to.Y:0.#}");
+    }
+
+    private Spot At(int turn)
+    {
+        return new Spot(FirstLoop + _step * turn / 4 + _sway * Math.Sin(turn * QuarterTurn),
+            PictureHigh / 2 + (PictureHigh / 2 + Over) * Math.Cos(turn * QuarterTurn));
+    }
+
+    private Spot Way(int turn)
+    {
+        return new Spot(_step / 4 / QuarterTurn + _sway * Math.Cos(turn * QuarterTurn),
+            -(PictureHigh / 2 + Over) * Math.Sin(turn * QuarterTurn));
+    }
+}

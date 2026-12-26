@@ -21,7 +21,8 @@ internal static class Deck2026
             Rise = OnRise.Of(year, who.What, morning.BestPasses),
             OlderMixes = OlderPumps.Of(year),
             Flag = TheirGroups.Flag(year.Year, people, morning),
-            Community = TheirGroups.Community(year, people, who.Type, morning)
+            Community = TheirGroups.Community(year, people, who.Type, morning),
+            Known = people.ClosestFirst
         };
         if (year.Phoenix2.Plays.Count == 0) return deck;
 
@@ -38,16 +39,18 @@ internal static class Deck2026
         var type = who.Type == null ? null : TheirType.Slide(year, who.Type, people, morning);
         if (type?.Habits is [{ Proof: BadgeProof.FanClubPresident fan }, ..]) told.AddArtist(fan.Artist);
 
+        var card = new TheCard(lines, told).PutTogether();
+        var more = new TheDoors(lines, told).Open();
         return deck with
         {
             Type = type,
             Early = who.Type == null ? new EarlySlide(PlayersYear.EnoughPlays - year.Phoenix2.Plays.Count) : null,
             Grudge = grudge,
             CoOps = coOps,
-            Card = new TheCard(lines, told).PutTogether(),
-            More = new TheDoors(lines, told).Open(),
-            TheWholeSet = new WholeSetSlide(1 + (who.Type == null ? 0 : 1) + achievements.Count
-                + Badges.All.Keys.Count(year.Year.Holds))
+            Card = card,
+            More = more,
+            InTheWorld = TheirWorld.BehindWhatIsTold(card, more, lines, people),
+            TheWholeSet = TheWholeSet.Of(year, who, achievements, morning)
         };
     }
 }

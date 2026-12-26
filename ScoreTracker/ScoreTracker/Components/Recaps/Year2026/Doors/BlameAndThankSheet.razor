@@ -1,0 +1,70 @@
+<RecapSheet Name="@Sheet">
+    <div class="pg" style="--max:@_most">
+        <div class="hf up" style="--rows:@_stairs.Length">
+            <h2 id="t-@Sheet" data-fit="2"><Say Text="@_blame" /></h2>
+            @if (Of.TimesTheUsual is { } times)
+            {
+                <p><Say Text="@L["You play {0} {1} times as often as everybody else."]" With="[SaidValue.Artist(Of.StepArtist), times]" /></p>
+            }
+            @if (Of.Sessions > 1)
+            {
+                <p><Say Text="@L["They made your steps, in this many of your {0} sessions."]" With="[Of.Sessions]" /></p>
+            }
+            else
+            {
+                <p><Say Text="@L["They made your steps."]" /></p>
+            }
+            <ol>
+                @for (var i = 0; i < _stairs.Length; i++)
+                {
+                    @Row(_stairs[i], i, $";--p:{(i > 0 ? _stairs[i - 1].Sessions : 0)}", IsOnTheDoor(_stairs[i]))
+                }
+            </ol>
+        </div>
+        <div class="hf dn" style="--rows:@Of.SongArtists.Count">
+            <h2 data-fit="2"><Say Text="@_thank" /></h2>
+            <p><Say Text="@L["They made your songs."]" /></p>
+            <ol>
+                @for (var i = 0; i < Of.SongArtists.Count; i++)
+                {
+                    @Row(Of.SongArtists[i], i, null, false)
+                }
+            </ol>
+        </div>
+    </div>
+</RecapSheet>
+
+@code {
+    public const string Sheet = "sh-blame";
+
+    private string _blame = string.Empty;
+    private int _most;
+    private ArtistInSessions[] _stairs = [];
+    private string _thank = string.Empty;
+
+    [Parameter] [EditorRequired] public MoreDoor.BlameAndThankThesePeople Of { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        var halves = L["Blame These People, Thank These People"].Value.Split('|');
+        (_blame, _thank) = (LastTwoWordsTogether(halves[0]), LastTwoWordsTogether(halves[^1]));
+        _stairs = Of.StepArtists.OrderBy(artist => artist.Sessions).ThenByDescending(IsOnTheDoor).ToArray();
+        _most = Of.StepArtists.Concat(Of.SongArtists).Select(artist => artist.Sessions).DefaultIfEmpty(1).Max();
+    }
+
+    private bool IsOnTheDoor(ArtistInSessions artist)
+    {
+        return Of.TimesTheUsual != null && artist.Artist == Of.StepArtist;
+    }
+
+    private static string LastTwoWordsTogether(string half)
+    {
+        var words = half.Trim().Split(' ');
+        return words.Length < 2 ? half.Trim() : $"{string.Join(' ', words[..^1])}\u00a0{words[^1]}";
+    }
+
+    private RenderFragment Row(ArtistInSessions artist, int i, string? step, bool isOnTheDoor) => __builder =>
+    {
+        <li class="@(isOnTheDoor ? "pick" : null)" style="@($"--v:{artist.Sessions};--n:{i}{step}")"><b class="k"><Say Text="{0}" With="[artist.Sessions]" /></b><span class="tt" data-fit="1"><Say Text="{0}" With="[SaidValue.Artist(artist.Artist)]" /></span></li>
+    };
+}

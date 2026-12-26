@@ -1,0 +1,108 @@
+<RecapSheet Name="@Sheet">
+    <div class="@(_partner?.Name.EnumerateRunes().Count() > LongName ? "pg long" : "pg")">
+        <h2 id="t-@Sheet" data-fit="1"><Say Text="@L["Dance Partner"]" /></h2>
+        <div class="@(_eachOnItsOwnLine ? "tx own" : "tx")" data-fit="box">
+            @foreach (var told in _told)
+            {
+                <p><Say Sentences="told" /></p>
+            }
+        </div>
+        <ol class="six" style="--k:@_songs.Count">
+            @for (var i = 0; i < _songs.Count; i++)
+            {
+                <li style="--n:@i"><span><Say Text="{0}" With="[SaidValue.InANarrowPlace(_songs[i], false)]" /></span></li>
+            }
+        </ol>
+        <svg class="floor" viewBox="0 270 750 310" preserveAspectRatio="none" aria-hidden="true">
+            @for (var row = _floor.RowsBehind.Count - 1; row >= 0; row--)
+            {
+                <g style="--n:@(_floor.InFront.Count + row)">@Panels(_floor.RowsBehind[row])</g>
+            }
+            @for (var i = 0; i < _floor.InFront.Count; i++)
+            {
+                <g style="--n:@i">@Panels([_floor.InFront[i]])</g>
+            }
+        </svg>
+        <div class="duo">
+            <svg viewBox="0 0 750 560" aria-hidden="true">
+                <g class="me"><Neon Path="@You" Color="gold" Width="11" Layers="18" /><circle cx="218" cy="92" r="58" fill="var(--ground)" /><Neon Path="@Head(218, 92)" Color="gold" Width="7" Layers="18" /></g>
+                <g class="yo"><Neon Path="@They" Color="magenta" Width="11" Layers="18" /><circle cx="536" cy="96" r="58" fill="var(--ground)" /><Neon Path="@Head(536, 96)" Color="magenta" Width="7" Layers="18" /></g>
+            </svg>
+            <Face Of="Recap.Player" Class="f0" />
+            @if (_partner != null)
+            {
+                <Face Of="_partner" Class="f1" />
+                <PersonDoor Of="_partner" Class="who"><b data-fit="@(_letters > LongerThanALine ? 2 : 1)" style="@(_letters > LongerThanALine ? Invariant($"max-width:{_letters * .56 + 1.6:0.0}rem") : null)"><PersonName Of="_partner" /></b><Chevron /></PersonDoor>
+            }
+        </div>
+    </div>
+</RecapSheet>
+
+@code {
+    public const string Sheet = "sh-dance";
+
+    private const int LongName = 12;
+    private const int LongerThanALine = 16;
+    private const double WidthOfALine = 19.9;
+
+    private const string You =
+        "M232,168L240,300M234,186L273.3 161.6Q292 150 305.9 132.9L367,58M232,188L180.7 206.5Q160 214 149.7 194.5L122,142" +
+        "M240,300L291.1 355.8Q306 372 298.4 392.7L277.6 449.3Q270 470 288.0 473.0L306,476" +
+        "M240,300L197.9 365.5Q186 384 171.7 400.7L130.3 449.3Q116 466 101.0 461.0L86,456";
+
+    private const string They =
+        "M520,172L508,302M518,190L478.4 164.1Q460 152 446.1 135.0L383,58M520,192L570.2 216.4Q590 226 577.1 243.8L548,284" +
+        "M508,302L478.6 371.7Q470 392 472.8 413.8L479.2 462.2Q482 484 464.0 487.0L446,490" +
+        "M508,302L567.9 343.5Q586 356 599.7 373.2L636.3 418.8Q650 436 667.0 428.0L684,420";
+
+    private bool _eachOnItsOwnLine;
+    private DanceFloor _floor = null!;
+    private int _letters;
+    private RecapPerson? _partner;
+    private IReadOnlyList<Chart> _songs = [];
+    private IReadOnlyList<IReadOnlyList<Sentence>> _told = [];
+
+    [Parameter] [EditorRequired] public MoreDoor.DancePartner Of { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _partner = Recap.PersonOf(Of.PersonId);
+        _letters = _partner?.Name.EnumerateRunes().Count() ?? 0;
+        _songs = Of.ChartsOfTheSongs.Select(id => Recap.ChartOn(MixEnum.Phoenix2, id)).OfType<Chart>().Select(OnAPanel.WithoutWhoSingsIt).ToArray();
+        _floor = DanceFloor.Of(Of.Songs);
+        _told = new IReadOnlyList<Sentence>[]
+        {
+            [new(Of.Nights == 1 ? L["{0} songs together, {1} night."] : L["{0} songs together, {1} nights."], SaidValue.Few(Of.Songs), SaidValue.Few(Of.Nights))],
+            [new(L["You finished them in the same second."])],
+            _partner == null ? [] : WhoWon()
+        }.Where(sentences => sentences.Count > 0).ToArray();
+        _eachOnItsOwnLine = _told.All(sentences => TextFace.WidthOf(string.Join(' ', sentences.Select(one => Recap.Words.Plain(one.Text, one.With)))) < WidthOfALine);
+    }
+
+    private IReadOnlyList<Sentence> WhoWon()
+    {
+        var (you, they, onTheSameChart) = (Of.WonByYou, Of.WonByThem, Of.OnTheSameChart);
+        if (onTheSameChart < 2) return [];
+
+        var most = SaidValue.Few(Math.Max(you, they));
+        Sentence[] won = you + they == 0 ? [] : you == they
+            ? [new Sentence(L["*Dead even: {0} each.*"], most)]
+            : you > they
+                ? [new Sentence(you < onTheSameChart ? L["*You won {0}.*"] : L["*You won all {0}.*"], most)]
+                : [new Sentence(they < onTheSameChart ? L["*You let them win {0}.*"] : L["*You let them win all {0}.*"], most)];
+        return onTheSameChart == Of.Songs ? won : [new Sentence(L["{0} times on the same chart."], SaidValue.Few(onTheSameChart)), .. won];
+    }
+
+    private static string Head(int x, int y)
+    {
+        return $"M{x - 54} {y}a54 54 0 1 1 108 0a54 54 0 1 1 -108 0";
+    }
+
+    private RenderFragment Panels(IReadOnlyList<(double Middle, string Path)> panels) => __builder =>
+    {
+        foreach (var (middle, path) in panels)
+        {
+            <path style="--x:@Invariant($"{middle:0.000}")" d="@path" />
+        }
+    };
+}

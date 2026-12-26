@@ -97,6 +97,12 @@ internal static class AMadeUpYear
             .AddMinutes(4 * (i % songs))).Build()).ToArray();
     }
 
+    public static RecapPlayerBuilder PlayingInSessions(params Chart[][] sessions)
+    {
+        return new RecapPlayerBuilder().Played(sessions.SelectMany((charts, day) => charts.Select(chart => new RecapPlayBuilder().On(chart))
+            .InSessionsOf(100, AMondayEvening.AddDays(day))));
+    }
+
     public static RecapPlayerBuilder SeenWhole(this RecapPlayerBuilder player, IReadOnlyList<RecapPlay> plays)
     {
         return player.Played(plays).Importing(PlayerOnMix.SessionsOf(plays)

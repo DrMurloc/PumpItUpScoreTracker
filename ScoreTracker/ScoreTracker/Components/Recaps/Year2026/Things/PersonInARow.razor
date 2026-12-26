@@ -1,0 +1,22 @@
+<button class="@(Of == Recap.Player ? "pr me" : "pr")" data-sheet="@RecapSheet.AddressOf(PersonDoor.Sheet, Of.Id)">
+    <Face Of="Of" />
+    <span data-own><b style="--l:@Invariant($"{_longestWord:0.00}")"><PersonName Of="Of" /></b></span>
+</button>
+
+@code {
+    private const double BoldLetters = 1.06;
+
+    private double _longestWord;
+
+    [Parameter] [EditorRequired] public RecapPerson Of { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _longestWord = Math.Max(1, Of.Name.Split((char[]?)null).Max(TextFace.WidthOf) * BoldLetters);
+    }
+
+    public static string PartOf(OpenedRecap recap, RecapPerson person)
+    {
+        return $"w{recap.NumberOf(person)}";
+    }
+}

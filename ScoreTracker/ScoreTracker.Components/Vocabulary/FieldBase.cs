@@ -32,4 +32,10 @@ public abstract class FieldBase : ComponentBase
     [Parameter]
     [Says("Why it’s disabled, in the Note’s place.")]
     public string? Why { get; set; }
+
+    protected internal virtual string? Wrong => Error;
+
+    internal string? Under => Disabled && Why != null ? Why : Note;
+
+    internal string? SaidBy(string id) => Wrong != null ? $"{id}-e" : Under != null ? $"{id}-n" : null;
 }

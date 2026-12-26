@@ -1,6 +1,9 @@
 <style>
 .pg-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;width:100%}
 .pg-gone{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem;min-height:3.5rem;color:var(--mix-ink-muted);font-size:var(--type-dense)}
+.duo .duo-stage .piu-notice p{padding:0;border:0;font-size:inherit;line-height:inherit}
+.duo .duo-stage .help{padding:0;border:0;font-size:var(--type-note);line-height:1.45}
+.duo .duo-stage>.piu-field{width:100%}
 </style>
 
 <Example Of="typeof(Examples.Notice.FiveTones)" Title="Quiet to loud: Plain, Info, Good, Caution, Danger." />
@@ -22,6 +25,13 @@
 
 <Section Title="On a phone">
     <Example Of="typeof(Examples.Notice.InFrench)" Title="The site’s own words, in French. Nothing is cut." Phone="true" NoCode="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Say it at the field" Note="That’s where the question comes up."><TextField Label="piugame.com password" InputType="TextType.Secret" autocomplete="off" Note="Sent to piugame.com and never kept." /></Do>
+        <Dont Title="Box every explanation" Note="Then the one that matters looks the same."><div class="pg-stack"><Notice Tone="Tone.Info">Your username and password are sent directly to piugame.com and are never stored</Notice><TextField Label="piugame.com password" InputType="TextType.Secret" autocomplete="off" /></div></Dont>
+    </Duo>
 </Section>
 
 @code {

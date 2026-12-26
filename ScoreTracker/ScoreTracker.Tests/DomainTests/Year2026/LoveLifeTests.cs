@@ -31,7 +31,7 @@ public sealed class LoveLifeTests
                 return (play.Item2 ? run : run.Failed()).Build();
             }));
         var player = new RecapPlayerBuilder().Played(plays).Build();
-        return LoveLife.Of(player.Scores.Mixes[MixEnum.Phoenix2], told).Select(song => $"{song.Part}: {song.Song}").ToArray();
+        return LoveLife.Of(player.Scores.Mixes[MixEnum.Phoenix2], told).Select(song => $"{song.Part}: {song.Song.Name}").ToArray();
     }
 
     [Fact]
@@ -89,6 +89,6 @@ public sealed class LoveLifeTests
 
         var life = new AMadeUpDeck().DoorsOf(player, new Told()).OfType<MoreDoor.YourLoveLife>().Single();
 
-        Assert.Equal([new SongInYourLife(PartInYourLife.TheFling, slam.Id)], life.Songs.Skip(1));
+        Assert.Equal((PartInYourLife.TheFling, slam.Id), life.Songs.Skip(1).Select(song => (song.Part, song.ChartOfTheSongId)).Single());
     }
 }
