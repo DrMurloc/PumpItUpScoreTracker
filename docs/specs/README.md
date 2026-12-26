@@ -20,12 +20,15 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - NAV-002 The menus and what each viewer is offered (removed 2026-12-24): the menus became one, with other groups. Replaced by NAV-023.
 - NAV-003 Tier Lists moves into Play below 1280 pixels (removed 2026-12-24): the menu is the same at every desktop width.
 - NAV-005 Import Scores in the menus goes to the mix's importer, in the avatar menu always to the Phoenix one (removed 2026-12-24): the avatar menu goes to the mix's importer too. Replaced by NAV-024.
+- NAV-007 My Recap appears for a player who has a recap (removed 2026-12-26): every signed-in player gets it, on every mix. Replaced by NAV-022.
 - NAV-008 A menu opens on a click, one at a time (removed 2026-12-24): Menu and the search open one panel. Replaced by NAV-025.
 - NAV-011 The bottom nav's slots (removed 2026-12-24): Search and More became one Menu, and PUMBILITY or Charts took the spot. Replaced by NAV-028.
 - NAV-013 The More sheet holds the menus' entries in groups (removed 2026-12-24): the phone has the same menu as the desktop. Replaced by NAV-023.
 - NAV-014 The More sheet is a grid where there is room, sections where there is not (removed 2026-12-24): every page is one press away on every screen. Replaced by NAV-029.
 - NAV-015 One sheet at a time, and the search sheet is ready to type (removed 2026-12-24): the menu and the search are one sheet. Replaced by NAV-029.
 - RAND-015 Most of the Chart Randomizer reads in English in every locale (removed 2026-12-20): its words are translated. Replaced by RAND-017.
+- RECAP-022 Where a recap is linked from (removed 2026-12-26): those places lead to the 2026 recap. Replaced by DECK-023.
+- RECAP-023 A signed-in player is pointed at their recap once (removed 2026-12-26): the 2026 recap has a dialog of its own. Replaced by DECK-024.
 - SEARCH-001 One search box on every page, in the app bar or a sheet (removed 2026-12-24): the app bar has a search of its own. Replaced by SEARCH-013.
 - SEARCH-002 Three sections in a fixed order, each capped and labelled (removed 2026-12-24): the search finds pages, folders and communities too, and leads with the answer. Replaced by SEARCH-015.
 - SEARCH-003 A blank box lists charts only (removed 2026-12-24): it shows where the player was last. Replaced by SEARCH-014.
