@@ -26,7 +26,7 @@ public sealed class SearchFiles(
         {
             var charts = await mediator.Send(new GetChartsQuery(mix, IncludeGhosts: true), cancellationToken);
             var koreanNames = await mediator.Send(new GetTranslatedSongNamesQuery("ko-KR"), cancellationToken);
-            return SearchFile.Holding(SearchSong.From(charts, koreanNames));
+            return SearchFile.Holding(SearchSong.From(charts, koreanNames)).Pack();
         });
     }
 

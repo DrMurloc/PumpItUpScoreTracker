@@ -61,11 +61,13 @@ public sealed class PanelModelFactory(
         var pages = new SearchDestinationsBuilder(l, mix, language);
         var tournaments = shell.HighlightedEvents.Where(t => !t.IsMoM).Select(PageOf).ToArray();
         var folder = (shell.LastFolder ?? UsualFolder).Split('/');
+        var importer = offered[Importers.Single(offered.ContainsKey)];
 
         return new PanelModel(
             shell,
             shell.IsLoggedIn ? currentUser.User.Name.ToString() : string.Empty,
-            offered[Importers.Single(offered.ContainsKey)].Address,
+            importer.Id,
+            importer.Address,
             Entries(shell, viewer, communities, tournaments).ToLookup(e => e.Group, e => e.Entry),
             (shell.IsLoggedIn ? StartOfAPlayer : StartOfAVisitor).Where(offered.ContainsKey).Take(PagesToStartWith)
             .Select(id => pages.PageOf(offered[id], shell.IsLoggedIn)).ToArray(),

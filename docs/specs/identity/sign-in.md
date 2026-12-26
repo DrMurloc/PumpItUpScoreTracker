@@ -2,7 +2,7 @@
 prefix: SIGNIN
 claims:
   routes: [/PiuGameLogin]
-  api: [GET Login/{providerName}, GET Login/{providerName}/Callback, GET Login/PiuGame, POST Login/PiuGame, GET Logout, GET Logout/Refresh]
+  api: [GET Login/{providerName}, GET Login/{providerName}/Callback, GET Login/PiuGame, POST Login/PiuGame, GET Logout, GET Logout/Refresh, GET Player/Me, GET Player/Me/{page}]
   events: [UserCreatedEvent]
 ---
 # Sign-in - signing in with Discord, Google or PIUGAME, and signing out
@@ -153,6 +153,7 @@ MUST be sent straight to its return address, or to the home page when there is n
 | `/Developers` | `/Developers` |
 | a tool's console (`/Developers/{toolId}` and the pages under it) | the console page the visitor opened |
 | any page, from a row of the search that says "Sign in" (see SEARCH-026) | the page the row names |
+| `/Player/Me` and `/Player/Me/{page}`, which take a signed-in player to `/Player/{their id}` and that page of it | the address itself |
 | `/Recap/{Edition}`, and "Sign in" on the last slide of somebody else's recap (see DECK-022, Y26OTHER-017) | `/Recap/{Edition}` |
 
 | Return address | Kept |

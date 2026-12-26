@@ -2,8 +2,8 @@
 @using System.Text.Json
 
 <header class="piu-page sh-bar" data-panel="bar" data-mix="@Palettes.SlugFor(Model.Shell.ThemeMix)">
-    <Button Kind="Kind.Quiet" popovertarget="@PanelId" aria-haspopup="dialog" data-panel="menu"><PanelIcon Drawing="@Icons.Material.Filled.Menu" />@L["Menu"]</Button>
     <a href="/" class="sh-wordmark">PIU SCORES</a>
+    <Button Kind="Kind.Quiet" popovertarget="@PanelId" aria-haspopup="dialog" data-panel="menu"><PanelIcon Drawing="@Icons.Material.Filled.Menu" />@L["Menu"]</Button>
     <div class="sh-find">
         <PanelBox AnswersId="@AnswersId">
             <Before><PanelMixes Shell="Model.Shell" /></Before>
@@ -12,6 +12,7 @@
         <div class="sh-panel" id="@PanelId" popover="manual" role="dialog" aria-label="@L["Menu"]" data-panel="panel">
             <div class="sh-left">
                 <PanelAnswers Model="Model" Id="@AnswersId" data-here="@Model.Here" data-known="@JsonSerializer.Serialize(Model.Facts, JsonSerializerOptions.Web)" />
+                <PanelImport Model="Model" HoldsTheLiveOne="true" />
             </div>
             <PanelMenu Menu="Model.Menu" />
         </div>

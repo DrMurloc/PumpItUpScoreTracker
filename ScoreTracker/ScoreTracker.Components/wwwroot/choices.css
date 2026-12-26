@@ -70,7 +70,7 @@
 .piu-card-choice>.picture{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.375rem;margin-top:.5rem}
 .piu-card-choice:active:not(:has(>:disabled)){background:var(--press)}
 .piu-card-choice:has(>:disabled){cursor:default;border-color:var(--line)}
-.piu-card-choice:has(>:disabled)>:not(.why){opacity:.45}
+.piu-card-choice:has(>:disabled)>:where(input,[id],.tail,.picture):not(.why){opacity:.45}
 .piu-card-choice>.why{color:var(--mix-ink-muted)}
 .piu-cards>.card{border:1px solid var(--line-strong);border-radius:var(--round-3);transition:border-color var(--fast),background-color var(--fast)}
 .piu-cards>.card>.piu-card-choice{margin:-1px;border-color:transparent;background:none}

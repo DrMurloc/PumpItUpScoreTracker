@@ -1,26 +1,13 @@
-﻿@using System.Security.Authentication
-@using MediatR
-@using ScoreTracker.Domain.Exceptions
-@using ScoreTracker.Domain.SecondaryPorts
-@using ScoreTracker.HomePage.Contracts
-@using ScoreTracker.Identity.Contracts.Commands
-@using ScoreTracker.OfficialMirror.Contracts.Queries
+﻿@using ScoreTracker.HomePage.Contracts
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Components
 @using ScoreTracker.Web.Services
-@using ScoreTracker.Web.Services.Contracts
 @using ScoreTracker.Web.Services.HomeDashboard
-@using ScoreTracker.Web.Services.UiNotifications
 @inject IStringLocalizer<App> L
-@inject IMediator Mediator
 @inject IDialogService DialogService
-@inject IImportCredentialClientStore ClientStore
-@inject IUiSettingsAccessor UiSettings
+@inject ScoreImport Import
 @inject BrokenScorePreference BrokenScores
-@inject ICurrentUserAccessor CurrentUser
-@inject IUiNotificationHub UiHub
 @inject ISnackbar Snackbar
-@inject ILogger<ImportScoresConfigPanel> Logger
 
 <MudSelect T="MixMode" @bind-Value="_mode" Label="@L["Mix"]" Class="mb-3">
     <MudSelectItem T="MixMode" Value="MixMode.Follow">@L["Follow current mix"]</MudSelectItem>
@@ -47,36 +34,36 @@
     @ToolsSentence
 </MudText>
 
-<MudCheckBox T="bool" Value="_remember" ValueChanged="OnRememberChanged"
+<MudCheckBox T="bool" Value="Import.Remembers" ValueChanged="OnRememberChanged"
              Label="@L["Remember my password on this device"]" Dense="true"/>
 
-@if (_showStoreForm)
+@if (Import.Remembers && !Import.HasSavedLogin)
 {
     <MudPaper Class="pa-3 mt-2" Elevation="0" Outlined="true">
         <MudText Typo="Typo.caption" Class="mb-2">
             @L["Enter your piugame login once. It's encrypted on this device the moment you press Store — we never keep a readable copy."]
         </MudText>
-        <MudTextField @bind-Value="_username" Label="@L["PIUGame.com Username"].Value" Margin="Margin.Dense"
+        <MudTextField @bind-Value="Import.Username" Label="@L["PIUGame.com Username"].Value" Margin="Margin.Dense"
                       Variant="Variant.Outlined" UserAttributes="@PasswordManagerHints.PiuGameUsername"/>
-        <MudTextField @bind-Value="_password" InputType="InputType.Password" Label="@L["PIUGame.com Password"].Value"
+        <MudTextField @bind-Value="Import.Password" InputType="InputType.Password" Label="@L["PIUGame.com Password"].Value"
                       Margin="Margin.Dense" Variant="Variant.Outlined" Class="mt-2"
                       UserAttributes="@PasswordManagerHints.PiuGamePassword"/>
         <div class="d-flex justify-end mt-2">
             <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Store"
-                       Disabled="_storing || string.IsNullOrWhiteSpace(_username) || string.IsNullOrWhiteSpace(_password)">
+                       Disabled="Import.IsKeeping || !Import.HasTypedLogin">
                 @L["Store"]
             </MudButton>
         </div>
     </MudPaper>
 }
-else if (_hasStoredCredential)
+else if (Import.HasSavedLogin)
 {
     <MudAlert Severity="Severity.Success" Dense="true" Class="mt-2">
         <div class="d-flex align-center gap-2">
             <span>@L["Saved on this device"]</span>
             <MudSpacer/>
-            <MudButton Size="Size.Small" OnClick="ForgetHere">@L["Forget here"]</MudButton>
-            <MudButton Size="Size.Small" Color="Color.Error" OnClick="ForgetEverywhere">@L["Forget everywhere"]</MudButton>
+            <MudButton Size="Size.Small" OnClick="Import.ForgetHere">@L["Forget here"]</MudButton>
+            <MudButton Size="Size.Small" Color="Color.Error" OnClick="Import.ForgetEverywhere">@L["Forget everywhere"]</MudButton>
         </div>
     </MudAlert>
 }
@@ -110,9 +97,6 @@ else if (_hasStoredCredential)
     [CascadingParameter(Name = "EffectiveMix")]
     public MixEnum? EffectiveMix { get; set; }
 
-    private const string ConsentKey = "RememberPasswordConsent";
-    private const string ConsentVersion = "1";
-
     private MarkupString ToolsSentence => (MarkupString)L[
         "Sending your scores to {0} or another community tool is managed from {1}.",
         CommunityToolLinks.Anchor(CommunityToolLinks.PiuTracker, "PIU Tracker"),
@@ -128,12 +112,6 @@ else if (_hasStoredCredential)
     private MixMode _mode;
     private bool _skipGameTag = true;
     private BrokenMode _recordBroken;
-    private bool _remember;
-    private bool _showStoreForm;
-    private bool _hasStoredCredential;
-    private bool _storing;
-    private string _username = "";
-    private string _password = "";
 
     protected override async Task OnInitializedAsync()
     {
@@ -153,116 +131,26 @@ else if (_hasStoredCredential)
             false => BrokenMode.Never,
             null => BrokenMode.FollowMix
         };
-        _hasStoredCredential = await ClientStore.Read() != null;
-        _remember = _hasStoredCredential;
+        await Import.LookForSavedLogin();
+        Import.Remembers = Import.HasSavedLogin;
     }
 
     private async Task OnRememberChanged(bool value)
     {
-        if (!value)
-        {
-            _remember = false;
-            _showStoreForm = false;
-            return;
-        }
-
-        var consent = await UiSettings.GetSetting(ConsentKey);
-        if (consent != ConsentVersion)
-        {
-            var dialog = await DialogService.ShowAsync<RememberPasswordDisclaimerDialog>(
-                L["Before we remember your password"].Value);
-            var result = await dialog.Result;
-            if (result is null || result.Canceled)
-            {
-                _remember = false;
-                return;
-            }
-
-            await UiSettings.SetSetting(ConsentKey, ConsentVersion);
-        }
-
-        _remember = true;
-        _showStoreForm = !_hasStoredCredential;
+        Import.Remembers = value && await Import.MayRemember(Explain);
     }
 
-    private async Task<bool> SiteTakesLogin(string username, string password)
+    private async Task<bool> Explain()
     {
-        try
-        {
-            await Mediator.Send(new GetGameCardsQuery(username, password, SignInMix));
-            return true;
-        }
-        catch (NoGameAccountAssociatedException)
-        {
-            return true;
-        }
-        catch (InvalidCredentialException e) when (e.InnerException is not HttpRequestException)
-        {
-            return e.InnerException is NoGameAccountAssociatedException;
-        }
+        var dialog = await DialogService.ShowAsync<RememberPasswordDisclaimerDialog>(
+            L["Before we remember your password"].Value);
+        return await dialog.Result is { Canceled: false };
     }
 
     private async Task Store()
     {
-        if (_storing) return;
-        _storing = true;
-        var (username, password) = (_username, _password);
-        var signedIn = false;
-        try
-        {
-            if (!await SiteTakesLogin(username, password))
-            {
-                Snackbar.Add(L["Invalid username or password."].Value, Severity.Error);
-                return;
-            }
-
-            signedIn = true;
-            var stored = await Mediator.Send(new StoreImportCredentialCommand(username, password));
-            await ClientStore.Write(new StoredCredentialBlob(stored.KeyId, stored.Ciphertext, 0));
-            _hasStoredCredential = true;
-            _showStoreForm = false;
-            _username = "";
-            _password = "";
-            Snackbar.Add(L["Password saved on this device"].Value, Severity.Success);
-            await NotifyCredentialChanged();
-        }
-        catch (Exception e)
-        {
-            if (signedIn)
-                Logger.LogError(e, "Failed to store an import credential for the current user");
-            else
-                Logger.LogError("Signing in to store an import credential failed: {Kind}",
-                    e.GetBaseException().GetType().Name);
-            Snackbar.Add(L["Could not save your password"].Value, Severity.Error);
-        }
-        finally
-        {
-            _storing = false;
-        }
-    }
-
-    private async Task ForgetHere()
-    {
-        await ClientStore.Clear();
-        _hasStoredCredential = false;
-        _remember = false;
-        await NotifyCredentialChanged();
-    }
-
-    private async Task ForgetEverywhere()
-    {
-        await Mediator.Send(new ForgetAllImportCredentialsCommand());
-        await ClientStore.Clear();
-        _hasStoredCredential = false;
-        _remember = false;
-        await NotifyCredentialChanged();
-    }
-
-    private Task NotifyCredentialChanged()
-    {
-        return CurrentUser.IsLoggedIn
-            ? UiHub.PublishAsync(UiTopics.User(CurrentUser.User.Id), new ImportCredentialChanged(CurrentUser.User.Id))
-            : Task.CompletedTask;
+        if (await Import.KeepOnceTaken(SignInMix) is { } kept)
+            Snackbar.Add(kept.Words, kept.IsKept ? Severity.Success : Severity.Error);
     }
 
     private async Task Save()

@@ -82,7 +82,10 @@
   const ask = (name, open) => { if (open) asked.add(name); else asked.delete(name); const host = document.querySelector('.piu-ondemand'); if (host) tell(host, name, open); };
   const forget = () => asked.forEach(name => { const d = slotOf(name)?.closest('dialog'); if (d && !d.open) ask(name, false); });
   arrives('.piu-ondemand', host => asked.forEach(name => tell(host, name, true)));
-  arrives('.piu-ondemand > [data-for]', piece => slotOf(piece.dataset.for)?.append(piece));
+  arrives('.piu-ondemand > [data-for]', piece => {
+    const slot = slotOf(piece.dataset.for); if (!slot) return;
+    slot.querySelectorAll(':scope > :not([data-for])').forEach(x => { x.dataset.standsIn = ''; }); slot.append(piece);
+  });
   arrives('button[data-asks]:not([command])', by => by.setAttribute('aria-expanded', 'false'));
   document.addEventListener('click', e => {
     const by = e.target.closest?.('button[data-asks]'), slot = by && slotOf(by.dataset.asks); if (!slot) return;

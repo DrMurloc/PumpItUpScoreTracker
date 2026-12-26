@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Security.Claims;
+using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -31,6 +34,7 @@ using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.OfficialMirror.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Tests.E2E.Storybook.Search;
 using ScoreTracker.Web.Controllers;
 using ScoreTracker.Web.Security;
 using ScoreTracker.Web.Services;
@@ -131,6 +135,12 @@ public sealed class SearchEndpointsTests : IAsyncLifetime
         return await of(scope.ServiceProvider.GetRequiredService<SearchFiles>());
     }
 
+    private async Task<string> SearchFileOfToday()
+    {
+        await using var scope = _app.Services.CreateAsyncScope();
+        return Encoding.UTF8.GetString((await scope.ServiceProvider.GetRequiredService<SearchFiles>().Songs(MixEnum.Phoenix2)).Content);
+    }
+
     private Task<string> SongsAddress(MixEnum mix = MixEnum.Phoenix2)
     {
         return Address(files => files.SongsAddress(mix));
@@ -202,6 +212,35 @@ public sealed class SearchEndpointsTests : IAsyncLifetime
         Assert.Equal(($"public, {Kept}", file.Body), await Get(address));
         Assert.Equal(("no-store", file.Body), await Get("/Search/Songs/phoenix-2/old"));
         _mediator.Verify(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData("gzip", true)]
+    [InlineData("br, GZIP;q=0.5", true)]
+    [InlineData("br", false)]
+    [InlineData("gzip;q=0", false)]
+    [InlineData(null, false)]
+    [Trait("Verifies", "SEARCH-012")]
+    public async Task ABrowserThatTakesGzipGetsTheSongsPackedInUnder35Kilobytes(string? takes, bool isPacked)
+    {
+        _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(PhoenixTwoSongs.ChartsOn(MixEnum.Phoenix2));
+        _mediator.Setup(m => m.Send(It.IsAny<GetTranslatedSongNamesQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Name, Name>(PhoenixTwoSongs.KoreanNames));
+        var address = await SongsAddress();
+        var asked = new HttpRequestMessage(HttpMethod.Get, address);
+        asked.Headers.TryAddWithoutValidation("Accept-Encoding", takes);
+
+        var response = await _client.SendAsync(asked);
+
+        var sent = await response.Content.ReadAsByteArrayAsync();
+        await using var unpacked = new GZipStream(new MemoryStream(sent), CompressionMode.Decompress);
+        var plain = await SearchFileOfToday();
+        Assert.Equal(isPacked ? ["gzip"] : [], response.Content.Headers.ContentEncoding);
+        Assert.Equal(["Accept-Encoding"], response.Headers.Vary);
+        Assert.Equal($"public, {Kept}", response.Headers.NonValidated["Cache-Control"].ToString());
+        Assert.Equal(plain, isPacked ? await new StreamReader(unpacked).ReadToEndAsync() : Encoding.UTF8.GetString(sent));
+        Assert.InRange(sent.Length, 1, isPacked ? 35 * 1024 : int.MaxValue);
     }
 
     [Fact]

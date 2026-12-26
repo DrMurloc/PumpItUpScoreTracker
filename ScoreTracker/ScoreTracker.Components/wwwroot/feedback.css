@@ -122,4 +122,4 @@
 @container (max-width:11rem){.piu-widget .piu-patience>.wait{display:flex;flex-direction:column;align-items:stretch}.piu-widget .piu-patience>.wait>.pad{align-self:start;margin-bottom:.5rem}}
 .piu-loading>.shapes{pointer-events:none}
 .piu-landing>.from>:is(.piu-monogram,.piu-face){--face:4.5rem!important}
-.piu-btn[data-kind=primary]:has(>[data-line-mark])>:not([data-line-mark]),.piu-btn:not([data-kind=primary])>[data-line-mark]{display:none}
+.piu-btn[data-kind=primary]:has(>[data-line-mark])>:where(.piu-icon,.piu-pad,.label,.piu-count):not([data-line-mark]),.piu-btn:not([data-kind=primary])>[data-line-mark]{display:none}

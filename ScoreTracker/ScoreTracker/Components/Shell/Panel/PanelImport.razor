@@ -1,0 +1,38 @@
+@namespace ScoreTracker.Web.Components
+
+@if (Model.Shell.IsLoggedIn)
+{
+    <section class="sh-import" aria-label="@L["Import Scores"]" data-panel="import" data-importer="@Model.ImporterId" data-clarity-mask="true">
+        @if (Mix.HasScoresWatcher())
+        {
+            <div class="sh-line">
+                <p>@((MarkupString)L["{0} records your RISE plays as you play.", $"<b>{CommunityToolLinks.ScoresWatcherName}</b>"].Value)</p>
+                <Button Size="LibrarySize.Small" Href="@Model.ImportAddress">@L["How it works"]</Button>
+            </div>
+        }
+        else if (!Mix.HasOfficialSite())
+        {
+            <div class="sh-line">
+                <p>@L["{0} scores import from a spreadsheet.", Mix.GetName()]</p>
+                <Button Size="LibrarySize.Small" Href="@Model.ImportAddress"><PanelIcon Drawing="@Icons.Material.Filled.UploadFile" />@L["Upload file"]</Button>
+            </div>
+        }
+        else
+        {
+            <div class="sh-line" data-panel="import-at-rest"><Button Icon="IconName.Upload" Block="true" Disabled="true">@L["Import Scores"]</Button></div>
+            @if (HoldsTheLiveOne)
+            {
+                <div data-panel="import-live"><PanelImportLive @rendermode="RenderModes.Interactive" Mix="Mix" /></div>
+            }
+            <p class="sh-note" data-panel="import-offline">@L["Importing needs a connection."]</p>
+        }
+    </section>
+}
+
+@code {
+    [Parameter] [EditorRequired] public PanelModel Model { get; set; } = null!;
+
+    [Parameter] public bool HoldsTheLiveOne { get; set; }
+
+    private MixEnum Mix => Model.Shell.CurrentMix;
+}

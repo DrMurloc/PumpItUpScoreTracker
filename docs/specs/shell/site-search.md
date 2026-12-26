@@ -91,11 +91,11 @@ be ordered by the rungs below, and alphabetically by site name within a rung.
 ### Requirement: SEARCH-012 The browser holds pages and songs, and only the server knows people
 What the search answers by itself MUST come from two files the browser keeps: the songs and charts of the mix in view,
 and the pages, tier list folders and communities everyone may read (see CMTY-006), for the page's language, the mix and
-whether the viewer is signed in. The files MUST NOT hold a player, a board player, a Private community or anything
-about the viewer. Players MUST be asked of the server, which MUST answer with the players that viewer may see (see
+whether the viewer is signed in. The files MUST NOT hold a player, a board player, a Private community or anything about
+the viewer. Players MUST be asked of the server, which MUST answer with the players that viewer may see (see
 VISIBLE-002) and the board players of the mix (see OPLAYER-004), and nobody else. What was typed MUST NOT be part of an
-address, be written to a log or reach the analytics every page loads (see PAGE-018). How often a visitor may ask has a
-limit.
+address, be written to a log or reach the analytics every page loads (see PAGE-018); only "See all {n}" opens a page
+with it in its address (see SEARCH-019). How often a visitor may ask has a limit.
 
 #### Scenario: a private player and a private community
 - **GIVEN** PlayerOne's profile is private, and they are the creator of Example Crew, a Private community
@@ -208,7 +208,8 @@ worth going to on their own, such as Planner under March of Murlocs or Sign-In M
 mixes that have it. A page MUST be found as the table says; between equals the menu's pages MUST come first, then those
 that belong to no other page. A row MUST say where its page lives: the page it belongs to, or else its group in the
 menu, "PIU Scores" or "Official" for the leaderboards; and a row found by a search word MUST show that word beside the
-name. A page that needs an account MUST be found for a visitor too, with "Sign in" in that spot.
+name. A page that needs an account MUST be found for a visitor too, with "Sign in" in that spot;
+Logout MUST NOT.
 
 | What is typed | Counts as (see SEARCH-016) |
 |---|---|
@@ -253,12 +254,13 @@ or the lowest for a viewer without one (see SEARCH-019). On a mix with legacy sc
 A song of the mix in view MUST be found by its name or its Korean name, in every language, and MUST be one row: its
 jacket, its name, and a difficulty ball for each of its charts, each ball a link to its chart. The Korean name MUST
 stand beside the name on a page in 한국어, and wherever Korean is typed. Songs on the same line of SEARCH-016 MUST be
-ordered shortest name first, then by name. A row has room for four balls, or nine from 700 to 959 pixels wide. When a
-song has more charts than that, its row MUST hold one ball fewer, those nearest the level typed or else the player's
-own level, and "+{n}" for the others, a co-op chart counting as one level away. The player's own level is their Singles
-or Doubles competitive level on the mix (see RATING-008), as a whole number; a viewer without one MUST get the lowest
-charts. When more than five songs match, and `/Charts` finds each of them for what was typed, "See all {n}" beside
-"Charts" MUST open `/Charts` searching for it (see CHARTS-002).
+ordered shortest name first, then by name. A row has room for four balls, or nine from 700 to 959 pixels wide; one that
+says "No {level}" (see SEARCH-020) has room for two below 390 pixels and from 960 to 1359. When a song has more charts
+than that, its row MUST hold one ball fewer, those nearest the level typed or else the player's own level, and "+{n}"
+for the others, a co-op chart counting as one level away. The player's own level is their Singles or Doubles competitive
+level on the mix (see RATING-008), as a whole number; a viewer without one MUST get the lowest charts. When more than
+five songs match, and `/Charts` finds each of them for what was typed, "See all {n}" beside "Charts" MUST open `/Charts`
+searching for it (see CHARTS-002).
 
 #### Scenario: a song with eight charts
 - **GIVEN** PlayerOne is on a phone, their singles level is 22 and their doubles level 23, and Gargoyle holds S4, S7, S11, S18, S22, D14, D20 and D23 on Phoenix 2
@@ -286,7 +288,7 @@ The communities everyone may read, those of the countries among them, and for a 
 belong to MUST be found by name, on lines 1 to 4 of SEARCH-016, the player's own first between equals; a Private
 community MUST NOT be found by anybody else (see CMTY-006). A country MUST also be found by its name in the page's
 language and by a short name people use, such as "usa". A row MUST show the community's name and "Leaderboard". World
-MUST be found once, as a page that opens its board (see CBOARD-001), and not a second time under "Communities".
+MUST be found as the others are.
 
 #### Scenario: Brazil on a Portuguese page
 - **GIVEN** a visitor's page is in Português
@@ -303,11 +305,11 @@ MUST be found once, as a page that opens its board (see CBOARD-001), and not a s
 board players of the mix in view who are none of them (see OPLAYER-004). A row MUST show the player's avatar, their
 name, over their country's flag when they have one, and the `#` and digits of their tag. A board tag linked to a listed
 player MUST share that player's row; one linked to a player the viewer may not see MUST stand as any other tag, saying
-nothing of the link. For a signed-in viewer a row MUST carry in words the first that fits of "You", "Rival" and "In
-your community", on the bases of VISIBLE-005, below 960 pixels as an icon alone. Players MUST be looked up once 250 ms
-pass with no new keystroke, a placeholder row standing there until they come, and a lookup the next letter overtakes
-MUST end without a word. When the server cannot be reached the section MUST read "Players need a connection. Everything
-else here works without one."
+nothing of the link. For a signed-in viewer a row MUST carry the first that fits of "You", "Rival" and "In your
+community", on the bases of VISIBLE-005: in words, but for the last, which is an icon alone, as all three are below 960
+pixels; a screen reader MUST hear the words. Players MUST be looked up once 250 ms pass with no new keystroke, a
+placeholder row standing there until they come, and a lookup the next letter overtakes MUST end without a word. When the
+server cannot be reached the section MUST read "Players need a connection. Everything else here works without one."
 
 #### Scenario: a rival with a linked tag
 - **GIVEN** PlayerNine holds the public player Roxy as a rival, and Roxy is linked to the board tag ROXY#4471
@@ -341,10 +343,11 @@ mix from the pill does (see CURMIX-003).
 
 ### Requirement: SEARCH-024 Nothing by that name gets the closest ones
 When nothing matches what is typed, and the server has found no player or could not be asked, the panel MUST say
-"Nothing is called “{typed}” on {mix}." and then, after "Closest:", list at most three pages and three songs whose
-name, the start of it, or a page's search word is spelled nearly like it: one letter off for four to six letters, two
-for seven or more, two swapped letters counting as one; the nearest first, and the menu's pages first between equals.
-With none that near it MUST list, under "Start here", the first four pages of SEARCH-014.
+"Nothing is called “{typed}” on {mix}." and then, after "Closest:", list at most three pages and three songs whose name,
+the start of it, or a page's search word is spelled nearly like it: one letter off for four to six letters, two for
+seven or more, two swapped letters counting as one; the nearest first, and the menu's pages first between equals. With
+none that near it MUST list, under "Start here", the first four pages of SEARCH-014. When the server could not be asked,
+the line of SEARCH-022 that says so MUST be there too, and with no name that near it MUST be all there is.
 
 #### Scenario: a misspelled song
 - **GIVEN** a visitor is viewing Phoenix 2
@@ -358,7 +361,8 @@ row that is no mix (see SEARCH-023). The keys MUST do what the table says while 
 over a row MUST mark it, and a key a Korean or Japanese keyboard is still using to put a letter together MUST NOT move
 or take a row. Below 960 pixels wide only the answer MUST look marked, without the word "Enter", and the Go key of a
 phone's keyboard MUST do what Enter does. A screen reader MUST be told how many rows there are and which one is marked,
-and Tab MUST go from the box to the rows and then to the menu.
+and Tab MUST go from the box to "Clear" (see RECENT-010) or "See all {n}", where one is shown, then to the rows and then
+to the menu.
 
 | Key | Does |
 |---|---|
@@ -396,10 +400,11 @@ browser's own way to open a new tab works on it.
 
 ### Requirement: SEARCH-027 A search is counted by the day, and nothing of it is kept
 One search MUST run from the first letter typed until a row is taken or the box is left - closed, emptied, or its page
-left - and MUST then add one to a total of its UTC day, split by the three things in the table and by nothing else.
-What was typed, what was taken, who searched, the page's language and any time finer than the day MUST NOT be kept. A
-count that cannot be saved MUST be lost without a word, and the page MUST NOT wait for one. How many counts one visitor
-may send has a limit.
+left - and MUST then add one to a total of its UTC day, split by the three things in the table and by nothing else. A
+search left before it was answered MUST add nothing, one erased letter by letter MUST count as it stood before that, and
+one a turned tablet carries over (see NAV-025) MUST count once, on the screen it ends on. What was typed, what was
+taken, who searched, the page's language and any time finer than the day MUST NOT be kept. A count that cannot be saved
+MUST be lost without a word, and the page MUST NOT wait for one. How many counts one visitor may send has a limit.
 
 | Split by | Its values |
 |---|---|

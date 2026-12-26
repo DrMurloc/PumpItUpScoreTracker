@@ -7,7 +7,7 @@ claims:
 
 ## Purpose
 
-Every page carries the same chrome: an app bar across the top with Menu, the PIU SCORES wordmark, the search box with
+Every page carries the same chrome: an app bar across the top with the PIU SCORES wordmark, Menu, the search box with
 the mix pill in it, and the avatar menu or "Sign in"; and, at phone and tablet widths, a bottom nav whose last slot is
 Menu. Menu and the search box open one panel, with the search and every page in it: under the bar on a desktop, a sheet
 over the whole page on a phone. What the menu offers depends on who is looking - a visitor who has not signed in, a
@@ -31,7 +31,7 @@ Below 960 pixels wide the page MUST carry the bottom nav (see NAV-028) too, whos
 
 | Viewport width | The app bar | At the foot of the screen |
 |---|---|---|
-| 960 pixels and up | Menu, the PIU SCORES wordmark linking to `/`, the search box with the mix pill in it (see SEARCH-013), and the avatar or "Sign in" (see NAV-009) | nothing |
+| 960 pixels and up | the PIU SCORES wordmark linking to `/`, Menu, the search box with the mix pill in it (see SEARCH-013), and the avatar or "Sign in" (see NAV-009) | nothing |
 | below 960 pixels | the wordmark, the mix pill, and the avatar or "Sign in" | the bottom nav |
 
 #### Scenario: a phone
@@ -315,10 +315,12 @@ The importer the menu and the avatar menu lead to MUST be `/UploadXXScores` on a
 
 ### Requirement: NAV-025 Menu and the search open one panel, and only one thing is open at a time
 Menu and the search box MUST open the same panel, as the table says, always with the cursor in an empty search box. The
-mix pill (see CURMIX-002) and the avatar (see NAV-009) MUST each open a menu of their own when pressed and close it
-when pressed again. Opening one of the three MUST close the others, and pointing at one MUST NOT open it. What is open
-MUST close on a press outside it, on following one of its links, and on Escape; with something typed in the search box,
-Escape MUST empty the box first and close the panel only when pressed again.
+mix pill (see CURMIX-002) and the avatar (see NAV-009) MUST each open a menu of their own when pressed and close it when
+pressed again. Opening one of the three MUST close the others, and pointing at one MUST NOT open it. What is open MUST
+close on a press outside it, on following one of its links, and on Escape; with something typed in the search box,
+Escape MUST empty the box first and close the panel only when pressed again. A dialog of the page that opens MUST close
+the panel too. A tablet turned across 960 pixels with the panel open MUST show it in its other form (see NAV-026,
+NAV-029), with what was typed.
 
 | Press | The panel |
 |---|---|
@@ -332,6 +334,11 @@ Escape MUST empty the box first and close the panel only when pressed again.
 - **WHEN** they press Menu
 - **THEN** the panel is open, with the cursor in its search box, and the list of mixes is closed
 
+#### Scenario: an announcement comes while somebody types
+- **GIVEN** PlayerOne has the panel open with "gar" typed, and the page has an announcement they haven't seen
+- **WHEN** the announcement opens
+- **THEN** the panel is closed, and the announcement has the cursor
+
 #### Scenario: a slash in a text box
 - **GIVEN** a visitor on a desktop is typing in a text box of `/Charts`
 - **WHEN** they press `/`
@@ -340,9 +347,10 @@ Escape MUST empty the box first and close the panel only when pressed again.
 ### Requirement: NAV-026 The panel holds the search at its left and the menu at its right
 From 960 pixels wide the panel MUST open under the app bar with what the search shows at its left (see SEARCH-014,
 SEARCH-015) and the menu at its right in three columns - Songs & Charts over Calculators, My Progress over Compete, and
-Leaderboards - above the strip. The entry of the page the viewer is on MUST be marked, Tier Lists on every folder's
-address. While something is typed, the menu MUST light up the entries of the pages and communities the search lists,
-and Tier Lists when it lists a folder, and dim the rest; it MUST NOT move an entry, hide one or stop one from working.
+Leaderboards - above the strip. At the foot of its left side a signed-in player has the import (see MENUIMP-001). The
+entry of the page the viewer is on MUST be marked, Tier Lists on every folder's address. While something is typed, the
+menu MUST light up the entries of the pages and communities the search lists, and Tier Lists when it lists a folder,
+and dim the rest; it MUST NOT move an entry, hide one or stop one from working.
 
 #### Scenario: seeing where an answer lives
 - **GIVEN** PlayerSix is signed in and viewing Phoenix 2
@@ -389,18 +397,20 @@ held, and each MUST do what the second table says.
 - **THEN** it reads Tiers, Charts, Sign in, Menu
 
 ### Requirement: NAV-029 Below 960 pixels the panel is one sheet
-Below 960 pixels wide the panel MUST open as a sheet over the page, above the bottom nav, with "Back" and the search
-box at its top and the cursor in the box, so a phone's keyboard comes up. Under them it MUST hold the table's parts, in
-order, and while something is typed what the search finds and nothing else (see SEARCH-015). Every entry of the menu
-MUST be there, one press away, two side by side or three from 700 pixels wide, each with its icon from 360 pixels.
-Scrolling the sheet MUST put the keyboard away, and pressing the search box MUST bring it back. The sheet MUST close as
-NAV-025 says, and on "Back" and the phone's own Back too, which MUST leave the player where they were on the page
-behind it. That page MUST NOT scroll while the sheet is open.
+Below 960 pixels wide the panel MUST open as a sheet over the page, above the bottom nav, with "Back" and the search box
+at its top and the cursor in the box, so a phone's keyboard comes up. Under them it MUST hold the table's parts, in
+order, and while something is typed what the search finds (see SEARCH-015), with the import when it is what was looked
+for, and nothing else. Every entry of the menu MUST be there, one press away, two side by side or three from 700 pixels
+wide, each with its icon from 360 pixels. Scrolling the sheet while the box is empty MUST put the keyboard away, and
+pressing the search box MUST bring it back. The sheet MUST close as NAV-025 says, and on "Back" and the phone's own Back
+too, which MUST leave the player where they were on the page behind it. That page MUST NOT scroll while the sheet is
+open.
 
 | Order | Part |
 |---|---|
-| 1 | what an empty box shows (see SEARCH-014) |
-| 2 | the menu's groups (see NAV-023), as My Progress, Songs & Charts, Compete, Leaderboards, Calculators, Community |
+| 1 | the import, for a signed-in player (see MENUIMP-001) |
+| 2 | what an empty box shows (see SEARCH-014) |
+| 3 | the menu's groups (see NAV-023), as My Progress, Songs & Charts, Compete, Leaderboards, Calculators, Community |
 
 #### Scenario: from the bottom nav to a page
 - **GIVEN** PlayerOne is on `/Charts` on a phone
