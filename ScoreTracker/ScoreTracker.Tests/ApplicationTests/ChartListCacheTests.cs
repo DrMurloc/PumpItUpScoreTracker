@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Moq;
@@ -27,5 +28,17 @@ public sealed class ChartListCacheTests
         Assert.All(mixes, mix =>
             Assert.False(cache.TryGetValue(EFChartRepository.ChartCacheKey(MixIds.For(mix), SeasonId.AllTime), out _),
                 $"{mix}'s chart list survived Clear Cache"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CATALOG-001")]
+    public async Task AMixTheSiteDoesNotHaveIsRefusedAndNothingIsKeptForIt()
+    {
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var charts = new EFChartRepository(cache, Mock.Of<IDbContextFactory<ChartAttemptDbContext>>());
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => charts.GetChartsWithGhosts((MixEnum)999));
+
+        Assert.Equal(0, cache.Count);
     }
 }
