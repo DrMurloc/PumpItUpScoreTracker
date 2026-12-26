@@ -70,7 +70,9 @@
 
     private string? NameId => OwnName != null ? _id : NamedBy;
 
-    private string FaceWords => _pick.Or(Value)?.GetName() ?? (NoneWords == null ? L["Select a mix"] : Follows && Current is { } now ? $"{NoneWords} ({now.GetName()})" : NoneWords);
+    private string FaceWords => _pick.Or(Value)?.GetName() ?? (NoneWords == null ? L["Select a mix"] : Follows && Current is { } now ? $"{NoneWords} {Followed(now)}" : NoneWords);
+
+    private static string Followed(MixEnum mix) => $"({mix.GetName().Replace(' ', '\u00a0')})";
 
     protected override void OnParametersSet()
     {
@@ -118,7 +120,7 @@
         <div class="piu-float piu-menu mixes" popover id="@($"{_id}-m")" role="menu" aria-label="@(OwnName ?? L["Mix"])" data-place="@(Inline ? "bottom end" : null)">
             @if (NoneWords != null)
             {
-                <button type="button" role="menuitemradio" aria-checked="@(Picked.Length == 0 ? "true" : "false")" data-mix-is="" data-logo="@LogoOfNone"><span class="logo">@(Follows ? IconArt.Draw(IconName.Live) : IconArt.Draw("apps"))</span><span class="words"><b>@NoneWords@if (Follows && Current is { } now) {@(" ")<span translate="no">(@now.GetName())</span>}</b></span>@Tick</button>
+                <button type="button" role="menuitemradio" aria-checked="@(Picked.Length == 0 ? "true" : "false")" data-mix-is="" data-logo="@LogoOfNone"><span class="logo">@(Follows ? IconArt.Draw(IconName.Live) : IconArt.Draw("apps"))</span><span class="words"><b>@NoneWords@if (Follows && Current is { } now) {@(" ")<span translate="no">@Followed(now)</span>}</b></span>@Tick</button>
             }
             @foreach (var mix in _primary.OrderByDescending(mix => Inline && Is(mix)))
             {

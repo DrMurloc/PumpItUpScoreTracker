@@ -40,7 +40,7 @@
   PIU.arrives('.piu-seg[data-remember]', seg => { const was = PIU.kept(seg.dataset.remember), box = was === null ? null : all(TICK, seg)[+was]; if (box && !box.checked) box.click(); });
   document.addEventListener('change', e => { const seg = e.isTrusted && e.target.closest?.('.piu-seg[data-remember]'); if (seg) PIU.keep(seg.dataset.remember, String(all(TICK, seg).indexOf(e.target))); });
 
-  PIU.arrives(`${LIST} option:checked .pic *, ${LIST} option.gone`, part => { const list = part.closest(LIST); list.value = list.value; });
+  PIU.arrives(`${LIST} option:checked .pic *, ${LIST} option.gone`, part => { const list = part.closest(LIST), { value } = list; list.value = value; });
   if (!CSS.supports('appearance', 'base-select')) PIU.arrives(`${LIST} option[data-words]`, row => { row.label = row.dataset.words; });
   document.addEventListener('click', e => { const list = e.target.closest?.('.piu-field[data-inline] > .label')?.parentElement.querySelector(`${LIST}:enabled`); if (list) try { list.showPicker(); } catch { } });
 

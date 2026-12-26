@@ -56,7 +56,7 @@ public sealed class MixPickerTests : ComponentTestBase
     }
 
     [Theory]
-    [InlineData("Follow current mix", "Follow current mix (Phoenix 2)", "Phoenix2")]
+    [InlineData("Follow current mix", "Follow current mix (Phoenix\u00a02)", "Phoenix2")]
     [InlineData("All mixes", "All mixes", "every")]
     public async Task NoMixOfItsOwnIsTheFirstRowAndFollowingSaysWhichOneThatIs(string none, string says, string logo)
     {
