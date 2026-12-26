@@ -14,9 +14,9 @@ spec's (see Y26-001), and which kind of year each gets is the types' and years' 
 ## Requirements
 
 ### Requirement: Y26OTHER-001 Who is new
-A player MUST count as new when they were first seen on 1 July 2026 or later (see Y26TYPE-014) and have imported
-Phoenix 2 on two days or fewer. A new player MUST get the welcome of Y26OTHER-003 to Y26OTHER-005 in place of the
-cover.
+A player MUST count as new when they were first seen on 1 July 2026 or later (see Y26TYPE-014) and imported Phoenix 2 on
+two days or fewer before the year ends (see DECK-001). A new player MUST get the welcome of Y26OTHER-003 to Y26OTHER-005 in place of
+the cover.
 
 #### Scenario: an old player's first Phoenix 2 import
 - **GIVEN** PlayerOne was first seen in 2024 and imports Phoenix 2 for the first time in January 2027

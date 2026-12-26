@@ -87,6 +87,18 @@ public sealed class Deck2026Tests
         Assert.Equal((isWelcomed, isWelcomed, !isWelcomed), (deck.Hello != null, deck.Brought != null, deck.Cover != null));
     }
 
+    [Fact]
+    [Trait("Verifies", "Y26OTHER-001")]
+    public void ANewcomerStaysNewHoweverOftenTheyImportInJanuary()
+    {
+        var newYear = RecapEditions.Year2026.Until;
+        var imports = new[] { newYear.AddDays(-12), newYear.AddDays(-1), newYear, newYear.AddDays(9) };
+
+        var deck = DeckOf(Playing(5).FirstSeen(newYear.AddDays(-12)).Importing(imports));
+
+        Assert.NotNull(deck.Hello);
+    }
+
     [Theory]
     [Trait("Verifies", "Y26-003")]
     [InlineData(50, 10, true)]

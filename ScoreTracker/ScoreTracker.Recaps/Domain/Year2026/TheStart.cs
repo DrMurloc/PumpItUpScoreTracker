@@ -18,7 +18,8 @@ internal static class TheStart
 
     public static bool IsNew(DateTimeOffset? firstSeen, IEnumerable<DateTimeOffset> imports)
     {
-        return firstSeen >= NewSince && DaysWithAnImport(imports) <= ImportDaysOfSomebodyNew;
+        return firstSeen >= NewSince
+            && DaysWithAnImport(imports.Where(import => import < RecapEditions.Year2026.Until)) <= ImportDaysOfSomebodyNew;
     }
 
     public static bool HasImportedOnASingleDay(RecapPlayer player)
