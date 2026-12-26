@@ -34,6 +34,7 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
                      ("a dialog with a form", "Dialog", ".live:not([inert]) [commandfor=try][command=show-modal]"),
                      ("a dialog with boxes to tick", "SettingRow", ".live:not([inert]) [commandfor=pick-peers][command=show-modal]"),
                      ("every mix", "MixPicker", ".live:not([inert]) .piu-mix > .open:visible >> nth=0"),
+                     ("the question before you leave", "SaveBar", ".live:not([inert]) .piu-tabs > a >> nth=1"),
                      ("what a login asks", "TextField", ".live:not([inert]) .piu-login input[type=checkbox]"),
                      ("a menu", "Popover", "[popovertarget][aria-label^=More]"),
                      ("a menu with one row picked", "Icon", ".pg-places [popovertarget]"),

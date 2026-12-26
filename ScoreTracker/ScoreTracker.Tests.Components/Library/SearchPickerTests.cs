@@ -388,6 +388,33 @@ public sealed class SearchPickerTests : ComponentTestBase
         Assert.Empty(_told);
     }
 
+    [Fact]
+    [Trait("Verifies", "LIB-007")]
+    public async Task DiscardedInADialogItHoldsThePickItHadWhenTheDialogOpened()
+    {
+        var (had, picked) = (Charts[0], Charts[1]);
+        var picker = Draw(p =>
+        {
+            Keeping(p);
+            p.Add(s => s.Value, had).Add(s => s.Recent, Charts.Select(Of).ToArray());
+        });
+        Assert.Equal("1", PickOf(picker));
+        await picker.Find($"[role=option][data-name=\"{picked.Song.Name}\"]").ClickAsync(new());
+        Assert.Equal("2", PickOf(picker));
+
+        await PutBackAsync(picker, 1);
+        Assert.Equal((had.Song.Name.ToString(), "1"), (TextIn(picker), PickOf(picker)));
+        await PutBackAsync(picker, 1);
+        await PutBackAsync(picker, 0);
+
+        Assert.Equal(("", "0"), (TextIn(picker), PickOf(picker)));
+        Assert.Equal([picked, had, null], _told);
+    }
+
+    private static Task PutBackAsync(IRenderedFragment picker, int pick) => picker.Find("input").TriggerEventAsync("onwriting", new WritingEventArgs { IsTakenBack = true, Pick = pick });
+
+    private static string? PickOf(IRenderedFragment picker) => picker.Find(".piu-picker").GetAttribute("data-pick");
+
     private static Found<Chart> Of(Chart chart) => new(chart, FoundKind.Chart, chart.Song.Name) { Mix = MixEnum.Phoenix2 };
 
     private static Task<IReadOnlyList<Found<Chart>>> Find(string words) => Task.FromResult(Closest.Among(Charts.Select(Of), words));

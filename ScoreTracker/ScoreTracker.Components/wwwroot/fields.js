@@ -90,7 +90,7 @@
   const startOf = text => { let at = 0, bytes = 0; for (const letter of text) { bytes += bytesOf(letter.codePointAt(0)); if (bytes > MOST_A_MESSAGE_CARRIES) return text.slice(0, at); at += letter.length; } return text; };
   const isPastItsMost = (box, text) => text.length > (part(box, '.count')?.dataset.left ?? Infinity);
   const tooMany = box => { const start = startOf(box.value); return isPastItsMost(box, start) ? 0 : box.value.length - start.length; };
-  const sayWriting = (box, on, byEnter = false, isTakenBack = false) => { if (!isDown) of(box).told++; say(box.closest('.piu-box'), 'writing', { on, byEnter, tooMany: tooMany(box), isHalfTyped: isHalfTyped(box), isTakenBack }); };
+  const sayWriting = (box, on, byEnter = false, more = {}) => { if (!isDown) of(box).told++; say(box.closest('.piu-box'), 'writing', { on, byEnter, tooMany: tooMany(box), isHalfTyped: isHalfTyped(box), ...more }); };
   const tellTheStart = (box, start) => {
     of(box).isStart = true; Object.defineProperty(box, 'value', { value: start, configurable: true });
     try { box.dispatchEvent(new Event('change', { bubbles: true })); } finally { delete box.value; of(box).isStart = false; }
@@ -112,7 +112,7 @@
   const isOnItsWay = box => waiting.has(box) && !isHalfTyped(box) || of(box).told > +box.dataset.heard;
   const heard = async within => { for (const box of within.querySelectorAll(BOX)) if (of(box).isWriting) stop(box, false); tellAll(); while (!isDown && [...within.querySelectorAll(BOX)].some(isOnItsWay)) await new Promise(done => setTimeout(done, A_LOOK)); return !isDown; };
   const isLoose = box => { const picker = box.closest('.piu-picker'); return picker !== null && box.value !== (picker.dataset.picked ?? ''); };
-  const takeBack = within => { for (const box of within.querySelectorAll(BOX)) if (box.closest('[data-error=itself]') || isLoose(box)) { waiting.delete(box); clearTimeout(of(box).soon); sayWriting(box, false, false, true); } };
+  const takeBack = within => { for (const box of within.querySelectorAll(BOX)) if (box.closest('[data-error=itself]') || isLoose(box)) { waiting.delete(box); clearTimeout(of(box).soon); sayWriting(box, false, false, { isTakenBack: true }); } };
   const noteWhere = box => { of(box).at = [box.selectionStart, box.selectionEnd]; };
 
   on('input', (e, box) => {
@@ -157,5 +157,6 @@
   PIU.arrives(BOX, grow);
   const tellNow = box => { if (waiting.has(box)) tell(box); };
   const pickedIn = (box, text) => { const mine = of(box); clearTimeout(mine.soon); waiting.delete(box); Object.assign(mine, { text, isWriting: false }); box.value = text; };
-  Object.assign(PIU, { type, write, tellNow, pickedIn, heard, takeBack });
+  const putThePickBack = (box, was) => { const [pick] = was.split(' ', 1); pickedIn(box, was.slice(pick.length + 1)); box.closest('.piu-picker').dataset.pick = pick; sayWriting(box, false, false, { isTakenBack: true, pick: +pick }); };
+  Object.assign(PIU, { type, write, tellNow, pickedIn, heard, takeBack, putThePickBack });
 })();

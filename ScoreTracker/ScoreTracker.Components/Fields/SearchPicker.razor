@@ -14,7 +14,7 @@
 @inject IStringLocalizer L
 @inject ILogger<SearchPicker<T>> Log
 
-@Field.Around(this, _id, More.With(("data-picked", _picked?.Name), ("data-empties", (EmptiesItself ? "" : null)), ("data-found", _finder.For), ("data-answers", RendererInfo.IsInteractive ? _answers : null), ("data-busy", IsSlow ? "" : null)), L, Box, look: "piu-picker", drawsLabel: OwnName != null, atTheEnd: Left)
+@Field.Around(this, _id, More.With(("data-picked", _picked?.Name), ("data-pick", RendererInfo.IsInteractive ? Pick : null), ("data-empties", (EmptiesItself ? "" : null)), ("data-found", _finder.For), ("data-answers", RendererInfo.IsInteractive ? _answers : null), ("data-busy", IsSlow ? "" : null)), L, Box, look: "piu-picker", drawsLabel: OwnName != null, atTheEnd: Left)
 
 @code {
     private const int MostInAList = 30;
@@ -95,6 +95,8 @@
 
     private string Words => _typed.Text.Trim();
 
+    private int Pick => _picked == null ? 0 : _known.IndexOf(_picked) + 1;
+
     public override Task SetParametersAsync(ParameterView parameters)
     {
         _isSeveral = parameters.TryGetValue<IReadOnlySet<T>>(nameof(Values), out _);
@@ -126,6 +128,7 @@
 
     private void Stand(Found<T>? on)
     {
+        if (on != null && !_known.Contains(on)) _known.Add(on);
         (_picked, _isTyping, _hasLeft, _says, _taken) = (on, false, false, null, null);
         _finder.Stop();
         _answers++;
@@ -156,8 +159,10 @@
 
     private async Task HearWritingAsync(WritingEventArgs writing)
     {
+        var had = Pick;
         TakeWhatThePagePut(() => _typed.Hear(writing));
         Judge();
+        if (writing.Pick is { } pick && pick != had) await PutBackAsync(pick);
         _hasLeft = !writing.On && !EmptiesItself;
         await SettleAsync();
     }
@@ -231,6 +236,14 @@
             var many => L["{0} fit. Pick one, or clear the box.", many]
         };
         return Task.CompletedTask;
+    }
+
+    private Task PutBackAsync(int pick)
+    {
+        if (pick > 0) return TakeAsync(_known[pick - 1]);
+        Stand(null);
+        _typed.Put("");
+        return TellAsync(default);
     }
 
     private Task TakeAsync(Found<T> found, bool isRead = false)

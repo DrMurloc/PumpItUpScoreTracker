@@ -238,13 +238,16 @@
   const homeOf = el => el.closest(HOME) ?? document.body, bars = () => all(BAR), barAt = el => bars().find(bar => homeOf(bar) === homeOf(el)), wrongAt = bar => all(WRONG, homeOf(bar)).filter(each => homeOf(each) === homeOf(bar)), smooth = () => PIU.calm() ? 'auto' : 'smooth';
   const states = new WeakMap(), of = bar => states.get(bar) ?? states.set(bar, { was: 'none', last: null, wants: false, stopped: 0 }).get(bar); let going = null, isTelling = false, isFree = false;
   const hasChanges = bar => +bar.dataset.n > 0, holderOf = el => bars().find(bar => hasChanges(bar) && (bar.closest(DEMO) ?? document.documentElement).contains(el)), unsaved = () => bars().find(bar => hasChanges(bar) && !bar.closest(DEMO)) ?? null;
-  const tell = (bar, what) => { if (bar.closest(OFFLINE)) return; if (what === 'go') PIU.takeBack(homeOf(bar)); isTelling = true; try { $(`[data-${what}]`, bar).click(); } finally { isTelling = false; } };
+  const press = (bar, what) => { isTelling = true; try { $(`[data-${what}]`, bar).click(); } finally { isTelling = false; } };
+  const tell = (bar, what) => { if (bar.closest(OFFLINE)) return; if (what === 'go') PIU.takeBack(homeOf(bar)); press(bar, what); };
 
   const paneOf = el => { for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) if (/auto|scroll/.test(getComputedStyle(box).overflowY)) return box; return document.scrollingElement; };
   const uncover = bar => {
     const el = document.activeElement; if (bar.dataset.state === 'none' || homeOf(el) !== homeOf(bar) || bar.contains(el)) return;
     const over = (el.closest('.piu-setting') ?? el).getBoundingClientRect().bottom + ROOM - $('.in', bar).getBoundingClientRect().top; if (over > 0) paneOf(el).scrollBy({ top: over, behavior: smooth() });
   };
+  const fieldsAt = bar => all(FIELD, homeOf(bar)).filter(field => homeOf(field) === homeOf(bar) && !field.closest('[data-saved]'));
+  const undoWithoutTheLine = bar => { PIU.putBack(fieldsAt(bar)); of(bar).owesAnUndo = true; Object.assign(bar.dataset, { n: '0', state: 'none' }); };
   const goToTheFirst = bar => { const [wrong] = wrongAt(bar), field = wrong && ($(FIELD, wrong) ?? $('button', wrong)); if (!field) return; field.focus({ preventScroll: true }); wrong.scrollIntoView({ block: 'center', behavior: smooth() }); };
   const stop = (bar, wrong) => { of(bar).stopped = wrong; bar.dispatchEvent(new CustomEvent('savestopped', { bubbles: true, detail: { wrong } })); };
 
@@ -273,7 +276,7 @@
     if (isAnswer && at.closest('[data-go]')) { mine(); leave(); return; }
     if (bar && at.closest('[data-save]') && !at.closest(OFFLINE)) { mine(); save(bar); return; }
     if (bar && at.closest('[data-fix]')) { goToTheFirst(bar); return; }
-    if (bar && at.closest('[data-undo]')) { PIU.takeBack(homeOf(bar)); return; }
+    if (bar && at.closest('[data-undo]')) { if (!at.closest(OFFLINE)) { PIU.takeBack(homeOf(bar)); return; } mine(); undoWithoutTheLine(bar); return; }
     if (going && !going.copy && !bar && homeOf(at) === homeOf(going.bar)) stay(false);
     const way = isFree || !navigator.onLine || !PIU.isPlain(e) ? null : wayAt(at), holder = way && holderOf(way); if (!holder) return;
     mine(); const menu = way.closest(':popover-open'), by = menu ? PIU.openerOf(menu) : way; menu?.hidePopover(); ask(holder, by, () => way.click());
@@ -301,6 +304,8 @@
     .observe(document, { subtree: true, attributes: true, attributeFilter: ['data-error', ...Object.keys(seen)] });
   PIU.arrives(BAR, bar => { turned(bar); guard(); });
   document.addEventListener('focusin', e => { const bar = barAt(e.target); if (!bar || bar.contains(e.target)) return; of(bar).last = e.target; setTimeout(uncover, SOON, bar); });
+  for (const type of ['pointerdown', 'focusin']) document.addEventListener(type, e => { const bar = e.target.closest && barAt(e.target); if (bar && !hasChanges(bar)) fieldsAt(bar).forEach(PIU.rememberField); }, true);
+  document.addEventListener('components-reconnect-state-changed', e => { if (e.detail.state === 'hide') for (const bar of bars()) if (of(bar).owesAnUndo) { of(bar).owesAnUndo = false; press(bar, 'undo'); } }, true);
   document.addEventListener('input', () => { isFree = false; }, true);
   window.visualViewport?.addEventListener('resize', () => { const bar = barAt(document.activeElement ?? document.body); if (bar) setTimeout(uncover, SOON, bar); });
   Object.assign(PIU, { isSavedByEnter, mayLeave: (from, go) => { const bar = isFree ? null : holderOf(from); if (bar) ask(bar, from, go); else go(); }, holdsBack: () => !isFree && unsaved() !== null, askOnBack: go => ask(unsaved(), document.activeElement, go) });

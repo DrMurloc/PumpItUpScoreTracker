@@ -11,4 +11,6 @@ public sealed class WritingEventArgs : EventArgs
     public bool IsHalfTyped { get; set; }
 
     public bool IsTakenBack { get; set; }
+
+    public int? Pick { get; set; }
 }

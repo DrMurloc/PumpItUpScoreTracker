@@ -233,6 +233,33 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [Trait("Verifies", "LIB-021")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task WithoutTheLineUndoPutsEverythingBackAtOnceAndThePageHearsOfItLater(Engine engine)
+    {
+        await OpenAsync("LiveForms", engine);
+        await ChangeTheNameAsync();
+        await Page.Locator("#public input").PressAsync("Space");
+        await Cards.FillAsync("9");
+        await Expect(Box("page-form")).ToHaveTextAsync("Score Bot 2, 9, 3, False");
+        await LoseTheLineAsync();
+
+        await Bar.Locator("[data-undo]").ClickAsync();
+        await Expect(Bar).ToHaveAttributeAsync("data-state", "none");
+        await Expect(Name).ToHaveValueAsync("Score Bot");
+        await Expect(Cards).ToHaveValueAsync("7");
+        await Expect(Page.Locator("#public input")).ToBeCheckedAsync();
+        await Expect(Box("page-form")).ToHaveTextAsync("Score Bot 2, 9, 3, False");
+        await Name.FillAsync("Bot 9");
+
+        await BringTheLineBackAsync();
+        await Expect(Box("page-form")).ToHaveTextAsync("Bot 9, 7, 3, True");
+        await Expect(Bar.Locator(".words")).ToHaveTextAsync("1 change");
+        await Expect(Page.Locator("#public input")).ToBeCheckedAsync();
+    }
+
+    [Theory]
     [Trait("Verifies", "LIB-019")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
