@@ -57,7 +57,7 @@
   };
 
   const opened = d => {
-    if (!d.checkVisibility() && !d.getAnimations().length) { d.close(); return; }
+    if (!d.checkVisibility()) { d.close(); return; }
     PIU.tell(d, d.id, true); pullable(d); keys(); if (d.dataset.way === 'back') return;
     wrote.delete(d); if (d.matches(ASKS)) remember(d);
     const field = fieldsOf(d).find(each => each.closest('[data-focus]')), at = document.activeElement;
