@@ -53,13 +53,21 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
         await Open(_recap, width, height);
         await GoTo("set");
         await ExpectSlide("set");
+        await Page.WaitForFunctionAsync("!document.querySelector('.s.set').matches('.wait, .in')");
+        await Page.EvaluateAsync("""
+            () => {
+                const run = document.querySelector('.set .run');
+                run.addEventListener('scroll', () => { window.isMoving = true; });
+                run.addEventListener('scrollend', () => { window.isMoving = false; });
+            }
+            """);
     }
 
     private Task ExpectOpen(int step)
     {
         return Page.WaitForFunctionAsync(step < 0
             ? $"_ => {TheOpenOne} === -1 && document.querySelector('.set .run').scrollTop < 1 && !document.querySelector('.set .deep')"
-            : $"step => {TheOpenOne} === step && {WhereItSaysYouAre} === step", step);
+            : $"step => !window.isMoving && {TheOpenOne} === step && {WhereItSaysYouAre} === step", step);
     }
 
     private async Task Press(string key, int step)
@@ -230,7 +238,7 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
         await GoToTheSet();
         await Page.Locator(".set .kinds button").Nth(2).ClickAsync();
         await Page.Keyboard.PressAsync("PageDown");
-        await Page.WaitForFunctionAsync($"{WhereItSaysYouAre} === 5");
+        await Page.WaitForFunctionAsync($"!window.isMoving && {WhereItSaysYouAre} === 5");
         var open = await Page.EvaluateAsync<int>(TheOpenOne);
 
         await Page.Locator(".set .st").Nth(open).ClickAsync(new LocatorClickOptions { Position = new Position { X = 60, Y = 60 } });
