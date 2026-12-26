@@ -28,6 +28,7 @@ several songs, charts, artists or types and two fit it alike, it MUST be the fir
 | the cover (see Y26-002) | everybody, but not a new player (see Y26OTHER-001) |
 | "Welcome to PIU Scores", "Your name got here first." and "What you walked in with" (see Y26OTHER-003 to Y26OTHER-005) | a new player, in place of the cover |
 | "Goodbye, Phoenix" (see Y26-003) | a player who has moved on from Phoenix |
+| their year in numbers (see Y26-023) | everybody |
 | "Ahead of {0} people." (see Y26OTHER-006) | a new player, and one with fewer than 50 plays; after the hardest pass for one who only played Phoenix this year |
 | their kind of year (see Y26-004) | everybody |
 | their type (see Y26-005) | a player with 50 plays or more |
@@ -294,7 +295,9 @@ in the world MUST be told once in a deck, but for a new player's place in the wo
 Y26OTHER-004): the slides choose first, then the card, then the doors of More from your year, and what is taken MUST
 give way to the next that fits. An artist who has been told MUST count as told in every credit that names them, in any
 spelling (see Y26BADGE-021). A song can come back, except where Y26-014 and Y26-017 keep it away. The deck of a player
-who only played Phoenix or only Rise this year MUST NOT be held to this: its card repeats its slides.
+who only played Phoenix or only Rise this year MUST NOT be held to this: its card repeats its slides. The year in
+numbers and the page behind it (see Y26-023 and Y26-025) MUST NOT take anything from the others and MUST NOT give way to
+them.
 
 #### Scenario: a community of mashers
 - **GIVEN** PlayerEighteen is a Pump Mashter and mashes hardest of the eight in their community
@@ -315,7 +318,7 @@ song together.
 | "You vs. the old you" | of the charts they've passed on Phoenix and Phoenix 2 with different scores, how many each of the two won | ten such charts and 50 plays, and a year that isn't The Upgrade or The Rebuild |
 | "Dance Partner" | the person they finished the most songs together with (see Y26BADGE-022), how many, and over how many nights | five songs; not when Everybody's Player Two or Joined at the Bar is behind their type or on their card |
 | "World Famous" | their place in the world (see DECK-011) | 50th or better, not told yet |
-| "Where the time went" | the hours at the arcade, from the first play of each session to its last plus 150 seconds, and the hours with a song on | 30 dated plays and a date on 70% of all their plays; three hours there and one with a song on, and an hour more there than with a song on |
+| "Where the time went" | the hours at the arcade, from the first play of each session to its last plus 150 seconds, and the hours with a song on, where a song that broke off counts as in Y26-023 | 30 dated plays and a date on 70% of all their plays; three hours there and one with a song on, and an hour more there than with a song on |
 | "What you pulled off" | the rarest achievement not told yet that Y26-014 gives a line | that 160 people or fewer have it |
 | "Fan Club President", or "More than most" for a player without that badge | the song artist whose share of their plays is furthest above everybody's (see Y26BADGE-021) | 2.5 times as often, ten plays, three songs, and 50 plays in all; not when that badge is behind their type |
 | "Owes You One" | the chart with the most notes that they passed with exactly one Miss and no Bad | one such pass |
@@ -429,3 +432,72 @@ whom the player knows. A Wild {Name} Appeared MUST carry the name of the player 
 - **GIVEN** PlayerTwentySix has The Full Report Card, three players have it, and they know neither of the others
 - **WHEN** they open its page
 - **THEN** it shows what they did for it and "Nobody else you know. Yet."
+
+### Requirement: Y26-023 The year in numbers
+The slide MUST show the arcade machine from the front, with a keyboard in place of its pads for a player who only played
+Rise this year or whose year is The Crossover. On it MUST stand these numbers, from every play on record in the year, on
+every mix. A button MUST open the page with all of them (see Y26-025).
+
+| On the machine | What it says |
+|---|---|
+| the sign on top | the mix with the most plays, and how many when there are others; beside it up to three more with their plays, or two and "{0} more" with the plays of the rest |
+| the screen | the year's result (see Y26-024) |
+| the two speakers | how many songs, and the play time: hours of music from 100 minutes up, minutes below that |
+| in front, in gold | every step of the year, and "More than {0} of players." when at least half of everybody with a recap took fewer |
+
+They MUST be counted like this, on the slide and on the page behind it:
+
+| Number | How it's counted |
+|---|---|
+| steps | a play with judgments counts its five judgments together; a finished chart without them counts its own number of steps; a play that broke off without them isn't counted |
+| play time | the length of the song; one that broke off counts as far as its judgments got, and in full when it has none |
+| songs, charts and artists | different ones; the same song on two mixes is one |
+| letter grades | every pass with a score, by its own mix's scale |
+| plates | every pass with one; for a player who only played Rise, its three marks: Perfect Game, Full Combo and No Miss |
+
+#### Scenario: a chart that never came with judgments
+- **GIVEN** PlayerTwentySeven finished a chart of 1,050 steps that came without judgments, played one of 1,200 steps to its end with judgments, and broke off a third after 400 judged steps
+- **WHEN** their year is counted
+- **THEN** it has 2,650 steps
+
+#### Scenario: a song that broke off
+- **GIVEN** PlayerTwentyEight's only play broke off a two-minute song after 300 of its 900 steps
+- **WHEN** their play time is counted
+- **THEN** it's 40 seconds
+
+### Requirement: Y26-024 The result on the machine's screen
+The screen MUST have two sides. The first MUST show Perfect, Great, Good, Bad and Miss of every play that came with
+judgments, the line their shares make, the longest combo, and "From {0} of {1} plays" when some came without. The second
+MUST show how many passes got each letter grade and each plate, best first, without those that never came up, and how
+many passes that counts. A player without judgments MUST get the second side alone, and one who also passed nothing how
+many songs they failed.
+
+The screen MUST go over to the second side by itself once, five seconds after the slide came into view, and MUST stay
+there. A press on the screen, or on one of the two lamps under it, MUST go to either side at any time, and from then on
+it MUST NOT change by itself. For a viewer whose device asks for less motion it MUST NOT change by itself at all, and
+without scripts the lamps MUST still work.
+
+#### Scenario: somebody was quicker
+- **GIVEN** a viewer pressed the second lamp after two seconds and the first one a second later
+- **WHEN** ten more seconds pass
+- **THEN** the screen still shows the judgments
+
+### Requirement: Y26-025 Every number
+The page behind the slide MUST read "The machine kept count.", or "The game kept count." for a player who only played
+Rise this year, and MUST list the groups below in this order, each only when it has something to say. The minutes of the
+mixes MUST add up to their sum, and days MUST be the player's own, as on every other slide.
+
+| Group | What stands there |
+|---|---|
+| mixes | the plays, steps and play time of each, the most played first, and their sum; from seven mixes on the first five, and the others in one line. A mix whose steps nobody knows has none |
+| judgments | the five, each with its share, their sum, and how many plays they come from |
+| time, from plays with a date | how many those are, days, sessions, the hours at the arcade as in "Where the time went" and without Rise, the longest session, and the day with the most steps |
+| letter grades, then plates | as on the screen |
+| levels | the plays on each level, singles beside doubles and half-doubles; co-ops in one line |
+| months | the plays with a date in each month, from two months up |
+| the rest | songs, charts, artists, step artists, passes, fails, Perfect Games, the average level, the longest combo and its chart, plays without a Bad or a Miss, the average score of a pass, and the scores of all passes added up |
+
+#### Scenario: two mixes, one minute
+- **GIVEN** PlayerTwentyNine danced 80 seconds on Phoenix 2 and 80 seconds on Rise
+- **WHEN** they open the page
+- **THEN** the minutes of both lines add up to the three minutes of the sum
