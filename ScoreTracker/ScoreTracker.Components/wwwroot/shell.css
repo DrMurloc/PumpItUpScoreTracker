@@ -1,0 +1,44 @@
+.piu-dock{position:sticky;bottom:calc(var(--menu-h,min(3.25rem,18vw)) + var(--safe,env(safe-area-inset-bottom,0px)));z-index:var(--layer-dock);width:100%;container:dock/inline-size;transition:translate var(--base) var(--ease)}
+:root:has(.piu-dock:not([data-inline])){scroll-padding-bottom:var(--dock,0px)}
+.piu-page:has(>.piu-dock){display:flex;flex-direction:column}
+.piu-page>.piu-dock{margin-top:auto}
+@media(orientation:landscape) and (max-height:30rem){.piu-dock{--dock-w:max-content;--order-w:auto;--dock-round:var(--round-3) 0 0 0;--dock-line:1px 0 0 1px;--dock-pad:.75rem}}
+.piu-dock[data-inline]{position:relative;bottom:auto;z-index:auto}
+.piu-dock[data-inline]>.in{box-shadow:none}
+.piu-dock>.in::after{content:"";position:absolute;inset:100% 0 auto;height:var(--safe,env(safe-area-inset-bottom,0px));background:var(--mix-nav)}
+.piu-dock>.in{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;width:var(--dock-w,auto);max-width:100%;margin-left:auto;padding:.5rem var(--dock-pad,max(.75rem,(100% - 34rem)/2));border:solid var(--line-strong);border-width:var(--dock-line,1px 0 0);border-radius:var(--dock-round,0);background-color:var(--mix-nav);color:var(--mix-ink);box-shadow:0 .25rem var(--mix-nav),0 -10px 24px -14px color-mix(in srgb,black 90%,transparent)}
+.piu-dock>.in>.note{flex:1 0 100%;margin:0 0 -.125rem;font:500 var(--type-dense)/1.2 var(--font-display);letter-spacing:.01em;text-align:center;color:var(--mix-ink-muted);font-variant-numeric:tabular-nums}
+.piu-dock>.in>.note>b{font-weight:600;color:var(--mix-ink)}
+:where(.piu-dock>.in)>:is(.side,.main){display:flex;flex-wrap:wrap;gap:.5rem;min-width:0;max-width:100%}
+:where(.piu-dock>.in)>.main{flex:999 1 auto}
+:where(.piu-dock>.in)>.side{flex:1 1 auto}
+.piu-dock>.in>.main>*,.piu-dock>.in>.side>.piu-btn{flex:1 1 auto}
+.piu-dock{--hit:max(var(--touch),var(--control))}
+.piu-dock :is(.piu-btn,.piu-iconbtn){min-height:var(--hit)}
+.piu-dock .piu-iconbtn{width:var(--hit)}
+.piu-dock .piu-btn>.label{min-width:0;overflow-wrap:anywhere}
+.piu-dock>.in>.side>.piu-btn{padding-inline:.75rem}
+.piu-dock>.in>.side>.order{flex:9 1 var(--order-w,11rem);justify-content:space-between;text-align:start}
+.piu-dock .order>.label{text-wrap:balance}
+.piu-dock .order .as{font-weight:500;color:var(--mix-ink-muted)}
+.piu-dock>.in>.side:has(>:nth-child(2)):not(:last-child)>.piu-btn:has(>.piu-icon){position:relative;flex:none;width:var(--hit);padding-inline:0}
+.piu-dock>.in>.side:has(>:nth-child(2)):not(:last-child)>.piu-btn>.piu-icon{margin:0;width:1.375rem;height:1.375rem}
+.piu-dock>.in>.side:has(>:nth-child(2)):not(:last-child)>.piu-btn:has(>.piu-icon)>.label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.piu-dock>.in>.side:has(>:nth-child(2)):not(:last-child)>.piu-btn>.piu-count{position:absolute;top:-.3125rem;right:-.3125rem;margin:0}
+@container dock (max-width:15rem){
+  .piu-dock>.in>.side>.piu-btn:has(>.piu-icon):not(:only-child,.order){position:relative;flex:none;width:var(--hit);padding-inline:0}
+  .piu-dock>.in>.side>.piu-btn:has(>.piu-icon):not(:only-child,.order)>.label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .piu-dock>.in>.side>.piu-btn:not(:only-child,.order)>.piu-count{position:absolute;top:-.3125rem;right:-.3125rem;margin:0}
+  .piu-dock>.in>.side>.order{flex-basis:0}
+}
+@container dock (min-width:60rem){.piu-dock>.in{display:none}}
+.piu-dock[data-focus]:not([data-inline]){bottom:var(--safe,env(safe-area-inset-bottom,0px));translate:none}
+.piu-dock>.in>.out{flex:none}
+.piu-dock:not([data-focus])>.in>.out{display:none}
+@container dock (min-width:60rem){
+  .piu-dock[data-focus]>.in{display:flex;width:max-content;margin:0 1rem 1rem auto;padding:0;border:0;background:none;box-shadow:none}
+  .piu-dock[data-focus]>.in::after,.piu-dock[data-focus]>.in>:not(.out){display:none}
+  .piu-dock[data-focus]>.in>.out{background-color:var(--mix-nav);box-shadow:var(--shadow-float)}
+}
+[data-keys] .piu-dock:not([data-inline]){visibility:hidden}
+[data-keys] .piu-dock:not([data-inline]):has(.main [type=submit]){visibility:visible;bottom:var(--keys,0px);translate:none}

@@ -5182,6 +5182,9 @@
   <data name="Importing again will bring these scores straight back." xml:space="preserve">
     <value>Si vuelves a importar, estas puntuaciones volverán tal cual.</value>
   </data>
+  <data name="Importing needs a connection." xml:space="preserve">
+    <value>Para importar necesitas conexión.</value>
+  </data>
   <data name="Importing scores…" xml:space="preserve">
     <value>Importando puntajes…</value>
   </data>
@@ -15021,6 +15024,9 @@
   </data>
   <data name="Your Phoenix story, slide by slide" xml:space="preserve">
     <value>Tu historia en Phoenix, pantalla por pantalla</value>
+  </data>
+  <data name="Your piugame.com account" xml:space="preserve">
+    <value>Tu cuenta de piugame.com</value>
   </data>
   <data name="Your Play History" xml:space="preserve">
     <value>Tu historial de juego</value>

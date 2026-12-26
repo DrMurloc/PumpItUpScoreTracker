@@ -260,6 +260,7 @@ builder.Services.Configure<KeyVaultConfiguration>(builder.Configuration.GetSecti
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddScoped<IStringLocalizer<App>, StringLocalizer<App>>();
 builder.Services.AddScoped<IStringLocalizer>(services => services.GetRequiredService<IStringLocalizer<App>>());
+builder.Services.AddScoped<ScoreTracker.Components.Toasts>();
 builder.Services.AddScoped<ChartScoringLevels>();
 builder.Services.AddScoped<DifficultyGlow>();
 builder.Services.AddScoped<FeatureGate>();
@@ -276,6 +277,7 @@ builder.Services.AddScoped<PlainTierLists>();
 builder.Services.AddScoped<StaticHeadResolver>();
 builder.Services.AddScoped<IImportCredentialClientStore, ImportCredentialClientStore>();
 builder.Services.AddScoped<BrokenScorePreference>();
+builder.Services.AddTransient<ScoreImport>();
 builder.Services.AddScoped<ScoreTracker.Web.Services.HomeDashboard.ChartCatalogCache>();
 builder.Services.AddScoped<ScoreTracker.Web.Services.HomeDashboard.ByLevelDataSource>();
 builder.Services.AddScoped<ScoreTracker.Web.Services.HomeDashboard.CommunityGlowReader>();

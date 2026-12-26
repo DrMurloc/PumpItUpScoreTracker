@@ -1,0 +1,23 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Stands once in the page shell and has no settings. Its X puts it away until there’s something new to say, or until somebody presses a thing that has to wait. It takes the place of Blazor’s own `components-reconnect-modal`, whose states it reads, and of the yellow error bar. An open dialog makes everything outside it dead, so while one is open the card is inside it. A part that does its work without the server says `data-local` and is left alone.")]
+@attribute [ReadsVariable("--bar", "3.5rem", "The height of the top bar. The card is right under it.")]
+@inject IStringLocalizer L
+
+<div id="components-reconnect-modal" class="piu-reconnect" role="status" tabindex="-1" popover="manual" data-local>
+    <div class="when" data-line-on="trying">@WaitingMark.OnACard<div class="text"><b>@L["Reconnecting…"]</b><p>@L["Scrolling and links still work. Buttons don’t."] <span class="tries">@Tries</span></p></div></div>
+    <div class="when" data-line-on="paused">@IconArt.Draw(IconName.Paused)<div class="text"><b>@L["Session paused."]</b><p>@L["Scrolling and links still work. Resume to use buttons."]</p><Actions><Button Size="Size.Small" data-line="resume">@L["Resume"]</Button></Actions></div></div>
+    <div class="when" data-line-on="failed">@IconArt.Draw(IconName.Offline)<div class="text"><b>@L["Couldn’t reconnect."]</b><p>@L["Scrolling and links still work. Buttons need a reconnect."]</p><Actions><Button Size="Size.Small" data-line="again">@L["Try again"]</Button></Actions></div></div>
+    <div class="when" data-line-on="ended">@IconArt.Draw(IconName.Waiting)<div class="text"><b>@L["Your session ended."]</b><p>@L["Scrolling and links still work. Buttons need a reload."]</p>@WaysOn</div></div>
+    <div class="when" data-line-on="crashed">@IconArt.Draw(IconName.Wrong)<div class="text"><b>@L["Something broke on this page"]</b><p>@L["What you saved is safe."]</p>@WaysOn</div></div>
+    <div class="when" data-line-on="back">@IconArt.Draw(IconName.Good)<div class="text"><b>@L["Connected again"]</b></div></div>
+    <button type="button" class="piu-iconbtn hide" data-size="small" aria-label="@L["Hide"]">@IconArt.Draw(IconName.Close)</button>
+</div>
+<div id="blazor-error-ui" data-tells></div>
+@LostLine.Words(L)
+
+@code {
+    private MarkupString Tries => new(string.Format(L["Attempt {0} of {1}"].Value,
+        "<span id=\"components-reconnect-current-attempt\" aria-live=\"off\"></span>", "<span id=\"components-reconnect-max-retries\"></span>"));
+
+    private RenderFragment WaysOn => @<Actions><Button Size="Size.Small" data-line="reload">@L["Reload the page"]</Button><CopyButton Size="Size.Small" Text="" Label="@L["Copy what you typed"]" data-line="copy" /></Actions>;
+}

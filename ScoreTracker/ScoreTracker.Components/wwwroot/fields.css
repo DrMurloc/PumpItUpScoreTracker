@@ -22,7 +22,7 @@
 .piu-box::before{bottom:100%}.piu-box::after{top:100%}
 .piu-field[data-width=number]>.piu-box{width:9rem;max-width:100%}
 .piu-stack:has(>.piu-field[data-width=half]){grid-template-columns:repeat(auto-fill,minmax(min(100%,max(10rem,calc(50% - var(--gap,var(--space-3))/2))),1fr))}
-.piu-stack:has(>.piu-field[data-width=half])>:not([data-width=half]){grid-column:1/-1}
+.piu-stack:has(>.piu-field[data-width=half])>:where(.piu-field,.error,.keep):not([data-width=half]){grid-column:1/-1}
 .piu-box:is([data-text],[data-number-box]){--side:.75rem}
 .piu-box:is([data-text],[data-number-box])[data-size=small]{--side:.625rem}
 .piu-box[data-text]>:is(input,textarea):first-child,.piu-box[data-number-box]>.figure:first-child{margin-inline-start:calc(-1 * var(--side))}

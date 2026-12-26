@@ -38,6 +38,7 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         await Menu.TapAsync();
         await ExpectOpenAsync();
         await Expect(Panel.Locator(".sh-wait")).ToHaveCountAsync(0);
+        await Expect(Rows.First).ToBeVisibleAsync();
     }
 
     private Task ShowKeyboardAsync(int? visible, int from = 0, double scale = 1)
@@ -211,8 +212,7 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
     public async Task APageOfTheMenuOpensThoughTheVisiblePartHasMovedDownWithTheKeyboard(Engine engine)
     {
         await OpenAsync(engine: engine, width: Phone);
-        await Menu.TapAsync();
-        await ExpectOpenAsync();
+        await OpenSheetAsync();
         await ShowKeyboardAsync(AboveAKeyboard, 120);
         var link = MenuOfPages.Locator("[data-entry=titles]");
         await link.ScrollIntoViewIfNeededAsync();
@@ -330,6 +330,7 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         {
             var found = new List<string>();
             await OpenAsync(width: width);
+            await AnswerForPeopleAsync();
             await Menu.ClickAsync();
             foreach (var words in asked)
             {

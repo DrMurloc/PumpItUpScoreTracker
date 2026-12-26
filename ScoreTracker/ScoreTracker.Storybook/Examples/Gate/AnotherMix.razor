@@ -1,0 +1,19 @@
+<div class="pg-other">
+    <div class="pg-official">
+        <ChartName Chart="SampleCharts.Paradoxx" Mix="Mix" Note="Official board" Plain="true" />
+        <Notice Tone="Tone.Plain">RISE has no official boards. This one is Phoenix’s.</Notice>
+        <Panel Flush="true">
+            <Board Rows="_official" Columns="_columns" Count="3" Empty="No entries yet." aria-label="Paradoxx, official board" />
+        </Panel>
+    </div>
+    <Panel Title="Weekly Charts"><EmptyState Small="true" Words="Not available on XX." /></Panel>
+</div>
+
+@code {
+    private static readonly Column<SampleEntry>[] _columns = [new("Score", entry => entry.Score.ToString("N0"))];
+
+    private static readonly SampleEntry[] _official =
+    [
+        SampleEntry.With(SamplePlayers.Zeromiss, 1, 987_175), SampleEntry.With(SamplePlayers.Haneul, 2, 981_786), SampleEntry.With(SamplePlayers.Neonpad, 3, 973_509)
+    ];
+}

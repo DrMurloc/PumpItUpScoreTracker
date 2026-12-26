@@ -5,7 +5,7 @@
 @if (Href == null)
 {
     <button type="button" @attributes="More" role="@Role" aria-checked="@Picked" aria-disabled="@(SaysWhy ? "true" : null)" disabled="@(Disabled && !SaysWhy)" data-tone="@Tone.Word()"
-            commandfor="@Opens" command="@(Opens == null ? null : "show-modal")" data-copy="@Copies" data-said="@(Copies == null ? null : Said == Unnamed ? L["Copied"] : Said)" @onclick="Pressed">@Inside</button>
+            commandfor="@Opens" command="@(Opens == null ? null : "show-modal")" data-copy="@Copies" data-said="@(Copies == null ? null : Said == Unnamed ? L["Copied"] : Said)" data-hand="@(Copies == null ? null : CopyMark.ByHand(L))" @onclick="Pressed">@Inside</button>
 }
 else
 {

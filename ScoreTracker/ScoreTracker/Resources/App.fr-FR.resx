@@ -5198,6 +5198,9 @@
   <data name="Importing again will bring these scores straight back." xml:space="preserve">
     <value>Réimporter ramènera ces scores immédiatement.</value>
   </data>
+  <data name="Importing needs a connection." xml:space="preserve">
+    <value>Impossible d'importer avant la reconnexion.</value>
+  </data>
   <data name="Importing scores…" xml:space="preserve">
     <value>Importation des scores…</value>
   </data>
@@ -15087,6 +15090,9 @@
   </data>
   <data name="Your Phoenix story, slide by slide" xml:space="preserve">
     <value>Votre histoire sur Phoenix, écran par écran</value>
+  </data>
+  <data name="Your piugame.com account" xml:space="preserve">
+    <value>Votre compte piugame.com</value>
   </data>
   <data name="Your Play History" xml:space="preserve">
     <value>Votre historique de parties</value>

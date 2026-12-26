@@ -43,7 +43,11 @@ internal sealed class Window : IAsyncDisposable
         await Page.GotoAsync(address);
     }
 
-    public Task LeaveAsync() => Page.GotoAsync("about:blank");
+    public async Task LeaveAsync()
+    {
+        await Page.EvaluateAsync("() => { localStorage.clear(); sessionStorage.clear(); }");
+        await Page.GotoAsync("about:blank");
+    }
 
     public void Add(params string[] found)
     {

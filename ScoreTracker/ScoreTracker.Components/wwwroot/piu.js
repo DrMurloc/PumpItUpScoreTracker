@@ -11,7 +11,7 @@
     if (b.getAttribute('command') === 'close') d.close(); else if (!d.open) d.showModal();
   });
 
-  let tip = null, wait = 0;
+  let tip = null, wait = 0, under = null;
   const show = el => {
     const name = el.dataset.tip; if (!name) return;
     tip ??= Object.assign(document.createElement('div'), { className: 'piu-tip', popover: 'manual' }); tip.setAttribute('aria-hidden', 'true');
@@ -19,11 +19,19 @@
     const at = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, above = at.top > h + 14;
     tip.style.left = `${Math.max(8, Math.min(at.left + at.width / 2 - w / 2, innerWidth - w - 8))}px`; tip.style.top = `${above ? at.top - h - 7 : at.bottom + 7}px`;
   };
-  const hide = () => { clearTimeout(wait); if (tip?.matches(':popover-open')) tip.hidePopover(); };
-  document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const el = e.target.closest?.('[data-tip]'); hide(); if (el) wait = setTimeout(() => el.isConnected && show(el), 350); });
+  const isOpen = () => tip?.matches(':popover-open'), hide = () => { clearTimeout(wait); under = null; if (isOpen()) tip.hidePopover(); };
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return; const el = e.target.closest?.('[data-tip]'); hide(); if (!el) return;
+    under = { el, x: e.clientX, y: e.clientY }; wait = setTimeout(() => el.isConnected && show(el), 350);
+  });
+  document.addEventListener('pointermove', ({ clientX: x, clientY: y }) => { if (under) Object.assign(under, { x, y }); });
+  const isStillUnder = () => under && document.elementFromPoint(under.x, under.y)?.closest('[data-tip]') === under.el;
   document.addEventListener('focusin', e => { const el = e.target.closest?.('[data-tip]'); if (el && e.target.matches(':focus-visible')) show(el); });
   for (const type of ['focusout', 'pointerdown', 'keydown']) document.addEventListener(type, hide, true);
-  document.addEventListener('scroll', () => { const f = document.activeElement, at = f?.matches?.('[data-tip]:focus-visible') && f.getBoundingClientRect(); at && at.top >= 0 && at.bottom <= innerHeight ? show(f) : hide(); }, true);
+  document.addEventListener('scroll', () => {
+    if (isStillUnder()) { if (isOpen()) show(under.el); return; }
+    const f = document.activeElement, at = f?.matches?.('[data-tip]:focus-visible') && f.getBoundingClientRect(); at && at.top >= 0 && at.bottom <= innerHeight ? show(f) : hide();
+  }, true);
 
   const arrivals = [];
   const arrives = (what, tell) => { arrivals.push([what, tell]); document.querySelectorAll(what).forEach(tell); };
@@ -68,12 +76,16 @@
   const say = ({ to, id, open }) => to.dispatchEvent(new CustomEvent('openchanged', { bubbles: true, detail: { id, open } }));
   const tell = (to, id, open) => { const last = { to, id, open }; said.set(`${to.id}/${id}`, last); say(last); };
   document.addEventListener('components-reconnect-state-changed', e => { if (e.detail.state === 'hide') said.forEach(last => { if (last.to.isConnected) say(last); }); }, true);
+  const afterADrop = tell => document.addEventListener('components-reconnect-state-changed', e => { if (!['show', 'retrying'].includes(e.detail.state)) tell(); }, true);
 
   const asked = new Set(), slotOf = name => document.querySelector(`[data-slot="${CSS.escape(name)}"]`);
   const ask = (name, open) => { if (open) asked.add(name); else asked.delete(name); const host = document.querySelector('.piu-ondemand'); if (host) tell(host, name, open); };
   const forget = () => asked.forEach(name => { const d = slotOf(name)?.closest('dialog'); if (d && !d.open) ask(name, false); });
   arrives('.piu-ondemand', host => asked.forEach(name => tell(host, name, true)));
-  arrives('.piu-ondemand > [data-for]', piece => slotOf(piece.dataset.for)?.append(piece));
+  arrives('.piu-ondemand > [data-for]', piece => {
+    const slot = slotOf(piece.dataset.for); if (!slot) return;
+    slot.querySelectorAll(':scope > :not([data-for])').forEach(x => { x.dataset.standsIn = ''; }); slot.append(piece);
+  });
   arrives('button[data-asks]:not([command])', by => by.setAttribute('aria-expanded', 'false'));
   document.addEventListener('click', e => {
     const by = e.target.closest?.('button[data-asks]'), slot = by && slotOf(by.dataset.asks); if (!slot) return;
@@ -82,5 +94,5 @@
     ask(by.dataset.asks, open);
   });
 
-  window.PIU = { arrives, openerOf, spotOf, place, tell, forget };
+  window.PIU = { arrives, openerOf, spotOf, place, tell, forget, afterADrop };
 })();

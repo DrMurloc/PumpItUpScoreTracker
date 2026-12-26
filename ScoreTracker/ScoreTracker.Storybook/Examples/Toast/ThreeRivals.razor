@@ -1,0 +1,41 @@
+@inject Toasts Toasts
+
+<Panel Title="Your rivals" Flush="true">
+    @if (_rivals.Length > 0)
+    {
+        <ul class="piu-list" aria-label="Your rivals">
+            @foreach (var (rival, ahead) in _rivals)
+            {
+                <ListRow @key="rival.Name" Href="#" Title="@rival.Name" Note="@($"{ahead} ahead of you")">
+                    <Lead><PlayerFace Player="rival" Size="ArtSize.Card" Hidden="true" /></Lead>
+                    <Actions><IconButton Icon="IconName.Close" Label="@($"Remove {rival.Name}")" ShowsName="false" OnClick="() => Remove(rival)" /></Actions>
+                </ListRow>
+            }
+        </ul>
+    }
+    else
+    {
+        <EmptyState Words="No rivals yet" Note="Add someone you like to beat, and their new scores show up here.">
+            <Actions><Button Icon="IconName.Undo" OnClick="() => _rivals = Everyone">Put all three back</Button></Actions>
+        </EmptyState>
+    }
+</Panel>
+
+@code {
+    private static readonly (PlayerCard Who, string Ahead)[] Everyone = [(SamplePlayers.Twistr, "2,735"), (SamplePlayers.Brackets, "2,339"), (SamplePlayers.Rocio, "1,808")];
+
+    private (PlayerCard Who, string Ahead)[] _rivals = Everyone;
+
+    private void Remove(PlayerCard rival)
+    {
+        _rivals = [.. _rivals.Where(each => each.Who != rival)];
+        Toasts.Undo($"Removed {rival.Name} from your rivals", count => $"Removed {count} rivals", () => PutBack(rival), $"{rival.Name} is your rival again");
+    }
+
+    private Task PutBack(PlayerCard rival)
+    {
+        _rivals = [.. Everyone.Where(each => each.Who == rival || _rivals.Contains(each))];
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+}

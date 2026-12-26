@@ -28,11 +28,11 @@ public sealed class PanelBarTests : PanelTestBase
     [Fact]
     [Trait("Verifies", "NAV-001")]
     [Trait("Verifies", "SEARCH-013")]
-    public async Task TheBarIsMenuTheNameTheSearchWithTheMixInItAndYou()
+    public async Task TheBarIsTheNameMenuTheSearchWithTheMixInItAndYou()
     {
         var bar = await RenderAsync();
 
-        Assert.Equal(new[] { "menu", null, null, "face", "own", null }, bar.Find("header").Children.Select(c => c.GetAttribute("data-panel")));
+        Assert.Equal(new[] { null, "menu", null, "face", "own", null }, bar.Find("header").Children.Select(c => c.GetAttribute("data-panel")));
         Assert.Equal(("PIU SCORES", "/"), (Words(bar.Find(".sh-wordmark")), bar.Find(".sh-wordmark").GetAttribute("href")));
         var box = bar.Find("[data-panel=box]");
         Assert.Equal("mix", box.FirstElementChild!.GetAttribute("data-panel"));

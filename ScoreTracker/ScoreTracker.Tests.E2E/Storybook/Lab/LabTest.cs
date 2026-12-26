@@ -3,8 +3,14 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public abstract class LabTest(StorybookFixture storybook) : IAsyncLifetime
+public abstract class LabTest(StorybookFixture storybook) : IClassFixture<StorybookFixture>, IAsyncLifetime
 {
+    protected const string MessagesStandAHundredTimesLonger = "const now = performance.now.bind(performance); performance.now = () => now() / 100;";
+
+    protected static readonly LocatorAssertionsToHaveCountOptions Patiently = new() { Timeout = 60_000 };
+
+    private static readonly TimeSpan LaterThanABusyMachineIsWithIt = TimeSpan.FromSeconds(20);
+
     private readonly List<string> _asked = [];
     private readonly List<string> _broken = [];
 
@@ -13,6 +19,8 @@ public abstract class LabTest(StorybookFixture storybook) : IAsyncLifetime
     protected IPage Page { get; private set; } = null!;
 
     protected IReadOnlyList<string> Asked => _asked;
+
+    protected ILocator Offline => Page.Locator("html[data-offline]");
 
     protected IReadOnlyList<(string Name, Func<string, Task> Go)> WaysOut =>
     [
@@ -36,12 +44,12 @@ public abstract class LabTest(StorybookFixture storybook) : IAsyncLifetime
         Assert.Empty(_broken);
     }
 
-    protected async Task OpenAsync(string what, Engine engine, bool phone = false, Func<IPage, Task>? before = null)
+    protected async Task OpenAsync(string what, Engine engine, bool phone = false, Func<IPage, Task>? before = null, bool ownClipboard = false)
     {
         Page = await storybook.BlankAsync(engine, new BrowserNewPageOptions
         {
             BaseURL = Line.Address.ToString(), ViewportSize = new ViewportSize { Width = phone ? 390 : 1280, Height = 800 }, IsMobile = phone, HasTouch = phone
-        }, _ => { });
+        }, _ => { }, ownClipboard);
         Page.PageError += (_, error) =>
         {
             if (error.Contains("ScoreTracker.Components", StringComparison.Ordinal)) _broken.Add(error);
@@ -56,6 +64,21 @@ public abstract class LabTest(StorybookFixture storybook) : IAsyncLifetime
             if (!new Uri(request.Url).AbsolutePath.StartsWith("/_", StringComparison.Ordinal)) _asked.Add(request.Url);
         };
     }
+
+    protected async Task LoseTheLineAsync()
+    {
+        Line.Cut();
+        await Expect(Offline).ToHaveCountAsync(1, Patiently);
+    }
+
+    protected async Task BringTheLineBackAsync()
+    {
+        Line.LetGo();
+        Line.Restore();
+        await Expect(Offline).ToHaveCountAsync(0, Patiently);
+    }
+
+    protected Task StopTheClockAsync() => Page.Clock.PauseAtAsync(DateTime.UtcNow + LaterThanABusyMachineIsWithIt);
 
     protected ILocator Box(string id) => Page.Locator($"#{id}");
 

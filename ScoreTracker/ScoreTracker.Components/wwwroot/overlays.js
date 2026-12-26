@@ -54,7 +54,7 @@
   };
 
   const opened = d => {
-    if (!d.checkVisibility()) { d.close(); return; }
+    if (!d.checkVisibility() && !d.getAnimations().length) { d.close(); return; }
     PIU.tell(d, d.id, true); pullable(d); keys(); if (d.dataset.way === 'back') return;
     wrote.delete(d); if (d.matches(ASKS)) remember(d);
     const field = fieldsOf(d).find(each => each.closest('[data-focus]')), at = document.activeElement;
@@ -114,7 +114,7 @@
 
   document.addEventListener('click', e => {
     const at = e.target; if (!at.closest) return; const d = at.closest(DIALOG);
-    if (only && e.detail || at.closest('.piu-menu > [aria-disabled=true]')) { only = false; stop(e); return; }
+    if (only && e.detail || at.closest('.piu-menu > [aria-disabled=true]:not([data-waits])')) { only = false; stop(e); return; }
     if (d && at.closest('[command=close]') && unsaved(d)) { ask(d); stop(e); return; }
     if (at === began && beside(at, e)) leave(at);
     if (d?.matches('[data-asking]')) { if (at.closest('[data-discard]')) discard(d); else if (at.closest('[data-keep], .body')) goOn(d); }

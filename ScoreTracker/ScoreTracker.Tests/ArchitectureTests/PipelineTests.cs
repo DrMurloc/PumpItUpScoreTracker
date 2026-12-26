@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Xunit;
@@ -6,16 +7,20 @@ using Xunit;
 namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
-///     Three rules in azure-pipelines.yml that give no error when they stop holding. What only draws the site
+///     Five rules in azure-pipelines.yml that give no error when they stop holding. What only draws the site
 ///     (<see cref="UiSource" />) stays out of the coverage number: component and browser tests cover it, and only the
 ///     unit suite is measured, so its lines would read as covered by nothing. A change to it alone doesn't start the
 ///     integration suite, because it never reaches a database. And the storybook's browser tests run in a job of
 ///     their own with the engines of Chrome and Safari, whenever the other browser tests do: the two jobs split one
-///     project by namespace, and the storybook's machines split its tests by the engine in their name, so a filter
-///     that no longer matches would leave tests that run nowhere.
+///     project by namespace, so a filter that no longer matches would leave tests that run nowhere. For the same
+///     reason each test of the storybook is on exactly one of its machines, one that has the engine in its name.
+///     Those machines build without the migrations, which no page of the storybook needs, and no other job may: the
+///     site it ships would start on an old database.
 /// </summary>
 public sealed class PipelineTests
 {
+    private const string Storybook = "ScoreTracker.Tests.E2E.Storybook";
+
     private static readonly string Pipeline = SourceTree.ReadAllText("azure-pipelines.yml");
 
     [Fact]
@@ -44,21 +49,70 @@ public sealed class PipelineTests
     [Fact]
     public void TheStorybookIsOpenedInTwoBrowsersWheneverABrowserTestRuns()
     {
-        const string storybook = "ScoreTracker.Tests.E2E.Storybook";
         var (site, itself) = (Job("E2ETests"), Job("StorybookTests"));
 
-        Assert.Contains("playwright.ps1 install --with-deps chromium webkit", itself);
+        Assert.Contains("install --with-deps $(browser)", itself);
         Assert.Equal(ConditionOf(site), ConditionOf(itself));
-        Assert.Contains($"--filter \"FullyQualifiedName~{storybook}&$(engine)\"", itself);
-        Assert.Equal(["engine: 'DisplayName!~Safari'", "engine: 'DisplayName~Safari'"],
-            itself.Split('\n').Select(line => line.Trim()).Where(line => line.StartsWith("engine: ", StringComparison.Ordinal)));
-        Assert.Contains($"--filter \"FullyQualifiedName!~{storybook}\"", site);
-        Assert.Contains($"namespace {storybook};", SourceTree.ReadAllText("ScoreTracker/ScoreTracker.Tests.E2E/Storybook/EveryPageTests.cs"));
+        Assert.Contains($"--filter \"FullyQualifiedName~{Storybook}&$(tests)\"", itself);
+        Assert.Contains($"--filter \"FullyQualifiedName!~{Storybook}\"", site);
+    }
+
+    [Fact]
+    public void EachTestOfTheStorybookRunsOnOneOfItsMachinesOneWithItsBrowser()
+    {
+        var machines = Regex.Matches(Job("StorybookTests"), @"browser: '(?<browsers>[^']+)'\s+tests: '(?<tests>[^']+)'", RegexOptions.None, TimeSpan.FromSeconds(1))
+            .Select(machine => (Browsers: machine.Groups["browsers"].Value.Split(' '), Tests: machine.Groups["tests"].Value)).ToArray();
+        var classes = SourceTree.Files().Where(file => file.StartsWith("ScoreTracker/ScoreTracker.Tests.E2E/Storybook/", StringComparison.Ordinal) && file.EndsWith("Tests.cs", StringComparison.Ordinal))
+            .Select(file => file["ScoreTracker/".Length..^".cs".Length].Replace('/', '.')).ToArray();
+        Assert.Contains($"{Storybook}.EveryPageTests", classes);
+        Assert.Contains($"{Storybook}.Lab.DialogTests", classes);
+
+        foreach (var name in classes)
+        foreach (var width in new[] { "", "1280", "390" })
+        foreach (var (engine, browser) in new[] { ("", "chromium"), ("Chrome", "chromium"), ("Safari", "webkit") })
+        {
+            var test = $"{name}.Any(width: {width}, engine: {engine})";
+            Assert.True(machines.Where(machine => Picks(machine.Tests, test)).ToArray() is [var only] && only.Browsers.Contains(browser), $"{test} has to run on one machine, with {browser}.");
+        }
+    }
+
+    [Fact]
+    public void OnlyTheStorybookIsBuiltWithoutTheMigrations()
+    {
+        const string without = "-p:WithoutMigrations=true";
+
+        var itself = Job("StorybookTests");
+
+        Assert.Contains(without, itself);
+        Assert.Equal(itself.Split(without).Length, Pipeline.Split(without).Length);
+    }
+
+    private static bool Picks(string filter, string test)
+    {
+        if (Parts(filter, '|') is { Count: > 1 } either) return either.Any(part => Picks(part, test));
+        if (Parts(filter, '&') is { Count: > 1 } both) return both.All(part => Picks(part, test));
+        if (filter.StartsWith('(')) return Picks(filter[1..^1], test);
+        var (property, has) = (filter[..filter.IndexOf('~')], filter[(filter.IndexOf('~') + 1)..]);
+        return test.Contains(has, StringComparison.OrdinalIgnoreCase) != property.EndsWith('!');
+    }
+
+    private static IReadOnlyList<string> Parts(string filter, char between)
+    {
+        var parts = new List<string> { "" };
+        var depth = 0;
+        foreach (var letter in filter)
+        {
+            depth += letter switch { '(' => 1, ')' => -1, _ => 0 };
+            if (letter == between && depth == 0) parts.Add("");
+            else parts[^1] += letter;
+        }
+
+        return parts;
     }
 
     private static string Job(string name)
     {
-        return Assert.Single(Pipeline.ReplaceLineEndings("\n").Split("\n  - job: "), job => job.StartsWith($"{name}\n", StringComparison.Ordinal));
+        return Assert.Single(Pipeline.ReplaceLineEndings("\n").Split("\n  - job: "), job => job.StartsWith($"{name}\n", StringComparison.Ordinal)).Split("\n- ")[0];
     }
 
     private static string ConditionOf(string job)

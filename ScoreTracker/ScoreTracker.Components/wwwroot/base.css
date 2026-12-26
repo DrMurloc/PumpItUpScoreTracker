@@ -228,7 +228,7 @@
 .piu-check>.text>small{display:block;font:400 var(--type-note)/1.45 var(--font-body);letter-spacing:0;color:var(--mix-ink-muted)}
 .piu-check[data-side=end]{grid-template-columns:minmax(0,1fr) auto}
 .piu-check[data-side=end]>input{order:2}
-.piu-check:has(:disabled){cursor:default}.piu-check:has(:disabled)>*{opacity:.45}
+.piu-check:has(:disabled){cursor:default}.piu-check:has(:disabled)>:where(input,.piu-pad,.text,.tail,.error){opacity:.45}
 .piu-checks{display:grid;align-content:start}
 .piu-checks[data-ruled]>*+*{border-top:1px solid var(--line)}
 .piu-checks[data-ruled]>*{padding-block:11px}

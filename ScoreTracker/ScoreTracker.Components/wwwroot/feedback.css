@@ -93,5 +93,33 @@
 :is(.piu-range,.piu-box):has([data-waits]:not(button)){opacity:.5}
 :is(select,input[type=range])[data-waits]{pointer-events:none}
 .piu-reconnect .tries{white-space:nowrap}
+@container (min-width:27.01rem){
+  .piu-patience>.wait{grid-template-columns:auto minmax(0,34rem);justify-content:center}
+  .piu-patience>.wait:has(>.piu-actions){grid-template-columns:auto minmax(0,34rem) auto}
+  .piu-patience>.wait>.piu-actions{margin:0}
+}
+@container (max-width:27rem){.piu-patience .note{text-wrap:balance}}
+.piu-patience :is(.title,.far,.note){overflow-wrap:break-word}
+.piu-patience .last{display:grid;grid-template-columns:minmax(0,1fr)}.piu-patience .last>*{grid-area:1/1}
+.piu-patience .last:not(:has(>.leave)),.piu-patience .gone{display:none}
+[data-offline] .piu-patience .last{display:grid}
+[data-offline] .piu-patience .gone{display:block;color:var(--mix-ink);animation:piu-late .2s 2s backwards}
+.piu-patience .gone>.piu-icon{width:1.125rem;height:1.125rem;margin-inline-end:.375rem;vertical-align:-.1875rem;color:var(--warn)}
+[data-offline] .piu-patience .leave{animation:piu-leave .2s 2s forwards}
+[data-offline] .piu-patience>.wait>.pad{opacity:.5;transition:opacity var(--base) 2s}
+[data-offline] .piu-patience .pad>i::after{animation-play-state:paused}
+:is(.piu-widget,.piu-panel,.piu-dialog) .piu-patience{border:0;background:none}
+.piu-widget .piu-patience>.wait{grid-template-columns:auto minmax(0,1fr);grid-template-rows:none;align-content:center;justify-content:stretch;justify-items:stretch;gap:0 1rem;padding:0;text-align:start}
+.piu-widget .piu-patience>.wait>.pad{--cell:1rem;gap:.25rem;grid-area:1/1/3/2}.piu-widget .piu-patience .pad>i{border-radius:var(--round-1)}
+.piu-widget .piu-patience>.wait>.text{display:contents}
+.piu-widget .piu-patience .title{grid-area:1/2;align-self:end;font-size:var(--type-lead);line-height:1.3}
+.piu-widget .piu-patience .far{grid-area:2/2;align-self:start;font-size:var(--type-body)}
+.piu-widget .piu-patience .title:last-of-type:not(:has(+.far)){grid-row:1/3;align-self:center}
+.piu-widget .piu-patience :is(.piu-meter,.text>.note,.last){grid-column:1/-1;width:100%;margin:.625rem 0 0}
+.piu-widget .piu-patience .piu-meter{grid-row:3}.piu-widget .piu-patience .text>.note{grid-row:4}.piu-widget .piu-patience .last{grid-row:5}
+.piu-widget .piu-patience .note{font-size:var(--type-note);line-height:1.45}
+.piu-widget .piu-patience>.wait>.piu-actions{grid-area:6/1/7/-1;margin:.625rem 0 0}
+@container (max-width:11rem){.piu-widget .piu-patience>.wait{display:flex;flex-direction:column;align-items:stretch}.piu-widget .piu-patience>.wait>.pad{align-self:start;margin-bottom:.5rem}}
 .piu-loading>.shapes{pointer-events:none}
-.piu-btn[data-kind=primary]:has(>[data-line-mark])>:not([data-line-mark]),.piu-btn:not([data-kind=primary])>[data-line-mark]{display:none}
+.piu-landing>.from>:is(.piu-monogram,.piu-face){--face:4.5rem!important}
+.piu-btn[data-kind=primary]:has(>[data-line-mark])>:where(.piu-icon,.piu-pad,.label,.piu-count):not([data-line-mark]),.piu-btn:not([data-kind=primary])>[data-line-mark]{display:none}

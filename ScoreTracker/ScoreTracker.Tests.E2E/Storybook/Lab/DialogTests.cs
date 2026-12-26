@@ -3,7 +3,6 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-[Collection("Storybook")]
 public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private const string Alphabet = "abcdefghijklmnopqrstuvwxyz";
@@ -27,6 +26,30 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box("typing")).ToBeFocusedAsync();
         await ExpectOpenAsync("words");
         await Expect(Box("heard")).ToHaveTextAsync("words opened.");
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-006")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task OpenedAgainInTheMomentItHasFadedOutItStaysOpen(Engine engine)
+    {
+        await OpenAsync("Plain", engine);
+
+        var stays = await Page.EvaluateAsync<bool>("""
+            async () => {
+                const dialog = document.querySelector('#words'), wait = () => new Promise(done => setTimeout(done, 400));
+                dialog.showModal();
+                await wait();
+                dialog.close();
+                await Promise.allSettled(dialog.getAnimations().map(fade => fade.finished));
+                dialog.showModal();
+                await wait();
+                return dialog.open;
+            }
+            """);
+
+        Assert.True(stays);
     }
 
     [Theory]

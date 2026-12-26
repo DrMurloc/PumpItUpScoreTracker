@@ -388,6 +388,44 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Expect(Rows.Nth(1).Locator(".flag")).ToHaveCountAsync(0);
     }
 
+    [Theory]
+    [InlineData("en-US", "In your community")]
+    [InlineData("ko-KR", "같은 커뮤니티")]
+    [InlineData("it-IT", "Nella tua comunità")]
+    [Trait("Verifies", "SEARCH-022")]
+    public async Task SomebodyFromYourCommunityHasAnIconAndTheirWholeNameOverTheirFlag(string language, string words)
+    {
+        const string cutOrOutside = """
+            row => [...row.querySelectorAll('.name')].filter(name => name.scrollWidth > name.clientWidth)
+                .concat([...row.children].filter(each => each.getBoundingClientRect().right > row.getBoundingClientRect().right)).map(each => each.textContent.trim())
+            """;
+        People = """[{"name":"PlayerSixteen","tag":"#0212","mark":"community","picture":"https://piu.test/face.png","country":"Brazil","flag":"https://piu.test/flag.png","to":"/Player/7"}]""";
+        await OpenAsync($"{Here}&language={language}");
+        await TypeAsync("zzqqxx");
+        var mark = Rows.Locator(".sh-mark");
+        await Expect(mark).ToHaveTextAsync(words);
+
+        foreach (var width in new[] { 980, 1100, 1280, 1366 })
+        {
+            await Page.SetViewportSizeAsync(width, 800);
+            Assert.Empty(await Rows.EvaluateAsync<string[]>(cutOrOutside));
+            Assert.InRange((await mark.BoundingBoxAsync())!.Width, 14, 22);
+        }
+
+        await Expect(mark).ToHaveAttributeAsync("title", words);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NAV-026")]
+    public async Task ASongOfOneLongWordKeepsItsLastLetters()
+    {
+        await OpenAsync(width: 980);
+        await TypeAsync("extravaganza");
+
+        await Expect(Marked).ToContainTextAsync("Extravaganza");
+        await ExpectNothingCutOffAsync();
+    }
+
     [Fact]
     [Trait("Verifies", "SEARCH-020")]
     public async Task ASongWithALevelIsThatChartAndSaysSoWhereItHasNone()
@@ -683,6 +721,32 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         ForgiveTheLibrary();
     }
 
+    [Theory]
+    [InlineData(Engine.Chrome, 1280)]
+    [InlineData(Engine.Chrome, 390)]
+    [InlineData(Engine.Safari, 1280)]
+    [InlineData(Engine.Safari, 390)]
+    [Trait("Verifies", "NAV-025")]
+    public async Task ADialogOfThePageThatOpensClosesThePanelAndHasTheCursor(Engine engine, int width)
+    {
+        await OpenAsync(engine: engine, width: width);
+        await Menu.ClickAsync();
+        await TypeAsync("gar");
+
+        await Page.EvaluateAsync("""
+            () => {
+                document.querySelector('main').insertAdjacentHTML('beforeend', '<dialog class="piu-dialog" id="news"><div class="head"><h2 class="piu-h2" tabindex="-1">News</h2></div></dialog>');
+                document.querySelector('#news').showModal();
+            }
+            """);
+
+        await ExpectClosedAsync();
+        await Expect(Page.Locator("#news .piu-h2")).ToBeFocusedAsync();
+        await Page.EvaluateAsync("history.back()");
+        await Expect(Page.Locator("#news")).ToBeHiddenAsync();
+        await ExpectAddressAsync(Here);
+    }
+
     [Fact]
     [Trait("Verifies", "SEARCH-025")]
     public async Task ThePointerMarksARowAndAPressAnywhereOnItTakesIt()
@@ -810,6 +874,30 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Expect(Page.Locator("[data-panel=bar] [data-panel=box] input")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = isWide });
         await Expect(Page.Locator("[data-panel=slots]")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = !isWide });
         await Expect(Mix.Locator(".sh-mix-name")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = !isWide });
+    }
+
+    [Theory]
+    [InlineData(980)]
+    [InlineData(1100)]
+    [InlineData(1280)]
+    [InlineData(1366)]
+    [Trait("Verifies", "NAV-001")]
+    public async Task TheNameStandsFirstThenMenuAndNothingInTheBarMovesWhenThePanelOpens(int width)
+    {
+        const string places = """
+            () => ['.sh-wordmark', '[data-panel=menu]', '[data-panel=bar] [data-panel=box]', '[data-panel=face]'].map(each => document.querySelector(each).getBoundingClientRect().left)
+            """;
+        await OpenAsync(width: width);
+        var closed = await Page.EvaluateAsync<double[]>(places);
+        Assert.Equal(closed.Order(), closed);
+        await Page.Locator(".sh-wordmark").FocusAsync();
+        await Page.Keyboard.PressAsync("Tab");
+        await Expect(Menu).ToBeFocusedAsync();
+
+        await Page.Keyboard.PressAsync("Enter");
+        await ExpectOpenAsync();
+
+        AssertSamePlaces(closed, await Page.EvaluateAsync<double[]>(places));
     }
 
     [Theory]

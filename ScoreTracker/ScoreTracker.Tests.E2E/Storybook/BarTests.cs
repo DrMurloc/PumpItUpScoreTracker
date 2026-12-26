@@ -4,8 +4,7 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook;
 
-[Collection("Storybook")]
-public sealed class BarTests(StorybookFixture storybook)
+public sealed class BarTests(StorybookFixture storybook) : IClassFixture<StorybookFixture>
 {
     [Theory]
     [Trait("Verifies", "STORY-010")]

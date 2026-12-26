@@ -2,7 +2,6 @@ using Microsoft.Playwright;
 
 namespace ScoreTracker.Tests.E2E.Storybook;
 
-[Collection("Storybook")]
 public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
 {
     private const string Line = "A line of words that is longer than any example is wide, so that it runs out of the one it stands in on a phone, on a laptop and on the widest screen there is";
@@ -25,7 +24,8 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
           <span role="listbox" id="songs" aria-label="Songs"><i role="option" id="odin" aria-selected="true" style="cursor: pointer">Odin</i> <i role="option" id="altale" aria-selected="false" style="cursor: pointer">Altale</i></span>
         </span>
         """,
-        """<span aria-hidden="true"><button type="button" tabindex="-1" style="padding: 8px">7</button></span>"""
+        """<span aria-hidden="true"><button type="button" tabindex="-1" style="padding: 8px">7</button></span>""",
+        """<span class="live"><button data-ask style="padding: 8px">Unban</button></span>"""
     ];
 
     private static readonly Break[] Breaks =
@@ -56,6 +56,7 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
         Inside("""<button class="mute" style="padding: 24px"><span style="display: none">Save</span></button>""", """Buttons must have discernible text: <button class="mute" style="padding: 24px"> “Save”, under “Sizes”""") with { Only = opening => opening.IsWhole },
         Inside("""<select style="height: 48px"><option>Singles</option></select>""", """a screen reader has no name for it: <select style="height: 48px"> “Singles”, under “Sizes”"""),
         Inside("""<select style="height: 48px"><option>Singles</option></select>""", """Select element must have an accessible name: <select style="height: 48px"> “Singles”, under “Sizes”""") with { Only = opening => opening.IsWhole },
+        Inside("""<button data-ask style="padding: 8px">Ban</button>""", """asks something, and nobody is there for the answer: <button data-ask="" style="padding: 8px"> “Ban”, under “Sizes”"""),
         Inside("""<i role="slider" tabindex="0" aria-label="Speed">Fast</i>""", """Required ARIA attributes must be provided: <i role="slider" tabindex="0" aria-label="Speed"> “Fast”, under “Sizes”""") with { Only = opening => opening.IsWhole },
         Inside("""<i style="color: var(--mix-bg)">Faint</i>""", "its words have a contrast of ", " in phoenix2", " in rise ", " in rise-arcade", " in phoenix ", " in xx", """, and need 4.5: <i style="color: var(--mix-bg)"> “Faint”, under “Sizes”""") with { Only = opening => opening.ReadsWords },
         Inside("""<select aria-label="Type" style="height: 48px; color: var(--mix-bg)"><option>Doubles</option></select>""", "its words have a contrast of ", """<select aria-label="Type" style="height: 48px; color: var(--mix-bg)"> “Doubles”, under “Sizes”""") with { Only = opening => opening.ReadsWords },
@@ -156,10 +157,11 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
         Assert.StartsWith("the Tab key goes past it: <button type=\"button\" class=\"piu-btn\"", Assert.Single(wrong));
     }
 
-    [Fact]
-    public async Task ALiveExampleThatNeverComesUpIsNamed()
+    [Theory]
+    [InlineData(Engine.Safari)]
+    public async Task ALiveExampleThatNeverComesUpIsNamed(Engine engine)
     {
-        var wrong = await pages.LookAtAsync(new Opening("Text", 1280, Engine.Safari),
+        var wrong = await pages.LookAtAsync(new Opening("Text", 1280, engine),
             page => page.EvaluateAsync("document.querySelector('main').insertAdjacentHTML('beforeend', '<p class=\"live\" aria-busy=\"true\">Late</p>')"), 100);
 
         Assert.Equal(["a live example never came up: <p class=\"live\" aria-busy=\"true\"> “Late”"], wrong);
@@ -183,11 +185,12 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
         Assert.Equal(["nothing on it can be pressed", "no words were found on it", "nothing of the library is on it"], wrong);
     }
 
-    [Fact]
-    public async Task APictureIsAnsweredWithoutTheInternet()
+    [Theory]
+    [InlineData(Engine.Safari)]
+    public async Task APictureIsAnsweredWithoutTheInternet(Engine engine)
     {
         string? size = null;
-        await pages.LookAtAsync(new Opening("Button", 1280, Engine.Safari), async page =>
+        await pages.LookAtAsync(new Opening("Button", 1280, engine), async page =>
             size = await page.EvaluateAsync<string>("""
                                                     async () => {
                                                       const picture = Object.assign(new Image(), { src: 'https://piuimages.example/songs/odin.png' });
