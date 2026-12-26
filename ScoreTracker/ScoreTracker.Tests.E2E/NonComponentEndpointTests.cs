@@ -115,13 +115,14 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "SEO-016")]
-    public async Task RobotsTxtKeepsCrawlersOffTheMixSwitchEndpoint()
+    public async Task RobotsTxtKeepsCrawlersOffExactlyWhatIsNotContent()
     {
         var response = await _client.GetAsync("/robots.txt");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
-        Assert.Contains("Disallow: /Mix/Set", body);
+        Assert.Equal(["/hangfire", "/api/", "/Dev/", "/Admin", "/Mix/Set", "/Components"],
+            body.Split('\n').Where(line => line.StartsWith("Disallow: ", StringComparison.Ordinal)).Select(line => line["Disallow: ".Length..].Trim()));
     }
 
     [Fact]

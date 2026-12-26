@@ -136,8 +136,11 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
 
         await In("loaded").FillAsync("");
         await Expect(Box("page-loaded")).ToHaveTextAsync("[]");
-        await PressAsync("load");
-        await TypeAsync("loaded", Sixteen);
+        await TypeAsync("loaded", Sixteen[..6]);
+        await Box("load").DispatchEventAsync("click");
+        await Expect(Box("page-loaded")).ToHaveTextAsync("[what was saved]");
+        await Expect(In("loaded")).ToHaveValueAsync(Sixteen[..6]);
+        await Page.Keyboard.TypeAsync(Sixteen[6..], new KeyboardTypeOptions { Delay = TwelveASecond });
         await Expect(Box("page-loaded")).ToHaveTextAsync($"[{Sixteen}]");
         await In("link").ClickAsync();
         await TicksAsync(2);

@@ -697,6 +697,9 @@
   <data name="A score three in four of your peers reach." xml:space="preserve">
     <value>Un score que trois de vos pairs sur quatre atteignent.</value>
   </data>
+  <data name="A sealed copy stays on this device, and only an import opens it. Use a password you have nowhere else." xml:space="preserve">
+    <value>Une copie scellée reste sur cet appareil, et seule une importation l'ouvre. Utilisez un mot de passe que vous n'avez nulle part ailleurs.</value>
+  </data>
   <data name="A season ends at 23:59:59 on the last day of its last month, UTC−5." xml:space="preserve">
     <value>Une saison se termine à 23:59:59 le dernier jour de son dernier mois, UTC−5.</value>
   </data>
@@ -4763,6 +4766,9 @@
   <data name="Hide Record-less Charts" xml:space="preserve">
     <value>Masquer les charts sans record</value>
   </data>
+  <data name="Hide this" xml:space="preserve">
+    <value>Masquer ce message</value>
+  </data>
   <data name="Hide Zero Scoring Charts" xml:space="preserve">
     <value>Masquer les charts à zéro</value>
   </data>
@@ -5550,6 +5556,9 @@
   <data name="Keep" xml:space="preserve">
     <value>Garder</value>
   </data>
+  <data name="Keep editing" xml:space="preserve">
+    <value>Continuer à modifier</value>
+  </data>
   <data name="Keep it" xml:space="preserve">
     <value>La garder</value>
   </data>
@@ -5787,6 +5796,9 @@
   <data name="Leave empty if broken." xml:space="preserve">
     <value>Laisser vide si cassé.</value>
   </data>
+  <data name="Leave without saving?" xml:space="preserve">
+    <value>Quitter sans sauvegarder ?</value>
+  </data>
   <data name="Left" xml:space="preserve">
     <value>Partis</value>
   </data>
@@ -6014,6 +6026,9 @@
   </data>
   <data name="Load the newest" xml:space="preserve">
     <value>Charger le plus récent</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Chargement</value>
   </data>
   <data name="Loading your plays…" xml:space="preserve">
     <value>Chargement de vos parties…</value>
@@ -7803,6 +7818,9 @@
   </data>
   <data name="On Phoenix you enter them by hand." xml:space="preserve">
     <value>Sur Phoenix, vous les saisissez à la main.</value>
+  </data>
+  <data name="On PIU Scores" xml:space="preserve">
+    <value>Sur PIU Scores</value>
   </data>
   <data name="On record" xml:space="preserve">
     <value>Au palmarès</value>
@@ -11450,6 +11468,9 @@
   <data name="Some step artists are mislabeled in the wild — we report what the community knows." xml:space="preserve">
     <value>Certains step artists sont mal étiquetés — on affiche ce que la communauté sait.</value>
   </data>
+  <data name="Someone who left" xml:space="preserve">
+    <value>Quelqu'un qui est parti</value>
+  </data>
   <data name="Something went wrong loading this widget." xml:space="preserve">
     <value>Une erreur est survenue lors du chargement de ce widget.</value>
   </data>
@@ -13551,6 +13572,12 @@
   </data>
   <data name="Used Primarily for debugging" xml:space="preserve">
     <value>Utilisé principalement pour déboguer</value>
+  </data>
+  <data name="Used to sign in, never stored — unless you turn on Remember." xml:space="preserve">
+    <value>Utilisé pour la connexion, jamais conservé, sauf si vous activez Mémoriser.</value>
+  </data>
+  <data name="Used to sign in, never stored." xml:space="preserve">
+    <value>Utilisé pour la connexion, jamais conservé.</value>
   </data>
   <data name="User locked" xml:space="preserve">
     <value>Utilisateur verrouillé</value>
