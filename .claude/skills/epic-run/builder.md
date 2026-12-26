@@ -12,7 +12,7 @@ You're building **<T3, its title>** for PIU Scores, alone, as one pull request. 
 
 **The spec.** Your part is already written. Commit it as it stands, first, and put `[Trait("Verifies", "<ID>")]` on the test that proves each requirement. The first ticket commits the ADR too. Take the next free number if someone took yours. Where the mock or the ticket says otherwise, build that, leave the spec alone and say so: the final review brings it back in line.
 
-**Real data.** Build for the rows that exist. There's one local database for everybody: the newest `PumpItUp-<date>` in the SQL container on the `scoretracker-sql-data` volume (`docker ps --filter volume=scoretracker-sql-data` shows its port; the login is in the AppHost's `appsettings.json`). Use it as it is and never copy it. Your ticket's own tables and rows may go in; its scores and accounts stay as they are. A test that has to change or delete those is an integration test, which starts an empty SQL Server of its own. Never start the AppHost. No names, emails, tokens or logins from it in anything you write down.
+**Real data.** Build for the rows that exist. There's one local database for everybody: the newest `PumpItUp-<date>` in the SQL container on the `scoretracker-sql-data` volume (`docker ps --filter volume=scoretracker-sql-data` shows its port; the login is in the AppHost's `appsettings.json`). In the cloud it's `ScoreTracker` instead, and holds the epic's sample rows, nothing real. Use it as it is and never copy it. Your ticket's own tables and rows may go in; its scores and accounts stay as they are. A test that has to change or delete those is an integration test, which starts an empty SQL Server of its own. Never start the AppHost. No names, emails, tokens or logins from it in anything you write down.
 
 **Allowed in this run:** <what the owner said yes to before it started, or "nothing">. Otherwise never touch production, spend money, post anything outside this repo, make a change to stored data that can't be undone, or edit `docs/ARCHITECTURE.md`, the architecture part of `CLAUDE.md` or the UX guidelines.
 
@@ -28,7 +28,7 @@ You're building **<T3, its title>** for PIU Scores, alone, as one pull request. 
 
 **Stop at <95>% of the weekly limit** (`mcp__ccd_session_mgmt__get_usage`, before each commit), or when you're running out of room: push what's green and say what's left.
 
-**Report back:** the pull request and its head; the calls you made that a player would notice; where the spec no longer matches; questions that have to be answered before it goes live; what to run after the deploy; a bug you came across that players already hit today; anything you left out.
+**Report back:** the pull request and its head; the calls you made that a player would notice; where the spec no longer matches; questions that have to be answered before it goes live; what only real rows can answer, if you had sample ones; what to run after the deploy; a bug you came across that players already hit today; anything you left out.
 
 Fixes come back to you here, from the review or from the pull request below yours. Merge that one's branch into yours when it changes, or `main` once it has merged. Make exactly the fixes you're given, in one go, and push.
 

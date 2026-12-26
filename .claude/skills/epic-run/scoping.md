@@ -39,11 +39,13 @@ Cut it into tickets. Each one works, merges alone and fits one builder. Order th
 
 **Write the specs now,** from the mocks and the details, the way `docs/SPECS.md` says: every requirement the epic adds, changes or removes, ready to commit, sorted by the ticket that builds it. They wait in the epic's folder, and each ticket's pull request carries its own part, so `main` never describes something that isn't there. Each part passes the spec checks by itself: it names no requirement a later ticket brings. The owner reads them with the tickets.
 
+**Save sample rows** when the run will be in the cloud, which has no copy of production: `sample.sql`, in the epic's folder. Take their shape from the local copy: a few rows for every case a ticket names, the odd ones too (an empty field, an old mix, a player with nothing), with the songs and charts they need. The people are made up: no real name, tag, email, token or login. Load it once into an empty, migrated database, to see that it goes in. Then put the whole folder in Drive, the mock's own files included: nothing else on this computer reaches the cloud.
+
 **What could stop this run?** Settle each one, or cut the ticket that needs it:
 
 1. a choice only the owner can make;
 2. something someone else holds: a key, an account, a picture, an answer;
-3. an unknown nobody has tried, or a local copy of production that's too old to show it or not running;
+3. an unknown nobody has tried, or a local copy of production that's too old to show it or not running, or a case the sample rows don't hold;
 4. a change to stored data that can't be undone;
 5. money to spend, or a post to send: the budget, and where;
 6. any touch of production;
