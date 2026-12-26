@@ -1792,9 +1792,6 @@
   <data name="Board only" xml:space="preserve">
     <value>Somente placar</value>
   </data>
-  <data name="Board players" xml:space="preserve">
-    <value>Jogadores do placar</value>
-  </data>
   <data name="Boards" xml:space="preserve">
     <value>Placares</value>
   </data>
@@ -4077,9 +4074,6 @@
   </data>
   <data name="Find a chart and its pages" xml:space="preserve">
     <value>Encontre um chart e suas páginas</value>
-  </data>
-  <data name="Find a chart or player" xml:space="preserve">
-    <value>Buscar um chart ou jogador</value>
   </data>
   <data name="Find a community" xml:space="preserve">
     <value>Achar uma comunidade</value>
@@ -12891,9 +12885,6 @@
   </data>
   <data name="Tier lists, backed by data" xml:space="preserve">
     <value>Tier lists baseadas em dados</value>
-  </data>
-  <data name="Tiers" xml:space="preserve">
-    <value>Tiers</value>
   </data>
   <data name="Ties break by total raw score." xml:space="preserve">
     <value>Empates são decididos pela pontuação bruta total.</value>

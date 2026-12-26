@@ -1799,9 +1799,6 @@
   <data name="Board only" xml:space="preserve">
     <value>Board only</value>
   </data>
-  <data name="Board players" xml:space="preserve">
-    <value>Board players</value>
-  </data>
   <data name="Boards" xml:space="preserve">
     <value>Boards</value>
   </data>
@@ -4094,9 +4091,6 @@
   </data>
   <data name="Find a chart and its pages" xml:space="preserve">
     <value>Find a chart and its pages</value>
-  </data>
-  <data name="Find a chart or player" xml:space="preserve">
-    <value>Find a chart or player</value>
   </data>
   <data name="Find a community" xml:space="preserve">
     <value>Find a community</value>
@@ -12949,9 +12943,6 @@
   </data>
   <data name="Tier lists, backed by data" xml:space="preserve">
     <value>Tier lists, backed by data</value>
-  </data>
-  <data name="Tiers" xml:space="preserve">
-    <value>Tiers</value>
   </data>
   <data name="Ties break by total raw score." xml:space="preserve">
     <value>Ties break by total raw score.</value>
