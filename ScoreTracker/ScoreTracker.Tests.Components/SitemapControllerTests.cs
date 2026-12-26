@@ -42,7 +42,7 @@ public sealed class SitemapControllerTests
             .ReturnsAsync(Array.Empty<MoMSeasonListing>());
 
         var result = Assert.IsType<ContentResult>(
-            await new SitemapController(mediator.Object).GetSitemap(CancellationToken.None));
+            await Sitemaps(mediator).GetSitemap(CancellationToken.None));
 
         Assert.Equal(new[]
         {
@@ -65,7 +65,7 @@ public sealed class SitemapControllerTests
             .ReturnsAsync(Array.Empty<MoMSeasonListing>());
 
         var result = Assert.IsType<ContentResult>(
-            await new SitemapController(mediator.Object).GetSitemap(CancellationToken.None));
+            await Sitemaps(mediator).GetSitemap(CancellationToken.None));
 
         Assert.Equal(new[] { "/Welcome", "/Charts/phoenix/song-single-5/s5", "/Charts", "/TierLists" },
             XDocument.Parse(result.Content!).Descendants().Where(e => e.Name.LocalName == "loc").Take(4)
@@ -83,7 +83,7 @@ public sealed class SitemapControllerTests
             .ReturnsAsync(Array.Empty<MoMSeasonListing>());
 
         var result = Assert.IsType<ContentResult>(
-            await new SitemapController(mediator.Object).GetSitemap(CancellationToken.None));
+            await Sitemaps(mediator).GetSitemap(CancellationToken.None));
 
         var pages = XDocument.Parse(result.Content!).Descendants().Where(e => e.Name.LocalName == "loc")
             .Select(e => new Uri(e.Value).AbsolutePath).ToArray();
@@ -114,7 +114,7 @@ public sealed class SitemapControllerTests
             .ReturnsAsync(Array.Empty<MoMSeasonListing>());
 
         var result = Assert.IsType<ContentResult>(
-            await new SitemapController(mediator.Object).GetSitemap(CancellationToken.None));
+            await Sitemaps(mediator).GetSitemap(CancellationToken.None));
 
         var listed = XDocument.Parse(result.Content!).Descendants().Where(e => e.Name.LocalName == "loc")
             .Select(e => new Uri(e.Value).AbsolutePath).Where(p => p.StartsWith("/Charts/")).ToArray();
@@ -130,6 +130,34 @@ public sealed class SitemapControllerTests
             var opened = await addresses.ResolveHistorical(parts[2], parts[3], parts[4], MixEnum.Phoenix, CancellationToken.None);
             Assert.Equal(path, opened!.CanonicalPath);
         }
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEO-014")]
+    public async Task TheSitemapIsMadeOnceForEverybodyWhoAsks()
+    {
+        var mediator = new Mock<IMediator>();
+        mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { Make(MixEnum.Phoenix, ChartType.Single, 5) });
+        mediator.Setup(m => m.Send(It.IsAny<GetMoMSeasonsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<MoMSeasonListing>());
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+
+        var first = Assert.IsType<ContentResult>(
+            await new SitemapController(mediator.Object, cache).GetSitemap(CancellationToken.None));
+        mediator.Invocations.Clear();
+        var second = Assert.IsType<ContentResult>(
+            await new SitemapController(mediator.Object, cache).GetSitemap(CancellationToken.None));
+
+        Assert.Empty(mediator.Invocations);
+        Assert.Contains("/Charts/phoenix/song-single-5/s5", second.Content);
+        Assert.Equal((first.Content, "application/xml; charset=utf-8", null),
+            (second.Content, second.ContentType, second.StatusCode));
+    }
+
+    private static SitemapController Sitemaps(Mock<IMediator> mediator)
+    {
+        return new SitemapController(mediator.Object, new MemoryCache(new MemoryCacheOptions()));
     }
 
     private static Chart On(MixEnum mix, int id, string song, int level)
@@ -155,7 +183,7 @@ public sealed class SitemapControllerTests
             .ReturnsAsync(Array.Empty<MoMSeasonListing>());
 
         var result = Assert.IsType<ContentResult>(
-            await new SitemapController(mediator.Object).GetSitemap(CancellationToken.None));
+            await Sitemaps(mediator).GetSitemap(CancellationToken.None));
 
         var pairs = XDocument.Parse(result.Content!).Descendants()
             .Where(e => e.Name.LocalName == "loc" && e.Value.Contains("/MixChanges/"))

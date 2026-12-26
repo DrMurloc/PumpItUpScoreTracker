@@ -24,9 +24,9 @@ public static class SignInReturnUrl
             : $"{path}{(path.Contains('?') ? '&' : '?')}{QueryKey}={Uri.EscapeDataString(returnUrl)}";
     }
 
-    private static bool IsLocal(string url)
+    public static bool IsLocal(string? url)
     {
-        if (url[0] != '/') return false;
+        if (string.IsNullOrEmpty(url) || url[0] != '/') return false;
         if (url.Length == 1) return true;
         if (url[1] == '/' || url[1] == '\\') return false;
         return !url.Any(char.IsControl);

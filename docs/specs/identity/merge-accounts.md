@@ -217,8 +217,9 @@ table.
 
 ### Requirement: MERGE-012 Where the player lands after a merge
 After a merge the wizard MUST show "Accounts merged". After a merge that keeps the current account, the wizard MUST
-return the player to the page that opened it, or to the Account page; after one that retires it, the player MUST be
-signed out with "You kept the other account, log in again to continue".
+return the player to the page of PIU Scores that opened it, or to the Account page when the address it was given is not
+one; after one that retires it, the player MUST be signed out with "You kept the other account, log in again to
+continue".
 
 #### Scenario: keeping the account signed in
 - **GIVEN** PlayerOne opened the wizard from the Sign-In Methods tab and keeps their own account
