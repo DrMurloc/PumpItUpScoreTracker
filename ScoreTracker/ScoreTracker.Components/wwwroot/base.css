@@ -371,3 +371,6 @@ dialog.piu-dialog[data-side=right][open]{translate:0}
 :is(.piu-table,.piu-chartrow .name)>.piu-hide,.piu-table :is(th,td) .piu-hide{left:0}
 :is(.piu-btn[aria-pressed=true],.piu-chip:is(:has(:checked),[aria-pressed=true]),.piu-seg>:is(label:has(:checked),a[aria-current],button[aria-pressed=true]),.piu-stat:is([aria-pressed=true],[aria-current]),.piu-select option:checked,.piu-card-choice:has(>:checked),.piu-cards>.card:has(>label>:checked),.piu-menu>:is([aria-checked=true],[aria-current],:active),.piu-options>[data-on],.piu-picker .hit:is(:active,[aria-selected=true]),.piu-chartrow[data-picked],.piu-listrow[data-picked],.piu-listrow[data-press]:has(.title:active),.piu-orders>button:is(:active,[aria-checked=true]),.piu-mix .cell:has(:checked),.piu-picks .pick:has(:checked),.piu-table[data-worth] :is(th,td),.piu-board>[data-mark],.piu-tablebox tr:is([data-mark=you],[data-mark=picked])){--mix-ink-muted:var(--ink-on-tint)}
 .piu-btn>.piu-count:not([data-on]){color:var(--ink-on-tint)}
+dialog.piu-dialog[open]{transition:opacity var(--base),translate var(--base) var(--ease)}
+dialog.piu-dialog[open]::backdrop{transition:opacity var(--base)}
+[popover].piu-float:popover-open{transition:opacity var(--fast),scale var(--fast) var(--ease)}

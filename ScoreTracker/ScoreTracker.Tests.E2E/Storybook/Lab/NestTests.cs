@@ -5,19 +5,6 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public sealed class NestTests(StorybookFixture storybook) : LabTest(storybook)
 {
-    private const string WritesDownWhatHappens = """
-        {
-          const start = performance.now(), happened = [], say = what => happened.push(`${Math.round(performance.now() - start)} ${what}`);
-          for (const type of ['click', 'openchanged']) addEventListener(type, e => say(`${type} on ${e.target.id || e.target.closest('[id]')?.id} ${e.detail?.open ?? ''}`), true);
-          new MutationObserver(all => all.forEach(({ target, attributeName }) => { if (target.matches('dialog')) say(`${target.id}: ${attributeName} is ${attributeName === 'open' ? target.open : target.dataset.wish}`); }))
-            .observe(document, { subtree: true, attributes: true, attributeFilter: ['open', 'data-wish'] });
-          window.howItStands = id => {
-            const d = document.getElementById(id);
-            return `${id}: wish ${d.dataset.wish}, open ${d.open}, modal ${d.matches(':modal')}, seen ${d.checkVisibility()}; tick ${document.querySelector('#ticks').textContent}; ${JSON.stringify(history.state)}; ${happened.join(' | ')}`;
-          };
-        }
-        """;
-
     public static TheoryData<string, string, Engine> Nests()
     {
         var all = new TheoryData<string, string, Engine>();
@@ -37,13 +24,13 @@ public sealed class NestTests(StorybookFixture storybook) : LabTest(storybook)
         {
             "outer" => ("deep", "#outer:modal"), "box" => ("boxed", ".piu-pop:popover-open"), _ => ("rowed", ".piu-menu:popover-open")
         };
-        await OpenAsync("Live", engine, before: page => page.AddInitScriptAsync(WritesDownWhatHappens));
+        await OpenAsync("Live", engine);
 
-        foreach (var (way, go) in WaysOut.Where(way => way.Name != "its own button"))
+        foreach (var (_, go) in WaysOut.Where(way => way.Name != "its own button"))
         {
             if (await Page.Locator(around).CountAsync() == 0) await PressAsync(place == "outer" ? "open-outer" : place);
             await PressAsync($"{name}-by-{how}");
-            await ExpectItCameAsync($"{name}-{how}", $"{name}-by-{how}", way);
+            await ExpectOpenAsync($"{name}-{how}");
             await ExpectStepAsync();
             await StillAsync(Box($"{name}-{how}"));
 
@@ -56,21 +43,6 @@ public sealed class NestTests(StorybookFixture storybook) : LabTest(storybook)
         if (place != "menu") await Page.Keyboard.PressAsync("Escape");
         await Expect(Page.Locator(around)).ToHaveCountAsync(0);
         await ExpectThePageAnswersAsync();
-    }
-
-    private async Task ExpectItCameAsync(string id, string button, string round)
-    {
-        try
-        {
-            await ExpectOpenAsync(id);
-        }
-        catch (PlaywrightException)
-        {
-            var before = await Page.EvaluateAsync<string>("howItStands", id);
-            await PressAsync(button);
-            await Task.Delay(3000);
-            Assert.Fail($"It never came in the round of {round}. {before}\nPressed once more. {await Page.EvaluateAsync<string>("howItStands", id)}");
-        }
     }
 
     [Theory]
@@ -91,6 +63,32 @@ public sealed class NestTests(StorybookFixture storybook) : LabTest(storybook)
         await PressAsync("boxed-by-code");
 
         await ExpectOpenAsync("boxed-code");
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-006")]
+    [InlineData("open-outer", "deep")]
+    [InlineData("menu", "rowed")]
+    public async Task OneThatComesInTheVeryMomentTheLastClosingHasEndedStays(string opener, string name)
+    {
+        await OpenAsync("Live", Engine.Chrome);
+        await PressAsync(opener);
+        await PressAsync($"{name}-by-code");
+        await ExpectOpenAsync($"{name}-code");
+        await StillAsync(Box($"{name}-code"));
+
+        Assert.True(await Page.EvaluateAsync<bool>("""
+            id => new Promise(done => {
+              const dialog = document.getElementById(id), last = dialog.closest('.piu-menu') ?? dialog;
+              last.addEventListener('transitionend', async e => {
+                if (e.target !== last || last.matches(':modal, :popover-open')) return;
+                dialog.dataset.wish = 'open in that moment';
+                for (let frames = 0; frames < 5; frames++) await new Promise(requestAnimationFrame);
+                setTimeout(() => done(dialog.matches(':modal')));
+              });
+              dialog.close();
+            })
+            """, $"{name}-code"));
     }
 
     [Theory]
