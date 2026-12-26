@@ -22,7 +22,7 @@ Answer: safe to merge? Safe to build on? Then the two lists.
 
 ## Final: two reviewers, the whole feature
 
-**Does it do what we agreed?** First the mid-run question again, for everything: with the toggle off, does anything new show? Then follow every "Done when" line and every mock through the code, with rows from the local copy of production ([builder.md](builder.md) says how to read it). Look hardest where tickets meet. Also: anything live that changed, anything left half done, and anything players would see that nobody asked for, which comes out. List every requirement in the specs that no longer says what was built.
+**Does it do what we agreed?** First the mid-run question again, for everything: with the toggle off, does anything new show? Then follow every "Done when" line and every mock through the code, with rows from the local database ([builder.md](builder.md) says how to read it). Look hardest where tickets meet. Also: anything live that changed, anything left half done, and anything players would see that nobody asked for, which comes out. List every requirement in the specs that no longer says what was built.
 
 **Is it secure?** The section below, for every page, address, job, post and stored field it added or changed, hidden or not.
 

@@ -314,6 +314,27 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
     [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
+    public async Task ANameShowsWholeForAsLongAsTheMouseRestsOnItThoughThePageGrowsAboveIt(Engine engine)
+    {
+        const string grows = "() => new Promise(done => { addEventListener('scroll', done, { once: true }); document.querySelector('#examples').prepend(Object.assign(document.createElement('p'), { textContent: 'Late', style: 'height: 200px' })); })";
+        var page = await storybook.OpenAsync("/Components/ChartName", engine: engine);
+        await Expect(page.Locator(".live[aria-busy]")).ToHaveCountAsync(0);
+        var name = page.Locator("#tight-places .piu-chartname >> visible=true").First;
+        var tip = page.Locator(".piu-tip:popover-open");
+
+        await name.HoverAsync();
+        await page.EvaluateAsync(grows);
+        await Expect(tip).ToBeVisibleAsync();
+        await page.EvaluateAsync(grows);
+        Assert.Equal(1, await tip.CountAsync());
+
+        await page.Mouse.WheelAsync(0, 400);
+        await Expect(tip).ToHaveCountAsync(0);
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
     public async Task AChartOnAPageOfTheStorybookIsALinkThatStaysThere(Engine engine)
     {
         var page = await storybook.OpenAsync("/Components/ChartName", engine: engine);

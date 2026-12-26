@@ -7,6 +7,8 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
 {
     protected const string MessagesStandAHundredTimesLonger = "const now = performance.now.bind(performance); performance.now = () => now() / 100;";
 
+    protected static readonly LocatorAssertionsToHaveCountOptions Patiently = new() { Timeout = 60_000 };
+
     private static readonly TimeSpan LaterThanABusyMachineIsWithIt = TimeSpan.FromSeconds(20);
 
     private readonly List<string> _asked = [];
@@ -17,6 +19,8 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
     protected IPage Page { get; private set; } = null!;
 
     protected IReadOnlyList<string> Asked => _asked;
+
+    protected ILocator Offline => Page.Locator("html[data-offline]");
 
     protected IReadOnlyList<(string Name, Func<string, Task> Go)> WaysOut =>
     [
@@ -59,6 +63,19 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
         {
             if (!new Uri(request.Url).AbsolutePath.StartsWith("/_", StringComparison.Ordinal)) _asked.Add(request.Url);
         };
+    }
+
+    protected async Task LoseTheLineAsync()
+    {
+        Line.Cut();
+        await Expect(Offline).ToHaveCountAsync(1, Patiently);
+    }
+
+    protected async Task BringTheLineBackAsync()
+    {
+        Line.LetGo();
+        Line.Restore();
+        await Expect(Offline).ToHaveCountAsync(0, Patiently);
     }
 
     protected Task StopTheClockAsync() => Page.Clock.PauseAtAsync(DateTime.UtcNow + LaterThanABusyMachineIsWithIt);

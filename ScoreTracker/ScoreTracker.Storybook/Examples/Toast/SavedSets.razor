@@ -2,11 +2,14 @@
 
 <Button Icon="IconName.Folder" Opens="sets">Saved sets</Button>
 <Dialog Id="sets" Title="Saved sets" Size="Size.Small" Flush="true">
-    <div class="pg-name"><TextField Label="Name this set" MaxLength="60" Note="@Says" @bind-Value="_name" /><Button Kind="Kind.Primary" Busy="_saves" OnClick="SaveAsync">Save</Button></div>
-    @if (Shown.Length > 0)
+    <div class="pg-name">
+        <TextField Label="Name this set" @bind-Value="_name" MaxLength="60" OnEnter="Save" Note="@(Sets.Contains(_name.Trim()) ? "Takes the place of the set you have by that name." : "12 charts, up to D23.")" />
+        <Button Kind="Kind.Primary" OnClick="Save">Save</Button>
+    </div>
+    @if (Sets.Any())
     {
         <ul class="pg-sets">
-            @foreach (var set in Shown)
+            @foreach (var set in Sets)
             {
                 <li @key="set"><span>@set</span><Button Size="Size.Small">Open</Button><IconButton Icon="IconName.Delete" Size="Size.Small" Label="@($"Delete {set}")" OnClick="() => Delete(set)" /></li>
             }
@@ -19,26 +22,18 @@
 </Dialog>
 
 @code {
-    private readonly List<string> _sets = ["Doubles warm-up", "Thursday, 40 minutes", "All the brackets I hate"];
+    private readonly List<string> _all = ["Doubles warm-up", "Thursday, 40 minutes", "All the brackets I hate"];
     private readonly HashSet<string> _deleted = [];
 
     private string _name = "Doubles, up to D23";
-    private bool _saves;
 
-    private string[] Shown => _sets.Where(set => !_deleted.Contains(set)).ToArray();
+    private IEnumerable<string> Sets => _all.Where(set => !_deleted.Contains(set));
 
-    private string Says => Shown.Contains(_name.Trim()) ? "Takes the place of the set you have by that name." : "12 charts, up to D23.";
-
-    private async Task SaveAsync()
+    private void Save()
     {
-        var name = _name.Trim();
-        if (name.Length == 0) return;
-        _saves = true;
-        await Task.Delay(700);
-        _saves = false;
-        if (Shown.Contains(name)) return;
-        _sets.Remove(name);
-        _sets.Insert(0, name);
+        if (_name.Trim() is not { Length: > 0 } name) return;
+        _all.Remove(name);
+        _all.Insert(0, name);
         _deleted.Remove(name);
     }
 

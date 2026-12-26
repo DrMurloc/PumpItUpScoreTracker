@@ -1,25 +1,22 @@
-<Button Icon="IconName.Edit" Opens="write">Write a comment</Button>
-<Dialog Id="write" Title="Odin D23" Size="Size.Small">
-    <ChildContent><TextField Label="Comment" Lines="4" MaxLength="500" @bind-Value="_words" /></ChildContent>
+@inject Toasts Toasts
+
+<Button Icon="IconName.Edit" Opens="comment">Write a comment</Button>
+<Dialog Id="comment" Title="Odin D23" Size="Size.Small">
+    <ChildContent><TextField Label="Comment" @bind-Value="_words" Lines="8" MaxLength="500" data-focus /></ChildContent>
     <Foot>
-        <Button Kind="Kind.Quiet" Icon="IconName.Unlink" data-local data-cable="cut">Drop the connection</Button>
-        <Button Kind="Kind.Quiet" Icon="IconName.Link" data-local data-cable="mend" hidden>Bring it back</Button>
-        <Button Kind="Kind.Primary" Busy="_posts" OnClick="PostAsync">@(_isPosted ? "Posted" : "Post")</Button>
+        <Button Kind="Kind.Quiet" Icon="IconName.Unlink" data-local data-cable="out">Drop the connection</Button>
+        <Button Kind="Kind.Quiet" Icon="IconName.Link" data-local data-cable="in">Bring it back</Button>
+        <Button Kind="Kind.Primary" OnClick="Post">Post</Button>
     </Foot>
 </Dialog>
 
 @code {
     private string _words = "";
-    private bool _posts;
-    private bool _isPosted;
 
-    private async Task PostAsync()
+    private void Post()
     {
-        _posts = true;
-        await Task.Delay(700);
-        (_posts, _isPosted) = (false, true);
-        StateHasChanged();
-        await Task.Delay(1600);
-        _isPosted = false;
+        if (_words.Trim().Length == 0) return;
+        _words = "";
+        Toasts.Say("Your comment is posted");
     }
 }

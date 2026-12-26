@@ -1,23 +1,44 @@
-<div data-finder data-cut>
-    <div class="pg-find"><TextField InputType="TextType.Search" Label="Find an icon" Placeholder="A name or a use" /><p role="status" data-n>@Count icons. Press one to copy its name.</p></div>
-    <div class="pg-all">
-        @foreach (var (title, icons) in IconList.Groups)
+<div data-cut="@(_isWhole || _sought.Length > 0 ? null : "")">
+    <div class="pg-find">
+        <TextField Label="Find an icon" InputType="TextType.Search" Placeholder="A name, a use, or its old name" Value="@_text" ValueChanged="Find" />
+        <p role="status">@(_sought.Length == 0 ? $"{Count} icons. Press one to copy its name." : Count == 1 ? "1 icon" : $"{Count} icons")</p>
+    </div>
+    <div class="pg-all" data-arrows>
+        @foreach (var (title, icons) in _found)
         {
-            <div role="group" aria-label="@title">
+            <div @key="title" role="group" aria-label="@title">
                 <h3 class="piu-eyebrow">@title</h3>
                 <div class="pg-icons">
-                    @foreach (var icon in icons)
+                    @foreach (var (name, says) in icons)
                     {
-                        <button type="button" class="pg-icon" data-copy="IconName.@icon.Name" data-said="IconName.@icon.Name copied" data-hand="Copy it from here|It’s selected. Press {0}.|It’s selected. Hold it, then pick Copy."><Icon Name="icon.Name" Size="Size.Large" /><span><b translate="no">@icon.Name</b><small>@icon.For</small></span></button>
+                        <button @key="name" type="button" class="pg-icon" data-copy="IconName.@name" data-said="IconName.@name copied" data-hand="Copy it from here|It’s selected. Press {0}.|It’s selected. Hold it, then pick Copy."><Icon Name="name" Size="Size.Large" /><span><b translate="no">@name</b><small>@says</small></span></button>
                     }
                 </div>
             </div>
         }
     </div>
-    <div class="pg-more"><Button Block="true" data-more>Show all @Count icons</Button></div>
-    <div class="pg-none" data-none hidden><EmptyState Words="No icon for that" Note="Try what it does, like save or share." /></div>
+    @if (_found.Length == 0)
+    {
+        <div class="pg-none"><EmptyState Words="No icon for that" Note="Try what it does, like save or share." /></div>
+    }
+    <div class="pg-more"><Button Block="true" OnClick="() => _isWhole = true">Show all @Count icons</Button></div>
 </div>
 
 @code {
-    private static readonly int Count = IconList.Groups.Sum(group => group.Icons.Count);
+    private string _text = "";
+    private string[] _sought = [];
+    private bool _isWhole;
+    private (string Title, (IconName Name, string Says)[] Icons)[] _found = [];
+
+    private int Count => _found.Sum(group => group.Icons.Length);
+
+    protected override void OnInitialized() => Find("");
+
+    private void Find(string text)
+    {
+        _text = text;
+        _sought = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        _found = IconList.Groups.Select(group => (group.Title, group.Icons.Select(icon => (icon.Name, Says: icon.Under(_sought))).Where(icon => icon.Says != null).Select(icon => (icon.Name, icon.Says!)).ToArray()))
+            .Where(group => group.Item2.Length > 0).ToArray();
+    }
 }

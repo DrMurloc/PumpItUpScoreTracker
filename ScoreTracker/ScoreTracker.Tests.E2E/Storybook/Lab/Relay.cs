@@ -11,6 +11,7 @@ internal sealed class Relay : IAsyncDisposable
     private CancellationTokenSource _line = new();
     private TcpListener _listener = null!;
     private TaskCompletionSource? _held;
+    private bool _holdsOnlyWhatIsSent;
 
     public Relay(Uri to)
     {
@@ -38,7 +39,11 @@ internal sealed class Relay : IAsyncDisposable
         _ = TakeAsync(_listener, _line.Token);
     }
 
-    public void Hold() => _held = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    public void Hold(bool onlyWhatIsSent = false)
+    {
+        _holdsOnlyWhatIsSent = onlyWhatIsSent;
+        _held = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
 
     public void LetGo() => _held?.TrySetResult();
 
@@ -68,7 +73,7 @@ internal sealed class Relay : IAsyncDisposable
             {
                 near.NoDelay = true;
                 await far.ConnectAsync(_to, cut);
-                await Task.WhenAny(CarryAsync(near, far, cut), CarryAsync(far, near, cut));
+                await Task.WhenAny(CarryAsync(near, far, true, cut), CarryAsync(far, near, false, cut));
             }
             catch (Exception e) when (e is OperationCanceledException or SocketException or IOException)
             {
@@ -76,7 +81,7 @@ internal sealed class Relay : IAsyncDisposable
         }
     }
 
-    private async Task CarryAsync(TcpClient from, TcpClient to, CancellationToken cut)
+    private async Task CarryAsync(TcpClient from, TcpClient to, bool isSent, CancellationToken cut)
     {
         var under = Channel.CreateUnbounded<(byte[] Bytes, long Due)>();
         var writing = Task.Run(async () =>
@@ -85,7 +90,7 @@ internal sealed class Relay : IAsyncDisposable
             {
                 var early = due - Environment.TickCount64;
                 if (early > 0) await Task.Delay((int)early, cut);
-                if (_held is { } held) await held.Task.WaitAsync(cut);
+                if (_held is { } held && (isSent || !_holdsOnlyWhatIsSent)) await held.Task.WaitAsync(cut);
                 await to.GetStream().WriteAsync(bytes, cut);
             }
         }, cut);

@@ -275,6 +275,8 @@ window.look = (() => {
   };
   const nameless = () => all(PRESSED).filter(element => isShown(element) && !element.closest('[aria-hidden=true]') && (element.tabIndex >= 0 || element.matches(CONTROL)) && !spoken(element)).map(element => `a screen reader has no name for it: ${name(element)}`);
 
+  const unanswered = () => all('[data-ask]').filter(by => isShown(by) && !off(by) && !by.closest('.live, [inert]')).map(by => `asks something, and nobody is there for the answer: ${name(by)}`);
+
   const accessible = async () => {
     const { violations } = await axe.run(document, {
       elementRef: true, preload: false, resultTypes: ['violations'], runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
@@ -287,7 +289,7 @@ window.look = (() => {
     const found = inTheWholePage();
     setAsideOtherMixes();
     laidOut();
-    found.push(...drawn(phone), ...outOfReach(), ...nameless());
+    found.push(...drawn(phone), ...outOfReach(), ...nameless(), ...unanswered());
     const looked = Math.min(document.querySelector('.page-body').childElementCount, all(PRESSED).filter(isShown).length);
     found.push(...await widths(narrowed));
     return { found, looked };

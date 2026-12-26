@@ -1,7 +1,7 @@
 <style>
 .pg-says{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.75rem;align-items:start;width:100%}.pg-says>.piu-reconnect{max-width:none}
 .duo-stage{grid-template-columns:minmax(0,1fr)}
-[data-cable][hidden]{display:none}
+[data-offline] [data-cable=out],:root:not([data-offline]) [data-cable=in]{display:none}
 </style>
 
 <Section Title="What it says">
@@ -31,7 +31,7 @@
 
 <Section Title="Over a dialog">
     <p>The card is above it, and its buttons work. What you wrote stays in its box.</p>
-    <Example Of="typeof(Examples.ReconnectCard.OverADialog)" Title="Open it, write something, and drop the connection from in there." Center="true" Live="true" />
+    <Example Of="typeof(Examples.ReconnectCard.OverADialog)" Title="Open it, write something, and drop the connection from in there." Live="true" Center="true" />
 </Section>
 
 <Section Title="Do and don’t">

@@ -24,7 +24,8 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
           <span role="listbox" id="songs" aria-label="Songs"><i role="option" id="odin" aria-selected="true" style="cursor: pointer">Odin</i> <i role="option" id="altale" aria-selected="false" style="cursor: pointer">Altale</i></span>
         </span>
         """,
-        """<span aria-hidden="true"><button type="button" tabindex="-1" style="padding: 8px">7</button></span>"""
+        """<span aria-hidden="true"><button type="button" tabindex="-1" style="padding: 8px">7</button></span>""",
+        """<span class="live"><button data-ask style="padding: 8px">Unban</button></span>"""
     ];
 
     private static readonly Break[] Breaks =
@@ -55,6 +56,7 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
         Inside("""<button class="mute" style="padding: 24px"><span style="display: none">Save</span></button>""", """Buttons must have discernible text: <button class="mute" style="padding: 24px"> “Save”, under “Sizes”""") with { Only = opening => opening.IsWhole },
         Inside("""<select style="height: 48px"><option>Singles</option></select>""", """a screen reader has no name for it: <select style="height: 48px"> “Singles”, under “Sizes”"""),
         Inside("""<select style="height: 48px"><option>Singles</option></select>""", """Select element must have an accessible name: <select style="height: 48px"> “Singles”, under “Sizes”""") with { Only = opening => opening.IsWhole },
+        Inside("""<button data-ask style="padding: 8px">Ban</button>""", """asks something, and nobody is there for the answer: <button data-ask="" style="padding: 8px"> “Ban”, under “Sizes”"""),
         Inside("""<i role="slider" tabindex="0" aria-label="Speed">Fast</i>""", """Required ARIA attributes must be provided: <i role="slider" tabindex="0" aria-label="Speed"> “Fast”, under “Sizes”""") with { Only = opening => opening.IsWhole },
         Inside("""<i style="color: var(--mix-bg)">Faint</i>""", "its words have a contrast of ", " in phoenix2", " in rise ", " in rise-arcade", " in phoenix ", " in xx", """, and need 4.5: <i style="color: var(--mix-bg)"> “Faint”, under “Sizes”""") with { Only = opening => opening.ReadsWords },
         Inside("""<select aria-label="Type" style="height: 48px; color: var(--mix-bg)"><option>Doubles</option></select>""", "its words have a contrast of ", """<select aria-label="Type" style="height: 48px; color: var(--mix-bg)"> “Doubles”, under “Sizes”""") with { Only = opening => opening.ReadsWords },

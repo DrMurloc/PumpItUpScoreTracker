@@ -14,7 +14,7 @@
 
 <Section Title="Every state">
     <States Min="300">
-        <State Label="At rest"><ConfirmButton Question="Revoke “Production”?" Yes="Revoke key">Revoke</ConfirmButton></State>
+        <State Label="At rest"><LiveExample Name="@typeof(QuestionAtRest).FullName" @rendermode="RenderMode.InteractiveServer" /></State>
         <State Label="Off"><ConfirmButton Disabled="true" Why="Make someone else the creator first" Question="Leave?" Yes="Leave">Leave</ConfirmButton></State>
         <State Label="Asking"><ConfirmButton data-force="asking" Question="Revoke “Production”?" Yes="Revoke key">Revoke</ConfirmButton></State>
         <State Label="Under a mouse"><span data-held-part="[data-yes]" data-held="hover"><ConfirmButton data-force="asking" Question="Revoke “Production”?" Yes="Revoke key">Revoke</ConfirmButton></span></State>
@@ -28,7 +28,7 @@
 </Section>
 
 <Section Title="Tight places">
-    <div lang="fr"><Example Of="typeof(Examples.ConfirmButton.InFrench)" Title="On a phone, with a long name, in French." Phone="true" NoCode="true" /></div>
+    <div lang="fr"><Example Of="typeof(Examples.ConfirmButton.InFrench)" Title="On a phone, with a long name, in French." Phone="true" NoCode="true" Live="true" /></div>
     <Example Of="typeof(Examples.ConfirmButton.InACard)" Title="In a card 280 wide." NoCode="true" />
 </Section>
 

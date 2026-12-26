@@ -88,12 +88,19 @@
   };
   const answersOf = q => ({ yes: q.querySelector('[data-yes]'), no: q.querySelector('[data-no]') });
 
-  const placeIn = el => { if (!el?.isConnected) return null; return el.matches('button, a') ? el : el.querySelector('[data-ask]') ?? all('button', el).at(-1) ?? el.querySelector('a'); };
-  const isLeft = ({ q, around }) => { const on = document.activeElement ?? document.body; return on === document.body || q.contains(on) || on.contains(around); };
-  const goOn = ({ back, line, next, around }) => {
-    const to = [back, line, next].map(placeIn).find(each => each?.checkVisibility()); if (!to && !around?.isConnected) return;
-    if (!to) around.tabIndex = -1; (to ?? around).focus({ preventScroll: true });
+  const standing = by => {
+    const line = lineOf(by), menu = by.closest('.piu-menu'), around = []; for (let each = line.parentElement; each && each !== document.body; each = each.parentElement) around.push(each);
+    return { back: menu && PIU.openerOf(menu) || by, line, next: line.nextElementSibling ?? line.previousElementSibling, around };
   };
+  const placeIn = el => { if (!el?.isConnected) return null; return el.matches('button, a') ? el : el.querySelector('[data-ask]') ?? all('button', el).at(-1) ?? el.querySelector('a'); };
+  const isLeft = ({ q, around }) => { const on = document.activeElement ?? document.body; return on === document.body || q.contains(on) || on.contains(around[0]); };
+  const isSeen = el => el?.checkVisibility(), placeBy = ({ back, line, next }) => [back, line, next].map(placeIn).find(isSeen);
+  let reached = null;
+  const goOn = place => {
+    const to = placeBy(place) ?? place.around.find(isSeen); if (!to) return null;
+    if (to.tabIndex < 0) to.tabIndex = -1; reached = to; to.focus({ preventScroll: true }); return to;
+  };
+  addEventListener('keydown', e => { if (e.repeat && e.key === 'Enter' && e.target === reached) e.preventDefault(); }, true);
   const watch = new MutationObserver(seen => {
     if (!at) return; if (seen.some(({ target, type }) => type === 'attributes' && target === at.c)) heard();
     if (at && !at.c.isConnected) { const was = at; at = null; watch.disconnect(); undress(was); if (isLeft(was)) goOn(was); }
@@ -101,9 +108,9 @@
 
   const open = (c, by, isQuiet) => {
     if (at?.busy || at?.c === c) return; if (at) shut();
-    const line = lineOf(c), q = c.querySelector(':scope > .ask'), menu = by.closest('.piu-menu');
-    at = { c, line, q, by, back: menu ? PIU.openerOf(menu) : by, next: line.nextElementSibling ?? line.previousElementSibling, around: line.parentElement, since: isQuiet ? -SOON : performance.now() };
-    if (!menu) by.setAttribute('aria-expanded', 'true'); watch.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-answer'] });
+    const line = lineOf(c), q = c.querySelector(':scope > .ask'), { back } = standing(by);
+    at = { ...standing(c), c, q, by, back, since: isQuiet ? -SOON : performance.now() };
+    if (back === by) by.setAttribute('aria-expanded', 'true'); watch.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-answer'] });
     if (isQuiet) { dress(c, line, tall(line)); return; } c.dataset.live = '';
     void grow(line, height => dress(c, line, height)).then(() => q.scrollIntoView({ block: 'nearest' })); answersOf(q).no.focus({ preventScroll: true });
   };
@@ -111,10 +118,12 @@
     const was = at; at = null; watch.disconnect(); if (was.by.hasAttribute('aria-expanded')) was.by.setAttribute('aria-expanded', 'false');
     void grow(was.line, () => undress(was)); if (goesBack) was.back?.focus({ preventScroll: true });
   };
+  const letGo = () => { const { yes, no } = answersOf(at.q); at.busy = no.disabled = false; PIU.working(yes, false); };
   const heard = () => {
-    if (!at.busy) return; const was = at, { yes, no } = answersOf(at.q); at.busy = no.disabled = false; PIU.working(yes, false);
+    const was = at; letGo();
     if (at.c.dataset.answer.startsWith('ok')) { const goes = isLeft(was); shut(); if (goes) goOn(was); } else void grow(was.line, () => { was.q.dataset.failed = ''; });
   };
+  PIU.afterADrop(() => { if (at?.busy) letGo(); });
 
   const isSoon = press => at && !at.busy && press.timeStamp - at.since < SOON;
   addEventListener('click', e => {
@@ -127,8 +136,9 @@
     const { yes, no } = answersOf(at.q), pressed = e.target.closest('button');
     if (pressed === no) shut(true); else if (pressed === yes) { at.busy = no.disabled = true; PIU.working(yes, true); } else if (!at.line.contains(e.target)) shut();
   });
-  for (const type of ['close', 'toggle']) document.addEventListener(type, e => { if (at && !at.busy && !at.c.checkVisibility() && e.target.contains(at.c)) shut(); }, true);
-  addEventListener('keydown', e => { if (e.key !== 'Escape' || !at || e.isComposing) return; e.preventDefault(); e.stopImmediatePropagation(); if (!at.busy) shut(true); }, true);
+  for (const type of ['close', 'toggle']) document.addEventListener(type, e => { if (at && !at.busy && !at.q.checkVisibility() && e.target.contains(at.c)) shut(); }, true);
+  addEventListener('keydown', e => { if (e.key !== 'Escape' || !at?.q.checkVisibility() || e.isComposing) return; e.preventDefault(); e.stopImmediatePropagation(); if (!at.busy) shut(true); }, true);
 
-  PIU.asks = (c, isStill) => { if (isStill) dress(c, lineOf(c), 0); else open(c, c.querySelector('[data-ask]'), true); };
+  const asks = (c, isStill) => { if (isStill) dress(c, lineOf(c), 0); else open(c, c.querySelector('[data-ask]'), true); };
+  Object.assign(PIU, { asks, standing, placeBy, goOn });
 })();

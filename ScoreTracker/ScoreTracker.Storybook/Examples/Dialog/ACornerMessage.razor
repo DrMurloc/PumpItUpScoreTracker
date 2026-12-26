@@ -1,21 +1,17 @@
-<div class="pg-scene pg-corner">
-    <div class="pg-behind" inert><div class="piu-tiles">@foreach (var best in SampleScores.TopFifty.Take(25)) {<ChartTile Item="best.In(Mix)" />}</div></div>
+@using ScoreTracker.Storybook.Pages.Overlays
+<div class="pg-scene pg-corner" data-drawn>
+    <div class="pg-behind" inert aria-hidden="true"><div class="piu-tiles">@foreach (var score in SampleScores.All.Take(25)) {<ChartTile @key="score.Name" Item="@SampleScores.On(score.Name, MixEnum.Phoenix2)" />}</div></div>
     <span class="pg-dark"></span>
     <Dialog Title="Saved sets" Flush="true">
         <ChildContent>
             <ul class="piu-list" aria-label="Saved sets">
-                @foreach (var (name, note) in _sets)
-                {
-                    <ListRow Title="@name" Note="@note"><Actions><IconButton Icon="IconName.Delete" Label="@($"Delete {name}")" ShowsName="false" /></Actions></ListRow>
-                }
+                <ListRow Title="Warm up" Note="4 charts, up to S18"><Actions><IconButton Icon="IconName.Delete" Label="Delete Warm up" ShowsName="false" /></Actions></ListRow>
+                <ListRow Title="Doubles night" Note="7 charts, up to D23"><Actions><IconButton Icon="IconName.Delete" Label="Delete Doubles night" ShowsName="false" /></Actions></ListRow>
+                <ListRow Title="Anything goes" Note="5 charts, any level"><Actions><IconButton Icon="IconName.Delete" Label="Delete Anything goes" ShowsName="false" /></Actions></ListRow>
             </ul>
         </ChildContent>
         <Foot><Button Kind="Kind.Quiet">Close</Button><Button Kind="Kind.Primary" Icon="IconName.Add">Save this set</Button></Foot>
     </Dialog>
     <StillToast Icon="IconName.Done" Does="Undo" Runs="true">Deleted Tournament picks</StillToast>
 </div>
-<div class="pg-open"><Button Opens="setups">Open saved sets</Button></div>
-
-@code {
-    private static readonly (string Name, string Note)[] _sets = [("Warm up", "4 charts, up to S18"), ("Doubles night", "7 charts, up to D23"), ("Anything goes", "5 charts, any level")];
-}
+<div class="pg-open"><LiveExample Name="@typeof(SetDialogs).FullName" @rendermode="RenderMode.InteractiveServer" /></div>

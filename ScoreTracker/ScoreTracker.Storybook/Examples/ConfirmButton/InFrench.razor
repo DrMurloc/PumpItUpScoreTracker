@@ -4,9 +4,16 @@
             <Lead><PlayerFace Player="SamplePlayers.LongestName" Size="ArtSize.Card" Hidden="true" /></Lead>
             <Actions><ConfirmButton data-force="asking" Kind="Kind.Quiet" Size="Size.Small" Question="Bannir TheLongestNameOnTheBoard de Bay Area Pump ?" Note="Pas de retour tant que quelqu'un ne lève pas la sanction." Yes="Bannir" No="Garder">Bannir</ConfirmButton></Actions>
         </ListRow>
-        <ListRow Title="@SamplePlayers.Solene.Name" Note="Depuis le 2 juin">
-            <Lead><PlayerFace Player="SamplePlayers.Solene" Size="ArtSize.Card" Hidden="true" /></Lead>
-            <Actions><ConfirmButton Kind="Kind.Quiet" Size="Size.Small" Question="Bannir Solène de Bay Area Pump ?" Yes="Bannir Solène" No="Garder">Bannir</ConfirmButton></Actions>
-        </ListRow>
+        @if (!_isBanned)
+        {
+            <ListRow Title="@SamplePlayers.Solene.Name" Note="Depuis le 2 juin">
+                <Lead><PlayerFace Player="SamplePlayers.Solene" Size="ArtSize.Card" Hidden="true" /></Lead>
+                <Actions><ConfirmButton Kind="Kind.Quiet" Size="Size.Small" Question="Bannir Solène de Bay Area Pump ?" Yes="Bannir Solène" No="Garder" OnConfirm="() => _isBanned = true">Bannir</ConfirmButton></Actions>
+            </ListRow>
+        }
     </ul>
 </Panel>
+
+@code {
+    private bool _isBanned;
+}

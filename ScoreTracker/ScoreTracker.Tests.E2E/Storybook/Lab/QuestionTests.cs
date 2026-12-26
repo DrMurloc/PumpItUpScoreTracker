@@ -139,9 +139,62 @@ public sealed class QuestionTests(StorybookFixture storybook) : LabTest(storyboo
         await Expect(Button("Your comment")).ToBeFocusedAsync();
     }
 
+    [Theory]
+    [Trait("Verifies", "LIB-012")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AnAnswerThatGotLostWithTheLineCanBeGivenAgainAndEscapeStillCloses(Engine engine)
+    {
+        await OpenWithItsClockStoppedAsync(engine);
+        await Ban("Haneul").ClickAsync();
+        await HalfASecondPassesAsync();
+        Line.Hold();
+        await Yes.ClickAsync();
+        await Expect(Yes).ToHaveAttributeAsync("aria-busy", "true");
+        await LoseTheLineAsync();
+        await BringTheLineBackAsync();
+
+        await Expect(Yes).Not.ToHaveAttributeAsync("aria-busy", "true");
+        await Expect(Question.Locator("[data-no]")).ToBeEnabledAsync();
+        await Expect(Box("banned")).ToHaveTextAsync("");
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(Question).ToHaveCountAsync(0);
+        await OpenDialogAsync("box");
+        await Page.Keyboard.PressAsync("Escape");
+        await ExpectClosedAsync("box");
+
+        await Ban("Haneul").ClickAsync();
+        await HalfASecondPassesAsync();
+        await Yes.ClickAsync();
+        await Expect(Box("banned")).ToHaveTextAsync("Haneul");
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-012")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AnAnswerTheServerCarriedOutWhileTheLineWasDownCountsOnceItIsBack(Engine engine)
+    {
+        var moment = Guid.NewGuid().ToString();
+        await OpenWithItsClockStoppedAsync(engine, moment: moment);
+        await Ban("Haneul").ClickAsync();
+        await HalfASecondPassesAsync();
+        await Yes.ClickAsync();
+        await Expect(Box("begun")).ToHaveTextAsync("1");
+
+        await LoseTheLineAsync();
+        await Moment.Of(moment).LetItComeAsync();
+        await BringTheLineBackAsync();
+
+        await Expect(Box("banned")).ToHaveTextAsync("Haneul");
+        await Expect(Question).ToHaveCountAsync(0);
+        await Expect(Ban("Mateo")).ToBeFocusedAsync();
+    }
+
     private ILocator Ban(string member) => Button($"Ban {member}").First;
 
-    private Task OpenWithItsClockStoppedAsync(Engine engine, bool phone = false) => OpenAsync("LiveAnswers", engine, phone, page => page.AddInitScriptAsync(ItsClockStandsStill));
+    private Task OpenWithItsClockStoppedAsync(Engine engine, bool phone = false, string? moment = null) =>
+        OpenAsync(moment == null ? "LiveAnswers" : $"LiveAnswers?moment={moment}", engine, phone, page => page.AddInitScriptAsync(ItsClockStandsStill));
 
     private Task HalfASecondPassesAsync() => Page.EvaluateAsync("window.passed += 500");
 }

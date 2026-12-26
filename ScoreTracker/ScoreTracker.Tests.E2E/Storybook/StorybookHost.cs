@@ -21,6 +21,8 @@ public static class StorybookHost
     private const string BuiltWith = "ScoreTracker.Web";
     private const string Assets = $"{BuiltWith}.staticwebassets.endpoints.json";
 
+    private const int MoreThanTheTestsLeaveBehind = 10_000;
+
     private static readonly TimeSpan OutlastsABusyMachine = TimeSpan.FromMinutes(2);
 
     public static WebApplication Create()
@@ -32,7 +34,7 @@ public static class StorybookHost
         builder.WebHost.UseStaticWebAssets();
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         builder.Logging.ClearProviders();
-        builder.Services.AddRazorComponents().AddInteractiveServerComponents()
+        builder.Services.AddRazorComponents().AddInteractiveServerComponents(kept => kept.DisconnectedCircuitMaxRetained = MoreThanTheTestsLeaveBehind)
             .AddHubOptions(line => (line.HandshakeTimeout, line.ClientTimeoutInterval) = (OutlastsABusyMachine, OutlastsABusyMachine));
         builder.Services.AddSingleton<IStringLocalizer, WordsAsWritten>();
         builder.Services.AddScoped<Toasts>();

@@ -60,7 +60,7 @@
     public string? Note { get; set; }
 
     [Parameter]
-    [Says("How far the whole job is, from 0 to 1. It never goes back. Without it there’s no bar, and a second line takes turns every five seconds.")]
+    [Says("How far the whole job is, from 0 to 1. It never goes back. Without it, or while it’s 0 of 0, there’s no bar, and a second line takes turns every five seconds.")]
     public double? Progress { get; set; }
 
     [Parameter]
@@ -90,6 +90,6 @@
 
     protected override void OnParametersSet()
     {
-        _far = Progress is { } far ? Math.Clamp(Math.Max(far, _far ?? 0), 0, 1) : null;
+        _far = Progress is { } far && double.IsFinite(far) ? Math.Clamp(Math.Max(far, _far ?? 0), 0, 1) : null;
     }
 }
