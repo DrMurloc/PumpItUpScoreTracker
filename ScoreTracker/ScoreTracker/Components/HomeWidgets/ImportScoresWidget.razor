@@ -1,22 +1,13 @@
-﻿@using MediatR
-@using ScoreTracker.Domain.Events
-@using ScoreTracker.Domain.SecondaryPorts
+﻿@using ScoreTracker.Domain.SecondaryPorts
 @using ScoreTracker.HomePage.Contracts
 @using ScoreTracker.OfficialMirror.Contracts
-@using ScoreTracker.OfficialMirror.Contracts.Commands
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Components
 @using ScoreTracker.Web.Services
-@using ScoreTracker.Web.Services.Contracts
 @using ScoreTracker.Web.Services.HomeDashboard
-@using ScoreTracker.Web.Services.UiNotifications
 @implements IDisposable
-@inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
-@inject IImportCredentialClientStore ClientStore
-@inject IUiSettingsAccessor UiSettings
-@inject BrokenScorePreference BrokenScores
-@inject IUiNotificationHub UiHub
+@inject ScoreImport Import
 @inject NavigationManager Nav
 @inject ISnackbar Snackbar
 
@@ -28,9 +19,9 @@ else if (!_loaded)
 {
     <div class="dash-widget-message"><MudProgressCircular Indeterminate="true" Size="Size.Small" Color="Color.Primary"/></div>
 }
-else if (_allMixes && _mix == null)
+else if (_allMixes && Import.Mix == null)
 {
-    <MudSelect T="MixEnum?" Value="_mix" ValueChanged="OnMixPicked" Label="@L["Import to"]"
+    <MudSelect T="MixEnum?" Value="Import.Mix" ValueChanged="WorkOn" Label="@L["Import to"]"
                Placeholder="@L["Select a mix"]" Dense="true" Margin="Margin.Dense" Disabled="EditMode">
         @foreach (var mix in AllMixesOrdered)
         {
@@ -38,7 +29,7 @@ else if (_allMixes && _mix == null)
         }
     </MudSelect>
 }
-else if (_mix is { } watched && watched.HasScoresWatcher())
+else if (Import.Mix is { } watched && watched.HasScoresWatcher())
 {
     <div class="import-watcher">
         <div class="import-watcher-line">
@@ -50,7 +41,7 @@ else if (_mix is { } watched && watched.HasScoresWatcher())
                  Disabled="EditMode">@L["How it works"]</MudLink>
     </div>
 }
-else if (_mix is { } m && !m.HasOfficialSite())
+else if (Import.Mix is { } m && !m.HasOfficialSite())
 {
     <div class="dash-widget-message" style="gap:.75rem">
         <MudText Typo="Typo.body2">@L["{0} scores import from a spreadsheet.", m.GetName()]</MudText>
@@ -61,29 +52,28 @@ else if (_mix is { } m && !m.HasOfficialSite())
 else
 {
     <div class="import-widget-body">
-        @switch (_state)
+        @switch (Import.Stage)
         {
-            case ImportUiState.Idle when _hasStored:
+            case ImportStage.Ready when Import.HasSavedLogin:
                 <div class="import-saved">
                     <MudAlert Severity="Severity.Success" Dense="true" Icon="@Icons.Material.Filled.Lock">
                         @L["Saved credentials loaded"]
                     </MudAlert>
-                    @if (!string.IsNullOrWhiteSpace(_gameTag))
+                    @if (!string.IsNullOrWhiteSpace(Import.GameTag))
                     {
-                        <MudText Typo="Typo.caption" Class="mt-1">@L["Game tag"]: @_gameTag</MudText>
+                        <MudText Typo="Typo.caption" Class="mt-1">@L["Game tag"]: @Import.GameTag</MudText>
                     }
                     <MudButton Class="mt-3" FullWidth="true" Variant="Variant.Filled" Color="Color.Primary"
-                               Disabled="EditMode" OnClick="ImportFromStored">@L["Import Scores"]</MudButton>
-                    @if (_error != null)
+                               Disabled="EditMode" OnClick="() => Press(Import.StartWithSavedLogin())">@L["Import Scores"]</MudButton>
+                    @if (Import.Error != null)
                     {
-                        <MudText Typo="Typo.caption" Color="Color.Error" Align="MudBlazor.Align.Center" Class="mt-1">@_error</MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Error" Align="MudBlazor.Align.Center" Class="mt-1">@Import.Error</MudText>
                     }
                 </div>
                 break;
 
-            case ImportUiState.Idle:
-            case ImportUiState.UnlockFailed:
-                @if (_state == ImportUiState.UnlockFailed)
+            case ImportStage.Ready:
+                @if (Import.CouldNotUnlock)
                 {
                     <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-1">
                         @L["Couldn't unlock your saved password. Enter it to import."]
@@ -91,45 +81,45 @@ else
                 }
                 <div class="import-typed">
                     <div class="import-typed-fields">
-                        <MudTextField @bind-Value="_username" Label="@L["PIUGame.com Username"].Value" Margin="Margin.Dense"
+                        <MudTextField @bind-Value="Import.Username" Label="@L["PIUGame.com Username"].Value" Margin="Margin.Dense"
                                       Variant="Variant.Outlined" Disabled="EditMode"
                                       UserAttributes="@PasswordManagerHints.PiuGameUsername"/>
-                        <MudTextField @bind-Value="_password" InputType="InputType.Password" Label="@L["PIUGame.com Password"].Value"
+                        <MudTextField @bind-Value="Import.Password" InputType="InputType.Password" Label="@L["PIUGame.com Password"].Value"
                                       Margin="Margin.Dense" Variant="Variant.Outlined" Disabled="EditMode"
                                       UserAttributes="@PasswordManagerHints.PiuGamePassword"/>
                     </div>
                     <MudButton Class="import-typed-go" Variant="Variant.Filled" Color="Color.Primary"
                                title="@L["Import Scores"].Value"
-                               Disabled="EditMode || string.IsNullOrWhiteSpace(_username) || string.IsNullOrWhiteSpace(_password)"
-                               OnClick="ImportFromTyped">
+                               Disabled="EditMode || !Import.HasTypedLogin"
+                               OnClick="() => Press(Import.StartWithTypedLogin())">
                         <MudIcon Icon="@Icons.Material.Filled.CloudDownload"/>
                     </MudButton>
                 </div>
-                @if (_error != null)
+                @if (Import.Error != null)
                 {
-                    <MudText Typo="Typo.caption" Color="Color.Error" Class="mt-1">@_error</MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Error" Class="mt-1">@Import.Error</MudText>
                 }
                 break;
 
-            case ImportUiState.Importing:
+            case ImportStage.Running:
                 <div class="import-progress">
                     <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Medium"/>
-                    <MudText Typo="Typo.body2" Class="mt-2">@_status</MudText>
+                    <MudText Typo="Typo.body2" Class="mt-2">@Import.Status</MudText>
                     <MudText Typo="Typo.caption" Class="mt-1">@L["You can leave this page."]</MudText>
                 </div>
                 break;
 
-            case ImportUiState.Done:
+            case ImportStage.Done:
                 <div class="import-progress">
                     <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Size="Size.Large"/>
                     <MudText Typo="Typo.body2" Class="mt-2"><b>@L["Import complete"]</b></MudText>
                     <MudText Typo="Typo.caption">
-                        @(_importedCount > 0 ? L["Imported {0} new scores", _importedCount] : L["No new scores found"])
+                        @Import.Result
                     </MudText>
-                    @if (_importedCount > 0)
+                    @if (Import.Imported > 0)
                     {
                         <MudButton Class="mt-2" Variant="Variant.Text" Color="Color.Primary"
-                                   Href="@($"/Player/{CurrentUser.User.Id}/Sessions")">@L["View your session"]</MudButton>
+                                   Href="@Import.SessionAddress">@L["View your session"]</MudButton>
                     }
                 </div>
                 break;
@@ -138,14 +128,6 @@ else
 }
 
 @code {
-
-    private enum ImportUiState
-    {
-        Idle,
-        UnlockFailed,
-        Importing,
-        Done
-    }
 
     [Parameter] public HomePageWidgetRecord Widget { get; set; } = null!;
     [Parameter] public MixEnum EffectiveMix { get; set; }
@@ -159,83 +141,34 @@ else
     private bool _loaded;
     private string? _loadedFor;
     private bool _allMixes;
-    private bool _skipGameTag = true;
-    private MixEnum? _mix;
-
-    private ImportUiState _state = ImportUiState.Idle;
-    private bool _hasStored;
-    private string? _gameTag;
-    private string _username = "";
-    private string _password = "";
-    private string? _status;
-    private string? _error;
-    private string? _errorBeforePress;
-    private int _importedCount;
-    private Guid _userId;
-    private readonly List<IDisposable> _subscriptions = new();
+    private IDisposable? _following;
 
     protected override void OnInitialized()
     {
         if (!CurrentUser.IsLoggedIn) return;
-        _userId = CurrentUser.User.Id;
-        _subscriptions.Add(UiHub.Subscribe<ImportStatusUpdatedEvent>(UiTopics.User(_userId), OnStatus));
-        _subscriptions.Add(UiHub.Subscribe<ImportStatusErrorEvent>(UiTopics.User(_userId), OnError));
-        _subscriptions.Add(UiHub.Subscribe<ImportCredentialChanged>(UiTopics.User(_userId), OnCredentialChanged));
-    }
-
-    private Task OnCredentialChanged(ImportCredentialChanged e)
-    {
-        return InvokeAsync(async () =>
+        _following = Import.Follow(ImportPlace.Widget, change => InvokeAsync(async () =>
         {
-            if (_mix != null && _mix.Value.HasOfficialSite())
-                await RefreshCredentialState();
-            if (_state is ImportUiState.Idle or ImportUiState.UnlockFailed)
-            {
-                _state = ImportUiState.Idle;
-                _error = null;
-            }
+            await change();
             StateHasChanged();
-        });
+        }));
     }
 
     protected override async Task OnParametersSetAsync()
     {
         var config = WidgetConfigJson.Read<ImportScoresConfig>(Widget.ConfigJson);
-        var allMixes = config.AllMixes;
-        var pinned = allMixes ? (MixEnum?)null : config.Mix ?? EffectiveMix;
-        var signature = $"{Widget.Id}|{allMixes}|{pinned}|{config.SkipGameTag}";
+        var pinned = config.AllMixes ? (MixEnum?)null : config.Mix ?? EffectiveMix;
+        var signature = $"{Widget.Id}|{config.AllMixes}|{pinned}|{config.SkipGameTag}";
         if (signature == _loadedFor) return;
         _loadedFor = signature;
-        _allMixes = allMixes;
-        _skipGameTag = config.SkipGameTag;
-        _mix = pinned;
-        _state = ImportUiState.Idle;
-        _error = null;
-
-        if (!CurrentUser.IsLoggedIn)
-        {
-            _loaded = true;
-            return;
-        }
-
-        if (_mix != null && _mix.Value.HasOfficialSite())
-            await RefreshCredentialState();
+        _allMixes = config.AllMixes;
+        await WorkOn(pinned);
         _loaded = true;
     }
 
-    private async Task RefreshCredentialState()
+    private async Task WorkOn(MixEnum? mix)
     {
-        _hasStored = await ClientStore.Read() != null;
-        _gameTag = await UiSettings.GetSetting("GameTag");
-    }
-
-    private async Task OnMixPicked(MixEnum? mix)
-    {
-        _mix = mix;
-        _state = ImportUiState.Idle;
-        _error = null;
-        if (mix != null && mix.Value.HasOfficialSite())
-            await RefreshCredentialState();
+        Import.WorkOn(mix);
+        if (CurrentUser.IsLoggedIn && mix is { } picked && picked.HasOfficialSite()) await Import.ReadSavedLogin();
     }
 
     private void GoToUpload()
@@ -243,98 +176,16 @@ else
         Nav.NavigateTo("/UploadPhoenixScores");
     }
 
-    private async Task ImportFromStored()
+    private async Task Press(Task<ImportStartOutcome?> start)
     {
-        if (!BeginImport()) return;
-        var blob = await ClientStore.Read();
-        if (blob == null)
-        {
-            await RefreshCredentialState();
-            _state = ImportUiState.Idle;
-            return;
-        }
-
-        await Start(new StoredCredentialSource(blob.KeyId, blob.Ciphertext));
-    }
-
-    private Task ImportFromTyped()
-    {
-        if (!BeginImport()) return Task.CompletedTask;
-        return Start(new TypedCredentialSource(_username, _password));
-    }
-
-    private bool BeginImport()
-    {
-        if (_state == ImportUiState.Importing) return false;
-        _errorBeforePress = _error;
-        _error = null;
-        _importedCount = 0;
-        _status = L["Starting import…"].Value;
-        _state = ImportUiState.Importing;
-        StateHasChanged();
-        return true;
-    }
-
-    private async Task Start(ImportCredentialSource source)
-    {
-        var cardId = await UiSettings.GetSetting("PhoenixScoreUpload__LastGameId") ?? "";
-        var gameTag = await UiSettings.GetSetting("PhoenixScoreUpload__LastGameTag") ?? "";
-
-        var recordBroken = await BrokenScores.AppliesTo(_mix.Value);
-        var result = await Mediator.Send(new StartOfficialImportCommand(source, _mix!.Value, cardId, gameTag,
-            recordBroken));
-
-        switch (result.Outcome)
-        {
-            case ImportStartOutcome.Started:
-                break;
-            case ImportStartOutcome.InvalidCredentials:
-                _state = ImportUiState.Idle;
-                _error = L["Invalid username or password."].Value;
-                break;
-            case ImportStartOutcome.CredentialUnlockFailed:
-                _hasStored = false;
-                _state = ImportUiState.UnlockFailed;
-                break;
-            case ImportStartOutcome.AlreadyRunning:
-                _state = ImportUiState.Idle;
-                _error = _errorBeforePress;
-                Snackbar.Add(L["An import is already running"].Value, Severity.Info);
-                break;
-            case ImportStartOutcome.CoolingDown:
-                _state = ImportUiState.Idle;
-                _error = _errorBeforePress;
-                Snackbar.Add(L["You can import again in {0} min.", ImportCooldown.MinutesLeft(result.RetryAfter)].Value, Severity.Error);
-                break;
-        }
-    }
-
-    private Task OnStatus(ImportStatusUpdatedEvent e)
-    {
-        if (_mix == null || e.Mix != _mix.Value) return Task.CompletedTask;
-        return InvokeAsync(() =>
-        {
-            _status = e.Status;
-            _importedCount += e.Scores.Count();
-            if (e.Status == "Charts finished saving") _state = ImportUiState.Done;
-            StateHasChanged();
-        });
-    }
-
-    private Task OnError(ImportStatusErrorEvent e)
-    {
-        if (_mix == null || e.Mix != _mix.Value) return Task.CompletedTask;
-        return InvokeAsync(() =>
-        {
-            _error = e.Error;
-            _state = ImportUiState.Idle;
-            StateHasChanged();
-        });
+        var outcome = await start;
+        if (Import.Refusal is { } refusal)
+            Snackbar.Add(refusal, outcome == ImportStartOutcome.AlreadyRunning ? Severity.Info : Severity.Error);
     }
 
     public void Dispose()
     {
-        foreach (var subscription in _subscriptions) subscription.Dispose();
+        _following?.Dispose();
     }
 
 }

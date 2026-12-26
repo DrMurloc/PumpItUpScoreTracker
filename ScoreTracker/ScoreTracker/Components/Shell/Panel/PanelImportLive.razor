@@ -1,0 +1,139 @@
+@namespace ScoreTracker.Web.Components
+@using System.Globalization
+@using ScoreTracker.OfficialMirror.Contracts
+@implements IDisposable
+@inject ScoreImport Import
+@inject IJSRuntime Js
+
+<div class="sh-import-live" data-panel="import-now" data-stage="@Stage" @onopenchanged="Open">
+    @if (_isFormOpen)
+    {
+        <PanelImportForm Import="Import" IsHidden="@(Import.Stage != ImportStage.Ready)" OnImport="() => Press(Import.StartWithTypedLogin)" OnClose="CloseForm" />
+    }
+    @if (Stage != null)
+    {
+        @switch (Import.Stage)
+        {
+            case ImportStage.Running:
+                <div class="sh-line" role="status">
+                    <i class="sh-turning" aria-hidden="true"></i>
+                    <p><b>@Import.Status</b><small>@L["You can leave this page."]</small></p>
+                </div>
+                break;
+
+            case ImportStage.Done:
+                <div class="sh-line" role="status">
+                    <Icon Name="IconName.Good" data-good />
+                    <p><b>@L["Import complete"]</b><small>@Import.Result</small></p>
+                    @if (Import.Imported > 0)
+                    {
+                        <Button Size="LibrarySize.Small" Href="@Import.SessionAddress">@L["View your session"]</Button>
+                    }
+                </div>
+                break;
+
+            case ImportStage.Ready when _isFormOpen:
+                break;
+
+            case ImportStage.Ready when Import.HasSavedLogin:
+                <div class="sh-line">
+                    <button type="button" class="sh-who" aria-expanded="@(_offersToForget ? "true" : "false")" @onclick="() => _offersToForget = !_offersToForget">
+                        <Icon Name="IconName.Private" data-good />
+                        <span>@if (HasGameTag) {@Import.GameTag<small>@L["Saved on this device"]</small>} else {@L["Saved on this device"]}</span>
+                        <Icon Name="IconName.Expand" />
+                    </button>
+                    <Button Kind="Kind.Primary" Icon="IconName.Upload" OnClick="() => Press(Import.StartWithSavedLogin)">@L["Import Scores"]</Button>
+                </div>
+                @if (_offersToForget)
+                {
+                    <div class="sh-forgets">
+                        <Button Size="LibrarySize.Small" OnClick="() => Forget(Import.ForgetHere)">@L["Forget here"]</Button>
+                        <Button Size="LibrarySize.Small" OnClick="() => Forget(Import.ForgetEverywhere)">@L["Forget everywhere"]</Button>
+                    </div>
+                }
+                break;
+
+            default:
+                <div class="sh-line"><Button Icon="IconName.Upload" Block="true" OnClick="OpenForm">@L["Import Scores"]</Button></div>
+                break;
+        }
+        @if ((Import.Refusal ?? Import.Error) is { } wrong)
+        {
+            <p class="sh-wrong" role="alert">@wrong</p>
+        }
+    }
+</div>
+
+@code {
+    private IDisposable? _following;
+    private bool _isFormOpen;
+    private bool _offersToForget;
+    private string? _boxForTheCursor;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    private bool HasGameTag => !string.IsNullOrWhiteSpace(Import.GameTag);
+
+    private string? Stage => Import.HasRead || Import.Stage != ImportStage.Ready ? Import.Stage.ToString().ToLowerInvariant() : null;
+
+    protected override void OnInitialized()
+    {
+        Import.WorkOn(Mix);
+        var (format, language) = (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture);
+        _following = Import.Follow(ImportPlace.Menu, change => InvokeAsync(async () =>
+        {
+            (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture) = (format, language);
+            await change();
+            StateHasChanged();
+        }));
+    }
+
+    private async Task Open()
+    {
+        if (!Import.HasRead) await Import.ReadSavedLogin();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_boxForTheCursor is not { } box) return;
+        _boxForTheCursor = null;
+        await Js.InvokeVoidAsync("shell.putTheCursorIn", box);
+    }
+
+    private void OpenForm()
+    {
+        Import.StartOver();
+        ShowForm("username");
+    }
+
+    private void ShowForm(string boxForTheCursor)
+    {
+        _isFormOpen = true;
+        _boxForTheCursor = boxForTheCursor;
+    }
+
+    private void CloseForm()
+    {
+        Import.StartOver();
+        _isFormOpen = false;
+    }
+
+    private async Task Press(Func<Task<ImportStartOutcome?>> start)
+    {
+        _offersToForget = false;
+        var outcome = await start();
+        if (outcome == ImportStartOutcome.Started) _isFormOpen = _isFormOpen && Import.HasTypedAnything;
+        else if (_isFormOpen || outcome is ImportStartOutcome.InvalidCredentials or ImportStartOutcome.CredentialUnlockFailed) ShowForm("password");
+    }
+
+    private Task Forget(Func<Task> forget)
+    {
+        _offersToForget = false;
+        return forget();
+    }
+
+    public void Dispose()
+    {
+        _following?.Dispose();
+    }
+}

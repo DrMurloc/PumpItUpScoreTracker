@@ -1,0 +1,56 @@
+@namespace ScoreTracker.Web.Components
+
+<Dialog Title="@L["Before we remember your password"]" Open="_isOpen" OpenChanged="Close">
+    <Lead><Icon Name="IconName.Key" Size="LibrarySize.Large" Tone="Tone.Caution" /></Lead>
+    <ChildContent>
+        <div class="sh-consent">
+            <p>@L["Turning this on is like writing your password on a sticky note you keep in your own pocket — except the note is in a code nobody can read by looking at it, not even us."]</p>
+            <p>@L["Reading it takes three things at once, held in three different places:"]</p>
+            <ul>
+                <li><PanelIcon Drawing="@Icons.Material.Filled.PhoneAndroid" /><span><b>@L["You hold the coded note"]</b> — @L["on this device only. Useless on its own."]</span></li>
+                <li><PanelIcon Drawing="@Icons.Material.Filled.Storage" /><span><b>@L["We hold a sealed key"]</b> — @L["in our database, locked so it can't be opened alone."]</span></li>
+                <li><Icon Name="IconName.Private" /><span><b>@L["We hold the master key"]</b> — @L["locked in a vault inside Microsoft Azure."]</span></li>
+            </ul>
+            <p>@L["All three come together only for the split second you press Import — we decode it, log in for you, and immediately forget it. Your real password is never written down anywhere."]</p>
+            <Notice Tone="Tone.Caution">@L["Because a coded copy of your password lives on this device, please make sure your Pump It Up password is one you use only here — not the one that also opens your email or your bank."]</Notice>
+            <Fold Title="@L["For the technically curious — how it actually works"]">
+                <p>@L["Your username and password are sealed together with AES-256-GCM under a random data key. That data key is wrapped by a master key that never leaves Azure Key Vault."]</p>
+                <p>@L["The ciphertext lives in your browser; the wrapped key lives in our database; the master key lives in Key Vault. Decryption needs all three — a dump of any one, or any two, yields nothing. No password is ever written to our database or logs."]</p>
+                <p>@L["This is not zero-knowledge: because the login runs on our server, we can technically decrypt your credential at the moment you import. We don't log or keep it — but you are trusting us with the same access we already have on every manual import."]</p>
+            </Fold>
+        </div>
+    </ChildContent>
+    <Foot>
+        <Button ClosesDialog="true">@L["Cancel"]</Button>
+        <Button Kind="Kind.Primary" OnClick="Accept">@L["I understand — remember it"]</Button>
+    </Foot>
+</Dialog>
+
+@code {
+    private bool _isOpen;
+    private TaskCompletionSource<bool>? _answer;
+
+    public Task<bool> AskAsync()
+    {
+        _answer = new TaskCompletionSource<bool>();
+        _isOpen = true;
+        StateHasChanged();
+        return _answer.Task;
+    }
+
+    private void Accept()
+    {
+        Answer(true);
+    }
+
+    private void Close(bool isOpen)
+    {
+        if (!isOpen) Answer(false);
+    }
+
+    private void Answer(bool isYes)
+    {
+        _isOpen = false;
+        _answer?.TrySetResult(isYes);
+    }
+}

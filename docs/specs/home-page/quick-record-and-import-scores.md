@@ -234,12 +234,13 @@ remembering or forgetting a password MUST take effect at once, whatever is press
 
 ### Requirement: QUICKREC-014 Remembering a password from the settings
 Ticking "Remember my password on this device" in the Import Scores settings MUST first show the explanation the Import
-Scores page shows, "Before we remember your password", whenever the account has not accepted it on the page or in any
-widget's settings (see IMPORT-015); Cancel there MUST leave the box unticked and remember nothing. Once accepted, while
-the device holds no remembered password, the settings MUST show a username field, a password field and Store, which
-MUST stay off until both are typed. Store MUST first sign in to the official site of the mix the widget works on, or
-Phoenix 2's when that mix has none, with the login typed, and MUST be off while it does. Only when the site takes the
-login MUST Store keep it on that device, in a form only PIU Scores can unlock, for that account alone, and say
+Scores page shows, "Before we remember your password", whenever the account has not accepted it on the page, in any
+widget's settings or in the menu's import (see IMPORT-015); Cancel there MUST leave the box unticked and remember
+nothing. Once accepted, while the device holds no remembered password, the settings MUST show a username field, a
+password field and Store, which MUST stay off until both are typed. Store MUST first sign in to the official site of the
+mix the widget works on, which under "All mixes" is the home page's, or Phoenix 2's when that mix has none, with the
+login typed, and MUST be off while it does. Only when the site takes the login, whether or not its account has a game
+profile yet, MUST Store keep it on that device, in a form only PIU Scores can unlock, for that account alone, and say
 "Password saved on this device". When the site does not take it the settings MUST say "Invalid username or password.",
 and when it cannot be asked, or the login cannot be kept, "Could not save your password"; either way it MUST keep
 nothing and leave what was typed in the fields (see IMPORT-009). While the device holds a remembered password the

@@ -1,10 +1,12 @@
 ﻿using System;
+using System.Net.Http;
 using System.Security.Authentication;
 using System.Threading;
 using System.Threading.Tasks;
 using MassTransit;
 using MediatR;
 using Moq;
+using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Contracts;
 using ScoreTracker.Identity.Contracts.Queries;
@@ -149,6 +151,86 @@ public sealed class StartOfficialImportHandlerTests
         Assert.Equal(ImportStartOutcome.InvalidCredentials, result.Outcome);
         bus.Verify(b => b.Publish(It.IsAny<RunOfficialImportCommand>(), It.IsAny<CancellationToken>()), Times.Never);
         guard.Verify(g => g.End(userId), Times.Once);
+    }
+
+    private static StartOfficialImportCommand ThatChecksTheLogin => new(new TypedCredentialSource("player1", "wrong"),
+        MixEnum.Phoenix2, "card1", "TAG", false, ChecksLogin: true);
+
+    [Fact]
+    [Trait("Verifies", "MENUIMP-009")]
+    [Trait("Verifies", "MENUIMP-010")]
+    public async Task ALoginThatOnlyTheAccountPageTurnsAwayStartsNothingWhenItIsChecked()
+    {
+        var (handler, site, _, bus, guard, userId) = Build();
+        site.Setup(s => s.SignIn(MixEnum.Phoenix2, "player1", "wrong", It.IsAny<CancellationToken>()))
+            .ReturnsAsync("sid123");
+        site.Setup(s => s.GetGameCards(MixEnum.Phoenix2, "sid123", It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidCredentialException("no"));
+
+        var result = await handler.Handle(ThatChecksTheLogin, CancellationToken.None);
+
+        Assert.Equal(ImportStartOutcome.InvalidCredentials, result.Outcome);
+        bus.Verify(b => b.Publish(It.IsAny<RunOfficialImportCommand>(), It.IsAny<CancellationToken>()), Times.Never);
+        guard.Verify(g => g.End(userId), Times.Once);
+    }
+
+    public static TheoryData<Exception?> WhatTheAccountPageSaysToALoginThatWasTaken()
+    {
+        return new TheoryData<Exception?>
+        {
+            null,
+            new NoGameAccountAssociatedException(),
+            new InvalidCredentialException("no title list", new NoGameAccountAssociatedException())
+        };
+    }
+
+    [Theory]
+    [MemberData(nameof(WhatTheAccountPageSaysToALoginThatWasTaken))]
+    [Trait("Verifies", "MENUIMP-009")]
+    public async Task ALoginThatWasTakenStartsWhenItIsCheckedWithOrWithoutAGameProfile(Exception? noProfile)
+    {
+        var (handler, site, _, bus, _, _) = Build();
+        site.Setup(s => s.SignIn(MixEnum.Phoenix2, "player1", "wrong", It.IsAny<CancellationToken>()))
+            .ReturnsAsync("sid123");
+        if (noProfile != null)
+            site.Setup(s => s.GetGameCards(MixEnum.Phoenix2, "sid123", It.IsAny<CancellationToken>()))
+                .ThrowsAsync(noProfile);
+
+        var result = await handler.Handle(ThatChecksTheLogin, CancellationToken.None);
+
+        Assert.Equal(ImportStartOutcome.Started, result.Outcome);
+        bus.Verify(b => b.Publish(It.Is<RunOfficialImportCommand>(m => m.Sid.Reveal() == "sid123"),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "MENUIMP-010")]
+    public async Task ASiteThatCannotBeAskedIsNoWrongPasswordWhenTheLoginIsChecked()
+    {
+        var (handler, site, _, bus, guard, userId) = Build();
+        site.Setup(s => s.SignIn(It.IsAny<MixEnum>(), It.IsAny<string>(), It.IsAny<string>(),
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidCredentialException("no session", new HttpRequestException("503")));
+
+        await Assert.ThrowsAsync<InvalidCredentialException>(() =>
+            handler.Handle(ThatChecksTheLogin, CancellationToken.None));
+
+        bus.Verify(b => b.Publish(It.IsAny<RunOfficialImportCommand>(), It.IsAny<CancellationToken>()), Times.Never);
+        guard.Verify(g => g.End(userId), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "IMPORT-008")]
+    public async Task AnImportThatDoesNotCheckTheLoginAsksTheSiteForNothingMore()
+    {
+        var (handler, site, _, _, _, _) = Build();
+        site.Setup(s => s.SignIn(MixEnum.Phoenix2, "player1", "wrong", It.IsAny<CancellationToken>()))
+            .ReturnsAsync("sid123");
+
+        await handler.Handle(ThatChecksTheLogin with { ChecksLogin = false }, CancellationToken.None);
+
+        site.Verify(s => s.GetGameCards(It.IsAny<MixEnum>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 
     [Fact]

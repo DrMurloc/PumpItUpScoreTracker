@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Razor.Hosting;
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web;
 using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.Navigation;
@@ -77,6 +78,16 @@ public sealed class DestinationPagesTests
             .Where(a => !AnsweredByNoPage.Contains(a) && !Pages.Any(p => Opens(a, p.Address)));
 
         Assert.Empty(lost);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-017")]
+    public void WhatAVisitorIsAskedToSignInForIsAPage()
+    {
+        var visitor = new DestinationViewer(false, false, _ => true);
+        var asked = Enum.GetValues<MixEnum>().SelectMany(mix => Destinations.Offered(mix, visitor)).Where(d => d.NeedsAccount);
+
+        Assert.DoesNotContain(asked, d => AnsweredByNoPage.Contains(d.Address));
     }
 
     [Fact]

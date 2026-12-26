@@ -3,7 +3,7 @@
 @attribute [Says("A Segmented with its three answers fixed: Comfortable, Compact, Table. Always in this order, always these icons, and their names show under a mouse. Takes the seven words too.")]
 @inject IStringLocalizer L
 
-<Segmented @key="RememberAs" @attributes="More.With((nameof(Note), Note), (nameof(Why), Why))" Label="@(Label.Length == 0 ? L["Density"] : Label)" Help="Help" Error="@Error" Optional="Optional" Disabled="Disabled"
+<Segmented @key="RememberAs" @attributes="More.With((nameof(Note), Note))" Label="@(Label.Length == 0 ? L["Density"] : Label)" Help="Help" Error="@Error" Optional="Optional" Disabled="Disabled" Why="@Why"
            Items="Looks" Value="Value" ValueChanged="ValueChanged" data-remember="@($"Density__{RememberAs}")" />
 
 @code {

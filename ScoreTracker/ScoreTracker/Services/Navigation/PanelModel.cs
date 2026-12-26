@@ -5,6 +5,7 @@ namespace ScoreTracker.Web.Services.Navigation;
 public sealed record PanelModel(
     ShellViewModel Shell,
     string PlayerName,
+    string ImporterId,
     string ImportAddress,
     ILookup<DestinationGroup, PanelEntry> Menu,
     IReadOnlyList<SearchPage> Start,

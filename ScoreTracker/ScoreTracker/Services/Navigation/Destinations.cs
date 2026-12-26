@@ -644,7 +644,7 @@ public static class Destinations
             Icons.Material.Filled.Logout,
             (l, _) => new(l["Logout"], l["Sign out on this device"],
                 l["Search words: logout"]))
-            { NeedsAccount = true },
+            { SignedInOnly = true },
         new("login", "/Login", DestinationGroup.Account,
             Icons.Material.Filled.Login,
             (l, _) => new(l["Login"], l["Sign in or make an account"],
@@ -658,6 +658,7 @@ public static class Destinations
                               (d.Toggle is not { } shows || viewer.Sees(shows)) &&
                               (d.GoneWith is not { } hides || !viewer.Sees(hides)) &&
                               (!d.VisitorsOnly || !viewer.IsSignedIn) &&
+                              (!d.SignedInOnly || viewer.IsSignedIn) &&
                               (!d.NeedsRecap || viewer.HasRecap));
     }
 

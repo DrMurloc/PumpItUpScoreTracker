@@ -13,8 +13,8 @@ and Phoenix 2, which each have an official PIU site, the page is a form: the pla
 password, picks a game card, and PIU Scores signs in to the official site for them and imports their new and improved
 scores in the background, showing its progress live while the avatar in the app bar pulses on every page. On Rise and
 Rise Arcade, which keep their scores inside the game, the page offers the PIU Scores Watcher download beside the
-spreadsheet upload; on the older mixes it points to Upload XX Scores. A player may let a device remember their
-PIUGAME password for later imports, and a script holding a player's personal token can start the same import with
+spreadsheet upload; on the older mixes it points to Upload XX Scores. A player may let a device remember their PIUGAME
+password for later imports, and a script holding a player's personal token can start the same import with
 `POST api/phoenixScores/import`. This spec says which ways each mix's scores arrive, what the page offers and shows,
 when an import may start, what may be saved while one runs, and what PIU Scores does with a PIUGAME password. The
 official PIU site and the PIU Scores Watcher are outside PIU Scores; their behavior is not described here. What an
@@ -22,7 +22,8 @@ import reads from the official site and which board tag it links (see IMPMAP-001
 (see CHECK-001), Recent imports and imports a restart cuts short (see IMPHIST-003), the spreadsheet upload (see
 SHEET-001), Upload XX Scores (see XXUP-001), the Record Score form (see RECORD-001), what becomes a record (see
 BEST-003), how an import is announced (see BATCH-007), the session it opens (see UNDO-001), the Import Scores widget's
-own steps (see QUICKREC-006) and Mix Changes (see MIXDIFF-001) have their own specs.
+own steps (see QUICKREC-006), the menu's import (see MENUIMP-001) and Mix Changes (see MIXDIFF-001) have their own
+specs.
 
 ## Requirements
 
@@ -42,7 +43,7 @@ rule (see CATALOG-002).
 
 | Way in | Phoenix, Phoenix 2 | Rise, Rise Arcade | XX and the older mixes |
 |---|---|---|---|
-| An official import: Import on the page, the Import Scores widget (see QUICKREC-006), or `POST api/phoenixScores/import` (Phoenix only, see IMPORT-019) | yes, on the page | no | no |
+| An official import: Import on the page, the Import Scores widget (see QUICKREC-006), the menu's import (see MENUIMP-002), or `POST api/phoenixScores/import` (Phoenix only, see IMPORT-019) | yes, on the page | no | no |
 | Import and check, and the deep scan, from the page's Score check (see CHECK-003) | yes, on the page | no | no |
 | The console script and its CSV, in "Manual import — console script + CSV" (see SHEET-001) | yes, on the page | no | no |
 | A spreadsheet of scores (see SHEET-001) | yes, on the page, in the same panel | yes, on the page | no |
@@ -169,6 +170,7 @@ their fields.
 | the Import Scores page | Import, Change Card, Remember my password on this device, Import and check, Deep scan (see CHECK-004) |
 | the Import Scores widget (see QUICKREC-010) | Import |
 | the Import Scores widget's settings (see QUICKREC-014) | Store |
+| the menu's import (see MENUIMP-010) | Import Scores |
 
 #### Scenario: a mistyped password
 - **GIVEN** PlayerEight types a password their PIUGAME account does not take
@@ -177,11 +179,11 @@ their fields.
 - **AND** nothing is imported
 
 ### Requirement: IMPORT-010 When an official import may start
-An official import MUST start only as the table says, whichever way it is started: Import on the page, the Import Scores
-widget (see QUICKREC-010), Import and check or the deep scan, or `POST api/phoenixScores/import`. A refused start MUST
-import nothing. A refused Import on the page MUST say what the table gives and MUST leave the page showing what it
-showed before the press - the last run's scores, or the line saying why it failed - with Import usable again; the Score
-check says its own (see CHECK-004).
+An official import MUST start only as the table says, whichever way it is started: Import on the page, the Import
+Scores widget (see QUICKREC-010), the menu's import (see MENUIMP-010), Import and check or the deep scan, or
+`POST api/phoenixScores/import`. A refused start MUST import nothing. A refused Import on the page MUST say what the
+table gives and MUST leave the page showing what it showed before the press - the last run's scores, or the line saying
+why it failed - with Import usable again; the Score check says its own (see CHECK-004).
 
 | When | A start | Import on the page says |
 |---|---|---|
@@ -202,11 +204,12 @@ check says its own (see CHECK-004).
 - **THEN** the page says "An import is already running"
 
 ### Requirement: IMPORT-011 The page follows the import live
-While an import the player started is running, the page MUST show its progress as the table says, and MUST stop
-showing the import as running when it reports "Charts finished saving" or an error. The status lines and error lines
-the import reports MUST be in English in every language, and on this page each starts with the mix's name in brackets on a
-mix other than Phoenix; the Import Scores widget shows them without it (see QUICKREC-011, QUICKREC-012). Whether a finished or failed import shows in Recent imports, and what a failure means for the scores it
-saved, are the import history spec's (see IMPHIST-002).
+While an import the player started is running, the page MUST show its progress as the table says, and MUST stop showing
+the import as running when it reports "Charts finished saving" or an error. The status lines and error lines the import
+reports MUST be in English in every language, and on this page each starts with the mix's name in brackets on a mix
+other than Phoenix; the Import Scores widget and the menu's import show them without it (see QUICKREC-011,
+QUICKREC-012, MENUIMP-011). Whether a finished or failed import shows in Recent imports, and what a failure means for
+the scores it saved, are the import history spec's (see IMPHIST-002).
 
 | Part | What it shows |
 |---|---|
@@ -224,8 +227,8 @@ saved, are the import history spec's (see IMPHIST-002).
 ### Requirement: IMPORT-012 The avatar pulses while an import runs
 On every page whose live connection is up, a signed-in player's avatar in the app bar MUST show a pulsing dot titled
 "Importing scores…" from the first progress their official import reports after the page connects, on any mix and
-however it was started, until the import reports "Charts finished saving" or an error; a page whose live connection is
-not up MUST show no dot (see PAGE-002).
+however it was started, until the import reports "Charts finished saving" or an error, and the menu's import MUST show
+it running for as long (see MENUIMP-011); a page whose live connection is not up MUST show no dot (see PAGE-002).
 
 #### Scenario: an import from the widget
 - **GIVEN** PlayerEleven started an import from the home page and opened `/Charts`
@@ -267,16 +270,17 @@ remembers while the player has asked it to (see IMPORT-015).
 
 ### Requirement: IMPORT-015 Remember my password on this device
 Remember my password on this device MUST, the first time an account uses it, show "Before we remember your password"
-with its explanation and "I understand — remember it" and Cancel; Cancel MUST remember nothing, and once accepted the
+with its explanation and "I understand — remember it" and Cancel; Cancel MUST remember nothing, and once accepted,
+here, in the Import Scores widget's settings (see QUICKREC-014) or in the menu's import (see MENUIMP-008), the
 explanation MUST NOT be shown to that account again. It MUST then sign in to the official site with the login typed
 (see IMPORT-009), list the account's cards and, when no card is chosen, choose and keep the active card (see
-IMPORT-006) - the active card, else the first - and only then keep the login on that device in a form only PIU Scores can unlock, for that account
-alone, and say "Saved on this device". From then on that device's page MUST show "Saved on this device" in place of
-the username and password fields. When it cannot be remembered for any other reason the page MUST say "Could not save
-your password". Among the explanation's own sentences: "All three come together only for the split second you press
-Import — we decode it, log in for you, and immediately forget it. Your real password is never written down
-anywhere." and "Because a coded copy of your password lives on this device, please make sure your Pump It Up password
-is one you use only here — not the one that also opens your email or your bank."
+IMPORT-006) - the active card, else the first - and only then keep the login on that device in a form only PIU Scores
+can unlock, for that account alone, and say "Saved on this device". From then on that device's page MUST show "Saved on
+this device" in place of the username and password fields. When it cannot be remembered for any other reason the page
+MUST say "Could not save your password". Among the explanation's own sentences: "All three come together only for the
+split second you press Import — we decode it, log in for you, and immediately forget it. Your real password is never
+written down anywhere." and "Because a coded copy of your password lives on this device, please make sure your Pump It
+Up password is one you use only here — not the one that also opens your email or your bank."
 
 #### Scenario: remembering on a first visit
 - **GIVEN** PlayerFourteen has never remembered a password, and has typed their PIUGAME login
@@ -303,8 +307,8 @@ but cannot be unlocked (see IMPORT-016).
 
 | Control | Forgets |
 |---|---|
-| Forget here, beside "Saved on this device" | the copy on this device |
-| Forget everywhere, in the Import Scores widget's settings (see QUICKREC-014) | every copy the player's devices hold |
+| Forget here, beside "Saved on this device" on the page and in the Import Scores widget's settings (see QUICKREC-014), or under the game tag in the menu's import (see MENUIMP-005) | the copy on this device |
+| Forget everywhere, in the Import Scores widget's settings and in the menu's import | every copy the player's devices hold |
 | "Also forget my saved PIUGAME password", when an official import is undone (see UNDO-009) | every copy the player's devices hold |
 | Cycle all credential keys, on the admin home (see NAV-020) | every copy every player's devices hold |
 

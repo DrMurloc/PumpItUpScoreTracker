@@ -196,6 +196,35 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Titles");
     }
 
+    [Theory]
+    [InlineData(1280, "[data-panel=menu]", "[data-panel=bar]", "[data-panel=panel]")]
+    [InlineData(390, "[data-panel=open]", "[data-panel=sheet]", "[data-panel=sheet]")]
+    [Trait("Verifies", "NAV-025")]
+    public async Task AnAnnouncementThatOpensByItselfClosesThePanel(int width, string menu, string box, string panel)
+    {
+        var owner = await fixture.Seed.SeedOwnerAsync();
+        await fixture.Seed.ForgetSeenAnnouncementsAsync(owner);
+        await SignInAsync(owner);
+        await _page.SetViewportSizeAsync(width, 800);
+        var connects = new TaskCompletionSource();
+        await _page.RouteAsync("**/_blazor/negotiate**", async route =>
+        {
+            await connects.Task;
+            await route.ContinueAsync();
+        });
+        await _page.GotoAsync("/About");
+        await _page.Locator(menu).ClickAsync();
+        await _page.Keyboard.TypeAsync("gar");
+        await Expect(_page.Locator($"{box} [data-panel=box] input")).ToHaveValueAsync("gar");
+
+        connects.SetResult();
+
+        await Expect(_page.GetByText("Community tools can now use your scores")).ToBeVisibleAsync(OnceConnected);
+        await Expect(_page.Locator(panel)).ToBeHiddenAsync();
+        await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Got it" }).ClickAsync();
+        await Expect(_page.GetByText("Community tools can now use your scores")).ToBeHiddenAsync();
+    }
+
     [Fact]
     [Trait("Verifies", "SIGNIN-008")]
     public async Task YourOwnPageIsFoundAfterSigningIn()

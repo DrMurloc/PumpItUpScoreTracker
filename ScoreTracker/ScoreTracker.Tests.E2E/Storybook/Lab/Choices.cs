@@ -28,6 +28,7 @@ public sealed class Choices : ComponentBase, IDisposable
     private Timer? _timer;
     private int _ticks;
     private bool _isWrong;
+    private int _comments;
 
     [Inject]
     private NavigationManager Site { get; set; } = null!;
@@ -79,6 +80,7 @@ public sealed class Choices : ComponentBase, IDisposable
         builder.AddContent(24, One("held", Mix("held", ScoreTracker.Components.Mixes.All, _ => { })));
         builder.AddContent(25, One("cells", Mix("cells", [MixEnum.Phoenix2, MixEnum.Phoenix], mix => _holds["cells"] = mix)));
         builder.AddMarkupContent(26, "<button id=\"after\">After</button>");
+        builder.AddContent(34, Draw.Part<Button>(("OnClick", EventCallback.Factory.Create(this, () => _comments = _comments * 1000 + 234)), ("id", "count"), ("ChildContent", Draw.Words("Count the comments"))));
         builder.AddContent(28, One("noted", Segments("noted", picked => _holds["noted"] = picked, ("Note", Equals(_holds["noted"], "Weekly") ? "It starts again on Monday." : null))));
         builder.AddContent(29, One("reasoned", Segments("reasoned", picked => _holds["reasoned"] = picked, ("Items", WithoutMonthlyOnceWeekly))));
         builder.AddContent(30, One("folder", InARow("folder", Draw.Part<FolderPicker>(("Mix", MixEnum.Phoenix2), ("Value", _holds["folder"]), ("ValueChanged", EventCallback.Factory.Create<Folder>(this, folder => SaveAsync("folder", folder)))))));
@@ -125,7 +127,7 @@ public sealed class Choices : ComponentBase, IDisposable
     private RenderFragment Tick(string name, Action<bool> hear, params (string, object?)[] more) =>
         Draw.Part<Checkbox>([("Label", name), ("Value", _holds[name]), ("ValueChanged", Hears(hear)), .. more]);
 
-    private RenderFragment Parts(string name, Action<string> hear) => Draw.Part<Tabs>(("Label", name), ("Items", new TabItem[] { new("Scores", "scores"), new("Comments", "comments") { Count = 3 }, new("Stats", "stats") }),
+    private RenderFragment Parts(string name, Action<string> hear) => Draw.Part<Tabs>(("Label", name), ("Items", new TabItem[] { new("Scores", "scores"), new("Comments", "comments") { Counting = _comments == 0, Count = _comments }, new("Stats", "stats") }),
         ("Value", _holds[name]), ("ValueChanged", Hears(hear)), ("ChildContent", (RenderFragment<string>)(part => Draw.Html($"<p>The {part}</p><input id=\"{name}-{part}\" aria-label=\"{part}\" />"))));
 
     private EventCallback<T> Hears<T>(Action<T> hear) => EventCallback.Factory.Create(this, hear);

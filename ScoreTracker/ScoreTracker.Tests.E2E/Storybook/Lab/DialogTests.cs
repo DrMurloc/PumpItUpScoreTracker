@@ -29,6 +29,30 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [Trait("Verifies", "LIB-006")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task OpenedAgainInTheMomentItHasFadedOutItStaysOpen(Engine engine)
+    {
+        await OpenAsync("Plain", engine);
+
+        var stays = await Page.EvaluateAsync<bool>("""
+            async () => {
+                const dialog = document.querySelector('#words'), wait = () => new Promise(done => setTimeout(done, 400));
+                dialog.showModal();
+                await wait();
+                dialog.close();
+                await Promise.allSettled(dialog.getAnimations().map(fade => fade.finished));
+                dialog.showModal();
+                await wait();
+                return dialog.open;
+            }
+            """);
+
+        Assert.True(stays);
+    }
+
+    [Theory]
     [Trait("Verifies", "LIB-007")]
     [InlineData("Plain", Engine.Chrome)]
     [InlineData("Live", Engine.Chrome)]

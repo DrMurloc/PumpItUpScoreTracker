@@ -56,13 +56,13 @@
   document.addEventListener('click', e => remember(e.target.closest?.(`button:not(${OPENS})`)), true);
   document.addEventListener('folderpicked', e => remember(e.target.querySelector(`.lv[data-folder="${CSS.escape(e.detail.folder)}"]`)), true);
   const theOneAgain = control => {
-    const { by, name } = again.get(control) ?? {}, buttons = all('button, a', control); if (by?.isConnected) return by;
-    return by && all(by.localName, control).find(each => nameOf(each) === name) || buttons.find(each => each.matches(OPENS)) || (buttons.length === 1 ? buttons[0] : null);
+    const { by, name } = again.get(control) ?? {}; if (by?.isConnected) return by;
+    return by && all(by.localName, control).find(each => nameOf(each) === name) || control.querySelector(OPENS);
   };
   document.addEventListener('click', e => {
     const control = e.target.closest?.('[data-resend]')?.closest('.piu-setting').querySelector(':scope > .control'), by = control && theOneAgain(control); if (!by) return;
     const shut = by.closest('[popover]:not(:popover-open)'); (by.hidden ? by.parentElement.querySelector(':scope > button') : shut ? PIU.openerOf(shut) : by)?.focus({ preventScroll: true });
-    if (by.matches(`${TICK}, button, a`)) { by.click(); return; }
+    if (by.matches(`${TICK}, button`)) { by.click(); return; }
     by.value = again.get(control).value; for (const type of ['input', 'change']) by.dispatchEvent(new Event(type, { bubbles: true }));
   });
 })();

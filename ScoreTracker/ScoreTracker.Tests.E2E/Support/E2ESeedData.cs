@@ -270,6 +270,13 @@ public sealed class E2ESeedData
 
     private const string SeenAnnouncements = """{"CommunityToolsAnnouncementSeen":"true"}""";
 
+    public async Task ForgetSeenAnnouncementsAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE [scores].[UserSettings] SET [UiSettings] = {"{}"} WHERE [UserId] = {userId}", cancellationToken);
+    }
+
     public async Task SeedCultureAsync(Guid userId, string culture, CancellationToken cancellationToken = default)
     {
         var settings = $$"""{"CommunityToolsAnnouncementSeen":"true","Culture":"{{culture}}"}""";

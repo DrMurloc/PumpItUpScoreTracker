@@ -45,6 +45,73 @@ public sealed class StylesheetStructureTests
     }
 
     /// <summary>
+    ///     A browser keeps one list, for all rules together, of what to restyle when the answer to a
+    ///     <c>:has(</c> further left may have changed. One rule that ends in anything at all
+    ///     (<c>&gt;*</c>, <c>&gt;:not(.x)</c>) puts every element on that list, so whatever appears on a
+    ///     page restyles the whole page, and a slow phone shows it at every key. Such a rule names what
+    ///     it ends in.
+    /// </summary>
+    [Fact]
+    public void ARuleThatAsksHasNamesWhatItEndsIn()
+    {
+        var failures = Stylesheets().SelectMany(file => Selectors(SourceTree.ReadAllText(file)).Where(RestylesAnything)
+            .Select(selector => $"{file}: {selector}")).ToArray();
+
+        Assert.True(failures.Length == 0, string.Join(Environment.NewLine, failures));
+    }
+
+    [Theory]
+    [InlineData(".a:has(.b)>*", true)]
+    [InlineData(".a:has(>.b)>:not(.c)", true)]
+    [InlineData(".a:has(.b) :is(.c,:first-child)", true)]
+    [InlineData(":is(.a:has(.b),.c)>:hover::before", true)]
+    [InlineData(".a:has(.b)>.c:not(.d)", false)]
+    [InlineData(".a:has(.b) :where(.c,input)::before", false)]
+    [InlineData(".a:has(>*)", false)]
+    [InlineData(".a>:not(.b)", false)]
+    public void AnythingIsWhatHasNoName(string selector, bool restylesAnything)
+    {
+        Assert.Equal(restylesAnything, RestylesAnything(selector));
+    }
+
+    private static bool RestylesAnything(string selector)
+    {
+        var parts = Split(selector, ' ', '>', '+', '~');
+        return string.Concat(parts.SkipLast(1)).Contains(":has(", StringComparison.Ordinal) && !Names(parts[^1]);
+    }
+
+    private static bool Names(string part)
+    {
+        var pseudos = Split(part, ':');
+        return part[0] != ':' && pseudos[0] != "*" || pseudos.Any(pseudo =>
+            pseudo.Split('(', 2) is ["is" or "where", var any] && Split(any[..^1], ',').All(Names));
+    }
+
+    private static IEnumerable<string> Selectors(string css)
+    {
+        return Uncommented(css).Split('{', '}', ';').Select(text => text.Trim())
+            .Where(text => text.Contains(":has(", StringComparison.Ordinal) && text[0] != '@')
+            .SelectMany(text => Split(text, ','));
+    }
+
+    private static string Uncommented(string css)
+    {
+        return string.Concat(css.Split("/*").Select((text, at) => at == 0 ? text : text[(text.IndexOf("*/", StringComparison.Ordinal) + 2)..]));
+    }
+
+    private static string[] Split(string text, params char[] at)
+    {
+        var depth = 0;
+        var marked = text.Select(c =>
+        {
+            if (c is '(' or '[') depth++;
+            if (c is ')' or ']') depth--;
+            return depth == 0 && (at.Contains(c) || at.Contains(' ') && char.IsWhiteSpace(c)) ? '\0' : c;
+        });
+        return string.Concat(marked).Split('\0', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
+
+    /// <summary>
     ///     Brace depth outside comments and strings. A naive character count is not enough:
     ///     braces and comment markers legitimately appear inside quoted values (content:, url(),
     ///     font names), and counting those produces a false alarm that trains people to ignore
