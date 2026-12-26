@@ -777,6 +777,10 @@
     document.addEventListener('pointerdown', event => {
         if (!event.target.closest('[data-panel=panel], [data-panel=box], [data-panel=menu], [data-panel=sheet], [data-panel=slots]')) inView().close();
     }, true);
+    document.addEventListener('focusin', event => {
+        const dialog = event.target.closest('dialog, [role=dialog], .mud-dialog-container');
+        if (dialog && !dialog.closest('[data-panel=panel], [data-panel=sheet]')) inView().close();
+    });
     bar.addEventListener('beforetoggle', event => {
         if (event.target.matches('.piu-float') && event.newState === 'open') inView().close();
     }, true);

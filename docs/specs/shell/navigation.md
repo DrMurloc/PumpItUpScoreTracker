@@ -319,7 +319,8 @@ Menu and the search box MUST open the same panel, as the table says, always with
 mix pill (see CURMIX-002) and the avatar (see NAV-009) MUST each open a menu of their own when pressed and close it
 when pressed again. Opening one of the three MUST close the others, and pointing at one MUST NOT open it. What is open
 MUST close on a press outside it, on following one of its links, and on Escape; with something typed in the search box,
-Escape MUST empty the box first and close the panel only when pressed again.
+Escape MUST empty the box first and close the panel only when pressed again. A dialog of the page that opens MUST close
+the panel too.
 
 | Press | The panel |
 |---|---|
@@ -332,6 +333,11 @@ Escape MUST empty the box first and close the panel only when pressed again.
 - **GIVEN** a visitor on a desktop has opened the mix pill
 - **WHEN** they press Menu
 - **THEN** the panel is open, with the cursor in its search box, and the list of mixes is closed
+
+#### Scenario: an announcement comes while somebody types
+- **GIVEN** PlayerOne has the panel open with "gar" typed, and the page has an announcement they haven't seen
+- **WHEN** the announcement opens
+- **THEN** the panel is closed, and the announcement has the cursor
 
 #### Scenario: a slash in a text box
 - **GIVEN** a visitor on a desktop is typing in a text box of `/Charts`

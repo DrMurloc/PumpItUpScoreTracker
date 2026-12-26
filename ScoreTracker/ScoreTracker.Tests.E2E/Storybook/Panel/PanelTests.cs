@@ -721,6 +721,32 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         ForgiveTheLibrary();
     }
 
+    [Theory]
+    [InlineData(Engine.Chrome, 1280)]
+    [InlineData(Engine.Chrome, 390)]
+    [InlineData(Engine.Safari, 1280)]
+    [InlineData(Engine.Safari, 390)]
+    [Trait("Verifies", "NAV-025")]
+    public async Task ADialogOfThePageThatOpensClosesThePanelAndHasTheCursor(Engine engine, int width)
+    {
+        await OpenAsync(engine: engine, width: width);
+        await Menu.ClickAsync();
+        await TypeAsync("gar");
+
+        await Page.EvaluateAsync("""
+            () => {
+                document.querySelector('main').insertAdjacentHTML('beforeend', '<dialog class="piu-dialog" id="news"><div class="head"><h2 class="piu-h2" tabindex="-1">News</h2></div></dialog>');
+                document.querySelector('#news').showModal();
+            }
+            """);
+
+        await ExpectClosedAsync();
+        await Expect(Page.Locator("#news .piu-h2")).ToBeFocusedAsync();
+        await Page.EvaluateAsync("history.back()");
+        await Expect(Page.Locator("#news")).ToBeHiddenAsync();
+        await ExpectAddressAsync(Here);
+    }
+
     [Fact]
     [Trait("Verifies", "SEARCH-025")]
     public async Task ThePointerMarksARowAndAPressAnywhereOnItTakesIt()
