@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -18,6 +19,11 @@ public sealed class ChartSearchIndexTests
     private static readonly ChartSearchIndex Index =
         ChartSearchIndex.Build(new[] { RockD22, GargoyleFullD22, GargoyleD22, GargoyleS19 });
 
+    private static IEnumerable<Chart> Found(string term)
+    {
+        return Index.SearchNames(term).Select(name => Index.ByName[name]);
+    }
+
     [Fact]
     [Trait("Verifies", "SEARCH-004")]
     public void ADisplayNameIsSongThenDifficulty()
@@ -31,37 +37,36 @@ public sealed class ChartSearchIndexTests
     [Trait("Verifies", "SEARCH-005")]
     public void AnExactSongNameLeadsThenTypeThenLevel()
     {
-        Assert.Equal(new[] { GargoyleS19, GargoyleD22, GargoyleFullD22 }, Index.Search("gargoyle"));
+        Assert.Equal(new[] { GargoyleS19, GargoyleD22, GargoyleFullD22 }, Found("gargoyle"));
     }
 
     [Fact]
     [Trait("Verifies", "SEARCH-004")]
     public void ATrailingShorthandNarrowsToThatDifficulty()
     {
-        Assert.Equal(new[] { GargoyleD22, GargoyleFullD22 }, Index.Search("gargoyle d22"));
-        Assert.Equal(new[] { GargoyleS19 }, Index.Search("Gargoyle S19"));
+        Assert.Equal(new[] { GargoyleD22, GargoyleFullD22 }, Found("gargoyle d22"));
+        Assert.Equal(new[] { GargoyleS19 }, Found("Gargoyle S19"));
     }
 
     [Fact]
     [Trait("Verifies", "SEARCH-004")]
     public void AShorthandAloneListsTheFolder()
     {
-        Assert.Equal(new[] { GargoyleD22, GargoyleFullD22, RockD22 }, Index.Search(" d22"));
+        Assert.Equal(new[] { GargoyleD22, GargoyleFullD22, RockD22 }, Found(" d22"));
     }
 
     [Fact]
     [Trait("Verifies", "SEARCH-005")]
     public void AnEmptyTermIsTheCatalogAlphabetical()
     {
-        Assert.Equal(new[] { GargoyleS19, GargoyleD22, GargoyleFullD22, RockD22 }, Index.Search(""));
-        Assert.Equal(Index.Search("").Select(ChartSearchIndex.NameOf), Index.SearchNames(""));
+        Assert.Equal(new[] { GargoyleS19, GargoyleD22, GargoyleFullD22, RockD22 }, Found(""));
     }
 
     [Fact]
     [Trait("Verifies", "SEARCH-004")]
     public void NothingMatchingIsEmptyNotAThrow()
     {
-        Assert.Empty(Index.Search("zzz"));
-        Assert.Empty(ChartSearchIndex.Empty.Search("gargoyle"));
+        Assert.Empty(Found("zzz"));
+        Assert.Empty(ChartSearchIndex.Empty.SearchNames("gargoyle"));
     }
 }

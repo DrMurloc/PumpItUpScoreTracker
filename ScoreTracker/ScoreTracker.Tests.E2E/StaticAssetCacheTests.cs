@@ -10,7 +10,7 @@ public sealed class StaticAssetCacheTests : IAsyncLifetime
 {
     private static readonly Regex HashedSiteCss = new(@"css/site\.[a-z0-9]+\.css", RegexOptions.Compiled);
     private static readonly Regex HashedChartsCss = new(@"css/charts\.[a-z0-9]+\.css", RegexOptions.Compiled);
-    private static readonly Regex HashedNavJs = new(@"js/nav\.[a-z0-9]+\.js", RegexOptions.Compiled);
+    private static readonly Regex HashedMenuJs = new(@"js/shell-panel\.[a-z0-9]+\.js", RegexOptions.Compiled);
     private static readonly Regex VersionedFrontDoorCss =
         new(@"css/front-door\.css\?v=[A-Za-z0-9_\-]+", RegexOptions.Compiled);
     private static readonly Regex HashedHelpersJs = new(@"js/helpers\.[a-z0-9]+\.js", RegexOptions.Compiled);
@@ -43,9 +43,9 @@ public sealed class StaticAssetCacheTests : IAsyncLifetime
 
         Assert.Matches(HashedSiteCss, html);
         Assert.Matches(HashedChartsCss, html);
-        Assert.Matches(HashedNavJs, html);
+        Assert.Matches(HashedMenuJs, html);
         Assert.DoesNotContain("\"/css/site.css\"", html);
-        Assert.DoesNotContain("nav.js?v=", html);
+        Assert.DoesNotContain("shell-panel.js?v=", html);
     }
 
     [Fact]

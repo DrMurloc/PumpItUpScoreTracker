@@ -8,7 +8,6 @@ namespace ScoreTracker.Web.Services;
 public sealed record ShellViewModel(
     bool IsLoggedIn,
     Guid? UserId,
-    string? DisplayName,
     string AvatarUrl,
     MixEnum CurrentMix,
     MixEnum ThemeMix,

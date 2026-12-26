@@ -146,7 +146,7 @@ public sealed class SiteSearchTests(StorybookFixture storybook) : IClassFixture<
         var answers = await AskAsync(mix, charts, typed);
 
         var missing = typed.Zip(answers).Where(asked => !asked.Second.HasAFolder)
-            .SelectMany(asked => today.Search(asked.First).Where(chart => IsNoMiddleOfAWord(asked.First, chart))
+            .SelectMany(asked => today.SearchNames(asked.First).Select(name => today.ByName[name]).Where(chart => IsNoMiddleOfAWord(asked.First, chart))
                 .Select(chart => chart.Song.Name.ToString()).Distinct()
                 .Where(song => !asked.Second.Songs.Contains(song)).Select(song => $"\"{asked.First}\" misses {song}"))
             .ToArray();

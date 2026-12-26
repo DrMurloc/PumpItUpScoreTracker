@@ -1792,9 +1792,6 @@
   <data name="Board only" xml:space="preserve">
     <value>Solo marcador</value>
   </data>
-  <data name="Board players" xml:space="preserve">
-    <value>Jugadores del marcador</value>
-  </data>
   <data name="Boards" xml:space="preserve">
     <value>Leaderboards</value>
   </data>
@@ -4077,9 +4074,6 @@
   </data>
   <data name="Find a chart and its pages" xml:space="preserve">
     <value>Encuentra un chart y sus páginas</value>
-  </data>
-  <data name="Find a chart or player" xml:space="preserve">
-    <value>Buscar un chart o jugador</value>
   </data>
   <data name="Find a community" xml:space="preserve">
     <value>Buscar comunidad</value>
@@ -12891,9 +12885,6 @@
   </data>
   <data name="Tier lists, backed by data" xml:space="preserve">
     <value>Tier lists respaldadas por datos</value>
-  </data>
-  <data name="Tiers" xml:space="preserve">
-    <value>Tiers</value>
   </data>
   <data name="Ties break by total raw score." xml:space="preserve">
     <value>Los empates se rompen por la puntuación bruta total.</value>

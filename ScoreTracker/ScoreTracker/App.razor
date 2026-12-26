@@ -1,7 +1,6 @@
 @using System.Globalization
 @using Microsoft.AspNetCore.Localization
 @using ScoreTracker.Components
-@using ScoreTracker.Domain.Models
 @using ScoreTracker.Storybook
 @using ScoreTracker.Storybook.Frame
 @using ScoreTracker.Web.Components
@@ -11,7 +10,6 @@
 @using ScoreTracker.Web.Services.Theming
 @inject ShellModelFactory ShellFactory
 @inject PanelModelFactory PanelFactory
-@inject FeatureGate Features
 @inject StaticHeadResolver HeadResolver
 @inject IWebHostEnvironment Env
 @inject StorybookAddress StoryAddress
@@ -34,15 +32,12 @@
     <link href="@Assets["css/charts.css"]" rel="stylesheet" />
     <style>@((MarkupString)MixThemes.CssVariablesFor(_shell.ThemeMix))</style>
     <title>@Title</title>
-    @if (_panel != null)
+    <style>@((MarkupString)Palettes.LibraryVariables)</style>
+    @foreach (var file in LibraryFiles.Styles)
     {
-        <style>@((MarkupString)Palettes.LibraryVariables)</style>
-        @foreach (var file in LibraryFiles.Styles)
-        {
-            <link href="@Assets[LibraryFiles.Folder + file]" rel="stylesheet" />
-        }
-        <link href="@Assets["css/shell-panel.css"]" rel="stylesheet" />
+        <link href="@Assets[LibraryFiles.Folder + file]" rel="stylesheet" />
     }
+    <link href="@Assets["css/shell-panel.css"]" rel="stylesheet" />
     @if (_head != null)
     {
         <meta name="description" content="@_head.Description" />
@@ -108,7 +103,7 @@
 <body data-enhance-nav="false" class="@MixThemes.CssClassFor(_shell.ThemeMix)">
 <MudProviders @rendermode="RenderModes.Interactive" ThemeMix="_shell.ThemeMix" />
 
-@Shell
+<PanelShell Model="_panel" />
 <ShellImportPulse @rendermode="RenderModes.Interactive" />
 <ShellMixSeed @rendermode="RenderModes.Interactive" CurrentMix="_shell.CurrentMix" />
 
@@ -175,11 +170,18 @@
     <a class="dismiss">🗙</a>
 </div>
 
-@(PanelScripts)<script src="_framework/blazor.web.js" autostart="false"></script>
+<script src="@Assets["js/site-search.js"]"></script>
+<script src="@Assets["js/shell-recents.js"]"></script>
+<script src="@Assets["js/shell-tally.js"]"></script>
+<script src="@Assets["js/shell-panel.js"]"></script>
+@foreach (var file in LibraryFiles.Scripts)
+{
+    <script src="@Assets[LibraryFiles.Folder + file]"></script>
+}
+<script src="_framework/blazor.web.js" autostart="false"></script>
 <script src="@Assets["js/reconnect.js"]"></script>
 <script src="@Assets["_content/MudBlazor/MudBlazor.min.js"]"></script>
 <script src="@Assets["js/page-dock.js"]"></script>
-@(MenuScript)
 <script src="@Assets["js/dashboard-grid.js"]"></script>
 <script src="@Assets["js/credential-storage.js"]"></script>
 <script src="@Assets["js/pumbility-calculator.js"]"></script>
@@ -199,36 +201,11 @@
     private static ImportMapDefinition? _modules;
 
     private ShellViewModel _shell = null!;
-    private PanelModel? _panel;
+    private PanelModel _panel = null!;
     private StaticHeadModel? _head;
     private Story? _story;
 
     private string Title => _head != null ? $"{_head.Title} | PIU Scores" : L["PIU Scores"].Value;
-
-    private RenderFragment Shell
-    {
-        get
-        {
-            if (_panel != null) return @<PanelShell Model="_panel" />;
-            return @<text><ShellBar Model="_shell" />
-<ShellMoreSheet Model="_shell" />
-<ShellSearchSheet Model="_shell" />
-<ShellBottomNav Model="_shell" /></text>;
-        }
-    }
-
-    private RenderFragment? PanelScripts => _panel == null
-        ? null
-        : @<text><script src="@Assets["js/site-search.js"]"></script><script src="@Assets["js/shell-recents.js"]"></script><script src="@Assets["js/shell-tally.js"]"></script><script src="@Assets["js/shell-panel.js"]"></script>@foreach (var file in LibraryFiles.Scripts) {<script src="@Assets[LibraryFiles.Folder + file]"></script>}</text>;
-
-    private RenderFragment? MenuScript
-    {
-        get
-        {
-            if (_panel != null) return null;
-            return @<script src="@Assets["js/nav.js"]"></script>;
-        }
-    }
 
     private ImportMapDefinition Modules => _modules ??= ImportMapDefinition.FromResourceCollection(new ResourceAssetCollection(
         Assets.Where(asset => !ComesWithItsPage.Any(start => asset.Url.StartsWith(start, StringComparison.Ordinal))).ToArray()));
@@ -412,7 +389,7 @@
     private async Task Resolve()
     {
         _shell = await ShellFactory.BuildAsync(HttpContext);
-        if (Features.IsOn(FeatureToggle.MenuPanel)) _panel = await PanelFactory.BuildAsync(_shell);
+        _panel = await PanelFactory.BuildAsync(_shell);
         _head = await HeadResolver.Resolve(HttpContext.Request.Path, _shell.CurrentMix,
             HttpContext.RequestAborted);
         if (HttpContext.User.Identity?.IsAuthenticated == true) return;

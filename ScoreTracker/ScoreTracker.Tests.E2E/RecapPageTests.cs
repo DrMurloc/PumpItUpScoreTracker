@@ -121,7 +121,7 @@ public sealed class RecapPageTests(E2EAppFixture fixture) : RecapBrowserTestBase
         Assert.Contains("name=\"robots\" content=\"noindex\"", page);
         foreach (var words in new[] { "PIU Scores presents", "Goodbye, Phoenix", "August 1", "Log In S20", ">415<" })
             Assert.Contains(words, page);
-        foreach (var ofTheApp in new[] { "shell-appbar", "bottom-nav", "blazor.web.js", "--mix-", "googleapis" })
+        foreach (var ofTheApp in new[] { "data-panel=\"bar\"", "data-panel=\"slots\"", "blazor.web.js", "--mix-", "googleapis" })
             Assert.DoesNotContain(ofTheApp, page);
         Assert.False(answer.Headers.Contains("Set-Cookie"), "a recap writes no cookie");
 

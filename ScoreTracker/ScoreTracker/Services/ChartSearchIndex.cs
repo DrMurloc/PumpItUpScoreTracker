@@ -36,8 +36,6 @@ public sealed class ChartSearchIndex
 
     public IEnumerable<string> SearchNames(string term) => Matches(term).Select(kv => kv.Key);
 
-    public IEnumerable<Chart> Search(string term) => Matches(term).Select(kv => kv.Value);
-
     private IEnumerable<KeyValuePair<string, Chart>> Matches(string term)
     {
         term ??= string.Empty;
