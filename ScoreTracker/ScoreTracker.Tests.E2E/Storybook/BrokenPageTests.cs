@@ -177,6 +177,20 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
     }
 
     [Fact]
+    public async Task WhatThePageTakesAwayWhileMudBlazorLoadsIsNotWrong()
+    {
+        var wrong = await pages.LookAtAsync(new Opening("Button", 1280, Engine.Chrome), page => page.EvaluateAsync("""
+            const late = document.createElement('p');
+            late.className = 'piu-lede';
+            late.textContent = 'On its way';
+            document.querySelector('.page-body').append(late);
+            new MutationObserver(() => { if (document.querySelector('head > link[data-beside]')) late.remove(); }).observe(document.head, { childList: true });
+            """));
+
+        Assert.Empty(wrong);
+    }
+
+    [Fact]
     public async Task APageWithNothingOnItIsWrong()
     {
         var wrong = await pages.LookAtAsync(new Opening("Button", 1280, Engine.Chrome),
