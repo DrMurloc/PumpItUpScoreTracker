@@ -12,6 +12,7 @@ public sealed class Answers : ComponentBase, IDisposable
     public const string Link = "https://example.com/odin";
 
     private static readonly string[] Everyone = ["TWISTR", "BRACKETS", "Rocío"];
+    private static readonly string[] Sets = ["Warm-up", "Doubles", "Finals"];
 
     private readonly List<string> _members = ["Luzia", "Haneul", "Mateo", "Kiri"];
     private readonly List<string> _banned = [];
@@ -21,8 +22,16 @@ public sealed class Answers : ComponentBase, IDisposable
     private int _tries;
     private int _turn;
     private bool _isFull;
+    private bool _isEditing;
+    private bool _goesFirst;
+    private int _begun;
     private string[] _rivals = Everyone;
+    private string[] _sets = Sets;
     private string _typed = "";
+    private string _token = "";
+
+    [SupplyParameterFromQuery(Name = "moment")]
+    public string? WaitsFor { get; set; }
 
     [Inject]
     private Toasts Toasts { get; set; } = null!;
@@ -36,10 +45,11 @@ public sealed class Answers : ComponentBase, IDisposable
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("p id=told style=height:3rem;overflow:hidden;margin:0", Draw.All(Told("ticks", _ticks), Told("saved", _saved), Told("banned", string.Join(", ", _banned)), Told("rivals", string.Join(", ", _rivals)), Told("typed", _typed))));
+        builder.AddContent(0, Draw.Box("p id=told style=height:3rem;overflow:hidden;margin:0", Draw.All(Told("ticks", _ticks), Told("saved", _saved), Told("banned", string.Join(", ", _banned)), Told("rivals", string.Join(", ", _rivals)), Told("typed", _typed), Told("begun", _begun), Told("letters", _token.Length))));
         builder.AddContent(1, Draw.Box("div class=piu-actions", Draw.All(Press("say", "Say it", () => Toasts.Say("The draw is on Discord")), Press("fail", "Fail", () => Toasts.Fail("Couldn’t save the draw.", Save)),
             Press("go", "Go", () => Toasts.Go("Import finished.", "See them", "/Lab/Rows")), Press("save", "Save", () => _saved++, ("Kind", Kind.Primary)), Press("break", "Break", () => throw new InvalidOperationException()),
-            Press("full", "Full screen", () => _isFull = true), Opens("box"), Opens("asks"), Opens("words"))));
+            Press("full", "Full screen", () => _isFull = true), Press("edit", "Edit", () => _isEditing = true), Press("undo", "Delete a set", DeleteASet), Press("later", "Say it later", SayItLaterAsync), Press("goes-first", "The row goes first", () => _goesFirst = true),
+            Opens("box"), Opens("asks"), Opens("words"))));
         builder.AddContent(2, Draw.Box("div class=piu-actions", Draw.All(Everyone.Select(rival => Press($"remove-{rival}", $"Remove {rival}", () => Remove(rival))).ToArray())));
         builder.OpenElement(3, "input");
         builder.AddMultipleAttributes(4, new Dictionary<string, object> { ["id"] = "words-typed", ["aria-label"] = "Words" });
@@ -61,7 +71,8 @@ public sealed class Answers : ComponentBase, IDisposable
         builder.CloseElement();
         builder.AddContent(12, Draw.Box("div class=piu-actions", Draw.All(Asks($"Delete number {_turn}?", "Delete it", "Delete", () => _tries++), Press("turn", "Another one", () => _turn++))));
         builder.AddContent(13, Draw.Part<Menu>(("Label", "Your comment"), ("ChildContent", Draw.All(
-            Draw.Part<MenuItem>(("Opens", "delete-comment"), ("ChildContent", Draw.Words("Delete"))), Draw.Part<MenuItem>(("Copies", Link), ("Said", "Link copied"), ("ChildContent", Draw.Words("Copy link")))))));
+            Draw.Part<MenuItem>(("Opens", "delete-comment"), ("ChildContent", Draw.Words("Delete"))), Draw.Part<MenuItem>(("Copies", Link), ("Said", "Link copied"), ("ChildContent", Draw.Words("Copy link"))),
+            Draw.Part<MenuItem>(("OnClick", EventCallback.Factory.Create(this, () => _saved++)), ("ChildContent", Draw.Words("Pin")))))));
         builder.AddContent(14, Draw.Box("div class=piu-row", Asks("Delete this comment?", "Delete comment", null, (Action)(() => throw new TimeoutException()), ("id", "delete-comment"))));
 
         builder.AddContent(15, Draw.Box("div class=piu-actions", Draw.All(Copies("copy"), Copies("copy-long", ("Said", "It’s on your clipboard now")), Copies("copy-icon", ("IconOnly", true)),
@@ -70,13 +81,37 @@ public sealed class Answers : ComponentBase, IDisposable
         builder.AddContent(17, Draw.Part<PatienceCard>(("Title", "Working out your peers"), ("id", "wait")));
         builder.AddContent(18, Draw.Part<OwnScore>(("Chart", SampleCharts.Odin), ("Score", new ScoreEntry(982_276)), ("Mix", MixEnum.Phoenix2), ("Standing", SampleStandings.Odin), ("id", "own")));
 
-        builder.AddContent(19, Dialog("box", Draw.All(Press("undo-inside", "Delete a set", DeleteASet), Opens("inner"), Opens("next"), Dialog("inner", Press("undo-deeper", "Delete a set in there", DeleteASet)))));
-        builder.AddContent(20, Dialog("next", Press("undo-next", "Delete a set here", DeleteASet)));
-        builder.AddContent(21, Dialog("asks", Asks("Leave Bay Area Pump?", "Leave it", "Leave", () => _tries++)));
-        builder.AddContent(22, Draw.Part<Dialog>(("Id", "words"), ("Title", "words"), ("Closes", CloseRule.AskFirst), ("ChildContent", Draw.All(Draw.Html("""<textarea id="comment" aria-label="A comment"></textarea>"""), Press("post", "Post", () => _saved++, ("Kind", Kind.Primary)), Press("undo-typed", "Delete a set beside it", DeleteASet)))));
-        builder.AddMarkupContent(23, """<div style="height:60rem"></div>""");
-        builder.AddContent(24, Draw.Part<Dock>(("Main", Press("dock-save", "Save from the dock", () => _saved++, ("Kind", Kind.Primary))), ("Focus", _isFull), ("FocusChanged", EventCallback.Factory.Create<bool>(this, on => _isFull = on)), ("id", "dock")));
+        builder.AddContent(19, _sets.Length > 0 ? SavedSets : Draw.Part<EmptyState>(("Words", "No saved sets.")));
+        builder.AddContent(20, Draw.Part<TextField>(("Label", "A token"), ("InputType", TextType.Secret), ("id", "token"), ("Value", _token), ("ValueChanged", EventCallback.Factory.Create<string>(this, token => _token = token))));
+        builder.AddMarkupContent(21, """<input id="password" type="password" autocomplete="current-password" aria-label="A password" />""");
+        if (_isEditing)
+            builder.AddContent(22, Draw.Part<Dialog>(("Id", "edits"), ("Title", "edits"), ("Open", true), ("OpenChanged", EventCallback.Factory.Create<bool>(this, on => _isEditing = on)), ("ChildContent", Press("undo-editing", "Delete a set", DeleteASet)),
+                ("Foot", Draw.All(Asks("Discard this draw?", "Discard it", "Discard", () => _isEditing = false, ("Note", "Nobody else has seen it, and the five charts in it are gone for good.")), Press("save-edits", "Save and close", SaveAndCloseAsync, ("Kind", Kind.Primary))))));
+
+        builder.AddContent(23, Dialog("box", Draw.All(Press("undo-inside", "Delete a set", DeleteASet), Opens("inner"), Opens("next"), Dialog("inner", Press("undo-deeper", "Delete a set in there", DeleteASet)))));
+        builder.AddContent(24, Dialog("next", Press("undo-next", "Delete a set here", DeleteASet)));
+        builder.AddContent(25, Dialog("asks", Asks("Leave Bay Area Pump?", "Leave it", "Leave", () => _tries++)));
+        builder.AddContent(26, Draw.Part<Dialog>(("Id", "words"), ("Title", "words"), ("Closes", CloseRule.AskFirst), ("ChildContent", Draw.All(Draw.Html("""<textarea id="comment" aria-label="A comment"></textarea>"""), Press("post", "Post", () => _saved++, ("Kind", Kind.Primary)), Press("undo-typed", "Delete a set beside it", DeleteASet)))));
+        builder.AddMarkupContent(27, """<div style="height:60rem"></div>""");
+        builder.AddContent(28, Draw.Part<Dock>(("Main", Press("dock-save", "Save from the dock", () => _saved++, ("Kind", Kind.Primary))), ("Focus", _isFull), ("FocusChanged", EventCallback.Factory.Create<bool>(this, on => _isFull = on)), ("id", "dock")));
     }
+
+    private RenderFragment SavedSets => builder =>
+    {
+        builder.OpenElement(0, "ul");
+        builder.AddAttribute(1, "id", "sets");
+        builder.AddAttribute(2, "class", "piu-list");
+        foreach (var set in _sets)
+        {
+            builder.OpenComponent<ListRow>(3);
+            builder.SetKey(set);
+            builder.AddComponentParameter(4, "Title", set);
+            builder.AddComponentParameter(5, "Actions", Press($"delete-{set}", $"Delete {set}", () => DeleteAsync(set)));
+            builder.CloseComponent();
+        }
+
+        builder.CloseElement();
+    };
 
     private void Tick()
     {
@@ -97,20 +132,47 @@ public sealed class Answers : ComponentBase, IDisposable
         return Task.CompletedTask;
     }
 
-    private async Task BanAsync(string member)
+    private Task BanAsync(string member) => InItsMomentAsync(() =>
     {
-        await Task.Delay(300);
         _members.Remove(member);
         _banned.Add(member);
+    });
+
+    private async Task DeleteAsync(string set)
+    {
+        _sets = [.. _sets.Where(each => each != set)];
+        if (_goesFirst) await Task.Delay(1);
+        Toasts.Undo($"Deleted {set}", () => PutBackAsync(set), $"{set} is back");
     }
+
+    private Task PutBackAsync(string set)
+    {
+        _sets = [.. Sets.Where(each => each == set || _sets.Contains(each))];
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private Task SayItLaterAsync() => InItsMomentAsync(() =>
+    {
+        Toasts.Go("Import finished.", "See them", "/Lab/Rows");
+        DeleteASet();
+    });
+
+    private Task SaveAndCloseAsync() => InItsMomentAsync(() => _isEditing = false);
 
     private void DeleteASet() => Toasts.Undo("Deleted a set", Save, "The set is back");
 
-    private Task Save()
+    private Task Save() => InItsMomentAsync(() => _saved++);
+
+    private async Task InItsMomentAsync(Action work)
     {
-        _saved++;
+        _begun++;
         StateHasChanged();
-        return Task.CompletedTask;
+        var moment = Moment.Of(WaitsFor);
+        await moment.Comes;
+        work();
+        StateHasChanged();
+        moment.Passes();
     }
 
     private static RenderFragment Told(string id, object words) => Draw.Box($"b id={id}", Draw.Words(words));
@@ -122,6 +184,9 @@ public sealed class Answers : ComponentBase, IDisposable
     private static RenderFragment Dialog(string id, RenderFragment inside) => Draw.Part<Dialog>(("Id", id), ("Title", id), ("ChildContent", inside));
 
     private RenderFragment Press(string id, string words, Action does, params (string Setting, object? Value)[] more) =>
+        Draw.Part<Button>([("id", id), ("OnClick", EventCallback.Factory.Create(this, does)), ("ChildContent", Draw.Words(words)), .. more]);
+
+    private RenderFragment Press(string id, string words, Func<Task> does, params (string Setting, object? Value)[] more) =>
         Draw.Part<Button>([("id", id), ("OnClick", EventCallback.Factory.Create(this, does)), ("ChildContent", Draw.Words(words)), .. more]);
 
     private RenderFragment Asks(string question, string yes, string? word, Func<Task> does, params (string Setting, object? Value)[] more) =>

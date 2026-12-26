@@ -68,6 +68,7 @@
   const say = ({ to, id, open }) => to.dispatchEvent(new CustomEvent('openchanged', { bubbles: true, detail: { id, open } }));
   const tell = (to, id, open) => { const last = { to, id, open }; said.set(`${to.id}/${id}`, last); say(last); };
   document.addEventListener('components-reconnect-state-changed', e => { if (e.detail.state === 'hide') said.forEach(last => { if (last.to.isConnected) say(last); }); }, true);
+  const afterADrop = tell => document.addEventListener('components-reconnect-state-changed', e => { if (!['show', 'retrying'].includes(e.detail.state)) tell(); }, true);
 
   const asked = new Set(), slotOf = name => document.querySelector(`[data-slot="${CSS.escape(name)}"]`);
   const ask = (name, open) => { if (open) asked.add(name); else asked.delete(name); const host = document.querySelector('.piu-ondemand'); if (host) tell(host, name, open); };
@@ -82,5 +83,5 @@
     ask(by.dataset.asks, open);
   });
 
-  window.PIU = { arrives, openerOf, spotOf, place, tell, forget };
+  window.PIU = { arrives, openerOf, spotOf, place, tell, forget, afterADrop };
 })();
