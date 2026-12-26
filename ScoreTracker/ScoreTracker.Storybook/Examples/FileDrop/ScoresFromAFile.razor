@@ -1,6 +1,6 @@
 @using Microsoft.AspNetCore.Components.Forms
 <div class="pg-give">
-    <FileDrop Label="Scores file" Accept=".csv" OnFile="ReadAsync" Note="@(_found ?? "One row for each chart.")" />
+    <FileDrop Label="Scores file" Accept=".csv" MaxMb="1" OnFile="ReadAsync" Note="@(_found ?? "One row for each chart.")" />
     <SampleFiles Files="SampleFile.ForScores" />
 </div>
 
