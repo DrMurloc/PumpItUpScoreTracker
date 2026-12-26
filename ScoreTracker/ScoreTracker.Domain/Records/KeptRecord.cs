@@ -10,4 +10,7 @@ public readonly record struct KeptRecord(
     int? Score,
     PhoenixPlate? Plate,
     bool IsBroken,
-    DateTimeOffset RecordedAt);
+    DateTimeOffset RecordedAt)
+{
+    public string? Source { get; init; }
+}

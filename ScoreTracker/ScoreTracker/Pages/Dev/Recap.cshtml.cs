@@ -20,9 +20,9 @@ public sealed class MockedRecapModel(IWebHostEnvironment environment, IConfigura
             context.Result = Content($"{Setting} has to name the folder with the mocks' cast.json in it.");
     }
 
-    public IActionResult OnGet(string who, string viewer = RecapCast.Self, bool final = false)
+    public IActionResult OnGet(string who, string viewer = RecapCast.Self, bool final = false, bool late = false)
     {
-        if (new RecapCast(configuration[Setting]!).Open(who, viewer, final) is not { } recap) return NotFound();
+        if (new RecapCast(configuration[Setting]!).Open(who, viewer, final, late) is not { } recap) return NotFound();
 
         Recap = recap;
         return Page();

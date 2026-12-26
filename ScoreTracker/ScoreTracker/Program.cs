@@ -349,7 +349,7 @@ app.Use(async (context, next) =>
 
 app.UseSwagger();
 app.UseSwaggerUI(c => { });
-app.UseWhen(context => context.Request.Path.StartsWithSegments("/Player"),
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/Player") || context.Request.Path.StartsWithSegments("/Recap"),
     player => player.UseMiddleware<NotFoundPageMiddleware>());
 app.UseRouting();
 

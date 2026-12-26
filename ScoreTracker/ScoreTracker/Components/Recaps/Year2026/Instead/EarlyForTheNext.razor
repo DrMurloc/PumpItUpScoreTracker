@@ -1,0 +1,34 @@
+<RecapSlide Name="late" IsFirst="true">
+    <div class="top">
+        <h2 id="t-late" data-fit="2"><Say Text="@L["You're early for {0}."]" With="[SaidValue.Year(_next)]" /></h2>
+        <div class="tx">
+            <p class="shut"><Say Text="@L["The {0} recap closed on {1}."]" With="[SaidValue.Year(_next - 1), _lastDay]" /></p>
+            <p>
+                @if (Plays > 1)
+                {
+                    <Say Text="@L["Your *{0}* plays are here to stay, and everything from now on counts for the next one."]" With="[Plays]" />
+                }
+                else
+                {
+                    <Say Text="@(Plays == 1 ? L["Your first play is here to stay, and everything from now on counts for the next one."] : L["Everything from now on counts for the next one."])" />
+                }
+            </p>
+        </div>
+    </div>
+    <Lane To="@(Plays > 0 ? Recap.Home : Ways.ToImportPhoenix2)" Says="@(Plays > 0 ? L["See my scores"] : L["Import my scores"])" Numbers="Enumerable.Range(_next, YearsAhead).ToArray()" />
+</RecapSlide>
+
+@code {
+    private const int YearsAhead = 6;
+
+    private DateOnly _lastDay;
+    private int _next;
+
+    [Parameter] [EditorRequired] public int Plays { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _next = Recap.Edition.From.Year + 1;
+        _lastDay = DateOnly.FromDateTime(Recap.Edition.FinalFrom.UtcDateTime).AddDays(-1);
+    }
+}

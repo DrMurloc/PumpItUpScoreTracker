@@ -14,6 +14,8 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class ScoreBookTests
 {
     private const string Import = ScoreJournalEntry.OfficialImportSource;
+    private const string SongList = ScoreJournalEntry.SongListSource;
+    private const string Grab = "api:watcher-grab";
 
     private static readonly Guid Player = Guid.NewGuid();
     private static readonly DateTimeOffset OnTheOfficialSite = new(2026, 10, 3, 21, 15, 0, TimeSpan.FromHours(9));
@@ -22,12 +24,14 @@ public sealed class ScoreBookTests
     private readonly Chart _chart = new ChartBuilder().WithLevel(20).Build();
     private readonly Chart _harder = new ChartBuilder().WithLevel(24).Build();
     private readonly ScoreBook _book;
+    private bool _isNew;
 
     public ScoreBookTests()
     {
         var charts = new[] { _chart, _harder }.ToDictionary(c => c.Id);
         _book = new ScoreBook(RecapEditions.Year2026,
-            RecapEditions.Year2026.Mixes.ToDictionary(mix => mix, _ => (IReadOnlyDictionary<Guid, Chart>)charts));
+            RecapEditions.Year2026.Mixes.ToDictionary(mix => mix, _ => (IReadOnlyDictionary<Guid, Chart>)charts),
+            player => player == Player && _isNew);
     }
 
     private PlayBuilder APlay(Chart? on = null)
@@ -36,9 +40,9 @@ public sealed class ScoreBookTests
     }
 
     private static KeptRecord ARecord(Guid chartId, MixEnum mix = MixEnum.Phoenix2, int? score = 950_000,
-        bool isBroken = false, DateTimeOffset? at = null)
+        bool isBroken = false, DateTimeOffset? at = null, string? source = null)
     {
-        return new KeptRecord(Player, mix, chartId, score, null, isBroken, at ?? AsItWasSaved);
+        return new KeptRecord(Player, mix, chartId, score, null, isBroken, at ?? AsItWasSaved) { Source = source };
     }
 
     private PlayerScores Scores()
@@ -116,7 +120,7 @@ public sealed class ScoreBookTests
     [InlineData(MixEnum.Phoenix, "2027-01-01T13:59:59+09:00", true)]
     [InlineData(MixEnum.Phoenix, "2027-01-01T14:00:00+09:00", false)]
     [InlineData(MixEnum.Phoenix, "2027-01-12T20:00:00Z", true)]
-    [InlineData(MixEnum.Rise, "2027-01-12T20:00:00Z", true)]
+    [InlineData(MixEnum.Rise, "2027-01-12T20:00:00Z", false)]
     public void ARecordFromAfterTheYearIsNoPassOfItUnlessItOnlySaysWhenItWasSaved(MixEnum mix, string recordedAt,
         bool isAPass)
     {
@@ -124,6 +128,51 @@ public sealed class ScoreBookTests
         _book.Add(ARecord(_chart.Id, mix, at: DateTimeOffset.Parse(recordedAt)));
 
         Assert.Equal(isAPass, Scores().Mixes[mix].PassedCharts.ContainsKey(_chart.Id));
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26OTHER-009")]
+    [Trait("Verifies", "DECK-001")]
+    [InlineData(SongList, true)]
+    [InlineData(Grab, false)]
+    [InlineData(ScoreJournalEntry.ManualSource, false)]
+    public void OfWhatRiseSendsInJanuaryOnlyTheSongListIsOf2026(string source, bool counts)
+    {
+        var january = new DateTimeOffset(2027, 1, 12, 20, 0, 0, TimeSpan.Zero);
+        _book.Add(APlay().Playing(MixEnum.Rise));
+        _book.Add(APlay(_harder).Playing(MixEnum.Rise).From(source).At(january));
+        _book.Add(ARecord(_harder.Id, MixEnum.Rise, at: january, source: source));
+
+        var onRise = Scores().Mixes[MixEnum.Rise];
+        Assert.Equal((counts, counts ? 2 : 1), (onRise.PassedCharts.ContainsKey(_harder.Id), onRise.Plays.Count));
+        Assert.DoesNotContain(onRise.DatedPlays, play => play.Chart.Id == _harder.Id);
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26OTHER-009")]
+    public void ASongListSentInJanuaryIsEnoughForARecapOf2026()
+    {
+        _book.Add(ARecord(_chart.Id, MixEnum.Rise, at: new DateTimeOffset(2027, 1, 12, 20, 0, 0, TimeSpan.Zero), source: SongList));
+
+        Assert.True(Scores().HasARecap);
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26OTHER-002")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheJanuaryOfSomebodyNewCountsAndNobodyElses(bool isNew)
+    {
+        _isNew = isNew;
+        var saturday = new DateTimeOffset(2027, 1, 9, 20, 0, 0, TimeSpan.FromHours(9));
+        for (var i = 0; i < 14; i++) _book.Add(APlay().At(saturday.AddMinutes(4 * i)));
+        _book.Add(ARecord(_chart.Id, at: saturday));
+
+        var scores = _book.Read().GetValueOrDefault(Player);
+
+        Assert.Equal(isNew, scores?.HasARecap ?? false);
+        Assert.Equal(isNew ? (14, 1) : (0, 0), (scores?.Mixes.GetValueOrDefault(MixEnum.Phoenix2)?.Plays.Count ?? 0,
+            scores?.Mixes.GetValueOrDefault(MixEnum.Phoenix2)?.PassedCharts.Count ?? 0));
     }
 
     [Fact]

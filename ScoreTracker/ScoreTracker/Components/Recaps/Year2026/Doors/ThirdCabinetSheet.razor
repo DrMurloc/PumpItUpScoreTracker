@@ -1,18 +1,35 @@
 <RecapSheet Name="@Sheet">
     <div class="pg">
         <h2 id="t-@Sheet" data-fit="3"><Say Text="@L["Third Cabinet's the Charm"]" /></h2>
-        <p class="why"><Say Text="@L["{0} charts passed on XX, Phoenix and Phoenix 2."]" With="[SaidValue.Few(Of.Charts)]" /></p>
+        <p class="why"><Say Text="@_line.Text" With="_line.With" /></p>
         <div class="row">
-            @Cabinet(0, MixEnum.XX, null)
-            @Cabinet(1, MixEnum.Phoenix, _best[0].Then)
-            @Cabinet(2, MixEnum.Phoenix2, _best[0].Now)
+            @Cabinet(HasAThird ? 0 : 1, MixEnum.XX, null)
+            @if (HasAThird)
+            {
+                @Cabinet(1, MixEnum.Phoenix, _best[0].Then)
+            }
+            @Cabinet(2, Of.Newest, _best[0].Now)
         </div>
         <div class="five">
             <table>
-                <tr><th><Say Text="@L["The best of them"]" /></th><th>@RecapWords.NameOf(MixEnum.Phoenix)</th><th>@RecapWords.NameOf(MixEnum.Phoenix2)</th></tr>
+                <tr>
+                    <th><Say Text="@L["The best of them"]" /></th>
+                    @if (HasAThird)
+                    {
+                        <th>@RecapWords.NameOf(MixEnum.Phoenix)</th>
+                    }
+                    <th>@RecapWords.NameOf(Of.Newest)</th>
+                </tr>
                 @foreach (var (chart, then, now) in _best)
                 {
-                    <tr><td>@RecapWords.NameOf(chart)</td><td>@Score(then)</td><td>@Score(now)</td></tr>
+                    <tr>
+                        <td>@RecapWords.NameOf(chart)</td>
+                        @if (HasAThird)
+                        {
+                            <td>@Score(then)</td>
+                        }
+                        <td>@Score(now)</td>
+                    </tr>
                 }
             </table>
         </div>
@@ -26,12 +43,23 @@
         [[(52, 22, 0), (136, 22, 90), (40, 52, 270), (128, 52, 180)], [(200, 22, 0), (284, 22, 90), (212, 52, 270), (304, 52, 180)]];
 
     private IReadOnlyList<(Chart Chart, int? Then, int? Now)> _best = [];
+    private Sentence _line = null!;
 
     [Parameter] [EditorRequired] public MoreDoor.ThirdCabinetsTheCharm Of { get; set; } = null!;
 
+    private bool HasAThird => Of.Newest == MixEnum.Phoenix2;
+
+    public static Sentence LineOf(MoreDoor.ThirdCabinetsTheCharm door, IStringLocalizer<App> L)
+    {
+        return new Sentence(door.Newest == MixEnum.Phoenix2
+            ? L["{0} charts passed on XX, Phoenix and Phoenix 2."]
+            : L["{0} charts passed on XX and again on Phoenix."], SaidValue.Few(door.Charts));
+    }
+
     protected override void OnParametersSet()
     {
-        _best = Recap.StillThere(Of.Best);
+        _best = Recap.StillThere(Of.Best, Of.Newest);
+        _line = LineOf(Of, L);
     }
 
     private string Score(int? score)
@@ -41,7 +69,7 @@
 
     private RenderFragment Cabinet(int place, MixEnum mix, int? score) => __builder =>
     {
-        var isTheThird = mix == MixEnum.Phoenix2;
+        var isTheThird = mix == Of.Newest;
         <div class="cb c@(place)" style="--n:@place">
             <b class="mq" aria-hidden="@(isTheThird ? null : "true")">@RecapWords.NameOf(mix)</b>
             <div class="bd">

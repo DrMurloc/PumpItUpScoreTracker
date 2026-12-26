@@ -159,9 +159,7 @@ public sealed class RecapYearTests : RecapTestBase
     public void UnderTheLastSlideStandsHowFreshTheNumbersAre(bool isFinal, string language, string says)
     {
         In(language);
-        var recap = new Web.Components.Recaps.OpenedRecap(RecapEditions.Year2026, new SeenRecap(PlayerOne, true,
-                new Dictionary<Guid, RecapPerson> { [PlayerOne] = new(PlayerOne, "PLAYERONE", null) }, null)
-            { WorkedOutOn = new DateOnly(2027, 1, 14), IsFinal = isFinal }, DeckOf() with { Year = AYear(Rebuild) }, []);
+        var recap = Seen(SeenBy(DeckOf() with { Year = AYear(Rebuild) }, true) with { WorkedOutOn = new DateOnly(2027, 1, 14), IsFinal = isFinal });
 
         var last = Draw(recap).Find("main").LastElementChild!;
 

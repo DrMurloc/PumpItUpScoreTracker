@@ -12,9 +12,10 @@ public static class ChartsBehindADoor
             .Where(chart => chart.Chart != null).Select(chart => (chart.Chart!, chart.Sessions)).ToArray();
     }
 
-    public static IReadOnlyList<(Chart Chart, int? Then, int? Now)> StillThere(this OpenedRecap recap, IEnumerable<ThenAndNow> charts)
+    public static IReadOnlyList<(Chart Chart, int? Then, int? Now)> StillThere(this OpenedRecap recap, IEnumerable<ThenAndNow> charts,
+        MixEnum mix = MixEnum.Phoenix2)
     {
-        return charts.Select(chart => (Chart: recap.ChartOn(MixEnum.Phoenix2, chart.ChartId), chart.Then, chart.Now))
+        return charts.Select(chart => (Chart: recap.ChartOn(mix, chart.ChartId), chart.Then, chart.Now))
             .Where(chart => chart.Chart != null).Select(chart => (chart.Chart!, chart.Then, chart.Now)).ToArray();
     }
 }

@@ -1,0 +1,117 @@
+<a class="lane" href="@To" aria-label="@Recap.Words.Plain(Says)" style="--ex:@Invariant($"{_end.X / Wide * 100:0.0}")%;--ey:@Invariant($"{100 - _end.Y / High * 100:0.0}")%">
+    <svg viewBox="0 0 @Wide @High" aria-hidden="true">
+        @for (var i = Numbers.Count - 1; i >= 0; i--)
+        {
+            var from = (i + 1) * (Long + Gap);
+            var light = AtTheEnd != null ? 1 - i * .06 : Math.Max(.16, 1 - i / Math.Max(6, Numbers.Count + 1.5));
+            <g class="p" style="--n:@(i + 1);opacity:@Invariant($"{light:0.00}")">
+                @Shine(from, .03, "acid", 15 * light + 2, .34, 7)
+                <path d="@Panel(from, 0)" fill="var(--acid)" /><path d="@Panel(from, .035)" fill="color-mix(in srgb,var(--leaf) 66%,var(--ground))" />
+                <path fill-rule="evenodd" fill="var(--acid-hi)" d="@NumberLyingOn(from, Invariant($"{Numbers[i]}"))" /><path class="f" d="@Panel(from, 0)" fill="var(--acid-pale)" />
+            </g>
+        }
+        <g class="p me" style="--n:0">
+            @Shine(0, .02, "gold", 24, .4, 10)
+            <path d="@Panel(0, 0)" fill="var(--gold-hi)" /><path d="@Panel(0, .05)" fill="var(--gold)" />
+            @for (var i = 0; i < _lines.Count; i++)
+            {
+                <GlyphText Letter="@_lines[i]" SqueezedTo="@(TitleFace.IsInSquareLetters(_lines[i]) ? TitleFace.WidthOf(_lines[i]) : null)" Transform="@PlaceOf(i)" Anchor="middle" Fill="var(--black)" />
+            }
+            <path class="f" d="@Panel(0, 0)" fill="var(--cream)" />
+        </g>
+    </svg>
+    @AtTheEnd
+</a>
+
+@code {
+    private const int Wide = 500;
+    private const int High = 400;
+    private const double Long = .42;
+    private const double Gap = .05;
+    private const double TwoLinesWinBy = 1.15;
+    private const int Horizon = 14;
+    private const int BetweenDigits = 8;
+    private const double Room = Wide * .7;
+
+    private Spot _end;
+    private IReadOnlyList<string> _lines = Array.Empty<string>();
+    private double _size;
+
+    [Parameter] [EditorRequired] public string To { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public string Says { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<int> Numbers { get; set; } = Array.Empty<int>();
+
+    [Parameter] public RenderFragment? AtTheEnd { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _end = At((Numbers.Count + 1) * (Long + Gap) + .06, .5);
+        _lines = TitleFace.InOneLineOrTwo(Recap.Words.Say(Says).ToString(), SizeOf, TwoLinesWinBy);
+        _size = SizeOf(_lines);
+    }
+
+    private static double SizeOf(IReadOnlyList<string> lines)
+    {
+        return Math.Min(lines.Count > 1 ? 44 : 66, Room / lines.Max(TitleFace.WidthOf) * 100);
+    }
+
+    private string PlaceOf(int line)
+    {
+        var foot = At(Long * .46, .5).Y + _size * .3 + (line - (_lines.Count - 1) / 2d) * _size * .86;
+        return Invariant($"translate({Wide / 2d} {foot:0.0}) scale({_size / 100:0.000} {_size / 108:0.000})");
+    }
+
+    private static Spot At(double away, double across)
+    {
+        var size = 1 / (1 + away);
+        return new Spot(Wide / 2d + (across - .5) * Wide * size, Horizon + (High + 6 - Horizon) * size);
+    }
+
+    private static string Panel(double from, double smaller)
+    {
+        Spot[] corners =
+        [
+            new(.1, smaller), new(.9, smaller), new(1 - smaller, .1), new(1 - smaller, .9), new(.9, 1 - smaller), new(.1, 1 - smaller),
+            new(smaller, .9), new(smaller, .1)
+        ];
+        return $"M{string.Join('L', corners.Select(corner => Written(At(from + corner.X * Long, corner.Y))))}Z";
+    }
+
+    private static string NumberLyingOn(double from, string number)
+    {
+        var shapes = number.Select(MachineDigits.ShapeOf).ToArray();
+        var wide = shapes.Sum(shape => shape.Width + BetweenDigits) - BetweenDigits;
+        var scale = Math.Min(.0036, .7 / wide);
+        var left = -wide / 2d;
+        var path = string.Empty;
+        foreach (var (width, outlines) in shapes)
+        {
+            path += string.Concat(outlines.Select(outline => MachineDigits.Rounded(outline.Select(LyingDown).ToArray())));
+            left += width + BetweenDigits;
+        }
+
+        return path;
+
+        (double X, double Y, double Round) LyingDown((int X, int Y, int Round) corner)
+        {
+            var up = MachineDigits.Height / 2d - corner.Y;
+            var spot = At(from + Long / 2 + up * .0072 * Long, .5 + (corner.X + left + up * .12) * scale);
+            return (spot.X, spot.Y, corner.Round * scale * Wide * .5 / (1 + from));
+        }
+    }
+
+    private static string Written(Spot spot)
+    {
+        return Invariant($"{spot.X:0.0} {spot.Y:0.0}");
+    }
+
+    private static RenderFragment Shine(double from, double smaller, string color, double reach, double strength, int layers) => __builder =>
+    {
+        foreach (var (width, opacity) in Glow.Strokes(2, reach, strength, layers))
+        {
+            <path d="@Panel(from, smaller)" fill="none" stroke="var(--@color)" stroke-width="@Invariant($"{width:0.0}")" stroke-linejoin="round" opacity="@Invariant($"{opacity:0.000}")" />
+        }
+    };
+}

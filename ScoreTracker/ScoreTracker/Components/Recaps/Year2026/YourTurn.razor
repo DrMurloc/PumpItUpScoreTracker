@@ -1,0 +1,23 @@
+@using ScoreTracker.Web.Services
+<RecapSlide Name="yours">
+    <LitPad Says="@(Recap.IsSeenBySomebodySignedIn ? L["Open mine"] : L["Sign in"])" To="@(Recap.IsSeenBySomebodySignedIn ? Recap.AddressOfTheViewers : SignInReturnUrl.Append("/Login", Recap.AddressOfTheViewers))" />
+    <div class="who"><Figure As="Poses.Waving" Of="Recap.Player" Class="me" /></div>
+    <h2 id="t-yours" class="@(StartsWithAnAccent ? "hat" : null)" data-fit="2"><Say Text="@L["Your turn."]" /></h2>
+    <div class="tx" data-fit="box">
+        <p><Say Text="@L["What kind of player are you?"]" /></p>
+        <p class="how">
+            @if (Recap.IsSeenBySomebodySignedIn)
+            {
+                <Say Text="@L["Your own {0} is one step away."]" With="[SaidValue.Year(Recap.Edition.From.Year)]" />
+            }
+            else
+            {
+                <Say Text="@L["Sign in and import once. It takes about a minute."]" />
+            }
+        </p>
+    </div>
+</RecapSlide>
+
+@code {
+    private bool StartsWithAnAccent => Recap.Words.Plain(L["Your turn."]) is [>= '\u00c0' and <= '\u00dd', ..];
+}

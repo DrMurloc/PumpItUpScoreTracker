@@ -32,6 +32,7 @@ public sealed class RequirementCoverageTests
         "docs/specs/player-progress/ratings.md",
         "docs/specs/recaps/recap-2026-achievements.md",
         "docs/specs/recaps/recap-2026-badges.md",
+        "docs/specs/recaps/recap-2026-everybody-else.md",
         "docs/specs/recaps/recap-2026-flags-and-communities.md",
         "docs/specs/recaps/recap-2026-types-and-years.md",
         "docs/specs/recaps/recap-2026.md",

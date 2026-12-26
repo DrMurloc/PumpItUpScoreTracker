@@ -155,6 +155,30 @@ public sealed class AccountPlacementTests : IAsyncLifetime
         Assert.Empty(await ReadTheBoardsTheyAreOn(YearEnds));
     }
 
+    private async Task<(DateTimeOffset At, int Boards, int BestPlace)[]> ReadTheirWeeks(DateTimeOffset until, params Guid[] players)
+    {
+        return (await _boards.GetWeeksOnBoards(MixEnum.Phoenix2, players, until, CancellationToken.None)).OrderBy(week => week.CompletedAt)
+            .Select(week => (week.CompletedAt, week.Boards, week.BestPlace)).ToArray();
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26OTHER-004")]
+    [Trait("Verifies", "SUPPL-011")]
+    public async Task EveryFinishedWeekSaysOnHowManyOfItsOwnBoardsTheOfficialSiteHadTheirName()
+    {
+        await AWeek(YearStarts.AddYears(-1), true, (Slam, 61, 9, 1));
+        await AWeek(September, true, (Skybound, 40, 110, 24), (Slam, 7, 9, 1));
+        await AWeek(September.AddDays(7), true, true, LeaderboardTypes.Chart, (Skybound, 1, 120, 1));
+        await AWeek(September.AddDays(14), true, false, LeaderboardTypes.Rating, (Slam, 26, 120, 1));
+        await AWeek(September.AddDays(21), false, (Skybound, 1, 110, 1));
+
+        Assert.Equal([(YearStarts.AddYears(-1).AddMinutes(41), 1, 61), (September.AddMinutes(41), 2, 7), (September.AddDays(14).AddMinutes(41), 1, 26)],
+            await ReadTheirWeeks(YearEnds, [.. Enumerable.Range(0, 60).Select(_ => Guid.NewGuid()), Account]));
+        Assert.Equal(2, (await ReadTheirWeeks(September.AddDays(3), Account)).Length);
+        Assert.Empty(await ReadTheirWeeks(YearEnds, Guid.NewGuid()));
+        Assert.Empty(await ReadTheirWeeks(YearEnds));
+    }
+
     [Fact]
     [Trait("Verifies", "DECK-005")]
     [Trait("Verifies", "DECK-011")]

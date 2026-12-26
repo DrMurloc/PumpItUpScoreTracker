@@ -1,8 +1,15 @@
-<span class="label" role="img" aria-label="@RecapWords.WithoutMarks(Text)">
+<span class="@(Class == null ? "label" : $"label {Class}")" role="img" aria-label="@RecapWords.WithoutMarks(Text)">
     @for (var i = 0; i < _words.Count; i++)
     {
         var word = _words[i];
         <svg class="wd" viewBox="0 -70 @Invariant($"{word.Width:0.0}") 70" style="width:@Invariant($"{word.Width / 100:0.000}")em" aria-hidden="true">
+            @if (Edge > 0)
+            {
+                @foreach (var (letter, turn) in word.Letters)
+                {
+                    <g transform="translate(@Invariant($"{letter.X:0.0}") 0)"><g class="l" style="--i:@turn;@LetterStyle?.Invoke(turn)"><GlyphText Letter="@letter.Text" SqueezedTo="@(letter.IsForeign ? letter.Width : null)" Fill="var(--pit)" Stroke="var(--pit)" StrokeWidth="@Invariant($"{Edge * 2:0.0}")" StrokeLineJoin="round" /></g></g>
+                }
+            }
             @foreach (var (letter, turn) in word.Letters)
             {
                 <g transform="translate(@Invariant($"{letter.X:0.0}") 0)"><g class="l" style="--i:@turn;@LetterStyle?.Invoke(turn)"><Glyph Of="letter" Skin="Skin" /></g></g>
@@ -28,6 +35,10 @@
     [Parameter] [EditorRequired] public string Text { get; set; } = string.Empty;
 
     [Parameter] public GlyphSkin Skin { get; set; }
+
+    [Parameter] public double Edge { get; set; }
+
+    [Parameter] public string? Class { get; set; }
 
     [Parameter] public Func<int, string?>? LetterStyle { get; set; }
 

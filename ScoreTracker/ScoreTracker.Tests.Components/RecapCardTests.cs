@@ -23,6 +23,10 @@ public sealed class RecapCardTests : RecapTestBase
         { new PlainProof.TopScoresOnRise(40), "Top score here", "40 Rise charts." },
         { new PlainProof.ChartsPassed(12), "On the board", "12 charts passed." },
         { new PlainProof.ChartsPassedOnPhoenix(1), "On record", "One chart passed on Phoenix." },
+        { new PlainProof.TopScoreOnRise(LogIn.Id, 984_849), "Top score here", "Log In S20, 984,849." },
+        { new PlainProof.OwesYouOne(LogIn.Id, 848), "Owes You One", "Log In S20. 848 notes, one Miss." },
+        { new PlainProof.ChartsPassedOnRise(40), "On record", "40 charts passed on Rise." },
+        { new PlainProof.ChartsPassedOnRise(1), "On record", "One chart passed on Rise." },
         { new BadgeProof.AWildNameAppeared(28), "A Wild PLAYERONE Appeared", "The longest wait between two sessions: 28 days." },
         { new BadgeProof.FeetFirst(24, 21), "Feet First", "24 charts with feet and with hands. The feet won 21." },
         { new AchievementProof.TacoCat(969_969, LogIn.Id), "Taco Cat", "969,969 on Log In S20. Read it backward." },
@@ -98,6 +102,7 @@ public sealed class RecapCardTests : RecapTestBase
     [Theory]
     [MemberData(nameof(WhatEachProofSays))]
     [Trait("Verifies", "Y26-007")]
+    [Trait("Verifies", "Y26OTHER-011")]
     public void EachLineBelowHasANameAndWhatThePlayerDid(Proof proof, string name, string line)
     {
         var row = Assert.Single(DrawCard(Comeback, Masher, proofs: proof).FindAll(".card .pf li"));
@@ -107,7 +112,8 @@ public sealed class RecapCardTests : RecapTestBase
         {
             BadgeProof => ".bdg img",
             AchievementProof => ".em",
-            PlainProof.PerfectGames or PlainProof.TopScoresOnRise or PlainProof.ChartsPassed or PlainProof.ChartsPassedOnPhoenix => ".num",
+            PlainProof.PerfectGames or PlainProof.TopScoresOnRise or PlainProof.ChartsPassed or PlainProof.ChartsPassedOnPhoenix
+                or PlainProof.ChartsPassedOnRise => ".num",
             _ => ".pic .ball"
         }));
     }

@@ -37,11 +37,11 @@ public sealed class RecapSlidesTests : RecapTestBase
         var type = AType(PlayerType2026.PumpMashter, new BadgeProof.PumpMashter(1.6, .7));
         var card = new CardSlide(Array.Empty<Proof>());
 
-        Assert.Equal(new[] { "cover", "bye", "year", "type", "card" }, SlidesOf(DeckOf(OnThePad, WithoutASong) with
+        Assert.Equal(new[] { "cover", "bye", "year", "type", "card", "yours" }, SlidesOf(DeckOf(OnThePad, WithoutASong) with
             { Year = year, Type = type, Card = card }));
-        Assert.Equal(new[] { "cover", "year", "early", "card" },
+        Assert.Equal(new[] { "cover", "year", "early", "card", "yours" },
             SlidesOf(DeckOf(OnThePad) with { Year = year, Early = new EarlySlide(6), Card = card }));
-        Assert.Equal(new[] { "cover" }, SlidesOf(DeckOf(OnThePad)));
+        Assert.Equal(new[] { "cover", "yours" }, SlidesOf(DeckOf(OnThePad)));
 
         string?[] SlidesOf(RecapDeck deck)
         {
@@ -179,7 +179,7 @@ public sealed class RecapSlidesTests : RecapTestBase
     [Trait("Verifies", "DECK-019")]
     public void OnlyTheSlideThePageOpensOnArrivesByItself()
     {
-        Assert.Equal(new[] { "s cover in", "s bye" },
+        Assert.Equal(new[] { "s cover in", "s bye", "s yours" },
             Draw(Opened(DeckOf(OnThePad, WithoutASong))).FindAll(".s").Select(s => s.ClassName));
     }
 

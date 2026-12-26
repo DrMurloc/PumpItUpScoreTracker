@@ -53,17 +53,6 @@ public sealed class Deck2026Tests
     }
 
     [Fact]
-    [Trait("Verifies", "Y26-001")]
-    public void WithoutPhoenix2ThereIsNoTypeNoCardAndNoWholeSetYet()
-    {
-        var deck = DeckOf(new RecapPlayerBuilder().Played(Conflict, Evening, mix: MixEnum.Phoenix).Passed(Conflict, mix: MixEnum.Phoenix));
-
-        Assert.NotNull(deck.Cover);
-        Assert.NotNull(deck.Year);
-        Assert.Equal(new RecapDeck(deck.Facts) { Cover = deck.Cover, Year = deck.Year }, deck);
-    }
-
-    [Fact]
     [Trait("Verifies", "Y26-002")]
     public void TheCoverNamesEveryGameOfTheYearTheOneWithTheMostChartsFirst()
     {
@@ -85,15 +74,29 @@ public sealed class Deck2026Tests
 
     [Theory]
     [Trait("Verifies", "Y26-001")]
-    [InlineData(7, 1, 2, false)]
-    [InlineData(7, 1, 3, true)]
-    [InlineData(6, 30, 2, true)]
-    public void SomebodyFirstSeenSinceJulyWithImportsOnTwoDaysHasNoCoverYet(int month, int day, int importDays, bool hasACover)
+    [Trait("Verifies", "Y26OTHER-001")]
+    [InlineData(7, 1, 2, true)]
+    [InlineData(7, 1, 3, false)]
+    [InlineData(6, 30, 2, false)]
+    public void SomebodyFirstSeenSinceJulyWithImportsOnTwoDaysIsWelcomedInPlaceOfTheCover(int month, int day, int importDays, bool isWelcomed)
     {
         var imports = Enumerable.Range(0, importDays).SelectMany(i => new[] { Evening.AddDays(i), Evening.AddDays(i).AddHours(1) }).ToArray();
 
-        Assert.Equal(hasACover, DeckOf(Playing(5).FirstSeen(new DateTimeOffset(2026, month, day, 12, 0, 0, TimeSpan.Zero)).Importing(imports))
-            .Cover != null);
+        var deck = DeckOf(Playing(5).FirstSeen(new DateTimeOffset(2026, month, day, 12, 0, 0, TimeSpan.Zero)).Importing(imports));
+
+        Assert.Equal((isWelcomed, isWelcomed, !isWelcomed), (deck.Hello != null, deck.Brought != null, deck.Cover != null));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26OTHER-001")]
+    public void ANewcomerStaysNewHoweverOftenTheyImportInJanuary()
+    {
+        var newYear = RecapEditions.Year2026.Until;
+        var imports = new[] { newYear.AddDays(-12), newYear.AddDays(-1), newYear, newYear.AddDays(9) };
+
+        var deck = DeckOf(Playing(5).FirstSeen(newYear.AddDays(-12)).Importing(imports));
+
+        Assert.NotNull(deck.Hello);
     }
 
     [Theory]
@@ -285,7 +288,7 @@ public sealed class Deck2026Tests
             slide.HardestTopScores.OrderByDescending(top => top.Score.Score));
         Assert.False(slide.PassedChartsAreToldElsewhere);
         Assert.Null(DeckOf(player with { Scores = Playing(3).Passed(Songs.Take(4), mix: rise).Build().Scores }, others).Rise);
-        Assert.True(DeckOf(OnRise((0, 1, rise))).Rise!.PassedChartsAreToldElsewhere);
+        Assert.True(DeckOf(OnRise((0, 990_000, rise)), others).Rise!.PassedChartsAreToldElsewhere);
     }
 
     [Fact]

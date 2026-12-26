@@ -95,14 +95,35 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
         await ExpectSlide("more");
     }
 
+    private async Task GoToItsEnd()
+    {
+        await GoToTheSet(1440, 900);
+        await Page.EvaluateAsync("document.querySelector('.set .run').scrollTo({ top: 1e6, behavior: 'instant' })");
+        await ExpectOpen(114);
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-021")]
+    [Trait("Verifies", "Y26OTHER-017")]
+    public async Task ForAVisitorItsEndLeadsOnToYourTurnAndBackToWhereTheyWere()
+    {
+        await GoToItsEnd();
+
+        await Page.Keyboard.PressAsync("ArrowDown");
+        await ExpectSlide("yours");
+        await Page.Keyboard.PressAsync("ArrowUp");
+
+        await ExpectSlide("set");
+        await ExpectOpen(114);
+    }
+
     [Fact]
     [Trait("Verifies", "Y26-021")]
     public async Task ItsEndIsTheRarestThingAndAKeyThereGoesNowhere()
     {
-        await GoToTheSet(1440, 900);
+        await SignInTheBrowserAsThePlayerOf(_recap);
+        await GoToItsEnd();
 
-        await Page.EvaluateAsync("document.querySelector('.set .run').scrollTo({ top: 1e6, behavior: 'instant' })");
-        await ExpectOpen(114);
         await Page.Keyboard.PressAsync("ArrowDown");
         await Page.Keyboard.PressAsync("ArrowUp");
 
