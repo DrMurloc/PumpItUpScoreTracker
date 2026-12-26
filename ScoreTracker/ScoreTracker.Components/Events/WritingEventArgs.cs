@@ -5,4 +5,6 @@ public sealed class WritingEventArgs : EventArgs
     public bool On { get; set; }
 
     public bool ByEnter { get; set; }
+
+    public int TooMany { get; set; }
 }

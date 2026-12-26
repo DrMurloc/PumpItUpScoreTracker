@@ -24,6 +24,7 @@
     private bool _isWriting;
     private string? _aside;
     private string? _wrong;
+    private int _tooMany;
 
     [Parameter]
     [Says("The text.")]
@@ -58,7 +59,12 @@
 
     protected bool LooksItUp { get; set; }
 
-    protected internal override string? Wrong => _wrong;
+    protected internal override string? Wrong => _tooMany switch
+    {
+        0 => _wrong,
+        1 => L["That’s one letter too many."],
+        _ => L["That’s {0} letters too many.", _tooMany.ToString("N0")]
+    };
 
     internal string Text { get; private set; } = "";
 
@@ -72,18 +78,18 @@
 
     private IReadOnlyDictionary<string, object>? OnTheFrame => Split(isOnTheBox: false);
 
-    private RenderFragment Box => @<span class="piu-box" data-text data-find="@IsSearch.When()" data-disabled="@Disabled.When()" aria-busy="@(LooksItUp ? "true" : null)">
+    private RenderFragment Box => @<span class="piu-box" data-text data-find="@IsSearch.When()" data-disabled="@Disabled.When()" aria-busy="@(LooksItUp ? "true" : null)" @onwriting="HearWritingAsync">
         @if (Lines > 1)
         {
             <textarea id="@_id" rows="@LinesAtFirst" style="@($"--rows:{LinesAtFirst};--lines:{Lines}")" placeholder="@Placeholder" disabled="@Disabled" aria-labelledby="@NamedBy" aria-invalid="@(Wrong == null ? null : "true")" aria-describedby="@SaidBy(_id)" @attributes="OnTheBox"
-                      data-heard="@Live(_heard)" data-put="@Live(_puts)" @bind:get="Shown" @bind:set="HearAsync" @onwriting="HearWritingAsync"></textarea>
+                      data-heard="@Live(_heard)" data-put="@Live(_puts)" @bind:get="Shown" @bind:set="HearAsync"></textarea>
         }
         else
         {
             @if (LooksItUp) {@WaitingMark.OnAButton} else if (IsSearch) {@IconArt.Draw(IconName.Search)}
             <input id="@_id" type="@TypeOf(InputType)" placeholder="@(IsSearch ? Placeholder ?? Label : Placeholder)" autocomplete="off" inputmode="@KeysFor(InputType)" enterkeyhint="@(IsSearch ? "search" : null)" spellcheck="@(InputType == TextType.Text ? null : "false")" autocapitalize="@(InputType is TextType.Text or TextType.Search ? null : "none")"
                    disabled="@Disabled" aria-label="@(IsSearch ? OwnName : null)" aria-labelledby="@NamedBy" aria-invalid="@(Wrong == null ? null : "true")" aria-describedby="@SaidBy(_id)" @attributes="OnTheBox" data-enter="@OnEnter.HasDelegate.When()"
-                   data-heard="@Live(_heard)" data-put="@Live(_puts)" @bind:get="Shown" @bind:set="HearAsync" @onwriting="HearWritingAsync" />
+                   data-heard="@Live(_heard)" data-put="@Live(_puts)" @bind:get="Shown" @bind:set="HearAsync" />
             @if (InputType == TextType.Secret)
             {
                 <button type="button" class="piu-iconbtn" data-size="small" data-reveal data-local data-show="@L["Show"]" data-hide="@L["Hide"]" aria-label="@L["Show"]" disabled="@Disabled">@IconArt.Draw(IconName.Visible, true)@IconArt.Draw(IconName.Visible, mark: "hidden")</button>
@@ -125,12 +131,14 @@
     {
         _puts++;
         _aside = null;
+        _tooMany = 0;
         Text = _put = text;
     }
 
     private async Task HearAsync(string? typed)
     {
         _heard++;
+        _tooMany = 0;
         var text = typed ?? "";
         if (text == Text) return;
         Text = text;
@@ -156,6 +164,8 @@
 
     private async Task HearWritingAsync(WritingEventArgs writing)
     {
+        if (writing.TooMany > 0) _aside = null;
+        if (!writing.On || _tooMany > 0) _tooMany = writing.TooMany;
         _isWriting = writing.On;
         if (!_isWriting)
         {
@@ -163,7 +173,7 @@
             if (_aside != null) Put(_aside);
         }
 
-        if (writing.ByEnter) await OnEnter.InvokeAsync();
+        if (writing is { ByEnter: true, TooMany: 0 }) await OnEnter.InvokeAsync();
     }
 
     private IReadOnlyDictionary<string, object>? Split(bool isOnTheBox) => More?.Where(each => OnlyOnABox.Contains(each.Key) == isOnTheBox).ToDictionary(each => each.Key, each => each.Value);
