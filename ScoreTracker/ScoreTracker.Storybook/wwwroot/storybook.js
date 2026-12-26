@@ -86,7 +86,31 @@
     setTimeout(() => { c.textContent = 'Copy'; }, 1600);
   });
 
-  document.addEventListener('click', e => e.target.closest('[data-more]')?.closest('[data-cut]').removeAttribute('data-cut'));
+  PIU.arrives('[data-arrows]', box => {
+    const cells = () => $$('.pg-icon', box), hidden = cell => cell.closest('[data-cut]') && cell.getBoundingClientRect().bottom > box.getBoundingClientRect().bottom - 80;
+    const enter = cell => cells().forEach(each => { each.tabIndex = each === cell ? 0 : -1; }), settle = () => { const all = cells(); enter(all.find(each => each.getAttribute('tabindex') === '0') ?? all[0]); };
+    const more = () => $('.pg-more button', box.parentElement); settle(); new MutationObserver(settle).observe(box, { subtree: true, childList: true });
+    box.addEventListener('focusin', e => { const cell = e.target.closest('.pg-icon'); if (!cell) return; enter(cell); if (hidden(cell)) more().click(); });
+    more().addEventListener('click', e => { if (e.isTrusted) cells().find(hidden)?.focus({ preventScroll: true }); }, true);
+    box.addEventListener('keydown', e => {
+      const all = cells(), at = all.indexOf(e.target.closest('.pg-icon')), way = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (at < 0) return; const on = all[at].getBoundingClientRect();
+      const near = way && all.map(each => [each, each.getBoundingClientRect()]).filter(([, a]) => way * (a.top - on.top) > 2).sort(([, a], [, b]) => way * (a.top - b.top) || Math.abs(a.left - on.left) - Math.abs(b.left - on.left))[0]?.[0];
+      const to = { ArrowLeft: all[at - 1], ArrowRight: all[at + 1], Home: all[0], End: all.at(-1) }[e.key] ?? near; if (to) { e.preventDefault(); to.focus(); }
+    });
+  });
+
+  let beat = 0;
+  const tellCard = state => $('#components-reconnect-modal').dispatchEvent(new CustomEvent('components-reconnect-state-changed', { detail: { state } }));
+  const tries = n => {
+    if (n > 12) { tellCard('failed'); return; } $('#components-reconnect-current-attempt').textContent = n; $('#components-reconnect-max-retries').textContent = 12;
+    tellCard(n === 1 ? 'show' : 'retrying'); beat = setTimeout(tries, n < 4 ? 450 : 3000, n + 1);
+  };
+  const plugIn = () => { clearTimeout(beat); if (root.dataset.offline !== undefined) tellCard('hide'); };
+  document.addEventListener('click', e => {
+    const by = e.target.closest('[data-cable]'); if (!by) return; const isOut = by.dataset.cable === 'out';
+    if (isOut) tries(1); else plugIn(); $(`[data-cable=${isOut ? 'in' : 'out'}]`, by.parentElement).focus({ preventScroll: true });
+  });
+  document.addEventListener('close', e => { if ($('[data-cable]', e.target)) plugIn(); }, true);
 
   $$('[data-drawn] [popover]').forEach(box => {
     const by = $(`[popovertarget="${box.id}"]`); box.removeAttribute('popover'); box.dataset.inline = ''; if (box.closest('.ex-phone, [data-drawn=sheet]')) box.dataset.sheet = ''; if (!by) return; by.removeAttribute('popovertarget'); by.dataset.opened = '';
@@ -102,6 +126,7 @@
     const box = Object.assign(document.createElement('div'), { id: d.id, className: d.className }); Object.assign(box.dataset, d.dataset, { inline: '' }, d.closest('.ex-phone') && { shape: 'sheet' });
     box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', d.getAttribute('aria-labelledby')); box.append(...d.childNodes); d.replaceWith(box);
   });
+  $$('.pg-corner').forEach(scene => { const foot = $('.foot', scene); new ResizeObserver(() => scene.style.setProperty('--pg-dock', `${foot.offsetHeight + 12}px`)).observe(foot); });
   const nameParts = box => {
     const draw = () => {
       const all = box.getBoundingClientRect(), card = box.firstElementChild.getBoundingClientRect(); if (!all.width) return;

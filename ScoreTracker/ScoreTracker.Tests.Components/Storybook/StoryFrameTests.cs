@@ -105,7 +105,7 @@ public sealed class StoryFrameTests : StorybookTestBase
     public async Task ALiveExampleAnswersOnceItIsUpAndKeepsWhatWasPressed()
     {
         this.RenderInteractive();
-        var pairs = Open("Icon").FindComponents<LiveExample>().Single();
+        var pairs = Open("Icon").FindComponents<LiveExample>().Single(each => each.FindAll("[aria-label=Favorite]").Count > 0);
 
         await pairs.Find("[aria-label=Favorite]").ClickAsync(new MouseEventArgs());
         await pairs.Find("[aria-label=Pin]").ClickAsync(new MouseEventArgs());

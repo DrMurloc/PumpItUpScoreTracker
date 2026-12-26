@@ -12,6 +12,18 @@
 .pg-widths b{display:block;font:600 var(--type-lead)/1.3 var(--font-display)}
 .pg-widths li>div>span{display:block;color:var(--mix-ink-muted);font-size:var(--type-dense);line-height:1.45}
 @@container widths (max-width:30rem){.pg-widths>li{grid-template-columns:104px minmax(0,1fr)}.pg-widths>li>.pg-mini{grid-row:span 2;align-self:start;margin-top:.25rem}.pg-widths>li>:is(.piu-btn,.acts){grid-column:2;justify-self:start}.pg-widths .acts{justify-content:flex-start}}
+.pg-scene{position:relative;display:grid;place-items:center;min-height:33rem;padding:1.75rem 1.5rem;overflow:hidden;background:var(--mix-bg)}
+.pg-behind{position:absolute;inset:0;isolation:isolate;padding:1.25rem 1.5rem;overflow:hidden;display:grid;align-content:start;gap:1.5rem}
+.pg-dark{position:absolute;inset:0;background:var(--scrim)}
+.pg-scene>.piu-dialog{position:relative;isolation:isolate}
+.pg-corner{min-height:29rem;place-items:start center}
+.pg-corner>.piu-toast{position:absolute;left:16px;bottom:16px;width:min(400px,calc(100% - 32px))}
+.pg-open{display:grid;justify-items:center;padding:1.25rem 1rem}
+@@container stage (max-width:34rem){
+  .pg-corner>.piu-dialog{border-radius:var(--round-3) var(--round-3) 0 0;border-width:1px 0 0;grid-template-rows:auto auto minmax(0,1fr) auto}
+  .pg-corner>.piu-dialog>.grab{display:block}.pg-corner>.piu-dialog>.foot>.piu-btn{flex:1 1 40%;min-height:3rem}
+}
+@@container stage (max-width:30rem){.pg-corner{place-items:end stretch;padding:0}.pg-corner>.piu-toast{left:12px;width:calc(100% - 24px);bottom:var(--pg-dock)}}
 .pg-ways td:not(:first-child),.pg-ways th:not(:first-child){text-align:center}
 .scroll:has(>.pg-ways)+p{margin-top:1rem}
 .pg-drawn{width:100%}
@@ -26,6 +38,8 @@
 <Section Title="While it’s open">
     <p>It opens at once, with its title, and fills in. The grey shapes only come after a second, so a quick answer doesn’t blink.</p>
     <Example Of="typeof(Examples.Dialog.WhileItFills)" Drawn="true" />
+    <p>A corner message can still be pressed while a dialog is open. On a phone it’s above the buttons.</p>
+    <Example Of="typeof(Examples.Dialog.ACornerMessage)" Flush="true" NoCode="true" />
 </Section>
 
 <Section Title="Ways out">
