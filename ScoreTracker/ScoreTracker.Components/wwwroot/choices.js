@@ -30,12 +30,18 @@
 
   addEventListener('click', e => {
     const by = e.target.closest?.('.piu-choices > .label [data-turns]'), set = by?.closest('.piu-choices'); if (!set || by.matches(':disabled, [aria-disabled=true]')) return;
-    const boxes = all(TICK, set).filter(box => !box.disabled); for (const box of boxes) box.checked = by.dataset.turns === 'on'; if (boxes.length && set.matches(SET)) { note(set); tell(boxes[0], set); }
+    const ticks = all(TICK, set), boxes = ticks.filter(box => !box.disabled), on = by.dataset.turns === 'on', isNeeded = !on && set.matches('[data-one-stays]') && !ticks.some(box => box.disabled && box.checked);
+    boxes.forEach((box, at) => { box.checked = on || isNeeded && at === 0; }); set.toggleAttribute('data-staying', isNeeded); if (boxes.length && set.matches(SET)) { note(set); tell(boxes[0], set); }
   });
   document.addEventListener('click', e => {
     const by = e.target.closest?.(`${TICK}, [data-stays]`), set = by?.closest('[data-one-stays]'); if (!set) return;
     const isLast = by.dataset.stays !== undefined || !by.checked && !all(TICK, set).some(box => box.checked); set.toggleAttribute('data-staying', isLast); if (isLast) e.preventDefault();
   }, true);
+
+  const RADIO = ':is(.piu-seg, .piu-cards, .piu-mix) input[type=radio]'; let focused = null;
+  document.addEventListener('pointerdown', () => { focused = null; }, true);
+  document.addEventListener('focusin', ({ target }) => { focused = target.matches(RADIO) ? target : null; });
+  PIU.arrives(RADIO, box => { if (focused && !focused.isConnected && box.name === focused.name && box.value === focused.value && document.activeElement === document.body) box.focus({ preventScroll: true }); });
 
   PIU.arrives('.piu-seg[data-remember]', seg => { const was = PIU.kept(seg.dataset.remember), box = was === null ? null : all(TICK, seg)[+was]; if (box && !box.checked) box.click(); });
   document.addEventListener('change', e => { const seg = e.isTrusted && e.target.closest?.('.piu-seg[data-remember]'); if (seg) PIU.keep(seg.dataset.remember, String(all(TICK, seg).indexOf(e.target))); });
@@ -44,13 +50,20 @@
   if (!CSS.supports('appearance', 'base-select')) PIU.arrives(`${LIST} option[data-words]`, row => { row.label = row.dataset.words; });
   document.addEventListener('click', e => { const list = e.target.closest?.('.piu-field[data-inline] > .label')?.parentElement.querySelector(`${LIST}:enabled`); if (list) try { list.showPicker(); } catch { } });
 
-  const again = new WeakMap(), rowOf = el => el.closest?.('.piu-setting[data-saved]');
-  document.addEventListener('change', e => { const row = rowOf(e.target); if (row) again.set(row, { box: e.target, value: e.target.value }); }, true);
+  const CONTROL = '.piu-setting[data-saved] > .control', OPENS = '[popovertarget], [command], [aria-expanded]', again = new WeakMap(), nameOf = by => by.getAttribute('aria-label') ?? (by.labels?.[0] ?? by).textContent;
+  const remember = by => { const control = by && !by.matches('[data-local], [aria-disabled=true]') && by.closest(`dialog, ${CONTROL}`); if (control && control.matches(CONTROL)) again.set(control, { by, name: nameOf(by), value: by.value }); };
+  document.addEventListener('change', e => remember(e.target), true);
+  document.addEventListener('click', e => remember(e.target.closest?.(`button:not(${OPENS})`)), true);
+  document.addEventListener('folderpicked', e => remember(e.target.querySelector(`.lv[data-folder="${CSS.escape(e.detail.folder)}"]`)), true);
+  const theOneAgain = control => {
+    const { by, name } = again.get(control) ?? {}, buttons = all('button, a', control); if (by?.isConnected) return by;
+    return by && all(by.localName, control).find(each => nameOf(each) === name) || buttons.find(each => each.matches(OPENS)) || (buttons.length === 1 ? buttons[0] : null);
+  };
   document.addEventListener('click', e => {
-    const row = e.target.closest?.('[data-resend]') && rowOf(e.target); if (!row) return; const { box, value } = again.get(row) ?? {};
-    if (!box?.isConnected) { row.querySelector('.control :is(button, a)')?.click(); return; }
-    (box.hidden ? box.parentElement.querySelector(':scope > button') : box).focus({ preventScroll: true }); if (box.matches(TICK)) { box.click(); return; }
-    box.value = value; for (const type of ['input', 'change']) box.dispatchEvent(new Event(type, { bubbles: true }));
+    const control = e.target.closest?.('[data-resend]')?.closest('.piu-setting').querySelector(':scope > .control'), by = control && theOneAgain(control); if (!by) return;
+    const shut = by.closest('[popover]:not(:popover-open)'); (by.hidden ? by.parentElement.querySelector(':scope > button') : shut ? PIU.openerOf(shut) : by)?.focus({ preventScroll: true });
+    if (by.matches(`${TICK}, button, a`)) { by.click(); return; }
+    by.value = again.get(control).value; for (const type of ['input', 'change']) by.dispatchEvent(new Event(type, { bubbles: true }));
   });
 })();
 (() => {
@@ -67,7 +80,7 @@
 })();
 (() => {
   const ROW = '.piu-tabs', PARTS = `${ROW}[role=tablist]`, SOON = 300, tabsOf = row => [...row.querySelectorAll(':scope > [role=tab]')], idOf = tab => tab.getAttribute('aria-controls'), partOf = tab => document.getElementById(idOf(tab));
-  const states = new WeakMap(), stateOf = row => states.get(row) ?? states.set(row, { told: +row.dataset.picks || 0, mine: row.dataset.open }).get(row);
+  const states = new WeakMap(), stateOf = row => states.get(row) ?? states.set(row, { told: +row.dataset.picks || 0, mine: row.dataset.open }).get(row), pulled = new WeakSet();
   const middle = (row, isSmooth) => { const on = row.querySelector(':scope > :is([aria-current], [aria-selected=true])'); if (on) row.scrollTo({ left: on.offsetLeft - Math.max(0, row.clientWidth - on.offsetWidth) / 2, behavior: isSmooth && !PIU.calm() ? 'smooth' : 'instant' }); };
   const show = (row, id) => {
     const tabs = tabsOf(row), to = tabs.find(tab => idOf(tab) === id); if (!to) return; const isThere = partOf(to) !== null;
@@ -79,7 +92,7 @@
   const settle = row => { const state = stateOf(row), heard = +row.dataset.picks; state.told = Math.max(state.told, heard); show(row, heard < state.told ? state.mine : row.dataset.open); };
   document.addEventListener('click', e => {
     const tab = e.target.closest?.(`${PARTS} > [role=tab]`), row = tab?.parentElement; if (!tab) return;
-    const state = stateOf(row); state.mine = idOf(tab); if (row.dataset.picks !== undefined) state.told++; show(row, state.mine); middle(row, true);
+    const state = stateOf(row); state.mine = idOf(tab); if (row.dataset.picks !== undefined) state.told++; show(row, state.mine); pulled.delete(row); middle(row, true);
     if (row.closest('[data-offline]')) e.stopImmediatePropagation();
   });
   document.addEventListener('keydown', e => {
@@ -93,8 +106,11 @@
     if (e.detail.state === 'hide') setTimeout(() => document.querySelectorAll(`${PARTS}[data-picks]`).forEach(row => { const state = stateOf(row); if (+row.dataset.picks < state.told) { state.told = +row.dataset.picks; tabsOf(row).find(tab => idOf(tab) === state.mine)?.click(); } }), SOON);
   }, true);
 
-  const sizes = new ResizeObserver(seen => { const rows = new Set(seen.map(({ target }) => target.closest(ROW))); requestAnimationFrame(() => rows.forEach(row => { if (row) middle(row); })); });
-  PIU.arrives(ROW, row => { middle(row); for (const each of [row, ...row.children]) sizes.observe(each); });
+  const sizes = new ResizeObserver(seen => { const rows = new Set(seen.filter(({ target }) => !pulled.has(target.parentElement)).map(({ target }) => target.closest(ROW))); requestAnimationFrame(() => rows.forEach(row => { if (row) middle(row); })); });
+  PIU.arrives(ROW, row => {
+    middle(row); for (const each of [row, ...row.children]) sizes.observe(each);
+    for (const type of ['pointerdown', 'wheel', 'focusin']) row.addEventListener(type, () => { pulled.add(row); }, { passive: true });
+  });
   PIU.arrives('.piu-chips[data-rail]', rail => {
     const on = rail.querySelector(':scope > :is(:has(:checked), [aria-current])'); if (!on) return; let isTouched = false;
     const go = () => { if (!isTouched) rail.scrollLeft = on.offsetLeft - rail.offsetLeft - 44; }; go(); void document.fonts.ready.then(go);

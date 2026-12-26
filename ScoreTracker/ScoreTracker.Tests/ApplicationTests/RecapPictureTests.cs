@@ -1,0 +1,95 @@
+using System.Linq;
+using System.Threading.Tasks;
+using ScoreTracker.Data.Clients;
+using ScoreTracker.Domain.Records;
+using SkiaSharp;
+using Xunit;
+
+namespace ScoreTracker.Tests.ApplicationTests;
+
+public sealed class RecapPictureTests
+{
+    private const int NameStartsAt = 176;
+    private const float NameStandsOn = 133.44f;
+    private const int SizeOfAName = 66;
+
+    private readonly SkiaShareCardRenderer _renderer = new();
+
+    private static RecapShareCard CardOf(string name)
+    {
+        return new RecapShareCard(name, new RecapShareCard.Face(null, "P", 95), "2026", "Cool Head",
+            new RecapShareCard.Sign("<path d=\"M0 0H64V64H0Z\"/>", 0, 0, 64, 64));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-026")]
+    public async Task ItIs1200By630AndDrawnOnceForTheSameCard()
+    {
+        var drawn = await _renderer.RenderRecapCard(CardOf("PLAYERONE"));
+
+        using var picture = SKBitmap.Decode(drawn);
+        Assert.Equal((1200, 630), (picture.Width, picture.Height));
+        Assert.Same(drawn, await _renderer.RenderRecapCard(CardOf("PLAYERONE")));
+        Assert.NotSame(drawn, await _renderer.RenderRecapCard(CardOf("PLAYERTWO")));
+    }
+
+    [Theory]
+    [InlineData("PLAYERONE", "barlow-condensed-700")]
+    [InlineData("구두쇠", "recap-names-ko")]
+    [InlineData("東方の星", "recap-names-ja")]
+    [InlineData("ダンサー", "recap-names-ja")]
+    [InlineData("Дмитрий", "recap-names-ja")]
+    [Trait("Verifies", "DECK-026")]
+    public async Task ANameIsDrawnInTheLettersOfOurOwnFiles(string name, string file)
+    {
+        using var picture = SKBitmap.Decode(await _renderer.RenderRecapCard(CardOf(name)));
+
+        using var stream = typeof(SkiaShareCardRenderer).Assembly.GetManifestResourceStream($"{file}.ttf")!;
+        using var letters = SKTypeface.FromStream(stream);
+        Assert.True(letters.ContainsGlyphs(name));
+        using var font = new SKFont(letters, SizeOfAName) { Subpixel = true, Hinting = SKFontHinting.None, LinearMetrics = true };
+        using var black = new SKPaint { Color = SKColor.Parse("#120D00"), IsAntialias = true };
+        using var expected = new SKBitmap(picture.Info);
+        using (var canvas = new SKCanvas(expected))
+        {
+            canvas.Clear(SKColors.White);
+            canvas.DrawText(name, NameStartsAt, NameStandsOn, font, black);
+        }
+
+        for (var x = NameStartsAt; x < NameStartsAt + font.MeasureText(letters.GetGlyphs(name)); x++)
+        for (var y = 80; y < 148; y++)
+            Assert.True(expected.GetPixel(x, y) == picture.GetPixel(x, y), $"{name} is drawn another way at {x}, {y}");
+    }
+
+    [Theory]
+    [InlineData("The Debut")]
+    [InlineData("El debut")]
+    [InlineData("데뷔")]
+    [InlineData("デビュー")]
+    [Trait("Verifies", "DECK-026")]
+    public async Task ALongNameDoesNotCoverThePlayerOnTheStage(string label)
+    {
+        async Task<int> SeenOfTheFace(string name)
+        {
+            using var picture = SKBitmap.Decode(await _renderer.RenderRecapCard(CardOf(name) with { IsOnTheStage = true, Label = label }));
+            return picture.Pixels.Count(pixel => pixel == SKColor.FromHsl(95, 38, 30));
+        }
+
+        Assert.Equal(await SeenOfTheFace("P"), await SeenOfTheFace("A NAME OF THIRTY-FOUR LETTERS, WIDE"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-026")]
+    public async Task ASpaceNoneOfOurFilesHasIsStillASpace()
+    {
+        Assert.Equal(await _renderer.RenderRecapCard(CardOf("957 384")), await _renderer.RenderRecapCard(CardOf("957\u202f384")));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-026")]
+    public async Task ALetterNoneOfOurFilesHasIsLeftOut()
+    {
+        Assert.Equal(await _renderer.RenderRecapCard(CardOf("AB")), await _renderer.RenderRecapCard(CardOf("\U0001F9EAA\u200eB")));
+        Assert.Equal(await _renderer.RenderRecapCard(CardOf(string.Empty)), await _renderer.RenderRecapCard(CardOf("\U0001F9EA")));
+    }
+}

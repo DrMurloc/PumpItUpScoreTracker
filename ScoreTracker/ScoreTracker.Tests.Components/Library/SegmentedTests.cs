@@ -84,6 +84,18 @@ public sealed class SegmentedTests : ComponentTestBase
         Assert.Null(set.Find(".piu-seg").GetAttribute("role"));
     }
 
+    [Fact]
+    public void WhereANoteOrAReasonCanComeTheSetStandsInItsFrameFromTheStart()
+    {
+        var (noted, reasoned) = (Draw(p => p.Add(s => s.Note, null), Periods[..2]), Draw(p => p.Add(s => s.Why, null), Periods[..2]));
+
+        Assert.Equal(("Period", 0), (noted.Find(".piu-field > .label").TextContent, noted.FindAll(".help").Count));
+        Assert.Single(noted.FindAll(".piu-field > .piu-seg"));
+        Assert.Single(reasoned.FindAll(".piu-why > .piu-seg"));
+        Assert.Empty(reasoned.FindAll("small:not(.piu-seg small)"));
+        Assert.Empty(Draw(_ => { }, Periods[..2]).FindAll(".piu-field, .piu-why"));
+    }
+
     [Theory]
     [InlineData(typeof(Field))]
     [InlineData(typeof(SettingRow))]

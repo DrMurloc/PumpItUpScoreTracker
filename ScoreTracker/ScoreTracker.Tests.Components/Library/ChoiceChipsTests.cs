@@ -66,6 +66,18 @@ public sealed class ChoiceChipsTests : ComponentTestBase
         Assert.True(chips.FindAll("input")[0].HasAttribute("data-on"));
     }
 
+    [Theory]
+    [InlineData("a s r", "a")]
+    [InlineData("a s r f", "f")]
+    public async Task WhereOneStaysAllPressedAgainLeavesTheFirstOneOrOneThatIsOff(string picked, string stays)
+    {
+        var chips = Draw(picked.Split(' '), p => p.Add(c => c.OneStays, true).Add(c => c.All, "All 4"));
+
+        await chips.Find(".all > button").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal([stays], _heard);
+    }
+
     [Fact]
     [Trait("Verifies", "LIB-017")]
     public void WithAddressesEachChipIsALinkAndTheLastOneThatStaysHasNone()

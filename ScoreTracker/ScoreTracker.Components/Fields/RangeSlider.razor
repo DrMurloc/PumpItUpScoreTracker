@@ -113,7 +113,7 @@
     private Task HearAsync(bool isLow, string? text)
     {
         if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var to)) return Task.CompletedTask;
-        return _pick.TellAsync(isLow ? Now with { From = Math.Min(to, High) } : Now with { To = IsSpan ? Math.Max(to, Low) : to }, ValueChanged);
+        return TellAsync(_pick, isLow ? Now with { From = Math.Min(to, High) } : Now with { To = IsSpan ? Math.Max(to, Low) : to }, ValueChanged);
     }
 
     private RenderFragment Line => @<text>

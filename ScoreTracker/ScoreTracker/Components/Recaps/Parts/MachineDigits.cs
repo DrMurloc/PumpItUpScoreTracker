@@ -42,6 +42,8 @@ public static class MachineDigits
                 [(45, 48, 8), (78, 48, 8), (78, 88, 8), (45, 88, 8)],
                 [(57, 60, 2), (66, 60, 2), (66, 76, 2), (57, 76, 2)],
                 [(52, 0, 2), (67, 0, 2), (26, 88, 2), (11, 88, 2)]]),
+            ['?'] = (62, [[(4, 0, 2), (62, 0, 12), (62, 48, 8), (42, 60, 2), (20, 60, 2), (20, 44, 8), (40, 34, 3),
+                (40, 22, 3), (0, 22, 2)], [(20, 68, 2), (42, 68, 2), (42, 88, 2), (20, 88, 2)]]),
             ['s'] = (56, [[(0, 22, 12), (54, 22, 2), (50, 41, 2), (22, 41, 3), (22, 46, 3), (56, 46, 12),
                 (56, 88, 12), (0, 88, 2), (4, 69, 2), (34, 69, 3), (34, 64, 3), (0, 64, 12)]]),
             ['t'] = (42, [[(8, 4, 2), (30, 4, 2), (30, 22, 2), (42, 22, 2), (40, 41, 2), (30, 41, 2), (30, 69, 3),
@@ -65,10 +67,15 @@ public static class MachineDigits
         return Digits.GetValueOrDefault(letter);
     }
 
+    public static (int Width, IReadOnlyList<IReadOnlyList<(int X, int Y, int Round)>> Outlines) ShapeOf(char digit)
+    {
+        return Shapes[digit];
+    }
+
     public static string WithLongerStems(char digit, double by)
     {
         return string.Concat(Shapes[digit].Outlines.Select(corners => Rounded(corners
-            .Select(corner => (corner.X, corner.Y + Pulled(corner.Y, by), corner.Round)).ToArray())));
+            .Select(corner => ((double)corner.X, corner.Y + Pulled(corner.Y, by), (double)corner.Round)).ToArray())));
     }
 
     private static double Pulled(int y, double by)
@@ -83,20 +90,20 @@ public static class MachineDigits
 
     private static string Rounded((int X, int Y, int Round)[] corners)
     {
-        return Rounded(corners.Select(corner => (corner.X, (double)corner.Y, corner.Round)).ToArray());
+        return Rounded(corners.Select(corner => ((double)corner.X, (double)corner.Y, (double)corner.Round)).ToArray());
     }
 
-    private static string Rounded((int X, double Y, int Round)[] corners)
+    public static string Rounded((double X, double Y, double Round)[] corners)
     {
         var path = new StringBuilder();
         for (var i = 0; i < corners.Length; i++)
         {
             var corner = corners[i];
             path.Append(i == 0 ? 'M' : 'L').Append(Toward(corners[(i + corners.Length - 1) % corners.Length]))
-                .Append(CultureInfo.InvariantCulture, $"Q{corner.X} {corner.Y} ")
+                .Append(CultureInfo.InvariantCulture, $"Q{corner.X:0.##} {corner.Y:0.##} ")
                 .Append(Toward(corners[(i + 1) % corners.Length]));
 
-            string Toward((int X, double Y, int Round) next)
+            string Toward((double X, double Y, double Round) next)
             {
                 var length = Math.Sqrt(Math.Pow(next.X - corner.X, 2) + Math.Pow(next.Y - corner.Y, 2));
                 var share = Math.Min(corner.Round, length / 2) / length;

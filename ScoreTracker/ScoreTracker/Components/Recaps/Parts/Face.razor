@@ -5,7 +5,7 @@
 }
 else
 {
-    <span class="@Look" style="--h:@Hue" aria-hidden="true">@Initial</span>
+    <span class="@Look" style="--h:@HueOf(Of)" aria-hidden="true">@InitialOf(Of)</span>
 }
 
 @code {
@@ -15,7 +15,13 @@ else
 
     private string Look => Class == null ? "face" : $"face {Class}";
 
-    private long Hue => (BitConverter.ToUInt32(Of.Id.ToByteArray()) * 47L + 95) % 360;
+    public static int HueOf(RecapPerson person)
+    {
+        return (int)((BitConverter.ToUInt32(person.Id.ToByteArray()) * 47L + 95) % 360);
+    }
 
-    private string Initial => Of.Name.EnumerateRunes().Where(Rune.IsLetterOrDigit).Select(r => r.ToString()).FirstOrDefault() ?? "?";
+    public static string InitialOf(RecapPerson person)
+    {
+        return person.Name.EnumerateRunes().Where(Rune.IsLetterOrDigit).Select(r => r.ToString()).FirstOrDefault() ?? "?";
+    }
 }

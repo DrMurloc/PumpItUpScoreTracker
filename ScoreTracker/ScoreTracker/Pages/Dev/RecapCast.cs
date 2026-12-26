@@ -12,6 +12,7 @@ namespace ScoreTracker.Web.Pages.Dev;
 public sealed partial class RecapCast(string folder)
 {
     public const string Self = "self";
+    private const string Stranger = "stranger";
     private const string Player = "0";
     private const int NobodyInTheMocks = 1_000_000;
 
@@ -27,14 +28,14 @@ public sealed partial class RecapCast(string folder)
     private readonly Lazy<IReadOnlyDictionary<string, string>> _jackets = new(() => JacketsIn(folder));
     private readonly MockedThings _things = new(folder);
 
-    public OpenedRecap? Open(string who, string viewer, bool isFinal = false)
+    public OpenedRecap? Open(string who, string viewer, bool isFinal = false, bool isLate = false)
     {
-        return Seen(who, viewer) is { } told && told with { IsFinal = isFinal } is { } seen
-            ? new OpenedRecap(RecapEditions.Year2026, seen, seen.Deck!, _charts)
+        return Seen(who, viewer, isLate) is { } told && told with { IsFinal = isFinal } is { } seen
+            ? new OpenedRecap(RecapEditions.Year2026, seen, _charts)
             : null;
     }
 
-    public SeenRecap? Seen(string who, string viewer)
+    public SeenRecap? Seen(string who, string viewer, bool isLate = false)
     {
         using var cast = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "cast.json")));
         if (!cast.RootElement.TryGetProperty(who, out var told)) return null;
@@ -43,15 +44,20 @@ public sealed partial class RecapCast(string folder)
         var plays = new MockedPlays(told, ChartCalled);
         var groups = new MockedGroups(told, IdOf);
         var doors = new MockedDoors(told, ChartCalled, IdOf, _things);
+        var start = new MockedStart(told, ChartCalled);
+        if (start.InItsPlace(isLate, viewer == Self) is { } page)
+            return new SeenRecap(IdOf(Player), viewer == Self, people, null) { InItsPlace = page, IsSeenBySomebodySignedIn = viewer != Stranger };
+
         return new SeenRecap(IdOf(Player), viewer == Self, people, new RecapDeck(Array.Empty<PlainFacts>())
         {
-            Cover = CoverOf(told), Goodbye = GoodbyeOf(told), Year = YearOf(told), Type = TypeOf(told), Early = EarlyOf(told),
+            Hello = start.Hello(), NameGotHereFirst = start.NameGotHereFirst(), Brought = start.Brought(), Ahead = start.Ahead(),
+            HardestPass = start.HardestPass(), Next = start.Next(), Cover = CoverOf(told), Goodbye = GoodbyeOf(told), Year = YearOf(told), Type = TypeOf(told), Early = EarlyOf(told),
             Grudge = plays.Grudge(), Rise = plays.Rise(), OlderMixes = plays.OlderPumps(), CoOps = plays.CoOps(),
             Flag = groups.Flag(), Community = groups.Community(), Card = CardOf(told), More = doors.More(), InTheWorld = doors.InTheWorld(),
             TheWholeSet = doors.TheWholeSet(), Known = doors.Known()
         })
         {
-            WorkedOutOn = new DateOnly(2027, 1, 14), Shared = SharedOf(told, groups),
+            IsSeenBySomebodySignedIn = viewer != Stranger, WorkedOutOn = new DateOnly(2027, 1, 14), Shared = SharedOf(told, groups),
             Summaries = told.GetProperty("people").EnumerateObject().Where(person => people.ContainsKey(IdOf(person.Name)))
                 .ToDictionary(person => IdOf(person.Name), person => _things.SummaryOf(person.Value, ChartCalled)),
             Communities = groups.CommunitiesNamedTo(viewer)

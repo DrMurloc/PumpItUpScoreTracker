@@ -26,14 +26,19 @@ internal static class OnRise
             .OrderByDescending(passed => (int)passed.Chart.Level).ThenBy(passed => passed.Top!.Others)
             .ThenBy(passed => passed.Chart.FullName(), StringComparer.Ordinal).DistinctBy(passed => passed.Chart.Id)
             .Select(passed => passed.Top!).ToArray();
-        return new RiseSlide(year.ChartsOnRise, scores.Where(passed => passed.Score.Score == RecapPlay.PerfectScore)
-            .Select(passed => passed.Chart.Id).Distinct().Count(), scores[0].Score)
+        return new RiseSlide(year.ChartsOnRise, PerfectGamesOf(year), scores[0].Score)
         {
             TopScores = top.Length,
             HardestTopScores = top.Take(ListedAtMost).ToArray(),
             PlayedBothWays = BothWaysOf(WhoTheyPlayWith.ChartsPassedBothWays(year.Year.Player)),
             PassedChartsAreToldElsewhere = year.IsOnRiseAlone || what is WhatHappened.TheCrossover
         };
+    }
+
+    public static int PerfectGamesOf(TheirYear year)
+    {
+        return year.OnAKeyboard.SelectMany(mix => mix.PassedCharts.Values).Where(passed => passed.BestScore == RecapPlay.PerfectScore)
+            .Select(passed => passed.Chart.Id).Distinct().Count();
     }
 
     private static TopScore? TopScoreOf(ScoreOnRise score, TheirYear year, BestPasses everybodys)

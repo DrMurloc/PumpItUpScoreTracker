@@ -16,6 +16,7 @@ public static class RecapsRegistrationExtensions
         services.AddTransient<EverybodyReader>();
         services.AddTransient<RecapMaker>();
         services.AddTransient<EverybodysSummaries>();
+        services.AddTransient<WhatToShowInstead>();
         services.AddSingleton<RecapGate>();
         services.AddSingleton<RecapRuns>();
         services.AddSingleton<KeptMornings>();

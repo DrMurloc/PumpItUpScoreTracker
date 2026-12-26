@@ -72,7 +72,9 @@
         _all = Keyed.By(_isGone ? [new Choice<T>(Value, $"{Value}"), .. Items] : Items);
     }
 
-    private Task PickAsync(string? key) => _pick.TellAsync(_all.Where(each => each.Key == key).Select(each => each.Choice.Value).FirstOrDefault()!, ValueChanged);
+    private Task PickAsync(string? key) => string.IsNullOrEmpty(key) && NoneWords != null
+        ? TellAsync(_pick, default!, ValueChanged)
+        : _all.Where(each => each.Key == key).Select(each => TellAsync(_pick, each.Choice.Value, ValueChanged)).FirstOrDefault() ?? Task.CompletedTask;
 
     private RenderFragment Box => @<text>
         <span class="piu-box" data-select data-size="@(Inline ? "small" : null)" data-disabled="@Disabled.When()">

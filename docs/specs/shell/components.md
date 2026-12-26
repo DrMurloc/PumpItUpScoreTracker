@@ -84,7 +84,7 @@ stay open, with what was typed in it, while the page behind it changes.
 ### Requirement: LIB-007 A dialog lets you out, and asks when words would be lost
 A dialog MUST close by its X, by Escape, by a press beside it and by the browser's Back, which MUST leave the reader on
 the page, and on a phone by pulling it down. When something typed in it isn't saved, each of these MUST ask first, in
-the dialog's own foot.
+the dialog's own foot. What is discarded there MUST be as it was when the dialog opened, on the page too.
 
 #### Scenario: nothing typed
 - **GIVEN** a dialog with an empty box
@@ -96,6 +96,11 @@ the dialog's own foot.
 - **WHEN** the reader presses beside it
 - **THEN** the dialog stays and asks at its foot
 - **AND** another Escape goes back to writing
+
+#### Scenario: filters that are discarded
+- **GIVEN** a dialog with a range that was 20 to 60 when it opened and is 5 to 10 now
+- **WHEN** the reader closes it and discards the change
+- **THEN** the range is 20 to 60 again, and so is the list behind it
 
 ### Requirement: LIB-008 A menu answers the keyboard, and a link in it is a link
 A menu MUST open under its button on one press, one at a time, and MUST answer the keys in the table. An entry that goes
@@ -216,13 +221,20 @@ left only when that is true.
 
 ### Requirement: LIB-016 A choice shows at once, and goes back when it's refused
 A switch, a checkbox, a segment, a chip or a list MUST show the reader's choice on the press, before the server has
-answered. When the server refuses it, it MUST go back to what holds, and say so.
+answered. When the server refuses it, it MUST go back to what holds, and say so. Trying again MUST make the same choice
+once more. When saving breaks in a way nobody expected, the page MUST say that something went wrong. What comes with a
+choice, such as a note about it, MUST leave the focus where it is.
 
 #### Scenario: a setting that doesn't save
 - **GIVEN** a switch that is off
 - **WHEN** the reader turns it on and the server can't save it
 - **THEN** it was on at once
 - **AND** it is off again, with a line that says it didn't save
+
+#### Scenario: trying a folder again
+- **GIVEN** a folder picker that is back on S20 because S24 couldn't be saved
+- **WHEN** the reader presses Try again
+- **THEN** it is on S24 once more
 
 ### Requirement: LIB-017 A choice that belongs in the address is a link
 Where a page keeps a choice in its address, each answer MUST be a real link: it works without the live connection, opens

@@ -178,11 +178,9 @@ internal sealed class TheDoors(Lines lines, Told told)
 
     private MoreDoor? ThirdCabinet()
     {
-        var charts = _year.Player.Scores.OlderMixes.Where(record => record is { Mix: MixEnum.XX, IsBroken: false })
-            .Select(record => record.ChartId).Distinct()
-            .Where(chart => _player.PassedCharts.ContainsKey(chart) && lines.Year.Phoenix.PassedCharts.ContainsKey(chart)).ToArray();
-        return charts.Length >= ChartsOnThreeMixes
-            ? new MoreDoor.ThirdCabinetsTheCharm(charts.Length) { Best = BehindTheDoors.TheBestOf(charts, lines.Year.Phoenix, _player) }
+        var charts = BehindTheDoors.PassedOnXxToo(_year.Player, lines.Year.Phoenix, _player);
+        return charts.Count >= ChartsOnThreeMixes
+            ? new MoreDoor.ThirdCabinetsTheCharm(charts.Count) { Best = BehindTheDoors.TheBestOf(charts, lines.Year.Phoenix, _player) }
             : null;
     }
 

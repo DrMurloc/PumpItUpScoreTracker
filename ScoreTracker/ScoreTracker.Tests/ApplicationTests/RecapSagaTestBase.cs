@@ -51,6 +51,9 @@ public abstract class RecapSagaTestBase
     private protected readonly Mock<IOfficialPlacementReader> _boards = new();
     private protected readonly List<PlayerMadeCommunity> _communities = new();
     private protected readonly Dictionary<Guid, DateTimeOffset> _firstSeen = new();
+    private protected readonly List<OfficialImportRun> _imports = new();
+    private protected readonly List<WeekOnBoards> _weeksOnBoards = new();
+    private protected readonly List<TitleAchievedRecord> _titlesOnPhoenix = new();
     private protected RecapSaga _saga;
 
     protected int _runsAskedFor;
@@ -64,7 +67,7 @@ public abstract class RecapSagaTestBase
                 It.IsAny<IEnumerable<Guid>?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => new[] { _chart });
         _scores.Setup(s => s.GetPlays(RecapEditions.Year2026.Mixes, RecapEditions.Year2026.From,
-                RecapEditions.Year2026.Until, It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
+                RecapEditions.Year2026.FinalFrom, It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
             .Returns((IReadOnlyCollection<MixEnum> _, DateTimeOffset _, DateTimeOffset _, Guid? userId, CancellationToken _) =>
                 Streamed(_plays.Where(play => userId == null || play.UserId == userId)));
         _scores.Setup(s => s.GetRecords(It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
@@ -77,7 +80,7 @@ public abstract class RecapSagaTestBase
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<ScoreJournalEntry>());
         _scores.Setup(s => s.GetOfficialImports(It.IsAny<MixEnum>(), It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<OfficialImportRun>());
+            .ReturnsAsync((MixEnum _, Guid? userId, CancellationToken _) => _imports.Where(import => userId == null || import.UserId == userId).ToArray());
         _recaps.Setup(r => r.Save("2026", It.IsAny<DateTimeOffset>(), It.IsAny<IReadOnlyCollection<Recap>>(),
                 It.IsAny<CancellationToken>()))
             .Callback<string, DateTimeOffset, IReadOnlyCollection<Recap>, CancellationToken>((_, at, recaps, _) =>
@@ -113,6 +116,9 @@ public abstract class RecapSagaTestBase
             .ReturnsAsync(Array.Empty<AccountPlacement>());
         _boards.Setup(b => b.GetAccountsOnChartBoards(MixEnum.Phoenix2, RecapEditions.Year2026.From, RecapEditions.Year2026.Until, It.IsAny<Guid?>(),
             It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<AccountOnBoard>());
+        _boards.Setup(b => b.GetWeeksOnBoards(MixEnum.Phoenix2, It.IsAny<IReadOnlyCollection<Guid>>(), RecapEditions.Year2026.FinalFrom,
+            It.IsAny<CancellationToken>())).ReturnsAsync((MixEnum _, IReadOnlyCollection<Guid> players, DateTimeOffset _, CancellationToken _) =>
+            _weeksOnBoards.Where(week => players.Contains(week.UserId)).ToArray());
         _boards.Setup(b => b.GetAveragePopularity(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, double>());
         var challenges = new Mock<IChallengeEntryReader>();
@@ -130,7 +136,7 @@ public abstract class RecapSagaTestBase
         var ratings = new Mock<IPlayerStatsReader>();
         ratings.Setup(r => r.GetStats(MixEnum.Phoenix2, It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<PlayerStatsRecord>());
-        _ratingHistory.Setup(r => r.GetFirstSeen(It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
+        _ratingHistory.Setup(r => r.GetFirstSeen(It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => _firstSeen);
         _ratingHistory.Setup(r => r.GetHistory(MixEnum.Phoenix, It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<PlayerRatingRecord>());
@@ -145,6 +151,8 @@ public abstract class RecapSagaTestBase
             It.IsAny<CancellationToken>())).ReturnsAsync(() => _titlesHeld);
         _titles.Setup(t => t.GetCompletedTitles(MixEnum.Phoenix2, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((MixEnum _, Guid userId, CancellationToken _) => _titlesHeld.Where(title => title.UserId == userId));
+        _titles.Setup(t => t.GetUsersWithTitles(MixEnum.Phoenix, It.IsAny<IEnumerable<Name>>(),
+            It.IsAny<CancellationToken>())).ReturnsAsync(() => _titlesOnPhoenix);
         _skills.Setup(s => s.GetBracketShares(It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => new Dictionary<Guid, decimal> { [_chart.Id] = _brackets });
         return new EverybodyReader(_scores.Object, _charts.Object, _boards.Object, challenges.Object,

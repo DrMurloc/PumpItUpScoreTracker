@@ -34,6 +34,6 @@
 
     private bool IsBare => HideLabel || OwnName == null;
 
-    private RenderFragment Box => @<text><InputCheckbox id="@(OwnName == null ? Beside?.ControlId : null)" role="switch" Value="IsOn" ValueChanged="on => _pick.TellAsync(on, ValueChanged)" ValueExpression="() => Value" name="@(null)" disabled="@Disabled" data-on="@IsOn.When()"
+    private RenderFragment Box => @<text><InputCheckbox id="@(OwnName == null ? Beside?.ControlId : null)" role="switch" Value="IsOn" ValueChanged="on => TellAsync(_pick, on, ValueChanged)" ValueExpression="() => Value" name="@(null)" disabled="@Disabled" data-on="@IsOn.When()"
                                                 aria-label="@(IsBare ? OwnName : null)" aria-labelledby="@(IsBare ? null : Checkbox.NameIdOf(this, _id))" aria-busy="@(Busy ? "true" : null)" aria-invalid="@(Error == null ? null : "true")" aria-describedby="@Checkbox.ReasonIdOf(this, _id)" />@if (Busy) {@WaitingMark.InASwitch}</text>;
 }

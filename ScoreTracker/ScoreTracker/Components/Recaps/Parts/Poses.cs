@@ -22,6 +22,10 @@ public static class Poses
             [[new(9.2, 12.8), new(2.4, 16.6), new(7, 21.4)], [new(14.8, 12.6), new(22.2, 5.6), new(21.6, -6.4)]],
             [[new(10.2, 24), new(6.4, 37.8)], [new(13.8, 24), new(18.8, 30.4), new(17.4, 37.8)]]);
 
+    public static readonly Pose RunningAhead = new(new(12.6, .9), [new(12.3, 14), new(11.7, 21.8)],
+        [[new(9.6, 13), new(1.4, 15.4), new(2.8, 23.2)], [new(15, 12.4), new(24, 7.2), new(23.4, -3.8)]],
+        [[new(13.2, 23.8), new(20.2, 27), new(17.6, 34.6)], [new(10.4, 23.8), new(7.6, 30.8), new(4.4, 38)]]);
+
     private static readonly IReadOnlyDictionary<PlayerType2026, Pose> UpClose = new Dictionary<PlayerType2026, Pose>
     {
         [PlayerType2026.Regular] = new(new(12, 0.7), [new(12, 14), new(12, 22)],

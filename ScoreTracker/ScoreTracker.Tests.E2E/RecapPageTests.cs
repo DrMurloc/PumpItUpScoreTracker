@@ -23,9 +23,11 @@ public sealed class RecapPageTests(E2EAppFixture fixture) : RecapBrowserTestBase
                   """;
     }
 
-    private Task<string> ARecap(bool isPublic = true, string name = "PLAYERONE", bool isLive = true)
+    private async Task<string> ARecap(bool isPublic = true, string name = "PLAYERONE", bool isLive = true)
     {
-        return ARecapOf(_deck, isPublic, name, isLive);
+        var recap = await ARecapOf(_deck, isPublic, name, isLive);
+        await SignInTheBrowserAsThePlayerOf(recap);
+        return recap;
     }
 
     private static async Task ExpectTheTitleOf(IPage page, IPage openedAnew)
@@ -85,7 +87,7 @@ public sealed class RecapPageTests(E2EAppFixture fixture) : RecapBrowserTestBase
         foreach (var isSignedIn in new[] { false, true })
         {
             if (isSignedIn) await SignInAs(await Fixture.Seed.SeedUserAsync("PLAYERTWO"));
-            foreach (var address in new[] { recap, $"/Player/{Guid.NewGuid()}/Recap/2026", recap.Replace("2026", "2031") })
+            foreach (var address in new[] { "/Recap/2026", recap, $"/Player/{Guid.NewGuid()}/Recap/2026", recap.Replace("2026", "2031") })
             {
                 using var answer = await Client.GetAsync(address);
                 var page = await answer.Content.ReadAsStringAsync();

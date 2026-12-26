@@ -8,7 +8,7 @@ What are we building, for whom, and what changes for them? It's never skipped; f
 
 - **Ideas,** when there's only a direction: two or three real ones, with what each gives up.
 - **Today:** how it works now and what the data says, from the site, the specs and the local copy of production.
-- **Mocks,** when players would notice the change; not for wording, color or spacing. One working HTML page in the site's own look, revised in place. Show it and stop. New fields are a list: name, what it holds, its values. An API answer or a Discord post is mocked as text. Save the approved one in the epic's folder: builders work from that file, and its words are final.
+- **Mocks,** when players would notice the change; not for wording, color or spacing. One working HTML page in the site's own look, revised in place. Every mock is designed for, and shown at, three sizes: a phone (390 by 844), an unfolded phone (the squarish Galaxy Z Fold7, 750 by 740) and a desktop. Show it and stop. New fields are a list: name, what it holds, its values. An API answer or a Discord post is mocked as text. Save the approved one in the epic's folder: builders work from that file, and its words are final.
 - **Languages,** for an epic, as the last step of mocking: once the English is approved, a translator for each language works in the mock until everything fits and reads well ([languages.md](languages.md)). A run of one leaves them to its builder.
 - **Feature details:** the cases a picture can't show, numbered, each one something a person could check.
 

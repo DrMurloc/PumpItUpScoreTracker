@@ -25,6 +25,7 @@
     public const string Gold = "gold";
     public const string Ink = "ink";
     public const string Dark = "dark";
+    private const int UsualLean = 7;
 
     public static readonly IReadOnlyList<string> Skins = new[] { Gold, Ink };
 
@@ -39,13 +40,23 @@
 
     [Parameter] public double Line { get; set; } = 4.5;
 
-    [Parameter] public int Lean { get; set; } = 7;
+    [Parameter] public int Lean { get; set; } = UsualLean;
 
     [Parameter] public string? Class { get; set; }
 
     [Parameter] public (int X, int Y, int Width, int Height)? InADrawing { get; set; }
 
-    private double Slant => Math.Tan(Lean * Math.PI / 180) * MachineDigits.Height;
+    private double Slant => SlantOf(Lean);
+
+    public static double RatioOf(string text)
+    {
+        return (DrawnNumber.Of(text).Width + SlantOf(UsualLean)) / MachineDigits.Height;
+    }
+
+    private static double SlantOf(int lean)
+    {
+        return Math.Tan(lean * Math.PI / 180) * MachineDigits.Height;
+    }
 
     protected override void OnParametersSet()
     {

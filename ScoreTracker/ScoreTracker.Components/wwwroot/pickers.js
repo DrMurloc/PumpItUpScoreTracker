@@ -136,17 +136,17 @@
     track.style.setProperty(thumb === from ? '--a' : '--b', at.toFixed(5));
   };
   const drop = (e, isKept) => {
-    if (!held) return; if (!held.isOn) { if (!isKept) { held = null; return; } grab(e); }
+    if (held?.finger !== e.pointerId) return; if (!held.isOn) { if (!isKept) { held = null; return; } grab(e); }
     const { track, range, thumb, was } = held; held = null; delete track.dataset.held; delete thumb.dataset.lit; if (!isKept) thumb.value = was;
     if (thumb.value !== was) { paint(range, thumb); tell(thumb, 'change'); } else if (range.dataset.picks === undefined) paint(range, thumb); else PIU.settle(range);
   };
 
   document.addEventListener('input', e => { const range = e.target.type === 'range' && e.target.closest(RANGE); if (range) paint(range, e.target); });
   document.addEventListener('pointerdown', e => {
-    const track = e.target.closest?.(TRACK); if (!track || e.button || $('input:disabled, [data-waits]', track)) return;
-    held = { track, range: track.parentElement, x: e.clientX, y: e.clientY }; if (e.pointerType === 'mouse') { e.preventDefault(); grab(e); }
+    const track = e.target.closest?.(TRACK); if (!track || e.button || held?.track.isConnected && held.finger !== e.pointerId || $('input:disabled, [data-waits]', track)) return;
+    held = { track, range: track.parentElement, x: e.clientX, y: e.clientY, finger: e.pointerId }; if (e.pointerType === 'mouse') { e.preventDefault(); grab(e); }
   });
-  document.addEventListener('pointermove', e => { if (!held) return; const far = Math.abs(e.clientX - held.x); if (!held.isOn && (far < SIDEWAYS || far < Math.abs(e.clientY - held.y))) return; if (!held.isOn) grab(e); pull(e); });
+  document.addEventListener('pointermove', e => { if (held?.finger !== e.pointerId) return; const far = Math.abs(e.clientX - held.x); if (!held.isOn && (far < SIDEWAYS || far < Math.abs(e.clientY - held.y))) return; if (!held.isOn) grab(e); pull(e); });
   document.addEventListener('pointerup', e => drop(e, true));
   document.addEventListener('pointercancel', e => drop(e, false));
   document.addEventListener('keydown', e => {

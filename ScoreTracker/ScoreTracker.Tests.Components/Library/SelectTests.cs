@@ -29,6 +29,19 @@ public sealed class SelectTests : ComponentTestBase
         Assert.Equal(["warm-up", null], _heard);
     }
 
+    [Theory]
+    [InlineData("Semifinals")]
+    [InlineData("")]
+    public async Task ARowThatIsNotThereAnyMoreIsNoPick(string row)
+    {
+        var list = Draw("bracket");
+
+        await list.Find("select").ChangeAsync(new ChangeEventArgs { Value = row });
+
+        Assert.Empty(_heard);
+        Assert.Equal("Friday bracket", list.Find("option[data-on]").GetAttribute("value"));
+    }
+
     [Fact]
     public void ARowSaysItsNoteOrWhyItIsOffAndOneOfThemMakesItTheSitesOwnList()
     {

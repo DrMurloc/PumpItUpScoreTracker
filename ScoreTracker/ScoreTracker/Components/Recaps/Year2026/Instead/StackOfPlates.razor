@@ -1,0 +1,33 @@
+<svg class="plates" viewBox="-4 -4 @(_rows * (Wide + Gap) - Gap + 8) @(_rows * (High + 2) + 6)" style="--rows:@_rows;--a:@Invariant($"{(_rows * (Wide + Gap) + 4) / (_rows * (High + 2) + 6d):0.000}")" aria-hidden="true">
+    @foreach (var (x, y) in _plates)
+    {
+        <g transform="translate(@x @y)">
+            <rect width="@Wide" height="@High" rx="9" fill="var(--night)" stroke="var(--pit)" stroke-width="7" /><rect x="2" y="2" width="@(Wide - 4)" height="@(High - 4)" rx="8" fill="var(--night)" stroke="url(#rc-pg)" stroke-width="4" />
+            <text class="rc-l" x="28" y="32.4" text-anchor="middle" fill="url(#rc-pg)">PG</text>
+        </g>
+    }
+</svg>
+
+@code {
+    private const int PlatesAtMost = 15;
+    private const int Wide = 58;
+    private const int High = 45;
+    private const int Gap = 4;
+
+    private readonly List<(int X, int Y)> _plates = new();
+    private int _rows;
+
+    [Parameter] [EditorRequired] public int Of { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var left = Math.Min(Of, PlatesAtMost);
+        _rows = 1;
+        while (_rows * (_rows + 1) / 2 < left) _rows++;
+
+        _plates.Clear();
+        for (var row = 0; row < _rows; row++)
+            for (var i = 0; i < _rows - row && left > 0; i++, left--)
+                _plates.Add((row * (Wide + Gap) / 2 + i * (Wide + Gap), (_rows - 1 - row) * (High + 2)));
+    }
+}

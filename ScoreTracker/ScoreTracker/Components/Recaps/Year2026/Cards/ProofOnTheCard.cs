@@ -60,6 +60,8 @@ public sealed record ProofOnTheCard(string Kind, Sentence Name, IReadOnlyList<Se
             PlainProof.BestScore p => recap.ChartOn(p.Mix, p.ChartId),
             PlainProof.AheadOf p => recap.ChartOn(p.Mix, p.ChartId),
             PlainProof.PerfectGame p => recap.ChartOn(p.Mix, p.ChartId),
+            PlainProof.TopScoreOnRise p => recap.ChartOn(p.Mix, p.ChartId),
+            PlainProof.OwesYouOne p => recap.ChartOn(p.Mix, p.ChartId),
             _ => null
         };
     }
@@ -72,6 +74,7 @@ public sealed record ProofOnTheCard(string Kind, Sentence Name, IReadOnlyList<Se
             PlainProof.TopScoresOnRise p => p.Charts,
             PlainProof.ChartsPassed p => p.Charts,
             PlainProof.ChartsPassedOnPhoenix p => p.Charts,
+            PlainProof.ChartsPassedOnRise p => p.Charts,
             _ => null
         };
     }

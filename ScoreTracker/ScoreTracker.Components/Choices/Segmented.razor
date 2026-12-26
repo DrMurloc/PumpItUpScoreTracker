@@ -17,7 +17,7 @@ else if (IsFramed)
 {
     @Field.Around(this, _id, More, L, Row(null), role: Role, drawsLabel: OwnName != null, atTheEnd: Reasons)
 }
-else if (Why != null || Items.Any(choice => choice.Why != null))
+else if (_canSayWhy || Items.Any(choice => choice.Why != null))
 {
     <span class="piu-why">@Row(More)@Reasons</span>
 }
@@ -31,6 +31,8 @@ else
     private readonly Pick<T> _pick = new();
 
     private IReadOnlyList<(Choice<T> Choice, string Key)> _all = [];
+    private bool _canHaveANote;
+    private bool _canSayWhy;
 
     [Parameter]
     [EditorRequired]
@@ -61,7 +63,7 @@ else
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
-    private bool IsFramed => Note != null || Help != null || Optional;
+    private bool IsFramed => _canHaveANote || Help != null || Optional;
 
     private string Role => ItemHref == null ? "radiogroup" : "group";
 
@@ -69,11 +71,17 @@ else
 
     private string[] Whys => Disabled ? Why == null || IsFramed ? [] : [Why] : Items.Where(choice => choice.Disabled).Select(choice => choice.Why).OfType<string>().Distinct().ToArray();
 
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        (_canHaveANote, _canSayWhy) = (parameters.TryGetValue<string>(nameof(Note), out _), parameters.TryGetValue<string>(nameof(Why), out _));
+        return base.SetParametersAsync(parameters);
+    }
+
     protected override void OnParametersSet() => _all = Keyed.By(Items);
 
     private bool IsOn(Choice<T> choice) => EqualityComparer<T>.Default.Equals(choice.Value, _pick.Or(Value));
 
-    private Task PickAsync(string key) => _all.Where(each => each.Key == key).Select(each => _pick.TellAsync(each.Choice.Value, ValueChanged)).FirstOrDefault() ?? Task.CompletedTask;
+    private Task PickAsync(string key) => _all.Where(each => each.Key == key).Select(each => TellAsync(_pick, each.Choice.Value, ValueChanged)).FirstOrDefault() ?? Task.CompletedTask;
 
     private RenderFragment Row(IReadOnlyDictionary<string, object>? more) => @<div @attributes="more" class="piu-seg" role="@(IsFramed ? null : Role)" aria-label="@(IsFramed ? null : OwnName)" aria-labelledby="@(IsFramed ? null : NamedBy)" aria-describedby="@(IsFramed || Error == null ? null : $"{_id}-e")"
                                            data-size="@Size.Word()" data-block="@Block.When()" data-figures="@Items.Any(choice => choice.Figure != null).When()" data-picks="@Heard" data-drawings="@Drawings" @onpicked="Hear">

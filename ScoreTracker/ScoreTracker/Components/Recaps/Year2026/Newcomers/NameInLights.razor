@@ -1,0 +1,32 @@
+<a class="@_class" style="@_style" href="@Recap.Home" aria-label="@Recap.Words.Plain(L["Back to {0}'s page"], Recap.Player)">
+    @foreach (var row in _rows)
+    {
+        <Label Text="@row" Edge="4.5" Class="@(Recap.Words.NamesGoWithoutTheTitleFace ? "na" : null)" />
+    }
+</a>
+
+@code {
+    private const double LongName = 6.4;
+    private const double VeryLongName = 8.4;
+    private const string LettersThatHang = "gjpqyQ_,;";
+
+    private string _class = string.Empty;
+    private IReadOnlyList<string> _rows = Array.Empty<string>();
+    private string _style = string.Empty;
+
+    [Parameter] [EditorRequired] public RecapPerson Of { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        var name = Of.Name;
+        var inTwo = TitleFace.InTwoRows(name);
+        _rows = inTwo is { } rows ? [rows.First, rows.Second] : [name];
+        var (one, widest) = (TitleFace.WidthOfAName(name), _rows.Max(TitleFace.WidthOfAName));
+        _class = inTwo == null || one <= LongName ? "nm" : one > VeryLongName ? "nm p2 f2" : "nm p2";
+
+        var isSquare = TitleFace.IsInSquareLetters(name);
+        var up = isSquare ? .1 : name.All(char.IsAscii) ? .02 : .12;
+        var down = isSquare ? .1 : name.Any(letter => LettersThatHang.Contains(letter) || letter is >= '\u0400' and <= '\u04ff') ? .18 : .01;
+        _style = Invariant($"--one:{one:0.000};--two:{widest:0.000};--up:{up};--down:{down};--sp:{(inTwo is { AreTwoWords: true } ? .22 : 0)}em");
+    }
+}

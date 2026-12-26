@@ -51,6 +51,25 @@ public sealed class ShellNavTests : ComponentTestBase
     }
 
     [Theory]
+    [InlineData(MixEnum.Phoenix, true, FeatureState.Dark, "PhoenixRecap")]
+    [InlineData(MixEnum.Phoenix2, true, FeatureState.Dark, null)]
+    [InlineData(MixEnum.Phoenix, false, FeatureState.Dark, null)]
+    [InlineData(MixEnum.Phoenix, true, FeatureState.Live, "Recap/2026")]
+    [InlineData(MixEnum.XX, false, FeatureState.Live, "Recap/2026")]
+    [Trait("Verifies", "DECK-023")]
+    [Trait("Verifies", "NAV-022")]
+    public void MyRecapIsTheOldOneUntilTheNewOneIsOn(MixEnum mix, bool hasOldRecap, FeatureState state, string? page)
+    {
+        Toggles.Set(FeatureToggle.Recap2026, state);
+        var model = Model(mix) with { HasRecap = hasOldRecap };
+
+        var recaps = RenderComponent<ShellNav>(p => p.Add(c => c.Model, model)).FindAll("a.shell-menu-item")
+            .Where(entry => entry.TextContent.Trim() == "My Recap").Select(entry => entry.GetAttribute("href"));
+
+        Assert.Equal(page == null ? [] : [$"/Player/{model.UserId}/{page}"], recaps);
+    }
+
+    [Theory]
     [InlineData(MixEnum.Phoenix)]
     [InlineData(MixEnum.Phoenix2)]
     [Trait("Verifies", "NAV-004")]

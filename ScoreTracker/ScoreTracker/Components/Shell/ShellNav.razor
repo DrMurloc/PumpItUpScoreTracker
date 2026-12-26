@@ -31,7 +31,11 @@
                 {
                     <ShellMenuItem Href="/Pumbility" Icon="@Icons.Material.Filled.Star">@L["PUMBILITY"]</ShellMenuItem>
                 }
-                @if (Model.HasRecap && Model.CurrentMix.HasRecap())
+                @if (Features.IsOn(FeatureToggle.Recap2026))
+                {
+                    <ShellMenuItem Href=@($"/Player/{Model.UserId}/Recap/2026") Icon="@Icons.Material.Filled.AutoAwesome">@L["My Recap"]</ShellMenuItem>
+                }
+                else if (Model.HasRecap && Model.CurrentMix.HasRecap())
                 {
                     <ShellMenuItem Href=@($"/Player/{Model.UserId}/PhoenixRecap") Icon="@Icons.Material.Filled.LocalFireDepartment">@L["My Recap"]</ShellMenuItem>
                 }

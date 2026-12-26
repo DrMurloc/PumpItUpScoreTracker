@@ -20,4 +20,16 @@ public abstract class ChoiceBase : FieldBase
     }
 
     private protected void Hear(PickedEventArgs pick) => _heard = pick.Number;
+
+    private protected async Task TellAsync<T>(Pick<T> pick, T picked, EventCallback<T> to)
+    {
+        try
+        {
+            await pick.TellAsync(picked, to);
+        }
+        catch (Exception error)
+        {
+            await DispatchExceptionAsync(error);
+        }
+    }
 }

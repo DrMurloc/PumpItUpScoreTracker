@@ -1,6 +1,7 @@
 using System.Linq;
 using AngleSharp.Dom;
 using Bunit;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -165,11 +166,28 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "NAV-007")]
-    public void RecapRowAppearsOnlyWhenThereIsARecap()
+    public void UntilTheNewRecapIsOnItsRowAppearsOnlyWhenThereIsAnOldOne()
     {
         Assert.DoesNotContain(AllHrefs(Render(Model())), h => h.EndsWith("/PhoenixRecap"));
         Assert.Contains(AllHrefs(Render(Model(hasRecap: true))), h => h.EndsWith("/PhoenixRecap"));
+        Assert.DoesNotContain(AllHrefs(Render(Model(hasRecap: true))), h => h.EndsWith("/Recap/2026"));
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix, true)]
+    [InlineData(MixEnum.Phoenix2, false)]
+    [InlineData(MixEnum.XX, false)]
+    [Trait("Verifies", "DECK-023")]
+    [Trait("Verifies", "NAV-022")]
+    public void OnceItIsOnEverySignedInPlayerFindsItOnEveryMix(MixEnum mix, bool hasOldRecap)
+    {
+        Toggles.Set(FeatureToggle.Recap2026, FeatureState.Live);
+
+        var hrefs = AllHrefs(Render(Model(mix: mix, hasRecap: hasOldRecap)));
+
+        Assert.Contains($"/Player/{UserId}/Recap/2026", hrefs);
+        Assert.DoesNotContain(hrefs, h => h.Contains("PhoenixRecap"));
+        Assert.DoesNotContain(AllHrefs(Render(Model(false, mix))), h => h.StartsWith("/Player/"));
     }
 
     [Fact]

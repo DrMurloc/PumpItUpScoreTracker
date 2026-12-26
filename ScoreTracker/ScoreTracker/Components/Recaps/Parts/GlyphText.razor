@@ -1,6 +1,6 @@
 <text class="rc-l" textLength="@_squeezedTo" lengthAdjust="@(_squeezedTo == null ? null : "spacingAndGlyphs")"
       transform="@Transform" fill="@Fill" stroke="@Stroke" stroke-width="@StrokeWidth" stroke-linejoin="@StrokeLineJoin"
-      opacity="@Opacity">@Letter</text>
+      opacity="@Opacity" text-anchor="@Anchor">@Letter</text>
 
 @code {
     private string? _squeezedTo;
@@ -20,6 +20,8 @@
     [Parameter] public string? StrokeLineJoin { get; set; }
 
     [Parameter] public string? Opacity { get; set; }
+
+    [Parameter] public string? Anchor { get; set; }
 
     protected override void OnParametersSet()
     {
