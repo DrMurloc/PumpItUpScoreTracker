@@ -3316,7 +3316,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 @keyframes sh-thing-file{from{opacity:0;transform:translateX(5rem)}}
 @keyframes sh-thing-pop{from{transform:scale(.7);opacity:0}}
 .s:has(>.lamps){background:radial-gradient(58rem 40rem at 50% 104%,color-mix(in srgb,var(--leaf) 84%,transparent),color-mix(in srgb,var(--leaf-lo) 45%,transparent) 55%,transparent),var(--ground)}
-.s:has(>.lamps) .stamp{color:var(--ink);text-shadow:0 0 .5rem var(--pit),0 0 .3rem var(--pit)}
+.s:has(>.lamps)~.stamp{color:var(--ink);text-shadow:0 0 .5rem var(--pit),0 0 .3rem var(--pit)}
 .lamps{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .lamps:focus-visible{outline:0}
 .lamps:focus-visible .c{filter:drop-shadow(0 0 .6rem var(--white))}
@@ -3441,6 +3441,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .hello.in .no i{animation:hello-tock .18s .7s cubic-bezier(.5,0,.3,1) both}
 .hello.in .no i+span{animation:hello-tick .18s .7s cubic-bezier(.5,0,.3,1) both}
 .hello.in .ch{animation:rise .16s calc(.84s - var(--n) * .07s) both}
+@media (prefers-reduced-motion:reduce),(scripting:none){.hello.in :is(.dr,.no i){display:none}}
 @keyframes hello-left{to{transform:translateX(-145%)}}
 @keyframes hello-right{from{transform:scaleX(-1)}to{transform:translateX(145%) scaleX(-1)}}
 @keyframes hello-walk{from{transform:scale(.9)}}
@@ -4001,8 +4002,10 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .invite h2:not(#x){font-size:9rem}
 .hello h1:not(#x){font-size:7.2rem}
 .known h2:not(#x){font-size:8.4rem}
+.ahead .be:not(#x){font-size:6.6rem}
+.ahead .af:not(#x){font-size:5rem}
 .next h2.long:not(#x){font-size:8.4rem}
-.empty h2:not(#x){font-size:9rem}
+.empty h2:not(#x){font-size:7.6rem}
 .kept .cap:not(#x){font-size:2.3rem}
 .late h2:not(#x){font-size:9.4rem}
 .yours h2:not(#x){font-size:10rem}
@@ -4024,6 +4027,8 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .card .w:not(#x){font-size:1.75rem}
 .hello h1:not(#x){font-size:min(12.6vw,5.8rem)}
 .known h2:not(#x){font-size:5.8rem}
+.ahead .be:not(#x){font-size:5rem}
+.ahead .af:not(#x){font-size:4.4rem}
 .next h2.long:not(#x),.empty h2:not(#x),.yours h2:not(#x),.none h2:not(#x){font-size:6.4rem}
 .kept .cap:not(#x){font-size:2.1rem}
 .late h2:not(#x){font-size:5.2rem}
@@ -4045,9 +4050,11 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .invite h2:not(#x){font-size:8.6rem}
 .hello h1:not(#x){font-size:7.4rem}
 .known h2:not(#x){font-size:8.4rem}
+.ahead .be:not(#x){font-size:7rem}
+.ahead .af:not(#x){font-size:6rem}
 .empty h2:not(#x){font-size:9.6rem}
 .kept .cap:not(#x){font-size:2.7rem}
-.yours h2:not(#x){font-size:11rem}
+.yours h2:not(#x){font-size:9.6rem}
 }
 @media (scripting:none) and (min-aspect-ratio:5/4) and (max-height:559px){
 .grudge h2:not(#x),.crew .say:not(#x){font-size:4.8rem}

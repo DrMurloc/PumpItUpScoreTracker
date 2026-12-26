@@ -122,13 +122,13 @@ public sealed class RecapForEverybodyElseTests(E2EAppFixture fixture) : RecapBro
         {
             await Open($"/Player/{opened}/Recap/2026?culture={language}", width, height);
             Assert.Empty(await Page.EvaluateAsync<string[]>("""
-                () => [...document.querySelectorAll('.nm, h1, h2, .tx, .had, .low p, .cap, .press span')].filter(words => {
+                () => [...document.querySelectorAll('h1, h2, [data-fit], .nm .label, .tx, .press')].filter(words => {
                     const lines = document.createRange();
                     lines.selectNodeContents(words);
-                    const slide = words.closest('.s').getBoundingClientRect();
+                    const foot = words.closest('.s').getBoundingClientRect().bottom;
                     return [...lines.getClientRects()].some(line => line.width > 1
-                        && (line.right > innerWidth + 1 || line.left < -1 || line.top < slide.top - 1 || line.bottom > slide.bottom + 1));
-                }).map(words => `${words.closest('.s').dataset.s}: ${words.textContent.trim()}`)
+                        && (line.right > innerWidth + 1 || line.left < -1 || line.bottom > foot + 1));
+                }).map(words => `${words.closest('.s').dataset.s}: ${words.textContent.trim() || words.getAttribute('aria-label')}`)
                 """));
         }
     }

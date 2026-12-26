@@ -173,7 +173,7 @@ public sealed class AccountPlacementTests : IAsyncLifetime
         await AWeek(September.AddDays(21), false, (Skybound, 1, 110, 1));
 
         Assert.Equal([(YearStarts.AddYears(-1).AddMinutes(41), 1, 61), (September.AddMinutes(41), 2, 7), (September.AddDays(14).AddMinutes(41), 1, 26)],
-            await ReadTheirWeeks(YearEnds, Account, Guid.NewGuid()));
+            await ReadTheirWeeks(YearEnds, [.. Enumerable.Range(0, 60).Select(_ => Guid.NewGuid()), Account]));
         Assert.Equal(2, (await ReadTheirWeeks(September.AddDays(3), Account)).Length);
         Assert.Empty(await ReadTheirWeeks(YearEnds, Guid.NewGuid()));
         Assert.Empty(await ReadTheirWeeks(YearEnds));

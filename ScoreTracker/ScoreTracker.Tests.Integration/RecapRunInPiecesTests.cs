@@ -57,7 +57,7 @@ public sealed class RecapRunInPiecesTests : IAsyncLifetime
 
     public async Task DisposeAsync() => await _site.DisposeAsync();
 
-    private async Task GivenAPlayerWithARecordAndAPlaceOnABoard()
+    private async Task GivenANewcomerWithARecordAndAPlaceOnABoard()
     {
         var player = await _seed.SeedUserAsync();
         var chart = await _seed.SeedPhoenixChartAsync(20);
@@ -70,6 +70,9 @@ public sealed class RecapRunInPiecesTests : IAsyncLifetime
         }, CancellationToken.None);
         await _site.GetRequiredService<IPhoenixRecordRepository>().UpdateBestAttempt(MixEnum.Phoenix2, player,
             new RecordedPhoenixScore(chart, 950_000, PhoenixPlate.FairGame, false, Played));
+
+        await _site.GetRequiredService<IPlayerHistoryRepository>().WriteHistory(MixEnum.Phoenix2,
+            new PlayerRatingRecord(player, Played, 17, 17, 17, 0, 12), CancellationToken.None);
 
         var boards = new EFOfficialSnapshotRepository(_fixture.DbContextFactory);
         var tag = (await boards.EnsurePlayers(MixEnum.Phoenix2, new[] { ("OURS#1", (Uri?)null) }, Played,
@@ -88,16 +91,18 @@ public sealed class RecapRunInPiecesTests : IAsyncLifetime
     [Trait("Verifies", "DECK-005")]
     public async Task NoReadOfARunTakesAWholeBigTableOrMoreThanTheUsualTime()
     {
-        await GivenAPlayerWithARecordAndAPlaceOnABoard();
+        await GivenANewcomerWithARecordAndAPlaceOnABoard();
         _watch.Reads.Clear();
 
         await _site.GetRequiredService<RecapSaga>().Consume(Mock.Of<ConsumeContext<RebuildRecapsCommand>>(c =>
             c.Message == new RebuildRecapsCommand()));
 
+        var ofAFewNewcomers = Assert.Single(_watch.Of("OfficialLeaderboardPlacement"), sql => sql.Contains("[UserId] IN ("));
         foreach (var table in new[] { "ScoreEventJournal", "PhoenixRecord", "OfficialLeaderboardPlacement" })
         {
-            Assert.NotEmpty(_watch.Of(table));
-            Assert.All(_watch.Of(table), sql => Assert.Matches(@"\[(Id|ChartId|LeaderboardId)\] >=? @", sql));
+            var ofEverybody = _watch.Of(table).Where(sql => sql != ofAFewNewcomers).ToArray();
+            Assert.NotEmpty(ofEverybody);
+            Assert.All(ofEverybody, sql => Assert.Matches(@"\[(Id|ChartId|LeaderboardId)\] >=? @", sql));
         }
 
         Assert.All(_watch.Reads, read => Assert.Equal(TheUsualLimit, read.Limit));
