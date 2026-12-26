@@ -137,6 +137,22 @@
   PIU.arrives('[data-starts-in]', pane => { pane.scrollTop += $(pane.dataset.startsIn, pane).getBoundingClientRect().top - pane.getBoundingClientRect().top; });
   addEventListener('load', () => $$('[data-presses]').forEach(box => $(box.dataset.presses, box).click()));
 
+  $$('[data-types]').forEach(by => by.addEventListener('click', () => {
+    const letters = [...by.dataset.types], places = $$('[data-typed]', by.closest('section')).map(place => ({ box: $('input', place), says: $('output b', place), isLate: place.dataset.typed === 'late' }));
+    const show = ({ box, says }, text) => { box.value = text; says.textContent = text.length; };
+    by.disabled = true; places.forEach(place => show(place, ''));
+    const typing = setInterval(() => {
+      const letter = letters.shift();
+      for (const place of places) { const text = place.box.value + letter; show(place, text); if (place.isLate) setTimeout(show, 300, place, text); }
+      if (!letters.length) { clearInterval(typing); setTimeout(() => { by.disabled = false; }, 400); }
+    }, 1000 / 12);
+  }));
+  PIU.arrives('[data-shows-its-end] textarea', box => { box.scrollTop = box.scrollHeight; });
+  const toFirstWrong = form => $('.piu-field[data-error] input', form)?.focus(); let saved = null;
+  document.addEventListener('focusin', e => e.target.closest('[data-form]')?.querySelector('[data-force=focus]')?.removeAttribute('data-force'));
+  document.addEventListener('click', e => { if (!e.target.closest('[data-form] > .foot .piu-btn')) return; saved = e.target.closest('[data-form]'); toFirstWrong(saved); });
+  PIU.arrives('[data-form] .piu-field > .error', error => { if (!saved?.contains(error)) return; toFirstWrong(saved); saved = null; });
+
   const scaled = new ResizeObserver(all => all.forEach(({ target }) => { const page = target.firstElementChild; page.style.scale = target.clientWidth / page.dataset.scaled; }));
   $$('[data-scaled]').forEach(page => scaled.observe(page.parentElement));
 

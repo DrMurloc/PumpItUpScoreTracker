@@ -1,0 +1,36 @@
+<Section Title="Seven words">
+    <p>Every part that takes an answer has the same seven, so they’re explained here and nowhere else.</p>
+    <States Min="230">
+        <State Label="Label" Note="read aloud even where it isn’t drawn"><TextField Label="Match name" Value="Semifinal, station 2" /></State>
+        <State Label="Optional" Note="a box you must fill in has no mark"><TextField Label="Video link" InputType="TextType.Url" Optional="true" Placeholder="https://youtu.be/…" /></State>
+        <State Label="Note" Note="one line, under the box"><TextField Label="Community name" Value="Bay Area Pump" Note="It can’t be changed later." /></State>
+        <State Label="Error" Note="takes the Note’s place"><TextField Label="Community name" Value="Bay Area Pump" Note="It can’t be changed later." Error="A community with this name already exists." /></State>
+    </States>
+    <Play />
+</Section>
+
+<Section Title="After a mistake">
+    <Example Of="typeof(Examples.Field.YourTool)" Title="Save was just pressed. The first wrong box has the cursor, and what’s wrong goes as soon as you put it right." Live="true" />
+</Section>
+
+<Section Title="Around anything">
+    <p>The other fields draw this frame themselves. Write Field when what’s inside has none.</p>
+    <Example Of="typeof(Examples.Field.LinkDiscord)" Title="A button." />
+</Section>
+
+@code {
+    internal static readonly Playground Playground = new(typeof(TextField),
+        new("Label") { Start = "Community name" }, new("Optional"), new("Note") { Start = "It can’t be changed later." }, new("Error"), new("Help"),
+        new("Disabled") { Label = "Disabled, with Why" })
+    {
+        Sets = turned =>
+        [
+            ("Help", turned["Help"].Length == 0 ? null : new Named(turned["Help"], (HelpText)turned["Help"])),
+            ("Why", turned.Is("Disabled") ? "A community keeps its name." : null),
+            ("Value", new Named("_name", "Bay Area Pump") { IsBound = true })
+        ],
+        Around = (field, _) => @<div class="piu-stack" style="width:min(100%,24rem)">@field</div>
+    };
+
+    internal static readonly RenderFragment Picture = @<div class="piu-stack" data-gap="12" style="width:15rem"><TextField Label="Community name" Value="Bay Area Pump" Note="It can’t be changed later." /><TextField Label="Video link" Optional="true" /></div>;
+}

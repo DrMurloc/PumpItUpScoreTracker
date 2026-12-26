@@ -1,0 +1,34 @@
+@inherits MyCharts
+<Panel Title="Charts">
+    <div class="piu-stack" data-gap="12">
+        <TextField Label="Song name" InputType="TextType.Search" Value="@_song" ValueChanged="Find" />
+        <div class="pg-found" aria-live="polite">
+            @if (_found.Length == 0)
+            {
+                <p>No song has that in its name.</p>
+            }
+            else
+            {
+                <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+                    @foreach (var score in _found)
+                    {
+                        <ChartRow @key="score.Name" Item="@WithoutItsBorder(score.Name)" OnToDo="@Save(score.Name)" />
+                    }
+                </div></div>
+            }
+        </div>
+    </div>
+</Panel>
+
+@code {
+    private string _song = "night";
+    private SampleScore[] _found = [];
+
+    protected override void OnInitialized() => Find(_song);
+
+    private void Find(string song)
+    {
+        _song = song;
+        _found = SampleScores.All.Where(score => score.Chart.Song.Name.ToString().Contains(song.Trim(), StringComparison.OrdinalIgnoreCase)).Take(4).ToArray();
+    }
+}
