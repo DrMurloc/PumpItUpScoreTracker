@@ -24,6 +24,13 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
           <span role="listbox" id="songs" aria-label="Songs"><i role="option" id="odin" aria-selected="true" style="cursor: pointer">Odin</i> <i role="option" id="altale" aria-selected="false" style="cursor: pointer">Altale</i></span>
         </span>
         """,
+        """
+        <span>
+          <input role="combobox" aria-label="Chart" aria-expanded="true" aria-controls="charts" aria-activedescendant="stager" value="s" style="height: 32px" onkeydown="if (event.key === 'ArrowDown') this.setAttribute('aria-activedescendant', 'see')">
+          <button type="button" class="clear" tabindex="-1" aria-label="Clear" style="padding: 8px" onclick="this.previousElementSibling.value = ''; requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('charts').replaceChildren()))">x</button>
+          <span role="listbox" id="charts" aria-label="Charts"><b role="option" id="stager" aria-selected="true" style="cursor: pointer">Stager</b> <b role="option" id="see" aria-selected="false" style="cursor: pointer">See</b></span>
+        </span>
+        """,
         """<span aria-hidden="true"><button type="button" tabindex="-1" style="padding: 8px">7</button></span>""",
         """<span class="live"><button data-ask style="padding: 8px">Unban</button></span>"""
     ];

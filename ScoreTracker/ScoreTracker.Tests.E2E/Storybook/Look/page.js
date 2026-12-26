@@ -213,7 +213,9 @@ window.look = (() => {
       const kind = `Tab ${kindOf(element)}`;
       if (inMenu || !parts.has(kind)) parts.set(kind, element);
     }
-    for (const element of able) if (element.tabIndex < 0 && (element.matches(CONTROL) || hasHand(element)) && !element.closest('[aria-hidden=true]') && !holdsAWayIn(element)) parts.set(`arrows ${kindIn(element)}`, element);
+    const byArrows = able.filter(element => element.tabIndex < 0 && (element.matches(CONTROL) || hasHand(element)) && !element.closest('[aria-hidden=true]') && !holdsAWayIn(element));
+    const mayTakeOthersAway = element => element.matches('button[type=button]');
+    for (const element of [...byArrows.filter(each => !mayTakeOthersAway(each)), ...byArrows.filter(mayTakeOthersAway)]) parts.set(`arrows ${kindIn(element)}`, element);
     return [...parts.keys()];
   };
   const typesIntoItsField = async around => {
