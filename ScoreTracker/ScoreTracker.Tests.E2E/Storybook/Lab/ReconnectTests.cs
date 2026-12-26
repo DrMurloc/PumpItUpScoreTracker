@@ -11,11 +11,7 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
 
     private const int JustUnderTwoSeconds = 1_900;
 
-    private static readonly LocatorAssertionsToHaveCountOptions Patiently = new() { Timeout = 60_000 };
-
     private ILocator Card => Page.Locator(".piu-reconnect:popover-open");
-
-    private ILocator Offline => Page.Locator("html[data-offline]");
 
     [Theory]
     [Trait("Verifies", "LIB-014")]
@@ -166,11 +162,83 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [Trait("Verifies", "LIB-014")]
+    [InlineData(Engine.Chrome, false)]
+    [InlineData(Engine.Chrome, true)]
+    [InlineData(Engine.Safari, false)]
+    [InlineData(Engine.Safari, true)]
+    public async Task TheCardOutlivesADialogThatThePageTakesAway(Engine engine, bool whileTheLineIsDown)
+    {
+        var moment = Guid.NewGuid().ToString();
+        await OpenAsync($"LiveAnswers?moment={moment}", engine);
+        await PressAsync("edit");
+        await ExpectOpenAsync("edits");
+        await LoseTheLineInAsync(whileTheLineIsDown ? moment : null);
+        await BringTheLineBackAsync();
+        if (!whileTheLineIsDown)
+        {
+            await PressAsync("save-edits");
+            await Moment.Of(moment).LetItComeAsync();
+        }
+
+        await Expect(Box("edits")).ToHaveCountAsync(0);
+        await Expect(Page.Locator("[data-waits]")).ToHaveCountAsync(0);
+
+        await LoseTheLineAsync();
+        await Box("save").ClickAsync(new LocatorClickOptions { Force = true });
+        await Expect(Card).ToBeVisibleAsync();
+        await BringTheLineBackAsync();
+        await PressAsync("save");
+        await Expect(Box("saved")).ToHaveTextAsync("1");
+        return;
+
+        async Task LoseTheLineInAsync(string? saving)
+        {
+            if (saving != null)
+            {
+                await PressAsync("save-edits");
+                await Expect(Box("begun")).ToHaveTextAsync("1");
+            }
+
+            await LoseTheLineAsync();
+            if (saving == null) return;
+            await Box("undo-editing").ClickAsync(new LocatorClickOptions { Force = true });
+            await Expect(Page.Locator("#edits > .piu-reconnect:popover-open")).ToBeVisibleAsync();
+            await Moment.Of(saving).LetItComeAsync();
+        }
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-014")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
-    public async Task WhenThePageBreaksItSaysSoAndWhatWasTypedCanBeTakenAlong(Engine engine)
+    public async Task AQuietRowOfAMenuBringsTheCardAtOnceAsAnyOtherPressDoes(Engine engine)
+    {
+        await OpenAsync("LiveAnswers", engine, before: page => page.Clock.InstallAsync());
+        await StopTheClockAsync();
+        await LoseTheLineAsync();
+        await Page.Clock.RunForAsync(600);
+        await Button("Your comment").ClickAsync();
+        var pin = Page.GetByRole(AriaRole.Menuitem, new PageGetByRoleOptions { Name = "Pin" });
+        await Expect(pin).ToBeDisabledAsync();
+        await Expect(Card).ToBeHiddenAsync();
+
+        await pin.ClickAsync(new LocatorClickOptions { Force = true });
+
+        await Expect(Card).ToBeVisibleAsync();
+        await Expect(Card.Locator("b:visible")).ToHaveTextAsync("Reconnecting…");
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-014")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task WhenThePageBreaksItSaysSoAndWhatWasTypedCanBeTakenAlongButNoPassword(Engine engine)
     {
         await OpenAsync("LiveAnswers", engine, before: page => page.AddInitScriptAsync("window.copied = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { copied.push(text); } } });"));
+        await Box("token").GetByLabel("Show").ClickAsync();
+        await Box("token").GetByRole(AriaRole.Textbox).FillAsync("not for the clipboard");
+        await Box("password").EvaluateAsync("box => { box.type = 'text'; }");
+        await Box("password").FillAsync("stepmania");
         await Box("words-typed").FillAsync("The twist at 1:10");
 
         await PressAsync("break");
@@ -209,6 +277,7 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
         await OpenAsync("LiveAnswers?tries=2", engine);
         Line.Cut();
         await Expect(Card.Locator("b:visible")).ToHaveTextAsync("Couldn’t reconnect.", new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 });
+        await Page.Locator("#token input").FillAsync("typed meanwhile");
 
         await Card.GetByText("Try again").ClickAsync();
         await Expect(Page.Locator(".piu-reconnect[data-state=failed]")).ToHaveCountAsync(1, Patiently);
@@ -216,6 +285,7 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
         await Card.GetByText("Try again").ClickAsync();
 
         await Expect(Offline).ToHaveCountAsync(0, Patiently);
+        await Expect(Box("letters")).ToHaveTextAsync("15");
         await PressAsync("save");
         await Expect(Box("saved")).ToHaveTextAsync("1");
     }

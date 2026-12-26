@@ -1,7 +1,8 @@
 (() => {
   const root = document.documentElement, CARD = '#components-reconnect-modal.piu-reconnect', ACTS = ':is(button, select, input:is([type=checkbox], [type=radio], [type=range])):is([class*="piu-"], [class*="piu-"] *)';
-  const HERE = '[command], [popovertarget], [data-copy], [data-share], [data-local], [data-local] *, [role=tab], [aria-busy=true], :disabled', LEAVES = 'a[href]:not([href^="#"], [target=_blank])', TYPED = 'textarea, input:is(:not([type]), [type=text], [type=url], [type=number])';
-  const A_MOMENT = 500, card = () => document.querySelector(CARD), all = (what, within = document) => [...within.querySelectorAll(what)];
+  const HERE = '[command], [popovertarget], [data-copy], [data-share], [data-local], [data-local] *, [role=tab], [aria-busy=true], :disabled', LEAVES = 'a[href]:not([href^="#"], [target=_blank])';
+  const SECRET = '[autocomplete*=password], .piu-box:has(> [data-reveal]) > *', TYPED = `:is(textarea, input:is(:not([type]), [type=text], [type=url], [type=number])):not(${SECRET})`, TELLS_ITSELF = '.piu-box[data-text] > *';
+  const A_MOMENT = 500, all = (what, within = document) => [...within.querySelectorAll(what)]; let card = null;
   const isHere = el => el.matches(HERE) && (!el.matches('[popovertarget]') || document.getElementById(el.getAttribute('popovertarget')) !== null);
 
   const quiet = el => {
@@ -26,39 +27,42 @@
     e.preventDefault(); e.stopImmediatePropagation(); hush(); if (part === root) call();
   }, true);
   document.addEventListener('keydown', e => { if (e.target.matches?.('select[data-waits], input[type=range][data-waits]') && !/^(Tab|Escape|Shift)$/.test(e.key)) e.preventDefault(); }, true);
-  document.addEventListener('input', e => { if (!e.isTrusted) return; if (e.target.matches?.(TYPED)) wrote.add(e.target); if (e.target.closest?.('[data-offline]')) missed.add(e.target); }, true);
+  document.addEventListener('input', e => { if (!e.isTrusted) return; if (e.target.matches?.(TYPED)) wrote.add(e.target); if (e.target.closest?.('[data-offline]') && !e.target.matches(TELLS_ITSELF)) missed.add(e.target); }, true);
 
   const SAYS_NOTHING = 2000, SAYS_IT_IS_BACK = 2000, topmost = () => all('dialog:modal').at(-1) ?? document.body;
   let up = false, isAway = false, late = 0, gone = 0, from = null;
-  const show = c => {
-    const to = topmost(), isUp = c.matches(':popover-open'); if (isUp && c.parentElement === to) return;
-    const on = c.contains(document.activeElement) ? document.activeElement : null; if (isUp) c.hidePopover(); to.append(c); c.showPopover(); on?.focus({ preventScroll: true });
+  const show = () => {
+    const to = topmost(), isUp = card.matches(':popover-open'); if (isUp && card.parentElement === to) return;
+    const on = card.contains(document.activeElement) ? document.activeElement : null; if (isUp) card.hidePopover(); to.append(card); card.showPopover(); on?.focus({ preventScroll: true });
   };
-  const hide = c => { const had = c.contains(document.activeElement); up = false; if (c.matches(':popover-open')) c.hidePopover(); if (had) from?.focus({ preventScroll: true }); };
-  const call = () => { const c = card(); if (!c?.dataset.state) return; c.removeAttribute('data-called'); void c.offsetWidth; c.dataset.called = ''; isAway = false; up = true; show(c); };
+  const hide = () => { const had = card.contains(document.activeElement); up = false; if (card.matches(':popover-open')) card.hidePopover(); if (had) from?.focus({ preventScroll: true }); };
+  const call = () => { if (!card?.dataset.state) return; card.removeAttribute('data-called'); void card.offsetWidth; card.dataset.called = ''; isAway = false; up = true; show(); };
   const line = state => {
-    const c = card(), wasSilent = c.dataset.late !== undefined && c.dataset.called === undefined, had = c.contains(document.activeElement), isBack = state === 'back';
-    root.toggleAttribute('data-offline', !isBack); clearTimeout(gone); if (state !== 'trying') { clearTimeout(late); isAway = false; }
-    if (isBack && wasSilent) { c.removeAttribute('data-late'); hide(c); return; }
-    if (state === 'lost') { c.removeAttribute('data-called'); c.dataset.late = ''; late = setTimeout(() => c.removeAttribute('data-late'), SAYS_NOTHING); } else if (state !== 'trying') c.removeAttribute('data-late');
-    if (isBack) gone = setTimeout(() => hide(c), SAYS_IT_IS_BACK);
-    const words = [...wrote].filter(field => field.isConnected && field.value.trim()).map(field => field.value).join('\n'); c.toggleAttribute('data-typed', words !== ''); all('[data-line=copy]', c).forEach(b => { b.dataset.copy = words; });
-    c.dataset.state = state === 'lost' ? 'trying' : state; if (!isAway) { up = true; show(c); }
-    if (had && !document.activeElement?.checkVisibility()) (all('button', c).find(b => b.checkVisibility()) ?? c).focus({ preventScroll: true });
+    const wasSilent = card.dataset.late !== undefined && card.dataset.called === undefined, had = card.contains(document.activeElement), isBack = state === 'back', isTrying = state === 'lost' || state === 'trying';
+    root.toggleAttribute('data-offline', !isBack); clearTimeout(gone); if (state !== 'trying') { clearTimeout(late); isAway = false; } if (!isBack && !isTrying) queueMicrotask(hush);
+    if (isBack && wasSilent) { card.removeAttribute('data-late'); hide(); return; }
+    if (state === 'lost') { card.removeAttribute('data-called'); card.dataset.late = ''; late = setTimeout(() => card.removeAttribute('data-late'), SAYS_NOTHING); } else if (!isTrying) card.removeAttribute('data-late');
+    if (isBack) gone = setTimeout(hide, SAYS_IT_IS_BACK);
+    const words = [...wrote].filter(field => field.isConnected && field.matches(TYPED) && field.value.trim()).map(field => field.value).join('\n'); card.toggleAttribute('data-typed', words !== ''); all('[data-line=copy]', card).forEach(b => { b.dataset.copy = words; });
+    card.dataset.state = isTrying ? 'trying' : state; if (!isAway) { up = true; show(); }
+    if (had && !document.activeElement?.checkVisibility()) (all('button', card).find(b => b.checkVisibility()) ?? card).focus({ preventScroll: true });
   };
 
-  const STATES = { show: 'lost', retrying: 'trying', hide: 'back', failed: 'failed', paused: 'paused', rejected: 'ended', 'resume-failed': 'ended' };
-  document.addEventListener('components-reconnect-state-changed', e => { if (e.target === card()) line(STATES[e.detail.state]); }, true);
-  const again = async () => { line('trying'); try { const isBack = await Blazor.reconnect() || await Blazor.resumeCircuit(); if (root.dataset.offline !== undefined) line(isBack ? 'back' : 'ended'); } catch { line('failed'); } };
+  const TELLS = 'components-reconnect-state-changed', STATES = { show: 'lost', retrying: 'trying', hide: 'back', failed: 'failed', paused: 'paused', rejected: 'ended', 'resume-failed': 'ended', crashed: 'crashed' };
+  const tell = state => card.dispatchEvent(new CustomEvent(TELLS, { detail: { state } }));
+  document.addEventListener(TELLS, e => { if (e.target === card) line(STATES[e.detail.state]); }, true);
+  const again = async () => { tell('retrying'); try { const isBack = await Blazor.reconnect() || await Blazor.resumeCircuit(); if (root.dataset.offline !== undefined) tell(isBack ? 'hide' : 'rejected'); } catch { tell('failed'); } };
   const ANSWERS = { again, resume: () => Blazor.resumeCircuit(), reload: () => location.reload() };
   document.addEventListener('click', e => {
-    const c = card(), b = e.target.closest?.('button'); if (!b || !c?.contains(b)) return;
-    if (b.matches('.hide')) { isAway = true; hide(c); } else void ANSWERS[b.dataset.line]?.();
+    const b = e.target.closest?.('button'); if (!b || !card?.contains(b)) return;
+    if (b.matches('.hide')) { isAway = true; hide(); } else void ANSWERS[b.dataset.line]?.();
   });
-  document.addEventListener('focusin', e => { const c = card(); if (c?.contains(e.target) && e.relatedTarget && !c.contains(e.relatedTarget)) from = e.relatedTarget; });
-  for (const type of ['toggle', 'close']) document.addEventListener(type, () => { if (up && card()) show(card()); }, true);
-  for (const type of ['online', 'visibilitychange']) addEventListener(type, () => { if (!document.hidden && card()?.dataset.state === 'failed') void again(); });
-  PIU.arrives('#blazor-error-ui[data-tells]', bar => new MutationObserver(() => { if (bar.style.display === 'block') line('crashed'); }).observe(bar, { attributes: true, attributeFilter: ['style'] }));
+  document.addEventListener('focusin', e => { if (card?.contains(e.target) && e.relatedTarget && !card.contains(e.relatedTarget)) from = e.relatedTarget; });
+  for (const type of ['toggle', 'close']) document.addEventListener(type, () => { if (up) show(); }, true);
+  for (const type of ['online', 'visibilitychange']) addEventListener(type, () => { if (!document.hidden && card?.dataset.state === 'failed') void again(); });
+  const stays = new MutationObserver(() => { if (card.isConnected) return; document.body.append(card); if (up) show(); });
+  PIU.arrives(CARD, c => { card = c; stays.observe(document, { subtree: true, childList: true }); });
+  PIU.arrives('#blazor-error-ui[data-tells]', bar => new MutationObserver(() => { if (bar.style.display === 'block') tell('crashed'); }).observe(bar, { attributes: true, attributeFilter: ['style'] }));
 })();
 (() => {
   const NOTICE = '.piu-notice[data-remember]', CLOSED = 'closed';
