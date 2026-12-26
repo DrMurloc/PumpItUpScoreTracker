@@ -51,7 +51,7 @@ internal static class Deck2026
         {
             Ahead = ahead,
             Type = type,
-            Early = who.Type == null ? new EarlySlide(PlayersYear.EnoughPlays - year.Phoenix2.Plays.Count) : null,
+            Early = who.Type == null ? new EarlySlide() : null,
             Grudge = grudge,
             CoOps = coOps,
             Card = card,

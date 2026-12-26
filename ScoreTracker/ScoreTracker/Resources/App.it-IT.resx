@@ -1746,7 +1746,7 @@
     <value>Sbilanciato verso le cartelle piccole</value>
   </data>
   <data name="Big Feet or Injured Back?" xml:space="preserve">
-    <value>Big Feet or Injured Back?</value>
+    <value>Piedi grandi o schiena a pezzi?</value>
   </data>
   <data name="Biggest board climber" xml:space="preserve">
     <value>Maggior scalata nelle classifiche dei chart</value>
@@ -2364,7 +2364,7 @@
     <value>{0} superato</value>
   </data>
   <data name="Clearly Has Friends" xml:space="preserve">
-    <value>Clearly Has Friends</value>
+    <value>Si vede che ha amici</value>
   </data>
   <data name="Click any value" xml:space="preserve">
     <value>Clicca un valore qualsiasi</value>
@@ -2536,7 +2536,7 @@
     <value>In comune</value>
   </data>
   <data name="Communities" xml:space="preserve">
-    <value>Comunità</value>
+    <value>Community</value>
   </data>
   <data name="Communities to include" xml:space="preserve">
     <value>Comunità da includere</value>
@@ -2689,7 +2689,7 @@
     <value>Completamento di ogni co-op</value>
   </data>
   <data name="Completionist" xml:space="preserve">
-    <value>Completionist</value>
+    <value>Completista</value>
   </data>
   <data name="Completionist Plus" xml:space="preserve">
     <value>Completionist Plus</value>
@@ -4324,7 +4324,7 @@
     <value>venerdì</value>
   </data>
   <data name="Friendship is Magic" xml:space="preserve">
-    <value>Friendship is Magic</value>
+    <value>L'amicizia è magica</value>
   </data>
   <data name="From" xml:space="preserve">
     <value>Da</value>
@@ -7629,7 +7629,7 @@
     <value>ora</value>
   </data>
   <data name="Now You Can Play the Game" xml:space="preserve">
-    <value>Now You Can Play the Game</value>
+    <value>Ora puoi iniziare a giocare</value>
   </data>
   <data name="NPS" xml:space="preserve">
     <value>NPS</value>
@@ -8453,7 +8453,7 @@
     <value>Perfect Game</value>
   </data>
   <data name="Perfect Games" xml:space="preserve">
-    <value>Perfect Games</value>
+    <value>Perfect Game</value>
   </data>
   <data name="Perfect Games only" xml:space="preserve">
     <value>Solo Perfect Games</value>
@@ -8859,9 +8859,6 @@
   </data>
   <data name="Play count" xml:space="preserve">
     <value>Numero di plays</value>
-  </data>
-  <data name="Play it 50 times and this can tell you what kind of player you are." xml:space="preserve">
-    <value>Giocaci 50 volte e qui scoprirai che tipo sei.</value>
   </data>
   <data name="Play it twice and only your better score counts; the other never enters the session. The same song at another level is a different chart." xml:space="preserve">
     <value>Se lo giochi due volte conta solo il punteggio migliore; l'altro non entra mai nella sessione. La stessa canzone a un altro livello è un chart diverso.</value>
@@ -10987,7 +10984,7 @@
     <value>Serie</value>
   </data>
   <data name="Seriously, Leave Some Titles for the Rest of Us" xml:space="preserve">
-    <value>Seriously, Leave Some Titles for the Rest of Us</value>
+    <value>Dai, lascia qualche titolo anche a noi</value>
   </data>
   <data name="Session" xml:space="preserve">
     <value>Sessione</value>
@@ -11543,7 +11540,7 @@
     <value>Parla la tua lingua.</value>
   </data>
   <data name="Special Snowflake" xml:space="preserve">
-    <value>Special Snowflake</value>
+    <value>Mosca bianca</value>
   </data>
   <data name="Specialist" xml:space="preserve">
     <value>Specialista</value>
@@ -12984,7 +12981,7 @@
     <value>Caccia ai titoli</value>
   </data>
   <data name="Title Hunter" xml:space="preserve">
-    <value>Title Hunter</value>
+    <value>A caccia di titoli</value>
   </data>
   <data name="Title Master" xml:space="preserve">
     <value>Title Master</value>
@@ -14536,7 +14533,7 @@
     <value>Ne conosci 1.</value>
   </data>
   <data name="You Know Pump It Up Doesn&apos;t Do Lamps, Right?" xml:space="preserve">
-    <value>You Know Pump It Up Doesn&apos;t Do Lamps, Right?</value>
+    <value>Lo sai che Pump It Up non ha i lamp, vero?</value>
   </data>
   <data name="You know when a run is lost, and you step off." xml:space="preserve">
     <value>Sai quando è persa, e scendi dalla pedana.</value>
@@ -15902,12 +15899,6 @@
   </data>
   <data name="{0} more perfects to cap" xml:space="preserve">
     <value>Altri {0} Perfect per il tetto</value>
-  </data>
-  <data name="{0} more play and you'll have one." xml:space="preserve">
-    <value>Ancora {0} partita, e ce l'hai.</value>
-  </data>
-  <data name="{0} more plays and you'll have one." xml:space="preserve">
-    <value>Ancora {0} partite, e ce l'hai.</value>
   </data>
   <data name="{0} more rivals have not played this." xml:space="preserve">
     <value>Altri {0} rivali non hanno giocato questo.</value>

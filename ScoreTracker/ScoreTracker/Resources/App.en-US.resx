@@ -4324,7 +4324,7 @@
     <value>Fridays</value>
   </data>
   <data name="Friendship is Magic" xml:space="preserve">
-    <value>Friendship is Magic</value>
+    <value>Friendship Is Magic</value>
   </data>
   <data name="From" xml:space="preserve">
 	  <value>From</value>
@@ -8859,9 +8859,6 @@
   </data>
   <data name="Play count" xml:space="preserve">
     <value>Play count</value>
-  </data>
-  <data name="Play it 50 times and this can tell you what kind of player you are." xml:space="preserve">
-    <value>Play it 50 times and this can tell you what kind of player you are.</value>
   </data>
   <data name="Play it twice and only your better score counts; the other never enters the session. The same song at another level is a different chart." xml:space="preserve">
     <value>Play it twice and only your better score counts; the other never enters the session. The same song at another level is a different chart.</value>
@@ -14536,7 +14533,7 @@
     <value>You know one of them.</value>
   </data>
   <data name="You Know Pump It Up Doesn&apos;t Do Lamps, Right?" xml:space="preserve">
-    <value>You Know Pump It Up Doesn&apos;t Do Lamps, Right?</value>
+    <value>You Know Pump It Up Doesn't Do Lamps, Right?</value>
   </data>
   <data name="You know when a run is lost, and you step off." xml:space="preserve">
     <value>You know when a run is lost, and you step off.</value>
@@ -15902,12 +15899,6 @@
   </data>
   <data name="{0} more perfects to cap" xml:space="preserve">
     <value>{0} more perfects to cap</value>
-  </data>
-  <data name="{0} more play and you'll have one." xml:space="preserve">
-    <value>{0} more play and you'll have one.</value>
-  </data>
-  <data name="{0} more plays and you'll have one." xml:space="preserve">
-    <value>{0} more plays and you'll have one.</value>
   </data>
   <data name="{0} more rivals have not played this." xml:space="preserve">
     <value>{0} more rivals have not played this.</value>

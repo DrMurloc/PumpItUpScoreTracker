@@ -69,8 +69,8 @@ still there.
 board, and `ApexChartTheming.BaseOptions` under every graph. A new concept is a new shared component, never a restyle on
 one page. A component survives a narrow space by itself: the caller only sets the limit.
 
-**4. No color literals** in `Pages/`, `Components/` or `Shared/` (`UiColorTokenTests`). The Phoenix recap's slides are the
-one exception.
+**4. No color literals** in `Pages/`, `Components/` or `Shared/` (`UiColorTokenTests`). The recaps are the one exception:
+they have colors of their own.
 
 **5. Three densities:** Comfortable (cards), Compact (jackets) and Table (rows), saved per page as `Density__<Page>`,
 because people use different ones for different tasks. Never a fourth. A list inside another page picks one and offers no

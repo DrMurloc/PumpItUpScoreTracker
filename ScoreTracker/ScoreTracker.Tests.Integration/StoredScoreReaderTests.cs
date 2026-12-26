@@ -234,6 +234,7 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
             theirs.Select(p => p.OccurredAt).Order());
         Assert.Equal(walkedOff, theirs.Single(p => p.OccurredAt == OnTheOfficialSite));
         Assert.Equal(new[] { true, true, false }, theirs.OrderBy(p => p.OccurredAt).Select(p => p.HasADate));
+        Assert.Equal((6, 1), (await Reader().CountPlays(userId), await Reader().CountPlays(somebodyElse)));
     }
 
     [Fact]

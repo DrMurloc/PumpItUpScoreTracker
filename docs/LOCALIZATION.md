@@ -21,6 +21,8 @@ holds what they can't show: how each language talks, and which words are settled
 7. **Sentence case** in the European languages, even where the English has Capitals On Every Word. A comma for decimals.
 8. **Text with a link or bold part inside it isn't cut into pieces.** Word order differs, and the pieces stop making
    sense.
+9. **A recap's names are somebody talking to a friend:** its types, kinds of year, badges and achievements. In Japanese
+   and Korean they may be casual: "New Shoes?" is 靴、変えた？ and 신발 바꿨어?. The sentences around them stay polite.
 
 ## Spanish (Spain), es-ES
 
@@ -74,14 +76,14 @@ From a form that Errlena, of PiuSpain, filled in during July 2026. Her answers w
 
 Started by nabulator, a player.
 
-- です／ます: no formal keigo, no plain form. Full-width marks （）：。、 and half-width numbers. さん after a player's
-  name.
+- です／ます: no formal keigo, no plain form, but in a recap's names (rule 9). Full-width marks （）：。、 and half-width
+  numbers. さん after a player's name.
 - A chart is 譜面, and チャート is a slip. スコア, プレート, フォルダ, プレイヤー, コミュニティ, ピア, ランキング for a
   leaderboard, ランク for a grade.
 
 ## Korean, ko-KR
 
-- Formal, ending in -습니다, and asking with -세요. Never 해요체 or 반말.
+- Formal, ending in -습니다, and asking with -세요. Never 해요체 or 반말, but in a recap's names (rule 9).
 - Half-width marks. A space between Korean and a Latin word, none before 님 or a particle.
 - A chart is 채보 and a score is 점수: 차트 and 스코어 are slips. 등급, 폴더, 플레이트, 플레이어, 동료, 리더보드,
   티어리스트. An average is 평균; 중급 is only the middle difficulty.

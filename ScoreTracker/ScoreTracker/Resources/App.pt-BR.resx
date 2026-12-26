@@ -1739,7 +1739,7 @@
     <value>Enviesado para pastas menores</value>
   </data>
   <data name="Big Feet or Injured Back?" xml:space="preserve">
-    <value>Big Feet or Injured Back?</value>
+    <value>Pezão ou coluna travada?</value>
   </data>
   <data name="Biggest board climber" xml:space="preserve">
     <value>Maior escalada nos placares de charts</value>
@@ -2354,7 +2354,7 @@
     <value>Completou {0}</value>
   </data>
   <data name="Clearly Has Friends" xml:space="preserve">
-    <value>Clearly Has Friends</value>
+    <value>Pelo visto, tem amigos</value>
   </data>
   <data name="Click any value" xml:space="preserve">
     <value>Clique em qualquer valor</value>
@@ -2678,7 +2678,7 @@
     <value>Conclusão, todos os co-ops</value>
   </data>
   <data name="Completionist" xml:space="preserve">
-    <value>Completionist</value>
+    <value>Complecionista</value>
   </data>
   <data name="Completionist Plus" xml:space="preserve">
     <value>Completionist Plus</value>
@@ -4307,7 +4307,7 @@
     <value>sextas</value>
   </data>
   <data name="Friendship is Magic" xml:space="preserve">
-    <value>Friendship is Magic</value>
+    <value>A amizade é mágica</value>
   </data>
   <data name="From" xml:space="preserve">
     <value>De</value>
@@ -7598,7 +7598,7 @@
     <value>agora</value>
   </data>
   <data name="Now You Can Play the Game" xml:space="preserve">
-    <value>Now You Can Play the Game</value>
+    <value>Tutorial concluído</value>
   </data>
   <data name="NPS" xml:space="preserve">
     <value>NPS</value>
@@ -8823,9 +8823,6 @@
   </data>
   <data name="Play count" xml:space="preserve">
     <value>Contagem de plays</value>
-  </data>
-  <data name="Play it 50 times and this can tell you what kind of player you are." xml:space="preserve">
-    <value>Faça 50 jogadas nele e descubra aqui qual é o seu tipo.</value>
   </data>
   <data name="Play it twice and only your better score counts; the other never enters the session. The same song at another level is a different chart." xml:space="preserve">
     <value>Jogue duas vezes e só a sua melhor pontuação conta; a outra nunca entra na sessão. A mesma música em outro nível é um chart diferente.</value>
@@ -10940,7 +10937,7 @@
     <value>Séries</value>
   </data>
   <data name="Seriously, Leave Some Titles for the Rest of Us" xml:space="preserve">
-    <value>Seriously, Leave Some Titles for the Rest of Us</value>
+    <value>Sério, deixa uns títulos pra gente</value>
   </data>
   <data name="Session" xml:space="preserve">
     <value>Sessão</value>
@@ -11489,7 +11486,7 @@
     <value>Fala o seu idioma.</value>
   </data>
   <data name="Special Snowflake" xml:space="preserve">
-    <value>Special Snowflake</value>
+    <value>A última bolacha do pacote</value>
   </data>
   <data name="Specialist" xml:space="preserve">
     <value>Especialista</value>
@@ -11669,7 +11666,7 @@
 	  <value>Sequência de passos</value>
   </data>
   <data name="Step on" xml:space="preserve">
-    <value>Vamos lá</value>
+    <value>Pisa fundo</value>
   </data>
   <data name="Steps" xml:space="preserve">
 	  <value>Passos</value>
@@ -12926,7 +12923,7 @@
     <value>Caça aos títulos</value>
   </data>
   <data name="Title Hunter" xml:space="preserve">
-    <value>Title Hunter</value>
+    <value>Caça-títulos</value>
   </data>
   <data name="Title Master" xml:space="preserve">
     <value>Title Master</value>
@@ -14468,7 +14465,7 @@
     <value>Você conhece um deles.</value>
   </data>
   <data name="You Know Pump It Up Doesn&apos;t Do Lamps, Right?" xml:space="preserve">
-    <value>You Know Pump It Up Doesn&apos;t Do Lamps, Right?</value>
+    <value>Você sabe que o Pump It Up não tem lamp, né?</value>
   </data>
   <data name="You know when a run is lost, and you step off." xml:space="preserve">
     <value>Você sabe quando já era, e sai do pad.</value>
@@ -15834,12 +15831,6 @@
   </data>
   <data name="{0} more perfects to cap" xml:space="preserve">
     <value>Mais {0} Perfects para o teto</value>
-  </data>
-  <data name="{0} more play and you'll have one." xml:space="preserve">
-    <value>Mais {0} jogada e você ganha o seu.</value>
-  </data>
-  <data name="{0} more plays and you'll have one." xml:space="preserve">
-    <value>Mais {0} jogadas e você ganha o seu.</value>
   </data>
   <data name="{0} more rivals have not played this." xml:space="preserve">
     <value>Outros {0} rivais não jogaram isto.</value>

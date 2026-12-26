@@ -99,6 +99,17 @@ public sealed class RecapYearTests : RecapTestBase
 
     [Fact]
     [Trait("Verifies", "Y26-004")]
+    public void TheNameIsWrittenBehindTheSlideAsOnIt()
+    {
+        In("it-IT");
+
+        var deck = DrawYear(AYear(new WhatHappened.TheLastDance(new DateOnly(2026, 6, 24), 534, null, 2)));
+
+        Assert.Equal("L’ultimo ballo", Behind(deck, "sh-year").QuerySelector("#t-sh-year .label")!.GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-004")]
     public void ThePageBehindItSaysWhatTheKindMeansAndHowManyHadEachOfTheThirteen()
     {
         var page = Behind(DrawYear(AYear(Rebuild)), "sh-year");

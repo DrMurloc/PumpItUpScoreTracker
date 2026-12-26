@@ -1,7 +1,10 @@
 <RecapSlide Name="next">
     <div class="@(_leadsTo50 ? "top met" : "top")">
         <h2 id="t-next" class="@(_isLong ? "long" : null)" data-fit="@(_isLong ? 3 : 2)"><Say Text="@_title" BreaksWhereMarked="true" /></h2>
-        <p class="tx"><Say Text="@_how" /></p>
+        @if (_how != null)
+        {
+            <p class="tx"><Say Text="@_how" /></p>
+        }
     </div>
     <Lane To="@_to" Says="@(_isOnRise ? L["See my scores"] : L["Import my scores"])" Numbers="_leadsTo50 ? ToAType : OnAndOn" AtTheEnd="_leadsTo50 ? WhoeverTheyllTurnOutToBe : null" />
 </RecapSlide>
@@ -16,7 +19,7 @@
     private static readonly RenderFragment WhoeverTheyllTurnOutToBe =
         @<i class="who"><Figure As="Poses.AtEase" /><NumberArt Text="?" Skin="@NumberArt.Dark" /></i>;
 
-    private string _how = string.Empty;
+    private string? _how;
     private bool _isLong;
     private bool _isOnRise;
     private bool _leadsTo50;
@@ -30,8 +33,7 @@
         (_leadsTo50, _isOnRise) = (Slide == WhatComesNext.Phoenix2, Slide == WhatComesNext.KeepTheWatcherOpen);
         (_title, _how, _to) = Slide switch
         {
-            WhatComesNext.Phoenix2 => (L["Phoenix 2 is waiting."],
-                L["Play it 50 times and this can tell you what kind of player you are."], Ways.ToImportPhoenix2),
+            WhatComesNext.Phoenix2 => (L["Phoenix 2 is waiting."], (string?)null, Ways.ToImportPhoenix2),
             WhatComesNext.ImportAfterEverySession => (L["From here on, every play counts."],
                 L["Import after every session and you keep them all."], Ways.ToImport),
             _ => (L["From here on, every play counts."],

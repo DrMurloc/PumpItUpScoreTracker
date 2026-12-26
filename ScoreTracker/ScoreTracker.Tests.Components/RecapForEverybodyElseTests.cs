@@ -223,13 +223,13 @@ public sealed class RecapForEverybodyElseTests : RecapTestBase
     [Theory]
     [InlineData(WhatComesNext.ImportAfterEverySession, "From here on, every play counts.", "Import after every session and you keep them all.", "Import my scores", "/UploadPhoenixScores")]
     [InlineData(WhatComesNext.KeepTheWatcherOpen, "From here on, every play counts.", "With the PIU Scores Watcher open, each one comes in by itself.", "See my scores", "/Player/11111111-1111-1111-1111-111111111111")]
-    [InlineData(WhatComesNext.Phoenix2, "Phoenix 2 is waiting.", "Play it 50 times and this can tell you what kind of player you are.", "Import my scores", ToImport)]
+    [InlineData(WhatComesNext.Phoenix2, "Phoenix 2 is waiting.", null, "Import my scores", ToImport)]
     [Trait("Verifies", "Y26OTHER-012")]
-    public void WhatComesNextLeadsWhereItSays(WhatComesNext next, string title, string how, string press, string to)
+    public void WhatComesNextLeadsWhereItSays(WhatComesNext next, string title, string? how, string press, string to)
     {
         var slide = SlideOf(DeckOf(new CoverSlide([MixEnum.Phoenix], false)) with { Next = next }, "next");
 
-        Assert.Equal((title, how), (Words(slide.QuerySelector("h2")!), Words(slide.QuerySelector(".tx")!)));
+        Assert.Equal((title, how), (Words(slide.QuerySelector("h2")!), slide.QuerySelector(".tx") is { } said ? Words(said) : null));
         Assert.Equal((press, to), (slide.QuerySelector("a.lane")!.GetAttribute("aria-label"), slide.QuerySelector("a.lane")!.GetAttribute("href")));
     }
 

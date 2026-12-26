@@ -4324,7 +4324,7 @@
     <value>Margmrg</value>
   </data>
   <data name="Friendship is Magic" xml:space="preserve">
-    <value>Grrglglmurm urg Glorgmorg</value>
+    <value>Grrglglmurm Urg Glorgmorg</value>
   </data>
   <data name="From" xml:space="preserve">
 	  <value>Romurg</value>
@@ -8859,9 +8859,6 @@
   </data>
   <data name="Play count" xml:space="preserve">
     <value>Grrglgrrgl glorgmurp</value>
-  </data>
-  <data name="Play it 50 times and this can tell you what kind of player you are." xml:space="preserve">
-    <value>Grrglgrrgl gl 50 plurgl ro grglmrp grorp glmrg blub rglmorg blubro mrgl morp blub mrp.</value>
   </data>
   <data name="Play it twice and only your better score counts; the other never enters the session. The same song at another level is a different chart." xml:space="preserve">
     <value>Lurg blu blugrob ap ogro blub mrrglgro mrglrgl gab; blu glorg mo grolp blu orgab. Blu mrogl og ogro glorg grorpmurm gab ogro glorg murgl.</value>
@@ -15902,12 +15899,6 @@
   </data>
   <data name="{0} more perfects to cap" xml:space="preserve">
     <value>{0} mrrgl plglgrglurg grgl blgrl</value>
-  </data>
-  <data name="{0} more play and you'll have one." xml:space="preserve">
-    <value>{0} mrrgl grrglgrrgl ro blub mrglro argl.</value>
-  </data>
-  <data name="{0} more plays and you'll have one." xml:space="preserve">
-    <value>{0} mrrgl lurg ro blub mrglro argl.</value>
   </data>
   <data name="{0} more rivals have not played this." xml:space="preserve">
     <value>{0} mrrgl Murgmorp bo gurgl grglmrp.</value>
