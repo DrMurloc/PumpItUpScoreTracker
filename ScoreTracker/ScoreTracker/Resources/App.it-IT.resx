@@ -1799,9 +1799,6 @@
   <data name="Board only" xml:space="preserve">
     <value>Solo classifica</value>
   </data>
-  <data name="Board players" xml:space="preserve">
-    <value>Giocatori della classifica</value>
-  </data>
   <data name="Boards" xml:space="preserve">
     <value>Classifiche</value>
   </data>
@@ -4094,9 +4091,6 @@
   </data>
   <data name="Find a chart and its pages" xml:space="preserve">
     <value>Trova un chart e le sue pagine</value>
-  </data>
-  <data name="Find a chart or player" xml:space="preserve">
-    <value>Cerca un chart o un giocatore</value>
   </data>
   <data name="Find a community" xml:space="preserve">
     <value>Trova una community</value>
@@ -12949,9 +12943,6 @@
   </data>
   <data name="Tier lists, backed by data" xml:space="preserve">
     <value>Tier list basate sui dati</value>
-  </data>
-  <data name="Tiers" xml:space="preserve">
-    <value>Tier</value>
   </data>
   <data name="Ties break by total raw score." xml:space="preserve">
     <value>I pari merito si decidono col punteggio grezzo totale.</value>

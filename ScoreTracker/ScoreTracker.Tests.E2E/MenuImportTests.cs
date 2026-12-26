@@ -24,7 +24,6 @@ public sealed class MenuImportTests(E2EAppFixture fixture) : IAsyncLifetime
     {
         await fixture.ResetDatabaseAsync();
         await fixture.Seed.SeedSnapshotCatalogAsync();
-        await fixture.Seed.SeedToggleAsync("MenuPanel", "Live");
         _browser = await fixture.NewBrowserContextAsync();
         _page = await _browser.NewPageAsync();
         await PiuGameLoginFlow.LogInAsNewUserAsync(_page, "Phoenix");

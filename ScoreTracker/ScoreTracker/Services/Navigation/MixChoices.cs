@@ -1,5 +1,4 @@
 using System.Web;
-using ScoreTracker.Components.Theming;
 using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Web.Services.Navigation;
@@ -33,10 +32,5 @@ public static class MixChoices
     public static string AddressOf(MixEnum mix, string returnUrl)
     {
         return $"/Mix/Set?mix={mix}&redirectUrl={HttpUtility.UrlEncode(returnUrl)}";
-    }
-
-    public static string LogoFor(MixEnum mix)
-    {
-        return GamePictures.Logo(mix);
     }
 }
