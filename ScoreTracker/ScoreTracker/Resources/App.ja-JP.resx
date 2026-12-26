@@ -1746,7 +1746,7 @@
     <value>小さいフォルダーに有利</value>
   </data>
   <data name="Big Feet or Injured Back?" xml:space="preserve">
-    <value>Big Feet or Injured Back?</value>
+    <value>足デカい？​それとも​腰やった？</value>
   </data>
   <data name="Biggest board climber" xml:space="preserve">
     <value>譜面ボード上昇トップ</value>
@@ -2364,7 +2364,7 @@
     <value>{0} クリア</value>
   </data>
   <data name="Clearly Has Friends" xml:space="preserve">
-    <value>Clearly Has Friends</value>
+    <value>友達の​実在を​確認</value>
   </data>
   <data name="Click any value" xml:space="preserve">
     <value>どの値でもクリックすると</value>
@@ -2689,7 +2689,7 @@
     <value>全CO-OP譜面の達成度</value>
   </data>
   <data name="Completionist" xml:space="preserve">
-    <value>Completionist</value>
+    <value>やり込み勢</value>
   </data>
   <data name="Completionist Plus" xml:space="preserve">
     <value>Completionist Plus</value>
@@ -4324,7 +4324,7 @@
     <value>金曜日</value>
   </data>
   <data name="Friendship is Magic" xml:space="preserve">
-    <value>Friendship is Magic</value>
+    <value>トモダチは​魔法</value>
   </data>
   <data name="From" xml:space="preserve">
 	  <value>から</value>
@@ -7626,7 +7626,7 @@
     <value>たった今</value>
   </data>
   <data name="Now You Can Play the Game" xml:space="preserve">
-    <value>Now You Can Play the Game</value>
+    <value>ここからが​本番</value>
   </data>
   <data name="NPS" xml:space="preserve">
     <value>NPS</value>
@@ -8450,7 +8450,7 @@
     <value>Perfect Game</value>
   </data>
   <data name="Perfect Games" xml:space="preserve">
-    <value>パーフェクトゲーム</value>
+    <value>Perfect Game</value>
   </data>
   <data name="Perfect Games only" xml:space="preserve">
     <value>パーフェクトゲームのみ</value>
@@ -10984,7 +10984,7 @@
     <value>系列</value>
   </data>
   <data name="Seriously, Leave Some Titles for the Rest of Us" xml:space="preserve">
-    <value>Seriously, Leave Some Titles for the Rest of Us</value>
+    <value>いや、称号、​みんなの分も​残しといて</value>
   </data>
   <data name="Session" xml:space="preserve">
     <value>セッション</value>
@@ -11540,7 +11540,7 @@
     <value>あなたの言語で話します。</value>
   </data>
   <data name="Special Snowflake" xml:space="preserve">
-    <value>Special Snowflake</value>
+    <value>特別な​存在</value>
   </data>
   <data name="Specialist" xml:space="preserve">
     <value>この道​一筋</value>
@@ -11723,7 +11723,7 @@
 	  <value>譜面</value>
   </data>
   <data name="Step on" xml:space="preserve">
-    <value>スクロール</value>
+    <value>踏んで​進む</value>
   </data>
   <data name="Steps" xml:space="preserve">
 	  <value>譜面</value>
@@ -12981,7 +12981,7 @@
     <value>称号ハント</value>
   </data>
   <data name="Title Hunter" xml:space="preserve">
-    <value>Title Hunter</value>
+    <value>称号​ハンター</value>
   </data>
   <data name="Title Master" xml:space="preserve">
     <value>Title Master</value>
@@ -14532,7 +14532,7 @@
     <value>知り合いが​1人います。</value>
   </data>
   <data name="You Know Pump It Up Doesn&apos;t Do Lamps, Right?" xml:space="preserve">
-    <value>You Know Pump It Up Doesn&apos;t Do Lamps, Right?</value>
+    <value>Pump It Upに​ランプないの、​知ってるよね？</value>
   </data>
   <data name="You know when a run is lost, and you step off." xml:space="preserve">
     <value>負けを悟ったら、静かに降ります。</value>
@@ -15381,7 +15381,7 @@
     <value>{0}以上</value>
   </data>
   <data name="{0} and {1}" xml:space="preserve">
-    <value>{0} と {1}</value>
+    <value>{0}、{1}</value>
   </data>
   <data name="{0} are still in the game." xml:space="preserve">
     <value>今も曲が残っているのは{0}作です。</value>

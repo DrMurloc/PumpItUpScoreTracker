@@ -30,8 +30,6 @@ public sealed class RecapTitleLettersTests : RecapTestBase
         Flags = BoardsLedBy(Country), Communities = BoardsLedBy(Crew), CoOpsByPlayers = new Dictionary<int, int> { [2] = 144 }
     };
 
-    private static readonly IReadOnlySet<string> WordsUntilTheOldRecapGoes = new HashSet<string> { "스크롤", "パーフェクトゲーム" };
-
     private static readonly Regex Ours = new("[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]");
 
     private static IReadOnlySet<Rune> LettersOf(string font)
@@ -184,7 +182,7 @@ public sealed class RecapTitleLettersTests : RecapTestBase
         In(language);
         var letters = LettersOf(font);
         var titles = RecapsWithEveryTitle().SelectMany(recap => TitlesOf(Draw(recap))).Distinct()
-            .Where(words => Ours.IsMatch(words) && !WordsUntilTheOldRecapGoes.Contains(words)).ToArray();
+            .Where(words => Ours.IsMatch(words)).ToArray();
 
         Assert.True(titles.Length >= 250, $"only {titles.Length} titles to look at");
         Assert.True(letters.Count > 100, $"only {letters.Count} letters read from {font}");

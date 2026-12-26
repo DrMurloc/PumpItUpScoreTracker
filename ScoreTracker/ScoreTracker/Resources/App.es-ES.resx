@@ -1739,7 +1739,7 @@
     <value>Sesgado hacia folders pequeños</value>
   </data>
   <data name="Big Feet or Injured Back?" xml:space="preserve">
-    <value>¿Pies grandes o espalda fastidiada?</value>
+    <value>¿Pies grandes o espalda rota?</value>
   </data>
   <data name="Biggest board climber" xml:space="preserve">
     <value>Mayor escalada en leaderboards de charts</value>
@@ -2354,7 +2354,7 @@
     <value>Completó {0}</value>
   </data>
   <data name="Clearly Has Friends" xml:space="preserve">
-    <value>Está claro que tiene amigos</value>
+    <value>Se nota que tiene amigos</value>
   </data>
   <data name="Click any value" xml:space="preserve">
     <value>Pulsa cualquier valor</value>
@@ -4307,7 +4307,7 @@
     <value>viernes</value>
   </data>
   <data name="Friendship is Magic" xml:space="preserve">
-    <value>La amistad es mágica</value>
+    <value>La magia de la amistad</value>
   </data>
   <data name="From" xml:space="preserve">
     <value>De</value>
@@ -7595,7 +7595,7 @@
     <value>ahora</value>
   </data>
   <data name="Now You Can Play the Game" xml:space="preserve">
-    <value>Ahora ya puedes jugar al juego</value>
+    <value>Ahora ya puedes jugar</value>
   </data>
   <data name="NPS" xml:space="preserve">
     <value>NPS</value>
@@ -12923,7 +12923,7 @@
     <value>Caza de títulos</value>
   </data>
   <data name="Title Hunter" xml:space="preserve">
-    <value>Cazador/a de títulos</value>
+    <value>A la caza de títulos</value>
   </data>
   <data name="Title Master" xml:space="preserve">
     <value>Maestro/a de títulos</value>
