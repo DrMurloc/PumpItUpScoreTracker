@@ -153,7 +153,7 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
             : EverybodysRecords(cancellationToken);
         await foreach (var r in records.WithCancellation(cancellationToken))
             yield return new KeptRecord(r.UserId, MixIds.ToEnum(r.MixId), r.ChartId, r.Score,
-                PhoenixPlateHelperMethods.TryParse(r.Plate), r.IsBroken, r.RecordedDate);
+                PhoenixPlateHelperMethods.TryParse(r.Plate), r.IsBroken, r.RecordedDate) { Source = r.Source };
 
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
         var olderMixes = database.Set<BestAttemptEntity>().AsQueryable();
@@ -320,7 +320,7 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
         return records.AsNoTracking().Select(r => new PhoenixRecordEntity
         {
             Id = r.Id, UserId = r.UserId, MixId = r.MixId, ChartId = r.ChartId, SeasonId = r.SeasonId,
-            Score = r.Score, Plate = r.Plate, IsBroken = r.IsBroken, RecordedDate = r.RecordedDate
+            Score = r.Score, Plate = r.Plate, IsBroken = r.IsBroken, RecordedDate = r.RecordedDate, Source = r.Source
         });
     }
 

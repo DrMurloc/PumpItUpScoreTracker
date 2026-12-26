@@ -1,11 +1,13 @@
-<span class="@(IsDouble ? "orb two" : "orb")" role="img" aria-label="@RecapWords.LevelOf(Of)">
+<span class="@(IsHalfDouble ? "orb two half" : IsDouble ? "orb two" : "orb")" role="img" aria-label="@RecapWords.LevelOf(Of)">
     <i></i><i></i><i></i>
     <svg viewBox="0 0 170 141" aria-hidden="true"><NumberArt Text="@Invariant($"{(int)Of.Level}")" Skin="@NumberArt.Ink" Line="7" Lean="0" InADrawing="(22, 50, 126, 68)" /></svg>
-    <b aria-hidden="true">@(IsDouble ? "DOUBLE" : "SINGLE")</b>
+    <b aria-hidden="true">@(IsHalfDouble ? "H.DOUBLE" : IsDouble ? "DOUBLE" : "SINGLE")</b>
 </span>
 
 @code {
     [Parameter] [EditorRequired] public Chart Of { get; set; } = null!;
 
     private bool IsDouble => Of.Type == SharedKernel.Enums.ChartType.Double;
+
+    private bool IsHalfDouble => Of.Type == SharedKernel.Enums.ChartType.HalfDouble;
 }

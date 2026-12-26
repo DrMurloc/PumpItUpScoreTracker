@@ -11,7 +11,7 @@ namespace ScoreTracker.Tests.Components.Library;
 
 public sealed class NextRowTests : ComponentTestBase
 {
-    private static readonly Regex EachDrawingsOwn = new("(?<=\")(pop|help|own|folder|row|name|why|field|login)-[0-9a-f]+(?=(-type|-why|-e|-n)?\")|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
+    private static readonly Regex EachDrawingsOwn = new("(?<=\")(pop|help|own|folder|row|name|why|ask|field|login)-[0-9a-f]+(?=(-type|-why|-q|-e|-n)?\")|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
 
     private static readonly PlayMark InTheTop50 = new(PlayMarkKind.Top50, "6th", "In your PUMBILITY top 50");
 
@@ -51,6 +51,9 @@ public sealed class NextRowTests : ComponentTestBase
         [typeof(Pager)] = [("Page", 2, 25), ("Count", 180, 1204), ("PageHref", (int page) => $"?page={page}", (int page) => $"?page={page}")],
         [typeof(NextStep)] = [("Reached", "LV.8", "LV.9"), ("Goal", "LV.9", null), ("Value", 17388.67, 20697.38), ("Low", 17100d, 20000d), ("High", 17400d, null), ("Gap", "11.33 to go", ""), ("Ways", new[] { First with { Value = "+4.9" } }, Array.Empty<ChartItem>())],
         [typeof(TitleLadder)] = [("Name", "BRACKET", "PRIME"), ("Mix", MixEnum.Phoenix2, MixEnum.Phoenix), ("Steps", SampleTitles.Steps("BRACKET", "1:earned|2:40|3"), SampleTitles.Bosses[2].Steps), ("Words", "1 of 3", "1 of 2")],
+        [typeof(ConfirmButton)] = [("Question", "Ban Haneul from Bay Area Pump?", "Delete “Finals”?"), ("Yes", "Ban Haneul", "Delete preset"), ("Note", "They can’t rejoin until someone lifts it.", null), ("Icon", null, IconName.Delete), ("ChildContent", (RenderFragment)(b => b.AddContent(0, "Ban")), null)],
+        [typeof(CopyButton)] = [("Label", "Copy link", "Copy invite link"), ("Text", "https://example.com/7", "https://example.com/8"), ("IconOnly", true, false)],
+        [typeof(ShareButton)] = [("Label", "Share", "Share this session"), ("Href", "/Charts/phoenix-2/odin/d23", null), ("Title", "Odin D23", null), ("IconOnly", false, true)],
         [typeof(FolderPicker)] = [("Mix", MixEnum.Phoenix2, MixEnum.Rise), ("Value", new Folder(ChartType.Single, 21), new Folder(ChartType.HalfDouble, 12)), ("AllowAll", true, false)]
     };
 

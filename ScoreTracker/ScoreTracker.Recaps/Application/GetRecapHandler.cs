@@ -13,6 +13,7 @@ internal sealed class GetRecapHandler(
         ICurrentUserAccessor currentUser,
         IRecapRepository recaps,
         EverybodysSummaries everybodysSummaries,
+        WhatToShowInstead whatToShowInstead,
         IDateTimeOffsetAccessor dateTime)
     : IRequestHandler<GetRecapQuery, SeenRecap?>
 {
@@ -24,16 +25,26 @@ internal sealed class GetRecapHandler(
         if (player == null || (!player.IsPublic && !isYours)) return null;
 
         var you = RecapPerson.Of(player);
+        var edition = RecapEditions.All.First(e => e.Key == request.Edition);
+        var isFinal = edition.IsFinalAt(dateTime.Now);
         if (await recaps.Get(request.Edition, player.Id, cancellationToken) is not { } kept)
-            return new SeenRecap(player.Id, isYours, new Dictionary<Guid, RecapPerson> { [player.Id] = you }, null);
+            return new SeenRecap(player.Id, isYours, new Dictionary<Guid, RecapPerson> { [player.Id] = you }, null)
+            {
+                IsPrivate = !player.IsPublic, IsSeenBySomebodySignedIn = viewer != null, IsFinal = isFinal,
+                InItsPlace = isYours
+                    ? await whatToShowInstead.OfTheRecapOf(player.Id, edition, cancellationToken)
+                    : new InPlaceOfARecap.SatThisOneOut()
+            };
 
         var seen = await SeenBy(viewer, kept.Deck.EverybodyInIt().Where(id => id != player.Id).Distinct().ToArray(),
             cancellationToken);
         var summaries = await everybodysSummaries.Of(request.Edition, seen, cancellationToken);
         return new SeenRecap(player.Id, isYours, seen.Values.Append(you).ToDictionary(person => person.Id), kept.Deck)
         {
+            IsPrivate = !player.IsPublic,
+            IsSeenBySomebodySignedIn = viewer != null,
             WorkedOutOn = DateOnly.FromDateTime(kept.WorkedOutAt.UtcDateTime),
-            IsFinal = RecapEditions.All.Any(e => e.Key == request.Edition && e.IsFinalAt(dateTime.Now)),
+            IsFinal = isFinal,
             Shared = kept.Shared,
             Summaries = summaries.Append(new KeyValuePair<Guid, RecapSummary>(player.Id, kept.Summary)).ToDictionary(),
             Communities = await CommunitiesNamedTo(viewer, kept, cancellationToken)

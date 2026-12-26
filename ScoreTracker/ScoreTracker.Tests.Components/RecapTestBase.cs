@@ -64,9 +64,18 @@ public abstract class RecapTestBase : ComponentTestBase
             others.Append(new RecapPerson(PlayerOne, "PLAYERONE", null)).ToDictionary(p => p.Id), deck);
     }
 
+    protected static OpenedRecap Without(InPlaceOfARecap page, bool isFinal = false, bool isSeenBySomebodySignedIn = true)
+    {
+        return Seen(new SeenRecap(PlayerOne, page is not InPlaceOfARecap.SatThisOneOut,
+            new Dictionary<Guid, RecapPerson> { [PlayerOne] = new(PlayerOne, "PLAYERONE", null) }, null)
+        {
+            InItsPlace = page, IsFinal = isFinal, IsSeenBySomebodySignedIn = isSeenBySomebodySignedIn
+        }, ChartOn(MixEnum.Phoenix, "iRELLiA", ChartType.Single, 22) with { Id = LogIn.Id });
+    }
+
     protected static OpenedRecap Seen(SeenRecap seen, params Chart[] charts)
     {
-        return new OpenedRecap(RecapEditions.Year2026, seen, seen.Deck!, charts);
+        return new OpenedRecap(RecapEditions.Year2026, seen, charts);
     }
 
     protected static Chart ChartOn(MixEnum mix, string song, ChartType type, int level)

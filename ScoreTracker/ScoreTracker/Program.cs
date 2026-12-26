@@ -119,7 +119,7 @@ builder.Services.AddHangfire(cfg => cfg
     }));
 builder.Services.AddHangfireServer();
 builder.Services.AddTransient<RecurringJobRunner>();
-builder.Services.AddAuthentication("DefaultAuthentication")
+var signIn = builder.Services.AddAuthentication("DefaultAuthentication")
     .AddCookie("DefaultAuthentication", o =>
     {
         o.SlidingExpiration = true;
@@ -150,27 +150,31 @@ builder.Services.AddAuthentication("DefaultAuthentication")
         o.SlidingExpiration = false;
         o.ExpireTimeSpan = TimeSpan.FromMinutes(15);
     })
-    .AddDiscord("Discord", o =>
+    .AddScheme<AuthenticationSchemeOptions, ApiTokenAuthenticationScheme>("ApiToken", o => { })
+    .AddScheme<AuthenticationSchemeOptions, ToolKeyAuthenticationScheme>(
+        ToolKeyAuthenticationScheme.SchemeName, o => { });
+
+if (!string.IsNullOrWhiteSpace(discordConfig?.ClientId))
+    signIn.AddDiscord("Discord", o =>
     {
         o.ClientId = discordConfig.ClientId;
         o.ClientSecret = discordConfig.ClientSecret;
         o.SignInScheme = "ExternalAuthentication";
-    })
-    .AddGoogle("Google", o =>
+    });
+if (!string.IsNullOrWhiteSpace(googleConfig?.ClientId))
+    signIn.AddGoogle("Google", o =>
     {
         o.ClientId = googleConfig.ClientId;
         o.ClientSecret = googleConfig.ClientSecret;
         o.SignInScheme = "ExternalAuthentication";
-    })
-    .AddFacebook("Facebook", o =>
+    });
+if (!string.IsNullOrWhiteSpace(facebookConfig?.AppId))
+    signIn.AddFacebook("Facebook", o =>
     {
         o.AppId = facebookConfig.AppId;
         o.AppSecret = facebookConfig.AppSecret;
         o.SignInScheme = "ExternalAuthentication";
-    })
-    .AddScheme<AuthenticationSchemeOptions, ApiTokenAuthenticationScheme>("ApiToken", o => { })
-    .AddScheme<AuthenticationSchemeOptions, ToolKeyAuthenticationScheme>(
-        ToolKeyAuthenticationScheme.SchemeName, o => { });
+    });
 
 builder.Services.AddRateLimiter(o => o.AddApiV2Policy().AddPolicy<string, SearchLimit>(SearchLimit.PolicyName));
 builder.Services.AddSwaggerExamplesFromAssemblyOf<RecordPhoenixScoreDtoExample>();
@@ -256,6 +260,7 @@ builder.Services.Configure<KeyVaultConfiguration>(builder.Configuration.GetSecti
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddScoped<IStringLocalizer<App>, StringLocalizer<App>>();
 builder.Services.AddScoped<IStringLocalizer>(services => services.GetRequiredService<IStringLocalizer<App>>());
+builder.Services.AddScoped<ScoreTracker.Components.Toasts>();
 builder.Services.AddScoped<ChartScoringLevels>();
 builder.Services.AddScoped<DifficultyGlow>();
 builder.Services.AddScoped<FeatureGate>();
@@ -346,7 +351,7 @@ app.Use(async (context, next) =>
 
 app.UseSwagger();
 app.UseSwaggerUI(c => { });
-app.UseWhen(context => context.Request.Path.StartsWithSegments("/Player"),
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/Player") || context.Request.Path.StartsWithSegments("/Recap"),
     player => player.UseMiddleware<NotFoundPageMiddleware>());
 app.UseRouting();
 

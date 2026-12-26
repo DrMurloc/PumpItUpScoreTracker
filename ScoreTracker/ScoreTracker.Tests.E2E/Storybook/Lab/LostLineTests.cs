@@ -3,7 +3,6 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-[Collection("Storybook")]
 public sealed class LostLineTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private ILocator Lost => Page.Locator("#components-reconnect-modal.components-reconnect-show, #components-reconnect-modal.components-reconnect-retrying");
@@ -66,7 +65,7 @@ public sealed class LostLineTests(StorybookFixture storybook) : LabTest(storyboo
     [InlineData(Engine.Safari)]
     public async Task WhatTheBrowserDoesAloneIsNotTurnedOffWithTheRest(Engine engine)
     {
-        await OpenAsync("Live", engine);
+        await OpenAsync("Live", engine, before: page => page.Clock.InstallAsync());
         await Page.EvaluateAsync("document.documentElement.toggleAttribute('data-offline', true)");
         await Expect(Box("press")).ToHaveAttributeAsync("aria-disabled", "true");
 
@@ -78,6 +77,7 @@ public sealed class LostLineTests(StorybookFixture storybook) : LabTest(storyboo
         await Page.Keyboard.PressAsync("Escape");
         await Button("Discard").ClickAsync();
         await ExpectClosedAsync("asks");
+        await StopTheClockAsync();
         await Button("Your comment").ClickAsync();
         await Expect(Page.GetByRole(AriaRole.Menuitem, new PageGetByRoleOptions { Name = "Edit" })).ToBeDisabledAsync();
         await Page.GetByRole(AriaRole.Menuitem, new PageGetByRoleOptions { Name = "Copy link" }).ClickAsync();

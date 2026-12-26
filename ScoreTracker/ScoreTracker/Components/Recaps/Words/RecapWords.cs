@@ -164,6 +164,15 @@ public sealed partial class RecapWords(CultureInfo language, int year)
         };
     }
 
+    public string ShortDay(DateOnly day)
+    {
+        if (IsEnglish) return day.ToString("MMM d", language);
+
+        return IsJapanese || language.TwoLetterISOLanguageName == "ko"
+            ? $"{day.Month}/{day.Day}"
+            : FirstAs(language.TwoLetterISOLanguageName == "fr" ? "1er" : "1", day.ToString("d MMM", language)).Replace(' ', SpaceThatHolds);
+    }
+
     public static string NameOf(Chart chart)
     {
         return LongWordsMayBreak(Typeset($"{SongOf(chart)} {LevelOf(chart)}"));
@@ -218,6 +227,7 @@ public sealed partial class RecapWords(CultureInfo language, int year)
         typeset = MixAndItsNumber().Replace(typeset, $"$1{SpaceThatHolds}2");
         typeset = CoOpAndItsNumber().Replace(typeset, $"Co-op{SpaceThatHolds}×$1");
         typeset = CoOp().Replace(typeset, $"$1-{StaysTogether}$2");
+        typeset = BetweenTwoNumbers().Replace(typeset, $"-{StaysTogether}");
         return SpaceBesideAMark().Replace(typeset, SpaceThatHolds.ToString());
     }
 
@@ -304,6 +314,9 @@ public sealed partial class RecapWords(CultureInfo language, int year)
 
     [GeneratedRegex(@"\b(co)-(op)", RegexOptions.IgnoreCase | RegexOptions.ECMAScript, GivesUpAfter)]
     private static partial Regex CoOp();
+
+    [GeneratedRegex(@"(?<=\d)-(?=\d)", RegexOptions.None, GivesUpAfter)]
+    private static partial Regex BetweenTwoNumbers();
 
     [GeneratedRegex("(?<=«) | (?=[?!:»])", RegexOptions.None, GivesUpAfter)]
     private static partial Regex SpaceBesideAMark();

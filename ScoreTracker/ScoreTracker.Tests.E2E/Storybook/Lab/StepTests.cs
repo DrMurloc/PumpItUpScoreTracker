@@ -3,7 +3,6 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-[Collection("Storybook")]
 public sealed class StepTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private const string AfterTheSoftLoad = "Blazor.addEventListener('enhancedload', () => setTimeout(done, 50));";

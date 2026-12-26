@@ -1,0 +1,47 @@
+<RecapSlide Name="kept" IsFirst="true">
+    <h2 id="t-kept" data-fit="2"><Say Text="@L["Right where you left them."]" /></h2>
+    @if (Left.PassedOnPhoenix > 0)
+    {
+        <div class="shelf"><div class="on all" aria-hidden="true"><NumberArt Text="@Recap.Words.Count(Left.PassedOnPhoenix)" /></div><i class="dark"></i></div>
+        <div class="shelf two">
+            @if (Left.PerfectGames > 0)
+            {
+                <div class="on pg"><StackOfPlates Of="Left.PerfectGames" /></div>
+            }
+            @if (_hardest != null)
+            {
+                <div class="on hard"><SongPicture Of="_hardest" WithItsBall="true" /></div>
+            }
+            <i class="dark"></i>
+        </div>
+        <p class="cap cap1" data-fit="2"><Say Text="@_passes.Text" With="_passes.With" /></p>
+        @if (_hardest != null)
+        {
+            <p class="cap cap2" data-fit="2"><Say Text="@L["The hardest: {0}, {1}."]" With="[_hardest, Left.Hardest!.Score]" /></p>
+        }
+    }
+    else
+    {
+        <div class="shelf"><div class="on own"><Figure As="Poses.Waving" Of="Recap.Player" Class="me" /></div><i class="dark"></i></div>
+    }
+    <Press To="@Ways.ToImportPhoenix2" Says="@L["Import my scores"]" Below="@L["Import once, and your 2026 fills in."]" IsGreen="true" />
+</RecapSlide>
+
+@code {
+    private Chart? _hardest;
+    private Sentence _passes = null!;
+
+    [Parameter] [EditorRequired] public InPlaceOfARecap.NothingThisYear Left { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _hardest = Left.Hardest is { } hardest ? Recap.ChartOn(hardest.Mix, hardest.ChartId) : null;
+        _passes = (Left.PassedOnPhoenix, Left.PerfectGames) switch
+        {
+            (1, _) => new Sentence(L["{0} Phoenix pass."], 1),
+            (var passes, 0) => new Sentence(L["{0} Phoenix passes."], passes),
+            (var passes, 1) => new Sentence(L["{0} Phoenix passes, {1} Perfect Game among them."], passes, SaidValue.Few(1)),
+            var (passes, perfect) => new Sentence(L["{0} Phoenix passes, {1} Perfect Games among them."], passes, SaidValue.Few(perfect))
+        };
+    }
+}

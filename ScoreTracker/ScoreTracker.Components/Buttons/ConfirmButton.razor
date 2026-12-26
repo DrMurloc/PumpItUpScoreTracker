@@ -1,0 +1,121 @@
+@namespace ScoreTracker.Components
+@using Microsoft.Extensions.Logging
+@attribute [Says("A Button, or an IconButton when it has an `Icon` and no words. The question takes over the line it’s on: the nearest list row, row of buttons or foot, or anything marked `data-asks`. One question is open at a time. A press within 400 ms of the last one doesn’t count. With no connection the way out still works. A `MenuItem` or another button names its `id` in `Opens`: then leave out the words and the icon, and it has no button of its own.")]
+@attribute [AnswersKey("Enter, Space", "Opens the question, with the focus on the way out.")]
+@attribute [AnswersKey("Tab", "To the act.")]
+@attribute [AnswersKey("Escape", "Closes it and goes back to the button. A dialog around it stays open.")]
+@attribute [ReadsVariable("--danger-fill", "", "The solid red of the act.")]
+@attribute [ReadsVariable("--warn", "", "The amber of `Caution`.")]
+@inject IStringLocalizer L
+@inject ILogger<ConfirmButton> Log
+
+<span @key="Question" @attributes="More" class="piu-confirm" data-tone="@Tone.Name()" data-answer="@_answer">
+    @if (ChildContent != null)
+    {
+        <Button Kind="Kind" Tone="@(Kind == Kind.Quiet ? Tone.Plain : Tone)" Size="Size" Icon="Icon" Disabled="Disabled" Why="@Why" aria-label="@FullName" @attributes="Asks">@ChildContent</Button>
+    }
+    else if (Icon is { } icon)
+    {
+        <IconButton Icon="icon" Label="@(Label ?? Yes)" Size="Size" Disabled="Disabled" @attributes="Asks" />
+    }
+    <span class="ask" id="@_id" role="group" aria-labelledby="@($"{_id}-q")" aria-describedby="@(Note == null ? null : $"{_id}-n")" hidden>
+        <span class="words"><b id="@($"{_id}-q")">@Question</b>@if (Note != null) {<small id="@($"{_id}-n")">@Note</small>}<b class="wrong" role="alert">@IconArt.Draw(IconName.Wrong)<span>@(Error == Unnamed ? L["That didn’t work."] : Error)</span></b></span>
+        <span class="answers"><Button Size="Size" data-no data-local>@(No == Keep ? L["Keep"] : No)</Button><Button Kind="Kind.Primary" Tone="Tone" Size="Size" OnClick="Answer" data-yes><span class="yes">@Yes</span><span class="again">@L["Try again"]</span></Button></span>
+    </span>
+</span>
+
+@code {
+    private const string Keep = "Keep";
+    private const string Unnamed = "That didn’t work.";
+
+    private readonly string _id = $"ask-{Guid.NewGuid():N}"[..12];
+
+    private string? _answer;
+    private int _answers;
+    private bool _isRunning;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What happens, with the name in it: “Ban Haneul from Bay Area Pump?”")]
+    public string Question { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Names the act again: “Ban Haneul”.")]
+    public string Yes { get; set; } = "";
+
+    [Parameter]
+    [Says("The way out.")]
+    public string No { get; set; } = Keep;
+
+    [Parameter]
+    [Says("One line under the question: what goes with it, or what stays.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("Said in the question’s place when `OnConfirm` throws. It’s on the page from the start, so it can be said without a connection.")]
+    public string Error { get; set; } = Unnamed;
+
+    [Parameter]
+    [Says("`Caution` when it only costs time. `Plain` when nothing is lost: “Let Set Planner read your scores?”")]
+    public Tone Tone { get; set; } = Tone.Danger;
+
+    [Parameter]
+    [Says("`Quiet` in rows. Red then waits until it asks.")]
+    public Kind Kind { get; set; }
+
+    [Parameter]
+    [Says("As Button. On a phone the answers are 44 high whatever it says.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("In front of the words, or alone.")]
+    public IconName? Icon { get; set; }
+
+    [Parameter]
+    [Says("Its name when it’s only an icon: “Delete Friday bracket”.")]
+    public string? Label { get; set; }
+
+    [Parameter]
+    [Says("Off. Say why with `Why`.")]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    [Says("The reason it’s off, printed under it.")]
+    public string? Why { get; set; }
+
+    [Parameter]
+    [Says("The act in a word: “Ban”.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("After Yes. The answer shows it’s working until this has run.")]
+    public EventCallback OnConfirm { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private Dictionary<string, object> Asks => new() { ["data-ask"] = "", ["aria-expanded"] = "false", ["aria-controls"] = _id };
+
+    private string? FullName => PlainWords.Of(ChildContent) is { Length: > 0 } word && Yes.StartsWith(word, StringComparison.Ordinal) ? Yes : null;
+
+    private async Task Answer()
+    {
+        if (_isRunning) return;
+        _isRunning = true;
+        try
+        {
+            await OnConfirm.InvokeAsync();
+            _answer = $"ok {++_answers}";
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "What a question asked for failed");
+            _answer = $"failed {++_answers}";
+        }
+        finally
+        {
+            _isRunning = false;
+        }
+    }
+}

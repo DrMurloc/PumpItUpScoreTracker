@@ -1,12 +1,32 @@
 @inherits ComponentBase
 <RecapFrame Of="Recap">
+    @if (Recap.InItsPlace is { } page)
+    {
+        <InsteadOfADeck Page="page" />
+    }
     @if (Recap.Deck.Cover is { } cover)
     {
         <Cover Slide="cover" />
     }
+    @if (Recap.Deck.Hello is { } hello)
+    {
+        <Hello Slide="hello" />
+    }
+    @if (Recap.Deck.NameGotHereFirst is { } boards)
+    {
+        <NameGotHereFirst Slide="boards" />
+    }
+    @if (Recap.Deck.Brought is { } brought)
+    {
+        <Brought Slide="brought" />
+    }
     @if (Recap.Deck.Goodbye is { } goodbye)
     {
         <Goodbye Slide="goodbye" />
+    }
+    @if (Recap.Deck is { Ahead: { } ahead, HardestPass: null })
+    {
+        <AheadOfThisMany Slide="ahead" />
     }
     @if (Recap.Deck.Year is { } year)
     {
@@ -19,6 +39,14 @@
     @if (Recap.Deck.Early is { } early)
     {
         <TooEarly Slide="early" />
+    }
+    @if (Recap.Deck.HardestPass is { } hardest)
+    {
+        <YourHardestPass Slide="hardest" />
+    }
+    @if (Recap.Deck is { Ahead: { } aheadOnTheirGame, HardestPass: not null })
+    {
+        <AheadOfThisMany Slide="aheadOnTheirGame" />
     }
     @if (Recap.Deck.Grudge is { } grudge)
     {
@@ -63,6 +91,14 @@
     @if (Recap.Deck.TheWholeSet is { } theWholeSet)
     {
         <TheWholeSet Slide="theWholeSet" />
+    }
+    @if (Recap is { IsYours: true, Deck.Next: { } next })
+    {
+        <TheRoadAhead Slide="next" />
+    }
+    @if (!Recap.IsYours)
+    {
+        <YourTurn />
     }
     <BehindTheDoors Doors="_doors" />
     <EveryBoardAndPerson />

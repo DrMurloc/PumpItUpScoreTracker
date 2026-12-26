@@ -1,0 +1,55 @@
+<style>
+.pg-line{display:flex;align-items:center;gap:.5rem;max-width:29rem;min-height:2.75rem;padding:0 .375rem 0 .875rem;border:1px solid var(--line-strong);border-radius:var(--round-2);background:var(--fill-1)}
+.pg-line>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 var(--type-dense)/1.4 var(--font-code)}
+.pg-line i{font-style:normal;color:var(--mix-ink-muted)}
+@@container stage (max-width:24rem){.pg-line i{display:none}}
+.pg-chart{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .875rem}
+.pg-chart>.name{display:grid;gap:.125rem;min-width:min-content;flex:1}
+.pg-chart b{font:700 var(--type-title)/1.1 var(--font-display)}
+.pg-chart small{font-size:var(--type-note);color:var(--mix-ink-muted)}
+.pg-said{display:inline-grid;justify-items:center;gap:.375rem}
+.pg-said>.piu-tip{position:static}
+.pg-hand{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:.375rem}
+</style>
+
+<Example Of="typeof(Examples.CopyButton.InviteLinks)" Title="Press one. For two seconds the button itself says it’s done, at the same size." />
+
+<Section Title="Without words">
+    <Example Of="typeof(Examples.CopyButton.BesideIt)" Title="Only right beside what it copies. Here “Copied” shows above it, for a finger too." />
+    <Example Of="typeof(Examples.CopyButton.YourInvite)" Title="Or beside your own invite link, which a private player has. Press New link: it asks first, because the old one stops." Live="true" NoCode="true" />
+</Section>
+
+<Section Title="Share">
+    <p>Copy is for something to paste. Share is for sending a page to a person.</p>
+    <Example Of="typeof(Examples.CopyButton.Share)" Title="A phone opens its own share sheet. Anywhere else the link is copied, and the button says so." />
+</Section>
+
+<Section Title="From a menu">
+    <Example Of="typeof(Examples.CopyButton.FromAMenu)" Title="The menu closes as you pick, so the button that opened it gives the answer." Row="true" />
+</Section>
+
+<Section Title="When the browser refuses">
+    <Example Of="typeof(Examples.CopyButton.Refused)" Title="Some do, on an old phone or for a page inside another page. Then the text opens under the button, already selected. Press it." NoCode="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="140">
+        <State Label="At rest"><CopyButton Label="Copy link" Text="PIU Scores" /></State>
+        <State Label="Under a mouse"><CopyButton data-force="hover" Label="Copy link" Text="PIU Scores" /></State>
+        <State Label="Reached by keyboard"><CopyButton data-force="focus" Label="Copy link" Text="PIU Scores" /></State>
+        <State Label="Copied"><CopyButton data-force="done" Label="Copy link" Text="PIU Scores" /></State>
+        <State Label="Copied, no words"><span class="pg-said"><span class="piu-tip">Copied</span><CopyButton data-force="done" IconOnly="true" Label="Copy link" Text="PIU Scores" /></span></State>
+        <State Label="Fetching its picture"><Button Icon="IconName.Share" Busy="true">Share</Button></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Answer where they pressed" Note="The eye is already there."><CopyButton data-force="done" Label="Copy link" Text="PIU Scores" /></Do>
+        <Dont Title="Not in the corner" Note="It covers something else to say what the button can."><StillToast Icon="IconName.Good" Tone="Tone.Good">Copied to clipboard!</StillToast></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<Actions><CopyButton Label="Copy link" Text="PIU Scores" /><CopyButton data-force="done" Label="Copy link" Text="PIU Scores" /></Actions>;
+}

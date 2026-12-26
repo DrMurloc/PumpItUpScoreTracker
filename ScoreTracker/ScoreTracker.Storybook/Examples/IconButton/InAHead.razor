@@ -1,0 +1,22 @@
+<Panel Title="Your 50" Note="Best first" Flush="true">
+    <Actions>
+        <ShareButton IconOnly="true" Label="Share" Title="NIGHTJAR’s 50" Href="https://piuscores.arroweclip.se/Pumbility" />
+        <IconButton Icon="IconName.Download" Label="Download" Busy="_isDrawing" OnClick="DrawPicture" />
+    </Actions>
+    <ChildContent>
+        <ChartList Items="@([.. Best.Select(chart => SampleScores.On(chart, Mix))])" Density="UiDensity.Table" Empty="No scores yet" aria-label="Your 50" />
+    </ChildContent>
+</Panel>
+
+@code {
+    private static readonly string[] Best = ["Cleaner - SHORT CUT - S22", "Odin D23", "4NT S22"];
+
+    private bool _isDrawing;
+
+    private async Task DrawPicture()
+    {
+        _isDrawing = true;
+        await Task.Delay(1500);
+        _isDrawing = false;
+    }
+}

@@ -1,0 +1,6 @@
+@* once, in the page shell *@
+<ReconnectCard />
+<main>@Body</main>
+
+@* and nothing to do on a page: this one goes flat by itself *@
+<Button Kind="Kind.Primary" OnClick="Save">@L["Save score"]</Button>

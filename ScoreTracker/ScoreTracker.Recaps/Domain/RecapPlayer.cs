@@ -22,11 +22,17 @@ internal sealed record RecapPlayer(
 
     public DateTimeOffset? FirstSeen { get; init; }
 
+    public int SeenBefore { get; init; }
+
     public RatedOnPhoenix PhoenixRatings { get; init; } = RatedOnPhoenix.Never;
 
     public IReadOnlySet<Guid> WorldBoards { get; init; } = new HashSet<Guid>();
 
     public int WorldBoardsOfTheTime { get; init; }
+
+    public IReadOnlyList<WeekOnBoards> WeeksOnWorldBoards { get; init; } = Array.Empty<WeekOnBoards>();
+
+    public int TitlesOnPhoenix { get; init; }
 
     public IReadOnlySet<Guid>? CommunitiesNow { get; init; }
 }

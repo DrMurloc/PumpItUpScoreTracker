@@ -1,0 +1,30 @@
+<Panel Title="Saved settings" Flush="true">
+    @if (_setups.Length > 0)
+    {
+        <ul class="piu-list">
+            @foreach (var (name, note) in _setups)
+            {
+                <ListRow @key="name" Title="@name" Note="@note">
+                    <Actions>
+                        <ConfirmButton Icon="IconName.Delete" Label="@($"Delete {name}")"
+                                       Question="@($"Delete “{name}”?")" Yes="Delete preset" Error="Couldn’t delete it." OnConfirm="() => Delete(name)" />
+                    </Actions>
+                </ListRow>
+            }
+        </ul>
+    }
+    else
+    {
+        <EmptyState Small="true" Words="No saved settings." />
+    }
+</Panel>
+
+@code {
+    private (string Name, string Note)[] _setups = [("Friday bracket", "Singles 18 to 21, 5 charts"), ("Warm-up", "Doubles 14 to 17, 3 charts"), ("Finals", "Doubles 23 to 25, 7 charts")];
+
+    private async Task Delete(string name)
+    {
+        await Task.Delay(600);
+        _setups = [.. _setups.Where(each => each.Name != name)];
+    }
+}

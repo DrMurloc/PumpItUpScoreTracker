@@ -128,7 +128,7 @@ dialog.piu-dialog[data-way]::backdrop{transition:none}
 @media(max-width:699.98px),(max-height:520px){dialog.piu-dialog:is([data-only],[closedby=none]){grid-template-rows:auto minmax(0,1fr) auto}}
 .piu-dialog>.head .piu-h2:focus{outline:0}
 .piu-menu .piu-icon[data-tick]{display:none}
-:is(.piu-btn,.piu-iconbtn):not([data-done])>[data-tick],:is(.piu-btn,.piu-iconbtn)[data-done]>.piu-icon:not([data-tick]){display:none}
+:is(.piu-btn,.piu-iconbtn):not([data-done])>[data-tick],:is(.piu-btn,.piu-iconbtn)[data-done]>.piu-icon:not([data-tick],[data-end]){display:none}
 .piu-help .sum>[data-instead]{grid-row:1;--art:calc(var(--u)*1.5)}
 [data-slot]:has(>[data-for])>[data-stands-in]{display:none}
 .piu-pop>.head>.titles{grid-template-columns:minmax(0,1fr)}

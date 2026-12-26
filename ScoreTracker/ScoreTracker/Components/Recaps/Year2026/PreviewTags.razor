@@ -1,0 +1,19 @@
+@inherits ComponentBase
+@if (Recap is { IsPrivate: false, Deck: { Card: not null, Year: { } year } })
+{
+    <meta property="og:site_name" content="PIU Scores" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="@Recap.Words.Plain(L["{0}'s 2026"], Recap.Player)" />
+    <meta property="og:url" content="@(Site + Recap.Address)" />
+    <meta property="og:image" content="@(Site + Recap.AddressOfThePicture)" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="@Recap.Words.Plain(L["{0}, 2026: {1}"], Recap.Player, SaidValue.Called(CardLead.Of(year, Recap.Deck.Type, L).Name))" />
+    <meta name="twitter:card" content="summary_large_image" />
+}
+
+@code {
+    private const string Site = "https://piuscores.arroweclip.se";
+
+    [Parameter] [EditorRequired] public OpenedRecap Recap { get; set; } = null!;
+}

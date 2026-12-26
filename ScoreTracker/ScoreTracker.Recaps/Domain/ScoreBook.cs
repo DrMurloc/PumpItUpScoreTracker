@@ -6,7 +6,7 @@ using ScoreTracker.SharedKernel.Models;
 namespace ScoreTracker.Recaps.Domain;
 
 internal sealed class ScoreBook(RecapEdition edition,
-    IReadOnlyDictionary<MixEnum, IReadOnlyDictionary<Guid, Chart>> charts)
+    IReadOnlyDictionary<MixEnum, IReadOnlyDictionary<Guid, Chart>> charts, Func<Guid, bool> isNew)
 {
     private const int LowestRealPass = 100_000;
 
@@ -14,6 +14,8 @@ internal sealed class ScoreBook(RecapEdition edition,
 
     public void Add(ScoreJournalEntry play)
     {
+        if (!Counts(play.UserId, play.OccurredAt, play.Source)) return;
+
         int? score = play.Score;
         if (!charts[play.Mix].TryGetValue(play.ChartId, out var chart)) return;
         if (IsATypingMistake(play.IsBroken, score))
@@ -49,7 +51,8 @@ internal sealed class ScoreBook(RecapEdition edition,
         }
 
         var page = PageOf(record.UserId);
-        page.HasAScoreInTheTime |= record.Score != null && edition.Covers(record.RecordedAt);
+        page.HasAScoreInTheTime |= record.Score != null && record.RecordedAt >= edition.From
+            && Counts(record.UserId, record.RecordedAt, record.Source);
         if (record.IsBroken) return;
 
         if (!IsFromAfterTheTime(record))
@@ -69,11 +72,15 @@ internal sealed class ScoreBook(RecapEdition edition,
         return _pages.ToDictionary(page => page.Key, page => page.Value.Read());
     }
 
+    private bool Counts(Guid player, DateTimeOffset at, string? source)
+    {
+        return at < edition.Until || source == ScoreJournalEntry.SongListSource || isNew(player);
+    }
+
     private bool IsFromAfterTheTime(KeptRecord record)
     {
-        return record.RecordedAt >= edition.Until
-               && (record.Mix == MixEnum.Phoenix2 || (record.Mix == MixEnum.Phoenix
-                   && ScoreJournalEntry.IsOnTheOfficialSitesClock(record.RecordedAt)));
+        return !Counts(record.UserId, record.RecordedAt, record.Source)
+               && (record.Mix != MixEnum.Phoenix || ScoreJournalEntry.IsOnTheOfficialSitesClock(record.RecordedAt));
     }
 
     private static bool IsATypingMistake(bool isBroken, int? score)

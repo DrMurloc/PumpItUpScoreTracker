@@ -1,11 +1,11 @@
 using ScoreTracker.Recaps.Contracts;
+using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Recaps.Domain.Year2026;
 
 internal static class Deck2026
 {
     private const int FailsOfAGrudge = 5;
-    private const int PeopleBeatenWorthASlide = 10;
 
     public static RecapDeck Of(TheirYear year, WhoTheyAre who, IReadOnlyDictionary<Achievement2026, Deed> achievements,
         IReadOnlyList<PlainFacts> facts, Morning morning)
@@ -15,6 +15,9 @@ internal static class Deck2026
         var deck = new RecapDeck(facts)
         {
             Cover = isNew ? null : TheStart.Cover(year, who.What, morning.Edition),
+            Hello = isNew ? Welcome.Hello(year, who.What) : null,
+            NameGotHereFirst = isNew ? Welcome.NameGotHereFirst(year) : null,
+            Brought = isNew ? Welcome.Brought(year) : null,
             Goodbye = TheStart.Goodbye(year),
             Year = new YearSlide(who.What, morning.PlayersOfEachKind(year.Year, who.What.Kind),
                 people.ClosestFirst.Where(person => morning.YearOf(person) == who.What.Kind).ToArray()),
@@ -24,15 +27,18 @@ internal static class Deck2026
             Community = TheirGroups.Community(year, people, who.Type, morning),
             Known = people.ClosestFirst
         };
-        if (year.Phoenix2.Plays.Count == 0) return deck;
+        if (!year.IsOnPhoenix2) return OneGameAlone.Of(deck, year, isNew, morning);
 
+        var ahead = isNew || !year.Year.HasFiftyPlays
+            ? AheadOfTheMost.WorthASlide(year.Phoenix2, year.Year.Person, morning.BestPasses[MixEnum.Phoenix2], isNew)
+            : null;
         var coOps = TheirCoOps.Of(year);
         var grudge = who.What.Kind != KindOfYear2026.TheGrudgeMatch && year.MostFailed is { Fails: >= FailsOfAGrudge } siege
             ? new GrudgeSlide(siege.Chart.Id, siege.Passes)
             : null;
-        var told = new Told { HasTheirCoOps = coOps != null };
+        var told = new Told { HasTheirCoOps = coOps != null, HasTheirPlaceInTheWorld = deck.NameGotHereFirst != null };
         var lines = new Lines(year, who.Type, who.What, achievements, morning);
-        if (isNew || !year.Year.HasFiftyPlays) told.Add(lines.AheadOf(PeopleBeatenWorthASlide)?.Chart?.Song);
+        if (ahead != null) told.Add(year.Phoenix2.PassedCharts[ahead.Score.ChartId].Chart.Song);
         if (grudge != null || who.What.Kind == KindOfYear2026.TheGrudgeMatch) told.Add(year.MostFailed!.Chart.Song);
         if (who.Type?.Behind is { } badge) told.Badges.Add(badge);
 
@@ -43,6 +49,7 @@ internal static class Deck2026
         var more = new TheDoors(lines, told).Open();
         return deck with
         {
+            Ahead = ahead,
             Type = type,
             Early = who.Type == null ? new EarlySlide(PlayersYear.EnoughPlays - year.Phoenix2.Plays.Count) : null,
             Grudge = grudge,

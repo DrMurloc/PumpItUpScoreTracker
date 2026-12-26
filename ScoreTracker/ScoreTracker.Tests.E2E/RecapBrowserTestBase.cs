@@ -42,6 +42,23 @@ public abstract class RecapBrowserTestBase(E2EAppFixture fixture) : IAsyncLifeti
             new FormUrlEncodedContent(new Dictionary<string, string> { ["userId"] = userId.ToString() }));
     }
 
+    protected Task SignInTheBrowserAs(Guid userId)
+    {
+        return SignInAs(userId, Browser);
+    }
+
+    protected static async Task SignInAs(Guid userId, IBrowserContext browser)
+    {
+        var asked = browser.APIRequest.CreateFormData();
+        asked.Set("userId", userId.ToString());
+        await browser.APIRequest.PostAsync("/Login/Dev", new APIRequestContextOptions { Form = asked, MaxRedirects = 0 });
+    }
+
+    protected Task SignInTheBrowserAsThePlayerOf(string recap)
+    {
+        return SignInTheBrowserAs(Guid.Parse(recap.Split('/')[2]));
+    }
+
     protected Task Open(string recap, int width = 1440, int height = 900)
     {
         return OpenIn(Page, recap, width, height);
@@ -52,7 +69,7 @@ public abstract class RecapBrowserTestBase(E2EAppFixture fixture) : IAsyncLifeti
         await page.SetViewportSizeAsync(width, height);
         await page.GotoAsync(recap);
         await page.WaitForFunctionAsync(
-            "[...document.querySelectorAll('.s')].every(s => s.style.contentVisibility === 'visible' && !s.classList.contains('in'))");
+            "(slides => slides.length > 0 && slides.every(s => s.style.contentVisibility === 'visible' && !s.classList.contains('in')))([...document.querySelectorAll('.s')])");
     }
 
     protected Task GoTo(string slide)

@@ -68,3 +68,8 @@ tr[data-asked] [data-through]>.ask{position:absolute;inset:0 0 auto;min-height:1
 .piu-btn[data-size=small]:not([data-bare])>.piu-pad{margin-inline:-.25rem 0}
 .piu-btn[data-size=large]:not([data-bare])>.piu-pad{margin-inline:-.0625rem .1875rem}
 .piu-todo{--pressed:var(--todo)}
+:is(.piu-btn,.piu-iconbtn)>:is([data-tick],[data-pad]){order:-1}
+.piu-btn[data-worded]>.label:not([data-said]){display:none}
+.piu-btn[data-worded]>[data-end]{order:1}
+:is(.piu-btn,.piu-iconbtn)[data-working]>.piu-icon:not([data-end]){display:none}
+.piu-confirm>.ask:not([data-failed]) .again,.piu-confirm>.ask[data-failed] .yes{display:none}

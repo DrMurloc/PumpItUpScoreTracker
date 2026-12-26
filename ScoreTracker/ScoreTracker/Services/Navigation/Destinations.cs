@@ -183,7 +183,15 @@ public static class Destinations
             Icons.Material.Filled.AutoAwesome,
             (l, _) => new(l["My Recap"], l["Your Phoenix story, slide by slide"],
                 l["Search words: my-recap"]))
-            { MenuOrder = 15, IsOn = mix => mix.HasRecap(), NeedsAccount = true, NeedsRecap = true },
+            {
+                MenuOrder = 15, IsOn = mix => mix.HasRecap(), NeedsAccount = true, NeedsRecap = true,
+                GoneWith = FeatureToggle.Recap2026
+            },
+        new("my-2026-recap", "/Player/{me}/Recap/2026", DestinationGroup.MyProgress,
+            Icons.Material.Filled.AutoAwesome,
+            (l, _) => new(l["My Recap"], l["2026 Recap"],
+                l["Search words: my-2026-recap"]))
+            { MenuOrder = 15, NeedsAccount = true, Toggle = FeatureToggle.Recap2026 },
         new("your-page", "/Player/{me}", DestinationGroup.MyProgress,
             Icons.Material.Filled.Person,
             (l, _) => new(l["Your page"], l["Your numbers, folders and places on the boards"],

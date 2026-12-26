@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
+using ScoreTracker.Components;
 using ScoreTracker.Storybook;
 using ScoreTracker.Storybook.Frame;
 using ScoreTracker.Tests.E2E.Storybook.Lab;
@@ -20,6 +21,10 @@ public static class StorybookHost
     private const string BuiltWith = "ScoreTracker.Web";
     private const string Assets = $"{BuiltWith}.staticwebassets.endpoints.json";
 
+    private const int MoreThanTheTestsLeaveBehind = 10_000;
+
+    private static readonly TimeSpan OutlastsABusyMachine = TimeSpan.FromMinutes(2);
+
     public static WebApplication Create()
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
@@ -29,8 +34,10 @@ public static class StorybookHost
         builder.WebHost.UseStaticWebAssets();
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         builder.Logging.ClearProviders();
-        builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+        builder.Services.AddRazorComponents().AddInteractiveServerComponents(kept => kept.DisconnectedCircuitMaxRetained = MoreThanTheTestsLeaveBehind)
+            .AddHubOptions(line => (line.HandshakeTimeout, line.ClientTimeoutInterval) = (OutlastsABusyMachine, OutlastsABusyMachine));
         builder.Services.AddSingleton<IStringLocalizer, WordsAsWritten>();
+        builder.Services.AddScoped<Toasts>();
         builder.Services.AddMadeUpSite();
 
         var app = builder.Build();
@@ -40,6 +47,7 @@ public static class StorybookHost
         app.MapStaticAssets(Assets);
         app.MapMadeUpSite();
         app.MapRazorComponents<WhateverIsAsked>().AddInteractiveServerRenderMode().WithStaticAssets(Assets);
+        app.MapFallback(() => Results.Text("Nobody made up this page.", statusCode: StatusCodes.Status404NotFound));
         return app;
     }
 

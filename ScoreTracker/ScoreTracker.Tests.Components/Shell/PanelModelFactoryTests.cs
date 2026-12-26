@@ -24,7 +24,7 @@ public sealed class PanelModelFactoryTests : PanelTestBase
 
         var model = await BuildAsync();
 
-        Assert.Equal(new[] { "PUMBILITY", "PUMBILITY Breakdown", "Import Scores", "My Sessions", "Titles" },
+        Assert.Equal(new[] { "PUMBILITY", "PUMBILITY Breakdown", "Import Scores", "My Sessions", "Titles", "My Recap" },
             Names(model, DestinationGroup.MyProgress));
         Assert.Equal(new[] { "Weekly Charts", "Communities", "Chile", "Example Crew", "Another Crew", "March of Murlocs", "Rivals" },
             Names(model, DestinationGroup.Compete));
@@ -56,7 +56,7 @@ public sealed class PanelModelFactoryTests : PanelTestBase
     {
         var model = await BuildAsync(MixEnum.Prime2);
 
-        Assert.Equal(new[] { "Upload XX Scores", "My Sessions" }, Names(model, DestinationGroup.MyProgress));
+        Assert.Equal(new[] { "Upload XX Scores", "My Sessions", "My Recap" }, Names(model, DestinationGroup.MyProgress));
         Assert.Equal(new[] { "Rankings" }, Names(model, DestinationGroup.Leaderboards));
         Assert.Equal(new[] { "Lifebar Calculator" }, Names(model, DestinationGroup.Calculators));
     }
@@ -100,13 +100,33 @@ public sealed class PanelModelFactoryTests : PanelTestBase
     [InlineData(true, MixEnum.Phoenix, true)]
     [InlineData(false, MixEnum.Phoenix, false)]
     [InlineData(true, MixEnum.Phoenix2, false)]
-    [Trait("Verifies", "NAV-007")]
-    public async Task MyRecapIsThereForWhoeverHasOneOnPhoenix(bool hasRecap, MixEnum mix, bool isThere)
+    public async Task UntilTheNewRecapIsOnMyRecapIsThereForWhoeverHasOneOnPhoenix(bool hasRecap, MixEnum mix, bool isThere)
     {
+        Toggles.Set(FeatureToggle.Recap2026, FeatureState.Dark);
+
         var model = await BuildAsync(mix, hasRecap: hasRecap);
 
-        Assert.Equal(isThere, Names(model, DestinationGroup.MyProgress).Contains("My Recap"));
+        Assert.Equal(isThere ? $"/Player/{PlayerSix.Id}/PhoenixRecap" : null, MyRecap(model)?.To);
         Assert.Equal(!hasRecap, model.Facts.LeftOut.Contains("my-recap"));
+    }
+
+    [Theory]
+    [InlineData(true, MixEnum.Phoenix)]
+    [InlineData(false, MixEnum.Phoenix2)]
+    [InlineData(false, MixEnum.XX)]
+    [Trait("Verifies", "DECK-023")]
+    [Trait("Verifies", "NAV-022")]
+    public async Task OnceItIsOnMyRecapLeadsEverybodyToTheirOwnNewestOneOnEveryMix(bool hasOldRecap, MixEnum mix)
+    {
+        var recap = MyRecap(await BuildAsync(mix, hasRecap: hasOldRecap));
+
+        Assert.Equal(($"/Player/{PlayerSix.Id}/Recap/2026", MudBlazor.Icons.Material.Filled.AutoAwesome), (recap?.To, recap?.Icon));
+        Assert.Null(MyRecap(await BuildAsync(mix, false)));
+    }
+
+    private static PanelEntry? MyRecap(PanelModel model)
+    {
+        return model.Menu[DestinationGroup.MyProgress].SingleOrDefault(entry => entry.Name == "My Recap");
     }
 
     [Theory]

@@ -1,0 +1,55 @@
+@namespace ScoreTracker.Components
+@attribute [Says("One on a page. It’s drawn under 960, where the bottom menu is; from there up the page has its button in the PageHead.")]
+@attribute [AnswersKey("Escape", "With `Focus`, and with nothing open: takes the way back.")]
+@attribute [ReadsVariable("--dock", "0px", "Set for you, on what scrolls: how much of its foot is covered. A toast and a held row are on it.")]
+@attribute [ReadsVariable("--menu-h", "3.25rem", "How high the bottom menu is, and so where the dock is.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-dock" id="@Id" role="group" aria-label="@L["What you can do here"]" data-focus="@Focus.When()" @onopenchanged="Heard">
+    <div class="in" data-asks>
+        @if (Note != null)
+        {
+            <p class="note">@Figure.WithBold(Note, Figure.AtTheStartOf(Note))</p>
+        }
+        <button type="button" class="piu-iconbtn out" data-kind="secondary" aria-label="@L["Exit full screen"]" data-local>@IconArt.Draw(IconName.ExitFullScreen)</button>
+        @if (Side != null)
+        {
+            <div class="side">@Side</div>
+        }
+        @if (Main != null)
+        {
+            <div class="main">@Main</div>
+        }
+    </div>
+</div>
+
+@code {
+    private readonly string _id = $"dock-{Guid.NewGuid():N}"[..13];
+
+    [Parameter]
+    [Says("A line above the buttons, such as “1:30:01 left, 8 charts”.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("Takes the top bar and the bottom menu away while you do one job, at every width. The way back is first in the dock, from 960 alone in the corner.")]
+    public bool Focus { get; set; }
+
+    [Parameter]
+    [Says("One Button, 44 high. It fills what’s left.")]
+    public RenderFragment? Main { get; set; }
+
+    [Parameter]
+    [Says("One or two buttons beside it. A ListBar on the page puts Filters and its order here by itself.")]
+    public RenderFragment? Side { get; set; }
+
+    [Parameter]
+    [Says("The way back was pressed, or Esc.")]
+    public EventCallback<bool> FocusChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string Id => More?.GetValueOrDefault("id") as string ?? _id;
+
+    private Task Heard(OpenChangedEventArgs e) => e.Id == Id && !e.Open && Focus ? FocusChanged.InvokeAsync(false) : Task.CompletedTask;
+}

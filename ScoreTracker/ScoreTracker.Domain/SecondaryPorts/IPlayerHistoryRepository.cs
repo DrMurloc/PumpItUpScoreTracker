@@ -10,7 +10,7 @@ public interface IPlayerHistoryRepository
     Task<IEnumerable<PlayerRatingRecord>> GetHistory(MixEnum mix, IEnumerable<Guid> userIds,
         CancellationToken cancellationToken);
 
-    Task<IReadOnlyDictionary<Guid, DateTimeOffset>> GetFirstSeen(Guid? userId, CancellationToken cancellationToken);
+    Task<IReadOnlyDictionary<Guid, DateTimeOffset>> GetFirstSeen(CancellationToken cancellationToken);
 
     Task DeleteHistoryForUser(Guid userId, CancellationToken cancellationToken);
 }

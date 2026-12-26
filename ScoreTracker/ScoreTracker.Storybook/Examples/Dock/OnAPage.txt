@@ -1,0 +1,16 @@
+<Dock Note="@L["{0} left, {1} charts", left, charts.Count]">
+    <Side>
+        <ConfirmButton Question="@L["Discard this draft?"]"
+                       Note="@L["The {0} charts you entered go with it.", charts.Count]"
+                       Yes="@L["Discard"]" OnConfirm="Discard">@L["Discard"]</ConfirmButton>
+    </Side>
+    <Main>
+        <Button Kind="Kind.Primary" OnClick="Publish">@L["Publish"]</Button>
+    </Main>
+</Dock>
+
+@* A tablet at the cabinet, a draw on a big screen, a March night *@
+<IconButton Icon="IconName.FullScreen" Label="@L["Full screen"]" OnClick="() => _full = true" />
+<Dock @bind-Focus="_full">
+    <Main><Button Kind="Kind.Primary" Icon="IconName.Randomizer" OnClick="Draw">@L["Draw {0} charts", count]</Button></Main>
+</Dock>

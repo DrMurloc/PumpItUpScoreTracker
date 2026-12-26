@@ -19,7 +19,7 @@ The first one, `piu-scores-leaderboards/languages/` in the notes, has the look-u
 > - **Read `docs/LOCALIZATION.md`,** "Every language" and your own. It wins over your taste.
 > - **Settle your words first.** Look up how the site already says each one: the same thing has the same name on every page.
 > - **Say what the English says,** no more and no less, in a sentence a player there would write. If one seems wrong, translate it as it stands and tell me.
-> - **Look at every screen,** phone and desktop, in the site's own font. What's cut off gets a shorter true word. If there's none, tell me.
+> - **Look at every screen,** phone, unfolded phone and desktop, in the site's own font. What's cut off gets a shorter true word. If there's none, tell me.
 > - **A word the site has already:** if it means something else here, this feature gets an entry of its own, `<Feature>: <text>`. If it's wrong wherever it's used, correct it. If players can live with it, leave it.
 >
 > Stop when you'd be happy to see it live. Report what doesn't fit, up to ten words a player might choose differently, and any English that isn't true.

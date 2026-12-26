@@ -11,25 +11,30 @@ their flag and their community, and behind the last two slides everything else t
 for the players it's true for. The words are fun and exaggerate on purpose; the numbers in them are right. This spec
 says which slides there are and what decides what each says. Who gets which type and kind of year (see Y26TYPE-001,
 Y26TYPE-009), the badges and achievements (see Y26BADGE-001, Y26FEAT-001) and how flags and communities rank (see
-Y26FLAG-010) have specs of their own. What every recap shares, from when it's worked out to who may open it, is the
+Y26FLAG-010) have specs of their own, and so do the players who are new, who played only Phoenix or only Rise, or who
+have no 2026 at all (see Y26OTHER-001). What every recap shares, from when it's worked out to who may open it, is the
 recaps spec's (see DECK-001).
 
 ## Requirements
 
 ### Requirement: Y26-001 The slides keep one order, and each is there only for whom it's true
 The deck MUST hold the slides below in this order, each only for the players the table gives, and MUST NOT leave a gap
-or a word where one is missing. Plays, unless a rule says otherwise, are those on Phoenix 2 (see DECK-002). Where a
-rule picks one of several songs, charts, artists or types and two fit it alike, it MUST be the first by name.
+or a word where one is missing. The own deck of a player who has a score on a single or double they passed MUST hold six
+slides or more. Plays, unless a rule says otherwise, are those on Phoenix 2 (see DECK-002). Where a rule picks one of
+several songs, charts, artists or types and two fit it alike, it MUST be the first by name.
 
 | Slide, in this order | Who gets it |
 |---|---|
-| the cover (see Y26-002) | everybody |
+| the cover (see Y26-002) | everybody, but not a new player (see Y26OTHER-001) |
+| "Welcome to PIU Scores", "Your name got here first." and "What you walked in with" (see Y26OTHER-003 to Y26OTHER-005) | a new player, in place of the cover |
 | "Goodbye, Phoenix" (see Y26-003) | a player who has moved on from Phoenix |
+| "Ahead of {0} people." (see Y26OTHER-006) | a new player, and one with fewer than 50 plays; after the hardest pass for one who only played Phoenix this year |
 | their kind of year (see Y26-004) | everybody |
 | their type (see Y26-005) | a player with 50 plays or more |
 | "Too early to call." (see Y26-006) | a player with 1 to 49 plays |
+| "Your hardest pass" (see Y26OTHER-010) | a player who only played Phoenix, or only Rise, this year |
 | "The chart that would not die" (see Y26-008) | a player with five fails or more on one single or double |
-| on Rise (see Y26-011) | a player with five charts or more passed on Rise |
+| on Rise (see Y26-011) | a player with five charts or more passed on Rise; one who only played Rise this year when one of its first two forms fits them (see Y26OTHER-008) |
 | the older mixes (see Y26-009) | a player whose songs come from enough of them |
 | their co-ops (see Y26-010) | a player with a [CO-OP] title, or five co-ops passed |
 | their flag, and who's under it (see Y26FLAG-001 to Y26FLAG-003) | a player with a country on their account; who's under it when enough others are |
@@ -38,6 +43,8 @@ rule picks one of several songs, charts, artists or types and two fit it alike, 
 | the card (see Y26-007) | everybody |
 | "More from your year" (see Y26-019) | a player with two doors or more |
 | "The Whole Set" (see Y26-021) | a player with a play on Phoenix 2 |
+| what comes next (see Y26OTHER-012) | a player who only played Phoenix, or only Rise, this year |
+| "Your turn." (see Y26OTHER-017) | anybody else looking, as their last slide |
 
 #### Scenario: fifty plays and no more
 - **GIVEN** PlayerOne has 50 plays on Phoenix 2, has passed 12 charts on Phoenix, and has no fail on any chart
@@ -195,12 +202,12 @@ three, four and five people the player has passed.
 - **THEN** the slide reads "Five co-ops passed" and "The first [CO-OP] title is 360 points away."
 
 ### Requirement: Y26-011 On Rise, in one of three forms
-The slide MUST be shown to a player with five charts or more passed on Rise or Rise Arcade, both counting together, in
-the first form of the table that fits. A chart played both ways is one they've passed on a pad, on Phoenix or Phoenix
-2, and on Rise, the better score of each side against the other's (see Y26BADGE-023). A top score is one on a Rise
-chart, each of the two modes apart, that nobody here has beaten, ties included, where three people or more have a
-score. In the first two forms how many charts they've passed on Rise MUST be left out for a player whose year is The
-Crossover or who only played Rise this year: another slide says it.
+The slide MUST be shown to a player with five charts or more passed on Rise or Rise Arcade, both counting together (a
+year on Rise alone: see Y26OTHER-008), in the first form of the table that fits. A chart played both ways is one
+they've passed on a pad, on Phoenix or Phoenix 2, and on Rise, the better score of each side against the other's (see
+Y26BADGE-023). A top score is one on a Rise chart, each of the two modes apart, that nobody here has beaten, ties
+included, where three people or more have a score. In the first two forms how many charts they've passed on Rise MUST
+be left out for a player whose year is The Crossover or who only played Rise this year: another slide says it.
 
 | Form | When | It says |
 |---|---|---|
@@ -283,11 +290,11 @@ already has the badge or achievement beside it in the second.
 
 ### Requirement: Y26-015 Nothing is said twice
 A type's name MUST stand on two slides at most, its own and the card. A badge, an achievement, an artist and a place
-in the world MUST be told once in a deck: the slides choose first, then the card, then the doors of More from your
-year, and what is taken MUST give way to the next that fits. An artist who has been told MUST count as told in every
-credit that names them, in any spelling (see Y26BADGE-021). A song can come back, except where Y26-014 and Y26-017
-keep it away. The deck of a player who only played Phoenix or only Rise this year MUST NOT be held to this: its card
-repeats its slides.
+in the world MUST be told once in a deck, but for a new player's place in the world, which the card tells again (see
+Y26OTHER-004): the slides choose first, then the card, then the doors of More from your year, and what is taken MUST
+give way to the next that fits. An artist who has been told MUST count as told in every credit that names them, in any
+spelling (see Y26BADGE-021). A song can come back, except where Y26-014 and Y26-017 keep it away. The deck of a player
+who only played Phoenix or only Rise this year MUST NOT be held to this: its card repeats its slides.
 
 #### Scenario: a community of mashers
 - **GIVEN** PlayerEighteen is a Pump Mashter and mashes hardest of the eight in their community

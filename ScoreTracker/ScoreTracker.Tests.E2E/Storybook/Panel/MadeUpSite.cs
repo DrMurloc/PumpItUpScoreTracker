@@ -71,6 +71,7 @@ public static class MadeUpSite
             Results.Bytes((await files.Songs(MixOf(mix))).Content, "application/json"));
         app.MapGet("/Search/Destinations/{mix}/{language}/{hash}", async (string mix, string language, SearchFiles files) =>
             Results.Bytes((await files.Destinations(MixOf(mix), language)).Content, "application/json"));
+        app.MapPost("/Search/People/{mix}", () => Results.Json(Array.Empty<object>())).DisableAntiforgery();
         app.MapPost("/Search/Ended", async (HttpRequest request) =>
         {
             using var body = new StreamReader(request.Body);

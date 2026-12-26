@@ -73,6 +73,7 @@ public sealed class RecapWordsTests : RecapTestBase
     [InlineData("Phoenix 2 started you at zero.", "Phoenix\u00a02 started you at zero.")]
     [InlineData("Phoenix 2026", "Phoenix 2026")]
     [InlineData("Co-op ×4", "Co-\u2060op\u00a0×4")]
+    [InlineData("Etude OP 10-4", "Etude OP 10-\u20604")]
     [InlineData("On y va ?", "On y va\u00a0?")]
     [InlineData("« Oui »", "«\u00a0Oui\u00a0»")]
     [InlineData("The Break\u00adthrough", "The Breakthrough")]
@@ -185,8 +186,41 @@ public sealed class RecapWordsTests : RecapTestBase
     public void WhatStandsAroundANumberDrawnBigIsWrittenBesideIt(string language, string text, string before, string number,
         string counter, string after)
     {
-        Assert.Equal(new AroundANumber(before, number, counter, after),
-            AroundANumber.In(WordsIn(language).Say(text, SaidValue.Drawn(3_038))));
+        var around = AroundANumber.In(WordsIn(language).Say(text, SaidValue.Drawn(3_038)));
+
+        Assert.Equal((before, number, counter, after), (around.Before, around.Number, around.Counter, around.After));
+    }
+
+    [Theory]
+    [InlineData("en-US", "Aug 1", "Sep 27")]
+    [InlineData("es-ES", "1\u00a0ago", "27\u00a0sept")]
+    [InlineData("fr-FR", "1er\u00a0août", "27\u00a0sept.")]
+    [InlineData("it-IT", "1\u00a0ago", "27\u00a0set")]
+    [InlineData("pt-BR", "1\u00a0ago.", "27\u00a0set.")]
+    [InlineData("ja-JP", "8/1", "9/27")]
+    [InlineData("ko-KR", "8/1", "9/27")]
+    [Trait("Verifies", "Y26OTHER-004")]
+    public void UnderAPileThereIsRoomForAShortDay(string language, string first, string later)
+    {
+        var words = WordsIn(language);
+
+        Assert.Equal((first, later), (words.ShortDay(new DateOnly(2026, 8, 1)), words.ShortDay(new DateOnly(2026, 9, 27))));
+    }
+
+    [Theory]
+    [InlineData("Typed_A_Long_Name", "Typed_A_", "Long_Name")]
+    [InlineData("COMPLETIONIST", null, null)]
+    [InlineData("DrMurloc", "Dr", "Murloc")]
+    [InlineData("LAST BUS", "LAST", "BUS")]
+    [InlineData("EXCEL_99", "EXCEL_", "99")]
+    [InlineData("구두쇠와 친구들", "구두쇠와", "친구들")]
+    [InlineData("ABC", null, null)]
+    [Trait("Verifies", "Y26OTHER-003")]
+    public void ALongNameComesApartWhereItsPartsMeetAndNowhereElse(string name, string? first, string? second)
+    {
+        var rows = TitleFace.InTwoRows(name);
+
+        Assert.Equal((first, second), (rows?.First, rows?.Second));
     }
 
     [Theory]

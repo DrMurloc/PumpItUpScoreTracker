@@ -1,0 +1,46 @@
+<style>
+.pg-says{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.75rem;align-items:start;width:100%}.pg-says>.piu-reconnect{max-width:none}
+.duo-stage{grid-template-columns:minmax(0,1fr)}
+[data-offline] [data-cable=out],:root:not([data-offline]) [data-cable=in]{display:none}
+</style>
+
+<Section Title="What it says">
+    <p>For two seconds it says nothing: a short drop is over by then. A press that has to wait brings it at once.</p>
+    <figure class="ex">
+        <figcaption>After twelve tries it stops. It starts again by itself once you’re online, or back on the page.</figcaption>
+        <div class="ex-frame"><div class="ex-stage" lang="@Reader.Language"><div class="pg-says">
+            <div data-card="trying" data-attempt="5"></div><div data-card="back"></div><div data-card="paused"></div><div data-card="failed"></div><div data-card="ended" data-typed></div><div data-card="crashed" data-typed></div>
+        </div></div></div>
+    </figure>
+    <Snippet Of="ReconnectCard/InTheShell" />
+</Section>
+
+<Section Title="What still works">
+    <p class="rule">Nothing you typed is lost, and no press is sent later by itself.</p>
+    <div class="scroll"><table class="map">
+        <thead><tr><th>What you do</th><th>While the line is down</th></tr></thead>
+        <tbody>
+        <tr><td>Read and scroll</td><td>Works</td></tr>
+        <tr><td>Open a menu or a dialog, switch a tab, copy</td><td>Works</td></tr>
+        <tr><td>Follow a link</td><td>Works. A phone with no signal keeps you here, because the next page wouldn’t load</td></tr>
+        <tr><td>Type</td><td>Works, and it’s passed on when the line is back</td></tr>
+        <tr><td>Save, mark, sort, filter</td><td>Goes flat, and you press it again yourself</td></tr>
+        </tbody>
+    </table></div>
+</Section>
+
+<Section Title="Over a dialog">
+    <p>The card is above it, and its buttons work. What you wrote stays in its box.</p>
+    <Example Of="typeof(Examples.ReconnectCard.OverADialog)" Title="Open it, write something, and drop the connection from in there." Live="true" Center="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Say it on the button" Note="That’s where they’re looking."><span data-offline><Button Kind="Kind.Primary">Save score</Button></span></Do>
+        <Dont Title="Let it look alive" Note="They press, nothing happens."><Button Kind="Kind.Primary" data-local>Save score</Button></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div data-card="trying" data-attempt="3"></div>;
+}

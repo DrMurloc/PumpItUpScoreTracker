@@ -1,5 +1,5 @@
 Object.assign(window.look, (() => {
-  const { all, openBox, framesOf, scrolls, off, put, linesOf, name } = window.look;
+  const { all, openBox, scrolls, isGone, off, put, linesOf, name } = window.look;
   const NOTHING = [0, 0, 0, 0], BLACK = [0, 0, 0, 1], ENOUGH = 4.5, VEIL = .3, OF_A_KIND = 6;
 
   const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
@@ -71,6 +71,11 @@ Object.assign(window.look, (() => {
     return kind.join(' < ');
   };
 
+  const frames = new Map([[document.body, []]]);
+  const framesOf = element => {
+    if (!frames.has(element)) frames.set(element, [...getComputedStyle(element).overflow === 'visible' ? [] : [element], ...element.matches(':modal, :popover-open') ? [] : framesOf(element.parentElement)]);
+    return frames.get(element);
+  };
   const cutBy = (element, [x, y]) => framesOf(element).find(frame => {
     const box = frame.getBoundingClientRect();
     return x < box.left || x > box.right || y < box.top || y > box.bottom;
@@ -85,7 +90,8 @@ Object.assign(window.look, (() => {
     return line && [line.left + line.width / 2, line.top + line.height / 2];
   };
   const written = root => {
-    const found = new Map(), many = new Map(), walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const found = new Map(), many = new Map();
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, node => node.nodeType === 3 ? NodeFilter.FILTER_ACCEPT : isGone(node) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP);
     const seen = element => element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !off(element);
     const add = (kind, words) => {
       const middle = middleOf(words), frame = middle && cutBy(words.element, middle);

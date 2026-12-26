@@ -1,0 +1,22 @@
+@inject Toasts Toasts
+
+<Button Icon="IconName.Edit" Opens="comment">Write a comment</Button>
+<Dialog Id="comment" Title="Odin D23" Size="Size.Small">
+    <ChildContent><TextField Label="Comment" @bind-Value="_words" Lines="8" MaxLength="500" data-focus /></ChildContent>
+    <Foot>
+        <Button Kind="Kind.Quiet" Icon="IconName.Unlink" data-local data-cable="out">Drop the connection</Button>
+        <Button Kind="Kind.Quiet" Icon="IconName.Link" data-local data-cable="in">Bring it back</Button>
+        <Button Kind="Kind.Primary" OnClick="Post">Post</Button>
+    </Foot>
+</Dialog>
+
+@code {
+    private string _words = "";
+
+    private void Post()
+    {
+        if (_words.Trim().Length == 0) return;
+        _words = "";
+        Toasts.Say("Your comment is posted");
+    }
+}

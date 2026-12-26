@@ -15,6 +15,7 @@ window.look = (() => {
   const range = document.createRange();
   const linesOf = text => { range.selectNodeContents(text); return [...range.getClientRects()].filter(line => line.width > 1 && line.height > 1); };
   const wordsOf = element => [...element.childNodes].filter(node => node.nodeType === 3 && node.data.trim());
+  const isGone = element => !element.checkVisibility() && getComputedStyle(element).display !== 'contents';
 
   const name = element => {
     const tag = cut(element.cloneNode(false).outerHTML.replace(/\s+/g, ' ').replace(/<\/[\w-]+>$/, ''), 160);
@@ -37,28 +38,51 @@ window.look = (() => {
     if (document.querySelector(OPEN)) await settled();
     return all('.live[aria-busy]').map(live => `a live example never came up: ${name(live)}`);
   };
+  const setAsideOtherMixes = () => {
+    const aside = document.createElement('div');
+    for (const mix of all('.in-mix').filter(isGone)) aside.append(...mix.childNodes);
+  };
+
+  const remembered = [];
+  const remember = work => {
+    const known = new Map();
+    remembered.push(known);
+    return key => { if (!known.has(key)) known.set(key, work(key)); return known.get(key); };
+  };
+  let drawnParts, firstIn, lastIn;
+  const laidOut = () => {
+    remembered.forEach(known => known.clear());
+    [drawnParts, firstIn, lastIn] = [[], new Map([[document.body, 0]]), new Map()];
+    const walk = element => {
+      for (const part of element.children) {
+        if (isGone(part)) continue;
+        firstIn.set(part, drawnParts.push(part));
+        walk(part);
+        lastIn.set(part, drawnParts.length);
+      }
+    };
+    walk(document.body);
+  };
+  const partsIn = root => firstIn.has(root) ? drawnParts.slice(firstIn.get(root), lastIn.get(root)) : [];
+  const isShown = remember(shown), textIn = remember(wordsOf), lines = remember(linesOf), edges = remember(element => element.getBoundingClientRect());
+  const flow = remember(element => { const { overflowX, position } = getComputedStyle(element); return { overflowX, position }; });
 
   const told = new Set();
-  const cuts = element => getComputedStyle(element).overflowX !== 'visible';
+  const cuts = element => flow(element).overflowX !== 'visible';
   const scrolls = element => /auto|scroll/.test(getComputedStyle(element).overflowX);
-  const framesOf = element => {
-    const found = [];
-    for (let up = element; up !== document.body; up = up.parentElement) {
-      if (getComputedStyle(up).overflow !== 'visible') found.push(up);
-      if (up.matches(OPEN)) break;
-    }
-    return found;
-  };
   const isCutIn = (root, element) => {
     for (let up = element.parentElement; up !== root; up = up.parentElement) if (cuts(up)) return true;
     return false;
   };
+  const reach = remember(element => {
+    const box = edges(element), words = cuts(element) ? [] : textIn(element).flatMap(lines), every = [box, ...words];
+    return box.width || words.length ? { left: Math.min(...every.map(each => each.left)), right: Math.max(...every.map(each => each.right)) } : null;
+  });
   const beyond = (root, left, right) => {
     let most = 0, who = null;
-    for (const element of all('*', root)) {
-      const box = element.getBoundingClientRect(), words = wordsOf(element), lines = words.length && !cuts(element) ? words.flatMap(linesOf) : [];
-      const by = Math.max(...[box, ...lines].map(each => Math.max(each.right - right, left - each.left)));
-      if ((!box.width && !lines.length) || by <= most || told.has(element) || !shown(element) || element.closest('svg *, .piu-hide, [data-bleeds]')) continue;
+    for (const element of partsIn(root)) {
+      const own = reach(element), by = own && Math.max(own.right - right, left - own.left);
+      if (!own || by <= most || told.has(element) || !isShown(element) || element.closest('svg *, .piu-hide, [data-bleeds]')) continue;
       const open = element.closest(OPEN);
       if ((open && open !== root && root.contains(open)) || isCutIn(root, element)) continue;
       most = by;
@@ -68,12 +92,12 @@ window.look = (() => {
     return who ? [name(who)] : [];
   };
   const outsideItsBox = (box, as) => {
-    const { left, right, top, bottom } = box.getBoundingClientRect(), tooHigh = box.matches(':modal') && (top < -1 || bottom > innerHeight + 1);
+    const { left, right, top, bottom } = edges(box), tooHigh = box.matches(':modal') && (top < -1 || bottom > innerHeight + 1);
     const out = !told.has(box) && (tooHigh || left < -1 || right > document.documentElement.clientWidth + 1);
     if (out) told.add(box);
-    const panes = [box, ...all('*', box).filter(pane => scrolls(pane) && (pane.tabIndex < 0 || pane.scrollHeight > pane.clientHeight + 1))];
+    const panes = [box, ...partsIn(box).filter(pane => scrolls(pane) && (pane.tabIndex < 0 || pane.scrollHeight > pane.clientHeight + 1))];
     return [...out ? [`sticks out of the window${as}: ${name(box)}`] : [], ...panes.flatMap(pane => {
-      const edge = pane.getBoundingClientRect();
+      const edge = edges(pane);
       return beyond(pane, edge.left - 2, edge.right + 2).map(who => `sticks out of the box that is open${as}: ${who}`);
     })];
   };
@@ -92,7 +116,7 @@ window.look = (() => {
   const howTheyEnd = (element, lines) => {
     let seen = lines, placed = false;
     for (let box = element; seen.length && box !== document.body; box = box.parentElement) {
-      const edge = box.getBoundingClientRect(), { overflowX, position } = getComputedStyle(box), isOut = line => line.right > edge.right + 2 || line.left < edge.left - 2;
+      const edge = edges(box), { overflowX, position } = flow(box), isOut = line => line.right > edge.right + 2 || line.left < edge.left - 2;
       if (overflowX !== 'visible') {
         if (scrolls(box) || edge.width < 4) return null;
         seen = seen.filter(line => line.bottom > edge.top && line.top < edge.bottom);
@@ -106,17 +130,17 @@ window.look = (() => {
     }
     return null;
   };
-  const wordsOutOfPlace = as => all('body *').flatMap(element => {
-    const words = wordsOf(element);
-    if (!words.length || told.has(element) || !shown(element) || element.closest('.piu-hide, [data-bleeds], [inert][aria-hidden=true]')) return [];
-    const end = howTheyEnd(element, words.flatMap(linesOf));
+  const wordsOutOfPlace = as => partsIn(document.body).flatMap(element => {
+    const words = textIn(element);
+    if (!words.length || told.has(element) || !isShown(element) || element.closest('.piu-hide, [data-bleeds], [inert][aria-hidden=true]')) return [];
+    const end = howTheyEnd(element, words.flatMap(lines));
     if (end) told.add(element);
     return end ? [`its words ${end}${as}: ${name(element)}`] : [];
   });
 
   const outside = as => [
     ...all(STAGE).flatMap(stage => {
-      const { left, right } = stage.getBoundingClientRect();
+      const { left, right } = edges(stage);
       return beyond(stage, left - 2, right + 2).map(who => `sticks out of its example${as}: ${who}`);
     }),
     ...all(OPEN).flatMap(box => outsideItsBox(box, as)),
@@ -129,35 +153,40 @@ window.look = (() => {
     const page = document.documentElement, was = page.dataset.view;
     page.dataset.view = 'phone';
     await frames(2);
+    laidOut();
     found.push(...outside(' when it is as wide as a phone'));
     page.dataset.view = was;
     return found;
   };
 
   const isDrawn = element => {
-    const { width, height } = element.getBoundingClientRect();
+    const { width, height } = edges(element);
     if (width < 1 || height < 1) return false;
     return element.matches('img, svg, canvas, video, input, select, textarea, progress, meter') || hasGround(element)
       || ['::before', '::after'].some(pseudo => !/^(none|normal)$/.test(getComputedStyle(element, pseudo).content) && hasGround(element, pseudo));
   };
-  const showsNothing = stage => shown(stage) && !wordsOf(stage).length && !all('*', stage).some(element => shown(element) && !element.closest('.piu-hide') && (wordsOf(element).length || isDrawn(element)));
+  const showsNothing = stage => isShown(stage) && !textIn(stage).length && !partsIn(stage).some(element => isShown(element) && !element.closest('.piu-hide') && (textIn(element).length || isDrawn(element)));
 
   const room = element => {
     const box = (element.closest('label') ?? element).getBoundingClientRect(), after = getComputedStyle(element, '::after');
     const grown = after.content !== 'none' && after.position === 'absolute' ? [parseFloat(after.width) || 0, parseFloat(after.height) || 0] : [0, 0];
     return [Math.max(box.width, grown[0]), Math.max(box.height, grown[1])];
   };
-  const drawn = phone => {
-    const found = all(STAGE).filter(showsNothing).map(stage => `an example shows nothing: ${name(stage)}`), ids = new Set();
+  const inTheWholePage = () => {
+    const found = [], ids = new Set();
     for (const picture of all('img')) if (picture.complete && !picture.naturalWidth) found.push(`a picture is missing: ${name(picture)}`);
     for (const element of all('[id]')) {
       if (ids.has(element.id)) found.push(`its id “${element.id}” is on something else too: ${name(element)}`);
       ids.add(element.id);
     }
-    for (const element of new Set(all(`${STAGE}, ${OPEN}`).flatMap(place => all('*', place)))) {
-      if (!shown(element)) continue;
+    return found;
+  };
+  const drawn = phone => {
+    const found = all(STAGE).filter(showsNothing).map(stage => `an example shows nothing: ${name(stage)}`);
+    for (const element of new Set(all(`${STAGE}, ${OPEN}`).flatMap(partsIn))) {
+      if (!isShown(element)) continue;
       const style = getComputedStyle(element), size = parseFloat(style.fontSize);
-      if (size < LETTER && !element.closest('svg') && wordsOf(element).length) found.push(`its words are ${size} pixels high, and 11 is the least: ${name(element)}`);
+      if (size < LETTER && !element.closest('svg') && textIn(element).length) found.push(`its words are ${size} pixels high, and 11 is the least: ${name(element)}`);
       if (!phone || !element.matches(PRESSED) || element.tabIndex < 0 || element.closest('[inert]') || style.display === 'inline' || element.matches('[tabindex]:not(a, button, input, select, textarea, summary)')) continue;
       const [across, down] = room(element);
       if (across < FINGER || down < FINGER) found.push(`a finger has only ${Math.round(across)} by ${Math.round(down)} pixels: ${name(element)}`);
@@ -166,9 +195,10 @@ window.look = (() => {
   };
 
   const hasHand = element => { const { cursor, pointerEvents } = getComputedStyle(element); return cursor === 'pointer' && pointerEvents !== 'none'; };
+  const isUnderAHand = remember(hasHand);
   const isStop = element => element.tabIndex >= 0 && shown(element) && !off(element) && !element.closest('[inert]');
   const holdsAWayIn = element => all('*', element).some(part => part.matches(CONTROL) || part.tabIndex >= 0 || part.control);
-  const outOfReach = () => all('body *').filter(element => shown(element) && !element.matches(PRESSED) && hasHand(element) && !hasHand(element.parentElement)
+  const outOfReach = () => partsIn(document.body).filter(element => isUnderAHand(element) && !isUnderAHand(element.parentElement) && isShown(element) && !element.matches(PRESSED)
     && !element.closest(`${CONTROL}, [inert], [aria-hidden=true]`) && !element.closest('label')?.control && !holdsAWayIn(element)).map(element => `can be pressed, and the keyboard never gets to it: ${name(element)}`);
 
   const parts = new Map(), stop = document.createElement('button');
@@ -243,7 +273,9 @@ window.look = (() => {
     }
     return words.some(each => each?.trim());
   };
-  const nameless = () => all(PRESSED).filter(element => shown(element) && !element.closest('[aria-hidden=true]') && (element.tabIndex >= 0 || element.matches(CONTROL)) && !spoken(element)).map(element => `a screen reader has no name for it: ${name(element)}`);
+  const nameless = () => all(PRESSED).filter(element => isShown(element) && !element.closest('[aria-hidden=true]') && (element.tabIndex >= 0 || element.matches(CONTROL)) && !spoken(element)).map(element => `a screen reader has no name for it: ${name(element)}`);
+
+  const unanswered = () => all('[data-ask]').filter(by => isShown(by) && !off(by) && !by.closest('.live, [inert]')).map(by => `asks something, and nobody is there for the answer: ${name(by)}`);
 
   const accessible = async () => {
     const { violations } = await axe.run(document, {
@@ -253,10 +285,15 @@ window.look = (() => {
     return violations.flatMap(({ help, nodes }) => nodes.map(node => `${help}: ${name(node.element)}`));
   };
 
-  const plain = async ({ phone, narrowed }) => ({
-    found: [...drawn(phone), ...outOfReach(), ...nameless(), ...await widths(narrowed)],
-    looked: Math.min(document.querySelector('.page-body').childElementCount, all(PRESSED).filter(shown).length)
-  });
+  const plain = async ({ phone, narrowed }) => {
+    const found = inTheWholePage();
+    setAsideOtherMixes();
+    laidOut();
+    found.push(...drawn(phone), ...outOfReach(), ...nameless(), ...unanswered());
+    const looked = Math.min(document.querySelector('.page-body').childElementCount, all(PRESSED).filter(isShown).length);
+    found.push(...await widths(narrowed));
+    return { found, looked };
+  };
 
-  return { all, openBox, frames, framesOf, scrolls, cut, shown, off, put, linesOf, name, ready, plain, partsToReach, standBefore, passedBy, accessible };
+  return { all, openBox, frames, scrolls, isGone, setAsideOtherMixes, cut, shown, off, put, linesOf, name, ready, plain, partsToReach, standBefore, passedBy, accessible };
 })();

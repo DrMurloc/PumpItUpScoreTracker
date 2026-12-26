@@ -73,6 +73,15 @@ internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext>
         await database.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task<RecapShared?> GetShared(string edition, CancellationToken cancellationToken)
+    {
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        return await database.Set<RecapEditionEntity>().Where(e => e.Edition == edition).Select(e => e.Shared)
+            .FirstOrDefaultAsync(cancellationToken) is { } shared
+            ? RecapJson.Read<RecapShared>(shared)
+            : null;
+    }
+
     public async Task SaveMorning(Morning morning, CancellationToken cancellationToken)
     {
         var edition = morning.Edition.Key;

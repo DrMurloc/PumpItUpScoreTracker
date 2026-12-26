@@ -1,11 +1,19 @@
 <style>
+.pg-find{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:1rem;border-bottom:1px solid var(--line)}
+.pg-find>:first-child{flex:1 1 13rem;min-width:0}
+.pg-find>p{margin:0;font-size:var(--type-dense);color:var(--mix-ink-muted);font-variant-numeric:tabular-nums}
 .pg-all{padding:.25rem .5rem .75rem}
 .pg-all h3{margin:0;padding:1rem .5rem .375rem}
 .pg-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9.5rem),1fr));gap:.125rem}
-.pg-icon{display:grid;grid-template-columns:1.5rem minmax(0,1fr);align-items:start;gap:0 .75rem;min-width:0;padding:.5rem}
+.pg-icon{display:grid;grid-template-columns:1.5rem minmax(0,1fr);align-items:start;gap:0 .75rem;min-width:0;padding:.5rem;border:0;border-radius:var(--round-2);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;user-select:none}
 .pg-icon>.piu-icon{margin-top:.375rem}
 .pg-icon b{display:block;font:600 var(--type-body)/1.25 var(--font-display);letter-spacing:.01em}
 .pg-icon small{display:block;text-wrap:balance;font-size:var(--type-note);line-height:1.35;color:var(--mix-ink-muted)}
+.pg-icon:active{background:var(--press)}
+@@media(hover:hover){.pg-icon:hover{background:var(--fill-2)}}
+.pg-icon:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+.pg-icon[data-done]>.piu-icon{color:var(--ok)}
+.pg-none{padding:1.5rem 1rem 2rem}
 .pg-more{display:none}
 @@container stage (max-width:26rem){
   [data-cut]>.pg-all{max-height:35rem;overflow:clip;mask-image:linear-gradient(black calc(100% - 5rem),transparent)}
@@ -41,7 +49,7 @@
 .pg-facts dd{margin:0 0 0 auto;font:700 var(--type-lead)/1.2 var(--font-display);font-variant-numeric:tabular-nums}
 </style>
 
-<Example Of="typeof(Examples.Icon.EveryIcon)" Flush="true" NoCode="true" />
+<Example Of="typeof(Examples.Icon.EveryIcon)" Flush="true" NoCode="true" Live="true" />
 
 <Section Title="Turned on">
     <p>The outline fills in, so it reads without its color.</p>

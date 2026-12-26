@@ -1,7 +1,28 @@
-<a class="press" href="@To"><span>@Says</span></a>
+<a class="@(IsGreen ? "press green" : "press")" href="@To">
+    <span>
+        @if (ChildContent == null)
+        {
+            @Says
+        }
+        else
+        {
+            <bdi>@ChildContent</bdi>
+        }
+        @if (Below != null)
+        {
+            @(" ")<small data-fit="1"><Say Text="@Below" /></small>
+        }
+    </span>
+</a>
 
 @code {
     [Parameter] [EditorRequired] public string To { get; set; } = string.Empty;
 
-    [Parameter] [EditorRequired] public string Says { get; set; } = string.Empty;
+    [Parameter] public string Says { get; set; } = string.Empty;
+
+    [Parameter] public string? Below { get; set; }
+
+    [Parameter] public bool IsGreen { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
 }

@@ -28,6 +28,9 @@ internal sealed class RecapPlayerBuilder
     private Name? _country;
     private bool _showsHardmode;
     private DateTimeOffset? _firstSeen;
+    private int _seenBefore;
+    private readonly List<WeekOnBoards> _weeksOnBoards = new();
+    private int _titlesOnPhoenix;
     private RatedOnPhoenix _ratedOnPhoenix = RatedOnPhoenix.Never;
 
     public RecapPlayerBuilder WithId(Guid id) { _id = id; return this; }
@@ -40,7 +43,15 @@ internal sealed class RecapPlayerBuilder
 
     public RecapPlayerBuilder Holding(IEnumerable<Name> titles) { _titles.AddRange(titles); return this; }
 
-    public RecapPlayerBuilder FirstSeen(DateTimeOffset at) { _firstSeen = at; return this; }
+    public RecapPlayerBuilder FirstSeen(DateTimeOffset at, int before = 0) { (_firstSeen, _seenBefore) = (at, before); return this; }
+
+    public RecapPlayerBuilder OnBoardsIn(DateTimeOffset week, int boards, int bestPlace = 300)
+    {
+        _weeksOnBoards.Add(new WeekOnBoards(_id, week, boards, bestPlace));
+        return this;
+    }
+
+    public RecapPlayerBuilder WithTitlesOnPhoenix(int titles) { _titlesOnPhoenix = titles; return this; }
 
     public RecapPlayerBuilder RatedOnPhoenixBefore(DateOnly lastDay, double level, double? now = null, int firstPasses = 0)
     {
@@ -131,7 +142,8 @@ internal sealed class RecapPlayerBuilder
             _dailySteps, _ratings, _country, _showsHardmode, _titles)
         {
             FirstSeen = _firstSeen, PhoenixRatings = _ratedOnPhoenix, WorldBoards = _worldBoards,
-            WorldBoardsOfTheTime = _worldBoards.Count + _worldBoardsOfBefore
+            WorldBoardsOfTheTime = _worldBoards.Count + _worldBoardsOfBefore, SeenBefore = _seenBefore, WeeksOnWorldBoards = _weeksOnBoards,
+            TitlesOnPhoenix = _titlesOnPhoenix
         };
     }
 

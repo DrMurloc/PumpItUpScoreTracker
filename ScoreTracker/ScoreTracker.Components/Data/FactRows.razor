@@ -45,7 +45,7 @@
     private RenderFragment Copies(Fact fact)
     {
         string name = L["Copy {0}", CultureInfo.CurrentUICulture.TextInfo.ToLower(fact.Label)];
-        return @<button type="button" class="piu-iconbtn" data-size="small" aria-label="@name" data-tip="@name" data-copy="@fact.Copy" data-said="@L["Copied"]">@CopyMark.Pictures</button>;
+        return @<CopyButton IconOnly="true" Size="Size.Small" Label="@name" Text="@fact.Copy" />;
     }
 
     private static RenderFragment Written(object value) => value as RenderFragment ?? (builder => builder.AddContent(0, value));

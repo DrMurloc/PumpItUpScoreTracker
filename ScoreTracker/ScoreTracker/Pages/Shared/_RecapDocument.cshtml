@@ -11,6 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>@Model.Player.Name · PIU Scores @Model.Edition.Key</title>
+    @(await Html.RenderComponentAsync<PreviewTags>(RenderMode.Static, new { Recap = Model }))
     <link rel="preload" href="/fonts/saira-900i.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/css/recap.css" asp-append-version="true" />

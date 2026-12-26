@@ -47,24 +47,23 @@ entry out MUST NOT stop its page from opening by address: which mix such a page 
 that cannot answer it, is stated by the current mix spec (see CURMIX-007, CURMIX-008). The same table MUST hold for the
 bottom nav (see NAV-028) and the pages the search finds (see SEARCH-017).
 
-| Mix in view | PUMBILITY, PUMBILITY Breakdown, Weekly Charts, Overview, Weekly & Daily, By the Numbers | Titles | My Recap | Popularity, March of Murlocs, the Official part of Leaderboards, Phoenix Score Calculator, PUMBILITY Calculator |
-|---|---|---|---|---|
-| Phoenix | yes | yes | yes | yes |
-| Phoenix 2 | yes | yes | no | yes |
-| Rise, Rise Arcade | yes | yes | no | no |
-| XX | no | yes | no | no |
-| Prime 2 and every other older mix | no | no | no | no |
+| Mix in view | PUMBILITY, PUMBILITY Breakdown, Weekly Charts, Overview, Weekly & Daily, By the Numbers | Titles | Popularity, March of Murlocs, the Official part of Leaderboards, Phoenix Score Calculator, PUMBILITY Calculator |
+|---|---|---|---|
+| Phoenix, Phoenix 2 | yes | yes | yes |
+| Rise, Rise Arcade | yes | yes | no |
+| XX | no | yes | no |
+| Prime 2 and every other older mix | no | no | no |
 
 #### Scenario: a player on Rise
 - **GIVEN** PlayerTwo is signed in and viewing Rise
 - **WHEN** they open the menu
-- **THEN** it offers PUMBILITY, My Sessions, Titles, Weekly Charts and the PIU Scores part of Leaderboards
+- **THEN** it offers PUMBILITY, My Sessions, Titles, My Recap, Weekly Charts and the PIU Scores part of Leaderboards
 - **AND** it offers no Popularity, March of Murlocs, Official part of Leaderboards or Phoenix calculator
 
 #### Scenario: a player on Prime 2
 - **GIVEN** PlayerThree is signed in and viewing Prime 2
 - **WHEN** they open the menu
-- **THEN** My Progress holds Upload XX Scores and My Sessions, and Leaderboards holds Rankings alone
+- **THEN** My Progress holds Upload XX Scores, My Sessions and My Recap, and Leaderboards holds Rankings alone
 
 ### Requirement: NAV-006 Highlighted tournaments join Compete
 The menu's Compete group MUST list, after its fixed entries, each tournament that is highlighted and is not a March of
@@ -83,15 +82,6 @@ search MUST find it by that name (see SEARCH-017). A change to which tournaments
 - **GIVEN** the stamina tournament "Example Stamina Cup" is highlighted
 - **WHEN** a visitor opens the menu
 - **THEN** the last entry under Compete is "Example Stamina Cup", linking to that tournament's stamina page
-
-### Requirement: NAV-007 My Recap appears for a player who has a recap
-My Recap MUST be offered only to a signed-in player who has a Phoenix Recap, and only on Phoenix. A recap a player has
-newly been given MUST reach the menu within 30 minutes. What a recap holds is not described here (see RECAP-006).
-
-#### Scenario: a player without a recap
-- **GIVEN** PlayerFour is signed in, viewing Phoenix, and has no Phoenix Recap
-- **WHEN** they open the menu
-- **THEN** My Recap is not under My Progress
 
 ### Requirement: NAV-009 The avatar menu, or the sign-in link
 A signed-in player MUST see their avatar at the right of the app bar, and pressing it MUST open a menu holding the
@@ -253,6 +243,15 @@ and MUST then show the chart's current video and channel name for editing; Save 
 - **WHEN** they save a video and a channel name for it
 - **THEN** the page says "Chart saved"
 
+### Requirement: NAV-022 My Recap is there for every signed-in player
+My Recap MUST be offered to every signed-in player on every mix, whether or not they have a recap, and MUST lead to
+their own newest one; what a player without a recap finds there is not described here (see DECK-023).
+
+#### Scenario: a player without a recap
+- **GIVEN** PlayerFourteen is signed in, viewing XX, and has no recap
+- **WHEN** they open the menu
+- **THEN** My Recap is under My Progress
+
 ### Requirement: NAV-023 The menu's groups, and what each viewer is offered
 The menu MUST hold the groups and entries below, in this order, each shown to the viewers the table names and on the
 mixes NAV-004 says, and an entry MUST link to its page; a page's own spec says who may use it once there. A visitor who
@@ -275,7 +274,7 @@ without a heading on a desktop and headed "Community" in the sheet (see NAV-029)
 | My Progress | Import Scores, or Upload XX Scores on a mix that keeps letter-grade scores | the mix's importer (see NAV-024) | signed-in players |
 | My Progress | My Sessions | `/Player/{their id}/Sessions` | signed-in players |
 | My Progress | Titles | `/Titles` | everyone |
-| My Progress | My Recap | `/Player/{their id}/PhoenixRecap` | signed-in players with a recap (see NAV-007) |
+| My Progress | My Recap | `/Player/{their id}/Recap/2026` | signed-in players (see NAV-022) |
 | Compete | Weekly Charts | `/WeeklyCharts` | everyone |
 | Compete | Communities | `/Communities` | everyone |
 | Compete, set in under Communities | the three communities the player belongs to that have the most members, World aside, the largest first | that community's leaderboard (see CBOARD-001) | signed-in players |
@@ -302,7 +301,7 @@ without a heading on a desktop and headed "Community" in the sheet (see NAV-029)
 #### Scenario: a signed-in player on Phoenix 2
 - **GIVEN** PlayerSix is signed in, viewing Phoenix 2, and belongs to World, to Chile and to Example Crew
 - **WHEN** they open the menu
-- **THEN** My Progress holds PUMBILITY, PUMBILITY Breakdown, Import Scores, My Sessions and Titles
+- **THEN** My Progress holds PUMBILITY, PUMBILITY Breakdown, Import Scores, My Sessions, Titles and My Recap
 - **AND** Chile and Example Crew stand under Communities, and World does not
 
 ### Requirement: NAV-024 Import Scores goes to the mix's importer

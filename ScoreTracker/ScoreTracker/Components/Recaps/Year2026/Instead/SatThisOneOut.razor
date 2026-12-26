@@ -1,0 +1,22 @@
+<RecapSlide Name="none" IsFirst="true">
+    <Pad Through="WithItsLightsOff" />
+    <i class="lamp"></i><i class="pool"></i>
+    <div class="who"><Figure As="Poses.Of(PlayerType2026.CoolHead)" Of="Recap.Player" Class="me" /></div>
+    <div class="top">
+        <h2 id="t-none" data-fit="@(Recap.Player.Name.Length > LongName ? 3 : 2)"><Say Text="@L["{0} sat this one out."]" With="[Recap.Player]" /></h2>
+        <div class="tx">
+            <p><Say Text="@(Recap.IsFinal ? L["No {0} recap here."] : L["No {0} recap here yet."])" With="[SaidValue.Year(Recap.Edition.From.Year)]" /></p>
+            @if (!Recap.IsFinal)
+            {
+                <p><Say Text="@L["One import would change that."]" /></p>
+            }
+        </div>
+        <Press To="@Recap.Home"><Say Text="@L["See {0}'s page"]" With="[Recap.Player]" /></Press>
+    </div>
+</RecapSlide>
+
+@code {
+    private const int LongName = 14;
+
+    private static readonly Lens WithItsLightsOff = Lens.OnTheFloor(600, 1.25, 2.6);
+}

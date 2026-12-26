@@ -40,4 +40,16 @@ public sealed class RenderShareCardHandlerTests
 
         Assert.Same(bytes, result);
     }
+
+    [Fact]
+    public async Task DrawsTheRecapsPictureThroughThePort()
+    {
+        var card = new RecapShareCard("PLAYERONE", new RecapShareCard.Face(null, "P", 95), "2026", "Cool Head",
+            new RecapShareCard.Sign("<path d=\"M0 0Z\"/>", 0, 0, 64, 64));
+        var bytes = new byte[] { 1, 2, 3 };
+        var renderer = new Mock<IShareCardRenderer>();
+        renderer.Setup(r => r.RenderRecapCard(card, It.IsAny<CancellationToken>())).ReturnsAsync(bytes);
+
+        Assert.Same(bytes, await new RenderShareCardHandler(renderer.Object).Handle(new GetRecapShareCardQuery(card), CancellationToken.None));
+    }
 }

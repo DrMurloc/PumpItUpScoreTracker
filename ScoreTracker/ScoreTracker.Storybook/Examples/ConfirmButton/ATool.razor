@@ -1,0 +1,58 @@
+@inject Toasts Toasts
+
+<Panel Title="Community tools" Flush="true">
+    <ul class="piu-list">
+        @foreach (var tool in Tools)
+        {
+            var (isConnected, isShared) = (_connected.Contains(tool.Name), tool == StepStats && !_isBlocked);
+            <ListRow @key="tool.Name" Title="@tool.Name" Note="@(isShared ? $"By {tool.Maker}. Reads your scores, because you share with every tool" : $"By {tool.Maker}, {tool.Players} players")" TagWords="@(isConnected ? "Connected" : null)">
+                <Lead><Monogram Name="@tool.Name" Size="ArtSize.Card" /></Lead>
+                <Actions>
+                    @if (isShared)
+                    {
+                        <Button Kind="Kind.Quiet" Size="Size.Small" OnClick="Block">Block</Button>
+                    }
+                    else if (isConnected)
+                    {
+                        <Button Kind="Kind.Quiet" Size="Size.Small" OnClick="() => _connected.Remove(tool.Name)">Disconnect</Button>
+                    }
+                    else
+                    {
+                        <ConfirmButton Tone="Tone.Plain" Size="Size.Small"
+                                       Question="@($"Let {tool.Name} read your scores?")" Note="Scores, plates and profile, on every mix. It can’t change anything, and you can end it any time."
+                                       Yes="Connect" No="Not now" Error="Couldn’t connect it." OnConfirm="() => Connect(tool)">Connect</ConfirmButton>
+                    }
+                </Actions>
+            </ListRow>
+        }
+    </ul>
+</Panel>
+
+@code {
+    private static readonly Tool StepStats = new("Step Stats", "Kiri", 340);
+    private static readonly Tool[] Tools = [new("Set Planner", "KAIJU7", 214), new("Folder Counter", "Luzia", 61), StepStats];
+
+    private readonly HashSet<string> _connected = [];
+    private bool _isBlocked;
+
+    private async Task Connect(Tool tool)
+    {
+        await Task.Delay(600);
+        _connected.Add(tool.Name);
+    }
+
+    private void Block()
+    {
+        _isBlocked = true;
+        Toasts.Undo("Step Stats can no longer read your scores", Unblock, "Step Stats reads your scores again");
+    }
+
+    private Task Unblock()
+    {
+        _isBlocked = false;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private sealed record Tool(string Name, string Maker, int Players);
+}

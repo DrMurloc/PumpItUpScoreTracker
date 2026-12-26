@@ -16,8 +16,7 @@ using ScoreTracker.Web.Services.Search;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Search;
 
-[Collection("Storybook")]
-public sealed class SiteSearchTests(StorybookFixture storybook)
+public sealed class SiteSearchTests(StorybookFixture storybook) : IClassFixture<StorybookFixture>
 {
     private const string PageOfWorld = "communities-world";
 
@@ -58,9 +57,11 @@ public sealed class SiteSearchTests(StorybookFixture storybook)
     [Fact]
     public async Task AnAnswerOverAllOfPhoenixTwoTakesUnderTenMilliseconds()
     {
-        var slowest = (await AskAllAsync(Engine.Chrome)).MaxBy(asked => asked.Got.Milliseconds)!;
+        const double ten = 10;
 
-        Assert.True(slowest.Got.Milliseconds < 10, $"{slowest.Question} took {slowest.Got.Milliseconds} ms");
+        var slowest = (await AskAllAsync(Engine.Chrome, ten)).MaxBy(asked => asked.Got.Milliseconds)!;
+
+        Assert.True(slowest.Got.Milliseconds < ten, $"{slowest.Question} took {slowest.Got.Milliseconds} ms");
     }
 
     [Theory]
@@ -234,7 +235,7 @@ public sealed class SiteSearchTests(StorybookFixture storybook)
         return found.Deserialize<Found[]>(Readable)!;
     }
 
-    private async Task<IReadOnlyList<Asked>> AskAllAsync(Engine engine)
+    private async Task<IReadOnlyList<Asked>> AskAllAsync(Engine engine, double? within = null)
     {
         var page = await OpenAsync(engine);
         await page.AddScriptTagAsync(new PageAddScriptTagOptions { Path = PhoenixTwoSongs.PathTo("ask.js") });
@@ -247,7 +248,8 @@ public sealed class SiteSearchTests(StorybookFixture storybook)
                 songs = Songs(mix),
                 destinations = DestinationsOf(mix, view.Key.SignedIn, view.Key.Language),
                 ownCommunities = view.Key.SignedIn ? OwnCommunities : [],
-                questions = view.Select(row => new { typed = Text(row, "typed"), people = PeopleNamed(Text(row, "typed")).Select(person => new { name = person.Name }) }).ToArray()
+                questions = view.Select(row => new { typed = Text(row, "typed"), people = PeopleNamed(Text(row, "typed")).Select(person => new { name = person.Name }) }).ToArray(),
+                within
             });
             all.AddRange(view.Zip(got.Deserialize<Got[]>(Readable)!, (row, answer) => new Asked($"\"{Text(row, "typed")}\" on {view.Key}", WithoutTheQuestion(row), answer)));
         }

@@ -16,6 +16,11 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
         return OpenAsync(_here, engine, width);
     }
 
+    private Task LetTheCountThroughAsync()
+    {
+        return Page.UnrouteAllAsync();
+    }
+
     private EndedSearch[] Ended()
     {
         return MadeUpSite.EndedSearches.Where(search => search.SentFrom.EndsWith(_here, StringComparison.Ordinal)).ToArray();
@@ -36,6 +41,7 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
     {
         await OpenHereAsync(engine);
         await TypeAsync("d22");
+        await LetTheCountThroughAsync();
 
         await Page.Keyboard.PressAsync("Enter");
 
@@ -53,7 +59,7 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
         var waysOut = new Func<Task>[]
         {
             () => Page.Keyboard.PressAsync("Escape"), () => Page.Locator("[data-panel=bar] [data-panel=empty]").ClickAsync(),
-            () => Page.Mouse.ClickAsync(8, 700), () => Menu.ClickAsync(), () => Box.FillAsync(""), LeaveWithNoRouteToStopTheCountAsync
+            () => Page.Mouse.ClickAsync(8, 700), () => Menu.ClickAsync(), () => Box.FillAsync(""), LeaveAsync
         };
 
         foreach (var goOut in waysOut)
@@ -64,9 +70,9 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
 
         await ExpectEndedAsync(Enumerable.Repeat("how=answers&asked=short&screen=desktop", waysOut.Length).ToArray());
 
-        async Task LeaveWithNoRouteToStopTheCountAsync()
+        async Task LeaveAsync()
         {
-            await Page.UnrouteAllAsync();
+            await LetTheCountThroughAsync();
             await Page.GotoAsync("about:blank");
         }
     }
@@ -249,6 +255,7 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
 
         await Menu.ClickAsync();
         await TypeAsync("d22");
+        await LetTheCountThroughAsync();
         await Page.Keyboard.PressAsync("Enter");
 
         await ExpectAddressAsync("/TierLists/Double/22");

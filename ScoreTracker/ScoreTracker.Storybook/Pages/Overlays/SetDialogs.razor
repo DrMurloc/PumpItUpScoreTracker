@@ -1,0 +1,64 @@
+@inject Toasts Toasts
+
+<Button Opens="setups">Open saved sets</Button>
+<Dialog Id="setups" Title="Saved sets" Flush="true" @bind-Open="_isOpen">
+    <ChildContent>
+        @if (Sets.Any())
+        {
+            <ul class="piu-list" aria-label="Saved sets">
+                @foreach (var (name, note) in Sets)
+                {
+                    <ListRow @key="name" Title="@name" Note="@note"><Actions><IconButton Icon="IconName.Delete" Label="@($"Delete {name}")" ShowsName="false" OnClick="() => Delete(name)" /></Actions></ListRow>
+                }
+            </ul>
+        }
+        else
+        {
+            <EmptyState Small="true" Words="No saved sets yet." />
+        }
+    </ChildContent>
+    <Foot>
+        <Button Kind="Kind.Quiet" ClosesDialog="true">Close</Button>
+        <Button Kind="Kind.Primary" Icon="IconName.Add" Opens="name-set">Save this set</Button>
+    </Foot>
+</Dialog>
+<Dialog Id="name-set" Title="Name this set" Size="Size.Small" @bind-Open="_isNaming" OnBack="() => _isNaming = false">
+    <ChildContent><TextField Label="Name" @bind-Value="_name" MaxLength="50" OnEnter="Save" Note="5 charts, up to S23. A name you have already is saved over." data-focus /></ChildContent>
+    <Foot>
+        <Button Kind="Kind.Quiet" ClosesDialog="true">Cancel</Button>
+        <Button Kind="Kind.Primary" OnClick="Save">Save</Button>
+    </Foot>
+</Dialog>
+
+@code {
+    private readonly List<(string Name, string Note)> _all = [("Warm up", "4 charts, up to S18"), ("Doubles night", "7 charts, up to D23"), ("Tournament picks", "12 charts, up to S23"), ("Anything goes", "5 charts, any level")];
+    private readonly HashSet<string> _deleted = [];
+
+    private bool _isOpen;
+    private bool _isNaming;
+    private string _name = "Singles only";
+
+    private IEnumerable<(string Name, string Note)> Sets => _all.Where(set => !_deleted.Contains(set.Name));
+
+    private void Save()
+    {
+        if (_name.Trim() is not { Length: > 0 } name) return;
+        _all.RemoveAll(set => set.Name == name);
+        _all.Insert(0, (name, "5 charts, up to S23"));
+        _deleted.Remove(name);
+        (_isNaming, _isOpen) = (false, true);
+    }
+
+    private void Delete(string set)
+    {
+        _deleted.Add(set);
+        Toasts.Undo($"Deleted {set}", count => $"Deleted {count} sets", () => PutBack(set), $"{set} is back");
+    }
+
+    private Task PutBack(string set)
+    {
+        _deleted.Remove(set);
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+}

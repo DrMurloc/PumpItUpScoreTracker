@@ -1,0 +1,95 @@
+@namespace ScoreTracker.Components
+@attribute [Says("For ten seconds and more, and only the first time. A shorter wait is a `Loading`, and a second visit keeps what was there. It fills the room it’s given.")]
+@inject IStringLocalizer L
+
+<section @attributes="More" class="piu-patience" aria-labelledby="@_id">
+    <div class="wait">
+        <span class="pad" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <div class="text">
+            @if (_far is { } far)
+            {
+                <h2 class="title" id="@_id" role="status">@Title</h2>
+                @if (Note != null)
+                {
+                    <p class="far">@Figure.WithBold(Note, Figure.FirstIn(Note))</p>
+                }
+                <span class="piu-meter" role="progressbar" aria-label="@Title" aria-valuenow="@((int)Math.Floor(far * 100))" aria-valuemin="0" aria-valuemax="100" style="--h:6px"><i style="@FormattableString.Invariant($"--v:{far:0.#####}")"></i></span>
+            }
+            else
+            {
+                <p class="title" aria-hidden="true" data-lines="@string.Join('|', _lines)">@_lines[_first]</p>
+                <h2 class="far" id="@_id" role="status">@Title</h2>
+                @if (Note != null)
+                {
+                    <p class="note">@Note</p>
+                }
+            }
+            <div class="last">
+                @if (CanLeave)
+                {
+                    <p class="note leave">@L["You can leave this page. It goes on without you."]</p>
+                }
+                <p class="note gone">@IconArt.Draw(IconName.Offline)<span>@L["No connection. The server goes on, and this picks up where it is."]</span></p>
+            </div>
+        </div>
+        @if (Actions != null)
+        {
+            <div class="piu-actions">@Actions</div>
+        }
+    </div>
+    @if (ChildContent != null)
+    {
+        <div class="in">@ChildContent</div>
+    }
+</section>
+
+@code {
+    private readonly string _id = $"wait-{Guid.NewGuid():N}"[..13];
+
+    private string[] _lines = [];
+    private int _first;
+    private double? _far;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What is being worked out: “Reading your scores”. Read aloud when it changes, so change it per step and not per page.")]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    [Says("With `Progress`: how far it is, in words, “Page 4 of 12”. Without: why it takes this long.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("How far the whole job is, from 0 to 1. It never goes back. Without it, or while it’s 0 of 0, there’s no bar, and a second line takes turns every five seconds.")]
+    public double? Progress { get; set; }
+
+    [Parameter]
+    [Says("Adds “You can leave this page. It goes on without you.” Only when that’s true.")]
+    public bool CanLeave { get; set; }
+
+    [Parameter]
+    [Says("What has come in so far: the last three scores, newest first, or a line about what didn’t. Left out until there is something.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("One quiet button, for work that can be stopped: “Stop”.")]
+    public RenderFragment? Actions { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _lines =
+        [
+            L["Applying baby powder"], L["Applying Gorilla Tape to the sensors"], L["Counting perfects"], L["Cueing the next song"], L["Feeding it another credit"], L["Finding the beat"],
+            L["Reading the step chart"], L["Searching for Molex connectors"], L["Stretching first"], L["Waiting on the sensors"], L["Warming up the pad"], L["Wiping off the baby powder"]
+        ];
+        _first = Title.Sum(letter => letter) % _lines.Length;
+    }
+
+    protected override void OnParametersSet()
+    {
+        _far = Progress is { } far && double.IsFinite(far) ? Math.Clamp(Math.Max(far, _far ?? 0), 0, 1) : null;
+    }
+}

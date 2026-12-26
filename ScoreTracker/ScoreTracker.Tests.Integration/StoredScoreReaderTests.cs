@@ -238,7 +238,8 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "DECK-002")]
-    public async Task EverybodysRecordsAreReadOnEveryMixAndASeasonsAreNot()
+    [Trait("Verifies", "Y26OTHER-009")]
+    public async Task EverybodysRecordsAreReadOnEveryMixWithWhereTheyCameFromAndASeasonsAreNot()
     {
         var userId = await _seed.SeedUserAsync();
         var somebodyElse = await _seed.SeedUserAsync();
@@ -246,7 +247,7 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
         await Record(userId, chartId, 950_000, mix: MixEnum.Phoenix2);
         await Record(userId, chartId, 990_000, mix: MixEnum.Phoenix2, season: SeasonId.From(2026, 4));
         await Record(userId, chartId, null, isBroken: true, mix: MixEnum.Phoenix);
-        await Record(somebodyElse, chartId, 900_000);
+        await Record(somebodyElse, chartId, 900_000, source: ScoreJournalEntry.SongListSource);
         await new EFXXChartAttemptRepository(_fixture.DbContextFactory).SetBestAttempt(userId,
             await Charts().GetChart(MixEnum.Phoenix, chartId) with { Mix = MixEnum.XX },
             new XXChartAttempt(XXLetterGrade.S, false, 1_250_000, Played), Played);
@@ -259,7 +260,10 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
             new KeptRecord(userId, MixEnum.Phoenix, chartId, null, null, true, Played),
             new KeptRecord(userId, MixEnum.Phoenix2, chartId, 950_000, null, false, Played)
         }, records.OrderBy(r => r.Mix));
-        Assert.Equal(4, (await All(Reader().GetRecords(null, CancellationToken.None))).Count);
+        var everybodys = await All(Reader().GetRecords(null, CancellationToken.None));
+        Assert.Equal(4, everybodys.Count);
+        Assert.Equal(ScoreJournalEntry.SongListSource, everybodys.Single(r => r.UserId == somebodyElse).Source);
+        Assert.Equal(ScoreJournalEntry.SongListSource, Assert.Single(await All(Reader().GetRecords(somebodyElse, CancellationToken.None))).Source);
     }
 
     [Fact]
@@ -336,10 +340,10 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
     }
 
     private Task Record(Guid userId, Guid chartId, int? score, bool isBroken = false, MixEnum mix = MixEnum.Rise,
-        SeasonId season = default)
+        SeasonId season = default, string? source = null)
     {
         return Records().UpdateBestAttempt(mix, userId,
-            new RecordedPhoenixScore(chartId, score, null, isBroken, Played), season);
+            new RecordedPhoenixScore(chartId, score, null, isBroken, Played, Source: source), season);
     }
 
     private async Task<IReadOnlyDictionary<Guid, (int Firsts, int Played, int ThatCount)>> Firsts(MixEnum mix = MixEnum.Rise)

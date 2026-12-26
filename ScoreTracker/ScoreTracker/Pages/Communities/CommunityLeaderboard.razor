@@ -115,7 +115,13 @@
                                        AvatarSize="26"></UserLabel>
                         </span>
                     </MudLink>
-                    @if (entry.IsPublic && _currentMix == MixEnum.Phoenix)
+                    @if (entry.IsPublic && Features.IsOn(FeatureToggle.Recap2026))
+                    {
+                        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.AutoAwesome"
+                                       aria-label="@L["2026 Recap"]" title="@L["2026 Recap"]"
+                                       Href=@($"/Player/{entry.UserId}/Recap/2026")></MudIconButton>
+                    }
+                    else if (entry.IsPublic && _currentMix == MixEnum.Phoenix)
                     {
                         <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.LocalFireDepartment"
                                        aria-label="@L["Phoenix Recap"]" title="@L["Phoenix Recap"]"

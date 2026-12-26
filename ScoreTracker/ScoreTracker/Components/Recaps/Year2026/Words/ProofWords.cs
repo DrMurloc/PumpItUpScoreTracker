@@ -232,6 +232,10 @@ public static class ProofWords
             PlainProof.PerfectGames p => (new Sentence(L["Perfect Games"]), One(L["{0} of them."], Few(p.Charts))),
             PlainProof.TopScoresOnRise p => (new Sentence(L["Top score here"]),
                 One(L["{0} Rise charts."], Few(p.Charts))),
+            PlainProof.TopScoreOnRise p => (new Sentence(L["Top score here"]),
+                On(recap, p.Mix, p.ChartId, chart => One(L["{0}, {1}."], chart, p.Score))),
+            PlainProof.OwesYouOne p => (new Sentence(L["Owes You One"]),
+                On(recap, p.Mix, p.ChartId, chart => One(L["{0}. {1} notes, one Miss."], chart, p.Notes))),
             PlainProof.ChartsPassed p => (new Sentence(L["Recap: On the board"]),
                 One(p.Charts == 1 ? L["{0} chart passed."] : L["{0} charts passed."], Few(p.Charts))),
             PlainProof.ChartsPassedOnPhoenix p => (new Sentence(L["On record"]),
@@ -239,6 +243,8 @@ public static class ProofWords
                         ? L["{0} chart passed on Phoenix."]
                         : L["{0} charts passed on Phoenix."],
                     Few(p.Charts))),
+            PlainProof.ChartsPassedOnRise p => (new Sentence(L["On record"]),
+                One(p.Charts == 1 ? L["{0} chart passed on Rise."] : L["{0} charts passed on Rise."], Few(p.Charts))),
             _ => throw new ArgumentOutOfRangeException(nameof(proof), proof, null)
         };
     }

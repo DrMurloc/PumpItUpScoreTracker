@@ -39,8 +39,8 @@ Think in four classes, not in devices.
 | Class | Width | What's in it |
 |---|---|---|
 | Desktop | 900 and up | Laptops, and tablets on their side |
-| Tablet | 700 to 900 | Tablets held upright |
-| Fold | 500 to 700 | An unfolded fold, taller than it is wide |
+| Tablet | 700 to 900 | An unfolded phone like the Galaxy Z Fold7, and tablets held upright |
+| Fold | 500 to 700 | Older, narrower folds held open |
 | Phone | Under 500 | Phones, and a fold's outside screen |
 
 Below 960 the bottom menu takes over, and below 1280 the top menu folds. Use these numbers. A page doesn't invent its own.

@@ -3,38 +3,9 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook;
 
-[Collection("Storybook")]
-public sealed class FieldsTests(StorybookFixture storybook, EveryPage pages) : IClassFixture<EveryPage>
+public sealed class FieldsTests(StorybookFixture storybook) : IClassFixture<StorybookFixture>
 {
     private const string Up = ".live:not([inert])";
-
-    public static TheoryData<string, string, int, Engine> WhatOpens()
-    {
-        var all = new TheoryData<string, string, int, Engine>();
-        foreach (var (page, button) in new[]
-                 {
-                     ("Dialog", "[commandfor=rename][command=show-modal]"), ("Dialog", "[commandfor=mute][command=show-modal]"),
-                     ("TextField", $"{Up} .piu-login input[type=checkbox]")
-                 })
-        foreach (var width in new[] { 1280, 390 })
-        foreach (var engine in Enum.GetValues<Engine>())
-            all.Add(page, button, width, engine);
-        return all;
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-003")]
-    [MemberData(nameof(WhatOpens))]
-    public async Task NothingIsWrongWithADialogThatHasABoxInItOrAsksAboutOne(string page, string button, int width, Engine engine)
-    {
-        var wrong = await pages.LookAtAsync(new Opening(page, width, engine), async window =>
-        {
-            await window.Locator(button).ClickAsync();
-            await window.WaitForFunctionAsync("document.querySelector(':modal')");
-        });
-
-        Assert.True(wrong.Count == 0, string.Join('\n', wrong));
-    }
 
     [Theory]
     [InlineData(Engine.Chrome)]

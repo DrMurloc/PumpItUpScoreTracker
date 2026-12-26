@@ -1,0 +1,35 @@
+<Panel Title="API keys" Note="Combo Counter" Flush="true">
+    @if (_keys.Length > 0)
+    {
+        <ul class="piu-list">
+            @foreach (var (name, note) in _keys)
+            {
+                <ListRow @key="name" Title="@name" Note="@note">
+                    <Lead><Icon Name="IconName.Key" /></Lead>
+                    <Actions>
+                        <ConfirmButton Kind="Kind.Quiet" Size="Size.Small"
+                                       Question="@($"Revoke “{name}”?")" Note="Whatever still uses it stops working at once."
+                                       Yes="Revoke key" Error="@($"Couldn’t revoke “{name}”.")" OnConfirm="() => Revoke(name)">Revoke</ConfirmButton>
+                    </Actions>
+                </ListRow>
+            }
+        </ul>
+    }
+    else
+    {
+        <EmptyState Small="true" Words="No keys." />
+    }
+</Panel>
+
+@code {
+    private readonly HashSet<string> _tried = [];
+
+    private (string Name, string Note)[] _keys = [("Production", "Last used 21 Oct, 7:42 pm"), ("My laptop", "Expires 19 Apr 2027")];
+
+    private async Task Revoke(string name)
+    {
+        await Task.Delay(900);
+        if (_tried.Add(name)) throw new TimeoutException();
+        _keys = [.. _keys.Where(each => each.Name != name)];
+    }
+}

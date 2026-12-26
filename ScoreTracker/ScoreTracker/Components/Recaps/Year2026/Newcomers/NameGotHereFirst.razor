@@ -1,0 +1,104 @@
+<RecapSlide Name="known">
+    <div class="@($"all{(_areFew ? " few" : null)}{(Slide.BestPlace == null ? " bare" : null)}")">
+        <h2 id="t-known" data-fit="2"><Say Text="@L["*Your name* got here first."]" /></h2>
+        <p class="had"><Say Text="@_had.Text" With="_had.With" /></p>
+        <ol class="wk" style="--x:@Slide.Weeks.Max(week => SlipsOf(week.Boards));--each:@Invariant($"{_each:0.0}")rem">
+            @for (var i = 0; i < Slide.Weeks.Count; i++)
+            {
+                var (day, boards) = Slide.Weeks[i];
+                var slips = SlipsOf(boards);
+                <li class="@WhereThereIsRoomFor(i)" style="--n:@slips;--k:@i;--new:@((int)Math.Floor(100d * (i + 1) / Slide.Weeks.Count + .5))%">
+                    <div class="up">
+                        <div>
+                            <b>@Recap.Words.Count(boards)</b>
+                            @for (var slip = 0; slip < (_areFew ? boards : 1); slip++)
+                            {
+                                <i class="@(_rows.Count > 1 ? "two" : null)" aria-hidden="true">
+                                    @foreach (var row in _rows)
+                                    {
+                                        <span data-fit="1">@row</span>
+                                    }
+                                </i>
+                            }
+                            @if (!_areFew)
+                            {
+                                <svg viewBox="0 0 100 @(slips * 10)" preserveAspectRatio="none" aria-hidden="true"><path d="@WeeksOfBoards.PileOf(slips, i, false)" /><path class="e" d="@WeeksOfBoards.PileOf(slips, i, true)" /></svg>
+                            }
+                        </div>
+                    </div>
+                    <small><Say Text="{0}" With="[SaidValue.ShortDay(day)]" /></small>
+                </li>
+            }
+        </ol>
+        <Figure As="Poses.Waving" Of="Recap.Player" Class="me" />
+        <div class="low band">
+            @if (Slide.BestPlace is { } best)
+            {
+                <p class="@(_bestOn == null ? "no" : null)" data-fit="box">
+                    @if (_bestOn == null)
+                    {
+                        <span><Say Text="@L["Best since: {0} in the world."]" With="[SaidValue.Place(best)]" /></span>
+                    }
+                    else
+                    {
+                        <SongPicture Of="_bestOn" WithItsBall="true" />
+                        <span><Say Text="@L["Best since: {0} in the world, {1}."]" With="[SaidValue.Place(best), _bestOn]" /></span>
+                    }
+                </p>
+            }
+        </div>
+    </div>
+</RecapSlide>
+
+@code {
+    private const int AFewBoards = 5;
+    private const double SlipsInAPile = 48;
+    private const int NameOfTwoRows = 6;
+
+    private bool _areFew;
+    private Chart? _bestOn;
+    private double _each;
+    private Sentence _had = null!;
+    private int _most;
+    private IReadOnlyList<string> _rows = Array.Empty<string>();
+    private IReadOnlyList<(string Screen, IReadOnlySet<int> Weeks)> _thatFit = Array.Empty<(string, IReadOnlySet<int>)>();
+
+    [Parameter] [EditorRequired] public NameGotHereFirstSlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _most = Slide.Weeks.Max(week => week.Boards);
+        _areFew = _most < AFewBoards;
+        _bestOn = Slide.ChartOfTheBestPlace is { } chart ? Recap.ChartOn(MixEnum.Phoenix2, chart) : null;
+        _had = Slide.Weeks[^1].Boards == 1
+            ? new Sentence(L["By the time you showed up, one of the world's boards already had it."])
+            : new Sentence(L["By the time you showed up, {0} of the world's boards already had it."], Slide.Weeks[^1].Boards);
+
+        var name = Recap.Player.Name;
+        _rows = !_areFew && TitleFace.WidthOfAName(name) > NameOfTwoRows && TitleFace.InTwoRows(name) is { } rows
+            ? [rows.First, rows.Second]
+            : [name];
+        _each = _rows.Max(TitleFace.WidthOfAName) * Narrowed(name) * 1.6 + 1.2;
+        _thatFit =
+        [
+            ("no-p", WeeksOfBoards.ThatFit(Slide.Weeks.Count, _areFew ? 24 : 27, _each, .5)),
+            ("no-f", WeeksOfBoards.ThatFit(Slide.Weeks.Count, _areFew ? 50 : 54, _each * 1.15, 2)),
+            ("no-w", WeeksOfBoards.ThatFit(Slide.Weeks.Count, 64, _each * 1.15, 3))
+        ];
+    }
+
+    private static double Narrowed(string name)
+    {
+        return name.Any(letter => letter >= '\u3040') ? 1.25 : name.Any(letter => letter > '\u024f') ? 1.12 : .68;
+    }
+
+    private int SlipsOf(int boards)
+    {
+        return _areFew ? boards : Math.Max(1, (int)Math.Floor(boards / Math.Max(1, _most / SlipsInAPile) + .5));
+    }
+
+    private string WhereThereIsRoomFor(int week)
+    {
+        return string.Join(' ', _thatFit.Where(screen => !screen.Weeks.Contains(week)).Select(screen => screen.Screen).Prepend("sk"));
+    }
+}

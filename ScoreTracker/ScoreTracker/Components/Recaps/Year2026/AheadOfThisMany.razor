@@ -1,0 +1,38 @@
+<RecapSlide Name="ahead">
+    <h2 id="t-ahead">
+        <span class="be" data-fit="1"><Say Pieces="_title.PiecesBefore" /></span><span class="big"><NumberArt Text="@_title.Number" Counter="@_title.Counter" /><span class="af" data-fit="1"><Say Pieces="_title.PiecesAfter" /></span></span>
+    </h2>
+    @foreach (var crowd in _crowds)
+    {
+        <div class="crowd @crowd.Screen" aria-hidden="true">
+            @foreach (var row in crowd.Rows)
+            {
+                var first = Invariant($"{50d / row.People:0.##}%");
+                <svg class="row" style="--k:@row.People;--q:@Invariant($"{row.HalfAPerson:0.##}");--b:@Invariant($"{row.AboveTheFloor:0.##}");--near:@row.NearInPercent%;--at:@Invariant($"{row.PassedAt:0.##}")">
+                    <line x1="@first" x2="100%" y1="83.9%" y2="83.9%" /><line class="gap" x1="@first" x2="100%" y1="32.3%" y2="32.3%" /><line class="hd" x1="@first" x2="100%" y1="32.3%" y2="32.3%" />
+                </svg>
+            }
+        </div>
+    }
+    <div class="you" style="@string.Join(';', _crowds.Select(crowd => Invariant($"--{crowd.Screen}:{crowd.High:0}")))"><Figure As="Poses.RunningAhead" /><Figure As="Poses.RunningAhead" Of="Recap.Player" Class="me" /></div>
+    @if (_chart != null)
+    {
+        <div class="on"><SongPicture Of="_chart" WithItsBall="true" /><div class="tx" data-fit="box"><p><Say Text="@L["{0}: {1}."]" With="[_chart, Slide.Score.Score]" /></p></div></div>
+    }
+</RecapSlide>
+
+@code {
+    private Chart? _chart;
+    private IReadOnlyList<CrowdBehindYou> _crowds = Array.Empty<CrowdBehindYou>();
+    private AroundANumber _title = null!;
+
+    [Parameter] [EditorRequired] public AheadSlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _chart = Recap.ChartOn(Slide.Score.Mix, Slide.Score.ChartId);
+        _crowds = CrowdBehindYou.Of(Slide.People);
+        _title = AroundANumber.In(Recap.Words.Say(Slide.IsAlready ? L["Already ahead of {0} people."] : L["Ahead of {0} people."],
+            SaidValue.Drawn(Slide.People)));
+    }
+}

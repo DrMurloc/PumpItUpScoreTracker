@@ -115,15 +115,19 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "DECK-006")]
+    [Trait("Verifies", "Y26OTHER-013")]
     public async Task WhatEveryDeckSharesIsOneRowThatAnOlderRunLeavesAlone()
     {
         await _recaps.SaveShared("2026", Monday, new RecapShared(1_146), CancellationToken.None);
         await _recaps.SaveShared("2026", Tuesday, new RecapShared(1_147)
         {
             BadgeHolders = new Dictionary<Badge2026, int> { [Badge2026.PumpMashter] = 49 },
-            AchievementHolders = new Dictionary<Achievement2026, int> { [Achievement2026.TacoCat] = 152 }
+            AchievementHolders = new Dictionary<Achievement2026, int> { [Achievement2026.TacoCat] = 152 },
+            UsualImport = new UsualImport(89, 72, 15)
         }, CancellationToken.None);
         await _recaps.SaveShared("2026", Monday, new RecapShared(3), CancellationToken.None);
+        Assert.Equal(new UsualImport(89, 72, 15), (await _recaps.GetShared("2026", CancellationToken.None))!.UsualImport);
+        Assert.Null(await _recaps.GetShared("winter-2027", CancellationToken.None));
 
         await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
         var row = Assert.Single(await database.Set<RecapEditionEntity>().ToArrayAsync());
@@ -161,7 +165,18 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
             CoOps = new CoOpSlide(new Dictionary<int, int> { [2] = 10, [5] = 1 }) { Rung = 1, Rating = 1_273.4 },
             Flag = new FlagSlide("Chile", new[] { new Somebody(PlayerThree, PlayerType2026.Grinder) }, 1) { WorldBoards = 12 },
             Community = new CommunitySlide(Crew, new[] { new Somebody(PlayerThree, null) }, 2) { PlayersOnRise = 1 },
-            Card = new CardSlide(new Proof[] { new PlainProof.PlaceInTheWorld(1, Chart), new AchievementProof.HandHolders() })
+            Card = new CardSlide(new Proof[]
+            {
+                new PlainProof.PlaceInTheWorld(1, Chart), new AchievementProof.HandHolders(), new PlainProof.OwesYouOne(Chart, 848) { Mix = MixEnum.RiseArcade }
+            }),
+            Hello = new HelloSlide(813, true),
+            NameGotHereFirst = new NameGotHereFirstSlide(new[] { new WeekOnTheBoards(new DateOnly(2026, 9, 14), 39) }) { BestPlace = 7, ChartOfTheBestPlace = Chart },
+            Brought = new BroughtSlide(MixEnum.Phoenix2, 1)
+            {
+                Plays = 1, Since = new DateOnly(2026, 9, 21), IsUndefeated = true, ChartsByName = new[] { new ScoreOnAMix(MixEnum.Phoenix2, Chart, 931_000) }
+            },
+            Ahead = new AheadSlide(24, new ScoreOnAMix(MixEnum.Phoenix2, Chart, 931_000), true),
+            HardestPass = new ScoreOnAMix(MixEnum.Rise, Chart, 984_849), Next = WhatComesNext.KeepTheWatcherOpen
         };
         await _recaps.Save("2026", Monday, new[] { new Recap(PlayerOne, new RecapSummary(false), saved) },
             CancellationToken.None);
@@ -189,6 +204,11 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
         Assert.Equal(saved.Flag.Others, read.Deck.Flag.Others);
         Assert.Equal((Crew, 2, 1), (read.Deck.Community!.CommunityId, read.Deck.Community.Players, read.Deck.Community.PlayersOnRise));
         Assert.Equal(saved.Card.Proofs, read.Deck.Card!.Proofs);
+        Assert.Equal((saved.Hello, saved.Ahead, saved.HardestPass, saved.Next), (read.Deck.Hello, read.Deck.Ahead, read.Deck.HardestPass, read.Deck.Next));
+        Assert.Equal((7, Chart), (read.Deck.NameGotHereFirst!.BestPlace, read.Deck.NameGotHereFirst.ChartOfTheBestPlace));
+        Assert.Equal(saved.NameGotHereFirst.Weeks, read.Deck.NameGotHereFirst.Weeks);
+        Assert.Equal((saved.Brought.Plays, saved.Brought.Since, true), (read.Deck.Brought!.Plays, read.Deck.Brought.Since, read.Deck.Brought.IsUndefeated));
+        Assert.Equal(saved.Brought.ChartsByName, read.Deck.Brought.ChartsByName);
         Assert.Null(await _recaps.Get("2026", PlayerTwo, CancellationToken.None));
     }
 
@@ -281,6 +301,7 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
             [nameof(IRecapRepository.Save)] = () => recaps.Save("2026", Monday, new[] { new Recap(PlayerOne, new RecapSummary(false), new RecapDeck(Array.Empty<PlainFacts>())) }, CancellationToken.None),
             [nameof(IRecapRepository.SaveShared)] = () => recaps.SaveShared("2026", Monday, new RecapShared(1), CancellationToken.None),
             [nameof(IRecapRepository.Get)] = () => recaps.Get("2026", PlayerOne, CancellationToken.None),
+            [nameof(IRecapRepository.GetShared)] = () => recaps.GetShared("2026", CancellationToken.None),
             [nameof(IRecapRepository.GetSummaries)] = () => recaps.GetSummaries("2026", null, CancellationToken.None),
             [nameof(IRecapRepository.DeleteAllBut)] = () => recaps.DeleteAllBut("2026", Monday, new HashSet<Guid>(), CancellationToken.None),
             [nameof(IRecapRepository.Delete)] = () => recaps.Delete("2026", PlayerOne, CancellationToken.None)
