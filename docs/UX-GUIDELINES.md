@@ -43,7 +43,7 @@ Think in four classes, not in devices.
 | Fold | 500 to 700 | Older, narrower folds held open |
 | Phone | Under 500 | Phones, and a fold's outside screen |
 
-Below 960 the bottom menu takes over, and below 1280 the top menu folds. Use these numbers. A page doesn't invent its own.
+Below 960 the bottom menu takes over. Use these numbers. A page doesn't invent its own.
 
 - **A scrollbar takes up to 15 pixels,** so a limit set at a device's exact width flips from one computer to the next.
   Leave a margin.
