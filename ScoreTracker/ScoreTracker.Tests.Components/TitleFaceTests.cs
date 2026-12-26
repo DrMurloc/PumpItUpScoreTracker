@@ -10,6 +10,7 @@ public sealed class TitleFaceTests
     [InlineData("Goodbye,", 295.1)]
     [InlineData("AVATAR", 236.0)]
     [InlineData("LYRA", 150.1)]
+    [InlineData("Open\u00a0mine", 332.9)]
     [InlineData("踏んで", 258.0)]
     [InlineData("밟으세요", 320.0)]
     [InlineData("Быстрые", 302.0)]
