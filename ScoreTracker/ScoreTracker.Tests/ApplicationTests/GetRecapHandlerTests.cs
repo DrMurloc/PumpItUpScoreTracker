@@ -132,7 +132,7 @@ public sealed class GetRecapHandlerTests
 
         Assert.NotNull(recap);
         Assert.Same(Deck, recap.Deck);
-        Assert.False(recap.IsYours);
+        Assert.Equal((false, false), (recap.IsYours, recap.IsPrivate));
         Assert.Equal(new RecapPerson(PlayerOne, "PLAYERONE", new Uri("https://example.com/one.png")),
             recap.People[recap.PlayerId]);
     }
@@ -148,6 +148,7 @@ public sealed class GetRecapHandlerTests
         var recap = await Open();
 
         Assert.NotNull(recap);
+        Assert.True(recap.IsPrivate);
         Assert.True(recap.IsYours);
     }
 

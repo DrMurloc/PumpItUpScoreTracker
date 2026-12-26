@@ -10,11 +10,11 @@ claims:
 `/Player/{id}` is the one page for looking at a player: their PUMBILITY, competitive levels and ratings, their
 standing on the official boards when their account is linked to a board tag, their places on the PIU Scores
 Leaderboards, how they play in numbers, how much of each Singles and Doubles folder they have passed, and links to
-their sessions and Phoenix Recap. A signed-in player looking at someone else also gets the You vs comparison against
+their sessions and their recap. A signed-in player looking at someone else also gets the You vs comparison against
 them. The page shows the mix in view, and hides the numbers a mix does not have rather than printing zeros. Only
 viewers allowed to see the player see the page; who that is (see VISIBLE-002), the ratings themselves, the official
-standing (see OPLAYER-007), the comparison (see H2H-001) and the Sessions and Phoenix Recap pages have their own
-specs.
+standing (see OPLAYER-007), the comparison (see H2H-001), the Sessions page and the recap (see DECK-013) have their
+own specs.
 
 ## Requirements
 
@@ -32,7 +32,7 @@ player's name.
 | 4 | `In Numbers` | for a public player with a play on the mix (see NUMBERS-001), and on your own page on every mix that has numbers (see PLAYER-016) |
 | 5 | `Folder Completion` | always (see PLAYER-009) |
 | 6 | the You vs comparison | to a signed-in player looking at someone else (see PLAYER-012) |
-| 7 | the `Sessions` and `Phoenix Recap` links | for a public player, or your own page (see PLAYER-014) |
+| 7 | the `Sessions` and `2026 Recap` links | for a public player, or your own page (see PLAYER-014) |
 
 #### Scenario: a page loads
 - **GIVEN** PlayerOne is public, and a visitor's mix in view is Phoenix 2
@@ -254,21 +254,21 @@ able to step to another folder from there (see H2H-011).
 - **WHEN** PlayerSixteen opens PlayerSeventeen's player page with Phoenix 2 in view
 - **THEN** the comparison opens on the Singles 21 folder
 
-### Requirement: PLAYER-014 Sessions and Phoenix Recap are linked for a public player or your own page
-The page MUST link to the player's `Sessions` page when the player is public or the page is the viewer's own, and to
-their `Phoenix Recap` too when, in addition, the mix in view is Phoenix, whether or not they hold a recap; a private
-player seen through a rival or a shared community MUST get neither link, the two pages opening only for a public
-player or their owner (see SESSION-001, RECAP-004).
+### Requirement: PLAYER-014 Sessions and 2026 Recap are linked for a public player or your own page
+The page MUST link to the player's `Sessions` page and to their `2026 Recap`, on every mix and whether or not they
+have a recap, when the player is public or the page is the viewer's own; a private player seen through a rival or a
+shared community MUST get neither link, the two pages opening only for a public player or their owner (see
+SESSION-001, DECK-013).
 
 #### Scenario: a private rival
 - **GIVEN** PlayerEighteen's profile is private, and PlayerNineteen holds them as a rival
 - **WHEN** PlayerNineteen opens PlayerEighteen's player page
-- **THEN** there is no `Sessions` link and no `Phoenix Recap` link
+- **THEN** there is no `Sessions` link and no `2026 Recap` link
 
-#### Scenario: a public player on Phoenix 2
-- **GIVEN** PlayerTwenty is public, and a visitor's mix in view is Phoenix 2
+#### Scenario: a public player on Rise
+- **GIVEN** PlayerTwenty is public, and a visitor's mix in view is Rise
 - **WHEN** the visitor opens PlayerTwenty's player page
-- **THEN** there is a `Sessions` link and no `Phoenix Recap` link
+- **THEN** there is a `Sessions` link and a `2026 Recap` link
 
 ### Requirement: PLAYER-015 PIU Scores Boards says where the player stands on each board
 The card MUST show, for each board the overview lists for the mix in view (see BOARDS-020) that the player is on, a

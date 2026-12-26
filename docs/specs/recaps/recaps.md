@@ -12,9 +12,10 @@ A recap tells a player how a stretch of time went for them: the plays, charts, p
 from everything PIU Scores holds and kept as a deck of slides at an address of its own. The 2026 recap is one, and a
 later one needs only its own time, rules and words. This spec holds what every recap shares: the time it covers, what
 counts as a play in it, who has one, when it's worked out and when it's final, who may open it, whose names it shows,
-and how the deck behaves. What the 2026 recap says, and to whom, is in specs of its own (see Y26-001, Y26TYPE-001,
-Y26BADGE-001, Y26FEAT-001, Y26FLAG-001, Y26OTHER-001). Which plays are kept at all is the score history's spec (see
-HISTORY-001), and the official PIU site's behavior is not described here.
+how the deck behaves, the ways that lead to it, and the picture a shared link shows. What the 2026 recap says, and to
+whom, is in specs of its own (see Y26-001, Y26TYPE-001, Y26BADGE-001, Y26FEAT-001, Y26FLAG-001, Y26OTHER-001). Which
+plays are kept at all is the score history's spec (see HISTORY-001), and the official PIU site's behavior is not
+described here.
 
 ## Requirements
 
@@ -350,3 +351,70 @@ less than an hour ago. Working the same scores out twice MUST give the same reca
 - **GIVEN** a visitor who isn't signed in opens `/Recap/2026`
 - **WHEN** they sign in as PlayerThirtyOne
 - **THEN** PlayerThirtyOne's 2026 recap opens
+
+### Requirement: DECK-023 Where a recap is linked from
+The newest recap MUST be linked from the places in the table, on every mix, and from the dialog of DECK-024, whether
+or not the player it belongs to has one; whoever opens it for a player without one reads what Y26OTHER-013 to
+Y26OTHER-015 and Y26OTHER-018 say.
+
+| Where | The link | Offered |
+|---|---|---|
+| the menu | "My Recap" | to every signed-in player (see NAV-022) |
+| a player's page | "2026 Recap →", beside Sessions | for a public player, or your own page (see PLAYER-014) |
+| a community's leaderboard (see CBOARD-005) | a sparkle button titled "2026 Recap" on a member's row | when the member is public |
+
+#### Scenario: a community's leaderboard on Rise
+- **GIVEN** PlayerThirtyTwo is a public member of Example Crew and PlayerThirtyThree a private one
+- **WHEN** a visitor whose mix in view is Rise opens Example Crew's leaderboard
+- **THEN** PlayerThirtyTwo's row carries the "2026 Recap" button and PlayerThirtyThree's does not
+
+### Requirement: DECK-024 A player is told once that their recap is there
+A signed-in player who has the newest recap MUST be shown, once, on the first page with the app bar they open after it
+exists, a dialog reading "Your 2026 is ready" and "A year of Pump, on every mix, in one recap. Go see yours, and
+screenshot the good parts.", with Open, which goes to their recap, and Close. It MUST be remembered for the account
+(see ACCOUNT-014) the moment it is shown, for that recap alone: having seen an older recap's dialog MUST NOT keep this
+one away. A player without a recap MUST NOT be shown it, and nothing is remembered for them.
+
+#### Scenario: somebody who saw the last one's
+- **GIVEN** PlayerThirtyFour was shown an older recap's dialog, has a 2026 recap and hasn't been shown its dialog
+- **WHEN** they open `/Charts`
+- **THEN** the dialog reads "Your 2026 is ready"
+- **AND** it isn't shown on the page they open after that
+
+### Requirement: DECK-025 The card can be shared
+The card MUST carry a "Share" button. On a device with a share sheet of its own it MUST open that sheet with the
+picture of the card (see DECK-026), the title "{name}'s 2026" and the recap's address; a picture that is seconds late
+is left out. Anywhere else, and when the sheet can't be opened, it MUST copy the address and say "Link copied". A
+private player's MUST hand over the picture and the title without the address, which leads nobody else to it, and on a
+device without a share sheet their card MUST carry no such button.
+
+#### Scenario: on a computer
+- **GIVEN** public PlayerThirtyFive reads their recap on a computer with no share sheet
+- **WHEN** they press "Share"
+- **THEN** the recap's address is on their clipboard
+- **AND** the button says "Link copied"
+
+#### Scenario: a private player
+- **GIVEN** PlayerThirtyFive has made their profile private since, and reads their recap on a phone
+- **WHEN** they press "Share"
+- **THEN** the phone's share sheet opens with the picture of the card, and without an address
+
+### Requirement: DECK-026 A shared link shows the card as a stranger would see it
+A public player's recap MUST carry preview tags in its first response, with a picture of their card as the preview
+image: 1200 by 630 pixels, drawn on the server from the recap as it stands, in the page's language, holding only what
+a visitor who isn't signed in may see (see DECK-014, DECK-015). It MUST show the player's name and picture, what the
+card leads with and up to two lines that back it up, with every letter drawn, Korean, Japanese and Cyrillic included;
+only a sign that isn't a letter of any of these, such as an emoji, is left out. A private player's link MUST carry
+nothing of theirs (see DECK-013), and one of a player with no recap no preview tags. The address of a private player's
+picture MUST answer as not found to everybody but the player themself, signed in, also when it worked before, and
+where there is no recap to everybody. How often one visitor may ask for a picture has a limit.
+
+#### Scenario: a link in a chat
+- **GIVEN** public PlayerThirtySix's card leads with Cool Head
+- **WHEN** their recap's address is pasted into a chat that shows previews
+- **THEN** the preview is the picture of their card, with their name and Cool Head
+
+#### Scenario: gone private since
+- **GIVEN** PlayerThirtySix makes their profile private after somebody saved the picture's address
+- **WHEN** that address is opened
+- **THEN** it is not found

@@ -21,6 +21,7 @@ public sealed class OwnPageRedirectController(ICurrentUserAccessor currentUser, 
     }
 
     [HttpGet("/Recap/{edition}")]
+    [HttpGet($"/Player/{Me}/Recap/{{edition}}")]
     public IActionResult OpenRecap(string edition)
     {
         if (RecapEditions.All.FirstOrDefault(e => e.Key == edition) is not { } asked || !features.IsOn(asked.Toggle)) return NotFound();

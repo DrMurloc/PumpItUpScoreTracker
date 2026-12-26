@@ -271,6 +271,7 @@ public sealed class PlayerPageTests : ComponentTestBase
     [Trait("Verifies", "PLAYER-014")]
     public void TheTagsNameTheBasisYouSeeAPrivatePlayerOn()
     {
+        Toggles.Set(FeatureToggle.Recap2026, FeatureState.Live);
         GivenViewer(Guid.NewGuid());
         Mediator.Setup(m => m.Send(It.IsAny<GetPlayerProfileQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Profile(new PlayerVisibility(true, false, false, true, new[] { Name.From("Seoul Pump") })));
@@ -280,6 +281,25 @@ public sealed class PlayerPageTests : ComponentTestBase
         Assert.Contains("Seoul Pump", cut.Markup);
         Assert.Contains("rvl-tag-rival", cut.Markup);
         Assert.DoesNotContain($"/Player/{TargetId}/Sessions", cut.Markup);
+        Assert.DoesNotContain($"/Player/{TargetId}/Recap", cut.Markup);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix, FeatureState.Dark, "PhoenixRecap", "Phoenix Recap →")]
+    [InlineData(MixEnum.Phoenix2, FeatureState.Dark, null, null)]
+    [InlineData(MixEnum.Phoenix, FeatureState.Live, "Recap/2026", "2026 Recap →")]
+    [InlineData(MixEnum.Rise, FeatureState.Live, "Recap/2026", "2026 Recap →")]
+    [Trait("Verifies", "DECK-023")]
+    [Trait("Verifies", "PLAYER-014")]
+    public void ThePageLeadsToTheOldRecapUntilTheNewOneIsOn(MixEnum mix, FeatureState state, string? page, string? says)
+    {
+        Toggles.Set(FeatureToggle.Recap2026, state);
+        GivenViewer(Guid.NewGuid());
+        _settings.Setup(u => u.GetSelectedMix()).ReturnsAsync(mix);
+
+        var recap = Render().FindAll(".ph-links a").SingleOrDefault(link => !link.GetAttribute("href")!.EndsWith("/Sessions"));
+
+        Assert.Equal((page == null ? null : $"/Player/{TargetId}/{page}", says), (recap?.GetAttribute("href"), recap?.TextContent.Trim()));
     }
 
     [Fact]

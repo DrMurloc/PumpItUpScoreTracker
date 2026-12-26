@@ -8,6 +8,8 @@ public sealed record SeenRecap(Guid PlayerId, bool IsYours, IReadOnlyDictionary<
 {
     public InPlaceOfARecap? InItsPlace { get; init; }
 
+    public bool IsPrivate { get; init; }
+
     public bool IsSeenBySomebodySignedIn { get; init; }
 
     public DateOnly WorkedOutOn { get; init; }
@@ -19,6 +21,16 @@ public sealed record SeenRecap(Guid PlayerId, bool IsYours, IReadOnlyDictionary<
     public IReadOnlyDictionary<Guid, RecapSummary> Summaries { get; init; } = new Dictionary<Guid, RecapSummary>();
 
     public IReadOnlyDictionary<Guid, string> Communities { get; init; } = new Dictionary<Guid, string>();
+
+    public SeenRecap ForAStranger()
+    {
+        return this with
+        {
+            IsYours = false, IsSeenBySomebodySignedIn = false,
+            People = new Dictionary<Guid, RecapPerson> { [PlayerId] = People[PlayerId] },
+            Communities = new Dictionary<Guid, string>()
+        };
+    }
 
     public IReadOnlyList<MixEnum> MixesOfItsCharts()
     {

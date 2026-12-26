@@ -8,11 +8,11 @@ claims:
 ## Purpose
 
 Search engines, link previews (a link pasted into Discord, for one) and other readers that run no scripts see only
-what a page's first response carries. This spec says what that head holds on every page but a recap (see DECK-016) -
-its title, description, preview tags, canonical address and structured data - which text is kept out of search
-snippets, which pages `sitemap.xml` lists, and what `robots.txt` asks crawlers to leave alone. The examples below
-write the site's public address as `https://example.com`. What a page shows its reader is in that page's own spec;
-what search engines and preview services do with the head is theirs and is not described here.
+what a page's first response carries. This spec says what that head holds on every page but a recap (see DECK-016,
+DECK-026) - its title, description, preview tags, canonical address and structured data - which text is kept out of
+search snippets, which pages `sitemap.xml` lists, and what `robots.txt` asks crawlers to leave alone. The examples
+below write the site's public address as `https://example.com`. What a page shows its reader is in that page's own
+spec; what search engines and preview services do with the head is theirs and is not described here.
 
 ## Requirements
 

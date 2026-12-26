@@ -424,6 +424,9 @@
   <data name="20 misses or fewer" xml:space="preserve">
     <value>20 misses o menos</value>
   </data>
+  <data name="2026 Recap" xml:space="preserve">
+    <value>Resumen 2026</value>
+  </data>
   <data name="25% -> 50%" xml:space="preserve">
     <value>25% -> 50%</value>
   </data>
@@ -732,6 +735,9 @@
   </data>
   <data name="A Wild {0} Appeared" xml:space="preserve">
     <value>¡{0} salvaje apareció!</value>
+  </data>
+  <data name="A year of Pump, on every mix, in one recap. Go see yours, and screenshot the good parts." xml:space="preserve">
+    <value>Un año de Pump, en todas las versiones, en un solo resumen. Ve a ver el tuyo y toma capturas de lo mejor.</value>
   </data>
   <data name="AA is exactly ×1.00. Steps of 0.05 up to S, then 0.06 a rung to SSS+; 0.10 a rung below AA." xml:space="preserve">
     <value>AA es exactamente ×1.00. Pasos de 0.05 hasta S, luego 0.06 por peldaño hasta SSS+; 0.10 por peldaño debajo de AA.</value>
@@ -10639,6 +10645,9 @@
   <data name="Search words: mix-changes" xml:space="preserve">
     <value>que cambio, canciones nuevas, canciones eliminadas, comparar</value>
   </data>
+  <data name="Search words: my-2026-recap" xml:space="preserve">
+    <value>mi año, mi historia, repaso, estadisticas</value>
+  </data>
   <data name="Search words: my-recap" xml:space="preserve">
     <value>mi año, mi historia, repaso, estadisticas</value>
   </data>
@@ -14722,6 +14731,9 @@
   <data name="Your *{0}* plays are here to stay, and everything from now on counts for the next one." xml:space="preserve">
     <value>Tus *{0}* intentos se quedan aquí, y todo lo que hagas desde ahora cuenta para el próximo.</value>
   </data>
+  <data name="Your 2026 is ready" xml:space="preserve">
+    <value>Tu 2026 está listo</value>
+  </data>
   <data name="Your ability on the charts you've played here — the same numbers as Folder Stats" xml:space="preserve">
     <value>Tu desempeño en los charts que has jugado aquí: los mismos números que las estadísticas de la carpeta</value>
   </data>
@@ -16611,6 +16623,9 @@
   </data>
   <data name="{0}'s Scores by {1}" xml:space="preserve">
     <value>Puntuaciones de {0} por {1}</value>
+  </data>
+  <data name="{0}, 2026: {1}" xml:space="preserve">
+    <value>{0}, 2026: {1}</value>
   </data>
   <data name="{0}, after {1} fail, as the last song of the night." xml:space="preserve">
     <value>{0}, tras {1} break, como última canción de la noche.</value>

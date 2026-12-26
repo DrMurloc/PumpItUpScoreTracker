@@ -1,10 +1,14 @@
 using System;
+using System.Linq;
+using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Routing;
 using Moq;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Web.Controllers;
 using ScoreTracker.Web.Services;
+using ScoreTracker.Web.Services.Navigation;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components.Shell;
@@ -37,6 +41,16 @@ public sealed class OwnPageRedirectControllerTests
         var answer = Assert.IsType<LocalRedirectResult>(ForPlayerSix(isSignedIn, FeatureState.Live).OpenRecap("2026"));
 
         Assert.Equal((address, false), (answer.Url, answer.Permanent));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-022")]
+    public void WhatTheSearchGivesAVisitorForMyRecapGoesTheSameWay()
+    {
+        var found = Destinations.All.Single(d => d.Id == "my-2026-recap").Address.Replace(Destination.Me, OwnPageRedirectController.Me);
+
+        Assert.Contains(found.Replace("2026", "{edition}"), typeof(OwnPageRedirectController)
+            .GetMethod(nameof(OwnPageRedirectController.OpenRecap))!.GetCustomAttributes<HttpMethodAttribute>().Select(at => at.Template));
     }
 
     [Theory]

@@ -8,17 +8,20 @@ const ready = new Set();
 const arrive = {};
 
 const asksAgainAfter = 15_000;
+const waitsForThePicture = 3_000;
 
 let at = 0;
 let isChoosing = false;
 let turning = 0;
 let climb = null;
+let picture = null;
 
 const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const whenIdle = window.requestIdleCallback ?? (run => setTimeout(run, 50));
 const nextFrame = () => new Promise(done => requestAnimationFrame(done));
 const openSheets = () => [...document.querySelectorAll('dialog[open]')];
 const wantedSheets = () => history.state?.sheets ?? [];
+const hasAShareSheet = () => navigator.share && matchMedia('(pointer: coarse)').matches;
 const waiting = address => document.querySelector(`[data-behind="${address.split('#')[0]}"]`);
 
 function between(low, value, high) {
@@ -118,8 +121,26 @@ async function rest(slide) {
     slide.classList.remove('in');
 }
 
+async function pictureOf(button) {
+    try {
+        const answer = await fetch(button.dataset.picture);
+        const file = new File([await answer.blob()], 'piu-scores.png', { type: 'image/png' });
+        return answer.ok && navigator.canShare?.({ files: [file] }) ? file : null;
+    } catch {
+        return null;
+    }
+}
+
+async function haveThePictureReady(slide) {
+    const button = slide.querySelector('[data-picture]');
+    if (!button || picture || !hasAShareSheet()) return;
+    picture = pictureOf(button);
+    if (await picture) button.hidden = false;
+}
+
 function land(slide) {
     prepare(slide);
+    void haveThePictureReady(slide);
     at = slides.indexOf(slide);
     [...life.children].forEach((bar, i) => {
         bar.classList.toggle('on', i < at);
@@ -219,15 +240,17 @@ function again(button) {
 }
 
 async function share(button) {
-    const url = new URL(button.dataset.url, location).href;
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    const url = button.dataset.url && new URL(button.dataset.url, location).href;
+    if (hasAShareSheet()) {
+        const file = await Promise.race([picture, new Promise(done => setTimeout(done, waitsForThePicture))]);
         try {
-            await navigator.share({ title: button.dataset.share, url });
+            await navigator.share({ title: button.dataset.share, ...(file && { files: [file] }), ...(url && { url }) });
             return;
         } catch (e) {
             if (e.name === 'AbortError') return;
         }
     }
+    if (!url) return;
     await copy(url, button);
     button.classList.add('did');
     setTimeout(() => button.classList.remove('did'), 2200);

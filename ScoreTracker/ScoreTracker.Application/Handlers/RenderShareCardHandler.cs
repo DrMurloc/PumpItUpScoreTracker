@@ -6,6 +6,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 namespace ScoreTracker.Application.Handlers;
 
 public sealed class RenderShareCardHandler : IRequestHandler<GetTierListShareCardQuery, byte[]>,
+    IRequestHandler<GetRecapShareCardQuery, byte[]>,
     IRequestHandler<PrefetchShareCardArtCommand>
 {
     private readonly IShareCardRenderer _renderer;
@@ -18,6 +19,11 @@ public sealed class RenderShareCardHandler : IRequestHandler<GetTierListShareCar
     public Task<byte[]> Handle(GetTierListShareCardQuery request, CancellationToken cancellationToken)
     {
         return _renderer.RenderTierListCard(request.Card, cancellationToken);
+    }
+
+    public Task<byte[]> Handle(GetRecapShareCardQuery request, CancellationToken cancellationToken)
+    {
+        return _renderer.RenderRecapCard(request.Card, cancellationToken);
     }
 
     public Task Handle(PrefetchShareCardArtCommand request, CancellationToken cancellationToken)

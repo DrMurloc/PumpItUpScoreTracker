@@ -424,6 +424,9 @@
   <data name="20 misses or fewer" xml:space="preserve">
     <value>20 mrglargl ol mgl</value>
   </data>
+  <data name="2026 Recap" xml:space="preserve">
+    <value>2026 Grrglmr</value>
+  </data>
   <data name="25% -> 50%" xml:space="preserve">
     <value>25% -&gt; 50%</value>
   </data>
@@ -732,6 +735,9 @@
   </data>
   <data name="A Wild {0} Appeared" xml:space="preserve">
     <value>A Plglgrorp {0} Gromr</value>
+  </data>
+  <data name="A year of Pump, on every mix, in one recap. Go see yours, and screenshot the good parts." xml:space="preserve">
+    <value>A murgloborg mrgl Gllurg, ap murgglorg mrg, mrp argl grrglmr. Gro blarg glmagl, ro mrgrrglro mrp lurggrgl urgplgl.</value>
   </data>
   <data name="AA is exactly ×1.00. Steps of 0.05 up to S, then 0.06 a rung to SSS+; 0.10 a rung below AA." xml:space="preserve">
     <value>AA lu plomo ×1.00. Grop ba 0.05 gro ro Ｓ, ulgo 0.06 a grop ro SSS+; 0.10 a grop bloblo AA.</value>
@@ -10686,6 +10692,9 @@
   <data name="Search words: mix-changes" xml:space="preserve">
     <value></value>
   </data>
+  <data name="Search words: my-2026-recap" xml:space="preserve">
+    <value></value>
+  </data>
   <data name="Search words: my-recap" xml:space="preserve">
     <value></value>
   </data>
@@ -14790,6 +14799,9 @@
   <data name="Your *{0}* plays are here to stay, and everything from now on counts for the next one." xml:space="preserve">
     <value>Gromurp *{0}* lurg mrp blubmorg grgl mrpro, ro grglmurpmurm romurg magl ap glorgmurp ro mrp grorpglorg argl.</value>
   </data>
+  <data name="Your 2026 is ready" xml:space="preserve">
+    <value>Gromurp 2026 urg blargblgrl</value>
+  </data>
   <data name="Your ability on the charts you've played here — the same numbers as Folder Stats" xml:space="preserve">
     <value>Gromurp arglgromurm lurg mrp murgl plglgrrgl blubrgl blubmorg — mrp blubmurm mrpblargro lurg Grrgllurg Grorpmrgl</value>
   </data>
@@ -16679,6 +16691,9 @@
   </data>
   <data name="{0}'s Scores by {1}" xml:space="preserve">
     <value>{0} Mgrlgmrg bu {1}</value>
+  </data>
+  <data name="{0}, 2026: {1}" xml:space="preserve">
+    <value>{0}, 2026: {1}</value>
   </data>
   <data name="{0}, after {1} fail, as the last song of the night." xml:space="preserve">
     <value>{0}, glmrp {1} glorggrorp, lurg mrp blgrlmrgl mrgl mrgl mrp plglmurg.</value>

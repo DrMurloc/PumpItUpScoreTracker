@@ -47,7 +47,6 @@ public sealed class DestinationPagesTests
             "/MarchOfMurlocs/Session/{SessionId:guid}/Edit", "/MarchOfMurlocs/Record/{BoardId:guid}"
         },
         ["a step of signing in; Login is in the list"] = new[] { "/Welcome", "/PiuGameLogin", "/Setup" },
-        ["the 2026 recap, which My Recap leads to once it's Live"] = new[] { "/Player/{UserId:guid}/Recap/{Edition}" },
         ["an old address that only sends you on"] = new[] { "/PhoenixToXXCalculator" },
         ["what an address without a page answers"] = new[] { "/not-found", "/{*NotFoundPath}", "/Error" }
     };
