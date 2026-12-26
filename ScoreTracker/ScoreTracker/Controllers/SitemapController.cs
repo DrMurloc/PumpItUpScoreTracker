@@ -2,6 +2,7 @@
 using System.Xml.Linq;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
@@ -15,16 +16,30 @@ namespace ScoreTracker.Web.Controllers
     {
         private static readonly XNamespace Ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
 
+        private static readonly TimeSpan Ttl = TimeSpan.FromHours(1);
+
+        private readonly IMemoryCache _cache;
         private readonly IMediator _mediator;
 
-        public SitemapController(IMediator mediator)
+        public SitemapController(IMediator mediator, IMemoryCache cache)
         {
             _mediator = mediator;
+            _cache = cache;
         }
 
         [ApiExplorerSettings(IgnoreApi = true)]
         [Route("sitemap.xml")]
         public async Task<IActionResult> GetSitemap(CancellationToken cancellationToken)
+        {
+            var sitemap = await _cache.GetOrCreateAsync(nameof(SitemapController), entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = Ttl;
+                return Build(cancellationToken);
+            });
+            return Content(sitemap!, "application/xml; charset=utf-8");
+        }
+
+        private async Task<string> Build(CancellationToken cancellationToken)
         {
             var charts = await ChartsAndGhosts(ChartUrlResolver.DefaultMix, cancellationToken);
             var pages = new List<string> { "https://piuscores.arroweclip.se/Welcome" };
@@ -68,7 +83,7 @@ namespace ScoreTracker.Web.Controllers
                 document.Save(writer);
             }
 
-            return Content(xml.ToString(), "application/xml; charset=utf-8");
+            return xml.ToString();
         }
 
         private async Task<IReadOnlyList<Chart>> ChartsAndGhosts(MixEnum mix, CancellationToken cancellationToken)
