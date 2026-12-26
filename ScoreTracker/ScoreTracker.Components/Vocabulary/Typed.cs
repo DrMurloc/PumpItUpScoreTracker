@@ -49,6 +49,7 @@ internal sealed class Typed<T>(Func<T, string> write)
 
     public void Hear(WritingEventArgs writing)
     {
+        Heard++;
         (IsWriting, TooMany) = (writing.On, writing.TooMany);
         if (TooMany > 0) _aside = null;
         if (!IsWriting && _aside != null) Put(_aside);

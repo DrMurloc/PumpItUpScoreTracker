@@ -1,9 +1,9 @@
 (() => {
-  const root = document.documentElement, DOCK = '.piu-dock:not([data-inline])', OPEN = 'dialog:modal, :popover-open:not([popover=manual])', FIELD = 'input:not([type=checkbox], [type=radio], [type=range], [type=file]), textarea, [contenteditable=true]';
+  const root = document.documentElement, DOCK = '.piu-dock:not([data-inline])', FEET = `:is(${DOCK}, .piu-page > .piu-savebar:not([data-inline]))`, OPEN = 'dialog:modal, :popover-open:not([popover=manual])', FIELD = 'input:not([type=checkbox], [type=radio], [type=range], [type=file]), textarea, [contenteditable=true]';
   const view = window.visualViewport, scrollers = new WeakMap(), from = new WeakMap(); let tall = 0, wide = 0;
   const scrollerOf = el => { for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) if (/auto|scroll/.test(getComputedStyle(box).overflowY)) return box; return root; };
-  const covers = dock => dock.isConnected && dock.offsetHeight ? dock.offsetHeight + parseFloat(getComputedStyle(dock).bottom) : 0;
-  const measure = dock => { const high = covers(dock), scroller = scrollers.get(dock); if (high) scroller.style.setProperty('--dock', `${high}px`); else scroller.style.removeProperty('--dock'); };
+  const covers = foot => foot.offsetHeight ? foot.offsetHeight + parseFloat(getComputedStyle(foot).bottom) : 0, feetOf = scroller => [...document.querySelectorAll(FEET)].filter(foot => scrollers.get(foot) === scroller);
+  const measure = foot => { const scroller = scrollers.get(foot), high = Math.max(0, ...feetOf(scroller).map(covers)); if (high) scroller.style.setProperty('--dock', `${high}px`); else scroller.style.removeProperty('--dock'); };
   const sizes = new ResizeObserver(seen => seen.forEach(({ target }) => measure(target)));
 
   const keys = () => {
@@ -19,7 +19,7 @@
     document.addEventListener('keydown', e => { const dock = document.querySelector(`${DOCK}[data-focus]`); if (dock && e.key === 'Escape' && !e.defaultPrevented && !e.target.matches?.(FIELD) && !document.querySelector(OPEN)) goBack(dock); });
   };
   let isSetUp = false; const focuses = new MutationObserver(seen => new Set(seen.map(({ target }) => target)).forEach(turned));
-  PIU.arrives(DOCK, dock => {
-    if (!isSetUp) { isSetUp = true; setUp(); } scrollers.set(dock, scrollerOf(dock)); sizes.observe(dock); focuses.observe(dock, { attributes: true, attributeFilter: ['data-focus'] });
+  PIU.arrives(FEET, foot => {
+    if (!isSetUp) { isSetUp = true; setUp(); } scrollers.set(foot, scrollerOf(foot)); sizes.observe(foot); if (foot.matches(DOCK)) focuses.observe(foot, { attributes: true, attributeFilter: ['data-focus'] });
   });
 })();

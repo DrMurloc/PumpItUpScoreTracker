@@ -296,6 +296,15 @@ public static class Stories
             Picture = MixPickerPage.Picture,
             PictureWidth = 340
         },
+        new("SaveBar", "Save bar", typeof(SaveBarPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "A bar that appears when you’ve changed something others will see, with Save and Undo changes.",
+            OtherWords = "unsaved changes dirty form publish discard footer bar",
+            Components = [typeof(SaveBar)],
+            Picture = SaveBarPage.Picture,
+            PictureWidth = 340
+        },
         new("Dialog", "Dialog", typeof(DialogPage), Components, "Overlays")
         {
             Lede = "A box on top of the page for one job, which you finish or close.",

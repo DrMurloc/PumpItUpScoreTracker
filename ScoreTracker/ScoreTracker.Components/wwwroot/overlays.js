@@ -80,14 +80,14 @@
   const look = () => { here = location.href; own = beneath(); };
   for (const name of ['pushState', 'replaceState']) { const go = history[name]; history[name] = (...given) => { go.apply(history, given); look(); }; }
   const step = () => {
-    const on = !!openDialog(); if (on === stepped) return; stepped = on;
+    const on = !!openDialog() || PIU.holdsBack(); if (on === stepped) return; stepped = on;
     if (on && !own) { history.scrollRestoration = 'manual'; try { history.pushState({ ...history.state, piuDialog: here }, ''); } catch { } history.scrollRestoration = 'auto'; }
     else if (!on && own && own !== here) history.replaceState(history.state, '', own);
   };
   addEventListener('popstate', e => {
     const from = here, was = own; look(); if (was === here || own && own === from) e.stopImmediatePropagation();
     if (own) return; setTimeout(() => { if (!beneath()) history.scrollRestoration = 'auto'; });
-    const d = openDialog(), had = stepped; stepped = false;
+    const d = openDialog(), had = stepped; stepped = false; if (!d && was === here && PIU.holdsBack()) { PIU.askOnBack(() => history.back()); return; }
     if (!had || !d) { if (was === here) history.back(); return; }
     leave(d); if (d.open) step();
   });
@@ -203,6 +203,7 @@
   view?.addEventListener('resize', keys); view?.addEventListener('scroll', keys);
   new ResizeObserver(() => { if (!openDialog()) root.toggleAttribute('data-bar', innerWidth > root.clientWidth); }).observe(root);
 
+  PIU.step = step; step();
   PIU.arrives(`${DIALOG}[data-wish]`, grant);
   PIU.arrives(`${DIALOG}[open]`, d => { if (d.matches(':modal')) return; d.removeAttribute('open'); d.showModal(); if (writesIn(d)) writing.focus(); });
 })();

@@ -5,10 +5,16 @@
 .state{align-items:start}
 .pg-list,.pg-boxed{width:100%}
 .pg-boxed{display:grid;gap:.5rem}
+.pg-foot{display:flow-root;min-height:4.875rem}
 .pg-boxed>.piu-setting{border:1px solid var(--line-strong);border-radius:var(--round-3);padding-inline:.75rem}
 </style>
 
 <Example Of="typeof(Examples.SettingRow.PeersAndColors)" Title="Change one. It saves by itself, and says so after its name." Live="true" />
+
+<Section Title="What others see">
+    <p>These wait for one Save, and the two kinds never share a Panel.</p>
+    <div data-page><Example Of="typeof(Examples.SettingRow.WhatOthersSee)" Live="true" /></div>
+</Section>
 
 <Section Title="While it saves">
     <States>

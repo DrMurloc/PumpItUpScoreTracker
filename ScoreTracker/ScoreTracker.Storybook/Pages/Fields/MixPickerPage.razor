@@ -21,6 +21,8 @@
 .pg-phone{display:grid;grid-template-rows:auto minmax(0,1fr);height:40rem;overflow:hidden;position:relative}
 .pg-phone .piu-mix>.piu-menu[data-inline]{position:absolute;z-index:3;inset:auto 0 0;max-height:36rem;overflow:auto;scrollbar-width:thin}
 .pg-phone>.dark{position:absolute;inset:0;z-index:2;background:var(--scrim)}
+.pg-form{display:grid;gap:1.25rem;padding:1.25rem 1rem 1rem;border:1px solid var(--line);border-top:0;border-radius:0 0 var(--round-3) var(--round-3)}
+.pg-page>.pg-bar{border:1px solid var(--line);border-radius:var(--round-3) var(--round-3) 0 0}
 .pg-bare .cell{min-height:4.0371rem}
 .pg-bare .cell>.name{position:absolute;opacity:0}
 </style>
@@ -36,6 +38,10 @@
 
 <Section Title="No mix of its own">
     <Example Of="typeof(Examples.MixPicker.NoMixOfItsOwn)" Title="A widget can follow the site, or take every mix. Either one is the first row." Drawn="true" />
+</Section>
+
+<Section Title="With unsaved work">
+    <Example Of="typeof(Examples.MixPicker.WithUnsavedWork)" Title="Change the name, then pick another mix. The list shuts, and the mix stays till you’ve answered." Narrow="true" Live="true" NoCode="true" />
 </Section>
 
 <Section Title="Every state">

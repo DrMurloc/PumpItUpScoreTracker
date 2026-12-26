@@ -248,7 +248,7 @@ html:has(.piu-picker[data-open=sheet]:not([data-held])>.in:popover-open){overflo
 }
 .piu-page:has(>.piu-savebar:not([data-state=none]))>.piu-dock{display:none}
 @container page (max-width:59.99rem){
-  .piu-page>.piu-savebar{--control:var(--touch);bottom:calc(var(--menu-h) + var(--safe,env(safe-area-inset-bottom,0px)));transition:translate var(--base) var(--ease)}
+  .piu-page>.piu-savebar{--control:var(--touch);bottom:calc(var(--menu-h,min(3.25rem,18vw)) + var(--safe,env(safe-area-inset-bottom,0px)));transition:translate var(--base) var(--ease)}
   .piu-page>.piu-savebar>.in{--ground:var(--mix-nav);width:var(--dock-w,auto);max-width:100%;margin:0 0 0 auto;border-color:var(--line-strong);border-width:var(--dock-line,1px 0 0);border-radius:var(--dock-round,0);box-shadow:0 .25rem var(--mix-nav),0 -10px 24px -14px rgba(0,0,0,.9)}
   .piu-page>.piu-savebar>.in>:is(.now,.ask){gap:.5rem;min-height:5.25rem;padding:.5rem max(.75rem,(100% - 34rem)/2)}
   .piu-page>.piu-savebar :is(.words,.ask>b){padding-inline:0}
@@ -263,7 +263,7 @@ html:has(.piu-picker[data-open=sheet]:not([data-held])>.in:popover-open){overflo
   .piu-page>.piu-savebar .now>.acts{flex:1 1 100%}
   .piu-page>.piu-savebar[data-state=saved] .words{margin:0;font-size:var(--type-lead)}
   .piu-page>.piu-savebar[data-state=saved] .words .piu-icon{width:1.25rem;height:1.25rem}
-  .piu-page>.piu-savebar[data-away],:is(.piu-shell,body):has(>.piu-bottommenu[data-away]) .piu-page>.piu-savebar{translate:0 var(--menu-h)}
+  .piu-page>.piu-savebar[data-away],:is(.piu-shell,body):has(>.piu-bottommenu[data-away]) .piu-page>.piu-savebar{translate:0 var(--menu-h,min(3.25rem,18vw))}
 }
 [data-keys] .piu-page>.piu-savebar{bottom:var(--keys,0px);translate:none}
 @media(prefers-reduced-motion:no-preference){
@@ -276,6 +276,7 @@ html:has(.piu-picker[data-open=sheet]:not([data-held])>.in:popover-open){overflo
 .piu-picker:focus{outline:0}
 .piu-mix .chev{display:flex}
 .piu-drop .pic[data-given]>:not([data-mine]){display:none}
+.piu-dialog>.piu-savebar{margin:.75rem}
 .piu-drop:has(>.box>.file-in[data-waits]) :is(.pic,.words,.acts){opacity:.55}
 .piu-drop:has(>.box>.file-in[data-waits]) .file-in{cursor:default}
 .piu-picker .none[data-line-down]{display:none;padding-bottom:.75rem}

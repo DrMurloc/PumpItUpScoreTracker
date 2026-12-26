@@ -66,6 +66,8 @@
 
     protected internal override string? Wrong => null;
 
+    internal override bool IsWrongByItself => State == Refused && Error == null;
+
     private string? Refusal => Error ?? Given?.Refusal;
 
     private string State => Refusal != null ? Refused

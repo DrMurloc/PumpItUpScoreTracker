@@ -67,7 +67,7 @@
   PIU.figures = { typed, finish, showItsEnds };
 })();
 (() => {
-  const FIGURE = '.piu-box [data-figure]', DAY = '.piu-box[data-date] > input', BOX = `:is(.piu-field > .piu-box[data-text] > :is(input, textarea), ${FIGURE}, ${DAY}, .piu-picker .piu-box > input[role=combobox])`, TICK = '.piu-login > .keep input[type=checkbox]', PAUSE = 300, PAUSE_IN_A_SEARCH = 250, ALOUD = 900, MOST_A_MESSAGE_CARRIES = 16000;
+  const FIGURE = '.piu-box [data-figure]', DAY = '.piu-box[data-date] > input', BOX = `:is(.piu-field > .piu-box[data-text] > :is(input, textarea), ${FIGURE}, ${DAY}, .piu-picker .piu-box > input[role=combobox])`, TICK = '.piu-login > .keep input[type=checkbox]', PAUSE = 300, PAUSE_IN_A_SEARCH = 250, ALOUD = 900, A_LOOK = 30, MOST_A_MESSAGE_CARRIES = 16000;
   const kept = new WeakMap(), waiting = new Set(), grows = CSS.supports('field-sizing', 'content'); let isDown = false;
   const of = box => kept.get(box) ?? kept.set(box, { told: 0, at: [null] }).get(box), near = (e, what) => e.target.closest?.(what), part = (box, what) => box.closest('.piu-field')?.querySelector(what), isFigure = box => box.matches(FIGURE);
   const isDay = box => box.matches(DAY), isHalfTyped = box => box.validity.badInput, isAYearBegun = box => isDay(box) && box.value !== '' && box.value < '1000', showWhetherEmpty = box => box.toggleAttribute('data-empty', !box.value && !isHalfTyped(box));
@@ -90,7 +90,7 @@
   const startOf = text => { let at = 0, bytes = 0; for (const letter of text) { bytes += bytesOf(letter.codePointAt(0)); if (bytes > MOST_A_MESSAGE_CARRIES) return text.slice(0, at); at += letter.length; } return text; };
   const isPastItsMost = (box, text) => text.length > (part(box, '.count')?.dataset.left ?? Infinity);
   const tooMany = box => { const start = startOf(box.value); return isPastItsMost(box, start) ? 0 : box.value.length - start.length; };
-  const sayWriting = (box, on, byEnter = false) => say(box.closest('.piu-box'), 'writing', { on, byEnter, tooMany: tooMany(box), isHalfTyped: isHalfTyped(box) });
+  const sayWriting = (box, on, byEnter = false) => { if (!isDown) of(box).told++; say(box.closest('.piu-box'), 'writing', { on, byEnter, tooMany: tooMany(box), isHalfTyped: isHalfTyped(box) }); };
   const tellTheStart = (box, start) => {
     of(box).isStart = true; Object.defineProperty(box, 'value', { value: start, configurable: true });
     try { box.dispatchEvent(new Event('change', { bubbles: true })); } finally { delete box.value; of(box).isStart = false; }
@@ -106,6 +106,11 @@
     const mine = of(box), wrote = mine.isWriting; if (isFigure(box)) PIU.figures.finish(box); if (waiting.has(box)) tell(box); if (isHalfTyped(box)) waiting.delete(box); if (isDay(box)) showWhetherEmpty(box);
     mine.isWriting = false; if (wrote || byEnter) sayWriting(box, false, byEnter);
   };
+  const ACTS = 'button, a, label, select, summary, input', stopIfPressedElsewhere = e => {
+    const box = document.activeElement; if (!box?.matches(BOX) || !of(box).isWriting || !near(e, ACTS)) return; if (!box.closest('.piu-picker > .in, .piu-box').contains(e.target)) stop(box, false);
+  };
+  const isOnItsWay = box => waiting.has(box) && !isHalfTyped(box) || of(box).told > +box.dataset.heard;
+  const heard = async within => { for (const box of within.querySelectorAll(BOX)) if (of(box).isWriting) stop(box, false); tellAll(); while (!isDown && [...within.querySelectorAll(BOX)].some(isOnItsWay)) await new Promise(done => setTimeout(done, A_LOOK)); return !isDown; };
   const noteWhere = box => { of(box).at = [box.selectionStart, box.selectionEnd]; };
 
   on('input', (e, box) => {
@@ -119,7 +124,7 @@
   }, true);
   on('selectionchange', () => { const box = document.activeElement; if (box?.matches(BOX)) noteWhere(box); });
   on('focusout', (e, box) => { if (box) stop(box, false); });
-  on('click', tellAll, true);
+  on('click', e => { stopIfPressedElsewhere(e); tellAll(); }, true);
 
   const settle = box => {
     const { text, at } = of(box); if (!isUnheard(box)) { reveal(box, false); return; } if (box.value === text) return;
@@ -139,7 +144,7 @@
     if (!box || box.matches('textarea') || e.defaultPrevented || e.keyCode === 229) return;
     if (e.key === 'Escape' && box.type === 'search' && box.value) { e.preventDefault(); write(box, ''); }
     if (e.key !== 'Enter') return; const both = [...box.closest('.piu-login')?.querySelectorAll(BOX) ?? []], next = both[both.indexOf(box) + 1];
-    if (!next && box.dataset.enter === undefined) return; e.preventDefault(); if (e.repeat) return;
+    if (!next && box.dataset.enter === undefined && !PIU.isSavedByEnter?.(box)) return; e.preventDefault(); if (e.repeat) return;
     if (next) next.focus(); else { tellAll(); stop(box, true); }
   });
   on('click', e => {
@@ -150,5 +155,5 @@
   PIU.arrives(BOX, grow);
   const tellNow = box => { if (waiting.has(box)) tell(box); };
   const pickedIn = (box, text) => { const mine = of(box); clearTimeout(mine.soon); waiting.delete(box); Object.assign(mine, { text, isWriting: false }); box.value = text; };
-  Object.assign(PIU, { type, write, tellNow, pickedIn });
+  Object.assign(PIU, { type, write, tellNow, pickedIn, heard });
 })();

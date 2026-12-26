@@ -1,0 +1,38 @@
+<div class="pg-page" style="--pg-h:23rem">
+    <div class="pg-form">
+        <div data-wide><TextField Label="Description" Lines="2" MaxLength="500" @bind-Value="_mine" /></div>
+        @if (_isAsking)
+        {
+            <div data-wide data-problem><Notice Tone="Tone.Caution" Title="HOLDTIGHT changed this 2 minutes ago">
+                <ChildContent>“@Theirs”</ChildContent>
+                <Actions><Button Size="Size.Small" OnClick="UseTheirs">Use theirs</Button><Button Size="Size.Small" OnClick="KeepIt">Keep mine</Button></Actions>
+            </Notice></div>
+        }
+    </div>
+    <SaveBar Changes="@(_mine == _saved ? 0 : 1)" Problems="@(_isAsking ? 1 : 0)" OnSave="SaveAsync" OnUndo="Undo" />
+</div>
+
+@code {
+    private const string Theirs = "Posts your new scores in your Discord server, a minute after each import.";
+
+    private string _asISawIt = "Posts your new scores in your Discord server.";
+    private string _saved = "Posts your new scores in your Discord server.";
+    private string _mine = "Posts your new scores in your Discord server, with the plate and the grade.";
+    private string _onTheServer = Theirs;
+    private bool _isAsking = true;
+
+    private async Task SaveAsync()
+    {
+        _isAsking = _onTheServer != _asISawIt;
+        if (_isAsking) return;
+        var mine = _mine;
+        await Task.Delay(800);
+        (_onTheServer, _asISawIt, _saved) = (mine, mine, mine);
+    }
+
+    private void UseTheirs() => (_mine, _saved, _asISawIt, _isAsking) = (_onTheServer, _onTheServer, _onTheServer, false);
+
+    private void KeepIt() => (_asISawIt, _isAsking) = (_onTheServer, false);
+
+    private void Undo() => (_mine, _isAsking) = (_saved, false);
+}

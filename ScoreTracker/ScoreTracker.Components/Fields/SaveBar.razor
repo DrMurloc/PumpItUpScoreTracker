@@ -1,0 +1,170 @@
+@namespace ScoreTracker.Components
+@using Microsoft.Extensions.Logging
+@implements IDisposable
+@attribute [Says("One on a page. It holds every link on the site while there are changes, and closing the tab brings up the browser’s own question. In a PageFrame’s `Foot` it takes the Dock’s place under 960 wide.")]
+@attribute [AnswersKey("Enter", "In a one-line box: saves.")]
+@attribute [AnswersKey("Esc", "While it asks: stays.")]
+@inject IStringLocalizer L
+@inject ILogger<SaveBar> Log
+@inject NavigationManager Site
+
+<div @attributes="More" class="piu-savebar" data-state="@State" data-n="@Changes" data-goes-to="@_asksAbout" @onsavestopped="Stop" @onsavestopped:stopPropagation="true">
+    <p class="said" role="status"></p>
+    <div class="in" role="group" aria-label="@L["Unsaved changes"]">
+        <div class="now">
+            <div class="words">@Words</div>
+            <div class="acts">
+                <Button Disabled="IsSaving" OnClick="UndoAsync" data-undo data-local>@L["Undo changes"]</Button>
+                <Button Kind="Kind.Primary" Busy="IsSaving" OnClick="SaveAsync" data-save>@(State == Failed ? L["Try again"] : SaveWords == Save ? L["Save"] : SaveWords)</Button>
+            </div>
+        </div>
+        <div class="ask" role="group" aria-labelledby="@_id">
+            <b id="@_id">@(Changes == 1 ? L["Leave without saving 1 change?"] : L["Leave without saving {0} changes?", Changes])</b>
+            <div class="acts">
+                <Button OnClick="StayHere" data-stay data-local>@L["Stay"]</Button>
+                <Button Kind="Kind.Primary" Tone="Tone.Danger" OnClick="LeaveAsync" data-go data-local>@L["Leave\u2060"]</Button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private const string Nothing = "none";
+    private const string Changed = "changed";
+    private const string Saving = "saving";
+    private const string Saved = "saved";
+    private const string ToFix = "problems";
+    private const string Failed = "failed";
+    private const string Save = "Save";
+
+    private readonly string _id = $"save-{Guid.NewGuid():N}"[..13];
+
+    private IDisposable? _guard;
+    private string? _asksAbout;
+    private int _wrongByThemselves;
+    private bool _isSaving;
+    private bool _hasFailed;
+    private bool _hasSaved;
+    private bool _isLeaving;
+
+    [Parameter]
+    [Says("How many. 0 hides it.")]
+    public int Changes { get; set; }
+
+    [Parameter]
+    [Says("Names it when that helps: “Publish”.")]
+    public string SaveWords { get; set; } = Save;
+
+    [Parameter]
+    [Says("While it saves. What’s typed meanwhile counts as a new change.")]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    [Says("Why it failed. The changes stay, and the button says “Try again”.")]
+    public string? Error { get; set; }
+
+    [Parameter]
+    [Says("How many fields have an error. Pressing the words goes to the first.")]
+    public int Problems { get; set; }
+
+    [Parameter]
+    [Says("“Save” was pressed, or Enter in a one-line box.")]
+    public EventCallback OnSave { get; set; }
+
+    [Parameter]
+    [Says("Put everything back. “Leave” calls it too.")]
+    public EventCallback OnUndo { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected virtual string State => IsSaving ? Saving
+        : _hasSaved ? Saved
+        : Changes == 0 ? Nothing
+        : _hasFailed || Error != null ? Failed
+        : Wrong > 0 ? ToFix
+        : Changed;
+
+    private bool IsSaving => _isSaving || (Busy && !_hasFailed);
+
+    private int Wrong => Math.Max(Problems, _wrongByThemselves);
+
+    protected override void OnParametersSet()
+    {
+        if (Changes == 0) (_asksAbout, _wrongByThemselves) = (null, 0);
+        else _hasSaved = false;
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender) _guard = Site.RegisterLocationChangingHandler(AskBeforeGoing);
+    }
+
+    public void Dispose() => _guard?.Dispose();
+
+    private ValueTask AskBeforeGoing(Microsoft.AspNetCore.Components.Routing.LocationChangingContext going)
+    {
+        if (Changes == 0 || _isLeaving) return ValueTask.CompletedTask;
+        going.PreventNavigation();
+        _asksAbout = going.TargetLocation;
+        StateHasChanged();
+        return ValueTask.CompletedTask;
+    }
+
+    private void Stop(SaveStoppedEventArgs stopped) => _wrongByThemselves = stopped.Wrong;
+
+    private async Task SaveAsync()
+    {
+        if (IsSaving) return;
+        (_isSaving, _hasFailed, _hasSaved, _wrongByThemselves) = (true, false, false, 0);
+        try
+        {
+            await OnSave.InvokeAsync();
+            await Task.Yield();
+            _hasSaved = Changes == 0 && Error == null && Problems == 0;
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A save failed");
+            _hasFailed = true;
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private Task UndoAsync()
+    {
+        (_hasFailed, _hasSaved, _wrongByThemselves) = (false, false, 0);
+        return OnUndo.InvokeAsync();
+    }
+
+    private void StayHere() => _asksAbout = null;
+
+    private async Task LeaveAsync()
+    {
+        var to = _asksAbout;
+        _asksAbout = null;
+        await UndoAsync();
+        if (to == null) return;
+        _isLeaving = true;
+        try
+        {
+            Site.NavigateTo(to);
+        }
+        finally
+        {
+            _isLeaving = false;
+        }
+    }
+
+    private RenderFragment? Words => State switch
+    {
+        Nothing => null,
+        Saved => @<text>@IconArt.Draw(IconName.Good)<b>@L["Saved"]</b></text>,
+        Failed => @<text>@IconArt.Draw(IconName.Wrong)<b>@(Error ?? L["That didn’t save. Your changes are still here."])</b></text>,
+        ToFix => @<button type="button" class="fix" data-fix data-local>@IconArt.Draw(IconName.Wrong)<b>@(Wrong == 1 ? L["1 thing to fix"] : L["{0} things to fix", Wrong])</b>@IconArt.Draw(IconName.Up)</button>,
+        _ => @<b>@(Changes == 1 ? L["1 change"] : L["{0} changes", Changes])</b>
+    };
+}
