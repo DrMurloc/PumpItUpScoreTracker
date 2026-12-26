@@ -17,7 +17,8 @@ PIU Scores Watcher are outside PIU Scores; their behavior is not described here.
 
 ### Requirement: MENUIMP-001 Where it stands, and when it is there
 A signed-in player's panel MUST hold the import where the table says. While something is typed it MUST be there only as
-long as the mix's importer (see NAV-024) is the marked row. A visitor who has not signed in MUST NOT see it.
+long as the mix's importer (see NAV-024) is the marked row; a mouse that crosses other rows MUST NOT take it away. A
+visitor who has not signed in MUST NOT see it.
 
 | Screen | With the box empty | With the importer marked |
 |---|---|---|
@@ -87,7 +88,8 @@ While the device holds no remembered password, the import MUST be one "Import Sc
 its place with the cursor in its first field: "PIUGame.com Username", "PIUGame.com Password", the box "Remember my
 password on this device", and an "Import Scores" button that MUST stay off until both fields hold something. The two
 fields MUST be marked for password managers as every PIUGAME login field on the site is, and MUST be in the page only
-while the form is open, so that no password manager offers itself anywhere else.
+while the form is open or, out of sight, while the official site is asked about what they hold, so that no password
+manager offers itself anywhere else.
 
 #### Scenario: one field typed
 - **GIVEN** PlayerFive's device holds no remembered password, and they have opened the form
@@ -146,6 +148,7 @@ nothing. Whether a start is allowed is the official import's rule (see IMPORT-01
 | the official site does not take the login, typed or remembered | the form, still holding what was typed, with "Invalid username or password." under it and the cursor in the password |
 | the remembered password cannot be unlocked (see IMPORT-016) | the form, empty, under "Couldn't unlock your saved password. Enter it to import." |
 | the last import on this mix began a short while ago | what it showed before the press, with "You can import again in {0} min." under it, the minutes counted as IMPORT-010 says |
+| the official site cannot be reached | what it showed before the press, the form still holding what was typed, with "Could not reach PIUGAME, try again later" under it |
 | an official import of the player's is already running | what it showed before the press, with "An import is already running" under it |
 
 #### Scenario: pressing again too soon
@@ -168,8 +171,9 @@ however it was started, MUST show it from the first progress it hears of, as the
 ### Requirement: MENUIMP-012 How an import ends in the menu
 When an import on the mix in view ends, the import MUST show "Import complete" with the count QUICKREC-012 gives and,
 when that is one or more, "View your session", which opens the player's Sessions page, until the player opens another
-page. When the import reports an error, it MUST show what it showed before the press, with the error line under it,
-worded as the import words it.
+page. When the import reports an error, it MUST show the error line, worded as the import words it, under what it shows
+with or without a remembered password (see MENUIMP-004, MENUIMP-006), and never the form, whose login the site has
+taken.
 
 #### Scenario: fourteen new scores
 - **GIVEN** PlayerFour started an import from the menu, and it has saved 14 scores
@@ -177,8 +181,8 @@ worded as the import words it.
 - **THEN** the panel says "Import complete" and "Imported 14 new scores", with "View your session"
 
 ### Requirement: MENUIMP-013 It waits for the connection, and the panel does not
-Importing needs the page's live connection. While that is not up, the "Import Scores" buttons MUST be off on Phoenix
-and Phoenix 2, over "Importing needs a connection." once it takes longer than a moment; the rest of the panel MUST work
+Importing needs the page's live connection. While that is not up, everything to press in it MUST be off on Phoenix and
+Phoenix 2, over "Importing needs a connection." once it takes longer than a moment; the rest of the panel MUST work
 without waiting for it (see PAGE-003).
 
 #### Scenario: the connection has dropped

@@ -53,6 +53,8 @@ be kept.
 | a page of the menu, or another page the search finds | that page |
 | a community's leaderboard | a page of its own for each community |
 | a tier list folder | that folder, never a page |
+| Tier Lists itself, on a mix whose folders have addresses (see RECENT-004) | nothing |
+| a part of a page, reached by a `#` in its address, such as Daily Step | the page it is on |
 | Home | nothing |
 
 #### Scenario: a community's board

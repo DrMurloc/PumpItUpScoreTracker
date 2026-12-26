@@ -14,7 +14,7 @@ The approved mock puts the search, the menu, your recent pages and a light impor
 - An answer over all of it takes 1.4 ms in the browser.
 - The live site compresses what it sends, pages and files both.
 - No two songs of a mix share an address.
-- An import signs in to PIUGAME before it answers "Started", so a password can be kept after that and not before.
+- An import's "Started" doesn't say whether PIUGAME took the password, so the menu's import asks PIUGAME first and keeps a password only after that.
 
 ## Decisions
 
@@ -24,7 +24,7 @@ The approved mock puts the search, the menu, your recent pages and a light impor
 
 **D3. Only people come from the server,** over plain HTTP and not over the live connection, because a locked phone drops that. It's a POST, so a typed name is in no address, no log and not in Clarity. The queries are today's. They decide who may see whom, as today, and nothing of theirs goes into a file. People come late, so they never take the marked row from something that was there first. It has a rate limit, since an address is easier to scrape than a connection.
 
-**D4. Razor draws the rows, the script fills them.** The page holds one empty row of each kind, made with the site's own components: the difficulty ball, the jacket, the face, the player's name. The script copies one and puts in the text, the picture and the link. So a ball looks the same everywhere, and nothing is drawn twice.
+**D4. Razor draws the rows, the script fills them.** The page holds one empty row of each kind and one ball for each kind of chart, made with the site's own components: the difficulty ball, the jacket, the face, the player's name. The script copies one and puts in the text, the picture and the link. So a ball looks the same everywhere, and nothing is drawn twice.
 
 **D5. One script does the matching,** with a table of 119 examples it has to pass, in all nine languages. Capitals, accents, spaces and signs don't count, hiragana finds katakana, a half-typed Korean syllable finds the whole one, and two kanji are enough inside a word. English always matches too. A country's community is found by the country's name in the reader's language, which the browser knows, so nobody translates 94 names. Chart pickers keep today's matching. That's two matchers for now, on purpose: theirs answers with one chart, this one with a song.
 

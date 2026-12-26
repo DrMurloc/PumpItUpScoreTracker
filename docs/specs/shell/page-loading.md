@@ -96,7 +96,8 @@ once, then one every three seconds; when all twelve fail, the card MUST offer to
 ### Requirement: PAGE-006 The reconnect card says what still works and what to press
 While a page's live connection is in trouble, a card MUST show in the corner under the app bar, leaving the page
 uncovered and undimmed, and MUST read as the table says for the connection's state; the card MUST be hidden while the
-connection is up.
+connection is up. While the menu's panel is open the card MUST stand at the bottom right, and an open sheet MUST cover
+it (see NAV-026, NAV-029).
 
 | The live connection | Title | Second line | Button |
 |---|---|---|---|

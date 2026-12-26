@@ -316,11 +316,12 @@ The importer the menu and the avatar menu lead to MUST be `/UploadXXScores` on a
 
 ### Requirement: NAV-025 Menu and the search open one panel, and only one thing is open at a time
 Menu and the search box MUST open the same panel, as the table says, always with the cursor in an empty search box. The
-mix pill (see CURMIX-002) and the avatar (see NAV-009) MUST each open a menu of their own when pressed and close it
-when pressed again. Opening one of the three MUST close the others, and pointing at one MUST NOT open it. What is open
-MUST close on a press outside it, on following one of its links, and on Escape; with something typed in the search box,
+mix pill (see CURMIX-002) and the avatar (see NAV-009) MUST each open a menu of their own when pressed and close it when
+pressed again. Opening one of the three MUST close the others, and pointing at one MUST NOT open it. What is open MUST
+close on a press outside it, on following one of its links, and on Escape; with something typed in the search box,
 Escape MUST empty the box first and close the panel only when pressed again. A dialog of the page that opens MUST close
-the panel too.
+the panel too. A tablet turned across 960 pixels with the panel open MUST show it in its other form (see NAV-026,
+NAV-029), with what was typed.
 
 | Press | The panel |
 |---|---|
@@ -397,13 +398,14 @@ held, and each MUST do what the second table says.
 - **THEN** it reads Tiers, Charts, Sign in, Menu
 
 ### Requirement: NAV-029 Below 960 pixels the panel is one sheet
-Below 960 pixels wide the panel MUST open as a sheet over the page, above the bottom nav, with "Back" and the search
-box at its top and the cursor in the box, so a phone's keyboard comes up. Under them it MUST hold the table's parts, in
+Below 960 pixels wide the panel MUST open as a sheet over the page, above the bottom nav, with "Back" and the search box
+at its top and the cursor in the box, so a phone's keyboard comes up. Under them it MUST hold the table's parts, in
 order, and while something is typed what the search finds (see SEARCH-015), with the import when it is what was looked
 for, and nothing else. Every entry of the menu MUST be there, one press away, two side by side or three from 700 pixels
-wide, each with its icon from 360 pixels. Scrolling the sheet MUST put the keyboard away, and pressing the search box
-MUST bring it back. The sheet MUST close as NAV-025 says, and on "Back" and the phone's own Back too, which MUST leave
-the player where they were on the page behind it. That page MUST NOT scroll while the sheet is open.
+wide, each with its icon from 360 pixels. Scrolling the sheet while the box is empty MUST put the keyboard away, and
+pressing the search box MUST bring it back. The sheet MUST close as NAV-025 says, and on "Back" and the phone's own Back
+too, which MUST leave the player where they were on the page behind it. That page MUST NOT scroll while the sheet is
+open.
 
 | Order | Part |
 |---|---|
