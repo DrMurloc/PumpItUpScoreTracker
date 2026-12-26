@@ -1,0 +1,80 @@
+<RecapSheet Name="@Sheet">
+    <div class="pg">
+        <h2 id="t-@Sheet" data-fit="2"><Say Text="@L["Where the time went"]" /></h2>
+        <p class="said"><Say Text="@L["{0} hours at the arcade, {1} with a song on."]" With="[SaidValue.Few(Of.HoursAtTheArcade), SaidValue.Few(Of.HoursOfSongs)]" /></p>
+        <div class="fit">
+            <span class="big" style="--a:@Invariant($"{_wide / _tall:0.000}");--n:@_lit;--lit:@Invariant($"{_lit * 100d / _lines:0.00}")%">
+                @Number("off")
+                @Number("on")
+                <svg viewBox="0 0 100 @_lines" preserveAspectRatio="none" aria-hidden="true"><path d="@string.Concat(Enumerable.Range(1, _lines - 1).Select(line => $"M-8 {line}H108"))" stroke="var(--ground)" stroke-width=".25" /></svg>
+            </span>
+        </div>
+        <div class="rest">
+            <p><Say Text="@_other.Text" With="_other.With" /></p>
+            <p class="key"><Say Text="@_key.Text" With="_key.With" /></p>
+        </div>
+    </div>
+</RecapSheet>
+
+@code {
+    public const string Sheet = "sh-time";
+
+    private const int MinutesOfAnHour = 60;
+    private const double LinesAtMost = 72.5;
+    private const int Gap = 8;
+    private const double Leaning = .123;
+
+    private static readonly int[] Steps = [60, 120, 300, 600, 1_200, 3_000];
+
+    private IReadOnlyList<(double X, string Path)> _digits = [];
+    private Sentence _key = null!;
+    private int _lines;
+    private int _lit;
+    private Sentence _other = null!;
+    private double _tall;
+    private double _wide;
+
+    [Parameter] [EditorRequired] public MoreDoor.WhereTheTimeWent Of { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        var step = Of.MinutesAtTheArcade < 10 * MinutesOfAnHour
+            ? 15
+            : Steps.FirstOrDefault(step => Of.MinutesAtTheArcade / (double)step <= LinesAtMost, 6_000);
+        _lines = Math.Max(1, (int)Math.Round(Of.MinutesAtTheArcade / (double)step, MidpointRounding.AwayFromZero));
+        _lit = Math.Min(_lines, Math.Max(1, (int)Math.Round(Of.MinutesOfSongs / (double)step, MidpointRounding.AwayFromZero)));
+        _key = step switch
+        {
+            < MinutesOfAnHour => new Sentence(L["Every line is {0} minutes."], step),
+            MinutesOfAnHour => new Sentence(L["Every line is an hour."]),
+            _ => new Sentence(L["Every line is {0} hours."], step / MinutesOfAnHour)
+        };
+        var rest = Of.HoursAtTheArcade - Of.HoursOfSongs;
+        _other = rest == 1
+            ? new Sentence(L["The other hour: in line, or picking the next one."])
+            : new Sentence(L["The other {0}: in line, or picking the next one."], SaidValue.Few(rest));
+        Draw(Invariant($"{Of.HoursAtTheArcade}"));
+    }
+
+    private void Draw(string number)
+    {
+        var digits = number.Select(digit => (Digit: digit, MachineDigits.Of(digit)!.Width)).ToArray();
+        var wide = digits.Sum(digit => digit.Width + Gap) - Gap;
+        _tall = Math.Max(MachineDigits.Height, Math.Min(230, wide / 1.55));
+        _wide = wide + _tall * Leaning;
+        _digits = digits.Select((digit, i) => ((double)digits.Take(i).Sum(before => before.Width + Gap),
+            MachineDigits.WithLongerStems(digit.Digit, _tall - MachineDigits.Height))).ToArray();
+    }
+
+    private RenderFragment Number(string which) => __builder =>
+    {
+        <svg class="@which" viewBox="0 0 @Invariant($"{_wide:0.0} {_tall:0.0}")" preserveAspectRatio="none" aria-hidden="true">
+            <g fill="currentColor" fill-rule="evenodd" transform="translate(@Invariant($"{_tall * Leaning:0.0}") 0) skewX(-7)">
+                @foreach (var (x, path) in _digits)
+                {
+                    <path transform="translate(@Invariant($"{x}") 0)" d="@path" />
+                }
+            </g>
+        </svg>
+    };
+}

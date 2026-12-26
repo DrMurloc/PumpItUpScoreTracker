@@ -7,11 +7,12 @@ public static class Signs
 {
     public static IEnumerable<Sign> On(OpenedRecap recap)
     {
-        var onTheCard = recap.Deck.Card?.Proofs.OfType<AchievementProof>().Select(Of) ?? Array.Empty<Sign>();
-        var achieved = recap.EverybodySeen.SelectMany(person => recap.SummaryOf(person.Id)?.Achievements.Keys ?? [])
-            .Distinct().Select(achievement => SignArt.Achievements[achievement]);
+        var achievements = recap.HasPagesOfTheThings
+            ? SignArt.Achievements.Values
+            : recap.Deck.Card?.Proofs.OfType<AchievementProof>().Select(Of) ?? [];
+        var doors = recap.Deck.More?.Doors.Select(door => DoorSigns.All[door.GetType()]) ?? [];
         return SignArt.Types.Values.Concat(SignArt.KindsOfYear.Values).Append(SignArt.Shoes).Append(SignArt.Foot)
-            .Append(SignArt.Hand).Concat(onTheCard).Concat(achieved).DistinctBy(sign => sign.Id);
+            .Append(SignArt.Hand).Concat(achievements).Concat(doors).DistinctBy(sign => sign.Id);
     }
 
     public static Sign Of(AchievementProof proof)

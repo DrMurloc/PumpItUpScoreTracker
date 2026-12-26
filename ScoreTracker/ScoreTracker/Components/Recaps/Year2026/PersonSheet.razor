@@ -8,16 +8,19 @@
                     {
                         <span class="cut">@Of.Community</span>
                     }
-                    @if (Of.Person.Country is { } country)
+                    @if (!Of.IsThePlayer && Of.Person.Country is { } country)
                     {
                         <span class="land cut"><FlagPaint Of="@country" /><b class="cut">@RecapWords.Typeset(country)</b></span>
                     }
                 </p>
             </div>
-            <div class="is">
-                @foreach (var kind in Of.Kinds)
+            <div class="is" data-copy="@(Of.IsThePlayer || Of.Kinds.Count == 0 ? null : string.Join(' ', Of.Kinds.Select(kind => kind.Key)))">
+                @if (Of.IsThePlayer)
                 {
-                    <div class="@(kind.IsYoursToo ? "thing too" : "thing")" data-copy="@kind.Key"></div>
+                    foreach (var kind in Of.Kinds)
+                    {
+                        <KindTile Of="kind" IsOnYourOwnPage="true" />
+                    }
                 }
             </div>
             <div class="meet">
@@ -30,9 +33,12 @@
                     </div>
                 }
                 <div class="two">
-                    <Figure As="Poses.Of(Of.Type)" Of="Of.Person" Class="them" />
-                    <span data-copy="@You"></span>
-                    <svg class="pow" viewBox="0 0 70 70" aria-hidden="true"><path d="M35 24V4M46 28 60 13M49 38H68M24 28 10 13M21 38H2" /></svg>
+                    <Figure As="Poses.Of(Of.Type)" Of="Of.Person" Class="@(Of.IsThePlayer ? "them me" : "them")" />
+                    @if (!Of.IsThePlayer)
+                    {
+                        <span data-copy="@You"></span>
+                        <svg class="pow" viewBox="0 0 70 70" aria-hidden="true"><path d="M35 24V4M46 28 60 13M49 38H68M24 28 10 13M21 38H2" /></svg>
+                    }
                 </div>
             </div>
             <i class="floor"></i>
@@ -41,7 +47,14 @@
             @if (Of.InCommon.Count > 0)
             {
                 <section class="ground first">
-                    <h3><span><Say Text="@L["Common ground"]" /></span><NumberArt Text="@Recap.Words.Count(Of.InCommon.Count)" Line="0" /></h3>
+                    @if (Of.IsThePlayer)
+                    {
+                        <h3><Say Text="@L["All yours"]" /></h3>
+                    }
+                    else
+                    {
+                        <h3><span><Say Text="@L["Common ground"]" /></span><NumberArt Text="@Recap.Words.Count(Of.InCommon.Count)" Line="0" /></h3>
+                    }
                     <ul>@Tiles(Of.InCommon)</ul>
                 </section>
             }
@@ -65,7 +78,7 @@
 
     [Parameter] [EditorRequired] public PersonsPage Of { get; set; } = null!;
 
-    private RenderFragment Tiles(IEnumerable<ThingHeld> things) => __builder =>
+    private RenderFragment Tiles(IEnumerable<Thing> things) => __builder =>
     {
         foreach (var thing in things)
         {

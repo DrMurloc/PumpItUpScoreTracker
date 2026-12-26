@@ -22,6 +22,7 @@ internal sealed class RecapPlayerBuilder
     private readonly List<Name> _titles = new();
     private readonly HashSet<Guid> _worldBoards = new();
     private Guid _id = Guid.NewGuid();
+    private int _worldBoardsOfBefore;
     private Guid? _secondAccountOf;
     private PlayerStatsRecord? _ratings;
     private Name? _country;
@@ -61,6 +62,8 @@ internal sealed class RecapPlayerBuilder
     }
 
     public RecapPlayerBuilder OnWorldBoards(params Guid[] charts) { _worldBoards.UnionWith(charts); return this; }
+
+    public RecapPlayerBuilder OnMoreWorldBoardsBefore(int boards) { _worldBoardsOfBefore = boards; return this; }
 
     public RecapPlayerBuilder AtLevel(double level)
     {
@@ -110,6 +113,12 @@ internal sealed class RecapPlayerBuilder
         return this;
     }
 
+    public RecapPlayerBuilder InFirst(Chart chart, int names, params DateTimeOffset[] weeks)
+    {
+        ListOf(_places, MixEnum.Phoenix2).Add(new AccountPlacement(_id, chart.Id, 1, 300, names) { WeeksInFirst = weeks });
+        return this;
+    }
+
     public RecapPlayer Build()
     {
         return new RecapPlayer(_id, _secondAccountOf, new PlayerScores(
@@ -121,7 +130,8 @@ internal sealed class RecapPlayerBuilder
             _places.ToDictionary(mix => mix.Key, mix => (IReadOnlyList<AccountPlacement>)mix.Value),
             _dailySteps, _ratings, _country, _showsHardmode, _titles)
         {
-            FirstSeen = _firstSeen, PhoenixRatings = _ratedOnPhoenix, WorldBoards = _worldBoards
+            FirstSeen = _firstSeen, PhoenixRatings = _ratedOnPhoenix, WorldBoards = _worldBoards,
+            WorldBoardsOfTheTime = _worldBoards.Count + _worldBoardsOfBefore
         };
     }
 

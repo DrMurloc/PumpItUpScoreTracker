@@ -40,18 +40,21 @@ namespace ScoreTracker.Domain.SecondaryPorts
             DateTimeOffset until, int minimumNames, Guid? userId = null,
             CancellationToken cancellationToken = default);
 
-        Task<IReadOnlyList<AccountOnBoard>> GetAccountsOnChartBoards(MixEnum mix, DateTimeOffset until,
-            Guid? userId = null, CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<AccountOnBoard>> GetAccountsOnChartBoards(MixEnum mix, DateTimeOffset from,
+            DateTimeOffset until, Guid? userId = null, CancellationToken cancellationToken = default);
 
         Task<IReadOnlyDictionary<Guid, double>> GetAveragePopularity(MixEnum mix,
             CancellationToken cancellationToken = default);
     }
 
     [ExcludeFromCodeCoverage]
-    public sealed record AccountPlacement(Guid UserId, Guid ChartId, int Place, int Names, int NamesInFirst);
+    public sealed record AccountPlacement(Guid UserId, Guid ChartId, int Place, int Names, int NamesInFirst)
+    {
+        public IReadOnlyList<DateTimeOffset> WeeksInFirst { get; init; } = Array.Empty<DateTimeOffset>();
+    }
 
     [ExcludeFromCodeCoverage]
-    public sealed record AccountOnBoard(Guid UserId, Guid ChartId);
+    public sealed record AccountOnBoard(Guid UserId, Guid ChartId, bool IsStillThere);
 
     [ExcludeFromCodeCoverage]
     public sealed record OfficialChartRanking(int Places, int LowestScore);

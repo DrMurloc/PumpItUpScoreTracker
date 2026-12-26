@@ -56,7 +56,7 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
     private static string DeckOf(int plays)
     {
         return $"{{\"facts\":[{{\"mix\":\"Phoenix2\",\"plays\":{plays},\"chartsPassed\":0,\"sessions\":0,\"days\":0,"
-               + $"\"hoursInSessions\":0,\"hoursOfSongs\":0,\"hardestPass\":{{\"chartId\":\"{Chart}\",\"level\":21}}}}]}}";
+               + $"\"hoursInSessions\":0,\"hoursOfSongs\":0,\"hardestPass\":{{\"chartId\":\"{Chart}\",\"level\":21}}}}],\"known\":[]}}";
     }
 
     [Fact]

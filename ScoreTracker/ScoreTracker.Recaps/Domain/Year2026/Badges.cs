@@ -70,11 +70,9 @@ internal static class Badges
             .ToDictionary(badge => badge.Key, badge => badge.Measured!.Value);
     }
 
-    public static IReadOnlyDictionary<Badge2026, int> HoldersAmong(
-        IReadOnlyCollection<IReadOnlyDictionary<Badge2026, MeasuredBadge>> players)
+    public static IReadOnlyDictionary<Badge2026, int> HoldersAmong(IReadOnlyCollection<IReadOnlySet<Badge2026>> players)
     {
-        return All.Keys.ToDictionary(key => key,
-            key => players.Count(player => player.TryGetValue(key, out var measured) && measured.IsEarned));
+        return All.Keys.ToDictionary(key => key, key => players.Count(player => player.Contains(key)));
     }
 
     private static Func<PlayersYear, Measure?> OfFiftyPlays(Func<PlayersYear, Share> shareOf, int least,

@@ -73,10 +73,9 @@ internal static class Achievements
             .ToDictionary(achievement => achievement.Key, achievement => achievement.Deed!);
     }
 
-    public static IReadOnlyDictionary<Achievement2026, int> HoldersAmong(
-        IReadOnlyCollection<IReadOnlyDictionary<Achievement2026, Deed>> players)
+    public static IReadOnlyDictionary<Achievement2026, int> HoldersAmong(IReadOnlyCollection<IReadOnlySet<Achievement2026>> players)
     {
-        return All.Keys.ToDictionary(key => key, key => players.Count(player => player.ContainsKey(key)));
+        return All.Keys.ToDictionary(key => key, key => players.Count(player => player.Contains(key)));
     }
 
     private static Deed? TwoBadgesNobodyElseHolds(PlayersYear year, Others others)
