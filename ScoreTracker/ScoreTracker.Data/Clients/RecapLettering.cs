@@ -6,7 +6,8 @@ namespace ScoreTracker.Data.Clients;
 internal sealed class RecapLettering
 {
     private const float MeasuredAt = 100;
-    private const char SpaceThatHolds = '\u00a0';
+
+    private static readonly Rune Space = new(' ');
 
     private static readonly Lazy<SKTypeface> NamesInKorean = Font("recap-names-ko");
     private static readonly Lazy<SKTypeface> NamesInJapanese = Font("recap-names-ja");
@@ -47,7 +48,7 @@ internal sealed class RecapLettering
     public IReadOnlyList<(SKTypeface Face, string Text)> RunsOf(string text)
     {
         var runs = new List<(bool IsOurs, List<Rune> Letters)>();
-        foreach (var letter in text.Replace(SpaceThatHolds, ' ').EnumerateRunes().Where(letter => _faces.Any(face => Has(face, letter))))
+        foreach (var letter in text.EnumerateRunes().Select(OneWeHave).OfType<Rune>())
         {
             var isOurs = Has(_faces[0], letter);
             if (runs.Count == 0 || runs[^1].IsOurs != isOurs) runs.Add((isOurs, new List<Rune>()));
@@ -55,6 +56,13 @@ internal sealed class RecapLettering
         }
 
         return runs.SelectMany(run => InOneFaceWherePossible(run.Letters)).ToArray();
+    }
+
+    private Rune? OneWeHave(Rune letter)
+    {
+        if (_faces.Any(face => Has(face, letter))) return letter;
+
+        return Rune.IsWhiteSpace(letter) ? Space : null;
     }
 
     private IEnumerable<(SKTypeface Face, string Text)> InOneFaceWherePossible(IReadOnlyCollection<Rune> letters)

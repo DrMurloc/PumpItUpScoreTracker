@@ -62,6 +62,13 @@ public sealed class RecapPictureTests
 
     [Fact]
     [Trait("Verifies", "DECK-026")]
+    public async Task ASpaceNoneOfOurFilesHasIsStillASpace()
+    {
+        Assert.Equal(await _renderer.RenderRecapCard(CardOf("957 384")), await _renderer.RenderRecapCard(CardOf("957\u202f384")));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-026")]
     public async Task ALetterNoneOfOurFilesHasIsLeftOut()
     {
         Assert.Equal(await _renderer.RenderRecapCard(CardOf("AB")), await _renderer.RenderRecapCard(CardOf("\U0001F9EAA\u200eB")));
