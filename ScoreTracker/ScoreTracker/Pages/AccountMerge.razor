@@ -177,7 +177,8 @@
         }
 
         var query = HttpUtility.ParseQueryString(new Uri(NavManager.Uri).Query);
-        _returnUrl = query.Get("returnUrl");
+        var back = query.Get("returnUrl");
+        _returnUrl = SignInReturnUrl.IsLocal(back) ? back : null;
         if (Guid.TryParse(query.Get("with"), out var withId) && withId != CurrentUser.User.Id)
         {
             _other = await Mediator.Send(new GetUserByIdQuery(withId));

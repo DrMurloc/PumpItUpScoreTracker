@@ -89,6 +89,42 @@ public sealed class SigningOutFromAPageTests : ComponentTestBase
     [Trait("Verifies", "MERGE-012")]
     public async Task AMergeLeavesThroughLogoutOnlyWhenItKeepsTheOtherAccount(bool keepsTheOther)
     {
+        await Merge($"/Account/Merge?with={PlayerTwo.Id}", keepsTheOther);
+
+        if (keepsTheOther) AssertLeavesThroughLogout();
+        else Assert.Equal("/Account", _navigation.History.First().Uri);
+    }
+
+    [Theory]
+    [InlineData("/Setup")]
+    [InlineData("/Setup?from=PiuGame&returnUrl=%2FCommunityTools")]
+    [InlineData("/UploadPhoenixScores")]
+    [Trait("Verifies", "MERGE-012")]
+    public async Task AMergeComesBackToThePageThatOpenedIt(string opener)
+    {
+        await Merge($"/Account/Merge?with={PlayerTwo.Id}&returnUrl={Uri.EscapeDataString(opener)}");
+
+        Assert.Equal(opener, _navigation.History.First().Uri);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("UploadPhoenixScores")]
+    [InlineData("https://elsewhere.example/")]
+    [InlineData("//elsewhere.example/")]
+    [InlineData("/\\elsewhere.example/")]
+    [InlineData("/\t/elsewhere.example/")]
+    [InlineData("javascript:alert(1)")]
+    [Trait("Verifies", "MERGE-012")]
+    public async Task AMergeEndsOnTheAccountPageWhenTheAddressIsNoPageOfThisSite(string address)
+    {
+        await Merge($"/Account/Merge?with={PlayerTwo.Id}&returnUrl={Uri.EscapeDataString(address)}");
+
+        Assert.Equal("/Account", _navigation.History.First().Uri);
+    }
+
+    private async Task Merge(string address, bool keepsTheOther = false)
+    {
         Mediator.Setup(m => m.Send(It.IsAny<GetUserByIdQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(PlayerTwo);
         Mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
@@ -97,15 +133,12 @@ public sealed class SigningOutFromAPageTests : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetPlayerStatsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new PlayerStatsRecord(PlayerOne.Id, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
         Services.GetRequiredService<AccountProofService>().RecordProof(PlayerOne.Id, PlayerTwo.Id);
-        _navigation.NavigateTo($"/Account/Merge?with={PlayerTwo.Id}");
+        _navigation.NavigateTo(address);
         var page = RenderComponent<AccountMerge>();
         await Press(page, "Keep this account", keepsTheOther ? 1 : 0);
         await page.Find("input").ChangeAsync(new Microsoft.AspNetCore.Components.ChangeEventArgs { Value = keepsTheOther ? "PlayerOne" : "PlayerTwo" });
 
         await Press(page, "Merge Accounts");
-
-        if (keepsTheOther) AssertLeavesThroughLogout();
-        else Assert.Equal("/Account", _navigation.History.First().Uri);
     }
 
     private static Task Press(IRenderedFragment page, string words, int which = 0)

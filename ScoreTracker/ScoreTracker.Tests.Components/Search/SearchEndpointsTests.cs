@@ -192,6 +192,19 @@ public sealed class SearchEndpointsTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SEARCH-012")]
+    public async Task TheSongsAreReadOnceForTheirAddressAndEverybodyWhoAsksForTheFile()
+    {
+        var address = await SongsAddress();
+        var file = await Get(address);
+        _viewer = PlayerOne;
+
+        Assert.Equal(($"public, {Kept}", file.Body), await Get(address));
+        Assert.Equal(("no-store", file.Body), await Get("/Search/Songs/phoenix-2/old"));
+        _mediator.Verify(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     public async Task AChangedListGetsANewAddressAndTheOldOneAnswersWithTodaysAndIsNotKept()
     {
         var old = await DestinationsAddress();
