@@ -42,9 +42,17 @@ internal sealed class RecapCardPainter(SKCanvas canvas, RecapShareCard card,
     public void Draw()
     {
         Light();
-        if (card.IsOnTheStage) OnTheStage();
-        else Label();
-        NamePlate();
+        if (card.IsOnTheStage)
+        {
+            NamePlate(214, MathF.Min(480, OnTheStage() - 268));
+        }
+        else
+        {
+            Label();
+            NamePlate(176, 560);
+            Face(96, 90, 70);
+        }
+
         WhatBacksItUp();
     }
 
@@ -120,21 +128,17 @@ internal sealed class RecapCardPainter(SKCanvas canvas, RecapShareCard card,
             MathF.Min(1168 - sign.Width, MathF.Max(680, 80 + WidthOf(label) * size - sign.Width)), top - sign.Height + 2);
     }
 
-    private void OnTheStage()
+    private float OnTheStage()
     {
         Curtain(x => x);
         Curtain(x => Width - x);
         var width = WidthOf(card.Label);
         var size = MathF.Min(262, 940 / width);
         RecapLettering.Titles.Draw(canvas, card.Label, 84, 470, size, Black);
-        if (IsInSquareLetters(card.Label) && 84 + width * size < 760)
-        {
-            Player(84 + width * size + 40, 484, 7.4f);
-            return;
-        }
+        if (IsInSquareLetters(card.Label) && 84 + width * size < 760) return Player(84 + width * size + 40, 484, 7.4f);
 
         var seat = 84 + (width - RecapLettering.Titles.WidthOf(card.Label[^2..]) + RecapLettering.Titles.WidthOf(card.Label[^2..^1]) * .9f) * size;
-        Player(MathF.Min(seat - 104, 960), 470 - .5f * size, 6.3f);
+        return Player(MathF.Min(seat - 104, 960), 470 - .5f * size, 6.3f);
     }
 
     private void Curtain(Func<float, float> side)
@@ -153,9 +157,10 @@ internal sealed class RecapCardPainter(SKCanvas canvas, RecapShareCard card,
         }
     }
 
-    private void Player(float x, float foot, float scale)
+    private float Player(float x, float foot, float scale)
     {
         const float ground = 39.8f;
+        const float rim = 10.6f;
         (float Width, (double X, double Y)[] Joints)[] limbs =
         [
             (7.4f, [(12.2, 14), (12, 22)]), (4.2f, [(10.2, 24), (6.4, 37.8)]), (4.2f, [(13.8, 24), (18.8, 30.4), (17.4, 37.8)]),
@@ -163,9 +168,10 @@ internal sealed class RecapCardPainter(SKCanvas canvas, RecapShareCard card,
         ];
         var head = At((12.4, .8));
         foreach (var limb in limbs) Draw(limb.Joints, limb.Width + 2.6f, Gold);
-        Circle(head.X, head.Y, 10.6f * scale, Gold);
+        Circle(head.X, head.Y, rim * scale, Gold);
         foreach (var limb in limbs) Draw(limb.Joints, limb.Width, Black);
         Face(head.X, head.Y, 9.4f * scale);
+        return head.X - rim * scale;
 
         SKPoint At((double X, double Y) joint)
         {
@@ -178,9 +184,8 @@ internal sealed class RecapCardPainter(SKCanvas canvas, RecapShareCard card,
         }
     }
 
-    private void NamePlate()
+    private void NamePlate(float x, float longest)
     {
-        var (x, longest) = card.IsOnTheStage ? (214f, 480f) : (176f, 560f);
         var brand = $"PIU Scores {card.Edition}";
         var end = x + RecapLettering.Plain.WidthOf(brand) * 34;
         Shape(Black, (x - 40, 26), (end + 40, 26), (end + 30, 72), (x - 40, 72));
@@ -193,8 +198,6 @@ internal sealed class RecapCardPainter(SKCanvas canvas, RecapShareCard card,
             Shape(White, (x - 40, 72), (end + 44, 72), (end + 27, 150), (x - 40, 150));
             RecapLettering.Bold.Draw(canvas, card.Name, x, 111 + size * .34f, size, Black);
         }
-
-        if (!card.IsOnTheStage) Face(96, 90, 70);
     }
 
     private void Face(float x, float y, float radius)

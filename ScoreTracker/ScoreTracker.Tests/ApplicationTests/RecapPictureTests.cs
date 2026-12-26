@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using ScoreTracker.Data.Clients;
 using ScoreTracker.Domain.Records;
@@ -58,6 +59,23 @@ public sealed class RecapPictureTests
         for (var x = NameStartsAt; x < NameStartsAt + font.MeasureText(letters.GetGlyphs(name)); x++)
         for (var y = 80; y < 148; y++)
             Assert.True(expected.GetPixel(x, y) == picture.GetPixel(x, y), $"{name} is drawn another way at {x}, {y}");
+    }
+
+    [Theory]
+    [InlineData("The Debut")]
+    [InlineData("El debut")]
+    [InlineData("데뷔")]
+    [InlineData("デビュー")]
+    [Trait("Verifies", "DECK-026")]
+    public async Task ALongNameDoesNotCoverThePlayerOnTheStage(string label)
+    {
+        async Task<int> SeenOfTheFace(string name)
+        {
+            using var picture = SKBitmap.Decode(await _renderer.RenderRecapCard(CardOf(name) with { IsOnTheStage = true, Label = label }));
+            return picture.Pixels.Count(pixel => pixel == SKColor.FromHsl(95, 38, 30));
+        }
+
+        Assert.Equal(await SeenOfTheFace("P"), await SeenOfTheFace("A NAME OF THIRTY-FOUR LETTERS, WIDE"));
     }
 
     [Fact]
