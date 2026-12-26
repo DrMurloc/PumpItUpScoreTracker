@@ -52,7 +52,7 @@ public sealed class RecapShareTests(E2EAppFixture fixture) : RecapBrowserTestBas
     public async Task APhonesShareSheetGetsThePictureAndTheAddressAndThePrivatePlayersThePictureAlone()
     {
         var open = await ARecapOf(Told);
-        var hidden = await ARecapOf(Told, false, "PLAYERTWO");
+        var hidden = await ARecapOf(Told, false, "PLAYERTWO", false);
 
         Assert.Equal($"PLAYERONE’s 2026 | {new Uri(new Uri(Fixture.BaseUrl), open)} | image/png true", await SharedFromAPhone(open, false));
         Assert.Equal("PLAYERTWO’s 2026 | no address | image/png true", await SharedFromAPhone(hidden, true));
@@ -63,7 +63,7 @@ public sealed class RecapShareTests(E2EAppFixture fixture) : RecapBrowserTestBas
     public async Task WithoutAShareSheetTheAddressIsCopiedAndThePrivatePlayersCardHasNoButton()
     {
         var open = await ARecapOf(Told);
-        var hidden = await ARecapOf(Told, false, "PLAYERTWO");
+        var hidden = await ARecapOf(Told, false, "PLAYERTWO", false);
         await Browser.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
         await Open(open);
         await GoTo("card");
@@ -85,7 +85,7 @@ public sealed class RecapShareTests(E2EAppFixture fixture) : RecapBrowserTestBas
     public async Task ThePageNamesThePictureWhichAnswersAVisitorOnlyWhileThePlayerIsPublic()
     {
         var open = await ARecapOf(Told);
-        var hidden = await ARecapOf(Told, false, "PLAYERTWO");
+        var hidden = await ARecapOf(Told, false, "PLAYERTWO", false);
 
         Assert.Contains($"<meta property=\"og:image\" content=\"https://piuscores.arroweclip.se{open}/Card.png?culture=en-US\"",
             await Client.GetStringAsync(open));
