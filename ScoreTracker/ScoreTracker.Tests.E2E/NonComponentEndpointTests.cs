@@ -40,7 +40,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
 
         var body = await response.Content.ReadAsStringAsync();
-        Assert.DoesNotContain("shell-appbar", body);
+        Assert.DoesNotContain("data-panel=\"bar\"", body);
     }
 
     [Theory]
@@ -99,7 +99,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
         Assert.Contains("nf-miss", body);
-        Assert.Contains("shell-appbar", body);
+        Assert.Contains("data-panel=\"bar\"", body);
     }
 
     [Fact]
@@ -368,6 +368,6 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
 
         Assert.NotEqual(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
-        Assert.DoesNotContain("shell-appbar", body);
+        Assert.DoesNotContain("data-panel=\"bar\"", body);
     }
 }

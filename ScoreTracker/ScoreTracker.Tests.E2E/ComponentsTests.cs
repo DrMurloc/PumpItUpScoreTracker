@@ -41,7 +41,7 @@ public sealed class ComponentsTests : IAsyncLifetime
         var html = await response!.TextAsync();
         Assert.Equal(200, response.Status);
         Assert.Contains("<title>Icon · PIU Scores components</title>", html);
-        Assert.All(new[] { "MudBlazor", "site.css", "shell-appbar", "bottom-nav" }, part => Assert.DoesNotContain(part, html));
+        Assert.All(new[] { "MudBlazor", "site.css", "data-panel=\"bar\"", "data-panel=\"slots\"" }, part => Assert.DoesNotContain(part, html));
         var favorite = _page.Locator(".live:not([aria-busy]) [aria-label=Favorite]");
         await favorite.ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
         await Expect(favorite).ToHaveAttributeAsync("aria-pressed", "true");
@@ -59,7 +59,7 @@ public sealed class ComponentsTests : IAsyncLifetime
         var response = await _page.GotoAsync(address);
 
         Assert.Equal(404, response!.Status);
-        await Expect(_page.Locator(owner ? "[data-panel=bar]" : "header.shell-appbar")).ToBeVisibleAsync();
+        await Expect(_page.Locator("[data-panel=bar]")).ToBeVisibleAsync();
         await Expect(_page.Locator(".nf-eyebrow")).ToBeVisibleAsync();
     }
 
@@ -68,8 +68,8 @@ public sealed class ComponentsTests : IAsyncLifetime
     {
         var html = await (await _page.GotoAsync("/About"))!.TextAsync();
 
-        Assert.Contains("\"./js/nav.js\"", html);
-        Assert.DoesNotContain("ScoreTracker.Components", html);
+        Assert.Contains("\"./js/page-dock.js\"", html);
+        Assert.DoesNotContain("\"./_content/ScoreTracker.", html);
         Assert.DoesNotContain("ScoreTracker.Storybook", html);
     }
 
