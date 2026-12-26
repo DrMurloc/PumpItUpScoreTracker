@@ -1,6 +1,6 @@
 (() => {
   const PICKER = '.piu-folderpicker[value]', LATER = 250, all = (what, within) => [...within.querySelectorAll(what)], boxOf = el => el.getBoundingClientRect();
-  const levelOf = code => +code.replace(/^\D+/, ''), typeOf = code => /^[a-z]+/.exec(code)[0], isOff = by => by.disabled || by.getAttribute('aria-disabled') === 'true';
+  const levelOf = code => +code.replace(/^\D+/, ''), typeOf = code => /^[a-z]+/.exec(code)[0], isOff = by => by.disabled || by.getAttribute('aria-disabled') === 'true', isLink = by => by.matches('a');
   const states = new WeakMap(), stateOf = picker => states.get(picker) ?? states.set(picker, { at: picker.getAttribute('value'), sent: 0, soon: 0 }).get(picker);
   const cellOf = (picker, code) => picker.querySelector(`.lv[data-folder="${CSS.escape(code)}"]`), free = (picker, type) => all(`.levels[data-type=${type}] > .lv`, picker).filter(cell => !isOff(cell));
   const nearest = (cells, far) => [...cells].sort((a, b) => Math.abs(far(a)) - Math.abs(far(b)))[0];
@@ -15,29 +15,33 @@
     for (const step of all('.step', picker)) {
       const to = beside(picker, code, +step.dataset.walk)?.dataset; write(step.querySelector('.to'), to?.brief ?? '');
       step.setAttribute('aria-label', to ? step.dataset.says.replace('{0}', to.name) : step.dataset.none); if (to) step.removeAttribute('aria-disabled'); else step.setAttribute('aria-disabled', 'true');
+      if (isLink(step)) { const next = to && cellOf(picker, to.folder).getAttribute('href'); if (next) { step.setAttribute('href', next); step.removeAttribute('role'); } else { step.removeAttribute('href'); step.setAttribute('role', 'link'); } }
     }
     for (const each of all('.lv[aria-current]', picker)) each.removeAttribute('aria-current'); cell.setAttribute('aria-current', 'true');
     if (by && !PIU.calm()) what.animate([{ translate: `${by * 14}px 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 160, easing: 'cubic-bezier(.2,.8,.2,1)' });
   };
   const paneOf = el => { for (let pane = el.parentElement; pane && pane !== document.body; pane = pane.parentElement) if (/auto|scroll/.test(getComputedStyle(pane).overflowY)) return pane; return document.scrollingElement; };
   const toTheTop = picker => { if (picker.dataset.stuck === undefined) return; const held = boxOf(picker).top; picker.style.position = 'static'; const own = boxOf(picker).top; picker.style.position = ''; paneOf(picker).scrollBy({ top: own - held, behavior: 'instant' }); };
-  const tell = picker => { const state = stateOf(picker); clearTimeout(state.soon); state.soon = 0; state.sent++; toTheTop(picker); picker.dispatchEvent(new CustomEvent('folderpicked', { bubbles: true, detail: { folder: state.at, number: state.sent } })); };
+  const tell = picker => { const state = stateOf(picker), cell = cellOf(picker, state.at); clearTimeout(state.soon); state.soon = 0; if (cell && isLink(cell)) { PIU.follow(cell); return; } state.sent++; toTheTop(picker); picker.dispatchEvent(new CustomEvent('folderpicked', { bubbles: true, detail: { folder: state.at, number: state.sent } })); };
   const walk = (picker, by) => {
     const state = stateOf(picker), to = beside(picker, state.at, by); if (!to || picker.querySelector('.now').getAttribute('aria-disabled') === 'true') return;
-    show(picker, to.dataset.folder, by); clearTimeout(state.soon); state.soon = setTimeout(tell, LATER, picker);
+    show(picker, to.dataset.folder, by); clearTimeout(state.soon); state.soon = setTimeout(tell, PIU.isOnItsWay() ? 0 : LATER, picker);
   };
   document.addEventListener('click', e => {
-    const by = e.target.closest?.(`${PICKER} button`), picker = by?.closest(PICKER); if (!picker || isOff(by)) return;
+    const by = e.target.closest?.(`${PICKER} :is(button, a)`), picker = by?.closest(PICKER); if (!picker || isOff(by)) return;
+    if (isLink(by)) { if (!PIU.isPlain(e) || PIU.isFollowed(by)) return; e.preventDefault(); }
     if (by.matches('.step')) { walk(picker, +by.dataset.walk); return; } if (!by.matches('.lv')) return;
     by.closest('[popover]:popover-open')?.hidePopover(); if (by.dataset.folder !== stateOf(picker).at) { show(picker, by.dataset.folder); tell(picker); }
   });
   const answered = new MutationObserver(seen => { for (const picker of new Set(seen.map(x => x.target))) { const state = stateOf(picker); if (!state.soon && +picker.dataset.heard >= state.sent && picker.getAttribute('value') !== state.at) show(picker, picker.getAttribute('value')); } });
+  addEventListener('pageshow', e => { if (e.persisted) for (const picker of all(PICKER, document)) show(picker, picker.getAttribute('value')); });
   PIU.arrives(PICKER, picker => answered.observe(picker, { attributes: true, attributeFilter: ['value', 'data-heard'] }));
 
   const stopAt = (levels, at) => all('.lv', levels).forEach(cell => { cell.tabIndex = cell === at ? 0 : -1; }), entryOf = levels => { const cells = all('.lv', levels).filter(cell => !isOff(cell)); return cells.find(cell => cell.matches('[aria-current], [aria-pressed=true]')) ?? cells[0]; };
   let typed = '', last = 0;
   document.addEventListener('keydown', e => {
     const picker = e.target.closest?.('.piu-folderpicker'), by = e.target, key = e.key; if (!picker || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+    if (key === ' ' && by.matches('a.step, a.lv')) { e.preventDefault(); by.click(); return; }
     if (by.matches('.in > :is(.step, .now)')) {
       const way = { ArrowLeft: -1, ArrowRight: 1 }[key]; if (way) { e.preventDefault(); walk(picker, way); } else if (key === 'ArrowDown' && by.matches('[popovertarget]')) { e.preventDefault(); by.click(); }
       return;

@@ -1,0 +1,156 @@
+@namespace ScoreTracker.Components
+@using Microsoft.AspNetCore.Components.Forms
+@using ScoreTracker.SharedKernel.Enums
+@inherits ChoiceBase
+@attribute [Says("Has the seven words of every field as well: `Label`, `Note`, `Help`, `Error`, `Optional`, `Disabled`, `Why`.")]
+@attribute [AnswersKey("Left, Right", "Picks, when they’re side by side.")]
+@attribute [AnswersKey("Enter, Down", "Opens the list.")]
+@attribute [AnswersKey("Up, Down", "Moves through it. A letter goes to the next mix that starts with it.")]
+@attribute [AnswersKey("Esc", "Shuts it.")]
+@inject IStringLocalizer L
+
+@Field.Around(this, _id, More.With(("data-picks", Heard), ("data-drawings", Drawings), ("data-bar", Inline ? "" : null), ("data-is", IsAList ? Picked : null), ("onpicked", Hearing)), L,
+    IsTheOnlyOne ? @<p class="only">@Logo(_primary[0])<span translate="no">@_primary[0].GetName()</span></p> : IsAList ? List : Cells, role: IsAList || IsTheOnlyOne ? "group" : "radiogroup", look: "piu-mix", drawsLabel: OwnName != null && !Inline)
+
+@code {
+    private const int SideBySide = 3;
+    private const string None = "";
+    private const string Older = "older";
+    private const string Every = "every";
+
+    private readonly string _id = Field.NewId();
+    private readonly Pick<MixEnum?> _pick = new();
+
+    private MixEnum[] _primary = [];
+    private (string Name, MixEnum[] Mixes)[] _older = [];
+
+    [CascadingParameter]
+    private MixEnum? Current { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The ones that make sense here. Up to three are side by side. The older ones go under “More mixes” by themselves.")]
+    public IReadOnlyList<MixEnum> Mixes { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The picked one. Null says “Select a mix”, or `NoneWords` where they’re given.")]
+    public MixEnum? Value { get; set; }
+
+    [Parameter]
+    [Says("A first row for no mix of its own: “Follow current mix”, with the current one behind it, or “All mixes”.")]
+    public string? NoneWords { get; set; }
+
+    [Parameter]
+    [Says("True greys one.")]
+    public Func<MixEnum, bool>? IsOff { get; set; }
+
+    [Parameter]
+    [Says("The reason: under its name in a list, under the row when they’re side by side.")]
+    public Func<MixEnum, string>? WhyOff { get; set; }
+
+    [Parameter]
+    [Says("No box: a pill for the top bar. Its label is only read aloud, and the one you’re on is first in the list.")]
+    public bool Inline { get; set; }
+
+    [Parameter]
+    [Says("A new pick. Null is the first row.")]
+    public EventCallback<MixEnum?> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool IsTheOnlyOne => _primary.Length == 1 && _older.Length == 0 && NoneWords == null;
+
+    private bool IsAList => !IsTheOnlyOne && (Inline || NoneWords != null || _older.Length > 0 || _primary.Length > SideBySide);
+
+    private string Picked => _pick.Or(Value)?.ToString() ?? None;
+
+    private bool Follows => NoneWords != null && NoneWords == L["Follow current mix"];
+
+    private string? NameId => OwnName != null ? _id : NamedBy;
+
+    private string FaceWords => _pick.Or(Value)?.GetName() ?? (NoneWords == null ? L["Select a mix"] : Follows && Current is { } now ? $"{NoneWords} {Followed(now)}" : NoneWords);
+
+    private static string Followed(MixEnum mix) => $"({mix.GetName().Replace(' ', '\u00a0')})";
+
+    protected override void OnParametersSet()
+    {
+        _primary = Mixes.Where(mix => mix.IsPrimary()).Distinct().OrderByDescending(mix => mix.DisplayOrder()).ToArray();
+        _older = Components.Mixes.Collections.Select(group => (group.Name, Mixes: group.Mixes.Where(Mixes.Contains).ToArray())).Where(group => group.Mixes.Length > 0).ToArray();
+    }
+
+    private bool Is(MixEnum mix) => Picked == mix.ToString();
+
+    private bool IsOffNow(MixEnum mix) => IsOff?.Invoke(mix) == true;
+
+    private string? WhyNot(MixEnum mix) => IsOffNow(mix) ? WhyOff?.Invoke(mix) : null;
+
+    private Task PickAsync(string? key) => TellAsync(_pick, Enum.TryParse<MixEnum>(key, out var mix) ? mix : null, ValueChanged);
+
+    private string? LogoOfTheFace => _pick.Or(Value) is { } mix ? LogoOf(mix) : NoneWords == null ? null : LogoOfNone;
+
+    private string LogoOfNone => !Follows ? Every : Current is { } now ? LogoOf(now) : Older;
+
+    private static string LogoOf(MixEnum mix) => mix.IsPrimary() ? mix.ToString() : Older;
+
+    private RenderFragment Cells => @<text>
+        <div class="cells" style="@($"--n:{_primary.Length}")">
+            <InputRadioGroup TValue="string" Name="@_id" Value="@Picked" ValueChanged="PickAsync" ValueExpression="() => Label">
+                @foreach (var mix in _primary)
+                {
+                    <label @key="mix" class="cell"><InputRadio TValue="string" Value="mix.ToString()" disabled="@(Disabled || IsOffNow(mix))" aria-describedby="@(WhyNot(mix) == null ? null : $"{_id}-{mix}")" data-on="@Is(mix).When()" />@Logo(mix)<b class="name" translate="no">@mix.GetName()</b></label>
+                }
+            </InputRadioGroup>
+        </div>
+        @foreach (var mix in _primary.Where(mix => WhyNot(mix) != null))
+        {
+            <p @key="mix" class="help" id="@($"{_id}-{mix}")">@WhyNot(mix)</p>
+        }
+    </text>;
+
+    private RenderFragment List => @<text>
+        @if (Inline && OwnName != null) {<span class="piu-hide" id="@_id">@OwnName</span>}
+        <button type="button" class="@(Inline ? "pill" : "piu-box open")" id="@($"{_id}-b")" popovertarget="@($"{_id}-m")" aria-haspopup="menu" aria-expanded="false" aria-labelledby="@($"{NameId} {_id}-b".Trim())" aria-describedby="@SaidBy(_id)" disabled="@Disabled" data-disabled="@Disabled.When()">
+            @foreach (var mix in _primary.Concat(Follows && Current is { } now && now.IsPrimary() ? [now] : []).Distinct()) {@Logo(mix, LogoOfTheFace != mix.ToString())}
+            @if (NoneWords != null && !Follows) {<span class="logo" data-of="@Every" hidden="@(LogoOfTheFace != Every)">@IconArt.Draw("apps")</span>}
+            @if (_older.Length > 0) {<span class="logo" data-of="@Older" hidden="@(LogoOfTheFace != Older)">@IconArt.Draw(IconName.Sessions)</span>}
+            <span class="name" translate="@(Picked.Length > 0 ? "no" : null)" data-none="@L["Select a mix"]">@FaceWords</span><span class="chev">@IconArt.Draw(IconName.Expand)</span>
+        </button>
+        <div class="piu-float piu-menu mixes" popover id="@($"{_id}-m")" role="menu" aria-label="@(OwnName ?? L["Mix"])" data-place="@(Inline ? "bottom end" : null)">
+            @if (NoneWords != null)
+            {
+                <button type="button" role="menuitemradio" aria-checked="@(Picked.Length == 0 ? "true" : "false")" data-mix-is="" data-logo="@LogoOfNone"><span class="logo">@(Follows ? IconArt.Draw(IconName.Live) : IconArt.Draw("apps"))</span><span class="words"><b>@NoneWords@if (Follows && Current is { } now) {@(" ")<span translate="no">@Followed(now)</span>}</b></span>@Tick</button>
+            }
+            @foreach (var mix in _primary.OrderByDescending(mix => Inline && Is(mix)))
+            {
+                <button @key="mix" type="button" role="menuitemradio" aria-checked="@(Is(mix) ? "true" : "false")" aria-disabled="@(IsOffNow(mix) ? "true" : null)" data-mix-is="@mix" data-logo="@LogoOf(mix)">@Logo(mix)<span class="words"><b translate="no">@mix.GetName()</b>@if (WhyNot(mix) is { } why) {<small>@why</small>}</span>@Tick</button>
+            }
+            @if (_older.Length > 0)
+            {
+                var isWide = _older.Any(group => group.Mixes.Any(Is));
+                <hr />
+                <button type="button" role="menuitem" class="more" aria-expanded="@(isWide ? "true" : "false")" data-more><span class="logo">@IconArt.Draw(IconName.Sessions)</span><span class="words"><b>@L["More mixes"]</b></span><span class="chev">@IconArt.Draw(IconName.Expand)</span></button>
+                @foreach (var (name, mixes) in _older)
+                {
+                    <p @key="name" class="piu-eyebrow old" hidden="@(!isWide)">@L[name]</p>
+                    @foreach (var mix in mixes)
+                    {
+                        <button @key="mix" type="button" role="menuitemradio" class="old" aria-checked="@(Is(mix) ? "true" : "false")" aria-disabled="@(IsOffNow(mix) ? "true" : null)" data-mix-is="@mix" data-logo="@Older" hidden="@(!isWide)" disabled="@(!isWide)"><span class="words"><b translate="no">@mix.GetName()</b>@if (WhyNot(mix) is { } why) {<small>@why</small>}</span>@Tick</button>
+                    }
+                }
+            }
+        </div>
+        <InputSelect TValue="string" class="piu-select" hidden name="@(null)" Value="@Picked" ValueChanged="PickAsync" ValueExpression="() => Label" disabled="@Disabled">
+            <option value="" data-on="@((Picked.Length == 0).When())"></option>
+            @foreach (var mix in _primary.Concat(_older.SelectMany(group => group.Mixes)))
+            {
+                <option @key="mix" value="@mix" data-on="@Is(mix).When()">@mix.GetName()</option>
+            }
+        </InputSelect>
+    </text>;
+
+    private static RenderFragment Logo(MixEnum mix, bool? isHidden = null) => @<span class="logo" data-of="@(isHidden == null ? null : mix)" hidden="@(isHidden == true)"><GameArt Art="ArtKind.Mix" Name="@mix.GetName()" Hidden="true" /></span>;
+
+    private static readonly MarkupString Tick = IconArt.Draw(IconName.Done, mark: "data-check");
+}

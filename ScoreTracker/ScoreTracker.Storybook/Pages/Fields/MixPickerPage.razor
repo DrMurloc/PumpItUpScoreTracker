@@ -1,0 +1,85 @@
+<style>
+.pg-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;min-height:3.5rem;padding:.5rem .75rem .5rem 1rem;border-bottom:1px solid var(--line);background:var(--mix-nav)}
+.pg-bar>b{min-width:0;font:700 var(--type-lead)/1.1 var(--font-display);letter-spacing:.075em}
+.pg-bar>:is(.piu-mix,[data-sets-mix]){margin-inline-start:auto}
+.pg-under{padding:.5rem}
+.pg-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 2rem;align-items:start}
+@@container stage (max-width:34rem){.pg-two{grid-template-columns:minmax(0,1fr)}}
+.pg-hang .piu-mix>.piu-menu[data-inline]{margin-top:.375rem}
+.pg-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:.75rem .5rem;align-items:end}
+.pg-pair>:is(.piu-icon,.piu-iconbtn){align-self:end}
+.pg-pair>.piu-icon{width:1.25rem;height:1.25rem;margin-bottom:.625rem;color:var(--mix-ink-muted)}
+.pg-pair>p{grid-column:1/-1;margin:0}
+@@container stage (max-width:22rem){.pg-pair>.piu-icon{margin-bottom:1.375rem}.pg-pair>.piu-iconbtn{margin-bottom:.75rem}}
+@@container stage (max-width:16rem){.pg-pair{grid-template-columns:minmax(0,1fr)}.pg-pair>.piu-icon{display:none}.pg-pair>.piu-iconbtn{margin:0}}
+.pg-top .states-row{column-gap:2rem}
+.pg-top .state{align-items:start}
+.pg-top .state-part{align-content:start}
+.pg-top .state-part>div:not([class]),.pg-wide{width:100%}
+.pg-top .piu-mix[data-bar]{width:max-content;max-width:100%}
+.ex-phone:has(.pg-phone){padding:0}
+.pg-phone{display:grid;grid-template-rows:auto minmax(0,1fr);height:40rem;overflow:hidden;position:relative}
+.pg-phone .piu-mix>.piu-menu[data-inline]{position:absolute;z-index:3;inset:auto 0 0;max-height:36rem;overflow:auto;scrollbar-width:thin}
+.pg-phone>.dark{position:absolute;inset:0;z-index:2;background:var(--scrim)}
+.pg-form{display:grid;gap:1.25rem;padding:1.25rem 1rem 1rem;border:1px solid var(--line);border-top:0;border-radius:0 0 var(--round-3) var(--round-3)}
+.pg-page>.pg-bar{border:1px solid var(--line);border-radius:var(--round-3) var(--round-3) 0 0}
+.pg-bare .cell{min-height:4.0371rem}
+.pg-bare .cell>.name{position:absolute;opacity:0}
+</style>
+
+<Section Title="In the top bar">
+    <Example Of="typeof(Examples.MixPicker.InTheTopBar)" Title="Pick another: this whole storybook changes with it, as the site would. The one you’re on moves to the top of the list." Flush="true" Live="true" />
+</Section>
+
+<Section Title="In a form">
+    <Example Of="typeof(Examples.MixPicker.InAForm)" Title="There it only answers the form’s own question. Two or three are side by side." />
+    <Example Of="typeof(Examples.MixPicker.FromOneToAnother)" Title="More open a list. Two of them can work together, as on Mix Changes." Live="true" />
+</Section>
+
+<Section Title="No mix of its own">
+    <Example Of="typeof(Examples.MixPicker.NoMixOfItsOwn)" Title="A widget can follow the site, or take every mix. Either one is the first row." Drawn="true" />
+</Section>
+
+<Section Title="With unsaved work">
+    <Example Of="typeof(Examples.MixPicker.WithUnsavedWork)" Title="Change the name, then pick another mix. The list shuts, and the mix stays till you’ve answered." Narrow="true" Live="true" NoCode="true" />
+</Section>
+
+<Section Title="Every state">
+    <div class="pg-top">
+        <States Title="Side by side" Min="280">
+            <State Label="At rest"><MixPicker Mixes="Two" Value="MixEnum.Phoenix2" /></State>
+            <State Label="Under a mouse"><div data-held="hover" data-held-part=".cell + .cell"><MixPicker Mixes="Two" Value="MixEnum.Phoenix2" /></div></State>
+            <State Label="Reached by keyboard" Note="Left and Right pick"><div data-held="focus" data-held-part=".cell"><MixPicker Mixes="Two" Value="MixEnum.Phoenix2" /></div></State>
+            <State Label="One is off, and why"><MixPicker Mixes="[MixEnum.Phoenix2, MixEnum.XX]" Value="MixEnum.Phoenix2" IsOff="mix => mix == MixEnum.XX" WhyOff="@(mix => $"{mix.GetName()} has no official import.")" /></State>
+        </States>
+        <States Title="A list" Min="280">
+            <State Label="At rest"><MixPicker Mixes="Mixes.Primary" Value="MixEnum.Phoenix2" /></State>
+            <State Label="Under a mouse"><div data-held="hover" data-held-part=".open"><MixPicker Mixes="Mixes.Primary" Value="MixEnum.Phoenix2" /></div></State>
+            <State Label="Reached by keyboard" Note="Enter or Down opens it"><div data-held="focus" data-held-part=".open"><MixPicker Mixes="Mixes.Primary" Value="MixEnum.Phoenix2" /></div></State>
+            <State Label="Nothing picked"><MixPicker Mixes="Mixes.Primary" Value="null" /></State>
+            <State Label="Nothing picked, and sent"><MixPicker Mixes="Mixes.Primary" Value="null" Error="Which mix did you play it on?" /></State>
+            <State Label="Off, and why"><MixPicker Mixes="Mixes.Primary" Value="MixEnum.Phoenix2" Disabled="true" Why="Set by the tournament." /></State>
+            <State Label="Only one makes sense" Note="nothing to pick, so plain words"><MixPicker Mixes="[MixEnum.RiseArcade]" Value="MixEnum.RiseArcade" /></State>
+            <State Label="In the top bar"><MixPicker Label="Mix" Inline="true" Mixes="Mixes.Primary" Value="MixEnum.Phoenix2" /></State>
+        </States>
+    </div>
+</Section>
+
+<Section Title="More mixes">
+    <Example Of="typeof(Examples.MixPicker.MoreMixes)" Title="The 28 older ones have a name and no picture. They’re in their groups, under the five." Phone="true" Drawn="true" NoCode="true" />
+</Section>
+
+<Section Title="A logo and a name">
+    <Duo>
+        <Do Title="Always both" Note="RISE and RISE Arcade have one logo. The name tells them apart."><div class="pg-wide"><MixPicker Label="Record to" Mixes="Rise" Value="MixEnum.Rise" /></div></Do>
+        <Dont Title="The logo alone" Note="One picture, twice. Nobody can say which mix this score goes to."><div class="pg-wide pg-bare"><MixPicker Label="Record to" Mixes="Rise" Value="MixEnum.Rise" /></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly MixEnum[] Two = [MixEnum.Phoenix2, MixEnum.Phoenix];
+
+    private static readonly MixEnum[] Rise = [MixEnum.Rise, MixEnum.RiseArcade];
+
+    internal static readonly RenderFragment Picture = @<MixPicker Label="Record to" Mixes="Two" Value="MixEnum.Phoenix2" />;
+}

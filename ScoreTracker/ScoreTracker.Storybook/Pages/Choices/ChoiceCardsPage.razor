@@ -1,0 +1,74 @@
+<style>
+.pg-scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(4rem,1fr));gap:.75rem .5rem;margin-bottom:1.125rem;padding-bottom:1rem;border-bottom:1px solid var(--line)}
+.pg-scores>div{display:grid;justify-items:center;align-content:start;gap:.375rem;min-width:0}
+.pg-scores small{font-size:var(--type-note);line-height:1.3;color:var(--mix-ink-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pg-scores .piu-score>.n{transition:text-shadow var(--slow),color var(--slow)}
+@@container stage (max-width:26rem){.pg-scores .piu-score{display:block}.pg-scores .piu-score>.art{display:none}.pg-scores .piu-score>.n{font-size:1.0625rem}}
+.pg-glow .piu-field:has(>[data-number-box])>.label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pg-invite{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem}
+.pg-invite>span{font-size:var(--type-dense);color:var(--mix-ink-muted)}
+.pg-invite b{color:var(--mix-ink);font-weight:500}
+.pg-three{display:flex;flex-wrap:wrap;gap:.5rem}
+.pg-three>*{position:relative;display:block;width:2.75rem;height:2.75rem;border:2px solid var(--b);border-radius:var(--round-2)}
+.pg-three>[data-lit]{box-shadow:0 0 10px color-mix(in srgb,var(--b) 70%,transparent)}
+.pg-even>div{display:grid;grid-template-rows:1fr auto}
+.states-row{--min:15.625rem}
+.state{align-items:start}
+.state-part>div{width:100%}
+.pg-ask{display:grid;gap:1rem;width:100%}
+.duo-stage>:is(.piu-choices,.piu-setting){width:100%}
+.duo-stage :is(.piu-card-choice>p,.piu-setting .note){padding:0;border:0;font-size:var(--type-note);line-height:1.45}
+.duo-stage .piu-card-choice>b{color:var(--mix-ink)}
+</style>
+
+<Example Of="typeof(Examples.ChoiceCards.WhichOnesGlow)" Title="Pick one, and see which of your scores glow. Four of them ask how much." Live="true" />
+
+<Section Title="What opens inside">
+    <p>Nothing you press in there changes the answer.</p>
+    <Example Of="typeof(Examples.ChoiceCards.WhoCanJoin)" Narrow="true" />
+</Section>
+
+<Section Title="With a picture">
+    <Example Of="typeof(Examples.ChoiceCards.BordersOfPassedCharts)" Title="Two per line where there’s room, one under the other on a phone." />
+</Section>
+
+<Section Title="Every state">
+    <States>
+        <State Label="At rest"><ChoiceCards Items="Ping" Value="@NoneYet" /></State>
+        <State Label="Under a mouse"><div data-held="hover" data-held-part=".piu-card-choice"><ChoiceCards Items="Ping" Value="@NoneYet" /></div></State>
+        <State Label="Under a finger"><div data-held="active" data-held-part=".piu-card-choice"><ChoiceCards Items="Ping" Value="@NoneYet" /></div></State>
+        <State Label="Reached by keyboard" Note="the arrows pick"><div data-held="focus" data-held-part=".piu-card-choice"><ChoiceCards Items="Ping" Value="@Ping[0].Value" /></div></State>
+        <State Label="Picked"><ChoiceCards Items="Ping" Value="@Ping[0].Value" /></State>
+        <State Label="Can’t be picked"><ChoiceCards Items="Session" Value="@NoneYet" /></State>
+    </States>
+</Section>
+
+<Section Title="Nothing picked yet">
+    <p>Nothing is picked for you when a wrong guess would do harm. Press Continue.</p>
+    <Example Of="typeof(Examples.ChoiceCards.WhatIsThisTool)" Live="true" />
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.ChoiceCards.InFrench)" Phone="true" NoCode="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo Class="pg-even">
+        <Do Title="One Switch" Note="Yes or no needs no cards."><SettingRow Label="Public profile" Note="Your scores show on leaderboards and in communities."><Switch Value="true" /></SettingRow></Do>
+        <Dont Title="Two cards for yes and no" Note="The second only says the first backwards."><ChoiceCards Label="Profile" Items="Profile" Value="@Profile[0].Value" /></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private const string? NoneYet = null;
+
+    private static readonly Choice<string?>[] Ping = [new("ping", "Player ping") { Note = "It says who imported. You fetch the rest." }];
+
+    private static readonly Choice<string?>[] Session = [new("session", "PIUGame session") { Note = "You run the import yourself.", Disabled = true, Why = "Not while a player is connected." }];
+
+    private static readonly Choice<string>[] Profile = [new("Public", "Public") { Note = "Your scores show on leaderboards and in communities." }, new("Private", "Private") { Note = "Only you can see your scores." }];
+
+    private static readonly Choice<string>[] Ways = [new("Public", "Public") { Note = "Anyone can join." }, new("Invite required", "Invite required") { Note = "Joining takes a link." }];
+
+    internal static readonly RenderFragment Picture = @<div style="width:15rem"><ChoiceCards Items="Ways" Value="@Ways[1].Value" /></div>;
+}

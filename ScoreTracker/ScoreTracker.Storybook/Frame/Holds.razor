@@ -1,0 +1,29 @@
+@typeparam T
+<CascadingValue Value="this">@ChildContent</CascadingValue>
+
+@code {
+    private T _now = default!;
+
+    [Parameter]
+    [EditorRequired]
+    public T Starts { get; set; } = default!;
+
+    [Parameter]
+    [EditorRequired]
+    public RenderFragment ChildContent { get; set; } = null!;
+
+    public T Now
+    {
+        get => _now;
+        set
+        {
+            _now = value;
+            StateHasChanged();
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        _now = Starts;
+    }
+}

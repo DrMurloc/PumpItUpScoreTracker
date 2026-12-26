@@ -1,0 +1,14 @@
+@using System.Globalization
+<div class="pg-three">
+    <NumberField T="decimal" Label="English" lang="en" Min="0" Step="0.01m" Note="@Saved(_english)" @bind-Value="_english" />
+    <NumberField T="decimal" Label="Português" lang="pt" Min="0" Step="0.01m" Note="@Saved(_portuguese)" @bind-Value="_portuguese" />
+    <NumberField T="decimal" Label="Français" lang="fr" Min="0" Step="0.01m" Note="@Saved(_french)" @bind-Value="_french" />
+</div>
+
+@code {
+    private decimal? _english = 17737.55m;
+    private decimal? _portuguese = 17737.55m;
+    private decimal? _french = 17737.55m;
+
+    private static string Saved(decimal? number) => $"Saved as {number?.ToString(CultureInfo.InvariantCulture) ?? "nothing"}";
+}

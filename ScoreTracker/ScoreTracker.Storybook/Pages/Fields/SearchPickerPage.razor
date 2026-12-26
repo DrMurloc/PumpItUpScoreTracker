@@ -1,0 +1,134 @@
+<style>
+.pg-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;align-items:start}
+.pg-late-one .pg-two{grid-template-columns:20rem minmax(0,1fr)}
+@@container stage (max-width:34rem){.pg-two.pg-two{grid-template-columns:minmax(0,1fr)}}
+.pg-edge.pg-edge{margin:1rem -1rem -1rem;border-top:1px solid var(--line)}
+@@container (max-width:26rem){.pg-edge.pg-edge{margin:.75rem -.75rem -.75rem}}
+.pg-finds.pg-finds td{vertical-align:middle}.pg-finds td:nth-child(2){width:46%}
+@@media(max-width:600px){.pg-finds .piu-jacket{display:none}.pg-finds thead{display:none}.pg-finds tr{display:grid;grid-template-columns:4rem minmax(0,1fr);gap:.375rem .75rem;padding-block:.75rem;border-bottom:1px solid var(--line)}.pg-finds.pg-finds td{width:auto;padding:0;border:0;align-self:center}.pg-finds td:last-child{grid-column:2;color:var(--mix-ink-muted)}}
+.pg-top .state{align-items:start}
+.pg-top .state-part>div{width:100%}
+.ex-phone:has(.pg-phone){padding:0}
+.pg-phone{display:grid;grid-template-rows:minmax(0,1fr) auto;height:42rem;background:var(--mix-bg)}
+.pg-keys{display:grid;gap:.5rem;padding:.5rem .25rem 1rem;background:var(--mix-surface-muted);border-top:1px solid var(--line);user-select:none;touch-action:manipulation}
+.pg-keys>div{display:flex;justify-content:center;gap:.3125rem;padding-inline:.125rem}
+.pg-keys span{flex:0 1 2rem;display:grid;place-items:center;height:2.625rem;border-radius:var(--round-2);background:var(--fill-3);font:400 var(--type-title)/1 var(--font-body);cursor:pointer}
+.pg-keys span:active{background:var(--mix-primary);color:var(--mix-primary-contrast)}
+.pg-keys .big{flex:1.4 1 3rem;font-size:var(--type-body)}
+.pg-keys .big:active{color:var(--mix-primary-contrast)}
+.pg-keys .space{flex:6 1 9rem}
+.pg-keys .piu-icon{width:1.375rem;height:1.375rem}
+.pg-late{display:grid;gap:.625rem;justify-items:start}
+.pg-late>ol{display:grid;grid-template-columns:auto auto 1fr;gap:.125rem .875rem;margin:0;padding:0;min-height:10.5rem;align-content:start;list-style:none;font-size:var(--type-note);line-height:1.4;color:var(--mix-ink-muted);font-variant-numeric:tabular-nums}
+.pg-late>ol>li{display:grid;grid-column:1/-1;grid-template-columns:subgrid}
+.pg-late>ol>li>:nth-child(2){text-align:end}
+.pg-late>ol>li>:only-child{grid-column:1/-1}
+.pg-late>ol>li:not([data-late])>:nth-child(3){color:var(--mix-ink)}
+.pg-typed{font:500 .92em/1.4 var(--font-code)}
+</style>
+
+<Section Title="Type in it">
+    <div data-begins="gar|ma"><Example Of="typeof(Examples.SearchPicker.TypeInIt)" Title="One chart, or anything on the site. Both are live: try “odin d” or “86” in the first, “murloc” or “board” in the second." Live="true" /></div>
+</Section>
+
+<Section Title="Keep or act">
+    <Example Of="typeof(Examples.SearchPicker.KeepIt)" Title="Keep: the box shows what you picked. Press it to change it, the X to clear it." Narrow="true" Live="true" />
+    <Example Of="typeof(Examples.SearchPicker.AddARival)" Title="Act: it does something with the pick and empties itself for the next one. Rivals you have are there, greyed, with the reason." Narrow="true" Live="true" />
+    <Example Of="typeof(Examples.SearchPicker.Several)" Title="Several: each pick is under the box as a chip, and the box is empty for the next one." Narrow="true" Live="true" />
+</Section>
+
+<Section Title="What it finds">
+    <p>One rule for every box: what starts with your letters, then a word inside that does, then anything that has them.</p>
+    <EachMix Context="mix">
+        <div class="scroll"><table class="map pg-finds">
+            <thead><tr><th>You type</th><th>First up</th><th>Because</th></tr></thead>
+            <tbody>
+                @foreach (var (typed, finds, why) in Finds(mix))
+                {
+                    <tr><td class="pg-typed">@typed</td><td>@finds</td><td>@why</td></tr>
+                }
+            </tbody>
+        </table></div>
+    </EachMix>
+</Section>
+
+<Section Title="Every state">
+    <EachMix Context="mix">
+        <States Min="270">
+            <State Label="Empty"><SearchPicker Label="Chart" Placeholder="Song or chart" Search="SampleSearch.Charts(mix)" /></State>
+            <State Label="Reached by keyboard" Note="nothing opens until you type or press Down"><SearchPicker Label="Chart" Placeholder="Song or chart" Search="SampleSearch.Charts(mix)" data-force="focus" /></State>
+            <State Label="Picked"><SearchPicker Label="Chart" Search="SampleSearch.Charts(mix)" Value="@On("Gargoyle - FULL SONG - S21", mix)" /></State>
+            <State Label="Picked, a long name"><SearchPicker Label="Chart" Search="SampleSearch.Charts(mix)" Value="SampleCharts.LongestName.In(mix)" /></State>
+            <State Label="Wrong"><SearchPicker Label="Chart" Placeholder="Song or chart" Error="Pick the chart you played." Search="SampleSearch.Charts(mix)" /></State>
+            <State Label="Off, and why"><SearchPicker Label="Chart" Search="SampleSearch.Charts(mix)" Value="@On("Gargoyle D20", mix)" Disabled="true" Why="The chart can’t change once the week has started." /></State>
+        </States>
+        <div class="pg-top"><States Min="270">
+            <State Label="Pressed, before you type" Note="the last few you picked here"><SearchPicker Label="Chart" Placeholder="Song or chart" Search="SampleSearch.Charts(mix)" Recent="@Lately(mix)" data-held="list" /></State>
+            <State Label="Waiting for the first answer" Note="after a quarter of a second"><TypedSearchPicker T="Chart" Typed="gar" TakesLong="true" Label="Chart" Search="(_, _) => new TaskCompletionSource<IReadOnlyList<Found<Chart>>>().Task" data-held="list" /></State>
+            <State Label="Nothing found" Note="it offers the longest beginning that does find something"><TypedSearchPicker T="Chart" Typed="gargoil" Label="Chart" Search="SampleSearch.Charts(mix)" data-held="list" /></State>
+            <State Label="The search broke"><TypedSearchPicker T="Chart" Typed="gar" Label="Chart" Search="(_, _) => throw new TimeoutException()" data-held="list" /></State>
+            <State Label="There, but not to be picked"><TypedSearchPicker T="PlayerCard" Typed="ro" Label="Add a rival" Search="FindRivalsAsync" OnPick="_ => { }" data-held="list" /></State>
+            <State Label="No connection" Note="you can keep typing: it searches once the connection is back"><div data-offline><TypedSearchPicker T="Chart" Typed="gar" Label="Chart" Search="SampleSearch.Charts(mix)" data-held="list" /></div></State>
+        </States></div>
+    </EachMix>
+</Section>
+
+<Section Title="Late answers">
+    <div class="pg-late-one" data-asks-each-letter><Example Of="typeof(Examples.SearchPicker.LateAnswers)" Title="It asks once you pause for a quarter of a second. Here every letter asks, and the answers come back in any order: one that a newer answer has passed is dropped, so the list never jumps back." Live="true" /></div>
+</Section>
+
+<Section Title="On a phone">
+    <p>The box goes to the top and the list ends where the keyboard starts. On your own phone every box on this page opens like this.</p>
+    <div data-begins="so"><Example Of="typeof(Examples.SearchPicker.OnAPhone)" Title="Press its keys." Phone="true" Flush="true" NoCode="true" Live="true" /></div>
+</Section>
+
+<Section Title="When a list is better">
+    <EachMix Context="mix"><Duo>
+        <Do Title="Thousands of charts" Note="Nobody scrolls that far. They know the name."><TypedSearchPicker T="Chart" Typed="see" Label="Chart" Placeholder="Song or chart" Search="SampleSearch.Charts(mix)" data-held="list" inert /></Do>
+        <Dont Title="Three tier lists">
+            <ChildContent><SearchPicker T="string" Label="Tier list" Placeholder="Name of a tier list" Search="SampleSearch.Artists" inert /></ChildContent>
+            <Says>You’d have to know their names to find them. Show all three: <a href="/Components/Segmented">Segmented</a>, or <a href="/Components/Select">Select</a> for more.</Says>
+        </Dont>
+    </Duo></EachMix>
+</Section>
+
+@code {
+    private static Chart On(string name, MixEnum mix) => SampleScores.Of(name).Chart.In(mix);
+
+    private static Found<Chart>[] Lately(MixEnum mix) => new[] { "Gargoyle - FULL SONG - S21", "Gargoyle D20", "Odin D23" }.Select(name => SampleSearch.Of(SampleScores.Of(name).Chart, mix)).ToArray();
+
+    private static async Task<IReadOnlyList<Found<PlayerCard>>> FindRivalsAsync(string words, CancellationToken cancel) =>
+        (await SampleSearch.Players(words, cancel)).Select(found => found.Item == SamplePlayers.Rocio ? found with { Why = "Your rival" } : found).ToArray();
+
+    private static IEnumerable<(string Typed, RenderFragment Finds, string Why)> Finds(MixEnum mix) =>
+    [
+        ("86", AChart("86", mix), "Spaces and signs don’t count"),
+        ("1950", AChart("1950", mix), "A number is a name too"),
+        ("odin d", AChart("odin d", mix), "S or D at the end keeps to Singles or Doubles"),
+        ("d21", AChart("d21", mix), "With a number, to that level. C2 is Co-op for two, and Hard 6 works on a mix that has it"),
+        ("cut para", AChart("cut para", mix), "Words in any order"),
+        ("solene", APlayer("solene"), "Accents don’t count"),
+        ("keller", APlayer("keller"), "A game tag finds its player too"),
+        ("디슽", ASong("디슽"), "Half a Korean letter counts as far as it goes")
+    ];
+
+    private static RenderFragment AChart(string typed, MixEnum mix)
+    {
+        var found = SampleSearch.Charts(mix)(typed, default).Result[0];
+        return @<ChartName Chart="found.Item" Mix="mix" Note="@($"{found.Item.Song.Artist}")" Plain="true" />;
+    }
+
+    private static RenderFragment APlayer(string typed)
+    {
+        var found = SampleSearch.Players(typed, default).Result[0];
+        return @<PlayerName Player="found.Item" Mark="found.Mark" Note="@(string.Join(" · ", new[] { found.Also, found.Note }.Where(words => words != null)))" Size="ArtSize.Tile" Plain="true" />;
+    }
+
+    private static RenderFragment ASong(string typed)
+    {
+        var found = Closest.Among([new Found<string>("District 1", FoundKind.Plain, "디스트릭트 1")], typed)[0];
+        return @<span class="piu-picker"><span class="plain"><span class="who"><span class="name" translate="no" lang="ko">@found.Name</span><span class="note">@found.Item</span></span></span></span>;
+    }
+
+    internal static readonly RenderFragment Picture = @<TypedSearchPicker T="Chart" Typed="gar" Placeholder="Song or chart" Search="SampleSearch.Charts(MixEnum.Phoenix2)" data-held="list" />;
+}

@@ -1,0 +1,8 @@
+<div class="pg-two">
+    <Field Label="Glow" Note="Ties share a place."><p>The top <NumberField T="int" Inline="true" Label="Places" Min="1" Max="50" @bind-Value="_places" /> places among your peers</p></Field>
+    <Field Label="Discord" Note="Discord asks you to confirm, then brings you back here."><Button Icon="IconName.Link" Href="#">Link Discord</Button></Field>
+</div>
+
+@code {
+    private int? _places = 3;
+}

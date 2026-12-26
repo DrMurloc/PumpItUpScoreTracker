@@ -37,7 +37,7 @@ public sealed class Settings
 
         var made = Made(type);
         var untouched = Activator.CreateInstance(made);
-        var all = PropertiesOf(Open(type))
+        var all = PropertiesOf(Open(type)).Where(p => p.DeclaringType != typeof(FieldBase) || type == typeof(Field))
             .Select(p => (p.PropertyType, Setting: new Setting(p.Name, TypeName(p, type), Default(made.GetProperty(p.Name)!, untouched), WordsOf(p))))
             .ToArray();
         Content = all.Where(p => IsContent(p.PropertyType)).Select(p => p.Setting).ToArray();
@@ -93,7 +93,7 @@ public sealed class Settings
 
     private static Type Made(Type type)
     {
-        return type.IsGenericTypeDefinition ? type.MakeGenericType(type.GetGenericArguments().Select(one => LeastOf(one) ?? typeof(object)).ToArray()) : type;
+        return type.IsGenericTypeDefinition ? type.MakeGenericType(type.GetGenericArguments().Select(one => LeastOf(one) ?? (IsAValue(one) ? typeof(int) : typeof(object))).ToArray()) : type;
     }
 
     private static Type Open(Type type)
@@ -103,7 +103,12 @@ public sealed class Settings
 
     private static Type? LeastOf(Type parameter)
     {
-        return parameter.GetGenericParameterConstraints().FirstOrDefault(least => least.IsClass);
+        return parameter.GetGenericParameterConstraints().FirstOrDefault(least => least.IsClass && least != typeof(ValueType));
+    }
+
+    private static bool IsAValue(Type parameter)
+    {
+        return parameter.GenericParameterAttributes.HasFlag(GenericParameterAttributes.NotNullableValueTypeConstraint);
     }
 
     private static IEnumerable<Setting> OfRecord(Type record)
@@ -168,7 +173,7 @@ public sealed class Settings
     private static string TypeName(NullabilityInfo info, Type of)
     {
         var type = Nullable.GetUnderlyingType(info.Type) ?? info.Type;
-        if (type.IsGenericParameter && LeastOf(type) == null) return of.GetGenericArguments()[type.GenericParameterPosition].Name;
+        if (type.IsGenericParameter && LeastOf(type) == null) return $"{of.GetGenericArguments()[type.GenericParameterPosition].Name}{(type != info.Type ? "?" : "")}";
         var name = type switch
         {
             _ when type == typeof(string) => "string",

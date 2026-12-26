@@ -155,6 +155,43 @@ public static class Stories
             Picture = CopyButtonPage.Picture,
             PictureWidth = 260
         },
+        new("Segmented", "Segmented", typeof(SegmentedPage), Components, "Choices")
+        {
+            Lede = "Two to five short answers side by side, with one of them picked.",
+            OtherWords = "toggle group button switcher density comfortable compact table view mode singles doubles radio pill",
+            Components = [typeof(Segmented<>), typeof(DensitySwitch)],
+            Records = [typeof(Choice<>)],
+            WorksWith = WorksWith.TheBrowser,
+            Picture = SegmentedPage.Picture
+        },
+        new("Tabs", "Tabs", typeof(TabsPage), Components, "Choices")
+        {
+            Lede = "The names of the parts of a page, with a line under the one you are on.",
+            OtherWords = "navigation section nav subpages underline panels",
+            Components = [typeof(Tabs)],
+            Records = [typeof(TabItem)],
+            WorksWith = WorksWith.TheBrowser,
+            Picture = TabsPage.Picture,
+            PictureWidth = 260
+        },
+        new("ChoiceChips", "Choice chips", typeof(ChoiceChipsPage), Components, "Choices")
+        {
+            Lede = "A loose set of answers where you can pick several, or none.",
+            OtherWords = "filter facets multi select toggle pills tags checkbox set",
+            Components = [typeof(ChoiceChips<>)],
+            Records = [typeof(Choice<>)],
+            WorksWith = WorksWith.TheBrowser,
+            Picture = ChoiceChipsPage.Picture
+        },
+        new("ChoiceCards", "Choice cards", typeof(ChoiceCardsPage), Components, "Choices")
+        {
+            Lede = "A question whose answers each need a sentence: big cards, pick one.",
+            OtherWords = "radio group options privacy plan",
+            Components = [typeof(ChoiceCards<>)],
+            Records = [typeof(Choice<>)],
+            WorksWith = WorksWith.TheBrowser,
+            Picture = ChoiceCardsPage.Picture
+        },
         new("Checkbox", "Checkbox", typeof(CheckboxPage), Components, "Choices")
         {
             WorksWith = WorksWith.TheBrowser,
@@ -162,6 +199,22 @@ public static class Stories
             OtherWords = "checkbox tick check agree tristate boolean form",
             Components = [typeof(Checkbox)],
             Picture = CheckboxPage.Picture
+        },
+        new("Switch", "Switch", typeof(SwitchPage), Components, "Choices")
+        {
+            Lede = "Turns one thing on or off, right away. Where a save bar waits, it waits with the rest.",
+            OtherWords = "toggle setting boolean instant",
+            Components = [typeof(Switch)],
+            WorksWith = WorksWith.TheBrowser,
+            Picture = SwitchPage.Picture
+        },
+        new("SettingRow", "Setting row", typeof(SettingRowPage), Components, "Choices")
+        {
+            Lede = "One setting on one line: its name, what it does, and its control at the end.",
+            OtherWords = "settings preferences options form saved autosave account config",
+            Components = [typeof(SettingRow)],
+            WorksWith = WorksWith.TheConnection,
+            Picture = SettingRowPage.Picture
         },
         new("Field", "Field", typeof(FieldPage), Components, "Fields")
         {
@@ -180,12 +233,85 @@ public static class Stories
             Records = [typeof(PiuLogin)],
             Picture = TextFieldPage.Picture
         },
+        new("NumberField", "Number field", typeof(NumberFieldPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "A box for a number that isn’t a score.",
+            OtherWords = "numeric input number stepper quantity min max spin",
+            Components = [typeof(NumberField<>)],
+            Playground = NumberFieldPage.Playground,
+            Picture = NumberFieldPage.Picture
+        },
+        new("Select", "Select", typeof(SelectPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheBrowser,
+            Lede = "One line that opens a list to pick from.",
+            OtherWords = "dropdown combo options picker native",
+            Components = [typeof(Select<>)],
+            Records = [typeof(Choice<>)],
+            Picture = SelectPage.Picture
+        },
+        new("SearchPicker", "Search picker", typeof(SearchPickerPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "Type a few letters, get matching charts, songs or players with their pictures, press one.",
+            OtherWords = "autocomplete typeahead combobox find player lookup and",
+            Components = [typeof(SearchPicker<>)],
+            Records = [typeof(Found<>)],
+            Picture = SearchPickerPage.Picture,
+            PictureWidth = 340
+        },
+        new("RangeSlider", "Range slider", typeof(RangeSliderPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheScript,
+            Lede = "A line with one or two handles, for a rough amount or a span.",
+            OtherWords = "min max level bpm double handle dual",
+            Components = [typeof(RangeSlider)],
+            Records = [typeof(NumberSpan), typeof(FolderKind)],
+            Picture = RangeSliderPage.Picture
+        },
+        new("DateField", "Date field", typeof(DateFieldPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheBrowser,
+            Lede = "Picks a day.",
+            OtherWords = "picker calendar from to deadline",
+            Components = [typeof(DateField)],
+            Picture = DateFieldPage.Picture
+        },
+        new("FileDrop", "File drop", typeof(FileDropPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "Where you give the site a file or a photo.",
+            OtherWords = "upload drag photo camera csv attachment image proof",
+            Components = [typeof(FileDrop)],
+            Picture = FileDropPage.Picture,
+            PictureWidth = 340
+        },
+        new("MixPicker", "Mix picker", typeof(MixPickerPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheBrowser,
+            Lede = "Chooses which version of the game you mean.",
+            OtherWords = "phoenix xx rise switch",
+            Components = [typeof(MixPicker)],
+            Picture = MixPickerPage.Picture,
+            PictureWidth = 340
+        },
+        new("SaveBar", "Save bar", typeof(SaveBarPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "A bar that appears when you’ve changed something others will see, with Save and Undo changes.",
+            OtherWords = "unsaved changes dirty form publish discard footer bar",
+            Components = [typeof(SaveBar)],
+            Picture = SaveBarPage.Picture,
+            PictureWidth = 340
+        },
         new("Dialog", "Dialog", typeof(DialogPage), Components, "Overlays")
         {
             Lede = "A box on top of the page for one job, which you finish or close.",
             OtherWords = "modal drawer sheet bottom sheet overlay popup window side panel message box",
             Components = [typeof(Dialog)],
             WorksWith = WorksWith.TheScript,
+            Playground = DialogPage.Playground,
             Picture = DialogPage.Picture
         },
         new("Popover", "Popover", typeof(PopoverPage), Components, "Overlays")
@@ -257,6 +383,15 @@ public static class Stories
             Components = [typeof(ReconnectCard)],
             WorksWith = WorksWith.TheScript,
             Picture = ReconnectCardPage.Picture
+        },
+        new("DangerForm", "Danger form", typeof(DangerFormPage), Components, "Feedback")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "A form for deleting a lot, which stays off until you’ve said exactly what and that you mean it.",
+            OtherWords = "delete account destructive danger zone type to confirm remove data",
+            Components = [typeof(DangerForm)],
+            Picture = DangerFormPage.Picture,
+            PictureWidth = 460
         },
         new("Pager", "Pager", typeof(PagerPage), Components, "Data")
         {

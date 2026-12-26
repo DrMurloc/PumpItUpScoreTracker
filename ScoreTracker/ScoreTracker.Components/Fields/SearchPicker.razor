@@ -1,0 +1,432 @@
+@namespace ScoreTracker.Components
+@using Microsoft.Extensions.Logging
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@typeparam T
+@inherits FieldBase
+@implements IDisposable
+@attribute [Says("Has the seven words of every field as well: `Label`, `Note`, `Help`, `Error`, `Optional`, `Disabled`, `Why`.")]
+@attribute [AnswersKey("Down, Up", "Opens the list and moves through it.")]
+@attribute [AnswersKey("Enter", "Takes the marked row. The first one is marked as soon as it’s there.")]
+@attribute [AnswersKey("Esc", "Shuts the list, then puts back what was picked.")]
+@attribute [AnswersKey("Tab", "Leaves. One match left is taken; with more it says so.")]
+@inject IStringLocalizer L
+@inject ILogger<SearchPicker<T>> Log
+
+@Field.Around(this, _id, More.With(("data-picked", _picked?.Name), ("data-pick", RendererInfo.IsInteractive ? Pick : null), ("data-empties", (EmptiesItself ? "" : null)), ("data-found", _finder.For), ("data-answers", RendererInfo.IsInteractive ? _answers : null), ("data-busy", IsSlow ? "" : null)), L, Box, look: "piu-picker", drawsLabel: OwnName != null, atTheEnd: Left)
+
+@code {
+    private const int MostInAList = 30;
+    private const int MostChartsInAGroup = 4;
+    private const int MostInAGroup = 3;
+    private const int GreyRows = 3;
+    private const int ShortestBeginning = 2;
+
+    private static readonly TimeSpan Patience = TimeSpan.FromMilliseconds(250);
+    private static readonly string[] GreyNames = ["9rem", "7rem", "11rem"];
+
+    private readonly string _id = $"search-{Guid.NewGuid():N}"[..15];
+    private readonly Typed<T?> _typed;
+    private readonly Finder<T> _finder = new();
+    private readonly List<Found<T>> _known = [];
+    private readonly HashSet<FoundKind> _kinds = [];
+
+    private Found<T>? _picked;
+    private (string Beginning, int Finds)? _nearest;
+    private string? _says;
+    private string? _taken;
+    private MixEnum? _mix;
+    private int _answers;
+    private bool _isTyping;
+    private bool _isSlow;
+    private bool _hasLeft;
+    private bool _isSeveral;
+
+    public SearchPicker() => _typed = new Typed<T?>(item => item is null ? "" : FoundOf(item).Name);
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Finds matches. Its token is cancelled once a newer search has answered.")]
+    public Func<string, CancellationToken, Task<IReadOnlyList<Found<T>>>> Search { get; set; } = null!;
+
+    [Parameter]
+    [Says("What is picked. The box keeps showing it.")]
+    public T? Value { get; set; }
+
+    [Parameter]
+    [Says("Set this instead of `Value` for several. They’re under the box as chips, each with an X.")]
+    public IReadOnlySet<T> Values { get; set; } = new HashSet<T>();
+
+    [Parameter]
+    [Says("What can be typed: “Song, player or title”.")]
+    public string? Placeholder { get; set; }
+
+    [Parameter]
+    [Says("What’s there before anything is typed.")]
+    public IReadOnlyList<Found<T>>? Recent { get; set; }
+
+    [Parameter]
+    [Says("Said when nothing matches. Without it: “No chart called “…” in Phoenix 2”.")]
+    public string? Empty { get; set; }
+
+    [Parameter]
+    [Says("After a pick or a clear.")]
+    public EventCallback<T?> ValueChanged { get; set; }
+
+    [Parameter]
+    [Says("After a pick, or an X on a chip.")]
+    public EventCallback<IReadOnlySet<T>> ValuesChanged { get; set; }
+
+    [Parameter]
+    [Says("Set this instead of `Value` to act on the pick. The box empties after.")]
+    public EventCallback<T> OnPick { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected internal override string? Wrong => _typed.Wrong;
+
+    private bool EmptiesItself => _isSeveral || OnPick.HasDelegate;
+
+    private bool IsSlow => _isSlow && _finder.IsLooking;
+
+    private bool IsWaitingForTheFirst => IsSlow && _finder is { Found: null, Problem: null };
+
+    private string Words => _typed.Text.Trim();
+
+    private int Pick => _picked == null ? 0 : _known.IndexOf(_picked) + 1;
+
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        _isSeveral = parameters.TryGetValue<IReadOnlySet<T>>(nameof(Values), out _);
+        return base.SetParametersAsync(parameters);
+    }
+
+    protected override void OnParametersSet()
+    {
+        TakeWhatThePagePut(() => _typed.Take(Value));
+        Judge();
+    }
+
+    public void Dispose() => _finder.Dispose();
+
+    protected Task TypeAsync(string words) => HearAsync(words);
+
+    protected void TakeTooLong() => _isSlow = true;
+
+    protected virtual void Report(Exception problem) => Log.LogError(problem, "A search failed");
+
+    private void Judge() => _typed.Judge(_typed.TooLong(L) ?? Error);
+
+    private void TakeWhatThePagePut(Action hear)
+    {
+        var puts = _typed.Puts;
+        hear();
+        if (_typed.Puts != puts) Stand(Value is null ? null : FoundOf(Value));
+    }
+
+    private void Stand(Found<T>? on)
+    {
+        if (on != null && !_known.Contains(on)) _known.Add(on);
+        (_picked, _isTyping, _hasLeft, _says, _taken) = (on, false, false, null, null);
+        _finder.Stop();
+        _answers++;
+    }
+
+    private async Task HearAsync(string? typed)
+    {
+        var isNew = _typed.Hear(typed);
+        Judge();
+        if (!isNew) return;
+        (_says, _taken) = (null, null);
+        if (_picked != null && _typed.Text == _picked.Name)
+        {
+            Stand(_picked);
+        }
+        else if (Words.Length > 0)
+        {
+            _isTyping = true;
+            await LookAsync(Words);
+        }
+        else
+        {
+            var hadOne = _picked != null;
+            Stand(null);
+            if (hadOne) await TellAsync(default);
+        }
+    }
+
+    private async Task HearWritingAsync(WritingEventArgs writing)
+    {
+        var had = Pick;
+        TakeWhatThePagePut(() => _typed.Hear(writing));
+        Judge();
+        if (writing.Pick is { } pick && pick != had) await PutBackAsync(pick);
+        _hasLeft = !writing.On && !EmptiesItself;
+        await SettleAsync();
+    }
+
+    private async Task LookAsync(string words)
+    {
+        var answer = _finder.AskAsync(words, Search);
+        _ = SayThatItTakesLongAsync(answer);
+        if (!await answer) return;
+        if (_finder.Problem != null) Report(_finder.Problem);
+        foreach (var found in _finder.Found ?? []) Meet(found);
+        _isSlow = false;
+        _nearest = null;
+        if (_finder.Found is { Count: 0 })
+        {
+            var nearest = await NearestAsync(words);
+            if (_finder.For != words) return;
+            _nearest = nearest;
+        }
+
+        _answers++;
+        await SettleAsync();
+    }
+
+    private async Task SayThatItTakesLongAsync(Task answer)
+    {
+        if (await Task.WhenAny(answer, Task.Delay(Patience)) == answer || !_finder.IsLooking || _isSlow) return;
+        _isSlow = true;
+        _answers++;
+        StateHasChanged();
+    }
+
+    private async Task<(string, int)?> NearestAsync(string words)
+    {
+        (string, int)? nearest = null;
+        try
+        {
+            for (var (shortest, longest) = (ShortestBeginning, words.Length - 1); shortest <= longest && _finder.For == words;)
+            {
+                var length = (shortest + longest + 1) / 2;
+                var beginning = words[..length].Trim();
+                var found = await Search(beginning, CancellationToken.None);
+                foreach (var each in found) Meet(each);
+                if (found.Count > 0) (nearest, shortest) = ((beginning, found.Count), length + 1);
+                else longest = length - 1;
+            }
+        }
+        catch (Exception problem)
+        {
+            Report(problem);
+        }
+
+        return nearest;
+    }
+
+    private void Meet(Found<T> found)
+    {
+        _kinds.Add(found.Kind);
+        _mix = found.Mix ?? _mix;
+    }
+
+    private Task SettleAsync()
+    {
+        if (!_hasLeft || !_isTyping || _typed.TooMany > 0 || _finder.IsLooking) return Task.CompletedTask;
+        var fits = _finder.Found?.Where(each => WhyNot(each) == null).ToArray();
+        if (fits is [var only]) return TakeAsync(only, isRead: true);
+        _says = fits?.Length switch
+        {
+            null => L["The search didn’t answer"],
+            0 => L["Nothing fits. Try other letters, or clear the box."],
+            var many => L["{0} fit. Pick one, or clear the box.", many]
+        };
+        return Task.CompletedTask;
+    }
+
+    private Task PutBackAsync(int pick)
+    {
+        if (pick > 0) return TakeAsync(_known[pick - 1]);
+        Stand(null);
+        _typed.Put("");
+        return TellAsync(default);
+    }
+
+    private Task TakeAsync(Found<T> found, bool isRead = false)
+    {
+        if (!_known.Contains(found)) _known.Add(found);
+        Stand(EmptiesItself ? null : found);
+        _taken = isRead ? found.Name : null;
+        _typed.Put(EmptiesItself ? "" : found.Name);
+        return _isSeveral ? ValuesChanged.InvokeAsync(Values.Append(found.Item).ToHashSet())
+            : OnPick.HasDelegate ? OnPick.InvokeAsync(found.Item)
+            : TellAsync(found.Item);
+    }
+
+    private Task TellAsync(T? item)
+    {
+        _typed.Tell(item);
+        return ValueChanged.InvokeAsync(item);
+    }
+
+    private Task DropAsync(T item) => ValuesChanged.InvokeAsync(Values.Where(each => !Same(each, item)).ToHashSet());
+
+    private string? WhyNot(Found<T> found) => found.Why ?? (_isSeveral && Values.Contains(found.Item) ? L["Picked"].Value : null);
+
+    private Found<T> FoundOf(T item) => _known.Concat(_finder.Found ?? []).Concat(Recent ?? []).FirstOrDefault(each => Same(each.Item, item)) ?? item switch
+    {
+        Chart chart => new Found<T>(item, FoundKind.Chart, chart.Song.Name) { Mix = chart.Mix },
+        Song song => new Found<T>(item, FoundKind.Song, song.Name),
+        PlayerCard player => new Found<T>(item, FoundKind.Player, player.Name),
+        BoardEntry entry => new Found<T>(item, FoundKind.Player, entry.Player.Name),
+        _ => new Found<T>(item, FoundKind.Plain, $"{item}")
+    };
+
+    private static bool Same(T one, T other) => EqualityComparer<T>.Default.Equals(one, other);
+
+    private RenderFragment Box => @<text>
+        <div class="in">
+            <div class="piu-box" data-disabled="@Disabled.When()" @onwriting="HearWritingAsync">
+                <button type="button" class="piu-iconbtn back" aria-label="@L["Back"]" data-leave data-local>@IconArt.Draw(IconName.Back)</button>
+                <span class="lead" aria-hidden="true">@IconArt.Draw(IconName.Search)@WaitingMark.OnAButton<span class="pics">@if (_picked != null) {@PicturesOf(_picked)}</span></span>
+                <input id="@_id" type="text" role="combobox" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="@(Placeholder ?? " ")" disabled="@Disabled" aria-label="@(OwnName == null && NamedBy == null ? Placeholder : null)" aria-labelledby="@NamedBy"
+                       aria-expanded="false" aria-controls="@($"{_id}-h")" aria-autocomplete="list" aria-invalid="@(Wrong == null ? null : "true")" aria-describedby="@($"{SaidBy(_id)} {_id}-l".Trim())" data-heard="@Live(_typed.Heard)" data-put="@Live(_typed.Puts)" @bind:get="Shown" @bind:set="HearAsync" />
+                <button type="button" class="piu-iconbtn clear" data-size="small" data-clear data-local tabindex="-1" aria-label="@L["Clear"]">@IconArt.Draw(IconName.Close)</button>
+            </div>
+            <div class="hits" popover="manual">
+                <p class="none" role="status" hidden="@(Nothing == null)">@Nothing</p>
+                <p class="none" data-line-down>@L["Waiting for the connection"]</p>
+                <div class="list" role="listbox" id="@($"{_id}-h")" aria-label="@(OwnName ?? Placeholder ?? L["Search"])">@List</div>
+            </div>
+        </div>
+        @if (_isSeveral)
+        {
+            <div class="piu-chips picks" role="group" aria-label="@OwnName" aria-labelledby="@NamedBy">@foreach (var item in Values) {var name = FoundOf(item).Name; <span @key="item!" class="piu-chip" data-removable translate="no">@name<button type="button" data-remove aria-label="@L["Remove: {0}", name]" @onclick="() => DropAsync(item)">@IconArt.Draw(IconName.Close)</button></span>}</div>
+        }
+    </text>;
+
+    private RenderFragment Left => @<p class="loose" id="@($"{_id}-l")" role="status">@if (_taken != null) {<span class="piu-hide">@_taken</span>} else {@_says}</p>;
+
+    private string? Nothing => _finder.Problem != null ? L["The search didn’t answer"] : _finder.Found is not { Count: 0 } ? null
+        : Empty?.Replace("{0}", $"“{_finder.For}”") ?? (_kinds.Count == 1 ? _kinds.Single() : KindOfItself, _mix ?? Recent?.FirstOrDefault()?.Mix) switch
+        {
+            (FoundKind.Chart, { } mix) => L["No chart called “{0}” in {1}", _finder.For!, mix.GetName()],
+            (FoundKind.Chart, _) => L["No chart called “{0}”", _finder.For!],
+            (FoundKind.Song, { } mix) => L["No song called “{0}” in {1}", _finder.For!, mix.GetName()],
+            (FoundKind.Song, _) => L["No song called “{0}”", _finder.For!],
+            (FoundKind.Title, { } mix) => L["No title called “{0}” in {1}", _finder.For!, mix.GetName()],
+            (FoundKind.Title, _) => L["No title called “{0}”", _finder.For!],
+            (FoundKind.Player, _) => L["No player called “{0}”", _finder.For!],
+            (_, { } mix) => L["Nothing called “{0}” in {1}", _finder.For!, mix.GetName()],
+            _ => L["Nothing called “{0}”", _finder.For!]
+        };
+
+    private static FoundKind? KindOfItself => typeof(T) == typeof(Chart) ? FoundKind.Chart : typeof(T) == typeof(Song) ? FoundKind.Song
+        : typeof(T) == typeof(PlayerCard) || typeof(T).IsAssignableTo(typeof(BoardEntry)) ? FoundKind.Player : null;
+
+    private RenderFragment List => @<text>
+        @if (IsWaitingForTheFirst)
+        {
+            @foreach (var name in GreyNames.Take(GreyRows))
+            {
+                <div class="hit" aria-hidden="true"><span class="plain"><span class="piu-skel" style="flex:none;width:5rem;height:1.75rem"></span><span class="who"><span class="piu-skel" style="@($"width:{name};max-width:100%;height:.875rem")"></span></span></span></div>
+            }
+        }
+        else if (_finder.Problem != null)
+        {
+            <div class="hit" role="option" id="@($"{_id}-h-0")" aria-selected="false" data-again @onclick="() => LookAsync(Words)">@Plain(IconName.Refresh, L["Try again"])</div>
+        }
+        else if (_finder.Found is { Count: 0 })
+        {
+            @if (_nearest is var (beginning, finds))
+            {
+                <div class="hit" role="option" id="@($"{_id}-h-0")" aria-selected="false" data-try="@beginning">@Plain(IconName.Search, L["Try “{0}”", beginning])<span class="end">@Counted(finds)</span></div>
+            }
+        }
+        else if (_finder.Found is { } found)
+        {
+            @Groups(found, null)
+        }
+        else if (Recent is { Count: > 0 })
+        {
+            @Groups(Recent, L["Recent"])
+        }
+    </text>;
+
+    private RenderFragment Groups(IReadOnlyList<Found<T>> rows, string? heading)
+    {
+        var groups = rows.Distinct().GroupBy(each => heading ?? each.Group).Select(group => (Name: group.Key, Rows: group.ToArray())).ToArray();
+        var at = 0;
+        return @<text>
+            @foreach (var (name, all) in groups)
+            {
+                var shown = all.Take(groups.Length == 1 ? MostInAList : all[0].Kind == FoundKind.Chart ? MostChartsInAGroup : MostInAGroup).ToArray();
+                <div @key="@(name ?? "")" role="group" aria-label="@name">
+                    @if (name != null)
+                    {
+                        <p class="piu-eyebrow" aria-hidden="true">@name@if (shown.Length < all.Length) {<span>@L["{0} of {1}", shown.Length, all.Length.ToString("N0")]</span>}</p>
+                    }
+                    @foreach (var found in shown)
+                    {
+                        @Row(found, at++)
+                    }
+                </div>
+            }
+        </text>;
+    }
+
+    private RenderFragment Row(Found<T> found, int at)
+    {
+        var why = WhyNot(found);
+        var end = why ?? found.End ?? (found.Mark == PlayerMark.You ? L["You"].Value : null);
+        var letters = _finder.For == null ? null : string.Join(' ', new Wanted(_finder.For).LettersIn(found.Name).Select(place => $"{place.From}-{place.To}"));
+        return @<div @key="found" class="hit" role="option" id="@($"{_id}-h-{at}")" aria-selected="false" aria-disabled="@(why == null ? null : "true")" data-name="@found.Name" data-letters="@letters" @onclick="() => why == null ? TakeAsync(found) : Task.CompletedTask">@Look(found)@if (end != null) {<span class="end">@end</span>}</div>;
+    }
+
+    private RenderFragment Look(Found<T> found)
+    {
+        var line = string.Join(" · ", new[] { found.Also, found.Note }.OfType<string>()) is { Length: > 0 } words ? words : null;
+        return (found.Kind, found.Item) switch
+        {
+            (FoundKind.Chart, Chart chart) => @<ChartName Chart="chart" Mix="found.Mix ?? chart.Mix" Note="@(line ?? chart.Song.Artist)" Plain="true" />,
+            (FoundKind.Player, _) => @<PlayerName Player="CardOf(found)" Note="@line" Mark="found.Mark == PlayerMark.You ? PlayerMark.None : found.Mark" Size="ArtSize.Tile" Plain="true" />,
+            (FoundKind.Song, Song song) => Plain(GameMarks.Jacket(song), found.Name, line ?? song.Artist),
+            (FoundKind.Title, _) => Plain(IconName.Titles, found.Name, line),
+            _ => Plain((RenderFragment?)null, found.Name, line)
+        };
+    }
+
+    private RenderFragment? PicturesOf(Found<T> found) => (found.Kind, found.Item) switch
+    {
+        (FoundKind.Chart, Chart chart) => @<text><DifficultyBubble Chart="chart" Mix="found.Mix ?? chart.Mix" />@GameMarks.Jacket(chart.Song)</text>,
+        (FoundKind.Player, _) => Faces.Of(CardOf(found)),
+        (FoundKind.Song, Song song) => GameMarks.Jacket(song),
+        (FoundKind.Title, _) => @<text>@IconArt.Draw(IconName.Titles)</text>,
+        _ => null
+    };
+
+    private static PlayerCard CardOf(Found<T> found) => found.Item switch
+    {
+        PlayerCard player => player,
+        BoardEntry entry => entry.Player,
+        _ => new PlayerCard(found.Name)
+    };
+
+    private static RenderFragment Plain(IconName icon, string name, string? note = null) => @<span class="plain"><span class="art" data-icon>@IconArt.Draw(icon)</span>@Named(name, note)</span>;
+
+    private static RenderFragment Plain(RenderFragment? picture, string name, string? note) => @<span class="plain">@if (picture != null) {<span class="art">@picture</span>}@Named(name, note)</span>;
+
+    private static RenderFragment Named(string name, string? note) => @<span class="who"><span class="name" translate="no">@name</span>@if (note != null) {<span class="note">@note</span>}</span>;
+
+    private string Counted(int finds) => (_kinds.Count == 1 ? _kinds.Single() : FoundKind.Plain, finds) switch
+    {
+        (FoundKind.Chart, 1) => L["1 chart"],
+        (FoundKind.Chart, _) => L["{0} charts", finds.ToString("N0")],
+        (FoundKind.Song, 1) => L["1 song"],
+        (FoundKind.Song, _) => L["{0}\u2060 songs", finds.ToString("N0")],
+        (FoundKind.Player, 1) => L["1 player"],
+        (FoundKind.Player, _) => L["{0} players", finds.ToString("N0")],
+        (FoundKind.Title, 1) => L["1 title"],
+        (FoundKind.Title, _) => L["{0} titles", finds.ToString("N0")],
+        (_, 1) => L["1 match"],
+        _ => L["{0} matches", finds.ToString("N0")]
+    };
+
+    private string? Shown => RendererInfo.IsInteractive || _typed.Text.Length > 0 ? _typed.Text : null;
+
+    private int? Live(int count) => RendererInfo.IsInteractive ? count : null;
+}

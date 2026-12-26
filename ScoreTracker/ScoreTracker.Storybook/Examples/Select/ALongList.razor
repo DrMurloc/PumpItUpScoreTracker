@@ -1,0 +1,17 @@
+<div class="piu-stack" data-gap="16">
+    <Select Label="Country" Optional="true" NoneWords="Not set" Items="_countries" Value="@(null as string)" />
+    <Select Label="Who it’s for" Items="_audiences" Value="@("Bay Area Pump")" />
+</div>
+
+@code {
+    private static readonly Choice<string?>[] _countries = new[]
+    {
+        "Argentina", "Australia", "Austria", "Belgium", "Bolivia", "Brazil", "Canada", "Chile", "China", "Colombia", "Costa Rica", "Czechia", "Denmark", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Finland", "France", "Germany", "Greece",
+        "Guatemala", "Honduras", "Hong Kong", "Hungary", "Iceland", "India", "Indonesia", "Ireland", "Israel", "Italy", "Japan", "Macau", "Malaysia", "Mexico", "Morocco", "Netherlands", "New Zealand", "Nicaragua", "Norway", "Panama", "Paraguay", "Peru",
+        "Philippines", "Poland", "Portugal", "Puerto Rico", "Romania", "Singapore", "South Africa", "South Korea", "Spain", "Sweden", "Switzerland", "Taiwan", "Thailand", "Türkiye", "Ukraine", "United Arab Emirates", "United Kingdom", "United States",
+        "Uruguay", "Venezuela", "Vietnam"
+    }.Select(country => new Choice<string?>(country, country)).ToArray();
+
+    private static readonly Choice<string>[] _audiences =
+        [new("Public", "Public"), new("Notes", "Notes") { Note = "Only you read them" }, .. new[] { "21 Club", "Bay Area Pump", "Friday Bracket", "NorCal Pump", "Seoul Steps" }.Select(name => new Choice<string>(name, name) { Group = "Communities" })];
+}

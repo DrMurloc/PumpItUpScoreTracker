@@ -1,0 +1,39 @@
+static final HttpClient HTTP = HttpClient.newHttpClient();
+static final ObjectMapper MAPPER = new ObjectMapper();
+static final String AUTH = "Bearer piu_scores_live_…ab12";
+
+public static void main(String[] args) throws Exception {
+    // The players who shared with this tool, then each one's best scores by id.
+    // A tool key has no "me" — that is a personal token's own scores.
+    for (JsonNode player : rows("https://piuscores.arroweclip.se/api/v2/players?limit=500")) {
+        String id = player.path("userId").asText();
+        for (JsonNode score : rows("https://piuscores.arroweclip.se/api/v2/players/" + id + "/scores?mix=Phoenix2&limit=500"))
+            System.out.println(player.path("username").asText() + ": " + score);
+    }
+}
+
+// Up to 500 rows a page. `next` is the full URL of the next page: follow it as it is
+// until it is null. 600 requests a minute per key: a 429 is waited out for its
+// Retry-After and asked again, and any other failure throws, so a sweep is never cut
+// short in silence.
+static List<JsonNode> rows(String url) throws Exception {
+    List<JsonNode> found = new ArrayList<>();
+    while (url != null) {
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+                .header("Authorization", AUTH)
+                .build();
+        HttpResponse<String> response = HTTP.send(request, BodyHandlers.ofString());
+        if (response.statusCode() == 429) {
+            String wait = response.headers().firstValue("Retry-After").orElse("60");
+            Thread.sleep(1000L * Long.parseLong(wait));
+            continue;
+        }
+        if (response.statusCode() != 200)
+            throw new IllegalStateException(response.statusCode() + " " + url + " " + response.body());
+
+        JsonNode page = MAPPER.readTree(response.body());
+        page.path("data").forEach(found::add);
+        url = page.path("next").isTextual() ? page.path("next").asText() : null;
+    }
+    return found;
+}

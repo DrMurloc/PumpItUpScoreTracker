@@ -1,4 +1,8 @@
 <style>
+.pg-two{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));align-items:start}
+.pg-form{display:grid;gap:1rem}
+.pg-chips{width:100%}
+.pg-week{display:grid;grid-template-columns:repeat(auto-fill,minmax(4rem,1fr));gap:.375rem;min-height:4rem;margin-top:.5rem}
 .states-row{--min:9.375rem}
 .state{align-items:start;justify-items:start;text-align:left}
 .state-part{min-height:0;align-content:start;justify-items:start}
@@ -7,7 +11,12 @@
 .pg-columns>:first-child{grid-column:1/-1;border-bottom:1px solid var(--line);margin-bottom:.25rem;padding-bottom:.6875rem}
 </style>
 
-<Example Of="typeof(Examples.Checkbox.DeleteScores)" Title="Nothing happens until you press the button. A bar in the box means some of the ones under it." Narrow="true" Live="true" />
+<Example Of="typeof(Examples.Checkbox.DeleteScores)" Title="Nothing happens until you press the button. A bar in the box means some of the ones under it." Narrow="true" Live="true"><See>The whole form is on <a href="/Components/DangerForm">Danger form</a>.</See></Example>
+
+<Section Title="Checkbox or switch">
+    <p>A checkbox waits for the button. A <a href="/Components/Switch">switch</a> works at once, or with the rest where a save bar waits.</p>
+    <Example Of="typeof(Examples.Checkbox.AFormAndAList)" Title="The form waits for Import scores. The list changes as you press." Live="true" />
+</Section>
 
 <Section Title="A long list, a long line">
     <Example Of="typeof(Examples.Checkbox.ExportCharts)" Title="One box over all of them, and how many are ticked." Live="true" />
@@ -28,6 +37,17 @@
     </States>
 </Section>
 
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Yes, no or either are two chips" Note="With nothing picked you see both."><div class="pg-chips"><ChoiceChips Label="To Do" Items="OnToDo" Values="NotYet" /></div></Do>
+        <Dont Title="Not a box with a third press" Note="Is that yes, no or any?"><Checkbox Label="To Do" Mixed="true" /></Dont>
+    </Duo>
+</Section>
+
 @code {
+    private static readonly Choice<bool>[] OnToDo = [new(true, "On To Do") { Count = 4 }, new(false, "Not on To Do") { Count = 20 }];
+
+    private static readonly HashSet<bool> NotYet = [false];
+
     internal static readonly RenderFragment Picture = @<div class="piu-checks" data-ruled style="width:11rem"><Checkbox Label="Everything" Mixed="true" /><Checkbox Label="Phoenix 2" Value="true" /><Checkbox Label="Phoenix" /></div>;
 }

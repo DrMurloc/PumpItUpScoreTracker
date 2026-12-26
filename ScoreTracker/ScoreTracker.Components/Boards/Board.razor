@@ -1,5 +1,6 @@
 @namespace ScoreTracker.Components
 @typeparam T where T : BoardEntry
+@using Microsoft.Extensions.Logging
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
 @implements IDisposable
@@ -8,13 +9,14 @@
 @attribute [AnswersKey("Enter", "In “Find a player”: goes to the first one found.")]
 @attribute [AnswersKey("Esc", "Empties it.")]
 @inject IStringLocalizer L
+@inject ILogger<Board<T>> Log
 
-<div @attributes="Rest" class="piu-boardbox" data-load="@LoadNow.Word()" data-found="@_foundFor" aria-busy="@(LoadNow == Load.Ready ? null : "true")" inert="@(LoadNow == Load.Replacing)">
+<div @attributes="Rest" class="piu-boardbox" data-load="@LoadNow.Word()" data-found="@_finder.For" aria-busy="@(LoadNow == Load.Ready ? null : "true")" inert="@(LoadNow == Load.Replacing)">
     @if (Find != null)
     {
         <div class="top">
-            <div class="piu-field find"><span class="piu-box" data-find data-text>@IconArt.Draw(IconName.Search)<input type="search" @bind="_words" @bind:event="oninput" @bind:after="Search" placeholder="@L["Find a player"]" aria-label="@L["Find a player"]" autocomplete="off" enterkeyhint="search" spellcheck="false" />@if (_words.Length > 0) {<button type="button" class="piu-iconbtn" data-size="small" aria-label="@L["Clear"]" @onclick="Clear">@IconArt.Draw(IconName.Close)</button>}</span></div>
-            <span class="@(_found is { Count: 0 } ? "count piu-hide" : "count")" role="status">@HowMany</span>
+            <div class="find"><TextField InputType="TextType.Search" Label="@L["Find a player"]" Value="@_words" ValueChanged="SearchAsync" /></div>
+            <span class="@(_finder.Found is { Count: 0 } ? "count piu-hide" : "count")" role="status">@HowMany</span>
         </div>
     }
     <CascadingValue Value="_look">
@@ -46,7 +48,7 @@
                 }
                 @if (_shown.Count == 0)
                 {
-                    <li class="none">@(_found == null ? Empty : L["No one here is called “{0}”.", _words.Trim()])</li>
+                    <li class="none">@(IsSearched ? L["No one here is called “{0}”.", _finder.For!] : Empty)</li>
                 }
             }
         </ol>
@@ -85,11 +87,8 @@
     private bool _isHere;
     private IReadOnlyList<(string Mark, IconName Picture, string Words)> _signs = [];
 
+    private readonly Finder<T> _finder = new();
     private string _words = "";
-    private IReadOnlyList<T>? _found;
-    private string? _foundFor;
-    private bool _isFinding;
-    private CancellationTokenSource? _search;
 
     [Parameter]
     [EditorRequired]
@@ -154,9 +153,11 @@
 
     private bool IsAWidget => Top != null;
 
-    private Load LoadNow => Load == Load.Ready && _isFinding ? Load.Refreshing : Load;
+    private bool IsSearched => _finder.Found != null;
 
-    private bool HasPages => PageHref != null && !IsAWidget && _found == null && Count > RowsOnAPage;
+    private Load LoadNow => Load == Load.Ready && _finder.IsLooking ? Load.Refreshing : Load;
+
+    private bool HasPages => PageHref != null && !IsAWidget && !IsSearched && Count > RowsOnAPage;
 
     private string? SeesAll => IsAWidget && !IsSmall && _shown.Count < Count ? PageHref?.Invoke(1) : null;
 
@@ -168,36 +169,36 @@
 
     private int At => Math.Clamp(Page, 1, Pager.PagesOf(Count, RowsOnAPage));
 
-    private string? HowMany => _found?.Count switch
+    private string? HowMany => _finder.Problem != null ? L["The search didn’t answer"] : _finder.Found?.Count switch
     {
         null => HasPages ? null : L["{0} players", Count.ToString("N0")].Value,
         0 => L["Nobody found"].Value,
-        > RowsOnAPage => L["{0} found, the first {1} here", _found.Count.ToString("N0"), RowsOnAPage].Value,
-        _ => L["{0} found", _found.Count].Value
+        > RowsOnAPage and var all => L["{0} found, the first {1} here", all.ToString("N0"), RowsOnAPage].Value,
+        var all => L["{0} found", all].Value
     };
 
     private RenderFragment? WhatItTakes => Gap == null ? null : @<text>@Gap</text>;
 
     protected override void OnParametersSet() => Arrange();
 
-    public void Dispose() => _search?.Dispose();
+    public void Dispose() => _finder.Dispose();
 
     private void Arrange()
     {
         var isShort = Rows.Count >= Count && Count <= Short;
-        var rows = _found?.Take(RowsOnAPage).ToArray() ?? (Top is { } top && !isShort ? Rows.Take(top) : Rows);
+        var rows = _finder.Found?.Take(RowsOnAPage).Select(each => each.Item) ?? (Top is { } top && !isShort ? Rows.Take(top) : Rows);
         var all = Marked(rows);
         _shown = all;
-        _held = _found == null && You is { } you && !all.Any(IsYou) ? you with { Mark = PlayerMark.You } : null;
+        _held = !IsSearched && You is { } you && !all.Any(IsYou) ? you with { Mark = PlayerMark.You } : null;
         _isHere = !IsAWidget && all.Length > Short && all.Any(IsYou);
         _between = _held == null || !IsAWidget || all.Length == 0 ? 0 : Math.Max(0, (_held.Row ?? _held.Place ?? Count + 1) - 1 - all.Length);
         _signs = SignsOf(all).ToArray();
         _look = new BoardLook<T>(Columns, _held == null ? all : [.. all, _held])
         {
-            HasEnds = _found != null || Under != null, OpensByItself = _found == null && Under != null, IsAbove = YourPage < At, Left = _found == null ? default : EventCallback.Factory.Create(this, Clear),
+            HasEnds = IsSearched || Under != null, OpensByItself = !IsSearched && Under != null, IsAbove = YourPage < At, Left = IsSearched ? EventCallback.Factory.Create(this, Clear) : default,
             WayTo = entry => IsAWidget || entry.Place is not { } place ? null
                 : ReferenceEquals(entry, _held) ? PageHref?.Invoke(YourPage)
-                : _found != null ? PageHref?.Invoke(PageOf(entry.Row ?? place))
+                : IsSearched ? PageHref?.Invoke(PageOf(entry.Row ?? place))
                 : null
         };
     }
@@ -246,40 +247,24 @@
         }
     }
 
-    private async Task Search()
+    private async Task SearchAsync(string words)
     {
-        _search?.Cancel();
-        if (_words.Trim().Length == 0)
+        _words = words;
+        if (words.Trim() is not { Length: > 0 } name)
         {
             Clear();
             return;
         }
 
-        var mine = _search = new CancellationTokenSource();
-        var words = _words.Trim();
-        _isFinding = true;
-        try
-        {
-            var found = await Find!(words, mine.Token);
-            if (mine != _search) return;
-            _found = found.Select(each => each.Item).ToArray();
-            _foundFor = words;
-            _isFinding = false;
-            Arrange();
-        }
-        catch (OperationCanceledException) when (mine.IsCancellationRequested)
-        {
-        }
+        if (!await _finder.AskAsync(name, Find!)) return;
+        if (_finder.Problem != null) Log.LogError(_finder.Problem, "A search on a board failed");
+        Arrange();
     }
 
     private void Clear()
     {
-        _search?.Cancel();
-        _search = null;
+        _finder.Stop();
         _words = "";
-        _found = null;
-        _foundFor = null;
-        _isFinding = false;
         Arrange();
     }
 

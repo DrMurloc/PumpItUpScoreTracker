@@ -15,12 +15,13 @@
 (() => {
   const fades = CSS.supports('animation-timeline: scroll()'), px = n => `${Math.max(0, Math.min(28, n))}px`;
   const edge = rail => { if (fades) return; rail.style.setProperty('--fade-l', px(rail.scrollLeft)); rail.style.setProperty('--fade-r', px(rail.scrollWidth - rail.clientWidth - rail.scrollLeft)); };
-  document.addEventListener('scroll', e => { if (e.target.matches?.('.piu-rail')) edge(e.target); }, { capture: true, passive: true });
+  const PULLED = '.piu-rail, .piu-tabs, .piu-chips[data-rail]';
+  document.addEventListener('scroll', e => { if (e.target.matches?.(PULLED)) edge(e.target); }, { capture: true, passive: true });
   PIU.arrives('.piu-rail', rail => {
     const on = rail.querySelector('[aria-current], [aria-pressed=true]');
     if (on) rail.scrollLeft += on.getBoundingClientRect().left - rail.getBoundingClientRect().left - (rail.clientWidth - on.offsetWidth) / 2;
-    edge(rail);
   });
+  PIU.arrives(PULLED, edge);
 })();
 (() => {
   const FOLD = ':is(details.piu-fold, details.piu-band)', KEPT = `${FOLD}[data-remember]`, OPEN = 'open', SHUT = 'shut';

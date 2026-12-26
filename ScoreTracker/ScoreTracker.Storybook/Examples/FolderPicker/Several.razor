@@ -1,8 +1,15 @@
-<div class="pg-panel"><Panel Title="Levels" Note="For the next draw">
-    <FolderPicker Mix="Mix" @bind-Values="_folders" />
+<div class="pg-panel"><Panel Title="Levels" Note="How often each one comes up">
+    <FolderPicker Mix="Mix" @bind-Values="_folders">
+        <End Context="folder">
+            <span aria-hidden="true">Weight</span>
+            <NumberField T="int" Inline="true" Label="@($"Weight of {folder}")" Min="1" Max="99" Value="_weights.GetValueOrDefault(folder, 1)" ValueChanged="weight => _weights[folder] = weight ?? 1" />
+        </End>
+    </FolderPicker>
 </Panel></div>
 
 @code {
+    private readonly Dictionary<Folder, int> _weights = new() { [new(ChartType.Single, 20)] = 3, [new(ChartType.Single, 21)] = 2 };
+
     private IReadOnlyList<Folder>? _folders;
 
     protected override void OnInitialized() => _folders = [new(ChartType.Single, 20), new(ChartType.Single, 21), new(ChartTypeCategory.Double.TypeOn(Mix), 22)];

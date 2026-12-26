@@ -1,0 +1,58 @@
+<style>
+.pg-live{display:grid;gap:1rem}
+.pg-tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.375rem;align-content:start;min-height:9.375rem}
+.pg-count.pg-count{display:flex;align-items:baseline;gap:.5rem;margin:0;font-size:var(--type-note);color:var(--mix-ink-muted)}
+.pg-count>b{font:600 var(--type-lead)/1.25 var(--font-display);color:var(--mix-ink)}
+@@container stage (max-width:30rem){.pg-tiles{grid-template-columns:repeat(4,minmax(0,1fr));min-height:18.75rem}}
+.pg-four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.75rem 2.5rem;align-items:start}
+@@container stage (max-width:34rem){.pg-four{grid-template-columns:minmax(0,1fr)}}
+.pg-top .states-row{column-gap:2.5rem}
+.pg-top .state{align-items:start}
+.pg-top .state-part{align-content:start}
+.pg-top .state-part>div,.pg-wide{width:100%}
+</style>
+
+<Section Title="Drag an end">
+    <Example Of="typeof(Examples.RangeSlider.DragAnEnd)" Title="The words follow your finger. The charts change once, when you let go." Live="true" />
+</Section>
+
+<Section Title="What it can hold">
+    <Example Of="typeof(Examples.RangeSlider.WhatItCanHold)" Title="A length, grades, the versions of a mix, and one handle." Live="true" />
+</Section>
+
+<Section Title="Both on one value">
+    <Example Of="typeof(Examples.RangeSlider.BothOnOneValue)" Title="Each handle is half a ring, so two on one value are still two: pull the left half down or the right half up." Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <div class="pg-top"><States Min="250">
+        <State Label="At rest"><RangeSlider Label="BPM" Min="80" Max="260" Value="new(120, 180)" /></State>
+        <State Label="Under a mouse"><RangeSlider Label="BPM" Min="80" Max="260" Value="new(120, 180)" data-force="hover" /></State>
+        <State Label="Held"><div data-grips><RangeSlider Label="BPM" Min="80" Max="260" Value="new(120, 193)" /></div></State>
+        <State Label="Reached by keyboard" Note="the arrows move it one step, Page Up and Page Down ten"><div data-held="focus" data-held-part="[data-thumb=from]"><RangeSlider Label="BPM" Min="80" Max="260" Value="new(120, 180)" /></div></State>
+        <State Label="Nothing left out"><RangeSlider Label="BPM" Min="80" Max="260" NoneWords="Any" Value="new(80, 260)" /></State>
+        <State Label="Off, and why"><RangeSlider Label="Singles" Min="19" Max="26" Bubbles="Singles" Value="new(20, 23)" Disabled="true" Why="Singles are off for this draw." /></State>
+    </States></div>
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.RangeSlider.FourFilters)" Title="The handles are bigger, and a finger on its way down the page moves nothing: only one that goes sideways, or a tap, does." Phone="true" Live="true" />
+</Section>
+
+<Section Title="Or a number">
+    <Duo>
+        <Do Title="About right is right" Note="Nobody minds whether it ends at 2:15 or 2:20."><div class="pg-wide"><RangeSlider Label="Song length" Min="60" Max="380" Step="5" Format="Clock" Value="new(90, 135)" /></div></Do>
+        <Dont Title="It has to be exact">
+            <ChildContent><div class="pg-wide"><RangeSlider Label="Score to beat" Min="0" Max="1000000" Value="new(973_015)" /></div></ChildContent>
+            <Says>One pixel is thousands of points here. Let them type it: <a href="/Components/NumberField">NumberField</a>.</Says>
+        </Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly FolderKind Singles = new(MixEnum.Phoenix2, ChartType.Single);
+
+    private static string Clock(double seconds) => TimeSpan.FromSeconds(seconds).ToString("m\\:ss");
+
+    internal static readonly RenderFragment Picture = @<RangeSlider Label="Singles" Min="19" Max="26" Bubbles="Singles" Counts="[1, 12, 24, 9, 3, 2, 3, 1]" Value="new(20, 23)" />;
+}

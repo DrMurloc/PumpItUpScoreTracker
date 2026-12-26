@@ -1,0 +1,39 @@
+@namespace ScoreTracker.Components
+@using Microsoft.AspNetCore.Components.Forms
+@inherits ChoiceBase
+@attribute [Says("Also takes the seven words every field has: `Label`, `Note`, `Help`, `Error`, `Optional`, `Disabled` and `Why`. They’re on the Field page.")]
+@attribute [AnswersKey("Space", "Turns it on or off.")]
+@inject IStringLocalizer L
+
+@Checkbox.Around(this, _id, More.With(("data-picks", Heard), ("data-saved", Busy ? "saving" : null), ("data-live", RendererInfo.IsInteractive ? "" : null), ("onpicked", Hearing)), L, Box, IsBare)
+
+@code {
+    private readonly string _id = $"flip-{Guid.NewGuid():N}"[..13];
+    private readonly Pick<bool> _pick = new();
+
+    [Parameter]
+    [Says("On or off.")]
+    public bool Value { get; set; }
+
+    [Parameter]
+    [Says("For a `SettingRow`, which prints the words. They’re still read aloud.")]
+    public bool HideLabel { get; set; }
+
+    [Parameter]
+    [Says("The server hasn’t agreed yet. It shows after half a second, and the switch can still be pressed.")]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    [Says("At each press. The switch has already moved.")]
+    public EventCallback<bool> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool IsOn => _pick.Or(Value);
+
+    private bool IsBare => HideLabel || OwnName == null;
+
+    private RenderFragment Box => @<text><InputCheckbox id="@(OwnName == null ? Beside?.ControlId : null)" role="switch" Value="IsOn" ValueChanged="on => TellAsync(_pick, on, ValueChanged)" ValueExpression="() => Value" name="@(null)" disabled="@Disabled" data-on="@IsOn.When()"
+                                                aria-label="@(IsBare ? OwnName : null)" aria-labelledby="@(IsBare ? null : Checkbox.NameIdOf(this, _id))" aria-busy="@(Busy ? "true" : null)" aria-invalid="@(Error == null ? null : "true")" aria-describedby="@Checkbox.ReasonIdOf(this, _id)" />@if (Busy) {@WaitingMark.InASwitch}</text>;
+}

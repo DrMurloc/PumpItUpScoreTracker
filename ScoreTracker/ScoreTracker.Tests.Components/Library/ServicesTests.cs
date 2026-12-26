@@ -13,7 +13,7 @@ namespace ScoreTracker.Tests.Components.Library;
 
 public sealed class ServicesTests
 {
-    private static readonly Type[] MayAskFor = [typeof(IStringLocalizer), typeof(ILogger<>), typeof(Toasts)];
+    private static readonly Type[] MayAskFor = [typeof(IStringLocalizer), typeof(ILogger<>), typeof(Toasts), typeof(NavigationManager)];
 
     [Theory]
     [Trait("Verifies", "STORY-008")]

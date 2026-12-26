@@ -1,0 +1,47 @@
+<Panel Flush="true">
+    <div class="pg-chart"><ChartName Chart="SampleCharts.Altale" Mix="MixEnum.Phoenix2" Plain="true" /><Score Value="_yours" Mix="MixEnum.Phoenix2" /></div>
+    <Tabs Label="Altale D23" Items="Parts" Value="@_part" ValueChanged="Open" Context="part">
+        @switch (part)
+        {
+            case "scores":
+                <Board Rows="_best[..3]" Columns="_score" You="_best[3]" Top="3" Count="164" Empty="No scores yet" aria-label="Best scores on Altale D23" />
+                break;
+            case "comments":
+                <div class="pg-part">@if (_loaded.Contains(part)) {<TextField Label="Your note" Lines="4" @bind-Value="_note" />} else {<Loading Skeleton="SkeletonShape.Text" Count="3" />}</div>
+                break;
+            default:
+                <div class="pg-part"><FactRows Items="@(part == "stats" ? _stats : _history)" Load="@(_loaded.Contains(part) ? Load.Ready : Load.First)" /></div>
+                break;
+        }
+    </Tabs>
+</Panel>
+
+@code {
+    private static readonly TabItem[] Parts = [new("Scores", "scores"), new("Comments", "comments") { Count = 3 }, new("Stats", "stats"), new("History", "history")];
+
+    private static readonly ScoreEntry _yours = SampleScores.Of("Altale D23").Entry!;
+
+    private static readonly SampleEntry[] _best =
+    [
+        SampleEntry.With(SamplePlayers.Zeromiss, 1, 998_763), SampleEntry.With(SamplePlayers.Haneul, 2, 997_363), SampleEntry.With(SamplePlayers.Twistr, 3, 996_273) with { Mark = PlayerMark.Rival }, SampleEntry.With(SamplePlayers.Nightjar, 164, 975_169, PhoenixPlate.RoughGame)
+    ];
+
+    private static readonly Column<SampleEntry>[] _score = [new("Score", entry => @<Score Value="SampleChartBoard.Of(entry)" Mix="entry.Mix" Size="Size.Small" />)];
+
+    private static readonly Fact[] _stats = [new("Song by", "sakuzyo"), new("Length", "2:33"), new("Worth to you", "357.70")];
+
+    private static readonly Fact[] _history = [new("28 Sep", "975,169"), new("9 Aug", "968,763"), new("21 Jul", "956,339")];
+
+    private readonly HashSet<string> _loaded = ["scores"];
+
+    private string _part = "scores";
+    private string _note = "";
+
+    private async Task Open(string part)
+    {
+        _part = part;
+        if (_loaded.Contains(part)) return;
+        await Task.Delay(1100);
+        _loaded.Add(part);
+    }
+}

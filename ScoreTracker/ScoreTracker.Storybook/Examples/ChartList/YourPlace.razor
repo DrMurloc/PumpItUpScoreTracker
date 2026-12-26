@@ -1,0 +1,11 @@
+@inherits MyCharts
+<div class="pg-win">
+    <div class="pg-top"><span class="piu-text" data-size="dense" data-tone="muted">@_all.Length charts</span><DensitySwitch RememberAs="StorybookYourPlace" @bind-Value="_density" /></div>
+    <div class="pg-view" tabindex="0" role="region" aria-label="Every chart"><ChartList Items="_all.Select(chart => Mine(chart)).ToArray()" Density="_density" OnToDo="SaveToDo" Empty="No charts" aria-label="Every chart" /></div>
+</div>
+
+@code {
+    private static readonly string[] _all = SampleScores.TopFifty.Take(40).Select(score => score.Name).ToArray();
+
+    private UiDensity _density = UiDensity.Table;
+}

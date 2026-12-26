@@ -1,0 +1,19 @@
+<Panel Title="Suggested charts">
+    <div class="piu-stack" data-gap="16">
+        <Field Label="Levels" Note="Follows your competitive level as it moves.">
+            <p>
+                From <NumberField T="int" Inline="true" Label="Levels below" Min="0" Max="5" @bind-Value="_below" />
+                below mine to <NumberField T="int" Inline="true" Label="Levels above" Min="0" Max="5" @bind-Value="_above" /> above
+            </p>
+        </Field>
+        <Field Label="Standout bar" Note="At 0 it’s off.">
+            <p>Count charts where I beat <NumberField T="int" Inline="true" Label="Percent of my peers" Min="0" Max="99" @bind-Value="_peers" /> % of my peers</p>
+        </Field>
+    </div>
+</Panel>
+
+@code {
+    private int? _below = 1;
+    private int? _above = 2;
+    private int? _peers = 60;
+}

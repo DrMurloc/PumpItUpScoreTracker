@@ -1,12 +1,13 @@
 <div class="pg-gap">
-    <p class="pg-line"><b>@_choices.Count(item => item.Picked)</b> of @_choices.Count picked</p>
-    <ChartList Items="_choices" Density="UiDensity.Compact" OnOpen="Pick" Empty="No charts at this level" aria-label="Charts for your plan" />
+    <div class="pg-line"><p><b>@_choices.Count(item => item.Picked)</b> of @_choices.Count picked</p><DensitySwitch RememberAs="StorybookPicking" @bind-Value="_density" /></div>
+    <ChartList Items="_choices" Density="_density" OnOpen="Pick" Empty="No charts at this level" aria-label="Charts for your plan" />
 </div>
 
 @code {
     private static readonly string[] _picked = ["Altale D23", "Demon of Laplace D23", "Scorpion King D23"];
 
     private IReadOnlyList<ChartItem> _choices = [];
+    private UiDensity _density = UiDensity.Compact;
 
     protected override void OnInitialized() => _choices = new[] { "Altale D23", "Star Command D23", "Demon of Laplace D23", "8 6 - FULL SONG - D23", "What Happened D23", "Solve My Hurt D23", "Scorpion King D23", "Big Daddy D23" }
         .Select(chart => SampleScores.On(chart, Mix) with { Yours = [], Picked = _picked.Contains(chart) }).ToArray();

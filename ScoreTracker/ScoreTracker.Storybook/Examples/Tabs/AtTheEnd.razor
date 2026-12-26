@@ -1,0 +1,14 @@
+<div class="pg-ends">
+    <Tabs Label="Your home pages" Items="_pages" Value="#today">
+        <End><IconButton Icon="IconName.Edit" Label="Edit this page" /></End>
+    </Tabs>
+    <Tabs Label="March of Murlocs" Items="_season" Value="#this-season">
+        <End><Button Kind="Kind.Primary" Size="Size.Small" Icon="IconName.Add">Record a session</Button></End>
+    </Tabs>
+</div>
+
+@code {
+    private static readonly TabItem[] _pages = [new("Today", "#today"), new("Singles", "#singles"), new("Friday", "#friday")];
+
+    private static readonly TabItem[] _season = [new("This season", "#this-season"), new("Planner", "#planner"), new("Past seasons", "#past"), new("How it works", "#how")];
+}

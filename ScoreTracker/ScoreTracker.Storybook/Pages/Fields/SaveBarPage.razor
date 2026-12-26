@@ -1,0 +1,74 @@
+<style>
+.pg-page{display:flex;flex-direction:column;min-height:var(--pg-h,0)}
+.pg-page{--side:1.25rem}
+.pg-page>.piu-tabs{margin-inline:0;padding-inline:calc(var(--side) - .875rem)}
+.pg-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem 1.5rem;padding:1.25rem 1.25rem 0}
+.pg-form>[data-wide]{grid-column:1/-1}
+.pg-page>:is(.pg-form,.pg-tab){flex:1;align-content:start}
+.pg-page>.piu-savebar{margin:0 1.25rem 1.25rem}
+@@container stage (max-width:34rem){.pg-form{grid-template-columns:minmax(0,1fr);padding-inline:1rem}.pg-page{--side:1rem}.pg-page>.piu-savebar{margin:0 1rem 1rem}}
+.pg-tab{padding:1.25rem}
+.pg-people{display:grid;gap:.75rem;margin:0;padding:0;list-style:none}
+.pg-may{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));column-gap:1rem}
+.pg-top .state{align-items:start}
+.pg-top .state-part{align-content:start;text-align:start;justify-items:stretch}
+.pg-top .state-part>div{width:100%}
+.pg-top .states-row{column-gap:1.5rem}
+.pg-foot{--menu-h:0px;border:1px solid var(--line);border-top:0;border-radius:0 0 var(--round-3) var(--round-3);overflow:clip;zoom:.79}
+@@media(max-width:699.98px){.pg-foot{zoom:.86}}
+.pg-foot>.piu-page>.in{display:none}
+.pg-foot .piu-savebar{position:relative;bottom:auto}
+.duo-stage>.piu-savebar{width:100%}
+.pg-box{display:grid;gap:.5rem;width:100%;padding:1rem;border:1px solid var(--line-strong);border-radius:var(--round-3);background:var(--mix-surface);box-shadow:var(--shadow-float);text-align:start}
+.pg-box>b{font:600 var(--type-title)/1.2 var(--font-display)}
+.pg-box>p{margin:0;font-size:var(--type-dense);line-height:1.45}
+.pg-box>div{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.5rem}
+</style>
+
+<Section Title="Change something">
+    <div data-page><Example Of="typeof(Examples.SaveBar.ACommunity)" Title="It counts what’s different from what’s saved. Set “Who can join” back to “Invite required”, then try the other tab." Flush="true" Live="true" /></div>
+</Section>
+
+<Section Title="When it can’t save yet">
+    <div data-page><Example Of="typeof(Examples.SaveBar.ATool)" Title="“2 things to fix” takes you to the first. After that, the first save fails and loses nothing." Flush="true" Live="true" /></div>
+    <div data-page><Example Of="typeof(Examples.SaveBar.SomeoneElseSaved)" Title="Someone else saved first. You see theirs and pick one, and only then it saves." Flush="true" Live="true" /></div>
+</Section>
+
+<Section Title="Every state">
+    <div class="pg-top">
+        <States Title="In a page" Min="310">
+            <State Label="Changed"><SaveBar Changes="1" data-inline /></State>
+            <State Label="With a word of its own"><SaveBar Changes="3" SaveWords="Publish" data-inline /></State>
+            <State Label="Saving"><SaveBar Changes="3" Busy="true" data-inline /></State>
+            <State Label="Saved" Note="then it goes"><DrawnSaveBar Is="saved" data-inline /></State>
+            <State Label="Something to fix"><SaveBar Changes="3" Problems="2" data-inline /></State>
+            <State Label="No connection" Note="Undo changes still works"><div data-offline><SaveBar Changes="3" data-inline /></div></State>
+            <State Label="That didn’t save"><SaveBar Changes="3" Error="@DidNotSave" data-inline /></State>
+            <State Label="Asking before you leave" Note="Stay has the focus. Esc is Stay"><DrawnSaveBar Is="asking" Changes="3" data-inline data-held-part="[data-stay]" data-held="focus" /></State>
+        </States>
+        <States Title="In the Dock’s place" Min="280">
+            <State Label="Changed">@InTheFoot(@<SaveBar Changes="3" data-inline />)</State>
+            <State Label="Saved">@InTheFoot(@<DrawnSaveBar Is="saved" data-inline />)</State>
+            <State Label="Something to fix">@InTheFoot(@<SaveBar Changes="3" Problems="2" data-inline />)</State>
+            <State Label="No connection"><div data-offline>@InTheFoot(@<SaveBar Changes="3" data-inline />)</div></State>
+            <State Label="That didn’t save">@InTheFoot(@<SaveBar Changes="3" Error="@DidNotSave" data-inline />)</State>
+            <State Label="Asking before you leave">@InTheFoot(@<DrawnSaveBar Is="asking" Changes="3" data-inline data-held-part="[data-stay]" data-held="focus" />)</State>
+        </States>
+    </div>
+</Section>
+
+<Section Title="What waits for a Save">
+    <p class="rule">Only what others see. What only you see saves by itself, the moment you change it.</p>
+    <Duo>
+        <Do Title="The bar asks" Note="In the place you were already looking, with your work still in view."><DrawnSaveBar Is="asking" Changes="3" data-inline /></Do>
+        <Dont Title="A box over the page" Note="It hides what you’d lose, and “Yes” says nothing."><div class="pg-box"><b>Unsaved changes</b><p>You have unsaved changes. Are you sure you want to leave this page?</p><div><Button Kind="Kind.Quiet">No</Button><Button Kind="Kind.Primary">Yes</Button></div></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private const string DidNotSave = "That didn’t save. Your changes are still here.";
+
+    private static RenderFragment InTheFoot(RenderFragment bar) => @<div class="pg-foot"><PageFrame Foot="bar" /></div>;
+
+    internal static readonly RenderFragment Picture = @<div style="display:grid;width:20rem"><SaveBar Changes="3" data-inline /></div>;
+}

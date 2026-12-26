@@ -1,0 +1,52 @@
+<Panel Title="Set up your account" data-form>
+    <ChildContent>
+        <div class="piu-stack" data-gap="16">
+            <TextField Label="Username" Error="@_wrong" Value="@_name" ValueChanged="Name"
+                       Note="This is the name other players see — on leaderboards, in communities, and on tier lists. Most people use their game tag." />
+            <div class="piu-grid" data-gap="16">
+                <Select Label="Language" Items="_languages" @bind-Value="_language" />
+                <Select Label="Country" Optional="true" NoneWords="Not set" Items="_countries" @bind-Value="_country" />
+            </div>
+            <MixPicker Label="Current mix" Note="Sets what the whole site shows you." Mixes="Mixes.All" @bind-Value="_mix" />
+            <Checkbox Label="Public profile" Note="Your scores show on leaderboards and in communities." @bind-Value="_isPublic" />
+        </div>
+    </ChildContent>
+    <Foot>
+        <Actions><Button Kind="Kind.Primary" Busy="_goes" OnClick="Continue">Continue</Button></Actions>
+    </Foot>
+</Panel>
+
+@code {
+    private const string NoName = "Enter a username.";
+
+    private static readonly Choice<string>[] _languages =
+        new[] { "Automatic", "English", "Español (México)", "Español (España)", "Português", "한국어", "日本語", "Français", "Italiano", "Murloc" }.Select(language => new Choice<string>(language, language)).ToArray();
+
+    private static readonly Choice<string?>[] _countries =
+        new[] { "Brazil", "Canada", "Chile", "France", "Germany", "Indonesia", "New Zealand", "South Korea", "Spain", "United States" }.Select(country => new Choice<string?>(country, country)).ToArray();
+
+    private string _name = "NIGHTJAR";
+    private string _language = "Automatic";
+    private string? _country;
+    private MixEnum? _mix = MixEnum.Phoenix2;
+    private bool _isPublic = true;
+    private string? _wrong;
+    private bool _goes;
+
+    private void Name(string text)
+    {
+        _name = text;
+        if (_wrong != null) _wrong = Named(text);
+    }
+
+    private async Task Continue()
+    {
+        _wrong = Named(_name);
+        if (_wrong != null) return;
+        _goes = true;
+        await Task.Delay(700);
+        _goes = false;
+    }
+
+    private static string? Named(string text) => string.IsNullOrWhiteSpace(text) ? NoName : null;
+}

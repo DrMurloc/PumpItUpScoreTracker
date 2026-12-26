@@ -69,9 +69,9 @@
 .piu-field>.gone{display:flex;gap:.375rem;margin:0;font-size:var(--type-note);line-height:1.45;color:var(--warn)}
 .piu-field>.gone>.piu-icon{flex:none;width:1rem;height:1rem;margin-top:.125rem}
 .piu-field:has(option.gone:checked)>.help,.piu-field:not(:has(option.gone:checked))>.gone{display:none}
-.piu-box[data-select]>.piu-select[data-shows=picture]{background:no-repeat .75rem 50%/auto 1.75rem}
-.piu-select[data-shows=picture][style*=background-image]{color:transparent}.piu-select[data-shows=picture][style*=background-image]>button>selectedcontent{opacity:0}.piu-select[data-shows=picture] option{color:var(--mix-ink)}
-@media(forced-colors:active){.piu-box[data-select]>.piu-select[data-shows=picture]{background-image:none!important;color:FieldText}}
+.piu-box[data-select]>.pics{position:absolute;inset-inline-start:.75rem;display:flex;align-items:center;pointer-events:none}
+.piu-box:has(>.pics>:not([hidden]))>.piu-select{color:transparent}.piu-box:has(>.pics>:not([hidden]))>.piu-select>button>selectedcontent{opacity:0}.piu-box:has(>.pics)>.piu-select option{color:var(--mix-ink)}
+@media(forced-colors:active){.piu-box[data-select]>.pics{display:none}.piu-box:has(>.pics)>.piu-select>button>selectedcontent{opacity:1}}
 .piu-select .head{display:none}
 .piu-options i.sep{display:none}
 @supports (appearance:base-select){
@@ -142,3 +142,11 @@
 .piu-login .help{margin:0;font-size:var(--type-note);line-height:1.45;color:var(--mix-ink-muted);text-wrap:pretty}
 .piu-login>.keep>.piu-check~.help{padding-inline-start:1.9375rem}
 .piu-login>.keep:has(:checked)>[data-said=once],.piu-login>.keep:not(:has(:checked))>[data-said=kept]{display:none}
+.piu-innumber~.wrong{flex:1 1 100%;display:flex;gap:.375rem;font-size:var(--type-note);line-height:1.45;color:var(--danger)}
+.piu-innumber~.wrong>.piu-icon{width:1rem;height:1rem;margin-top:.0625rem}
+.piu-stack:has(>.piu-field[data-width=half])>:where(.piu-check,.piu-seg,.piu-why,.piu-setting){grid-column:1/-1}
+.piu-box[data-select]>.chev{display:flex}
+:is(.piu-select,.piu-options) .pic{display:inline-flex;flex:none}
+:is(.piu-select,.piu-options) .pic>.piu-bubble{--bubble:1.375rem;height:var(--bubble)}
+:is(.piu-select,.piu-options) .pic>.piu-art{height:var(--art)}
+:is(.piu-select,.piu-options) .pic>.piu-art:not([data-kind=flag]){--art:1.375rem}

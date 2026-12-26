@@ -6,13 +6,13 @@ public static class LibraryFiles
 
     public static readonly IReadOnlyList<string> Styles =
     [
-        "tokens.css", "reset.css", "base.css", "game.css", "text.css", "layout.css", "press.css", "choices.css", "fields.css", "overlays.css", "feedback.css",
-        "lists.css", "scores.css", "charts.css", "chartlists.css", "folders.css", "chartpage.css", "players.css", "progress.css", "shell.css"
+        "tokens.css", "reset.css", "base.css", "game.css", "text.css", "layout.css", "press.css", "choices.css", "fields.css", "pickers.css", "overlays.css", "feedback.css",
+        "lists.css", "scores.css", "charts.css", "chartlists.css", "folders.css", "chartpage.css", "players.css", "progress.css", "events.css", "shell.css"
     ];
 
     public static readonly IReadOnlyList<string> Scripts =
     [
-        "piu.js", "text.js", "layout.js", "press.js", "choices.js", "fields.js", "overlays.js", "feedback.js", "lists.js", "game.js", "charts.js", "chartlists.js", "folders.js",
-        "players.js", "progress.js", "shell.js"
+        "piu.js", "text.js", "layout.js", "press.js", "choices.js", "fields.js", "pickers.js", "overlays.js", "feedback.js", "lists.js", "game.js", "charts.js", "chartlists.js", "folders.js",
+        "players.js", "progress.js", "events.js", "shell.js"
     ];
 }

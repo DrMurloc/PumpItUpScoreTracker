@@ -1,0 +1,23 @@
+<div class="pg-phone">
+    <SearchPicker T="Chart" Label="Chart" Placeholder="Song or chart" Search="SampleSearch.Charts(Mix)" @bind-Value="_chart" data-held="sheet" />
+    <div class="pg-keys" aria-hidden="true">
+        @foreach (var letters in new[] { "qwertyuiop", "asdfghjkl", "zxcvbnm" })
+        {
+            <div>
+                @foreach (var letter in letters)
+                {
+                    <span data-key="@letter">@letter</span>
+                }
+                @if (letters.StartsWith('z'))
+                {
+                    <span class="big" data-key="back"><svg class="piu-icon" viewBox="0 0 24 24"><path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z" /></svg></span>
+                }
+            </div>
+        }
+        <div><span class="big" data-key="2">2</span><span class="big" data-key="1">1</span><span class="space" data-key=" "></span><span class="big" data-key="0">0</span></div>
+    </div>
+</div>
+
+@code {
+    private Chart? _chart;
+}

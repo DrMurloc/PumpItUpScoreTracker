@@ -84,7 +84,7 @@ stay open, with what was typed in it, while the page behind it changes.
 ### Requirement: LIB-007 A dialog lets you out, and asks when words would be lost
 A dialog MUST close by its X, by Escape, by a press beside it and by the browser's Back, which MUST leave the reader on
 the page, and on a phone by pulling it down. When something typed in it isn't saved, each of these MUST ask first, in
-the dialog's own foot.
+the dialog's own foot. What is discarded there MUST be as it was when the dialog opened, on the page too.
 
 #### Scenario: nothing typed
 - **GIVEN** a dialog with an empty box
@@ -96,6 +96,11 @@ the dialog's own foot.
 - **WHEN** the reader presses beside it
 - **THEN** the dialog stays and asks at its foot
 - **AND** another Escape goes back to writing
+
+#### Scenario: filters that are discarded
+- **GIVEN** a dialog with a range that was 20 to 60 when it opened and is 5 to 10 now
+- **WHEN** the reader closes it and discards the change
+- **THEN** the range is 20 to 60 again, and so is the list behind it
 
 ### Requirement: LIB-008 A menu answers the keyboard, and a link in it is a link
 A menu MUST open under its button on one press, one at a time, and MUST answer the keys in the table. An entry that goes
@@ -214,6 +219,33 @@ left only when that is true.
 - **WHEN** the reader looks at its card
 - **THEN** it says 60 of 120, with a bar half full
 
+### Requirement: LIB-016 A choice shows at once, and goes back when it's refused
+A switch, a checkbox, a segment, a chip or a list MUST show the reader's choice on the press, before the server has
+answered. When the server refuses it, it MUST go back to what holds, and say so. Trying again MUST make the same choice
+once more. When saving breaks in a way nobody expected, the page MUST say that something went wrong. What comes with a
+choice, such as a note about it, MUST leave the focus where it is.
+
+#### Scenario: a setting that doesn't save
+- **GIVEN** a switch that is off
+- **WHEN** the reader turns it on and the server can't save it
+- **THEN** it was on at once
+- **AND** it is off again, with a line that says it didn't save
+
+#### Scenario: trying a folder again
+- **GIVEN** a folder picker that is back on S20 because S24 couldn't be saved
+- **WHEN** the reader presses Try again
+- **THEN** it is on S24 once more
+
+### Requirement: LIB-017 A choice that belongs in the address is a link
+Where a page keeps a choice in its address, each answer MUST be a real link: it works without the live connection, opens
+a new tab when asked to, and Back undoes it.
+
+#### Scenario: another board, in a new tab
+- **GIVEN** a page with Daily, Weekly and Monthly in its address, on Daily
+- **WHEN** someone opens Weekly with the middle button of the mouse
+- **THEN** a new tab shows the page on Weekly
+- **AND** the first tab is still on Daily
+
 ### Requirement: LIB-018 What is typed is never overwritten
 A text box MUST keep what the reader types, in the order they typed it, however slowly the server answers.
 
@@ -221,3 +253,41 @@ A text box MUST keep what the reader types, in the order they typed it, however 
 - **GIVEN** a search box, and a server that answers after 300 milliseconds
 - **WHEN** someone types sixteen letters at twelve letters a second
 - **THEN** the box holds the sixteen letters, in order
+
+### Requirement: LIB-019 A box says what is wrong and changes nothing
+A box MUST say what is wrong when the reader leaves it, not while they type, and MUST keep what they typed. Nothing they
+paste MUST be cut: a text that is too long says by how much. A number MUST be read with either a comma or a point for its
+decimals.
+
+#### Scenario: sixty cards
+- **GIVEN** a box for a number from 1 to 30
+- **WHEN** someone types 60 and leaves it
+- **THEN** it still says 60, and says what the most is
+
+### Requirement: LIB-020 A search lists the closest first, and never jumps back
+A search MUST list names that start with what was typed first, then names with a word that starts with it, then names
+that hold it anywhere. An answer to earlier letters MUST NOT replace one to later letters.
+
+#### Scenario: answers out of order
+- **GIVEN** someone typed "od" and then "odi"
+- **WHEN** the answer to "odi" comes before the answer to "od"
+- **THEN** the list stays the one for "odi"
+
+### Requirement: LIB-021 What others will see waits for one Save
+Changes that other people will see MUST wait for a single Save, which says how many there are. Leaving the page or the tab
+with some unsaved MUST ask first. When someone else saved in the meantime, the reader MUST see both and pick before
+anything is saved.
+
+#### Scenario: back to how it was
+- **GIVEN** a form with one change
+- **WHEN** the reader sets it back to what is saved
+- **THEN** the Save bar goes away
+
+### Requirement: LIB-022 Deleting a lot takes more than one press
+A form that deletes a lot MUST say what goes and what stays before it can be sent, and MUST take a tick, or a typed word
+for the biggest. Picking something else MUST take the tick back, and the button MUST name what goes.
+
+#### Scenario: another mix
+- **GIVEN** XX is picked, with 388 scores, and the tick is set
+- **WHEN** the reader picks Phoenix as well
+- **THEN** the tick is gone and the button is off

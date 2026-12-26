@@ -5,7 +5,7 @@
 @attribute [AnswersKey("Esc", "Empties a search.")]
 @inject IStringLocalizer L
 
-@Field.Around(this, _id, OnTheFrame, L, Box, drawsLabel: !IsSearch, isWrong: IsMarkedWrong, besideLabel: Count, atTheEnd: MaxLength == null ? null : Aloud)
+@Field.Around(this, _id, OnTheFrame, L, Box, drawsLabel: !IsSearch && OwnName != null, isWrong: IsMarkedWrong, besideLabel: Count, atTheEnd: MaxLength == null ? null : Aloud)
 
 @code {
     private const int MostLinesAtFirst = 3;
@@ -16,14 +16,8 @@
     private static readonly string[] OnlyOnABox = ["name", "autocomplete", "autocapitalize", "spellcheck", "aria-invalid", "aria-describedby"];
 
     private readonly string _id = Field.NewId();
-    private readonly Echoes _echoes = new();
-    private string _put = "";
-    private int _puts;
-    private int _heard;
+    private readonly Typed<string> _typed = new(text => text);
     private int _looks;
-    private bool _isWriting;
-    private string? _aside;
-    private string? _wrong;
 
     [Parameter]
     [Says("The text.")]
@@ -58,9 +52,9 @@
 
     protected bool LooksItUp { get; set; }
 
-    protected internal override string? Wrong => _wrong;
+    protected internal override string? Wrong => _typed.Wrong;
 
-    internal string Text { get; private set; } = "";
+    internal string Text => _typed.Text;
 
     private int LinesAtFirst => Math.Min(MostLinesAtFirst, Lines);
 
@@ -72,18 +66,18 @@
 
     private IReadOnlyDictionary<string, object>? OnTheFrame => Split(isOnTheBox: false);
 
-    private RenderFragment Box => @<span class="piu-box" data-text data-find="@IsSearch.When()" data-disabled="@Disabled.When()" aria-busy="@(LooksItUp ? "true" : null)">
+    private RenderFragment Box => @<span class="piu-box" data-text data-find="@IsSearch.When()" data-disabled="@Disabled.When()" aria-busy="@(LooksItUp ? "true" : null)" @onwriting="HearWritingAsync">
         @if (Lines > 1)
         {
-            <textarea id="@_id" rows="@LinesAtFirst" style="@($"--rows:{LinesAtFirst};--lines:{Lines}")" placeholder="@Placeholder" disabled="@Disabled" aria-invalid="@(Wrong == null ? null : "true")" aria-describedby="@SaidBy(_id)" @attributes="OnTheBox"
-                      data-heard="@Live(_heard)" data-put="@Live(_puts)" @bind:get="Shown" @bind:set="HearAsync" @onwriting="HearWritingAsync"></textarea>
+            <textarea id="@_id" rows="@LinesAtFirst" style="@($"--rows:{LinesAtFirst};--lines:{Lines}")" placeholder="@Placeholder" disabled="@Disabled" aria-labelledby="@NamedBy" aria-invalid="@(Wrong == null ? null : "true")" aria-describedby="@SaidBy(_id)" @attributes="OnTheBox"
+                      data-heard="@Live(_typed.Heard)" data-put="@Live(_typed.Puts)" @bind:get="Shown" @bind:set="HearAsync"></textarea>
         }
         else
         {
             @if (LooksItUp) {@WaitingMark.OnAButton} else if (IsSearch) {@IconArt.Draw(IconName.Search)}
             <input id="@_id" type="@TypeOf(InputType)" placeholder="@(IsSearch ? Placeholder ?? Label : Placeholder)" autocomplete="off" inputmode="@KeysFor(InputType)" enterkeyhint="@(IsSearch ? "search" : null)" spellcheck="@(InputType == TextType.Text ? null : "false")" autocapitalize="@(InputType is TextType.Text or TextType.Search ? null : "none")"
-                   disabled="@Disabled" aria-label="@(IsSearch ? Label : null)" aria-invalid="@(Wrong == null ? null : "true")" aria-describedby="@SaidBy(_id)" @attributes="OnTheBox" data-enter="@OnEnter.HasDelegate.When()"
-                   data-heard="@Live(_heard)" data-put="@Live(_puts)" @bind:get="Shown" @bind:set="HearAsync" @onwriting="HearWritingAsync" />
+                   disabled="@Disabled" aria-label="@(IsSearch ? OwnName : null)" aria-labelledby="@NamedBy" aria-invalid="@(Wrong == null ? null : "true")" aria-describedby="@SaidBy(_id)" @attributes="OnTheBox" data-enter="@OnEnter.HasDelegate.When()"
+                   data-heard="@Live(_typed.Heard)" data-put="@Live(_typed.Puts)" @bind:get="Shown" @bind:set="HearAsync" />
             @if (InputType == TextType.Secret)
             {
                 <button type="button" class="piu-iconbtn" data-size="small" data-reveal data-local data-show="@L["Show"]" data-hide="@L["Hide"]" aria-label="@L["Show"]" disabled="@Disabled">@IconArt.Draw(IconName.Visible, true)@IconArt.Draw(IconName.Visible, mark: "hidden")</button>
@@ -100,9 +94,9 @@
         get
         {
             if (MaxLength is not { } most || IsSearch) return null;
-            var (left, near) = (most - _put.Length, Math.Min(CountsFrom, most / LastPart));
+            var (left, near) = (most - _typed.LastPut.Length, Math.Min(CountsFrom, most / LastPart));
             var (under, over) = (L["{0} \u2060left"].Value, L["{0} over"].Value);
-            return @<span @key="_puts" class="piu-tail count" data-left="@most" data-words="@($"{under}|{over}")" hidden="@(left > near)" data-over="@((left < 0).When())">@string.Format(left < 0 ? over : under, Math.Abs(left).ToString("N0"))</span>;
+            return @<span @key="_typed.Puts" class="piu-tail count" data-left="@most" data-words="@($"{under}|{over}")" hidden="@(left > near)" data-over="@((left < 0).When())">@string.Format(left < 0 ? over : under, Math.Abs(left).ToString("N0"))</span>;
         }
     }
 
@@ -112,31 +106,19 @@
 
     protected override void OnParametersSet()
     {
-        if (_echoes.IsNews(Value))
-        {
-            if (_isWriting) _aside = Value;
-            else Put(Value);
-        }
-
-        if (!_isWriting || Error == null || _wrong != null) _wrong = Error;
+        _typed.Take(Value);
+        Judge();
     }
 
-    private void Put(string text)
-    {
-        _puts++;
-        _aside = null;
-        Text = _put = text;
-    }
+    private void Judge() => _typed.Judge(_typed.TooLong(L) ?? Error);
 
     private async Task HearAsync(string? typed)
     {
-        _heard++;
-        var text = typed ?? "";
-        if (text == Text) return;
-        Text = text;
-        _aside = null;
-        _echoes.Tell(text);
-        var answer = ValueChanged.InvokeAsync(text);
+        var isNew = _typed.Hear(typed);
+        Judge();
+        if (!isNew) return;
+        _typed.Tell(Text);
+        var answer = ValueChanged.InvokeAsync(Text);
         if (IsSearch) await ShowThatItLooksAsync(answer);
         await answer;
     }
@@ -156,14 +138,9 @@
 
     private async Task HearWritingAsync(WritingEventArgs writing)
     {
-        _isWriting = writing.On;
-        if (!_isWriting)
-        {
-            _wrong = Error;
-            if (_aside != null) Put(_aside);
-        }
-
-        if (writing.ByEnter) await OnEnter.InvokeAsync();
+        _typed.Hear(writing);
+        Judge();
+        if (writing is { ByEnter: true, TooMany: 0 }) await OnEnter.InvokeAsync();
     }
 
     private IReadOnlyDictionary<string, object>? Split(bool isOnTheBox) => More?.Where(each => OnlyOnABox.Contains(each.Key) == isOnTheBox).ToDictionary(each => each.Key, each => each.Value);

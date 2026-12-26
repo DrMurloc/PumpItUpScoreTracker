@@ -8,6 +8,11 @@ namespace ScoreTracker.Tests.Components.Library;
 
 public sealed class CheckboxTests : ComponentTestBase
 {
+    public CheckboxTests()
+    {
+        this.RenderInteractive();
+    }
+
     [Fact]
     public async Task APressSendsWhatItShouldBe()
     {

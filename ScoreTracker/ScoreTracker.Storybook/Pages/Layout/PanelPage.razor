@@ -2,6 +2,7 @@
 .pg-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17.5rem),1fr));gap:1.25rem;align-items:start}
 .pg-two>*{min-width:0}
 .pg-two[data-even]{align-items:stretch}
+.pg-two>.piu-panel{position:relative;z-index:1}
 .pg-pair .duo-stage{align-content:start}
 .pg-pair .piu-panel{width:100%}
 .pg-box{border:1px solid var(--line-strong);border-radius:var(--round-3);padding:.75rem;background:var(--mix-surface-muted);display:grid;gap:.75rem}
@@ -10,6 +11,11 @@
 
 <Play />
 
+<Section Title="With its own save">
+    <p>A panel has no color of its own. A warning in it is a <a href="/Components/Notice">notice</a>, and what can’t be undone is a <a href="/Components/DangerForm">danger form</a>, a box by itself.</p>
+    <Example Of="typeof(Examples.Panel.ANewKey)" Title="Pick a date and the warning goes." Narrow="true" Live="true" />
+</Section>
+
 <Section Title="Waiting, and nothing">
     <p>The heading is there from the start, so the page keeps its shape.</p>
     <Example Of="typeof(Examples.Panel.Peers)" NoCode="true" />
@@ -17,6 +23,10 @@
 
 <Section Title="A long heading">
     <Example Of="typeof(Examples.Panel.LongHeading)" Title="Buttons that don’t fit beside it go under it." Phone="true" NoCode="true" />
+</Section>
+
+<Section Title="In a dialog">
+    <Example Of="typeof(Examples.Panel.InADialog)" Title="In a dialog, and in another panel, it drops its box and keeps its heading." NoHtml="true" Drawn="true" />
 </Section>
 
 <Section Title="No box in a box">
@@ -33,16 +43,17 @@
 @code {
     internal static readonly Playground Playground = new(typeof(Panel),
         new("Title") { Start = "October" }, new("Note") { Start = "Best 12 charts count" }, new("Heading", "title", "eyebrow"),
-        new("Body", "words", "loading", "empty"), new("Foot") { Start = "true" }, new("Width") { From = 240, To = 620, Start = "420" })
+        new("Body", "rows", "words", "loading", "empty"), new("Actions") { Start = "true" }, new("Foot") { Start = "true" }, new("Width") { From = 240, To = 620, Start = "420" })
     {
         Wide = true,
         Sets = turned =>
         [
             ("Title", turned["Heading"] == "title" ? turned["Title"] : null), ("Eyebrow", turned["Heading"] == "eyebrow" ? turned["Title"] : null),
-            ("Flush", turned["Body"] == "loading"), ("ChildContent", turned["Body"] switch { "loading" => typeof(Examples.Panel.Waiting), "empty" => typeof(Examples.Panel.Nobody), _ => typeof(Examples.Panel.Words) }),
+            ("Flush", turned["Body"] is "rows" or "loading"), ("Actions", turned.Is("Actions") ? typeof(Examples.Panel.SinglesOrDoubles) : null),
+            ("ChildContent", turned["Body"] switch { "rows" => typeof(Examples.Panel.TheTopFew), "loading" => typeof(Examples.Panel.Waiting), "empty" => typeof(Examples.Panel.Nobody), _ => typeof(Examples.Panel.Words) }),
             ("Foot", turned.Is("Foot") ? typeof(Examples.Panel.SeeAll) : null)
         ],
-        Around = (panel, turned) => @<div style="width:@(turned["Width"])px;max-width:100%;margin:auto">@panel</div>
+        Around = (panel, turned) => @<Holds T="string" Starts="@("Singles")"><div style="width:@(turned["Width"])px;max-width:100%;margin:auto">@panel</div></Holds>
     };
 
     private static readonly Column<SampleEntry>[] Points = [new("Points", entry => entry.Score)];

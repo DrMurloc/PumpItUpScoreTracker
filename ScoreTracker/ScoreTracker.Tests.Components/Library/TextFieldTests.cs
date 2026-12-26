@@ -115,6 +115,41 @@ public sealed class TextFieldTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIB-019")]
+    public async Task ATextNoMessageCanCarrySaysByHowMuchItIsTooLongOnceTheReaderHasLeftUntilItFits()
+    {
+        var entered = 0;
+        var field = Draw(p => p.Add(f => f.Note, "Only you can read it.").Add(f => f.OnEnter, EventCallback.Factory.Create(this, () => entered++)));
+
+        await WriteAsync(field, on: true, tooMany: 24_000);
+        Assert.Empty(field.FindAll(".error"));
+        await field.Find("input").TriggerEventAsync("onwriting", new WritingEventArgs { ByEnter = true, TooMany = 24_000 });
+        Assert.Equal("That’s 24,000 letters too many.", field.Find(".error").TextContent.Trim());
+        Assert.Equal((true, "true"), (field.Find(".piu-field").HasAttribute("data-error"), field.Find("input").GetAttribute("aria-invalid")));
+
+        await WriteAsync(field, on: true, tooMany: 1);
+        Assert.Equal("That’s one letter too many.", field.Find(".error").TextContent.Trim());
+        await TypeAsync(field, "It fits.");
+        Assert.Empty(field.FindAll(".error"));
+        Assert.Equal((0, "It fits."), (entered, Assert.Single(_heard)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "LIB-018")]
+    public async Task AnAnswerToTheLettersBeforeATextThatIsTooLongIsNotPutOverIt()
+    {
+        var field = Draw(_ => { });
+        await WriteAsync(field, on: true);
+        await TypeAsync(field, "bay ");
+        field.SetParametersAndRender(p => p.Add(f => f.Value, "BAY"));
+
+        await WriteAsync(field, on: true, tooMany: 24_000);
+        await WriteAsync(field, on: false, tooMany: 24_000);
+
+        Assert.Equal(("bay ", "1"), (TextIn(field), field.Find("input").GetAttribute("data-put")));
+    }
+
+    [Fact]
     public async Task EnterReachesThePageInABoxOfOneLineOnly()
     {
         var entered = 0;
@@ -225,7 +260,7 @@ public sealed class TextFieldTests : ComponentTestBase
 
     private static Task TypeAsync(IRenderedFragment field, string text) => field.Find("input").ChangeAsync(new ChangeEventArgs { Value = text });
 
-    private static Task WriteAsync(IRenderedFragment field, bool on) => field.Find("input").TriggerEventAsync("onwriting", new WritingEventArgs { On = on });
+    private static Task WriteAsync(IRenderedFragment field, bool on, int tooMany = 0) => field.Find("input").TriggerEventAsync("onwriting", new WritingEventArgs { On = on, TooMany = tooMany });
 
     private static string? TextIn(IRenderedFragment field, string box = "input") => field.Find(box).GetAttribute("value");
 }

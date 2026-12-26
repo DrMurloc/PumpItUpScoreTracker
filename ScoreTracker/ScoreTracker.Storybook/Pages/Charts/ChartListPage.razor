@@ -5,12 +5,17 @@
 .pg-looks p{margin:0;font-size:var(--type-note);line-height:1.45;color:var(--mix-ink-muted)}
 .pg-looks p>b{display:block;margin-bottom:.125rem;font:600 var(--type-title)/1.2 var(--font-display);letter-spacing:.005em;color:var(--mix-ink)}
 .pg-looks .key,.pg-quiet .key{display:none}
+.pg-win{display:grid;grid-template-rows:auto minmax(0,1fr);height:min(37.25rem,80vh);border:1px solid var(--line-strong);border-radius:var(--round-3);background:var(--mix-bg);overflow:clip}
+.pg-win>.pg-top{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem;border-bottom:1px solid var(--line)}
+.pg-view{--bar-h:0px;min-height:0;padding:1rem .75rem 1.5rem;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.pg-view:focus-visible{outline:2px solid var(--ring);outline-offset:-2px;border-radius:0 0 var(--round-3) var(--round-3)}
 .pg-gap{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
 .pg-end{display:flex;justify-content:flex-end}
 .pg-full{width:100%}
 .pg-few{width:100%}
 .pg-few :is(.piu-chart,.piu-chartrow):nth-child(n+5),.pg-few .piu-tile:nth-child(n+10){display:none}
-.pg-line{margin:0;font-variant-numeric:tabular-nums}
+.pg-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem}
+.pg-line>p{margin:0;font-variant-numeric:tabular-nums}
 @@container stage (max-width:36rem){.pg-looks>li{grid-template-columns:minmax(0,1fr);row-gap:.75rem}.pg-end{display:none}}
 </style>
 
@@ -34,6 +39,11 @@
     <Example Of="typeof(Examples.ChartList.OnAPhone)" Title="Two cards or three tiles across, and rows on two lines. The columns go, but the number you sort by stays." Phone="true" NoCode="true" Live="true" />
 </Section>
 
+<Section Title="Your place">
+    <p>Scroll into the list, then change the look. The chart at the top stays where it was.</p>
+    <Example Of="typeof(Examples.ChartList.YourPlace)" Plain="true" NoCode="true" Live="true" />
+</Section>
+
 <Section Title="Every state">
     <EachMix Context="mix">
         <States Min="290">
@@ -48,7 +58,7 @@
 </Section>
 
 <Section Title="Picking">
-    <Example Of="typeof(Examples.ChartList.Picking)" Title="Where a press picks, it doesn’t open anything. Pick a few." Live="true" />
+    <Example Of="typeof(Examples.ChartList.Picking)" Title="Where a press picks, it doesn’t open anything. Pick a few, then change the look." Live="true" />
 </Section>
 
 <Section Title="Whose scores">

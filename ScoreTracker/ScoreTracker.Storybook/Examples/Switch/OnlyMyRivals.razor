@@ -1,0 +1,23 @@
+<div class="pg-board">
+    <div class="pg-bar">
+        <Segmented Label="Pool" Items="_pools" @bind-Value="_pool" />
+        <Switch Label="Only my rivals" @bind-Value="_onlyRivals" />
+    </div>
+    <Board Rows="Rows" Columns="Columns" Count="Rows.Length" Empty="No rankings yet." aria-label="PUMBILITY" />
+</div>
+
+@code {
+    private static readonly Choice<string>[] _pools = [new("All", "All"), new("Singles", "Singles"), new("Doubles", "Doubles")];
+
+    private static readonly SampleEntry[] _first = SampleRanking.All.Take(8).ToArray();
+
+    private string _pool = "All";
+    private bool _onlyRivals;
+
+    private Column<SampleEntry>[] Columns => [new("PUMBILITY", entry => Of(entry).ToString("N2"))];
+
+    private SampleEntry[] Rows => _first.OrderByDescending(Of).Select((entry, at) => _pool == "All" ? entry : entry with { Place = at + 1, Was = null })
+        .Where(entry => !_onlyRivals || entry.Mark is PlayerMark.Rival or PlayerMark.Both).ToArray();
+
+    private double Of(SampleEntry entry) => _pool switch { "Singles" => entry.Singles, "Doubles" => entry.Doubles, _ => entry.Pumbility };
+}

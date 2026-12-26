@@ -1,0 +1,9 @@
+<ChoiceChips Label="Columns" Items="_columns" Error="Pick at least one column." />
+<ChoiceChips Label="Plate" Items="_plates" Disabled="true" Why="XX has no plates." />
+
+@code {
+    private static readonly Choice<string>[] _columns = new[] { "Song", "Level", "Step artist", "BPM", "My score" }.Select(column => new Choice<string>(column, column)).ToArray();
+
+    private static readonly Choice<PhoenixPlate>[] _plates = Enum.GetValues<PhoenixPlate>().OrderDescending().Take(4)
+        .Select(plate => new Choice<PhoenixPlate>(plate, plate.GetName()) { Picture = @<GameArt Art="ArtKind.Plate" Name="@plate.GetName()" Mix="MixEnum.Phoenix2" Hidden="true" /> }).ToArray();
+}
