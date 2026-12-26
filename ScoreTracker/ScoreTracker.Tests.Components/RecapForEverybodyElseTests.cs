@@ -1,3 +1,4 @@
+using System.Globalization;
 using AngleSharp.Dom;
 using Bunit;
 using ScoreTracker.Recaps.Contracts;
@@ -272,6 +273,36 @@ public sealed class RecapForEverybodyElseTests : RecapTestBase
 
         Assert.Equal("Your scores are in. Your recap shows up here by itself, usually within a minute.", Words(waiting.QuerySelector(".tx")!));
         Assert.Equal([("See my scores", TheirPage)], waiting.QuerySelectorAll("a:not(.np)").Select(way => (way.GetAttribute("aria-label")!, way.GetAttribute("href")!)));
+    }
+
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("es-ES")]
+    [InlineData("ja-JP")]
+    [InlineData("ko-KR")]
+    [Trait("Verifies", "Y26OTHER-016")]
+    public void WhatIsWrittenOnThePanelOfThePadStaysOnItsFaceOnEveryScreen(string language)
+    {
+        const double capitalsPerEm = .7;
+        In(language);
+
+        var panels = Draw(Without(new InPlaceOfARecap.OnItsWay())).FindAll(".lamps .c");
+
+        Assert.Equal(3, panels.Count);
+        Assert.All(panels, panel =>
+        {
+            var face = panel.QuerySelector("polygon[fill='var(--gold)']")!.GetAttribute("points")!.Split(' ')
+                .Select(corner => double.Parse(corner.Split(',')[1], CultureInfo.InvariantCulture)).ToArray();
+            var lines = panel.QuerySelectorAll("text").Select(line =>
+            {
+                var placed = line.GetAttribute("transform")!.Split([' ', '(', ')'], StringSplitOptions.RemoveEmptyEntries);
+                var size = double.Parse(line.GetAttribute("style")!.Split(':', 'p')[1], CultureInfo.InvariantCulture);
+                var foot = double.Parse(placed[2], CultureInfo.InvariantCulture);
+                return (Top: foot - capitalsPerEm * size * double.Parse(placed[5], CultureInfo.InvariantCulture), Foot: foot);
+            }).ToArray();
+            Assert.InRange(lines.Min(line => line.Top), face.Min() - .5, face.Max());
+            Assert.InRange(lines.Max(line => line.Foot), face.Min(), face.Max() + .5);
+        });
     }
 
     [Theory]

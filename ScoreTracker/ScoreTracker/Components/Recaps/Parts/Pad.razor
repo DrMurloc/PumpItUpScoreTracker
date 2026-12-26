@@ -50,6 +50,8 @@
 @code {
     private const int FaceSize = 62;
     private const int WordsAt = 152;
+    private const int TopOfTheFace = 113;
+    private const double TwoLinesReachUp = .76;
 
     private static readonly Lens InFrontOfYou = new();
     private static readonly IReadOnlyList<Spot> Button = PanelShapes.Octagon(6, 12);
@@ -72,6 +74,8 @@
 
     private Lens Seen => Through ?? (LiesOnAStep ? Lens.OnAStep : InFrontOfYou);
 
+    private double RoomAboveTheWords => Seen.See(new Spot(150, WordsAt)).Y - Seen.See(new Spot(150, TopOfTheFace)).Y;
+
     protected override void OnParametersSet()
     {
         if (LiesOnAStep || Text.Length == 0) return;
@@ -83,7 +87,8 @@
     private double SizeOf(IReadOnlyList<string> lines)
     {
         var scale = Seen.ScaleAt(WordsAt);
-        return Math.Min(scale * (lines.Count > 1 ? 27 : 32), scale * 70 / (lines.Max(TitleFace.WidthOf) / 100 * 1.07));
+        var tallest = lines.Count > 1 ? Math.Min(scale * 27, RoomAboveTheWords / TwoLinesReachUp) : scale * 32;
+        return Math.Min(tallest, scale * 70 / (lines.Max(TitleFace.WidthOf) / 100 * 1.07));
     }
 
     private string PlaceOf(int line)
