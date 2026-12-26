@@ -11,7 +11,7 @@ namespace ScoreTracker.Tests.Components.Library;
 
 public sealed class NextRowTests : ComponentTestBase
 {
-    private static readonly Regex EachDrawingsOwn = new("(?<=\")(pop|help|own|folder|row|name|why|ask)-[0-9a-f]+(?=(-type|-why|-q|-n)?\")|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
+    private static readonly Regex EachDrawingsOwn = new("(?<=\")(pop|help|own|folder|row|name|why|ask|field|login)-[0-9a-f]+(?=(-type|-why|-q|-n|-e)?\")|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
 
     private static readonly PlayMark InTheTop50 = new(PlayMarkKind.Top50, "6th", "In your PUMBILITY top 50");
 
@@ -45,6 +45,9 @@ public sealed class NextRowTests : ComponentTestBase
         [typeof(OwnScore)] = [("Chart", First.Chart, Next.Chart), ("Score", First.Score, new ScoreEntry(855_091, ScoreResult.Broken)), ("Mix", MixEnum.Phoenix2, MixEnum.Phoenix), ("Standing", First.Standing, null), ("ShowPlace", true, false)],
         [typeof(TierSection)] = [("Title", "Very High", "Week of 19 Oct"), ("Color", TierColor.VeryHigh, TierColor.None), ("Count", 6, null), ("Note", "6 of 6 cleared", null)],
         [typeof(Checkbox)] = [("Label", "Phoenix 2", "Everything"), ("Value", true, false), ("Mixed", false, true), ("Note", "1,204 scores", null), ("Error", null, "Tick this to go on.")],
+        [typeof(Field)] = [("Label", "Glow", "Discord"), ("Note", "Ties share a place.", null), ("Error", null, "Pick 50 or fewer."), ("Optional", true, false), ("Disabled", false, true)],
+        [typeof(TextField)] = [("Label", "Match name", "Your note"), ("Value", "Semifinal, station 2", "Count eights."), ("MaxLength", 24, 500), ("Placeholder", null, "Final"), ("Error", "Give it a name.", null), ("InputType", TextType.Text, TextType.Url)],
+        [typeof(LoginFields)] = [("Value", new PiuLogin("TWISTR", "", true), new PiuLogin("NARAE")), ("Error", null, "piugame.com said no."), ("CanRemember", true, false)],
         [typeof(Pager)] = [("Page", 2, 25), ("Count", 180, 1204), ("PageHref", (int page) => $"?page={page}", (int page) => $"?page={page}")],
         [typeof(NextStep)] = [("Reached", "LV.8", "LV.9"), ("Goal", "LV.9", null), ("Value", 17388.67, 20697.38), ("Low", 17100d, 20000d), ("High", 17400d, null), ("Gap", "11.33 to go", ""), ("Ways", new[] { First with { Value = "+4.9" } }, Array.Empty<ChartItem>())],
         [typeof(TitleLadder)] = [("Name", "BRACKET", "PRIME"), ("Mix", MixEnum.Phoenix2, MixEnum.Phoenix), ("Steps", SampleTitles.Steps("BRACKET", "1:earned|2:40|3"), SampleTitles.Bosses[2].Steps), ("Words", "1 of 3", "1 of 2")],

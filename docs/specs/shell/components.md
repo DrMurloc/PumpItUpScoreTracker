@@ -206,3 +206,11 @@ a new tab when asked to, and Back undoes it.
 - **WHEN** someone opens Weekly with the middle button of the mouse
 - **THEN** a new tab shows the page on Weekly
 - **AND** the first tab is still on Daily
+
+### Requirement: LIB-018 What is typed is never overwritten
+A text box MUST keep what the reader types, in the order they typed it, however slowly the server answers.
+
+#### Scenario: a slow line
+- **GIVEN** a search box, and a server that answers after 300 milliseconds
+- **WHEN** someone types sixteen letters at twelve letters a second
+- **THEN** the box holds the sixteen letters, in order
