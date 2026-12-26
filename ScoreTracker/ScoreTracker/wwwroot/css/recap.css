@@ -556,9 +556,9 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .early .ring .as{font-size:1.65rem;padding:.7rem .3rem .5rem;gap:.4rem}
 .early .ring .as:not(:lang(en-US)){font-size:1.6rem;letter-spacing:-.035em}
 .early .ring .as:lang(ja){letter-spacing:-.05em}
-.early .mid{left:25%;top:calc(6.9rem + (100% - 6.9rem) / 6);width:50%;height:calc((100% - 6.9rem) * .6667)}
-.early .k{left:1.2rem;top:1.6rem;font-size:2.6rem}
-.early h2{left:1rem;right:.7rem;top:5.4rem;height:calc(100% - 7.2rem)}
+.early .mid{left:25%;top:calc(6.9rem + (100% - 6.9rem) / 6);width:50%;height:calc((100% - 6.9rem) * .6667);display:flex;flex-direction:column;justify-content:center;gap:1.2rem}
+.early .k{position:static;margin-left:1.2rem;font-size:2.6rem}
+.early h2{position:static;height:auto;max-height:calc((var(--screen) - 6.9rem) * .6667 - 6rem);margin:0 .7rem 0 1rem}
 }
 @media (min-aspect-ratio:5/4){
 .early .ring{grid-template:repeat(4,1fr)/repeat(6,1fr)}
