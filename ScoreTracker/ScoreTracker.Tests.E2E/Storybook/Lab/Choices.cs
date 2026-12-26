@@ -17,10 +17,12 @@ public sealed class Choices : ComponentBase, IDisposable
     {
         ["taken"] = "Daily", ["refused"] = "Daily", ["slow"] = "Daily", ["address"] = "Daily", ["chips"] = Set("Arcade"), ["stubborn"] = Set("Arcade"), ["last"] = Set("Arcade", "Remix"),
         ["card"] = "Daily", ["switch"] = false, ["broken"] = false, ["box"] = false, ["some"] = false, ["tab"] = "scores", ["kept"] = "scores", ["row"] = "Daily", ["rowed"] = false, ["density"] = UiDensity.Comfortable,
-        ["list"] = "Daily", ["shut"] = "Daily", ["inline"] = "Daily", ["span"] = new NumberSpan(20, 60), ["fixed"] = new NumberSpan(20, 60), ["mix"] = MixEnum.Phoenix2, ["held"] = MixEnum.Phoenix2, ["cells"] = MixEnum.Phoenix2
+        ["list"] = "Daily", ["shut"] = "Daily", ["inline"] = "Daily", ["span"] = new NumberSpan(20, 60), ["fixed"] = new NumberSpan(20, 60), ["mix"] = MixEnum.Phoenix2, ["held"] = MixEnum.Phoenix2, ["cells"] = MixEnum.Phoenix2,
+        ["noted"] = "Daily", ["reasoned"] = "Daily", ["folder"] = new Folder(ChartType.Single, 20), ["folders"] = new Folder[] { new(ChartType.Single, 21), new(ChartType.Single, 22) },
+        ["in-span"] = new NumberSpan(20, 60), ["in-last"] = Set("Remix"), ["in-list"] = "Daily", ["in-mix"] = MixEnum.Phoenix2
     };
 
-    private readonly Dictionary<string, SaveState> _saved = new() { ["row"] = SaveState.None, ["rowed"] = SaveState.None };
+    private readonly Dictionary<string, SaveState> _saved = new() { ["row"] = SaveState.None, ["rowed"] = SaveState.None, ["folder"] = SaveState.None, ["folders"] = SaveState.None };
     private readonly Dictionary<string, int> _tries = [];
 
     private Timer? _timer;
@@ -56,7 +58,7 @@ public sealed class Choices : ComponentBase, IDisposable
         builder.AddContent(5, One("links", Draw.Part<Segmented<string>>(("Label", "links"), ("Items", Named(Periods)), ("Value", _holds["address"]), ("ItemHref", (string period) => $"/Lab/Choices?period={period}"))));
         builder.AddContent(6, One("chips", Chips("chips", picked => _holds["chips"] = picked, ("AllAndNone", true))));
         builder.AddContent(7, One("stubborn", Chips("stubborn", _ => { }, ("AllAndNone", true))));
-        builder.AddContent(8, One("last", Chips("last", picked => _holds["last"] = picked, ("OneStays", true), ("Note", "A draw needs one."))));
+        builder.AddContent(8, One("last", Chips("last", picked => _holds["last"] = picked, ("OneStays", true), ("All", "All 4"), ("Note", "A draw needs one."))));
         builder.AddContent(9, One("card", Draw.Part<ChoiceCards<string>>(("Label", "card"), ("Items", Named(Periods)), ("Value", _holds["card"]), ("ValueChanged", Hears<string>(picked => _holds["card"] = picked)),
             ("Detail", (RenderFragment<string>)(period => period == "Daily" ? _ => { } : Draw.Html($"<input id=\"in-{period}\" aria-label=\"{period}\" />"))))));
         builder.AddContent(10, One("switch", Flip("switch", on => _holds["switch"] = on)));
@@ -77,15 +79,28 @@ public sealed class Choices : ComponentBase, IDisposable
         builder.AddContent(24, One("held", Mix("held", ScoreTracker.Components.Mixes.All, _ => { })));
         builder.AddContent(25, One("cells", Mix("cells", [MixEnum.Phoenix2, MixEnum.Phoenix], mix => _holds["cells"] = mix)));
         builder.AddMarkupContent(26, "<button id=\"after\">After</button>");
+        builder.AddContent(28, One("noted", Segments("noted", picked => _holds["noted"] = picked, ("Note", Equals(_holds["noted"], "Weekly") ? "It starts again on Monday." : null))));
+        builder.AddContent(29, One("reasoned", Segments("reasoned", picked => _holds["reasoned"] = picked, ("Items", WithoutMonthlyOnceWeekly))));
+        builder.AddContent(30, One("folder", InARow("folder", Draw.Part<FolderPicker>(("Mix", MixEnum.Phoenix2), ("Value", _holds["folder"]), ("ValueChanged", EventCallback.Factory.Create<Folder>(this, folder => SaveAsync("folder", folder)))))));
+        builder.AddContent(31, One("folders", InARow("folders", Draw.Part<FolderPicker>(("Mix", MixEnum.Phoenix2), ("Values", _holds["folders"]), ("ValuesChanged", EventCallback.Factory.Create<IReadOnlyList<Folder>>(this, folders => SaveAsync("folders", folders)))))));
+        builder.AddContent(32, Draw.Part<Button>(("Opens", "asks"), ("id", "open-asks"), ("ChildContent", Draw.Words("Filters"))));
+        builder.AddContent(33, Draw.Part<Dialog>(("Id", "asks"), ("Title", "Filters"), ("Closes", CloseRule.AskFirst), ("Ask", "Discard these filters?"), ("ChildContent", Draw.All(
+            One("in-span", Slide("in-span", span => _holds["in-span"] = span)), One("in-last", Chips("in-last", picked => _holds["in-last"] = picked, ("OneStays", true))),
+            One("in-list", List("in-list", picked => _holds["in-list"] = picked, ("Items", Periods.Select(period => new Choice<string>(period, period) { Note = $"{period} boards" }).ToArray()))),
+            One("in-mix", Mix("in-mix", ScoreTracker.Components.Mixes.All, mix => _holds["in-mix"] = mix))))));
     }
+
+    private Choice<string>[] WithoutMonthlyOnceWeekly => Periods.Select(period => Equals(_holds["reasoned"], "Weekly") && period == "Monthly" ? new Choice<string>(period, period) { Disabled = true, Why = "Not with Weekly" } : new Choice<string>(period, period)).ToArray();
 
     private static HashSet<string> Set(params string[] picked) => [.. picked];
 
     private static Choice<string>[] Named(string[] names) => names.Select(name => new Choice<string>(name, name)).ToArray();
 
-    private static string Written(object? value) => value switch { IEnumerable<string> many => string.Join(", ", many.Order()), NumberSpan span => $"{span.From} to {span.To}", _ => $"{value}" };
+    private static string Written(object? value) => value switch { IEnumerable<string> many => string.Join(", ", many.Order()), IEnumerable<Folder> many => string.Join(", ", many.OrderBy(folder => folder.Level)), NumberSpan span => $"{span.From} to {span.To}", _ => $"{value}" };
 
     private static RenderFragment One(string id, RenderFragment part) => Draw.Box($"div id={id} style=padding:.5rem;min-height:4rem", part);
+
+    private RenderFragment InARow(string name, RenderFragment control) => Draw.Part<SettingRow>(("Label", name), ("Saved", _saved[name]), ("Wide", true), ("ChildContent", control));
 
     private RenderFragment Segments(string name, Action<string> hear, params (string, object?)[] more) => Segments(name, Quickly(hear), more);
 

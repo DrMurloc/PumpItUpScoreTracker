@@ -55,6 +55,15 @@ public sealed class MixPickerTests : ComponentTestBase
         Assert.Equal("Prime 2", picker.Find(".open > .name").TextContent);
     }
 
+    [Fact]
+    public void OneThatIsOffAmongTheOlderOnesSaysWhyToo()
+    {
+        var picker = Draw(Mixes.All, MixEnum.Phoenix, p => p.Add(m => m.IsOff, mix => mix is MixEnum.XX or MixEnum.Prime2).Add(m => m.WhyOff, mix => $"{mix.GetName()} has no charts here."));
+
+        Assert.Equal(["XX has no charts here.", "Prime 2 has no charts here."], picker.FindAll("[role=menuitemradio][aria-disabled=true] small").Select(why => why.TextContent));
+        Assert.Equal(["XX", "Prime2"], picker.FindAll("[aria-disabled=true]").Select(row => row.GetAttribute("data-mix-is")));
+    }
+
     [Theory]
     [InlineData("Follow current mix", "Follow current mix (Phoenix\u00a02)", "Phoenix2")]
     [InlineData("All mixes", "All mixes", "every")]
