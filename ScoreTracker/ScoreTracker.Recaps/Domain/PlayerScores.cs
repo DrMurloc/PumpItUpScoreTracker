@@ -11,7 +11,7 @@ internal sealed record PlayerScores(
 {
     public bool HasARecap => HasAScoreInTheTime && HasPassedAChart;
 
-    private bool HasPassedAChart => Mixes.Values.Any(mix => mix.PassedCharts.Count > 0)
+    public bool HasPassedAChart => Mixes.Values.Any(mix => mix.PassedCharts.Count > 0)
                                     || OlderMixes.Any(record => !record.IsBroken)
                                     || PassedOnPhoenixBefore.Count > 0;
 }

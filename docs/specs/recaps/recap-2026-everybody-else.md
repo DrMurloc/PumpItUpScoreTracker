@@ -42,10 +42,10 @@ their place among everybody ever seen on the site by the day they were first see
 - **THEN** it reads "813th player through the door."
 
 ### Requirement: Y26OTHER-004 Your name got here first
-A new player whose name was on an official chart board before their first import MUST read "Your name got here
-first.", with how many boards had it in the last finished week before that import (see SWEEP-011). Their best place
-then or since MUST be added when it's 60th or better, with its chart when it's their place in the world (see
-DECK-011). A row PIU Scores added itself MUST NOT count (see SUPPL-007).
+A new player whose name was on an official board, a chart's or a PUMBILITY one, before their first import MUST read
+"Your name got here first.", with how many boards had it in the last finished week before that import (see SWEEP-011).
+Their best place then or since MUST be added when it's 60th or better, with its chart when it's their place in the
+world (see DECK-011). A row PIU Scores added itself MUST NOT count (see SUPPL-007).
 
 #### Scenario: only a row we added
 - **GIVEN** before PlayerFour's first import the only row with their name was a supplemented one
@@ -54,13 +54,13 @@ DECK-011). A row PIU Scores added itself MUST NOT count (see SUPPL-007).
 
 ### Requirement: Y26OTHER-005 What you walked in with
 A new player MUST read what they brought, as the table says, under "What you walked in with", or under "Undefeated."
-when every one of their plays was a pass and there are fewer than 20.
+when they have fewer than 20 plays on Phoenix 2 and every one was a pass.
 
 | They played | It says |
 |---|---|
-| Phoenix 2 | their plays, and since when, from the first dated one; how many charts they've passed, by name when there are four or fewer; and the charts they've passed on Rise, or else their titles when they hold five or more |
+| Phoenix 2 | their plays, and since when, from the first dated one; how many charts they've passed, by name when there are four or fewer, each with a score; and the charts they've passed on Rise, or else their titles when they hold five or more |
 | Phoenix alone | how many charts they've passed there; and the same last line |
-| Rise alone | how many charts they've passed there, by name when there are four or fewer, and their Perfect Games when they have one |
+| Rise alone | how many charts they've passed there, by name when there are four or fewer, each with a score; and their Perfect Games when they have one |
 
 #### Scenario: three songs
 - **GIVEN** PlayerFive's first import brought three plays, all passes: Slam S5, Repentance S6 and Versailles S7
@@ -68,9 +68,9 @@ when every one of their plays was a pass and there are fewer than 20.
 - **THEN** the slide reads "Undefeated.", three plays, and the three charts by name
 
 ### Requirement: Y26OTHER-006 Ahead of this many people
-A new player, one with fewer than 50 plays on Phoenix 2, and one who only played Phoenix this year MUST read on how
-many people they're ahead of on one chart (see DECK-012), with that chart and their score, from ten people up. The
-slide MUST be titled "Already ahead of {0} people." for a new player of Phoenix 2, and "Ahead of {0} people." for
+A player on Phoenix 2 who is new or has fewer than 50 plays there, and one who only played Phoenix this year, MUST read
+on how many people they're ahead of on one chart (see DECK-012), with that chart and their score, from ten people up.
+The slide MUST be titled "Already ahead of {0} people." for a new player of Phoenix 2, and "Ahead of {0} people." for
 everybody else.
 
 #### Scenario: a first evening
@@ -92,12 +92,12 @@ Cabinet's the Charm" from five charts passed on XX and Phoenix.
 - **THEN** it doesn't say how many charts they scored this year
 
 ### Requirement: Y26OTHER-008 A year on Rise alone
-A player with a score on Rise or Rise Arcade this year and none on Phoenix or Phoenix 2 MUST have a deck made from
-Rise: the cover or the welcome over a keyboard, their kind of year, their hardest pass, the slide of Y26-011 from
-their first top score on and without its "Shoes off.", the older mixes from ten up, their flag, who's under it and
-their community, the card and what comes next, and no type, badge, achievement, More from your year or Whole Set. The
-Debut MUST add "You're the {0} player to bring Rise scores.", the slide of the older mixes how many Rise has songs
-from, and their community how many of its players are on Rise.
+A player with a score on Rise or Rise Arcade this year and none on Phoenix or Phoenix 2 MUST have a deck made from Rise:
+the cover or the welcome over a keyboard, their kind of year, their hardest pass, the slide of Y26-011 when one of its
+first two forms fits them, the older mixes from ten up, their flag, who's under it and their community, the card and
+what comes next, and no type, badge, achievement, More from your year or Whole Set. The Debut MUST add "You're the {0}
+player to bring Rise scores.", the slide of the older mixes how many Rise has songs from, and their community how many
+of its players are on Rise.
 
 #### Scenario: a keyboard and nothing else
 - **GIVEN** PlayerEight has never had a pad score and has passed 40 charts on Rise since October, the 31st player here to bring Rise scores
@@ -157,11 +157,11 @@ be shown to anybody else looking.
 - **THEN** it reads "Phoenix 2 is waiting."
 
 ### Requirement: Y26OTHER-013 "The pad's all yours." for an account with nothing on record
-Until the recap is final, a player with no score at all, or not one passed chart on any mix, MUST find one page in
-place of a recap: "The pad's all yours.", "One import fills this in. It takes about a minute." and what a first import
-brings the player in the middle, with "Import my scores", which opens Import Scores with Phoenix 2 made the mix in
-view, and "I play RISE", which opens it with Rise made the mix in view, where the PIU Scores Watcher is offered (see
-IMPORT-004).
+Until the recap is final, a player with no score at all, or not one passed chart on any mix, MUST find one page in place
+of a recap: "The pad's all yours.", "One import fills this in. It takes about a minute." and what a first import usually
+brings, which is what the player in the middle has of those who have imported Phoenix 2 on a single day, with "Import my
+scores", which opens Import Scores with Phoenix 2 made the mix in view, and "I play RISE", which opens it with Rise made
+the mix in view, where the PIU Scores Watcher is offered (see IMPORT-004).
 
 #### Scenario: twelve fails
 - **GIVEN** PlayerThirteen has twelve plays, every one a fail, and no pass anywhere
@@ -169,11 +169,11 @@ IMPORT-004).
 - **THEN** they read "The pad's all yours.", not a deck
 
 ### Requirement: Y26OTHER-014 "Right where you left them." for a year with nothing in it
-Until the recap is final, a player who has passed a chart and has no recap MUST find one page: "Right where you left
-them.", how many charts they've passed on Phoenix, their Perfect Games among them when there are any, the hardest of
-those charts with its score, and "Import once, and your 2026 fills in.", with "Import my scores", which opens Import
-Scores with Phoenix 2 made the mix in view. A player with nothing on Phoenix MUST read it without the numbers. It MUST
-NOT link to an older recap.
+Until the recap is final, a player who has passed a chart and has no score of the time it covers MUST find one page:
+"Right where you left them.", how many charts they've passed on Phoenix, their Perfect Games among them when there are
+any, the hardest of those charts with its score, and "Import once, and your 2026 fills in.", with "Import my scores",
+which opens Import Scores with Phoenix 2 made the mix in view. A player with nothing on Phoenix MUST read it without
+the numbers. It MUST NOT link to an older recap.
 
 #### Scenario: XX and nothing since
 - **GIVEN** PlayerFourteen has 300 XX passes and nothing on any later mix
@@ -194,8 +194,11 @@ don't.
 - **THEN** it reads "You're early for 2027." and that their 120 plays are here to stay
 
 ### Requirement: Y26OTHER-016 A page without a recap turns into one
-A player who has one of the pages of Y26OTHER-013 and Y26OTHER-014 open when their first recap is worked out MUST see
-the page turn into it by itself, within the minute DECK-021 gives, without opening it again.
+A player whose scores make a recap that hasn't been worked out yet MUST find "The pad's all yours." with "Your scores
+are in. Your recap shows up here by itself, usually within a minute." and "See my scores", which leads to their player
+page. A player who has this page or one of those of Y26OTHER-013 and Y26OTHER-014 open when their first recap is worked
+out MUST see the page turn into it by itself, without opening it again: within the minute DECK-021 gives, or after the
+run it sets off for everybody.
 
 #### Scenario: importing in another tab
 - **GIVEN** PlayerSixteen has "The pad's all yours." open, and starts their first import in another tab

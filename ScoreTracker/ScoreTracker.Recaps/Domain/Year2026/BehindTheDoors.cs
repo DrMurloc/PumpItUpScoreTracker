@@ -103,9 +103,15 @@ internal static class BehindTheDoors
             .Select(song => new ChartInSessions(song.Chart.Id, song.Sessions)).ToArray();
     }
 
-    public static IReadOnlyList<ThenAndNow> TheBestOf(IEnumerable<Guid> charts, PlayerOnMix then, PlayerOnMix now)
+    public static IReadOnlyList<Guid> PassedOnXxToo(RecapPlayer player, params IReadOnlyList<PlayerOnMix> mixes)
     {
-        return charts.Select(chart => (Then: then.PassedCharts[chart].BestScore, Now: now.PassedCharts[chart]))
+        return player.Scores.OlderMixes.Where(record => record is { Mix: MixEnum.XX, IsBroken: false })
+            .Select(record => record.ChartId).Distinct().Where(chart => mixes.All(mix => mix.PassedCharts.ContainsKey(chart))).ToArray();
+    }
+
+    public static IReadOnlyList<ThenAndNow> TheBestOf(IEnumerable<Guid> charts, PlayerOnMix? then, PlayerOnMix now)
+    {
+        return charts.Select(chart => (Then: then?.PassedCharts[chart].BestScore, Now: now.PassedCharts[chart]))
             .OrderByDescending(chart => chart.Now.BestScore).ThenByDescending(chart => (int)chart.Now.Chart.Level)
             .ThenBy(chart => chart.Now.Chart.FullName(), StringComparer.Ordinal).Take(ScoresToBeProudOf)
             .Select(chart => new ThenAndNow(chart.Now.Chart.Id, chart.Then, chart.Now.BestScore)).ToArray();

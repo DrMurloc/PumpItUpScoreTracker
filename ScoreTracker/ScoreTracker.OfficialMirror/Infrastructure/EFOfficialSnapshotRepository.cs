@@ -834,6 +834,23 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         return lastWeekOn.Select(on => new AccountOnBoard(on.Key.UserId, on.Key.ChartId, on.Value == pieces[^1].Week)).ToArray();
     }
 
+    public async Task<IReadOnlyList<WeekOnBoards>> GetWeeksOnBoards(MixEnum mix,
+        IReadOnlyCollection<Guid> userIds, DateTimeOffset until, PlacementScope scope, CancellationToken ct)
+    {
+        if (userIds.Count == 0) return Array.Empty<WeekOnBoards>();
+
+        await using var database = await _factory.CreateDbContextAsync(ct);
+        var mixId = MixIds.For(mix);
+        return await (from tag in TagsOf(database, mixId).Where(tag => userIds.Contains(tag.UserId!.Value))
+                join p in Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope) on tag.Id equals p.PlayerId
+                join week in FinishedWeeks(database, mixId, DateTimeOffset.MinValue, until) on p.SnapshotId equals week.Id
+                group p by new { UserId = tag.UserId!.Value, CompletedAt = week.CompletedAt!.Value }
+                into names
+                select new WeekOnBoards(names.Key.UserId, names.Key.CompletedAt,
+                    names.Select(p => p.LeaderboardId).Distinct().Count(), names.Min(p => p.Place)))
+            .ToArrayAsync(ct);
+    }
+
     public async Task<IReadOnlyDictionary<Guid, double>> GetAveragePopularity(MixEnum mix, CancellationToken ct)
     {
         await using var database = await _factory.CreateDbContextAsync(ct);

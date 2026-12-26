@@ -321,8 +321,6 @@ public sealed class RecapRunTests : IAsyncLifetime
             await history.WriteHistory(mix, new PlayerRatingRecord(player, Played.AddDays(day), 17, 17, 17, 0, 12), CancellationToken.None);
 
         Assert.Equal(new Dictionary<Guid, DateTimeOffset> { [playerOne] = Played.AddDays(4), [playerTwo] = Played.AddDays(7) },
-            await history.GetFirstSeen(null, CancellationToken.None));
-        Assert.Equal(Played.AddDays(7), Assert.Single(await history.GetFirstSeen(playerTwo, CancellationToken.None)).Value);
-        Assert.Empty(await history.GetFirstSeen(Guid.NewGuid(), CancellationToken.None));
+            await history.GetFirstSeen(CancellationToken.None));
     }
 }

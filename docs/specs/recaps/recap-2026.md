@@ -19,9 +19,9 @@ recaps spec's (see DECK-001).
 
 ### Requirement: Y26-001 The slides keep one order, and each is there only for whom it's true
 The deck MUST hold the slides below in this order, each only for the players the table gives, and MUST NOT leave a gap
-or a word where one is missing. The player's own deck MUST hold six slides or more. Plays, unless a rule says
-otherwise, are those on Phoenix 2 (see DECK-002). Where a rule picks one of several songs, charts, artists or types
-and two fit it alike, it MUST be the first by name.
+or a word where one is missing. The own deck of a player who has a score on a single or double they passed MUST hold six
+slides or more. Plays, unless a rule says otherwise, are those on Phoenix 2 (see DECK-002). Where a rule picks one of
+several songs, charts, artists or types and two fit it alike, it MUST be the first by name.
 
 | Slide, in this order | Who gets it |
 |---|---|
@@ -34,7 +34,7 @@ and two fit it alike, it MUST be the first by name.
 | "Too early to call." (see Y26-006) | a player with 1 to 49 plays |
 | "Your hardest pass" (see Y26OTHER-010) | a player who only played Phoenix, or only Rise, this year |
 | "The chart that would not die" (see Y26-008) | a player with five fails or more on one single or double |
-| on Rise (see Y26-011) | a player with five charts or more passed on Rise, and one who only played Rise this year from their first top score on (see Y26OTHER-008) |
+| on Rise (see Y26-011) | a player with five charts or more passed on Rise; one who only played Rise this year when one of its first two forms fits them (see Y26OTHER-008) |
 | the older mixes (see Y26-009) | a player whose songs come from enough of them |
 | their co-ops (see Y26-010) | a player with a [CO-OP] title, or five co-ops passed |
 | their flag, and who's under it (see Y26FLAG-001 to Y26FLAG-003) | a player with a country on their account; who's under it when enough others are |

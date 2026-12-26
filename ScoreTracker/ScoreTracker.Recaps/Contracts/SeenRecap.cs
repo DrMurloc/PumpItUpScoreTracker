@@ -1,9 +1,15 @@
+using ScoreTracker.SharedKernel.Enums;
+
 namespace ScoreTracker.Recaps.Contracts;
 
 [ExcludeFromCodeCoverage]
 public sealed record SeenRecap(Guid PlayerId, bool IsYours, IReadOnlyDictionary<Guid, RecapPerson> People,
     RecapDeck? Deck)
 {
+    public InPlaceOfARecap? InItsPlace { get; init; }
+
+    public bool IsSeenBySomebodySignedIn { get; init; }
+
     public DateOnly WorkedOutOn { get; init; }
 
     public bool IsFinal { get; init; }
@@ -13,4 +19,10 @@ public sealed record SeenRecap(Guid PlayerId, bool IsYours, IReadOnlyDictionary<
     public IReadOnlyDictionary<Guid, RecapSummary> Summaries { get; init; } = new Dictionary<Guid, RecapSummary>();
 
     public IReadOnlyDictionary<Guid, string> Communities { get; init; } = new Dictionary<Guid, string>();
+
+    public IReadOnlyList<MixEnum> MixesOfItsCharts()
+    {
+        return Deck?.MixesOfItsCharts()
+            ?? (InItsPlace is InPlaceOfARecap.NothingThisYear { Hardest: { } hardest } ? [hardest.Mix] : []);
+    }
 }

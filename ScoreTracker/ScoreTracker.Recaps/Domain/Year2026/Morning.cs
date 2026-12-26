@@ -10,6 +10,7 @@ internal sealed class Morning
     private readonly Everybody _exceptThePlayers;
     private readonly Holders _holders;
     private readonly IReadOnlyList<int> _rungs;
+    private readonly UsualImport? _usualImport;
 
     public Morning(Everybody everybody, Compared compared,
         IReadOnlyCollection<(PlayersNumbers Person, IReadOnlyDictionary<Achievement2026, Deed> Achievements, WhoTheyAre Who)> counted)
@@ -25,6 +26,8 @@ internal sealed class Morning
         _holders = WhatTheyHold.Count(_everybody.Values.ToArray());
         _rungs = counted.Where(person => person.Person.AsAMember!.Member.PlaysPhoenix2)
             .Select(person => TheirCoOps.RungOf(person.Person.Year.Year.Player)).OfType<int>().ToArray();
+        _usualImport = UsualImportOf(counted.Select(person => person.Person.Year.Year)
+            .Where(year => TheStart.HasImportedOnASingleDay(year.Player)).ToArray());
     }
 
     public RecapEdition Edition { get; }
@@ -102,9 +105,23 @@ internal sealed class Morning
             AchievementHolders = _holders.OfAchievements,
             CoOpsByPlayers = TheirCoOps.ByPlayers(Compared.Others.Crowd.Charts.ThereByTheEndOfIt.Where(TheirCoOps.IsACoOp)),
             CoOpTitleHolders = CoOpLadder.Rungs.Select((_, i) => _rungs.Count(rung => rung > i)).ToArray(),
+            UsualImport = _usualImport,
             Flags = Compared.Groups.Flags,
             Communities = Compared.Groups.Communities
         };
+    }
+
+    private static UsualImport? UsualImportOf(IReadOnlyCollection<PlayersYear> people)
+    {
+        return people.Count == 0
+            ? null
+            : new UsualImport(MiddleOf(year => year.Phoenix2.Plays.Count), MiddleOf(year => year.Phoenix2.PassedCharts.Count),
+                MiddleOf(year => year.Player.Titles.Count));
+
+        int MiddleOf(Func<PlayersYear, int> count)
+        {
+            return (int)Math.Round(Middle.Of(people.Select(year => (double)count(year))), MidpointRounding.AwayFromZero);
+        }
     }
 
     private static bool AreTheSame(IReadOnlyDictionary<Guid, Chart> charts, IReadOnlyDictionary<Guid, Chart> before)

@@ -13,8 +13,22 @@ internal static class TheStart
 
     public static bool IsNew(RecapPlayer player)
     {
-        return player.FirstSeen >= NewSince
-            && player.Imports.Select(TheirYear.DayOf).Distinct().Count() <= ImportDaysOfSomebodyNew;
+        return IsNew(player.FirstSeen, player.Imports);
+    }
+
+    public static bool IsNew(DateTimeOffset? firstSeen, IEnumerable<DateTimeOffset> imports)
+    {
+        return firstSeen >= NewSince && DaysWithAnImport(imports) <= ImportDaysOfSomebodyNew;
+    }
+
+    public static bool HasImportedOnASingleDay(RecapPlayer player)
+    {
+        return DaysWithAnImport(player.Imports) == 1;
+    }
+
+    public static bool IsOnAKeyboard(TheirYear year, WhatHappened what)
+    {
+        return what is WhatHappened.TheCrossover || year.IsOnRiseAlone;
     }
 
     public static CoverSlide Cover(TheirYear year, WhatHappened what, RecapEdition edition)
@@ -25,7 +39,7 @@ internal static class TheStart
                 .Select(mix => (Mix: mix.Key, Charts: mix.DistinctBy(record => record.ChartId).Count())));
         return new CoverSlide(charts.Where(mix => mix.Charts > 0).OrderByDescending(mix => mix.Charts)
                 .ThenByDescending(mix => mix.Mix.DisplayOrder()).Select(mix => mix.Mix).ToArray(),
-            what is WhatHappened.TheCrossover || year is { ChartsOnAPad: 0, ChartsOnRise: > 0 });
+            IsOnAKeyboard(year, what));
     }
 
     public static GoodbyeSlide? Goodbye(TheirYear year)
@@ -44,5 +58,10 @@ internal static class TheStart
         return new GoodbyeSlide(year.PassedOnPhoenix, last is { } song && year.Year.Crowd.Charts.All.ContainsKey(song.ChartId)
             ? new LastSong(TheirYear.DayOf(song.At), song.ChartId)
             : null);
+    }
+
+    private static int DaysWithAnImport(IEnumerable<DateTimeOffset> imports)
+    {
+        return imports.Select(TheirYear.DayOf).Distinct().Count();
     }
 }

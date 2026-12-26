@@ -5,8 +5,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Moq;
+using ScoreTracker.Domain.Models.Titles.Phoenix;
 using ScoreTracker.Domain.Models.Titles.Phoenix2;
 using ScoreTracker.Domain.Records;
+using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Recaps.Application;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Contracts.Messages;
@@ -49,6 +51,32 @@ public sealed class RebuildRecapsTests : RecapSagaTestBase
         await WorkEverybodyOut();
 
         Assert.Equal(22, HardestPassOf(PlayerOne).Level);
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26OTHER-003")]
+    [Trait("Verifies", "Y26OTHER-004")]
+    [Trait("Verifies", "Y26OTHER-005")]
+    public async Task SomebodyNewIsWelcomedWithTheirPlaceAtTheDoorTheBoardsAndTheirTitles()
+    {
+        var onPhoenix = Guid.NewGuid();
+        var (july, titles) = (new DateTimeOffset(2026, 7, 20, 9, 0, 0, TimeSpan.Zero), PhoenixTitleList.BuildList().Take(6).Select(title => title.Name));
+        _plays.Add(new PlayBuilder().By(onPhoenix).Playing(MixEnum.Phoenix).On(_chart).At(Played));
+        _firstSeen[Guid.NewGuid()] = july.AddYears(-1);
+        _firstSeen[PlayerTwo] = _firstSeen[Guid.NewGuid()] = july;
+        _firstSeen[PlayerOne] = july.AddMinutes(1);
+        _firstSeen[onPhoenix] = july.AddDays(2);
+        _imports.Add(new OfficialImportRun(PlayerOne, Played));
+        _weeksOnBoards.AddRange([new WeekOnBoards(PlayerOne, Played.AddDays(-3), 11, 48), new WeekOnBoards(PlayerTwo, Played.AddDays(-3), 30, 7)]);
+        _titlesOnPhoenix.AddRange(titles.Select(title => new TitleAchievedRecord(onPhoenix, title, ParagonLevel.None)));
+
+        await WorkEverybodyOut();
+
+        var deck = _saved[PlayerOne].Recap.Deck;
+        Assert.Equal((4, 11, 48), (deck.Hello!.Place, Assert.Single(deck.NameGotHereFirst!.Weeks).Boards, deck.NameGotHereFirst.BestPlace));
+        Assert.Equal(2, _saved[PlayerTwo].Recap.Deck.Hello!.Place);
+        Assert.Null(_saved[PlayerTwo].Recap.Deck.NameGotHereFirst);
+        Assert.Equal((5, 6), (_saved[onPhoenix].Recap.Deck.Hello!.Place, _saved[onPhoenix].Recap.Deck.Brought!.Titles));
     }
 
     private HardestPass HardestPassOf(Guid player)

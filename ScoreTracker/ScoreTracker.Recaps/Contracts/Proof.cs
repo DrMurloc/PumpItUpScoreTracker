@@ -24,7 +24,13 @@ public abstract record PlainProof : Proof
 
     public sealed record TopScoresOnRise(int Charts) : PlainProof;
 
+    public sealed record TopScoreOnRise(Guid ChartId, int Score) : PlainProof;
+
+    public sealed record OwesYouOne(Guid ChartId, int Notes) : PlainProof;
+
     public sealed record ChartsPassed(int Charts) : PlainProof;
 
     public sealed record ChartsPassedOnPhoenix(int Charts) : PlainProof;
+
+    public sealed record ChartsPassedOnRise(int Charts) : PlainProof;
 }

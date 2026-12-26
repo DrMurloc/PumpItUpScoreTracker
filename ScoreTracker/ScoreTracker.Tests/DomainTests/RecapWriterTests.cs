@@ -246,7 +246,7 @@ public sealed class RecapWriterTests
     [Fact]
     public void ASummaryWithEveryBadgeAndEveryAchievementFitsItsColumn()
     {
-        var player = new RecapPlayerBuilder().Passed(_d23).Build();
+        var player = new RecapPlayerBuilder().Passed(_d23, mix: MixEnum.Phoenix).Build();
 
         var summary = Write(player, Everybody(player),
             Enum.GetValues<Achievement2026>().ToDictionary(achievement => achievement, AsLongAsItGets),

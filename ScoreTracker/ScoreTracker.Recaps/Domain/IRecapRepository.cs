@@ -14,6 +14,8 @@ internal interface IRecapRepository
     Task SaveShared(string edition, DateTimeOffset workedOutAt, RecapShared shared,
         CancellationToken cancellationToken);
 
+    Task<RecapShared?> GetShared(string edition, CancellationToken cancellationToken);
+
     Task SaveMorning(Morning morning, CancellationToken cancellationToken);
 
     Task<Morning?> GetMorning(string edition, CancellationToken cancellationToken);
