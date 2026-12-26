@@ -1,0 +1,80 @@
+<RecapSheet Name="@Sheet">
+    <div class="pg">
+        <h2 id="t-@Sheet" data-fit="2"><Say Text="@L["What you pulled off"]" /></h2>
+        <ThingDoor Of="_rarest.Thing" Class="cd">
+            <h3 data-fit="4"><Say Text="@NameOf(_rarest.Thing)" /></h3>
+            @if (_rarest.Thing.Achievement == Achievement2026.TheFullReportCard)
+            {
+                <span class="gr" aria-hidden="true">
+                    @for (var i = 0; i < Grades.Length; i++)
+                    {
+                        <span><svg viewBox="0 0 64 64" style="--n:@i"><path d="@Star" /></svg>@Grades[i]</span>
+                    }
+                </span>
+            }
+            else
+            {
+                <span class="se"><ThingArt Of="_rarest.Thing" /></span>
+            }
+            <p><Say Sentences="_rarest.Line" /></p>
+            @Holders(_rarest.Thing)
+            <Chevron />
+        </ThingDoor>
+        @if (_others.Count > 0)
+        {
+            <ul>
+                @foreach (var (thing, line) in _others)
+                {
+                    <li><ThingDoor Of="thing"><ThingArt Of="thing" Skin="SignSkin.Flat" /><span><h4><Say Text="@NameOf(thing)" /><Chevron /></h4><p><Say Sentences="line" /></p>@Holders(thing)</span></ThingDoor></li>
+                }
+                @if (_more > 0)
+                {
+                    <li class="and"><Say Text="@L["Things: and {0} more"]" With="[_more]" /></li>
+                }
+            </ul>
+        }
+    </div>
+</RecapSheet>
+
+@code {
+    public const string Sheet = "sh-feat";
+
+    private const int OthersAtMost = 7;
+    private const int HoldersDrawn = 50;
+    private const string Star = "M32.0 4.0L39.3 22.9L59.6 24.0L43.9 36.9L49.0 56.5L32.0 45.5L15.0 56.5L20.1 36.9L4.4 24.0L24.7 22.9Z";
+
+    private static readonly string[] Grades =
+        ["F", "D", "C", "B", "A", "A+", "AA", "AA+", "AAA", "AAA+", "S", "S+", "SS", "SS+", "SSS", "SSS+"];
+
+    private int _more;
+    private IReadOnlyList<(Thing Thing, IReadOnlyList<Sentence> Line)> _others = [];
+    private (Thing Thing, IReadOnlyList<Sentence> Line) _rarest;
+
+    [Parameter] [EditorRequired] public MoreDoor.WhatYouPulledOff Of { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _rarest = (Recap.Things.Of(Of.Proof.Achievement()), L.LineOf(Of.Proof, Recap)!);
+        var others = (Recap.Deck.TheWholeSet?.WhatYouDid ?? []).OfType<AchievementProof>()
+            .Where(proof => proof is not AchievementProof.AnyDayNow).Select(proof => (Thing: Recap.Things.Of(proof.Achievement()), Line: L.LineOf(proof, Recap)))
+            .Where(done => done.Line != null && done.Thing != _rarest.Thing).OrderBy(done => done.Thing.Holders).ToArray();
+        _others = others.Take(OthersAtMost).Select(done => (done.Thing, done.Line!)).ToArray();
+        _more = others.Length - _others.Count;
+    }
+
+    private string NameOf(Thing thing)
+    {
+        return L.NameOf(thing, Recap.Player).Text;
+    }
+
+    private RenderFragment Holders(Thing thing) => __builder =>
+    {
+        <span class="pl">
+            @if (thing.Holders <= HoldersDrawn)
+            {
+                <i class="tk" style="--k:@thing.Holders"></i>
+            }
+            <span><Say Text="@(thing.Holders == 1 ? L["{0} player"] : L["Recap: {0} players"])" With="[thing.Holders]" /></span>
+        </span>
+    };
+}

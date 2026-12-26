@@ -1,0 +1,73 @@
+<RecapSheet Name="@Sheet">
+    <div class="pg">
+        <h2 id="t-@Sheet" data-fit="1"><Say Text="@L["Stuck in Your Feet"]" /></h2>
+        <div class="win">
+            <div class="hero"><svg class="wire" viewBox="0 0 750 10" preserveAspectRatio="none" aria-hidden="true"><Neon Path="M-20 5H770" Color="acid" Width="4" Layers="10" /></svg><Coil Of="_song" Loops="Of.Sessions" /></div>
+            <p class="said tt" data-fit="2"><Say Text="@L["{0}, in {1} sessions."]" With="[SaidValue.SongOf(_song), SaidValue.Few(Of.Sessions)]" /></p>
+            @if (_gotMore is [var (more, sessions)])
+            {
+                <p class="over"><Say Text="@L["Only {0} got more: {1}."]" With="[Name(more), sessions]" /></p>
+            }
+            @if (_others.Count > 0)
+            {
+                <ul class="four">
+                    @foreach (var (song, count) in _others)
+                    {
+                        <li><Coil Of="song" Loops="count" Thickest="9" Over="40" Layers="6" /><p><b class="k"><Say Text="{0}" With="[count]" /></b><span><Say Text="{0}" With="[Name(song)]" /></span></p></li>
+                    }
+                </ul>
+            }
+        </div>
+        @if (_charts.Count + _months.Count > 0)
+        {
+            <div class="low">
+                @if (_charts.Count > 0)
+                {
+                    <h3><Say Text="@L["The Usual"]" /></h3>
+                    <ul class="ls">
+                        @foreach (var (chart, count) in _charts)
+                        {
+                            <Track Of="chart" WithItsBall="true" Number="@Recap.Words.Count(count)" />
+                        }
+                    </ul>
+                }
+                @if (_months.Count > 0)
+                {
+                    <ul class="ls">
+                        @foreach (var (month, song) in _months)
+                        {
+                            <Track Of="song" Says="@(new Sentence(L["{0} was {1}."], SaidValue.MonthOf(month), Name(song)))" />
+                        }
+                    </ul>
+                }
+            </div>
+        }
+    </div>
+</RecapSheet>
+
+@code {
+    public const string Sheet = "sh-stuck";
+
+    private IReadOnlyList<(Chart Chart, int Sessions)> _charts = [];
+    private IReadOnlyList<(Chart Song, int Sessions)> _gotMore = [];
+    private IReadOnlyList<(DateOnly Month, Chart Song)> _months = [];
+    private IReadOnlyList<(Chart Song, int Sessions)> _others = [];
+    private Chart _song = null!;
+
+    [Parameter] [EditorRequired] public MoreDoor.StuckInYourFeet Of { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _song = Recap.ChartOn(MixEnum.Phoenix2, Of.ChartOfTheSongId)!;
+        _others = Recap.StillThere(Of.OtherSongs);
+        _gotMore = _others.Where(song => song.Sessions > Of.Sessions).ToArray();
+        _charts = Recap.StillThere(Of.Charts);
+        _months = Of.Months.Select(month => (new DateOnly(Recap.Edition.From.Year, month.Month, 1), Song: Recap.ChartOn(MixEnum.Phoenix2, month.ChartOfTheSongId)))
+            .Where(month => month.Song != null).Select(month => (month.Item1, month.Song!)).ToArray();
+    }
+
+    private static SaidValue Name(Chart song)
+    {
+        return SaidValue.InANarrowPlace(song, false);
+    }
+}

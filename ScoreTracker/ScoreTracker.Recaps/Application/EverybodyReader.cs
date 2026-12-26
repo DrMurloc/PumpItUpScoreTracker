@@ -101,7 +101,7 @@ internal sealed class EverybodyReader(
                     cancellationToken)).ToLookup(p => p.UserId);
         return new OnWorldBoards(places, userId is { } one && kept.Names.Contains(one)
             ? kept.Names
-            : (await officialBoards.GetAccountsOnChartBoards(MixEnum.Phoenix2, edition.Until, userId, cancellationToken))
+            : (await officialBoards.GetAccountsOnChartBoards(MixEnum.Phoenix2, edition.From, edition.Until, userId, cancellationToken))
             .ToLookup(name => name.UserId));
     }
 
@@ -140,7 +140,8 @@ internal sealed class EverybodyReader(
                 FirstSeen = firstSeen.TryGetValue(player.Key, out var seen) ? seen : null,
                 PhoenixRatings = new RatedOnPhoenix(LastOf(onPhoenix[player.Key].Where(rated => rated.Date < edition.From)),
                     LastOf(onPhoenix[player.Key].Where(rated => edition.Covers(rated.Date)))),
-                WorldBoards = onWorldBoards.Names[player.Key].Select(name => name.ChartId).ToHashSet()
+                WorldBoards = onWorldBoards.Names[player.Key].Where(name => name.IsStillThere).Select(name => name.ChartId).ToHashSet(),
+                WorldBoardsOfTheTime = onWorldBoards.Names[player.Key].Count()
             })
             .ToArray();
     }

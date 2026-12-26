@@ -1,0 +1,27 @@
+<li class="track">
+    <SongPicture Of="Of" WithItsBall="WithItsBall" />
+    <span>
+        @if (Says == null)
+        {
+            <Say Text="{0}" With="[SaidValue.InANarrowPlace(Of, false)]" />
+        }
+        else
+        {
+            <Say Text="@Says.Text" With="Says.With" />
+        }
+    </span>
+    @if (Number != null)
+    {
+        <b>@Number</b>
+    }
+</li>
+
+@code {
+    [Parameter] [EditorRequired] public Chart Of { get; set; } = null!;
+
+    [Parameter] public string? Number { get; set; }
+
+    [Parameter] public bool WithItsBall { get; set; }
+
+    [Parameter] public Sentence? Says { get; set; }
+}

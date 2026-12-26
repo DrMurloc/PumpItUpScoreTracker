@@ -6,11 +6,9 @@ namespace ScoreTracker.Recaps.Domain.Year2026;
 
 internal sealed class Morning
 {
-    private readonly IReadOnlyDictionary<Achievement2026, int> _achievementHolders;
-    private readonly IReadOnlyDictionary<Badge2026, int> _badgeHolders;
-    private readonly IReadOnlyDictionary<Guid, (PlayerType2026? Type, KindOfYear2026 Year)> _everybody;
+    private readonly IReadOnlyDictionary<Guid, WhatTheyHold> _everybody;
     private readonly Everybody _exceptThePlayers;
-    private readonly IReadOnlySet<Guid> _onRise;
+    private readonly Holders _holders;
     private readonly IReadOnlyList<int> _rungs;
 
     public Morning(Everybody everybody, Compared compared,
@@ -20,15 +18,13 @@ internal sealed class Morning
         Charts = everybody.Charts;
         BestPasses = everybody.BestPasses;
         Compared = compared;
+        FirstPlaces = new FirstPlaces(counted.Select(person => person.Person));
         _exceptThePlayers = everybody with { Players = Array.Empty<RecapPlayer>() };
         _everybody = counted.ToDictionary(person => person.Person.Year.Year.Player.Id,
-            person => (person.Who.Type?.Type, person.Who.What.Kind));
-        _onRise = counted.Where(person => person.Person.Year.ChartsOnRise > 0).Select(person => person.Person.Year.Year.Player.Id)
-            .ToHashSet();
+            person => WhatTheyHold.Of(person.Person.Year, person.Who, person.Achievements.Keys));
+        _holders = WhatTheyHold.Count(_everybody.Values.ToArray());
         _rungs = counted.Where(person => person.Person.AsAMember!.Member.PlaysPhoenix2)
             .Select(person => TheirCoOps.RungOf(person.Person.Year.Year.Player)).OfType<int>().ToArray();
-        _badgeHolders = Badges.All.Keys.ToDictionary(badge => badge, badge => counted.Count(person => person.Person.Year.Year.Holds(badge)));
-        _achievementHolders = Achievements.HoldersAmong(counted.Select(person => person.Achievements).ToArray());
     }
 
     public RecapEdition Edition { get; }
@@ -38,6 +34,8 @@ internal sealed class Morning
     public IReadOnlyDictionary<MixEnum, BestPasses> BestPasses { get; }
 
     public Compared Compared { get; }
+
+    public FirstPlaces FirstPlaces { get; }
 
     public OnWorldBoards OnWorldBoards => _exceptThePlayers.OnWorldBoards;
 
@@ -51,22 +49,29 @@ internal sealed class Morning
 
     public int HoldersOf(Achievement2026 achievement)
     {
-        return _achievementHolders[achievement];
+        return _holders.OfAchievements[achievement];
+    }
+
+    public Holders? HoldersUnlessAsThatMorning(Guid person, WhatTheyHold now)
+    {
+        return now.CountsLike(_everybody.GetValueOrDefault(person))
+            ? null
+            : WhatTheyHold.Count(_everybody.Where(other => other.Key != person).Select(other => other.Value).Append(now).ToArray());
     }
 
     public PlayerType2026? TypeOf(Guid person)
     {
-        return _everybody.GetValueOrDefault(person).Type;
+        return _everybody.GetValueOrDefault(person)?.Type;
     }
 
     public KindOfYear2026? YearOf(Guid person)
     {
-        return _everybody.TryGetValue(person, out var who) ? who.Year : null;
+        return _everybody.GetValueOrDefault(person)?.Year;
     }
 
     public bool IsOnRise(Guid person)
     {
-        return _onRise.Contains(person);
+        return _everybody.GetValueOrDefault(person) is { IsOnRise: true };
     }
 
     public Somebody SomebodyCalled(Guid person)
@@ -89,10 +94,12 @@ internal sealed class Morning
     {
         return new RecapShared(_everybody.Count)
         {
-            PlayersOnPhoenix2 = Compared.Others.Members.Values.Count(member => member.PlaysPhoenix2 && _everybody.ContainsKey(member.Id)),
-            PlayersOnRise = _onRise.Count,
-            BadgeHolders = _badgeHolders,
-            AchievementHolders = _achievementHolders,
+            PlayersOnPhoenix2 = _holders.PlayersOnPhoenix2,
+            PlayersOfEachType = CountOf(_everybody.Values.Select(person => person.Type)),
+            PlayersOfEachKind = CountOf(_everybody.Values.Select(person => (KindOfYear2026?)person.Year)),
+            PlayersOnRise = _holders.PlayersOnRise,
+            BadgeHolders = _holders.OfBadges,
+            AchievementHolders = _holders.OfAchievements,
             CoOpsByPlayers = TheirCoOps.ByPlayers(Compared.Others.Crowd.Charts.ThereByTheEndOfIt.Where(TheirCoOps.IsACoOp)),
             CoOpTitleHolders = CoOpLadder.Rungs.Select((_, i) => _rungs.Count(rung => rung > i)).ToArray(),
             Flags = Compared.Groups.Flags,

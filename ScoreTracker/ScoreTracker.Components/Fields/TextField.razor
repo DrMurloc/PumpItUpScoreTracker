@@ -22,6 +22,7 @@
     private int _heard;
     private int _looks;
     private bool _isWriting;
+    private string? _aside;
     private string? _wrong;
 
     [Parameter]
@@ -111,13 +112,19 @@
 
     protected override void OnParametersSet()
     {
-        if (_echoes.IsNews(Value)) Put(Value);
+        if (_echoes.IsNews(Value))
+        {
+            if (_isWriting) _aside = Value;
+            else Put(Value);
+        }
+
         if (!_isWriting || Error == null || _wrong != null) _wrong = Error;
     }
 
     private void Put(string text)
     {
         _puts++;
+        _aside = null;
         Text = _put = text;
     }
 
@@ -127,6 +134,7 @@
         var text = typed ?? "";
         if (text == Text) return;
         Text = text;
+        _aside = null;
         _echoes.Tell(text);
         var answer = ValueChanged.InvokeAsync(text);
         if (IsSearch) await ShowThatItLooksAsync(answer);
@@ -149,7 +157,12 @@
     private async Task HearWritingAsync(WritingEventArgs writing)
     {
         _isWriting = writing.On;
-        if (!_isWriting) _wrong = Error;
+        if (!_isWriting)
+        {
+            _wrong = Error;
+            if (_aside != null) Put(_aside);
+        }
+
         if (writing.ByEnter) await OnEnter.InvokeAsync();
     }
 

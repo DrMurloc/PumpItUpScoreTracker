@@ -7,11 +7,12 @@ prefix: Y26
 
 The 2026 recap tells a player their own year of Pump It Up, on every mix, in a deck of slides and one card to share:
 what kind of year it was and what type of player they are, the chart that beat them, the older mixes, their co-ops,
-their flag and their community. A slide is there only for the players it's true for. The words are fun and exaggerate
-on purpose; the numbers in them are right. This spec says which slides there are and what decides what each says. Who
-gets which type and kind of year (see Y26TYPE-001, Y26TYPE-009), the badges and achievements (see Y26BADGE-001,
-Y26FEAT-001) and how flags and communities rank (see Y26FLAG-010) have specs of their own. What every recap shares,
-from when it's worked out to who may open it, is the recaps spec's (see DECK-001).
+their flag and their community, and behind the last two slides everything else there was to get. A slide is there only
+for the players it's true for. The words are fun and exaggerate on purpose; the numbers in them are right. This spec
+says which slides there are and what decides what each says. Who gets which type and kind of year (see Y26TYPE-001,
+Y26TYPE-009), the badges and achievements (see Y26BADGE-001, Y26FEAT-001) and how flags and communities rank (see
+Y26FLAG-010) have specs of their own. What every recap shares, from when it's worked out to who may open it, is the
+recaps spec's (see DECK-001).
 
 ## Requirements
 
@@ -35,6 +36,8 @@ rule picks one of several songs, charts, artists or types and two fit it alike, 
 | their community (see Y26FLAG-004) | a player in a community players made where somebody else plays Phoenix 2 |
 | "Pick a flag, find your people." (see Y26FLAG-006) | a player with no flag, no such community, or neither |
 | the card (see Y26-007) | everybody |
+| "More from your year" (see Y26-019) | a player with two doors or more |
+| "The Whole Set" (see Y26-021) | a player with a play on Phoenix 2 |
 
 #### Scenario: fifty plays and no more
 - **GIVEN** PlayerOne has 50 plays on Phoenix 2, has passed 12 charts on Phoenix, and has no fail on any chart
@@ -148,7 +151,7 @@ The slide MUST be shown to a player with five fails or more on one single or dou
 Grudge Match, which tells it already. It MUST name the chart with the most fails, how many there were and how many
 times the player has passed it, and "It's still waiting." when they never have. Here and for The Grudge Match, a run
 the player stopped on purpose MUST NOT count as a fail, and neither MUST one where 5% of the notes or fewer were a
-Perfect, a Great or a Good.
+Perfect, a Great or a Good. Of more than 1,000 tries on it the last 1,000 MUST be the ones that count.
 
 #### Scenario: nobody on the pad
 - **GIVEN** PlayerTen has four fails on Vector S22 and a fifth run on it where 12 of 1,050 notes were hit
@@ -260,7 +263,7 @@ already has the badge or achievement beside it in the second.
 | the second of Completionist and You Know Pump It Up Doesn't Do Lamps, Right? | the first is on the card |
 | How Low Can You Go? | their lowest pass on record is under 100,000 |
 | Is It Monday Yet? | they earned it on the Daily Step and played the Weekly Charts in fewer than half of their weeks |
-| The Last Stand, Not on My Watch, One of One, One Small Step, Full House, Just Hold On (To All Fighters) and Any Day Now | always: they have no line of their own |
+| The Last Stand, Not on My Watch, One of One, One Small Step, Full House, Just Hold On (To All Fighters) and Any Day Now | always: they have no line of their own, and the last has its own door (see Y26-016) |
 
 | This badge or achievement | is never beside |
 |---|---|
@@ -300,12 +303,12 @@ song together.
 |---|---|---|
 | "Hardest pass" | the highest level they've passed among singles and doubles, on the chart with the best score there whose song isn't taken | not told on the card, and no chart of that level named by The Breakthrough |
 | "Stuck in Your Feet" | the song they played in the most sessions | three sessions |
-| "Blame These People, Thank These People" | the step artist furthest above everybody's share when that's twice as often or more, measured as Y26BADGE-021 does over ten plays and three songs or more, and otherwise the one in the most sessions; and the song artist in the most sessions | a dated play of each; a chart whose step artist, or a song whose artist, isn't known counts for nobody |
+| "Blame These People, Thank These People" | the step artist furthest above everybody's share when that's twice as often or more, measured as Y26BADGE-021 does over ten plays and three songs or more, and otherwise the one in the most sessions; and the song artist in the most sessions | three sessions; a chart whose step artist, or a song whose artist, isn't known counts for nobody, and a step credit of ANDAMIRO, the company, neither |
 | "Your love life" | two songs or more and what they were to the player (see Y26-018) | four sessions |
 | "You vs. the old you" | of the charts they've passed on Phoenix and Phoenix 2 with different scores, how many each of the two won | ten such charts and 50 plays, and a year that isn't The Upgrade or The Rebuild |
 | "Dance Partner" | the person they finished the most songs together with (see Y26BADGE-022), how many, and over how many nights | five songs; not when Everybody's Player Two or Joined at the Bar is behind their type or on their card |
 | "World Famous" | their place in the world (see DECK-011) | 50th or better, not told yet |
-| "Where the time went" | the hours at the arcade, from the first play of each session to its last plus 150 seconds, and the hours with a song on | 30 dated plays and a date on 70% of all their plays; three hours there and one with a song on |
+| "Where the time went" | the hours at the arcade, from the first play of each session to its last plus 150 seconds, and the hours with a song on | 30 dated plays and a date on 70% of all their plays; three hours there and one with a song on, and an hour more there than with a song on |
 | "What you pulled off" | the rarest achievement not told yet that Y26-014 gives a line | that 160 people or fewer have it |
 | "Fan Club President", or "More than most" for a player without that badge | the song artist whose share of their plays is furthest above everybody's (see Y26BADGE-021) | 2.5 times as often, ten plays, three songs, and 50 plays in all; not when that badge is behind their type |
 | "Owes You One" | the chart with the most notes that they passed with exactly one Miss and no Bad | one such pass |
@@ -344,3 +347,78 @@ and the door MUST name every part that has one.
 - **GIVEN** of PlayerTwentyOne's 20 sessions, Witch Doctor was in the 2nd, 5th and 9th and in none since
 - **WHEN** their love life is put together
 - **THEN** The ex is Witch Doctor: it has been out of the last eleven, and seven would have been enough
+
+### Requirement: Y26-019 More from your year
+The slide MUST be shown when two doors or more have something to tell (see Y26-016), as a wall of doors in that order,
+each with its name and its line. Each MUST open the page Y26-020 gives, on the chart, the song or the person its line
+names.
+
+#### Scenario: one door
+- **GIVEN** PlayerTwentyTwo's only door would be "Owes You One"
+- **WHEN** they open their recap
+- **THEN** there is no "More from your year"
+
+### Requirement: Y26-020 What is behind each door
+Each door's page MUST show what the table gives, and MUST name a person only as DECK-014 says. A list that stops MUST
+say how many more there are, unless the table says how many it holds.
+
+| Door | Its page |
+|---|---|
+| Hardest pass | the chart and its score, and the hardest pass of the other type |
+| Stuck in Your Feet | the song and its sessions, up to four more songs they came back to, up to five charts they played in the most sessions, and the song of each month |
+| Blame These People, Thank These People | the five step artists and the five song artists in the most of their sessions, and the two its line names, with how many sessions each was in, however they are credited |
+| Your love life | each song and its story: plays and passes for It's complicated, the sessions and the last day for The ex, the sessions and over how long for New crush, the plays for The fling |
+| You vs. the old you | both numbers, the chart they beat by the most, up to three more they beat, and the three old scores that still stand furthest above |
+| Dance Partner | the two of them, up to six of the songs, how often both played the same chart, and who had the better score there more often |
+| World Famous | the place and its chart, how many share a first place and who of them the viewer may see, how many of the world's boards carried the player's name this year and how many still do, and up to seven next best places |
+| Where the time went | the hours, and how many went to waiting in line or picking the next one |
+| What you pulled off | that achievement and the player's others worth telling, the rarest first, with how many players have each |
+| Fan Club President, More than most | the artist, how many plays, and up to three of their songs with the sessions each was in |
+| Owes You One | the chart, its notes, the one Miss and the score |
+| Third Cabinet's the Charm | the five best of those charts, with the score on Phoenix and on Phoenix 2 |
+| Who's Got Player 2? | how many co-ops for two, three, four and five people Phoenix 2 has and how many of them the player has passed, and up to four people they know who play co-ops |
+| Any Day Now | the chart and its best score, and everybody the player knows with the same achievement, with their chart |
+
+#### Scenario: a partner a visitor may not see
+- **GIVEN** public PlayerTwentyThree's dance partner is private PlayerTwentyFour
+- **WHEN** a visitor who isn't signed in opens the door "Dance Partner"
+- **THEN** the page tells the songs and the nights, and names nobody
+
+### Requirement: Y26-021 The Whole Set
+The slide MUST read "{0} of 115 are yours." from three up and "115 things to find." below that, counting the player's
+type, kind of year, badges and achievements. It MUST show all 115, 16 types, 13 kinds of year, 43 badges and 43
+achievements, from the one most people have to the one fewest do, the player's lit, each with how many have it, out of
+how many, and who has it among the people the player knows, as far as the viewer may see them (see DECK-014). Choosing
+one MUST open its page (see Y26-022). How many it's out of MUST be as the table says. A player whose recap was worked
+out after the daily run (see DECK-021) MUST count with what they have by then, and a second account (see DECK-010) in
+place of the first. Its pictures MUST NOT load before the viewer gets near it.
+
+One of them MUST be open at a time. A swipe, the wheel, the arrow keys, Page Up, Page Down and a press on the scale
+beside them MUST lead through them, and the deck MUST go on only at either end. One of the four kinds alone MUST be
+there to choose. Folding, unfolding and turning the screen MUST keep the open one, and closing a page MUST lead back to
+it, also when the page was reloaded in between.
+
+| Things | Out of |
+|---|---|
+| types | everybody with a type |
+| kinds of year | everybody with a recap |
+| badges and achievements | everybody with a play on Phoenix 2 |
+| Feet First and Look, No Feet! | everybody with a score on Rise or Rise Arcade |
+
+#### Scenario: a first evening
+- **GIVEN** PlayerTwentyFive has three plays, a kind of year and one achievement
+- **WHEN** they reach the last slide
+- **THEN** it reads "115 things to find."
+
+### Requirement: Y26-022 One of the 115
+The page of a type, a kind of year, a badge or an achievement MUST say what it takes in one line, how many players
+have it, what the player did for it when it's theirs, and who has it: those of the people the player knows whom the
+viewer may see, by name, with their chart when it's what their own page tells of them (see Y26FLAG-009), and the rest
+counted. The player MUST read how many of them they know, "Nobody else you know. Yet." when they alone have it, and
+"Nobody you know. Yet." when they don't have it and know nobody who does; anybody else looking MUST read nothing about
+whom the player knows. A Wild {Name} Appeared MUST carry the name of the player it's told of.
+
+#### Scenario: the only one in sight
+- **GIVEN** PlayerTwentySix has The Full Report Card, three players have it, and they know neither of the others
+- **WHEN** they open its page
+- **THEN** it shows what they did for it and "Nobody else you know. Yet."
