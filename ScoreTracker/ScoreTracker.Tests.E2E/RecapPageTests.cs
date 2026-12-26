@@ -26,7 +26,7 @@ public sealed class RecapPageTests(E2EAppFixture fixture) : RecapBrowserTestBase
     private async Task<string> ARecap(bool isPublic = true, string name = "PLAYERONE", bool isLive = true)
     {
         var recap = await ARecapOf(_deck, isPublic, name, isLive);
-        await SignInTheBrowserAs(Guid.Parse(recap.Split('/')[2]));
+        await SignInTheBrowserAsThePlayerOf(recap);
         return recap;
     }
 
