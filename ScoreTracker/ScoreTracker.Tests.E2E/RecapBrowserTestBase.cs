@@ -42,11 +42,16 @@ public abstract class RecapBrowserTestBase(E2EAppFixture fixture) : IAsyncLifeti
             new FormUrlEncodedContent(new Dictionary<string, string> { ["userId"] = userId.ToString() }));
     }
 
-    protected async Task SignInTheBrowserAs(Guid userId)
+    protected Task SignInTheBrowserAs(Guid userId)
     {
-        var asked = Browser.APIRequest.CreateFormData();
+        return SignInAs(userId, Browser);
+    }
+
+    protected static async Task SignInAs(Guid userId, IBrowserContext browser)
+    {
+        var asked = browser.APIRequest.CreateFormData();
         asked.Set("userId", userId.ToString());
-        await Browser.APIRequest.PostAsync("/Login/Dev", new APIRequestContextOptions { Form = asked, MaxRedirects = 0 });
+        await browser.APIRequest.PostAsync("/Login/Dev", new APIRequestContextOptions { Form = asked, MaxRedirects = 0 });
     }
 
     protected Task SignInTheBrowserAsThePlayerOf(string recap)

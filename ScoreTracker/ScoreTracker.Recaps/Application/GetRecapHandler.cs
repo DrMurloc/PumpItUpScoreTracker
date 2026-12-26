@@ -30,7 +30,7 @@ internal sealed class GetRecapHandler(
         if (await recaps.Get(request.Edition, player.Id, cancellationToken) is not { } kept)
             return new SeenRecap(player.Id, isYours, new Dictionary<Guid, RecapPerson> { [player.Id] = you }, null)
             {
-                IsSeenBySomebodySignedIn = viewer != null, IsFinal = isFinal,
+                IsPrivate = !player.IsPublic, IsSeenBySomebodySignedIn = viewer != null, IsFinal = isFinal,
                 InItsPlace = isYours
                     ? await whatToShowInstead.OfTheRecapOf(player.Id, edition, cancellationToken)
                     : new InPlaceOfARecap.SatThisOneOut()
@@ -41,6 +41,7 @@ internal sealed class GetRecapHandler(
         var summaries = await everybodysSummaries.Of(request.Edition, seen, cancellationToken);
         return new SeenRecap(player.Id, isYours, seen.Values.Append(you).ToDictionary(person => person.Id), kept.Deck)
         {
+            IsPrivate = !player.IsPublic,
             IsSeenBySomebodySignedIn = viewer != null,
             WorkedOutOn = DateOnly.FromDateTime(kept.WorkedOutAt.UtcDateTime),
             IsFinal = isFinal,

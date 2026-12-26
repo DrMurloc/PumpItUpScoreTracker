@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Microsoft.Extensions.Caching.Memory;
 using QRCoder;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
@@ -23,6 +24,11 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
     private const int LegendRowHeight = 24;
 
     private const int FetchBatchSize = 8;
+    private const int MostBytesOfRecapCardsKept = 30_000_000;
+
+    private static readonly TimeSpan RecapCardsKeptFor = TimeSpan.FromMinutes(10);
+    private static readonly TimeSpan LongestWaitForAPicture = TimeSpan.FromSeconds(4);
+    private static readonly MemoryCache RecapCards = new(new MemoryCacheOptions { SizeLimit = MostBytesOfRecapCardsKept });
 
     private static readonly HttpClient Http = new();
     private static readonly ConcurrentDictionary<string, SKBitmap?> ImageCache = new();
@@ -149,6 +155,57 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         using var image = surface.Snapshot();
         using var data = image.Encode(SKEncodedImageFormat.Png, 95);
         return data.ToArray();
+    }
+
+    public Task<byte[]> RenderRecapCard(RecapShareCard card, CancellationToken cancellationToken = default)
+    {
+        return RecapCards.GetOrCreateAsync(card, async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = RecapCardsKeptFor;
+            var picture = await DrawRecapCard(card, cancellationToken);
+            entry.Size = picture.Length;
+            return picture;
+        })!;
+    }
+
+    private static async Task<byte[]> DrawRecapCard(RecapShareCard card, CancellationToken cancellationToken)
+    {
+        var addresses = new[] { card.Player.Picture, card.First?.Badge?.Song, card.First?.Ball, card.Second?.Badge?.Song, card.Second?.Ball };
+        var pictures = (await Task.WhenAll(addresses.OfType<RecapShareCard.Picture>().Distinct()
+                .Select(async address => (Address: address, Picture: await Load(address, cancellationToken)))))
+            .Where(loaded => loaded.Picture != null).ToDictionary(loaded => loaded.Address, loaded => loaded.Picture!);
+        try
+        {
+            using var surface = SKSurface.Create(new SKImageInfo(RecapCardPainter.Width, RecapCardPainter.Height));
+            new RecapCardPainter(surface.Canvas, card, pictures).Draw();
+            using var image = surface.Snapshot();
+            using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+            return data.ToArray();
+        }
+        finally
+        {
+            foreach (var picture in pictures.Values) picture.Dispose();
+        }
+    }
+
+    private static async Task<SKBitmap?> Load(RecapShareCard.Picture address, CancellationToken cancellationToken)
+    {
+        return await Load(address.Url, cancellationToken) ??
+               (address.Otherwise == null ? null : await Load(address.Otherwise, cancellationToken));
+    }
+
+    private static async Task<SKBitmap?> Load(string url, CancellationToken cancellationToken)
+    {
+        using var patience = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        patience.CancelAfter(LongestWaitForAPicture);
+        try
+        {
+            return SKBitmap.Decode(await Http.GetByteArrayAsync(url, patience.Token));
+        }
+        catch (Exception e) when (e is HttpRequestException || !cancellationToken.IsCancellationRequested)
+        {
+            return null;
+        }
     }
 
     private static void DrawTile(SKCanvas canvas, TierListShareCard card, TierListShareCard.Tile tile,

@@ -89,6 +89,7 @@ b.v{font-weight:inherit}
 @media (hover:hover){.sheet>.x:hover{background:var(--rail)}}
 
 .share{position:relative;display:inline-grid;align-items:center;height:5rem;padding:0 2.4rem 0 2rem;background:var(--black);color:var(--gold);font:700 2.4rem/1 var(--B);white-space:nowrap;clip-path:polygon(1.06rem 0,100% 0,calc(100% - 1.06rem) 100%,0 100%)}
+.share[hidden]{display:none}
 .share>span{grid-area:1/1;display:flex;align-items:center;gap:1rem;transition:opacity .12s,transform .12s,visibility .12s}
 .share svg{width:2.2rem;height:2.2rem;overflow:visible}
 .share .done{opacity:0;visibility:hidden;transform:translateY(60%)}

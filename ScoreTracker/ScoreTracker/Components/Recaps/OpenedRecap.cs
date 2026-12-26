@@ -1,4 +1,6 @@
 using System.Globalization;
+using MediatR;
+using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web.Components.Recaps.Words;
@@ -14,6 +16,14 @@ public sealed class OpenedRecap(RecapEdition edition, SeenRecap seen, IEnumerabl
     private readonly IReadOnlyDictionary<(MixEnum Mix, Guid Id), Chart> _charts = charts.ToDictionary(c => (c.Mix, c.Id));
     private readonly Dictionary<Guid, int> _numbers = new();
     private int _ids;
+
+    public static async Task<OpenedRecap> With(IMediator mediator, RecapEdition edition, SeenRecap seen, CancellationToken cancellationToken)
+    {
+        var charts = new List<Chart>();
+        foreach (var mix in seen.MixesOfItsCharts())
+            charts.AddRange(await mediator.Send(new GetChartsQuery(mix), cancellationToken));
+        return new OpenedRecap(edition, seen, charts);
+    }
 
     public RecapEdition Edition { get; } = edition;
 
@@ -42,6 +52,8 @@ public sealed class OpenedRecap(RecapEdition edition, SeenRecap seen, IEnumerabl
 
     public bool IsYours { get; } = seen.IsYours;
 
+    public bool IsPrivate { get; } = seen.IsPrivate;
+
     public bool IsSeenBySomebodySignedIn { get; } = seen.IsSeenBySomebodySignedIn;
 
     public DateOnly WorkedOutOn { get; } = seen.WorkedOutOn;
@@ -55,6 +67,8 @@ public sealed class OpenedRecap(RecapEdition edition, SeenRecap seen, IEnumerabl
     public string Address => $"{Home}/Recap/{Edition.Key}";
 
     public string AddressOfTheViewers => $"/Recap/{Edition.Key}";
+
+    public string AddressOfThePicture => $"{Address}/Card.png?culture={CultureInfo.CurrentUICulture.Name}";
 
     public Chart? ChartOn(MixEnum mix, Guid id)
     {

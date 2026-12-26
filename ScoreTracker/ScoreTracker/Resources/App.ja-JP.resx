@@ -424,6 +424,9 @@
   <data name="20 misses or fewer" xml:space="preserve">
     <value>Miss 20以下</value>
   </data>
+  <data name="2026 Recap" xml:space="preserve">
+    <value>2026年リキャップ</value>
+  </data>
   <data name="25% -> 50%" xml:space="preserve">
     <value>25% -> 50%</value>
   </data>
@@ -732,6 +735,9 @@
   </data>
   <data name="A Wild {0} Appeared" xml:space="preserve">
     <value>あ！やせいの​{0}が​とびだして​きた！</value>
+  </data>
+  <data name="A year of Pump, on every mix, in one recap. Go see yours, and screenshot the good parts." xml:space="preserve">
+    <value>1年分のPumpを、全バージョンまとめてひとつのリキャップに。あなたの1年を見に行こう。いいところはスクショで。</value>
   </data>
   <data name="AA is exactly ×1.00. Steps of 0.05 up to S, then 0.06 a rung to SSS+; 0.10 a rung below AA." xml:space="preserve">
     <value>AAはちょうど×1.00です。Sまでは0.05刻み、そこからSSS+までは1段0.06、AAより下は1段0.10。</value>
@@ -10686,6 +10692,9 @@
   <data name="Search words: mix-changes" xml:space="preserve">
     <value>難易度変更, 削除曲, レベル変更, 新譜面, 改定, アップデート</value>
   </data>
+  <data name="Search words: my-2026-recap" xml:space="preserve">
+    <value>振り返り, ふりかえり, 年間まとめ, まとめ, 総集編</value>
+  </data>
   <data name="Search words: my-recap" xml:space="preserve">
     <value>振り返り, ふりかえり, 年間まとめ, まとめ, 総集編</value>
   </data>
@@ -14789,6 +14798,9 @@
   <data name="Your *{0}* plays are here to stay, and everything from now on counts for the next one." xml:space="preserve">
     <value>*{0}回*のプレイは​ずっと残ります。​これからは、​全部次の​リキャップの​分です。</value>
   </data>
+  <data name="Your 2026 is ready" xml:space="preserve">
+    <value>あなたの​2026年が​完成しました</value>
+  </data>
   <data name="Your ability on the charts you've played here — the same numbers as Folder Stats" xml:space="preserve">
     <value>ここでプレイした譜面でのあなたの実力 — フォルダ統計と同じ数値</value>
   </data>
@@ -16678,6 +16690,9 @@
   </data>
   <data name="{0}'s Scores by {1}" xml:space="preserve">
     <value>{0}のスコア（{1}別）</value>
+  </data>
+  <data name="{0}, 2026: {1}" xml:space="preserve">
+    <value>{0}さん、2026年：{1}</value>
   </data>
   <data name="{0}, after {1} fail, as the last song of the night." xml:space="preserve">
     <value>{0}を、{1}回失敗してからクリア。その夜の最後の曲です。</value>

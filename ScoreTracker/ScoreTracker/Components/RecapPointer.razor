@@ -1,20 +1,31 @@
 @namespace ScoreTracker.Web.Components
 @using MediatR
+@using ScoreTracker.Domain.Models
 @using ScoreTracker.Domain.SecondaryPorts
 @using ScoreTracker.PlayerProgress.Contracts.Queries
+@using ScoreTracker.Recaps.Contracts.Queries
 @using ScoreTracker.Web.Services.Contracts
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IUiSettingsAccessor UiSettings
+@inject FeatureGate Features
 
 <MudDialog @bind-Visible="_showRecapPopup">
     <DialogContent>
-        <MudText Typo="Typo.h5">@L["Your Phoenix Story is ready"]</MudText>
-        <MudText Class="mt-2">@L["Three and a half years of Pump, one recap. Go see yours — and screenshot the good parts."]</MudText>
+        @if (_isOf2026)
+        {
+            <MudText Typo="Typo.h5">@L["Your 2026 is ready"]</MudText>
+            <MudText Class="mt-2">@L["A year of Pump, on every mix, in one recap. Go see yours, and screenshot the good parts."]</MudText>
+        }
+        else
+        {
+            <MudText Typo="Typo.h5">@L["Your Phoenix Story is ready"]</MudText>
+            <MudText Class="mt-2">@L["Three and a half years of Pump, one recap. Go see yours — and screenshot the good parts."]</MudText>
+        }
     </DialogContent>
     <DialogActions>
         <MudSpacer></MudSpacer>
-        <MudButton Href=@($"/Player/{_userId}/PhoenixRecap") Color="Color.Primary" StartIcon="@Icons.Material.Filled.LocalFireDepartment" Variant="Variant.Filled" OnClick="() => _showRecapPopup = false">@L["Open"]</MudButton>
+        <MudButton Href="@_address" Color="Color.Primary" StartIcon="@(_isOf2026 ? Icons.Material.Filled.AutoAwesome : Icons.Material.Filled.LocalFireDepartment)" Variant="Variant.Filled" OnClick="() => _showRecapPopup = false">@L["Open"]</MudButton>
         <MudButton Variant="Variant.Text"
                    OnClick="() => _showRecapPopup = false"
                    Color="Color.Primary">@L["Close"]</MudButton>
@@ -23,19 +34,27 @@
 
 @code {
     private const string RecapPopupKey = "MainLayout__PhoenixRecapPopupShown";
-    private Guid? _userId;
+    private const string Recap2026PopupKey = "MainLayout__Recap2026PopupShown";
+    private string _address = string.Empty;
+    private bool _isOf2026;
     private bool _showRecapPopup;
 
     protected override async Task OnInitializedAsync()
     {
         if (!CurrentUser.IsLoggedIn) return;
-        _userId = CurrentUser.User.Id;
-        var hasRecap = await Mediator.Send(new GetPlayerRecapQuery(CurrentUser.User.Id)) != null;
-        var recapShown = await UiSettings.GetSetting(RecapPopupKey);
-        if (hasRecap && string.IsNullOrWhiteSpace(recapShown))
-        {
-            _showRecapPopup = true;
-            await UiSettings.SetSetting(RecapPopupKey, "true");
-        }
+        _isOf2026 = Features.IsOn(FeatureToggle.Recap2026);
+        _address = $"/Player/{CurrentUser.User.Id}/{(_isOf2026 ? "Recap/2026" : "PhoenixRecap")}";
+        var shownKey = _isOf2026 ? Recap2026PopupKey : RecapPopupKey;
+        if (!string.IsNullOrWhiteSpace(await UiSettings.GetSetting(shownKey)) || !await HasRecap(CurrentUser.User.Id)) return;
+
+        _showRecapPopup = true;
+        await UiSettings.SetSetting(shownKey, "true");
+    }
+
+    private async Task<bool> HasRecap(Guid userId)
+    {
+        return _isOf2026
+            ? await Mediator.Send(new HasRecapQuery("2026", userId))
+            : await Mediator.Send(new GetPlayerRecapQuery(userId)) != null;
     }
 }

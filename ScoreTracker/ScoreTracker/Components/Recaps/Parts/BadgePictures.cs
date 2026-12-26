@@ -4,7 +4,21 @@ namespace ScoreTracker.Web.Components.Recaps.Parts;
 
 public sealed record BadgePicture(string Song, double Across, double Down, double Zoom)
 {
+    private const double HalfTheWindowsWidth = 53;
+    private const double HalfTheWindowsHeight = 29;
+
     public Uri Address => new($"https://piuimages.arroweclip.se/songs/{Song}.png");
+
+    public (double Left, double Top, double Width, double Height) InItsFrame()
+    {
+        var (width, height) = (112 * Zoom, 63 * Zoom);
+        return (60 - width * Within(Across, HalfTheWindowsWidth / width), 35 - height * Within(Down, HalfTheWindowsHeight / height), width, height);
+    }
+
+    private static double Within(double percent, double margin)
+    {
+        return Math.Max(margin, Math.Min(1 - margin, percent / 100));
+    }
 }
 
 public static class BadgePictures

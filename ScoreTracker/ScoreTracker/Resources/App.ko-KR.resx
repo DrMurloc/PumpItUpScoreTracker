@@ -424,6 +424,9 @@
   <data name="20 misses or fewer" xml:space="preserve">
     <value>미스 20개 이하</value>
   </data>
+  <data name="2026 Recap" xml:space="preserve">
+    <value>2026 리캡</value>
+  </data>
   <data name="25% -> 50%" xml:space="preserve">
     <value>25% -> 50%</value>
   </data>
@@ -732,6 +735,9 @@
   </data>
   <data name="A Wild {0} Appeared" xml:space="preserve">
     <value>앗! 야생의 {0}이(가) 나타났다!</value>
+  </data>
+  <data name="A year of Pump, on every mix, in one recap. Go see yours, and screenshot the good parts." xml:space="preserve">
+    <value>펌프와 함께한 1년, 모든 시리즈를 하나의 리캡으로. 지금 확인하고 멋진 부분은 스크린샷으로 남기세요.</value>
   </data>
   <data name="AA is exactly ×1.00. Steps of 0.05 up to S, then 0.06 a rung to SSS+; 0.10 a rung below AA." xml:space="preserve">
     <value>AA는 정확히 ×1.00입니다. S까지 0.05씩, 그다음 SSS+까지 단계당 0.06; AA 아래로는 단계당 0.10.</value>
@@ -10639,6 +10645,9 @@
   <data name="Search words: mix-changes" xml:space="preserve">
     <value>난이도 변경, 레벨 조정, 삭제곡, 신곡, 버전</value>
   </data>
+  <data name="Search words: my-2026-recap" xml:space="preserve">
+    <value>결산, 연말결산, 돌아보기, 요약</value>
+  </data>
   <data name="Search words: my-recap" xml:space="preserve">
     <value>결산, 연말결산, 돌아보기, 요약</value>
   </data>
@@ -14722,6 +14731,9 @@
   <data name="Your *{0}* plays are here to stay, and everything from now on counts for the next one." xml:space="preserve">
     <value>플레이 *{0}판*은 그대로 남습니다. 앞으로의 플레이는 다음 리캡에 들어갑니다.</value>
   </data>
+  <data name="Your 2026 is ready" xml:space="preserve">
+    <value>2026 리캡이 준비되었습니다</value>
+  </data>
   <data name="Your ability on the charts you've played here — the same numbers as Folder Stats" xml:space="preserve">
     <value>여기서 플레이한 채보에서의 내 실력 — 폴더 통계와 같은 수치</value>
   </data>
@@ -16611,6 +16623,9 @@
   </data>
   <data name="{0}'s Scores by {1}" xml:space="preserve">
     <value>{0}님의 점수 ({1}별)</value>
+  </data>
+  <data name="{0}, 2026: {1}" xml:space="preserve">
+    <value>{0}님의 2026: {1}</value>
   </data>
   <data name="{0}, after {1} fail, as the last song of the night." xml:space="preserve">
     <value>{0}, {1}번 실패 끝에 클리어한 그날의 마지막 곡</value>

@@ -166,7 +166,11 @@ else if (_profile != null)
         <MudPaper Class="pa-4">
             <div class="ph-links">
                 <MudLink Href="@($"/Player/{_profile.UserId}/Sessions")">@L["Sessions"] →</MudLink>
-                @if (_currentMix == MixEnum.Phoenix)
+                @if (Features.IsOn(FeatureToggle.Recap2026))
+                {
+                    <MudLink Href="@($"/Player/{_profile.UserId}/Recap/2026")">@L["2026 Recap"] →</MudLink>
+                }
+                else if (_currentMix == MixEnum.Phoenix)
                 {
                     <MudLink Href="@($"/Player/{_profile.UserId}/PhoenixRecap")">@L["Phoenix Recap"] →</MudLink>
                 }

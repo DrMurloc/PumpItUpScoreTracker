@@ -383,10 +383,10 @@ one away. A player without a recap MUST NOT be shown it, and nothing is remember
 
 ### Requirement: DECK-025 The card can be shared
 The card MUST carry a "Share" button. On a device with a share sheet of its own it MUST open that sheet with the
-picture of the card (see DECK-026), the title "{name}'s 2026" and the recap's address. Anywhere else, and when the
-sheet can't be opened, it MUST copy the address and say "Link copied". A private player's MUST hand over the picture
-and the title without the address, which leads nobody else to it, and on a device without a share sheet their card
-MUST carry no such button.
+picture of the card (see DECK-026), the title "{name}'s 2026" and the recap's address; a picture that is seconds late
+is left out. Anywhere else, and when the sheet can't be opened, it MUST copy the address and say "Link copied". A
+private player's MUST hand over the picture and the title without the address, which leads nobody else to it, and on a
+device without a share sheet their card MUST carry no such button.
 
 #### Scenario: on a computer
 - **GIVEN** public PlayerThirtyFive reads their recap on a computer with no share sheet
@@ -401,11 +401,13 @@ MUST carry no such button.
 
 ### Requirement: DECK-026 A shared link shows the card as a stranger would see it
 A public player's recap MUST carry preview tags in its first response, with a picture of their card as the preview
-image: 1200 by 630 pixels, drawn on the server from the recap as it stands, holding only what a visitor who isn't
-signed in may see (see DECK-014, DECK-015). It MUST show the player's name and picture, what the card leads with and
-up to two lines that back it up, with every letter drawn, Korean, Japanese and Cyrillic included. A private player's
-link and one of a player with no recap MUST carry no preview image and nothing of theirs, and the address of such a
-picture MUST answer as not found to everybody but the player themself, signed in, also when it worked before.
+image: 1200 by 630 pixels, drawn on the server from the recap as it stands, in the page's language, holding only what
+a visitor who isn't signed in may see (see DECK-014, DECK-015). It MUST show the player's name and picture, what the
+card leads with and up to two lines that back it up, with every letter drawn, Korean, Japanese and Cyrillic included;
+only a sign that isn't a letter of any of these, such as an emoji, is left out. A private player's link MUST carry
+nothing of theirs (see DECK-013), and one of a player with no recap no preview tags. The address of a private player's
+picture MUST answer as not found to everybody but the player themself, signed in, also when it worked before, and
+where there is no recap to everybody. How often one visitor may ask for a picture has a limit.
 
 #### Scenario: a link in a chat
 - **GIVEN** public PlayerThirtySix's card leads with Cool Head
