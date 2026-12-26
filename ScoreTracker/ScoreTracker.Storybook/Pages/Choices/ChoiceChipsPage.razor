@@ -1,0 +1,57 @@
+<style>
+.pg-strip{margin-block:-.1875rem -.5625rem}
+.pg-strip>.piu-rail{gap:.375rem}
+.pg-strip .none{margin:0;height:5.3125rem;display:grid;place-items:center;font-size:var(--type-dense);color:var(--mix-ink-muted)}
+.states-row{--min:8.25rem}
+.state>p{align-self:start}
+:is(.state-part,.duo-stage)>div{width:100%}
+:is(.state-part,.duo-stage) .piu-chips{justify-content:center}
+</style>
+
+<Example Of="typeof(Examples.ChoiceChips.YourTopFifty)" Title="Press them. With none picked you see everything, so no chip says “All”." Live="true" />
+
+<Section Title="Pictures, dots and groups">
+    <Example Of="typeof(Examples.ChoiceChips.Plates)" Title="The game’s own pictures, where it has them. Eight answers or more get All and None." />
+    <Example Of="typeof(Examples.ChoiceChips.Badges)" Title="A badge has the color of its kind, as a dot. A long set is in groups." />
+</Section>
+
+<Section Title="The line under it">
+    <Example Of="typeof(Examples.ChoiceChips.WhatADrawTakes)" Title="It can say what your picks do. And a draw needs a song type, so the last one stays: try to let go of both." Grid="true" Live="true" />
+    <Example Of="typeof(Examples.ChoiceChips.WhatsMissing)" Title="Or what’s missing, or why it’s off." Grid="true" NoCode="true" />
+</Section>
+
+<Section Title="On one line">
+    <Example Of="typeof(Examples.ChoiceChips.Months)" Title="Pull it sideways. It opens on the first one picked, and wraps as usual where there’s room." Phone="true" />
+</Section>
+
+<Section Title="Every state">
+    <States>
+        <State Label="At rest"><ChoiceChips Items="@One("S21", 17)" /></State>
+        <State Label="Under a mouse"><div data-held="hover" data-held-part=".piu-chip"><ChoiceChips Items="@One("S21", 17)" /></div></State>
+        <State Label="Under a finger"><div data-held="active" data-held-part=".piu-chip"><ChoiceChips Items="@One("S21", 17)" /></div></State>
+        <State Label="Reached by keyboard"><div data-held="focus" data-held-part=".piu-chip"><ChoiceChips Items="@One("S21", 17)" /></div></State>
+        <State Label="Picked"><ChoiceChips Items="@One("S21", 17)" Values="@Just("S21")" /></State>
+        <State Label="Nothing behind it"><ChoiceChips Items="@One("S25", 0)" /></State>
+        <State Label="Off"><ChoiceChips Items="@One("S28")" Disabled="true" /></State>
+        <State Label="Picked and off"><ChoiceChips Items="@One("S20")" Values="@Just("S20")" Disabled="true" /></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="One answer is a Segmented" Note="You can see you only get one."><Segmented Label="Moved" Items="Moved" Value="@("Harder")" /></Do>
+        <Dont Title="Not three chips" Note="Chips say you can have both."><ChoiceChips Items="Moved" Values="@Just("Harder")" /></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly Choice<string>[] Moved = [new("All", "All"), new("Harder", "Harder"), new("Easier", "Easier")];
+
+    private static readonly Choice<string>[] SongTypes = [new("Arcade", "Arcade") { Count = 44 }, new("Short cut", "Short cut") { Count = 2 }, new("Full song", "Full song") { Count = 4 }, new("Remix", "Remix") { Count = 0 }];
+
+    private static Choice<string>[] One(string words, int? count = null) => [new(words, words) { Count = count }];
+
+    private static HashSet<string> Just(params string[] picked) => [.. picked];
+
+    internal static readonly RenderFragment Picture = @<div style="width:13rem"><ChoiceChips Items="SongTypes" Values="@Just("Full song", "Short cut")" /></div>;
+}

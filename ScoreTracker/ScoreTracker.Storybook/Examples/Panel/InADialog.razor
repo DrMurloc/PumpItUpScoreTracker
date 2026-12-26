@@ -1,0 +1,8 @@
+<div class="pg-two">
+    <Panel Title="Glow" Note="One rule for every score"><Segmented Block="true" Label="Glow" Items="_rules" Value="@("Perfect Game")" /></Panel>
+    <Dialog Title="Score colors"><Panel Title="Glow" Note="One rule for every score"><Segmented Block="true" Label="Glow" Items="_rules" Value="@("Perfect Game")" /></Panel></Dialog>
+</div>
+
+@code {
+    private static readonly Choice<string>[] _rules = [new("Perfect Game", "Perfect Game"), new("Top 3", "Top 3"), new("Off", "Off")];
+}

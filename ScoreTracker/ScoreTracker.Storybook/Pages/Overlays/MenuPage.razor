@@ -23,11 +23,17 @@
 
 <Section Title="Not a menu">
     <Duo>
+        <Do Title="Two to pick from: show both" Note="One press, and nothing to open."><Segmented Label="Comments in this order" Items="Orders" Value="@("Top")" /></Do>
+        <Dont Title="Not a menu of two" Note="Two presses, to learn there was one other choice."><div class="hang" data-drawn inert><Menu Label="Sort"><Opener><Button Size="Size.Small">Top</Button></Opener><ChildContent><MenuItem Checked="true">Top</MenuItem><MenuItem Checked="false">Newest</MenuItem></ChildContent></Menu></div></Dont>
+    </Duo>
+    <Duo>
         <Do Title="What people press often: a button" Note="Helpful and Reply are outside."><div class="piu-row" data-gap="4"><Button Kind="Kind.Quiet" Size="Size.Small" Icon="IconName.Helpful" Count="7">Helpful</Button><Button Kind="Kind.Quiet" Size="Size.Small">Reply</Button><IconButton Icon="IconName.More" Label="More" ShowsName="false" /></div></Do>
         <Dont Title="Not everything behind three dots" Note="Nobody looks in there for Reply."><div class="hang" data-drawn inert><Menu Label="More"><MenuItem>Helpful</MenuItem><MenuItem>Reply</MenuItem><MenuItem>Report</MenuItem></Menu></div></Dont>
     </Duo>
 </Section>
 
 @code {
+    private static readonly Choice<string>[] Orders = [new("Top", "Top"), new("Newest", "Newest")];
+
     internal static readonly RenderFragment Picture = @<div data-drawn="alone"><Menu Label="Your draw"><MenuItem Icon="IconName.Edit">Edit</MenuItem><MenuItem Icon="IconName.Link">Copy link</MenuItem><MenuItem Icon="IconName.Delete" Tone="Tone.Danger">Delete</MenuItem></Menu></div>;
 }

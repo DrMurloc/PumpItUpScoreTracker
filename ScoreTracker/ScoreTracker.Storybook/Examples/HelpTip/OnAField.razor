@@ -1,0 +1,6 @@
+<RangeSlider Label="Rest between charts" Min="10" Max="180" Step="5" Format="@(seconds => $"{seconds} s")" @bind-Value="_rest"
+             Help="@("Added after every chart. A session is 1 hour 45 minutes, so a longer rest leaves time for fewer charts.")" />
+
+@code {
+    private NumberSpan _rest = new(To: 35);
+}

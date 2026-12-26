@@ -1,0 +1,34 @@
+<div class="pg-hand" data-turns>
+    <Segmented Block="true" Size="Size.Small" Label="Page" Items="_pages" Value="@("Charts")" data-turns-to />
+    <div class="pg-phone">
+        <div data-turn>
+            <PageHead Title="Charts" Note="4,812 charts in Phoenix 2"><Actions><IconButton Icon="IconName.Download" Label="Export" /></Actions></PageHead>
+            <div class="piu-charts" data-first="chart">@foreach (var chart in _charts) {<ChartCard Item="SampleScores.On(chart, Mix)" />}</div>
+        </div>
+        <div data-turn hidden>
+            <PageHead Size="Size.Small" Crumbs="@([new("Communities", "#"), new("Bay Area Pump", "#")])" Title="Members" Note="42 members"><Actions><Button Kind="Kind.Primary">Invite</Button></Actions></PageHead>
+            <div data-first="player"><Panel Flush="true"><ul class="piu-list" aria-label="Members">
+                @foreach (var (player, whole) in _members)
+                {
+                    <ListRow Href="#" Title="@player.Name" Note="@whole"><Lead><PlayerFace Player="player" Size="ArtSize.Tile" /></Lead></ListRow>
+                }
+            </ul></Panel></div>
+        </div>
+        <div data-turn hidden>
+            <PageHead Title="PUMBILITY" Eyebrow="Phoenix 2" EyebrowLink="@(new("How it works", "#"))" Note="The sum of your 50 best-rated charts."><BigNumber><HeroNumber Label="PUMBILITY" Value="17,737.55" Size="Size.Large" Ink="HeroInk.Gold" /></BigNumber></PageHead>
+            <div class="piu-rowsbox" data-first="chart"><div class="piu-rows" role="list" data-facts="0">@foreach (var best in SampleScores.TopFifty.Take(7)) {<ChartRow Item="best.In(Mix)" />}</div></div>
+        </div>
+    </div>
+    <p class="pg-tell" data-tells></p>
+</div>
+
+@code {
+    private static readonly Choice<string>[] _pages = [new("Charts", "Charts"), new("Members", "Members"), new("PUMBILITY", "PUMBILITY")];
+
+    private static readonly string[] _charts = ["Odin D23", "Gargoyle D20", "Acquire S21", "See S22"];
+
+    private static readonly (PlayerCard Player, string Whole)[] _members =
+    [
+        (SamplePlayers.Luzia, "20,280.65"), (SamplePlayers.Pepperjack, "19,608.98"), (SamplePlayers.Maplebar, "19,505.62"), (SamplePlayers.Halfdouble, "19,500.34"), (SamplePlayers.Narae, "19,441.32")
+    ];
+}

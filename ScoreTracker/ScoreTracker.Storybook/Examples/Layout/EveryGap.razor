@@ -1,0 +1,58 @@
+@inherits MyCharts
+<div class="pg-ray" data-every-gap>
+    <div class="top"><Switch Label="Show the gaps" Value="true" data-shows /><Segmented Size="Size.Small" Label="Width of the page" Items="_widths" Value="1280" /></div>
+    <div class="pg-frame">
+        <div class="pg-scene" role="img" aria-label="A player’s page with the gaps between its parts drawn in"><div><div class="pg-sheet" inert>
+            <PageFrame>
+                <div class="piu-stack" data-gap="24">
+                    <PageHead Eyebrow="Player" Title="NIGHTJAR" Note="United States"><Lead><PlayerFace Player="SamplePlayers.Nightjar" Size="ArtSize.Page" /></Lead><Actions><Button Icon="IconName.Share">Share</Button></Actions></PageHead>
+                    <StatTiles Items="_numbers" Label="NIGHTJAR in numbers" />
+                    <div class="piu-split">
+                        <section class="piu-stack">
+                            <SectionHead Title="Top 50" />
+                            <div class="piu-row"><Segmented Label="Type" Items="_types" Value="@("All")" /><Button Icon="IconName.Filter">Filters</Button><span class="piu-text piu-tail" data-size="dense" data-tone="muted">50 charts</span></div>
+                            <div class="piu-grid" data-min="normal">@foreach (var best in SampleScores.TopFifty.Take(8)) {<ChartCard Item="WithoutItsBorder(best.Name)" OnToDo="@Save(best.Name)" />}</div>
+                        </section>
+                        <Panel Title="Near you" Note="In your communities" Flush="true"><Board Rows="_near" Columns="_whole" Count="4" Empty="Nobody yet." aria-label="Near you" /></Panel>
+                    </div>
+                    <section class="piu-stack">
+                        <SectionHead Title="Sessions" />
+                        <div class="piu-rail" data-min="compact" data-gap="8">@foreach (var month in _months) {<span class="pg-month" aria-current="@(month == _picked ? "true" : null)"><b>@month.ToString("MMM", CultureInfo.InvariantCulture)</b>@month.Year</span>}</div>
+                    </section>
+                </div>
+            </PageFrame>
+        </div><div class="pg-gaps"></div></div></div>
+        <Button Size="Size.Small" Icon="IconName.Expand" data-whole="true" hidden>Whole page</Button>
+        <Button Size="Size.Small" Icon="IconName.Collapse" data-whole="false" hidden>Less</Button>
+    </div>
+    <ul class="pg-kinds">
+        @foreach (var (kind, name, says, parts) in _kinds)
+        {
+            <li><button type="button" aria-pressed="false" data-pg-kind="@kind"><span class="fig" data-pg-is="@kind" aria-hidden="true">@for (var i = 0; i < parts; i++) {<i></i>}</span><b>@name</b><span>@says</span></button></li>
+        }
+    </ul>
+</div>
+
+@code {
+    private static readonly Choice<int>[] _widths = [new(390, "Phone") { Count = 390 }, new(760, "Tablet") { Count = 760 }, new(1280, "Desktop") { Count = 1280 }];
+
+    private static readonly Choice<string>[] _types = [new("All", "All"), new("Singles", "Singles"), new("Doubles", "Doubles")];
+
+    private static readonly StatItem[] _numbers =
+    [
+        new("PUMBILITY", "17,738") { Note = "DIAMOND LV.4" }, new("Singles", "17,651") { Note = "EXPERT LV.1" }, new("Doubles", "17,389") { Note = "ADVANCED LV.8" }, new("World", $"#{754}") { Note = $"Was #{809}" }
+    ];
+
+    private static readonly Column<SampleEntry>[] _whole = [new("PUMBILITY", entry => entry.Pumbility.ToString("N0"))];
+
+    private static readonly SampleEntry[] _near = new[] { SamplePlayers.Otterpop, SamplePlayers.Marisol, SamplePlayers.Nightjar, SamplePlayers.Holdtight }.Select(SampleRanking.Of).ToArray();
+
+    private static readonly DateOnly _picked = new(2026, 8, 1);
+
+    private static readonly DateOnly[] _months = Enumerable.Range(0, 16).Select(new DateOnly(2025, 7, 1).AddMonths).ToArray();
+
+    private static readonly (string Kind, string Name, string Says, int Parts)[] _kinds =
+    [
+        ("page", "PageFrame", "Width and edges", 1), ("stack", "Stack", "One under another", 3), ("row", "Row", "Side by side", 4), ("grid", "Grid", "Equal cells", 6), ("split", "Split", "A main part and a side", 2), ("rail", "Rail", "One line that scrolls", 4)
+    ];
+}

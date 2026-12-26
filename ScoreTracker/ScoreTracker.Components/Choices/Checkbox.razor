@@ -1,27 +1,15 @@
 @namespace ScoreTracker.Components
 @using Microsoft.AspNetCore.Components.Forms
-@inherits FieldBase
+@inherits ChoiceBase
 @attribute [Says("`Label`, `Note`, `Help`, `Error`, `Optional`, `Disabled` and `Why` are the seven words every field has.")]
 @attribute [AnswersKey("Space", "Ticks it, or takes the tick off.")]
 @inject IStringLocalizer L
 
-<label @attributes="More" class="piu-check" data-error="@((Error != null).When())">
-    <InputCheckbox Value="Value" ValueChanged="ValueChanged" ValueExpression="() => Value" name="@(null)" disabled="@Disabled" data-mixed="@Mixed.When()"
-                   aria-labelledby="@(Help == null ? null : _nameId)" aria-invalid="@(Error == null ? null : "true")" aria-describedby="@(Reason == null ? null : _reasonId)" />
-    <span class="text">@if (Help == null) {@Label} else {<span id="@_nameId">@Label</span><HelpTip Label="@Label" Text="Help" />}@if (Optional) {@(" ")<i>@L["optional"]</i>}@if (Note != null && Reason == null) {<small>@Note</small>}</span>
-    @if (Error != null)
-    {
-        <span class="error" id="@_reasonId" role="alert">@IconArt.Draw(IconName.Wrong)<span>@Error</span></span>
-    }
-    else if (Reason != null)
-    {
-        <span class="why" id="@_reasonId">@Reason</span>
-    }
-</label>
+@Around(this, _id, More.With(("data-picks", Heard), ("onpicked", Hearing)), L, Box)
 
 @code {
-    private readonly string _nameId = $"name-{Guid.NewGuid():N}"[..13];
-    private readonly string _reasonId = $"why-{Guid.NewGuid():N}"[..12];
+    private readonly string _id = $"tick-{Guid.NewGuid():N}"[..13];
+    private readonly Pick<bool> _pick = new();
 
     [Parameter]
     [Says("Ticked or not.")]
@@ -38,5 +26,30 @@
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
-    private string? Reason => Error ?? (Disabled ? Why : null);
+    private bool IsOn => _pick.Or(Value);
+
+    private RenderFragment Box => @<InputCheckbox Value="IsOn" ValueChanged="on => TellAsync(_pick, on, ValueChanged)" ValueExpression="() => Value" name="@(null)" disabled="@Disabled" data-on="@IsOn.When()" data-mixed="@Mixed.When()"
+                                        aria-labelledby="@NameIdOf(this, _id)" aria-invalid="@(Error == null ? null : "true")" aria-describedby="@ReasonIdOf(this, _id)" />;
+
+    internal static string? NameIdOf(FieldBase field, string id) => field.Help == null ? null : $"{id}-t";
+
+    internal static string? ReasonIdOf(FieldBase field, string id) => ReasonOf(field) == null ? null : $"{id}-n";
+
+    internal static RenderFragment Around(FieldBase field, string id, IReadOnlyDictionary<string, object>? more, IStringLocalizer L, RenderFragment box, bool isBare = false) => @<label @attributes="more" class="piu-check" data-bare="@isBare.When()" data-error="@((field.Error != null).When())">
+        @box
+        @if (!isBare)
+        {
+            <span class="text">@if (field.Help == null) {@field.Label} else {<span id="@($"{id}-t")">@field.Label</span><HelpTip Label="@field.Label" Text="field.Help" />}@if (field.Optional) {@(" ")<i>@L["optional"]</i>}@if (field.Note != null && ReasonOf(field) == null) {<small>@field.Note</small>}</span>
+        }
+        @if (field.Error != null)
+        {
+            <span class="error" id="@($"{id}-n")" role="alert">@IconArt.Draw(IconName.Wrong)<span>@field.Error</span></span>
+        }
+        else if (ReasonOf(field) is { } why)
+        {
+            <span class="why" id="@($"{id}-n")">@why</span>
+        }
+    </label>;
+
+    private static string? ReasonOf(FieldBase field) => field.Error ?? (field.Disabled ? field.Why : null);
 }

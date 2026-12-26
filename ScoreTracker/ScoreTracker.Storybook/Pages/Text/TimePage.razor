@@ -1,5 +1,18 @@
 @using ScoreTracker.Storybook.Examples.Time
 <style>
+.pg-when{display:grid;gap:1.25rem}
+.pg-when .say{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1.5rem}
+.pg-when .say>:first-child{font:700 var(--type-page)/1.1 var(--font-display)}
+.pg-when .say>:last-child{font-size:var(--type-body);color:var(--mix-ink-muted)}
+.pg-when .piu-range>.label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pg-when .piu-range>output{display:none}
+.pg-when .piu-range>.track.single::after{left:calc(var(--r) + (100% - 2*var(--r))*var(--from,.28));right:calc(var(--r) + (100% - 2*var(--r))*(1 - var(--to,.5)))}
+.pg-when .track>i{position:absolute;top:calc(50% - 6px);left:calc(50% - 1px);width:2px;height:12px;border-radius:1px;background:var(--mix-ink-muted)}
+.pg-tongues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;padding-top:1rem;border-top:1px solid var(--line)}
+.pg-tongues>div{display:grid;gap:.125rem;min-width:0;font-size:var(--type-body);line-height:1.4}
+.pg-tongues b{font:500 var(--type-dense)/1.3 var(--font-display);color:var(--mix-ink-muted)}
+@@container stage (max-width:30rem){.pg-tongues{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-when .say>:last-child{width:100%}}
+@@container stage (max-width:16rem){.pg-when .ticks{height:auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem 1rem}.pg-when .ticks>span{position:static;translate:none}.pg-when .ticks>:nth-child(2){display:none}}
 .pg-styles{container:styles/inline-size;margin:0 0 1.5rem;font-size:var(--type-dense);line-height:1.5}
 .pg-styles>div{display:grid;grid-template-columns:4.75rem 9.5rem minmax(0,1fr);gap:.25rem 1.25rem;align-items:baseline;padding:.75rem 0;border-bottom:1px solid var(--line)}
 .pg-styles>.top{padding:0 0 .5rem;border-bottom-color:var(--line-strong);font:600 var(--type-dense)/1.25 var(--font-display);letter-spacing:.02em;color:var(--mix-ink-muted)}
@@ -24,6 +37,8 @@
 @@container stage (max-width:36rem){.pg-where .at{flex-wrap:wrap;justify-content:space-between;gap:0 1rem;width:100%;text-align:start}.pg-where .at>.piu-time:last-child{width:auto}}
 .pg-page{display:grid;gap:1rem;padding:1rem}
 </style>
+
+<Example Of="typeof(DragIt)" Title="Drag it back in time, or ahead." />
 
 <Section Title="Six styles">
     <p>A page hands over the moment and says which style. It never writes a date itself.</p>

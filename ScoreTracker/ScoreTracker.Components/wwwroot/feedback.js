@@ -3,7 +3,8 @@
   const HERE = '[command], [popovertarget], [data-copy], [data-share], [data-local], [data-local] *, [role=tab], [aria-busy=true], :disabled', LEAVES = 'a[href]:not([href^="#"], [target=_blank])';
   const SECRET = '[autocomplete*=password], .piu-box:has(> [data-reveal]) > *', TYPED = `:is(textarea, input:is(:not([type]), [type=text], [type=url], [type=number])):not(${SECRET})`, TELLS_ITSELF = '.piu-box[data-text] > *';
   const A_MOMENT = 500, all = (what, within = document) => [...within.querySelectorAll(what)]; let card = null;
-  const isHere = el => el.matches(HERE) && (!el.matches('[popovertarget]') || document.getElementById(el.getAttribute('popovertarget')) !== null);
+  const isThere = (el, name) => !el.hasAttribute(name) || document.getElementById(el.getAttribute(name)) !== null;
+  const isHere = el => el.matches(HERE) && isThere(el, 'popovertarget') && (!el.matches('[role=tab]') || isThere(el, 'aria-controls'));
 
   const quiet = el => {
     if (el.dataset.waits !== undefined || isHere(el)) return;

@@ -1,0 +1,8 @@
+<Segmented Label="View" Items="_views" Value="@("Community")" />
+
+@code {
+    private static readonly Choice<string>[] _views =
+    [
+        new("Community", "Community"), new("Personalized", "Personalized") { Disabled = true, Why = "Personalized needs more players near your level" }, new("My scores", "My scores")
+    ];
+}

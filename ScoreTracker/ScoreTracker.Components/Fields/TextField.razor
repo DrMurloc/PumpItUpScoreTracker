@@ -5,7 +5,7 @@
 @attribute [AnswersKey("Esc", "Empties a search.")]
 @inject IStringLocalizer L
 
-@Field.Around(this, _id, OnTheFrame, L, Box, drawsLabel: !IsSearch, isWrong: IsMarkedWrong, besideLabel: Count, atTheEnd: MaxLength == null ? null : Aloud)
+@Field.Around(this, _id, OnTheFrame, L, Box, drawsLabel: !IsSearch && OwnName != null, isWrong: IsMarkedWrong, besideLabel: Count, atTheEnd: MaxLength == null ? null : Aloud)
 
 @code {
     private const int MostLinesAtFirst = 3;
@@ -75,14 +75,14 @@
     private RenderFragment Box => @<span class="piu-box" data-text data-find="@IsSearch.When()" data-disabled="@Disabled.When()" aria-busy="@(LooksItUp ? "true" : null)">
         @if (Lines > 1)
         {
-            <textarea id="@_id" rows="@LinesAtFirst" style="@($"--rows:{LinesAtFirst};--lines:{Lines}")" placeholder="@Placeholder" disabled="@Disabled" aria-invalid="@(Wrong == null ? null : "true")" aria-describedby="@SaidBy(_id)" @attributes="OnTheBox"
+            <textarea id="@_id" rows="@LinesAtFirst" style="@($"--rows:{LinesAtFirst};--lines:{Lines}")" placeholder="@Placeholder" disabled="@Disabled" aria-labelledby="@NamedBy" aria-invalid="@(Wrong == null ? null : "true")" aria-describedby="@SaidBy(_id)" @attributes="OnTheBox"
                       data-heard="@Live(_heard)" data-put="@Live(_puts)" @bind:get="Shown" @bind:set="HearAsync" @onwriting="HearWritingAsync"></textarea>
         }
         else
         {
             @if (LooksItUp) {@WaitingMark.OnAButton} else if (IsSearch) {@IconArt.Draw(IconName.Search)}
             <input id="@_id" type="@TypeOf(InputType)" placeholder="@(IsSearch ? Placeholder ?? Label : Placeholder)" autocomplete="off" inputmode="@KeysFor(InputType)" enterkeyhint="@(IsSearch ? "search" : null)" spellcheck="@(InputType == TextType.Text ? null : "false")" autocapitalize="@(InputType is TextType.Text or TextType.Search ? null : "none")"
-                   disabled="@Disabled" aria-label="@(IsSearch ? Label : null)" aria-invalid="@(Wrong == null ? null : "true")" aria-describedby="@SaidBy(_id)" @attributes="OnTheBox" data-enter="@OnEnter.HasDelegate.When()"
+                   disabled="@Disabled" aria-label="@(IsSearch ? OwnName : null)" aria-labelledby="@NamedBy" aria-invalid="@(Wrong == null ? null : "true")" aria-describedby="@SaidBy(_id)" @attributes="OnTheBox" data-enter="@OnEnter.HasDelegate.When()"
                    data-heard="@Live(_heard)" data-put="@Live(_puts)" @bind:get="Shown" @bind:set="HearAsync" @onwriting="HearWritingAsync" />
             @if (InputType == TextType.Secret)
             {

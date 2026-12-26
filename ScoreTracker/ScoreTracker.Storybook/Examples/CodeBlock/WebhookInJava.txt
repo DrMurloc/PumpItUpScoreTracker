@@ -1,0 +1,26 @@
+@RestController
+public class PiuScoresController {
+
+    @PostMapping("/hooks/piu")
+    public ResponseEntity<String> receive(
+            @RequestHeader("X-PIU-Scores-Token") String token,
+            @RequestHeader("X-PIU-Delivery-Id") String deliveryId,
+            @RequestBody JsonNode body) {
+
+        if (!config.token().equals(token))
+            return ResponseEntity.status(401).build();
+
+        // The verification call. Answer with your secret, nothing else.
+        if ("url_verification".equals(body.path("type").asText()))
+            return ResponseEntity.ok(config.verificationSecret());
+
+        // X-PIU-Delivery-Id is stable across retries — dedupe on it.
+        if (!seen.add(deliveryId))
+            return ResponseEntity.ok().build();
+
+        for (JsonNode score : body.path("scores"))
+            store.upsert(score);
+
+        return ResponseEntity.ok().build();
+    }
+}

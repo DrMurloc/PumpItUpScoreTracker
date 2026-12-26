@@ -1,0 +1,70 @@
+@namespace ScoreTracker.Components
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-setting" data-saved="@(_savesItself ? Saved.Name() : null)" data-wide="@Wide.When()" data-child="@Child.When()" data-live="@RendererInfo.IsInteractive.When()">
+    <div class="words">
+        <div class="name">@if (IsSwitched) {<label id="@_beside.Id" for="@_beside.ControlId">@Label</label>} else {<b id="@_beside.Id">@Label</b>}@if (_savesItself) {<span class="said" role="status">@Said</span>}</div>
+        @if (Note != null)
+        {
+            <p class="note">@Note</p>
+        }
+        @if (Saved == SaveState.Failed)
+        {
+            <p class="error" role="alert">@IconArt.Draw(IconName.Wrong)<span>@(Error ?? L["That didn’t save."]) <button type="button" class="piu-link" data-resend>@L["Try again"]</button></span></p>
+        }
+    </div>
+    <div class="control"><CascadingValue Value="_beside" IsFixed="true">@ChildContent</CascadingValue></div>
+</div>
+
+@code {
+    private NameBeside _beside = null!;
+    private bool _savesItself;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The name of the setting. Its control says the same words aloud.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [Says("What it does, in one sentence.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("`None`, `Saving`, `Saved` or `Failed`, after the name. Saving waits half a second before it shows, and Saved goes after two.")]
+    public SaveState Saved { get; set; }
+
+    [Parameter]
+    [Says("Why it couldn’t be saved, in the note’s place. Try again comes with it, and makes the same pick once more.")]
+    public string? Error { get; set; }
+
+    [Parameter]
+    [Says("The control always goes under the words: for a slider, a row of chips or a FolderPicker.")]
+    public bool Wide { get; set; }
+
+    [Parameter]
+    [Says("Belongs to the row above, and goes off with it.")]
+    public bool Child { get; set; }
+
+    [Parameter]
+    [Says("One control: a `Switch`, `Segmented`, `Select`, any other field, or a `Button`. A field takes the row’s name, so it prints none of its own. Two controls are two rows.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool IsSwitched => InContent.StartsWith<Switch>(ChildContent);
+
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        _savesItself = parameters.TryGetValue<SaveState>(nameof(Saved), out _);
+        return base.SetParametersAsync(parameters);
+    }
+
+    protected override void OnInitialized()
+    {
+        var id = $"row-{Guid.NewGuid():N}"[..12];
+        _beside = new NameBeside(id, $"{id}-c");
+    }
+
+    private RenderFragment Said => @<text>@if (Saved == SaveState.Saving) {@WaitingMark.BesideAName@L["Saving"]} else if (Saved == SaveState.Saved) {@IconArt.Draw(IconName.Done)@L["Saved"]}</text>;
+}

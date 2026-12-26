@@ -3,10 +3,12 @@
 @attribute [Says("TextField, NumberField, Select, SearchPicker, RangeSlider, DateField, FileDrop, MixPicker, PicturePick, Segmented, ChoiceChips, ChoiceCards, Checkbox, Switch and ScoreField take the first seven too. They come from one base class, `FieldBase`.")]
 @inject IStringLocalizer L
 
-@Around(this, _id, More, L, @<div class="slot">@ChildContent</div>, isGroup: true)
+@Around(this, _id, More, L, @<div class="slot"><CascadingValue Value="_beside" IsFixed="true">@ChildContent</CascadingValue></div>, role: "group")
 
 @code {
     private readonly string _id = NewId();
+
+    private NameBeside _beside = null!;
 
     [Parameter]
     [Says("The control, when it’s anything but one of the parts above.")]
@@ -15,24 +17,26 @@
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
+    protected override void OnInitialized() => _beside = new NameBeside(_id, $"{_id}-c");
+
     internal static string NewId() => $"field-{Guid.NewGuid():N}"[..14];
 
-    internal static RenderFragment Around(FieldBase field, string id, IReadOnlyDictionary<string, object>? more, IStringLocalizer L, RenderFragment box, bool isGroup = false, bool drawsLabel = true, bool isWrong = false, RenderFragment? besideLabel = null, RenderFragment? atTheEnd = null) => @<div @attributes="more" class="piu-field" role="@(isGroup ? "group" : null)" aria-labelledby="@(isGroup ? id : null)" aria-describedby="@(isGroup ? field.SaidBy(id) : null)" data-error="@((isWrong || field.Wrong != null).When())" data-off="@field.Disabled.When()">
+    internal static RenderFragment Around(FieldBase field, string id, IReadOnlyDictionary<string, object>? more, IStringLocalizer L, RenderFragment box, string? role = null, string? look = null, bool drawsLabel = true, bool isWrong = false, bool isExplainedFirst = false, RenderFragment? besideLabel = null, RenderFragment? atTheEnd = null) => @<div @attributes="more" class="@(look == null ? "piu-field" : $"piu-field {look}")" role="@role" aria-label="@(role != null && !drawsLabel ? field.OwnName : null)" aria-labelledby="@(role == null ? null : drawsLabel ? id : field.NamedBy)" aria-describedby="@(role == null ? null : field.SaidBy(id))" data-error="@((isWrong || field.Wrong != null).When())" data-off="@field.Disabled.When()">
         @if (drawsLabel)
         {
-            <div class="label">@if (isGroup) {<span id="@id">@NameOf(field, L)</span>} else {<label for="@id">@NameOf(field, L)</label>}@if (field.Help != null) {<HelpTip Label="@field.Label" Text="field.Help" />}@besideLabel</div>
+            <div class="label">@if (role != null) {<span id="@id">@NameOf(field, L)</span>} else {<label for="@id">@NameOf(field, L)</label>}@if (field.Help != null) {<HelpTip Label="@field.Label" Text="field.Help" />}@besideLabel</div>
         }
+        @if (isExplainedFirst) {@Explained(field, id)}
         @box
         @if (field.Wrong != null)
         {
             <p class="error" id="@($"{id}-e")" role="alert">@IconArt.Draw(IconName.Wrong)<span>@field.Wrong</span></p>
         }
-        @if (field.Under != null)
-        {
-            <p class="help" id="@($"{id}-n")">@field.Under</p>
-        }
+        @if (!isExplainedFirst) {@Explained(field, id)}
         @atTheEnd
     </div>;
+
+    private static RenderFragment Explained(FieldBase field, string id) => @<text>@if (field.Under != null) {<p class="help" id="@($"{id}-n")">@field.Under</p>}</text>;
 
     private static RenderFragment NameOf(FieldBase field, IStringLocalizer L) => @<text>@field.Label@if (field.Optional) {<i>@(" ")@L["optional"]</i>}</text>;
 }

@@ -1,0 +1,27 @@
+<Panel Title="Your top 50" Note="@(Shown.Length == 1 ? "1 chart" : $"{Shown.Length} charts")">
+    <ChildContent><ChoiceChips Label="Song type" Items="_songTypes" @bind-Values="_picked" /></ChildContent>
+    <Foot><div class="pg-strip">
+        @if (Shown.Length > 0)
+        {
+            <div class="piu-rail" style="--item:72px" role="group" aria-label="Your charts" tabindex="0">
+                @foreach (var score in Shown)
+                {
+                    <ChartTile @key="score.Chart.Id" Item="@(SampleScores.On(score.Name, Mix) with { ShowScore = false, Yours = [] })" />
+                }
+            </div>
+        }
+        else
+        {
+            <p class="none">None of your fifty is a remix.</p>
+        }
+    </div></Foot>
+</Panel>
+
+@code {
+    private static readonly Choice<SongType>[] _songTypes = new[] { (SongType.Arcade, "Arcade"), (SongType.ShortCut, "Short cut"), (SongType.FullSong, "Full song"), (SongType.Remix, "Remix") }
+        .Select(type => new Choice<SongType>(type.Item1, type.Item2) { Count = SampleScores.TopFifty.Count(score => score.Chart.Song.Type == type.Item1) }).ToArray();
+
+    private IReadOnlySet<SongType> _picked = new HashSet<SongType> { SongType.FullSong, SongType.ShortCut };
+
+    private SampleScore[] Shown => SampleScores.TopFifty.Where(score => _picked.Count == 0 || _picked.Contains(score.Chart.Song.Type)).ToArray();
+}

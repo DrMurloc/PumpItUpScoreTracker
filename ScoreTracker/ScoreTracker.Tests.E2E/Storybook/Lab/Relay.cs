@@ -33,6 +33,7 @@ internal sealed class Relay : IAsyncDisposable
     public void Restore()
     {
         _line = new CancellationTokenSource();
+        _held = null;
         _listener = new TcpListener(IPAddress.Loopback, _port);
         _listener.Start();
         _ = TakeAsync(_listener, _line.Token);

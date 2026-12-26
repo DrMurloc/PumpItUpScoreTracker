@@ -1,0 +1,19 @@
+<div class="pg-ask" data-form>
+    <ChoiceCards T="string" Label="What is this tool?" PerLine="2" Items="_kinds" Value="_kind" ValueChanged="Pick" Error="@_missing" />
+    <Actions><Button Kind="Kind.Primary" OnClick="GoOn">Continue</Button></Actions>
+</div>
+
+@code {
+    private static readonly Choice<string?>[] _kinds =
+    [
+        new("reads", "It reads player scores") { Note = "Needs an API key. You call the API, or PIU Scores calls you." },
+        new("listed", "Listing only") { Note = "Just a directory entry pointing at your site. No key, no API, no webhooks." }
+    ];
+
+    private string? _kind;
+    private string? _missing;
+
+    private void Pick(string? kind) => (_kind, _missing) = (kind, null);
+
+    private void GoOn() => _missing = _kind == null ? "Pick one to go on." : null;
+}

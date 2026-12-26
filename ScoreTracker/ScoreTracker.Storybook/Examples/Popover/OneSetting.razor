@@ -1,0 +1,13 @@
+<div class="pg-two">
+    <figure inert><div class="pg-scene" data-drawn>@RestBetweenCharts</div><figcaption>Open</figcaption></figure>
+    <figure><div>@RestBetweenCharts</div><figcaption>Press it</figcaption></figure>
+</div>
+
+@code {
+    private NumberSpan _rest = new(To: 35);
+
+    private RenderFragment RestBetweenCharts => @<Popover Label="Rest between charts">
+        <Opener><Button Icon="IconName.Timer">@_rest.To s between charts</Button></Opener>
+        <ChildContent><RangeSlider Label="Rest between charts" Min="10" Max="180" Step="5" Ticks="[10, 180]" Format="@(seconds => $"{seconds} s")" @bind-Value="_rest" /></ChildContent>
+    </Popover>;
+}

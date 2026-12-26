@@ -1,4 +1,18 @@
+@using ScoreTracker.Storybook.Examples.Dialog
 <style>
+.pg-scene{position:relative;display:grid;place-items:center;min-height:33rem;padding:1.75rem 1.5rem;overflow:hidden;background:var(--mix-bg)}
+.pg-behind{position:absolute;inset:0;isolation:isolate;padding:1.25rem 1.5rem;overflow:hidden;display:grid;align-content:start;gap:1.5rem}
+.pg-dark{position:absolute;inset:0;background:var(--scrim)}
+.pg-scene>.piu-dialog{position:relative;isolation:isolate;opacity:1;translate:none}
+.pg-scene[data-side]:not([data-phone]){place-items:stretch end;padding:0}
+.pg-scene[data-side]:not([data-phone])>.pg-dark{background:color-mix(in srgb,var(--mix-bg) 48%,transparent)}
+.pg-scene[data-side]:not([data-phone])>.piu-dialog{--w:420px;border-radius:0;border-width:0 0 0 1px;margin:0;height:auto;max-width:min(420px,100%)}
+.pg-scene[data-phone]>.piu-dialog{margin:0;height:auto}
+.pg-scene[data-phone]{place-items:end stretch;padding:0;width:min(392px,calc(100% - 1.5rem));min-height:41rem;margin:1.25rem auto 0;border:8px solid color-mix(in srgb,var(--mix-ink) 12%,black);border-radius:34px}
+.pg-scene[data-phone]>.in-mix>.pg-behind{padding:1rem .875rem}
+.pg-open{display:grid;justify-items:center;padding:1.25rem 1rem 0}
+.ex-flush .pg-open{padding-bottom:1.25rem}
+.play-stage:has(.pg-scene){min-height:0;padding:0 0 1.25rem}
 .pg-mini{position:relative;display:block;width:104px;height:64px;border:1px solid var(--line-strong);border-radius:var(--round-1);background:var(--mix-bg);overflow:hidden}
 .pg-mini::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--fill-3)}
 .pg-mini>i{position:absolute;top:50%;left:50%;translate:-50% -50%;width:var(--pg-w);height:var(--pg-h,34px);border-radius:var(--round-1);background:var(--on);box-shadow:inset 0 0 0 1px var(--on-line)}
@@ -12,13 +26,8 @@
 .pg-widths b{display:block;font:600 var(--type-lead)/1.3 var(--font-display)}
 .pg-widths li>div>span{display:block;color:var(--mix-ink-muted);font-size:var(--type-dense);line-height:1.45}
 @@container widths (max-width:30rem){.pg-widths>li{grid-template-columns:104px minmax(0,1fr)}.pg-widths>li>.pg-mini{grid-row:span 2;align-self:start;margin-top:.25rem}.pg-widths>li>:is(.piu-btn,.acts){grid-column:2;justify-self:start}.pg-widths .acts{justify-content:flex-start}}
-.pg-scene{position:relative;display:grid;place-items:center;min-height:33rem;padding:1.75rem 1.5rem;overflow:hidden;background:var(--mix-bg)}
-.pg-behind{position:absolute;inset:0;isolation:isolate;padding:1.25rem 1.5rem;overflow:hidden;display:grid;align-content:start;gap:1.5rem}
-.pg-dark{position:absolute;inset:0;background:var(--scrim)}
-.pg-scene>.piu-dialog{position:relative;isolation:isolate}
 .pg-corner{min-height:29rem;place-items:start center}
 .pg-corner>.piu-toast{position:absolute;left:16px;bottom:16px;width:min(400px,calc(100% - 32px))}
-.pg-open{display:grid;justify-items:center;padding:1.25rem 1rem}
 @@container stage (max-width:34rem){
   .pg-corner>.piu-dialog{border-radius:var(--round-3) var(--round-3) 0 0;border-width:1px 0 0;grid-template-rows:auto auto minmax(0,1fr) auto}
   .pg-corner>.piu-dialog>.grab{display:block}.pg-corner>.piu-dialog>.foot>.piu-btn{flex:1 1 40%;min-height:3rem}
@@ -29,6 +38,8 @@
 .pg-drawn{width:100%}
 .pg-ways .piu-icon{width:1.25rem;height:1.25rem;color:var(--ok);vertical-align:-4px}
 </style>
+
+<Play />
 
 <Section Title="Three widths">
     <p>Each is a third wider than the last. A dialog is as tall as what’s in it, and never wider or taller than the window.</p>
@@ -92,6 +103,34 @@
 
 @code {
     private static readonly RenderFragment Closes = @<Icon Name="IconName.Done" Label="Closes" />;
+
+    internal static readonly Playground Playground = new(typeof(Dialog),
+        new("Title") { Start = "Create a community" }, new("Size", "small", "medium", "large") { Start = "medium" }, new("Closes", "freely", "ask-first", "only-by-button"),
+        new("AtSide") { Label = "At the side" }, new("Waits") { Label = "Loading", Start = "false" }, new("Phone") { Label = "On a phone", Start = "false" })
+    {
+        Wide = true,
+        Sets = turned =>
+        [
+            ("Id", "create"), ("Load", LoadOf(turned)), ("Ask", AskOf(turned)), ("ChildContent", typeof(ANewCommunity)), ("Foot", typeof(CancelOrCreate)),
+            ("data-inline", ""), ("data-shape", turned.Is("Phone") ? "sheet" : null)
+        ],
+        Around = (dialog, turned) => @<div>
+            <div class="pg-scene" data-side="@(turned.Is("AtSide") ? "" : null)" data-phone="@(turned.Is("Phone") ? "" : null)"><EachMix><BehindIt /></EachMix><span class="pg-dark"></span>@dialog</div>
+            <div class="pg-open"><Button Opens="try">Open it</Button></div>
+            <Dialog Id="try" Title="@turned["Title"]" Size="SizeOf(turned)" Closes="ClosesOf(turned)" Ask="@AskOf(turned)" AtSide="@turned.Is("AtSide")" Load="LoadOf(turned)">
+                <ChildContent><ANewCommunity /></ChildContent>
+                <Foot><CancelOrCreate /></Foot>
+            </Dialog>
+        </div>
+    };
+
+    private static Size SizeOf(Turned turned) => Enum.Parse<Size>(turned["Size"], true);
+
+    private static CloseRule ClosesOf(Turned turned) => Enum.Parse<CloseRule>(turned["Closes"].Replace("-", ""), true);
+
+    private static Load LoadOf(Turned turned) => turned.Is("Waits") ? Load.First : Load.Ready;
+
+    private static string? AskOf(Turned turned) => turned["Closes"] == "ask-first" ? "Discard your changes?" : null;
 
     internal static readonly RenderFragment Picture = @<div data-drawn><Dialog Title="Rename this page" Size="Size.Small">
         <ChildContent><TextField Label="Name" Value="Doubles grind" /></ChildContent>

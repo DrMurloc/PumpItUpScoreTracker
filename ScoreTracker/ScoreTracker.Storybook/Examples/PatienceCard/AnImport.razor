@@ -1,0 +1,65 @@
+@implements IDisposable
+
+<div class="pg-knob"><Switch Label="Drop the connection" Value="_isDown" ValueChanged="Drop" /><Button Size="Size.Small" Kind="Kind.Quiet" Icon="IconName.Restart" OnClick="StartOver">Start over</Button></div>
+<div class="pg-in" data-offline="@(_isDown ? "" : null)">
+    @if (_heard < Steps)
+    {
+        <PatienceCard Title="@(IsReading ? "Reading your scores" : "Saving what’s new")" Note="@(IsReading ? $"Page {_heard + 1} of {Pages}" : $"{Saved * 2} of {Found}")" CanLeave="true"
+                      Progress="@(IsReading ? (_heard + 1) * .9 / Pages : .9 + Saved * .2 / Found)" ChildContent="@(Saved > 0 ? SavedLast : null)" />
+    }
+    else
+    {
+        <Notice Tone="Tone.Good" Title="Every Single 20 passed">
+            <ChildContent>14 new passes and 6 better scores. Your PUMBILITY is 36.35 higher.</ChildContent>
+            <Actions><Button Size="Size.Small" Href="#">See this session</Button></Actions>
+        </Notice>
+    }
+</div>
+
+@code {
+    private const int Pages = 12;
+    private const int Found = 20;
+    private const int Steps = Pages + Found / 2;
+
+    private static readonly string[] _saves =
+    [
+        "Spooky Macaron S20", "Curiosity Overdrive S20", "The End of the World ft. Skizzo S20", "Dancing S20", "Pneumonoultramicroscopicsilicovolcanoconiosis ft. Kagamine Len/GUMI S20",
+        "Good Night S20", "8 6 S20", "Kokugen Kairou Labyrinth S20", "Chase Me S20", "Dement ~After Legend~ D20"
+    ];
+
+    private Timer? _next;
+    private int _at;
+    private int _heard;
+    private bool _isDown;
+
+    private bool IsReading => _heard < Pages;
+
+    private RenderFragment SavedLast => @<div class="piu-rowsbox"><div class="piu-rows" role="list" aria-label="Saved last" data-facts="0">
+        @foreach (var chart in _saves.Take(Saved).TakeLast(3).Reverse())
+        {
+            <ChartRow @key="chart" Item="@(SampleScores.On(chart, Mix) with { Yours = [], Value = null })" />
+        }
+    </div></div>;
+
+    private int Saved => Math.Max(0, _heard - Pages + 1);
+
+    public void Dispose() => _next?.Dispose();
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender) _next = new Timer(_ => InvokeAsync(GoOn), null, TimeSpan.FromMilliseconds(850), TimeSpan.FromMilliseconds(850));
+    }
+
+    private void GoOn()
+    {
+        if (_at == Steps) return;
+        _at++;
+        if (_isDown) return;
+        _heard = _at;
+        StateHasChanged();
+    }
+
+    private void Drop(bool isDown) => (_isDown, _heard) = (isDown, isDown ? _heard : _at);
+
+    private void StartOver() => (_at, _heard) = (0, 0);
+}

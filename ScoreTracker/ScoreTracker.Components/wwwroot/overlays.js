@@ -16,11 +16,14 @@
   const ask = d => { d.dataset.asking = ''; d.querySelector('[data-keep]').focus(); };
   const goOn = d => { d.removeAttribute('data-asking'); (writesIn(d) ? writing : fieldsOf(d)[0]).focus(); };
   const leave = d => { if (d.matches(LOCKED)) return; if (unsaved(d)) ask(d); else d.close(); };
+  const putBack = field => {
+    const was = first.get(field); if (typeof was === 'boolean') field.checked = was; else field.value = was;
+    if (field.type !== 'radio' || was) for (const type of ['input', 'change']) field.dispatchEvent(new Event(type, { bubbles: true }));
+  };
   const discard = d => {
-    for (const field of changed(d)) {
-      const was = first.get(field); if (typeof was === 'boolean') field.checked = was; else field.value = was;
-      if (field.type !== 'radio' || was) for (const type of ['input', 'change']) field.dispatchEvent(new Event(type, { bubbles: true }));
-    }
+    const wasOff = field => first.get(field) === false, those = changed(d);
+    for (const field of [...those.filter(each => !wasOff(each)), ...those.filter(each => wasOff(each))]) putBack(field);
+    for (const field of changed(d)) putBack(field);
     d.close();
   };
   for (const type of ['pointerdown', 'focusin']) document.addEventListener(type, e => {
@@ -54,7 +57,7 @@
   };
 
   const opened = d => {
-    if (!d.checkVisibility() && !d.getAnimations().length) { d.close(); return; }
+    if (!d.checkVisibility()) { d.close(); return; }
     PIU.tell(d, d.id, true); pullable(d); keys(); if (d.dataset.way === 'back') return;
     wrote.delete(d); if (d.matches(ASKS)) remember(d);
     const field = fieldsOf(d).find(each => each.closest('[data-focus]')), at = document.activeElement;
@@ -74,6 +77,7 @@
     seen.forEach(({ attributeName, target }) => { if (attributeName !== 'open' || !target.matches(DIALOG)) return; if (!target.open && target.matches(':modal')) stay(target); else turned.add(target); });
     if (turned.size || stepped && !openDialog()) { clearTimeout(soon); soon = setTimeout(settle); }
   }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'data-wish'] });
+  addEventListener('click', () => { if (turned.size) { clearTimeout(soon); settle(); } }, true);
 
   const beneath = () => history.state?.piuDialog ?? ''; let stepped = false, here = location.href, own = beneath();
   const look = () => { here = location.href; own = beneath(); };
@@ -122,12 +126,14 @@
     if (at.closest(`${DIALOG} > .head > [data-back]`)) back(d);
     const by = at.closest('[command=show-modal]'); if (by) press(by, e);
   }, true);
+  let isForAList = false;
   document.addEventListener('cancel', e => {
     const d = e.target; if (!d.matches(DIALOG)) return;
-    if (d.matches(LOCKED)) e.preventDefault(); else if (unsaved(d)) { e.preventDefault(); ask(d); }
+    if (d.matches(LOCKED) || isForAList) e.preventDefault(); else if (unsaved(d)) { e.preventDefault(); ask(d); }
+    isForAList = false;
   }, true);
   document.addEventListener('keydown', e => {
-    const d = e.key === 'Escape' && !e.isComposing ? openDialog() : null; if (!d) return;
+    isForAList = e.key === 'Escape' && !!e.target.closest?.('option'); const d = e.key === 'Escape' && !e.isComposing && !isForAList ? openDialog() : null; if (!d) return;
     const floats = openFloats(), over = floats.filter(box => !box.contains(d)).at(-1), asking = d.matches('[data-asking]');
     if (floats.length || asking || d.matches(LOCKED) || unsaved(d)) e.preventDefault(); else return;
     if (over) over.hidePopover(); else if (asking) goOn(d); else leave(d);
@@ -174,7 +180,7 @@
   }, true);
 
   document.addEventListener('focusin', e => {
-    for (const box of openFloats()) if (box.popover !== 'manual' && !box.contains(e.target) && !PIU.openerOf(box)?.contains(e.target)) box.hidePopover();
+    for (const box of openFloats()) if (box.popover !== 'manual' && !box.contains(e.target) && !e.target.contains(box) && !PIU.openerOf(box)?.contains(e.target)) box.hidePopover();
     const body = e.target.closest(DIALOG)?.querySelector(':scope > .body'); if (!body) return;
     if (body.scrollHeight > body.clientHeight + 1 && !body.querySelector('a[href], button, input, select, textarea, summary, [tabindex]')) body.tabIndex = 0; else body.removeAttribute('tabindex');
   });

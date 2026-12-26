@@ -1,0 +1,12 @@
+@inherits MyCharts
+<div class="pg-bar"><b translate="no">PIU SCORES</b><div data-sets-mix><MixPicker Label="Mix" Inline="true" Mixes="Mixes.All" Value="_older ?? Mix" ValueChanged="Change" /></div></div>
+<div class="pg-under"><div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+    <ChartRow Item="@WithoutItsBorder("Gargoyle D20")" OnToDo="@Save("Gargoyle D20")" />
+    <ChartRow Item="@WithoutItsBorder("4NT S22")" OnToDo="@Save("4NT S22")" />
+</div></div></div>
+
+@code {
+    private MixEnum? _older;
+
+    private void Change(MixEnum? mix) => _older = mix?.IsPrimary() == false ? mix : null;
+}

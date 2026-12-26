@@ -1,0 +1,21 @@
+<div class="pg-bench" data-bench="lines" data-min="170">
+    <div class="top"><Segmented Size="Size.Small" Label="Width of the row" Items="_widths" Value="@("All")" /></div>
+    <div class="room">
+        <div class="box" data-panel>
+            <div class="piu-row" data-gap="12" data-it>
+                <ChartName Chart="_best.Chart" Mix="Mix" />
+                <Score Value="@_best.In(Mix).Score" Mix="Mix" />
+                <span class="piu-text" data-size="dense" data-tone="muted">#1 in your top 50</span>
+                <span class="piu-tail"><ValueTag Value="364" /></span>
+            </div>
+        </div>
+        <div class="edge" data-bleeds role="slider" tabindex="0" aria-label="Width of the row" aria-valuemin="170" aria-valuenow="0"></div>
+    </div>
+    <div class="foot"><span class="said"></span><b class="num" aria-hidden="true"></b></div>
+</div>
+
+@code {
+    private static readonly Choice<string>[] _widths = new[] { "200", "280", "460", "All" }.Select(width => new Choice<string>(width, width)).ToArray();
+
+    private readonly SampleScore _best = SampleScores.TopFifty[0];
+}

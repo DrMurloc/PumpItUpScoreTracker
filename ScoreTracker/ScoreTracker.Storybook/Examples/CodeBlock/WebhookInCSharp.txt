@@ -1,0 +1,25 @@
+[ApiController]
+[Route("hooks/piu")]
+public sealed class PiuScoresController : ControllerBase
+{
+    [HttpPost]
+    public async Task<IActionResult> Receive([FromBody] JsonElement body)
+    {
+        if (Request.Headers["X-PIU-Scores-Token"] != _config.Token)
+            return Unauthorized();
+
+        // The verification call. Answer with your secret, nothing else.
+        if (body.TryGetProperty("type", out var type)
+            && type.GetString() == "url_verification")
+            return Content(_config.VerificationSecret);
+
+        // X-PIU-Delivery-Id is stable across retries — dedupe on it.
+        if (!await _seen.Add(Request.Headers["X-PIU-Delivery-Id"]!))
+            return Ok();
+
+        foreach (var score in body.GetProperty("scores").EnumerateArray())
+            await _store.Upsert(score);
+
+        return Ok();
+    }
+}

@@ -11,7 +11,7 @@ namespace ScoreTracker.Tests.Components.Library;
 
 public sealed class NextRowTests : ComponentTestBase
 {
-    private static readonly Regex EachDrawingsOwn = new("(?<=\")(pop|help|own|folder|row|name|why|ask|field|login)-[0-9a-f]+(?=(-type|-why|-q|-e|-n)?\")|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
+    private static readonly Regex EachDrawingsOwn = new("(?<=\")(pop|help|own|folder|row|name|why|ask|field|login|seg|set|tick|flip|tabs)-[0-9a-f]+(?=(-[a-zA-Z0-9-]+)?( field-[0-9a-f]+-b)?\")|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
 
     private static readonly PlayMark InTheTop50 = new(PlayMarkKind.Top50, "6th", "In your PUMBILITY top 50");
 
@@ -48,6 +48,15 @@ public sealed class NextRowTests : ComponentTestBase
         [typeof(Field)] = [("Label", "Glow", "Discord"), ("Note", "Ties share a place.", null), ("Error", null, "Pick 50 or fewer."), ("Optional", true, false), ("Disabled", false, true)],
         [typeof(TextField)] = [("Label", "Match name", "Your note"), ("Value", "Semifinal, station 2", "Count eights."), ("MaxLength", 24, 500), ("Placeholder", null, "Final"), ("Error", "Give it a name.", null), ("InputType", TextType.Text, TextType.Url)],
         [typeof(LoginFields)] = [("Value", new PiuLogin("TWISTR", "", true), new PiuLogin("NARAE")), ("Error", null, "piugame.com said no."), ("CanRemember", true, false)],
+        [typeof(Segmented<string>)] = [("Label", "Period", "Charts"), ("Items", Answers("Daily", "Weekly", "Monthly"), Answers("Any", "Passed")), ("Value", "Weekly", "Any"), ("Block", true, false), ("Size", Size.Small, Size.Medium)],
+        [typeof(Tabs)] = [("Label", "Pages", "Parts"), ("Items", new TabItem[] { new("Rankings", "/a"), new("Members", "/b") { Count = 2 } }, new TabItem[] { new("Scores", "/c"), new("Stats", "/d"), new("History", "/e") }), ("Value", "/b", "/c")],
+        [typeof(ChoiceChips<string>)] = [("Label", "Song type", "Channels"), ("Items", Answers("Arcade", "Remix"), Answers("K-Pop", "Xross", "Original")), ("Values", new HashSet<string> { "Remix" }, new HashSet<string> { "K-Pop", "Original" }), ("AllAndNone", true, false), ("Note", null, "Draws from two."), ("OneStays", false, true)],
+        [typeof(ChoiceCards<string>)] = [("Label", "Glow", "Who can join"), ("Items", Answers("On", "Off"), Answers("Public", "Private", "Invite")), ("Value", "Off", "Invite"), ("PerLine", 2, 1)],
+        [typeof(Switch)] = [("Label", "My rivals", "Public profile"), ("Value", true, false), ("Busy", true, false), ("Error", null, "That didn’t save.")],
+        [typeof(SettingRow)] = [("Label", "Scores", "PUMBILITY"), ("Note", null, "What the chart is worth to you."), ("Saved", SaveState.Failed, SaveState.Saved), ("Child", false, true)],
+        [typeof(Select<string>)] = [("Label", "Board", "Reason"), ("Items", Answers("World", "Rivals"), Answers("Other", "Not relevant")), ("Value", "Rivals", "Gone since"), ("NoneWords", "Any", null)],
+        [typeof(RangeSlider)] = [("Label", "BPM", "Song length"), ("Min", 80d, 60d), ("Max", 260d, 380d), ("Step", 1d, 5d), ("Value", new NumberSpan(120, 180), new NumberSpan(60, 60)), ("NoneWords", "Any", null), ("Ticks", new double[] { 80, 260 }, null)],
+        [typeof(MixPicker)] = [("Label", "Mix", "Record to"), ("Mixes", Mixes.Primary, new[] { MixEnum.Phoenix, MixEnum.Phoenix2 }), ("Value", MixEnum.XX, MixEnum.Phoenix), ("NoneWords", "All mixes", null)],
         [typeof(Pager)] = [("Page", 2, 25), ("Count", 180, 1204), ("PageHref", (int page) => $"?page={page}", (int page) => $"?page={page}")],
         [typeof(NextStep)] = [("Reached", "LV.8", "LV.9"), ("Goal", "LV.9", null), ("Value", 17388.67, 20697.38), ("Low", 17100d, 20000d), ("High", 17400d, null), ("Gap", "11.33 to go", ""), ("Ways", new[] { First with { Value = "+4.9" } }, Array.Empty<ChartItem>())],
         [typeof(TitleLadder)] = [("Name", "BRACKET", "PRIME"), ("Mix", MixEnum.Phoenix2, MixEnum.Phoenix), ("Steps", SampleTitles.Steps("BRACKET", "1:earned|2:40|3"), SampleTitles.Bosses[2].Steps), ("Words", "1 of 3", "1 of 2")],
@@ -84,6 +93,8 @@ public sealed class NextRowTests : ComponentTestBase
     private static Dictionary<string, object> Settings(Type part, bool isNext) => Parts[part].ToDictionary(set => set.Setting, set => (isNext ? set.Next : set.One)!);
 
     private static string Drawn(IRenderedFragment place) => EachDrawingsOwn.Replace(place.Markup, "");
+
+    private static Choice<string>[] Answers(params string[] words) => words.Select((word, at) => new Choice<string>(word, word) { Count = at }).ToArray();
 
     private static Dictionary<PhoenixLetterGrade, int> Grades(params (PhoenixLetterGrade Grade, int Charts)[] counts) => counts.ToDictionary(count => count.Grade, count => count.Charts);
 }

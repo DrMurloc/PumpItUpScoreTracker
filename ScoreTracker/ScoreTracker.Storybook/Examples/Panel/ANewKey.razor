@@ -1,0 +1,32 @@
+<Panel Title="New API key" Note="For Set Planner">
+    <ChildContent>
+        <div class="piu-stack" data-gap="16">
+            <TextField Label="Key Name" Note="Just for you: “Production”, “my laptop”, “the test box”. Nobody else sees it." MaxLength="64" @bind-Value="_name" />
+            <Field Label="Expires"><Segmented Items="_lifetimes" @bind-Value="_days" /></Field>
+            @if (_days == null)
+            {
+                <Notice Tone="Tone.Caution">A key with no expiry stays valid until you revoke it by hand — including after a laptop is lost or a repo goes public. Pick a date unless you have a reason not to.</Notice>
+            }
+        </div>
+    </ChildContent>
+    <Foot><Button Kind="Kind.Primary" Busy="_makes" OnClick="CreateAsync">@(_isMade ? "Created" : "Create key")</Button></Foot>
+</Panel>
+
+@code {
+    private static readonly Choice<int?>[] _lifetimes = [new(30, "30 days"), new(90, "90 days"), new(182, "6 months"), new(365, "1 year"), new(null, "Never")];
+
+    private string _name = "my laptop";
+    private int? _days;
+    private bool _makes;
+    private bool _isMade;
+
+    private async Task CreateAsync()
+    {
+        _makes = true;
+        await Task.Delay(700);
+        (_makes, _isMade) = (false, true);
+        StateHasChanged();
+        await Task.Delay(1600);
+        _isMade = false;
+    }
+}
