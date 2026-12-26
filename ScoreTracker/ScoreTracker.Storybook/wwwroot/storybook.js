@@ -90,7 +90,7 @@
 
   PIU.arrives('[data-drawn] [popover]', box => {
     const by = $(`[popovertarget="${box.id}"]`); box.removeAttribute('popover'); box.dataset.inline = ''; if (box.closest('.ex-phone, [data-drawn=sheet]')) box.dataset.sheet = ''; if (!by) return; by.removeAttribute('popovertarget'); by.dataset.opened = '';
-    if (by.closest('.piu-chart, .piu-chartrow')) by.closest('.pg-scene, [data-drawn=sheet]').append(box);
+    if (by.closest('.piu-chart, .piu-chartrow')) by.closest('.pg-scene, [data-drawn=sheet]')?.append(box);
     const scene = by.closest('.pg-scene'); if (!scene) return;
     const hang = () => {
       box.style.left = box.style.top = '0'; const o = box.getBoundingClientRect(), at = PIU.spotOf(by), room = scene.getBoundingClientRect(), isPhone = scene.matches('.pg-phone'), k = isPhone ? room.width / scene.offsetWidth || 1 : 1;
@@ -104,7 +104,7 @@
     const box = Object.assign(document.createElement('div'), { id: d.id, className: d.className }); Object.assign(box.dataset, d.dataset, { inline: '' }, d.closest('.ex-phone') && { shape: 'sheet' });
     box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', d.getAttribute('aria-labelledby')); box.append(...d.childNodes); d.replaceWith(box);
   });
-  $$('.pg-corner').forEach(scene => new ResizeObserver(all => scene.style.setProperty('--pg-dock', `${all[0].target.offsetHeight + 12}px`)).observe($('.piu-dialog > .foot', scene)));
+  $$('.pg-corner').forEach(scene => new ResizeObserver(all => requestAnimationFrame(() => scene.style.setProperty('--pg-dock', `${all[0].target.offsetHeight + 12}px`))).observe($('.piu-dialog > .foot', scene)));
   const cable = { isCut: false, beat: 0 }, says = state => $('#components-reconnect-modal').dispatchEvent(new CustomEvent('components-reconnect-state-changed', { detail: { state } }));
   const tryIt = n => {
     clearTimeout(cable.beat); if (n > 12) { says('failed'); return; }
@@ -126,6 +126,7 @@
     new ResizeObserver(draw).observe(box); void document.fonts.ready.then(draw); new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-mix'] });
   };
   PIU.arrives('[data-names-parts]', nameParts);
+  const onNextFrame = does => new ResizeObserver(all => requestAnimationFrame(() => does(all)));
   const stageOf = part => { let box = part.parentElement; while (/^(contents|none)$/.test(getComputedStyle(box).display)) box = box.parentElement; return box; };
   const roomIn = box => { const { paddingLeft, paddingRight } = getComputedStyle(box); return box.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight); };
   const fit = part => { const width = +part.dataset.fits, room = roomIn(stageOf(part)); if (room <= 0) return; part.style.width = `${width}px`; part.style.zoom = Math.min(1, room / width); };
@@ -178,7 +179,7 @@
       const page = pages.find(each => !each.hidden), first = $('[data-first]', page), high = Math.round($('.piu-pagehead', page).getBoundingClientRect().height); if (!high) return;
       says.innerHTML = `<b>${high} px</b> of heading, and the first ${first.dataset.first} <b>${Math.round(first.getBoundingClientRect().top - phone.getBoundingClientRect().top + phone.scrollTop)} px</b> down`;
     };
-    const sizes = new ResizeObserver(tell); pages.forEach(page => sizes.observe(page)); pages.forEach(page => new MutationObserver(() => { phone.scrollTop = 0; }).observe(page, { attributes: true, attributeFilter: ['hidden'] }));
+    const sizes = onNextFrame(tell); pages.forEach(page => sizes.observe(page)); pages.forEach(page => new MutationObserver(() => { phone.scrollTop = 0; }).observe(page, { attributes: true, attributeFilter: ['hidden'] }));
   });
   const LONGEST_BACK = 400 * 864e5, LONGEST_AHEAD = 60 * 864e5, LEAST = 2e4;
   const farFrom = x => x ? Math.sign(x) * LEAST * ((x < 0 ? LONGEST_BACK : LONGEST_AHEAD) / LEAST) ** (Math.abs(x) / 100) : -LEAST;
@@ -255,7 +256,7 @@
     widths.forEach(r => r.addEventListener('change', () => { wide = PAGES[r.value]; scene.scrollTop = 0; fit(); find(); }));
     whole.forEach(b => b.addEventListener('click', () => { all = !all; fit(); const other = whole.find(o => o !== b); other.focus({ preventScroll: true }); if (!all) other.scrollIntoView({ block: 'nearest' }); }));
     $('.pg-kinds', ray).addEventListener('click', e => { const b = e.target.closest('[data-pg-kind]'); if (!b) return; only = only === b.dataset.pgKind ? '' : b.dataset.pgKind; $$('[data-pg-kind]', ray).forEach(x => x.setAttribute('aria-pressed', x.dataset.pgKind === only)); shows.checked = true; draw(); find(); });
-    new ResizeObserver(fit).observe(scene); new ResizeObserver(() => { if (Math.abs(sheet.offsetHeight * k - num(scene.firstElementChild.style.height)) > 1) fit(); }).observe(sheet);
+    onNextFrame(fit).observe(scene); onNextFrame(() => { if (Math.abs(sheet.offsetHeight * k - num(scene.firstElementChild.style.height)) > 1) fit(); }).observe(sheet);
   });
   const SAYS = {
     lines: b => { const c = linesOf([...b.children].map(e => { const r = e.getBoundingClientRect(); return { y: r.top, h: r.height }; })).length; return `${c} ${c === 1 ? 'line' : 'lines'}`; },
@@ -283,7 +284,7 @@
     edge.addEventListener('keydown', e => { const to = { ArrowLeft: w - 10, ArrowDown: w - 10, ArrowRight: w + 10, ArrowUp: w + 10, PageDown: w - 100, PageUp: w + 100, Home: MIN, End: space() }[e.key]; if (to === undefined) return; e.preventDefault(); w = e.key === 'End' ? to : Math.round(to / 10) * 10; full = w >= space(); show(); });
     picks.forEach(r => r.addEventListener('change', () => go(r.value === 'All' ? space() : Math.min(+r.value, space()), r.value === 'All')));
     $$('[data-shows-it] input', el).forEach((r, at) => r.addEventListener('change', () => { its.forEach((g, i) => { g.hidden = i !== at; }); show(); }));
-    new ResizeObserver(show).observe(el);
+    onNextFrame(show).observe(el);
   });
 
   const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
