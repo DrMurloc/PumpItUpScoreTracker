@@ -46,6 +46,21 @@ public sealed class SearchPickerTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "LIB-020")]
+    public async Task ThePageLooksForTheFirstHundredLettersAndTheAnswerIsToAllThatWasTyped()
+    {
+        var typed = string.Concat(Enumerable.Repeat("odin ", 30)).Trim();
+        var picker = DrawSlow();
+        var typing = TypeAsync(picker, typed);
+
+        var asked = Assert.Single(_asked.Keys);
+        _asked[asked].SetResult([Of(Charts[0])]);
+        await typing;
+
+        Assert.Equal((typed[..99], typed), (asked, FoundFor(picker)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "LIB-020")]
     public async Task AnAnswerToFewerLettersIsShownWhileTheNextOneIsOnItsWayUnlessItIsEmpty()
     {
         var picker = DrawSlow();

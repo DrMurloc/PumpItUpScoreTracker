@@ -95,6 +95,8 @@
 
     private string Words => _typed.Text.Trim();
 
+    private string LookedFor => _finder.Wanted?.Text ?? "";
+
     private int Pick => _picked == null ? 0 : _known.IndexOf(_picked) + 1;
 
     public override Task SetParametersAsync(ParameterView parameters)
@@ -176,10 +178,10 @@
         foreach (var found in _finder.Found ?? []) Meet(found);
         _isSlow = false;
         _nearest = null;
-        if (_finder.Found is { Count: 0 })
+        if (_finder is { Found.Count: 0, Wanted: { } wanted })
         {
-            var nearest = await NearestAsync(words);
-            if (_finder.For != words) return;
+            var nearest = await NearestAsync(wanted);
+            if (_finder.Wanted != wanted) return;
             _nearest = nearest;
         }
 
@@ -195,15 +197,15 @@
         StateHasChanged();
     }
 
-    private async Task<(string, int)?> NearestAsync(string words)
+    private async Task<(string, int)?> NearestAsync(Wanted wanted)
     {
         (string, int)? nearest = null;
         try
         {
-            for (var (shortest, longest) = (ShortestBeginning, words.Length - 1); shortest <= longest && _finder.For == words;)
+            for (var (shortest, longest) = (ShortestBeginning, wanted.Text.Length - 1); shortest <= longest && _finder.Wanted == wanted;)
             {
                 var length = (shortest + longest + 1) / 2;
-                var beginning = words[..length].Trim();
+                var beginning = wanted.Text[..length].Trim();
                 var found = await Search(beginning, CancellationToken.None);
                 foreach (var each in found) Meet(each);
                 if (found.Count > 0) (nearest, shortest) = ((beginning, found.Count), length + 1);
@@ -302,17 +304,17 @@
     private RenderFragment Left => @<p class="loose" id="@($"{_id}-l")" role="status">@if (_taken != null) {<span class="piu-hide">@_taken</span>} else {@_says}</p>;
 
     private string? Nothing => _finder.Problem != null ? L["The search didn’t answer"] : _finder.Found is not { Count: 0 } ? null
-        : Empty?.Replace("{0}", $"“{_finder.For}”") ?? (_kinds.Count == 1 ? _kinds.Single() : KindOfItself, _mix ?? Recent?.FirstOrDefault()?.Mix) switch
+        : Empty?.Replace("{0}", $"“{LookedFor}”") ?? (_kinds.Count == 1 ? _kinds.Single() : KindOfItself, _mix ?? Recent?.FirstOrDefault()?.Mix) switch
         {
-            (FoundKind.Chart, { } mix) => L["No chart called “{0}” in {1}", _finder.For!, mix.GetName()],
-            (FoundKind.Chart, _) => L["No chart called “{0}”", _finder.For!],
-            (FoundKind.Song, { } mix) => L["No song called “{0}” in {1}", _finder.For!, mix.GetName()],
-            (FoundKind.Song, _) => L["No song called “{0}”", _finder.For!],
-            (FoundKind.Title, { } mix) => L["No title called “{0}” in {1}", _finder.For!, mix.GetName()],
-            (FoundKind.Title, _) => L["No title called “{0}”", _finder.For!],
-            (FoundKind.Player, _) => L["No player called “{0}”", _finder.For!],
-            (_, { } mix) => L["Nothing called “{0}” in {1}", _finder.For!, mix.GetName()],
-            _ => L["Nothing called “{0}”", _finder.For!]
+            (FoundKind.Chart, { } mix) => L["No chart called “{0}” in {1}", LookedFor, mix.GetName()],
+            (FoundKind.Chart, _) => L["No chart called “{0}”", LookedFor],
+            (FoundKind.Song, { } mix) => L["No song called “{0}” in {1}", LookedFor, mix.GetName()],
+            (FoundKind.Song, _) => L["No song called “{0}”", LookedFor],
+            (FoundKind.Title, { } mix) => L["No title called “{0}” in {1}", LookedFor, mix.GetName()],
+            (FoundKind.Title, _) => L["No title called “{0}”", LookedFor],
+            (FoundKind.Player, _) => L["No player called “{0}”", LookedFor],
+            (_, { } mix) => L["Nothing called “{0}” in {1}", LookedFor, mix.GetName()],
+            _ => L["Nothing called “{0}”", LookedFor]
         };
 
     private static FoundKind? KindOfItself => typeof(T) == typeof(Chart) ? FoundKind.Chart : typeof(T) == typeof(Song) ? FoundKind.Song
@@ -373,7 +375,7 @@
     {
         var why = WhyNot(found);
         var end = why ?? found.End ?? (found.Mark == PlayerMark.You ? L["You"].Value : null);
-        var letters = _finder.For == null ? null : string.Join(' ', new Wanted(_finder.For).LettersIn(found.Name).Select(place => $"{place.From}-{place.To}"));
+        var letters = _finder.Wanted == null ? null : string.Join(' ', _finder.Wanted.LettersIn(found.Name).Select(place => $"{place.From}-{place.To}"));
         return @<div @key="found" class="hit" role="option" id="@($"{_id}-h-{at}")" aria-selected="false" aria-disabled="@(why == null ? null : "true")" data-name="@found.Name" data-letters="@letters" @onclick="() => why == null ? TakeAsync(found) : Task.CompletedTask">@Look(found)@if (end != null) {<span class="end">@end</span>}</div>;
     }
 

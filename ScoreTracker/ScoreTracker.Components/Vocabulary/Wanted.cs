@@ -5,19 +5,23 @@ namespace ScoreTracker.Components;
 
 internal sealed class Wanted
 {
+    private const int MostLetters = 100;
+
     private readonly string[] _words;
     private readonly string _whole;
     private readonly (Wanted Name, string Level)[] _endingInALevel;
 
-    public Wanted(string typed) : this(typed.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(word => Letterwise.Of(word).Letters).Where(letters => letters.Length > 0).ToArray(), true)
+    public Wanted(string typed)
     {
+        Text = string.Concat(typed.Trim().EnumerateRunes().Take(MostLetters)).TrimEnd();
+        _words = Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(word => Letterwise.Of(word).Letters).Where(letters => letters.Length > 0).ToArray();
+        _whole = string.Concat(_words);
+        _endingInALevel = _words.Select((_, at) => (new Wanted(_words[..at]), string.Concat(_words[at..]))).ToArray();
     }
 
-    private Wanted(string[] words, bool canEndInALevel)
-    {
-        (_words, _whole) = (words, string.Concat(words));
-        _endingInALevel = canEndInALevel ? words.Select((_, at) => (new Wanted(words[..at], false), string.Concat(words[at..]))).ToArray() : [];
-    }
+    private Wanted(string[] words) => (Text, _words, _whole, _endingInALevel) = ("", words, string.Concat(words), []);
+
+    public string Text { get; }
 
     public Closeness In<T>(Found<T> found)
     {

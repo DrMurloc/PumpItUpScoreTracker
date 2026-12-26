@@ -8,6 +8,8 @@ internal sealed class Finder<T> : IDisposable
 
     public string? For { get; private set; }
 
+    public Wanted? Wanted { get; private set; }
+
     public IReadOnlyList<Found<T>>? Found { get; private set; }
 
     public Exception? Problem { get; private set; }
@@ -16,13 +18,13 @@ internal sealed class Finder<T> : IDisposable
 
     public async Task<bool> AskAsync(string words, Func<string, CancellationToken, Task<IReadOnlyList<Found<T>>>> find)
     {
-        var (turn, stop) = (++_asked, new CancellationTokenSource());
+        var (turn, stop, wanted) = (++_asked, new CancellationTokenSource(), new Wanted(words));
         _running.Add((turn, stop));
         IReadOnlyList<Found<T>>? found = null;
         Exception? problem = null;
         try
         {
-            found = Closest.First(await find(words, stop.Token), words);
+            found = Closest.First(await find(wanted.Text, stop.Token), wanted);
         }
         catch (Exception each)
         {
@@ -32,14 +34,14 @@ internal sealed class Finder<T> : IDisposable
         var hasNothingToShow = turn < _asked && found is not { Count: > 0 };
         if (turn <= _shown || hasNothingToShow) return false;
         End(turn);
-        (For, Found, Problem) = (words, found, problem);
+        (For, Wanted, Found, Problem) = (words, wanted, found, problem);
         return true;
     }
 
     public void Stop()
     {
         End(++_asked);
-        (For, Found, Problem) = (null, null, null);
+        (For, Wanted, Found, Problem) = (null, null, null, null);
     }
 
     public void Dispose() => Stop();

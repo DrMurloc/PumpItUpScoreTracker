@@ -266,7 +266,8 @@ decimals.
 
 ### Requirement: LIB-020 A search lists the closest first, and never jumps back
 A search MUST list names that start with what was typed first, then names with a word that starts with it, then names
-that hold it anywhere. An answer to earlier letters MUST NOT replace one to later letters.
+that hold it anywhere. Of a longer text it looks for the first 100 letters. An answer to earlier letters MUST NOT replace
+one to later letters.
 
 #### Scenario: answers out of order
 - **GIVEN** someone typed "od" and then "odi"
