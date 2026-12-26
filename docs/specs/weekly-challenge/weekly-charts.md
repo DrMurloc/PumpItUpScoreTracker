@@ -14,7 +14,7 @@ Phoenix, Phoenix 2, Rise and Rise Arcade each run a weekly board of their own: a
 from each difficulty bucket, a leaderboard on every chart, and a monthly leaderboard built from each player's best
 entries of the month. Players find it on `/WeeklyCharts` and record scores there, and their scores also enter on their
 own: from an official import on Phoenix and Phoenix 2, and on Rise and Rise Arcade, which have no official site, from
-the plays a tool posts as they are played. The home dashboard's Weekly Charts widget shows it too (see COMPWID-004).
+the plays a tool posts. The home dashboard's Weekly Charts widget shows it too (see COMPWID-004).
 Anyone can read the boards without signing in, and partner tools read them through the API. The Daily Step shares the
 page and has its own spec (see DAILY-009), as do the official import (see IMPMAP-013), the plays a tool posts (see
 PLAYAPI-001), the API's keys and limits (see APIAUTH-001, APIAUTH-008), and the Discord posts (see FEEDS-011, CARD-007)
@@ -516,11 +516,11 @@ page; while the mix in view runs a Daily Step board the bar MUST also show its "
 - **THEN** no bar with "Daily", "Weekly" and "Monthly" shows at the foot of the screen
 
 ### Requirement: WEEKLY-025 On Rise and Rise Arcade, the plays a tool posts enter the board
-On Rise and Rise Arcade, which have no official site to import from, each judged play - one posted with its judgments
-(see PLAYAPI-005) - that `POST api/v2/players/me/plays` records on a chart of that mix's current board, played in the
-board's week (the seven days before its charts expire), MUST be entered for the player as a submission (see
-WEEKLY-008) as the table says, whatever `recordBrokenAsBest` says, and the entry MUST show on the board within a minute
-of the endpoint answering, its sitting open or not (see PLAYAPI-017). A play without judgments, a walk-off (see
+On Rise and Rise Arcade, which have no official site to import from, each play that `POST api/v2/players/me/plays`
+records on a chart of that mix's current board, with its `playedAt` in the board's week (the seven days before its
+charts expire), MUST be entered for the player as a submission (see WEEKLY-008) as the table says, whatever its
+`source` and `recordBrokenAsBest` say and whether or not it carries judgments (see PLAYAPI-005), and the entry MUST
+show on the board within a minute of the endpoint answering, its sitting open or not (see PLAYAPI-017). A walk-off (see
 BEST-006), a play on any other chart and a play from outside the board's week MUST NOT be entered, and a play posted
 on Phoenix or Phoenix 2 MUST NOT enter that mix's board.
 
@@ -531,7 +531,7 @@ on Phoenix or Phoenix 2 MUST NOT enter that mix's board.
 | `playedAt` | in the board's week, or nothing is entered |
 | `score` | the submission's score |
 | `isBroken` | whether the submission is broken |
-| the award it is recorded with (see PLAYAPI-008) | the submission's plate; a broken play carries none (see PLAYAPI-010) |
+| the award it is recorded with (see PLAYAPI-008, PLAYAPI-009) | the submission's plate; a broken play carries none (see PLAYAPI-010) |
 | (none) | the submission is posted by a tool: not marked as imported, and with no photo |
 
 #### Scenario: a Sunday-night sitting still open at the rotation
@@ -540,9 +540,9 @@ on Phoenix or Phoenix 2 MUST NOT enter that mix's board.
 - **THEN** the finished week keeps PlayerFive's 951,000 on that S20
 
 #### Scenario: a best read off the song list
-- **GIVEN** this week's Rise board holds an HD21
-- **WHEN** a tool posts PlayerSix's play on that HD21 with `score` 978,000 and no judgments
-- **THEN** nothing is entered on the board for PlayerSix
+- **GIVEN** this week's Rise board holds an HD21, and PlayerSix has no entry on it
+- **WHEN** a tool posts PlayerSix's pass on that HD21 with `score` 978,000, no judgments, no `award` and a `playedAt` in the board's week
+- **THEN** PlayerSix's HD21 entry is 978,000, a pass with no plate
 
 #### Scenario: a play from before the week
 - **GIVEN** this week's Rise Arcade board holds a D22, its charts expiring at 05:00 UTC on Monday 2026-12-21

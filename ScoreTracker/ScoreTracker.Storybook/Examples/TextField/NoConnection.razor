@@ -1,0 +1,12 @@
+<div data-offline>
+    <Panel Title="Odin D23">
+        <div class="piu-stack" data-gap="16">
+            <TextField Label="Your note" Lines="6" MaxLength="500" @bind-Value="_note" />
+            <Actions><Button Kind="Kind.Primary">Save</Button></Actions>
+        </div>
+    </Panel>
+</div>
+
+@code {
+    private string _note = "Breathe at the break, not before it. Count eights in the second drill.";
+}

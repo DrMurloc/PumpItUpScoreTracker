@@ -97,10 +97,10 @@ public sealed class ChallengeEntriesChangedTests
         return new WeeklyTournamentEntry(PlayerOne, chart.Id, score, PhoenixPlate.FairGame, false, null, 20);
     }
 
-    private static JudgedPlaysRecordedEvent Posted(MixEnum mix, params Chart[] charts)
+    private static PostedPlaysRecordedEvent Posted(MixEnum mix, params Chart[] charts)
     {
-        return new JudgedPlaysRecordedEvent(PlayerOne, mix, charts.Select(c =>
-            new JudgedPlaysRecordedEvent.JudgedPlay(c.Id, 950_000, PhoenixPlate.FairGame, false, Now.AddHours(-1))).ToArray());
+        return new PostedPlaysRecordedEvent(PlayerOne, mix, charts.Select(c =>
+            new PostedPlaysRecordedEvent.PostedPlay(c.Id, 950_000, PhoenixPlate.FairGame, false, Now.AddHours(-1))).ToArray());
     }
 
     [Fact]

@@ -1,4 +1,6 @@
 <style>
+.pg-field{display:flex;gap:.5rem;align-items:center}
+.pg-field>:first-child{flex:1 1 auto;min-width:0}
 .pg-place{width:100%;max-width:22rem}
 .pg-drawn{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem;width:100%;max-width:19rem}
 .pg-drawn>:first-child{flex:1 1 auto}
@@ -18,6 +20,10 @@ table.pg-sizes.map td{vertical-align:middle}
 <Section Title="What stands alone">
     <p class="rule">A phone can’t show an icon’s name, so it stands alone only when everyone knows it.</p>
     <Example Of="typeof(Examples.IconButton.Known)" Title="These twenty do. Under a mouse or the keyboard, each one says its name." />
+</Section>
+
+<Section Title="Two kinds">
+    <Example Of="typeof(Examples.IconButton.BesideASearch)" Title="Secondary has a line around it, to be as high as a field. A number sits on its corner." Narrow="true" Live="true" />
 </Section>
 
 <Section Title="On and off">

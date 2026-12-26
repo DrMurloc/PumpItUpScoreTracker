@@ -4,13 +4,13 @@ using ScoreTracker.SharedKernel.ValueTypes;
 namespace ScoreTracker.Domain.Events;
 
 [ExcludeFromCodeCoverage]
-public sealed record JudgedPlaysRecordedEvent(
+public sealed record PostedPlaysRecordedEvent(
     Guid UserId,
     MixEnum Mix,
-    IReadOnlyList<JudgedPlaysRecordedEvent.JudgedPlay> Plays)
+    IReadOnlyList<PostedPlaysRecordedEvent.PostedPlay> Plays)
 {
     [ExcludeFromCodeCoverage]
-    public sealed record JudgedPlay(
+    public sealed record PostedPlay(
         Guid ChartId,
         PhoenixScore Score,
         PhoenixPlate? Plate,

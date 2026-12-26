@@ -1,0 +1,62 @@
+@namespace ScoreTracker.Components
+@attribute [Says("The piugame.com name and password. Both boxes tell password managers what they are. There is no form tag around them, so Enter can’t leave the page.")]
+@attribute [AnswersKey("Enter", "In the name: on to the password. In the password: `OnEnter`.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-login piu-stack" role="group" aria-label="@L["Your piugame.com account"]" @ontickasked="asked => TellAsync(asked.On)">
+    @if (Error != null)
+    {
+        <p class="error" id="@_id" role="alert">@IconArt.Draw(IconName.Wrong)<span>@Error</span></p>
+    }
+    <TextField @ref="_name" Label="@L["PIUGame.com Username"]" Value="@Value.Username" ValueChanged="_ => TellAsync(Value.Remember)" data-width="half"
+               name="username" autocomplete="username" autocapitalize="none" spellcheck="false" @attributes="Refused" />
+    <TextField @ref="_password" Label="@L["PIUGame.com Password"]" InputType="TextType.Secret" Value="@PasswordInItsBox" ValueChanged="_ => TellAsync(Value.Remember)" OnEnter="OnEnter" data-width="half"
+               name="password" autocomplete="current-password" @attributes="Refused" />
+    <div class="keep">
+        @if (CanRemember)
+        {
+            <Checkbox Label="@L["Remember my password on this device"]" Value="Value.Remember" ValueChanged="TellAsync" />
+        }
+        <p class="help" data-said="once">@(CanRemember ? L["Used to sign in, never stored — unless you turn on Remember."] : L["Used to sign in, never stored."])</p>
+        @if (CanRemember)
+        {
+            <p class="help" data-said="kept">@L["A sealed copy stays on this device, and only an import opens it. Use a password you have nowhere else."]</p>
+        }
+    </div>
+</div>
+
+@code {
+    private readonly string _id = $"login-{Guid.NewGuid():N}"[..14];
+    private TextField? _name;
+    private TextField? _password;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The name, the password, and whether to remember them.")]
+    public PiuLogin Value { get; set; } = new();
+
+    [Parameter]
+    [Says("What piugame.com answered, over both boxes. It doesn’t say which one is wrong, so neither does this.")]
+    public string? Error { get; set; }
+
+    [Parameter]
+    [Says("Shows “Remember my password on this device”, with what that means under it. An account’s first tick opens the site’s explanation, and the box stays empty until it says yes.")]
+    public bool CanRemember { get; set; } = true;
+
+    [Parameter]
+    [Says("As for TextField, and at once for the tick.")]
+    public EventCallback<PiuLogin> ValueChanged { get; set; }
+
+    [Parameter]
+    [Says("Enter, in the password.")]
+    public EventCallback OnEnter { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string PasswordInItsBox => Value.Password.Length == 0 ? "" : _password?.Text ?? "";
+
+    private Dictionary<string, object>? Refused => Error == null ? null : new Dictionary<string, object> { ["aria-invalid"] = "true", ["aria-describedby"] = _id };
+
+    private Task TellAsync(bool remember) => ValueChanged.InvokeAsync(new PiuLogin(_name!.Text, _password!.Text, remember));
+}
