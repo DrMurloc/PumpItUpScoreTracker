@@ -25,7 +25,7 @@ public sealed class StorybookTests(StorybookFixture storybook) : IClassFixture<S
     public async Task ALiveExampleAnswersOnceTheConnectionIsUp()
     {
         var page = await storybook.OpenAsync("/Components/Icon");
-        var favorite = page.Locator(".live:not([aria-busy])").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Favorite" });
+        var favorite = page.Locator(".live:not([aria-busy])").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Favorite", Exact = true });
 
         await favorite.ClickAsync();
 
