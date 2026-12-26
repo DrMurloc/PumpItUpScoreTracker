@@ -25,7 +25,7 @@ namespace ScoreTracker.WeeklyChallenge.Application
         IDateTimeOffsetAccessor dateTime, IRandomNumberGenerator random, IMemoryCache cache) :
         IConsumer<RotateWeeklyChartsCommand>,
         IConsumer<ScoreImportCompletedEvent>,
-        IConsumer<JudgedPlaysRecordedEvent>,
+        IConsumer<PostedPlaysRecordedEvent>,
         IRequestHandler<RegisterWeeklyChartScoreCommand>,
         IRequestHandler<GetWeeklyChartsQuery, IEnumerable<WeeklyTournamentChart>>,
         IRequestHandler<GetWeeklyChartEntriesQuery, IEnumerable<WeeklyTournamentEntry>>,
@@ -421,7 +421,7 @@ namespace ScoreTracker.WeeklyChallenge.Application
                     context.CancellationToken);
         }
 
-        public async Task Consume(ConsumeContext<JudgedPlaysRecordedEvent> context)
+        public async Task Consume(ConsumeContext<PostedPlaysRecordedEvent> context)
         {
             var mix = context.Message.Mix;
             if (mix.HasOfficialSite()) return;
