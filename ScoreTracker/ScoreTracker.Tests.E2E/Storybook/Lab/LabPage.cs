@@ -49,7 +49,7 @@ public sealed class LabPage : ComponentBase
             "LiveChoices" => Draw.Live<Choices>(),
             _ => Draw.Part<Rows>()
         }));
-        builder.AddContent(2, What.EndsWith(nameof(Answers), StringComparison.Ordinal) ? Draw.Part<ReconnectCard>() : Draw.Html("""<div id="components-reconnect-modal"></div>"""));
+        builder.AddContent(2, What is "Answers" or "LiveAnswers" or "LiveChoices" ? Draw.Part<ReconnectCard>() : Draw.Html("""<div id="components-reconnect-modal"></div>"""));
         builder.AddMarkupContent(3, $"""{string.Concat(LibraryFiles.Scripts.Select(file => $"<script src=\"{LibraryFiles.Folder}{file}\"></script>"))}{LikeTheSite}""");
     }
 }

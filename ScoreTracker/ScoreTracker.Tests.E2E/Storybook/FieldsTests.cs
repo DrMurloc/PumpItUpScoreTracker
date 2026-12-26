@@ -58,7 +58,7 @@ public sealed class FieldsTests(StorybookFixture storybook) : IClassFixture<Stor
     {
         var page = await storybook.OpenAsync("/Components/Field", engine: engine);
         var form = page.Locator($"{Up} [data-form]");
-        var (name, link, save) = (form.GetByLabel("Name"), form.GetByLabel("Tool’s URL"), form.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Save" }));
+        var (name, link, save) = (form.GetByLabel("Name", new LocatorGetByLabelOptions { Exact = true }), form.GetByLabel("Tool’s URL"), form.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Save" }));
 
         await save.ClickAsync();
         await Expect(name).ToBeFocusedAsync();

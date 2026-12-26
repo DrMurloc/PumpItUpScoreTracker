@@ -60,7 +60,7 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         Line.LetGo();
         await ExpectShownAsync(id, back);
 
-        if (id is "refused" or "broken" or "shut") await Expect(Box(id).Locator(".error")).ToHaveTextAsync(Choices.Failed);
+        if (id is "refused" or "broken" or "shut") await Expect(Box(id).GetByRole(AriaRole.Alert)).ToHaveTextAsync(Choices.Failed);
         Assert.Equal([back], await FramesAsync(id));
     }
 
@@ -178,7 +178,7 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         foreach (var (key, tab) in new[] { ("ArrowLeft", "Stats"), ("ArrowRight", "Scores"), ("End", "Stats"), ("Home", "Scores"), ("ArrowRight", "Comments") })
         {
             await Page.Keyboard.PressAsync(key);
-            await ExpectFocusAsync(tab);
+            await Expect(Box("tab").GetByRole(AriaRole.Tab, new LocatorGetByRoleOptions { Name = tab })).ToBeFocusedAsync();
             await ExpectShownAsync("tab", tab);
         }
 
@@ -207,7 +207,7 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         await Box(id).GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Try again" }).ClickAsync();
         await ExpectShownAsync(id, shows);
         await Expect(says).ToHaveTextAsync("Saved");
-        await Expect(says).ToHaveCSSAsync("opacity", "0");
+        await Expect(Box(id).Locator(".said")).ToBeHiddenAsync();
         await ExpectShownAsync(id, shows);
         await Expect(Box(id).GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
     }
@@ -259,9 +259,9 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         var track = (await Box("span").Locator(".track").BoundingBoxAsync())!;
         var was = await Page.EvaluateAsync<double>("scrollY");
 
-        await PullDownFromAsync(track.Y + track.Height / 2, -200);
+        await PullDownFromAsync(track.Y + track.Height / 2, 200);
 
-        Assert.True(await Page.EvaluateAsync<double>("scrollY") > was + 60, "the page didn't scroll");
+        Assert.True(await Page.EvaluateAsync<double>("scrollY") < was - 60, "the page didn't scroll");
         await ExpectShownAsync("span", "20 to 60");
         await Expect(Box("span-holds")).ToHaveTextAsync("20 to 60");
     }

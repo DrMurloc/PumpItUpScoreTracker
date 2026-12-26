@@ -114,7 +114,7 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
         var page = await storybook.OpenAsync("/Components/CodeBlock", engine: engine);
         await Expect(page.Locator(".live[aria-busy]")).ToHaveCountAsync(0);
         var secrets = page.Locator("#examples .piu-code:has([aria-expanded])");
-        await Expect(secrets).ToHaveCountAsync(5);
+        await Expect(secrets).ToHaveCountAsync(6);
         await page.Clock.InstallAsync();
         await page.Clock.PauseAtAsync(DateTime.UtcNow.AddHours(1));
 
@@ -162,7 +162,7 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
     public async Task ADialogWithAKeyIsLeftOnlyOnceTheKeyIsSaved(Engine engine)
     {
         var page = await storybook.OpenAsync("/Components/Dialog", engine: engine);
-        await Expect(page.Locator(".live:not([aria-busy]) > dialog")).ToHaveCountAsync(1);
+        await Expect(page.Locator(".live:not([aria-busy]) > #key")).ToHaveCountAsync(1);
         var dialog = page.Locator("#key:modal");
         await page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "a new API key" }).ClickAsync();
         await Expect(dialog).ToHaveCountAsync(1);
@@ -247,8 +247,9 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
     public async Task GreyShapesHoldTheirRoomFromTheStartAndShowAfterHalfASecond(Engine engine)
     {
         var page = await storybook.OpenAsync("/Components/Loading", engine: engine);
+        await page.Locator(".live:not([aria-busy]) .piu-seg > label:has-text('12 s') >> visible=true").ClickAsync();
 
-        var seen = await page.Locator(".shapes").First.EvaluateAsync<string[]>("""
+        var seen = await page.Locator(".live .shapes >> visible=true").EvaluateAsync<string[]>("""
             shapes => {
               shapes.style.animation = 'none';
               shapes.getBoundingClientRect();

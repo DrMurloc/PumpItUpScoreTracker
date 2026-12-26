@@ -150,7 +150,7 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
         await pages.LookAtAsync(new Opening("Button", 1280, Engine.Chrome), _ => Task.CompletedTask);
 
         var wrong = await pages.LookAtAsync(new Opening("Panel", 1280, Engine.Chrome),
-            page => page.EvaluateAsync("document.querySelectorAll('.piu-btn').forEach(button => button.addEventListener('focus', () => button.blur()))"));
+            page => page.EvaluateAsync("document.addEventListener('focusin', e => { if (e.target.matches('.piu-btn')) e.target.blur(); })"));
 
         Assert.StartsWith("the Tab key goes past it: <button type=\"button\" class=\"piu-btn\"", Assert.Single(wrong));
     }
