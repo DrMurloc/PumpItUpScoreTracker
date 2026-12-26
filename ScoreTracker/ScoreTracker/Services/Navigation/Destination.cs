@@ -50,6 +50,8 @@ public sealed record Destination(
 
     public bool VisitorsOnly { get; init; }
 
+    public bool SignedInOnly { get; init; }
+
     public bool NeedsRecap { get; init; }
 
     public FeatureToggle? Toggle { get; init; }

@@ -31,7 +31,7 @@ public sealed class ImportScoresConfigPanelTests : ComponentTestBase
 {
     private readonly Mock<ISnackbar> _snackbar = new();
     private readonly Mock<IImportCredentialClientStore> _clientStore = new();
-    private readonly Mock<ILogger<ImportScoresConfigPanel>> _log = new();
+    private readonly Mock<ILogger<ScoreImport>> _log = new();
 
     public ImportScoresConfigPanelTests()
     {
@@ -47,6 +47,7 @@ public sealed class ImportScoresConfigPanelTests : ComponentTestBase
         Services.AddSingleton(_clientStore.Object);
         Services.AddSingleton<IUiNotificationHub>(new UiNotificationHub());
         Services.AddScoped<BrokenScorePreference>();
+        Services.AddTransient<ScoreImport>();
         Services.AddSingleton(_snackbar.Object);
         Services.AddSingleton(_log.Object);
     }

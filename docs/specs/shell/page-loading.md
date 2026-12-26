@@ -10,12 +10,12 @@ claims:
 Every page drawn under the app bar - every page except the Welcome page (`/Welcome`, also at `/Login`), a recap (see
 DECK-016), `/Privacy`, the error page and the storybook (see NAV-001) - arrives in two steps. The first response is
 real HTML: the app bar with its panel and menus, the bottom nav, and, on a handful of pages, the page's whole content.
-A live connection to the server then opens, and brings to life what needs it: the buttons inside the pages that run on
-it. This spec says what works before that connection is up and while it is down, what the reconnect card says, what an
-address no page answers gets back, and what a player sees when the server fails. It also covers the assets and headers
-every response carries. The theme a page wears (see THEME-002), its head (see SEO-001), the search itself (see
-SEARCH-015) and what the menu holds (see NAV-023) have specs of their own. Two outside services are loaded on every
-page under the app bar, Google Fonts and Microsoft Clarity; their behavior is not described here.
+A live connection to the server then opens, and brings to life what needs it: the menu's import and the buttons inside
+the pages that run on it. This spec says what works before that connection is up and while it is down, what the
+reconnect card says, what an address no page answers gets back, and what a player sees when the server fails. It also
+covers the assets and headers every response carries. The theme a page wears (see THEME-002), its head (see SEO-001),
+the search itself (see SEARCH-015) and what the menu holds (see NAV-023) have specs of their own. Two outside services
+are loaded on every page under the app bar, Google Fonts and Microsoft Clarity; their behavior is not described here.
 
 ## Requirements
 
@@ -62,8 +62,8 @@ page under the app bar MUST open a live connection, the pages in the table inclu
 ### Requirement: PAGE-003 Scrolling, links, the menu and the search work without the live connection
 Before a page's live connection is up, and while it is down, scrolling, every link, the bottom nav, the panel with its
 menu and its search, and the mix pill's and the avatar's menus (see NAV-025) MUST work, on every screen; the search's
-players alone need the server to be in reach (see SEARCH-022). The buttons inside a page that runs on the connection
-MUST work only while it is up.
+players alone need the server to be in reach (see SEARCH-022). The menu's import (see MENUIMP-013) and the buttons
+inside a page that runs on the connection MUST work only while it is up.
 
 #### Scenario: following a menu link during an outage
 - **GIVEN** PlayerOne's live connection on `/TierLists` has dropped
@@ -96,7 +96,8 @@ once, then one every three seconds; when all twelve fail, the card MUST offer to
 ### Requirement: PAGE-006 The reconnect card says what still works and what to press
 While a page's live connection is in trouble, a card MUST show in the corner under the app bar, leaving the page
 uncovered and undimmed, and MUST read as the table says for the connection's state; the card MUST be hidden while the
-connection is up.
+connection is up. While the menu's panel is open the card MUST stand at the bottom right, and an open sheet MUST cover
+it (see NAV-026, NAV-029).
 
 | The live connection | Title | Second line | Button |
 |---|---|---|---|

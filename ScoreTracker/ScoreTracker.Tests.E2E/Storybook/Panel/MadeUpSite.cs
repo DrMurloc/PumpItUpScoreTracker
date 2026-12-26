@@ -9,17 +9,24 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Communities.Contracts.Queries;
+using ScoreTracker.Domain.Events;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Identity.Contracts;
+using ScoreTracker.Identity.Contracts.Commands;
+using ScoreTracker.OfficialMirror.Contracts;
+using ScoreTracker.OfficialMirror.Contracts.Commands;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.E2E.Storybook.Search;
 using ScoreTracker.Web;
 using ScoreTracker.Web.Services;
+using ScoreTracker.Web.Services.Contracts;
 using ScoreTracker.Web.Services.Navigation;
 using ScoreTracker.Web.Services.Search;
+using ScoreTracker.Web.Services.UiNotifications;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Panel;
 
@@ -29,6 +36,10 @@ public static class MadeUpSite
 {
     public static ConcurrentQueue<EndedSearch> EndedSearches { get; } = new();
 
+    public static UiNotificationHub Hub { get; } = new();
+
+    public static ConcurrentQueue<string> Logins { get; } = new();
+
     public static IServiceCollection AddMadeUpSite(this IServiceCollection services)
     {
         return services.AddHttpContextAccessor().AddMemoryCache()
@@ -37,14 +48,19 @@ public static class MadeUpSite
             .AddSingleton<IFeatureToggleReader, EverythingIsOn>()
             .AddSingleton<IStringLocalizer<App>>(new StringLocalizer<App>(new ResourceManagerStringLocalizerFactory(
                 Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance)))
-            .AddScoped<FeatureGate>().AddScoped<SearchFiles>().AddScoped<PanelModelFactory>();
+            .AddScoped<FeatureGate>().AddScoped<SearchFiles>().AddScoped<PanelModelFactory>()
+            .AddSingleton<IUiNotificationHub>(Hub).AddScoped<IUiSettingsAccessor, SettingsOfPlayerOne>()
+            .AddScoped<IImportCredentialClientStore, ImportCredentialClientStore>().AddScoped<BrokenScorePreference>().AddTransient<ScoreImport>();
     }
 
     public static void UseTheLanguageAskedFor(this WebApplication app)
     {
         app.Use((http, next) =>
         {
-            if (http.Request.Query["language"] is [{ } language]) CultureInfo.CurrentUICulture = CultureInfo.CurrentCulture = new CultureInfo(language);
+            var isTheConnection = http.Request.Path.StartsWithSegments("/_blazor");
+            var language = isTheConnection ? http.Request.Cookies["language"] : (string?)http.Request.Query["language"];
+            if (http.Request.Query.ContainsKey("connects")) http.Response.Cookies.Append("language", language ?? "en-US");
+            if (language != null) CultureInfo.CurrentUICulture = CultureInfo.CurrentCulture = new CultureInfo(language);
             return next(http);
         });
     }
@@ -76,12 +92,54 @@ public static class MadeUpSite
         }
     }
 
+    public static Task ReportAsync(string status, int scores = 0)
+    {
+        var saved = Enumerable.Range(0, scores).Select(_ => new RecordedPhoenixScore(Guid.NewGuid(), 987_000, PhoenixPlate.SuperbGame, false, DateTimeOffset.UnixEpoch));
+        return Hub.PublishAsync(UiTopics.User(WhoeverIsAsked.PlayerOne.Id), new ImportStatusUpdatedEvent(WhoeverIsAsked.PlayerOne.Id, status, saved.ToArray(), MixEnum.Phoenix2));
+    }
+
+    public static Task ReportAFailureAsync(string error)
+    {
+        return Hub.PublishAsync(UiTopics.User(WhoeverIsAsked.PlayerOne.Id), new ImportStatusErrorEvent(WhoeverIsAsked.PlayerOne.Id, error, MixEnum.Phoenix2));
+    }
+
+    private sealed class SettingsOfPlayerOne : IUiSettingsAccessor
+    {
+        private readonly Dictionary<string, string> _settings = new() { ["GameTag"] = "PLAYERONE" };
+
+        public Task<string?> GetSetting(string key, CancellationToken cancellationToken = default, Guid? userId = null)
+        {
+            return Task.FromResult(_settings.GetValueOrDefault(key));
+        }
+
+        public Task<MixEnum> GetSelectedMix(CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(MixEnum.Phoenix2);
+        }
+
+        public Task SetSelectedMix(MixEnum mix, CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException();
+        }
+
+        public Task SetSetting(string key, string value, CancellationToken cancellationToken = default)
+        {
+            _settings[key] = value;
+            return Task.CompletedTask;
+        }
+
+        public Task ClearSetting(string key, CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException();
+        }
+    }
+
     private sealed class WhoeverIsAsked(IHttpContextAccessor http) : ICurrentUserAccessor
     {
-        private static readonly User PlayerOne = Player("11111111-1111-1111-1111-111111111111", "PlayerOne");
+        public static readonly User PlayerOne = Player("11111111-1111-1111-1111-111111111111", "PlayerOne");
         private static readonly User PlayerSix = Player("66666666-6666-6666-6666-666666666666", "PlayerSix");
 
-        private string Asked => $"{http.HttpContext!.Request.QueryString}{http.HttpContext.Request.Headers.Referer}";
+        private string Asked => http.HttpContext is { Request: var request } ? $"{request.QueryString}{request.Headers.Referer}" : string.Empty;
 
         public bool IsLoggedIn => !Asked.Contains("visitor");
 
@@ -125,6 +183,9 @@ public static class MadeUpSite
                     Community("United States of America", 700)
                 },
                 GetPlayerStatsQuery stats => new PlayerStatsRecord(stats.UserId, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 22.2, 22.8),
+                StartOfficialImportCommand { Source: StoredCredentialSource { Ciphertext: var end } } => EndingIn(end),
+                StartOfficialImportCommand { Source: TypedCredentialSource typed } => EndingIn(typed.Username.Reveal(), typed.Password.Reveal()),
+                StoreImportCredentialCommand => new StoredImportCredential(Guid.NewGuid(), nameof(ImportStartOutcome.CoolingDown)),
                 _ => throw new NotSupportedException($"Nobody made up an answer to {request.GetType().Name}.")
             };
             return Task.FromResult((TResponse)answer);
@@ -132,7 +193,7 @@ public static class MadeUpSite
 
         public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest
         {
-            throw new NotSupportedException();
+            return request is ForgetAllImportCredentialsCommand ? Task.CompletedTask : throw new NotSupportedException();
         }
 
         public Task<object?> Send(object request, CancellationToken cancellationToken = default)
@@ -159,6 +220,12 @@ public static class MadeUpSite
             where TNotification : INotification
         {
             throw new NotSupportedException();
+        }
+
+        private static ImportStartResult EndingIn(string outcome, string? password = null)
+        {
+            if (password != null) Logins.Enqueue($"{outcome} {password}");
+            return new ImportStartResult(Enum.Parse<ImportStartOutcome>(outcome), TimeSpan.FromMinutes(4));
         }
 
         private static CommunityOverviewRecord Community(string name, int members)

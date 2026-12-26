@@ -1,3 +1,5 @@
+using ScoreTracker.SharedKernel.Enums;
+
 namespace ScoreTracker.Web.Services.UiNotifications;
 
 public interface IUiNotificationHub
@@ -8,6 +10,8 @@ public interface IUiNotificationHub
 }
 
 public sealed record ImportCredentialChanged(Guid UserId);
+
+public sealed record ImportStarted(Guid UserId, MixEnum Mix);
 
 public static class UiTopics
 {
