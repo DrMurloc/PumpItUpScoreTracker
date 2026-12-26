@@ -3,7 +3,6 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-[Collection("Storybook")]
 public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
 {
     [Theory]
@@ -195,7 +194,7 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
     [InlineData(Engine.Safari)]
     public async Task AHiddenSecretIsCopiedWithoutEverBeingOnTheScreen(Engine engine)
     {
-        await OpenAsync("LiveLines", engine);
+        await OpenAsync("LiveLines", engine, ownClipboard: true);
         await Page.EvaluateAsync("""
             () => { const real = window.setTimeout; window.setTimeout = (what, ms, ...more) => ms === 2000 ? 0 : real(what, ms, ...more); }
             """);
@@ -219,7 +218,7 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
     [InlineData(Engine.Safari)]
     public async Task AFactIsCopiedAndItsButtonSaysSoWithoutChangingItsSize(Engine engine)
     {
-        await OpenAsync("Lines", engine, before: page => page.Clock.InstallAsync());
+        await OpenAsync("Lines", engine, before: page => page.Clock.InstallAsync(), ownClipboard: true);
         await Page.Clock.PauseAtAsync(DateTime.UtcNow.AddHours(1));
         var button = Box("facts").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Copy tool id" });
         var (rest, done) = (button.Locator("svg:not([data-tick])"), button.Locator("svg[data-tick]"));

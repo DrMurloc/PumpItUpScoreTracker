@@ -1,0 +1,54 @@
+@implements IDisposable
+
+@if (_isStopped)
+{
+    <Notice Tone="Tone.Plain" Title="Stopped">
+        <ChildContent>@_saved scores are saved. The other @(All - _saved) aren’t.</ChildContent>
+        <Actions><Button Size="Size.Small" Kind="Kind.Quiet" Icon="IconName.Restart" OnClick="StartOver">Start over</Button></Actions>
+    </Notice>
+}
+else if (_saved == All)
+{
+    <Notice Tone="Tone.Good" Title="388 scores saved">
+        <ChildContent>3 lines couldn’t be read. Fix them in the file, and upload just those.</ChildContent>
+        <Actions>
+            <Button Size="Size.Small" Icon="IconName.Download">Download the 3 lines</Button>
+            <Button Size="Size.Small" Kind="Kind.Quiet" Icon="IconName.Restart" OnClick="StartOver">Start over</Button>
+        </Actions>
+    </Notice>
+}
+else
+{
+    <PatienceCard Title="Saving your spreadsheet" Note="@($"{_saved} of {All} scores, {Left} left")" Progress="_saved / (double)All">
+        <ChildContent>Leaving this page stops it too, and what’s saved stays.<br />3 lines couldn’t be read: you get them as a file at the end.</ChildContent>
+        <Actions><Button Kind="Kind.Quiet" OnClick="() => _isStopped = true">Stop</Button></Actions>
+    </PatienceCard>
+}
+
+@code {
+    private const int All = 388;
+    private const int SavedAtFirst = 212;
+    private const double SecondsEach = .24;
+
+    private Timer? _next;
+    private int _saved = SavedAtFirst;
+    private bool _isStopped;
+
+    private string Left => TimeSpan.FromSeconds((All - _saved) * SecondsEach).ToString(@"m\:ss");
+
+    public void Dispose() => _next?.Dispose();
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender) _next = new Timer(_ => InvokeAsync(Save), null, TimeSpan.FromSeconds(SecondsEach), TimeSpan.FromSeconds(SecondsEach));
+    }
+
+    private void Save()
+    {
+        if (_isStopped || _saved == All) return;
+        _saved++;
+        StateHasChanged();
+    }
+
+    private void StartOver() => (_saved, _isStopped) = (SavedAtFirst, false);
+}

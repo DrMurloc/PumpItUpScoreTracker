@@ -330,6 +330,7 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         {
             var found = new List<string>();
             await OpenAsync(width: width);
+            await AnswerForPeopleAsync();
             await Menu.ClickAsync();
             foreach (var words in asked)
             {

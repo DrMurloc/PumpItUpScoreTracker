@@ -1,0 +1,15 @@
+<div class="pg-phone">
+    <Gate Reason="GateReason.SignIn" Title="Sign in to see your rivals" Address="/Rivals">
+        <Preview><Board Rows="_madeUp" Columns="_columns" Count="3" Empty="No rivals yet." aria-label="Your rivals" /></Preview>
+    </Gate>
+</div>
+
+@code {
+    private static readonly Column<SampleEntry>[] _columns = [new("PUMBILITY", entry => entry.Pumbility.ToString("N0"))];
+
+    private static readonly SampleEntry[] _madeUp =
+    [
+        new(SamplePlayers.Otterpop, MixEnum.Phoenix2) { Place = 688, Pumbility = 17_861 }, new(SamplePlayers.Marisol, MixEnum.Phoenix2) { Place = 741, Pumbility = 17_753 },
+        new(SamplePlayers.Holdtight, MixEnum.Phoenix2) { Place = 779, Pumbility = 17_702 }
+    ];
+}

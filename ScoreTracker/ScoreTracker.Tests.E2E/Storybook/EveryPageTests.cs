@@ -2,8 +2,7 @@ using ScoreTracker.Storybook;
 
 namespace ScoreTracker.Tests.E2E.Storybook;
 
-[Collection("Storybook")]
-[TestCaseOrderer("ScoreTracker.Tests.E2E.Storybook.SelectedPages", "ScoreTracker.Tests.E2E")]
+[TestCaseOrderer("ScoreTracker.Tests.E2E.Storybook.SelectedVisits", "ScoreTracker.Tests.E2E")]
 public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
 {
     public static TheoryData<string, int, Engine> Openings()
@@ -26,6 +25,12 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
                      ("a dialog with one thing to do", "Dialog", "[data-opens=recap]"),
                      ("a dialog with a number", "Dialog", "[data-opens=going]"),
                      ("a dialog with a key", "Dialog", "main:has(.live:not([inert]) > #key) [data-opens=key]"),
+                     ("a dialog with a field", "Dialog", "[commandfor=rename][command=show-modal]"),
+                     ("a dialog with a box to write in", "Dialog", "[commandfor=mute][command=show-modal]"),
+                     ("saved sets", "Dialog", ".live:not([inert]) [commandfor=setups][command=show-modal]"),
+                     ("saved sets and a name for one", "Toast", ".live:not([inert]) [commandfor=sets][command=show-modal]"),
+                     ("a comment and the connection", "ReconnectCard", ".live:not([inert]) [commandfor=comment][command=show-modal]"),
+                     ("what a login asks", "TextField", ".live:not([inert]) .piu-login input[type=checkbox]"),
                      ("a menu", "Popover", "[popovertarget][aria-label^=More]"),
                      ("a menu with one row picked", "Icon", ".pg-places [popovertarget]"),
                      ("what a play earned", "PlayMarks", ".ex button.piu-earned:visible >> nth=0"),
@@ -47,7 +52,7 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
     {
         var opening = new Opening(page, width, engine);
 
-        AssertNothing(opening.ToString(), await pages.WrongWithAsync(opening));
+        AssertNothing(opening.ToString(), (await pages.FindingsOfAsync(new Visit(opening))).Wrong);
     }
 
     [Theory]
@@ -64,13 +69,7 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
     {
         var opening = new Opening(page, width, engine);
 
-        var wrong = await pages.LookAtAsync(opening, async window =>
-        {
-            await window.Locator(button).ClickAsync();
-            await window.WaitForFunctionAsync("document.querySelector(':modal, :popover-open')");
-        });
-
-        AssertNothing($"{box} on {opening}", wrong);
+        AssertNothing($"{box} on {opening}", (await pages.FindingsOfAsync(new Visit(opening, button))).Wrong);
     }
 
     private static void AssertNothing(string about, IReadOnlyList<string> wrong)

@@ -26,14 +26,14 @@ public sealed class Settings
         Heading = HeadingOf(type);
         IsTag = IsComponent(type);
         Says = type.GetCustomAttribute<SaysAttribute>()?.Words;
-        if (!IsTag)
-        {
-            Parameters = OfRecord(type).ToArray();
-            return;
-        }
-
         Keys = type.GetCustomAttributes<AnswersKeyAttribute>().ToArray();
         Variables = type.GetCustomAttributes<ReadsVariableAttribute>().ToArray();
+        if (!IsTag)
+        {
+            var acts = ActsOf(type).ToArray();
+            Parameters = acts.Length > 0 ? acts : OfRecord(type).ToArray();
+            return;
+        }
 
         var made = Made(type);
         var untouched = Activator.CreateInstance(made);
@@ -121,6 +121,12 @@ public sealed class Settings
         }
     }
 
+    private static IEnumerable<Setting> ActsOf(Type service)
+    {
+        return service.GetMethods().Where(act => WordsOf(act) != null).OrderBy(act => act.MetadataToken)
+            .Select(act => new Setting(act.Name, $"({string.Join(", ", act.GetParameters().Select(p => p.Name))})", "", WordsOf(act)));
+    }
+
     private static object? Unset(ParameterInfo parameter)
     {
         if (parameter.HasDefaultValue) return parameter.DefaultValue;
@@ -128,9 +134,9 @@ public sealed class Settings
         return parameter.ParameterType.IsValueType ? Activator.CreateInstance(parameter.ParameterType) : null;
     }
 
-    private static string? WordsOf(MemberInfo property)
+    private static string? WordsOf(MemberInfo member)
     {
-        return property.GetCustomAttribute<SaysAttribute>()?.Words;
+        return member.GetCustomAttribute<SaysAttribute>()?.Words;
     }
 
     private static bool IsContent(Type type)

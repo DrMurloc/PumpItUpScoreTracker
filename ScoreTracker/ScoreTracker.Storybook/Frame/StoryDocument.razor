@@ -16,13 +16,15 @@
     <link rel="stylesheet" href="@Assets["_content/ScoreTracker.Storybook/storybook.css"]" />
 </head>
 <body data-enhance-nav="false">
+<ReconnectCard />
 @ChildContent
 @foreach (var file in LibraryFiles.Scripts)
 {
     <script src="@Assets[LibraryFiles.Folder + file]"></script>
 }
 <script src="@Assets["_content/ScoreTracker.Storybook/storybook.js"]"></script>
-<script src="_framework/blazor.web.js"></script>
+<script src="_framework/blazor.web.js" autostart="false"></script>
+<script src="@Assets["js/reconnect.js"]"></script>
 </body>
 </html>
 

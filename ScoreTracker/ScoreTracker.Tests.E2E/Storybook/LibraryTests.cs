@@ -5,8 +5,7 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook;
 
-[Collection("Storybook")]
-public sealed class LibraryTests(StorybookFixture storybook)
+public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<StorybookFixture>
 {
     [Theory]
     [Trait("Verifies", "LIB-005")]
@@ -115,7 +114,9 @@ public sealed class LibraryTests(StorybookFixture storybook)
         var page = await storybook.OpenAsync("/Components/CodeBlock", engine: engine);
         await Expect(page.Locator(".live[aria-busy]")).ToHaveCountAsync(0);
         var secrets = page.Locator("#examples .piu-code:has([aria-expanded])");
-        await Expect(secrets).ToHaveCountAsync(5);
+        await Expect(secrets).ToHaveCountAsync(6);
+        await page.Clock.InstallAsync();
+        await page.Clock.PauseAtAsync(DateTime.UtcNow.AddHours(1));
 
         foreach (var secret in await secrets.AllAsync())
         {
@@ -161,7 +162,7 @@ public sealed class LibraryTests(StorybookFixture storybook)
     public async Task ADialogWithAKeyIsLeftOnlyOnceTheKeyIsSaved(Engine engine)
     {
         var page = await storybook.OpenAsync("/Components/Dialog", engine: engine);
-        await Expect(page.Locator(".live:not([aria-busy]) > dialog")).ToHaveCountAsync(1);
+        await Expect(page.Locator(".live:not([aria-busy]) > #key")).ToHaveCountAsync(1);
         var dialog = page.Locator("#key:modal");
         await page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "a new API key" }).ClickAsync();
         await Expect(dialog).ToHaveCountAsync(1);
@@ -193,10 +194,11 @@ public sealed class LibraryTests(StorybookFixture storybook)
         Assert.Equal([1, 1, 1, 1, 1, 1], met);
     }
 
-    [Fact]
-    public async Task ALineThatFitsInItsOwnFontStopsScrollingOnceTheFontIsThere()
+    [Theory]
+    [InlineData(Engine.Safari)]
+    public async Task ALineThatFitsInItsOwnFontStopsScrollingOnceTheFontIsThere(Engine engine)
     {
-        var page = await storybook.BlankAsync(Engine.Safari, new BrowserNewPageOptions(), _ => { });
+        var page = await storybook.BlankAsync(engine, new BrowserNewPageOptions(), _ => { });
         var fonts = new TaskCompletionSource();
         await page.RouteAsync("**/*.woff2", async route =>
         {
@@ -306,6 +308,27 @@ public sealed class LibraryTests(StorybookFixture storybook)
         await names.Nth(1).HoverAsync();
         await Expect(tip).ToHaveCountAsync(0);
         await Expect(names.Nth(1)).Not.ToHaveAttributeAsync("data-tip", new Regex(".", RegexOptions.None, TimeSpan.FromSeconds(1)));
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ANameShowsWholeForAsLongAsTheMouseRestsOnItThoughThePageGrowsAboveIt(Engine engine)
+    {
+        const string grows = "() => new Promise(done => { addEventListener('scroll', done, { once: true }); document.querySelector('#examples').prepend(Object.assign(document.createElement('p'), { textContent: 'Late', style: 'height: 200px' })); })";
+        var page = await storybook.OpenAsync("/Components/ChartName", engine: engine);
+        await Expect(page.Locator(".live[aria-busy]")).ToHaveCountAsync(0);
+        var name = page.Locator("#tight-places .piu-chartname >> visible=true").First;
+        var tip = page.Locator(".piu-tip:popover-open");
+
+        await name.HoverAsync();
+        await page.EvaluateAsync(grows);
+        await Expect(tip).ToBeVisibleAsync();
+        await page.EvaluateAsync(grows);
+        Assert.Equal(1, await tip.CountAsync());
+
+        await page.Mouse.WheelAsync(0, 400);
+        await Expect(tip).ToHaveCountAsync(0);
     }
 
     [Theory]

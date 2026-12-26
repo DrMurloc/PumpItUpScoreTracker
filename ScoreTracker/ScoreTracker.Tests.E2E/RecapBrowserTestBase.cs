@@ -69,7 +69,7 @@ public abstract class RecapBrowserTestBase(E2EAppFixture fixture) : IAsyncLifeti
         await page.SetViewportSizeAsync(width, height);
         await page.GotoAsync(recap);
         await page.WaitForFunctionAsync(
-            "[...document.querySelectorAll('.s')].every(s => s.style.contentVisibility === 'visible' && !s.classList.contains('in'))");
+            "(slides => slides.length > 0 && slides.every(s => s.style.contentVisibility === 'visible' && !s.classList.contains('in')))([...document.querySelectorAll('.s')])");
     }
 
     protected Task GoTo(string slide)

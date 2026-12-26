@@ -4,7 +4,6 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-[Collection("Storybook")]
 public sealed class MarksTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private static readonly Regex TheSecondOnes = new("/(d22|aa|fg|song-B|face-B|pumbility_22)\\.png$", RegexOptions.None, TimeSpan.FromSeconds(1));

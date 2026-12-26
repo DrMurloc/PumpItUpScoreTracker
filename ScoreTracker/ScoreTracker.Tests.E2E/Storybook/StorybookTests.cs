@@ -6,8 +6,7 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook;
 
-[Collection("Storybook")]
-public sealed class StorybookTests(StorybookFixture storybook)
+public sealed class StorybookTests(StorybookFixture storybook) : IClassFixture<StorybookFixture>
 {
     [Fact]
     [Trait("Verifies", "STORY-003")]
@@ -26,7 +25,7 @@ public sealed class StorybookTests(StorybookFixture storybook)
     public async Task ALiveExampleAnswersOnceTheConnectionIsUp()
     {
         var page = await storybook.OpenAsync("/Components/Icon");
-        var favorite = page.Locator(".live:not([aria-busy])").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Favorite" });
+        var favorite = page.Locator(".live:not([aria-busy])").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Favorite", Exact = true });
 
         await favorite.ClickAsync();
 
@@ -97,7 +96,7 @@ public sealed class StorybookTests(StorybookFixture storybook)
     [Trait("Verifies", "STORY-006")]
     public async Task CopyTakesTheWholeFile()
     {
-        var page = await storybook.OpenAsync("/Components/Button");
+        var page = await storybook.OpenAsync("/Components/Button", ownClipboard: true);
         await page.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
         var example = page.Locator(".ex").Filter(new LocatorFilterOptions { Has = page.Locator(".live") });
 
@@ -141,7 +140,7 @@ public sealed class StorybookTests(StorybookFixture storybook)
 
     [Theory]
     [Trait("Verifies", "LIB-002")]
-    [InlineData("/Components/Button", ".piu-btn[data-size=small]")]
+    [InlineData("/Components/Button", ".ex .piu-btn[data-size=small]")]
     [InlineData("/Components/IconButton", ".pg-sizes .piu-iconbtn[data-size=small]")]
     public async Task AFingerHas44PixelsHoweverSmallItIsDrawn(string address, string part)
     {

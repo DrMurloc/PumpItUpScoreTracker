@@ -3,7 +3,6 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-[Collection("Storybook")]
 public sealed class OnDemandTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private ILocator Pieces => Page.Locator(".piece");

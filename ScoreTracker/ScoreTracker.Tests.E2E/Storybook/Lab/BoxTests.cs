@@ -3,7 +3,6 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-[Collection("Storybook")]
 public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private const string Sixteen = "theendoftheworld";

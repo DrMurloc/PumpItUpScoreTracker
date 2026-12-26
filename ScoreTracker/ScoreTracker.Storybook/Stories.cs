@@ -13,6 +13,7 @@ using ScoreTracker.Storybook.Pages.Overlays;
 using ScoreTracker.Storybook.Pages.Players;
 using ScoreTracker.Storybook.Pages.Progress;
 using ScoreTracker.Storybook.Pages.Scores;
+using ScoreTracker.Storybook.Pages.Shell;
 using ScoreTracker.Storybook.Pages.Text;
 
 namespace ScoreTracker.Storybook;
@@ -136,6 +137,24 @@ public static class Stories
             Picture = IconButtonPage.Picture,
             PictureWidth = 220
         },
+        new("ConfirmButton", "Confirm button", typeof(ConfirmButtonPage), Components, "Buttons")
+        {
+            Lede = "A button that asks its question right where you pressed it.",
+            OtherWords = "confirm are you sure delete armed tap again message box destructive",
+            Components = [typeof(ConfirmButton)],
+            WorksWith = WorksWith.TheScript,
+            Picture = ConfirmButtonPage.Picture,
+            PictureWidth = 420
+        },
+        new("CopyButton", "Copy button", typeof(CopyButtonPage), Components, "Buttons")
+        {
+            Lede = "Copies something and shows a check where you pressed, or opens your phone’s own share menu.",
+            OtherWords = "copy clipboard share link invite paste native share sheet copy and share",
+            Components = [typeof(CopyButton), typeof(ShareButton)],
+            WorksWith = WorksWith.TheScript,
+            Picture = CopyButtonPage.Picture,
+            PictureWidth = 260
+        },
         new("Checkbox", "Checkbox", typeof(CheckboxPage), Components, "Choices")
         {
             WorksWith = WorksWith.TheBrowser,
@@ -186,6 +205,14 @@ public static class Stories
             Picture = MenuPage.Picture,
             PictureWidth = 240
         },
+        new("Toast", "Toast", typeof(ToastPage), Components, "Feedback")
+        {
+            Lede = "A short message near the bottom that says something happened, often with Undo.",
+            OtherWords = "snackbar notification message undo alert corner",
+            Components = [typeof(Toasts)],
+            WorksWith = WorksWith.TheConnection,
+            Picture = ToastPage.Picture
+        },
         new("Notice", "Notice", typeof(NoticePage), Components, "Feedback")
         {
             Lede = "A message that’s on the page: something to know, or something to do before you go on.",
@@ -200,12 +227,36 @@ public static class Stories
             Components = [typeof(EmptyState)],
             Picture = EmptyStatePage.Picture
         },
+        new("Gate", "Gate", typeof(GatePage), Components, "Feedback")
+        {
+            Lede = "What you get in place of a page you can’t see: sign in, private, gone, never in this mix, or not built for it yet.",
+            OtherWords = "sign in wall login required private not found 404 dead link invite landing unavailable mix empty account",
+            Components = [typeof(Gate), typeof(LandingCard)],
+            Picture = GatePage.Picture
+        },
         new("Loading", "Loading", typeof(LoadingPage), Components, "Feedback")
         {
             Lede = "What you see while something is on its way.",
             OtherWords = "spinner skeleton progress placeholder shimmer busy wait pad patience",
             Components = [typeof(Loading)],
             Picture = LoadingPage.Picture
+        },
+        new("PatienceCard", "Patience card", typeof(PatienceCardPage), Components, "Feedback")
+        {
+            Lede = "What stands in for a page that needs a while, and says what is happening.",
+            OtherWords = "wait spinner patience pad long loading progress slow long wait",
+            Components = [typeof(PatienceCard)],
+            WorksWith = WorksWith.TheScript,
+            Picture = PatienceCardPage.Picture,
+            PictureWidth = 400
+        },
+        new("ReconnectCard", "Reconnect card", typeof(ReconnectCardPage), Components, "Feedback")
+        {
+            Lede = "The card that says the connection is gone, and that what you see is still safe to read.",
+            OtherWords = "offline disconnected connection lost reload circuit retry error crash",
+            Components = [typeof(ReconnectCard)],
+            WorksWith = WorksWith.TheScript,
+            Picture = ReconnectCardPage.Picture
         },
         new("Pager", "Pager", typeof(PagerPage), Components, "Data")
         {
@@ -266,6 +317,15 @@ public static class Stories
             WorksWith = WorksWith.TheScript,
             Picture = CodeBlockPage.Picture,
             PictureWidth = 440
+        },
+        new("Dock", "Dock", typeof(DockPage), Components, "Shell")
+        {
+            Lede = "A bar at the foot of a phone that holds this page’s main button within reach of your thumb.",
+            OtherWords = "bottom bar action bar sticky footer cta thumb page actions fab",
+            Components = [typeof(Dock)],
+            WorksWith = WorksWith.TheScript,
+            Picture = DockPage.Picture,
+            PictureWidth = 390
         },
         new("Score", "Score", typeof(ScorePage), GameComponents, "Scores")
         {

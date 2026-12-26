@@ -105,7 +105,7 @@ public sealed class StoryFrameTests : StorybookTestBase
     public async Task ALiveExampleAnswersOnceItIsUpAndKeepsWhatWasPressed()
     {
         this.RenderInteractive();
-        var pairs = Open("Icon").FindComponents<LiveExample>().Single();
+        var pairs = Open("Icon").FindComponents<LiveExample>().Single(each => each.FindAll("[aria-label=Favorite]").Count > 0);
 
         await pairs.Find("[aria-label=Favorite]").ClickAsync(new MouseEventArgs());
         await pairs.Find("[aria-label=Pin]").ClickAsync(new MouseEventArgs());
@@ -172,7 +172,7 @@ public sealed class StoryFrameTests : StorybookTestBase
         Assert.Equal(LibraryFiles.Styles.Select(file => LibraryFiles.Folder + file).Append("_content/ScoreTracker.Storybook/storybook.css"),
             document.FindAll("link[rel=stylesheet]").Select(link => link.GetAttribute("href")!).Where(href => !href.StartsWith("https:", StringComparison.Ordinal)));
         Assert.Equal(LibraryFiles.Scripts.Select(file => LibraryFiles.Folder + file).Prepend("_content/ScoreTracker.Storybook/picked.js")
-                .Append("_content/ScoreTracker.Storybook/storybook.js").Append("_framework/blazor.web.js"),
+                .Append("_content/ScoreTracker.Storybook/storybook.js").Append("_framework/blazor.web.js").Append("js/reconnect.js"),
             document.FindAll("script").Select(script => script.GetAttribute("src")));
         Assert.Contains("<title>Button · PIU Scores components</title>", document.Markup);
     }

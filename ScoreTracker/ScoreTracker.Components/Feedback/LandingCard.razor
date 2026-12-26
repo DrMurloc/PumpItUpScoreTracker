@@ -1,0 +1,107 @@
+@namespace ScoreTracker.Components
+@attribute [Says("The good side of the same frame. Signed out, its button leads to signing in and comes back to the same card, with nothing done yet.")]
+@inject IStringLocalizer L
+
+<section @attributes="More" class="piu-landing" aria-labelledby="@_id" data-done="@IsDone.When()">
+    <div class="from">@(Who ?? Picture)</div>
+    <h1 class="title" id="@_id">@(Done ?? Title)</h1>
+    @if (!IsDone)
+    {
+        if (Note != null)
+        {
+            <div class="note">@InLines</div>
+        }
+
+        if (ChildContent != null)
+        {
+            <div class="more">@ChildContent</div>
+        }
+    }
+    <div class="piu-actions">
+        @if (Actions != null)
+        {
+            @Actions
+        }
+        else if (Address != null)
+        {
+            <Button Kind="Kind.Primary" Icon="IconName.SignIn" Href="@SignIn.ThenBackTo(Address)">@Yes</Button>
+        }
+        else
+        {
+            <Button Kind="Kind.Primary" Busy="Busy" OnClick="OnYes">@Yes</Button>
+            if (No != null)
+            {
+                <Button Kind="Kind.Quiet" Disabled="Busy" Href="@(OnNo.HasDelegate ? null : "/")" OnClick="OnNo">@(No == Unnamed ? L["No thanks"] : No)</Button>
+            }
+        }
+    </div>
+    @if (Address != null && !IsDone)
+    {
+        <p class="back">@L["You’ll come back here after signing in."]</p>
+    }
+</section>
+
+@code {
+    private const string Unnamed = "No thanks";
+
+    private static readonly RenderFragment Picture = @<text>@IconArt.Draw("groups")</text>;
+
+    private readonly string _id = $"land-{Guid.NewGuid():N}"[..13];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Who or what asks: “Bay Area Pump”")]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    [Says("What saying yes does, before you say it.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("“Accept invite & join”, “Add Haneul as a rival”")]
+    public string Yes { get; set; } = "";
+
+    [Parameter]
+    [Says("The way out. Null leaves it out.")]
+    public string? No { get; set; } = Unnamed;
+
+    [Parameter]
+    [Says("While it joins.")]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    [Says("Takes the place of the title once it’s true: “You’re already a member of this community.”")]
+    public string? Done { get; set; }
+
+    [Parameter]
+    [Says("This page’s own, for a visitor. Then Yes leads to signing in, and back to this card.")]
+    public string? Address { get; set; }
+
+    [Parameter]
+    [Says("The face or the monogram of whoever asks.")]
+    public RenderFragment? Who { get; set; }
+
+    [Parameter]
+    [Says("What to look at before saying yes: a tool’s own site, the settings somebody shares.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("Once it’s done: “Open it”.")]
+    public RenderFragment? Actions { get; set; }
+
+    [Parameter]
+    [Says("Yes was pressed, signed in")]
+    public EventCallback OnYes { get; set; }
+
+    [Parameter]
+    [Says("Not now was pressed. Without it you go to the home page")]
+    public EventCallback OnNo { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool IsDone => Done != null;
+
+    private RenderFragment InLines => @<text>@foreach (var (line, at) in Note!.Split('\n').Select((line, at) => (line, at))) {if (at > 0) {<br />}@line}</text>;
+}

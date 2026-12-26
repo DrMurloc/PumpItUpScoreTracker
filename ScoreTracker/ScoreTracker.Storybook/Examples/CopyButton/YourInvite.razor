@@ -1,0 +1,24 @@
+<Panel Title="Your invite link" Note="Your profile is private, so people can’t find you in search. Share this to let someone add you.">
+    <ChildContent>
+        <div class="pg-line">
+            <span><i>piuscores.arroweclip.se</i>/Rivals/Invite/<b>@Codes[_at]</b></span>
+            <CopyButton IconOnly="true" Size="Size.Small" Label="Copy invite link" Text="@($"https://piuscores.arroweclip.se/Rivals/Invite/{Codes[_at]}")" />
+        </div>
+    </ChildContent>
+    <Foot>
+        <ConfirmButton Tone="Tone.Caution" Question="Get a new link?" Note="The old one stops working. Whoever added you with it stays."
+                       Yes="New link" No="Keep this one" Error="Couldn’t make a new one." OnConfirm="Renew">New link</ConfirmButton>
+    </Foot>
+</Panel>
+
+@code {
+    private static readonly string[] Codes = ["7Q4K-2M9X-BTRH", "9XB3-TRKD-4WQM", "H2W8-KD6P-N3VC"];
+
+    private int _at;
+
+    private async Task Renew()
+    {
+        await Task.Delay(600);
+        _at = (_at + 1) % Codes.Length;
+    }
+}

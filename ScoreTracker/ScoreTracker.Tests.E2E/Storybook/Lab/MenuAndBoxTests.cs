@@ -3,7 +3,6 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-[Collection("Storybook")]
 public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private ILocator Open => Page.Locator(".piu-float:popover-open");
@@ -87,7 +86,8 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
     [InlineData(Engine.Safari)]
     public async Task WhatARowCopiedShowsOnTheMenusButtonForAMoment(Engine engine)
     {
-        await OpenAsync("Plain", engine);
+        await OpenAsync("Plain", engine, before: page => page.Clock.InstallAsync(), ownClipboard: true);
+        await StopTheClockAsync();
         var (button, tip) = (Button("Your comment"), Page.Locator(".piu-tip[data-said]:popover-open"));
         var width = (await button.BoundingBoxAsync())!.Width;
         await button.ClickAsync();
@@ -96,6 +96,7 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
         await Expect(tip).ToHaveTextAsync("Copied");
         await Expect(button.Locator("svg[data-tick]")).ToBeVisibleAsync();
         await Expect(button.Locator("svg:not([data-tick])")).ToBeHiddenAsync();
+        await Page.Clock.RunForAsync(1_000);
         await Expect(Page.Locator("body > .piu-hide[role=status]")).ToHaveTextAsync("Copied");
         Assert.Equal(width, (await button.BoundingBoxAsync())!.Width);
         if (engine == Engine.Chrome)
@@ -104,6 +105,7 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
             Assert.Equal("https://example.com/odin", await Page.EvaluateAsync<string>("navigator.clipboard.readText()"));
         }
 
+        await Page.Clock.RunForAsync(1_000);
         await Expect(tip).ToHaveCountAsync(0);
         await Expect(button.Locator("svg[data-tick]")).ToHaveCountAsync(0);
         await Expect(button.Locator("svg")).ToBeVisibleAsync();

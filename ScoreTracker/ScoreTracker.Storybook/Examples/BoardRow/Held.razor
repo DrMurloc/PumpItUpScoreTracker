@@ -1,6 +1,7 @@
 <div class="pg-phone"><Panel Title="Odin D23" Note="This week, 63 players" Flush="true">
-    <Board Rows="_four" Columns="_score" You="_you" Count="63" PageHref="@(page => "#")" Gap="447 to #11" Empty="No entries yet." aria-label="One that’s held" />
+    <Board Rows="_four" Columns="_score" You="_you" Count="63" PageHref="@(page => "#")" Gap="447 to #11" Empty="No entries yet." aria-label="One that’s held, above a Dock" />
 </Panel></div>
+<Dock data-inline><Main><Button Kind="Kind.Primary" Size="Size.Large">Record a score</Button></Main></Dock>
 
 @code {
     private static readonly Column<SampleEntry>[] _score = [new("Score", entry => @<Score Value="SampleChartBoard.Of(entry)" Mix="entry.Mix" Size="Size.Small" />)];
