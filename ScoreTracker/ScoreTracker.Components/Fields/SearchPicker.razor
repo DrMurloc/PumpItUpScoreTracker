@@ -302,7 +302,7 @@
     private RenderFragment Left => @<p class="loose" id="@($"{_id}-l")" role="status">@if (_taken != null) {<span class="piu-hide">@_taken</span>} else {@_says}</p>;
 
     private string? Nothing => _finder.Problem != null ? L["The search didn’t answer"] : _finder.Found is not { Count: 0 } ? null
-        : Empty?.Replace("{0}", $"“{_finder.For}”") ?? (_kinds.Count == 1 ? _kinds.Single() : KindOfItself, _mix) switch
+        : Empty?.Replace("{0}", $"“{_finder.For}”") ?? (_kinds.Count == 1 ? _kinds.Single() : KindOfItself, _mix ?? Recent?.FirstOrDefault()?.Mix) switch
         {
             (FoundKind.Chart, { } mix) => L["No chart called “{0}” in {1}", _finder.For!, mix.GetName()],
             (FoundKind.Chart, _) => L["No chart called “{0}”", _finder.For!],

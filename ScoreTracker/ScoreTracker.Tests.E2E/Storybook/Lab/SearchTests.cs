@@ -24,7 +24,7 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
         await Chart.ClickAsync();
         await Page.Keyboard.TypeAsync("theendoftheworld", new KeyboardTypeOptions { Delay = TwelveASecond });
         await Expect(Chart).ToHaveValueAsync("theendoftheworld");
-        await Expect(Page.Locator("#chart [role=status]:not([hidden])").First).ToHaveTextAsync("No chart called “theendoftheworld”");
+        await Expect(Page.Locator("#chart [role=status]:not([hidden])").First).ToHaveTextAsync("No chart called “theendoftheworld” in Phoenix 2");
         await TicksAsync(2);
         await Expect(Chart).ToHaveValueAsync("theendoftheworld");
     }

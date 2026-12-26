@@ -276,9 +276,13 @@ html:has(.piu-picker[data-open=sheet]:not([data-held])>.in:popover-open){overflo
 .piu-picker:focus{outline:0}
 .piu-mix .chev{display:flex}
 .piu-drop .pic[data-given]>:not([data-mine]){display:none}
+.piu-drop:is([data-off],:has(>.box>.file-in[data-waits])) .say u{color:inherit}
 .piu-dialog>.piu-savebar{margin:.75rem}
 .piu-drop:has(>.box>.file-in[data-waits]) :is(.pic,.words,.acts){opacity:.55}
 .piu-drop:has(>.box>.file-in[data-waits]) .file-in{cursor:default}
+.piu-picker .hits:popover-open,.piu-picker[data-open=sheet] .hits{display:flex;flex-direction:column;overflow:hidden}
+.piu-picker .hits>.list{min-height:0;margin:-.375rem;padding:.375rem;overflow:auto;overscroll-behavior:contain}
+.piu-picker[data-open=sheet] .hits>.list{margin-inline:-.5rem;padding-inline:.5rem}
 .piu-picker .none[data-line-down]{display:none;padding-bottom:.75rem}
 [data-offline] .piu-picker .hits>:is(.none,.list){display:none}
 [data-offline] .piu-picker .hits>.none[data-line-down]{display:block}

@@ -107,10 +107,10 @@
     mine.isWriting = false; if (wrote || byEnter) sayWriting(box, false, byEnter);
   };
   const ACTS = 'button, a, label, select, summary, input', stopIfPressedElsewhere = e => {
-    const box = document.activeElement; if (!box?.matches(BOX) || !of(box).isWriting || !near(e, ACTS)) return; if (!box.closest('.piu-picker > .in, .piu-box').contains(e.target)) stop(box, false);
+    const box = document.activeElement; if (!e.isTrusted || !box?.matches(BOX) || !of(box).isWriting || !near(e, ACTS)) return; if (!box.closest('.piu-picker > .in, .piu-box').contains(e.target)) stop(box, false);
   };
   const isOnItsWay = box => waiting.has(box) && !isHalfTyped(box) || of(box).told > +box.dataset.heard;
-  const heard = async within => { for (const box of within.querySelectorAll(BOX)) if (of(box).isWriting) stop(box, false); tellAll(); while (!isDown && [...within.querySelectorAll(BOX)].some(isOnItsWay)) await new Promise(done => setTimeout(done, A_LOOK)); return !isDown; };
+  const heard = async within => { for (const box of within.querySelectorAll(BOX)) if (of(box).isWriting) stop(box, false); tellAll(); const isWaitedFor = () => !isDown && [...within.querySelectorAll(BOX)].some(isOnItsWay); while (isWaitedFor()) await new Promise(done => setTimeout(done, A_LOOK)); return !isDown; };
   const isLoose = box => { const picker = box.closest('.piu-picker'); return picker !== null && box.value !== (picker.dataset.picked ?? ''); };
   const takeBack = within => { for (const box of within.querySelectorAll(BOX)) if (box.closest('[data-error=itself]') || isLoose(box)) { waiting.delete(box); clearTimeout(of(box).soon); sayWriting(box, false, false, { isTakenBack: true }); } };
   const noteWhere = box => { of(box).at = [box.selectionStart, box.selectionEnd]; };

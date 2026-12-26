@@ -164,6 +164,17 @@ public sealed class FileDropTests : ComponentTestBase
         Assert.Contains(null, _heard);
     }
 
+    [Fact]
+    public async Task AFileOverTheMostNeverReachesThePageWhateverTheBrowserSaidOfIt()
+    {
+        var drop = Draw(".csv", p => p.Add(d => d.MaxMb, 2));
+
+        await GiveAsync(drop, "scores.csv", 1_000, now: 2_100_000);
+
+        Assert.Equal(("wrong", "That’s 2.1 MB. The most is 2 MB."), (State(drop), Words(drop)));
+        Assert.Empty(_heard);
+    }
+
     [Theory]
     [InlineData("our_first_pass_of_it_🎉_abc.jpg", "our_first_pass_of_it_", "🎉_abc.jpg")]
     [InlineData("IMG_2043.jpg", null, null)]

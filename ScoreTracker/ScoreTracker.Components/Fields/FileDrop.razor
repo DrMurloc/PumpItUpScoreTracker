@@ -130,6 +130,7 @@
 
     private Task TakeAsync(InputFileChangeEventArgs change)
     {
+        if (change.File.Size > MaxMb * Megabyte) return HearAsync(new FileGivenEventArgs { Name = change.File.Name, Size = change.File.Size, Problem = "size" });
         (_file, _wasTakenAway) = (change.File, false);
         Given = new GivenFile(_asGiven?.Name ?? _file.Name, _file.Size) { Was = _asGiven?.Size > _file.Size ? _asGiven.Size : null };
         return SendAsync();

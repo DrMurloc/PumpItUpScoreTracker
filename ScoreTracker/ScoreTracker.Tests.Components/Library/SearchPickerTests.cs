@@ -389,6 +389,16 @@ public sealed class SearchPickerTests : ComponentTestBase
     }
 
     [Fact]
+    public async Task WhatIsntFoundIsNamedWithTheMixOfWhatWasThereFromTheStart()
+    {
+        var picker = Draw(p => p.Add(s => s.Recent, Charts.Take(1).Select(Of).ToArray()));
+
+        await TypeAsync(picker, "zzz");
+
+        Assert.Equal("No chart called “zzz” in Phoenix 2", picker.Find(".none[role=status]").TextContent);
+    }
+
+    [Fact]
     [Trait("Verifies", "LIB-007")]
     public async Task DiscardedInADialogItHoldsThePickItHadWhenTheDialogOpened()
     {

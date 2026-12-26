@@ -5,15 +5,13 @@
 </div>
 
 @code {
-    private const long MostItReads = 10_000_000;
-
     private string? _found;
 
     private async Task ReadAsync(IBrowserFile? file)
     {
         _found = null;
         if (file == null) return;
-        using var reader = new StreamReader(file.OpenReadStream(MostItReads));
+        using var reader = new StreamReader(file.OpenReadStream(file.Size));
         var scores = (await reader.ReadToEndAsync()).Split('\n', StringSplitOptions.RemoveEmptyEntries).Length - 1;
         _found = $"{scores:N0} {(scores == 1 ? "score" : "scores")} in it. Nothing is saved yet.";
     }

@@ -7,8 +7,8 @@
   const point = (p, row, sees = true) => {
     const box = boxOf(p), rows = rowsOf(p); for (const each of rows) each.setAttribute('aria-selected', String(each === row));
     if (!row) { box.removeAttribute('aria-activedescendant'); return; } box.setAttribute('aria-activedescendant', row.id); if (!sees) return;
-    const hits = hitsOf(p), list = hits.getBoundingClientRect(), { top, bottom } = row.getBoundingClientRect();
-    if (row === rows[0]) hits.scrollTop = 0; else if (top < list.top) hits.scrollTop -= list.top - top; else if (bottom > list.bottom) hits.scrollTop += bottom - list.bottom;
+    const list = p.querySelector('.hits > .list'), seen = list.getBoundingClientRect(), { top, bottom } = row.getBoundingClientRect();
+    if (row === rows[0]) list.scrollTop = 0; else if (top < seen.top) list.scrollTop -= seen.top - top; else if (bottom > seen.bottom) list.scrollTop += bottom - seen.bottom;
   };
   const paint = () => {
     if (!window.CSS?.highlights) return; const ranges = [];
@@ -270,11 +270,11 @@
 
   const isDownThisPage = link => link.hash !== '' && link.href.split('#')[0] === location.href.split('#')[0], isWayOut = link => link.protocol.startsWith('http') && !isDownThisPage(link);
   const wayAt = el => { const way = el.closest('a[href]:not([target=_blank], [download]), [data-leaves]'); return way?.matches('a') && !isWayOut(way) ? null : way; };
-  addEventListener('click', e => {
+  addEventListener('click', async e => {
     const at = e.target; if (isTelling || !at.closest) return; const bar = at.closest(BAR), isAnswer = going && (bar === going.bar || at.closest('[data-copied]')), mine = () => { e.preventDefault(); e.stopImmediatePropagation(); };
     if (isAnswer && at.closest('[data-stay]')) { mine(); stay(); return; }
     if (isAnswer && at.closest('[data-go]')) { mine(); leave(); return; }
-    if (bar && at.closest('[data-save]') && !at.closest(OFFLINE)) { mine(); save(bar); return; }
+    if (bar && at.closest('[data-save]') && !at.closest(OFFLINE)) { mine(); await save(bar); return; }
     if (bar && at.closest('[data-fix]')) { goToTheFirst(bar); return; }
     if (bar && at.closest('[data-undo]')) { if (!at.closest(OFFLINE)) { PIU.takeBack(homeOf(bar)); return; } mine(); undoWithoutTheLine(bar); return; }
     if (going && !going.copy && !bar && homeOf(at) === homeOf(going.bar)) stay(false);
@@ -284,7 +284,7 @@
   addEventListener('keydown', e => { if (!going || e.key !== 'Escape') return; e.preventDefault(); e.stopImmediatePropagation(); stay(); }, true);
   document.addEventListener('close', e => { if (going?.copy && e.target.contains(going.copy)) end(); }, true);
   const isSavedByEnter = box => box.matches('input') && !box.matches('.piu-box[data-text] > [data-enter]') && barAt(box) !== undefined;
-  document.addEventListener('writing', e => { const box = e.detail.byEnter && $('input', e.target); if (box && isSavedByEnter(box)) save(barAt(box)); });
+  document.addEventListener('writing', async e => { const box = e.detail.byEnter && $('input', e.target); if (box && isSavedByEnter(box)) await save(barAt(box)); });
 
   const say = bar => { const mine = of(bar), { state } = bar.dataset; clearTimeout(mine.aloud); mine.aloud = setTimeout(() => { $('.said', bar).textContent = ['none', 'asking'].includes(state) ? '' : $('.words', bar).textContent; }, state === 'changed' ? A_BREATH : SOON); };
   const goBack = bar => { const at = document.activeElement, { last } = of(bar); if (bar.contains(at) && at.matches(':focus-visible') && last?.isConnected) last.focus({ preventScroll: true }); };
@@ -304,7 +304,7 @@
     .observe(document, { subtree: true, attributes: true, attributeFilter: ['data-error', ...Object.keys(seen)] });
   PIU.arrives(BAR, bar => { turned(bar); guard(); });
   document.addEventListener('focusin', e => { const bar = barAt(e.target); if (!bar || bar.contains(e.target)) return; of(bar).last = e.target; setTimeout(uncover, SOON, bar); });
-  for (const type of ['pointerdown', 'focusin']) document.addEventListener(type, e => { const bar = e.target.closest && barAt(e.target); if (bar && !hasChanges(bar)) fieldsAt(bar).forEach(PIU.rememberField); }, true);
+  for (const type of ['pointerdown', 'focusin']) document.addEventListener(type, e => { const bar = e.target.closest && barAt(e.target); if (bar && !hasChanges(bar)) fieldsAt(bar).forEach(field => PIU.rememberField(field)); }, true);
   document.addEventListener('components-reconnect-state-changed', e => { if (e.detail.state === 'hide') for (const bar of bars()) if (of(bar).owesAnUndo) { of(bar).owesAnUndo = false; press(bar, 'undo'); } }, true);
   document.addEventListener('input', () => { isFree = false; }, true);
   window.visualViewport?.addEventListener('resize', () => { const bar = barAt(document.activeElement ?? document.body); if (bar) setTimeout(uncover, SOON, bar); });

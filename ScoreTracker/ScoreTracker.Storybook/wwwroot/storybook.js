@@ -188,7 +188,7 @@
     brush.restore(); return photo;
   };
   const fileOf = async ({ gives, weighs, wide, holds }) => {
-    const parts = wide ? [await new Promise(async done => (await photograph(+wide)).toBlob(done, 'image/jpeg', .9))] : [holds ?? 'x'], type = wide ? 'image/jpeg' : gives.endsWith('.pdf') ? 'application/pdf' : gives.endsWith('.csv') ? 'text/csv' : '', file = new File(parts, gives, { type });
+    const photo = wide && await photograph(+wide), parts = photo ? [await new Promise(done => photo.toBlob(done, 'image/jpeg', .9))] : [holds ?? 'x'], type = wide ? 'image/jpeg' : gives.endsWith('.pdf') ? 'application/pdf' : gives.endsWith('.csv') ? 'text/csv' : '', file = new File(parts, gives, { type });
     return file.size < weighs ? new File([file, new Uint8Array(weighs - file.size)], gives, { type }) : file;
   };
   const made = new WeakMap(), ready = by => made.get(by) ?? made.set(by, fileOf(by.dataset)).get(by); let carried = null, small = null;
