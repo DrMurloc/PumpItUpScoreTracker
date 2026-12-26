@@ -105,7 +105,7 @@ public sealed class RecapCardTests : RecapTestBase
         Assert.Equal((name, line), (Words(row.QuerySelector(".tt")!), Words(row.QuerySelector(".p")!)));
         Assert.Single(row.QuerySelectorAll(proof switch
         {
-            BadgeProof => ".bdg image",
+            BadgeProof => ".bdg img",
             AchievementProof => ".em",
             PlainProof.PerfectGames or PlainProof.TopScoresOnRise or PlainProof.ChartsPassed or PlainProof.ChartsPassedOnPhoenix => ".num",
             _ => ".pic .ball"

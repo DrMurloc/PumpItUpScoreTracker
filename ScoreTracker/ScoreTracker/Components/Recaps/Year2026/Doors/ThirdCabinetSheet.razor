@@ -1,0 +1,79 @@
+<RecapSheet Name="@Sheet">
+    <div class="pg">
+        <h2 id="t-@Sheet" data-fit="3"><Say Text="@L["Third Cabinet's the Charm"]" /></h2>
+        <p class="why"><Say Text="@L["{0} charts passed on XX, Phoenix and Phoenix 2."]" With="[SaidValue.Few(Of.Charts)]" /></p>
+        <div class="row">
+            @Cabinet(0, MixEnum.XX, null)
+            @Cabinet(1, MixEnum.Phoenix, _best[0].Then)
+            @Cabinet(2, MixEnum.Phoenix2, _best[0].Now)
+        </div>
+        <div class="five">
+            <table>
+                <tr><th><Say Text="@L["The best of them"]" /></th><th>@RecapWords.NameOf(MixEnum.Phoenix)</th><th>@RecapWords.NameOf(MixEnum.Phoenix2)</th></tr>
+                @foreach (var (chart, then, now) in _best)
+                {
+                    <tr><td>@RecapWords.NameOf(chart)</td><td>@Score(then)</td><td>@Score(now)</td></tr>
+                }
+            </table>
+        </div>
+    </div>
+</RecapSheet>
+
+@code {
+    public const string Sheet = "sh-third";
+
+    private static readonly (int X, int Y, int Turn)[][] Pads =
+        [[(52, 22, 0), (136, 22, 90), (40, 52, 270), (128, 52, 180)], [(200, 22, 0), (284, 22, 90), (212, 52, 270), (304, 52, 180)]];
+
+    private IReadOnlyList<(Chart Chart, int? Then, int? Now)> _best = [];
+
+    [Parameter] [EditorRequired] public MoreDoor.ThirdCabinetsTheCharm Of { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _best = Recap.StillThere(Of.Best);
+    }
+
+    private string Score(int? score)
+    {
+        return score is { } points ? Recap.Words.Count(points) : string.Empty;
+    }
+
+    private RenderFragment Cabinet(int place, MixEnum mix, int? score) => __builder =>
+    {
+        var isTheThird = mix == MixEnum.Phoenix2;
+        <div class="cb c@(place)" style="--n:@place">
+            <b class="mq" aria-hidden="@(isTheThird ? null : "true")">@RecapWords.NameOf(mix)</b>
+            <div class="bd">
+                <SongPicture Of="_best[0].Chart" WithItsBall="isTheThird" RoomForTheName="(86, 50)" />
+                <div class="pn">
+                    @if (isTheThird)
+                    {
+                        <span data-fit="3">@RecapWords.NameOf(_best[0].Chart)</span>
+                    }
+                    @if (score is { } points)
+                    {
+                        <NumberArt Text="@Recap.Words.Count(points)" Skin="@(isTheThird ? NumberArt.Dark : NumberArt.Ink)" Line="0" />
+                    }
+                    else
+                    {
+                        <i></i>
+                    }
+                </div>
+                <div class="sp"><i></i><i></i></div>
+            </div>
+            <svg class="ft" viewBox="0 0 340 78" aria-hidden="true">
+                <path class="e" d="M22 0H318L338 70Q338 78 330 78H10Q2 78 2 70Z" /><path class="l" d="M22 0H318L320 7H20Z" />
+                <path class="k" d="M34 10H158L150 66H12Z" /><path class="k" d="M182 10H306L328 66H190Z" />
+                @foreach (var pad in Pads)
+                {
+                    @for (var i = 0; i < pad.Length; i++)
+                    {
+                        <path class="@(i < 2 ? "a" : "b")" transform="translate(@pad[i].X @pad[i].Y) rotate(@pad[i].Turn) scale(1 .9)" d="M-12-12H9L2-5 13 6 6 13-5 2-12 9Z" />
+                    }
+                }
+                <rect class="c" x="78" y="29" width="22" height="16" rx="3" /><rect class="c" x="248" y="29" width="22" height="16" rx="3" />
+            </svg>
+        </div>
+    };
+}

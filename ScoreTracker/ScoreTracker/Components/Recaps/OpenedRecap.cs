@@ -2,6 +2,7 @@ using System.Globalization;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web.Components.Recaps.Words;
+using ScoreTracker.Web.Components.Recaps.Year2026.Things;
 using Chart = ScoreTracker.SharedKernel.Models.Chart;
 
 namespace ScoreTracker.Web.Components.Recaps;
@@ -9,6 +10,7 @@ namespace ScoreTracker.Web.Components.Recaps;
 public sealed class OpenedRecap(RecapEdition edition, SeenRecap seen, RecapDeck deck, IEnumerable<Chart> charts)
 {
     private readonly IReadOnlyDictionary<(MixEnum Mix, Guid Id), Chart> _charts = charts.ToDictionary(c => (c.Mix, c.Id));
+    private readonly Dictionary<Guid, int> _numbers = new();
     private int _ids;
 
     public RecapEdition Edition { get; } = edition;
@@ -21,6 +23,14 @@ public sealed class OpenedRecap(RecapEdition edition, SeenRecap seen, RecapDeck 
 
     public IReadOnlyList<RecapPerson> EverybodySeen { get; } = deck.EverybodyInIt().Distinct()
         .Select(seen.People.GetValueOrDefault).OfType<RecapPerson>().Union(seen.People.Values).ToArray();
+
+    public ThingsOfTheYear Things { get; } =
+        new(deck, seen.Shared, seen.Summaries.GetValueOrDefault(seen.PlayerId) ?? new RecapSummary(false));
+
+    public IReadOnlyList<RecapPerson> Known { get; } =
+        deck.Known.Select(seen.People.GetValueOrDefault).OfType<RecapPerson>().ToArray();
+
+    public bool HasPagesOfTheThings => Deck.TheWholeSet != null || EverybodySeen.Any(person => person != Player);
 
     public bool IsYours { get; } = seen.IsYours;
 
@@ -57,6 +67,25 @@ public sealed class OpenedRecap(RecapEdition edition, SeenRecap seen, RecapDeck 
     public RecapSummary? SummaryOf(Guid id)
     {
         return seen.Summaries.GetValueOrDefault(id);
+    }
+
+    public (Chart Chart, Story Story)? StoryOf(RecapPerson person)
+    {
+        return SummaryOf(person.Id)?.Stories().Select(story => (Chart: ChartOn(MixEnum.Phoenix2, story.ChartId), Story: story))
+            .Where(told => told.Chart != null).Select(told => ((Chart, Story)?)(told.Chart!, told.Story)).FirstOrDefault();
+    }
+
+    public IEnumerable<RecapPerson> KnownWith(Thing thing)
+    {
+        return Known.Where(person => SummaryOf(person.Id) is { } summary && thing.IsHeldBy(summary));
+    }
+
+    public int NumberOf(RecapPerson person)
+    {
+        if (_numbers.Count == 0)
+            foreach (var one in EverybodySeen.Prepend(Player))
+                _numbers.TryAdd(one.Id, _numbers.Count);
+        return _numbers[person.Id];
     }
 
     public string? NameOfCommunity(Guid id)

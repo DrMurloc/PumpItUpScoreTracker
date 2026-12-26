@@ -46,8 +46,8 @@ public sealed class AchievementsTests
     {
         var holders = Achievements.HoldersAmong(new[]
         {
-            new Dictionary<Achievement2026, Deed> { [Achievement2026.TacoCat] = new() },
-            new Dictionary<Achievement2026, Deed> { [Achievement2026.TacoCat] = new(), [Achievement2026.NewShoes] = new() }
+            new HashSet<Achievement2026> { Achievement2026.TacoCat },
+            new HashSet<Achievement2026> { Achievement2026.TacoCat, Achievement2026.NewShoes }
         });
 
         Assert.Equal(43, holders.Count);

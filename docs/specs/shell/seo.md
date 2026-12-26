@@ -296,9 +296,9 @@ fail as PAGE-013 describes.
 - **AND** one `loc` is `https://example.com/Charts/phoenix/conflict/s20`
 
 ### Requirement: SEO-014 Which pages the sitemap lists
-The sitemap MUST list these pages, in this order, and no others, its chart pages and tier list folders being those
-the chart catalog serves at the time it is read (see CATALOG-004, CATALOG-008), and its mixes in timeline order (see
-CATALOG-001).
+Once made, the sitemap MUST answer everybody for an hour. It MUST list these pages, in this order, and no others, its
+chart pages and tier list folders being those the chart catalog serves when it is made (see CATALOG-004, CATALOG-008),
+and its mixes in timeline order (see CATALOG-001).
 
 | Order | Pages |
 |---|---|

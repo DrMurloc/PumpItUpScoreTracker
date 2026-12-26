@@ -1,0 +1,141 @@
+<RecapSheet Name="@ThingDoor.Sheet" Key="Of.Key">
+    <div class="bk">
+        <div class="@(Of.IsYours ? "th me" : "th")">
+            <small><Say Text="@L.KindOf(Of)" /></small>
+            <span class="art"><ThingArt Of="Of" Skin="@(Of.IsYours ? SignSkin.Dark : SignSkin.Ink)" IsOnACalendar="true" /></span>
+            <h2 id="t-@ThingDoor.AddressOf(Of)" data-fit="4"><Say Text="@_name.Text" With="_name.With" /></h2>
+            <em><Say Text="@L.MeaningOf(Of)" /></em>
+            <div class="ct"><NumberArt Text="@Recap.Words.Count(Of.Holders)" Skin="@(Of.IsYours ? NumberArt.Dark : NumberArt.Ink)" /><span><Say Text="@_of.Text" With="_of.With" /></span></div>
+        </div>
+        @if (_others.Count + (Of.IsYours ? 1 : 0) > 1)
+        {
+            <div class="pp">
+                @if (Of.IsYours)
+                {
+                    <div class="@(_others.Count < Few ? "few" : null)">@Row(Recap.Player)</div>
+                }
+                @if (Recap.IsYours && _others.Count > 1)
+                {
+                    <h3><Say Text="@L["You know {0} of them."]" With="[_others.Count]" /></h3>
+                }
+                else if (!Of.IsYours)
+                {
+                    <h3 aria-hidden="true"></h3>
+                }
+                @if (_stories.Count > 0)
+                {
+                    <div class="@(_others.Count < Few ? "few" : "rows")">
+                        @foreach (var person in _others)
+                        {
+                            @Row(person)
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="@(_others.Count < Few ? "few" : "two")" data-copy="@string.Join(' ', _others.Select(person => PersonInARow.PartOf(Recap, person)))"></div>
+                }
+                @TheRest()
+            </div>
+        }
+        else if (Of.IsYours || _others.Count > 0)
+        {
+            <div class="pp alone">
+                @Row(Of.IsYours ? Recap.Player : _others[0])
+                @if (Of.IsYours && Recap.IsYours && _more > 0)
+                {
+                    <p class="and"><Say Text="@L["Nobody else you know. Yet."]" /></p>
+                    @Crowd()
+                }
+                else
+                {
+                    @TheRest()
+                }
+            </div>
+        }
+        else
+        {
+            <div class="pp nobody">
+                <h3 aria-hidden="@(Recap.IsYours ? null : "true")">
+                    @if (Recap.IsYours)
+                    {
+                        <Say Text="@L["Nobody you know. Yet."]" />
+                    }
+                </h3>
+                @if (Of.Holders > 0)
+                {
+                    <FromAfar People="Of.Holders" As="Of.Type" Wide="WidthOfOneAmong(Of.Holders) * 1.25" />
+                }
+            </div>
+        }
+    </div>
+</RecapSheet>
+
+@code {
+    private const int Few = 6;
+    private const int CountedInsteadOfDrawn = 200;
+
+    private int _more;
+    private Sentence _name = null!;
+    private Sentence _of = null!;
+    private IReadOnlyList<Sentence>? _own;
+    private IReadOnlyList<RecapPerson> _others = Array.Empty<RecapPerson>();
+    private IReadOnlyDictionary<Guid, Sentence> _stories = new Dictionary<Guid, Sentence>();
+
+    [Parameter] [EditorRequired] public Thing Of { get; set; } = null!;
+
+    [Parameter] public Proof? WhatYouDid { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _name = L.NameOf(Of, Recap.Player);
+        _of = L.OutOf(Of);
+        _others = Recap.KnownWith(Of).Where(person => person != Recap.Player).ToArray();
+        _more = Math.Max(0, Of.Holders - _others.Count - (Of.IsYours ? 1 : 0));
+        _stories = _others.Select(person => (person.Id, Told: Recap.StoryOf(person)))
+            .Where(person => person.Told is { } told && told.Story.Achievement == Of.Achievement)
+            .ToDictionary(person => person.Id, person => new Sentence(L["{0}: {1}"], person.Told!.Value.Chart, L.StoryOf(person.Told.Value.Story)));
+        _own = WhatYouDid switch
+        {
+            BadgeProof badge => L.LineOf(badge, Recap),
+            AchievementProof achievement => L.LineOf(achievement, Recap),
+            _ => null
+        };
+    }
+
+    private RenderFragment Row(RecapPerson person) => __builder =>
+    {
+        <div data-copy="@PersonInARow.PartOf(Recap, person)">
+            @if (person == Recap.Player && _own != null)
+            {
+                <p><Say Sentences="_own" /></p>
+            }
+            else if (_stories.GetValueOrDefault(person.Id) is { } story)
+            {
+                <p><Say Text="@story.Text" With="story.With" /></p>
+            }
+        </div>
+    };
+
+    private RenderFragment TheRest() => __builder =>
+    {
+        if (_more > 0)
+        {
+            <p class="and"><Say Text="@L["and {0} more"]" With="[_more]" /></p>
+            @Crowd()
+        }
+    };
+
+    private RenderFragment Crowd() => __builder =>
+    {
+        if (_more is > 0 and <= CountedInsteadOfDrawn)
+        {
+            <FromAfar People="_more" As="Of.Type" Wide="WidthOfOneAmong(_more)" />
+        }
+    };
+
+    private static double WidthOfOneAmong(int people)
+    {
+        return people switch { > 120 => 2.1, > 60 => 2.6, > 20 => 3.2, _ => 4.2 };
+    }
+}

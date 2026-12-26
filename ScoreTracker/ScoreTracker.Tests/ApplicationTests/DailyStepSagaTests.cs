@@ -403,11 +403,11 @@ public sealed class DailyStepSagaTests
 
     private static readonly DateTimeOffset RiseReset = new(2026, 12, 9, 5, 0, 0, TimeSpan.Zero);
 
-    private static JudgedPlaysRecordedEvent Posted(Guid userId, MixEnum mix, Guid chartId, int score,
+    private static PostedPlaysRecordedEvent Posted(Guid userId, MixEnum mix, Guid chartId, int score,
         bool isBroken, DateTimeOffset playedAt) =>
         new(userId, mix, new[]
         {
-            new JudgedPlaysRecordedEvent.JudgedPlay(chartId, score, isBroken ? null : PhoenixPlate.SuperbGame,
+            new PostedPlaysRecordedEvent.PostedPlay(chartId, score, isBroken ? null : PhoenixPlate.SuperbGame,
                 isBroken, playedAt)
         });
 
@@ -433,6 +433,26 @@ public sealed class DailyStepSagaTests
             It.Is<DailyStepEntry>(e => e.UserId == playerTen && e.Score == (PhoenixScore)955_000 && !e.IsBroken
                                        && e.Plate == PhoenixPlate.SuperbGame
                                        && e.Source == ChallengeEntrySource.Tool),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DAILY-016")]
+    public async Task ATooledPassWithNoPlateEntersTodaysBoard()
+    {
+        var hd18 = ChartAt(ChartType.HalfDouble, 18);
+        var (daily, saga) = IntakeContext(new DailyStepBoard(hd18.Id, RiseReset.AddDays(-1), false, RiseReset), hd18,
+            RiseReset.AddHours(-1));
+        var playerSixteen = Guid.NewGuid();
+
+        await saga.Consume(Context(new PostedPlaysRecordedEvent(playerSixteen, MixEnum.Rise, new[]
+        {
+            new PostedPlaysRecordedEvent.PostedPlay(hd18.Id, 978_000, null, false, RiseReset.AddHours(-1))
+        })));
+
+        daily.Verify(d => d.SaveEntry(MixEnum.Rise,
+            It.Is<DailyStepEntry>(e => e.UserId == playerSixteen && e.Score == (PhoenixScore)978_000 && !e.IsBroken
+                                       && e.Plate == null && e.Source == ChallengeEntrySource.Tool),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 

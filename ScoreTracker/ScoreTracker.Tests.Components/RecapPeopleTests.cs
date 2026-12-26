@@ -1,5 +1,4 @@
 using AngleSharp.Dom;
-using AngleSharp.Html.Dom;
 using Bunit;
 using ScoreTracker.Recaps.Contracts;
 using Xunit;
@@ -47,11 +46,7 @@ public sealed class RecapPeopleTests : RecapTestBase
 
     private static IElement PageOf(IRenderedComponent<Web.Components.Recaps.Year2026.Deck> deck)
     {
-        var page = Behind(deck, $"sh-who-{Eight.Id}");
-        foreach (var place in page.QuerySelectorAll("[data-copy]"))
-            place.Append(((IHtmlTemplateElement)deck.Find($"template[data-part={place.GetAttribute("data-copy")}]")).Content.Clone());
-
-        return page;
+        return OpenedAsTheScriptDoes(deck, $"sh-who-{Eight.Id}");
     }
 
     [Fact]
@@ -150,6 +145,22 @@ public sealed class RecapPeopleTests : RecapTestBase
         Assert.Equal("PLAYERTWO", Words(Behind(deck, "sh-year").QuerySelector(door)!));
         Assert.Equal("PLAYERTWO", Words(Behind(deck, "sh-type").QuerySelector(door)!));
         Assert.Equal("PLAYERTWO", Words(Behind(deck, $"sh-who-{PlayerTwo.Id}").QuerySelector("h2")!));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26FLAG-009")]
+    [Trait("Verifies", "Y26-022")]
+    public void ThePlayersOwnPageIsAllTheirsAndEverythingOnItIsADoorToItsPage()
+    {
+        var deck = DrawWith(Theirs, Yours with { Badges = Enum.GetValues<Badge2026>() });
+        var page = OpenedAsTheScriptDoes(deck, $"sh-who-{PlayerOne}");
+
+        Assert.Equal(("PLAYERONE", "All yours"), (Words(page.QuerySelector("h2")!), Words(Assert.Single(page.QuerySelectorAll("h3")))));
+        Assert.Equal(44, page.QuerySelectorAll("section li").Length);
+        Assert.Null(page.QuerySelector(".ask"));
+        Assert.DoesNotContain("You too.", Words(page));
+        Assert.All(page.QuerySelectorAll(".thing").Concat(PageOf(deck).QuerySelectorAll(".thing")),
+            thing => Assert.NotNull(Behind(deck, thing.GetAttribute("data-sheet")!)));
     }
 
     [Theory]

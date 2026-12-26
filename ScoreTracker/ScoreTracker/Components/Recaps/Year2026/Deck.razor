@@ -56,9 +56,25 @@
     {
         <TheCard Slide="card" Year="ledBy" Type="Recap.Deck.Type" />
     }
+    @if (_doors.Count > 0)
+    {
+        <MoreFromYourYear Doors="_doors" />
+    }
+    @if (Recap.Deck.TheWholeSet is { } theWholeSet)
+    {
+        <TheWholeSet Slide="theWholeSet" />
+    }
+    <BehindTheDoors Doors="_doors" />
     <EveryBoardAndPerson />
 </RecapFrame>
 
 @code {
+    private IReadOnlyList<DoorOnTheWall> _doors = [];
+
     [Parameter] [EditorRequired] public OpenedRecap Recap { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _doors = DoorOnTheWall.On(Recap, L);
+    }
 }

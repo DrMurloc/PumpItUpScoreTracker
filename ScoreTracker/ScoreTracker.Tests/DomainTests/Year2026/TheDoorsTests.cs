@@ -10,6 +10,7 @@ using ScoreTracker.Tests.TestData;
 using ScoreTracker.Tests.TestHelpers;
 using Xunit;
 using static ScoreTracker.Tests.TestHelpers.AMadeUpDeck;
+using static ScoreTracker.Tests.TestHelpers.AMadeUpYear;
 
 namespace ScoreTracker.Tests.DomainTests.Year2026;
 
@@ -27,15 +28,9 @@ public sealed class TheDoorsTests
         return new AMadeUpDeck([.. Fillers, DoTheDance, Slam, Conflict]);
     }
 
-    private static RecapPlayerBuilder PlayingInSessions(params Chart[][] sessions)
-    {
-        return new RecapPlayerBuilder().Played(sessions.SelectMany((charts, day) => charts.Select(chart => new RecapPlayBuilder().On(chart))
-            .InSessionsOf(100, Evening.AddDays(day))));
-    }
-
     private static T? The<T>(IEnumerable<MoreDoor> doors) where T : MoreDoor
     {
-        return doors.OfType<T>().SingleOrDefault();
+        return doors.OfType<T>().SingleOrDefault()?.LineAlone();
     }
 
     private static T? TheDoor<T>(RecapPlayerBuilder player, AMadeUpDeck? deck = null, Told? told = null) where T : MoreDoor
@@ -142,6 +137,18 @@ public sealed class TheDoorsTests
     }
 
     [Theory]
+    [Trait("Verifies", "Y26-016")]
+    [InlineData(2, false)]
+    [InlineData(3, true)]
+    public void SomebodyIsBlamedFromThreeSessionsOnAndTheCompanyNever(int sessions, bool isThere)
+    {
+        var player = PlayingInSessions(Enumerable.Range(0, sessions)
+            .Select(i => new[] { By("ANDAMIRO", 1), By(i == 0 ? "EXC & ANDAMIRO" : "ANDAMIRO", 2) }).ToArray());
+
+        Assert.Equal(isThere ? new MoreDoor.BlameAndThankThesePeople("EXC", "Doin") : null, TheDoor<MoreDoor.BlameAndThankThesePeople>(player));
+    }
+
+    [Theory]
     [Trait("Verifies", "Y26-015")]
     [InlineData("RiraN", "RiraN ft. Negoto Bunnyla", true)]
     [InlineData("RiraN ft. Negoto Bunnyla", "RiraN", true)]
@@ -216,6 +223,19 @@ public sealed class TheDoorsTests
 
     [Theory]
     [Trait("Verifies", "Y26-016")]
+    [InlineData(61, true)]
+    [InlineData(62, false)]
+    [InlineData(400, false)]
+    public void TheHoursAreToldWhenAnHourIsLeftBesidesTheSongs(int plays, bool isThere)
+    {
+        var sentInTwoBundles = Enumerable.Range(0, plays)
+            .Select(i => new RecapPlayBuilder().On(Fillers[i % 30]).At(Evening.AddHours(i < plays / 2 ? 0 : 3)).Build());
+
+        Assert.Equal(isThere, TheDoor<MoreDoor.WhereTheTimeWent>(new RecapPlayerBuilder().Played(sentInTwoBundles)) != null);
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26-016")]
     [InlineData(30, 12, 6.2, true)]
     [InlineData(29, 13, 6.2, false)]
     [InlineData(30, 13, 6.2, false)]
@@ -283,7 +303,8 @@ public sealed class TheDoorsTests
         Assert.Equal(25 / 60.0 / (125 / 1060.0), fan.TimesTheUsual, 9);
         Assert.Null(Fan(15, 15));
         Assert.Equal("SHK", Fan(25, 20, told: told)!.Artist);
-        Assert.True(Fan(25, 20, ADeck().Holding(Badge2026.FanClubPresident))!.IsFanClubPresident);
+        Assert.True(ADeck().Holding(Badge2026.FanClubPresident).Beside(everybody).DoorsOf(Playing(25, 20, 15)).OfType<MoreDoor.MoreThanMost>()
+            .Single().IsFanClubPresident);
         Assert.Null(Fan(25, 20, ADeck().Of(PlayerType2026.Loyalist, Badge2026.FanClubPresident).Holding(Badge2026.FanClubPresident)));
     }
 
@@ -327,7 +348,7 @@ public sealed class TheDoorsTests
         RecapPlayerBuilder Player(int coOps) => new RecapPlayerBuilder().Passed(AMadeUpYear.Charts(coOps, 2, ChartType.CoOp), mix: MixEnum.Phoenix)
             .Passed(Fillers.Take(9), mix: MixEnum.Phoenix);
 
-        Assert.Equal(new MoreDoor.WhosGotPlayer2(5), TheDoor<MoreDoor.WhosGotPlayer2>(Player(5)));
+        Assert.Equal(5, TheDoor<MoreDoor.WhosGotPlayer2>(Player(5))?.CoOpsOnPhoenix);
         Assert.Null(TheDoor<MoreDoor.WhosGotPlayer2>(Player(4)));
         Assert.Null(TheDoor<MoreDoor.WhosGotPlayer2>(Player(5), told: new Told { HasTheirCoOps = true }));
         Assert.Null(TheDoor<MoreDoor.WhosGotPlayer2>(Player(5), ADeck().Of(PlayerType2026.PartyPlayer, Badge2026.WhosGotPlayer2)));
