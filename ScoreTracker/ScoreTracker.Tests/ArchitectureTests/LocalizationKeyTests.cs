@@ -57,7 +57,14 @@ public sealed class LocalizationKeyTests
     {
         [FeatureToggle.ComponentLibrary] = new[]
         {
-            "ScoreTracker/ScoreTracker.Components/"
+            "ScoreTracker/ScoreTracker.Components/Lights/",
+            "ScoreTracker/ScoreTracker.Components/Boards/EarlierScores.razor",
+            "ScoreTracker/ScoreTracker.Components/Boards/NewsRow.razor",
+            "ScoreTracker/ScoreTracker.Components/Boards/OpenBoard.razor",
+            "ScoreTracker/ScoreTracker.Components/Decks/Month",
+            "ScoreTracker/ScoreTracker.Components/Players/CountrySign.razor",
+            "ScoreTracker/ScoreTracker.Components/Players/KeyedSign.cs",
+            "ScoreTracker/ScoreTracker.Components/Text/Time.razor"
         }
     };
 
@@ -243,7 +250,7 @@ public sealed class LocalizationKeyTests
             "scores.csv",
             "Don't Be An Asshole",
             "MR_WEQ", "daryen",
-            "Windows", "Warm Up"
+            "Windows", "Word", "Excel", "Warm Up"
         ];
 
         var violations = new List<string>();

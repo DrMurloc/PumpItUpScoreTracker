@@ -11,7 +11,7 @@ internal static class ChartWords
     {
         yield return Bubble.Of(item.Chart, item.Mix).Aloud(l);
         if (state != ChartState.None) yield return state.Words(l);
-        if (item.Picked && !saysItIsPicked) yield return l["Picked"];
-        if (item.Off) yield return l["Off"];
+        if (item.Picked && !saysItIsPicked) yield return l["Library: Picked"];
+        if (item.Off) yield return l["Library: Off"];
     }
 }

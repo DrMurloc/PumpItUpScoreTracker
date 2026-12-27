@@ -42,7 +42,7 @@
                 }
                 @if (_between > 0 && !IsSmall)
                 {
-                    <li class="gap"><span>@L["{0} more", _between.ToString("N0")]</span></li>
+                    <li class="gap"><span>@L["Library: {0} more", _between.ToString("N0")]</span></li>
                 }
                 @if (_held != null)
                 {
@@ -60,7 +60,7 @@
         <div class="foot">
             @if (SeesAll != null)
             {
-                <a class="all" href="@SeesAll">@L["See all {0}", Count.ToString("N0")]@IconArt.Draw(IconName.On)</a>
+                <a class="all" href="@SeesAll">@L["Library: See all {0}", Count.ToString("N0")]@IconArt.Draw(IconName.On)</a>
             }
             @if (HasPages)
             {
@@ -177,7 +177,7 @@
 
     private string? HowMany => _finder.Problem != null ? L["The search didn’t answer"] : _finder.Found?.Count switch
     {
-        null => HasPages ? null : L["{0} players", Count.ToString("N0")].Value,
+        null => HasPages ? null : Count == 1 ? L["Library: 1 player"].Value : L["Library: {0} players", Count.ToString("N0")].Value,
         0 => L["Nobody found"].Value,
         > RowsOnAPage and var all => L["{0} found, the first {1} here", all.ToString("N0"), RowsOnAPage].Value,
         var all => L["{0} found", all].Value
@@ -238,7 +238,7 @@
     {
         if (IsSmall) yield break;
         if (rows.Any(row => row.Mark is PlayerMark.Rival or PlayerMark.Both)) yield return ("rival", IconName.Rivals, L["Rival"]);
-        if (rows.Any(row => row.Mark is PlayerMark.Community or PlayerMark.Both)) yield return ("community", IconName.Communities, L["In your communities"]);
+        if (rows.Any(row => row.Mark is PlayerMark.Community or PlayerMark.Both)) yield return ("community", IconName.Communities, L["Library: In your communities"]);
         if (rows.Any(row => row.Proof is { Photo: null })) yield return ("imported", IconName.Done, L["Imported"]);
         if (rows.Any(row => row.Proof is { Photo: not null })) yield return ("photo", IconName.Photo, L["Photo proof"]);
     }

@@ -24,7 +24,7 @@
   PIU.arrives(PULLED, edge);
 })();
 (() => {
-  const FOLD = ':is(details.piu-fold, details.piu-band)', KEPT = `${FOLD}[data-remember]`, OPEN = 'open', SHUT = 'shut';
+  const FOLD = ':is(details.piu-fold, details.piu-band, details.piu-filtermore)', KEPT = `${FOLD}[data-remember]`, OPEN = 'open', SHUT = 'shut';
   const keep = (fold, open) => PIU.keep(fold.dataset.remember, open ? OPEN : SHUT);
   PIU.arrives(KEPT, fold => { const was = PIU.kept(fold.dataset.remember); if (was) fold.open = was === OPEN; });
   document.addEventListener('click', e => {

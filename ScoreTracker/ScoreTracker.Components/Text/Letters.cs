@@ -6,11 +6,22 @@ namespace ScoreTracker.Components;
 internal static class Letters
 {
     private const char FirstOfAsia = '\u2e80';
+    private const char FirstOfHangul = '\u1100';
+    private const char LastOfHangul = '\u11ff';
     private const double AsWideAs = 2.5;
     private const int LongestRun = 30;
     private const char MayBreak = '\u200b';
 
     public static double In(string? words) => words?.Sum(letter => letter < FirstOfAsia ? 1 : AsWideAs) ?? 0;
+
+    public static double Ems(string words) => Math.Round(words.EnumerateRunes().Sum(letter => letter.Value switch
+    {
+        >= FirstOfAsia or >= FirstOfHangul and <= LastOfHangul => 1,
+        >= '0' and <= '9' or '#' or '%' or '+' or '−' => .5,
+        '.' or ',' or ':' or '\'' or '’' or ' ' or '|' or 'i' or 'l' or 'j' => .25,
+        >= 'A' and <= 'Z' => .53,
+        _ => .45
+    }), 2);
 
     public static string WithBreaks(string words)
     {

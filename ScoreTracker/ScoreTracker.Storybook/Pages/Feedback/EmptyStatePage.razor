@@ -1,4 +1,7 @@
 <style>
+.pg-todo{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}
+.pg-list{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;min-height:12rem}
+.pg-list>.piu-chartlist{align-self:start}
 .pg-why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));width:100%;border:1px solid var(--line);border-radius:var(--round-3);overflow:hidden}
 .pg-why>div{display:grid;align-content:center;min-height:12rem;box-shadow:0 0 0 .5px var(--line)}
 .pg-home{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.75rem;width:100%}
@@ -9,6 +12,8 @@
 .pg-titles b{display:block;font:600 var(--type-lead)/1.25 var(--font-display);color:var(--mix-ink)}
 .pg-same .duo-stage{min-height:11rem}
 </style>
+
+<Example Of="typeof(Examples.EmptyState.InTheWay)" Title="Six charts in your To Do list, two filters, nothing left. The list knows which filter is in the way." Live="true" />
 
 <Section Title="Why it’s empty">
     <p class="rule">It says why, and has a button only when one press can change it.</p>

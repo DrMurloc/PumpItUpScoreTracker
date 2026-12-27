@@ -92,7 +92,7 @@ else
     private string StandingOf(SignInWay way) => !Connected!.Contains(way) ? L["Not connected"]
         : IsTheOnlyOne(way) ? L["This is your only sign-in method and cannot be disconnected"]
         : way == SignInWay.Facebook ? L["Connected. New accounts can’t use it"]
-        : L["Connected"];
+        : L["Library: Connected"];
 
     public static string NameOf(SignInWay way) => way == SignInWay.PiuGame ? "PIUGAME" : way.ToString();
 

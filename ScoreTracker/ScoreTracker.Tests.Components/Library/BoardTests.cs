@@ -32,6 +32,12 @@ public sealed class BoardTests : ComponentTestBase
     }
 
     [Theory]
+    [InlineData(1, "1 player")]
+    [InlineData(2, "2 players")]
+    public void ItsHeadCountsOnePlayerAsOne(int players, string says) =>
+        Assert.Equal(says, Board(SampleRanking.All.Take(players).ToArray(), p => p.Add(b => b.Find, (_, _) => Task.FromResult<IReadOnlyList<Found<SampleEntry>>>([]))).Find(".count").TextContent);
+
+    [Theory]
     [Trait("Verifies", "GAMELIB-018")]
     [InlineData(0, "You aren’t here for them, 1, 2")]
     [InlineData(2, "1, 2, You aren’t here for them")]

@@ -230,7 +230,7 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
         await OpenAsync("/TierLists/Double/20");
         foreach (var level in new[] { 21, 22, 23 })
             await Page.EvaluateAsync($"history.pushState(null, '', '/TierLists/Double/{level}?TierListType=Pass')");
-        await Page.EvaluateAsync("new Promise(arrived => { addEventListener('popstate', arrived, { once: true }); history.back(); }).then(() => {})");
+        await Page.EvaluateAsync("new Promise(arrived => { addEventListener('popstate', arrived, { once: true }); history.back(); }).then(() => {})").WaitAsync(StorybookFixture.LongerThanItEverTakes);
 
         await Menu.ClickAsync();
         await Expect(RecentFolders).ToHaveCountAsync(1);
