@@ -1,0 +1,34 @@
+<Dialog Id="@DialogId" Size="LibrarySize.Small" Title="@L["Ban {0} from making tools?", MakerName]" @bind-Open="_isOpen">
+    <ChildContent>
+        <div class="tr-ban">
+            <p>@L["Their tools can’t read anybody any more, from this moment, and they can’t make a new one until you lift this. Nothing is deleted: tools, keys, links and history stay as they are, and a listed tool stays listed."] @L["They aren’t told."]</p>
+            <TextField Label="@L["Notes"]" Optional="true" Note="@L["Kept with the ban. No page shows it."]" Lines="LongestBox" MaxLength="LongestNotes" @bind-Value="_notes" />
+        </div>
+    </ChildContent>
+    <Foot>
+        <Button ClosesDialog="true">@L["Cancel"]</Button>
+        <Button Kind="Kind.Primary" Tone="Tone.Danger" Busy="_isBanning" Disabled="@(_notes.Length > LongestNotes)" OnClick="BanAsync">@L["Ban {0}", MakerName]</Button>
+    </Foot>
+</Dialog>
+
+@code {
+    public const string DialogId = "ban-maker";
+
+    private const int LongestBox = 12;
+    private const int LongestNotes = 1000;
+
+    private bool _isOpen;
+    private bool _isBanning;
+    private string _notes = "";
+
+    [Parameter] [EditorRequired] public string MakerName { get; set; } = "";
+
+    [Parameter] [EditorRequired] public Func<string, Task<bool>> OnBan { get; set; } = null!;
+
+    private async Task BanAsync()
+    {
+        _isBanning = true;
+        if (await OnBan(_notes)) _isOpen = false;
+        _isBanning = false;
+    }
+}

@@ -18,7 +18,8 @@ internal sealed class ReadWatch : DbCommandInterceptor
         CommandEventData eventData, InterceptionResult<DbDataReader> result,
         CancellationToken cancellationToken = default)
     {
-        if (eventData.CommandSource != CommandSource.SaveChanges) Reads.Add((command.CommandText, command.CommandTimeout));
+        if (eventData.CommandSource != CommandSource.SaveChanges)
+            lock (Reads) Reads.Add((command.CommandText, command.CommandTimeout));
         return ValueTask.FromResult(result);
     }
 

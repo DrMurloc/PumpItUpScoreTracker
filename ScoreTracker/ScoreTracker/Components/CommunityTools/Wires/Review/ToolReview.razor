@@ -1,0 +1,172 @@
+@implements IAsyncDisposable
+@inject IMediator Mediator
+@inject IJSRuntime Browser
+@inject ILogger<ToolReview> Log
+@inject NavigationManager NavManager
+@inject Toasts Toasts
+
+<PageTitle>@L["Tool Review"]</PageTitle>
+<ReviewStyles />
+
+<WiresPage>
+    <div class="piu-stack" data-gap="24" id="@PageId">
+        <PageHead Title="@L["Tool Review"]" Crumbs="WayBack" />
+        <section class="tr-part">
+            <SectionHead Title="@L["Community tools awaiting review"]" Count="_lists?.Waiting.Count" Note="@L["Approving a tool puts its name, description and link in front of every player. Everything else about it — webhooks, keys, who it can read — is the maker’s business and is not reviewed here."]" />
+            @if (_lists is not { } review)
+            {
+                <Loading Skeleton="SkeletonShape.Block" />
+            }
+            else if (review.Waiting.Count == 0)
+            {
+                <EmptyState Words="@L["Nothing waiting."]" Note="@L["Tools appear here when a maker asks to be listed publicly."]" />
+            }
+            else
+            {
+                <div class="piu-grid" data-fit style="--min:320px;--gap:var(--space-4)">
+                    @foreach (var tool in review.Waiting)
+                    {
+                        <WaitingTool @key="tool.Tool.Id" Tool="tool" IsTurningDown="@(_turning == tool.Tool.Id)" OnTurn="isAsked => Turn(tool.Tool.Id, isAsked)" OnApprove="() => ApproveAsync(tool.Tool)" OnReject="reason => RejectAsync(tool.Tool, reason)" />
+                    }
+                </div>
+            }
+        </section>
+        <section class="tr-part">
+            <SectionHead Title="@L["All tools"]" Count="_lists?.All.Count" Note="@L["Manage opens their console, with a banner saying whose tool it is. The maker is not told."]" />
+            @if (_lists is not { } lists)
+            {
+                <Panel Flush="true"><ul class="piu-list">@for (var i = 0; i < GreyRows; i++) {<ListRow Title="" Load="Load.First" />}</ul></Panel>
+            }
+            else
+            {
+                <LineBoard Label="@L["All tools"]" Narrow="true">
+                    <Hub>
+                        <LineStart Id="own" Kind="@(lists.ReadWhoConnected.Count > 0 ? LineKind.Picked : null)" Name="@L["Players"]" Words="@L["who connected themselves"]"><Lead><Icon Name="IconName.Communities" /></Lead></LineStart>
+                        <LineStart Id="all" Kind="@(lists.ReadWhoeverShares.Count > 0 ? LineKind.Shared : null)">
+                            <div class="ct-locked">
+                                <b>@L["Players who share with all tools"]</b>
+                                <p>@(lists.ReadWhoeverShares.Count == 1 ? L["{0} tool reads them, unless a player blocked one.", 1] : L["{0} tools read them, unless a player blocked one.", lists.ReadWhoeverShares.Count])</p>
+                            </div>
+                        </LineStart>
+                    </Hub>
+                    <ChildContent>
+                        @List(L["Tools that read only who connected"], lists.ReadWhoConnected)
+                        @List(L["Tools that read everybody who shares with all"], lists.ReadWhoeverShares)
+                        @List(L["Tools that read nobody"], lists.ReadNobody)
+                    </ChildContent>
+                </LineBoard>
+            }
+        </section>
+    </div>
+    @if (Opened is { IsMakerBanned: false } opened)
+    {
+        <BanMaker @key="opened.Tool.OwnerUserId" MakerName="@opened.Tool.OwnerName" OnBan="notes => BanAsync(opened.Tool, notes)" />
+    }
+</WiresPage>
+
+@code {
+    private const string PageId = "tool-review";
+    private const int GreyRows = 8;
+
+    private ReviewLists? _lists;
+    private Guid? _open;
+    private Guid? _turning;
+    private string? _takesFocus;
+    private int _reads;
+    private IJSObjectReference? _script;
+
+    private Crumb[] WayBack => [new Crumb(L["Community Tools"], "/CommunityTools")];
+
+    private ReviewedTool? Opened => _lists?.All.FirstOrDefault(each => each.Tool.Id == _open);
+
+    protected override Task OnInitializedAsync()
+    {
+        if (Guid.TryParse(new Uri(NavManager.Uri).Fragment.TrimStart('#'), out var leftFrom)) _open = leftFrom;
+        return ReadAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_lists == null) return;
+        if (_script == null)
+        {
+            _script = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/tool-review.js");
+            await _script.InvokeVoidAsync("start", PageId, _open);
+        }
+
+        if (_takesFocus is not { } part) return;
+        _takesFocus = null;
+        await _script.InvokeVoidAsync("focus", part);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_script == null) return;
+        try
+        {
+            await _script.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    private RenderFragment List(string title, IReadOnlyList<ReviewedTool> tools) => @<text>
+        @if (tools.Count > 0)
+        {
+            <Panel Title="@title" HeadingLevel="3" Flush="true">
+                <ul class="piu-list" aria-label="@title">
+                    @foreach (var tool in tools)
+                    {
+                        <ToolOnTheSite @key="tool.Tool.Id" Tool="tool" IsOpen="@(_open == tool.Tool.Id)" OnPress="() => Press(tool.Tool.Id)" OnLift="() => LiftBanAsync(tool.Tool)" />
+                    }
+                </ul>
+            </Panel>
+        }
+    </text>;
+
+    private void Press(Guid tool) => _open = _open == tool ? null : tool;
+
+    private void Turn(Guid tool, bool isAsked)
+    {
+        (_turning, _takesFocus) = isAsked ? (tool, $"#{WaitingTool.BoxId(tool)} textarea") : ((Guid?)null, $"#{WaitingTool.ButtonId(tool)}");
+    }
+
+    private async Task ReadAsync()
+    {
+        var mine = ++_reads;
+        var tools = await Mediator.Send(new GetAllToolsQuery());
+        var bans = await Mediator.Send(new GetToolMakerBansQuery());
+        if (mine != _reads) return;
+        _lists = new ReviewLists(tools, bans);
+        StateHasChanged();
+    }
+
+    private Task ApproveAsync(ToolRecord tool) => WorksAsync(new ApproveToolCommand(tool.Id), L["{0} is listed", tool.Name]);
+
+    private Task RejectAsync(ToolRecord tool, string reason) =>
+        WorksAsync(new RejectToolCommand(tool.Id, reason), L["{0} was turned down. Its maker reads why on their tool’s page.", tool.Name]);
+
+    private Task<bool> BanAsync(ToolRecord tool, string notes) => WorksAsync(new BanToolMakerCommand(tool.OwnerUserId, notes), L["{0} can no longer make tools.", tool.OwnerName]);
+
+    private Task LiftBanAsync(ToolRecord tool) => WorksAsync(new LiftToolMakerBanCommand(tool.OwnerUserId), L["{0} can make tools again, and theirs read players again.", tool.OwnerName]);
+
+    private async Task<bool> WorksAsync<TCommand>(TCommand command, string done) where TCommand : IRequest
+    {
+        try
+        {
+            await Mediator.Send(command);
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A press on Tool Review didn't get through");
+            Toasts.Fail(Refusal.InWords(problem, L));
+            if (problem is CommunityToolsException) await ReadAsync();
+            return false;
+        }
+
+        Toasts.Say(done);
+        await ReadAsync();
+        return true;
+    }
+}
