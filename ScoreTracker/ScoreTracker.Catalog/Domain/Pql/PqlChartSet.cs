@@ -25,8 +25,6 @@ internal sealed class PqlChartSet
 
     public int Count => _words.Sum(BitOperations.PopCount);
 
-    public bool IsEmpty => _words.All(word => word == 0);
-
     public bool Holds(int chart)
     {
         return (_words[chart / Bits] >> (chart % Bits) & 1) == 1;

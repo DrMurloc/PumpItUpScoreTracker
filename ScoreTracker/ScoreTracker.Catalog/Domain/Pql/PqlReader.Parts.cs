@@ -371,7 +371,6 @@ internal sealed partial class PqlReader
     private PqlCondition Finished(PqlCondition condition, int from)
     {
         _conditions++;
-        condition.IsRewritten = true;
         condition.Place = new PqlPlace(from, LastEnd);
         Rewrite(condition.Place, PqlWriter.Write(condition));
         return condition;

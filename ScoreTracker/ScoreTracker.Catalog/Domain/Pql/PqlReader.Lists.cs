@@ -248,7 +248,7 @@ internal sealed partial class PqlReader
             {
                 var join = new PqlJoin(leavesOut || joinsWithAnd == true, new PqlPlace(piece.From, piece.To));
                 var next = new PqlCondition(condition.Field, isAPiece ? condition.Op : PqlOp.Is, [more])
-                    { Place = new PqlPlace(more.Place.From, LastEnd), IsRewritten = true };
+                    { Place = new PqlPlace(more.Place.From, LastEnd) };
                 _conditions++;
                 joins.Add(join);
                 var needsASpace = piece.From > 0 && !char.IsWhiteSpace(_source.View[piece.From - 1]);

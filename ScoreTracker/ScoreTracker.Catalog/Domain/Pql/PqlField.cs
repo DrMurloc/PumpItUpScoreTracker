@@ -38,8 +38,6 @@ internal sealed class PqlField(string name, string label, PqlKind kind)
 
     public bool HoldsNames => Kind is PqlKind.Choice or PqlKind.List or PqlKind.Scale or PqlKind.Text;
 
-    public bool HoldsFixedNames => Kind is PqlKind.Choice or PqlKind.List or PqlKind.Scale;
-
     public bool Takes(PqlOp op)
     {
         if (Kind == PqlKind.YesNo) return op is PqlOp.Is or PqlOp.IsNot;

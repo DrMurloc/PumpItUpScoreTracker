@@ -50,7 +50,7 @@ internal static class PqlLevels
 
     private static bool KeepsWholeFolders(PqlChartSet charts, PqlMix mix)
     {
-        return Enumerable.Range(0, mix.Charts.Count).GroupBy(chart => mix.Levels[chart])
-            .All(folder => folder.Select(charts.Holds).Distinct().Count() == 1);
+        return mix.Levels.Select((folder, chart) => (folder, charts.Holds(chart))).Distinct().Count() ==
+               mix.Folders.Count;
     }
 }

@@ -64,12 +64,6 @@ internal sealed class PqlCondition(PqlField field, PqlOp op, IReadOnlyList<PqlVa
 
     public IReadOnlyList<PqlValue> Values { get; set; } = values;
 
-    public PqlPlace FieldPlace { get; init; }
-
-    public PqlPlace OpPlace { get; set; }
-
-    public bool IsRewritten { get; set; }
-
     public bool AsksWhetherKnown => Op is PqlOp.Like or PqlOp.NotLike && Values[0].First.Name?.Trim() == "%";
 }
 
