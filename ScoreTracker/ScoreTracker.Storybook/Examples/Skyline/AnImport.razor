@@ -1,0 +1,10 @@
+<div class="piu-stack" data-gap="12">
+    <Skyline Streets="SampleSessions.Forty.WithOnly(_saved, SampleSessions.Forty.Last)" Mix="MixEnum.Phoenix2" Label="Charts passed, folder by folder" At="SampleSessions.Forty.Last" Live="true" Busy="_saved == 0" />
+    <Button OnClick="() => _saved = _saved < _all ? _saved + 10 : 0">@(_saved < _all ? "Save ten more" : "Read again")</Button>
+</div>
+
+@code {
+    private readonly int _all = SampleSessions.Forty.NewIn(SampleSessions.Forty.Last);
+
+    private int _saved;
+}

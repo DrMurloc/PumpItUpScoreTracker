@@ -1,0 +1,43 @@
+<style>
+.pg-wide{width:100%}
+</style>
+
+<Example Of="typeof(Examples.SessionStrip.PullIt)" Title="Pull the bars back, press one, or use the arrow keys. The towers follow at once, and the page hears of the session once you let go." Live="true" />
+
+<Section Title="On somebody’s own page">
+    <p>The dashed place at the end waits for the next session. Once an import has saved something, its session is a bar like the others, and the last of them.</p>
+    <Example Of="typeof(Examples.SessionStrip.OnYourOwnPage)" />
+    <Example Of="typeof(Examples.SessionStrip.WhileAnImportSaves)" />
+</Section>
+
+<Section Title="On a phone">
+    <p>111 sessions are three pixels each, and the thumb needn’t hit one. A finger on its way down the page moves nothing. One that goes eight pixels sideways does, and so does a tap.</p>
+    <Example Of="typeof(Examples.SessionStrip.OnAPhone)" Phone="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="250">
+        <State Label="At rest">@One(7)</State>
+        <State Label="Reached by keyboard" Note="the arrows move it a session">@One(7, held: "focus")</State>
+        <State Label="A session of one play" Note="two pixels high, and marked all the same">@One(4)</State>
+        <State Label="One session">@One(0, 1)</State>
+        <State Label="No connection" Note="when the page needs it"><div class="pg-wide" data-offline><SessionStrip Bars="Some(8)" Value="7" ValueChanged="Nothing" Label="Which session is shown" /></div></State>
+    </States>
+</Section>
+
+<Section Title="From a script">
+    <p>A script of the page hears of every step while the thumb is still down, to change what else belongs to a session.</p>
+    <Snippet Of="SessionStrip/FromAScript" />
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div style="width:300px"><SessionStrip Bars="SampleSessions.Forty.Bars" Value="28" Next="true" Label="Which session is shown" Note="Session 29, 28 Oct" From="23 Aug" To="22 Nov" /></div>;
+
+    private static SessionBar[] Some(int many) => new (int New, int Better)[] { (31, 0), (12, 4), (27, 9), (22, 3), (1, 0), (19, 8), (0, 6), (24, 5) }.Take(many).Select((bar, at) => new SessionBar(bar.New, bar.Better, $"Session {at + 1}")).ToArray();
+
+    private static RenderFragment One(int at, int many = 8, string? held = null) => @<div class="pg-wide" data-held="@held" data-held-part="@(held == null ? null : ".track")"><SessionStrip Bars="Some(many)" Value="at" Label="Which session is shown" Note="Press or drag" /></div>;
+
+    private static void Nothing()
+    {
+    }
+}

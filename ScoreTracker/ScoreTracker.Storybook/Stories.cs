@@ -17,6 +17,7 @@ using ScoreTracker.Storybook.Pages.Overlays;
 using ScoreTracker.Storybook.Pages.Players;
 using ScoreTracker.Storybook.Pages.Progress;
 using ScoreTracker.Storybook.Pages.Scores;
+using ScoreTracker.Storybook.Pages.Sessions;
 using ScoreTracker.Storybook.Pages.Shell;
 using ScoreTracker.Storybook.Pages.Text;
 
@@ -941,6 +942,80 @@ public static class Stories
             Records = [typeof(MonthKey), typeof(PlayerGroups), typeof(PlayerGroup)],
             WorksWith = WorksWith.TheScript,
             Picture = MonthDeckPage.Picture,
+            PictureWidth = 420
+        },
+        new("Skyline", "Skyline", typeof(SkylinePage), GameComponents, "Sessions")
+        {
+            Lede = "Every chart somebody has passed as one light, in a tower for its folder, with a session’s own large and bright on top.",
+            OtherWords = "history progress towers lights passes folders levels session import histogram bar chart timeline",
+            Components = [typeof(Skyline)],
+            Records = [typeof(SkylineStreet), typeof(FolderTower), typeof(TowerLight)],
+            WorksWith = WorksWith.TheScript,
+            Picture = SkylinePage.Picture,
+            PictureWidth = 390
+        },
+        new("SessionStrip", "Session strip", typeof(SessionStripPage), GameComponents, "Sessions")
+        {
+            Lede = "One bar for each session, and a slider over them: pull it back, and the towers go back in time with it.",
+            OtherWords = "timeline slider scrubber history bars histogram time travel sessions import",
+            Components = [typeof(SessionStrip)],
+            Records = [typeof(SessionBar)],
+            WorksWith = WorksWith.TheScript,
+            Picture = SessionStripPage.Picture
+        },
+        new("NightSky", "Night sky", typeof(NightSkyPage), GameComponents, "Sessions")
+        {
+            Lede = "One session by itself, small enough for a card: its new passes over a line, its better scores under it, folder by folder.",
+            OtherWords = "session card thumbnail sparkline miniature histogram passes upscores blocks",
+            Components = [typeof(NightSky)],
+            Records = [typeof(NightColumn)],
+            Picture = NightSkyPage.Picture,
+            PictureWidth = 220
+        },
+        new("Climb", "Climb", typeof(ClimbPage), GameComponents, "Sessions")
+        {
+            Lede = "How something grew, session by session: a column for each, and what that session added at its top.",
+            OtherWords = "progress history steps growth bars columns title folder pumbility way up goal milestone session",
+            Components = [typeof(Climb)],
+            Records = [typeof(ClimbStep), typeof(BarMark)],
+            Playground = ClimbPage.Playground,
+            Picture = ClimbPage.Picture
+        },
+        new("Tries", "Tries", typeof(TriesPage), GameComponents, "Sessions")
+        {
+            Lede = "Every play of a chart up to the pass, as high as each of them got into the song.",
+            OtherWords = "attempts fails breaks stage break pass history try again columns session",
+            Components = [typeof(Tries)],
+            Records = [typeof(Try)],
+            Playground = TriesPage.Playground,
+            Picture = TriesPage.Picture
+        },
+        new("BuiltCard", "Built card", typeof(BuiltCardPage), GameComponents, "Sessions")
+        {
+            Lede = "One thing a session added to, with its own past as the picture. All of it is one press.",
+            OtherWords = "story achievement title folder milestone card history progress what it built on session",
+            Components = [typeof(BuiltCard)],
+            Playground = BuiltCardPage.Playground,
+            Picture = BuiltCardPage.Picture,
+            PictureWidth = 390
+        },
+        new("SessionCard", "Session card", typeof(SessionCardPage), GameComponents, "Sessions")
+        {
+            Lede = "A session among the others: its day, its counts, its night and what it moved.",
+            OtherWords = "history list night import plays passes upscores previous sessions",
+            Components = [typeof(SessionCard)],
+            Playground = SessionCardPage.Playground,
+            Picture = SessionCardPage.Picture,
+            PictureWidth = 390
+        },
+        new("ImportBar", "Import bar", typeof(ImportBarPage), GameComponents, "Sessions")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "Where an import starts, what it says while it runs, and how it ended.",
+            OtherWords = "upload sync piugame progress busy status scores last import",
+            Components = [typeof(ImportBar)],
+            Playground = ImportBarPage.Playground,
+            Picture = ImportBarPage.Picture,
             PictureWidth = 420
         },
         new("ProgressBar", "Progress bar", typeof(ProgressBarPage), GameComponents, "Progress")

@@ -1,0 +1,9 @@
+<div class="piu-stack" data-gap="12">
+    <Skyline id="towers" Streets="SampleSessions.Forty.Streets" Mix="MixEnum.Phoenix2" Label="Charts passed, folder by folder" At="_at" Live="true" />
+    <SessionStrip Bars="SampleSessions.Forty.Bars" @bind-Value="_at" Moves="towers" Label="Which session is shown" Note="Press or drag to go back" From="@SampleSessions.DayOf(0)" To="@SampleSessions.DayOf(39)" />
+    <p class="piu-text" data-size="note" data-tone="muted">The page shows: @SampleSessions.Forty.Bars[_at].Words</p>
+</div>
+
+@code {
+    private int _at = 39;
+}

@@ -1,0 +1,66 @@
+<style>
+.pg-wide{width:100%}
+.pg-wide .street{justify-content:center}
+</style>
+
+<Example Of="typeof(Examples.Skyline.ANight)" Title="The 40th session of somebody who has passed 721 charts. Its new passes are the large lights. Press a tower." Live="true" />
+
+<Section Title="Three lights">
+    <p>A small light is a chart passed before, and those of the last fourteen sessions glow a little. A large one is new in this session. A small one that shines has a better score now.</p>
+</Section>
+
+<Section Title="Whatever it holds">
+    <p>One new pass or 768, and nine charts or 2,930: the towers keep their height, and more lights share a row.</p>
+    <Example Of="typeof(Examples.Skyline.OneNewPass)" Title="One new pass" />
+    <Example Of="typeof(Examples.Skyline.AllAtOnce)" Title="768 at once, by somebody whose first import brought years" />
+    <Example Of="typeof(Examples.Skyline.TheMost)" Title="2,930 charts in 111 sessions" />
+    <Example Of="typeof(Examples.Skyline.TheFirstSessions)" Title="Nine charts, in a second session" />
+</Section>
+
+<Section Title="Which towers there are">
+    <p>That’s the page’s to say. A folder nobody has passed anything in yet is a line with its bubble. Several low folders can share a tower, and so can all of a type that’s hardly played.</p>
+    <Example Of="typeof(Examples.Skyline.MostlyDoubles)" />
+</Section>
+
+<Section Title="On a phone">
+    <p>The two streets stand one over the other. “Co-op” and “to 12” break in two where a tower is narrower than the words.</p>
+    <Example Of="typeof(Examples.Skyline.OnAPhone)" Phone="true" />
+</Section>
+
+<Section Title="While an import saves">
+    <p>A light goes over the towers while it reads. Then ten go on at a time, and those that were on stay as they are.</p>
+    <Example Of="typeof(Examples.Skyline.AnImport)" Live="true" />
+</Section>
+
+<Section Title="Nobody’s sessions yet">
+    <p>The shape of it, dark. It’s the same while the first read isn’t done.</p>
+    <Example Of="typeof(Examples.Skyline.Nobody)" />
+</Section>
+
+<Section Title="Every state of a tower">
+    <States Min="250">
+        <State Label="Nothing new" Note="some of them lately">@One(Tower(0, 5, 11, 12, 14, 14, 19))</State>
+        <State Label="Three new ones">@One(Tower(0, 5, 11, 12, 14, 20, 20, 20))</State>
+        <State Label="A better score">@One(Better(0, 5, 11, 12, 14, 14, 19))</State>
+        <State Label="Tried, not passed yet">@One(Tower())</State>
+        <State Label="Under a mouse">@One(Tower(0, 5, 11, 12, 14, 20), held: "hover")</State>
+        <State Label="Reached by keyboard">@One(Tower(0, 5, 11, 12, 14, 20), held: "focus")</State>
+        <State Label="Several folders" Note="with words in place of a bubble">@One(Tower(0, 5, 11, 12, 14) with { Name = "Doubles up to 12", Level = null, Sign = "to 12" })</State>
+        <State Label="All of a type" Note="its own letter">@One(Tower(0, 5) with { Name = "Doubles", Level = null })</State>
+        <State Label="On Rise">@One(Tower(0, 5, 11, 12, 14, 20) with { Name = "Half-Double 20", Type = ChartType.HalfDouble, Level = 20 }, mix: MixEnum.Rise)</State>
+    </States>
+</Section>
+
+<Section Title="Less motion">
+    <p>The lights are simply on, and nothing goes over them.</p>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div style="width:390px"><Skyline Streets="SampleSessions.Forty.Streets" Mix="MixEnum.Phoenix2" Label="Charts passed, folder by folder" At="SampleSessions.Forty.Last" /></div>;
+
+    private static FolderTower Tower(params int[] sessions) => new("Double 23", ChartType.Double, sessions.Select((session, at) => new TowerLight(session, at)).ToArray()) { Level = 23 };
+
+    private static FolderTower Better(params int[] sessions) => Tower(sessions) with { Lights = sessions.Select((session, at) => new TowerLight(session, at) { Better = at is 1 or 4 ? [20] : [] }).ToArray() };
+
+    private static RenderFragment One(FolderTower tower, string? held = null, MixEnum mix = MixEnum.Phoenix2) => @<div class="pg-wide" data-held="@held" data-held-part="@(held == null ? null : ".tower")"><Skyline Streets="@([new SkylineStreet("Doubles", [tower])])" Mix="mix" Label="Charts passed, folder by folder" At="20" /></div>;
+}

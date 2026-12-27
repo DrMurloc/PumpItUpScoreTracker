@@ -142,6 +142,17 @@ public sealed class PlayPolicyTests
         Assert.Equal(lastBefore, Assert.Single(stored.EarlierJudgedPlays).OccurredAt);
     }
 
+    [Fact]
+    [Trait("Verifies", "NUMBERS-001")]
+    public void JudgmentsCountFromTheSeventeenthOfJulyOn()
+    {
+        var stored = Classify(
+            Kept(ScoreJournalEntry.OfficialImportSource, PlayPolicy.JudgmentsKeptSince.AddSeconds(-1), Judged),
+            Kept(ScoreJournalEntry.OfficialImportSource, PlayPolicy.JudgmentsKeptSince, Judged));
+
+        Assert.Equal(PlayPolicy.JudgmentsKeptSince, Assert.Single(stored.EarlierJudgedPlays).OccurredAt);
+    }
+
     [Theory]
     [Trait("Verifies", "NUMBERS-004")]
     [InlineData(ScoreJournalEntry.ManualSource, "2026-12-01", false, true)]

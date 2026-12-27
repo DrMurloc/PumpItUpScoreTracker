@@ -1,0 +1,70 @@
+@namespace ScoreTracker.Components
+@attribute [Says("The button stays the same one from the press to the end, so whoever pressed it with the keyboard is still on it.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-importbar" role="group" aria-label="@L["Import"]" data-tone="@Tone.Sign()">
+    @if (Picture is { } picture)
+    {
+        @IconArt.Draw(picture)
+    }
+    <span class="words"><b role="@(Tone == Tone.Plain ? null : "status")">@Title</b><small>@Note@if (Note != null && ChildContent != null) {@(" ")}@ChildContent</small></span>
+    <Button Kind="Kind.Primary" Icon="IconName.Upload" Busy="Busy" OnClick="OnImport">@Button</Button>
+    @if (Busy && Part is { } part)
+    {
+        <span class="track" role="progressbar" aria-label="@Title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Math.Floor(Share(part) * 100)"><i style="@FormattableString.Invariant($"--part:{Share(part):0.###}")"></i></span>
+    }
+    else if (Busy)
+    {
+        <span class="track" data-open><i></i></span>
+    }
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("When the last import was, the step it’s at, or what went wrong.")]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    [Says("What it brought, or what to do now.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("Info, Good, Caution or Danger, for an end that needs saying. Each has an icon, and is read aloud.")]
+    public Tone Tone { get; set; }
+
+    [Parameter]
+    [Says("It runs. The button takes no press and has the waiting mark, and the thin bar is there.")]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    [Says("How much is saved, from 0 to 1. Without it the bar only shows that something is going on.")]
+    public double? Part { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("“Import”, “Importing” while it’s busy, “Import again” after one that was cut short.")]
+    public string Button { get; set; } = "";
+
+    [Parameter]
+    [Says("The way to the import options, behind the note.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("The button was pressed. Not sent while it’s busy.")]
+    public EventCallback OnImport { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private IconName? Picture => Tone switch
+    {
+        Tone.Info => IconName.Info,
+        Tone.Good => IconName.Good,
+        Tone.Caution => IconName.Careful,
+        Tone.Danger => IconName.Wrong,
+        _ => null
+    };
+
+    private static double Share(double part) => Math.Clamp(part, 0, 1);
+}
