@@ -14,7 +14,7 @@ public sealed record GraphBar(
     [Says("Where it begins, for a span. Spans of one name that don’t overlap stand in one row, like the charts of a night.")]
     public double? Start { get; init; }
 
-    [Says("What it’s made of, from the foot up, in the order of the key. Their sum is on the bar. One below zero goes the other way, and one with no color is what’s still open.")]
+    [Says("What it’s made of, from the foot up. Their sum is on the bar. Each piece finds its words by its color, so an empty one can be left out. One below zero goes the other way: such bars lie down, with one piece to each side.")]
     public IReadOnlyList<GraphPart> Parts { get; init; } = [];
 
     [Says("What’s read in place of the amount: “24.5”, “57 of 73”.")]
@@ -38,13 +38,17 @@ public sealed record GraphBar(
     [Says("Where a press goes.")]
     public string? Href { get; init; }
 
-    internal double Sum => Parts.Count > 0 ? Parts.Sum(part => part.Amount) : Amount;
+    internal IReadOnlyList<GraphPart> Pieces => Parts.Count > 0 ? Parts : [new GraphPart(Amount, Color)];
 
-    internal double UnderZero => Parts.Where(part => part.Amount < 0).Sum(part => Math.Abs(part.Amount));
+    internal double Sum => Pieces.Sum(piece => piece.Amount);
 
-    internal double OverZero => Parts.Where(part => part.Amount > 0).Sum(part => part.Amount);
+    internal GraphPart? Under => Pieces.FirstOrDefault(piece => piece.Amount < 0);
+
+    internal GraphPart? Over => Pieces.FirstOrDefault(piece => piece.Amount > 0);
 
     internal string LastColor => Parts.LastOrDefault(part => part.Amount > 0)?.Color ?? Color;
 
     internal bool IsDouble => Parts.Count == 0 && Color == GraphPart.Doubles;
+
+    internal double AmountIn(string color) => Pieces.Where(piece => piece.Ink == color).Sum(piece => Math.Abs(piece.Amount));
 }

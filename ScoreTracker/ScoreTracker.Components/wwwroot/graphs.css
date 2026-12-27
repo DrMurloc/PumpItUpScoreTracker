@@ -46,7 +46,7 @@
 .piu-graph .col{position:relative;display:block;min-width:0;border-radius:var(--round-1) var(--round-1) 0 0}
 .piu-graph :is(a,button):is(.col,.row){cursor:pointer}
 .piu-graph .col>.fill{position:absolute;top:min(var(--t),100% - var(--b) - 2px);bottom:var(--b);left:50%;width:clamp(3px,64%,1.75rem);translate:-50%;border-radius:var(--round-1) var(--round-1) 0 0;background:var(--c)}
-.piu-graph[data-many] .col>.fill{width:calc(100% - 2px);border-radius:calc(var(--round-1)/2) calc(var(--round-1)/2) 0 0}
+.piu-graph[data-many] .col>.fill{width:max(1px,100% - 2px);border-radius:calc(var(--round-1)/2) calc(var(--round-1)/2) 0 0}
 .piu-graph .col[data-none]>.fill{display:none}
 .piu-graph .fill[data-parts]{display:flex;flex-direction:column;gap:2px;background:none;overflow:hidden}
 .piu-graph .fill[data-parts]>i{flex:0 1 0;min-height:2px;background:var(--c)}
@@ -162,7 +162,7 @@
 @media(hover:hover){.piu-graphcard>.part>.under>.keys>button:hover>span{text-decoration:underline;text-underline-offset:3px}}
 .piu-graphcard>.part>.under>.keys>button:active{color:var(--mix-primary)}
 .piu-graphcard>.part>.under>.keys>button:focus-visible{outline:2px solid var(--ring);outline-offset:4px}
-.piu-graphcard[data-off~="1"]>.part>:is(.top,.body) [data-s="1"],.piu-graphcard[data-off~="2"]>.part>:is(.top,.body) [data-s="2"],.piu-graphcard[data-off~="3"]>.part>:is(.top,.body) [data-s="3"],.piu-graphcard[data-off~="4"]>.part>:is(.top,.body) [data-s="4"]{display:none}
+.piu-graphcard:has(>.part>.under>.keys>[data-s="1"][aria-pressed=false])>.part>:is(.top,.body) [data-s="1"],.piu-graphcard:has(>.part>.under>.keys>[data-s="2"][aria-pressed=false])>.part>:is(.top,.body) [data-s="2"],.piu-graphcard:has(>.part>.under>.keys>[data-s="3"][aria-pressed=false])>.part>:is(.top,.body) [data-s="3"],.piu-graphcard:has(>.part>.under>.keys>[data-s="4"][aria-pressed=false])>.part>:is(.top,.body) [data-s="4"],.piu-graphcard:has(>.part>.under>.keys>[data-s="5"][aria-pressed=false])>.part>:is(.top,.body) [data-s="5"],.piu-graphcard:has(>.part>.under>.keys>[data-s="6"][aria-pressed=false])>.part>:is(.top,.body) [data-s="6"],.piu-graphcard:has(>.part>.under>.keys>[data-s="7"][aria-pressed=false])>.part>:is(.top,.body) [data-s="7"],.piu-graphcard:has(>.part>.under>.keys>[data-s="8"][aria-pressed=false])>.part>:is(.top,.body) [data-s="8"],.piu-graphcard:has(>.part>.under>.keys>[data-s="9"][aria-pressed=false])>.part>:is(.top,.body) [data-s="9"],.piu-graphcard:has(>.part>.under>.keys>[data-s="10"][aria-pressed=false])>.part>:is(.top,.body) [data-s="10"],.piu-graphcard:has(>.part>.under>.keys>[data-s="11"][aria-pressed=false])>.part>:is(.top,.body) [data-s="11"],.piu-graphcard:has(>.part>.under>.keys>[data-s="12"][aria-pressed=false])>.part>:is(.top,.body) [data-s="12"]{display:none}
 .piu-graphcard>.part>.under>.cut{margin-inline-start:auto;padding-block:.1875rem}
 .piu-graphcard>.part>.more{margin-top:.75rem}
 .piu-graphcard>.part>.body>.numbers{position:absolute;inset:0;visibility:hidden;overflow:hidden;outline:0}

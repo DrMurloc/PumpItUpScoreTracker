@@ -1,8 +1,10 @@
 (() => {
   const CARD = '.piu-graphcard', PLOT = '.plot', FRAME = '.piu-graph .frame', all = (what, within) => [...within.querySelectorAll(what)], cardOf = el => el?.closest?.(CARD) ?? null, stopsOf = card => all(`${PLOT} [data-stop]`, card);
   const made = (name, look, ...inside) => { const el = document.createElement(name); if (look) el.className = look; el.append(...inside); return el; }, copied = el => [...el.childNodes].map(node => node.cloneNode(true));
+  const chosen = new WeakMap();
   const rowOf = (card, at) => { const rows = all('.numbers tbody tr', card); return card.dataset.newest === undefined ? rows[at] : rows.at(-1 - at); };
-  const columnsOf = card => { const keys = all('.keys > [data-s]', card); return keys.length > 1 ? keys.map(key => ({ at: +key.dataset.s, key })) : [{ at: 1 }]; };
+  const keysOf = card => all('.keys > [data-s]', card), isAway = key => key.getAttribute('aria-pressed') === 'false';
+  const columnsOf = card => { const keys = keysOf(card); return keys.length ? keys.filter(key => !isAway(key)).map(key => ({ at: +key.dataset.s, key })) : [{ at: 1 }]; };
   let finger = null;
 
   const rest = card => { if (!card) return; card.removeAttribute('data-reading'); for (const held of all('[data-held]', card)) held.removeAttribute('data-held'); };
@@ -21,7 +23,7 @@
   };
   const nearest = (card, x, y) => {
     let best = 0, least = Infinity;
-    stopsOf(card).forEach((stop, i) => { const at = stop.getBoundingClientRect(), far = Math.max(at.left - x, 0, x - at.right) + 4 * Math.max(at.top - y, 0, y - at.bottom); if (far < least) [least, best] = [far, i]; });
+    stopsOf(card).forEach((stop, i) => { const at = stop.getBoundingClientRect(), far = Math.max(at.left - x, 0, x - at.right) + 4 * Math.max(at.top - y, 0, y - at.bottom); if (far <= least) [least, best] = [far, i]; });
     return best;
   };
   const under = target => cardOf(target?.closest?.(FRAME)), readAt = (card, e) => show(card, nearest(card, e.clientX, e.clientY)), isMouse = e => e.pointerType === 'mouse';
@@ -51,10 +53,13 @@
 
   document.addEventListener('click', e => e.target.closest?.(`${PLOT}[role=group] button[data-arrow]`)?.focus({ preventScroll: true }));
 
-  PIU.arrives(`${CARD} .read`, read => {
-    const card = cardOf(read), held = stopsOf(card).findIndex(stop => stop.dataset.held !== undefined), plot = card.querySelector(`${PLOT}[role=slider]`);
+  const settle = card => {
+    const keys = keysOf(card), held = stopsOf(card).findIndex(stop => stop.dataset.held !== undefined), plot = card.querySelector(`${PLOT}[role=slider]`);
+    if (keys.every(isAway)) for (const key of keys) key.setAttribute('aria-pressed', 'true');
     if (held >= 0) { rest(card); show(card, held); } else if (plot) say(card, Math.min(plot.getAttribute('aria-valuenow'), stopsOf(card).length) - 1);
-  });
+  };
+  PIU.arrives(`${CARD} .read`, read => settle(cardOf(read)));
+  PIU.arrives(`${CARD} .keys > button`, key => { const card = cardOf(key), was = chosen.get(card)?.get(key.textContent); if (was) key.setAttribute('aria-pressed', was); queueMicrotask(() => settle(card)); });
 
   document.addEventListener('click', e => {
     const turn = e.target.closest?.(`${CARD} [data-turn]`), key = e.target.closest?.(`${CARD} .keys > button`), card = cardOf(turn ?? key); if (!card) return;
@@ -62,7 +67,7 @@
       const toNumbers = card.dataset.as !== 'table'; rest(card); if (toNumbers) card.dataset.as = 'table'; else card.removeAttribute('data-as');
       const box = turn.closest('[popover]'); if (box?.matches(':popover-open')) box.hidePopover(); card.querySelector(toNumbers ? '.back' : '[data-how]').focus({ preventScroll: true }); return;
     }
-    const keys = all('.keys > button', card), isOn = each => each.getAttribute('aria-pressed') === 'true'; key.setAttribute('aria-pressed', String(!isOn(key)));
-    if (!keys.some(isOn)) for (const each of keys) each.setAttribute('aria-pressed', 'true'); card.dataset.off = keys.filter(each => !isOn(each)).map(each => each.dataset.s).join(' ');
+    key.setAttribute('aria-pressed', String(isAway(key))); settle(card);
+    chosen.set(card, new Map(keysOf(card).map(each => [each.textContent, each.getAttribute('aria-pressed')])));
   });
 })();

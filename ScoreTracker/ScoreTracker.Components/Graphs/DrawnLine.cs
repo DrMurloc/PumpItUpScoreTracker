@@ -70,7 +70,7 @@ internal sealed class DrawnLine
     }
 
     public static string TinyWay(IReadOnlyList<int> run, Func<int, (double X, double Y)> spot) =>
-        string.Concat(run.Select((step, at) => spot(step) is var (x, y) ? string.Create(CultureInfo.InvariantCulture, $"{(at == 0 ? 'M' : 'L')}{x:0.#} {y:0.#}") : ""));
+        string.Concat(run.Select(spot).Select((point, at) => string.Create(CultureInfo.InvariantCulture, $"{(at == 0 ? 'M' : 'L')}{point.X:0.#} {point.Y:0.#}")));
 
     internal sealed record Reach(double Low, double High);
 }

@@ -39,6 +39,23 @@ public sealed class GraphTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "LIB-024")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
+    public async Task AMouseReadsTheDayItIsNearestToAndOfThatDayTheLastNumber(Engine engine)
+    {
+        await OpenAsync("Graphs", engine);
+        var (first, y) = await PointAsync("#records", 0);
+        var (last, _) = await PointAsync("#records", 3);
+        var read = Page.Locator("#records .read");
+
+        await Page.Mouse.MoveAsync(first + (last - first) * .5f, y);
+        await Expect(read).ToHaveTextAsync("8 Jan21.5");
+        await Page.Mouse.MoveAsync(first + (last - first) * .54f, y);
+        await Expect(read).ToHaveTextAsync("20 Oct22");
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-024")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
     public async Task WhatAFingerReadStaysUntilAPressBesideIt(Engine engine)
     {
         await OpenAsync("LiveGraphs", engine, true);
@@ -124,7 +141,7 @@ public sealed class GraphTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.EvaluateAsync("document.querySelector('#more').click()");
         await Expect(Read).ToContainTextAsync("You 17,541");
         await Expect(Read).ToBeVisibleAsync();
-        await Expect(Weeks.Locator(".plot")).ToHaveAttributeAsync("aria-valuetext", "23 Sep, You 17,541, TWISTR 17,630");
+        await Expect(Weeks.Locator(".plot")).ToHaveAttributeAsync("aria-valuetext", "23 Sep, You 17,541");
         await Expect(theirs).ToBeHiddenAsync();
 
         await Weeks.Locator("[data-how]").ClickAsync();
@@ -137,6 +154,77 @@ public sealed class GraphTests(StorybookFixture storybook) : LabTest(storybook)
         await Weeks.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "You", Exact = true }).ClickAsync();
         await Expect(Weeks.Locator(".keys > button[aria-pressed=true]")).ToHaveCountAsync(2);
         await Expect(theirs).ToBeVisibleAsync();
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-024")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ALineIsGoneExactlyWhenItsKeySaysSo(Engine engine)
+    {
+        await OpenAsync("LiveGraphs", engine);
+        var (yours, theirs) = (Weeks.Locator("path.line[data-s='1']"), Weeks.Locator("path.line[data-s='2']"));
+        var (yourKey, theirKey) = (Weeks.Locator(".keys > button[data-s='1']"), Weeks.Locator(".keys > button[data-s='2']"));
+        await theirKey.ClickAsync();
+        await Expect(theirs).ToBeHiddenAsync();
+
+        foreach (var what in new[] { "anew", "few" })
+        {
+            await PressAsync(what);
+            await Expect(theirKey).ToHaveCountAsync(0);
+            await PressAsync(what);
+            await Expect(theirKey).ToHaveAttributeAsync("aria-pressed", "false");
+            await Expect(Weeks.Locator(".plot")).ToHaveAttributeAsync("aria-valuetext", "14 Oct, You 17,737");
+            await Expect(theirs).ToBeHiddenAsync();
+            await Expect(yours.First).ToBeVisibleAsync();
+        }
+
+        await theirKey.ClickAsync();
+        await yourKey.ClickAsync();
+        await Expect(theirs).ToBeVisibleAsync();
+        await Expect(yours.First).ToBeHiddenAsync();
+        await PressAsync("alone");
+        await Expect(theirs).ToHaveCountAsync(0);
+        await Expect(yourKey).ToHaveAttributeAsync("aria-pressed", "true");
+        await Expect(yours.First).ToBeVisibleAsync();
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-024")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task EachOfTwelveLinesCanGoAndOneThatIsOffAtFirstIsNotThere(Engine engine)
+    {
+        await OpenAsync("Graphs", engine);
+        var keys = Page.Locator("#many .keys > button");
+        await Expect(keys).ToHaveCountAsync(12);
+        await Expect(Page.Locator("#many path.line:visible")).ToHaveCountAsync(12);
+
+        for (var at = 0; at < 12; at++)
+        {
+            var line = Page.Locator($"#many path.line[data-s='{at + 1}']");
+            var isThere = at != 1;
+            await Expect(line).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = isThere });
+            await keys.Nth(at).ClickAsync();
+            await Expect(line).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = !isThere });
+            await Expect(keys.Nth(at)).ToHaveAttributeAsync("aria-pressed", isThere ? "false" : "true");
+        }
+
+        await Expect(Page.Locator("#many path.line:visible")).ToHaveCountAsync(2);
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-024")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task EachBarOfAYearIsThereOnAPhoneToo(Engine engine)
+    {
+        await OpenAsync("Graphs", engine, phone: true);
+
+        var widths = await Page.Locator("#year .col > .fill").EvaluateAllAsync<double[]>("bars => bars.map(bar => bar.getBoundingClientRect().width)");
+
+        Assert.Equal(365, widths.Length);
+        Assert.All(widths, width => Assert.InRange(width, .99, 3));
     }
 
     [Theory]

@@ -29,7 +29,8 @@ internal static class UnderWords
                 : i == 0 && shown.Length > 1 ? $";--gap:1;--need:{((Letters.Ems(words) + Letters.Ems(shown[^1].Words)) * .79 + .5).Rem()}"
                 : "";
             builder.OpenElement(4, "span");
-            builder.AddAttribute(5, "data-end", !reachesTheEnds ? null : at < Edge && at < Letters.Ems(words) * NextTo ? "first" : at > 100 - Edge && 100 - at < Letters.Ems(words) * NextTo ? "last" : null);
+            var edge = Math.Min(Edge, Letters.Ems(words) * NextTo);
+            builder.AddAttribute(5, "data-end", !reachesTheEnds ? null : i == 0 && at < edge ? "first" : i == shown.Length - 1 && 100 - at < edge ? "last" : null);
             builder.AddAttribute(6, "style", $"--x:{at.Percent()}{room}");
             builder.AddContent(7, words);
             builder.CloseElement();

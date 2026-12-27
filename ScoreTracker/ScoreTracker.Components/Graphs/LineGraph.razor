@@ -36,19 +36,19 @@ else if (InACard is not { Rows.Count: 0 })
             {
                 <span class="across" style="--y:@_scale.Top(Threshold.At).Percent()" data-side="@(ClearOn(false) >= ClearOn(true) ? "left" : "right")" data-under="@((_scale.Top(Threshold.At) < NoRoomAbove).When())"><b>@_scale.WordsOf(Threshold)</b></span>
             }
-            @if (Marker != null && LeftOf(XAxis.StepOf(Marker.At)) is var markerAt)
+            @if (Marker is { } marker && IsAcross(marker.At) && LeftOf(XAxis.StepOf(marker.At)) is var markerAt)
             {
-                <span class="upright" style="--x:@markerAt.Percent()" data-left="@((markerAt > FarRight).When())"><b>@Marker.Words</b></span>
+                <span class="upright" style="--x:@markerAt.Percent()" data-left="@((markerAt > FarRight).When())"><b>@marker.Words</b></span>
             }
             @for (var step = 0; step < _steps; step++)
             {
-                <i class="stop" data-stop style="--x:@LeftOf(step).Percent()">@for (var i = _lines.Count - 1; i >= 0; i--) {@Dot(_lines[i], step)}</i>
+                <i class="stop" data-stop style="--x:@LeftOf(step).Percent()">@for (var i = _lines.Length - 1; i >= 0; i--) {@Dot(_lines[i], step)}</i>
             }
-            @if (You != null)
+            @if (_you != null)
             {
-                var spot = $"--x:{LeftOf(XAxis.StepOf(You.X)).Percent()};--y:{_scale.Top(You.Y).Percent()}";
+                var spot = $"--x:{LeftOf(XAxis.StepOf(_you.X)).Percent()};--y:{_scale.Top(_you.Y).Percent()}";
                 <i class="you" style="@spot"></i>
-                <b class="youtag" style="@spot" data-left="@HasRoomOnTheLeft(You).When()">@L["You"]</b>
+                <b class="youtag" style="@spot" data-left="@HasRoomOnTheLeft(_you).When()">@L["You"]</b>
             }
         </div>
         @UnderWords.Drawn(Enumerable.Range(0, _steps).Select(step => (XAxis.IsMarked(step) ? XAxis.At(step) : "", LeftOf(step))).ToArray(), true)
@@ -62,9 +62,13 @@ else if (InACard is not { Rows.Count: 0 })
     private const int Halfway = 50;
     private const int WordsAreHigh = 4;
     private const int LooksOfALine = 3;
+    private const int TinyEdge = 2;
+    private const int TinyWide = 68;
+    private const int TinyHigh = 16;
 
-    private IReadOnlyList<DrawnLine> _lines = [];
+    private DrawnLine[] _lines = [];
     private int _steps;
+    private GraphPoint? _you;
     private Scale _scale = null!;
 
     [Parameter]
@@ -87,11 +91,11 @@ else if (InACard is not { Rows.Count: 0 })
     public GraphMark? Threshold { get; set; }
 
     [Parameter]
-    [Says("One upright line: the level of the chart itself, 23 and “D23”.")]
+    [Says("One upright line: the level of the chart itself, 23 and “D23”. Past the ends of the X axis it’s left out.")]
     public GraphMark? Marker { get; set; }
 
     [Parameter]
-    [Says("Your own point, a diamond.")]
+    [Says("Your own point, a diamond. Past the ends of the X axis it’s left out, and its key with it.")]
     public GraphPoint? You { get; set; }
 
     [Parameter]
@@ -108,39 +112,52 @@ else if (InACard is not { Rows.Count: 0 })
 
     protected override void OnParametersSet()
     {
+        if (!Waits) EachPointHasItsStep();
+        _lines = LinesOf(Series);
+        _steps = _lines.Select(line => line.Points.Count).Append(XAxis?.Steps ?? 0).Max();
+        _you = You is { } you && IsAcross(you.X) ? you : null;
         if (!Tiny) base.OnParametersSet();
         if (Waits) return;
-        _lines = LinesOf(Series);
-        _steps = StepsOf(_lines);
         var numbers = _lines.SelectMany(line => line.Points).OfType<DrawnLine.Reach>().SelectMany(reach => new[] { reach.Low, reach.High }).ToList();
         if (Threshold != null) numbers.Add(Threshold.At);
-        if (You != null) numbers.Add(You.Y);
+        if (_you != null) numbers.Add(_you.Y);
         _scale = _lines.Any(line => line.Look == LineLook.Area) ? Scale.FromZero(YAxis, numbers) : Scale.Around(YAxis, numbers);
     }
 
     internal override GraphNumbers NumbersWith(IReadOnlyList<GraphKey> keys)
     {
-        var (lines, across, up) = (LinesOf(Series), XAxis ?? new(), YAxis ?? new());
-        var its = keys.Where(key => key.Mark != Mark.You).ToArray();
+        var (across, up, left) = (XAxis ?? new(), YAxis ?? new(), keys.Where(key => key.Mark != Mark.You).ToList());
+        var areNamed = _lines.Length > 1 || left.Count > 0;
+        var given = _lines.Select(line => left.Find(key => key.Words == line.Name) is { } key && left.Remove(key) ? key : null).ToArray();
         return new GraphNumbers
         {
             Kind = "line", HasCents = up.HasCents, HasNewestFirst = across.IsTime,
-            Heads = [across.HeadIn(L), .. lines.Select(line => line.Name)],
-            Rows = Enumerable.Range(0, lines.Any(line => line.Last >= 0) ? StepsOf(lines) : 0).Select(step => new GraphRow(across.ReadAt(step), lines.Select(line => Written(line[step], up)).ToArray())).ToArray(),
-            Keys = keys.Count == 0 && lines.Length < 2 ? []
-                : [.. lines.Where(line => keys.Count == 0 || line.Series <= its.Length).Select(line => KeyOf(line, its.ElementAtOrDefault(line.Series - 1))), .. keys.Where(key => key.Mark == Mark.You).Select(key => new DrawnKey("you", key.Words, null))]
+            Heads = [across.HeadIn(L), .. _lines.Select(line => line.Name)],
+            Rows = Enumerable.Range(0, _lines.Any(line => line.Last >= 0) ? _steps : 0).Select(step => new GraphRow(across.ReadAt(step), _lines.Select(line => Written(line[step], up)).ToArray())).ToArray(),
+            Keys = [.. areNamed ? _lines.Zip(given, KeyOf) : [], .. keys.Where(key => key.Mark == Mark.You && _you != null).Select(key => new DrawnKey("you", key.Words, null))]
         };
     }
 
-    private static DrawnKey KeyOf(DrawnLine line, GraphKey? given) =>
-        new(line.Look == LineLook.Dashed ? "line" : line.Look.Name(), given?.Words ?? line.Name, line.Color) { Dash = line.Dash, Series = line.Series, On = given?.On };
-
-    private string Written(DrawnLine.Reach? reach, Axis axis) => reach switch
+    private void EachPointHasItsStep()
     {
-        null => Figure.Dash,
-        var (low, high) when low.Equals(high) => axis.Say(high),
-        var (low, high) => L["{0} to {1}", axis.Say(low), axis.Say(high)]
-    };
+        if (XAxis.Days.Zip(XAxis.Days.Skip(1)).Any(two => two.First > two.Second)) throw new InvalidOperationException($"The days of “{Label}” aren’t in their order.");
+        var known = Series.Where(line => line.Points.Count > 0).ToArray();
+        var steps = XAxis.Steps > 0 ? XAxis.Steps : known.Select(line => line.Points.Count / PointsAStep(line)).FirstOrDefault();
+        if (known.FirstOrDefault(line => line.Points.Count != steps * PointsAStep(line)) is { } odd)
+            throw new InvalidOperationException($"“{odd.Name}” has {odd.Points.Count} points for the {steps} steps of “{Label}”, so nobody can say which is whose. A step without a number is a null.");
+    }
+
+    private static int PointsAStep(GraphLine line) => line.Look == LineLook.Band ? 2 : 1;
+
+    private static DrawnKey KeyOf(DrawnLine line, GraphKey? given) =>
+        new(line.Look == LineLook.Dashed ? "line" : line.Look.Name(), line.Name, line.Color) { Dash = line.Dash, Series = line.Series, On = given?.On };
+
+    private string Written(DrawnLine.Reach? reach, Axis axis)
+    {
+        if (reach == null) return Figure.Dash;
+        var (low, high) = (axis.Say(reach.Low), axis.Say(reach.High));
+        return low == high ? high : L["{0} to {1}", low, high];
+    }
 
     private static DrawnLine[] LinesOf(IReadOnlyList<GraphLine>? series)
     {
@@ -153,9 +170,9 @@ else if (InACard is not { Rows.Count: 0 })
         })).ToArray();
     }
 
-    private int StepsOf(IReadOnlyList<DrawnLine> lines) => lines.Select(line => line.Points.Count).Append(XAxis.Steps).Max();
+    private bool IsAcross(double at) => XAxis?.StepOf(at) is { } step && step >= 0 && step <= _steps - 1;
 
-    private double LeftOf(double step) => _steps > 1 ? 100 * step / (_steps - 1) : Halfway;
+    private double LeftOf(double step) => _steps > 1 ? 100 * XAxis.ShareAt(step, _steps) : Halfway;
 
     private RenderFragment Shapes(DrawnLine line) => @<text>@foreach (var run in line.Runs)
     {
@@ -191,8 +208,9 @@ else if (InACard is not { Rows.Count: 0 })
     private RenderFragment Small(DrawnLine line)
     {
         var known = line.Points.OfType<DrawnLine.Reach>().Select(reach => reach.High).ToArray();
-        var (low, high, last) = (known.Min(), known.Max(), Math.Max(1, line.Points.Count - 1));
-        (double X, double Y) Spot(int step) => (2 + 68.0 * step / last, low.Equals(high) ? 10 : YAxis.Flip ? 2 + 16 * (line[step]!.High - low) / (high - low) : 18 - 16 * (line[step]!.High - low) / (high - low));
+        var (low, high, steps) = (known.Min(), known.Max(), line.Points.Count);
+        double Height(double number) => high > low ? TinyHigh * (YAxis.Flip ? number - low : high - number) / (high - low) : TinyHigh / 2.0;
+        (double X, double Y) Spot(int step) => (TinyEdge + (steps > 1 ? TinyWide * XAxis.ShareAt(step, steps) : 0), TinyEdge + Height(line[step]!.High));
         var (x, y) = Spot(line.Last);
         return @<svg @attributes="More" class="piu-tinyline" viewBox="0 0 72 20" role="img" aria-label="@Label" style="--c:@line.Ink">@foreach (var run in line.Runs) {<path d="@DrawnLine.TinyWay(run, Spot)"></path>}<circle cx="@x.Plain()" cy="@y.Plain()" r="2.25"></circle></svg>;
     }

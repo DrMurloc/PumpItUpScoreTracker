@@ -6,7 +6,7 @@
 @attribute [ReadsVariable("--graph-h", "15rem", "How high the graph is with the words under it.")]
 @inject IStringLocalizer L
 
-<section @attributes="More" class="piu-panel piu-graphcard" aria-labelledby="@_id" data-size="@Size.Word()" data-load="@Load.Word()" aria-busy="@(Load == Load.Ready ? null : "true")" inert="@(Load == Load.Replacing)" data-bare="@((Answer == null && !Waits).When())" data-tall="@((Shown?.IsTall == true).When())" data-newest="@((Shown?.HasNewestFirst == true).When())" data-off="@LinesOff"><div class="part">
+<section @attributes="More" class="piu-panel piu-graphcard" aria-labelledby="@_id" data-size="@Size.Word()" data-load="@Load.Word()" aria-busy="@(Load == Load.Ready ? null : "true")" inert="@(Load == Load.Replacing)" data-bare="@((Answer == null && !Waits).When())" data-tall="@((Shown?.IsTall == true).When())" data-newest="@((Shown?.HasNewestFirst == true).When())"><div class="part">
     <header class="top">
         <h3 class="title" id="@_id" aria-label="@(HasHelp ? Title : null)">@Lead<span>@Title@if (HasHelp) {@(" ")<CascadingValue Value="_showTheNumbers" IsFixed="true"><HelpTip Label="@Title" Text="@(Help ?? "")" data-how /></CascadingValue>}</span></h3>
         @if (Shown != null)
@@ -29,7 +29,7 @@
     <div class="body">
         @if (Waits || TooFew == null)
         {
-            <CascadingValue Value="this">@ChildContent</CascadingValue>
+            <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
         }
         @if (Shown == null && !Waits)
         {
@@ -63,13 +63,16 @@
     private const int ShortNames = 5;
     private const int FewHeads = 4;
     private const int ManyKeys = 3;
+    private const int LinesThatCanGo = 12;
 
     private readonly string _id = $"graph-{Guid.NewGuid():N}"[..14];
+    private readonly List<GraphBase> _graphs = [];
 
     private HelpAct _showTheNumbers = null!;
-    private GraphBase? _graph;
     private GraphNumbers? _numbers;
     private int _said;
+    private int _handedOver;
+    private int _taken;
 
     [Parameter]
     [EditorRequired]
@@ -81,7 +84,7 @@
     public string? Answer { get; set; }
 
     [Parameter]
-    [Says("Mark, words, and whether it’s on. None with one line. Lines bring their own: hand them in to add You, or to let a line be taken away. Bars don’t: name their parts here, from the foot up.")]
+    [Says("Mark, words, and whether it’s on. None with one line. Lines bring their own: hand them in to add You, or, with a line’s own name, to let it be taken away. Bars don’t: name their pieces here, each with its color.")]
     public IReadOnlyList<GraphKey> Keys { get; set; } = [];
 
     [Parameter]
@@ -125,16 +128,24 @@
 
     private string? Cut => Shown?.StartsAt is { } start ? L["Bars start at {0}", start].Value : null;
 
-    private string? LinesOff => Known.Where(key => key is { On: false, Series: not null }).Select(key => key.Series).ToArray() is { Length: > 0 } off ? string.Join(' ', off) : null;
-
     private double RoomForTheWayBack => Letters.Ems(Title) * 1.125 + (Lead == null ? 0 : 2.25) + Letters.Ems(L["Show the graph"]) + 5.5;
 
     protected override void OnInitialized() => _showTheNumbers = new HelpAct(@<button type="button" class="piu-btn turn" data-kind="secondary" data-size="small" data-turn data-local>@IconArt.Draw(IconName.Table)<span class="label">@L["Show the numbers"]</span></button>);
 
+    protected override void OnParametersSet() => _handedOver++;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (_taken != _handedOver) _graphs.FirstOrDefault()?.DrawAgain();
+    }
+
     internal GraphNumbers Take(GraphBase graph)
     {
+        if (!_graphs.Contains(graph)) _graphs.Add(graph);
         var now = graph.NumbersWith(Keys);
-        if ((_graph ??= graph) != graph || now.SaysTheSameAs(_numbers)) return now;
+        if (graph != _graphs[0]) return now;
+        _taken = _handedOver;
+        if (now.SaysTheSameAs(_numbers)) return now;
         _numbers = now;
         _said++;
         StateHasChanged();
@@ -143,9 +154,12 @@
 
     internal void LetGo(GraphBase graph)
     {
-        if (graph != _graph) return;
-        (_graph, _numbers) = (null, null);
-        StateHasChanged();
+        var wasFirst = _graphs.IndexOf(graph) == 0;
+        _graphs.Remove(graph);
+        if (!wasFirst) return;
+        _numbers = null;
+        if (_graphs.FirstOrDefault() is { } next) next.DrawAgain();
+        else StateHasChanged();
     }
 
     private static string RoomToRead(GraphNumbers numbers)
@@ -160,8 +174,8 @@
 
     private static RenderFragment Number(GraphNumbers numbers, string words) => numbers.HasCents ? Figure.WithQuietCents(words) : @<text>@words</text>;
 
-    private RenderFragment KeyOf(DrawnKey key) => key.On is { } on && key.Series != null
-        ? @<button type="button" data-local aria-pressed="@(on ? "true" : "false")" data-s="@key.Series">@key.Picture<span>@key.Words</span></button>
+    private RenderFragment KeyOf(DrawnKey key) => key is { On: { } on, Series: <= LinesThatCanGo }
+        ? @<button @key="(key.Words, key.Series)" type="button" data-local aria-pressed="@(on ? "true" : "false")" data-s="@key.Series">@key.Picture<span>@key.Words</span></button>
         : @<span data-s="@key.Series">@key.Picture<span>@key.Words</span></span>;
 
     private RenderFragment TableOf(GraphNumbers numbers)

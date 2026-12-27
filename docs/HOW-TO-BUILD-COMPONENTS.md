@@ -195,10 +195,13 @@ page may have lost its picture, and the copy would stay without one.
 - **A graph stands in a `GraphCard` and tells it what it shows.** The card makes the table, the key and the line for one
   point from that, so nothing is typed twice. A point nobody has is `null`, and with too few of them the card's `TooFew`
   says what's missing.
-- **Lines bring their own words for the key, bars don't:** name their parts in the card's `Keys`, from the foot up. A key
-  can be pressed once it says `On`.
+- **A name finds its numbers by what it is, never by its place.** A line has its own name, and a key you hand in for it
+  has the same one: with `On` it can be pressed. A piece of a bar finds its key by its color, so an empty piece can stay
+  away. What no key names is called "Other".
+- **What can't be matched is an error, not a guess:** more or fewer points than the axis has steps, days that aren't in
+  their order, two keys of one color, and a bar in pieces that doesn't start at zero. Days stand as far apart as they are.
 - **How an axis writes its numbers is a function:** `Written.Cents`, `Written.Place`, or one of yours. Without `From` and
-  `To` a line finds round numbers by itself.
+  `To`, or where a number is past them, a line finds round numbers by itself.
 - **A new kind of graph** inherits `GraphBase` and says its numbers in `NumbersWith`. The styles of a bar cut in parts
   and of a spread are in the mock already. `bring.js` leaves them out until somebody takes them off its `LATER`.
 - **On a page of the storybook,** `data-reads-at="4"` on a card holds its fifth point, and `data-as="table"` shows its

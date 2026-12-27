@@ -15,6 +15,12 @@ public abstract class GraphBase : ComponentBase, IDisposable
 
     protected override void OnParametersSet() => InACard = Card?.Take(this);
 
+    internal void DrawAgain()
+    {
+        OnParametersSet();
+        StateHasChanged();
+    }
+
     public void Dispose()
     {
         Card?.LetGo(this);

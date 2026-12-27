@@ -3,6 +3,8 @@
 .pg-wide{grid-column:1/-1}
 .pg-pair{display:grid;gap:1rem;grid-template-rows:1fr auto}
 .pg-list .pg-more{margin-top:.25rem}
+.pg-untold{width:100%}
+.pg-untold :is(.break,.cut){display:none}
 </style>
 
 <Play />
@@ -20,7 +22,7 @@
 <Section Title="Where bars start">
     <Duo>
         <Do Title="It says so" Note="A break at the foot, and under it the number they start at."><GraphCard Title="Your top 50" Size="Size.Small" Keys="SampleBars.SinglesAndDoubles"><BarGraph Label="Your top 50, best first" BarHead="Chart" Bars="SampleBars.YourFifty" YAxis="SampleBars.Worth" StartsAt="340" /></GraphCard></Do>
-        <Dont Title="It says nothing" Note="The first looks twice as good as the last. It’s worth 12.74 more."><GraphCard Title="Your top 50" Size="Size.Small" Keys="SampleBars.SinglesAndDoubles"><BarGraph Label="Your top 50, best first" BarHead="Chart" Bars="SampleBars.YourFifty" YAxis="@(new(340, 364.07) { Write = Written.Cents, Marks = [350, 360], Name = "PUMBILITY" })" /></GraphCard></Dont>
+        <Dont Title="It says nothing" Note="The first looks twice as good as the last. It’s worth 12.74 more."><div class="pg-untold"><GraphCard Title="Your top 50" Size="Size.Small" Keys="SampleBars.SinglesAndDoubles"><BarGraph Label="Your top 50, best first" BarHead="Chart" Bars="SampleBars.YourFifty" YAxis="@(new(340, 364.07) { Write = Written.Cents, Marks = [350, 360], Name = "PUMBILITY" })" /></GraphCard></div></Dont>
     </Duo>
 </Section>
 
@@ -33,7 +35,7 @@
     <States Min="270">
         <State Label="At rest"><GraphCard Title="Your top 50, by level" Size="Size.Small" Keys="SampleBars.SinglesAndDoubles">@ByLevel</GraphCard></State>
         <State Label="A bar held"><GraphCard Title="Your top 50, by level" Size="Size.Small" Keys="SampleBars.SinglesAndDoubles" data-reads-at="1">@ByLevel</GraphCard></State>
-        <State Label="With a line"><GraphCard Title="Your top 25" Size="Size.Small" Keys="SampleBars.SinglesAndDoubles"><BarGraph Label="Your top 50, best first" BarHead="Chart" Bars="SampleBars.YourFifty[..25]" YAxis="SampleBars.Worth" StartsAt="340" Threshold="Last" /></GraphCard></State>
+        <State Label="With a line"><GraphCard Title="Your top 25" Size="Size.Small" Keys="SampleBars.SinglesAndDoubles"><BarGraph Label="Your top 50, best first" BarHead="Chart" Bars="SampleBars.YourFifty.Take(25).ToArray()" YAxis="SampleBars.Worth" StartsAt="340" Threshold="Last" /></GraphCard></State>
         <State Label="50 bars, and six faint ones" Note="They’re right outside"><GraphCard Title="Your top 50" Size="Size.Small" Keys="SampleBars.AndTheWaitingRoom"><BarGraph Label="Your top 50 and the six outside it, best first" BarHead="Chart" Bars="SampleBars.AndSixOutside" YAxis="SampleBars.Worth" StartsAt="340" Threshold="Last" /></GraphCard></State>
         <State Label="One far above the rest, one with nothing"><GraphCard Title="Luzia’s week" Answer="49 of 64 charts on Saturday." Size="Size.Small">@Luzia</GraphCard></State>
         <State Label="Before the numbers are there"><GraphCard Title="Luzia’s week" Size="Size.Small" Load="Load.First">@Luzia</GraphCard></State>
@@ -69,7 +71,7 @@
 
     private static GraphBar[] BarsOf(Turned turned, MixEnum mix)
     {
-        var bars = SampleBars.YourFifty[..Many(turned)];
+        var bars = SampleBars.YourFifty.Take(Many(turned)).ToArray();
         return !turned.Is("Horizontal") ? bars : bars.Zip(SampleScores.TopFifty, (bar, score) => bar with { Label = score.Chart.Song.Name, Name = score.Name, Picture = @<DifficultyBubble Chart="score.Chart" Mix="mix" /> }).ToArray();
     }
 

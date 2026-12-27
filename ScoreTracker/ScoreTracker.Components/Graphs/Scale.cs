@@ -31,16 +31,18 @@ internal sealed class Scale
 
     public static Scale FromZero(Axis axis, IReadOnlyCollection<double> numbers)
     {
-        var (low, high) = (numbers.Append(0).Min(), numbers.Append(0).Max());
-        return new Scale(axis, axis.From ?? low, axis.To ?? (low < high ? high : 1), numbers.All(double.IsInteger));
+        var all = All(axis, numbers);
+        var (low, high) = (all.Append(axis.From ?? 0).Min(), all.Append(axis.To ?? 0).Max());
+        return new Scale(axis, low, low < high ? high : low + 1, numbers.All(double.IsInteger));
     }
 
     public static Scale Around(Axis axis, IReadOnlyCollection<double> numbers)
     {
-        var areWhole = numbers.All(double.IsInteger);
-        var (low, high) = (axis.From ?? numbers.DefaultIfEmpty().Min(), axis.To ?? numbers.DefaultIfEmpty(1).Max());
-        if (axis is { From: null } or { To: null }) (low, high) = Rounded(low, high, areWhole);
-        return new Scale(axis, axis.From ?? low, axis.To ?? high, areWhole);
+        var (all, areWhole) = (All(axis, numbers), numbers.All(double.IsInteger));
+        var (from, to) = (all.Any(number => number < axis.From) ? null : axis.From, all.Any(number => number > axis.To) ? null : axis.To);
+        var (low, high) = (from ?? all.DefaultIfEmpty().Min(), to ?? all.DefaultIfEmpty(1).Max());
+        if (from == null || to == null) (low, high) = Rounded(low, high, areWhole);
+        return new Scale(axis, from ?? low, to ?? high, areWhole);
     }
 
     public string Say(double number) => _axis.Say(number);
@@ -48,12 +50,16 @@ internal sealed class Scale
     public string WordsOf(GraphMark mark)
     {
         var number = _axis.HasCents && double.IsInteger(mark.At) ? Written.Number(mark.At) : _axis.Say(mark.At);
-        return mark.Words.Length == 0 ? number : Marks.Any(each => each.At.Equals(mark.At)) ? mark.Words : $"{mark.Words}: {number}";
+        return mark.Words.Length == 0 ? number : Marks.Any(each => Math.Abs(each.At - mark.At) < Close) ? mark.Words : $"{mark.Words}: {number}";
     }
 
     public double Top(double number) => Share(_axis.Flip ? number - From : To - number);
 
     public double Left(double number) => Share(number - From);
+
+    public double Within(double number) => Math.Clamp(number, From, To);
+
+    private static double[] All(Axis axis, IReadOnlyCollection<double> numbers) => [.. numbers, .. axis.Marks.Select(mark => mark.At)];
 
     private static (double Low, double High) Rounded(double low, double high, bool areWhole)
     {

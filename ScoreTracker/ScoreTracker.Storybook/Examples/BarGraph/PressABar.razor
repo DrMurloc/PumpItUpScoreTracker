@@ -1,5 +1,5 @@
 @inherits MyCharts
-<GraphCard Title="Your top 50, by level" Answer="@Answer" Size="Size.Small" Keys="@([new(Mark.Bar, "Singles"), new(Mark.Split, "Doubles")])">
+<GraphCard Title="Your top 50, by level" Answer="@Answer" Size="Size.Small" Keys="@([new(Mark.Bar, "Singles", "chart-singles"), new(Mark.Split, "Doubles", "chart-doubles")])">
     <ChildContent>
         <BarGraph Label="Your top 50, by level" BarHead="Level" Bars="@SampleBars.ByLevel.Select(bar => bar with { Picked = bar.Label == $"{_level}" }).ToArray()" YAxis="SampleGraphs.Charts" OnPick="Show" />
     </ChildContent>

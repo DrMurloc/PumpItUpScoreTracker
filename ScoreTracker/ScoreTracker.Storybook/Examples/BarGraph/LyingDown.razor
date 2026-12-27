@@ -3,7 +3,7 @@
         <BarGraph Horizontal="true" Label="Charts played this week, by player" BarHead="Player" Bars="Players" YAxis="SampleGraphs.Charts" />
     </GraphCard>
     <div class="pg-pair">
-        <GraphCard Title="Against your peers, by skill" Answer="Ahead on Runs, behind on Brackets." Help="@("How many charts with that skill you score lower or higher on than the middle of your 94 peers.")" Keys="@([new(Mark.Bar, "Behind"), new(Mark.Bar, "Ahead")])">
+        <GraphCard Title="Against your peers, by skill" Answer="Ahead on Runs, behind on Brackets." Help="@("How many charts with that skill you score lower or higher on than the middle of your 94 peers.")" Keys="@([new(Mark.Bar, "Behind", "graph-quiet"), new(Mark.Bar, "Ahead", "mix-primary")])">
             <BarGraph Horizontal="true" Label="Your charts against your peers, by skill" BarHead="Skill" Bars="_skills" YAxis="SampleGraphs.Charts" />
         </GraphCard>
         <GraphCard Title="Your night and TWISTR’s" Answer="36 charts against 35. You rested 7 minutes longer." Help="@("Every block is one chart, in the 1:45:00 of the run. The gaps are rests.")">

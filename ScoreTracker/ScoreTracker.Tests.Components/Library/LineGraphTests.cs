@@ -1,3 +1,4 @@
+using System.Globalization;
 using Bunit;
 using ScoreTracker.Components;
 using Xunit;
@@ -22,6 +23,59 @@ public sealed class LineGraphTests : ComponentTestBase
 
         Assert.Equal(["M0 100L16.667 50", "M83.333 50L100 0"], graph.FindAll("path.line").Select(line => line.GetAttribute("d")));
         Assert.Equal((7, 4), (graph.FindAll("[data-stop]").Count, graph.FindAll(".dot").Count));
+    }
+
+    [Fact]
+    [Trait("Verifies", "LIB-024")]
+    public void DaysStandAsFarApartAsTheyAre()
+    {
+        DateOnly[] days = [new(2026, 1, 1), new(2026, 1, 8), new(2026, 1, 15), new(2026, 10, 20)];
+        var line = new GraphLine("Singles level", [21, 21.5, 21.5, 22]);
+        var graph = Graph(new Axis { Days = days }, new Axis(21, 22), line);
+
+        Assert.Equal(["--x:0%", "--x:2.397%", "--x:4.795%", "--x:100%"], graph.FindAll(".stop").Select(stop => stop.GetAttribute("style")));
+        Assert.Equal("M0 100L2.397 50L4.795 50L100 0", graph.Find("path.line").GetAttribute("d"));
+        Assert.Equal([("1 Jan", "--x:0%"), ("8 Jan", "--x:2.397%"), ("15 Jan", "--x:4.795%"), ("20 Oct", "--x:100%")], graph.FindAll(".x > span").Select(word => (word.TextContent, word.GetAttribute("style")!.Split(';')[0])));
+        Assert.Equal(["first", null, null, "last"], graph.FindAll(".x > span").Select(word => word.GetAttribute("data-end")));
+
+        var tiny = RenderComponent<LineGraph>(p => p.Add(g => g.Tiny, true).Add(g => g.Label, "Singles level").Add(g => g.Series, [line]).Add(g => g.XAxis, new Axis { Days = days }).Add(g => g.YAxis, new Axis()));
+        Assert.Equal("M2 18L3.6 10L5.3 10L70 2", tiny.Find("path").GetAttribute("d"));
+    }
+
+    [Theory]
+    [InlineData("2025-10-21", "21 Oct", "20 Oct")]
+    [InlineData("2025-10-20", "20 Oct 2025", "20 Oct 2026")]
+    [Trait("Verifies", "LIB-024")]
+    public void DaysThatCoverAYearAreWrittenWithIt(string from, string first, string last)
+    {
+        var graph = Graph(new Axis { Days = [DateOnly.Parse(from, CultureInfo.InvariantCulture), new(2026, 10, 20)] }, new Axis(21, 22), new GraphLine("Singles level", [21, 22]));
+
+        Assert.Equal([first, last], graph.FindAll(".x > span").Select(word => word.TextContent));
+    }
+
+    [Fact]
+    public void TwoNumbersOfOneDayStandOverEachOther()
+    {
+        var graph = Graph(new Axis { Days = [new(2026, 1, 1), new(2026, 1, 5), new(2026, 1, 5), new(2026, 1, 9)] }, new Axis(0, 100), new GraphLine("Singles level", [0, 25, 75, 100]));
+        var oneDay = Graph(new Axis { Days = [new(2026, 1, 5), new(2026, 1, 5)] }, new Axis(0, 100), new GraphLine("Singles level", [25, 75]));
+
+        Assert.Equal("M0 100L50 75L50 25L100 0", graph.Find("path.line").GetAttribute("d"));
+        Assert.Equal("M50 75L50 25", oneDay.Find("path.line").GetAttribute("d"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "LIB-024")]
+    public void PointsThatDoNotFitTheirStepsAreAnErrorAndNotAGuess()
+    {
+        Axis weeks = new() { Days = [new(2026, 10, 7), new(2026, 10, 14), new(2026, 10, 21)] };
+        void Refuses(string words, Axis along, params GraphLine[] lines) => Assert.Contains(words, Assert.Throws<InvalidOperationException>(() => Graph(along, new Axis(0, 100), lines)).Message);
+
+        Refuses("“PUMBILITY” has 2 points for the 3 steps", weeks, new GraphLine("PUMBILITY", [50, 60]));
+        Refuses("“Middle half” has 5 points for the 3 steps", weeks, new GraphLine("Middle half", [40, 60, 45, 65, 50], LineLook.Band));
+        Refuses("“TWISTR” has 1 points for the 2 steps", new Axis(), new GraphLine("You", [50, 60]), new GraphLine("TWISTR", [50]));
+        Refuses("aren’t in their order", new Axis { Days = [new(2026, 10, 14), new(2026, 10, 7)] }, new GraphLine("PUMBILITY", [50, 60]));
+
+        Assert.Empty(Graph(weeks, new Axis(0, 100), new GraphLine("Nobody read it yet", [])).FindAll("path"));
     }
 
     [Theory]
@@ -86,6 +140,44 @@ public sealed class LineGraphTests : ComponentTestBase
         Assert.Equal(("--y:20%", "To get past: 80"), (graph.Find(".across").GetAttribute("style"), graph.Find(".across").TextContent));
         Assert.Equal(("--x:62.5%;--y:10%", "You"), (graph.Find(".you").GetAttribute("style"), graph.Find(".youtag").TextContent));
         Assert.Equal(("--x:75%", "D23"), (graph.Find(".upright").GetAttribute("style"), graph.Find(".upright").TextContent));
+    }
+
+    [Theory]
+    [InlineData(27.4, 27, "100", false)]
+    [InlineData(19.5, 19, "100", false)]
+    [InlineData(22.5, 23, "150", true)]
+    [InlineData(20, 24, "150", true)]
+    [Trait("Verifies", "LIB-024")]
+    public void WhatIsPastTheEndsOfItsLevelsIsLeftOutAndYourKeyWithIt(double yours, double level, string top, bool areThere)
+    {
+        var card = RenderComponent<GraphCard>(p => p.Add(c => c.Title, "Scores").Add(c => c.Keys, [new(Mark.You, "You")]).AddChildContent<LineGraph>(g => g.Add(x => x.Label, "Scores, by level").Add(x => x.Series, [new GraphLine("Middle", [10, 20, 30, 40, 50])])
+            .Add(x => x.XAxis, Levels).Add(x => x.YAxis, new Axis(0, 100)).Add(x => x.You, new GraphPoint(yours, 140)).Add(x => x.Marker, new GraphMark(level, "The chart"))));
+
+        Assert.All([".you", ".youtag", ".upright", ".keys > *"], each => Assert.Equal(areThere ? 1 : 0, card.FindAll(each).Count));
+        Assert.Equal(top, card.FindAll(".y > span").Last().TextContent);
+    }
+
+    [Theory]
+    [InlineData(0d, 100d, 10, 104, null, "0 50 100 150")]
+    [InlineData(0d, 100d, 10, 90, 120d, "0 50 100 150")]
+    [InlineData(900_000d, 1_000_000d, 874_312, 990_000, null, "850,000 900,000 950,000 1,000,000")]
+    [InlineData(900_000d, null, 910_000, 990_000, null, "900,000 925,000 950,000 975,000 1,000,000")]
+    [Trait("Verifies", "LIB-024")]
+    public void AnEndThatANumberIsPastMovesToTheRoundNumberBehindIt(double? from, double? to, double low, double high, double? toGetPast, string marks)
+    {
+        var graph = RenderComponent<LineGraph>(p => p.Add(g => g.Label, "Scores").Add(g => g.Series, [new GraphLine("Average", [low, high])]).Add(g => g.XAxis, new Axis(20, 21)).Add(g => g.YAxis, new Axis(from, to)).Add(g => g.Threshold, toGetPast is { } at ? new GraphMark(at, "To get past") : null));
+
+        Assert.Equal(marks, string.Join(' ', graph.FindAll(".y > span").Select(mark => mark.TextContent)));
+        Assert.All(graph.FindAll(".y > span, .dot, .across"), each => Assert.InRange(Percent.Of(each, "--y"), 0, 100));
+    }
+
+    [Fact]
+    [Trait("Verifies", "LIB-024")]
+    public void TheNumbersYouPutBesideItAreOnItToo()
+    {
+        var graph = Graph(new Axis(20, 21), new Axis { Marks = [0, 50, 100] }, new GraphLine("Average", [20, 73]));
+
+        Assert.Equal([("0", 100d), ("50", 50d), ("100", 0d)], graph.FindAll(".y > span").Select(mark => (mark.TextContent, Percent.Of(mark, "--y"))));
     }
 
     [Fact]

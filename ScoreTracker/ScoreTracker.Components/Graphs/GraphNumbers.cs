@@ -24,7 +24,7 @@ internal sealed record GraphNumbers
 
     public bool IsTall => Lies && Rows.Count > Tall;
 
-    public IReadOnlyList<DrawnKey?> ReadKeys => Keys.Where(key => key.Series != null).ToArray() is { Length: > 1 } keys ? keys : new DrawnKey?[] { null };
+    public IReadOnlyList<DrawnKey?> ReadKeys => Keys.Where(key => key.Series != null).ToArray() is { Length: > 0 } keys ? keys : new DrawnKey?[] { null };
 
     public string Said(int row) => string.Join(", ", ReadKeys.Select(key => (key == null ? "" : $"{key.Words} ") + Rows[row].Numbers[(key?.Series ?? 1) - 1]).Prepend(Rows[row].Name));
 

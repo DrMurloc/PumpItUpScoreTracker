@@ -5,15 +5,16 @@ namespace ScoreTracker.Components;
 
 [Says("What stands along one side of a graph.")]
 public sealed record Axis(
-    [property: Says("Its first number. Without one, bars begin at zero, and a line at the round number under its lowest.")] double? From = null,
-    [property: Says("Its last number. An X axis has a step for each whole number between the two.")] double? To = null)
+    [property: Says("Its first number, unless one is lower. Without it, bars begin at zero, and a line at the round number under its lowest.")] double? From = null,
+    [property: Says("Its last number, unless one is higher. An X axis has a step for each whole number between the two.")] double? To = null)
 {
     private const string LongMonth = "MMMM";
     private const string Month = "MMM";
     private const string InEnglish = "d MMM";
     private const double Close = 1e-6;
+    private const double Middle = .5;
 
-    [Says("The steps of an X axis as days. They’re written in the reader’s language, and the table has the newest first.")]
+    [Says("The steps of an X axis as days, the first one first. Each stands where its day is, so two that are far apart look it. One without a number still belongs here, with a null in the line, or the line has no gap. They’re written in the reader’s language, with the year once they cover one, and the table has the newest first.")]
     public IReadOnlyList<DateOnly> Days { get; init; } = [];
 
     [Says("The steps of an X axis as words: grades, seasons.")]
@@ -31,7 +32,7 @@ public sealed record Axis(
     [Says("The numbers that stand along it: `[0, 50, 100]`, or with words of their own: `new(1800, “0:30”)`. Without any they’re round ones.")]
     public IReadOnlyList<GraphMark> Marks { get; init; } = [];
 
-    [Says("Puts the lowest at the top, for places.")]
+    [Says("Puts the lowest at the top, for a line of places.")]
     public bool Flip { get; init; }
 
     internal bool IsTime => Days.Count > 0;
@@ -55,8 +56,19 @@ public sealed record Axis(
 
     internal double StepOf(double number) => From is { } from && !IsTime ? number - from : number;
 
-    private static string DayOf(DateOnly day)
+    internal double ShareAt(double step, int steps)
     {
+        if (!IsTime) return step / (steps - 1);
+        var before = Math.Clamp((int)step, 0, steps - 2);
+        var (here, next, all) = (DaysSince(before), DaysSince(before + 1), DaysSince(steps - 1));
+        return all > 0 ? (here + (next - here) * (step - before)) / all : Middle;
+    }
+
+    private double DaysSince(int step) => Days[step].DayNumber - Days[0].DayNumber;
+
+    private string DayOf(DateOnly day)
+    {
+        if (Days[^1] >= Days[0].AddYears(1)) return Components.Days.InWords(day);
         var reader = CultureInfo.CurrentUICulture;
         return reader.TwoLetterISOLanguageName == "en" ? day.ToString(InEnglish, CultureInfo.InvariantCulture) : day.ToString(reader.DateTimeFormat.MonthDayPattern.Replace(LongMonth, Month), reader);
     }

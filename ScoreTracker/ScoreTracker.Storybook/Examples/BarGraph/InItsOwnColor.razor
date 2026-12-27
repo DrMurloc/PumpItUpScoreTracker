@@ -5,7 +5,7 @@
     <GraphCard Title="Plates on Odin D23" Answer="41 of 128 have Marvelous Game.">
         <BarGraph Label="Plates on Odin D23, 128 players" BarHead="Plate" Bars="_plates" YAxis="@(new() { Name = "Players" })" />
     </GraphCard>
-    <GraphCard Title="Your top 50, by level" Answer="33 of 50 are level 21 or 22." Help="@("A double is played on two pads, so its bar is two bars.")" Keys="@([new(Mark.Bar, "Singles"), new(Mark.Split, "Doubles")])">
+    <GraphCard Title="Your top 50, by level" Answer="33 of 50 are level 21 or 22." Help="@("A double is played on two pads, so its bar is two bars.")" Keys="@([new(Mark.Bar, "Singles", "chart-singles"), new(Mark.Split, "Doubles", "chart-doubles")])">
         <BarGraph Label="Your top 50, by level" BarHead="Level" Bars="SampleBars.ByLevel" YAxis="SampleGraphs.Charts" />
     </GraphCard>
     <GraphCard Title="Of 100 passes on each level" Answer="Up to level 22, most have 970,000 or more." Help="@("Everyone’s best on every single and double.")" Keys="SampleBars.ScoresOfAHundred">
