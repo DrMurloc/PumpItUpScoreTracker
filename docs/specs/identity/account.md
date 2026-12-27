@@ -333,7 +333,8 @@ open Ways to sign in whatever else it says.
 | Undo an import, in Your data | `open=undo`, `/Account/Data/Undo` | UNDO-005 |
 | Delete scores and other data, in Your data | `open=delete`, `/Account/Data/Delete` | DELDATA-001 |
 | Delete your account, in Delete scores and other data | `open=leave` | DELDATA-010 |
-| Your peers, Score colors and glow | `tab=peers`, the Peers & score colors tab | PEERS-001 |
+| Your peers | `open=peers`, `tab=peers` | PEERS-001 |
+| Score colors and glow | `open=colors` | PEERS-001 |
 | Site colors | `open=theme` | THEME-003 |
 | Language | `open=language` | LANG-007 |
 | Ways to sign in | `tab=signin`, the Sign-In Methods tab | SIGNMETH-001 |
