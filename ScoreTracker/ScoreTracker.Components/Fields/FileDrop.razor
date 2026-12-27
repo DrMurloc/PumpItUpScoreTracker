@@ -138,10 +138,11 @@
 
     private async Task SendAsync()
     {
+        if (Given == null) return;
         var (turn, file) = (++_turn, _file);
         for (var isFirst = true; turn == _turn; isFirst = false)
         {
-            Given = Given! with { HasStopped = false, StartsAgain = false };
+            Given = Given with { HasStopped = false, StartsAgain = false };
             try
             {
                 await OnFile.InvokeAsync(file);
