@@ -203,6 +203,11 @@ export function start(home, server) {
     else part('wins').remove();
     return row;
   };
+  const noneShown = () => {
+    if (day === null) return numbers.lately[numbers.stats.indexOf(stat)] ?? words.stats[stat].noneAtTheStart;
+    const sums = sumsOn(stat, day);
+    return sums.sum ? phrase(stat, sums) : words.nobodyThatDay[stat];
+  };
   function tellTheLatest() {
     const feed = $('[data-cm-feed]');
     if (!feed) return;
@@ -210,7 +215,7 @@ export function start(home, server) {
       const isNewDay = session.ago !== sessions[i - 1]?.ago;
       return [...isNewDay ? [Object.assign(make('li', Object.assign(make('h3', atTheStart(dayName(session.ago))), { className: 'piu-eyebrow' })), { className: 'day' })] : [], late(session)];
     });
-    feed.replaceChildren(...rows.length ? rows : [Object.assign(make('li', day === null ? words.noSessionsYet : words.nobodyThatDay[stat]), { className: 'cm-none' })]);
+    feed.replaceChildren(...rows.length ? rows : [Object.assign(make('li', noneShown()), { className: 'cm-none' })]);
     offerMore($('[data-cm-later]'), sessions.length - most, SESSIONS_AT_ONCE, words.showMore);
   }
 

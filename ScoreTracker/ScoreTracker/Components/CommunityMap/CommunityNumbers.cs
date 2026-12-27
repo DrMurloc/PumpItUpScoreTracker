@@ -18,6 +18,8 @@ public sealed record CommunityNumbers(string Json, IReadOnlyList<Chart> Charts, 
 
     public bool HasSessions { get; private init; }
 
+    public string? PlayedLately { get; private init; }
+
     public static CommunityNumbers Of(CommunityAnswers answers, IReadOnlyList<PlayerHere> players, int turn, DateTimeOffset now, IStringLocalizer<App> l)
     {
         var at = players.Select((player, i) => (player.User.Id, i)).ToDictionary(player => player.Id, player => player.i);
@@ -40,6 +42,7 @@ public sealed record CommunityNumbers(string Json, IReadOnlyList<Chart> Charts, 
             Turn = turn,
             Stats = answers.Stats.Select(stat => stat.ToString()),
             Week = stats.ToDictionary(stat => stat.Value, stat => new[] { stat.Figure, stat.Words }),
+            Lately = answers.Stats.Select(Lately),
             Days = answers.Group.Counted.Activity.Days.Select(day => answers.Stats.Select(stat => SumOn(stat, day[stat].Sum))),
             Countries = countries.Select(country => new[] { country.Name, country.Flag }),
             People = players.Select(player => new object?[]
@@ -55,7 +58,12 @@ public sealed record CommunityNumbers(string Json, IReadOnlyList<Chart> Charts, 
             }),
             Charts = charts.Select(chart => new object[] { chart.Id, chart.Song.Name.ToString(), chart.Song.ImagePath.ToString(), SignOf(chart) })
         }, JsonSerializerOptions.Web), charts.DistinctBy(SignOf).ToArray(), wins.Select(win => win.Level(answers.Mix)).OfType<string>().Distinct().ToArray(),
-            wins.Select(win => win.Score).OfType<int>().DistinctBy(score => BandOf(score, answers.Mix)).ToArray()) { Stats = stats, HasSessions = sessions.Length > 0 };
+            wins.Select(win => win.Score).OfType<int>().DistinctBy(score => BandOf(score, answers.Mix)).ToArray()) { Stats = stats, HasSessions = sessions.Length > 0, PlayedLately = Lately(ActivityStat.Played) };
+
+        string? Lately(ActivityStat stat)
+        {
+            return StatWords.Phrase(stat, answers.Group.Counted.Activity.LastSevenDays[stat].Sum, l);
+        }
 
         int IndexOf(SignificantWin win)
         {

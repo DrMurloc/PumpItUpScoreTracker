@@ -165,6 +165,7 @@ public sealed class CommunityMapPageTests : CommunityMapTestBase
     [InlineData("Europe", "", false, "Join as guest")]
     [InlineData("Oregon", "", false, "Join as guest")]
     [InlineData("Spain", "guest", false, "Leave")]
+    [InlineData("Spain", "creator as a guest", false, "")]
     [InlineData("Peru", "home", false, "")]
     [InlineData("Latin America", "home", false, "")]
     [InlineData("Public Crew", "", false, "Join")]
@@ -179,8 +180,8 @@ public sealed class CommunityMapPageTests : CommunityMapTestBase
     public void ACardOffersWhatTheReaderMayDoThere(string name, string standing, bool isPrivate, string offered)
     {
         SignIn(!isPrivate, "Peru");
-        CommunityRole? role = standing switch { "" => null, "admin" => CommunityRole.Admin, "creator" => CommunityRole.Creator, _ => CommunityRole.Member };
-        Add(name, privacy: name == "Invite Crew" ? CommunityPrivacyType.PublicWithCode : CommunityPrivacyType.Public, role: role, isAGuest: standing == "guest");
+        CommunityRole? role = standing switch { "" => null, "admin" => CommunityRole.Admin, "creator" or "creator as a guest" => CommunityRole.Creator, _ => CommunityRole.Member };
+        Add(name, privacy: name == "Invite Crew" ? CommunityPrivacyType.PublicWithCode : CommunityPrivacyType.Public, role: role, isAGuest: standing.EndsWith("guest"));
 
         var card = Card(Open(), name);
 

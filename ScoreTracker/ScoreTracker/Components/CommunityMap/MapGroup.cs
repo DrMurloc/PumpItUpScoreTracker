@@ -32,7 +32,7 @@ public sealed record MapGroup(string Key, string Name, GroupKind Kind, CountedPl
     public bool CanBeJoined => Kind != GroupKind.World && !IsYourHome &&
                                Community is { YourRole: null, Privacy: CommunityPrivacyType.Public };
 
-    public bool CanBeLeft => IsYourGuestPlace || (IsYourOwn && Community!.YourRole != CommunityRole.Creator);
+    public bool CanBeLeft => (IsYourGuestPlace || IsYourOwn) && Community!.YourRole != CommunityRole.Creator;
 
     public string? Ranking => Community == null ? null : RankingOf(Community.Name);
 

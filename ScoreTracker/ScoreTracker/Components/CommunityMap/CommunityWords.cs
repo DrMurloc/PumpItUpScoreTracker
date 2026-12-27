@@ -16,7 +16,6 @@ public static class CommunityWords
             ["theLastBy"] = l["{0}, the last by {1}"].Value,
             ["covers"] = l["Last 7 days"].Value,
             ["showMore"] = l["Show {0} more"].Value,
-            ["noSessionsYet"] = l["The next session here is the first on this page."].Value,
             ["nobodyThatDay"] = new Dictionary<string, string>
             {
                 [nameof(ActivityStat.Played)] = l["Nobody played that day."],

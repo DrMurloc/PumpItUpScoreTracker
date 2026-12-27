@@ -154,7 +154,7 @@ else
 
     private MemberRights Rights => Answers.Rights;
 
-    private bool CanLeave => Answers.IsYours && (Answers.Group.IsPlace ? Answers.Group.IsYourGuestPlace : !Rights.IsCreator);
+    private bool CanLeave => Answers.IsYours && !Rights.IsCreator && (!Answers.Group.IsPlace || Answers.Group.IsYourGuestPlace);
 
     private IReadOnlyList<(Guid Code, DateOnly? Until)> Links => Community.InviteCodes.OrderBy(link => link.Value ?? DateOnly.MaxValue).Select(link => (link.Key, link.Value)).ToArray();
 
