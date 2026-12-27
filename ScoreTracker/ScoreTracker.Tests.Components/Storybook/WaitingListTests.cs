@@ -29,7 +29,8 @@ public sealed class WaitingListTests : StorybookTestBase
         new("Segmented", "Which one to use", "Tabs or segments"),
         new("Tabs", "Bar or no bar for this one?", "CommentThread"),
         new("Tabs", "has the whole answer.", "Tabs or segments"),
-        new("OwnScore", "A line in it opens that board.", "ChartDetails")
+        new("OwnScore", "A line in it opens that board.", "ChartDetails"),
+        new("SessionCard", "New passes stand on the line, and better scores hang under it.", "NightSky")
     ];
 
     private readonly Dictionary<string, string> _pages = new();

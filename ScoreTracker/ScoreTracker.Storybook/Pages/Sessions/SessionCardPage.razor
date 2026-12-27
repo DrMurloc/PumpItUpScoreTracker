@@ -3,6 +3,8 @@
 @@container page (min-width:43.75rem){.pg-sessions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @@container page (min-width:75rem){.pg-sessions{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3)}}
 .pg-width{margin-inline:auto;max-width:100%}
+.pg-desk{position:relative;aspect-ratio:1232/var(--high,210);overflow:hidden}
+.pg-desk>div{position:absolute;inset:0 auto auto 0;width:1232px;transform-origin:0 0}
 </style>
 
 <Play />
@@ -10,7 +12,7 @@
 <Section Title="Every session">
     <p>Low enough for eight on a phone, newest first. The one that’s shown says so.</p>
     <Example Of="typeof(Examples.SessionCard.EverySession)" Title="Plays without a session have a card of their own, last in the list. There’s nothing to show, so it can’t be pressed." />
-    <Example Of="typeof(Examples.SessionCard.EverySession)" Title="The same on a phone." Phone="true" NoCode="true" />
+    <Example Of="typeof(Examples.SessionCard.OnAPhone)" Title="The same on a phone." Phone="true" NoCode="true" />
     <Example Of="typeof(Examples.SessionCard.AtADesksWidth)" Title="And at a desk’s width, drawn smaller: the night on top." NoCode="true" />
 </Section>
 

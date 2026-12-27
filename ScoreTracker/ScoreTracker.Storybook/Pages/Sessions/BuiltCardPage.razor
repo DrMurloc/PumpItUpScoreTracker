@@ -5,6 +5,8 @@
 .pg-shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
 .pg-shots>.piu-jacket{position:static;height:auto;aspect-ratio:16/9;border-radius:var(--round-1)}
 .pg-width{margin-inline:auto;max-width:100%}
+.pg-desk{position:relative;aspect-ratio:1232/var(--high);overflow:hidden}
+.pg-desk>div{position:absolute;inset:0 auto auto 0;width:1232px;transform-origin:0 0}
 </style>
 
 <Play />
@@ -12,7 +14,7 @@
 <Section Title="One large, the others around it">
     <p>The biggest thing with a past comes first and is large. A card with a way up or with tries keeps them small where the page is narrow: under its number, beside its words.</p>
     <Example Of="typeof(Examples.BuiltCard.OneLargeTheOthersAroundIt)" Title="What one session built on." />
-    <Example Of="typeof(Examples.BuiltCard.OneLargeTheOthersAroundIt)" Title="The same on a phone." Phone="true" NoCode="true" />
+    <Example Of="typeof(Examples.BuiltCard.OnAPhone)" Title="The same on a phone." Phone="true" NoCode="true" />
     <Example Of="typeof(Examples.BuiltCard.AtADesksWidth)" Title="And at a desk’s width, drawn smaller." NoCode="true" />
 </Section>
 
@@ -23,9 +25,9 @@
 
 <Section Title="Every state">
     <States Min="300">
-        <State Label="At rest"><BuiltCard Title="The first Single 17" Line="Spooky Macaron" Value="1 of 92" Unit="passed" Ink="type-singles"><Art><DifficultyBubble Type="ChartType.Single" Level="17" Mix="MixEnum.Phoenix2" /></Art><Picture><Climb Steps="SampleSessions.TheFirst" High="10" Marks="@([new("20%", 10)])" Ink="type-singles" Label="Begun in this session" /></Picture></BuiltCard></State>
-        <State Label="Under a mouse"><BuiltCard Title="The first Single 17" Line="Spooky Macaron" Value="1 of 92" Unit="passed" Ink="type-singles" data-force="hover"><Art><DifficultyBubble Type="ChartType.Single" Level="17" Mix="MixEnum.Phoenix2" /></Art><Picture><Climb Steps="SampleSessions.TheFirst" High="10" Marks="@([new("20%", 10)])" Ink="type-singles" Label="Begun in this session" /></Picture></BuiltCard></State>
-        <State Label="Reached by keyboard"><BuiltCard Title="The first Single 17" Line="Spooky Macaron" Value="1 of 92" Unit="passed" Ink="type-singles" data-force="focus"><Art><DifficultyBubble Type="ChartType.Single" Level="17" Mix="MixEnum.Phoenix2" /></Art><Picture><Climb Steps="SampleSessions.TheFirst" High="10" Marks="@([new("20%", 10)])" Ink="type-singles" Label="Begun in this session" /></Picture></BuiltCard></State>
+        <State Label="At rest"><BuiltCard Title="The first 8 Single 17s" Line="Spooky Macaron and 7 more" Value="8 of 70" Unit="passed" Ink="type-singles"><Art><DifficultyBubble Type="ChartType.Single" Level="17" Mix="MixEnum.Phoenix2" /></Art><Picture><Climb Steps="SampleSessions.TheFirst" High="14" Marks="SampleSessions.TheFirstTier" Ink="type-singles" Label="Begun in this session" /></Picture></BuiltCard></State>
+        <State Label="Under a mouse"><BuiltCard Title="The first 8 Single 17s" Line="Spooky Macaron and 7 more" Value="8 of 70" Unit="passed" Ink="type-singles" data-force="hover"><Art><DifficultyBubble Type="ChartType.Single" Level="17" Mix="MixEnum.Phoenix2" /></Art><Picture><Climb Steps="SampleSessions.TheFirst" High="14" Marks="SampleSessions.TheFirstTier" Ink="type-singles" Label="Begun in this session" /></Picture></BuiltCard></State>
+        <State Label="Reached by keyboard"><BuiltCard Title="The first 8 Single 17s" Line="Spooky Macaron and 7 more" Value="8 of 70" Unit="passed" Ink="type-singles" data-force="focus"><Art><DifficultyBubble Type="ChartType.Single" Level="17" Mix="MixEnum.Phoenix2" /></Art><Picture><Climb Steps="SampleSessions.TheFirst" High="14" Marks="SampleSessions.TheFirstTier" Ink="type-singles" Label="Begun in this session" /></Picture></BuiltCard></State>
         <State Label="Without a number"><BuiltCard Title="3 better scores" Line="On charts passed as long ago as 6 Sep"><Art><Icon Name="IconName.Popularity" /></Art></BuiltCard></State>
     </States>
 </Section>

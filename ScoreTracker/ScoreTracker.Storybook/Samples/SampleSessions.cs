@@ -9,19 +9,21 @@ public static class SampleSessions
     public const double LevelNine = 17_100;
     public const double LevelTen = 17_700;
 
-    public static readonly IReadOnlyList<ClimbStep> ToATitle = From(17_104, 6, 4, 38, 9, 0, 41, 14, 52, 66, 73, 3, 0, 27, 36, 44, 58, 31, 17, 40, 62);
+    public static readonly IReadOnlyList<ClimbStep> ToATitle = From(17_104, 6, 4, 38, 9, 2, 41, 14, 52, 63, 73, 3, 1, 27, 36, 44, 58, 31, 17, 40, 62);
 
     public static readonly IReadOnlyList<BarMark> TheTitle = [new("LV.10, 17,700", LevelTen)];
 
     public static readonly IReadOnlyList<ClimbStep> InAFolder = From(0, 2, 1, 0, 3, 1, 4, 2, 5, 3, 6, 4, 8, 3, 13);
 
-    public static readonly IReadOnlyList<BarMark> EveryTier = [new("20%", 11), new("40%", 21), new("60%", 32), new("80%", 42), new("100%", 52)];
+    public static readonly IReadOnlyList<BarMark> EveryTier = [new("20%", 11), new("40%", 22), new("60%", 33), new("80%", 44), new("100%", 55)];
 
     public static readonly IReadOnlyList<ClimbStep> ThreeBestScores = From(953_200, 3_140, 5_425, 870);
 
     public static readonly IReadOnlyList<BarMark> TheNextGrades = [new("AAA+, 960,000", 960_000), new("S, 970,000", 970_000)];
 
-    public static readonly IReadOnlyList<ClimbStep> TheFirst = From(0, 5.7);
+    public static readonly IReadOnlyList<ClimbStep> TheFirst = From(0, 8);
+
+    public static readonly IReadOnlyList<BarMark> TheFirstTier = [new("20%", 14)];
 
     public static readonly IReadOnlyList<ClimbStep> SevenLevelsAtOnce = From(0, 120, 340, 95, 210, 1_480);
 
