@@ -508,6 +508,29 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
         Assert.Equal(360, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
     }
 
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-002")]
+    [InlineData(Engine.Chrome, 390)]
+    [InlineData(Engine.Safari, 390)]
+    [InlineData(Engine.Chrome, 750)]
+    [InlineData(Engine.Safari, 750)]
+    [InlineData(Engine.Chrome, 1280)]
+    [InlineData(Engine.Safari, 1280)]
+    public async Task NoLetterOfANameIsCutBelowInTheListOfCharts(Engine engine, int width)
+    {
+        await OpenAsync(engine, width, 740);
+        if (width < 600) await OpenTheListAsync();
+
+        Assert.Equal("37 names, cut: ", await _page.EvaluateAsync<string>("""
+            async () => {
+                await document.fonts.ready;
+                const names = [...document.querySelectorAll('.lines > .key > .name')].filter(name => name.checkVisibility()), words = document.createRange();
+                const cut = names.filter(name => { words.selectNodeContents(name.firstElementChild); return [name, ...name.querySelectorAll('.gives')].some(box => words.getClientRects()[0].bottom > box.getBoundingClientRect().bottom + .5); });
+                return `${names.length} names, cut: ${cut.map(name => name.textContent)}`;
+            }
+            """));
+    }
+
     public static TheoryData<string, Engine> Languages()
     {
         var rows = new TheoryData<string, Engine>();
