@@ -174,6 +174,27 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
     }
 
     [Theory]
+    [Trait("Verifies", "WEEKPAGE-012")]
+    [Trait("Verifies", "WEEKPAGE-018")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task OnAPhoneAPickThatOpensAnotherChartLeavesTheLatestOpenOnceTheReelHasComeToRest(Engine engine)
+    {
+        const string chart = "d27", group = "Third Crew";
+        await OpenAsync(engine, 390, $"&tab=latest&chart={chart}");
+        await Expect(_page.Locator(".wk-bar .key[aria-selected=true]")).ToHaveAttributeAsync("data-key", chart);
+        var opens = await _page.EvaluateAsync<string>("group => JSON.parse(document.querySelector('.wk-who').dataset.groups)[[...document.querySelectorAll('.wk-who a')].findIndex(chip => chip.textContent.trim() === group)].opens", group);
+        Assert.NotEqual(chart, opens);
+
+        await Chip(group).ClickAsync();
+        await TheReelRestsAsync();
+
+        await Expect(Latest).ToBeVisibleAsync();
+        await Expect(_page.Locator(".wk-bar .key[aria-selected=true]")).ToHaveAttributeAsync("data-key", opens);
+        Assert.Equal($"latest {opens}", await _page.EvaluateAsync<string>("(at => `${at.get('tab')} ${at.get('chart')}`)(new URLSearchParams(location.search))"));
+    }
+
+    [Theory]
     [Trait("Verifies", "WEEKPAGE-018")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
@@ -198,7 +219,7 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
     [Trait("Verifies", "WEEKPAGE-018")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
-    public async Task AChartPressedInTheLadderTheReelOrOnTheBarsLeadsBackToTheBoardsAlsoTheOneThatWasOpen(Engine engine)
+    public async Task AHandOnTheLadderTheReelOrTheBarsLeadsBackToTheBoardsAlsoToTheOneThatWasOpen(Engine engine)
     {
         await OpenAsync(engine, 1280, "&tab=latest");
         await BackToTheBoardAsync(".wk-side .piu-deck .key[aria-selected=true]", "s21");
@@ -219,6 +240,24 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
         await _page.Locator(".wk-pull").ClickAsync();
         await _page.Locator("#wk-all:modal .key[aria-selected=true]").ClickAsync();
         await ExpectBoardAsync("s15");
+
+        var reel = (await _page.Locator(".wk-bar .rail").BoundingBoxAsync())!;
+        var (x, y) = (reel.X + reel.Width / 2, reel.Y + reel.Height / 2);
+        await LatestTab.ClickAsync();
+        await Chip("Rivals").ClickAsync();
+        await TheReelRestsAsync();
+        await Expect(Latest).ToBeVisibleAsync();
+        await _page.Mouse.MoveAsync(x, y);
+        await _page.Mouse.WheelAsync(600, 0);
+        await Expect(Latest).ToBeHiddenAsync();
+        await Chip("Everyone").ClickAsync();
+        await LatestTab.ClickAsync();
+        await TheReelRestsAsync();
+        await _page.Mouse.MoveAsync(x, y);
+        await _page.Mouse.DownAsync();
+        await _page.Mouse.MoveAsync(x + 150, y, new MouseMoveOptions { Steps = 12 });
+        await _page.Mouse.UpAsync();
+        await Expect(Latest).ToBeHiddenAsync();
 
         async Task BackToTheBoardAsync(string press, string chart)
         {
@@ -347,6 +386,8 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
     private ILocator WeekTab => _page.Locator(".wk-line .piu-tabs > a").First;
 
     private ILocator LatestTab => _page.Locator(".wk-line .piu-tabs > a").Last;
+
+    private Task TheReelRestsAsync() => _page.WaitForFunctionAsync("() => { const at = document.querySelector('.wk-bar .rail').scrollLeft; if (at !== window.stoodAt) Object.assign(window, { stoodAt: at, since: performance.now() }); return performance.now() - since > 700; }");
 
     private ILocator Chip(string name) => _page.Locator(".wk-who").GetByRole(AriaRole.Link, new LocatorGetByRoleOptions { Name = name, Exact = true });
 
