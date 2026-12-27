@@ -231,12 +231,12 @@ public sealed class CommunityMapPageTests : CommunityMapTestBase
             Add("Spain", 9, role: CommunityRole.Member, isAGuest: true);
         }).Returns(Task.CompletedTask);
         var page = Open();
-        Assert.Empty(Yours(page));
+        Assert.Equal(["Peru 1 member"], Yours(page));
 
         await Card(page, "Spain").QuerySelector(".piu-actions .piu-btn")!.ClickAsync(new MouseEventArgs());
 
         Mediator.Verify(m => m.Send(new JoinCommunityCommand(spain.Name, null), It.IsAny<CancellationToken>()), Times.Once);
-        Assert.Equal(["Spain Guest"], Yours(page));
+        Assert.Equal(["Peru 1 member", "Spain Guest"], Yours(page));
         Assert.Equal((1, "Spain"), (Numbers(page).GetProperty("turn").GetProperty("number").GetInt32(), Numbers(page).GetProperty("turn").GetProperty("to").GetString()));
         Assert.Contains("You’re a guest in Spain. Your light stays at home.", Said());
     }

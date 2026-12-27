@@ -45,6 +45,14 @@
     {
         <p class="cm-own" data-cm-own></p>
     }
+    @if (IsHomeOfAPrivateReader)
+    {
+        <div class="off">
+            <span class="piu-spark" aria-hidden="true"></span>
+            <p>@L["Your profile is private: you count here, and only members see your name."]</p>
+            <Button Size="LibrarySize.Small" Opens="@GoPublicDialog.Name">@L["Communities: Go public"]</Button>
+        </div>
+    }
     @if (Group.Kind != GroupKind.NotSet)
     {
         <div class="faces" data-cm-faces></div>
@@ -57,12 +65,16 @@
     {
         <p class="cm-rule">@L["World and regions follow your account's country and public setting — no invites, no roles."]</p>
     }
-    @if (GoesPublic || Joins || Group.CanBeLeft)
+    @if (SetsState || GoesPublic || Joins || Group.CanBeLeft)
     {
         <Actions>
+            @if (SetsState)
+            {
+                <Button Kind="Kind.Primary" Size="LibrarySize.Small" Icon="IconName.Pin" Opens="@HomeDialog.Name">@L["Set your state"]</Button>
+            }
             @if (GoesPublic)
             {
-                <Button Size="LibrarySize.Small" Icon="IconName.OfficialPlace" Href="/Account">@L["Join by going public"]</Button>
+                <Button Size="LibrarySize.Small" Icon="IconName.OfficialPlace" Opens="@GoPublicDialog.Name">@L["Join by going public"]</Button>
             }
             @if (Joins)
             {
@@ -95,7 +107,11 @@
 
     private bool Joins => Answers.Reader != null && Group.CanBeJoined;
 
+    private bool SetsState => Group.Kind == GroupKind.NotSet && Answers.Asks == HomeStep.State;
+
     private bool GoesPublic => Group.Kind == GroupKind.World && Answers.Reader is { IsPublic: false };
+
+    private bool IsHomeOfAPrivateReader => Group is { Kind: GroupKind.Country, IsYourHome: true } && Answers.Reader is { IsPublic: false };
 
     private bool HasStates => Answers.Places.Any(place => place is { Kind: GroupKind.State, Counted.Players: > 0 });
 
@@ -103,7 +119,7 @@
         ? L["Your PUMBILITY is {0}."].Value.Split("{0}")
         : null;
 
-    private CityClock? Clock => Group is { Kind: GroupKind.Country, IsWhereYouLive: false, Place: { } place } ? PlaceSigns.ClockOf(place) : null;
+    private CityClock? Clock => Group is { Kind: GroupKind.Country, IsYourHome: false, Place: { } place } ? PlaceSigns.ClockOf(place) : null;
 
     private string WayBack => Group switch
     {

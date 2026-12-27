@@ -21,7 +21,7 @@
 
 @if (_isNew)
 {
-    <CommunityMapPage Place="@_place"></CommunityMapPage>
+    <CommunityMapPage Place="@_place" SetsHome="_setsHome"></CommunityMapPage>
     return;
 }
 
@@ -518,6 +518,7 @@
 
     private bool _isNew;
     private string? _place;
+    private bool _setsHome;
 
     private string BotInviteUrl => DiscordBotInvite.UrlFor(DiscordConfig.Value.ClientId);
 
@@ -677,7 +678,8 @@
         _isNew = Features.IsOn(FeatureToggle.CommunityMap);
         if (_isNew)
         {
-            _place = HttpUtility.ParseQueryString(new Uri(NavManager.Uri).Query)["place"];
+            var address = HttpUtility.ParseQueryString(new Uri(NavManager.Uri).Query);
+            (_place, _setsHome) = (address["place"], address[HomeQuestion.OpensIn] != null);
             return;
         }
 

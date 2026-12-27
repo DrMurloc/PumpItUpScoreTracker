@@ -422,6 +422,13 @@ public sealed class E2ESeedData
             .ExecuteUpdateAsync(s => s.SetProperty(u => u.CountryName, country).SetProperty(u => u.State, state));
     }
 
+    public async Task SeedCountriesAsync(params string[] names)
+    {
+        await using var context = await _factory.CreateDbContextAsync();
+        context.Country.AddRange(names.Select(name => new CountryEntity { Name = name, ImagePath = $"https://e2e-files.invalid/{name}.png" }));
+        await context.SaveChangesAsync();
+    }
+
     public async Task<Guid> SeedSessionAsync(MixEnum mix, Guid userId, DateTimeOffset endedAt, int passes, int upscores = 0,
         CancellationToken cancellationToken = default)
     {

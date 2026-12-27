@@ -93,12 +93,7 @@ else
     {
         get
         {
-            if (Picked)
-                return
-                [
-                    (IconName.OfficialPlace, L["Anyone can open your page and see your scores and progress."]), (IconName.Communities, L["You join the World community."]),
-                    (IconName.CommunityTools, L["Community tools can read your scores. You can turn that off right after."]), (IconName.Sessions, L["If you were public before, whoever followed you sees your progress again."])
-                ];
+            if (Picked) return GoingPublic.WhatFollows(L);
 
             var (stop, goOn) = (Account.Answers.Tools.Count(tool => !tool.IsConnectedByMe), Account.Answers.Tools.Count(tool => tool.IsConnectedByMe));
             (IconName, string)[] tools = stop == 0 ? [] : [(IconName.CommunityTools, $"{(stop == 1 ? L["{0} tool stops reading your scores.", 1] : L["{0} tools stop reading your scores.", stop])} {goOn switch

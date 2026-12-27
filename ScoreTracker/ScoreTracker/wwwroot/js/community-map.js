@@ -298,6 +298,11 @@ function start(home) {
     if (isOpening) setTimeout(open, EACH_DAY_AT_FIRST, day - 1);
   };
 
+  const address = new URL(location);
+  if (address.searchParams.has('set')) {
+    address.searchParams.delete('set');
+    history.replaceState(history.state, '', address);
+  }
   read();
   show();
   open(isDark || PIU.calm() ? -1 : DAYS_AT_FIRST);
@@ -310,3 +315,4 @@ function start(home) {
 }
 
 PIU.arrives(HOME, start);
+PIU.arrives('[data-cm-asking]', words => { if (words.closest('dialog').open && document.activeElement === document.body) words.focus(); });

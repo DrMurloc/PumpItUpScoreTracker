@@ -245,11 +245,7 @@
         return me with { ProfileImage = worn.ImageUrl, AvatarIsPinned = worn.IsPinned, ImportedProfileImage = worn.ImportedImageUrl };
     }
 
-    private async Task RefreshSignInAsync()
-    {
-        var login = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/helpers.js");
-        await login.InvokeVoidAsync("refreshLogin");
-    }
+    private Task RefreshSignInAsync() => Browser.RefreshSignInAsync();
 
     private static object ForTheScript(AccountSetting setting, string? address = null) => new { setting.Name, Address = address ?? setting.Address, Row = setting.Row.Name };
 

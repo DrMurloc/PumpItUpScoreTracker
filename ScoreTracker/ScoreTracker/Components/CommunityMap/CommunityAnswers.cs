@@ -46,6 +46,8 @@ public sealed record CommunityAnswers(MixEnum Mix, User? Reader, DateTimeOffset 
 
     public bool IsQuiet { get; } = Group.Counted.Activity.Days.All(day => day[ActivityStat.Played].Sum == 0);
 
+    public HomeStep? Asks { get; } = HomeQuestion.Of(Reader);
+
     public bool IsYours => Reader != null && Community.MemberIds.Contains(Reader.Id);
 
     public MemberRights Rights => MemberRights.Of(Community, Reader);
@@ -70,6 +72,7 @@ public sealed record CommunityAnswers(MixEnum Mix, User? Reader, DateTimeOffset 
         var latestRead = mediator.Send(new GetLatestSessionsQuery(mix, community.Name));
         var weekAgoRead = mediator.Send(new GetRankingAWeekAgoQuery(mix, community.Name, false));
         var flags = (await mediator.Send(new GetCountriesQuery())).ToDictionary(country => country.Name.ToString(), country => country.ImagePath.ToString());
+        if (reader != null) reader = await mediator.Send(new GetUserByIdQuery(reader.Id)) ?? reader;
 
         var activity = await activityRead;
         var groups = activity.Communities.Select(each => MapGroup.Of(each, l["World"],
@@ -80,7 +83,7 @@ public sealed record CommunityAnswers(MixEnum Mix, User? Reader, DateTimeOffset 
         var people = (await peopleRead).ToLookup(user => banned.Contains(user.Id));
 
         return new CommunityAnswers(mix, reader, now, activity.Today, community,
-            groups.FirstOrDefault(group => group.Community!.Name == community.Name) ?? MapGroup.Of(NobodyIn(community), l["World"], null, reader), groups)
+            groups.FirstOrDefault(group => group.Community!.Name == community.Name) ?? MapGroup.Of(MapAnswers.NobodyIn(community.Name, community.Place, community.PrivacyType), l["World"], null, reader), groups)
         {
             Living = people[false].Count(user => !IsAGuest(user)),
             Players = people[false].Where(user => user.IsPublic || isYours).Select(Tell).ToArray(),
@@ -104,12 +107,6 @@ public sealed record CommunityAnswers(MixEnum Mix, User? Reader, DateTimeOffset 
                 Played = days.Contains(0) ? Light.Bright : played.Any(session => session.At > now.AddDays(-7)) ? Light.Lit : Light.Dim
             };
         }
-    }
-
-    private static CommunityActivityRecord NobodyIn(Community community)
-    {
-        return new CommunityActivityRecord(Guid.Empty, community.Name, community.Place, community.PrivacyType, MapAnswers.Nobody, 0, 0,
-            new Dictionary<string, int>(), null, null, false, null);
     }
 
     public async Task ReadGuestsAsync(IMediator mediator)
