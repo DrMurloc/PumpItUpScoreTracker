@@ -102,7 +102,7 @@ public sealed class AccountChanges(
         catch (Exception problem)
         {
             log.LogError(problem, "A change on the Account page was not saved");
-            toasts.Fail(l["That didn’t work."]);
+            toasts.Fail(l["Account: That didn’t work."]);
             if (Said is not { CanUndo: true }) _before = null;
             return false;
         }
