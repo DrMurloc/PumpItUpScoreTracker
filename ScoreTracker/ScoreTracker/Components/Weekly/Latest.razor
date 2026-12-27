@@ -44,9 +44,9 @@
     private static (Day[] First, Day[] Older) TheLastFew(Day[] fresh, Day[] before)
     {
         var entries = 0;
-        var show = fresh.SelectMany(day => day.Lines).TakeWhile(line => (entries += line.News.Boards.Count) <= AtMostAtFirst || entries == line.News.Boards.Count).ToHashSet();
-        var first = fresh.Select(day => day with { Lines = day.Lines.Where(show.Contains).ToArray() }).Where(day => day.Lines.Length > 0).ToArray();
-        var rest = fresh.Select(day => day with { Lines = day.Lines.Where(line => !show.Contains(line)).ToArray(), GoesOn = first.Any(shown => shown.Of.Day == day.Of.Day) }).Where(day => day.Lines.Length > 0);
+        var few = fresh.SelectMany(day => day.Lines).TakeWhile((line, at) => (entries += line.News.Boards.Count) <= AtMostAtFirst || at == 0).ToHashSet();
+        var first = fresh.Select(day => day with { Lines = day.Lines.Where(few.Contains).ToArray() }).Where(day => day.Lines.Length > 0).ToArray();
+        var rest = fresh.Select(day => day with { Lines = day.Lines.Where(line => !few.Contains(line)).ToArray(), GoesOn = first.Any(shown => shown.Of.Day == day.Of.Day) }).Where(day => day.Lines.Length > 0);
         return (first, [.. rest, .. before]);
     }
 

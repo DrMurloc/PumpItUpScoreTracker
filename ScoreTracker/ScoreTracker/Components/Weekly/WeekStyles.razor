@@ -32,8 +32,7 @@
     .wk-boards .piu-board > .row { scroll-margin-block: calc(var(--bar-h) + 3rem) calc(var(--dock) + 3rem); }
     .wk-told { display: flex; align-items: center; gap: .5rem; min-width: 0; }
     .wk-latest, .wk-days { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-    :is(.wk-latest, .wk-days)[hidden] { display: none; }
-    .wk-days:empty { display: none; }
+    .wk-latest[hidden], .wk-days:is([hidden], :not(:has(> :not([hidden])))) { display: none; }
     .wk-days h2 { margin: 0 0 .375rem; }
     .wk-days ul { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--round-3); background: var(--mix-surface); overflow: clip; }
     .wk-days li { border-bottom: 1px solid var(--line); }
@@ -70,7 +69,7 @@
         .wk-layout { grid-template: auto auto auto 1fr / minmax(14.5rem, 1fr) minmax(19.5rem, 1fr); gap: 0 1rem; margin-top: -.5rem; }
         .wk-head { display: contents; }
         .wk-head > *, .wk-who, .wk-last { margin-bottom: .625rem; }
-        .wk-line .piu-tabs { --reach: clamp(.34375rem, 8.82cqi - 3.43rem, min(.875rem, 14px)); }
+        .wk-line .piu-tabs { --reach: clamp(.34375rem, 8.82cqi - 3.46rem, min(.875rem, 14px)); }
         .wk-name { grid-area: 1/1; justify-content: flex-start; align-self: center; gap: .75rem; white-space: nowrap; }
         .wk-line { grid-area: 1/2; align-self: center; }
         .wk-name > h1 { font: 700 var(--type-title)/1.1 var(--font-display); letter-spacing: 0; text-transform: none; color: var(--mix-ink); }

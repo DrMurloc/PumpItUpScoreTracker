@@ -101,6 +101,8 @@ public sealed class OpenWeekPage : ComponentBase
         builder.AddMarkupContent(17, SiteAround.Foot(Http, WhatBlazorHears));
     }
 
+    private DateTimeOffset YourImport => Now.AddHours(Asks("idle") ? -75 : -9);
+
     private bool Asks(string what) => Http.Request.Query.ContainsKey(what);
 
     private WeekView WeekOn(MixEnum mix)
@@ -139,7 +141,7 @@ public sealed class OpenWeekPage : ComponentBase
     private WeekBoard BoardOf(DeckKey key, MixEnum mix)
     {
         var rows = SampleWeek.BoardOf(key).Select((entry, at) => new WeekRow(at + 1, Guid.Empty, entry.Mark == PlayerMark.You ? CurrentUser.User : PlayerOf(entry.Player),
-            entry.Score, entry.Plate, at == 3, at == 2 ? null : Now.AddHours(-9 * at - .5), at % 5 != 4)).Select(row => row with { UserId = row.Player!.Id }).ToArray();
+            entry.Score, entry.Plate, at == 3, at == 2 ? null : Now.AddHours(-9 * at - .5), at % 5 != 4)).Select(row => row with { UserId = row.Player!.Id }).Select(row => row.UserId == CurrentUser.User.Id ? row with { ScoreSetAt = YourImport.AddMinutes(-row.Place) } : row).ToArray();
         foreach (var (row, at) in rows.Select((row, at) => (row, at)).Where(each => each.row.UserId != CurrentUser.User.Id)) Meet(row.UserId, key, at);
         var yours = CurrentUser.IsLoggedIn && key.YourPlace is { } place ? new WeekStanding(place, place == 1 ? null : new NextPlace(place - 1, rows[place - 2].Score - rows[place - 1].Score + 1), place == 1 ? rows[0].Score - rows[1].Score : null) : null;
         return new WeekBoard(key.Chart with { Mix = mix }, rows, yours);

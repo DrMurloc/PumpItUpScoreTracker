@@ -40,7 +40,7 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
     {
         await OpenAsync(engine, 390, 700);
 
-        await Expect(Now.Locator(".piu-eyebrow")).ToHaveTextAsync("17 players");
+        await Expect(Now.Locator(".piu-eyebrow")).ToHaveTextAsync(new Regex("^17 players, [0-9] since yesterday$", RegexOptions.None, TimeSpan.FromSeconds(1)));
         await Expect(Now.Locator("h2")).ToContainTextAsync("Digitalis");
         var seen = await _page.EvaluateAsync<int>("""
             () => {

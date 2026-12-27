@@ -270,6 +270,36 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKPAGE-019")]
+    public async Task OnAWeeksSecondDayHowTheLastOneEndedIsReadOnceForEverybodyAndCostsTheNextReaderNothing()
+    {
+        var ends = DateTimeOffset.UtcNow.AddDays(6);
+        await using (var context = await _fixture.DbContextFactory.CreateDbContextAsync())
+            await context.Database.ExecuteSqlInterpolatedAsync($"UPDATE [scores].[WeeklyTournamentChart] SET [ExpirationDate] = {ends}");
+        foreach (var (player, score) in new[] { (_others[0], 990_000), (_player, 980_000), (_others[1], 970_000) }) await _fixture.Seed.SeedFinishedWeeklyEntryAsync(player, _napalm, ends.AddDays(-7), score);
+        await KnowSomebodyAsync();
+        await ShowTheNewPageAsync();
+        Assert.DoesNotContain("wk-last\"", await ResponseAsync());
+
+        await SignInAsync(_others[0]);
+        var first = await _fixture.Statements.During(() => ResponseAsync());
+        await SignInAsync();
+        await ResponseAsync("/Privacy");
+        var mine = "";
+        var next = await _fixture.Statements.During(async () => mine = await ResponseAsync());
+
+        Assert.Single(first, IsLastWeeksEntries);
+        Assert.DoesNotContain(next, IsLastWeeksEntries);
+        AssertAtMost(MostForAReader, next);
+        var line = mine.Split("class=\"wk-last\"")[1].Split("</a>")[0];
+        Assert.Contains($"href=\"/WeeklyCharts?week={ends.AddDays(-7):yyyy-MM-dd}\"", line);
+        Assert.Contains("#2 of 3", line);
+        Assert.Contains("Napalm", line);
+
+        static bool IsLastWeeksEntries(string asked) => asked.Contains("[UserWeeklyPlacing]", StringComparison.Ordinal) && asked.Contains("[Score]", StringComparison.Ordinal);
+    }
+
+    [Fact]
     [Trait("Verifies", "WEEKPAGE-012")]
     [Trait("Verifies", "WEEKPAGE-013")]
     public async Task TheGroupsAreTheReadersOwnAndNeitherWorldNorAPrivatePlayersCountryIsAmongThem()
