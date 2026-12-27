@@ -337,7 +337,8 @@ open Ways to sign in whatever else it says.
 | Score colors and glow | `open=colors` | PEERS-001 |
 | Site colors | `open=theme` | THEME-003 |
 | Language | `open=language` | LANG-007 |
-| Ways to sign in | `tab=signin`, the Sign-In Methods tab | SIGNMETH-001 |
+| Ways to sign in | `open=signin`, `tab=signin` | SIGNMETH-001 |
+| Merge another account, in Ways to sign in | `open=merge`, `/Account/Merge` | MERGE-001 |
 | For your own programs | `open=api`, `tab=api` | ACCOUNT-013 |
 
 #### Scenario: a link from before
