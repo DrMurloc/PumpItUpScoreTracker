@@ -126,7 +126,7 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await In("free").ClickAsync();
         var keyboard = await Page.Context.NewCDPSessionAsync(Page);
 
-        foreach (var (typed, line) in new[] { ("\uff19", ""), ("\uff19\uff18", ""), ("\uff19\uff18\uff16", "986,000\u2060?Only \u2060986"), ("\uff19\uff18\uff16\uff15\uff14\uff10", "3,460 to SSS") })
+        foreach (var (typed, line) in new[] { ("\uff19", ""), ("\uff19\uff18", ""), ("\uff19\uff18\uff16", "986,000?Only 986"), ("\uff19\uff18\uff16\uff15\uff14\uff10", "3,460 to SSS") })
         {
             await keyboard.SendAsync("Input.imeSetComposition", new Dictionary<string, object> { ["text"] = typed, ["selectionStart"] = typed.Length, ["selectionEnd"] = typed.Length });
             await Expect(In("free")).ToHaveValueAsync(typed);
