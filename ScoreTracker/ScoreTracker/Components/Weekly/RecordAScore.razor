@@ -1,0 +1,106 @@
+@using MediatR
+@using ScoreTracker.Domain.Records
+@using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.WeeklyChallenge.Contracts.Commands
+@using ScoreTracker.WeeklyChallenge.Contracts.Queries
+@implements IDisposable
+
+@if (_chart != null)
+{
+    <div class="piu-page" data-mix="@Palettes.SlugFor(Theme)">
+        <Dialog Id="wk-record" @bind-Open="_isOpen" Eyebrow="@L["Record a score"]" Title="@_chart.Song.Name" Size="LibrarySize.Small">
+            <Lead><ScoreTracker.Components.DifficultyBubble Chart="_chart" Mix="Mix" /></Lead>
+            <ChildContent><ScoreForm @key="_presses" Chart="_chart" Mix="Mix" Before="_standing.Yours" Keep="_standing.Keep" KeepsThePass="!_isDaily" SaveWords="@L["Record"]" Busy="_isStored" Error="@_error" OnSave="SaveAsync" data-focus /></ChildContent>
+        </Dialog>
+    </div>
+}
+
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IJSRuntime JS
+@inject Toasts Toasts
+@inject ILogger<RecordAScore> Logger
+
+@code {
+    private const double WorkedOutWhenItIsStored = 10;
+
+    private DotNetObjectReference<RecordAScore>? _itself;
+    private Chart? _chart;
+    private Standing _standing = new(null, ScoreKeep.Higher);
+    private bool _isDaily;
+    private bool _isOpen;
+    private bool _isStored;
+    private int _presses;
+    private string? _error;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public MixEnum Theme { get; set; }
+
+    [JSInvokable]
+    public async Task Open(Guid chart, bool isDaily)
+    {
+        if (!CurrentUser.IsLoggedIn || await StandingOn(chart, isDaily) is not { } standing) return;
+        _chart = (await Mediator.Send(new GetChartsQuery(Mix, ChartIds: [chart]))).SingleOrDefault();
+        (_standing, _isDaily, _isOpen, _isStored, _error) = (standing, isDaily, true, false, null);
+        _presses++;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void Say(string words) => Toasts.Say(words);
+
+    public void Dispose() => _itself?.Dispose();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _itself = DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("weeklyCharts.records", _itself);
+    }
+
+    private async Task<Standing?> StandingOn(Guid chart, bool isDaily)
+    {
+        var me = CurrentUser.User.Id;
+        if (isDaily)
+        {
+            var today = await Mediator.Send(new GetDailyStepBoardQuery(Mix, me));
+            if (today?.Board.ChartId != chart) return null;
+            return new Standing(today.MyRow is { Entry: var yours } ? EntryOf(yours.Score, yours.Plate, yours.IsBroken) : null, today.Board.IsLimbo ? ScoreKeep.Lower : ScoreKeep.Higher);
+        }
+
+        if ((await Mediator.Send(new GetWeeklyChartsQuery(Mix))).All(drawn => drawn.ChartId != chart)) return null;
+        var entry = (await Mediator.Send(new GetWeeklyChartEntriesQuery(chart, Mix))).FirstOrDefault(each => each.UserId == me);
+        return new Standing(entry == null ? null : EntryOf(entry.Score, entry.Plate, entry.IsBroken), ScoreKeep.Higher);
+    }
+
+    private static ScoreEntry EntryOf(PhoenixScore score, PhoenixPlate? plate, bool isBroken) => new(score, isBroken ? ScoreResult.Broken : plate);
+
+    private async Task SaveAsync(ScoreEntry typed)
+    {
+        _error = null;
+        try
+        {
+            await StoreAsync(typed.Number!.Value, typed.Result);
+        }
+        catch (Exception problem)
+        {
+            Logger.LogError(problem, "A score typed on the weekly charts wasn't stored");
+            _error = L["There was an error while recording the score."];
+            return;
+        }
+
+        _isStored = true;
+        await JS.InvokeVoidAsync("weeklyCharts.recorded", $"{_chart!.Id}.{typed.Number}");
+    }
+
+    private Task StoreAsync(PhoenixScore score, ScoreResult result)
+    {
+        var plate = result.IsBroken && Mix.HasOfficialSite() ? PhoenixPlate.RoughGame : result.Plate;
+        return _isDaily
+            ? Mediator.Send(new RecordDailyStepScoreCommand(score, plate, Mix, result.IsBroken))
+            : Mediator.Send(new RegisterWeeklyChartScoreCommand(new WeeklyTournamentEntry(CurrentUser.User.Id, _chart!.Id, score, plate, result.IsBroken, null, WorkedOutWhenItIsStored), Mix));
+    }
+
+    private sealed record Standing(ScoreEntry? Yours, ScoreKeep Keep);
+}
