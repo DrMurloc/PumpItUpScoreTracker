@@ -1,6 +1,8 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
+using ScoreTracker.Components;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Services;
 using ScoreTracker.Web.Services.Localization;
 using ScoreTracker.WeeklyChallenge.Contracts;
@@ -9,7 +11,10 @@ namespace ScoreTracker.Web.Components.Weekly;
 
 public static class WeekWords
 {
-    private const string Here = "\u0001";
+    private const char BoldBegins = '\u0001';
+    private const char NameBegins = '\u0002';
+    private const char BoldEnds = '\u0003';
+    private const string AfterAWord = " ,.…";
 
     public static string? Left(DateTimeOffset? endsAt, DateTimeOffset now, IStringLocalizer<App> L)
     {
@@ -34,9 +39,9 @@ public static class WeekWords
         return finishedOn is { } date ? L["Leaderboards: Week of {0}", WeekOf(date)] : L["New charts Monday, midnight ET"];
     }
 
-    public static string Over(int players, int everybody, TodaysStep? daily, DateTimeOffset now, IStringLocalizer<App> L)
+    public static string Over(int players, int everybody, int sinceYesterday, TodaysStep? daily, DateTimeOffset now, IStringLocalizer<App> L)
     {
-        var howMany = players == everybody ? Players(players, L)
+        var howMany = players == everybody ? Players(players, sinceYesterday, L)
             : everybody == 1 ? L["{0} of 1 player", players]
             : L["{0} of {1} players", players.ToString("N0"), everybody.ToString("N0")];
         if (daily == null) return howMany;
@@ -57,6 +62,66 @@ public static class WeekWords
             1 => L["Leaderboards: 1 player"],
             _ => L["Leaderboards: {0} players", many.ToString("N0")]
         };
+    }
+
+    private static string Players(int many, int sinceYesterday, IStringLocalizer<App> L)
+    {
+        if (sinceYesterday == 0) return Players(many, L);
+        if (many == 1) return L["1 player, since yesterday"];
+        return many == sinceYesterday ? L["{0} players, all since yesterday", many.ToString("N0")] : L["{0} players, {1} since yesterday", many.ToString("N0"), sinceYesterday.ToString("N0")];
+    }
+
+    public static RenderFragment? WhatHappened(BoardStory story, bool isYou, bool isFinished, IStringLocalizer<App> L)
+    {
+        var (who, with, points) = (NameOf(story.Player), NameOf(story.With), story.Number.ToString("N0"));
+        string words = (story.Kind, isYou, isFinished) switch
+        {
+            (BoardStoryKind.PassedYou, _, _) => L["{0} passed you", who],
+            (BoardStoryKind.IsBehindYou, _, _) => L["{0} is {1} behind you", who, points],
+            (BoardStoryKind.SharesFirstPlace, true, false) => L["You share first place with {0}", with],
+            (BoardStoryKind.SharesFirstPlace, true, true) => L["You shared first place with {0}", with],
+            (BoardStoryKind.SharesFirstPlace, false, false) => L["{0} shares first place with {1}", who, with],
+            (BoardStoryKind.SharesFirstPlace, false, true) => L["{0} shared first place with {1}", who, with],
+            (BoardStoryKind.LeadsBy, true, false) => L["You lead by {0}", points],
+            (BoardStoryKind.LeadsBy, true, true) => L["You won by {0}", points],
+            (BoardStoryKind.LeadsBy, false, false) => L["{0} leads by {1}", who, points],
+            (BoardStoryKind.LeadsBy, false, true) => L["{0} won by {1}", who, points],
+            (BoardStoryKind.IsTheOnlyOne, true, false) => L["You are the only one so far"],
+            (BoardStoryKind.IsTheOnlyOne, true, true) => L["You were the only one"],
+            (BoardStoryKind.IsTheOnlyOne, false, false) => L["{0} is the only one so far", who],
+            (BoardStoryKind.IsTheOnlyOne, false, true) => L["{0} was the only one", who],
+            (_, true, _) => L["You came in #{0}", story.Number],
+            _ => L["{0} came in #{1}", who, story.Number]
+        };
+        return InBold(isYou ? WithYouInBold(words, L) : words);
+
+        string NameOf(User? player) => $"{NameBegins}{player?.Name.ToString() ?? L["Someone who left"]}{BoldEnds}";
+    }
+
+    public static string DayOf(DateOnly day, DateTimeOffset now, IStringLocalizer<App> L)
+    {
+        return (PlayDay.Of(now).DayNumber - day.DayNumber) switch
+        {
+            0 => L["Today"],
+            1 => L["Yesterday"],
+            _ => BoardDay.NameOf(new DateTimeOffset(day.ToDateTime(new TimeOnly(5, 0)), TimeSpan.Zero))
+        };
+    }
+
+    public static string? InPlaceOfThePlace(NewsKind? kind, IStringLocalizer<App> L)
+    {
+        return kind switch
+        {
+            NewsKind.PassedYou => L["Passed you"],
+            NewsKind.FirstOnIt => L["First on it"],
+            NewsKind.TookFirstPlace => L["Took first place"],
+            _ => null
+        };
+    }
+
+    public static RenderFragment? LastWeek(LastWeeksBest best, IStringLocalizer<App> L)
+    {
+        return InBold(L["Last week {0}", Bold(L["Weekly Charts: #{0} of {1}", best.Place, best.Of.ToString("N0")])]);
     }
 
     public static string Charts(int many, IStringLocalizer<App> L)
@@ -83,7 +148,7 @@ public static class WeekWords
 
     public static RenderFragment? NextPlaceInBold(WeekStanding? yours, IStringLocalizer<App> L)
     {
-        return InBold(points => Written(yours, points, L));
+        return InBold(Written(yours, Bold, L));
     }
 
     public static string? WhereYourBestWouldBe(BestStanding? best, IStringLocalizer<App> L)
@@ -93,7 +158,7 @@ public static class WeekWords
 
     public static RenderFragment? YourBestInBold(BestStanding? best, IStringLocalizer<App> L)
     {
-        return best == null ? null : InBold(points => L["Your best, {0}, would be #{1}", points(((int)best.Score).ToString("N0")), best.Place]);
+        return best == null ? null : InBold(L["Your best, {0}, would be #{1}", Bold(((int)best.Score).ToString("N0")), best.Place]);
     }
 
     public static string PlayersBefore(int many, IStringLocalizer<App> L)
@@ -101,22 +166,34 @@ public static class WeekWords
         return many == 1 ? L["1 player has a score on it from another week."] : L["{0} players have a score on it from another week.", many.ToString("N0")];
     }
 
-    private static RenderFragment? InBold(Func<Func<string, string>, string?> write)
+    private static string Bold(string words) => $"{BoldBegins}{words}{BoldEnds}";
+
+    private static string WithYouInBold(string words, IStringLocalizer<App> L)
     {
-        var points = "";
-        var words = write(written =>
-        {
-            points = written;
-            return Here;
-        });
-        if (words?.Split(Here) is not [var before, var after]) return null;
+        string you = L["You"];
+        var isWritten = words.StartsWith(you, StringComparison.Ordinal) && (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName is "ja" or "ko" || AfterAWord.Contains(words.ElementAtOrDefault(you.Length)));
+        return isWritten ? Bold(you) + words[you.Length..] : words;
+    }
+
+    private static RenderFragment? InBold(string? words)
+    {
+        if (words == null) return null;
         return builder =>
         {
-            builder.AddContent(0, before);
-            builder.OpenElement(1, "b");
-            builder.AddContent(2, points);
-            builder.CloseElement();
-            builder.AddContent(3, after);
+            foreach (var part in words.Split(BoldEnds))
+            {
+                if (part.IndexOfAny([BoldBegins, NameBegins]) is var at && at < 0)
+                {
+                    builder.AddContent(0, part);
+                    continue;
+                }
+
+                builder.AddContent(1, part[..at]);
+                builder.OpenElement(2, "b");
+                if (part[at] == NameBegins) builder.AddAttribute(3, "translate", "no");
+                builder.AddContent(4, part[(at + 1)..]);
+                builder.CloseElement();
+            }
         };
     }
 

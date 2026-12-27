@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Localization;
 using ScoreTracker.Components;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components.Leaderboards;
 using ScoreTracker.WeeklyChallenge.Contracts;
@@ -12,6 +13,8 @@ namespace ScoreTracker.Web.Components.Weekly;
 public sealed class WeekInGroups
 {
     public const string Everyone = "everyone";
+    public const string Latest = "latest";
+    public const string TabKey = "tab";
 
     private const string CrowdKey = "who";
     private const string CommunityKey = "community";
@@ -25,16 +28,20 @@ public sealed class WeekInGroups
     private readonly User? _reader;
     private readonly IReadOnlyDictionary<string, WeekGroup> _groups;
     private readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, WeekBoard>> _boards;
+    private readonly IReadOnlyDictionary<string, HashSet<Guid>> _players;
+    private readonly IReadOnlyDictionary<Name, Uri> _flags;
 
-    public WeekInGroups(WeekView week, User? reader, string? crowd, string? community, IStringLocalizer<App> L)
+    public WeekInGroups(WeekView week, User? reader, string? crowd, string? community, IReadOnlyDictionary<Name, Uri> flags, IStringLocalizer<App> L)
     {
         _week = week;
         _reader = reader;
+        _flags = flags;
         _groups = week.Groups.Select((group, at) => (Id: Crowds.GetValueOrDefault(group.Crowd, $"c{at}"), Group: group)).ToDictionary(each => each.Id, each => each.Group);
         _boards = _groups.ToDictionary(group => group.Key, group => WeekKeys.ById(week with
         {
             Boards = group.Value.Boards, Daily = week.Daily is { } today && group.Value.Daily is { } theirs ? today with { Board = theirs } : null
         }));
+        _players = _groups.ToDictionary(group => group.Key, group => group.Value.Boards.SelectMany(board => board.Rows).Select(row => row.UserId).ToHashSet());
         Boards = WeekKeys.ById(week);
         Country = reader?.Country is { } home ? LeaderboardBoard.ShortNameOf(home) : null;
         var picked = _groups.Where(group => community == null ? IsCalled(Crowds.GetValueOrDefault(group.Value.Crowd), crowd) : IsCalled(group.Value.Community?.ToString(), community)).Select(group => group.Key).FirstOrDefault();
@@ -48,6 +55,8 @@ public sealed class WeekInGroups
     public string? Country { get; }
 
     public bool HasSome => _groups.Count > 0;
+
+    public IReadOnlyDictionary<string, int> SinceYesterday => _groups.ToDictionary(group => group.Key, group => group.Value.SinceYesterday);
 
     public WeekBoard BoardIn(string? group, string id) => (group == null ? Boards : _boards.GetValueOrDefault(group, Boards))[id];
 
@@ -64,6 +73,27 @@ public sealed class WeekInGroups
             _ => known is { IsRival: false, SharesACommunity: false } && crowd != WeekCrowd.Country ? PlayerMark.Country : PlayerMark.None
         };
     }
+
+    public IReadOnlyDictionary<string, PlayerMark> MarksOf(Guid player)
+    {
+        return All.All.Select(group => group.Id).Where(group => player == _reader?.Id || group == Everyone || _players[group].Contains(player)).ToDictionary(group => group, group => MarkIn(group, player));
+    }
+
+    public PlayerCard CardOf(User? player)
+    {
+        if (player == null) return new PlayerCard("") { HasLeft = true };
+        var hasAPage = player.IsPublic || player.Id == _reader?.Id;
+        return new PlayerCard(player.Name)
+        {
+            Picture = player.ProfileImage.ToString(),
+            Country = player.Country is { } country ? LeaderboardBoard.ShortNameOf(country) : null,
+            Flag = FlagOf(player.Country),
+            IsPrivate = !hasAPage,
+            Href = hasAPage ? $"/Player/{player.Id}" : null
+        };
+    }
+
+    public string? FlagOf(Name? country) => country is { } home ? _flags.GetValueOrDefault(home)?.ToString() : null;
 
     public PlayerMark ClosestIn(string? group, string id)
     {
@@ -91,10 +121,22 @@ public sealed class WeekInGroups
         return theirs == 0 ? WeekWords.Charts(_week.Boards.Count, L) : WeekWords.ChartsOf(All.All.First(each => each.Id == group).Name, theirs, L);
     }
 
-    public string AddressOf(string group)
+    public string AddressOf(string group) => AddressOf(group, _week.FinishedOn, null);
+
+    public string AddressOfTab(string? tab) => AddressOf(All.Picked, _week.FinishedOn, tab);
+
+    public string AddressOfWeek(DateTimeOffset finishedOn) => AddressOf(All.Picked, finishedOn, null);
+
+    public string AddressOfRow(Chart chart, Guid player)
+    {
+        var (id, board) = Boards.First(board => board.Key != WeekKeys.Daily && board.Value.Chart.Id == chart.Id);
+        return $"/WeeklyCharts?chart={id}#{board.Rows.TakeWhile(row => row.UserId != player).Count()}";
+    }
+
+    private string AddressOf(string group, DateTimeOffset? finishedOn, string? tab)
     {
         var (crowd, community) = _groups.TryGetValue(group, out var theirs) ? (Crowds.GetValueOrDefault(theirs.Crowd), theirs.Community?.ToString()) : (null, null);
-        return "/WeeklyCharts" + QueryString.Create(new[] { ("week", _week.FinishedOn?.ToString("yyyy-MM-dd")), (CrowdKey, crowd), (CommunityKey, community) }
+        return "/WeeklyCharts" + QueryString.Create(new[] { ("week", finishedOn?.ToString("yyyy-MM-dd")), (CrowdKey, crowd), (CommunityKey, community), (TabKey, tab) }
             .Where(each => each.Item2 != null).Select(each => KeyValuePair.Create(each.Item1, each.Item2)));
     }
 

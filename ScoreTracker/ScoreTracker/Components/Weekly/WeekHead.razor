@@ -4,21 +4,38 @@
         <p>@if (Week.FinishedOn != null) {@L["Weekly Charts: Finished"]} else {<span data-show="undocked">@L["New charts Monday, midnight ET"]</span>@if (WeekWords.Left(Week.EndsAt, Now, L) is { } left) {<span data-show="undocked"> · </span>@left}}</p>
     </div>
     <div class="wk-line">
-        <div class="wk-weeks" data-weeks="@string.Join(' ', _weeks.Select(week => week.Value))"><Select T="string" Label="@L["Week of"]" Items="_weeks" Value="@Address(Week.FinishedOn)" /></div>
+        @if (_tabs.Length > 0)
+        {
+            <Tabs Label="@L["Weekly Charts"]" Items="_tabs" Value="@Whose.AddressOfTab(Open)" Groups="Whose.All"><End>@Weeks</End></Tabs>
+        }
+        else
+        {
+            @Weeks
+        }
     </div>
 </header>
 
 @code {
     private Choice<string>[] _weeks = [];
+    private TabItem[] _tabs = [];
 
     [Parameter] [EditorRequired] public WeekView Week { get; set; } = null!;
 
+    [Parameter] [EditorRequired] public WeekInGroups Whose { get; set; } = null!;
+
     [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
+
+    [Parameter] public string? Open { get; set; }
+
+    private RenderFragment Weeks => @<div class="wk-weeks" data-weeks="@string.Join(' ', _weeks.Select(week => week.Value))"><Select T="string" Label="@L["Week of"]" Items="_weeks" Value="@Address(Week.FinishedOn)" /></div>;
 
     protected override void OnParametersSet()
     {
         _weeks = [new Choice<string>(Address(null), WeekWords.ThisWeek(Week.EndsAt, Now)), .. Week.FinishedWeeks.Select(finishedOn => new Choice<string>(Address(finishedOn), WeekWords.WeekOf(finishedOn)))];
+        _tabs = Whose.Boards.Count == 0 ? [] : [new TabItem(L["Weekly Charts: Week"], Whose.AddressOfTab(null)), .. Week.FinishedOn == null ? [TheLatest()] : Array.Empty<TabItem>()];
     }
+
+    private TabItem TheLatest() => new(L["Weekly Charts: Latest"], Whose.AddressOfTab(WeekInGroups.Latest)) { Count = Week.SinceYesterday, CountIn = Whose.SinceYesterday };
 
     private static string Address(DateTimeOffset? finishedOn) => finishedOn is { } date ? $"/WeeklyCharts?week={date:yyyy-MM-dd}" : "/WeeklyCharts";
 }

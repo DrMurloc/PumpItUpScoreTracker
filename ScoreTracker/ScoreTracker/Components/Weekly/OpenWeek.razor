@@ -9,7 +9,7 @@
 {
     @((MarkupString)$"<script type=\"application/ld+json\">{_forSearchEngines}</script>")
 }
-<WeekPage Week="_week" Mix="Mix" Theme="Shell.ThemeMix" Now="Clock.Now" Reader="_reader" IsMaintainer="CurrentUser.IsLoggedInAsAdmin" Asked="@Chart" Crowd="@Who" Community="@Community" Flags="_flags" />
+<WeekPage Week="_week" Mix="Mix" Theme="Shell.ThemeMix" Now="Clock.Now" Reader="_reader" IsMaintainer="CurrentUser.IsLoggedInAsAdmin" Asked="@Chart" Crowd="@Who" Community="@Community" Tab="@Tab" Flags="_flags" />
 <ChallengeDialogHost @rendermode="RenderModes.Interactive" Mix="Mix" OnTheOpenBoard="true" />
 <NotYetFeatured @rendermode="RenderModes.Interactive" Mix="Mix" />
 
@@ -34,6 +34,8 @@
     [Parameter] public string? Who { get; set; }
 
     [Parameter] public string? Community { get; set; }
+
+    [Parameter] public string? Tab { get; set; }
 
     protected override async Task OnInitializedAsync()
     {

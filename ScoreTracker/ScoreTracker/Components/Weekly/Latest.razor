@@ -1,0 +1,90 @@
+<section class="wk-latest" data-pane="@WeekInGroups.Latest" aria-label="@L["Weekly Charts: Latest"]" hidden="@(!IsOpen)">
+    @foreach (var (nothing, whose) in Whose.All.Each(NothingYetIn))
+    {
+        @if (nothing != null)
+        {
+            <EmptyState @attributes="whose" Words="@nothing" />
+        }
+    }
+    <div class="wk-days">@foreach (var day in _first) {@Drawn(day)}</div>
+    @if (_older.Length > 0)
+    {
+        <div class="wk-days" data-older hidden="@IsFoldedIn(Whose.All.Picked)">@if (IsFoldedIn(Whose.All.Picked)) {<template>@foreach (var day in _older) {@Drawn(day)}</template>} else {@foreach (var day in _older) {@Drawn(day)}}</div>
+        @foreach (var (isFolded, whose) in Whose.All.Each(group => IsFoldedIn(group!.Id)))
+        {
+            @if (isFolded)
+            {
+                <Button @attributes="whose" Kind="Kind.Quiet" Block="true" data-whole-week>@L["Show the whole week"]</Button>
+            }
+        }
+    }
+</section>
+
+@code {
+    private const int AtMostAtFirst = 20;
+
+    private Day[] _first = [];
+    private Day[] _older = [];
+
+    [Parameter] [EditorRequired] public WeekInGroups Whose { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<DayOfNews> Days { get; set; } = [];
+
+    [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
+
+    [Parameter] public bool IsOpen { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var fresh = Days.Where(day => day.IsSinceYesterday).Select(day => new Day(day, day.News.Select(LineOf).ToArray())).ToArray();
+        var before = Days.Where(day => !day.IsSinceYesterday).Select(day => new Day(day, day.News.Select(LineOf).ToArray())).ToArray();
+        (_first, _older) = fresh.Length == 0 ? (before, []) : Whose.HasSome ? (fresh, before) : TheLastFew(fresh, before);
+    }
+
+    private static (Day[] First, Day[] Older) TheLastFew(Day[] fresh, Day[] before)
+    {
+        var entries = 0;
+        var show = fresh.SelectMany(day => day.Lines).TakeWhile(line => (entries += line.News.Boards.Count) <= AtMostAtFirst || entries == line.News.Boards.Count).ToHashSet();
+        var first = fresh.Select(day => day with { Lines = day.Lines.Where(show.Contains).ToArray() }).Where(day => day.Lines.Length > 0).ToArray();
+        var rest = fresh.Select(day => day with { Lines = day.Lines.Where(line => !show.Contains(line)).ToArray(), GoesOn = first.Any(shown => shown.Of.Day == day.Of.Day) }).Where(day => day.Lines.Length > 0);
+        return (first, [.. rest, .. before]);
+    }
+
+    private Line LineOf(PlayerNews news) => new(news, Whose.MarksOf(news.UserId));
+
+    private bool IsFoldedIn(string group) => _older.Any(day => day.IsIn(group)) && _first.Any(day => day.IsIn(group));
+
+    private string? NothingYetIn(PlayerGroup? group)
+    {
+        return _first.Concat(_older).Any(day => group!.Id == WeekInGroups.Everyone ? day.IsIn(group.Id) : day.Lines.Any(line => line.In.TryGetValue(group.Id, out var mark) && mark != PlayerMark.You)) ? null : L["{0}: nothing yet this week", group!.Name];
+    }
+
+    private IReadOnlyDictionary<string, object>? WhoseIs(Day day)
+    {
+        var groups = Whose.All.All.Select(group => group.Id).Where(day.IsIn).ToArray();
+        return groups.Length == Whose.All.All.Count ? null : Whose.All.Only(groups);
+    }
+
+    private RenderFragment Drawn(Day day) => @<section @attributes="WhoseIs(day)" data-goes-on="@(day.GoesOn ? "" : null)">
+        <h2 class="piu-eyebrow">@WeekWords.DayOf(day.Of.Day, Now, L)</h2>
+        <ul>
+            @foreach (var (news, marks) in day.Lines)
+            {
+                <NewsRow Player="Whose.CardOf(news.Player)" Groups="Whose.All" MarkIn="marks" Entries="news.Boards.Select(EntryOf).ToArray()" At="news.At" Says="@(news.Boards.Count == 1 ? WeekWords.InPlaceOfThePlace(news.Boards[0].Kind, L) : null)" />
+            }
+            @if (day.Of.FromStrangers > 0)
+            {
+                <li @attributes="Whose.All.Only([WeekInGroups.Everyone])" class="wk-others">@L["{0} more from players you don’t know", day.Of.FromStrangers.ToString("N0")]</li>
+            }
+        </ul>
+    </section>;
+
+    private NewsEntry EntryOf(NewsOnABoard news) => new(news.Chart, new ScoreEntry(news.Row.Score, news.Row.IsBroken ? ScoreResult.Broken : news.Row.Plate), Whose.AddressOfRow(news.Chart, news.Row.UserId)) { Place = news.Row.Place, Of = news.Of };
+
+    private sealed record Line(PlayerNews News, IReadOnlyDictionary<string, PlayerMark> In);
+
+    private sealed record Day(DayOfNews Of, Line[] Lines, bool GoesOn = false)
+    {
+        public bool IsIn(string group) => Lines.Any(line => line.In.ContainsKey(group)) || (group == WeekInGroups.Everyone && Of.FromStrangers > 0);
+    }
+}

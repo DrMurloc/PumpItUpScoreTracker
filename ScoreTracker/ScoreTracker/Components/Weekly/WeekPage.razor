@@ -4,11 +4,15 @@
 
 <div class="wk-page" data-mix="@Palettes.SlugFor(Theme)">
     <PageFrame>
-        <div class="wk-layout" data-narrows="@(_whose.HasSome ? "" : null)">
-            <WeekHead Week="Week" Now="Now" />
+        <div class="wk-layout">
+            <WeekHead Week="Week" Whose="_whose" Now="Now" Open="@_tab" />
             @if (_whose.HasSome)
             {
                 <WhoseScores Whose="_whose" />
+            }
+            @if (Week.LastWeek is { } last)
+            {
+                <a class="wk-last" href="@_whose.AddressOfWeek(last.FinishedOn)"><Icon Name="IconName.Sessions" /><span>@WeekWords.LastWeek(last, L)</span><ScoreTracker.Components.DifficultyBubble Chart="last.Chart" Mix="Mix" Size="ArtSize.Tile" /><span class="name" translate="no">@last.Chart.Song.Name</span><Icon Name="IconName.Next" /></a>
             }
             @if (_whose.Boards.Count == 0)
             {
@@ -16,9 +20,13 @@
             }
             else
             {
-                <div class="wk-boards">
-                    <SwipeBoards Deck="@Deck" Keys="_keys" Groups="_whose.All" Open="@_open" Context="key"><BoardOfTheWeek Whose="_whose" Id="@key.Id" Mix="Mix" Now="Now" Daily="@(key.Daily ? Week.Daily : null)" IsFinished="IsFinished" Reader="Reader" Flags="Flags" /></SwipeBoards>
+                <div class="wk-boards" data-pane="week" hidden="@(_tab != null)">
+                    <SwipeBoards Deck="@Deck" Keys="_keys" Groups="_whose.All" Open="@_open" Context="key"><BoardOfTheWeek Whose="_whose" Id="@key.Id" Mix="Mix" Now="Now" Daily="@(key.Daily ? Week.Daily : null)" IsFinished="IsFinished" Reader="Reader" /></SwipeBoards>
                 </div>
+                @if (!IsFinished)
+                {
+                    <Latest Whose="_whose" Days="Week.Latest" Now="Now" IsOpen="_tab == WeekInGroups.Latest" />
+                }
                 <aside class="wk-side" aria-label="@L["The week’s charts"]"><WeekDeck Deck="@Deck" Size="DeckSize.Ladder" Keys="_keys" Groups="_whose.All" Open="@_open" Mix="Mix"><Foot>@NotYetFeaturedOnes</Foot></WeekDeck></aside>
             }
         </div>
@@ -53,6 +61,7 @@
     private WeekInGroups _whose = null!;
     private IReadOnlyList<DeckKey> _keys = [];
     private string? _open;
+    private string? _tab;
 
     [Parameter] [EditorRequired] public WeekView Week { get; set; } = null!;
 
@@ -72,6 +81,8 @@
 
     [Parameter] public string? Community { get; set; }
 
+    [Parameter] public string? Tab { get; set; }
+
     [Parameter] public IReadOnlyDictionary<Name, Uri> Flags { get; set; } = new Dictionary<Name, Uri>();
 
     private bool IsFinished => Week.FinishedOn != null;
@@ -80,9 +91,10 @@
 
     protected override void OnParametersSet()
     {
-        _whose = new WeekInGroups(Week, Reader, Crowd, Community, L);
+        _whose = new WeekInGroups(Week, Reader, Crowd, Community, Flags, L);
         _keys = _whose.Boards.Keys.Select(id => KeyIn(null, id) with { InGroups = _whose.All.All.Skip(1).ToDictionary(group => group.Id, group => KeyIn(group.Id, id)) }).ToArray();
         _open = _whose.OpenOf(Asked);
+        _tab = !IsFinished && _whose.Boards.Count > 0 && WeekInGroups.Latest.Equals(Tab, StringComparison.OrdinalIgnoreCase) ? WeekInGroups.Latest : null;
     }
 
     private DeckKey KeyIn(string? group, string id)
@@ -92,7 +104,7 @@
         {
             Players = board.Rows.Count, YourPlace = board.Yours?.Place, Hint = WeekWords.NextPlace(board.Yours, L) ?? WeekWords.WhereYourBestWouldBe(board.YourBest, L), Daily = id == WeekKeys.Daily, Off = group != null && board.Rows.Count == 0,
             Sign = closest == PlayerMark.Country ? PlayerMark.None : closest, Country = closest == PlayerMark.Country ? _whose.Country : null,
-            Flag = closest == PlayerMark.Country && Reader?.Country is { } home ? Flags.GetValueOrDefault(home)?.ToString() : null
+            Flag = closest == PlayerMark.Country ? _whose.FlagOf(Reader?.Country) : null
         };
     }
 }

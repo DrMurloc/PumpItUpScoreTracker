@@ -1,6 +1,6 @@
 @using Microsoft.AspNetCore.WebUtilities
 
-<OpenBoard Chart="_board.Chart" Groups="Whose.All" Eyebrow="@OverIn(null)" EyebrowIn="_eyebrows">
+<OpenBoard Chart="_board.Chart" Groups="Whose.All" Eyebrow="@OverIn(null)" EyebrowIn="_eyebrows" Story="_story">
     <Actions>
         <span class="wk-walk" data-show="undocked">
             <IconButton Icon="IconName.Previous" Label="@L["Previous chart"]" Kind="Kind.Secondary" Size="LibrarySize.Small" data-walk="ArrowLeft" aria-keyshortcuts="ArrowLeft" />
@@ -52,7 +52,7 @@
         }
         @foreach (var (signs, whose) in Whose.All.Each(SignsIn))
         {
-            <SignKey @attributes="whose" Marks="signs.Marks" Country="@Whose.Country" Flag="@FlagOf(Reader?.Country)" Imported="signs.Imported" />
+            <SignKey @attributes="whose" Marks="signs.Marks" Country="@Whose.Country" Flag="@Whose.FlagOf(Reader?.Country)" Imported="signs.Imported" />
         }
     </Foot>
 </OpenBoard>
@@ -66,6 +66,7 @@
     private Entry? _waiting;
     private RenderFragment? _underYou;
     private RenderFragment? _everybody;
+    private RenderFragment? _story;
     private IReadOnlyDictionary<string, string> _eyebrows = new Dictionary<string, string>();
 
     [Parameter] [EditorRequired] public WeekInGroups Whose { get; set; } = null!;
@@ -82,8 +83,6 @@
 
     [Parameter] public User? Reader { get; set; }
 
-    [Parameter] public IReadOnlyDictionary<Name, Uri> Flags { get; set; } = new Dictionary<Name, Uri>();
-
     private IEnumerable<string> Groups => Whose.All.All.Skip(1).Select(group => group.Id);
 
     protected override void OnParametersSet()
@@ -93,10 +92,11 @@
         ScoreTracker.Components.Column<Entry> scores = new(L["Score"], entry => @<text>@if (entry.Score is { } score) {<Score Value="score" Mix="entry.Mix" />}</text>);
         _columns = IsFinished || Daily != null ? [overall, scores]
             : [overall, new(L["When"], entry => @<text>@if (entry.At is { } at) {<Time At="at" As="TimeStyle.InWeek" />}</text>) { Drop = 2, Brief = "{0}", Quiet = true }, scores];
-        _waiting = Reader == null || _board.Yours != null || IsFinished ? null : new Entry(CardOf(Reader), Mix) { Mark = PlayerMark.You };
+        _waiting = Reader == null || _board.Yours != null || IsFinished ? null : new Entry(Whose.CardOf(Reader), Mix) { Mark = PlayerMark.You };
         _underYou = _waiting == null ? WeekWords.NextPlaceInBold(_board.Yours, L) : @<text>@foreach (var (best, whose) in Whose.All.Each(group => Whose.BoardIn(group?.Id, Id).YourBest)) {<span @attributes="whose">@if (WeekWords.YourBestInBold(best, L) is { } words) {@words} else {@L["You’re not on it yet"]}</span>}</text>;
         _everybody = _board.Rows.Count == 0 ? null : @<text>@WeekWords.Everybody(_board.Rows.Count, L)</text>;
         _eyebrows = Groups.ToDictionary(group => group, group => OverIn(group));
+        _story = _board.Story == null ? null : Told();
         _rows = Rows();
         _before = Before();
         _whoseBests = Whose.All.All.ToDictionary(group => group.Id, group => L["{0}, not on this week’s board", group.Id == WeekInGroups.Everyone ? L["People you know"] : group.Name].Value);
@@ -107,7 +107,7 @@
         return Whose.All.All.SelectMany(group => Whose.BoardIn(group.Id, Id).Before.Select(best => (Best: best, Group: group.Id))).GroupBy(each => each.Best.Player.Id)
             .Select(each => (each.First().Best, In: each.ToDictionary(one => one.Group, one => Whose.MarkIn(one.Group, each.Key))))
             .OrderByDescending(each => each.Best.Score).ThenBy(each => each.Best.SetAt)
-            .Select(each => new EarlierScore(CardOf(each.Best.Player), each.Best.Score, each.Best.SetAt) { In = each.In }).ToArray();
+            .Select(each => new EarlierScore(Whose.CardOf(each.Best.Player), each.Best.Score, each.Best.SetAt) { In = each.In }).ToArray();
     }
 
     private Entry[] Rows()
@@ -118,7 +118,7 @@
             var under = theirs.Yours == _board.Yours ? _underYou : WeekWords.NextPlaceInBold(theirs.Yours, L);
             return theirs.Rows.Select(row => (row.UserId, In: new PlaceIn(group, row.Place) { Mark = Whose.MarkIn(group, row.UserId), Under = row.UserId == Reader?.Id ? under : null }));
         }).ToLookup(place => place.UserId, place => place.In);
-        return _board.Rows.Select(row => new Entry(row.Player == null ? new PlayerCard("") { HasLeft = true } : CardOf(row.Player), Mix)
+        return _board.Rows.Select(row => new Entry(Whose.CardOf(row.Player), Mix)
         {
             Place = row.Place,
             Mark = Whose.MarkIn(null, row.UserId),
@@ -129,7 +129,7 @@
         }).ToArray();
     }
 
-    private string OverIn(string? group) => WeekWords.Over(Whose.BoardIn(group, Id).Rows.Count, _board.Rows.Count, Daily, Now, L);
+    private string OverIn(string? group) => WeekWords.Over(Whose.BoardIn(group, Id).Rows.Count, _board.Rows.Count, group == null ? _board.SinceYesterday : 0, Daily, Now, L);
 
     private IReadOnlyDictionary<string, object>? OnlySomebodyIn() => Whose.All.Each(group => Whose.BoardIn(group?.Id, Id).Rows.Count > 0).Single(each => each.Look).Whose;
 
@@ -146,18 +146,13 @@
         return new SignsOnIt(marks.Overlaps([PlayerMark.Rival, PlayerMark.Both]), marks.Overlaps([PlayerMark.Community, PlayerMark.Both]), marks.Contains(PlayerMark.Country), rows.Any(row => row.IsImported));
     }
 
-    private PlayerCard CardOf(User player) => new(player.Name)
+    private RenderFragment Told() => @<text>@foreach (var (story, whose) in Whose.All.Each(group => Whose.BoardIn(group?.Id, Id).Story))
     {
-        Picture = player.ProfileImage.ToString(),
-        Country = player.Country is { } country ? LeaderboardBoard.ShortNameOf(country) : null,
-        Flag = FlagOf(player.Country),
-        IsPrivate = !HasAPage(player),
-        Href = HasAPage(player) ? $"/Player/{player.Id}" : null
-    };
-
-    private string? FlagOf(Name? country) => country is { } home ? Flags.GetValueOrDefault(home)?.ToString() : null;
-
-    private bool HasAPage(User player) => player.IsPublic || player.Id == Reader?.Id;
+        @if (story != null)
+        {
+            <span @attributes="whose" class="wk-told"><PlayerFace Player="Whose.CardOf(story.Player)" Hidden="true" /><span>@WeekWords.WhatHappened(story, story.UserId == Reader?.Id, IsFinished, L)@if (story.At is { } at) {<small>&nbsp;·</small> <small><Time At="at" As="TimeStyle.InWeek" /></small>}</span></span>
+        }
+    }</text>;
 
     private RenderFragment Record(Kind kind) => @<text>@if (Reader != null && !IsFinished) {<Button Kind="kind" Size="LibrarySize.Small" Icon="IconName.Add" data-record="@_board.Chart.Id" data-daily="@(Daily != null ? "" : null)">@L["Record"]</Button>}</text>;
 

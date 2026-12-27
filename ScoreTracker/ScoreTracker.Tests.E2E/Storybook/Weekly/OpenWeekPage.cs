@@ -14,6 +14,7 @@ using ScoreTracker.Web.Components.Weekly;
 using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.Navigation;
 using ScoreTracker.WeeklyChallenge.Contracts;
+using ScoreTracker.WeeklyChallenge.Domain;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Weekly;
 
@@ -77,7 +78,7 @@ public sealed class OpenWeekPage : ComponentBase
         builder.CloseComponent();
         builder.AddMarkupContent(3, """<main class="shell-main"><div class="mud-container mud-container-maxwidth-lg">""");
         builder.OpenComponent<WeekPage>(4);
-        builder.AddComponentParameter(5, nameof(WeekPage.Week), Asks("undrawn") ? new WeekView([]) : InGroups(Asks("week") ? FinishedOn(mix) : WeekOn(mix)));
+        builder.AddComponentParameter(5, nameof(WeekPage.Week), Asks("undrawn") ? new WeekView([]) : AsItHappened(InGroups(Asks("week") ? FinishedOn(mix) : WeekOn(mix))));
         builder.AddComponentParameter(6, nameof(WeekPage.Mix), mix);
         builder.AddComponentParameter(7, nameof(WeekPage.Theme), mix);
         builder.AddComponentParameter(8, nameof(WeekPage.Now), Now);
@@ -85,6 +86,7 @@ public sealed class OpenWeekPage : ComponentBase
         builder.AddComponentParameter(10, nameof(WeekPage.Asked), (string?)Http.Request.Query["chart"]);
         builder.AddComponentParameter(11, nameof(WeekPage.Crowd), (string?)Http.Request.Query["who"]);
         builder.AddComponentParameter(12, nameof(WeekPage.Community), (string?)Http.Request.Query["community"]);
+        builder.AddComponentParameter(18, nameof(WeekPage.Tab), (string?)Http.Request.Query["tab"]);
         builder.AddComponentParameter(13, nameof(WeekPage.Flags), new Dictionary<Name, Uri> { [Home] = new(SamplePlayers.FlagOf(Home)) });
         builder.CloseComponent();
         builder.AddMarkupContent(14, "</div></main>");
@@ -122,6 +124,14 @@ public sealed class OpenWeekPage : ComponentBase
         var last = CurrentUser.IsLoggedIn ? SampleWeek.Keys.Take(14).Select((key, at) => new PastStep(key.Chart with { Mix = mix },
             new DailyStepHistoryRecord(Now.Date.AddDays(-2 * at - 1).AddHours(5), key.Chart.Id, at == 4, at % 5 + 1, at + 5, 950_000 - at * 4_100, at == 3 ? null : PhoenixPlate.FairGame, at == 3))).ToArray() : [];
         return new TodaysStep(BoardOf(SampleWeek.Keys.Single(key => key.Daily), mix), Asks("limbo"), Now.AddHours(2.5), last);
+    }
+
+    private WeekView AsItHappened(WeekView week)
+    {
+        Guid? reader = CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null;
+        if (week.FinishedOn != null) return WhatHappened.HowItEnded(week, reader);
+        var told = new WhatHappened(reader, Asks("knows") ? _known.ContainsKey : null, Now).In(week);
+        return Asks("monday") ? told with { LastWeek = new LastWeeksBest(Finished[0], week.Boards[4].Chart, 2, 7) } : told;
     }
 
     private static IEnumerable<DeckKey> KeysOn(MixEnum mix) => mix == MixEnum.Rise ? SampleWeek.KeysOnRise : SampleWeek.Keys.Where(key => !key.Daily);
