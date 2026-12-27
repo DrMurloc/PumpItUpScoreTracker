@@ -36,15 +36,14 @@ public sealed class SessionStripTests : ComponentTestBase
         Assert.Equal(("Which session is shown", "Session 3"), (slider.GetAttribute("aria-label"), slider.GetAttribute("aria-valuetext")));
     }
 
-    [Theory]
-    [InlineData(0, 0, false, "--v:0;--w:0")]
-    [InlineData(15, 5, true, "--v:0.5;--w:0.75")]
-    [InlineData(100, 0, true, "--v:1;--w:1")]
-    public void ThePlaceForTheNextSessionIsDashedUntilAnImportFillsIt(int fresh, int better, bool isFilling, string shape)
+    [Fact]
+    public void ThePlaceForTheNextSessionIsNoSessionYet()
     {
-        var next = Draw(3, new SessionBar(fresh, better, "")).Find(".bars > i:last-child");
+        var strip = Draw(3, next: true);
 
-        Assert.Equal((true, isFilling, shape), (next.HasAttribute("data-next"), next.HasAttribute("data-now"), next.GetAttribute("style")));
+        Assert.Equal("", strip.Find(".bars > i:last-child").GetAttribute("data-next"));
+        Assert.Equal([3], strip.FindAll(".bars > i").Select((bar, at) => (bar, at)).Where(each => each.bar.HasAttribute("data-now")).Select(each => each.at));
+        Assert.Equal("3", strip.Find("input").GetAttribute("max"));
         Assert.Empty(Draw(3).FindAll("[data-next]"));
     }
 
@@ -65,6 +64,6 @@ public sealed class SessionStripTests : ComponentTestBase
         Assert.Equal("", RenderComponent<SessionStrip>(p => p.Add(s => s.Bars, [])).Markup.Trim());
     }
 
-    private IRenderedComponent<SessionStrip> Draw(int at, SessionBar? next = null) => RenderComponent<SessionStrip>(p => p.Add(s => s.Bars, Four).Add(s => s.Value, at).Add(s => s.Label, "Which session is shown").Add(s => s.Next, next)
+    private IRenderedComponent<SessionStrip> Draw(int at, bool next = false) => RenderComponent<SessionStrip>(p => p.Add(s => s.Bars, Four).Add(s => s.Value, at).Add(s => s.Label, "Which session is shown").Add(s => s.Next, next)
         .Add(s => s.ValueChanged, EventCallback.Factory.Create<int>(this, _heard.Add)));
 }

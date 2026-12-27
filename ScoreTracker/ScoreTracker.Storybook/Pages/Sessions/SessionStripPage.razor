@@ -5,7 +5,7 @@
 <Example Of="typeof(Examples.SessionStrip.PullIt)" Title="Pull the bars back, press one, or use the arrow keys. The towers follow at once, and the page hears of the session once you let go." Live="true" />
 
 <Section Title="On somebody’s own page">
-    <p>The dashed place at the end waits for the next session. While an import saves, it fills.</p>
+    <p>The dashed place at the end waits for the next session. Once an import has saved something, its session is a bar like the others, and the last of them.</p>
     <Example Of="typeof(Examples.SessionStrip.OnYourOwnPage)" />
     <Example Of="typeof(Examples.SessionStrip.WhileAnImportSaves)" />
 </Section>
@@ -31,7 +31,7 @@
 </Section>
 
 @code {
-    internal static readonly RenderFragment Picture = @<div style="width:300px"><SessionStrip Bars="SampleSessions.Forty.Bars" Value="28" Next="@(new SessionBar(0, 0, ""))" Label="Which session is shown" Note="Session 29, 28 Oct" From="23 Aug" To="22 Nov" /></div>;
+    internal static readonly RenderFragment Picture = @<div style="width:300px"><SessionStrip Bars="SampleSessions.Forty.Bars" Value="28" Next="true" Label="Which session is shown" Note="Session 29, 28 Oct" From="23 Aug" To="22 Nov" /></div>;
 
     private static SessionBar[] Some(int many) => new (int New, int Better)[] { (31, 0), (12, 4), (27, 9), (22, 3), (1, 0), (19, 8), (0, 6), (24, 5) }.Take(many).Select((bar, at) => new SessionBar(bar.New, bar.Better, $"Session {at + 1}")).ToArray();
 
