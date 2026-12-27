@@ -43,6 +43,10 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
 
     private ILocator Now => _page.Locator(".wk-boards .lies[data-pos=now]");
 
+    private ILocator Form => _page.Locator("#wk-record:modal");
+
+    private ILocator Said => _page.Locator(".piu-toast");
+
     public async Task InitializeAsync()
     {
         await _fixture.ResetDatabaseAsync();
@@ -157,14 +161,11 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         await ConnectedAsync();
         await Expect(Now).ToHaveAttributeAsync("data-key", "daily");
 
-        await Now.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Record" }).ClickAsync();
-        var form = _page.Locator(".mud-dialog");
-        await Expect(form).ToContainTextAsync("Napalm");
-        await form.Locator("input").First.FillAsync("960000");
-        await form.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Submit" }).ClickAsync();
+        await RecordAsync("Napalm", "960000");
 
+        await Expect(Said).ToHaveTextAsync("960,000 is on the board, #1");
         var yours = Now.Locator("[data-mark=you]");
-        await Expect(yours).ToContainTextAsync("960,000", new LocatorAssertionsToContainTextOptions { Timeout = 60_000 });
+        await Expect(yours).ToContainTextAsync("960,000");
         await Expect(yours.Locator(".place")).ToHaveTextAsync("1");
         await Expect(Now).ToHaveAttributeAsync("data-key", "daily");
         await Expect(_page).ToHaveURLAsync(new Regex("/WeeklyCharts\\?chart=daily$", RegexOptions.None, AMoment));
@@ -192,29 +193,78 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-005")]
     [Trait("Verifies", "WEEKPAGE-005")]
-    public async Task RecordOpensTheFormWithoutAPhotoAndComesBackToTheSameBoardWithTheEntryOnIt()
+    [Trait("Verifies", "WEEKPAGE-022")]
+    public async Task ARecordedScoreComesBackToTheSameBoardInTheSameGroupAndIsThePlayersScoreNowhereElse()
     {
+        await KnowSomebodyAsync();
         await ShowTheNewPageAsync();
         await SignInAsync();
-        await _page.GotoAsync("/WeeklyCharts");
+        await _page.GotoAsync("/WeeklyCharts?who=rivals");
         await ConnectedAsync();
         await _page.Locator(".wk-side [data-key=d20]").ClickAsync();
         await Expect(_page).ToHaveURLAsync(new Regex("chart=d20$", RegexOptions.None, AMoment));
 
-        await Now.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Record" }).ClickAsync();
-        var form = _page.Locator(".mud-dialog");
-        await Expect(form).ToContainTextAsync("Conflict");
-        await Expect(form.GetByText("Add photo")).ToHaveCountAsync(0);
-        await form.Locator("input").First.FillAsync("987654");
-        await form.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Submit" }).ClickAsync();
+        await RecordAsync("Conflict", "980500", "Broken");
 
+        await Expect(Said).ToHaveTextAsync("980,500 is on the board, #1");
         var yours = Now.Locator("[data-mark=you]");
-        await Expect(yours).ToContainTextAsync("987,654", new LocatorAssertionsToContainTextOptions { Timeout = 60_000 });
-        await Expect(yours.Locator(".place")).ToHaveTextAsync("1");
+        await Expect(yours).ToContainTextAsync("Broken");
+        await Expect(yours).ToContainTextAsync("2 overall");
         await Expect(Now).ToHaveAttributeAsync("data-key", "d20");
-        await Expect(_page).ToHaveURLAsync(new Regex("chart=d20$", RegexOptions.None, AMoment));
+        await Expect(_page).ToHaveURLAsync(new Regex("/WeeklyCharts\\?who=rivals&chart=d20$", RegexOptions.None, AMoment));
+        await using var context = await _fixture.DbContextFactory.CreateDbContextAsync();
+        Assert.Equal(["RoughGame"], await context.Database.SqlQuery<string>($"SELECT [Plate] AS [Value] FROM [scores].[WeeklyUserEntry] WHERE [UserId] = {_player} AND [IsBroken] = 1 AND [Score] = 980500").ToArrayAsync());
+        Assert.Equal(0, await context.Database.SqlQuery<int>($"SELECT (SELECT COUNT(*) FROM [scores].[PhoenixRecord] WHERE [UserId] = {_player}) + (SELECT COUNT(*) FROM [scores].[ScoreEventJournal] WHERE [UserId] = {_player}) AS [Value]").SingleAsync());
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKLY-007")]
+    [Trait("Verifies", "WEEKPAGE-022")]
+    [InlineData("s22", "WeeklyTournamentChart", "WeeklyUserEntry", 0)]
+    [InlineData("daily", "DailyStepChart", "DailyStepEntry", 1)]
+    public async Task WhenAnotherChartHasTakenItsPlaceWhileTheFormWasOpenThePageDoesNotSayThatTheScoreIsOnTheBoard(string open, string charts, string entries, int kept)
+    {
+        var next = await _fixture.Seed.SeedPhoenixChartAsync("Bee", 22, "Single");
+        await _fixture.Seed.SeedDailyStepAsync(_napalm, DateTimeOffset.UtcNow.AddHours(5));
+        await ShowTheNewPageAsync();
+        await SignInAsync();
+        await _page.GotoAsync($"/WeeklyCharts?chart={open}");
+        await ConnectedAsync();
+        await OpenTheFormAsync("Napalm");
+        await using var context = await _fixture.DbContextFactory.CreateDbContextAsync();
+        await context.Database.ExecuteSqlRawAsync($"UPDATE [scores].[{charts}] SET [ChartId] = @p0 WHERE [ChartId] = @p1", next, _napalm);
+
+        await TypeAndSaveAsync("950000");
+
+        await Expect(Now.Locator("h2")).ToContainTextAsync("Bee", new LocatorAssertionsToContainTextOptions { Timeout = 60_000 });
+        await ConnectedAsync();
+        await OpenTheFormAsync("Bee");
+        await Expect(Said).ToHaveCountAsync(0);
+        Assert.Equal(kept, await context.Database.SqlQueryRaw<int>($"SELECT COUNT(*) AS [Value] FROM [scores].[{entries}] WHERE [UserId] = @p0", _player).SingleAsync());
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-022")]
+    [InlineData(false, "/WeeklyCharts?chart=s22")]
+    [InlineData(true, LastWeek)]
+    public async Task ASignedOutVisitorAndAFinishedWeekHaveNoRecordAndTheServerOpensNoFormForThemEither(bool isSignedIn, string address)
+    {
+        var finished = await _fixture.Seed.SeedPhoenixChartAsync("Bee", 17, "Single");
+        await _fixture.Seed.SeedFinishedWeeklyEntryAsync(_player, finished, LastRotation, 980_000);
+        await ShowTheNewPageAsync();
+        if (isSignedIn) await SignInAsync();
+        await _page.AddInitScriptAsync("let made; Object.defineProperty(window, 'weeklyCharts', { get: () => made, set: given => { const { records } = given; given.records = piece => { window.server = piece; records(piece); }; made = given; } });");
+        await _page.GotoAsync(address);
+        await ConnectedAsync();
+
+        await Expect(_page.Locator("[data-record]")).ToHaveCountAsync(0);
+        await _page.EvaluateAsync("chart => server.invokeMethodAsync('Open', chart, false)", (isSignedIn ? finished : _napalm).ToString());
+
+        await Expect(_page.Locator("#wk-record")).ToHaveCountAsync(0);
+        if (!isSignedIn) return;
+        await _page.EvaluateAsync("chart => server.invokeMethodAsync('Open', chart, false)", _napalm.ToString());
+        await Expect(Form).ToHaveCountAsync(1);
     }
 
     [Fact]
@@ -426,5 +476,24 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         await _page.EvaluateAsync("id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })", (player ?? _player).ToString());
     }
 
-    private Task ConnectedAsync() => _page.WaitForFunctionAsync("() => document.documentElement.hasAttribute('data-week-ready')", null, new PageWaitForFunctionOptions { Timeout = 60_000 });
+    private Task ConnectedAsync() => _page.WaitForFunctionAsync("() => ['data-week-ready', 'data-record-ready'].every(name => document.documentElement.hasAttribute(name))", null, new PageWaitForFunctionOptions { Timeout = 60_000 });
+
+    private async Task RecordAsync(string song, string score, string result = "")
+    {
+        await OpenTheFormAsync(song);
+        await Form.Locator("select").SelectOptionAsync(result);
+        await TypeAndSaveAsync(score);
+    }
+
+    private async Task OpenTheFormAsync(string song)
+    {
+        await Now.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Record" }).ClickAsync();
+        await Expect(Form.Locator("h2")).ToHaveTextAsync(song);
+    }
+
+    private async Task TypeAndSaveAsync(string score)
+    {
+        await Form.Locator(".digits > input").FillAsync(score);
+        await Form.Locator("[type=submit]").ClickAsync();
+    }
 }

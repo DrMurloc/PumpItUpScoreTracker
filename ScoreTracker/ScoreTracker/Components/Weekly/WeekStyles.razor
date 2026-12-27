@@ -1,6 +1,7 @@
 <style>
     .mud-container:has(> .wk-page) { max-width: none; padding: 0; }
-    .wk-page { --bar-h: var(--shell-appbar-h); --thumb: calc(min(3.5rem, 19vw) + min(1.375rem, 7vw) + .375rem + 1px); --dock: calc(var(--bottom-nav-h) + var(--thumb)); padding-bottom: var(--thumb); }
+    .wk-page, .piu-toasts { --thumb: calc(min(3.5rem, 19vw) + min(1.375rem, 7vw) + .375rem + 1px); --dock: calc(var(--bottom-nav-h) + var(--thumb)); }
+    .wk-page { --bar-h: var(--shell-appbar-h); padding-bottom: var(--thumb); }
     .wk-page:lang(ja), .wk-page:lang(ja) .piu-dialog { word-break: auto-phrase; }
     .wk-page:lang(ko), .wk-page:lang(ko) .piu-dialog { word-break: keep-all; }
 
@@ -127,8 +128,8 @@
         .wk-boards, .wk-latest, .wk-month { order: 2; }
         .wk-walk { display: flex; gap: .375rem; }
     }
-    @@media (min-width: 600px) { .wk-page { --thumb: 0px; } }
-    @@media (min-width: 960px) { .wk-page { --dock: 0px; } }
+    @@media (min-width: 600px) { .wk-page, .piu-toasts { --thumb: 0px; } }
+    @@media (min-width: 960px) { .wk-page, .piu-toasts { --dock: 0px; } }
     @@media (max-width: 374px) { .wk-all { padding-inline: .5rem; } }
     @@media (prefers-reduced-motion: reduce) { .wk-dock { transition: none; } }
 </style>

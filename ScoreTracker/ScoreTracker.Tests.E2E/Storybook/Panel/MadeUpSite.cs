@@ -8,6 +8,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using ScoreTracker.Catalog.Contracts.Queries;
+using ScoreTracker.Components;
 using ScoreTracker.Communities.Contracts.Queries;
 using ScoreTracker.Domain.Events;
 using ScoreTracker.Domain.Models;
@@ -20,6 +21,7 @@ using ScoreTracker.OfficialMirror.Contracts.Commands;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Storybook;
 using ScoreTracker.Tests.E2E.Storybook.Search;
 using ScoreTracker.Web;
 using ScoreTracker.Web.Services;
@@ -27,6 +29,8 @@ using ScoreTracker.Web.Services.Contracts;
 using ScoreTracker.Web.Services.Navigation;
 using ScoreTracker.Web.Services.Search;
 using ScoreTracker.Web.Services.UiNotifications;
+using ScoreTracker.WeeklyChallenge.Contracts;
+using ScoreTracker.WeeklyChallenge.Contracts.Commands;
 using ScoreTracker.WeeklyChallenge.Contracts.Queries;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Panel;
@@ -175,7 +179,11 @@ public static class MadeUpSite
         {
             object answer = request switch
             {
+                GetChartsQuery { ChartIds: { } asked } week => SampleWeek.Keys.Select(key => key.Chart with { Mix = week.Mix }).Where(chart => asked.Contains(chart.Id)).DistinctBy(chart => chart.Id).ToArray(),
                 GetChartsQuery charts => PhoenixTwoSongs.ChartsOn(charts.Mix),
+                GetWeeklyChartsQuery => SampleWeek.Keys.Where(key => !key.Daily).Select(key => new WeeklyTournamentChart(key.Chart.Id, DateTimeOffset.UtcNow.AddDays(1))).ToArray(),
+                GetWeeklyChartEntriesQuery { ChartId: { } chart } => YoursOn(SampleWeek.Keys.First(key => key.Chart.Id == chart)).Select(yours => new WeeklyTournamentEntry(WhoeverIsAsked.PlayerOne.Id, chart, yours.Score, yours.Plate, false, null, 20)).ToArray(),
+                GetDailyStepBoardQuery => TodaysStep(),
                 GetChartsNotYetFeaturedQuery hidden => PhoenixTwoSongs.ChartsOn(hidden.Mix).OrderByDescending(chart => (int)chart.Level).Take(60).ToArray(),
                 GetTranslatedSongNamesQuery => PhoenixTwoSongs.KoreanNames,
                 GetPublicCommunitiesQuery => Everybodys.Select((name, at) => Community(name, 1000 - at)).ToArray(),
@@ -195,7 +203,7 @@ public static class MadeUpSite
 
         public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest
         {
-            return request is ForgetAllImportCredentialsCommand ? Task.CompletedTask : throw new NotSupportedException();
+            return request is ForgetAllImportCredentialsCommand or RegisterWeeklyChartScoreCommand or RecordDailyStepScoreCommand ? Task.CompletedTask : throw new NotSupportedException();
         }
 
         public Task<object?> Send(object request, CancellationToken cancellationToken = default)
@@ -222,6 +230,15 @@ public static class MadeUpSite
             where TNotification : INotification
         {
             throw new NotSupportedException();
+        }
+
+        private static IEnumerable<SampleEntry> YoursOn(DeckKey key) => SampleWeek.BoardOf(key).Where(entry => entry.Mark == PlayerMark.You);
+
+        private static DailyStepBoardView TodaysStep()
+        {
+            var step = SampleWeek.Keys.Single(key => key.Daily);
+            var yours = YoursOn(step).Select(entry => new DailyStepBoardRow(step.YourPlace!.Value, WhoeverIsAsked.PlayerOne, new DailyStepEntry(WhoeverIsAsked.PlayerOne.Id, step.Chart.Id, entry.Score, entry.Plate, false, 20, ChallengeEntrySource.Official))).ToArray();
+            return new DailyStepBoardView(new DailyStepBoard(step.Chart.Id, DateTimeOffset.UtcNow, false, DateTimeOffset.UtcNow.AddHours(2)), yours, yours.Single());
         }
 
         private static ImportStartResult EndingIn(string outcome, string? password = null)

@@ -75,6 +75,7 @@
     const to = new URL(news.href), chart = to.searchParams.get('chart'); show(chart); turn(WEEK);
     requestAnimationFrame(() => light(byId(`week-${chart}`).querySelectorAll('.piu-board > .row')[to.hash.slice(1)]));
   };
+  history.scrollRestoration = recorded === undefined ? 'auto' : 'manual';
   if (recorded !== undefined) addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => light(byId(`week-${open}`).querySelector('.piu-board > .row[data-mark=you]:not(.pinned)'))));
   const goToCounted = (link, e) => {
     const chart = new URL(link.href).searchParams.get('chart'); if (!chart && !live) return; e.preventDefault();
