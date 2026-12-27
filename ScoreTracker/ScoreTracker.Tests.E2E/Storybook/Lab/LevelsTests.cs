@@ -361,6 +361,27 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [Trait("Verifies", "CHOOSE-007")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task OneEachIsThereAsSoonAsTwoLevelsAreLitAndBeforeTheServerSaysSo(Engine engine)
+    {
+        await OpenLevelsAsync("LiveSuggested", engine);
+        var each = Map.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "1 each" });
+        Line.Hold();
+
+        await Bar("s20").ClickAsync();
+        await Expect(each).ToBeDisabledAsync();
+        await Bar("s21").ClickAsync();
+        await Expect(each).ToBeEnabledAsync();
+        await each.ClickAsync();
+        Line.LetGo();
+
+        await Expect(Map.Locator(".give:visible")).ToHaveTextAsync(["1", "1"]);
+        await Expect(Box("spread")).ToHaveTextAsync("OneEach");
+    }
+
+    [Theory]
     [Trait("Verifies", "CHOOSE-008")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]

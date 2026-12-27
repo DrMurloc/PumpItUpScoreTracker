@@ -18,12 +18,13 @@
     instead.dataset.none = row; write(instead.firstElementChild, row === PLAYERS ? `×${bar.dataset.name}` : bar.dataset.name);
   };
 
-  let stroke = null, isSpent = false;
+  let stroke = null, isSpent = false; const FEWEST_SPREAD = 2, MOST_CARDS = 30;
   const strokeOn = map => stroke?.live && stroke.map === map && stroke.codes ? stroke : null, shown = map => { const on = strokeOn(map); return on ? new Set(beside(map, on.lane.dataset.row, on.codes)) : litOf(map); };
   const show = map => {
     const lit = shown(map), folders = foldersIn(map), on = folders.filter(({ code }) => lit.has(code)), places = new Set(on.map(({ row, level }) => `${row}${level}`)), rows = ROWS.filter(row => on.some(folder => folder.row === row));
     const stop = folders.find(({ code }) => code === of(map).at) ?? on[0] ?? folders[0];
     for (const { code, bar } of folders) { bar.setAttribute('aria-pressed', String(lit.has(code))); bar.tabIndex = code === stop.code ? 0 : -1; }
+    for (const button of all('.spread > button', map)) button.disabled = on.length < FEWEST_SPREAD || on.length > MOST_CARDS;
     for (const name of all('.name', map)) name.setAttribute('aria-pressed', String(rows.includes(name.dataset.row)));
     for (const cell of all('.spine > span', map)) for (const row of ROWS) cell.toggleAttribute(`data-${row}`, places.has(`${row}${row === PLAYERS ? cell.dataset.players : cell.dataset.level}`));
     map.dataset.rows = rows.join(' '); showCount(map, on.reduce((sum, { bar }) => sum + +bar.dataset.left, 0)); showArrows(map, lit); showOthers(map, lit);
@@ -168,9 +169,9 @@
     const state = of(map), stretches = isSpan && to.row === from.row; if (stroke?.how === 'keys' && !stretches) end(true); state.anchor = stretches ? state.anchor ?? from.code : null; state.at = to.code; if (!isWhole(map)) turn(map, to.row === PLAYERS);
     show(map); to.bar.focus(); if (!stretches) return; if (!stroke?.live) begin({ map, lane: from.col.parentElement, from: levelOf(state.anchor) }, 'keys'); paint(between(stroke.lane, stroke.from, to.level));
   };
-  const NEXT_DIGIT = 700, MOST = 30; let typed = { code: '', text: '', at: 0 };
+  const NEXT_DIGIT = 700; let typed = { code: '', text: '', at: 0 };
   const type = (map, { code }, digit, at) => {
-    typed = { code, text: (typed.code === code && at - typed.at < NEXT_DIGIT ? typed.text : '') + digit, at }; const number = Math.min(MOST, +typed.text); if (number) pick(map, of(map).to, { to: null, typed: number }, 'levelspicked');
+    typed = { code, text: (typed.code === code && at - typed.at < NEXT_DIGIT ? typed.text : '') + digit, at }; const number = Math.min(MOST_CARDS, +typed.text); if (number) pick(map, of(map).to, { to: null, typed: number }, 'levelspicked');
   };
   document.addEventListener('keydown', e => {
     const bar = e.target.closest?.(`${MAP} .bar`), map = bar && mapAt(bar); if (!bar || e.ctrlKey || e.metaKey || e.altKey || isAsleep(map)) return;
