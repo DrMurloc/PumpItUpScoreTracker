@@ -5,7 +5,7 @@
 @attribute [AnswersKey("Enter", "Opens the player, or the board.")]
 @inject IStringLocalizer L
 
-<li @attributes="More" class="piu-news" data-mark="@(Mark == PlayerMark.Country ? null : Mark.Word())" data-run="@(One == null).When()">
+<li @attributes="More" class="piu-news" data-mark="@(Mark == PlayerMark.Country ? null : Mark.Word())" data-run="@((One == null).When())">
     <PlayerFace Player="Player" Size="ArtSize.Tile" Hidden="true" />
     <span class="who">
         <PlayerName Player="Player" Mark="Mark" Face="false" Flag="false" />

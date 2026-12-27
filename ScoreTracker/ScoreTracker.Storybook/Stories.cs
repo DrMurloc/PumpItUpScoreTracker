@@ -693,7 +693,7 @@ public static class Stories
             Lede = "What one player did: a chart, a score, their place, and when.",
             OtherWords = "feed activity latest recent news event import passed you",
             Components = [typeof(NewsRow)],
-            Records = [typeof(NewsEntry)],
+            Records = [typeof(NewsEntry), typeof(PlayerCard)],
             Picture = NewsRowPage.Picture,
             PictureWidth = 420
         },

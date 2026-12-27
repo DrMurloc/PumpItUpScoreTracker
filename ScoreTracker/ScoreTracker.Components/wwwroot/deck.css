@@ -139,6 +139,7 @@
 .piu-monthdeck>.key{display:grid;gap:.1875rem;align-content:center;min-width:0;margin:0;padding:.4375rem .5rem;border:1px solid var(--line);border-radius:var(--round-2);background:var(--fill-1);color:var(--mix-ink-muted);font:600 var(--type-dense)/1.1 var(--font-display);text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .piu-monthdeck>.key>:not(.piu-hide){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .piu-monthdeck .mine{font:700 var(--type-title)/1 var(--font-display);font-variant-numeric:tabular-nums}
+.piu-monthdeck:not([data-size=large]) .mine{display:flex;flex-wrap:wrap-reverse;align-content:flex-end;align-items:baseline;height:1em}
 .piu-monthdeck .mine[data-you]{color:color-mix(in srgb,var(--you) 78%,var(--mix-ink))}
 .piu-monthdeck .mine>em{margin-inline-end:.25rem;font:600 var(--type-small)/1 var(--font-display)}
 .piu-monthdeck .mine>small{font:500 var(--type-note)/1 var(--font-display);color:var(--mix-ink-muted)}
