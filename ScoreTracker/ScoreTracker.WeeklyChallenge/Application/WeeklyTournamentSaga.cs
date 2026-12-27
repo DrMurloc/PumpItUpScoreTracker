@@ -473,7 +473,12 @@ namespace ScoreTracker.WeeklyChallenge.Application
                 var entrySource = existingPair.Source;
                 if (request.Entry.Score > existingEntry.Score)
                 {
-                    existingEntry = existingEntry with { Score = request.Entry.Score };
+                    existingEntry = existingEntry with
+                    {
+                        Score = request.Entry.Score,
+                        ScoreSetAt = dateTime.Now,
+                        ScoreBefore = existingEntry.Score
+                    };
                     entrySource = request.Source;
                 }
 
@@ -490,7 +495,12 @@ namespace ScoreTracker.WeeklyChallenge.Application
             }
             else
             {
-                existingEntry = request.Entry with { CompetitiveLevel = competitiveLevel };
+                existingEntry = request.Entry with
+                {
+                    CompetitiveLevel = competitiveLevel,
+                    ScoreSetAt = dateTime.Now,
+                    ScoreBefore = null
+                };
                 await weeklyTournies.SaveEntry(mix, existingEntry, request.Source, wasWithinRange, cancellationToken);
             }
 

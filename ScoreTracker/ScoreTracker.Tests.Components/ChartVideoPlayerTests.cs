@@ -2,8 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Bunit;
 using MediatR;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Moq;
@@ -69,11 +71,11 @@ public sealed class ChartVideoPlayerTests : TestContext
 
     [Fact]
     [Trait("Verifies", "VIDEO-002")]
-    public void WatchingAutoplaysRatherThanLandingOnAPausedEmbed()
+    public async Task WatchingAutoplaysRatherThanLandingOnAPausedEmbed()
     {
         var cut = Render(SetupChart("https://www.youtube.com/embed/abc"));
 
-        cut.Find("button.chart-jacket-playable").Click();
+        await cut.Find("button.chart-jacket-playable").ClickAsync(new MouseEventArgs());
 
         var src = cut.Find("iframe.chart-jacket-video").GetAttribute("src");
         Assert.Equal("https://www.youtube.com/embed/abc?autoplay=1", src);
@@ -82,12 +84,12 @@ public sealed class ChartVideoPlayerTests : TestContext
 
     [Fact]
     [Trait("Verifies", "VIDEO-002")]
-    public void TheVideoClosesBackToTheArt()
+    public async Task TheVideoClosesBackToTheArt()
     {
         var cut = Render(SetupChart("https://www.youtube.com/embed/abc"));
-        cut.Find("button.chart-jacket-playable").Click();
+        await cut.Find("button.chart-jacket-playable").ClickAsync(new MouseEventArgs());
 
-        cut.Find("button.chart-jacket-close").Click();
+        await cut.Find("button.chart-jacket-close").ClickAsync(new MouseEventArgs());
 
         Assert.Empty(cut.FindAll("iframe.chart-jacket-video"));
         Assert.NotNull(cut.Find("button.chart-jacket-playable"));
@@ -106,12 +108,12 @@ public sealed class ChartVideoPlayerTests : TestContext
 
     [Fact]
     [Trait("Verifies", "VIDEO-002")]
-    public void TheBubbleLabelsTheArtAndVanishesWithIt()
+    public async Task TheBubbleLabelsTheArtAndVanishesWithIt()
     {
         var cut = Render(SetupChart("https://www.youtube.com/embed/abc"));
         Assert.NotNull(cut.Find(".chart-jacket-bubble"));
 
-        cut.Find("button.chart-jacket-playable").Click();
+        await cut.Find("button.chart-jacket-playable").ClickAsync(new MouseEventArgs());
 
         Assert.Empty(cut.FindAll(".chart-jacket-bubble"));
     }

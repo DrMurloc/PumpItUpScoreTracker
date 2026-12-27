@@ -1,7 +1,7 @@
 (() => {
-  const root = document.documentElement, CARD = '#components-reconnect-modal.piu-reconnect', ACTS = ':is(button, select, input:is([type=checkbox], [type=radio], [type=range])):is([class*="piu-"], [class*="piu-"] *)';
+  const root = document.documentElement, CARD = '#components-reconnect-modal.piu-reconnect', ACTS = ':is(button, select, input:is([type=checkbox], [type=radio], [type=range], [type=file])):is([class*="piu-"], [class*="piu-"] *)';
   const HERE = '[command], [popovertarget], [data-copy], [data-share], [data-local], [data-local] *, [role=tab], [aria-busy=true], :disabled', LEAVES = 'a[href]:not([href^="#"], [target=_blank])';
-  const SECRET = '[autocomplete*=password], .piu-box:has(> [data-reveal]) > *', TYPED = `:is(textarea, input:is(:not([type]), [type=text], [type=url], [type=number])):not(${SECRET})`, TELLS_ITSELF = '.piu-box[data-text] > *';
+  const SECRET = '[autocomplete*=password], .piu-box:has(> [data-reveal]) > *', TYPED = `:is(textarea, input:is(:not([type]), [type=text], [type=url], [type=number])):not(${SECRET})`, TELLS_ITSELF = '[data-heard]';
   const A_MOMENT = 500, all = (what, within = document) => [...within.querySelectorAll(what)]; let card = null;
   const isThere = (el, name) => !el.hasAttribute(name) || document.getElementById(el.getAttribute(name)) !== null;
   const isHere = el => el.matches(HERE) && isThere(el, 'popovertarget') && (!el.matches('[role=tab]') || isThere(el, 'aria-controls'));
