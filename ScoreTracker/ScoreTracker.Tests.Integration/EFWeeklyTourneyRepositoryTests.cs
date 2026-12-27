@@ -7,6 +7,8 @@ using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.Integration.Fixtures;
+using Microsoft.EntityFrameworkCore;
+using ScoreTracker.Data.Persistence;
 
 namespace ScoreTracker.Tests.Integration;
 
@@ -108,6 +110,52 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-026")]
+    public async Task SaveEntryRoundTripsWhenTheScoreCameInAndTheScoreBefore()
+    {
+        var tuesday = new DateTimeOffset(2026, 11, 24, 18, 0, 0, TimeSpan.Zero);
+        var thursday = new DateTimeOffset(2026, 11, 26, 20, 30, 0, TimeSpan.Zero);
+        var first = new WeeklyTournamentEntry(Guid.NewGuid(), Guid.NewGuid(), 963846, PhoenixPlate.FairGame, false,
+            null, 20.0, tuesday);
+        await BuildRepository().SaveEntry(MixEnum.Phoenix2, first, ChallengeEntrySource.Manual, wasWithinRange: true,
+            CancellationToken.None);
+        var stored = Assert.Single(await BuildRepository().GetEntriesWithSources(MixEnum.Phoenix2, first.ChartId,
+            CancellationToken.None));
+
+        Assert.Equal(first, stored.Entry);
+
+        var better = first with { Score = 971200, ScoreSetAt = thursday, ScoreBefore = 963846 };
+        await BuildRepository().SaveEntry(MixEnum.Phoenix2, better, ChallengeEntrySource.Official,
+            wasWithinRange: true, CancellationToken.None);
+        stored = Assert.Single(await BuildRepository().GetEntriesWithSources(MixEnum.Phoenix2, first.ChartId,
+            CancellationToken.None));
+
+        Assert.Equal(better, stored.Entry);
+        Assert.Equal(ChallengeEntrySource.Official, stored.Source);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-026")]
+    public async Task AnEntryTheOldSiteWroteReadsAsOneWithNoTimeKnown()
+    {
+        var userId = Guid.NewGuid();
+        var chartId = Guid.NewGuid();
+        await using (var context = await _fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            await context.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO [scores].[WeeklyUserEntry] ([UserId], [ChartId], [MixId], [Score], [Plate], [IsBroken], [WasWithinRange], [CompetitiveLevel], [Photo], [Source]) VALUES ({userId}, {chartId}, {MixIds.For(MixEnum.Phoenix2)}, {948210}, {"FairGame"}, {false}, {true}, {19.4}, NULL, {(int)ChallengeEntrySource.Official})");
+        }
+
+        var stored = Assert.Single(await BuildRepository().GetEntriesWithSources(MixEnum.Phoenix2, null,
+            CancellationToken.None));
+
+        Assert.Equal(new WeeklyTournamentEntry(userId, chartId, 948210, PhoenixPlate.FairGame, false, null, 19.4),
+            stored.Entry);
+        Assert.Null(stored.Entry.ScoreSetAt);
+        Assert.Null(stored.Entry.ScoreBefore);
+    }
+
+    [Fact]
     [Trait("Verifies", "WEEKLY-008")]
     public async Task SaveEntryUpdatesExistingForSameUserAndChart()
     {
@@ -147,6 +195,7 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "WEEKLY-002")]
+    [Trait("Verifies", "WEEKLY-026")]
     public async Task ClearTheBoardRemovesBothWeeklyChartsAndUserEntries()
     {
         var userId = Guid.NewGuid();
