@@ -371,6 +371,7 @@ public sealed class CommunityMapPageTests : CommunityMapTestBase
         Mediator.Setup(m => m.Send(It.IsAny<CreateCommunityCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new DeniedFromCommunityException("Going"));
         var page = Open();
         await page.Find("#create-community input[type=text]").ChangeAsync(new() { Value = "Ohio" });
+        Assert.Equal(isTaken ? ["A community with this name already exists."] : [], page.FindAll("#create-community [role=alert]").Select(alert => alert.TextContent));
 
         await page.FindAll("#create-community .foot .piu-btn")[1].ClickAsync(new MouseEventArgs());
 

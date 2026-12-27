@@ -29,7 +29,8 @@ public sealed record MapAnswers(MixEnum Mix, User? Reader, DateOnly Today, MapGr
         ? Enum.GetValues<ActivityStat>()
         : [ActivityStat.Played, ActivityStat.Passes, ActivityStat.Folders];
 
-    public bool IsDark { get; } = World.Counted.Activity.Days.All(day => day[ActivityStat.Played] is { Bright: 0, Lit: 0 });
+    public bool IsDark { get; } = Communities.Prepend(World)
+        .All(group => group.Counted.Activity.Days.All(day => day[ActivityStat.Played] is { Bright: 0, Lit: 0 }));
 
     public IReadOnlyList<MapGroup> OnTheMap { get; } =
         Lying(Places.Where(place => place.Place is { Kind: PlaceKind.BigRegion } or { IsCountry: true, BigRegion: null }));

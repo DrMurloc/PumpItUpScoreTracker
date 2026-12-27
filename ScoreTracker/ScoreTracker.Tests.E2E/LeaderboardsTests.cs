@@ -333,6 +333,7 @@ public sealed class LeaderboardsTests : IAsyncLifetime
     public async Task WorldsAddressAndItsCardLeadHereOnceForWhoeverTheSectionIsOnFor()
     {
         const string world = "/Community/Leaderboard?CommunityName=World";
+        await _fixture.Seed.SeedToggleAsync("CommunityMap", "Dark");
         await _fixture.Seed.SeedWorldAsync(_players);
         await SignInAs(_players[0]);
         await _page.GotoAsync(world);

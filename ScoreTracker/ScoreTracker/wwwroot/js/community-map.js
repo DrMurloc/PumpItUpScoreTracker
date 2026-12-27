@@ -1,7 +1,7 @@
 const HOME = '[data-cm]', WORLD = 'world', NOT_SET = 'not-set', PLAYED = 'Played', PASSES = 'Passes', PUMBILITY = 'Pumbility';
 const EACH = 4200, EACH_DAY_AT_FIRST = 150, DAYS_AT_FIRST = 6, MOST_TOLD = 24, MOST_NEXT = 8, MOST_FACES = 6, MOST_HOMES = 7;
 const MINUTE = 60, HOUR = 60 * MINUTE, DAY = 24 * HOUR, WEEK = 7 * DAY, FOUR_WEEKS = 4 * WEEK;
-const NARROW = 960, ABOVE_THE_MENU = 8, UNDER_THE_BAR = 40;
+const NARROW = 960, ABOVE_THE_MENU = 8, UNDER_THE_BAR = 60;
 
 const make = (tag, ...inside) => {
   const el = document.createElement(tag);
@@ -273,23 +273,27 @@ function start(home) {
 
     redraw();
     if (key ? key !== wasPicked : level !== wasInside) aloud(`${groups.get(key || level || WORLD).name}, ${said(groups.get(key || level || WORLD))}`);
-    if (key && key !== wasPicked) bringUp();
+    if (level === wasInside && key && key !== wasPicked) bringUp();
   };
   const goTo = (level, key) => { PIU.lights.go(map, `${level}\n${key}`); turnTo(level, key); };
   const visit = key => {
     const { kind, parent, inside: places } = groups.get(key);
     if (places) goTo(key, ''); else if (kind === 'Community') goTo(inside, key); else goTo(parent, key);
   };
+  const press = (by, key) => {
+    const was = inside, isFound = by.closest('.cm-onmap') !== null;
+    visit(key);
+    if (isFound || inside !== was && map.getBoundingClientRect().top < UNDER_THE_BAR) map.scrollIntoView({ block: 'start', behavior: smoothly() });
+    if (!by.checkVisibility()) cardOf(picked || inside).querySelector('h2 > a, [data-cm-shut]').focus({ preventScroll: true });
+  };
 
   map.addEventListener('lightpicked', ({ detail }) => turnTo(detail.inside ?? '', detail.to ?? ''));
   stats.addEventListener('lightpicked', ({ detail }) => { [stat, at] = [detail.to, 0]; redraw(); aloud($('[data-cm-lede]').textContent); });
   days?.addEventListener('dayshown', ({ detail }) => { ago = detail.to === null ? null : +detail.to; redraw(); });
   home.addEventListener('click', ({ target }) => {
-    const { cmVisit: place, cmShut: shut, cmStep: step, cmGoes: goes, cmStops: stops } = target.closest('button')?.dataset ?? {};
-    if (place) {
-      if (target.closest('.cm-onmap')) map.scrollIntoView({ block: 'start', behavior: smoothly() });
-      visit(place);
-    } else if (shut !== undefined) {
+    const by = target.closest('button'), { cmVisit: place, cmShut: shut, cmStep: step, cmGoes: goes, cmStops: stops } = by?.dataset ?? {};
+    if (place) press(by, place);
+    else if (shut !== undefined) {
       const button = map.querySelector(of(picked));
       goTo(inside, '');
       button.focus({ preventScroll: true });

@@ -9,7 +9,11 @@
 <Dialog Id="@Name" Title="@L["Create Community"]" Size="LibrarySize.Small" @bind-Open="_isOpen">
     <ChildContent>
         <div class="piu-stack">
-            <TextField Label="@L["Community name"]" Value="@_name" ValueChanged="CheckAsync" MaxLength="MostLetters" Error="@_wrong" OnEnter="CreateAsync" data-focus />
+            <TextField Label="@L["Community name"]" Value="@_name" ValueChanged="CheckAsync" MaxLength="MostLetters" OnEnter="CreateAsync" data-focus @attributes="IsWrong" />
+            @if (_wrong != null)
+            {
+                <p class="piu-text" data-size="note" data-tone="danger" role="alert">@_wrong</p>
+            }
             <Segmented T="CommunityPrivacyType" Label="@L["Privacy"]" Block="true" Items="Privacies" @bind-Value="_privacy" />
         </div>
     </ChildContent>
@@ -32,6 +36,8 @@
     private bool _isOpen;
 
     [Parameter] public EventCallback<string> OnCreated { get; set; }
+
+    private Dictionary<string, object> IsWrong => _wrong == null ? [] : new Dictionary<string, object> { ["aria-invalid"] = "true" };
 
     private IReadOnlyList<Choice<CommunityPrivacyType>> Privacies =>
         new[] { CommunityPrivacyType.Public, CommunityPrivacyType.PublicWithCode, CommunityPrivacyType.Private }

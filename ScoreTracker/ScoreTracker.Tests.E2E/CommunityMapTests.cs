@@ -172,6 +172,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(Level).ToHaveAttributeAsync("data-level", "Europe");
         await Expect(Card.Locator("h2")).ToHaveTextAsync("Spain");
         await Expect(Tick).ToBeHiddenAsync();
+        await Expect(Card.Locator("h2 a")).ToBeFocusedAsync();
     }
 
     [Fact]
@@ -260,6 +261,9 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await Of("Spain").ClickAsync();
         await _page.Locator(".cm-tools input").FillAsync("crew");
         await Expect(_page.Locator(".cm-row")).ToHaveCountAsync(1);
+        await _page.Locator("[data-cm-make]").ClickAsync();
+        var name = _page.Locator("#create-community input[type=text]");
+        await name.FillAsync("Another Crew");
         await _page.EvaluateAsync("() => { window.isTheSamePage = true; }");
         var lede = await Lede.TextContentAsync();
         Assert.StartsWith("+1 title", lede);
@@ -275,6 +279,8 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
             await Expect(Stat("Titles")).ToHaveAttributeAsync("aria-pressed", "true");
             await Expect(_page.Locator(".cm-tools input")).ToHaveValueAsync("crew");
             await Expect(_page.Locator(".cm-row")).ToHaveCountAsync(1);
+            await Expect(name).ToBeVisibleAsync();
+            await Expect(name).ToHaveValueAsync("Another Crew");
             Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
             Assert.True(await _page.EvaluateAsync<bool>("() => window.isTheSamePage"));
         }
