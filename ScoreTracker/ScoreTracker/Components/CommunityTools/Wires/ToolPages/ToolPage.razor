@@ -1,0 +1,176 @@
+@using MediatR
+@implements IAsyncDisposable
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IDateTimeOffsetAccessor Clock
+@inject IUiSettingsAccessor UiSettings
+@inject IJSRuntime Browser
+@inject NavigationManager NavManager
+
+<PageTitle>@(_standing?.Tool.Name ?? L["Your tools"])</PageTitle>
+<ToolPageStyles />
+
+<div class="tp-page" id="@PageId" data-mix="@_colors">
+    <PageFrame>
+        @if (_isGone)
+        {
+            <Gate Reason="GateReason.DeadLink" Title="@L["That tool doesn’t exist, or isn’t yours."]">
+                <Actions><Button Kind="Kind.Primary" Href="/CommunityTools">@L["Community Tools"]</Button></Actions>
+            </Gate>
+        }
+        else if (_standing is not { } standing)
+        {
+            <div class="tp-head"><PageHead Size="LibrarySize.Small" Title="@null" Crumbs="WayBack"><Lead></Lead></PageHead></div>
+            <div class="tp-waits"><Loading Skeleton="SkeletonShape.Block" /></div>
+        }
+        else
+        {
+            <CascadingValue Value="this">
+                @if (!standing.IsMine)
+                {
+                    <div class="tp-whose"><Notice Tone="Tone.Caution">@L["You’re editing {0}’s tool as an admin.", standing.Tool.OwnerName] @L["{0} isn’t told.", standing.Tool.OwnerName]</Notice></div>
+                }
+                <div class="tp-head">
+                    <PageHead Size="LibrarySize.Small" Title="@standing.Tool.Name" Crumbs="WayBack">
+                        <Lead><Monogram Name="@standing.Tool.Name" Size="ArtSize.Page" /></Lead>
+                        <ChildContent>
+                            <div class="tp-chips">
+                                <Tag Words="@standing.Listing.Words" Tone="standing.Listing.Tone" />
+                                @if (Address.Part != ToolPart.Directory)
+                                {
+                                    <TextLink Quiet="true" Href="@Address.At(ToolPart.Directory).ToString()">@L["Edit"]</TextLink>
+                                }
+                            </div>
+                        </ChildContent>
+                        <Actions><MoreMenu /></Actions>
+                    </PageHead>
+                </div>
+                <LineMap Label="@L["The lines of {0}", standing.Tool.Name]" InLabel="@L["How players come in"]" OutLabel="@L["Between PIU Scores and the tool"]"
+                         Start="Players" Middle="Site" End="ItsTool" In="@Drawn(standing.In)" Out="@Drawn(standing.Out)">
+                    @if (standing.IsOnlyASite && Address.Part is ToolPart.SharingWithAll or ToolPart.InviteLinks or ToolPart.Keys or ToolPart.Deliveries or ToolPart.Code)
+                    {
+                        <NothingRunsHere />
+                    }
+                    else
+                    {
+                        <DynamicComponent Type="ToolInsides.Of(Address.Part)" />
+                    }
+                </LineMap>
+            </CascadingValue>
+        }
+    </PageFrame>
+</div>
+
+@code {
+    private const string PageId = "tool-page";
+
+    private bool _isGone;
+    private string? _colors;
+    private ToolStanding? _standing;
+    private DotNetObjectReference<ToolPage>? _self;
+    private IJSObjectReference? _script;
+
+    public ToolAddress Address { get; private set; } = null!;
+
+    public ToolPageRecord Answers { get; private set; } = null!;
+
+    public ToolStanding Standing => _standing!;
+
+    private Crumb[] WayBack =>
+    [
+        _standing is { IsMine: false } ? new Crumb(L["Tool Review"], $"/Admin/CommunityTools#{Address.ToolId}")
+            : _standing != null && Answers.MyOtherTools.Count > 0 ? new Crumb(L["Your tools"], ToolAddress.List)
+            : new Crumb(L["Community Tools"], "/CommunityTools")
+    ];
+
+    private MapStop Players => Standing.IsOnlyASite
+        ? new MapStop(L["Players"]) { Picture = @<Icon Name="IconName.Communities" /> }
+        : new MapStop(Standing.Tool.ConnectedPlayers == 1 ? L["player"] : L["players"])
+        {
+            Figure = Standing.Tool.ConnectedPlayers.ToString("N0"),
+            Note = Standing.WhoShares,
+            Href = Standing.WaitsForMyDiscord ? null : Address.At(ToolPart.InviteLinks).ToString(),
+            Opens = Standing.WaitsForMyDiscord ? null : L["Ways in"],
+            OnAPhone = Standing.WaitsForMyDiscord ? @<LinkDiscord Address="Address" /> : null
+        };
+
+    private MapStop Site => new(L["PIU Scores"])
+    {
+        Href = Address.At(ToolPart.WhatRan).ToString(), Opens = L["What ran"], Current = Address.Part == ToolPart.WhatRan
+    };
+
+    private MapStop ItsTool => new(Standing.WhoseTool)
+    {
+        Picture = @<Monogram Name="@Standing.Tool.Name" Size="ArtSize.Tile" />,
+        Note = Standing.WhereItRuns,
+        Href = Standing.IsOnlyASite ? Standing.Tool.Url : Address.At(ToolPart.Code).ToString(),
+        Opens = !Standing.IsOnlyASite ? L["Code for it"] : Standing.Tool.Url != null ? L["Open it"] : null,
+        Current = Address.Part == ToolPart.Code
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!CurrentUser.IsLoggedIn)
+        {
+            NavManager.NavigateTo(SignInReturnUrl.Append("/Login", $"/{NavManager.ToBaseRelativePath(NavManager.Uri)}"), true);
+            return;
+        }
+
+        Address = ToolAddress.Read(NavManager.Uri)!;
+        _colors = Palettes.SlugFor(MixThemes.ResolveThemeMix(await UiSettings.GetSetting(MixThemes.OverrideSettingKey), await UiSettings.GetSelectedMix()));
+        await ReadAgainAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_self != null || _standing == null) return;
+        _self = DotNetObjectReference.Create(this);
+        _script = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/tool-page.js");
+        await _script.InvokeVoidAsync("start", _self, PageId, ToolInsides.AddressesOf(Address.ToolId));
+    }
+
+    [JSInvokable]
+    public void Turn(string address)
+    {
+        Address = ToolAddress.Read(address)!;
+        StateHasChanged();
+    }
+
+    public async Task ReadAgainAsync()
+    {
+        var answers = await Mediator.Send(new GetToolPageQuery(Address.ToolId));
+        _isGone = answers == null;
+        if (answers != null) (Answers, _standing) = (answers, new ToolStanding(answers, answers.Tool.OwnerUserId == CurrentUser.User.Id, Clock.Now, L));
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _self?.Dispose();
+        if (_script == null) return;
+        try
+        {
+            await _script.InvokeVoidAsync("stop");
+            await _script.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    private MapLine[] Drawn(IReadOnlyList<ToolLine> lines) => lines.Select(line => new MapLine(line.Id, line.Name, line.Kind, line.Address.ToString())
+    {
+        Tone = line.Tone,
+        State = line.State is { } state ? @<SaidWords Said="state" /> : null,
+        Note = @<SaidWords Said="line.Note" />,
+        Bars = line.Bars,
+        Icon = line.Last4 == null ? null : IconName.Key,
+        IconLabel = line.Last4 == null ? null : L["Key"],
+        Code = line.Last4 == null ? null : $"…{line.Last4}",
+        Back = line.Address.Part == ToolPart.Keys,
+        Current = IsOpen(line)
+    }).ToArray();
+
+    private bool IsOpen(ToolLine line) => line.Address.Part == Address.Part && Address.Part != ToolPart.WhatRan
+        && (Address.Part != ToolPart.Keys || Address.Fragment == null || Address.Fragment == line.Address.Fragment);
+}

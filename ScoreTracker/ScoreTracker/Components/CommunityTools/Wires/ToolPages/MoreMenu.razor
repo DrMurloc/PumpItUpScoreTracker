@@ -1,0 +1,68 @@
+@using MediatR
+@using ScoreTracker.CommunityTools.Contracts.Commands
+@inject IMediator Mediator
+@inject NavigationManager NavManager
+@inject Toasts Toasts
+@inject ILogger<MoreMenu> Log
+
+<Menu Label="@L["More"]">
+    <Opener><Button Size="LibrarySize.Small">@L["More"]</Button></Opener>
+    <ChildContent>
+        @foreach (var other in Page.Answers.MyOtherTools)
+        {
+            <MenuItem Href="@Page.Address.SamePartOf(other.Id).ToString()" Note="@ToolStanding.ListingOf(other.Visibility, L).Words"><span translate="no">@other.Name</span></MenuItem>
+        }
+        <MenuItem Icon="IconName.Edit" Href="@Page.Address.At(ToolPart.Directory).ToString()">@L["Change its name or description"]</MenuItem>
+        @if (Page.Standing.IsMine)
+        {
+            <MenuItem Icon="IconName.Add" Href="@ToolAddress.AnotherTool">@L["Make another tool"]</MenuItem>
+        }
+        <MenuItem Icon="IconName.Delete" Tone="Tone.Danger" Opens="@DialogId">@L["Delete {0}", Tool.Name]</MenuItem>
+    </ChildContent>
+</Menu>
+<Dialog Id="@DialogId" Size="LibrarySize.Small" Title="@L["Delete {0}?", Tool.Name]">
+    <ChildContent><p class="tp-reads">@if (!Page.Standing.IsMine) {@L["It’s {0}’s tool.", Tool.OwnerName]@(" ")}@if (WhatStops is { } stops) {@stops@(" ")}@L["None of it can be brought back."]</p></ChildContent>
+    <Foot>
+        <Button ClosesDialog="true">@L["Keep it"]</Button>
+        <Button Kind="Kind.Primary" Tone="Tone.Danger" Busy="_isDeleting" OnClick="DeleteAsync">@L["Delete tool"]</Button>
+    </Foot>
+</Dialog>
+
+@code {
+    private const string DialogId = "delete-tool";
+
+    private bool _isDeleting;
+
+    [CascadingParameter] public ToolPage Page { get; set; } = null!;
+
+    private ToolRecord Tool => Page.Standing.Tool;
+
+    private string? WhatStops => (Tool.Kind, Tool.Visibility, Tool.ConnectedPlayers) switch
+    {
+        (ToolKind.ListingOnly, ToolVisibility.Public, _) => L["It leaves the directory."],
+        (ToolKind.ListingOnly, _, _) => null,
+        (_, _, 0) => L["Its keys stop working and its webhooks stop firing."],
+        (_, _, 1) => L["Its keys stop working, its webhooks stop firing, and the one player connected to it loses access."],
+        var (_, _, players) => L["Its keys stop working, its webhooks stop firing, and the {0} players connected to it lose access.", players.ToString("N0")]
+    };
+
+    private async Task DeleteAsync()
+    {
+        _isDeleting = true;
+        try
+        {
+            await Mediator.Send(new DeleteToolCommand(Tool.Id));
+        }
+        catch (Exception problem)
+        {
+            Log.LogWarning(problem, "The tool {ToolId} could not be deleted", Tool.Id);
+            _isDeleting = false;
+            Toasts.Fail(L["That didn’t work."]);
+            await Page.ReadAgainAsync();
+            return;
+        }
+
+        NavManager.NavigateTo(Page.Standing.IsMine ? ToolAddress.List : "/Admin/CommunityTools");
+        Toasts.Say(L["{0} is gone", Tool.Name]);
+    }
+}

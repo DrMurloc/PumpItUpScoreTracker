@@ -1,0 +1,28 @@
+<Panel Flush="true">
+    <ul class="piu-list" aria-label="@L["What needs you"]">
+        @foreach (var need in Needs)
+        {
+            <ListRow @key="need.Title" Title="@need.Title" Tone="need.Tone">
+                <ChildContent>@if (need.Since is { } since) {@since.Words.Split(Placeholder)[0]<Time At="since.At!.Value" As="since.As" />@since.Words.Split(Placeholder)[1]@(" ")}@need.Note</ChildContent>
+                <Actions>
+                    @if (need.Address is { } address)
+                    {
+                        <Button Size="LibrarySize.Small" Href="@address.ToString()">@need.Way</Button>
+                    }
+                    else
+                    {
+                        <LinkDiscord Address="Address" />
+                    }
+                </Actions>
+            </ListRow>
+        }
+    </ul>
+</Panel>
+
+@code {
+    private const string Placeholder = "{0}";
+
+    [Parameter] [EditorRequired] public IReadOnlyList<ToolNeed> Needs { get; set; } = Array.Empty<ToolNeed>();
+
+    [Parameter] [EditorRequired] public ToolAddress Address { get; set; } = null!;
+}
