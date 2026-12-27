@@ -17,14 +17,14 @@ public sealed class ScoreFieldTests : ComponentTestBase
     }
 
     [Theory]
-    [InlineData(MixEnum.Phoenix2, 986_540, "986,540", "SS+", "3,460 to SSS")]
-    [InlineData(MixEnum.Phoenix2, 945_000, "945,000", "AA+", "5,000 to AAA")]
-    [InlineData(MixEnum.Phoenix, 910_000, "910,000", "AA", "15,000 to AA+")]
-    [InlineData(MixEnum.Rise, 945_000, "945,000", "AA", "5,000 to S")]
+    [InlineData(MixEnum.Phoenix2, 986_540, "986,540", "SS+", "3,460 to SSS (next grade)")]
+    [InlineData(MixEnum.Phoenix2, 945_000, "945,000", "AA+", "5,000 to AAA (next grade)")]
+    [InlineData(MixEnum.Phoenix, 910_000, "910,000", "AA", "15,000 to AA+ (next grade)")]
+    [InlineData(MixEnum.Rise, 945_000, "945,000", "AA", "5,000 to S (next grade)")]
     [InlineData(MixEnum.Phoenix2, 998_000, "998,000", "SSS+", "2,000 to a Perfect Game")]
     [InlineData(MixEnum.Phoenix2, 1_000_000, "1,000,000", "SSS+", "")]
-    [InlineData(MixEnum.Phoenix2, 986, "986", "F", "499,014 to D")]
-    [InlineData(MixEnum.Phoenix2, 0, "0", "F", "500,000 to D")]
+    [InlineData(MixEnum.Phoenix2, 986, "986", "F", "499,014 to D (next grade)")]
+    [InlineData(MixEnum.Phoenix2, 0, "0", "F", "500,000 to D (next grade)")]
     public void TheGradeIsBesideTheNumberAndUnderItWhatTheNextOneTakes(MixEnum mix, int score, string text, string grade, string line)
     {
         var field = Draw(p => p.Add(f => f.Value, score), mix);
@@ -100,7 +100,7 @@ public sealed class ScoreFieldTests : ComponentTestBase
         Assert.Equal("986,54", TextIn(field));
 
         await WriteAsync(field, on: false);
-        Assert.Equal(("990,000", "2", "5,000 to SSS+"), (TextIn(field), field.Find("input").GetAttribute("data-put"), LineOf(field)));
+        Assert.Equal(("990,000", "2", "5,000 to SSS+ (next grade)"), (TextIn(field), field.Find("input").GetAttribute("data-put"), LineOf(field)));
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public sealed class ScoreFieldTests : ComponentTestBase
 
         await field.Find("input").TriggerEventAsync("onwriting", new WritingEventArgs { IsTakenBack = true });
 
-        Assert.Equal(("986,540", "2", "3,460 to SSS"), (TextIn(field), field.Find("input").GetAttribute("data-put"), LineOf(field)));
+        Assert.Equal(("986,540", "2", "3,460 to SSS (next grade)"), (TextIn(field), field.Find("input").GetAttribute("data-put"), LineOf(field)));
     }
 
     [Fact]

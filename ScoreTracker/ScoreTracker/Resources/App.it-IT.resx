@@ -16656,9 +16656,6 @@
   <data name="{0} to PG" xml:space="preserve">
     <value>{0} al PG</value>
   </data>
-  <data name="{0} to {1}" xml:space="preserve">
-    <value>{0} a {1}</value>
-  </data>
   <data name="{0} to {1} (next grade)" xml:space="preserve">
     <value>{0} a {1}</value>
   </data>
