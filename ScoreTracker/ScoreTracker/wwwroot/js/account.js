@@ -4,6 +4,8 @@ const CALM = matchMedia('(prefers-reduced-motion: reduce)');
 let server, sheet, first, open, watches, isUndone = false;
 
 const write = address => history.replaceState(history.state, '', address);
+const isBehind = setting => !!setting && setting.row !== setting.name;
+const heading = () => sheet.querySelector('.head .piu-h2');
 const isNowhere = () => [document.body, sheet].includes(document.activeElement);
 const inTheSheet = () => sheet.contains(document.activeElement) ? document.activeElement : null;
 
@@ -42,9 +44,9 @@ function turned() {
 
 async function closed() {
   if (wide.matches || !open) return;
-  const { name } = open;
+  const { row } = open;
   open = null;
-  wayTo(name)?.focus({ preventScroll: true });
+  wayTo(row)?.focus({ preventScroll: true });
   await Promise.allSettled(sheet.getAnimations().map(fade => fade.finished));
   if (!open) server.invokeMethodAsync('Closed');
 }
@@ -63,10 +65,25 @@ function goOnAfterUndo() {
   sheet.querySelector(CONTROL)?.focus({ preventScroll: true });
 }
 
+function ask(question) {
+  const behavior = CALM.matches ? 'auto' : 'smooth';
+  if (!question.matches('[data-from-the-top]')) {
+    question.scrollIntoView({ block: 'nearest', behavior });
+    return;
+  }
+
+  (wide.matches ? window : sheet.querySelector(':scope > .body')).scrollTo({ top: 0, behavior });
+  if (document.activeElement.closest('.ac-every')) question.querySelector('h3').focus({ preventScroll: true });
+}
+
 function askOrAnswer(changes) {
   for (const { addedNodes, removedNodes } of changes) {
-    for (const added of addedNodes) if (added.matches?.('.ac-ask')) added.scrollIntoView({ block: 'nearest', behavior: CALM.matches ? 'auto' : 'smooth' });
-    for (const gone of removedNodes) if (gone.matches?.('.ac-ask') && isNowhere()) sheet.querySelector('.ac-cards input:checked')?.focus({ preventScroll: true });
+    for (const added of addedNodes) if (added.matches?.('.ac-ask')) ask(added);
+    for (const gone of removedNodes) {
+      if (!gone.matches?.('.ac-ask, [data-more]') || !isNowhere()) continue;
+      const next = gone.matches('[data-more]') ? sheet.querySelectorAll('.ac-every .title')[gone.dataset.more] : sheet.querySelector('.ac-cards input:checked') ?? heading();
+      next?.focus({ preventScroll: true });
+    }
   }
 }
 
@@ -86,6 +103,7 @@ export function start(account, pageId, sheetId, usual, asked) {
 }
 
 export function show(setting) {
+  const isDeep = isBehind(open) || isBehind(setting);
   open = { ...setting, isAsked: true };
   if (wide.matches) {
     write(open.address);
@@ -94,7 +112,7 @@ export function show(setting) {
     pullUp();
     sheet.querySelector(':scope > .body').scrollTop = 0;
   }
-  if (isNowhere()) (wide.matches ? wayTo(open.name) : sheet.querySelector('.head .piu-h2'))?.focus({ preventScroll: true });
+  if (isNowhere()) (wide.matches && !isDeep ? wayTo(open.name) : heading())?.focus({ preventScroll: true });
 }
 
 export function wear(name) {

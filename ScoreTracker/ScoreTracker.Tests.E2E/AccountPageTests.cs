@@ -2,7 +2,9 @@ using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Playwright;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.ScoreLedger.Contracts.Commands;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
 using ScoreTracker.Web.Components.Account.Settings;
@@ -239,6 +241,99 @@ public sealed class AccountPageTests : IAsyncLifetime
 
         var (grey, real) = (await _page.EvaluateAsync<double>("() => window.greyHeight"), (double)(await _page.Locator(".ac-list").BoundingBoxAsync())!.Height);
         Assert.InRange(grey, real - 2, real + 2);
+    }
+
+    private async Task ImportAsync(string card, params (Guid Chart, int Score)[] plays)
+    {
+        using var visit = _fixture.Site.CreateScope();
+        visit.ServiceProvider.GetRequiredService<ICurrentUserAccessor>().SetScopedUser(new User(_player, "NIGHTJAR", true, null, new Uri("https://e2e-files.invalid/avatar.png"), null));
+        var mediator = visit.ServiceProvider.GetRequiredService<IMediator>();
+        var import = await mediator.Send(new BeginScoreSessionCommand(_player, MixEnum.Phoenix2, ScoreJournalEntry.OfficialImportSource, card));
+        foreach (var (chart, score) in plays)
+            await mediator.Send(new UpdatePhoenixBestAttemptCommand(chart, false, score, null, true, ScoreJournalEntry.OfficialImportSource, MixEnum.Phoenix2, import, DeferAnnouncement: true));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-020")]
+    [Trait("Verifies", "ACCOUNT-025")]
+    [Trait("Verifies", "UNDO-008")]
+    public async Task ASettingBehindAnotherOpensInItsSheetAndTheFocusGoesAlong()
+    {
+        var (first, second) = (await _fixture.Seed.SeedPhoenix2ChartAsync("ALiVE", 21, "Double"), await _fixture.Seed.SeedPhoenix2ChartAsync("Hi Bi", 22, "Double"));
+        await ImportAsync("OLDEST", (first, 910_000));
+        for (var day = 0; day < 6; day++) await ImportAsync($"DAY {day}");
+        await ImportAsync("NEWEST", (first, 950_000), (second, 930_000));
+        await Fold();
+        await OpenAsync();
+        await PressAsync("data");
+        await Expect(Sheet.Locator(".head h2")).ToHaveTextAsync("Your data");
+
+        await Sheet.GetByText("All 8 of them").ClickAsync();
+        await IsSheet();
+        await IsAt("/Account?open=undo");
+        await Expect(Sheet.Locator(".head h2")).ToBeFocusedAsync();
+        await Expect(Sheet.Locator(".head h2")).ToHaveTextAsync("Undo an import");
+
+        await Sheet.GetByText("Show 2 more").PressAsync("Enter");
+        var oldest = Sheet.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "PIUGAME, OLDEST" });
+        await Expect(Sheet.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "PIUGAME, DAY 0" })).ToBeFocusedAsync();
+        await oldest.PressAsync("Enter");
+        await Expect(Sheet.Locator(".ac-ask h3")).ToBeFocusedAsync();
+        await Expect(Sheet.Locator(".ac-tallies")).ToContainTextAsync("1 stays, beaten since");
+        await Expect(Sheet.Locator(".ac-lede")).ToBeInViewportAsync();
+
+        await Sheet.GetByText("Undo this import").ClickAsync();
+        await Expect(Sheet.Locator(".said")).ToHaveTextAsync("Import undone");
+        await Expect(Sheet.Locator(".head h2")).ToBeFocusedAsync();
+
+        await Sheet.GetByLabel("Back").ClickAsync();
+        await Expect(Sheet.Locator(".head h2")).ToHaveTextAsync("Your data");
+        await Expect(Sheet.Locator(".head h2")).ToBeFocusedAsync();
+        await IsAt("/Account?open=data");
+        await Sheet.Locator(".ac-newest").GetByText("Undo", new LocatorGetByTextOptions { Exact = true }).First.ClickAsync();
+        await Expect(Sheet.Locator(".ac-tallies")).ToContainTextAsync("2 go away");
+        await Sheet.GetByLabel("Close").ClickAsync();
+
+        await IsSheet(false);
+        await IsAt("/Account");
+        await Expect(_page.Locator("[data-row=data] .title")).ToBeFocusedAsync();
+    }
+
+    [Fact]
+    [Trait("Verifies", "UNDO-007")]
+    [Trait("Verifies", "UNDO-014")]
+    public async Task AnImportUndoneInOneTabCannotBeUndoneInTheOther()
+    {
+        var chart = await _fixture.Seed.SeedPhoenix2ChartAsync("ALiVE", 21, "Double");
+        await ImportAsync("OLDEST", (chart, 910_000));
+        await ImportAsync("NEWEST", (chart, 950_000));
+        var other = await _browser.NewPageAsync();
+        foreach (var tab in new[] { _page, other })
+        {
+            await tab.GotoAsync("/Account/Data/Undo");
+            await tab.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "PIUGAME, NEWEST" }).ClickAsync();
+            await Expect(tab.Locator(".ac-after li")).ToContainTextAsync("910,000");
+        }
+
+        await _page.GetByText("Undo this import").ClickAsync();
+        await Expect(_page.Locator(".ac-none")).ToHaveTextAsync("1 chart went back to what you had, and 0 went away.");
+        await other.GetByText("Undo this import").ClickAsync();
+
+        await Expect(other.Locator(".ac-none")).ToHaveTextAsync("That session can’t be undone. It’s gone from the list, so it was probably undone somewhere else.");
+        await Expect(other.Locator(".said")).ToHaveTextAsync("Nothing changed");
+        await Expect(other.Locator(".ac-every .piu-listrow")).ToHaveCountAsync(1);
+    }
+
+    [Fact]
+    [Trait("Verifies", "UNDO-007")]
+    public async Task AVisitorWhoWantsToUndoIsSentToSignIn()
+    {
+        await using var visitor = await _fixture.NewBrowserContextAsync();
+        var page = await visitor.NewPageAsync();
+
+        await page.GotoAsync("/Account/Data/Undo");
+
+        await Expect(page).ToHaveURLAsync(_fixture.BaseUrl + "/Login", new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
     }
 
     [Fact]
