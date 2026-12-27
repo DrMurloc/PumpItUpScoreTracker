@@ -331,6 +331,8 @@ open Ways to sign in whatever else it says.
 | Hardmode, RISE songs | `tab=profile`, the Profile tab, which also holds the avatar | this spec, and AVATAR-004 |
 | Your data | `open=data` | ACCOUNT-010, ACCOUNT-025 |
 | Undo an import, in Your data | `open=undo`, `/Account/Data/Undo` | UNDO-005 |
+| Delete scores and other data, in Your data | `open=delete`, `/Account/Data/Delete` | DELDATA-001 |
+| Delete your account, in Delete scores and other data | `open=leave` | DELDATA-010 |
 | Your peers, Score colors and glow | `tab=peers`, the Peers & score colors tab | PEERS-001 |
 | Site colors | `open=theme` | THEME-003 |
 | Language | `open=language` | LANG-007 |
@@ -438,8 +440,8 @@ first and as long as its count of records, with the count beside it, and with no
 fills this.". Under it the setting MUST offer, in this order, "Download Scores" and "Upload XX Scores" (see
 ACCOUNT-010), the player's three newest imports and play sessions as Undo an import lists them (see UNDO-005), each
 with an Undo that opens it there, "All {n} of them", which opens Undo an import, and "Manage or delete my data", which
-opens `/Account/Data/Delete`. With no stored session it MUST say "Nothing to undo yet. Every import and play session
-shows up here, and you can take any of them back." in their place.
+opens Delete scores and other data (see DELDATA-001). With no stored session it MUST say "Nothing to undo yet. Every
+import and play session shows up here, and you can take any of them back." in their place.
 
 #### Scenario: undoing the newest import
 - **GIVEN** PlayerNine's newest stored session is an import on Phoenix 2
