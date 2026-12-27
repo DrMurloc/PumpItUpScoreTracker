@@ -23,6 +23,8 @@ public interface IStoredScoreReader
     IAsyncEnumerable<EarlierPass> GetPassesBefore(MixEnum mix, DateTimeOffset moment, Guid? userId = null,
         CancellationToken cancellationToken = default);
 
+    Task<int> CountPlays(Guid userId, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<ScoreJournalEntry>> GetLastDatedPlaysBefore(MixEnum mix, DateTimeOffset moment,
         Guid? userId = null, CancellationToken cancellationToken = default);
 

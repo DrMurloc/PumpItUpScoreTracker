@@ -76,7 +76,12 @@ spec, named where that helps.
 
 - **Tier list:** a folder's charts sorted by how hard they are, or by another measure, worked out from players' scores.
 - **Badge:** something a chart asks of a player, such as twists or brackets, as PIU Center measures it. It's the site's
-  word for a skill.
+  word for a skill. In a recap it's something else.
+- **Recap:** a stretch of a player's Pump It Up, such as their 2026, told back to them in slides (DECK-001). In a recap a
+  **badge** is a habit of the player's, such as opening every session with the same song, and never a skill a chart asks
+  for (Y26BADGE-001). An **achievement** is something they did, once (Y26FEAT-001). Their **type** is what their habits
+  make them, one of sixteen (Y26TYPE-001), and their **kind of year** is what happened in it, one of thirteen
+  (Y26TYPE-009).
 - **Weekly Charts:** the charts PIU Scores draws each week for everyone to play. The official site has nothing to do with
   them.
 - **Community:** a group of players with leaderboards of its own. Every country is one, and so is World.

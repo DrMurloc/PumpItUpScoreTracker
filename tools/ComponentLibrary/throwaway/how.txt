@@ -1,0 +1,16 @@
+ZzServe.cs
+   Serves the storybook by itself, so that a script or a browser can open it. For your worktree, never for the repo.
+   1. Copy this file to ScoreTracker/ScoreTracker.Tests.E2E/ZzServe.cs and build that project.
+   2. In the background, from ScoreTracker/:
+      SERVE_URL_TO="<a file in your scratch folder>" dotnet test ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj --no-build --filter "FullyQualifiedName~ZzServe"
+   3. The file holds the address as soon as it answers, http://127.0.0.1:<port>. Delete the file, and it stops.
+   It keeps the project's files in use, so stop it before you build again.
+
+ZzDumpPages.cs
+   Saves 25 addresses of the site as four readers get them: a visitor, a visitor on XX, a player and the owner. Needs Docker. For your worktree, never for the repo.
+   1. Before your change: copy this file to ScoreTracker/ScoreTracker.Tests.E2E/ZzDumpPages.cs, build that project, and from ScoreTracker/ run
+      DUMP_TO="<scratch>/before" dotnet test ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj --no-build --filter "FullyQualifiedName~ZzDumpPages"
+   2. After it, the same with <scratch>/after.
+   3. bash tools/ComponentLibrary/node.sh tools/ComponentLibrary/same-pages.js <scratch>/before <scratch>/after says which pages differ, and where.
+
+Take them out of your worktree again before you commit.

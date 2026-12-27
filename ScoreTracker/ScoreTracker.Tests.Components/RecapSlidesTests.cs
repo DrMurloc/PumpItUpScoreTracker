@@ -40,7 +40,7 @@ public sealed class RecapSlidesTests : RecapTestBase
         Assert.Equal(new[] { "cover", "bye", "year", "type", "card", "yours" }, SlidesOf(DeckOf(OnThePad, WithoutASong) with
             { Year = year, Type = type, Card = card }));
         Assert.Equal(new[] { "cover", "year", "early", "card", "yours" },
-            SlidesOf(DeckOf(OnThePad) with { Year = year, Early = new EarlySlide(6), Card = card }));
+            SlidesOf(DeckOf(OnThePad) with { Year = year, Early = new EarlySlide(), Card = card }));
         Assert.Equal(new[] { "cover", "yours" }, SlidesOf(DeckOf(OnThePad)));
 
         string?[] SlidesOf(RecapDeck deck)

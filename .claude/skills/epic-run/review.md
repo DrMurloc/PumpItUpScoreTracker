@@ -1,8 +1,8 @@
 # The reviews
 
-Reviewers read and report. They change nothing, post nothing, and never run a whole slow suite: CI does. Give each one its section, "Working software" in [SKILL.md](SKILL.md), the tickets, the mocks, the specs, the ADR, the toggle's name and the commits to read.
+Reviewers read and report; the tester uses the site and reports. They change no code, post nothing, and never run a whole slow suite: CI does. Give each one its section, "Working software" in [SKILL.md](SKILL.md), the tickets, the mocks, the specs, the ADR, the toggle's name and the commits to read.
 
-**A finding is one line:** who hits it, doing what, with what data, and the smallest fix. "Might" isn't a finding. No ideas, polish, wording, docs or languages. Finding nothing is a good answer.
+**A finding is one line:** who hits it, doing what, with what data, and the smallest fix. "Might" isn't a finding. No ideas, polish, wording or docs. How a language looks on the page is the tester's, nobody else's. Finding nothing is a good answer.
 
 ## Mid-run: one reviewer, one pull request
 
@@ -20,11 +20,17 @@ Reviewers read and report. They change nothing, post nothing, and never run a wh
 
 Answer: safe to merge? Safe to build on? Then the two lists.
 
-## Final: two reviewers, the whole feature
+## Final: two reviewers and a tester, the whole feature
 
 **Does it do what we agreed?** First the mid-run question again, for everything: with the toggle off, does anything new show? Then follow every "Done when" line and every mock through the code, with rows from the local database ([builder.md](builder.md) says how to read it). Look hardest where tickets meet. Also: anything live that changed, anything left half done, and anything players would see that nobody asked for, which comes out. List every requirement in the specs that no longer says what was built.
 
 **Is it secure?** The section below, for every page, address, job, post and stored field it added or changed, hidden or not.
+
+**Does it work when you use it?** The tester's, and the one time in an epic that somebody runs the site and clicks through it. Start it from the last pull request's branch the way [HOW-TO-RUN.md](../../../docs/HOW-TO-RUN.md) says, which also says how to set the toggle. A PC can run one copy at a time, so look first whether another session has it up.
+
+1. **With the toggle off,** signed in and signed out, nothing new shows.
+2. **With it Live,** go through every mock, and every "Done when" line a player can see, at the mocks' three sizes. Press every button and link. Try the odd cases too: an empty board, one of something, signed out, an error, each game. It looks and behaves like the mock, with nothing cut off, overlapping, empty or broken.
+3. **In every language,** once through the main screens, starting with the long texts the translators listed. Cut off, running over or still in English is a finding. What doesn't fit gets a shorter true word.
 
 ## Security
 
@@ -40,4 +46,4 @@ Only the owner can leave one open. Findings stay in the epic's folder, never in 
 
 ## One pull request on its own
 
-A run of one, or "review this PR": one reviewer, both final sections.
+A run of one, or "review this PR": one reviewer, all three final sections, the last one only for the pages it changes.

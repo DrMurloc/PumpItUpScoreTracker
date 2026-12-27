@@ -98,6 +98,10 @@
                     {
                         @Written(piece.Parts, 0)
                     }
+                    else if (piece.Kind == SaidValue.Label && piece.Text.Contains(RecapWords.LineMayEnd))
+                    {
+                        <bdi class="kp">@piece.Text</bdi>
+                    }
                     else
                     {
                         @piece.Text

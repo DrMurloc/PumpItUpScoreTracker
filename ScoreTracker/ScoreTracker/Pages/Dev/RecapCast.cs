@@ -131,7 +131,7 @@ public sealed partial class RecapCast(string folder)
     private static EarlySlide? EarlyOf(JsonElement told)
     {
         return MockedDeck.SlideOf(told, "type") is { } slide && slide.GetProperty("say").GetProperty("lines") is var lines && lines.GetArrayLength() == 1
-            ? new EarlySlide(lines[0].GetProperty("a")[0].GetProperty("v").GetInt32())
+            ? new EarlySlide()
             : null;
     }
 
