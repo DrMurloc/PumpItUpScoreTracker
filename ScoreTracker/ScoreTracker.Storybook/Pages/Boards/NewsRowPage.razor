@@ -1,0 +1,28 @@
+@using ScoreTracker.Storybook.Examples.Time
+<style>
+.pg-news{margin:0;padding:0;list-style:none}
+.pg-news>li+li{border-top:1px solid var(--line)}
+</style>
+
+<Example Of="typeof(Examples.NewsRow.ADay)" Title="One player and what they did. The row leads to the board, and the name to the player." Flush="true" />
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.NewsRow.ADay)" Phone="true" Flush="true" NoCode="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="300">
+        <State Label="One entry" Note="Its place, and when"><ul class="pg-news"><NewsRow Player="SamplePlayers.Mateo" Entries="[First]" At="Moments.In(-42)" /></ul></State>
+        <State Label="Words in place of the place"><ul class="pg-news"><NewsRow Player="SamplePlayers.Mateo" Entries="[First]" At="Moments.In(-42)" Says="Took first place" /></ul></State>
+        <State Label="Several from one import" Note="A key for each"><ul class="pg-news"><NewsRow Player="SamplePlayers.Mateo" Entries="[First, First with { Chart = SampleCharts.Dancing, Place = 4 }]" At="Moments.In(-42)" /></ul></State>
+        <State Label="A broken run"><ul class="pg-news"><NewsRow Player="SamplePlayers.Jonas" Entries="[First with { Score = new ScoreEntry(902_416, ScoreResult.Broken), Place = 12, Of = 12 }]" At="Moments.In(-42)" /></ul></State>
+        <State Label="Under a mouse"><ul class="pg-news" data-held="hover" data-held-part=".on"><NewsRow Player="SamplePlayers.Mateo" Entries="[First]" At="Moments.In(-42)" /></ul></State>
+        <State Label="Reached by keyboard"><ul class="pg-news" data-held="focus" data-held-part=".on"><NewsRow Player="SamplePlayers.Mateo" Entries="[First]" At="Moments.In(-42)" /></ul></State>
+    </States>
+</Section>
+
+@code {
+    private static readonly NewsEntry First = new(SampleOpenBoard.Chart, SampleOpenBoard.Week[1].Score, "#") { Place = 2, Of = 12 };
+
+    internal static readonly RenderFragment Picture = @<ul class="pg-news"><NewsRow Player="SamplePlayers.Twistr" Mark="PlayerMark.Rival" Entries="[First]" At="Moments.In(-17)" Says="Passed you" /></ul>;
+}

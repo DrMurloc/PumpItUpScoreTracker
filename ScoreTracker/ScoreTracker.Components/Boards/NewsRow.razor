@@ -1,0 +1,62 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@attribute [Says("A `<li>`: the page puts it in a list. Several entries of one import are one row, with a key for each.")]
+@attribute [AnswersKey("Tab", "The player, then the board. With several entries, each of their keys.")]
+@attribute [AnswersKey("Enter", "Opens the player, or the board.")]
+@inject IStringLocalizer L
+
+<li @attributes="More" class="piu-news" data-mark="@(Mark == PlayerMark.Country ? null : Mark.Word())" data-run="@(One == null).When()">
+    <PlayerFace Player="Player" Size="ArtSize.Tile" Hidden="true" />
+    <span class="who">
+        <PlayerName Player="Player" Mark="Mark" Face="false" Flag="false" />
+        @if (One is { } one)
+        {
+            <a class="on" href="@one.Href" data-chart="@one.Chart.Id"><DifficultyBubble Chart="one.Chart" Mix="one.Chart.Mix" /><span class="name" translate="no">@one.Chart.Song.Name</span></a>
+        }
+    </span>
+    <span class="end">
+        @if (One != null)
+        {
+            <Score Value="One.Score" Mix="One.Chart.Mix" Size="Size.Small" />
+        }
+        <small>@if (Says != null) {<b>@Says</b>} else {@Where} · <Time At="At" As="TimeStyle.InWeek" /></small>
+    </span>
+    @if (One == null)
+    {
+        <span class="run">@foreach (var entry in Entries) {<a class="one" href="@entry.Href" data-chart="@entry.Chart.Id"><DifficultyBubble Chart="entry.Chart" Mix="entry.Chart.Mix" /><span class="piu-hide">@entry.Chart.Song.Name, </span><b>@L["#{0}", entry.Place]</b></a>}</span>
+    }
+</li>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("Who did it.")]
+    public PlayerCard Player { get; set; } = null!;
+
+    [Parameter]
+    [Says("As in a board’s row, with the same tint and the same bars.")]
+    public PlayerMark Mark { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("One is a line that leads to its board. Several are a key each, with a bubble and a place.")]
+    public IReadOnlyList<NewsEntry> Entries { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("When. Of several: when the import was.")]
+    public DateTimeOffset At { get; set; }
+
+    [Parameter]
+    [Says("Words in place of the place: “Passed you”, “Took first place”.")]
+    public string? Says { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private NewsEntry? One => Entries.Count == 1 ? Entries[0] : null;
+
+    private string Where => One is { } one
+        ? L["Weekly Charts: #{0} of {1}", one.Place, one.Of.ToString("N0", CultureInfo.CurrentCulture)]
+        : L["Weekly Charts: {0} boards", Entries.Count.ToString("N0", CultureInfo.CurrentCulture)];
+}

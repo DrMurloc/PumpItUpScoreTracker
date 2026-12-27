@@ -1,5 +1,5 @@
 @namespace ScoreTracker.Components
-@inherits DeckPart
+@inherits ChartDeckPart
 @attribute [Says("It stands right over the reel, and goes with it from 600 pixels. A bar says how many players a chart has, and nothing else. The keyboard and a screen reader have the reel.")]
 
 <div @attributes="More" class="piu-activity" data-deck="@Deck" data-open="@Shown" data-heard="@HeardOf" aria-hidden="true" style="@($"--most:{Busiest}")" @onchartopened="Heard" @onchartopened:stopPropagation="true">

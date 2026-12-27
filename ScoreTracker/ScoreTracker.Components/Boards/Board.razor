@@ -4,7 +4,7 @@
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
 @implements IDisposable
-@attribute [Says("It draws its rows with BoardRow and decides who is marked: you, a rival, someone in your communities. Where everyone is in your communities, that sign is left out. The key at its foot has only the signs that are on the page.")]
+@attribute [Says("It draws its rows with BoardRow and decides who is marked: you, a rival, someone in your communities. Where everyone is in your communities, that sign is left out. The key at its foot has only the signs that are on the page. In an `OpenBoard` it has no head and no key, your row holds from the first line on, and on a chart’s board first place is a little larger.")]
 @attribute [AnswersKey("Tab", "Player, then the row’s own button.")]
 @attribute [AnswersKey("Enter", "In “Find a player”: goes to the first one found.")]
 @attribute [AnswersKey("Esc", "Empties it.")]
@@ -36,7 +36,7 @@
             {
                 @foreach (var (entry, key) in Keyed(_shown))
                 {
-                    <BoardRow @key="key" Entry="entry" Size="Size" Under="@Under?.Invoke(entry)" />
+                    <BoardRow @key="key" Entry="entry" Size="Size" Under="@(Under?.Invoke(entry) ?? (IsYou(entry) ? UnderYou : null))" />
                 }
                 @if (_between > 0 && !IsSmall)
                 {
@@ -66,7 +66,7 @@
             }
             @if (_signs.Count > 0)
             {
-                <div class="piu-marks" role="group" aria-label="@L["What the signs mean"]">@foreach (var sign in _signs) {<span data-mark="@sign.Mark">@IconArt.Draw(sign.Picture)@sign.Words</span>}</div>
+                @KeyedSign.Drawn(_signs, L)
             }
         </div>
     }
@@ -85,10 +85,13 @@
     private T? _held;
     private int _between;
     private bool _isHere;
-    private IReadOnlyList<(string Mark, IconName Picture, string Words)> _signs = [];
+    private IReadOnlyList<KeyedSign> _signs = [];
 
     private readonly Finder<T> _finder = new();
     private string _words = "";
+
+    [CascadingParameter]
+    private OpenBoard? InAnOpenBoard { get; set; }
 
     [Parameter]
     [EditorRequired]
@@ -146,6 +149,10 @@
     [Says("What a row shows when it’s opened. Set it and every row has a chevron. One is open at a time.")]
     public RenderFragment<T>? Under { get; set; }
 
+    [Parameter]
+    [Says("One line under your own name, also when your row is on the board: “4,848 to #6”. When it’s held it’s in place of `Gap`. Where rows open there’s no such line.")]
+    public RenderFragment? UnderYou { get; set; }
+
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
@@ -161,7 +168,7 @@
 
     private string? SeesAll => IsAWidget && !IsSmall && _shown.Count < Count ? PageHref?.Invoke(1) : null;
 
-    private bool HasHead => Columns.Count > 1 && !IsSmall && (_shown.Count > 0 || LoadNow == Load.First);
+    private bool HasHead => InAnOpenBoard == null && Columns.Count > 1 && !IsSmall && (_shown.Count > 0 || LoadNow == Load.First);
 
     private IReadOnlyDictionary<string, object>? Rest => More?.Where(each => each.Key != "aria-label").ToDictionary(each => each.Key, each => each.Value);
 
@@ -177,7 +184,7 @@
         var all => L["{0} found", all].Value
     };
 
-    private RenderFragment? WhatItTakes => Gap == null ? null : @<text>@Gap</text>;
+    private RenderFragment? WhatItTakes => UnderYou ?? (Gap == null ? null : @<text>@Gap</text>);
 
     protected override void OnParametersSet() => Arrange();
 
@@ -190,12 +197,12 @@
         var all = Marked(rows);
         _shown = all;
         _held = !IsSearched && You is { } you && !all.Any(IsYou) ? you with { Mark = PlayerMark.You } : null;
-        _isHere = !IsAWidget && all.Length > Short && all.Any(IsYou);
+        _isHere = InAnOpenBoard != null ? _held != null || all.Any(IsYou) : !IsAWidget && all.Length > Short && all.Any(IsYou);
         _between = _held == null || !IsAWidget || all.Length == 0 ? 0 : Math.Max(0, (_held.Row ?? _held.Place ?? Count + 1) - 1 - all.Length);
-        _signs = SignsOf(all).ToArray();
+        _signs = InAnOpenBoard == null ? SignsOf(all).ToArray() : [];
         _look = new BoardLook<T>(Columns, _held == null ? all : [.. all, _held])
         {
-            HasEnds = IsSearched || Under != null, OpensByItself = !IsSearched && Under != null, IsAbove = YourPage < At, Left = IsSearched ? EventCallback.Factory.Create(this, Clear) : default,
+            HasEnds = IsSearched || Under != null, OpensByItself = !IsSearched && Under != null, IsAbove = YourPage < At, LeadsLarge = InAnOpenBoard?.Chart != null, Left = IsSearched ? EventCallback.Factory.Create(this, Clear) : default,
             WayTo = entry => IsAWidget || entry.Place is not { } place ? null
                 : ReferenceEquals(entry, _held) ? PageHref?.Invoke(YourPage)
                 : IsSearched ? PageHref?.Invoke(PageOf(entry.Row ?? place))
@@ -226,13 +233,13 @@
             : row).ToArray();
     }
 
-    private IEnumerable<(string Mark, IconName Picture, string Words)> SignsOf(IReadOnlyList<T> rows)
+    private IEnumerable<KeyedSign> SignsOf(IReadOnlyList<T> rows)
     {
         if (IsSmall) yield break;
-        if (rows.Any(row => row.Mark is PlayerMark.Rival or PlayerMark.Both)) yield return ("rival", IconName.Rivals, L["Rival"]);
-        if (rows.Any(row => row.Mark is PlayerMark.Community or PlayerMark.Both)) yield return ("community", IconName.Communities, L["In your communities"]);
-        if (rows.Any(row => row.Proof is { Photo: null })) yield return ("imported", IconName.Done, L["Imported"]);
-        if (rows.Any(row => row.Proof is { Photo: not null })) yield return ("photo", IconName.Photo, L["Photo proof"]);
+        foreach (var sign in KeyedSign.Of(rows.Select(row => row.Mark).ToArray(), L)) yield return sign;
+        if (rows.Any(row => row.Proof is { Photo: null })) yield return KeyedSign.ForImported(L);
+        if (rows.Any(row => row.Proof is { Photo: not null })) yield return KeyedSign.ForPhoto(L);
+        if (rows.FirstOrDefault(row => row.Mark == PlayerMark.Country)?.Player is { Country: { } country } player) yield return KeyedSign.For(country, player.Flag);
     }
 
     private static IEnumerable<(T Row, object Key)> Keyed(IEnumerable<T> rows)

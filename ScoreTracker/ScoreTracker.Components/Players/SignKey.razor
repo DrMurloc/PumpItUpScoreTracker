@@ -1,0 +1,40 @@
+@namespace ScoreTracker.Components
+@attribute [Says("`Board` draws one at its foot by itself. In an `OpenBoard` the page puts it last, so it can also name the signs of what follows the rows.")]
+@inject IStringLocalizer L
+
+@if (Signs.ToArray() is { Length: > 0 } signs)
+{
+    @KeyedSign.Drawn(signs, L, More)
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("The marks of everybody who’s on it. Each sign is named once.")]
+    public IEnumerable<PlayerMark> Marks { get; set; } = [];
+
+    [Parameter]
+    [Says("The reader’s country. It’s named when somebody has the mark `Country`.")]
+    public string? Country { get; set; }
+
+    [Parameter]
+    [Says("The address of that country’s flag.")]
+    public string? Flag { get; set; }
+
+    [Parameter]
+    [Says("A score on it comes from an official import, and has the check.")]
+    public bool Imported { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private IEnumerable<KeyedSign> Signs
+    {
+        get
+        {
+            foreach (var sign in KeyedSign.Of(Marks.ToArray(), L)) yield return sign;
+            if (Imported) yield return KeyedSign.ForImported(L);
+            if (Country != null && Marks.Contains(PlayerMark.Country)) yield return KeyedSign.For(Country, Flag);
+        }
+    }
+}

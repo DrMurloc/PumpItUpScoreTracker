@@ -19,7 +19,7 @@ public record BoardEntry(
     [Says("A few words after the name, such as “PIU Scores”. They’re under it where it’s narrow.")]
     public string? Tag { get; init; }
 
-    [Says("`You`, `Rival`, `Community`, `Both`.")]
+    [Says("`You`, `Rival`, `Community`, `Both`, or `Country` for somebody who is neither and from the reader’s country: their flag stands after the name.")]
     public PlayerMark Mark { get; init; }
 
     [Says("Where a week’s score comes from: an official import, or a photo and its address. A small sign after the number, in words in the key at the foot.")]

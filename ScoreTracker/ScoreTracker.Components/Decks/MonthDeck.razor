@@ -1,0 +1,42 @@
+@namespace ScoreTracker.Components
+@inherits DeckPart
+@attribute [Says("Put both sizes on the page, with the same `Deck`: what one of them opens is open in the other. The page shows the board.")]
+@attribute [AnswersKey("Tab", "Goes to the open board’s key.")]
+@attribute [AnswersKey("← →, ↑ ↓", "The board before or after it opens.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-monthdeck" data-size="@Size.Word()" data-deck="@Deck" data-open="@Shown" data-heard="@HeardOf" role="tablist" aria-label="@L["The month’s boards"]" @onchartopened="Heard" @onchartopened:stopPropagation="true">
+    @foreach (var key in Boards)
+    {
+        <button @key="key.Id" type="button" role="tab" class="key" data-key="@key.Id" aria-selected="@SelectedOf(key.Id)" tabindex="@StopOf(key.Id)">
+            <span class="piu-hide">@key.Aloud(L)</span><b aria-hidden="true">@key.Name</b><span class="mine" data-you="@((key.YourPlace != null).When())" aria-hidden="true">@Yours(key)</span><span class="led" aria-hidden="true">@if (key.Leader != null) {<i>1</i><span translate="no">@key.Leader</span>} else {@L["Weekly Charts: Nobody yet"]}</span>
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("The boards, in the order they stand in.")]
+    public IReadOnlyList<MonthKey> Boards { get; set; } = [];
+
+    [Parameter]
+    [Says("`Medium` is one line of keys, for the Dock. `Large` is two beside each other and says how many players there are too.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("Nobody is signed in, so no key says where you stand.")]
+    public bool SignedOut { get; set; }
+
+    protected override IEnumerable<string> Ids => Boards.Select(key => key.Id);
+
+    private RenderFragment? Yours(MonthKey key)
+    {
+        if (key.YourPlace is not { } place) return SignedOut ? null : @<text>@Figure.Dash</text>;
+        string whole = Size == Size.Large ? L["You #{0} of {1}", place, key.Number] : L["You #{0}", place], part = L["#{0}", place];
+        var at = whole.IndexOf(part, StringComparison.Ordinal);
+        if (at < 0) return @<text>@part</text>;
+        var (before, after) = (whole[..at].Trim(), whole[(at + part.Length)..]);
+        return @<text>@if (before.Length > 0) {<em>@before</em>}@part@if (after.Trim().Length > 0) {@if (Size == Size.Large) {<small>@after</small>} else {<em>@after.Trim()</em>}}</text>;
+    }
+}

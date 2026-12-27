@@ -22,7 +22,7 @@ else
     public PlayerCard Player { get; set; } = null!;
 
     [Parameter]
-    [Says("`None`, `You`, `Rival`, `Community` or `Both`. Leave it out in a list where everyone would have it.")]
+    [Says("`None`, `You`, `Rival`, `Community`, `Both` or `Country`: somebody who is neither, from the reader’s country. Then the flag stands after the name. Leave it out in a list where everyone would have it.")]
     public PlayerMark Mark { get; set; }
 
     [Parameter]
@@ -66,7 +66,7 @@ else
 
     private RenderFragment Inside => @<text>@if (HasFlag) {<img class="flag" src="@Player.Flag" alt="" />}@if (Face) {@Faces.Of(Player)}<span class="name">@Written</span>@if (HasFlag && Player.Country != null) {<span class="piu-hide">, @Player.Country</span>}@if (Note == null) {@Signs} else {@if (IsKnownHere || Mark != PlayerMark.None) {<span class="after">@Signs</span>}<span class="note">@Note</span>}</text>;
 
-    private RenderFragment Signs => @<text>@if (IsKnownHere) {<svg class="piu-icon checked" viewBox="0 0 24 24" role="img" aria-label="@L["On PIU Scores"]">@IconArt.Of(IconName.Official)</svg>}@PlayerSigns.Of(Mark, L)</text>;
+    private RenderFragment Signs => @<text>@if (IsKnownHere) {<svg class="piu-icon checked" viewBox="0 0 24 24" role="img" aria-label="@L["On PIU Scores"]">@IconArt.Of(IconName.Official)</svg>}@PlayerSigns.Of(Mark, L, player: Player)</text>;
 
     private RenderFragment Written => builder =>
     {

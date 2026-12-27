@@ -619,6 +619,13 @@ public static class Stories
             Playground = PlayerNamePage.Playground,
             Picture = PlayerNamePage.Picture
         },
+        new("CountrySign", "Country sign", typeof(CountrySignPage), GameComponents, "Players")
+        {
+            Lede = "Your country’s flag, small and whole after a name, and the key that says what the signs mean.",
+            OtherWords = "flag country nation region sign mark legend key",
+            Components = [typeof(CountrySign), typeof(SignKey)],
+            Picture = CountrySignPage.Picture
+        },
         new("Monogram", "Monogram", typeof(MonogramPage), GameComponents, "Players")
         {
             Lede = "The square with letters that stands for a community or a tool.",
@@ -653,6 +660,41 @@ public static class Stories
             Records = [typeof(BoardEntry), typeof(ScoreProof), typeof(Column<BoardEntry>)],
             Playground = BoardRowPage.Playground,
             Picture = BoardRowPage.Picture,
+            PictureWidth = 420
+        },
+        new("OpenBoard", "Open board", typeof(OpenBoardPage), GameComponents, "Boards")
+        {
+            Lede = "The one board that’s open: a chart’s picture lights it from above, its name leads to the chart, and what just happened stands over the rows.",
+            OtherWords = "leaderboard weekly chart of the week hero ranking picture light story month",
+            Components = [typeof(OpenBoard)],
+            Picture = OpenBoardPage.Picture,
+            PictureWidth = 420
+        },
+        new("OpenPlace", "Open place", typeof(OpenPlacePage), GameComponents, "Boards")
+        {
+            Lede = "A board with nobody on it is a first place that’s open.",
+            OtherWords = "empty nobody yet no entries first place invitation leaderboard",
+            Components = [typeof(OpenPlace)],
+            Picture = OpenPlacePage.Picture,
+            PictureWidth = 420
+        },
+        new("EarlierScores", "Earlier scores", typeof(EarlierScoresPage), GameComponents, "Boards")
+        {
+            Lede = "Best scores from before a board began, under it and never in it.",
+            OtherWords = "older past best scores history previous personal best company",
+            Components = [typeof(EarlierScores)],
+            Records = [typeof(EarlierScore)],
+            WorksWith = WorksWith.TheScript,
+            Picture = EarlierScoresPage.Picture,
+            PictureWidth = 420
+        },
+        new("NewsRow", "News row", typeof(NewsRowPage), GameComponents, "Boards")
+        {
+            Lede = "What one player did: a chart, a score, their place, and when.",
+            OtherWords = "feed activity latest recent news event import passed you",
+            Components = [typeof(NewsRow)],
+            Records = [typeof(NewsEntry)],
+            Picture = NewsRowPage.Picture,
             PictureWidth = 420
         },
         new("WeekDeck", "Week deck", typeof(WeekDeckPage), GameComponents, "Decks")
@@ -693,6 +735,16 @@ public static class Stories
             WorksWith = WorksWith.TheScript,
             Picture = SwipeBoardsPage.Picture,
             PictureWidth = 390
+        },
+        new("MonthDeck", "Month deck", typeof(MonthDeckPage), GameComponents, "Decks")
+        {
+            Lede = "The month’s boards as keys, each with your place on it and who leads.",
+            OtherWords = "monthly combined singles doubles co-op tabs switch boards place leader",
+            Components = [typeof(MonthDeck)],
+            Records = [typeof(MonthKey)],
+            WorksWith = WorksWith.TheScript,
+            Picture = MonthDeckPage.Picture,
+            PictureWidth = 420
         },
         new("ProgressBar", "Progress bar", typeof(ProgressBarPage), GameComponents, "Progress")
         {

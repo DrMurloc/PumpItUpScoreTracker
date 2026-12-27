@@ -6,5 +6,6 @@ public enum PlayerMark
     You,
     Rival,
     Community,
-    Both
+    Both,
+    Country
 }

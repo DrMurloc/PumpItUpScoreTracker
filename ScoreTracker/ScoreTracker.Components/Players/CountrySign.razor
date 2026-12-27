@@ -1,0 +1,31 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@attribute [Says("The country is the reader’s own. After a name it comes by itself with the mark `Country`, for somebody who is neither a rival nor from the reader’s communities.")]
+@inject IStringLocalizer L
+
+<span @attributes="More" class="piu-sign piu-land">@if (Flag == null) {<span class="piu-art" data-words data-kind="flag" aria-hidden="@(Hidden ? "true" : null)">@Country</span>} else {@Drawn}</span>
+
+@code {
+    private const double UsuallyWide = 1.5;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Its name, as the site’s list has it: “Brazil”. Read aloud as “Also from Brazil”, and printed when the flag doesn’t load.")]
+    public string Country { get; set; } = "";
+
+    [Parameter]
+    [Says("The address of its flag, from the same list.")]
+    public string? Flag { get; set; }
+
+    [Parameter]
+    [Says("Not read aloud, because the words beside it already say it.")]
+    public bool Hidden { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private RenderFragment Drawn => new GamePicture("piu-art", Flag!, PictureShapes.Flag, UsuallyWide)
+    {
+        Says = Hidden ? "" : L["Also from {0}", Country], Words = Country, Marks = new Dictionary<string, string?> { ["data-kind"] = ArtKind.Flag.Name() }
+    }.Drawn;
+}

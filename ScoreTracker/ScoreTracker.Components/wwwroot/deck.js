@@ -1,5 +1,5 @@
 (() => {
-  const PART = '[data-deck]', KEYED = ':scope > .rail > .key, :scope > .lines > .key', EASE = 'cubic-bezier(.2,.8,.2,1)', RESTS = 180, SAME_HAND = 400, BEGINS = 9;
+  const PART = '[data-deck]', KEYED = ':scope > .key, :scope > .rail > .key, :scope > .lines > .key', EASE = 'cubic-bezier(.2,.8,.2,1)', RESTS = 180, SAME_HAND = 400, BEGINS = 9;
   const all = (what, within) => [...within.querySelectorAll(what)], idOf = el => el.dataset.key, named = (id, among) => among.find(el => idOf(el) === id), boxOf = el => el.getBoundingClientRect();
   const isDealt = (el, among) => el.dataset.is !== 'off' || among.every(each => each.dataset.is === 'off');
   const hold = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch { } }, keep = e => { e.preventDefault(); e.stopPropagation(); };
@@ -103,6 +103,8 @@
     riffles(el, el, deck, found, () => true); return { found, fit, show: fit };
   };
 
+  const monthOf = (el, deck) => { const found = () => all(':scope > .key', el), fit = () => mark(el, found(), deck.open()); return { found, fit, show: fit }; };
+
   const paneOf = el => { for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) if (up.scrollHeight > up.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(up).overflowY)) return up; return null; };
   const ladderOf = (el, deck) => {
     const lines = el.querySelector(':scope > .lines'), cursor = lines.querySelector(':scope > .cursor'), found = () => all(':scope > .key', lines); let measured = '', places = new Map();
@@ -166,7 +168,7 @@
     return { found, fit, show, rests: says => { if (says && !document.activeElement.matches(`${PART} .key`)) voice.textContent = says; } };
   };
 
-  const KINDS = [['.piu-deck[data-size=reel]', reelOf], ['.piu-deck[data-size=ladder]', ladderOf], ['.piu-activity', barsOf], ['.piu-swipeboards', boardsOf]], known = new WeakSet();
+  const KINDS = [['.piu-deck[data-size=reel]', reelOf], ['.piu-deck[data-size=ladder]', ladderOf], ['.piu-activity', barsOf], ['.piu-swipeboards', boardsOf], ['.piu-monthdeck', monthOf]], known = new WeakSet();
   const changes = new MutationObserver(seen => {
     const changed = new Map(); for (const { target, attributeName } of seen) { const el = target.closest(PART); if (el) changed.set(deckOf(el), [...changed.get(deckOf(el)) ?? [], ...attributeName === 'data-open' ? [el] : []]); }
     for (const [deck, opened] of changed) deck.settle(opened);
@@ -180,9 +182,9 @@
     document.addEventListener('click', e => { const key = e.target.closest?.(`${PART} .key`), el = key?.closest(PART); if (!el) return; key.focus({ preventScroll: true }); deckOf(el).go(idOf(key), 'press', el); });
     document.addEventListener('keydown', e => {
       const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key], up = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!(by || up) || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest?.(TYPES)) return;
-      const el = partFor(e.target); if (!el || (up && !el.matches('[data-size=ladder]')) || (document.querySelector(BUSY) && !el.closest(BUSY))) return;
+      const el = partFor(e.target), isMonth = e.target !== document.body && el?.matches('.piu-monthdeck'); if (!el || (up && !isMonth && !el.matches('[data-size=ladder]')) || (document.querySelector(BUSY) && !el.closest(BUSY))) return;
       const deck = deckOf(el), keys = all(KEYED, el), side = named(deck.open(), keys)?.dataset.t, isOn = el.contains(document.activeElement); e.preventDefault();
-      deck.go(by ? deck.beside(by) : deck.beside(up, keys.filter(key => key.dataset.t === side)), 'key', el); if (isOn) named(deck.open(), keys)?.focus({ preventScroll: true });
+      deck.go(by || isMonth ? deck.beside(by ?? up) : deck.beside(up, keys.filter(key => key.dataset.t === side)), 'key', el); if (isOn) named(deck.open(), keys)?.focus({ preventScroll: true });
     });
   };
   PIU.arrives(PART, el => {

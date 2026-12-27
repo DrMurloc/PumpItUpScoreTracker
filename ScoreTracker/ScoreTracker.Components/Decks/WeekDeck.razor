@@ -1,5 +1,5 @@
 @namespace ScoreTracker.Components
-@inherits DeckPart
+@inherits ChartDeckPart
 @using ScoreTracker.Components.Theming
 @using ScoreTracker.SharedKernel.Enums
 @attribute [Says("Put both sizes on the page, with the same `Deck`. On a page under 600 pixels the reel shows, from 600 the ladder, and a phone that’s unfolded keeps its open chart. In a dialog the ladder shows at any width.")]
@@ -15,7 +15,7 @@
         <div class="rail" role="tablist" aria-label="@L["The week’s charts"]">
             @foreach (var key in Keys)
             {
-                <button @key="key.Id" type="button" role="tab" class="key" data-key="@key.Id" data-is="@LooksOf(key)" data-you="@((key.YourPlace != null).When())" aria-selected="@SelectedOf(key)" tabindex="@StopOf(key)">
+                <button @key="key.Id" type="button" role="tab" class="key" data-key="@key.Id" data-is="@LooksOf(key)" data-you="@((key.YourPlace != null).When())" aria-selected="@SelectedOf(key.Id)" tabindex="@StopOf(key.Id)">
                     <span class="piu-hide">@key.Aloud(Mix, Group, L)</span><span class="pic" aria-hidden="true">@GameMarks.Slice(key.Chart.Song, true)@Bubble.Of(key.Chart, Mix).Drawn(L)<span class="top">@if (key.Daily) {<b class="day">@Daily</b>}@Yours(key)</span><span class="facts">@Sign(key)<span class="n">@Around(key.PlayersIn(L), key.Number)</span></span></span>
                 </button>
             }
@@ -36,7 +36,7 @@ else
             @foreach (var key in Keys)
             {
                 var (at, isLeft) = _ladder.PlaceOf(key);
-                <button @key="key.Id" type="button" role="tab" class="key" data-key="@key.Id" data-t="@(isLeft ? "s" : "d")" data-is="@LooksOf(key)" data-you="@((key.YourPlace != null).When())" aria-selected="@SelectedOf(key)" tabindex="@StopOf(key)" data-tip="@TipOf(key)" style="@($"--at:{at}")">
+                <button @key="key.Id" type="button" role="tab" class="key" data-key="@key.Id" data-t="@(isLeft ? "s" : "d")" data-is="@LooksOf(key)" data-you="@((key.YourPlace != null).When())" aria-selected="@SelectedOf(key.Id)" tabindex="@StopOf(key.Id)" data-tip="@TipOf(key)" style="@($"--at:{at}")">
                     <span class="piu-hide">@key.Aloud(Mix, Group, L)</span>@GameMarks.Slice(key.Chart.Song, false)<span class="name" aria-hidden="true"><span translate="no">@key.NameIn(L)</span>@if (UnderItsName(key) is { Length: > 0 } under) {<small>@under</small>}</span>@Yours(key)<span class="facts" aria-hidden="true">@Sign(key)<span class="n">@key.Number</span></span>
                 </button>
             }
@@ -88,7 +88,7 @@ else
 
     private RenderFragment? Yours(DeckKey key) => key.YourPlace is { } place ? @<b class="you" aria-hidden="true">@Around(L["You #{0}", place], L["#{0}", place])</b> : null;
 
-    private RenderFragment Sign(DeckKey key) => @<text>@if (key.Sign != PlayerMark.None) {@PlayerSigns.Of(key.Sign, L)} else if (key.Country != null) {<span class="piu-sign"><GameArt Art="ArtKind.Flag" Name="@key.Country" Picture="@key.Flag" Hidden="true" /></span>}</text>;
+    private RenderFragment Sign(DeckKey key) => @<text>@if (key.Sign != PlayerMark.None) {@PlayerSigns.Of(key.Sign, L)} else if (key.Country != null) {<CountrySign Country="@key.Country" Flag="@key.Flag" Hidden="true" />}</text>;
 
     private RenderFragment Daily
     {

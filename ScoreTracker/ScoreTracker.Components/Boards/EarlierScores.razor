@@ -1,0 +1,47 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.SharedKernel.Enums
+@attribute [Says("They have a day where an entry has its place, thinner numbers and dashed lines, so nobody takes one for an entry. The first four show, and a button brings the rest without the server.")]
+@attribute [AnswersKey("Tab", "The players, then the button for the rest.")]
+@inject IStringLocalizer L
+
+<section @attributes="More" class="piu-earlier">
+    <h3 class="piu-eyebrow">@IconArt.Draw(IconName.Sessions)@Title</h3>
+    @if (Note != null)
+    {
+        <p class="note">@Note</p>
+    }
+    <ul>@foreach (var score in Scores.Take(AtFirst)) {@Line(score)}</ul>
+    @if (Scores.Count > AtFirst)
+    {
+        <template>@foreach (var score in Scores.Skip(AtFirst)) {@Line(score)}</template>
+        <Button Kind="Kind.Quiet" Size="Size.Small" data-rest="">@L["Weekly Charts: {0} more", (Scores.Count - AtFirst).ToString("N0")]</Button>
+    }
+</section>
+
+@code {
+    private const int AtFirst = 4;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The scores, in the order they stand in.")]
+    public IReadOnlyList<EarlierScore> Scores { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Whose grades.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("“Best scores from before”.")]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    [Says("Whose they are: “Night Owls, not on this week’s board”.")]
+    public string? Note { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private RenderFragment Line(EarlierScore score) => @<li><PlayerName Player="score.Player" Mark="score.Mark" Flag="false" /><Time At="score.On" As="TimeStyle.Date" /><Score Value="new ScoreEntry(score.Score)" Mix="Mix" Size="Size.Small" /></li>;
+}

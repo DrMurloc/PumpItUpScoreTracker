@@ -62,6 +62,10 @@ else
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
+    private string Look => Held ? "row pinned" : _look.LeadsLarge && Entry.Place == 1 ? "row first" : "row";
+
+    private bool IsFromYourCountry => Entry.Mark == PlayerMark.Country;
+
     private bool Opens => !Held && (OnOpen.HasDelegate || _look.OpensByItself);
 
     private string? Way => _look.WayTo(Entry);
@@ -72,10 +76,10 @@ else
 
     protected override void OnParametersSet() => _look = InABoard ?? new BoardLook<T>(Columns, [Entry]) { HasEnds = !Held && OnOpen.HasDelegate };
 
-    private RenderFragment Row => @<li @attributes="More" class="@(Held ? "row pinned" : "row")" data-mark="@Entry.Mark.Word()" data-press="@((Opens || Way != null || Goes).When())">
+    private RenderFragment Row => @<li @attributes="More" class="@Look" data-mark="@(IsFromYourCountry ? null : Entry.Mark.Word())" data-land="@IsFromYourCountry.When()" data-press="@((Opens || Way != null || Goes).When())">
         <span class="place" data-top="@((Entry.Place <= First).When())">@(Entry.Place?.ToString("N0") ?? Figure.Dash)</span>
         <span class="change">@if (!_look.IsStill && Entry.Place is { } place) {<Change By="@(Entry.Was - place)" Of="ChangeKind.Places" />}</span>
-        <span class="who"><PlayerName Player="Entry.Player" Plain="Goes" Face="Size != Size.Small" Flag="Size != Size.Small" />@PlayerSigns.Of(Entry.Mark, L, "piu-sign gives")@if (Entry.Tag != null) {<Tag Words="@Entry.Tag" />}</span>
+        <span class="who"><PlayerName Player="Entry.Player" Plain="Goes" Face="Size != Size.Small" Flag="Size != Size.Small" />@PlayerSigns.Of(Entry.Mark, L, "piu-sign gives", Entry.Player)@if (Entry.Tag != null) {<Tag Words="@Entry.Tag" />}</span>
         @if (CellContent != null)
         {
             @CellContent
@@ -137,8 +141,14 @@ else
 
     private RenderFragment Briefly => @<text>@if (Dropped.Where(at => _look.Columns[at].Brief != null).ToArray() is { Length: > 0 } brief)
     {
-        <span class="under brief" data-in="@brief.Min(at => _look.Steps[at])">@foreach (var (at, i) in brief.Select((at, i) => (at, i))) {@if (i > 0) {<span class="brief" data-in="@Math.Max(_look.Steps[at], _look.Steps[brief[i - 1]])"> · </span>}<span class="brief" data-in="@_look.Steps[at]">@string.Format(CultureInfo.CurrentCulture, _look.Columns[at].Brief!, _look.Columns[at].WordsOf(Entry))</span>}</span>
+        <span class="under brief" data-in="@brief.Min(at => _look.Steps[at])">@foreach (var (at, i) in brief.Select((at, i) => (at, i))) {@if (i > 0) {<span class="brief" data-in="@Math.Max(_look.Steps[at], _look.Steps[brief[i - 1]])"> · </span>}<span class="brief" data-in="@_look.Steps[at]">@InBrief(_look.Columns[at])</span>}</span>
     }</text>;
+
+    private RenderFragment InBrief(Column<T> column)
+    {
+        var around = column.Brief!.Split("{0}", 2);
+        return column.WordsOf(Entry) != null || around.Length < 2 ? @<text>@string.Format(CultureInfo.CurrentCulture, column.Brief, column.WordsOf(Entry))</text> : @<text>@around[0]@column.Cell(Entry)@around[1]</text>;
+    }
 
     private RenderFragment ProofOf(ScoreProof? proof) => @<text>@if (proof is { Photo: { } photo }) {<a href="@photo" target="_blank" rel="noopener" aria-label="@L["The photo of {0}, opens a new tab", Entry.Player.Name]">@IconArt.Draw(IconName.Photo)</a>} else if (proof != null) {<svg class="piu-icon" viewBox="0 0 24 24" role="img" aria-label="@L["Imported"]">@IconArt.Of(IconName.Done)</svg>}</text>;
 }

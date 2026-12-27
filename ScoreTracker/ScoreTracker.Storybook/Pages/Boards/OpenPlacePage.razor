@@ -1,0 +1,30 @@
+<Example Of="typeof(Examples.OpenPlace.ForTheTaking)" Title="Nobody has played this chart yet. The ring is where the face will be." Phone="true" />
+
+<Section Title="Nobody from a group">
+    <p>It says which group has nobody on it, how many there are without it, and the button takes the group away.</p>
+    <Example Of="typeof(Examples.OpenPlace.NobodyFromAGroup)" Phone="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="300">
+        <State Label="With one thing to do"><div class="pg-open"><OpenPlace Title="First place is open"><Actions><Button Kind="Kind.Primary" Size="Size.Small" Icon="IconName.Add">Record</Button></Actions></OpenPlace></div></State>
+        <State Label="With nothing to do" Note="Nobody is signed in"><div class="pg-open"><OpenPlace Title="First place is open" /></div></State>
+        <State Label="With a line and a button"><div class="pg-open"><OpenPlace Title="The Extraordinarily Long Community Name: nobody yet"><ChildContent>Everyone: 3 players</ChildContent><Actions><Button Size="Size.Small">Show everyone</Button></Actions></OpenPlace></div></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Say that it’s open" Note="An empty board is an invitation."><div class="pg-open"><OpenPlace Title="First place is open"><Actions><Button Kind="Kind.Primary" Size="Size.Small" Icon="IconName.Add">Record</Button></Actions></OpenPlace></div></Do>
+        <Dont Title="Not for a board that didn’t load" Note="Then first place may well be taken."><Notice Tone="Tone.Danger">The board didn’t load.</Notice></Dont>
+    </Duo>
+</Section>
+
+<style>
+.pg-open{width:100%;text-align:start}
+.pg-open>.piu-openplace{border-top:0}
+</style>
+
+@code {
+    internal static readonly RenderFragment Picture = @<OpenPlace Title="First place is open"><Actions><Button Kind="Kind.Primary" Size="Size.Small" Icon="IconName.Add">Record</Button></Actions></OpenPlace>;
+}

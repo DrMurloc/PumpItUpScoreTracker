@@ -35,6 +35,8 @@ internal sealed class BoardLook<T> where T : BoardEntry
 
     public bool IsAbove { get; init; }
 
+    public bool LeadsLarge { get; init; }
+
     public string Tracks => $"--cols:{Math.Max(Columns.Count, 1) + (HasEnds ? 1 : 0) + (HasProof ? 1 : 0)}" + string.Concat(new[] { (Name: "d1", Step: 1), (Name: "dm", Step: 2), (Name: "d2", Step: ThirdStep) }
         .Select(each => (each.Name, Count: Steps.Count(step => step == each.Step))).Where(each => each.Count > 0).Select(each => $";--{each.Name}:{each.Count}"));
 
