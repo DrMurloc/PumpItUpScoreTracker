@@ -186,6 +186,24 @@ page may have lost its picture, and the copy would stay without one.
   writes a date. To see a page as somebody else, put it in `lang="ko" data-zone="Asia/Seoul"`.
 - **What stays as it was left:** `RememberAs` on a Fold or a Notice. It's kept in the browser.
 
+**Tables and graphs**
+
+- **Numbers to compare or sort are a `Table<T>`** with a list of `Column<T>`. The first column stays, the others leave in
+  the order of `Drop`, and the table works out when. Hand a number in as a number, `score => score.Number`: it gets its
+  thousands, and one that's missing is a dash. A cell with more than words in it is `score => @<b>…</b>`.
+- **A head that sorts is drawn by `Sorting`,** in a table and in a list of charts.
+- **A graph stands in a `GraphCard` and tells it what it shows.** The card makes the table, the key and the line for one
+  point from that, so nothing is typed twice. A point nobody has is `null`, and with too few of them the card's `TooFew`
+  says what's missing.
+- **Lines bring their own words for the key, bars don't:** name their parts in the card's `Keys`, from the foot up. A key
+  can be pressed once it says `On`.
+- **How an axis writes its numbers is a function:** `Written.Cents`, `Written.Place`, or one of yours. Without `From` and
+  `To` a line finds round numbers by itself.
+- **A new kind of graph** inherits `GraphBase` and says its numbers in `NumbersWith`. The styles of a bar cut in parts
+  and of a spread are in the mock already. `bring.js` leaves them out until somebody takes them off its `LATER`.
+- **On a page of the storybook,** `data-reads-at="4"` on a card holds its fifth point, and `data-as="table"` shows its
+  numbers.
+
 **The game**
 
 - **A chart, a song and a player are handed in as records:** `Chart` and `Song` from SharedKernel, `PlayerCard` from the
@@ -250,8 +268,8 @@ It finds your page by itself, in `Stories`, and opens it at 1280 and 390 pixels,
 needs no Docker.
 
 - **Run what your change touches:** `dotnet test ScoreTracker/ScoreTracker.Tests.E2E --filter
-  "FullyQualifiedName~ThatTest"`. The whole suite is the pipeline's, split over five machines by the names in
-  `azure-pipelines.yml`.
+  "FullyQualifiedName~ThatTest"`. One page is `"DisplayName~%22Table%22"`, quotes and all: `Score` alone is in the name
+  of every test. The whole suite is the pipeline's, split over five machines by the names in `azure-pipelines.yml`.
 - **It says** "Button at 390 pixels in Safari's engine: a finger has only 20 by 30 pixels: `<button …>` “x”, under
   “Sizes”". The words are in `Look/`, which runs inside the page.
 - **It looks for** errors, requests to the internet, live examples that never come up, what sticks out of its example or
@@ -306,6 +324,10 @@ list uses it again: `NextRowTests` takes yours with two lines.
 
 - **`class` on a library component is overwritten by its own.** Put an element around it.
 - **The link is `<TextLink>`,** because `<link>` is an HTML element that can't hold anything.
+- **Beside a named slot the rest needs its name too:** with `<Lead>` or `<Foot>` in a `GraphCard`, the graph goes into
+  `<ChildContent>`.
+- **Razor inside Razor goes one deep.** A column whose cell is `@<b>…</b>` can't be written in an attribute of something
+  that's `@<…>` itself. Give the columns a line in `@code`.
 - **A page of the storybook can't be called like its component,** or it draws itself. That's why it's `ButtonPage`.
 - **`@media` and `@container` in a page's `<style>` are `@@media` and `@@container`.** `#000` in there trips the test on
   colors, and so does "#754" anywhere: write the place as a number of its own.
