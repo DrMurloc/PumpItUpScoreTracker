@@ -9,7 +9,7 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
 
     protected static readonly LocatorAssertionsToHaveCountOptions Patiently = new() { Timeout = 60_000 };
 
-    protected static readonly TimeSpan LongerThanItEverTakes = TimeSpan.FromSeconds(60);
+    protected static readonly TimeSpan LongerThanItEverTakes = StorybookFixture.LongerThanItEverTakes;
 
     private static readonly TimeSpan LaterThanABusyMachineIsWithIt = TimeSpan.FromSeconds(20);
 
@@ -97,7 +97,7 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
     }
 
     protected static Task StillAsync(ILocator box) => box.EvaluateAsync(
-        "async box => { await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))); await Promise.allSettled(box.getAnimations().map(each => each.finished)); }");
+        "async box => { await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))); await Promise.allSettled(box.getAnimations().map(each => each.finished)); }").WaitAsync(LongerThanItEverTakes);
 
     protected static Task FromAnotherPageAsync(IPage page) => page.GotoAsync("/Lab/Rows");
 
@@ -122,7 +122,7 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
         await ExpectFocusAsync("word");
     }
 
-    protected Task BackAsync() => Page.EvaluateAsync("() => new Promise(done => { window.wentBack = done; history.back(); })");
+    protected Task BackAsync() => Page.EvaluateAsync("() => new Promise(done => { window.wentBack = done; history.back(); })").WaitAsync(LongerThanItEverTakes);
 
     protected async Task TicksAsync(int many)
     {
