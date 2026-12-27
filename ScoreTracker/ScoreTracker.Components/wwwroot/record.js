@@ -1,6 +1,6 @@
 (() => {
   const FIELD = '.piu-scorefield', BOX = `${FIELD} > .slot > .digits > input`, FORM = '.piu-scoreform', TOP = '1000', USUALLY = 6, MOST = 7, TOGETHER = 3, LEAST_WORTH_ZEROS = 100, ALOUD = 900;
-  const $ = (what, within) => within.querySelector(what), states = new WeakMap(), stateOf = field => states.get(field) ?? states.set(field, { digits: '', isDrawn: false, hasTyped: false }).get(field);
+  const $ = (what, within) => within.querySelector(what), states = new WeakMap(), stateOf = field => states.get(field) ?? states.set(field, { digits: '', isDrawn: false, hasTyped: false, isWriting: false }).get(field);
   const make = (tag, given, ...inside) => { const el = Object.assign(document.createElement(tag), given); el.append(...inside); return el; };
   const digitsOf = text => text.replace(/\D/g, ''), isAtTheTop = digits => digits.startsWith(TOP), firstOf = digits => digits.length > USUALLY || isAtTheTop(digits) ? 1 : TOGETHER;
   const written = (number, comma) => number.toLocaleString('en').replaceAll(',', comma);
@@ -13,10 +13,10 @@
   };
 
   const lineOf = (field, { box, digits, number, isWhole, offer, isTooHigh, left }) => {
-    const { best: had, better, broken, overPass, said, refused, max, comma, words: all, lines } = field.dataset, words = JSON.parse(all), best = had === undefined ? null : +had, { hasTyped } = stateOf(field), isHere = document.activeElement === box;
+    const { best: had, better, broken, overPass, said, refused, max, comma, words: all, lines } = field.dataset, words = JSON.parse(all), best = had === undefined ? null : +had, { hasTyped, isWriting } = stateOf(field), isHere = document.activeElement === box;
     if (isTooHigh) return { wrong: words.tooHigh.replace('{0}', written(+max, comma)) };
     if (refused !== undefined && !hasTyped && !digits) return { wrong: words.first };
-    if (said && !(hasTyped && isHere)) return { wrong: said };
+    if (said && !isWriting) return { wrong: said };
     if (offer !== null) return { offer: [words.offer, offer], only: [words.only, number] };
     if (digits && !isWhole) return isHere && (refused === undefined || hasTyped) ? {} : { text: left === 1 ? words.oneShort : words.short.replace('{0}', left), only: [words.only, number] };
     if (!isWhole) return {};
@@ -53,7 +53,7 @@
   };
 
   addEventListener('input', e => {
-    const box = e.target; if (!box.matches?.(BOX)) return; const field = box.closest(FIELD), state = stateOf(field), before = digitsOf(box.value.slice(0, box.selectionStart)).length, digits = digitsOf(box.value), isSame = digits === state.digits; state.hasTyped = true;
+    const box = e.target; if (!box.matches?.(BOX)) return; const field = box.closest(FIELD), state = stateOf(field), before = digitsOf(box.value.slice(0, box.selectionStart)).length, digits = digitsOf(box.value), isSame = digits === state.digits; state.hasTyped = true; state.isWriting = document.activeElement === box;
     if (isSame && e.inputType === 'deleteContentBackward' && before) write(box, digits.slice(0, before - 1) + digits.slice(before), before - 1);
     else if (isSame && e.inputType === 'deleteContentForward') write(box, digits.slice(0, before) + digits.slice(before + 1), before);
     else write(box, digits.slice(0, MOST), before);
@@ -61,7 +61,7 @@
   }, true);
   document.addEventListener('focusin', e => { if (e.target.matches?.(BOX)) paint(e.target.closest(FIELD)); });
   document.addEventListener('focusout', e => {
-    const field = e.target.matches?.(BOX) && e.target.closest(FIELD); if (!field || e.relatedTarget && $('.line', field).contains(e.relatedTarget)) return;
+    const field = e.target.matches?.(BOX) && e.target.closest(FIELD); if (!field || e.relatedTarget && $('.line', field).contains(e.relatedTarget)) return; stateOf(field).isWriting = false;
     setTimeout(() => { if (field.isConnected) paint(field); });
   });
   PIU.arrives(`${FIELD} .line`, line => queueMicrotask(() => { const field = line.closest(FIELD); if (!field) return; const state = stateOf(field); state.hasTyped = false; paint(field); state.isDrawn = true; }));
@@ -81,6 +81,6 @@
   });
   document.addEventListener('submit', e => {
     if (!e.target.matches?.(FORM)) return; e.preventDefault();
-    const { box, isWhole, offer, isTooHigh } = read($(FIELD, e.target)); if (offer === null && (!isWhole || isTooHigh)) box.focus();
+    const field = $(FIELD, e.target), { box, isWhole, offer, isTooHigh } = read(field); stateOf(field).isWriting = false; if (offer === null && (!isWhole || isTooHigh)) box.focus();
   }, true);
 })();

@@ -194,6 +194,25 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
     [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
+    public async Task WhatThePageFindsWrongIsSaidOnLeavingAndGoesOnceItIsRight(Engine engine)
+    {
+        await OpenAsync("LiveScores", engine);
+        await In("judged").ClickAsync();
+        await Page.Keyboard.TypeAsync("871820");
+        await Expect(Box("judgement")).ToHaveTextAsync("[871820]");
+        await TicksAsync(2);
+        await Expect(Says("judged")).ToHaveTextAsync("28,180 to A+");
+
+        await In("free").ClickAsync();
+        await Expect(Says("judged")).ToHaveTextAsync(Scores.TooLow);
+        await In("judged").FillAsync("971820");
+        await Expect(Box("judgement")).ToHaveTextAsync("[971820]");
+        await Expect(Says("judged")).ToHaveTextAsync("3,180 to S+");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
     public async Task WhenItCouldNotBeSavedTheFormSaysSoAndKeepsWhatWasTyped(Engine engine)
     {
         await OpenAsync("LiveScores", engine);
