@@ -1,0 +1,57 @@
+<style>
+.pg-knob{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;padding:.625rem 1rem;border-bottom:1px solid var(--line);background:var(--fill-1);border-radius:var(--round-3) var(--round-3) 0 0}
+.pg-knob>.piu-btn{min-width:0}
+.pg-in{padding:1rem}
+.pg-mixes{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.pg-mixes>.piu-choices,.pg-mixes>.piu-choices>.piu-chips{display:contents}
+.pg-mixes>.piu-choices>.label{flex:1 0 100%}
+.state{display:flex;flex-direction:column;align-items:center;gap:10px;grid-row:auto}.state>p{align-self:center}
+.ex-stage:has(.pg-phone){padding:0}
+.pg-phone{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;padding:1rem}
+.pg-phone>.pg-in{padding:0}
+</style>
+
+<Example Of="typeof(Examples.DangerForm.YourData)" Title="Pick, read what goes, tick the last line. Only then is the button red, and another pick takes the tick back." Flush="true" Live="true" />
+
+<Section Title="Type its name">
+    <Example Of="typeof(Examples.DangerForm.YourAccount)" Title="The biggest one wants a word in place of a tick. A wrong word is only said once you leave the box." Live="true" />
+    <Example Of="typeof(Examples.DangerForm.HandOverFirst)" Title="Someone who created a community sees this in its place, until each one is somebody else’s." NoCode="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="244">
+        <State Label="Nothing picked"><DangerForm Title="Delete scores" Agree="@KnowTheScores" Yes="@TheScores"><Checkbox Label="XX" Note="388 scores" /></DangerForm></State>
+        <State Label="Picked"><DangerForm Title="Delete scores" Loses="Scores" Agree="@KnowTheScores" Yes="@TheScores">@Picked</DangerForm></State>
+        <State Label="Agreed"><DrawnDangerForm Title="Delete scores" Loses="Scores" Agree="@KnowTheScores" Yes="@TheScores">@Picked</DrawnDangerForm></State>
+        <State Label="Working"><DrawnDangerForm Title="Delete scores" Loses="Scores" Agree="@KnowTheScores" Yes="@TheScores" Busy="true">@Picked</DrawnDangerForm></State>
+        <State Label="Failed" Note="the tick stays"><DrawnDangerForm Title="Delete scores" Loses="Scores" Agree="@KnowTheScores" Yes="@TheScores" Error="Couldn’t delete them all. Press again for the rest.">@Picked</DrawnDangerForm></State>
+        <State Label="A wrong name"><DrawnDangerForm Word="NIGHTJAY" Title="Delete your account" Loses="AllOfThem" Agree="@KnowTheAccount" TypeToAgree="NIGHTJAR" Yes="Delete my account" /></State>
+        <State Label="The right one" Note="small letters count too"><DrawnDangerForm Word="nightjar" Title="Delete your account" Loses="AllOfThem" Agree="@KnowTheAccount" TypeToAgree="NIGHTJAR" Yes="Delete my account" /></State>
+        <State Label="Done" Note="a Notice is where the form was"><Notice Tone="Tone.Good" Title="388 scores deleted">Your other mixes are as they were.</Notice></State>
+    </States>
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.DangerForm.OnAPhone)" Phone="true" Live="true" NoCode="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Name the damage" Note="The button is enough to know what happens."><Button Kind="Kind.Primary" Tone="Tone.Danger">Delete 1,592 scores</Button></Do>
+        <Dont Title="Leave it open" Note="How much that was, you find out afterwards."><Button Kind="Kind.Primary" Tone="Tone.Danger">Delete the data I selected</Button></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private const string KnowTheScores = "I know these scores can’t come back.";
+    private const string KnowTheAccount = "I know my account is gone for good on 28 Oct.";
+    private const string TheScores = "Delete 388 scores";
+
+    private static readonly string[] Scores = ["388 XX scores"];
+
+    private static readonly string[] AllOfThem = ["2,310 scores in three mixes"];
+
+    private static readonly RenderFragment Picked = @<Checkbox Label="XX" Note="388 scores" Value="true" />;
+
+    internal static readonly RenderFragment Picture = @<DrawnDangerForm Title="Delete scores" Loses="@(["1,204 Phoenix 2 scores", "388 XX scores"])" Agree="@KnowTheScores" Yes="Delete 1,592 scores" />;
+}

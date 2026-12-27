@@ -23,5 +23,7 @@ namespace ScoreTracker.WeeklyChallenge.Infrastructure.Entities
         [MaxLength(256)] public string? Photo { get; set; }
 
         public ChallengeEntrySource Source { get; set; } = ChallengeEntrySource.Official;
+        public DateTimeOffset? ScoreSetAt { get; set; }
+        public int? ScoreBefore { get; set; }
     }
 }

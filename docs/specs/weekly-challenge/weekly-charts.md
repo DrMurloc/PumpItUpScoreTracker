@@ -565,3 +565,26 @@ on Phoenix or Phoenix 2 MUST NOT enter that mix's board.
 - **WHEN** a tool posts PlayerTen's judged broken play of 870,000 on that S20 with `recordBrokenAsBest` left out
 - **THEN** PlayerTen's S20 entry is 870,000, broken
 - **AND** PlayerTen still has no record on that S20
+
+### Requirement: WEEKLY-026 An entry knows when its score came in and what it replaced
+An entry on a weekly board MUST keep the moment its score was entered and the score it had before, as the table says,
+however the score came (see WEEKLY-006, WEEKLY-025). Both MUST go with the entry when the week ends. An entry that
+holds no moment MUST be read as one whose moment isn't known, and MUST NOT pass for a new one.
+
+| A submission that | The moment | The score before |
+|---|---|---|
+| is the player's first on the chart | when it was entered | none |
+| scores higher | when it was entered | the score it replaced |
+| scores the same or lower, whatever it changes about the plate or the pass | stays | stays |
+
+#### Scenario: a better score
+- **GIVEN** PlayerOne's 963,846 on this week's S21 was entered at 18:00 UTC on Tuesday 2026-11-24
+- **WHEN** an import enters their 971,200 on that S21 at 20:30 UTC on Thursday 2026-11-26
+- **THEN** the entry's score came in at 20:30 UTC on 2026-11-26
+- **AND** the score before it is 963,846
+
+#### Scenario: a better plate
+- **GIVEN** PlayerTwo's entry on this week's D20 is a 950,000 Fair Game pass, entered on Tuesday 2026-11-24
+- **WHEN** an import enters their 950,000 Talented Game pass on that D20 on Thursday 2026-11-26
+- **THEN** the entry carries the Talented Game plate
+- **AND** its score still came in on 2026-11-24

@@ -5,6 +5,18 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storybook)
 {
+    private const string NotesWhatComes = """
+        (() => {
+          const nameOf = at => at === window ? 'the window' : at === document ? 'the page' : at.id ? `#${at.id}` : `${at.cloneNode(false).outerHTML.slice(0, 80)} in #${at.closest('[id]')?.id}`;
+          const note = (what, at) => { sessionStorage.saw = `${sessionStorage.saw ?? ''}${new Date().toISOString().slice(14, 23)} ${what}, ${nameOf(at)}\n`; };
+          for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'beforetoggle', 'toggle', 'focusin', 'scroll', 'resize', 'pagehide'])
+            addEventListener(type, e => {
+              note(e.newState ? `${type} to ${e.newState}` : type, e.target);
+              if (type === 'click') setTimeout(() => { if (e.defaultPrevented) note('that click was prevented', e.target); });
+            }, true);
+        })();
+        """;
+
     private ILocator Open => Page.Locator(".piu-float:popover-open");
 
     [Theory]
@@ -156,11 +168,11 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
     [InlineData(Engine.Safari)]
     public async Task OnAPhoneAWideBoxAndALongMenuComeUpFromTheFoot(Engine engine)
     {
-        await OpenAsync("Live", engine, phone: true);
+        await OpenAsync("Live", engine, phone: true, before: page => page.AddInitScriptAsync(NotesWhatComes));
         foreach (var (opener, name, kind) in new[] { ("wide", "Your peers", "dialog"), ("sort", "Sort by", "menu") })
         {
             await PressAsync(opener);
-            await Expect(Open).ToHaveAttributeAsync("role", kind);
+            await ExpectItCameUpAsync(kind);
             await StillAsync(Open);
             var sheet = (await Open.BoundingBoxAsync())!;
             Assert.Equal((0, 390, 800), (sheet.X, sheet.Width, Math.Round(sheet.Y + sheet.Height)));
@@ -179,6 +191,18 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
         await Page.Keyboard.PressAsync("Escape");
         await PressAsync("press");
         await Expect(Box("count")).ToContainTextAsync("pressed 1");
+    }
+
+    private async Task ExpectItCameUpAsync(string kind)
+    {
+        try
+        {
+            await Expect(Open).ToHaveAttributeAsync("role", kind);
+        }
+        catch (PlaywrightException problem)
+        {
+            Assert.Fail($"{problem.Message}\nWhat the page saw:\n{await Page.EvaluateAsync<string>("sessionStorage.saw ?? 'nothing at all'")}");
+        }
     }
 
     [Theory]

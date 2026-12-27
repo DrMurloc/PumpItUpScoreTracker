@@ -27,6 +27,7 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
                      ("a dialog with a key", "Dialog", "main:has(.live:not([inert]) > #key) [data-opens=key]"),
                      ("a dialog with a field", "Dialog", "[commandfor=rename][command=show-modal]"),
                      ("a dialog with a box to write in", "Dialog", "[commandfor=mute][command=show-modal]"),
+                     ("a dialog with columns", "Dialog", "[commandfor=draw][command=show-modal]"),
                      ("saved sets", "Dialog", ".live:not([inert]) [commandfor=setups][command=show-modal]"),
                      ("saved sets and a name for one", "Toast", ".live:not([inert]) [commandfor=sets][command=show-modal]"),
                      ("a comment and the connection", "ReconnectCard", ".live:not([inert]) [commandfor=comment][command=show-modal]"),

@@ -1,5 +1,5 @@
 Object.assign(window.look, (() => {
-  const { all, frames, put, shown, setAsideOtherMixes } = window.look;
+  const { all, frames, put, shown, setAsideOtherMixes, notUpYet } = window.look;
   const NOT_A_PART = 'svg *, img, [data-instead], [data-counts-pictures]';
 
   const partOf = picture => picture.matches('.piu-titlebadge > .gem') ? picture.parentElement.querySelector('.name') ?? picture.nextElementSibling
@@ -19,7 +19,7 @@ Object.assign(window.look, (() => {
 
   const losePictures = async () => {
     put('*, *::before, *::after { transition: none !important; animation: none !important; content-visibility: visible !important }');
-    while (document.querySelector('.live[aria-busy]')) await frames(1);
+    while (notUpYet().length) await frames(1);
     setAsideOtherMixes();
     const pictures = all('main img');
     for (const picture of pictures) picture.loading = 'eager';

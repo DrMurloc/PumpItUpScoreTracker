@@ -15,8 +15,8 @@ the maintainer, who built and runs the site, links its source code and its priva
 concept and Pumpout, and says how to ask for an account or data change the site cannot make itself. `/Privacy`
 serves the site's privacy notice. The sign-in itself (see SIGNIN-001), the account setup that follows a first
 sign-in (see SETUP-001), the Welcome page's head (see SEO-011) and its theme (see THEME-004) have specs of their own.
-The page loads Microsoft Clarity, and the privacy notice links an outside request form; neither service's behavior
-is described here.
+On the live site the page loads Microsoft Clarity, and the privacy notice links an outside request form; neither
+service's behavior is described here.
 
 ## Requirements
 
@@ -219,7 +219,8 @@ in, and MUST open in the same tab unless the table says otherwise.
 The Welcome page's text MUST be written in the page's language (see LANG-002), except the PIU SCORES wordmark, the
 mix names, the language names in the footer, the label the mix timeline gives screen readers, and, on the sample
 cards and tiles, the song names, grades, plates, title and event name and the bot's name with its BOT tag, which MUST
-read the same in every language. The page MUST load the Microsoft Clarity analytics script for every visitor.
+read the same in every language. The page MUST load the Microsoft Clarity analytics script exactly where every page
+under the app bar does (see PAGE-018).
 
 #### Scenario: a Korean visitor
 - **GIVEN** a visitor whose browser asks for `ko-KR`

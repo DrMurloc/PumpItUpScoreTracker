@@ -1,3 +1,11 @@
+<Fold Title="Manual import" Note="Console script and CSV" RememberAs="Fold__ManualImport">
+    <ol class="pg-steps">
+        <li><span>Choose which pages of your best scores to pull. Leave the last page empty for all of them.</span><div class="pg-pages"><NumberField T="int" Label="From page" Value="1" /><NumberField T="int" Label="To page" /></div></li>
+        <li><span>Copy the script.</span><CopyButton Label="Copy script" Text="/* the import script */" /></li>
+        <li><span>On piugame.com, signed in, paste it into the browser console (F12). It downloads a CSV of your scores. Ad blockers can break it.</span></li>
+        <li><span>Upload the CSV here. A spreadsheet of your own works too: the example shows its columns.</span><div class="piu-row"><Button Icon="IconName.Download">Download example</Button><Button Icon="IconName.Upload">Upload CSV</Button></div></li>
+    </ol>
+</Fold>
 <Fold Title="What gets imported" Open="true" RememberAs="Fold__WhatGetsImported">
     <p class="piu-text">Your new and improved scores. On a chart you’ve never passed, your best break becomes your record. A pass always wins.</p>
 </Fold>

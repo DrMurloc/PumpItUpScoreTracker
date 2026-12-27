@@ -101,7 +101,7 @@ public sealed class Playground
     private string Tag(Turned turned)
     {
         var shown = Shown(turned);
-        var tag = new StringBuilder($"<{Settings.NameOf(Component)}");
+        var tag = new StringBuilder($"<{Settings.NameOf(Component)}{TypeOfItsValue}");
         foreach (var setting in _settings.Where(s => !IsContent(s.Name) && shown.ContainsKey(s.Name))) tag.Append(Attribute(setting, shown[setting.Name]));
         var slots = _settings.Where(s => IsContent(s.Name) && shown.GetValueOrDefault(s.Name) != null).ToArray();
         if (slots.Length == 0) return tag.Append(" />").ToString();
@@ -124,6 +124,8 @@ public sealed class Playground
     }
 
     private static string Indented(string text) => string.Concat(text.Split('\n').Select(line => line.Length == 0 ? "\n" : $"\n    {line}"));
+
+    private string? TypeOfItsValue => Component.IsGenericType && Component.GetGenericArguments()[0] == typeof(int) ? " T=\"int\"" : null;
 
     private object? ValueOf(Knob knob, string word)
     {

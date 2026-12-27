@@ -47,7 +47,6 @@ public sealed class BunitEventDispatchTests
         ["ArmedActionSelectorTests.cs"] = 1,
         ["ChartDetailsDialogTests.cs"] = 1,
         ["ChartQuickRecordDialogTests.cs"] = 3,
-        ["ChartVideoPlayerTests.cs"] = 4,
         ["ChartsExportDialogTests.cs"] = 1,
         ["ChartsPageTests.cs"] = 28,
         ["CommunityInvitePageTests.cs"] = 4,

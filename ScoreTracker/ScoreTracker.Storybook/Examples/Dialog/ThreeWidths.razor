@@ -1,7 +1,7 @@
 <ul class="pg-widths">
     <li><span class="pg-mini"><i style="--pg-w:33%;--pg-h:22px"></i></span><div><b>Small, 420</b><span>One field, a question that wants a reason, or a link that leaves the site.</span></div><div class="acts"><Button Size="Size.Small" Opens="rename">Rename this page</Button><Button Size="Size.Small" Opens="mute">Mute Haneul</Button><Button Size="Size.Small" Icon="IconName.NewTab" Opens="leave">Follow a link</Button></div></li>
-    <li><span class="pg-mini"><i style="--pg-w:44%"></i></span><div><b>Medium, 560</b><span>A form, or one chart. The default.</span></div></li>
-    <li><span class="pg-mini"><i style="--pg-w:59%;--pg-h:46px"></i></span><div><b>Large, 760</b><span>Something with columns, or a photo at full size.</span></div></li>
+    <li><span class="pg-mini"><i style="--pg-w:44%"></i></span><div><b>Medium, 560</b><span>A form, or one chart. The default.</span></div><Button Size="Size.Small" Opens="create-one">Create a community</Button></li>
+    <li><span class="pg-mini"><i style="--pg-w:59%;--pg-h:46px"></i></span><div><b>Large, 760</b><span>Something with columns, or a photo at full size.</span></div><Button Size="Size.Small" Icon="IconName.Settings" Opens="draw">Draw settings</Button></li>
     <li><span class="pg-mini" data-side><i style="--pg-w:33%"></i></span><div><b>At the side, 420</b><span>What you look at together with the page.</span></div></li>
     <li><span class="pg-mini" data-phone><i style="--pg-h:38px"></i></span><div><b>On a phone</b><span>All four, from the bottom, as wide as the screen.</span></div></li>
 </ul>
@@ -34,3 +34,37 @@
         <Button ClosesDialog="true">Open anyway</Button>
     </Foot>
 </Dialog>
+
+<Dialog Id="create-one" Title="Create a community">
+    <ChildContent><ANewCommunity /></ChildContent>
+    <Foot>
+        <Button Kind="Kind.Quiet" ClosesDialog="true">Cancel</Button>
+        <Button Kind="Kind.Primary" ClosesDialog="true">Create</Button>
+    </Foot>
+</Dialog>
+
+<Dialog Id="draw" Title="Draw settings" Size="Size.Large">
+    <ChildContent>
+        <div class="pg-draw">
+            <div class="piu-stack" data-gap="24">
+                <div style="max-width:11rem"><NumberField T="int" Label="Cards per draw" Min="1" Max="30" Buttons="true" Value="5" /></div>
+                <RangeSlider Label="Singles" Min="10" Max="26" Bubbles="new FolderKind(MixEnum.Phoenix2, ChartType.Single)" Ticks="[10, 14, 18, 22, 26]" Value="new(20, 23)" />
+                <RangeSlider Label="Doubles" Min="10" Max="28" Bubbles="new FolderKind(MixEnum.Phoenix2, ChartType.Double)" Ticks="[10, 15, 20, 25, 28]" Value="new(21, 25)" />
+            </div>
+            <div class="piu-stack" data-gap="24">
+                <ChoiceChips Label="Song type" Items="@Named("Arcade", "Remix", "Full song", "Short cut")" Values="@(new HashSet<string> { "Arcade", "Full song" })" />
+                <ChoiceChips Label="Channel" Items="@Named("Original", "K-Pop", "World Music", "J-Music", "Xross")" Values="@(new HashSet<string> { "Original", "J-Music", "Xross" })" />
+                <ChoiceChips Label="Co-op, by players" Items="@Named("×2", "×3", "×4", "×5")" Values="@(new HashSet<string>())" />
+                <Switch Label="The same chart can come twice" />
+            </div>
+        </div>
+    </ChildContent>
+    <Foot>
+        <Button Kind="Kind.Quiet" ClosesDialog="true">Cancel</Button>
+        <Button Kind="Kind.Primary" ClosesDialog="true">Save</Button>
+    </Foot>
+</Dialog>
+
+@code {
+    private static Choice<string>[] Named(params string[] names) => names.Select(name => new Choice<string>(name, name)).ToArray();
+}

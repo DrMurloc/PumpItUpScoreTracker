@@ -30,13 +30,15 @@ window.look = (() => {
     await frames(3);
     await Promise.race([frames(60), Promise.allSettled(all(OPEN).flatMap(open => open.getAnimations({ subtree: true })).map(move => move.finished))]);
   };
+  const hasItsAnswer = picker => picker.dataset.found === picker.querySelector('[role=combobox]').value;
+  const notUpYet = () => all('.live').filter(live => live.matches('[aria-busy]') || (live.closest('[data-begins]') && !all('.piu-picker', live).every(hasItsAnswer)));
   const ready = async patience => {
     put('*, *::before, *::after { transition: none !important; animation: none !important; content-visibility: visible !important } #examples, #api, .code[hidden] { display: block !important } .code-pane:has(code:empty) { display: none }');
     const until = performance.now() + patience;
-    while (document.querySelector('.live[aria-busy]') && performance.now() < until) await frames(1);
+    while (notUpYet().length && performance.now() < until) await frames(1);
     await document.fonts.ready;
     if (document.querySelector(OPEN)) await settled();
-    return all('.live[aria-busy]').map(live => `a live example never came up: ${name(live)}`);
+    return notUpYet().map(live => `a live example never came up: ${name(live)}`);
   };
   const setAsideOtherMixes = () => {
     const aside = document.createElement('div');
@@ -213,7 +215,9 @@ window.look = (() => {
       const kind = `Tab ${kindOf(element)}`;
       if (inMenu || !parts.has(kind)) parts.set(kind, element);
     }
-    for (const element of able) if (element.tabIndex < 0 && (element.matches(CONTROL) || hasHand(element)) && !element.closest('[aria-hidden=true]') && !holdsAWayIn(element)) parts.set(`arrows ${kindIn(element)}`, element);
+    const byArrows = able.filter(element => element.tabIndex < 0 && (element.matches(CONTROL) || hasHand(element)) && !element.closest('[aria-hidden=true]') && !holdsAWayIn(element));
+    const mayTakeOthersAway = element => element.matches('button[type=button]');
+    for (const element of [...byArrows.filter(each => !mayTakeOthersAway(each)), ...byArrows.filter(mayTakeOthersAway)]) parts.set(`arrows ${kindIn(element)}`, element);
     return [...parts.keys()];
   };
   const typesIntoItsField = async around => {
@@ -295,5 +299,5 @@ window.look = (() => {
     return { found, looked };
   };
 
-  return { all, openBox, frames, scrolls, isGone, setAsideOtherMixes, cut, shown, off, put, linesOf, name, ready, plain, partsToReach, standBefore, passedBy, accessible };
+  return { all, openBox, frames, scrolls, isGone, setAsideOtherMixes, cut, shown, off, put, linesOf, name, notUpYet, ready, plain, partsToReach, standBefore, passedBy, accessible };
 })();
