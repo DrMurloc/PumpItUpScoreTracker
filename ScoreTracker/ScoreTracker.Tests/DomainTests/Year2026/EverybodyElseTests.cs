@@ -125,6 +125,19 @@ public sealed class EverybodyElseTests
     }
 
     [Fact]
+    [Trait("Verifies", "DECK-003")]
+    [Trait("Verifies", "Y26OTHER-005")]
+    public void TheDayOfTheirFirstPlayIsTheirOwn()
+    {
+        var afterMidnight = Evening.AddHours(5.5);
+
+        var deck = DeckOf(SomebodyNew().Played(Slam, afterMidnight).Played(Repentance, afterMidnight.AddDays(2).AddHours(-1)).Passed(Slam).Passed(Repentance));
+
+        Assert.Equal(new DateOnly(2026, 9, 21), deck.Brought!.Since);
+        Assert.Equal(new FirstPlay(Slam.Id, new DateOnly(2026, 9, 21)), Assert.IsType<WhatHappened.TheDebut>(deck.Year!.What).FirstPlay);
+    }
+
+    [Fact]
     [Trait("Verifies", "Y26OTHER-005")]
     public void ThreeSongsAllPassedAreUndefeatedAndToldByName()
     {
@@ -228,8 +241,8 @@ public sealed class EverybodyElseTests
 
         Assert.Equal(new RecapDeck(recap.Deck.Facts)
         {
-            Cover = recap.Deck.Cover, Year = recap.Deck.Year, HardestPass = recap.Deck.HardestPass, Ahead = recap.Deck.Ahead, Card = recap.Deck.Card,
-            Next = WhatComesNext.Phoenix2
+            Cover = recap.Deck.Cover, Numbers = recap.Deck.Numbers, Year = recap.Deck.Year, HardestPass = recap.Deck.HardestPass, Ahead = recap.Deck.Ahead,
+            Card = recap.Deck.Card, Next = WhatComesNext.Phoenix2
         }, recap.Deck);
         Assert.Equal((null, 0, 0), (recap.Summary.Type, recap.Summary.Badges.Count, recap.Summary.Achievements.Count));
     }
@@ -272,8 +285,8 @@ public sealed class EverybodyElseTests
         Assert.Equal(WhatComesNext.KeepTheWatcherOpen, deck.Next);
         Assert.Equal(new RecapDeck(deck.Facts)
         {
-            Hello = deck.Hello, Brought = deck.Brought, Year = deck.Year, HardestPass = deck.HardestPass, Rise = deck.Rise, OlderMixes = deck.OlderMixes,
-            Flag = deck.Flag, Community = deck.Community, Card = deck.Card, Next = deck.Next, Known = deck.Known
+            Hello = deck.Hello, Brought = deck.Brought, Numbers = deck.Numbers, Year = deck.Year, HardestPass = deck.HardestPass, Rise = deck.Rise,
+            OlderMixes = deck.OlderMixes, Flag = deck.Flag, Community = deck.Community, Card = deck.Card, Next = deck.Next, Known = deck.Known
         }, deck);
         Assert.All(deck.Card!.Proofs.Cast<PlainProof>(), proof => Assert.Equal(MixEnum.Rise, proof.Mix));
     }

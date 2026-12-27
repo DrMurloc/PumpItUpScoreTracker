@@ -208,6 +208,39 @@ public sealed class WhenTheyPlayTests
         Assert.Equal(new DateOnly(2026, 10, day), clock.DayOf(new DateTimeOffset(2026, 10, 5, 4, 0, 0, TimeSpan.Zero)));
     }
 
+    [Theory]
+    [Trait("Verifies", "Y26BADGE-009")]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Rise)]
+    public void WithoutAPlayOnPhoenix2TheClockGoesByPhoenixAndWithoutOneThereByRise(MixEnum mix)
+    {
+        IEnumerable<RecapPlay> Hourly(int from, int songs) => Enumerable.Range(from, songs)
+            .Select(hour => new RecapPlayBuilder().On(Chart).At(new DateTimeOffset(2026, 10, 10, 0, 0, 0, TimeSpan.Zero).AddHours(hour)).Build());
+        var player = new RecapPlayerBuilder().Played(Hourly(22, 5), mix);
+        if (mix == MixEnum.Phoenix) player.Played(Hourly(11, 11), MixEnum.Rise);
+
+        var clock = OwnDays.ClockOf(player);
+
+        Assert.Equal(new DateOnly(2026, 10, 10), clock.DayOf(new DateTimeOffset(2026, 10, 11, 11, 0, 0, TimeSpan.Zero)));
+        Assert.Equal(new DateOnly(2026, 10, 11), clock.DayOf(new DateTimeOffset(2026, 10, 11, 13, 0, 0, TimeSpan.Zero)));
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26BADGE-009")]
+    [InlineData(null)]
+    [InlineData("Mexico")]
+    [InlineData("Samoa")]
+    public void WithoutADatedPlayADayIsTheDateInUtc(string? country)
+    {
+        var midnight = new DateTimeOffset(2026, 10, 11, 0, 0, 0, TimeSpan.Zero);
+        var player = new RecapPlayerBuilder().Played(Chart, midnight, false);
+        if (country != null) player.From(country);
+
+        var clock = OwnDays.ClockOf(player);
+
+        Assert.Equal((new DateOnly(2026, 10, 11), new DateOnly(2026, 10, 10)), (clock.DayOf(midnight), clock.DayOf(midnight.AddSeconds(-1))));
+    }
+
     [Fact]
     [Trait("Verifies", "Y26BADGE-009")]
     public void ADayIsPlayedWhenASessionBeganOnIt()

@@ -54,6 +54,11 @@ public sealed class SaidValue
         return new SaidValue(DrawnBig, words => words.Count(count));
     }
 
+    public static SaidValue Drawn(double number)
+    {
+        return new SaidValue(DrawnBig, words => words.OneDecimal(number));
+    }
+
     public static SaidValue DrawnPercent(double share, int decimals)
     {
         return new SaidValue(DrawnBig, words => words.Percent(share, decimals));

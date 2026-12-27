@@ -14,6 +14,6 @@ public static partial class SmallCopies
 
     [GeneratedRegex(
         @"^(?<site>https://piuimages\.arroweclip\.se)/(?<folder>songs|avatars)(?:/|%2f)(?:.*(?:/|%2f))?(?<name>[^/]+)\.(?:png|jpg)$",
-        RegexOptions.IgnoreCase, 1_000)]
+        RegexOptions.IgnoreCase, 10_000)]
     private static partial Regex OnTheImageSite();
 }

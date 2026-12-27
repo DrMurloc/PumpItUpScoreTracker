@@ -6,7 +6,7 @@ namespace ScoreTracker.Recaps.Domain.Year2026;
 
 internal sealed partial class Artists
 {
-    private const int LongestMatchInMilliseconds = 1_000;
+    private const int LongestMatchInMilliseconds = 10_000;
 
     public static readonly Artists OfSongs = new("song-artist-aliases.csv");
 

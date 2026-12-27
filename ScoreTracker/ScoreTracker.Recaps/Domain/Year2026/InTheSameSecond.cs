@@ -5,7 +5,7 @@ internal static class InTheSameSecond
     public static Deed? TheSameScore(PlayersYear year)
     {
         return Beside(year, play => play.Score < RecapPlay.PerfectScore, (play, other) => other.Score == play.Score)
-            .Select(play => Deed.With(play) with { Score = play.Score })
+            .Select(play => Deed.With(year, play) with { Score = play.Score })
             .FirstOrDefault();
     }
 
@@ -13,7 +13,7 @@ internal static class InTheSameSecond
     {
         return Beside(year, play => play is { IsAPerfectGame: true, HasJudgments: true },
                 (_, other) => other.IsAJudgedPerfectGame)
-            .Select(Deed.With)
+            .Select(play => Deed.With(year, play))
             .FirstOrDefault();
     }
 

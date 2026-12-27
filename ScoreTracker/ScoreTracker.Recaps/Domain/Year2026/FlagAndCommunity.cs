@@ -19,7 +19,7 @@ internal static class FlagAndCommunity
             .Where(stand => stand.Tried >= OthersWhoTriedIt)
             .OrderByDescending(stand => stand.Tried).ThenByDescending(stand => (int)stand.Pass.Chart.Level)
             .ThenBy(stand => stand.Pass.At)
-            .Select(stand => Deed.With(stand.Pass) with { Number = stand.Tried })
+            .Select(stand => Deed.With(year, stand.Pass) with { Number = stand.Tried })
             .FirstOrDefault();
     }
 
@@ -27,7 +27,7 @@ internal static class FlagAndCommunity
     {
         return year.Player.Country != null && OwnDays.FirstPlayOnPhoenix2(year.Player) is { } first
             && !others.UnderTheFlagOf(year).Any(other => other.HadScoredBefore(first.At))
-                ? Deed.With(first)
+                ? Deed.With(year, first)
                 : null;
     }
 

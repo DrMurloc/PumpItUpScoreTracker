@@ -627,19 +627,22 @@ public sealed class ToolKeyAndShareHandlerTests
 
     [Fact]
     [Trait("Verifies", "SHARE-007")]
-    public async Task TheToolsReadingAPlayerAreNamedInOneQuestionInTheOrderOfTheirNames()
+    [Trait("Verifies", "ACCOUNT-009")]
+    public async Task TheToolsReadingAPlayerAreNamedInOneQuestionTheOnesTheyConnectedFirst()
     {
         var direct = Guid.NewGuid();
         var pooled = Guid.NewGuid();
         _tools.Setup(t => t.GetToolsReaching(MakerId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ToolsReaching(new[] { direct }, new[] { new PooledTool(pooled, OtherMakerId), new PooledTool(Guid.NewGuid(), Guid.NewGuid()) }));
+            .ReturnsAsync(new ToolsReaching(new[] { direct },
+                new[] { new PooledTool(pooled, OtherMakerId), new PooledTool(direct, OtherMakerId), new PooledTool(Guid.NewGuid(), Guid.NewGuid()) }) { SharesWithAllTools = true });
         MakersWithDiscord(OtherMakerId);
         _tools.Setup(t => t.GetNames(It.Is<IReadOnlyCollection<Guid>>(ids => ids.ToHashSet().SetEquals(new[] { direct, pooled })),
-            It.IsAny<CancellationToken>())).ReturnsAsync(new[] { "rank bot", "Arrow Count" });
+            It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<Guid, string> { [pooled] = "Arrow Count", [direct] = "rank bot" });
 
-        var names = await AccessSaga().Handle(new GetToolsReadingMeQuery(), CancellationToken.None);
+        var reading = await AccessSaga().Handle(new GetToolsReadingMeQuery(), CancellationToken.None);
 
-        Assert.Equal(new[] { "Arrow Count", "rank bot" }, names);
+        Assert.True(reading.SharesWithAllTools);
+        Assert.Equal(new[] { new ToolReadingMe("rank bot", true), new ToolReadingMe("Arrow Count", false) }, reading.Tools);
         _tools.Verify(t => t.GetTool(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 

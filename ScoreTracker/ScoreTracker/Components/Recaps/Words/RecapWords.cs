@@ -15,7 +15,7 @@ public sealed partial class RecapWords(CultureInfo language, int year)
     private const char SpaceThatHolds = '\u00a0';
     private const string Star = "*";
     private const string NextLine = "|";
-    private const int GivesUpAfter = 1_000;
+    private const int GivesUpAfter = 10_000;
     private const int ShortEnoughToStayTogether = 14;
 
     public static readonly IReadOnlyList<string> WrittenOut = new[]
@@ -109,7 +109,7 @@ public sealed partial class RecapWords(CultureInfo language, int year)
         return WithoutMarks(Say(text, values).ToString());
     }
 
-    public string Count(int count)
+    public string Count(long count)
     {
         return count.ToString("N0", language);
     }

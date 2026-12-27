@@ -27,7 +27,7 @@ internal static class WhatHappenedTo
     {
         return year.PassedOnPhoenix >= passesOnPhoenix && year.OldCharts.Part >= PassesWonBack
             ? new WhatHappened.TheRebuild(year.OldCharts.Part, year.RematchesWon.Part,
-                SoFar(year.FirstDatedPasses.Where(pass => year.Phoenix.HasPassed(pass.Chart))))
+                SoFar(year, year.FirstDatedPasses.Where(pass => year.Phoenix.HasPassed(pass.Chart))))
             : null;
     }
 
@@ -69,12 +69,12 @@ internal static class WhatHappenedTo
         if (away < DaysAway) return null;
 
         var back = days.Zip(days.Skip(1)).First(days => days.Second.DayNumber - days.First.DayNumber == away).Second;
-        var onPhoenix2 = year.Phoenix2.DatedPlays.Count(play => TheirYear.DayOf(play.At) >= back);
+        var onPhoenix2 = year.Phoenix2.DatedPlays.Count(play => year.Clock.DayOf(play.At) >= back);
         if (days.Count(day => day >= back) < DaysPlayedAfterwards || onPhoenix2 < PlaysAfterwards) return null;
 
         var drawn = year.OnPhoenixAlone.DaysWithAScore.Concat(days).Order().ToArray();
         return new WhatHappened.TheComeback(away, back,
-            onPhoenix2 + year.Phoenix.DatedPlays.Count(play => TheirYear.DayOf(play.At) >= back), drawn[0], drawn[^1]);
+            onPhoenix2 + year.Phoenix.DatedPlays.Count(play => year.Clock.DayOf(play.At) >= back), drawn[0], drawn[^1]);
     }
 
     public static WhatHappened? Climb(TheirYear year)
@@ -117,7 +117,7 @@ internal static class WhatHappenedTo
         return new WhatHappened.TheCameo(year.Phoenix2.Plays.Count,
             year.Phoenix2.Sessions.Count > 0 ? year.Phoenix2.Sessions.Count : null,
             year.PassedOnPhoenix >= PassesOfSomebodyHereBefore ? year.PassedOnPhoenix : null,
-            TheirYear.DaysOf(year.Phoenix.DatedPlays).Any(day => day > lastOnPhoenix2));
+            year.Clock.DaysOf(year.Phoenix.DatedPlays).Any(day => day > lastOnPhoenix2));
     }
 
     public static WhatHappened? Crossover(TheirYear year)
@@ -197,11 +197,11 @@ internal static class WhatHappenedTo
 
     private static WhatHappened.TheDebut Debut(TheirYear year)
     {
-        var passes = SoFar(year.FirstDatedPasses.Where(pass => !year.Phoenix.HasPassed(pass.Chart)));
+        var passes = SoFar(year, year.FirstDatedPasses.Where(pass => !year.Phoenix.HasPassed(pass.Chart)));
         return new WhatHappened.TheDebut(passes.Count > 2 ? passes : EachDay(year.OnPhoenixAlone.DaysWithAScore))
         {
             FirstPlay = year.Phoenix2.DatedPlays.FirstOrDefault() is { } first && !HadPlayedAnotherMixBy(year, first.At)
-                ? new FirstPlay(first.Chart.Id, TheirYear.DayOf(first.At))
+                ? new FirstPlay(first.Chart.Id, year.Clock.DayOf(first.At))
                 : null
         };
     }
@@ -225,10 +225,10 @@ internal static class WhatHappenedTo
                 : null;
     }
 
-    private static IReadOnlyList<SoFar> SoFar(IEnumerable<RecapPlay> passes)
+    private static IReadOnlyList<SoFar> SoFar(TheirYear year, IEnumerable<RecapPlay> passes)
     {
         var count = 0;
-        return passes.GroupBy(pass => TheirYear.DayOf(pass.At))
+        return passes.GroupBy(pass => year.Clock.DayOf(pass.At))
             .Select(day => new SoFar(day.Key, count += day.Count())).ToArray();
     }
 

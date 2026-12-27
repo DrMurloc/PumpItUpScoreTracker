@@ -8,6 +8,8 @@ internal readonly record struct Share(int Part, int All)
 
     public int InPercent => All == 0 ? 0 : (int)((200L * Part + All) / (2L * All));
 
+    public int InWholePercent => All == 0 ? 0 : (int)(100L * Part / All);
+
     public static Share Of<T>(IReadOnlyCollection<T> all, Func<T, bool> counts)
     {
         return new Share(all.Count(counts), all.Count);

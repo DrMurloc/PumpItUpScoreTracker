@@ -21,17 +21,18 @@ internal static class LoveLife
             (PartInYourLife.TheFling, song => song is { Sessions: 1, Plays: >= 3, SessionsSince: >= 3 }, song => song.Plays)
         };
 
-    public static IReadOnlyList<(PartInYourLife Part, SongInSessions Song)> Of(PlayerOnMix player, Told told)
+    public static IReadOnlyList<(PartInYourLife Part, SongInSessions Song)> Of(PlayersYear year, Told told)
     {
-        if (player.Sessions.Count < SessionsToTell) return [];
+        var sessions = year.Phoenix2.Sessions;
+        if (sessions.Count < SessionsToTell) return [];
 
-        var songs = player.Sessions.SelectMany((session, i) => session.Select(play => (Play: play, Session: i + 1)))
+        var songs = sessions.SelectMany((session, i) => session.Select(play => (Play: play, Session: i + 1)))
             .Where(play => !told.Has(play.Play.Chart.Song)).GroupBy(play => play.Play.Chart.Song.WithoutItsCut())
             .Select(song => new SongInSessions(song.Key, song.Count(), song.Count(play => !play.Play.IsBroken),
                 song.Select(play => play.Session).Distinct().Count(), song.First().Session, song.Last().Session,
-                player.Sessions.Count)
+                sessions.Count)
             {
-                FirstDay = TheirYear.DayOf(song.First().Play.At), LastDay = TheirYear.DayOf(song.Last().Play.At)
+                FirstDay = year.Clock.DayOf(song.First().Play.At), LastDay = year.Clock.DayOf(song.Last().Play.At)
             })
             .OrderBy(song => song.Name.ToString(), StringComparer.Ordinal).ToArray();
         var life = new List<(PartInYourLife Part, SongInSessions Song)>();

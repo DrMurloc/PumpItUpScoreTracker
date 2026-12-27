@@ -1,0 +1,147 @@
+@switch (Of)
+{
+    case MixesInNumbers mixes:
+        <table>
+            <thead>
+                <tr class="ln" style="--j:1"><th scope="col"><h3><Say Text="@mixes.Name" /></h3></th><th scope="col"><Say Text="@mixes.Plays" /></th><th scope="col"><Say Text="@mixes.Steps" /></th><th scope="col"><Say Text="@mixes.PlayTime" /></th></tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < mixes.Mixes.Count; i++)
+                {
+                    @Mix(mixes.Mixes[i], "ln", i + AfterTheName)
+                }
+                @if (mixes.Sum is { } sum)
+                {
+                    @Mix(sum, "ln sum all", mixes.Mixes.Count + AfterTheName)
+                }
+            </tbody>
+        </table>
+        break;
+    case JudgmentsInNumbers judged:
+        <p class="run" aria-hidden="true">
+            @for (var i = 0; i < judged.Judgments.Count; i++)
+            {
+                <i class="j@(i)" style="--v:@judged.Judgments[i].Weight"></i>
+            }
+        </p>
+        @Name(judged.Name, judged.From)
+        <table>
+            <tbody>
+                @for (var i = 0; i < judged.Judgments.Count; i++)
+                {
+                    var line = judged.Judgments[i];
+                    <tr class="ln" style="--j:@(i + AfterTheName)"><th scope="row" class="j@(i)"><Say Text="@line.Name" /></th><td>@line.Count</td><td>@line.Share</td></tr>
+                }
+                <tr class="ln sum" style="--j:@(judged.Judgments.Count + AfterTheName)"><th scope="row"><Say Text="@judged.Sum.Name" /></th><td>@judged.Sum.Number</td><td></td></tr>
+            </tbody>
+        </table>
+        break;
+    case LinesOfNumbers lines:
+        @Name(lines.Name, lines.Says)
+        @if (lines.OnTheLeft.Count + lines.OnTheRight.Count > 0)
+        {
+            <div class="@(lines.StandSideBySide ? "pr" : null)"><dl>@Lines(lines.OnTheLeft, AfterTheName)</dl><dl>@Lines(lines.OnTheRight, lines.OnTheLeft.Count + AfterTheName)</dl></div>
+        }
+        <dl>@Lines(lines.All, lines.OnTheLeft.Count + lines.OnTheRight.Count + AfterTheName)</dl>
+        break;
+    case SpreadOfNumbers spread:
+        @Name(spread.Name, spread.Says)
+        <dl style="--w:@spread.Longest.RoomForItsNumber">
+            @for (var i = 0; i < spread.All.Count; i++)
+            {
+                var (name, count) = spread.All[i];
+                <div class="@(spread.Longest.Is(count) ? "ln br top" : "ln br")" style="--j:@(i + AfterTheName)"><dt><Say Text="@name" /></dt><dd><i style="--v:@spread.Longest.Beside(count)"></i>@Recap.Words.Count(count)</dd></div>
+            }
+        </dl>
+        break;
+    case LevelsInNumbers levels:
+        <table class="k@(levels.Kinds.Count)" style="--w:@levels.Longest.RoomForItsNumber">
+            <thead>
+                <tr class="ln" style="--j:1">
+                    <th scope="col"><h3><Say Text="@levels.Name" /></h3></th>
+                    @foreach (var kind in levels.Kinds)
+                    {
+                        <th scope="col"><Say Text="@kind.Name" /></th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < levels.Levels.Count; i++)
+                {
+                    var level = levels.Levels[i];
+                    <tr class="ln" style="--j:@(i + AfterTheName)">
+                        <th scope="row">@level</th>
+                        @foreach (var kind in levels.Kinds)
+                        {
+                            <td>
+                                @if (kind.OnEachLevel.TryGetValue(level, out var plays))
+                                {
+                                    <span class="@(levels.Longest.Is(plays) ? "c top" : "c")"><i style="--v:@levels.Longest.Beside(plays)"></i>@Recap.Words.Count(plays)</span>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+                <tr class="ln sum" style="--j:@(levels.Levels.Count + AfterTheName)">
+                    <th scope="row"><Say Text="@levels.Sum" /></th>
+                    @foreach (var kind in levels.Kinds)
+                    {
+                        <td>@kind.Together</td>
+                    }
+                </tr>
+            </tbody>
+        </table>
+        @if (levels.CoOps is { } coOps)
+        {
+            <dl>@Lines([coOps], levels.Levels.Count + 1 + AfterTheName)</dl>
+        }
+        break;
+}
+
+@code {
+    private const int AfterTheName = 2;
+
+    [Parameter] [EditorRequired] public GroupOfNumbers Of { get; set; } = null!;
+
+    private static RenderFragment Name(string name, string says)
+    {
+        return @<div class="hd" style="--j:1"><h3><Say Text="@name" /></h3>@if (says.Length > 0) { <span><Say Text="@says" /></span> }</div>;
+    }
+
+    private static RenderFragment Mix(MixOnALine mix, string look, int line)
+    {
+        return @<tr class="@look" style="--j:@line"><th scope="row">@mix.Name</th><td>@mix.Plays</td><td>@mix.Steps</td><td>@if (mix.PlayTime is { } time) { @Time(time) }</td></tr>;
+    }
+
+    private static RenderFragment Lines(IReadOnlyList<LineOfNumbers> lines, int from) => __builder =>
+    {
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var line = lines[i];
+            <div class="@(line.About == null ? "ln" : "ln two")" style="--j:@(i + from)">
+                <dt>
+                    <Say Text="@line.Name" />
+                    @if (line.About is { } about)
+                    {
+                        <small data-fit="1"><Say Text="@about.Text" With="about.With" Plainly="true" /></small>
+                    }
+                </dt>
+                <dd>
+                    @if (line.Time is { } time)
+                    {
+                        @Time(time)
+                    }
+                    else
+                    {
+                        @line.Number
+                    }
+                </dd>
+            </div>
+        }
+    };
+
+    private static RenderFragment Time(HoursAndMinutes time)
+    {
+        return @<span class="tm"><Say Text="@time.Says.Text" With="time.Says.With" /></span>;
+    }
+}

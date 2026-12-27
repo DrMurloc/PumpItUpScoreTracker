@@ -112,6 +112,8 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
         var reading = await reach.ToolIdsReading(player, CancellationToken.None);
 
         Assert.Contains(scorePush.Id, reading);
+        Assert.True((await reach.ToolsReading(player, CancellationToken.None)).SharesWithAllTools);
+        Assert.False((await reach.ToolsReading(Guid.NewGuid(), CancellationToken.None)).SharesWithAllTools);
         Assert.DoesNotContain(session.Id, reading);
         Assert.False(await reach.CanRead(session.Id, player, CancellationToken.None));
         Assert.DoesNotContain(player, await reach.ReadablePlayerIds(session.Id, CancellationToken.None));
@@ -126,7 +128,7 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
         var tracker = await SaveTool(repository, "Tracker");
         await SaveTool(repository, "Digger");
 
-        Assert.Equal(new[] { "Planner", "Tracker" }, (await repository.GetNames(new[] { tracker.Id, planner.Id })).Order());
+        Assert.Equal(new[] { "Planner", "Tracker" }, (await repository.GetNames(new[] { tracker.Id, planner.Id })).Values.Order());
         Assert.Empty(await repository.GetNames(Array.Empty<Guid>()));
     }
 

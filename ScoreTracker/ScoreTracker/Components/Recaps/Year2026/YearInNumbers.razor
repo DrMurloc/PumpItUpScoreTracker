@@ -1,0 +1,115 @@
+<RecapSlide Name="numbers">
+    <div class="frt">
+        <h2 id="t-numbers"><CountedInDigits Of="@Counted(_steps == 1 ? L["{0} step"] : L["{0} steps"], _steps)" Skin="@NumberArt.Gold" /></h2>
+        @if (Slide.PercentOfPlayersWithFewerSteps is { } percent)
+        {
+            <p><Say Text="@L["More than {0} of players."]" With="[SaidValue.Percent(percent / 100d)]" Plainly="true" /></p>
+        }
+    </div>
+    <div class="bod" aria-hidden="true"></div>
+    <div class="@(_hasTwoSides ? "scr" : "scr solo")">
+        <div class="win">
+            @if (Slide.Judged != null)
+            {
+                <JudgmentsOnTheScreen Slide="Slide" />
+            }
+            @if (_board != null)
+            {
+                <PassesOnTheScreen Slide="Slide" Board="_board" />
+            }
+            else if (Slide.Judged == null)
+            {
+                <div class="pn one"><ol class="jd"><li class="row" style="--k:var(--miss);--q:1"><b><Say Text="@L["Recap: Stage Break"]" /></b><MachineCounter Of="Slide.Fails()" Places="3" /></li></ol></div>
+            }
+            @if (_hasTwoSides)
+            {
+                <div class="wp" aria-hidden="true">
+                    @foreach (var color in OneJudgment.Colors)
+                    {
+                        <i style="--k:var(--@color)"></i>
+                    }
+                </div>
+            }
+        </div>
+        @if (_hasTwoSides)
+        {
+            <div class="lps" role="radiogroup" aria-label="@L["On the screen"]">
+                <label><input type="radio" name="numbers-side" autocomplete="off" aria-label="@L["Judgments"]" checked /><i></i></label>
+                <label><input type="radio" name="numbers-side" autocomplete="off" aria-label="@L["Grades and plates"]" /><i></i></label>
+            </div>
+        }
+    </div>
+    <p class="spk sa"><CountedInDigits Of="@Counted(Slide.Songs == 1 ? L["{0} song"] : L["{0} songs"], Slide.Songs)" /></p>
+    <p class="spk sb"><CountedInDigits Of="OfMusic(Slide.Minutes())" /></p>
+    <div class="sgn">
+        <p class="mn">
+            <b><Say Text="{0}" With="[Slide.Mixes[0].Mix]" /></b>
+            @if (_others.Count > 0)
+            {
+                <small><Say Text="@(Slide.Mixes[0].Plays == 1 ? L["Recap: {0} play"] : L["Recap: {0} plays"])" With="[Slide.Mixes[0].Plays]" Plainly="true" /></small>
+            }
+        </p>
+        @if (_others.Count > 0)
+        {
+            <ul class="ot" style="--n:@_others.Count">
+                @for (var i = 0; i < _others.Count; i++)
+                {
+                    <li style="--r:@i"><b><Say Text="@_others[i].Name.Text" With="_others[i].Name.With" Plainly="true" /></b><span>@Recap.Words.Count(_others[i].Plays)</span></li>
+                }
+            </ul>
+        }
+    </div>
+    <div class="flo" aria-hidden="true">
+        @if (Slide.IsOnKeyboard)
+        {
+            <RowsOfKeys Through="Lens.InFrontOfTheMachine" Class="pd kb" Raised="9" />
+        }
+        else
+        {
+            <Pad Through="Lens.InFrontOfTheMachine" Class="pd" />
+            <Pad Through="Lens.InFrontOfTheMachine" Class="pd two2" />
+        }
+    </div>
+    <Door To="@EveryNumberSheet.Sheet" Says="@L["Every number"]" />
+</RecapSlide>
+<EveryNumberSheet Slide="Slide" />
+
+@code {
+    private const int MixesBeside = 3;
+    private const int MinutesSaidInHours = 100;
+    private const int MinutesSaidInWholeHours = 6_000;
+    private const int MinutesOfAnHour = 60;
+
+    private BoardOfPasses? _board;
+    private bool _hasTwoSides;
+    private IReadOnlyList<(Sentence Name, int Plays)> _others = [];
+    private int _steps;
+
+    [Parameter] [EditorRequired] public NumbersSlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _steps = Slide.Steps();
+        _board = BoardOfPasses.Of(Slide);
+        _hasTwoSides = _board != null && Slide.Judged != null;
+        var beside = Slide.Mixes.Skip(1).ToArray();
+        var named = beside.Length > MixesBeside ? beside[..(MixesBeside - 1)] : beside;
+        _others = [.. named.Select(mix => (new Sentence("{0}", mix.Mix), mix.Plays)),
+            .. named.Length < beside.Length
+                ? new[] { (new Sentence(L["Recap: {0} more"], beside.Length - named.Length), beside.Skip(named.Length).Sum(mix => mix.Plays)) }
+                : []];
+    }
+
+    private Sentence OfMusic(int minutes)
+    {
+        if (minutes < MinutesSaidInHours) return Counted(minutes == 1 ? L["{0} minute of music"] : L["{0} minutes of music"], minutes);
+
+        var hours = Math.Round(minutes / (double)MinutesOfAnHour, minutes < MinutesSaidInWholeHours ? 1 : 0, MidpointRounding.AwayFromZero);
+        return hours % 1 == 0 ? Counted(L["{0} hours of music"], (int)hours) : new Sentence(L["{0} hours of music"], SaidValue.Drawn(hours));
+    }
+
+    private static Sentence Counted(string text, int count)
+    {
+        return new Sentence(text, SaidValue.Drawn(count));
+    }
+}

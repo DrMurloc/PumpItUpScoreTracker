@@ -13,6 +13,6 @@ public sealed partial record RecapPerson(Guid Id, string Name, Uri? Picture)
             { Country = user.Country?.ToString() };
     }
 
-    [GeneratedRegex(@"(?<=\S)\s*#\d{4}$", RegexOptions.None, 1_000)]
+    [GeneratedRegex(@"(?<=\S)\s*#\d{4}$", RegexOptions.None, 10_000)]
     private static partial Regex Tag();
 }

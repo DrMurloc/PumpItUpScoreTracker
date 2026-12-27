@@ -28,10 +28,10 @@ internal static class OlderPumps
 
     private static TwoSongsOfADay? TwoSongsYearsApart(TheirYear year)
     {
-        return year.Phoenix2.DatedPlays.GroupBy(play => TheirYear.DayOf(play.At))
+        return year.Phoenix2.DatedPlays.GroupBy(play => year.Clock.DayOf(play.At))
             .Select(day => TheOldestAndTheNewestOf(day, year.Year.Crowd.Charts.Mixes)).OfType<(RecapPlay, MixEnum, RecapPlay, MixEnum)>()
             .Select(pair => (Pair: pair, Apart: (pair.Item3.At - pair.Item1.At).Duration()))
-            .Select(pair => (Pair: new TwoSongsOfADay(TheirYear.DayOf(pair.Pair.Item1.At),
+            .Select(pair => (Pair: new TwoSongsOfADay(year.Clock.DayOf(pair.Pair.Item1.At),
                 new SongOfAMix(pair.Pair.Item1.Chart.Id, pair.Pair.Item2), new SongOfAMix(pair.Pair.Item3.Chart.Id, pair.Pair.Item4),
                 Math.Max(1, (int)Math.Round(pair.Apart.TotalMinutes))), pair.Apart))
             .Where(pair => pair.Pair.YearsApart() >= YearsApartToTell)

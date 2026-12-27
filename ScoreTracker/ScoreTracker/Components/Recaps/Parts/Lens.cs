@@ -8,6 +8,8 @@ public sealed class Lens(double far = 1.62, double near = 2.52, double back = 39
 
     public static readonly Lens OnAStep = new(.86, 1.02, 8, 92) { Width = 330, Height = 96 };
 
+    public static readonly Lens InFrontOfTheMachine = new(1.07, 1.27, 6, 80) { Width = 400, Height = 84 };
+
     public static Lens OnTheFloor(int width, double far, double near)
     {
         return new Lens(far, near, 20, 438) { Width = width, Height = 372 };
