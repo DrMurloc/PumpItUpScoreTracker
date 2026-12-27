@@ -1,0 +1,44 @@
+<style>
+.pg-bar{width:100%}
+</style>
+
+<Play />
+
+<Section Title="From the press to the end">
+    <p>The words say the step it’s at. The thin bar only moves while nobody knows how much there is, and fills up once there’s something to count.</p>
+    <Example Of="typeof(Examples.ImportBar.FromPressToEnd)" Title="Press Import. The button says it’s busy, takes no second press, and keeps the keyboard." Live="true" />
+</Section>
+
+<Section Title="Four tones">
+    <p>For an end that needs saying. The words tell what happened and what to do, and the color only helps.</p>
+    <Example Of="typeof(Examples.ImportBar.FourTones)" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="300">
+        <State Label="At rest"><div class="pg-bar"><ImportBar Title="Last import Wed 25 Nov, 11:55 pm" Note="17 scores from the card NIGHTJAR." Button="Import"><TextLink Href="#">Import options</TextLink></ImportBar></div></State>
+        <State Label="Nothing imported yet"><div class="pg-bar"><ImportBar Title="Import your scores" Button="Import"><TextLink Href="#">Import options</TextLink></ImportBar></div></State>
+        <State Label="Nobody knows how much"><div class="pg-bar"><ImportBar Title="Reading page 3" Note="You can leave this page, it runs on by itself." Busy="true" Button="Importing"><TextLink Href="#">Import options</TextLink></ImportBar></div></State>
+        <State Label="Saving"><div class="pg-bar"><ImportBar Title="20 of 41 saved" Note="You can leave this page, it runs on by itself." Busy="true" Part=".49" Button="Importing"><TextLink Href="#">Import options</TextLink></ImportBar></div></State>
+        <State Label="No connection"><div class="pg-bar" data-offline><ImportBar Title="Last import Wed 25 Nov, 11:55 pm" Note="17 scores from the card NIGHTJAR." Button="Import"><TextLink Href="#">Import options</TextLink></ImportBar></div></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Say what happened, and what to do" Note="Nobody has to wonder whether anything was lost."><div class="pg-bar"><ImportBar Tone="Tone.Caution" Title="The last import was cut short" Note="Everything it saved is already in. Importing again picks up the rest." Button="Import again" /></div></Do>
+        <Dont Title="Not that it failed" Note="Failed at what, and what now?"><div class="pg-bar"><ImportBar Tone="Tone.Danger" Title="Import failed" Button="Import" /></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly Playground Playground = new(typeof(ImportBar),
+        new("Title") { Start = "Last import Wed 25 Nov, 11:55 pm" }, new("Note") { Start = "17 scores from the card NIGHTJAR." }, new("Button") { Start = "Import" },
+        new("Tone", "plain", "info", "good", "caution", "danger"), new("Busy"), new("Saved", "nobody knows", "a quarter", "half", "all"))
+    {
+        Wide = true,
+        Sets = turned => [("Part", turned["Saved"] switch { "a quarter" => .25, "half" => .5, "all" => 1.0, _ => null }), ("ChildContent", typeof(Examples.ImportBar.TheWayToTheOptions)), ("OnImport", new Named("Import"))]
+    };
+
+    internal static readonly RenderFragment Picture = @<ImportBar Title="Last import Wed 25 Nov, 11:55 pm" Note="17 scores from the card NIGHTJAR." Button="Import"><TextLink Href="#">Import options</TextLink></ImportBar>;
+}

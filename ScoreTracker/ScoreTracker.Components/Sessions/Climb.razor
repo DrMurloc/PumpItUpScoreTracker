@@ -1,0 +1,96 @@
+@namespace ScoreTracker.Components
+@attribute [Says("One picture for a screen reader, with its `Label`. A mark whose words have no room keeps its line. With seven marks or more, only those with words are there.")]
+
+@if (Steps.Count == 1)
+{
+    <span @attributes="More" class="piu-climb" role="img" aria-label="@Label" data-one data-size="@Size.Word()" style="@OnItsWay"><i data-now="@((!Unlit).When())"></i>@if (Next is { } next) {<b><span>@next.Words</span></b>}</span>
+}
+else if (Steps.Count > 1)
+{
+    <span @attributes="More" class="piu-climb" role="img" aria-label="@Label" data-size="@Size.Word()" data-few="@IsShort.When()" style="@($"--of:{Steps.Count};{Color}")">
+        <span class="cols">@foreach (var (step, at) in Steps.Select((step, at) => (step, at))) {<i data-now="@((at == Steps.Count - 1 && !Unlit).When())" style="@FormattableString.Invariant($"--a:{ShareOf(step.Before):0.####};--b:{ShareOf(step.After):0.####}")"></i>}</span>
+        @foreach (var mark in Lines) {<b data-now="@IsNew(mark).When()" style="@FormattableString.Invariant($"--at:{ShareOf(mark.At):0.####}")">@if (Named.Contains(mark)) {<span>@mark.Words</span>}</b>}
+    </span>
+}
+
+@code {
+    private const int AWayUp = 5;
+    private const int MostLines = 6;
+    private const double AHair = 1e-6;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("One for each session since it began, the oldest first. Up to four stay narrow and leave the room to what’s ahead. One alone is a bar on its way to the next mark.")]
+    public IReadOnlyList<ClimbStep> Steps { get; set; } = [];
+
+    [Parameter]
+    [Says("Where the picture begins. The last mark it passed, so a late, small step can still be seen.")]
+    public double Low { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Where the picture ends.")]
+    public double High { get; set; } = 1;
+
+    [Parameter]
+    [Says("Lines on the way, the lowest first: 20%, LV.5, every level a session took at once. The nearest ones have their words, as many as there’s room for.")]
+    public IReadOnlyList<BarMark> Marks { get; set; } = [];
+
+    [Parameter]
+    [Says("A color’s key: `type-singles`, `type-doubles`, or `rarity-gold` for PUMBILITY. Without it, `mix-primary`.")]
+    public string? Ink { get; set; }
+
+    [Parameter]
+    [Says("`Small` is a strip under a number, without the marks. `Medium` is for a card, `Large` for a sheet.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("The newest session isn’t counted yet, so no column is lit.")]
+    public bool Unlit { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Read aloud: what grew, and since when.")]
+    public string Label { get; set; } = "";
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private ClimbStep Last => Steps[^1];
+
+    private bool IsShort => Size != Size.Small && Steps.Count < AWayUp;
+
+    private string Color => $"--c:{InCss.Color(Ink ?? "mix-primary")}";
+
+    private BarMark? Ahead => Marks.FirstOrDefault(mark => !IsPassed(mark));
+
+    private BarMark? Next => Ahead ?? Marks.LastOrDefault();
+
+    private string OnItsWay => FormattableString.Invariant($"--b:{ShareOf(Last.After, Next?.At ?? High):0.####};{Color}");
+
+    private IReadOnlyList<BarMark> Lines => Size == Size.Small ? [] : Marks.Count > MostLines && Size != Size.Large ? Named : Marks;
+
+    private IReadOnlyList<BarMark> Named
+    {
+        get
+        {
+            var behind = Marks.Where(IsPassed).Reverse();
+            var nearestFirst = Size == Size.Large || IsShort ? [.. OrNone(Ahead), .. behind, .. Marks] : Ahead == null ? behind.Take(2) : [Ahead, .. behind.Take(1)];
+            var apart = Size == Size.Large ? .1 : IsShort ? .26 : .3;
+            var named = new List<BarMark>();
+            foreach (var mark in nearestFirst)
+                if (named.All(other => Math.Abs(ShareOf(other.At) - ShareOf(mark.At)) >= apart)) named.Add(mark);
+            return named;
+        }
+    }
+
+    private static IEnumerable<BarMark> OrNone(BarMark? mark) => mark == null ? [] : [mark];
+
+    private bool IsPassed(BarMark mark) => Last.After >= mark.At - AHair;
+
+    private bool IsNew(BarMark mark) => IsPassed(mark) && Last.Before < mark.At - AHair;
+
+    private double ShareOf(double value) => ShareOf(value, High);
+
+    private double ShareOf(double value, double high) => high > Low ? Math.Clamp((value - Low) / (high - Low), 0, 1) : 1;
+}

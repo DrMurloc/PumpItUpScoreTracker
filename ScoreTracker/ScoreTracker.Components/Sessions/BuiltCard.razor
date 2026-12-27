@@ -1,0 +1,86 @@
+@namespace ScoreTracker.Components
+@attribute [Says("One button. A screen reader hears its words, then those of the picture. At a desk’s width a large one that has at most one card beside it lies down, with its words beside its picture.")]
+@attribute [AnswersKey("Enter, Space", "Opens the story behind it.")]
+
+<button type="button" @attributes="More" class="piu-built" data-size="@Size.Word()" data-beside="@Beside.When()" aria-haspopup="dialog" style="@($"--c:{InCss.Color(Ink ?? "mix-primary")}")" @onclick="OnOpen">
+    <span class="top">
+        @if (Art != null)
+        {
+            <span class="art" aria-hidden="true">@Art</span>
+        }
+        <span class="name">@Title@if (Tag != null) {@(" ")<Tag Words="@Tag" />}</span>
+        <span class="line">@Line</span>
+        @if (Value != null)
+        {
+            <span class="value"><b>@Value</b>@if (Unit != null) {@(" ")<small>@Unit</small>}</span>
+        }
+        @IconArt.Draw(IconName.Next, mark: "data-go")
+    </span>
+    @if (Picture != null)
+    {
+        <span class="pic">@Picture</span>
+    }
+    @if (From != null || To != null)
+    {
+        <span class="ends" aria-hidden="true"><span>@From</span><span>@To</span></span>
+    }
+</button>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("What it added to: a title, a folder, a song. “[D] ADVANCED LV.10”, “D23 is 20% passed”.")]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    [Says("One to three words behind the title: “Completed”, “Level up”, “New hardest”.")]
+    public string? Tag { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What built it, and how far the next one is.")]
+    public string Line { get; set; } = "";
+
+    [Parameter]
+    [Says("The one number, large: “54 days”.")]
+    public string? Value { get; set; }
+
+    [Parameter]
+    [Says("What it counts: “after LV.9”.")]
+    public string? Unit { get; set; }
+
+    [Parameter]
+    [Says("The first day in the picture, under its left end. The picture’s own words say it to a screen reader.")]
+    public string? From { get; set; }
+
+    [Parameter]
+    [Says("The last day, under its right end. Without it `From` can say both: “30 Oct to 28 Nov”.")]
+    public string? To { get; set; }
+
+    [Parameter]
+    [Says("`Large` for the first and biggest one. The others are `Medium`.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("On a page under 992 the picture stands beside the words, under the number: for a `Climb` or `Tries`, which can be small.")]
+    public bool Beside { get; set; }
+
+    [Parameter]
+    [Says("A color’s key, for its type: `type-singles`, `type-doubles`, or `rarity-gold`. Without it, `mix-primary`.")]
+    public string? Ink { get; set; }
+
+    [Parameter]
+    [Says("A picture of the thing: a bubble, a square jacket, a title’s badge or an icon. The title says it in words, so a screen reader doesn’t hear it.")]
+    public RenderFragment? Art { get; set; }
+
+    [Parameter]
+    [Says("Its history as a picture: a `Climb`, `Tries`, jackets or grades. Its words are read after the card’s own, so they don’t say the title again.")]
+    public RenderFragment? Picture { get; set; }
+
+    [Parameter]
+    [Says("It was pressed.")]
+    public EventCallback OnOpen { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

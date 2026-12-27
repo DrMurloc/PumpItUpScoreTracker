@@ -1,0 +1,54 @@
+<style>
+.pg-tile{display:grid;grid-template-columns:minmax(0,1fr);gap:.375rem;width:12rem;max-width:100%;padding:.75rem;border:1px solid var(--line);border-radius:var(--round-3);background:var(--fill-1)}
+.pg-climb{width:100%;text-align:start}
+</style>
+
+<Play />
+
+<Section Title="Three sizes">
+    <Example Of="typeof(Examples.Climb.InATile)" Title="Small is a strip under a number. It has no room for marks." Center="true" />
+    <Example Of="typeof(Examples.Climb.OnACard)" Title="Medium is for a card. The top of a column is what that session added, and the last one is lit." />
+    <Example Of="typeof(Examples.Climb.OnASheet)" Title="Large is for a sheet, and has the words for every mark." />
+</Section>
+
+<Section Title="The first sessions">
+    <p>One session is no way up yet: it’s a bar on its way to the next mark. Up to four stay narrow, and what’s ahead gets the room.</p>
+    <Example Of="typeof(Examples.Climb.TheFirstSessions)" Narrow="true" />
+</Section>
+
+<Section Title="Many marks">
+    <p>The next one always has its words, and so does the nearest behind it that has room. A mark this session passed is lit.</p>
+    <Example Of="typeof(Examples.Climb.SevenAtOnce)" Title="Five sessions, and the last one went through six levels at once." />
+</Section>
+
+<Section Title="Every state">
+    <States Min="250">
+        <State Label="It passed the mark"><div class="pg-climb"><Climb Steps="SampleSessions.ToATitle" Low="SampleSessions.LevelNine" High="17_725" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 2 October" /></div></State>
+        <State Label="On its way"><div class="pg-climb"><Climb Steps="SampleSessions.ToATitle.Take(14).ToArray()" Low="SampleSessions.LevelNine" High="SampleSessions.LevelTen" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 2 October" /></div></State>
+        <State Label="The first session"><div class="pg-climb"><Climb Steps="SampleSessions.TheFirst" High="10" Marks="@([new("20%", 10)])" Ink="type-doubles" Label="Double 21, begun on 22 November" /></div></State>
+        <State Label="Not counted yet" Note="No column is lit."><div class="pg-climb"><Climb Steps="SampleSessions.ToATitle.Take(14).ToArray()" Low="SampleSessions.LevelNine" High="SampleSessions.LevelTen" Marks="SampleSessions.TheTitle" Ink="type-doubles" Unlit="true" Label="[D] ADVANCED LV.10, session by session since 2 October" /></div></State>
+        <State Label="Without marks"><div class="pg-climb"><Climb Steps="SampleSessions.InAFolder" High="56" Label="Every Single 19, session by session since 23 August" /></div></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Begin at the last thing reached" Note="A small step late on the way can still be seen."><div class="pg-climb"><Climb Steps="SampleSessions.ToATitle" Low="SampleSessions.LevelNine" High="17_725" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 2 October" /></div></Do>
+        <Dont Title="Not at zero" Note="Twenty sessions look like none."><div class="pg-climb"><Climb Steps="SampleSessions.ToATitle" High="17_725" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 2 October" /></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly Playground Playground = new(typeof(Climb),
+        new("Sessions") { From = 1, To = 20, Start = "20" }, new("Size", "small", "medium", "large") { Start = "medium" }, new("Ink", "type-singles", "type-doubles", "rarity-gold") { Start = "type-doubles" }, new("WithMarks") { Label = "Marks", Start = "true" }, new("Unlit"))
+    {
+        Wide = true,
+        Sets = turned =>
+        [
+            ("Steps", new Named("_steps", SampleSessions.ToATitle.Take(int.Parse(turned["Sessions"])).ToArray())), ("Low", SampleSessions.LevelNine), ("High", 17_725.0),
+            ("Marks", turned.Is("WithMarks") ? new Named("_levels", SampleSessions.TheTitle) : Array.Empty<BarMark>()), ("Label", "[D] ADVANCED LV.10, session by session since 2 October")
+        ]
+    };
+
+    internal static readonly RenderFragment Picture = @<Climb Steps="SampleSessions.ToATitle" Low="SampleSessions.LevelNine" High="17_725" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 2 October" />;
+}

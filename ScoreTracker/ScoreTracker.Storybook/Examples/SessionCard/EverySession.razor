@@ -1,0 +1,22 @@
+<div class="piu-page"><div class="pg-sessions">
+    <SessionCard Title="Session 40" When="Wed 25 Nov, 3:44 pm" New="16 new" Better="1 better" Plays="31 plays" News="[D] ADVANCED LV.10, PUMBILITY +22" Meta="Phoenix 2 import. S16–21, D13–24" Current="true">
+        <Picture>@SampleSessions.Night("0010220030", "0102123400")</Picture>
+        <Shots>@Jackets(SampleCharts.Altale, SampleCharts.Odin, SampleCharts.Dancing)</Shots>
+    </SessionCard>
+    <SessionCard Title="Session 39" When="Sun 22 Nov, 4:51 pm" New="9 new" Better="7 better" Plays="41 plays" News="Altale D23, try 5, PUMBILITY +4.8" Meta="Phoenix 2 import. S17–18, D16–23">
+        <Picture>@SampleSessions.Night("0000120000", "0000310200")</Picture>
+        <Shots>@Jackets(SampleCharts.StarCommand, SampleCharts.IoliteSky, SampleCharts.Stager)</Shots>
+    </SessionCard>
+    <SessionCard Title="Session 38" When="17 to 22 Nov" New="12 new" Better="0 better" Plays="1,120 plays" News="S18 is 20% passed" Meta="Phoenix 2, CSV upload. S16–21, D13–24">
+        <Picture>@SampleSessions.Night("0012300000", "0000042000")</Picture>
+        <Shots>@Jackets(SampleCharts.PrimaMateria, SampleCharts.Infinity, SampleCharts.EightSix)</Shots>
+    </SessionCard>
+    <SessionCard Title="Before sessions" When="2 Mar to 8 Jun" New="14 new" Better="3 better" Plays="66 plays" Meta="Phoenix 2. Recorded before session capture. S12–18" Off="true">
+        <Picture>@SampleSessions.Night("4522100000", "0000000000")</Picture>
+        <Shots>@Jackets(SampleCharts.See, SampleCharts.FourNt, SampleCharts.Cleaner)</Shots>
+    </SessionCard>
+</div></div>
+
+@code {
+    private static RenderFragment Jackets(params Chart[] charts) => @<text>@foreach (var chart in charts) {<Jacket Song="chart.Song" Size="ArtSize.Row" />}</text>;
+}

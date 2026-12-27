@@ -1,0 +1,51 @@
+<style>
+.pg-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-2)}
+@@container page (min-width:43.75rem){.pg-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-cards>[data-size=large]{grid-column:1/-1}}
+@@container page (min-width:62rem){.pg-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}.pg-cards>[data-size=large]{grid-column:span 2}.pg-cards:not([data-few])>[data-size=large]{grid-row:span 2}}
+.pg-shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.pg-shots>.piu-jacket{position:static;height:auto;aspect-ratio:16/9;border-radius:var(--round-1)}
+.pg-width{margin-inline:auto;max-width:100%}
+</style>
+
+<Play />
+
+<Section Title="One large, the others around it">
+    <p>The biggest thing with a past comes first and is large. A card with a way up or with tries keeps them small where the page is narrow: under its number, beside its words.</p>
+    <Example Of="typeof(Examples.BuiltCard.OneLargeTheOthersAroundIt)" Title="What one session built on." />
+    <Example Of="typeof(Examples.BuiltCard.OneLargeTheOthersAroundIt)" Title="The same on a phone." Phone="true" NoCode="true" />
+    <Example Of="typeof(Examples.BuiltCard.AtADesksWidth)" Title="And at a desk’s width, drawn smaller." NoCode="true" />
+</Section>
+
+<Section Title="One card or two">
+    <p>With at most one card beside it, a large one lies down at a desk’s width: its words beside its picture.</p>
+    <Example Of="typeof(Examples.BuiltCard.OneOrTwo)" Title="A quiet night, drawn smaller." />
+</Section>
+
+<Section Title="Every state">
+    <States Min="300">
+        <State Label="At rest"><BuiltCard Title="The first Single 17" Line="Spooky Macaron" Value="1 of 92" Unit="passed" Ink="type-singles"><Art><DifficultyBubble Type="ChartType.Single" Level="17" Mix="MixEnum.Phoenix2" /></Art><Picture><Climb Steps="SampleSessions.TheFirst" High="10" Marks="@([new("20%", 10)])" Ink="type-singles" Label="Begun in this session" /></Picture></BuiltCard></State>
+        <State Label="Under a mouse"><BuiltCard Title="The first Single 17" Line="Spooky Macaron" Value="1 of 92" Unit="passed" Ink="type-singles" data-force="hover"><Art><DifficultyBubble Type="ChartType.Single" Level="17" Mix="MixEnum.Phoenix2" /></Art><Picture><Climb Steps="SampleSessions.TheFirst" High="10" Marks="@([new("20%", 10)])" Ink="type-singles" Label="Begun in this session" /></Picture></BuiltCard></State>
+        <State Label="Reached by keyboard"><BuiltCard Title="The first Single 17" Line="Spooky Macaron" Value="1 of 92" Unit="passed" Ink="type-singles" data-force="focus"><Art><DifficultyBubble Type="ChartType.Single" Level="17" Mix="MixEnum.Phoenix2" /></Art><Picture><Climb Steps="SampleSessions.TheFirst" High="10" Marks="@([new("20%", 10)])" Ink="type-singles" Label="Begun in this session" /></Picture></BuiltCard></State>
+        <State Label="Without a number"><BuiltCard Title="3 better scores" Line="On charts passed as long ago as 6 Sep"><Art><Icon Name="IconName.Popularity" /></Art></BuiltCard></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="One number, and what it counts" Note="54 days is what makes the title feel like something."><BuiltCard Title="[D] ADVANCED LV.10" Tag="Completed" Line="20 sessions added to it since 2 Oct" Value="54 days" Unit="after LV.9" Ink="type-doubles"><Art><Icon Name="IconName.Top50" /></Art></BuiltCard></Do>
+        <Dont Title="Not a number without its past" Note="17,725 of what, and since when?"><BuiltCard Title="[D] ADVANCED LV.10" Line="Completed" Value="17,725" Ink="type-doubles"><Art><Icon Name="IconName.Top50" /></Art></BuiltCard></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly Playground Playground = new(typeof(BuiltCard),
+        new("Title") { Start = "[D] ADVANCED LV.10" }, new("Tag") { Start = "Completed" }, new("Line") { Start = "20 sessions added to it since 2 Oct" }, new("Value") { Start = "54 days" }, new("Unit") { Start = "after LV.9" },
+        new("Size", "medium", "large"), new("Beside") { Start = "true" }, new("Page") { From = 320, To = 991, Start = "700", Label = "Page width" })
+    {
+        Wide = true,
+        Sets = _ => [("From", "2 Oct"), ("To", "Wed 25 Nov"), ("Ink", "type-doubles"), ("Art", typeof(Examples.BuiltCard.AnIcon)), ("Picture", typeof(Examples.BuiltCard.AWayUp)), ("OnOpen", new Named("Open"))],
+        Around = (card, turned) => @<div class="piu-page pg-width" style="width:@(turned["Page"])px">@card</div>
+    };
+
+    internal static readonly RenderFragment Picture = @<BuiltCard Size="Size.Large" Title="[D] ADVANCED LV.10" Tag="Completed" Line="20 sessions added to it since 2 Oct" Value="54 days" Unit="after LV.9" From="2 Oct" To="Wed 25 Nov" Ink="type-doubles"><Art><Icon Name="IconName.Top50" /></Art><Picture><Climb Steps="SampleSessions.ToATitle" Low="SampleSessions.LevelNine" High="17_725" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="Session by session since 2 October" /></Picture></BuiltCard>;
+}
