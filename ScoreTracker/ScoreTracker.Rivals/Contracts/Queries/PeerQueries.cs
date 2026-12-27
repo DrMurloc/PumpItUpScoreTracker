@@ -17,3 +17,7 @@ public sealed record GetMyPeerRosterQuery(MixEnum Mix, ChartType? Dimension, int
 
 [ExcludeFromCodeCoverage]
 public sealed record GetPeerSourceCatalogQuery(MixEnum Mix) : IQuery<PeerSourceCatalog>;
+
+[ExcludeFromCodeCoverage]
+public sealed record GetMyPeersInCountsQuery(MixEnum Mix, IReadOnlyList<ScoreOnChart> Scores,
+    PeerSourceSelection Ticked) : IQuery<PeersInCounts>;

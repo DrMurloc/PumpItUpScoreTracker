@@ -51,6 +51,9 @@ public sealed record Column<T>
     [Says("It has a badge or a name in it and needs more room, so 1 goes at 928 px.")]
     public bool Wide { get; init; }
 
+    [Says("Only while a group is picked, such as the place among everybody: “#12 overall”. See `Groups` on OpenBoard.")]
+    public bool InAGroup { get; init; }
+
     [Says("A “?” beside the head. Playstyle has its own.")]
     public HelpText? Help { get; init; }
 

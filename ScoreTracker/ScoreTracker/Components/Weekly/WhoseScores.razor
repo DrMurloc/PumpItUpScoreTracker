@@ -1,0 +1,16 @@
+<div class="wk-who" role="group" aria-label="@L["Whose scores"]" data-groups="@Whose.ForTheScript(L)">
+    <ChoiceChips T="string" Items="_groups" Values="_picked" ItemHref="Whose.AddressOf" Rail="true" />
+</div>
+
+@code {
+    private Choice<string>[] _groups = [];
+    private HashSet<string> _picked = [];
+
+    [Parameter] [EditorRequired] public WeekInGroups Whose { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _groups = Whose.All.All.Select(group => new Choice<string>(group.Id, group.Name)).ToArray();
+        _picked = [Whose.All.Picked];
+    }
+}

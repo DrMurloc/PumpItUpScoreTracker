@@ -223,6 +223,33 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
     }
 
     [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ARowThatWasPulledToItsEndAndThenFitsIsNotLeftFaded(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/Tabs", engine: engine);
+
+        var seen = await page.EvaluateAsync<string[]>("""
+            async () => {
+              const rows = [['piu-tabs', 'a'], ['piu-rail', 'span'], ['piu-chips', 'span'], ['piu-formula', 'span']].map(([name, part]) => {
+                const box = document.createElement('div'); box.style.cssText = 'container-type:inline-size;width:12rem';
+                box.innerHTML = `<div class="${name}" ${name === 'piu-chips' ? 'data-rail' : ''} style="--item:5rem">${`<${part} class="${name === 'piu-chips' ? 'piu-chip' : ''}" style="display:inline-block;width:5rem">1</${part}>`.repeat(4)}</div>`;
+                document.querySelector('main').append(box); return box.firstElementChild;
+              });
+              const look = () => rows.some(row => row.scrollWidth > row.clientWidth) + ' ' + rows.map(row => ['--fade-l', '--fade-r'].map(side => Math.round(Number.parseFloat(getComputedStyle(row).getPropertyValue(side)) || 0)).join(' ')).join(', ');
+              const comesTo = async what => { for (const until = performance.now() + 30_000; look() !== what && performance.now() < until;) await new Promise(done => setTimeout(done, 50)); return look(); }, start = 'true 0 28, 0 28, 0 28, 0 28', seen = [await comesTo(start)];
+              for (const row of rows) row.scrollLeft = 999; seen.push(await comesTo('true 28 0, 28 0, 28 0, 28 0'));
+              for (const row of rows) row.parentElement.style.width = '29rem'; seen.push(await comesTo('false 0 0, 0 0, 0 0, 0 0'));
+              for (const row of rows) { row.parentElement.style.width = '12rem'; row.scrollLeft = 0; } seen.push(await comesTo(start)); return seen;
+            }
+            """);
+
+        const string atTheStart = "true 0 28, 0 28, 0 28, 0 28";
+        Assert.Equal([atTheStart, "true 28 0, 28 0, 28 0, 28 0", "false 0 0, 0 0, 0 0, 0 0", atTheStart], seen);
+        await page.CloseAsync();
+    }
+
+    [Theory]
     [InlineData(1280, Engine.Chrome)]
     [InlineData(390, Engine.Chrome)]
     [InlineData(390, Engine.Safari)]
@@ -323,13 +350,17 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
         var tip = page.Locator(".piu-tip:popover-open");
 
         await name.HoverAsync();
-        await page.EvaluateAsync(grows);
+        await GrowAsync();
         await Expect(tip).ToBeVisibleAsync();
-        await page.EvaluateAsync(grows);
-        Assert.Equal(1, await tip.CountAsync());
+        await GrowAsync();
+        await GrowAsync();
+        await Expect(tip).ToBeVisibleAsync();
 
         await page.Mouse.WheelAsync(0, 400);
         await Expect(tip).ToHaveCountAsync(0);
+        return;
+
+        Task GrowAsync() => page.EvaluateAsync(grows).WaitAsync(StorybookFixture.LongerThanItEverTakes);
     }
 
     [Theory]

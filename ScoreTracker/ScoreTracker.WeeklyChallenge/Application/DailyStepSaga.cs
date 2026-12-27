@@ -240,7 +240,7 @@ internal sealed class DailyStepSaga(
         return await dailySteps.GetUserHistory(request.Mix, request.UserId, request.Take, cancellationToken);
     }
 
-    private static WeeklyTournamentEntry ToRanked(DailyStepEntry e) =>
+    internal static WeeklyTournamentEntry ToRanked(DailyStepEntry e) =>
         new(e.UserId, e.ChartId, e.Score, e.Plate, e.IsBroken, null, e.CompetitiveLevel);
 
     private static DateTimeOffset NextResetAfter(DateTimeOffset now)

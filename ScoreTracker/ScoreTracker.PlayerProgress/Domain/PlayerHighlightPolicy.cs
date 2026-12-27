@@ -43,7 +43,7 @@ internal static class PlayerHighlightPolicy
     private static readonly IReadOnlyDictionary<string, PhoenixTitle> SkillRungs = RiseTitleList.TrackTitles
         .ToDictionary(t => t.Name.ToString(), t => t, StringComparer.OrdinalIgnoreCase);
 
-    private static readonly IReadOnlySet<string> DefaultTitleNames = PhoenixTitleList.BuildList()
+    public static readonly IReadOnlySet<string> DefaultTitleNames = PhoenixTitleList.BuildList()
         .Concat(Phoenix2TitleList.BuildList())
         .Where(t => string.Equals(t.Description, DefaultTitleDescription, StringComparison.OrdinalIgnoreCase))
         .Select(t => t.Name.ToString())

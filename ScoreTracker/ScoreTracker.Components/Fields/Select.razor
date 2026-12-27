@@ -84,7 +84,7 @@
             }
             <InputSelect TValue="string" id="@_id" class="piu-select" name="@(null)" Value="@Picked" ValueChanged="PickAsync" ValueExpression="() => Label" disabled="@IsOff" data-rich="@IsRich.When()"
                          aria-labelledby="@NamedBy" aria-invalid="@(Error == null ? null : "true")" aria-describedby="@Described" aria-busy="@(Waits ? "true" : null)">
-                <button type="button"><selectedcontent></selectedcontent></button>
+                <button type="button" inert><selectedcontent></selectedcontent></button>
                 <div class="head" aria-hidden="true">@Label</div>
                 @if (Waits)
                 {

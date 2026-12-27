@@ -19,6 +19,8 @@ using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web;
 using ScoreTracker.Web.Services;
+using ScoreTracker.WeeklyChallenge.Contracts;
+using ScoreTracker.WeeklyChallenge.Contracts.Queries;
 using Xunit;
 using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
@@ -143,6 +145,45 @@ public sealed class StaticHeadResolverTests
         var head = await Resolve(MixEnum.Phoenix2, path);
 
         Assert.Equal(new StaticHeadModel(title, description, null, $"https://piuscores.arroweclip.se{canonical}"), head);
+    }
+
+    [Theory]
+    [Trait("Verifies", "DAILY-015")]
+    [Trait("Verifies", "WEEKPAGE-003")]
+    [InlineData(MixEnum.Phoenix2, MixEnum.Phoenix2, true, "Daily")]
+    [InlineData(MixEnum.Rise, MixEnum.Rise, false, "Hardest single")]
+    [InlineData(MixEnum.XX, MixEnum.Phoenix, false, "Hardest single")]
+    public async Task WeeklyChartsHeadHasTheNumberOfChartsAndTodaysJacketOrElseTheFirstOfTheWeeksOrder(MixEnum viewed, MixEnum board, bool hasDaily, string pictured)
+    {
+        Chart On(string song, ChartType type, int level) => new(Guid.NewGuid(), board, new Song(song, SongType.Arcade, new Uri($"https://example.invalid/{song}.png"), TimeSpan.FromMinutes(2), "Artist", null),
+            type, level, board, null, null);
+        var (coOp, easy, hardDouble, hardSingle, daily) = (On("Co-op", ChartType.CoOp, 3), On("Easy", ChartType.Single, 12), On("Hardest double", ChartType.Double, 25), On("Hardest single", ChartType.Single, 25), On("Daily", ChartType.Single, 9));
+        var gone = Guid.NewGuid();
+        EmptyCatalogs();
+        Catalog(board, coOp, easy, hardDouble, hardSingle, daily);
+        _mediator.Setup(m => m.Send(new GetWeeklyChartsQuery(board), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { gone, coOp.Id, easy.Id, hardDouble.Id, hardSingle.Id }.Select(id => new WeeklyTournamentChart(id, DateTimeOffset.MaxValue)).ToArray());
+        _mediator.Setup(m => m.Send(new GetDailyStepQuery(board), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(hasDaily ? new DailyStepBoard(daily.Id, DateTimeOffset.MinValue, false, DateTimeOffset.MaxValue) : null);
+
+        var head = await Resolve(viewed, "/WeeklyCharts");
+
+        Assert.Equal(new StaticHeadModel("Weekly Charts",
+            "5 Pump It Up challenge charts this week, a daily chart with live standings, and the monthly PUMBILITY board.",
+            $"https://example.invalid/{pictured}.png", "https://piuscores.arroweclip.se/WeeklyCharts"), head);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DAILY-015")]
+    public async Task BeforeTheFirstDrawWeeklyChartsHeadHasNoPicture()
+    {
+        EmptyCatalogs();
+        _mediator.Setup(m => m.Send(It.IsAny<GetWeeklyChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<WeeklyTournamentChart>());
+
+        var head = await Resolve(MixEnum.RiseArcade, "/WeeklyCharts");
+
+        Assert.Null(head!.OgImage);
+        Assert.StartsWith("0 Pump It Up challenge charts this week", head.Description);
     }
 
     [Theory]

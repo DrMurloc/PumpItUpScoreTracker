@@ -14,16 +14,18 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class GetCountryImagesHandlerTests
 {
     [Fact]
-    public async Task EachCountryIsAskedForOnceAndOneWithoutAPictureIsLeftOut()
+    public async Task AllPicturesComeWithOneQuestionAndACountryWithoutOneIsLeftOut()
     {
         var flag = new Uri("https://piu.test/brazil.png");
         var users = new Mock<IUserRepository>();
-        users.Setup(u => u.GetCountryImage(Name.From("Brazil"), It.IsAny<CancellationToken>())).ReturnsAsync(flag);
+        users.Setup(u => u.GetCountryImages(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Name, Uri> { ["Brazil"] = flag, ["Peru"] = new("https://piu.test/peru.png") });
 
         var images = await new GetCountryImagesHandler(users.Object)
             .Handle(new GetCountryImagesQuery(new Name[] { "Brazil", "Atlantis", "Brazil" }), CancellationToken.None);
 
         Assert.Equal(new Dictionary<Name, Uri> { ["Brazil"] = flag }, images);
-        users.Verify(u => u.GetCountryImage(Name.From("Brazil"), It.IsAny<CancellationToken>()), Times.Once);
+        users.Verify(u => u.GetCountryImages(It.IsAny<CancellationToken>()), Times.Once);
+        users.VerifyNoOtherCalls();
     }
 }

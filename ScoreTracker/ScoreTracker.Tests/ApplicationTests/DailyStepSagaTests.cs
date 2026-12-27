@@ -627,7 +627,7 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "DAILY-012")]
+    [Trait("Verifies", "WEEKPAGE-008")]
     public async Task DailyHistoryReadsThePlacingsSnapshot()
     {
         var me = Guid.NewGuid();

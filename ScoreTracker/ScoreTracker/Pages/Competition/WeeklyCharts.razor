@@ -2,6 +2,7 @@
 @using System.Globalization
 @using System.Text.Json
 @using MediatR
+@using ScoreTracker.Domain.Models
 @using ScoreTracker.Domain.SecondaryPorts
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
@@ -11,10 +12,17 @@
 @using ScoreTracker.WeeklyChallenge.Contracts.Queries
 @using ScoreTracker.Web.Components
 @using ScoreTracker.Web.Components.Challenges
+@using ScoreTracker.Web.Components.Weekly
 @using ScoreTracker.Web.Enums
 @using ScoreTracker.Web.Services.Contracts
 @using ScoreTracker.Web.Services.HomeDashboard
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
+
+@if (_isOpenBoard)
+{
+    <OpenWeek Mix="_mix" Chart="@Chart" Week="@Week" Who="@Who" Community="@Community" Tab="@Tab"></OpenWeek>
+    return;
+}
 
 @if (_jsonLd != null)
 {
@@ -143,12 +151,17 @@ else
 @inject ChartCatalogCache ChartCatalog
 @inject CommunityGlowReader CommunityGlow
 @inject NavigationManager NavManager
+@inject FeatureGate Features
 
 @code {
     [SupplyParameterFromQuery] public string? Week { get; set; }
     [SupplyParameterFromQuery] public string? Type { get; set; }
     [SupplyParameterFromQuery] public string? Suggested { get; set; }
     [SupplyParameterFromQuery] public string? Pool { get; set; }
+    [SupplyParameterFromQuery] public string? Chart { get; set; }
+    [SupplyParameterFromQuery] public string? Who { get; set; }
+    [SupplyParameterFromQuery] public string? Community { get; set; }
+    [SupplyParameterFromQuery] public string? Tab { get; set; }
 
     private const string DensityKey = "Density__WeeklyCharts";
     private const string RelevantKey = "WeeklyCharts__RelevantPlayers";
@@ -157,6 +170,7 @@ else
     private bool _isAdmin;
 
     private bool _hasBoard = true;
+    private bool _isOpenBoard;
     private Guid? _userId;
     private MixEnum _mix = MixEnum.Phoenix;
     private DateTimeOffset _now;
@@ -197,6 +211,9 @@ else
         _mix = await UiSettings.GetSelectedMix();
         _hasBoard = _mix.HasWeeklyBoard();
         if (!_hasBoard) return;
+
+        _isOpenBoard = Features.IsOn(FeatureToggle.OpenBoard);
+        if (_isOpenBoard) return;
 
         _charts = await ChartCatalog.GetCharts(_mix);
 

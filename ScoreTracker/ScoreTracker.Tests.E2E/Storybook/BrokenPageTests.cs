@@ -218,7 +218,7 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
                                                       await picture.decode();
                                                       return `${picture.naturalWidth} by ${picture.naturalHeight}`;
                                                     }
-                                                    """));
+                                                    """).WaitAsync(StorybookFixture.LongerThanItEverTakes));
 
         Assert.Equal("320 by 180", size);
     }

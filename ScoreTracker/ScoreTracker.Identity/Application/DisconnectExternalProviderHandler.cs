@@ -9,6 +9,8 @@ namespace ScoreTracker.Identity.Application;
 
 internal sealed class DisconnectExternalProviderHandler : IRequestHandler<DisconnectExternalProviderCommand>
 {
+    private static readonly SemaphoreSlim OneAtATime = new(1, 1);
+
     private readonly IBus _bus;
     private readonly ICurrentUserAccessor _currentUser;
     private readonly IUserRepository _users;
@@ -22,6 +24,19 @@ internal sealed class DisconnectExternalProviderHandler : IRequestHandler<Discon
     }
 
     public async Task Handle(DisconnectExternalProviderCommand request, CancellationToken cancellationToken)
+    {
+        await OneAtATime.WaitAsync(cancellationToken);
+        try
+        {
+            await Disconnect(request, cancellationToken);
+        }
+        finally
+        {
+            OneAtATime.Release();
+        }
+    }
+
+    private async Task Disconnect(DisconnectExternalProviderCommand request, CancellationToken cancellationToken)
     {
         var userId = _currentUser.User.Id;
         var logins = (await _users.GetExternalLogins(userId, cancellationToken)).ToArray();

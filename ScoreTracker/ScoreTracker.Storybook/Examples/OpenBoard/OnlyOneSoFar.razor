@@ -1,0 +1,19 @@
+<OpenBoard Chart="@SampleCharts.NineteenFifty" Eyebrow="1 player">
+    <Story><PlayerFace Player="SamplePlayers.Zeromiss" Hidden="true" /><span><b translate="no">ZEROMISS</b> is the only one so far</span></Story>
+    <Actions><Button Size="Size.Small" Icon="IconName.Add">Record</Button></Actions>
+    <ChildContent>
+        <Board Rows="_first" Columns="_columns" Count="1" You="_you" Empty="" aria-label="1950, Single 25"><UnderYou>You’re not on it yet</UnderYou></Board>
+    </ChildContent>
+    <Foot>
+        <EarlierScores Scores="SampleOpenBoard.Before" Mix="MixEnum.Phoenix2" Title="Best scores from before" Note="People you know, not on this week’s board" />
+        <SignKey Marks="SampleOpenBoard.Before.Select(score => score.Mark)" Country="@SampleOpenBoard.Country" Flag="@SampleOpenBoard.Flag" Imported="true" />
+    </Foot>
+</OpenBoard>
+
+@code {
+    private static readonly WeekEntry[] _first = [SampleOpenBoard.Week[0]];
+
+    private static readonly WeekEntry _you = SampleOpenBoard.Week.First(entry => entry.Player == SamplePlayers.Nightjar) with { Place = null, Proof = null };
+
+    private static readonly Column<WeekEntry>[] _columns = [new("Score", entry => entry.Place == null ? @<text></text> : @<Score Value="entry.Score" Mix="entry.Mix" />)];
+}

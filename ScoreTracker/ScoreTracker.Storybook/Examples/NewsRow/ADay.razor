@@ -1,0 +1,15 @@
+@using ScoreTracker.Storybook.Examples.Time
+<ul class="pg-news">
+    <NewsRow Player="SamplePlayers.Twistr" Mark="PlayerMark.Rival" Entries="[Of(SampleOpenBoard.Chart, 988_314, 2, 12)]" At="Moments.In(-17)" Says="Passed you" />
+    <NewsRow Player="SamplePlayers.Pepperjack" Mark="PlayerMark.Country" Entries="[Of(SampleCharts.EightSixFullSongDouble, 961_077, 3, 7)]" At="Moments.In(-64)" />
+    <NewsRow Player="SamplePlayers.Otterpop" Mark="PlayerMark.Community" Entries="_import" At="Moments.In(-9 * 60)" />
+    <NewsRow Player="SamplePlayers.Brackets" Mark="PlayerMark.Both" Entries="[Of(SampleCharts.Stager, 976_238, 5, 13)]" At="Moments.In(-15 * 60)" />
+    <NewsRow Player="SamplePlayers.Mateo" Entries="[Of(SampleCharts.LongestName, 991_726, 1, 1)]" At="Moments.In(-30 * 60)" Says="First on it" />
+    <NewsRow Player="SamplePlayers.Nightjar" Mark="PlayerMark.You" Entries="[Of(SampleCharts.IoliteSky, 972_928, 3, 9)]" At="Moments.In(-3 * 24 * 60)" />
+</ul>
+
+@code {
+    private static readonly NewsEntry[] _import = [Of(SampleCharts.Digitalis, 966_481, 4, 9), Of(SampleCharts.EightSix, 957_340, 7, 7), Of(SampleCharts.Dancing, 981_953, 1, 6), Of(SampleCharts.Infinity, 948_865, 12, 14)];
+
+    private static NewsEntry Of(Chart chart, int score, int place, int of) => new(chart, new ScoreEntry(score, SampleChartBoard.Of(SampleEntry.With(SamplePlayers.Mateo, place, score)).Result), "#") { Place = place, Of = of };
+}

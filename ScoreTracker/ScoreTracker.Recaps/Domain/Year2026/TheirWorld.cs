@@ -21,7 +21,7 @@ internal static class TheirWorld
             Boards = player.WorldBoardsOfTheTime, BoardsStillThere = player.WorldBoards.Count,
             OthersInFirst = first.Place == 1 ? first.NamesInFirst - 1 : null,
             InFirstToo = first.Place == 1
-                ? people.InOrder(lines.Morning.FirstPlaces.SharedBy(lines.Year.Year, chartId))
+                ? people.InOrder(lines.Others.InFirstToo(chartId))
                 : Array.Empty<Guid>()
         };
     }

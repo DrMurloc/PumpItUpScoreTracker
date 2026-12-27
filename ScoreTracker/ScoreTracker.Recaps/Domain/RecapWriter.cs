@@ -9,35 +9,37 @@ internal static class RecapWriter
 {
     private static readonly TimeSpan TheLastSong = TimeSpan.FromSeconds(150);
 
-    public static Recap Write(TheirYear year, WhoTheyAre who, IReadOnlyDictionary<Achievement2026, Deed> achievements,
-        Morning morning)
+    public static RecapSummary Summary(PlayersYear year, WhoTheyAre who, IReadOnlyDictionary<Achievement2026, Deed> achievements)
     {
-        var player = year.Year.Player;
-        return new Recap(player.Id,
-            new RecapSummary(player.IsSecondAccount)
-            {
-                Rules = RulesOf2026.Version,
-                Type = who.Type?.Type,
-                BehindTheType = who.Type?.Behind,
-                Year = who.What.Kind,
-                Badges = Badges.All.Keys.Where(year.Year.Holds).ToArray(),
-                Achievements = achievements.ToDictionary(achievement => achievement.Key,
-                    achievement => achievement.Value.InNumbers())
-            },
-            Deck2026.Of(year, who, achievements, morning.Edition.Mixes.Where(player.Scores.Mixes.ContainsKey)
-                .Select(mix => FactsOf(player.Scores.Mixes[mix], year.Year, player.WorldPlaces.GetValueOrDefault(mix), morning))
-                .ToArray(), morning));
+        return new RecapSummary(year.Player.IsSecondAccount)
+        {
+            Rules = RulesOf2026.Version,
+            Type = who.Type?.Type,
+            BehindTheType = who.Type?.Behind,
+            Year = who.What.Kind,
+            Badges = Badges.All.Keys.Where(year.Holds).ToArray(),
+            Achievements = achievements.ToDictionary(achievement => achievement.Key, achievement => achievement.Value.InNumbers())
+        };
     }
 
-    private static PlainFacts FactsOf(PlayerOnMix player, PlayersYear year, IReadOnlyList<AccountPlacement>? worldPlaces, Morning morning)
+    public static Recap Write(TheirYear year, WhoTheyAre who, IReadOnlyDictionary<Achievement2026, Deed> achievements,
+        RecapSummary summary, Others others)
+    {
+        var player = year.Year.Player;
+        return new Recap(player.Id, summary, Deck2026.Of(year, who, achievements, summary,
+            others.Everybody.There.Edition.Mixes.Where(player.Scores.Mixes.ContainsKey)
+                .Select(mix => FactsOf(player.Scores.Mixes[mix], year.Year, player.WorldPlaces.GetValueOrDefault(mix), others)).ToArray(), others));
+    }
+
+    private static PlainFacts FactsOf(PlayerOnMix player, PlayersYear year, IReadOnlyList<AccountPlacement>? worldPlaces, Others others)
     {
         return new PlainFacts(player.Mix, player.Plays.Count, player.PassedCharts.Count, player.Sessions.Count,
             year.Clock.DaysOf(player.DatedPlays).Count,
             player.Sessions.Sum(s => (s[^1].At - s[0].At + TheLastSong).TotalHours),
             player.Plays.Sum(p => p.Chart.Song.Duration.TotalHours),
             HardestPassOf(player),
-            WorldPlaces.BestOf(worldPlaces ?? Array.Empty<AccountPlacement>(), morning.Charts[player.Mix]),
-            AheadOfTheMost.Of(player, year.Person, morning.BestPasses[player.Mix]));
+            WorldPlaces.BestOf(worldPlaces ?? Array.Empty<AccountPlacement>(), others.Everybody.There.Charts[player.Mix]),
+            AheadOfTheMost.Of(player, others.BestPassesOn(player)));
     }
 
     private static HardestPass? HardestPassOf(PlayerOnMix player)

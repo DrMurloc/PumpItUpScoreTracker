@@ -18,6 +18,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.TestData;
+using ScoreTracker.Tests.TestHelpers;
 using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
@@ -36,7 +37,8 @@ public sealed class CommunityManagementSagaTests
         _currentUser.SetupGet(u => u.User).Returns(new UserBuilder().WithId(actingUserId).Build());
         _currentUser.SetupGet(u => u.IsLoggedIn).Returns(true);
         return new CommunityManagementSaga(_communities.Object, _currentUser.Object, _mediator.Object,
-            _bus.Object, _discordRoles.Object, _roleConfiguration.Object);
+            _bus.Object, _discordRoles.Object, _roleConfiguration.Object,
+            ACommunityMap.FinderOver(_communities, _currentUser));
     }
 
     private void GivenCommunity(Community community)

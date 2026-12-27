@@ -1,0 +1,285 @@
+@using ScoreTracker.Catalog.Contracts.Queries
+@using ScoreTracker.Identity.Contracts.Commands
+@using ScoreTracker.ScoreLedger.Contracts
+@using ScoreTracker.ScoreLedger.Contracts.Commands
+@using ScoreTracker.ScoreLedger.Contracts.Queries
+@using ScoreTracker.SharedKernel.Models
+@implements IDisposable
+@inject IMediator Mediator
+
+<p class="ac-lede">@L["Takes back only the scores one import or play session added, and puts back what you had before it. The others aren’t touched, newer ones included, and you can undo them in any order."]</p>
+<SettingWindow Heading="@(_picked == null ? L["Your scores"] : L["Your scores, once it’s undone"])" Live="true" Follows="true">
+    @if (_sessions == null || _picked != null && _charts == null)
+    {
+        <Loading Skeleton="SkeletonShape.Text" Count="5" />
+    }
+    else if (_charts == null)
+    {
+        <div class="ac-none"><Icon Name="@(_outcome == null ? IconName.Undo : IconName.Done)" /><p>@(_outcome ?? (_sessions.Count == 0 ? L["Nothing to undo yet."] : L["Pick one below to see what undoing it does."]))</p></div>
+    }
+    else
+    {
+        <ul class="ac-tallies">
+            <li data-to="back"><Icon Name="IconName.Undo" /><span>@Counted(GoingBack, L["{0} goes back"], L["{0} go back"])</span></li>
+            <li data-to="gone"><Icon Name="IconName.Close" /><span>@Counted(GoingAway, L["{0} goes away"], L["{0} go away"])</span></li>
+            @if (CountOf(ScoreAfterUndo.Stays) is > 0 and var staying)
+            {
+                <li data-to="stays"><Icon Name="IconName.Done" /><span>@Counted(staying, L["{0} stays, beaten since"], L["{0} stay, beaten since"])</span></li>
+            }
+        </ul>
+        @if (_charts.Count > 0)
+        {
+            <ul class="ac-after" data-some="@(IsCut && !_showsAll ? "" : null)" data-all="@(_showsAll ? "" : null)" tabindex="@(_showsAll ? 0 : null)">
+                @foreach (var (chart, change) in _showsAll ? _charts : _charts.Take(ChartsAtFirst))
+                {
+                    <li @key="chart.Id" data-to="@WordFor(change.After)">
+                        <ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="_picked!.Mix" />
+                        <Jacket Song="chart.Song" Size="ArtSize.Row" />
+                        <span class="name" translate="no">@chart.Song.Name</span>
+                        @if (change.After == ScoreAfterUndo.Stays)
+                        {
+                            <span class="n">@Said(change.Now)</span><small>@L["stays"]</small>
+                        }
+                        else
+                        {
+                            <s>@Said(change.Now)</s><Icon Name="IconName.On" />
+                            <span class="new">@if (change.Then is { Score: { } score } then) {<Score Value="@(new ScoreEntry(score, then.IsBroken ? ScoreResult.Broken : default))" Mix="_picked!.Mix" Show="ScoreParts.GradeOnly" />}<span class="n" data-word="@(change.Then?.Score == null ? "" : null)">@Said(change.Then)</span></span>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+        @if (IsCut)
+        {
+            <div class="ac-more"><Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="() => _showsAll = !_showsAll">@(_showsAll ? L["Show fewer"] : L["Show all {0}", _charts.Count.ToString("N0")])</Button></div>
+        }
+    }
+</SettingWindow>
+@if (_picked is { } picked && _charts != null)
+{
+    <section class="ac-ask" data-from-the-top @key="picked.Id">
+        <h3 tabindex="-1">@NameOf(picked, L) <small><Time At="picked.StartedAt" As="TimeStyle.DateTime" /> · @picked.Mix.GetName()</small></h3>
+        <ul>
+            <li><Icon Name="IconName.Done" /><span>@L["Scores you’ve added since this import stay exactly as they are."]</span></li>
+            <li><Icon Name="IconName.Account" /><span>@L["Only scores go back. Your avatar, your game tag and the ways you sign in stay as they are."]</span></li>
+            <li><Icon Name="IconName.Pumbility" /><span>@L["Your PUMBILITY and titles are worked out again, and what this session earned goes with it."]</span></li>
+            @if (IsImport(picked))
+            {
+                <li><Icon Name="IconName.Refresh" /><span>@L["Importing again will bring these scores straight back."]</span></li>
+            }
+        </ul>
+        @if (IsImport(picked))
+        {
+            <Checkbox Label="@L["Also forget my saved PIUGAME password"]" Value="_forgets" ValueChanged="on => _forgets = on" Disabled="_isUndoing" />
+        }
+        <div class="ac-acts">
+            <Button Kind="Kind.Primary" Tone="Tone.Danger" Busy="_isUndoing" OnClick="UndoAsync">@L["Undo this import"]</Button>
+            <Button Kind="Kind.Quiet" Disabled="_isUndoing" OnClick="Unpick">@L["Cancel"]</Button>
+        </div>
+    </section>
+}
+@if (_sessions is { Count: 0 })
+{
+    <div class="ac-line">
+        <p><b>@L["Nothing to undo yet"]</b><small>@L["From now on, every import and play session shows up here and you can undo any of them. Scores you already had can still be deleted."]</small></p>
+        <Button Size="LibrarySize.Small" OnClick="GoToDeleteAsync">@L["Go to Delete"]</Button>
+    </div>
+}
+else
+{
+    <section class="ac-every" inert="@_isUndoing">
+        <h3 class="piu-eyebrow">@L["Every import and play session"]</h3>
+        <ul class="piu-list">
+            @if (_sessions == null)
+            {
+                @for (var row = 0; row < SessionsAtFirst; row++)
+                {
+                    <ListRow Title="" Load="Load.First" />
+                }
+            }
+            else
+            {
+                @foreach (var session in _showsEvery ? _sessions : _sessions.Take(SessionsAtFirst))
+                {
+                    <ListRow @key="session.Id" Title="@NameOf(session, L)" Off="@(!session.CanUndo)" Busy="@(session == _picked && _charts == null)" data-tip="@(session.CardId is { } card ? L["Card {0}", card] : null)"
+                             OnClick="@(session.CanUndo ? EventCallback.Factory.Create(this, () => PickAsync(session)) : default)">
+                        <ChildContent>@WhatItBrought(session, L)</ChildContent>
+                        <End>@(!session.CanUndo ? L["Too old to undo"] : session.ScoreCount == 1 ? L["{0} score", 1] : L["{0} scores", session.ScoreCount.ToString("N0")])</End>
+                    </ListRow>
+                }
+            }
+        </ul>
+        @if (!_showsEvery && _sessions?.Count - SessionsAtFirst is > 0 and var left)
+        {
+            <Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="() => _showsEvery = true" data-more="@SessionsAtFirst">@L["Show {0} more", left]</Button>
+        }
+    </section>
+    <p class="ac-note">@InWords.With(L["Scores from before PIU Scores kept imports apart can’t be undone: only the day they were played is known. You can still {0}."], @<button type="button" class="piu-link" @onclick="GoToDeleteAsync">@L["delete them"]</button>)</p>
+}
+
+<style>
+    .ac-tallies { display: flex; flex-wrap: wrap; gap: .25rem 1.125rem; margin: 0; padding: 0; list-style: none; font-size: var(--type-dense); }
+    .ac-tallies li { display: flex; align-items: center; gap: .375rem; color: var(--mix-ink-muted); }
+    .ac-tallies b { font: 700 var(--type-lead)/1 var(--font-display); color: var(--mix-ink); }
+    .ac-tallies .piu-icon { width: 1.125rem; height: 1.125rem; }
+    .ac-tallies [data-to=back] > .piu-icon { color: var(--mix-primary); }
+    .ac-tallies [data-to=gone] > .piu-icon, .ac-tallies [data-to=gone] b { color: var(--danger); }
+    .ac-tallies [data-to=stays] > .piu-icon { color: var(--ok); }
+    .ac-after { margin: 0; padding: 0; list-style: none; }
+    .ac-after[data-all] { max-height: 19rem; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+    .ac-after li { display: grid; grid-template-columns: auto auto minmax(0, 1fr) 5rem 1.25rem 7.25rem; align-items: center; gap: .625rem; min-height: 2.375rem; }
+    .ac-after li + li { border-top: 1px solid var(--line); }
+    .ac-after .piu-jacket { width: 2.75rem; }
+    .ac-after .name { font: 600 var(--type-body)/1.2 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ac-after s { justify-self: end; font: 500 var(--type-body)/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--mix-ink-muted); }
+    .ac-after li > .piu-icon { width: 1.125rem; height: 1.125rem; color: var(--mix-ink-muted); }
+    .ac-after .n { font: 700 var(--type-lead)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+    .ac-after .new { display: flex; align-items: center; gap: .5rem; }
+    .ac-after .new > [data-word] { font-size: var(--type-body); font-weight: 600; line-height: 1.1; }
+    .ac-after [data-to=gone] .new { color: var(--danger); }
+    .ac-after [data-to=gone] :is(.piu-bubble, .piu-jacket, .name) { opacity: .5; }
+    .ac-after [data-to=stays] > .n { grid-column: 4 / 6; justify-self: end; }
+    .ac-after [data-to=stays] > small { grid-column: 6; font-size: var(--type-note); color: var(--mix-ink-muted); }
+    .ac-window[data-follows]:has(> .view > .ac-after[data-all]) { position: static; }
+    .ac-more { margin-left: -.75rem; }
+    .ac-ask h3:focus { outline: 0; }
+    .ac-ask h3 small { margin-left: .375rem; font: 400 var(--type-note)/1.3 var(--font-body); color: var(--mix-ink-muted); }
+    .ac-every { display: grid; gap: .5rem; justify-items: start; }
+    .ac-every > .piu-list { width: 100%; }
+    .ac-every[inert] { opacity: .5; }
+    .ac-every .piu-listrow[aria-hidden] > .lead { display: none; }
+
+    @@container (max-width: 30rem) {
+        .ac-after[data-some] li:nth-child(n+5) { display: none; }
+        .ac-after li { grid-template-columns: auto auto minmax(0, 1fr) 1rem 6.75rem; gap: .5rem; }
+        .ac-after .name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+        .ac-after [data-to=stays] > .n { grid-column: 3 / 5; }
+        .ac-after [data-to=stays] > small { grid-column: 5; }
+    }
+</style>
+
+@code {
+    private const int ChartsAtFirst = 5;
+    private const int SessionsAtFirst = 6;
+
+    public static readonly AccountSetting Setting = new("undo", l => l["Undo an import"]) { Part = typeof(UndoSetting), Under = DataSetting.Setting };
+
+    private IReadOnlyList<ScoreSessionRecord>? _sessions;
+    private ScoreSessionRecord? _picked;
+    private IReadOnlyList<(Chart Chart, ScoreSessionUndoChange Change)>? _charts;
+    private string? _outcome;
+    private bool _forgets;
+    private bool _showsAll;
+    private bool _showsEvery;
+    private bool _isUndoing;
+    private bool _isLeft;
+
+    [CascadingParameter] public AccountPage Page { get; set; } = null!;
+
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    [Parameter] public Guid? Import { get; set; }
+
+    private Guid Me => Account.Answers.User.Id;
+
+    private bool IsCut => _charts?.Count > ChartsAtFirst;
+
+    private int GoingBack => CountOf(ScoreAfterUndo.GoesBack);
+
+    private int GoingAway => CountOf(ScoreAfterUndo.GoesAway);
+
+    public static string NameOf(ScoreSessionRecord session, IStringLocalizer<App> l)
+    {
+        var kind = session.Source switch
+        {
+            ScoreJournalEntry.OfficialImportSource => l["PIUGAME"],
+            ScoreJournalEntry.CsvSource => l["CSV Upload"],
+            _ => l["Manual entry"]
+        };
+        return session.AccountTag is { } tag ? InWords.ListOf(kind, tag) : kind;
+    }
+
+    public static RenderFragment WhatItBrought(ScoreSessionRecord session, IStringLocalizer<App> l) =>
+        @<text><Time At="session.StartedAt" As="TimeStyle.DateTime" /> · @session.Mix.GetName() · @l["{0} new, {1} improved", session.NewCount.ToString("N0"), session.UpscoreCount.ToString("N0")]</text>;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _sessions = await Mediator.Send(new GetScoreSessionsQuery(Me));
+        if (_sessions.FirstOrDefault(session => session.Id == Import) is { CanUndo: true } import) await PickAsync(import);
+    }
+
+    public void Dispose() => _isLeft = true;
+
+    private async Task PickAsync(ScoreSessionRecord session)
+    {
+        if (_isUndoing) return;
+        Unpick();
+        (_picked, _forgets) = (session, true);
+        var changes = await Mediator.Send(new GetScoreSessionUndoChangesQuery(Me, session.Id));
+        if (_picked != session) return;
+        if (changes == null)
+        {
+            await RefuseAsync();
+            return;
+        }
+
+        var charts = (await Mediator.Send(new GetChartsQuery(session.Mix, IncludeGhosts: true))).ToDictionary(chart => chart.Id);
+        if (_picked == session) _charts = InOrder(changes.Select(change => (charts[change.ChartId], change)));
+    }
+
+    private static IReadOnlyList<(Chart, ScoreSessionUndoChange)> InOrder(IEnumerable<(Chart Chart, ScoreSessionUndoChange Change)> charts)
+    {
+        var all = charts.OrderByDescending(chart => (int)chart.Chart.Level).ThenBy(chart => chart.Chart.Song.Name.ToString()).ToLookup(chart => chart.Change.After);
+        var (back, gone, stays) = (all[ScoreAfterUndo.GoesBack].ToArray(), all[ScoreAfterUndo.GoesAway].ToArray(), all[ScoreAfterUndo.Stays].ToArray());
+        return [.. back[..Math.Min(3, back.Length)], .. gone.Take(2), .. stays.Take(1), .. back.Skip(3), .. gone.Skip(2), .. stays.Skip(1)];
+    }
+
+    private Task GoToDeleteAsync() => Page.OpenAsync(DeleteSetting.Setting);
+
+    private void Unpick() => (_picked, _charts, _outcome, _showsAll) = (null, null, null, false);
+
+    private async Task UndoAsync()
+    {
+        if (_isUndoing || _picked is not { } session) return;
+        _isUndoing = true;
+        var (back, away, forgets) = (GoingBack, GoingAway, _forgets && IsImport(session));
+        ScoreSessionUndoResult? undone = null;
+        await Account.SaveWithoutUndoAsync(Account.Answers, async answers =>
+        {
+            undone = await Mediator.Send(new UndoScoreSessionCommand(Me, session.Id, forgets));
+            if (forgets && undone.Outcome == ScoreSessionUndoOutcome.Undone) await Mediator.Send(new ForgetAllImportCredentialsCommand());
+            return answers;
+        });
+        _isUndoing = false;
+        if (undone == null || _isLeft) return;
+        if (undone.Outcome != ScoreSessionUndoOutcome.Undone) await RefuseAsync();
+        else
+            await FinishAsync(back == 1 ? L["{0} chart went back to what you had, and {1} went away.", 1, away.ToString("N0")]
+                : L["{0} charts went back to what you had, and {1} went away.", back.ToString("N0"), away.ToString("N0")], L["Import undone"]);
+    }
+
+    private Task RefuseAsync() => FinishAsync(L["That session can’t be undone. It’s gone from the list, so it was probably undone somewhere else."], L["Nothing changed"]);
+
+    private async Task FinishAsync(string outcome, string corner)
+    {
+        Unpick();
+        _outcome = outcome;
+        Account.Say(corner);
+        _sessions = await Mediator.Send(new GetScoreSessionsQuery(Me));
+    }
+
+    private int CountOf(ScoreAfterUndo after) => _charts!.Count(chart => chart.Change.After == after);
+
+    private static RenderFragment Counted(int count, string one, string more) => InWords.With(count == 1 ? one : more, @<b>@count.ToString("N0")</b>);
+
+    private string Said(RecordedPhoenixScore? score) => score == null ? L["No score"] : score.Score is { } number ? ((int)number).ToString("N0") : score.IsBroken ? L["Broken"] : L["Passed"];
+
+    private static string WordFor(ScoreAfterUndo after) => after switch
+    {
+        ScoreAfterUndo.GoesBack => "back",
+        ScoreAfterUndo.GoesAway => "gone",
+        _ => "stays"
+    };
+
+    private static bool IsImport(ScoreSessionRecord session) => session.Source == ScoreJournalEntry.OfficialImportSource;
+}

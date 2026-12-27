@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Web.Security;
 
@@ -62,6 +63,7 @@ public static class UserExtensions
             new Claim(ScoreTrackerClaimTypes.ProfileImage, user.ProfileImage.ToString()),
             new Claim(ScoreTrackerClaimTypes.GameTag, user.GameTag?.ToString() ?? ""),
             new Claim(ScoreTrackerClaimTypes.Country, user.Country?.ToString() ?? ""),
+            new Claim(ScoreTrackerClaimTypes.State, user.State?.Code ?? ""),
             new Claim(ScoreTrackerClaimTypes.IsContentLocked, user.IsContentLocked.ToString()),
             new Claim(ScoreTrackerClaimTypes.ClaimsIssuedAt, DateTimeOffset.UtcNow.ToString("O"))
         }, "External"));
@@ -85,6 +87,9 @@ public static class UserExtensions
                 ? null
                 : claimsPrincipal.FindFirstValue(ScoreTrackerClaimTypes.Country),
             bool.TryParse(claimsPrincipal.FindFirstValue(ScoreTrackerClaimTypes.IsContentLocked), out var locked)
-            && locked);
+            && locked,
+            State: claimsPrincipal.FindFirstValue(ScoreTrackerClaimTypes.State) is { Length: > 0 } state
+                ? UsState.From(state)
+                : null);
     }
 }

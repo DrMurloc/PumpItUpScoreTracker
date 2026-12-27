@@ -4,15 +4,14 @@ namespace ScoreTracker.Recaps.Domain.Year2026;
 
 internal static class TheWholeSet
 {
-    public static WholeSetSlide Of(TheirYear year, WhoTheyAre who, IReadOnlyDictionary<Achievement2026, Deed> achievements,
-        Morning morning)
+    public static WholeSetSlide Of(PlayersYear year, IReadOnlyDictionary<Achievement2026, Deed> achievements, RecapSummary summary,
+        Everybody everybody)
     {
-        var badges = Badges.All.Keys.Where(year.Year.Holds).ToArray();
-        return new WholeSetSlide(1 + (who.Type == null ? 0 : 1) + achievements.Count + badges.Length)
+        return new WholeSetSlide(1 + (summary.Type == null ? 0 : 1) + achievements.Count + summary.Badges.Count)
         {
-            WhatYouDid = badges.Select(badge => (Proof?)year.Year.ProofOf(badge, morning.Compared.MostPeople))
+            WhatYouDid = summary.Badges.Select(badge => (Proof?)year.ProofOf(badge, year.Crowd.MostPeople))
                 .Concat(achievements.Select(done => AchievementProofs.WhatTheyDid(done.Key, done.Value))).OfType<Proof>().ToArray(),
-            HoldersWithYou = morning.HoldersUnlessAsThatMorning(year.Year.Person, WhatTheyHold.Of(year, who, achievements.Keys))
+            HoldersWithYou = summary.IsSecondAccount ? everybody.HoldersWith(year, summary) : null
         };
     }
 }

@@ -1,0 +1,29 @@
+<Play />
+
+<Section Title="Few and many">
+    <p>A community of four has four big lights, and one of a hundred has a hundred small ones. Two to five stand in a ring, so nobody is the middle.</p>
+    <Example Of="typeof(Examples.LightDisc.Sizes)" Row="true" />
+</Section>
+
+<Section Title="In a list">
+    <p>Beside a community’s name it says how much is going on there before anybody reads a number.</p>
+    <Example Of="typeof(Examples.LightDisc.InAList)" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="150">
+        <State Label="Some played today">@One(8, 18)</State>
+        <State Label="A stat is on" Note="gold: somebody earned it">@One(4, 12, earned: true)</State>
+        <State Label="With the reader’s own">@One(8, 18, hasYou: true)</State>
+        <State Label="Nobody lately">@One(0, 0)</State>
+    </States>
+</Section>
+
+@code {
+    internal static readonly Playground Playground = new(typeof(LightDisc),
+        new("Lights") { From = 1, To = 240, Start = "44" }, new("Bright") { From = 0, To = 20, Start = "6" }, new("Lit") { From = 0, To = 40, Start = "12" }, new("Earned"), new("HasYou") { Label = "The reader’s own" }, new("Size") { From = 24, To = 96, Start = "72" });
+
+    internal static readonly RenderFragment Picture = @<div class="piu-row"><LightDisc Lights="108" Bright="8" Lit="18" Size="56" /><LightDisc Lights="4" Bright="1" Lit="2" Size="56" /><LightDisc Lights="36" Bright="2" Lit="6" HasYou="true" Size="56" /></div>;
+
+    private static RenderFragment One(int bright, int lit, bool earned = false, bool hasYou = false) => @<LightDisc Lights="108" Bright="@bright" Lit="@lit" Earned="@earned" HasYou="@hasYou" Size="56" />;
+}

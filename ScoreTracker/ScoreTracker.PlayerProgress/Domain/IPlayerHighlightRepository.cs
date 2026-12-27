@@ -14,6 +14,9 @@ internal interface IPlayerHighlightRepository
     Task<IReadOnlyList<PlayerHighlightEntry>> GetForEvents(IReadOnlyCollection<Guid> eventIds,
         CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<PlayerHighlightEntry>> GetForSessions(MixEnum mix, DateTimeOffset since,
+        IReadOnlyCollection<Guid> userIds, IReadOnlyCollection<Guid> eventIds, CancellationToken cancellationToken);
+
     Task<int> PurgeBefore(DateTimeOffset cutoff, CancellationToken cancellationToken);
 }
 

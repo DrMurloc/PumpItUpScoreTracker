@@ -121,12 +121,20 @@ somewhere MUST be a real link, so it works before the live connection is up and 
 
 ### Requirement: LIB-009 A moment is written the reader's way
 A date or a time MUST be written in the reader's language and time zone. One that says how long ago something was MUST
-say so in minutes, hours or days for a week and be a date after that, with the year when it isn't this year.
+say so in minutes, hours or days for a week and be a date after that, with the year when it isn't this year. On a
+board whose days turn at an hour of their own it MUST say minutes or hours for twelve hours, and then "today",
+"yesterday" or the name of the day, by the board's days. A day's name MUST be the one people say: in Portuguese
+"segunda", not "segunda-feira".
 
 #### Scenario: two readers of one moment
 - **GIVEN** a comment was written at 23:30 UTC on 20 October
 - **WHEN** a reader in Seoul and one in San Francisco look at its date in December
 - **THEN** the first reads 21 October and the second 20 October, each in their own language
+
+#### Scenario: a night before the board's day turns
+- **GIVEN** a board's days turn at 05:00 UTC, and a score came in at 03:00 UTC on Thursday 2026-11-26
+- **WHEN** somebody looks at it at 20:00 UTC on 2026-11-26
+- **THEN** it reads "yesterday"
 
 ### Requirement: LIB-010 Nothing there and nothing loaded are two different things
 A list with nothing in it MUST say why it is empty. One that couldn't be loaded MUST say that instead, with a way to try
@@ -276,13 +284,20 @@ one to later letters.
 
 ### Requirement: LIB-021 What others will see waits for one Save
 Changes that other people will see MUST wait for a single Save, which says how many there are. Leaving the page or the tab
-with some unsaved MUST ask first, also right after a change that the server hasn't heard of yet. When someone else saved
-in the meantime, the reader MUST see both and pick before anything is saved.
+with some unsaved MUST ask first, also right after a change that the server hasn't heard of yet. While something in the
+form is wrong, Save MUST save nothing and lead to the first of it. When someone else saved in the meantime, the reader
+MUST see both and pick before anything is saved.
 
 #### Scenario: back to how it was
 - **GIVEN** a form with one change
 - **WHEN** the reader sets it back to what is saved
 - **THEN** the Save bar goes away
+
+#### Scenario: a name that was emptied
+- **GIVEN** a form that needs a name, with a change waiting
+- **WHEN** the reader empties the name and presses Enter
+- **THEN** nothing is saved, and the cursor is in the name
+- **AND** the bar says that there is 1 thing to fix
 
 ### Requirement: LIB-022 Deleting a lot takes more than one press
 A form that deletes a lot MUST say what goes and what stays before it can be sent, and MUST take a tick, or a typed word
@@ -314,6 +329,16 @@ a drawing.
 - **WHEN** it is drawn
 - **THEN** the line stops before them and starts again after them
 
+### Requirement: LIB-025 A filter says what it would leave
+A list's bar MUST say how many entries there are, how they are sorted and every filter that is on, each with a way to
+take it off. A choice in a filter MUST say how many it would leave. When nothing is left, the list MUST name the filter
+that brings back the most.
+
+#### Scenario: nothing left
+- **GIVEN** no chart matches Not passed and Remix together, and 12 match Remix alone
+- **WHEN** the list shows that it is empty
+- **THEN** it says that there are 12 without Not passed, and one press takes it off
+
 ### Requirement: LIB-027 The ways to sign in come in one order and bring you back
 The ways to sign in MUST stand in the order Discord, Google, PIUGAME, with an old Facebook sign-in after Discord while
 an account still holds one, and MUST be links that work without a script. Each MUST bring the reader back to the page
@@ -340,3 +365,33 @@ typed as it is.
 - **GIVEN** "Nothing glows" is picked, and the line "Top 10 %" holds a box for the number
 - **WHEN** the reader types 5 into that box
 - **THEN** "Top 5 %" is the line that is picked
+
+### Requirement: LIB-029 A row of figures to pick from has one picked
+A row of figures to pick from MUST show each as a number and a word, MUST have at most one picked, and MUST keep the
+place it was swiped to while its numbers change. A figure without a number MUST keep its place and say so to nobody
+but the eye: it MUST still be reachable and named.
+
+#### Scenario: the numbers change under a finger
+- **GIVEN** a row of six figures is swiped to its fifth, which is picked
+- **WHEN** the page hands it new numbers
+- **THEN** the fifth is still in sight and still picked
+
+### Requirement: LIB-030 Four weeks of days, dragged or played
+A strip of days MUST show 28 bars, one a day, the last one today, and MUST say which day it stands on in words.
+Dragging it, pressing a bar and the arrow keys MUST move it, "Back to now" MUST bring it back, and playing MUST move
+it a day at a time until now. The thumb MUST follow the finger without the server. For a reader who asked for less
+motion nothing MUST play by itself.
+
+#### Scenario: a day two weeks ago
+- **GIVEN** a strip of days on which nothing is picked
+- **WHEN** the reader drags it to the bar fourteen days before the last
+- **THEN** it names that day, and "Back to now" is there
+
+### Requirement: LIB-031 A question at the top of a page can be put off
+A question the page asks its reader MUST show one line and one button that answers it, and, where the page lets it be
+put off, "Not now", which MUST take it away at once. A question that can't be put off MUST show no "Not now".
+
+#### Scenario: not now
+- **GIVEN** a page asks "Where in the United States?" and lets it be put off
+- **WHEN** the reader presses "Not now"
+- **THEN** the question is gone and the page tells whoever drew it

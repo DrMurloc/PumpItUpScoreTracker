@@ -35,12 +35,13 @@ internal static class TheStart
     public static CoverSlide Cover(TheirYear year, WhatHappened what, RecapEdition edition)
     {
         var scores = year.Year.Player.Scores;
-        var charts = scores.Mixes.Select(mix => (Mix: mix.Key, Charts: TheirYear.ChartsThisYearOn(mix.Value)))
+        var charts = scores.Mixes.Select(mix => (Mix: mix.Key,
+                Charts: TheirYear.ChartsThisYearOn(mix.Key == MixEnum.Phoenix ? year.PhoenixThisYear : mix.Value)))
             .Concat(scores.OnOlderMixesIn(edition).GroupBy(record => record.Mix)
                 .Select(mix => (Mix: mix.Key, Charts: mix.DistinctBy(record => record.ChartId).Count())));
-        return new CoverSlide(charts.Where(mix => mix.Charts > 0).OrderByDescending(mix => mix.Charts)
-                .ThenByDescending(mix => mix.Mix.DisplayOrder()).Select(mix => mix.Mix).ToArray(),
-            IsOnAKeyboard(year, what));
+        var games = charts.Where(mix => mix.Charts > 0).OrderByDescending(mix => mix.Charts)
+            .ThenByDescending(mix => mix.Mix.DisplayOrder()).Select(mix => mix.Mix).ToArray();
+        return new CoverSlide(games.Length > 0 ? games : [MixEnum.Phoenix], IsOnAKeyboard(year, what));
     }
 
     public static GoodbyeSlide? Goodbye(TheirYear year)

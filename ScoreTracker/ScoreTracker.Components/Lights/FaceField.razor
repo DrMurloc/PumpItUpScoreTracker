@@ -1,0 +1,92 @@
+@namespace ScoreTracker.Components
+@typeparam T where T : FieldPlayer
+@using System.Globalization
+@attribute [Says("The browser puts everybody in their place, as wide as there’s room. A press beside a face picks the nearest one, a small light too. With eight players or fewer each has a line of 28 days.")]
+@attribute [AnswersKey("Tab", "To the last to play, and out again.")]
+@attribute [AnswersKey("Arrows", "To the next to have played, and back. Whoever played lately is picked on the way.")]
+@attribute [AnswersKey("Enter, Space", "Picks them.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-facefield" data-lines="@HasLines.When()" data-earned="@((Earned != null).When())" data-quiet="@IsQuiet.When()" data-local="@((!OnPick.HasDelegate).When())"
+     data-played="@LightsOf(player => player.Played)" data-lights="@LightsOf(ShineOf)" data-you="@PlaceOf(player => player.IsYou)" data-hears="@Heard" data-holds="@Holds" @onlightpicked="Hearing">
+    @if (HasLines)
+    {
+        <ul>
+            @foreach (var (player, at) in _inOrder)
+            {
+                <li>@Pressed(player, at, @<text>@Faces.Of(player.Player)<span class="name"><span translate="no">@player.Player.Name</span>@if (player.IsYou) {@PlayerSigns.Of(PlayerMark.You, L)}</span><span class="note">@string.Join(" · ", new[] { player.Note, player.Ago }.OfType<string>())</span>@if (player.Last != null) {<span class="piu-hide">, @InWords(player.Days.Count)</span>}<span class="days" aria-hidden="true">@for (var ago = Weeks - 1; ago >= 0; ago--) {<i data-v="@(!player.Days.Contains(ago) ? null : ago == 0 ? 2 : 1)"></i>}</span></text>)</li>
+            }
+        </ul>
+        <p class="ends" aria-hidden="true"><span>@L["4 weeks ago"]</span><span>@L["Today"]</span></p>
+    }
+    else
+    {
+        <canvas aria-hidden="true"></canvas>
+        <ul aria-label="@(WithAFace.All(each => each.Player.Played != Light.Dim) ? L["Those who played in the last 7 days, the latest first"].Value : null)">
+            @foreach (var (player, at) in WithAFace)
+            {
+                <li>@Pressed(player, at, @<text>@Faces.Of(player.Player)<span class="piu-hide">@string.Join(", ", new[] { player.Player.Name, player.IsYou ? L["You"].Value : null, player.Ago }.OfType<string>())</span></text>)</li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    private const int Weeks = 28;
+    private const int MostLines = 8;
+    private const int MostFacesOfTheDim = 20;
+
+    private readonly Pick<string?> _pick = new();
+
+    private IReadOnlyList<(T Player, int At)> _inOrder = [];
+    private int _heard;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Everybody the reader may see, in any order. Among those who haven’t played, the order given holds.")]
+    public IReadOnlyList<T> Players { get; set; } = [];
+
+    [Parameter]
+    [Says("The stat that’s on, in the page’s words: “titles”. It turns the lights gold, and whoever has none of it steps back. Without it the lights are for who played.")]
+    public string? Earned { get; set; }
+
+    [Parameter]
+    [Says("Somebody was picked, a small light too. The page says it back with `Picked`.")]
+    public EventCallback<T> OnPick { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool HasLines => Players.Count <= MostLines;
+
+    private bool IsQuiet => Players.All(player => player.Played == Light.Dim);
+
+    private IEnumerable<(T Player, int At)> WithAFace => _inOrder.Where(each => each.Player.Played != Light.Dim || IsQuiet || Players.Count <= MostFacesOfTheDim);
+
+    private string? Holds => _pick.Or(PlaceOf(player => player.Picked));
+
+    private int? Heard => RendererInfo.IsInteractive && OnPick.HasDelegate ? _heard : null;
+
+    private EventCallback<LightPickedEventArgs> Hearing => OnPick.HasDelegate ? EventCallback.Factory.Create<LightPickedEventArgs>(this, HearAsync) : default;
+
+    protected override void OnParametersSet() => _inOrder = Players.OrderByDescending(player => player.Last ?? DateTimeOffset.MinValue).Select((player, at) => (player, at)).ToArray();
+
+    private static Light ShineOf(FieldPlayer player) => player.Shines ?? player.Played;
+
+    private string LightsOf(Func<T, Light> of) => string.Concat(_inOrder.Select(each => (int)of(each.Player)));
+
+    private string? PlaceOf(Func<T, bool> isThem) => _inOrder.Where(each => isThem(each.Player)).Select(each => Written(each.At)).FirstOrDefault();
+
+    private static string Written(int number) => number.ToString(CultureInfo.InvariantCulture);
+
+    private string InWords(int days) => Earned == null ? L[days == 1 ? "{0} day in four weeks" : "{0} days in four weeks", days] : L[days == 1 ? "{0} day with {1} in four weeks" : "{0} days with {1} in four weeks", days, Earned];
+
+    private RenderFragment Pressed(T player, int at, RenderFragment inside) => @<button type="button" data-at="@at" data-v="@((int)ShineOf(player))" data-you="@player.IsYou.When()" data-lately="@((player.Played != Light.Dim || player.Days.Count > 0).When())" tabindex="@(at == 0 ? 0 : -1)" aria-current="@(Written(at) == Holds ? "true" : null)">@inside</button>;
+
+    private async Task HearAsync(LightPickedEventArgs pick)
+    {
+        _heard = pick.Number;
+        var picked = _inOrder.FirstOrDefault(each => Written(each.At) == pick.To).Player;
+        if (picked != null) await _pick.TellAsync(pick.To, EventCallback.Factory.Create<string?>(this, () => OnPick.InvokeAsync(picked)));
+    }
+}

@@ -3,3 +3,5 @@ document.addEventListener('chartopened', e => {
 });
 
 document.querySelector('[data-deck=week]').dataset.open = 'd23';
+
+PIU.narrow(document.querySelector('.piu-page'), 'rivals');

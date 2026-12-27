@@ -45,11 +45,31 @@ public sealed class TimeTests : ComponentTestBase
     [InlineData(TimeStyle.DateTime, "date-time", null)]
     [InlineData(TimeStyle.Clock, "clock", null)]
     [InlineData(TimeStyle.Left, "left", "{0}\u00a0left")]
+    [InlineData(TimeStyle.InWeek, "in-week", "now|{0} min ago|{0} h ago|Weekly Charts: today|Weekly Charts: yesterday")]
     public void TheScriptIsToldTheStyleAndTheWordsItCannotKnow(TimeStyle style, string name, string? words)
     {
         var time = Draw(AlreadyTomorrowInSeoul, style);
 
         Assert.Equal((name, words), (time.GetAttribute("data-as"), time.GetAttribute("data-words")));
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-009")]
+    [InlineData("en-US", "Monday")]
+    [InlineData("en-ZW", "Monday")]
+    [InlineData("es-MX", "lunes")]
+    [InlineData("fr-FR", "lundi")]
+    [InlineData("it-IT", "lunedì")]
+    [InlineData("ja-JP", "月曜日")]
+    [InlineData("ko-KR", "월요일")]
+    [InlineData("pt-BR", "segunda")]
+    public void InsideAWeekTheFirstAnswerIsTheBoardsDayAsPeopleSayIt(string language, string day)
+    {
+        var stillMondayOnTheBoards = new DateTimeOffset(2026, 11, 24, 4, 59, 0, TimeSpan.Zero);
+
+        Assert.Equal(day, In(language, () => Draw(stillMondayOnTheBoards, TimeStyle.InWeek).TextContent));
+        Assert.NotEqual(day, In(language, () => Draw(stillMondayOnTheBoards.AddMinutes(1), TimeStyle.InWeek).TextContent));
+        Assert.Equal(day, In(language, () => BoardDay.NameOf(stillMondayOnTheBoards)));
     }
 
     [Fact]

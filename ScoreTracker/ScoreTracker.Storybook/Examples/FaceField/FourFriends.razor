@@ -1,0 +1,5 @@
+<FaceField T="SampleMember" Players="@(SampleLights.FourFriends.Select(friend => friend with { Picked = friend.Player == _picked }).ToArray())" OnPick="friend => _picked = friend.Player" />
+
+@code {
+    private PlayerCard _picked = SampleLights.FourFriends[0].Player;
+}

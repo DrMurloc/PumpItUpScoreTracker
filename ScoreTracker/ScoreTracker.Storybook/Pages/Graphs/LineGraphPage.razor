@@ -71,7 +71,7 @@
             _ => SampleGraphs.Steady
         };
         var line = new GraphLine("You", yours, Enum.Parse<LineLook>(LookOf(turned)), turned["Color"]);
-        return turned.Is("Rival") ? [line, new("Marisol", Marisol, LineLook.Dashed, "mix-ink-muted")] : [line];
+        return turned.Is("Rival") ? [line, new("Marisol", Marisol[^yours.Count..], LineLook.Dashed, "mix-ink-muted")] : [line];
     }
 
     internal static readonly RenderFragment Picture = @<GraphCard Title="Place in the world" Answer="Up 55 places since July." Size="Size.Small" Help="@("Your place at the end of each week.")"><LineGraph Label="Place in the world, by week" Series="SampleGraphs.YourPlace" XAxis="SampleGraphs.WeeksSinceMidJuly" YAxis="SampleGraphs.Places" /></GraphCard>;

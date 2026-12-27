@@ -21,6 +21,7 @@ public static class ScoreLedgerRegistrationExtensions
         services.AddTransient<IStoredScoreReader, EFStoredScoreReader>();
         services.AddTransient<IScoreLeftoverReader, EFScoreLeftoverReader>();
         services.AddTransient<IScoreAttemptReader, SessionAttemptReader>();
+        services.AddTransient<IPlayedSessionReader, EFPlayedSessionReader>();
         services.AddTransient<IPhoenixRecordStatsRepository, EFPhoenixRecordStatsRepository>();
         services.AddTransient<IAccountPurgeRepository, EFAccountPurgeRepository>();
         services.AddTransient<ILedgerStatsRepository, EFLedgerStatsRepository>();

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using ScoreTracker.Components;
 using ScoreTracker.Components.Theming;
+using ScoreTracker.Storybook;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
@@ -57,15 +58,24 @@ public sealed class LabPage : ComponentBase
             "LiveChoices" => Draw.Live<Choices>(),
             "LiveWires" => Draw.Live<Wires>(),
             "Kinds" => Wires.EveryKind,
-            "Scores" => Draw.Part<Scores>(),
+            "Lists" => Draw.Part<Lists>(),
+            "LiveLists" => Draw.Live<Lists>(),
+            "StillScores" => Draw.Part<StillScores>(),
             "LiveScores" => Draw.Live<Scores>(),
             "Picks" => Draw.Part<Picks>(),
             "LivePicks" => Draw.Live<Picks>(),
             "Decks" => Draw.Part<Decks>(),
             "LiveDecks" => Draw.Live<Decks>(),
+            "OpenBoards" => Draw.Part<OpenBoards>(),
+            "LiveOpenBoards" => Draw.Live<OpenBoards>(),
+            "Lights" => Draw.Part<Lights>(),
+            "LiveLights" => Draw.Live<Lights>(),
+            "Map" => Draw.Part<Maps>(),
+            "EveryState" => Draw.Part<Maps>(("Places", SampleMap.EveryState)),
+            "LiveMap" => Draw.Live<Maps>(("IsLive", true)),
             _ => Draw.Part<Rows>()
         }));
-        builder.AddContent(2, What is "Answers" or "LiveAnswers" or "LiveChoices" or "LiveScores" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" or "LiveWires" ? Draw.Part<ReconnectCard>() : Draw.Html("""<div id="components-reconnect-modal"></div>"""));
+        builder.AddContent(2, What is "Answers" or "LiveAnswers" or "LiveChoices" or "LiveScores" or "LiveLights" or "LiveMap" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" or "LiveWires" or "LiveLists" ? Draw.Part<ReconnectCard>() : Draw.Html("""<div id="components-reconnect-modal"></div>"""));
         builder.AddMarkupContent(3, $"""{string.Concat(LibraryFiles.Scripts.Select(file => $"<script src=\"{LibraryFiles.Folder}{file}\"></script>"))}{LikeTheSite}""");
     }
 }

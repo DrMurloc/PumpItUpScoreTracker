@@ -33,14 +33,16 @@ internal sealed class DiscordRoleAdminSaga :
     private readonly ICommunityRepository _communities;
     private readonly ICurrentUserAccessor _currentUser;
     private readonly IDiscordRoleService _discordRoles;
+    private readonly CommunityFinder _finder;
     private readonly IDiscordRoleRepository _roles;
     private readonly ITitleRepository _titles;
     private readonly IUserReader _users;
 
     public DiscordRoleAdminSaga(IDiscordRoleRepository roles, ICommunityRepository communities,
         IBotClient bot, ICurrentUserAccessor currentUser, IDiscordRoleService discordRoles,
-        ITitleRepository titles, IUserReader users, IBus bus)
+        ITitleRepository titles, IUserReader users, IBus bus, CommunityFinder finder)
     {
+        _finder = finder;
         _roles = roles;
         _communities = communities;
         _bot = bot;
@@ -190,16 +192,16 @@ internal sealed class DiscordRoleAdminSaga :
     private async Task<(Community Community, Guid Id)> Load(Name communityName,
         CancellationToken cancellationToken)
     {
-        var community = await _communities.GetCommunityByName(communityName, cancellationToken)
+        var community = await _finder.Find(communityName, cancellationToken)
                         ?? throw new CommunityNotFoundException();
-        var id = await _communities.GetCommunityId(communityName, cancellationToken)
+        var id = await _communities.GetCommunityId(community.Name, cancellationToken)
                  ?? throw new CommunityNotFoundException();
         return (community, id);
     }
 
     private async Task EnsureCanManage(Name communityName, CancellationToken cancellationToken)
     {
-        var community = await _communities.GetCommunityByName(communityName, cancellationToken)
+        var community = await _finder.Find(communityName, cancellationToken)
                         ?? throw new CommunityNotFoundException();
         if (!_currentUser.IsLoggedIn ||
             !community.HasPermission(_currentUser.User.Id, CommunityPermission.ManageDiscord))

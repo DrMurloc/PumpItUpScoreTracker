@@ -1,5 +1,5 @@
 (() => {
-  const PART = '[data-deck]', KEYED = ':scope > .rail > .key, :scope > .lines > .key', EASE = 'cubic-bezier(.2,.8,.2,1)', RESTS = 180, SAME_HAND = 400, BEGINS = 9;
+  const PART = '[data-deck]', KEYED = ':scope > .key, :scope > .rail > .key, :scope > .lines > .key', EASE = 'cubic-bezier(.2,.8,.2,1)', RESTS = 180, SAME_HAND = 400, BEGINS = 9;
   const all = (what, within) => [...within.querySelectorAll(what)], idOf = el => el.dataset.key, named = (id, among) => among.find(el => idOf(el) === id), boxOf = el => el.getBoundingClientRect();
   const isDealt = (el, among) => el.dataset.is !== 'off' || among.every(each => each.dataset.is === 'off');
   const hold = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch { } }, keep = e => { e.preventDefault(); e.stopPropagation(); };
@@ -16,7 +16,7 @@
     const beside = (by, among = lying()) => { const from = at(open, among), there = among.filter((el, i) => (i - from) * by > 0 && isDealt(el, among)).at(by > 0 ? 0 : -1); return there && idOf(there); };
     const show = (id, how) => { const among = lying(), by = Math.sign(at(id, among) - at(open, among)) || 1; open = id; for (const [, part] of live()) part.show(how, by); };
     const rest = el => {
-      soon = 0; told++; const says = live().flatMap(([each]) => all(KEYED, each)).find(key => idOf(key) === open)?.querySelector('.piu-hide').textContent; for (const [, part] of live()) part.rests?.(says);
+      soon = 0; told++; const says = live().flatMap(([each]) => all(KEYED, each)).find(key => idOf(key) === open)?.querySelector('.piu-hide:not([hidden])').textContent; for (const [, part] of live()) part.rests?.(says);
       (el.isConnected ? el : live()[0]?.[0])?.dispatchEvent(new CustomEvent('chartopened', { bubbles: true, detail: { open, number: told } }));
     };
     const go = (id, how, el) => {
@@ -40,13 +40,13 @@
 
   const reels = new WeakMap(), reelOf = (el, deck) => {
     const rail = el.querySelector(':scope > .rail'), frame = el.querySelector(':scope > .frame'), found = () => all(':scope > .key', rail);
-    let keys = [], mid = [], base = [], drawn = [], half = 0, full = 0, raf = 0, drag = null, set = Number.NaN, pos = 0, measured = '';
+    let keys = [], mid = [], base = [], drawn = [], aside = [], half = 0, full = 0, raf = 0, drag = null, set = Number.NaN, pos = 0, measured = '';
     const find = id => keys.findIndex(key => idOf(key) === id), clamp = x => Math.max(mid[0], Math.min(mid.at(-1), x));
     const fan = at => {
       if (!half || !mid.length) return; at = clamp(at); const b = Math.max(0, mid.findIndex(m => m >= at)), a = b && mid[b] > at ? b - 1 : b, t = a === b ? 0 : (at - mid[a]) / (mid[b] - mid[a]), ea = full - base[a], eb = full - base[b], room = (ea * (1 - t) + eb * t) / 2;
       keys.forEach((key, i) => {
         const o = i === a ? 1 - t : i === b ? t : 0, by = a === b ? Math.sign(i - a) * room : i < a ? -room : i > b ? room : i === a ? -eb * t / 2 : ea * (1 - t) / 2, now = `${o.toFixed(3)} ${by.toFixed(1)}`;
-        if (drawn[i] !== now) { drawn[i] = now; key.style.setProperty('--o', o.toFixed(3)); key.style.translate = `${by.toFixed(1)}px`; key.style.scrollMargin = `0 ${(-by).toFixed(1)}px 0 ${by.toFixed(1)}px`; }
+        aside[i] = by; if (drawn[i] !== now) { drawn[i] = now; key.style.setProperty('--o', o.toFixed(3)); key.style.translate = `${by.toFixed(1)}px`; key.style.scrollMargin = `0 ${(-by).toFixed(1)}px 0 ${by.toFixed(1)}px`; }
       });
     };
     const move = x => { pos = x; rail.scrollLeft = x - half; set = rail.scrollLeft; fan(x); }, still = () => { cancelAnimationFrame(raf); raf = 0; delete rail.dataset.slides; };
@@ -61,11 +61,18 @@
       };
       raf = requestAnimationFrame(step);
     };
+    const lies = i => mid[i] - pos + aside[i], slide = was => {
+      keys.forEach((key, i) => {
+        const from = was[i], to = lies(i); if (Math.abs(from - to) <= 1 || Math.min(Math.abs(from), Math.abs(to)) > half + full) return;
+        key.querySelector('.pic').animate([{ transform: `translateX(${Math.max(-innerWidth, Math.min(innerWidth, from - to))}px)` }, { transform: 'none' }], { duration: 260, easing: EASE });
+      });
+    };
     const fit = () => {
       const now = found(), sizes = [rail.clientWidth, frame.offsetWidth, ...now.flatMap(key => [key.offsetLeft, key.offsetWidth])].join(); mark(el, now, deck.open());
       if (sizes === measured && now.every((key, i) => key === keys[i])) return;
+      const isSwitched = half > 0 && half === rail.clientWidth / 2 && now.length === keys.length && now.every((key, i) => key === keys[i]), was = isSwitched && !PIU.calm() ? keys.map((key, i) => lies(i)) : null;
       still(); measured = sizes; keys = now; drawn = []; half = rail.clientWidth / 2; full = frame.offsetWidth; base = keys.map(key => key.offsetWidth); mid = keys.map((key, i) => key.offsetLeft + base[i] / 2);
-      const i = find(deck.open()); if (half && i >= 0) move(mid[i]);
+      const i = find(deck.open()); if (half && i >= 0) move(mid[i]); if (was && half) slide(was);
     };
     const moved = () => {
       if (raf || drag?.on || !half || Math.abs(rail.clientWidth / 2 - half) > .5 || Math.abs(rail.scrollLeft - set) < 1) return;
@@ -75,7 +82,7 @@
 
     rail.addEventListener('pointerdown', e => { if (e.button) return; still(); set = rail.scrollLeft; drag = e.pointerType === 'mouse' ? { id: e.pointerId, x: e.clientX, from: rail.scrollLeft, at: e.timeStamp, last: e.clientX, speed: 0 } : null; });
     rail.addEventListener('pointermove', e => {
-      if (drag?.id !== e.pointerId) return; const by = e.clientX - drag.x; if (!drag.on) { if (Math.abs(by) < 5) return; drag.on = true; hold(rail, e); rail.dataset.slides = ''; }
+      if (drag?.id !== e.pointerId) return; if (!e.buttons) { drag = null; return; } const by = e.clientX - drag.x; if (!drag.on) { if (Math.abs(by) < 5) return; drag.on = true; hold(rail, e); rail.dataset.slides = ''; }
       const passed = Math.max(1, e.timeStamp - drag.at); drag.speed = .7 * (e.clientX - drag.last) / passed + .3 * drag.speed; drag.at = e.timeStamp; drag.last = e.clientX; move(drag.from - by + half); pick(pos);
     });
     const drop = () => { const was = drag; drag = null; if (!was?.on) return; hush(); glide(closest(clamp(pos - was.speed * 220)), 90, true); };
@@ -102,6 +109,8 @@
     const found = () => all(':scope > [data-key]', el), fit = () => { for (const bar of found()) bar.toggleAttribute('data-chosen', idOf(bar) === deck.open()); };
     riffles(el, el, deck, found, () => true); return { found, fit, show: fit };
   };
+
+  const monthOf = (el, deck) => { const found = () => all(':scope > .key', el), fit = () => mark(el, found(), deck.open()); return { found, fit, show: fit }; };
 
   const paneOf = el => { for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) if (up.scrollHeight > up.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(up).overflowY)) return up; return null; };
   const ladderOf = (el, deck) => {
@@ -166,7 +175,7 @@
     return { found, fit, show, rests: says => { if (says && !document.activeElement.matches(`${PART} .key`)) voice.textContent = says; } };
   };
 
-  const KINDS = [['.piu-deck[data-size=reel]', reelOf], ['.piu-deck[data-size=ladder]', ladderOf], ['.piu-activity', barsOf], ['.piu-swipeboards', boardsOf]], known = new WeakSet();
+  const KINDS = [['.piu-deck[data-size=reel]', reelOf], ['.piu-deck[data-size=ladder]', ladderOf], ['.piu-activity', barsOf], ['.piu-swipeboards', boardsOf], ['.piu-monthdeck', monthOf]], known = new WeakSet();
   const changes = new MutationObserver(seen => {
     const changed = new Map(); for (const { target, attributeName } of seen) { const el = target.closest(PART); if (el) changed.set(deckOf(el), [...changed.get(deckOf(el)) ?? [], ...attributeName === 'data-open' ? [el] : []]); }
     for (const [deck, opened] of changed) deck.settle(opened);
@@ -180,9 +189,9 @@
     document.addEventListener('click', e => { const key = e.target.closest?.(`${PART} .key`), el = key?.closest(PART); if (!el) return; key.focus({ preventScroll: true }); deckOf(el).go(idOf(key), 'press', el); });
     document.addEventListener('keydown', e => {
       const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key], up = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!(by || up) || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest?.(TYPES)) return;
-      const el = partFor(e.target); if (!el || (up && !el.matches('[data-size=ladder]')) || (document.querySelector(BUSY) && !el.closest(BUSY))) return;
+      const el = partFor(e.target), isMonth = e.target !== document.body && el?.matches('.piu-monthdeck'); if (!el || (up && !isMonth && !el.matches('[data-size=ladder]')) || (document.querySelector(BUSY) && !el.closest(BUSY))) return;
       const deck = deckOf(el), keys = all(KEYED, el), side = named(deck.open(), keys)?.dataset.t, isOn = el.contains(document.activeElement); e.preventDefault();
-      deck.go(by ? deck.beside(by) : deck.beside(up, keys.filter(key => key.dataset.t === side)), 'key', el); if (isOn) named(deck.open(), keys)?.focus({ preventScroll: true });
+      deck.go(by || isMonth ? deck.beside(by ?? up) : deck.beside(up, keys.filter(key => key.dataset.t === side)), 'key', el); if (isOn) named(deck.open(), keys)?.focus({ preventScroll: true });
     });
   };
   PIU.arrives(PART, el => {
