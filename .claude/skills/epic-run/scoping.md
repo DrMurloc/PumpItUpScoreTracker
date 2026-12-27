@@ -9,7 +9,7 @@ What are we building, for whom, and what changes for them? It's never skipped; f
 - **Ideas,** when there's only a direction: two or three real ones, with what each gives up.
 - **Today:** how it works now and what the data says, from the site, the specs and the local copy of production.
 - **Mocks,** when players would notice the change; not for wording, color or spacing. One working HTML page in the site's own look, revised in place. Every mock is designed for, and shown at, three sizes: a phone (390 by 844), an unfolded phone (the squarish Galaxy Z Fold7, 750 by 740) and a desktop. Show it and stop. New fields are a list: name, what it holds, its values. An API answer or a Discord post is mocked as text. Save the approved one in the epic's folder: builders work from that file, and its words are final.
-- **Languages,** for an epic, as the last step of mocking: once the English is approved, a translator for each language writes the texts, about as long as the English ([languages.md](languages.md)). How they look is checked once, on the finished pages. A run of one leaves them to its builder.
+- **Languages,** for an epic, as the last step of mocking: once the English is approved, a translator for each language writes the texts, about as long as the English ([languages.md](languages.md)). They wait in the epic's folder until the last ticket. How they look is checked once, on the finished pages. A run of one leaves them to its builder.
 - **Feature details:** the cases a picture can't show, numbered, each one something a person could check.
 
 `epic.md` holds the goal in a sentence, what's in, what's out, the details, the decisions and the mocks.
@@ -29,6 +29,8 @@ How does it fit what's here? Read the code it changes, `docs/ARCHITECTURE.md` an
 Cut it into tickets. Each one works, merges alone and fits one builder. Order them by what they build on, riskiest first.
 
 **New components come before all of them,** in a ticket of their own, so any other page that needs one gets it sooner. Look up every part the mock uses in `ScoreTracker.Components` and in the open tickets: what neither has goes into that first ticket, with its storybook page, and no page ticket makes one.
+
+**The languages come after all of them:** the last ticket brings the whole run's into the code, and says so under "Done when". The first one lists the epic's new folders in `WaitingForLanguages` ([languages.md](languages.md), "Into the code, once").
 
 > **T3 - what it gives a player**
 > **Ask:** one or two sentences.
