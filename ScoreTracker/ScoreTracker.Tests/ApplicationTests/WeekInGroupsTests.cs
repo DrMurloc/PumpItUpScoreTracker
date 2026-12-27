@@ -248,6 +248,27 @@ public sealed class WeekInGroupsTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKPAGE-004")]
+    [Trait("Verifies", "WEEKPAGE-014")]
+    public async Task InAFinishedWeekAGroupOpensOnTheBoardYouPlacedHighestOnAmongItOrElseOnItsFullest()
+    {
+        Enter(S21, P.Stranger, 990_000, isFinished: true);
+        Enter(S21, P.Rival, 980_000, isFinished: true);
+        Enter(S21, P.Me, 970_000, isFinished: true);
+        Enter(D20, P.Me, 960_000, isFinished: true);
+        Enter(D20, P.Rival, 950_000, isFinished: true);
+        Enter(S18, P.Clubmate, 940_000, isFinished: true);
+        Enter(S18, P.Other, 930_000, isFinished: true);
+        _circle.WithRivals(P.Rival).WithCommunity("Example Crew", P.Clubmate, P.Other, P.Rival).WithCommunity("Second Crew", P.Countryman);
+
+        Assert.Equal(new Guid?[] { D20.Id, D20.Id, S21.Id, D20.Id }, (await WeekAsync(isFinished: true)).Groups.Select(group => group.OpensOn));
+
+        _entries.RemoveAll(entry => entry.UserId == P.Me);
+        _finished.LetGo();
+        Assert.Equal(new Guid?[] { S21.Id, S18.Id, null, S18.Id }, (await WeekAsync(isFinished: true)).Groups.Select(group => group.OpensOn));
+    }
+
+    [Fact]
     [Trait("Verifies", "WEEKPAGE-014")]
     public async Task AGroupNobodyOfWhichHasPlayedYetIsThereAndOpensNothing()
     {

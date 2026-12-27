@@ -85,8 +85,8 @@ internal sealed class GetWeekHandler(IWeeklyTournamentRepository weeks, IDailySt
         WeekGroup OnlyThem(PlayersGroup group)
         {
             var boards = week.Boards.Select(board => Among(board, group)).ToArray();
-            return new WeekGroup(group.Crowd, group.Community, boards, week.Daily == null ? null : Among(week.Daily.Board, group),
-                NewestOn(boards, row => row.UserId != reader, levels) ?? NewestOn(boards, _ => true, levels));
+            var opensOn = week.FinishedOn == null ? NewestOn(boards, row => row.UserId != reader, levels) ?? NewestOn(boards, _ => true, levels) : HighestOrFullest(boards.Where(board => board.Rows.Count > 0));
+            return new WeekGroup(group.Crowd, group.Community, boards, week.Daily == null ? null : Among(week.Daily.Board, group), opensOn);
         }
 
         WeekBoard Among(WeekBoard board, PlayersGroup group)
