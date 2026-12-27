@@ -1,0 +1,15 @@
+@_around[0]<b @attributes="More">@Number</b>@_around[^1]
+
+@code {
+    public const string Place = "{0}";
+
+    private string[] _around = [];
+
+    [Parameter] [EditorRequired] public string Words { get; set; } = "";
+
+    [Parameter] [EditorRequired] public string Number { get; set; } = "";
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected override void OnParametersSet() => _around = Words.Split(Place, 2);
+}

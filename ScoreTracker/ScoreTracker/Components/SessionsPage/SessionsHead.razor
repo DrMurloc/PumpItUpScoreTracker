@@ -1,0 +1,27 @@
+<header class="sn-head">
+    @if (!Answers.IsYours)
+    {
+        <div class="who"><PlayerName Player="@(new PlayerCard(Answers.Player.Name) { Picture = Answers.Player.ProfileImage.ToString(), Href = $"/Player/{Answers.Player.Id}" })" /></div>
+    }
+    <div class="line"><h1 class="piu-eyebrow">@Title</h1>@Ways</div>
+    <p class="piu-num" data-size="page">@Headline</p>
+    @if (Note != null)
+    {
+        <p class="piu-lede">@Note</p>
+    }
+    @Facts
+</header>
+
+@code {
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter] [EditorRequired] public string Headline { get; set; } = "";
+
+    [Parameter] public string? Note { get; set; }
+
+    [Parameter] public RenderFragment? Ways { get; set; }
+
+    [Parameter] public RenderFragment? Facts { get; set; }
+}

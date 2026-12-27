@@ -1,0 +1,71 @@
+using ScoreTracker.PlayerProgress.Contracts;
+using ScoreTracker.ScoreLedger.Contracts;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Web.Components.SessionsPage;
+using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
+
+namespace ScoreTracker.Tests.Components;
+
+internal sealed class SkylineNights(MixEnum mix = MixEnum.Phoenix2)
+{
+    private static readonly Song Song = new("A Song", SongType.Arcade, new Uri("https://piu.test/song.png"), TimeSpan.FromMinutes(2), "Artist", null);
+
+    private readonly List<Chart> _charts = [];
+    private readonly List<PlayerMilestoneRecord> _milestones = [];
+    private readonly List<SessionHistory.Session> _sessions = [];
+    private readonly Dictionary<Guid, Guid> _firstImports = [];
+    private SessionHistory.Session? _before;
+
+    public MixEnum Mix => mix;
+
+    public IReadOnlyList<Chart> Charts => _charts;
+
+    public IReadOnlyList<PlayerMilestoneRecord> Milestones => _milestones;
+
+    public SessionHistory History => new(_sessions, _before);
+
+    public PlayerSkyline Skyline => new(mix, History, _charts.ToDictionary(chart => chart.Id), _milestones);
+
+    public static DateTimeOffset At(int month, int day, int hour = 20, int minute = 0) => new(new DateTime(2026, month, day, hour, minute, 0, DateTimeKind.Local));
+
+    public Chart Chart(ChartType type, int level)
+    {
+        var chart = new Chart(Guid.NewGuid(), mix, Song, type, level, mix, null, 900);
+        _charts.Add(chart);
+        return chart;
+    }
+
+    public Play[] New(ChartType type, int level, int many = 1) => Enumerable.Range(0, many).Select(_ => New(Chart(type, level))).ToArray();
+
+    public static Play New(Chart chart) => new(chart.Id, ScoreEventClassification.NewPass);
+
+    public static Play Better(Chart chart) => new(chart.Id, ScoreEventClassification.Upscore);
+
+    public Play[] Broken(ChartType type, int level) => [new(Chart(type, level).Id, ScoreEventClassification.Break)];
+
+    public Guid Night(DateTimeOffset start, params Play[] plays)
+    {
+        var id = Guid.NewGuid();
+        _firstImports[id] = Guid.NewGuid();
+        _sessions.Add(Told(id, start, plays));
+        return id;
+    }
+
+    public Guid FirstImportOf(Guid night) => _firstImports[night];
+
+    public void BeforeSessions(DateTimeOffset start, params Play[] plays) => _before = Told(null, start, plays);
+
+    public void Moved(Guid session, MilestoneKind kind, double? from, double to, string? detail = null) =>
+        _milestones.Add(new PlayerMilestoneRecord(kind, session, new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero).AddMinutes(_milestones.Count), from, to, null, detail));
+
+    private SessionHistory.Session Told(Guid? id, DateTimeOffset start, Play[] plays)
+    {
+        var rows = plays.Select((play, at) => new RecentSessionsPage.ScoreEventRecord(play.Chart, start.AddMinutes(play.After ?? at), 960_000, "SuperbGame", play.What == ScoreEventClassification.Break, "officialImport", id, play.What, null)).ToArray();
+        return new SessionHistory.Session(new RecentSessionsPage.SessionGroup(id, id is { } stored ? [_firstImports[stored], stored] : [], null, mix, "officialImport", rows[0].OccurredAt, rows[^1].OccurredAt, rows.Reverse().ToArray()),
+            null, new SessionHistory.SessionSums(0, 0, TimeSpan.Zero, rows.Length, 1, 0));
+    }
+
+    public sealed record Play(Guid Chart, ScoreEventClassification What, int? After = null);
+}

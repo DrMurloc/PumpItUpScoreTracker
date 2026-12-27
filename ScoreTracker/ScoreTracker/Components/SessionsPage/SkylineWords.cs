@@ -1,0 +1,132 @@
+using System.Globalization;
+using Microsoft.Extensions.Localization;
+using ScoreTracker.Components;
+using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.PlayerProgress.Contracts;
+using ScoreTracker.SharedKernel.Enums;
+
+namespace ScoreTracker.Web.Components.SessionsPage;
+
+public sealed class SkylineWords(IStringLocalizer L, PlayerSkyline skyline)
+{
+    private readonly MixEnum _mix = skyline.Mix;
+
+    private bool HasHalfDoubles => ChartTypeCategory.Double.TypeOn(_mix) == ChartType.HalfDouble;
+
+    public string TitleOf(SkylineSession session) => session.Number is { } number ? L["Session {0}, {1}", number, DaysOf(session)] : L["Before sessions were kept, {0}", DaysOf(session)];
+
+    public string HeadlineOf(SkylineSession session) => session switch
+    {
+        { New: > 1, At: 0, Number: 1 } => L["The first {0} passes", Count(session.New)],
+        { New: 1 } => L["{0} new pass", 1],
+        { New: > 1 } => L["{0} new passes", Count(session.New)],
+        { Better: > 0 } => BetterScores(session.Better),
+        _ => Plays(session.Plays)
+    };
+
+    public IEnumerable<(string Words, string Many)> FactsOf(SkylineSession session)
+    {
+        if (session.New + session.Better > 0) yield return (Plays(session.Plays, Counted.Place), Count(session.Plays));
+        if (session is { New: > 0, Better: > 0 }) yield return (BetterScores(session.Better, Counted.Place), Count(session.Better));
+    }
+
+    public string BarOf(SkylineSession session)
+    {
+        var (day, passes) = (FirstDayOf(session), Count(session.New));
+        return (session.Number, session.New) switch
+        {
+            ({ } number, 1) => L["Session {0}, {1}: {2} new pass", number, day, passes],
+            ({ } number, _) => L["Session {0}, {1}: {2} new passes", number, day, passes],
+            (null, 1) => L["Before sessions were kept, {0}: {1} new pass", day, passes],
+            _ => L["Before sessions were kept, {0}: {1} new passes", day, passes]
+        };
+    }
+
+    public string FirstDayOf(SkylineSession session) => SessionDays.Short(session.Evenings[0].FirstDay);
+
+    public IReadOnlyList<SkylineStreet> Streets => skyline.Streets.Select(street => new SkylineStreet(AllOf(street.Category), street.Towers.Select(Drawn).ToArray())).ToArray();
+
+    public string LabelOf(SkylineNumber number) => number.Kind switch
+    {
+        NumberKind.Pumbility => L["PUMBILITY"],
+        NumberKind.World => L["Sessions: World"],
+        NumberKind.SinglesLevel => L["Singles level"],
+        _ => L["Doubles level"]
+    };
+
+    public string NoteOn(SkylineNumber number, DateTimeOffset? boardOf) => number switch
+    {
+        { Kind: NumberKind.Pumbility } => WayToTheNext(number),
+        { Kind: NumberKind.World } => boardOf is { } day ? BoardOf(number, SessionDays.Short(DateOnly.FromDateTime(day.UtcDateTime))) : BoardOf(number),
+        { IsNewWhole: true } => L["Past {0}, new on {1}", number.Whole, _mix.GetName()],
+        { Since: { } since } => L["Past {0} since {1}", number.Whole, SessionDays.Short(since.Evenings[^1].FirstDay)],
+        _ => L["Competitive level (peers)"]
+    };
+
+    private string DaysOf(SkylineSession session)
+    {
+        var (first, last) = (session.Evenings[0].FirstDay, session.Evenings[^1].LastDay);
+        if (session.Evenings.Count == 1 || first == last) return SessionDays.WithItsWeekday(first);
+        return L["Sessions: {0} to {1}", SessionDays.SharesItsMonth(first, last) ? first.Day.ToString(CultureInfo.CurrentCulture) : SessionDays.Short(first), SessionDays.Short(last)];
+    }
+
+    private string BetterScores(int many, string? written = null) => many == 1 ? L["{0} better score", written ?? Count(many)] : L["{0} better scores", written ?? Count(many)];
+
+    private string Plays(int many, string? written = null) => many == 1 ? L["{0} play", written ?? Count(many)] : L["Sessions: {0} plays", written ?? Count(many)];
+
+    private string WayToTheNext(SkylineNumber number)
+    {
+        if (number.Level is not { } level) return "";
+        if (level.NextThreshold is not { } threshold) return PumbilityLevelChange.LabelFor(level);
+
+        var left = Count(Math.Max(1, threshold - (int)Math.Round(number.Value, MidpointRounding.AwayFromZero)));
+        var next = Domain.Models.Titles.Phoenix2.Phoenix2PumbilityLevel.From(_mix, threshold);
+        if (!level.IsRanked) return L["{0} to {1} (next grade)", left, PumbilityLevelChange.LabelFor(next)];
+        return L["{0}, {1} to {2}", PumbilityLevelChange.LabelFor(level), left, next.Gem == level.Gem ? $"LV.{next.Level}" : PumbilityLevelChange.LabelFor(next)];
+    }
+
+    private string BoardOf(SkylineNumber number) => number.Board switch
+    {
+        OfficialPumbilityBoardNames.Singles => L["Singles board"],
+        OfficialPumbilityBoardNames.Doubles => L["Doubles board"],
+        _ => L["PUMBILITY board"]
+    };
+
+    private string BoardOf(SkylineNumber number, string day) => number.Board switch
+    {
+        OfficialPumbilityBoardNames.Singles => L["Singles board, {0}", day],
+        OfficialPumbilityBoardNames.Doubles => L["Doubles board, {0}", day],
+        _ => L["PUMBILITY board, {0}", day]
+    };
+
+    private FolderTower Drawn(Tower tower)
+    {
+        var lights = tower.Passes.Select(pass => new TowerLight(pass.Session, pass.Turn) { Better = pass.Better }).ToArray();
+        var type = tower.Category.TypeOn(_mix);
+        if (tower.Alone is { } folder) return new FolderTower(NameOf(folder), type, lights) { Level = folder.Level };
+        if (tower.Category == ChartTypeCategory.CoOp) return new FolderTower(AllOf(tower.Category), type, lights) { Sign = AllOf(tower.Category) };
+        if (!tower.AreTheLowOnes) return new FolderTower(AllOf(tower.Category), type, lights);
+
+        var highest = tower.Folders[^1].Level;
+        return new FolderTower(UpTo(tower.Category, highest), type, lights) { Sign = L["to {0}", highest] };
+    }
+
+    private string NameOf(PassedFolder folder) => folder.Category switch
+    {
+        ChartTypeCategory.Single => L["Single {0}", folder.Level],
+        ChartTypeCategory.CoOp => L["Co-op ×{0}", folder.Level],
+        _ => HasHalfDoubles ? L["Half-Double {0}", folder.Level] : L["Double {0}", folder.Level]
+    };
+
+    private string AllOf(ChartTypeCategory category) => category switch
+    {
+        ChartTypeCategory.Single => L["Singles"],
+        ChartTypeCategory.CoOp => L["Recap: Co-op"],
+        _ => HasHalfDoubles ? L["Half-Doubles"] : L["Doubles"]
+    };
+
+    private string UpTo(ChartTypeCategory category, int level) => category == ChartTypeCategory.Single ? L["Singles up to {0}", level]
+        : HasHalfDoubles ? L["Half-Doubles up to {0}", level] : L["Doubles up to {0}", level];
+
+    private static string Count(int many) => many.ToString("N0");
+}

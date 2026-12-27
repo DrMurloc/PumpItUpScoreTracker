@@ -1,0 +1,85 @@
+@using ScoreTracker.PlayerProgress.Contracts.Events
+@using ScoreTracker.Web.Services.UiNotifications
+@implements IDisposable
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IUiSettingsAccessor UiSettings
+@inject IDateTimeOffsetAccessor Clock
+@inject IUiNotificationHub UiHub
+@inject NavigationManager Nav
+@inject IJSRuntime Browser
+@inject Toasts Toasts
+
+@if (_answers is { } answers)
+{
+    <div data-sn-live>
+        <SessionsView Answers="answers" LightsUp="_hasChanged" OnShow="ShowAsync" />
+        <span class="piu-hide" role="status">@_said</span>
+    </div>
+}
+
+@code {
+    private readonly SemaphoreSlim _oneAtATime = new(1);
+
+    private SessionsAnswers? _answers;
+    private Guid? _picked;
+    private int _picks;
+    private bool _hasChanged;
+    private string? _said;
+    private IDisposable? _captured;
+
+    [Parameter] [EditorRequired] public Guid Player { get; set; }
+
+    private User? Reader => CurrentUser.IsLoggedIn ? CurrentUser.User : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _picked = SessionsAddress.SessionIn(Nav.Uri);
+        if (Reader?.Id == Player) _captured = UiHub.Subscribe<ScoreHighlightsCapturedEvent>(UiTopics.User(Player), _ => InvokeAsync(ReadAgainAsync));
+        await AloneAsync(async () => _answers = await ReadAsync());
+        if (_answers == null) Nav.NavigateTo("/");
+    }
+
+    public void Dispose() => _captured?.Dispose();
+
+    private async Task<SessionsAnswers?> ReadAsync() => await SessionsAnswers.ReadAsync(Player, _picked, await UiSettings.GetSelectedMix(), Reader, Clock.Now, Mediator);
+
+    private Task ReadAgainAsync() => AloneAsync(async () =>
+    {
+        (_answers, _hasChanged) = (await ReadAsync(), true);
+        StateHasChanged();
+    });
+
+    private async Task ShowAsync(SkylineSession session)
+    {
+        if (session.Id is not { } id)
+        {
+            Toasts.Say(L["Those plays are from before sessions were kept."]);
+            return;
+        }
+
+        if (id == (_picked ?? _answers!.Shown?.Id)) return;
+        _picked = id;
+        var mine = ++_picks;
+        await AloneAsync(async () =>
+        {
+            if (mine != _picks || _answers!.Skyline.Holding(id) is not { } asked) return;
+            (_answers, _hasChanged) = (await _answers.ShowAsync(asked, Clock.Now, Mediator), true);
+            _said = L["Showing {0}", new SkylineWords(L, _answers.Skyline).BarOf(asked)];
+            await Browser.InvokeVoidAsync("history.replaceState", null, "", SessionsAddress.Of(Player, asked));
+        });
+    }
+
+    private async Task AloneAsync(Func<Task> work)
+    {
+        await _oneAtATime.WaitAsync();
+        try
+        {
+            await work();
+        }
+        finally
+        {
+            _oneAtATime.Release();
+        }
+    }
+}
