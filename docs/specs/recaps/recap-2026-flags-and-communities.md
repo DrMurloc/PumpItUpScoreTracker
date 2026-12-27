@@ -126,8 +126,9 @@ Now I Can Go Home, And Stay Down, Taco Cat, A Cool Million, One. Single. Great. 
 ### Requirement: Y26FLAG-010 Which groups are ranked
 Flags and communities MUST be ranked apart, on the same boards. A flag is everybody with that country on their
 account, a community one that players made, never World or a country's (see CMTY-001). A group MUST have five or more
-players with a dated play on Phoenix 2 to be ranked, and only they MUST count, second accounts left out (see
-DECK-010). Equal figures MUST share the better place.
+players with a dated play on Phoenix 2 to be ranked, and only they MUST count, except for "Best scores on the site",
+where everybody there with a recap MUST. Second accounts MUST be left out (see DECK-010). Equal figures MUST share the
+better place.
 
 #### Scenario: four who play and forty who don't
 - **GIVEN** Example Crew has 44 members, and four of them have a dated play on Phoenix 2

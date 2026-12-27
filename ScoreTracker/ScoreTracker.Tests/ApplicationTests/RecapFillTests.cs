@@ -419,6 +419,29 @@ public sealed class RecapFillTests : RecapSagaTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DECK-007")]
+    [Trait("Verifies", "DECK-027")]
+    [Trait("Verifies", "DECK-028")]
+    public async Task WhenMemoryRunsShortNobodyIsLeftOutForItAndTheFillGoesOnFiveMinutesLater()
+    {
+        GivenTenMorePlayers();
+        await WorkEverybodyOut();
+        var memory = MemoryRunsShortWith(_tenMore[9]);
+        TheSiteStartsWithNewSlides();
+        _recaps.Invocations.Clear();
+
+        Assert.False(await WorkOutTheNextFew());
+
+        Assert.Empty(WhoWasSavedTogether());
+        _scheduler.Verify(s => s.SchedulePublish(December.AddMinutes(5).UtcDateTime, It.IsAny<BringRecapsUpToDateCommand>(),
+            It.IsAny<CancellationToken>()), Times.Once);
+
+        memory.Setup(all => all[It.IsAny<Badge2026>()]).Returns(new Share(0, 0));
+        await WorkEverybodyOut();
+        Assert.All(_parts.Values, kept => Assert.Equal((true, RulesOf2026.MadeBy, true), (kept.Part != null, kept.MadeBy, kept.IsCompared)));
+    }
+
+    [Fact]
     [Trait("Verifies", "DECK-009")]
     [Trait("Verifies", "DECK-027")]
     public async Task ADeletionIsWrittenDownBeforeItWaitsForItsTurnSoTheNextStartFindsIt()

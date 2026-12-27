@@ -23,8 +23,9 @@ internal sealed class RecapMaker(ILogger<RecapMaker> logger)
 
         var areOfThisMaking = everybody != null && known.AreNearlyAll(player => parts.ContainsKey(player)
             && (read.Scores.ContainsKey(player) || known.HasAPartOfThisMaking(player)));
-        var leftOut = known.All.Where(player => player.Value.Part != null && !parts.ContainsKey(player.Key)).Select(player => player.Key);
-        return (read.Scores.Keys.Union(leftOut).Select(player => parts.TryGetValue(player, out var part)
+        var leftOut = known.All.Where(player => player.Value.Part != null && !parts.ContainsKey(player.Key)).Select(player => player.Key).ToArray();
+        if (everybody == null) known.LeaveOutUntilTheNextStart(leftOut);
+        return (read.Scores.Keys.Union(everybody == null ? [] : leftOut).Select(player => parts.TryGetValue(player, out var part)
             ? new WorkedOut(player, part, recaps.GetValueOrDefault(player), areOfThisMaking || part.Year == null)
             : new WorkedOut(player, null, null, true)).ToArray(), everybody?.InEveryDeck());
     }
@@ -56,7 +57,7 @@ internal sealed class RecapMaker(ILogger<RecapMaker> logger)
             {
                 return Of(parts);
             }
-            catch (Exception)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 var odd = parts.Where(part => Try("Comparing anybody with", part.Key,
                     () => Of(new Dictionary<Guid, TheirPart> { [part.Key] = part.Value })) == null).Select(part => part.Key).ToArray();
@@ -91,7 +92,7 @@ internal sealed class RecapMaker(ILogger<RecapMaker> logger)
         {
             return workOut();
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             logger.LogError(ex, "{What} {UserId} failed", what, userId);
             return null;

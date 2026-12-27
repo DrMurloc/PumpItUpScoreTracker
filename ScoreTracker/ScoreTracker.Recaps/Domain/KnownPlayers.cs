@@ -42,6 +42,11 @@ internal sealed class KnownPlayers(Dictionary<Guid, KnownPlayer> players, Dictio
         _setAside.Remove(player.UserId);
     }
 
+    public void LeaveOutUntilTheNextStart(IEnumerable<Guid> some)
+    {
+        foreach (var player in some) players[player] = players[player] with { Part = null };
+    }
+
     public void SetAside(Guid player)
     {
         _setAside.Add(player);

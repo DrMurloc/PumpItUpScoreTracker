@@ -195,7 +195,8 @@ or more there. With a title it MUST name the highest, how many of the mix's co-o
 players with a [CO-OP] title got that far, or how many there are when it's the first. Without one it MUST say how many
 co-ops they've passed, how many there are, and how many points of CO-OP Rating the first title is away (see
 RATING-006). It MUST show every rung of the ladder with how many players reached it, and how many co-ops for two,
-three, four and five people the player has passed.
+three, four and five people the player has passed. The title and the CO-OP Rating MUST be those they have when the
+recap is worked out.
 
 #### Scenario: before the first title
 - **GIVEN** PlayerThirteen has passed five co-ops on Phoenix 2, holds no [CO-OP] title, and their CO-OP Rating is 640

@@ -283,9 +283,10 @@ is true, the first of the second table that fits MUST be theirs. A player was la
 score of theirs there was played or came in.
 
 Of the charts they passed this year, no more MUST count as passed for the first time than their pass count grew by,
-from that day to the last one of their rating history in the year. The others MUST count as passed before, and those
-without a score on record from before 2026 as old scores beaten: until July 2026 only the best score on a chart was
-kept, at its latest date, so an old pass they beat this year looks like a new one.
+from that day to the first one of their rating history that isn't before their last score of the year there, one in
+January included, or else to the last one in the year. The others MUST count as passed before, and those without a
+score on record from before 2026 as old scores beaten: until July 2026 only the best score on a chart was kept, at its
+latest date, so an old pass they beat this year looks like a new one.
 
 | Kind | True when | They stand out by |
 |---|---|---|
@@ -311,6 +312,11 @@ kept, at its latest date, so an old pass they beat this year looks like a new on
 - **GIVEN** PlayerTwenty passed 60 charts on Phoenix from January to May, none of them with an older score on record, and their pass count grew from 412 on 20 December 2025 to 427
 - **WHEN** their recap is worked out
 - **THEN** 15 count as passed for the first time and 45 as old scores beaten, and their year is The Upgrade
+
+#### Scenario: home for the holidays, imported in January
+- **GIVEN** PlayerTwentyOne's Phoenix rating history has a day on 20 December 2025, with 412 passes, and then one on 9 January 2027, with 427, after an import that brought 60 passes from 2026, none of them with an older score on record
+- **WHEN** their recap is worked out
+- **THEN** 15 count as passed for the first time and 45 as old scores beaten
 
 ### Requirement: Y26TYPE-018 A kind of year stays while it's true
 A kind of year MUST stay a player's for as long as what made it theirs is still true, its row in Y26TYPE-011 with

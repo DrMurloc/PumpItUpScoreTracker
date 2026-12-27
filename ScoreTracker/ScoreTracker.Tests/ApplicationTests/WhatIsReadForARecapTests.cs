@@ -148,6 +148,24 @@ public sealed class WhatIsReadForARecapTests : RecapSagaTestBase
             Times.Exactly(areRead ? 1 : 0));
     }
 
+    [Theory]
+    [Trait("Verifies", "Y26TYPE-017")]
+    [InlineData("2027-01-09", "2027-01-09", "2027-01-30")]
+    [InlineData("2026-10-20", "2026-10-20", "2026-12-01")]
+    [InlineData("2026-10-02", "2026-09-01", "2026-10-02")]
+    public async Task AYearGoesByTheFirstRatingFromItsLastPlayOnAlsoOneOfJanuaryAndElseByTheLastInIt(string goesBy, string first, string second)
+    {
+        _plays.Add(new PlayBuilder().By(PlayerOne).Playing(MixEnum.Phoenix).On(_chart.Id).At(Played));
+        var reader = Reader();
+        PlayerRatingRecord ARating(string day, int passes) => new(PlayerOne, DateTimeOffset.Parse($"{day}T18:00:00Z"), 17, 9, 9, 9, passes);
+        _ratingHistory.Setup(r => r.GetHistory(MixEnum.Phoenix, It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([ARating(second, 440), ARating(first, 427), ARating("2025-12-20", 412)]);
+
+        var ratings = Assert.Single((await reader.Read(RecapEditions.Year2026, [PlayerOne], CancellationToken.None)).Players).PhoenixRatings;
+
+        Assert.Equal((DateOnly.Parse(goesBy), goesBy == first ? 15 : 28), (ratings.LastInIt!.Day, ratings.PassesGained));
+    }
+
     [Fact]
     [Trait("Verifies", "Y26TYPE-017")]
     public async Task ThePassCountsOfTheLastRatingBeforeTheYearAndOfTheLastInItAreRead()

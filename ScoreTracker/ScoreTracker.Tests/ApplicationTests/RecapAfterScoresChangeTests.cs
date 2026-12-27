@@ -302,6 +302,24 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DECK-007")]
+    [Trait("Verifies", "DECK-028")]
+    public async Task AnImportWhileMemoryRunsShortLeavesNobodyOutAndTheNextOneIsWorkedOut()
+    {
+        await WorkEverybodyOut();
+        var memory = MemoryRunsShortWith(PlayerTwo);
+        TheSiteStarts();
+
+        await Assert.ThrowsAsync<OutOfMemoryException>(() => Import(PlayerOne, new PlayBuilder().On(_chart).At(Played.AddDays(9))));
+        Assert.Equal(1, FactsOf(PlayerOne).Plays);
+        Assert.All(_parts.Values, kept => Assert.NotNull(kept.Part));
+
+        memory.Setup(all => all[It.IsAny<Badge2026>()]).Returns(new Share(0, 0));
+        await Import(PlayerOne);
+        Assert.Equal(2, FactsOf(PlayerOne).Plays);
+    }
+
+    [Fact]
     [Trait("Verifies", "DECK-021")]
     [Trait("Verifies", "DECK-028")]
     public async Task RightAfterAStartAnImportIsComparedWithWhatWasSavedOfTheOthers()

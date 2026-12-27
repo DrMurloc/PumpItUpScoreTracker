@@ -37,9 +37,11 @@ only where a rule says so.
 A play MUST be a play kept on one of the recap's mixes (see HISTORY-001), passed or not, on a chart that isn't a ghost
 chart there (see GHOST-002), and MUST be a dated play or one without a date, as the table says. A play with judgments
 MUST be a dated play that came with them (see HISTORY-005). A chart MUST count as passed when a play of it, or the
-player's record on it (see BEST-001), is a pass. A pass under 100,000 MUST be left out of everything as a typing
-mistake, and a fail that low MUST count. Plays MUST be read back to the first day the recap covers, so a number here
-can be higher than the same number on the player's page, which starts later (see NUMBERS-001).
+player's record on it (see BEST-001), is a pass. A record made after the time the recap covers MUST NOT count, a new
+player's aside (see Y26OTHER-002), except on Phoenix: there one without a date MUST count, and in place of one with a
+date the score the chart had before that time, when it had one. A pass under 100,000 MUST be left out of everything as
+a typing mistake, and a fail that low MUST count. Plays MUST be read back to the first day the recap covers, so a
+number here can be higher than the same number on the player's page, which starts later (see NUMBERS-001).
 
 | A play that came from | It is |
 |---|---|
@@ -410,10 +412,11 @@ Behind MUST be whoever DECK-004 names and who hasn't been worked out yet; whoeve
 they were worked out; whoever has deleted scores or plays since then (see DECK-009), which MUST be written down the
 moment they do; whoever DECK-004 no longer names, who MUST lose their recap; and, after a release that changes a
 recap's rules or its slides, everybody, with every type and kind of year chosen anew when the rules changed (see
-Y26TYPE-008, Y26TYPE-018). A restart MUST cost no more than the few at hand. Whoever imports or opens their own recap
-meanwhile (see DECK-021, DECK-029) MUST NOT wait for more than those few. It MUST read scores and official boards a
-little at a time and rest after each piece as long as the piece took, so that other work gets through, and nothing
-MUST work everybody out on a schedule.
+Y26TYPE-008, Y26TYPE-018). A restart MUST cost no more than the few at hand. A score on a legacy mix has no stored
+session (see UNDO-003), so it isn't found this way: it MUST come in with the player's next import or opening. Whoever
+imports or opens their own recap meanwhile (see DECK-021, DECK-029) MUST NOT wait for more than those few. It MUST
+read scores and official boards a little at a time and rest after each piece as long as the piece took, so that other
+work gets through, and nothing MUST work everybody out on a schedule.
 
 #### Scenario: a new slide
 - **GIVEN** 1,170 players have a 2026 recap, and a release brings a new slide
@@ -443,7 +446,9 @@ it. After a release that changes what is kept, no recap MUST be worked out until
 the recap's mixes has it, all but one in fifty at most, so that nobody is compared with half of the players: until
 then every recap MUST stay as it was. A recap that was worked out while the others were still of before a release MUST
 be worked out once more when nearly all of them have followed it. Where what is kept of somebody can't be compared
-with, it MUST be left out until that player is worked out again, and MUST NOT stop anybody else's recap.
+with, it MUST be left out until that player is worked out again, and MUST NOT stop anybody else's recap. When that
+would leave out more than one in fifty, or when the site has only run short of memory, what is kept of everybody MUST
+stay as it is, and every recap with it: after a lack of memory the site goes on filling five minutes later.
 
 #### Scenario: somebody else improves
 - **GIVEN** PlayerEight's recap says they're ahead of 12 people on Napalm D23, one of them PlayerNine

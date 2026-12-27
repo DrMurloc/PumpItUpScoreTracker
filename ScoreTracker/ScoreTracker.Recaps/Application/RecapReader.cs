@@ -139,8 +139,7 @@ internal sealed class RecapReader(
                 await ReadTitles(MixEnum.Phoenix2, Phoenix2TitleList.BuildList(), id, cancellationToken))
             {
                 FirstSeen = arrivals.FirstSeenOf(id), SeenBefore = arrivals.SeenBefore(id),
-                PhoenixRatings = new RatedOnPhoenix(LastOf(onPhoenix[id].Where(rating => rating.Date < edition.From)),
-                    LastOf(onPhoenix[id].Where(rating => edition.Covers(rating.Date)))),
+                PhoenixRatings = RatingsOnPhoenix(edition, theirScores, onPhoenix[id]),
                 WorldBoards = names.Where(name => name.IsStillThere).Select(name => name.ChartId).ToHashSet(),
                 WorldBoardsOfTheTime = names.Count,
                 WeeksOnWorldBoards = weeksOnWorldBoards[id].ToArray(),
@@ -179,10 +178,16 @@ internal sealed class RecapReader(
                 || !(player.Mixes.GetValueOrDefault(MixEnum.Phoenix2)?.Plays.Count >= PlayersYear.EnoughPlays));
     }
 
-    private static Rated? LastOf(IEnumerable<PlayerRatingRecord> history)
+    private static RatedOnPhoenix RatingsOnPhoenix(RecapEdition edition, PlayerScores player, IEnumerable<PlayerRatingRecord> history)
     {
-        return history.MaxBy(rated => rated.Date) is { } last
-            ? new Rated(DateOnly.FromDateTime(last.Date.UtcDateTime), last.CompetitiveLevel, last.PassCount)
-            : null;
+        var inOrder = history.OrderBy(rated => rated.Date).ToArray();
+        var lastPlay = player.Mixes.GetValueOrDefault(MixEnum.Phoenix)?.Plays.LastOrDefault()?.At;
+        return new RatedOnPhoenix(Of(inOrder.LastOrDefault(rated => rated.Date < edition.From)),
+            Of(inOrder.FirstOrDefault(rated => rated.Date >= lastPlay) ?? inOrder.LastOrDefault(rated => edition.Covers(rated.Date))));
+
+        static Rated? Of(PlayerRatingRecord? rated)
+        {
+            return rated == null ? null : new Rated(DateOnly.FromDateTime(rated.Date.UtcDateTime), rated.CompetitiveLevel, rated.PassCount);
+        }
     }
 }

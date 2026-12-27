@@ -10,6 +10,7 @@ using ScoreTracker.Recaps.Domain.Year2026;
 using ScoreTracker.Recaps.Infrastructure;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.TestData;
 using ScoreTracker.Tests.TestHelpers;
 using Xunit;
@@ -82,7 +83,7 @@ public sealed class RecapMakerTests
 
         var areEnoughLeft = odd * 50 <= players;
         Assert.Equal((areEnoughLeft, areEnoughLeft ? players - odd : null), (workedOut.Single(player => player.UserId == me.Id).Recap != null, shared?.Players));
-        Assert.Equal(theOdd.ToHashSet(), workedOut.Where(player => player.Part == null).Select(player => player.UserId).ToHashSet());
+        Assert.Equal(areEnoughLeft ? theOdd.ToHashSet() : [], workedOut.Where(player => player.Part == null).Select(player => player.UserId).ToHashSet());
 
         foreach (var player in workedOut) known.Put(player, AMadeUpYear.InDecember);
         maker.Make(new PlayersRead(people.WhatThereWas(), new Dictionary<Guid, PlayerScores> { [me.Id] = me.Scores }, [me]), known, AMadeUpYear.InDecember);
@@ -90,6 +91,30 @@ public sealed class RecapMakerTests
         Assert.Empty(known.WhoIsBehind());
         Assert.All(theOdd, player => Assert.Single(log.Invocations, call => call.Method.Name == nameof(ILogger.Log)
             && call.Arguments[2].ToString() == $"Comparing anybody with {player} failed"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-007")]
+    [Trait("Verifies", "DECK-028")]
+    public void ALackOfMemoryIsNobodysFault()
+    {
+        var (log, titles, shares) = (new Mock<ILogger<RecapMaker>>(), new Mock<IReadOnlyList<Name>>(), new Mock<IReadOnlyDictionary<Badge2026, Share>>());
+        titles.Setup(all => all.GetEnumerator()).Throws<OutOfMemoryException>();
+        shares.Setup(all => all[It.IsAny<Badge2026>()]).Throws<OutOfMemoryException>();
+        var maker = new RecapMaker(log.Object);
+        var people = new EverybodyBuilder().With(Playing(3), Playing(3));
+        var (charts, me, other) = (new ChartsOfTheYear(people.WhatThereWas()), people.Players[0], people.Players[1]);
+        var part = maker.PartOf(other, charts)!;
+        part = part with { Year = part.Year! with { Shares = shares.Object } };
+        var known = new KnownPlayers(new Dictionary<Guid, KnownPlayer> { [other.Id] = new(part, null, AMadeUpYear.InDecember, RulesOf2026.MadeBy, true) },
+            new Dictionary<Guid, DateTimeOffset?> { [other.Id] = null });
+
+        Assert.Throws<OutOfMemoryException>(() => maker.PartOf(me with { Titles = titles.Object }, charts));
+        Assert.Throws<OutOfMemoryException>(() => maker.Make(new PlayersRead(people.WhatThereWas(),
+            new Dictionary<Guid, PlayerScores> { [me.Id] = me.Scores }, [me]), known, AMadeUpYear.InDecember));
+
+        Assert.Same(part, known.All[other.Id].Part);
+        log.VerifyNoOtherCalls();
     }
 
     [Fact]

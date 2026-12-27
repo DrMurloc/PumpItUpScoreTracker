@@ -119,7 +119,7 @@ more notes, 16% more Misses or 42% more Bads.
 
 ### Requirement: Y26FEAT-007 Everything of something
 These MUST be earned as the table says. A folder MUST have five charts or more to count, singles and doubles only (see
-CATALOG-008).
+CATALOG-008). Titles MUST be those held when the recap is worked out, one from after the time it covers included.
 
 | Achievement | What it takes | Told with |
 |---|---|---|

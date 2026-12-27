@@ -116,7 +116,7 @@ internal sealed class RecapSaga(
         {
             await WorkOutTogether(edition, players, cancellationToken);
         }
-        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        catch (Exception ex) when (ex is not OutOfMemoryException && !cancellationToken.IsCancellationRequested)
         {
             if (players.Count > 1)
             {

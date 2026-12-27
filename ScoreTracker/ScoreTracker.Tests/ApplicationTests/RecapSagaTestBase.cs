@@ -165,6 +165,14 @@ public abstract class RecapSagaTestBase
         TheSiteStarts();
     }
 
+    private protected Mock<IReadOnlyDictionary<Badge2026, Share>> MemoryRunsShortWith(Guid player)
+    {
+        var (kept, shares) = (_parts[player], new Mock<IReadOnlyDictionary<Badge2026, Share>>());
+        shares.Setup(all => all[It.IsAny<Badge2026>()]).Throws<OutOfMemoryException>();
+        _parts[player] = kept with { Part = kept.Part! with { Year = kept.Part.Year! with { Shares = shares.Object } } };
+        return shares;
+    }
+
     private protected RecapReader Reader()
     {
         _boards.Setup(b => b.GetAccountPlacements(It.IsAny<MixEnum>(), RecapEditions.Year2026.From,
