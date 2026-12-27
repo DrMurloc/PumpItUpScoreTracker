@@ -121,12 +121,20 @@ somewhere MUST be a real link, so it works before the live connection is up and 
 
 ### Requirement: LIB-009 A moment is written the reader's way
 A date or a time MUST be written in the reader's language and time zone. One that says how long ago something was MUST
-say so in minutes, hours or days for a week and be a date after that, with the year when it isn't this year.
+say so in minutes, hours or days for a week and be a date after that, with the year when it isn't this year. On a
+board whose days turn at an hour of their own it MUST say minutes or hours for twelve hours, and then "today",
+"yesterday" or the name of the day, by the board's days. A day's name MUST be the one people say: in Portuguese
+"segunda", not "segunda-feira".
 
 #### Scenario: two readers of one moment
 - **GIVEN** a comment was written at 23:30 UTC on 20 October
 - **WHEN** a reader in Seoul and one in San Francisco look at its date in December
 - **THEN** the first reads 21 October and the second 20 October, each in their own language
+
+#### Scenario: a night before the board's day turns
+- **GIVEN** a board's days turn at 05:00 UTC, and a score came in at 03:00 UTC on Thursday 2026-11-26
+- **WHEN** somebody looks at it at 20:00 UTC on 2026-11-26
+- **THEN** it reads "yesterday"
 
 ### Requirement: LIB-010 Nothing there and nothing loaded are two different things
 A list with nothing in it MUST say why it is empty. One that couldn't be loaded MUST say that instead, with a way to try
