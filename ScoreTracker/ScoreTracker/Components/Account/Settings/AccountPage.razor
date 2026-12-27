@@ -76,8 +76,9 @@
     private AccountSetting? _open;
     private MixEnum _mix;
     private bool? _isWide;
+    private bool _isAsked;
     private bool _isStaying;
-    private IJSObjectReference? _script;
+    private readonly TaskCompletionSource<IJSObjectReference> _script = new();
     private DotNetObjectReference<AccountPage>? _self;
 
     [Parameter] public AccountSetting? Opens { get; set; }
@@ -86,7 +87,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _open = Opens ?? AccountSettings.First;
+        (_open, _isAsked) = (Opens ?? AccountSettings.First, Opens != null);
         _mix = await UiSettings.GetSelectedMix();
         _account = new AccountChanges(await AccountAnswers.ReadAsync(CurrentUser.User, _mix, Mediator), L, Toasts, Log, Clock, InvokeAsync, StateHasChanged);
     }
@@ -95,9 +96,10 @@
     {
         if (!firstRender) return;
         _self = DotNetObjectReference.Create(this);
-        _script = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/account.js");
-        _isWide = await _script.InvokeAsync<bool>("start", _self, PageId, SheetId, ForTheScript(AccountSettings.First), Opens == null ? null : ForTheScript(Opens));
-        if (_isWide == false && Opens == null) _open = null;
+        var script = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/account.js");
+        _isWide = await script.InvokeAsync<bool>("start", _self, PageId, SheetId, ForTheScript(AccountSettings.First), Opens == null ? null : ForTheScript(Opens));
+        if (_isWide == false && !_isAsked) _open = null;
+        _script.SetResult(script);
         StateHasChanged();
     }
 
@@ -114,7 +116,7 @@
     public void Closed()
     {
         _open = null;
-        _account?.Settle();
+        _account?.Leave();
         StateHasChanged();
     }
 
@@ -122,11 +124,12 @@
     {
         _account?.Dispose();
         _self?.Dispose();
-        if (_script == null) return;
+        if (!_script.Task.IsCompletedSuccessfully) return;
         try
         {
-            await _script.InvokeVoidAsync("stop");
-            await _script.DisposeAsync();
+            var script = await _script.Task;
+            await script.InvokeVoidAsync("stop");
+            await script.DisposeAsync();
         }
         catch (JSDisconnectedException)
         {
@@ -135,10 +138,11 @@
 
     private async Task OpenAsync(AccountSetting setting)
     {
-        if (setting != _open) _account!.Settle();
-        _open = setting;
+        if (setting != _open) _account!.Leave();
+        (_open, _isAsked) = (setting, true);
         StateHasChanged();
-        await _script!.InvokeVoidAsync("show", ForTheScript(setting));
+        var script = await _script.Task;
+        await script.InvokeVoidAsync("show", ForTheScript(setting));
     }
 
     private static object ForTheScript(AccountSetting setting) => new { setting.Name, setting.Address };

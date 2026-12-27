@@ -232,6 +232,22 @@ public sealed class AccountPageTests : AccountTestBase
 
     [Fact]
     [Trait("Verifies", "ACCOUNT-021")]
+    public async Task ARowPressedBeforeTheScriptIsThereOpensOnceItIs()
+    {
+        var start = Script.Setup<bool>("start", _ => true);
+        var page = Open();
+
+        var press = page.Find("[data-row=language] button.title").ClickAsync(new MouseEventArgs());
+        Assert.Empty(Script.Invocations["show"]);
+        await page.InvokeAsync(() => start.SetResult(false));
+        await press;
+
+        Assert.Single(Script.Invocations["show"]);
+        Assert.Equal(new[] { "language" }, OpenRows(page));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-021")]
     public async Task APageThatChangesItsWidthKeepsTheSettingThatIsOpen()
     {
         var page = Open("/Account?open=api");

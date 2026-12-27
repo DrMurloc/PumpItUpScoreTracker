@@ -21,6 +21,7 @@ public sealed class AccountChanges(
     private Func<AccountAnswers, Task>? _save;
     private Task _saving = Task.CompletedTask;
     private int _asked;
+    private int _setting;
     private ITimer? _timer;
     private bool _isHeld;
     private bool _isOver;
@@ -31,8 +32,8 @@ public sealed class AccountChanges(
 
     public async Task ChangeAsync(AccountAnswers to, Func<AccountAnswers, Task> save)
     {
-        var before = _before ??= Answers;
-        if (!await IsSavedAsync(to, save)) return;
+        var (setting, before) = (_setting, _before ??= Answers);
+        if (!await IsSavedAsync(to, save) || setting != _setting) return;
         (_before, _save) = (_before ?? before, save);
         Say(new WhatWasSaid(l["Account: Saved"], true));
     }
@@ -40,14 +41,21 @@ public sealed class AccountChanges(
     public async Task UndoAsync()
     {
         if (Said is not { CanUndo: true } || _before is not { } before || _save is not { } save) return;
-        if (!await IsSavedAsync(before, save)) return;
+        var setting = _setting;
+        if (!await IsSavedAsync(before, save) || setting != _setting) return;
         Settle();
         Say(l["Put back"]);
     }
 
+    public void Leave()
+    {
+        _setting++;
+        Settle();
+    }
+
     public void Learn(AccountAnswers now)
     {
-        Settle();
+        Leave();
         Answers = _saved = now;
         redraw();
     }
@@ -60,7 +68,7 @@ public sealed class AccountChanges(
         if (_isOver && !isHeld) Settle();
     }
 
-    public void Settle()
+    private void Settle()
     {
         _timer?.Dispose();
         (_timer, Said, _before, _save, _isHeld, _isOver) = (null, null, null, null, false, false);

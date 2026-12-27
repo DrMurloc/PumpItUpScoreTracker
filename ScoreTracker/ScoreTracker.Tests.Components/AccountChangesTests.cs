@@ -156,6 +156,23 @@ public sealed class AccountChangesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-023")]
+    public async Task AChangeSavedAfterItsSettingWasLeftSaysNothingInTheNextOne()
+    {
+        var slow = new TaskCompletionSource();
+        _whenSaving = _ => slow.Task;
+        var change = Pick(MixEnum.XX);
+
+        _account.Leave();
+        slow.SetResult();
+        await change;
+
+        Assert.Null(_account.Said);
+        Assert.Equal(MixEnum.XX, Shown);
+        Assert.Equal(new MixEnum?[] { MixEnum.XX }, _saves);
+    }
+
+    [Fact]
     public async Task WhatIsLearnedInBetweenEndsTheUndo()
     {
         await Pick(MixEnum.XX);

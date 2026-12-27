@@ -138,6 +138,21 @@ public sealed class AccountThreeSettingsTests : AccountTestBase
         Assert.EndsWith("/Culture/Clear?redirectUrl=%2FAccount%3Fopen%3Dlanguage", Nav.Uri);
     }
 
+    public static TheoryData<string> Languages() => new(SupportedCultures.Codes());
+
+    [Theory]
+    [MemberData(nameof(Languages))]
+    [Trait("Verifies", "ACCOUNT-019")]
+    public void EveryLanguageHasItsNameAndItsLettersInTheList(string language)
+    {
+        Settings["Culture"] = language;
+
+        var page = Open();
+
+        Assert.Equal(SupportedCultures.NativeNameFor(language), Row(page, "language"));
+        Assert.NotEmpty(page.Find("[data-row=language] .ac-glyph").TextContent);
+    }
+
     [Fact]
     [Trait("Verifies", "ACCOUNT-022")]
     public void TheMenuInTheWindowIsAPictureOfIt()
