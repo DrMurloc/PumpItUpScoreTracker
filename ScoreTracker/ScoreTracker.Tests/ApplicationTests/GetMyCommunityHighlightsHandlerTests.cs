@@ -15,6 +15,7 @@ using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.TestData;
+using ScoreTracker.Tests.TestHelpers;
 using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
@@ -28,7 +29,8 @@ public sealed class GetMyCommunityHighlightsHandlerTests
     private readonly Mock<IMediator> _mediator = new();
 
     private GetMyCommunityHighlightsHandler Handler() =>
-        new(_index.Object, _currentUser.Object, _mediator.Object);
+        new(_index.Object, _currentUser.Object, _mediator.Object,
+            ACommunityMap.FinderOver(new Mock<ICommunityRepository>(), _currentUser));
 
     private void LoggedInAs(Guid userId)
     {
@@ -38,7 +40,7 @@ public sealed class GetMyCommunityHighlightsHandlerTests
 
     private void IndexReturns(params Guid[] eventIds) =>
         _index.Setup(h => h.GetVisibleEventIds(It.IsAny<Guid>(), It.IsAny<IReadOnlyCollection<Name>>(),
-                It.IsAny<MixEnum>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+                It.IsAny<bool>(), It.IsAny<MixEnum>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(eventIds);
 
     private void PayloadsAre(params PlayerHighlightRecord[] records) =>
@@ -148,6 +150,6 @@ public sealed class GetMyCommunityHighlightsHandlerTests
 
         Assert.Empty(feed);
         _index.Verify(h => h.GetVisibleEventIds(It.IsAny<Guid>(), It.IsAny<IReadOnlyCollection<Name>>(),
-            It.IsAny<MixEnum>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+            It.IsAny<bool>(), It.IsAny<MixEnum>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }

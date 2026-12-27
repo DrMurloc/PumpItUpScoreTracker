@@ -11,4 +11,5 @@ namespace ScoreTracker.Components;
 [EventHandler("onsavestopped", typeof(SaveStoppedEventArgs), true, true)]
 [EventHandler("onsavetouched", typeof(SaveTouchedEventArgs), true, true)]
 [EventHandler("onchartopened", typeof(ChartOpenedEventArgs), true, true)]
+[EventHandler("onlightpicked", typeof(LightPickedEventArgs), true, true)]
 public static class EventHandlers;

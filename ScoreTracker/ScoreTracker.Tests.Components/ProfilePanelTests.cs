@@ -16,6 +16,7 @@ using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.CommunityTools.Contracts;
 using ScoreTracker.CommunityTools.Contracts.Queries;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Identity.Contracts;
 using ScoreTracker.Identity.Contracts.Commands;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.Web.Services;
@@ -30,6 +31,7 @@ using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
@@ -167,6 +169,69 @@ public sealed class ProfilePanelTests : ComponentTestBase
             Times.Once);
         _uiSettings.Verify(u => u.ClearSetting(HardmodeOptIn.SettingKey, It.IsAny<CancellationToken>()), Times.Once);
         Assert.False(NavigatedTo("/Account"));
+    }
+
+    private void IPlayIn(string? country, string? state)
+    {
+        CurrentUser.Setup(c => c.User).Returns(new User(UserId, Name.From("Jordan Alvarez"), true, null,
+            new Uri("https://example.invalid/a.png"), country, State: state == null ? null : UsState.From(state)));
+    }
+
+    private static MudSelect<string>? Field(IRenderedComponent<ProfilePanel> panel, string label)
+    {
+        return panel.FindComponents<MudSelect<string>>().Select(f => f.Instance).SingleOrDefault(f => f.Label == label);
+    }
+
+    private static Task PickAsync(IRenderedComponent<ProfilePanel> panel, string label, string? value)
+    {
+        return panel.InvokeAsync(() => Field(panel, label)!.ValueChanged.InvokeAsync(value));
+    }
+
+    private UpdateUserCommand LastSave =>
+        _mediator.Invocations.Select(call => call.Arguments[0]).OfType<UpdateUserCommand>().Last();
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-026")]
+    public async Task TheStateStandsUnderCountryWhileThatIsTheUnitedStatesAndIsSavedAtOnce()
+    {
+        Toggles.Set(FeatureToggle.CommunityMap, FeatureState.Live);
+        IPlayIn("Chile", null);
+        var panel = RenderWithStoredLanguage(null);
+        Assert.Null(Field(panel, "State"));
+
+        await PickAsync(panel, "Country", Places.UnitedStates);
+        Assert.Equal(new UpdateUserCommand("Jordan Alvarez", true, Places.UnitedStates), LastSave);
+        Assert.Equal(new[] { "Country", "State", "Language" },
+            panel.FindComponents<MudSelect<string>>().Select(f => f.Instance.Label).Take(3));
+        Assert.Equal("Whoever sees your country sees your state too.", Field(panel, "State")!.HelperText);
+
+        await PickAsync(panel, "State", "OR");
+        Assert.Equal(new UpdateUserCommand("Jordan Alvarez", true, Places.UnitedStates, new StatePick(UsState.From("OR"))),
+            LastSave);
+        Assert.Equal("OR", Field(panel, "State")!.Value);
+
+        await PickAsync(panel, "State", "none");
+        Assert.Equal(new UpdateUserCommand("Jordan Alvarez", true, Places.UnitedStates, new StatePick(null)), LastSave);
+
+        await PickAsync(panel, "State", "OR");
+        await PickAsync(panel, "Country", null);
+        Assert.Equal(new UpdateUserCommand("Jordan Alvarez", true, null), LastSave);
+        Assert.Null(Field(panel, "State"));
+        await PickAsync(panel, "Country", Places.UnitedStates);
+        Assert.Equal("none", Field(panel, "State")!.Value);
+    }
+
+    [Fact]
+    public async Task WhileTheMapIsHiddenTheProfileShowsNoStateAndItsSavesLeaveItAlone()
+    {
+        IPlayIn(Places.UnitedStates, "OR");
+        var panel = RenderWithStoredLanguage(null);
+        Assert.Null(Field(panel, "State"));
+
+        await panel.InvokeAsync(() => panel.FindComponents<MudTextField<string>>().Single(f => f.Instance.Label == "Username")
+            .Instance.ValueChanged.InvokeAsync("MURLOCSLAYER"));
+
+        Assert.Equal(new UpdateUserCommand("MURLOCSLAYER", true, Places.UnitedStates), LastSave);
     }
 
     private const string RiseCaption = "Some Phoenix 2 songs open only with a linked RISE account. While this is off, " +

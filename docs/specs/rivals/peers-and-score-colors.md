@@ -70,9 +70,9 @@ being measured; a source with nobody in it on that mix or type MUST count nobody
 The peer choice MUST be one setting (`Universal__PeerSources`) for every mix and chart type. A player who has never
 saved it MUST have Competitive level ticked alone; a player who saved with nothing ticked MUST have no peers. Your
 peers MUST list the sources the player could tick on the mix in view - Rivals, Competitive level and PUMBILITY peers,
-then their communities, their own clubs first, then their country, then World, each group by name with a country noted
-"Your region" - and MUST grey out PUMBILITY peers, unable to be changed, on a mix that does not play by Phoenix 2's
-PUMBILITY rules.
+then their communities, the ones players made first, then the countries they are in (see PLACE-009), then World, each
+group by name with a country noted "Your region" - and MUST grey out PUMBILITY peers, unable to be changed, on a mix
+that does not play by Phoenix 2's PUMBILITY rules.
 
 #### Scenario: a player who never chose
 - **GIVEN** PlayerFive has never changed their peers

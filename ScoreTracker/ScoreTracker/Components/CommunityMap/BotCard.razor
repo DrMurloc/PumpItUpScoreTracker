@@ -1,0 +1,45 @@
+@using Microsoft.Extensions.Options
+@using ScoreTracker.Data.Configuration
+@inject IOptions<DiscordConfiguration> Discord
+
+@if (!string.IsNullOrWhiteSpace(Discord.Value.ClientId))
+{
+    <Panel Title="@L["Add the PIU Scores bot to your Discord server"]" Note="@L["Invite the bot, then run /piu register in any channel to start its feeds and commands."]">
+        <div class="piu-actions">
+            @Invitation
+            <Button Kind="Kind.Quiet" Opens="@Features">@L["What can it do?"]</Button>
+        </div>
+    </Panel>
+    <Dialog Id="@Features" Title="@L["The PIU Scores bot"]" Eyebrow="@L["Everything it can do in your server"]">
+        <ChildContent>
+            <div class="piu-stack">
+                <SectionHead Title="@L["Feeds — register a channel once, the bot keeps it fed"]" HeadingLevel="3" />
+                <ul class="piu-list" aria-label="@L["Feeds"]">
+                    <ListRow Title="/piu register community" Note="@L["score session cards, new titles, and member announcements for your community"]" TagWords="@L["Per-channel language"]"><Lead><Icon Name="IconName.Communities" /></Lead></ListRow>
+                    <ListRow Title="/piu register weekly" Note="@L["Weekly Charts results and each new lineup"]"><Lead><Icon Name="IconName.Event" /></Lead></ListRow>
+                    <ListRow Title="/piu register daily" Note="@L["Daily Step — yesterday's board and today's chart"]"><Lead><Icon Name="IconName.ThisWeek" /></Lead></ListRow>
+                    <ListRow Title="/piu register official" Note="@L["the official leaderboards' weekly digest"]"><Lead><Icon Name="IconName.OfficialPlace" /></Lead></ListRow>
+                </ul>
+                <SectionHead Title="@L["Commands — anyone in the server can use these"]" HeadingLevel="3" />
+                <ul class="piu-list" aria-label="@L["Commands"]">
+                    <ListRow Title="/piu calc" Note="@L["Calculate a Phoenix score from a result screen"]"><Lead><Icon Name="IconName.Calculator" /></Lead></ListRow>
+                    <ListRow Title="/piu chart" Note="@L["pull up a chart's stats and similar charts, with links to its pages"]"><Lead><Icon Name="IconName.Search" /></Lead></ListRow>
+                    <ListRow Title="/piu random" Note="@L["draw a random set of charts, presets included"]"><Lead><Icon Name="IconName.Randomizer" /></Lead></ListRow>
+                    <ListRow Title="/piu suggest" Note="@L["personalized chart suggestions, sent privately"]"><Lead><Icon Name="IconName.Suggest" /></Lead></ListRow>
+                    <ListRow Title="/piu feeds" Note="@L["see and manage what this channel is registered for"]"><Lead><Icon Name="IconName.Table" /></Lead></ListRow>
+                </ul>
+                <Notice Title="@L["Speaks your language."]">@L["Every feed can post in its own language — pick one when registering; replies to commands follow each player's account language."]</Notice>
+            </div>
+        </ChildContent>
+        <Foot>
+            <Button ClosesDialog="true">@L["Close"]</Button>
+            @Invitation
+        </Foot>
+    </Dialog>
+}
+
+@code {
+    private const string Features = "bot-features";
+
+    private RenderFragment Invitation => @<Button Kind="Kind.Primary" Icon="IconName.Bot" Href="@DiscordBotInvite.UrlFor(Discord.Value.ClientId!)" target="_blank" rel="noopener">@L["Add the bot"]</Button>;
+}

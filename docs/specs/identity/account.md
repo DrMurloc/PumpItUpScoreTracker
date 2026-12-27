@@ -69,15 +69,17 @@ player's country or "No country", and save a pick as soon as it is made (see ACC
 - **THEN** their account has no country
 
 ### Requirement: ACCOUNT-006 Each profile save announces the saved account
-Every save of the username, the country or Public - on `/Account` or on `/Setup` - and every lock and unlock (see
-ACCOUNT-016) MUST publish `UserUpdatedEvent` carrying the account as it was just saved, as the table says; a merge and
-its undo publish it too (see MERGE-011, MERGE-015). World and the country communities answer it (see CMTY-012,
-CMTY-013).
+Every save of the username, the country, the state or Public - on `/Account` or on `/Setup` - and every lock and
+unlock (see ACCOUNT-016) MUST publish `UserUpdatedEvent` carrying the account as it was just saved, as the table says;
+a merge and its undo publish it too (see MERGE-011, MERGE-015). World and the country communities answer it (see
+CMTY-012, CMTY-013).
 
 | `UserUpdatedEvent` field | Carries |
 |---|---|
 | `UserId` | the account |
 | `Country` | the saved country, or none when the account has none |
+| `State` | the saved state, or none when the account has none |
+| `CountryBefore`, `StateBefore` | the country and state the account had until this save; none after a lock, an unlock, a merge or its undo |
 | `IsPublic` | whether the saved account is public |
 
 #### Scenario: going public is announced
@@ -450,3 +452,19 @@ import and play session shows up here, and you can take any of them back." in th
 - **WHEN** they press Undo beside it in Your data
 - **THEN** Undo an import opens with that import picked
 - **AND** nothing is undone yet
+
+### Requirement: ACCOUNT-026 A state, for the United States
+While the country is the United States of America, `/Account` MUST show a State field right under Country, listing "No
+state" first, then the 50 states and the District of Columbia by name, with "Whoever sees your country sees your state
+too." under it, and MUST save a pick as soon as it is made. With any other country, or none, it MUST NOT be shown, and
+the account MUST hold no state. The country and the state MUST be saved in one step.
+
+#### Scenario: another country takes the state along
+- **GIVEN** PlayerTwentyFive's country is the United States of America and their state is Oregon
+- **WHEN** they pick Canada in the Country field
+- **THEN** their account's country is Canada and it has no state
+
+#### Scenario: picking a state
+- **GIVEN** PlayerTwentyFive's country is the United States of America and they have no state
+- **WHEN** they pick Oregon in the State field
+- **THEN** their account's state is Oregon

@@ -11,7 +11,7 @@ public sealed record Choice<T>([property: Says("What’s picked.")] T Value, [pr
     [Says("How many are behind it.")]
     public int? Count { get; init; }
 
-    [Says("A number over its word: `17,737.55`. For a `Segmented`.")]
+    [Says("A number of its own: `17,737.55`. Over the word in a `Segmented`, in front of it in `StatPicks`.")]
     public string? Figure { get; init; }
 
     [Says("In front of the words.")]

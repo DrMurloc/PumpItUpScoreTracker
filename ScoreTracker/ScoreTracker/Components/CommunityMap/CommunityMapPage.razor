@@ -1,0 +1,194 @@
+@using ScoreTracker.Communities.Contracts.Commands
+@using ScoreTracker.SharedKernel.ValueTypes
+@using ScoreTracker.Web.Components.Leaderboards
+@using System.Text.Json
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IUiSettingsAccessor UiSettings
+@inject FeatureGate Features
+@inject IDateTimeOffsetAccessor Clock
+@inject Toasts Toasts
+@inject IJSRuntime Browser
+@inject ILogger<CommunityMapPage> Log
+
+<PageTitle>@L["Communities"]</PageTitle>
+<MapStyles />
+
+<div class="cm-page">
+    <PageFrame>
+        @if (_answers is not { } answers || !_hasScript)
+        {
+            <MapSkeleton />
+        }
+        else
+        {
+            <div class="cm-home" data-cm data-cm-numbers="@_numbers!.Json" data-cm-words="@_words" data-cm-inside="@_inside?.Key" data-cm-dark="@Mark(answers.IsDark)">
+                <PageHead Title="@L["Communities"]" Note="@(answers.IsDark ? L["No sessions recorded yet."].Value : null)" Actions="@(answers.Reader == null ? null : MakesOne)">
+                    <ChildContent>@if (!answers.IsDark) {<p class="piu-lede" data-cm-lede></p>}</ChildContent>
+                </PageHead>
+                <YoursRow Answers="answers" />
+                <div class="cm-stats">
+                    <StatPicks T="string" Label="@L["What lights the map"]" Items="@(answers.IsDark ? [] : answers.Stats.Select(stat => new Choice<string>(stat.ToString(), "")).ToArray())" Value="@(nameof(ActivityStat.Played))" data-cm-stats>
+                        <Covers><span data-cm-covers></span></Covers>
+                        <End>
+                            @foreach (var group in answers.OnTheMap.Where(place => place.Inside.Count > 0).Prepend(answers.World))
+                            {
+                                <a @key="group.Key" class="cm-rank" href="@RankingOf(group)" data-cm-rank="@group.Key" hidden="@(group.Key != (_inside?.Key ?? MapGroup.WorldKey))">@if (group.Kind == GroupKind.World) {@L["World ranking"]} else {<span class="piu-hide">@($"{group.Name} ")</span>@L["Ranking"]}@if (answers.YourPlaceIn(group) is { } place) {<b>#@place.Place</b>}<Icon Name="IconName.On" /></a>
+                            }
+                        </End>
+                    </StatPicks>
+                </div>
+                <div class="cm-world">
+                    <LightMap Label="@L["Where people play"]" Places="_places" World="@AtTheFoot(answers.World)" Communities="_communities" Legend="Legend" Inside="@_inside?.Key" You="@Home" data-cm-map />
+                </div>
+                <div class="cm-now" data-cm-now>
+                    @foreach (var group in answers.Groups.Where(group => group.Kind == GroupKind.World || group.Counted.Players > 0))
+                    {
+                        <GroupCard @key="group.Key" Group="group" Answers="answers" Ranking="@RankingOf(group)" IsJoining="group.Key == _joining" OnJoin="JoinAsync" OnLeave="LeaveAsync" />
+                    }
+                    <LatestRow Lines="_numbers.Lines" Mix="answers.Mix" Charts="answers.Charts" />
+                </div>
+                <div class="cm-when">
+                    @if (!answers.IsDark)
+                    {
+                        <DayBars Days="FourWeeks" Today="answers.Today" data-cm-days />
+                    }
+                </div>
+                <div class="cm-all"><CommunityList Answers="answers" Joining="_joining" OnJoin="JoinAsync" /></div>
+                <div class="cm-side"><BotCard /></div>
+                <span class="piu-hide" role="status" data-cm-aloud></span>
+            </div>
+            @if (answers.Reader != null)
+            {
+                <CreateDialog OnCreated="ShowNewAsync" />
+            }
+        }
+    </PageFrame>
+</div>
+
+@code {
+    private static readonly DayBar[] FourWeeks = Enumerable.Repeat(new DayBar(0, ""), 28).ToArray();
+
+    private MapAnswers? _answers;
+    private MapNumbers? _numbers;
+    private MapTurn _turn = new(0, null);
+    private MapGroup? _inside;
+    private IReadOnlyList<LightPlace> _places = [];
+    private IReadOnlyList<LightCommunity> _communities = [];
+    private string _words = "";
+    private string? _joining;
+    private bool _hasScript;
+
+    [Parameter] public string? Place { get; set; }
+
+    private LightLegend Legend => new(L["Communities: today"], L["Communities: last 7 days"], L["Communities: before"]);
+
+    private RenderFragment MakesOne => @<Button Icon="IconName.Add" Opens="@CreateDialog.Name" data-cm-make>@L["Create Community"]</Button>;
+
+    private string? Home
+    {
+        get
+        {
+            var homes = _answers!.Places.Where(place => place.IsYourHome).ToLookup(place => place.Kind, place => place.Key);
+            var country = homes[GroupKind.Country].FirstOrDefault();
+            return homes[GroupKind.State].FirstOrDefault() ?? (country == Places.UnitedStates ? MapGroup.NotSetKey : country);
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReadAsync();
+        _words = JsonSerializer.Serialize(MapWords.Of(_answers!.Stats, L), JsonSerializerOptions.Web);
+        _inside = _answers.OnTheMap.FirstOrDefault(place => place.Inside.Count > 0 && string.Equals(place.Key, Place, StringComparison.OrdinalIgnoreCase));
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Browser.InvokeVoidAsync("import", "./js/community-map.js");
+        _hasScript = true;
+        StateHasChanged();
+    }
+
+    private async Task ReadAsync(Func<MapAnswers, string?>? turnTo = null)
+    {
+        _answers = await MapAnswers.ReadAsync(await UiSettings.GetSelectedMix(), CurrentUser.IsLoggedIn ? CurrentUser.User : null, Mediator, L);
+        if (turnTo != null) _turn = new MapTurn(_turn.Number + 1, turnTo(_answers));
+        _numbers = MapNumbers.Of(_answers, _turn, Clock.Now);
+        _places = _answers.OnTheMap.Select(OnTheMap).ToArray();
+        _communities = _answers.Communities.OrderByDescending(community => community.IsYourOwn).ThenByDescending(community => community.Community!.LastPlayedAt).Select(AtTheFoot).ToArray();
+    }
+
+    private async Task JoinAsync(MapGroup group)
+    {
+        if (_joining != null) return;
+        _joining = group.Key;
+        try
+        {
+            await Mediator.Send(new JoinCommunityCommand(group.Community!.Name, null));
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "Joining failed");
+            Toasts.Fail(L["There was an error while joining the community"]);
+            return;
+        }
+        finally
+        {
+            _joining = null;
+        }
+
+        await ReadAsync(_ => group.Key);
+        Toasts.Say(group.IsPlace ? L["You’re a guest in {0}. Your light stays at home.", group.Name] : L["You’re in {0}, and your light is on there.", group.Name]);
+    }
+
+    private async Task LeaveAsync(MapGroup group)
+    {
+        await Mediator.Send(new LeaveCommunityCommand(group.Community!.Name));
+        await ReadAsync(answers => answers.Groups.Any(each => each.Key == group.Key) ? group.Key : null);
+        Toasts.Say(L["You’ve left {0}.", group.Name]);
+    }
+
+    private async Task ShowNewAsync(string name)
+    {
+        await ReadAsync(answers => answers.Communities.FirstOrDefault(community => community.IsYourOwn && community.Name.Equals(name, StringComparison.OrdinalIgnoreCase))?.Key);
+        Toasts.Say(L["{0} is yours. Its first light is you.", name]);
+    }
+
+    private string? RankingOf(MapGroup group) => group.Kind == GroupKind.World && Features.IsOn(FeatureToggle.Leaderboards) ? LeaderboardsFrame.Rankings : group.Ranking;
+
+    private LightPlace OnTheMap(MapGroup group)
+    {
+        var hasStates = group.Kind == GroupKind.Country && group.Inside.Count > 0;
+        var faint = Places.All.Where(place => hasStates && place.Kind == PlaceKind.State && group.Inside.All(state => state.Key != place.Name)).Select(Faint);
+        return new LightPlace(group.Key, group.Name, group.Place is { } place ? PlaceSigns.LettersOf(place) : "", group.Place?.X ?? 0, group.Place?.Y ?? 0)
+        {
+            About = group.Kind == GroupKind.NotSet ? L.Players(group.Counted.Players) : L.Members(group.Counted.Players),
+            Said = "",
+            Lights = group.Counted.Players,
+            IsNotSet = group.Kind == GroupKind.NotSet,
+            HasStates = hasStates,
+            Inside = group.Inside.Select(OnTheMap).Concat(faint).OrderBy(place => place.IsNotSet).ToArray(),
+            Yours = !group.IsYourHome ? null : group.Kind switch
+            {
+                GroupKind.BigRegion => L["Communities: your region"].Value,
+                GroupKind.State => L["your state"].Value,
+                _ => L["your country"].Value
+            }
+        };
+    }
+
+    private static LightPlace Faint(Place state) => new(state.Name, state.Name, PlaceSigns.LettersOf(state), state.X, state.Y) { About = "", Said = "" };
+
+    private LightCommunity AtTheFoot(MapGroup group) => new(group.Key, group.Name)
+    {
+        About = L.Members(group.Counted.Players),
+        Said = "",
+        Lights = group.Counted.Players,
+        Homes = group.Kind == GroupKind.Community ? MapNumbers.HomesOf(group.Community!) : new Dictionary<string, int>(),
+        From = L["{0} from {1}", "{0}", group.Name],
+        Yours = group.IsYourOwn ? L["you’re in it"].Value : null
+    };
+
+    private static string? Mark(bool isOn) => isOn ? "" : null;
+}

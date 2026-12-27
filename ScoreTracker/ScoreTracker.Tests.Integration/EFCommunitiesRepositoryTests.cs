@@ -169,7 +169,6 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "CMTY-001")]
     public async Task GetCommunitiesReturnsCommunitiesTheUserIsMemberOf()
     {
         var user = Guid.NewGuid();
@@ -250,7 +249,6 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "CMTY-001")]
     public async Task GetPublicCommunitiesReturnsOnlyPublicAndPublicWithCodeCommunities()
     {
         var owner = Guid.NewGuid();

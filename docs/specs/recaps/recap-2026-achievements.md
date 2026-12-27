@@ -195,7 +195,7 @@ DECK-011 picks.
 
 ### Requirement: Y26FEAT-012 For the flag and the community
 These MUST be earned as the table says. A community MUST be one players made themselves, never World or a country's
-(see CMTY-001), and its people and a flag's are those with a play on Phoenix 2. Days MUST be each player's own (see
+(see PLACE-001), and its people and a flag's are those with a play on Phoenix 2. Days MUST be each player's own (see
 Y26BADGE-009), and a run MUST be days one after the other with a dated play by somebody there. On a flag's days plays
 on Phoenix since 1 July 2026 MUST count too, also those of somebody who only plays Phoenix, whose own days go by them.
 A play on Phoenix 2 dated before it opened (see Y26BADGE-010) MUST NOT count here.

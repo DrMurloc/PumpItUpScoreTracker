@@ -1,7 +1,10 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.OfficialMirror.Infrastructure.Entities;
+using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.Recaps.Domain.Year2026;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -19,6 +22,8 @@ public sealed class E2ESeedData
     public static readonly Guid Phoenix2MixId = Guid.Parse("A9B7D3C1-52E8-4F06-9B1A-2F8C33E01948");
 
     public static readonly Guid RiseMixId = Guid.Parse("8FF3F8AA-3870-4FFB-85F6-97340E091506");
+
+    private static readonly JsonSerializerOptions WinsAsStored = new() { Converters = { new JsonStringEnumConverter() } };
 
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
@@ -375,13 +380,13 @@ public sealed class E2ESeedData
         return SeedCommunityAsync(name, privacy, owner, new[] { owner }, cancellationToken);
     }
 
-    private async Task<Guid> SeedCommunityAsync(string name, string privacy, Guid owner, IEnumerable<Guid> members,
-        CancellationToken cancellationToken)
+    public async Task<Guid> SeedCommunityAsync(string name, string privacy, Guid owner, IEnumerable<Guid> members,
+        CancellationToken cancellationToken = default, bool isRegional = false)
     {
         var community = Guid.NewGuid();
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[Community] ([Id], [Name], [OwningUserId], [PrivacyType], [IsRegional], [DefaultAdminPermissions]) VALUES ({community}, {name}, {owner}, {privacy}, {false}, {0})",
+            $"INSERT INTO [scores].[Community] ([Id], [Name], [OwningUserId], [PrivacyType], [IsRegional], [DefaultAdminPermissions]) VALUES ({community}, {name}, {owner}, {privacy}, {isRegional}, {0})",
             cancellationToken);
         foreach (var member in members)
             await context.Database.ExecuteSqlInterpolatedAsync(
@@ -389,6 +394,38 @@ public sealed class E2ESeedData
                 cancellationToken);
 
         return community;
+    }
+
+    public Task SeedPlaceAsync(string name, IEnumerable<Guid> members, CancellationToken cancellationToken = default)
+    {
+        return SeedCommunityAsync(name, "Public", Guid.Empty, members, cancellationToken, isRegional: true);
+    }
+
+    public async Task SeedHomeAsync(string country, string? state, params Guid[] players)
+    {
+        await using var context = await _factory.CreateDbContextAsync();
+        await context.User.Where(u => players.Contains(u.Id))
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.CountryName, country).SetProperty(u => u.State, state));
+    }
+
+    public async Task<Guid> SeedSessionAsync(MixEnum mix, Guid userId, DateTimeOffset endedAt, int passes, int upscores = 0,
+        CancellationToken cancellationToken = default)
+    {
+        var session = Guid.NewGuid();
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[ScoreSession] ([Id], [UserId], [MixId], [Source], [StartedAt], [LastActivityAt], [ScoreCount], [NewCount], [UpscoreCount]) VALUES ({session}, {userId}, {MixIds.For(mix)}, {"officialImport"}, {endedAt.AddMinutes(-5)}, {endedAt}, {passes + upscores}, {passes}, {upscores})",
+            cancellationToken);
+        return session;
+    }
+
+    public async Task SeedWinAsync(MixEnum mix, Guid userId, Guid sessionId, DateTimeOffset occurredAt, SignificantWin win,
+        CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[PlayerHighlight] ([EventId], [UserId], [MixId], [OccurredAt], [SessionId], [Payload], [SchemaVersion]) VALUES ({Guid.NewGuid()}, {userId}, {MixIds.For(mix)}, {occurredAt}, {sessionId}, {JsonSerializer.Serialize(new[] { win }, WinsAsStored)}, {PlayerHighlightSchema.CurrentVersion})",
+            cancellationToken);
     }
 
     public async Task LinkBoardPlayersAsync(Guid userId, CancellationToken cancellationToken = default)
@@ -503,11 +540,11 @@ public sealed class E2ESeedData
 
     public async Task SeedMilestoneAsync(Guid userId, Guid? sessionId, DateTimeOffset occurredAt, string kind,
         double? oldValue = null, double? newValue = null, string? title = null, string? detail = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, MixEnum mix = MixEnum.Phoenix)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[PlayerMilestone] ([Id], [UserId], [MixId], [SessionId], [OccurredAt], [Kind], [OldValue], [NewValue], [Title], [Detail]) VALUES ({Guid.NewGuid()}, {userId}, {PhoenixMixId}, {sessionId}, {occurredAt}, {kind}, {oldValue}, {newValue}, {title}, {detail})",
+            $"INSERT INTO [scores].[PlayerMilestone] ([Id], [UserId], [MixId], [SessionId], [OccurredAt], [Kind], [OldValue], [NewValue], [Title], [Detail]) VALUES ({Guid.NewGuid()}, {userId}, {MixIds.For(mix)}, {sessionId}, {occurredAt}, {kind}, {oldValue}, {newValue}, {title}, {detail})",
             cancellationToken);
     }
 

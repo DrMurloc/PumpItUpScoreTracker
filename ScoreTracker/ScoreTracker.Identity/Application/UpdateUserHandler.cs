@@ -33,15 +33,12 @@ internal sealed class UpdateUserHandler : IRequestHandler<UpdateUserCommand>
         if ((existing?.IsContentLocked ?? false) && existing!.Name != request.newName)
             throw new ContentLockedException();
 
-        var newUser = new User(user.Id, request.newName, request.newIsPublic, existing?.GameTag,
-            existing?.ProfileImage ??
+        var before = existing ?? new User(user.Id, request.newName, request.newIsPublic, null,
             new Uri("https://piuimages.arroweclip.se/avatars/4f617606e7751b2dc2559d80f09c40bf.png", UriKind.Absolute),
-            request.newCountry,
-            existing?.IsContentLocked ?? false,
-            existing?.ClaimsInvalidatedAt ?? default,
-            existing?.ImportedProfileImage,
-            existing?.AvatarIsPinned ?? false);
-        await _users.SaveUser(newUser, cancellationToken);
-        await _bus.Publish(UserUpdatedEvent.From(newUser), cancellationToken);
+            null);
+        var saved = (before with { Name = request.newName, IsPublic = request.newIsPublic })
+            .LivingIn(request.newCountry, request.newState is { } pick ? pick.State : before.State);
+        await _users.SaveUser(saved, cancellationToken);
+        await _bus.Publish(UserUpdatedEvent.From(saved, before), cancellationToken);
     }
 }

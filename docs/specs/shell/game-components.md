@@ -199,3 +199,35 @@ swipe and the arrow keys MUST pass it by, and a press MUST still open it.
 - **GIVEN** Stardream D16 is switched off, between Tropicanic S16 and Ghost Bloody Train S15
 - **WHEN** somebody swipes on from Tropicanic S16
 - **THEN** Ghost Bloody Train S15 opens
+
+### Requirement: GAMELIB-029 A field of faces puts the last to play in the middle
+A field of faces MUST put the player who played last in the middle and the others further out the longer ago they
+played, MUST draw a player without a recent day as a small light, and MUST be reachable face by face with the
+keyboard. A press beside a face MUST pick the nearest one. Eight players or fewer MUST each get a line of 28 days with
+the days they played lit.
+
+#### Scenario: four friends
+- **GIVEN** a community of four
+- **WHEN** its field is drawn
+- **THEN** there are four lines of 28 days, the last to play first
+
+### Requirement: GAMELIB-030 The map of lights names every place and can be used without a mouse
+The map of lights MUST draw as many lights for a place as it is told, bright, lit or dim as it is told, and MUST NOT
+say whose a light is. Each place MUST be a button named after the place, its members and its number, on at least 34 by
+34 pixels, and the arrow keys MUST go from one to the next. No two names MUST overlap: one that has no room MUST be
+shortened to letters. A press between two places MUST go to the nearer one.
+
+#### Scenario: a name without room
+- **GIVEN** two places whose names would touch on a phone
+- **WHEN** the map is drawn
+- **THEN** the smaller one shows its letters, and a screen reader still says its name
+
+### Requirement: GAMELIB-031 Coming closer keeps the same lights
+A press on a place that has an inside MUST come closer: its lights MUST move to the places inside it and the others
+MUST leave. "← World" and Escape MUST go back. The stat, the day and a picked community MUST stay as they are. For a
+reader who asked for less motion the other level MUST stand there at once.
+
+#### Scenario: into Europe
+- **GIVEN** the map shows the world with titles picked
+- **WHEN** the reader presses Europe
+- **THEN** the map shows Europe's countries, each with its number of titles
