@@ -26,6 +26,11 @@ const OWN = [['[data-mix]{--glows:initial}[data-mix=phoenix2],.piu-bubble[data-g
   [/var\(--menu-h\)/g, 'var(--menu-h,min(3.25rem,18vw))'],
   [/\.piu-folderpicker>\.in>button/g, '.piu-folderpicker>.in>:is(button,a)'],
   ['>.title .ask{', '>.title [data-how]{'], ['.piu-help .turn{display:flex;width:max-content;margin-top:.625rem}', '.piu-help>.pad>.turn{display:flex;width:max-content;margin-top:.25rem}\n.piu-help>.pad>.turn:first-child{margin-top:.625rem}'], ['.piu-help .how{display:block}.piu-help .how:not(:last-child){margin-bottom:.125rem}\n', ''],
+  ['.piu-filterpanel>.foot>.show.piu-btn', '.piu-dialog[data-filters]>.foot>[data-kind=primary]'], ['.piu-filterpanel>.foot>.clear.piu-btn', '.piu-dialog[data-filters]>.foot>[data-kind=quiet]'], [/\.piu-filterpanel/g, '.piu-dialog[data-filters]'],
+  ['.piu-listbar[data-docked]>:is(.sorts,.filters){display:none}', '.piu-listbar[data-docked]>.sorts{position:absolute}.piu-listbar[data-docked]>.piu-btn,.piu-listbar[data-docked]>.sorts>.order{display:none}'],
+  ['.piu-listbar :is(.order,.filters,.clear)::after', ':is(.piu-listbar .order,.piu-listbar>.piu-btn,.piu-listbar>.on>.piu-btn)::after'], ['.piu-listbar>:is(.view,.sorts,.filters)', '.piu-listbar>:is(.view,.sorts,.piu-btn)'],
+  ['.piu-listbar:has(>.sorts~.filters)', '.piu-listbar:has(>.sorts~.piu-btn)'], ['.piu-listbar>.filters{', '.piu-listbar>.piu-btn{'], [/\.piu-listbar:has\(>\.filters\)/g, '.piu-listbar:has(>.piu-btn)'], [/\.piu-listbar \.clear\{/g, '.piu-listbar>.on>.piu-btn{'],
+  ['.piu-listbar .order>.way{', '.piu-listbar .order>[data-way]{'], [/\.piu-orders>button/g, '.piu-orders>:is(button,a)'], [/\.piu-chip\[data-removable\]>button/g, '.piu-chip[data-removable]>:is(button,a)'],
   ['.piu-stat .n>:is(.piu-grade,.piu-plate){height:.95em}', '.piu-stat .n>.piu-art{--art:.95em}'], ['.piu-stat .n:has(>:is(.piu-grade,.piu-plate)){', '.piu-stat .n:has(>.piu-art){']];
 const ADDED = {
   'base.css': ['dialog.piu-dialog[open]{transition:opacity var(--base),translate var(--base) var(--ease)}', 'dialog.piu-dialog[open]::backdrop{transition:opacity var(--base)}', '[popover].piu-float:popover-open{transition:opacity var(--fast),scale var(--fast) var(--ease)}'],
@@ -65,8 +70,12 @@ const ADDED = {
     '.piu-picker .none[data-line-down]{display:none;padding-bottom:.75rem}', '[data-offline] .piu-picker .hits>:is(.none,.list){display:none}', '[data-offline] .piu-picker .hits>.none[data-line-down]{display:block}'],
   'chartlists.css': ['.piu-columnpicker .foot:has(>[data-says]:empty){display:none}'],
   'overlays.css': [ '.piu-menu .piu-icon[data-tick]{display:none}', ':is(.piu-btn,.piu-iconbtn):not([data-done])>[data-tick],:is(.piu-btn,.piu-iconbtn)[data-done]>.piu-icon:not([data-tick],[data-end]){display:none}',
-    '.piu-help .sum>[data-instead]{grid-row:1;--art:calc(var(--u)*1.5)}', '[data-slot]:has(>[data-for])>:not([data-for]){display:none}', '.piu-pop>.head>.titles{grid-template-columns:minmax(0,1fr)}', '.piu-pop>.head>.titles>b{overflow-wrap:break-word}'],
-  'lists.css': ['.piu-pager[aria-busy=true]>:not([aria-current]){opacity:.74}', '@media(prefers-reduced-motion:no-preference){.piu-tag[data-live]>.dot{animation:piu-skel 1.8s ease-in-out infinite}}'] };
+    '.piu-help .sum>[data-instead]{grid-row:1;--art:calc(var(--u)*1.5)}', '[data-slot]:has(>[data-for])>[data-stands-in]{display:none}', '.piu-pop>.head>.titles{grid-template-columns:minmax(0,1fr)}', '.piu-pop>.head>.titles>b{overflow-wrap:break-word}'],
+  'lists.css': [
+    '.piu-filtergroup:has(>.piu-filtergroup){display:contents}', '.piu-filtermore>.piu-filtergroup>.piu-filtergroup:first-child{padding-top:.25rem}',
+    '.piu-listbar>.view{display:flex;gap:.5rem}', '.piu-btn.order[data-way=up]>[data-way]{rotate:180deg}', '.piu-btn.order:not([data-turns])>[data-way]{display:none}',
+    '.piu-orders>[aria-checked=false]>.way{visibility:hidden}', '.piu-orders>[data-down][data-up][data-way=up]>.way{rotate:180deg}',
+    '.piu-pager[aria-busy=true]>:not([aria-current]){opacity:.74}', '@media(prefers-reduced-motion:no-preference){.piu-tag[data-live]>.dot{animation:piu-skel 1.8s ease-in-out infinite}}'] };
 const LATER = { 'graphs.css': css => css.replace(/\/\* -+ a crowd: rows with a scale[\s\S]*?(?=\/\* with hardly any room)/, '').replace(/\/\* upright, the marks of its key[\s\S]*?(?=\/\* -+ the card)/, '').replace(/\/\* -+ parts of a whole[\s\S]*$/, '')
   .replace(/:is\(\.piu-graph,\.piu-graphcard,\.piu-stackbar\)/g, ':is(.piu-graph,.piu-graphcard)').replace(/:is\(\.col,\.row,\.group\)/g, ':is(.col,.row)').replace(/:is\(\.row,\.group\)/g, '.row').replace(':is(.row>.tracks,.group>.track)', '.row>.tracks').split('\n')
   .filter(line => !/^ *\.piu-graph\[data-long\].*(\.groups|\.group>)|data-kind=spread|has\(>\[data-lies\]\)|\.mark>\.one\{|\[data-look=tier\]\)?>\.line|\.keys>(i|\[data-head\])\{/.test(line)).join('\n').replace('[data-look=rails],[data-look=you],[data-look=middle],[data-look=tier],[data-look=one],[data-look=faint]', '[data-look=rails],[data-look=you],[data-look=faint]').replace('.mark>rect:not(.half)', '.mark>rect') };

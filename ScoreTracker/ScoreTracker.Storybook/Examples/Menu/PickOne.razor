@@ -1,0 +1,22 @@
+@inherits MyCharts
+<div class="pg-two">
+    <figure><div class="pg-order" data-drawn inert><ListBar CountWords="5 charts" Sorts="_orders" />@Rows(_usual)</div><figcaption>Open</figcaption></figure>
+    <figure><div class="pg-order"><ListBar CountWords="5 charts" Sorts="_orders" @bind-Sort="_order" />@Rows(_order!)</div><figcaption>The real one</figcaption></figure>
+</div>
+
+@code {
+    private static readonly Choice<string>[] _orders = SampleOrder.Of("PUMBILITY", "Score", "Level", "Chart");
+
+    private static readonly string[] _charts = ["Odin D23", "4NT S22", "Altale D23", "The End of the World ft. Skizzo S20", "Achluoias S24"];
+
+    private static readonly SortBy _usual = new("PUMBILITY", Down: true);
+
+    private SortBy? _order = _usual;
+
+    private RenderFragment Rows(SortBy order) => @<div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+        @foreach (var item in _charts.Select(chart => WithoutItsBorder(chart)).By(order, []))
+        {
+            <ChartRow @key="item.Chart.Id" Item="item" OnToDo="@Save(SampleScores.Of(item.Chart).Name)" />
+        }
+    </div></div>;
+}

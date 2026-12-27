@@ -2,7 +2,7 @@
     <li><span class="pg-mini"><i style="--pg-w:33%;--pg-h:22px"></i></span><div><b>Small, 420</b><span>One field, a question that wants a reason, or a link that leaves the site.</span></div><div class="acts"><Button Size="Size.Small" Opens="rename">Rename this page</Button><Button Size="Size.Small" Opens="mute">Mute Haneul</Button><Button Size="Size.Small" Icon="IconName.NewTab" Opens="leave">Follow a link</Button></div></li>
     <li><span class="pg-mini"><i style="--pg-w:44%"></i></span><div><b>Medium, 560</b><span>A form, or one chart. The default.</span></div><Button Size="Size.Small" Opens="create-one">Create a community</Button></li>
     <li><span class="pg-mini"><i style="--pg-w:59%;--pg-h:46px"></i></span><div><b>Large, 760</b><span>Something with columns, or a photo at full size.</span></div><Button Size="Size.Small" Icon="IconName.Settings" Opens="draw">Draw settings</Button></li>
-    <li><span class="pg-mini" data-side><i style="--pg-w:33%"></i></span><div><b>At the side, 420</b><span>What you look at together with the page.</span></div></li>
+    <li><span class="pg-mini" data-side><i style="--pg-w:33%"></i></span><div><b>At the side, 420</b><span>What you look at together with the page.</span></div><Button Size="Size.Small" Icon="IconName.Filter" Opens="filters">Filters</Button></li>
     <li><span class="pg-mini" data-phone><i style="--pg-h:38px"></i></span><div><b>On a phone</b><span>All four, from the bottom, as wide as the screen.</span></div></li>
 </ul>
 
@@ -42,6 +42,13 @@
         <Button Kind="Kind.Primary" ClosesDialog="true">Create</Button>
     </Foot>
 </Dialog>
+
+<FilterPanel CountWords="Show 28 charts" id="filters">
+    <Fields>
+        <ChoiceChips Label="Type" Items="@Named("Singles", "Doubles", "Co-op")" Values="@(new HashSet<string> { "Doubles" })" />
+        <RangeSlider Label="Level" Min="20" Max="26" Ticks="[20, 21, 22, 23, 24, 25, 26]" Value="new(21, 23)" />
+    </Fields>
+</FilterPanel>
 
 <Dialog Id="draw" Title="Draw settings" Size="Size.Large">
     <ChildContent>

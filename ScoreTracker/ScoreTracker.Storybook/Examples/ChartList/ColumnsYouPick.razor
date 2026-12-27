@@ -1,6 +1,14 @@
 <div class="pg-gap">
-    <div class="pg-end"><ColumnPicker Columns="_columns" @bind-Shown="_shown" /></div>
-    <ChartList Items="_charts.By(_sort!, _columns)" Density="UiDensity.Table" Columns="_columns" Shown="_shown" @bind-Sort="_sort" Empty="No charts match these filters" aria-label="Single 21" />
+    <ListBar CountWords="8 charts" Sorts="_orders" @bind-Sort="_sort" aria-label="Single 21">
+        <View>
+            <DensitySwitch RememberAs="StorybookColumns" @bind-Value="_density" />
+            @if (_density == UiDensity.Table)
+            {
+                <ColumnPicker Columns="_columns" @bind-Shown="_shown" />
+            }
+        </View>
+    </ListBar>
+    <ChartList Items="_charts.By(_sort!, _columns)" Density="_density" Columns="_columns" Shown="_shown" @bind-Sort="_sort" Empty="No charts match these filters" aria-label="Single 21" />
 </div>
 
 @code {
@@ -20,7 +28,10 @@
         new("Length", item => item.Chart.Song.Duration.ToString(@"m\:ss")) { Number = true, SortKey = item => item.Chart.Song.Duration }
     ];
 
+    private static readonly Choice<string>[] _orders = SampleOrder.Of("Popularity", "Length", "PUMBILITY", "Chart");
+
     private SortBy? _sort = new("Popularity", Down: false);
+    private UiDensity _density = UiDensity.Table;
     private IReadOnlySet<string> _shown = new HashSet<string> { "Popularity", "Length" };
     private ChartItem[] _charts = [];
 

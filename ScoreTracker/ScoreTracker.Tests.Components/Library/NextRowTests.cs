@@ -11,7 +11,7 @@ namespace ScoreTracker.Tests.Components.Library;
 
 public sealed class NextRowTests : ComponentTestBase
 {
-    private static readonly Regex EachDrawingsOwn = new("(?<=[\" ])(pop|help|own|folder|row|name|why|ask|field|login|seg|set|tick|flip|tabs|search|file)-[0-9a-f]+(?=(-[a-zA-Z0-9-]+)?[\" ])|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
+    private static readonly Regex EachDrawingsOwn = new("(?<=[\" ])(pop|help|own|folder|row|name|why|ask|field|login|seg|set|tick|flip|tabs|search|file|sort|filters)-[0-9a-f]+(?=(-[a-zA-Z0-9-]+)?[\" ])|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
 
     private static readonly Func<string, CancellationToken, Task<IReadOnlyList<Found<string>>>> NothingYet = (_, _) => Task.FromResult<IReadOnlyList<Found<string>>>([]);
 
@@ -63,6 +63,11 @@ public sealed class NextRowTests : ComponentTestBase
         [typeof(Select<string>)] = [("Label", "Board", "Reason"), ("Items", Answers("World", "Rivals"), Answers("Other", "Not relevant")), ("Value", "Rivals", "Gone since"), ("NoneWords", "Any", null)],
         [typeof(RangeSlider)] = [("Label", "BPM", "Song length"), ("Min", 80d, 60d), ("Max", 260d, 380d), ("Step", 1d, 5d), ("Value", new NumberSpan(120, 180), new NumberSpan(60, 60)), ("NoneWords", "Any", null), ("Ticks", new double[] { 80, 260 }, null)],
         [typeof(MixPicker)] = [("Label", "Mix", "Record to"), ("Mixes", Mixes.Primary, new[] { MixEnum.Phoenix, MixEnum.Phoenix2 }), ("Value", MixEnum.XX, MixEnum.Phoenix), ("NoneWords", "All mixes", null)],
+        [typeof(ListBar)] =
+        [
+            ("CountWords", "16 charts", "2 charts"), ("Filters", new AppliedFilter[] { new("Level") { Value = "S22" }, new("Not passed") }, new AppliedFilter[] { new("Not passed") }), ("Load", Load.Refreshing, Load.Ready),
+            ("Sorts", SampleOrder.Of("PUMBILITY", "Level"), SampleOrder.Of("Length", "Chart", "Score")), ("Sort", new SortBy("Level", Down: false), new SortBy("Chart", Down: true))
+        ],
         [typeof(Pager)] = [("Page", 2, 25), ("Count", 180, 1204), ("PageHref", (int page) => $"?page={page}", (int page) => $"?page={page}")],
         [typeof(NextStep)] = [("Reached", "LV.8", "LV.9"), ("Goal", "LV.9", null), ("Value", 17388.67, 20697.38), ("Low", 17100d, 20000d), ("High", 17400d, null), ("Gap", "11.33 to go", ""), ("Ways", new[] { First with { Value = "+4.9" } }, Array.Empty<ChartItem>())],
         [typeof(TitleLadder)] = [("Name", "BRACKET", "PRIME"), ("Mix", MixEnum.Phoenix2, MixEnum.Phoenix), ("Steps", SampleTitles.Steps("BRACKET", "1:earned|2:40|3"), SampleTitles.Bosses[2].Steps), ("Words", "1 of 3", "1 of 2")],

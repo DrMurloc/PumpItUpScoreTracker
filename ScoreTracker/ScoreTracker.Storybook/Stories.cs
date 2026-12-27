@@ -351,6 +351,7 @@ public static class Stories
             Lede = "What a list says when there is nothing in it, and what to do about it.",
             OtherWords = "no results blank zero placeholder nothing found nothing here",
             Components = [typeof(EmptyState)],
+            Records = [typeof(AppliedFilter)],
             Picture = EmptyStatePage.Picture
         },
         new("Gate", "Gate", typeof(GatePage), Components, "Feedback")
@@ -443,6 +444,16 @@ public static class Stories
             Playground = TagPage.Playground,
             Picture = TagPage.Picture,
             PictureWidth = 280
+        },
+        new("ListBar", "List bar", typeof(ListBarPage), Components, "Data")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "The line above a list: how many there are, what is filtered, how it’s sorted and how it’s shown.",
+            OtherWords = "toolbar filter sort filters drawer applied chips clear all count facets search density",
+            Components = [typeof(ListBar), typeof(FilterPanel), typeof(FilterGroup)],
+            Records = [typeof(AppliedFilter), typeof(Choice<>), typeof(SortBy)],
+            Picture = ListBarPage.Picture,
+            PictureWidth = 430
         },
         new("CodeBlock", "Code block", typeof(CodeBlockPage), Components, "Data")
         {

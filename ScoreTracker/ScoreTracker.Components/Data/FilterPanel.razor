@@ -1,0 +1,50 @@
+@namespace ScoreTracker.Components
+@inject IStringLocalizer L
+
+<Dialog @attributes="More" Id="@(Bar?.Id ?? More?.GetValueOrDefault("id") as string)" Title="@L["Filters"]" AtSide="true" Flush="true" data-filters>
+    <ChildContent>
+        <div class="piu-filtergroup">@Fields</div>
+        @if (MoreFields != null)
+        {
+            <details class="piu-filtermore" @key="RememberAs" data-remember="@RememberAs"><summary>@IconArt.Draw(IconName.Next)<span>@L["More filters"]</span><span class="piu-count" data-on hidden>0</span></summary><div class="piu-filtergroup">@MoreFields</div></details>
+        }
+    </ChildContent>
+    <Foot>
+        @if (OnClear.HasDelegate || Address != null)
+        {
+            <Button Kind="Kind.Quiet" Disabled="@(Bar is { HasFilters: false })" Href="@Address" OnClick="OnClear" data-unfilter-all>@L["Clear all"]</Button>
+        }
+        <Button Kind="Kind.Primary" ClosesDialog="true">@CountWords</Button>
+    </Foot>
+</Dialog>
+
+@code {
+    [CascadingParameter]
+    private PanelBeside? Bar { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("On its one solid button: “Show 84 charts”")]
+    public string CountWords { get; set; } = "";
+
+    [Parameter]
+    [Says("A name for More filters: once you’ve opened it, it’s open the next time, on this device")]
+    public string? RememberAs { get; set; }
+
+    [Parameter]
+    [Says("The fields, under small headings")]
+    public RenderFragment? Fields { get; set; }
+
+    [Parameter]
+    [Says("The rarer ones, folded under More filters")]
+    public RenderFragment? MoreFields { get; set; }
+
+    [Parameter]
+    [Says("Clear all, in its foot")]
+    public EventCallback OnClear { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string? Address => OnClear.HasDelegate ? null : Bar?.ClearHref;
+}

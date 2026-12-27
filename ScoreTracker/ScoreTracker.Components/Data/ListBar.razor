@@ -1,0 +1,209 @@
+@namespace ScoreTracker.Components
+@implements IDisposable
+@attribute [AnswersKey("Tab", "Through the ways to look, the order and Filters, then the chips and Clear all")]
+@attribute [AnswersKey("Up, Down", "Move through the orders")]
+@attribute [AnswersKey("Enter", "On the order you’re on: turns it round")]
+@inject IStringLocalizer L
+
+<div role="group" aria-label="@L["This list"]" @attributes="More" class="piu-listbar" aria-busy="@(Load == Load.Ready ? null : "true")" data-docked="@IsInTheDock.When()">
+    @if (SearchBox != null)
+    {
+        <div class="find">@SearchBox</div>
+    }
+    <div class="count" aria-live="polite">@if (Load != Load.First) {@HowMany}@if (Load != Load.Ready) {@WaitingMark.BesideAName}</div>
+    @if (View != null)
+    {
+        <div class="view">@View</div>
+    }
+    @if (HasOrders)
+    {
+        <div class="sorts" data-on="@KeyNow">
+            @OrderButton(false)
+            <div class="piu-float piu-menu piu-orders" popover id="@_menu" role="menu" aria-label="@L["Sort by"]" data-place="bottom end">@foreach (var order in _orders) {@Row(order)}</div>
+            @if (SortHref == null)
+            {
+                <Select T="string" Items="_ways" Value="@(KeyNow!)" ValueChanged="TurnAsync" hidden />
+            }
+        </div>
+    }
+    @if (ChildContent != null)
+    {
+        <Button Size="Size.Small" Icon="IconName.Filter" Count="Shown.Length" Opens="@_panel">@L["Filters"]</Button>
+    }
+    <div class="on" hidden="@(Shown.Length == 0)">
+        <div class="chips" role="group" aria-label="@L["Filters that are on"]">
+            @foreach (var (filter, key) in Shown)
+            {
+                <span @key="(key, _presses.GetValueOrDefault(key))" class="piu-chip" data-removable>
+                    <span class="words">@if (ChildContent != null) {<button type="button" commandfor="@_panel" command="show-modal" data-field-of="@filter.Field">@Said(filter)</button>} else {@Said(filter)}</span>
+                    @if (filter.Href != null)
+                    {
+                        <a href="@filter.Href" data-unfilter aria-label="@L["Remove: {0}", filter.Name]">@IconArt.Draw(IconName.Close)</a>
+                    }
+                    else
+                    {
+                        <button type="button" data-unfilter aria-label="@L["Remove: {0}", filter.Name]" @onclick="() => TakeOffAsync(filter.Off, key)">@IconArt.Draw(IconName.Close)</button>
+                    }
+                </span>
+            }
+        </div>
+        @if (OnClear.HasDelegate || ClearHref != null)
+        {
+            <Button Kind="Kind.Quiet" Size="Size.Small" Href="@(OnClear.HasDelegate ? null : ClearHref)" OnClick="() => TakeOffAsync(OnClear, _filters.Select(each => each.Key).ToArray())" data-unfilter-all>@L["Clear all"]</Button>
+        }
+    </div>
+</div>
+<CascadingValue Value="new PanelBeside(_panel, Filters.Count > 0, ClearHref)">@ChildContent</CascadingValue>
+
+@code {
+    private readonly string _menu = $"sort-{Guid.NewGuid():N}"[..13];
+    private readonly string _panel = $"filters-{Guid.NewGuid():N}"[..16];
+    private readonly HashSet<string> _going = [];
+    private readonly Dictionary<string, int> _presses = [];
+
+    private IReadOnlyList<Order> _orders = [];
+    private IReadOnlyList<Choice<string>> _ways = [];
+    private IReadOnlyList<(AppliedFilter Filter, string Key)> _filters = [];
+
+    [CascadingParameter]
+    private DockOfThePage? Foot { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("“84 charts”")]
+    public string CountWords { get; set; } = "";
+
+    [Parameter]
+    [Says("Each has its words, its value, what takes it off, and the field that opens when its words are pressed")]
+    public IReadOnlyList<AppliedFilter> Filters { get; set; } = [];
+
+    [Parameter]
+    [Says("The orders. None means no sort button")]
+    public IReadOnlyList<Choice<string>>? Sorts { get; set; }
+
+    [Parameter]
+    [Says("The order now, with its direction")]
+    public SortBy? Sort { get; set; }
+
+    [Parameter]
+    [Says("The address of each order, so they’re links, and they work on a page without a live connection. In place of `SortChanged`")]
+    public Func<SortBy, string>? SortHref { get; set; }
+
+    [Parameter]
+    [Says("The address without any filter, so Clear all is a link too. In place of `OnClear`")]
+    public string? ClearHref { get; set; }
+
+    [Parameter]
+    [Says("Refreshing dims the count while it’s worked out")]
+    public Load Load { get; set; }
+
+    [Parameter]
+    [Says("A search TextField at the left")]
+    public RenderFragment? SearchBox { get; set; }
+
+    [Parameter]
+    [Says("DensitySwitch, and other ways to look")]
+    public RenderFragment? View { get; set; }
+
+    [Parameter]
+    [Says("The FilterPanel that Filters opens")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("Another order, or the same one turned round")]
+    public EventCallback<SortBy> SortChanged { get; set; }
+
+    [Parameter]
+    [Says("Clear all was pressed")]
+    public EventCallback OnClear { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool HasOrders => _orders.Count > 0;
+
+    private bool IsInTheDock => Foot?.Holds(this) == true;
+
+    private (AppliedFilter Filter, string Key)[] Shown => _filters.Where(each => !_going.Contains(each.Key)).ToArray();
+
+    private (Order? Order, bool Down) Now
+    {
+        get
+        {
+            var order = Sort == null ? _orders[0] : _orders.FirstOrDefault(each => each.Is(Sort));
+            return (order, Sort != null && order is { TurnsRound: true } ? Sort.Down : order?.StartsDown == true);
+        }
+    }
+
+    private string? KeyNow => Now is ({ } order, var down) ? order.KeyOf(down) : null;
+
+    protected override void OnParametersSet()
+    {
+        _orders = (Sorts ?? []).Select(choice => Order.Of(choice, L)).ToArray();
+        _ways = _orders.SelectMany(order => new[] { order.KeyOf(true), order.KeyOf(false) }).Select(key => new Choice<string>(key, key)).ToArray();
+        _filters = Keyed.By(Filters, filter => filter.Field ?? filter.Words);
+        DrawInTheDock();
+    }
+
+    private void DrawInTheDock()
+    {
+        if (HasOrders || ChildContent != null) Foot?.Take(this, ForTheDock, StateHasChanged);
+        else Foot?.GiveBack(this);
+    }
+
+    public void Dispose() => Foot?.GiveBack(this);
+
+    private Task TurnAsync(string key) => _orders.SelectMany(order => new[] { true, false }.Where(down => order.KeyOf(down) == key).Select(down => new SortBy(order.Name, down)))
+        .Select(sort => SortChanged.InvokeAsync(sort)).FirstOrDefault() ?? Task.CompletedTask;
+
+    private async Task TakeOffAsync(EventCallback off, params string[] keys)
+    {
+        _going.UnionWith(keys);
+        try
+        {
+            await off.InvokeAsync();
+        }
+        finally
+        {
+            _going.ExceptWith(keys);
+            foreach (var key in keys) _presses[key] = _presses.GetValueOrDefault(key) + 1;
+            DrawInTheDock();
+        }
+    }
+
+    private static string WayOf(bool down) => down ? "down" : "up";
+
+    private RenderFragment HowMany
+    {
+        get
+        {
+            var number = Figure.FirstIn(CountWords);
+            if (number.Length == 0) return @<b>@CountWords</b>;
+            var at = CountWords.IndexOf(number, StringComparison.Ordinal);
+            var (before, after) = (CountWords[..at].Trim(), CountWords[(at + number.Length)..].Trim());
+            return @<text>@if (before.Length > 0) {<span>@before</span>@(" ")}<b>@number</b>@if (after.Length > 0) {@(" ")<span>@after</span>}</text>;
+        }
+    }
+
+    private static RenderFragment Said(AppliedFilter filter) => @<text>@if (filter.Value != null) {<span class="k">@filter.Words:</span>@(" ")@filter.Value} else {@filter.Words}</text>;
+
+    private RenderFragment ForTheDock => @<text>@if (ChildContent != null) {<Button Icon="IconName.Filter" Count="Shown.Length" Opens="@_panel">@L["Filters"]</Button>}@if (HasOrders) {@OrderButton(true)}</text>;
+
+    private RenderFragment OrderButton(bool isInTheDock)
+    {
+        var (order, down) = Now;
+        return @<button type="button" class="piu-btn order" data-kind="secondary" data-size="@(isInTheDock ? null : "small")" popovertarget="@_menu" aria-haspopup="menu" aria-expanded="false" data-way="@WayOf(down)" data-turns="@((order?.TurnsRound == true).When())">@if (isInTheDock) {@IconArt.Draw(IconName.Sort, mark: "data-alone")}<span class="label"><span class="by">@(order?.Words ?? Sort!.Name)</span><span class="as">@(order == null ? "" : $", {order.WordsOf(down)}")</span></span>@IconArt.Draw(IconName.Down, mark: "data-way")</button>;
+    }
+
+    private RenderFragment Row(Order order)
+    {
+        var (now, nowDown) = Now;
+        var isOn = order == now;
+        var down = isOn ? nowDown : order.StartsDown;
+        var next = new SortBy(order.Name, isOn && order.TurnsRound ? !down : down);
+        RenderFragment inside = @<text><span class="words"><span class="by">@order.Words</span><small>@order.WordsOf(down)</small></span><span class="way">@IconArt.Draw(order.TurnsRound ? IconName.Down : IconName.Done)</span></text>;
+        return SortHref != null
+            ? @<a href="@SortHref(next)" role="menuitemradio" aria-checked="@(isOn ? "true" : "false")" data-by="@order.Name" data-down="@order.Down" data-up="@order.Up" data-first="@WayOf(order.StartsDown)" data-way="@WayOf(down)">@inside</a>
+            : @<button type="button" role="menuitemradio" aria-checked="@(isOn ? "true" : "false")" data-by="@order.Name" data-down="@order.Down" data-up="@order.Up" data-first="@WayOf(order.StartsDown)" data-way="@WayOf(down)">@inside</button>;
+    }
+}

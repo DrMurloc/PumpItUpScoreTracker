@@ -2,10 +2,12 @@ namespace ScoreTracker.Components;
 
 internal static class Keyed
 {
-    public static IReadOnlyList<(Choice<T> Choice, string Key)> By<T>(IReadOnlyList<Choice<T>> choices)
+    public static IReadOnlyList<(Choice<T> Choice, string Key)> By<T>(IReadOnlyList<Choice<T>> choices) => By(choices, choice => choice.Words);
+
+    public static IReadOnlyList<(T Item, string Key)> By<T>(IReadOnlyList<T> items, Func<T, string> wordsOf)
     {
         var taken = new HashSet<string>();
-        return choices.Select(choice => (choice, FreeKeyOf(choice.Words, taken))).ToArray();
+        return items.Select(item => (item, FreeKeyOf(wordsOf(item), taken))).ToArray();
     }
 
     private static string FreeKeyOf(string words, HashSet<string> taken)

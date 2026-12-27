@@ -37,6 +37,16 @@
 .scroll:has(>.pg-ways)+p{margin-top:1rem}
 .pg-draw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1.5rem 2rem;align-items:start}
 .pg-drawn{width:100%}
+.pg-window{display:grid;grid-template-columns:minmax(0,1fr) min(420px,100%);height:42.75rem;overflow:hidden;background:var(--mix-bg)}
+.pg-window>.list{position:relative;isolation:isolate;overflow:hidden;padding:1rem .875rem}
+.pg-window>.list::after{content:"";position:absolute;inset:0;z-index:5;background:color-mix(in srgb,var(--mix-bg) 48%,transparent)}
+.pg-window .piu-tiles{grid-template-columns:1fr 1fr}
+.pg-window>dialog.piu-dialog{position:static;opacity:1;translate:none;border-radius:0;border-width:0 0 0 1px;margin:0;width:auto;height:100%;max-width:none;max-height:none;min-height:0}
+@@container stage (max-width:34rem){
+  .pg-window{grid-template:5.25rem minmax(0,1fr)/minmax(0,1fr);height:44rem}.pg-window .piu-tiles{grid-template-columns:repeat(3,1fr)}
+  .pg-window>dialog.piu-dialog{border-radius:var(--round-3) var(--round-3) 0 0;border-width:1px 0 0;grid-template-rows:auto auto minmax(0,1fr) auto}
+  .pg-window>.piu-dialog>.grab{display:block}.pg-window>.piu-dialog>.foot>.piu-btn{flex:1 1 40%;min-height:3rem}
+}
 .pg-ways .piu-icon{width:1.25rem;height:1.25rem;color:var(--ok);vertical-align:-4px}
 </style>
 
@@ -45,6 +55,11 @@
 <Section Title="Three widths">
     <p>Each is a third wider than the last. A dialog is as tall as what’s in it, and never wider or taller than the window.</p>
     <Example Of="typeof(Examples.Dialog.ThreeWidths)" Plain="true" NoCode="true" />
+</Section>
+
+<Section Title="At the side">
+    <p>For filters, and for details you compare with the page. The list stays readable beside it and changes as you press.</p>
+    <Example Of="typeof(Examples.Dialog.AtTheSide)" Flush="true" Live="true" />
 </Section>
 
 <Section Title="While it’s open">

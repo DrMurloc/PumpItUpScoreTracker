@@ -1,0 +1,30 @@
+<div class="pg-window">
+    <div class="list" inert aria-hidden="true"><div class="piu-tiles">@foreach (var score in Found.Take(MostTiles)) {<ChartTile @key="score.Name" Item="@SampleScores.On(score.Name, Mix)" />}</div></div>
+    <FilterPanel CountWords="@(Found.Length == 0 ? "No charts" : $"Show {SampleFilters.Counted(Found.Length)}")" OnClear="() => _filters = new SampleFilters()" data-inline>
+        <Fields>
+            <FilterGroup Title="Chart">
+                <ChoiceChips T="string" Label="Type" Items="@([.. _filters.AnswersTo("type"), new Choice<string>("Co-op", "Co-op") { Count = 0 }])" Values="@_filters.In("type")" ValuesChanged="@Picks("type")" />
+                <RangeSlider Label="Level" Min="20" Max="26" Format="@(level => $"{_filters.Letter}{level}")" Counts="_filters.AtEachLevel()" Ticks="[20, 21, 22, 23, 24, 25, 26]" Value="_filters.Levels" ValueChanged="levels => _filters = _filters with { Levels = levels }" />
+            </FilterGroup>
+            <FilterGroup Title="Your scores">
+                <ChoiceChips T="string" Label="Your top 50" Items="@_filters.AnswersTo("top")" Values="@_filters.In("top")" ValuesChanged="@Picks("top")" />
+                <ChoiceChips T="string" Label="Plate" Items="Plates" Values="@_filters.In("plate")" ValuesChanged="@Picks("plate")" />
+            </FilterGroup>
+        </Fields>
+        <MoreFields>
+            <ChoiceChips T="string" Label="Grade" Items="@_filters.AnswersTo("grade")" Values="@_filters.In("grade")" ValuesChanged="@Picks("grade")" />
+        </MoreFields>
+    </FilterPanel>
+</div>
+
+@code {
+    private const int MostTiles = 18;
+
+    private SampleFilters _filters = new SampleFilters { Levels = new NumberSpan(21, 23) }.With(SampleFilters.Type, SampleFilters.Doubles);
+
+    private SampleScore[] Found => _filters.Found;
+
+    private Choice<string>[] Plates => _filters.AnswersTo("plate").Select(plate => plate with { Picture = @<GameArt Art="ArtKind.Plate" Name="@plate.Value" Mix="MixEnum.Phoenix2" Hidden="true" /> }).ToArray();
+
+    private EventCallback<IReadOnlySet<string>> Picks(string set) => EventCallback.Factory.Create<IReadOnlySet<string>>(this, picked => _filters = _filters.With(set, picked));
+}
