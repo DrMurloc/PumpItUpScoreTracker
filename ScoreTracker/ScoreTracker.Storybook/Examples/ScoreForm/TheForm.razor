@@ -1,0 +1,28 @@
+<Dialog Eyebrow="Phoenix 2" Title="Altale" data-inline>
+    <Lead><DifficultyBubble Chart="SampleCharts.AltaleSingle" Mix="MixEnum.Phoenix2" Size="ArtSize.Card" /></Lead>
+    <ChildContent>
+        @if (_saved == null)
+        {
+            <ScoreForm Chart="SampleCharts.AltaleSingle" Mix="MixEnum.Phoenix2" Before="_before" OnSave="score => _saved = score" />
+        }
+        else
+        {
+            <div class="pg-saved"><Score Value="_saved" Mix="MixEnum.Phoenix2" Size="Size.Large" /><Change By="_saved.Number - _before.Number" /><Button Icon="IconName.Add" OnClick="Again">Record another</Button></div>
+        }
+    </ChildContent>
+</Dialog>
+<div class="pg-try" role="group" aria-label="See it typed">
+    @foreach (var number in _numbers)
+    {
+        <Button Size="Size.Small" data-local data-types-score="@number">@number.ToString("N0")</Button>
+    }
+</div>
+
+@code {
+    private static readonly int[] _numbers = [986, 984_576, 1_000_000, 1_000_001];
+
+    private ScoreEntry _before = new(987_821, PhoenixPlate.MarvelousGame);
+    private ScoreEntry? _saved;
+
+    private void Again() => (_before, _saved) = (_saved!, null);
+}

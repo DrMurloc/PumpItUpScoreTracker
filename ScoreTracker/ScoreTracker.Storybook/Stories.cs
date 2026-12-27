@@ -438,6 +438,16 @@ public static class Stories
             Playground = OwnScorePage.Playground,
             Picture = OwnScorePage.Picture
         },
+        new("ScoreForm", "Score form", typeof(ScoreFormPage), GameComponents, "Scores")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "Where you type a score: the number, the result, and Save.",
+            OtherWords = "record score entry submit quick record add score input plate broken number box",
+            Components = [typeof(ScoreForm), typeof(ScoreField)],
+            Records = [typeof(ScoreEntry)],
+            Picture = ScoreFormPage.Picture,
+            PictureWidth = 420
+        },
         new("GameArt", "Game art", typeof(GameArtPage), GameComponents, "Scores")
         {
             Lede = "The game’s own pictures: grades, plates, commands, flags and mix logos.",

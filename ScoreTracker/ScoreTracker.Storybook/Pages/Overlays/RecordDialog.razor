@@ -1,0 +1,16 @@
+@inject Toasts Toasts
+<Dialog Id="record" Eyebrow="Phoenix 2" Title="Odin" @bind-Open="_isOpen">
+    <Lead><DifficultyBubble Chart="SampleCharts.Odin" Mix="MixEnum.Phoenix2" Size="ArtSize.Card" /></Lead>
+    <ChildContent><ScoreForm @key="_mine" Chart="SampleCharts.Odin" Mix="MixEnum.Phoenix2" Before="_mine" OnSave="Save" /></ChildContent>
+</Dialog>
+
+@code {
+    private ScoreEntry _mine = SampleScores.Of("Odin D23").Entry!;
+    private bool _isOpen;
+
+    private void Save(ScoreEntry score)
+    {
+        (_mine, _isOpen) = (score, false);
+        Toasts.Say($"{score.Number:N0} is saved");
+    }
+}

@@ -1,5 +1,5 @@
 (() => {
-  const BOX = '.piu-field > .piu-box[data-text] > :is(input, textarea)', TICK = '.piu-login > .keep input[type=checkbox]', PAUSE = 300, ALOUD = 900;
+  const BOX = ':is(.piu-field > .piu-box[data-text], .piu-scorefield > .slot > .digits) > :is(input, textarea)', TICK = '.piu-login > .keep input[type=checkbox]', PAUSE = 300, ALOUD = 900;
   const kept = new WeakMap(), waiting = new Set(), grows = CSS.supports('field-sizing', 'content'); let isDown = false;
   const of = box => kept.get(box) ?? kept.set(box, { told: 0, at: [null] }).get(box), near = (e, what) => e.target.closest?.(what), part = (box, what) => box.closest('.piu-field').querySelector(what);
   const on = (type, hear, first = false) => document.addEventListener(type, e => hear(e, e.target.matches?.(BOX) ? e.target : null), first);
@@ -57,9 +57,10 @@
     if (next) next.focus(); else { tellAll(); stop(box, true); }
   });
   on('click', e => {
-    const room = near(e, '.piu-box'), box = room?.querySelector(':scope > :is(input, textarea)'); if (!box) return;
+    const room = near(e, '.piu-box'), box = room?.querySelector(':scope > :is(input, textarea), :scope > .digits > input'); if (!box) return;
     if (near(e, '[data-clear]')) { box.focus(); write(box, ''); } else if (near(e, '[data-reveal]')) reveal(box, box.type === 'password'); else if (!near(e, 'button, input, textarea')) box.focus();
   });
   on('click', e => { const tick = near(e, TICK); if (!tick?.checked) return; e.preventDefault(); say(tick, 'tickasked', { on: true }); });
   PIU.arrives(BOX, grow);
+  PIU.thatIsAll = box => say(box, 'writing', { on: false, byEnter: false, thatIsAll: true });
 })();
