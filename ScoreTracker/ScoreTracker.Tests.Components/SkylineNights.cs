@@ -15,6 +15,7 @@ internal sealed class SkylineNights(MixEnum mix = MixEnum.Phoenix2)
     private readonly List<Chart> _charts = [];
     private readonly List<PlayerMilestoneRecord> _milestones = [];
     private readonly List<SessionHistory.Session> _sessions = [];
+    private readonly Dictionary<Guid, Guid> _firstImports = [];
     private SessionHistory.Session? _before;
 
     public MixEnum Mix => mix;
@@ -47,9 +48,12 @@ internal sealed class SkylineNights(MixEnum mix = MixEnum.Phoenix2)
     public Guid Night(DateTimeOffset start, params Play[] plays)
     {
         var id = Guid.NewGuid();
+        _firstImports[id] = Guid.NewGuid();
         _sessions.Add(Told(id, start, plays));
         return id;
     }
+
+    public Guid FirstImportOf(Guid night) => _firstImports[night];
 
     public void BeforeSessions(DateTimeOffset start, params Play[] plays) => _before = Told(null, start, plays);
 
@@ -59,7 +63,7 @@ internal sealed class SkylineNights(MixEnum mix = MixEnum.Phoenix2)
     private SessionHistory.Session Told(Guid? id, DateTimeOffset start, Play[] plays)
     {
         var rows = plays.Select((play, at) => new RecentSessionsPage.ScoreEventRecord(play.Chart, start.AddMinutes(play.After ?? at), 960_000, "SuperbGame", play.What == ScoreEventClassification.Break, "officialImport", id, play.What, null)).ToArray();
-        return new SessionHistory.Session(new RecentSessionsPage.SessionGroup(id, id is { } stored ? [stored] : [], null, mix, "officialImport", rows[0].OccurredAt, rows[^1].OccurredAt, rows.Reverse().ToArray()),
+        return new SessionHistory.Session(new RecentSessionsPage.SessionGroup(id, id is { } stored ? [_firstImports[stored], stored] : [], null, mix, "officialImport", rows[0].OccurredAt, rows[^1].OccurredAt, rows.Reverse().ToArray()),
             null, new SessionHistory.SessionSums(0, 0, TimeSpan.Zero, rows.Length, 1, 0));
     }
 

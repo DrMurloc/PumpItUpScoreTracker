@@ -217,12 +217,12 @@ public sealed class SkylinePageTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "SESSION-004")]
-    public void ALinkToAnyImportOfANightOpensThatNight()
+    public void ALinkToTheFirstImportOfANightOpensTheWholeNight()
     {
         Toggles.Set(FeatureToggle.Skyline, FeatureState.Live);
         var ids = FourNights();
 
-        var page = FirstResponse(ids[1]);
+        var page = FirstResponse(_played[MixEnum.Phoenix2].FirstImportOf(ids[1]));
 
         Assert.Equal(("Session 2, Tue 2 Jun", "2 new passes"), (Title(page), Headline(page)));
         Assert.Empty(page.FindAll(".piu-notice"));
