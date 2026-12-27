@@ -20,8 +20,14 @@ it proves ([SPECS.md](SPECS.md#tests-name-what-they-verify)).
 
 The commands are in [CLAUDE.md](../CLAUDE.md#commands).
 
-- **The three fast suites** before every pull request. **The two slow ones** only when your change touches what they cover.
-  Their first run downloads SQL Server and a browser.
+- **Nothing builds a pull request.** `main` is the first to run everything, so what you skip breaks there, for everybody.
+- **Before every pull request:** the three fast suites, whole, and from the two slow ones the tests that cover what you
+  touched. The first slow run downloads SQL Server and a browser.
+- **A slow test you wrote or changed passes ten times in a row** before its pull request opens:
+  `for i in {1..10}; do dotnet test <project> --no-build --filter "FullyQualifiedName~ThatTest" || break; done`. One of
+  the storybook's also passes three times on a busy core, with `tools/ComponentLibrary/one-core.ps1` on Windows: `main`'s
+  machines have two cores, and that's where they fail.
+- **Both slow suites run whole** at the end of an epic's run, before its last pull request is ready, and on `main`.
 - **Never believe `--no-build` after a failed build.** It runs the last build that worked, and it's green.
 - **A component suite that takes three times as long as usual** is a busy PC, not a bug.
 - **A flaky test is broken.** Whoever meets a test that fails and then passes with nothing changed fixes it, in a commit of

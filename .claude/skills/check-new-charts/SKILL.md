@@ -192,8 +192,10 @@ secret values**), rotates `catalog.csv`, and appends new-to-the-site songs to th
   `/phoenix_notice` board is Phoenix 1's (it redirects to phoenix.piugame.com); Phoenix 2's is
   `/phoenix2_notice`.
 - RISE BGA videos (`[PUMP IT UP - RISE] BGA - …`) write `* Title :` with a bullet, so the builder
-  lists them as `NO TITLE FIELD`. They carry no arcade chart; ignore them. A teaser song can also
-  have only a RISE BGA, in which case its duration falls back to the shortest chart video.
+  lists them as `NO TITLE FIELD`. They carry no arcade chart, so the batch has no use for them, but
+  they give a new RISE song its length and BPM: take both from there when a RISE patch's songs go in.
+  A teaser song can also have only a RISE BGA, in which case its duration falls back to the shortest
+  chart video.
 - Andamiro's chart-video titles and its own site can disagree on a Korean title
   (`::POINT_NEMO:: (포인트_니모)` on every chart video, `::포인트_니모::` on piugame and the BGA):
   the builder takes the video consensus, `check-korean-names.ps1` reports the mismatch, and the
