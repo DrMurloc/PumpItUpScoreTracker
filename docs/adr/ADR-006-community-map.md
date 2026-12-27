@@ -12,7 +12,7 @@ Production, read-only, 26 December.
 
 - **Everything the map needs is stored already.** 35 days of everybody, grouped by player and day, are 2,501 rows of `ScoreSession` (7 ms) and at most 16,153 of `PlayerMilestone` (91 ms). 3,677 memberships take 2 ms, 2,949 accounts 14 ms.
 - **First imports would drown the week.** 20 of them made 306 of the 926 titles and 2,819 of the 11,738 new passes of seven days.
-- **One name clashes.** Of the five big regions and 51 states, only "Europe" is a community players made.
+- **Two names clash.** "Europe" and "South Africa" are communities players made. The first is a big region's name, the second a country's.
 - **Guests are real.** 173 players hold 284 memberships in countries they don't live in, 78 of them with no country at all.
 
 ## Decisions
@@ -29,7 +29,7 @@ Production, read-only, 26 December.
 
 **D6. Home and guest are told apart in one spot.** Somebody lives in a place when their country or their state says so. Every other member is a guest. A move takes a player out of the places they lived in, which the event names, and out of nothing else. An event that names no earlier place (a merge, a lock) takes nobody out of anything.
 
-**D7. Once it's Live, no player's community has a place's name, and until then nobody notices.** A migration can't do that, because it runs when it's deployed and the toggle comes later. So the migration saves the new places as "Europe (Region)", in nobody's way. When the owner sets the toggle to Live, `FeatureToggleHandler` publishes `FeatureStateSetEvent`, and `Communities` renames in one transaction: any community players made with a place's name gets " (Community)", today that's "Europe", the saved picks of the home page's wins widget follow, because they hold names, and the places lose their " (Region)". Running it twice changes nothing, so a lost message is mended with Semi-Dark, then Live. From then on Create Community refuses the names of every place. The new pages write a place's name from the list in the code (D5), so the owner sees "Europe" before the flip too.
+**D7. Once it's Live, no player's community has a place's name, and until then nobody notices.** A migration does none of it: it runs minutes before the new version is up, and the old one would show the new places. Whenever the owner sets the toggle, to any state, `FeatureToggleHandler` publishes `FeatureStateSetEvent`, and `Communities` makes the big regions that are missing and puts everybody with a country into theirs. They're saved as "Europe (Region)", in nobody's way. On Live it then renames in one transaction: any community players made with a place's name gets " (Community)", today those are "Europe" and "South Africa", the saved picks of the home page's wins widget follow, because they hold names, and the places lose their " (Region)". Running it twice changes nothing, so a lost message is mended with Semi-Dark, then Live. From then on Create Community refuses the names of every place. The new pages write a place's name from the list in the code (D5), so the owner sees "Europe" before the flip too.
 
 **D8. The browser draws and moves the lights.** It gets the numbers once, when the page opens, and changes the stat, the day and the level by itself, without a trip to the server (UX guidelines, rule 12; ADR-003, D7). One canvas and one script of the site's own, no package. The names and numbers on it are buttons in the page, so a keyboard and a screen reader have the whole map.
 
@@ -42,8 +42,8 @@ Production, read-only, 26 December.
 | Change | How to undo it |
 |---|---|
 | `User.State`, a new column, empty | drop it; nothing else reads it |
-| five big regions, and about 1,000 accounts put in them once | delete the five communities |
-| at the flip, "Europe" becomes "Europe (Community)", in `Community` and in the saved picks, and the places lose " (Region)" | rename them back |
+| five big regions, and about 1,000 accounts put in them, when the toggle is first set | delete the five communities and their memberships |
+| at the flip, "Europe" and "South Africa" get " (Community)", in `Community` and in the saved picks, and the places lose " (Region)" | rename them back |
 | states, made as players pick them | delete them |
 
 ## Not chosen
