@@ -42,7 +42,7 @@
     </div>
     @if (FindsEqual != null && Load != Load.First)
     {
-        <div class="equal" role="status" data-words="@FindsEqual" data-none="@L["Nothing within reach"]" data-clear="@L["Clear"]"><span class="words" data-rest>@L["Press a number, and the closest ones light up."]</span></div>
+        <div class="equal" role="status" data-words="@FindsEqual" data-none="@L["Library: Nothing within reach"]" data-clear="@L["Table: Clear"]"><span class="words" data-rest>@L["Press a number, and the closest ones light up."]</span></div>
     }
 </div>
 
@@ -201,7 +201,7 @@
             var (at, column) = (i, Columns[i]);
             if (at == 0)
             {
-                <th scope="row" class="@LookOf(column, item)" data-end="@_end[at]">@if (RowHref != null) {<a href="@RowHref(item)">@Cell(column, item)</a>} else {@Cell(column, item)}@if (RowMark?.Invoke(item) == Marked.Picked) {<span class="piu-hide">, @L["picked"]</span>}</th>
+                <th scope="row" class="@LookOf(column, item)" data-end="@_end[at]">@if (RowHref != null) {<a href="@RowHref(item)">@Cell(column, item)</a>} else {@Cell(column, item)}@if (RowMark?.Invoke(item) == Marked.Picked) {<span class="piu-hide">, @L["Table: picked"]</span>}</th>
             }
             else if (FindsEqual != null && column.Step != null)
             {

@@ -321,6 +321,16 @@ a drawing.
 - **WHEN** it is drawn
 - **THEN** the line stops before them and starts again after them
 
+### Requirement: LIB-025 A filter says what it would leave
+A list's bar MUST say how many entries there are, how they are sorted and every filter that is on, each with a way to
+take it off. A choice in a filter MUST say how many it would leave. When nothing is left, the list MUST name the filter
+that brings back the most.
+
+#### Scenario: nothing left
+- **GIVEN** no chart matches Not passed and Remix together, and 12 match Remix alone
+- **WHEN** the list shows that it is empty
+- **THEN** it says that there are 12 without Not passed, and one press takes it off
+
 ### Requirement: LIB-027 The ways to sign in come in one order and bring you back
 The ways to sign in MUST stand in the order Discord, Google, PIUGAME, with an old Facebook sign-in after Discord while
 an account still holds one, and MUST be links that work without a script. Each MUST bring the reader back to the page

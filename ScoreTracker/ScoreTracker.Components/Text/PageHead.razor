@@ -6,7 +6,7 @@
     <div class="in">
         @if (HasWay)
         {
-            <div class="crumb"><nav class="way" aria-label="@L["Where you are"]"><ol>@foreach (var step in Crumbs!) {<li><a class="piu-link" data-quiet href="@step.Href">@IconArt.Draw(IconName.Back)@step.Text</a></li>}</ol></nav>@if (!HasCapitals) {@Tail}</div>
+            <div class="crumb"><nav class="way" aria-label="@L["Library: Where you are"]"><ol>@foreach (var step in Crumbs!) {<li><a class="piu-link" data-quiet href="@step.Href">@IconArt.Draw(IconName.Back)@step.Text</a></li>}</ol></nav>@if (!HasCapitals) {@Tail}</div>
         }
         @if (BigNumber != null)
         {

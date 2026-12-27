@@ -13,7 +13,7 @@
         <div class="piu-gauge" role="meter" aria-label="@L["{0} to {1}", Reached, Goal]" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Math.Round(Share(high) * 100)" aria-valuetext="@(IsThere ? L["Reached"] : Gap)" style="@FormattableString.Invariant($"--was:0;--now:{Share(high):0.####};--steps:1")">
             <span class="ends"><span>@Reached</span><span>@Goal</span></span>
             <span class="bar" aria-hidden="true"><i class="ticks"></i><i class="was"></i><i class="gain"></i><i class="pin"></i></span>
-            <span class="note"><span>@Written(Low)</span><span>@(IsThere ? Written(high) : L["{0} of {1}", Written(Value), Written(high)])</span></span>
+            <span class="note"><span>@Written(Low)</span><span>@(IsThere ? Written(high) : L["Library: {0} of {1}", Written(Value), Written(high)])</span></span>
         </div>
     }
     @if (Offered.Count > 0)

@@ -130,7 +130,7 @@
             {
                 var isWide = _older.Any(group => group.Mixes.Any(Is));
                 <hr />
-                <button type="button" role="menuitem" class="more" aria-expanded="@(isWide ? "true" : "false")" data-more><span class="logo">@IconArt.Draw(IconName.Sessions)</span><span class="words"><b>@L["More mixes"]</b></span><span class="chev">@IconArt.Draw(IconName.Expand)</span></button>
+                <button type="button" role="menuitem" class="more" aria-expanded="@(isWide ? "true" : "false")" data-more><span class="logo">@IconArt.Draw(IconName.Sessions)</span><span class="words"><b>@L["Library: More mixes"]</b></span><span class="chev">@IconArt.Draw(IconName.Expand)</span></button>
                 @foreach (var (name, mixes) in _older)
                 {
                     <p @key="name" class="piu-eyebrow old" hidden="@(!isWide)">@L[name]</p>

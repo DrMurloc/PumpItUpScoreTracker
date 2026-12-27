@@ -1,4 +1,6 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using ScoreTracker.Components;
 using Xunit;
 
@@ -46,6 +48,34 @@ public sealed class EmptyStateTests : ComponentTestBase
             Assert.NotEmpty(part.FindAll(".piu-skel"));
             Assert.NotEmpty(part.FindAll("[aria-busy=true]"));
         });
+    }
+
+    [Fact]
+    [Trait("Verifies", "LIB-025")]
+    public async Task WithNothingLeftItNamesTheFilterThatBringsBackTheMostAndOnePressTakesItOff()
+    {
+        var off = new List<string>();
+        AppliedFilter On(string words, string? value, int without) => new(words) { Value = value, Without = without, Off = EventCallback.Factory.Create(this, () => off.Add(words)) };
+        var empty = RenderComponent<EmptyState>(p => p.Add(e => e.Words, "No charts match these filters").Add(e => e.Filters, [On("Remix", null, 3), On("Not passed", null, 12), On("Level", "S22", 0)]).Add(e => e.Actions, "<button>Clear all</button>"));
+
+        Assert.Equal("Without “Not passed” there are 12.", empty.Find("p").TextContent);
+        Assert.Equal(["Take it off", "Clear all"], empty.FindAll(".piu-actions > button").Select(button => button.TextContent));
+        await empty.Find(".piu-actions > .piu-btn").ClickAsync(new MouseEventArgs());
+        Assert.Equal(["Not passed"], off);
+
+        empty.SetParametersAndRender(p => p.Add(e => e.Filters, [On("Level", "S22", 1), On("Remix", null, 0)]));
+        Assert.Equal("Without “Level: S22” there is 1.", empty.Find("p").TextContent);
+    }
+
+    [Fact]
+    [Trait("Verifies", "LIB-025")]
+    public void WhereNoFilterAloneIsInTheWayNoneIsNamedAndOneInTheAddressIsALink()
+    {
+        var empty = RenderComponent<EmptyState>(p => p.Add(e => e.Words, "No charts match these filters").Add(e => e.Filters, [new("Remix"), new("Not passed")]));
+        Assert.Empty(empty.FindAll("p, .piu-actions"));
+
+        empty.SetParametersAndRender(p => p.Add(e => e.Filters, [new("Remix") { Without = 4, Href = "/Charts?Passed=No" }]));
+        Assert.Equal(("Take it off", "/Charts?Passed=No"), (empty.Find("a.piu-btn").TextContent, empty.Find("a.piu-btn").GetAttribute("href")));
     }
 
     [Theory]

@@ -1,0 +1,16 @@
+<div class="pg-panel" data-begins-by=".piu-filtermore > summary">
+    <FilterPanel CountWords="@($"Show {SampleFilters.Counted(Found(_types, _passed))}")" OnClear="Clear" data-inline>
+        <Fields>
+            <FilterGroup Title="Chart">
+                <ChoiceChips Label="Type" Items="@(new[] { "Singles", "Doubles", "Co-op" }.Select(type => new Choice<string>(type, type) { Count = Found(Only(type), _passed) }).ToArray())" @bind-Values="_types" />
+                <RangeSlider Label="Level" Min="1" Max="28" Format="@(level => $"{Letter}{level}")" Counts="_atEachLevel" @bind-Value="_levels" />
+            </FilterGroup>
+            <FilterGroup Title="Your scores">
+                <ChoiceChips Label="Passed" Items="@(new[] { "Yes", "Not yet" }.Select(passed => new Choice<string>(passed, passed) { Count = Found(_types, Only(passed)) }).ToArray())" @bind-Values="_passed" />
+            </FilterGroup>
+        </Fields>
+        <MoreFields>
+            <SearchPicker T="string" Label="Step artist" Placeholder="Find a step artist" Search="FindStepArtist" @bind-Values="_artists" />
+        </MoreFields>
+    </FilterPanel>
+</div>

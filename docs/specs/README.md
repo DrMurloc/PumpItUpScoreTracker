@@ -11,6 +11,7 @@ IDs that never come back. A requirement taken out of a spec gets `- <ID> <former
 ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <PREFIX> (retired <YYYY-MM-DD>): <reason>.`
 
 - ACCOUNT-002 Four tabs, and the address that opens each (removed 2026-12-26): the page lists its settings. Replaced by ACCOUNT-020.
+- ACCOUNT-011 The Danger Zone leads to Your Data: Delete (removed 2026-12-26): deleting is reached from Your data. Replaced by ACCOUNT-025.
 - COMMENT-005 The maintainer is told the tab is a preview (removed 2026-12-20): chart comments have no switch any more.
 - CONSOLE-006 The setup wizard's screens (removed 2026-12-26): making a tool ends with its name, and the rest is done on the tool's own page. Replaced by CONSOLE-028.
 - CONSOLE-009 The wizard's key is shown once, and is the way out (removed 2026-12-26): a first key is made where every key is. Replaced by CONSOLE-020.
