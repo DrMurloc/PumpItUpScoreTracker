@@ -22,7 +22,8 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
     IRequestHandler<GetPeerStandingsQuery, IReadOnlyDictionary<Guid, PeerStanding>>,
     IRequestHandler<GetPeerStandingsForScoresQuery, IReadOnlyDictionary<ScoreOnChart, PeerStanding>>,
     IRequestHandler<GetMyPeerRosterQuery, PeerList>,
-    IRequestHandler<GetPeerSourceCatalogQuery, PeerSourceCatalog>
+    IRequestHandler<GetPeerSourceCatalogQuery, PeerSourceCatalog>,
+    IRequestHandler<GetMyPeersInCountsQuery, PeersInCounts>
 {
     private const string WorldCommunity = "World";
     private static readonly TimeSpan BandTtl = TimeSpan.FromHours(1);
@@ -187,10 +188,90 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
         CancellationToken cancellationToken)
     {
         if (!_currentUser.IsLoggedIn) return PeerSourceCatalog.Empty;
+        return new PeerSourceCatalog((await OfferedOn(request.Mix, _currentUser.User.Id, cancellationToken)).Options);
+    }
+
+    public async Task<PeersInCounts> Handle(GetMyPeersInCountsQuery request, CancellationToken cancellationToken)
+    {
+        if (!_currentUser.IsLoggedIn) return PeersInCounts.Empty;
         var me = _currentUser.User.Id;
+        var offered = await OfferedOn(request.Mix, me, cancellationToken);
+        return new PeersInCounts(
+            offered.Options.Select(option => new PeerSourceInCounts(SourceOf(option), option.Available,
+                option.SinglesMembers.Count, option.DoublesMembers.Count, option.BoardOnlyRivals)).ToArray(),
+            PeerCounter.Count(offered.Options.Select(option => option.SinglesMembers).ToArray()),
+            PeerCounter.Count(offered.Options.Select(option => option.DoublesMembers).ToArray()),
+            await CountOnOneChart(request, me, offered, cancellationToken));
+    }
+
+    private async Task<PeersOnChart?> CountOnOneChart(GetMyPeersInCountsQuery request, Guid me, Offered offered,
+        CancellationToken cancellationToken)
+    {
+        var mix = request.Mix;
+        var types = (await _charts.GetCharts(mix, chartIds: request.Scores.Select(score => score.ChartId).ToArray(),
+                cancellationToken: cancellationToken))
+            .Where(chart => BandTypeFor(mix, chart.Type) != null)
+            .ToDictionary(chart => chart.Id, chart => chart.Type);
+        if (types.Count == 0) return null;
+
+        var (mine, everybody) = request.Scores.Where(score => types.ContainsKey(score.ChartId))
+            .GroupBy(score => types[score.ChartId])
+            .Select(mine => (Scores: mine.ToArray(), Peers: EverybodyOffered(offered, mix, mine.Key, me)))
+            .MaxBy(each => (each.Peers.Among(request.Ticked).Union.Count, each.Scores.Length));
+        var shown = await WithPeersOnBothSides(me, mix, mine, everybody, request.Ticked, cancellationToken);
+        var row = (await ReadRows(me, mix, everybody, new[] { shown.ChartId }, cancellationToken))[shown.ChartId];
+        return new PeersOnChart(shown.ChartId, everybody.Sources.Select(SourceOf).ToArray(),
+            PeerCounter.Count(everybody.Sources.Select(source => source.Members).ToArray(), shown.Score,
+                PeerStandingCalculator.BestOf(row.Passes, everybody.Union), row.Broken), row.OfficialAsOf);
+    }
+
+    private async Task<ScoreOnChart> WithPeersOnBothSides(Guid me, MixEnum mix, IReadOnlyList<ScoreOnChart> mine,
+        ResolvedPeers everybody, PeerSourceSelection ticked, CancellationToken cancellationToken)
+    {
+        foreach (var among in new[] { ticked, PeerSourceSelection.Default }.Select(everybody.Among))
+        {
+            if (among.Union.Count == 0) continue;
+            var rows = await ReadRows(me, mix, among, mine.Select(score => score.ChartId).ToArray(), cancellationToken);
+            var (shown, standing) = mine.Select(score => (Score: score, Standing: PeerStandingCalculator.Compute(
+                    score.Score, rows[score.ChartId].Passes, rows[score.ChartId].Broken,
+                    Array.Empty<PeerStandingCalculator.SourceMembers>(), among.Union, null)))
+                .OrderByDescending(each => each.Standing.Better > 0 && each.Standing.Better < each.Standing.Passed)
+                .ThenByDescending(each => each.Standing.Passed)
+                .First();
+            if (standing.HasCohort) return shown;
+        }
+
+        return mine[0];
+    }
+
+    private static ResolvedPeers EverybodyOffered(Offered offered, MixEnum mix, ChartType type, Guid me)
+    {
+        var peers = new ResolvedPeers { Ghosts = offered.Ghosts };
+        foreach (var option in offered.Options.Where(option => option.Available)
+                     .OrderBy(option => option.Kind switch
+                         { PeerSourceKind.Rivals => 0, PeerSourceKind.Community => 1, _ => 2 }))
+        {
+            var members = type == PumbilityPools.SinglesOn(mix) ? option.SinglesMembers : option.DoublesMembers;
+            peers.Add(new PeerStandingCalculator.SourceMembers(option.Kind, option.CommunityId, SourceOf(option).Name,
+                option.IsRegional, option.IsWorld, members.Where(voice => voice.UserId != me).ToHashSet()));
+        }
+
+        return peers;
+    }
+
+    private static PeerSource SourceOf(PeerSourceOption option) => new(option.Kind, option.CommunityId,
+        option.CommunityId == null ? null : option.Name, option.IsRegional, option.IsWorld);
+
+    private static PeerSource SourceOf(PeerStandingCalculator.SourceMembers source) => new(source.Kind,
+        source.CommunityId, source.CommunityName, source.IsRegional, source.IsWorld);
+
+    private sealed record Offered(IReadOnlyList<PeerSourceOption> Options, IReadOnlyList<RivalSubject> Ghosts);
+
+    private async Task<Offered> OfferedOn(MixEnum mix, Guid me, CancellationToken cancellationToken)
+    {
         var options = new List<PeerSourceOption>();
 
-        var rivals = await _resolver.Resolve(await _rivals.GetRivalsOwnedBy(me, cancellationToken), request.Mix,
+        var rivals = await _resolver.Resolve(await _rivals.GetRivalsOwnedBy(me, cancellationToken), mix,
             cancellationToken);
         var rivalIds = rivals
             .Select(r => r.UserId is { } id
@@ -200,20 +281,20 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
         options.Add(new PeerSourceOption(PeerSourceKind.Rivals, null, string.Empty, false, false, true, rivalIds,
             rivalIds, rivals.Count(r => r.IsGhost)));
 
-        var stats = await _stats.GetStats(request.Mix, me, cancellationToken);
+        var stats = await _stats.GetStats(mix, me, cancellationToken);
         options.Add(new PeerSourceOption(PeerSourceKind.CompetitiveLevel, null, string.Empty, false, false, true,
-            await CompetitiveBand(request.Mix, PumbilityPools.SinglesOn(request.Mix), stats, me, cancellationToken),
-            await CompetitiveBand(request.Mix, PumbilityPools.DoublesOn(request.Mix), stats, me, cancellationToken),
+            await CompetitiveBand(mix, PumbilityPools.SinglesOn(mix), stats, me, cancellationToken),
+            await CompetitiveBand(mix, PumbilityPools.DoublesOn(mix), stats, me, cancellationToken),
             0));
 
-        var pumbilityAvailable = request.Mix.UsesPhoenix2Pumbility();
+        var pumbilityAvailable = mix.UsesPhoenix2Pumbility();
         options.Add(new PeerSourceOption(PeerSourceKind.Pumbility, null, string.Empty, false, false,
             pumbilityAvailable,
             pumbilityAvailable
-                ? await PumbilityPeers(request.Mix, PumbilityPools.SinglesOn(request.Mix), me, cancellationToken)
+                ? await PumbilityPeers(mix, PumbilityPools.SinglesOn(mix), me, cancellationToken)
                 : NoIds,
             pumbilityAvailable
-                ? await PumbilityPeers(request.Mix, PumbilityPools.DoublesOn(request.Mix), me, cancellationToken)
+                ? await PumbilityPeers(mix, PumbilityPools.DoublesOn(mix), me, cancellationToken)
                 : NoIds,
             0));
 
@@ -227,7 +308,7 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
                 0));
         }
 
-        return new PeerSourceCatalog(options);
+        return new Offered(options, rivals.Where(rival => rival.IsGhost).ToArray());
     }
 
     private static readonly IReadOnlyDictionary<Guid, PeerStanding> Empty = new Dictionary<Guid, PeerStanding>();
@@ -253,6 +334,13 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
 
         public bool Has(PeerSourceKind kind, Guid id) =>
             Sources.Any(s => s.Kind == kind && s.Members.Contains(PeerVoice.Account(id)));
+
+        public ResolvedPeers Among(PeerSourceSelection ticked)
+        {
+            var some = new ResolvedPeers { Ghosts = ticked.Rivals ? Ghosts : Array.Empty<RivalSubject>() };
+            foreach (var source in Sources.Where(source => SourceOf(source).IsTickedIn(ticked))) some.Add(source);
+            return some;
+        }
 
         public bool IsClubmate(Guid id) =>
             Sources.Any(s => s.Kind == PeerSourceKind.Community && !s.IsRegional && !s.IsWorld

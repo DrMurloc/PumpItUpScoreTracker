@@ -90,7 +90,7 @@ public sealed class AccountAndOtherPlayersTests(E2EAppFixture fixture) : IAsyncL
         await Pane.Locator("[data-undo]").ClickAsync();
         await Expect(Pane.Locator(".said")).ToHaveTextAsync("Put back");
         await Expect(Username).ToHaveValueAsync("NIGHTJAR");
-        await Expect(Username).ToBeFocusedAsync();
+        await Expect(Pane.Locator(".ac-avatar .piu-btn")).ToBeFocusedAsync();
 
         await Username.FillAsync("StepQueen");
         await Row("visibility").Locator(".title").ClickAsync();

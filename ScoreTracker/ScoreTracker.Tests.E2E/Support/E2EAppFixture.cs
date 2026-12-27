@@ -82,6 +82,7 @@ public sealed class E2EAppFixture : IAsyncLifetime
                 services.AddSingleton<IFileUploadClient, FakeFileUploadClient>();
                 services.RemoveAll<IMemoryCache>();
                 services.AddSingleton<IMemoryCache>(_cache);
+                KeepWithTheCache(services, "PeerScoreStore");
                 services.ConfigureDbContext<ChartAttemptDbContext>(o => o.AddInterceptors(Statements));
             });
         });
@@ -115,6 +116,14 @@ public sealed class E2EAppFixture : IAsyncLifetime
 
         _playwright = await Playwright.CreateAsync();
         Browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+    }
+
+    private void KeepWithTheCache(IServiceCollection services, string store)
+    {
+        var kept = services.Single(service => service.ServiceType.Name == store);
+        services.Remove(kept);
+        services.AddTransient(kept.ServiceType, site =>
+            _cache.GetOrCreate(kept.ServiceType, _ => ActivatorUtilities.CreateInstance(site, kept.ServiceType))!);
     }
 
     public async Task ResetDatabaseAsync()

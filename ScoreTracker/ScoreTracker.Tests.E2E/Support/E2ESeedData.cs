@@ -327,6 +327,16 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
+    public async Task SeedPhoenix2ScoresAsync(IEnumerable<(Guid Player, Guid Chart, int Score, bool IsBroken)> scores,
+        CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        foreach (var (player, chart, score, isBroken) in scores)
+            await context.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO [scores].[PhoenixRecord] ([Id], [UserId], [ChartId], [MixId], [RecordedDate], [Score], [IsBroken]) VALUES ({Guid.NewGuid()}, {player}, {chart}, {MixIds.For(MixEnum.Phoenix2)}, {new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero)}, {score}, {isBroken})",
+                cancellationToken);
+    }
+
     public async Task SeedRatingsAsync(MixEnum mix, Guid userId, double pumbility,
         CancellationToken cancellationToken = default)
     {
@@ -347,6 +357,11 @@ public sealed class E2ESeedData
     public Task SeedWorldAsync(IEnumerable<Guid> members, CancellationToken cancellationToken = default)
     {
         return SeedCommunityAsync("World", "Public", Guid.Empty, members, cancellationToken);
+    }
+
+    public Task SeedCommunityOfAsync(string name, IEnumerable<Guid> members, CancellationToken cancellationToken = default)
+    {
+        return SeedCommunityAsync(name, "Private", Guid.Empty, members, cancellationToken);
     }
 
     public Task SeedCommunityAsync(string name, string privacy, Guid owner,

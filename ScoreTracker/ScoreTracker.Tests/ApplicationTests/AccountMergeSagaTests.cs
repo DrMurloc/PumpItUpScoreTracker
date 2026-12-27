@@ -12,6 +12,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Application;
 using ScoreTracker.Identity.Contracts.Commands;
 using ScoreTracker.Identity.Contracts.Events;
+using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.Identity.Domain;
 using ScoreTracker.Tests.TestData;
 using ScoreTracker.Tests.TestHelpers;
@@ -162,6 +163,19 @@ public sealed class AccountMergeSagaTests
 
         await Assert.ThrowsAsync<InvalidAccountMergeException>(() =>
             _saga.Handle(new UndoAccountMergeCommand(merge.Id), CancellationToken.None));
+    }
+
+    [Fact]
+    [Trait("Verifies", "MERGE-014")]
+    public async Task AMergeSaysWhichMethodsItMovedEachOnceAndNeverTheirIds()
+    {
+        var merge = ExistingMerge() with { MovedLogins = new[] { new ExternalLoginRecord("PiuGame", "mbid:spookz"), new ExternalLoginRecord("PiuGame", "card:1"), new ExternalLoginRecord("Google", "google-id") } };
+        _merges.Setup(m => m.GetActiveInvolving(_survivor.Id, It.IsAny<CancellationToken>())).ReturnsAsync(new[] { merge });
+
+        var record = Assert.Single(await _saga.Handle(new GetActiveAccountMergesQuery(), CancellationToken.None));
+
+        Assert.Equal((merge.Id, _survivor.Id, _retired.Id, Now.AddDays(30)), (record.Id, record.SurvivorUserId, record.RetiredUserId, record.PurgeAfter));
+        Assert.Equal(new[] { "PiuGame", "Google" }, record.MovedProviders);
     }
 
     private MergeRequest ExistingMerge()
