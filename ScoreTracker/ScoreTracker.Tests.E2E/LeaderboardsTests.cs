@@ -330,7 +330,6 @@ public sealed class LeaderboardsTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "CBOARD-001")]
-    [Trait("Verifies", "CMTY-003")]
     public async Task WorldsAddressAndItsCardLeadHereOnceForWhoeverTheSectionIsOnFor()
     {
         const string world = "/Community/Leaderboard?CommunityName=World";

@@ -1,0 +1,82 @@
+@using ScoreTracker.Communities.Contracts.Commands
+@using ScoreTracker.Communities.Contracts.Queries
+@using ScoreTracker.Domain.Exceptions
+@using ScoreTracker.SharedKernel.ValueTypes
+@inject IMediator Mediator
+@inject Toasts Toasts
+@inject ILogger<CreateDialog> Log
+
+<Dialog Id="@Name" Title="@L["Create Community"]" Size="LibrarySize.Small" @bind-Open="_isOpen">
+    <ChildContent>
+        <div class="piu-stack">
+            <TextField Label="@L["Community name"]" Value="@_name" ValueChanged="CheckAsync" MaxLength="MostLetters" Error="@_wrong" OnEnter="CreateAsync" data-focus />
+            <Segmented T="CommunityPrivacyType" Label="@L["Privacy"]" Block="true" Items="Privacies" @bind-Value="_privacy" />
+        </div>
+    </ChildContent>
+    <Foot>
+        <Button ClosesDialog="true">@L["Close"]</Button>
+        <Button Kind="Kind.Primary" Disabled="_isTaken" Busy="_isCreating" OnClick="CreateAsync">@L["Create"]</Button>
+    </Foot>
+</Dialog>
+
+@code {
+    public const string Name = "create-community";
+
+    private const int MostLetters = 50;
+
+    private string _name = "";
+    private string? _wrong;
+    private CommunityPrivacyType _privacy = CommunityPrivacyType.PublicWithCode;
+    private bool _isTaken;
+    private bool _isCreating;
+    private bool _isOpen;
+
+    [Parameter] public EventCallback<string> OnCreated { get; set; }
+
+    private IReadOnlyList<Choice<CommunityPrivacyType>> Privacies =>
+        new[] { CommunityPrivacyType.Public, CommunityPrivacyType.PublicWithCode, CommunityPrivacyType.Private }
+            .Select(privacy => new Choice<CommunityPrivacyType>(privacy, L.NameOf(privacy))).ToArray();
+
+    private async Task CheckAsync(string name)
+    {
+        _name = name;
+        _wrong = null;
+        _isTaken = name.Trim().Length > 0 && await Mediator.Send(new DoesCommunityExistQuery(name.Trim()));
+        if (_isTaken) _wrong = L["A community with this name already exists."];
+    }
+
+    private async Task CreateAsync()
+    {
+        var name = _name.Trim();
+        if (_isCreating || _isTaken || name.Length > MostLetters) return;
+        if (name.Length == 0)
+        {
+            _wrong = L["Must give the community a name."];
+            return;
+        }
+
+        _isCreating = true;
+        try
+        {
+            await Mediator.Send(new CreateCommunityCommand(name, _privacy));
+        }
+        catch (CommunityAlreadyExistsException)
+        {
+            (_isTaken, _wrong) = (true, L["A community with this name already exists."]);
+            return;
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A community wasn’t created");
+            Toasts.Fail(L["Something went wrong."]);
+            return;
+        }
+        finally
+        {
+            _isCreating = false;
+        }
+
+        (_name, _isOpen) = ("", false);
+        await OnCreated.InvokeAsync(name);
+    }
+}

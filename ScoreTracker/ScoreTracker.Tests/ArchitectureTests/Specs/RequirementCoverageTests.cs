@@ -22,6 +22,7 @@ public sealed class RequirementCoverageTests
         "docs/specs/chart-intelligence/pumbility-presence.md",
         "docs/specs/chart-intelligence/similar-charts.md",
         "docs/specs/communities/community-activity.md",
+        "docs/specs/communities/community-map.md",
         "docs/specs/communities/places.md",
         "docs/specs/event-competition/march-of-murlocs-breakdown.md",
         "docs/specs/event-competition/tournaments.md",

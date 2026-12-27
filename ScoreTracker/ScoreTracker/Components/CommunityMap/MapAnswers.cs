@@ -1,0 +1,115 @@
+using MediatR;
+using Microsoft.Extensions.Localization;
+using ScoreTracker.Catalog.Contracts.Queries;
+using ScoreTracker.Communities.Contracts;
+using ScoreTracker.Communities.Contracts.Queries;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.Identity.Contracts.Queries;
+using ScoreTracker.Leaderboards.Contracts;
+using ScoreTracker.Leaderboards.Contracts.Queries;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+
+namespace ScoreTracker.Web.Components.CommunityMap;
+
+public sealed record MapAnswers(MixEnum Mix, User? Reader, DateOnly Today, MapGroup World, IReadOnlyList<MapGroup> Places,
+    IReadOnlyList<MapGroup> Communities, IReadOnlyList<LatestSessionRecord> Latest)
+{
+    private static readonly ActivityMoment NothingHappened =
+        new(Enum.GetValues<ActivityStat>().Select(_ => new ActivityCount(0, 0, 0)).ToArray());
+
+    private static readonly CountedPlayersRecord Nobody =
+        new(0, new ActivityRecord(NothingHappened, Enumerable.Repeat(NothingHappened, 28).ToArray()));
+
+    public PlayerPlace? YourPlaceInWorld { get; init; }
+
+    public IReadOnlyDictionary<Guid, Chart> Charts { get; init; } = new Dictionary<Guid, Chart>();
+
+    public IReadOnlyList<ActivityStat> Stats { get; } = Mix.HasPumbility()
+        ? Enum.GetValues<ActivityStat>()
+        : [ActivityStat.Played, ActivityStat.Passes, ActivityStat.Folders];
+
+    public bool IsDark { get; } = World.Counted.Activity.Days.All(day => day[ActivityStat.Played] is { Bright: 0, Lit: 0 });
+
+    public IReadOnlyList<MapGroup> OnTheMap { get; } =
+        Lying(Places.Where(place => place.Place is { Kind: PlaceKind.BigRegion } or { IsCountry: true, BigRegion: null }));
+
+    public IEnumerable<MapGroup> Groups => Places
+        .Concat(OnTheMap.SelectMany(place => place.Inside).Where(place => place.Kind == GroupKind.NotSet))
+        .Concat(Communities).Prepend(World);
+
+    public IReadOnlyList<MapGroup> Yours { get; } = Communities.Where(community => community.IsYourOwn)
+        .OrderByDescending(community => community.Community!.LastPlayedAt)
+        .Concat(Places.Where(place => place.IsYourHome && place.Kind == GroupKind.Country))
+        .Concat(Places.Where(place => place.IsYourHome && place.Kind == GroupKind.State))
+        .Concat(Places.Where(place => place.IsYourGuestPlace).OrderBy(place => place.Name)).ToArray();
+
+    public BoardPlaceRecord? YourPlaceIn(MapGroup group)
+    {
+        return group.Kind != GroupKind.World
+            ? group.Community?.YourPlace
+            : YourPlaceInWorld is { Place: { } place, Players: var players }
+                ? new BoardPlaceRecord(place, players)
+                : null;
+    }
+
+    public static async Task<MapAnswers> ReadAsync(MixEnum mix, User? reader, IMediator mediator,
+        IStringLocalizer<App> l)
+    {
+        var activityRead = mediator.Send(new GetActivityEverywhereQuery(mix));
+        var latestRead = mediator.Send(new GetLatestSessionsQuery(mix));
+        var countriesRead = mediator.Send(new GetCountriesQuery());
+        var standingsRead = reader == null ? null : mediator.Send(new GetPlayerStandingsQuery(mix, reader.Id));
+
+        var flags = (await countriesRead).ToDictionary(country => country.Name.ToString(), country => country.ImagePath.ToString());
+        var activity = await activityRead;
+        var groups = activity.Communities.Select(community =>
+            MapGroup.Of(community, l["World"],
+            community.Place is { IsCountry: true } country ? flags.GetValueOrDefault(country.Name) : null, reader)).ToArray();
+        var latest = await latestRead;
+        var board = mix.HasPumbility() ? LeaderboardKind.Pumbility : LeaderboardKind.NetScore;
+
+        return new MapAnswers(mix, reader, activity.Today,
+            groups.FirstOrDefault(group => group.Kind == GroupKind.World) ??
+            new MapGroup(MapGroup.WorldKey, l["World"], GroupKind.World, Nobody),
+            WithTheirInsides(groups.Where(group => group.IsPlace).ToArray(), activity.NotSet is { Players: > 0 } notSet
+                ? new MapGroup(MapGroup.NotSetKey, l["Not set"], GroupKind.NotSet, notSet)
+                : null),
+            groups.Where(group => group.Kind == GroupKind.Community).ToArray(), latest)
+        {
+            YourPlaceInWorld = standingsRead == null
+                ? null
+                : (await standingsRead).Boards.FirstOrDefault(place => place.Board == board),
+            Charts = await ChartsOf(latest, mix, mediator)
+        };
+    }
+
+    private static IReadOnlyList<MapGroup> WithTheirInsides(IReadOnlyList<MapGroup> places, MapGroup? notSet)
+    {
+        return places.Select(place => place.Kind switch
+        {
+            GroupKind.BigRegion => place with { Inside = Lying(places.Where(inside => inside.Place!.BigRegion == place.Place!.Name)) },
+            GroupKind.Country when place.Key == SharedKernel.Models.Places.UnitedStates => place with
+            {
+                Inside = Lying(places.Where(inside => inside.Kind == GroupKind.State))
+                    .Concat(new[] { notSet }.OfType<MapGroup>()).ToArray()
+            },
+            _ => place
+        }).ToArray();
+    }
+
+    private static IReadOnlyList<MapGroup> Lying(IEnumerable<MapGroup> places)
+    {
+        return places.Where(place => place.Counted.Players > 0).OrderByDescending(place => place.Counted.Players)
+            .ThenBy(place => place.Name).ToArray();
+    }
+
+    private static async Task<IReadOnlyDictionary<Guid, Chart>> ChartsOf(IEnumerable<LatestSessionRecord> latest, MixEnum mix,
+        IMediator mediator)
+    {
+        var ids = latest.SelectMany(session => session.Wins).Select(win => win.ChartId).OfType<Guid>().Distinct().ToArray();
+        return ids.Length == 0
+            ? new Dictionary<Guid, Chart>()
+            : (await mediator.Send(new GetChartsQuery(mix, ChartIds: ids))).ToDictionary(chart => chart.Id);
+    }
+}
