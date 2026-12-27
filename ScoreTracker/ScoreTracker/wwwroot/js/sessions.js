@@ -38,7 +38,7 @@
     if (by.matches(PLAY)) play(strip); else { stop(); settle(strip); }
   });
   new MutationObserver(seen => {
-    const first = page.querySelector(FIRST); if (first && page.querySelector('[data-sn-live]')) { stop(); first.remove(); }
+    const first = page.querySelector(FIRST); if (first && page.querySelector('[data-sn-live]')) { stop(); const down = scrollY; first.remove(); queueMicrotask(() => { if (scrollY !== down) scrollTo({ top: down, behavior: 'instant' }); }); }
     for (const { type, target } of seen) if (type === 'attributes' && target.matches(STRIP)) { stop(); follow(target, +target.querySelector('input').value); }
   }).observe(page, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-holds'] });
 })();

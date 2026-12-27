@@ -13,6 +13,12 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
     private const int Sessions = 5;
     private const int MostQuestions = 7;
     private const string BlazorItself = "**/_framework/blazor.web*.js";
+    private const string LosesItsPlaceUntilTheTowersHaveTheirHeight = """
+        addEventListener('DOMContentLoaded', () => new MutationObserver((_, seen) => {
+          if (document.querySelector('[data-sn-first]')) return;
+          seen.disconnect(); scrollTo(0, 0);
+        }).observe(document.body, { childList: true, subtree: true }));
+        """;
 
     private static readonly DateTimeOffset FirstNight = new(2026, 9, 1, 12, 0, 0, TimeSpan.Zero);
     private static readonly TimeSpan AMoment = TimeSpan.FromSeconds(1);
@@ -94,17 +100,7 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
     [InlineData(390, 844)]
     public async Task TheLivePageTakesThePlaceOfTheFirstScreenWithoutMovingAnything(int wide, int high)
     {
-        var mayComeUp = new TaskCompletionSource();
-        await _page.RouteAsync(BlazorItself, async route =>
-        {
-            await mayComeUp.Task;
-            await route.ContinueAsync();
-        });
-        await _page.RouteAsync(new Regex(@"googleapis\.com|gstatic\.com", RegexOptions.None, AMoment), route => route.AbortAsync());
-        await _page.SetViewportSizeAsync(wide, high);
-        await _page.GotoAsync(Address, new PageGotoOptions { WaitUntil = WaitUntilState.Commit });
-        await Expect(_page.Locator("[data-sn-first] .piu-skyline .now").First).ToHaveAttributeAsync("data-more", "+1");
-        await _page.WaitForFunctionAsync("() => document.fonts.size > 0 && [...document.fonts].every(face => face.status !== 'loading')");
+        var mayComeUp = await OpenWithoutTheLivePageAsync(wide, high);
         var before = await PlacesAsync();
 
         mayComeUp.SetResult();
@@ -112,6 +108,26 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
 
         await Expect(_page.Locator("[data-sn-first]")).ToHaveCountAsync(0);
         Assert.Equal(0, await _page.EvaluateAsync<int>("() => document.querySelector('.piu-skyline').getAnimations({ subtree: true }).length"));
+        Assert.Equal(before, await PlacesAsync());
+    }
+
+    [Theory]
+    [Trait("Verifies", "SESSION-025")]
+    [InlineData(1280, 400)]
+    [InlineData(390, 500)]
+    public async Task APageScrolledDownStaysThereWhenTheLivePageTakesItsPlace(int wide, int high)
+    {
+        await _page.AddInitScriptAsync(LosesItsPlaceUntilTheTowersHaveTheirHeight);
+        var mayComeUp = await OpenWithoutTheLivePageAsync(wide, high);
+        var down = await _page.EvaluateAsync<double>("() => { scrollTo(0, document.documentElement.scrollHeight); return scrollY; }");
+        var before = await PlacesAsync();
+
+        mayComeUp.SetResult();
+        await LiveAsync();
+
+        await Expect(_page.Locator("[data-sn-first]")).ToHaveCountAsync(0);
+        Assert.NotEqual(0, down);
+        Assert.Equal(down, await _page.EvaluateAsync<double>("() => scrollY"));
         Assert.Equal(before, await PlacesAsync());
     }
 
@@ -165,6 +181,22 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
 
         await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Session after" }).ClickAsync();
         await Expect(_page.Locator(".piu-strip input")).ToHaveValueAsync("4");
+    }
+
+    private async Task<TaskCompletionSource> OpenWithoutTheLivePageAsync(int wide, int high)
+    {
+        var mayComeUp = new TaskCompletionSource();
+        await _page.RouteAsync(BlazorItself, async route =>
+        {
+            await mayComeUp.Task;
+            await route.ContinueAsync();
+        });
+        await _page.RouteAsync(new Regex(@"googleapis\.com|gstatic\.com", RegexOptions.None, AMoment), route => route.AbortAsync());
+        await _page.SetViewportSizeAsync(wide, high);
+        await _page.GotoAsync(Address, new PageGotoOptions { WaitUntil = WaitUntilState.Commit });
+        await Expect(_page.Locator("[data-sn-first] .piu-skyline .now").First).ToHaveAttributeAsync("data-more", "+1");
+        await _page.WaitForFunctionAsync("() => document.fonts.size > 0 && [...document.fonts].every(face => face.status !== 'loading')");
+        return mayComeUp;
     }
 
     private Task LiveAsync() => Expect(_page.Locator("[data-sn-live] .piu-skyline .now").First).ToHaveAttributeAsync("data-more", new Regex(@"^\+\d+$", RegexOptions.None, AMoment), new LocatorAssertionsToHaveAttributeOptions { Timeout = 60_000 });
