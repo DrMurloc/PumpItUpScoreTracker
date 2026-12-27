@@ -4,6 +4,8 @@ namespace ScoreTracker.Tests.E2E.Storybook;
 
 public sealed class StorybookFixture : IAsyncLifetime
 {
+    public static readonly TimeSpan LongerThanItEverTakes = TimeSpan.FromSeconds(60);
+
     private const int LongestLoadOnABusyMachine = 90_000;
 
     private RunningStorybook _storybook = null!;
