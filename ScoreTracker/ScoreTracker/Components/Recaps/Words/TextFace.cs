@@ -40,9 +40,9 @@ public static partial class TextFace
         return BetweenParts().Split(MayBreakBetweenItsParts(name));
     }
 
-    [GeneratedRegex(@"(\p{Ll})(?=\p{Lu})", RegexOptions.None, 1_000)]
+    [GeneratedRegex(@"(\p{Ll})(?=\p{Lu})", RegexOptions.None, 10_000)]
     private static partial Regex BetweenTwoWordsInOne();
 
-    [GeneratedRegex(@"[\s\u200b]+", RegexOptions.None, 1_000)]
+    [GeneratedRegex(@"[\s\u200b]+", RegexOptions.None, 10_000)]
     private static partial Regex BetweenParts();
 }

@@ -186,7 +186,7 @@ public static partial class TitleFace
             or UnicodeCategory.EnclosingMark;
     }
 
-    [GeneratedRegex(@"[^\S\u00a0]+|(?<=\u200b)", RegexOptions.None, 1_000)]
+    [GeneratedRegex(@"[^\S\u00a0]+|(?<=\u200b)", RegexOptions.None, 10_000)]
     private static partial Regex BetweenWords();
 }
 

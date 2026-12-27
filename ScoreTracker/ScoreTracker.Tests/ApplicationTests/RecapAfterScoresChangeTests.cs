@@ -166,6 +166,21 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DECK-021")]
+    [Trait("Verifies", "Y26-023")]
+    public async Task TheYearInNumbersFollowsAnImportAgainstTheStepsOthersHadThatMorning()
+    {
+        _chart = _chart with { NoteCount = 1_000 };
+        await WorkEverybodyOut();
+        Assert.Equal((1_000, null), (_saved[PlayerOne].Recap.Deck.Numbers!.Steps(), _saved[PlayerOne].Recap.Deck.Numbers!.PercentOfPlayersWithFewerSteps));
+        for (var i = 0; i < 9; i++) GivenAPass(PlayerTwo);
+
+        await Import(PlayerOne, new PlayBuilder().On(_chart).Judged().At(Played.AddDays(9)));
+
+        Assert.Equal((1_950, 50), (_saved[PlayerOne].Recap.Deck.Numbers!.Steps(), _saved[PlayerOne].Recap.Deck.Numbers!.PercentOfPlayersWithFewerSteps));
+    }
+
+    [Fact]
     [Trait("Verifies", "DECK-012")]
     [Trait("Verifies", "DECK-021")]
     public async Task NobodyIsAheadOfTheirOwnOldScore()

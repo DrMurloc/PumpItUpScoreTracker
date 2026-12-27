@@ -51,7 +51,8 @@ public sealed partial class RecapCast(string folder)
         return new SeenRecap(IdOf(Player), viewer == Self, people, new RecapDeck(Array.Empty<PlainFacts>())
         {
             Hello = start.Hello(), NameGotHereFirst = start.NameGotHereFirst(), Brought = start.Brought(), Ahead = start.Ahead(),
-            HardestPass = start.HardestPass(), Next = start.Next(), Cover = CoverOf(told), Goodbye = GoodbyeOf(told), Year = YearOf(told), Type = TypeOf(told), Early = EarlyOf(told),
+            HardestPass = start.HardestPass(), Next = start.Next(), Cover = CoverOf(told), Goodbye = GoodbyeOf(told),
+            Numbers = new MockedNumbers(told, ChartCalled).Read(IsTheCrossover(told)), Year = YearOf(told), Type = TypeOf(told), Early = EarlyOf(told),
             Grudge = plays.Grudge(), Rise = plays.Rise(), OlderMixes = plays.OlderPumps(), CoOps = plays.CoOps(),
             Flag = groups.Flag(), Community = groups.Community(), Card = CardOf(told), More = doors.More(), InTheWorld = doors.InTheWorld(),
             TheWholeSet = doors.TheWholeSet(), Known = doors.Known()
@@ -85,8 +86,12 @@ public sealed partial class RecapCast(string folder)
 
         var mixes = told.GetProperty("facts").GetProperty("games").EnumerateArray().Select(game => MixCalled(game.GetString()))
             .ToArray();
-        return new CoverSlide(mixes, told.GetProperty("meta").GetProperty("year").GetString() == "The Crossover"
-                                     || mixes.All(mix => mix is MixEnum.Rise or MixEnum.RiseArcade));
+        return new CoverSlide(mixes, IsTheCrossover(told) || mixes.All(mix => mix is MixEnum.Rise or MixEnum.RiseArcade));
+    }
+
+    private static bool IsTheCrossover(JsonElement told)
+    {
+        return told.GetProperty("meta").GetProperty("year").GetString() == "The Crossover";
     }
 
     private GoodbyeSlide? GoodbyeOf(JsonElement told)
@@ -229,12 +234,12 @@ public sealed partial class RecapCast(string folder)
         return string.Concat(name.Where(letter => letter is (>= 'a' and <= 'z') or (>= '0' and <= '9') or >= '\u3040'));
     }
 
-    [GeneratedRegex(@" \(?(?:feat|ft)\.? .*?(?=\)| - |$)\)?", RegexOptions.IgnoreCase, 1_000)]
+    [GeneratedRegex(@" \(?(?:feat|ft)\.? .*?(?=\)| - |$)\)?", RegexOptions.IgnoreCase, 10_000)]
     private static partial Regex Guests();
 
-    [GeneratedRegex(@"^(?<song>.*?) (?:(?<type>S|HD|D)(?<level>\d{1,2})|Co-?op [×x](?<players>\d))$", RegexOptions.IgnoreCase, 1_000)]
+    [GeneratedRegex(@"^(?<song>.*?) (?:(?<type>S|HD|D)(?<level>\d{1,2})|Co-?op [×x](?<players>\d))$", RegexOptions.IgnoreCase, 10_000)]
     private static partial Regex Label();
 
-    [GeneratedRegex(" - (short cut|full song|remix) -", RegexOptions.None, 1_000)]
+    [GeneratedRegex(" - (short cut|full song|remix) -", RegexOptions.None, 10_000)]
     private static partial Regex KindOfCut();
 }

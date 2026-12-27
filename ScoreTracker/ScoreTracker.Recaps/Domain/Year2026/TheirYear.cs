@@ -18,9 +18,9 @@ internal sealed class TheirYear
     {
         Year = year;
         Phoenix = year.Player.Scores.Mixes.GetValueOrDefault(MixEnum.Phoenix) ?? NothingOnPhoenix;
-        OnPhoenixAlone = new YearOnPhoenix(year.Player, Phoenix);
-        DaysOnPhoenix2 = DaysOf(Phoenix2.DatedPlays);
-        DaysOnEither = DaysOf(Phoenix2.DatedPlays.Concat(Phoenix.DatedPlays));
+        OnPhoenixAlone = new YearOnPhoenix(year, Phoenix);
+        DaysOnPhoenix2 = Clock.DaysOf(Phoenix2.DatedPlays);
+        DaysOnEither = Clock.DaysOf(Phoenix2.DatedPlays.Concat(Phoenix.DatedPlays));
         OldCharts = Share.Of(Phoenix2.PassedCharts.Values.ToArray(), passed => Phoenix.HasPassed(passed.Chart));
         Rematches = RematchesOf(Phoenix, Phoenix2);
         HigherThanOnPhoenix = HigherLevel.Between(Phoenix.PassedCharts.Values.Select(passed => passed.Chart),
@@ -37,6 +37,8 @@ internal sealed class TheirYear
     }
 
     public PlayersYear Year { get; }
+
+    public OwnClock Clock => Year.Clock;
 
     public PlayerOnMix Phoenix2 => Year.Phoenix2;
 
@@ -93,7 +95,7 @@ internal sealed class TheirYear
 
     public IReadOnlyList<HardestOfADay> HardestOfEachDay(ChartType type)
     {
-        return Phoenix2.DatedPlays.Where(play => !play.IsBroken && play.Chart.Type == type).GroupBy(pass => DayOf(pass.At))
+        return Phoenix2.DatedPlays.Where(play => !play.IsBroken && play.Chart.Type == type).GroupBy(pass => Clock.DayOf(pass.At))
             .Select(day => new HardestOfADay(day.Key, day.Max(pass => (int)pass.Chart.Level))).ToArray();
     }
 
@@ -101,16 +103,6 @@ internal sealed class TheirYear
     {
         return player.Plays.Select(play => play.Chart.Id)
             .Union(player.Mix == MixEnum.Phoenix2 ? player.PassedCharts.Keys : []).Count();
-    }
-
-    public static IReadOnlyList<DateOnly> DaysOf(IEnumerable<RecapPlay> plays)
-    {
-        return plays.Select(play => DayOf(play.At)).Distinct().Order().ToArray();
-    }
-
-    public static DateOnly DayOf(DateTimeOffset moment)
-    {
-        return DateOnly.FromDateTime(moment.UtcDateTime);
     }
 
     public static int LongestWait(IReadOnlyList<DateOnly> days)

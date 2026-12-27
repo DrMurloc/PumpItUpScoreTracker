@@ -1,0 +1,38 @@
+<div class="pn one">
+    <ol class="jd">
+        @foreach (var (judgment, i) in _judgments.Select((judgment, i) => (judgment, i)))
+        {
+            <li class="row" style="--k:var(--@judgment.Color);--q:@Invariant($"{i / 4d}")"><b><Say Text="@judgment.Name" /></b><MachineCounter Of="judgment.Count" Places="_places" /></li>
+        }
+    </ol>
+    <div class="ln" aria-hidden="true">
+        @foreach (var judgment in _judgments.Where(judgment => judgment.Count > 0))
+        {
+            <i style="--k:var(--@judgment.Color);--g:@judgment.Count"></i>
+        }
+    </div>
+    @if (Slide.LongestCombo is { } longest)
+    {
+        <p class="row cb" style="--k:var(--ink)"><b><Say Text="@L["Recap: Max Combo"]" /></b><MachineCounter Of="longest.Combo" Places="PlacesOfACombo" /></p>
+    }
+    @if (Slide.Judged!.Plays < Slide.Plays())
+    {
+        <p class="nt"><Say Text="@L["From {0} of {1} plays"]" With="[Slide.Judged.Plays, Slide.Plays()]" Plainly="true" /></p>
+    }
+</div>
+
+@code {
+    private const int FewestPlaces = 3;
+    private const int PlacesOfACombo = 4;
+
+    private IReadOnlyList<OneJudgment> _judgments = [];
+    private int _places;
+
+    [Parameter] [EditorRequired] public NumbersSlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _judgments = OneJudgment.In(Slide.Judged!, L);
+        _places = Math.Max(FewestPlaces, _judgments.Max(judgment => judgment.Count).ToString().Length);
+    }
+}

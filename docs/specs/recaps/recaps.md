@@ -65,14 +65,16 @@ can be higher than the same number on the player's page, which starts later (see
 ### Requirement: DECK-003 A session ends after eight hours without a play
 A session MUST be a player's dated plays, in the order they were played, until more than eight hours pass between one
 and the next. A play without a date MUST belong to no session. A recap goes by when a play was made, so its sessions
-can differ from the Sessions page's, which go by when scores arrived (see UNDO-004). A day MUST be the date in UTC,
-except where a rule says otherwise.
+can differ from the Sessions page's, which go by when scores arrived (see UNDO-004). A day MUST be the player's own
+(see Y26BADGE-009), and a month the one that day is in, except where a rule says otherwise. What the site did MUST have
+the date in UTC: when it first saw a player, rated them or ran an import for them, and when it worked out a recap.
 
 #### Scenario: a long night
 - **GIVEN** PlayerFour's dated plays are at 19:00 and 23:30 UTC on 2026-10-03, at 06:45 UTC the next morning, and at 15:00 UTC that afternoon
 - **WHEN** their recap is worked out
 - **THEN** the first three are one session
 - **AND** the fourth starts another, because more than eight hours passed
+- **AND** the first three are on one day of theirs, 3 October, and the fourth is on the next
 
 ### Requirement: DECK-004 Who has a recap
 A recap MUST be worked out for every player who has passed a chart on any mix and has a score on one of the recap's
