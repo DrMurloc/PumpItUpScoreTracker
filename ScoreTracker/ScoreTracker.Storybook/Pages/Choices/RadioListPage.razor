@@ -1,0 +1,43 @@
+<style>
+.pg-tall{width:100%;min-height:6.5rem}
+.duo-stage>.piu-choices{width:100%}
+</style>
+
+<Example Of="typeof(Examples.RadioList.WhatMakesAScoreGlow)" Title="Pick a line, or type in its box: that picks it too. The other boxes keep what’s in them." Narrow="true" Live="true" />
+
+<Section Title="Without a box">
+    <Example Of="typeof(Examples.RadioList.WhoMayInvite)" Narrow="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="232">
+        <State Label="At rest"><div class="pg-tall"><RadioList Items="Two" Value="@NoneYet" /></div></State>
+        <State Label="Picked"><div class="pg-tall"><RadioList Items="Two" Value="@Two[0].Value" /></div></State>
+        <State Label="Under a mouse"><div class="pg-tall" data-held="hover" data-held-part=".piu-check > input"><RadioList Items="Two" Value="@NoneYet" /></div></State>
+        <State Label="Under a finger"><div class="pg-tall" data-held="active" data-held-part=".piu-check > input"><RadioList Items="Two" Value="@NoneYet" /></div></State>
+        <State Label="Reached by keyboard" Note="the arrows pick"><div class="pg-tall" data-held="focus" data-held-part=".piu-check > input"><RadioList Items="Two" Value="@Two[0].Value" /></div></State>
+        <State Label="Can’t be picked"><div class="pg-tall"><RadioList Items="OneIsOff" Value="@OneIsOff[1].Value" /></div></State>
+        <State Label="Too much for its box" Note="Said in its own line"><div class="pg-tall"><RadioList Items="Top" Value="@Top[0].Value"><Box><NumberField T="int" Inline="true" Label="places" Min="1" Max="50" Value="60" /></Box></RadioList></div></State>
+        <State Label="Needed and missing"><div class="pg-tall"><RadioList Items="Two" Value="@NoneYet" Error="Pick one to go on." /></div></State>
+    </States>
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.RadioList.InFrench)" Title="A long line wraps around its box." Phone="true" NoCode="true" />
+</Section>
+
+<Section Title="Which one to use">
+    <p>Lines, where the question is one of many on a page of settings. Where it’s what the page is about, <a href="/Components/ChoiceCards">ChoiceCards</a>. Short answers without a sentence are a <a href="/Components/Segmented">Segmented</a>.</p>
+</Section>
+
+@code {
+    private const string? NoneYet = null;
+
+    private static readonly Choice<string?>[] Two = [new("places", "Top 3 places") { Note = "Ties share a place." }, new("off", "Nothing glows")];
+
+    private static readonly Choice<string?>[] OneIsOff = [new("peers", "Top 10 %") { Disabled = true, Why = "Pick your peers first." }, new("off", "Nothing glows")];
+
+    private static readonly Choice<string?>[] Top = [new("places", "Top {0} places") { Note = "Ties share a place." }, new("off", "Nothing glows")];
+
+    internal static readonly RenderFragment Picture = @<div style="width:14rem"><RadioList Items="Two" Value="@Two[0].Value" /></div>;
+}
