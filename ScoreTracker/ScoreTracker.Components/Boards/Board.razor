@@ -41,7 +41,7 @@
                     {
                         @foreach (var (players, whose) in _look.First?.BetweenThemAndYou ?? [])
                         {
-                            <li @attributes="whose" class="gap"><span>@L["{0} more", players.ToString("N0")]</span></li>
+                            <li @attributes="whose" class="gap"><span>@L["Weekly Charts: {0} more", players.ToString("N0")]</span></li>
                         }
                     }
                     <BoardRow @key="key" Entry="entry" Size="Size" Under="@(Under?.Invoke(entry) ?? (IsYou(entry) ? UnderYou : null))" />
@@ -143,7 +143,7 @@
     public Func<string, CancellationToken, Task<IReadOnlyList<Found<T>>>>? Find { get; set; }
 
     [Parameter]
-    [Says("Only the first few, then you, then “Show all”. In an `OpenBoard` each group has its own first few. The others are in the page, and a button with `data-rows` in its foot brings them, or puts them away.")]
+    [Says("Only the first few, then you, then “Show all”. In an `OpenBoard` with `Groups` each group has its own first few, and the others wait in the page: a button with `data-rows` in the foot brings them, or puts them away.")]
     public int? Top { get; set; }
 
     [Parameter]
@@ -220,7 +220,7 @@
         _isHere = InAnOpenBoard != null ? _held != null || all.Any(IsYou) : !IsAWidget && all.Length > Short && all.Any(IsYou);
         _between = _held == null || !IsAWidget || all.Length == 0 ? 0 : Math.Max(0, (_held.Row ?? _held.Place ?? Count + 1) - 1 - all.Length);
         _signs = InAnOpenBoard == null ? SignsOf(all).ToArray() : [];
-        var groups = InAnOpenBoard == null ? null : InAnOpenBoard.Groups ?? (Top == null ? null : PlayerGroups.OnlyEverybody);
+        var groups = InAnOpenBoard?.Groups;
         _look = new BoardLook<T>(Columns, _held == null ? all : [.. all, _held], groups)
         {
             First = groups != null && Top is { } first ? new FirstRows<T>(groups, all, first, IsYou) : null,

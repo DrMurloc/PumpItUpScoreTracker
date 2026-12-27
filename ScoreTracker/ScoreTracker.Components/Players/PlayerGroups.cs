@@ -10,8 +10,6 @@ public sealed record PlayerGroups(
 
     private const string Else = "data-else";
 
-    internal static readonly PlayerGroups OnlyEverybody = new([new PlayerGroup("", "")], "");
-
     internal PlayerGroup Everybody => All[0];
 
     internal bool Has(BoardEntry row, PlayerGroup group) => group == Everybody || row.In.Any(place => place.Group == group.Id);
@@ -25,7 +23,7 @@ public sealed record PlayerGroups(
         return marks;
     }
 
-    [Says("The same on a board that shows only its first rows, for what is there with those and with all rows: the button that brings the rest, or a `SignKey`. See `Top` on Board.")]
+    [Says("For what stands under a board that shows only its first rows: who has it with those, and who has it with all of them. That’s the button that brings the others, and a `SignKey`. See `Top` on Board.")]
     public IReadOnlyDictionary<string, object> Only(IEnumerable<string> withTheFirst, IEnumerable<string> withAll)
     {
         return new Dictionary<string, object>(Only(withTheFirst)) { [Else] = string.Join(' ', withAll) };

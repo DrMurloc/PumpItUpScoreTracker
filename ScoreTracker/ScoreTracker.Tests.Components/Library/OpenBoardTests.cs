@@ -1,3 +1,4 @@
+using AngleSharp.Html.Dom;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using ScoreTracker.Components;
@@ -133,6 +134,32 @@ public sealed class OpenBoardTests : ComponentTestBase
         Assert.Equal(Enumerable.Range(1, rows).Select(place => $"{place}"), board.FindAll(".row:not([hidden]) > .place:not([hidden])").Select(place => place.TextContent));
         Assert.Equal(tracks, board.Find(".piu-board").GetAttribute("style"));
         Assert.Equal(picked == "owls" ? 3 : 0, board.FindAll(".row:not([hidden]) > .brief:not([hidden])").Count(under => under.TextContent.Contains("overall", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void TheOthersWaitInTheOrderTheyCameInAndSayWhoHasThemOnceAllAreOut()
+    {
+        var board = Holding(SampleOpenBoard.Chart, InTheOwls(), p => p.Add(b => b.Top, 3), Groups("everyone"));
+
+        Assert.Equal([("1", "everyone", null), ("2", "everyone", null), ("3", "everyone", null), ("5", "owls", "everyone owls"), ("6", null, null), ("7", "owls", "everyone owls")],
+            board.FindAll(".piu-board > .row").Select(row => (row.QuerySelector(".place")!.TextContent, row.GetAttribute("data-whose"), row.GetAttribute("data-else"))));
+        Assert.Equal(("Weekly Charts: 2 more", "everyone", ""), (board.Find(".piu-board > .gap").TextContent, board.Find(".piu-board > .gap").GetAttribute("data-whose"), board.Find(".piu-board > .gap").GetAttribute("data-else")));
+        Assert.Equal("you", board.Find(".piu-board > .gap + .row").GetAttribute("data-mark"));
+        var waiting = ((IHtmlTemplateElement)board.Find(".piu-boardbox > template")).Content.QuerySelectorAll(".row");
+        Assert.Equal([("4", "3"), ("8", "6"), ("9", "6"), ("10", "6"), ("11", "6"), ("12", "6")], waiting.Select(row => (row.QuerySelector(".place")!.TextContent, row.GetAttribute("data-after")!)));
+        Assert.All(waiting, row => Assert.Equal(("", "everyone", true), (row.GetAttribute("data-whose"), row.GetAttribute("data-else"), row.HasAttribute("hidden"))));
+        Assert.Empty(Holding(SampleOpenBoard.Chart, InTheOwls(), groups: Groups("everyone")).FindAll("template, [data-else], [data-narrowed]"));
+    }
+
+    [Fact]
+    public void AGroupWithOthersInFrontHasPicturesOfItsOwn()
+    {
+        var charts = SampleWeek.Keys.Take(3).Select(key => key.Chart).ToArray();
+        var board = Draw(null, p => p.Add(b => b.Title, "Combined").Add(b => b.Groups, Groups("owls")).Add(b => b.Pictures, charts[..2]).Add(b => b.PicturesIn, new Dictionary<string, IReadOnlyList<Chart>> { ["owls"] = charts[2..] }));
+
+        Assert.Equal([charts[2].Song.ImagePath.ToString()], board.FindAll(".art[data-many]:not([hidden]) img").Select(picture => picture.GetAttribute("src")));
+        Assert.Equal(charts[2].Song.ImagePath.ToString(), board.Find("img.light:not([hidden])").GetAttribute("src"));
+        Assert.Equal(2, board.FindAll(".art[data-many][hidden] img").Count);
     }
 
     private static WeekEntry[] InTheOwls() => SampleOpenBoard.Week.Select(entry => entry.Place is 5 or 6 or 7 ? entry with { In = [new PlaceIn("owls", entry.Place.Value - 4)] } : entry).ToArray();

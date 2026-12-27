@@ -777,7 +777,7 @@ public static class Stories
             Lede = "The month’s boards as keys, each with your place on it and who leads.",
             OtherWords = "monthly combined singles doubles co-op tabs switch boards place leader",
             Components = [typeof(MonthDeck)],
-            Records = [typeof(MonthKey)],
+            Records = [typeof(MonthKey), typeof(PlayerGroups), typeof(PlayerGroup)],
             WorksWith = WorksWith.TheScript,
             Picture = MonthDeckPage.Picture,
             PictureWidth = 420

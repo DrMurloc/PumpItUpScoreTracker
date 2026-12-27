@@ -43,6 +43,11 @@ public static class SampleOpenBoard
         new("doubles", "Doubles") { Players = 91, YourPlace = 27, Leader = "ZEROMISS" }, new("coop", "Co-op") { Players = 14, Leader = "Luzia" }
     ];
 
+    public static readonly IReadOnlyList<MonthKey> MonthInGroups = Month.Select((key, at) => key with
+    {
+        InGroups = new Dictionary<string, MonthKey> { ["rivals"] = at == 3 ? new MonthKey(key.Id, key.Name) : key with { Players = 5, YourPlace = at + 1, Leader = at == 0 ? "NIGHTJAR" : "TWISTR" } }
+    }).ToArray();
+
     public static readonly IReadOnlyList<MonthEntry> OfTheMonth = Week.Take(10).Select((entry, at) => new MonthEntry(entry.Player, 24.16 - at * .47, 5_236 - at * 471) { Place = at + 1, Mark = entry.Mark }).ToArray();
 
     public static readonly IReadOnlyList<Chart> Counted =
