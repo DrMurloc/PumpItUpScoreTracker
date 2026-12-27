@@ -444,6 +444,7 @@ public sealed class CommunityPageTests : CommunityPageTestBase
 
         Assert.Equal("Player010", Ranked(Open(more: "&Board=Singles&Page=2"))[0]);
         Assert.Equal("Player001", Ranked(Open(more: "&Board=NetScore&Page=-3"))[0]);
+        Assert.Equal("Player051", Ranked(Open(more: "&Page=99"))[0]);
     }
 
     [Fact]

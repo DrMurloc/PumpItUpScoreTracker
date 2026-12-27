@@ -16,7 +16,7 @@
         }
     </div>
     <div class="cm-board" data-cm-board="@Kind">
-        <Board @key="(Kind, WithGuests)" T="RankedPlayer" Rows="_rows.Skip((Page - 1) * PerPage).Take(PerPage).ToArray()" Columns="_columns" You="_rows.FirstOrDefault(row => row.Here.IsYou)" Count="_rows.Count" Page="Page"
+        <Board @key="(Kind, WithGuests)" T="RankedPlayer" Rows="_rows.Skip((At - 1) * PerPage).Take(PerPage).ToArray()" Columns="_columns" You="_rows.FirstOrDefault(row => row.Here.IsYou)" Count="_rows.Count" Page="At"
                PageHref="PageHref" Under="@(Kind == BoardKind.CoOp ? null : Opened)" Empty="@L["Nobody has a score here yet."]" aria-label="@($"{Answers.Group.Name}, {NameOf(Kind)}")" />
     </div>
 </Panel>
@@ -44,6 +44,8 @@
     [Parameter] [EditorRequired] public Func<int, string> PageHref { get; set; } = null!;
 
     [Parameter] [EditorRequired] public RenderFragment<RankedPlayer> Opened { get; set; } = null!;
+
+    private int At => Math.Clamp(Page, 1, Math.Max(1, (_rows.Count + PerPage - 1) / PerPage));
 
     protected override void OnParametersSet()
     {

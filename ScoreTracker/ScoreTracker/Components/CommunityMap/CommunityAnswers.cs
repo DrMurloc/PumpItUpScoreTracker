@@ -38,6 +38,8 @@ public sealed record CommunityAnswers(MixEnum Mix, User? Reader, DateTimeOffset 
 
     public IReadOnlyList<ActivityStat> Stats { get; } = MapAnswers.StatsOf(Mix);
 
+    public string Name { get; } = Community.Place?.Name ?? Community.Name.ToString();
+
     public int Guests { get; } = Group.Community!.GuestsSeen;
 
     public bool IsQuiet { get; } = Group.Counted.Activity.Days.All(day => day[ActivityStat.Played].Sum == 0);

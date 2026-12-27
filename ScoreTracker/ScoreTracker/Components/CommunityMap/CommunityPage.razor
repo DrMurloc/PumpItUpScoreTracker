@@ -11,7 +11,7 @@
 @inject IJSRuntime Browser
 @inject ILogger<CommunityPage> Log
 
-<PageTitle>@(_answers == null ? L["Communities"] : $"{_answers.Group.Name} · {L["Communities"]}")</PageTitle>
+<PageTitle>@(_answers == null ? L["Communities"] : $"{_answers.Name} · {L["Communities"]}")</PageTitle>
 <MapStyles />
 <CommunityStyles />
 
@@ -107,7 +107,7 @@
         _name = address["CommunityName"] ?? "";
         _kind = Enum.TryParse<BoardKind>(address["Board"], out var kind) ? kind : BoardKind.Combined;
         _withGuests = address["Guests"] != null;
-        _at = int.TryParse(address["Page"], out var page) ? Math.Max(1, page) : 1;
+        _at = int.TryParse(address["Page"], out var page) ? page : 1;
         await ReadAsync();
         _isRead = true;
         if (_answers != null) _words = JsonSerializer.Serialize(CommunityWords.Of(_answers.Stats, L), JsonSerializerOptions.Web);

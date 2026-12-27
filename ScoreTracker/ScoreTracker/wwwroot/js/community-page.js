@@ -114,7 +114,7 @@ export function start(home, server) {
     aim();
   }
 
-  const rowAt = place => [...$('[data-cm-board="Combined"], [data-cm-board="NetScore"]')?.querySelectorAll('.piu-board > .row:not(.pinned)') ?? []].find(row => row.querySelector('.place').textContent === count(place));
+  const rowAt = place => [...all('[data-cm-board="Combined"] .piu-board > .row:not(.pinned)')].find(row => row.querySelector('.place').textContent === count(place));
   const reached = row => {
     row.style.position = 'static';
     row.scrollIntoView({ block: 'center', behavior: PIU.calm() ? 'instant' : 'smooth' });
@@ -126,7 +126,7 @@ export function start(home, server) {
   const showRow = async who => {
     const place = places[who]?.[0];
     if (!place) return;
-    await server.invokeMethodAsync('Show', place);
+    if (!rowAt(place)) await server.invokeMethodAsync('Show', place);
     PIU.goTo(() => rowAt(place), reached);
   };
   const pick = who => {
@@ -147,7 +147,8 @@ export function start(home, server) {
     if (!target.matches('[data-cm-stats]')) return;
     light(detail.to);
     tell(0);
-    $('[data-cm-aloud]').textContent = inWords(words.theLastBy, target.querySelector('[aria-pressed=true]').textContent.trim(), numbers.people[sessions[0]?.who]?.name ?? '');
+    const added = target.querySelector('[aria-pressed=true]').textContent.trim();
+    $('[data-cm-aloud]').textContent = sessions.length ? inWords(words.theLastBy, added, numbers.people[sessions[0].who].name) : added;
   });
   home.addEventListener('click', e => {
     const by = e.target.closest('button, a');
