@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Http;
 using ScoreTracker.Components;
 using ScoreTracker.Domain.Models;
@@ -24,6 +25,7 @@ public sealed class OpenWeekPage : ComponentBase
         """;
 
     private static readonly DateTimeOffset Now = DateTimeOffset.UtcNow;
+    private static readonly DateTimeOffset[] Finished = [.. Enumerable.Range(1, 9).Select(at => new DateTimeOffset(2026, 12, 21, 5, 0, 0, TimeSpan.Zero).AddDays(-7 * at))];
 
     private PanelModel _model = null!;
 
@@ -52,7 +54,7 @@ public sealed class OpenWeekPage : ComponentBase
         builder.CloseComponent();
         builder.AddMarkupContent(3, """<main class="shell-main"><div class="mud-container mud-container-maxwidth-lg">""");
         builder.OpenComponent<WeekPage>(4);
-        builder.AddComponentParameter(5, nameof(WeekPage.Week), Http.Request.Query.ContainsKey("undrawn") ? new WeekView([]) : WeekOn(mix));
+        builder.AddComponentParameter(5, nameof(WeekPage.Week), Asks("undrawn") ? new WeekView([]) : Asks("week") ? FinishedOn(mix) : WeekOn(mix));
         builder.AddComponentParameter(6, nameof(WeekPage.Mix), mix);
         builder.AddComponentParameter(7, nameof(WeekPage.Theme), mix);
         builder.AddComponentParameter(8, nameof(WeekPage.Now), Now);
@@ -60,15 +62,42 @@ public sealed class OpenWeekPage : ComponentBase
         builder.AddComponentParameter(10, nameof(WeekPage.Asked), (string?)Http.Request.Query["chart"]);
         builder.CloseComponent();
         builder.AddMarkupContent(11, "</div></main>");
-        builder.AddMarkupContent(12, SiteAround.Foot(Http, WhatBlazorHears));
+        if (Asks("connects"))
+        {
+            builder.OpenComponent<NotYetFeatured>(12);
+            builder.AddComponentParameter(13, nameof(NotYetFeatured.Mix), mix);
+            builder.AddComponentRenderMode(new InteractiveServerRenderMode(prerender: false));
+            builder.CloseComponent();
+        }
+
+        builder.AddMarkupContent(14, SiteAround.Foot(Http, WhatBlazorHears));
     }
+
+    private bool Asks(string what) => Http.Request.Query.ContainsKey(what);
 
     private WeekView WeekOn(MixEnum mix)
     {
-        var keys = mix == MixEnum.Rise ? SampleWeek.KeysOnRise : SampleWeek.Keys.Where(key => !key.Daily);
-        var boards = keys.Select(key => BoardOf(key, mix)).ToArray();
-        return new WeekView(boards, Now.AddHours(26.5), boards.Single(board => board.Rows.Count == 17).Chart.Id);
+        var boards = KeysOn(mix).Select(key => BoardOf(key, mix)).ToArray();
+        return new WeekView(boards, Now.AddHours(26.5), boards.Single(board => board.Rows.Count == 17).Chart.Id) { FinishedWeeks = Finished, Daily = Asks("stepless") ? null : StepOn(mix) };
     }
+
+    private WeekView FinishedOn(MixEnum mix)
+    {
+        var boards = KeysOn(mix).Select(key => BoardOf(key, mix)).Where(board => board.Rows.Count > 0).Select(board => board with
+        {
+            Rows = board.Rows.Select(row => row with { ScoreSetAt = null, IsImported = false }).ToArray(), Yours = board.Yours == null ? null : new WeekStanding(board.Yours.Place)
+        }).ToArray();
+        return new WeekView(boards, OpensOn: boards.Single(board => board.Rows.Count == 17).Chart.Id) { FinishedWeeks = Finished, FinishedOn = Finished[1] };
+    }
+
+    private TodaysStep StepOn(MixEnum mix)
+    {
+        var last = CurrentUser.IsLoggedIn ? SampleWeek.Keys.Take(14).Select((key, at) => new PastStep(key.Chart with { Mix = mix },
+            new DailyStepHistoryRecord(Now.Date.AddDays(-2 * at - 1).AddHours(5), key.Chart.Id, at == 4, at % 5 + 1, at + 5, 950_000 - at * 4_100, at == 3 ? null : PhoenixPlate.FairGame, at == 3))).ToArray() : [];
+        return new TodaysStep(BoardOf(SampleWeek.Keys.Single(key => key.Daily), mix), Asks("limbo"), Now.AddHours(2.5), last);
+    }
+
+    private static IEnumerable<DeckKey> KeysOn(MixEnum mix) => mix == MixEnum.Rise ? SampleWeek.KeysOnRise : SampleWeek.Keys.Where(key => !key.Daily);
 
     private WeekBoard BoardOf(DeckKey key, MixEnum mix)
     {

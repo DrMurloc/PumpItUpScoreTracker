@@ -404,6 +404,30 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
+    public async Task SeedDailyStepAsync(Guid chartId, DateTimeOffset expiration, bool isLimbo = false, CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[DailyStepChart] ([ChartId], [MixId], [ForDate], [IsLimbo], [ExpirationDate]) VALUES ({chartId}, {PhoenixMixId}, {expiration.AddDays(-1)}, {isLimbo}, {expiration})",
+            cancellationToken);
+    }
+
+    public async Task SeedDailyEntryAsync(Guid userId, Guid chartId, int score, CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[DailyStepEntry] ([UserId], [ChartId], [MixId], [Score], [Plate], [IsBroken], [CompetitiveLevel], [Source]) VALUES ({userId}, {chartId}, {PhoenixMixId}, {score}, {"FairGame"}, {false}, {18.0}, {0})",
+            cancellationToken);
+    }
+
+    public async Task SeedFinishedDailyStepAsync(Guid userId, Guid chartId, DateTimeOffset forDate, int place, int score, CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[UserDailyStepPlacing] ([UserId], [ChartId], [MixId], [ForDate], [IsLimbo], [Place], [Score], [Plate], [IsBroken], [CompetitiveLevel], [Source]) VALUES ({userId}, {chartId}, {PhoenixMixId}, {forDate}, {false}, {place}, {score}, {"FairGame"}, {false}, {18.0}, {0})",
+            cancellationToken);
+    }
+
     public async Task SeedNumberAsync(Guid userId, string number, double value, int? count = null, double? onMonday = null,
         Guid? chartId = null, CancellationToken cancellationToken = default)
     {

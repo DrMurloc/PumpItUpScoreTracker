@@ -16,6 +16,8 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
 
     private ILocator All => _page.Locator("#wk-all:modal");
 
+    private ILocator Unseen => _page.Locator("#wk-unseen:modal");
+
     private ILocator Bar => _page.Locator(".wk-bar");
 
     public Task InitializeAsync()
@@ -71,7 +73,8 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
             }
             """);
         Assert.Empty(hidden);
-        await Expect(_page.Locator(".wk-side .key")).ToHaveCountAsync(mix == "" ? 36 : 34);
+        await Expect(_page.Locator(".wk-side .key")).ToHaveCountAsync(mix == "" ? 37 : 35);
+        await Expect(_page.Locator(".wk-side .key").Last).ToContainTextAsync("Daily Step");
     }
 
     [Theory]
@@ -87,9 +90,9 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
             await _page.SetViewportSizeAsync(width, 740);
             var looks = await _page.EvaluateAsync<string>("""
                 () => {
-                    const at = part => document.querySelector(part).getBoundingClientRect(), [title, side, boards] = ['h1', '.wk-side', '.wk-boards'].map(at);
+                    const at = part => document.querySelector(part).getBoundingClientRect(), [head, side, boards] = ['.wk-head', '.wk-side', '.wk-boards'].map(at);
                     const seen = ['.wk-bar', '.wk-side'].filter(part => document.querySelector(part).checkVisibility()).join(' and ');
-                    return `${seen}${document.documentElement.scrollWidth > innerWidth ? ', scrolls sideways' : ''}${title.bottom < Math.min(side.top || Infinity, boards.top) ? ', title over all' : ''}`;
+                    return `${seen}${document.documentElement.scrollWidth > innerWidth ? ', scrolls sideways' : ''}${head.width > 0 && head.bottom < Math.min(side.top || Infinity, boards.top) ? ', title over all' : ''}`;
                 }
                 """);
             Assert.Equal((width, width < 600 ? ".wk-bar, title over all" : width < 960 ? ".wk-side" : ".wk-side, title over all"), (width, looks));
@@ -263,7 +266,7 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
         await OpenAsync(engine, 390, 844, runsScripts: false);
 
         var boards = _page.Locator(".wk-boards .piu-openboard");
-        await Expect(boards).ToHaveCountAsync(36);
+        await Expect(boards).ToHaveCountAsync(37);
         var tops = new List<float>();
         foreach (var at in new[] { 0, 1, 10, 35 })
         {
@@ -299,6 +302,194 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
         await Expect(_page.Locator(".piu-deck, .piu-openboard")).ToHaveCountAsync(0);
         await _page.Mouse.ClickAsync(200, 700);
         await ExpectAddressAsync("?undrawn");
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-005")]
+    [Trait("Verifies", "WEEKPAGE-008")]
+    [InlineData(Engine.Chrome, "#daily", "daily")]
+    [InlineData(Engine.Safari, "#daily", "daily")]
+    [InlineData(Engine.Chrome, "#history", "daily")]
+    [InlineData(Engine.Safari, "#history", "daily")]
+    [InlineData(Engine.Chrome, "?chart=daily", "daily")]
+    [InlineData(Engine.Safari, "?chart=daily", "daily")]
+    [InlineData(Engine.Chrome, "?stepless#daily", "s21")]
+    [InlineData(Engine.Safari, "?stepless#daily", "s21")]
+    [InlineData(Engine.Chrome, "?stepless&chart=daily", "s21")]
+    [InlineData(Engine.Safari, "?stepless&chart=daily", "s21")]
+    public async Task TheOldAddressesOfTheDailyStepOpenItsBoardAndTheAddressSaysSo(Engine engine, string query, string open)
+    {
+        await OpenAsync(engine, 390, 844, query);
+
+        await ExpectOpenAsync(open);
+        await Expect(Now.Locator("h2")).ToBeInViewportAsync();
+        await Expect(_page.Locator(".wk-bar .key[aria-selected=true]")).ToHaveAttributeAsync("data-key", open);
+        await ExpectAddressAsync($"?{(query.Contains("stepless", StringComparison.Ordinal) ? "stepless=&" : "")}chart={open}");
+        await _page.GoBackAsync();
+        await ExpectToHaveLeftAsync();
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-002")]
+    [Trait("Verifies", "WEEKPAGE-008")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task TheDailyStepComesAfterTheLastChartAndNothingAfterIt(Engine engine)
+    {
+        await OpenAsync(engine, 1280, 800, "?limbo&chart=coop3");
+
+        await _page.Keyboard.PressAsync("ArrowRight");
+        await ExpectOpenAsync("daily");
+        await Expect(Now.Locator(".stage .piu-eyebrow")).ToContainTextAsync("Limbo Day, lowest pass wins");
+        await Expect(Now.Locator(".wk-steps li")).ToHaveCountAsync(14);
+        await _page.Keyboard.PressAsync("ArrowRight");
+        await _page.Keyboard.PressAsync("ArrowLeft");
+        await ExpectOpenAsync("coop3");
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKLY-012")]
+    [InlineData(Engine.Chrome, 390)]
+    [InlineData(Engine.Safari, 390)]
+    [InlineData(Engine.Chrome, 1280)]
+    [InlineData(Engine.Safari, 1280)]
+    public async Task AWeekPickedOpensByItsAddressAndBackShowsTheOneThePageIsAbout(Engine engine, int width)
+    {
+        await OpenAsync(engine, width, 844, "?week=2026-12-07&chart=d23");
+        var picker = _page.GetByLabel("Week of");
+        await Expect(picker).ToHaveValueAsync("30 Nov");
+        await Expect(_page.Locator(".wk-name")).ToContainTextAsync("Finished");
+        await Expect(picker.Locator("option")).ToHaveCountAsync(10);
+        Assert.True((await picker.BoundingBoxAsync())!.Width > 80);
+
+        await picker.SelectOptionAsync("23 Nov");
+        await Expect(_page).ToHaveURLAsync(new Regex("/WeeklyCharts\\?week=2026-11-30$", RegexOptions.None, TimeSpan.FromSeconds(1)));
+
+        await _page.GoBackAsync();
+        await ExpectAddressAsync("?week=2026-12-07&chart=d23");
+        await Expect(picker).ToHaveValueAsync("30 Nov");
+        await picker.SelectOptionAsync(new SelectOptionValue { Index = 0 });
+        await Expect(_page).ToHaveURLAsync(new Regex("/WeeklyCharts$", RegexOptions.None, TimeSpan.FromSeconds(1)));
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKLY-017")]
+    [Trait("Verifies", "WEEKPAGE-005")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task TheAddressOfTheChartsNotYetFeaturedOpensThemOverTheBoardAndClosingItLeavesTheBoards(Engine engine)
+    {
+        await OpenAsync(engine, 1280, 800, "?connects&pool=1&chart=d20");
+
+        await Expect(Unseen.Locator("[data-for] .piu-chartrow").First).ToBeVisibleAsync();
+        await Expect(Unseen.Locator("[data-for] .piu-chartrow")).ToHaveCountAsync(60);
+        await ExpectAddressAsync("?connects=&chart=d20&pool=1");
+        await _page.ReloadAsync();
+        await Expect(Unseen).ToBeVisibleAsync();
+        await ExpectAddressAsync("?connects=&chart=d20&pool=1");
+
+        await _page.Keyboard.PressAsync("Escape");
+        await Expect(Unseen).ToHaveCountAsync(0);
+        await ExpectAddressAsync("?connects=&chart=d20");
+        await _page.EvaluateAsync("history.back()");
+        await ExpectToHaveLeftAsync();
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKLY-017")]
+    [Trait("Verifies", "WEEKPAGE-010")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task TheyOpenBeforeTheFirstDrawTooAndUntilThePageIsConnectedTheirShapesStandThere(Engine engine)
+    {
+        await OpenAsync(engine, 390, 844, "?undrawn&pool=1");
+
+        await Expect(Unseen.Locator(".piu-loading[data-load=first]")).ToBeVisibleAsync();
+        await ExpectAddressAsync("?undrawn=&pool=1");
+        await _page.EvaluateAsync("history.back()");
+        await Expect(Unseen).ToHaveCountAsync(0);
+        await ExpectAddressAsync("?undrawn=");
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKLY-017")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AllChartsByNameLeadToThemAndBackClosesThemOnTheChartThatWasOpenedLast(Engine engine)
+    {
+        await OpenAsync(engine, 390, 844, "?connects");
+        await PickFromTheListAsync("s24");
+        await ExpectAddressAsync("?connects=&chart=s24");
+        await OpenTheListAsync();
+
+        await All.Locator(".foot button").ClickAsync();
+        await Expect(All).ToHaveCountAsync(0);
+        await Expect(Unseen.Locator("[data-for] .piu-chartrow").First).ToBeVisibleAsync();
+        await ExpectAddressAsync("?connects=&chart=s24&pool=1");
+        await _page.EvaluateAsync("history.back()");
+
+        await Expect(Unseen).ToHaveCountAsync(0);
+        await ExpectAddressAsync("?connects=&chart=s24");
+        await ExpectOpenAsync("s24");
+        await _page.EvaluateAsync("history.back()");
+        await ExpectToHaveLeftAsync();
+    }
+
+    [Theory]
+    [Trait("Verifies", "NAV-029")]
+    [InlineData(Engine.Chrome, false)]
+    [InlineData(Engine.Safari, false)]
+    [InlineData(Engine.Chrome, true)]
+    [InlineData(Engine.Safari, true)]
+    public async Task BackClosesTheSitesMenuAndOnlyTheNextOneLeavesThePage(Engine engine, bool hadTheMenuOpenBefore)
+    {
+        await OpenAsync(engine, 390, 844, "?connects");
+        var (opens, sheet) = (_page.Locator("[data-panel=open]"), _page.Locator("[data-panel=sheet]"));
+        if (hadTheMenuOpenBefore)
+        {
+            await opens.ClickAsync();
+            await Expect(sheet).ToBeVisibleAsync();
+            await _page.EvaluateAsync("history.back()");
+            await Expect(sheet).ToBeHiddenAsync();
+            await opens.ClickAsync();
+            await sheet.Locator("[data-panel=back]").ClickAsync();
+            await Expect(sheet).ToBeHiddenAsync();
+            await _page.Locator(".wk-bar .key[data-key=d21]").ClickAsync();
+        }
+        else await PickFromTheListAsync("d21");
+
+        await ExpectAddressAsync("?connects=&chart=d21");
+        await opens.ClickAsync();
+        await Expect(sheet).ToBeVisibleAsync();
+
+        await _page.EvaluateAsync("history.back()");
+        await Expect(sheet).ToBeHiddenAsync();
+        await ExpectAddressAsync("?connects=&chart=d21");
+        await ExpectOpenAsync("d21");
+        await _page.EvaluateAsync("history.back()");
+        await ExpectToHaveLeftAsync();
+    }
+
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public async Task NothingIsCutInTheHeadOrUnderTheDailyStepAndEachOfItsDaysIsOneLine(string language, Engine engine)
+    {
+        await OpenAsync(engine, 360, 740, $"?limbo&chart=daily&language={language}");
+
+        foreach (var (query, widths) in new[] { ("", new[] { 360, 390, 600, 750, 960, 1280 }), ("&week=2026-12-07", [360, 600, 960]) })
+        {
+            if (query.Length > 0) await _page.GotoAsync($"{Week}?language={language}{query}");
+            foreach (var width in widths)
+            {
+                await _page.SetViewportSizeAsync(width, 740);
+                Assert.Equal((width, ""), (width, string.Join(", ", await _page.EvaluateAsync<string[]>("""
+                    () => [...document.querySelectorAll('.wk-head :is(h1, p, select, label), .wk-side .foot .label, [data-pos=now] .wk-steps :is(h3, .on, small, li)')]
+                        .filter(part => part.checkVisibility() && part.clientWidth > 1 && (part.scrollWidth > part.clientWidth + 1 || part.matches('li, .on, small') && part.scrollHeight > 44))
+                        .map(part => `${part.textContent.trim()}: ${part.scrollWidth} in ${part.clientWidth}, ${part.scrollHeight} high`)
+                        .concat(document.documentElement.scrollWidth > innerWidth ? ['it scrolls sideways'] : [])
+                    """))));
+            }
+        }
     }
 
     [Theory]

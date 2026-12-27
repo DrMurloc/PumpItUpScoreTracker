@@ -1,11 +1,13 @@
 using System.Text.RegularExpressions;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Playwright;
 using ScoreTracker.Data.Persistence.Entities;
+using ScoreTracker.Domain.Events;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
-using ScoreTracker.Web.Services;
 using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E;
@@ -16,6 +18,9 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
     private const int MostForEverybody = 5;
     private const int MostForAReader = 8;
 
+    private const string LastWeek = "/WeeklyCharts?week=2026-11-23";
+
+    private static readonly DateTimeOffset LastRotation = new(2026, 11, 23, 5, 0, 6, TimeSpan.Zero);
     private static readonly TimeSpan AMoment = TimeSpan.FromSeconds(1);
     private static readonly string[] Countries = ["Brazil", "Peru", "Korea"];
 
@@ -24,6 +29,8 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
     private IPage _page = null!;
     private Guid _player;
     private Guid _napalm;
+    private Guid _conflict;
+    private IReadOnlyList<Guid> _others = [];
 
     public OpenBoardPageTests(E2EAppFixture fixture)
     {
@@ -36,18 +43,18 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
     {
         await _fixture.ResetDatabaseAsync();
         _napalm = await _fixture.Seed.SeedPhoenixChartAsync("Napalm", 22, "Single");
-        var conflict = await _fixture.Seed.SeedPhoenixChartAsync("Conflict", 20, "Double");
-        foreach (var chart in new[] { _napalm, conflict }) await _fixture.Seed.SeedWeeklyChartAsync(chart, DateTimeOffset.UtcNow.AddDays(3));
+        _conflict = await _fixture.Seed.SeedPhoenixChartAsync("Conflict", 20, "Double");
+        foreach (var chart in new[] { _napalm, _conflict }) await _fixture.Seed.SeedWeeklyChartAsync(chart, DateTimeOffset.UtcNow.AddDays(3));
         _player = await _fixture.Seed.SeedUserAsync("PLAYERONE");
-        var others = await _fixture.Seed.SeedUsersAsync(Enumerable.Range(1, 12).Select(at => $"PLAYER{at}"));
-        for (var at = 0; at < others.Count; at++) await _fixture.Seed.SeedWeeklyEntryAsync(others[at], at < 9 ? _napalm : conflict, 990_000 - at * 1_000);
+        _others = await _fixture.Seed.SeedUsersAsync(Enumerable.Range(1, 12).Select(at => $"PLAYER{at}"));
+        for (var at = 0; at < _others.Count; at++) await _fixture.Seed.SeedWeeklyEntryAsync(_others[at], at < 9 ? _napalm : _conflict, 990_000 - at * 1_000);
         await using (var context = await _fixture.DbContextFactory.CreateDbContextAsync())
         {
             context.Country.AddRange(Countries.Select(name => new CountryEntity { Name = name, ImagePath = $"https://e2e-files.invalid/{name}.png" }));
             await context.SaveChangesAsync();
             for (var at = 0; at < Countries.Length; at++)
             {
-                var (id, country) = (others[at], Countries[at]);
+                var (id, country) = (_others[at], Countries[at]);
                 await context.User.Where(user => user.Id == id).ExecuteUpdateAsync(user => user.SetProperty(each => each.CountryName, country));
             }
         }
@@ -74,6 +81,108 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         Assert.Equal(HeadOf(before), HeadOf(after));
         Assert.Contains(HeadOf(after), line => line.Contains("2 Pump It Up challenge charts this week", StringComparison.Ordinal));
         Assert.Contains(HeadOf(after), line => line.Contains("application/ld+json", StringComparison.Ordinal) && line.Contains("Conflict", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKPAGE-003")]
+    [Trait("Verifies", "WEEKPAGE-009")]
+    public async Task AFinishedWeekHasTheHeadAndTheListTheOldPageHas()
+    {
+        await FinishAWeekAsync();
+        await _fixture.Seed.SeedDailyStepAsync(_conflict, DateTimeOffset.UtcNow.AddHours(5));
+        var before = await ResponseAsync(LastWeek);
+
+        await ShowTheNewPageAsync();
+        var after = await ResponseAsync(LastWeek);
+
+        Assert.Equal(HeadOf(before), HeadOf(after));
+        Assert.Contains(HeadOf(after), line => line.Contains("og:image", StringComparison.Ordinal));
+        Assert.Contains(HeadOf(after), line => line.Contains("application/ld+json", StringComparison.Ordinal) && line.Contains("Napalm", StringComparison.Ordinal) && !line.Contains("Conflict", StringComparison.Ordinal));
+        Assert.Equal(3, Regex.Count(after, "<li class=\"row", RegexOptions.None, AMoment));
+        Assert.DoesNotContain("data-key=\"daily\"", after);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Verifies", "WEEKPAGE-009")]
+    public async Task TheSecondVisitToAFinishedWeekAsksTheDatabaseNothing(bool isSignedIn)
+    {
+        await FinishAWeekAsync();
+        await ShowTheNewPageAsync();
+        if (isSignedIn) await SignInAsync();
+        await ResponseAsync("/Privacy");
+
+        var first = await _fixture.Statements.During(() => ResponseAsync(LastWeek));
+        var second = await _fixture.Statements.During(() => ResponseAsync(LastWeek));
+
+        Assert.Single(first, asked => asked.Contains("[UserWeeklyPlacing]", StringComparison.Ordinal) && asked.Contains("[Score]", StringComparison.Ordinal));
+        Assert.Empty(second);
+        Assert.Equal(isSignedIn, (await ResponseAsync(LastWeek)).Contains("data-mark=\"you\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-023")]
+    public async Task SomebodyWhoDeletesTheirEntriesIsGoneFromAFinishedWeekThatWasInMemory()
+    {
+        await FinishAWeekAsync();
+        await ShowTheNewPageAsync();
+        Assert.Contains("PLAYER1<", await ResponseAsync(LastWeek));
+        await using var scope = _fixture.Site.CreateAsyncScope();
+
+        await scope.ServiceProvider.GetRequiredService<IBus>().Publish(new ContributionsDeletionRequestedEvent(_others[0], ContributionDeletionItems.WeeklyAndDailyStep));
+
+        for (var i = 0; i < 100 && (await ResponseAsync(LastWeek)).Contains("PLAYER1<", StringComparison.Ordinal); i++) await Task.Delay(200);
+        var after = await ResponseAsync(LastWeek);
+        Assert.DoesNotContain("PLAYER1<", after);
+        Assert.Equal(2, Regex.Count(after, "<li class=\"row", RegexOptions.None, AMoment));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DAILY-007")]
+    [Trait("Verifies", "WEEKPAGE-008")]
+    public async Task RecordOnTheDailyStepEntersItAndComesBackToItsBoard()
+    {
+        await _fixture.Seed.SeedDailyStepAsync(_napalm, DateTimeOffset.UtcNow.AddHours(5));
+        await _fixture.Seed.SeedDailyEntryAsync(_others[0], _napalm, 950_000);
+        await ShowTheNewPageAsync();
+        await SignInAsync();
+        await _page.GotoAsync("/WeeklyCharts#daily");
+        await ConnectedAsync();
+        await Expect(Now).ToHaveAttributeAsync("data-key", "daily");
+
+        await Now.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Record" }).ClickAsync();
+        var form = _page.Locator(".mud-dialog");
+        await Expect(form).ToContainTextAsync("Napalm");
+        await form.Locator("input").First.FillAsync("960000");
+        await form.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Submit" }).ClickAsync();
+
+        var yours = Now.Locator("[data-mark=you]");
+        await Expect(yours).ToContainTextAsync("960,000", new LocatorAssertionsToContainTextOptions { Timeout = 60_000 });
+        await Expect(yours.Locator(".place")).ToHaveTextAsync("1");
+        await Expect(Now).ToHaveAttributeAsync("data-key", "daily");
+        await Expect(_page).ToHaveURLAsync(new Regex("/WeeklyCharts\\?chart=daily$", RegexOptions.None, AMoment));
+        await Expect(_page.Locator(".wk-boards [data-key=s22] .row")).ToHaveCountAsync(10);
+        await Expect(_page.Locator(".wk-boards [data-key=s22] [data-mark=you] .piu-score")).ToHaveCountAsync(0);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-017")]
+    public async Task TheChartsNotYetFeaturedAreAskedForOnlyWhenSomebodyOpensThem()
+    {
+        await _fixture.Seed.SeedPhoenixChartAsync("Bee", 17, "Single");
+        await ShowTheNewPageAsync();
+        await _page.GotoAsync("/WeeklyCharts");
+        await ConnectedAsync();
+        var rows = _page.Locator("#wk-unseen [data-for] .piu-chartrow");
+        await Expect(rows).ToHaveCountAsync(0);
+
+        await _page.Locator(".wk-side .foot button").ClickAsync();
+
+        await Expect(rows).ToHaveCountAsync(3);
+        await Expect(rows.First).ToContainTextAsync("Napalm");
+        await rows.Last.Locator("a").ClickAsync();
+        await Expect(_page.Locator("h1")).ToContainTextAsync("Bee");
     }
 
     [Fact]
@@ -127,25 +236,30 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
     [Fact]
     public async Task ThePageAsksAtMostFiveThingsForEverybodyAndEightForWhoeverIsSignedInAndAllFlagsAtOnce()
     {
+        await FinishAWeekAsync();
+        await _fixture.Seed.SeedDailyStepAsync(_conflict, DateTimeOffset.UtcNow.AddHours(5));
+        for (var at = 0; at < 3; at++) await _fixture.Seed.SeedDailyEntryAsync(_others[at], _conflict, 950_000 - at * 1_000);
+        for (var day = 1; day <= 16; day++) await _fixture.Seed.SeedFinishedDailyStepAsync(_player, _napalm, LastRotation.AddDays(-day), 2, 900_000 + day);
         await ShowTheNewPageAsync();
-        await using var scope = _fixture.Site.CreateAsyncScope();
-        var heads = scope.ServiceProvider.GetRequiredService<StaticHeadResolver>();
 
         var cold = await _fixture.Statements.During(() => ResponseAsync());
         Assert.Single(cold, asked => asked.Contains("[Country]", StringComparison.Ordinal));
-        var head = await _fixture.Statements.During(() => heads.Resolve("/WeeklyCharts", MixEnum.Phoenix, CancellationToken.None));
-        AssertAtMost(MostForEverybody, await _fixture.Statements.During(() => ResponseAsync()), head);
+        AssertAtMost(MostForEverybody, await _fixture.Statements.During(() => ResponseAsync()));
 
         await SignInAsync();
         await ResponseAsync("/Privacy");
-        AssertAtMost(MostForAReader, await _fixture.Statements.During(() => ResponseAsync()), head);
+        AssertAtMost(MostForAReader, await _fixture.Statements.During(() => ResponseAsync()));
+        Assert.Equal(14, Regex.Count((await ResponseAsync()).Split("class=\"wk-steps\"")[1].Split("</section>")[0], "<li", RegexOptions.None, AMoment));
     }
 
-    private static void AssertAtMost(int most, IReadOnlyList<string> page, IReadOnlyList<string> head)
+    private static void AssertAtMost(int most, IReadOnlyList<string> asked)
     {
-        var own = page.ToList();
-        foreach (var asked in head) Assert.True(own.Remove(asked), $"The page's head asked this, and the page didn't: {asked}");
-        Assert.True(own.Count <= most, $"{own.Count} statements, {most} at most:{Environment.NewLine}{string.Join(Environment.NewLine, own)}");
+        Assert.True(asked.Count <= most, $"{asked.Count} statements, {most} at most:{Environment.NewLine}{string.Join(Environment.NewLine, asked)}");
+    }
+
+    private async Task FinishAWeekAsync()
+    {
+        foreach (var (player, score) in new[] { (_others[0], 990_000), (_player, 980_000), (_others[1], 970_000) }) await _fixture.Seed.SeedFinishedWeeklyEntryAsync(player, _napalm, LastRotation, score);
     }
 
     private static string[] HeadOf(string html)
