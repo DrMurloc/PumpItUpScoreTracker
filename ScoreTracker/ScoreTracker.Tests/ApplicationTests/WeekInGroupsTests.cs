@@ -12,6 +12,7 @@ using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.TestData;
+using ScoreTracker.Tests.TestHelpers;
 using ScoreTracker.WeeklyChallenge.Application;
 using ScoreTracker.WeeklyChallenge.Contracts;
 using ScoreTracker.WeeklyChallenge.Contracts.Queries;
@@ -306,7 +307,7 @@ public sealed class WeekInGroupsTests
         var charts = new Mock<IChartRepository>();
         charts.Setup(each => each.GetCharts(MixEnum.Phoenix2, It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((MixEnum _, DifficultyLevel? _, ChartType? _, IEnumerable<Guid>? ids, CancellationToken _) => new[] { S21, D20, S18, Daily }.Where(chart => ids!.Contains(chart.Id)).ToArray());
-        return new GetWeekHandler(_weeks.Object, steps.Object, charts.Object, _users.Object, stats.Object, _circle.BuildReader(), Mock.Of<IScoreReader>(), _finished, new MemoryCache(new MemoryCacheOptions()))
+        return new GetWeekHandler(_weeks.Object, steps.Object, charts.Object, _users.Object, stats.Object, _circle.BuildReader(), Mock.Of<IScoreReader>(), _finished, new MemoryCache(new MemoryCacheOptions()), FakeDateTime.At(Thursday).Object)
             .Handle(new GetWeekQuery(MixEnum.Phoenix2, isSignedIn ? P.Me : null, isFinished ? DateOnly.FromDateTime(LastWeek.UtcDateTime) : null, isSignedIn ? Peru : null), CancellationToken.None);
     }
 }

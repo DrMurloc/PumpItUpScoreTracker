@@ -17,10 +17,19 @@ public sealed record WeekView(IReadOnlyList<WeekBoard> Boards, DateTimeOffset? E
     public IReadOnlyList<WeekGroup> Groups { get; init; } = [];
 
     public IReadOnlyDictionary<Guid, WeekAcquaintance> Known { get; init; } = new Dictionary<Guid, WeekAcquaintance>();
+
+    public IReadOnlyList<DayOfNews> Latest { get; init; } = [];
+
+    public int SinceYesterday { get; init; }
+
+    public LastWeeksBest? LastWeek { get; init; }
 }
 
 [ExcludeFromCodeCoverage]
-public sealed record WeekGroup(WeekCrowd Crowd, Name? Community, IReadOnlyList<WeekBoard> Boards, WeekBoard? Daily = null, Guid? OpensOn = null);
+public sealed record WeekGroup(WeekCrowd Crowd, Name? Community, IReadOnlyList<WeekBoard> Boards, WeekBoard? Daily = null, Guid? OpensOn = null)
+{
+    public int SinceYesterday { get; init; }
+}
 
 public enum WeekCrowd
 {
@@ -47,11 +56,18 @@ public sealed record WeekBoard(Chart Chart, IReadOnlyList<WeekRow> Rows, WeekSta
     public IReadOnlyList<BestFromBefore> Before { get; init; } = [];
 
     public int PlayersBefore { get; init; }
+
+    public BoardStory? Story { get; init; }
+
+    public int SinceYesterday { get; init; }
 }
 
 [ExcludeFromCodeCoverage]
 public sealed record WeekRow(int Place, Guid UserId, User? Player, PhoenixScore Score, PhoenixPlate? Plate, bool IsBroken,
-    DateTimeOffset? ScoreSetAt, bool IsImported);
+    DateTimeOffset? ScoreSetAt, bool IsImported)
+{
+    public PhoenixScore? ScoreBefore { get; init; }
+}
 
 [ExcludeFromCodeCoverage]
 public sealed record WeekStanding(int Place, NextPlace? Next = null, int? FirstBy = null);

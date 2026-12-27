@@ -15,11 +15,12 @@ using ScoreTracker.WeeklyChallenge.Domain;
 namespace ScoreTracker.WeeklyChallenge.Application;
 
 internal sealed class GetWeekHandler(IWeeklyTournamentRepository weeks, IDailyStepRepository dailySteps, IChartRepository catalog, IUserReader users,
-    IPlayerStatsReader playerStats, IPlayerVisibilityReader visibility, IScoreReader scores, FinishedWeeks finishedWeeks, IMemoryCache cache) : IRequestHandler<GetWeekQuery, WeekView>
+    IPlayerStatsReader playerStats, IPlayerVisibilityReader visibility, IScoreReader scores, FinishedWeeks finishedWeeks, IMemoryCache cache, IDateTimeOffsetAccessor clock) : IRequestHandler<GetWeekQuery, WeekView>
 {
     private const int LastSteps = 14;
 
     private static readonly TimeSpan AWeek = TimeSpan.FromDays(7);
+    private static readonly TimeSpan TwoDays = TimeSpan.FromDays(2);
     private static readonly TimeSpan AnHour = TimeSpan.FromHours(1);
     private static readonly TimeSpan OneImport = TimeSpan.FromMinutes(1);
 
@@ -29,12 +30,20 @@ internal sealed class GetWeekHandler(IWeeklyTournamentRepository weeks, IDailySt
         var week = request.Week is { } day && (await asking).Where(date => DateOnly.FromDateTime(date.DateTime) == day).ToArray() is [var finishedOn, ..]
             ? await Finished(request, finishedOn, cancellationToken)
             : await Running(request, cancellationToken);
-        return week with { FinishedWeeks = await asking };
+        return week with { FinishedWeeks = await asking, LastWeek = await LastWeekOf(request, week.EndsAt, await asking, cancellationToken) };
     }
 
     private async Task<WeekView> Finished(GetWeekQuery request, DateTimeOffset finishedOn, CancellationToken cancellationToken)
     {
         var knowing = GroupsOf(request, cancellationToken);
+        var boards = await BoardsThatEnded(request, finishedOn, cancellationToken);
+        var week = WithGroups(new WeekView(boards, OpensOn: HighestOrFullest(boards)?.Chart.Id) { FinishedOn = finishedOn }, await knowing, request.UserId, (board, _) => WithYourPlace(board, request.UserId),
+            theirs => HighestOrFullest(boards.Where((_, at) => theirs[at].Rows.Count > 0))?.Chart.Id);
+        return WhatHappened.HowItEnded(week, request.UserId);
+    }
+
+    private async Task<WeekBoard[]> BoardsThatEnded(GetWeekQuery request, DateTimeOffset finishedOn, CancellationToken cancellationToken)
+    {
         var everybodys = await finishedWeeks.BoardsOf(request.Mix, finishedOn, async () =>
         {
             var entries = (await weeks.GetPastEntries(request.Mix, finishedOn, cancellationToken)).ToArray();
@@ -43,9 +52,15 @@ internal sealed class GetWeekHandler(IWeeklyTournamentRepository weeks, IDailySt
             var charts = await ChartsBy(request.Mix, onChart.Select(chart => chart.Key), cancellationToken);
             return InOrder(charts.Values).Select(chart => BoardOf(chart, onChart[chart.Id], players)).ToArray();
         });
-        var boards = everybodys.Select(board => WithYourPlace(board, request.UserId)).ToArray();
-        return WithGroups(new WeekView(boards, OpensOn: HighestOrFullest(boards)) { FinishedOn = finishedOn }, await knowing, request.UserId, (board, _) => WithYourPlace(board, request.UserId),
-            theirs => HighestOrFullest(boards.Where((_, at) => theirs[at].Rows.Count > 0)));
+        return everybodys.Select(board => WithYourPlace(board, request.UserId)).ToArray();
+    }
+
+    private async Task<LastWeeksBest?> LastWeekOf(GetWeekQuery request, DateTimeOffset? endsAt, IReadOnlyList<DateTimeOffset> finished, CancellationToken cancellationToken)
+    {
+        if (request.UserId == null || endsAt - AWeek is not { } began || clock.Now >= began + TwoDays) return null;
+        if (finished is not [var last, ..] || PlayWeek.OfTheBoardThatEnds(last) != PlayWeek.OfTheBoardThatEnds(began)) return null;
+        var best = HighestOrFullest((await BoardsThatEnded(request, last, cancellationToken)).Where(board => board.Yours != null));
+        return best == null ? null : new LastWeeksBest(last, best.Chart, best.Yours!.Place, best.Rows.Count);
     }
 
     private async Task<WeekView> Running(GetWeekQuery request, CancellationToken cancellationToken)
@@ -69,7 +84,8 @@ internal sealed class GetWeekHandler(IWeeklyTournamentRepository weeks, IDailySt
         var boards = InOrder(drawn.Select(chart => charts.GetValueOrDefault(chart.ChartId)).OfType<Chart>())
             .Select(chart => AsYouSeeIt(BoardOf(chart, onChart[chart.Id], players), null)).ToArray();
         var week = new WeekView(boards, drawn.Max(chart => chart.ExpirationDate), OpensOn(boards, request.UserId, groups, stats)) { Daily = StepOf(today, charts, players, request.UserId) };
-        return WithGroups(week, groups, request.UserId, AsYouSeeIt, theirs => NewestOn(theirs, row => row.UserId != request.UserId, stats) ?? NewestOn(theirs, _ => true, stats));
+        var inGroups = WithGroups(week, groups, request.UserId, AsYouSeeIt, theirs => NewestOn(theirs, row => row.UserId != request.UserId, stats) ?? NewestOn(theirs, _ => true, stats));
+        return new WhatHappened(request.UserId, inGroups.Groups.Count == 0 ? null : player => groups.Of(player) != null, clock.Now).In(inGroups);
 
         WeekBoard AsYouSeeIt(WeekBoard board, PlayersGroup? group) => bests.Under(WithYours(board, request.UserId), group, players, Suits(board.Chart, stats));
     }
@@ -179,7 +195,7 @@ internal sealed class GetWeekHandler(IWeeklyTournamentRepository weeks, IDailySt
 
     private static WeekRow RowOf(int place, WeeklyTournamentEntry entry, User? player, ChallengeEntrySource? source)
     {
-        return new WeekRow(place, entry.UserId, player, entry.Score, entry.Plate, entry.IsBroken, entry.ScoreSetAt, source == ChallengeEntrySource.Official);
+        return new WeekRow(place, entry.UserId, player, entry.Score, entry.Plate, entry.IsBroken, entry.ScoreSetAt, source == ChallengeEntrySource.Official) { ScoreBefore = entry.ScoreBefore };
     }
 
     private static WeekRow? RowOf(Guid? reader, IReadOnlyList<WeekRow> rows)
@@ -202,9 +218,9 @@ internal sealed class GetWeekHandler(IWeeklyTournamentRepository weeks, IDailySt
         return Math.Abs(one.Score - other.Score);
     }
 
-    private static Guid? HighestOrFullest(IEnumerable<WeekBoard> boards)
+    private static WeekBoard? HighestOrFullest(IEnumerable<WeekBoard> boards)
     {
-        return boards.OrderBy(board => board.Yours?.Place ?? int.MaxValue).ThenByDescending(board => board.Rows.Count).Select(board => (Guid?)board.Chart.Id).FirstOrDefault();
+        return boards.OrderBy(board => board.Yours?.Place ?? int.MaxValue).ThenByDescending(board => board.Rows.Count).FirstOrDefault();
     }
 
     private static Guid? OpensOn(IReadOnlyList<WeekBoard> boards, Guid? reader, ReadersGroups groups, PlayerStatsRecord? levels)

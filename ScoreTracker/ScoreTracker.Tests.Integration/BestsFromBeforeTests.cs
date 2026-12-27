@@ -89,7 +89,7 @@ public sealed class BestsFromBeforeTests(SqlServerFixture fixture) : IAsyncLifet
         var visibility = new Mock<IPlayerVisibilityReader>();
         visibility.Setup(each => each.GetAudience(_players["me"], It.IsAny<CancellationToken>())).ReturnsAsync(new PlayerAudience(_players["me"], new Dictionary<Guid, IReadOnlyList<Name>>(), new HashSet<Guid> { _players["rival"] }));
         var cache = new MemoryCache(new MemoryCacheOptions());
-        return await new GetWeekHandler(weeks, Mock.Of<IDailyStepRepository>(), charts.Object, new EFUserRepository(fixture.DbContextFactory, cache), Mock.Of<IPlayerStatsReader>(), visibility.Object, Scores(), new FinishedWeeks(cache), cache)
+        return await new GetWeekHandler(weeks, Mock.Of<IDailyStepRepository>(), charts.Object, new EFUserRepository(fixture.DbContextFactory, cache), Mock.Of<IPlayerStatsReader>(), visibility.Object, Scores(), new FinishedWeeks(cache), cache, Mock.Of<IDateTimeOffsetAccessor>(clock => clock.Now == WeekEnd.AddDays(-3)))
             .Handle(new GetWeekQuery(MixEnum.Phoenix, _players["me"], Country: "Peru"), CancellationToken.None);
     }
 }
