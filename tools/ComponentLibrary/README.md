@@ -55,8 +55,8 @@ bash tools/ComponentLibrary/node.sh tools/ComponentLibrary/<script>.js <argument
 
 ## When a browser test fails
 
-- **`pipeline.js <pull request> [part of a job's name] [letters of each message]`** prints each failed test of its
-  checks with what it says. `pipeline.js --who <part of a test's name> [how many builds]` says in which builds that test
+- **`pipeline.js main [part of a job's name] [letters of each message]`** prints each failed test of `main`'s last run
+  with what it says. `pipeline.js --who <part of a test's name> [how many builds]` says in which builds that test
   failed, on any branch.
 - **`one-core.ps1`** forces what fails only on a busy machine, on Windows. Its first lines say how.
 - **`suite-tries/`** has 73 pages, some with a fault the suite has to name and some without one, for whoever changes a
