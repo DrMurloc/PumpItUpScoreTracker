@@ -52,6 +52,10 @@ else
     public RenderFragment? End { get; set; }
 
     [Parameter]
+    [Says("The groups its page can narrow to, as on OpenBoard, and the one that’s picked. A tab then shows that group’s count.")]
+    public PlayerGroups? Groups { get; set; }
+
+    [Parameter]
     [Says("Another part was opened.")]
     public EventCallback<string> ValueChanged { get; set; }
 
@@ -109,5 +113,5 @@ else
             }
         </div>;
 
-    private static RenderFragment Inside(TabItem tab) => @<text>@tab.Words@if (tab.Counting || tab.Count > 0) {<span class="@(tab.Counting ? "piu-count piu-skel" : "piu-count")">@(tab.Counting ? null : tab.Count?.ToString("N0"))</span>}</text>;
+    private RenderFragment Inside(TabItem tab) => @<text>@tab.Words@foreach (var (count, whose) in Groups.Each(group => group != null && tab.CountIn?.TryGetValue(group.Id, out var ofTheGroup) == true ? ofTheGroup : tab.Count)) {@if (tab.Counting || count > 0) {<span @attributes="whose" class="@(tab.Counting ? "piu-count piu-skel" : "piu-count")">@(tab.Counting ? null : count?.ToString("N0"))</span>}}</text>;
 }

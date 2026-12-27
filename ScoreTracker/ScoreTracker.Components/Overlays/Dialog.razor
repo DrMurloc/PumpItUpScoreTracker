@@ -19,7 +19,7 @@
         @End
         <button type="button" class="piu-iconbtn" aria-label="@L["Close"]" commandfor="@Name" command="close">@IconArt.Draw(IconName.Close)</button>
     </div>
-    <div class="body" data-flush="@Flush.When()">@(Load == Load.First ? Shapes : ChildContent)</div>
+    <div class="body" data-flush="@Flush.When()"><CascadingValue TValue="DockOfThePage" Value="null" IsFixed="true">@(Load == Load.First ? Shapes : ChildContent)</CascadingValue></div>
     @if (Foot != null || Asks)
     {
         <div class="foot">@Foot@if (Asks) {@Question}</div>

@@ -283,10 +283,10 @@
 
     private RenderFragment Head(string name, string words, string place, string? column, bool canSort, bool isWords)
     {
-        var on = IsSortedBy(name) ? Sort : null;
+        var sorting = new Sorting(Sort, SortHref, SortChanged);
+        var on = sorting.By(name);
         string way = isWords ? on is { Down: true } ? L["Z to A"] : L["A to Z"] : on is { Down: true } ? L["highest first"] : L["lowest first"];
-        var next = new SortBy(name, on == null ? !isWords : !on.Down);
         RenderFragment inside = @<text>@words@if (on != null) {<span class="piu-hide">, @way</span>}</text>;
-        return @<span class="@place" data-column="@column" data-way="@(on == null ? null : on.Down ? "down" : "up")">@if (canSort && SortHref != null) {<a class="sort" href="@SortHref(next)" aria-current="@(on == null ? null : "true")">@inside</a>} else if (canSort && SortChanged.HasDelegate) {<button type="button" class="sort" aria-pressed="@(on == null ? "false" : "true")" @onclick="() => SortChanged.InvokeAsync(next)">@inside</button>} else {<span>@words</span>}</span>;
+        return @<span class="@place" data-column="@column" data-way="@(on == null ? null : on.Down ? "down" : "up")">@if (canSort && sorting.IsPossible) {@sorting.Head(this, name, isWords, true, inside)} else {<span>@words</span>}</span>;
     }
 }

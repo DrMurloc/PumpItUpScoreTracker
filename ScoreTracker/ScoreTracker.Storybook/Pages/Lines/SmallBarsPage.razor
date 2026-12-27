@@ -1,0 +1,21 @@
+<Example Of="typeof(Examples.SmallBars.BesideTheirWords)" Title="A bar a day, the newest at the right. What failed stands on top. Days nobody knows are fainter." />
+
+<Section Title="Every state">
+    <States>
+        <State Label="All of them worked"><SmallBars Items="SampleRuns.Calls" /></State>
+        <State Label="Some failed"><SmallBars Items="SampleRuns.Deliveries" /></State>
+        <State Label="A day with none"><SmallBars Items="@([new(4), new(0), new(6), new(0), new(5)])" /></State>
+        <State Label="Days nobody knows"><SmallBars Items="SampleRuns.ThreeDaysKnown" /></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Beside a number" Note="The words count, the bars show when."><div class="piu-row"><span class="piu-text">90 delivered, 3 failed</span><SmallBars Items="SampleRuns.Deliveries" /></div></Do>
+        <Dont Title="In place of one" Note="Nobody can read 93 off it, and read aloud there’s nothing."><SmallBars Items="SampleRuns.Deliveries" /></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div class="piu-row"><span class="piu-text">90 delivered, 3 failed</span><SmallBars Items="SampleRuns.Deliveries" /></div>;
+}

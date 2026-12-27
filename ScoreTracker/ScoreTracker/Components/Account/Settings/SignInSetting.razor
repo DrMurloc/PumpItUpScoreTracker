@@ -1,19 +1,153 @@
+@using ScoreTracker.Domain.Exceptions
+@using ScoreTracker.Identity.Contracts
+@using ScoreTracker.Identity.Contracts.Commands
+@using ScoreTracker.OfficialMirror.Contracts
+@implements IDisposable
+@inject IMediator Mediator
+@inject AccountProofService Proofs
+
+<p class="ac-lede">@L["Every way you connect opens this account. One you haven’t connected opens another account, or makes a new, empty one."]</p>
+<SettingWindow Heading="@L["The sign-in page"]" SeenBy="@((IconName.SignIn, L["What each button opens"]))" Live="true">
+    <ul class="ac-door">
+        @foreach (var way in OnTheSignInPage.Union(Ways))
+        {
+            var (name, isMine) = (SignInChoices.NameOf(way), Ways.Contains(way));
+            <li @key="way" data-asks data-way-row="@name">
+                <span class="way">@SignInChoices.Badge(way)<span>@InWords.With(L["Sign in with {0}", "{0}"], @<b translate="no">@name</b>)</span></span>
+                <span class="to"><Icon Name="IconName.On" /></span>
+                <span class="gets" data-new="@(isMine ? null : "")">@if (isMine) {<PlayerFace Player="NameSetting.CardOf(Me)" Size="ArtSize.Tile" Hidden="true" /><b translate="no">@Me.Name</b>} else {<Icon Name="IconName.Account" /><span>@L["Another account, or a new, empty one"]</span>}</span>
+                <span class="act">
+                    @if (!isMine)
+                    {
+                        <Button Size="LibrarySize.Small" Kind="Kind.Primary" Href="@(way == SignInWay.PiuGame ? null : SignInReturnUrl.Append($"/Login/{way}/Link", Setting.Address))" Opens="@(way == SignInWay.PiuGame ? BoxId : null)" aria-label="@L["Connect {0}", name]" data-connect="@name">@L["Connect"]</Button>
+                    }
+                    else if (Ways.Count == 1)
+                    {
+                        <small>@L["Your only way in, so it can’t be disconnected"]</small>
+                    }
+                    else
+                    {
+                        <ConfirmButton Kind="Kind.Quiet" Size="LibrarySize.Small" Tone="Tone.Caution" Question="@L["Disconnect {0}?", name]" Note="@L["You still sign in with {0}.", WaysBut(way)]" Yes="@L["Disconnect"]" No="@L["Account: Keep"]" OnConfirm="() => DisconnectAsync(way)" data-disconnect="@name" data-for-good>@L["Disconnect"]</ConfirmButton>
+                    }
+                </span>
+            </li>
+        }
+    </ul>
+</SettingWindow>
+@if (Ways is [var only])
+{
+    <Notice Tone="Tone.Caution" Title="@L["{0} is your only way in", SignInChoices.NameOf(only)]">@(only == SignInWay.PiuGame ? $"{L["It depends on piugame.com being reachable."]} " : null)@L["Connect a second one, so losing it doesn’t lock you out."]</Notice>
+}
+<div class="ac-line">
+    @if (Account.Answers.MyMerge is { } merge)
+    {
+        <p><b>@InWords.With(L["You merged {0} into this one", "{0}"], InWords.AName(AccountInAMerge.NameOf(merge.Retired!)))</b><small>@L["It can be undone until {0}.", merge.LongDay]</small></p>
+        <Button Size="LibrarySize.Small" Icon="IconName.Merge" OnClick="() => Page.OpenAsync(MergedSetting.Setting)">@L["See your merge"]</Button>
+    }
+    else
+    {
+        <p><b>@L["Two accounts already?"]</b><small>@L["Merge them, and every way in opens the one you keep."]</small></p>
+        <Button Size="LibrarySize.Small" Icon="IconName.Merge" OnClick="Page.OpenMergingAsync">@L["Merge another account"]</Button>
+    }
+</div>
+<PiuGameBox Id="@BoxId" Title="@L["Connect PIUGAME"]" Yes="@L["Connect"]" OnSignedIn="ConnectAsync" />
+
+<style>
+    .ac-door { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+    .ac-door > li { display: grid; grid-template-columns: minmax(0, 13.5rem) auto minmax(0, 1fr) auto; align-items: center; gap: .375rem .75rem; padding: .375rem 0; border-radius: var(--round-2); }
+    .ac-door > li + li { border-top: 1px solid var(--line); }
+    .ac-door .way { display: flex; align-items: center; gap: .625rem; min-height: 2.75rem; padding: .25rem .75rem .25rem .375rem; border: 1px solid var(--line-strong); border-radius: var(--round-2); background: var(--mix-surface); font-size: var(--type-dense); }
+    .ac-door .to { display: grid; color: var(--mix-ink-muted); }
+    .ac-door .gets { display: flex; align-items: center; gap: .5rem; min-width: 0; font-size: var(--type-dense); }
+    .ac-door .gets b { font: 600 var(--type-body)/1.2 var(--font-display); overflow-wrap: anywhere; }
+    .ac-door .gets[data-new] { color: var(--mix-ink-muted); }
+    .ac-door .gets .piu-face { --face: 1.75rem !important; }
+    .ac-door .gets > .piu-icon { flex: none; width: 1.75rem; height: 1.75rem; }
+    .ac-door .act { display: flex; justify-content: flex-end; text-align: end; }
+    .ac-door .act > small { max-width: 11rem; font-size: var(--type-small); line-height: 1.35; color: var(--mix-ink-muted); }
+    .ac-door > li[data-asked] > :not([data-through]) { display: none; }
+    .ac-door > li[data-asked] > .act { grid-column: 1 / -1; justify-content: stretch; }
+    .ac-door > li[data-asked] > .act > .piu-confirm { flex: 1; }
+
+    @@container (max-width: 36rem) {
+        .ac-door > li { grid-template-columns: minmax(0, 1fr) auto; padding: .625rem 0; }
+        .ac-door .way { grid-column: 1 / -1; }
+        .ac-door .to { display: none; }
+        .ac-door .gets { padding-left: .25rem; }
+    }
+</style>
+
 @code {
+    private const string BoxId = "account-piugame";
+
+    private static readonly SignInWay[] OnTheSignInPage = { SignInWay.Discord, SignInWay.Google, SignInWay.PiuGame };
+
     public static readonly AccountSetting Setting = new("signin", l => l["Ways to sign in"])
     {
+        Part = typeof(SignInSetting),
         Tab = "signin",
-        Answer = (answers, l) => answers.WaysIn.Select(NameOf).ToArray() is [var only] ? l["{0} is your only way in", only] : InWords.ListOf(answers.WaysIn.Select(NameOf).ToArray()),
+        Answer = (answers, l) => answers.WaysIn.Select(SignInChoices.NameOf).ToArray() is [var only] ? l["{0} is your only way in", only] : InWords.ListOf(answers.WaysIn.Select(SignInChoices.NameOf).ToArray()),
         Warns = answers => answers.WaysIn.Count == 1,
-        Picture = answers => @<span class="ac-ways">@foreach (var way in answers.WaysIn) {<span class="piu-way" data-way="@way.ToString().ToLowerInvariant()"><Icon Name="IconOf(way)" /></span>}</span>
+        Picture = answers => @<span class="ac-ways">@foreach (var way in answers.WaysIn) {@SignInChoices.Badge(way)}</span>
     };
 
-    private static string NameOf(SignInWay way) => way == SignInWay.PiuGame ? "PIUGAME" : way.ToString();
+    private bool _isLeft;
 
-    private static IconName IconOf(SignInWay way) => way switch
+    [CascadingParameter] public AccountPage Page { get; set; } = null!;
+
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    private User Me => Account.Answers.User;
+
+    private IReadOnlyList<SignInWay> Ways => Account.Answers.WaysIn;
+
+    public void Dispose() => _isLeft = true;
+
+    public static string? WordsFor(string linkResult, IStringLocalizer<App> l) => linkResult switch
     {
-        SignInWay.Discord => IconName.Discord,
-        SignInWay.Facebook => IconName.Facebook,
-        SignInWay.Google => IconName.Google,
-        _ => IconName.SignIn
+        "Linked" => l["Sign-in method connected"],
+        "AlreadyLinked" => l["This sign-in method is already connected to your account"],
+        "Conflict" => l["This sign-in method is connected to a different account"],
+        _ => null
     };
+
+    private string WaysBut(SignInWay way) => Ways.Where(other => other != way).Select(SignInChoices.NameOf).Aggregate((one, other) => L["{0} or {1}", one, other]);
+
+    private async Task DisconnectAsync(SignInWay way)
+    {
+        var isTheLast = false;
+        var isDone = await Account.SaveWithoutUndoAsync(Account.Answers, async answers =>
+        {
+            try
+            {
+                await Mediator.Send(new DisconnectExternalProviderCommand(way.ToString()));
+            }
+            catch (CannotRemoveLastExternalLoginException)
+            {
+                isTheLast = true;
+            }
+
+            return await answers.WithWaysInAsync(Mediator);
+        });
+        if (isDone && !_isLeft) Account.Say(isTheLast ? L["Nothing changed"] : L["Sign-in method disconnected"]);
+    }
+
+    private async Task<bool> ConnectAsync(PiuGameAccountIdentity identity)
+    {
+        ExternalLinkOutcome? outcome = null;
+        var isDone = await Account.SaveWithoutUndoAsync(Account.Answers, async answers =>
+        {
+            outcome = await Mediator.Send(new LinkExternalAliasesCommand(nameof(SignInWay.PiuGame), identity.GetLoginAliases().ToArray()));
+            return await answers.WithWaysInAsync(Mediator);
+        });
+        if (outcome == null) return false;
+        if (outcome.ConflictingUserId is { } other)
+        {
+            Proofs.RecordProof(Me.Id, other);
+            Page.InviteToMerge(other);
+        }
+
+        if (isDone && !_isLeft) Account.Say(WordsFor(outcome.Result == ExternalLinkResult.ConflictingAccount ? "Conflict" : outcome.Result.ToString(), L)!);
+        return true;
+    }
 }

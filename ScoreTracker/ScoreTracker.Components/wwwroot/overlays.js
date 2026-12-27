@@ -82,7 +82,7 @@
   }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'data-wish'] });
   addEventListener('click', () => { if (turned.size) { clearTimeout(soon); settle(); } }, true);
 
-  const beneath = () => history.state?.piuDialog ?? ''; let stepped = false, here = location.href, own = beneath();
+  const beneath = () => history.state?.piuDialog ?? ''; let stepped = false, here = location.href, own = beneath(), turnsPage = null;
   const look = () => { here = location.href; own = beneath(); };
   for (const name of ['pushState', 'replaceState']) { const go = history[name]; history[name] = (...given) => { go.apply(history, given); look(); }; }
   const step = () => {
@@ -91,7 +91,7 @@
     else if (!on && own && own !== here) history.replaceState(history.state, '', own);
   };
   addEventListener('popstate', e => {
-    const from = here, was = own; look(); if (was === here || own && own === from) e.stopImmediatePropagation();
+    const from = here, was = own; look(); if (was === here || own && own === from || turnsPage?.()) e.stopImmediatePropagation();
     if (own) return; setTimeout(() => { if (!beneath()) history.scrollRestoration = 'auto'; });
     const d = openDialog(), had = stepped; stepped = false; if (!d && was === here && PIU.holdsBack()) { PIU.askOnBack(() => history.back()); return; }
     if (!had || !d) { if (was === here) history.back(); return; }
@@ -211,7 +211,7 @@
   view?.addEventListener('resize', keys); view?.addEventListener('scroll', keys);
   new ResizeObserver(() => { if (!openDialog()) root.toggleAttribute('data-bar', innerWidth > root.clientWidth); }).observe(root);
 
-  Object.assign(PIU, { step, rememberField, putBack }); step();
+  Object.assign(PIU, { step, rememberField, putBack, onBack: turns => { turnsPage = turns; } }); step();
   PIU.arrives(`${DIALOG}[data-wish]`, grant);
   PIU.arrives(`${DIALOG}[open]`, d => { if (d.matches(':modal')) return; d.removeAttribute('open'); d.showModal(); if (writesIn(d)) writing.focus(); });
 })();

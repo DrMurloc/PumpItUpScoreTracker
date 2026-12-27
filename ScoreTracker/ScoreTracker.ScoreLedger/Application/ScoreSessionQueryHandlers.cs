@@ -10,12 +10,18 @@ internal sealed class ScoreSessionQueryHandlers(IScoreSessionRepository sessions
         IPhoenixRecordRepository records)
     : IRequestHandler<GetScoreSessionsQuery, IReadOnlyList<ScoreSessionRecord>>,
         IRequestHandler<GetScoreSessionUndoPreviewQuery, ScoreSessionUndoPreview?>,
-        IRequestHandler<GetMixesWithScoresQuery, IReadOnlyList<MixScoreCount>>
+        IRequestHandler<GetMixesWithScoresQuery, IReadOnlyList<MixScoreCount>>,
+        IRequestHandler<GetRecordDatesQuery, RecordDates?>
 {
     public Task<IReadOnlyList<MixScoreCount>> Handle(GetMixesWithScoresQuery request,
         CancellationToken cancellationToken)
     {
         return records.GetMixesWithScores(request.UserId, cancellationToken);
+    }
+
+    public Task<RecordDates?> Handle(GetRecordDatesQuery request, CancellationToken cancellationToken)
+    {
+        return records.GetRecordDates(request.UserId, cancellationToken);
     }
 
     public Task<IReadOnlyList<ScoreSessionRecord>> Handle(GetScoreSessionsQuery request,

@@ -1,0 +1,26 @@
+<div class="tp-home">
+    @if (Page.Standing.Needs.Count > 0)
+    {
+        <div class="tp-needs"><NeedsYou Needs="Page.Standing.Needs" Address="Page.Address" /></div>
+    }
+    <Panel Title="@L["What ran"]" Flush="true">
+        @if (Page.Standing.Newest.Count == 0)
+        {
+            <EmptyState Words="@L["Nothing yet."]" Note="@(Page.Standing.IsOnlyASite ? L["Every press on Visit or on its source code in the directory is counted here."] : L["Every call and every delivery is counted here."])" />
+        }
+        else
+        {
+            <ul class="tp-ran">
+                @foreach (var line in Page.Standing.Newest)
+                {
+                    <li @key="line.Id" data-bad="@(line.IsBad ? "" : null)"><Icon Name="line.Icon" /><span>@line.Words</span>@if (line.StatusCode is { } answer) {<b>@answer</b>}<Time At="line.At" /></li>
+                }
+            </ul>
+            <DayByDay />
+        }
+    </Panel>
+</div>
+
+@code {
+    [CascadingParameter] public ToolPage Page { get; set; } = null!;
+}

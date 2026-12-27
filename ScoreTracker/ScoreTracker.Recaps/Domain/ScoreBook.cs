@@ -28,6 +28,7 @@ internal sealed class ScoreBook(RecapEdition edition,
         page.On(play.Mix).Plays.Add(new RecapPlay(chart, play.OccurredAt, play.HasADate, score, play.Plate,
             play.IsBroken, play.IsStageBroken, play.Cause.IsWalkOff, play.Cause.IsNonLifebarBreak, play.Judgements)
         {
+            IsFromAnImport = play.Source == ScoreJournalEntry.OfficialImportSource,
             StoppedForGrade = play.Cause.PassGrade,
             StoppedForPlate = play.Cause.PassPlate
         });

@@ -151,6 +151,17 @@ public sealed class ScoreSessionQueryHandlerTests
         Assert.Equal(2, mixes.Count);
         Assert.Contains(mixes, m => m.Mix == MixEnum.Prime2 && !m.IsPrimary && m.ScoreCount == 6);
     }
+
+    [Fact]
+    [Trait("Verifies", "MERGE-007")]
+    public async Task TheOldestAndNewestRecordAreWhateverTheLedgerReports()
+    {
+        var dates = new RecordDates(DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch.AddYears(50));
+        _records.Setup(r => r.GetRecordDates(UserId, It.IsAny<CancellationToken>())).ReturnsAsync(dates);
+
+        Assert.Equal(dates, await Build().Handle(new GetRecordDatesQuery(UserId), CancellationToken.None));
+        Assert.Null(await Build().Handle(new GetRecordDatesQuery(Guid.NewGuid()), CancellationToken.None));
+    }
 }
 
 public sealed class BeginScoreSessionHandlerTests

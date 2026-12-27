@@ -63,7 +63,6 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
     public void EveryEntryRendersNoCapAnywhere()
     {
         var entries = Enumerable.Range(0, 14).Select(i => Entry(990_000 - i * 1000)).ToArray();
@@ -76,7 +75,6 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "DAILY-010")]
-    [Trait("Verifies", "WEEKLY-010")]
     public void OfficialRowsWearTheVerifiedTagAndBareSelfReportsWearNothing()
     {
         var official = Entry(990_000);
@@ -92,7 +90,6 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
     public void PhotoBackedSelfReportsLinkToTheirProof()
     {
         var photo = new Uri("https://images.example/proof.png");
@@ -110,7 +107,6 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "DAILY-010")]
-    [Trait("Verifies", "WEEKLY-010")]
     public void TrustLegendShowsOnlyWhenTheBoardTracksProvenance()
     {
         var entries = new[] { Entry(990_000) };
@@ -184,7 +180,6 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-011")]
     public void RelevantSwitchFiltersOutOfBandRowsAndRenumbers()
     {
         var sandbagger = Entry(995_000);

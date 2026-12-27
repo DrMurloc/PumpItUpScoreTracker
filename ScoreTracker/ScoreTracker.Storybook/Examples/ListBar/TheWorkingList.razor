@@ -1,0 +1,41 @@
+@inherits MyCharts
+<div class="pg-demo">
+    <div class="pg-address"><IconButton Icon="IconName.Back" Label="Back" Size="Size.Small" ShowsName="false" Disabled="@(_before.Length == 0)" OnClick="GoBack" /><span translate="no">/Charts@(Address.Length > 0 ? "?" : "")<b>@Address</b></span></div>
+    <ListBar CountWords="@SampleFilters.Counted(_found.Length)" Filters="Applied" OnClear="Clear" Sorts="_orders" Sort="_sort" SortChanged="Reorder" aria-label="Charts">
+        <View><DensitySwitch RememberAs="StorybookListBar" @bind-Value="_density" /></View>
+        <ChildContent>
+            <FilterPanel CountWords="@ShowWords" OnClear="Clear">
+                <Fields>
+                    <FilterGroup Title="Chart">
+                        <ChoiceChips T="string" Label="Type" Items="@AnswersTo("type")" Values="@In("type")" ValuesChanged="@Picks("type")" data-field="type" />
+                        <RangeSlider Label="Level" Min="20" Max="26" Format="@(level => $"{_filters.Letter}{level}")" Counts="_filters.AtEachLevel()" Ticks="[20, 21, 22, 23, 24, 25, 26]" Value="_filters.Levels" ValueChanged="PickLevels" data-field="level" />
+                    </FilterGroup>
+                    <FilterGroup Title="Your scores">
+                        <ChoiceChips T="string" Label="Your top 50" Items="@AnswersTo("top")" Values="@In("top")" ValuesChanged="@Picks("top")" data-field="top" />
+                        <ChoiceChips T="string" Label="Grade" Items="@WithPictures("grade", ArtKind.Grade)" Values="@In("grade")" ValuesChanged="@Picks("grade")" data-field="grade" />
+                    </FilterGroup>
+                    <FilterGroup Title="Song">
+                        <ChoiceChips T="string" Label="Length" Items="@AnswersTo("length")" Values="@In("length")" ValuesChanged="@Picks("length")" data-field="length" />
+                    </FilterGroup>
+                </Fields>
+                <MoreFields>
+                    <ChoiceChips T="string" Label="Artist" Items="@AnswersTo("artist")" Values="@In("artist")" ValuesChanged="@Picks("artist")" data-field="artist" />
+                    <ChoiceChips T="string" Label="Plate" Items="@AnswersTo("plate")" Values="@In("plate")" ValuesChanged="@Picks("plate")" data-field="plate" />
+                </MoreFields>
+            </FilterPanel>
+        </ChildContent>
+    </ListBar>
+    @if (_found.Length > 0)
+    {
+        <ChartList Items="@_found.Select(score => WithoutItsBorder(score.Name)).By(_sort, _columns)[..Shown]" Density="_density" Columns="_columns" Shown="_none" Sort="_sort" SortChanged="Reorder" OnToDo="SaveToDo" Empty="No charts match these filters" aria-label="Charts" />
+        <Pager LoadMore="true" Page="_page" PerPage="PerPage" Count="_found.Length" PageChanged="page => _page = page" />
+    }
+    else
+    {
+        <EmptyState Words="No charts match these filters" Filters="Applied"><Actions><Button Kind="Kind.Quiet" OnClick="Clear">Clear all</Button></Actions></EmptyState>
+    }
+</div>
+
+@code {
+    private Choice<string>[] WithPictures(string field, ArtKind art) => AnswersTo(field).Select(answer => answer with { Picture = @<GameArt Art="art" Name="@answer.Value" Mix="MixEnum.Phoenix2" Hidden="true" /> }).ToArray();
+}

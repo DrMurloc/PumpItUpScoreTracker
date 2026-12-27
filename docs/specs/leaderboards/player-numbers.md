@@ -193,10 +193,9 @@ BOARDS-019); a missed Monday MUST be made up by the next run, once a first Monda
 `/Leaderboards/Numbers`, a page of the PIU Scores Leaderboards (see BOARDS-001), MUST show a card for each number the
 mix in view has (see NUMBERS-007), in the table's groups and order, under "Counted from every play that reaches PIU
 Scores. + means at least that many, ≈ means about." with "How it's counted →". A card MUST show the number's first
-three players and then, for a signed-in viewer who isn't one of them, their own row, under a dotted line like a
-weekly card's (see WEEKLY-010) that counts every row between, players tied with them included, and MUST open the
-number's board (see NUMBERS-011). A signed-in viewer MUST also find "All of yours on one page →", which opens their
-own player page.
+three players and then, for a signed-in viewer who isn't one of them, their own row, under a dotted line reading "{n}
+more" that counts every row between, players tied with them included, and MUST open the number's board (see
+NUMBERS-011). A signed-in viewer MUST also find "All of yours on one page →", which opens their own player page.
 
 | Group | Its numbers, in order |
 |---|---|

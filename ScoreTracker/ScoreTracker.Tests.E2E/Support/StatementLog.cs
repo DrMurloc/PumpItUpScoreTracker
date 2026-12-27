@@ -1,13 +1,20 @@
 using System.Collections.Concurrent;
 using System.Data.Common;
 using System.Diagnostics;
-using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace ScoreTracker.Tests.E2E.Support;
 
-public sealed class StatementLog : DbCommandInterceptor
+public sealed class StatementLog : IObserver<DiagnosticListener>, IObserver<KeyValuePair<string, object?>>
 {
+    private const string EveryCommandWhoeverWroteIt = "SqlClientDiagnosticListener";
+    private const string BeforeItRuns = "Microsoft.Data.SqlClient.WriteCommandBefore";
+
     private readonly ConcurrentDictionary<ActivityTraceId, ConcurrentQueue<string>> _watched = new();
+
+    public StatementLog()
+    {
+        DiagnosticListener.AllListeners.Subscribe(this);
+    }
 
     public async Task<IReadOnlyList<string>> During(Func<Task> request)
     {
@@ -18,18 +25,22 @@ public sealed class StatementLog : DbCommandInterceptor
         return statements.ToArray();
     }
 
-    public override InterceptionResult<DbDataReader> ReaderExecuting(DbCommand command, CommandEventData eventData,
-        InterceptionResult<DbDataReader> result)
+    public void OnNext(DiagnosticListener listener)
     {
-        if (Activity.Current is { } current && _watched.TryGetValue(current.TraceId, out var statements))
-            statements.Enqueue(command.CommandText);
-        return result;
+        if (listener.Name == EveryCommandWhoeverWroteIt) listener.Subscribe(this);
     }
 
-    public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command,
-        CommandEventData eventData, InterceptionResult<DbDataReader> result,
-        CancellationToken cancellationToken = default)
+    public void OnNext(KeyValuePair<string, object?> said)
     {
-        return ValueTask.FromResult(ReaderExecuting(command, eventData, result));
+        if (said.Key != BeforeItRuns || Activity.Current is not { } current || !_watched.TryGetValue(current.TraceId, out var statements)) return;
+        if (said.Value?.GetType().GetProperty("Command")?.GetValue(said.Value) is DbCommand command) statements.Enqueue(command.CommandText);
+    }
+
+    public void OnCompleted()
+    {
+    }
+
+    public void OnError(Exception error)
+    {
     }
 }

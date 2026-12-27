@@ -7,3 +7,9 @@ new DeckKey("daily", chart)
 {
     Players = 4, Country = country.Name, Flag = country.Flag, Daily = true
 }
+
+new DeckKey("d16", chart)
+{
+    Players = 10, Sign = PlayerMark.Rival,
+    InGroups = new Dictionary<string, DeckKey> { ["rivals"] = new("d16", chart) { Players = 3 }, ["owls"] = new("d16", chart) { Off = true } }
+}

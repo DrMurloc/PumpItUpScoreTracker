@@ -9,7 +9,7 @@ Three home page widgets bring the competitive side of PIU Scores to a signed-in 
 lists this week's board with the player's place on each chart, Daily Step shows today's chart and its board, and the
 highlights feed lists recent big wins from the player's communities, their rivals or both; the Add Widgets panel offers that
 last widget twice, as Highlights feed and as Rivals feed. The boards, their places, recording a score and the full
-leaderboards are the challenge specs' (see WEEKLY-009, WEEKLY-010, DAILY-005, DAILY-007, DAILY-010), and what a big
+leaderboards are the challenge specs' (see WEEKLY-009, DAILY-005, DAILY-007, DAILY-010), and what a big
 win is, which feed holds it and for how long are the big wins spec's (see BIGWIN-009, BIGWIN-010, BIGWIN-011,
 BIGWIN-012); this spec says what each widget reads, how it draws it and how it is configured. How a home page is
 built, sized and rearranged, how a widget is added, renamed or removed, the sizes and mixes each type takes (see
@@ -72,7 +72,7 @@ and a widget never configured MUST use Match my range. A chart the mix's catalog
 
 | `Board` | The charts listed |
 |---|---|
-| Match my range, the default | for a player whose singles and doubles competitive levels on the mix are both 10 or more, the charts the board marks suggested for them (see WEEKLY-013); for anyone else, every chart |
+| Match my range, the default | for a player whose singles and doubles competitive levels on the mix are both 10 or more, the charts that suit them (see WEEKLY-027); for anyone else, every chart |
 | Custom | the singles, the doubles - the charts of the type that fills the mix's Doubles folder (see RATING-003), half-doubles on Rise - and the co-op charts, each only while its box is ticked; a single or double only when its level is from `Min` to `Max`, inclusive; a co-op chart whatever its level |
 | All | every chart |
 

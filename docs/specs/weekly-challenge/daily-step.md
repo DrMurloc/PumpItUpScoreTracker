@@ -13,7 +13,7 @@ chart drawn every day at 05:00 UTC, a board holding everyone's entry on it, and 
 easy chart is drawn and the lowest passing score wins. Entries come from official imports on Phoenix and Phoenix 2,
 from the plays a tool posts on Rise and Rise Arcade, and from scores signed-in players record on
 the board; when the day ends, its placements are kept as each player's Daily Step history. The board shows on
-`/WeeklyCharts`, whose other parts are Weekly Charts' spec, and on the home dashboard's Daily Step widget, whose
+`/WeeklyCharts`, where it is the last of the boards (see WEEKPAGE-008), and on the home dashboard's Daily Step widget, whose
 display is the home dashboard's (see COMPWID-008, COMPWID-009). What the official PIU site, the official import and
 the plays endpoint do is not described here (see IMPMAP-014, PLAYAPI-001), nor are the Discord posts (see FEEDS-014)
 and session-card lines (see CARD-008) that read this board. Deleting a player's Daily Step entries and placements
@@ -100,14 +100,14 @@ A normal day's places MUST go as a weekly chart's do (see WEEKLY-009): by score,
 sharing a place, the next place skipping one for each player tied, and a broken entry ranking by its score like
 a pass. On a Limbo Day only passing entries MUST place, lowest score first, with ties shared the same way, and a
 broken entry MUST NOT place. How many are on the board MUST be the number of entries that place. These are the
-places the Daily Step card, the finished day's placements and a player's standing show, except the home page's Daily
-Step widget, whose "You #n" and "Your standing" rows number by the full board's order (see COMPWID-009); the full board orders its
-rows as DAILY-010 says.
+places `/WeeklyCharts` (see WEEKPAGE-008), the finished day's placements and a player's standing show, except the home
+page's Daily Step widget, whose "You #n" and "Your standing" rows number by the full board's order (see COMPWID-009);
+the full board orders its rows as DAILY-010 says.
 
 #### Scenario: a Limbo Day board
 - **GIVEN** today is Limbo Day, and the entries are PlayerOne 720,000, PlayerTwo 650,000, PlayerThree 650,000 and PlayerFour 600,000 broken
 - **WHEN** a visitor opens `/WeeklyCharts`
-- **THEN** the Daily Step card reads "3 on board", with these places:
+- **THEN** the Daily Step's board says "3 players", with these places:
 
 | Player | Score | Place |
 |---|---|---|
@@ -142,13 +142,12 @@ DAILY-008 says; a report on any other chart MUST be ignored.
 - **THEN** nothing is entered for PlayerThree
 
 ### Requirement: DAILY-007 A signed-in player records a score on today's board
-A signed-in player MUST find Record on the Daily Step card on `/WeeklyCharts` and on the home dashboard's Daily Step
-widget while a board is drawn, and a visitor who is not signed in MUST NOT. Record MUST take a score from 0 to
-1,000,000 and a plate, with Submit off until a score is given, and MUST enter the score on the board of the
-mix it was recorded from - on whichever chart is that board's current one when it is submitted - marked as
-recorded by hand, meeting the player's entry as DAILY-008 says. A recorded score MUST NOT be saved as the
-player's score anywhere else, MUST be dropped when the mix has no board, and MUST show on the board from the
-next time it is read.
+A signed-in player MUST find Record on the Daily Step's board on `/WeeklyCharts` and on the home dashboard's Daily
+Step widget while a board is drawn, and a visitor who is not signed in MUST NOT. Record MUST take a score from 0 to
+1,000,000 and a plate, with Submit off until a score is given, and MUST enter the score on the board of the mix it was
+recorded from - on whichever chart is that board's current one when it is submitted - marked as recorded by hand,
+meeting the player's entry as DAILY-008 says. A recorded score MUST NOT be saved as the player's score anywhere else,
+MUST be dropped when the mix has no board, and MUST show on the board from the next time it is read.
 
 | | Record on `/WeeklyCharts` | Record on the widget |
 |---|---|---|
@@ -163,7 +162,7 @@ next time it is read.
 
 #### Scenario: a deliberate low run on Limbo Day
 - **GIVEN** today is Limbo Day on an S8, and PlayerTwo's best score on that S8 is 990,000
-- **WHEN** they record 650,000 with Fair Game from the Daily Step card
+- **WHEN** they record 650,000 with Fair Game on `/WeeklyCharts`
 - **THEN** their Daily Step entry is 650,000, a Fair Game pass, recorded by hand
 - **AND** their best score on that S8 stays 990,000
 
@@ -197,50 +196,21 @@ folder (see RATING-003) - a double, or a half-double on Rise.
 
 #### Scenario: a broken low run on Limbo Day
 - **GIVEN** today is Limbo Day on Phoenix, and PlayerFour's entry is a 610,000 pass
-- **WHEN** they record 550,000 from the Daily Step card with the plate left empty
+- **WHEN** they record 550,000 on `/WeeklyCharts` with the plate left empty
 - **THEN** their entry is 550,000, broken
 - **AND** they no longer place on the board
 
-### Requirement: DAILY-009 The Daily Step card on /WeeklyCharts
-Every view of `/WeeklyCharts` that shows a board - the current week or a finished one - MUST carry a Daily Step
-card showing today's board for the mix in view as the tables say, and the list of charts not yet featured MUST
-NOT carry it; the page's mobile dock MUST show the same "resets in" time.
-
-| Part | What it shows |
-|---|---|
-| The head | "Daily Step", Record for a signed-in player (see DAILY-007), and a trophy that opens the full board (see DAILY-010) for anyone |
-| The chart | its jacket and name, each linking to the chart's page, its difficulty bubble, and "resets in …" |
-| On Limbo Day | "Limbo — lowest pass wins" |
-| The rows | the first five rows of the board's places (see DAILY-005), each with player, score and plate, then the signed-in player's own row when its place is below fifth, under the dotted line a weekly chart's card draws (see WEEKLY-010) |
-| The foot | "{n} on board" and "Full board" |
-| No entries | "No entries yet." |
-| No board | "Today's Step posts at midnight.", with no chart, rows or Record |
-
-| Time left before the board expires | "resets in" reads |
-|---|---|
-| a day or more | days and hours, as "1d 2h" |
-| an hour or more | hours and minutes, as "3h 15m" |
-| under an hour | minutes, at least 1, as "4m" |
-| none | nothing |
-
-#### Scenario: a player below the top five
-- **GIVEN** PlayerFive is signed in and places 7th of 9 on today's board
-- **WHEN** they open `/WeeklyCharts`
-- **THEN** the card shows places 1 to 5, a dotted line reading "1 more", then PlayerFive's row
-- **AND** its foot reads "9 on board"
-
 ### Requirement: DAILY-010 The full board
-Anyone MUST be able to open the full board of today's Daily Step from the Daily Step card, and a signed-in player
-from the widget too, listing its entries with their place, player, score and plate, a ✔ ("Verified from official
-import") beside an entry whose score came from an official import, and "✔ Imported · 📷 Photo proof" as its legend;
-it MUST NOT offer Relevant players. On a Limbo Day it MUST list only passing entries, lowest score first; on a
-normal day it MUST order and number its rows as a weekly chart's full leaderboard does (see WEEKLY-009): the passes
-before the broken entries, each group highest score first, equal scores sharing a place only when both are passes or
-both broken.
+A signed-in player MUST be able to open the full board of today's Daily Step from the home page's widget (see
+COMPWID-010), listing its entries with their place, player, score and plate, a ✔ ("Verified from official import")
+beside an entry whose score came from an official import, and "✔ Imported · 📷 Photo proof" as its legend. On a Limbo
+Day it MUST list only passing entries, lowest score first; on a normal day it MUST order and number its rows as a
+weekly chart's full leaderboard does (see WEEKLY-009): the passes before the broken entries, each group highest score
+first, equal scores sharing a place only when both are passes or both broken.
 
 #### Scenario: a broken entry above a pass on a normal day
 - **GIVEN** today's normal-day board holds PlayerOne 960,000 broken and PlayerTwo 940,000, a pass
-- **WHEN** a visitor opens the full board
+- **WHEN** PlayerTwo opens the full board from their widget
 - **THEN** PlayerTwo's row is placed first and PlayerOne's second
 
 ### Requirement: DAILY-011 A finished day's placements are kept
@@ -260,19 +230,6 @@ entry - MUST NOT be kept.
 - **WHEN** the next rotation runs
 - **THEN** PlayerOne's placement is kept as imported from the official site
 - **AND** PlayerTwo's is kept as recorded by hand
-
-### Requirement: DAILY-012 Your Daily Step History
-On the current week's `/WeeklyCharts`, a signed-in player MUST see "Your Daily Step History", labelled "last 14
-days", listing their 14 most recent kept placements on the mix in view, newest first, each with the board's
-date (as "Nov 23"), the chart linked to its page, "Limbo" on a Limbo Day, "#{place} / {how many placed}" and the
-score with its plate; with none it MUST say "Play today's Step to start your streak.". A visitor who is not
-signed in MUST see "Sign in to record scores, track your standings and keep your Daily Step history." with a
-link to sign in instead, and a finished week's view MUST NOT show the section.
-
-#### Scenario: a player who skipped days
-- **GIVEN** PlayerThree placed on 20 days, the last of them Nov 2
-- **WHEN** they open `/WeeklyCharts` on Nov 23
-- **THEN** their history lists their 14 most recent placements, Nov 2 first
 
 ### Requirement: DAILY-013 What the rotation announces
 A rotation that draws a board MUST publish `DailyStepRotatedEvent` for its mix, carrying the finished board's
@@ -354,3 +311,20 @@ MUST NOT be entered, and a play posted on Phoenix or Phoenix 2 MUST NOT enter th
 - **WHEN** a tool posts PlayerFifteen's judged broken play of 870,000 on that S20 with `recordBrokenAsBest` left out
 - **THEN** PlayerFifteen's entry is 870,000, broken
 - **AND** PlayerFifteen still has no record on that S20
+
+### Requirement: DAILY-017 How much time is left
+Wherever a page says how long today's board still runs, it MUST write the time as the table gives, after "resets in"
+on the PIU Scores Leaderboards (see BOARDS-018) and before "left" on `/WeeklyCharts`, which writes the week's time the
+same way.
+
+| Until it expires | It reads |
+|---|---|
+| a day or more | days and hours, as "1d 2h" |
+| an hour or more | hours and minutes, as "3h 15m" |
+| under an hour | minutes, at least 1, as "4m" |
+| nothing | nothing |
+
+#### Scenario: the last minute
+- **GIVEN** today's board expires at 05:00 UTC on 2026-11-25
+- **WHEN** a visitor opens the Daily Step at 04:59:30 UTC
+- **THEN** it says "1m left"

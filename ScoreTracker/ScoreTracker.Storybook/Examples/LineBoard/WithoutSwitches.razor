@@ -1,0 +1,24 @@
+<LineBoard Label="Whose scores each tool reads" Narrow="true">
+    <Hub>
+        <LineStart Id="own" Kind="LineKind.Picked" Name="Players" Words="who connected themselves"><Lead><Icon Name="IconName.Communities" /></Lead></LineStart>
+        <LineStart Id="all" Kind="LineKind.Shared"><p class="piu-text" data-size="lead" data-weight="600">Players who share with all tools</p></LineStart>
+    </Hub>
+    <ChildContent>
+        <Panel Title="Tools that read only who connected" Flush="true">
+            <ul class="piu-list">@Row(SampleTool.SessionMirror, "own", LineKind.Careful, "2 players")@Row(SampleTool.StepStats, "own", LineKind.Picked, "340 players")</ul>
+        </Panel>
+        <Panel Title="Tools that read everybody who shares with all" Flush="true">
+            <ul class="piu-list">@Row(SampleTool.SetPlanner, "all", LineKind.Shared, "1,113 players")@Row(SampleTool.ComboCoach, "all", LineKind.Shared, "1,113 players")</ul>
+        </Panel>
+        <Panel Title="Tools that read nobody" Flush="true">
+            <ul class="piu-list">@Row(SampleTool.WarmUpTimer, "own", null, "0 players")</ul>
+        </Panel>
+    </ChildContent>
+</LineBoard>
+
+@code {
+    private static RenderFragment Row(SampleTool tool, string from, LineKind? kind, string players) => @<ListRow Href="#" Title="@tool.Name" Note="@($"by {tool.Maker}")">
+        <Lead><LineEnd Id="@tool.Name" From="@from" Kind="kind"><Monogram Name="@tool.Name" Size="ArtSize.Tile" /></LineEnd></Lead>
+        <End>@players</End>
+    </ListRow>;
+}

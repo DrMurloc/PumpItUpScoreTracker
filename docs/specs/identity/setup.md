@@ -160,12 +160,12 @@ the player (see SHARE-001); the profile decides who may see the player (see VISI
 ### Requirement: SETUP-008 A game tag another account carries brings an invitation to merge
 When the account has a game tag, as this browser's sign-in carries it (see SIGNIN-012), and another account carries
 the same game tag, the page MUST show, above the fields, "An account with game tag {0} already exists, is that you?"
-with the game tag, and a "Review and merge" link that opens the merge wizard on that other account (see MERGE-002),
-carrying this `/Setup` address back, with its `from` when that names a method of SETUP-003 and its return address
-when SIGNIN-008 keeps it. The invitation MUST NOT name or show the other account, and MUST NOT send the player
-anywhere on its own. When several other accounts carry the tag, the link MUST lead to the same one of them every time
-the page is opened. An account with no game tag MUST NOT be asked, and when the lookup fails the page MUST show no
-invitation and work as before. Where a merge leaves the player is stated by MERGE-012.
+with the game tag, and a "Review and merge" link that opens the merge on that other account (see MERGE-002), carrying
+this `/Setup` address back, with its `from` when that names a method of SETUP-003 and its return address when
+SIGNIN-008 keeps it. The invitation MUST NOT name or show the other account, and MUST NOT send the player anywhere on
+its own. When several other accounts carry the tag, the link MUST lead to the same one of them every time the page is
+opened. An account with no game tag MUST NOT be asked, and when the lookup fails the page MUST show no invitation and
+work as before. Where a merge leaves the player is stated by MERGE-012.
 
 #### Scenario: a PIUGAME tag another account carries
 - **GIVEN** a new PIUGAME account with game tag "STEPFOX", and PlayerEight's older account also carries "STEPFOX"

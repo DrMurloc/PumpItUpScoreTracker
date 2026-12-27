@@ -1,0 +1,20 @@
+<div class="piu-stack">
+    <GraphCard Title="Your top 50" Answer="A new pass has to be worth more than 351.33." Help="@("What each chart in your top 50 is worth, best first.")" Keys="SampleBars.SinglesAndDoubles" data-reads-at="11">
+        <BarGraph Label="Your top 50, best first" BarHead="Chart" Bars="SampleBars.YourFifty" YAxis="SampleBars.Worth" StartsAt="340" Threshold="@(new(351.33, "Your #50"))" />
+    </GraphCard>
+    <GraphCard Title="Played this week" Answer="Luzia played most. You’re fourth, with 36 charts.">
+        <BarGraph Horizontal="true" Label="Charts played this week, by player" BarHead="Player" Bars="Players" YAxis="SampleGraphs.Charts" />
+    </GraphCard>
+    <GraphCard Title="Your night and TWISTR’s" Answer="36 charts against 35. You rested 7 minutes longer." Help="@("Every block is one chart. The gaps are rests.")">
+        <BarGraph Horizontal="true" Label="When you and TWISTR played, in 1:45:00" BarHead="Chart" Bars="SampleBars.TwoNights" YAxis="SampleBars.OfTheRun" />
+    </GraphCard>
+</div>
+
+@code {
+    private static readonly (PlayerCard Player, int Charts)[] _week =
+    [
+        (SamplePlayers.Luzia, 64), (SamplePlayers.Holdtight, 41), (SamplePlayers.Brackets, 38), (SamplePlayers.Nightjar, 36), (SamplePlayers.Marisol, 22), (SamplePlayers.Jonas, 17), (SamplePlayers.Otterpop, 9), (SamplePlayers.LongestName, 3)
+    ];
+
+    private static readonly GraphBar[] Players = _week.Select(each => new GraphBar(each.Player.Name, each.Charts, each.Player == SamplePlayers.Nightjar ? "you" : "graph-quiet") { Picture = @<PlayerFace Player="each.Player" Hidden="true" />, Href = "#" }).ToArray();
+}

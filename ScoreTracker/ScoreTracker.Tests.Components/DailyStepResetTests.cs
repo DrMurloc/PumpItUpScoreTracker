@@ -17,7 +17,7 @@ public sealed class DailyStepResetTests : ComponentTestBase
     [InlineData(0.4, "1m")]
     [InlineData(0, null)]
     [InlineData(-5, null)]
-    [Trait("Verifies", "DAILY-009")]
+    [Trait("Verifies", "DAILY-017")]
     [Trait("Verifies", "BOARDS-018")]
     public void WhatIsLeftReadsInItsTwoLargestParts(double minutesLeft, string? expected)
     {

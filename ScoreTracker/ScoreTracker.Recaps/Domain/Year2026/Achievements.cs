@@ -62,27 +62,26 @@ internal static class Achievements
             [Achievement2026.OneOfOne] = TwoBadgesNobodyElseHolds
         };
 
-    public static IReadOnlyDictionary<Achievement2026, Deed> Of(RecapPlayer player,
-        IReadOnlyDictionary<Badge2026, MeasuredBadge> badges, Others others)
+    public static IReadOnlyDictionary<Achievement2026, Deed> Of(PlayersYear year, Others others)
     {
-        if (!player.Scores.Mixes.ContainsKey(MixEnum.Phoenix2)) return new Dictionary<Achievement2026, Deed>();
+        if (!year.Player.Scores.Mixes.ContainsKey(MixEnum.Phoenix2)) return new Dictionary<Achievement2026, Deed>();
 
-        var year = new PlayersYear(player, others.Crowd, badges);
         return All.Select(achievement => (achievement.Key, Deed: achievement.Value(year, others)))
             .Where(achievement => achievement.Deed != null)
             .ToDictionary(achievement => achievement.Key, achievement => achievement.Deed!);
     }
 
-    public static IReadOnlyDictionary<Achievement2026, int> HoldersAmong(IReadOnlyCollection<IReadOnlySet<Achievement2026>> players)
+    public static IReadOnlyDictionary<Achievement2026, int> HoldersAmong(
+        IReadOnlyCollection<IReadOnlyDictionary<Achievement2026, Achieved>> players)
     {
-        return All.Keys.ToDictionary(key => key, key => players.Count(player => player.Contains(key)));
+        return All.Keys.ToDictionary(key => key, key => players.Count(player => player.ContainsKey(key)));
     }
 
     private static Deed? TwoBadgesNobodyElseHolds(PlayersYear year, Others others)
     {
         var held = Badges.AboutPhoenix2.Where(year.Holds).ToArray();
         return held.SelectMany((one, i) => held.Skip(i + 1).Select(other => (One: one, Other: other)))
-            .Any(pair => !others.HoldBoth(pair.One, pair.Other, year.Person))
+            .Any(pair => !others.HoldBoth(pair.One, pair.Other))
             ? new Deed()
             : null;
     }

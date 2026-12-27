@@ -1,0 +1,31 @@
+<style>
+.pg-kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem 1.5rem;margin:0;padding:0;list-style:none}
+.pg-invite{display:grid;gap:1.5rem;max-width:22rem;margin-inline:auto}
+.pg-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:2rem 1.5rem}
+.pg-line{width:100%;text-align:start}
+.ex-stage>.piu-text{margin:0}.ex-stage>.piu-text+.piu-text{margin-top:.75rem}
+</style>
+
+<Example Of="typeof(Examples.Line.EveryKind)" Title="Each kind has a shape of its own, so it’s told apart in grey too. The words beside it say what it means." />
+
+<Section Title="On an invite">
+    <Example Of="typeof(Examples.Line.OnAnInvite)" Title="Who, what, and to whom. Press Connect: the line is drawn." Live="true" />
+    <Example Of="typeof(Examples.Line.MoreThanScores)" Title="A double one carries something more, and is dashed until it’s drawn. A dashed one waits. A cut one leads nowhere." />
+</Section>
+
+<Section Title="Small">
+    <Example Of="typeof(Examples.Line.InARow)" Title="Under a tool’s name: how its players and its server stand. The second line goes on from the first." />
+    <Example Of="typeof(Examples.Line.OnAChoice)" Title="On a choice, what you’d get." Live="true" />
+    <Example Of="typeof(Examples.Line.InASentence)" Title="In front of the sentence that explains it, as a key." Narrow="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Say it in words too" Note="Read aloud, a line is nothing."><div class="pg-line"><Line Kind="LineKind.Broken" Tone="Tone.Danger">Your server didn’t answer</Line></div></Do>
+        <Dont Title="A line by itself" Note="Red and cut: but what broke?"><div class="pg-line"><Line Kind="LineKind.Broken" Tone="Tone.Danger" /></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div style="width:15rem"><Line Large="true" Kind="LineKind.Picked"><From><PlayerFace Player="SamplePlayers.Nightjar" Size="ArtSize.Page" Hidden="true" /><b>NIGHTJAR</b></From><ChildContent>scores</ChildContent><To><Monogram Name="@SampleTool.SetPlanner.Name" Size="ArtSize.Page" /><b>Set Planner</b></To></Line></div>;
+}

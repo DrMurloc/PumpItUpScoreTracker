@@ -281,17 +281,11 @@ internal sealed class ToolManagementSaga :
         var owner = await _users.GetUser(tool.OwnerUserId, cancellationToken);
         var (headerName, headerValue) = await _secrets.GetOutboundHeader(tool.Id, cancellationToken);
         var verificationHash = await _secrets.GetVerificationSecretHash(tool.Id, cancellationToken);
-        return new ToolRecord(tool.Id, tool.OwnerUserId, owner?.Name.ToString() ?? string.Empty,
-            tool.Name.ToString(), tool.Description,
-            tool.Url?.ToString(), tool.Visibility, tool.AcceptsAllToolsShare, tool.WebhookMode,
-            tool.WebhookUrl?.ToString(), tool.Mixes.ToArray(),
+        return ToolRecords.Of(tool, owner?.Name.ToString() ?? string.Empty,
+            makerDiscordId is null ? null : new DiscordLinkRecord(makerDiscordId, makerDiscordHandle),
             await _reach.CountConnectedPlayers(tool, takesPlayers, cancellationToken),
-            tool.CreatedAt, tool.ApprovedAt, tool.RejectionReason, tool.WebhookUrlVerifiedAt,
-            headerName, !string.IsNullOrWhiteSpace(headerValue),
-            !string.IsNullOrWhiteSpace(verificationHash),
-            tool.RepositoryUrl?.ToString(), tool.RepositoryOwner, tool.AgreedToRulesAt, takesPlayers,
-            makerDiscordId, makerDiscordHandle, tool.Kind,
-            keyCount > 0, tool.WebhookMode != WebhookMode.None);
+            keyCount > 0, headerName, !string.IsNullOrWhiteSpace(headerValue),
+            !string.IsNullOrWhiteSpace(verificationHash));
     }
 
     private async Task<Uri?> CheckedTarget(string? url, CancellationToken cancellationToken)
@@ -306,7 +300,7 @@ internal sealed class ToolManagementSaga :
         if (_configuration.Value.AllowPrivateWebhookTargets) return parsed;
 
         if (WebhookTarget.HasPrivateHostname(parsed))
-            throw new ToolWebhookModeException(PrivateTargetMessage);
+            throw new PrivateWebhookAddressException(PrivateTargetMessage);
 
         IPAddress[] addresses;
         try
@@ -319,7 +313,7 @@ internal sealed class ToolManagementSaga :
         }
 
         if (addresses.Any(WebhookTarget.IsPrivate))
-            throw new ToolWebhookModeException(PrivateTargetMessage);
+            throw new PrivateWebhookAddressException(PrivateTargetMessage);
 
         return parsed;
     }

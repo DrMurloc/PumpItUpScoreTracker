@@ -61,7 +61,7 @@
     private static readonly PlayerCard[] Sample = [SamplePlayers.Zeromiss, SamplePlayers.Twistr, SamplePlayers.Rocio, SamplePlayers.Padawan, SamplePlayers.LongestName];
 
     internal static readonly Playground Playground = new(typeof(PlayerName),
-        new("Who", [.. Sample.Select(player => player.Name)]) { Label = "Player", Start = "TWISTR" }, new("Mark", "none", "you", "rival", "community", "both") { Start = "rival" },
+        new("Who", [.. Sample.Select(player => player.Name)]) { Label = "Player", Start = "TWISTR" }, new("Mark", "none", "you", "rival", "community", "both", "country") { Start = "rival" },
         new("Size", "row", "tile", "card", "page") { Start = "card" }, new("Note") { Start = "Pass Pusher" }, new("Face") { Start = "true" }, new("Flag") { Start = "true" }, new("Checked"), new("Plain"))
     {
         Sets = turned => [("Player", new Named("player", Sample.First(player => player.Name == turned["Who"])))]

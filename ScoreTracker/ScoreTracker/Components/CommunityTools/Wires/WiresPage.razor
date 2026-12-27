@@ -1,0 +1,21 @@
+@inject IUiSettingsAccessor UiSettings
+
+<WiresStyles />
+<div class="ct-page" data-mix="@(_colors is { } mix ? Palettes.SlugFor(mix) : null)">
+    <PageFrame Width="Width" ChildContent="ChildContent" Foot="Foot" />
+</div>
+
+@code {
+    private MixEnum? _colors;
+
+    [Parameter] public LibraryWidth Width { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter] public RenderFragment? Foot { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _colors = MixThemes.PinnedBy(await UiSettings.GetSetting(MixThemes.OverrideSettingKey)) ?? await UiSettings.GetSelectedMix();
+    }
+}

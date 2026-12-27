@@ -1,0 +1,13 @@
+<ChoiceCards Label="What is it?" Items="_kinds" @bind-Value="_kind" PerLine="2" />
+
+@code {
+    private static readonly Choice<string>[] _kinds =
+    [
+        new("tool", "It reads scores") { Note = "Players connect it, and it asks for their scores.", Picture = Chain("PIU Scores", "Your tool") },
+        new("site", "Only a site") { Note = "It’s in the directory, and nothing is sent to it.", Picture = Chain("Directory", "Your site") }
+    ];
+
+    private string _kind = "tool";
+
+    private static RenderFragment Chain(string middle, string end) => @<text><Line Kind="LineKind.CouldBe"><From>Players</From><To>@middle</To></Line><Line Kind="LineKind.CouldBe"><To>@end</To></Line></text>;
+}

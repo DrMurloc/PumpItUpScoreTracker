@@ -1,0 +1,8 @@
+<div class="pg-heard">
+    <MonthDeck Deck="heard" Boards="SampleOpenBoard.Month" @bind-Open="_open" Size="Size.Large" />
+    <p>The page heard: @SampleOpenBoard.Month.First(key => key.Id == _open).Name</p>
+</div>
+
+@code {
+    private string _open = "singles";
+}

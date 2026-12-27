@@ -6,15 +6,14 @@ prefix: PGSESS
 ## Purpose
 
 A community tool usually reads a player's scores through the API, and at most hears that the player imported. A tool
-whose delivery mode is **PIUGame session** gets something more: every time a player who connected to it imports
-from their PIUGAME account, PIU Scores hands the tool the session it signed in to the official PIU site with, so the
-tool can run its own import. That session is the player's PIUGame account, not their PIU Scores account - while it
-lives, the tool "can do anything you can do there", including changing the card or deleting the account. This spec
-says how a player is told and agrees, one by one; what a maker must have before a tool enters the mode; who receives
-a session and what arrives; that nothing about the session is kept; and that a session is never sent twice. Which
-players a tool may read, the webhook URL and its verification, the console and its activity lines, and the official
-import itself have their own specs. What the official site, or the tool's server, does with a session is not
-described here.
+whose delivery mode is **PIUGame session** gets something more: every time a player who connected to it imports from
+their PIUGAME account, PIU Scores hands the tool the session it signed in to the official PIU site with, so the tool
+can run its own import. That session is the player's PIUGame account, not their PIU Scores account - while it lives,
+the tool "can do anything you can do there", including changing the card or deleting the account. This spec says how a
+player is told and agrees, one by one; what a maker must have before a tool enters the mode; who receives a session
+and what arrives; that nothing about the session is kept; and that a session is never sent twice. Which players a tool
+may read, the webhook URL and its verification, the tool's page and its activity lines, and the official import itself
+have their own specs. What the official site, or the tool's server, does with a session is not described here.
 
 ## Requirements
 
@@ -68,14 +67,15 @@ asks for the player's PIUGame session in place of the list of what an ordinary t
 - **THEN** "Example Tracker" carries the "PIUGame session" chip
 
 ### Requirement: PGSESS-004 Connecting asks the player to accept the session warning
-The session warning, which opens in place of the ordinary connect dialog (see TOOLDIR-009), MUST tell the player what
-the table says, and MUST connect them only once they tick its acknowledgement and press its connect button, which
-MUST stay off until they do. A player who connects MUST give the tool what the table's last row says.
+The session warning, which opens in place of the ordinary way to connect (see TOOLDIR-006, TOOLDIR-009), MUST tell the
+player what the table says, and MUST connect them only once they tick its acknowledgement and press its connect
+button, which MUST stay off until they do. A press beside the warning MUST NOT close it. A player who connects MUST
+give the tool what the table's last row says.
 
 | | The session warning |
 |---|---|
 | Title | "{tool} needs your PIUGame session" |
-| What the player is told | "This gives {tool} control of your PIUGame account."; that on every import PIU Scores hands the tool the session key it signs in to the official site with, and "While that key is alive it can do anything you can do there — change your card, change your settings, delete your PIUGame account."; "It is not limited to reading scores, and I can't limit it."; that the key stays valid until the official site expires it; and that their PIU Scores account stays under their control, so they should connect only if they trust the person who runs the tool |
+| What the player is told | "This gives {tool} control of your PIUGame account."; that on every import PIU Scores hands the tool the session key it signs in to the official site with, and "While that key is alive it can do anything you can do there — change your card, change your settings, delete your PIUGame account."; "It is not limited to reading scores, and PIU Scores can't limit it."; that the key stays valid until the official site expires it; and, apart from that, that the tool reads their scores, plates and profile here like any other, that their PIU Scores account stays under their control, and that they should connect only if they trust the person who runs the tool |
 | What the player must do | tick the acknowledgement that the tool will be able to act as them on the official site, including deleting their account there, then press "I trust {maker} — connect" |
 | What the tool gets | what any tool the player connects to gets - their scores through the API (see SHARE-001) - and their PIUGame session on each of their imports (see PGSESS-001) |
 
@@ -86,36 +86,36 @@ MUST stay off until they do. A player who connects MUST give the tool what the t
 - **AND** "I trust MakerOne — connect" stays off until PlayerOne ticks the acknowledgement
 
 ### Requirement: PGSESS-005 A connection that agreed to something else is refused
-A connection MUST be refused, granting nothing, when the tool is in PIUGame session mode but the player pressed
-connect in the ordinary dialog, the tool having entered the mode after the dialog opened (see TOOLDIR-010). A player
+A connection MUST be refused, granting nothing, when the tool is in PIUGame session mode but the player connected
+without the session warning, the tool having entered the mode after the page was loaded (see TOOLDIR-010). A player
 who accepted the session warning for a tool that has since left session mode MUST be connected.
 
-#### Scenario: the tool changed mode while the dialog was open
-- **GIVEN** PlayerOne opened the ordinary connect dialog for "Example Tracker", and its maker then switched it to PIUGame session mode
-- **WHEN** PlayerOne presses Connect
+#### Scenario: the tool changed mode while the page was open
+- **GIVEN** PlayerOne opened the invite page of "Example Tracker", and its maker then switched it to PIUGame session mode
+- **WHEN** PlayerOne presses "Connect Example Tracker"
 - **THEN** PlayerOne is not connected to "Example Tracker"
 
 ### Requirement: PGSESS-006 Entering session mode needs no connected players and a request header
-A tool MUST enter PIUGame session mode - from the setup wizard's "Get told when someone plays" screen or the Webhooks
-section (see HOOKS-003) - only while both checks in the table hold, the console and each refusal saying what the
-table gives, every refusal in English in every locale. A tool already in the mode MUST NOT be refused either check
+A tool MUST enter PIUGame session mode - from the setup wizard's "Get told when someone plays" screen or its
+deliveries (see HOOKS-003) - only while both checks in the table hold, the page and each refusal saying what the table
+gives, a refusal by the server in English in every locale. A tool already in the mode MUST NOT be refused either check
 when its maker saves it again, and leaving the mode MUST always be allowed.
 
 | Check on entering | Holds when | Otherwise |
 |---|---|---|
-| No connected players | no player but its maker is connected to the tool directly or reaches it through sharing with all tools (see SHARE-001) | the Webhooks section's `PIUGame session` button is off, its line reading "Locked: every connected player must agree to it individually, so this can only be turned on while no one is connected."; a save is refused with "Switching to PIUGame session mode needs no connected players — {n} already agreed to something else. They would each have to accept the new terms." |
-| A request header | the tool has a request header value saved, a value typed in the same save counting (see HOOKS-009) | while PIUGame session is selected with no value saved, the Request Header card says "Header required for PIUGame session, so your server knows it is you receiving user sessions."; a save is refused with a message beginning "PIUGame session mode needs an outbound header first. It is the only way your server can tell our call from anyone else's" |
+| No connected players | no player but its maker is connected to the tool directly or reaches it through sharing with all tools (see SHARE-001) | the `PIUGame session` card is off, saying "Locked: every connected player must agree to it individually, so this can only be turned on while no one is connected."; a save is refused with "Switching to PIUGame session mode needs no connected players — {n} already agreed to something else. They would each have to accept the new terms." |
+| A request header | the tool has a request header value saved, a value typed in the same save counting (see HOOKS-009) | a save is refused at the header's box with "Header required for PIUGame session, so your server can tell PIU Scores from anyone else."; one that reaches the server all the same, with a message beginning "PIUGame session mode needs an outbound header first. It is the only way your server can tell our call from anyone else's" |
 
 #### Scenario: a tool with connected players
 - **GIVEN** "Example Planner" is in Score Push mode and three players besides its maker are connected to it
-- **WHEN** its maker opens the tool's Webhooks section
-- **THEN** the `PIUGame session` button is off
-- **AND** its line reads "Locked: every connected player must agree to it individually, so this can only be turned on while no one is connected."
-
+- **WHEN** its maker opens the tool's deliveries
+- **THEN** the `PIUGame session` card is off
+- **AND** it says "Locked: every connected player must agree to it individually, so this can only be turned on while no one is connected."
 #### Scenario: no header saved
 - **GIVEN** "Example Tracker" is in Player ping mode with no connected players and no request header value saved
-- **WHEN** its maker selects PIUGame session and saves with the header box empty
-- **THEN** the save is refused with the message beginning "PIUGame session mode needs an outbound header first."
+- **WHEN** its maker selects PIUGame session and saves with the header's box empty
+- **THEN** the box says "Header required for PIUGame session, so your server can tell PIU Scores from anyone else."
+- **AND** nothing is saved
 
 ### Requirement: PGSESS-007 What the tool's server receives
 A session MUST arrive as one `POST` to the tool's verified webhook URL with a JSON body, carrying an `X-PIU-Delivery-Id`
@@ -145,9 +145,9 @@ it is kept, and its only trace MUST be at most one line in the tool's activity, 
 
 #### Scenario: a session delivery the tool's server refused
 - **GIVEN** the server behind "Example Tracker" answers PlayerOne's session delivery with a `500`
-- **WHEN** its maker opens the tool's Insights
-- **THEN** Recent deliveries shows "Delivery rejected" at that time, with no status code
-- **AND** nothing on the console holds the body or the session
+- **WHEN** its maker opens the tool's page
+- **THEN** "What ran" shows "Delivery rejected" at that time, with no status code
+- **AND** nothing on the page holds the body or the session
 
 ### Requirement: PGSESS-009 A session is sent once and never again
 Each session delivery MUST be made once, waiting at most 10 seconds for the tool's server, and MUST NOT be retried,
@@ -177,7 +177,7 @@ DELIVERY-009), and MUST be recorded as "Delivery rejected" (see INSIGHT-007).
 - **GIVEN** public webhook targets are not allowed, and "Example Tracker" in PIUGame session mode posts to `https://tools.example.com/session`
 - **WHEN** PlayerOne imports
 - **THEN** nothing is sent to `https://tools.example.com/session`
-- **AND** the tool's Insights shows "Delivery rejected"
+- **AND** the tool's page shows "Delivery rejected"
 
 ### Requirement: PGSESS-012 Disconnecting or blocking stops the session delivery
 A player who disconnects from a tool or blocks it (see SHARE-008, TOOLDIR-011) MUST end their direct connection to it,

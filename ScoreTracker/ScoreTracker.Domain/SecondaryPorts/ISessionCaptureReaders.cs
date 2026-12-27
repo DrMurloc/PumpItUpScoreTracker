@@ -37,11 +37,10 @@ namespace ScoreTracker.Domain.SecondaryPorts
             CancellationToken cancellationToken);
 
         Task<IReadOnlyList<AccountPlacement>> GetAccountPlacements(MixEnum mix, DateTimeOffset from,
-            DateTimeOffset until, int minimumNames, Guid? userId = null,
-            CancellationToken cancellationToken = default);
+            DateTimeOffset until, int minimumNames, Guid userId, CancellationToken cancellationToken = default);
 
         Task<IReadOnlyList<AccountOnBoard>> GetAccountsOnChartBoards(MixEnum mix, DateTimeOffset from,
-            DateTimeOffset until, Guid? userId = null, CancellationToken cancellationToken = default);
+            DateTimeOffset until, Guid userId, CancellationToken cancellationToken = default);
 
         Task<IReadOnlyList<WeekOnBoards>> GetWeeksOnBoards(MixEnum mix, IReadOnlyCollection<Guid> userIds,
             DateTimeOffset until, CancellationToken cancellationToken = default);

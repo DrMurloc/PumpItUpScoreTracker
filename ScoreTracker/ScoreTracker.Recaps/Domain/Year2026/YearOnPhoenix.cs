@@ -4,6 +4,8 @@ namespace ScoreTracker.Recaps.Domain.Year2026;
 
 internal sealed class YearOnPhoenix
 {
+    private const int MoreThanAnybodyPassesInADay = 50;
+
     private static readonly DateOnly TheAutumnBefore = new(2025, 10, 1);
 
     private readonly RatedOnPhoenix _ratings;
@@ -29,10 +31,8 @@ internal sealed class YearOnPhoenix
         SincePhoenix2 = since.Length > 0 ? new PlaysSince(since.Length, year.Clock.DaysOf(since).Count) : null;
         DaysWithAScore = year.Clock.DaysOf(phoenix.Plays);
 
-        var collectionOn = CanTellThisYearFromBefore
-            ? null
-            : phoenix.Plays.Where(play => !play.HasADate).Select(play => (DateOnly?)year.Clock.DayOf(play.At)).Min();
-        PlaysOfThisYear = phoenix.Plays.Where(play => play.HasADate || year.Clock.DayOf(play.At) != collectionOn).ToArray();
+        var ofACollection = CanTellThisYearFromBefore ? new HashSet<DateOnly>() : DaysACollectionCameIn(phoenix, year.Clock);
+        PlaysOfThisYear = phoenix.Plays.Where(play => play.HasADate || !ofACollection.Contains(year.Clock.DayOf(play.At))).ToArray();
     }
 
     public Share OldCharts { get; }
@@ -54,4 +54,11 @@ internal sealed class YearOnPhoenix
     public double LevelsGained => _ratings is { LastBeforeTheTime: { } before, LastInIt: { } now }
         ? now.CompetitiveLevel - before.CompetitiveLevel
         : 0;
+
+    private static HashSet<DateOnly> DaysACollectionCameIn(PlayerOnMix phoenix, OwnClock clock)
+    {
+        var days = phoenix.Plays.Where(play => !play.HasADate).CountBy(play => clock.DayOf(play.At)).OrderBy(day => day.Key).ToArray();
+        return days.Where((day, i) => i == 0 || day.Value > MoreThanAnybodyPassesInADay * (day.Key.DayNumber - days[i - 1].Key.DayNumber))
+            .Select(day => day.Key).ToHashSet();
+    }
 }

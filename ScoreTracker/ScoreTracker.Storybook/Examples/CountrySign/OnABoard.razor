@@ -1,0 +1,5 @@
+<Panel Flush="true"><Board Rows="SampleOpenBoard.Week.Skip(5).Take(4).ToArray()" Columns="_score" Count="4" Empty="Nobody yet." aria-label="Four of them" /></Panel>
+
+@code {
+    private static readonly Column<WeekEntry>[] _score = [new("Score", entry => @<Score Value="entry.Score" Mix="entry.Mix" Size="Size.Small" />)];
+}

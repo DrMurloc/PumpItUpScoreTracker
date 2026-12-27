@@ -9,6 +9,9 @@
 @inject IJSRuntime Browser
 @inject TimeProvider Clock
 @inject Toasts Toasts
+@inject AccountProofService Proofs
+@inject LeftForThePlayer Left
+@inject NavigationManager Nav
 @inject ILogger<AccountPage> Log
 
 <PageTitle>@L["Account"]</PageTitle>
@@ -20,14 +23,9 @@
             <h1 class="piu-h1">@L["Account"]</h1>
             <Button Href="/Logout" Icon="IconName.SignOut" Kind="Kind.Quiet">@L["Logout"]</Button>
         </div>
-        @if (_account?.Answers.Leaving is { } leaving)
+        @if (Notices().ToArray() is { Length: > 0 } notices)
         {
-            <div class="ac-notices">
-                <Notice Tone="Tone.Danger" Title="@L["Account: Your account is scheduled for deletion on {0}.", LongDate.WithTheWeekday(DateOnly.FromDateTime(leaving.PurgeAfter.LocalDateTime))]">
-                    <ChildContent>@L["Account: Until then your profile is hidden and your game tag is cleared."]</ChildContent>
-                    <Actions><Button Kind="Kind.Primary" Size="LibrarySize.Small" Busy="_isStaying" OnClick="StayAsync">@L["Account: Cancel deletion"]</Button></Actions>
-                </Notice>
-            </div>
+            <div class="ac-notices">@foreach (var notice in notices) {@notice}</div>
         }
         <div class="ac-columns">
             <div class="ac-side">
@@ -49,11 +47,12 @@
                 <p class="ac-id"><span data-tip="@L["Used Primarily for debugging"]">@L["Id: {0}", Me.Id]</span><CopyButton IconOnly="true" Size="LibrarySize.Small" Label="@L["Copy your id"]" Text="@Me.Id.ToString()" Said="@L["Account: Copied to Clipboard!"]" /></p>
             </div>
             <div class="ac-stage">
+                @{ var from = _open; }
                 @if (_open?.Under is { } above)
                 {
-                    <button type="button" class="ac-up" @onclick="GoUpAsync"><Icon Name="IconName.Back" />@above.Title(L)</button>
+                    <button type="button" class="ac-up" @onclick="() => GoUpAsync(from!)"><Icon Name="IconName.Back" />@above.Title(L)</button>
                 }
-                <Dialog Id="@SheetId" Title="@(_open?.Title(L) ?? L["Account"])" Flush="true" OnBack="@(_open?.Under == null ? default : EventCallback.Factory.Create(this, GoUpAsync))" data-led="@(_open?.Under == null ? null : "")">
+                <Dialog Id="@SheetId" Title="@(_open?.Title(L) ?? L["Account"])" Flush="true" OnBack="@(_open?.Under == null ? default : EventCallback.Factory.Create(this, () => GoUpAsync(from!)))" data-led="@(_open?.Under == null ? null : "")">
                     @if (_open is { } open)
                     {
                         <section class="ac-pane" data-open="@open.Name" @key="open.Name">
@@ -84,18 +83,45 @@
     private bool? _isWide;
     private bool _isAsked;
     private bool _isStaying;
+    private Guid? _heldBy;
     private readonly TaskCompletionSource<IJSObjectReference> _script = new();
     private DotNetObjectReference<AccountPage>? _self;
 
     [Parameter] public AccountSetting? Opens { get; set; }
 
+    [Parameter] public MergeInvitation? Invitation { get; set; }
+
+    [Parameter] public Guid? HeldBy { get; set; }
+
+    public RenderFragment? LeavingNotice => _account?.Answers.Leaving is not { } leaving ? null
+        : @<Notice Tone="Tone.Danger" Title="@L["Account: Your account is scheduled for deletion on {0}.", LongDate.WithTheWeekday(DateOnly.FromDateTime(leaving.PurgeAfter.LocalDateTime))]">
+            <ChildContent>@L["Account: Until then your profile is hidden and your game tag is cleared."]</ChildContent>
+            <Actions><Button Kind="Kind.Primary" Size="LibrarySize.Small" Busy="_isStaying" OnClick="StayAsync">@L["Account: Cancel deletion"]</Button></Actions>
+        </Notice>;
+
+    private RenderFragment InvitationToMerge(Guid other) =>
+        @<Notice Tone="Tone.Caution" Title="@L["This sign-in method belongs to another account"]">
+            <ChildContent>@L["You can merge the two accounts."]</ChildContent>
+            <Actions><Button Kind="Kind.Primary" Size="LibrarySize.Small" OnClick="() => ReviewAsync(other)">@L["Review and merge"]</Button></Actions>
+        </Notice>;
+
+    private RenderFragment NoticeOf(StandingMerge merge) =>
+        @<Notice Tone="Tone.Info" Actions="@(merge.Retired == null ? null : UndoMerge)">
+            <ChildContent>@($"{L["Merged account data is deleted on {0}.", merge.Day]} ")@if (merge.Retired is { } retired) {@InWords.With(L["Until then {0} can be brought back.", "{0}"], InWords.AName(AccountInAMerge.NameOf(retired)))}</ChildContent>
+        </Notice>;
+
+    private RenderFragment UndoMerge => @<Button Size="LibrarySize.Small" OnClick="() => OpenAsync(MergedSetting.Setting)">@L["Undo Merge"]</Button>;
+
     private User Me => _account?.Answers.User ?? CurrentUser.User;
 
     protected override async Task OnInitializedAsync()
     {
-        (_open, _isAsked) = (Opens ?? AccountSettings.First, Opens != null);
+        (_open, _isAsked, _with) = (Opens ?? AccountSettings.First, Opens != null, Invitation == null ? null : With(Invitation));
+        if (HeldBy is { } other && other != Me.Id && Proofs.HasProof(Me.Id, other)) _heldBy = other;
+        var connected = _open == SignInSetting.Setting ? Left.Take<SignInMethodConnected>(Me.Id) : null;
         _mix = await UiSettings.GetSelectedMix();
         _account = new AccountChanges(await AccountAnswers.ReadAsync(CurrentUser.User, _mix, Mediator), L, Toasts, Log, Clock, InvokeAsync, StateHasChanged);
+        if (connected != null && SignInSetting.WordsFor(connected.LinkResult, L) is { } words) _account.Say(words);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -103,7 +129,7 @@
         if (!firstRender) return;
         _self = DotNetObjectReference.Create(this);
         var script = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/account.js");
-        _isWide = await script.InvokeAsync<bool>("start", _self, PageId, SheetId, ForTheScript(AccountSettings.First), Opens == null ? null : ForTheScript(Opens));
+        _isWide = await script.InvokeAsync<bool>("start", _self, PageId, SheetId, ForTheScript(AccountSettings.First), Opens == null ? null : ForTheScript(Opens, Invitation?.Address));
         if (_isWide == false && !_isAsked) _open = null;
         _script.SetResult(script);
         StateHasChanged();
@@ -142,24 +168,81 @@
         }
     }
 
-    public async Task OpenAsync(AccountSetting setting, IDictionary<string, object>? with = null)
+    public async Task OpenAsync(AccountSetting setting, IDictionary<string, object>? with = null, string? address = null)
     {
         if (setting != _open) _account!.Leave();
         (_open, _isAsked, _with) = (setting, true, with);
         StateHasChanged();
         var script = await _script.Task;
-        await script.InvokeVoidAsync("show", ForTheScript(setting));
+        await script.InvokeVoidAsync("show", ForTheScript(setting, address));
     }
 
-    private Task GoUpAsync() => OpenAsync(_open!.Under!);
-
-    public async Task SaveAsync(User me)
+    public async Task StartAgainAsync(AccountSetting setting, string said)
     {
-        var state = me.State == _account!.Saved.User.State ? null : new StatePick(me.State);
-        await Mediator.Send(new UpdateUserCommand(me.Name, me.IsPublic, me.Country, state));
+        AccountAnswers answers;
+        try
+        {
+            answers = await AccountAnswers.ReadAsync(Me, _mix, Mediator);
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "The Account page could not be read again");
+            Nav.NavigateTo(setting.Address, true);
+            return;
+        }
+
+        _heldBy = null;
+        _account!.Learn(answers);
+        await OpenAsync(setting);
+        _account.Say(said);
+    }
+
+    public void InviteToMerge(Guid other)
+    {
+        _heldBy = other;
+        StateHasChanged();
+    }
+
+    public Task OpenMergingAsync() => _heldBy is { } other ? ReviewAsync(other) : OpenAsync(MergeSetting.Setting);
+
+    private Task ReviewAsync(Guid other)
+    {
+        var invitation = new MergeInvitation(other);
+        return OpenAsync(MergeSetting.Setting, With(invitation), invitation.Address);
+    }
+
+    private static Dictionary<string, object> With(MergeInvitation invitation) => new() { [nameof(MergeSetting.Invitation)] = invitation };
+
+    private IEnumerable<RenderFragment> Notices()
+    {
+        if (_account?.Answers is not { } answers) yield break;
+        if (answers.Leaving != null && _open != LeaveSetting.Setting) yield return LeavingNotice!;
+        if (_heldBy is { } other) yield return InvitationToMerge(other);
+        foreach (var merge in answers.Merges)
+            if (merge.Retired == null || _open != MergedSetting.Setting) yield return NoticeOf(merge);
+    }
+
+    private Task GoUpAsync(AccountSetting from) => from == _open && from.Under is { } above ? OpenAsync(above) : Task.CompletedTask;
+
+    public async Task<User> SaveAsync(User me)
+    {
+        var saved = _account!.Saved.User;
+        var isAnotherPicture = (me.ProfileImage, me.AvatarIsPinned) != (saved.ProfileImage, saved.AvatarIsPinned);
+        var state = me.State == saved.State ? null : new StatePick(me.State);
+        if (state != null || (me.Name.ToString(), me.IsPublic, me.Country) != (saved.Name.ToString(), saved.IsPublic, saved.Country)) await Mediator.Send(new UpdateUserCommand(me.Name, me.IsPublic, me.Country, state));
+        if (isAnotherPicture) me = await SaveAvatarAsync(me);
         await RefreshSignInAsync();
         var script = await _script.Task;
-        await script.InvokeVoidAsync("wear", me.Name.ToString());
+        await script.InvokeVoidAsync("wear", me.Name.ToString(), isAnotherPicture ? me.ProfileImage.ToString() : null);
+        return me;
+    }
+
+    private async Task<User> SaveAvatarAsync(User me)
+    {
+        if (me.AvatarIsPinned || me.ImportedProfileImage == null) await Mediator.Send(new PinAvatarCommand(me.ProfileImage));
+        if (!me.AvatarIsPinned) await Mediator.Send(new UnpinAvatarCommand());
+        var worn = await Mediator.Send(new GetMyAvatarQuery());
+        return me with { ProfileImage = worn.ImageUrl, AvatarIsPinned = worn.IsPinned, ImportedProfileImage = worn.ImportedImageUrl };
     }
 
     private async Task RefreshSignInAsync()
@@ -168,7 +251,7 @@
         await login.InvokeVoidAsync("refreshLogin");
     }
 
-    private static object ForTheScript(AccountSetting setting) => new { setting.Name, setting.Address, Row = setting.Row.Name };
+    private static object ForTheScript(AccountSetting setting, string? address = null) => new { setting.Name, Address = address ?? setting.Address, Row = setting.Row.Name };
 
     private async Task StayAsync()
     {
@@ -187,7 +270,7 @@
     {
         await Mediator.Send(new CancelAccountDeletionCommand(Me.Id));
         await RefreshSignInAsync();
-        return await AccountAnswers.ReadAsync(await Mediator.Send(new GetUserByIdQuery(Me.Id)) ?? Me, _mix, Mediator);
+        return await AccountAnswers.ReadAsync(Me, _mix, Mediator);
     }
 
     private RenderFragment RowOf(AccountSetting setting)

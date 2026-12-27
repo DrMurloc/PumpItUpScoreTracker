@@ -249,10 +249,7 @@ internal sealed class EFToolRepository : IToolRepository
         var blocked = (await database.Set<ToolBlockEntity>()
             .Where(b => b.UserId == userId).Select(b => b.ToolId).ToArrayAsync(cancellationToken)).ToHashSet();
 
-        var candidates = await database.Set<ToolEntity>()
-            .Where(t => t.AcceptsAllToolsShare)
-            .Where(t => t.WebhookMode != nameof(WebhookMode.PiuGameSession))
-            .Where(t => t.Kind != nameof(ToolKind.ListingOnly))
+        var candidates = await TakingEverybody(database.Set<ToolEntity>())
             .Select(t => new PooledTool(t.Id, t.OwnerUserId))
             .ToArrayAsync(cancellationToken);
 
@@ -293,6 +290,33 @@ internal sealed class EFToolRepository : IToolRepository
         return direct.Union(pool.Except(blocked)).Distinct().ToArray();
     }
 
+    public async Task<IReadOnlyDictionary<Guid, int>> CountPlayersOf(IReadOnlyCollection<Guid> toolIds,
+        CancellationToken cancellationToken = default)
+    {
+        if (toolIds.Count == 0) return new Dictionary<Guid, int>();
+
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        var takingEverybody = TakingEverybody(database.Set<ToolEntity>());
+        return await database.Set<ToolEntity>()
+            .Where(t => toolIds.Contains(t.Id))
+            .Select(t => new
+            {
+                t.Id,
+                Players = database.Set<ToolMakerBanEntity>().Any(b => b.UserId == t.OwnerUserId)
+                    ? 0
+                    : database.Set<ToolShareEntity>()
+                        .Where(s => s.ToolId == t.Id && s.RevokedAt == null)
+                        .Select(s => s.UserId)
+                        .Union(database.Set<ToolSharePreferenceEntity>()
+                            .Where(p => p.ShareWithAllTools && takingEverybody.Any(open => open.Id == t.Id))
+                            .Where(p => !database.Set<ToolBlockEntity>()
+                                .Any(b => b.ToolId == t.Id && b.UserId == p.UserId))
+                            .Select(p => p.UserId))
+                        .Count(userId => userId != t.OwnerUserId)
+            })
+            .ToDictionaryAsync(t => t.Id, t => t.Players, cancellationToken);
+    }
+
     public async Task<IReadOnlyDictionary<Guid, int>> CountKeysFor(IReadOnlyCollection<Guid> toolIds,
         DateTimeOffset asOf, CancellationToken cancellationToken = default)
     {
@@ -304,6 +328,14 @@ internal sealed class EFToolRepository : IToolRepository
             .Where(k => k.RevokedAt == null && (k.ExpiresAt == null || k.ExpiresAt > asOf))
             .GroupBy(k => k.ToolId)
             .ToDictionaryAsync(g => g.Key, g => g.Count(), cancellationToken);
+    }
+
+    private static IQueryable<ToolEntity> TakingEverybody(IQueryable<ToolEntity> tools)
+    {
+        return tools
+            .Where(t => t.AcceptsAllToolsShare)
+            .Where(t => t.WebhookMode != nameof(WebhookMode.PiuGameSession))
+            .Where(t => t.Kind != nameof(ToolKind.ListingOnly));
     }
 
     private static async Task<IReadOnlySet<Guid>> BannedOwners(ChartAttemptDbContext database,

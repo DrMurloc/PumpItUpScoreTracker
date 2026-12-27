@@ -1,0 +1,32 @@
+@if (Tool.MakerDiscordId == null && !Tool.CanTakePlayers)
+{
+    <ToolFact Label="@L["Discord"]">
+        <ChildContent>@(IsMine ? L["Link your Discord to let other players share their scores with this tool. It guarantees DrMurloc can contact you if anything goes wrong, for your players or for you."] : L["Not linked"])</ChildContent>
+        <Note>@if (IsMine) {@L["Discord asks you to confirm, then brings you back here."]}</Note>
+    </ToolFact>
+    @if (IsMine)
+    {
+        <LinkDiscord Address="Page.Address" Size="LibrarySize.Medium" />
+    }
+}
+else
+{
+    <ToolFact Label="@L["Discord"]" Note="@(IsMine && Tool.MakerDiscordId != null ? HowToChangeIt : null)">@Account</ToolFact>
+}
+
+@code {
+    [CascadingParameter] public ToolPage Page { get; set; } = null!;
+
+    private ToolRecord Tool => Page.Standing.Tool;
+
+    private bool IsMine => Page.Standing.IsMine;
+
+    private RenderFragment Account => Tool switch
+    {
+        { MakerDiscordHandle: { } handle } => @<b translate="no">@($"@{handle}")</b>,
+        { MakerDiscordId: { } id } => @<TextLink Href="@CommunityToolLinks.DiscordAccount(id)" NewTab="true">@L["View on Discord"]</TextLink>,
+        _ => @<text>@L["Not needed for this tool"]</text>
+    };
+
+    private RenderFragment HowToChangeIt => @<text>@L["DrMurloc can reach you here if anything goes wrong, for your players or for you."] <WordsAround Words="@L["To use a different account, change it on your {0}."]"><TextLink Href="/Account?tab=signin">@L["Account page"]</TextLink></WordsAround></text>;
+}

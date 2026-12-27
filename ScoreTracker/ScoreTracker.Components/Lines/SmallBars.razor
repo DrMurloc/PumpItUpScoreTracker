@@ -1,0 +1,25 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Only to look at, and left out for a screen reader: words beside it say what the bars add up to. A graph you read numbers off has an axis, and a page of its own.")]
+
+@if (Most > 0)
+{
+    <span @attributes="More" class="piu-smallbars" aria-hidden="true">@foreach (var bar in Items) {<i data-unknown="@bar.Unknown.When()" style="@Shape(bar)"></i>}</span>
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("One for each day, the newest last. When there’s nothing in any of them, nothing is drawn.")]
+    public IReadOnlyList<SmallBar> Items { get; set; } = [];
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private int Most => Items.Select(All).DefaultIfEmpty().Max();
+
+    private static int All(SmallBar bar) => bar.Worked + bar.Failed;
+
+    private string Shape(SmallBar bar) => FormattableString.Invariant($"--all:{Share(All(bar), Most):0.###};--failed:{Share(bar.Failed, All(bar)):0.###}");
+
+    private static double Share(int part, int whole) => whole == 0 ? 0 : (double)part / whole;
+}

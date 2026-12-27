@@ -9,7 +9,9 @@ using ScoreTracker.Application.Queries;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Web.Accessors;
+using ScoreTracker.Web.Components.Account;
 using ScoreTracker.Web.Security;
+using ScoreTracker.Web.Services;
 using System.Text.RegularExpressions;
 
 namespace ScoreTracker.Web.Controllers;
@@ -50,6 +52,25 @@ public sealed class LogoutController : Controller
         if (leaves == null) return Redirect("/Login");
         Response.Headers.CacheControl = "no-store";
         return Content(PageThatForgetsWhere(leaves.Id), "text/html; charset=utf-8");
+    }
+
+    [HttpGet("Leaving")]
+    public async Task<IActionResult> Leave([FromServices] IFeatureToggleReader toggles)
+    {
+        if (WhoLeaves() is { } leaves && toggles.IsOnFor(FeatureToggle.AccountPage, leaves)
+                                      && await _mediator.Send(new GetPendingAccountDeletionQuery(leaves.Id)) is { } pending)
+            TempData[LeavingLine.LastDay] = DateOnly.FromDateTime(pending.PurgeAfter.LocalDateTime).DayNumber;
+
+        return await LogOut();
+    }
+
+    [HttpGet("Merged")]
+    public Task<IActionResult> LeaveForTheAccountKept([FromServices] LeftForThePlayer left)
+    {
+        if (WhoLeaves() is { } leaves && left.Take<AccountKeptInstead>(leaves.Id) is { } kept)
+            TempData[KeptLine.Name] = new[] { kept.Name };
+
+        return LogOut();
     }
 
     private User? WhoLeaves()

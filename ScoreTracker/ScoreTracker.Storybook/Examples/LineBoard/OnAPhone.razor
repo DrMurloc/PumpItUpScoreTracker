@@ -1,0 +1,16 @@
+<LineBoard Label="Who can read your scores">
+    <Hub>
+        <LineStart Id="own" Kind="LineKind.Picked" Name="NIGHTJAR" Figure="4" Words="tools can read your scores"><Lead><PlayerFace Player="SamplePlayers.Nightjar" Size="ArtSize.Page" Hidden="true" /></Lead></LineStart>
+        <LineStart Id="all" Kind="LineKind.Shared"><SettingRow Label="Share with all tools"><Switch Value="true" /></SettingRow></LineStart>
+    </Hub>
+    <ChildContent>
+        <Panel Title="You connected" Flush="true"><ul class="piu-list">@Row(SampleTool.StepStats, "own", LineKind.Picked)</ul></Panel>
+        <Panel Title="Through sharing with all tools" Flush="true"><ul class="piu-list">@Row(SampleTool.SetPlanner, "all", LineKind.Shared)@Row(SampleTool.RivalTally, "all", LineKind.Shared, isOff: true)@Row(SampleTool.WarmUpTimer, "all", LineKind.Shared)</ul></Panel>
+    </ChildContent>
+</LineBoard>
+
+@code {
+    private static RenderFragment Row(SampleTool tool, string from, LineKind kind, bool isOff = false) => @<ListRow Title="@tool.Name" Note="@tool.Note" Off="isOff">
+        <Lead><LineEnd Id="@tool.Name" From="@from" Kind="kind" Off="isOff" Label="@tool.CanRead"><Monogram Name="@tool.Name" Size="ArtSize.Tile" /></LineEnd></Lead>
+    </ListRow>;
+}

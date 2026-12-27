@@ -27,6 +27,7 @@ using ScoreTracker.Web.Services.Contracts;
 using ScoreTracker.Web.Services.Navigation;
 using ScoreTracker.Web.Services.Search;
 using ScoreTracker.Web.Services.UiNotifications;
+using ScoreTracker.WeeklyChallenge.Contracts.Queries;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Panel;
 
@@ -175,6 +176,7 @@ public static class MadeUpSite
             object answer = request switch
             {
                 GetChartsQuery charts => PhoenixTwoSongs.ChartsOn(charts.Mix),
+                GetChartsNotYetFeaturedQuery hidden => PhoenixTwoSongs.ChartsOn(hidden.Mix).OrderByDescending(chart => (int)chart.Level).Take(60).ToArray(),
                 GetTranslatedSongNamesQuery => PhoenixTwoSongs.KoreanNames,
                 GetPublicCommunitiesQuery => Everybodys.Select((name, at) => Community(name, 1000 - at)).ToArray(),
                 GetMyCommunitiesQuery => new[]

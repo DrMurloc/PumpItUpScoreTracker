@@ -15,8 +15,6 @@ namespace ScoreTracker.Data.Repositories;
 
 public sealed class EFUserRepository : IUserRepository, IUserReader
 {
-    private const int SlicesOfSettings = 16;
-
     private static readonly Expression<Func<UserEntity, User>> AsUser = u => new User(u.Id, u.Name, u.IsPublic,
         u.GameTag, new Uri(u.ProfileImage), u.CountryName, u.IsContentLocked, u.ClaimsInvalidatedAt,
         u.ImportedProfileImage == null ? null : new Uri(u.ImportedProfileImage), u.AvatarIsPinned,
@@ -242,6 +240,25 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
     }
 
 
+    public async Task<IReadOnlyList<User>> GetUsersAndPublicOnesFrom(Name country, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default)
+    {
+        string name = country;
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await database.User.Where(u => EF.Parameter(userIds).Contains(u.Id))
+            .Union(database.User.Where(u => u.IsPublic && u.CountryName == name))
+            .Select(u => new User(u.Id, u.Name, u.IsPublic, u.GameTag, new Uri(u.ProfileImage), u.CountryName,
+                u.IsContentLocked, u.ClaimsInvalidatedAt,
+                u.ImportedProfileImage == null ? null : new Uri(u.ImportedProfileImage), u.AvatarIsPinned))
+            .ToArrayAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Guid>> GetPublicUserIdsFrom(Name country, CancellationToken cancellationToken = default)
+    {
+        string name = country;
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await database.User.Where(u => u.IsPublic && u.CountryName == name).Select(u => u.Id).ToArrayAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<User>> GetPublicUsersWithGameTag(CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
@@ -317,34 +334,16 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
         return result;
     }
 
-    public async Task<IReadOnlyDictionary<Guid, string>> GetUiSetting(string setting, Guid? userId = null,
+    public async Task<IReadOnlyDictionary<Guid, string>> GetUiSetting(string setting, IReadOnlyCollection<Guid> userIds,
         CancellationToken cancellationToken = default)
     {
-        var values = new Dictionary<Guid, string>();
-        await foreach (var us in ReadSettings(us => us.UiSettings.Contains("\"" + setting + "\""), userId,
-                           cancellationToken))
-            if (JsonSerializer.Deserialize<Dictionary<string, string>>(us.UiSettings)!.GetValueOrDefault(setting)
-                is { } value)
-                values[us.UserId] = value;
-
-        return values;
-    }
-
-    private async IAsyncEnumerable<UserSettingsEntity> ReadSettings(Expression<Func<UserSettingsEntity, bool>> which,
-        Guid? userId, [EnumeratorCancellation] CancellationToken cancellationToken)
-    {
-        if (userId == null)
-        {
-            await foreach (var settings in _factory.ReadInSlices<UserSettingsEntity, UserSettingsEntity>(
-                               us => us.UserId, all => all.Where(which), SlicesOfSettings, cancellationToken))
-                yield return settings;
-            yield break;
-        }
-
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        await foreach (var settings in database.UserSettings.AsNoTracking().Where(us => us.UserId == userId)
-                           .Where(which).AsAsyncEnumerable().WithCancellation(cancellationToken))
-            yield return settings;
+        var settings = await database.UserSettings
+            .Where(us => userIds.Contains(us.UserId) && us.UiSettings.Contains("\"" + setting + "\""))
+            .Select(us => new { us.UserId, us.UiSettings }).ToArrayAsync(cancellationToken);
+        return settings.Select(us => (us.UserId, Value: JsonSerializer.Deserialize<Dictionary<string, string>>(us.UiSettings)!
+                .GetValueOrDefault(setting)))
+            .Where(us => us.Value != null).ToDictionary(us => us.UserId, us => us.Value!);
     }
 
     public Task SaveUserUiSetting(Guid userId, string setting, string value,
@@ -476,6 +475,15 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
             return new Uri(uri.ImagePath,
                 UriKind.Absolute);
         });
+    }
+
+    public async Task<IReadOnlyDictionary<Name, Uri>> GetCountryImages(CancellationToken cancellationToken = default)
+    {
+        return (await _cache.GetOrCreateAsync($"{nameof(EFUserRepository)}__Country__Images", async o =>
+        {
+            o.AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(1);
+            return (await GetCountries(cancellationToken)).ToDictionary(country => country.Name, country => country.ImagePath);
+        }))!;
     }
 
     public async Task<IEnumerable<CountryRecord>> GetCountries(CancellationToken cancellationToken = default)

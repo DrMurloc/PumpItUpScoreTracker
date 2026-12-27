@@ -15,8 +15,6 @@ internal sealed class AccountMergeSaga :
     IRequestHandler<UndoAccountMergeCommand>,
     IRequestHandler<GetActiveAccountMergesQuery, IEnumerable<AccountMergeRecord>>
 {
-    private static readonly TimeSpan GraceWindow = TimeSpan.FromDays(30);
-
     private readonly IBus _bus;
     private readonly ICurrentUserAccessor _currentUser;
     private readonly IDateTimeOffsetAccessor _dateTime;
@@ -68,7 +66,7 @@ internal sealed class AccountMergeSaga :
         await _bus.Publish(UserUpdatedEvent.From(hidden), cancellationToken);
 
         var merge = new MergeRequest(Guid.NewGuid(), survivor.Id, retired.Id, movedLogins, snapshot,
-            MergeState.Active, now, now + GraceWindow, null);
+            MergeState.Active, now, now + AccountMergeRecord.GracePeriod, null);
         await _merges.Save(merge, cancellationToken);
 
         await _bus.Publish(new AccountsMergedEvent(survivor.Id, retired.Id), cancellationToken);
@@ -107,7 +105,10 @@ internal sealed class AccountMergeSaga :
         CancellationToken cancellationToken)
     {
         return (await _merges.GetActiveInvolving(_currentUser.User.Id, cancellationToken))
-            .Select(m => new AccountMergeRecord(m.Id, m.SurvivorUserId, m.RetiredUserId, m.CreatedAt, m.PurgeAfter))
+            .Select(m => new AccountMergeRecord(m.Id, m.SurvivorUserId, m.RetiredUserId, m.CreatedAt, m.PurgeAfter)
+            {
+                MovedProviders = m.MovedLogins.Select(l => l.LoginProviderName).Distinct(StringComparer.OrdinalIgnoreCase).ToArray()
+            })
             .ToArray();
     }
 }

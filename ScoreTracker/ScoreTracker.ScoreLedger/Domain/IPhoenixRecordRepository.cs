@@ -61,6 +61,8 @@ internal interface IPhoenixRecordRepository
     Task<IReadOnlyList<MixScoreCount>> GetMixesWithScores(Guid userId,
         CancellationToken cancellationToken = default);
 
+    Task<RecordDates?> GetRecordDates(Guid userId, CancellationToken cancellationToken = default);
+
     Task DeleteRecord(MixEnum mix, Guid userId, Guid chartId, CancellationToken cancellationToken = default);
 
     Task<int> CountBrokenRecords(MixEnum mix, Guid userId, CancellationToken cancellationToken = default);

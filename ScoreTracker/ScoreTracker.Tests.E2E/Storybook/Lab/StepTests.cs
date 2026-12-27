@@ -122,7 +122,7 @@ public sealed class StepTests(StorybookFixture storybook) : LabTest(storybook)
         await OpenDialogAsync("side");
         await ExpectStepAsync();
 
-        await Page.EvaluateAsync($"() => new Promise(done => {{ {AfterTheSoftLoad} {load}; }})");
+        await Page.EvaluateAsync($"() => new Promise(done => {{ {AfterTheSoftLoad} {load}; }})").WaitAsync(LongerThanItEverTakes);
 
         await ExpectOpenAsync("side");
         await Page.Keyboard.PressAsync("Escape");
@@ -139,7 +139,7 @@ public sealed class StepTests(StorybookFixture storybook) : LabTest(storybook)
         await OpenDialogAsync("words");
         await ExpectStepAsync();
 
-        await Page.EvaluateAsync($"() => new Promise(done => {{ {AfterTheSoftLoad} Blazor.navigateTo('/Lab/Twin', {{ replaceHistoryEntry: false, forceLoad: false }}); }})");
+        await Page.EvaluateAsync($"() => new Promise(done => {{ {AfterTheSoftLoad} Blazor.navigateTo('/Lab/Twin', {{ replaceHistoryEntry: false, forceLoad: false }}); }})").WaitAsync(LongerThanItEverTakes);
 
         await Expect(Page.Locator("dialog:modal")).ToHaveCountAsync(0);
         await ExpectThePageAnswersAsync();

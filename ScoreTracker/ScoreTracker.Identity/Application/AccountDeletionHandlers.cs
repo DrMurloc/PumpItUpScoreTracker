@@ -19,8 +19,6 @@ internal sealed class AccountDeletionHandlers(
         IRequestHandler<GetPendingAccountDeletionQuery, PendingAccountDeletion?>,
         IRequestHandler<GetAccountDeletionBlockersQuery, IReadOnlyList<OwnedCommunityRecord>>
 {
-    private static readonly TimeSpan GracePeriod = TimeSpan.FromDays(7);
-
     public async Task<AccountDeletionResult> Handle(RequestAccountDeletionCommand request,
         CancellationToken cancellationToken)
     {
@@ -40,13 +38,13 @@ internal sealed class AccountDeletionHandlers(
 
         var now = dateTime.Now;
         await deletions.Save(new AccountDeletionRequest(Guid.NewGuid(), request.UserId, now,
-            now + GracePeriod, null, null, requester.IsPublic, requester.GameTag?.ToString()),
+            now + PendingAccountDeletion.GracePeriod, null, null, requester.IsPublic, requester.GameTag?.ToString()),
             cancellationToken);
 
         await users.SaveUser(requester with { IsPublic = false, GameTag = null, ClaimsInvalidatedAt = now },
             cancellationToken);
 
-        return new AccountDeletionResult(AccountDeletionOutcome.Scheduled, now + GracePeriod);
+        return new AccountDeletionResult(AccountDeletionOutcome.Scheduled, now + PendingAccountDeletion.GracePeriod);
     }
 
     public async Task Handle(CancelAccountDeletionCommand request, CancellationToken cancellationToken)
