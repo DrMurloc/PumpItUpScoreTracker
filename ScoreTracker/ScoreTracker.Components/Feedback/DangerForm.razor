@@ -12,7 +12,7 @@
     <h2 class="title" id="@_id">@Title</h2>
     @if (ChildContent != null)
     {
-        <div class="what" role="group" aria-labelledby="@_id" inert="@IsBusy" @onchange="TakeBack" @onpicked="TakeBack">@ChildContent</div>
+        <div class="what" role="group" aria-labelledby="@_id" inert="@IsBusy" @onchange="TakeBack" @onpicked="TakeBack" @onclick="TakeBack">@ChildContent</div>
     }
     <div class="both" aria-live="polite">
         <div class="goes"><h3>@L["What goes"]</h3><ul>@foreach (var line in Loses) {<li>@IconArt.Draw(IconName.Close)<span>@line</span></li>}@if (IsNothingPicked) {<li class="nil">@L["Nothing yet"]</li>}</ul></div>

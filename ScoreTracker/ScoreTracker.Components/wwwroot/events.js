@@ -8,7 +8,7 @@
     const box = boxOf(form), to = box.disabled ? PICKS.map(what => partOf(form, `:scope > .what ${what}`)).find(Boolean) : box, light = to?.closest('.piu-check, .piu-field') ?? to; if (!to) return;
     to.focus({ preventScroll: true }); light.scrollIntoView({ block: 'nearest', behavior: PIU.calm() ? 'instant' : 'smooth' }); light.removeAttribute('data-lit'); void light.offsetWidth; light.dataset.lit = '';
   };
-  for (const type of ['input', 'change']) document.addEventListener(type, e => { const form = e.target.closest?.(FORM); if (!form) return; if (e.target.closest(`${FORM} > .what`)) takeBack(form); show(form); });
+  for (const type of ['input', 'change', 'click']) document.addEventListener(type, e => { const form = e.target.closest?.(FORM); if (!form) return; if (e.target.closest(`${FORM} > .what`)) takeBack(form); show(form); });
 
   const goOn = () => {
     if (went.form.isConnected) return; const { before, around } = went, next = before?.isConnected ? before.nextElementSibling : around.firstElementChild, to = next ?? around; went = null; there.disconnect();
