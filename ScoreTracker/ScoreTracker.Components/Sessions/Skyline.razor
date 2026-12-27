@@ -1,0 +1,114 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@using System.Text.Json
+@using ScoreTracker.SharedKernel.Enums
+@attribute [Says("The page hands over every session once, and the browser draws the towers. A `SessionStrip` goes back through them without asking the server.")]
+@attribute [AnswersKey("Tab", "To the towers, and out again.")]
+@attribute [AnswersKey("Arrows", "To the next tower, and back.")]
+@attribute [AnswersKey("Home, End", "To the first tower and to the last.")]
+@attribute [AnswersKey("Enter, Space", "Presses it.")]
+@inject IStringLocalizer L
+
+@if (Load == Load.First)
+{
+    <div @attributes="More" class="piu-skyline" data-load="first" data-busy="@Busy.When()" aria-hidden="true">
+        <div class="in" style="@Beside([Shape.Length, Shape.Length])">
+            @foreach (var (type, street) in new[] { ChartType.Single, ChartType.Double }.Select((type, street) => (type, street)))
+            {
+                <div class="street" style="@Many(Shape.Length)">
+                    @foreach (var (rows, at) in Shape.Select((rows, at) => (rows, at)))
+                    {
+                        <span class="tower" data-lights="[[0,@(rows * 3 - (at * 7 + street) % 3)]]" style="@Look(type, at + street * Shape.Length)"><span class="plot"></span><span class="sign"><i></i></span></span>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div @attributes="More" class="piu-skyline" role="group" aria-label="@Label" data-at="@At" data-live="@Live.When()" data-busy="@Busy.When()" data-says="@JsonSerializer.Serialize(new[] { L["{0}: {1} passed"].Value, L["{0}: {1} passed, {2} new"].Value })" data-local="@((!OnPick.HasDelegate).When())">
+        <div class="in" data-one="@((Streets.Count == 1).When())" style="@Beside(Streets.Select(street => street.Towers.Count))">
+            @foreach (var street in Streets)
+            {
+                <div @key="street.Name" class="street" role="group" aria-label="@street.Name" style="@Many(street.Towers.Count)">
+                    @foreach (var tower in street.Towers)
+                    {
+                        var at = PlaceOf(tower);
+                        <button @key="tower.Name" type="button" class="tower" data-name="@tower.Name" data-shared="@((tower.Level == null).When())" data-lights="@Lights(tower)" data-better="@Better(tower)" data-turns="@Turns(tower)" style="@Look(tower.Type, at)"
+                                aria-haspopup="@(OnPick.HasDelegate ? "dialog" : null)" tabindex="@(at == 0 ? 0 : -1)" @onclick="@(() => OnPick.InvokeAsync(tower))"><span class="plot" aria-hidden="true"></span><span class="sign" aria-hidden="true">@Sign(tower)</span><span class="piu-hide">@Said(tower)</span></button>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private static readonly int[] Shape = [1, 1, 2, 3, 5, 7, 9, 7, 8, 6, 7, 4, 2, 1];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("One or two. On a desk they stand side by side, on a phone one over the other.")]
+    public IReadOnlyList<SkylineStreet> Streets { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The mix the charts are in: which set of bubbles.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What it’s a picture of. Read aloud, not drawn: “Charts passed, folder by folder”. Each tower says its own numbers.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [Says("The session the page shows, counted from 0. Its lights are the large ones, and later ones aren’t there yet.")]
+    public int At { get; set; }
+
+    [Parameter]
+    [Says("A session’s lights go on one after the other when it’s opened, and new ones as they come in. Without it, or when less motion is asked for, they’re simply on.")]
+    public bool Live { get; set; }
+
+    [Parameter]
+    [Says("An import reads: a light goes over the towers.")]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    [Says("`First` draws the shape of it, dark. Also for somebody without a session yet.")]
+    public Load Load { get; set; }
+
+    [Parameter]
+    [Says("A tower was pressed, and its story opens.")]
+    public EventCallback<FolderTower> OnPick { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private int PlaceOf(FolderTower tower) => Streets.SelectMany(street => street.Towers).TakeWhile(each => !ReferenceEquals(each, tower)).Count();
+
+    private static string Beside(IEnumerable<int> towers) => $"--beside:{string.Join(' ', towers.Select(many => $"minmax(0,{many}fr)"))}";
+
+    private static string Many(int towers) => $"--of:{towers}";
+
+    private static string Look(ChartType type, int at) => $"--c:var(--type-{type.Category() switch { ChartTypeCategory.CoOp => "coop", ChartTypeCategory.Double => "doubles", _ => "singles" }});--i:{at}";
+
+    private static IEnumerable<TowerLight> InOrder(FolderTower tower) => tower.Lights.OrderBy(light => light.Session);
+
+    private static string Lights(FolderTower tower) => JsonSerializer.Serialize(tower.Lights.CountBy(light => light.Session).OrderBy(run => run.Key).Select(run => new[] { run.Key, run.Value }));
+
+    private static string Better(FolderTower tower) => JsonSerializer.Serialize(InOrder(tower).SelectMany((light, at) => light.Better.Select(session => new[] { session, at })));
+
+    private string? Turns(FolderTower tower) => Live ? JsonSerializer.Serialize(InOrder(tower).Select(light => light.Turn)) : null;
+
+    private string Said(FolderTower tower)
+    {
+        var passed = tower.Lights.Count(light => light.Session <= At).ToString("N0");
+        var fresh = tower.Lights.Count(light => light.Session == At);
+        return fresh == 0 ? L["{0}: {1} passed", tower.Name, passed] : L["{0}: {1} passed, {2} new", tower.Name, passed, fresh.ToString("N0")];
+    }
+
+    private RenderFragment Sign(FolderTower tower) => tower.Level is { } level
+        ? new Bubble(tower.Type, level, null, null, Mix).Drawn(L)
+        : @<b data-type="@((tower.Sign == null).When())">@(tower.Sign ?? tower.Type.GetShortHand())</b>;
+}

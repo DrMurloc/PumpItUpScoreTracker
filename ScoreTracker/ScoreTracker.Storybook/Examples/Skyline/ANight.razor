@@ -1,0 +1,8 @@
+<div class="piu-stack" data-gap="12">
+    <Skyline Streets="SampleSessions.Forty.Streets" Mix="MixEnum.Phoenix2" Label="Charts passed, folder by folder" At="SampleSessions.Forty.Last" Live="true" OnPick="tower => _picked = tower" />
+    <p class="piu-text" data-size="note" data-tone="muted">@(_picked == null ? "No tower is pressed." : $"{_picked.Name}: its story would open.")</p>
+</div>
+
+@code {
+    private FolderTower? _picked;
+}

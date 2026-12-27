@@ -17,6 +17,7 @@ using ScoreTracker.Storybook.Pages.Overlays;
 using ScoreTracker.Storybook.Pages.Players;
 using ScoreTracker.Storybook.Pages.Progress;
 using ScoreTracker.Storybook.Pages.Scores;
+using ScoreTracker.Storybook.Pages.Sessions;
 using ScoreTracker.Storybook.Pages.Shell;
 using ScoreTracker.Storybook.Pages.Text;
 
@@ -942,6 +943,16 @@ public static class Stories
             WorksWith = WorksWith.TheScript,
             Picture = MonthDeckPage.Picture,
             PictureWidth = 420
+        },
+        new("Skyline", "Skyline", typeof(SkylinePage), GameComponents, "Sessions")
+        {
+            Lede = "Every chart somebody has passed as one light, in a tower for its folder, with a session’s own large and bright on top.",
+            OtherWords = "history progress towers lights passes folders levels session import histogram bar chart timeline",
+            Components = [typeof(Skyline)],
+            Records = [typeof(SkylineStreet), typeof(FolderTower), typeof(TowerLight)],
+            WorksWith = WorksWith.TheScript,
+            Picture = SkylinePage.Picture,
+            PictureWidth = 390
         },
         new("ProgressBar", "Progress bar", typeof(ProgressBarPage), GameComponents, "Progress")
         {
