@@ -248,7 +248,6 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-007")]
     public void AQuietSessionStillRendersTheCeremonyBand()
     {
         var quiet = FullBreakdown() with

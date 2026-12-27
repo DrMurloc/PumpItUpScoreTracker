@@ -449,7 +449,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-002")]
+    [Trait("Verifies", "SESSION-024")]
     public async Task EveryImportInTheNightLoadsItsHighlightsAndMilestones()
     {
         var chart = ChartAt(ChartType.Single, 21);
@@ -524,7 +524,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-006")]
+    [Trait("Verifies", "SESSION-026")]
     public async Task PlaysCountsEveryPlayRatherThanTheRecordChanges()
     {
         var chart = ChartAt(ChartType.Single, 21);

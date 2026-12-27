@@ -1,0 +1,17 @@
+@page "/Player/{UserIdParam:guid}/Sessions"
+@using ScoreTracker.Domain.Models
+@using ScoreTracker.Web.Components.SessionsPage
+@inject FeatureGate Features
+
+@if (Features.IsOn(FeatureToggle.Skyline))
+{
+    <FirstSessions Player="UserIdParam" />
+}
+else
+{
+    <PlayerSessions @rendermode="RenderModes.Interactive" UserIdParam="UserIdParam" />
+}
+
+@code {
+    [Parameter] public Guid UserIdParam { get; set; }
+}

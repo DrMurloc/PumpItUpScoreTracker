@@ -26,7 +26,10 @@ public enum FeatureToggle
     CommunityMap,
 
     [FeatureToggleInfo("Weekly Charts, one open board")]
-    OpenBoard
+    OpenBoard,
+
+    [FeatureToggleInfo("Sessions as a skyline")]
+    Skyline
 }
 
 [AttributeUsage(AttributeTargets.Field)]

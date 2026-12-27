@@ -1,0 +1,44 @@
+(() => {
+  const page = document.querySelector('.sn-page'), TOP = '[data-sn-top]', FIRST = '[data-sn-first]', STRIP = '.piu-strip', PLAY = '[data-sn-play]', STOP = '[data-sn-stop]';
+  const FASTEST = 70, SLOWEST = 260, ALL_OF_IT = 4200, A_LOOK_AT_THE_LAST = 1200;
+  const topOf = part => part.closest(TOP), skyOf = strip => document.getElementById(strip.dataset.moves), shownIn = strip => +strip.dataset.holds, listOf = (part, name) => JSON.parse(part.dataset[name]);
+
+  const follow = (strip, at) => {
+    const top = topOf(strip), isPulled = at !== shownIn(strip); PIU.lights.write(top.querySelector('[data-sn-total]'), listOf(top, 'snTotals')[at]);
+    if (top.hasAttribute('data-sn-pulled') !== isPulled) top.toggleAttribute('data-sn-pulled', isPulled);
+  };
+  const settle = strip => {
+    const at = shownIn(strip); if (strip.dataset.hears === undefined) { PIU.lights.go(strip, at); return; }
+    PIU.lights.pick(strip, at); PIU.skyline.go(skyOf(strip), at); follow(strip, at);
+  };
+
+  let playing = null;
+  const show = (top, isPlaying) => {
+    const [play, end] = [PLAY, STOP].map(what => top.querySelector(what)), isThere = [play, end].includes(document.activeElement);
+    play.hidden = isPlaying; end.hidden = !isPlaying; if (isThere) (isPlaying ? end : play).focus({ preventScroll: true });
+  };
+  const stop = () => { if (!playing) return; clearTimeout(playing.timer); const { strip } = playing; playing = null; show(topOf(strip), false); };
+  const play = strip => {
+    const last = shownIn(strip), sky = skyOf(strip), words = listOf(strip, 'words'), pause = Math.max(FASTEST, Math.min(SLOWEST, ALL_OF_IT / (last + 1)));
+    const step = at => {
+      if (at > last) { stop(); settle(strip); return; }
+      PIU.lights.set(strip, at); PIU.skyline.go(sky, at, { isHeld: true }); follow(strip, at); PIU.lights.write(strip.querySelector('.say'), words[at]);
+      playing.timer = setTimeout(() => step(at + 1), at === last ? A_LOOK_AT_THE_LAST : pause);
+    };
+    playing = { strip, timer: 0 }; show(topOf(strip), true); step(0);
+  };
+
+  page.addEventListener('sessionshown', ({ target, detail }) => { if (playing?.strip === target) stop(); follow(target, detail.at); });
+  page.addEventListener('lightpicked', ({ target, detail }) => {
+    if (!target.matches(`${FIRST} ${STRIP}`)) return; const at = +detail.to, id = listOf(topOf(target), 'snSessions')[at];
+    if (id && at !== shownIn(target)) location.assign(`${location.pathname}?session=${id}`); else queueMicrotask(() => settle(target));
+  });
+  page.addEventListener('click', ({ target }) => {
+    const by = target.closest(`${PLAY}, ${STOP}`); if (!by) return; const strip = topOf(by).querySelector(STRIP);
+    if (by.matches(PLAY)) play(strip); else { stop(); settle(strip); }
+  });
+  new MutationObserver(seen => {
+    const first = page.querySelector(FIRST); if (first && page.querySelector('[data-sn-live]')) { stop(); first.remove(); }
+    for (const { type, target } of seen) if (type === 'attributes' && target.matches(STRIP)) { stop(); follow(target, +target.querySelector('input').value); }
+  }).observe(page, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-holds'] });
+})();

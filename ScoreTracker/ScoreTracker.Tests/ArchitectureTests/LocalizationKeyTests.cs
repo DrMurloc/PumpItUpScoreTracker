@@ -83,6 +83,10 @@ public sealed class LocalizationKeyTests
         [FeatureToggle.OpenBoard] = new[]
         {
             "ScoreTracker/ScoreTracker/Components/Weekly/"
+        },
+        [FeatureToggle.Skyline] = new[]
+        {
+            "ScoreTracker/ScoreTracker/Components/SessionsPage/"
         }
     };
 
