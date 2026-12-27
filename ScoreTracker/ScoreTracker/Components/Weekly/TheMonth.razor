@@ -1,0 +1,20 @@
+@using ScoreTracker.Web.Components.Challenges
+
+@foreach (var id in Whose.BoardsOfTheMonth.Keys)
+{
+    <div data-board="@id" hidden="@(id != Whose.OpenOfTheMonth)"><BoardOfTheMonth Whose="Whose" Month="Month" Id="@id" Mix="Mix" Reader="Reader" /></div>
+}
+@if (Mix == MixEnum.Phoenix)
+{
+    <div class="wk-how"><Fold Title="@L["How Scoring Works"]" Boxed="true"><ChallengeScoringLegend Mix="Mix" /></Fold></div>
+}
+
+@code {
+    [Parameter] [EditorRequired] public WeekInGroups Whose { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MonthView Month { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] public User? Reader { get; set; }
+}
