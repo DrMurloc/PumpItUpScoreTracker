@@ -253,3 +253,24 @@ A text box MUST keep what the reader types, in the order they typed it, however 
 - **GIVEN** a search box, and a server that answers after 300 milliseconds
 - **WHEN** someone types sixteen letters at twelve letters a second
 - **THEN** the box holds the sixteen letters, in order
+
+### Requirement: LIB-023 A table gives up columns, never digits
+A table that has no room for all its columns MUST drop them in the order it was given and keep the one the page is about.
+A number MUST NOT be cut. A press on a head MUST sort by it, a second one MUST turn it around, and a row without a value
+MUST stay last both ways.
+
+#### Scenario: a chart without a length
+- **GIVEN** a table of ten charts, one of which has no length
+- **WHEN** someone presses Length twice
+- **THEN** the longest is first
+- **AND** the one without a length is last
+
+### Requirement: LIB-024 A graph has its answer in words and its numbers in a table
+A graph MUST say in one sentence what it shows, unless a number beside it already does, and MUST offer the same numbers as
+a table. Where a number is missing, the line MUST have a gap. With too few numbers it MUST say what is missing in place of
+a drawing.
+
+#### Scenario: three weeks nobody read
+- **GIVEN** a graph of PlayerSix's PUMBILITY by week, with three weeks missing
+- **WHEN** it is drawn
+- **THEN** the line stops before them and starts again after them
