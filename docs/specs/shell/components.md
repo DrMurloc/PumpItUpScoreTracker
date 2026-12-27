@@ -292,3 +292,13 @@ for the biggest. Picking something else MUST take the tick back, and the button 
 - **GIVEN** XX is picked, with 388 scores, and the tick is set
 - **WHEN** the reader picks Phoenix as well
 - **THEN** the tick is gone and the button is off
+
+### Requirement: LIB-025 A filter says what it would leave
+A list's bar MUST say how many entries there are, how they are sorted and every filter that is on, each with a way to
+take it off. A choice in a filter MUST say how many it would leave. When nothing is left, the list MUST name the filter
+that brings back the most.
+
+#### Scenario: nothing left
+- **GIVEN** no chart matches Not passed and Remix together, and 12 match Remix alone
+- **WHEN** the list shows that it is empty
+- **THEN** it says that there are 12 without Not passed, and one press takes it off
