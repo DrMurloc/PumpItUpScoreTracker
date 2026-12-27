@@ -3,7 +3,7 @@
 @inject IDateTimeOffsetAccessor Clock
 @inject NavigationManager NavManager
 
-<PageTitle>@(_isMaking ? L["Make a tool"] : L["Your tools"])</PageTitle>
+<PageTitle>@(_isMaking ? L["Community Tools: Make a tool"] : L["Community Tools: Your tools"])</PageTitle>
 
 @if (_isMaking)
 {
@@ -15,8 +15,8 @@
 
 <WiresPage>
     <div class="tp-head-of-list">
-        <PageHead Title="@L["Your tools"]" Note="@L["How each one stands, and the way into it."]" Crumbs="WayBack">
-            <Actions><Button Icon="IconName.Add" Href="@ToolAddress.AnotherTool">@L["New tool"]</Button></Actions>
+        <PageHead Title="@L["Community Tools: Your tools"]" Note="@L["How each one stands, and the way into it."]" Crumbs="WayBack">
+            <Actions><Button Icon="IconName.Add" Href="@ToolAddress.AnotherTool">@L["Community Tools: New tool"]</Button></Actions>
         </PageHead>
     </div>
     @if (_tools == null)
@@ -38,7 +38,7 @@
                         <span class="says">
                             @foreach (var line in urgent)
                             {
-                                <span data-tone="@line.Tone.ToString().ToLowerInvariant()">@if (line.Last4 != null) {<Icon Name="IconName.Key" Label="@L["Key"]" />@(" ")}@line.InShort</span>
+                                <span data-tone="@line.Tone.ToString().ToLowerInvariant()">@if (line.Last4 != null) {<Icon Name="IconName.Key" Label="@L["Community Tools: Key"]" />@(" ")}@line.InShort</span>
                             }
                             @if (tool.HasAKeyThatEndsSoon)
                             {
@@ -79,7 +79,7 @@
     }
 
     private string WhoShares(ToolStanding tool) => tool.IsOnlyASite ? L["Players"]
-        : tool.Tool.ConnectedPlayers == 1 ? L["{0} player", 1] : L["{0} players", tool.Tool.ConnectedPlayers.ToString("N0")];
+        : tool.Tool.ConnectedPlayers == 1 ? L["Community Tools: {0} player", 1] : L["Community Tools: {0} players", tool.Tool.ConnectedPlayers.ToString("N0")];
 
     private RenderFragment OnTheWayIn(ToolLine line, string players) => @<Line Kind="line.Kind" Tone="line.Tone"><From>@players</From><To>@L["PIU Scores"]</To></Line>;
 

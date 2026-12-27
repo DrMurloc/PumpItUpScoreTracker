@@ -6,10 +6,10 @@
 <PageTitle>@L["Community Tools"]</PageTitle>
 <WiresPage>
     <div class="piu-stack" data-gap="24">
-        <PageHead Title="@L["Community Tools"]" Note="@L["Built by players, on your scores. You choose who gets access."]" Actions="@(_lists == null ? null : Ways)" />
+        <PageHead Title="@L["Community Tools"]" Note="@L["Community Tools: Built by players, on your scores. You choose who gets access."]" Actions="@(_lists == null ? null : Ways)" />
         @if (_lists is not { } lists)
         {
-            <LineBoard Label="@L["Who can read your scores"]">
+            <LineBoard Label="@L["Community Tools: Who can read your scores"]">
                 <Hub>
                     <LineStart Id="own" Name="@Me.Name" Lead="Face"><Loading Skeleton="SkeletonShape.Text" /></LineStart>
                 </Hub>
@@ -20,7 +20,7 @@
         }
         else
         {
-            <LineBoard Label="@L["Who can read your scores"]" OnSwitch="SwitchAsync">
+            <LineBoard Label="@L["Community Tools: Who can read your scores"]" OnSwitch="SwitchAsync">
                 <Hub>
                     <LineStart Id="own" Kind="@(lists.Connected.Any(line => line.IsOn) ? LineKind.Picked : null)" Name="@Me.Name" Figure="@(Reading > 0 ? Reading.ToString("N0") : null)" Words="@WhatReads" Lead="Face" />
                     <LineStart Id="all" Kind="@(lists.ReadThroughTheSwitch > 0 ? LineKind.Shared : null)">
@@ -58,7 +58,7 @@
                                 }
                                 @if (lists.SharedLeft > 0)
                                 {
-                                    <li class="ct-rest"><LineEnd Id="rest" From="all" Kind="@(lists.Answer.SharesWithAllTools ? LineKind.Shared : LineKind.Off)" Several="true" /><Button Kind="Kind.Quiet" Size="LibrarySize.Small" OnClick="() => lists.ShowsAll = true">@L["and {0} more", lists.SharedLeft]</Button></li>
+                                    <li class="ct-rest"><LineEnd Id="rest" From="all" Kind="@(lists.Answer.SharesWithAllTools ? LineKind.Shared : LineKind.Off)" Several="true" /><Button Kind="Kind.Quiet" Size="LibrarySize.Small" OnClick="() => lists.ShowsAll = true">@L["Community Tools: and {0} more", lists.SharedLeft]</Button></li>
                                 }
                             </ul>
                         </Panel>
@@ -74,7 +74,7 @@
                         }
                         else if (lists.IsNoneListed)
                         {
-                            <p class="ct-none"><b>@L["No tools are listed yet."]</b> @L["Build the first one, or connect to a private tool with an invite link."]</p>
+                            <p class="ct-none"><b>@L["No tools are listed yet."]</b> @L["Community Tools: Build the first one, or connect to a private tool with an invite link."]</p>
                         }
                         <InviteBox />
                     </Panel>
@@ -82,7 +82,7 @@
             </LineBoard>
             @if (lists.Answer.MadeByMe == 0)
             {
-                <Button Href="/Developers" Icon="IconName.Code" Block="true" data-show="narrow">@L["Create a tool"]</Button>
+                <Button Href="/Developers" Icon="IconName.Code" Block="true" data-show="narrow">@L["Community Tools: Create a tool"]</Button>
             }
         }
     </div>
@@ -110,7 +110,7 @@
 
     private string WhatReads => Reading switch
     {
-        0 => L["No tools can read your scores"],
+        0 => L["Community Tools: No tools can read your scores"],
         1 => WithoutTheNumber(L["{0} tool can read your scores"]),
         _ => WithoutTheNumber(L["{0} tools can read your scores"])
     };
@@ -133,15 +133,15 @@
     private RenderFragment Ways => @<text>
         @if (Me.IsAdmin)
         {
-            <Button Href="/Admin/CommunityTools" Icon="IconName.Review">@(_lists!.Answer.AwaitingReview > 0 ? L["Review queue ({0})", _lists.Answer.AwaitingReview] : L["Review queue"])</Button>
+            <Button Href="/Admin/CommunityTools" Icon="IconName.Review">@(_lists!.Answer.AwaitingReview > 0 ? L["Review queue ({0})", _lists.Answer.AwaitingReview] : L["Community Tools: Review queue"])</Button>
         }
         @if (_lists!.Answer.MadeByMe > 0)
         {
-            <Button Href="/Developers">@(_lists.Answer.MadeByMe == 1 ? L["Your tool"] : L["Your tools"]) <Icon Name="IconName.Next" /></Button>
+            <Button Href="/Developers">@(_lists.Answer.MadeByMe == 1 ? L["Your tool"] : L["Community Tools: Your tools"]) <Icon Name="IconName.Next" /></Button>
         }
         else
         {
-            <Button Href="/Developers" Icon="IconName.Code" data-show="wide">@L["Create a tool"]</Button>
+            <Button Href="/Developers" Icon="IconName.Code" data-show="wide">@L["Community Tools: Create a tool"]</Button>
         }
     </text>;
 
@@ -211,7 +211,7 @@
         var undoable = off.Except(forGood).ToArray();
         foreach (var tool in forGood) Toasts.Say(L["{0} can no longer read your scores. A PIUGame key it already has works until piugame.com expires it.", tool.Name]);
         if (undoable.Length > 0)
-            _takeTheMessageAway = Toasts.Undo(L["{0} can no longer read your scores", undoable[0].Name], many => L["{0} tools can no longer read your scores", many], undoable.Length, () => PutBackAsync(undoable));
+            _takeTheMessageAway = Toasts.Undo(L["Community Tools: {0} can no longer read your scores", undoable[0].Name], many => L["{0} tools can no longer read your scores", many], undoable.Length, () => PutBackAsync(undoable));
     }
 
     private async Task<string?> PutBackAsync(IReadOnlyList<ToolOnMyPage> off)
@@ -299,7 +299,7 @@
         _lists!.Forget(tool);
         (_open, _justConnected) = (tool.Id, tool.Id);
         await ReadAsync();
-        Toasts.Say(tool.RequiresPiuGameSession ? L["{0} can now read your scores, and gets your PIUGame session at every import", tool.Name] : L["{0} can now read your scores", tool.Name]);
+        Toasts.Say(tool.RequiresPiuGameSession ? L["{0} can now read your scores, and gets your PIUGame session at every import", tool.Name] : L["Community Tools: {0} can now read your scores", tool.Name]);
     });
 
     private async Task InTurnAsync(Func<Task> work)

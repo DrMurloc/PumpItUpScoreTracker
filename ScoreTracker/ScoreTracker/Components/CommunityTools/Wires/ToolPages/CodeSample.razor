@@ -3,7 +3,7 @@
 
 <div class="tk-sample" data-clarity-mask="true">
     <SectionHead HeadingLevel="3" Title="@Title" />
-    <Segmented T="SampleLanguage" Size="LibrarySize.Small" Label="@L["Language"]" Items="Languages" Value="Page.Language" ValueChanged="Page.ShowIn" />
+    <Segmented T="SampleLanguage" Size="LibrarySize.Small" Label="@L["Community Tools: Language"]" Items="Languages" Value="Page.Language" ValueChanged="Page.ShowIn" />
     @if (Receives)
     {
         <CodeBlock Label="@L["The handler on your server"]" Lines="Lines" Text="@CodeSamples.ThatReceives(Page.Language, Values)" />

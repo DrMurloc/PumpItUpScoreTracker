@@ -29,15 +29,15 @@
             else
             {
                 <div class="tk-new">
-                    <SectionHead HeadingLevel="3" Title="@(Keys.Count == 0 ? L["Create an API key"] : L["Create another key"])"
+                    <SectionHead HeadingLevel="3" Title="@(Keys.Count == 0 ? L["Community Tools: Create an API key"] : L["Create another key"])"
                                  Note="@(Keys.Count == 0 ? L["Your tool sends it with everything it asks. You see it once."] : L["You see it once. Run both until you’ve swapped it over."])" />
-                    <TextField Label="@L["Key name"]" MaxLength="MostLetters" Note="@L["To tell them apart: “Production”, “my laptop”, “the test box”. Players never see it."]" @bind-Value="_name.Typed" OnEnter="MakeAsync" />
+                    <TextField Label="@L["Community Tools: Key name"]" MaxLength="MostLetters" Note="@L["To tell them apart: “Production”, “my laptop”, “the test box”. Players never see it."]" @bind-Value="_name.Typed" OnEnter="MakeAsync" />
                     <Field Label="@L["Expires"]"><Segmented T="int" Size="LibrarySize.Small" Items="Lifetimes" @bind-Value="_days" /></Field>
                     @if (_days == Never)
                     {
-                        <Notice Tone="Tone.Caution" Live="true" Title="@L["“Never” means never"]">@L["A key with no expiry stays valid until you revoke it by hand — including after a laptop is lost or a repo goes public. Pick a date unless you have a reason not to."]</Notice>
+                        <Notice Tone="Tone.Caution" Live="true" Title="@L["Community Tools: “Never” means never"]">@L["Community Tools: A key with no expiry stays valid until you revoke it by hand — including after a laptop is lost or a repo goes public. Pick a date unless you have a reason not to."]</Notice>
                     }
-                    <Actions><Button Kind="Kind.Primary" Busy="_isMaking" Disabled="!CanMakeIt" OnClick="MakeAsync">@L["Create key"]</Button></Actions>
+                    <Actions><Button Kind="Kind.Primary" Busy="_isMaking" Disabled="!CanMakeIt" OnClick="MakeAsync">@L["Community Tools: Create key"]</Button></Actions>
                 </div>
             }
         </div>
@@ -81,7 +81,7 @@
 
     private Choice<int>[] Lifetimes =>
     [
-        new(30, L["30 days"]), new(90, L["90 days"]), new(SixMonths, L["6 months"]), new(365, L["1 year"]), new(Never, L["Never"])
+        new(30, L["Community Tools: 30 days"]), new(90, L["Community Tools: 90 days"]), new(SixMonths, L["6 months"]), new(365, L["1 year"]), new(Never, L["Community Tools: Never"])
     ];
 
     private async Task MakeAsync()

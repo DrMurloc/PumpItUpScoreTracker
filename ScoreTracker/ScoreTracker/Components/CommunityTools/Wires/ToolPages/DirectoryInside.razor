@@ -30,7 +30,7 @@
                     }
                 </FormStep>
                 <FormStep State="_source.StepOf()">
-                    <TextField Label="@L["Public source repository"]" InputType="TextType.Url" MaxLength="500" Placeholder="https://" Error="@_source.Wrong" @bind-Value="_source.Typed"
+                    <TextField Label="@L["Community Tools: Public source repository"]" InputType="TextType.Url" MaxLength="500" Placeholder="https://" Error="@_source.Wrong" @bind-Value="_source.Typed"
                                Note="@($"{L["Players see a link to it next to your tool."]} {L["If you ask to be listed, DrMurloc reads it before approving."]}")" />
                 </FormStep>
                 <FormStep State="@(Tool.CanTakePlayers ? FormStepState.Done : FormStepState.Open)"><MakersDiscord /></FormStep>
@@ -91,7 +91,7 @@
         if (_name.IsEmpty) _name.Wrong = L["Name was empty."];
         foreach (var link in new[] { _site, _source })
             if (!link.IsEmpty && !WebLink.IsOne(link.Words))
-                link.Wrong = L["“{0}” isn’t a valid link. Include https://", link.Words];
+                link.Wrong = L["Community Tools: “{0}” isn’t a valid link. Include https://", link.Words];
         if (Problems > 0) return;
 
         var saves = Boxes.Select(box => (Box: box, box.Words)).ToArray();

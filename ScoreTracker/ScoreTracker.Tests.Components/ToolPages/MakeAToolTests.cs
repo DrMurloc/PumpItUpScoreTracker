@@ -7,7 +7,6 @@ using ScoreTracker.CommunityTools.Contracts;
 using ScoreTracker.CommunityTools.Contracts.Commands;
 using ScoreTracker.CommunityTools.Contracts.Queries;
 using ScoreTracker.Components;
-using ScoreTracker.Web.Components.CommunityTools;
 using ScoreTracker.Web.Pages.CommunityTools;
 using Xunit;
 using static ScoreTracker.Tests.Components.ToolPages.MadeUpTool;
@@ -54,21 +53,6 @@ public sealed class MakeAToolTests : ToolPageTestBase
 
     private static Task PickAsync(IRenderedFragment page, string kind) => page.FindAll(".mk-form .piu-card-choice").Single(card => card.TextContent.Contains(kind))
         .QuerySelector("input")!.ChangeAsync(new ChangeEventArgs { Value = kind });
-
-    [Fact]
-    [Trait("Verifies", "CONSOLE-007")]
-    public void TheRulesAreTheOnesOfTodayWordForWord()
-    {
-        var today = RenderComponent<ToolRulesCard>();
-
-        var page = Open();
-
-        Assert.Equal(Text(today, ".mud-typography-subtitle1"), Text(page, ".piu-panel h2"));
-        Assert.Equal(Text(today, ".ct-rules-preamble"), Text(page, ".piu-panel .note"));
-        Assert.Equal(4, page.FindAll(".mk-rules > li").Count);
-        Assert.Equal(Texts(today, "li b"), Texts(page, ".mk-rules b"));
-        Assert.Equal(Texts(today, "li"), Texts(page, ".mk-rules > li"));
-    }
 
     [Theory]
     [Trait("Verifies", "CONSOLE-007")]

@@ -17,7 +17,7 @@
             }
             @if (Listing?.Url is { } site)
             {
-                <TextLink Href="@site" NewTab="true">@L["Visit site"]</TextLink>
+                <TextLink Href="@site" NewTab="true">@L["Community Tools: Visit site"]</TextLink>
             }
             @if (Listing?.RepositoryUrl is { } source)
             {
@@ -44,7 +44,7 @@
 
     private string? Act => Line.Standing switch
     {
-        ToolStanding.Connected => L["Disconnect {0}", Tool.Name].Value,
+        ToolStanding.Connected => L["Community Tools: Disconnect {0}", Tool.Name].Value,
         ToolStanding.Shared => L["Block {0}", Tool.Name].Value,
         ToolStanding.Blocked => L["Let it read them again"].Value,
         _ => null
@@ -52,7 +52,7 @@
 
     private string? What => Line.IsOnlyASite || Line.Standing is ToolStanding.Blocked or ToolStanding.Disconnected or ToolStanding.LostWithTheSwitch ? null
         : Tool.RequiresPiuGameSession ? L["On PIU Scores it gets your scores, plates and profile, like any tool, and can’t change anything. On piugame.com it can act as you."].Value
-        : L["Your scores, your plates and your player profile, on every mix you’ve played. It cannot record scores, change anything, or act as you."].Value;
+        : L["Community Tools: Your scores, your plates and your player profile, on every mix you’ve played. It cannot record scores, change anything, or act as you."].Value;
 
     private RenderFragment Why => Line.Standing switch
     {

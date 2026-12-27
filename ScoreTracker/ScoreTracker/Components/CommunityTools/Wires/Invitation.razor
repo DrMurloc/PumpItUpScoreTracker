@@ -13,14 +13,14 @@
         else if (_tool is not { } tool)
         {
             <Line Large="true" Kind="LineKind.Broken" From="Me"><To><Icon Name="IconName.Unlink" /></To></Line>
-            <h1>@L["This invite link doesn’t work"]</h1>
-            <p class="lead">@L["It may have been revoked, or the tool may be gone. Ask whoever sent it for a fresh link."]</p>
+            <h1>@L["Community Tools: This invite link doesn’t work"]</h1>
+            <p class="lead">@L["Community Tools: It may have been revoked, or the tool may be gone. Ask whoever sent it for a fresh link."]</p>
             <Button Size="LibrarySize.Large" Block="true" Href="/CommunityTools">@L["Browse tools"]</Button>
         }
         else if (_isJustConnected || IsRead)
         {
             <Line Large="true" Kind="@(tool.RequiresPiuGameSession ? LineKind.Careful : IsConnectedByMe ? LineKind.Picked : LineKind.Shared)" Fresh="_isJustConnected" From="Me" To="It">@WhatRuns</Line>
-            <h1 tabindex="-1" @ref="_heading">@(_isJustConnected ? L["{0} can now read your scores", tool.Name] : L["{0} already reads your scores", tool.Name])</h1>
+            <h1 tabindex="-1" @ref="_heading">@(_isJustConnected ? L["Community Tools: {0} can now read your scores", tool.Name] : L["{0} already reads your scores", tool.Name])</h1>
             <p class="lead">@Why</p>
             @About
             <Button Size="LibrarySize.Large" Block="true" Href="/CommunityTools">@L["See who reads your scores"]</Button>
@@ -28,7 +28,7 @@
         else if (!tool.CanTakePlayers)
         {
             <Line Large="true" Kind="LineKind.Broken" From="Me" To="It" />
-            <h1>@L["{0} can’t connect players yet", tool.Name]</h1>
+            <h1>@L["Community Tools: {0} can’t connect players yet", tool.Name]</h1>
             <p class="lead">@L["Its maker still has to link a Discord account, so DrMurloc, who runs PIU Scores, can reach them if anything goes wrong. Nothing has been shared. Keep the link: it works as soon as they have."]</p>
             @Facts
             <Button Size="LibrarySize.Large" Block="true" Href="/CommunityTools">@L["Browse tools"]</Button>
@@ -37,20 +37,20 @@
         {
             <Line Large="true" Kind="@(tool.RequiresPiuGameSession ? LineKind.Careful : LineKind.CouldBe)" Planned="true" From="Me" To="It">@WhatRuns</Line>
             <h1>@tool.Name</h1>
-            <p class="by">@L["invited you to connect"]</p>
+            <p class="by">@L["Community Tools: invited you to connect"]</p>
             @About
             @if (tool.RequiresPiuGameSession)
             {
                 <div class="gives">
-                    <b><Icon Name="IconName.Careful" />@L["This tool asks for your PIUGame session"]</b>
-                    <p>@L["That is control of your PIUGame account, not just your scores. You’ll see the full warning before anything is shared."]</p>
+                    <b><Icon Name="IconName.Careful" />@L["Community Tools: This tool asks for your PIUGame session"]</b>
+                    <p>@L["Community Tools: That is control of your PIUGame account, not just your scores. You’ll see the full warning before anything is shared."]</p>
                 </div>
             }
             else
             {
                 <div class="apart">
-                    <b>@L["What it will be able to read"]</b>
-                    <p>@L["Your scores, your plates and your player profile, on every mix you’ve played. It cannot record scores, change anything, or act as you."]</p>
+                    <b>@L["Community Tools: What it will be able to read"]</b>
+                    <p>@L["Community Tools: Your scores, your plates and your player profile, on every mix you’ve played. It cannot record scores, change anything, or act as you."]</p>
                 </div>
             }
             @if (CurrentUser.IsLoggedIn && !CurrentUser.User.IsPublic)
@@ -60,8 +60,8 @@
             <div class="go">
                 @if (!CurrentUser.IsLoggedIn)
                 {
-                    <Button Kind="Kind.Primary" Size="LibrarySize.Large" Block="true" Icon="IconName.SignIn" Href="@SignInReturnUrl.Append("/Login", $"/CommunityTools/Invite/{Code}")">@L["Sign in to continue"]</Button>
-                    <p class="quiet">@L["You’ll come back here after signing in. Nothing is shared until you press Connect."]</p>
+                    <Button Kind="Kind.Primary" Size="LibrarySize.Large" Block="true" Icon="IconName.SignIn" Href="@SignInReturnUrl.Append("/Login", $"/CommunityTools/Invite/{Code}")">@L["Community Tools: Sign in to continue"]</Button>
+                    <p class="quiet">@L["Community Tools: You’ll come back here after signing in. Nothing is shared until you press Connect."]</p>
                 }
                 else
                 {
@@ -125,7 +125,7 @@
             <p class="more">
                 @if (_tool.Url is { } site)
                 {
-                    <TextLink Href="@site" NewTab="true">@L["Visit site"]</TextLink>
+                    <TextLink Href="@site" NewTab="true">@L["Community Tools: Visit site"]</TextLink>
                 }
                 @if (_tool.RepositoryUrl is { } source)
                 {
@@ -137,8 +137,8 @@
 
     private RenderFragment Facts => @<p class="tags">
         <Tag Words="@(_tool!.IsPublic ? L["In the directory"] : L["Not in the directory"])" />
-        <span>@L["by {0}", _tool.OwnerName]</span>
-        <span>@(_tool.ConnectedPlayers == 1 ? L["{0} player", 1] : L["{0} players", _tool.ConnectedPlayers.ToString("N0")])</span>
+        <span>@L["Community Tools: by {0}", _tool.OwnerName]</span>
+        <span>@(_tool.ConnectedPlayers == 1 ? L["Community Tools: {0} player", 1] : L["Community Tools: {0} players", _tool.ConnectedPlayers.ToString("N0")])</span>
     </p>;
 
     protected override async Task OnInitializedAsync()

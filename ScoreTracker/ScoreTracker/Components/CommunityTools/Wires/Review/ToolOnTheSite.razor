@@ -1,9 +1,9 @@
-<ListRow id="@Its.Id" data-roomy Title="@Its.Name" Aside="@L["by {0}", Its.OwnerName]" Note="@WhatItLacks" Off="Tool.IsMakerBanned" IsOpen="IsOpen" OnClick="OnPress">
+<ListRow id="@Its.Id" data-roomy Title="@Its.Name" Aside="@L["Community Tools: by {0}", Its.OwnerName]" Note="@WhatItLacks" Off="Tool.IsMakerBanned" IsOpen="IsOpen" OnClick="OnPress">
     <Lead><LineEnd Id="@Its.Id.ToString()" From="@(Tool.Line == LineKind.Shared ? "all" : "own")" Kind="Tool.Line"><Monogram Name="@Its.Name" Size="ArtSize.Tile" /></LineEnd></Lead>
     <End>
         @if (Tool.IsOnlyASite)
         {
-            <Tag Words="@L["Site only"]" />
+            <Tag Words="@L["Community Tools: Site only"]" />
         }
         @if (Tool.IsMakerBanned)
         {
@@ -12,13 +12,13 @@
         <Tag Words="@Listing.Words" Tone="Listing.Tone" />
         @if (!Tool.IsOnlyASite)
         {
-            <span>@(Its.ConnectedPlayers == 1 ? L["{0} player", 1] : L["{0} players", Its.ConnectedPlayers.ToString("N0")])</span>
+            <span>@(Its.ConnectedPlayers == 1 ? L["Community Tools: {0} player", 1] : L["Community Tools: {0} players", Its.ConnectedPlayers.ToString("N0")])</span>
         }
     </End>
     <Actions>
         @if (Tool.IsMakerBanned)
         {
-            <Button Size="LibrarySize.Small" Busy="_isLifting" OnClick="LiftAsync">@L["Lift ban"]</Button>
+            <Button Size="LibrarySize.Small" Busy="_isLifting" OnClick="LiftAsync">@L["Community Tools: Lift ban"]</Button>
         }
         <Button Size="LibrarySize.Small" Href="@($"/Developers/{Its.Id}")">@L["Manage"]</Button>
     </Actions>
@@ -62,7 +62,7 @@
         {
             var lacks = new List<string>();
             if (Tool.WaitsForDiscord) lacks.Add(L["No Discord linked, so it takes nobody"]);
-            if (string.IsNullOrWhiteSpace(Its.RepositoryUrl)) lacks.Add(L["No source published"]);
+            if (string.IsNullOrWhiteSpace(Its.RepositoryUrl)) lacks.Add(L["Community Tools: No source published"]);
             return lacks.Count == 0 ? null : string.Join(" · ", lacks);
         }
     }

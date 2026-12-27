@@ -52,11 +52,11 @@
                         {
                             <p class="tp-stops"><Icon Name="IconName.Careful" /><span>@L["Once you save this, nothing is sent until your server has answered with it. What players import in between isn’t sent later."]</span></p>
                         }
-                        <Actions><Button Size="LibrarySize.Small" OnClick="GenerateOne">@L["Generate one"]</Button></Actions>
+                        <Actions><Button Size="LibrarySize.Small" OnClick="GenerateOne">@L["Community Tools: Generate one"]</Button></Actions>
                         @if (_generated != null && _generated == _secret.Words)
                         {
                             <CodeBlock Label="@L["Your new secret"]" Text="@_generated" Lines="3" data-clarity-mask="true" />
-                            <p class="quiet">@L["Copy it into your handler and press Save. Only a hash is kept, so this is the last time you’ll see it here."]</p>
+                            <p class="quiet">@L["Community Tools: Copy it into your handler and press Save. Only a hash is kept, so this is the last time you’ll see it here."]</p>
                         }
                     </FormStep>
                     <FormStep id="@VerifyStep" State="@(IsVerified && !HasToBeVerifiedAgain ? FormStepState.Done : FormStepState.Open)">
@@ -129,14 +129,14 @@
 
     private IReadOnlyList<Choice<WebhookMode>> Modes =>
     [
-        new(WebhookMode.None, L["Nothing"]) { Note = L["You call the API when you want it."] },
-        new(WebhookMode.ScorePush, L["Score Push"]) { Note = L["The first 100 scores of an import arrive. When there are more, a link says where to ask for the rest with your key."] },
+        new(WebhookMode.None, L["Community Tools: Nothing"]) { Note = L["You call the API when you want it."] },
+        new(WebhookMode.ScorePush, L["Community Tools: Score Push"]) { Note = L["The first 100 scores of an import arrive. When there are more, a link says where to ask for the rest with your key."] },
         new(WebhookMode.PlayerPing, L["Player ping"]) { Note = L["Just “this player imported”. You come and fetch what you need."] },
-        new(WebhookMode.PiuGameSession, L["PIUGame session"])
+        new(WebhookMode.PiuGameSession, L["Community Tools: PIUGame session"])
         {
-            Note = L["The piugame.com session key is forwarded so you run your own import."],
+            Note = L["Community Tools: The piugame.com session key is forwarded so you run your own import."],
             Disabled = Tool.ConnectedPlayers > 0 && Tool.WebhookMode != WebhookMode.PiuGameSession,
-            Why = L["Locked: every connected player must agree to it individually, so this can only be turned on while no one is connected."]
+            Why = L["Community Tools: Locked: every connected player must agree to it individually, so this can only be turned on while no one is connected."]
         }
     ];
 
@@ -149,7 +149,7 @@
         ? L["Only imports on the mixes you pick are sent. None picked means all of them. XX and older mixes never send anything, so those can go."]
         : L["Only imports on the mixes you pick are sent. None picked means all of them. XX and older mixes never send anything."];
 
-    private RenderFragment IsSet => @<Tag Words="@L["Set"]" Tone="Tone.Good" Icon="IconName.Done" />;
+    private RenderFragment IsSet => @<Tag Words="@L["Community Tools: Set"]" Tone="Tone.Good" Icon="IconName.Done" />;
 
     protected override void OnParametersSet()
     {
@@ -188,8 +188,8 @@
     {
         _header.Wrong = WantsTheSession && Tool.WebhookMode != WebhookMode.PiuGameSession && !Tool.HasOutboundHeaderValue && _header.IsEmpty
             ? L["Header required for PIUGame session, so your server can tell PIU Scores from anyone else."] : null;
-        _address.Wrong = _address.IsEmpty ? L["Pick where to deliver, or choose Nothing."]
-            : !WebLink.IsOne(_address.Words) ? L["“{0}” isn’t a valid link. Include https://", _address.Words] : null;
+        _address.Wrong = _address.IsEmpty ? L["Community Tools: Pick where to deliver, or choose Nothing."]
+            : !WebLink.IsOne(_address.Words) ? L["Community Tools: “{0}” isn’t a valid link. Include https://", _address.Words] : null;
     }
 
     private async Task SaveAsync()

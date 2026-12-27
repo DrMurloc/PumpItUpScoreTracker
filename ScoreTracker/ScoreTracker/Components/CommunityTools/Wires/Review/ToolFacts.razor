@@ -12,23 +12,23 @@
         get
         {
             var facts = new List<Fact>();
-            if (!IsWaiting && Tool.BannedAt is { } bannedAt) facts.Add(new Fact(L["Banned"], On(bannedAt)));
+            if (!IsWaiting && Tool.BannedAt is { } bannedAt) facts.Add(new Fact(L["Community Tools: Banned"], On(bannedAt)));
             if (!IsWaiting && !string.IsNullOrWhiteSpace(Its.RejectionReason)) facts.Add(new Fact(L["You said"], Its.RejectionReason));
-            facts.Add(new Fact(L["Link"], LinkTo(Its.Url, null, L["None given"])));
-            facts.Add(new Fact(L["Source"], LinkTo(Its.RepositoryUrl, Its.RepositoryOwner, L["No source published"])));
-            if (IsWaiting || !Tool.IsOnlyASite) facts.Add(new Fact(L["Delivery"], Delivery));
-            facts.Add(new Fact(L["Registered"], On(Its.CreatedAt)));
-            facts.Add(new Fact(L["Discord"], LinkTo(Its.MakerDiscordId == null ? null : $"https://discord.com/users/{Its.MakerDiscordId}", Its.MakerDiscordHandle == null ? L["View on Discord"] : $"@{Its.MakerDiscordHandle}", L["Not linked"])));
+            facts.Add(new Fact(L["Link"], LinkTo(Its.Url, null, L["Community Tools: None given"])));
+            facts.Add(new Fact(L["Community Tools: Source"], LinkTo(Its.RepositoryUrl, Its.RepositoryOwner, L["Community Tools: No source published"])));
+            if (IsWaiting || !Tool.IsOnlyASite) facts.Add(new Fact(L["Community Tools: Delivery"], Delivery));
+            facts.Add(new Fact(L["Community Tools: Registered"], On(Its.CreatedAt)));
+            facts.Add(new Fact(L["Discord"], LinkTo(Its.MakerDiscordId == null ? null : $"https://discord.com/users/{Its.MakerDiscordId}", Its.MakerDiscordHandle == null ? L["View on Discord"] : $"@{Its.MakerDiscordHandle}", L["Community Tools: Not linked"])));
             return facts;
         }
     }
 
     private string Delivery => Its.WebhookMode switch
     {
-        WebhookMode.ScorePush => L["Score Push"],
+        WebhookMode.ScorePush => L["Community Tools: Score Push"],
         WebhookMode.PlayerPing => L["Player ping"],
-        WebhookMode.PiuGameSession => L["PIUGame session"],
-        _ => L["None"]
+        WebhookMode.PiuGameSession => L["Community Tools: PIUGame session"],
+        _ => L["Community Tools: None"]
     };
 
     private static RenderFragment On(DateTimeOffset day) => @<Time At="day" As="TimeStyle.Date" />;

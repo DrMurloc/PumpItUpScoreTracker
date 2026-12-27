@@ -1,8 +1,8 @@
 @if (Tool.MakerDiscordId == null && !Tool.CanTakePlayers)
 {
     <ToolFact Label="@L["Discord"]">
-        <ChildContent>@(IsMine ? L["Link your Discord to let other players share their scores with this tool. It guarantees DrMurloc can contact you if anything goes wrong, for your players or for you."] : L["Not linked"])</ChildContent>
-        <Note>@if (IsMine) {@L["Discord asks you to confirm, then brings you back here."]}</Note>
+        <ChildContent>@(IsMine ? L["Community Tools: Link your Discord to let other players share their scores with this tool. It guarantees DrMurloc can contact you if anything goes wrong, for your players or for you."] : L["Community Tools: Not linked"])</ChildContent>
+        <Note>@if (IsMine) {@L["Community Tools: Discord asks you to confirm, then brings you back here."]}</Note>
     </ToolFact>
     @if (IsMine)
     {
@@ -28,5 +28,5 @@ else
         _ => @<text>@L["Not needed for this tool"]</text>
     };
 
-    private RenderFragment HowToChangeIt => @<text>@L["DrMurloc can reach you here if anything goes wrong, for your players or for you."] <WordsAround Words="@L["To use a different account, change it on your {0}."]"><TextLink Href="/Account?tab=signin">@L["Account page"]</TextLink></WordsAround></text>;
+    private RenderFragment HowToChangeIt => @<text>@L["Community Tools: DrMurloc can reach you here if anything goes wrong, for your players or for you."] <WordsAround Words="@L["Community Tools: To use a different account, change it on your {0}."]"><TextLink Href="/Account?tab=signin">@L["Community Tools: Account page"]</TextLink></WordsAround></text>;
 }

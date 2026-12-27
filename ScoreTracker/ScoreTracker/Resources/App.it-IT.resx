@@ -601,6 +601,12 @@
   <data name="A delivery can arrive twice. If PIU Scores restarts mid-import, that import is sent again once it comes back — key your handler on the chart and the score's recorded time rather than on each delivery being unique. PIUGame session deliveries are the exception: those are never re-sent, because the session is gone by then." xml:space="preserve">
     <value>Una consegna può arrivare due volte. Se PIU Scores si riavvia durante un'importazione, quell'importazione viene inviata di nuovo al ritorno: usa la chart e l'ora registrata del punteggio come chiave, invece di dare per scontato che ogni consegna sia unica. Le consegne di sessione PIUGame sono l'eccezione: non vengono mai reinviate, perché la sessione non c'è più.</value>
   </data>
+  <data name="A delivery can arrive twice: when your server got it but answered late or with an error, it is sent again. Its X-PIU-Delivery-Id stays the same, so skip one you’ve already seen. PIUGame session deliveries are never sent again." xml:space="preserve">
+    <value>Una consegna può arrivare due volte: se il tuo server l'ha ricevuta ma ha risposto tardi o con un errore, viene inviata di nuovo. Il suo X-PIU-Delivery-Id resta lo stesso, quindi salta quelle che hai già visto. Le consegne della sessione PIUGame non vengono mai reinviate.</value>
+  </data>
+  <data name="a description" xml:space="preserve">
+    <value>una descrizione</value>
+  </data>
   <data name="A dry run of what's about to happen, so nothing lands as a surprise." xml:space="preserve">
     <value>Una prova di quello che sta per succedere, così niente ti sorprende.</value>
   </data>
@@ -640,8 +646,17 @@
   <data name="A home page that's yours" xml:space="preserve">
     <value>Una home page tutta tua</value>
   </data>
+  <data name="A key can ask 600 times a minute. Wait for what Retry-After says, then ask again." xml:space="preserve">
+    <value>Una chiave può chiedere 600 volte al minuto. Aspetta quanto indica Retry-After, poi chiedi di nuovo.</value>
+  </data>
+  <data name="A key says which tool is asking. Each one can ask 600 times a minute." xml:space="preserve">
+    <value>Una chiave dice quale strumento sta chiedendo. Ognuna può chiedere 600 volte al minuto.</value>
+  </data>
   <data name="A key with no expiry stays valid until you revoke it by hand — including after a laptop is lost or a repo goes public. Pick a date unless you have a reason not to." xml:space="preserve">
     <value>Una chiave senza scadenza resta valida finché non la revochi a mano — anche dopo aver perso un portatile o dopo che un repository diventa pubblico. Scegli una data, se non hai un motivo per non farlo.</value>
+  </data>
+  <data name="a link" xml:space="preserve">
+    <value>un link</value>
   </data>
   <data name="A mark you never typed in, when the Watcher didn't see the play." xml:space="preserve">
     <value>Un Full Combo o Perfect Game che non hai inserito a mano, se il Watcher non ha visto il tentativo.</value>
@@ -766,6 +781,12 @@
   <data name="A session belongs to one board, and the two boards are never compared." xml:space="preserve">
     <value>Una sessione appartiene a una sola board, e le due board non vengono mai confrontate.</value>
   </data>
+  <data name="A session is handed over once, never again." xml:space="preserve">
+    <value>Una sessione si consegna una volta sola, poi basta.</value>
+  </data>
+  <data name="A session is handed over once. What failed isn’t sent again." xml:space="preserve">
+    <value>Una sessione si consegna una volta sola. Ciò che è fallito non viene reinviato.</value>
+  </data>
   <data name="A session's charts keep coming from the same folder." xml:space="preserve">
     <value>I chart di una sessione vengono sempre dalla stessa cartella.</value>
   </data>
@@ -774,6 +795,9 @@
   </data>
   <data name="A snapshot zip imports a fetched data release directly - same pipeline as the crawl, no fetching" xml:space="preserve">
     <value>Uno zip di snapshot importa direttamente una versione dei dati già scaricata: stesso processo della scansione, senza download</value>
+  </data>
+  <data name="a source link" xml:space="preserve">
+    <value>un link al codice</value>
   </data>
   <data name="A stage break is different." xml:space="preserve">
     <value>Uno stage break è un'altra cosa.</value>
@@ -786,6 +810,15 @@
   </data>
   <data name="A token lets a script you write read and save your own scores. If you don’t write any, you don’t need one." xml:space="preserve">
     <value>Con un token, uno script scritto da te può leggere e salvare i tuoi punteggi. Se non scrivi script, non ti serve.</value>
+  </data>
+  <data name="A tool can have two live keys, and both places are taken. Revoke one to make another: whatever uses that one is turned away until it has the new key." xml:space="preserve">
+    <value>Uno strumento può avere due chiavi attive, e i due posti sono occupati. Revocane una per crearne un'altra: chi usa quella viene respinto finché non riceve la nuova.</value>
+  </data>
+  <data name="A tool that reads them gets your scores, plates and profile, on every mix. It can’t change anything on PIU Scores. Switched off, it may keep what it already has." xml:space="preserve">
+    <value>Chi legge i tuoi punteggi riceve anche plate e profilo, su tutti i Mix. Non può cambiare nulla su PIU Scores. Una volta disattivato, può conservare ciò che ha già.</value>
+  </data>
+  <data name="A value only you know" xml:space="preserve">
+    <value>Un valore che conosci solo tu</value>
   </data>
   <data name="A video link is optional." xml:space="preserve">
     <value>Il link al video è facoltativo.</value>
@@ -1112,6 +1145,9 @@
   <data name="After a pass, the same chart again one time in ten." xml:space="preserve">
     <value>Dopo 1 pass su 10, di nuovo lo stesso chart.</value>
   </data>
+  <data name="After five tries one isn’t sent again, but its scores are still in the API." xml:space="preserve">
+    <value>Dopo cinque tentativi una consegna non viene più reinviata, ma i suoi punteggi restano nell'API.</value>
+  </data>
   <data name="After the upload, if there are some rows/charts/attempts that did not upload correctly, you will be given the option to download a list of the failed rows and the reason they failed." xml:space="preserve">
     <value>Dopo il caricamento, se ci sono righe/chart/tentativi che non sono stati caricati correttamente, avrai la possibilità di scaricare un elenco delle righe fallite e il motivo dell'errore.</value>
   </data>
@@ -1226,6 +1262,9 @@
   </data>
   <data name="All time" xml:space="preserve">
     <value>Tutto lo storico</value>
+  </data>
+  <data name="All tools" xml:space="preserve">
+    <value>Tutti gli strumenti</value>
   </data>
   <data name="All tools (admin)" xml:space="preserve">
     <value>Tutti gli strumenti (admin)</value>
@@ -1393,6 +1432,12 @@
     <value>Anonimo</value>
     <comment>Display name shown for users who have set their profile private.</comment>
   </data>
+  <data name="Answer in your code" xml:space="preserve">
+    <value>Rispondi dal tuo codice</value>
+  </data>
+  <data name="answered {0}" xml:space="preserve">
+    <value>ha risposto {0}</value>
+  </data>
   <data name="Any" xml:space="preserve">
     <value>Tutti</value>
   </data>
@@ -1425,6 +1470,9 @@
   </data>
   <data name="Anyone could set a clock by you." xml:space="preserve">
     <value>Su di te ci si regola l'orologio.</value>
+  </data>
+  <data name="Anyone with a link can connect, whether their profile is public or private." xml:space="preserve">
+    <value>Chiunque abbia un link può collegarsi, con profilo pubblico o privato.</value>
   </data>
   <data name="Anyone with an invite link can connect, whether their profile is public or private." xml:space="preserve">
     <value>Chiunque abbia un link d'invito può collegarsi, con profilo pubblico o privato.</value>
@@ -1537,6 +1585,9 @@
     <value>As</value>
     <comment>Plural of letter grade A — column header counting A grades.</comment>
   </data>
+  <data name="Ask from your code" xml:space="preserve">
+    <value>Chiedi dal tuo codice</value>
+  </data>
   <data name="Ask on Discord" xml:space="preserve">
     <value>Chiedi su Discord</value>
   </data>
@@ -1554,6 +1605,9 @@
   </data>
   <data name="Ask, report a bug or talk to other players" xml:space="preserve">
     <value>Chiedi, segnala un bug o parla con altri giocatori</value>
+  </data>
+  <data name="Asked {0}" xml:space="preserve">
+    <value>Usata {0}</value>
   </data>
   <data name="Assistant" xml:space="preserve">
     <value>Assistente</value>
@@ -1718,6 +1772,9 @@
   <data name="Back to the avatar from your last import" xml:space="preserve">
     <value>Torna all'avatar della tua ultima importazione</value>
   </data>
+  <data name="Back to the key" xml:space="preserve">
+    <value>Torna alla chiave</value>
+  </data>
   <data name="Back to the season" xml:space="preserve">
     <value>Torna alla stagione</value>
   </data>
@@ -1793,8 +1850,14 @@
   <data name="Ban maker" xml:space="preserve">
     <value>Vieta al creatore</value>
   </data>
+  <data name="Ban {0}" xml:space="preserve">
+    <value>Banna {0}</value>
+  </data>
   <data name="Ban {0} from making tools" xml:space="preserve">
     <value>Vieta a {0} di fare strumenti</value>
+  </data>
+  <data name="Ban {0} from making tools?" xml:space="preserve">
+    <value>Vietare a {0} di fare strumenti?</value>
   </data>
   <data name="Banned" xml:space="preserve">
     <value>Bannato</value>
@@ -1928,6 +1991,9 @@
   <data name="Better Than" xml:space="preserve">
     <value>Meglio di</value>
   </data>
+  <data name="Between PIU Scores and the tool" xml:space="preserve">
+    <value>Tra PIU Scores e lo strumento</value>
+  </data>
   <data name="Between two grades the multiplier climbs in a straight line, so {0} pays {1}× and {2} pays {3}×. Below {4} a chart scores nothing." xml:space="preserve">
     <value>Tra due gradi il moltiplicatore sale in linea retta, quindi {0} paga {1}× e {2} paga {3}×. Sotto {4} un chart non vale nulla.</value>
   </data>
@@ -1976,11 +2042,20 @@
   <data name="Block this tool" xml:space="preserve">
     <value>Blocca questo strumento</value>
   </data>
+  <data name="Block {0}" xml:space="preserve">
+    <value>Blocca {0}</value>
+  </data>
   <data name="Blocked" xml:space="preserve">
     <value>Bloccato</value>
   </data>
+  <data name="Blocked by you just now" xml:space="preserve">
+    <value>Appena bloccato da te</value>
+  </data>
   <data name="Blocked {0} · neither of you can rival the other" xml:space="preserve">
     <value>Bloccato {0} — nessuno dei due può avere l'altro come rivale</value>
+  </data>
+  <data name="Blocked. It can’t read your scores, and sharing with all tools leaves it out." xml:space="preserve">
+    <value>Bloccato. Non può leggere i tuoi punteggi, e la condivisione con tutti gli strumenti lo esclude.</value>
   </data>
   <data name="Blocked. Neither of you can rival the other." xml:space="preserve">
     <value>Bloccato. Nessuno dei due può avere l'altro come rivale.</value>
@@ -2241,6 +2316,9 @@
   <data name="Change" xml:space="preserve">
     <value>Modifica</value>
   </data>
+  <data name="Change any of it, and it leaves the directory until DrMurloc has approved it again." xml:space="preserve">
+    <value>Se cambi qualcosa, esce dall'elenco finché DrMurloc non lo approva di nuovo.</value>
+  </data>
   <data name="Change avatar" xml:space="preserve">
     <value>Cambia avatar</value>
   </data>
@@ -2250,6 +2328,12 @@
   <data name="Change chart" xml:space="preserve">
     <value>Cambia chart</value>
   </data>
+  <data name="Change it" xml:space="preserve">
+    <value>Modifica</value>
+  </data>
+  <data name="Change its name or description" xml:space="preserve">
+    <value>Cambia nome o descrizione</value>
+  </data>
   <data name="Change mix" xml:space="preserve">
     <value>Cambia Mix</value>
   </data>
@@ -2258,6 +2342,9 @@
   </data>
   <data name="Change server" xml:space="preserve">
     <value>Cambia server</value>
+  </data>
+  <data name="Change the address" xml:space="preserve">
+    <value>Cambia l'indirizzo</value>
   </data>
   <data name="Change the picture beside your name" xml:space="preserve">
     <value>Cambia l'immagine accanto al tuo nome</value>
@@ -2682,6 +2769,15 @@
   <data name="Code" xml:space="preserve">
     <value>Codice</value>
   </data>
+  <data name="Code for it" xml:space="preserve">
+    <value>Codice</value>
+  </data>
+  <data name="Code for this tool" xml:space="preserve">
+    <value>Codice per questo strumento</value>
+  </data>
+  <data name="Code for your tool" xml:space="preserve">
+    <value>Codice per il tuo strumento</value>
+  </data>
   <data name="Coldest Charts" xml:space="preserve">
     <value>Chart meno popolari</value>
   </data>
@@ -2816,6 +2912,486 @@
   </data>
   <data name="Community tools can read your scores" xml:space="preserve">
     <value>Gli strumenti della community possono leggere i tuoi punteggi</value>
+  </data>
+  <data name="Community Tools: 30 days" xml:space="preserve">
+    <value>30 giorni</value>
+  </data>
+  <data name="Community Tools: 90 days" xml:space="preserve">
+    <value>90 giorni</value>
+  </data>
+  <data name="Community Tools: A key with no expiry stays valid until you revoke it by hand — including after a laptop is lost or a repo goes public. Pick a date unless you have a reason not to." xml:space="preserve">
+    <value>Una chiave senza scadenza resta valida finché non la revochi a mano — anche dopo aver perso un portatile o dopo che un repository diventa pubblico. Scegli una data, se non hai un motivo per non farlo.</value>
+  </data>
+  <data name="Community Tools: Accept players who share with all tools" xml:space="preserve">
+    <value>Accetta chi condivide con tutti gli strumenti</value>
+  </data>
+  <data name="Community Tools: Accept the rules above to continue." xml:space="preserve">
+    <value>Accetta le regole qui sopra per continuare.</value>
+  </data>
+  <data name="Community Tools: Account page" xml:space="preserve">
+    <value>pagina Account</value>
+  </data>
+  <data name="Community Tools: All" xml:space="preserve">
+    <value>Tutte</value>
+  </data>
+  <data name="Community Tools: and {0} more" xml:space="preserve">
+    <value>e altri {0}</value>
+  </data>
+  <data name="Community Tools: Anything still using this key starts getting 401 the moment you confirm, and it cannot be un-revoked — you would create a new one." xml:space="preserve">
+    <value>Appena confermi, tutto ciò che usa ancora questa chiave inizia a ricevere 401. Non si può tornare indietro — dovresti crearne una nuova.</value>
+  </data>
+  <data name="Community Tools: Approve" xml:space="preserve">
+    <value>Approva</value>
+  </data>
+  <data name="Community Tools: Approving a tool puts its name, description and link in front of every player. Everything else about it — webhooks, keys, who it can read — is the maker’s business and is not reviewed here." xml:space="preserve">
+    <value>Approvare uno strumento mette il suo nome, la descrizione e il link davanti a tutti i giocatori. Tutto il resto — webhook, chiavi, chi può leggere — riguarda chi lo sviluppa e non viene esaminato qui.</value>
+  </data>
+  <data name="Community Tools: Ask on Discord" xml:space="preserve">
+    <value>Chiedi su Discord</value>
+  </data>
+  <data name="Community Tools: Awaiting review" xml:space="preserve">
+    <value>In attesa di revisione</value>
+  </data>
+  <data name="Community Tools: Banned" xml:space="preserve">
+    <value>Bannato</value>
+  </data>
+  <data name="Community Tools: Build the first one, or connect to a private tool with an invite link." xml:space="preserve">
+    <value>Crea il primo, oppure collegati a uno strumento privato con un link d'invito.</value>
+  </data>
+  <data name="Community Tools: Built by players, on your scores. You choose who gets access." xml:space="preserve">
+    <value>Fatti dai giocatori, sui tuoi punteggi. Scegli tu chi ha accesso.</value>
+  </data>
+  <data name="Community Tools: Built for the community." xml:space="preserve">
+    <value>Fatto per la comunità.</value>
+  </data>
+  <data name="Community Tools: by {0}" xml:space="preserve">
+    <value>di {0}</value>
+  </data>
+  <data name="Community Tools: Calls" xml:space="preserve">
+    <value>Chiamate</value>
+  </data>
+  <data name="Community Tools: Clicks" xml:space="preserve">
+    <value>Clic</value>
+  </data>
+  <data name="Community Tools: Community tools awaiting review" xml:space="preserve">
+    <value>Strumenti della community in attesa di revisione</value>
+  </data>
+  <data name="Community Tools: Connect" xml:space="preserve">
+    <value>Collega</value>
+  </data>
+  <data name="Community Tools: Connected" xml:space="preserve">
+    <value>Collegati</value>
+  </data>
+  <data name="Community Tools: Copy it into your handler and press Save. Only a hash is kept, so this is the last time you’ll see it here." xml:space="preserve">
+    <value>Copialo nel tuo handler e premi Salva. Si conserva solo un hash, quindi questa è l'ultima volta che lo vedi qui.</value>
+  </data>
+  <data name="Community Tools: Copy link" xml:space="preserve">
+    <value>Copia il link</value>
+  </data>
+  <data name="Community Tools: Copy your key now" xml:space="preserve">
+    <value>Copia subito la chiave</value>
+  </data>
+  <data name="Community Tools: Couldn’t reach your server" xml:space="preserve">
+    <value>Server irraggiungibile</value>
+  </data>
+  <data name="Community Tools: Create a tool" xml:space="preserve">
+    <value>Crea uno strumento</value>
+  </data>
+  <data name="Community Tools: Create an API key" xml:space="preserve">
+    <value>Crea una chiave API</value>
+  </data>
+  <data name="Community Tools: Create key" xml:space="preserve">
+    <value>Crea chiave</value>
+  </data>
+  <data name="Community Tools: Delete tool" xml:space="preserve">
+    <value>Elimina strumento</value>
+  </data>
+  <data name="Community Tools: Delivered" xml:space="preserve">
+    <value>Consegnata</value>
+  </data>
+  <data name="Community Tools: Deliveries" xml:space="preserve">
+    <value>Consegne</value>
+  </data>
+  <data name="Community Tools: Delivery" xml:space="preserve">
+    <value>Consegna</value>
+  </data>
+  <data name="Community Tools: Delivery rejected" xml:space="preserve">
+    <value>Consegna rifiutata</value>
+  </data>
+  <data name="Community Tools: Delivery timed out" xml:space="preserve">
+    <value>Consegna in timeout</value>
+  </data>
+  <data name="Community Tools: Directory" xml:space="preserve">
+    <value>Elenco</value>
+  </data>
+  <data name="Community Tools: Disconnect {0}" xml:space="preserve">
+    <value>Scollega {0}</value>
+  </data>
+  <data name="Community Tools: Discord asks you to confirm, then brings you back here." xml:space="preserve">
+    <value>Discord ti chiede di confermare, poi ti riporta qui.</value>
+  </data>
+  <data name="Community Tools: DrMurloc can reach you here if anything goes wrong, for your players or for you." xml:space="preserve">
+    <value>DrMurloc può contattarti qui se qualcosa va storto, per i tuoi giocatori o per te.</value>
+  </data>
+  <data name="Community Tools: DrMurloc’s Rules for Integrated Toolmakers" xml:space="preserve">
+    <value>Le regole di DrMurloc per chi integra strumenti</value>
+  </data>
+  <data name="Community Tools: Every time you import, PIU Scores hands this tool the session key it uses to sign in to piugame.com as you. While that key is alive it can do anything you can do there — change your card, change your settings, delete your PIUGame account." xml:space="preserve">
+    <value>Ogni volta che importi, PIU Scores consegna a questo strumento la chiave di sessione con cui accede a piugame.com come te. Finché quella chiave è viva può fare tutto quello che puoi fare tu lì — cambiare la tua card, cambiare le tue impostazioni, cancellare il tuo account PIUGame.</value>
+  </data>
+  <data name="Community Tools: Expired" xml:space="preserve">
+    <value>Scaduta</value>
+  </data>
+  <data name="Community Tools: Expires in {0} days" xml:space="preserve">
+    <value>Scade tra {0} giorni</value>
+  </data>
+  <data name="Community Tools: Expires {0}" xml:space="preserve">
+    <value>Scade il {0}</value>
+  </data>
+  <data name="Community Tools: Failed" xml:space="preserve">
+    <value>Fallite</value>
+  </data>
+  <data name="Community Tools: Free to use and free of ads. A tip jar or community fund covering your hosting is fine — a supporter tier that unlocks features is not. Anything built to turn a profit gets removed." xml:space="preserve">
+    <value>Gratis da usare e senza pubblicità. Un barattolo delle mance o un fondo della comunità che copra l'hosting va bene — un livello da sostenitore che sblocca funzioni no. Tutto ciò che punta al profitto viene rimosso.</value>
+  </data>
+  <data name="Community Tools: Generate one" xml:space="preserve">
+    <value>Generane uno</value>
+  </data>
+  <data name="Community Tools: Have an invite link?" xml:space="preserve">
+    <value>Hai un link d'invito?</value>
+  </data>
+  <data name="Community Tools: I have read these, and my tool follows them." xml:space="preserve">
+    <value>Le ho lette, e il mio strumento le rispetta.</value>
+  </data>
+  <data name="Community Tools: I store a hash, not the key. If you lose it, create a new one — you can run two keys at once, so replacing one costs no downtime." xml:space="preserve">
+    <value>Salvo un hash, non la chiave. Se la perdi creane un'altra — puoi tenere due chiavi insieme, quindi sostituirne una non costa tempo di fermo.</value>
+  </data>
+  <data name="Community Tools: I trust {0} — connect" xml:space="preserve">
+    <value>Mi fido di {0} — collega</value>
+  </data>
+  <data name="Community Tools: I understand {0} will be able to act as me on piugame.com, including deleting my account there." xml:space="preserve">
+    <value>Capisco che {0} potrà agire come me su piugame.com, compresa la cancellazione del mio account lì.</value>
+  </data>
+  <data name="Community Tools: In Swagger: press Authorize and paste the key into toolKey — the key on its own, without the word Bearer." xml:space="preserve">
+    <value>In Swagger: premi Authorize e incolla la chiave in toolKey — solo la chiave, senza la parola Bearer.</value>
+  </data>
+  <data name="Community Tools: Invite links" xml:space="preserve">
+    <value>Link d'invito</value>
+  </data>
+  <data name="Community Tools: invited you to connect" xml:space="preserve">
+    <value>ti ha invitato a collegarti</value>
+  </data>
+  <data name="Community Tools: It may have been revoked, or the tool may be gone. Ask whoever sent it for a fresh link." xml:space="preserve">
+    <value>Potrebbe essere stato revocato, o lo strumento non esiste più. Chiedi un link nuovo a chi te l'ha mandato.</value>
+  </data>
+  <data name="Community Tools: It reads player scores" xml:space="preserve">
+    <value>Legge i punteggi dei giocatori</value>
+  </data>
+  <data name="Community Tools: Its keys stop working, its webhooks stop firing, and the {0} players connected to it lose access." xml:space="preserve">
+    <value>Le sue chiavi smettono di funzionare, i suoi webhook smettono di partire e {0} giocatori collegati perdono l'accesso.</value>
+  </data>
+  <data name="Community Tools: Just a directory entry pointing at your site. No key, no API, no webhooks." xml:space="preserve">
+    <value>Solo una scheda nell'elenco che punta al tuo sito. Niente chiave, niente API, niente webhook.</value>
+  </data>
+  <data name="Community Tools: Keep it" xml:space="preserve">
+    <value>Lascia così</value>
+  </data>
+  <data name="Community Tools: Key" xml:space="preserve">
+    <value>Chiave</value>
+  </data>
+  <data name="Community Tools: Key name" xml:space="preserve">
+    <value>Nome della chiave</value>
+  </data>
+  <data name="Community Tools: Language" xml:space="preserve">
+    <value>Linguaggio</value>
+  </data>
+  <data name="Community Tools: Last used {0}" xml:space="preserve">
+    <value>Ultimo utilizzo {0}</value>
+  </data>
+  <data name="Community Tools: Leave" xml:space="preserve">
+    <value>Esci</value>
+  </data>
+  <data name="Community Tools: Lift ban" xml:space="preserve">
+    <value>Revoca il ban</value>
+  </data>
+  <data name="Community Tools: Link your Discord first. Links you’ve already shared start working as soon as you do." xml:space="preserve">
+    <value>Prima collega il tuo Discord. I link che hai già condiviso inizieranno a funzionare appena lo fai.</value>
+  </data>
+  <data name="Community Tools: Link your Discord to let other players share their scores with this tool. It guarantees DrMurloc can contact you if anything goes wrong, for your players or for you." xml:space="preserve">
+    <value>Collega il tuo Discord per permettere agli altri giocatori di condividere i loro punteggi con questo strumento. Così DrMurloc ha la certezza di poterti contattare se qualcosa va storto, per i tuoi giocatori o per te.</value>
+  </data>
+  <data name="Community Tools: linked" xml:space="preserve">
+    <value>collegato</value>
+  </data>
+  <data name="Community Tools: Listing only" xml:space="preserve">
+    <value>Solo in elenco</value>
+  </data>
+  <data name="Community Tools: Locked: every connected player must agree to it individually, so this can only be turned on while no one is connected." xml:space="preserve">
+    <value>Bloccato: ogni giocatore collegato deve accettarlo singolarmente, quindi si può attivare solo senza nessuno collegato.</value>
+  </data>
+  <data name="Community Tools: Make a tool" xml:space="preserve">
+    <value>Crea uno strumento</value>
+  </data>
+  <data name="Community Tools: Manage opens their console, with a banner saying whose tool it is. The maker is not told." xml:space="preserve">
+    <value>Gestisci apre la loro console, con un avviso che dice di chi è lo strumento. A chi l'ha fatto non viene detto nulla.</value>
+  </data>
+  <data name="Community Tools: Needs an API key. You call the API, or PIU Scores calls you." xml:space="preserve">
+    <value>Serve una chiave API. Chiami tu l'API, oppure PIU Scores chiama te.</value>
+  </data>
+  <data name="Community Tools: Never" xml:space="preserve">
+    <value>Mai</value>
+  </data>
+  <data name="Community Tools: Never expires" xml:space="preserve">
+    <value>Non scade mai</value>
+  </data>
+  <data name="Community Tools: Never used" xml:space="preserve">
+    <value>Mai usata</value>
+  </data>
+  <data name="Community Tools: New invite link" xml:space="preserve">
+    <value>Nuovo link d'invito</value>
+  </data>
+  <data name="Community Tools: New tool" xml:space="preserve">
+    <value>Nuovo strumento</value>
+  </data>
+  <data name="Community Tools: No money in it." xml:space="preserve">
+    <value>Niente soldi di mezzo.</value>
+  </data>
+  <data name="Community Tools: No source published" xml:space="preserve">
+    <value>Nessun codice pubblicato</value>
+  </data>
+  <data name="Community Tools: No tools can read your scores" xml:space="preserve">
+    <value>Nessuno strumento può leggere i tuoi punteggi</value>
+  </data>
+  <data name="Community Tools: Nobody can connect through these links yet." xml:space="preserve">
+    <value>Nessuno può ancora collegarsi con questi link.</value>
+  </data>
+  <data name="Community Tools: None" xml:space="preserve">
+    <value>Nessuna</value>
+  </data>
+  <data name="Community Tools: None given" xml:space="preserve">
+    <value>Non indicato</value>
+  </data>
+  <data name="Community Tools: Not linked" xml:space="preserve">
+    <value>Non collegato</value>
+  </data>
+  <data name="Community Tools: Not listed" xml:space="preserve">
+    <value>Non in elenco</value>
+  </data>
+  <data name="Community Tools: Not now" xml:space="preserve">
+    <value>Non ora</value>
+  </data>
+  <data name="Community Tools: Not verified — nothing is being sent" xml:space="preserve">
+    <value>Non verificato — non viene inviato nulla</value>
+  </data>
+  <data name="Community Tools: Notes" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Community Tools: Nothing" xml:space="preserve">
+    <value>Niente</value>
+  </data>
+  <data name="Community Tools: Nothing waiting." xml:space="preserve">
+    <value>Niente in attesa.</value>
+  </data>
+  <data name="Community Tools: Nothing yet." xml:space="preserve">
+    <value>Ancora niente.</value>
+  </data>
+  <data name="Community Tools: Off" xml:space="preserve">
+    <value>Disattivata</value>
+  </data>
+  <data name="Community Tools: Off means only people who connect to you directly." xml:space="preserve">
+    <value>Se lo disattivi, entra solo chi si collega direttamente.</value>
+  </data>
+  <data name="Community Tools: only you" xml:space="preserve">
+    <value>solo tu</value>
+  </data>
+  <data name="Community Tools: Only you can use this tool right now." xml:space="preserve">
+    <value>Per ora solo tu puoi usare questo strumento.</value>
+  </data>
+  <data name="Community Tools: Paste the whole link, or just the code at the end of it." xml:space="preserve">
+    <value>Incolla il link intero, o solo il codice finale.</value>
+  </data>
+  <data name="Community Tools: Pick where to deliver, or choose Nothing." xml:space="preserve">
+    <value>Scegli dove consegnare, oppure seleziona Niente.</value>
+  </data>
+  <data name="Community Tools: PIU Scores was built on the principle that we, Pump It Up players, are all one community, divided only by physical distance. Aim to connect that community." xml:space="preserve">
+    <value>PIU Scores è nato dall'idea che noi che giochiamo a Pump It Up siamo una sola comunità, divisa solo dalla distanza fisica. Punta a unirla.</value>
+  </data>
+  <data name="Community Tools: PIUGame session" xml:space="preserve">
+    <value>Sessione PIUGame</value>
+  </data>
+  <data name="Community Tools: player" xml:space="preserve">
+    <value>giocatore</value>
+  </data>
+  <data name="Community Tools: players" xml:space="preserve">
+    <value>giocatori</value>
+  </data>
+  <data name="Community Tools: Public source repository" xml:space="preserve">
+    <value>Repository pubblico del codice</value>
+  </data>
+  <data name="Community Tools: Registered" xml:space="preserve">
+    <value>Registrato</value>
+  </data>
+  <data name="Community Tools: Reject" xml:space="preserve">
+    <value>Rifiuta</value>
+  </data>
+  <data name="Community Tools: Review queue" xml:space="preserve">
+    <value>Coda di revisione</value>
+  </data>
+  <data name="Community Tools: Revoke" xml:space="preserve">
+    <value>Revoca</value>
+  </data>
+  <data name="Community Tools: Revoke key" xml:space="preserve">
+    <value>Revoca chiave</value>
+  </data>
+  <data name="Community Tools: Revoke {0}?" xml:space="preserve">
+    <value>Revocare {0}?</value>
+  </data>
+  <data name="Community Tools: Save a verification secret first." xml:space="preserve">
+    <value>Salva prima un segreto di verifica.</value>
+  </data>
+  <data name="Community Tools: Save first." xml:space="preserve">
+    <value>Salva prima.</value>
+  </data>
+  <data name="Community Tools: Score Push" xml:space="preserve">
+    <value>Push dei punteggi</value>
+  </data>
+  <data name="Community Tools: Send a test" xml:space="preserve">
+    <value>Invia un test</value>
+  </data>
+  <data name="Community Tools: Send it like this" xml:space="preserve">
+    <value>Inviala così</value>
+  </data>
+  <data name="Community Tools: Set" xml:space="preserve">
+    <value>Impostato</value>
+  </data>
+  <data name="Community Tools: Sign in to continue" xml:space="preserve">
+    <value>Accedi per continuare</value>
+  </data>
+  <data name="Community Tools: Site only" xml:space="preserve">
+    <value>Solo sito</value>
+  </data>
+  <data name="Community Tools: Source" xml:space="preserve">
+    <value>Codice</value>
+  </data>
+  <data name="Community Tools: Stay in good standing." xml:space="preserve">
+    <value>Resta in buoni rapporti.</value>
+  </data>
+  <data name="Community Tools: Stay reachable." xml:space="preserve">
+    <value>Resta raggiungibile.</value>
+  </data>
+  <data name="Community Tools: That is control of your PIUGame account, not just your scores. You’ll see the full warning before anything is shared." xml:space="preserve">
+    <value>È il controllo del tuo account PIUGame, non solo dei tuoi punteggi. Vedrai l'avviso completo prima che venga condiviso qualcosa.</value>
+  </data>
+  <data name="Community Tools: The maker sees this on their tool page." xml:space="preserve">
+    <value>Chi lo sviluppa vedrà questo sulla pagina del suo strumento.</value>
+  </data>
+  <data name="Community Tools: The piugame.com session key is forwarded so you run your own import." xml:space="preserve">
+    <value>Ti arriva la chiave di sessione di piugame.com: l'importazione la fai tu.</value>
+  </data>
+  <data name="Community Tools: The server rule is “Don’t Be An Asshole”, and it covers toolmakers too. I can remove a tool for any reason — including anything discriminatory, or aimed at excluding or antagonising any Pump It Up community members." xml:space="preserve">
+    <value>La regola del server è «Don't Be An Asshole», e vale anche per chi fa strumenti. Posso rimuovere uno strumento per qualsiasi motivo — compreso qualunque comportamento discriminatorio, o mirato a escludere o infastidire membri della comunità di Pump It Up.</value>
+  </data>
+  <data name="Community Tools: This gives {0} control of your PIUGame account." xml:space="preserve">
+    <value>Questo dà a {0} il controllo del tuo account PIUGame.</value>
+  </data>
+  <data name="Community Tools: This invite link doesn’t work" xml:space="preserve">
+    <value>Questo link d'invito non funziona</value>
+  </data>
+  <data name="Community Tools: This tool asks for your PIUGame session" xml:space="preserve">
+    <value>Questo strumento chiede la tua sessione PIUGame</value>
+  </data>
+  <data name="Community Tools: This tool asks players for their PIUGame session, not just their scores. Listing it puts that request in front of everyone — each player still has to accept the warning, but only approve this if you know who runs it." xml:space="preserve">
+    <value>Questo strumento chiede ai giocatori la loro sessione PIUGame, non solo i punteggi. Metterlo in elenco porta quella richiesta davanti a tutti — ogni giocatore deve comunque accettare l'avviso, ma approvalo solo se sai chi lo gestisce.</value>
+  </data>
+  <data name="Community Tools: To use a different account, change it on your {0}." xml:space="preserve">
+    <value>Per usare un altro account, cambialo nella tua {0}.</value>
+  </data>
+  <data name="Community Tools: Tool Review" xml:space="preserve">
+    <value>Revisione strumenti</value>
+  </data>
+  <data name="Community Tools: Toolmakers stay in the PIU Scores Discord, so I can message you when something goes wrong." xml:space="preserve">
+    <value>Chi fa strumenti resta nel Discord di PIU Scores, così posso scriverti quando qualcosa va storto.</value>
+  </data>
+  <data name="Community Tools: Tools appear here when a maker asks to be listed publicly." xml:space="preserve">
+    <value>Gli strumenti compaiono qui quando chi li ha creati chiede di metterli in elenco.</value>
+  </data>
+  <data name="Community Tools: Tools that help players understand the game — score distributions, progress, analysis anyone can use. A tool built for one person’s edge, like scouting opponents before a tournament, gets removed, and its maker does not get to make more." xml:space="preserve">
+    <value>Strumenti che aiutano a capire il gioco — distribuzione dei punteggi, progressi, analisi utili a tutti. Uno strumento fatto per il vantaggio di una sola persona, come studiare gli avversari prima di un torneo, viene rimosso, e chi l'ha fatto non ne fa altri.</value>
+  </data>
+  <data name="Community Tools: Verified {0}" xml:space="preserve">
+    <value>Verificato il {0}</value>
+  </data>
+  <data name="Community Tools: Verified — deliveries are on." xml:space="preserve">
+    <value>Verificato — le consegne sono attive.</value>
+  </data>
+  <data name="Community Tools: Verify" xml:space="preserve">
+    <value>Verifica</value>
+  </data>
+  <data name="Community Tools: Visit site" xml:space="preserve">
+    <value>Vai al sito</value>
+  </data>
+  <data name="Community Tools: Waiting on a human — give them a nudge" xml:space="preserve">
+    <value>Serve che ci guardi una persona — fatti sentire</value>
+  </data>
+  <data name="Community Tools: What it will be able to read" xml:space="preserve">
+    <value>Cosa potrà leggere</value>
+  </data>
+  <data name="Community Tools: What should they change?" xml:space="preserve">
+    <value>Cosa dovrebbe cambiare?</value>
+  </data>
+  <data name="Community Tools: Who can read your scores" xml:space="preserve">
+    <value>Chi può leggere i tuoi punteggi</value>
+  </data>
+  <data name="Community Tools: You are connected to your own tool, so you always have one real player to build against." xml:space="preserve">
+    <value>Sei collegato al tuo stesso strumento, quindi hai sempre un giocatore vero su cui lavorare.</value>
+  </data>
+  <data name="Community Tools: Your scores, your plates and your player profile, on every mix you’ve played. It cannot record scores, change anything, or act as you." xml:space="preserve">
+    <value>I tuoi punteggi, i tuoi plate e il tuo profilo giocatore, su ogni Mix a cui hai giocato. Non può registrare punteggi, modificare nulla, né agire al posto tuo.</value>
+  </data>
+  <data name="Community Tools: Your tools" xml:space="preserve">
+    <value>I tuoi strumenti</value>
+  </data>
+  <data name="Community Tools: You’ll come back here after signing in. Nothing is shared until you press Connect." xml:space="preserve">
+    <value>Tornerai qui dopo l'accesso. Non viene condiviso nulla finché non premi Collega.</value>
+  </data>
+  <data name="Community Tools: You’re editing {0}’s tool as an admin." xml:space="preserve">
+    <value>Stai modificando lo strumento di {0} come amministratore.</value>
+  </data>
+  <data name="Community Tools: {0} and {1}" xml:space="preserve">
+    <value>{0} e {1}</value>
+  </data>
+  <data name="Community Tools: {0} can no longer make tools." xml:space="preserve">
+    <value>{0} non può più fare strumenti.</value>
+  </data>
+  <data name="Community Tools: {0} can no longer read your scores" xml:space="preserve">
+    <value>{0} non può più leggere i tuoi punteggi</value>
+  </data>
+  <data name="Community Tools: {0} can now read your scores" xml:space="preserve">
+    <value>{0} ora può leggere i tuoi punteggi</value>
+  </data>
+  <data name="Community Tools: {0} can’t connect players yet" xml:space="preserve">
+    <value>{0} non può ancora collegare giocatori</value>
+  </data>
+  <data name="Community Tools: {0} expires in {1} days" xml:space="preserve">
+    <value>{0} scade tra {1} giorni</value>
+  </data>
+  <data name="Community Tools: {0} needs your PIUGame session" xml:space="preserve">
+    <value>{0} richiede la tua sessione PIUGame</value>
+  </data>
+  <data name="Community Tools: {0} open" xml:space="preserve">
+    <value>Attivi: {0}</value>
+  </data>
+  <data name="Community Tools: {0} player" xml:space="preserve">
+    <value>{0} giocatore</value>
+  </data>
+  <data name="Community Tools: {0} players" xml:space="preserve">
+    <value>{0} giocatori</value>
+  </data>
+  <data name="Community Tools: “Never” means never" xml:space="preserve">
+    <value>«Mai» vuol dire mai</value>
+  </data>
+  <data name="Community Tools: “{0}” isn’t a valid link. Include https://" xml:space="preserve">
+    <value>«{0}» non è un link valido. Includi https://</value>
   </data>
   <data name="Community Vote" xml:space="preserve">
     <value>Voto della community</value>
@@ -3106,6 +3682,9 @@
   <data name="Couldn't unlock your saved password. Enter it to import." xml:space="preserve">
     <value>Impossibile sbloccare la password salvata. Inseriscila per importare.</value>
   </data>
+  <data name="couldn’t be reached" xml:space="preserve">
+    <value>era irraggiungibile</value>
+  </data>
   <data name="Couldn’t disconnect {0}." xml:space="preserve">
     <value>Impossibile scollegare {0}.</value>
   </data>
@@ -3170,11 +3749,17 @@
   <data name="Create a match first" xml:space="preserve">
     <value>Crea prima un match</value>
   </data>
+  <data name="Create a replacement now and run both until you’ve swapped it over." xml:space="preserve">
+    <value>Crea subito una sostituta e tieni attive entrambe finché non hai completato il passaggio.</value>
+  </data>
   <data name="Create a tool" xml:space="preserve">
     <value>Crea uno strumento</value>
   </data>
   <data name="Create an API key" xml:space="preserve">
     <value>Crea una chiave API</value>
+  </data>
+  <data name="Create another key" xml:space="preserve">
+    <value>Crea un'altra chiave</value>
   </data>
   <data name="Create API key" xml:space="preserve">
     <value>Crea chiave API</value>
@@ -3187,6 +3772,9 @@
   </data>
   <data name="Create key" xml:space="preserve">
     <value>Crea chiave</value>
+  </data>
+  <data name="Create one" xml:space="preserve">
+    <value>Creane una</value>
   </data>
   <data name="Create Song" xml:space="preserve">
     <value>Crea canzone</value>
@@ -3271,6 +3859,12 @@
   </data>
   <data name="Date" xml:space="preserve">
     <value>Data</value>
+  </data>
+  <data name="Day" xml:space="preserve">
+    <value>Giorno</value>
+  </data>
+  <data name="Day by day" xml:space="preserve">
+    <value>Giorno per giorno</value>
   </data>
   <data name="Days" xml:space="preserve">
     <value>Giorni</value>
@@ -3401,6 +3995,9 @@
   <data name="Delete {0}" xml:space="preserve">
     <value>Elimina {0}</value>
   </data>
+  <data name="Delete {0}?" xml:space="preserve">
+    <value>Eliminare {0}?</value>
+  </data>
   <data name="Deleted" xml:space="preserve">
     <value>Eliminato.</value>
   </data>
@@ -3415,6 +4012,9 @@
   </data>
   <data name="Delivered" xml:space="preserve">
     <value>Consegnata</value>
+  </data>
+  <data name="Delivered, over a column of numbers" xml:space="preserve">
+    <value>Consegnate</value>
   </data>
   <data name="Deliveries" xml:space="preserve">
     <value>Consegne</value>
@@ -3457,6 +4057,9 @@
   </data>
   <data name="Didn't quite make the cut ({0})" xml:space="preserve">
     <value>Non ce l'hanno fatta per poco ({0})</value>
+  </data>
+  <data name="didn’t take it" xml:space="preserve">
+    <value>ha rifiutato</value>
   </data>
   <data name="Difference" xml:space="preserve">
     <value>Differenza</value>
@@ -3512,6 +4115,12 @@
   <data name="Disconnect {0}?" xml:space="preserve">
     <value>Scollegare {0}?</value>
   </data>
+  <data name="Disconnected just now" xml:space="preserve">
+    <value>Appena scollegato</value>
+  </data>
+  <data name="Disconnected just now. A PIUGame key it already has works until piugame.com expires it." xml:space="preserve">
+    <value>Appena scollegato. Se ha già una chiave PIUGame, quella funziona finché piugame.com non la fa scadere.</value>
+  </data>
   <data name="Discord" xml:space="preserve">
     <value>Discord</value>
   </data>
@@ -3526,6 +4135,9 @@
   </data>
   <data name="Discord error {0}" xml:space="preserve">
     <value>Errore Discord {0}</value>
+  </data>
+  <data name="Discord isn’t linked. Nobody else can connect until it is. You can link it as soon as the tool exists." xml:space="preserve">
+    <value>Discord non è collegato. Finché non lo è, non può entrare nessun altro. Potrai collegarlo appena lo strumento esiste.</value>
   </data>
   <data name="Discord manages this role, so nobody can hand it out." xml:space="preserve">
     <value>Discord gestisce questo ruolo, quindi nessuno può assegnarlo.</value>
@@ -3544,6 +4156,9 @@
   </data>
   <data name="Discord, wired in" xml:space="preserve">
     <value>Discord, collegato</value>
+  </data>
+  <data name="Discord: {0}." xml:space="preserve">
+    <value>Discord: {0}.</value>
   </data>
   <data name="discount for peers who outgrew the score" xml:space="preserve">
     <value>sconto per i giocatori che hanno superato il proprio punteggio</value>
@@ -3669,6 +4284,12 @@
   <data name="Download the chart list as a spreadsheet" xml:space="preserve">
     <value>Scarica la lista dei chart come foglio di calcolo</value>
   </data>
+  <data name="Download the guide" xml:space="preserve">
+    <value>Scarica la guida</value>
+  </data>
+  <data name="Download the schema" xml:space="preserve">
+    <value>Scarica lo schema</value>
+  </data>
   <data name="Download, undo an import, delete" xml:space="preserve">
     <value>Scarica, annulla un'importazione, elimina</value>
   </data>
@@ -3731,6 +4352,12 @@
   </data>
   <data name="DrMurloc can reach you here if anything goes wrong." xml:space="preserve">
     <value>DrMurloc può contattarti qui se qualcosa va storto.</value>
+  </data>
+  <data name="DrMurloc hears about it from you, on Discord. Until it’s approved it isn’t in the directory. Everything else keeps working, and you can still change what’s here." xml:space="preserve">
+    <value>DrMurloc lo viene a sapere da te, su Discord. Finché non è approvato non è in elenco. Tutto il resto continua a funzionare, e puoi ancora cambiare ciò che c'è qui.</value>
+  </data>
+  <data name="DrMurloc looks at every tool before it’s listed." xml:space="preserve">
+    <value>DrMurloc guarda ogni strumento prima che entri in elenco.</value>
   </data>
   <data name="DrMurloc's Rules for Comments" xml:space="preserve">
     <value>Le regole di DrMurloc per i commenti</value>
@@ -3914,6 +4541,9 @@
   <data name="Every call a tool can make" xml:space="preserve">
     <value>Tutte le chiamate che uno strumento può fare</value>
   </data>
+  <data name="Every call and every delivery is counted here." xml:space="preserve">
+    <value>Qui si contano tutte le chiamate e tutte le consegne.</value>
+  </data>
   <data name="Every channel picked; the same as nothing picked." xml:space="preserve">
     <value>Con tutti i canali selezionati è come senza selezione.</value>
   </data>
@@ -3953,6 +4583,9 @@
   <data name="Every eligible chart has been featured." xml:space="preserve">
     <value>Tutti i chart idonei sono già stati proposti.</value>
   </data>
+  <data name="Every endpoint, in Swagger" xml:space="preserve">
+    <value>Tutti gli endpoint, in Swagger</value>
+  </data>
   <data name="Every feed can post in its own language — pick one when registering; replies to commands follow each player's account language." xml:space="preserve">
     <value>Ogni feed può pubblicare nella propria lingua — sceglila alla registrazione; le risposte ai comandi seguono la lingua dell'account di ogni giocatore.</value>
   </data>
@@ -3979,6 +4612,9 @@
   </data>
   <data name="Every line is {0} minutes." xml:space="preserve">
     <value>Ogni riga vale {0} minuti.</value>
+  </data>
+  <data name="Every listed tool reads your scores already." xml:space="preserve">
+    <value>Tutti gli strumenti in elenco leggono già i tuoi punteggi.</value>
   </data>
   <data name="Every Miss on plays that came with judgments." xml:space="preserve">
     <value>Ogni Miss nei tentativi arrivati con i giudizi.</value>
@@ -4046,6 +4682,9 @@
   <data name="Every play the Watcher or another tool sent, Limbo Days included." xml:space="preserve">
     <value>Ogni tentativo inviato dal Watcher o da un altro strumento, Giorni Limbo compresi.</value>
   </data>
+  <data name="Every press on Visit or on its source code in the directory is counted here." xml:space="preserve">
+    <value>Qui si contano i clic su «Vai al sito» e sul codice sorgente nell'elenco.</value>
+  </data>
   <data name="Every Pump It Up Phoenix score is judgement-weighted accuracy out of 1,000,000 — half a percent of it is combo." xml:space="preserve">
     <value>Ogni punteggio di Pump It Up Phoenix è precisione pesata sui giudizi su 1.000.000 — mezzo percento è combo.</value>
   </data>
@@ -4082,6 +4721,9 @@
   <data name="Every tag that vanished, including the ones that merged themselves. A rule that has stopped finding renames looks like a quiet week unless you can see all of it." xml:space="preserve">
     <value>Ogni tag sparito, compresi quelli che si sono uniti da soli. Una regola che ha smesso di trovare cambi di nome sembra una settimana tranquilla se non puoi vedere tutto.</value>
   </data>
+  <data name="Every time you import, it also gets your PIUGame session." xml:space="preserve">
+    <value>Ogni volta che importi, riceve anche la tua sessione PIUGame.</value>
+  </data>
   <data name="Every time you import, PIU Scores hands this tool the session key it uses to sign in to piugame.com as you. While that key is alive it can do anything you can do there — change your card, change your settings, delete your PIUGame account." xml:space="preserve">
     <value>Ogni volta che importi, PIU Scores consegna a questo strumento la chiave di sessione con cui accede a piugame.com come te. Finché quella chiave è viva può fare tutto quello che puoi fare tu lì — cambiare la tua card, cambiare le tue impostazioni, cancellare il tuo account PIUGame.</value>
   </data>
@@ -4099,6 +4741,9 @@
   </data>
   <data name="Everybody else" xml:space="preserve">
     <value>Tutti gli altri</value>
+  </data>
+  <data name="Everybody who shares with all tools comes in at once, unless you turn that line off first." xml:space="preserve">
+    <value>Chi condivide con tutti gli strumenti entra subito, a meno che prima tu non disattivi quella linea.</value>
   </data>
   <data name="Everybody's Player Two" xml:space="preserve">
     <value>Il Player 2 di tutti</value>
@@ -4208,11 +4853,17 @@
   <data name="Expired" xml:space="preserve">
     <value>Scaduta</value>
   </data>
+  <data name="Expired {0}" xml:space="preserve">
+    <value>Scaduta il {0}</value>
+  </data>
   <data name="Expires" xml:space="preserve">
     <value>Scadenza</value>
   </data>
   <data name="Expires (optional)" xml:space="preserve">
     <value>Scadenza (opzionale)</value>
+  </data>
+  <data name="Expires in {0} day" xml:space="preserve">
+    <value>Scade tra {0} giorno</value>
   </data>
   <data name="Expires in {0} days" xml:space="preserve">
     <value>Scade tra {0} giorni</value>
@@ -4261,6 +4912,9 @@
   </data>
   <data name="Failed: {0}{1}" xml:space="preserve">
     <value>Errore: {0}{1}</value>
+  </data>
+  <data name="Failing" xml:space="preserve">
+    <value>In errore</value>
   </data>
   <data name="Fails" xml:space="preserve">
     <value>Break</value>
@@ -4375,6 +5029,9 @@
   </data>
   <data name="filled in from {0}" xml:space="preserve">
     <value>compilato da {0}</value>
+  </data>
+  <data name="Filled in with this tool’s own values." xml:space="preserve">
+    <value>Già compilato con i valori di questo strumento.</value>
   </data>
   <data name="Filling in the max combos that are missing. Nothing is announced." xml:space="preserve">
     <value>Aggiunta dei combo massimi mancanti. Non viene annunciato nulla.</value>
@@ -4590,6 +5247,9 @@
   <data name="For competitors" xml:space="preserve">
     <value>Per i competitori</value>
   </data>
+  <data name="For players asked one by one" xml:space="preserve">
+    <value>Per giocatori invitati uno per uno</value>
+  </data>
   <data name="For PUMBILITY, sessions and imports" xml:space="preserve">
     <value>Per PUMBILITY, sessioni e importazioni</value>
   </data>
@@ -4607,6 +5267,9 @@
   </data>
   <data name="For you" xml:space="preserve">
     <value>Per te</value>
+  </data>
+  <data name="For your AI agent" xml:space="preserve">
+    <value>Per il tuo agente AI</value>
   </data>
   <data name="For your community" xml:space="preserve">
     <value>Per la tua community</value>
@@ -4682,6 +5345,9 @@
   </data>
   <data name="From their PIU Scores account, not the official board" xml:space="preserve">
     <value>Dal loro account PIU Scores, non dalla classifica ufficiale</value>
+  </data>
+  <data name="From which mixes" xml:space="preserve">
+    <value>Da quali Mix</value>
   </data>
   <data name="From {0}" xml:space="preserve">
     <value>Da {0}</value>
@@ -4796,6 +5462,12 @@
   </data>
   <data name="Give members a Discord role when they earn a Phoenix 2 title. Roles are kept in step automatically — nobody has to ask." xml:space="preserve">
     <value>Dai ai membri un ruolo Discord quando ottengono un titolo Phoenix 2. I ruoli restano allineati da soli: nessuno deve chiedere.</value>
+  </data>
+  <data name="Give PIU Scores your server’s address, and its path fills in here." xml:space="preserve">
+    <value>Dai a PIU Scores l'indirizzo del tuo server, e qui comparirà il suo percorso.</value>
+  </data>
+  <data name="Give them a nudge on Discord" xml:space="preserve">
+    <value>Fatti sentire su Discord</value>
   </data>
   <data name="Glow" xml:space="preserve">
     <value>Bagliore</value>
@@ -5091,6 +5763,9 @@
   <data name="Head TO" xml:space="preserve">
     <value>TO capo</value>
   </data>
+  <data name="Header required for PIUGame session, so your server can tell PIU Scores from anyone else." xml:space="preserve">
+    <value>Con la sessione PIUGame l'header è obbligatorio, così il tuo server distingue PIU Scores da chiunque altro.</value>
+  </data>
   <data name="Header required for PIUGame session, so your server knows it is you receiving user sessions." xml:space="preserve">
     <value>L'intestazione è obbligatoria per la modalità sessione PIUGame, così il tuo server sa che sei tu a ricevere le sessioni degli utenti.</value>
   </data>
@@ -5250,6 +5925,9 @@
   <data name="How close were you to the next letter?" xml:space="preserve">
     <value>Quanto eri vicino alla lettera successiva?</value>
   </data>
+  <data name="How each one stands, and the way into it." xml:space="preserve">
+    <value>Come vanno, e da qui li apri.</value>
+  </data>
   <data name="How each skill runs against your own average" xml:space="preserve">
     <value>Come va ogni abilità rispetto alla tua media</value>
   </data>
@@ -5336,6 +6014,12 @@
   </data>
   <data name="How much of every folder you've cleared, per level." xml:space="preserve">
     <value>Quanto hai superato di ogni cartella, per livello.</value>
+  </data>
+  <data name="How players come in" xml:space="preserve">
+    <value>Come entrano i giocatori</value>
+  </data>
+  <data name="How players see it" xml:space="preserve">
+    <value>Come lo vedono i giocatori</value>
   </data>
   <data name="How rare" xml:space="preserve">
     <value>Rarità</value>
@@ -5441,6 +6125,9 @@
   </data>
   <data name="If the buzzer goes mid-song, finish it: it counts in full. Closing on a full song is the classic move." xml:space="preserve">
     <value>Se la sirena suona a metà brano, finiscilo: conta per intero. Chiudere con una full song è la mossa classica.</value>
+  </data>
+  <data name="If you ask to be listed, DrMurloc reads it before approving." xml:space="preserve">
+    <value>Se chiedi di entrare in elenco, DrMurloc legge il codice prima di approvare.</value>
   </data>
   <data name="If you leave this page or cancel, the upload will stop but you will not lose any scores that have already been recorded from your upload." xml:space="preserve">
     <value>Se lasci questa pagina o annulli, il caricamento si fermerà ma non perderai i punteggi già registrati dal tuo upload.</value>
@@ -5619,6 +6306,9 @@
   <data name="In Swagger: press Authorize and paste the key into toolKey — the key on its own, without the word Bearer." xml:space="preserve">
     <value>In Swagger: premi Authorize e incolla la chiave in toolKey — solo la chiave, senza la parola Bearer.</value>
   </data>
+  <data name="In the directory" xml:space="preserve">
+    <value>In elenco</value>
+  </data>
   <data name="In the pools above, plates carry {0} of the number." xml:space="preserve">
     <value>Nei pool sopra, i plate pesano il {0} del numero.</value>
   </data>
@@ -5755,6 +6445,18 @@
   <data name="It also explains the pools above: everyone has already taken the cheap lever, so what is left to climb is level." xml:space="preserve">
     <value>Spiega anche i pool sopra: tutti hanno già tirato la leva economica, quindi ciò che resta da scalare è il livello.</value>
   </data>
+  <data name="It also gets your PIUGame session at every import, until you disconnect it on Community Tools." xml:space="preserve">
+    <value>Riceve anche la tua sessione PIUGame a ogni importazione, finché non lo scolleghi da Strumenti della community.</value>
+  </data>
+  <data name="It answered {0}, but without the secret." xml:space="preserve">
+    <value>Ha risposto {0}, ma senza il segreto.</value>
+  </data>
+  <data name="It answered {0}." xml:space="preserve">
+    <value>Ha risposto {0}.</value>
+  </data>
+  <data name="It asks for the PIUGame session" xml:space="preserve">
+    <value>Chiede la sessione PIUGame</value>
+  </data>
   <data name="It beat you ten times. You came back and passed it." xml:space="preserve">
     <value>Il chart ha vinto 10 volte. L'ultimo round è stato tuo.</value>
   </data>
@@ -5764,14 +6466,35 @@
   <data name="It beat you. You came back and passed it." xml:space="preserve">
     <value>Prima ha vinto il chart. Poi hai vinto tu.</value>
   </data>
+  <data name="It calls {0}." xml:space="preserve">
+    <value>Chiama {0}.</value>
+  </data>
+  <data name="It can already read the {0} player who shares with all tools." xml:space="preserve">
+    <value>Può già leggere i punteggi di {0} giocatore: quello che condivide con tutti gli strumenti.</value>
+  </data>
+  <data name="It can already read the {0} players who share with all tools." xml:space="preserve">
+    <value>Può già leggere i punteggi di {0} giocatori: quelli che condividono con tutti gli strumenti.</value>
+  </data>
   <data name="It cannot record scores or change anything on your account. You can disconnect any time from Community Tools." xml:space="preserve">
     <value>Non può registrare punteggi né modificare nulla del tuo account. Puoi scollegarlo quando vuoi da Strumenti della community.</value>
+  </data>
+  <data name="It can’t read {0} player who shares with all tools any more" xml:space="preserve">
+    <value>Non può più leggere {0} giocatore che condivide con tutti gli strumenti</value>
+  </data>
+  <data name="It can’t read {0} players who share with all tools any more" xml:space="preserve">
+    <value>Non può più leggere {0} giocatori che condividono con tutti gli strumenti</value>
   </data>
   <data name="It comes from best scores or from boards that were kept in full." xml:space="preserve">
     <value>Viene dai punteggi migliori o da classifiche conservate per intero.</value>
   </data>
   <data name="It comes off the {0} {1} board and everyone below it moves up one." xml:space="preserve">
     <value>Esce dalla classifica {0} {1} e tutti quelli sotto salgono di una posizione.</value>
+  </data>
+  <data name="It couldn’t be reached." xml:space="preserve">
+    <value>Non era raggiungibile.</value>
+  </data>
+  <data name="It does because you share with all tools. This link changed nothing." xml:space="preserve">
+    <value>Lo fa perché condividi con tutti gli strumenti. Questo link non ha cambiato nulla.</value>
   </data>
   <data name="It flags your tool for review — then post in the Discord and someone will look. There is no queue anybody watches." xml:space="preserve">
     <value>Segna il tuo strumento per la revisione, poi scrivi sul Discord e qualcuno darà un'occhiata. Non c'è nessuna coda che qualcuno sorvegli.</value>
@@ -5782,11 +6505,17 @@
   <data name="It is not limited to reading scores, and I can't limit it. The key stays valid until piugame.com expires it." xml:space="preserve">
     <value>Non si limita a leggere i punteggi, e non posso limitarlo. La chiave resta valida finché piugame.com non la fa scadere.</value>
   </data>
+  <data name="It is not limited to reading scores, and PIU Scores can’t limit it. The key stays valid until piugame.com expires it." xml:space="preserve">
+    <value>Non si limita a leggere i punteggi, e PIU Scores non può limitarlo. La chiave resta valida finché piugame.com non la fa scadere.</value>
+  </data>
   <data name="It is your session against yourself. No-bar, Banya only, classical only, whatever you want." xml:space="preserve">
     <value>È la tua sessione contro te stesso. Senza barra, solo Banya, solo classica, quello che vuoi.</value>
   </data>
   <data name="It lands at the end, unprotected." xml:space="preserve">
     <value>Finisce in fondo, senza protezione.</value>
+  </data>
+  <data name="It leaves the directory." xml:space="preserve">
+    <value>Esce dall'elenco.</value>
   </data>
   <data name="It may have been replaced by a newer one. Ask them for a fresh link." xml:space="preserve">
     <value>Potrebbe essere stato sostituito da uno più recente. Chiedigli un link nuovo.</value>
@@ -5797,11 +6526,20 @@
   <data name="It moves, and that is the whole answer: score is {0} of the number in {1} and {2} in {3}. The pool’s average level runs {4} → {5} along the way, and S or better {6} → {7} of fifty." xml:space="preserve">
     <value>Si muove, ed è tutta la risposta: il punteggio è il {0} del numero in {1} e il {2} in {3}. Il livello medio del pool va da {4} → {5} lungo la strada, e S o meglio da {6} → {7} su cinquanta.</value>
   </data>
+  <data name="It never expires." xml:space="preserve">
+    <value>Non scade mai.</value>
+  </data>
   <data name="It opens with its hardest {0} seconds — {1}." xml:space="preserve">
     <value>Apre con i suoi {0} secondi più duri — {1}.</value>
   </data>
+  <data name="It read your scores through the switch you just turned off. You can still connect it by itself." xml:space="preserve">
+    <value>Leggeva i tuoi punteggi tramite l'interruttore che hai appena disattivato. Puoi comunque collegare solo questo.</value>
+  </data>
   <data name="It reads player scores" xml:space="preserve">
     <value>Legge i punteggi dei giocatori</value>
+  </data>
+  <data name="It reads them here like any other tool. Your PIU Scores account itself stays under your control. Only connect if you trust the person who runs this tool." xml:space="preserve">
+    <value>Qui li legge come ogni altro strumento. Il tuo account PIU Scores resta sotto il tuo controllo. Collegalo solo se ti fidi di chi gestisce questo strumento.</value>
   </data>
   <data name="It starts private and fully working — invite links, keys and webhooks all function. Listing only puts you in the directory." xml:space="preserve">
     <value>Parte privato e pienamente funzionante — link d'invito, chiavi e webhook funzionano tutti. L'inserimento ti mette solo nell'elenco.</value>
@@ -5811,6 +6549,9 @@
   </data>
   <data name="It starts private and fully working. You can change any of this later." xml:space="preserve">
     <value>Parte privato e pienamente funzionante. Puoi cambiare tutto questo più avanti.</value>
+  </data>
+  <data name="It stops on {0}." xml:space="preserve">
+    <value>Scade il {0}.</value>
   </data>
   <data name="It stops showing, and the thread keeps its shape. The author is not told." xml:space="preserve">
     <value>Smette di comparire e il thread mantiene la sua forma. Chi l’ha scritto non viene avvisato.</value>
@@ -5830,6 +6571,9 @@
   <data name="It will be able to read" xml:space="preserve">
     <value>Potrà leggere</value>
   </data>
+  <data name="It would get your PIUGame session, not just your scores. You see the full warning first." xml:space="preserve">
+    <value>Riceverebbe la tua sessione PIUGame, non solo i punteggi. Prima vedrai l'avviso completo.</value>
+  </data>
   <data name="It's Called Great for a Reason" xml:space="preserve">
     <value>Se si chiama Great, un motivo c'è</value>
   </data>
@@ -5845,23 +6589,68 @@
   <data name="It's still waiting." xml:space="preserve">
     <value>Ti aspetta ancora.</value>
   </data>
+  <data name="Its address wasn’t found." xml:space="preserve">
+    <value>Il suo indirizzo non è stato trovato.</value>
+  </data>
   <data name="Its hardest {0} seconds are {1}, at the very end." xml:space="preserve">
     <value>I suoi {0} secondi più duri sono {1}, proprio alla fine.</value>
   </data>
   <data name="Its hardest {0} seconds are {1}, in the middle." xml:space="preserve">
     <value>I suoi {0} secondi più duri sono {1}, nella parte centrale.</value>
   </data>
+  <data name="Its keys stop working and its webhooks stop firing." xml:space="preserve">
+    <value>Le sue chiavi smettono di funzionare e i suoi webhook smettono di partire.</value>
+  </data>
+  <data name="Its keys stop working, its webhooks stop firing, and the one player connected to it loses access." xml:space="preserve">
+    <value>Le sue chiavi smettono di funzionare, i suoi webhook smettono di partire e l'unico giocatore collegato perde l'accesso.</value>
+  </data>
   <data name="Its keys stop working, its webhooks stop firing, and the {0} players connected to it lose access." xml:space="preserve">
     <value>Le sue chiavi smettono di funzionare, i suoi webhook smettono di partire e i {0} giocatori connessi perdono l'accesso.</value>
   </data>
+  <data name="Its maker hasn’t said what it does." xml:space="preserve">
+    <value>Chi l'ha creato non ha scritto cosa fa.</value>
+  </data>
+  <data name="Its maker is banned" xml:space="preserve">
+    <value>Chi l'ha creato è bannato</value>
+  </data>
   <data name="Its maker still has to link a Discord account, so DrMurloc can reach them if anything goes wrong. Nothing has been shared." xml:space="preserve">
     <value>Chi lo sviluppa deve ancora collegare un account Discord, così DrMurloc può contattarlo se qualcosa va storto. Non è stato condiviso nulla.</value>
+  </data>
+  <data name="Its maker still has to link a Discord account, so DrMurloc, who runs PIU Scores, can reach them if anything goes wrong. Nothing has been shared. Keep the link: it works as soon as they have." xml:space="preserve">
+    <value>Chi l'ha creato deve ancora collegare un account Discord, così DrMurloc, che gestisce PIU Scores, sa chi contattare se qualcosa va storto. Non è stato condiviso nulla. Tieni il link: funzionerà appena l'account sarà collegato.</value>
+  </data>
+  <data name="its maker’s Discord" xml:space="preserve">
+    <value>il Discord di chi l'ha creato</value>
+  </data>
+  <data name="Its site" xml:space="preserve">
+    <value>Il suo sito</value>
+  </data>
+  <data name="Its source code" xml:space="preserve">
+    <value>Codice sorgente</value>
+  </data>
+  <data name="It’s in the review queue" xml:space="preserve">
+    <value>È nella coda di revisione</value>
+  </data>
+  <data name="It’s in your queue" xml:space="preserve">
+    <value>È nella tua coda</value>
+  </data>
+  <data name="It’s only a site. Nothing of yours goes there." xml:space="preserve">
+    <value>È solo un sito. Non riceve nulla di tuo.</value>
   </data>
   <data name="It’s selected. Hold it, then pick Copy." xml:space="preserve">
     <value>È selezionato. Tieni premuto, poi scegli Copia.</value>
   </data>
   <data name="It’s selected. Press {0}." xml:space="preserve">
     <value>È selezionato. Premi {0}.</value>
+  </data>
+  <data name="It’s shown until you say you have it" xml:space="preserve">
+    <value>Visibile finché non dici di averla</value>
+  </data>
+  <data name="It’s your own tool." xml:space="preserve">
+    <value>È il tuo strumento.</value>
+  </data>
+  <data name="It’s {0}’s tool." xml:space="preserve">
+    <value>È lo strumento di {0}.</value>
   </data>
   <data name="I’ve saved it" xml:space="preserve">
     <value>Ho salvato una copia</value>
@@ -5947,6 +6736,9 @@
   <data name="Just stay alive" xml:space="preserve">
     <value>Restare solo vivo</value>
   </data>
+  <data name="Just “this player imported”. You come and fetch what you need." xml:space="preserve">
+    <value>Solo «questo giocatore ha importato». Il resto vieni a prenderlo tu.</value>
+  </data>
   <data name="K-Pop" xml:space="preserve">
     <value>K-Pop</value>
   </data>
@@ -5989,6 +6781,9 @@
   <data name="Kept by {0}–{1}%" xml:space="preserve">
     <value>Tenuta dal {0}–{1}%</value>
   </data>
+  <data name="Kept with the ban. No page shows it." xml:space="preserve">
+    <value>Conservate con il ban. Nessuna pagina le mostra.</value>
+  </data>
   <data name="Key" xml:space="preserve">
     <value>Chiave</value>
   </data>
@@ -6003,6 +6798,9 @@
   </data>
   <data name="Key {0}: {1} API calls" xml:space="preserve">
     <value>Chiave {0}: {1} chiamate API</value>
+  </data>
+  <data name="Keys" xml:space="preserve">
+    <value>Chiavi</value>
   </data>
   <data name="Kind of year" xml:space="preserve">
     <value>Annata</value>
@@ -6208,6 +7006,9 @@
   <data name="Leave without saving?" xml:space="preserve">
     <value>Uscire senza salvare?</value>
   </data>
+  <data name="Leave without this key?" xml:space="preserve">
+    <value>Uscire senza questa chiave?</value>
+  </data>
   <data name="Left" xml:space="preserve">
     <value>Uscite</value>
   </data>
@@ -6238,8 +7039,14 @@
   <data name="Let go to change it" xml:space="preserve">
     <value>Rilascia per sostituire</value>
   </data>
+  <data name="Let it read them again" xml:space="preserve">
+    <value>Lascialo leggere di nuovo</value>
+  </data>
   <data name="Let this file replace my records" xml:space="preserve">
     <value>Lascia che questo file sostituisca i miei record</value>
+  </data>
+  <data name="Let {0} read your scores?" xml:space="preserve">
+    <value>Vuoi che {0} legga i tuoi punteggi?</value>
   </data>
   <data name="Lets a lost arrow go." xml:space="preserve">
     <value>Freccia andata? La lascia andare.</value>
@@ -6547,11 +7354,17 @@
   <data name="Linked to a site account" xml:space="preserve">
     <value>Collegato a un account del sito</value>
   </data>
+  <data name="Listed" xml:space="preserve">
+    <value>In elenco</value>
+  </data>
   <data name="Listed in the directory." xml:space="preserve">
     <value>Presente nella directory.</value>
   </data>
   <data name="Listed since" xml:space="preserve">
     <value>Elencato dal</value>
+  </data>
+  <data name="Listed since {0}." xml:space="preserve">
+    <value>Dal {0}.</value>
   </data>
   <data name="Listing" xml:space="preserve">
     <value>Scheda</value>
@@ -6728,11 +7541,17 @@
   <data name="Lv {0}" xml:space="preserve">
     <value>Liv. {0}</value>
   </data>
+  <data name="Made {0}" xml:space="preserve">
+    <value>Creato il {0}</value>
+  </data>
   <data name="Main Dancer" xml:space="preserve">
     <value>Main Dancer</value>
   </data>
   <data name="Make a tool" xml:space="preserve">
     <value>Crea uno strumento</value>
+  </data>
+  <data name="Make another tool" xml:space="preserve">
+    <value>Crea un altro strumento</value>
   </data>
   <data name="Make Creator" xml:space="preserve">
     <value>Rendi creatore</value>
@@ -6757,6 +7576,9 @@
   </data>
   <data name="Make sure you trust it before you go." xml:space="preserve">
     <value>Assicurati di fidarti prima di andarci.</value>
+  </data>
+  <data name="Maker banned" xml:space="preserve">
+    <value>Creatore bannato</value>
   </data>
   <data name="Making it smaller…" xml:space="preserve">
     <value>Riduzione della foto…</value>
@@ -6928,6 +7750,9 @@
   </data>
   <data name="merged by you" xml:space="preserve">
     <value>unito da te</value>
+  </data>
+  <data name="Message DrMurloc on Discord" xml:space="preserve">
+    <value>Scrivi a DrMurloc su Discord</value>
   </data>
   <data name="Metric" xml:space="preserve">
     <value>Metrica</value>
@@ -7133,6 +7958,9 @@
   <data name="More title charts than almost anybody." xml:space="preserve">
     <value>Più chart da titolo di quasi chiunque.</value>
   </data>
+  <data name="More tools" xml:space="preserve">
+    <value>Altri strumenti</value>
+  </data>
   <data name="More tools · {0}" xml:space="preserve">
     <value>Altri strumenti · {0}</value>
   </data>
@@ -7302,11 +8130,17 @@
     <value>Nome</value>
     <comment>Name</comment>
   </data>
+  <data name="Name it, and it exists. Everything else comes after." xml:space="preserve">
+    <value>Dagli un nome, ed esiste. Tutto il resto viene dopo.</value>
+  </data>
   <data name="Name this set" xml:space="preserve">
     <value>Dai un nome a questo set</value>
   </data>
   <data name="Name Tool" xml:space="preserve">
     <value>Nome</value>
+  </data>
+  <data name="Name was empty." xml:space="preserve">
+    <value>Il nome era vuoto.</value>
   </data>
   <data name="Name your tool" xml:space="preserve">
     <value>Dai un nome al tuo strumento</value>
@@ -7335,6 +8169,9 @@
   <data name="Needs an API key. You call the API, or PIU Scores calls you." xml:space="preserve">
     <value>Serve una chiave API. Chiami tu l'API, oppure PIU Scores chiama te.</value>
   </data>
+  <data name="Needs {0}" xml:space="preserve">
+    <value>Da aggiungere: {0}</value>
+  </data>
   <data name="Neither of you has scores on the same charts yet." xml:space="preserve">
     <value>Nessuno dei due ha ancora punteggi sugli stessi chart.</value>
   </data>
@@ -7353,6 +8190,9 @@
   </data>
   <data name="Never lets a Weekly Chart go by." xml:space="preserve">
     <value>Non si perde un Chart settimanale.</value>
+  </data>
+  <data name="Never reaches a tool that asks for the PIUGame session. Every player has to agree to that one by one." xml:space="preserve">
+    <value>Non arriva mai a uno strumento che chiede la sessione PIUGame. Ogni giocatore deve accettarlo singolarmente.</value>
   </data>
   <data name="Never used" xml:space="preserve">
     <value>Mai usata</value>
@@ -7477,6 +8317,18 @@
   <data name="next to what a level is worth" xml:space="preserve">
     <value>accanto a quanto vale un livello</value>
   </data>
+  <data name="Next, the key it asks with." xml:space="preserve">
+    <value>Ora la chiave con cui chiederli.</value>
+  </data>
+  <data name="Next: hear about new scores" xml:space="preserve">
+    <value>Avanti: ricevi i nuovi punteggi</value>
+  </data>
+  <data name="Next: let players in" xml:space="preserve">
+    <value>Avanti: fai entrare i giocatori</value>
+  </data>
+  <data name="Next: the directory" xml:space="preserve">
+    <value>Avanti: l'elenco</value>
+  </data>
   <data name="Next: your home page — a board of widgets you pick. We'll start you with a good default and you can rearrange it from there." xml:space="preserve">
     <value>Poi la tua home: una bacheca di widget scelti da te. Si parte da una configurazione predefinita e la riorganizzi come vuoi.</value>
   </data>
@@ -7488,6 +8340,12 @@
   </data>
   <data name="No account needed to look around" xml:space="preserve">
     <value>Niente account per dare un'occhiata</value>
+  </data>
+  <data name="No answer in 10 seconds" xml:space="preserve">
+    <value>Timeout a 10 secondi</value>
+  </data>
+  <data name="No answer in 10 seconds." xml:space="preserve">
+    <value>Nessuna risposta in 10 secondi.</value>
   </data>
   <data name="No API token" xml:space="preserve">
     <value>Nessun token API</value>
@@ -7567,11 +8425,20 @@
   <data name="No Cutoff" xml:space="preserve">
     <value>Nessuna scadenza</value>
   </data>
+  <data name="No Discord linked, so it takes nobody" xml:space="preserve">
+    <value>Discord non collegato, quindi non accetta nessuno</value>
+  </data>
   <data name="No draw yet" xml:space="preserve">
     <value>Ancora nessuna estrazione</value>
   </data>
   <data name="No Duplicates Flagged" xml:space="preserve">
     <value>Niente da segnalare. Due iscrizioni con nomi simili compaiono qui così puoi eliminare quella vecchia.</value>
+  </data>
+  <data name="No email goes out when one expires — this page is the whole warning." xml:space="preserve">
+    <value>Alla scadenza non parte nessuna email — questa pagina è l'unico avviso.</value>
+  </data>
+  <data name="No email goes out, so this is the reminder." xml:space="preserve">
+    <value>Non parte nessuna email: il promemoria è questo.</value>
   </data>
   <data name="No entries yet." xml:space="preserve">
     <value>Ancora nessuna partecipazione.</value>
@@ -7590,6 +8457,12 @@
   </data>
   <data name="No invite links yet — create one to bring people in." xml:space="preserve">
     <value>Nessun link di invito — creane uno per far entrare gente.</value>
+  </data>
+  <data name="No link yet" xml:space="preserve">
+    <value>Ancora nessun link</value>
+  </data>
+  <data name="No link yet. Make one and send it to a player: they see what your tool is and what it would read, and decide." xml:space="preserve">
+    <value>Ancora nessun link. Creane uno e mandalo a un giocatore: vedrà cos'è il tuo strumento e cosa leggerebbe, e deciderà.</value>
   </data>
   <data name="No longer available" xml:space="preserve">
     <value>Non più disponibile</value>
@@ -7789,8 +8662,14 @@
   <data name="No titles match what you're looking for." xml:space="preserve">
     <value>Nessun titolo corrisponde alla tua ricerca.</value>
   </data>
+  <data name="No tool reads your scores through this now, but the next new one will." xml:space="preserve">
+    <value>Per ora nessuno strumento legge i tuoi punteggi da qui, ma il prossimo che arriva lo farà.</value>
+  </data>
   <data name="No tools are listed yet" xml:space="preserve">
     <value>Non c'è ancora nessuno strumento in elenco</value>
+  </data>
+  <data name="No tools are listed yet." xml:space="preserve">
+    <value>Non c'è ancora nessuno strumento in elenco.</value>
   </data>
   <data name="No tools can read your scores" xml:space="preserve">
     <value>Nessuno strumento può leggere i tuoi punteggi</value>
@@ -7912,6 +8791,9 @@
   <data name="Nobody rivals you yet" xml:space="preserve">
     <value>Nessuno ti ha ancora come rivale</value>
   </data>
+  <data name="nobody shares with it" xml:space="preserve">
+    <value>nessuno condivide</value>
+  </data>
   <data name="Nobody shows up more than you." xml:space="preserve">
     <value>Nessuno si fa vedere più di te.</value>
   </data>
@@ -7945,6 +8827,9 @@
   <data name="None left — next on {0}" xml:space="preserve">
     <value>Nessuna rimasta — la prossima il {0}</value>
   </data>
+  <data name="None of it can be brought back." xml:space="preserve">
+    <value>Non si può recuperare nulla.</value>
+  </data>
   <data name="None of the Above" xml:space="preserve">
     <value>Nessuna delle precedenti</value>
   </data>
@@ -7962,6 +8847,12 @@
   </data>
   <data name="None of your {0} peers have passed this yet." xml:space="preserve">
     <value>Nessuno dei tuoi {0} pari l'ha ancora passato.</value>
+  </data>
+  <data name="None yet, beside “Invite links”" xml:space="preserve">
+    <value>Ancora nessuno</value>
+  </data>
+  <data name="None yet, beside “Key”" xml:space="preserve">
+    <value>Ancora nessuna</value>
   </data>
   <data name="Normalize to 100%" xml:space="preserve">
     <value>Normalizza al 100%</value>
@@ -8002,6 +8893,9 @@
   <data name="Not Counting" xml:space="preserve">
     <value>Non conta</value>
   </data>
+  <data name="Not delivered" xml:space="preserve">
+    <value>Non consegnata</value>
+  </data>
   <data name="not earned" xml:space="preserve">
     <value>non ottenuto</value>
   </data>
@@ -8023,6 +8917,12 @@
   <data name="Not enough recorded bests on this mix yet." xml:space="preserve">
     <value>Non ci sono ancora abbastanza record registrati su questo Mix.</value>
   </data>
+  <data name="Not for a PIUGame session tool" xml:space="preserve">
+    <value>Non con la sessione PIUGame</value>
+  </data>
+  <data name="Not for a PIUGame session tool: a session is never written down, so there’s nothing to test with." xml:space="preserve">
+    <value>Non con la sessione PIUGame: una sessione non viene mai salvata, quindi non c'è nulla con cui provare.</value>
+  </data>
   <data name="not full" xml:space="preserve">
     <value>non pieno</value>
   </data>
@@ -8034,6 +8934,9 @@
   </data>
   <data name="Not in anyone's PUMBILITY" xml:space="preserve">
     <value>In nessuna PUMBILITY</value>
+  </data>
+  <data name="Not in the directory" xml:space="preserve">
+    <value>Non in elenco</value>
   </data>
   <data name="Not in your top 50" xml:space="preserve">
     <value>Non è nella tua top 50</value>
@@ -8049,6 +8952,9 @@
   </data>
   <data name="Not listed" xml:space="preserve">
     <value>Non elencato</value>
+  </data>
+  <data name="Not needed for this tool" xml:space="preserve">
+    <value>Non serve per questo strumento</value>
   </data>
   <data name="Not now" xml:space="preserve">
     <value>Non ora</value>
@@ -8098,6 +9004,9 @@
   <data name="Not Relevant to Category" xml:space="preserve">
     <value>Non pertinente alla categoria</value>
   </data>
+  <data name="Not saved yet" xml:space="preserve">
+    <value>Non ancora salvata</value>
+  </data>
   <data name="Not scored yet in Phoenix 2" xml:space="preserve">
     <value>Non ancora giocate in Phoenix 2</value>
   </data>
@@ -8112,6 +9021,9 @@
   </data>
   <data name="Not Tagged" xml:space="preserve">
     <value>Senza etichetta</value>
+  </data>
+  <data name="Not verified" xml:space="preserve">
+    <value>Da verificare</value>
   </data>
   <data name="Not verified — nothing is being sent" xml:space="preserve">
     <value>Non verificata — non viene inviato nulla</value>
@@ -8210,6 +9122,9 @@
   <data name="Nothing gets sent when you ask, so post in the PIU Scores Discord and someone will look. Your tool keeps working in the meantime." xml:space="preserve">
     <value>Chiederlo non invia niente, quindi scrivi sul Discord di PIU Scores e qualcuno darà un'occhiata. Nel frattempo il tuo strumento continua a funzionare.</value>
   </data>
+  <data name="Nothing goes there until you connect it." xml:space="preserve">
+    <value>Non riceve nulla finché non lo colleghi.</value>
+  </data>
   <data name="Nothing here yet." xml:space="preserve">
     <value>Ancora niente.</value>
   </data>
@@ -8222,6 +9137,12 @@
   <data name="Nothing in your pool yet — every non-broken pass at level 10 or above takes a slot." xml:space="preserve">
     <value>Ancora niente nel tuo insieme: ogni clear non rotto di livello 10 o superiore occupa un posto.</value>
   </data>
+  <data name="Nothing in {0} days" xml:space="preserve">
+    <value>Niente in {0} giorni</value>
+  </data>
+  <data name="Nothing is being sent to it until it is." xml:space="preserve">
+    <value>Finché non lo è, non gli viene inviato nulla.</value>
+  </data>
   <data name="Nothing is called “{0}” on {1}." xml:space="preserve">
     <value>Nessun risultato per "{0}" su {1}.</value>
   </data>
@@ -8233,6 +9154,12 @@
   </data>
   <data name="Nothing is delivered until you verify the URL." xml:space="preserve">
     <value>Non consegniamo niente finché non verifichi l'URL.</value>
+  </data>
+  <data name="Nothing is sent" xml:space="preserve">
+    <value>Nessun invio</value>
+  </data>
+  <data name="Nothing is sent until you verify it" xml:space="preserve">
+    <value>Nessun invio finché non verifichi il server</value>
   </data>
   <data name="Nothing is shared with tools" xml:space="preserve">
     <value>Niente è condiviso con gli strumenti</value>
@@ -8270,8 +9197,14 @@
   <data name="Nothing picked yet." xml:space="preserve">
     <value>Ancora nessuna scelta.</value>
   </data>
+  <data name="Nothing runs here" xml:space="preserve">
+    <value>Qui non c'è attività</value>
+  </data>
   <data name="Nothing selected — click a value." xml:space="preserve">
     <value>Niente selezionato — clicca un valore.</value>
+  </data>
+  <data name="Nothing sent yet" xml:space="preserve">
+    <value>Ancora nessun invio</value>
   </data>
   <data name="nothing ticked, so scores render plain" xml:space="preserve">
     <value>niente è spuntato, quindi i punteggi restano senza colore</value>
@@ -8290,6 +9223,9 @@
   </data>
   <data name="Nothing to undo yet" xml:space="preserve">
     <value>Non c'è ancora nulla da annullare</value>
+  </data>
+  <data name="Nothing today" xml:space="preserve">
+    <value>Niente oggi</value>
   </data>
   <data name="Nothing waiting." xml:space="preserve">
     <value>Niente in attesa.</value>
@@ -8405,6 +9341,9 @@
   <data name="Off — only you can see your scores" xml:space="preserve">
     <value>Disattivo: solo tu puoi vedere i tuoi punteggi</value>
   </data>
+  <data name="Off: only tools you connect yourself can read your scores." xml:space="preserve">
+    <value>Disattivato: possono leggere i tuoi punteggi solo gli strumenti che colleghi tu.</value>
+  </data>
   <data name="official" xml:space="preserve">
     <value>ufficiale</value>
   </data>
@@ -8477,6 +9416,9 @@
   <data name="oldest {0}" xml:space="preserve">
     <value>il più vecchio {0}</value>
   </data>
+  <data name="On" xml:space="preserve">
+    <value>Attiva</value>
+  </data>
   <data name="On a pad half of all days." xml:space="preserve">
     <value>In pedana un giorno su due.</value>
   </data>
@@ -8507,11 +9449,17 @@
   <data name="On hard first passes: {0} times the usual Bads, {1} times the usual Misses." xml:space="preserve">
     <value>Al primo pass su chart duri: {0} volte i soliti Bad e {1} volte i soliti Miss.</value>
   </data>
+  <data name="On its way" xml:space="preserve">
+    <value>In arrivo</value>
+  </data>
   <data name="On Phoenix you enter them by hand." xml:space="preserve">
     <value>Su Phoenix li inserisci a mano.</value>
   </data>
   <data name="On PIU Scores" xml:space="preserve">
     <value>È su PIU Scores</value>
+  </data>
+  <data name="On PIU Scores it gets your scores, plates and profile, like any tool, and can’t change anything. On piugame.com it can act as you." xml:space="preserve">
+    <value>Su PIU Scores riceve i tuoi punteggi, i plate e il profilo, come ogni strumento, e non può cambiare nulla. Su piugame.com può agire al posto tuo.</value>
   </data>
   <data name="On record" xml:space="preserve">
     <value>In archivio</value>
@@ -8573,6 +9521,12 @@
   <data name="Once the top 50 was full: {0} of {1} plays couldn't have raised PUMBILITY. Played anyway." xml:space="preserve">
     <value>Con la top 50 già piena, {0} partite su {1} non potevano alzare la PUMBILITY. Pazienza.</value>
   </data>
+  <data name="Once you save this, nothing is sent until the new address is verified. What players import in between isn’t sent later." xml:space="preserve">
+    <value>Appena salvi, non viene inviato nulla finché il nuovo indirizzo non è verificato. Ciò che i giocatori importano nel frattempo non verrà inviato dopo.</value>
+  </data>
+  <data name="Once you save this, nothing is sent until your server has answered with it. What players import in between isn’t sent later." xml:space="preserve">
+    <value>Appena salvi, non viene inviato nulla finché il tuo server non risponde con questo segreto. Ciò che i giocatori importano nel frattempo non verrà inviato dopo.</value>
+  </data>
   <data name="One artist, again and again." xml:space="preserve">
     <value>Lo stesso artista, ancora e ancora.</value>
   </data>
@@ -8593,6 +9547,15 @@
   </data>
   <data name="One day in {0} you played {1}, from {2}, and {3}, from {4}." xml:space="preserve">
     <value>Un giorno di {0} hai giocato {1}, del {2}, e {3}, del {4}.</value>
+  </data>
+  <data name="One delivery about you, marked as a test, with ten made-up scores." xml:space="preserve">
+    <value>Una consegna su di te, contrassegnata come test, con dieci punteggi inventati.</value>
+  </data>
+  <data name="One delivery about you, marked as a test." xml:space="preserve">
+    <value>Una consegna su di te, contrassegnata come test.</value>
+  </data>
+  <data name="One file with all it needs to build on PIU Scores: this tool’s settings, the rules, every endpoint a key can reach, and what a delivery looks like, with examples in {0}. No key or secret is in it. The schema is every answer’s exact shape." xml:space="preserve">
+    <value>Un solo file con tutto ciò che gli serve per sviluppare su PIU Scores: le impostazioni di questo strumento, le regole, ogni endpoint raggiungibile con una chiave e com'è fatta una consegna, con esempi in {0}. Non contiene né chiavi né segreti. Lo schema è la forma esatta di ogni risposta.</value>
   </data>
   <data name="One Folder at a Time" xml:space="preserve">
     <value>Una cartella alla volta</value>
@@ -8723,11 +9686,20 @@
   <data name="One. Single. Great." xml:space="preserve">
     <value>Un. Solo. Great.</value>
   </data>
+  <data name="only a visit" xml:space="preserve">
+    <value>solo una visita</value>
+  </data>
   <data name="only an official import can tell" xml:space="preserve">
     <value>solo un'importazione ufficiale può dirlo</value>
   </data>
   <data name="Only imports for the mixes you pick are sent. Older mixes score on letter grades rather than the 1M scale — the payload says which model it's using." xml:space="preserve">
     <value>Vengono mandate solo le importazioni dei mix che scegli. I mix più vecchi si valutano a lettere e non sulla scala del milione — il payload dice quale modello usa.</value>
+  </data>
+  <data name="Only imports on the mixes you pick are sent. None picked means all of them. XX and older mixes never send anything, so those can go." xml:space="preserve">
+    <value>Vengono inviate solo le importazioni dei Mix che scegli. Se non ne scegli nessuno, valgono tutti. XX e i Mix più vecchi non inviano mai nulla, quindi quelli puoi toglierli.</value>
+  </data>
+  <data name="Only imports on the mixes you pick are sent. None picked means all of them. XX and older mixes never send anything." xml:space="preserve">
+    <value>Vengono inviate solo le importazioni dei Mix che scegli. Se non ne scegli nessuno, valgono tutti. XX e i Mix più vecchi non inviano mai nulla.</value>
   </data>
   <data name="Only improvements are kept. Score and grade rise separately." xml:space="preserve">
     <value>Vengono tenuti solo i miglioramenti. Punteggio e voto salgono separatamente.</value>
@@ -8746,6 +9718,12 @@
   </data>
   <data name="Only the score and the chart matter." xml:space="preserve">
     <value>Contano solo il punteggio e il chart.</value>
+  </data>
+  <data name="Only want your own scores? Then you don’t need a tool: your {0} has an API token for that." xml:space="preserve">
+    <value>Ti servono solo i tuoi punteggi? Allora non ti serve uno strumento: nella tua {0} c'è un token API apposta.</value>
+  </data>
+  <data name="Only who connects directly" xml:space="preserve">
+    <value>Solo chi si collega direttamente</value>
   </data>
   <data name="Only you" xml:space="preserve">
     <value>Solo tu</value>
@@ -8808,6 +9786,12 @@
   <data name="Open in the Score Calculator" xml:space="preserve">
     <value>Apri nel calcolatore di punteggio</value>
   </data>
+  <data name="Open it" xml:space="preserve">
+    <value>Apri</value>
+  </data>
+  <data name="Open its console" xml:space="preserve">
+    <value>Apri la console</value>
+  </data>
   <data name="Open mine" xml:space="preserve">
     <value>Apri il mio</value>
   </data>
@@ -8834,6 +9818,9 @@
   </data>
   <data name="Opening your home page…" xml:space="preserve">
     <value>Apertura della tua home…</value>
+  </data>
+  <data name="Opens once it’s listed" xml:space="preserve">
+    <value>Si apre quando è in elenco</value>
   </data>
   <data name="optional" xml:space="preserve">
     <value>opzionale</value>
@@ -9465,6 +10452,12 @@
   <data name="PIU Scores Boards" xml:space="preserve">
     <value>Classifiche PIU Scores</value>
   </data>
+  <data name="PIU Scores calls" xml:space="preserve">
+    <value>PIU Scores chiama</value>
+  </data>
+  <data name="PIU Scores can call it instead" xml:space="preserve">
+    <value>Oppure lo chiama PIU Scores</value>
+  </data>
   <data name="PIU Scores exists to bring the Pump It Up community together across distance and language. Comments are where you share what you know and help each other get better at the game." xml:space="preserve">
     <value>PIU Scores esiste per unire la comunità di Pump It Up oltre la distanza e la lingua. I commenti sono dove condividi quello che sai e vi aiutate a migliorare nel gioco.</value>
   </data>
@@ -9479,6 +10472,9 @@
   </data>
   <data name="PIU Scores official mirror" xml:space="preserve">
     <value>mirror ufficiale PIU Scores</value>
+  </data>
+  <data name="PIU Scores POSTs {&quot;type&quot;:&quot;url_verification&quot;} and your endpoint has ten seconds to answer 200 with the secret in the body." xml:space="preserve">
+    <value>PIU Scores fa un POST con {"type":"url_verification"} e il tuo endpoint ha dieci secondi per rispondere 200 con il segreto nel body.</value>
   </data>
   <data name="PIU Scores presents" xml:space="preserve">
     <value>PIU Scores presenta</value>
@@ -9697,8 +10693,23 @@
   <data name="Players at your level with a full pool: {0}. Every row here is read off fewer than five scores, and will move as more peers fill their pools." xml:space="preserve">
     <value>Giocatori del tuo livello con un pool completo: {0}. Ogni riga qui è calcolata su meno di cinque punteggi e cambierà man mano che altri giocatori completano il loro pool.</value>
   </data>
+  <data name="Players have pressed its source code {0} time, counting every time it was listed." xml:space="preserve">
+    <value>I giocatori hanno aperto il codice sorgente {0} volta, contando ogni periodo in elenco.</value>
+  </data>
+  <data name="Players have pressed its source code {0} times, counting every time it was listed." xml:space="preserve">
+    <value>I giocatori hanno aperto il codice sorgente {0} volte, contando ogni periodo in elenco.</value>
+  </data>
+  <data name="Players have pressed Visit or its source code {0} time, counting every time it was listed." xml:space="preserve">
+    <value>I giocatori hanno aperto il sito o il codice sorgente {0} volta, contando ogni periodo in elenco.</value>
+  </data>
+  <data name="Players have pressed Visit or its source code {0} times, counting every time it was listed." xml:space="preserve">
+    <value>I giocatori hanno aperto il sito o il codice sorgente {0} volte, contando ogni periodo in elenco.</value>
+  </data>
   <data name="Players in the PIU community build things on top of your scores — pumbility planners, pattern analysis, Discord rank bots. There's now a page where you can see them and choose who gets access." xml:space="preserve">
     <value>I giocatori della community PIU costruiscono cose sui tuoi punteggi — pianificatori di PUMBILITY, analisi dei pattern, bot di classifica per Discord. Ora c'è una pagina dove puoi vederli e scegliere chi ha accesso.</value>
+  </data>
+  <data name="Players leave for your site" xml:space="preserve">
+    <value>I giocatori passano al tuo sito</value>
   </data>
   <data name="Players Like You" xml:space="preserve">
     <value>Giocatori come te</value>
@@ -9706,11 +10717,26 @@
   <data name="Players need a connection. Everything else here works without one." xml:space="preserve">
     <value>Per i giocatori serve la connessione. Il resto funziona anche senza.</value>
   </data>
+  <data name="Players never see this" xml:space="preserve">
+    <value>I giocatori non lo vedono mai</value>
+  </data>
   <data name="players on the board" xml:space="preserve">
     <value>giocatori sulla board</value>
   </data>
   <data name="Players opening your site or your source from the directory, counted since the tool was listed." xml:space="preserve">
     <value>I giocatori che aprono il tuo sito o il tuo codice dalla directory, contati da quando lo strumento è stato elencato.</value>
+  </data>
+  <data name="Players read this before they connect." xml:space="preserve">
+    <value>I giocatori lo leggono prima di collegarsi.</value>
+  </data>
+  <data name="Players read this before they visit." xml:space="preserve">
+    <value>I giocatori lo leggono prima di aprire il sito.</value>
+  </data>
+  <data name="Players see a link to it next to your tool." xml:space="preserve">
+    <value>I giocatori ne vedono il link accanto al tuo strumento.</value>
+  </data>
+  <data name="Players who share with all tools" xml:space="preserve">
+    <value>Giocatori che condividono con tutti gli strumenti</value>
   </data>
   <data name="Players whose pool of the type sits within 500 below and 250 above yours. On Phoenix 1 this group is empty." xml:space="preserve">
     <value>Giocatori il cui pool del tipo sta tra 500 sotto e 250 sopra il tuo. Su Phoenix 1 questo gruppo è vuoto.</value>
@@ -10012,6 +11038,9 @@
   <data name="Promote to Admin" xml:space="preserve">
     <value>Promuovi ad admin</value>
   </data>
+  <data name="Proof that it’s your server" xml:space="preserve">
+    <value>La prova che il server è tuo</value>
+  </data>
   <data name="Protect" xml:space="preserve">
     <value>Proteggi</value>
   </data>
@@ -10153,6 +11182,9 @@
   </data>
   <data name="Put back" xml:space="preserve">
     <value>Ripristinato</value>
+  </data>
+  <data name="Put it in your queue" xml:space="preserve">
+    <value>Mettilo nella tua coda</value>
   </data>
   <data name="Quadratic: a level is worth {0} at 20 and {1} at 27. Below level 10 a chart is worth 0. CO-OP charts were priced at a flat 2,000 but never counted in the total." xml:space="preserve">
     <value>Quadratica: un livello vale {0} a 20 e {1} a 27. Sotto il livello 10 un chart vale 0. I chart CO-OP erano valutati a 2.000 fissi ma non hanno mai contato nel totale.</value>
@@ -10437,6 +11469,12 @@
   </data>
   <data name="Ready" xml:space="preserve">
     <value>Pronto</value>
+  </data>
+  <data name="Ready to be listed" xml:space="preserve">
+    <value>Pronto per l'elenco</value>
+  </data>
+  <data name="Ready: message DrMurloc" xml:space="preserve">
+    <value>Pronto: scrivi a DrMurloc</value>
   </data>
   <data name="Real time, timed by you. What matters is when a chart starts, not when it ends." xml:space="preserve">
     <value>Tempo reale, cronometrato da te. Conta quando un chart inizia, non quando finisce.</value>
@@ -10937,6 +11975,9 @@
   <data name="Retry failed" xml:space="preserve">
     <value>Riprova fallite</value>
   </data>
+  <data name="Review" xml:space="preserve">
+    <value>Revisione</value>
+  </data>
   <data name="Review access" xml:space="preserve">
     <value>Controlla gli accessi</value>
   </data>
@@ -10945,6 +11986,9 @@
   </data>
   <data name="Review queue" xml:space="preserve">
     <value>Coda di revisione</value>
+  </data>
+  <data name="Review queue ({0})" xml:space="preserve">
+    <value>Coda di revisione ({0})</value>
   </data>
   <data name="Revisit Old Scores" xml:space="preserve">
     <value>Rivedi i vecchi punteggi</value>
@@ -10960,6 +12004,15 @@
   </data>
   <data name="Revoke key" xml:space="preserve">
     <value>Revoca chiave</value>
+  </data>
+  <data name="Revoke link" xml:space="preserve">
+    <value>Revoca link</value>
+  </data>
+  <data name="Revoke the link made {0}?" xml:space="preserve">
+    <value>Revocare il link creato il {0}?</value>
+  </data>
+  <data name="Revoke the link “{0}”?" xml:space="preserve">
+    <value>Revocare il link «{0}»?</value>
   </data>
   <data name="Revoke {0}?" xml:space="preserve">
     <value>Revocare {0}?</value>
@@ -11136,6 +12189,12 @@
   <data name="Save first." xml:space="preserve">
     <value>Salva prima.</value>
   </data>
+  <data name="Save first. A test goes to what’s saved: {0}." xml:space="preserve">
+    <value>Salva prima. Il test va all'indirizzo salvato: {0}.</value>
+  </data>
+  <data name="Save first. What you changed has to be verified again." xml:space="preserve">
+    <value>Salva prima. Ciò che hai cambiato va verificato di nuovo.</value>
+  </data>
   <data name="Save note" xml:space="preserve">
     <value>Salva nota</value>
   </data>
@@ -11153,6 +12212,9 @@
   </data>
   <data name="Save {0}" xml:space="preserve">
     <value>Salva {0}</value>
+  </data>
+  <data name="Save, and back to review" xml:space="preserve">
+    <value>Salva e torna in revisione</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Salvato</value>
@@ -11280,6 +12342,9 @@
   <data name="scores about as expected" xml:space="preserve">
     <value>punteggio in linea con le attese</value>
   </data>
+  <data name="scores and PIUGame session" xml:space="preserve">
+    <value>punteggi e sessione PIUGame</value>
+  </data>
   <data name="Scores by competitive level" xml:space="preserve">
     <value>Punteggi per livello competitivo</value>
   </data>
@@ -11315,6 +12380,12 @@
   </data>
   <data name="Scores you've added since this import stay exactly as they are." xml:space="preserve">
     <value>I punteggi aggiunti dopo questa importazione restano invariati.</value>
+  </data>
+  <data name="Scores, plates and profile, on every mix. It can’t change anything, and you can end it any time." xml:space="preserve">
+    <value>Punteggi, plate e profilo, su tutti i Mix. Non può cambiare nulla, e puoi scollegarlo quando vuoi.</value>
+  </data>
+  <data name="scores, plates, profile" xml:space="preserve">
+    <value>punteggi, plate, profilo</value>
   </data>
   <data name="Scores, vs your level" xml:space="preserve">
     <value>Punteggi, contro il tuo livello</value>
@@ -11778,6 +12849,9 @@
   <data name="See Hardmode" xml:space="preserve">
     <value>Vedi Hardmode</value>
   </data>
+  <data name="See it" xml:space="preserve">
+    <value>Vedi</value>
+  </data>
   <data name="See it in Phoenix 2" xml:space="preserve">
     <value>Vedila su Phoenix 2</value>
   </data>
@@ -11808,6 +12882,9 @@
   <data name="See their boards" xml:space="preserve">
     <value>Vedi le sue classifiche</value>
   </data>
+  <data name="See them" xml:space="preserve">
+    <value>Vedile</value>
+  </data>
   <data name="See them on your sessions page" xml:space="preserve">
     <value>Vedili nella tua pagina delle sessioni</value>
   </data>
@@ -11831,6 +12908,9 @@
   </data>
   <data name="See which tools read your scores and stop one" xml:space="preserve">
     <value>Guarda quali strumenti leggono i tuoi punteggi e scollegane uno</value>
+  </data>
+  <data name="See who reads your scores" xml:space="preserve">
+    <value>Vedi chi legge i tuoi punteggi</value>
   </data>
   <data name="See you in" xml:space="preserve">
     <value>Ci vediamo in</value>
@@ -11879,6 +12959,9 @@
   </data>
   <data name="Sent" xml:space="preserve">
     <value>Inviato</value>
+  </data>
+  <data name="Sent {0}" xml:space="preserve">
+    <value>Ultimo invio {0}</value>
   </data>
   <data name="Series" xml:space="preserve">
     <value>Serie</value>
@@ -11930,6 +13013,9 @@
   </data>
   <data name="Set Charts" xml:space="preserve">
     <value>Imposta i chart</value>
+  </data>
+  <data name="Set it up" xml:space="preserve">
+    <value>Impostalo</value>
   </data>
   <data name="Set up another tool" xml:space="preserve">
     <value>Configura un altro strumento</value>
@@ -12004,6 +13090,15 @@
   <data name="Share these settings" xml:space="preserve">
     <value>Condividi queste impostazioni</value>
   </data>
+  <data name="Share with all tools" xml:space="preserve">
+    <value>Condividi con tutti gli strumenti</value>
+  </data>
+  <data name="share with it" xml:space="preserve">
+    <value>di questo strumento</value>
+  </data>
+  <data name="share with it, besides you" xml:space="preserve">
+    <value>del tuo strumento, più te</value>
+  </data>
   <data name="Shared" xml:space="preserve">
     <value>In comune</value>
   </data>
@@ -12015,6 +13110,15 @@
   </data>
   <data name="shared top-50 charts" xml:space="preserve">
     <value>chart della top 50 in comune</value>
+  </data>
+  <data name="shares with it" xml:space="preserve">
+    <value>di questo strumento</value>
+  </data>
+  <data name="shares with it, besides you" xml:space="preserve">
+    <value>del tuo strumento, più te</value>
+  </data>
+  <data name="Sharing with all tools" xml:space="preserve">
+    <value>Condivisione con tutti</value>
   </data>
   <data name="Sharing with community tools needs a public profile, so it will be turned off. Tools you connected individually stay connected." xml:space="preserve">
     <value>La condivisione con gli strumenti della community richiede un profilo pubblico, quindi verrà disattivata. Gli strumenti a cui ti sei collegato singolarmente restano collegati.</value>
@@ -12250,6 +13354,15 @@
   </data>
   <data name="Since" xml:space="preserve">
     <value>Da quando</value>
+  </data>
+  <data name="Since {0} · {1} click in all" xml:space="preserve">
+    <value>Dal {0} · {1} clic in tutto</value>
+  </data>
+  <data name="Since {0} · {1} clicks in all" xml:space="preserve">
+    <value>Dal {0} · {1} clic in tutto</value>
+  </data>
+  <data name="Since {0}: {1}." xml:space="preserve">
+    <value>Dal {0}: {1}.</value>
   </data>
   <data name="Single" xml:space="preserve">
     <value>Single</value>
@@ -12679,6 +13792,9 @@
   <data name="still isn't enough at {0}" xml:space="preserve">
     <value>non basta comunque con {0}</value>
   </data>
+  <data name="Still open: {0}" xml:space="preserve">
+    <value>Ancora da aggiungere: {0}</value>
+  </data>
   <data name="Still standing" xml:space="preserve">
     <value>Ancora in piedi</value>
   </data>
@@ -12929,6 +14045,9 @@
   <data name="Test Scores" xml:space="preserve">
     <value>Punteggi di test</value>
   </data>
+  <data name="Test sent to {0}. What came back is in the list." xml:space="preserve">
+    <value>Test inviato a {0}. La risposta è nella lista.</value>
+  </data>
   <data name="Test sent — what came back is on Insights." xml:space="preserve">
     <value>Test inviato — la risposta è in Statistiche.</value>
   </data>
@@ -12937,6 +14056,12 @@
   </data>
   <data name="Thanks — a moderator will take a look." xml:space="preserve">
     <value>Grazie — un moderatore darà un'occhiata.</value>
+  </data>
+  <data name="That address is on a private network, so PIU Scores won’t deliver to it. Use a public hostname, or run PIU Scores locally to develop against localhost." xml:space="preserve">
+    <value>Quell'indirizzo è su una rete privata, quindi PIU Scores non ci consegna nulla. Usa un hostname pubblico, oppure esegui PIU Scores in locale per sviluppare su localhost.</value>
+  </data>
+  <data name="That address is on a private network." xml:space="preserve">
+    <value>Quell'indirizzo è su una rete privata.</value>
   </data>
   <data name="That beats your earlier play of this chart, which is replaced." xml:space="preserve">
     <value>Batte la tua giocata precedente su questo chart, che viene sostituita.</value>
@@ -12959,6 +14084,9 @@
   <data name="That community wasn't found." xml:space="preserve">
     <value>Quella community non è stata trovata.</value>
   </data>
+  <data name="That didn’t pass" xml:space="preserve">
+    <value>Verifica non riuscita</value>
+  </data>
   <data name="That didn’t save." xml:space="preserve">
     <value>Non è stato salvato.</value>
   </data>
@@ -12976,6 +14104,9 @@
   </data>
   <data name="That is control of your PIUGame account, not just your scores. You'll see the full warning before anything is shared." xml:space="preserve">
     <value>È il controllo del tuo account PIUGame, non solo dei tuoi punteggi. Vedrai l'avviso completo prima che venga condiviso qualcosa.</value>
+  </data>
+  <data name="That isn’t an invite link. One ends in a long code, like {0}." xml:space="preserve">
+    <value>Non è un link d'invito: quelli finiscono con un codice lungo, come {0}.</value>
   </data>
   <data name="That isn’t {0}." xml:space="preserve">
     <value>Non è {0}.</value>
@@ -13009,6 +14140,9 @@
   </data>
   <data name="That session was undone, so it no longer exists. Showing your most recent one instead." xml:space="preserve">
     <value>Quella sessione è stata annullata e non esiste più. Ecco la più recente.</value>
+  </data>
+  <data name="That tool doesn’t exist, or isn’t yours." xml:space="preserve">
+    <value>Questo strumento non esiste, o non è tuo.</value>
   </data>
   <data name="That’s a file without a kind." xml:space="preserve">
     <value>È un file senza estensione.</value>
@@ -13045,6 +14179,9 @@
   </data>
   <data name="That’s a {0} file." xml:space="preserve">
     <value>È un file {0}.</value>
+  </data>
+  <data name="That’s all for now" xml:space="preserve">
+    <value>Per ora basta così</value>
   </data>
   <data name="That’s all {0}" xml:space="preserve">
     <value>Fine: {0} in tutto</value>
@@ -13223,6 +14360,9 @@
   <data name="The fifty charts your PUMBILITY is the sum of, grouped by what each is worth to you — its place, its value, and the score that earned it." xml:space="preserve">
     <value>I cinquanta chart che compongono il tuo PUMBILITY, raggruppati per quanto ciascuno vale per te: la posizione, il valore e il punteggio che l'ha ottenuto.</value>
   </data>
+  <data name="The first 100 scores of an import arrive. When there are more, a link says where to ask for the rest with your key." xml:space="preserve">
+    <value>Arrivano i primi 100 punteggi di un'importazione. Se ce ne sono altri, un link dice dove chiederli con la tua chiave.</value>
+  </data>
   <data name="The first Phoenix 2 score to beat your Phoenix 1 best" xml:space="preserve">
     <value>Il primo punteggio Phoenix 2 che batte il tuo record di Phoenix 1</value>
   </data>
@@ -13280,11 +14420,17 @@
   <data name="The Grudge Match" xml:space="preserve">
     <value>La resa dei conti</value>
   </data>
+  <data name="The handler on your server" xml:space="preserve">
+    <value>L'handler sul tuo server</value>
+  </data>
   <data name="The hardest of them" xml:space="preserve">
     <value>I più duri</value>
   </data>
   <data name="The hardest: {0}, {1}." xml:space="preserve">
     <value>Il più duro: {0} con {1}.</value>
+  </data>
+  <data name="The header your server checks" xml:space="preserve">
+    <value>L'header che il server controlla</value>
   </data>
   <data name="The Holdout" xml:space="preserve">
     <value>Il bastione</value>
@@ -13298,14 +14444,32 @@
   <data name="The intro is the danger zone" xml:space="preserve">
     <value>L'intro è la zona di pericolo</value>
   </data>
+  <data name="The key" xml:space="preserve">
+    <value>La chiave</value>
+  </data>
+  <data name="The key in it is cut short: put your whole one there." xml:space="preserve">
+    <value>Qui la chiave è abbreviata: metti la tua per intero.</value>
+  </data>
   <data name="The key is how your code proves it is your tool." xml:space="preserve">
     <value>La chiave è il modo in cui il tuo codice dimostra di essere il tuo strumento.</value>
+  </data>
+  <data name="The keys it asks with" xml:space="preserve">
+    <value>Le chiavi con cui chiede</value>
   </data>
   <data name="The Last Dance" xml:space="preserve">
     <value>L'ultimo ballo</value>
   </data>
+  <data name="The last delivery failed" xml:space="preserve">
+    <value>L'ultima consegna è fallita</value>
+  </data>
   <data name="The Last Stand" xml:space="preserve">
     <value>L'ultimo baluardo</value>
+  </data>
+  <data name="The last {0} days" xml:space="preserve">
+    <value>Ultimi {0} giorni</value>
+  </data>
+  <data name="The last {0} deliveries failed" xml:space="preserve">
+    <value>Le ultime {0} consegne sono fallite</value>
   </data>
   <data name="The length of every song you played. A stage break counts up to where it ended." xml:space="preserve">
     <value>La durata di ogni canzone che hai giocato. Uno stage break conta fino al punto in cui finisce.</value>
@@ -13321,6 +14485,12 @@
   </data>
   <data name="The line is how much you’ve passed." xml:space="preserve">
     <value>La linea mostra quanto ne hai passato.</value>
+  </data>
+  <data name="The lines of {0}" xml:space="preserve">
+    <value>Le linee di {0}</value>
+  </data>
+  <data name="The listing was turned down" xml:space="preserve">
+    <value>L'inserimento in elenco è stato rifiutato</value>
   </data>
   <data name="The Long Way to a Million" xml:space="preserve">
     <value>Un milione di passi</value>
@@ -13481,6 +14651,9 @@
   <data name="The rest" xml:space="preserve">
     <value>Il resto</value>
   </data>
+  <data name="The rest is optional. Every line can be drawn later, right here." xml:space="preserve">
+    <value>Il resto è facoltativo. Ogni linea si può tracciare anche dopo, proprio qui.</value>
+  </data>
   <data name="The rest of them" xml:space="preserve">
     <value>Il resto</value>
   </data>
@@ -13526,6 +14699,12 @@
   <data name="The search didn’t answer" xml:space="preserve">
     <value>La ricerca non ha risposto</value>
   </data>
+  <data name="The secret your server answers with" xml:space="preserve">
+    <value>Il segreto con cui rispondere</value>
+  </data>
+  <data name="The secure connection failed." xml:space="preserve">
+    <value>La connessione sicura non è riuscita.</value>
+  </data>
   <data name="The server rule is &quot;Don't Be An Asshole&quot;, and it covers toolmakers too. I can remove a tool for any reason — including anything discriminatory, or aimed at excluding or antagonising any Pump It Up community members." xml:space="preserve">
     <value>La regola del server è "Don't Be An Asshole", e vale anche per chi fa strumenti. Posso rimuovere uno strumento per qualsiasi motivo — compreso qualunque comportamento discriminatorio, o mirato a escludere o infastidire membri della comunità di Pump It Up.</value>
   </data>
@@ -13558,6 +14737,9 @@
   </data>
   <data name="The tier lists, rankings, and calculators are open — sign in when you want your own scores in the picture." xml:space="preserve">
     <value>Tier list, classifiche e calcolatori sono aperti — accedi quando vorrai vederci i tuoi punteggi.</value>
+  </data>
+  <data name="The tool asks" xml:space="preserve">
+    <value>Lo strumento chiede</value>
   </data>
   <data name="The Upgrade" xml:space="preserve">
     <value>L'evoluzione</value>
@@ -13615,6 +14797,9 @@
   </data>
   <data name="Their story here starts this year." xml:space="preserve">
     <value>Qui la storia comincia quest'anno.</value>
+  </data>
+  <data name="Their tools can’t read anybody any more, from this moment, and they can’t make a new one until you lift this. Nothing is deleted: tools, keys, links and history stay as they are, and a listed tool stays listed." xml:space="preserve">
+    <value>Da questo momento i suoi strumenti non possono più leggere nessuno, e non può farne di nuovi finché non revochi il ban. Non viene eliminato nulla: strumenti, chiavi, link e cronologia restano come sono, e uno strumento in elenco ci resta.</value>
   </data>
   <data name="Their tools stop working immediately." xml:space="preserve">
     <value>I loro strumenti smettono di funzionare subito.</value>
@@ -13685,11 +14870,17 @@
   <data name="They ahead" xml:space="preserve">
     <value>Lui avanti</value>
   </data>
+  <data name="They aren’t told." xml:space="preserve">
+    <value>Chi li ha creati non riceve nessun avviso.</value>
+  </data>
   <data name="They can see your scores on their rivals surfaces. Removing someone lets them add you again; blocking doesn't." xml:space="preserve">
     <value>Vedono i tuoi punteggi nelle loro schermate rivali. Rimuovere qualcuno gli permette di riaggiungerti; bloccarlo no.</value>
   </data>
   <data name="They can't create a new tool until you lift this." xml:space="preserve">
     <value>Non potrà creare un nuovo strumento finché non lo revochi.</value>
+  </data>
+  <data name="They come in by themselves" xml:space="preserve">
+    <value>Entrano da soli</value>
   </data>
   <data name="They made your songs." xml:space="preserve">
     <value>Le canzoni le hanno fatte loro.</value>
@@ -13708,6 +14899,9 @@
   </data>
   <data name="They're players, same as us. Joking about someone's charting habits is fine. Insults and bad-faith accusations are not." xml:space="preserve">
     <value>Sono giocatori, come noi. Scherzare sulle abitudini di charting di qualcuno va bene. Gli insulti e le accuse in malafede no.</value>
+  </data>
+  <data name="They’re back" xml:space="preserve">
+    <value>Tutto come prima</value>
   </data>
   <data name="Things: and {0} more" xml:space="preserve">
     <value>+{0}</value>
@@ -13886,6 +15080,9 @@
   <data name="This one is different." xml:space="preserve">
     <value>Questa è diversa.</value>
   </data>
+  <data name="This opens Discord and puts yours in the review queue." xml:space="preserve">
+    <value>Si apre Discord e il tuo entra nella coda di revisione.</value>
+  </data>
   <data name="This page broke" xml:space="preserve">
     <value>Questa pagina si è rotta</value>
   </data>
@@ -13957,6 +15154,9 @@
   </data>
   <data name="This tool asks players for their PIUGame session, not just their scores. Listing it puts that request in front of everyone — each player still has to accept the warning, but only approve this if you know who runs it." xml:space="preserve">
     <value>Questo strumento chiede ai giocatori la loro sessione PIUGame, non solo i punteggi. Elencarlo mette quella richiesta davanti a tutti — ogni giocatore deve comunque accettare l'avviso, ma approvalo solo se sai chi lo gestisce.</value>
+  </data>
+  <data name="This tool is only a site. It has no key, and nothing is sent to it." xml:space="preserve">
+    <value>Questo strumento è solo un sito. Non ha chiavi, e non gli viene inviato nulla.</value>
   </data>
   <data name="This user has no GameTag. Choose a username to assign before locking." xml:space="preserve">
     <value>Questo utente non ha un GameTag. Scegli un nome utente da assegnare prima di bloccarlo.</value>
@@ -14045,6 +15245,9 @@
   <data name="Through a version…" xml:space="preserve">
     <value>Fino a una versione…</value>
   </data>
+  <data name="Through sharing with all tools" xml:space="preserve">
+    <value>Tramite la condivisione con tutti</value>
+  </data>
   <data name="Through {0}" xml:space="preserve">
     <value>Fino a {0}</value>
   </data>
@@ -14098,6 +15301,9 @@
   </data>
   <data name="timed by you" xml:space="preserve">
     <value>cronometrata da te</value>
+  </data>
+  <data name="timed out" xml:space="preserve">
+    <value>ha fatto timeout</value>
   </data>
   <data name="Title" xml:space="preserve">
     <value>Titolo</value>
@@ -14162,6 +15368,9 @@
   <data name="to see the titles it reaches." xml:space="preserve">
     <value>per vedere i titoli che raggiunge.</value>
   </data>
+  <data name="To tell them apart: “Production”, “my laptop”, “the test box”. Players never see it." xml:space="preserve">
+    <value>Per distinguerle: «Produzione», «il mio portatile», «la macchina di test». I giocatori non lo vedono mai.</value>
+  </data>
   <data name="To use a different account, change it on your {0}." xml:space="preserve">
     <value>Per usare un altro account, cambialo nella tua {0}.</value>
   </data>
@@ -14188,6 +15397,9 @@
   </data>
   <data name="Today: {0} {1} · {2}" xml:space="preserve">
     <value>Oggi: {0} {1} · {2}</value>
+  </data>
+  <data name="Together" xml:space="preserve">
+    <value>Totale</value>
   </data>
   <data name="Too close to call." xml:space="preserve">
     <value>Pari e patta.</value>
@@ -14221,6 +15433,18 @@
   </data>
   <data name="Tools that help players understand the game — score distributions, progress, analysis anyone can use. A tool built for one person's edge, like scouting opponents before a tournament, gets removed, and its maker does not get to make more." xml:space="preserve">
     <value>Strumenti che aiutano a capire il gioco — distribuzione dei punteggi, progressi, analisi utili a tutti. Uno strumento fatto per il vantaggio di una sola persona, come studiare gli avversari prima di un torneo, viene rimosso, e chi l'ha fatto non ne fa altri.</value>
+  </data>
+  <data name="Tools that read everybody who shares with all" xml:space="preserve">
+    <value>Strumenti che leggono chi condivide con tutti</value>
+  </data>
+  <data name="Tools that read nobody" xml:space="preserve">
+    <value>Strumenti che non leggono nessuno</value>
+  </data>
+  <data name="Tools that read only who connected" xml:space="preserve">
+    <value>Strumenti che leggono solo chi si è collegato</value>
+  </data>
+  <data name="Tools you connected" xml:space="preserve">
+    <value>Strumenti collegati da te</value>
   </data>
   <data name="Top" xml:space="preserve">
     <value>In evidenza</value>
@@ -14376,6 +15600,9 @@
   <data name="Try again" xml:space="preserve">
     <value>Riprova</value>
   </data>
+  <data name="Try it" xml:space="preserve">
+    <value>Fai una prova</value>
+  </data>
   <data name="Try “{0}”" xml:space="preserve">
     <value>Prova "{0}"</value>
   </data>
@@ -14399,6 +15626,30 @@
   </data>
   <data name="Turn two accounts into one" xml:space="preserve">
     <value>Fai di due account uno solo</value>
+  </data>
+  <data name="Turned away" xml:space="preserve">
+    <value>Respinte</value>
+  </data>
+  <data name="Turned away {0} time in 24 hours" xml:space="preserve">
+    <value>Respinta {0} volta in 24 ore</value>
+  </data>
+  <data name="Turned away {0} time in 24 hours for asking too fast" xml:space="preserve">
+    <value>{0} chiamata respinta in 24 ore: troppo ravvicinata</value>
+  </data>
+  <data name="Turned away {0} time in 24 hours: it asked more than 600 times in a minute." xml:space="preserve">
+    <value>Respinta {0} volta in 24 ore: ha chiesto più di 600 volte in un minuto.</value>
+  </data>
+  <data name="Turned away {0} times in 24 hours" xml:space="preserve">
+    <value>Respinta {0} volte in 24 ore</value>
+  </data>
+  <data name="Turned away {0} times in 24 hours for asking too fast" xml:space="preserve">
+    <value>{0} chiamate respinte in 24 ore: troppo ravvicinate</value>
+  </data>
+  <data name="Turned away {0} times in 24 hours: it asked more than 600 times in a minute." xml:space="preserve">
+    <value>Respinta {0} volte in 24 ore: ha chiesto più di 600 volte in un minuto.</value>
+  </data>
+  <data name="Turned down" xml:space="preserve">
+    <value>Rifiutato</value>
   </data>
   <data name="Turning it off doesn't touch your profile. Your scores stay visible on PIU Scores either way." xml:space="preserve">
     <value>Disattivarla non tocca il tuo profilo. I tuoi punteggi restano visibili su PIU Scores in ogni caso.</value>
@@ -14453,6 +15704,12 @@
   </data>
   <data name="Type + Level" xml:space="preserve">
     <value>Tipo + livello</value>
+  </data>
+  <data name="Type a new one to replace it" xml:space="preserve">
+    <value>Nuovo segreto per sostituirlo</value>
+  </data>
+  <data name="Type a new value to replace it" xml:space="preserve">
+    <value>Nuovo valore per sostituirlo</value>
   </data>
   <data name="Type a score first." xml:space="preserve">
     <value>Prima scrivi un punteggio.</value>
@@ -14610,6 +15867,9 @@
   </data>
   <data name="Until then your profile is hidden and your game tag is cleared." xml:space="preserve">
     <value>Fino ad allora il profilo è nascosto e il game tag viene rimosso.</value>
+  </data>
+  <data name="Until you turned sharing off" xml:space="preserve">
+    <value>Finché la condivisione era attiva</value>
   </data>
   <data name="Up" xml:space="preserve">
     <value>Migliorate</value>
@@ -14787,6 +16047,12 @@
   <data name="Verify" xml:space="preserve">
     <value>Verifica</value>
   </data>
+  <data name="Verify again" xml:space="preserve">
+    <value>Verifica di nuovo</value>
+  </data>
+  <data name="Verify it" xml:space="preserve">
+    <value>Verificalo</value>
+  </data>
   <data name="Verify the other account" xml:space="preserve">
     <value>Verifica l'altro account</value>
   </data>
@@ -14916,6 +16182,18 @@
   <data name="Waiting room" xml:space="preserve">
     <value>Sala d'attesa</value>
   </data>
+  <data name="Waits for its first call" xml:space="preserve">
+    <value>In attesa della prima chiamata</value>
+  </data>
+  <data name="Waits for its maker’s Discord" xml:space="preserve">
+    <value>In attesa del Discord di chi l'ha creato</value>
+  </data>
+  <data name="Waits for the next import" xml:space="preserve">
+    <value>In attesa della prossima importazione</value>
+  </data>
+  <data name="Waits for your Discord" xml:space="preserve">
+    <value>In attesa del tuo Discord</value>
+  </data>
   <data name="Walk off" xml:space="preserve">
 	  <value>Abbandono</value>
   </data>
@@ -14939,6 +16217,9 @@
   </data>
   <data name="Watch {0}" xml:space="preserve">
     <value>Guarda {0}</value>
+  </data>
+  <data name="Ways in" xml:space="preserve">
+    <value>Ingressi</value>
   </data>
   <data name="Ways to sign in" xml:space="preserve">
     <value>Metodi di accesso</value>
@@ -15067,6 +16348,9 @@
   <data name="What Are You Doing Up Here?" xml:space="preserve">
     <value>E tu che ci fai quassù?</value>
   </data>
+  <data name="What arrives" xml:space="preserve">
+    <value>Cosa arriva</value>
+  </data>
   <data name="What arrives when one of your players imports. Nothing is a fine answer — plenty of tools just poll." xml:space="preserve">
     <value>Cosa arriva quando uno dei tuoi giocatori importa. Niente è una risposta valida — molti strumenti si limitano a interrogare l'API.</value>
   </data>
@@ -15076,11 +16360,17 @@
   <data name="What changed underneath you" xml:space="preserve">
     <value>Cosa è cambiato sotto di te</value>
   </data>
+  <data name="What does it do for a player?" xml:space="preserve">
+    <value>Cosa fa per chi gioca?</value>
+  </data>
   <data name="What each judgement costs" xml:space="preserve">
     <value>Quanto costa ogni giudizio</value>
   </data>
   <data name="What each number counts and what it misses" xml:space="preserve">
     <value>Cosa conta ogni numero e cosa resta fuori</value>
+  </data>
+  <data name="What fails is tried five times in all, over about an hour. After that it isn’t sent again." xml:space="preserve">
+    <value>Ciò che fallisce viene tentato cinque volte in tutto, nell'arco di circa un'ora. Poi non viene più reinviato.</value>
   </data>
   <data name="What goes" xml:space="preserve">
     <value>Cosa sparisce</value>
@@ -15093,6 +16383,9 @@
   </data>
   <data name="What is Hardmode?" xml:space="preserve">
     <value>Cos'è Hardmode?</value>
+  </data>
+  <data name="What is it?" xml:space="preserve">
+    <value>Che cos'è?</value>
   </data>
   <data name="What is the meta?" xml:space="preserve">
     <value>Qual è il meta?</value>
@@ -15127,11 +16420,17 @@
   <data name="What kind of player are you?" xml:space="preserve">
     <value>E tu, che tipo sei?</value>
   </data>
+  <data name="What needs you" xml:space="preserve">
+    <value>Cosa richiede la tua attenzione</value>
+  </data>
   <data name="What personal bests look like" xml:space="preserve">
     <value>Come sono i record personali</value>
   </data>
   <data name="What Phoenix 1 is worth here" xml:space="preserve">
     <value>Quanto vale qui il tuo Phoenix 1</value>
+  </data>
+  <data name="What PIU Scores sends" xml:space="preserve">
+    <value>Cosa invia PIU Scores</value>
   </data>
   <data name="What players at your level score here" xml:space="preserve">
     <value>Quanto fanno qui i giocatori del tuo livello</value>
@@ -15142,11 +16441,20 @@
   <data name="What players whose pool of the type sits within {0} below and {1} above yours build their PUMBILITY from: every chart your peers hold in their top 50, ranked by how high it sits in their pools, with how they score on it and where you stand." xml:space="preserve">
     <value>Con cosa i giocatori il cui insieme del tipo sta entro {0} sotto e {1} sopra il tuo costruiscono la loro PUMBILITY: ogni chart che i tuoi pari tengono nella loro top 50, ordinata per quanto in alto sta nei loro insiemi, con come la giocano e dove stai tu.</value>
   </data>
+  <data name="What players will read" xml:space="preserve">
+    <value>Quello che leggeranno i giocatori</value>
+  </data>
   <data name="What players within one competitive level of you build their PUMBILITY from, cut to the charts that would clear your bar — each priced against the bar as it stands now, and grouped by how many of your peers hold it." xml:space="preserve">
     <value>Con cosa i giocatori entro ±1 livello competitivo da te costruiscono la loro PUMBILITY, ridotto alle chart che supererebbero la tua soglia — ciascuna valutata rispetto alla soglia com'è adesso, e raggruppata per quanti dei tuoi pari la tengono.</value>
   </data>
   <data name="What players within one competitive level of you build their PUMBILITY from: every chart your peers hold in their top 50, ranked by how high it sits in their pools, with how they score on it and where you stand." xml:space="preserve">
     <value>Con cosa i giocatori entro ±1 livello competitivo da te costruiscono la loro PUMBILITY: ogni chart che i tuoi pari tengono nella loro top 50, ordinata per quanto in alto sta nei loro insiemi, con come la giocano e dove stai tu.</value>
+  </data>
+  <data name="What ran" xml:space="preserve">
+    <value>Attività</value>
+  </data>
+  <data name="What ran, day by day" xml:space="preserve">
+    <value>Attività, giorno per giorno</value>
   </data>
   <data name="What scoring buys, in levels" xml:space="preserve">
     <value>Cosa compra il punteggio, in livelli</value>
@@ -15162,6 +16470,9 @@
   </data>
   <data name="What the chart is worth in your pool right now" xml:space="preserve">
     <value>Quanto vale la chart nel tuo insieme adesso</value>
+  </data>
+  <data name="What the directory shows" xml:space="preserve">
+    <value>Cosa mostra l'elenco</value>
   </data>
   <data name="What the marks mean" xml:space="preserve">
     <value>Cosa significano i segni</value>
@@ -15201,6 +16512,12 @@
   </data>
   <data name="What to work on (default Title Hunt)" xml:space="preserve">
     <value>Su cosa lavorare (predefinito Title Hunt)</value>
+  </data>
+  <data name="What was sent" xml:space="preserve">
+    <value>Cosa è stato inviato</value>
+  </data>
+  <data name="What was verified before stays as it was." xml:space="preserve">
+    <value>Ciò che era già verificato resta com'era.</value>
   </data>
   <data name="What would a clear be worth?" xml:space="preserve">
     <value>Quanto varrebbe un clear?</value>
@@ -15247,6 +16564,12 @@
   <data name="What's the Other Pad For?" xml:space="preserve">
     <value>E l'altra pedana a che serve?</value>
   </data>
+  <data name="Whatever still uses it is turned away" xml:space="preserve">
+    <value>Chi la usa ancora viene respinto</value>
+  </data>
+  <data name="Whatever still uses it is turned away." xml:space="preserve">
+    <value>Chi la usa ancora viene respinto.</value>
+  </data>
   <data name="When" xml:space="preserve">
     <value>Quando</value>
   </data>
@@ -15270,6 +16593,9 @@
   </data>
   <data name="When it isn't a Perfect, it's a Great." xml:space="preserve">
     <value>Se non è Perfect, è Great.</value>
+  </data>
+  <data name="When one of this tool’s players imports, PIU Scores can call its server. Nothing goes out until that server is verified." xml:space="preserve">
+    <value>Quando uno dei suoi giocatori importa, PIU Scores può chiamare il server di questo strumento. Non parte nulla finché quel server non è verificato.</value>
   </data>
   <data name="When set, staff get Push to Discord in the copy menu — the draw posts to this channel. Clear the field to turn it off." xml:space="preserve">
     <value>Con un canale impostato, lo staff trova Pubblica su Discord nel menu Copia — l'estrazione viene pubblicata lì. Svuota il campo per disattivarlo.</value>
@@ -15325,11 +16651,17 @@
   <data name="Where this score stands among your peers" xml:space="preserve">
     <value>Dove si colloca questo punteggio tra i tuoi pari</value>
   </data>
+  <data name="Where Visit takes a player." xml:space="preserve">
+    <value>Dove porta il pulsante «Vai al sito».</value>
+  </data>
   <data name="Where you are" xml:space="preserve">
     <value>Dove sei</value>
   </data>
   <data name="Where you play, somebody else plays too." xml:space="preserve">
     <value>Quando giochi tu, accanto c'è sempre la stessa persona.</value>
+  </data>
+  <data name="Where you shared it" xml:space="preserve">
+    <value>Dove l'hai condiviso</value>
   </data>
   <data name="Where you stand" xml:space="preserve">
     <value>La tua posizione</value>
@@ -15373,6 +16705,9 @@
   <data name="Which registration to remove" xml:space="preserve">
     <value>Quale registrazione rimuovere</value>
   </data>
+  <data name="While it’s on, any tool can read your scores once its maker has linked their Discord, so DrMurloc, who runs PIU Scores, can reach them. Left out are the tools you block and those that want your PIUGame session: you connect those yourself. A public profile turns this on. Turning it off stops them all at once, but they may keep what they already collected." xml:space="preserve">
+    <value>Finché è attivo, qualsiasi strumento può leggere i tuoi punteggi, se chi l'ha creato ha collegato il proprio Discord: così DrMurloc, che gestisce PIU Scores, sa chi contattare. Restano fuori gli strumenti che blocchi e quelli che vogliono la tua sessione PIUGame: quelli li colleghi tu. Si attiva con il profilo pubblico. Se lo disattivi, si fermano tutti insieme, ma possono conservare ciò che hanno già raccolto.</value>
+  </data>
   <data name="Who are your peers" xml:space="preserve">
     <value>Chi sono i tuoi pari</value>
   </data>
@@ -15387,6 +16722,9 @@
   </data>
   <data name="Who climbed the official boards this week" xml:space="preserve">
     <value>Chi è salito questa settimana nelle classifiche ufficiali</value>
+  </data>
+  <data name="who connected themselves" xml:space="preserve">
+    <value>che si sono collegati direttamente</value>
   </data>
   <data name="Who has failed the most songs" xml:space="preserve">
     <value>Chi ha fallito più canzoni</value>
@@ -15454,8 +16792,17 @@
   <data name="Who's Got Player 2?" xml:space="preserve">
     <value>Chi fa il Player 2?</value>
   </data>
+  <data name="Whoever connects" xml:space="preserve">
+    <value>Chi si collega</value>
+  </data>
+  <data name="Whoever has one can connect" xml:space="preserve">
+    <value>Chi ne ha uno può collegarsi</value>
+  </data>
   <data name="Whoever has the token" xml:space="preserve">
     <value>Chiunque abbia il token</value>
+  </data>
+  <data name="Whoever still has it sees that it doesn’t work. Players who came in by it stay connected." xml:space="preserve">
+    <value>Chi ce l'ha ancora vedrà che non funziona. I giocatori entrati da lì restano collegati.</value>
   </data>
   <data name="Why" xml:space="preserve">
     <value>Perché</value>
@@ -15687,8 +17034,17 @@
   <data name="You beat {0}% of Peers on this." xml:space="preserve">
     <value>Hai battuto il {0}% dei tuoi pari su questo chart.</value>
   </data>
+  <data name="You call the API when you want it." xml:space="preserve">
+    <value>Chiami tu l'API quando ti serve.</value>
+  </data>
   <data name="You call the API when you want it. Skip this screen." xml:space="preserve">
     <value>Chiami l'API quando vuoi. Salta questa schermata.</value>
+  </data>
+  <data name="You can add it later. Being listed needs one: DrMurloc reads it before approving, and players see a link to it." xml:space="preserve">
+    <value>Puoi aggiungerlo più avanti. Serve per entrare in elenco: DrMurloc lo legge prima di approvare, e i giocatori ne vedono il link.</value>
+  </data>
+  <data name="You can end it any time on Community Tools." xml:space="preserve">
+    <value>Puoi scollegarlo quando vuoi da Strumenti della community.</value>
   </data>
   <data name="You can import again in {0} min." xml:space="preserve">
     <value>Potrai importare di nuovo tra {0} min.</value>
@@ -15717,11 +17073,26 @@
   <data name="You close the place." xml:space="preserve">
     <value>La sala la chiudi tu.</value>
   </data>
+  <data name="You connected" xml:space="preserve">
+    <value>Collegati da te</value>
+  </data>
   <data name="You connected directly" xml:space="preserve">
     <value>Ti sei collegato direttamente</value>
   </data>
+  <data name="You connected it on {0}. This link changed nothing." xml:space="preserve">
+    <value>L'hai collegato tu ({0}). Questo link non ha cambiato nulla.</value>
+  </data>
+  <data name="You connected it yourself on {0}." xml:space="preserve">
+    <value>L'hai collegato tu ({0}).</value>
+  </data>
   <data name="You could set a clock by them." xml:space="preserve">
     <value>Ci puoi regolare l'orologio.</value>
+  </data>
+  <data name="You didn’t connect this one. It reads your scores because you share with all tools." xml:space="preserve">
+    <value>Questo non l'hai collegato tu. Legge i tuoi punteggi perché condividi con tutti gli strumenti.</value>
+  </data>
+  <data name="You disconnected it just now." xml:space="preserve">
+    <value>L'hai appena scollegato.</value>
   </data>
   <data name="You do this more than *{0}* of players." xml:space="preserve">
     <value>Giocatori che lo fanno meno di te: *{0}*.</value>
@@ -15756,6 +17127,9 @@
   <data name="You have an API token" xml:space="preserve">
     <value>Hai un token API</value>
   </data>
+  <data name="You have another key already. Once nothing uses this one any more, revoke it." xml:space="preserve">
+    <value>Hai già un'altra chiave. Quando questa non è più in uso, revocala.</value>
+  </data>
   <data name="You have no peer groups selected." xml:space="preserve">
     <value>Non hai selezionato alcun gruppo di pari.</value>
   </data>
@@ -15776,6 +17150,9 @@
   </data>
   <data name="You haven't scored a half-double yet." xml:space="preserve">
     <value>Non hai ancora un punteggio su un half-double.</value>
+  </data>
+  <data name="You haven’t said that you have it. It can’t be shown again, so you’d have to make a new one." xml:space="preserve">
+    <value>Non hai ancora detto di averla. Non si può mostrare di nuovo, quindi dovresti crearne una nuova.</value>
   </data>
   <data name="You hold a title almost nobody has." xml:space="preserve">
     <value>Hai un titolo che non ha quasi nessuno.</value>
@@ -15906,11 +17283,17 @@
   <data name="You replayed {0} old charts and beat your old score on {1} of them." xml:space="preserve">
     <value>Hai rigiocato {0} vecchi chart e su {1} hai battuto il tuo vecchio punteggio.</value>
   </data>
+  <data name="You said" xml:space="preserve">
+    <value>Hai scritto</value>
+  </data>
   <data name="you sat this one out" xml:space="preserve">
     <value>questa l'hai saltata</value>
   </data>
   <data name="You scored {0} charts this year." xml:space="preserve">
     <value>Quest'anno hai lasciato il segno su {0} chart.</value>
+  </data>
+  <data name="You see it once. Run both until you’ve swapped it over." xml:space="preserve">
+    <value>La vedi una volta sola. Tieni attive entrambe finché non hai completato il passaggio.</value>
   </data>
   <data name="You see the boards of the mix you are on." xml:space="preserve">
     <value>Vedi le board del Mix in cui ti trovi.</value>
@@ -15920,6 +17303,9 @@
   </data>
   <data name="You share that place with {0} others." xml:space="preserve">
     <value>Quel posto lo dividi con altre {0} persone.</value>
+  </data>
+  <data name="You share with all tools, but this one is left out: its maker only takes players who connect themselves, or you blocked it before." xml:space="preserve">
+    <value>Condividi con tutti gli strumenti, ma questo resta fuori: chi l'ha creato accetta solo chi si collega direttamente, oppure l'avevi bloccato tu.</value>
   </data>
   <data name="you sit at {0}" xml:space="preserve">
     <value>sei a {0}</value>
@@ -16182,6 +17568,9 @@
   <data name="Your data is yours" xml:space="preserve">
     <value>I tuoi dati sono tuoi</value>
   </data>
+  <data name="your Discord" xml:space="preserve">
+    <value>il tuo Discord</value>
+  </data>
   <data name="Your Discord is linked to {0} on PIU Scores, and {0} isn't in {1}. If you manage {1} from another account, link Discord to that account instead." xml:space="preserve">
     <value>Il tuo Discord è collegato a {0} su PIU Scores, e {0} non è in {1}. Se gestisci {1} da un altro account, collega Discord a quell'account.</value>
   </data>
@@ -16196,6 +17585,9 @@
   </data>
   <data name="Your endpoint answers a verification request with this. It is never sent anywhere — that is what makes answering with it proof, and why a hijacked DNS record can't pass. Stored as a hash, so put it somewhere you can find it." xml:space="preserve">
     <value>Il tuo endpoint risponde a una richiesta di verifica con questo. Non viene inviato da nessuna parte: è ciò che rende una prova il risponderci con esso, ed è perché un DNS dirottato non passa. Se ne conserva solo un hash, quindi annotalo dove lo ritrovi.</value>
+  </data>
+  <data name="Your endpoint answers a verification request with this. It is never sent anywhere — that is what makes answering with it proof. Stored as a hash, so put it somewhere you can find it." xml:space="preserve">
+    <value>Il tuo endpoint risponde con questo a una richiesta di verifica. Non viene mai inviato da nessuna parte — ecco perché rispondere con il segreto è una prova. Se ne conserva solo un hash, quindi mettilo dove puoi ritrovarlo.</value>
   </data>
   <data name="Your feet won {0}" xml:space="preserve">
     <value>Vittorie dei piedi: {0}</value>
@@ -16305,6 +17697,9 @@
   <data name="Your named settings for a draw" xml:space="preserve">
     <value>Le impostazioni di estrazione che hai salvato</value>
   </data>
+  <data name="Your new secret" xml:space="preserve">
+    <value>Il tuo nuovo segreto</value>
+  </data>
   <data name="Your next best" xml:space="preserve">
     <value>Gli altri piazzamenti</value>
   </data>
@@ -16365,6 +17760,9 @@
   <data name="Your Phoenix story, slide by slide" xml:space="preserve">
     <value>La tua storia su Phoenix, una slide alla volta</value>
   </data>
+  <data name="Your PIUGame session, at every import" xml:space="preserve">
+    <value>La tua sessione PIUGame, a ogni importazione</value>
+  </data>
   <data name="Your piugame.com account" xml:space="preserve">
     <value>Il tuo account piugame.com</value>
   </data>
@@ -16373,6 +17771,9 @@
   </data>
   <data name="Your play style" xml:space="preserve">
     <value>Il tuo stile di gioco</value>
+  </data>
+  <data name="Your players, then their best scores" xml:space="preserve">
+    <value>Giocatori, poi i punteggi migliori</value>
   </data>
   <data name="Your Points" xml:space="preserve">
     <value>I tuoi punti</value>
@@ -16389,8 +17790,17 @@
   <data name="Your pool isn't full yet, so every new chart counts whole — nothing is being displaced." xml:space="preserve">
     <value>Il tuo insieme non è ancora pieno, quindi ogni nuova chart conta per intero — non viene sostituito niente.</value>
   </data>
+  <data name="Your profile" xml:space="preserve">
+    <value>Il tuo profilo</value>
+  </data>
   <data name="Your profile is private" xml:space="preserve">
     <value>Il tuo profilo è privato</value>
+  </data>
+  <data name="Your profile is private, and it stays so. This connects one tool directly, and no other tool gains access." xml:space="preserve">
+    <value>Il tuo profilo è privato, e resta così. Colleghi direttamente un solo strumento, e nessun altro ottiene l'accesso.</value>
+  </data>
+  <data name="Your profile is private, so nothing goes out to all tools. You can still connect tools you trust, one by one: your profile stays private, and no other tool gains access. Making it public turns this on." xml:space="preserve">
+    <value>Il tuo profilo è privato, quindi la condivisione con tutti gli strumenti non è attiva. Puoi comunque collegare, uno per uno, quelli di cui ti fidi: il profilo resta privato, e nessun altro strumento ottiene l'accesso. Se lo rendi pubblico, la condivisione si attiva.</value>
   </data>
   <data name="Your profile is private, so nothing is shared." xml:space="preserve">
     <value>Il tuo profilo è privato, quindi non viene condiviso nulla.</value>
@@ -16485,8 +17895,26 @@
   <data name="Your scores, plates and player profile, on every mix you've played." xml:space="preserve">
     <value>I tuoi punteggi, le plate e il profilo giocatore, su ogni mix a cui hai giocato.</value>
   </data>
+  <data name="Your scores, plates and profile" xml:space="preserve">
+    <value>I tuoi punteggi, i plate e il profilo</value>
+  </data>
   <data name="Your scores, your plates and your player profile, on every mix you've played. It cannot record scores, change anything, or act as you." xml:space="preserve">
     <value>I tuoi punteggi, le tue plate e il tuo profilo giocatore, su ogni mix a cui hai giocato. Non può registrare punteggi, modificare nulla, né agire al posto tuo.</value>
+  </data>
+  <data name="Your server answered" xml:space="preserve">
+    <value>Risposta del server</value>
+  </data>
+  <data name="Your server answers again." xml:space="preserve">
+    <value>Il tuo server risponde di nuovo.</value>
+  </data>
+  <data name="Your server isn’t verified" xml:space="preserve">
+    <value>Il tuo server non è verificato</value>
+  </data>
+  <data name="Your server {0}" xml:space="preserve">
+    <value>Il tuo server {0}</value>
+  </data>
+  <data name="Your server’s address" xml:space="preserve">
+    <value>L'indirizzo del tuo server</value>
   </data>
   <data name="Your session" xml:space="preserve">
     <value>La tua sessione</value>
@@ -16505,6 +17933,9 @@
   </data>
   <data name="your singles pool is {0}" xml:space="preserve">
     <value>il tuo insieme singles è {0}</value>
+  </data>
+  <data name="Your site" xml:space="preserve">
+    <value>Il tuo sito</value>
   </data>
   <data name="Your Skill Estimate" xml:space="preserve">
     <value>La tua stima delle abilità</value>
@@ -16541,6 +17972,15 @@
   </data>
   <data name="your token" xml:space="preserve">
     <value>il tuo token</value>
+  </data>
+  <data name="Your tool" xml:space="preserve">
+    <value>Il tuo strumento</value>
+  </data>
+  <data name="Your tool needs one to ask" xml:space="preserve">
+    <value>Al tuo strumento serve per chiedere</value>
+  </data>
+  <data name="Your tool sends it with everything it asks. You see it once." xml:space="preserve">
+    <value>Il tuo strumento la invia con ogni richiesta. La vedi una volta sola.</value>
   </data>
   <data name="Your tools" xml:space="preserve">
     <value>I tuoi strumenti</value>
@@ -16580,6 +18020,9 @@
   </data>
   <data name="Your year" xml:space="preserve">
     <value>La tua annata</value>
+  </data>
+  <data name="Yours" xml:space="preserve">
+    <value>Tuo</value>
   </data>
   <data name="Yours alone" xml:space="preserve">
     <value>Solo tue</value>
@@ -16677,6 +18120,9 @@
   <data name="{0} ahead" xml:space="preserve">
     <value>{0} in vantaggio</value>
   </data>
+  <data name="{0} already reads your scores" xml:space="preserve">
+    <value>{0} legge già i tuoi punteggi</value>
+  </data>
   <data name="{0} among them." xml:space="preserve">
     <value>Tra loro, {0}.</value>
   </data>
@@ -16746,6 +18192,9 @@
   <data name="{0} broken runs made it to the end" xml:space="preserve">
 	  <value>{0} tentativi falliti sono arrivati alla fine</value>
   </data>
+  <data name="{0} can make tools again, and theirs read players again." xml:space="preserve">
+    <value>{0} può di nuovo fare strumenti, e i suoi leggono di nuovo i giocatori.</value>
+  </data>
   <data name="{0} can make tools again." xml:space="preserve">
     <value>{0} può di nuovo fare strumenti.</value>
   </data>
@@ -16755,8 +18204,17 @@
   <data name="{0} can no longer read your scores" xml:space="preserve">
     <value>{0} non può più leggere i tuoi punteggi</value>
   </data>
+  <data name="{0} can no longer read your scores. A PIUGame key it already has works until piugame.com expires it." xml:space="preserve">
+    <value>{0} non può più leggere i tuoi punteggi. Se ha già una chiave PIUGame, quella funziona finché piugame.com non la fa scadere.</value>
+  </data>
   <data name="{0} can now read your scores" xml:space="preserve">
     <value>{0} ora può leggere i tuoi punteggi</value>
+  </data>
+  <data name="{0} can now read your scores, and gets your PIUGame session at every import" xml:space="preserve">
+    <value>{0} ora può leggere i tuoi punteggi, e riceve la tua sessione PIUGame a ogni importazione</value>
+  </data>
+  <data name="{0} can read your scores" xml:space="preserve">
+    <value>{0} può leggere i tuoi punteggi</value>
   </data>
   <data name="{0} can't connect players yet" xml:space="preserve">
     <value>{0} non può ancora collegare giocatori</value>
@@ -16914,6 +18372,12 @@
   <data name="{0} charts, chosen for being nothing like this one." xml:space="preserve">
     <value>{0} chart, scelte per non somigliare per niente a questa.</value>
   </data>
+  <data name="{0} click in the directory" xml:space="preserve">
+    <value>{0} clic nell'elenco</value>
+  </data>
+  <data name="{0} clicks in the directory" xml:space="preserve">
+    <value>{0} clic nell'elenco</value>
+  </data>
   <data name="{0} co-ops passed" xml:space="preserve">
     <value>{0} co-op passati</value>
   </data>
@@ -16937,6 +18401,9 @@
   </data>
   <data name="{0} Cool Heads" xml:space="preserve">
     <value>{0} Sangue freddo</value>
+  </data>
+  <data name="{0} couldn’t reach it" xml:space="preserve">
+    <value>{0} con server irraggiungibile</value>
   </data>
   <data name="{0} d ago" xml:space="preserve">
     <value>{0} g fa</value>
@@ -16965,8 +18432,29 @@
   <data name="{0} days, {1} hours" xml:space="preserve">
     <value>{0} giorni, {1} ore</value>
   </data>
+  <data name="{0} delivered in {1} days" xml:space="preserve">
+    <value>Consegnate: {0} in {1} giorni</value>
+  </data>
+  <data name="{0} delivered today" xml:space="preserve">
+    <value>Consegnate oggi: {0}</value>
+  </data>
+  <data name="{0} delivered, {1} failed in {2} days" xml:space="preserve">
+    <value>Consegnate: {0}, fallite: {1} in {2} giorni</value>
+  </data>
+  <data name="{0} delivered, {1} failed today" xml:space="preserve">
+    <value>Consegnate oggi: {0}, fallite: {1}</value>
+  </data>
+  <data name="{0} deliveries failed in the last 2 days" xml:space="preserve">
+    <value>{0} consegne fallite negli ultimi 2 giorni</value>
+  </data>
+  <data name="{0} delivery failed in the last 2 days" xml:space="preserve">
+    <value>{0} consegna fallita negli ultimi 2 giorni</value>
+  </data>
   <data name="{0} didn't move." xml:space="preserve">
     <value>{0} non è cambiata.</value>
+  </data>
+  <data name="{0} didn’t arrive" xml:space="preserve">
+    <value>{0} a vuoto</value>
   </data>
   <data name="{0} directory clicks" xml:space="preserve">
     <value>{0} clic nella directory</value>
@@ -16992,6 +18480,9 @@
   <data name="{0} exists, it has a key, and you are connected to it. Everything from here lives on the console." xml:space="preserve">
     <value>{0} esiste, ha una chiave e tu sei connesso. Da qui in poi tutto vive nella console.</value>
   </data>
+  <data name="{0} expires in {1} day" xml:space="preserve">
+    <value>{0} scade tra {1} giorno</value>
+  </data>
   <data name="{0} expires in {1} days" xml:space="preserve">
     <value>{0} scade tra {1} giorni</value>
   </data>
@@ -17000,6 +18491,9 @@
   </data>
   <data name="{0} Explorers" xml:space="preserve">
     <value>{0} Giramondo</value>
+  </data>
+  <data name="{0} failed" xml:space="preserve">
+    <value>Fallite: {0}</value>
   </data>
   <data name="{0} fewer Bads" xml:space="preserve">
     <value>{0} Bads in meno</value>
@@ -17052,6 +18546,9 @@
   <data name="{0} Goods" xml:space="preserve">
     <value>{0} Goods</value>
   </data>
+  <data name="{0} got a {1}" xml:space="preserve">
+    <value>{0} con risposta {1}</value>
+  </data>
   <data name="{0} Greats" xml:space="preserve">
     <value>{0} Greats</value>
   </data>
@@ -17078,6 +18575,15 @@
   </data>
   <data name="{0} harder for you — mostly {1}" xml:space="preserve">
     <value>{0} più difficili per te — soprattutto {1}</value>
+  </data>
+  <data name="{0} has expired" xml:space="preserve">
+    <value>{0} è scaduta</value>
+  </data>
+  <data name="{0} has expired: turned away {1} time" xml:space="preserve">
+    <value>{0} è scaduta: respinta {1} volta</value>
+  </data>
+  <data name="{0} has expired: turned away {1} times" xml:space="preserve">
+    <value>{0} è scaduta: respinta {1} volte</value>
   </data>
   <data name="{0} has passed it" xml:space="preserve">
     <value>{0} l'ha superato</value>
@@ -17130,11 +18636,20 @@
   <data name="{0} in your pool that no peer holds" xml:space="preserve">
     <value>{0} nel tuo insieme che nessun pari tiene</value>
   </data>
+  <data name="{0} is gone" xml:space="preserve">
+    <value>{0} non c'è più</value>
+  </data>
   <data name="{0} is half-double. Cleared with no mark: leave {1} empty." xml:space="preserve">
     <value>{0} è l'half-double. Superato senza PG, FC né NM: lascia {1} vuoto.</value>
   </data>
+  <data name="{0} is listed" xml:space="preserve">
+    <value>{0} è in elenco</value>
+  </data>
   <data name="{0} is not in {1} — the whole song left." xml:space="preserve">
     <value>{0} non è in {1} — è uscita l'intera canzone.</value>
+  </data>
+  <data name="{0} is registered" xml:space="preserve">
+    <value>{0} è registrato</value>
   </data>
   <data name="{0} is there" xml:space="preserve">
     <value>{0} aggiunto</value>
@@ -17147,6 +18662,12 @@
   </data>
   <data name="{0} isn't available for {1} yet." xml:space="preserve">
     <value>{0} non è ancora disponibile per {1}.</value>
+  </data>
+  <data name="{0} isn’t blocked any more. Turn on sharing with all tools, and it reads your scores again." xml:space="preserve">
+    <value>{0} non è più bloccato. Attiva la condivisione con tutti gli strumenti, e tornerà a leggere i tuoi punteggi.</value>
+  </data>
+  <data name="{0} isn’t told." xml:space="preserve">
+    <value>A {0} non viene detto nulla.</value>
   </data>
   <data name="{0} KB" xml:space="preserve">
     <value>{0} KB</value>
@@ -17360,6 +18881,9 @@
   </data>
   <data name="{0} of songs" xml:space="preserve">
     <value>{0} di canzoni</value>
+  </data>
+  <data name="{0} of the last {1} deliveries failed" xml:space="preserve">
+    <value>Consegne fallite: {0} delle ultime {1}</value>
   </data>
   <data name="{0} of the world's boards carry your name." xml:space="preserve">
     <value>Il tuo nome è in {0} classifiche mondiali.</value>
@@ -17673,6 +19197,9 @@
   <data name="{0} player" xml:space="preserve">
     <value>{0} persona</value>
   </data>
+  <data name="{0} player already" xml:space="preserve">
+    <value>{0} giocatore già collegato</value>
+  </data>
   <data name="{0} player on Phoenix 2." xml:space="preserve">
     <value>{0} persona su Phoenix 2.</value>
   </data>
@@ -17687,6 +19214,9 @@
   </data>
   <data name="{0} players added · {1} scores, rolled up {2}" xml:space="preserve">
     <value>{0} giocatori aggiunti · {1} punteggi, raccolti il {2}</value>
+  </data>
+  <data name="{0} players already" xml:space="preserve">
+    <value>{0} giocatori già collegati</value>
   </data>
   <data name="{0} players found" xml:space="preserve">
     <value>{0} giocatori trovati</value>
@@ -17973,8 +19503,23 @@
   <data name="{0} ties." xml:space="preserve">
     <value>{0} pareggi.</value>
   </data>
+  <data name="{0} time in {1} days" xml:space="preserve">
+    <value>{0} volta in {1} giorni</value>
+  </data>
+  <data name="{0} time today" xml:space="preserve">
+    <value>{0} volta oggi</value>
+  </data>
+  <data name="{0} timed out" xml:space="preserve">
+    <value>{0} in timeout</value>
+  </data>
+  <data name="{0} times in {1} days" xml:space="preserve">
+    <value>{0} volte in {1} giorni</value>
+  </data>
   <data name="{0} times on the same chart." xml:space="preserve">
     <value>{0} volte sullo stesso chart.</value>
+  </data>
+  <data name="{0} times today" xml:space="preserve">
+    <value>{0} volte oggi</value>
   </data>
   <data name="{0} titles" xml:space="preserve">
     <value>{0} titoli</value>
@@ -18012,11 +19557,35 @@
   <data name="{0} too early to call" xml:space="preserve">
     <value>Troppo presto per dirlo: {0}</value>
   </data>
+  <data name="{0} tool can read your scores" xml:space="preserve">
+    <value>{0} strumento legge i tuoi punteggi</value>
+  </data>
   <data name="{0} tool reading now" xml:space="preserve">
     <value>{0} strumento sta leggendo</value>
   </data>
+  <data name="{0} tool reads them, unless a player blocked one." xml:space="preserve">
+    <value>Li legge {0} strumento, salvo dove un giocatore l'ha bloccato.</value>
+  </data>
+  <data name="{0} tool reads your scores through this one switch. A public profile turns it on." xml:space="preserve">
+    <value>{0} strumento legge i tuoi punteggi tramite questo solo interruttore. Si attiva con il profilo pubblico.</value>
+  </data>
+  <data name="{0} tools aren’t blocked any more. Turn on sharing with all tools, and they read your scores again." xml:space="preserve">
+    <value>{0} strumenti non sono più bloccati. Attiva la condivisione con tutti gli strumenti, e torneranno a leggere i tuoi punteggi.</value>
+  </data>
+  <data name="{0} tools can no longer read your scores" xml:space="preserve">
+    <value>{0} strumenti non possono più leggere i tuoi punteggi</value>
+  </data>
+  <data name="{0} tools can read your scores" xml:space="preserve">
+    <value>{0} strumenti leggono i tuoi punteggi</value>
+  </data>
   <data name="{0} tools can read your scores." xml:space="preserve">
     <value>{0} strumenti possono leggere i tuoi punteggi.</value>
+  </data>
+  <data name="{0} tools read them, unless a player blocked one." xml:space="preserve">
+    <value>Li leggono {0} strumenti, salvo quelli che un giocatore ha bloccato.</value>
+  </data>
+  <data name="{0} tools read your scores through this one switch. A public profile turns it on." xml:space="preserve">
+    <value>{0} strumenti leggono i tuoi punteggi tramite questo solo interruttore. Si attiva con il profilo pubblico.</value>
   </data>
   <data name="{0} tools reading now" xml:space="preserve">
     <value>{0} strumenti stanno leggendo</value>
@@ -18050,6 +19619,9 @@
   </data>
   <data name="{0} viewers watching" xml:space="preserve">
     <value>{0} spettatori collegati</value>
+  </data>
+  <data name="{0} was turned down. Its maker reads why on their tool’s page." xml:space="preserve">
+    <value>{0} è stato rifiutato. Chi l'ha creato legge il motivo nella pagina dello strumento.</value>
   </data>
   <data name="{0} was {1}." xml:space="preserve">
     <value>{0} è stato {1}.</value>
@@ -18156,6 +19728,9 @@
   <data name="{0}, after {1} fails." xml:space="preserve">
     <value>{0}, dopo {1} break.</value>
   </data>
+  <data name="{0}, and you" xml:space="preserve">
+    <value>{0}, più te</value>
+  </data>
   <data name="{0}, broken" xml:space="preserve">
     <value>{0}, rotto</value>
   </data>
@@ -18225,6 +19800,9 @@
   <data name="{0}. The rest was Perfect." xml:space="preserve">
     <value>{0}. Il resto era Perfect.</value>
   </data>
+  <data name="{0}. This header is sent verbatim on every delivery and on the verification call. Check it in your handler and reject anything without it. Stored encrypted, because it has to be sent." xml:space="preserve">
+    <value>{0}. Questo header viene inviato così com'è a ogni consegna e alla chiamata di verifica. Controllalo nel tuo handler e rifiuta tutto ciò che non ce l'ha. È conservato cifrato, perché va inviato.</value>
+  </data>
   <data name="{0}. Your last song on Phoenix: {1}." xml:space="preserve">
     <value>{0}. Ultima canzone su Phoenix: {1}.</value>
   </data>
@@ -18252,8 +19830,23 @@
   <data name="{0}: digits only, no commas." xml:space="preserve">
     <value>{0}: solo cifre, senza punti né virgole.</value>
   </data>
+  <data name="{0}: expired" xml:space="preserve">
+    <value>{0}: scaduta</value>
+  </data>
+  <data name="{0}: expires in {1} day" xml:space="preserve">
+    <value>{0}: scade tra {1} giorno</value>
+  </data>
+  <data name="{0}: expires in {1} days" xml:space="preserve">
+    <value>{0}: scade tra {1} giorni</value>
+  </data>
+  <data name="{0}: failing" xml:space="preserve">
+    <value>{0}: in errore</value>
+  </data>
   <data name="{0}: nobody yet" xml:space="preserve">
     <value>{0}: nessuno finora</value>
+  </data>
+  <data name="{0}: not verified" xml:space="preserve">
+    <value>{0}: da verificare</value>
   </data>
   <data name="{0}: PG Perfect Game · FC Full Combo · NM No Miss" xml:space="preserve">
     <value>{0}: PG Perfect Game · FC Full Combo · NM No Miss</value>
@@ -18264,8 +19857,20 @@
   <data name="{0}: the average top 50 of the {1} of them holding a full one" xml:space="preserve">
     <value>{0}: la top 50 media dei {1} di loro che ne tengono una piena</value>
   </data>
+  <data name="{0}: turned away {1} time" xml:space="preserve">
+    <value>{0}: respinta {1} volta</value>
+  </data>
+  <data name="{0}: turned away {1} times" xml:space="preserve">
+    <value>{0}: respinta {1} volte</value>
+  </data>
   <data name="{0}: {1}" xml:space="preserve">
     <value>{0}: {1}</value>
+  </data>
+  <data name="{0}: {1} API call" xml:space="preserve">
+    <value>{0}: {1} chiamata API</value>
+  </data>
+  <data name="{0}: {1} API calls" xml:space="preserve">
+    <value>{0}: {1} chiamate API</value>
   </data>
   <data name="{0}: {1} Bads, not one Miss." xml:space="preserve">
     <value>{0}: {1} Bad, neanche un Miss.</value>
@@ -18350,6 +19955,12 @@
   </data>
   <data name="{0}–{1} NPS" xml:space="preserve">
     <value>{0}–{1} NPS</value>
+  </data>
+  <data name="{0}’s site" xml:space="preserve">
+    <value>Sito di {0}</value>
+  </data>
+  <data name="{0}’s tool" xml:space="preserve">
+    <value>Strumento di {0}</value>
   </data>
   <data name="~#{0} on the official board" xml:space="preserve">
     <value>~#{0} nella classifica ufficiale</value>

@@ -5,8 +5,8 @@
 <Panel Title="@L["How players come in"]">
     <div class="piu-split tp-split" data-first="@(Page.Address.Part == ToolPart.SharingWithAll ? "all" : null)">
         <div class="tp-ways">
-            <SectionHead Title="@L["Invite links"]" HeadingLevel="3" Note="@L["Anyone with a link can connect, whether their profile is public or private."]">
-                <Actions><Button Size="LibrarySize.Small" Icon="IconName.Add" Busy="_isMakingOne" OnClick="MakeOneAsync">@L["New invite link"]</Button></Actions>
+            <SectionHead Title="@L["Community Tools: Invite links"]" HeadingLevel="3" Note="@L["Anyone with a link can connect, whether their profile is public or private."]">
+                <Actions><Button Size="LibrarySize.Small" Icon="IconName.Add" Busy="_isMakingOne" OnClick="MakeOneAsync">@L["Community Tools: New invite link"]</Button></Actions>
             </SectionHead>
             @if (Links.Count == 0)
             {
@@ -16,7 +16,7 @@
             {
                 @if (!Tool.CanTakePlayers)
                 {
-                    <Notice Tone="Tone.Caution" Title="@L["Nobody can connect through these links yet."]" Actions="@(IsMine ? WayToLinkIt : null)">@L["Link your Discord first. Links you’ve already shared start working as soon as you do."]</Notice>
+                    <Notice Tone="Tone.Caution" Title="@L["Community Tools: Nobody can connect through these links yet."]" Actions="@(IsMine ? WayToLinkIt : null)">@L["Community Tools: Link your Discord first. Links you’ve already shared start working as soon as you do."]</Notice>
                 }
                 <ul class="tp-links">
                     @foreach (var link in Links)
@@ -33,11 +33,11 @@
             }
             else
             {
-                <SettingRow Label="@L["Accept players who share with all tools"]" Note="@L["Off means only people who connect to you directly."]" Saved="_accepting">
+                <SettingRow Label="@L["Community Tools: Accept players who share with all tools"]" Note="@L["Community Tools: Off means only people who connect to you directly."]" Saved="_accepting">
                     <Switch Value="Tool.AcceptsAllToolsShare" ValueChanged="AcceptAsync" />
                 </SettingRow>
             }
-            <ToolFact Label="@L["Connected"]" Note="@(IsMine ? ItsMaker : null)">
+            <ToolFact Label="@L["Community Tools: Connected"]" Note="@(IsMine ? ItsMaker : null)">
                 @if (IsMine)
                 {
                     <WordsAround Words="@L["{0}, and you"]">@HowMany</WordsAround>
@@ -68,9 +68,9 @@
 
     private RenderFragment WayToLinkIt => @<LinkDiscord Address="Page.Address" Kind="Kind.Secondary" />;
 
-    private RenderFragment ItsMaker => @<text>@L["You are connected to your own tool, so you always have one real player to build against."]</text>;
+    private RenderFragment ItsMaker => @<text>@L["Community Tools: You are connected to your own tool, so you always have one real player to build against."]</text>;
 
-    private RenderFragment HowMany => @<b>@(Tool.ConnectedPlayers == 1 ? L["{0} player", 1] : L["{0} players", Tool.ConnectedPlayers.ToString("N0")])</b>;
+    private RenderFragment HowMany => @<b>@(Tool.ConnectedPlayers == 1 ? L["Community Tools: {0} player", 1] : L["Community Tools: {0} players", Tool.ConnectedPlayers.ToString("N0")])</b>;
 
     private async Task MakeOneAsync()
     {

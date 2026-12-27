@@ -5,21 +5,21 @@
 @inject NavigationManager NavManager
 @inject Toasts Toasts
 
-<PageTitle>@L["Tool Review"]</PageTitle>
+<PageTitle>@L["Community Tools: Tool Review"]</PageTitle>
 <ReviewStyles />
 
 <WiresPage>
     <div class="piu-stack" data-gap="24" id="@PageId">
-        <PageHead Title="@L["Tool Review"]" Crumbs="WayBack" />
+        <PageHead Title="@L["Community Tools: Tool Review"]" Crumbs="WayBack" />
         <section class="tr-part">
-            <SectionHead Title="@L["Community tools awaiting review"]" Count="_lists?.Waiting.Count" Note="@L["Approving a tool puts its name, description and link in front of every player. Everything else about it — webhooks, keys, who it can read — is the maker’s business and is not reviewed here."]" />
+            <SectionHead Title="@L["Community Tools: Community tools awaiting review"]" Count="_lists?.Waiting.Count" Note="@L["Community Tools: Approving a tool puts its name, description and link in front of every player. Everything else about it — webhooks, keys, who it can read — is the maker’s business and is not reviewed here."]" />
             @if (_lists is not { } review)
             {
                 <Loading Skeleton="SkeletonShape.Block" />
             }
             else if (review.Waiting.Count == 0)
             {
-                <EmptyState Words="@L["Nothing waiting."]" Note="@L["Tools appear here when a maker asks to be listed publicly."]" />
+                <EmptyState Words="@L["Community Tools: Nothing waiting."]" Note="@L["Community Tools: Tools appear here when a maker asks to be listed publicly."]" />
             }
             else
             {
@@ -32,7 +32,7 @@
             }
         </section>
         <section class="tr-part">
-            <SectionHead Title="@L["All tools"]" Count="_lists?.All.Count" Note="@L["Manage opens their console, with a banner saying whose tool it is. The maker is not told."]" />
+            <SectionHead Title="@L["All tools"]" Count="_lists?.All.Count" Note="@L["Community Tools: Manage opens their console, with a banner saying whose tool it is. The maker is not told."]" />
             @if (_lists is not { } lists)
             {
                 <Panel Flush="true"><ul class="piu-list">@for (var i = 0; i < GreyRows; i++) {<ListRow Title="" Load="Load.First" />}</ul></Panel>
@@ -60,7 +60,7 @@
     </div>
     @if (Opened is { IsMakerBanned: false } opened)
     {
-        <BanMaker @key="opened.Tool.OwnerUserId" MakerName="@opened.Tool.OwnerName" Ban="notes => GetsThroughAsync(new BanToolMakerCommand(opened.Tool.OwnerUserId, notes))" OnBanned="@(() => SayAsync(L["{0} can no longer make tools.", opened.Tool.OwnerName]))" />
+        <BanMaker @key="opened.Tool.OwnerUserId" MakerName="@opened.Tool.OwnerName" Ban="notes => GetsThroughAsync(new BanToolMakerCommand(opened.Tool.OwnerUserId, notes))" OnBanned="@(() => SayAsync(L["Community Tools: {0} can no longer make tools.", opened.Tool.OwnerName]))" />
     }
 </WiresPage>
 
