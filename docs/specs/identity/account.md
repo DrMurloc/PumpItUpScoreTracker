@@ -380,7 +380,9 @@ setting MUST open in a sheet over the list, and closing it, by its button or wit
 the list with that row in focus; there the player's own row on the leaderboard MUST stand above the list, with "Change"
 opening Your name and picture, in place of that setting's row. A setting whose sheet was closed MUST start afresh when
 its row is pressed again, even while the sheet is still closing. A page that changes its width during a visit, as a
-phone does when it is folded or opened, MUST keep the same setting open, with everything typed in it.
+phone does when it is folded or opened, MUST keep the same setting open, with everything typed in it. A box open over
+the setting, such as Connect PIUGAME, MUST stay open with what is typed in it, and the setting MUST take its new place
+once that box is closed.
 
 #### Scenario: a phone unfolded with a setting open
 - **GIVEN** PlayerSeventeen has Site colors open in the sheet on a 411 pixel wide screen
@@ -392,6 +394,11 @@ phone does when it is folded or opened, MUST keep the same setting open, with ev
 - **WHEN** they close the sheet and press Site colors before it is gone
 - **THEN** the sheet shows Site colors
 - **AND** Your name and picture opens without the picker the next time
+
+#### Scenario: a phone turned while a box is open
+- **GIVEN** PlayerSeventeen has typed their username in Connect PIUGAME on a 390 pixel wide screen
+- **WHEN** they turn the phone and the page is 844 pixels wide
+- **THEN** the box is still open, with the username in it
 
 ### Requirement: ACCOUNT-022 A setting starts with a window on what it changes
 Above its controls a setting MUST show a window: a piece of the page the setting changes, drawn from the player's own
@@ -488,9 +495,10 @@ The setting's window, "Scores kept, by mix", MUST show a bar for each mix the pl
 first and as long as its count of records, with the count beside it, and with none "Nothing yet. Your first import fills
 this.". Under it the setting MUST offer, in this order, "Download Scores" and "Upload XX Scores" (see ACCOUNT-010), the
 player's three newest imports and play sessions as Undo an import lists them (see UNDO-005), each with an Undo that
-opens it there unless it is too old to undo (see UNDO-007), "All {n} of them", which opens Undo an import, and "Manage
-or delete my data", which opens Delete scores and other data (see DELDATA-001). With no stored session it MUST say
-"Nothing to undo yet. Every import and play session shows up here, and you can take any of them back." in their place.
+opens it there unless it is too old to undo (see UNDO-007), "All {n} of them", which opens Undo an import, when there
+are more than those three, and "Manage or delete my data", which opens Delete scores and other data (see DELDATA-001).
+With no stored session it MUST say "Nothing to undo yet. Every import and play session shows up here, and you can take
+any of them back." in their place.
 
 #### Scenario: undoing the newest import
 - **GIVEN** PlayerNine's newest stored session is an import on Phoenix 2

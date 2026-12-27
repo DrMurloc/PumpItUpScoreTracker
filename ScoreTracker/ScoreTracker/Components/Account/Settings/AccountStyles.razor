@@ -91,6 +91,7 @@
         :is(.ac-one, .ac-scores) .name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
     }
 
+    dialog > #components-reconnect-modal { inset: auto .5rem .5rem auto; margin: 0; padding: 0; border: 0; overflow: visible; }
     .ac-stage > dialog.piu-dialog:not(:modal) > .grab,
     .ac-stage > dialog.piu-dialog:not(:modal) > .head > .piu-iconbtn:last-child { display: none; }
     .ac-pane { display: grid; gap: 1rem; min-width: 0; }
@@ -123,6 +124,7 @@
     .ac-cover .piu-icon { width: 1rem; height: 1rem; }
 
     @@media (max-width: 699.98px) {
+        .ac-stage > dialog.piu-dialog:not(:modal):has(dialog[open]) { display: contents; }
         .ac-list [data-row=name] { display: none; }
         .ac-pane { gap: .875rem; padding: .75rem 1rem 1.5rem; }
         .ac-pane .ac-from, .ac-pane .ac-around .piu-board > .head,

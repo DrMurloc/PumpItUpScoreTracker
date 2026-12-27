@@ -2,9 +2,10 @@ const LIST = '/Account', wide = matchMedia('(min-width: 700px)');
 const CONTROL = '.ac-pane :is(input:checked, input, select, button:not([data-undo])):not([inert] *)';
 const CALM = matchMedia('(prefers-reduced-motion: reduce)');
 const ONCE = '[data-for-good], [data-back], .ac-up', SOON = 400, NEAR = 40, ROOM = 14;
-let server, sheet, first, open, visit, watches, isUndone = false, isDeep = false, last = { at: -SOON };
+let server, sheet, first, open, visit, watches, lostLine, itsPlace, isUndone = false, isDeep = false, isTurnedMeanwhile = false, last = { at: -SOON };
 
 const write = address => history.replaceState(history.state, '', address);
+const goBackToTheList = () => history.replaceState({ ...history.state, ...(history.state?.piuDialog && { piuDialog: new URL(LIST, location).href }) }, '', LIST);
 const isBehind = setting => !!setting && setting.row !== setting.name;
 const heading = () => sheet.querySelector('.head .piu-h2');
 const isNowhere = () => [document.body, sheet].includes(document.activeElement);
@@ -35,6 +36,8 @@ function layFlat() {
 }
 
 function turned() {
+  isTurnedMeanwhile = !!sheet.querySelector('dialog[open]');
+  if (isTurnedMeanwhile) return;
   if (wide.matches) layFlat();
   else if (open?.isAsked || inTheSheet() || sheet.querySelector('.ac-picker')) {
     open = { ...open, isAsked: true };
@@ -47,9 +50,32 @@ async function closed() {
   if (wide.matches || !open) return;
   const { row } = open, was = visit;
   open = null;
+  goBackToTheList();
   wayTo(row)?.focus({ preventScroll: true });
   await Promise.allSettled(sheet.getAnimations().map(fade => fade.finished));
   if (!open) server.invokeMethodAsync('Closed', was);
+}
+
+function keepTheLostLineIn(dialog) {
+  if (dialog ? lostLine.parentElement === dialog : !lostLine.popover) return;
+  lostLine.popover = null;
+  if (!dialog) {
+    document.body.insertBefore(lostLine, itsPlace);
+    return;
+  }
+
+  dialog.append(lostLine);
+  lostLine.popover = 'manual';
+  lostLine.showPopover();
+}
+
+function showTheLostLineOnTop() {
+  keepTheLostLineIn(lostLine.className ? [...document.querySelectorAll('dialog:modal')].at(-1) : null);
+}
+
+function goOnAfterABox() {
+  if (isTurnedMeanwhile) turned();
+  showTheLostLineOnTop();
 }
 
 function dress([{ oldValue, target }]) {
@@ -129,12 +155,21 @@ export function start(account, pageId, sheetId, usual, asked) {
   first = usual;
   sheet = document.getElementById(sheetId);
   sheet.addEventListener('close', closed);
-  sheet.addEventListener('click', e => { isUndone ||= !!e.target.closest('[data-undo]'); });
+  sheet.addEventListener('click', e => {
+    isUndone ||= !!e.target.closest('[data-undo]');
+    if (e.target.closest('a[href]:not([target])')) keepTheLostLineIn(null);
+  });
   document.addEventListener('click', countOnce, true);
   wide.addEventListener('change', turned);
   watches = [new MutationObserver(dress), new MutationObserver(goOnAfterUndo), new MutationObserver(goOnWithoutWhatWasPressed), new MutationObserver(showTheQuestion), new MutationObserver(showThePicker)];
   watches[0].observe(document.getElementById(pageId), { attributeFilter: ['data-mix'], attributeOldValue: true });
   for (const watch of watches.slice(1)) watch.observe(sheet, { subtree: true, childList: true });
+  const line = document.getElementById('components-reconnect-modal');
+  if (line && !line.popover) [lostLine, itsPlace] = [line, line.nextSibling];
+  watches.push(new MutationObserver(goOnAfterABox), new MutationObserver(showTheLostLineOnTop));
+  watches.at(-2).observe(sheet, { subtree: true, attributeFilter: ['open'] });
+  watches.at(-1).observe(lostLine, { attributeFilter: ['class'] });
+  isTurnedMeanwhile = false;
   visit = 0;
   open = asked ? { ...asked, isAsked: true } : wide.matches ? first : null;
   isDeep = isBehind(open);
