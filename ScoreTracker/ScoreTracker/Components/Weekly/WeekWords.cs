@@ -64,13 +64,6 @@ public static class WeekWords
         };
     }
 
-    private static string Players(int many, int sinceYesterday, IStringLocalizer<App> L)
-    {
-        if (sinceYesterday == 0) return Players(many, L);
-        if (many == 1) return L["1 player, since yesterday"];
-        return many == sinceYesterday ? L["{0} players, all since yesterday", many.ToString("N0")] : L["{0} players, {1} since yesterday", many.ToString("N0"), sinceYesterday.ToString("N0")];
-    }
-
     public static RenderFragment? WhatHappened(BoardStory story, bool isYou, bool isFinished, IStringLocalizer<App> L)
     {
         var (who, with, points) = (NameOf(story.Player), NameOf(story.With), story.Number.ToString("N0"));
@@ -164,6 +157,13 @@ public static class WeekWords
     public static string PlayersBefore(int many, IStringLocalizer<App> L)
     {
         return many == 1 ? L["1 player has a score on it from another week."] : L["{0} players have a score on it from another week.", many.ToString("N0")];
+    }
+
+    private static string Players(int many, int sinceYesterday, IStringLocalizer<App> L)
+    {
+        if (sinceYesterday == 0) return Players(many, L);
+        if (many == 1) return L["1 player, since yesterday"];
+        return many == sinceYesterday ? L["{0} players, all since yesterday", many.ToString("N0")] : L["{0} players, {1} since yesterday", many.ToString("N0"), sinceYesterday.ToString("N0")];
     }
 
     private static string Bold(string words) => $"{BoldBegins}{words}{BoldEnds}";
