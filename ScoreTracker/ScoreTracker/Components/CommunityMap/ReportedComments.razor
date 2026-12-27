@@ -1,0 +1,98 @@
+@using ScoreTracker.Catalog.Contracts.Queries
+@using ScoreTracker.ChartComments.Contracts
+@using ScoreTracker.ChartComments.Contracts.Commands
+@using ScoreTracker.ChartComments.Contracts.Queries
+@inject IMediator Mediator
+@inject IUiSettingsAccessor UiSettings
+@inject Toasts Toasts
+@inject ILogger<ReportedComments> Log
+
+@if (_reports.Count > 0)
+{
+    <Fold Boxed="true" Open="true" Title="@L["Reported comments"]" Note="@_reports.Count.ToString("N0")" data-cm-reports>
+        @foreach (var report in _reports)
+        {
+            var chart = _charts.GetValueOrDefault(report.ChartId);
+            <div @key="report.ReportId" class="cm-report">
+                @if (chart != null)
+                {
+                    <ChartName Chart="chart" Mix="_mix" Size="LibrarySize.Small" />
+                }
+                else
+                {
+                    <p>@L["From another mix"]</p>
+                }
+                <p><b translate="no">@(report.ReportedUserName?.ToString() ?? L["a deleted user"])</b> @ReportedBy[0]<span translate="no">@(report.ReporterName?.ToString() ?? L["a deleted user"])</span>@ReportedBy[1]</p>
+                <p>@WhyOf(report.Reason)</p>
+                <div class="piu-actions">
+                    @if (chart != null)
+                    {
+                        <Button Size="LibrarySize.Small" OnClick="() => Open(report, chart)">@L["Communities: Open"]</Button>
+                    }
+                    <Button Kind="Kind.Quiet" Size="LibrarySize.Small" Busy="@(_dismissing == report.ReportId)" OnClick="() => DismissAsync(report)">@L["Communities: Dismiss"]</Button>
+                </div>
+            </div>
+        }
+    </Fold>
+    <ChartDetailsDialog @bind-Visible="_isOpen" Chart="_chart" Mix="_mix" InitialTab="ChartDetailsDialog.DetailsTab.Comments" FocusCommentId="_comment" InitialCommentAudience="@CommentAudience.Community(CommunityId)" />
+}
+
+@code {
+    private IReadOnlyList<ReportedCommentRecord> _reports = [];
+    private IReadOnlyDictionary<Guid, Chart> _charts = new Dictionary<Guid, Chart>();
+    private MixEnum _mix;
+    private Guid? _dismissing;
+    private bool _isOpen;
+    private Chart? _chart;
+    private Guid? _comment;
+
+    [Parameter] [EditorRequired] public Guid CommunityId { get; set; }
+
+    private string[] ReportedBy => L["— reported by {0}"].Value.Split("{0}");
+
+    protected override async Task OnInitializedAsync()
+    {
+        _mix = await UiSettings.GetSelectedMix();
+        await ReadAsync();
+    }
+
+    private async Task ReadAsync()
+    {
+        var reports = await Mediator.Send(new GetOpenCommentReportsQuery(CommunityId));
+        if (reports.Count > 0) _charts = (await Mediator.Send(new GetChartsQuery(_mix, ChartIds: reports.Select(report => report.ChartId).Distinct().ToArray()))).ToDictionary(chart => chart.Id);
+        _reports = reports;
+    }
+
+    private void Open(ReportedCommentRecord report, Chart chart) => (_chart, _comment, _isOpen) = (chart, report.CommentId, true);
+
+    private async Task DismissAsync(ReportedCommentRecord report)
+    {
+        if (_dismissing != null) return;
+        _dismissing = report.ReportId;
+        try
+        {
+            await Mediator.Send(new DismissCommentReportCommand(report.ReportId, CommentReportQueue.Community));
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A report wasn’t dismissed");
+            Toasts.Fail(L["Something went wrong."]);
+        }
+        finally
+        {
+            _dismissing = null;
+        }
+
+        await ReadAsync();
+    }
+
+    private string WhyOf(CommentReportReason reason) => reason switch
+    {
+        CommentReportReason.SpamOrAdvertising => L["Spam or advertising"],
+        CommentReportReason.OffTopic => L["Off topic"],
+        CommentReportReason.WrongInformation => L["Wrong information"],
+        CommentReportReason.HateOrDiscrimination => L["Hate or discrimination"],
+        CommentReportReason.JustWantAttention => L["I just want attention. Hi."],
+        _ => L["Threats or harassment"]
+    };
+}

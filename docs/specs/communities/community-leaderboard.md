@@ -247,3 +247,18 @@ its countries, and the United States of America its states.
 - **GIVEN** a visitor is on Europe's page
 - **WHEN** they look under the ranking
 - **THEN** its countries with players are listed, the one with the most first
+
+### Requirement: CBOARD-019 The latest sessions
+The tab "Latest" MUST list the sessions of the last 28 days of the members the viewer may see, the latest first and by
+day, each with the player, how long ago, what it brought and its big wins as ACTIVITY-007 says, twelve at a time. A
+stat or a day picked MUST narrow it to the sessions that have it.
+
+#### Scenario: titles only
+- **GIVEN** Example Crew's members recorded 30 sessions in the last 28 days, and 4 of them earned a title
+- **WHEN** a member picks titles on the tab Latest
+- **THEN** 4 sessions are listed
+
+#### Scenario: nobody that day
+- **GIVEN** nobody in Example Crew played on 2026-12-09
+- **WHEN** a member picks that day
+- **THEN** the tab says "Nobody played that day."

@@ -148,8 +148,8 @@ public sealed class CommunityPageTests : CommunityPageTestBase
 
         Assert.Equal(manages ? ["/Community/Members?CommunityName=Example+Crew"] : [], page.FindAll(".piu-pagehead .piu-btn").Select(button => button.GetAttribute("href")));
         Assert.EndsWith(tag, About(page));
-        Assert.Equal(["Ranking>true", "Members>"], page.FindAll(".piu-tabs > a").Select(tab => $"{Words(tab)}>{(tab.HasAttribute("aria-current") ? "true" : "")}"));
-        Assert.Equal("/Community/Members?CommunityName=Example+Crew", page.FindAll(".piu-tabs > a")[1].GetAttribute("href"));
+        Assert.Equal(["Ranking>true", "Communities: Latest>", "Members>"], page.FindAll(".piu-tabs > a").Select(tab => $"{Words(tab)}>{(tab.HasAttribute("aria-current") ? "true" : "")}"));
+        Assert.Equal("/Community/Members?CommunityName=Example+Crew", page.FindAll(".piu-tabs > a")[2].GetAttribute("href"));
     }
 
     [Theory]
@@ -385,8 +385,6 @@ public sealed class CommunityPageTests : CommunityPageTestBase
         Assert.Contains("There was an error while joining the community", Said());
     }
 
-    private string Said() => string.Join(" ", JSInterop.Invocations["PIU.toast"].SelectMany(call => call.Arguments.OfType<object>()).Select(argument => argument.ToString()));
-
     [Theory]
     [InlineData(Crew, CommunityPrivacyType.Public, true, "Join")]
     [InlineData(Crew, CommunityPrivacyType.Public, false, "Sign in to join")]
@@ -567,6 +565,8 @@ public sealed class CommunityPageTests : CommunityPageTestBase
         var (sessions, wins) = (Numbers(page).GetProperty("sessions"), Numbers(page).GetProperty("wins"));
         Assert.Equal([0, 1], sessions.EnumerateArray().Select(session => session[0].GetInt32()));
         Assert.Equal(("12", "[S] ADVANCED LV.7"), (sessions[1][3][2].GetString(), wins[sessions[1][4][0].GetInt32()][1].GetString()));
+        Assert.Single(page.FindAll(".cm-hearth > [data-cm-session]"));
+        Assert.Single(page.FindAll("[data-cm-pool] [data-cm-pattern=face]"));
     }
 
     [Theory]

@@ -4,6 +4,8 @@ using Bunit;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
+using ScoreTracker.ChartComments.Contracts;
+using ScoreTracker.ChartComments.Contracts.Queries;
 using ScoreTracker.Communities.Contracts;
 using ScoreTracker.Communities.Contracts.Queries;
 using ScoreTracker.Domain.Exceptions;
@@ -33,6 +35,7 @@ public abstract class CommunityPageTestBase : ComponentTestBase
     private readonly List<LatestSessionRecord> _sessions = [];
     private readonly Dictionary<string, (CommunityPrivacyType Privacy, Guid Owner, List<CommunityMember> Members)> _communities = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, ActivityRecord> _activity = [];
+    private readonly Dictionary<string, Guid> _ids = new(StringComparer.OrdinalIgnoreCase);
 
     protected CommunityPageTestBase()
     {
@@ -68,7 +71,23 @@ public abstract class CommunityPageTestBase : ComponentTestBase
                 .Select(place => new CountryRecord(place.Name, new Uri($"https://example.invalid/{Uri.EscapeDataString(place.Name)}.png"))).ToArray());
         Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((GetChartsQuery asked, CancellationToken _) => Charts.Where(chart => asked.ChartIds == null || asked.ChartIds.Contains(chart.Id)).ToArray());
+        Mediator.Setup(m => m.Send(It.IsAny<GetMyCommunityRolesQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => _communities.Where(community => community.Value.Members.Any(member => member.UserId == Me))
+                .Select(community => new MyCommunityRoleRecord(IdOf(community.Key), community.Key, Standing(community.Key).RoleOf(Me)!.Value, Standing(community.Key).PermissionsOf(Me))).ToArray());
+        Mediator.Setup(m => m.Send(It.IsAny<GetCommunityCommentRestrictionsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => Muted.Select(player => new CommentRestrictionRecord(player, null, Me, null, null, Now)).ToArray());
+        Mediator.Setup(m => m.Send(It.IsAny<GetOpenCommentReportsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => Reports.ToArray());
     }
+
+    protected HashSet<Guid> Muted { get; } = [];
+
+    protected List<ReportedCommentRecord> Reports { get; } = [];
+
+    protected Dictionary<Guid, DateOnly?> Links { get; } = [];
+
+    protected CommunityPermission Defaults { get; set; }
+
+    protected string? Language { get; set; }
 
     protected MixEnum Mix { get; set; } = MixEnum.Phoenix2;
 
@@ -81,9 +100,9 @@ public abstract class CommunityPageTestBase : ComponentTestBase
     protected Dictionary<string, int> Homes { get; } = [];
 
     protected Guid Player(string name, double pumbility = 0, bool isPublic = true, string? country = null, string? state = null, double singles = 0, double doubles = 0, double coOp = 0,
-        LegacyScoreTotals? legacy = null, double rose = 0)
+        LegacyScoreTotals? legacy = null, double rose = 0, Guid? withId = null)
     {
-        var id = Guid.NewGuid();
+        var id = withId ?? Guid.NewGuid();
         _players.Add(new User(id, Name.From(name), isPublic, null, new Uri("https://example.invalid/face.png"), country == null ? (Name?)null : Name.From(country),
             State: state == null ? null : UsState.From(state)));
         if (legacy != null) _rows[id] = CommunityLeaderboardRecord.ForLegacy(name, isPublic, new Uri("https://example.invalid/face.png"), id, legacy with { UserId = id });
@@ -107,10 +126,20 @@ public abstract class CommunityPageTestBase : ComponentTestBase
             .Concat((banned ?? []).Select(member => new CommunityMember(member, CommunityRole.Banned, CommunityPermission.None, null, null))).ToList());
     }
 
-    protected void Join(string name, Guid player, CommunityRole role = CommunityRole.Member, DateTimeOffset? at = null)
+    protected void Join(string name, Guid player, CommunityRole role = CommunityRole.Member, DateTimeOffset? at = null, CommunityPermission permissions = CommunityPermission.None)
     {
         _communities[name].Members.RemoveAll(member => member.UserId == player);
-        _communities[name].Members.Add(new CommunityMember(player, role, CommunityPermission.None, null, at ?? Now));
+        _communities[name].Members.Add(new CommunityMember(player, role, permissions, null, at ?? Now));
+    }
+
+    protected void Take(string name, Guid player)
+    {
+        _communities[name].Members.RemoveAll(member => member.UserId == player);
+    }
+
+    protected Guid IdOf(string community)
+    {
+        return _ids.TryGetValue(community, out var id) ? id : _ids[community] = Guid.NewGuid();
     }
 
     protected void Played(string community, double played = 1, double titles = 0, double pumbility = 0, double passes = 0, int today = 0)
@@ -118,6 +147,12 @@ public abstract class CommunityPageTestBase : ComponentTestBase
         var week = new ActivityMoment(new[] { played, titles, pumbility, passes, 0, 0 }.Select((sum, stat) => new ActivityCount(sum, stat == 0 ? today : 0, sum > 0 ? 1 : 0)).ToArray());
         var nothing = new ActivityMoment(Enumerable.Repeat(new ActivityCount(0, 0, 0), 6).ToArray());
         _activity[community] = new ActivityRecord(week, Enumerable.Repeat(week, 1).Concat(Enumerable.Repeat(nothing, 27)).ToArray());
+    }
+
+    protected void PlayedOn(string community, int daysAgo, double played = 1, double titles = 0)
+    {
+        var that = new ActivityMoment(new[] { played, titles, 0, 0, 0, 0 }.Select(sum => new ActivityCount(sum, sum > 0 ? 1 : 0, 0)).ToArray());
+        _activity[community] = new ActivityRecord(Nothing, Enumerable.Range(0, 28).Select(ago => ago == daysAgo ? that : Nothing).ToArray());
     }
 
     protected void Session(Guid player, DateTimeOffset at, int passes = 3, int upscores = 0, int titles = 0, double pumbility = 0, bool isFirst = false, bool isAGuest = false, params SignificantWin[] wins)
@@ -138,6 +173,20 @@ public abstract class CommunityPageTestBase : ComponentTestBase
         this.RenderInteractive();
         return RenderComponent<CommunityLeaderboard>();
     }
+
+    protected IRenderedComponent<CommunityMembers> OpenMembers(string community = Crew)
+    {
+        return OpenMembersAt($"/Community/Members?CommunityName={Uri.EscapeDataString(community)}");
+    }
+
+    protected IRenderedComponent<CommunityMembers> OpenMembersAt(string address)
+    {
+        Services.GetRequiredService<Bunit.TestDoubles.FakeNavigationManager>().NavigateTo(address);
+        this.RenderInteractive();
+        return RenderComponent<CommunityMembers>();
+    }
+
+    protected string Said() => string.Join(" ", JSInterop.Invocations["PIU.toast"].SelectMany(call => call.Arguments.OfType<object>()).Select(argument => argument.ToString()));
 
     protected static string Words(IElement? element) => string.Join(" ", (element?.TextContent ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
@@ -160,14 +209,20 @@ public abstract class CommunityPageTestBase : ComponentTestBase
 
     private IEnumerable<T> Often<T>(T one) => Enumerable.Repeat(one, IsEverythingThereTwice ? 2 : 1);
 
-    private User Who(Guid player) => _players.Single(user => user.Id == player);
+    protected User Who(Guid player) => _players.Single(user => user.Id == player);
+
+    protected Community Standing(string name)
+    {
+        var found = _communities[name];
+        var real = _communities.Keys.Single(key => key.Equals(name, StringComparison.OrdinalIgnoreCase));
+        return new Community(Name.From(real), found.Owner, found.Privacy, found.Members, [], new Dictionary<Guid, DateOnly?>(Links), IsAPlace(real), Defaults, Language);
+    }
 
     private Community Read(Name name)
     {
-        if (!_communities.TryGetValue(name, out var found)) throw new CommunityNotFoundException();
-        var real = _communities.Keys.Single(key => key.Equals(name.ToString(), StringComparison.OrdinalIgnoreCase));
-        var community = new Community(Name.From(real), found.Owner, found.Privacy, found.Members, [], new Dictionary<Guid, DateOnly?>(), IsAPlace(real), CommunityPermission.None, null);
-        if (found.Privacy == CommunityPrivacyType.Private && !community.MemberIds.Contains(Me)) throw new CommunityNotFoundException();
+        if (!_communities.ContainsKey(name)) throw new CommunityNotFoundException();
+        var community = Standing(name);
+        if (community.PrivacyType == CommunityPrivacyType.Private && !community.MemberIds.Contains(Me)) throw new CommunityNotFoundException();
         return community;
     }
 
@@ -181,9 +236,9 @@ public abstract class CommunityPageTestBase : ComponentTestBase
         var living = people.Where(user => place == null || user.LivesIn(place)).ToArray();
         var isIn = people.Any(user => user.Id == Me);
         var seen = people.Where(user => user.IsPublic || isIn).ToArray();
-        return new CommunityActivityRecord(Guid.NewGuid(), name, place, privacy, new CountedPlayersRecord(living.Length, _activity.GetValueOrDefault(name) ?? new ActivityRecord(Nothing, Enumerable.Repeat(Nothing, 28).ToArray())),
+        return new CommunityActivityRecord(IsEverythingThereTwice ? Guid.NewGuid() : IdOf(name), name, place, privacy, new CountedPlayersRecord(living.Length, _activity.GetValueOrDefault(name) ?? new ActivityRecord(Nothing, Enumerable.Repeat(Nothing, 28).ToArray())),
             seen.Count(living.Contains), place == null ? 0 : seen.Count(user => !living.Contains(user)), place == null ? Homes : new Dictionary<string, int>(), null,
-            isIn ? CommunityRole.Member : null, place != null && isIn && living.All(user => user.Id != Me), null);
+            isIn ? Standing(name).RoleOf(Me) : null, place != null && isIn && living.All(user => user.Id != Me), null);
     }
 
     private static ActivityMoment Nothing => new(Enumerable.Repeat(new ActivityCount(0, 0, 0), 6).ToArray());
