@@ -108,6 +108,7 @@ the table says, and a value the week doesn't have MUST be read as if it weren't 
 | `?chart=s21`, `d20`, `hd21` or `coop3` | the board of the week's chart with that type and level, or for that many players |
 | `?chart=daily`, `#daily` or `#history` | the Daily Step |
 | `?week=2026-11-16` | the finished week that rotated on that date (see WEEKLY-012) |
+| `?tab=latest` | the Latest (see WEEKPAGE-018) |
 | `?who=rivals`, `?who=country`, `?who=known` or `?community=Example Crew` | that group, picked (see WEEKPAGE-012) |
 | `?pool=1` | "Charts not yet featured", over the board (see WEEKLY-017) |
 
@@ -161,8 +162,8 @@ their 14 most recent kept placements on the mix (see DAILY-011), newest first, e
 
 ### Requirement: WEEKPAGE-009 A finished week
 A finished week MUST be the same page with the charts that had an entry, and MUST say "Finished" where the current one
-says how long it has left. It MUST NOT have the time a score came in, a ✓, what the next place takes, Record or the
-Daily Step.
+says how long it has left. It MUST NOT have the time a score came in, a ✓, what the next place takes, Record, the
+Daily Step or the Latest.
 
 #### Scenario: last week
 - **GIVEN** the Phoenix 2 board rotated on Monday 2026-11-23, and 34 of its charts had an entry
@@ -277,3 +278,73 @@ Daily Step MUST NOT say it.
 - **GIVEN** PlayerTwelve leads this week's D15, which suits them
 - **WHEN** they open the list of all charts by name
 - **THEN** the D15 says nothing of where their best would be
+
+### Requirement: WEEKPAGE-017 What just happened on a board
+The head of a board MUST say how many of its players came in since yesterday began, counting days from 05:00 UTC, as
+the first table says, and one line under the name MUST say what happened there last, with a face and how long ago (see
+LIB-009). On the current week that line MUST be about the newest entry since yesterday of somebody the reader knows,
+or else the newest entry, and MUST be about the reader when theirs is newer; on the Daily Step, whose entries keep no
+moment, it MUST be about whoever is first. Its words MUST be the first of the second table that are true, by today's
+places among the group that's picked, and what it says of the reader MUST be a sentence of its own. An entry whose
+moment isn't known (see WEEKLY-026) MUST NOT count as new.
+
+| The board | Its head |
+|---|---|
+| some of its players are new | "19 players, 7 since yesterday" |
+| all of them are | "3 players, all since yesterday" |
+| its only one is | "1 player, since yesterday" |
+| none is | "19 players" |
+| a group is picked | "2 of 19 players" |
+
+| The player it's about | The line | When that's the reader |
+|---|---|---|
+| on a finished week with a group picked, the group's first | "QUARTERS came in #4", the place among everybody | "You came in #4" |
+| on any other finished week, the winner | "QUARTERS won by 5,993", "shared first place with VELCRO" or "was the only one" | "You won by 5,993", "You shared first place with VELCRO" or "You were the only one" |
+| was below the reader, or not there, when the reader was, and is above them now | "QUARTERS passed you" |  |
+| is the next one behind the reader | "QUARTERS is 4,128 behind you" |  |
+| shares first place with the reader | "You share first place with QUARTERS" |  |
+| shares first place | "QUARTERS shares first place with VELCRO" | "You share first place with VELCRO" |
+| is first, with others behind | "QUARTERS leads by 4,463" | "You lead by 4,463" |
+| is alone on the board | "QUARTERS is the only one so far" | "You are the only one so far" |
+| anything else | "QUARTERS came in #8" | "You came in #8" |
+
+#### Scenario: passed
+- **GIVEN** PlayerSeven's 963,846 has been on this week's S21 since Tuesday, and PlayerEight's was 961,000 until an hour ago
+- **WHEN** PlayerEight's 965,310 comes in, and PlayerSeven, who holds them as a rival, opens the board
+- **THEN** the line says "PlayerEight passed you", an hour ago
+
+#### Scenario: ahead all along
+- **GIVEN** PlayerNine was above PlayerSeven on this week's S21 before they improved their score an hour ago
+- **WHEN** PlayerSeven opens the board
+- **THEN** the line doesn't say that PlayerNine passed them
+
+### Requirement: WEEKPAGE-018 The Latest
+On the current week the page MUST have a tab "Latest" with the week's entries, newest first, under "Today",
+"Yesterday" and then the day's name (see LIB-009), whose entries the table says. Each MUST show the player, the chart,
+the score, the place it has now and how long ago it came in, and a press MUST open its board with that row lit. "First
+on it", "Took first place" and "Passed you" MUST stand in for the place when they were true as it came in. Entries of
+one player within 15 minutes MUST be one row, with a key for each chart. It MUST begin with those since yesterday,
+with "Show the whole week" for the others, and an entry whose moment isn't known MUST NOT be in it. The tab MUST say
+how many entries of other players since yesterday it has for the reader.
+
+| The reader | The entries |
+|---|---|
+| knows somebody | theirs and those of the people they know, and one line a day for the others, "{n} more from players you don't know" |
+| picked a group | theirs and the group's alone, or "{group}: nothing yet this week" |
+| is signed out or knows nobody | everybody's, at most the last 20 of those since yesterday at first |
+
+#### Scenario: an import with three scores
+- **GIVEN** PlayerSix, whom PlayerFive holds as a rival, imported an hour ago, and three charts of the week were in it
+- **WHEN** PlayerFive opens the Latest
+- **THEN** there is one row for PlayerSix, with a key for each of the three charts
+
+### Requirement: WEEKPAGE-019 How last week ended for you
+On the first two days of a week a signed-in player who was on a board of the week before MUST find a line over the
+open board that says "Last week #2 of 7" with the chart they placed highest on, a tie decided as on a finished week
+(see WEEKPAGE-004), and a press on it MUST open that board. On any other day, and for anybody else, there MUST be
+none.
+
+#### Scenario: Monday evening
+- **GIVEN** PlayerFour's best place last week was 2nd of 7, on Conflict S20
+- **WHEN** they open the page on Monday evening
+- **THEN** a line says "Last week #2 of 7" with Conflict S20
