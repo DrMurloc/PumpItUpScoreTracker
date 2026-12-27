@@ -9,6 +9,17 @@
 .pg-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem}
 @@container stage (max-width:36rem){.pg-two{grid-template-columns:minmax(0,1fr)}}
 .pg-say{margin:0;font:400 var(--type-body)/1.6 var(--font-body);text-wrap:pretty}
+.pg-phones{display:flex;flex-wrap:wrap;gap:26px 20px;justify-content:center}
+.pg-phones>figure{margin:0;display:grid;justify-items:center;gap:10px}
+.pg-phones figcaption{font-size:13.5px;max-width:32ch;text-align:center;margin:0;color:var(--mix-ink-muted)}
+.pg-phone{position:relative;width:392px;height:600px;border:8px solid color-mix(in srgb,var(--mix-ink) 12%,black);border-radius:34px;overflow:clip;background:var(--mix-bg);zoom:.74;isolation:isolate}
+.pg-phone>.page{padding:1rem .75rem;display:grid;gap:1rem}
+.pg-phone>.dark{position:absolute;inset:0;z-index:1;background:var(--scrim)}
+.pg-phone>div>.piu-dialog{position:absolute;inset:auto 0 0;z-index:2;width:100%;max-width:none}
+.pg-phone>.piu-help{position:absolute;z-index:3;max-width:calc(100% - 20px)}
+@@media(max-width:699.98px){.pg-phone{zoom:.84}}
+@@media(max-width:359.98px){.pg-phone{zoom:.72}}
+.pg-open{display:flex;justify-content:center;padding-top:1.375rem}
 .pg-states{--min:7rem}
 .pg-both{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;font:600 var(--type-lead)/1.4 var(--font-display)}
 .pg-both>.piu-term{font:400 var(--type-body)/1.4 var(--font-body)}
@@ -29,8 +40,14 @@
 </Section>
 
 <Section Title="Where it stands">
+    <Example Of="typeof(Examples.HelpTip.OnAColumnHead)" Title="On a column head. The word sorts, the mark explains." Flush="true" Live="true" />
     <Example Of="typeof(Examples.HelpTip.OneWord)" Title="On one word of a sentence." />
     <Example Of="typeof(Examples.HelpTip.OnAField)" Title="On the name of a field." Narrow="true" Live="true" />
+</Section>
+
+<Section Title="On a phone">
+    <p>The mark is 18 pixels wide and takes a press from 44.</p>
+    <Example Of="typeof(Examples.HelpTip.OnAPhone)" NoCode="true" />
 </Section>
 
 <Section Title="Every state">

@@ -1,0 +1,8 @@
+<div class="piu-grid" style="--min:280px">
+    <GraphCard Title="PUMBILITY" Answer="Up 397 since 29 July." Help="@("Your PUMBILITY at the end of each week.")">
+        <LineGraph Label="PUMBILITY, by week" Series="SampleGraphs.YourPumbility" XAxis="SampleGraphs.Weeks" YAxis="@(new(17_200, 17_800) { Write = Written.Cents })" />
+    </GraphCard>
+    <GraphCard Title="Place in the world" Answer="Up 55 places since July." Help="@("Your place at the end of each week.")">
+        <LineGraph Label="Place in the world, by week" Series="SampleGraphs.YourPlace" XAxis="SampleGraphs.WeeksSinceMidJuly" YAxis="@(new(740, 820) { Write = Written.Place, Flip = true })" />
+    </GraphCard>
+</div>

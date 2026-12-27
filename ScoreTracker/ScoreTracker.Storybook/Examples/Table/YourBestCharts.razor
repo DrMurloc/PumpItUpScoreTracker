@@ -1,0 +1,22 @@
+<Table Label="Your best charts" Columns="Columns" Items="_best" OwnScroll="true" style="--own:21rem" @bind-Sort="_sort" RowHref="@(best => $"/Chart/{best.Chart.Id}")" />
+
+@code {
+    private static readonly string[] _names =
+    [
+        "Cleaner - SHORT CUT - S22", "Odin D23", "4NT S22", "PRiMA MATERiA S21", "Paradoxx S26", "8 6 - FULL SONG - S21", "Altale D23", "The End of the World ft. Skizzo S20", "See S22", "Star Command D23", "Caprice of DJ Otada S21",
+        "Good Night - FULL SONG - S21", "The Reverie S21", "YOU AND I S21", "Gargoyle - FULL SONG - S21", "Point Break D23", "Demon of Laplace D23", "Curiosity Overdrive S20", "Hi Bi D22", "That Kitty (PIU Edit.) D22", "INFINITY S21", "Glimmer Gleam S21",
+        "Spooky Macaron S20", "Telling Fortune Flower S21"
+    ];
+
+    private readonly SampleScore[] _best = _names.Select(SampleScores.Of).ToArray();
+
+    private SortBy? _sort = new("PUMBILITY", Down: true);
+
+    private IReadOnlyList<Column<SampleScore>> Columns =>
+    [
+        new("Chart", best => @<ChartName Chart="best.Chart" Mix="Mix" Plain="true" />) { SortKey = best => best.Chart.Song.Name },
+        new("Score", best => best.Number) { Number = true, SortKey = best => best.Number },
+        new("PUMBILITY", best => best.Worth?.ToString("N2")) { Number = true, SortKey = best => best.Worth },
+        new("Length", best => best.Chart.Song.KnownLength()?.ToString(@"m\:ss") ?? "Unknown") { Number = true, SortKey = best => best.Chart.Song.KnownLength(), QuietWhen = best => best.Chart.Song.KnownLength() == null, Drop = 1 }
+    ];
+}

@@ -1,0 +1,12 @@
+<div class="piu-stack" data-gap="24">
+    <ListBar CountWords="272 titles" Sorts="_titles" aria-label="Titles">
+        <SearchBox><TextField InputType="TextType.Search" Label="Find a title" /></SearchBox>
+    </ListBar>
+    <ListBar CountWords="47 sessions" Sorts="_sessions" aria-label="Sessions" />
+</div>
+
+@code {
+    private static readonly Choice<string>[] _titles = [new("Progress", "Progress") { Down = "closest first" }, new("Name", "Name") { Down = "Z to A", Up = "A to Z", StartsUp = true }];
+
+    private static readonly Choice<string>[] _sessions = [new("Date", "Date") { Down = "newest first", Up = "oldest first" }];
+}

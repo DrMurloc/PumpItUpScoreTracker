@@ -1,5 +1,6 @@
 @namespace ScoreTracker.Components
 @attribute [Says("Stands inside the list, where the first row would be. It’s drawn only after the answer is in: until then the place belongs to Loading.")]
+@inject IStringLocalizer L
 
 <div @attributes="More" class="piu-empty" data-line="@Small.When()">
     @if (Small)
@@ -14,9 +15,13 @@
     {
         <p>@Note</p>
     }
-    @if (Actions != null)
+    @if (InTheWay is { } filter)
     {
-        <div class="piu-actions">@Actions</div>
+        <p>@(filter.Without == 1 ? L["Without “{0}” there is 1.", filter.Name] : L["Without “{0}” there are {1}.", filter.Name, filter.Without.ToString("N0")])</p>
+    }
+    @if (InTheWay != null || Actions != null)
+    {
+        <div class="piu-actions">@if (InTheWay is { } it) {<Button Icon="IconName.Close" Href="@it.Href" OnClick="it.Off">@L["Take it off"]</Button>}@Actions</div>
     }
 </div>
 
@@ -35,9 +40,15 @@
     public bool Small { get; set; }
 
     [Parameter]
+    [Says("The filters that are on, when nothing is left with them. It names the one that brings back the most, by how many there would be `Without` it, and a button takes that one off.")]
+    public IReadOnlyList<AppliedFilter> Filters { get; set; } = [];
+
+    [Parameter]
     [Says("One button at most, and only when it helps. The site’s main button stays the page’s own, so this one is outlined.")]
     public RenderFragment? Actions { get; set; }
 
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private AppliedFilter? InTheWay => Filters.Where(filter => filter.Without > 0).MaxBy(filter => filter.Without);
 }

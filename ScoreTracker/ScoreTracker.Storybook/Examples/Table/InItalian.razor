@@ -1,0 +1,19 @@
+<Table Label="Punteggi in comune con TWISTR" Columns="Columns" Items="_both" @bind-Sort="_sort" RowHref="@(both => $"/Chart/{both.Yours.Chart.Id}")" />
+
+@code {
+    private static readonly (SampleScore Yours, SampleScore Theirs)[] _both = [Both("Odin D23", 993_806, "MG"), Both("The End of the World ft. Skizzo S20", 1_000_000, "PG"), Both("Caprice of DJ Otada S21", 987_220, "TG"), Both("Cleaner - SHORT CUT - S22", 984_570, "SG")];
+
+    private SortBy? _sort = new("Differenza", Down: false);
+
+    private IReadOnlyList<Column<(SampleScore Yours, SampleScore Theirs)>> Columns =>
+    [
+        new("Chart", both => @<ChartName Chart="both.Yours.Chart" Mix="Mix" Plain="true" />) { SortKey = both => both.Yours.Name },
+        new("Il tuo punteggio", both => @<Score Value="both.Yours.EntryOn(Mix)!" Mix="Mix" Size="Size.Small" />) { Number = true, SortKey = both => both.Yours.Number, QuietWhen = both => Lead(both) < 0 },
+        new("Punteggio di TWISTR", both => @<Score Value="both.Theirs.EntryOn(Mix)!" Mix="Mix" Size="Size.Small" />) { Number = true, SortKey = both => both.Theirs.Number, QuietWhen = both => Lead(both) > 0, Drop = 1 },
+        new("Differenza", both => $"{Lead(both):+#,0;−#,0;0}") { Number = true, SortKey = both => Lead(both), QuietWhen = both => Lead(both) <= 0 }
+    ];
+
+    private static (SampleScore Yours, SampleScore Theirs) Both(string chart, int theirs, string plate) => (SampleScores.Of(chart), SampleScores.Of(chart) with { Number = theirs, Plate = plate });
+
+    private static int Lead((SampleScore Yours, SampleScore Theirs) both) => both.Yours.Number!.Value - both.Theirs.Number!.Value;
+}

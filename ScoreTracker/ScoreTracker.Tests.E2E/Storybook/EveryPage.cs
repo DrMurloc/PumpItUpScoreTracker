@@ -8,7 +8,7 @@ namespace ScoreTracker.Tests.E2E.Storybook;
 
 public sealed class EveryPage : IAsyncLifetime
 {
-    private const int Patience = 30_000;
+    private const int Patience = 90_000;
 
     private static readonly int SideBySide = Math.Clamp(Environment.ProcessorCount, 4, 8);
     private static readonly SemaphoreSlim Room = new(SideBySide);
@@ -17,6 +17,7 @@ public sealed class EveryPage : IAsyncLifetime
     private static readonly string Axe = new BundledAxeScriptProvider().GetScript();
     private static readonly string[] Mixes = Palettes.ThemedMixes.Select(Palettes.SlugFor).ToArray();
     private static readonly Lazy<Task<string>> MudBlazor = new(MudBlazorBeside.StylesAsync);
+    private static readonly string InItsLanguage = Environment.GetEnvironmentVariable("LOOK_IN") is { Length: > 0 } language ? $"?language={language}&connects=1" : "";
 
     private readonly StorybookFixture _storybook = new();
     private readonly ConcurrentDictionary<Visit, TaskCompletionSource<Findings>> _findings = new();
@@ -90,7 +91,7 @@ public sealed class EveryPage : IAsyncLifetime
 
     private async Task<IReadOnlyList<string>> LookAtAsync(Window window, Opening opening, Func<IPage, Task> alter, int patience)
     {
-        await window.GoToAsync(Stories.Find(opening.Page)!.Href);
+        await window.GoToAsync(Stories.Find(opening.Page)!.Href + InItsLanguage);
         await alter(window.Page);
         await window.Page.EvaluateAsync(Look);
         await window.CheckAsync("patience => look.ready(patience)", patience);

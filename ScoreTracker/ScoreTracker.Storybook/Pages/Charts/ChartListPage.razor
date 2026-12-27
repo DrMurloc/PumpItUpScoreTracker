@@ -5,21 +5,20 @@
 .pg-looks p{margin:0;font-size:var(--type-note);line-height:1.45;color:var(--mix-ink-muted)}
 .pg-looks p>b{display:block;margin-bottom:.125rem;font:600 var(--type-title)/1.2 var(--font-display);letter-spacing:.005em;color:var(--mix-ink)}
 .pg-looks .key,.pg-quiet .key{display:none}
-.pg-win{display:grid;grid-template-rows:auto minmax(0,1fr);height:min(37.25rem,80vh);border:1px solid var(--line-strong);border-radius:var(--round-3);background:var(--mix-bg);overflow:clip}
-.pg-win>.pg-top{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem;border-bottom:1px solid var(--line)}
+.pg-win{display:grid;grid-template-rows:auto minmax(0,1fr);height:min(38rem,80vh);border:1px solid var(--line-strong);border-radius:var(--round-3);background:var(--mix-bg);overflow:clip}
+.pg-win>.piu-listbar{padding:.75rem;border-bottom:1px solid var(--line)}
 .pg-view{--bar-h:0px;min-height:0;padding:1rem .75rem 1.5rem;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .pg-view:focus-visible{outline:2px solid var(--ring);outline-offset:-2px;border-radius:0 0 var(--round-3) var(--round-3)}
 .pg-gap{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
-.pg-end{display:flex;justify-content:flex-end}
 .pg-full{width:100%}
 .pg-few{width:100%}
 .pg-few :is(.piu-chart,.piu-chartrow):nth-child(n+5),.pg-few .piu-tile:nth-child(n+10){display:none}
 .pg-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem}
 .pg-line>p{margin:0;font-variant-numeric:tabular-nums}
-@@container stage (max-width:36rem){.pg-looks>li{grid-template-columns:minmax(0,1fr);row-gap:.75rem}.pg-end{display:none}}
+@@container stage (max-width:36rem){.pg-looks>li{grid-template-columns:minmax(0,1fr);row-gap:.75rem}}
 </style>
 
-<Example Of="typeof(Examples.ChartList.EverySingle20)" Title="Every Single 20. Fold a tier, bookmark a chart." Live="true" />
+<Example Of="typeof(Examples.ChartList.EverySingle20)" Title="Every Single 20. Change the look or the order, fold a tier, bookmark a chart." Live="true" />
 
 <Section Title="Three looks">
     <Example Of="typeof(Examples.ChartList.ThreeLooks)" Title="The same three charts. Where a phone fits 8 cards, it fits 27 tiles or 11 rows." Plain="true" Live="true" />
@@ -51,7 +50,7 @@
             <State Label="Loading again" Note="What you had stays, dimmed."><div class="pg-full pg-quiet"><ChartList Load="Load.Refreshing" Items="High(mix)" OnToDo="_ => { }" Empty="@NoneMatch" aria-label="High" /></div></State>
             <State Label="First load, tiles"><div class="pg-few"><ChartList Load="Load.First" Density="UiDensity.Compact" Empty="@NoneMatch" aria-label="High" /></div></State>
             <State Label="First load, rows"><div class="pg-few"><ChartList Load="Load.First" Density="UiDensity.Table" Empty="@NoneMatch" aria-label="High" /></div></State>
-            <State Label="Nothing to show"><ChartList Empty="@NoneMatch" aria-label="High" /></State>
+            <State Label="Nothing to show" Note="Clear all is in the bar above it."><ChartList Empty="@NoneMatch" aria-label="High" /></State>
             <State Label="One chart" Note="As wide as it is among others."><ChartList Items="@([SampleScores.On("Scorpion King D23", mix) with { Yours = [ChartState.ToDo, ChartState.Passed] }])" OnToDo="_ => { }" Empty="@NoneMatch" aria-label="High" /></State>
         </States>
     </EachMix>
