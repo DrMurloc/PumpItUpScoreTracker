@@ -13,7 +13,7 @@
 <div class="ac-you">
     <div class="ac-fields">
         <TextField Label="@L["Username"]" Value="@(_typed ?? Me.Name)" ValueChanged="words => _typed = words" MaxLength="LongestName" OnEnter="KeepAsync" @onfocusout="KeepAsync"
-                   Disabled="Me.IsContentLocked" Note="@(Me.IsContentLocked ? null : L["Most people use their game tag."])" Why="@(Me.IsContentLocked ? L["Account: Your account is content-locked. Message an admin if you have questions."] : null)" />
+                   Disabled="Me.IsContentLocked" Note="@(Me.IsContentLocked ? null : L["Most people use their game tag."])" Why="@(Me.IsContentLocked ? L["Your account is content-locked. Message an admin if you have questions."] : null)" />
         <Select T="string?" Label="@L["Country"]" NoneWords="@L["No country"]" Items="Countries" Value="@Me.Country?.ToString()" ValueChanged="PickAsync" />
     </div>
 </div>
@@ -59,7 +59,7 @@
     {
         if (_typed is not { Length: <= LongestName } typed) return;
         _typed = null;
-        if (string.IsNullOrWhiteSpace(typed)) Toasts.Fail(L["Account: Enter a username"]);
+        if (string.IsNullOrWhiteSpace(typed)) Toasts.Fail(L["Enter a username"]);
         else if (typed.Trim() != Me.Name.ToString()) await ChangeAsync(Me with { Name = typed });
     }
 

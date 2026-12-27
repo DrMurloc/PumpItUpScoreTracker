@@ -32,7 +32,7 @@ else
             }
         </ul>
         <div class="ac-acts">
-            <Button Kind="Kind.Primary" OnClick="GoAsync">@(Picked ? L["Make Public"] : L["Account: Make Private"])</Button>
+            <Button Kind="Kind.Primary" OnClick="GoAsync">@(Picked ? L["Make Public"] : L["Make Private"])</Button>
             <Button Kind="Kind.Quiet" OnClick="() => Pick(Me.IsPublic)">@(Picked ? L["Stay private"] : L["Stay public"])</Button>
         </div>
     </section>
@@ -88,11 +88,11 @@ else
 
     private IReadOnlyList<Choice<bool>> Cards =>
     [
-        new(true, L["Account: Public"]) { Note = L["Everyone, signed in or not."], Picture = Me.IsPublic ? Now : null },
+        new(true, L["Public"]) { Note = L["Everyone, signed in or not."], Picture = Me.IsPublic ? Now : null },
         new(false, L["Account: Private"]) { Note = L["Only you, members of your communities, and players who have you as a rival."], Picture = Me.IsPublic ? null : Now }
     ];
 
-    private RenderFragment Now => @<text>@L["Account: Now"]</text>;
+    private RenderFragment Now => @<text>@L["Now"]</text>;
 
     private IEnumerable<(IconName Icon, string Words)> WhatFollows
     {

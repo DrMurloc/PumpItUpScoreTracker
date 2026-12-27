@@ -289,7 +289,7 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
     {
         (ToolsIConnected, Tools, IShareWithAllTools) = (new[] { "PIU Tracker", "Rank Bot" }, new[] { "A", "B", "C", "D" }, true);
         var page = Open("/Account?open=visibility");
-        Assert.Equal(new[] { "Account: Public|Everyone, signed in or not.|Account: Now", "Account: Private|Only you, members of your communities, and players who have you as a rival.|" },
+        Assert.Equal(new[] { "Public|Everyone, signed in or not.|Now", "Account: Private|Only you, members of your communities, and players who have you as a rival.|" },
             page.FindAll(".piu-card-choice").Select(card => $"{card.QuerySelector("b")!.TextContent}|{card.QuerySelector("p")!.TextContent}|{card.QuerySelector(".picture")?.TextContent}"));
         Assert.Equal("Pick the other one to see what would change. Nothing changes until you say so.", page.Find(".ac-pane > .ac-note").TextContent);
         await Look(page, BorrowedEyes.You);
@@ -303,8 +303,8 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
             "Your scores and progress stop showing to everyone else.", "Members of your communities and players who have you as a rival still see you.", "You leave the World community.",
             "4 tools stop reading your scores. The 2 you connected yourself go on."
         }, page.FindAll(".ac-ask li").Select(li => li.TextContent));
-        Assert.Equal(new[] { "Account: Make Private", "Stay public" }, page.FindAll(".ac-ask .piu-btn").Select(button => button.TextContent.Trim()));
-        Assert.Equal("Account: Now", page.FindAll(".piu-card-choice")[0].QuerySelector(".picture")!.TextContent);
+        Assert.Equal(new[] { "Make Private", "Stay public" }, page.FindAll(".ac-ask .piu-btn").Select(button => button.TextContent.Trim()));
+        Assert.Equal("Now", page.FindAll(".piu-card-choice")[0].QuerySelector(".picture")!.TextContent);
         Assert.Equal("Public, so everyone", Answer(page, "visibility"));
 
         await Press(page, "Stay public");
@@ -343,13 +343,13 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
         var page = Open("/Account?open=visibility");
         await Pick(page, false);
 
-        await Press(page, "Account: Make Private");
+        await Press(page, "Make Private");
 
         Assert.Equal(new UserUpdate("NIGHTJAR", false, "Brazil"), Assert.Single(Saved));
         Mediator.Verify(m => m.Send(new SetShareWithAllToolsCommand(false), It.IsAny<CancellationToken>()), Times.Once);
         Assert.Equal(("Account made Private", "Account: Private", "1 tool reading now"), (Corner(page), Answer(page, "visibility"), Answer(page, "tools")));
         Assert.Empty(page.FindAll("[data-undo], .ac-ask"));
-        Assert.Equal("Account: Now", page.FindAll(".piu-card-choice")[1].QuerySelector(".picture")!.TextContent);
+        Assert.Equal("Now", page.FindAll(".piu-card-choice")[1].QuerySelector(".picture")!.TextContent);
         Assert.Contains(Gap, OnTheBoard(page));
     }
 
@@ -449,7 +449,7 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
             (notice.QuerySelector("b")!.TextContent, notice.QuerySelector("p")!.TextContent));
         Assert.Equal("/CommunityTools", notice.QuerySelector("a")!.GetAttribute("href"));
 
-        await Press(page, "Account: Go public");
+        await Press(page, "Go public");
 
         Assert.Equal("visibility", page.Find(".ac-list [data-open]").GetAttribute("data-row"));
         Assert.Contains("/Account?open=visibility", Assert.Single(Script.Invocations["show"]).Arguments[0]!.ToString());

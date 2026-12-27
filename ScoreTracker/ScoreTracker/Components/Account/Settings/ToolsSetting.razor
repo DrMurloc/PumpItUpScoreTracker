@@ -20,18 +20,18 @@
 </SettingWindow>
 @if (Account.Answers.User.IsPublic)
 {
-    <SettingRow Label="@L["Account: Share my scores with community tools"]" Note="@L["Any tool can read your scores once its maker has linked their Discord. Turning it off stops new access. Tools may keep what they already collected."]">
+    <SettingRow Label="@L["Share my scores with community tools"]" Note="@L["Any tool can read your scores once its maker has linked their Discord. Turning it off stops new access. Tools may keep what they already collected."]">
         <Switch Value="Account.Answers.SharesWithAllTools" ValueChanged="ShareAsync" />
     </SettingRow>
-    <div class="ac-acts"><Button Size="LibrarySize.Small" Href="/CommunityTools">@L["Account: See which"] <Icon Name="IconName.Next" /></Button></div>
+    <div class="ac-acts"><Button Size="LibrarySize.Small" Href="/CommunityTools">@L["See which"] <Icon Name="IconName.Next" /></Button></div>
 }
 else
 {
     <Notice Tone="Tone.Plain" Title="@L["Sharing with all tools needs a public profile"]">
         <ChildContent>@L["You can still connect to a single tool with an invite link from its maker. That works either way."]</ChildContent>
         <Actions>
-            <Button Size="LibrarySize.Small" Kind="Kind.Primary" OnClick="GoPublicAsync">@L["Account: Go public"]</Button>
-            <Button Size="LibrarySize.Small" Href="/CommunityTools">@L["Account: Browse tools"]</Button>
+            <Button Size="LibrarySize.Small" Kind="Kind.Primary" OnClick="GoPublicAsync">@L["Go public"]</Button>
+            <Button Size="LibrarySize.Small" Href="/CommunityTools">@L["Browse tools"]</Button>
         </Actions>
     </Notice>
 }
