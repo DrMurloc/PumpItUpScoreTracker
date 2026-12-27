@@ -1,0 +1,11 @@
+<Panel Eyebrow="Odin D23">
+    <ChildContent><ScoreForm Chart="SampleCharts.Odin" Mix="MixEnum.Phoenix2" Before="_mine" OnSave="score => _mine = score" /></ChildContent>
+    <Foot>
+        <Button Kind="Kind.Quiet" Icon="IconName.Unlink" data-local data-cable="out">Drop the connection</Button>
+        <Button Kind="Kind.Quiet" Icon="IconName.Link" data-local data-cable="in">Bring it back</Button>
+    </Foot>
+</Panel>
+
+@code {
+    private ScoreEntry _mine = SampleScores.Of("Odin D23").Entry!;
+}

@@ -53,6 +53,8 @@ public sealed class LabPage : ComponentBase
             "LiveLinks" => Draw.Live<Links>(),
             "Choices" => Draw.Part<Choices>(),
             "LiveChoices" => Draw.Live<Choices>(),
+            "Scores" => Draw.Part<Scores>(),
+            "LiveScores" => Draw.Live<Scores>(),
             "Picks" => Draw.Part<Picks>(),
             "LivePicks" => Draw.Live<Picks>(),
             "Decks" => Draw.Part<Decks>(),
@@ -61,7 +63,7 @@ public sealed class LabPage : ComponentBase
             "LiveLights" => Draw.Live<Lights>(),
             _ => Draw.Part<Rows>()
         }));
-        builder.AddContent(2, What is "Answers" or "LiveAnswers" or "LiveChoices" or "LiveLights" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" ? Draw.Part<ReconnectCard>() : Draw.Html("""<div id="components-reconnect-modal"></div>"""));
+        builder.AddContent(2, What is "Answers" or "LiveAnswers" or "LiveChoices" or "LiveScores" or "LiveLights" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" ? Draw.Part<ReconnectCard>() : Draw.Html("""<div id="components-reconnect-modal"></div>"""));
         builder.AddMarkupContent(3, $"""{string.Concat(LibraryFiles.Scripts.Select(file => $"<script src=\"{LibraryFiles.Folder}{file}\"></script>"))}{LikeTheSite}""");
     }
 }
