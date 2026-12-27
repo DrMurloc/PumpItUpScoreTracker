@@ -7,19 +7,19 @@
 @inject IMediator Mediator
 
 <p class="ac-lede">@L["What you pick goes at once and for good. Undoing an import is the gentler way, and it’s the first thing here."]</p>
-<SettingWindow Heading="@(_chosen.IsNothing ? L["What’s kept about you"] : L["What would be left"])" Live="true" Follows="@(_kept?.Mixes.Count <= MixesThatLeaveRoom)">
+<SettingWindow Heading="@(_chosen.IsNothing ? L["What’s kept about you"] : L["What would be left"])" Live="true" Follows="@(_kept != null && Rows.Count <= MixesThatLeaveRoom)">
     @if (_kept == null)
     {
         <Loading Skeleton="SkeletonShape.Text" Count="5" />
     }
-    else if (_kept.Mixes.Count == 0)
+    else if (Rows.Count == 0)
     {
         <div class="ac-none"><Icon Name="IconName.Table" /><p>@L["No scores are kept."]</p></div>
     }
     else
     {
         <ul class="ac-left">
-            @foreach (var mix in _kept.Mixes)
+            @foreach (var mix in Rows)
             {
                 var (isOut, broken) = (_chosen.TakesTheBestScoresOf(mix.Mix), BrokenOn(mix.Mix));
                 <li @key="mix.Mix" data-out="@(isOut ? "" : null)">
@@ -196,6 +196,9 @@
 
     private int AllBroken => _kept!.Broken.Sum(mix => mix.Count);
 
+    private IReadOnlyList<MixScoreCount> Rows => (_chosen.Scores & ~ScoreDeletionItems.BestScores) == ScoreDeletionItems.None ? _kept!.Mixes
+        : [.. _kept!.Mixes, .. _kept.EveryMix.Where(mix => mix.ScoreCount == 0 && _chosen.Mixes.Contains(mix.Mix))];
+
     private IReadOnlyList<Choice<MixEnum>> Chips => _kept!.EveryMix.Where(mix => _showsEveryMix || IsOfferedAtFirst(mix))
         .Select(mix => new Choice<MixEnum>(mix.Mix, mix.Mix.GetName()) { Count = mix.ScoreCount > 0 ? mix.ScoreCount : null }).ToArray();
 
@@ -207,7 +210,7 @@
 
     private int BrokenOn(MixEnum mix) => _kept!.Broken.FirstOrDefault(each => each.Mix == mix)?.Count ?? 0;
 
-    private string LongAs(MixScoreCount mix, int broken) => string.Create(CultureInfo.InvariantCulture,
+    private string LongAs(MixScoreCount mix, int broken) => mix.ScoreCount == 0 ? "--share:0" : string.Create(CultureInfo.InvariantCulture,
         $"--share:{(double)mix.ScoreCount / _kept!.Mixes[0].ScoreCount:0.####};--broken:{Math.Clamp((double)broken / mix.ScoreCount, NarrowestBroken, 1):0.####}");
 
     private IEnumerable<(string Word, bool IsBroken, bool IsGone)> Beneath(MixEnum mix, int broken)

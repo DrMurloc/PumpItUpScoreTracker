@@ -201,6 +201,29 @@ public sealed class AccountDeletingTests : AccountTestBase
         Assert.DoesNotContain(Mediator.Invocations, call => call.Arguments[0] is GetPlayerStatsQuery or GetTitleProgressQuery or GetPlayerFolderLevelsQuery);
     }
 
+    [Theory]
+    [Trait("Verifies", "DELDATA-007")]
+    [Trait("Verifies", "DELDATA-017")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AMixWithoutRecordsStandsInTheWindowOnceSomethingElseOfItIsPicked(bool hasOthers)
+    {
+        if (!hasOthers) _kept.Clear();
+        var page = await OpenArmed();
+        var atFirst = Left(page);
+        await Pick(page, MixEnum.Rise);
+        Assert.Equal(atFirst, Left(page));
+
+        await Tick(page, "Best scores", "Play history", "Milestones");
+
+        Assert.Equal(atFirst.Append("Rise 0: -Play history-, -Milestones-"), Left(page));
+        Assert.Equal((false, "--share:0"), (page.FindAll(".ac-left > li")[^1].HasAttribute("data-out"), page.FindAll(".ac-left .bar")[^1].GetAttribute("style")));
+        Assert.Empty(page.FindAll(".ac-pane .ac-none"));
+        await Delete(page).ClickAsync(new MouseEventArgs());
+        Assert.Equal(new[] { MixEnum.Rise }, Assert.IsType<WipeUserScoresCommand>(Assert.Single(Sent)).Mixes);
+        Assert.Equal(atFirst, Left(page));
+    }
+
     [Fact]
     [Trait("Verifies", "ACCOUNT-022")]
     public void FiguresAreAskedForMixesWithRecordsAndPumbilityOnlyAndTitlesWhereNoLevelSaysThem()
