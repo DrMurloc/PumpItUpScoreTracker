@@ -1,4 +1,6 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using ScoreTracker.Components;
 using Xunit;
 
@@ -47,15 +49,17 @@ public sealed class DangerFormTests : ComponentTestBase
         Assert.Equal(1, _deleted);
     }
 
-    [Fact]
+    [Theory]
     [Trait("Verifies", "LIB-022")]
-    public async Task PickingSomethingElseTakesTheTickBackBeforeThePageHasCountedAgain()
+    [InlineData("onchange")]
+    [InlineData("onclick")]
+    public async Task PickingSomethingElseTakesTheTickBackBeforeThePageHasCountedAgain(string by)
     {
         var form = Draw(p => p.Add(f => f.Loses, ["388 XX scores"]).AddChildContent<Checkbox>(q => q.Add(c => c.Label, "Phoenix")));
         await TickAsync(form);
         Assert.Null(Go(form).GetAttribute("aria-disabled"));
 
-        await form.Find(".what").TriggerEventAsync("onchange", new Microsoft.AspNetCore.Components.ChangeEventArgs { Value = true });
+        await form.Find(".what").TriggerEventAsync(by, by == "onclick" ? new MouseEventArgs() : new ChangeEventArgs { Value = true });
 
         Assert.Equal("true", Go(form).GetAttribute("aria-disabled"));
         await Go(form).ClickAsync(new());

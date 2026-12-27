@@ -5,12 +5,9 @@ public static class Closest
     public static IReadOnlyList<Found<T>> Among<T>(IEnumerable<Found<T>> all, string typed)
     {
         var wanted = new Wanted(typed);
-        return First(all.Where(each => wanted.In(each) != Closeness.Not), typed);
+        return First(all.Where(each => wanted.In(each) != Closeness.Not), wanted);
     }
 
-    internal static IReadOnlyList<Found<T>> First<T>(IEnumerable<Found<T>> found, string typed)
-    {
-        var (wanted, whole) = (new Wanted(typed), typed.Trim());
-        return found.GroupBy(each => each.Group).SelectMany(group => group.OrderBy(wanted.In).ThenBy(each => !each.Name.Equals(whole, StringComparison.OrdinalIgnoreCase))).ToArray();
-    }
+    internal static IReadOnlyList<Found<T>> First<T>(IEnumerable<Found<T>> found, Wanted wanted) =>
+        found.GroupBy(each => each.Group).SelectMany(group => group.OrderBy(wanted.In).ThenBy(each => !each.Name.Equals(wanted.Text, StringComparison.OrdinalIgnoreCase))).ToArray();
 }

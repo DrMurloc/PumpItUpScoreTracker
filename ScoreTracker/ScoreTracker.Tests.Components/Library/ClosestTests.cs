@@ -87,6 +87,16 @@ public sealed class ClosestTests
         Assert.Equal(["Good Night", "Good Night - FULL SONG -", "Good Nights"], Names("good night", "Good Night - FULL SONG -", "Good Night", "Good Nights"));
     }
 
+    [Fact]
+    [Trait("Verifies", "LIB-020")]
+    public void ALongTextFindsWhatItsFirstHundredLettersFind()
+    {
+        var name = string.Concat(Enumerable.Repeat("Paradoxx ", 14)).Trim();
+
+        Assert.Equal([name], Names($"  {name[..100]} and more than that", name, "Altale"));
+        Assert.Empty(Names($"{name[..90]} and more than that", name, "Altale"));
+    }
+
     private static IEnumerable<string> Names(string typed, params string[] names) =>
         Closest.Among(names.Select(name => new Found<string>(name, FoundKind.Plain, name)), typed).Select(each => each.Name);
 }

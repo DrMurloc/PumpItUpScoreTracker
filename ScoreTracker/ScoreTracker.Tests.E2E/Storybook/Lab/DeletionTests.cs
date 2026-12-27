@@ -61,6 +61,32 @@ public sealed class DeletionTests(StorybookFixture storybook) : LabTest(storyboo
 
     [Theory]
     [Trait("Verifies", "LIB-022")]
+    [InlineData("#artist [data-name=DASU]", "DASU and Doin", Engine.Chrome)]
+    [InlineData("#artist [data-name=DASU]", "DASU and Doin", Engine.Safari)]
+    [InlineData("#more [data-name=DASU]", "USAO and DASU and Doin", Engine.Chrome)]
+    [InlineData("#more [data-name=DASU]", "USAO and DASU and Doin", Engine.Safari)]
+    [InlineData("#more [data-remove]", "USAO", Engine.Chrome)]
+    [InlineData("#more [data-remove]", "USAO", Engine.Safari)]
+    public async Task ARowOfASearchAndAChipTakeTheTickBackAtOnceToo(string what, string picks, Engine engine)
+    {
+        await OpenAsync("LiveDeletions", engine);
+        await Page.Locator("#plays .agree input").CheckAsync();
+        await Expect(Page.Locator("#plays > .foot > .piu-btn")).Not.ToHaveAttributeAsync("aria-disabled", "true");
+
+        var atOnce = await Page.EvaluateAsync<string>("""
+            what => {
+              const agree = document.querySelector('#plays .agree input'), go = document.querySelector('#plays > .foot > .piu-btn');
+              document.querySelector(what).click(); const now = `${agree.checked}, ${go.getAttribute('aria-disabled')}`; go.click(); return now;
+            }
+            """, what);
+
+        Assert.Equal("false, true", atOnce);
+        await TicksAsync(3);
+        await Expect(Box("page-plays")).ToHaveTextAsync($"picked {picks}, deleted nothing");
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-022")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task APressWhileItIsOffLeadsToWhatIsMissing(Engine engine)

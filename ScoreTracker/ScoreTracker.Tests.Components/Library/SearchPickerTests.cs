@@ -46,6 +46,21 @@ public sealed class SearchPickerTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "LIB-020")]
+    public async Task ThePageLooksForTheFirstHundredLettersAndTheAnswerIsToAllThatWasTyped()
+    {
+        var typed = string.Concat(Enumerable.Repeat("odin ", 30)).Trim();
+        var picker = DrawSlow();
+        var typing = TypeAsync(picker, typed);
+
+        var asked = Assert.Single(_asked.Keys);
+        _asked[asked].SetResult([Of(Charts[0])]);
+        await typing;
+
+        Assert.Equal((typed[..99], typed), (asked, FoundFor(picker)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "LIB-020")]
     public async Task AnAnswerToFewerLettersIsShownWhileTheNextOneIsOnItsWayUnlessItIsEmpty()
     {
         var picker = DrawSlow();
@@ -421,7 +436,7 @@ public sealed class SearchPickerTests : ComponentTestBase
         Assert.Equal([picked, had, null], _told);
     }
 
-    private static Task PutBackAsync(IRenderedFragment picker, int pick) => picker.Find("input").TriggerEventAsync("onwriting", new WritingEventArgs { IsTakenBack = true, Pick = pick });
+    private static Task PutBackAsync(IRenderedFragment picker, int pick) => InTheBoxAsync(picker, box => box.TriggerEventAsync("onwriting", new WritingEventArgs { IsTakenBack = true, Pick = pick }));
 
     private static string? PickOf(IRenderedFragment picker) => picker.Find(".piu-picker").GetAttribute("data-pick");
 
@@ -449,9 +464,11 @@ public sealed class SearchPickerTests : ComponentTestBase
 
     private void Answer(string words) => _asked[words].SetResult(Find(words).Result);
 
-    private static Task TypeAsync(IRenderedFragment picker, string text) => picker.Find("input").ChangeAsync(new ChangeEventArgs { Value = text });
+    private static Task InTheBoxAsync(IRenderedFragment picker, Func<AngleSharp.Dom.IElement, Task> does) => picker.InvokeAsync(() => does(picker.Find("input")));
 
-    private static Task WriteAsync(IRenderedFragment picker, bool on) => picker.Find("input").TriggerEventAsync("onwriting", new WritingEventArgs { On = on });
+    private static Task TypeAsync(IRenderedFragment picker, string text) => InTheBoxAsync(picker, box => box.ChangeAsync(new ChangeEventArgs { Value = text }));
+
+    private static Task WriteAsync(IRenderedFragment picker, bool on) => InTheBoxAsync(picker, box => box.TriggerEventAsync("onwriting", new WritingEventArgs { On = on }));
 
     private static string Names(IRenderedFragment picker) => string.Join(", ", picker.FindAll("[role=option]").Select(row => row.GetAttribute("data-name")));
 

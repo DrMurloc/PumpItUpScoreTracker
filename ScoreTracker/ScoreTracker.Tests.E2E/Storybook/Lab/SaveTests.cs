@@ -64,6 +64,78 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "LIB-021")]
+    [InlineData("#name input", Engine.Chrome)]
+    [InlineData("#name input", Engine.Safari)]
+    [InlineData("#public input", Engine.Chrome)]
+    [InlineData("#public input", Engine.Safari)]
+    public async Task ALinkWaitsUntilTheServerHasHeardOfTheFirstChangeAndThenAsks(string field, Engine engine)
+    {
+        await OpenWithTimeToWaitAsync(engine);
+        Line.Hold();
+        await Page.Locator(field).FocusAsync();
+        await Page.Keyboard.PressAsync(field == "#name input" ? "2" : "Space");
+
+        await PressAsync("away");
+        await FramesAsync(5);
+        await Expect(Bar).ToHaveAttributeAsync("data-state", "none");
+        Line.LetGo();
+
+        await Expect(Bar).ToHaveAttributeAsync("data-state", "asking");
+        await Expect(Bar.Locator(".ask > b")).ToHaveTextAsync("Leave without saving 1 change?");
+        await Bar.Locator("[data-go]").ClickAsync();
+        await Expect(Page).ToHaveURLAsync($"{Line.Address}Lab/Plain");
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-021")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task BackWaitsForItTooAndClosingTheTabBringsUpTheBrowsersQuestion(Engine engine)
+    {
+        await OpenWithTimeToWaitAsync(engine);
+        var asked = NoteWhatTheBrowserAsks();
+        await Name.ClickAsync();
+        Line.Hold();
+        await Page.Keyboard.PressAsync("2");
+
+        await Page.EvaluateAsync("() => { setTimeout(() => { location.href = '/Lab/Plain'; }); }");
+        await FramesAsync(5);
+        await BackAsync();
+        await FramesAsync(5);
+        await Expect(Bar).ToHaveAttributeAsync("data-state", "none");
+        Line.LetGo();
+
+        await Expect(Bar).ToHaveAttributeAsync("data-state", "asking");
+        Assert.Equal(["beforeunload"], asked);
+        await Bar.Locator("[data-go]").ClickAsync();
+        await Expect(Page).ToHaveURLAsync($"{Line.Address}Lab/Rows");
+        Assert.Single(asked);
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-021")]
+    [InlineData("away", Engine.Chrome)]
+    [InlineData("away", Engine.Safari)]
+    [InlineData("go", Engine.Chrome)]
+    [InlineData("go", Engine.Safari)]
+    public async Task LettersThatCameToNothingHoldNobody(string way, Engine engine)
+    {
+        await OpenWithTimeToWaitAsync(engine);
+        var asked = NoteWhatTheBrowserAsks();
+        await Name.ClickAsync();
+        Line.Hold();
+        await Page.Keyboard.PressAsync("2");
+        await Page.Keyboard.PressAsync("Backspace");
+        await PressAsync(way);
+        await FramesAsync(5);
+        Line.LetGo();
+
+        await Expect(Page).ToHaveURLAsync($"{Line.Address}Lab/Plain");
+        Assert.Empty(asked);
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-021")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task OnceItIsSavedOneBackLeavesThePage(Engine engine)
@@ -84,12 +156,7 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
     public async Task LeavingByTheBrowserItselfBringsUpItsOwnQuestionOnlyWhileSomethingWaits(Engine engine)
     {
         await OpenAsync("LiveForms", engine);
-        var asked = new List<string>();
-        Page.Dialog += async (_, dialog) =>
-        {
-            asked.Add(dialog.Type);
-            await dialog.DismissAsync();
-        };
+        var asked = NoteWhatTheBrowserAsks();
         await Name.ClickAsync();
         await ChangeTheNameAsync();
 
@@ -295,6 +362,23 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
         await Bar.Locator("[data-undo]").ClickAsync();
         await Expect(Bar).ToHaveAttributeAsync("data-state", "none");
         await Page.WaitForFunctionAsync("() => document.documentElement.style.getPropertyValue('--dock') === ''");
+    }
+
+    private Task OpenWithTimeToWaitAsync(Engine engine) => OpenAsync("LiveForms", engine, before: async page =>
+    {
+        await FromAnotherPageAsync(page);
+        await page.AddInitScriptAsync(MessagesStandAHundredTimesLonger);
+    });
+
+    private List<string> NoteWhatTheBrowserAsks()
+    {
+        var asked = new List<string>();
+        Page.Dialog += async (_, dialog) =>
+        {
+            asked.Add(dialog.Type);
+            await dialog.DismissAsync();
+        };
+        return asked;
     }
 
     private Task<string> DockAsync() => Page.EvaluateAsync<string>("() => document.documentElement.style.getPropertyValue('--dock')");

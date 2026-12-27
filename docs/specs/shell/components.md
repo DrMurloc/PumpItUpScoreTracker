@@ -266,7 +266,8 @@ decimals.
 
 ### Requirement: LIB-020 A search lists the closest first, and never jumps back
 A search MUST list names that start with what was typed first, then names with a word that starts with it, then names
-that hold it anywhere. An answer to earlier letters MUST NOT replace one to later letters.
+that hold it anywhere. Of a longer text it looks for the first 100 letters. An answer to earlier letters MUST NOT replace
+one to later letters.
 
 #### Scenario: answers out of order
 - **GIVEN** someone typed "od" and then "odi"
@@ -275,8 +276,8 @@ that hold it anywhere. An answer to earlier letters MUST NOT replace one to late
 
 ### Requirement: LIB-021 What others will see waits for one Save
 Changes that other people will see MUST wait for a single Save, which says how many there are. Leaving the page or the tab
-with some unsaved MUST ask first. When someone else saved in the meantime, the reader MUST see both and pick before
-anything is saved.
+with some unsaved MUST ask first, also right after a change that the server hasn't heard of yet. When someone else saved
+in the meantime, the reader MUST see both and pick before anything is saved.
 
 #### Scenario: back to how it was
 - **GIVEN** a form with one change
