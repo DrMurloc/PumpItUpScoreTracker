@@ -1,5 +1,6 @@
 using MediatR;
 using ScoreTracker.Communities.Contracts.Queries;
+using ScoreTracker.CommunityTools.Contracts;
 using ScoreTracker.CommunityTools.Contracts.Queries;
 using ScoreTracker.Components;
 using ScoreTracker.Domain.Models;
@@ -34,7 +35,9 @@ public sealed record AccountAnswers(User User, MixEnum Mix)
 
     public bool IsRiseLinked { get; init; }
 
-    public IReadOnlyList<string> Tools { get; init; } = Array.Empty<string>();
+    public bool SharesWithAllTools { get; init; }
+
+    public IReadOnlyList<ToolReadingMe> Tools { get; init; } = Array.Empty<ToolReadingMe>();
 
     public IReadOnlyList<SignInWay> WaysIn { get; init; } = Array.Empty<SignInWay>();
 
@@ -67,13 +70,17 @@ public sealed record AccountAnswers(User User, MixEnum Mix)
             ScoreColors = ScoreColorSettings.Parse(Saved(ScoreColorSettings.SettingKey)),
             ShowsHardmode = HardmodeOptIn.IsOn(settings),
             IsRiseLinked = await isRiseLinkedRead,
-            Tools = await toolsRead,
             WaysIn = WaysOf(await loginsRead),
             Token = await tokenRead,
             Leaving = await leavingRead
-        };
+        }.With(await toolsRead);
 
         string? Saved(string key) => settings.TryGetValue(key, out var value) ? value : null;
+    }
+
+    public AccountAnswers With(ToolsReadingMe tools)
+    {
+        return this with { SharesWithAllTools = tools.SharesWithAllTools, Tools = tools.Tools };
     }
 
     private static async Task<IReadOnlyList<CommunityOverviewRecord>> CommunitiesAmong(PeerSourceSelection peers, IMediator mediator)

@@ -1,0 +1,89 @@
+@using Microsoft.Extensions.Localization
+@using ScoreTracker.Identity.Contracts.Queries
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.Leaderboards.Contracts.Queries
+@using ScoreTracker.SharedKernel.ValueTypes
+@inject IMediator Mediator
+
+@Over?.Invoke(_board)
+<div class="ac-around" data-above="@_board?.Above.Count" data-below="@_board?.Below.Count" inert>
+    <Board T="Entry" Rows="Rows" Columns="Columns" Count="Rows.Count" Empty="" Load="@(_board == null ? Load.First : Load.Ready)">
+        <Between Context="above">@if (_board is { SeesYou: false } && above == _board.Above.Count) {@L["You aren’t here for them"]}</Between>
+    </Board>
+</div>
+@Under?.Invoke(_board)
+
+@code {
+    private const string Nothing = "–";
+
+    private readonly Dictionary<Name, Uri> _flags = new();
+    private GetBoardAroundYouQuery? _asked;
+    private BoardAroundYou? _board;
+
+    [Parameter] [EditorRequired] public User You { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] public BorrowedEyes Eyes { get; set; } = BorrowedEyes.You;
+
+    [Parameter] public bool IsPublic { get; set; }
+
+    [Parameter] public bool Waits { get; set; }
+
+    [Parameter] public RenderFragment<BoardAroundYou?>? Over { get; set; }
+
+    [Parameter] public RenderFragment<BoardAroundYou?>? Under { get; set; }
+
+    public static string NameOf(MixEnum mix, IStringLocalizer<App> l) => mix.HasPumbility() ? "PUMBILITY" : l["Net Score"];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Waits) return;
+        var query = new GetBoardAroundYouQuery(Mix, Eyes, IsPublic);
+        if (query != _asked)
+        {
+            _asked = query;
+            var board = await Mediator.Send(query);
+            await FetchFlagsAsync(board.Above.Concat(board.Below).Select(row => row.Player).Append(You));
+            if (query == _asked) _board = board;
+        }
+
+        await FetchFlagsAsync(new[] { You });
+    }
+
+    private async Task FetchFlagsAsync(IEnumerable<User> players)
+    {
+        var missing = players.Select(player => player.Country).OfType<Name>().Where(country => !_flags.ContainsKey(country)).Distinct().ToArray();
+        if (missing.Length == 0) return;
+        foreach (var (country, flag) in await Mediator.Send(new GetCountryImagesQuery(missing))) _flags[country] = flag;
+    }
+
+    private IReadOnlyList<Entry> Rows => _board == null ? []
+        : [.. _board.Above.Select(EntryOf), .. _board.SeesYou ? [Yours] : Array.Empty<Entry>(), .. _board.Below.Select(EntryOf)];
+
+    private Entry Yours => new(CardOf(You), Mix, _board!.Yours) { Place = _board.Place, Mark = PlayerMark.You };
+
+    private Entry EntryOf(LeaderboardRow row) => new(CardOf(row.Player), Mix, row.Figures) { Place = row.Place };
+
+    private PlayerCard CardOf(User player) => NameSetting.CardOf(player) with
+    {
+        Flag = player.Country is { } country ? _flags.GetValueOrDefault(country)?.ToString() : null
+    };
+
+    private IReadOnlyList<ScoreTracker.Components.Column<Entry>> Columns => Mix.HasPumbility()
+        ? [
+            new(L["Playstyle"], entry => @<PlaystyleTag Playstyle="entry.Figures.Playstyle" />) { Drop = 2 },
+            Number(L["Leaderboards: Charts"], figures => figures.ChartsPassed, "N0", 1),
+            Number(L["Comp Lv"], figures => figures.CompetitiveLevel, "0.00", 2),
+            Number("PUMBILITY", figures => figures.Pumbility, "N0", without: Nothing)
+        ]
+        : [
+            new("SSS / SS / S / A", entry => entry.Figures.Legacy is { } passes ? $"{passes.TripleS:N0} / {passes.DoubleS:N0} / {passes.SingleS:N0} / {passes.A:N0}" : null) { Drop = 2 },
+            Number(L["Net Score"], figures => figures.Legacy?.NetScore ?? 0, "N0", without: Nothing)
+        ];
+
+    private static ScoreTracker.Components.Column<Entry> Number(string title, Func<PlayerFigures, double> figure, string format, int drop = 0, string? without = null) =>
+        new(title, entry => entry.Place == null ? without : figure(entry.Figures).ToString(format)) { Number = true, Drop = drop };
+
+    private sealed record Entry(PlayerCard Player, MixEnum Mix, PlayerFigures Figures) : BoardEntry(Player, Mix);
+}

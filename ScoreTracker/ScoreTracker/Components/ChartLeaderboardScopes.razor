@@ -188,7 +188,7 @@ else
     private IReadOnlySet<Guid> _clubmates = new HashSet<Guid>();
     private IReadOnlyList<RivalSubject> _rivals = Array.Empty<RivalSubject>();
     private IReadOnlySet<Guid> _rivalUserIds = new HashSet<Guid>();
-    private IReadOnlySet<string> _rivalGhostNames = new HashSet<string>();
+    private IReadOnlySet<string> _rivalTags = new HashSet<string>();
     private bool _isLimboChart;
     private IReadOnlySet<PeerVoice>? _pumbilityPeers;
 
@@ -196,8 +196,6 @@ else
 
     private DateTimeOffset? _pumbilityBoardAsOf;
     private OfficialChartBoardRecord? _officialBoard;
-    private IReadOnlySet<Guid> _officialPublicLinks = new HashSet<Guid>();
-
     private IReadOnlySet<string> _officialSupplementedTags = new HashSet<string>();
     private Dictionary<string, Uri?> _boardAvatars = new(StringComparer.OrdinalIgnoreCase);
     private DateTimeOffset? _officialAsOf => _officialBoard?.AsOf;
@@ -375,7 +373,7 @@ else
                     .Select(r => r.EdgeId).ToHashSet();
 
                 _communityUserIds = _clubmates;
-                _rivalGhostNames = rivalRows.Where(r => r.UserId == null).Select(r => r.DisplayName)
+                _rivalTags = rivalRows.Where(r => r.UserId == null).Select(r => r.DisplayName)
                     .ToHashSet(StringComparer.OrdinalIgnoreCase);
                 foreach (var ghost in rivalRows.Where(r => r.UserId == null))
                     _boardAvatars[ghost.DisplayName] = ghost.Avatar;
@@ -395,24 +393,19 @@ else
                 if (_officialBoard is not { Entries.Count: > 0 }) return Array.Empty<UserPhoenixScore>();
                 _communityUserIds = _clubmates;
 
-                _rivalGhostNames = _rivals.Where(r => r.IsGhost && r.Tag != null).Select(r => r.Tag!)
+                _rivalTags = _rivals.Where(r => r.Tag != null).Select(r => r.Tag!)
                     .ToHashSet(StringComparer.OrdinalIgnoreCase);
                 _officialSupplementedTags = _officialBoard.Entries.Where(e => e.IsSupplemented)
                     .Select(e => e.Player.Username).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-                var linked = _officialBoard.Entries.Where(e => e.Player.UserId != null)
-                    .Select(e => e.Player.UserId!.Value).Distinct().ToArray();
-                _officialPublicLinks = linked.Length == 0
-                    ? new HashSet<Guid>()
-                    : (await Users.GetUsers(linked)).Where(u => u.IsPublic).Select(u => u.Id).ToHashSet();
-                var viewer = CurrentUser.IsLoggedIn ? CurrentUser.User.Id : (Guid?)null;
-
                 foreach (var entry in _officialBoard.Entries)
                     _boardAvatars[entry.Player.Username] = entry.Player.AvatarUrl;
 
+                var viewer = CurrentUser.IsLoggedIn ? CurrentUser.User.Id : (Guid?)null;
                 return _officialBoard.Entries
                     .Select(e => new UserPhoenixScore(
-                        e.Player.UserId is { } id && (id == viewer || _officialPublicLinks.Contains(id))
+                        e.Player.UserId is { } id
+                        && (id == viewer || _clubmates.Contains(id) || _rivalUserIds.Contains(id))
                             ? id
                             : Guid.Empty,
                         ChartId, e.Player.Username, e.Score, null, false))
@@ -492,7 +485,7 @@ else
     private bool IsRivalRow(UserPhoenixScore score) =>
         score.UserId != Guid.Empty
             ? _rivalUserIds.Contains(score.UserId)
-            : _rivalGhostNames.Contains(score.UserName.ToString());
+            : _rivalTags.Contains(score.UserName.ToString());
 
     private bool IsSupplementedRow(UserPhoenixScore score) =>
         _scope == LeaderboardScope.Official && _officialSupplementedTags.Contains(score.UserName.ToString());
