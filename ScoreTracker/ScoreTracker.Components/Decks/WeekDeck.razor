@@ -100,11 +100,7 @@ else
 
     private RenderFragment Sign(PlayerMark sign, string? country, string? flag) => @<text>@if (sign != PlayerMark.None) {@PlayerSigns.Of(sign, L)} else if (country != null) {<CountrySign Country="@country" Flag="@flag" Hidden="true" />}</text>;
 
-    private RenderFragment NameOf(DeckKey key)
-    {
-        string name = key.NameIn(L), brief = L["Weekly Charts: Daily"];
-        return key.Daily && name.StartsWith(brief, StringComparison.Ordinal) ? @<span translate="no" class="gives">@brief<wbr />@name[brief.Length..]</span> : @<span translate="no">@name</span>;
-    }
+    private RenderFragment NameOf(DeckKey key) => @<text>@{ string name = key.NameIn(L), brief = L["Weekly Charts: Daily"]; }@if (key.Daily && name.StartsWith(brief, StringComparison.Ordinal)) {<span translate="no" class="gives">@brief<wbr />@name[brief.Length..]</span>} else {<span translate="no">@name</span>}</text>;
 
     private RenderFragment Daily
     {
