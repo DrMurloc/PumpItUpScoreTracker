@@ -169,7 +169,7 @@ Perfect, a Great or a Good. Of more than 1,000 tries on it the last 1,000 MUST b
 ### Requirement: Y26-009 The older mixes, in one of three forms
 The slide MUST take the first form in the table that fits. The older mixes are those before Phoenix that Phoenix 2
 still has a song from, The 1st Dance Floor to XX, and a song MUST count for the mix it first appeared in. The pair of
-songs MUST come from one UTC day on Phoenix 2: the day's first song from the oldest mix and its first from the newest,
+songs MUST come from one day on Phoenix 2: the day's first song from the oldest mix and its first from the newest,
 on the day where those lie most years apart, then where they were played closest together. The first and the last form
 MUST tell such a pair too, from eight years apart; how many minutes lay between MUST be told when it was 90 or fewer.
 
@@ -486,7 +486,7 @@ without scripts the lamps MUST still work.
 ### Requirement: Y26-025 Every number
 The page behind the slide MUST read "The machine kept count.", or "The game kept count." for a player who only played
 Rise this year, and MUST list the groups below in this order, each only when it has something to say. The minutes of the
-mixes MUST add up to their sum. Days MUST be the player's own (see Y26BADGE-009).
+mixes MUST add up to their sum.
 
 | Group | What stands there |
 |---|---|

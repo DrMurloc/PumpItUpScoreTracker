@@ -125,6 +125,19 @@ public sealed class EverybodyElseTests
     }
 
     [Fact]
+    [Trait("Verifies", "DECK-003")]
+    [Trait("Verifies", "Y26OTHER-005")]
+    public void TheDayOfTheirFirstPlayIsTheirOwn()
+    {
+        var afterMidnight = Evening.AddHours(5.5);
+
+        var deck = DeckOf(SomebodyNew().Played(Slam, afterMidnight).Played(Repentance, afterMidnight.AddDays(2).AddHours(-1)).Passed(Slam).Passed(Repentance));
+
+        Assert.Equal(new DateOnly(2026, 9, 21), deck.Brought!.Since);
+        Assert.Equal(new FirstPlay(Slam.Id, new DateOnly(2026, 9, 21)), Assert.IsType<WhatHappened.TheDebut>(deck.Year!.What).FirstPlay);
+    }
+
+    [Fact]
     [Trait("Verifies", "Y26OTHER-005")]
     public void ThreeSongsAllPassedAreUndefeatedAndToldByName()
     {

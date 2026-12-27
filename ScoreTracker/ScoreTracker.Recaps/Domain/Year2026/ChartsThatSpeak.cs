@@ -27,7 +27,7 @@ internal static class ChartsThatSpeak
     {
         return year.Passes.Where(pass => pass.Chart.Type == ChartType.Double && pass.Chart.Level >= LowestLevelOfTheGame)
             .OrderByDescending(pass => (int)pass.Chart.Level)
-            .Select(Deed.With)
+            .Select(play => Deed.With(year, play))
             .FirstOrDefault();
     }
 
@@ -45,14 +45,14 @@ internal static class ChartsThatSpeak
         return year.Passes.Where(pass => year.Crowd.Charts.BracketWalls.Contains(pass.Chart.Id)
                 && pass.Score >= (int)PhoenixLetterGrade.SSSPlus.GetMinimumScoreFor(MixEnum.Phoenix2))
             .OrderByDescending(pass => pass.Score).ThenByDescending(pass => (int)pass.Chart.Level)
-            .Select(pass => Deed.With(pass) with { Score = pass.Score })
+            .Select(pass => Deed.With(year, pass) with { Score = pass.Score })
             .FirstOrDefault();
     }
 
     public static Deed? CanonDForTwo(PlayersYear year)
     {
         return year.Passes.Where(pass => pass.Chart.IsACoOpForTwo() && pass.Chart.Song.Name == "Canon D")
-            .Select(Deed.With)
+            .Select(play => Deed.With(year, play))
             .FirstOrDefault();
     }
 
@@ -61,7 +61,7 @@ internal static class ChartsThatSpeak
         return year.Phoenix2.Plays
             .Where(play => play.Chart is { Type: ChartType.Double } && play.Chart.Level == 29
                 && play.Chart.Song.Name == "1948")
-            .Select(Deed.With)
+            .Select(play => Deed.With(year, play))
             .FirstOrDefault();
     }
 

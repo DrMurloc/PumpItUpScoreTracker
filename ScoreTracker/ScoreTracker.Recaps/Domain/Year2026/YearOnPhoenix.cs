@@ -8,10 +8,10 @@ internal sealed class YearOnPhoenix
 
     private readonly RatedOnPhoenix _ratings;
 
-    public YearOnPhoenix(RecapPlayer player, PlayerOnMix phoenix)
+    public YearOnPhoenix(PlayersYear year, PlayerOnMix phoenix)
     {
-        _ratings = player.PhoenixRatings;
-        var before = player.Scores.PassedOnPhoenixBefore;
+        _ratings = year.Player.PhoenixRatings;
+        var before = year.Player.Scores.PassedOnPhoenixBefore;
         var charts = phoenix.Plays.Where(play => !play.IsBroken).GroupBy(pass => pass.Chart.Id)
             .Select(passes => (passes.First().Chart, Best: passes.Max(pass => pass.Score))).ToArray();
         var onRecordBefore = charts.Count(chart => before.ContainsKey(chart.Chart.Id));
@@ -25,10 +25,9 @@ internal sealed class YearOnPhoenix
             .OrderByDescending(higher => higher.To).ThenBy(higher => higher.Type).FirstOrDefault();
         IsTheirHardestOfAll = HigherThanBefore is { } higher && passedBefore.All(chart => chart.Level <= higher.From);
 
-        var clock = OwnDays.ClockOf(player);
         var since = phoenix.DatedPlays.Where(play => play.At >= TheYear.Phoenix2Opened).ToArray();
-        SincePhoenix2 = since.Length > 0 ? new PlaysSince(since.Length, clock.DaysOf(since).Count) : null;
-        DaysWithAScore = clock.DaysOf(phoenix.Plays);
+        SincePhoenix2 = since.Length > 0 ? new PlaysSince(since.Length, year.Clock.DaysOf(since).Count) : null;
+        DaysWithAScore = year.Clock.DaysOf(phoenix.Plays);
     }
 
     public Share OldCharts { get; }

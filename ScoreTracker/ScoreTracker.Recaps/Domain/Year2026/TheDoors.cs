@@ -61,7 +61,7 @@ internal sealed class TheDoors(Lines lines, Told told)
             ? new MoreDoor.StuckInYourFeet(Tell(most.Song), most.Sessions)
             {
                 OtherSongs = BehindTheDoors.SongsTheyCameBackTo(songs, most.Song, _charts), Charts = BehindTheDoors.TheUsual(_player),
-                Months = BehindTheDoors.TheSongOfEachMonth(_player, _charts)
+                Months = BehindTheDoors.TheSongOfEachMonth(_year)
             }
             : null;
     }
@@ -88,7 +88,7 @@ internal sealed class TheDoors(Lines lines, Told told)
 
     private MoreDoor? YourLoveLife()
     {
-        var songs = LoveLife.Of(_player, told);
+        var songs = LoveLife.Of(_year, told);
         return songs.Count == 0
             ? null
             : new MoreDoor.YourLoveLife(songs.Select(song => new SongInYourLife(song.Part, Tell(song.Song.Name))

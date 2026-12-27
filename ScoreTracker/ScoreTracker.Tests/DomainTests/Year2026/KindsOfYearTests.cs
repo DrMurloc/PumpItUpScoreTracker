@@ -273,6 +273,22 @@ public sealed class KindsOfYearTests
             .Played(new[] { new RecapPlayBuilder().On(Conflict).At(InJuly.AddDays(20)).Build() }, MixEnum.Phoenix)));
     }
 
+    [Theory]
+    [Trait("Verifies", "Y26TYPE-015")]
+    [InlineData("2026-08-02T01:00Z", "2026-08-29T23:00Z", true)]
+    [InlineData("2026-08-01T23:00Z", "2026-08-29T01:00Z", false)]
+    public void TheDaysAwayGoFromOneDayOfTheirOwnToAnother(string lastSong, string firstSongBack, bool isAComeback)
+    {
+        var back = DateTimeOffset.Parse(firstSongBack);
+        RecapPlay At(DateTimeOffset at) => new RecapPlayBuilder().On(Conflict).At(at);
+
+        var what = WhatHappenedTo(Somebody().Played(EveningsOverMidnightInUtc(4, 10)).Played([At(DateTimeOffset.Parse(lastSong))])
+            .Played(Enumerable.Range(0, 40).Select(i => At(back.AddDays(i / 10).AddMinutes(i % 10)))));
+
+        Assert.Equal(isAComeback, what is WhatHappened.TheComeback);
+        if (what is WhatHappened.TheComeback comeback) Assert.Equal((28, new DateOnly(2026, 8, 29), 40), (comeback.DaysAway, comeback.BackOn, comeback.PlaysSince));
+    }
+
     [Fact]
     [Trait("Verifies", "Y26TYPE-013")]
     public void TheDaysAndPlaysAfterAComebackCountOnBothGames()

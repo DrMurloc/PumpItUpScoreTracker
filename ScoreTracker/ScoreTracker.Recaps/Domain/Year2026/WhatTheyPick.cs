@@ -71,7 +71,7 @@ internal static class WhatTheyPick
     public static bool HasCoOpsInSeveralSessions(PlayersYear year)
     {
         return year.Phoenix2.Sessions.Count(session => session.Any(IsACoOp))
-            + PlaysToTheEnd(year).Where(play => IsACoOp(play) && !play.HasADate).Select(play => play.At.UtcDateTime.Date)
+            + PlaysToTheEnd(year).Where(play => IsACoOp(play) && !play.HasADate).Select(play => year.Clock.DayOf(play.At))
                 .Distinct().Count() >= FewestSessionsWithACoOp;
     }
 

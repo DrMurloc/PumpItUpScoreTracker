@@ -199,8 +199,9 @@ public sealed class TheYearInNumbersTests
     }
 
     [Fact]
+    [Trait("Verifies", "DECK-003")]
     [Trait("Verifies", "Y26-025")]
-    public void ADayIsThePlayersOwnAndMonthsGoByTheSeasonsDay()
+    public void ADayIsThePlayersOwnAndSoIsTheMonthItIsIn()
     {
         RecapPlay At(int month, int day, int hour) => On(Slam).At(new DateTimeOffset(2026, month, day, hour, 30, 0, TimeSpan.Zero));
 

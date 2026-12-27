@@ -1,4 +1,3 @@
-using ScoreTracker.Domain.Services;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -35,7 +34,7 @@ internal static class TheYearInNumbers
             PlatesOf = platesOf,
             Plates = CountOf(mixes.Where(mix => MixProfiles.For(mix.Mix).Awards == MixProfiles.For(platesOf).Awards)
                 .SelectMany(mix => mix.Plays).Where(play => !play.IsBroken).Select(pass => pass.Plate).OfType<PhoenixPlate>()),
-            Time = TimeOf(player, mixes),
+            Time = TimeOf(mixes, year.Clock),
             Levels = plays.Select(play => play.Chart).Where(chart => !TheirCoOps.IsACoOp(chart))
                 .GroupBy(KindOf).ToDictionary(kind => kind.Key, kind => CountOf(kind.Select(chart => (int)chart.Level))),
             CoOps = plays.Count(play => TheirCoOps.IsACoOp(play.Chart)),
@@ -76,16 +75,15 @@ internal static class TheYearInNumbers
             .Select(play => new LongestCombo(play.Combo, play.Mix, play.Chart.Id)).FirstOrDefault();
     }
 
-    private static TimeInNumbers? TimeOf(RecapPlayer player, IReadOnlyList<PlayerOnMix> mixes)
+    private static TimeInNumbers? TimeOf(IReadOnlyList<PlayerOnMix> mixes, OwnClock clock)
     {
         var plays = DatedPlaysOf(mixes);
         if (plays.Count == 0) return null;
 
         var sessions = PlayerOnMix.SessionsOf(plays);
-        var clock = OwnDays.ClockOf(player);
         var days = plays.ToLookup(play => clock.DayOf(play.At));
         var onAPad = PlayerOnMix.SessionsOf(DatedPlaysOf(mixes.Where(mix => MixProfiles.For(mix.Mix).Platform == Platform.Pad)));
-        var months = plays.GroupBy(play => PlayDay.Of(play.At)).GroupBy(day => (day.Key.Year, day.Key.Month), day => day.Count())
+        var months = days.GroupBy(day => (day.Key.Year, day.Key.Month), day => day.Count())
             .Select(month => new MonthInNumbers(month.Key.Month, month.Sum())).ToArray();
         return new TimeInNumbers(plays.Count, days.Count, sessions.Count)
         {

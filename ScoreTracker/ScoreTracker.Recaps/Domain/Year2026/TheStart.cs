@@ -57,12 +57,12 @@ internal static class TheStart
             return null;
 
         return new GoodbyeSlide(year.PassedOnPhoenix, last is { } song && year.Year.Crowd.Charts.All.ContainsKey(song.ChartId)
-            ? new LastSong(TheirYear.DayOf(song.At), song.ChartId)
+            ? new LastSong(year.Clock.DayOf(song.At), song.ChartId)
             : null);
     }
 
     private static int DaysWithAnImport(IEnumerable<DateTimeOffset> imports)
     {
-        return imports.Select(TheirYear.DayOf).Distinct().Count();
+        return imports.Select(import => import.UtcDateTime.Date).Distinct().Count();
     }
 }

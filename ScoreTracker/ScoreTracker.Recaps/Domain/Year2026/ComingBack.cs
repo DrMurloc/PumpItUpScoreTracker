@@ -11,7 +11,7 @@ internal static class ComingBack
     {
         return FirstPassesOf(year.Phoenix2).Where(first => first.FailsBefore >= leastFails)
             .OrderByDescending(first => first.FailsBefore).ThenByDescending(first => (int)first.Pass.Chart.Level)
-            .Select(first => Deed.With(first.Pass) with { Number = first.FailsBefore })
+            .Select(first => Deed.With(year, first.Pass) with { Number = first.FailsBefore })
             .FirstOrDefault();
     }
 
@@ -22,7 +22,7 @@ internal static class ComingBack
             .Select(first => (first.Pass, Wait: (first.Pass.At - first.FailedFirstAt!.Value).TotalDays))
             .Where(first => Math.Round(first.Wait, 1) >= DaysOfALongWait)
             .OrderByDescending(first => first.Wait).ThenByDescending(first => (int)first.Pass.Chart.Level)
-            .Select(first => Deed.With(first.Pass) with { Number = (int)first.Wait })
+            .Select(first => Deed.With(year, first.Pass) with { Number = (int)first.Wait })
             .FirstOrDefault();
     }
 
@@ -30,7 +30,7 @@ internal static class ComingBack
     {
         return LastSongsPassedForTheFirstTime(year.Phoenix2).Where(last => last.FailsThatSession > 0)
             .OrderByDescending(last => last.FailsThatSession)
-            .Select(last => Deed.With(last.Pass) with { Number = last.FailsThatSession })
+            .Select(last => Deed.With(year, last.Pass) with { Number = last.FailsThatSession })
             .FirstOrDefault();
     }
 
@@ -38,7 +38,7 @@ internal static class ComingBack
     {
         return FirstPerfectGamesOf(year.Phoenix2).Where(perfect => perfect.Tries >= TriesOfALongWay)
             .OrderByDescending(perfect => perfect.Tries)
-            .Select(perfect => Deed.With(perfect.Play) with { Number = perfect.Tries })
+            .Select(perfect => Deed.With(year, perfect.Play) with { Number = perfect.Tries })
             .FirstOrDefault();
     }
 

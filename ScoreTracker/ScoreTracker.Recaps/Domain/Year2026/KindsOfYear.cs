@@ -25,7 +25,7 @@ internal sealed class KindsOfYear
         new(KindOfYear2026.TheClimb,
             year => year is { PassedOnPhoenix: < 10, Climb.Levels: >= 2, SessionsWithAPass: >= 5 },
             year => (year.Climb!.Levels, year.HoursOfSongs), WhatHappenedTo.Climb),
-        new(KindOfYear2026.TheMarathon, _ => true, year => (OwnDays.WithAPlayOnPhoenix2(year.Year.Player).Count, 0), WhatHappenedTo.Marathon)
+        new(KindOfYear2026.TheMarathon, _ => true, year => (year.DaysOnPhoenix2.Count, 0), WhatHappenedTo.Marathon)
     };
 
     private static readonly IReadOnlyList<Func<TheirYear, WhatHappened?>> FirstThatFits =

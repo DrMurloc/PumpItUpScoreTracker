@@ -76,20 +76,20 @@ public sealed class RecapWriterTests
             .Passed(_s17).Passed(_s18));
 
         Assert.Equal(MixEnum.Phoenix2, facts.Mix);
-        Assert.Equal((5, 2, 2, 3), (facts.Plays, facts.ChartsPassed, facts.Sessions, facts.Days));
+        Assert.Equal((5, 2, 2, 2), (facts.Plays, facts.ChartsPassed, facts.Sessions, facts.Days));
         Assert.Equal((6 * 3600 + 150 + 150) / 3600.0, facts.HoursInSessions, 9);
         Assert.Equal(5 * 2 / 60.0, facts.HoursOfSongs, 9);
     }
 
     [Fact]
     [Trait("Verifies", "DECK-003")]
-    public void ADayIsTheDateInUtcWhateverTheOfficialSitesClockSaid()
+    public void ADayIsThePlayersOwnWhateverDatesItHasInUtcOrOnTheOfficialSitesClock()
     {
         var facts = FactsOf(new RecapPlayerBuilder().Passed(_s17)
             .Played(_s17, DateTimeOffset.Parse("2026-10-04T08:30:00+09:00"))
             .Played(_s17, DateTimeOffset.Parse("2026-10-04T09:30:00+09:00")));
 
-        Assert.Equal((1, 2), (facts.Sessions, facts.Days));
+        Assert.Equal((1, 1), (facts.Sessions, facts.Days));
     }
 
     [Fact]
