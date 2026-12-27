@@ -30,6 +30,9 @@
 #      never runs in CI. It builds with the solution but is Sonar-excluded. Run it locally with
 #      PiuTest:* / Discord:* user-secrets and PIU_EXPLORE naming the area (livesite, discord)
 #      when crawling the real site. No Key Vault wiring needed.
+#   6. Let a run cancel the ones it overtakes: Pipelines → this pipeline → ⋮ → Manage security →
+#      'ScoreTracker Build Service (joneccker)' → Stop builds: Allow. Without it they build to
+#      the end, and the 'Cancel the runs this one overtakes' step says so in a warning.
 
 trigger:
 - main
@@ -82,6 +85,34 @@ stages:
         done
       name: scope
       displayName: 'Decide which suites run'
+
+    # Merges in a row each start a run on main, and only the last one is worth its machines: it has
+    # the others' changes too. The trigger can't do this. autoCancel is for pull requests, and batch
+    # would hold every merge back until the run before it is approved. Only a run that deploys cancels
+    # another, or a merge of docs would stop the code before it from shipping. And it only cancels what
+    # is still building: a run that waits for approval uses no machine, and one that deploys has to
+    # finish. Nothing here fails the run, because machines are all there is to lose.
+    - bash: |
+        set -uo pipefail
+        builds="$SYSTEM_COLLECTIONURI$SYSTEM_TEAMPROJECTID/_apis/build/builds"
+        ado() { curl --silent --show-error --fail --max-time 30 --header "Authorization: Bearer $SYSTEM_ACCESSTOKEN" "$@"; }
+        warn() { echo "##vso[task.logissue type=warning]$1"; }
+        unfinished=$(ado "$builds?definitions=$SYSTEM_DEFINITIONID&branchName=refs/heads/main&statusFilter=inProgress,notStarted&queryOrder=queueTimeDescending&\$top=20&api-version=7.1") \
+          || warn "Couldn't ask which runs are unfinished, so none was cancelled."
+        for run in $(jq --argjson this "$BUILD_BUILDID" '.value[].id | select(. < $this)' <<< "$unfinished"); do
+          building=$(ado "$builds/$run/timeline?api-version=7.1" | jq 'any(.records[]; .type == "Stage" and .identifier == "Build" and .state != "completed")')
+          if [[ "$building" != true ]]; then continue; fi
+          if ado --request PATCH --header 'Content-Type: application/json' --data '{"status":"cancelling"}' "$builds/$run?api-version=7.1" > /dev/null; then
+            echo "Cancelled run $run."
+          else
+            warn "Couldn't cancel run $run. The build service needs 'Stop builds' on this pipeline: step 6 at the top of azure-pipelines.yml."
+          fi
+        done
+        exit 0
+      displayName: 'Cancel the runs this one overtakes'
+      condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), eq(variables['scope.deploy'], 'true'))
+      env:
+        SYSTEM_ACCESSTOKEN: $(System.AccessToken)
 
   - job: BuildAndUnitTests
     displayName: 'Build + Unit/Component/Approval Tests (Windows)'
