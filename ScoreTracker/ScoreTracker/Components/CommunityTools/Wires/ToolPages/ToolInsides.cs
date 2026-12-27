@@ -8,7 +8,9 @@ public static class ToolInsides
         [ToolPart.WhatRan] = typeof(WhatRanInside),
         [ToolPart.Directory] = typeof(DirectoryInside),
         [ToolPart.SharingWithAll] = typeof(PlayersInside),
-        [ToolPart.InviteLinks] = typeof(PlayersInside)
+        [ToolPart.InviteLinks] = typeof(PlayersInside),
+        [ToolPart.Keys] = typeof(KeysInside),
+        [ToolPart.Code] = typeof(CodeInside)
     };
 
     public static bool Has(string address) => ToolAddress.Read(address) is { } at && Built.ContainsKey(at.Part);

@@ -75,6 +75,18 @@ internal sealed class MadeUpTool
         return this;
     }
 
+    public MadeUpTool WithNewKey(Guid id, string name, string last4, DateTimeOffset? expires)
+    {
+        _keys.Insert(0, new ApiKeyRecord(id, name, last4, Now, expires, null, false));
+        return this;
+    }
+
+    public MadeUpTool WithoutKey(Guid id)
+    {
+        _keys.RemoveAll(key => key.Id == id);
+        return this;
+    }
+
     public MadeUpTool BesideMine(string name, ToolVisibility visibility = ToolVisibility.Private)
     {
         _others = new[] { new ToolNameRecord(OtherId, name, visibility) };

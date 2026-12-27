@@ -1,7 +1,15 @@
 @page "/Developers/{ToolId:guid}/api"
 @rendermode RenderModes.Interactive
+@using ScoreTracker.Domain.Models
 @using ScoreTracker.Web.Components.CommunityTools
+@using ScoreTracker.Web.Components.CommunityTools.Wires.ToolPages
 @using ScoreTracker.Web.Services
+@if (_isNew)
+{
+    <ToolPage @key="ToolId"></ToolPage>
+    return;
+}
+
 <PageTitle>@L["Developers"]</PageTitle>
 
 <ToolConsoleFrame Section="api" ToolId="ToolId" Context="tool">
@@ -13,6 +21,12 @@
     </div>
 </ToolConsoleFrame>
 
+@inject NavigationManager NavManager
+@inject FeatureGate Features
 @code {
+    private bool _isNew;
+
     [Parameter] public Guid ToolId { get; set; }
+
+    protected override void OnParametersSet() => _isNew = Features.IsOn(FeatureToggle.CommunityToolsPages) && ToolInsides.Has(NavManager.Uri);
 }

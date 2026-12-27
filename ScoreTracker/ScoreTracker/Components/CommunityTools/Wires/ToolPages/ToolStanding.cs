@@ -14,11 +14,12 @@ public sealed class ToolStanding
     private readonly ToolAddress _address;
     private readonly DateTimeOffset _now;
     private readonly ToolPageRecord _page;
+    private readonly Guid? _notSavedYet;
     private readonly IStringLocalizer L;
 
-    public ToolStanding(ToolPageRecord page, bool isMine, DateTimeOffset now, IStringLocalizer texts)
+    public ToolStanding(ToolPageRecord page, bool isMine, DateTimeOffset now, IStringLocalizer texts, Guid? notSavedYet = null)
     {
-        (_page, IsMine, _now, L, _address) = (page, isMine, now, texts, new ToolAddress(page.Tool.Id));
+        (_page, IsMine, _now, L, _address, _notSavedYet) = (page, isMine, now, texts, new ToolAddress(page.Tool.Id), notSavedYet);
         Ran = new WhatRan(page.Activity, now);
         In = IsOnlyASite ? new[] { Directory() } : new[] { Directory(), SharingWithAll(), InviteLinks() };
         Out = IsOnlyASite ? new[] { Visit() } : Keys().Append(Deliveries()).ToArray();
@@ -79,6 +80,10 @@ public sealed class ToolStanding
         if (!Tool.CanTakePlayers) missing.Add(IsMine ? L["your Discord"] : L["its maker’s Discord"]);
         return missing.Count > 0 ? And(missing) : null;
     }
+
+    public (string Words, Tone Tone)? EndOf(ApiKeyRecord key) => key.IsExpired(_now) ? (L["Expired"], Tone.Danger)
+        : key.IsExpiringSoon(_now) ? (DaysLeft(key) == 1 ? L["Expires in {0} day", 1] : L["Expires in {0} days", DaysLeft(key)], Tone.Caution)
+        : null;
 
     public static (string Words, Tone Tone) ListingOf(ToolVisibility visibility, IStringLocalizer L) => visibility switch
     {
@@ -163,12 +168,14 @@ public sealed class ToolStanding
             Bars = Ran.Days.Zip(calls, (day, count) => new SmallBar(count) { Unknown = !day.IsWhole }).ToArray()
         };
         if (key.IsExpired(_now))
-            return line with { Kind = LineKind.Broken, Tone = Tone.Danger, State = new Said(L["Expired"]), Note = new Said(L["Whatever still uses it is turned away"]), InShort = L["{0}: expired", key.Name] };
+            return line with { Kind = LineKind.Broken, Tone = Tone.Danger, State = new Said(EndOf(key)!.Value.Words), Note = new Said(L["Whatever still uses it is turned away"]), InShort = L["{0}: expired", key.Name] };
+        if (key.Id == _notSavedYet)
+            return line with { Kind = LineKind.Waiting, Tone = Tone.Caution, State = new Said(L["Not saved yet"]), Note = new Said(L["It’s shown until you say you have it"]) };
         if (key.IsExpiringSoon(_now))
             return line with
             {
                 Kind = LineKind.Picked, Tone = Tone.Caution,
-                State = new Said(DaysLeft(key) == 1 ? L["Expires in {0} day", 1] : L["Expires in {0} days", DaysLeft(key)]),
+                State = new Said(EndOf(key)!.Value.Words),
                 InShort = DaysLeft(key) == 1 ? L["{0}: expires in {1} day", key.Name, 1] : L["{0}: expires in {1} days", key.Name, DaysLeft(key)]
             };
         return turnedAway > 0

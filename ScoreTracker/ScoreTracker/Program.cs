@@ -312,8 +312,8 @@ app.Use(async (context, next) =>
 
 app.UseSwagger();
 app.UseSwaggerUI(c => { });
-app.UseWhen(context => context.Request.Path.StartsWithSegments("/Player") || context.Request.Path.StartsWithSegments("/Recap"),
-    player => player.UseMiddleware<NotFoundPageMiddleware>());
+app.UseWhen(context => new[] { "/Player", "/Recap", "/Developers" }.Any(start => context.Request.Path.StartsWithSegments(start)),
+    page => page.UseMiddleware<NotFoundPageMiddleware>());
 app.UseRouting();
 
 app.UseCors();

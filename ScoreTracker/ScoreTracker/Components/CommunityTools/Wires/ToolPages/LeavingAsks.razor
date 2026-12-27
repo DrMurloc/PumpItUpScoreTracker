@@ -1,0 +1,42 @@
+@implements IAsyncDisposable
+@inject IJSRuntime Browser
+
+<Dialog Id="@DialogId" Size="LibrarySize.Small" Title="@L["Leave without this key?"]">
+    <ChildContent><p class="tp-reads">@L["You haven’t said that you have it. It can’t be shown again, so you’d have to make a new one."]</p></ChildContent>
+    <Foot>
+        <Button ClosesDialog="true" data-gives-up data-local>@L["Leave"]</Button>
+        <Button Kind="Kind.Primary" Href="@Page.Address.At(ToolPart.Keys).ToString()" data-to-key>@L["Back to the key"]</Button>
+    </Foot>
+</Dialog>
+
+@code {
+    private const string DialogId = "leave-the-key";
+
+    private bool _isGone;
+    private IJSObjectReference? _script;
+
+    [CascadingParameter] public ToolPage Page { get; set; } = null!;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var script = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/new-key.js");
+        if (_isGone) return;
+        _script = script;
+        await _script.InvokeVoidAsync("start", DialogId, Page.Address.At(ToolPart.Overview).ToString());
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _isGone = true;
+        if (_script == null) return;
+        try
+        {
+            await _script.InvokeVoidAsync("stop");
+            await _script.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+}
