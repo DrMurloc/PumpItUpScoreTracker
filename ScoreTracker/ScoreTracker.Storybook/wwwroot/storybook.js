@@ -178,7 +178,7 @@
   }));
   const FORM = '.piu-scoreform', LIVE = '.live:not([inert])', scoreOf = form => $('.piu-scorefield .digits > input', form), type = (box, text, inputType) => { box.value = text; box.dispatchEvent(new InputEvent('input', { bubbles: true, inputType })); };
   const pickResult = (form, words) => { const list = $('[data-result] select', form); if (list.value === words) return; list.value = words; list.dispatchEvent(new Event('change', { bubbles: true })); };
-  PIU.arrives(`[data-begins] ${LIVE}`, live => {
+  PIU.arrives(`[data-begins] ${LIVE}:has(${FORM})`, live => {
     const begins = live.closest('[data-begins]').dataset.begins.split(',').map(each => each.split('|')), forms = $$(FORM, live), heard = new MutationObserver(() => {
       if (!forms.every(form => +scoreOf(form).dataset.heard && +$('[data-result]', form).dataset.picks)) return; heard.disconnect(); live.removeAttribute('aria-busy');
     });
@@ -200,6 +200,7 @@
     if (document.activeElement !== box) { box.focus({ preventScroll: true }); box.setSelectionRange(box.value.length, box.value.length); }
     if (isBack && box.selectionStart === box.selectionEnd && box.selectionStart) box.setSelectionRange(box.selectionStart - 1, box.selectionEnd);
     box.setRangeText(key.dataset.digit, box.selectionStart, box.selectionEnd, 'end'); box.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: isBack ? 'deleteContentBackward' : 'insertText' }));
+  });
   PIU.arrives('[data-written-as] input', box => { box.type = 'text'; box.readOnly = true; box.value = box.closest('[data-written-as]').dataset.writtenAs; });
   const RESULTS = [['PERFECT', 972, 'perfect'], ['GREAT', 13, 'great'], ['GOOD', 1, 'good'], ['BAD', 0, 'bad'], ['MISS', 1, 'miss'], ['MAX COMBO', 958, '']];
   const photograph = async wide => {
