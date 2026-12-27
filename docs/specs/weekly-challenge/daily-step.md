@@ -156,7 +156,6 @@ next time it is read.
 | Beside the score | the letter grade it earns on the mix (see PSCALC-002) | nothing |
 | The plate, on Phoenix and Phoenix 2 | may be left empty ("Leave empty if broken."), which records a broken run with Rough Game as its plate | must be chosen; the run is a pass |
 | The plate, on Rise and Rise Arcade | the Record Score form's list (see RECORD-003): "Broken", then the mix's awards by their shorthand; "Broken" records a broken run with no plate, and left empty it records a pass with no plate | as on `/WeeklyCharts` |
-| A photo | not taken | not taken |
 | After Submit | "Recorded", then the page reloads | the dialog closes and the widget's board reloads |
 | Recording fails | "There was an error while recording the score." | no message of its own |
 | No board when submitted | "Recorded", and nothing is kept | the dialog closes, and nothing is kept |
@@ -232,7 +231,7 @@ NOT carry it; the page's mobile dock MUST show the same "resets in" time.
 ### Requirement: DAILY-010 The full board
 Anyone MUST be able to open the full board of today's Daily Step from the Daily Step card, and a signed-in player
 from the widget too, listing its entries with their place, player, score and plate, a ✔ ("Verified from official
-import") beside an entry whose score came from an official import, and "✔ Imported · 📷 Photo proof" as its legend;
+import") beside an entry whose score came from an official import, and "✔ Imported" as its legend;
 it MUST NOT offer Relevant players. On a Limbo Day it MUST list only passing entries, lowest score first; on a
 normal day it MUST order and number its rows as a weekly chart's full leaderboard does (see WEEKLY-009): the passes
 before the broken entries, each group highest score first, equal scores sharing a place only when both are passes or
@@ -308,7 +307,7 @@ chart of its weekly board in board order (see WEEKLY-004), with no image when it
 On Rise and Rise Arcade, which have no official site to import from, each play that `POST api/v2/players/me/plays`
 records on that mix's current Daily Step chart, with its `playedAt` in the board's day (the 24 hours before it
 expires), MUST be entered for the player as the table says, whatever its `source` says and whether or not it carries
-judgments (see PLAYAPI-005) - not marked as imported (no ✔), with no photo - meeting any entry they already hold as
+judgments (see PLAYAPI-005) - not marked as imported (no ✔) - meeting any entry they already hold as
 DAILY-008 says, and the entry MUST show on the board within a minute of the endpoint answering, its sitting open or
 not (see PLAYAPI-017). A walk-off (see BEST-006), a play on any other chart and a play from outside the board's day
 MUST NOT be entered, and a play posted on Phoenix or Phoenix 2 MUST NOT enter that mix's board.

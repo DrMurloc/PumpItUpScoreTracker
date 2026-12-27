@@ -109,12 +109,12 @@ charts after all the rest - 3 to 5 players before 2 - and charts that tie on all
 - **THEN** the charts read D24, S22, D22, the 3-player co-op chart, then the 2-player co-op chart
 
 ### Requirement: WEEKLY-005 A signed-in player records a score from the chart's card
-A signed-in player MUST find a Record button on every chart card outside the Compact density, and a visitor who is
-not signed in MUST NOT; the record dialog MUST open filled in with the player's current entry on that chart, or with
-no score and Superb Game (NM on Rise) when there is none, and MUST take a score from 0 to 1,000,000 - showing beside
-it the letter grade it earns on the mix (see PSCALC-002), Submit staying off until one is given - a plate from the
-mix's list in the first table, and an optional photo, then say "Recorded" and reload the page with the entry on the
-board. A score recorded there MUST NOT be saved as the player's score anywhere else.
+A signed-in player MUST find a Record button on every chart card outside the Compact density, and a visitor who is not
+signed in MUST NOT; the record dialog MUST open filled in with the player's current entry on that chart, or with no
+score and Superb Game (NM on Rise) when there is none, and MUST take a score from 0 to 1,000,000 - showing beside it
+the letter grade it earns on the mix (see PSCALC-002), Submit staying off until one is given - and a plate from the
+mix's list in the first table, then say "Recorded" and reload the page with the entry on the board. A score recorded
+there MUST NOT be saved as the player's score anywhere else.
 
 | | On Phoenix and Phoenix 2 | On Rise and Rise Arcade |
 |---|---|---|
@@ -124,9 +124,6 @@ board. A score recorded there MUST NOT be saved as the player's score anywhere e
 
 | Case | What happens |
 |---|---|
-| A photo | one file, the picker offering PNG, GIF and JPEG |
-| A photo over 10 MB | refused: "Your file was larger than 10MB, please reduce it and try again." |
-| A photo upload fails | "There was an error while uploading your image, please try again."; the score can still be recorded |
 | Recording fails | "There was an error while recording the score." |
 | A finished week's card | the Record button is there too; what it records is kept only as WEEKLY-007 allows |
 
@@ -161,7 +158,7 @@ imported scores on other charts MUST NOT be entered.
 | `Plate` | the submission's plate; empty, or not a plate's name, is no plate |
 | `IsBroken` | whether the submission is broken |
 | `EventId`, `OccurredAt`, `SchemaVersion`, `Source` | not used |
-| (none) | the submission is marked as imported and carries no photo |
+| (none) | the submission is marked as imported |
 
 #### Scenario: an import mid-week
 - **GIVEN** this week's Phoenix board holds an S21, and PlayerTwo's import brings scores on that S21 and on an S19 that is not on the board
@@ -193,13 +190,11 @@ chart.
 | passes, where the entry is broken | becomes a pass with the new plate, keeping the higher of the two scores |
 | carries a higher plate, where the entry is a pass | takes the new plate |
 | is broken, where the entry is a pass | stays a pass with its plate, even when the new score replaced its own |
-| carries a photo | takes the photo |
-| carries no photo | keeps the photo it had |
 
 #### Scenario: a lower score never demotes an imported entry
-- **GIVEN** PlayerOne's imported 985,000 on S23 is marked ✔ and has a photo
-- **WHEN** they record 960,000 on S23 with no photo
-- **THEN** the entry stays 985,000, marked ✔, with its photo
+- **GIVEN** PlayerOne's imported 985,000 on S23 is marked ✔
+- **WHEN** they record 960,000 on S23
+- **THEN** the entry stays 985,000, marked ✔
 
 #### Scenario: a half-double carries the doubles level
 - **GIVEN** PlayerThree's Rise singles competitive level is 21.4 and their doubles level 18.2
@@ -236,25 +231,20 @@ sharing a place only when they have the same score and both are passes or both b
 - **THEN** PlayerTwo is 1st and PlayerOne 2nd
 
 ### Requirement: WEEKLY-010 What a chart's card and leaderboard show
-Each chart card MUST show its entries as the density the viewer picked says, each row marked as VISIBLE-005 says,
-the signed-in player's own row as "You" wherever it ranks, and how many players entered, and a chart's jacket or name MUST open the chart's details in a
-dialog. Each card MUST open, for anyone, the full leaderboard of the chart's current-week entries - from a finished
-week's card too - which says "No entries yet." when there are none and gives each row the trust mark of its entry,
-under the legend "✔ Imported · 📷 Photo proof". A board with no charts MUST say "This week's charts post Monday at
-midnight ET.", and the density MUST be remembered for a signed-in player. While Relevant players is on (see
-WEEKLY-011) the dotted line MUST count only players in the chart's band, and a player outside the band MUST get none.
+Each chart card MUST show its entries as the density the viewer picked says, each row marked as VISIBLE-005 says, the
+signed-in player's own row as "You" wherever it ranks, and how many players entered, and a chart's jacket or name MUST
+open the chart's details in a dialog. Each card MUST open, for anyone, the full leaderboard of the chart's
+current-week entries - from a finished week's card too - which says "No entries yet." when there are none and marks
+each entry whose score came from an official import with ✔ ("Verified from official import"), under the legend "✔
+Imported". A board with no charts MUST say "This week's charts post Monday at midnight ET.", and the density MUST be
+remembered for a signed-in player. While Relevant players is on (see WEEKLY-011) the dotted line MUST count only
+players in the chart's band, and a player outside the band MUST get none.
 
 | Density | Each card shows |
 |---|---|
 | Comfortable, the default | the top three, then your row when it isn't one of them, under a dotted line reading "{n} more" when {n} players place above you and aren't shown; or, with no entry of yours, a dim "—" |
 | Compact | the jacket and the player count, which opens the leaderboard |
 | Table | the best entry that is not yours, and your row; with no entry of yours, the dim "—" only when the card shows no other row |
-
-| The entry | Its mark |
-|---|---|
-| its score came from an official import | ✔ ("Verified from official import") |
-| otherwise, it has a photo attached | 📷, which opens the photo |
-| neither | none |
 
 #### Scenario: tenth is not fourth
 - **GIVEN** S22 has 14 entries, no two of them tied, and PlayerFour's places 10th
@@ -271,10 +261,11 @@ WEEKLY-011) the dotted line MUST count only players in the chart's band, and a p
 - **WHEN** they open this week's board at Table on a screen 390 pixels wide
 - **THEN** S22's row fits the screen, PlayerFour's entry and theirs each on a line under its name, count and buttons
 
-#### Scenario: a photo-backed row
-- **GIVEN** PlayerThree recorded their S22 entry by hand with a photo
+#### Scenario: an imported row and a typed one
+- **GIVEN** PlayerTwo's S22 entry came from an official import, and PlayerThree recorded theirs by hand
 - **WHEN** a visitor opens S22's full leaderboard
-- **THEN** PlayerThree's row carries 📷, a link to the photo
+- **THEN** PlayerTwo's row carries ✔
+- **AND** PlayerThree's carries no mark
 
 ### Requirement: WEEKLY-011 Relevant players hides the entries outside a chart's band
 Relevant players MUST be offered to a signed-in player above the board and to anyone in a weekly chart's full
@@ -532,7 +523,7 @@ on Phoenix or Phoenix 2 MUST NOT enter that mix's board.
 | `score` | the submission's score |
 | `isBroken` | whether the submission is broken |
 | the award it is recorded with (see PLAYAPI-008, PLAYAPI-009) | the submission's plate; a broken play carries none (see PLAYAPI-010) |
-| (none) | the submission is posted by a tool: not marked as imported, and with no photo |
+| (none) | the submission is posted by a tool: not marked as imported |
 
 #### Scenario: a Sunday-night sitting still open at the rotation
 - **GIVEN** at 04:10 UTC on Monday 2026-12-14 a tool posted PlayerFive's judged 951,000 pass on this week's Rise S20, played at 04:08 UTC, and their sitting is still open

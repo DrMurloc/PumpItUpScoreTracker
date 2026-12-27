@@ -128,17 +128,15 @@ rows, and MUST read "New board soon." with no rows when it lists no chart.
 
 ### Requirement: COMPWID-007 A Weekly Charts row opens the chart and its leaderboard
 Outside the home page's edit mode, a Weekly Charts row MUST open the chart's details (see HOME-007), and its trophy
-button, "See Leaderboards", MUST open the chart's current-week leaderboard in a dialog: every entry on the chart, in the
-order and with the numbering of a chart's full leaderboard (see WEEKLY-009), each row marked as VISIBLE-005 says, a
-row whose entry carries a photo with 📷 linking to it, and "No entries yet." when there is none. That dialog MUST NOT
-offer Relevant players, mark an imported entry with ✔, or show the trust-mark legend. In edit mode the trophy button
-MUST NOT show, and the row opens nothing (see HOME-007).
+button, "See Leaderboards", MUST open the chart's current-week leaderboard in a dialog: every entry on the chart, in
+the order and with the numbering of a chart's full leaderboard (see WEEKLY-009), each row marked as VISIBLE-005 says,
+and "No entries yet." when there is none. That dialog MUST NOT offer Relevant players, mark an imported entry with ✔,
+or show the legend. In edit mode the trophy button MUST NOT show, and the row opens nothing (see HOME-007).
 
 #### Scenario: an imported entry in the widget's leaderboard
-- **GIVEN** PlayerSeven's S23 entry came from an official import, and PlayerEight's S23 entry was recorded with a photo
-- **WHEN** PlayerSeven opens the S23 leaderboard from their Weekly Charts widget
-- **THEN** PlayerEight's row carries 📷
-- **AND** PlayerSeven's row carries no ✔
+- **GIVEN** PlayerSeven's S23 entry came from an official import
+- **WHEN** they open the S23 leaderboard from their Weekly Charts widget
+- **THEN** their row carries no ✔
 
 ### Requirement: COMPWID-008 What Daily Step shows of today's chart
 Daily Step MUST show today's chart of its mix's board - its jacket, its difficulty and its song name - which outside
