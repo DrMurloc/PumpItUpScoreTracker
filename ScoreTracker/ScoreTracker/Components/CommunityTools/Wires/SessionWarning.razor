@@ -1,0 +1,57 @@
+<Dialog Id="@IdFor(ToolId)" Title="@L["{0} needs your PIUGame session", ToolName]" Closes="CloseRule.OnlyByButton" Open="_isOpen" OpenChanged="Turned">
+    <ChildContent>
+        <div class="ct-warning">
+            <div class="gives">
+                <b><Icon Name="IconName.Careful" />@L["This gives {0} control of your PIUGame account.", ToolName]</b>
+                <Line Kind="LineKind.Careful">@L["Your PIUGame session, at every import"]</Line>
+                <p>@L["Every time you import, PIU Scores hands this tool the session key it uses to sign in to piugame.com as you. While that key is alive it can do anything you can do there — change your card, change your settings, delete your PIUGame account."]</p>
+                <p>@L["It is not limited to reading scores, and PIU Scores can’t limit it. The key stays valid until piugame.com expires it."]</p>
+            </div>
+            <div class="apart">
+                <Line Kind="LineKind.Picked">@L["Your scores, plates and profile"]</Line>
+                <p>@L["It reads them here like any other tool. Your PIU Scores account itself stays under your control. Only connect if you trust the person who runs this tool."]</p>
+            </div>
+            <Checkbox Label="@L["I understand {0} will be able to act as me on piugame.com, including deleting my account there.", ToolName]" @bind-Value="_isAgreed" />
+        </div>
+    </ChildContent>
+    <Foot>
+        <Button ClosesDialog="true">@L["Cancel"]</Button>
+        <Button Kind="Kind.Primary" Tone="Tone.Danger" Disabled="!_isAgreed" Busy="_isConnecting" OnClick="AgreeAsync">@L["I trust {0} — connect", MakerName]</Button>
+    </Foot>
+</Dialog>
+
+@code {
+    private bool _isOpen;
+    private bool _isAgreed;
+    private bool _isConnecting;
+
+    [Parameter] [EditorRequired] public Guid ToolId { get; set; }
+
+    [Parameter] [EditorRequired] public string ToolName { get; set; } = "";
+
+    [Parameter] [EditorRequired] public string MakerName { get; set; } = "";
+
+    [Parameter] [EditorRequired] public Func<Task<bool>> Connect { get; set; } = null!;
+
+    [Parameter] public EventCallback OnConnected { get; set; }
+
+    public static string IdFor(Guid toolId) => $"session-{toolId}";
+
+    private void Turned(bool isOpen) => (_isOpen, _isAgreed) = (isOpen, false);
+
+    private async Task AgreeAsync()
+    {
+        _isConnecting = true;
+        try
+        {
+            if (!await Connect()) return;
+        }
+        finally
+        {
+            _isConnecting = false;
+        }
+
+        Turned(false);
+        await OnConnected.InvokeAsync();
+    }
+}

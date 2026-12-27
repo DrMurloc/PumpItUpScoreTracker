@@ -14,8 +14,8 @@ spec says which tools receive a delivery, the request and body a tool's server r
 server's answer is read, the retries that follow a failure and the job that makes them, what a restart does to a
 delivery, how many times one delivery can arrive, and how long deliveries are kept. When scores are announced, which
 players a tool may read, how a maker sets up a webhook and verifies its URL, the session sent to a tool in PIUGame
-session mode, and what Insights shows of each delivery have their own specs. What a tool's server does with a delivery
-is the tool's own and is not described here.
+session mode, and what the tool's page shows of each delivery have their own specs. What a tool's server does with a
+delivery is the tool's own and is not described here.
 
 ## Requirements
 

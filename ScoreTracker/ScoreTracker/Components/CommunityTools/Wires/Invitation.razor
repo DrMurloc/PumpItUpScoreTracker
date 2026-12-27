@@ -1,0 +1,194 @@
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject Toasts Toasts
+@inject ILogger<Invitation> Log
+
+<PageTitle>@(_tool?.Name ?? L["Community Tools"].Value)</PageTitle>
+<WiresPage Width="LibraryWidth.Narrow">
+    <section class="ct-card">
+        @if (_isLoading)
+        {
+            <Loading Skeleton="SkeletonShape.Block" Size="LibrarySize.Large" />
+        }
+        else if (_tool is not { } tool)
+        {
+            <Line Large="true" Kind="LineKind.Broken" From="Me"><To><Icon Name="IconName.Unlink" /></To></Line>
+            <h1>@L["This invite link doesn’t work"]</h1>
+            <p class="lead">@L["It may have been revoked, or the tool may be gone. Ask whoever sent it for a fresh link."]</p>
+            <Button Size="LibrarySize.Large" Block="true" Href="/CommunityTools">@L["Browse tools"]</Button>
+        }
+        else if (_isJustConnected || IsRead)
+        {
+            <Line Large="true" Kind="@(tool.RequiresPiuGameSession ? LineKind.Careful : IsConnectedByMe ? LineKind.Picked : LineKind.Shared)" Fresh="_isJustConnected" From="Me" To="It">@WhatRuns</Line>
+            <h1 tabindex="-1" @ref="_heading">@(_isJustConnected ? L["{0} can now read your scores", tool.Name] : L["{0} already reads your scores", tool.Name])</h1>
+            <p class="lead">@Why</p>
+            @About
+            <Button Size="LibrarySize.Large" Block="true" Href="/CommunityTools">@L["See who reads your scores"]</Button>
+        }
+        else if (!tool.CanTakePlayers)
+        {
+            <Line Large="true" Kind="LineKind.Broken" From="Me" To="It" />
+            <h1>@L["{0} can’t connect players yet", tool.Name]</h1>
+            <p class="lead">@L["Its maker still has to link a Discord account, so DrMurloc, who runs PIU Scores, can reach them if anything goes wrong. Nothing has been shared. Keep the link: it works as soon as they have."]</p>
+            @Facts
+            <Button Size="LibrarySize.Large" Block="true" Href="/CommunityTools">@L["Browse tools"]</Button>
+        }
+        else
+        {
+            <Line Large="true" Kind="@(tool.RequiresPiuGameSession ? LineKind.Careful : LineKind.CouldBe)" Planned="true" From="Me" To="It">@WhatRuns</Line>
+            <h1>@tool.Name</h1>
+            <p class="by">@L["invited you to connect"]</p>
+            @About
+            @if (tool.RequiresPiuGameSession)
+            {
+                <div class="gives">
+                    <b><Icon Name="IconName.Careful" />@L["This tool asks for your PIUGame session"]</b>
+                    <p>@L["That is control of your PIUGame account, not just your scores. You’ll see the full warning before anything is shared."]</p>
+                </div>
+            }
+            else
+            {
+                <div class="apart">
+                    <b>@L["What it will be able to read"]</b>
+                    <p>@L["Your scores, your plates and your player profile, on every mix you’ve played. It cannot record scores, change anything, or act as you."]</p>
+                </div>
+            }
+            @if (CurrentUser.IsLoggedIn && !CurrentUser.User.IsPublic)
+            {
+                <p class="quiet"><Icon Name="IconName.Private" Size="LibrarySize.Small" /> @L["Your profile is private, and it stays so. This connects one tool directly, and no other tool gains access."]</p>
+            }
+            <div class="go">
+                @if (!CurrentUser.IsLoggedIn)
+                {
+                    <Button Kind="Kind.Primary" Size="LibrarySize.Large" Block="true" Icon="IconName.SignIn" Href="@SignInReturnUrl.Append("/Login", $"/CommunityTools/Invite/{Code}")">@L["Sign in to continue"]</Button>
+                    <p class="quiet">@L["You’ll come back here after signing in. Nothing is shared until you press Connect."]</p>
+                }
+                else
+                {
+                    if (tool.RequiresPiuGameSession)
+                    {
+                        <Button Kind="Kind.Primary" Size="LibrarySize.Large" Block="true" Opens="@SessionWarning.IdFor(tool.ToolId)">@L["Connect {0}", tool.Name]</Button>
+                    }
+                    else
+                    {
+                        <Button Kind="Kind.Primary" Size="LibrarySize.Large" Block="true" Busy="_isConnecting" OnClick="ConnectAsync">@L["Connect {0}", tool.Name]</Button>
+                    }
+                    <Button Kind="Kind.Quiet" Block="true" Href="/CommunityTools">@L["No thanks"]</Button>
+                }
+            </div>
+        }
+    </section>
+    @if (_tool is { CanTakePlayers: true, RequiresPiuGameSession: true } asking && CurrentUser.IsLoggedIn && !IsRead)
+    {
+        <SessionWarning ToolId="asking.ToolId" ToolName="@asking.Name" MakerName="@asking.OwnerName" Connect="() => IsConnectedAsync(true)" OnConnected="ShowConnected" />
+    }
+</WiresPage>
+
+@code {
+    private ToolInvitePreview? _tool;
+    private ToolOnMyPage? _reading;
+    private ElementReference _heading;
+    private bool _isLoading = true;
+    private bool _isMine;
+    private bool _isConnecting;
+    private bool _isJustConnected;
+    private bool _hadFocus;
+
+    [Parameter] [EditorRequired] public Guid Code { get; set; }
+
+    private bool IsRead => _isMine || _reading != null;
+
+    private bool IsConnectedByMe => _isJustConnected || _reading?.ConnectedAt != null;
+
+    private string WhatRuns => _tool!.RequiresPiuGameSession ? L["scores and PIUGame session"] : L["scores, plates, profile"];
+
+    private RenderFragment Me => CurrentUser.IsLoggedIn
+        ? @<text><PlayerFace Player="@(new PlayerCard(CurrentUser.User.Name) { Picture = CurrentUser.User.ProfileImage.ToString() })" Size="ArtSize.Page" Hidden="true" /><b>@CurrentUser.User.Name</b></text>
+        : @<text><Icon Name="IconName.Visitor" /><b>@L["You"]</b></text>;
+
+    private RenderFragment It => @<text><Monogram Name="@_tool!.Name" Size="ArtSize.Page" /><b>@_tool.Name</b></text>;
+
+    private RenderFragment Why => (_tool!.RequiresPiuGameSession, _isJustConnected, _isMine, _reading?.ConnectedAt) switch
+    {
+        (true, _, _, _) => @<text>@L["It also gets your PIUGame session at every import, until you disconnect it on Community Tools."]</text>,
+        (_, true, _, _) => @<text>@L["You can end it any time on Community Tools."]</text>,
+        (_, _, true, _) => @<text>@L["It’s your own tool."]</text>,
+        (_, _, _, null) => @<text>@L["It does because you share with all tools. This link changed nothing."]</text>,
+        var (_, _, _, since) => @<Time At="since.Value" As="TimeStyle.Date" Prefix="@L["You connected it on {0}. This link changed nothing."]" />
+    };
+
+    private RenderFragment About => @<text>
+        <p class="lead">@(string.IsNullOrWhiteSpace(_tool!.Description) ? L["Its maker hasn’t said what it does."] : _tool.Description)</p>
+        @Facts
+        @if (_tool.Url != null || _tool.RepositoryUrl != null)
+        {
+            <p class="more">
+                @if (_tool.Url is { } site)
+                {
+                    <TextLink Href="@site" NewTab="true">@L["Visit site"]</TextLink>
+                }
+                @if (_tool.RepositoryUrl is { } source)
+                {
+                    <TextLink Href="@source" NewTab="true">@L["Its source code"]</TextLink>
+                }
+            </p>
+        }
+    </text>;
+
+    private RenderFragment Facts => @<p class="tags">
+        <Tag Words="@(_tool!.IsPublic ? L["In the directory"] : L["Not in the directory"])" />
+        <span>@L["by {0}", _tool.OwnerName]</span>
+        <span>@(_tool.ConnectedPlayers == 1 ? L["{0} player", 1] : L["{0} players", _tool.ConnectedPlayers.ToString("N0")])</span>
+    </p>;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReadAsync();
+        _isLoading = false;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_isJustConnected || _hadFocus) return;
+        _hadFocus = true;
+        await _heading.FocusAsync();
+    }
+
+    private async Task ReadAsync()
+    {
+        _tool = await Mediator.Send(new GetToolInvitePreviewQuery(Code));
+        if (_tool is not { } tool || !CurrentUser.IsLoggedIn) return;
+
+        _reading = (await Mediator.Send(new GetMyCommunityToolsQuery())).ReadingMe.FirstOrDefault(each => each.Id == tool.ToolId);
+        _isMine = _reading == null && await Mediator.Send(new GetToolOwnerQuery(tool.ToolId)) == CurrentUser.User.Id;
+    }
+
+    private async Task ConnectAsync()
+    {
+        _isConnecting = true;
+        if (await IsConnectedAsync()) ShowConnected();
+        _isConnecting = false;
+    }
+
+    private void ShowConnected()
+    {
+        _isJustConnected = true;
+        _tool = _tool! with { ConnectedPlayers = _tool.ConnectedPlayers + 1 };
+    }
+
+    private async Task<bool> IsConnectedAsync(bool isSessionAccepted = false)
+    {
+        try
+        {
+            await Mediator.Send(new ConnectToolCommand(_tool!.ToolId, isSessionAccepted));
+            return true;
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "Connect on an invite didn't get through");
+            Toasts.Fail(Refusal.InWords(problem, L));
+            if (problem is CommunityToolsException) await ReadAsync();
+            return false;
+        }
+    }
+}

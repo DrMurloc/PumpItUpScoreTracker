@@ -1,0 +1,28 @@
+<style>
+.pg-steps{width:100%;text-align:start}
+</style>
+
+<Example Of="typeof(Examples.FormSteps.AListing)" Title="Type a description: its step is changed, and done once it’s saved. No step waits for the one before it." Live="true" />
+
+<Section Title="Every state">
+    <States Min="200">
+        <State Label="Open">@One(FormStepState.Open)</State>
+        <State Label="Changed" Note="and not saved yet">@One(FormStepState.Changed)</State>
+        <State Label="Done">@One(FormStepState.Done)</State>
+        <State Label="Waiting" Note="for somebody else">@One(FormStepState.Waiting)</State>
+        <State Label="Optional">@One(FormStepState.Optional)</State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Steps you can take in any order" Note="The marks say what’s left."><div class="pg-steps"><FormSteps><FormStep State="FormStepState.Open"><TextField Label="Description" /></FormStep><FormStep State="FormStepState.Done"><TextField Label="Source" Value="github.com/nightjar/almanac" /></FormStep></FormSteps></div></Do>
+        <Dont Title="A step that’s locked" Note="Somebody with the link at hand has to write a text first."><div class="pg-steps"><FormSteps><FormStep State="FormStepState.Open"><TextField Label="Description" /></FormStep><FormStep State="FormStepState.Open"><TextField Label="Source" Disabled="true" /></FormStep></FormSteps></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static RenderFragment One(FormStepState state) => @<div class="pg-steps"><FormSteps><FormStep State="state"><p class="piu-text">A description</p></FormStep><FormStep State="FormStepState.Done"><p class="piu-text">A name</p></FormStep></FormSteps></div>;
+
+    internal static readonly RenderFragment Picture = @<div style="width:12rem"><FormSteps><FormStep State="FormStepState.Done"><p class="piu-text">Name</p></FormStep><FormStep State="FormStepState.Changed"><p class="piu-text">Description</p></FormStep><FormStep State="FormStepState.Open"><p class="piu-text">Source</p></FormStep></FormSteps></div>;
+}

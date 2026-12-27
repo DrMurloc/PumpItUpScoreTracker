@@ -1,0 +1,332 @@
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject Toasts Toasts
+@inject ILogger<WhoReadsYou> Log
+
+<PageTitle>@L["Community Tools"]</PageTitle>
+<WiresPage>
+    <div class="piu-stack" data-gap="24">
+        <PageHead Title="@L["Community Tools"]" Note="@L["Built by players, on your scores. You choose who gets access."]" Actions="@(_lists == null ? null : Ways)" />
+        @if (_lists is not { } lists)
+        {
+            <LineBoard Label="@L["Who can read your scores"]">
+                <Hub>
+                    <LineStart Id="own" Name="@Me.Name" Lead="Face"><Loading Skeleton="SkeletonShape.Text" /></LineStart>
+                </Hub>
+                <ChildContent>
+                    <Panel Flush="true"><ul class="piu-list">@for (var i = 0; i < GreyRows; i++) {<ListRow Title="" Load="Load.First" />}</ul></Panel>
+                </ChildContent>
+            </LineBoard>
+        }
+        else
+        {
+            <LineBoard Label="@L["Who can read your scores"]" OnSwitch="SwitchAsync">
+                <Hub>
+                    <LineStart Id="own" Kind="@(lists.Connected.Any(line => line.IsOn) ? LineKind.Picked : null)" Name="@Me.Name" Figure="@(Reading > 0 ? Reading.ToString("N0") : null)" Words="@WhatReads" Lead="Face" />
+                    <LineStart Id="all" Kind="@(lists.ReadThroughTheSwitch > 0 ? LineKind.Shared : null)">
+                        @if (Me.IsPublic || lists.Answer.SharesWithAllTools)
+                        {
+                            <SettingRow Label="@L["Share with all tools"]" Note="@WhatTheSwitchDoes" Saved="_sharing"
+                                        Help="@L["While it’s on, any tool can read your scores once its maker has linked their Discord, so DrMurloc, who runs PIU Scores, can reach them. Left out are the tools you block and those that want your PIUGame session: you connect those yourself. A public profile turns this on. Turning it off stops them all at once, but they may keep what they already collected."]">
+                                <Switch Value="lists.Answer.SharesWithAllTools" ValueChanged="ShareAsync" />
+                            </SettingRow>
+                        }
+                        else
+                        {
+                            <div class="ct-locked">
+                                <b><Icon Name="IconName.Private" />@L["Share with all tools"]</b>
+                                <p>@L["Your profile is private, so nothing goes out to all tools. You can still connect tools you trust, one by one: your profile stays private, and no other tool gains access. Making it public turns this on."] <TextLink Href="/Account">@L["Your profile"]</TextLink></p>
+                            </div>
+                        }
+                    </LineStart>
+                    <p>@L["A tool that reads them gets your scores, plates and profile, on every mix. It can’t change anything on PIU Scores. Switched off, it may keep what it already has."]</p>
+                </Hub>
+                <ChildContent>
+                    @if (lists.Connected.Count > 0)
+                    {
+                        <Panel Title="@L["You connected"]" Flush="true">
+                            <ul class="piu-list" aria-label="@L["Tools you connected"]">@foreach (var line in lists.Connected) {@Row(line)}</ul>
+                        </Panel>
+                    }
+                    @if (lists.Shared.Count > 0)
+                    {
+                        <Panel Title="@Through" Flush="true">
+                            <ul class="piu-list" aria-label="@Through">
+                                @foreach (var line in lists.SharedShown)
+                                {
+                                    @Row(line)
+                                }
+                                @if (lists.SharedLeft > 0)
+                                {
+                                    <li class="ct-rest"><LineEnd Id="rest" From="all" Kind="@(lists.Answer.SharesWithAllTools ? LineKind.Shared : LineKind.Off)" Several="true" /><Button Kind="Kind.Quiet" Size="LibrarySize.Small" OnClick="() => lists.ShowsAll = true">@L["and {0} more", lists.SharedLeft]</Button></li>
+                                }
+                            </ul>
+                        </Panel>
+                    }
+                    <Panel Title="@L["More tools"]" Flush="true">
+                        @if (lists.More.Count > 0)
+                        {
+                            <ul class="piu-list" aria-label="@L["More tools"]">@foreach (var line in lists.More) {@Row(line)}</ul>
+                        }
+                        else if (lists.IsNoneLeft)
+                        {
+                            <p class="ct-none">@L["Every listed tool reads your scores already."]</p>
+                        }
+                        else if (lists.IsNoneListed)
+                        {
+                            <p class="ct-none"><b>@L["No tools are listed yet."]</b> @L["Build the first one, or connect to a private tool with an invite link."]</p>
+                        }
+                        <InviteBox />
+                    </Panel>
+                </ChildContent>
+            </LineBoard>
+            @if (lists.Answer.MadeByMe == 0)
+            {
+                <Button Href="/Developers" Icon="IconName.Code" Block="true" data-show="narrow">@L["Create a tool"]</Button>
+            }
+        }
+    </div>
+    @foreach (var tool in SessionTools)
+    {
+        <SessionWarning @key="tool.Id" ToolId="tool.Id" ToolName="@tool.Name" MakerName="@tool.MakerName" Connect="() => IsConnectedAsync(tool, true)" OnConnected="() => ShowConnectedAsync(tool)" />
+    }
+</WiresPage>
+
+@code {
+    private const int GreyRows = 8;
+
+    private readonly SemaphoreSlim _turn = new(1);
+
+    private ToolLists? _lists;
+    private Guid? _open;
+    private Guid? _working;
+    private Guid? _justConnected;
+    private SaveState _sharing;
+    private Action? _takeTheMessageAway;
+
+    private User Me => CurrentUser.User;
+
+    private int Reading => _lists!.Answer.ReadingMe.Count;
+
+    private string WhatReads => Reading switch
+    {
+        0 => L["No tools can read your scores"],
+        1 => WithoutTheNumber(L["{0} tool can read your scores"]),
+        _ => WithoutTheNumber(L["{0} tools can read your scores"])
+    };
+
+    private string WhatTheSwitchDoes => (_lists!.Answer.SharesWithAllTools, _lists.ReadThroughTheSwitch) switch
+    {
+        (false, _) => L["Off: only tools you connect yourself can read your scores."],
+        (_, 0) => L["No tool reads your scores through this now, but the next new one will."],
+        (_, 1) => L["{0} tool reads your scores through this one switch. A public profile turns it on.", 1],
+        var (_, many) => L["{0} tools read your scores through this one switch. A public profile turns it on.", many]
+    };
+
+    private string Through => _lists!.Answer.SharesWithAllTools ? L["Through sharing with all tools"] : L["Until you turned sharing off"];
+
+    private IEnumerable<ToolOnMyPage> SessionTools => _lists == null ? [] : _lists.Connected.Concat(_lists.Shared).Concat(_lists.More)
+        .Where(line => !line.HasSwitch && !line.IsOnlyASite).Select(line => line.Tool).Where(tool => tool is { RequiresPiuGameSession: true, IsMine: false });
+
+    private RenderFragment Face => @<PlayerFace Player="@(new PlayerCard(Me.Name) { Picture = Me.ProfileImage.ToString() })" Size="ArtSize.Page" Hidden="true" />;
+
+    private RenderFragment Ways => @<text>
+        @if (Me.IsAdmin)
+        {
+            <Button Href="/Admin/CommunityTools" Icon="IconName.Review">@(_lists!.Answer.AwaitingReview > 0 ? L["Review queue ({0})", _lists.Answer.AwaitingReview] : L["Review queue"])</Button>
+        }
+        @if (_lists!.Answer.MadeByMe > 0)
+        {
+            <Button Href="/Developers">@(_lists.Answer.MadeByMe == 1 ? L["Your tool"] : L["Your tools"]) <Icon Name="IconName.Next" /></Button>
+        }
+        else
+        {
+            <Button Href="/Developers" Icon="IconName.Code" data-show="wide">@L["Create a tool"]</Button>
+        }
+    </text>;
+
+    protected override Task OnInitializedAsync() => ReadAsync();
+
+    private static string WithoutTheNumber(string words) => words.Replace("{0}", "").Trim();
+
+    private async Task ReadAsync()
+    {
+        var answer = await Mediator.Send(new GetMyCommunityToolsQuery());
+        if (_lists == null) _lists = new ToolLists(answer);
+        else _lists.Learn(answer);
+        StateHasChanged();
+    }
+
+    private RenderFragment Row(ToolLine line) => @<ToolRow @key="line.Tool.Id" Line="line" SharesWithAllTools="_lists!.Answer.SharesWithAllTools" IsOpen="@(_open == line.Tool.Id)" IsBusy="@(_working == line.Tool.Id)" TakesFocus="@(_justConnected == line.Tool.Id)"
+                                                           OnPress="() => Press(line.Tool.Id)" OnSwitch="() => SwitchAsync(line)" OnConnect="() => ConnectAsync(line.Tool)" OnClicked="() => Mediator.Send(new RecordToolClickCommand(line.Tool.Id))" />;
+
+    private void Press(Guid tool)
+    {
+        (_open, _justConnected) = (_open == tool ? null : tool, null);
+    }
+
+    private Task SwitchAsync(SwitchedLines lines)
+    {
+        var tools = lines.Ids.Select(Guid.Parse).ToArray();
+        return lines.On ? SwitchOnAsync(tools) : SwitchOffAsync(tools);
+    }
+
+    private async Task SwitchAsync(ToolLine line)
+    {
+        _working = line.Tool.Id;
+        try
+        {
+            await (line.IsOn ? SwitchOffAsync([line.Tool.Id]) : SwitchOnAsync([line.Tool.Id]));
+        }
+        finally
+        {
+            _working = null;
+        }
+    }
+
+    private Task SwitchOffAsync(IReadOnlyList<Guid> tools) => InTurnAsync(async () =>
+    {
+        var off = new List<ToolOnMyPage>();
+        foreach (var tool in tools.Select(_lists!.Reading).OfType<ToolOnMyPage>())
+        {
+            if (!await WorksAsync(() => EndAsync(tool))) continue;
+            _lists.SwitchOff(tool);
+            off.Add(tool);
+        }
+
+        if (off.Any(tool => tool.Id == _open && tool.ConnectedAt != null)) _open = null;
+        SayTheyAreOff(off);
+        await ReadAsync();
+    });
+
+    private async Task EndAsync(ToolOnMyPage tool)
+    {
+        if (tool.ConnectedAt != null) await Mediator.Send(new DisconnectToolCommand(tool.Id));
+        if (tool.ConnectedAt == null || await Mediator.Send(new CanToolReadPlayerQuery(tool.Id, Me.Id))) await Mediator.Send(new BlockToolCommand(tool.Id));
+    }
+
+    private void SayTheyAreOff(IReadOnlyList<ToolOnMyPage> off)
+    {
+        var forGood = off.Where(tool => tool is { ConnectedAt: not null, RequiresPiuGameSession: true }).ToArray();
+        var undoable = off.Except(forGood).ToArray();
+        foreach (var tool in forGood) Toasts.Say(L["{0} can no longer read your scores. A PIUGame key it already has works until piugame.com expires it.", tool.Name]);
+        if (undoable.Length > 0)
+            _takeTheMessageAway = Toasts.Undo(L["{0} can no longer read your scores", undoable[0].Name], many => L["{0} tools can no longer read your scores", many], undoable.Length, () => PutBackAsync(undoable));
+    }
+
+    private async Task<string?> PutBackAsync(IReadOnlyList<ToolOnMyPage> off)
+    {
+        await InTurnAsync(async () =>
+        {
+            try
+            {
+                foreach (var tool in off.Where(tool => _lists!.SwitchedOff(tool.Id) == tool))
+                {
+                    if (tool.ConnectedAt == null) await LiftTheBlockAsync(tool);
+                    else await Mediator.Send(new ConnectToolCommand(tool.Id));
+                    _lists!.Forget(tool);
+                }
+            }
+            finally
+            {
+                await ReadAsync();
+            }
+        });
+        var waiting = _lists!.Answer.SharesWithAllTools ? [] : off.Where(tool => tool.ConnectedAt == null).ToArray();
+        return waiting.Length switch
+        {
+            0 => null,
+            1 => L["{0} isn’t blocked any more. Turn on sharing with all tools, and it reads your scores again.", waiting[0].Name].Value,
+            _ => L["{0} tools aren’t blocked any more. Turn on sharing with all tools, and they read your scores again.", waiting.Length].Value
+        };
+    }
+
+    private Task SwitchOnAsync(IReadOnlyList<Guid> tools) => InTurnAsync(async () =>
+    {
+        _takeTheMessageAway?.Invoke();
+        foreach (var tool in tools.Select(_lists!.SwitchedOff).OfType<ToolOnMyPage>())
+            if (await WorksAsync(() => LiftTheBlockAsync(tool)))
+                _lists.Forget(tool);
+        await ReadAsync();
+    });
+
+    private async Task LiftTheBlockAsync(ToolOnMyPage tool)
+    {
+        await Mediator.Send(new ConnectToolCommand(tool.Id));
+        await Mediator.Send(new DisconnectToolCommand(tool.Id));
+    }
+
+    private async Task ShareAsync(bool on)
+    {
+        _sharing = SaveState.Saving;
+        await InTurnAsync(async () =>
+        {
+            try
+            {
+                await Mediator.Send(new SetShareWithAllToolsCommand(on));
+                _lists!.TurnSharing(on);
+                _sharing = SaveState.Saved;
+            }
+            catch (Exception problem)
+            {
+                Log.LogError(problem, "Sharing with all tools was not switched");
+                _sharing = SaveState.Failed;
+            }
+
+            await ReadAsync();
+        });
+    }
+
+    private async Task ConnectAsync(ToolOnMyPage tool)
+    {
+        if (await IsConnectedAsync(tool)) await ShowConnectedAsync(tool);
+    }
+
+    private async Task<bool> IsConnectedAsync(ToolOnMyPage tool, bool isSessionAccepted = false)
+    {
+        var isConnected = false;
+        await InTurnAsync(async () =>
+        {
+            isConnected = await WorksAsync(() => Mediator.Send(new ConnectToolCommand(tool.Id, isSessionAccepted)));
+            if (!isConnected) await ReadAsync();
+        });
+        return isConnected;
+    }
+
+    private Task ShowConnectedAsync(ToolOnMyPage tool) => InTurnAsync(async () =>
+    {
+        _takeTheMessageAway?.Invoke();
+        _lists!.Forget(tool);
+        (_open, _justConnected) = (tool.Id, tool.Id);
+        await ReadAsync();
+        Toasts.Say(tool.RequiresPiuGameSession ? L["{0} can now read your scores, and gets your PIUGame session at every import", tool.Name] : L["{0} can now read your scores", tool.Name]);
+    });
+
+    private async Task InTurnAsync(Func<Task> work)
+    {
+        await _turn.WaitAsync();
+        try
+        {
+            await work();
+        }
+        finally
+        {
+            _turn.Release();
+        }
+    }
+
+    private async Task<bool> WorksAsync(Func<Task> press)
+    {
+        try
+        {
+            await press();
+            return true;
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A press on Community Tools didn't get through");
+            Toasts.Fail(Refusal.InWords(problem, L));
+            return false;
+        }
+    }
+}

@@ -1,0 +1,13 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Nothing in it is locked: whoever wants to starts with the last step. The fields and the `SaveBar` are the page’s own.")]
+
+<ol @attributes="More" class="piu-formsteps">@ChildContent</ol>
+
+@code {
+    [Parameter]
+    [Says("A `FormStep` for each, in the order they’re gone through.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

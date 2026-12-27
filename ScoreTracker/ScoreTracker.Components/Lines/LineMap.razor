@@ -1,0 +1,92 @@
+@namespace ScoreTracker.Components
+@attribute [Says("On a phone the stops stand under each other, and what a line shows comes right after it. On an unfolded phone it stands beside the map, on a desktop under it.")]
+@attribute [AnswersKey("Tab", "To the next stop or line.")]
+@attribute [AnswersKey("Enter", "Opens it.")]
+@attribute [ReadsVariable("--bar-h", "3rem", "How tall the top bar is. On an unfolded phone the map stays under it while what’s beside it scrolls.")]
+
+<section @attributes="More" class="piu-linemap" aria-label="@Label"><div class="in" style="--span:@(2 * Rows)">
+    <div class="rack">
+        <svg class="piu-lines" aria-hidden="true"></svg>
+        @Drawn(Start, 1, 0)
+        @Drawn(In, InLabel, "in", 1)
+        @Drawn(Middle, 3, In.Count + 1)
+        @Drawn(Out, OutLabel, "out", In.Count + 2)
+        @Drawn(End, 5, Last)
+    </div>
+    @if (ChildContent != null)
+    {
+        <div class="shows" data-of="@SideOfTheOpen" style="--row:@(2 * Rows + 1);--at:@PlaceOfTheOpen">@ChildContent</div>
+    }
+</div></section>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("Whose lines they are, read aloud.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The first stop.")]
+    public MapStop Start { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The stop in the middle, which every line comes to or leaves.")]
+    public MapStop Middle { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The last stop.")]
+    public MapStop End { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The lines between the first stop and the middle, one to four, in order.")]
+    public IReadOnlyList<MapLine> In { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The lines between the middle and the last stop.")]
+    public IReadOnlyList<MapLine> Out { get; set; } = [];
+
+    [Parameter]
+    [Says("What the first lines have in common, read aloud: “How players come in”.")]
+    public string? InLabel { get; set; }
+
+    [Parameter]
+    [Says("The same for the others.")]
+    public string? OutLabel { get; set; }
+
+    [Parameter]
+    [Says("What the open line or stop shows, a `Panel` most of the time. With several lines open it follows the last.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private int Rows => Math.Max(In.Count, Out.Count);
+
+    private int Last => In.Count + Out.Count + 2;
+
+    private string SideOfTheOpen => Out.Any(line => line.Current) ? "out" : In.Any(line => line.Current) ? "in" : "all";
+
+    private int PlaceOfTheOpen => SideOfTheOpen switch { "out" => In.Count + 2 + LastOpenOf(Out), "in" => 1 + LastOpenOf(In), _ => Last };
+
+    private static int LastOpenOf(IReadOnlyList<MapLine> lines) => lines.Select((line, at) => (line, at)).Last(each => each.line.Current).at;
+
+    private static string? Now(bool current) => current ? "true" : null;
+
+    private RenderFragment Drawn(MapStop stop, int column, int place) => stop.Href != null
+        ? @<a class="stop" href="@stop.Href" aria-current="@Now(stop.Current)" style="--col:@column;--at:@place">@Inside(stop)</a>
+        : @<div class="stop" aria-current="@Now(stop.Current)" style="--col:@column;--at:@place">@Inside(stop)</div>;
+
+    private static RenderFragment Inside(MapStop stop) => @<text>@if (stop.Figure != null) {<b class="n">@stop.Figure</b>} else {@stop.Picture}<span class="words"><b>@stop.Name</b>@if (stop.Note != null) {<small>@stop.Note</small>}</span>@if (stop.Opens != null) {<span class="opens">@stop.Opens@IconArt.Draw(IconName.Next)</span>}@if (stop.OnAPhone != null) {<span class="act">@stop.OnAPhone</span>}</text>;
+
+    private RenderFragment Drawn(IReadOnlyList<MapLine> lines, string? label, string side, int place) => @<ul class="lines" aria-label="@label" data-side="@side" style="--n:@lines.Count">
+        @foreach (var (line, at) in lines.Select((line, at) => (line, at)))
+        {
+            <li @key="line.Id"><div class="cell" style="--row:@(Rows - lines.Count + 1 + 2 * at);--at:@(place + at)"><a class="strand" href="@line.Href" data-strand="@line.Id" data-wire="@line.Kind.Name()" data-tone="@line.Tone.Word()" data-back="@line.Back.When()" aria-current="@Now(line.Current)"><b class="name">@if (line.Icon is { } icon) {<Icon Name="icon" Label="@line.IconLabel" />@(" ")}@line.Name@if (line.Code != null) {@(" ")<small translate="no">@line.Code</small>}</b><span class="now">@line.State@IconArt.Draw(IconName.Next)</span><span class="rail"><SmallBars Items="line.Bars" /></span><span class="note">@line.Note</span></a></div></li>
+        }
+    </ul>;
+}

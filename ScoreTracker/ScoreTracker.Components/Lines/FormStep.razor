@@ -1,0 +1,16 @@
+@namespace ScoreTracker.Components
+
+<li @attributes="More" class="piu-formstep" data-state="@State.Name()"><span class="knot">@IconArt.Draw(IconName.Done)</span><div class="inside">@ChildContent</div></li>
+
+@code {
+    [Parameter]
+    [Says("`Open`, `Done`, `Changed` and not saved yet, `Waiting` for somebody, or `Optional`. The page sets it from what stands in the box, so it follows what’s typed.")]
+    public FormStepState State { get; set; }
+
+    [Parameter]
+    [Says("Its field, or whatever closes it: a button, a sentence.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

@@ -1,12 +1,21 @@
 @page "/Developers/{ToolId:guid}"
 @rendermode RenderModes.Interactive
+@implements IDisposable
 @using MediatR
 @using ScoreTracker.CommunityTools.Contracts
 @using ScoreTracker.CommunityTools.Contracts.Commands
 @using ScoreTracker.CommunityTools.Contracts.Queries
+@using ScoreTracker.Domain.Models
 @using ScoreTracker.Domain.SecondaryPorts
 @using ScoreTracker.Web.Components.CommunityTools
+@using ScoreTracker.Web.Components.CommunityTools.Wires.ToolPages
 @using ScoreTracker.Web.Services
+@if (_isNew)
+{
+    <ToolPage @key="ToolId"></ToolPage>
+    return;
+}
+
 <PageTitle>@L["Developers"]</PageTitle>
 
 <ToolConsoleFrame Section="tool" ToolId="ToolId" Context="tool">
@@ -150,9 +159,11 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager NavManager
 @inject ICurrentUserAccessor CurrentUser
+@inject FeatureGate Features
 @code {
     [Parameter] public Guid ToolId { get; set; }
 
+    private bool _isNew;
     private bool _busy;
     private bool _showDelete;
     private bool _loaded;
@@ -172,9 +183,23 @@
         "To use a different account, change it on your {0}.",
         CommunityToolLinks.InternalAnchor("/Account?tab=signin", L["Account page"].Value)].Value;
 
+    private bool ShowsTheNewPage => Features.IsOn(FeatureToggle.CommunityToolsPages) && ToolInsides.Has(NavManager.Uri);
+
+    protected override void OnInitialized() => NavManager.LocationChanged += GoBackToTheNewPage;
+
+    public void Dispose() => NavManager.LocationChanged -= GoBackToTheNewPage;
+
+    private void GoBackToTheNewPage(object? sender, LocationChangedEventArgs e)
+    {
+        if (_isNew || !ShowsTheNewPage) return;
+        _isNew = true;
+        InvokeAsync(StateHasChanged);
+    }
+
     protected override async Task OnParametersSetAsync()
     {
-        if (_loaded || !CurrentUser.IsLoggedIn) return;
+        _isNew = ShowsTheNewPage;
+        if (_isNew || _loaded || !CurrentUser.IsLoggedIn) return;
 
         var tool = await Mediator.Send(new GetToolQuery(ToolId));
         if (tool is null) return;

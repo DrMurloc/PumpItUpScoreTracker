@@ -1,0 +1,93 @@
+@inject IMediator Mediator
+@inject IDateTimeOffsetAccessor Clock
+@inject NavigationManager NavManager
+
+<PageTitle>@L["Your tools"]</PageTitle>
+
+@if (_isMaking)
+{
+    <ToolSetupWizard OnFinished="LeaveWizardAsync"></ToolSetupWizard>
+    return;
+}
+
+<ToolPageStyles />
+
+<WiresPage>
+    <div class="tp-head-of-list">
+        <PageHead Title="@L["Your tools"]" Note="@L["How each one stands, and the way into it."]" Crumbs="WayBack">
+            <Actions><Button Icon="IconName.Add" Href="@ToolAddress.AnotherTool">@L["New tool"]</Button></Actions>
+        </PageHead>
+    </div>
+    @if (_tools == null)
+    {
+        <div class="tp-minis"><Loading Skeleton="SkeletonShape.Block" Size="LibrarySize.Small" Count="2" /></div>
+    }
+    else
+    {
+        <ul class="tp-minis">
+            @foreach (var tool in _tools)
+            {
+                <li @key="tool.Tool.Id"><a class="tp-mini" href="@(new ToolAddress(tool.Tool.Id))">
+                    <Monogram Name="@tool.Tool.Name" Size="ArtSize.Card" />
+                    <span class="name"><b translate="no">@tool.Tool.Name</b><Tag Words="@tool.Listing.Words" Tone="tool.Listing.Tone" /></span>
+                    <Icon Name="IconName.Next" />
+                    <span class="way">@OnTheWayIn(ToolLine.MostUrgent(tool.In), WhoShares(tool))@OnTheWayOut(ToolLine.MostUrgent(tool.Out), tool.WhoseTool)</span>
+                    @if (tool.Out.Where(line => line.InShort != null).ToArray() is { Length: > 0 } urgent)
+                    {
+                        <span class="says">
+                            @foreach (var line in urgent)
+                            {
+                                <span data-tone="@line.Tone.ToString().ToLowerInvariant()">@if (line.Last4 != null) {<Icon Name="IconName.Key" Label="@L["Key"]" />@(" ")}@line.InShort</span>
+                            }
+                            @if (tool.HasAKeyThatEndsSoon)
+                            {
+                                <small>@L["No email goes out, so this is the reminder."]</small>
+                            }
+                        </span>
+                    }
+                </a></li>
+            }
+        </ul>
+    }
+</WiresPage>
+
+@code {
+    private bool _isMaking;
+    private IReadOnlyList<ToolNameRecord> _mine = Array.Empty<ToolNameRecord>();
+    private ToolStanding[]? _tools;
+
+    private Crumb[] WayBack => [new Crumb(L["Community Tools"], "/CommunityTools")];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _mine = await Mediator.Send(new GetMyToolNamesQuery());
+        if (_mine.Count == 0 || NavManager.Uri == NavManager.ToAbsoluteUri(ToolAddress.AnotherTool).AbsoluteUri)
+        {
+            _isMaking = true;
+            return;
+        }
+
+        if (_mine.Count == 1)
+        {
+            NavManager.NavigateTo(new ToolAddress(_mine[0].Id).ToString(), replace: true);
+            return;
+        }
+
+        var pages = await Task.WhenAll(_mine.Select(tool => Mediator.Send(new GetToolPageQuery(tool.Id))));
+        _tools = pages.OfType<ToolPageRecord>().Select(page => new ToolStanding(page, true, Clock.Now, L)).ToArray();
+    }
+
+    private async Task LeaveWizardAsync()
+    {
+        var before = _mine.Select(tool => tool.Id).ToHashSet();
+        var made = (await Mediator.Send(new GetMyToolNamesQuery())).FirstOrDefault(tool => !before.Contains(tool.Id));
+        NavManager.NavigateTo(made == null ? ToolAddress.List : new ToolAddress(made.Id).ToString());
+    }
+
+    private string WhoShares(ToolStanding tool) => tool.IsOnlyASite ? L["Players"]
+        : tool.Tool.ConnectedPlayers == 1 ? L["{0} player", 1] : L["{0} players", tool.Tool.ConnectedPlayers.ToString("N0")];
+
+    private RenderFragment OnTheWayIn(ToolLine line, string players) => @<Line Kind="line.Kind" Tone="line.Tone"><From>@players</From><To>@L["PIU Scores"]</To></Line>;
+
+    private static RenderFragment OnTheWayOut(ToolLine line, string tool) => @<Line Kind="line.Kind" Tone="line.Tone"><To>@tool</To></Line>;
+}

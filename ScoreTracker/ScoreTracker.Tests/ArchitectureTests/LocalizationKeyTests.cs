@@ -70,6 +70,10 @@ public sealed class LocalizationKeyTests
         {
             "ScoreTracker/ScoreTracker/Components/Account/"
         },
+        [FeatureToggle.CommunityToolsPages] = new[]
+        {
+            "ScoreTracker/ScoreTracker/Components/CommunityTools/Wires/"
+        },
         [FeatureToggle.CommunityMap] = new[]
         {
             "ScoreTracker/ScoreTracker/Components/CommunityMap/",

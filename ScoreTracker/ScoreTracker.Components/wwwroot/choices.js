@@ -4,17 +4,20 @@
   const stateOf = set => states.get(set) ?? states.set(set, { told: +set.dataset.picks, mine: new Map() }).get(set);
   const shown = list => { list.parentElement.querySelectorAll(':scope > .pics > [data-of]').forEach(picture => { picture.hidden = picture.dataset.of !== list.value; }); if (list.hidden) PIU.paintMix(list); PIU.paintOrder?.(list); };
   const now = box => box.matches(TICK) ? box.checked : box.value, holds = box => box.matches(LIST) ? [...box.options].find(row => row.dataset.on !== undefined)?.value ?? '' : box.matches(SLIDE) ? box.dataset.on : box.dataset.on !== undefined;
-  const put = (box, to) => { if (now(box) !== to) { if (box.matches(TICK)) box.checked = to; else box.value = to; } if (box.matches(LIST)) shown(box); };
+  const put = (box, to) => { const isNew = now(box) !== to; if (isNew) { if (box.matches(TICK)) box.checked = to; else box.value = to; } if (box.matches(LIST)) shown(box); return isNew; };
   const note = set => { const state = stateOf(set); state.told++; state.mine = new Map(boxesOf(set).map(box => [box, now(box)])); };
   const settle = set => {
     if (set.querySelector(':scope > .track[data-held]')) return;
     const state = stateOf(set), heard = +set.dataset.picks; state.told = Math.max(state.told, heard);
+    let wentBack = false;
     for (const box of boxesOf(set)) {
-      const isMine = heard < state.told && state.mine.has(box); put(box, isMine ? state.mine.get(box) : holds(box)); if (box.matches(TICK)) box.indeterminate = !isMine && box.dataset.mixed !== undefined;
+      const isMine = heard < state.told && state.mine.has(box); wentBack = put(box, isMine ? state.mine.get(box) : holds(box)) || wentBack; if (box.matches(TICK)) box.indeterminate = !isMine && box.dataset.mixed !== undefined;
     }
     if (set.matches('.piu-range')) PIU.paint(set); if (set.matches('.piu-picks')) PIU.named(set);
+    if (wentBack) set.dispatchEvent(new CustomEvent('settled', { bubbles: true }));
   };
-  PIU.settle = settle;
+  const hold = set => { note(set); return stateOf(set).told; };
+  Object.assign(PIU, { settle, hold });
   const tell = (box, set) => box.dispatchEvent(new CustomEvent('picked', { bubbles: true, detail: { number: stateOf(set).told } }));
   document.addEventListener('change', e => { const set = e.target.matches?.(PICK) && setOf(e.target); if (e.target.matches?.(LIST)) shown(e.target); if (set) note(set); }, true);
   addEventListener('change', e => { const set = e.target.matches?.(PICK) && setOf(e.target); if (set) tell(e.target, set); });
