@@ -12,7 +12,7 @@ argument-hint: "[an idea, an epic, a ticket or a pull request]"
 | 2. Architecture | you propose, the owner decides | an ADR when it's big; risky unknowns tried | the owner's yes |
 | 3. Epic shape | you propose, the owner decides | tickets in order, their specs; what could stop the run, settled | "send it" |
 | 4. The run | builders, a reviewer per pull request | each ticket built, hidden | every ticket built or skipped |
-| 5. Wrap-up | two reviewers, a builder | what must be fixed, fixed | the owner merges, and tests it in production |
+| 5. Wrap-up | two reviewers, a tester, a builder | what must be fixed, fixed | the owner merges, and tests it in production |
 | 6. More rounds | the owner says what's missing | new tickets, same toggle: back to 3 | "make it live" |
 | 7. Going live | you, then the owner | docs; later the clean-up | tickets closed |
 
@@ -55,7 +55,7 @@ The contract is what we agreed: the ask, the acceptance criteria, the locked dec
 3. **To check on real data:** what a run in the cloud couldn't, with the page or the query, and what it should show.
 4. **To run after the deploy.**
 
-When the last ticket is built, the final review reads everything built in the epic. Then ask the working software question of each line under 1. Yes: the smallest fix. No: move the line to the end of the file, under "Dropped". Always fixed, without asking: security, lost data, what can't be undone, something live that got worse, and anything players would see that nobody asked for, which comes out.
+When the last ticket is built, the final review reads everything built in the epic, and a tester runs the site and clicks through it, in every language ([review.md](review.md), "Final"). Nobody does that earlier. Then ask the working software question of each line under 1. Yes: the smallest fix. No: move the line to the end of the file, under "Dropped". Always fixed, without asking: security, lost data, what can't be undone, something live that got worse, and anything players would see that nobody asked for, which comes out.
 
 One builder makes every fix on the last ticket's pull request, and brings the specs back in line where they drifted ([builder.md](builder.md), "For the wrap-up"). It's ready when the tests those fixes touch pass here. **A fix that would add a feature or change the architecture waits for the owner:** it moves to heading 2, and if it's a security hole, the feature can't go Live before it's answered. The security reviewer checks its findings are closed.
 
@@ -71,4 +71,4 @@ When the owner says it's done: one pull request takes the toggle out and moves t
 
 ## A run of one
 
-An urgent fix, or any single ticket. Scope it in one message: what's wrong or wanted, what a player will see, what could stop it. Write its one ticket file. On "go", build it yourself, by [builder.md](builder.md). A fix to something live isn't hidden, so it brings its line in the spec; something new gets a toggle. The languages are the last commit. One reviewer takes both final briefs. Fix what passes the question above, and report. No wrap-up ticket.
+An urgent fix, or any single ticket. Scope it in one message: what's wrong or wanted, what a player will see, what could stop it. Write its one ticket file. On "go", build it yourself, by [builder.md](builder.md). A fix to something live isn't hidden, so it brings its line in the spec; something new gets a toggle. The languages are the last commit. One reviewer takes all three final briefs. Fix what passes the question above, and report. No wrap-up ticket.
