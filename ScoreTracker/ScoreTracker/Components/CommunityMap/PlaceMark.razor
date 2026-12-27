@@ -1,0 +1,16 @@
+@if (Group.Kind == GroupKind.NotSet)
+{
+    <span class="cm-mark cm-code" data-cm-mark aria-hidden="true"><Icon Name="IconName.Pin" /></span>
+}
+else if (Group.Flag is { } flag)
+{
+    <span class="cm-mark" data-cm-mark aria-hidden="true"><GameArt Art="ArtKind.Flag" Name="@Group.Name" Picture="@flag" Hidden="true" /></span>
+}
+else if (Group.Place is { } place)
+{
+    <span class="cm-mark cm-code" data-cm-mark aria-hidden="true">@PlaceSigns.LettersOf(place)</span>
+}
+
+@code {
+    [Parameter] [EditorRequired] public MapGroup Group { get; set; } = null!;
+}

@@ -1,0 +1,79 @@
+@namespace ScoreTracker.Components
+@attribute [Says("The page draws the lists: a `Panel` with a list of `ListRow`, and in each row’s `Lead` a `LineEnd`. Without the script there are no lines, and every name, switch and button is there and works.")]
+@attribute [AnswersKey("Up, Down", "From switch to switch, through all the lists.")]
+@attribute [AnswersKey("Space", "Turns it on or off.")]
+@attribute [ReadsVariable("--bar-h", "3rem", "How tall the top bar is. The hub stays under it while the rows scroll.")]
+
+<section @attributes="More" class="piu-lineboard" aria-label="@Label" data-narrow="@Narrow.When()"><div class="in">
+    <svg class="piu-lines" aria-hidden="true"></svg>
+    <div class="hub">@Hub</div>
+    <div class="ends" data-picks="@(RendererInfo.IsInteractive ? _heard : null)" data-drawings="@(RendererInfo.IsInteractive ? _drawings : null)" @onswitched="Pulled"><CascadingValue Value="this">@ChildContent</CascadingValue></div>
+</div></section>
+
+@code {
+    private readonly Dictionary<string, (bool On, int Number)> _running = [];
+
+    private int _told;
+    private int _heard;
+    private int _drawings;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What the lines are, read aloud: “Who can read your scores”.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [Says("A narrower hub, and ends without room for a switch: for a board that only shows.")]
+    public bool Narrow { get; set; }
+
+    [Parameter]
+    [Says("Who the lines come from: a `LineStart` for each kind of them, and a sentence under those.")]
+    public RenderFragment? Hub { get; set; }
+
+    [Parameter]
+    [Says("The lists. A switch belongs to those in the same list: a finger pulls over them.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("Something was switched, by a press or by a pull over several. It’s told once, when the finger is lifted. Whatever the page then leaves as it was goes back by itself.")]
+    public EventCallback<SwitchedLines> OnSwitch { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    internal EventCallback<PickedEventArgs> Hearing => EventCallback.Factory.Create<PickedEventArgs>(this, pick => _heard = pick.Number);
+
+    protected override bool ShouldRender()
+    {
+        _drawings++;
+        return true;
+    }
+
+    internal bool IsOn(string id, bool holds) => _running.TryGetValue(id, out var picked) ? picked.On : holds;
+
+    internal EventCallback<bool> Switching(string id) => EventCallback.Factory.Create<bool>(this, on => TellAsync([id], on));
+
+    private Task Pulled(SwitchedEventArgs pull)
+    {
+        _heard = pull.Number;
+        return TellAsync(pull.Ids, pull.On);
+    }
+
+    private async Task TellAsync(IReadOnlyList<string> ids, bool on)
+    {
+        var mine = ++_told;
+        foreach (var id in ids) _running[id] = (on, mine);
+        try
+        {
+            await OnSwitch.InvokeAsync(new SwitchedLines(ids, on));
+        }
+        catch (Exception error)
+        {
+            await DispatchExceptionAsync(error);
+        }
+        finally
+        {
+            foreach (var id in ids.Where(id => _running.TryGetValue(id, out var picked) && picked.Number == mine)) _running.Remove(id);
+        }
+    }
+}

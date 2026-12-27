@@ -14,6 +14,8 @@ public static class CommunitiesRegistrationExtensions
     {
         services.AddTransient<ICommunityRepository, EFCommunitiesRepository>();
         services.AddTransient<ICommunityReader, EFCommunitiesRepository>();
+        services.AddTransient<CommunityFinder>();
+        services.AddTransient<ActivityPictures>();
         services.AddTransient<IDiscordFeedSubscriptionRepository, EFDiscordFeedSubscriptionRepository>();
         services.AddTransient<IDiscordFeedReader, EFDiscordFeedSubscriptionRepository>();
         services.AddTransient<IAccountPurgeRepository, EFAccountPurgeRepository>();
@@ -29,6 +31,7 @@ public static class CommunitiesRegistrationExtensions
     {
         configurator.AddConsumer<ContributionsDeletionConsumer>();
         configurator.AddConsumer<CommunitySaga>();
+        configurator.AddConsumer<PlacesSaga>(places => places.ConcurrentMessageLimit = 1);
         configurator.AddConsumer<DiscordFeedSaga>();
         configurator.AddConsumer<AccountPurgeConsumer>();
         configurator.AddConsumer<DiscordRoleConsumer>();

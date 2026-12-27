@@ -1,0 +1,23 @@
+<LineMap Label="The lines of a tool in trouble" Start="_players" Middle="_site" End="_tool" In="_in" Out="_out" InLabel="How players come in" OutLabel="Between PIU Scores and the tool">
+    <Panel Title="Deliveries">
+        <Notice Tone="Tone.Danger" Title="9 of the last 10 deliveries failed">Your server timed out 4 times and answered 500 5 times.</Notice>
+    </Panel>
+</LineMap>
+
+@code {
+    private static readonly MapStop _players = new("players") { Figure = "24", Note = "share with it", OnAPhone = @<Button Kind="Kind.Primary" Size="Size.Small" Icon="IconName.Discord">Link Discord</Button> };
+    private static readonly MapStop _site = new("PIU Scores") { Href = "#", Opens = "What ran" };
+    private static readonly MapStop _tool = new("Your tool") { Picture = @<Monogram Name="Session Mirror" Size="ArtSize.Tile" />, Note = "mirror.example", Href = "#", Opens = "Code for it" };
+
+    private static readonly MapLine[] _in =
+    [
+        new("directory", "Directory", LineKind.Broken, "#") { Tone = Tone.Danger, State = @<text>Turned down</text>, Note = @<text>The repository is empty. Push the code and ask again.</text> },
+        new("links", "Invite links", LineKind.Broken, "#") { State = @<text>1 open</text>, Note = @<text>Waits for your Discord</text> }
+    ];
+
+    private static readonly MapLine[] _out =
+    [
+        new("key", "production", LineKind.Picked, "#") { Icon = IconName.Key, IconLabel = "Key", Code = "…9f3e", Back = true, Tone = Tone.Caution, State = @<text>Expires in 9 days</text>, Note = @<text>Turned away 41 times in 24 hours</text>, Bars = SampleRuns.Calls },
+        new("hooks", "Deliveries", LineKind.Broken, "#") { Tone = Tone.Danger, Current = true, State = @<text>Failing</text>, Note = @<text>Your server timed out and answered 500</text>, Bars = SampleRuns.Failing }
+    ];
+}

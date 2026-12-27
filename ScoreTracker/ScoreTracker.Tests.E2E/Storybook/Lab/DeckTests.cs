@@ -24,6 +24,13 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
         });
         """;
 
+    private const string CountsWhenThePageMovesIt = """
+        rail => {
+          const { get, set } = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollLeft'); window.movedByThePage = 0;
+          Object.defineProperty(rail, 'scrollLeft', { get, set(x) { window.movedByThePage++; set.call(this, x); } });
+        }
+        """;
+
     private ILocator Rail => Page.Locator(Reel);
 
     private ILocator Heard => Page.Locator("#heard");
@@ -53,6 +60,27 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "GAMELIB-027")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
+    public async Task AMouseThatLetGoBesideTheReelDoesNotDragItWhenItComesBack(Engine engine)
+    {
+        await OpenAsync("Decks", engine, true, NotesAsync);
+        var (x, y) = await MiddleOfAsync(Rail);
+
+        await Page.Mouse.MoveAsync(x, y);
+        await Page.Mouse.DownAsync();
+        await Page.Mouse.MoveAsync(x, y - 200, new MouseMoveOptions { Steps = 10 });
+        await Page.Mouse.UpAsync();
+        await Page.Mouse.MoveAsync(x, y);
+        await Page.Mouse.MoveAsync(x - 150, y, new MouseMoveOptions { Steps = 10 });
+        await FramesAsync(5);
+
+        await ExpectOpenInTheReelAsync("s21");
+        Assert.Empty(await OpenedAsync());
+    }
+
+    [Theory]
+    [Trait("Verifies", "GAMELIB-027")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
     public async Task AReelWhosePositionIsMovedOpensEachChartInTheMiddleAndComesToRestOnOne(Engine engine)
     {
         await OpenAsync("Decks", engine, true, NotesAsync);
@@ -70,15 +98,19 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     {
         await OpenAsync("Decks", Engine.Chrome, true, NotesAsync, wholeChrome: true);
         var box = (await Rail.BoundingBoxAsync())!;
+        await Rail.EvaluateAsync(CountsWhenThePageMovesIt);
 
-        const int pull = 150;
+        const int pull = 170;
         var from = await Rail.EvaluateAsync<double>("rail => rail.scrollLeft");
 
         await FlickAsync(box.X + 320, box.Y + box.Height / 2, -pull, 100);
 
-        await Page.WaitForFunctionAsync($"from => (rail => rail.scrollLeft - from > {pull} && /^(\\w+) in the middle, \\1 open$/.test(({WhatTheMiddleHolds})(rail)))(document.querySelector('{Reel}'))", from);
-        var opened = await OpenedAsync();
-        Assert.Equal(opened.Distinct(), opened);
+        await ExpectTheReelStaysOnAWholeJacketAsync();
+        Assert.True(await Rail.EvaluateAsync<double>("rail => rail.scrollLeft") - from > pull);
+        Assert.Equal(0, await Page.EvaluateAsync<int>("window.movedByThePage"));
+        var opened = (await OpenedAsync()).Select(id => Array.IndexOf(Order, id)).ToArray();
+        Assert.Equal(opened.Distinct().Order(), opened);
+        Assert.InRange(opened[^1], Array.IndexOf(Order, "d20"), Order.Length - 1);
     }
 
     [Theory]
@@ -132,6 +164,31 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Keyboard.PressAsync("ArrowLeft");
 
         await ExpectOpenInTheReelAsync("d21");
+    }
+
+    [Theory]
+    [Trait("Verifies", "GAMELIB-019")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ChartsThatAreSwitchedOffInPlaceOpenOnlyTheOneThePageNamesAndCountAsNoHand(Engine engine)
+    {
+        await OpenAsync("Decks", engine, true, NotesAsync);
+        await Key("d17").ClickAsync();
+        await ExpectOpenInTheReelAsync("d17");
+
+        await Page.EvaluateAsync("""
+            () => {
+              window.opened = []; window.heard = []; document.addEventListener('chartopened', e => window.heard.push(e.detail.open));
+              for (const part of document.querySelectorAll('[data-deck] [data-is]')) if (!['s21', 's19'].includes(part.dataset.key)) part.dataset.is = 'off';
+              for (const deck of document.querySelectorAll('[data-deck]')) deck.dataset.open = 's19';
+            }
+            """);
+
+        await ExpectOpenInTheReelAsync("s19");
+        await Page.WaitForFunctionAsync("() => { const at = document.querySelector('#reel .rail').scrollLeft; if (at !== window.stoodAt) Object.assign(window, { stoodAt: at, since: performance.now() }); return performance.now() - since > 700; }");
+        await ExpectOpenInTheReelAsync("s19");
+        Assert.Equal(["s19"], await OpenedAsync());
+        Assert.Empty(await Page.EvaluateAsync<string[]>("window.heard"));
     }
 
     [Fact]

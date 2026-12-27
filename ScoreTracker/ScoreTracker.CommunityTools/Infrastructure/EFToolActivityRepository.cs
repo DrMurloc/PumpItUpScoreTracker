@@ -131,6 +131,9 @@ internal sealed class EFToolActivityRepository : IToolActivityRepository
 
         return new ToolActivityRecord(d.Id, kind, d.QueuedAt, null, 1, d.RemoteBodySnippet,
             d.RemoteStatusCode, d.DeliveryId, d.Id,
-            d.Body is not null && status != DeliveryStatus.Succeeded);
+            d.Body is not null && status != DeliveryStatus.Succeeded)
+        {
+            IsWaiting = status == DeliveryStatus.Pending
+        };
     }
 }

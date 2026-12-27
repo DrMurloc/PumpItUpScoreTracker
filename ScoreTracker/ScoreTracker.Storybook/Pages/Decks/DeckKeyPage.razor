@@ -10,7 +10,7 @@
     <States Min="300">
         @foreach (var (label, note, key) in Every)
         {
-            <State Label="@label" Note="@note"><div class="pg-key"><WeekDeck Deck="@($"reel-{key.Id}")" Keys="[key]" Open="@key.Id" Mix="MixEnum.Phoenix2" Group="@SampleWeek.Rivals" /></div></State>
+            <State Label="@label" Note="@note"><div class="pg-key"><WeekDeck Deck="@($"reel-{key.Id}")" Keys="[key]" Open="@key.Id" Mix="MixEnum.Phoenix2" Groups="SampleWeek.OnlyRivals" /></div></State>
         }
     </States>
 </Section>
@@ -19,7 +19,7 @@
     <States Min="290">
         @foreach (var (label, note, key) in Every)
         {
-            <State Label="@label" Note="@note"><div class="pg-line"><WeekDeck Deck="@($"ladder-{key.Id}")" Size="DeckSize.Ladder" Keys="[Beside(key), key]" Open="other" Mix="MixEnum.Phoenix2" Group="@SampleWeek.Rivals" /></div></State>
+            <State Label="@label" Note="@note"><div class="pg-line"><WeekDeck Deck="@($"ladder-{key.Id}")" Size="DeckSize.Ladder" Keys="[Beside(key), key]" Open="other" Mix="MixEnum.Phoenix2" Groups="SampleWeek.OnlyRivals" /></div></State>
         }
         <State Label="Open"><div class="pg-line"><WeekDeck Deck="ladder-open" Size="DeckSize.Ladder" Keys="@With("s21")" Open="s21" Mix="MixEnum.Phoenix2" /></div></State>
         <State Label="Under a mouse"><div class="pg-line" data-held="hover" data-held-part="[data-key=d23]"><WeekDeck Deck="ladder-hover" Size="DeckSize.Ladder" Keys="@With("d23")" Open="other" Mix="MixEnum.Phoenix2" /></div></State>

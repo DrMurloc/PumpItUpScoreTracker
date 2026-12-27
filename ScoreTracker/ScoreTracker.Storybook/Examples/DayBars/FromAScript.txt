@@ -1,0 +1,9 @@
+<DayBars Days="_days" Today="_today" id="days" />
+
+<script>
+    const strip = document.getElementById('days');
+    strip.addEventListener('dayshown', e => show(e.detail.to === null ? 'now' : PIU.lights.dayName(strip, e.detail.to, true)));
+
+    PIU.lights.days(strip, titles.map(count => ({ count, words: `+${count} titles` })), true);
+    PIU.lights.go(strip, null);
+</script>

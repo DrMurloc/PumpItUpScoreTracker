@@ -94,4 +94,29 @@ internal sealed class EFPlayerMilestoneRepository : IPlayerMilestoneRepository
             new PlayerMilestoneRecord(Enum.Parse<MilestoneKind>(e.Kind), e.SessionId, e.OccurredAt, e.OldValue,
                 e.NewValue, e.Title, e.Detail)));
     }
+
+    public async Task<IReadOnlyList<SessionMilestoneSum>> GetSessionSums(MixEnum mix, DateTimeOffset since,
+        IReadOnlyCollection<MilestoneKind> kinds, IReadOnlyCollection<string> titlesLeftOut,
+        CancellationToken cancellationToken)
+    {
+        var mixId = MixIds.For(mix);
+        var kindNames = kinds.Select(kind => kind.ToString()).ToArray();
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        var rows = await database.Set<PlayerMilestoneEntity>()
+            .Where(e => e.MixId == mixId && e.OccurredAt >= since && e.SessionId != null && kindNames.Contains(e.Kind)
+                        && (e.Title == null || !titlesLeftOut.Contains(e.Title)))
+            .GroupBy(e => new { e.UserId, SessionId = e.SessionId!.Value, e.Kind })
+            .Select(g => new
+            {
+                g.Key.UserId, g.Key.SessionId, g.Key.Kind,
+                Titles = g.Select(e => e.Title).Distinct().Count(),
+                Details = g.Select(e => e.Detail).Distinct().Count(),
+                Rose = g.Sum(e => e.NewValue - e.OldValue) ?? 0,
+                From = g.Min(e => e.OldValue) ?? 0,
+                To = g.Max(e => e.NewValue) ?? 0
+            })
+            .ToArrayAsync(cancellationToken);
+        return rows.Select(r => new SessionMilestoneSum(r.UserId, r.SessionId, Enum.Parse<MilestoneKind>(r.Kind),
+            r.Titles, r.Details, r.Rose, r.From, r.To)).ToArray();
+    }
 }

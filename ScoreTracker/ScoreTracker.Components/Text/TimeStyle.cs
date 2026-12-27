@@ -7,5 +7,6 @@ public enum TimeStyle
     Day,
     DateTime,
     Clock,
-    Left
+    Left,
+    InWeek
 }

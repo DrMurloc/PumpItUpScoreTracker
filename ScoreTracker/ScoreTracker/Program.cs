@@ -7,7 +7,6 @@ using MediatR.Pipeline;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Localization;
-using Microsoft.OpenApi;
 using MudBlazor.Services;
 using ScoreTracker.Application.Handlers;
 using ScoreTracker.Catalog.Wiring;
@@ -48,7 +47,6 @@ using ScoreTracker.Web.Services.Search;
 using ScoreTracker.Web.Services.UiNotifications;
 using ScoreTracker.Web.Shared;
 using ScoreTracker.Web.Swagger;
-using Swashbuckle.AspNetCore.Filters;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -177,45 +175,7 @@ if (!string.IsNullOrWhiteSpace(facebookConfig?.AppId))
     });
 
 builder.Services.AddRateLimiter(o => o.AddApiV2Policy().AddPolicy<string, SearchLimit>(SearchLimit.PolicyName));
-builder.Services.AddSwaggerExamplesFromAssemblyOf<RecordPhoenixScoreDtoExample>();
-builder.Services.AddSwaggerGen(o =>
-{
-    o.ExampleFilters();
-    o.UseInlineDefinitionsForEnums();
-    var xml = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
-    var path = Path.Combine(AppContext.BaseDirectory, xml);
-    o.IncludeXmlComments(path);
-    const string schemeId = "basic";
-    const string toolSchemeId = "toolKey";
-
-    o.AddSecurityDefinition(schemeId, new OpenApiSecurityScheme
-    {
-        Name = "Authorization",
-        Type = SecuritySchemeType.Http,
-        In = ParameterLocation.Header,
-        Scheme = "basic",
-        Description = "Personal API token from your Account page. Put anything in for username. " +
-                      "A tool API key also works here."
-    });
-
-    o.AddSecurityDefinition(toolSchemeId, new OpenApiSecurityScheme
-    {
-        Name = "Authorization",
-        Type = SecuritySchemeType.Http,
-        In = ParameterLocation.Header,
-        Scheme = "bearer",
-        Description = "Tool API key from /Developers, e.g. piu_scores_live_… — paste the key itself, " +
-                      "without the word Bearer. Authenticates the tool across the players who " +
-                      "granted it access."
-    });
-
-    o.AddSecurityRequirement(document => new OpenApiSecurityRequirement
-    {
-        [new OpenApiSecuritySchemeReference(schemeId, document)] = new List<string>(),
-        [new OpenApiSecuritySchemeReference(toolSchemeId, document)] = new List<string>()
-    });
-    o.SchemaFilter<EnumSchemaFilter>();
-});
+builder.Services.AddSiteSchema();
 
 builder.Services.AddAuthorization(o =>
     {
@@ -238,6 +198,7 @@ builder.Services.AddBlazorApplicationInsights()
     .AddHostedService<ChartPageCacheWarmer>()
     .AddHostedService<PeerScoreCacheWarmer>()
     .AddHostedService<StartupRecoveryPublisher>()
+    .AddHostedService<RecapsUpToDatePublisher>()
     .AddMediatR(o =>
     {
         o.AddRequestPostProcessor<IRequestPostProcessor<SaveUserUiSettingCommand, Unit>,
@@ -354,8 +315,8 @@ app.Use(async (context, next) =>
 
 app.UseSwagger();
 app.UseSwaggerUI(c => { });
-app.UseWhen(context => context.Request.Path.StartsWithSegments("/Player") || context.Request.Path.StartsWithSegments("/Recap"),
-    player => player.UseMiddleware<NotFoundPageMiddleware>());
+app.UseWhen(context => new[] { "/Player", "/Recap", "/Developers" }.Any(start => context.Request.Path.StartsWithSegments(start)),
+    page => page.UseMiddleware<NotFoundPageMiddleware>());
 app.UseRouting();
 
 app.UseCors();
@@ -406,7 +367,6 @@ var recurringJobs = new (string Id, System.Linq.Expressions.Expression<Func<Recu
     ("roll-season",                      r => r.PublishRollSeason(),                      "15 11 * * *"),
     ("rollup-season-stats",              r => r.PublishRollupSeasonStats(),               "45 10 * * *"),
     ("process-account-purges",           r => r.PublishProcessAccountPurges(),            "30 11 * * *"),
-    ("rebuild-recaps",                   r => r.PublishRebuildRecaps(),                   "45 11 * * *"),
     ("crawl-piucenter",                  r => r.PublishCrawlPiuCenter(),                  "0 6 * * 1"),
     ("purge-player-highlights",          r => r.PublishPurgePlayerHighlights(),           "0 9 * * 0"),
     ("retry-webhook-deliveries",         r => r.PublishRetryDueWebhookDeliveries(),       "*/5 * * * *"),
@@ -433,6 +393,7 @@ RecurringJob.RemoveIfExists("refresh-folder-share-cards");
 RecurringJob.RemoveIfExists("purge-community-highlights");
 RecurringJob.RemoveIfExists("process-pumbility-census");
 RecurringJob.RemoveIfExists("start-leaderboard-import");
+RecurringJob.RemoveIfExists("rebuild-recaps");
 
 app.UseEndpoints(endpoints => { endpoints.MapControllers(); });
 

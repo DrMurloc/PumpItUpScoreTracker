@@ -44,11 +44,10 @@ public sealed class AchievementsTests
     [Trait("Verifies", "Y26FEAT-001")]
     public void OneNobodyHoldsIsCountedToo()
     {
-        var holders = Achievements.HoldersAmong(new[]
-        {
-            new HashSet<Achievement2026> { Achievement2026.TacoCat },
-            new HashSet<Achievement2026> { Achievement2026.TacoCat, Achievement2026.NewShoes }
-        });
+        IReadOnlyDictionary<Achievement2026, Achieved> Holding(params Achievement2026[] held) =>
+            held.ToDictionary(one => one, _ => new Achieved(null, null, null, null));
+
+        var holders = Achievements.HoldersAmong([Holding(Achievement2026.TacoCat), Holding(Achievement2026.TacoCat, Achievement2026.NewShoes)]);
 
         Assert.Equal(43, holders.Count);
         Assert.Equal((2, 1, 0), (holders[Achievement2026.TacoCat], holders[Achievement2026.NewShoes],

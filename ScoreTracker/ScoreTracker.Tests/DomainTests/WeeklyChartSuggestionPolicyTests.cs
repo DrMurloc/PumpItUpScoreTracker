@@ -77,7 +77,7 @@ public sealed class WeeklyChartSuggestionPolicyTests
     [InlineData(22.9, true)]
     [InlineData(23.0, false)]
     [InlineData(20.0, true)]
-    [Trait("Verifies", "WEEKLY-011")]
+    [Trait("Verifies", "WEEKLY-027")]
     public void WithinRangeBandIsFloorOfLevelMinusOneToPlusTwo(double competitiveLevel, bool expected)
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -86,7 +86,7 @@ public sealed class WeeklyChartSuggestionPolicyTests
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-011")]
+    [Trait("Verifies", "WEEKLY-027")]
     public void CoOpChartsAreAlwaysWithinRange()
     {
         var coOp = new ChartBuilder().WithType(ChartType.CoOp).WithLevel(2).Build();
@@ -95,7 +95,7 @@ public sealed class WeeklyChartSuggestionPolicyTests
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-013")]
+    [Trait("Verifies", "WEEKLY-027")]
     public void SuggestedChartsUseTheSameBandPerChartType()
     {
         var single18 = new ChartBuilder().WithType(ChartType.Single).WithLevel(18).Build();
@@ -108,5 +108,21 @@ public sealed class WeeklyChartSuggestionPolicyTests
         Assert.Contains(single18, suggested);
         Assert.DoesNotContain(double18, suggested);
         Assert.DoesNotContain(single24, suggested);
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKLY-027")]
+    [InlineData(ChartType.Single, 19.0, 12.0, true)]
+    [InlineData(ChartType.Single, 18.9, 20.0, false)]
+    [InlineData(ChartType.Double, 12.0, 22.9, true)]
+    [InlineData(ChartType.HalfDouble, 20.0, 23.0, false)]
+    [InlineData(ChartType.CoOp, 10.0, 10.0, true)]
+    [InlineData(ChartType.Single, 14.0, 8.0, true)]
+    [InlineData(ChartType.Single, 9.9, 25.0, true)]
+    public void AChartSuitsWhoeverHasBothLevelsAndTheRightOneInItsBandAndAnybodyElse(ChartType type, double singles, double doubles, bool suits)
+    {
+        var chart = new ChartBuilder().WithType(type).WithLevel(20).Build();
+
+        Assert.Equal(suits, WeeklyChartSuggestionPolicy.Suits(chart, doubles, singles));
     }
 }

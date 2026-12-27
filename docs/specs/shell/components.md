@@ -121,13 +121,21 @@ somewhere MUST be a real link, so it works before the live connection is up and 
 
 ### Requirement: LIB-009 A moment is written the reader's way
 A date or a time MUST be written in the reader's language and time zone. One that says how long ago something was MUST
-say so in minutes, hours or days for a week and be a date after that, with the year when it isn't this year. A sentence
-that ends in a date MUST end in one full stop, also in a language that shortens the month with one.
+say so in minutes, hours or days for a week and be a date after that, with the year when it isn't this year. On a
+board whose days turn at an hour of their own it MUST say minutes or hours for twelve hours, and then "today",
+"yesterday" or the name of the day, by the board's days. A day's name MUST be the one people say: in Portuguese
+"segunda", not "segunda-feira". A sentence that ends in a date MUST end in one full stop, also in a language that
+shortens the month with one.
 
 #### Scenario: two readers of one moment
 - **GIVEN** a comment was written at 23:30 UTC on 20 October
 - **WHEN** a reader in Seoul and one in San Francisco look at its date in December
 - **THEN** the first reads 21 October and the second 20 October, each in their own language
+
+#### Scenario: a night before the board's day turns
+- **GIVEN** a board's days turn at 05:00 UTC, and a score came in at 03:00 UTC on Thursday 2026-11-26
+- **WHEN** somebody looks at it at 20:00 UTC on 2026-11-26
+- **THEN** it reads "yesterday"
 
 ### Requirement: LIB-010 Nothing there and nothing loaded are two different things
 A list with nothing in it MUST say why it is empty. One that couldn't be loaded MUST say that instead, with a way to try
@@ -359,3 +367,33 @@ typed as it is.
 - **GIVEN** "Nothing glows" is picked, and the line "Top 10 %" holds a box for the number
 - **WHEN** the reader types 5 into that box
 - **THEN** "Top 5 %" is the line that is picked
+
+### Requirement: LIB-029 A row of figures to pick from has one picked
+A row of figures to pick from MUST show each as a number and a word, MUST have at most one picked, and MUST keep the
+place it was swiped to while its numbers change. A figure without a number MUST keep its place and say so to nobody
+but the eye: it MUST still be reachable and named.
+
+#### Scenario: the numbers change under a finger
+- **GIVEN** a row of six figures is swiped to its fifth, which is picked
+- **WHEN** the page hands it new numbers
+- **THEN** the fifth is still in sight and still picked
+
+### Requirement: LIB-030 Four weeks of days, dragged or played
+A strip of days MUST show 28 bars, one a day, the last one today, and MUST say which day it stands on in words.
+Dragging it, pressing a bar and the arrow keys MUST move it, "Back to now" MUST bring it back, and playing MUST move
+it a day at a time until now. The thumb MUST follow the finger without the server. For a reader who asked for less
+motion nothing MUST play by itself.
+
+#### Scenario: a day two weeks ago
+- **GIVEN** a strip of days on which nothing is picked
+- **WHEN** the reader drags it to the bar fourteen days before the last
+- **THEN** it names that day, and "Back to now" is there
+
+### Requirement: LIB-031 A question at the top of a page can be put off
+A question the page asks its reader MUST show one line and one button that answers it, and, where the page lets it be
+put off, "Not now", which MUST take it away at once. A question that can't be put off MUST show no "Not now".
+
+#### Scenario: not now
+- **GIVEN** a page asks "Where in the United States?" and lets it be put off
+- **WHEN** the reader presses "Not now"
+- **THEN** the question is gone and the page tells whoever drew it

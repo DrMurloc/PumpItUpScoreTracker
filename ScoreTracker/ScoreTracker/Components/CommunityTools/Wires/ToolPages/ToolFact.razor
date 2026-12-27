@@ -1,0 +1,16 @@
+<div class="tp-fact">
+    <h3>@Label</h3>
+    <p>@ChildContent</p>
+    @if (Note != null)
+    {
+        <p class="quiet">@Note</p>
+    }
+</div>
+
+@code {
+    [Parameter] [EditorRequired] public string Label { get; set; } = "";
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter] public RenderFragment? Note { get; set; }
+}

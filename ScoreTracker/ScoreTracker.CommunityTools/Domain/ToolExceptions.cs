@@ -1,12 +1,6 @@
-namespace ScoreTracker.CommunityTools.Domain;
+using ScoreTracker.CommunityTools.Contracts;
 
-[ExcludeFromCodeCoverage]
-internal abstract class CommunityToolsException : Exception
-{
-    protected CommunityToolsException(string message) : base(message)
-    {
-    }
-}
+namespace ScoreTracker.CommunityTools.Domain;
 
 [ExcludeFromCodeCoverage]
 internal sealed class ToolListingException : CommunityToolsException

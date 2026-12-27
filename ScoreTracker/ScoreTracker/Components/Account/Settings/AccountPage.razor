@@ -1,4 +1,5 @@
 @using ScoreTracker.CommunityTools.Contracts.Commands
+@using ScoreTracker.Identity.Contracts
 @using ScoreTracker.Identity.Contracts.Commands
 @using ScoreTracker.Identity.Contracts.Queries
 @using ScoreTracker.Web.Services.Localization
@@ -246,10 +247,11 @@
         var now = stored with
         {
             Name = me.Name.ToString() == saved.Name.ToString() ? stored.Name : me.Name,
-            IsPublic = isPublic ?? stored.IsPublic,
-            Country = me.Country == saved.Country ? stored.Country : me.Country
+            IsPublic = isPublic ?? stored.IsPublic
         };
-        if ((now.Name.ToString(), now.IsPublic, now.Country) != (stored.Name.ToString(), stored.IsPublic, stored.Country)) await mediator.Send(new UpdateUserCommand(now.Name, now.IsPublic, now.Country));
+        var state = me.State == saved.State ? null : new StatePick(me.State);
+        now = now.LivingIn(me.Country == saved.Country ? stored.Country : me.Country, state == null ? stored.State : state.State);
+        if ((now.Name.ToString(), now.IsPublic, now.Country, now.State) != (stored.Name.ToString(), stored.IsPublic, stored.Country, stored.State)) await mediator.Send(new UpdateUserCommand(now.Name, now.IsPublic, now.Country, state));
         if (isAnotherPicture) now = await SaveAvatarAsync(now with { ProfileImage = me.ProfileImage, AvatarIsPinned = me.AvatarIsPinned }, mediator);
         try
         {

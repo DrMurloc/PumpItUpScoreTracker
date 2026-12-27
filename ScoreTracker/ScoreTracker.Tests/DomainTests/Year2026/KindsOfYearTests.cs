@@ -27,9 +27,8 @@ public sealed class KindsOfYearTests
 
     private static WhatHappened WhatHappenedTo(RecapPlayer player, KindOfYear2026? before, params RecapPlayer[] others)
     {
-        var crowd = new Crowd(new EverybodyBuilder().With(others).With(player).Build());
-        var years = others.Append(player).Select(one => new TheirYear(new PlayersYear(one, crowd))).ToArray();
-        return new KindsOfYear(years.Select(year => new WhereTheyStandOut(year)).ToArray()).Of(years[^1], before);
+        var crowd = new EverybodyBuilder().With(others).With(player).Build().Crowd;
+        return crowd.Kinds.Of(new TheirYear(new PlayersYear(player, crowd)), before);
     }
 
     private static KindOfYear2026 KindOf(RecapPlayer player, params RecapPlayer[] others)
@@ -128,6 +127,19 @@ public sealed class KindsOfYearTests
 
         Assert.Equal((false, 3), (debut.WasHereBefore, debut.PlaceAmongRisePlayers));
         Assert.True(Assert.IsType<WhatHappened.TheDebut>(WhatHappenedTo(OnAKeyboard(9).FirstSeen(YearsAgo))).WasHereBefore);
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26TYPE-010")]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void AnOldCollectionOnPhoenixIsNoChartOnAPadThisYear(bool wasPlayedThisYear, bool isACrossover)
+    {
+        var onPhoenix = AMadeUpYear.Plays(20, i => Songs[i]).Select(play => wasPlayedThisYear ? play : play.WithoutADate()).InSessionsOf(60);
+        var player = Somebody().Played(AMadeUpYear.Plays(14, i => Songs[i]).InSessionsOf(60), MixEnum.Rise).Passed(Songs.Take(14), mix: MixEnum.Rise)
+            .Played(onPhoenix, MixEnum.Phoenix).Passed(Songs.Take(20), mix: MixEnum.Phoenix);
+
+        Assert.Equal(isACrossover, WhatHappenedTo(player) is WhatHappened.TheCrossover);
     }
 
     [Theory]

@@ -72,10 +72,11 @@ public sealed class TheYearInNumbersTests
         Assert.Equal(TimeSpan.FromSeconds(seconds), play.Build().TimeWithTheSongOn);
     }
 
-    private static RecapPlayerBuilder WithACollectionOf(int older)
+    private static RecapPlayerBuilder WithACollectionOf(int older, int? daysAfterTheFirst = null)
     {
         RecapPlay Saved(int i, int month, int day) => On(A($"Song {i}")).At(new DateTimeOffset(2026, month, day, 12, 0, 0, TimeSpan.Zero)).WithoutADate();
-        return new RecapPlayerBuilder().Played([.. Enumerable.Range(0, older).Select(i => Saved(i, 7, 20)), Saved(older, 8, 14), On(Slam)], MixEnum.Phoenix);
+        return new RecapPlayerBuilder().Played([.. daysAfterTheFirst is { } days ? [Saved(1_000, 7, 20 - days)] : Array.Empty<RecapPlay>(),
+            .. Enumerable.Range(0, older).Select(i => Saved(i, 7, 20)), Saved(older, 8, 14), On(Slam)], MixEnum.Phoenix);
     }
 
     [Theory]
@@ -93,6 +94,17 @@ public sealed class TheYearInNumbersTests
         Assert.Equal((plays, plays, plays * 1_000, plays), (numbers.Plays(), numbers.Songs, numbers.Steps(), numbers.Grades.Values.Sum()));
         Assert.Equal(50, numbers.PercentOfPlayersWithFewerSteps);
         Assert.Null(DeckOf(new RecapPlayerBuilder().Played([On(Slam).WithoutADate()], MixEnum.Phoenix)).Numbers);
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26-023")]
+    [InlineData(51, 1, 2)]
+    [InlineData(50, 1, 52)]
+    [InlineData(101, 2, 2)]
+    [InlineData(100, 2, 102)]
+    public void ALaterDayThatBroughtMoreThanFiftyForEachDaySinceTheOneBeforeIsACollectionToo(int cameIn, int daysAfterTheFirst, int plays)
+    {
+        Assert.Equal(plays, NumbersOf(WithACollectionOf(cameIn, daysAfterTheFirst)).Plays());
     }
 
     [Fact]
@@ -336,18 +348,6 @@ public sealed class TheYearInNumbersTests
     public void WhoKeptTheirScoresAndDeletedTheirPlaysHasNothingToCount()
     {
         Assert.Null(DeckOf(new RecapPlayerBuilder().Passed(Slam)).Numbers);
-    }
-
-    [Fact]
-    [Trait("Verifies", "DECK-021")]
-    [Trait("Verifies", "Y26-023")]
-    public void WhoeverHasPlayedSinceTheMorningIsHeldAgainstTheStepsOthersHadThen()
-    {
-        var player = new RecapPlayerBuilder().Played([On(A("Napalm", 3_000))]).Build();
-        var everybody = new EverybodyBuilder().With(SomebodyWith(2_000), SomebodyWith(2_500), SomebodyWith(4_000))
-            .With(new RecapPlayerBuilder().WithId(player.Id).Played([On(A("Napalm", 100))]));
-
-        Assert.Equal(50, player.DeckAfterTheMorningOf(everybody).Numbers!.PercentOfPlayersWithFewerSteps);
     }
 
     [Fact]

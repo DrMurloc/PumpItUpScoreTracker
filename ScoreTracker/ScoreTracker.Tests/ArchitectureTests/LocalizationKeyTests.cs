@@ -65,6 +65,19 @@ public sealed class LocalizationKeyTests
             "ScoreTracker/ScoreTracker.Components/Players/CountrySign.razor",
             "ScoreTracker/ScoreTracker.Components/Players/KeyedSign.cs",
             "ScoreTracker/ScoreTracker.Components/Text/Time.razor"
+        },
+        [FeatureToggle.CommunityToolsPages] = new[]
+        {
+            "ScoreTracker/ScoreTracker/Components/CommunityTools/Wires/"
+        },
+        [FeatureToggle.CommunityMap] = new[]
+        {
+            "ScoreTracker/ScoreTracker/Components/CommunityMap/",
+            "ScoreTracker/ScoreTracker/Pages/CommunityMap/"
+        },
+        [FeatureToggle.OpenBoard] = new[]
+        {
+            "ScoreTracker/ScoreTracker/Components/Weekly/"
         }
     };
 

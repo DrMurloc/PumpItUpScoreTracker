@@ -4,9 +4,17 @@
 @using ScoreTracker.CommunityTools.Contracts
 @using ScoreTracker.CommunityTools.Contracts.Commands
 @using ScoreTracker.CommunityTools.Contracts.Queries
+@using ScoreTracker.Domain.Models
 @using ScoreTracker.Domain.SecondaryPorts
 @using ScoreTracker.Web.Components.CommunityTools
+@using ScoreTracker.Web.Components.CommunityTools.Wires.ToolPages
 @using ScoreTracker.Web.Services
+@if (_isNew)
+{
+    <ToolPage @key="ToolId"></ToolPage>
+    return;
+}
+
 <PageTitle>@L["Developers"]</PageTitle>
 
 <ToolConsoleFrame Section="tool" ToolId="ToolId" Context="tool">
@@ -150,9 +158,11 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager NavManager
 @inject ICurrentUserAccessor CurrentUser
+@inject FeatureGate Features
 @code {
     [Parameter] public Guid ToolId { get; set; }
 
+    private bool _isNew;
     private bool _busy;
     private bool _showDelete;
     private bool _loaded;
@@ -174,7 +184,8 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        if (_loaded || !CurrentUser.IsLoggedIn) return;
+        _isNew = Features.IsOn(FeatureToggle.CommunityToolsPages);
+        if (_isNew || _loaded || !CurrentUser.IsLoggedIn) return;
 
         var tool = await Mediator.Send(new GetToolQuery(ToolId));
         if (tool is null) return;

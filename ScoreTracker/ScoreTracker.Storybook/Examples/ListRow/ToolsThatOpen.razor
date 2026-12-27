@@ -1,0 +1,17 @@
+<Panel Title="Tools you connected" Flush="true">
+    <ul class="piu-list">
+        @foreach (var tool in Tools)
+        {
+            <ListRow @key="tool" Title="@tool.Name" Aside="@($"by {tool.Maker}")" IsOpen="_open == tool" OnClick="() => _open = _open == tool ? null : tool">
+                <Lead><Monogram Name="@tool.Name" Size="ArtSize.Tile" /></Lead>
+                <Under><p class="piu-text" data-size="dense">@tool.Note</p></Under>
+            </ListRow>
+        }
+    </ul>
+</Panel>
+
+@code {
+    private static readonly SampleTool[] Tools = [SampleTool.StepStats, SampleTool.SetPlanner, SampleTool.ComboCoach];
+
+    private SampleTool? _open;
+}

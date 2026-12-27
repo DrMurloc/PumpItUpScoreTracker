@@ -32,4 +32,11 @@
     <None Include="Goldens\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The C# webhook sample as the site prints it: compiled here and run by WebhookSampleTests, which
+         reads its text too, to hold it against the page. A .txt, because the sample has comments. -->
+    <Compile Include="ToolGuides\ReceivingServer\PiuScoresController.cs.txt" />
+    <None Update="ToolGuides\ReceivingServer\PiuScoresController.cs.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

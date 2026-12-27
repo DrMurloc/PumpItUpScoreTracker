@@ -1,4 +1,4 @@
-using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Recaps.Domain.Year2026;
 
@@ -6,52 +6,75 @@ internal sealed class FinishedTogether
 {
     private static readonly long AtMostApart = TimeSpan.FromSeconds(1).Ticks;
 
-    private readonly IReadOnlyDictionary<Name, Finish[]> _finishes;
+    private readonly (long At, int Person, int Finish)[] _inOrder;
+    private readonly IReadOnlyList<YearForOthers> _people;
+    private readonly IReadOnlyDictionary<Guid, int> _songs;
 
-    public FinishedTogether(IEnumerable<(Guid Person, RecapPlay Play)> datedPlays)
+    public FinishedTogether(IEnumerable<YearForOthers> people, IReadOnlyDictionary<Guid, Chart> charts)
     {
-        _finishes = datedPlays.GroupBy(finish => finish.Play.Chart.Song.Name, finish => new Finish(finish.Person, finish.Play))
-            .ToDictionary(song => song.Key, song => song.OrderBy(finish => finish.At)
-                .DistinctBy(finish => (finish.Person, finish.At / TimeSpan.TicksPerSecond)).ToArray());
+        _people = people.OrderBy(person => person.Person).ToArray();
+        _songs = charts.Values.GroupBy(chart => chart.Song.Name).SelectMany((song, i) => song.Select(chart => (chart.Id, Song: i)))
+            .ToDictionary(chart => chart.Id, chart => chart.Song);
+        _inOrder = _people.SelectMany((person, i) => person.Finishes.Select((finish, j) => (Finish: finish, Number: j))
+            .Where(one => _songs.ContainsKey(one.Finish.ChartId))
+            .DistinctBy(one => (_songs[one.Finish.ChartId], one.Finish.At / TimeSpan.TicksPerSecond))
+            .Select(one => (one.Finish.At, i, one.Number))).Order().ToArray();
     }
 
     public ILookup<Guid, RecapPlay> SongsWithEachOther(Guid person, IEnumerable<RecapPlay> datedPlays)
     {
-        return datedPlays.SelectMany(play => OthersAtTheSameMoment(person, play).Select(other => other.Person).Distinct()
-            .Select(other => (Other: other, Play: play))).ToLookup(song => song.Other, song => song.Play);
+        return datedPlays.SelectMany(play => OthersAtTheSameMoment(person, play)
+            .Select(other => other.Person).Distinct().Select(other => (Other: other, Play: play))).ToLookup(song => song.Other, song => song.Play);
     }
 
-    public IEnumerable<Finish> OthersAtTheSameMoment(Guid person, RecapPlay play)
+    public IReadOnlyList<int> SongsWithEachOther(Guid person, IEnumerable<Finish> finishes)
     {
-        if (!_finishes.TryGetValue(play.Chart.Song.Name, out var finishes)) yield break;
-
-        var until = play.At.UtcTicks + AtMostApart;
-        for (var i = FirstFrom(finishes, play.At.UtcTicks - AtMostApart);
-             i < finishes.Length && finishes[i].At <= until;
-             i++)
-            if (finishes[i].Person != person)
-                yield return finishes[i];
+        return finishes.SelectMany(finish => OthersAtTheSameMoment(person, finish)
+            .Select(other => other.Person).Distinct()).CountBy(other => other).Select(other => other.Value).ToArray();
     }
 
-    private static int FirstFrom(Finish[] finishes, long moment)
+    public IReadOnlyList<(Guid Person, Finish Finish)> OthersAtTheSameMoment(Guid person, RecapPlay play)
     {
-        int low = 0, high = finishes.Length;
+        return play.IsFromAnImport ? OthersAtTheSameMoment(person, Finish.Of(play)) : [];
+    }
+
+    public IEnumerable<((Guid Person, Finish Finish) One, (Guid Person, Finish Finish) Other)> AtTheVerySameMoment()
+    {
+        for (var i = 0; i < _inOrder.Length; i++)
+            for (var j = i + 1; j < _inOrder.Length && _inOrder[j].At == _inOrder[i].At; j++)
+                yield return (Of(i), Of(j));
+    }
+
+    private IReadOnlyList<(Guid Person, Finish Finish)> OthersAtTheSameMoment(Guid person, Finish finish)
+    {
+        if (!_songs.TryGetValue(finish.ChartId, out var song)) return Array.Empty<(Guid, Finish)>();
+
+        List<(Guid, Finish)>? others = null;
+        for (var i = FirstFrom(finish.At - AtMostApart); i < _inOrder.Length && _inOrder[i].At <= finish.At + AtMostApart; i++)
+        {
+            var other = Of(i);
+            if (other.Person != person && _songs[other.Finish.ChartId] == song) (others ??= []).Add(other);
+        }
+
+        return others != null ? others : Array.Empty<(Guid, Finish)>();
+    }
+
+    private (Guid Person, Finish Finish) Of(int place)
+    {
+        var (_, person, finish) = _inOrder[place];
+        return (_people[person].Person, _people[person].Finishes[finish]);
+    }
+
+    private int FirstFrom(long moment)
+    {
+        int low = 0, high = _inOrder.Length;
         while (low < high)
         {
             var middle = (low + high) / 2;
-            if (finishes[middle].At < moment) low = middle + 1;
+            if (_inOrder[middle].At < moment) low = middle + 1;
             else high = middle;
         }
 
         return low;
-    }
-}
-
-internal readonly record struct Finish(Guid Person, long At, Guid ChartId, int? Score, int? Perfects, bool IsAJudgedPerfectGame)
-{
-    public Finish(Guid person, RecapPlay play)
-        : this(person, play.At.UtcTicks, play.Chart.Id, play.Score, play.Judgements?.Perfects,
-            play is { IsAPerfectGame: true, HasJudgments: true })
-    {
     }
 }

@@ -14,7 +14,7 @@ Inputs (all CSV/JSON, standard library only):
   export-Phoenix2.csv       the same for Phoenix 2
   patches.csv               Mix, Version, ReleaseDate — every Rise patch, dated from the Steam notices
   jackets-manifest.csv      title, gameId, file, ... — the jackets already on the CDN under songs/
-  durations.csv (optional)  Title, Seconds — song lengths where measured; 0 otherwise
+  durations.csv             Title, Seconds, MinBpm, MaxBpm — every song new to the tracker; one without them stops the run
   arcade-additions.csv (optional)  Title, Version — Arcade Station songs a patch after 1.4.0 added
 
 Every Guid is a v5 of its natural key, so a re-run emits the same ids and every INSERT is
@@ -178,7 +178,7 @@ def main(inputs, out):
     if os.path.exists(dpath):
         with open(dpath, encoding='utf-8-sig') as f:
             for row in csv.DictReader(f):
-                durations[norm(row['Title'])] = int(float(row['Seconds']))
+                durations[norm(row['Title'])] = [float(row[c] or 0) for c in ('Seconds', 'MinBpm', 'MaxBpm')]
 
     with open(os.path.join(inputs, 'rise-song-list.csv'), encoding='utf-8-sig') as f:
         sheet = [r for r in csv.DictReader(f) if r['Title']]
@@ -208,7 +208,7 @@ def main(inputs, out):
                 'id': song_ref[1], 'name': title, 'artist': r['Composer'].strip()[:128],
                 'type': CATEGORY_TYPE.get(r['Category'].strip(), 'Arcade'),
                 'image': IMAGE_ROOT + jackets.get(norm(title), image_name(title)),
-                'has_art': norm(title) in jackets, 'duration': durations.get(norm(title), 0)
+                'has_art': norm(title) in jackets, 'duration': durations.get(norm(title), [0])
             })
             counts['new songs'] += 1
 
@@ -314,6 +314,9 @@ def main(inputs, out):
     missing_versions = versions_used - {v for v, _ in patches['Rise']}
     if missing_versions:
         raise SystemExit(f'patches.csv lacks Rise versions the sheet uses: {sorted(missing_versions)}')
+    unmeasured = [s['name'] for s in songs_new if not all(s['duration'])]
+    if unmeasured:
+        raise SystemExit(f'durations.csv lacks the length or the BPM of new songs: {unmeasured}')
 
     # Every check stops the script with THROW, which honors XACT_ABORT: the transaction rolls back and COMMIT never
     # runs. RAISERROR does not; it prints the error and the script carries on to COMMIT whatever it had written.
@@ -340,10 +343,11 @@ def main(inputs, out):
     # s2: songs and charts
     s2 = [head]
     for s in songs_new:
-        dur = s['duration'] * 10_000_000  # Song.Duration is a TimeSpan stored as ticks in a bigint
+        seconds, low, high = s['duration']
+        dur = int(seconds) * 10_000_000  # Song.Duration is a TimeSpan stored as ticks in a bigint
         s2.append(f"IF NOT EXISTS (SELECT 1 FROM [scores].[Song] WHERE [Id] = '{s['id']}') "
                   f"INSERT INTO [scores].[Song] ([Id], [Name], [ImagePath], [Type], [Duration], [MinBpm], [MaxBpm], [Artist]) "
-                  f"VALUES ('{s['id']}', {q(s['name'])}, {q(s['image'])}, '{s['type']}', {dur}, NULL, NULL, {q(s['artist'])});")
+                  f"VALUES ('{s['id']}', {q(s['name'])}, {q(s['image'])}, '{s['type']}', {dur}, {low:g}, {high:g}, {q(s['artist'])});")
     for c in charts_new:
         kind, ref = c['song']
         song_sql = (f"(SELECT TOP 1 s.Id FROM [scores].[Song] s WHERE s.[Name] = {q(ref)} AND EXISTS "

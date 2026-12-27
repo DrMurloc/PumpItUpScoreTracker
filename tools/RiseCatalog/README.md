@@ -4,8 +4,8 @@ Generates the Pump It Up RISE catalog — the **Rise** and **Rise Arcade** mixes
 membership rows — as idempotent SQL from the community song sheet, the Arcade Station song list and the
 site's own Phoenix exports.
 
-**Deliberately not product code** — an operator tool like `PumpoutExtractor`, standard-library Python only,
-Sonar-excluded. The data it produces never enters the repo (owner decision): scripts land wherever you point
+**Deliberately not product code** — an operator tool like `PumpoutExtractor`, standard-library Python only.
+The data it produces never enters the repo (owner decision): scripts land wherever you point
 `out-dir` (typically Downloads) and are reviewed and run by hand, in order, after the `RiseMixes` migration has
 seeded the two `scores.Mix` rows.
 
@@ -24,7 +24,7 @@ Inputs, all CSV/JSON (the research bundle's `2026-09-22-catalog-inputs/` is a co
 | `export-Phoenix.csv`, `export-Phoenix2.csv` | The site's `/Charts/Export.csv` for each Phoenix mix — the arcade charts the singles align onto |
 | `patches.csv` | `Mix, Version, ReleaseDate` — every Rise patch the sheet names, dated from the Steam notices |
 | `jackets-manifest.csv` | The jackets already on the CDN under `songs/` (`title, gameId, file, …`) |
-| `durations.csv` (optional) | `Title, Seconds` for the new songs where measured; `00:00:00` otherwise |
+| `durations.csv` | `Title, Seconds, MinBpm, MaxBpm` for every song new to the tracker; a new song without them stops the run |
 
 Outputs, four single-transaction scripts (`SET XACT_ABORT ON`; a missing Rise mix row or any count that comes up
 short `THROW`s, which rolls the whole script back — a `RAISERROR` would only print, and the script would go on to

@@ -1,0 +1,7 @@
+<Panel Title="Digitalis S21" Flush="true">
+    <Board Rows="SampleOpenBoard.Week.Skip(3).Take(4).ToArray()" Columns="_score" Count="4" Empty="Nobody yet." aria-label="Digitalis, Single 21"><UnderYou><b>3,311</b> to #5</UnderYou></Board>
+</Panel>
+
+@code {
+    private static readonly Column<WeekEntry>[] _score = [new("Score", entry => @<Score Value="entry.Score" Mix="entry.Mix" Size="Size.Small" />)];
+}

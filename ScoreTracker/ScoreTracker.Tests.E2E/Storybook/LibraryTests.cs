@@ -223,6 +223,33 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
     }
 
     [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ARowThatWasPulledToItsEndAndThenFitsIsNotLeftFaded(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/Tabs", engine: engine);
+
+        var seen = await page.EvaluateAsync<string[]>("""
+            async () => {
+              const rows = [['piu-tabs', 'a'], ['piu-rail', 'span'], ['piu-chips', 'span'], ['piu-formula', 'span']].map(([name, part]) => {
+                const box = document.createElement('div'); box.style.cssText = 'container-type:inline-size;width:12rem';
+                box.innerHTML = `<div class="${name}" ${name === 'piu-chips' ? 'data-rail' : ''} style="--item:5rem">${`<${part} class="${name === 'piu-chips' ? 'piu-chip' : ''}" style="display:inline-block;width:5rem">1</${part}>`.repeat(4)}</div>`;
+                document.querySelector('main').append(box); return box.firstElementChild;
+              });
+              const look = () => rows.some(row => row.scrollWidth > row.clientWidth) + ' ' + rows.map(row => ['--fade-l', '--fade-r'].map(side => Math.round(Number.parseFloat(getComputedStyle(row).getPropertyValue(side)) || 0)).join(' ')).join(', ');
+              const comesTo = async what => { for (const until = performance.now() + 30_000; look() !== what && performance.now() < until;) await new Promise(done => setTimeout(done, 50)); return look(); }, start = 'true 0 28, 0 28, 0 28, 0 28', seen = [await comesTo(start)];
+              for (const row of rows) row.scrollLeft = 999; seen.push(await comesTo('true 28 0, 28 0, 28 0, 28 0'));
+              for (const row of rows) row.parentElement.style.width = '29rem'; seen.push(await comesTo('false 0 0, 0 0, 0 0, 0 0'));
+              for (const row of rows) { row.parentElement.style.width = '12rem'; row.scrollLeft = 0; } seen.push(await comesTo(start)); return seen;
+            }
+            """);
+
+        const string atTheStart = "true 0 28, 0 28, 0 28, 0 28";
+        Assert.Equal([atTheStart, "true 28 0, 28 0, 28 0, 28 0", "false 0 0, 0 0, 0 0, 0 0", atTheStart], seen);
+        await page.CloseAsync();
+    }
+
+    [Theory]
     [InlineData(1280, Engine.Chrome)]
     [InlineData(390, Engine.Chrome)]
     [InlineData(390, Engine.Safari)]
@@ -349,5 +376,112 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
 
         Assert.EndsWith("/Components/ChartName", page.Url);
         await Expect(name).ToBeVisibleAsync();
+    }
+
+    [Theory]
+    [Trait("Verifies", "WIRE-004")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task TheMarkOfAStepFollowsWhatIsTypedAndHasAShapeForEachStateInGreyToo(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/FormSteps", engine: engine);
+        await Expect(page.Locator(".live[aria-busy]")).ToHaveCountAsync(0);
+        var step = page.Locator(".live .piu-formstep").Nth(1);
+        await Expect(step).ToHaveAttributeAsync("data-state", "open");
+
+        await step.Locator("textarea").PressSequentiallyAsync("One page");
+        await Expect(step).ToHaveAttributeAsync("data-state", "changed");
+        await Expect(step.Locator("textarea")).ToBeFocusedAsync();
+        await step.Locator("textarea").FillAsync("");
+        await Expect(step).ToHaveAttributeAsync("data-state", "open");
+
+        var shapes = await page.Locator("#every-state .piu-formstep:first-child").EvaluateAllAsync<string[]>("""
+            steps => steps.map(step => { const knot = step.querySelector('.knot'), { borderTopStyle, backgroundImage } = getComputedStyle(knot); return [borderTopStyle, backgroundImage === 'none' ? 'empty' : 'dot', getComputedStyle(knot.firstElementChild).opacity === '1' ? 'check' : ''].join(' ').trim(); })
+            """);
+        Assert.Equal(["solid empty", "solid dot", "solid empty check", "dashed empty", "dotted empty"], shapes);
+    }
+
+    [Theory]
+    [Trait("Verifies", "WIRE-002")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ALineInARowOrASentenceHasTheShapesOfTheLargeOnes(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/Line", engine: engine);
+        const string shape = """
+            line => {
+              const wire = line.querySelector('i'), { height, borderTopStyle, borderBottomStyle, borderTopWidth, backgroundImage } = getComputedStyle(wire), cross = getComputedStyle(line.matches('[data-large]') ? line.querySelector('.run') : wire, '::after');
+              const isCut = line.dataset.wire === 'broken' && (backgroundImage !== 'none' || parseFloat(getComputedStyle(wire).right) > 10) && cross.backgroundImage.split('gradient').length === 3;
+              return `${line.dataset.wire}: ${borderTopWidth === '0px' ? height : `${borderTopStyle}${borderBottomStyle === 'none' ? '' : ', twice'}`}${isCut ? ', cut with a cross' : ''}`;
+            }
+            """;
+
+        var small = await page.Locator(".pg-kinds .piu-line").EvaluateAllAsync<string[]>($"lines => lines.map({shape})");
+        Assert.Equal(["picked: 3px", "shared: 1.75px", "careful: solid, twice", "could-be: dotted", "waiting: dashed", "broken: 3px, cut with a cross", "broken: 2px, cut with a cross", "off: 1.5px", "picked: 3px"], small);
+
+        var large = await page.Locator(".pg-pair .piu-line").EvaluateAllAsync<string[]>($"lines => lines.map({shape})");
+        Assert.Equal(["careful: dashed, twice", "waiting: dashed", "broken: 2px, cut with a cross"], large);
+    }
+
+    [Theory]
+    [Trait("Verifies", "WIRE-001")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ALargeLineDrawsItselfOnceAfterThePressThatConnects(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/Line", engine: engine);
+        await Expect(page.Locator(".live[aria-busy]")).ToHaveCountAsync(0);
+        await page.EvaluateAsync("() => { window.drew = []; addEventListener('animationstart', e => drew.push(e.animationName), true); }");
+        var line = page.Locator(".pg-invite .piu-line");
+        await Expect(line).ToHaveAttributeAsync("data-wire", "could-be");
+
+        await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Connect Set Planner", Exact = true }).ClickAsync();
+
+        await Expect(line).ToHaveAttributeAsync("data-wire", "picked");
+        await page.WaitForFunctionAsync("drew.length > 0");
+        Assert.Equal(["piu-line-reaches"], await page.EvaluateAsync<string[]>("drew"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "WIRE-005")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ADayNobodyKnowsIsFainterThanADayWithNoneAndWhatFailedStandsOnTopInItsOwnColor(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/SmallBars", engine: engine);
+        var rows = page.Locator("#examples .piu-listrow");
+        await Expect(rows.Nth(2).Locator(".note")).ToHaveTextAsync("89 times in 3 days");
+
+        const string looks = "bars => bars.map(bar => { const { opacity, height } = getComputedStyle(bar); return `${opacity} ${bar.style.getPropertyValue('--all') === '0' ? height : 'high'}`; })";
+        var threeDays = await rows.Nth(2).Locator(".piu-smallbars > i").EvaluateAllAsync<string[]>(looks);
+        Assert.Equal(Enumerable.Repeat("0.35 2px", 11).Concat(Enumerable.Repeat("1 high", 3)), threeDays);
+        var withNone = await page.Locator("#every-state .state").Nth(2).Locator(".piu-smallbars > i").EvaluateAllAsync<string[]>(looks);
+        Assert.Equal(["1 high", "1 2px", "1 high", "1 2px", "1 high"], withNone);
+        Assert.True(await rows.Nth(1).Locator(".piu-smallbars > i").Nth(7).EvaluateAsync<bool>("""
+            bar => {
+              const { backgroundImage } = getComputedStyle(bar), red = bar.appendChild(document.createElement('b')); red.style.color = 'var(--danger)'; const danger = getComputedStyle(red).color;
+              return backgroundImage.startsWith(`linear-gradient(${danger} `) && backgroundImage.split(danger).length === 2;
+            }
+            """));
+    }
+
+    [Theory]
+    [Trait("Verifies", "WIRE-001")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task OnTheOverviewWhereItIsDrawnSmallerEachLineStillEndsAtItsRow(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components", engine: engine);
+        var board = page.Locator(".piu-lineboard").First;
+        await Expect(board.Locator(".piu-lines > [data-id]")).ToHaveCountAsync(3);
+
+        var astray = await board.EvaluateAsync<double[]>("""
+            board => [...board.querySelectorAll('.piu-lineend')].map(end => {
+              const line = board.querySelector(`.piu-lines > [data-id="${end.dataset.end}"] > .line`).getBoundingClientRect(), tap = end.querySelector('.tap').getBoundingClientRect();
+              return Math.max(Math.abs(line.right - tap.left), Math.abs(line.bottom - (tap.top + tap.bottom) / 2));
+            })
+            """);
+
+        Assert.All(astray, far => Assert.InRange(far, 0, 3));
     }
 }

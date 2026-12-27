@@ -90,7 +90,7 @@ MUST fall back to the bare head of SEO-001 in the cases of the second table.
 | `/PhoenixCalculator`, `/PhoenixCalculator/{mix}` | SEO-008 | none | `/PhoenixCalculator/{mix}` |
 | `/MarchOfMurlocs`, `/MarchOfMurlocs/{season id}` | SEO-009 | none | SEO-009 |
 | `/MarchOfMurlocs/Rules` | SEO-009 | none | `/MarchOfMurlocs/Rules` |
-| `/WeeklyCharts` | see WEEKLY-020 | see DAILY-015 | `/WeeklyCharts` |
+| `/WeeklyCharts` | see WEEKPAGE-003 | see DAILY-015 | `/WeeklyCharts` |
 | the routes of SEO-019 | SEO-019 | none | the route itself |
 
 | Route | Falls back to the bare head when |
@@ -237,7 +237,7 @@ MOM-014).
 ### Requirement: SEO-010 Structured data describes what each page is
 The head MUST carry structured data for search engines on the routes below, each as one graph in the standard
 structured-data vocabulary whose text values are escaped so that no song name can end it early, and MUST carry none
-in the head of any other route; `/WeeklyCharts` carries its own in the page itself (see WEEKLY-020). Each trail MUST
+in the head of any other route; `/WeeklyCharts` carries its own in the page itself (see WEEKPAGE-003). Each trail MUST
 be two steps: the first as the table gives it, the same in every language, and the second the page's title at its
 canonical address.
 

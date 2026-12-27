@@ -38,13 +38,13 @@ SETUP-008) MUST bring them back to it; other pages MUST NOT send a player to `/S
 
 ### Requirement: SETUP-002 Five fields, each saved when it is changed
 The page MUST be titled "Set up your account" and MUST show the steps "Sign in" (done), "Set up your account" (the
-step now) and "Build your home page", the heading "Welcome to PIU Scores" under "One minute, then you're in", the
-line "A few things worth getting right up front — everything after this is tuned to them. All of it is changeable
-later in your account.", then the fields in the table and Continue. There MUST be no other field, no skip link and no
-save button: each field MUST be saved as soon as it is changed, so a player who leaves the page keeps every field
-they changed. The username, the country and Public MUST be saved together, each save writing all three as the page
-holds them; such a save MUST refresh this browser's sign-in (see SIGNIN-012) and announce the saved account (see
-ACCOUNT-006), and while it is under way every field and Continue MUST be unavailable.
+step now) and "Build your home page", the heading "Welcome to PIU Scores" under "One minute, then you're in", the line
+"A few things worth getting right up front — everything after this is tuned to them. All of it is changeable later in
+your account.", then the fields in the table and Continue. There MUST be no other field but the state (see SETUP-011),
+no skip link and no save button: each field MUST be saved as soon as it is changed, so a player who leaves the page
+keeps every field they changed. The username, the country, the state and Public MUST be saved together, each save
+writing all four as the page holds them; such a save MUST refresh this browser's sign-in (see SIGNIN-012) and announce
+the saved account (see ACCOUNT-006), and while it is under way every field and Continue MUST be unavailable.
 
 | Field | Starts on | Rules |
 |---|---|---|
@@ -114,6 +114,17 @@ picking "Not set" MUST leave the account with no country and say "Country cleare
 - **WHEN** they pick "Not set" in the Country field on `/Setup`
 - **THEN** their account has no country
 - **AND** the page says "Country cleared"
+
+### Requirement: SETUP-011 The state is asked under the United States
+While the country is the United States of America, the page MUST show a sixth field, "State — optional", right under
+Country, listing "Not set" first, then the 50 states and the District of Columbia by name, saved with the country, the
+username and Public. Picking a state MUST save it and say "State saved"; picking "Not set" MUST leave the account with
+no state and say "State cleared". With any other country, or none, the field MUST NOT be shown.
+
+#### Scenario: a new player from Oregon
+- **GIVEN** PlayerEleven is on `/Setup` with no country
+- **WHEN** they pick the United States of America, then Oregon in the State field that appears
+- **THEN** their account's country is the United States of America and its state is Oregon
 
 ### Requirement: SETUP-006 The mix is one of the five themed mixes, Phoenix 2 unless the account chose
 The Current mix field MUST offer one button for each of XX, Phoenix, Phoenix 2, Rise and Rise Arcade, in that order,

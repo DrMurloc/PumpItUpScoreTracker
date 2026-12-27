@@ -6,86 +6,86 @@ namespace ScoreTracker.Recaps.Domain.Year2026;
 
 internal sealed class Others
 {
-    private readonly IReadOnlyList<(Guid Person, IReadOnlySet<Badge2026> Badges)> _badges;
-    private readonly IReadOnlyList<(Guid Id, IReadOnlySet<Guid> Members, IReadOnlyList<Member> Counted)> _communities;
-    private readonly ILookup<Name, Member> _flags;
-    private readonly ILookup<Name, Guid> _titles;
-    private readonly IReadOnlySet<Guid> _titled;
+    private readonly Dictionary<MixEnum, BestPassesOfOthers> _bestPasses = new();
+    private readonly IReadOnlyList<YearForOthers> _people;
+    private readonly Lazy<IReadOnlyDictionary<Name, int>> _titles;
+    private readonly PlayersYear _year;
 
-    public Others(Everybody everybody, Crowd crowd,
-        IReadOnlyDictionary<Guid, IReadOnlyDictionary<Badge2026, MeasuredBadge>> badges, DateTimeOffset now)
+    public Others(Everybody everybody, PlayersYear year)
     {
-        Crowd = crowd;
-        Today = DateOnly.FromDateTime(now.UtcDateTime);
-        var players = everybody.Players.Where(player => !player.IsSecondAccount && badges.ContainsKey(player.Id)).ToArray();
-        var onPhoenix2 = players.Where(player => player.Scores.Mixes.ContainsKey(MixEnum.Phoenix2)).ToArray();
-        var people = onPhoenix2.Select(player => (Person: player.Id, Player: player.Scores.Mixes[MixEnum.Phoenix2]))
-            .ToArray();
-
-        FirstTries = new FirstTries(people);
-        Walls = new Walls(people);
-        FinishedRuns = new SimilarRuns(people.SelectMany(person =>
-            JudgedRuns.FinishedOf(person.Player).Select(run => (person.Person, run))));
-
-        _badges = onPhoenix2.Select(player => (player.Id, (IReadOnlySet<Badge2026>)badges[player.Id]
-            .Where(badge => badge.Value.IsEarned).Select(badge => badge.Key).ToHashSet())).ToArray();
-        _titles = onPhoenix2.SelectMany(player => player.Titles.Select(title => (Title: title, player.Id)))
-            .ToLookup(held => held.Title, held => held.Id);
-        _titled = onPhoenix2.Where(player => player.Titles.Count > 0).Select(player => player.Id).ToHashSet();
-
-        Members = players.ToDictionary(player => player.Id, player => new Member(player));
-        _flags = players.Where(player => player.Country != null)
-            .ToLookup(player => player.Country!.Value, player => Members[player.Id]);
-        _communities = everybody.Communities.Select(community => (community.Id, (IReadOnlySet<Guid>)community.Members.ToHashSet(),
-            (IReadOnlyList<Member>)community.Members.Where(Members.ContainsKey).Select(member => Members[member]).ToArray())).ToArray();
+        (Everybody, _year) = (everybody, year);
+        _people = everybody.Crowd.People.Where(person => person.Person != year.Person).ToArray();
+        _titles = new(() => _people.Where(person => person.IsOnPhoenix2).SelectMany(person => person.Titles)
+            .CountBy(title => title).ToDictionary());
     }
 
-    public Crowd Crowd { get; }
+    public Everybody Everybody { get; }
 
-    public DateOnly Today { get; }
-
-    public IReadOnlyDictionary<Guid, Member> Members { get; }
-
-    public FirstTries FirstTries { get; }
-
-    public Walls Walls { get; }
-
-    public SimilarRuns FinishedRuns { get; }
-
-    public IReadOnlyList<Member> UnderTheFlagOf(PlayersYear year)
+    public IReadOnlyList<YearForOthers> UnderTheirFlag()
     {
-        return year.Player.Country is { } country
-            ? _flags[country].Where(member => member.Id != year.Person).ToArray()
-            : Array.Empty<Member>();
+        return _year.Player.Country is { } country ? _people.Where(person => person.Country == country).ToArray() : [];
     }
 
-    public IEnumerable<IReadOnlyList<Member>> CommunitiesOf(PlayersYear year)
+    public IEnumerable<(Guid Id, IReadOnlyList<YearForOthers> Others)> InTheirCommunities()
     {
-        return EverybodyInTheCommunitiesOf(year)
-            .Select(community => community.Others.Where(member => member.PlaysPhoenix2).ToArray());
-    }
-
-    public IEnumerable<(Guid Id, IReadOnlyList<Member> Others)> EverybodyInTheCommunitiesOf(PlayersYear year)
-    {
-        return _communities.Where(community => year.Player.CommunitiesNow?.Contains(community.Id)
-                ?? community.Members.Contains(year.Player.Id))
+        return Everybody.There.Communities.Where(community => community.Members.Contains(_year.Player.Id))
+            .Select(community => (community.Id, Members: community.Members.ToHashSet()))
             .Select(community => (community.Id,
-                (IReadOnlyList<Member>)community.Counted.Where(member => member.Id != year.Person).ToArray()));
+                (IReadOnlyList<YearForOthers>)_people.Where(person => community.Members.Contains(person.Person)).ToArray()));
     }
 
-    public int Holding(Name title, Guid leavingOut)
+    public IEnumerable<IReadOnlyList<YearForOthers>> OnPhoenix2InTheirCommunities()
     {
-        return _titles[title].Count(person => person != leavingOut);
+        return InTheirCommunities().Select(community => community.Others.Where(person => person.IsOnPhoenix2).ToArray());
     }
 
-    public int WithATitle(Guid leavingOut)
+    public BestPassesOfOthers BestPassesOn(PlayerOnMix player)
     {
-        return _titled.Count - (_titled.Contains(leavingOut) ? 1 : 0);
+        if (!_bestPasses.TryGetValue(player.Mix, out var bestPasses))
+            _bestPasses[player.Mix] = bestPasses = new BestPassesOfOthers(player, Everybody.BestPassesOn(player.Mix, _year.Person));
+        return bestPasses;
     }
 
-    public bool HoldBoth(Badge2026 one, Badge2026 other, Guid leavingOut)
+    public (int Passed, int People) FirstTriesOn(Guid chartId)
     {
-        return _badges.Any(person => person.Person != leavingOut && person.Badges.Contains(one)
-                                     && person.Badges.Contains(other));
+        var firstTries = _people.Select(person => person.On(chartId)?.IsPassedAtTheFirstTry).OfType<bool>().ToArray();
+        return (firstTries.Count(isPass => isPass), firstTries.Length);
+    }
+
+    public bool HadPassed(Guid chartId, DateTimeOffset before)
+    {
+        return _people.Any(person => person.On(chartId)?.PassedAt < before);
+    }
+
+    public int HadFailed(Guid chartId, DateTimeOffset before)
+    {
+        return _people.Count(person => person.On(chartId)?.FailedAt < before);
+    }
+
+    public int? PassesAmongTheNearest(int count, RecapPlay run)
+    {
+        return Everybody.Crowd.FinishedRuns.PassesAmongTheNearest(count, FinishedRun.Of(run), _year.Person);
+    }
+
+    public bool HoldBoth(Badge2026 one, Badge2026 other)
+    {
+        return Everybody.Crowd.Ranks.IsAnybodyElseHolding(one, other, _year.Person);
+    }
+
+    public int Holding(Name title)
+    {
+        return _titles.Value.GetValueOrDefault(title);
+    }
+
+    public int WithATitle()
+    {
+        return _people.Count(person => person is { IsOnPhoenix2: true, Titles.Length: > 0 });
+    }
+
+    public IReadOnlyList<Guid> InFirstToo(Guid chartId)
+    {
+        return _year.Player.PlacesInTheWorld.FirstOrDefault(place => place.ChartId == chartId)?.WeeksInFirst is [.., var lastWeek]
+            ? _people.Where(person => person.WeeksInFirst.Contains((chartId, lastWeek))).Select(person => person.Person).ToArray()
+            : [];
     }
 }

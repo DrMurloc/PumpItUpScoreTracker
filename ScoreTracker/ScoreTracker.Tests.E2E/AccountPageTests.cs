@@ -393,10 +393,10 @@ public sealed class AccountPageTests : IAsyncLifetime
     [Theory]
     [Trait("Verifies", "ACCOUNT-022")]
     [Trait("Verifies", "PEERS-022")]
-    [InlineData(5, 50, true, 11, 3, 10, 4)]
-    [InlineData(40, 70, true, 11, 3, 10, 4)]
-    [InlineData(5, 50, false, 12, 3, 6, 1)]
-    [InlineData(40, 70, false, 12, 3, 6, 1)]
+    [InlineData(5, 50, true, 14, 3, 11, 4)]
+    [InlineData(40, 70, true, 14, 3, 11, 4)]
+    [InlineData(5, 50, false, 15, 3, 7, 1)]
+    [InlineData(40, 70, false, 15, 3, 7, 1)]
     public async Task YourPeersAndScoreColorsTakeAFewStatementsHoweverManyPeersAndCharts(int players, int charts, bool isEverybodyTicked, int peersAtFirst, int peersAgain, int colorsAtFirst, int colorsAgain)
     {
         await _fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix2, _player, 17_000);

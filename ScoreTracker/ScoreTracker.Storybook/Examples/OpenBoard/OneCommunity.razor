@@ -1,0 +1,30 @@
+<OpenBoard Chart="SampleOpenBoard.Chart" Groups="_groups" Eyebrow="12 players" EyebrowIn="@(new Dictionary<string, string> { ["owls"] = "3 of 12 players" })">
+    <Actions><Button Size="Size.Small" Icon="IconName.Add">Record</Button></Actions>
+    <ChildContent>
+        <Board Rows="_rows" Columns="_columns" Count="_rows.Length" Empty="" aria-label="Digitalis, Single 21">
+            <UnderYou><b>3,311</b> to #5</UnderYou>
+        </Board>
+    </ChildContent>
+    <Foot><SignKey Marks="[PlayerMark.Rival]" Imported="true" /></Foot>
+</OpenBoard>
+
+@code {
+    private static readonly PlayerGroups _groups = new([new PlayerGroup("everyone", "Everyone"), new PlayerGroup("owls", "Example Crew")], "owls");
+
+    private static readonly RenderFragment _underYou = @<text><b>3,311</b> to #1</text>;
+
+    private static readonly WeekEntry[] _rows = SampleOpenBoard.Week.Select(entry => entry.Place switch
+    {
+        5 => entry with { In = [new PlaceIn("owls", 1) { Mark = PlayerMark.Rival }] },
+        6 => entry with { In = [new PlaceIn("owls", 2) { Mark = PlayerMark.You, Under = _underYou }] },
+        7 => entry with { In = [new PlaceIn("owls", 3)] },
+        _ => entry
+    }).ToArray();
+
+    private static readonly Column<WeekEntry>[] _columns =
+    [
+        new("Overall", entry => $"#{entry.Place} overall") { Drop = 2, Brief = "{0}", Quiet = true, InAGroup = true },
+        new("When", entry => @<Time At="entry.At" As="TimeStyle.InWeek" />) { Drop = 2, Brief = "{0}", Quiet = true },
+        new("Score", entry => @<Score Value="entry.Score" Mix="entry.Mix" />)
+    ];
+}

@@ -1,0 +1,16 @@
+<Panel>
+    <EarlierScores Scores="_scores" Mix="MixEnum.Phoenix2" Title="Best scores from before" Groups="_groups" NoteIn="_notes" />
+</Panel>
+
+@code {
+    private static readonly PlayerGroups _groups = new([new PlayerGroup("everyone", "Everyone"), new PlayerGroup("owls", "Example Crew")], "owls");
+
+    private static readonly Dictionary<string, string> _notes = new() { ["everyone"] = "People you know, not on this week’s board", ["owls"] = "Example Crew, not on this week’s board" };
+
+    private static readonly EarlierScore[] _scores = SampleOpenBoard.Before.Select(score => score with
+    {
+        In = score.Mark is PlayerMark.Community or PlayerMark.You
+            ? new Dictionary<string, PlayerMark> { ["everyone"] = score.Mark, ["owls"] = score.Mark == PlayerMark.You ? PlayerMark.You : PlayerMark.None }
+            : new Dictionary<string, PlayerMark> { ["everyone"] = score.Mark }
+    }).ToArray();
+}

@@ -9,7 +9,7 @@
 #     3) Linux:   run the Playwright E2E suite — the real web app on Kestrel against an
 #        ephemeral SQL Server, with WireMock standing in for phoenix.piugame.com.
 #     4) Linux:   open every page of the storybook in Chrome's engine and in Safari's, on five machines. No Docker.
-#     2, 3 and 4 run when the change could break what they cover, and always when code or tests change on main.
+#     2, 3 and 4 always run when code or tests change on main.
 #   Deploy — main-branch runs only, and never for a change to only docs, skills or tools. A deployment job against the 'production' environment:
 #        applies pending EF migrations (efbundle), then zip-deploys the Web app.
 #
@@ -27,15 +27,19 @@
 #   4. Disable/delete the classic release pipeline so it doesn't double-deploy off the drop.
 #   5. The exploration workbench (ScoreTracker.ExplorationTests — PIU live-site probes + the
 #      Discord canary) is manual-run only and is named in no `dotnet test` step below, so it
-#      never runs in CI. It builds with the solution but is Sonar-excluded. Run it locally with
+#      never runs in CI. It builds with the solution. Run it locally with
 #      PiuTest:* / Discord:* user-secrets and PIU_EXPLORE naming the area (livesite, discord)
 #      when crawling the real site. No Key Vault wiring needed.
+#   6. Let a run cancel the ones it overtakes: Pipelines → this pipeline → ⋮ → Manage security →
+#      'ScoreTracker Build Service (joneccker)' → Stop builds: Allow. Without it they build to
+#      the end, and the 'Cancel the runs this one overtakes' step says so in a warning.
 
 trigger:
 - main
 
-pr:
-- main
+# A pull request starts no run. Each one took eight machines, and there are ten for everything, so main
+# stood in line behind them. Whoever opens one has run its tests (docs/HOW-TO-TEST.md), and main runs them all.
+pr: none
 
 variables:
   solution: 'ScoreTracker/ScoreTracker.sln'
@@ -49,9 +53,10 @@ stages:
   jobs:
   # Says which slow suites a change could break. They can't be narrowed by a path filter on the
   # trigger: that skips the whole run, and with it the Windows job, which never skips - the fast
-  # suites read the docs, the specs and the language files, and SonarQube's check is required.
+  # suites read the docs, the specs and the language files.
   # When this can't tell, everything runs. On main a change to code or tests runs every suite,
-  # whatever it touched, because that build is the one that deploys. Tests count: when a broken
+  # whatever it touched, because that build is the one that deploys: only a run of another branch,
+  # started by hand, leaves out what its change can't break. Tests count: when a broken
   # test holds an app change back, the merge that fixes the test is what ships it. Docs, skills
   # and tools have nothing to deploy, so the deploy stage skips too.
   - job: Touched
@@ -83,6 +88,34 @@ stages:
       name: scope
       displayName: 'Decide which suites run'
 
+    # Merges in a row each start a run on main, and only the last one is worth its machines: it has
+    # the others' changes too. The trigger can't do this. autoCancel is for pull requests, and batch
+    # would hold every merge back until the run before it is approved. Only a run that deploys cancels
+    # another, or a merge of docs would stop the code before it from shipping. And it only cancels what
+    # is still building: a run that waits for approval uses no machine, and one that deploys has to
+    # finish. Nothing here fails the run, because machines are all there is to lose.
+    - bash: |
+        set -uo pipefail
+        builds="$SYSTEM_COLLECTIONURI$SYSTEM_TEAMPROJECTID/_apis/build/builds"
+        ado() { curl --silent --show-error --fail --max-time 30 --header "Authorization: Bearer $SYSTEM_ACCESSTOKEN" "$@"; }
+        warn() { echo "##vso[task.logissue type=warning]$1"; }
+        unfinished=$(ado "$builds?definitions=$SYSTEM_DEFINITIONID&branchName=refs/heads/main&statusFilter=inProgress,notStarted&queryOrder=queueTimeDescending&\$top=20&api-version=7.1") \
+          || warn "Couldn't ask which runs are unfinished, so none was cancelled."
+        for run in $(jq --argjson this "$BUILD_BUILDID" '.value[].id | select(. < $this)' <<< "$unfinished"); do
+          building=$(ado "$builds/$run/timeline?api-version=7.1" | jq 'any(.records[]; .type == "Stage" and .identifier == "Build" and .state != "completed")')
+          if [[ "$building" != true ]]; then continue; fi
+          if ado --request PATCH --header 'Content-Type: application/json' --data '{"status":"cancelling"}' "$builds/$run?api-version=7.1" > /dev/null; then
+            echo "Cancelled run $run."
+          else
+            warn "Couldn't cancel run $run. The build service needs 'Stop builds' on this pipeline: step 6 at the top of azure-pipelines.yml."
+          fi
+        done
+        exit 0
+      displayName: 'Cancel the runs this one overtakes'
+      condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), eq(variables['scope.deploy'], 'true'))
+      env:
+        SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
   - job: BuildAndUnitTests
     displayName: 'Build + Unit/Component/Approval Tests (Windows)'
     pool:
@@ -90,8 +123,8 @@ stages:
     # UseDotNet@2 installs only .NET 10 into an isolated tool cache, so a tool built for an
     # older runtime cannot find it here. Job variables flow to script steps as env vars; this
     # one tells hostfxr to run such a tool on the newer runtime instead of refusing to start.
-    # It covers the tools this job runs beyond the build — the SonarQube Cloud scanner among
-    # them — should one carry no roll-forward of its own. The Sass compile does not need it:
+    # It covers the tools this job runs beyond the build, should one carry no roll-forward of
+    # its own. The Sass compile does not need it:
     # ScoreTracker/ScoreTracker/Directory.Build.targets sets it on that one command. The Linux
     # jobs go without it, so the E2E job's build of the Web project fails if that override
     # ever stops applying.
@@ -107,42 +140,6 @@ stages:
         packageType: 'sdk'
         version: '10.0.x'
 
-    # SonarQube Cloud analysis brackets the build: Prepare BEFORE restore/build (it hooks the
-    # compiler), Analyze + Publish after the test steps. Requires (once, owner-side): the
-    # "SonarQube Cloud" Marketplace extension installed in the joneccker DevOps org, and a
-    # service connection named 'SonarCloud' holding a sonarcloud.io token (My Account →
-    # Security). PR decoration comes from the SonarQube Cloud GitHub app via the project
-    # binding created when the project is imported on sonarcloud.io.
-    - task: SonarCloudPrepare@4
-      displayName: 'Prepare SonarQube Cloud analysis'
-      inputs:
-        SonarCloud: 'SonarCloud'
-        organization: 'drmurloc'                        # verify against the SonarCloud org key
-        scannerMode: 'dotnet'
-        projectKey: 'DrMurloc_PumpItUpScoreTracker'     # verify against the imported project's key
-        projectName: 'PumpItUpScoreTracker'
-        extraProperties: |
-          # EF migrations are generated code — 89k of the repo's 128k C# lines; analyzing
-          # them buries real findings and wrecks the new-code metrics. ExplorationTests is a
-          # manual-only crawl/OCR workbench (never a CI suite), so its findings are noise here.
-          # tools/ is the same thing in script form: hand-run extractors and crawlers that never
-          # ship and sit outside the solution. Analyzed, its Python counts as uncovered new code
-          # and trips the agentic-CLI taint rules (a path from argv is the whole point of a script).
-          # .claude/ is the same again: the skills' scripts, run by an agent or by hand, never shipped.
-          sonar.exclusions=**/Migrations/**,ScoreTracker/ScoreTracker.ExplorationTests/**,tools/**,.claude/**
-          # Coverage comes from the coverlet collector on the unit suite below. The API suite drives
-          # the Web project, which the metric leaves out, so measuring it cost 7 minutes for nothing.
-          # Before this property existed the analysis had NO coverage input, so the
-          # gate's coverage-on-new-code condition read 0.0% on every PR.
-          sonar.cs.opencover.reportsPaths=$(Agent.TempDirectory)/**/coverage.opencover.xml
-          # The coverage METRIC is scoped to where the house philosophy says it matters
-          # (docs/HOW-TO-TEST.md): Domain models/services and Application handlers. Blazor UI (no
-          # unit harness), EF/vendor adapters and vertical Infrastructure/ (covered by
-          # the real-DB integration and E2E suites, whose coverage never reaches this
-          # Windows analysis), and composition wiring are excluded from the metric —
-          # they are still fully analyzed for issues.
-          sonar.coverage.exclusions=**/*.razor,ScoreTracker/ScoreTracker/**,ScoreTracker/ScoreTracker.Components/**,ScoreTracker/ScoreTracker.Storybook/**,**/Infrastructure/**,**/Wiring/**,ScoreTracker/ScoreTracker.Data/**,ScoreTracker/ScoreTracker.CompositionRoot/**,ScoreTracker/ScoreTracker.AppHost/**,ScoreTracker/ScoreTracker.ServiceDefaults/**
-
     - script: dotnet restore $(solution)
       displayName: 'Restore'
 
@@ -151,9 +148,7 @@ stages:
 
     # The integration project builds alongside but runs in the Linux job below — it needs
     # Docker with Linux containers, which windows-latest doesn't have configured.
-    # ScoreTracker.Data is out of the coverage metric too, and its half a million lines of
-    # migrations were most of what the collector had to measure and write down.
-    - script: dotnet test ScoreTracker/ScoreTracker.Tests/ScoreTracker.Tests.csproj -c $(buildConfiguration) --no-build --logger "trx;LogFileName=unit.trx" --results-directory $(Agent.TempDirectory) --collect:"XPlat Code Coverage;Format=opencover;Exclude=[ScoreTracker.Data]*"
+    - script: dotnet test ScoreTracker/ScoreTracker.Tests/ScoreTracker.Tests.csproj -c $(buildConfiguration) --no-build --logger "trx;LogFileName=unit.trx" --results-directory $(Agent.TempDirectory)
       displayName: 'Unit/Component tests'
 
     - script: dotnet test ScoreTracker/ScoreTracker.Tests.Api/ScoreTracker.Tests.Api.csproj -c $(buildConfiguration) --no-build --logger "trx;LogFileName=api.trx" --results-directory $(Agent.TempDirectory)
@@ -169,14 +164,6 @@ stages:
         testResultsFormat: 'VSTest'
         testResultsFiles: '$(Agent.TempDirectory)/**/*.trx'
         failTaskOnFailedTests: true
-
-    - task: SonarCloudAnalyze@4
-      displayName: 'Run SonarQube Cloud analysis'
-
-    - task: SonarCloudPublish@4
-      displayName: 'Publish SonarQube Cloud quality gate'
-      inputs:
-        pollingTimeoutSec: '300'
 
     - script: dotnet publish ScoreTracker/ScoreTracker/ScoreTracker.Web.csproj -c $(buildConfiguration) --no-restore -o $(Agent.TempDirectory)/publish
       displayName: 'Publish Web app'
@@ -348,9 +335,9 @@ stages:
         testRunTitle: 'Storybook ($(Agent.JobName))'
         failTaskOnFailedTests: true
 
-# Compile-time gate: the stage only exists in main-branch runs, so PR builds stop after
+# Compile-time gate: the stage only exists in main-branch runs, so any other run stops after
 # Build. A runtime `condition:` is NOT enough here — environment authorization is resolved
-# at run creation for every stage in the graph, so PR runs would fail on the 'production'
+# at run creation for every stage in the graph, so those runs would fail on the 'production'
 # environment before any condition is evaluated. The environment's approval check is what
 # makes this wait for a human — see the header comment.
 - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/main') }}:

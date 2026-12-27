@@ -1,0 +1,8 @@
+<div class="piu-stack" data-gap="12">
+    <FaceField T="SampleMember" Players="SampleLights.CrowdOn(SampleStat.Played, null, _picked)" OnPick="member => _picked = member" />
+    <p class="piu-text" data-size="note" data-tone="muted"><b translate="no">@_picked.Player.Name</b> played @_picked.Ago.</p>
+</div>
+
+@code {
+    private SampleMember _picked = SampleLights.Crowd[0];
+}

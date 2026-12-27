@@ -1,0 +1,42 @@
+@namespace ScoreTracker.Components
+@attribute [Says("One question, one line, one button. It’s one line where there’s room, and the button goes under the words where there isn’t.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-askbar" data-later="@CanWait.When()">
+    <div class="in">
+        <span class="piu-spark" aria-hidden="true"></span>
+        <p><b>@Title</b> @ChildContent</p>
+        <div class="act">@Action</div>
+        @if (CanWait)
+        {
+            <IconButton Icon="IconName.Close" Size="Size.Small" Label="@L["Not now"]" OnClick="OnNotNow" data-not-now />
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("The bold start: what’s missing, or the question. “You’re not on the map yet.”")]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    [Says("Adds “Not now”, which takes it away on the press. Leave it out where nothing else would stand in its place.")]
+    public bool CanWait { get; set; }
+
+    [Parameter]
+    [Says("The rest of the line: what to do, and what comes of it.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The one button that answers it: a small, primary `Button`. It can open a dialog or lead to a page.")]
+    public RenderFragment? Action { get; set; }
+
+    [Parameter]
+    [Says("“Not now” was pressed. The question is out of sight already: the page remembers it, and draws it no more.")]
+    public EventCallback OnNotNow { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

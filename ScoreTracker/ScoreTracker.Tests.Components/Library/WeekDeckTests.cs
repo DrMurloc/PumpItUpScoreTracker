@@ -51,6 +51,24 @@ public sealed class WeekDeckTests : ComponentTestBase
         Assert.Equal("off", deck.Find("[data-key=d21]").GetAttribute("data-is"));
     }
 
+    [Theory]
+    [Trait("Verifies", "GAMELIB-028")]
+    [InlineData(DeckSize.Reel)]
+    [InlineData(DeckSize.Ladder)]
+    public void OfTheGroupsInThePageItSaysWhatThePickedOneSeesAsIfItWereAlone(DeckSize size)
+    {
+        foreach (var (picked, alone, group) in new[] { ("everyone", SampleWeek.Keys, null), ("rivals", SampleWeek.KeysOfRivals, SampleWeek.Rivals) })
+        {
+            var together = RenderComponent<WeekDeck>(p => p.Add(d => d.Deck, "week").Add(d => d.Keys, SampleWeek.KeysInGroups).Add(d => d.Open, SampleWeek.Open).Add(d => d.Size, size).Add(d => d.Mix, MixEnum.Phoenix2)
+                .Add(d => d.Groups, SampleWeek.EveryoneOrRivals with { Picked = picked }));
+
+            Assert.Equal(Seen(Deck(size, alone, group)), Seen(together));
+        }
+
+        static IEnumerable<string> Seen(IRenderedComponent<WeekDeck> deck) => deck.FindAll(".key").Select(key => string.Join(" | ", new[] { "data-key", "data-is", "data-you", "data-tip" }.Select(key.GetAttribute)
+            .Concat(key.QuerySelectorAll(".piu-hide, .you, .facts, small").Where(part => !part.HasAttribute("hidden")).Select(part => part.TextContent)).Append($"{key.QuerySelectorAll(".piu-sign").Count(sign => sign.Closest("[hidden]") == null)}")));
+    }
+
     [Fact]
     public void OneChartIsOpenAndItIsTheFirstWhenThePageNamesNone()
     {
@@ -161,5 +179,5 @@ public sealed class WeekDeckTests : ComponentTestBase
     private static string[] Aloud(IRenderedFragment deck) => deck.FindAll(".key > .piu-hide").Select(key => key.TextContent).ToArray();
 
     private IRenderedComponent<WeekDeck> Deck(DeckSize size, IReadOnlyList<DeckKey> keys, string? group = null, string? open = "s21") =>
-        RenderComponent<WeekDeck>(p => p.Add(d => d.Deck, "week").Add(d => d.Keys, keys).Add(d => d.Open, open).Add(d => d.Size, size).Add(d => d.Mix, MixEnum.Phoenix2).Add(d => d.Group, group));
+        RenderComponent<WeekDeck>(p => p.Add(d => d.Deck, "week").Add(d => d.Keys, keys).Add(d => d.Open, open).Add(d => d.Size, size).Add(d => d.Mix, MixEnum.Phoenix2).Add(d => d.Groups, group == null ? null : new PlayerGroups([new PlayerGroup("only", group)], "only")));
 }

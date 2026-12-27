@@ -40,7 +40,7 @@
 
 <Example Of="typeof(DragIt)" Title="Drag it back in time, or ahead." />
 
-<Section Title="Six styles">
+<Section Title="Seven styles">
     <p>A page hands over the moment and says which style. It never writes a date itself.</p>
     <div class="pg-styles" lang="@Reader.Language">
         <div class="top"><span>Style</span><span>Drawn</span><span>Use it for</span></div>
@@ -50,6 +50,7 @@
         <div><b>DateTime</b><Time At="@Moments.Played" As="TimeStyle.DateTime" /><span>The page a row opens.</span></div>
         <div><b>Clock</b><Time At="@Moments.Played" As="TimeStyle.Clock" /><span>Something tonight.</span></div>
         <div><b>Left</b><Time At="@Moments.Now.AddDays(2.2)" As="TimeStyle.Left" /><span>Anything that closes.</span></div>
+        <div><b>InWeek</b><Time At="@Moments.Now.AddHours(-60)" As="TimeStyle.InWeek" /><span>A week’s board. After twelve hours it’s today, yesterday, or the day’s name, and its days turn when the boards do.</span></div>
     </div>
     <Example Of="typeof(Ranges)" Title="With an Until it’s a range. The year is written when it isn’t this year." />
 </Section>

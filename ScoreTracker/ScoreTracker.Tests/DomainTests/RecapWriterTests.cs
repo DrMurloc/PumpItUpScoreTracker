@@ -46,13 +46,11 @@ public sealed class RecapWriterTests
         IReadOnlyDictionary<Achievement2026, Deed> achievements, ChosenType? type,
         params (Badge2026 Badge, bool IsEarned)[] badges)
     {
-        var crowd = new Crowd(everybody);
-        var others = new Others(everybody, crowd, new Dictionary<Guid, IReadOnlyDictionary<Badge2026, MeasuredBadge>>(),
-            AMadeUpYear.InDecember);
-        var morning = new Morning(everybody, new Compared(everybody, others, []), []);
-        return RecapWriter.Write(new TheirYear(new PlayersYear(player, crowd,
-                badges.ToDictionary(badge => badge.Badge, badge => new MeasuredBadge(.5, badge.IsEarned)))),
-            new WhoTheyAre(type, new WhatHappened.TheMarathon([])), achievements, morning);
+        var year = new PlayersYear(player, everybody.Crowd,
+            badges.ToDictionary(badge => badge.Badge, badge => new MeasuredBadge(.5, badge.IsEarned)));
+        var who = new WhoTheyAre(type, new WhatHappened.TheMarathon([]));
+        return RecapWriter.Write(new TheirYear(year), who, achievements, RecapWriter.Summary(year, who, achievements),
+            new Others(everybody, year));
     }
 
     private PlainFacts FactsOf(RecapPlayer player, params RecapPlayer[] others)

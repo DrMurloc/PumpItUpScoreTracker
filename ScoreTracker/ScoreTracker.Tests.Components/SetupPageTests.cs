@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Bunit;
@@ -8,14 +9,17 @@ using Bunit.TestDoubles;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using MudBlazor;
 using ScoreTracker.CommunityTools.Contracts.Commands;
 using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Identity.Contracts;
 using ScoreTracker.Identity.Contracts.Commands;
 using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Pages;
 using ScoreTracker.Web.Services.Contracts;
@@ -41,7 +45,8 @@ public sealed class SetupPageTests : ComponentTestBase
             .ReturnsAsync(new[]
             {
                 new CountryRecord(Name.From("Chile"), new Uri("https://example.invalid/cl.png")),
-                new CountryRecord(Name.From("Peru"), new Uri("https://example.invalid/pe.png"))
+                new CountryRecord(Name.From("Peru"), new Uri("https://example.invalid/pe.png")),
+                new CountryRecord(Places.UnitedStates, new Uri("https://example.invalid/us.png"))
             });
 
         Services.AddSingleton(_mediator.Object);
@@ -219,6 +224,94 @@ public sealed class SetupPageTests : ComponentTestBase
         _mediator.Verify(m => m.Send(
             It.Is<UpdateUserCommand>(c => c.newCountry == null),
             It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    private void IPlayIn(string? country, string? state)
+    {
+        CurrentUser.Setup(c => c.User).Returns(new User(UserId, Name.From("Jordan Alvarez"), false, null,
+            new Uri("https://example.invalid/a.png"), country, State: state == null ? null : UsState.From(state)));
+    }
+
+    private UpdateUserCommand LastSave =>
+        _mediator.Invocations.Select(call => call.Arguments[0]).OfType<UpdateUserCommand>().Last();
+
+    private bool Says(string words) =>
+        Services.GetRequiredService<ISnackbar>().ShownSnackbars.Any(snackbar => snackbar.Message == words);
+
+    [Fact]
+    [Trait("Verifies", "SETUP-011")]
+    public async Task TheStateIsAskedRightUnderTheUnitedStatesAndSavedAtOnce()
+    {
+        Toggles.Set(FeatureToggle.CommunityMap, FeatureState.Live);
+        var page = Render();
+        Assert.Empty(page.FindAll("#setup-state"));
+
+        await page.Find("#setup-country").ChangeAsync(new() { Value = Places.UnitedStates });
+
+        Assert.Equal(new[] { "setup-username", "setup-language", "setup-country", "setup-state" },
+            page.FindAll("label.setup-label").Select(label => label.GetAttribute("for")));
+        Assert.Equal("State — optional", Regex.Replace(page.Find("label[for=setup-state]").TextContent.Trim(), @"\s+", " ",
+            RegexOptions.None, TimeSpan.FromSeconds(1)));
+        Assert.Equal(Places.States.Select(state => state.Name).Prepend("Not set"),
+            page.FindAll("#setup-state option").Select(option => option.TextContent));
+
+        await page.Find("#setup-state").ChangeAsync(new() { Value = "OR" });
+
+        Assert.Equal(new UpdateUserCommand("Jordan Alvarez", false, Places.UnitedStates, new StatePick(UsState.From("OR"))),
+            LastSave);
+        Assert.True(Says("State saved"));
+
+        await page.Find("#setup-state").ChangeAsync(new() { Value = "" });
+
+        Assert.Equal(new UpdateUserCommand("Jordan Alvarez", false, Places.UnitedStates, new StatePick(null)), LastSave);
+        Assert.True(Says("State cleared"));
+    }
+
+    [Theory]
+    [InlineData("Peru")]
+    [InlineData("")]
+    [Trait("Verifies", "SETUP-011")]
+    public async Task AnotherCountryOnSetupTakesTheStateAlong(string country)
+    {
+        Toggles.Set(FeatureToggle.CommunityMap, FeatureState.Live);
+        IPlayIn(Places.UnitedStates, "OR");
+        var page = Render();
+        Assert.Equal("OR", page.Find("#setup-state").GetAttribute("value"));
+
+        await page.Find("#setup-country").ChangeAsync(new() { Value = country });
+        Assert.Empty(page.FindAll("#setup-state"));
+
+        await page.Find("#setup-country").ChangeAsync(new() { Value = Places.UnitedStates });
+        Assert.Equal("", page.Find("#setup-state").GetAttribute("value"));
+    }
+
+    [Theory]
+    [InlineData(FeatureState.Live)]
+    [InlineData(FeatureState.Dark)]
+    [Trait("Verifies", "SETUP-011")]
+    public async Task SavingTheNameOrPublicOnSetupLeavesTheStateAlone(FeatureState map)
+    {
+        Toggles.Set(FeatureToggle.CommunityMap, map);
+        IPlayIn(Places.UnitedStates, null);
+        var page = Render();
+
+        await page.Find("#setup-username").ChangeAsync(new() { Value = "MURLOCSLAYER" });
+        await page.Find("button.setup-switch").ClickAsync(new());
+
+        Assert.Equal(new UpdateUserCommand("MURLOCSLAYER", true, Places.UnitedStates), LastSave);
+        Assert.All(_mediator.Invocations.Select(call => call.Arguments[0]).OfType<UpdateUserCommand>(),
+            save => Assert.Null(save.newState));
+    }
+
+    [Fact]
+    public void WhileTheMapIsHiddenSetupIsAsItIsWithoutAState()
+    {
+        IPlayIn(Places.UnitedStates, "OR");
+        var with = Render();
+        IPlayIn(Places.UnitedStates, null);
+
+        with.MarkupMatches(Render());
+        Assert.DoesNotContain("setup-state", with.Markup);
     }
 
     [Fact]

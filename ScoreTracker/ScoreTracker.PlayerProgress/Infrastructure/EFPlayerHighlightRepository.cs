@@ -76,6 +76,23 @@ internal sealed class EFPlayerHighlightRepository : IPlayerHighlightRepository
         return rows.Select(Deserialize).ToArray();
     }
 
+    public async Task<IReadOnlyList<PlayerHighlightEntry>> GetForSessions(MixEnum mix, DateTimeOffset since,
+        IReadOnlyCollection<Guid> userIds, IReadOnlyCollection<Guid> eventIds, CancellationToken cancellationToken)
+    {
+        if (userIds.Count == 0 && eventIds.Count == 0) return Array.Empty<PlayerHighlightEntry>();
+        var mixId = MixIds.For(mix);
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        var rows = await database.Set<PlayerHighlightEntity>()
+            .AsNoTracking()
+            .Where(h => h.MixId == mixId
+                        && h.SessionId != null
+                        && h.SchemaVersion == PlayerHighlightSchema.CurrentVersion
+                        && ((h.OccurredAt >= since && EF.Parameter(userIds).Contains(h.UserId))
+                            || EF.Parameter(eventIds).Contains(h.EventId)))
+            .ToArrayAsync(cancellationToken);
+        return rows.Select(Deserialize).ToArray();
+    }
+
     public async Task<int> PurgeBefore(DateTimeOffset cutoff, CancellationToken cancellationToken)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
