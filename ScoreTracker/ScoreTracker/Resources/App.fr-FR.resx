@@ -2423,6 +2423,9 @@
   <data name="Choose who your peers are on your Account page." xml:space="preserve">
     <value>Choisis tes pairs sur ta page Compte.</value>
   </data>
+  <data name="Choose your score colors and what glows" xml:space="preserve">
+    <value>Choisissez les couleurs de vos scores et ce qui les fait briller</value>
+  </data>
   <data name="Classic" xml:space="preserve">
     <value>Classiques</value>
   </data>
@@ -10844,8 +10847,14 @@
   <data name="Search words: account-choose-an-avatar" xml:space="preserve">
     <value>photo de profil, pdp, icône</value>
   </data>
+  <data name="Search words: account-community-tools" xml:space="preserve">
+    <value>partage, partager, applications, bots</value>
+  </data>
   <data name="Search words: account-download-scores" xml:space="preserve">
     <value>exporter, sauvegarde, tableur, mes données</value>
+  </data>
+  <data name="Search words: account-hardmode" xml:space="preserve">
+    <value>masquer hardmode, mode difficile, carte discord, faits marquants</value>
   </data>
   <data name="Search words: account-language" xml:space="preserve">
     <value>changer de langue, anglais, traduction</value>
@@ -10861,6 +10870,9 @@
   </data>
   <data name="Search words: account-rise-linked" xml:space="preserve">
     <value>compte rise, chansons bloquées, débloquer, charts manquants</value>
+  </data>
+  <data name="Search words: account-score-colors" xml:space="preserve">
+    <value>comparer, lueur, rareté, arc-en-ciel</value>
   </data>
   <data name="Search words: account-sign-in-methods" xml:space="preserve">
     <value>mot de passe, se connecter avec, lier un compte, dissocier</value>
@@ -11490,6 +11502,9 @@
   </data>
   <data name="Show fewer" xml:space="preserve">
     <value>En afficher moins</value>
+  </data>
+  <data name="Show Hardmode on your sessions, or hide it" xml:space="preserve">
+    <value>Affichez ou masquez Hardmode dans vos sessions</value>
   </data>
   <data name="Show more comments" xml:space="preserve">
     <value>Afficher plus de commentaires</value>

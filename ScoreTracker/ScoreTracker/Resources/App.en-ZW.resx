@@ -2423,6 +2423,9 @@
   <data name="Choose who your peers are on your Account page." xml:space="preserve">
     <value>Morgur arg morp maglmurp ur ap morp Grgl gurblarg.</value>
   </data>
+  <data name="Choose your score colors and what glows" xml:space="preserve">
+    <value>Arglro gromurp mrglrgl grolor ro rglmorg roglurg</value>
+  </data>
   <data name="Classic" xml:space="preserve">
     <value>Maglmorggl</value>
   </data>
@@ -10845,7 +10848,13 @@
   <data name="Search words: account-choose-an-avatar" xml:space="preserve">
     <value></value>
   </data>
+  <data name="Search words: account-community-tools" xml:space="preserve">
+    <value></value>
+  </data>
   <data name="Search words: account-download-scores" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="Search words: account-hardmode" xml:space="preserve">
     <value></value>
   </data>
   <data name="Search words: account-language" xml:space="preserve">
@@ -10861,6 +10870,9 @@
     <value></value>
   </data>
   <data name="Search words: account-rise-linked" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="Search words: account-score-colors" xml:space="preserve">
     <value></value>
   </data>
   <data name="Search words: account-sign-in-methods" xml:space="preserve">
@@ -11491,6 +11503,9 @@
   </data>
   <data name="Show fewer" xml:space="preserve">
     <value>Romorg mrglglorg</value>
+  </data>
+  <data name="Show Hardmode on your sessions, or hide it" xml:space="preserve">
+    <value>Romorg Mrglmorg ap gromurp orgab, argl murggrorp ug</value>
   </data>
   <data name="Show more comments" xml:space="preserve">
     <value>Blurpgl mrrgla grogl</value>

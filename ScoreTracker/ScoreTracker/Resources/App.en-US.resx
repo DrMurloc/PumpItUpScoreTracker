@@ -2423,6 +2423,9 @@
   <data name="Choose who your peers are on your Account page." xml:space="preserve">
     <value>Choose who your peers are on your Account page.</value>
   </data>
+  <data name="Choose your score colors and what glows" xml:space="preserve">
+    <value>Choose your score colors and what glows</value>
+  </data>
   <data name="Classic" xml:space="preserve">
     <value>Classic</value>
   </data>
@@ -10845,8 +10848,14 @@
   <data name="Search words: account-choose-an-avatar" xml:space="preserve">
     <value>icon, photo, pfp, image, profile picture</value>
   </data>
+  <data name="Search words: account-community-tools" xml:space="preserve">
+    <value>share, sharing, apps, bots, third party</value>
+  </data>
   <data name="Search words: account-download-scores" xml:space="preserve">
     <value>export, backup, csv, excel, save</value>
+  </data>
+  <data name="Search words: account-hardmode" xml:space="preserve">
+    <value>hide hardmode, session card, discord card, highlights</value>
   </data>
   <data name="Search words: account-language" xml:space="preserve">
     <value>english, português, español, français, 한국어, 日本語, italiano, translate</value>
@@ -10862,6 +10871,9 @@
   </data>
   <data name="Search words: account-rise-linked" xml:space="preserve">
     <value>locked songs, missing charts, unlock, rise account</value>
+  </data>
+  <data name="Search words: account-score-colors" xml:space="preserve">
+    <value>glow, percentile, rarity, rainbow, turn off</value>
   </data>
   <data name="Search words: account-sign-in-methods" xml:space="preserve">
     <value>password, login, link account, disconnect, facebook</value>
@@ -11491,6 +11503,9 @@
   </data>
   <data name="Show fewer" xml:space="preserve">
     <value>Show fewer</value>
+  </data>
+  <data name="Show Hardmode on your sessions, or hide it" xml:space="preserve">
+    <value>Show Hardmode on your sessions, or hide it</value>
   </data>
   <data name="Show more comments" xml:space="preserve">
     <value>Show more comments</value>

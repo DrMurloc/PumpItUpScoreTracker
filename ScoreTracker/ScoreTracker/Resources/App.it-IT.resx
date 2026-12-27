@@ -2423,6 +2423,9 @@
   <data name="Choose who your peers are on your Account page." xml:space="preserve">
     <value>Scegli chi sono i tuoi pari nella pagina Account.</value>
   </data>
+  <data name="Choose your score colors and what glows" xml:space="preserve">
+    <value>Scegli i colori dei tuoi punteggi e cosa li fa brillare</value>
+  </data>
   <data name="Classic" xml:space="preserve">
     <value>Classici</value>
   </data>
@@ -10845,8 +10848,14 @@
   <data name="Search words: account-choose-an-avatar" xml:space="preserve">
     <value>foto profilo, immagine profilo, icona, cambiare avatar</value>
   </data>
+  <data name="Search words: account-community-tools" xml:space="preserve">
+    <value>condividere, condivisione, permessi, bot</value>
+  </data>
   <data name="Search words: account-download-scores" xml:space="preserve">
     <value>esportare, scaricare, salvare, foglio di calcolo</value>
+  </data>
+  <data name="Search words: account-hardmode" xml:space="preserve">
+    <value>nascondere hardmode, modalità difficile, card discord, in evidenza</value>
   </data>
   <data name="Search words: account-language" xml:space="preserve">
     <value>tradurre, traduzione, cambiare lingua, inglese</value>
@@ -10862,6 +10871,9 @@
   </data>
   <data name="Search words: account-rise-linked" xml:space="preserve">
     <value>canzoni bloccate, chart mancanti, sbloccare, collegare rise</value>
+  </data>
+  <data name="Search words: account-score-colors" xml:space="preserve">
+    <value>confronto, giocatori simili, arcobaleno, rarità, bagliore</value>
   </data>
   <data name="Search words: account-sign-in-methods" xml:space="preserve">
     <value>collegare account, scollegare, cambiare password, credenziali</value>
@@ -11491,6 +11503,9 @@
   </data>
   <data name="Show fewer" xml:space="preserve">
     <value>Mostra meno</value>
+  </data>
+  <data name="Show Hardmode on your sessions, or hide it" xml:space="preserve">
+    <value>Mostra o nascondi Hardmode nelle tue sessioni</value>
   </data>
   <data name="Show more comments" xml:space="preserve">
     <value>Mostra altri commenti</value>

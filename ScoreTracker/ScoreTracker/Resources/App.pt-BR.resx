@@ -2413,6 +2413,9 @@
   <data name="Choose who your peers are on your Account page." xml:space="preserve">
     <value>Escolha quem são seus pares na sua página de Conta.</value>
   </data>
+  <data name="Choose your score colors and what glows" xml:space="preserve">
+    <value>Escolha as cores das suas pontuações e o que as faz brilhar</value>
+  </data>
   <data name="Classic" xml:space="preserve">
     <value>Clássicos</value>
   </data>
@@ -10798,8 +10801,14 @@
   <data name="Search words: account-choose-an-avatar" xml:space="preserve">
     <value>foto, foto de perfil, imagem, trocar avatar, ícone</value>
   </data>
+  <data name="Search words: account-community-tools" xml:space="preserve">
+    <value>compartilhar, permissões, aplicativos, bots</value>
+  </data>
   <data name="Search words: account-download-scores" xml:space="preserve">
     <value>exportar, planilha, cópia de segurança, salvar</value>
+  </data>
+  <data name="Search words: account-hardmode" xml:space="preserve">
+    <value>ocultar hardmode, modo difícil, card do discord, destaques</value>
   </data>
   <data name="Search words: account-language" xml:space="preserve">
     <value>idioma, língua, tradução, traduzir, inglês, espanhol</value>
@@ -10815,6 +10824,9 @@
   </data>
   <data name="Search words: account-rise-linked" xml:space="preserve">
     <value>músicas bloqueadas, charts faltando, desbloquear, conta do rise</value>
+  </data>
+  <data name="Search words: account-score-colors" xml:space="preserve">
+    <value>comparar, cores, brilho, raridade, desligar cores</value>
   </data>
   <data name="Search words: account-sign-in-methods" xml:space="preserve">
     <value>senha, entrar, vincular conta, trocar senha, desconectar</value>
@@ -11442,6 +11454,9 @@
   </data>
   <data name="Show fewer" xml:space="preserve">
     <value>Mostrar menos</value>
+  </data>
+  <data name="Show Hardmode on your sessions, or hide it" xml:space="preserve">
+    <value>Mostre ou oculte o Hardmode nas suas sessões</value>
   </data>
   <data name="Show more comments" xml:space="preserve">
     <value>Ver mais comentários</value>

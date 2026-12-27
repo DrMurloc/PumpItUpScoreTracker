@@ -2413,6 +2413,9 @@
   <data name="Choose who your peers are on your Account page." xml:space="preserve">
     <value>Elige quiénes son tus pares en tu página de Cuenta.</value>
   </data>
+  <data name="Choose your score colors and what glows" xml:space="preserve">
+    <value>Elige los colores de tus puntajes y qué los hace brillar</value>
+  </data>
   <data name="Classic" xml:space="preserve">
     <value>Clásicos</value>
   </data>
@@ -10798,8 +10801,14 @@
   <data name="Search words: account-choose-an-avatar" xml:space="preserve">
     <value>foto de perfil, cambiar foto, imagen, icono</value>
   </data>
+  <data name="Search words: account-community-tools" xml:space="preserve">
+    <value>compartir, permisos, aplicaciones, bots</value>
+  </data>
   <data name="Search words: account-download-scores" xml:space="preserve">
     <value>exportar puntajes, respaldo, copia de seguridad, hoja de calculo, planilla</value>
+  </data>
+  <data name="Search words: account-hardmode" xml:space="preserve">
+    <value>ocultar hardmode, modo difícil, tarjeta de discord, destacados</value>
   </data>
   <data name="Search words: account-language" xml:space="preserve">
     <value>cambiar idioma, traducir, ingles</value>
@@ -10815,6 +10824,9 @@
   </data>
   <data name="Search words: account-rise-linked" xml:space="preserve">
     <value>canciones bloqueadas, desbloquear, faltan canciones, vincular rise</value>
+  </data>
+  <data name="Search words: account-score-colors" xml:space="preserve">
+    <value>brillo, arcoiris, rareza, quitar colores</value>
   </data>
   <data name="Search words: account-sign-in-methods" xml:space="preserve">
     <value>contraseña, vincular cuenta, conectar google, desconectar</value>
@@ -11442,6 +11454,9 @@
   </data>
   <data name="Show fewer" xml:space="preserve">
     <value>Mostrar menos</value>
+  </data>
+  <data name="Show Hardmode on your sessions, or hide it" xml:space="preserve">
+    <value>Muestra u oculta Hardmode en tus sesiones</value>
   </data>
   <data name="Show more comments" xml:space="preserve">
     <value>Ver más comentarios</value>

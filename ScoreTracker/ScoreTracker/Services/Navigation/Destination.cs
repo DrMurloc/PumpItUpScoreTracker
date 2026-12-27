@@ -25,6 +25,11 @@ public enum DestinationSection
 
 public sealed record DestinationTexts(string Label, string Line, string SearchWords);
 
+public sealed record DestinationMove(FeatureToggle Toggle, string Address, Func<IStringLocalizer<App>, string> Name)
+{
+    public Func<IStringLocalizer<App>, string>? Line { get; init; }
+}
+
 public sealed record DestinationViewer(bool IsSignedIn, bool HasRecap, Func<FeatureToggle, bool> Sees);
 
 public sealed record Destination(
@@ -58,13 +63,23 @@ public sealed record Destination(
 
     public FeatureToggle? GoneWith { get; init; }
 
-    public (FeatureToggle Toggle, string Address)? MovesTo { get; init; }
+    public DestinationMove? MovesTo { get; init; }
 
     public IReadOnlyList<string> AlsoAt { get; init; } = Array.Empty<string>();
 
     public Destination WhereItIsFor(DestinationViewer viewer)
     {
-        return MovesTo is var (toggle, address) && viewer.Sees(toggle) ? this with { Address = address } : this;
+        return MovesTo is { } move && viewer.Sees(move.Toggle)
+            ? this with { Address = move.Address, Texts = (l, mix) => CalledAnew(move, l, mix) }
+            : this;
+    }
+
+    private DestinationTexts CalledAnew(DestinationMove move, IStringLocalizer<App> l, MixEnum mix)
+    {
+        var before = Texts(l, mix);
+        var name = move.Name(l);
+        return new DestinationTexts(name, move.Line?.Invoke(l) ?? before.Line,
+            name == before.Label ? before.SearchWords : $"{before.Label}, {before.SearchWords}");
     }
 
     public string AddressFor(Guid me)

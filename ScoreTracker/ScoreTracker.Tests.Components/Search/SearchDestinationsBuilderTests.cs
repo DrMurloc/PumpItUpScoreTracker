@@ -4,6 +4,8 @@ using System.Linq;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Web;
@@ -22,8 +24,16 @@ public sealed class SearchDestinationsBuilderTests
     private static SearchDestinations Build(string language, MixEnum mix = MixEnum.Phoenix2, bool isSignedIn = true,
         params Chart[] charts)
     {
+        return Build(language, true, mix, isSignedIn, charts);
+    }
+
+    private static SearchDestinations Build(string language, bool isAccountPageOn, MixEnum mix = MixEnum.Phoenix2,
+        bool isSignedIn = true, params Chart[] charts)
+    {
+        var viewer = new DestinationViewer(isSignedIn, isSignedIn,
+            toggle => isAccountPageOn || toggle != FeatureToggle.AccountPage);
         return new SearchDestinationsBuilder(Texts, mix, language).Build(
-            Destinations.Offered(mix, new DestinationViewer(isSignedIn, isSignedIn, _ => true)), isSignedIn, charts,
+            Destinations.Offered(mix, viewer).Select(d => d.WhereItIsFor(viewer)), isSignedIn, charts,
             new[] { "World", "Example Crew", "Brazil" });
     }
 
@@ -51,6 +61,38 @@ public sealed class SearchDestinationsBuilderTests
         Assert.Equal(english.Words, portuguese.English.Words);
         Assert.NotEqual(english.Words, portuguese.Words);
         Assert.True(portuguese.InMenu);
+    }
+
+    [Theory]
+    [Trait("Verifies", "SEARCH-017")]
+    [InlineData("account-language", "Language", "Language")]
+    [InlineData("account-site-theme", "Site Theme", "Site colors")]
+    [InlineData("account-public-profile", "Public profile", "Who can see you")]
+    [InlineData("account-choose-an-avatar", "Choose an avatar", "Your name and picture")]
+    [InlineData("account-download-scores", "Download Scores", "Your data")]
+    [InlineData("account-rise-linked", "RISE linked", "RISE songs")]
+    [InlineData("account-sign-in-methods", "Sign-In Methods", "Ways to sign in")]
+    [InlineData("account-api", "API", "For your own programs")]
+    [InlineData("account-peers-score-colors", "Peers & score colors", "Your peers")]
+    [InlineData("account-merge-accounts", "Merge Accounts", "Merge another account")]
+    [InlineData("your-data-undo", "Undo", "Undo an import")]
+    [InlineData("your-data-delete", "Delete", "Delete scores and other data")]
+    [InlineData("account-score-colors", null, "Score colors and glow")]
+    [InlineData("account-community-tools", null, "Community tools")]
+    [InlineData("account-hardmode", null, "Hardmode")]
+    public void WhereTheNewAccountPageIsOnASettingHasItsNewNameAndTheOldOneFindsItInEveryLanguage(string id, string? before, string now)
+    {
+        foreach (var language in SupportedCultures.Codes())
+        {
+            var was = Build(language, isAccountPageOn: false).Pages.SingleOrDefault(p => p.Id == id);
+            var page = Page(Build(language), id);
+
+            Assert.Equal(before, was?.English?.Name ?? was?.Name);
+            Assert.Equal(now, page.English?.Name ?? page.Name);
+            if (was == null || was.Name == page.Name) continue;
+            Assert.Equal(was.Words.Prepend(was.Name), page.Words);
+            if (was.English != null) Assert.Equal(was.English.Words.Prepend(was.English.Name), page.English!.Words);
+        }
     }
 
     [Theory]

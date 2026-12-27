@@ -2423,6 +2423,9 @@
   <data name="Choose who your peers are on your Account page." xml:space="preserve">
     <value>アカウントページであなたのピアを選んでください。</value>
   </data>
+  <data name="Choose your score colors and what glows" xml:space="preserve">
+    <value>スコアの色と発光の条件を選べます</value>
+  </data>
   <data name="Classic" xml:space="preserve">
     <value>クラシック</value>
   </data>
@@ -10845,8 +10848,14 @@
   <data name="Search words: account-choose-an-avatar" xml:space="preserve">
     <value>アイコン, あいこん, 画像, 写真, プロフィール画像</value>
   </data>
+  <data name="Search words: account-community-tools" xml:space="preserve">
+    <value>共有, 外部ツール, 連携, アプリ, ボット</value>
+  </data>
   <data name="Search words: account-download-scores" xml:space="preserve">
     <value>バックアップ, エクスポート, 書き出し, エクセル, csv保存</value>
+  </data>
+  <data name="Search words: account-hardmode" xml:space="preserve">
+    <value>はーどもーど, 非表示, ディスコード, ハイライト</value>
   </data>
   <data name="Search words: account-language" xml:space="preserve">
     <value>げんご, にほんご, 英語, 翻訳, 表示言語</value>
@@ -10862,6 +10871,9 @@
   </data>
   <data name="Search words: account-rise-linked" xml:space="preserve">
     <value>連携, ライズ, 解禁, 隠し曲, 未解禁曲, 出ない曲</value>
+  </data>
+  <data name="Search words: account-score-colors" xml:space="preserve">
+    <value>スコアの色, 比較相手, 光る, 虹色, 上位何%</value>
   </data>
   <data name="Search words: account-sign-in-methods" xml:space="preserve">
     <value>パスワード, グーグル, 連携, ログインできない</value>
@@ -11491,6 +11503,9 @@
   </data>
   <data name="Show fewer" xml:space="preserve">
     <value>表示を減らす</value>
+  </data>
+  <data name="Show Hardmode on your sessions, or hide it" xml:space="preserve">
+    <value>セッションでのハードモードの表示を切り替えます</value>
   </data>
   <data name="Show more comments" xml:space="preserve">
     <value>コメントをもっと見る</value>
