@@ -276,13 +276,20 @@ one to later letters.
 
 ### Requirement: LIB-021 What others will see waits for one Save
 Changes that other people will see MUST wait for a single Save, which says how many there are. Leaving the page or the tab
-with some unsaved MUST ask first, also right after a change that the server hasn't heard of yet. When someone else saved
-in the meantime, the reader MUST see both and pick before anything is saved.
+with some unsaved MUST ask first, also right after a change that the server hasn't heard of yet. While something in the
+form is wrong, Save MUST save nothing and lead to the first of it. When someone else saved in the meantime, the reader
+MUST see both and pick before anything is saved.
 
 #### Scenario: back to how it was
 - **GIVEN** a form with one change
 - **WHEN** the reader sets it back to what is saved
 - **THEN** the Save bar goes away
+
+#### Scenario: a name that was emptied
+- **GIVEN** a form that needs a name, with a change waiting
+- **WHEN** the reader empties the name and presses Enter
+- **THEN** nothing is saved, and the cursor is in the name
+- **AND** the bar says that there is 1 thing to fix
 
 ### Requirement: LIB-022 Deleting a lot takes more than one press
 A form that deletes a lot MUST say what goes and what stays before it can be sent, and MUST take a tick, or a typed word

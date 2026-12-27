@@ -111,6 +111,20 @@ public sealed class SaveBarTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIB-021")]
+    public async Task AsLongAsThePageSaysSomethingIsWrongNothingIsSaved()
+    {
+        var saves = 0;
+        var bar = Draw(p => p.Add(b => b.Changes, 1).Add(b => b.Problems, 1).Add(b => b.OnSave, () => saves++));
+
+        await Save(bar).ClickAsync(new());
+        Assert.Equal((0, "problems"), (saves, State(bar)));
+        bar.SetParametersAndRender(p => p.Add(b => b.Problems, 0));
+        await Save(bar).ClickAsync(new());
+        Assert.Equal(1, saves);
+    }
+
+    [Fact]
     [Trait("Verifies", "LIB-019")]
     public async Task WhatIsWrongIsCountedAndAPressOnItLeadsThere()
     {
