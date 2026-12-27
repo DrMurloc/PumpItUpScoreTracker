@@ -433,4 +433,24 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
             }
             """));
     }
+
+    [Theory]
+    [Trait("Verifies", "WIRE-001")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task OnTheOverviewWhereItIsDrawnSmallerEachLineStillEndsAtItsRow(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components", engine: engine);
+        var board = page.Locator(".piu-lineboard").First;
+        await Expect(board.Locator(".piu-lines > [data-id]")).ToHaveCountAsync(3);
+
+        var astray = await board.EvaluateAsync<double[]>("""
+            board => [...board.querySelectorAll('.piu-lineend')].map(end => {
+              const line = board.querySelector(`.piu-lines > [data-id="${end.dataset.end}"] > .line`).getBoundingClientRect(), tap = end.querySelector('.tap').getBoundingClientRect();
+              return Math.max(Math.abs(line.right - tap.left), Math.abs(line.bottom - (tap.top + tap.bottom) / 2));
+            })
+            """);
+
+        Assert.All(astray, far => Assert.InRange(far, 0, 3));
+    }
 }
