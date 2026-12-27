@@ -4,56 +4,33 @@ claims:
   routes: [/Developers/{ToolId:guid}/insights]
   api: [GET Developers/{toolId:guid}/Console]
 ---
-# Insights - what a tool's keys, deliveries and listing are doing
+# What ran - what a tool's keys, deliveries and listing are doing
 
 ## Purpose
 
-Insights is the last section of a tool's console, at `/Developers/{toolId}/insights`. It tells the tool's maker what
-the tool has been doing: how often players open it from the Community Tools directory, how many API calls its keys
-carried and how many the v2 rate limit turned away, how its deliveries went, and a short list of the latest activity.
-The maintainer can read any tool's Insights too. This spec owns the tool activity tallies - what adds to each one, how
-they are grouped by key and hour, what the figures add up, and how long a line is kept. The rest of the console, the
-directory, the keys, the rate limit itself, the webhook set-up and what a delivery sends have their own specs.
+A tool's page says what the tool has been doing (see CONSOLE-011): on each line of its picture, and under it in "What
+ran", which is at `/Developers/{toolId}/insights` too. It tells how often players press the tool's links in the
+Community Tools directory, how many API calls its keys carried and how many the v2 rate limit turned away, and how its
+deliveries went. The maintainer can read it for any tool. This spec owns the tool activity tallies - what adds to each
+one, how they are grouped by key and hour, what the figures add up, how a line is drawn for them, and how long one is
+kept. The rest of the page, the directory, the keys, the rate limit itself, the webhook set-up and what a delivery
+sends have their own specs.
 
 ## Requirements
 
-### Requirement: INSIGHT-001 Only the maker and the maintainer read a tool's Insights
-A tool's Insights MUST be open to whoever may open its console (see CONSOLE-001, CONSOLE-002) - the tool's maker and
-the maintainer - and its cards, figures and lines MUST be read for no one else: a signed-in player who is neither
-MUST be shown none of them.
+### Requirement: INSIGHT-001 Only the maker and the maintainer read what ran on a tool
+What ran on a tool MUST be open to whoever may open its page (see CONSOLE-001, CONSOLE-002) - the tool's maker and the
+maintainer - and its figures and lines MUST be read for no one else: a signed-in player who is neither MUST be shown
+none of them.
 
-#### Scenario: another player opens a maker's Insights
+#### Scenario: another player opens a maker's tool
 - **GIVEN** PlayerOne made the tool "Example Tracker", and PlayerTwo is signed in and is not the maintainer
 - **WHEN** PlayerTwo opens `/Developers/{Example Tracker's id}/insights`
-- **THEN** the page shows none of the tool's cards, figures or activity
-
+- **THEN** the page shows none of the tool's figures or activity
 #### Scenario: the maintainer opens it
 - **GIVEN** PlayerOne made the tool "Example Tracker"
 - **WHEN** the maintainer opens `/Developers/{Example Tracker's id}/insights`
-- **THEN** the page shows the tool's cards as PlayerOne would see them
-
-### Requirement: INSIGHT-002 A card appears only when the tool has what it measures
-Insights MUST show the cards the table gives, each only while its condition holds, and `Latest` always. A card that
-does not apply MUST NOT be shown at all, rather than shown with zeroes.
-
-| Card | Shown while | Holds |
-|---|---|---|
-| `Directory` | the tool is Public (see REVIEW-002) | `Players` (a tool that reads scores only, not a listing-only tool), `Clicks`, `Listed since` (the day it was last approved for listing, as "d MMM") |
-| `API` | the tool holds at least one live key - not revoked and not past its expiry | `Calls`, `Rate limited` |
-| `Webhooks` | the tool's delivery mode is not Nothing | `Delivered`, `Failed` |
-| `Recent deliveries` | the tool's delivery mode is not Nothing | the delivery lines (see INSIGHT-008) |
-| `Latest` | always | the latest activity lines (see INSIGHT-008) |
-
-#### Scenario: a listing-only tool
-- **GIVEN** the Public listing-only tool "Example Charts" has no keys and the delivery mode Nothing
-- **WHEN** its maker opens its Insights
-- **THEN** the page shows `Directory`, with `Clicks` and `Listed since` but no `Players`, and `Latest`
-- **AND** no `API`, `Webhooks` or `Recent deliveries` card
-
-#### Scenario: a private tool with a key
-- **GIVEN** the tool "Example Tracker" is Private, holds one live key and has the delivery mode Nothing
-- **WHEN** its maker opens its Insights
-- **THEN** the page shows `API` and `Latest` and no `Directory` card
+- **THEN** the page shows what PlayerOne would see
 
 ### Requirement: INSIGHT-003 What adds to each tally
 Each tally in the table MUST add one for each event it names, and MUST add nothing for anything else. A tally is
@@ -62,12 +39,12 @@ rate limit refuses MUST be counted only when its key authenticated a request wit
 not been found revoked or expired since; a key never issued, a request carrying no key and a request to v1 MUST add to
 no tally.
 
-| Tally | Adds one when | Its line in `Latest` |
+| Tally | Adds one when | Its line in "What ran" |
 |---|---|---|
-| API calls | a request to `api/v2/*` is authenticated by one of the tool's live keys, whatever the endpoint then answers | "Key {name}: {count} API calls" |
-| Rate limit hits | the v2 rate limit refuses a request carrying one of the tool's keys (see APIAUTH-008), as above | "Key {name}: rate limit hit {count} times" |
-| Expired key | a request to `api/v2/*` presents one of the tool's keys that is past its expiry and not revoked, the request itself being refused (see APIAUTH-004) | "Key {name} expired: {count} requests rejected" |
-| Directory clicks | a player presses the tool's "Its source code" link, or a listing-only tool's "Visit", on the Community Tools directory (see TOOLDIR-007) while the tool is Public, each press counting | "{count} directory clicks" |
+| API calls | a request to `api/v2/*` is authenticated by one of the tool's live keys, whatever the endpoint then answers | "{name}: {count} API calls" |
+| Rate limit hits | the v2 rate limit refuses a request carrying one of the tool's keys (see APIAUTH-008), as above | "{name}: turned away {count} times" |
+| Expired key | a request to `api/v2/*` presents one of the tool's keys that is past its expiry and not revoked, the request itself being refused (see APIAUTH-004) | "{name} has expired: turned away {count} times" |
+| Directory clicks | a player presses the tool's "Its source code" link, or a listing-only tool's "Visit", on the Community Tools directory (see TOOLDIR-007) while the tool is Public, each press counting | "{count} clicks in the directory" |
 
 #### Scenario: a key carries traffic
 - **GIVEN** the tool "Example Tracker" holds a live key named "production"
@@ -88,12 +65,12 @@ Directory clicks MUST be one line per hour for the tool.
 #### Scenario: two keys in one hour
 - **GIVEN** the tool "Example Tracker" holds the live keys "production" and "staging"
 - **WHEN** each key authenticates one request between 12:00 and 12:59 UTC
-- **THEN** `Latest` holds "Key production: 1 API calls" and "Key staging: 1 API calls" as two lines
+- **THEN** "What ran" holds "production: 1 API call" and "staging: 1 API call" as two lines
 
 #### Scenario: one key twice in an hour
 - **GIVEN** the key "production" authenticated a request at 12:05 UTC
 - **WHEN** it authenticates another request at 12:15 UTC
-- **THEN** the hour has one line, "Key production: 2 API calls", shown at 12:15
+- **THEN** the hour has one line, "production: 2 API calls", timed at 12:15
 
 ### Requirement: INSIGHT-005 A tally never fails the request it counts
 A tally that cannot be written MUST be lost without changing the answer to the request it counts: an authenticated
@@ -105,65 +82,75 @@ request MUST still be answered, and a rate-limited request MUST still be answere
 - **THEN** the call is answered as usual
 - **AND** that request is not counted
 
-### Requirement: INSIGHT-006 What the figures add up
-The figures on the cards MUST be worked out as the table says, `Calls`, `Rate limited`, `Delivered` and `Failed` from
-the tool's 500 most recent activity lines - its tally lines and its delivery lines together, newest first.
+### Requirement: INSIGHT-006 What the figures on a tool's lines add up
+The figures and small bars (see WIRE-005) on the lines of a tool's picture MUST be worked out as the table says, from
+the tool's 500 most recent activity lines - its tally lines and its delivery lines together, newest first - with one
+bar for each day, midnight to midnight UTC, and today the last of fourteen. When those lines don't reach back fourteen
+whole days, a day they don't hold whole MUST be left out of every figure, and the words MUST say how many days are
+counted: "in 3 days", or "today" for one.
 
-| Figure | Is |
-|---|---|
-| `Calls` | the API-calls tallies among those lines, added together, across every key |
-| `Rate limited` | the rate-limit-hit tallies among those lines, added together, across every key |
-| `Delivered` | the delivered lines among those lines (see INSIGHT-007) |
-| `Failed` | the failed lines among those lines (see INSIGHT-007) |
-| `Clicks` | every directory click ever counted for the tool, across every time it was Public |
-| `Players` | the tool's connected players, its maker left out (see CONSOLE-023) |
+| Line | Its bars | Its words |
+|---|---|---|
+| Directory, for a Public tool | clicks | "Since {date}", the day it was last approved, and "{n} clicks in all", every click ever counted for the tool, across every time it was Public |
+| a key | the calls it carried | when it was last used, and "{n} times in 14 days", or "Nothing in 14 days" |
+| deliveries | delivered, with failed on top | when the newest was sent, and "{n} delivered, {n} failed in 14 days" |
 
 #### Scenario: calls across two keys
-- **GIVEN** the tool's recent lines hold "Key production: 40 API calls" and "Key staging: 2 API calls"
-- **WHEN** its maker opens its Insights
-- **THEN** `Calls` reads 42
+- **GIVEN** the tool's lines hold 40 API calls of the key "production" and 2 of the key "staging", all of this week
+- **WHEN** its maker opens its page
+- **THEN** the line of "production" reads "40 times in 14 days", and that of "staging" "2 times in 14 days"
+#### Scenario: a busy tool
+- **GIVEN** the 500 most recent lines of "Example Tracker" reach back to the middle of the fourth day
+- **WHEN** its maker opens its page
+- **THEN** its figures are those of the three days that are whole, and say "in 3 days"
 
 ### Requirement: INSIGHT-007 How a delivery reads
 Each delivery the tool was sent MUST be one line, timed when the delivery was queued, test deliveries included, and
 MUST read and count as the table says; a webhook delivery that is retried MUST stay one line, showing its latest
-outcome. A delivery line MUST show the status code the tool's server answered with, when it answered one, marked as a
-success below 300 and as a failure from 300 up; a line whose server answered no status code MUST show none.
+outcome. A delivery line MUST show the status code the tool's server answered with, when it answered one, and MUST
+show none otherwise.
 
 | Delivery | Line reads | Counts as |
 |---|---|---|
-| a webhook delivery that succeeded | "Delivered" | `Delivered` |
-| a webhook delivery that failed with `Timeout` | "Delivery timed out" | `Failed` |
-| a webhook delivery that failed with `DnsFailure` or `TlsFailure` | "Couldn't reach your server" | `Failed` |
-| a webhook delivery that failed for any other reason (`ClientError`, `ServerError`, `InvalidResponse`, `RefusedTarget`) | "Delivery rejected" | `Failed` |
-| a webhook delivery queued and not yet answered | "Delivery rejected" | `Failed` |
-| a PIUGame session delivery that succeeded | "Delivered", with no status code | `Delivered` |
-| a PIUGame session delivery that failed, for any reason | "Delivery rejected", with no status code | `Failed` |
+| a webhook delivery that succeeded | "Delivered" | delivered |
+| a webhook delivery that failed with `Timeout` | "Delivery timed out" | failed |
+| a webhook delivery that failed with `DnsFailure` or `TlsFailure` | "Couldn't reach your server" | failed |
+| a webhook delivery that failed for any other reason (`ClientError`, `ServerError`, `InvalidResponse`, `RefusedTarget`) | "Delivery rejected" | failed |
+| a webhook delivery queued and never answered yet | "On its way" | neither |
+| a PIUGame session delivery that succeeded | "Delivered", with no status code | delivered |
+| a PIUGame session delivery that failed, for any reason | "Delivery rejected", with no status code | failed |
 
 #### Scenario: a server error
 - **GIVEN** the tool's server answered a webhook delivery with `500`, and no retry has succeeded since
-- **WHEN** its maker opens its Insights
-- **THEN** `Recent deliveries` holds "Delivery rejected" with `500` marked as a failure
-- **AND** that delivery adds one to `Failed`
+- **WHEN** its maker opens its page
+- **THEN** "What ran" holds "Delivery rejected" with `500`
+- **AND** that delivery counts as failed
+#### Scenario: waiting for the first answer
+- **GIVEN** every delivery of "Example Tracker" got through, and one was queued a second ago and hasn't been answered
+- **WHEN** its maker opens its page
+- **THEN** "What ran" begins with "On its way"
+- **AND** the line of its deliveries is not red
 
-### Requirement: INSIGHT-008 Latest and Recent deliveries
-`Latest` MUST list the tool's 10 most recent activity lines, of every kind, newest first, and `Recent deliveries`
-MUST list the delivery lines among the tool's 50 most recent activity lines, newest first, at most 15. Each line MUST
-show its day and time as "d MMM HH:mm" (UTC) beside its text, and a list with no lines MUST read "Nothing yet.".
+### Requirement: INSIGHT-008 What ran
+"What ran" MUST list the tool's 10 most recent activity lines, of every kind, newest first, each with how long ago it
+was, and a list with no lines MUST read "Nothing yet." Under it "Day by day" MUST open a table of the days counted
+(see INSIGHT-006), newest first, under a row that adds them up: the calls of each key, the calls turned away, what was
+delivered, what failed, and clicks, each column only when it holds something.
 
 #### Scenario: a brand-new tool
 - **GIVEN** the tool "Example Tracker" was registered a minute ago and nothing has used it
-- **WHEN** its maker opens its Insights
-- **THEN** `Latest` reads "Nothing yet."
+- **WHEN** its maker opens its page
+- **THEN** "What ran" reads "Nothing yet."
 
-### Requirement: INSIGHT-009 How long Insights keeps a line
-A webhook delivery's line MUST leave Insights, and its share of `Delivered` and `Failed` with it, when
+### Requirement: INSIGHT-009 How long a line is kept
+A webhook delivery's line MUST leave the tool's page, and its share of what was delivered and failed with it, when
 `prune-webhook-deliveries` deletes its record (see DELIVERY-015). Tally lines and PIUGame session delivery lines MUST
 be kept for the life of the tool, and every line of a tool MUST be deleted when the tool is deleted.
 
 #### Scenario: an old delivery
 - **GIVEN** recurring jobs are not parked, and a webhook delivery was queued at 07:00 UTC on 2026-11-10
 - **WHEN** the daily prune runs at 08:00 UTC on 2026-11-25
-- **THEN** that delivery's line is no longer on the tool's Insights
+- **THEN** that delivery's line is no longer on the tool's page
 
 #### Scenario: an old tally
 - **GIVEN** the key "production" carried calls at 12:00 UTC on 2026-09-01
@@ -178,3 +165,22 @@ whoever asks.
 - **GIVEN** a maker bookmarked `/Developers/{Example Tracker's id}/Console`
 - **WHEN** they open the bookmark
 - **THEN** the answer is `301` to `/Developers/{Example Tracker's id}/insights`
+
+### Requirement: INSIGHT-011 How a line of the picture is drawn
+Each line of a tool's picture MUST be drawn as the first row of the table that holds for it says (see WIRE-002).
+
+| The line | Broken, in red | In yellow | Drawn whole | Could be drawn |
+|---|---|---|---|---|
+| Directory | the listing was turned down | the tool awaits review | the tool is Public | any other |
+| Sharing with all tools | - | - | the tool accepts the all-tools share (see SHARE-005) | it doesn't, or is in PIUGame session mode |
+| Invite links | - | - | at least one unrevoked link | none |
+| a key | past its expiry | it expires within 14 days, or the rate limit refused it in the last 24 hours | it has been used | never used, or no key at all |
+| deliveries | the webhook URL is not verified, or the newest delivery that was answered failed | - | the newest one got through | nothing was sent yet, or the mode is Nothing |
+
+While the tool may not take players (see SHARE-003), or its maker is banned, a way in that would be drawn whole MUST
+be cut and say what it waits for.
+
+#### Scenario: a delivery fails, then one gets through
+- **GIVEN** the newest delivery of "Example Tracker" failed, and its line is red
+- **WHEN** the next one is answered `200` and its maker opens the page again
+- **THEN** the line is drawn whole

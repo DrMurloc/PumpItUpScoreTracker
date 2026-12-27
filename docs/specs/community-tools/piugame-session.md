@@ -6,15 +6,14 @@ prefix: PGSESS
 ## Purpose
 
 A community tool usually reads a player's scores through the API, and at most hears that the player imported. A tool
-whose delivery mode is **PIUGame session** gets something more: every time a player who connected to it imports
-from their PIUGAME account, PIU Scores hands the tool the session it signed in to the official PIU site with, so the
-tool can run its own import. That session is the player's PIUGame account, not their PIU Scores account - while it
-lives, the tool "can do anything you can do there", including changing the card or deleting the account. This spec
-says how a player is told and agrees, one by one; what a maker must have before a tool enters the mode; who receives
-a session and what arrives; that nothing about the session is kept; and that a session is never sent twice. Which
-players a tool may read, the webhook URL and its verification, the console and its activity lines, and the official
-import itself have their own specs. What the official site, or the tool's server, does with a session is not
-described here.
+whose delivery mode is **PIUGame session** gets something more: every time a player who connected to it imports from
+their PIUGAME account, PIU Scores hands the tool the session it signed in to the official PIU site with, so the tool
+can run its own import. That session is the player's PIUGame account, not their PIU Scores account - while it lives,
+the tool "can do anything you can do there", including changing the card or deleting the account. This spec says how a
+player is told and agrees, one by one; what a maker must have before a tool enters the mode; who receives a session
+and what arrives; that nothing about the session is kept; and that a session is never sent twice. Which players a tool
+may read, the webhook URL and its verification, the tool's page and its activity lines, and the official import itself
+have their own specs. What the official site, or the tool's server, does with a session is not described here.
 
 ## Requirements
 
@@ -146,9 +145,9 @@ it is kept, and its only trace MUST be at most one line in the tool's activity, 
 
 #### Scenario: a session delivery the tool's server refused
 - **GIVEN** the server behind "Example Tracker" answers PlayerOne's session delivery with a `500`
-- **WHEN** its maker opens the tool's Insights
-- **THEN** Recent deliveries shows "Delivery rejected" at that time, with no status code
-- **AND** nothing on the console holds the body or the session
+- **WHEN** its maker opens the tool's page
+- **THEN** "What ran" shows "Delivery rejected" at that time, with no status code
+- **AND** nothing on the page holds the body or the session
 
 ### Requirement: PGSESS-009 A session is sent once and never again
 Each session delivery MUST be made once, waiting at most 10 seconds for the tool's server, and MUST NOT be retried,
@@ -178,7 +177,7 @@ DELIVERY-009), and MUST be recorded as "Delivery rejected" (see INSIGHT-007).
 - **GIVEN** public webhook targets are not allowed, and "Example Tracker" in PIUGame session mode posts to `https://tools.example.com/session`
 - **WHEN** PlayerOne imports
 - **THEN** nothing is sent to `https://tools.example.com/session`
-- **AND** the tool's Insights shows "Delivery rejected"
+- **AND** the tool's page shows "Delivery rejected"
 
 ### Requirement: PGSESS-012 Disconnecting or blocking stops the session delivery
 A player who disconnects from a tool or blocks it (see SHARE-008, TOOLDIR-011) MUST end their direct connection to it,

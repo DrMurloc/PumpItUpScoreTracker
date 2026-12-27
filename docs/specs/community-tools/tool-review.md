@@ -180,14 +180,14 @@ the table lists.
 - **THEN** "Example Notes" is under All tools with the chip "Private"
 - **AND** it is not in the review queue
 
-### Requirement: REVIEW-010 Manage opens the tool's console as the maintainer
-Manage MUST open the tool's console, which MUST carry the banner "You're editing {maker}'s tool as an admin." whenever
-the person viewing it is not the tool's maker, and MUST tell the maker nothing.
+### Requirement: REVIEW-010 Manage opens the tool's page as the maintainer
+Manage MUST open the tool's page, which MUST carry the banner "You're editing {maker}'s tool as an admin. {maker}
+isn't told." whenever the person viewing it is not the tool's maker, and MUST tell the maker nothing.
 
 #### Scenario: managing another maker's tool
 - **GIVEN** "Example Notes" belongs to PlayerFour
 - **WHEN** the maintainer chooses Manage on its row
-- **THEN** the console for "Example Notes" opens with the banner "You're editing PlayerFour's tool as an admin."
+- **THEN** the page of "Example Notes" opens with the banner "You're editing PlayerFour's tool as an admin. PlayerFour isn't told."
 
 ### Requirement: REVIEW-011 Ban maker bars an account from making tools
 "Ban maker" MUST open "Ban {maker} from making tools" with an optional Notes field of up to 1,000 characters, and
