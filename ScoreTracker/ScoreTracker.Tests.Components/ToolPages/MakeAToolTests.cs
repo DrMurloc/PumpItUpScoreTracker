@@ -114,6 +114,20 @@ public sealed class MakeAToolTests : ToolPageTestBase
         Assert.Equal(handle == null ? [] : ["@nightjar"], Texts(page, ".mk-discord b[translate=no]"));
     }
 
+    [Fact]
+    [Trait("Verifies", "CONSOLE-008")]
+    public async Task WithoutDiscordASiteIsNotToldThatNobodyCanConnect()
+    {
+        HasLinked(null, false);
+        var page = await AtItsNameAsync();
+
+        await PickAsync(page, "Listing only");
+        Assert.Equal("Discord · Not linked", Text(page, ".mk-discord p"));
+
+        await PickAsync(page, "It reads player scores");
+        Assert.StartsWith("Discord isn’t linked. Nobody else can connect until it is.", Text(page, ".mk-discord p"));
+    }
+
     [Theory]
     [Trait("Verifies", "CONSOLE-008")]
     [InlineData("It reads player scores", ToolKind.Integrated, "/api?new")]

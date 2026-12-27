@@ -128,9 +128,10 @@ After the rules, "Make a tool" MUST ask what the tool is - "It reads player scor
 each with its picture in small - its Name (required, up to 64 characters), and a Public source repository (optional,
 up to 500 characters), saying that being listed needs one. It MUST tell a player who only wants their own scores that
 the Account page's token does that, and show the maker's Discord, or that nobody else can connect until it is linked,
-which can be done as soon as the tool exists. "Create" MUST register the tool at once with that name, source link and
-kind (see CONSOLE-005), one tool however often it is pressed, and MUST open the tool's page at its keys, or at its
-Directory line for a listing-only tool, either saying "{tool} is registered".
+which can be done as soon as the tool exists; with "Listing only" picked, which nobody connects to, only that it is
+not linked. "Create" MUST register the tool at once with that name, source link and kind (see CONSOLE-005), one tool
+however often it is pressed, and MUST open the tool's page at its keys, or at its Directory line for a listing-only
+tool, either saying "{tool} is registered".
 
 #### Scenario: a tool registered before its key
 - **GIVEN** a maker has typed the name "Example Tracker" and the source link `https://git.example.com/playerone/example-tracker`

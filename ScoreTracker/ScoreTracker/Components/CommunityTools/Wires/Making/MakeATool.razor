@@ -67,6 +67,7 @@
 
     private RenderFragment TheirDiscord => _discord is { } theirs
         ? @<text><WordsAround Words="@L["Discord: {0}."]">@if (theirs.Handle is { } handle) {<b translate="no">@($"@{handle}")</b>} else {<b>@L["Community Tools: linked"]</b>}</WordsAround> @L["Community Tools: DrMurloc can reach you here if anything goes wrong, for your players or for you."]</text>
+        : _kind == ToolKind.ListingOnly ? @<text>@L["Discord"] · @L["Community Tools: Not linked"]</text>
         : @<text>@L["Discord isn’t linked. Nobody else can connect until it is. You can link it as soon as the tool exists."]</text>;
 
     protected override async Task OnInitializedAsync()
