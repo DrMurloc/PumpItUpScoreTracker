@@ -595,9 +595,6 @@
   <data name="A check counts your scores level by level. A deep scan reads every page instead — slower, and the only way to find a score you improved without changing grade or plate." xml:space="preserve">
     <value>確認はスコアをレベルごとに数えます。詳細スキャンは代わりにすべてのページを読み込みます — 時間はかかりますが、ランクやプレートを変えずに更新したスコアを見つける唯一の方法です。</value>
   </data>
-  <data name="A community" xml:space="preserve">
-    <value>あるコミュニティ</value>
-  </data>
   <data name="A community with this name already exists." xml:space="preserve">
     <value>この名前のコミュニティは既に存在します。</value>
   </data>
@@ -735,9 +732,6 @@
   </data>
   <data name="A private account isn’t listed. Connect one of its ways to sign in under {0} instead, and you’re asked to merge the two." xml:space="preserve">
     <value>非公開アカウントは表示されません。代わりに{0}で、そのアカウントで使っている方法を連携してください。2つを統合するか確認されます。</value>
-  </data>
-  <data name="A private community" xml:space="preserve">
-    <value>非公開コミュニティ</value>
   </data>
   <data name="A private tool can still reach you through an invite link from its maker." xml:space="preserve">
     <value>非公開のツールは、作者からの招待リンクで今も接続できます。</value>
@@ -17053,9 +17047,6 @@
   </data>
   <data name="Your Communities" xml:space="preserve">
     <value>自分のコミュニティ</value>
-  </data>
-  <data name="Your community" xml:space="preserve">
-    <value>あなたのコミュニティ</value>
   </data>
   <data name="Your community kept a 30-day run alive, and one day it was all you." xml:space="preserve">
     <value>30日以上続くコミュニティの記録を、1人でつないだ日があります。</value>

@@ -71,7 +71,7 @@ public sealed class RecapTitleLettersTests : RecapTestBase
             CoOps = new CoOpSlide(new Dictionary<int, int> { [2] = 31 }) { Rung = 1, Rating = 412 }
         };
         yield return DeckOf() with { CoOps = new CoOpSlide(new Dictionary<int, int> { [2] = 31 }) };
-        yield return DeckOf() with { TheWholeSet = new WholeSetSlide(30), Known = [PlayerTwo.Id] };
+        yield return Knowing(DeckOf() with { TheWholeSet = new WholeSetSlide() }, PlayerTwo.Id);
         foreach (var numbers in EveryYearInNumbers()) yield return DeckOf() with { Numbers = numbers };
         foreach (var door in RecapDoorsTests.WhatEachDoorSays)
             yield return DeckOf() with
@@ -104,10 +104,9 @@ public sealed class RecapTitleLettersTests : RecapTestBase
         var crew = new CommunitySlide(Crew, others, others.Length + 1);
         var year = AYear(new WhatHappened.TheRebuild(199, 66, Array.Empty<SoFar>()));
         foreach (var type in Enum.GetValues<PlayerType2026>())
-            yield return DeckOf() with { Type = AType(type), Flag = flag, Community = crew with { NobodyDoesItMore = true } };
+            yield return DeckOf() with { Type = AType(type), Flag = flag, Communities = [crew with { NobodyDoesItMore = true }] };
         yield return DeckOf() with { Year = year, Flag = flag with { Known = 0 } };
-        yield return DeckOf() with { Year = year, Community = crew };
-        yield return DeckOf() with { Community = crew with { CommunityId = Guid.NewGuid() } };
+        yield return DeckOf() with { Year = year, Communities = [crew] };
     }
 
     private static IEnumerable<RecapDeck> DecksOnRise()

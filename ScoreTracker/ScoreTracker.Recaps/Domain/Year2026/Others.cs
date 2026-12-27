@@ -34,9 +34,10 @@ internal sealed class Others
                 (IReadOnlyList<YearForOthers>)_people.Where(person => community.Members.Contains(person.Person)).ToArray()));
     }
 
-    public IEnumerable<IReadOnlyList<YearForOthers>> OnPhoenix2InTheirCommunities()
+    public IEnumerable<(Guid Id, IReadOnlyList<YearForOthers> Others)> OnPhoenix2InTheirCommunities()
     {
-        return InTheirCommunities().Select(community => community.Others.Where(person => person.IsOnPhoenix2).ToArray());
+        return InTheirCommunities().Select(community =>
+            (community.Id, (IReadOnlyList<YearForOthers>)community.Others.Where(person => person.IsOnPhoenix2).ToArray()));
     }
 
     public BestPassesOfOthers BestPassesOn(PlayerOnMix player)

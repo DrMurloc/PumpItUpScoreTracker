@@ -7,6 +7,7 @@ using MassTransit;
 using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Recaps.Application;
 using ScoreTracker.Recaps.Contracts;
@@ -26,6 +27,7 @@ public sealed class GetRecapHandlerTests
     private static readonly DateTimeOffset InJanuary = new(2027, 1, 14, 23, 30, 0, TimeSpan.Zero);
     private static readonly Guid PlayerOne = Guid.NewGuid();
     private static readonly Guid Visitor = Guid.NewGuid();
+    private static readonly Guid Crew = Guid.NewGuid();
     private static readonly RecapDeck Deck = new(Array.Empty<PlainFacts>())
     {
         Cover = new CoverSlide(new[] { MixEnum.Phoenix2, MixEnum.Phoenix }, false)
@@ -34,6 +36,7 @@ public sealed class GetRecapHandlerTests
     private readonly MemoryCache _cache = new(new MemoryCacheOptions());
     private readonly Mock<IBus> _bus = new();
     private readonly Mock<ICommunityReader> _communities = new();
+    private readonly List<ReadableCommunity> _readable = [new(Crew, "Example Crew", false)];
     private readonly Mock<ICurrentUserAccessor> _currentUser = new();
     private readonly Mock<IRecapRepository> _recaps = new();
     private readonly Mock<IUserReader> _users = new();
@@ -46,15 +49,14 @@ public sealed class GetRecapHandlerTests
     {
         GivenTheDeck(Deck);
         GivenSummaries();
-        _communities.Setup(c => c.GetNamesReadBy(It.IsAny<Guid?>(), It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((Guid? _, IReadOnlyCollection<Guid> ids, CancellationToken _) => ids.ToDictionary(id => id, _ => Name.From("Example Crew")));
+        _communities.Setup(c => c.GetPlayerMadeCommunitiesReadBy(It.IsAny<Guid?>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _readable);
         _visibility.Setup(v => v.GetAudience(null, It.IsAny<CancellationToken>())).ReturnsAsync(PlayerAudience.Anonymous);
     }
 
-    private void GivenTheDeck(RecapDeck deck, RecapShared? shared = null, bool isUpToDate = true)
+    private void GivenTheDeck(RecapDeck deck, RecapShared? shared = null, bool isUpToDate = true, RecapSummary? summary = null)
     {
         _recaps.Setup(r => r.Get("2026", PlayerOne, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new KeptRecap(new RecapSummary(false) { Type = PlayerType2026.Hipster }, deck,
+            .ReturnsAsync(new KeptRecap(summary ?? new RecapSummary(false) { Type = PlayerType2026.Hipster }, deck,
                 shared ?? new RecapShared(1_146), InJanuary, isUpToDate));
     }
 
@@ -64,17 +66,14 @@ public sealed class GetRecapHandlerTests
             .ReturnsAsync(summaries.ToDictionary(summary => summary.Player, summary => new RecapSummary(false) { Type = summary.Type }));
     }
 
-    private static RecapDeck DeckOfACommunity(Guid community, params Guid[] others)
+    private static RecapDeck DeckOf(params (Guid Community, Guid[] Others)[] communities)
     {
         return Deck with
         {
-            Community = new CommunitySlide(community, others.Select(id => new Somebody(id, null)).ToArray(), others.Length + 1)
+            Communities = communities.Select(community => new CommunitySlide(community.Community,
+                community.Others.Select(id => new Somebody(id, null)).ToArray(), community.Others.Length + 1)).ToArray(),
+            KnownFrom = communities.ToDictionary(community => community.Community, community => (IReadOnlyList<Guid>)community.Others)
         };
-    }
-
-    private static IReadOnlyDictionary<Guid, IReadOnlyList<Guid>> FromACommunity(params Guid[] people)
-    {
-        return new Dictionary<Guid, IReadOnlyList<Guid>> { [Guid.NewGuid()] = people };
     }
 
     private static RecapDeck DeckThatNames(IReadOnlyList<Guid> ofTheYear, IReadOnlyList<Guid> ofTheType)
@@ -85,7 +84,8 @@ public sealed class GetRecapHandlerTests
                 new Dictionary<KindOfYear2026, int> { [KindOfYear2026.TheRebuild] = 103 }, ofTheYear),
             Type = new TypeSlide(PlayerType2026.PumpMashter,
                 new[] { new Habit(new BadgeProof.PumpMashter(1.6, .7), .9) },
-                new Dictionary<PlayerType2026, int> { [PlayerType2026.PumpMashter] = 57 }, ofTheType)
+                new Dictionary<PlayerType2026, int> { [PlayerType2026.PumpMashter] = 57 }, ofTheType),
+            KnownFrom = new Dictionary<Guid, IReadOnlyList<Guid>> { [Crew] = [.. ofTheYear, .. ofTheType] }
         };
     }
 
@@ -143,7 +143,7 @@ public sealed class GetRecapHandlerTests
         GivenTheDeck(Deck, isUpToDate: isUpToDate);
         _now = InJanuary.AddHours(hoursOld);
 
-        Assert.Same(Deck, (await Open())!.Deck);
+        Assert.Same(Deck.Cover, (await Open())!.Deck!.Cover);
 
         _bus.Verify(b => b.Publish(new RecapSaga.WorkOutWhoWasOpenedCommand(PlayerOne), It.IsAny<CancellationToken>()),
             isAskedFor ? Times.Once() : Times.Never());
@@ -160,7 +160,7 @@ public sealed class GetRecapHandlerTests
         if (isSignedIn) TheVisitorKnows();
         _now = InJanuary.AddDays(9);
 
-        Assert.Same(Deck, (await Open())!.Deck);
+        Assert.Same(Deck.Cover, (await Open())!.Deck!.Cover);
 
         _bus.VerifyNoOtherCalls();
     }
@@ -175,7 +175,7 @@ public sealed class GetRecapHandlerTests
         var recap = await Open();
 
         Assert.NotNull(recap);
-        Assert.Same(Deck, recap.Deck);
+        Assert.Same(Deck.Cover, recap.Deck!.Cover);
         Assert.Equal((false, false), (recap.IsYours, recap.IsPrivate));
         Assert.Equal(new RecapPerson(PlayerOne, "PLAYERONE", new Uri("https://example.com/one.png")),
             recap.People[recap.PlayerId]);
@@ -318,7 +318,7 @@ public sealed class GetRecapHandlerTests
 
         Assert.Equal($"NAME {partner}", before!.People[partner].Name);
         Assert.False(after!.People.ContainsKey(partner));
-        Assert.Same(before.Deck, after.Deck);
+        Assert.Equal([partner], after.Deck!.Year!.Known);
     }
 
     [Fact]
@@ -350,7 +350,6 @@ public sealed class GetRecapHandlerTests
         Assert.Equal(PlayerOne, Assert.Single((await Open())!.People).Key);
 
         _visibility.VerifyNoOtherCalls();
-        _communities.VerifyNoOtherCalls();
         _recaps.Verify(r => r.Get("2026", PlayerOne, It.IsAny<CancellationToken>()), Times.Once);
         _recaps.VerifyNoOtherCalls();
     }
@@ -362,7 +361,7 @@ public sealed class GetRecapHandlerTests
     {
         var (seen, hidden) = (Guid.NewGuid(), Guid.NewGuid());
         GivenPlayerOne(isPublic: true);
-        GivenTheDeck(DeckOfACommunity(Guid.NewGuid(), seen, hidden));
+        GivenTheDeck(DeckOf((Crew, [seen, hidden])));
         GivenPeople(Somebody(seen, true), Somebody(hidden, false));
         GivenSummaries((seen, PlayerType2026.Grinder), (hidden, PlayerType2026.Loyalist));
 
@@ -379,7 +378,7 @@ public sealed class GetRecapHandlerTests
     {
         var one = Guid.NewGuid();
         GivenPlayerOne(isPublic: true);
-        GivenTheDeck(Deck with { Known = [one], KnownFrom = FromACommunity(one) });
+        GivenTheDeck(DeckOf((Crew, [one])));
         GivenPeople(Somebody(one, true));
         GivenSummaries((one, PlayerType2026.Grinder));
         Assert.Contains(one, (await Open())!.Summaries.Keys);
@@ -399,9 +398,9 @@ public sealed class GetRecapHandlerTests
     {
         var (known, first, partner, hidden) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         GivenPlayerOne(isPublic: true);
-        GivenTheDeck(Deck with
+        GivenTheDeck(DeckOf((Crew, [known, hidden])) with
         {
-            Known = [known, hidden], KnownFrom = FromACommunity(known, hidden), InTheWorld = new InTheWorld([new PlaceOnAChart(1, Guid.NewGuid())]) { InFirstToo = [first, hidden] },
+            InTheWorld = new InTheWorld([new PlaceOnAChart(1, Guid.NewGuid())]) { InFirstToo = [first, hidden] },
             More = new MoreSlide([new MoreDoor.DancePartner(partner, 5, 1)])
         });
         GivenPeople(Somebody(known, true), Somebody(first, true), Somebody(partner, true), Somebody(hidden, false));
@@ -411,62 +410,60 @@ public sealed class GetRecapHandlerTests
         Assert.Equal(new[] { PlayerOne, known, first, partner }.ToHashSet(), recap!.People.Keys.ToHashSet());
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    [Trait("Verifies", "Y26FLAG-005")]
-    public async Task CommunitiesAreNamedAsThisViewerMayReadThemAllAskedForAtOnce(bool isSignedIn)
+    private static GroupBoards<Guid> Ranked(params Guid[] communities)
     {
-        var (own, open, hidden) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
-        GivenPlayerOne(isPublic: true);
-        GivenTheDeck(DeckOfACommunity(own), new RecapShared(1_146)
+        return new GroupBoards<Guid>(communities.Length, new Dictionary<GroupBoard2026, IReadOnlyList<Standing<Guid>>>
         {
-            Communities = new GroupBoards<Guid>(27, new Dictionary<GroupBoard2026, IReadOnlyList<Standing<Guid>>>
-            {
-                [GroupBoard2026.KPop] = new[] { new Standing<Guid>(open, 1, .3), new Standing<Guid>(hidden, 2, .2) },
-                [GroupBoard2026.Songs] = new[] { new Standing<Guid>(hidden, 1, 80), new Standing<Guid>(own, 2, 70) }
-            })
+            [GroupBoard2026.Songs] = communities.Select((community, i) => new Standing<Guid>(community, i + 1, 90 - i)).ToArray()
         });
-        if (isSignedIn) TheVisitorKnows();
-        _communities.Setup(c => c.GetNamesReadBy(isSignedIn ? Visitor : null, It.IsAny<IReadOnlyCollection<Guid>>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<Guid, Name> { [open] = Name.From("Example Crew") });
+    }
 
-        var recap = await Open();
-
-        Assert.Equal("Example Crew", Assert.Single(recap!.Communities, name => name.Key == open).Value);
-        Assert.Single(recap.Communities);
-        _communities.Verify(c => c.GetNamesReadBy(isSignedIn ? Visitor : null,
-            It.Is<IReadOnlyCollection<Guid>>(ids => ids.Count == 3 && ids.ToHashSet().SetEquals(new[] { own, open, hidden })),
-            It.IsAny<CancellationToken>()), Times.Once);
-        _communities.VerifyNoOtherCalls();
+    private static RecapSummary Having(params (Achievement2026 Achievement, Guid[]? InCommunities)[] done)
+    {
+        return new RecapSummary(false)
+        {
+            Achievements = done.ToDictionary(one => one.Achievement, one => new Achieved(null, null, null, null) { InCommunities = one.InCommunities })
+        };
     }
 
     [Theory]
-    [InlineData(true)]
     [InlineData(false)]
+    [InlineData(true)]
     [Trait("Verifies", "DECK-014")]
     [Trait("Verifies", "Y26FLAG-005")]
-    public async Task WhoeverStandsThereForACommunityIsNamedAloneToSomebodyWhoMayReadItsName(bool mayRead)
+    [Trait("Verifies", "Y26FLAG-010")]
+    [Trait("Verifies", "Y26FLAG-015")]
+    public async Task APrivateCommunityIsInARecapForItsMembersAlone(bool isAMember)
     {
-        var (crew, fromTheCrew, partner) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var (secret, another, fromTheSecret, fromTheCrew, partner) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var (elsewhere, theVisitorsOwn) = (Guid.NewGuid(), Guid.NewGuid());
         GivenPlayerOne(isPublic: true);
-        GivenTheDeck(DeckOfACommunity(crew, fromTheCrew, partner) with
+        GivenTheDeck(DeckOf((secret, [fromTheSecret, partner]), (Crew, [fromTheCrew])) with { More = new MoreSlide([new MoreDoor.DancePartner(partner, 31, 4)]) },
+            new RecapShared(1_146) { Communities = Ranked(theVisitorsOwn, secret, elsewhere, Crew, another) },
+            summary: Having((Achievement2026.TheLastStand, [secret]), (Achievement2026.FullHouse, [secret, Crew]), (Achievement2026.TacoCat, null)));
+        GivenPeople(Somebody(fromTheSecret, true), Somebody(fromTheCrew, true), Somebody(partner, true));
+        _recaps.Setup(r => r.GetSummaries("2026", null, It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<Guid, RecapSummary>
         {
-            Known = [fromTheCrew, partner], KnownFrom = new Dictionary<Guid, IReadOnlyList<Guid>> { [crew] = [fromTheCrew, partner] },
-            More = new MoreSlide([new MoreDoor.DancePartner(partner, 31, 4)])
+            [fromTheCrew] = Having((Achievement2026.JustHoldOnToAllFighters, [elsewhere])),
+            [partner] = Having((Achievement2026.JustHoldOnToAllFighters, [elsewhere, theVisitorsOwn]))
         });
-        GivenPeople(Somebody(fromTheCrew, true), Somebody(partner, true));
         TheVisitorKnows();
-        if (!mayRead)
-            _communities.Setup(c => c.GetNamesReadBy(Visitor, It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new Dictionary<Guid, Name>());
+        _readable.AddRange([new(another, "Step Club", false), new(theVisitorsOwn, "Night Shift", true)]);
+        if (isAMember) _readable.Add(new(secret, "Secret Crew", true));
 
         var recap = (await Open())!;
 
-        Assert.Equal(mayRead ? [PlayerOne, fromTheCrew, partner] : new[] { PlayerOne, partner }.ToHashSet(), recap.People.Keys.ToHashSet());
-        Assert.Equal(mayRead ? [fromTheCrew, partner] : [Guid.Empty, Guid.Empty], recap.Deck!.Community!.Others.Select(other => other.Id));
-        Assert.Equal((mayRead ? 2 : 0, 3), (recap.Deck.Known.Count, recap.Deck.Community.Players));
+        Assert.Equal(isAMember ? secret : Crew, recap.Deck!.Community!.CommunityId);
+        Assert.Equal(isAMember ? [PlayerOne, fromTheSecret, fromTheCrew, partner] : new[] { PlayerOne, fromTheCrew, partner }.ToHashSet(), recap.People.Keys.ToHashSet());
+        Assert.Equal(isAMember ? ["Secret Crew", "Example Crew", "Step Club"] : ["Example Crew", "Step Club"],
+            recap.Shared.Communities.Boards[GroupBoard2026.Songs].Select(standing => recap.Communities[standing.Group]));
+        Assert.Equal(isAMember ? (3, 2, 3) : (2, 1, 2), (recap.Shared.Communities.Groups,
+            recap.Shared.Communities.PlaceOf(Crew, GroupBoard2026.Songs)!.Place, recap.Communities.Count));
+        Assert.Equal(isAMember ? [Achievement2026.TheLastStand, Achievement2026.FullHouse, Achievement2026.TacoCat]
+            : new[] { Achievement2026.FullHouse, Achievement2026.TacoCat }.ToHashSet(), recap.Summaries[PlayerOne].Achievements.Keys.ToHashSet());
+        Assert.Equal((0, 1), (recap.Summaries[fromTheCrew].Achievements.Count, recap.Summaries[partner].Achievements.Count));
+        _communities.Verify(c => c.GetPlayerMadeCommunitiesReadBy(Visitor, It.IsAny<CancellationToken>()), Times.Once);
+        _communities.VerifyNoOtherCalls();
     }
 
     [Theory]

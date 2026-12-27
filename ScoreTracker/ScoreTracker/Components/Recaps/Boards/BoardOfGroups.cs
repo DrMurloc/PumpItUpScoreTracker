@@ -18,8 +18,6 @@ public sealed record RowOnABoard(int Place, string Name, AroundANumber Figure, d
 
     public bool IsYours { get; init; }
 
-    public bool HasNoName { get; init; }
-
     public bool SaysWhatIsCounted { get; init; }
 
     public double WidthOfItsName => TitleFace.WidthOf(TitleFace.WordsOf(Name), BetweenWords);

@@ -26,7 +26,7 @@ public sealed class BoardsOfTheYear(OpenedRecap recap, IStringLocalizer<App> L)
         if (recap.Deck.Community is { } community && recap.Shared.Communities is { Groups: > 0 } communities)
             kinds.Add(new KindOfGroup(OfCommunities, "teams", L["Communities"],
                 new Sentence(L["{0} communities with five players or more."], communities.Groups), RankedAmong.Communities,
-                Boards(communities, community.CommunityId, Named)));
+                Boards(communities, community.CommunityId, (id, row) => row with { Name = recap.NameOfCommunity(id) })));
         return kinds;
     }
 
@@ -45,15 +45,6 @@ public sealed class BoardsOfTheYear(OpenedRecap recap, IStringLocalizer<App> L)
         {
             return RowOf(on, standing, longest) with { Name = RecapWords.Typeset(standing.Group), Flag = standing.Group };
         }
-    }
-
-    private RowOnABoard Named(Guid community, RowOnABoard row)
-    {
-        if (recap.NameOfCommunity(community) is { } name) return row with { Name = name };
-
-        if (row.IsYours) return row with { Name = L["Your community"] };
-
-        return row with { Name = recap.IsYours ? L["A private community"] : L["A community"], HasNoName = true };
     }
 
     private IReadOnlyList<BoardOfGroups> Boards<TGroup>(GroupBoards<TGroup> standings, TGroup own,

@@ -32,6 +32,9 @@ public static class WinWords
         {
             WinKind.FolderComplete => IconName.Folder,
             WinKind.FolderProgress => IconName.Popularity,
+            WinKind.FolderFirst => IconName.First,
+            WinKind.TopPumbility => IconName.Top50,
+            WinKind.PeerElite or WinKind.NotablePg => IconName.Graph,
             WinKind.HardmodeBoard or WinKind.HardmodeTitle => IconName.Hardmode,
             _ => IconName.Titles
         };
