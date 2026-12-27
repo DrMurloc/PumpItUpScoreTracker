@@ -305,6 +305,13 @@ stages:
         packageType: 'sdk'
         version: '10.0.x'
 
+    # These machines come nearly full, and the tests fill the rest: the one with both engines kept ending at 99% and ran
+    # out once. What builds Android apps is the biggest thing on them, and nothing here uses it.
+    - script: |
+        sudo rm -rf /usr/local/lib/android
+        df -h /
+      displayName: 'Make room on the disk'
+
     # The storybook never opens a database, so the migrations stay out: they're most of what this build compiles.
     # The analyzers have their say in the Windows job. The engines are fetched meanwhile, by the program playwright.ps1
     # starts too, because the last minute of the build leaves a core with nothing to do.

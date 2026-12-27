@@ -11,15 +11,7 @@
     seen.observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-mark', 'data-at', 'data-found', 'class'] });
     ANSWERS.forEach(type => document.addEventListener(type, letGo, { capture: true, passive: true })); look();
   };
-  const isPlain = e => e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
-  const A_FRAME = 300, NO_FRAMES = 60; let followed = null, isLeaving = false;
-  const follow = link => {
-    let isOver = false; const go = () => { if (isOver) return; isOver = true; followed = link; link.click(); followed = null; isLeaving = true; };
-    requestAnimationFrame(() => setTimeout(go)); setTimeout(go, isLeaving ? NO_FRAMES : A_FRAME);
-  };
-  const isFollowed = link => link === followed, isOnItsWay = () => isLeaving;
-  addEventListener('pageshow', () => { isLeaving = false; });
-  Object.assign(PIU, { carry, carried, goTo, isPlain, follow, isFollowed, isOnItsWay });
+  Object.assign(PIU, { carry, carried, goTo });
 
   const listOf = pager => {
     for (let around = pager; around && around !== document.body; around = around.parentElement) for (let el = around.previousElementSibling; el; el = el.previousElementSibling) { const list = el.matches(LISTS) ? el : el.querySelector(LISTS); if (list) return list; }
@@ -31,7 +23,7 @@
   };
   const turn = (pager, was) => goTo(() => { const now = document.querySelectorAll(PAGER)[pager]; return now && now.dataset.at !== was ? listOf(now) : null; }, toTheTop);
   document.addEventListener('click', e => {
-    const to = e.target.closest?.(`${PAGER} > :is(a, button)`); if (!to || !isPlain(e) || to.matches(':disabled, [aria-disabled=true], [aria-current]')) return;
+    const to = e.target.closest?.(`${PAGER} > :is(a, button)`); if (!to || !PIU.isPlain(e) || to.matches(':disabled, [aria-disabled=true], [aria-current]')) return;
     const pager = [...document.querySelectorAll(PAGER)].indexOf(to.parentElement), was = to.parentElement.dataset.at; if (to.matches('a')) carry({ pager, was }); turn(pager, was);
   });
   if (carried?.pager >= 0) turn(carried.pager, carried.was);
