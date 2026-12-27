@@ -1,3 +1,4 @@
+@using ScoreTracker.Identity.Contracts
 @using ScoreTracker.Identity.Contracts.Commands
 @using ScoreTracker.Identity.Contracts.Queries
 @using ScoreTracker.Web.Services.Localization
@@ -148,7 +149,8 @@
 
     public async Task SaveAsync(User me)
     {
-        await Mediator.Send(new UpdateUserCommand(me.Name, me.IsPublic, me.Country));
+        var state = me.State == _account!.Saved.User.State ? null : new StatePick(me.State);
+        await Mediator.Send(new UpdateUserCommand(me.Name, me.IsPublic, me.Country, state));
         await RefreshSignInAsync();
         var script = await _script.Task;
         await script.InvokeVoidAsync("wear", me.Name.ToString());

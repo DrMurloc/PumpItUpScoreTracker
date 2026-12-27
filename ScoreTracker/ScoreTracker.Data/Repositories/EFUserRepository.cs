@@ -17,6 +17,11 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
 {
     private const int SlicesOfSettings = 16;
 
+    private static readonly Expression<Func<UserEntity, User>> AsUser = u => new User(u.Id, u.Name, u.IsPublic,
+        u.GameTag, new Uri(u.ProfileImage), u.CountryName, u.IsContentLocked, u.ClaimsInvalidatedAt,
+        u.ImportedProfileImage == null ? null : new Uri(u.ImportedProfileImage), u.AvatarIsPinned,
+        u.State == null ? null : UsState.From(u.State));
+
     private readonly IMemoryCache _cache;
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
@@ -41,6 +46,7 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
                 GameTag = user.GameTag,
                 ProfileImage = user.ProfileImage.ToString(),
                 CountryName = user.Country,
+                State = user.State?.Code,
                 IsContentLocked = user.IsContentLocked,
                 ClaimsInvalidatedAt = user.ClaimsInvalidatedAt,
                 ImportedProfileImage = user.ImportedProfileImage?.ToString(),
@@ -53,6 +59,7 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
             existingUser.IsPublic = user.IsPublic;
             existingUser.GameTag = user.GameTag;
             existingUser.CountryName = user.Country;
+            existingUser.State = user.State?.Code;
             existingUser.ProfileImage = user.ProfileImage.ToString();
             existingUser.IsContentLocked = user.IsContentLocked;
             existingUser.ClaimsInvalidatedAt = user.ClaimsInvalidatedAt;
@@ -182,9 +189,7 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         return await database.User.Where(u => u.Name.Contains(searchText))
             .OrderBy(u => u.Name)
-            .Select(u => new User(u.Id, u.Name, u.IsPublic, u.GameTag, new Uri(u.ProfileImage), u.CountryName,
-                u.IsContentLocked, u.ClaimsInvalidatedAt,
-                u.ImportedProfileImage == null ? null : new Uri(u.ImportedProfileImage), u.AvatarIsPinned))
+            .Select(AsUser)
             .ToArrayAsync(cancellationToken);
     }
 
@@ -208,9 +213,7 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
         return await matched
             .ThenBy(u => u.Name)
             .Take(take)
-            .Select(u => new User(u.Id, u.Name, u.IsPublic, u.GameTag, new Uri(u.ProfileImage), u.CountryName,
-                u.IsContentLocked, u.ClaimsInvalidatedAt,
-                u.ImportedProfileImage == null ? null : new Uri(u.ImportedProfileImage), u.AvatarIsPinned))
+            .Select(AsUser)
             .ToArrayAsync(cancellationToken);
     }
 
@@ -234,9 +237,7 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
         string tag = gameTag;
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         return await database.User.Where(u => u.GameTag == tag)
-            .Select(u => new User(u.Id, u.Name, u.IsPublic, u.GameTag, new Uri(u.ProfileImage), u.CountryName,
-                u.IsContentLocked, u.ClaimsInvalidatedAt,
-                u.ImportedProfileImage == null ? null : new Uri(u.ImportedProfileImage), u.AvatarIsPinned))
+            .Select(AsUser)
             .ToArrayAsync(cancellationToken);
     }
 
@@ -245,9 +246,7 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         return await database.User.Where(u => u.IsPublic && u.GameTag != null && u.GameTag.Trim() != "")
-            .Select(u => new User(u.Id, u.Name, u.IsPublic, u.GameTag, new Uri(u.ProfileImage), u.CountryName,
-                u.IsContentLocked, u.ClaimsInvalidatedAt,
-                u.ImportedProfileImage == null ? null : new Uri(u.ImportedProfileImage), u.AvatarIsPinned))
+            .Select(AsUser)
             .ToArrayAsync(cancellationToken);
     }
 
@@ -259,9 +258,7 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         return await database.User
             .Where(u => u.GameTag != null && wanted.Contains(u.GameTag.Replace(" ", "")))
-            .Select(u => new User(u.Id, u.Name, u.IsPublic, u.GameTag, new Uri(u.ProfileImage), u.CountryName,
-                u.IsContentLocked, u.ClaimsInvalidatedAt,
-                u.ImportedProfileImage == null ? null : new Uri(u.ImportedProfileImage), u.AvatarIsPinned))
+            .Select(AsUser)
             .ToArrayAsync(cancellationToken);
     }
 
@@ -269,9 +266,7 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         return await database.User.Where(u => u.Id == userId)
-            .Select(u => new User(u.Id, u.Name, u.IsPublic, u.GameTag, new Uri(u.ProfileImage), u.CountryName,
-                u.IsContentLocked, u.ClaimsInvalidatedAt,
-                u.ImportedProfileImage == null ? null : new Uri(u.ImportedProfileImage), u.AvatarIsPinned))
+            .Select(AsUser)
             .SingleOrDefaultAsync(cancellationToken);
     }
 
@@ -280,10 +275,7 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         return await database.User.Where(u => userIds.Contains(u.Id))
-            .Select(u => new User(u.Id, u.Name, u.IsPublic, u.GameTag, new Uri(u.ProfileImage), u.CountryName,
-                u.IsContentLocked, u.ClaimsInvalidatedAt,
-                u.ImportedProfileImage == null ? null : new Uri(u.ImportedProfileImage), u.AvatarIsPinned)
-            ).ToArrayAsync(cancellationToken);
+            .Select(AsUser).ToArrayAsync(cancellationToken);
     }
 
     public async Task<User?> GetUserByExternalLogin(string loginProviderName, string externalId,
@@ -294,9 +286,8 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
                 join u in database.User on e.UserId equals u.Id
                 where e.LoginProvider == loginProviderName
                       && e.ExternalId == externalId
-                select new User(u.Id, u.Name, u.IsPublic, u.GameTag, new Uri(u.ProfileImage), u.CountryName,
-                    u.IsContentLocked, u.ClaimsInvalidatedAt,
-                u.ImportedProfileImage == null ? null : new Uri(u.ImportedProfileImage), u.AvatarIsPinned))
+                select u)
+            .Select(AsUser)
             .SingleOrDefaultAsync(cancellationToken);
     }
 

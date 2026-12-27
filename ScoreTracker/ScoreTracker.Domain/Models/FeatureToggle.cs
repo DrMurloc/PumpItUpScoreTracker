@@ -17,7 +17,10 @@ public enum FeatureToggle
     Recap2026,
 
     [FeatureToggleInfo("New Account page")]
-    AccountPage
+    AccountPage,
+
+    [FeatureToggleInfo("Community map", Adr = "ADR-006-community-map.md")]
+    CommunityMap
 }
 
 [AttributeUsage(AttributeTargets.Field)]

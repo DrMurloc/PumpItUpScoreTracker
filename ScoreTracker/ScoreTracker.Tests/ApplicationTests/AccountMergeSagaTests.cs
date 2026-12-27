@@ -24,7 +24,7 @@ public sealed class AccountMergeSagaTests
     private static readonly DateTimeOffset Now = new(2026, 7, 3, 12, 0, 0, TimeSpan.Zero);
 
     private readonly User _survivor = new UserBuilder().WithGameTag("KEEPER").Build();
-    private readonly User _retired = new UserBuilder().WithGameTag("SPOOKZ").WithIsPublic(true).Build();
+    private readonly User _retired = new UserBuilder().WithGameTag("SPOOKZ").WithIsPublic(true).FromState("OR").Build();
 
     private readonly Mock<ICurrentUserAccessor> _currentUser = new();
     private readonly Mock<IUserRepository> _users = new();
@@ -99,6 +99,23 @@ public sealed class AccountMergeSagaTests
 
         _bus.Verify(b => b.Publish(It.Is<UserUpdatedEvent>(e => e.UserId == _retired.Id && e.IsPublic),
             It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-006")]
+    public async Task AMergeAndItsUndoKeepTheStateAndNameNoEarlierPlace()
+    {
+        var merge = ExistingMerge();
+        _merges.Setup(m => m.Get(merge.Id, It.IsAny<CancellationToken>())).ReturnsAsync(merge);
+
+        await _saga.Handle(new ExecuteAccountMergeCommand(_survivor.Id, _retired.Id), CancellationToken.None);
+        await _saga.Handle(new UndoAccountMergeCommand(merge.Id), CancellationToken.None);
+
+        _users.Verify(u => u.SaveUser(It.Is<User>(saved => saved.State == _retired.State), It.IsAny<CancellationToken>()),
+            Times.Exactly(2));
+        foreach (var isPublic in new[] { false, true })
+            _bus.Verify(b => b.Publish(new UserUpdatedEvent(_retired.Id, Places.UnitedStates, isPublic, "OR", null, null),
+                It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

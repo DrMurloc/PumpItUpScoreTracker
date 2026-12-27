@@ -15,6 +15,7 @@
 @using ScoreTracker.ScoreLedger.Contracts.Queries
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.ValueTypes
+@using ScoreTracker.Web.Components.CommunityMap
 @using ScoreTracker.Web.Dtos
 @using ScoreTracker.Web.Services.Contracts
 @using ScoreTracker.Web.Services.Theming
@@ -82,6 +83,7 @@
                 </MudSelectItem>
             }
         </MudSelect>
+        <StateOnProfile Country="@_countryName" State="_state" StateChanged="UpdateState" />
     </MudItem>
     <MudItem xs="12" sm="6">
         <MudSelect T="string" Disabled="_isUpdatingUser" Label="@L["Language"]" Value="_currentCulture" ValueChanged="UpdateCulture">
@@ -315,6 +317,7 @@
     private bool _isUpdatingUser = false;
     private IEnumerable<CountryRecord> _countries = Array.Empty<CountryRecord>();
     private string _countryName = null;
+    private UsState? _state;
     private string _currentCulture = "en-US";
     private string _themeOverride = MixThemes.MatchMixValue;
     private PendingAccountDeletion? _pendingDeletion;
@@ -338,6 +341,7 @@
         _id = CurrentUser.User.Id.ToString();
         _name = CurrentUser.User.Name;
         _countryName = CurrentUser.User.Country;
+        _state = CurrentUser.User.State;
         _isPublic = CurrentUser.User.IsPublic;
         _isContentLocked = CurrentUser.User.IsContentLocked;
         _countries = (await Users.GetCountries()).OrderBy(c => c.Name);
@@ -390,10 +394,10 @@
         Snackbar.Add("Copied to Clipboard!", Severity.Success);
     }
 
-    private async Task UpdateUser()
+    private async Task UpdateUser(StatePick? state = null)
     {
         _isUpdatingUser = true;
-        await Mediator.Send(new UpdateUserCommand(_name, _isPublic, string.IsNullOrWhiteSpace(_countryName) ? null : _countryName));
+        await Mediator.Send(new UpdateUserCommand(_name, _isPublic, string.IsNullOrWhiteSpace(_countryName) ? null : _countryName, state));
         var module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/helpers.js");
         await module.InvokeVoidAsync("refreshLogin");
         _isUpdatingUser = false;
@@ -431,7 +435,14 @@
     private async Task UpdateCountry(string newCountry)
     {
         _countryName = newCountry;
+        _state = null;
         await UpdateUser();
+    }
+
+    private async Task UpdateState(UsState? newState)
+    {
+        _state = newState;
+        await UpdateUser(new StatePick(newState));
     }
 
     private async Task UpdateName(string newName)

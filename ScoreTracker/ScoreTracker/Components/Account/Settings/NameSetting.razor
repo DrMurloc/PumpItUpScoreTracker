@@ -1,6 +1,7 @@
 @using ScoreTracker.Domain.Exceptions
 @using ScoreTracker.Identity.Contracts.Queries
 @using ScoreTracker.SharedKernel.ValueTypes
+@using ScoreTracker.Web.Components.CommunityMap
 @inject IMediator Mediator
 @inject Toasts Toasts
 
@@ -15,6 +16,7 @@
         <TextField Label="@L["Username"]" Value="@(_typed ?? Me.Name)" ValueChanged="words => _typed = words" MaxLength="LongestName" OnEnter="KeepAsync" @onfocusout="KeepAsync"
                    Disabled="Me.IsContentLocked" Note="@(Me.IsContentLocked ? null : L["Most people use their game tag."])" Why="@(Me.IsContentLocked ? L["Your account is content-locked. Message an admin if you have questions."] : null)" />
         <Select T="string?" Label="@L["Country"]" NoneWords="@L["No country"]" Items="Countries" Value="@Me.Country?.ToString()" ValueChanged="PickAsync" />
+        <StateOnAccount Country="@Me.Country?.ToString()" State="Me.State" StateChanged="state => ChangeAsync(Me.LivingIn(Me.Country, state))" />
     </div>
 </div>
 
@@ -63,7 +65,7 @@
         else if (typed.Trim() != Me.Name.ToString()) await ChangeAsync(Me with { Name = typed });
     }
 
-    private Task PickAsync(string? country) => ChangeAsync(Me with { Country = country });
+    private Task PickAsync(string? country) => ChangeAsync(Me.LivingIn(country, Me.State));
 
     private Task ChangeAsync(User me) => Account.ChangeAsync(Account.Answers with { User = me }, answers => Page.SaveAsync(answers.User));
 }

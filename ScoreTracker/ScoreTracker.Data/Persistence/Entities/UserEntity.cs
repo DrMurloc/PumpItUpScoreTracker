@@ -13,6 +13,9 @@ public sealed class UserEntity
     [Required] public string ProfileImage { get; set; }
     public string? CountryName { get; set; }
 
+    [MaxLength(2)]
+    public string? State { get; set; }
+
     [MaxLength(400)]
     public string? ImportedProfileImage { get; set; }
 

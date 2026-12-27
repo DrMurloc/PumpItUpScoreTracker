@@ -4,6 +4,7 @@ using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.Data.Repositories;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.Integration.Fixtures;
 using ScoreTracker.Tests.Integration.TestData;
 
@@ -61,9 +62,10 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
             IsPublic: true,
             GameTag: "AliceTag",
             ProfileImage: new Uri("https://example.invalid/alice.png"),
-            Country: "US",
+            Country: Places.UnitedStates,
             IsContentLocked: true,
-            ClaimsInvalidatedAt: claimsTime);
+            ClaimsInvalidatedAt: claimsTime,
+            State: UsState.From("OR"));
 
         await BuildRepository().SaveUser(user);
 
@@ -74,9 +76,34 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
         Assert.True(retrieved.IsPublic);
         Assert.Equal("AliceTag", (string)retrieved.GameTag!);
         Assert.Equal(new Uri("https://example.invalid/alice.png"), retrieved.ProfileImage);
-        Assert.Equal("US", (string)retrieved.Country!);
+        Assert.Equal(Places.UnitedStates, (string)retrieved.Country!);
+        Assert.Equal("Oregon", retrieved.State!.Name);
         Assert.True(retrieved.IsContentLocked);
         Assert.Equal(claimsTime, retrieved.ClaimsInvalidatedAt);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-025")]
+    public async Task EveryReadOfAPlayerKnowsTheirStateUntilASaveTakesIt()
+    {
+        var player = new User(Guid.NewGuid(), "Alice", true, "ALICE#1", new Uri("https://example.invalid/a.png"),
+            Places.UnitedStates, State: UsState.From("OR"));
+        var repository = BuildRepository();
+        await repository.SaveUser(player with { State = null });
+        await repository.SaveUser(player);
+        await repository.CreateExternalLogin(player.Id, "discord", "alice");
+
+        Assert.Equal(player, await repository.GetUserByExternalLogin("discord", "alice"));
+        Assert.All(new[]
+        {
+            await repository.GetUsers(new[] { player.Id }), await repository.SearchForUsersByName("alice"),
+            await repository.SearchVisibleUsers("alice", 5, Array.Empty<Guid>()), await repository.GetUsersByGameTag("ALICE#1"),
+            await repository.GetUsersByGameTags(new[] { "ALICE#1" }), await repository.GetPublicUsersWithGameTag()
+        }, found => Assert.Equal(player, Assert.Single(found)));
+
+        await repository.SaveUser(player.LivingIn("Canada", player.State));
+
+        Assert.Null((await repository.GetUser(player.Id))!.State);
     }
 
     [Fact]
