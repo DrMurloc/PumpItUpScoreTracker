@@ -9,7 +9,7 @@ namespace ScoreTracker.Tests.E2E;
 public sealed class ToolListingTests(E2EAppFixture fixture) : ToolPageBrowserTests(fixture)
 {
     private const string Discord = "https://discord.gg/AvS5PxnvSN";
-    private const int TooSoonToAnswer = 400;
+    private const int TooSoonToAnswer = 500;
 
     private static readonly string Directory = $"{Address}#directory";
     private static readonly string Players = $"{Address}/players";

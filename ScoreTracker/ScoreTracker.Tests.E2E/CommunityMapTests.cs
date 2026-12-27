@@ -349,7 +349,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
 
         await Card.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Leave Spain" }).Or(Card.Locator("[data-ask]")).First.ClickAsync();
         await Expect(Card).ToContainTextAsync("Leave Spain?It’s open: you can join again whenever you like.");
-        await _page.WaitForTimeoutAsync(500);
+        await _page.WaitForTimeoutAsync(600);
         await Card.Locator("[data-yes]").ClickAsync();
         await Expect(_page.Locator(".cm-mine", new PageLocatorOptions { HasText = "Spain" })).ToHaveCountAsync(0);
         await Expect(Card.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Join as guest" })).ToBeVisibleAsync();

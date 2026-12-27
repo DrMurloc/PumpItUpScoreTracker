@@ -37,6 +37,7 @@ public sealed class Draws : ComponentBase, IDisposable
             Card(3, ("Chart", SampleDraw.GoodNight), ("Density", UiDensity.Table), ("Fate", ChartFate.Protected), ("OnPress", EventCallback.Factory.Create(this, () => _pressed++)))));
         builder.AddContent(7, List("narrow", 75, Card(4, ("Chart", SampleDraw.GoodNight), ("Fate", ChartFate.Protected))));
         builder.AddContent(8, List("narrow-no-more", 76, Card(5, ("Chart", SampleDraw.GoodNight), ("Fate", ChartFate.Protected))));
+        builder.AddContent(10, List("long", 260, Card(9, ("Chart", SampleCharts.LongestName), ("Density", UiDensity.Table), ("Number", 1), ("Opens", "nothing"))));
         foreach (var mix in Palettes.ThemedMixes)
             builder.AddContent(9, Draw.Box($"div class=on-white data-mix={Palettes.SlugFor(mix)}", List($"white-{Palettes.SlugFor(mix)}", 150, Card(6, ("Chart", SampleDraw.MilK), ("Mix", mix)), Card(7, ("Chart", SampleDraw.MilK), ("Mix", mix), ("Fate", ChartFate.Vetoed)), Card(8, ("Chart", SampleCharts.LongestName), ("Mix", mix)))));
     }

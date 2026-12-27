@@ -9,7 +9,7 @@ namespace ScoreTracker.Tests.E2E;
 [Collection("E2E")]
 public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
 {
-    private const int TooSoonToAnswer = 400;
+    private const int TooSoonToAnswer = 500;
 
     private static readonly LocatorAssertionsToBeVisibleOptions Patiently = new() { Timeout = 60_000 };
 

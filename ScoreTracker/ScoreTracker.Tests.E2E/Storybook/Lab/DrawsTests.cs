@@ -34,6 +34,21 @@ public sealed class DrawsTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [Trait("Verifies", "GAMELIB-032")]
+    [InlineData("#long .name", Engine.Chrome)]
+    [InlineData("#long .name", Engine.Safari)]
+    [InlineData("#white-xx > :last-child > .piu-tile", Engine.Chrome)]
+    [InlineData("#white-xx > :last-child > .piu-tile", Engine.Safari)]
+    public async Task ANameThatIsCutIsWholeInItsTip(string card, Engine engine)
+    {
+        await OpenAsync("LiveDraws", engine);
+
+        await Page.Locator(card).HoverAsync();
+
+        await Expect(Page.Locator(".piu-tip:popover-open")).ToContainTextAsync("Kagamine Len/GUMI");
+    }
+
+    [Theory]
     [Trait("Verifies", "GAMELIB-033")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]

@@ -14,7 +14,7 @@ public sealed class ToolKeysAndCodeTests(E2EAppFixture fixture) : ToolPageBrowse
     private const string CutFromTheAddress = "not-for-you";
     private const string WhatTheServerChecks = "what-the-server-checks";
     private const string WhatItAnswers = "what-it-answers";
-    private const int TooSoonToAnswer = 400;
+    private const int TooSoonToAnswer = 500;
 
     private static readonly string Keys = $"{Address}/api";
     private static readonly string Code = $"{Address}/code";
