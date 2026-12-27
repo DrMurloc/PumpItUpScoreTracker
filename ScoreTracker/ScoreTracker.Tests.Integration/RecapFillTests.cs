@@ -4,6 +4,7 @@ using MassTransit;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moq;
 using ScoreTracker.CompositionRoot;
 using ScoreTracker.Data.Configuration;
@@ -13,9 +14,11 @@ using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Recaps.Application;
 using ScoreTracker.Recaps.Contracts.Messages;
+using ScoreTracker.Recaps.Contracts.Queries;
 using ScoreTracker.Recaps.Domain;
 using ScoreTracker.Recaps.Infrastructure;
 using ScoreTracker.Recaps.Infrastructure.Entities;
+using ScoreTracker.Recaps.Wiring;
 using ScoreTracker.ScoreLedger.Contracts;
 using ScoreTracker.ScoreLedger.Contracts.Commands;
 using ScoreTracker.ScoreLedger.Domain;
@@ -45,7 +48,7 @@ public sealed class RecapFillTests : IAsyncLifetime
         _site = AfterAStart();
     }
 
-    private ServiceProvider AfterAStart()
+    private ServiceProvider AfterAStart(Action<IServiceCollection>? also = null)
     {
         var services = new ServiceCollection();
         services.AddLogging();
@@ -60,7 +63,33 @@ public sealed class RecapFillTests : IAsyncLifetime
         services.AddSingleton(Mock.Of<IMessageScheduler>());
         services.AddTransient<RecapSaga>();
         services.AddTransient<AccountPurgeConsumer>();
+        also?.Invoke(services);
         return services.BuildServiceProvider();
+    }
+
+    private static void OnABusOfItsOwn(IServiceCollection services)
+    {
+        services.RemoveAll<IBus>().RemoveAll<IMessageScheduler>().AddSingleton(Mock.Of<ICurrentUserAccessor>()).AddMassTransit(bus =>
+        {
+            bus.AddRecapsConsumers();
+            bus.AddDelayedMessageScheduler();
+            bus.UsingInMemory((site, transport) =>
+            {
+                transport.ConfigureEndpoints(site);
+                transport.UseDelayedMessageScheduler();
+            });
+        });
+    }
+
+    private async Task UntilOneMinuteAfterTheOther(Func<Task<bool>> isSo)
+    {
+        for (var i = 0; i < 600 && !await isSo(); i++)
+        {
+            _now = _now.AddMinutes(1);
+            await Task.Delay(100);
+        }
+
+        Assert.True(await isSo());
     }
 
     public Task InitializeAsync() => _fixture.ResetAsync();
@@ -255,6 +284,49 @@ public sealed class RecapFillTests : IAsyncLifetime
 
         Assert.Equal(new[] { ("Phoenix2", 2, 2, (int?)null) }, (await Recaps())[playerOne]);
         Assert.Equal((_now, ofTheFill), (await WorkedOutAt(playerOne), await WorkedOutAt(playerTwo)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-021")]
+    [Trait("Verifies", "DECK-027")]
+    [Trait("Verifies", "DECK-029")]
+    public async Task OneMessageOnTheBusFillsEverybodysRecapAndAnImportAndAnOpeningEachBringTheirPlayersUpToDate()
+    {
+        var (imports, isOpened, chart) = await TwoPlayersOnOneChart();
+        for (var i = 0; i < 10; i++) await Score(await _seed.SeedUserAsync(), chart, MixEnum.Phoenix2, 900_000 + i);
+        await using var site = AfterAStart(OnABusOfItsOwn);
+        var bus = site.GetRequiredService<IBusControl>();
+        await bus.StartAsync();
+
+        await bus.Publish(new BringRecapsUpToDateCommand());
+        await UntilOneMinuteAfterTheOther(async () => await HowManyAreCompared() == 12);
+        var ofTheFill = await WhenEverybodyWasWorkedOut();
+        Assert.Equal(12, ofTheFill.Count);
+
+        await Score(imports, chart, MixEnum.Phoenix2, 970_000);
+        await bus.Publish(new StoredScoresChangedEvent(imports, MixEnum.Phoenix2));
+        await UntilOneMinuteAfterTheOther(async () => await WorkedOutAt(imports) > ofTheFill[imports]);
+
+        _now = _now.AddDays(2);
+        await site.GetRequiredService<IMediator>().Send(new GetRecapQuery("2026", isOpened));
+        await UntilOneMinuteAfterTheOther(async () => await WorkedOutAt(isOpened) > ofTheFill[isOpened]);
+        await bus.StopAsync();
+
+        Assert.Equal((11, 10), ((await Recaps())[imports].Single().Ahead, (await Recaps())[isOpened].Single().Ahead));
+        Assert.Equal(new[] { imports, isOpened }.Order(), (await WhenEverybodyWasWorkedOut())
+            .Where(player => player.Value != ofTheFill[player.Key]).Select(player => player.Key).Order());
+    }
+
+    private async Task<int> HowManyAreCompared()
+    {
+        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        return await database.Set<RecapPartEntity>().CountAsync(part => part.IsCompared);
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, DateTimeOffset>> WhenEverybodyWasWorkedOut()
+    {
+        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        return await database.Set<RecapEntity>().ToDictionaryAsync(recap => recap.UserId, recap => recap.WorkedOutAt);
     }
 
     private async Task<Guid[]> WhoHasAPart()
