@@ -10,4 +10,5 @@ namespace ScoreTracker.Components;
 [EventHandler("onfilegiven", typeof(FileGivenEventArgs), true, true)]
 [EventHandler("onsavestopped", typeof(SaveStoppedEventArgs), true, true)]
 [EventHandler("onsavetouched", typeof(SaveTouchedEventArgs), true, true)]
+[EventHandler("onchartopened", typeof(ChartOpenedEventArgs), true, true)]
 public static class EventHandlers;

@@ -1,0 +1,68 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Components;
+using ScoreTracker.Web.Components.Account.Settings;
+using Xunit;
+
+namespace ScoreTracker.Tests.Components;
+
+public sealed class AccountSettingsTests
+{
+    private static readonly AccountSetting[] All = AccountSettings.Groups.SelectMany(group => group.Settings).ToArray();
+
+    [Fact]
+    public void EverySettingHasItsWindowOrATabOfToday()
+    {
+        Assert.Equal(12, All.Select(setting => setting.Name).Distinct().Count());
+        Assert.All(All, setting => Assert.True(setting.Part?.IsAssignableTo(typeof(IComponent)) ?? setting.Tab is "profile" or "signin" or "api" or "peers", setting.Name));
+    }
+
+    [Theory]
+    [Trait("Verifies", "ACCOUNT-020")]
+    [InlineData("?open=theme", "theme")]
+    [InlineData("?open=LANGUAGE", "language")]
+    [InlineData("?open=api", "api")]
+    [InlineData("?tab=api", "api")]
+    [InlineData("?tab=API", "api")]
+    [InlineData("", null)]
+    [InlineData("?open=nonsense", null)]
+    [InlineData("?tab=settings", null)]
+    [InlineData("?linkResult=Failed", null)]
+    [InlineData("?mergeWith=nobody", null)]
+    public void AnAddressOpensItsSettingOrTheList(string query, string? opens)
+    {
+        Assert.False(AccountSettings.HasPageOfToday(query, out var setting));
+        Assert.Equal(opens, setting?.Name);
+    }
+
+    [Theory]
+    [Trait("Verifies", "ACCOUNT-020")]
+    [InlineData("?tab=profile")]
+    [InlineData("?tab=peers")]
+    [InlineData("?tab=SignIn")]
+    [InlineData("?linkResult=Linked")]
+    [InlineData("?linkResult=AlreadyLinked&open=theme")]
+    [InlineData("?tab=api&linkResult=Conflict&mergeWith=4b0c7a1e-59d2-4f7e-9b1a-c2d60e8f3a75")]
+    [InlineData("?mergeWith=4b0c7a1e-59d2-4f7e-9b1a-c2d60e8f3a75")]
+    public void AnAddressOfASettingWithoutAWindowKeepsItsTab(string query)
+    {
+        Assert.True(AccountSettings.HasPageOfToday(query, out var setting));
+        Assert.Null(setting);
+    }
+
+    [Theory]
+    [InlineData("en-US", "XX, Phoenix")]
+    [InlineData("ja-JP", "XX、Phoenix")]
+    public void AListIsWrittenAsItsLanguageWritesOne(string culture, string written)
+    {
+        var before = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = new CultureInfo(culture);
+            Assert.Equal(written, InWords.ListOf("XX", "Phoenix"));
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+        }
+    }
+}

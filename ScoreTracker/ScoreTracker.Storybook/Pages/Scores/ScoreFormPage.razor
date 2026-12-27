@@ -1,0 +1,58 @@
+<style>
+.pg-try{display:flex;flex-wrap:wrap;justify-content:center;gap:.375rem;margin-top:1rem}
+.pg-saved{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem}
+.pg-saved>.piu-btn{margin-inline-start:auto}
+.live:has(dialog[data-inline]){display:grid;grid-template-columns:minmax(0,1fr)}
+.ex-stage dialog[data-inline]{position:static;opacity:1;translate:none}
+.pg-sheet{background:var(--mix-bg)}
+.pg-sheet>.behind{height:3.5rem}
+.pg-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px 6px 1.5rem;background:var(--mix-surface-muted);border-top:1px solid var(--line)}
+.pg-keys>button{height:46px;border:0;border-radius:var(--round-2);background:color-mix(in srgb,var(--mix-ink) 13%,transparent);color:var(--mix-ink);font:400 1.5rem/1 var(--font-body);cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
+.pg-keys>button:active{background:color-mix(in srgb,var(--mix-ink) 30%,transparent)}
+.pg-keys>button[data-digit=""]{background:none}
+.pg-calc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem 1.5rem;align-items:start}
+.pg-calc>.is{display:grid;gap:.375rem;min-width:8.5rem}
+.pg-calc>.is>b{display:flex;align-items:center;height:4rem;font:700 var(--type-page)/1 var(--font-display);font-variant-numeric:tabular-nums}
+.pg-calc>.is>b>i{font-style:normal;font-weight:500;color:var(--mix-ink-muted)}
+.pg-calc>.is>.label{font:600 var(--type-body)/1.25 var(--font-display)}
+@@container stage (max-width:30rem){.pg-calc{grid-template-columns:minmax(0,1fr)}.pg-calc>.is{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}.pg-calc>.is>b{height:auto}}
+.pg-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18.5rem),1fr));gap:1rem;align-items:start}
+</style>
+
+<Section Title="The form">
+    <div data-begins="992762|Marvelous Game"><Example Of="typeof(Examples.ScoreForm.TheForm)" Title="Type a score, or press one below to see it typed. The grade follows, and Save puts the result where the form was. To change only the plate, press your score first." Live="true" /></div>
+</Section>
+
+<Section Title="On a phone">
+    <div data-begins="961|Talented Game"><Example Of="typeof(Examples.ScoreForm.OnAPhone)" Title="Between two songs, with one thumb. The keys, the box for your plate and Save are all in reach." Phone="true" Flush="true" Live="true" /></div>
+</Section>
+
+<Section Title="The number box">
+    <States Min="284">
+        <State Label="Three digits" Note="It offers the zeros, and Save names them"><HalfTypedScoreField Label="Score" Mix="MixEnum.Phoenix2" Typed="986" /></State>
+        <State Label="All six" Note="Then it says what the next grade takes"><ScoreField Label="Score" Mix="MixEnum.Phoenix2" Value="986_540" /></State>
+        <State Label="Under your score"><FilledScoreForm Chart="Gargoyle.Chart" Mix="MixEnum.Phoenix2" Before="Gargoyle.Entry" Typed="new ScoreEntry(984_576)" /></State>
+        <State Label="Over the limit"><ScoreField Label="Score" Mix="MixEnum.Phoenix2" Value="1_000_001" /></State>
+        <State Label="One digit short" Note="After you leave the box, or press Save"><HalfTypedScoreField Label="Score" Mix="MixEnum.Phoenix2" Typed="98612" /></State>
+        <State Label="Saved with nothing in it"><ScoreField Label="Score" Mix="MixEnum.Phoenix2" Error="Type a score first." /></State>
+    </States>
+    <Example Of="typeof(Examples.ScoreForm.WhatItIsWorth)" Title="ScoreField is that box alone, for the calculators." Live="true" />
+</Section>
+
+<Section Title="Broken, or lower">
+    <div data-begins="871820|Broken,984576|Marvelous Game"><Example Of="typeof(Examples.ScoreForm.BrokenOrLower)" Title="Both take the old score’s place, so the button names what goes. Broken is the first in the list, over the plates." Live="true" /></div>
+</Section>
+
+<Section Title="What a contest adds">
+    <div data-begins="976358|Talented Game"><Example Of="typeof(Examples.ScoreForm.AWeeklyChart)" Title="A weekly chart keeps your higher score." Narrow="true" Live="true" /></div>
+</Section>
+
+<Section Title="When it can’t save">
+    <div data-begins="994289|Marvelous Game,994289|Marvelous Game"><Example Of="typeof(Examples.ScoreForm.WhenItCantSave)" Title="The first one fails once: press Save, and what you typed stays. In the second the line is down: you can still type, and nothing is sent later by itself." Live="true" /></div>
+</Section>
+
+@code {
+    private static readonly SampleScore Gargoyle = SampleScores.Of("Gargoyle - FULL SONG - S21");
+
+    internal static readonly RenderFragment Picture = @<FilledScoreForm Chart="SampleCharts.AltaleSingle" Mix="MixEnum.Phoenix2" Before="new ScoreEntry(987_821, PhoenixPlate.MarvelousGame)" Typed="new ScoreEntry(992_762, PhoenixPlate.MarvelousGame)" />;
+}

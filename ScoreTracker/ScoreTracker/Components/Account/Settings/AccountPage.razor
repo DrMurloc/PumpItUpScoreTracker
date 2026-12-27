@@ -1,0 +1,178 @@
+@using ScoreTracker.Identity.Contracts.Commands
+@using ScoreTracker.Identity.Contracts.Queries
+@using ScoreTracker.Web.Services.Localization
+@implements IAsyncDisposable
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IUiSettingsAccessor UiSettings
+@inject IJSRuntime Browser
+@inject TimeProvider Clock
+@inject Toasts Toasts
+@inject ILogger<AccountPage> Log
+
+<PageTitle>@L["Account"]</PageTitle>
+<AccountStyles />
+
+<div class="ac-page" id="@PageId" data-mix="@(_account == null ? null : Palettes.SlugFor(_account.Answers.SiteColors))">
+    <PageFrame>
+        <div class="ac-top">
+            <h1 class="piu-h1">@L["Account"]</h1>
+            <Button Href="/Logout" Icon="IconName.SignOut" Kind="Kind.Quiet">@L["Logout"]</Button>
+        </div>
+        @if (_account?.Answers.Leaving is { } leaving)
+        {
+            <div class="ac-notices">
+                <Notice Tone="Tone.Danger" Title="@L["Account: Your account is scheduled for deletion on {0}.", LongDate.WithTheWeekday(DateOnly.FromDateTime(leaving.PurgeAfter.LocalDateTime))]">
+                    <ChildContent>@L["Account: Until then your profile is hidden and your game tag is cleared."]</ChildContent>
+                    <Actions><Button Kind="Kind.Primary" Size="LibrarySize.Small" Busy="_isStaying" OnClick="StayAsync">@L["Account: Cancel deletion"]</Button></Actions>
+                </Notice>
+            </div>
+        }
+        <div class="ac-columns">
+            <div class="ac-side">
+                <YourRow Me="Me" Mix="_mix" IsShown="@(_isWide == false && _account != null)" />
+                <nav class="ac-list" aria-label="@L["Your settings"]">
+                    @foreach (var group in AccountSettings.Groups)
+                    {
+                        <section>
+                            <h2 class="piu-eyebrow"><Icon Name="group.Icon" />@group.Name(L)</h2>
+                            <ul class="piu-list">
+                                @foreach (var setting in group.Settings)
+                                {
+                                    @RowOf(setting)
+                                }
+                            </ul>
+                        </section>
+                    }
+                </nav>
+                <p class="ac-id"><span data-tip="@L["Used Primarily for debugging"]">@L["Id: {0}", Me.Id]</span><CopyButton IconOnly="true" Size="LibrarySize.Small" Label="@L["Copy your id"]" Text="@Me.Id.ToString()" Said="@L["Account: Copied to Clipboard!"]" /></p>
+            </div>
+            <div class="ac-stage">
+                <Dialog Id="@SheetId" Title="@(_open?.Title(L) ?? L["Account"])" Flush="true">
+                    @if (_open is { } open)
+                    {
+                        <section class="ac-pane" @key="open.Name">
+                            @if (_account == null)
+                            {
+                                <Loading Skeleton="SkeletonShape.Block" />
+                            }
+                            else
+                            {
+                                <CascadingValue Value="_account"><DynamicComponent Type="open.Part!" /></CascadingValue>
+                            }
+                        </section>
+                    }
+                </Dialog>
+            </div>
+        </div>
+    </PageFrame>
+</div>
+
+@code {
+    private const string PageId = "account-page";
+    private const string SheetId = "account-setting";
+
+    private AccountChanges? _account;
+    private AccountSetting? _open;
+    private MixEnum _mix;
+    private bool? _isWide;
+    private bool _isAsked;
+    private bool _isStaying;
+    private readonly TaskCompletionSource<IJSObjectReference> _script = new();
+    private DotNetObjectReference<AccountPage>? _self;
+
+    [Parameter] public AccountSetting? Opens { get; set; }
+
+    private User Me => _account?.Answers.User ?? CurrentUser.User;
+
+    protected override async Task OnInitializedAsync()
+    {
+        (_open, _isAsked) = (Opens ?? AccountSettings.First, Opens != null);
+        _mix = await UiSettings.GetSelectedMix();
+        _account = new AccountChanges(await AccountAnswers.ReadAsync(CurrentUser.User, _mix, Mediator), L, Toasts, Log, Clock, InvokeAsync, StateHasChanged);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _self = DotNetObjectReference.Create(this);
+        var script = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/account.js");
+        _isWide = await script.InvokeAsync<bool>("start", _self, PageId, SheetId, ForTheScript(AccountSettings.First), Opens == null ? null : ForTheScript(Opens));
+        if (_isWide == false && !_isAsked) _open = null;
+        _script.SetResult(script);
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void Turned(bool isWide, bool isOpen)
+    {
+        _isWide = isWide;
+        if (isWide) _open ??= AccountSettings.First;
+        else if (!isOpen) _open = null;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void Closed()
+    {
+        _open = null;
+        _account?.Leave();
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _account?.Dispose();
+        _self?.Dispose();
+        if (!_script.Task.IsCompletedSuccessfully) return;
+        try
+        {
+            var script = await _script.Task;
+            await script.InvokeVoidAsync("stop");
+            await script.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    private async Task OpenAsync(AccountSetting setting)
+    {
+        if (setting != _open) _account!.Leave();
+        (_open, _isAsked) = (setting, true);
+        StateHasChanged();
+        var script = await _script.Task;
+        await script.InvokeVoidAsync("show", ForTheScript(setting));
+    }
+
+    private static object ForTheScript(AccountSetting setting) => new { setting.Name, setting.Address };
+
+    private async Task StayAsync()
+    {
+        _isStaying = true;
+        try
+        {
+            await Mediator.Send(new CancelAccountDeletionCommand(Me.Id));
+            var me = await Mediator.Send(new GetUserByIdQuery(Me.Id)) ?? Me;
+            _account!.Learn(await AccountAnswers.ReadAsync(me, _mix, Mediator));
+            Toasts.Say(L["Account: Your account will not be deleted"]);
+            var login = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/helpers.js");
+            await login.InvokeVoidAsync("refreshLogin");
+        }
+        finally
+        {
+            _isStaying = false;
+        }
+    }
+
+    private RenderFragment RowOf(AccountSetting setting)
+    {
+        if (_account?.Answers is not { } answers) return @<ListRow @key="setting.Name" Title="" Load="Load.First" data-row="@setting.Name" />;
+        var isOpen = setting == _open;
+        return @<ListRow @key="setting.Name" Title="@setting.Title(L)" Load="Load.Ready" data-row="@setting.Name" data-open="@(isOpen ? "" : null)" aria-current="@(isOpen ? "true" : null)"
+                         Href="@(setting.Part == null ? setting.Address : null)" OnClick="@(setting.Part == null ? default : EventCallback.Factory.Create(this, () => OpenAsync(setting)))">
+            <Lead><span class="ac-pic">@setting.Picture(answers)</span></Lead>
+            <ChildContent>@if (setting.Warns(answers)) {<span class="ac-warns"><Icon Name="IconName.Careful" />@setting.Answer(answers, L)</span>} else {@setting.Answer(answers, L)}</ChildContent>
+        </ListRow>;
+    }
+}

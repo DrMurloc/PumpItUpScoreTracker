@@ -313,3 +313,30 @@ a drawing.
 - **GIVEN** a graph of PlayerSix's PUMBILITY by week, with three weeks missing
 - **WHEN** it is drawn
 - **THEN** the line stops before them and starts again after them
+
+### Requirement: LIB-027 The ways to sign in come in one order and bring you back
+The ways to sign in MUST stand in the order Discord, Google, PIUGAME, with an old Facebook sign-in after Discord while
+an account still holds one, and MUST be links that work without a script. Each MUST bring the reader back to the page
+they came from; an address that isn't a path on this site MUST be left out. Asked to prove another account, they MUST
+be that account's ways and no other. With the player's connected ways, each row MUST say whether it is connected, and
+the last one that is MUST NOT offer to disconnect it.
+
+#### Scenario: proving another account
+- **GIVEN** the account PlayerNine wants to merge signs in with Google alone
+- **WHEN** the ways to prove it are shown
+- **THEN** Google is offered, and neither Discord nor PIUGAME
+
+#### Scenario: an address from outside
+- **GIVEN** a link hands over `https://example.com/` as the page to come back to
+- **WHEN** the reader signs in from there
+- **THEN** they stay on this site
+
+### Requirement: LIB-028 A line that is picked can hold a box
+A choice drawn as lines MUST have one line picked at most and MUST answer the arrow keys. Where a line holds a box
+among its words, a press in the box or typing in it MUST pick that line, and picking another line MUST leave what was
+typed as it is.
+
+#### Scenario: a number in a line
+- **GIVEN** "Nothing glows" is picked, and the line "Top 10 %" holds a box for the number
+- **WHEN** the reader types 5 into that box
+- **THEN** "Top 5 %" is the line that is picked

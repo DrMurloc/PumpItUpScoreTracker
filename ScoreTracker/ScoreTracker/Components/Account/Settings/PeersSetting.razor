@@ -1,0 +1,23 @@
+@code {
+    private static readonly string[] Faces =
+    {
+        "https://piuimages.arroweclip.se/avatars/p2/0015ee3f24b5766ad193eee77d6e2a4e.png",
+        "https://piuimages.arroweclip.se/avatars/p2/38be9d13894a90c796c6dba77a72c49d.png",
+        "https://piuimages.arroweclip.se/avatars/p2/59cee2e0df4c4be1d318e986d491cc47.png"
+    };
+
+    public static readonly AccountSetting Setting = new("peers", l => l["Account: Your peers"])
+    {
+        Tab = "peers",
+        Answer = (answers, l) => Ticked(answers, l).ToArray() is { Length: > 0 } ticked ? InWords.ListOf(ticked) : l["Nobody, so scores render plain"],
+        Picture = answers => @<span class="ac-trio" data-off="@(answers.Peers.Any ? null : "")">@foreach (var face in Faces) {<img src="@face" alt="" />}</span>
+    };
+
+    private static IEnumerable<string> Ticked(AccountAnswers answers, IStringLocalizer<App> l)
+    {
+        if (answers.Peers.Rivals) yield return l["Rivals"];
+        foreach (var community in answers.PeerCommunities) yield return community.CommunityName;
+        if (answers.Peers.CompetitiveLevel) yield return l["Competitive level (peers)"];
+        if (answers.Peers.Pumbility) yield return l["PUMBILITY peers"];
+    }
+}

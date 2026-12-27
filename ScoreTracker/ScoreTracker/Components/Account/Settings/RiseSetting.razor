@@ -1,0 +1,8 @@
+@code {
+    public static readonly AccountSetting Setting = new("rise", l => l["RISE songs"])
+    {
+        Tab = "profile",
+        Answer = (answers, l) => answers.IsRiseLinked ? l["RISE linked"] : l["Not linked, so those songs are left out"],
+        Picture = answers => @<img class="ac-logo" src="@GamePictures.Logo(MixEnum.Rise)" alt="" data-off="@(answers.IsRiseLinked ? null : "")" />
+    };
+}

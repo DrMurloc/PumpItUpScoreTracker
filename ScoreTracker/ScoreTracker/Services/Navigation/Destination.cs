@@ -58,7 +58,14 @@ public sealed record Destination(
 
     public FeatureToggle? GoneWith { get; init; }
 
+    public (FeatureToggle Toggle, string Address)? MovesTo { get; init; }
+
     public IReadOnlyList<string> AlsoAt { get; init; } = Array.Empty<string>();
+
+    public Destination WhereItIsFor(DestinationViewer viewer)
+    {
+        return MovesTo is var (toggle, address) && viewer.Sees(toggle) ? this with { Address = address } : this;
+    }
 
     public string AddressFor(Guid me)
     {

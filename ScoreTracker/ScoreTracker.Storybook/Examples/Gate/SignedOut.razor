@@ -1,0 +1,33 @@
+<div class="pg-frame" data-trip @onopenchanged="_ => _isIn = true">
+    <div class="pg-bar"><span class="where" translate="no" role="status"><i>piuscores.arroweclip.se</i><b>/Pumbility</b></span>@if (_isIn) {<Button Size="Size.Small" Kind="Kind.Quiet" Icon="IconName.Restart" OnClick="() => _isIn = false">Start again</Button>}</div>
+    <div class="pg-page">
+        @if (_isIn)
+        {
+            <div class="pg-in">
+                @TotalOf(SampleRanking.Nightjar)
+                <div class="piu-charts">@foreach (var score in SampleScores.All.Take(6)) {<ChartCard @key="score.Name" Item="SampleScores.On(score.Name, MixEnum.Phoenix2)" />}</div>
+            </div>
+        }
+        else
+        {
+            <Gate Reason="GateReason.SignIn" Title="Sign in to see your PUMBILITY" Note="New here? Signing in creates your account automatically — no forms, no site password." Address="/Pumbility">
+                <Actions><SignInChoices ReturnTo="/Pumbility" /></Actions>
+                <Preview>
+                    <div class="pg-peek">
+                        @TotalOf(SampleRanking.Of(SamplePlayers.Holdtight))
+                        <div class="piu-charts">@foreach (var chart in _madeUp) {<ChartCard @key="chart.Chart.Id" Item="chart" />}</div>
+                    </div>
+                </Preview>
+            </Gate>
+        }
+    </div>
+</div>
+
+@code {
+    private static readonly ChartItem[] _madeUp = new[] { ("Dancing S20", 981_000, PhoenixPlate.TalentedGame), ("Giselle D22", 992_000, PhoenixPlate.MarvelousGame), ("GLORIA D21", 995_000, PhoenixPlate.MarvelousGame), ("Hi Bi D22", 976_000, PhoenixPlate.MarvelousGame) }
+        .Select(each => SampleScores.On(each.Item1, MixEnum.Phoenix2) with { Yours = [], Value = null, Score = new ScoreEntry(each.Item2, each.Item3) }).ToArray();
+
+    private bool _isIn;
+
+    private static RenderFragment TotalOf(SampleEntry player) => @<HeroNumber Label="PUMBILITY" Value="@($"{player.Pumbility:N2}")" Size="Size.Large" Ink="HeroInk.Gold" Note="@($"#{player.Place}")" />;
+}

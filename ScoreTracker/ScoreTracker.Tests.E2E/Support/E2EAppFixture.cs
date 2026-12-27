@@ -48,6 +48,7 @@ public sealed class E2EAppFixture : IAsyncLifetime
     public IDbContextFactory<ChartAttemptDbContext> DbContextFactory { get; private set; } = null!;
     public E2ESeedData Seed { get; private set; } = null!;
     public StatementLog Statements { get; } = new();
+    public IServiceProvider Site => _factory!.Services;
     public string ConnectionString => _sqlContainer?.GetConnectionString() ??
         throw new InvalidOperationException("Fixture not initialized. Call InitializeAsync first.");
 

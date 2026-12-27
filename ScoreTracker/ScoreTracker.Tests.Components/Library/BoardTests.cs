@@ -20,6 +20,48 @@ public sealed class BoardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "GAMELIB-018")]
+    public void ALineOfWordsStandsAtItsPlaceAndIsNoPlayer()
+    {
+        var four = SampleRanking.All.Take(4).ToArray();
+        var board = Board(four, p => p.Add(b => b.Find, (_, _) => Task.FromResult<IReadOnlyList<Found<SampleEntry>>>([])).Add(b => b.Between, above => above == 2 ? b => b.AddContent(0, "You aren’t here for them") : _ => { }));
+
+        Assert.Equal(["1", "2", "You aren’t here for them", "3", "4"], board.FindAll(".piu-board > li:not(.head)").Select(row => (row.QuerySelector(".place") ?? row).TextContent.Trim()));
+        Assert.Equal("4 players", board.Find(".count").TextContent);
+        Assert.Null(board.Find(".says").GetAttribute("aria-hidden"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "GAMELIB-018")]
+    [InlineData(0, "You aren’t here for them, 1, 2")]
+    [InlineData(2, "1, 2, You aren’t here for them")]
+    public void ItCanStandOverTheFirstRowAndUnderTheLast(int at, string rows)
+    {
+        var board = Board(SampleRanking.All.Take(2).ToArray(), p => p.Add(b => b.Between, above => above == at ? b => b.AddContent(0, "You aren’t here for them") : _ => { }));
+
+        Assert.Equal(rows, string.Join(", ", board.FindAll(".piu-board > li:not(.head)").Select(row => (row.QuerySelector(".place") ?? row).TextContent.Trim())));
+    }
+
+    [Theory]
+    [InlineData("page")]
+    [InlineData("card")]
+    [InlineData("nobody")]
+    [InlineData("waits")]
+    public void ABoardWithoutALineOfWordsIsDrawnAsItWasBeforeThereWereAny(string which)
+    {
+        var three = SampleRanking.All.Take(3).ToArray();
+        var board = which switch
+        {
+            "page" => Board(three, p => p.Add(b => b.You, You).Add(b => b.PageHref, page => $"?page={page}").Add(b => b.Gap, "2.35 to #753")),
+            "card" => Board(three, p => p.Add(b => b.You, You).Add(b => b.Top, 3).Add(b => b.PageHref, page => $"?page={page}")),
+            "nobody" => Board([]),
+            _ => Board([], p => p.Add(b => b.Load, Load.First))
+        };
+
+        Assert.Equal(File.ReadAllText(Path.Combine("Goldens", "Library", $"board-{which}.html")), board.Markup);
+    }
+
+    [Fact]
     [Trait("Verifies", "GAMELIB-007")]
     public void YourRowIsHeldUntilYourRealOneIsThereAndGoesToThePageWithYourPlace()
     {
@@ -260,5 +302,11 @@ public sealed class BoardTests : ComponentTestBase
         p.Add(b => b.Rows, SampleRanking.All.Take(count).Skip((page - 1) * 50).Take(50).ToArray()).Add(b => b.Columns, Pumbility).Add(b => b.You, You).Add(b => b.Count, count).Add(b => b.Page, page).Add(b => b.PageHref, to => $"?page={to}")
             .Add(b => b.Gap, "2.35 to #753").AddUnmatched("aria-label", "PUMBILITY");
         if (find != null) p.Add(b => b.Find, (words, _) => Task.FromResult<IReadOnlyList<Found<SampleEntry>>>(find(words).Select(entry => new Found<SampleEntry>(entry, FoundKind.Player, entry.Player.Name)).ToArray()));
+    });
+
+    private IRenderedComponent<Board<SampleEntry>> Board(IReadOnlyList<SampleEntry> rows, Action<ComponentParameterCollectionBuilder<Board<SampleEntry>>>? more = null) => RenderComponent<Board<SampleEntry>>(p =>
+    {
+        p.Add(b => b.Rows, rows).Add(b => b.Columns, Pumbility).Add(b => b.Count, rows.Count == 3 ? SampleRanking.All.Count : rows.Count).Add(b => b.Empty, "No rankings yet.");
+        more?.Invoke(p);
     });
 }
