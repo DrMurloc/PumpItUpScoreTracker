@@ -204,12 +204,11 @@ halfway MUST find the whole one. In every language a page's English name MUST ma
 
 ### Requirement: SEARCH-017 The search finds every page, and what is inside one
 The search MUST find the pages of the menu (see NAV-023), the other pages a player can open, and the parts of a page
-worth going to on their own, such as Planner under March of Murlocs or Sign-In Methods under Account, each only on the
-mixes that have it. A page MUST be found as the table says; between equals the menu's pages MUST come first, then those
-that belong to no other page. A row MUST say where its page lives: the page it belongs to, or else its group in the
-menu, "PIU Scores" or "Official" for the leaderboards; and a row found by a search word MUST show that word beside the
-name. A page that needs an account MUST be found for a visitor too, with "Sign in" in that spot;
-Logout MUST NOT.
+worth going to on their own, such as Planner under March of Murlocs or Ways to sign in under Account, each only on the
+mixes that have it. A page MUST be found as the table says; between equals the menu's pages MUST come first, then
+those that belong to no other page. A row MUST say where its page lives: the page it belongs to, or else its group in
+the menu, "PIU Scores" or "Official" for the leaderboards; and a row found by a search word MUST show that word beside
+the name. A page that needs an account MUST be found for a visitor too, with "Sign in" in that spot; Logout MUST NOT.
 
 | What is typed | Counts as (see SEARCH-016) |
 |---|---|

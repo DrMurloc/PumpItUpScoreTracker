@@ -11,12 +11,11 @@ claims:
 
 `/Account` is a signed-in player's own page. It lists their settings in three groups, each with its answer beside it.
 A row opens its setting, which starts with a window: a working piece of the site that the setting changes, so that a
-new player sees what it does. A row whose setting still has a tab of its own opens that tab (see ACCOUNT-020). This
-spec owns the page, the list, the window, how a change is saved and taken back, and the settings without a spec of
-their own: the username, the country, who can see the player, sharing with community tools, the "RISE linked" switch,
-the download of their scores and their personal API token. The specs ACCOUNT-020 names state the others. This spec
-also owns where every remembered choice on the site is kept, the background endpoint the Weekly Charts page saves its
-choices through, and the content lock the maintainer sets on `/Admin`.
+new player sees what it does. This spec owns the page, the list, the window, how a change is saved and taken back, and
+the settings without a spec of their own: the username, the country, who can see the player, sharing with community
+tools, the "RISE linked" switch, the download of their scores and their personal API token. The specs ACCOUNT-020
+names state the others. This spec also owns where every remembered choice on the site is kept, the background endpoint
+the Weekly Charts page saves its choices through, and the content lock the maintainer sets on `/Admin`.
 
 ## Requirements
 
@@ -85,15 +84,19 @@ CMTY-013).
 - **WHEN** they make it public on `/Account`
 - **THEN** `UserUpdatedEvent` is published for PlayerFour with `IsPublic` true
 
-### Requirement: ACCOUNT-007 The Profile tab carries the Hardmode switch
-The Profile tab MUST carry the "Hardmode" switch with its caption, the same switch as the one under the Hardmode
-tab's number; how it saves is HARDMODE-014's, and what it shows and hides HARDMODE-015's.
+### Requirement: ACCOUNT-007 Hardmode, and where it shows
+The setting MUST carry the switch "Show Hardmode", the same switch as the one under the Hardmode tab's number, with
+"On your session page, your Discord session cards and the highlight feeds. Your Hardmode number and board place are
+kept either way.", and a link "Your Hardmode number" to that tab; how it saves is HARDMODE-014's, and what it shows
+and hides HARDMODE-015's. Its window, "On your session page", MUST show the player's latest Phoenix 2 session in
+short, its milestones and up to three of its scores, with Hardmode's own milestone and marks while the switch is on
+and without them while it is off, as the Sessions page would show them.
 
-#### Scenario: turning Hardmode on from the Profile tab
-- **GIVEN** PlayerFive is on the Profile tab with the Hardmode switch off
-- **WHEN** they turn the switch on
-- **THEN** it reads on and their Hardmode switch is saved on
-- **AND** the page does not reload
+#### Scenario: turning Hardmode on
+- **GIVEN** PlayerFive's Hardmode switch is off, and their latest session moved their Hardmode number
+- **WHEN** they turn "Show Hardmode" on
+- **THEN** their Hardmode switch is saved on
+- **AND** the session in the window shows its Hardmode milestone
 
 ### Requirement: ACCOUNT-008 Who can see you asks before it changes anything
 The setting MUST offer two cards, Public, "Everyone, signed in or not.", and Private, "Only you, members of your
@@ -273,22 +276,26 @@ MUST leave the name as it is.
 - **WHEN** the maintainer unlocks the account
 - **THEN** the account is still named STEPKID
 
-### Requirement: ACCOUNT-018 The Profile tab carries the RISE linked switch
-Under the Hardmode switch the Profile tab MUST carry a "RISE linked" switch that shows whether the player counts as linked
-(see CHANNEL-015), with the caption "Some Phoenix 2 songs open only with a linked RISE account. While this is off, tier
-lists and suggestions leave them out.", followed, while it is on because of their scores alone, by "It's on because you
-have a score on one of their doubles." Pressing it MUST save the choice on the account (`Universal__RiseLinked`, see
-ACCOUNT-014) without reloading the page, and a saved choice, on or off, MUST win over their scores from then on.
+### Requirement: ACCOUNT-018 RISE songs, and whether the player counts as linked
+The setting MUST carry a "RISE linked" switch that shows whether the player counts as linked (see CHANNEL-015), with
+the caption "Some Phoenix 2 songs open only with a linked RISE account. While this is off, tier lists and suggestions
+leave them out.", followed, while it is on because of their scores alone, by "It's on because you have a score on one
+of their doubles." Flipping it MUST save the choice on the account (`Universal__RiseLinked`, see ACCOUNT-014 and
+ACCOUNT-023), and a saved choice, on or off, MUST win over their scores from then on. Its window, "On your tier list",
+MUST show some charts of one Phoenix 2 folder that holds such songs, the one nearest the player's competitive level,
+with those songs among them while the switch is on, and while it is off without them and with the line the tier lists
+show in their place (see TIERS-027).
 
 #### Scenario: on by itself
 - **GIVEN** PlayerSix has never touched the switch and has a score on Skybound D20 on Phoenix 2
-- **WHEN** they open the Profile tab
+- **WHEN** they open RISE songs
 - **THEN** the switch reads on, and its caption ends "It's on because you have a score on one of their doubles."
 
 #### Scenario: turned off by hand
 - **GIVEN** PlayerSix's switch is on because of that score
-- **WHEN** they turn it off and open the Profile tab again
-- **THEN** it reads off
+- **WHEN** they turn it off
+- **THEN** the RISE songs leave the window
+- **AND** the switch reads off when they open the setting again
 
 ### Requirement: ACCOUNT-019 The settings, each with its answer
 `/Account` MUST list the settings in the table, in its order and under its three headings, each on a row with its
@@ -328,7 +335,8 @@ open Ways to sign in whatever else it says.
 | Your name and picture | `open=name` | AVATAR-004, ACCOUNT-003, ACCOUNT-005, ACCOUNT-024 |
 | Who can see you | `open=visibility` | ACCOUNT-008, ACCOUNT-024 |
 | Community tools | `open=tools` | ACCOUNT-009 |
-| Hardmode, RISE songs | `tab=profile`, the Profile tab | ACCOUNT-007, ACCOUNT-018 |
+| Hardmode | `open=hardmode` | ACCOUNT-007 |
+| RISE songs | `open=rise` | ACCOUNT-018 |
 | Your data | `open=data` | ACCOUNT-010, ACCOUNT-025 |
 | Undo an import, in Your data | `open=undo`, `/Account/Data/Undo` | UNDO-005 |
 | Delete scores and other data, in Your data | `open=delete`, `/Account/Data/Delete` | DELDATA-001 |

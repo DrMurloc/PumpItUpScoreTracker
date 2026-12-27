@@ -207,13 +207,13 @@ from the next time a surface in HARDMODE-015 reads it.
 | Where | Off | On |
 |---|---|---|
 | The row under the Hardmode tab's number | "**Hardmode is off for you.** Your number and board place are real either way — turn it on to see Hardmode on your sessions, your Discord cards and the highlight feeds." and a "Turn on Hardmode" button | "Hardmode is on. It shows on your sessions, your Discord cards and the highlight feeds." and a "Turn Off" button |
-| `/Account`, the Profile tab's "Hardmode" switch (see ACCOUNT-007) | the switch off | the switch on |
+| Hardmode, on `/Account` (see ACCOUNT-007) | the switch off | the switch on |
 
 #### Scenario: turning it on from the tab
 - **GIVEN** PlayerSixteen has never touched the Hardmode switch
 - **WHEN** they press "Turn on Hardmode" under their Hardmode number
 - **THEN** the row reads "Hardmode is on. It shows on your sessions, your Discord cards and the highlight feeds."
-- **AND** the Profile tab's "Hardmode" switch reads on
+- **AND** "Show Hardmode" on `/Account` is on
 
 ### Requirement: HARDMODE-015 The switch decides where Hardmode is shown, never what is counted
 A player's Hardmode switch MUST decide whether the Hardmode facts of that player's scores are shown on the surfaces in
