@@ -14,6 +14,18 @@ public sealed class SessionCardsTests(StorybookFixture storybook) : IClassFixtur
         }).map(day => day.textContent)
         """;
 
+    private const string WritesDownWhatHappens = """
+        button => {
+          const title = button.closest('.piu-importbar').querySelector('.words > b'); let was = title.textContent; window.seen = { lost: 0, starts: 0, said: new Set() };
+          button.addEventListener('blur', () => { seen.lost++; });
+          new MutationObserver(() => {
+            if (button.getAttribute('aria-busy') !== 'true') return;
+            if (!seen.said.size) button.click();
+            seen.said.add(button.textContent.trim()); if (title.textContent !== was && title.textContent.startsWith('Signing in')) seen.starts++; was = title.textContent;
+          }).observe(button.closest('.piu-importbar'), { subtree: true, childList: true, attributes: true, characterData: true });
+        }
+        """;
+
     [Theory]
     [Trait("Verifies", "GAMELIB-026")]
     [InlineData(Engine.Chrome)]
@@ -73,6 +85,7 @@ public sealed class SessionCardsTests(StorybookFixture storybook) : IClassFixtur
     {
         var page = await storybook.OpenAsync("/Components/SessionCard", engine: engine);
         var phone = page.Locator(".ex-phone .piu-sessioncard");
+        await page.EvaluateAsync("document.fonts.ready");
 
         foreach (var card in await phone.AllAsync()) Assert.InRange((await card.BoundingBoxAsync())!.Height, 80, 108);
         await Expect(phone.Last).ToBeDisabledAsync();
@@ -90,17 +103,13 @@ public sealed class SessionCardsTests(StorybookFixture storybook) : IClassFixtur
         var bar = page.Locator("#from-the-press-to-the-end .live:not([aria-busy]) .piu-importbar");
         var button = bar.Locator(".piu-btn");
         await button.FocusAsync();
-        await button.EvaluateAsync("button => { button.lost = 0; button.addEventListener('blur', () => { button.lost++; }); }");
+        await button.EvaluateAsync(WritesDownWhatHappens);
 
         await page.Keyboard.PressAsync("Enter");
-        await Expect(button).ToHaveAttributeAsync("aria-busy", "true");
-        await Expect(button).ToHaveTextAsync("Importing");
-        await page.Keyboard.PressAsync("Enter");
-        await Expect(bar.Locator("[role=progressbar]")).ToHaveCountAsync(1, new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
         await Expect(bar).ToHaveAttributeAsync("data-tone", "ok", new LocatorAssertionsToHaveAttributeOptions { Timeout = 60_000 });
 
         await Expect(button).ToBeFocusedAsync();
-        Assert.Equal(0, await button.EvaluateAsync<int>("button => button.lost"));
+        Assert.Equal("lost 0 times, started once, busy it said Importing", await page.EvaluateAsync<string>("`lost ${seen.lost} times, started ${seen.starts === 1 ? 'once' : seen.starts}, busy it said ${[...seen.said].join(' and ')}`"));
     }
 
     [Theory]
