@@ -318,7 +318,10 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
                 await route.ContinueAsync();
             });
             await page.AddInitScriptAsync(SaysTheTabsIn + """
-                addEventListener('DOMContentLoaded', () => { document.head.insertAdjacentHTML('beforeend', `<style>:root { --font-display: 'Barlow Condensed', Verdana, 'DejaVu Sans' !important }</style>`); sayTabsIn(['Settimana', 'Mese', 'Novità']); });
+                new MutationObserver((_, own) => {
+                    if (!document.querySelector('.wk-line .piu-tabs + *')) return; own.disconnect();
+                    document.head.insertAdjacentHTML('beforeend', `<style>:root { --font-display: 'Barlow Condensed', Verdana, 'DejaVu Sans' !important }</style>`); sayTabsIn(['Settimana', 'Mese', 'Novità']);
+                }).observe(document, { subtree: true, childList: true });
                 """);
         });
         const string row = "document.querySelector('.wk-line .piu-tabs')";
