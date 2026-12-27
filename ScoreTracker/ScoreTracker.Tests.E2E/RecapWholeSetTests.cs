@@ -38,8 +38,8 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
                 { "is": "BlameAndThankThesePeople", "stepArtist": "EXC", "songArtist": "BanYa", "sessions": 9,
                   "stepArtists": [{ "artist": "EXC", "sessions": 7 }], "songArtists": [{ "artist": "BanYa", "sessions": 5 }] }
               ] },
-              "theWholeSet": { "yours": 4 },
-              "known": ["{{_stranger}}", "{{_companion}}"], "knownFrom": { "{{crew}}": ["{{_stranger}}", "{{_companion}}"] }
+              "theWholeSet": {},
+              "knownFrom": { "{{crew}}": ["{{_stranger}}", "{{_companion}}"] }
             }
             """);
         var player = Guid.Parse(_recap.Split('/')[2]);

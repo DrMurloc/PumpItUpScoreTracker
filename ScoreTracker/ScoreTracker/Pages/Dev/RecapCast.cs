@@ -12,7 +12,7 @@ namespace ScoreTracker.Web.Pages.Dev;
 public sealed partial class RecapCast(string folder)
 {
     public const string Self = "self";
-    private const string Stranger = "stranger";
+    public const string Stranger = "stranger";
     private const string Player = "0";
     private const int NobodyInTheMocks = 1_000_000;
 
@@ -45,6 +45,7 @@ public sealed partial class RecapCast(string folder)
         var groups = new MockedGroups(told, IdOf);
         var doors = new MockedDoors(told, ChartCalled, IdOf, _things);
         var start = new MockedStart(told, ChartCalled);
+        var known = doors.Known();
         if (start.InItsPlace(isLate, viewer == Self) is { } page)
             return new SeenRecap(IdOf(Player), viewer == Self, people, null) { InItsPlace = page, IsSeenBySomebodySignedIn = viewer != Stranger };
 
@@ -54,14 +55,15 @@ public sealed partial class RecapCast(string folder)
             HardestPass = start.HardestPass(), Next = start.Next(), Cover = CoverOf(told), Goodbye = GoodbyeOf(told),
             Numbers = new MockedNumbers(told, ChartCalled).Read(IsTheCrossover(told)), Year = YearOf(told), Type = TypeOf(told), Early = EarlyOf(told),
             Grudge = plays.Grudge(), Rise = plays.Rise(), OlderMixes = plays.OlderPumps(), CoOps = plays.CoOps(),
-            Flag = groups.Flag(), Community = groups.Community(), Card = CardOf(told), More = doors.More(), InTheWorld = doors.InTheWorld(),
-            TheWholeSet = doors.TheWholeSet(), Known = doors.Known()
+            Flag = groups.Flag(), Communities = groups.CommunitySeenBy(viewer) is { } community ? [community] : [], Card = CardOf(told), More = doors.More(), InTheWorld = doors.InTheWorld(),
+            TheWholeSet = doors.TheWholeSet(), KnownFrom = new Dictionary<Guid, IReadOnlyList<Guid>> { [Guid.Empty] = known },
+            SongsWith = known.Index().ToDictionary(person => person.Item, person => known.Length - person.Index)
         })
         {
             IsSeenBySomebodySignedIn = viewer != Stranger, WorkedOutOn = new DateOnly(2027, 1, 14), Shared = SharedOf(told, groups),
             Summaries = told.GetProperty("people").EnumerateObject().Where(person => people.ContainsKey(IdOf(person.Name)))
                 .ToDictionary(person => IdOf(person.Name), person => _things.SummaryOf(person.Value, ChartCalled)),
-            Communities = groups.CommunitiesNamedTo(viewer)
+            Communities = groups.NamesOfCommunities()
         };
     }
 

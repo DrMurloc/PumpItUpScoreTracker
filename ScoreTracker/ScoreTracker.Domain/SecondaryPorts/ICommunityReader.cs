@@ -18,6 +18,6 @@ public interface ICommunityReader
 
     Task<IReadOnlyList<PlayerMadeCommunity>> GetPlayerMadeCommunities(CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyDictionary<Guid, Name>> GetNamesReadBy(Guid? viewerId, IReadOnlyCollection<Guid> communityIds,
+    Task<IReadOnlyList<ReadableCommunity>> GetPlayerMadeCommunitiesReadBy(Guid? viewerId,
         CancellationToken cancellationToken = default);
 }

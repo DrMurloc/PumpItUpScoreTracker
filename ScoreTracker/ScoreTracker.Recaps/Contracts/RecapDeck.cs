@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Recaps.Contracts;
@@ -37,7 +38,9 @@ public sealed record RecapDeck(IReadOnlyList<PlainFacts> Facts)
 
     public FlagSlide? Flag { get; init; }
 
-    public CommunitySlide? Community { get; init; }
+    public IReadOnlyList<CommunitySlide> Communities { get; init; } = Array.Empty<CommunitySlide>();
+
+    [JsonIgnore] public CommunitySlide? Community => Communities.FirstOrDefault();
 
     public CardSlide? Card { get; init; }
 
@@ -49,9 +52,9 @@ public sealed record RecapDeck(IReadOnlyList<PlainFacts> Facts)
 
     public WhatComesNext? Next { get; init; }
 
-    public IReadOnlyList<Guid> Known { get; init; } = Array.Empty<Guid>();
-
     public IReadOnlyDictionary<Guid, IReadOnlyList<Guid>> KnownFrom { get; init; } = new Dictionary<Guid, IReadOnlyList<Guid>>();
+
+    public IReadOnlyDictionary<Guid, int> SongsWith { get; init; } = new Dictionary<Guid, int>();
 
     public IReadOnlyList<MixEnum> MixesOfItsCharts()
     {
@@ -69,31 +72,38 @@ public sealed record RecapDeck(IReadOnlyList<PlainFacts> Facts)
     {
         return new[]
         {
-            Known, Year?.Known, Type?.Known, Flag?.Others.Select(one => one.Id), Community?.Others.Select(one => one.Id),
+            Known(), Year?.Known, Type?.Known, Flag?.Others.Select(one => one.Id), Community?.Others.Select(one => one.Id),
             More?.Doors.OfType<MoreDoor.DancePartner>().Select(partner => partner.PersonId), InTheWorld?.InFirstToo
-        }.OfType<IEnumerable<Guid>>().SelectMany(people => people).Where(person => person != Guid.Empty);
+        }.OfType<IEnumerable<Guid>>().SelectMany(people => people);
+    }
+
+    public IReadOnlyList<Guid> Known()
+    {
+        return ClosestFirst(KnownFrom.Values.SelectMany(people => people).Distinct(), person => person);
     }
 
     public RecapDeck ForSomebodyWhoMayRead(IReadOnlyCollection<Guid> communities)
     {
-        var known = KnownFrom.Where(community => communities.Contains(community.Key)).SelectMany(community => community.Value).ToHashSet();
-        var mayReadTheirs = Community == null || communities.Contains(Community.CommunityId);
-        if (mayReadTheirs && Known.All(known.Contains)) return this;
-
-        return this with
+        var deck = this with { KnownFrom = KnownFrom.Where(community => communities.Contains(community.Key)).ToDictionary() };
+        var known = deck.Known();
+        return deck with
         {
-            Known = Known.Where(known.Contains).ToArray(),
-            Year = Year == null ? null : Year with { Known = Year.Known.Where(known.Contains).ToArray() },
-            Type = Type == null ? null : Type with { Known = Type.Known.Where(known.Contains).ToArray() },
-            Flag = Flag == null ? null : Flag with { Others = KnownFirst(Flag.Others, one => one.Id) },
-            InTheWorld = InTheWorld == null ? null : InTheWorld with { InFirstToo = KnownFirst(InTheWorld.InFirstToo, one => one) },
-            Community = mayReadTheirs ? Community : Community! with { Others = Community.Others.Select(one => Somebody.Unnamed(one.Type)).ToArray() }
+            Year = Year == null ? null : Year with { Known = known.Where(Year.Known.Contains).ToArray() },
+            Type = Type == null ? null : Type with { Known = known.Where(Type.Known.Contains).ToArray() },
+            Flag = Flag == null
+                ? null
+                : Flag with { Others = deck.ClosestFirst(Flag.Others, one => one.Id), Known = Flag.Others.Count(one => known.Contains(one.Id)) },
+            Communities = Communities.Where(slide => communities.Contains(slide.CommunityId))
+                .Select(slide => slide with { Others = deck.ClosestFirst(slide.Others, one => one.Id) }).ToArray(),
+            InTheWorld = InTheWorld == null ? null : InTheWorld with { InFirstToo = deck.ClosestFirst(InTheWorld.InFirstToo, one => one) }
         };
+    }
 
-        T[] KnownFirst<T>(IEnumerable<T> people, Func<T, Guid> idOf)
-        {
-            return people.OrderByDescending(one => known.Contains(idOf(one)))
-                .ThenBy(one => known.Contains(idOf(one)) ? Guid.Empty : idOf(one)).ToArray();
-        }
+    private T[] ClosestFirst<T>(IEnumerable<T> people, Func<T, Guid> idOf)
+    {
+        var communitiesWith = KnownFrom.Values.SelectMany(others => others).CountBy(other => other).ToDictionary();
+        return people.OrderByDescending(one => communitiesWith.ContainsKey(idOf(one)))
+            .ThenByDescending(one => SongsWith.GetValueOrDefault(idOf(one)))
+            .ThenByDescending(one => communitiesWith.GetValueOrDefault(idOf(one))).ThenBy(idOf).ToArray();
     }
 }

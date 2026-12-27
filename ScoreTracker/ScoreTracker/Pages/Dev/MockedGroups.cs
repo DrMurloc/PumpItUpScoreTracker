@@ -6,7 +6,7 @@ namespace ScoreTracker.Web.Pages.Dev;
 public sealed class MockedGroups(JsonElement told, Func<string, Guid> idOf)
 {
     private const string Player = "0";
-    private const string ACommunity = "2000000";
+    private const int ACommunity = 2_500_000;
     private const int NobodyInTheMocks = 1_000_000;
 
     private static readonly IReadOnlyDictionary<string, GroupBoard2026> Called = new Dictionary<string, GroupBoard2026>
@@ -43,11 +43,13 @@ public sealed class MockedGroups(JsonElement told, Func<string, Guid> idOf)
         };
     }
 
-    public CommunitySlide? Community()
+    public CommunitySlide? CommunitySeenBy(string viewer)
     {
         if (MockedDeck.SlideOf(told, "crew") is not { } slide) return null;
 
         var facts = MockedDeck.FactsOf(told, "crew")!.Value;
+        if (viewer == RecapCast.Stranger && facts.GetProperty("private").GetBoolean()) return null;
+
         var players = MockedDeck.LinesOf(slide).First();
         var counts = players.GetProperty("a").EnumerateArray().Where(value => value.TryGetProperty("v", out _))
             .Select(value => value.GetProperty("v").GetInt32()).ToArray();
@@ -62,23 +64,20 @@ public sealed class MockedGroups(JsonElement told, Func<string, Guid> idOf)
 
     public GroupBoards<string> Flags()
     {
-        return Boards("flag", "flags:", (country, _) => country!) with { EveryGroupIsTopThreeAtSomething = true };
+        return Boards("flag", "flags:", country => country) with { EveryGroupIsTopThreeAtSomething = true };
     }
 
     public GroupBoards<Guid> Communities()
     {
-        return Boards("crew", "communities", (name, i) => name == null ? idOf($"{ACommunity[0]}{i:000000}") : CommunityCalled(name)) with
+        return Boards("crew", "communities", CommunityCalled) with
         {
             Groups = MockedDeck.FactsOf(told, "crew") is { } facts ? facts.GetProperty("of").GetInt32() : 0
         };
     }
 
-    public IReadOnlyDictionary<Guid, string> CommunitiesNamedTo(string viewer)
+    public IReadOnlyDictionary<Guid, string> NamesOfCommunities()
     {
-        var hidden = viewer == "stranger" && MockedDeck.FactsOf(told, "crew") is { } facts && facts.GetProperty("private").GetBoolean()
-            ? facts.GetProperty("name").GetString()
-            : null;
-        return _communities.Where(community => community.Key != hidden).ToDictionary(community => community.Value, community => community.Key);
+        return _communities.ToDictionary(community => community.Value, community => community.Key);
     }
 
     public static PlayerType2026? TypeCalled(string? name)
@@ -116,19 +115,17 @@ public sealed class MockedGroups(JsonElement told, Func<string, Guid> idOf)
         return ordered.ToArray();
     }
 
-    private GroupBoards<TGroup> Boards<TGroup>(string slide, string told2, Func<string?, int, TGroup> group) where TGroup : notnull
+    private GroupBoards<TGroup> Boards<TGroup>(string slide, string told2, Func<string, TGroup> group) where TGroup : notnull
     {
         var boards = new Dictionary<GroupBoard2026, IReadOnlyList<Standing<TGroup>>>();
         if (MockedDeck.FactsOf(told, slide) is not { } facts || !facts.TryGetProperty("boards", out var all)) return new GroupBoards<TGroup>(0, boards);
 
-        var unnamed = 0;
         foreach (var board in all.EnumerateArray())
         {
             var rows = board.GetProperty("top").EnumerateArray().ToList();
             if (board.TryGetProperty("mine", out var mine) && rows.All(row => row[1].GetString() != mine[1].GetString())) rows.Add(mine);
-            boards[Called[board.GetProperty("board").GetString()!]] = rows.Select(row => new Standing<TGroup>(
-                group(row[1].GetString(), row[1].ValueKind == JsonValueKind.Null ? ++unnamed : 0), row[0].GetInt32(),
-                FigureOf(row[2].GetProperty("a")[0]))).ToArray();
+            boards[Called[board.GetProperty("board").GetString()!]] = rows.Where(row => row[1].ValueKind != JsonValueKind.Null)
+                .Select(row => new Standing<TGroup>(group(row[1].GetString()!), row[0].GetInt32(), FigureOf(row[2].GetProperty("a")[0]))).ToArray();
         }
 
         var claim = MockedDeck.SlideOf(told, slide) is { } said
@@ -144,6 +141,6 @@ public sealed class MockedGroups(JsonElement told, Func<string, Guid> idOf)
 
     private Guid CommunityCalled(string name)
     {
-        return _communities.TryGetValue(name, out var id) ? id : _communities[name] = idOf($"{int.Parse(ACommunity) + 500_000 + _communities.Count}");
+        return _communities.TryGetValue(name, out var id) ? id : _communities[name] = idOf($"{ACommunity + _communities.Count}");
     }
 }

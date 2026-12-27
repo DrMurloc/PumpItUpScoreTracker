@@ -46,7 +46,7 @@ public sealed class OpenedRecap(RecapEdition edition, SeenRecap seen, IEnumerabl
         new(seen.Deck ?? Nothing, seen.Shared, seen.Summaries.GetValueOrDefault(seen.PlayerId) ?? new RecapSummary(false));
 
     public IReadOnlyList<RecapPerson> Known { get; } =
-        (seen.Deck ?? Nothing).Known.Select(seen.People.GetValueOrDefault).OfType<RecapPerson>().ToArray();
+        (seen.Deck ?? Nothing).Known().Select(seen.People.GetValueOrDefault).OfType<RecapPerson>().ToArray();
 
     public bool HasPagesOfTheThings => Deck.Year != null || Deck.TheWholeSet != null || EverybodySeen.Any(person => person != Player);
 
@@ -114,9 +114,9 @@ public sealed class OpenedRecap(RecapEdition edition, SeenRecap seen, IEnumerabl
         return _numbers[person.Id];
     }
 
-    public string? NameOfCommunity(Guid id)
+    public string NameOfCommunity(Guid id)
     {
-        return seen.Communities.GetValueOrDefault(id);
+        return seen.Communities[id];
     }
 
     public string NewId()

@@ -92,9 +92,9 @@
     {
         <MoreFromYourYear Doors="_doors" />
     }
-    @if (Recap.Deck.TheWholeSet is { } theWholeSet)
+    @if (Recap.Deck.TheWholeSet != null)
     {
-        <TheWholeSet Slide="theWholeSet" />
+        <TheWholeSet />
     }
     @if (Recap is { IsYours: true, Deck.Next: { } next })
     {
