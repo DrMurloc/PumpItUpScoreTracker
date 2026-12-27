@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 using ScoreTracker.Communities.Contracts;
 using ScoreTracker.PlayerProgress.Contracts;
@@ -27,7 +26,6 @@ public sealed record MapNumbers(string Json, IReadOnlyList<SignificantWin> Lines
 
         return new MapNumbers(JsonSerializer.Serialize(new
         {
-            Culture = CultureInfo.CurrentCulture.Name,
             Now = now.ToUnixTimeSeconds(),
             Today = answers.Today.DayNumber - DateOnly.FromDateTime(DateTime.UnixEpoch).DayNumber,
             You = players.FirstOrDefault(player => player.UserId == answers.Reader?.Id) is { } you ? by[you.UserId] : -1,
@@ -109,7 +107,7 @@ public sealed record MapNumbers(string Json, IReadOnlyList<SignificantWin> Lines
         return cell[..(Array.FindLastIndex(cell, each => each is not 0) + 1)];
     }
 
-    private static object Sum(ActivityStat stat, double sum)
+    internal static object Sum(ActivityStat stat, double sum)
     {
         return stat == ActivityStat.Pumbility && sum > 0 ? PumbilityFormat.Gain(sum) : sum;
     }

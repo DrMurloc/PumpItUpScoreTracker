@@ -9,8 +9,8 @@ namespace ScoreTracker.Tests.Components;
 public sealed class RecapCommunityTests : RecapTestBase
 {
     private static readonly Guid Crew = Guid.NewGuid();
-    private static readonly Guid Secret = Guid.NewGuid();
-    private static readonly Guid Open = Guid.NewGuid();
+    private static readonly Guid AheadOfIt = Guid.NewGuid();
+    private static readonly Guid Another = Guid.NewGuid();
 
     private static readonly RecapPerson[] People = PeopleNamed("PLAYERTWO", "PLAYERTHREE");
 
@@ -19,7 +19,7 @@ public sealed class RecapCommunityTests : RecapTestBase
         return new RecapShared(1_146)
         {
             Communities = new GroupBoards<Guid>(27, ours.ToDictionary(own => own.Board, own => (IReadOnlyList<Standing<Guid>>)
-                new[] { new Standing<Guid>(Secret, 1, 90), new Standing<Guid>(Open, 2, 80), new Standing<Guid>(Crew, own.Place, 70) }
+                new[] { new Standing<Guid>(AheadOfIt, 1, 90), new Standing<Guid>(Another, 2, 80), new Standing<Guid>(Crew, own.Place, 70) }
                     .OrderBy(standing => standing.Place).ToArray()))
         };
     }
@@ -30,13 +30,12 @@ public sealed class RecapCommunityTests : RecapTestBase
     }
 
     private IRenderedComponent<Web.Components.Recaps.Year2026.Deck> DrawCrew(CommunitySlide crew, RecapShared? shared = null,
-        bool isYours = true, bool mayReadItsName = true, PlayerType2026 own = PlayerType2026.Regular, FlagSlide? flag = null)
+        bool isYours = true, PlayerType2026 own = PlayerType2026.Regular, FlagSlide? flag = null)
     {
-        var names = new Dictionary<Guid, string> { [Open] = "Step Club" };
-        if (mayReadItsName) names[Crew] = "Example Crew";
-        return Draw(Seen(SeenBy(DeckOf() with { Community = crew, Flag = flag, Type = AType(own) }, isYours, People) with
+        return Draw(Seen(SeenBy(DeckOf() with { Communities = [crew], Flag = flag, Type = AType(own) }, isYours, People) with
         {
-            Shared = shared ?? new RecapShared(1_146), Communities = names
+            Shared = shared ?? new RecapShared(1_146),
+            Communities = new Dictionary<Guid, string> { [Crew] = "Example Crew", [AheadOfIt] = "Night Shift", [Another] = "Step Club" }
         }));
     }
 
@@ -101,31 +100,14 @@ public sealed class RecapCommunityTests : RecapTestBase
         Assert.Equal("Five players on Phoenix 2, in Example Crew.", Words(deck.Find(".crew .many")));
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    [Trait("Verifies", "Y26FLAG-005")]
-    public void WhoMayNotReadItsNameReadsYourCommunityAndNothingGivesItAway(bool nobodyDoesItMore)
-    {
-        var deck = DrawCrew(With([new Somebody(People[0].Id, PlayerType2026.Grinder), .. Hidden(3, null)]) with { NobodyDoesItMore = nobodyDoesItMore },
-            Boards((GroupBoard2026.Songs, 3)), false, false);
-
-        Assert.Equal("Your community", Words(deck.Find(".crew .cloth")));
-        Assert.Equal("Five players on Phoenix 2.", Words(deck.Find(".crew .many")));
-        Assert.Equal(new[] { "A community", "Step Club", "Your community" }, Behind(deck, "sh-boards").QuerySelectorAll(".row .nm").Select(Words));
-        Assert.DoesNotContain("Example Crew", deck.Markup);
-        Assert.DoesNotContain(Crew.ToString(), deck.Markup);
-        Assert.DoesNotContain(Secret.ToString(), deck.Markup);
-        Assert.DoesNotContain("private", deck.Markup, StringComparison.OrdinalIgnoreCase);
-    }
-
     [Fact]
-    [Trait("Verifies", "Y26FLAG-005")]
-    public void ThePlayerReadsThatACommunityTheyAreNotInIsPrivate()
+    [Trait("Verifies", "Y26FLAG-007")]
+    [Trait("Verifies", "Y26FLAG-010")]
+    public void EveryBoardNamesTheCommunitiesOnItAndSaysHowManyAreRanked()
     {
         var page = Behind(DrawCrew(With(Hidden(4, null)), Boards((GroupBoard2026.Songs, 3))), "sh-boards");
 
-        Assert.Equal(new[] { "A private community", "Step Club", "Example Crew" }, page.QuerySelectorAll(".row .nm").Select(Words));
+        Assert.Equal(new[] { "Night Shift", "Step Club", "Example Crew" }, page.QuerySelectorAll(".row .nm").Select(Words));
         Assert.Equal("27 communities with five players or more.", Words(page.QuerySelector(".rule")!));
     }
 
@@ -138,11 +120,11 @@ public sealed class RecapCommunityTests : RecapTestBase
         var deck = DrawCrew(With([
             .. hidden, new Somebody(People[0].Id, PlayerType2026.Grinder), new Somebody(People[1].Id, PlayerType2026.Grinder),
             .. Hidden(12, PlayerType2026.Loyalist), .. Hidden(1, null)
-        ]), isYours: false, mayReadItsName: false);
+        ]), isYours: false);
 
         Assert.Equal("sh-crew-community", deck.Find(".crew .gate button").GetAttribute("data-sheet"));
         var page = Behind(deck, "sh-crew-community");
-        Assert.Equal("Your community", Words(page.QuerySelector("h2")!));
+        Assert.Equal("Example Crew", Words(page.QuerySelector("h2")!));
         Assert.Equal(new[] { "5 Grinders", "1 Regular", "12 Loyalists", "1 too early to call" }, page.QuerySelectorAll("h3").Select(Words));
         Assert.Equal(new[] { "PLAYERTWO", "PLAYERTHREE", "and 3 more" }, page.QuerySelectorAll("section:first-child li").Select(NameIn));
         Assert.Equal(People.Select(person => $"sh-who-{person.Id}"), page.QuerySelectorAll("button[data-sheet]").Select(door => door.GetAttribute("data-sheet")));
@@ -165,7 +147,7 @@ public sealed class RecapCommunityTests : RecapTestBase
         var people = PeopleNamed(Enumerable.Range(0, 95).Select(i => $"PLAYER {(char)('A' + i % 26)}{new string('X', i % 9)}").ToArray());
         var deck = Draw(Seen(SeenBy(DeckOf() with
         {
-            Community = new CommunitySlide(Crew, people.Select((person, i) => new Somebody(person.Id, (PlayerType2026)(i % 16))).ToArray(), 96)
+            Communities = [new CommunitySlide(Crew, people.Select((person, i) => new Somebody(person.Id, (PlayerType2026)(i % 16))).ToArray(), 96)]
         }, true, people[..60]) with { Communities = new Dictionary<Guid, string> { [Crew] = "Example Crew" } }));
 
         foreach (var screen in new[] { "p", "t", "q", "w", "x" })

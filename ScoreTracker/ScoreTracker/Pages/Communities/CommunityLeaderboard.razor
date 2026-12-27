@@ -14,11 +14,19 @@
 @using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.SharedKernel.ValueTypes
 @using ScoreTracker.Web.Components
+@using ScoreTracker.Web.Components.CommunityMap
 @using ScoreTracker.Web.Components.Leaderboards
 @using ScoreTracker.Web.Services.Theming
 @using System.Web
 @using Chart = ScoreTracker.SharedKernel.Models.Chart
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
+
+@if (_isNew)
+{
+    <CommunityPage></CommunityPage>
+    return;
+}
+
 <PageTitle>@L["Communities"]</PageTitle>
 
 @if (_community != null)
@@ -117,7 +125,7 @@
                     </MudLink>
                     @if (entry.IsPublic && Features.IsOn(FeatureToggle.Recap2026))
                     {
-                        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.AutoAwesome"
+                        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Celebration"
                                        aria-label="@L["2026 Recap"]" title="@L["2026 Recap"]"
                                        Href=@($"/Player/{entry.UserId}/Recap/2026")></MudIconButton>
                     }
@@ -237,6 +245,7 @@
 
     private MixEnum _currentMix = MixEnum.Phoenix;
 
+    private bool _isNew;
     private Community? _community;
     private CommunityRoleRecord? _myRole;
     private IEnumerable<CommunityLeaderboardRecord> _leaderboard = Array.Empty<CommunityLeaderboardRecord>();
@@ -283,12 +292,15 @@
     protected override async Task OnInitializedAsync()
     {
         var communityName = HttpUtility.UrlDecode(CommunityName);
-        if (string.Equals(communityName?.Trim(), World, StringComparison.OrdinalIgnoreCase) &&
-            Features.IsOn(FeatureToggle.Leaderboards))
+        var isWorld = string.Equals(communityName?.Trim(), World, StringComparison.OrdinalIgnoreCase);
+        if (isWorld && Features.IsOn(FeatureToggle.Leaderboards))
         {
             NavManager.NavigateTo(LeaderboardsFrame.Rankings, forceLoad: true, replace: true);
             return;
         }
+
+        _isNew = !isWorld && Features.IsOn(FeatureToggle.CommunityMap);
+        if (_isNew) return;
 
         _currentMix = await UiSettings.GetSelectedMix();
         var community = await Mediator.Send(new GetCommunityQuery(communityName));

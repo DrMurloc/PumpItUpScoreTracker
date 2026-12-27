@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Domain;
+using ScoreTracker.Recaps.Infrastructure;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Tests.TestData;
@@ -240,8 +241,41 @@ public sealed class GroupsTests
             .WithACommunityOf([player, .. crowd]).WithACommunity(ExampleCrew, [player, .. dancing]).WorkedOut().Recaps[player.Id].Deck.Community!;
 
         Assert.Equal((ExampleCrew, 3), (Shown(crew).CommunityId, Shown(crew).Players));
-        Assert.Equal(crew.Select(one => one.Id), Shown(crew).Others.Select(one => one.Id));
+        Assert.Equal(crew.Select(one => one.Id).Order(), Shown(crew).Others.Select(one => one.Id));
         Assert.Equal(10, Shown(From("Peru", from: 350)).Players);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-014")]
+    [Trait("Verifies", "Y26FLAG-005")]
+    [Trait("Verifies", "Y26FLAG-010")]
+    [Trait("Verifies", "Y26FLAG-015")]
+    public void WhoeverMayNotReadACommunityGetsEveryRecapAsIfItWereNotThere()
+    {
+        var secret = Guid.NewGuid();
+        RecapPlayer Dancing(int songs, bool triesSlam) => Finishing(0, songs).From("Peru").Passed(Songs.Take(songs)).InFirst(Songs[0], 9, Evening)
+            .Played(triesSlam ? [new RecapPlayBuilder().On(Slam).At(Evening.AddHours(4)).Failed()] : []).Build();
+        var player = Finishing(0, 31).From("Peru").Played(Slam, Evening.AddHours(5)).Passed(Slam).Passed(Songs[0])
+            .InFirst(Songs[0], 9, Evening).OnWorldBoards(Songs[0].Id).Build();
+        RecapPlayer[] inSecret = [player, .. Enumerable.Range(20, 5).Select(songs => Dancing(songs, true))];
+        RecapPlayer[] inCrew = [player, inSecret[1], .. Enumerable.Range(1, 4).Select(songs => Dancing(songs, false))];
+        RecapPlayer[] everybody = [.. inSecret.Union(inCrew), Dancing(12, true), From("Peru", 9, 200).Build()];
+        (RecapShared Shared, IReadOnlyDictionary<Guid, Recap> Recaps) WithCommunities(params (Guid Id, RecapPlayer[] Members)[] communities) => communities
+            .Aggregate(new EverybodyBuilder().With(everybody), (all, community) => all.WithACommunity(community.Id, community.Members)).WorkedOut();
+        var (there, notThere) = (WithCommunities((ExampleCrew, inCrew), (secret, inSecret)), WithCommunities((ExampleCrew, inCrew)));
+
+        Assert.All(everybody, one => Assert.Equal(SeenBy(notThere, one, ExampleCrew), SeenBy(there, one, ExampleCrew)));
+        Assert.All(inSecret, one => Assert.NotEqual(SeenBy(notThere, one, ExampleCrew, secret), SeenBy(there, one, ExampleCrew, secret)));
+        var seen = there.Recaps[player.Id].Deck.ForSomebodyWhoMayRead([ExampleCrew, secret]);
+        Assert.Equal((secret, true, true), (seen.Community!.CommunityId, seen.Flag!.Known > 5, seen.InTheWorld!.InFirstToo.Count > 5));
+        Assert.Equal([secret], there.Recaps[player.Id].Summary.Achievements[Achievement2026.TheLastStand].InCommunities);
+
+        static string SeenBy((RecapShared Shared, IReadOnlyDictionary<Guid, Recap> Recaps) all, RecapPlayer player, params Guid[] readable)
+        {
+            var (_, summary, deck) = all.Recaps[player.Id];
+            return string.Join('\n', RecapJson.Write(deck.ForSomebodyWhoMayRead(readable)), RecapJson.Write(all.Shared.Communities.Among(readable)),
+                string.Join(',', summary.ForSomebodyWhoMayRead(readable).Achievements.Keys.Order()));
+        }
     }
 
     [Theory]

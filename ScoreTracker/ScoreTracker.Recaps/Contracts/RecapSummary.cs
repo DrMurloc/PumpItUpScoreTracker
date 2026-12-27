@@ -25,6 +25,15 @@ public sealed record RecapSummary(bool IsSecondAccount)
     public IReadOnlyDictionary<Achievement2026, Achieved> Achievements { get; init; } =
         new Dictionary<Achievement2026, Achieved>();
 
+    public RecapSummary ForSomebodyWhoMayRead(IReadOnlyCollection<Guid> communities)
+    {
+        return this with
+        {
+            Achievements = Achievements.Where(achieved => achieved.Value.InCommunities is not { } some || some.Any(communities.Contains))
+                .ToDictionary()
+        };
+    }
+
     public IEnumerable<Story> Stories()
     {
         return WorthAskingAboutFirst.Where(Achievements.ContainsKey)

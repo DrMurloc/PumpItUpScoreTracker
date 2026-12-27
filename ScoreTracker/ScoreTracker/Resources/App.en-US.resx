@@ -589,9 +589,6 @@
   <data name="A check counts your scores level by level. A deep scan reads every page instead — slower, and the only way to find a score you improved without changing grade or plate." xml:space="preserve">
     <value>A check counts your scores level by level. A deep scan reads every page instead — slower, and the only way to find a score you improved without changing grade or plate.</value>
   </data>
-  <data name="A community" xml:space="preserve">
-    <value>A community</value>
-  </data>
   <data name="A community with this name already exists." xml:space="preserve">
     <value>A community with this name already exists.</value>
   </data>
@@ -726,9 +723,6 @@
   </data>
   <data name="A plus sign." xml:space="preserve">
     <value>A plus sign.</value>
-  </data>
-  <data name="A private community" xml:space="preserve">
-    <value>A private community</value>
   </data>
   <data name="A private tool can still reach you through an invite link from its maker." xml:space="preserve">
     <value>A private tool can still reach you through an invite link from its maker.</value>
@@ -16325,9 +16319,6 @@
   </data>
   <data name="Your Communities" xml:space="preserve">
     <value>Your Communities</value>
-  </data>
-  <data name="Your community" xml:space="preserve">
-    <value>Your community</value>
   </data>
   <data name="Your community kept a 30-day run alive, and one day it was all you." xml:space="preserve">
     <value>Your community kept a 30-day run alive, and one day it was all you.</value>

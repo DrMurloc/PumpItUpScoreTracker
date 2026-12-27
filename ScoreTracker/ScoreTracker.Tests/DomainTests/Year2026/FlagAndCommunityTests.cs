@@ -61,7 +61,7 @@ public sealed class FlagAndCommunityTests
 
         var done = Achievement2026.TheLastStand.DoneBy(player, ACommunityOf(others.Prepend(player).ToArray()));
 
-        Assert.Equal(isHeld ? new Achieved(_d25.Id, tried, null, null) : null, done?.InNumbers());
+        Assert.Equal(isHeld ? (_d25.Id, tried) : null, done == null ? ((Guid, int)?)null : (done.Chart!.Id, done.Number!.Value));
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public sealed class FlagAndCommunityTests
 
         var done = Achievement2026.FullHouse.DoneBy(player, ACommunityOf(others.Prepend(player).ToArray()));
 
-        Assert.Equal(isHeld ? new Deed { Day = August1.AddDays(8), Number = people } : null, done);
+        Assert.Equal(isHeld ? (August1.AddDays(8), people) : (null, null), (done?.Day, done?.Number));
     }
 
     [Fact]
@@ -282,7 +282,7 @@ public sealed class FlagAndCommunityTests
         var done = Achievement2026.JustHoldOnToAllFighters.DoneBy(player,
             ACommunityOf(others.Prepend(player).ToArray()), TheEveningOf(August1.AddDays(run)));
 
-        Assert.Equal(isHeld ? new Deed { Day = August1.AddDays(alone - 1), Number = run } : null, done);
+        Assert.Equal(isHeld ? (August1.AddDays(alone - 1), run) : (null, null), (done?.Day, done?.Number));
     }
 
     [Fact]
@@ -303,6 +303,29 @@ public sealed class FlagAndCommunityTests
             var done = Achievement2026.JustHoldOnToAllFighters.DoneBy(player, ACommunityOf(community));
             return (done?.Day, done?.Number);
         }
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26FEAT-012")]
+    [Trait("Verifies", "Y26FLAG-005")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WhatCommunitiesAloneGiveSaysWhichOnesDo(bool isAFullHouseUnderTheFlagToo)
+    {
+        RecapPlayer Trying(params int[] days) => On(days).Played(new RecapPlay[] { new RecapPlayBuilder().On(_d25).WithoutADate().Failed() }).Build();
+        var player = On(9).Passed(_d25).From(Peru).Build();
+        var (crew, club, elsewhere) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        RecapPlayer[] holding = [Trying(From(1, 40, 9)), Trying(2), Trying(3)];
+        RecapPlayer[] together = [Trying(9), Trying(9), Trying(9)];
+        var everybody = new EverybodyBuilder().With([.. holding, .. together, On(isAFullHouseUnderTheFlagToo ? 9 : 10).From(Peru)])
+            .WithACommunity(crew, [player, .. holding]).WithACommunity(club, [player, .. together]).WithACommunity(elsewhere, [player, holding[0]]);
+
+        var done = AMadeUpYear.AchievementsOf(player, everybody);
+
+        Assert.Equal(new[] { crew, club }.Order(), done[Achievement2026.TheLastStand].InCommunities);
+        Assert.Equal([crew], done[Achievement2026.JustHoldOnToAllFighters].InCommunities);
+        Assert.Equal(isAFullHouseUnderTheFlagToo ? null : [club], done[Achievement2026.FullHouse].InCommunities);
+        Assert.Equal([crew], done[Achievement2026.JustHoldOnToAllFighters].InNumbers().InCommunities);
     }
 
     [Fact]

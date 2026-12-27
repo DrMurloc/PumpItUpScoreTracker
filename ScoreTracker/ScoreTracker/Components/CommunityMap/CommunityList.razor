@@ -154,5 +154,5 @@
     private IEnumerable<(ActivityStat Stat, double Sum)> Gains(ActivityMoment week) =>
         Answers.Stats.Where(stat => stat != ActivityStat.Played).Select(stat => (stat, week[stat].Sum)).Where(gain => gain.Sum > 0);
 
-    private static RenderFragment InBold(string words, string figure) => @<text>@words.Split("{0}")[0]<b>@figure</b>@words[(words.IndexOf("{0}", StringComparison.Ordinal) + 3)..]</text>;
+    internal static RenderFragment InBold(string words, string figure) => @<text>@words.Split("{0}")[0]<b>@figure</b>@words[(words.IndexOf("{0}", StringComparison.Ordinal) + 3)..]</text>;
 }

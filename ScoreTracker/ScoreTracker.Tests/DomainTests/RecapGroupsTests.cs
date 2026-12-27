@@ -126,32 +126,72 @@ public sealed class RecapGroupsTests
     [Fact]
     [Trait("Verifies", "DECK-014")]
     [Trait("Verifies", "Y26FLAG-005")]
-    public void WhoeverIsKnownFromACommunityOneMayNotReadIsNamedNowhereForItNorStandsInFront()
+    [Trait("Verifies", "Y26FLAG-015")]
+    public void WhomThePlayerKnowsWhoStandsInFrontAndWhichCommunityIsShownGoByWhatTheViewerMayRead()
     {
         var (open, hidden) = (Guid.NewGuid(), Guid.NewGuid());
         Guid Number(int number) => new(number, 0, 0, new byte[8]);
-        var (first, fromTheHidden, last, fromBoth) = (Number(1), Number(5), Number(8), Number(9));
-        var kinds = new Dictionary<KindOfYear2026, int>();
-        var types = new Dictionary<PlayerType2026, int>();
+        var (first, partner, fromTheHidden, fromTheOpen, last, fromBoth) = (Number(1), Number(4), Number(5), Number(7), Number(8), Number(9));
+        Guid[] everybody = [first, partner, fromTheHidden, fromTheOpen, last, fromBoth];
+        static Somebody[] Of(params Guid[] people) => people.Select(person => new Somebody(person, null)).ToArray();
         var deck = new RecapDeck([])
         {
-            Known = [fromTheHidden, fromBoth],
-            KnownFrom = new Dictionary<Guid, IReadOnlyList<Guid>> { [open] = [fromBoth], [hidden] = [fromBoth, fromTheHidden] },
-            Year = new YearSlide(new WhatHappened.TheMarathon([]), kinds, [fromTheHidden]),
-            Type = new TypeSlide(PlayerType2026.Regular, [], types, [fromTheHidden, fromBoth]),
-            Flag = new FlagSlide(Ours, [new(fromTheHidden, null), new(fromBoth, null), new(last, null), new(first, null)], 2),
-            InTheWorld = new InTheWorld([]) { InFirstToo = [fromTheHidden, fromBoth, last, first] },
-            Community = new CommunitySlide(hidden, [new(fromTheHidden, PlayerType2026.Grinder), new(fromBoth, null)], 3)
+            KnownFrom = new Dictionary<Guid, IReadOnlyList<Guid>> { [hidden] = [fromTheHidden, fromBoth], [open] = [fromTheOpen, fromBoth] },
+            SongsWith = new Dictionary<Guid, int> { [partner] = 31 },
+            Year = new YearSlide(new WhatHappened.TheMarathon([]), new Dictionary<KindOfYear2026, int>(), [fromTheHidden]),
+            Type = new TypeSlide(PlayerType2026.Regular, [], new Dictionary<PlayerType2026, int>(), [fromTheHidden, fromBoth]),
+            Flag = new FlagSlide(Ours, Of(everybody), 3),
+            InTheWorld = new InTheWorld([]) { InFirstToo = everybody },
+            Communities = [new CommunitySlide(hidden, Of(fromTheHidden, fromBoth), 3), new CommunitySlide(open, Of(fromTheOpen, fromBoth), 3)]
         };
 
-        var seen = deck.ForSomebodyWhoMayRead([open]);
+        var (inside, outside, nobodys) = (deck.ForSomebodyWhoMayRead([open, hidden]), deck.ForSomebodyWhoMayRead([open]), deck.ForSomebodyWhoMayRead([]));
 
-        Assert.Same(deck, deck.ForSomebodyWhoMayRead([hidden, open]));
-        Assert.Equal([[fromBoth], [], [fromBoth]], new[] { seen.Known, seen.Year!.Known, seen.Type!.Known });
-        Assert.Equal([fromBoth, first, fromTheHidden, last], seen.Flag!.Others.Select(one => one.Id));
-        Assert.Equal([fromBoth, first, fromTheHidden, last], seen.InTheWorld!.InFirstToo);
-        Assert.Equal([Somebody.Unnamed(PlayerType2026.Grinder), Somebody.Unnamed(null)], seen.Community!.Others);
-        Assert.Equal(new[] { fromBoth, first, last, fromTheHidden }.ToHashSet(), seen.EverybodyInIt().ToHashSet());
+        Assert.Equal([[fromBoth, fromTheHidden, fromTheOpen], [fromTheOpen, fromBoth], []], new[] { inside, outside, nobodys }.Select(seen => seen.Known()));
+        Assert.Equal([[fromTheHidden], [], []], new[] { inside, outside, nobodys }.Select(seen => seen.Year!.Known));
+        Assert.Equal([[fromBoth, fromTheHidden], [fromBoth], []], new[] { inside, outside, nobodys }.Select(seen => seen.Type!.Known));
+        Assert.Equal([3, 2, 0], new[] { inside, outside, nobodys }.Select(seen => seen.Flag!.Known));
+        Assert.Equal([
+            [fromBoth, fromTheHidden, fromTheOpen, partner, first, last], [fromTheOpen, fromBoth, partner, first, fromTheHidden, last],
+            [partner, first, fromTheHidden, fromTheOpen, last, fromBoth]
+        ], new[] { inside, outside, nobodys }.Select(seen => seen.InTheWorld!.InFirstToo));
+        Assert.All(new[] { inside, outside, nobodys }, seen => Assert.Equal(seen.InTheWorld!.InFirstToo, seen.Flag!.Others.Select(one => one.Id)));
+        Assert.Equal([hidden, open, null], new[] { inside, outside, nobodys }.Select(seen => seen.Community?.CommunityId));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26FLAG-005")]
+    [Trait("Verifies", "Y26FLAG-010")]
+    public void WhereSomeGroupsAreLeftOutTheOthersCloseTheGap()
+    {
+        var boards = new GroupBoards<string>(4, new Dictionary<GroupBoard2026, IReadOnlyList<Standing<string>>>
+        {
+            [GroupBoard2026.Songs] = [new("Hidden", 1, 90), new("Open", 2, 80), new("Another", 2, 80), new("Last", 4, 70)],
+            [GroupBoard2026.KPop] = [new("Hidden", 1, .3)]
+        }).Among(["Open", "Another", "Last"]);
+
+        Assert.Equal([("Open", 1), ("Another", 1), ("Last", 3)], boards.Boards[GroupBoard2026.Songs].Select(standing => (standing.Group, standing.Place)));
+        Assert.Equal((3, false), (boards.Groups, boards.IsRanked("Hidden")));
+    }
+
+    [Theory]
+    [InlineData(true, Achievement2026.TacoCat, Achievement2026.FullHouse, Achievement2026.TheLastStand)]
+    [InlineData(false, Achievement2026.TacoCat, Achievement2026.FullHouse)]
+    [Trait("Verifies", "Y26FLAG-005")]
+    public void WhatACommunityAloneGivesIsForWhoeverMayReadIt(bool mayReadTheHidden, params Achievement2026[] seen)
+    {
+        var (open, hidden) = (Guid.NewGuid(), Guid.NewGuid());
+        var summary = new RecapSummary(false)
+        {
+            Achievements = new Dictionary<Achievement2026, Achieved>
+            {
+                [Achievement2026.TacoCat] = new(Guid.NewGuid(), null, null, 987_789),
+                [Achievement2026.FullHouse] = new(null, 5, null, null) { InCommunities = [hidden, open] },
+                [Achievement2026.TheLastStand] = new(Guid.NewGuid(), 4, null, null) { InCommunities = [hidden] }
+            }
+        };
+
+        Assert.Equal(seen, summary.ForSomebodyWhoMayRead(mayReadTheHidden ? [open, hidden] : [open]).Achievements.Keys);
     }
 
     [Theory]

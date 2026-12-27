@@ -181,7 +181,7 @@ public static class Destinations
                 l["Search words: titles"]))
             { MenuOrder = 14, IsOn = mix => TitleLadders.HasLadder(mix) },
         new("my-recap", "/Player/{me}/PhoenixRecap", DestinationGroup.MyProgress,
-            Icons.Material.Filled.AutoAwesome,
+            Icons.Material.Filled.Celebration,
             (l, _) => new(l["My Recap"], l["Your Phoenix story, slide by slide"],
                 l["Search words: my-recap"]))
             {
@@ -189,7 +189,7 @@ public static class Destinations
                 GoneWith = FeatureToggle.Recap2026
             },
         new("my-2026-recap", "/Player/{me}/Recap/2026", DestinationGroup.MyProgress,
-            Icons.Material.Filled.AutoAwesome,
+            Icons.Material.Filled.Celebration,
             (l, _) => new(l["My Recap"], l["2026 Recap"],
                 l["Search words: my-2026-recap"]))
             { MenuOrder = 15, NeedsAccount = true, Toggle = FeatureToggle.Recap2026 },
