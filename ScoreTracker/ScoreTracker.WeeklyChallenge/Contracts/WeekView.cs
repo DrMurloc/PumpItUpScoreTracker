@@ -23,12 +23,16 @@ public sealed record WeekView(IReadOnlyList<WeekBoard> Boards, DateTimeOffset? E
     public int SinceYesterday { get; init; }
 
     public LastWeeksBest? LastWeek { get; init; }
+
+    public MonthView Month { get; init; } = MonthView.Empty;
 }
 
 [ExcludeFromCodeCoverage]
 public sealed record WeekGroup(WeekCrowd Crowd, Name? Community, IReadOnlyList<WeekBoard> Boards, WeekBoard? Daily = null, Guid? OpensOn = null)
 {
     public int SinceYesterday { get; init; }
+
+    public IReadOnlyList<MonthBoard> Month { get; init; } = [];
 }
 
 public enum WeekCrowd

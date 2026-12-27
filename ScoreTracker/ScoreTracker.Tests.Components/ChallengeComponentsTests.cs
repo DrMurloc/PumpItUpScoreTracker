@@ -150,7 +150,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-015")]
     public void MonthlyRailCardRendersAllFourBoardsWithOnlyTheActiveVisible()
     {
         var view = new MonthlyLeaderboardView(new[] { MonthlyRow(1, MakeUser(), 3137) }, 1, 4, null, null);
@@ -173,7 +172,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-015")]
     public void MonthlyRailRowsCarryAvatarCompetitiveLevelAndTotal()
     {
         var me = MakeUser("ME");
@@ -197,7 +195,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     [InlineData(34, "13 more")]
     [InlineData(22, "1 more")]
     [InlineData(21, null)]
-    [Trait("Verifies", "WEEKLY-015")]
     public void MonthlyRailCardSaysHowManyStandBetweenTwentiethAndYou(int mine, string? line)
     {
         var me = MakeUser("ME");
@@ -214,7 +211,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-015")]
     public void MonthlyDialogStickersCarryNoSongNamesOnlyTooltips()
     {
         var chart = MakeChart("Secret Song");
@@ -430,7 +426,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-015")]
     public void MonthlyEmptyStateShowsWhenNoRows()
     {
         var view = new MonthlyLeaderboardView(Array.Empty<MonthlyLeaderboardRow>(), 1, 4, null, null);
@@ -487,7 +482,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     [InlineData(MixEnum.Phoenix2, new[] { "Combined", "Singles", "Doubles", "Co-Op" })]
     [InlineData(MixEnum.Rise, new[] { "Combined", "Singles", "H. DOUBLE" })]
     [InlineData(MixEnum.RiseArcade, new[] { "Combined", "Singles", "Doubles" })]
-    [Trait("Verifies", "WEEKLY-015")]
     public void TheMonthlyTabsAreTheMixsOwn(MixEnum mix, string[] tabs)
     {
         var view = new MonthlyLeaderboardView(Array.Empty<MonthlyLeaderboardRow>(), 1, 4, null, null);
@@ -507,14 +501,12 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     [InlineData(MixEnum.Phoenix, "CoOp", ChartType.CoOp)]
     [InlineData(MixEnum.Phoenix, "double", null)]
     [InlineData(MixEnum.Phoenix, null, null)]
-    [Trait("Verifies", "WEEKLY-015")]
     public void TheTypeParameterOpensTheMixsTabOrCombined(MixEnum mix, string? type, ChartType? expected)
     {
         Assert.Equal(expected, MonthlyRailCard.TabFor(mix, type));
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-015")]
     public void RisesHalfDoubleTabAnswersToTheDoubleKey()
     {
         var view = new MonthlyLeaderboardView(Array.Empty<MonthlyLeaderboardRow>(), 1, 4, null, null);

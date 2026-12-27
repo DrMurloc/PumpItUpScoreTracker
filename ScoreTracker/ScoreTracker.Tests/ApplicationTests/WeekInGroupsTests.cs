@@ -197,7 +197,7 @@ public sealed class WeekInGroupsTests
         Assert.Empty(nobodys.Groups);
         Assert.Empty(later.Groups);
         foreach (var week in new[] { mine, nobodys, later }) Assert.Equal(new[] { (1, P.Rival), (2, P.Countryman), (3, P.Me) }, Placed(week.Boards[0]));
-        _weeks.Verify(weeks => weeks.GetPastEntries(MixEnum.Phoenix2, LastWeek, It.IsAny<CancellationToken>()), Times.Once);
+        _weeks.Verify(weeks => weeks.GetPastEntriesByWeek(MixEnum.Phoenix2, new[] { LastWeek }, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -290,8 +290,7 @@ public sealed class WeekInGroupsTests
 
     private Task<WeekView> WeekAsync(bool isSignedIn = true, bool isFinished = false, double singles = 20, double doubles = 20)
     {
-        _weeks.Setup(weeks => weeks.GetPastDates(MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync([LastWeek]);
-        _weeks.Setup(weeks => weeks.GetPastEntries(MixEnum.Phoenix2, LastWeek, It.IsAny<CancellationToken>())).ReturnsAsync(_entries.ToArray());
+        _weeks.HasFinished(MixEnum.Phoenix2, (LastWeek, _entries.ToArray()));
         _weeks.Setup(weeks => weeks.GetWeeklyCharts(MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync(new[] { S18, D20, S21 }.Select(chart => new WeeklyTournamentChart(chart.Id, LastWeek.AddDays(7))).ToArray());
         _weeks.Setup(weeks => weeks.GetEntriesWithSources(MixEnum.Phoenix2, null, It.IsAny<CancellationToken>())).ReturnsAsync(_entries.Select(entry => (entry, ChallengeEntrySource.Official)).ToArray());
         _users.Setup(users => users.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))

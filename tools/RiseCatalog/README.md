@@ -24,7 +24,7 @@ Inputs, all CSV/JSON (the research bundle's `2026-09-22-catalog-inputs/` is a co
 | `export-Phoenix.csv`, `export-Phoenix2.csv` | The site's `/Charts/Export.csv` for each Phoenix mix — the arcade charts the singles align onto |
 | `patches.csv` | `Mix, Version, ReleaseDate` — every Rise patch the sheet names, dated from the Steam notices |
 | `jackets-manifest.csv` | The jackets already on the CDN under `songs/` (`title, gameId, file, …`) |
-| `durations.csv` (optional) | `Title, Seconds` for the new songs where measured; `00:00:00` otherwise |
+| `durations.csv` | `Title, Seconds, MinBpm, MaxBpm` for every song new to the tracker; a new song without them stops the run |
 
 Outputs, four single-transaction scripts (`SET XACT_ABORT ON`; a missing Rise mix row or any count that comes up
 short `THROW`s, which rolls the whole script back — a `RAISERROR` would only print, and the script would go on to

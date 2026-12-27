@@ -88,7 +88,9 @@ else
     }
 
     private IReadOnlyDictionary<string, object> Marks => _groups.Marked(group => [("class", LookIn(group)), ("data-mark", MarkIn(group) == PlayerMark.Country ? null : MarkIn(group).Word()), ("data-land", (MarkIn(group) == PlayerMark.Country).When())],
-        _groups?.All.Count < _look.Groups?.All.Count ? More.With(_groups.Only(_groups.All.Select(group => group.Id)).Select(mark => (mark.Key, (object?)mark.Value)).ToArray()) : More);
+        More.With((_look.First == null ? OnlyInItsGroups : _look.First.WhoseIs(Entry))?.Select(mark => (mark.Key, (object?)mark.Value)).ToArray() ?? []));
+
+    private IReadOnlyDictionary<string, object>? OnlyInItsGroups => _groups?.All.Count < _look.Groups?.All.Count ? _groups.Only(_groups.All.Select(group => group.Id)) : null;
 
     private IReadOnlyDictionary<string, object>? OnlyWhere(Func<PlayerGroup, bool> holds)
     {

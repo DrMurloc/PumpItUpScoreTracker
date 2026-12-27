@@ -21,6 +21,9 @@ namespace ScoreTracker.Tests.E2E.Storybook.Weekly;
 [Route("/OpenWeek")]
 public sealed class OpenWeekPage : ComponentBase
 {
+    public const int PlayersOfTheMonth = 178;
+
+    private const int YourPlaceInTheMonth = 34;
     private const string Home = "United States";
 
     private const string WhatBlazorHears = """
@@ -87,6 +90,7 @@ public sealed class OpenWeekPage : ComponentBase
         builder.AddComponentParameter(11, nameof(WeekPage.Crowd), (string?)Http.Request.Query["who"]);
         builder.AddComponentParameter(12, nameof(WeekPage.Community), (string?)Http.Request.Query["community"]);
         builder.AddComponentParameter(18, nameof(WeekPage.Tab), (string?)Http.Request.Query["tab"]);
+        builder.AddComponentParameter(19, nameof(WeekPage.OfTheMonth), (string?)Http.Request.Query["type"]);
         builder.AddComponentParameter(13, nameof(WeekPage.Flags), new Dictionary<Name, Uri> { [Home] = new(SamplePlayers.FlagOf(Home)) });
         builder.CloseComponent();
         builder.AddMarkupContent(14, "</div></main>");
@@ -109,7 +113,7 @@ public sealed class OpenWeekPage : ComponentBase
     {
         var boards = KeysOn(mix).Select(key => BoardOf(key, mix)).ToArray();
         if (Asks("knows")) foreach (var (player, known, crews) in FromBefore) _known[player.Id] = (known, crews);
-        return new WeekView(boards.Select(board => WithBests(board, _known.ContainsKey)).ToArray(), Now.AddHours(26.5), boards.Single(board => board.Rows.Count == 17).Chart.Id) { FinishedWeeks = Finished, Daily = Asks("stepless") ? null : StepOn(mix) };
+        return new WeekView(boards.Select(board => WithBests(board, _known.ContainsKey)).ToArray(), Now.AddHours(26.5), boards.Single(board => board.Rows.Count == 17).Chart.Id) { FinishedWeeks = Finished, Daily = Asks("stepless") ? null : StepOn(mix), Month = MonthOn(mix) };
     }
 
     private WeekView FinishedOn(MixEnum mix)
@@ -118,7 +122,22 @@ public sealed class OpenWeekPage : ComponentBase
         {
             Rows = board.Rows.Select(row => row with { ScoreSetAt = null, IsImported = false }).ToArray(), Yours = board.Yours == null ? null : new WeekStanding(board.Yours.Place)
         }).ToArray();
-        return new WeekView(boards, OpensOn: boards.Single(board => board.Rows.Count == 17).Chart.Id) { FinishedWeeks = Finished, FinishedOn = Finished[1] };
+        return new WeekView(boards, OpensOn: boards.Single(board => board.Rows.Count == 17).Chart.Id) { FinishedWeeks = Finished, FinishedOn = Finished[1], Month = MonthOn(mix) };
+    }
+
+    private MonthView MonthOn(MixEnum mix)
+    {
+        var charts = KeysOn(mix).Select(key => key.Chart).Where(chart => chart.Type != ChartType.CoOp).Take(5).Append(SampleCharts.NineteenFifty).Select(chart => chart with { Mix = mix }).ToArray();
+        var players = SampleRanking.All.Where(entry => entry.Mark == PlayerMark.None).Skip(1_200).Take(PlayersOfTheMonth).Select((entry, at) => at == YourPlaceInTheMonth - 1 && CurrentUser.IsLoggedIn ? CurrentUser.User : PlayerOf(entry.Player with { IsPrivate = at % 23 == 7 })).ToArray();
+        foreach (var (player, at) in players.Select((player, at) => (player, at)).Where(each => each.player.Id != CurrentUser.User.Id))
+        {
+            var crews = Crews.Where((_, crew) => at % (3 * crew + 5) == 2).ToArray();
+            if (Asks("knows") && (at % 21 == 4 || crews.Length > 0 || at % 9 == 3)) _known[player.Id] = (new WeekAcquaintance(at % 21 == 4, crews.Length > 0, at % 9 == 3), crews);
+        }
+
+        var types = ChartTypeCategories.CategoriesFor(mix).Select(category => (ChartType?)category.TypeOn(mix)).Prepend(null);
+        return new MonthView(4, 16, true, types.Select((type, at) => new MonthBoard(type, type == ChartType.CoOp ? [] : players.Where((_, place) => at == 0 || place % (at + 1) == 1).Select((player, place) => new MonthRow(place + 1, player.Id, player, 5_510.4 - place * 21.3, 24.5 - place * .04,
+            charts.Take(player.Id == CurrentUser.User.Id ? charts.Length : 1 + place % 3).Select((chart, i) => new MonthlyEntry(chart.Id, 990_000 - i * 3_000, PhoenixPlate.SuperbGame, false, 340.4 - i)).ToArray())).ToArray())).ToArray(), charts.ToDictionary(chart => chart.Id));
     }
 
     private TodaysStep StepOn(MixEnum mix)
@@ -180,7 +199,10 @@ public sealed class OpenWeekPage : ComponentBase
             Groups = groups.Select(group =>
             {
                 var boards = week.Boards.Select(board => week.FinishedOn == null ? WithBests(Among(board, group.Has), group.Has) : Among(board, group.Has)).ToArray();
-                return new WeekGroup(group.Item1, group.Item2, boards, week.Daily == null ? null : Among(week.Daily.Board, group.Has), boards.FirstOrDefault(board => board.Rows.Any(row => row.UserId != CurrentUser.User.Id))?.Chart.Id);
+                return new WeekGroup(group.Item1, group.Item2, boards, week.Daily == null ? null : Among(week.Daily.Board, group.Has), boards.FirstOrDefault(board => board.Rows.Any(row => row.UserId != CurrentUser.User.Id))?.Chart.Id)
+                {
+                    Month = week.Month.Boards.Select(board => board with { Rows = board.Rows.Where(row => row.UserId == CurrentUser.User.Id || group.Has(row.UserId)).Select((row, at) => row with { Place = at + 1 }).ToArray() }).ToArray()
+                };
             }).ToArray()
         };
     }

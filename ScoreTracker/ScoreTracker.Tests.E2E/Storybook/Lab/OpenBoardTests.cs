@@ -72,6 +72,34 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
     }
 
     [Theory]
+    [InlineData("OpenBoards", Engine.Chrome)]
+    [InlineData("OpenBoards", Engine.Safari)]
+    [InlineData("LiveOpenBoards", Engine.Chrome)]
+    [InlineData("LiveOpenBoards", Engine.Safari)]
+    public async Task TheRowsAfterTheFirstFewComeWithoutTheServerInTheirOrderAndAreKeptThroughARedrawUntilTheyArePutAway(string page, Engine engine)
+    {
+        await OpenAsync(page, engine);
+        var (places, by) = (Page.Locator(".piu-board > .row:visible > .place"), Page.Locator(".piu-openboard > .after > [data-rows]:visible"));
+        await Expect(places).ToHaveTextAsync(["1", "2", "3", "6"]);
+        await Expect(Page.Locator(".piu-board > .gap:visible")).ToContainTextAsync("2 more");
+        Line.Hold();
+
+        await by.ClickAsync();
+
+        string[] all = [.. Enumerable.Range(1, 12).Select(place => $"{place}")];
+        await Expect(places).ToHaveTextAsync(all);
+        await Expect(Page.Locator(".piu-board > .gap:visible")).ToHaveCountAsync(0);
+        Assert.Equal("4", await Page.EvaluateAsync<string>("document.activeElement.closest('.row').querySelector('.place').textContent"));
+        Line.LetGo();
+        if (page == "LiveOpenBoards") await TicksAsync(2);
+        await Expect(places).ToHaveTextAsync(all);
+        await Expect(by).ToHaveTextAsync("Show the first 3");
+        await by.ClickAsync();
+        await Expect(places).ToHaveTextAsync(["1", "2", "3", "6"]);
+        await Expect(by).ToBeFocusedAsync();
+    }
+
+    [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task ThePictureIsPartOfTheNameButTheButtonOnItIsNot(Engine engine)

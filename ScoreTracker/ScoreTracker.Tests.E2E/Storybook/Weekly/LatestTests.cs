@@ -10,7 +10,7 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
 
     private const string SaysTheTabsIn = """
         window.sayTabsIn = ([week, month, latest]) => {
-            const row = document.querySelector('.wk-line .piu-tabs'), [first, last] = row.children, middle = first.cloneNode(true); last.before(middle);
+            const [first, middle, last] = document.querySelector('.wk-line .piu-tabs').children;
             for (const [tab, words] of [[first, week], [middle, month], [last, latest]]) tab.firstChild.data = words;
             for (const count of last.querySelectorAll('.piu-count')) count.textContent = '88';
         };
@@ -182,7 +182,7 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
     {
         const string chart = "d27", group = "Third Crew";
         await OpenAsync(engine, 390, $"&tab=latest&chart={chart}");
-        await Expect(_page.Locator(".wk-bar .key[aria-selected=true]")).ToHaveAttributeAsync("data-key", chart);
+        await Expect(_page.Locator(".wk-bar .piu-deck .key[aria-selected=true]")).ToHaveAttributeAsync("data-key", chart);
         var opens = await _page.EvaluateAsync<string>("group => JSON.parse(document.querySelector('.wk-who').dataset.groups)[[...document.querySelectorAll('.wk-who a')].findIndex(chip => chip.textContent.trim() === group)].opens", group);
         Assert.NotEqual(chart, opens);
 
@@ -190,7 +190,7 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
         await TheReelRestsAsync();
 
         await Expect(Latest).ToBeVisibleAsync();
-        await Expect(_page.Locator(".wk-bar .key[aria-selected=true]")).ToHaveAttributeAsync("data-key", opens);
+        await Expect(_page.Locator(".wk-bar .piu-deck .key[aria-selected=true]")).ToHaveAttributeAsync("data-key", opens);
         Assert.Equal($"latest {opens}", await _page.EvaluateAsync<string>("(at => `${at.get('tab')} ${at.get('chart')}`)(new URLSearchParams(location.search))"));
     }
 
@@ -222,7 +222,7 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
     public async Task AHandOnTheLadderTheReelOrTheBarsLeadsBackToTheBoardsAlsoToTheOneThatWasOpen(Engine engine)
     {
         await OpenAsync(engine, 1280, "&tab=latest");
-        await BackToTheBoardAsync(".wk-side .key[aria-selected=true]", "s21");
+        await BackToTheBoardAsync(".wk-side .piu-deck .key[aria-selected=true]", "s21");
         await BackToTheBoardAsync(".wk-side [data-key=d20]", "d20");
         await LatestTab.ClickAsync();
         await _page.EvaluateAsync("document.activeElement.blur()");
@@ -230,7 +230,7 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
         await ExpectBoardAsync("s19");
 
         await _page.SetViewportSizeAsync(390, 844);
-        await BackToTheBoardAsync(".wk-bar .key[aria-selected=true]", "s19");
+        await BackToTheBoardAsync(".wk-bar .piu-deck .key[aria-selected=true]", "s19");
         await BackToTheBoardAsync(".wk-bar .key[data-key=d19]", "d19");
         await LatestTab.ClickAsync();
         var bar = (await _page.Locator(".piu-activity > [data-key=s15]").BoundingBoxAsync())!;

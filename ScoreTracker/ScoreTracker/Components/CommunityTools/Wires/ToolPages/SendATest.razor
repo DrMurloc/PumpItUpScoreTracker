@@ -1,0 +1,40 @@
+@inject IMediator Mediator
+@inject Toasts Toasts
+
+<div class="tp-test">
+    <div>
+        <h3>@L["Try it"]</h3>
+        <p class="quiet">@Words</p>
+    </div>
+    <Button Icon="IconName.Try" Busy="_isSending" Disabled="@(!IsSaved || IsASessionTool)" OnClick="SendAsync">@L["Send a test"]</Button>
+</div>
+
+@code {
+    private bool _isSending;
+
+    [CascadingParameter] public ToolPage Page { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public bool IsSaved { get; set; }
+
+    [Parameter] public EventCallback OnSent { get; set; }
+
+    private ToolRecord Tool => Page.Standing.Tool;
+
+    private bool IsASessionTool => Tool.WebhookMode == WebhookMode.PiuGameSession;
+
+    private string Words => IsASessionTool ? L["Not for a PIUGame session tool: a session is never written down, so there’s nothing to test with."]
+        : !IsSaved ? L["Save first. A test goes to what’s saved: {0}.", Page.Standing.WhereItRuns!]
+        : Tool.WebhookMode == WebhookMode.ScorePush ? L["One delivery about you, marked as a test, with ten made-up scores."]
+        : L["One delivery about you, marked as a test."];
+
+    private async Task SendAsync()
+    {
+        _isSending = true;
+        var (server, mix) = (Page.Standing.WhereItRuns!, Tool.Mixes.Count > 0 ? Tool.Mixes[0] : MixEnum.Phoenix2);
+        var isSent = await Page.WorksAsync(() => Mediator.Send(new SendTestDeliveryCommand(Tool.Id, mix, UseMyLastImport: false)));
+        _isSending = false;
+        if (!isSent) return;
+        await OnSent.InvokeAsync();
+        Toasts.Say(L["Test sent to {0}. What came back is in the list.", server]);
+    }
+}

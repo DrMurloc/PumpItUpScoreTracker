@@ -7,18 +7,27 @@
 @inject IStringLocalizer L
 
 <article @attributes="More" class="piu-openboard" data-chart="@Chart?.Id" aria-label="@Whole">
-    @if (Light is { } light)
+    @foreach (var (light, whose) in Groups.Each(group => (Chart ?? In(group).FirstOrDefault())?.Song.ImagePath))
     {
-        <img class="light" src="@light.ImagePath" alt="" decoding="async" aria-hidden="true" />
+        @if (light != null)
+        {
+            <img @attributes="whose" class="light" src="@light" alt="" decoding="async" aria-hidden="true" />
+        }
     }
     <div class="stage">
         @if (Chart != null)
         {
             @GameMarks.Slice(Chart.Song, true)
         }
-        else if (Pictures.Count > 0)
+        else
         {
-            <div class="art" data-many aria-hidden="true">@foreach (var picture in Pictures.Take(MostPictures)) {<span>@GameMarks.Slice(picture.Song, true)</span>}</div>
+            @foreach (var (pictures, whose) in Groups.Each(In))
+            {
+                @if (pictures.Count > 0)
+                {
+                    <div @attributes="whose" class="art" data-many aria-hidden="true">@foreach (var picture in pictures.Take(MostPictures)) {<span>@GameMarks.Slice(picture.Song, true)</span>}</div>
+                }
+            }
         }
         <div class="song">
             @if (Chart != null)
@@ -74,6 +83,10 @@
     public IReadOnlyList<Chart> Pictures { get; set; } = [];
 
     [Parameter]
+    [Says("The same in a group, by the group’s `Id`.")]
+    public IReadOnlyDictionary<string, IReadOnlyList<Chart>>? PicturesIn { get; set; }
+
+    [Parameter]
     [Says("The small line over the name: “19 players, 7 since yesterday”.")]
     public string? Eyebrow { get; set; }
 
@@ -113,7 +126,7 @@
 
     private string? Whole => Chart == null ? Title : $"{Name}, {Bubble.Of(Chart, Chart.Mix).Aloud(L)}";
 
-    private Song? Light => (Chart ?? (Pictures.Count > 0 ? Pictures[0] : null))?.Song;
+    private IReadOnlyList<Chart> In(PlayerGroup? group) => group == null ? Pictures : PicturesIn?.GetValueOrDefault(group.Id) ?? Pictures;
 
     private string? Long => (Name ?? "").EnumerateRunes().Count() switch
     {

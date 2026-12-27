@@ -13,7 +13,7 @@ const FAILED = /^\s*Failed ScoreTracker\.\S/, NEXT = /^\s*(Failed|Passed|Skipped
     }
     return;
   }
-  const [build] = (await read(`${API}?branchName=refs/pull/${what}/merge&$top=1&queryOrder=queueTimeDescending&api-version=7.1`)).value; if (!build) { console.log('No build for that pull request.'); return; }
+  const [build] = (await read(`${API}?branchName=${what === 'main' ? 'refs/heads/main' : `refs/pull/${what}/merge`}&$top=1&queryOrder=queueTimeDescending&api-version=7.1`)).value; if (!build) { console.log('No build for that.'); return; }
   const records = await recordsOf(build.id), byId = new Map(records.map(r => [r.id, r])), jobOf = r => { while (r && r.type !== 'Job') r = byId.get(r.parentId); return r; };
   console.log(`build ${build.id}, ${build.status}, ${build.result ?? 'not over yet'}`);
   for (const r of records.filter(r => r.type === 'Job').sort((a, b) => a.name.localeCompare(b.name))) console.log(`  ${(r.result ?? r.state).padEnd(11)} ${r.name}`);

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Localization;
 using ScoreTracker.Components;
 using ScoreTracker.Domain.Models;
@@ -14,8 +15,10 @@ public sealed class WeekInGroups
 {
     public const string Everyone = "everyone";
     public const string Latest = "latest";
-    public const string TabKey = "tab";
+    public const string Month = "month";
 
+    private const string TabKey = "tab";
+    private const string TypeKey = "type";
     private const string CrowdKey = "who";
     private const string CommunityKey = "community";
 
@@ -28,10 +31,11 @@ public sealed class WeekInGroups
     private readonly User? _reader;
     private readonly IReadOnlyDictionary<string, WeekGroup> _groups;
     private readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, WeekBoard>> _boards;
+    private readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, MonthBoard>> _month;
     private readonly IReadOnlyDictionary<string, HashSet<Guid>> _players;
     private readonly IReadOnlyDictionary<Name, Uri> _flags;
 
-    public WeekInGroups(WeekView week, User? reader, string? crowd, string? community, IReadOnlyDictionary<Name, Uri> flags, IStringLocalizer<App> L)
+    public WeekInGroups(WeekView week, User? reader, string? crowd, string? community, string? ofTheMonth, IReadOnlyDictionary<Name, Uri> flags, IStringLocalizer<App> L)
     {
         _week = week;
         _reader = reader;
@@ -43,6 +47,9 @@ public sealed class WeekInGroups
         }));
         _players = _groups.ToDictionary(group => group.Key, group => group.Value.Boards.SelectMany(board => board.Rows).Select(row => row.UserId).ToHashSet());
         Boards = WeekKeys.ById(week);
+        _month = _groups.ToDictionary(group => group.Key, group => ById(group.Value.Month));
+        BoardsOfTheMonth = ById(week.Month.Boards);
+        OpenOfTheMonth = BoardsOfTheMonth.Keys.FirstOrDefault(id => IsCalled(id, ofTheMonth)) ?? MonthKeys.Combined;
         Country = reader?.Country is { } home ? LeaderboardBoard.ShortNameOf(home) : null;
         var picked = _groups.Where(group => community == null ? IsCalled(Crowds.GetValueOrDefault(group.Value.Crowd), crowd) : IsCalled(group.Value.Community?.ToString(), community)).Select(group => group.Key).FirstOrDefault();
         All = new PlayerGroups([new PlayerGroup(Everyone, L["Everyone"]), .. _groups.Select(group => new PlayerGroup(group.Key, NameOf(group.Value, L)))], picked ?? Everyone);
@@ -52,6 +59,10 @@ public sealed class WeekInGroups
 
     public IReadOnlyDictionary<string, WeekBoard> Boards { get; }
 
+    public IReadOnlyDictionary<string, MonthBoard> BoardsOfTheMonth { get; }
+
+    public string OpenOfTheMonth { get; }
+
     public string? Country { get; }
 
     public bool HasSome => _groups.Count > 0;
@@ -59,6 +70,12 @@ public sealed class WeekInGroups
     public IReadOnlyDictionary<string, int> SinceYesterday => _groups.ToDictionary(group => group.Key, group => group.Value.SinceYesterday);
 
     public WeekBoard BoardIn(string? group, string id) => (group == null ? Boards : _boards.GetValueOrDefault(group, Boards))[id];
+
+    public MonthBoard MonthIn(string? group, string id) => (group == null ? BoardsOfTheMonth : _month.GetValueOrDefault(group, BoardsOfTheMonth))[id];
+
+    public MonthRow? YoursIn(string? group, string id) => _reader == null ? null : MonthIn(group, id).Rows.FirstOrDefault(row => row.UserId == _reader.Id);
+
+    public IReadOnlyDictionary<string, object>? OnlyWhere(Func<PlayerGroup?, bool> holds) => All.Each(holds).Single(each => each.Look).Whose;
 
     public PlayerMark MarkIn(string? group, Guid player)
     {
@@ -133,10 +150,16 @@ public sealed class WeekInGroups
         return $"/WeeklyCharts?chart={id}#{board.Rows.TakeWhile(row => row.UserId != player).Count()}";
     }
 
+    public string? AddressOfBoard(Chart chart)
+    {
+        return Boards.Where(board => board.Key != WeekKeys.Daily && board.Value.Chart.Id == chart.Id).Select(board => QueryHelpers.AddQueryString(AddressOf(All.Picked), "chart", board.Key)).FirstOrDefault();
+    }
+
     private string AddressOf(string group, DateTimeOffset? finishedOn, string? tab)
     {
+        var ofTheMonth = tab == Month && OpenOfTheMonth != MonthKeys.Combined ? OpenOfTheMonth : null;
         var (crowd, community) = _groups.TryGetValue(group, out var theirs) ? (Crowds.GetValueOrDefault(theirs.Crowd), theirs.Community?.ToString()) : (null, null);
-        return "/WeeklyCharts" + QueryString.Create(new[] { ("week", finishedOn?.ToString("yyyy-MM-dd")), (CrowdKey, crowd), (CommunityKey, community), (TabKey, tab) }
+        return "/WeeklyCharts" + QueryString.Create(new[] { ("week", finishedOn?.ToString("yyyy-MM-dd")), (CrowdKey, crowd), (CommunityKey, community), (TabKey, tab), (TypeKey, ofTheMonth) }
             .Where(each => each.Item2 != null).Select(each => KeyValuePair.Create(each.Item1, each.Item2)));
     }
 
@@ -144,6 +167,8 @@ public sealed class WeekInGroups
     {
         return JsonSerializer.Serialize(All.All.Select(group => new { id = group.Id, opens = OpensIn(group.Id), title = ChartsIn(group.Id, L) }));
     }
+
+    private static IReadOnlyDictionary<string, MonthBoard> ById(IEnumerable<MonthBoard> boards) => boards.ToDictionary(board => MonthKeys.IdOf(board.Type));
 
     private static bool IsCalled(string? name, string? asked) => name != null && name.Equals(asked?.Trim(), StringComparison.OrdinalIgnoreCase);
 

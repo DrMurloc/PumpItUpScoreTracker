@@ -300,7 +300,7 @@ internal sealed class ToolManagementSaga :
         if (_configuration.Value.AllowPrivateWebhookTargets) return parsed;
 
         if (WebhookTarget.HasPrivateHostname(parsed))
-            throw new ToolWebhookModeException(PrivateTargetMessage);
+            throw new PrivateWebhookAddressException(PrivateTargetMessage);
 
         IPAddress[] addresses;
         try
@@ -313,7 +313,7 @@ internal sealed class ToolManagementSaga :
         }
 
         if (addresses.Any(WebhookTarget.IsPrivate))
-            throw new ToolWebhookModeException(PrivateTargetMessage);
+            throw new PrivateWebhookAddressException(PrivateTargetMessage);
 
         return parsed;
     }

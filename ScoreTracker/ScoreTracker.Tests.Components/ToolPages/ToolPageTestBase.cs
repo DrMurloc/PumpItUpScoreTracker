@@ -32,9 +32,13 @@ public abstract class ToolPageTestBase : ComponentTestBase
         this.RenderInteractive();
         Script = JSInterop.SetupModule("./js/tool-page.js");
         Script.Mode = JSRuntimeMode.Loose;
+        WhileAKeyIsNotSaved = JSInterop.SetupModule("./js/new-key.js");
+        WhileAKeyIsNotSaved.Mode = JSRuntimeMode.Loose;
     }
 
     protected BunitJSModuleInterop Script { get; }
+
+    protected BunitJSModuleInterop WhileAKeyIsNotSaved { get; }
 
     protected FakeNavigationManager Nav => Services.GetRequiredService<FakeNavigationManager>();
 

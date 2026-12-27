@@ -15,7 +15,7 @@ internal sealed class MadeUpTool
     private readonly List<ApiKeyRecord> _keys = new();
     private int _clicks;
     private bool _isMakerBanned;
-    private int _links;
+    private readonly List<ToolInviteLinkRecord> _links = new();
     private ToolNameRecord[] _others = Array.Empty<ToolNameRecord>();
     private ToolRecord _tool = new(Id, MakerId, "NIGHTJAR", "Arrow Almanac", "What to play next", "https://almanac.example", ToolVisibility.Private, true,
         WebhookMode.None, null, Array.Empty<MixEnum>(), 1116, Now.AddMonths(-4), null, null, null, null, false, false,
@@ -52,13 +52,38 @@ internal sealed class MadeUpTool
 
     public MadeUpTool WithLinks(int links)
     {
-        _links = links;
+        for (var link = 0; link < links; link++) WithLink(Guid.NewGuid());
+        return this;
+    }
+
+    public MadeUpTool WithLink(Guid code, string? note = null, DateTimeOffset? made = null)
+    {
+        _links.RemoveAll(link => link.Code == code);
+        _links.Add(new ToolInviteLinkRecord(code, note, made ?? Now.AddDays(-9)));
+        return this;
+    }
+
+    public MadeUpTool WithoutLink(Guid code)
+    {
+        _links.RemoveAll(link => link.Code == code);
         return this;
     }
 
     public MadeUpTool WithKey(string name = "production", DateTimeOffset? lastUsed = null, DateTimeOffset? expires = null, string last4 = "9f3e", DateTimeOffset? made = null)
     {
         _keys.Add(new ApiKeyRecord(Guid.NewGuid(), name, last4, made ?? Now.AddMonths(-3), expires, lastUsed, false));
+        return this;
+    }
+
+    public MadeUpTool WithNewKey(Guid id, string name, string last4, DateTimeOffset? expires)
+    {
+        _keys.Insert(0, new ApiKeyRecord(id, name, last4, Now, expires, null, false));
+        return this;
+    }
+
+    public MadeUpTool WithoutKey(Guid id)
+    {
+        _keys.RemoveAll(key => key.Id == id);
         return this;
     }
 
@@ -85,6 +110,6 @@ internal sealed class MadeUpTool
     public MadeUpTool Waits(TimeSpan ago) => Ran(ToolActivityKind.DeliveryRejected, ago, isWaiting: true);
 
     public ToolPageRecord Page() => new(_tool, _isMakerBanned, _keys.ToArray(),
-        Enumerable.Range(0, _links).Select(_ => new ToolInviteLinkRecord(Guid.NewGuid(), null, Now.AddDays(-9))).ToArray(),
+        _links.OrderBy(link => link.CreatedAt).ToArray(),
         _activity.OrderByDescending(line => line.OccurredAt).Take(ToolPageRecord.MostActivity).ToArray(), _clicks, _others);
 }

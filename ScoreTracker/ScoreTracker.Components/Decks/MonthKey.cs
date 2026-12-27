@@ -17,6 +17,11 @@ public sealed record MonthKey(
     [Says("Who has first place. Without anybody it says “Nobody yet”.")]
     public string? Leader { get; init; }
 
+    [Says("The same key as each group has it, by the group’s `Id`: its players, your place among them, and who leads them. See `Groups` on MonthDeck.")]
+    public IReadOnlyDictionary<string, MonthKey> InGroups { get; init; } = new Dictionary<string, MonthKey>();
+
+    internal MonthKey In(PlayerGroup? group) => group == null ? this : InGroups.GetValueOrDefault(group.Id, this);
+
     internal string Number => Players.ToString("N0", CultureInfo.CurrentCulture);
 
     internal string Aloud(IStringLocalizer l)

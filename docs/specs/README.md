@@ -17,6 +17,7 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - CMTY-003 The World card (removed 2026-12-26): World is picked at the foot of the map. Replaced by CMAP-009.
 - CMTY-004 What each viewer may do from the directory (removed 2026-12-26): joining and leaving moved to the cards of the map. Replaced by CMAP-008.
 - COMMENT-005 The maintainer is told the tab is a preview (removed 2026-12-20): chart comments have no switch any more.
+- CONSOLE-015 The all-tools switch saves with the Tool section (removed 2026-12-26): the switch stands with the other ways players come in, and saves at once. Replaced by CONSOLE-026.
 - CPAGE-016 Where chart comments are off, only the maintainer sees them (removed 2026-12-20): chart comments have no switch any more.
 - DAILY-009 The Daily Step card on /WeeklyCharts (removed 2026-12-27): it is one of the page's boards. Replaced by WEEKPAGE-008.
 - DAILY-012 Your Daily Step History (removed 2026-12-27): it stands under the Daily Step's board. Replaced by WEEKPAGE-008.
@@ -53,5 +54,6 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - WEEKLY-010 What a chart's card and leaderboard show (removed 2026-12-27): the page shows one whole board in place of cards. Replaced by WEEKPAGE-001.
 - WEEKLY-011 Relevant players hides the entries outside a chart's band (removed 2026-12-27): every list shows everybody. Replaced by WEEKLY-027.
 - WEEKLY-013 Calibrated players open on their suggested charts (removed 2026-12-27): every chart is on the page, and one that suits the reader opens first. Replaced by WEEKPAGE-004.
+- WEEKLY-015 Where the monthly standings show (removed 2026-12-27): the month is one open board as well. Replaced by WEEKPAGE-020.
 - WEEKLY-020 The week is in the page's first response (removed 2026-12-27): there is one view and it holds every row. Replaced by WEEKPAGE-003.
 - WEEKLY-024 On a phone the page docks its jump links (removed 2026-12-27): the week's charts lie in the bar. Replaced by WEEKPAGE-002.

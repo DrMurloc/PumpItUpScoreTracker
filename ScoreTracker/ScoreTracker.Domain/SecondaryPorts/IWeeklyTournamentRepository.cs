@@ -31,5 +31,8 @@ namespace ScoreTracker.Domain.SecondaryPorts
 
         Task<IEnumerable<WeeklyTournamentEntry>> GetPastEntries(MixEnum mix,
             IReadOnlyCollection<DateTimeOffset> dates, CancellationToken cancellationToken);
+
+        Task<ILookup<DateTimeOffset, WeeklyTournamentEntry>> GetPastEntriesByWeek(MixEnum mix,
+            IReadOnlyCollection<DateTimeOffset> dates, CancellationToken cancellationToken);
     }
 }

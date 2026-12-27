@@ -14,7 +14,7 @@
     <ChildContent>
         @if (_board.Rows.Count > 0)
         {
-            <Board @attributes="OnlySomebodyIn()" Rows="_rows" Columns="_columns" You="_waiting" UnderYou="@_underYou" Count="_rows.Length" Empty="" aria-label="@($"{_board.Chart.Song.Name} {_board.Chart.DifficultyString}")" />
+            <Board @attributes="Whose.OnlyWhere(group => Whose.BoardIn(group?.Id, Id).Rows.Count > 0)" Rows="_rows" Columns="_columns" You="_waiting" UnderYou="@_underYou" Count="_rows.Length" Empty="" aria-label="@($"{_board.Chart.Song.Name} {_board.Chart.DifficultyString}")" />
         }
         @foreach (var (nobody, whose) in Whose.All.Each(NobodyIn))
         {
@@ -131,8 +131,6 @@
 
     private string OverIn(string? group) => WeekWords.Over(Whose.BoardIn(group, Id).Rows.Count, _board.Rows.Count, group == null ? _board.SinceYesterday : 0, Daily, Now, L);
 
-    private IReadOnlyDictionary<string, object>? OnlySomebodyIn() => Whose.All.Each(group => Whose.BoardIn(group?.Id, Id).Rows.Count > 0).Single(each => each.Look).Whose;
-
     private (string Title, Kind Kind)? NobodyIn(PlayerGroup? group)
     {
         if (Whose.BoardIn(group?.Id, Id).Rows.Count > 0) return null;
@@ -142,8 +140,7 @@
     private SignsOnIt SignsIn(PlayerGroup? group)
     {
         var (rows, before) = (Whose.BoardIn(group?.Id, Id).Rows, Whose.BoardIn(group?.Id, Id).Before);
-        var marks = rows.Select(row => row.UserId).Concat(before.Select(best => best.Player.Id)).Select(player => Whose.MarkIn(group?.Id, player)).ToHashSet();
-        return new SignsOnIt(marks.Overlaps([PlayerMark.Rival, PlayerMark.Both]), marks.Overlaps([PlayerMark.Community, PlayerMark.Both]), marks.Contains(PlayerMark.Country), rows.Any(row => row.IsImported));
+        return SignsOnIt.Of(rows.Select(row => row.UserId).Concat(before.Select(best => best.Player.Id)).Select(player => Whose.MarkIn(group?.Id, player)), rows.Any(row => row.IsImported));
     }
 
     private RenderFragment Told() => @<text>@foreach (var (story, whose) in Whose.All.Each(group => Whose.BoardIn(group?.Id, Id).Story))
@@ -161,10 +158,5 @@
         public ScoreEntry? Score { get; init; }
 
         public DateTimeOffset? At { get; init; }
-    }
-
-    private sealed record SignsOnIt(bool Rival, bool Community, bool Country, bool Imported)
-    {
-        public IEnumerable<PlayerMark> Marks => new[] { (Rival, PlayerMark.Rival), (Community, PlayerMark.Community), (Country, PlayerMark.Country) }.Where(each => each.Item1).Select(each => each.Item2);
     }
 }

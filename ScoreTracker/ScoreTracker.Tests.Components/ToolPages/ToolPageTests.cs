@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using AngleSharp.Dom;
 using Bunit;
 using MediatR;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Moq;
 using ScoreTracker.CommunityTools.Contracts;
@@ -209,24 +210,7 @@ public sealed class ToolPageTests : ToolPageTestBase
         Assert.Empty(page.FindAll("[aria-current=true]"));
         Mediator.Verify(m => m.Send(It.IsAny<GetToolPageQuery>(), It.IsAny<CancellationToken>()), Times.Once);
         var start = Script.VerifyInvoke("start");
-        Assert.Equal(new[] { Address, $"{Address}/insights" }, (string[])start.Arguments[2]!);
-    }
-
-    [Fact]
-    [Trait("Verifies", "CONSOLE-012")]
-    public void ALineWhoseInsideIsNotBuiltYetOpensTheSectionOfToday()
-    {
-        ThereIs(InTrouble());
-        Mediator.Setup(m => m.Send(It.IsAny<GetMyToolsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new[] { InTrouble().Page().Tool });
-
-        var page = Open<ConsoleTool>($"{Address}#directory");
-
-        Assert.Empty(page.FindAll(".ct-page"));
-        Assert.Single(page.FindAll(".ct-console-head"));
-
-        Nav.NavigateTo(Address);
-        page.WaitForAssertion(() => Assert.Single(page.FindAll(".ct-page")));
-        Assert.Empty(page.FindAll(".ct-console-head"));
+        Assert.Equal(new[] { Address, $"{Address}/insights", $"{Address}#directory", $"{Address}/players#all", $"{Address}/players", $"{Address}/webhooks", $"{Address}/api", $"{Address}/code" }, (string[])start.Arguments[2]!);
     }
 
     [Fact]
@@ -383,6 +367,27 @@ public sealed class ToolPageTests : ToolPageTestBase
         var page = RenderComponent<ToolPage>();
 
         Assert.Equal("This tool is only a site. It has no key, and nothing is sent to it.", Text(page, ".ct-none"));
+    }
+
+    public static IEnumerable<object[]> SectionsOfToday => new Dictionary<string, Type>
+    {
+        [""] = typeof(ConsoleTool), ["/insights"] = typeof(ConsoleInsights), ["/players"] = typeof(ConsolePlayers), ["/api"] = typeof(ConsoleApi), ["/webhooks"] = typeof(ConsoleWebhooks), ["/code"] = typeof(ConsoleCode)
+    }.SelectMany(section => new[] { FeatureState.Live, FeatureState.SemiDark }, (section, state) => new object[] { section.Key, section.Value, state });
+
+    [Theory]
+    [MemberData(nameof(SectionsOfToday))]
+    public void WhereTheToggleIsOnEveryAddressOfTheConsoleIsTheNewPage(string section, Type today, FeatureState state)
+    {
+        Toggles.Set(FeatureToggle.CommunityToolsPages, state);
+        if (state == FeatureState.SemiDark) SignedInAs(Owner.Id, "Owner");
+        ThereIs(InTrouble());
+        Nav.NavigateTo(Address + section);
+
+        var page = RenderComponent<DynamicComponent>(ComponentParameter.CreateParameter("Type", today), ComponentParameter.CreateParameter("Parameters", new Dictionary<string, object> { ["ToolId"] = Id }));
+
+        Assert.Single(page.FindAll(".ct-page .piu-linemap"));
+        Assert.Empty(page.FindAll(".ct-console-head, .ct-section"));
+        Assert.All(Mediator.Invocations, asked => Assert.IsType<GetToolPageQuery>(asked.Arguments[0]));
     }
 
     [Theory]

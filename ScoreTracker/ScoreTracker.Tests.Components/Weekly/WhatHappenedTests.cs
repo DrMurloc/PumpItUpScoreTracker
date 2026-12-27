@@ -92,7 +92,7 @@ public sealed class WhatHappenedTests : ComponentTestBase
 
             Assert.Equal(says, Words(page.Find(".piu-openboard > .story")));
             Assert.Empty(page.FindAll(".story time, .wk-latest"));
-            Assert.Equal(["Weekly Charts: Week"], page.FindAll(".wk-line .piu-tabs > a").Select(Words));
+            Assert.Equal(["Weekly Charts: Week", "Month"], page.FindAll(".wk-line .piu-tabs > a").Select(Words));
         }
     }
 
@@ -120,13 +120,13 @@ public sealed class WhatHappenedTests : ComponentTestBase
         var week = Know(WeekOf.Boards(new WeekBoard(S21, [WeekOf.Row(1, Rival, 990_000)])) with { SinceYesterday = 13 });
         week = week with { Groups = week.Groups.Select(group => group with { SinceYesterday = group.Crowd == WeekCrowd.Rivals ? 4 : group.Crowd == WeekCrowd.Known ? 13 : 0 }).ToArray() };
 
-        Assert.Equal([("Weekly Charts: Week", "/WeeklyCharts", true), ("Weekly Charts: Latest13", "/WeeklyCharts?tab=latest", false)], Tabs(Open(week)));
-        Assert.Equal([("Weekly Charts: Week", "/WeeklyCharts?who=rivals", false), ("Weekly Charts: Latest4", "/WeeklyCharts?who=rivals&tab=latest", true)], Tabs(Open(week, crowd: "rivals", tab: "latest")));
-        Assert.Equal("Weekly Charts: Latest", Tabs(Open(week, community: "Example Crew"))[1].Words);
+        Assert.Equal([("Weekly Charts: Week", "/WeeklyCharts", true), ("Month", "/WeeklyCharts?tab=month", false), ("Weekly Charts: Latest13", "/WeeklyCharts?tab=latest", false)], Tabs(Open(week)));
+        Assert.Equal([("Weekly Charts: Week", "/WeeklyCharts?who=rivals", false), ("Month", "/WeeklyCharts?who=rivals&tab=month", false), ("Weekly Charts: Latest4", "/WeeklyCharts?who=rivals&tab=latest", true)], Tabs(Open(week, crowd: "rivals", tab: "latest")));
+        Assert.Equal("Weekly Charts: Latest", Tabs(Open(week, community: "Example Crew"))[2].Words);
 
-        foreach (var (tab, isLatest) in new[] { ("latest", true), ("LATEST", true), (null, false), ("month", false), ("", false) })
+        foreach (var (tab, isLatest) in new[] { ("latest", true), ("LATEST", true), (null, false), ("year", false), ("", false) })
             Assert.Equal((isLatest, !isLatest), (Open(week, tab: tab).Find(".wk-boards").HasAttribute("hidden"), Open(week, tab: tab).Find(".wk-latest").HasAttribute("hidden")));
-        Assert.Equal((false, 1), (Open(week with { FinishedOn = WeekOf.End.AddDays(-7) }, tab: "latest").Find(".wk-boards").HasAttribute("hidden"), Open(week with { FinishedOn = WeekOf.End.AddDays(-7) }, tab: "latest").FindAll(".wk-line .piu-tabs > a").Count));
+        Assert.Equal((false, 2), (Open(week with { FinishedOn = WeekOf.End.AddDays(-7) }, tab: "latest").Find(".wk-boards").HasAttribute("hidden"), Open(week with { FinishedOn = WeekOf.End.AddDays(-7) }, tab: "latest").FindAll(".wk-line .piu-tabs > a").Count));
         Assert.Empty(Open(new WeekView([]), tab: "latest").FindAll(".piu-tabs, .wk-latest"));
 
         static (string Words, string? Href, bool IsOpen)[] Tabs(IRenderedFragment page) => page.FindAll(".wk-line .piu-tabs > a")

@@ -2,7 +2,7 @@
 
 <WiresStyles />
 <div class="ct-page" data-mix="@(_colors is { } mix ? Palettes.SlugFor(mix) : null)">
-    <PageFrame Width="Width">@ChildContent</PageFrame>
+    <PageFrame Width="Width" ChildContent="ChildContent" Foot="Foot" />
 </div>
 
 @code {
@@ -11,6 +11,8 @@
     [Parameter] public LibraryWidth Width { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter] public RenderFragment? Foot { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
