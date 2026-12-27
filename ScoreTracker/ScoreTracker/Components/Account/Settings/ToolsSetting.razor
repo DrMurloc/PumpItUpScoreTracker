@@ -1,5 +1,6 @@
 @using ScoreTracker.CommunityTools.Contracts.Commands
 @using ScoreTracker.CommunityTools.Contracts.Queries
+@using ScoreTracker.Identity.Contracts.Queries
 @inject IMediator Mediator
 
 <p class="ac-lede">@L["Sites and bots that other players made: planners, analysis, Discord rank bots. They only work if they can read your scores."]</p>
@@ -68,7 +69,13 @@ else
 
     private async Task<AccountAnswers> SaveAsync(AccountAnswers answers)
     {
-        await Mediator.Send(new SetShareWithAllToolsCommand(answers.SharesWithAllTools));
+        if (answers.SharesWithAllTools && await Mediator.Send(new GetUserByIdQuery(answers.User.Id)) is { IsPublic: false } me)
+        {
+            answers = answers with { User = me };
+            Account.Leave();
+        }
+        else await Mediator.Send(new SetShareWithAllToolsCommand(answers.SharesWithAllTools));
+
         return answers.With(await Mediator.Send(new GetToolsReadingMeQuery()));
     }
 }

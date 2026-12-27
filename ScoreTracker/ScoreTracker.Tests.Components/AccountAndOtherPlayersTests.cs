@@ -1,10 +1,12 @@
 using AngleSharp.Dom;
 using Bunit;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.JSInterop;
 using Moq;
 using ScoreTracker.CommunityTools.Contracts.Commands;
 using ScoreTracker.CommunityTools.Contracts.Queries;
 using ScoreTracker.Components;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Identity.Contracts.Commands;
 using ScoreTracker.Identity.Contracts.Queries;
@@ -25,6 +27,8 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
 
     private static readonly DateTimeOffset LastImport = new(2026, 12, 22, 18, 0, 0, TimeSpan.Zero);
 
+    private User? _stored;
+
     public AccountAndOtherPlayersTests()
     {
         Board = new BoardAroundYou(
@@ -32,7 +36,13 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
             new[] { Row(113, "KESTREL9", Figures(17_709), "Chile"), Row(114, "Marta", Figures(17_688)) },
             true, 112, new PlayerFigures { Pumbility = 17_738.4, ChartsPassed = 2198, CompetitiveLevel = 21.634, Playstyle = RecapPlayerType.BalancedPlayer },
             new[] { Name.From("NorCal Pump"), Name.From("Step Club") });
-        Mediator.Setup(m => m.Send(It.IsAny<UpdateUserCommand>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+        Answer<GetUserByIdQuery, User?>(_ => _stored);
+        Mediator.Setup(m => m.Send(It.IsAny<UpdateUserCommand>(), It.IsAny<CancellationToken>()))
+            .Callback((MediatR.IRequest command, CancellationToken _) =>
+            {
+                var to = (UpdateUserCommand)command;
+                _stored = (_stored ?? Me) with { Name = to.newName, IsPublic = to.newIsPublic, Country = to.newCountry };
+            }).Returns(Task.CompletedTask);
         Mediator.Setup(m => m.Send(It.IsAny<SetShareWithAllToolsCommand>(), It.IsAny<CancellationToken>()))
             .Callback((MediatR.IRequest command, CancellationToken _) =>
             {
@@ -56,6 +66,15 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
 
     private UserUpdate[] Saved => Mediator.Invocations.Select(call => call.Arguments[0]).OfType<UpdateUserCommand>()
         .Select(command => new UserUpdate(command.newName.ToString(), command.newIsPublic, command.newCountry?.ToString())).ToArray();
+
+    private string[] Changes => Mediator.Invocations.Select(call => call.Arguments[0]).Select(command => command switch
+    {
+        UpdateUserCommand to => to.newIsPublic ? "public" : "private",
+        SetShareWithAllToolsCommand to => to.Share ? "sharing on" : "sharing off",
+        _ => null
+    }).OfType<string>().ToArray();
+
+    private static Task Turn(IRenderedFragment page, bool isOn) => page.InvokeAsync(() => page.FindComponent<Switch>().Instance.ValueChanged.InvokeAsync(isOn));
 
     private bool Says(string words) => JSInterop.Invocations.Any(call => call.Identifier == "PIU.toast" && $"{call.Arguments[1]}".Contains(words));
 
@@ -351,6 +370,100 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
         Assert.Empty(page.FindAll("[data-undo], .ac-ask"));
         Assert.Equal("Now", page.FindAll(".piu-card-choice")[1].QuerySelector(".picture")!.TextContent);
         Assert.Contains(Gap, OnTheBoard(page));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-008")]
+    [Trait("Verifies", "ACCOUNT-009")]
+    public async Task SharingIsStoredOffBeforeTheAccountIsStoredPrivateAndTheSignInIsRefreshedLast()
+    {
+        (Tools, IShareWithAllTools) = (new[] { "Arrow Count" }, true);
+        JSInterop.SetupModule("./js/helpers.js").SetupVoid("refreshLogin").SetException(new JSException("Failed to fetch"));
+        var page = Open("/Account?open=visibility");
+        await Pick(page, false);
+
+        await Press(page, "Make Private");
+
+        Assert.Equal(new[] { "sharing off", "private" }, Changes);
+        Assert.Equal((false, false), (_stored!.IsPublic, IShareWithAllTools));
+        Assert.Equal(("Account made Private", "Private", "Nothing is shared with tools"), (Corner(page), Answer(page, "visibility"), Answer(page, "tools")));
+        Assert.False(Says("That didn’t work."));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-008")]
+    [Trait("Verifies", "ACCOUNT-023")]
+    public async Task WhereSharingCouldNotBeTurnedOffThePlayerStaysPublic()
+    {
+        (Tools, IShareWithAllTools) = (new[] { "Arrow Count" }, true);
+        Mediator.Setup(m => m.Send(It.IsAny<SetShareWithAllToolsCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException());
+        var page = Open("/Account?open=visibility");
+        await Pick(page, false);
+
+        await Press(page, "Make Private");
+
+        Assert.True(Says("That didn’t work."));
+        Assert.Empty(Saved);
+        Assert.Equal(("Public, so everyone", "1 tool reading now", ""), (Answer(page, "visibility"), Answer(page, "tools"), Corner(page)));
+        Assert.Equal("Going private", page.Find(".ac-ask h3").TextContent);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-003")]
+    [Trait("Verifies", "ACCOUNT-008")]
+    public async Task ANameAndItsUndoLeaveWhoCanSeeYouAsItIsStored()
+    {
+        var page = Open("/Account?open=name");
+        _stored = Me with { IsPublic = false };
+
+        await Type(page, "StepQueen");
+        await Leave(page);
+        Assert.Equal(("StepQueen, Brazil", "Private"), (Answer(page, "name"), Answer(page, "visibility")));
+        await Undo(page);
+
+        Assert.Equal(new[] { new UserUpdate("StepQueen", false, "Brazil"), new UserUpdate("NIGHTJAR", false, "Brazil") }, Saved);
+        Assert.Equal(("NIGHTJAR, Brazil", "Private"), (Answer(page, "name"), Answer(page, "visibility")));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-005")]
+    [Trait("Verifies", "ACCOUNT-008")]
+    public async Task ACountryIsSavedWithTheNameAndTheRestAsTheyAreStored()
+    {
+        var page = Open("/Account?open=name");
+        _stored = Me with { Name = "StepQueen", IsPublic = false };
+
+        await Country(page, "Chile");
+        Assert.Equal(("StepQueen, Chile", "Private"), (Answer(page, "name"), Answer(page, "visibility")));
+        await Undo(page);
+
+        Assert.Equal(new UserUpdate("StepQueen", false, "Chile"), Saved[0]);
+        Assert.All(Saved, saved => Assert.False(saved.IsPublic));
+    }
+
+    [Theory]
+    [Trait("Verifies", "ACCOUNT-009")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SharingIsTurnedOnOnlyWhereTheStoredAccountIsPublicAlsoByUndo(bool byUndo)
+    {
+        IShareWithAllTools = byUndo;
+        var page = Open("/Account?open=tools");
+        _stored = Me with { IsPublic = false };
+
+        if (byUndo)
+        {
+            await Turn(page, false);
+            await Undo(page);
+        }
+        else await Turn(page, true);
+
+        Assert.Equal(byUndo ? new[] { "sharing off" } : Array.Empty<string>(), Changes);
+        Assert.False(IShareWithAllTools);
+        Assert.Empty(page.FindComponents<Switch>());
+        Assert.Empty(page.FindAll("[data-undo]"));
+        Assert.Contains("Sharing with all tools needs a public profile", page.Find(".ac-pane .piu-notice").TextContent);
+        Assert.Equal(("Private", "Nothing is shared with tools", "Tools, not players"), (Answer(page, "visibility"), Answer(page, "tools"), Corner(page)));
     }
 
     [Fact]

@@ -223,16 +223,31 @@
 
     private Task GoUpAsync(AccountSetting from) => from == _open && from.Under is { } above ? OpenAsync(above) : Task.CompletedTask;
 
-    public async Task<User> SaveAsync(User me)
+    public async Task<User> SaveAsync(User me, bool? isPublic = null)
     {
         var saved = _account!.Saved.User;
         var isAnotherPicture = (me.ProfileImage, me.AvatarIsPinned) != (saved.ProfileImage, saved.AvatarIsPinned);
-        if ((me.Name.ToString(), me.IsPublic, me.Country) != (saved.Name.ToString(), saved.IsPublic, saved.Country)) await Mediator.Send(new UpdateUserCommand(me.Name, me.IsPublic, me.Country));
-        if (isAnotherPicture) me = await SaveAvatarAsync(me);
-        await RefreshSignInAsync();
-        var script = await _script.Task;
-        await script.InvokeVoidAsync("wear", me.Name.ToString(), isAnotherPicture ? me.ProfileImage.ToString() : null);
-        return me;
+        var stored = await Mediator.Send(new GetUserByIdQuery(me.Id)) ?? saved;
+        var now = stored with
+        {
+            Name = me.Name.ToString() == saved.Name.ToString() ? stored.Name : me.Name,
+            IsPublic = isPublic ?? stored.IsPublic,
+            Country = me.Country == saved.Country ? stored.Country : me.Country
+        };
+        if ((now.Name.ToString(), now.IsPublic, now.Country) != (stored.Name.ToString(), stored.IsPublic, stored.Country)) await Mediator.Send(new UpdateUserCommand(now.Name, now.IsPublic, now.Country));
+        if (isAnotherPicture) now = await SaveAvatarAsync(now with { ProfileImage = me.ProfileImage, AvatarIsPinned = me.AvatarIsPinned });
+        try
+        {
+            await RefreshSignInAsync();
+            var script = await _script.Task;
+            await script.InvokeVoidAsync("wear", now.Name.ToString(), isAnotherPicture ? now.ProfileImage.ToString() : null);
+        }
+        catch (Exception problem) when (problem is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            Log.LogWarning(problem, "What was saved is not shown yet by this browser's sign-in");
+        }
+
+        return now;
     }
 
     private async Task<User> SaveAvatarAsync(User me)

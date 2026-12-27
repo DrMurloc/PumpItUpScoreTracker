@@ -125,16 +125,13 @@ else
     private async Task GoAsync()
     {
         var isPublic = Picked;
-        if (!await Account.SaveWithoutUndoAsync(Account.Answers with { User = Me with { IsPublic = isPublic } }, SaveWhoSeesAsync)) return;
+        if (!isPublic && !await Account.SaveWithoutUndoAsync(Account.Answers with { SharesWithAllTools = false }, SaveSharingAsync)) return;
+        if (!await Account.SaveWithoutUndoAsync(Account.Answers with { User = Me with { IsPublic = isPublic } }, SaveWhoSeesAsync, isPublic ? null : L["Account made Private"])) return;
         _draft = null;
-        await Account.SaveWithoutUndoAsync(Account.Answers with { SharesWithAllTools = isPublic }, SaveSharingAsync, isPublic ? L["Account made Public"] : L["Account made Private"]);
+        if (isPublic) await Account.SaveWithoutUndoAsync(Account.Answers with { SharesWithAllTools = true }, SaveSharingAsync, L["Account made Public"]);
     }
 
-    private async Task<AccountAnswers> SaveWhoSeesAsync(AccountAnswers answers)
-    {
-        await Page.SaveAsync(answers.User);
-        return answers;
-    }
+    private async Task<AccountAnswers> SaveWhoSeesAsync(AccountAnswers answers) => answers with { User = await Page.SaveAsync(answers.User, answers.User.IsPublic) };
 
     private async Task<AccountAnswers> SaveSharingAsync(AccountAnswers answers)
     {
