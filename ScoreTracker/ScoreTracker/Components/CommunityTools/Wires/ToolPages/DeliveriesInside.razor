@@ -55,7 +55,7 @@
                         <Actions><Button Size="LibrarySize.Small" OnClick="GenerateOne">@L["Generate one"]</Button></Actions>
                         @if (_generated != null && _generated == _secret.Words)
                         {
-                            <CodeBlock Label="@L["Your new secret"]" Text="@_generated" Lines="3" />
+                            <CodeBlock Label="@L["Your new secret"]" Text="@_generated" Lines="3" data-clarity-mask="true" />
                             <p class="quiet">@L["Copy it into your handler and press Save. Only a hash is kept, so this is the last time you’ll see it here."]</p>
                         }
                     </FormStep>
@@ -226,6 +226,10 @@
         {
             _refused = Refusal.InWords(refused, L);
             return;
+        }
+        finally
+        {
+            _answer = null;
         }
 
         if (_pickedMode == mode) _pickedMode = null;

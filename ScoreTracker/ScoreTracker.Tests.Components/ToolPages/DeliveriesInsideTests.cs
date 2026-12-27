@@ -458,6 +458,30 @@ public sealed class DeliveriesInsideTests : ToolPageTestBase
         Assert.Null(Button(page, "Verify again").GetAttribute("aria-busy"));
     }
 
+    [Theory]
+    [Trait("Verifies", "HOOKS-009")]
+    [Trait("Verifies", "HOOKS-010")]
+    [InlineData(false, "Not verified — nothing is being sent")]
+    [InlineData(true, "Verified 27 Oct 2026 UTC")]
+    public async Task ACheckThatWasStillRunningSaysNothingAboutTheAddressSavedAfterIt(bool isRefused, string proof)
+    {
+        var page = OpenDeliveries(SetUp());
+        var answer = new TaskCompletionSource<WebhookVerificationResult>();
+        Mediator.Setup(m => m.Send(new VerifyToolWebhookCommand(Id), It.IsAny<CancellationToken>())).Returns(answer.Task);
+        if (isRefused) Mediator.Setup(m => m.Send(It.IsAny<SetToolWebhookCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new PrivateWebhookAddressException("The server's own sentence."));
+
+        var check = PressAsync(page, "Verify again");
+        await TypeAsync(page, ServerAddress, "https://new.example/hook");
+        var save = SaveAsync(page);
+        Assert.Empty(_sent);
+        answer.SetResult(new WebhookVerificationResult(false, nameof(WebhookFailureReason.Timeout), null, null));
+        await check;
+        await save;
+
+        Assert.Equal(("https://new.example/hook", proof), (Typed(page, ServerAddress), Proof(page)));
+        Assert.Empty(page.FindAll("#verify .piu-notice"));
+    }
+
     [Fact]
     [Trait("Verifies", "HOOKS-005")]
     [Trait("Verifies", "HOOKS-009")]
@@ -655,7 +679,7 @@ public sealed class DeliveriesInsideTests : ToolPageTestBase
     }
 
     [Fact]
-    public async Task WhatIsTypedAndMadeStandsOnlyWhereRecordedVisitsAreMasked()
+    public async Task WhatIsTypedAndMadeStandsOnlyInTheSteps()
     {
         var page = OpenDeliveries(SetUp());
         await PressAsync(page, "Generate one");
