@@ -5,7 +5,7 @@
 
 <button type="button" @attributes="More" class="piu-sessioncard" disabled="@Off" aria-current="@(Current ? "true" : null)" @onclick="OnOpen">
     <span class="when"><b>@Title</b> <small>@When</small></span>
-    <span class="counts"><small data-of="new">@Bold(New)</small> <small data-of="better">@Bold(Better)</small> <small>@Bold(Plays)</small></span>
+    <span class="counts"><span data-of="new"><small>@Bold(New)</small></span> <span data-of="better"><small>@Bold(Better)</small></span> <span><small>@Bold(Plays)</small></span></span>
     <span class="night" aria-hidden="true">@Picture</span>
     @if (Current || News != null)
     {
@@ -22,7 +22,7 @@
 
     [Parameter]
     [EditorRequired]
-    [Says("When it began, or its days when it had several: “Sat 21 Nov, 8:20 pm”.")]
+    [Says("When it began, or its days when it had several: “Sat 21 Nov, 6:05 pm”.")]
     public string When { get; set; } = "";
 
     [Parameter]
@@ -41,12 +41,12 @@
     public string Plays { get; set; } = "";
 
     [Parameter]
-    [Says("The two biggest things it moved: “[D] ADVANCED LV.10, PUMBILITY +22”.")]
+    [Says("The two biggest things it moved: “[D] ADVANCED LV.10, PUMBILITY +17”.")]
     public string? News { get; set; }
 
     [Parameter]
     [EditorRequired]
-    [Says("Where it came from, and its levels: “Phoenix 2 import. S16–21, D13–24”.")]
+    [Says("Where it came from, and its levels: “Phoenix 2 import. S15–20, D12–23”.")]
     public string Meta { get; set; } = "";
 
     [Parameter]

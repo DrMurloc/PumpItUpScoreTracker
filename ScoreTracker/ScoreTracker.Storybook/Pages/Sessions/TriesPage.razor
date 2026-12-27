@@ -1,7 +1,6 @@
 <style>
 .pg-room{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem}
 .pg-room>div{width:7.25rem}
-.pg-tries{width:100%;text-align:start}
 </style>
 
 <Play />
@@ -22,17 +21,17 @@
 
 <Section Title="Every state">
     <States Min="200">
-        <State Label="On the fifth try"><div class="pg-tries"><Tries Items="SampleSessions.PassedOnTheFifth" Ink="type-doubles" /></div></State>
-        <State Label="In one evening" Note="One day under all of them"><div class="pg-tries"><Tries Items="SampleSessions.InOneEvening" Ink="type-singles" /></div></State>
-        <State Label="Still open"><div class="pg-tries"><Tries Items="SampleSessions.StillOpen" Open="true" Ink="type-singles" /></div></State>
-        <State Label="One play"><div class="pg-tries"><Tries Items="SampleSessions.StillOpen.Take(1).ToArray()" Open="true" Ink="type-singles" /></div></State>
+        <State Label="On the fifth try"><Tries Items="SampleSessions.PassedOnTheFifth" Ink="type-doubles" /></State>
+        <State Label="In one evening" Note="One day under all of them"><Tries Items="SampleSessions.InOneEvening" Ink="type-singles" /></State>
+        <State Label="Still open"><Tries Items="SampleSessions.StillOpen" Open="true" Ink="type-singles" /></State>
+        <State Label="One play"><Tries Items="SampleSessions.StillOpen.Take(1).ToArray()" Open="true" Ink="type-singles" /></State>
     </States>
 </Section>
 
 <Section Title="Do and don’t">
     <Duo>
-        <Do Title="Every play that led up to it" Note="The climb is what makes the pass worth something."><div class="pg-tries"><Tries Items="SampleSessions.PassedOnTheFifth" Ink="type-doubles" /></div></Do>
-        <Dont Title="Not the pass alone" Note="A single full column says nothing. Leave the picture out."><div class="pg-tries"><Tries Items="SampleSessions.PassedOnTheFifth.TakeLast(1).ToArray()" Ink="type-doubles" /></div></Dont>
+        <Do Title="Every play that led up to it" Note="The climb is what makes the pass worth something."><Tries Items="SampleSessions.PassedOnTheFifth" Ink="type-doubles" /></Do>
+        <Dont Title="Not the pass alone" Note="A single full column says nothing. Leave the picture out."><Tries Items="SampleSessions.PassedOnTheFifth.TakeLast(1).ToArray()" Ink="type-doubles" /></Dont>
     </Duo>
 </Section>
 

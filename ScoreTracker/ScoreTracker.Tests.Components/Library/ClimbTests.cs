@@ -13,7 +13,7 @@ public sealed class ClimbTests : ComponentTestBase
     [Trait("Verifies", "GAMELIB-025")]
     public void EachSessionIsAColumnFromWhereItBeganAndTheLastOneIsLitAndPassesTheLine()
     {
-        var climb = Climb(SampleSessions.ToATitle, SampleSessions.TheTitle, SampleSessions.LevelNine, 17_725, label: "[D] ADVANCED LV.10, session by session since 2 October");
+        var climb = Climb(SampleSessions.ToATitle, SampleSessions.TheTitle, SampleSessions.LevelNine, 17_725, label: "[D] ADVANCED LV.10, session by session since 1 October");
 
         var columns = climb.FindAll(".cols > i");
         Assert.Equal(20, columns.Count);
@@ -23,7 +23,7 @@ public sealed class ClimbTests : ComponentTestBase
         var line = Assert.Single(climb.FindAll("b"));
         Assert.Equal(("--at:0.96", "LV.10, 17,700", true), (line.GetAttribute("style"), line.TextContent, line.HasAttribute("data-now")));
         var picture = climb.Find(".piu-climb");
-        Assert.Equal(("img", "[D] ADVANCED LV.10, session by session since 2 October"), (picture.GetAttribute("role"), picture.GetAttribute("aria-label")));
+        Assert.Equal(("img", "[D] ADVANCED LV.10, session by session since 1 October"), (picture.GetAttribute("role"), picture.GetAttribute("aria-label")));
     }
 
     [Theory]

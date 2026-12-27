@@ -38,5 +38,5 @@
 
     private double HeightOf(Try one) => Math.Clamp(one.Far, JustBegun, Open ? JustUnderTheTop : TheTop) / TheTop;
 
-    private string? DayAt(int at) => at == Last || Items[at].Day != Items[Last].Day && (at == 0 || Items[at].Day != Items[at - 1].Day) ? Items[at].Day : null;
+    private string? DayAt(int at) => at == Last || (Items[at].Day != Items[Last].Day && (at == 0 || Items[at].Day != Items[at - 1].Day)) ? Items[at].Day : null;
 }

@@ -30,22 +30,22 @@
 <Section Title="Do and don’t">
     <Duo>
         <Do Title="Say what it moved" Note="Two things are enough to know the night again.">@A(false, false)</Do>
-        <Dont Title="Not the counts alone" Note="They look alike on every night."><SessionCard Title="Session 39" When="Sun 22 Nov, 4:51 pm" New="9 new" Better="7 better" Plays="41 plays" Meta="Phoenix 2 import. S17–18, D16–23" /></Dont>
+        <Dont Title="Not the counts alone" Note="They look alike on every night."><SessionCard Title="Session 39" When="Sat 21 Nov, 6:05 pm" New="9 new" Better="8 better" Plays="37 plays" Meta="Phoenix 2 import. S16–17, D15–23" /></Dont>
     </Duo>
 </Section>
 
 @code {
     internal static readonly Playground Playground = new(typeof(SessionCard),
-        new("New") { Start = "16 new" }, new("Better") { Start = "1 better" }, new("Plays") { Start = "31 plays" }, new("News") { Start = "[D] ADVANCED LV.10, PUMBILITY +22" }, new("Current"), new("Off"),
+        new("New") { Start = "16 new" }, new("Better") { Start = "1 better" }, new("Plays") { Start = "31 plays" }, new("News") { Start = "[D] ADVANCED LV.10, PUMBILITY +17" }, new("Current"), new("Off"),
         new("Page") { From = 260, To = 700, Start = "390", Label = "Page width" })
     {
         Wide = true,
-        Sets = _ => [("Title", "Session 40"), ("When", "Wed 25 Nov, 3:44 pm"), ("Meta", "Phoenix 2 import. S16–21, D13–24"), ("Picture", typeof(Examples.SessionCard.ANight)), ("Shots", typeof(Examples.SessionCard.ThreeJackets)), ("OnOpen", new Named("Show"))],
+        Sets = _ => [("Title", "Session 40"), ("When", "Tue 24 Nov, 7:20 pm"), ("Meta", "Phoenix 2 import. S15–20, D12–23"), ("Picture", typeof(Examples.SessionCard.ANight)), ("Shots", typeof(Examples.SessionCard.ThreeJackets)), ("OnOpen", new Named("Show"))],
         Around = (card, turned) => @<div class="piu-page pg-width" style="width:@(turned["Page"])px">@card</div>
     };
 
     private static RenderFragment A(bool current, bool off, string? force = null) =>
-        @<SessionCard Title="Session 39" When="Sun 22 Nov, 4:51 pm" New="9 new" Better="7 better" Plays="41 plays" News="Altale D23, try 5, PUMBILITY +4.8" Meta="Phoenix 2 import. S17–18, D16–23" Current="current" Off="off" data-force="@force"><Picture>@SampleSessions.Night("0000120000", "0000310200")</Picture><Shots><Jacket Song="SampleCharts.StarCommand.Song" Size="ArtSize.Row" /><Jacket Song="SampleCharts.IoliteSky.Song" Size="ArtSize.Row" /><Jacket Song="SampleCharts.Stager.Song" Size="ArtSize.Row" /></Shots></SessionCard>;
+        @<SessionCard Title="Session 39" When="Sat 21 Nov, 6:05 pm" New="9 new" Better="8 better" Plays="37 plays" News="Altale D23, try 5, PUMBILITY +3.1" Meta="Phoenix 2 import. S16–17, D15–23" Current="current" Off="off" data-force="@force"><Picture>@SampleSessions.Night("0000120000", "0000310200")</Picture><Shots><Jacket Song="SampleCharts.StarCommand.Song" Size="ArtSize.Row" /><Jacket Song="SampleCharts.IoliteSky.Song" Size="ArtSize.Row" /><Jacket Song="SampleCharts.Stager.Song" Size="ArtSize.Row" /></Shots></SessionCard>;
 
     internal static readonly RenderFragment Picture = A(true, false);
 }

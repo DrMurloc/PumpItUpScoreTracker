@@ -1,6 +1,5 @@
 <style>
 .pg-tile{display:grid;grid-template-columns:minmax(0,1fr);gap:.375rem;width:12rem;max-width:100%;padding:.75rem;border:1px solid var(--line);border-radius:var(--round-3);background:var(--fill-1)}
-.pg-climb{width:100%;text-align:start}
 </style>
 
 <Play />
@@ -18,23 +17,23 @@
 
 <Section Title="Many marks">
     <p>The next one always has its words, and so does the nearest behind it that has room. A mark this session passed is lit.</p>
-    <Example Of="typeof(Examples.Climb.SevenAtOnce)" Title="Five sessions, and the last one went through six levels at once." />
+    <Example Of="typeof(Examples.Climb.ManyAtOnce)" Title="Five sessions, and the last one went through five levels at once. A sheet has room for all of them." />
 </Section>
 
 <Section Title="Every state">
     <States Min="250">
-        <State Label="It passed the mark"><div class="pg-climb"><Climb Steps="SampleSessions.ToATitle" Low="SampleSessions.LevelNine" High="17_725" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 2 October" /></div></State>
-        <State Label="On its way"><div class="pg-climb"><Climb Steps="SampleSessions.ToATitle.Take(14).ToArray()" Low="SampleSessions.LevelNine" High="SampleSessions.LevelTen" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 2 October" /></div></State>
-        <State Label="The first session"><div class="pg-climb"><Climb Steps="SampleSessions.TheFirst" High="14" Marks="SampleSessions.TheFirstTier" Ink="type-doubles" Label="Double 21, begun on 22 November" /></div></State>
-        <State Label="Not counted yet" Note="No column is lit."><div class="pg-climb"><Climb Steps="SampleSessions.ToATitle.Take(14).ToArray()" Low="SampleSessions.LevelNine" High="SampleSessions.LevelTen" Marks="SampleSessions.TheTitle" Ink="type-doubles" Unlit="true" Label="[D] ADVANCED LV.10, session by session since 2 October" /></div></State>
-        <State Label="Without marks"><div class="pg-climb"><Climb Steps="SampleSessions.InAFolder" High="57" Label="Every Single 19, session by session since 23 August" /></div></State>
+        <State Label="It passed the mark"><Climb Steps="SampleSessions.ToATitle" Low="SampleSessions.LevelNine" High="17_725" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 1 October" /></State>
+        <State Label="On its way"><Climb Steps="SampleSessions.ToATitle.Take(14).ToArray()" Low="SampleSessions.LevelNine" High="SampleSessions.LevelTen" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 1 October" /></State>
+        <State Label="The first session"><Climb Steps="SampleSessions.TheFirst" High="14" Marks="SampleSessions.TheFirstTier" Ink="type-doubles" Label="Double 21, begun on 14 November" /></State>
+        <State Label="Not counted yet" Note="No column is lit."><Climb Steps="SampleSessions.ToATitle.Take(14).ToArray()" Low="SampleSessions.LevelNine" High="SampleSessions.LevelTen" Marks="SampleSessions.TheTitle" Ink="type-doubles" Unlit="true" Label="[D] ADVANCED LV.10, session by session since 1 October" /></State>
+        <State Label="Without marks"><Climb Steps="SampleSessions.InAFolder" High="57" Label="Every Single 19, session by session since 30 August" /></State>
     </States>
 </Section>
 
 <Section Title="Do and don’t">
     <Duo>
-        <Do Title="Begin at the last thing reached" Note="A small step late on the way can still be seen."><div class="pg-climb"><Climb Steps="SampleSessions.ToATitle" Low="SampleSessions.LevelNine" High="17_725" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 2 October" /></div></Do>
-        <Dont Title="Not at zero" Note="Twenty sessions look like none."><div class="pg-climb"><Climb Steps="SampleSessions.ToATitle" High="17_725" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 2 October" /></div></Dont>
+        <Do Title="Begin at the last thing reached" Note="A small step late on the way can still be seen."><Climb Steps="SampleSessions.ToATitle" Low="SampleSessions.LevelNine" High="17_725" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 1 October" /></Do>
+        <Dont Title="Not at zero" Note="Twenty sessions look like none."><Climb Steps="SampleSessions.ToATitle" High="17_725" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 1 October" /></Dont>
     </Duo>
 </Section>
 
@@ -46,9 +45,9 @@
         Sets = turned =>
         [
             ("Steps", new Named("_steps", SampleSessions.ToATitle.Take(int.Parse(turned["Sessions"])).ToArray())), ("Low", SampleSessions.LevelNine), ("High", 17_725.0),
-            ("Marks", turned.Is("WithMarks") ? new Named("_levels", SampleSessions.TheTitle) : Array.Empty<BarMark>()), ("Label", "[D] ADVANCED LV.10, session by session since 2 October")
+            ("Marks", turned.Is("WithMarks") ? new Named("_levels", SampleSessions.TheTitle) : Array.Empty<BarMark>()), ("Label", "[D] ADVANCED LV.10, session by session since 1 October")
         ]
     };
 
-    internal static readonly RenderFragment Picture = @<Climb Steps="SampleSessions.ToATitle" Low="SampleSessions.LevelNine" High="17_725" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 2 October" />;
+    internal static readonly RenderFragment Picture = @<Climb Steps="SampleSessions.ToATitle" Low="SampleSessions.LevelNine" High="17_725" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 1 October" />;
 }

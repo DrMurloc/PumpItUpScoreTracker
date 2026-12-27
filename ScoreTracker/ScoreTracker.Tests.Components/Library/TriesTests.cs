@@ -8,7 +8,7 @@ public sealed class TriesTests : ComponentTestBase
 {
     private static readonly Try[] OnTheFifth =
     [
-        new(38, "26 Oct", "Stage break, 38% in"), new(60, "26 Oct", "Stage break, 60% in"), new(12, "2 Nov", "Walk off, 12% in"), new(81, "9 Nov", "Stage break, 81% in"), new(100, "16 Nov", "951,284")
+        new(38, "19 Oct", "Stage break, 38% in"), new(60, "19 Oct", "Stage break, 60% in"), new(12, "27 Oct", "Walk off, 12% in"), new(81, "2 Nov", "Stage break, 81% in"), new(100, "9 Nov", "951,284")
     ];
 
     [Fact]
@@ -25,13 +25,13 @@ public sealed class TriesTests : ComponentTestBase
     [Trait("Verifies", "GAMELIB-026")]
     public void WithoutAPassNoColumnReachesTheTopAlsoWhenTheSongWasPlayedToItsEnd()
     {
-        Assert.Equal(["--b:0.38", "--b:0.94"], Heights(Tries([OnTheFifth[0], new(100, "2 Nov", "Broken at 884,130")], isOpen: true)));
+        Assert.Equal(["--b:0.38", "--b:0.94"], Heights(Tries([OnTheFifth[0], new(100, "27 Oct", "Broken at 884,130")], isOpen: true)));
     }
 
     [Theory]
     [Trait("Verifies", "GAMELIB-026")]
-    [InlineData("26 Oct|26 Oct|2 Nov|9 Nov|16 Nov", "26 Oct||2 Nov|9 Nov|16 Nov")]
-    [InlineData("26 Oct|2 Nov|2 Nov|2 Nov", "26 Oct|||2 Nov")]
+    [InlineData("19 Oct|19 Oct|27 Oct|2 Nov|9 Nov", "19 Oct||27 Oct|2 Nov|9 Nov")]
+    [InlineData("19 Oct|27 Oct|27 Oct|27 Oct", "19 Oct|||27 Oct")]
     [InlineData("21 Nov|21 Nov|21 Nov", "||21 Nov")]
     [InlineData("21 Nov", "21 Nov")]
     public void ADayStandsOnceAndTheFirstAndTheLastAlwaysDo(string played, string shown)
@@ -44,7 +44,7 @@ public sealed class TriesTests : ComponentTestBase
     [Fact]
     public void AScreenReaderHearsTheDayAndWhatItWasOfEachAndALargeOneShowsItToo()
     {
-        const string heard = "26 Oct: Stage break, 38% in, 26 Oct: Stage break, 60% in, 2 Nov: Walk off, 12% in, 9 Nov: Stage break, 81% in, 16 Nov: 951,284";
+        const string heard = "19 Oct: Stage break, 38% in, 19 Oct: Stage break, 60% in, 27 Oct: Walk off, 12% in, 2 Nov: Stage break, 81% in, 9 Nov: 951,284";
         var (small, large) = (Tries(OnTheFifth), Tries(OnTheFifth, Size.Large));
 
         Assert.Equal(("img", heard), (small.Find(".piu-tries").GetAttribute("role"), small.Find(".piu-tries").GetAttribute("aria-label")));
@@ -55,7 +55,7 @@ public sealed class TriesTests : ComponentTestBase
     [Fact]
     public void APlayThatHadJustBegunCanStillBeSeenAndWithoutAPlayThereIsNothing()
     {
-        Assert.Equal(["--b:0.04", "--b:1"], Heights(Tries([new(0, "26 Oct", "Stage break"), OnTheFifth[^1]])));
+        Assert.Equal(["--b:0.04", "--b:1"], Heights(Tries([new(0, "19 Oct", "Stage break"), OnTheFifth[^1]])));
         Assert.Empty(Tries([]).Markup.Trim());
     }
 

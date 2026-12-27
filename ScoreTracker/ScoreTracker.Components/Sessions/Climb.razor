@@ -62,9 +62,7 @@ else if (Steps.Count > 1)
 
     private string Color => $"--c:{InCss.Color(Ink ?? "mix-primary")}";
 
-    private BarMark? Ahead => Marks.FirstOrDefault(mark => !IsPassed(mark));
-
-    private BarMark? Next => Ahead ?? Marks.LastOrDefault();
+    private BarMark? Next => Marks.FirstOrDefault(mark => !IsPassed(mark)) ?? Marks.LastOrDefault();
 
     private string OnItsWay => FormattableString.Invariant($"--b:{ShareOf(Last.After, Next?.At ?? High):0.####};{Color}");
 
@@ -74,8 +72,8 @@ else if (Steps.Count > 1)
     {
         get
         {
-            var behind = Marks.Where(IsPassed).Reverse();
-            var nearestFirst = Size == Size.Large || IsShort ? [.. OrNone(Ahead), .. behind, .. Marks] : Ahead == null ? behind.Take(2) : [Ahead, .. behind.Take(1)];
+            var (ahead, behind) = (Marks.Where(mark => !IsPassed(mark)).Take(1).ToArray(), Marks.Where(IsPassed).Reverse().ToArray());
+            BarMark[] nearestFirst = Size == Size.Large || IsShort ? [.. ahead, .. behind, .. Marks] : [.. ahead, .. behind.Take(2 - ahead.Length)];
             var apart = Size == Size.Large ? .1 : IsShort ? .26 : .3;
             var named = new List<BarMark>();
             foreach (var mark in nearestFirst)
@@ -83,8 +81,6 @@ else if (Steps.Count > 1)
             return named;
         }
     }
-
-    private static IEnumerable<BarMark> OrNone(BarMark? mark) => mark == null ? [] : [mark];
 
     private bool IsPassed(BarMark mark) => Last.After >= mark.At - AHair;
 

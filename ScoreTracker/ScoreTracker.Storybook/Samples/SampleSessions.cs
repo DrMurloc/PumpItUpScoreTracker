@@ -25,13 +25,13 @@ public static class SampleSessions
 
     public static readonly IReadOnlyList<BarMark> TheFirstTier = [new("20%", 14)];
 
-    public static readonly IReadOnlyList<ClimbStep> SevenLevelsAtOnce = From(0, 120, 340, 95, 210, 1_480);
+    public static readonly IReadOnlyList<ClimbStep> ManyLevelsAtOnce = From(0, 120, 340, 95, 210, 1_480);
 
     public static readonly IReadOnlyList<BarMark> TenLevels = Enumerable.Range(1, 10).Select(level => new BarMark($"LV.{level}", level * 250)).ToArray();
 
     public static readonly IReadOnlyList<Try> PassedOnTheFifth =
     [
-        new(38, "26 Oct", "Stage break, 38% in"), new(60, "26 Oct", "Stage break, 60% in"), new(12, "2 Nov", "Walk off, 12% in"), new(81, "9 Nov", "Stage break, 81% in"), new(100, "16 Nov", "951,284")
+        new(38, "19 Oct", "Stage break, 38% in"), new(60, "19 Oct", "Stage break, 60% in"), new(12, "27 Oct", "Walk off, 12% in"), new(81, "2 Nov", "Stage break, 81% in"), new(100, "9 Nov", "951,284")
     ];
 
     public static readonly IReadOnlyList<Try> StillOpen = [new(24, "5 Sep", "Stage break, 24% in"), new(71, "5 Sep", "Stage break, 71% in"), new(66, "14 Nov", "Stage break, 66% in"), new(100, "21 Nov", "Broken at 884,130")];

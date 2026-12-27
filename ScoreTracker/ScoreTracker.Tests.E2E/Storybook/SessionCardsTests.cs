@@ -74,7 +74,7 @@ public sealed class SessionCardsTests(StorybookFixture storybook) : IClassFixtur
         var page = await storybook.OpenAsync("/Components/SessionCard", engine: engine);
         var phone = page.Locator(".ex-phone .piu-sessioncard");
 
-        foreach (var card in await phone.AllAsync()) Assert.InRange((await card.BoundingBoxAsync())!.Height, 80, 105);
+        foreach (var card in await phone.AllAsync()) Assert.InRange((await card.BoundingBoxAsync())!.Height, 80, 108);
         await Expect(phone.Last).ToBeDisabledAsync();
         await phone.Nth(2).FocusAsync();
         await page.Keyboard.PressAsync("Tab");

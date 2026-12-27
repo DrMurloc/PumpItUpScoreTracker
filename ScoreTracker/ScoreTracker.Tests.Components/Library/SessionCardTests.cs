@@ -1,4 +1,5 @@
 using Bunit;
+using Microsoft.AspNetCore.Components.Web;
 using ScoreTracker.Components;
 using ScoreTracker.Storybook;
 using Xunit;
@@ -12,11 +13,11 @@ public sealed class SessionCardTests : ComponentTestBase
     {
         var card = Card();
 
-        Assert.Equal("Session 40 Wed 25 Nov, 3:44 pm", card.Find(".when").TextContent);
-        Assert.Equal(["40 new", "1 better", "1,120 plays"], card.FindAll(".counts > small").Select(count => count.TextContent));
-        Assert.Equal(["40", "1", "1,120"], card.FindAll(".counts b").Select(number => number.TextContent));
-        Assert.Equal("[D] ADVANCED LV.10, PUMBILITY +22", card.Find(".news > b").TextContent);
-        Assert.Equal("Phoenix 2 import. S16–21", card.Find(".meta > small").TextContent);
+        Assert.Equal("Session 40 Tue 24 Nov, 7:20 pm", card.Find(".when").TextContent);
+        Assert.Equal(["40 new", "1 better", "1,034 plays"], card.FindAll(".counts > span").Select(count => count.TextContent));
+        Assert.Equal(["40", "1", "1,034"], card.FindAll(".counts b").Select(number => number.TextContent));
+        Assert.Equal("[D] ADVANCED LV.10, PUMBILITY +17", card.Find(".news > b").TextContent);
+        Assert.Equal("Phoenix 2 import. S15–20", card.Find(".meta > small").TextContent);
         Assert.NotNull(card.Find(".night[aria-hidden=true] > svg"));
         Assert.Equal(1, card.FindAll(".shots > img").Count);
     }
@@ -33,12 +34,12 @@ public sealed class SessionCardTests : ComponentTestBase
     }
 
     [Fact]
-    public void APressShowsTheSessionAndPlaysWithoutOneCannotBePressed()
+    public async Task APressShowsTheSessionAndPlaysWithoutOneCannotBePressed()
     {
         var pressed = 0;
         var card = Card(p => p.Add(c => c.OnOpen, () => { pressed++; }));
 
-        card.Find("button").Click();
+        await card.Find("button").ClickAsync(new MouseEventArgs());
         Assert.Equal(1, pressed);
 
         card.SetParametersAndRender(p => p.Add(c => c.Off, true));
@@ -53,8 +54,8 @@ public sealed class SessionCardTests : ComponentTestBase
 
     private IRenderedComponent<SessionCard> Card(Action<ComponentParameterCollectionBuilder<SessionCard>>? more = null)
     {
-        var card = RenderComponent<SessionCard>(p => p.Add(c => c.Title, "Session 40").Add(c => c.When, "Wed 25 Nov, 3:44 pm").Add(c => c.New, "40 new").Add(c => c.Better, "1 better").Add(c => c.Plays, "1,120 plays")
-            .Add(c => c.News, "[D] ADVANCED LV.10, PUMBILITY +22").Add(c => c.Meta, "Phoenix 2 import. S16–21").Add(c => c.Picture, SampleSessions.Night("12", "30")).Add<Jacket>(c => c.Shots!, jacket => jacket.Add(j => j.Song, SampleCharts.Odin.Song)));
+        var card = RenderComponent<SessionCard>(p => p.Add(c => c.Title, "Session 40").Add(c => c.When, "Tue 24 Nov, 7:20 pm").Add(c => c.New, "40 new").Add(c => c.Better, "1 better").Add(c => c.Plays, "1,034 plays")
+            .Add(c => c.News, "[D] ADVANCED LV.10, PUMBILITY +17").Add(c => c.Meta, "Phoenix 2 import. S15–20").Add(c => c.Picture, SampleSessions.Night("12", "30")).Add<Jacket>(c => c.Shots!, jacket => jacket.Add(j => j.Song, SampleCharts.Odin.Song)));
         if (more != null) card.SetParametersAndRender(more);
         return card;
     }
