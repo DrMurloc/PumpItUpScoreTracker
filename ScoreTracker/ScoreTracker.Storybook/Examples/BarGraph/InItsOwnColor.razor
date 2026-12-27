@@ -1,0 +1,26 @@
+<div class="pg-figs">
+    <GraphCard Title="Your grades on Single 21" Answer="33 of 76 passes are S or better.">
+        <BarGraph Label="Your grades on Single 21" BarHead="Grade" Bars="SampleBars.ByGrade" YAxis="SampleGraphs.Charts" />
+    </GraphCard>
+    <GraphCard Title="Plates on Odin D23" Answer="41 of 128 have Marvelous Game.">
+        <BarGraph Label="Plates on Odin D23, 128 players" BarHead="Plate" Bars="Plates" YAxis="@(new() { Name = "Players" })" />
+    </GraphCard>
+    <GraphCard Title="Your top 50, by level" Answer="33 of 50 are level 21 or 22." Help="@("A double is played on two pads, so its bar is two bars.")" Keys="@([new(Mark.Bar, "Singles"), new(Mark.Split, "Doubles")])">
+        <BarGraph Label="Your top 50, by level" BarHead="Level" Bars="SampleBars.ByLevel" YAxis="SampleGraphs.Charts" />
+    </GraphCard>
+    <GraphCard Title="Of 100 passes on each level" Answer="Up to level 22, most have 970,000 or more." Help="@("Everyone’s best on every single and double.")" Keys="SampleBars.ScoresOfAHundred">
+        <BarGraph Label="Of 100 passes on each level, how many have which score" BarHead="Level" Bars="SampleBars.OfAHundred" YAxis="@(new(0, 100) { Marks = [0, 50, 100] })" />
+    </GraphCard>
+    <div class="pg-wide"><GraphCard Title="Your Singles folders" Answer="274 of 371 charts passed. All of S20 is, so it glows." Help="@("A bar is as high as its folder has charts. Your best grades are at the foot, and what you haven’t passed is on top.")">
+        <BarGraph Label="Your singles folders: charts passed, by grade" BarHead="Folder" Bars="SampleBars.YourFolders" YAxis="@(new() { Name = "Passed" })" />
+    </GraphCard></div>
+</div>
+
+@code {
+    private static readonly (PhoenixPlate Plate, int Players)[] _plates =
+    [
+        (PhoenixPlate.PerfectGame, 2), (PhoenixPlate.UltimateGame, 5), (PhoenixPlate.ExtremeGame, 14), (PhoenixPlate.SuperbGame, 22), (PhoenixPlate.MarvelousGame, 41), (PhoenixPlate.TalentedGame, 27), (PhoenixPlate.FairGame, 12), (PhoenixPlate.RoughGame, 5)
+    ];
+
+    private IReadOnlyList<GraphBar> Plates => _plates.Select(each => new GraphBar(each.Plate.GetName(), each.Players, $"plate-{each.Plate.GetShorthand().ToLowerInvariant()}") { Picture = @<GameArt Art="ArtKind.Plate" Name="@each.Plate.GetName()" Mix="Mix" /> }).ToArray();
+}

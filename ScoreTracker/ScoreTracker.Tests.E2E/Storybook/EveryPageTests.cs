@@ -40,7 +40,8 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
                      ("your place among your peers", "OwnScore", ".live:not([inert]) .piu-chart button.piu-score:visible >> nth=0"),
                      ("your place on the song with the longest name", "ChartCard", "#tight-places .live:not([inert]) .piu-chart button.piu-score:visible >> nth=0"),
                      ("every folder", "FolderPicker", ".live:not([inert]) .now:visible >> nth=0"),
-                     ("a title and who has it", "TitleLadder", ".live:not([inert]) .step:visible >> nth=1")
+                     ("a title and who has it", "TitleLadder", ".live:not([inert]) .step:visible >> nth=1"),
+                     ("how to read a graph", "GraphCard", "#reading-a-point [data-how]:visible >> nth=0")
                  })
         foreach (var width in new[] { 1280, 390 })
         foreach (var engine in Enum.GetValues<Engine>())

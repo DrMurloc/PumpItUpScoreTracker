@@ -1,0 +1,48 @@
+<div class="pg-looks">
+    <figure>
+        <GraphCard Title="To be in the top 100" Answer="18,724 now, 204 more than in July." Help="@("The PUMBILITY of #100 on the official board, week by week.")">
+            <LineGraph Label="PUMBILITY of #100 in the world, by week" Series="_boards" XAxis="SampleGraphs.Weeks" YAxis="@(new(18_400, 18_800))" />
+        </GraphCard>
+        <figcaption><b>Step</b> It holds until the next board.</figcaption>
+    </figure>
+    <figure>
+        <GraphCard Title="Scores on Odin D23, by level" Answer="Your score is the middle score at level 24." Help="@("Everyone who passed it, by their doubles level. Half of them are inside the band.")">
+            <LineGraph Label="Scores on Odin D23, by doubles level" Series="_scores" XAxis="_levels" YAxis="@(new(900_000, 1_000_000))" You="@(new(22.3, 982_276))" Marker="@(new(23, "D23"))" />
+        </GraphCard>
+        <figcaption><b>Band</b> Where the middle half is.</figcaption>
+    </figure>
+    <figure>
+        <GraphCard Title="Doubles level" Answer="Past your Phoenix level this week." Help="@("The average level of your 50 best doubles, in each mix.")">
+            <Lead><DifficultyBubble Type="ChartType.Double" Level="22" Mix="Mix" /></Lead>
+            <ChildContent><LineGraph Label="Doubles level, by week" Series="SampleGraphs.DoublesLevel" XAxis="SampleGraphs.Weeks" YAxis="SampleGraphs.DoublesLevels" /></ChildContent>
+        </GraphCard>
+        <figcaption><b>Dashed</b> What you compare with.</figcaption>
+    </figure>
+    <figure>
+        <GraphCard Title="Life, note by note" Answer="One miss from the end at note 46." Help="@("80 notes at level 23, from a life bar of 500.")">
+            <LineGraph Label="Life left after each note" Series="_life" XAxis="@(new(0, 80) { Name = "Note", Read = "Note {0}", Marks = [0, 20, 40, 60, 80] })" YAxis="@(new(0, 600))" />
+        </GraphCard>
+        <figcaption><b>Area</b> How much is left, from zero up.</figcaption>
+    </figure>
+</div>
+
+@code {
+    private static readonly Axis _levels = new(20, 25) { Name = "Doubles level", Read = "Level {0}" };
+
+    private static readonly GraphLine[] _boards = [new("#100 in the world", [18_520, 18_548, 18_561, 18_590, 18_590, 18_612, 18_634, 18_641, 18_660, 18_672, 18_689, 18_703, 18_724], LineLook.Step)];
+
+    private static readonly GraphLine[] _scores =
+    [
+        new("Middle", [921_400, 946_200, 961_900, 972_800, 981_300, 988_100], Color: "mix-ink"),
+        new("Middle half", [904_800, 936_100, 930_900, 957_600, 948_200, 971_400, 962_300, 980_900, 972_500, 987_700, 981_200, 993_300], LineLook.Band, "mix-ink")
+    ];
+
+    private static readonly GraphLine[] _life =
+    [
+        new("Life",
+        [
+            500, 501, 502, 503, 504, 506, 508, 510, 512, 515, 518, 521, 524, 528, 532, 536, 540, 545, 550, 555, 560, 566, 572, 578, 584, 418, 294, 294, 294, 294, 294, 201, 201, 201, 201, 201, 131, 81, 41, 41, 41, 41, 41, 41, 42, 43,
+            13, 13, 13, 13, 13, 13, 14, 15, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 49, 53, 58, 63, 68, 73, 79, 85, 91, 97, 103, 110, 117, 124, 131
+        ], LineLook.Area, "life-r4")
+    ];
+}

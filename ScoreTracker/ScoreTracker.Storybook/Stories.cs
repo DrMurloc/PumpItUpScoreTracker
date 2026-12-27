@@ -8,6 +8,7 @@ using ScoreTracker.Storybook.Pages.Data;
 using ScoreTracker.Storybook.Pages.Feedback;
 using ScoreTracker.Storybook.Pages.Fields;
 using ScoreTracker.Storybook.Pages.GettingStarted;
+using ScoreTracker.Storybook.Pages.Graphs;
 using ScoreTracker.Storybook.Pages.Layout;
 using ScoreTracker.Storybook.Pages.Overlays;
 using ScoreTracker.Storybook.Pages.Players;
@@ -339,6 +340,17 @@ public static class Stories
             WorksWith = WorksWith.TheScript,
             Picture = ReconnectCardPage.Picture
         },
+        new("Table", "Table", typeof(TablePage), Components, "Data")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "Rows and columns, for numbers you want to compare or sort.",
+            OtherWords = "data grid columns sort header sticky simple cells matrix",
+            Components = [typeof(Table<>)],
+            Records = [typeof(Column<>), typeof(SortBy)],
+            Playground = TablePage.Playground,
+            Picture = TablePage.Picture,
+            PictureWidth = 340
+        },
         new("Pager", "Pager", typeof(PagerPage), Components, "Data")
         {
             WorksWith = WorksWith.TheBrowser,
@@ -398,6 +410,39 @@ public static class Stories
             WorksWith = WorksWith.TheScript,
             Picture = CodeBlockPage.Picture,
             PictureWidth = 440
+        },
+        new("GraphCard", "Graph card", typeof(GraphCardPage), Components, "Graphs")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "The frame around every graph: its name, the answer in one sentence, the key, and what to say when there isn’t enough to draw.",
+            OtherWords = "chart graph legend tooltip axis visualization apex data table figure",
+            Components = [typeof(GraphCard)],
+            Records = [typeof(GraphKey)],
+            Playground = GraphCardPage.Playground,
+            Picture = GraphCardPage.Picture,
+            PictureWidth = 420
+        },
+        new("LineGraph", "Line graph", typeof(LineGraphPage), Components, "Graphs")
+        {
+            WorksWith = WorksWith.TheScript,
+            Lede = "How a number moved, over time or over levels.",
+            OtherWords = "line area step trend sparkline history over time apexcharts timeline",
+            Components = [typeof(LineGraph)],
+            Records = [typeof(GraphLine), typeof(Axis), typeof(Written), typeof(GraphMark), typeof(GraphPoint)],
+            Playground = LineGraphPage.Playground,
+            Picture = LineGraphPage.Picture,
+            PictureWidth = 420
+        },
+        new("BarGraph", "Bar graph", typeof(BarGraphPage), Components, "Graphs")
+        {
+            WorksWith = WorksWith.TheScript,
+            Lede = "How much of each: bars beside each other or under each other.",
+            OtherWords = "bars columns stacked histogram distribution breakdown parts share percentage",
+            Components = [typeof(BarGraph)],
+            Records = [typeof(GraphBar), typeof(GraphPart), typeof(Axis), typeof(GraphMark)],
+            Playground = BarGraphPage.Playground,
+            Picture = BarGraphPage.Picture,
+            PictureWidth = 420
         },
         new("Dock", "Dock", typeof(DockPage), Components, "Shell")
         {

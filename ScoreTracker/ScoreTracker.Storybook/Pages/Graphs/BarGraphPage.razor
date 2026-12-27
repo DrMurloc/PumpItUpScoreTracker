@@ -1,0 +1,77 @@
+<style>
+.pg-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17.5rem,100%),1fr));gap:1rem .75rem}
+.pg-wide{grid-column:1/-1}
+.pg-pair{display:grid;gap:1rem;grid-template-rows:1fr auto}
+.pg-list .pg-more{margin-top:.25rem}
+</style>
+
+<Play />
+
+<Section Title="In its own color">
+    <p>The grade’s, the plate’s or the chart type’s. The amounts are on the bars when there’s room for all of them.</p>
+    <Example Of="typeof(Examples.BarGraph.InItsOwnColor)" Title="Doubles are two bars, so they stand out without the color. Thin ones have a cap." />
+</Section>
+
+<Section Title="Lying down">
+    <p>For long names, and for bars with a start of their own. A name leads to its page.</p>
+    <Example Of="typeof(Examples.BarGraph.LyingDown)" />
+</Section>
+
+<Section Title="Where bars start">
+    <Duo>
+        <Do Title="It says so" Note="A break at the foot, and under it the number they start at."><GraphCard Title="Your top 50" Size="Size.Small" Keys="SampleBars.SinglesAndDoubles"><BarGraph Label="Your top 50, best first" BarHead="Chart" Bars="SampleBars.YourFifty" YAxis="SampleBars.Worth" StartsAt="340" /></GraphCard></Do>
+        <Dont Title="It says nothing" Note="The first looks twice as good as the last. It’s worth 12.74 more."><GraphCard Title="Your top 50" Size="Size.Small" Keys="SampleBars.SinglesAndDoubles"><BarGraph Label="Your top 50, best first" BarHead="Chart" Bars="SampleBars.YourFifty" YAxis="@(new(340, 364.07) { Write = Written.Cents, Marks = [350, 360], Name = "PUMBILITY" })" /></GraphCard></Dont>
+    </Duo>
+</Section>
+
+<Section Title="Press a bar">
+    <p>Its charts come up under it. Left and right go to the next bar.</p>
+    <div class="pg-list"><Example Of="typeof(Examples.BarGraph.PressABar)" Live="true" /></div>
+</Section>
+
+<Section Title="Every state">
+    <States Min="270">
+        <State Label="At rest"><GraphCard Title="Your top 50, by level" Size="Size.Small" Keys="SampleBars.SinglesAndDoubles">@ByLevel</GraphCard></State>
+        <State Label="A bar held"><GraphCard Title="Your top 50, by level" Size="Size.Small" Keys="SampleBars.SinglesAndDoubles" data-reads-at="1">@ByLevel</GraphCard></State>
+        <State Label="With a line"><GraphCard Title="Your top 25" Size="Size.Small" Keys="SampleBars.SinglesAndDoubles"><BarGraph Label="Your top 50, best first" BarHead="Chart" Bars="SampleBars.YourFifty[..25]" YAxis="SampleBars.Worth" StartsAt="340" Threshold="Last" /></GraphCard></State>
+        <State Label="50 bars, and six faint ones" Note="They’re right outside"><GraphCard Title="Your top 50" Size="Size.Small" Keys="SampleBars.AndTheWaitingRoom"><BarGraph Label="Your top 50 and the six outside it, best first" BarHead="Chart" Bars="SampleBars.AndSixOutside" YAxis="SampleBars.Worth" StartsAt="340" Threshold="Last" /></GraphCard></State>
+        <State Label="One far above the rest, one with nothing"><GraphCard Title="Luzia’s week" Answer="49 of 64 charts on Saturday." Size="Size.Small">@Luzia</GraphCard></State>
+        <State Label="Before the numbers are there"><GraphCard Title="Luzia’s week" Size="Size.Small" Load="Load.First">@Luzia</GraphCard></State>
+    </States>
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.BarGraph.OnAPhone)" Phone="true" NoCode="true" />
+</Section>
+
+@code {
+    private const string Best = "What each chart in your top 50 is worth, best first. A better one pushes the last one out.";
+
+    private static readonly GraphMark Last = new(351.33, "Your #50");
+
+    private static readonly RenderFragment ByLevel = @<BarGraph Label="Your top 50, by level" BarHead="Level" Bars="SampleBars.ByLevel" YAxis="SampleGraphs.Charts" />;
+
+    private static readonly RenderFragment Luzia = @<BarGraph Label="Charts Luzia played, by day" BarHead="Day" Bars="SampleBars.LuziasWeek" YAxis="SampleGraphs.Charts" />;
+
+    internal static readonly Playground Playground = new(typeof(BarGraph),
+        new("HowMany") { Label = "Bars", From = 5, To = 50, Start = "50" }, new("Horizontal"), new("Threshold") { Start = "true" }, new("Cut") { Label = "Starts at 340", Start = "true" }, new("Width") { From = 300, To = 860, Start = "620" })
+    {
+        Wide = true,
+        Sets = turned =>
+        [
+            ("Label", "Your top 50, best first"), ("BarHead", "Chart"), ("YAxis", new Named("pumbility", SampleBars.Worth)), ("StartsAt", turned.Is("Cut") ? 340.0 : null), ("Threshold", turned.Is("Threshold") ? new Named("@(new(351.33, \"Your #50\"))", Last) : null),
+            ("Bars", new Named($"fifty[..{Many(turned)}]") { In = mix => BarsOf(turned, mix) })
+        ],
+        Around = (graph, turned) => @<div style="--bubble:1.375rem;width:@(turned["Width"])px;max-width:100%"><GraphCard Title="@($"Your top {Many(turned)}")" Answer="A new pass has to be worth more than 351.33." Help="@Best" Keys="SampleBars.SinglesAndDoubles">@graph</GraphCard></div>
+    };
+
+    private static int Many(Turned turned) => int.TryParse(turned["HowMany"], out var many) ? Math.Clamp(many, 5, 50) : 50;
+
+    private static GraphBar[] BarsOf(Turned turned, MixEnum mix)
+    {
+        var bars = SampleBars.YourFifty[..Many(turned)];
+        return !turned.Is("Horizontal") ? bars : bars.Zip(SampleScores.TopFifty, (bar, score) => bar with { Label = score.Chart.Song.Name, Name = score.Name, Picture = @<DifficultyBubble Chart="score.Chart" Mix="mix" /> }).ToArray();
+    }
+
+    internal static readonly RenderFragment Picture = @<GraphCard Title="Your top 50, by level" Answer="33 of 50 are level 21 or 22." Size="Size.Small" Help="@("Each bar counts the charts of one level in your top 50.")" Keys="SampleBars.SinglesAndDoubles">@ByLevel</GraphCard>;
+}

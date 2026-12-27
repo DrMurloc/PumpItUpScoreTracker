@@ -11,13 +11,29 @@ namespace ScoreTracker.Tests.Components.Library;
 
 public sealed class NextRowTests : ComponentTestBase
 {
-    private static readonly Regex EachDrawingsOwn = new("(?<=\")(pop|help|own|folder|row|name|why|ask|field|login|seg|set|tick|flip|tabs)-[0-9a-f]+(?=(-[a-zA-Z0-9-]+)?( field-[0-9a-f]+-b)?\")|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
+    private static readonly Regex EachDrawingsOwn = new("(?<=\")(pop|help|own|folder|row|name|why|ask|field|login|seg|set|tick|flip|tabs|graph)-[0-9a-f]+(?=(-[a-zA-Z0-9-]+)?( field-[0-9a-f]+-b)?\")|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
 
     private static readonly PlayMark InTheTop50 = new(PlayMarkKind.Top50, "6th", "In your PUMBILITY top 50");
 
     private static readonly ChartItem First = SampleScores.On("Odin D23", MixEnum.Phoenix2) with { Yours = [ChartState.ToDo, ChartState.Top50], Note = "#11 of 94 peers", Picked = true, Glow = BubbleGlow.Rare, Skills = [new("Twists", SkillKind.Twists) { Core = true }] };
 
     private static readonly ChartItem Next = SampleScores.On("Further S24", MixEnum.Phoenix);
+
+    private static readonly Column<SampleScore>[] Best = [new("Chart", score => score.Name), new("Score", score => score.Number) { Number = true, Drop = 1 }];
+
+    private static readonly RenderFragment ByWeek = line =>
+    {
+        line.OpenComponent<LineGraph>(0);
+        line.AddMultipleAttributes(1, new Dictionary<string, object> { ["Label"] = "PUMBILITY, by week", ["Series"] = SampleGraphs.YourPumbility, ["XAxis"] = SampleGraphs.Weeks, ["YAxis"] = SampleGraphs.Pumbility });
+        line.CloseComponent();
+    };
+
+    private static readonly RenderFragment ByLevel = bars =>
+    {
+        bars.OpenComponent<BarGraph>(0);
+        bars.AddMultipleAttributes(1, new Dictionary<string, object> { ["Label"] = "Your top 50, by level", ["BarHead"] = "Level", ["Bars"] = SampleBars.ByLevel, ["YAxis"] = SampleGraphs.Charts });
+        bars.CloseComponent();
+    };
 
     private static readonly IReadOnlyDictionary<Type, (string Setting, object? One, object? Next)[]> Parts = new Dictionary<Type, (string Setting, object? One, object? Next)[]>
     {
@@ -63,7 +79,11 @@ public sealed class NextRowTests : ComponentTestBase
         [typeof(ConfirmButton)] = [("Question", "Ban Haneul from Bay Area Pump?", "Delete “Finals”?"), ("Yes", "Ban Haneul", "Delete preset"), ("Note", "They can’t rejoin until someone lifts it.", null), ("Icon", null, IconName.Delete), ("ChildContent", (RenderFragment)(b => b.AddContent(0, "Ban")), null)],
         [typeof(CopyButton)] = [("Label", "Copy link", "Copy invite link"), ("Text", "https://example.com/7", "https://example.com/8"), ("IconOnly", true, false)],
         [typeof(ShareButton)] = [("Label", "Share", "Share this session"), ("Href", "/Charts/phoenix-2/odin/d23", null), ("Title", "Odin D23", null), ("IconOnly", false, true)],
-        [typeof(FolderPicker)] = [("Mix", MixEnum.Phoenix2, MixEnum.Rise), ("Value", new Folder(ChartType.Single, 21), new Folder(ChartType.HalfDouble, 12)), ("AllowAll", true, false)]
+        [typeof(FolderPicker)] = [("Mix", MixEnum.Phoenix2, MixEnum.Rise), ("Value", new Folder(ChartType.Single, 21), new Folder(ChartType.HalfDouble, 12)), ("AllowAll", true, false)],
+        [typeof(Table<SampleScore>)] = [("Label", "Your best charts", "Played last"), ("Columns", Best, Best[..1]), ("Items", SampleScores.TopFifty.Take(3).ToArray(), SampleScores.TopFifty.Skip(2).Take(3).ToArray()), ("RowMark", (SampleScore score) => score.Rank == 3 ? RowMark.Picked : RowMark.None, null)],
+        [typeof(LineGraph)] = [("Label", "PUMBILITY, by week", "Singles level, by week"), ("Series", SampleGraphs.YourPumbility, SampleGraphs.SinglesLevel), ("XAxis", SampleGraphs.Weeks, SampleGraphs.Weeks), ("YAxis", SampleGraphs.Pumbility, SampleGraphs.SinglesLevels), ("Threshold", new GraphMark(17_800, "DIAMOND LV.5"), null)],
+        [typeof(BarGraph)] = [("Label", "Your top 50, by level", "Your night and TWISTR’s"), ("BarHead", "Level", "Chart"), ("Bars", SampleBars.ByLevel, SampleBars.TwoNights), ("YAxis", SampleGraphs.Charts, SampleBars.OfTheRun), ("Horizontal", false, true)],
+        [typeof(GraphCard)] = [("Title", "PUMBILITY", "Your top 50, by level"), ("Answer", "Up 397 since 29 July.", null), ("Keys", Array.Empty<GraphKey>(), SampleBars.SinglesAndDoubles), ("ChildContent", ByWeek, ByLevel)]
     };
 
     public static TheoryData<string> Names() => new(Parts.Keys.Select(part => part.Name));

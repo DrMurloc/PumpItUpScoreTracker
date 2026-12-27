@@ -37,7 +37,10 @@ public sealed class EmptyStateTests : ComponentTestBase
         var charts = RenderComponent<ChartList>(p => p.Add(x => x.Empty, "Unknown list").Add(x => x.Load, Load.First));
         var board = RenderComponent<Board<BoardEntry>>(p => p.Add(x => x.Rows, []).Add(x => x.Columns, []).Add(x => x.Empty, "Unknown board").Add(x => x.Load, Load.First));
 
-        Assert.All(new IRenderedFragment[] { number, tiles, rows, facts, charts, board }, part =>
+        var table = RenderComponent<Table<string>>(p => p.Add(x => x.Label, "Played last").Add(x => x.Columns, [new("Started", at => at)]).Add(x => x.Empty, "Unknown table").Add(x => x.Load, Load.First));
+        var graph = RenderComponent<GraphCard>(p => p.Add(x => x.Title, "PUMBILITY").Add(x => x.Load, Load.First).AddChildContent<LineGraph>(line => line.Add(x => x.Label, "PUMBILITY, by week").Add(x => x.Series, [new("PUMBILITY", [null])]).Add(x => x.XAxis, new()).Add(x => x.YAxis, new())));
+
+        Assert.All(new IRenderedFragment[] { number, tiles, rows, facts, charts, board, table, graph }, part =>
         {
             Assert.DoesNotMatch("–|Unknown|Needs|Import", part.Markup);
             Assert.NotEmpty(part.FindAll(".piu-skel"));

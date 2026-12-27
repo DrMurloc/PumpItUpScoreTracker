@@ -25,6 +25,7 @@
 .pg-tight>i{height:0;white-space:nowrap;visibility:hidden;font-style:normal;font-weight:500}
 .pg-tight>a{width:0;min-width:100%}
 .pg-say{width:100%}.pg-say .piu-link{overflow-wrap:anywhere}
+.pg-flush>div>.duo-stage{padding:.5rem;place-items:start stretch}
 </style>
 
 <Example Of="typeof(Examples.TextLink.Kinds)" Flush="true" />
@@ -65,8 +66,19 @@
         <Do Title="Arrow.On" Note="The arrow stays with the last word."><span class="pg-tight"><i aria-hidden="true">See all 90 scores</i><TextLink Href="#" Arrow="Arrow.On">See all 90 scores</TextLink></span></Do>
         <Dont Title="Not a typed arrow" Note="It ends up alone, and gets read out."><span class="pg-tight"><i aria-hidden="true">See all 90 scores</i><a class="piu-link" href="#" style="font-weight:500">See all 90 scores →</a></span></Dont>
     </Duo>
+    <Duo Class="pg-pair pg-flush">
+        <Do Title="Quiet in a table" Note="The scores come first."><Table Label="Artists, quiet" Columns="Artists(true)" Items="_songs" /></Do>
+        <Dont Title="Not a column in color" Note="The least important one shouts."><Table Label="Artists, in color" Columns="Artists(false)" Items="_songs" /></Dont>
+    </Duo>
 </Section>
 
 @code {
+    private static readonly SampleScore[] _songs = [SampleScores.Of("Odin D23"), SampleScores.Of("Altale D23"), SampleScores.Of("Rush-More S22")];
+
+    private static Column<SampleScore>[] Artists(bool areQuiet) =>
+    [
+        new("Song", score => @<span translate="no">@score.Chart.Song.Name</span>), new("Artist", score => @<TextLink Href="#" Quiet="areQuiet">@score.Chart.Song.Artist</TextLink>), new("Score", score => @<b>@score.Number!.Value.ToString("N0")</b>) { Number = true }
+    ];
+
     internal static readonly RenderFragment Picture = @<div style="display:grid;gap:.75rem;justify-items:start"><TextLink Href="#" Arrow="Arrow.On">See all 90 scores</TextLink><TextLink Href="#" NewTab="true">Watch on YouTube</TextLink></div>;
 }

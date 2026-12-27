@@ -1,0 +1,10 @@
+<div class="piu-grid" style="--min:300px">
+    <GraphCard Title="Singles level" Answer="Past your Phoenix level since September." Help="@("The average level of your 50 best singles, in each mix.")">
+        <Lead><DifficultyBubble Type="ChartType.Single" Level="21" Mix="Mix" /></Lead>
+        <ChildContent><LineGraph Label="Singles level, by week" Series="SampleGraphs.SinglesLevel" XAxis="SampleGraphs.Weeks" YAxis="SampleGraphs.SinglesLevels" /></ChildContent>
+    </GraphCard>
+    <GraphCard Title="Doubles level" Answer="Past your Phoenix level this week." Help="@("The average level of your 50 best doubles, in each mix.")">
+        <Lead><DifficultyBubble Type="ChartType.Double" Level="22" Mix="Mix" /></Lead>
+        <ChildContent><LineGraph Label="Doubles level, by week" Series="SampleGraphs.DoublesLevel" XAxis="SampleGraphs.Weeks" YAxis="SampleGraphs.DoublesLevels" /></ChildContent>
+    </GraphCard>
+</div>

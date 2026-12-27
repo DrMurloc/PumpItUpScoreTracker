@@ -1,0 +1,199 @@
+@namespace ScoreTracker.Components
+@inherits GraphBase
+@attribute [Says("Stands in a `GraphCard`, which reads its points. Tiny stands alone.")]
+@inject IStringLocalizer L
+
+@if (Tiny)
+{
+    @if (_lines.FirstOrDefault(line => line.Last >= 0) is { } line)
+    {
+        @Small(line)
+    }
+}
+else if (Waits)
+{
+    <div class="wait" data-kind="line" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="piu-skel"></span></div>
+}
+else if (InACard is not { Rows.Count: 0 })
+{
+    <div @attributes="More" class="piu-graph" data-kind="line" data-reads="@((InACard != null).When())"><div class="frame">
+        <div class="y" aria-hidden="true" translate="no">@foreach (var (at, words) in _scale.Marks) {<span style="--y:@_scale.Top(at).Percent()">@words</span>}</div>
+        <div class="plot" @attributes="PlotMarks.Of(Label, InACard)">
+            @foreach (var (at, _) in _scale.Marks)
+            {
+                <i class="tick" style="--y:@_scale.Top(at).Percent()"></i>
+            }
+            @if (_lines.Any(line => line.Look == LineLook.Area) && _scale is { From: <= 0, To: >= 0 })
+            {
+                <i class="tick" data-base style="--y:@_scale.Top(0).Percent()"></i>
+            }
+            @if (_steps == 1 && _lines.FirstOrDefault(line => !line.IsBand) is { } only && only[0] is { } one)
+            {
+                <i class="flat" style="--y:@_scale.Top(one.High).Percent();--c:@only.Ink"></i>
+            }
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">@foreach (var line in _lines.OrderByDescending(line => line.IsBand).ThenByDescending(line => line.Series)) {@Shapes(line)}</svg>
+            @if (Threshold != null)
+            {
+                <span class="across" style="--y:@_scale.Top(Threshold.At).Percent()" data-side="@(ClearOn(false) >= ClearOn(true) ? "left" : "right")" data-under="@((_scale.Top(Threshold.At) < NoRoomAbove).When())"><b>@_scale.WordsOf(Threshold)</b></span>
+            }
+            @if (Marker != null && LeftOf(XAxis.StepOf(Marker.At)) is var markerAt)
+            {
+                <span class="upright" style="--x:@markerAt.Percent()" data-left="@((markerAt > FarRight).When())"><b>@Marker.Words</b></span>
+            }
+            @for (var step = 0; step < _steps; step++)
+            {
+                <i class="stop" data-stop style="--x:@LeftOf(step).Percent()">@for (var i = _lines.Count - 1; i >= 0; i--) {@Dot(_lines[i], step)}</i>
+            }
+            @if (You != null)
+            {
+                var spot = $"--x:{LeftOf(XAxis.StepOf(You.X)).Percent()};--y:{_scale.Top(You.Y).Percent()}";
+                <i class="you" style="@spot"></i>
+                <b class="youtag" style="@spot" data-left="@HasRoomOnTheLeft(You).When()">@L["You"]</b>
+            }
+        </div>
+        @UnderWords.Drawn(Enumerable.Range(0, _steps).Select(step => (XAxis.IsMarked(step) ? XAxis.At(step) : "", LeftOf(step))).ToArray(), true)
+    </div></div>
+}
+
+@code {
+    private const int FarLeft = 20;
+    private const int FarRight = 70;
+    private const int NoRoomAbove = 9;
+    private const int Halfway = 50;
+    private const int WordsAreHigh = 4;
+    private const int LooksOfALine = 3;
+
+    private IReadOnlyList<DrawnLine> _lines = [];
+    private int _steps;
+    private Scale _scale = null!;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Name, points, look and color key. A point that’s missing is a gap.")]
+    public IReadOnlyList<GraphLine> Series { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Dates, levels or numbers, and how they’re written. The ones that don’t fit are left out.")]
+    public Axis XAxis { get; set; } = new();
+
+    [Parameter]
+    [EditorRequired]
+    [Says("From and to, and how it’s written. Flip puts the lowest at the top, for places.")]
+    public Axis YAxis { get; set; } = new();
+
+    [Parameter]
+    [Says("One line across to get past: 17,800 and “DIAMOND LV.5”.")]
+    public GraphMark? Threshold { get; set; }
+
+    [Parameter]
+    [Says("One upright line: the level of the chart itself, 23 and “D23”.")]
+    public GraphMark? Marker { get; set; }
+
+    [Parameter]
+    [Says("Your own point, a diamond.")]
+    public GraphPoint? You { get; set; }
+
+    [Parameter]
+    [Says("Only the line, 72 by 20, for a table cell.")]
+    public bool Tiny { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Read aloud: “PUMBILITY, by week”.")]
+    public string Label { get; set; } = "";
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (!Tiny) base.OnParametersSet();
+        if (Waits) return;
+        _lines = LinesOf(Series);
+        _steps = StepsOf(_lines);
+        var numbers = _lines.SelectMany(line => line.Points).OfType<DrawnLine.Reach>().SelectMany(reach => new[] { reach.Low, reach.High }).ToList();
+        if (Threshold != null) numbers.Add(Threshold.At);
+        if (You != null) numbers.Add(You.Y);
+        _scale = _lines.Any(line => line.Look == LineLook.Area) ? Scale.FromZero(YAxis, numbers) : Scale.Around(YAxis, numbers);
+    }
+
+    internal override GraphNumbers NumbersWith(IReadOnlyList<GraphKey> keys)
+    {
+        var (lines, across, up) = (LinesOf(Series), XAxis ?? new(), YAxis ?? new());
+        var its = keys.Where(key => key.Mark != Mark.You).ToArray();
+        return new GraphNumbers
+        {
+            Kind = "line", HasCents = up.HasCents, HasNewestFirst = across.IsTime,
+            Heads = [across.HeadIn(L), .. lines.Select(line => line.Name)],
+            Rows = Enumerable.Range(0, lines.Any(line => line.Last >= 0) ? StepsOf(lines) : 0).Select(step => new GraphRow(across.ReadAt(step), lines.Select(line => Written(line[step], up)).ToArray())).ToArray(),
+            Keys = keys.Count == 0 && lines.Length < 2 ? []
+                : [.. lines.Where(line => keys.Count == 0 || line.Series <= its.Length).Select(line => KeyOf(line, its.ElementAtOrDefault(line.Series - 1))), .. keys.Where(key => key.Mark == Mark.You).Select(key => new DrawnKey("you", key.Words, null))]
+        };
+    }
+
+    private static DrawnKey KeyOf(DrawnLine line, GraphKey? given) =>
+        new(line.Look == LineLook.Dashed ? "line" : line.Look.Name(), given?.Words ?? line.Name, line.Color) { Dash = line.Dash, Series = line.Series, On = given?.On };
+
+    private string Written(DrawnLine.Reach? reach, Axis axis) => reach switch
+    {
+        null => Figure.Dash,
+        var (low, high) when low.Equals(high) => axis.Say(high),
+        var (low, high) => L["{0} to {1}", axis.Say(low), axis.Say(high)]
+    };
+
+    private static DrawnLine[] LinesOf(IReadOnlyList<GraphLine>? series)
+    {
+        var plain = 0;
+        return (series ?? []).Select((line, at) => new DrawnLine(line, at + 1, line.Look switch
+        {
+            LineLook.Band or LineLook.Area => 0,
+            LineLook.Dashed => 1,
+            _ => plain++ % (LooksOfALine + 1)
+        })).ToArray();
+    }
+
+    private int StepsOf(IReadOnlyList<DrawnLine> lines) => lines.Select(line => line.Points.Count).Append(XAxis.Steps).Max();
+
+    private double LeftOf(double step) => _steps > 1 ? 100 * step / (_steps - 1) : Halfway;
+
+    private RenderFragment Shapes(DrawnLine line) => @<text>@foreach (var run in line.Runs)
+    {
+        var way = line.Way(run, step => LeftOf(step), _scale.Top);
+        if (line.Look == LineLook.Area)
+        {
+            var foot = _scale.Top(Math.Max(Math.Min(_scale.From, _scale.To), Math.Min(0, _scale.To))).Plain();
+            <path class="area" data-s="@line.Series" style="--c:@line.Ink" d="@($"{way}L{LeftOf(run[^1]).Plain()} {foot}L{LeftOf(run[0]).Plain()} {foot}Z")"></path>
+        }
+        <path class="@(line.IsBand ? "band" : "line")" data-s="@line.Series" data-dash="@line.DashMark" style="--c:@line.Ink" d="@way"></path>
+    }</text>;
+
+    private RenderFragment Dot(DrawnLine line, int step) => @<text>@if (line[step] is not { } reach) {} else if (line.IsBand) {<i class="between" data-s="@line.Series" style="--t:@_scale.Top(reach.High).Percent();--b:@((100 - _scale.Top(reach.Low)).Percent());--c:@line.Ink"></i>} else {<i class="dot" data-s="@line.Series" style="--y:@_scale.Top(reach.High).Percent();--c:@line.Ink" data-end="@((line.Dash == 0 && step == line.Last).When())" data-alone="@((line[step - 1] == null && line[step + 1] == null).When())"></i>}</text>;
+
+    private double ClearOn(bool right)
+    {
+        var (line, at) = (_lines.FirstOrDefault(line => !line.IsBand) ?? _lines.FirstOrDefault(), _scale.Top(Threshold!.At));
+        return Enumerable.Range(0, line?.Points.Count ?? 0).Where(step => line![step] != null && (right ? LeftOf(step) >= Halfway : LeftOf(step) <= Halfway)).Select(step => Math.Abs(_scale.Top(line![step]!.High) - at + WordsAreHigh)).Append(100).Min();
+    }
+
+    private bool HasRoomOnTheLeft(GraphPoint you)
+    {
+        var (step, here) = (XAxis.StepOf(you.X), _scale.Top(you.Y));
+        if (LeftOf(step) > FarRight) return true;
+        if (LeftOf(step) <= FarLeft) return false;
+        var before = Math.Clamp((int)Math.Floor(step), 0, Math.Max(0, _steps - 2));
+        var near = _lines.Where(line => line[before] != null && line[before + 1] != null)
+            .SelectMany(line => new Func<DrawnLine.Reach, double>[] { reach => reach.Low, reach => reach.High }.Select(edge => (From: _scale.Top(edge(line[before]!)), To: _scale.Top(edge(line[before + 1]!)))))
+            .Select(edge => (At: edge.From + (edge.To - edge.From) * (step - before), Rises: edge.To < edge.From)).OrderBy(edge => Math.Abs(edge.At - here)).Take(1).ToArray();
+        return near is [var line] && here < line.At == line.Rises;
+    }
+
+    private RenderFragment Small(DrawnLine line)
+    {
+        var known = line.Points.OfType<DrawnLine.Reach>().Select(reach => reach.High).ToArray();
+        var (low, high, last) = (known.Min(), known.Max(), Math.Max(1, line.Points.Count - 1));
+        (double X, double Y) Spot(int step) => (2 + 68.0 * step / last, low.Equals(high) ? 10 : YAxis.Flip ? 2 + 16 * (line[step]!.High - low) / (high - low) : 18 - 16 * (line[step]!.High - low) / (high - low));
+        var (x, y) = Spot(line.Last);
+        return @<svg @attributes="More" class="piu-tinyline" viewBox="0 0 72 20" role="img" aria-label="@Label" style="--c:@line.Ink">@foreach (var run in line.Runs) {<path d="@DrawnLine.TinyWay(run, Spot)"></path>}<circle cx="@x.Plain()" cy="@y.Plain()" r="2.25"></circle></svg>;
+    }
+}

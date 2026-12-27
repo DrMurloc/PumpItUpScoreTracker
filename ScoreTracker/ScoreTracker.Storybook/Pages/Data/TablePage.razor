@@ -1,0 +1,119 @@
+<style>
+.pg-who{font:600 var(--type-lead)/1.2 var(--font-display)}
+.pg-state{width:100%}
+.pg-use td:last-child{white-space:nowrap}
+.pg-bad .piu-table :is(th,td):not(:first-child){text-align:center;font-variant-numeric:proportional-nums}
+</style>
+
+<Example Of="typeof(Examples.Table.PressANumber)" Title="Press a number. On every other level, the closest one lights up." />
+
+<Section Title="Sort">
+    <Example Of="typeof(Examples.Table.YourBestCharts)" Title="Press a head to sort, and again to turn it round. A chart with no length stays last." Live="true" />
+</Section>
+
+<Section Title="Two people side by side">
+    <Example Of="typeof(Examples.Table.YouAndTwistr)" Title="The one you trail by most is on top, and the lower score is quiet. A row opens its chart." Live="true" />
+</Section>
+
+<Section Title="When it gets narrow">
+    <Play />
+    <p class="rule">A column says in which order it may leave. The Table decides when, by how much room the others need. What the page is about never leaves.</p>
+</Section>
+
+<Section Title="Every state">
+    <States Min="250">
+        <State Label="Your row">@Folders(mark: RowMark.You)</State>
+        <State Label="Picked">@Folders(mark: RowMark.Picked)</State>
+        <State Label="Off" Note="Doesn’t count">@Folders(mark: RowMark.Off)</State>
+        <State Label="Rows that open something" Note="The second one is under the mouse"><div class="pg-state" data-held="hover" data-held-part="tr:nth-child(2)"><Table Label="Folders" Columns="Three" Items="_folders" RowHref="@(_ => "#")" /></div></State>
+        <State Label="Loading">@Folders(Load.First)</State>
+        <State Label="Refreshing" Note="The old numbers stay">@Folders(Load.Refreshing)</State>
+        <State Label="Empty"><div class="pg-state"><Table T="string" Label="Scores you both have" Columns="@([new("Chart", chart => chart), new("You", chart => chart) { Number = true }, new("TWISTR", chart => chart) { Number = true }])" Items="[]" Empty="No scores in common yet." /></div></State>
+    </States>
+    <Example Of="typeof(Examples.Table.WhatEachCosts)" Title="What one of each costs, by how many notes the chart has. A head can carry its color." />
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.Table.TwelveGrades)" Title="Twelve grades don’t fit, so the table scrolls sideways and the level stays." Phone="true" />
+    <Example Of="typeof(Examples.Table.InItalian)" Title="In Italian the heads are twice as long. They wrap and are never cut." Phone="true" Live="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Numbers at the right" Note="Thousands are under thousands."><div class="pg-state"><Table Label="Plays" Columns="@([Named("Level"), new("Plays", folder => folder.One) { Number = true }, new("Best", folder => folder.Other) { Number = true }])" Items="_plays" /></div></Do>
+        <Dont Title="Not in the middle" Note="Every number starts somewhere else."><div class="pg-state pg-bad"><Table Label="Plays" Columns="@([Named("Level"), new("Plays", folder => folder.One), new("Best", folder => folder.Other)])" Items="_plays" /></div></Dont>
+    </Duo>
+    <div class="scroll"><table class="map pg-use">
+        <thead><tr><th>What the rows are</th><th>Use</th></tr></thead>
+        <tbody>
+            <tr><td>Numbers to compare or sort</td><td>Table</td></tr>
+            <tr><td>Players in order of a score</td><td><a href="/Components/Board">Board</a></td></tr>
+            <tr><td>Charts</td><td><a href="/Components/ChartRow">Chart row</a></td></tr>
+            <tr><td>People, sessions, saved things, with something to press</td><td><a href="/Components/ListRow">List row</a></td></tr>
+            <tr><td>A label and its value</td><td><a href="/Components/FactRows">Fact rows</a></td></tr>
+        </tbody>
+    </table></div>
+</Section>
+
+@code {
+    private static readonly SampleCount[] _folders = [new("S20", 96, 87), new("S21", 76, 33), new("S22", 57, 4)];
+
+    private static readonly SampleCount[] _plays = [new("S19", 1_284, 996_486), new("S20", 962, 1_000_000), new("S21", 87, 990_068)];
+
+    private static readonly Column<SampleCount>[] Three =
+    [
+        Named("Folder") with { Width = "30%" }, new("Passed", folder => folder.One) { Number = true, Width = "28%" }, new("S or better", folder => folder.Other) { Number = true, Width = "42%" }
+    ];
+
+    private static Column<SampleCount> Named(string title) => new(title, folder => @<b class="pg-who" translate="no">@folder.Folder</b>);
+
+    private static RenderFragment Folders(Load load = Load.Ready, RowMark mark = RowMark.None) =>
+        @<div class="pg-state"><Table Label="Folders" Columns="Three" Items="_folders" Load="load" RowMark="@(folder => folder.Folder == "S21" ? mark : RowMark.None)" /></div>;
+
+    private static readonly SampleRecent[] _recent =
+    [
+        new("Dancing S20", 355.79, "12 Oct"), new("Escape S21", 344.16, "9 Oct"), new("Vacuum S21", 343.68, "3 Oct"), new("HTTP S21", 343.68, "28 Sep")
+    ];
+
+    private static Column<SampleRecent>[] Recently(MixEnum mix) =>
+    [
+        new("Chart", recent => @<ChartName Chart="recent.Of.Chart" Mix="mix" Plain="true" />) { SortKey = recent => recent.Of.Chart.Song.Name }, new("Score", recent => recent.Of.Number) { Number = true, SortKey = recent => recent.Of.Number },
+        new("PUMBILITY", recent => recent.Worth.ToString("N2")) { Number = true, SortKey = recent => recent.Worth }, new("Length", recent => recent.Of.Chart.Song.Duration.ToString(@"m\:ss")) { Number = true, SortKey = recent => recent.Of.Chart.Song.Duration, Drop = 2 },
+        new("Played", recent => recent.Played) { Number = true, Drop = 3 }, new("Artist", recent => @<span translate="no">@recent.Of.Chart.Song.Artist</span>) { SortKey = recent => recent.Of.Chart.Song.Artist, Drop = 1 }
+    ];
+
+    internal static readonly Playground Playground = new(typeof(Table<SampleRecent>),
+        new("Width") { From = 300, To = 620, Start = "620" }, new("OwnScroll") { Label = "Own scroll" }, new("Load", "ready", "first", "refreshing"))
+    {
+        Wide = true,
+        Sets = _ => [("Label", "Recently played"), ("Columns", new Named("_columns") { In = Recently }), ("Items", new Named("_recent", _recent))],
+        Around = (table, turned) => @<div style="--own:9rem;width:@(turned["Width"])px;max-width:calc(100vw - 68px);margin:auto">@table</div>,
+        Code = _ => """
+                    IReadOnlyList<Column<Best>> _columns =>
+                    [
+                        …
+                        new("Length", …) { Number = true, Drop = 2 },
+                        new("Played", …) { Number = true, Drop = 3 },
+                        new("Artist", …) { Drop = 1 }
+                    ];
+                    """.ReplaceLineEndings("\n")
+    };
+
+    internal static readonly RenderFragment Picture = @<EachMix Context="mix"><div style="width:340px;--bubble:1.625rem"><Table Label="PUMBILITY" Columns="Worth(mix)" Items="@([24, 23, 22, 21])" /></div></EachMix>;
+
+    private static Column<int>[] Worth(MixEnum mix) =>
+    [
+        new("Level", level => @<DifficultyBubble Type="ChartType.Single" Level="level" Mix="mix" />) { Head = @<text></text> },
+        .. SampleWorth.Grades.Take(6).Select(grade => new Column<int>(grade.GetName(), level => SampleWorth.Of(level, grade).ToString("N0"))
+        {
+            Head = @<GameArt Art="ArtKind.Grade" Name="@grade.GetName()" Mix="mix" Size="Size.Small" />, Number = true, Step = level => SampleWorth.StepOf(SampleWorth.Of(level, grade))
+        })
+    ];
+
+    public sealed record SampleCount(string Folder, int One, int Other);
+
+    public sealed record SampleRecent(string Name, double Worth, string Played)
+    {
+        public SampleScore Of => SampleScores.Of(Name);
+    }
+}

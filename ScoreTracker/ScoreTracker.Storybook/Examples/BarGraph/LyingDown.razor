@@ -1,0 +1,45 @@
+<div class="pg-figs">
+    <GraphCard Title="Played this week" Answer="Luzia played most. You’re fourth, with 36 charts.">
+        <BarGraph Horizontal="true" Label="Charts played this week, by player" BarHead="Player" Bars="Players" YAxis="SampleGraphs.Charts" />
+    </GraphCard>
+    <div class="pg-pair">
+        <GraphCard Title="Against your peers, by skill" Answer="Ahead on Runs, behind on Brackets." Help="@("How many charts with that skill you score lower or higher on than the middle of your 94 peers.")" Keys="@([new(Mark.Bar, "Behind"), new(Mark.Bar, "Ahead")])">
+            <BarGraph Horizontal="true" Label="Your charts against your peers, by skill" BarHead="Skill" Bars="_skills" YAxis="SampleGraphs.Charts" />
+        </GraphCard>
+        <GraphCard Title="Your night and TWISTR’s" Answer="36 charts against 35. You rested 7 minutes longer." Help="@("Every block is one chart, in the 1:45:00 of the run. The gaps are rests.")">
+            <BarGraph Horizontal="true" Label="When you and TWISTR played, in 1:45:00" BarHead="Chart" Bars="SampleBars.TwoNights" YAxis="SampleBars.OfTheRun" />
+        </GraphCard>
+    </div>
+    <GraphCard Title="Who has Odin D23 in their top 50" Answer="Most held at DIAMOND: 34 of 100. You’re one of them, with it at #2." Help="@("Of every 100 players with a title, how many have it in their top 50.")" Keys="@([new(Mark.Open, "Likely more"), new(Mark.Faint, "Few players")])">
+        <BarGraph Horizontal="true" Label="Of 100 players with each title, how many have Odin D23 in their top 50" BarHead="Title" Bars="_titles" YAxis="@(new() { Name = "Of 100 players" })" />
+    </GraphCard>
+    <GraphCard Title="How far an SSS+ reaches" Answer="On S20 it’s worth as much as 900,000 on a 24.5. In Phoenix it was a 22.7." Help="@("Each bar starts at the chart’s own level and ends at the level where 900,000 is worth the same.")" Keys="@([new(Mark.Bar, "Phoenix 2", "chart-singles"), new(Mark.Bar, "Phoenix", "graph-quiet")])">
+        <BarGraph Horizontal="true" Label="The level where 900,000 is worth as much as an SSS+ on each level, by mix" BarHead="Chart" Bars="Reaches" YAxis="@(new(20, 28) { Write = Written.Level, Name = "From and to" })" />
+    </GraphCard>
+</div>
+
+@code {
+    private static readonly GraphBar[] _skills = new[] { ("Runs", 3, 11), ("Twists", 5, 9), ("Drills", 6, 6), ("Stamina", 8, 4), ("Brackets", 12, 2) }
+        .Select(skill => new GraphBar(skill.Item1) { Parts = [new(-skill.Item2, "graph-quiet"), new(skill.Item3, "mix-primary")] }).ToArray();
+
+    private static readonly GraphBar[] _titles =
+    [
+        new("BRONZE", 0, "graph-quiet"), new("SILVER", 0, "graph-quiet"), new("GOLD", 1, "graph-quiet"), new("PLATINUM", 5, "graph-quiet"), new("DIAMOND", 34, "you"),
+        new("RED BERYL", 29, "graph-quiet") { AtLeast = true }, new("ALEXANDRITE", 23, "graph-quiet") { AtLeast = true }, new("ABYSS ABSOLUTE", 14, "graph-quiet") { AtLeast = true, Off = true }
+    ];
+
+    private static readonly (int Level, double Now, double Before)[] _reaches = [(20, 24.5, 22.7), (21, 25.1, 23.9), (22, 25.6, 25.1), (23, 26.2, 26.3), (24, 27.3, 27.5)];
+
+    private static readonly (PlayerCard Player, int Charts)[] _week =
+    [
+        (SamplePlayers.Luzia, 64), (SamplePlayers.Holdtight, 41), (SamplePlayers.Brackets, 38), (SamplePlayers.Nightjar, 36), (SamplePlayers.Marisol, 22), (SamplePlayers.Jonas, 17), (SamplePlayers.Otterpop, 9), (SamplePlayers.LongestName, 3)
+    ];
+
+    private IReadOnlyList<GraphBar> Players => _week.Select(each => new GraphBar(each.Player.Name, each.Charts, each.Player == SamplePlayers.Nightjar ? "you" : "graph-quiet") { Picture = @<PlayerFace Player="each.Player" Hidden="true" />, Href = "#" }).ToArray();
+
+    private IReadOnlyList<GraphBar> Reaches => _reaches.SelectMany(each => new GraphBar[]
+    {
+        new("", each.Now, "chart-singles") { Name = $"S{each.Level} on Phoenix 2", Start = each.Level, AmountWords = $"{each.Now:0.0}", Picture = @<DifficultyBubble Type="ChartType.Single" Level="each.Level" Mix="Mix" /> },
+        new("", each.Before, "graph-quiet") { Name = $"S{each.Level} on Phoenix", Start = each.Level, AmountWords = $"{each.Before:0.0}" }
+    }).ToArray();
+}

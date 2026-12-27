@@ -36,6 +36,42 @@
   });
   if (carried?.pager >= 0) turn(carried.pager, carried.was);
 
+  const HEAD = '.piu-table thead .sort', ROW = '.piu-tablebox tr[data-href]', ITS_OWN = 'a, button, input, select, textarea, label';
+  document.addEventListener('click', e => {
+    const box = e.target.closest?.(HEAD)?.closest('.piu-tablebox[data-own] > .scroll'); if (box) box.scrollTop = 0;
+    const row = e.target.closest?.(ROW); if (!row || e.defaultPrevented || e.target.closest(ITS_OWN) || String(getSelection())) return;
+    const { ctrlKey, metaKey, shiftKey } = e; row.querySelector(':scope > th > a').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, ctrlKey, metaKey, shiftKey }));
+  });
+
+  const NUMBER = '.piu-table[data-equal] td > button', REACH = .015, NEARLY = .004, NEAR_ROWS = 3, MOST = 5;
+  const worth = by => +by.parentElement.dataset.v, numbersIn = within => [...within.querySelectorAll('td > button')], pressedIn = table => table.querySelector('td > button[aria-pressed=true]');
+  const made = (name, look, ...inside) => { const el = document.createElement(name); el.className = look; el.append(...inside); return el; }, copied = el => [...el.childNodes].map(node => node.cloneNode(true));
+  const one = (by, ...says) => { const cell = by.parentElement, table = by.closest('table'); return made('span', 'one', ...copied(cell.parentElement.cells[0]), ...copied(table.tHead.rows[0].cells[cell.cellIndex].querySelector('.head > :is(.sort, span)')), ...says); };
+  const whole = (by, value) => new Intl.NumberFormat(by.closest('[lang]')?.lang || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+  const findEqual = (table, by) => {
+    const says = table.closest('.piu-tablebox').querySelector(':scope > .equal'), rows = [...table.tBodies[0].rows], at = by && rows.indexOf(by.closest('tr')), found = [], off = other => Math.abs(worth(other) - worth(by)) / worth(by);
+    table.toggleAttribute('data-lit', !!by); for (const each of numbersIn(table)) { each.setAttribute('aria-pressed', String(each === by)); each.removeAttribute('data-same'); if (by) each.tabIndex = each === by ? 0 : -1; }
+    rows.forEach((row, i) => {
+      row.removeAttribute('data-far'); const all = by && i !== at ? numbersIn(row) : []; if (!all.length) return;
+      const best = all.reduce((near, each) => off(each) < off(near) ? each : near); if (off(best) > REACH) { row.dataset.far = ''; return; }
+      best.dataset.same = ''; if (Math.abs(i - at) < NEAR_ROWS || off(best) < NEARLY) found.push(best);
+    });
+    says.querySelectorAll(':scope > :not([data-rest])').forEach(part => part.remove()); says.querySelector('[data-rest]').hidden = !!by; if (!by) return;
+    const clear = made('button', 'piu-btn', made('span', 'label', says.dataset.clear)); clear.type = 'button'; Object.assign(clear.dataset, { kind: 'quiet', size: 'small', local: '', letGo: '' });
+    says.append(one(by, whole(by, worth(by))), made('span', 'words', found.length ? `≈ ${says.dataset.words}` : says.dataset.none), ...found.length ? [made('span', 'found', ...found.slice(0, MOST).map(each => one(each, ...copied(each))))] : [], clear);
+  };
+  document.addEventListener('click', e => {
+    const by = e.target.closest?.(NUMBER), clear = e.target.closest?.('.piu-tablebox > .equal [data-let-go]'); if (by) { findEqual(by.closest('table'), by.getAttribute('aria-pressed') === 'true' ? null : by); return; }
+    const table = clear?.closest('.piu-tablebox').querySelector('.piu-table'); if (!table) return; const was = pressedIn(table); findEqual(table, null); was?.focus({ preventScroll: true });
+  });
+  document.addEventListener('keydown', e => {
+    const by = e.target.closest?.(NUMBER), way = by && { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key]; if (!way) return;
+    const cell = by.parentElement, row = cell.closest('tbody').rows[cell.parentElement.sectionRowIndex + way[0]], to = row?.cells[cell.cellIndex + way[1]]?.querySelector(':scope > button'); if (!to) return;
+    e.preventDefault(); by.tabIndex = -1; to.tabIndex = 0; to.focus();
+  });
+  const changed = new MutationObserver(all => new Set(all.map(({ target }) => (target.closest ? target : target.parentElement)?.closest('.piu-table')).filter(Boolean)).forEach(table => { const by = pressedIn(table); if (by) findEqual(table, by); }));
+  PIU.arrives('.piu-table[data-equal] > tbody', body => changed.observe(body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-v'] }));
+
   document.addEventListener('click', e => {
     const by = e.target.closest?.('.piu-more > .piu-btn'); if (!by || by.matches(':disabled')) return;
     const list = listOf(by.parentElement), had = list?.children.length;
