@@ -37,6 +37,9 @@
 .pg-places p{margin:0;font-size:var(--type-note);line-height:1.4;color:var(--mix-ink-muted);text-align:center}
 .pg-alone{display:inline-flex;align-items:center;min-height:var(--control);gap:.375rem;font:600 var(--type-lead)/1.2 var(--font-display)}
 .pg-alone>.piu-icon{color:var(--mix-ink-muted)}
+.pg-marks{display:grid;gap:1rem;justify-items:start;width:100%;max-width:20rem}
+.pg-marks>:first-child{width:100%}
+.pg-code{display:flex;align-items:center;gap:.625rem;margin-inline-start:.75rem}
 .pg-one>div{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
 .pg-one [data-drawn]{width:100%;max-width:17rem}.pg-one .piu-menu{width:100%}
 .pg-say{display:grid;gap:.75rem;margin:0}
@@ -70,6 +73,11 @@
         <Do Title="One each" Note="Five pages, five pictures.">@FivePages("One each", IconName.Pumbility, IconName.Titles, IconName.Recap, IconName.Rivals, IconName.ThisWeek)</Do>
         <Dont Title="Not one for two" Note="Two stars and three flames.">@FivePages("Shared", IconName.Pumbility, IconName.Pumbility, IconName.Rivals, IconName.Rivals, IconName.Rivals)</Dont>
     </Duo>
+</Section>
+
+<Section Title="Other people’s marks">
+    <p>These keep their own colors. Every other icon takes the color of its words.</p>
+    <Example Of="typeof(Examples.Icon.OtherPeoplesMarks)" Center="true" />
 </Section>
 
 <Section Title="Do and don’t">

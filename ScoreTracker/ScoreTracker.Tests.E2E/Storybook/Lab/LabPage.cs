@@ -53,6 +53,8 @@ public sealed class LabPage : ComponentBase
             "LiveLinks" => Draw.Live<Links>(),
             "Choices" => Draw.Part<Choices>(),
             "LiveChoices" => Draw.Live<Choices>(),
+            "Picks" => Draw.Part<Picks>(),
+            "LivePicks" => Draw.Live<Picks>(),
             "Decks" => Draw.Part<Decks>(),
             "LiveDecks" => Draw.Live<Decks>(),
             "OpenBoards" => Draw.Part<OpenBoards>(),

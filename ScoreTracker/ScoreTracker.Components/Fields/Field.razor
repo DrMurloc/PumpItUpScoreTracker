@@ -1,6 +1,6 @@
 @namespace ScoreTracker.Components
 @inherits FieldBase
-@attribute [Says("TextField, NumberField, Select, SearchPicker, RangeSlider, DateField, FileDrop, MixPicker, PicturePick, Segmented, ChoiceChips, ChoiceCards, Checkbox, Switch and ScoreField take the first seven too. They come from one base class, `FieldBase`.")]
+@attribute [Says("TextField, NumberField, Select, SearchPicker, RangeSlider, DateField, FileDrop, MixPicker, PicturePick, Segmented, ChoiceChips, ChoiceCards, RadioList, Checkbox, Switch and ScoreField take the first seven too. They come from one base class, `FieldBase`.")]
 @inject IStringLocalizer L
 
 @Around(this, _id, More, L, @<div class="slot"><CascadingValue Value="_beside" IsFixed="true">@ChildContent</CascadingValue></div>, role: "group")

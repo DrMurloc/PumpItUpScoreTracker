@@ -34,9 +34,11 @@
             }
             else
             {
-                @foreach (var (entry, key) in Keyed(_shown))
+                @LineUnder(0)
+                @foreach (var ((entry, key), at) in Keyed(_shown).Select((row, at) => (row, at)))
                 {
                     <BoardRow @key="key" Entry="entry" Size="Size" Under="@(Under?.Invoke(entry) ?? (IsYou(entry) ? UnderYou : null))" />
+                    @LineUnder(at + 1)
                 }
                 @if (_between > 0 && !IsSmall)
                 {
@@ -153,6 +155,10 @@
     [Says("One line under your own name, also when your row is on the board: “4,848 to #6”. When it’s held it’s in place of `Gap`. Where rows open there’s no such line.")]
     public RenderFragment? UnderYou { get; set; }
 
+    [Parameter]
+    [Says("A line of words among the rows: “You aren’t here for them”. It’s asked at every place, with the number of rows above it, and a line stands where it answers. Nobody counts it as a player.")]
+    public RenderFragment<int>? Between { get; set; }
+
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
@@ -183,6 +189,8 @@
         > RowsOnAPage and var all => L["{0} found, the first {1} here", all.ToString("N0"), RowsOnAPage].Value,
         var all => L["{0} found", all].Value
     };
+
+    private RenderFragment? LineUnder(int rows) => IsSearched || Between?.Invoke(rows) is not { } words || InContent.IsEmpty(words) ? null : @<li class="says"><span>@words</span></li>;
 
     private RenderFragment? WhatItTakes => UnderYou ?? (Gap == null ? null : @<text>@Gap</text>);
 

@@ -23,7 +23,7 @@ public sealed class PickTests : ComponentTestBase
         get
         {
             var data = new TheoryData<string, bool>();
-            foreach (var part in new[] { "Segmented", "ChoiceChips", "All", "ChoiceCards", "Switch", "Checkbox", "Select", "MixPicker", "RangeSlider", "Tabs" })
+            foreach (var part in new[] { "Segmented", "ChoiceChips", "All", "ChoiceCards", "Switch", "Checkbox", "Select", "MixPicker", "RangeSlider", "Tabs", "PicturePick", "RadioList" })
                 foreach (var atOnce in new[] { true, false }) data.Add(part, atOnce);
             return data;
         }
@@ -49,6 +49,8 @@ public sealed class PickTests : ComponentTestBase
         "MixPicker" => page.Find("select").ChangeAsync(new ChangeEventArgs { Value = "XX" }),
         "RangeSlider" => page.Find("input").ChangeAsync(new ChangeEventArgs { Value = "65" }),
         "Tabs" => page.FindAll("[role=tab]")[1].ClickAsync(new MouseEventArgs()),
+        "PicturePick" => page.FindAll("input")[1].ChangeAsync(new ChangeEventArgs { Value = "Fair Game" }),
+        "RadioList" => page.FindAll("input")[1].ChangeAsync(new ChangeEventArgs { Value = "1" }),
         _ => page.Find("input").ChangeAsync(new ChangeEventArgs { Value = true })
     };
 
@@ -63,6 +65,8 @@ public sealed class PickTests : ComponentTestBase
         "Select" => Drawn<Select<string>>(("Items", Periods), ("Value", "d"), ("ValueChanged", Breaks<string>(atOnce))),
         "MixPicker" => Drawn<MixPicker>(("Mixes", Mixes.All), ("Value", MixEnum.Phoenix2), ("ValueChanged", Breaks<MixEnum?>(atOnce))),
         "RangeSlider" => Drawn<RangeSlider>(("Min", 0.0), ("Max", 100.0), ("Value", new NumberSpan(60)), ("ValueChanged", Breaks<NumberSpan>(atOnce))),
+        "PicturePick" => Drawn<PicturePick>(("Art", ArtKind.Plate), ("Mix", MixEnum.Phoenix2), ("ValueChanged", Breaks<string?>(atOnce))),
+        "RadioList" => Drawn<RadioList<string>>(("Items", Periods), ("Value", "d"), ("ValueChanged", Breaks<string>(atOnce))),
         _ => Drawn<Tabs>(("Items", new TabItem[] { new("Scores", "scores"), new("Comments", "comments") }), ("ChildContent", (RenderFragment<string>)(key => builder => builder.AddContent(0, key))), ("ValueChanged", Breaks<string>(atOnce)))
     };
 

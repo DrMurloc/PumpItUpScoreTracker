@@ -111,7 +111,7 @@ SUPPL-007); in the official reading it MUST carry the official rows alone.
 | place | its place |
 | board tag | the row's board player, with the avatar the mirror holds for them |
 | score | the row's score |
-| linked account | a board player linked to a public account is shown as that account (see CHARTLB-010); never answered on v2 (see OPLAYER-019) |
+| linked account | what the row is marked by, never its name (see CHARTLB-010); never answered on v2 (see OPLAYER-019) |
 
 #### Scenario: a chart's board in place order
 - **GIVEN** the latest sealed Phoenix 2 week holds three rows on a D24's board: BOARDTWO#5678 at 998,000 in 1st, BOARDONE#1234 at 995,000 in 2nd and BOARDSIX#2 at 991,000 in 3rd
