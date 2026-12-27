@@ -26,12 +26,16 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
     private ILocator Save => Page.Locator("#form [type=submit]");
 
     [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheScriptSaysTheSameAsTheServerDrew(Engine engine)
+    [InlineData("en-US", Engine.Chrome)]
+    [InlineData("en-US", Engine.Safari)]
+    [InlineData("fr-FR", Engine.Chrome)]
+    [InlineData("fr-FR", Engine.Safari)]
+    [InlineData("es-ES", Engine.Chrome)]
+    public async Task TheScriptSaysTheSameAsTheServerDrewInTheReadersNumbers(string language, Engine engine)
     {
-        await OpenAsync("Scores", engine);
-        var html = await (await Page.APIRequest.GetAsync($"{Line.Address}Lab/Scores")).TextAsync();
+        var address = $"Scores?language={language}";
+        await OpenAsync(address, engine);
+        var html = await (await Page.APIRequest.GetAsync($"{Line.Address}Lab/{address}")).TextAsync();
         await Page.EvaluateAsync(WhatAFieldShows);
 
         var drawn = await Page.EvaluateAsync<string[]>("html => [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('#stills .piu-scorefield')].map(shown)", html);
