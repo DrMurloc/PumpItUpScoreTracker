@@ -1,9 +1,11 @@
 const LIST = '/Account', wide = matchMedia('(min-width: 700px)');
 const CONTROL = '.ac-pane :is(input:checked, input, select, button:not([data-undo])):not([inert] *)';
 const CALM = matchMedia('(prefers-reduced-motion: reduce)');
-let server, sheet, first, open, watches, isUndone = false;
+let server, sheet, first, open, watches, isUndone = false, isDeep = false;
 
 const write = address => history.replaceState(history.state, '', address);
+const isBehind = setting => !!setting && setting.row !== setting.name;
+const heading = () => sheet.querySelector('.head .piu-h2');
 const isNowhere = () => [document.body, sheet].includes(document.activeElement);
 const inTheSheet = () => sheet.contains(document.activeElement) ? document.activeElement : null;
 
@@ -42,9 +44,9 @@ function turned() {
 
 async function closed() {
   if (wide.matches || !open) return;
-  const { name } = open;
+  const { row } = open;
   open = null;
-  wayTo(name)?.focus({ preventScroll: true });
+  wayTo(row)?.focus({ preventScroll: true });
   await Promise.allSettled(sheet.getAnimations().map(fade => fade.finished));
   if (!open) server.invokeMethodAsync('Closed');
 }
@@ -64,14 +66,28 @@ function goOnAfterUndo() {
 }
 
 function goOnWithoutWhatWasPressed(changes) {
-  const isGone = part => changes.some(({ removedNodes }) => [...removedNodes].some(gone => gone.matches?.(part)));
+  const gone = part => changes.flatMap(({ removedNodes }) => [...removedNodes]).find(each => each.matches?.(part));
   if (!open || !isNowhere()) return;
-  if (isGone('.ac-pane')) (wide.matches ? wayTo(open.name) : sheet.querySelector('.head .piu-h2'))?.focus({ preventScroll: true });
-  else if (isGone('.ac-ask')) sheet.querySelector('.ac-cards input:checked')?.focus({ preventScroll: true });
+  let next = null;
+  if (gone('.ac-pane')) next = wide.matches && !isDeep ? wayTo(open.name) : heading();
+  else if (gone('.ac-ask')) next = sheet.querySelector('.ac-cards input:checked') ?? heading();
+  else if (gone('[data-more]')) next = sheet.querySelectorAll('.ac-every .title')[gone('[data-more]').dataset.more];
+  next?.focus({ preventScroll: true });
+}
+
+function bringUp(question) {
+  const behavior = CALM.matches ? 'auto' : 'smooth';
+  if (!question.matches('[data-from-the-top]')) {
+    question.scrollIntoView({ block: 'nearest', behavior });
+    return;
+  }
+
+  (wide.matches ? window : sheet.querySelector(':scope > .body')).scrollTo({ top: 0, behavior });
+  if (document.activeElement.closest('.ac-every')) question.querySelector('h3').focus({ preventScroll: true });
 }
 
 function showTheQuestion(changes) {
-  for (const { addedNodes } of changes) for (const added of addedNodes) if (added.matches?.('.ac-ask')) added.scrollIntoView({ block: 'nearest', behavior: CALM.matches ? 'auto' : 'smooth' });
+  for (const { addedNodes } of changes) for (const added of addedNodes) if (added.matches?.('.ac-ask')) bringUp(added);
 }
 
 export function start(account, pageId, sheetId, usual, asked) {
@@ -90,6 +106,7 @@ export function start(account, pageId, sheetId, usual, asked) {
 }
 
 export function show(setting) {
+  isDeep = isBehind(open) || isBehind(setting);
   open = { ...setting, isAsked: true };
   if (wide.matches) {
     write(open.address);

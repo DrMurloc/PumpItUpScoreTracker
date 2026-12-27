@@ -24,6 +24,8 @@ public sealed class AccountSettingsTests
     [InlineData("?open=name", "name")]
     [InlineData("?open=visibility", "visibility")]
     [InlineData("?open=Tools", "tools")]
+    [InlineData("?open=data", "data")]
+    [InlineData("?open=undo", "undo")]
     [InlineData("?tab=api", "api")]
     [InlineData("?tab=API", "api")]
     [InlineData("", null)]
@@ -50,6 +52,17 @@ public sealed class AccountSettingsTests
     {
         Assert.True(AccountSettings.HasPageOfToday(query, out var setting));
         Assert.Null(setting);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-020")]
+    public void ASettingBehindAnotherHasAnAddressAndStandsInTheOthersRow()
+    {
+        var undo = AccountSettings.Built("undo")!;
+
+        Assert.Equal(("/Account?open=undo", "data"), (undo.Address, undo.Row.Name));
+        Assert.DoesNotContain(undo, All);
+        Assert.All(All, setting => Assert.Same(setting, setting.Row));
     }
 
     [Theory]
