@@ -142,6 +142,7 @@
         _orders = (Sorts ?? []).Select(choice => Order.Of(choice, L)).ToArray();
         _ways = _orders.SelectMany(order => new[] { order.KeyOf(true), order.KeyOf(false) }).Select(key => new Choice<string>(key, key)).ToArray();
         _filters = Keyed.By(Filters, filter => filter.Field ?? filter.Words);
+        _going.IntersectWith(_filters.Select(each => each.Key));
         DrawInTheDock();
     }
 
@@ -165,8 +166,7 @@
         }
         finally
         {
-            _going.ExceptWith(keys);
-            foreach (var key in keys) _presses[key] = _presses.GetValueOrDefault(key) + 1;
+            foreach (var key in keys.Where(_going.Remove)) _presses[key] = _presses.GetValueOrDefault(key) + 1;
             DrawInTheDock();
         }
     }

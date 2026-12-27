@@ -97,7 +97,7 @@
     const { length } = all(FIELDS, more).filter(field => !field.parentElement.closest(FIELDS) && (field.querySelector('.picks > .piu-chip') || all('input, select, textarea', field).some(isSet))), badge = more.querySelector(':scope > summary > .piu-count');
     badge.hidden = !length; say(badge, String(length));
   };
-  PIU.arrives(MORE, more => { countMore(more); new MutationObserver(() => requestAnimationFrame(() => countMore(more))).observe(more, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-on', 'data-picks', 'data-drawings'] }); });
+  PIU.arrives(MORE, more => { countMore(more); new MutationObserver(() => requestAnimationFrame(() => countMore(more))).observe(more, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-on', 'data-picks', 'data-drawings', 'data-put'] }); });
   for (const type of ['input', 'change']) document.addEventListener(type, e => { const more = e.target.closest?.(MORE); if (more) countMore(more); });
 
   let left = null; const gone = new MutationObserver(() => { if (left.by.isConnected) return; const { place } = left; left = null; gone.disconnect(); if (isLost()) PIU.goOn(place); });

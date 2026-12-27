@@ -70,10 +70,27 @@ public sealed class ListBarTests : ComponentTestBase
         saves.SetResult();
         await press;
         Assert.Equal(["Not passed", "Remix"], bar.FindAll(".piu-chip").Select(chip => chip.TextContent.Trim()));
+    }
 
-        var before = bar.FindAll(".piu-chip")[1];
-        await bar.Find("[aria-label='Remove: Remix']").ClickAsync(new MouseEventArgs());
-        Assert.NotSame(before, bar.FindAll(".piu-chip")[1]);
+    [Fact]
+    [Trait("Verifies", "LIB-025")]
+    public async Task AFilterThatIsPutBackOnWhileThePageStillCountsIsInTheBarAtOnce()
+    {
+        var counted = new TaskCompletionSource();
+        var on = new List<string> { "Not passed", "Remix" };
+        var bar = Bar(p => p.Add(b => b.Filters, []));
+        void Draw() => bar.SetParametersAndRender(p => p.Add(b => b.Filters, on.Order().Select(words => new AppliedFilter(words) { Off = EventCallback.Factory.Create(this, () => { on.Remove(words); Draw(); return counted.Task; }) }).ToArray()));
+        Draw();
+
+        var press = bar.Find("[aria-label='Remove: Not passed']").ClickAsync(new MouseEventArgs());
+        Assert.Equal(["Remix"], bar.FindAll(".piu-chip").Select(chip => chip.TextContent.Trim()));
+        on.Add("Not passed");
+        Draw();
+        Assert.Equal(["Not passed", "Remix"], bar.FindAll(".piu-chip").Select(chip => chip.TextContent.Trim()));
+
+        counted.SetResult();
+        await press;
+        Assert.Equal(["Not passed", "Remix"], bar.FindAll(".piu-chip").Select(chip => chip.TextContent.Trim()));
     }
 
     [Fact]

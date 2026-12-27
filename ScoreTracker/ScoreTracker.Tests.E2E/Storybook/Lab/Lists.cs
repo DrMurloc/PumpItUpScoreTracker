@@ -14,9 +14,14 @@ public sealed class Lists : ComponentBase, IDisposable
 
     private static readonly (string Name, string Words, string? Value, int Charts)[] All = [("level", "Level", "S22", 9), ("passed", "Not passed", null, 7), ("artist", "Artist", "USAO", 5)];
 
-    private readonly Dictionary<string, HashSet<string>> _on = new() { ["taken"] = Every(), ["refused"] = Every(), ["slow"] = Every() };
-    private readonly Dictionary<string, SortBy> _sorts = new() { ["taken"] = Read(AtFirst), ["refused"] = Read(AtFirst), ["slow"] = Read(AtFirst) };
+    private readonly Dictionary<string, HashSet<string>> _on = new() { ["taken"] = Every(), ["refused"] = Every(), ["slow"] = Every(), ["late"] = Every() };
+    private readonly Dictionary<string, SortBy> _sorts = new() { ["taken"] = Read(AtFirst), ["refused"] = Read(AtFirst), ["slow"] = Read(AtFirst), ["late"] = Read(AtFirst) };
+    private readonly TaskCompletionSource _counted = new();
 
+    private DateOnly? _day = new(2026, 10, 1);
+    private int? _speed = 180;
+    private string _name = "gargo";
+    private string? _artist = "NIMGO";
     private Timer? _timer;
     private int _ticks;
 
@@ -38,7 +43,7 @@ public sealed class Lists : ComponentBase, IDisposable
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("div style=height:6rem;overflow:hidden", Draw.All([Draw.Box("b id=ticks", Draw.Words(RendererInfo.IsInteractive ? _ticks : "plain")), .. _on.Keys.Select(name => Draw.Box($"p id={name}-holds style=margin:0", Draw.Words(Holds(name))))])));
+        builder.AddContent(0, Draw.Box("div style=height:7rem;overflow:hidden", Draw.All([Draw.Box("b id=ticks", Draw.Words(RendererInfo.IsInteractive ? _ticks : "plain")), .. _on.Keys.Select(name => Draw.Box($"p id={name}-holds style=margin:0", Draw.Words(Holds(name))))])));
         builder.AddContent(1, Draw.Box("div id=refused style=padding:.5rem", Bar("refused", (_, _) => Task.CompletedTask)));
         builder.AddContent(2, Draw.Box("div id=slow style=padding:.5rem", Bar("slow", async (on, sort) =>
         {
@@ -46,8 +51,27 @@ public sealed class Lists : ComponentBase, IDisposable
             (_on["slow"], _sorts["slow"]) = (on, sort);
         })));
         builder.AddContent(3, Draw.Box("div id=links style=padding:.5rem", Links));
+        builder.AddContent(5, Draw.Box("div id=late style=padding:.5rem", Bar("late", (on, sort) =>
+        {
+            (_on["late"], _sorts["late"]) = (on, sort);
+            return _counted.Task;
+        })));
+        builder.AddContent(6, Draw.All(Press("put-back", () => _on["late"] = Every()), Press("counted", _counted.SetResult)));
+        builder.AddContent(7, Draw.Box("div id=typed style=padding:.5rem", Draw.Part<ListBar>(("CountWords", "7 charts"), ("Filters", Typed.Where(field => field.IsOn).Select(field => new AppliedFilter(field.Name) { Off = EventCallback.Factory.Create(this, field.Off) }).ToArray()),
+            ("ChildContent", Draw.Part<FilterPanel>(("CountWords", "Show 7 charts"), ("MoreFields", Draw.All(Typed.Select(field => field.Box).ToArray())))))));
         builder.AddContent(4, Draw.Part<PageFrame>(("ChildContent", Draw.Box("div id=taken style=display:grid;gap:1rem", Draw.All(Bar("taken", Take, Panel), List))), ("Foot", Draw.Part<Dock>())));
     }
+
+    private (string Name, bool IsOn, Action Off, RenderFragment Box)[] Typed =>
+    [
+        ("Day", _day != null, () => _day = null, Draw.Part<DateField>(("Label", "Day"), ("Value", _day), ("ValueChanged", EventCallback.Factory.Create<DateOnly?>(this, day => _day = day)))),
+        ("Speed", _speed != null, () => _speed = null, Draw.Part<NumberField<int>>(("Label", "Speed"), ("Value", _speed), ("ValueChanged", EventCallback.Factory.Create<int?>(this, speed => _speed = speed)))),
+        ("Name", _name != "", () => _name = "", Draw.Part<TextField>(("Label", "Name"), ("Value", _name), ("ValueChanged", EventCallback.Factory.Create<string>(this, name => _name = name)))),
+        ("Artist", _artist != null, () => _artist = null, Draw.Part<SearchPicker<string>>(("Label", "Artist"), ("Search", (Func<string, CancellationToken, Task<IReadOnlyList<Found<string>>>>)((_, _) => Task.FromResult<IReadOnlyList<Found<string>>>([]))), ("Value", _artist),
+            ("ValueChanged", EventCallback.Factory.Create<string?>(this, artist => _artist = artist))))
+    ];
+
+    private RenderFragment Press(string id, Action what) => Draw.Part<Button>(("OnClick", EventCallback.Factory.Create(this, what)), ("id", id), ("ChildContent", Draw.Words(id)));
 
     private Task Take(HashSet<string> on, SortBy sort)
     {
