@@ -23,6 +23,22 @@ what isn't known. A broken one MUST say Broken, MUST NOT show a plate, and MUST 
 - **THEN** it says A, 897,482 and Broken
 - **AND** there is no plate
 
+### Requirement: GAMELIB-013 A typed score has one result
+The form for a score MUST have one box for its result, which holds Broken or a plate of the mix and never both. Left
+alone, the score is a pass without a plate. A score that can't be MUST be said at the box, and Save MUST say what is
+missing.
+
+#### Scenario: broken, after a plate
+- **GIVEN** the form holds 945,672 and Marvelous Game
+- **WHEN** the reader picks Broken
+- **THEN** the plate is gone
+- **AND** what is saved is 945,672, broken, with no plate
+
+#### Scenario: more than there is
+- **GIVEN** a form for Phoenix 2
+- **WHEN** someone types 1,000,001 and presses Save
+- **THEN** nothing is saved, and the box says that 1,000,000 is the most
+
 ### Requirement: GAMELIB-002 A picture that doesn't load is said in words
 Where a grade, a plate, a difficulty bubble, a jacket or a player's picture doesn't load, or the mix has none, its words
 MUST stand in the same room.
