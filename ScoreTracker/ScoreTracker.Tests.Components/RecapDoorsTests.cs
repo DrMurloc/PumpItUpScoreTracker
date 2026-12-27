@@ -99,6 +99,17 @@ public sealed class RecapDoorsTests : RecapTestBase
         }, Charts));
     }
 
+    [Fact]
+    [Trait("Verifies", "DECK-017")]
+    public void AJapaneseNameInALineBreaksWhereItIsMarkedAndNowhereElse()
+    {
+        In("ja-JP");
+
+        var deck = DrawDoors([new MoreDoor.WhatYouPulledOff(new AchievementProof.TacoCat(969_969, LogIn.Id)), TheTime]);
+
+        Assert.Equal("このこ\u200bねこのこ", deck.Find(".more .v-label > bdi.kp").TextContent);
+    }
+
     [Theory]
     [MemberData(nameof(WhatEachDoorSays))]
     [Trait("Verifies", "Y26-019")]

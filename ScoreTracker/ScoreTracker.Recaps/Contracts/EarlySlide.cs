@@ -1,4 +1,4 @@
 namespace ScoreTracker.Recaps.Contracts;
 
 [ExcludeFromCodeCoverage]
-public sealed record EarlySlide(int PlaysToGo);
+public sealed record EarlySlide;
