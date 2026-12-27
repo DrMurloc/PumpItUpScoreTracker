@@ -24,4 +24,9 @@ public sealed record User(
     {
         return this with { Country = country, State = country?.ToString() == Places.UnitedStates ? state : null };
     }
+
+    public bool LivesIn(Place place)
+    {
+        return Places.LivedIn(Country, State).Contains(place.Name);
+    }
 }
