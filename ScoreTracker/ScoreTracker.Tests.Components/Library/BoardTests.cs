@@ -14,6 +14,11 @@ public sealed class BoardTests : ComponentTestBase
 
     private static readonly SampleEntry You = SampleRanking.Nightjar;
 
+    public BoardTests()
+    {
+        this.RenderInteractive();
+    }
+
     [Fact]
     [Trait("Verifies", "GAMELIB-007")]
     public void YourRowIsHeldUntilYourRealOneIsThereAndGoesToThePageWithYourPlace()
@@ -89,7 +94,7 @@ public sealed class BoardTests : ComponentTestBase
             .Add(b => b.Find, (_, _) => Task.FromResult<IReadOnlyList<Found<SampleEntry>>>([new Found<SampleEntry>(jonas, FoundKind.Player, "Jonas")])));
 
         Assert.Equal("?page=3", board.Find(".pinned .go").GetAttribute("href"));
-        await board.Find(".top input").InputAsync(new ChangeEventArgs { Value = "jonas" });
+        await board.Find(".top input").ChangeAsync(new ChangeEventArgs { Value = "jonas" });
         Assert.Equal("?page=2", board.Find(".row .go").GetAttribute("href"));
     }
 
@@ -171,7 +176,7 @@ public sealed class BoardTests : ComponentTestBase
         var board = Page(1, 3018, words => SampleRanking.All.Where(entry => entry.Player.Name.Contains(words, StringComparison.OrdinalIgnoreCase)));
 
         Assert.Null(board.Find(".piu-boardbox").GetAttribute("data-found"));
-        await board.Find(".top input").InputAsync(new ChangeEventArgs { Value = " jonas " });
+        await board.Find(".top input").ChangeAsync(new ChangeEventArgs { Value = " jonas " });
         Assert.Equal(("1 found", "?page=25", "jonas"), (board.Find(".top > .count").TextContent, board.Find(".row .go").GetAttribute("href"), board.Find(".piu-boardbox").GetAttribute("data-found")));
         Assert.Empty(board.FindAll(".pinned, .piu-pager"));
 
@@ -187,8 +192,8 @@ public sealed class BoardTests : ComponentTestBase
         var board = RenderComponent<Board<SampleEntry>>(p => p.Add(b => b.Rows, SampleRanking.All.Take(50).ToArray()).Add(b => b.Columns, Pumbility).Add(b => b.Count, 3018)
             .Add(b => b.Find, (words, _) => words == "m" ? Task.FromResult<IReadOnlyList<Found<SampleEntry>>>([]) : second.Task));
 
-        await board.Find(".top input").InputAsync(new ChangeEventArgs { Value = "m" });
-        var typed = board.Find(".top input").InputAsync(new ChangeEventArgs { Value = "mateo" });
+        await board.Find(".top input").ChangeAsync(new ChangeEventArgs { Value = "m" });
+        var typed = board.Find(".top input").ChangeAsync(new ChangeEventArgs { Value = "mateo" });
         Assert.Equal(("m", "true"), (board.Find(".piu-boardbox").GetAttribute("data-found"), board.Find(".piu-boardbox").GetAttribute("aria-busy")));
 
         second.SetResult([]);
@@ -201,7 +206,7 @@ public sealed class BoardTests : ComponentTestBase
     {
         var board = Page(1, 3018, _ => []);
 
-        await board.Find(".top input").InputAsync(new ChangeEventArgs { Value = " murlok " });
+        await board.Find(".top input").ChangeAsync(new ChangeEventArgs { Value = " murlok " });
 
         Assert.Equal(("No one here is called “murlok”.", "Nobody found"), (board.Find(".none").TextContent, board.Find("[role=status]").TextContent));
     }

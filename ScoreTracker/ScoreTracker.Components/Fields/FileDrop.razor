@@ -1,0 +1,228 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.Extensions.Logging
+@inherits FieldBase
+@attribute [Says("Has the seven words of every field as well: `Label`, `Note`, `Help`, `Error`, `Optional`, `Disabled`, `Why`. When `OnFile` throws, it’s called once more by itself, then again after “Try again”.")]
+@attribute [AnswersKey("Enter, Space", "Opens the chooser.")]
+@attribute [AnswersKey("Ctrl V", "Adds a picture or file you copied, when it’s the only box or has the focus.")]
+@inject IStringLocalizer L
+@inject ILogger<FileDrop> Log
+
+@Field.Around(this, _id, More.With(("data-drop", State), ("data-accept", Accept), ("data-max", MaxMb), ("data-photo", IsForAPhoto.When())), L, Box, look: "piu-drop", drawsLabel: OwnName != null, isWrong: State == Refused, atTheEnd: Aloud)
+
+@code {
+    private const string Empty = "empty";
+    private const string Refused = "wrong";
+    private const string OnItsWay = "sending";
+    private const string There = "done";
+    private const string Stopped = "failed";
+
+    private const string AnyPicture = "image/*";
+    private const string WhereTheLinkGoes = "\u0001";
+    private const double Kilobyte = 1e3;
+    private const double Megabyte = 1e6;
+    private const double MostInKilobytes = 95e4;
+
+    private static readonly TimeSpan BeforeItStartsAgain = TimeSpan.FromSeconds(1.5);
+    private static readonly string[] Pictures = ["jpg", "jpeg", "png", "gif"];
+
+    private readonly string _id = $"file-{Guid.NewGuid():N}"[..13];
+
+    private FileGivenEventArgs? _asGiven;
+    private IBrowserFile? _file;
+    private int _turn;
+    private bool _wasTakenAway;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The kinds it takes: `image/*`, `.csv`, `.jpg,.png`. The box writes them out, and names them again when another kind comes.")]
+    public string Accept { get; set; } = "";
+
+    [Parameter]
+    [Says("The most it takes. A bigger photo is made smaller in the browser first: 2,400 pixels at its longest side.")]
+    public int MaxMb { get; set; } = 10;
+
+    [Parameter]
+    [Says("On a phone, a button that opens the camera.")]
+    public bool Camera { get; set; }
+
+    [Parameter]
+    [Says("The picture to show, once there is one. Until then it shows the one that was given.")]
+    public string? PreviewUrl { get; set; }
+
+    [Parameter]
+    [Says("0 to 1 on its way. Leave it out for a file that’s read at once.")]
+    public double? Progress { get; set; }
+
+    [Parameter]
+    [Says("A file that fits, or null when it’s taken away.")]
+    public EventCallback<IBrowserFile?> OnFile { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected GivenFile? Given { get; set; }
+
+    protected internal override string? Wrong => null;
+
+    internal override bool IsWrongByItself => State == Refused && Error == null;
+
+    private string? Refusal => Error ?? Given?.Refusal;
+
+    private string State => Refusal != null ? Refused
+        : Given == null ? PreviewUrl == null ? Empty : There
+        : Given.HasStopped ? Stopped
+        : Given.IsBeingMadeSmaller || Given.StartsAgain || Progress < 1 ? OnItsWay
+        : There;
+
+    private bool IsForAPhoto => Accept.Contains("image", StringComparison.OrdinalIgnoreCase) || Endings.Any(Pictures.Contains);
+
+    private IEnumerable<string> Endings => Accept.Split(',').Select(kind => kind.Trim().TrimStart('.').ToLowerInvariant());
+
+    private string Kinds
+    {
+        get
+        {
+            if (Accept == AnyPicture) return L["{0} or {1}", "JPG", "PNG"];
+            var kinds = Endings.Select(kind => kind == "jpeg" ? "JPG" : kind.ToUpperInvariant()).Distinct().ToArray();
+            return kinds.Length > 1 ? L["{0} or {1}", string.Join(", ", kinds[..^1]), kinds[^1]] : kinds[0];
+        }
+    }
+
+    private string Fits => L["{0}, up to {1} MB", Kinds, MaxMb];
+
+    private string Named => IsForAPhoto ? L["A photo"] : L["A {0} file", Kinds];
+
+    private double Share => Given?.IsBeingMadeSmaller == true ? 0 : Math.Clamp(Progress ?? 0, 0, 1);
+
+    private string HowFar => State switch
+    {
+        OnItsWay when Given!.IsBeingMadeSmaller => L["Making it smaller…"],
+        OnItsWay when Given!.StartsAgain => L["Connection lost. Starting again…"],
+        OnItsWay => L["{0}% sent", Math.Floor(Share * 100).ToString("N0")],
+        Stopped => L["Connection lost."],
+        There when Given is { Was: { } was } given => L["{0}, made smaller from {1}", SizeOf(given.Size), SizeOf(was)],
+        There when Given is { } given => SizeOf(given.Size),
+        _ => Fits
+    };
+
+    private string Said => State switch
+    {
+        Refused => Refusal!,
+        OnItsWay => Given is { IsBeingMadeSmaller: false, StartsAgain: false } ? L["Sending"] : HowFar,
+        Stopped => HowFar,
+        There when Given is { } given => Progress != null ? L["Sent"] : L["{0} is there", given.Name],
+        _ => _wasTakenAway ? L["Removed"] : ""
+    };
+
+    private Task HearAsync(FileGivenEventArgs given)
+    {
+        _asGiven = given;
+        if (given is { Problem: null, IsBeingMadeSmaller: false }) return Task.CompletedTask;
+        var hadOne = _file != null;
+        _turn++;
+        (_file, _wasTakenAway) = (null, false);
+        Given = new GivenFile(given.Name, given.Size) { IsBeingMadeSmaller = given.IsBeingMadeSmaller };
+        if (given.Problem != null) Given = Given with { Refusal = RefusalFor(given.Problem, Given) };
+        return Given.Refusal != null && hadOne ? OnFile.InvokeAsync(null) : Task.CompletedTask;
+    }
+
+    private Task TakeAsync(InputFileChangeEventArgs change)
+    {
+        if (change.File.Size > MaxMb * Megabyte) return HearAsync(new FileGivenEventArgs { Name = change.File.Name, Size = change.File.Size, Problem = "size" });
+        (_file, _wasTakenAway) = (change.File, false);
+        Given = new GivenFile(_asGiven?.Name ?? _file.Name, _file.Size) { Was = _asGiven?.Size > _file.Size ? _asGiven.Size : null };
+        return SendAsync();
+    }
+
+    private async Task SendAsync()
+    {
+        var (turn, file) = (++_turn, _file);
+        for (var isFirst = true; turn == _turn; isFirst = false)
+        {
+            Given = Given! with { HasStopped = false, StartsAgain = false };
+            try
+            {
+                await OnFile.InvokeAsync(file);
+                return;
+            }
+            catch (Exception problem)
+            {
+                Log.Log(isFirst ? LogLevel.Warning : LogLevel.Error, problem, "A file didn’t arrive");
+            }
+
+            if (turn != _turn) return;
+            Given = Given with { HasStopped = !isFirst, StartsAgain = isFirst };
+            if (!isFirst) return;
+            StateHasChanged();
+            await Task.Delay(BeforeItStartsAgain);
+        }
+    }
+
+    private Task TakeAwayAsync()
+    {
+        _turn++;
+        (_file, Given, _wasTakenAway) = (null, null, true);
+        return OnFile.InvokeAsync(null);
+    }
+
+    private string RefusalFor(string problem, GivenFile given) => problem switch
+    {
+        "size" => L["That’s {0}. The most is {1} MB.", SizeOf(given.Size), MaxMb],
+        "broken" => given.Ending is "heic" or "heif" ? L["A HEIC photo can’t be opened here. Save it as a JPG first."] : L["That photo can’t be opened. Try another."],
+        _ => $"{(problem == "folder" ? L["That’s a folder."] : KindOf(given.Ending))} {(IsForAPhoto ? L["A photo is needed."] : L["A {0} file is needed.", Kinds])}"
+    };
+
+    private string KindOf(string ending) => ending switch
+    {
+        "" => L["That’s a file without a kind."],
+        "pdf" => L["That’s a PDF."],
+        "txt" => L["That’s a text file."],
+        "mp3" or "wav" or "ogg" => L["That’s a sound."],
+        "jpg" or "jpeg" or "png" or "gif" or "webp" or "heic" or "heif" => L["That’s a picture."],
+        "mp4" or "mov" or "webm" or "avi" or "mkv" => L["That’s a video."],
+        "doc" or "docx" => L["That’s a Word file."],
+        "xls" or "xlsx" => L["That’s an Excel file."],
+        _ when "aefhilmnorsx".Contains(ending[0]) => L["That’s an {0} file.", ending.ToUpperInvariant()],
+        _ => L["That’s a {0} file.", ending.ToUpperInvariant()]
+    };
+
+    private string SizeOf(long bytes) => bytes > MostInKilobytes ? L["{0} MB", (bytes / Megabyte).ToString("N1")] : L["{0} KB", Math.Max(1, Math.Round(bytes / Kilobyte)).ToString("N0")];
+
+    private RenderFragment Box => @<div class="box" style="@(State == OnItsWay ? string.Create(CultureInfo.InvariantCulture, $"--p:{Share}") : null)" @onfilegiven="HearAsync">
+        <InputFile id="@_id" class="file-in" accept="@Accept" disabled="@Disabled" OnChange="TakeAsync" aria-label="@(OwnName == null && NamedBy == null ? Named : null)" aria-labelledby="@NamedBy" aria-invalid="@(State == Refused ? "true" : null)" aria-describedby="@($"{(State == Refused ? $"{_id}-s " : "")}{_id}-h{(Under == null ? "" : $" {_id}-n")}")" />
+        <span class="pic" aria-hidden="true">@if (PreviewUrl != null && State != Refused) {<img src="@PreviewUrl" alt="" />} else {@IconArt.Draw(State == Refused ? "error" : IsForAPhoto ? "image" : "cloud-upload")}</span>
+        <span class="words">
+            <span class="say" id="@($"{_id}-s")">@if (State == Refused) {@Refusal} else if (Given is { } given) {@NameOf(given)} else {<span class="wide">@Asks</span><span class="thin">@(IsForAPhoto ? L["Add a photo"] : L["Add a {0} file", Kinds])</span>}</span>
+            <span class="let" aria-hidden="true" data-add="@L["Let go to add it"]" data-change="@L["Let go to change it"]" data-pdf="@L["That’s a PDF"]" data-video="@L["That’s a video"]" data-picture="@L["That’s a picture"]" data-other="@L["That’s another kind of file"]">@L["Let go to add it"]</span>
+            <small class="how" id="@($"{_id}-h")">@HowFar</small>
+            <button type="button" class="piu-link redo" data-again @onclick="SendAsync">@L["Try again"]</button>
+        </span>
+        <span class="acts">
+            @if (Camera)
+            {
+                <label class="piu-btn shoot" data-kind="secondary" aria-disabled="@(Disabled ? "true" : null)">@IconArt.Draw(IconName.Photo)<span class="label">@L["Take a photo"]</span><input type="file" class="piu-hide" accept="@Accept" capture="environment" disabled="@Disabled" aria-label="@($"{L["Take a photo"]}: {OwnName ?? Named}")" /></label>
+            }
+            <label class="piu-btn pick" data-kind="secondary" for="@_id" aria-disabled="@(Disabled ? "true" : null)"><span class="label">@L["Choose one"]</span></label>
+            <button type="button" class="piu-btn again" data-kind="secondary" data-again @onclick="SendAsync"><span class="label">@L["Try again"]</span></button>
+            <label class="piu-btn other" data-kind="quiet" for="@_id"><span class="label">@L["Choose another"]</span></label>
+            <button type="button" class="piu-iconbtn gone" aria-label="@L["Remove"]" data-gone @onclick="TakeAwayAsync">@IconArt.Draw(IconName.Close)</button>
+        </span>
+        <span class="sent" role="progressbar" aria-label="@L["Sending"]" aria-valuenow="@(State == OnItsWay && Progress != null ? Math.Floor(Share * 100) : null)"></span>
+    </div>;
+
+    private RenderFragment Aloud => @<span class="piu-hide" role="status">@Said</span>;
+
+    private RenderFragment Asks
+    {
+        get
+        {
+            var asks = (IsForAPhoto ? L["Drop a photo here, or {0}", WhereTheLinkGoes] : L["Drop a {0} file here, or {1}", Kinds, WhereTheLinkGoes]).Value.Split(WhereTheLinkGoes);
+            return @<text>@asks[0]<u>@L["choose one"]</u>@asks[^1]</text>;
+        }
+    }
+
+    private static RenderFragment NameOf(GivenFile given) => given.Halves is not var (start, end) ? @<span class="file" translate="no">@given.Name</span>
+        : @<span class="file" translate="no" title="@given.Name"><span class="piu-hide">@given.Name</span><span class="a" aria-hidden="true">@start</span><span class="z" aria-hidden="true">@end</span></span>;
+}

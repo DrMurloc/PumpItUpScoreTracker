@@ -1,0 +1,9 @@
+<div class="pg-two">
+    <SearchPicker T="Chart" Label="Chart to record" Placeholder="Song or chart" Search="SampleSearch.Charts(Mix)" @bind-Value="_chart" />
+    <SearchPicker T="object" Label="Search the site" Placeholder="Chart, player or title" Search="SampleSearch.Everything(Mix)" @bind-Value="_found" />
+</div>
+
+@code {
+    private Chart? _chart;
+    private object? _found;
+}

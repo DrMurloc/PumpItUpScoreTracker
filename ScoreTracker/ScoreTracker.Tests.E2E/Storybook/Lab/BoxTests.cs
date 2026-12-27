@@ -6,6 +6,7 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private const string Sixteen = "theendoftheworld";
+    private const int MostAMessageCarries = 16_000;
     private const float TwelveASecond = 1000f / 12;
 
     private static readonly TimeSpan HalfOfASlowLine = TimeSpan.FromMilliseconds(150);
@@ -257,6 +258,80 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [Trait("Verifies", "LIB-019")]
+    [InlineData("loaded", Engine.Chrome)]
+    [InlineData("loaded", Engine.Safari)]
+    [InlineData("song", Engine.Chrome)]
+    [InlineData("song", Engine.Safari)]
+    public async Task ALongPasteThatNoMessageCanCarryStaysWholeSaysByHowMuchAndKeepsTheConnection(string box, Engine engine)
+    {
+        await OpenAsync("LiveBoxes", engine);
+        await NoteEachDropAsync();
+        await PasteAsync(box, new string('x', MostAMessageCarries));
+        await Expect(Box($"page-{box}")).ToHaveTextAsync($"[{new string('x', MostAMessageCarries)}]");
+
+        await PasteAsync(box, new string('y', 40_000));
+        await TicksAsync(3);
+        await Expect(Page.Locator($"#{box} > .error")).ToHaveCountAsync(0);
+        await In("link").ClickAsync();
+        await Expect(Page.Locator($"#{box} > .error")).ToHaveTextAsync("That’s 24,000 letters too many.");
+        await Expect(In(box)).ToHaveValueAsync(new string('y', 40_000));
+        await Expect(Box($"page-{box}")).ToHaveTextAsync($"[{new string('x', MostAMessageCarries)}]");
+
+        await PasteAsync(box, new string('한', 6_000));
+        await Expect(Page.Locator($"#{box} > .error")).ToHaveTextAsync("That’s 667 letters too many.");
+        await PasteAsync(box, "한국");
+        await Expect(Page.Locator($"#{box} > .error")).ToHaveCountAsync(0);
+        await Expect(Box($"page-{box}")).ToHaveTextAsync("[한국]");
+        Assert.Equal(0, await Page.EvaluateAsync<int>("window.drops"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-019")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task PastedOverItsMostThePageHearsEnoughToSayNoAndCanStillEmptyTheBox(Engine engine)
+    {
+        await OpenAsync("LiveBoxes", engine);
+        await NoteEachDropAsync();
+        await PasteAsync("note", new string('y', 40_000));
+        await Expect(Page.Locator("#note .count")).ToHaveTextAsync("39,940 over");
+        await Expect(Box("page-note")).ToHaveTextAsync($"[{new string('y', MostAMessageCarries)}]");
+        await In("link").ClickAsync();
+        await TicksAsync(2);
+        await Expect(In("note")).ToHaveValueAsync(new string('y', 40_000));
+        await Expect(Page.Locator("#note .count")).ToHaveTextAsync("39,940 over");
+
+        await PressAsync("empty");
+        await Expect(In("note")).ToHaveValueAsync("");
+        Assert.Equal(0, await Page.EvaluateAsync<int>("window.drops"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-019")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ATextThatIsTooLongIsNotSentWhenTheLineIsBackEither(Engine engine)
+    {
+        await OpenAsync("LiveBoxes", engine);
+        await TypeAsync("loaded", "before");
+        await Expect(Box("page-loaded")).ToHaveTextAsync("[before]");
+        Line.Cut();
+        await Expect(Page.Locator("#components-reconnect-modal.components-reconnect-show, #components-reconnect-modal.components-reconnect-retrying")).ToHaveCountAsync(1);
+        await PasteAsync("loaded", new string('y', 40_000));
+        await PasteAsync("note", new string('y', 40_000));
+
+        Line.Restore();
+        await Expect(Page.Locator("#loaded > .error")).ToHaveTextAsync("That’s 24,000 letters too many.");
+        await Expect(Box("page-note")).ToHaveTextAsync($"[{new string('y', MostAMessageCarries)}]");
+        await NoteEachDropAsync();
+        await TicksAsync(3);
+        await Expect(In("loaded")).ToHaveValueAsync(new string('y', 40_000));
+        await Expect(Box("page-loaded")).ToHaveTextAsync("[before]");
+        Assert.Equal(0, await Page.EvaluateAsync<int>("window.drops"));
+    }
+
+    [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task ASecretIsNeverInTheHtmlAndTheEyeClosesWhenAnotherOneComes(Engine engine)
@@ -466,6 +541,15 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
 
     private Task<bool> WasTakenAsync() => Page.EvaluateAsync<bool>("window.wasTaken");
 
+    private Task NoteEachDropAsync() => Page.EvaluateAsync("window.drops = 0; new MutationObserver(() => { window.drops++; }).observe(document.getElementById('components-reconnect-modal'), { attributes: true, attributeFilter: ['class'] })");
+
+    private async Task PasteAsync(string box, string text)
+    {
+        await In(box).FocusAsync();
+        await Page.Keyboard.PressAsync("ControlOrMeta+a");
+        await Page.Keyboard.InsertTextAsync(text);
+    }
+
     private async Task OpenOnASlowLineAsync(Engine engine)
     {
         await OpenAsync("LiveBoxes", engine);
@@ -476,11 +560,5 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     {
         await In(box).ClickAsync();
         await Page.Keyboard.TypeAsync(text, new KeyboardTypeOptions { Delay = TwelveASecond });
-    }
-
-    private async Task TicksAsync(int many)
-    {
-        var from = int.Parse(await Box("ticks").InnerTextAsync());
-        await Page.WaitForFunctionAsync("until => +document.getElementById('ticks').textContent >= until", from + many, new PageWaitForFunctionOptions { PollingInterval = 50 });
     }
 }
