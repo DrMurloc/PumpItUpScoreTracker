@@ -1,0 +1,7 @@
+<LevelMap Mix="Mix" Folders="SampleLevels.Of(Mix)" Lit="SampleLevels.S(20, 22)" Folded="_isFolded">
+    <End><Button Size="Size.Small" Icon="@(_isFolded ? IconName.Expand : IconName.Collapse)" OnClick="() => _isFolded = !_isFolded">Levels</Button></End>
+</LevelMap>
+
+@code {
+    private bool _isFolded = true;
+}

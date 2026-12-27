@@ -1,0 +1,80 @@
+<style>
+.pg-draw{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(9.5rem,46%),1fr));gap:.625rem;width:100%;margin:0;padding:0;list-style:none}
+.pg-rows{display:grid;gap:.25rem;width:100%;max-width:46rem;margin:0;padding:0;list-style:none}
+.pg-match{display:grid;gap:1rem;width:100%;justify-items:start}
+.pg-match>.piu-seg{width:100%;max-width:24rem}
+.pg-one{width:100%;margin:0;padding:0;list-style:none}
+.pg-narrow{width:4.5rem}
+.pg-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+</style>
+
+<Play />
+
+<Example Of="typeof(Examples.DrawnChart.ADraw)" Title="Press a chart to open it, and its dots to change it. Keep one: it gets a pin." Live="true" />
+
+<Section Title="What became of it">
+    <p>A shield and a line for what was protected, a cross for what was vetoed, always in the same place, and never a word: the buttons that do it have the same signs. All of the card takes the press.</p>
+    <Example Of="typeof(Examples.DrawnChart.AMatch)" Title="Pick what a press does, then press the charts." Live="true" />
+</Section>
+
+<Section Title="In a table">
+    <p>A row says its place in the order of play. A picture doesn’t: where it lies says it.</p>
+    <Example Of="typeof(Examples.DrawnChart.InATable)" />
+</Section>
+
+<Section Title="A new deal">
+    <Example Of="typeof(Examples.DrawnChart.ANewDeal)" Title="They turn over one after another, a tenth of a second apart. With less motion they lie there at once." Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <EachMix Context="mix">
+        <States Min="170">
+            <State Label="Drawn">@Card(mix)</State>
+            <State Label="A nearly white jacket" Note="The chip behind the name is what keeps it readable."><ol class="pg-one"><DrawnChart Chart="SampleDraw.MilK" Mix="mix" Opens="nothing" /></ol></State>
+            <State Label="A long name" Note="All of it is in its tip."><ol class="pg-one"><DrawnChart Chart="SampleCharts.LongestName" Mix="mix" Opens="nothing" /></ol></State>
+            <State Label="Kept"><ol class="pg-one"><DrawnChart Chart="SampleDraw.GoodNight" Mix="mix" Stays="CardStay.Kept" Opens="nothing" /></ol></State>
+            <State Label="Stepped back" Note="It no longer fits what’s asked for."><ol class="pg-one"><DrawnChart Chart="SampleDraw.Chimera" Mix="mix" SteppedBack="true" Opens="nothing" /></ol></State>
+            <State Label="Protected"><ol class="pg-one"><DrawnChart Chart="SampleDraw.GoodNight" Mix="mix" Fate="ChartFate.Protected" OnPress="Nothing" /></ol></State>
+            <State Label="Vetoed"><ol class="pg-one"><DrawnChart Chart="SampleDraw.Paradoxx" Mix="mix" Fate="ChartFate.Vetoed" OnPress="Nothing" /></ol></State>
+            <State Label="Still to come"><ol class="pg-one"><DrawnChart Mix="mix" Number="3" OnPress="Nothing" /></ol></State>
+            <State Label="Under a mouse">@Card(mix, "hover", ".dots > .piu-iconbtn")</State>
+            <State Label="Reached by keyboard">@Card(mix, "focus", ".piu-tile")</State>
+            <State Label="Its picture is lost"><div class="pg-one" data-force="lost">@Card(mix)</div></State>
+            <State Label="Under 76 wide" Note="The name makes way, and the sign stays."><ol class="pg-one pg-narrow"><DrawnChart Chart="SampleDraw.GoodNight" Mix="mix" Fate="ChartFate.Protected" /></ol></State>
+        </States>
+    </EachMix>
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.DrawnChart.TwelveOnAPhone)" Phone="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="The sign alone" Note="A screen reader hears the word."><ol class="pg-one"><DrawnChart Chart="SampleDraw.Paradoxx" Mix="MixEnum.Phoenix2" Fate="ChartFate.Vetoed" /></ol></Do>
+        <Dont Title="Not for a list of charts" Note="Whatever has a score or a number to say is a ChartTile."><ol class="pg-one"><DrawnChart Chart="SampleCharts.FourNt" Mix="MixEnum.Phoenix2" /></ol></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly EventCallback Nothing = EventCallback.Factory.Create(new object(), () => { });
+
+    private static RenderFragment Card(MixEnum mix, string? held = null, string? part = null) => @<ol class="pg-one" data-held="@held" data-held-part="@part"><DrawnChart Chart="SampleDraw.IoliteSky" Mix="mix" Opens="nothing" /></ol>;
+
+    internal static readonly Playground Playground = new(typeof(DrawnChart),
+        new("Chart", "Good Night", "MilK", "none"), new("Density", "compact", "table"), new("Fate", "open", "protected", "vetoed"), new("Stays", "no", "kept", "picked"), new("SteppedBack"), new("Number") { Start = "3" }, new("Width") { From = 70, To = 420, Start = "220" })
+    {
+        Sets = turned =>
+        [
+            ("Mix", Named.ReadersMix), ("Opens", "card"), ("Chart", turned["Chart"] switch
+            {
+                "Good Night" => new Named("_card", SampleDraw.GoodNight),
+                "MilK" => new Named("_card", SampleDraw.MilK),
+                _ => null
+            })
+        ],
+        Around = (card, turned) => @<ol class="pg-one" style="@($"width:{turned["Width"]}px;max-width:100%")">@card</ol>
+    };
+
+    internal static readonly RenderFragment Picture = @<ol class="piu-stack" style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;width:300px;margin:0;padding:0;list-style:none"><DrawnChart Chart="SampleDraw.GoodNight" Mix="MixEnum.Phoenix2" Fate="ChartFate.Protected" /><DrawnChart Chart="SampleDraw.Paradoxx" Mix="MixEnum.Phoenix2" Fate="ChartFate.Vetoed" /></ol>;
+}

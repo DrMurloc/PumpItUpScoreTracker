@@ -1,0 +1,33 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Dark on light with four free squares around it, on every theme: many phones can’t read it the other way round. It’s as wide as its box. An address of more than 134 letters is drawn as nothing, so put the address beside it, or a CopyButton.")]
+
+@if (_squares != null)
+{
+    <svg @attributes="More" class="piu-qr" viewBox="@($"-{Free} -{Free} {_squares.Wide + 2 * Free} {_squares.Wide + 2 * Free}")" role="img" aria-label="@Label"><path d="@_squares.Path" /></svg>
+}
+
+@code {
+    private const int Free = 4;
+
+    private QrSquares? _squares;
+    private string? _drawn;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The whole address, with `https://`. 134 letters at most.")]
+    public string Address { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What it opens, read aloud: “Code for this match”.")]
+    public string Label { get; set; } = "";
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (Address == _drawn) return;
+        (_drawn, _squares) = (Address, QrSquares.Of(Address));
+    }
+}

@@ -6,11 +6,13 @@ using ScoreTracker.Storybook.Pages.Charts;
 using ScoreTracker.Storybook.Pages.Choices;
 using ScoreTracker.Storybook.Pages.Data;
 using ScoreTracker.Storybook.Pages.Decks;
+using ScoreTracker.Storybook.Pages.Draws;
 using ScoreTracker.Storybook.Pages.Feedback;
 using ScoreTracker.Storybook.Pages.Fields;
 using ScoreTracker.Storybook.Pages.GettingStarted;
 using ScoreTracker.Storybook.Pages.Graphs;
 using ScoreTracker.Storybook.Pages.Layout;
+using ScoreTracker.Storybook.Pages.Levels;
 using ScoreTracker.Storybook.Pages.Lights;
 using ScoreTracker.Storybook.Pages.Lines;
 using ScoreTracker.Storybook.Pages.Overlays;
@@ -489,6 +491,15 @@ public static class Stories
             Picture = CodeBlockPage.Picture,
             PictureWidth = 440
         },
+        new("QrCode", "Code to scan", typeof(QrCodePage), Components, "Data")
+        {
+            Lede = "An address a phone opens with its camera.",
+            OtherWords = "qr code scan camera link share poster",
+            Components = [typeof(QrCode)],
+            Playground = QrCodePage.Playground,
+            Picture = QrCodePage.Picture,
+            PictureWidth = 140
+        },
         new("GraphCard", "Graph card", typeof(GraphCardPage), Components, "Graphs")
         {
             WorksWith = WorksWith.TheConnection,
@@ -777,6 +788,34 @@ public static class Stories
             Components = [typeof(FolderPicker)],
             Picture = FolderPickerPage.Picture,
             PictureWidth = 420
+        },
+        new("LevelMap", "Level map", typeof(LevelMapPage), GameComponents, "Levels")
+        {
+            Lede = "Picks several levels at once, on a bar for every folder of the mix.",
+            OtherWords = "levels range span folders difficulty histogram bars distribution stroke slide multi select filter odds weights",
+            Components = [typeof(LevelMap)],
+            Records = [typeof(FolderCount), typeof(LevelGroup)],
+            WorksWith = WorksWith.TheConnection,
+            Playground = LevelMapPage.Playground,
+            Picture = LevelMapPage.Picture,
+            PictureWidth = 390
+        },
+        new("LevelSpan", "Level span", typeof(LevelSpanPage), GameComponents, "Levels")
+        {
+            Lede = "A set of levels in a line, as short as it can be said.",
+            OtherWords = "levels range from to plus folders bubbles sentence words",
+            Components = [typeof(LevelSpan)],
+            Playground = LevelSpanPage.Playground,
+            Picture = LevelSpanPage.Picture
+        },
+        new("DrawnChart", "Drawn chart", typeof(DrawnChartPage), GameComponents, "Draws")
+        {
+            Lede = "One card of a draw: all picture, with its name on it.",
+            OtherWords = "draw card deal random protect veto keep pin match tournament face down",
+            Components = [typeof(DrawnChart)],
+            WorksWith = WorksWith.TheConnection,
+            Playground = DrawnChartPage.Playground,
+            Picture = DrawnChartPage.Picture
         },
         new("PlayerName", "Player name", typeof(PlayerNamePage), GameComponents, "Players")
         {

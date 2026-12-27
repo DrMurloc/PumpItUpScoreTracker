@@ -1,0 +1,26 @@
+<ol class="pg-draw" aria-label="The draw">
+    @foreach (var (card, at) in _cards.Select((card, at) => (card, at)))
+    {
+        <DrawnChart @key="card" Chart="card" Mix="Mix" Number="at + 1" Opens="@Box(card)" OnMenu="() => _asked = card" Stays="@(_kept.Contains(card) ? CardStay.Kept : CardStay.No)" />
+    }
+</ol>
+@if (_asked is { } asked)
+{
+    <Popover @key="asked" id="@Box(asked)" Label="@($"Change {asked.Song.Name}")" Title="@asked.Song.Name">
+        <Button Block="true" Icon="IconName.Pin" OnClick="() => Turn(asked)">@(_kept.Contains(asked) ? "Let it go" : "Keep")</Button>
+    </Popover>
+}
+
+@code {
+    private readonly Chart[] _cards = [SampleDraw.IoliteSky, SampleDraw.GoodNight, SampleDraw.Chimera];
+    private readonly HashSet<Chart> _kept = [];
+
+    private Chart? _asked;
+
+    private static string Box(Chart card) => $"card-{card.Id:N}";
+
+    private void Turn(Chart card)
+    {
+        if (!_kept.Add(card)) _kept.Remove(card);
+    }
+}

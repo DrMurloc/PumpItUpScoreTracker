@@ -1,0 +1,108 @@
+<style>
+.pg-map,.pg-foot{display:grid;gap:.75rem;width:100%}
+.pg-said,.pg-cards{margin:0;font-size:var(--type-dense);line-height:1.4;color:var(--mix-ink-muted)}
+.pg-cards{white-space:nowrap}
+.pg-foot{padding-top:3.75rem}
+.pg-desk{width:1198px;zoom:.52}
+@@media(max-width:699.98px){.pg-desk{zoom:.27}}
+.pg-ground{padding:1.625rem min(1.5rem,5cqi);background:var(--mix-bg);color:var(--mix-ink)}
+</style>
+
+<Play />
+
+<Example Of="typeof(Examples.LevelMap.Slide)" Title="Slide along the bars, or press one. What was only suggested makes way." Live="true" />
+
+<Section Title="What a bar says">
+    <p>It’s as tall as its folder has charts and filled as far as the page’s filters leave them, so a folder of two is as easy to press as one of two hundred. A mouse that rests on it, or the keyboard, brings up the rest.</p>
+    <Example Of="typeof(Examples.LevelMap.SomeLeftOut)" Title="Arcade songs alone. Rest on D21: 16 of its 137 charts are left out." />
+</Section>
+
+<Section Title="Across a page">
+    <p>From 832 pixels all levels stand side by side, with Co-op at the end.</p>
+    <Example Of="typeof(Examples.LevelMap.AcrossAPage)" Title="As on a desktop, about half as large." />
+</Section>
+
+<Section Title="One from each, or odds">
+    <p>For a page that deals cards. A plus and a minus are on the bars, and one part fewer than one turns the level off. A number typed on a bar is how many cards.</p>
+    <Example Of="typeof(Examples.LevelMap.CardsAndOdds)" Title="S22 comes three times as often as S20. Give it more." Live="true" />
+    <Example Of="typeof(Examples.LevelMap.OneFromEach)" Title="One card from each of them." />
+</Section>
+
+<Section Title="Several groups on one page">
+    <Example Of="typeof(Examples.LevelMap.OtherGroups)" Title="This group asks for D21 to D23. The others’ levels are dashed, each with its number of cards once, and can be taken like any other." />
+</Section>
+
+<Section Title="On a phone">
+    <p>The levels that are lit stand in the middle, and the arrows lead on: a mark on one says that something is lit that way. A finger that goes up or down scrolls the page. One that goes sideways picks, and held past the end it brings more levels along.</p>
+    <Example Of="typeof(Examples.LevelMap.OnAPhone)" Phone="true" />
+    <Example Of="typeof(Examples.LevelMap.CoOpOnAPhone)" Title="Co-op has no room beside the levels, so its name turns the map over. Singles or Doubles turn it back." Phone="true" />
+    <Dialog Id="pg-charts" Title="Charts" Size="Size.Small"><p>449 charts, from S20 to S22.</p></Dialog>
+</Section>
+
+<Section Title="One row">
+    <p>Where a page has little room, only the rows in use, without their numbers. The level numbers belong to the stroke here too. From 832 pixels it’s the whole map.</p>
+    <Example Of="typeof(Examples.LevelMap.OneRow)" Title="Hold still in the middle of a stroke: it says what it lights over the thumb. The sign on the left brings the whole map." Phone="true" Live="true" />
+    <Example Of="typeof(Examples.LevelMap.BothRows)" Title="Both rows, without the sign." Phone="true" />
+</Section>
+
+<Section Title="Folded">
+    <Example Of="typeof(Examples.LevelMap.Folded)" Title="Only the line with the number stays." Live="true" />
+</Section>
+
+<Section Title="A filter that’s only looked at">
+    <Example Of="typeof(Examples.LevelMap.OnlyLookedAt)" Title="What a filter would leave, before anybody takes it." Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <EachMix Context="mix">
+        <States Min="300">
+            <State Label="At rest"><LevelMap Mix="mix" Folders="SampleLevels.Of(mix)" Lit="SampleLevels.S(20, 22)" /></State>
+            <State Label="No level asked for" Note="All of them are lit. The first stroke or press takes the place of all."><LevelMap Mix="mix" Folders="SampleLevels.Of(mix)" /></State>
+            <State Label="Doubles, and Singles out of sight" Note="The mark is on the arrow."><LevelMap Mix="mix" Folders="SampleLevels.Of(mix)" Lit="SampleLevels.S(3, 4).And(SampleLevels.D(18, 21, mix))" /></State>
+            <State Label="Under a mouse"><LevelMap Mix="mix" Folders="SampleLevels.Of(mix)" Lit="SampleLevels.S(20, 22)" data-held="hover" data-held-part="@Bar(19)" /></State>
+            <State Label="Under a finger"><LevelMap Mix="mix" Folders="SampleLevels.Of(mix)" Lit="SampleLevels.S(20, 22)" data-held="active" data-held-part="@Bar(19)" /></State>
+            <State Label="Reached by keyboard"><LevelMap Mix="mix" Folders="SampleLevels.Of(mix)" Lit="SampleLevels.S(20, 22)" data-held="focus" data-held-part="@Bar(20)" /></State>
+            <State Label="Nothing left" Note="No chart of these levels fits the filters."><LevelMap Mix="mix" Folders="Without(mix)" Lit="SampleLevels.S(20, 22)" LeftOutBy="Half-Doubles only" /></State>
+            <State Label="No connection"><div data-offline class="pg-map"><LevelMap Mix="mix" Folders="SampleLevels.Of(mix)" Lit="SampleLevels.S(20, 22)" /></div></State>
+        </States>
+    </EachMix>
+</Section>
+
+<Section Title="Another mix">
+    <p>The mix says which rows there are, and its folders how far they go. RISE has Half-Doubles, no Co-op, and ends at 28.</p>
+    <Example Of="typeof(Examples.LevelMap.OnRise)" Flush="true" NoCode="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="One folder is a FolderPicker" Note="It steps from one to the next, and its list is right under it."><div class="pg-map"><FolderPicker Mix="MixEnum.Phoenix2" Value="new Folder(ChartType.Single, 21)" /></div></Do>
+        <Dont Title="Not a map for one of them" Note="Too much to look at for one press."><LevelMap Mix="MixEnum.Phoenix2" Folders="SampleLevels.Of(MixEnum.Phoenix2)" Lit="SampleLevels.S(21, 21)" /></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly Playground Playground = new(typeof(LevelMap),
+        new("Lit", "S20 to S22", "D21 to D23", "both", "none"), new("Suggested"), new("Slim"), new("Folded"), new("Spread", "together", "one-each", "odds"), new("Peeking"), new("Width") { From = 300, To = 900, Start = "390" })
+    {
+        Wide = true,
+        Sets = turned =>
+        [
+            ("Mix", Named.ReadersMix), ("Folders", new Named("SampleLevels.Of(Mix)") { In = SampleLevels.Of }), ("Lit", LitAs(turned["Lit"])), ("SpreadChanged", new Named("Hear"))
+        ],
+        Around = (map, turned) => @<div style="@($"width:{turned["Width"]}px;max-width:100%;margin-inline:auto{(turned.Is("Slim") ? ";padding-top:3.75rem" : "")}")">@map</div>
+    };
+
+    internal static readonly RenderFragment Picture = @<LevelMap Mix="MixEnum.Phoenix2" Folders="SampleLevels.Of(MixEnum.Phoenix2)" Lit="SampleLevels.S(20, 22)" />;
+
+    private static string Bar(int level) => $"[data-folder=s{level}] > .bar";
+
+    private static FolderCount[] Without(MixEnum mix) => SampleLevels.Of(mix).Select(folder => folder with { Left = 0 }).ToArray();
+
+    private static Named LitAs(string lit) => lit switch
+    {
+        "S20 to S22" => new("_lit", SampleLevels.S(20, 22)),
+        "D21 to D23" => new("_lit") { In = mix => SampleLevels.D(21, 23, mix) },
+        "both" => new("_lit") { In = mix => SampleLevels.S(20, 22).And(SampleLevels.D(21, 23, mix)) },
+        _ => new("_lit", new HashSet<Folder>())
+    };
+}
