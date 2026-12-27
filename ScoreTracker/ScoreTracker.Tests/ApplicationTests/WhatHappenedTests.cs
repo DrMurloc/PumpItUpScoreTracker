@@ -401,7 +401,7 @@ public sealed class WhatHappenedTests
 
     [Fact]
     [Trait("Verifies", "WEEKPAGE-019")]
-    public async Task NobodyElseFindsItAndNothingIsReadForThem()
+    public async Task NobodyElseFindsItAndNothingMoreIsReadForThem()
     {
         _now = LastWeek.AddHours(12);
         Keep(S21, (P.Rival, 984_007));
@@ -415,7 +415,7 @@ public sealed class WhatHappenedTests
         _ends = Began;
         Assert.Null((await WeekAsync()).LastWeek);
 
-        _weeks.Verify(weeks => weeks.GetPastEntries(It.IsAny<MixEnum>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()), Times.Never);
+        _weeks.Verify(weeks => weeks.GetPastEntriesByWeek(It.IsAny<MixEnum>(), It.IsAny<IReadOnlyCollection<DateTimeOffset>>(), It.IsAny<CancellationToken>()), Times.Exactly(3));
     }
 
     private static readonly Comparer<(Chart Chart, Guid, int Place, NewsKind?)> ByScore = Comparer<(Chart Chart, Guid, int Place, NewsKind?)>.Create((one, other) =>
