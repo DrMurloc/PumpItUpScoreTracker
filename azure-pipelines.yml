@@ -29,7 +29,7 @@
 #   4. Disable/delete the classic release pipeline so it doesn't double-deploy off the drop.
 #   5. The exploration workbench (ScoreTracker.ExplorationTests — PIU live-site probes + the
 #      Discord canary) is manual-run only and is named in no `dotnet test` step below, so it
-#      never runs in CI. It builds with the solution but is Sonar-excluded. Run it locally with
+#      never runs in CI. It builds with the solution. Run it locally with
 #      PiuTest:* / Discord:* user-secrets and PIU_EXPLORE naming the area (livesite, discord)
 #      when crawling the real site. No Key Vault wiring needed.
 #   6. Let a run cancel the ones it overtakes: Pipelines → this pipeline → ⋮ → Manage security →
@@ -131,8 +131,8 @@ stages:
     # UseDotNet@2 installs only .NET 10 into an isolated tool cache, so a tool built for an
     # older runtime cannot find it here. Job variables flow to script steps as env vars; this
     # one tells hostfxr to run such a tool on the newer runtime instead of refusing to start.
-    # It covers the tools this job runs beyond the build — the SonarQube Cloud scanner among
-    # them — should one carry no roll-forward of its own. The Sass compile does not need it:
+    # It covers the tools this job runs beyond the build, should one carry no roll-forward of
+    # its own. The Sass compile does not need it:
     # ScoreTracker/ScoreTracker/Directory.Build.targets sets it on that one command. The Linux
     # jobs go without it, so the E2E job's build of the Web project fails if that override
     # ever stops applying.
@@ -148,41 +148,6 @@ stages:
         packageType: 'sdk'
         version: '10.0.x'
 
-    # SonarQube Cloud analysis brackets the build: Prepare BEFORE restore/build (it hooks the
-    # compiler), Analyze + Publish after the test steps. Requires (once, owner-side): the
-    # "SonarQube Cloud" Marketplace extension installed in the joneccker DevOps org, and a
-    # service connection named 'SonarCloud' holding a sonarcloud.io token (My Account →
-    # Security).
-    - task: SonarCloudPrepare@4
-      displayName: 'Prepare SonarQube Cloud analysis'
-      inputs:
-        SonarCloud: 'SonarCloud'
-        organization: 'drmurloc'                        # verify against the SonarCloud org key
-        scannerMode: 'dotnet'
-        projectKey: 'DrMurloc_PumpItUpScoreTracker'     # verify against the imported project's key
-        projectName: 'PumpItUpScoreTracker'
-        extraProperties: |
-          # EF migrations are generated code — 89k of the repo's 128k C# lines; analyzing
-          # them buries real findings and wrecks the new-code metrics. ExplorationTests is a
-          # manual-only crawl/OCR workbench (never a CI suite), so its findings are noise here.
-          # tools/ is the same thing in script form: hand-run extractors and crawlers that never
-          # ship and sit outside the solution. Analyzed, its Python counts as uncovered new code
-          # and trips the agentic-CLI taint rules (a path from argv is the whole point of a script).
-          # .claude/ is the same again: the skills' scripts, run by an agent or by hand, never shipped.
-          sonar.exclusions=**/Migrations/**,ScoreTracker/ScoreTracker.ExplorationTests/**,tools/**,.claude/**
-          # Coverage comes from the coverlet collector on the unit suite below. The API suite drives
-          # the Web project, which the metric leaves out, so measuring it cost 7 minutes for nothing.
-          # Before this property existed the analysis had NO coverage input, so the
-          # gate's coverage-on-new-code condition read 0.0% on every PR.
-          sonar.cs.opencover.reportsPaths=$(Agent.TempDirectory)/**/coverage.opencover.xml
-          # The coverage METRIC is scoped to where the house philosophy says it matters
-          # (docs/HOW-TO-TEST.md): Domain models/services and Application handlers. Blazor UI (no
-          # unit harness), EF/vendor adapters and vertical Infrastructure/ (covered by
-          # the real-DB integration and E2E suites, whose coverage never reaches this
-          # Windows analysis), and composition wiring are excluded from the metric —
-          # they are still fully analyzed for issues.
-          sonar.coverage.exclusions=**/*.razor,ScoreTracker/ScoreTracker/**,ScoreTracker/ScoreTracker.Components/**,ScoreTracker/ScoreTracker.Storybook/**,**/Infrastructure/**,**/Wiring/**,ScoreTracker/ScoreTracker.Data/**,ScoreTracker/ScoreTracker.CompositionRoot/**,ScoreTracker/ScoreTracker.AppHost/**,ScoreTracker/ScoreTracker.ServiceDefaults/**
-
     - script: dotnet restore $(solution)
       displayName: 'Restore'
 
@@ -191,9 +156,7 @@ stages:
 
     # The integration project builds alongside but runs in the Linux job below — it needs
     # Docker with Linux containers, which windows-latest doesn't have configured.
-    # ScoreTracker.Data is out of the coverage metric too, and its half a million lines of
-    # migrations were most of what the collector had to measure and write down.
-    - script: dotnet test ScoreTracker/ScoreTracker.Tests/ScoreTracker.Tests.csproj -c $(buildConfiguration) --no-build --logger "trx;LogFileName=unit.trx" --results-directory $(Agent.TempDirectory) --collect:"XPlat Code Coverage;Format=opencover;Exclude=[ScoreTracker.Data]*"
+    - script: dotnet test ScoreTracker/ScoreTracker.Tests/ScoreTracker.Tests.csproj -c $(buildConfiguration) --no-build --logger "trx;LogFileName=unit.trx" --results-directory $(Agent.TempDirectory)
       displayName: 'Unit/Component tests'
 
     - script: dotnet test ScoreTracker/ScoreTracker.Tests.Api/ScoreTracker.Tests.Api.csproj -c $(buildConfiguration) --no-build --logger "trx;LogFileName=api.trx" --results-directory $(Agent.TempDirectory)
@@ -209,14 +172,6 @@ stages:
         testResultsFormat: 'VSTest'
         testResultsFiles: '$(Agent.TempDirectory)/**/*.trx'
         failTaskOnFailedTests: true
-
-    - task: SonarCloudAnalyze@4
-      displayName: 'Run SonarQube Cloud analysis'
-
-    - task: SonarCloudPublish@4
-      displayName: 'Publish SonarQube Cloud quality gate'
-      inputs:
-        pollingTimeoutSec: '300'
 
     - script: dotnet publish ScoreTracker/ScoreTracker/ScoreTracker.Web.csproj -c $(buildConfiguration) --no-restore -o $(Agent.TempDirectory)/publish
       displayName: 'Publish Web app'

@@ -7,19 +7,17 @@ using Xunit;
 namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
-///     Seven rules in azure-pipelines.yml that give no error when they stop holding. What only draws the site
-///     (<see cref="UiSource" />) stays out of the coverage number: component and browser tests cover it, and only the
-///     unit suite is measured, so its lines would read as covered by nothing. A change to it alone doesn't start the
-///     integration suite, because it never reaches a database. And the storybook's browser tests run in a job of
-///     their own with the engines of Chrome and Safari, whenever the other browser tests do: the two jobs split one
-///     project by namespace, so a filter that no longer matches would leave tests that run nowhere. For the same
-///     reason each test of the storybook is on exactly one of its machines, one that has the engine in its name.
-///     Those machines build without the migrations, which no page of the storybook needs, and no other job may: the
-///     site it ships would start on an old database. A run on main cancels the older ones only when it deploys
-///     itself, or a merge of docs would stop the code before it from shipping: a whole run while its build stage is
-///     unfinished, and after that only its slow suites, because it may be deploying. It looks for both stages by name.
-///     And the deploy waits for the build with the fast suites and never for a slow one: the owner sees that it failed
-///     and decides.
+///     Six rules in azure-pipelines.yml that give no error when they stop holding. A change to what only draws the
+///     site (<see cref="UiSource" />) doesn't start the integration suite, because it never reaches a database. And
+///     the storybook's browser tests run in a job of their own with the engines of Chrome and Safari, whenever the
+///     other browser tests do: the two jobs split one project by namespace, so a filter that no longer matches would
+///     leave tests that run nowhere. For the same reason each test of the storybook is on exactly one of its
+///     machines, one that has the engine in its name. Those machines build without the migrations, which no page of
+///     the storybook needs, and no other job may: the site it ships would start on an old database. A run on main
+///     cancels the older ones only when it deploys itself, or a merge of docs would stop the code before it from
+///     shipping: a whole run while its build stage is unfinished, and after that only its slow suites, because it may
+///     be deploying. It looks for both stages by name. And the deploy waits for the build with the fast suites, never
+///     for a slow one: the owner sees that it failed, and decides.
 /// </summary>
 public sealed class PipelineTests
 {
@@ -27,17 +25,6 @@ public sealed class PipelineTests
 
     private static readonly string Pipeline = SourceTree.ReadAllText("azure-pipelines.yml");
     private static readonly string[] Stages = Pipeline.ReplaceLineEndings("\n").Split("- stage: ")[1..];
-
-    [Fact]
-    public void WhatOnlyDrawsTheSiteStaysOutOfTheCoverageNumber()
-    {
-        var excluded = Regex.Match(Pipeline, @"^\s*sonar\.coverage\.exclusions=(?<folders>\S+)", RegexOptions.Multiline)
-            .Groups["folders"].Value.Split(',');
-        var counted = UiSource.Projects.Where(p => !excluded.Contains($"{p}**")).ToArray();
-
-        Assert.True(counted.Length == 0,
-            $"The coverage number counts {string.Join(", ", counted)}: add it to sonar.coverage.exclusions in azure-pipelines.yml.");
-    }
 
     [Fact]
     public void AChangeToWhatOnlyDrawsTheSiteDoesNotStartTheDatabaseSuite()

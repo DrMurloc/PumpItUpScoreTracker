@@ -4,8 +4,8 @@ Generates the Pump It Up RISE catalog — the **Rise** and **Rise Arcade** mixes
 membership rows — as idempotent SQL from the community song sheet, the Arcade Station song list and the
 site's own Phoenix exports.
 
-**Deliberately not product code** — an operator tool like `PumpoutExtractor`, standard-library Python only,
-Sonar-excluded. The data it produces never enters the repo (owner decision): scripts land wherever you point
+**Deliberately not product code** — an operator tool like `PumpoutExtractor`, standard-library Python only.
+The data it produces never enters the repo (owner decision): scripts land wherever you point
 `out-dir` (typically Downloads) and are reviewed and run by hand, in order, after the `RiseMixes` migration has
 seeded the two `scores.Mix` rows.
 
