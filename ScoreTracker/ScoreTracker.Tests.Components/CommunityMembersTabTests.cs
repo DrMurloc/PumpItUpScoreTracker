@@ -225,6 +225,22 @@ public sealed class CommunityMembersTabTests : CommunityPageTestBase
         Assert.Empty(page.FindAll("[data-cm-dialog=delete], .cm-bye"));
     }
 
+    [Theory]
+    [InlineData("Chile", true)]
+    [InlineData("Peru", false)]
+    [Trait("Verifies", "MEMBERS-005")]
+    public void AGuestOfAPlaceMayOnlyLeaveItAndWhoeverLivesThereMayNot(string home, bool leaves)
+    {
+        var (me, local) = (Player("PlayerOne", country: home), Player("PlayerTwo", country: "Peru"));
+        Community("Peru", members: [me, local]);
+        SignIn(me);
+
+        var page = OpenMembers("Peru");
+
+        Assert.Equal(leaves, page.FindAll(".cm-bye").Count == 1);
+        Assert.Empty(page.FindAll("[data-cm-act], .cm-tooling > *, .cm-hint"));
+    }
+
     [Fact]
     [Trait("Verifies", "MEMBERS-002")]
     public void ACreatorWhoIsNoMemberStillRunsTheirCommunityAndSeesWhatAnyoneElseDoes()
