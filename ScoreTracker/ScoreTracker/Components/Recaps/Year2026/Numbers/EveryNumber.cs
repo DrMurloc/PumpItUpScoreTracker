@@ -47,7 +47,7 @@ public sealed class EveryNumber(NumbersSlide slide, OpenedRecap recap, IStringLo
             : _words.Plain(judged.Plays == 1 ? L["Recap: {0} play"] : L["Recap: {0} plays"], judged.Plays);
         return new JudgmentsInNumbers(L["Judgments"], from, OneJudgment.In(judged, L).Select(judgment => new JudgmentOnALine(judgment.Name,
             _words.Count(judgment.Count), _words.Percent(judgment.Count / (double)Math.Max(1, judged.Steps()), 1), judgment.Count)).ToArray(),
-            new JudgmentOnALine(L["Recap: Steps"], _words.Count(judged.Steps()), string.Empty, judged.Steps()));
+            new LineOfNumbers(L["Recap: Steps"], _words.Count(judged.Steps())));
     }
 
     private GroupOfNumbers? Time()
@@ -61,7 +61,8 @@ public sealed class EveryNumber(NumbersSlide slide, OpenedRecap recap, IStringLo
             new LineOfNumbers(L["Sessions"], _words.Count(time.Sessions)),
             time.MinutesAtTheArcade is { } minutes ? new LineOfNumbers(L["At the arcade"], Lasting(minutes)) : null,
             time.LongestSession is { } longest
-                ? new LineOfNumbers(L["Longest session"], Lasting(longest.Minutes)) { About = new Sentence(L["{0} plays, {1} steps"], longest.Plays, longest.Steps) }
+                ? new LineOfNumbers(L["Longest session"], Lasting(longest.Minutes))
+                    { About = longest.Plays > 1 ? new Sentence(L["{0} plays, {1} steps"], longest.Plays, longest.Steps) : null }
                 : null,
             time.DayWithTheMostSteps is { } day
                 ? new LineOfNumbers(L["Most steps in a day"], _words.Count(day.Steps)) { About = new Sentence("{0}", day.Day) }

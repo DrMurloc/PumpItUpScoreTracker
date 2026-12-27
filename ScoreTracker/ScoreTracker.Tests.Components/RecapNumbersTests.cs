@@ -246,6 +246,15 @@ public sealed class RecapNumbersTests : RecapTestBase
 
     [Fact]
     [Trait("Verifies", "Y26-025")]
+    public void DaysTheirKindOfYearHasToldAreLeftOutAndALongestSessionOfOneSongHasNoLineAboutIt()
+    {
+        var page = ThePageBehind(OnOneMix(MixEnum.Phoenix2, 2, 1_900, 4) with { Time = new TimeInNumbers(2, 2) { LongestSession = new SessionInNumbers(3, 1, 900) } });
+
+        Assert.Equal(["Sessions | 2", "Longest session | 3 min"], LinesOf(Group(page, "time")));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-025")]
     public void FromSevenMixesOnTheOthersShareALine()
     {
         MixInNumbers[] mixes = [.. Enumerable.Range(0, 7).Select(i => new MixInNumbers(MixEnum.Phoenix2, 10 - i, 1_000, 60 + i))];

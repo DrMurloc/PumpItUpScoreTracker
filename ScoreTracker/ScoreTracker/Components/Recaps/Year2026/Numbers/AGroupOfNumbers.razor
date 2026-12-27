@@ -21,7 +21,7 @@
         <p class="run" aria-hidden="true">
             @for (var i = 0; i < judged.Judgments.Count; i++)
             {
-                <i class="j@(i)" style="--v:@judged.Judgments[i].Long"></i>
+                <i class="j@(i)" style="--v:@judged.Judgments[i].Weight"></i>
             }
         </p>
         @Name(judged.Name, judged.From)
@@ -32,7 +32,7 @@
                     var line = judged.Judgments[i];
                     <tr class="ln" style="--j:@(i + AfterTheName)"><th scope="row" class="j@(i)"><Say Text="@line.Name" /></th><td>@line.Count</td><td>@line.Share</td></tr>
                 }
-                <tr class="ln sum" style="--j:@(judged.Judgments.Count + AfterTheName)"><th scope="row"><Say Text="@judged.Sum.Name" /></th><td>@judged.Sum.Count</td><td></td></tr>
+                <tr class="ln sum" style="--j:@(judged.Judgments.Count + AfterTheName)"><th scope="row"><Say Text="@judged.Sum.Name" /></th><td>@judged.Sum.Number</td><td></td></tr>
             </tbody>
         </table>
         break;
