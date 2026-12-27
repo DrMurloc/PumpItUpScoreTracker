@@ -320,31 +320,55 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
-    public void TheOfficialBoardDoesNotGlowAPrivateSiteRivalsTag()
+    [Trait("Verifies", "CHARTLB-010")]
+    public void TheOfficialBoardGlowsAPrivateRivalsLinkedRow()
     {
         var hidden = Guid.NewGuid();
         SignIn(Guid.NewGuid());
         _mediator.Setup(m => m.Send(It.IsAny<GetMyRivalsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
-                new RivalSubject(Guid.NewGuid(), hidden, "HIDDEN#2", "HIDDEN", null, true,
+                new RivalSubject(Guid.NewGuid(), hidden, null, "SITENAME", null, false,
                     RivalCapabilities.LiveScores, When)
             });
         _readers.Setup(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
-                new User(hidden, Name.From("HIDDEN"), false, null, new Uri("https://example.invalid/h.png"), null)
+                new User(hidden, Name.From("SITENAME"), false, null, new Uri("https://example.invalid/h.png"), null)
             });
-        GivenTheOfficialBoard(BoardEntry(1, "HIDDEN#2", 999_000, hidden));
+        GivenTheOfficialBoard(BoardEntry(1, "BOARD#1", 999_000), BoardEntry(2, "HIDDEN#2", 998_000, hidden));
 
         var cut = RenderDialog(scope: ChartLeaderboardScopes.LeaderboardScope.Official);
 
         cut.WaitForAssertion(() =>
         {
-            var row = Assert.Single(cut.FindAll(".weekly-lb-row"));
-            Assert.Contains("HIDDEN#2", row.TextContent);
-            Assert.DoesNotContain("is-rival", row.ClassName);
+            var rows = cut.FindAll(".weekly-lb-row");
+            Assert.Equal(2, rows.Count);
+            Assert.DoesNotContain("is-rival", rows[0].ClassName);
+            Assert.Contains("is-rival", rows[1].ClassName);
+            Assert.Contains("HIDDEN#2", rows[1].TextContent);
+            Assert.DoesNotContain("SITENAME", rows[1].TextContent);
         });
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTLB-010")]
+    public void TheOfficialBoardGlowsALinkedRivalByTagWhenTheRowCarriesNoLink()
+    {
+        var hidden = Guid.NewGuid();
+        SignIn(Guid.NewGuid());
+        _mediator.Setup(m => m.Send(It.IsAny<GetMyRivalsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new RivalSubject(Guid.NewGuid(), hidden, "HIDDEN#2", "HIDDEN#2", null, true,
+                    RivalCapabilities.LiveScores | RivalCapabilities.OfficialStandings, When)
+            });
+        GivenTheOfficialBoard(BoardEntry(1, "hidden#2", 999_000));
+
+        var cut = RenderDialog(scope: ChartLeaderboardScopes.LeaderboardScope.Official);
+
+        cut.WaitForAssertion(() =>
+            Assert.Contains("is-rival", Assert.Single(cut.FindAll(".weekly-lb-row")).ClassName));
     }
 
     [Fact]
@@ -484,10 +508,12 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "CHARTLB-010")]
-    public void APrivateAccountsLinkIsNotSurfacedOnTheOfficialBoard()
+    [Trait("Verifies", "CHARTLB-011")]
+    public void APrivateClubmateGlowsOnTheOfficialBoardAndAPrivateStrangerStaysABareTag()
     {
         var publicUser = Guid.NewGuid();
         var privateUser = Guid.NewGuid();
+        var stranger = Guid.NewGuid();
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
         CurrentUser.SetupGet(c => c.User).Returns(new User(Guid.NewGuid(), Name.From("ME"), true, null,
             new Uri("https://example.invalid/me.png"), null));
@@ -499,28 +525,27 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
             .ReturnsAsync(new[]
             {
                 new User(publicUser, Name.From("OPENBOOK"), true, null, new Uri("https://example.invalid/a.png"), null),
-                new User(privateUser, Name.From("HIDDEN"), false, null, new Uri("https://example.invalid/b.png"), null)
+                new User(privateUser, Name.From("SECRETCREW"), false, null, new Uri("https://example.invalid/b.png"), null),
+                new User(stranger, Name.From("SECRETSTRANGER"), false, null, new Uri("https://example.invalid/c.png"), null)
             });
-        _mediator.Setup(m => m.Send(It.IsAny<GetOfficialChartBoardQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new OfficialChartBoardRecord(When, new[]
-            {
-                new OfficialChartBoardEntryRecord(1,
-                    new OfficialPlayerRecord(1, "OPENBOOK#1", new Uri("https://example.invalid/o.png"), publicUser), 999_000),
-                new OfficialChartBoardEntryRecord(2,
-                    new OfficialPlayerRecord(2, "HIDDEN#2", new Uri("https://example.invalid/h.png"), privateUser), 998_000)
-            }));
+        GivenTheOfficialBoard(BoardEntry(1, "OPENBOOK#1", 999_000, publicUser),
+            BoardEntry(2, "HIDDEN#2", 998_000, privateUser), BoardEntry(3, "STRANGER#3", 997_000, stranger));
 
         var cut = RenderDialog(scope: ChartLeaderboardScopes.LeaderboardScope.Official);
 
         cut.WaitForAssertion(() =>
         {
             var rows = cut.FindAll(".weekly-lb-row");
-            Assert.Equal(2, rows.Count);
+            Assert.Equal(3, rows.Count);
             Assert.Contains("OPENBOOK#1", rows[0].TextContent);
-            Assert.Contains("HIDDEN#2", rows[1].TextContent);
-            Assert.DoesNotContain("HIDDEN", rows[1].ClassName);
             Assert.Contains("weekly-lb-community", rows[0].ClassName);
-            Assert.DoesNotContain("weekly-lb-community", rows[1].ClassName);
+            Assert.Contains("HIDDEN#2", rows[1].TextContent);
+            Assert.DoesNotContain("SECRETCREW", rows[1].TextContent);
+            Assert.Contains("weekly-lb-community", rows[1].ClassName);
+            Assert.Contains("STRANGER#3", rows[2].TextContent);
+            Assert.DoesNotContain("SECRETSTRANGER", rows[2].TextContent);
+            Assert.DoesNotContain("c.png", rows[2].InnerHtml);
+            Assert.Equal("weekly-lb-row", rows[2].ClassName!.Trim());
         });
     }
 
