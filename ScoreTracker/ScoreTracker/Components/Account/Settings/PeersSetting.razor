@@ -3,6 +3,7 @@
 @using ScoreTracker.PlayerProgress.Contracts.Queries
 @using ScoreTracker.Rivals.Contracts
 @using ScoreTracker.Rivals.Contracts.Queries
+@using ScoreTracker.ScoreLedger.Contracts.Queries
 @using PeerStanding = ScoreTracker.Domain.Models.PeerStanding
 @using PumbilityPeers = ScoreTracker.Domain.Services.Contracts.PeerGroup
 @inject IMediator Mediator
@@ -159,6 +160,9 @@ else
     protected override async Task OnInitializedAsync()
     {
         var fifty = (await Mediator.Send(new GetTop50ForPlayerQuery(Account.Answers.User.Id, null, Fifty, ScoreMix))).ToArray();
+        if (fifty.Length == 0)
+            fifty = (await Mediator.Send(new GetPhoenixRecordsQuery(Account.Answers.User.Id, ScoreMix)))
+                .Where(best => best is { Score: not null, IsBroken: false }).OrderByDescending(best => (int)best.Score!.Value).Take(Fifty).ToArray();
         var peers = await Mediator.Send(new GetMyPeersInCountsQuery(ScoreMix, fifty.Select(best => new ScoreOnChart(best.ChartId, (int)best.Score!.Value)).ToArray(), Account.Answers.Peers));
         if (peers.OnChart is { } onChart)
         {

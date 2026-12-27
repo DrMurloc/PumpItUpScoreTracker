@@ -287,6 +287,23 @@ public sealed class AccountPeersAndColorsTests : AccountTestBase
         Assert.Equal("#7 of 40", Place(page));
     }
 
+    [Fact]
+    [Trait("Verifies", "PEERS-022")]
+    public void WherePassesAreWorthNoPumbilityYetTheBestFiftyOfThemAreShownFrom()
+    {
+        for (var at = 0; at < 60; at++) Passed($"Song {at:00}", 3, 700_000 + at * 1_000);
+        _mine.Add(new RecordedPhoenixScore(Passed("Broken", 8, 999_000).Id, 999_000, null, true, DateTimeOffset.UnixEpoch));
+        _mine.RemoveAt(60);
+        Mediator.Setup(m => m.Send(It.IsAny<GetTop50ForPlayerQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
+
+        var page = Open("/Account?open=peers");
+
+        Assert.Empty(page.FindAll(".ac-example"));
+        Assert.Equal(("Song 59", "#2 of 7"), (page.Find(".ac-one .name").TextContent, Place(page)));
+        Mediator.Verify(m => m.Send(new GetPhoenixRecordsQuery(MyId, MixEnum.Phoenix2), It.IsAny<CancellationToken>()), Times.Once);
+        Mediator.Verify(m => m.Send(It.Is<GetMyPeersInCountsQuery>(query => query.Scores.Select(score => score.Score).SequenceEqual(Enumerable.Range(10, 50).Reverse().Select(at => 700_000 + at * 1_000))), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     [Theory]
     [Trait("Verifies", "PEERS-004")]
     [Trait("Verifies", "PEERS-020")]
