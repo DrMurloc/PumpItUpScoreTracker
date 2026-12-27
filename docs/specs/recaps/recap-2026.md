@@ -233,8 +233,8 @@ Perfect Games and the hardest chart. Each list MUST show up to 24 charts and say
 
 ### Requirement: Y26-013 What backs up the card
 The card MUST take three lines from the table, going down it in order and adding what each row gives for as long as it
-says, skipping what Y26-014 keeps off. How many people have an achievement MUST be read as of the last daily run (see
-DECK-005).
+says, skipping what Y26-014 keeps off. How many people have an achievement MUST be counted when the recap is worked out
+(see DECK-028).
 
 | Order | The line | Taken |
 |---|---|---|
@@ -399,9 +399,9 @@ The slide MUST read "{0} of 115 are yours." from three up and "115 things to fin
 type, kind of year, badges and achievements. It MUST show all 115, 16 types, 13 kinds of year, 43 badges and 43
 achievements, from the one most people have to the one fewest do, the player's lit, each with how many have it, out of
 how many, and who has it among the people the player knows, as far as the viewer may see them (see DECK-014). Choosing
-one MUST open its page (see Y26-022). How many it's out of MUST be as the table says. A player whose recap was worked
-out after the daily run (see DECK-021) MUST count with what they have by then, and a second account (see DECK-010) in
-place of the first. Its pictures MUST NOT load before the viewer gets near it.
+one MUST open its page (see Y26-022). How many it's out of MUST be as the table says. The player MUST count with what
+their own recap says they have, and a second account (see DECK-010) in place of the first. Its pictures MUST NOT load
+before the viewer gets near it.
 
 One of them MUST be open at a time. A swipe, the wheel, the arrow keys, Page Up, Page Down and a press on the scale
 beside them MUST lead through them, and the deck MUST go on only at either end. One of the four kinds alone MUST be

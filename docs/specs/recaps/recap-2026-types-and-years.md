@@ -139,7 +139,7 @@ number MUST be that badge's.
 ### Requirement: Y26TYPE-008 A type stays while its badge holds
 A type MUST stay a player's for as long as they hold the badge behind it, even when another type has come to add up to
 more, until the recap is final. Two things MUST change it all the same: coming to hold Pump Mashter, and a release
-that changes the rules (see DECK-005). A Wild Card with no badge behind it MUST be chosen anew each time.
+that changes the rules (see DECK-027). A Wild Card with no badge behind it MUST be chosen anew each time.
 
 #### Scenario: a close race
 - **GIVEN** PlayerNine is a Grinder through This Isn't Over, and after Saturday's import a Hipster's badges add up to more while they still hold This Isn't Over
@@ -317,7 +317,7 @@ A kind of year MUST stay a player's for as long as what made it theirs is still 
 Y26TYPE-013, or its row in Y26TYPE-014 or Y26TYPE-017, even when they have come to stand out more in another, until
 the recap is final. A row for everybody else is never what makes a kind theirs: The Last Dance, and The Debut of the
 last row in Y26TYPE-014, MUST give way to the first other kind that fits. A release that changes the rules MUST choose
-it anew (see DECK-005), and coming to fit The Crossover MUST change it.
+it anew (see DECK-027), and coming to fit The Crossover MUST change it.
 
 #### Scenario: another true thing
 - **GIVEN** PlayerNineteen's year is The Rebuild, and Sunday's import takes them higher among those for whom The Marathon is true, while half their charts are still old ones

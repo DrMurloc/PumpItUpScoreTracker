@@ -1,3 +1,4 @@
+using MassTransit;
 using MediatR;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Recaps.Contracts;
@@ -14,9 +15,12 @@ internal sealed class GetRecapHandler(
         IRecapRepository recaps,
         EverybodysSummaries everybodysSummaries,
         WhatToShowInstead whatToShowInstead,
+        IBus bus,
         IDateTimeOffsetAccessor dateTime)
     : IRequestHandler<GetRecapQuery, SeenRecap?>
 {
+    private static readonly TimeSpan ADay = TimeSpan.FromDays(1);
+
     public async Task<SeenRecap?> Handle(GetRecapQuery request, CancellationToken cancellationToken)
     {
         var player = await users.GetUser(request.UserId, cancellationToken);
@@ -35,6 +39,9 @@ internal sealed class GetRecapHandler(
                     ? await whatToShowInstead.OfTheRecapOf(player.Id, edition, cancellationToken)
                     : new InPlaceOfARecap.SatThisOneOut()
             };
+
+        if (!isFinal && (!kept.IsUpToDate || dateTime.Now - kept.WorkedOutAt > ADay))
+            await bus.Publish(new RecapSaga.WorkOutWhoWasOpenedCommand(player.Id), cancellationToken);
 
         var seen = await SeenBy(viewer, kept.Deck.EverybodyInIt().Where(id => id != player.Id).Distinct().ToArray(),
             cancellationToken);

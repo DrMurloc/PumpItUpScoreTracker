@@ -15,19 +15,19 @@ public interface IStoredScoreReader
 
     Task<IReadOnlyDictionary<Guid, int>> GetPublicPasses(MixEnum mix, CancellationToken cancellationToken = default);
 
-    IAsyncEnumerable<ScoreJournalEntry> GetPlays(IReadOnlyCollection<MixEnum> mixes, DateTimeOffset from,
-        DateTimeOffset until, Guid? userId = null, CancellationToken cancellationToken = default);
+    Task<IReadOnlyDictionary<Guid, DateTimeOffset?>> GetLastSaves(IReadOnlyCollection<MixEnum> mixes,
+        CancellationToken cancellationToken = default);
 
-    IAsyncEnumerable<KeptRecord> GetRecords(Guid? userId = null, CancellationToken cancellationToken = default);
+    IAsyncEnumerable<ScoreJournalEntry> GetPlaysAndTheLastDatedOnesBefore(IReadOnlyCollection<Guid> userIds,
+        IReadOnlyCollection<MixEnum> mixes, DateTimeOffset from, DateTimeOffset until, CancellationToken cancellationToken = default);
 
-    IAsyncEnumerable<EarlierPass> GetPassesBefore(MixEnum mix, DateTimeOffset moment, Guid? userId = null,
+    IAsyncEnumerable<KeptRecord> GetRecords(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default);
+
+    IAsyncEnumerable<EarlierPass> GetPassesBefore(IReadOnlyCollection<Guid> userIds, MixEnum mix, DateTimeOffset moment,
         CancellationToken cancellationToken = default);
 
     Task<int> CountPlays(Guid userId, CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<ScoreJournalEntry>> GetLastDatedPlaysBefore(MixEnum mix, DateTimeOffset moment,
-        Guid? userId = null, CancellationToken cancellationToken = default);
-
-    Task<IReadOnlyList<OfficialImportRun>> GetOfficialImports(MixEnum mix, Guid? userId = null,
+    Task<IReadOnlyList<OfficialImportRun>> GetOfficialImports(IReadOnlyCollection<Guid> userIds, MixEnum mix,
         CancellationToken cancellationToken = default);
 }

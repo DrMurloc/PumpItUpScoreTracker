@@ -27,15 +27,13 @@ public sealed class SecondAccountsTests
     private static IReadOnlyDictionary<Guid, Guid> Among(IEnumerable<RecapPlay> old, IEnumerable<RecapPlay> renewed,
         MixEnum mix = MixEnum.Phoenix2)
     {
-        return SecondAccounts.Among(new Dictionary<Guid, PlayerScores> { [Old] = On(mix, old), [New] = On(mix, renewed) });
+        return Among(new RecapPlayerBuilder().WithId(Old).Played(old, mix), new RecapPlayerBuilder().WithId(New).Played(renewed, mix));
     }
 
-    private static PlayerScores On(MixEnum mix, IEnumerable<RecapPlay> plays)
+    private static IReadOnlyDictionary<Guid, Guid> Among(params RecapPlayer[] accounts)
     {
-        return new PlayerScores(new Dictionary<MixEnum, PlayerOnMix>
-        {
-            [mix] = new(mix, plays, new Dictionary<Guid, PassedChart>())
-        }, Array.Empty<KeptRecord>(), new Dictionary<Guid, int?>(), true);
+        var crowd = new EverybodyBuilder().WithCharts(Chart).With(accounts).Build().Crowd;
+        return SecondAccounts.Among(crowd.People, crowd.Charts.All);
     }
 
     private static IEnumerable<RecapPlay> Plays(int count)
@@ -57,11 +55,8 @@ public sealed class SecondAccountsTests
     {
         var oldest = Guid.NewGuid();
 
-        var second = SecondAccounts.Among(new Dictionary<Guid, PlayerScores>
-        {
-            [oldest] = On(MixEnum.Phoenix2, Plays(10)), [Old] = On(MixEnum.Phoenix2, Plays(12)),
-            [New] = On(MixEnum.Phoenix2, Plays(14))
-        });
+        var second = Among(new RecapPlayerBuilder().WithId(oldest).Played(Plays(10)), new RecapPlayerBuilder().WithId(Old).Played(Plays(12)),
+            new RecapPlayerBuilder().WithId(New).Played(Plays(14)));
 
         Assert.Equal(new Dictionary<Guid, Guid> { [oldest] = New, [Old] = New }, second);
     }
@@ -79,26 +74,6 @@ public sealed class SecondAccountsTests
     {
         Assert.Empty(Among(Plays(14), Enumerable.Range(0, 10).Select(i => APlay(3 * i, score: 940_000))));
         Assert.Empty(Among(Plays(14), Enumerable.Range(0, 10).Select(i => APlay(3 * i, perfects: 899))));
-    }
-
-    private static Guid? FirstAccountOfTheNewOne(IEnumerable<RecapPlay> old, IEnumerable<RecapPlay> renewed)
-    {
-        return SecondAccounts.FirstAccountOf(New, On(MixEnum.Phoenix2, renewed),
-            new FinishedTogether(old.Select(play => (Old, play))));
-    }
-
-    [Fact]
-    [Trait("Verifies", "DECK-010")]
-    public void SomebodyNewIsReadAsTheOneTheyShareTenPlaysWithByTheSameRules()
-    {
-        Assert.Equal(Old, FirstAccountOfTheNewOne(Plays(14), Plays(10)));
-        Assert.Equal(Old, FirstAccountOfTheNewOne(Plays(14), Enumerable.Range(0, 10).Select(i => APlay(3 * i, perfects: null))));
-        Assert.Null(FirstAccountOfTheNewOne(Plays(14), Plays(9)));
-        Assert.Null(FirstAccountOfTheNewOne(Plays(14), Enumerable.Range(0, 10).Select(i => APlay(3 * i, score: 940_000))));
-        Assert.Null(FirstAccountOfTheNewOne(Plays(14), Enumerable.Range(0, 10).Select(i => APlay(3 * i, perfects: 899))));
-
-        var perfectGames = Enumerable.Range(0, 40).Select(i => APlay(3 * i, 1_000_000)).ToArray();
-        Assert.Null(FirstAccountOfTheNewOne(perfectGames, perfectGames));
     }
 
     [Theory]

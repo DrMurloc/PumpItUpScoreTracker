@@ -27,9 +27,8 @@ public sealed class KindsOfYearTests
 
     private static WhatHappened WhatHappenedTo(RecapPlayer player, KindOfYear2026? before, params RecapPlayer[] others)
     {
-        var crowd = new Crowd(new EverybodyBuilder().With(others).With(player).Build());
-        var years = others.Append(player).Select(one => new TheirYear(new PlayersYear(one, crowd))).ToArray();
-        return new KindsOfYear(years.Select(year => new WhereTheyStandOut(year)).ToArray()).Of(years[^1], before);
+        var crowd = new EverybodyBuilder().With(others).With(player).Build().Crowd;
+        return crowd.Kinds.Of(new TheirYear(new PlayersYear(player, crowd)), before);
     }
 
     private static KindOfYear2026 KindOf(RecapPlayer player, params RecapPlayer[] others)

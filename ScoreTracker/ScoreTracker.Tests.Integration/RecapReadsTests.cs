@@ -23,7 +23,7 @@ namespace ScoreTracker.Tests.Integration;
 
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
-public sealed class RecapRunInPiecesTests : IAsyncLifetime
+public sealed class RecapReadsTests : IAsyncLifetime
 {
     private const int TheUsualLimit = 30;
 
@@ -34,7 +34,7 @@ public sealed class RecapRunInPiecesTests : IAsyncLifetime
     private readonly ReadWatch _watch = new();
     private readonly ServiceProvider _site;
 
-    public RecapRunInPiecesTests(SqlServerFixture fixture)
+    public RecapReadsTests(SqlServerFixture fixture)
     {
         _fixture = fixture;
         _seed = new TestDataSeeder(fixture.DbContextFactory);
@@ -88,25 +88,26 @@ public sealed class RecapRunInPiecesTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "DECK-005")]
-    public async Task NoReadOfARunTakesAWholeBigTableOrMoreThanTheUsualTime()
+    [Trait("Verifies", "DECK-027")]
+    [Trait("Verifies", "DECK-028")]
+    public async Task ApartFromTheOneQuestionWhoIsBehindEveryReadOfABigTableNamesItsPlayersAndKeepsToTheUsualTime()
     {
         await GivenANewcomerWithARecordAndAPlaceOnABoard();
         _watch.Reads.Clear();
 
-        await _site.GetRequiredService<RecapSaga>().Consume(Mock.Of<ConsumeContext<RebuildRecapsCommand>>(c =>
-            c.Message == new RebuildRecapsCommand()));
+        await _site.GetRequiredService<RecapSaga>().Consume(Mock.Of<ConsumeContext<BringRecapsUpToDateCommand>>(c =>
+            c.Message == new BringRecapsUpToDateCommand()));
 
-        var ofAFewNewcomers = Assert.Single(_watch.Of("OfficialLeaderboardPlacement"), sql => sql.Contains("[UserId] = @") || sql.Contains("[UserId] IN (@"));
+        var whoIsBehind = Assert.Single(_watch.Of("ScoreSession"), sql => sql.Contains("[scores].[User]"));
         foreach (var table in new[] { "ScoreEventJournal", "PhoenixRecord", "OfficialLeaderboardPlacement" })
         {
-            var ofEverybody = _watch.Of(table).Where(sql => sql != ofAFewNewcomers).ToArray();
-            Assert.NotEmpty(ofEverybody);
-            Assert.All(ofEverybody, sql => Assert.Matches(@"\[(Id|ChartId|LeaderboardId)\] >=? @", sql));
+            var reads = _watch.Of(table).Where(sql => sql != whoIsBehind).ToArray();
+            Assert.NotEmpty(reads);
+            Assert.All(reads, sql => Assert.Matches(@"\[(UserId|Id)\] (=|IN) (@|\(@)", sql));
         }
 
         Assert.All(_watch.Reads, read => Assert.Equal(TheUsualLimit, read.Limit));
         await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
-        Assert.Equal(1, await database.Set<RecapEntity>().CountAsync());
+        Assert.Equal((1, 1), (await database.Set<RecapEntity>().CountAsync(), await database.Set<RecapPartEntity>().CountAsync()));
     }
 }

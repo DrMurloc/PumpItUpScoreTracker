@@ -8,26 +8,28 @@ internal static class WhoTheyPlayWith
     private const int SongsOfAPartner = 3;
     private const int ChartsToCompare = 5;
 
-    public static Measure? Partners(PlayersYear year)
+    public static Measure? Partners(OneOfTheCrowd who)
     {
-        var plays = year.Phoenix2.DatedPlays;
-        return plays.Count >= DatedPlaysToJudge
-            ? new Measure(year.Crowd.Together.SongsWithEachOther(year.Person, plays)
-                .Count(other => other.Count() >= SongsOfAPartner))
+        return who.Year.DatedPlays >= DatedPlaysToJudge
+            ? new Measure(SongsWithEachPartner(who).Count())
             : null;
     }
 
-    public static Measure? PlaysWithOnePartner(PlayersYear year)
+    public static Measure? PlaysWithOnePartner(OneOfTheCrowd who)
     {
-        return PlaysWithTheSamePerson(year).From(DatedPlaysToJudge) is { } measure
+        return PlaysWithTheSamePerson(who).From(DatedPlaysToJudge) is { } measure
             ? measure with { Value = Math.Round(measure.Value, 3) }
             : null;
     }
 
-    public static Share PlaysWithTheSamePerson(PlayersYear year)
+    public static Share PlaysWithTheSamePerson(OneOfTheCrowd who)
     {
-        return new Share(TheirPartner(year) is { Songs: >= SongsOfAPartner } partner ? partner.Songs : 0,
-            year.Phoenix2.DatedPlays.Count);
+        return new Share(SongsWithEachPartner(who).DefaultIfEmpty(0).Max(), who.Year.DatedPlays);
+    }
+
+    private static IEnumerable<int> SongsWithEachPartner(OneOfTheCrowd who)
+    {
+        return who.Crowd.Together.SongsWithEachOther(who.Person, who.Year.Finishes).Where(songs => songs >= SongsOfAPartner);
     }
 
     public static Partner? TheirPartner(PlayersYear year)

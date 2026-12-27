@@ -288,7 +288,7 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task OneSettingIsReadForEverybodyWhoHasIt()
+    public async Task OneSettingIsReadForThoseAskedForWhoHaveIt()
     {
         var on = await _seed.SeedUserAsync();
         var alsoOn = await _seed.SeedUserAsync();
@@ -300,27 +300,9 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
         await BuildRepository().SaveUserUiSetting(another, "note", "Universal__HardmodeOptIn");
 
         Assert.Equal(new Dictionary<Guid, string> { [on] = "true", [alsoOn] = "yes" },
-            await BuildRepository().GetUiSetting("Universal__HardmodeOptIn"));
+            await BuildRepository().GetUiSetting("Universal__HardmodeOptIn", [on, alsoOn, another, Guid.NewGuid()]));
         Assert.Equal(new Dictionary<Guid, string> { [alsoOn] = "yes" },
-            await BuildRepository().GetUiSetting("Universal__HardmodeOptIn", alsoOn));
-    }
-
-    [Fact]
-    public async Task ASettingIsReadForEverybodyWhateverTheirId()
-    {
-        var everybody = new[]
-        {
-            "00000000-0000-0000-0000-000000000001", "ffffffff-ffff-ffff-ffff-0fffffffffff",
-            "00000000-0000-0000-0000-100000000000", "ffffffff-ffff-ffff-ffff-efffffffffff",
-            "00000000-0000-0000-0000-f00000000000", "ffffffff-ffff-ffff-ffff-ffffffffffff"
-        }.Select(Guid.Parse).ToArray();
-        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
-        database.AddRange(everybody.Select(player => new UserEntity
-            { Id = player, Name = "player", ProfileImage = "https://example.invalid/a.png" }));
-        await database.SaveChangesAsync();
-        foreach (var player in everybody) await BuildRepository().SaveUserUiSetting(player, "theme", "dark");
-
-        Assert.Equal(everybody.Order(), (await BuildRepository().GetUiSetting("theme")).Keys.Order());
+            await BuildRepository().GetUiSetting("Universal__HardmodeOptIn", [alsoOn]));
     }
 
     [Fact]

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using MassTransit;
 using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using ScoreTracker.Domain.Models;
@@ -31,6 +32,7 @@ public sealed class GetRecapHandlerTests
     };
 
     private readonly MemoryCache _cache = new(new MemoryCacheOptions());
+    private readonly Mock<IBus> _bus = new();
     private readonly Mock<ICommunityReader> _communities = new();
     private readonly Mock<ICurrentUserAccessor> _currentUser = new();
     private readonly Mock<IRecapRepository> _recaps = new();
@@ -49,11 +51,11 @@ public sealed class GetRecapHandlerTests
         _visibility.Setup(v => v.GetAudience(null, It.IsAny<CancellationToken>())).ReturnsAsync(PlayerAudience.Anonymous);
     }
 
-    private void GivenTheDeck(RecapDeck deck, RecapShared? shared = null)
+    private void GivenTheDeck(RecapDeck deck, RecapShared? shared = null, bool isUpToDate = true)
     {
         _recaps.Setup(r => r.Get("2026", PlayerOne, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new KeptRecap(new RecapSummary(false) { Type = PlayerType2026.Hipster }, deck,
-                shared ?? new RecapShared(1_146), InJanuary));
+                shared ?? new RecapShared(1_146), InJanuary, isUpToDate));
     }
 
     private void GivenSummaries(params (Guid Player, PlayerType2026 Type)[] summaries)
@@ -117,8 +119,28 @@ public sealed class GetRecapHandlerTests
     private Task<SeenRecap?> Open(string edition = "2026")
     {
         return new GetRecapHandler(_users.Object, _visibility.Object, _communities.Object, _currentUser.Object,
-                _recaps.Object, new EverybodysSummaries(_recaps.Object, _cache), NobodysScoresAreRead, FakeDateTime.At(_now).Object)
+                _recaps.Object, new EverybodysSummaries(_recaps.Object, _cache), NobodysScoresAreRead, _bus.Object, FakeDateTime.At(_now).Object)
             .Handle(new GetRecapQuery(edition, PlayerOne), CancellationToken.None);
+    }
+
+    [Theory]
+    [Trait("Verifies", "DECK-008")]
+    [Trait("Verifies", "DECK-029")]
+    [InlineData(24, true, false)]
+    [InlineData(25, true, true)]
+    [InlineData(1, false, true)]
+    [InlineData(24 * 40, false, false)]
+    public async Task ARecapOfTheDayBeforeOrOfBeforeAReleaseIsShownAsItIsAndAskedForAnewUnlessItsFinal(int hoursOld,
+        bool isUpToDate, bool isAskedFor)
+    {
+        GivenPlayerOne(isPublic: true);
+        GivenTheDeck(Deck, isUpToDate: isUpToDate);
+        _now = InJanuary.AddHours(hoursOld);
+
+        Assert.Same(Deck, (await Open())!.Deck);
+
+        _bus.Verify(b => b.Publish(new RecapSaga.WorkOutWhoWasOpenedCommand(PlayerOne), It.IsAny<CancellationToken>()),
+            isAskedFor ? Times.Once() : Times.Never());
     }
 
     [Fact]

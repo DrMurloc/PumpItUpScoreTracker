@@ -281,18 +281,6 @@ public sealed class TheYearInNumbersTests
     }
 
     [Fact]
-    [Trait("Verifies", "DECK-021")]
-    [Trait("Verifies", "Y26-023")]
-    public void WhoeverHasPlayedSinceTheMorningIsHeldAgainstTheStepsOthersHadThen()
-    {
-        var player = new RecapPlayerBuilder().Played([On(A("Napalm", 3_000))]).Build();
-        var everybody = new EverybodyBuilder().With(SomebodyWith(2_000), SomebodyWith(2_500), SomebodyWith(4_000))
-            .With(new RecapPlayerBuilder().WithId(player.Id).Played([On(A("Napalm", 100))]));
-
-        Assert.Equal(50, player.DeckAfterTheMorningOf(everybody).Numbers!.PercentOfPlayersWithFewerSteps);
-    }
-
-    [Fact]
     [Trait("Verifies", "Y26-023")]
     [Trait("Verifies", "DECK-010")]
     public void ASecondAccountStandsInItsOwnPlaceAndCountsForNobody()

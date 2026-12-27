@@ -197,8 +197,7 @@ don't.
 A player whose scores make a recap that hasn't been worked out yet MUST find "The pad's all yours." with "Your scores
 are in. Your recap shows up here by itself, usually within a minute." and "See my scores", which leads to their player
 page. A player who has this page or one of those of Y26OTHER-013 and Y26OTHER-014 open when their first recap is worked
-out MUST see the page turn into it by itself, without opening it again: within the minute DECK-021 gives, or after the
-run it sets off for everybody.
+out MUST see the page turn into it by itself, without opening it again, as soon as DECK-021 has it there.
 
 #### Scenario: importing in another tab
 - **GIVEN** PlayerSixteen has "The pad's all yours." open, and starts their first import in another tab

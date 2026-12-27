@@ -75,8 +75,8 @@ internal static class EverythingOfSomething
 
     public static Deed? ATitleHardlyAnybodyHolds(PlayersYear year, Others others)
     {
-        var titled = others.WithATitle(year.Person) + 1;
-        return year.Player.Titles.Select(title => (Title: title, Holders: others.Holding(title, year.Person) + 1))
+        var titled = others.WithATitle() + 1;
+        return year.Player.Titles.Select(title => (Title: title, Holders: others.Holding(title) + 1))
             .Where(title => title.Holders * 100 < titled)
             .OrderBy(title => title.Holders).ThenBy(title => title.Title.ToString(), StringComparer.Ordinal)
             .Select(title => new Deed { Title = title.Title, Number = title.Holders, Of = titled })

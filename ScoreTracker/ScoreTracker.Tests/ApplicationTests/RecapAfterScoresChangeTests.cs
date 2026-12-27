@@ -32,23 +32,14 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
 
     private readonly ScoresChangedConsumer _events;
     private readonly List<(DateTimeOffset At, RecapSaga.WorkOutOnceQuietCommand Message)> _wakeUps = new();
-    private DateTimeOffset _now = December;
 
     public RecapAfterScoresChangeTests()
     {
-        _clock.SetupGet(c => c.Now).Returns(() => _now);
         _events = new ScoresChangedConsumer(_busyPlayers, _scheduler.Object, _clock.Object);
         _firstSeen[PlayerOne] = _firstSeen[PlayerTwo] = LastYear;
         _scheduler.Setup(s => s.SchedulePublish(It.IsAny<DateTime>(), It.IsAny<RecapSaga.WorkOutOnceQuietCommand>(),
                 It.IsAny<CancellationToken>()))
             .Callback((DateTime at, RecapSaga.WorkOutOnceQuietCommand message, CancellationToken _) => _wakeUps.Add((at, message)));
-        _recaps.Setup(r => r.Delete("2026", It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .Callback((string _, Guid player, CancellationToken _) => _saved.Remove(player)).Returns(Task.CompletedTask);
-    }
-
-    private void ItIs(DateTimeOffset now)
-    {
-        _now = now;
     }
 
     private Task Save(double second, Guid? player = null, MixEnum mix = MixEnum.Phoenix2)
@@ -95,12 +86,8 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
 
     private void VerifyReadAlone(Guid player, Times times)
     {
-        _scores.Verify(s => s.GetRecords(player, It.IsAny<CancellationToken>()), times);
-    }
-
-    private void VerifyEverybodyRead(Times times)
-    {
-        _scores.Verify(s => s.GetRecords(null, It.IsAny<CancellationToken>()), times);
+        _scores.Verify(s => s.GetRecords(It.Is<IReadOnlyCollection<Guid>>(players => players.Count == 1 && players.Contains(player)),
+            It.IsAny<CancellationToken>()), times);
     }
 
     [Fact]
@@ -132,7 +119,6 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
         Assert.Equal((Evening.AddSeconds(50), Evening.AddSeconds(55)), (_saved[PlayerOne].At, _saved[PlayerTwo].At));
         VerifyReadAlone(PlayerOne, Times.Once());
         VerifyReadAlone(PlayerTwo, Times.Once());
-        VerifyEverybodyRead(Times.Once());
     }
 
     [Fact]
@@ -151,24 +137,43 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
 
     [Fact]
     [Trait("Verifies", "DECK-021")]
-    public async Task AFirstImportIsComparedWithEverybodyAsTheMorningFoundThem()
+    [Trait("Verifies", "DECK-028")]
+    public async Task AFirstImportIsComparedWithWhatIsKeptOfTheOthersAndNobodyElseIsRead()
     {
         await WorkEverybodyOut();
-        var morning = TextOf(PlayerTwo);
+        var before = TextOf(PlayerTwo);
+        _scores.Invocations.Clear();
         _plays.Add(new PlayBuilder().By(PlayerTwo).On(_chart).Scoring(999_000).At(Played.AddDays(8)));
         _firstSeen[Newcomer] = Evening;
 
         await Import(Newcomer, new PlayBuilder().On(_chart).Scoring(990_000).At(Played.AddDays(9)));
 
-        Assert.Equal(2, FactsOf(Newcomer).AheadOf!.People);
-        Assert.Equal(morning, TextOf(PlayerTwo));
-        Assert.Equal(2, _shared!.Players);
+        Assert.Equal((2, 3), (FactsOf(Newcomer).AheadOf!.People, _shared!.Players));
+        Assert.Equal(before, TextOf(PlayerTwo));
+        VerifyRead(PlayerTwo, Times.Never());
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-028")]
+    public async Task WhoeverComesAfterAnImportIsComparedWithWhatItBrought()
+    {
+        await WorkEverybodyOut();
+        await Import(PlayerOne, new PlayBuilder().On(_chart).Scoring(970_000).At(Played.AddDays(9)));
+        Assert.Equal(1, FactsOf(PlayerOne).AheadOf!.People);
+
+        await Import(PlayerTwo, new PlayBuilder().On(_chart).Scoring(960_000).At(Played.AddDays(10)));
+        Assert.Null(FactsOf(PlayerTwo).AheadOf);
+
+        await Import(PlayerTwo, new PlayBuilder().On(_chart).Scoring(980_000).At(Played.AddDays(11)));
+        await Import(PlayerOne);
+        Assert.Equal(1, FactsOf(PlayerTwo).AheadOf!.People);
+        Assert.Null(FactsOf(PlayerOne).AheadOf);
     }
 
     [Fact]
     [Trait("Verifies", "DECK-021")]
     [Trait("Verifies", "Y26-023")]
-    public async Task TheYearInNumbersFollowsAnImportAgainstTheStepsOthersHadThatMorning()
+    public async Task TheYearInNumbersFollowsAnImportAgainstTheStepsKeptOfTheOthers()
     {
         _chart = _chart with { NoteCount = 1_000 };
         await WorkEverybodyOut();
@@ -220,6 +225,7 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
         var (at, recap) = _saved[PlayerOne];
         Assert.Equal(PlayerType2026.Specialist, recap.Summary.Type);
         _saved[PlayerOne] = (at, recap with { Summary = recap.Summary with { Type = PlayerType2026.Collector } });
+        TheSiteStarts();
 
         await Import(PlayerOne, new PlayBuilder().On(_chart).At(Played.AddDays(9)));
 
@@ -274,118 +280,48 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
     [Trait("Verifies", "DECK-021")]
     [InlineData(20_000, true)]
     [InlineData(20_001, false)]
-    public async Task AnAccountWithFarMorePlaysThanAnyPlayerMakesIsLeftToTheDailyRun(int plays, bool isWorkedOutAlone)
+    public async Task AnAccountWithFarMorePlaysThanAnyPlayerMakesIsWorkedOutNoMoreThanOnceADay(int plays, bool isWorkedOutAtOnce)
     {
         _scores.Setup(s => s.CountPlays(PlayerOne, It.IsAny<CancellationToken>())).ReturnsAsync(plays);
         await WorkEverybodyOut();
 
         await Import(PlayerOne, new PlayBuilder().On(_chart).At(Played.AddDays(9)));
+        Assert.Equal(isWorkedOutAtOnce ? 2 : 1, FactsOf(PlayerOne).Plays);
 
-        Assert.Equal(isWorkedOutAlone ? 2 : 1, FactsOf(PlayerOne).Plays);
-        VerifyReadAlone(PlayerOne, isWorkedOutAlone ? Times.Once() : Times.Never());
-
-        await WorkEverybodyOut();
+        await Save(16 * 60 * 60);
+        await LetTheTimePass();
         Assert.Equal(2, FactsOf(PlayerOne).Plays);
     }
 
     [Fact]
     [Trait("Verifies", "DECK-021")]
-    public async Task AnOlderMorningReadBackWhileARunKeepsItsOwnReplacesNothing()
+    [Trait("Verifies", "DECK-028")]
+    public async Task RightAfterAStartAnImportIsComparedWithWhatWasSavedOfTheOthers()
     {
-        var kept = new List<Morning>();
-        _recaps.Setup(r => r.SaveMorning(It.IsAny<Morning>(), It.IsAny<CancellationToken>()))
-            .Callback((Morning morning, CancellationToken _) => kept.Add(morning)).Returns(Task.CompletedTask);
         await WorkEverybodyOut();
-        await WorkEverybodyOut();
-        var readBack = new TaskCompletionSource<Morning?>();
-        _recaps.Setup(r => r.GetMorning("2026", It.IsAny<CancellationToken>())).Returns(readBack.Task);
-        var mornings = new KeptMornings(_recaps.Object);
-
-        var first = mornings.Of(RecapEditions.Year2026, CancellationToken.None);
-        mornings.Keep(kept[1]);
-        readBack.SetResult(kept[0]);
-
-        Assert.Same(kept[1], await first);
-        Assert.Same(kept[1], await mornings.Of(RecapEditions.Year2026, CancellationToken.None));
-    }
-
-    [Fact]
-    [Trait("Verifies", "DECK-021")]
-    public async Task AfterAStartTheFirstInLineReadsTheMorningBackAndNobodyWaitsForARun()
-    {
-        var onRecord = Array.Empty<byte>();
-        _recaps.Setup(r => r.SaveMorning(It.IsAny<Morning>(), It.IsAny<CancellationToken>()))
-            .Callback((Morning morning, CancellationToken _) => onRecord = MorningOnRecord.Write(morning)).Returns(Task.CompletedTask);
-        _recaps.Setup(r => r.GetMorning("2026", It.IsAny<CancellationToken>())).ReturnsAsync(() => MorningOnRecord.Read(onRecord));
-        await WorkEverybodyOut();
-        _saga = AfterAStart();
+        _scores.Invocations.Clear();
+        TheSiteStarts();
 
         await Import(PlayerOne, new PlayBuilder().On(_chart).Scoring(990_000).At(Played.AddDays(9)));
         await Import(PlayerTwo);
 
         Assert.Equal((2, 1), (FactsOf(PlayerOne).Plays, FactsOf(PlayerOne).AheadOf!.People));
         Assert.Equal(Evening.AddSeconds(38), _saved[PlayerTwo].At);
-        Assert.Equal(0, _runsAskedFor);
-        VerifyEverybodyRead(Times.Once());
-        _recaps.Verify(r => r.GetMorning("2026", It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    [Fact]
-    [Trait("Verifies", "DECK-007")]
-    [Trait("Verifies", "DECK-021")]
-    public async Task AMorningThatCantBeSavedCostsNobodyTheirRecap()
-    {
-        _recaps.Setup(r => r.SaveMorning(It.IsAny<Morning>(), It.IsAny<CancellationToken>())).ThrowsAsync(new TimeoutException());
-
-        await WorkEverybodyOut();
-        Assert.Equal((2, 2), (_saved.Count, _shared!.Players));
-
-        await Import(PlayerOne, new PlayBuilder().On(_chart).At(Played.AddDays(9)));
-        Assert.Equal((2, 0), (FactsOf(PlayerOne).Plays, _runsAskedFor));
-    }
-
-    [Fact]
-    [Trait("Verifies", "DECK-006")]
-    [Trait("Verifies", "DECK-021")]
-    public async Task WithoutAMorningOneRunIsAskedForAndWhoeverComesWhileItReadsGetsTheirsRightAfterIt()
-    {
-        for (var i = 0; i < 5; i++) await Save(i, Guid.NewGuid());
-        await LetTheTimePass();
-        Assert.Equal((1, 0), (_runsAskedFor, _saved.Count));
-
-        var reading = TheNextRunReadsUntilItsTold();
-        var run = WorkEverybodyOut();
-        _plays.Add(new PlayBuilder().By(PlayerOne).On(_chart).At(Played.AddDays(9)));
-        await Save(4_000);
-        await LetTheTimePass();
-        Assert.Equal((1, 0), (_runsAskedFor, _saved.Count));
-
-        reading.SetResult();
-        await run;
-        Assert.Equal((2, 1), (FactsOf(PlayerOne).Plays, FactsOf(PlayerTwo).Plays));
-        VerifyEverybodyRead(Times.Once());
         VerifyReadAlone(PlayerOne, Times.Once());
-        VerifyReadAlone(PlayerTwo, Times.Never());
+        _recaps.Verify(r => r.GetPlayers("2026", It.IsAny<CancellationToken>()), Times.Exactly(2));
     }
 
     [Fact]
-    [Trait("Verifies", "DECK-007")]
     [Trait("Verifies", "DECK-021")]
-    public async Task ARunThatFailedIsAskedForByNoImportWithinTheHourAfter()
+    [Trait("Verifies", "DECK-028")]
+    public async Task AnImportWhileMostPlayersHaveNoPartYetShowsAsSoonAsTheyDo()
     {
-        _scores.Setup(s => s.GetRecords(null, It.IsAny<CancellationToken>())).Throws<TimeoutException>();
-        await Save(0);
-        await LetTheTimePass();
-        ItIs(Evening.AddMinutes(20));
+        await Import(PlayerOne, new PlayBuilder().On(_chart).Scoring(990_000).At(Played.AddDays(9)));
+        Assert.Equal((0, PlayerOne), (_saved.Count, Assert.Single(_parts.Keys)));
+
         await WorkEverybodyOut();
 
-        await Save(20 * 60 + 3_500);
-        await LetTheTimePass();
-        Assert.Equal(1, _runsAskedFor);
-
-        await Save(20 * 60 + 3_600);
-        await LetTheTimePass();
-        Assert.Equal(2, _runsAskedFor);
+        Assert.Equal((2, 1), (FactsOf(PlayerOne).Plays, FactsOf(PlayerOne).AheadOf!.People));
     }
 
     [Fact]
@@ -403,7 +339,6 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DECK-006")]
     [Trait("Verifies", "DECK-021")]
     public async Task WhoImportsAgainWhileTheyStandInLineIsWorkedOutOnceAfterwards()
     {
@@ -426,68 +361,24 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
     }
 
     [Theory]
-    [Trait("Verifies", "DECK-006")]
-    [Trait("Verifies", "DECK-021")]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task AnImportWhileTheDailyRunReadsOrComparesShowsAtOnceAndIsComparedWithThatRunWhenItsDone(bool isStillReading)
-    {
-        await WorkEverybodyOut();
-        GivenAPass(Newcomer);
-        var reading = isStillReading ? TheNextRunReadsUntilItsTold() : TheNextRunComparesUntilItsTold();
-        ItIs(Evening);
-        var run = WorkEverybodyOut();
-
-        _plays.Add(new PlayBuilder().By(PlayerOne).On(_chart).Scoring(990_000).At(Played.AddDays(9)));
-        await Save(10);
-        await LetTheTimePass();
-        Assert.Equal((2, 1, Evening.AddSeconds(40)),
-            (FactsOf(PlayerOne).Plays, FactsOf(PlayerOne).AheadOf!.People, _saved[PlayerOne].At));
-
-        ItIs(Evening.AddMinutes(15));
-        reading.SetResult();
-        await run;
-        Assert.Equal((2, 2, Evening.AddMinutes(15)),
-            (FactsOf(PlayerOne).Plays, FactsOf(PlayerOne).AheadOf!.People, _saved[PlayerOne].At));
-        Assert.Equal(Evening, _saved[PlayerTwo].At);
-    }
-
-    [Fact]
-    [Trait("Verifies", "DECK-006")]
     [Trait("Verifies", "DECK-009")]
-    public async Task WhatIsDeletedWhileTheDailyRunReadsDoesNotComeBackWithIt()
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task WhatIsDeletedWhileTheyAreBeingWorkedOutDoesNotComeBack(bool isTheLastTime)
     {
         await WorkEverybodyOut();
-        var reading = TheNextRunReadsUntilItsTold();
-        ItIs(Evening);
-        var run = WorkEverybodyOut();
+        TheSiteStartsWithNewSlides();
+        ItIs(isTheLastTime ? Closed : Evening);
+        var reading = ReadingTakesUntilItsTold();
+        var step = WorkOutTheNextFew();
 
         _plays.RemoveAll(play => play.UserId == PlayerOne);
-        await Save(10);
-        await LetTheTimePass();
-        Assert.Equal(PlayerTwo, Assert.Single(_saved.Keys));
-
+        var deletion = Task.WhenAll(_events.Consume(Message(new StoredScoresChangedEvent(PlayerOne, MixEnum.Phoenix2))), Delete());
+        var afterwards = LetTheTimePass();
         reading.SetResult();
-        await run;
-        Assert.Equal(PlayerTwo, Assert.Single(_saved.Keys));
-    }
+        await Task.WhenAll(step, deletion, afterwards);
 
-    [Fact]
-    [Trait("Verifies", "DECK-008")]
-    [Trait("Verifies", "DECK-009")]
-    public async Task TheLastRunEndsAfterNoonOnTheFirstOfFebruaryAndBringsNothingBackThatWasDeletedSince()
-    {
-        ItIs(Closed.AddMinutes(-15));
-        var reading = TheNextRunReadsUntilItsTold();
-        var run = WorkEverybodyOut();
-
-        ItIs(Closed.AddMinutes(2));
-        await Delete();
-        reading.SetResult();
-        await run;
-
-        Assert.Equal(PlayerTwo, Assert.Single(_saved.Keys));
-        VerifyReadAlone(PlayerOne, Times.Never());
+        Assert.Equal((PlayerTwo, PlayerTwo), (Assert.Single(_saved.Keys), Assert.Single(_parts.Keys)));
     }
 
     [Fact]
@@ -496,15 +387,15 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
     public async Task ARecapThatCantBeWorkedOutStaysAndWhoeverStandsBehindItGetsTheirs()
     {
         await WorkEverybodyOut();
-        var morning = TextOf(PlayerOne);
-        _scores.Setup(s => s.GetPassesBefore(MixEnum.Phoenix, RecapEditions.Year2026.From, PlayerOne, It.IsAny<CancellationToken>()))
-            .Throws<TimeoutException>();
+        var before = TextOf(PlayerOne);
+        _scores.Setup(s => s.GetPassesBefore(It.Is<IReadOnlyCollection<Guid>>(players => players.Contains(PlayerOne)), MixEnum.Phoenix,
+            RecapEditions.Year2026.From, It.IsAny<CancellationToken>())).Throws<TimeoutException>();
 
         await Save(0);
         await Save(0, PlayerTwo);
         await LetTheTimePass();
 
-        Assert.Equal((morning, December), (TextOf(PlayerOne), _saved[PlayerOne].At));
+        Assert.Equal((before, December), (TextOf(PlayerOne), _saved[PlayerOne].At));
         Assert.Equal(Evening.AddSeconds(30), _saved[PlayerTwo].At);
     }
 
@@ -533,6 +424,7 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
         PlayBuilder[] TheCard() => Enumerable.Range(0, 60)
             .Select(i => new PlayBuilder().On(_chart).Scoring(960_000 + i).Judged().At(Played.AddDays(7).AddMinutes(4 * i))).ToArray();
         _plays.AddRange(TheCard().Select(play => play.By(PlayerOne).Build()));
+        for (var i = 0; i < 5; i++) GivenAPass(PlayerOne);
         await WorkEverybodyOut();
         _firstSeen[Newcomer] = Evening;
 
@@ -546,7 +438,7 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
 
     [Fact]
     [Trait("Verifies", "DECK-021")]
-    public async Task ASongThatCameSinceTheMorningCounts()
+    public async Task ASongThatCameOutSinceTheirLastRecapCounts()
     {
         await WorkEverybodyOut();
         var newSong = new ChartBuilder().WithSongName("Napalm").WithArtist("Somebody New").WithStepArtist("NEWSTEP").WithLevel(23)
@@ -563,7 +455,7 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
 
     [Fact]
     [Trait("Verifies", "DECK-021")]
-    public async Task ACommunityJoinedSinceTheMorningIsTheirsWithTheMembersTheMorningFound()
+    public async Task ACommunityJoinedSinceTheirLastRecapIsTheirs()
     {
         var crew = new PlayerMadeCommunity(Guid.NewGuid(), new[] { PlayerTwo });
         _communities.Add(crew);
@@ -580,21 +472,19 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
     [Fact]
     [Trait("Verifies", "DECK-011")]
     [Trait("Verifies", "DECK-021")]
-    public async Task APlaceInTheWorldIsTheMorningsAndIsReadForSomebodyWhoHadNoneYet()
+    public async Task APlaceInTheWorldIsTheOneTheyHaveByThen()
     {
-        void GivenPlaces(params Guid[] players) => _boards.Setup(b => b.GetAccountPlacements(MixEnum.Phoenix2,
-                RecapEditions.Year2026.From, RecapEditions.Year2026.Until, 100, It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(players.Select(player => new AccountPlacement(player, _chart.Id, 3, 300, 1)).ToArray());
-        GivenPlaces(PlayerOne);
+        void GivenAPlace(Guid player, int place) => _boards.Setup(b => b.GetAccountPlacements(MixEnum.Phoenix2,
+                RecapEditions.Year2026.From, RecapEditions.Year2026.Until, 100, player, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new AccountPlacement(player, _chart.Id, place, 300, 1) });
+        GivenAPlace(PlayerOne, 3);
         await WorkEverybodyOut();
-        GivenPlaces(PlayerTwo);
+        GivenAPlace(PlayerOne, 2);
+        GivenAPlace(PlayerTwo, 7);
 
         await Import(PlayerOne);
-        await Import(PlayerTwo);
 
-        Assert.Equal((3, 3), (FactsOf(PlayerOne).WorldPlace!.Place, FactsOf(PlayerTwo).WorldPlace!.Place));
-        _boards.Verify(b => b.GetAccountPlacements(MixEnum.Phoenix2, It.IsAny<DateTimeOffset>(), It.IsAny<DateTimeOffset>(), 100,
-            PlayerOne, It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Equal((2, null), (FactsOf(PlayerOne).WorldPlace!.Place, FactsOf(PlayerTwo).WorldPlace?.Place));
     }
 
     [Fact]
@@ -606,6 +496,7 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
         await Save(0);
         await Purge(PlayerOne);
         _saved.Remove(PlayerOne);
+        _parts.Remove(PlayerOne);
 
         await LetTheTimePass();
 

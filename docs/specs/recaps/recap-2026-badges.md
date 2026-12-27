@@ -180,8 +180,8 @@ logarithm of its days over a seventh of all days, added up. The deals MUST be 40
 exactly, and the same days MUST give the same answer every time.
 
 #### Scenario: the same answer tomorrow
-- **GIVEN** PlayerTwelve's 14 days played come out as set weekdays in Monday's run
-- **WHEN** Tuesday's run reads the same 14 days
+- **GIVEN** PlayerTwelve's 14 days played come out as set weekdays when they're worked out on Monday
+- **WHEN** they're worked out again on Tuesday from the same 14 days
 - **THEN** their weekdays are still set
 
 ### Requirement: Y26BADGE-012 How long their sessions run

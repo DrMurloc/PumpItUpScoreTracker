@@ -226,10 +226,12 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
         await KeepPlays(Pass(somebodyElse, chartId, Played, Tool, null));
         var mixes = new[] { MixEnum.Phoenix, MixEnum.Phoenix2 };
 
-        var plays = await All(Reader().GetPlays(mixes, YearStarts, YearEnds, null, CancellationToken.None));
-        var theirs = await All(Reader().GetPlays(mixes, YearStarts, YearEnds, userId, CancellationToken.None));
+        async Task<ScoreJournalEntry[]> PlaysOf(params Guid[] players) =>
+            (await All(Reader().GetPlaysAndTheLastDatedOnesBefore(players, mixes, YearStarts, YearEnds, CancellationToken.None)))
+            .Where(p => p.OccurredAt >= YearStarts).ToArray();
+        var theirs = await PlaysOf(userId);
 
-        Assert.Equal(4, plays.Count);
+        Assert.Equal((4, 0), ((await PlaysOf(userId, somebodyElse)).Length, (await PlaysOf(Guid.NewGuid())).Length));
         Assert.Equal(new[] { YearStarts, OnTheOfficialSite, YearEnds.AddTicks(-1) },
             theirs.Select(p => p.OccurredAt).Order());
         Assert.Equal(walkedOff, theirs.Single(p => p.OccurredAt == OnTheOfficialSite));
@@ -240,7 +242,7 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
     [Fact]
     [Trait("Verifies", "DECK-002")]
     [Trait("Verifies", "Y26OTHER-009")]
-    public async Task EverybodysRecordsAreReadOnEveryMixWithWhereTheyCameFromAndASeasonsAreNot()
+    public async Task RecordsAreReadOnEveryMixWithWhereTheyCameFromAndASeasonsAreNot()
     {
         var userId = await _seed.SeedUserAsync();
         var somebodyElse = await _seed.SeedUserAsync();
@@ -253,7 +255,7 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
             await Charts().GetChart(MixEnum.Phoenix, chartId) with { Mix = MixEnum.XX },
             new XXChartAttempt(XXLetterGrade.S, false, 1_250_000, Played), Played);
 
-        var records = await All(Reader().GetRecords(userId, CancellationToken.None));
+        var records = await All(Reader().GetRecords([userId], CancellationToken.None));
 
         Assert.Equal(new[]
         {
@@ -261,10 +263,9 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
             new KeptRecord(userId, MixEnum.Phoenix, chartId, null, null, true, Played),
             new KeptRecord(userId, MixEnum.Phoenix2, chartId, 950_000, null, false, Played)
         }, records.OrderBy(r => r.Mix));
-        var everybodys = await All(Reader().GetRecords(null, CancellationToken.None));
-        Assert.Equal(4, everybodys.Count);
-        Assert.Equal(ScoreJournalEntry.SongListSource, everybodys.Single(r => r.UserId == somebodyElse).Source);
-        Assert.Equal(ScoreJournalEntry.SongListSource, Assert.Single(await All(Reader().GetRecords(somebodyElse, CancellationToken.None))).Source);
+        var ofBoth = await All(Reader().GetRecords([userId, somebodyElse], CancellationToken.None));
+        Assert.Equal(4, ofBoth.Count);
+        Assert.Equal(ScoreJournalEntry.SongListSource, ofBoth.Single(r => r.UserId == somebodyElse).Source);
     }
 
     [Fact]
@@ -284,13 +285,13 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
                 Pass(userId, broken, before, ScoreJournalEntry.BackfillSource, null) with { IsBroken = true });
         await KeepPlays(Pass(stillPlays, scored, YearStarts, Tool, null));
 
-        var passes = await All(Reader().GetPassesBefore(MixEnum.Phoenix, YearStarts, null, CancellationToken.None));
+        var both = new[] { stillPlays, stoppedPlaying };
+        var passes = await All(Reader().GetPassesBefore(both, MixEnum.Phoenix, YearStarts, CancellationToken.None));
 
         Assert.Equal(new[] { new EarlierPass(stillPlays, scored, 910_000), new EarlierPass(stillPlays, withNoScore, null) },
             passes.OrderByDescending(p => p.BestScore));
-        Assert.Equal(2, (await All(Reader().GetPassesBefore(MixEnum.Phoenix, YearStarts, stillPlays,
-            CancellationToken.None))).Count);
-        Assert.Empty(await All(Reader().GetPassesBefore(MixEnum.Phoenix2, YearStarts, null, CancellationToken.None)));
+        Assert.Empty(await All(Reader().GetPassesBefore([stoppedPlaying], MixEnum.Phoenix, YearStarts, CancellationToken.None)));
+        Assert.Empty(await All(Reader().GetPassesBefore(both, MixEnum.Phoenix2, YearStarts, CancellationToken.None)));
     }
 
     [Fact]
@@ -307,11 +308,10 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
             Pass(userId, chartId, Played, import, null, Judged) with { OccurredAt = Played.ToOffset(TimeSpan.FromHours(9)) });
         await KeepPlays(Pass(onlyUndated, chartId, OnTheOfficialSite, ScoreJournalEntry.ManualSource, null));
 
-        var last = await Reader().GetLastDatedPlaysBefore(MixEnum.Phoenix, Played, null, CancellationToken.None);
+        var plays = await All(Reader().GetPlaysAndTheLastDatedOnesBefore([userId, onlyUndated], [MixEnum.Phoenix, MixEnum.Phoenix2], Played,
+            YearEnds, CancellationToken.None));
 
-        var play = Assert.Single(last);
-        Assert.Equal((userId, OnTheOfficialSite), (play.UserId, play.OccurredAt));
-        Assert.Empty(await Reader().GetLastDatedPlaysBefore(MixEnum.Phoenix, Played, onlyUndated, CancellationToken.None));
+        Assert.Equal([(userId, OnTheOfficialSite), (userId, Played)], plays.OrderBy(p => p.OccurredAt).Select(p => (p.UserId, p.OccurredAt)));
     }
 
     [Fact]
@@ -323,14 +323,14 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
         await OpenSession(userId, ScoreJournalEntry.CsvSource, ImportStarted.AddDays(1));
         await OpenSession(somebodyElse, ScoreJournalEntry.OfficialImportSource, ImportStarted.AddDays(2));
 
-        var imports = await Reader().GetOfficialImports(MixEnum.Phoenix, null, CancellationToken.None);
+        var imports = await Reader().GetOfficialImports([userId, somebodyElse], MixEnum.Phoenix, CancellationToken.None);
 
         Assert.Equal(new[]
         {
             new OfficialImportRun(userId, ImportStarted), new OfficialImportRun(somebodyElse, ImportStarted.AddDays(2))
         }, imports.OrderBy(i => i.StartedAt));
-        Assert.Single(await Reader().GetOfficialImports(MixEnum.Phoenix, userId, CancellationToken.None));
-        Assert.Empty(await Reader().GetOfficialImports(MixEnum.Phoenix2, null, CancellationToken.None));
+        Assert.Single(await Reader().GetOfficialImports([userId], MixEnum.Phoenix, CancellationToken.None));
+        Assert.Empty(await Reader().GetOfficialImports([userId, somebodyElse], MixEnum.Phoenix2, CancellationToken.None));
     }
 
     private async Task<Guid> RiseChart(bool isGhost = false)

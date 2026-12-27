@@ -2,28 +2,20 @@ using ScoreTracker.Recaps.Contracts;
 
 namespace ScoreTracker.Recaps.Domain.Year2026;
 
-internal sealed class BadgeRanks
+internal sealed class BadgeRanks(Func<Badge2026, IEnumerable<(Guid Person, MeasuredBadge Measured)>> measuredFor)
 {
-    private readonly IReadOnlyDictionary<Badge2026, IReadOnlyList<(Guid Person, double Value)>> _measured;
-
-    public BadgeRanks(IEnumerable<PlayersYear> people)
-    {
-        _measured = people.SelectMany(person => Badges.All.Keys.Select(badge => (Badge: badge, person.Person, Measured: person.Measured(badge))))
-            .Where(badge => badge.Measured != null).GroupBy(badge => badge.Badge)
-            .ToDictionary(badge => badge.Key, badge => (IReadOnlyList<(Guid, double)>)badge
-                .Select(measured => (measured.Person, measured.Measured!.Value.Value)).ToArray());
-    }
+    private readonly Dictionary<Badge2026, IReadOnlyList<(Guid Person, MeasuredBadge Measured)>> _measured = new();
 
     public BadgeRank Of(PlayersYear year, Badge2026 badge)
     {
         var (own, bar) = (year.ValueOf(badge), Badges.All[badge].Bar);
         var (place, people) = (1, 1);
-        foreach (var other in _measured.GetValueOrDefault(badge) ?? Array.Empty<(Guid Person, double Value)>())
+        foreach (var other in MeasuredFor(badge))
         {
             if (other.Person == year.Person) continue;
 
             people++;
-            if (bar.PutsAhead(other.Value, own)) place++;
+            if (bar.PutsAhead(other.Measured.Value, own)) place++;
         }
 
         return new BadgeRank(place, people);
@@ -32,7 +24,19 @@ internal sealed class BadgeRanks
     public bool IsAnybodyAheadOf(PlayersYear year, Badge2026 badge, IReadOnlyCollection<Guid> among)
     {
         var (own, bar) = (year.ValueOf(badge), Badges.All[badge].Bar);
-        return _measured[badge].Any(other => among.Contains(other.Person) && bar.PutsAhead(other.Value, own));
+        return MeasuredFor(badge).Any(other => among.Contains(other.Person) && bar.PutsAhead(other.Measured.Value, own));
+    }
+
+    public bool IsAnybodyElseHolding(Badge2026 one, Badge2026 andTheOther, Guid leavingOut)
+    {
+        var holders = MeasuredFor(andTheOther).Where(other => other.Measured.IsEarned).Select(other => other.Person).ToHashSet();
+        return MeasuredFor(one).Any(other => other.Measured.IsEarned && other.Person != leavingOut && holders.Contains(other.Person));
+    }
+
+    private IReadOnlyList<(Guid Person, MeasuredBadge Measured)> MeasuredFor(Badge2026 badge)
+    {
+        if (!_measured.TryGetValue(badge, out var measured)) _measured[badge] = measured = measuredFor(badge).ToArray();
+        return measured;
     }
 }
 

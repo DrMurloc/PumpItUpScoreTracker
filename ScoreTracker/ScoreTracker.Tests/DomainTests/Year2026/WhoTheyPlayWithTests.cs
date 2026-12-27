@@ -65,15 +65,12 @@ public sealed class WhoTheyPlayWithTests
     public void TogetherIsTheSameSongAtMostOneSecondApartOnAnyOfItsCharts(string song, string other, int secondsLater,
         int times)
     {
-        var play = new RecapPlayBuilder().On(new ChartBuilder().WithSongName(song).WithLevel(8).Build()).At(Evening);
-        var partner = Guid.NewGuid();
-        var together = new FinishedTogether(new[]
-        {
-            (partner, new RecapPlayBuilder().On(new ChartBuilder().WithSongName(other).WithType(ChartType.Double)
-                .WithLevel(18).Build()).At(Evening.AddSeconds(secondsLater)).Build())
-        });
+        var chart = new ChartBuilder().WithSongName(song).WithLevel(8).Build();
+        var partner = new RecapPlayerBuilder().Played(new ChartBuilder().WithSongName(other).WithType(ChartType.Double).WithLevel(18).Build(),
+            Evening.AddSeconds(secondsLater)).Build();
+        var together = new EverybodyBuilder().WithCharts(chart).With(partner).Build().Crowd.Together;
 
-        Assert.Equal(times, together.SongsWithEachOther(Guid.NewGuid(), new[] { play.Build() })[partner].Count());
+        Assert.Equal(times, together.SongsWithEachOther(Guid.NewGuid(), [new RecapPlayBuilder().On(chart).At(Evening).Build()])[partner.Id].Count());
     }
 
     [Fact]
@@ -143,7 +140,8 @@ public sealed class WhoTheyPlayWithTests
         var player = new RecapPlayerBuilder().Played(AMadeUpYear.Plays(80, i => Charts[i % 60]).InSessionsOf(20),
             MixEnum.Rise).Build();
 
-        Assert.Empty(Badges.Of(player, new Crowd(new EverybodyBuilder().With(player).Build())));
+        var year = new PlayersYear(player, new EverybodyBuilder().With(player).Build().Crowd);
+        Assert.All(Badges.All.Keys, badge => Assert.Null(year.Measured(badge)));
     }
 
     private static RecapPlayer BothWays(int feet, int hands, int ties)

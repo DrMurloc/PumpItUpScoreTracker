@@ -12,7 +12,7 @@ internal static class TheYearInNumbers
         return StepsOf(player.OnEveryMix().SelectMany(mix => mix.Plays));
     }
 
-    public static NumbersSlide? Of(TheirYear year, WhatHappened what, Morning morning)
+    public static NumbersSlide? Of(TheirYear year, WhatHappened what, Everybody everybody)
     {
         var player = year.Year.Player;
         var mixes = player.OnEveryMix().Where(mix => mix.Plays.Count > 0).ToArray();
@@ -23,7 +23,7 @@ internal static class TheYearInNumbers
         var scores = mixes.SelectMany(mix => mix.Plays.Where(play => play is { IsBroken: false, Score: not null })
             .Select(pass => (mix.Mix, Score: PhoenixScore.From(pass.Score!.Value)))).ToArray();
         var platesOf = year.IsOnRiseAlone && player.Scores.Mixes.ContainsKey(MixEnum.Rise) ? MixEnum.Rise : MixEnum.Phoenix2;
-        var fewer = morning.PlayersWithFewerSteps(year.Year.Person, StepsOf(plays));
+        var fewer = everybody.PlayersWithFewerSteps(year.Year.Person, StepsOf(plays));
         return new NumbersSlide(MixesOf(mixes), TheStart.IsOnAKeyboard(year, what))
         {
             PercentOfPlayersWithFewerSteps = fewer.Part * 2 >= fewer.All ? fewer.InWholePercent : null,

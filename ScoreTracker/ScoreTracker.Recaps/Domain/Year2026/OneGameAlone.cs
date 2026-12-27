@@ -10,16 +10,16 @@ internal static class OneGameAlone
     private const int CoOpsToTell = 5;
     private const int ChartsOnTwoMixes = 5;
 
-    public static RecapDeck Of(RecapDeck deck, TheirYear year, bool isNew, Morning morning)
+    public static RecapDeck Of(RecapDeck deck, TheirYear year, bool isNew, Others others)
     {
-        return year.IsOnRiseAlone ? OnRiseAlone(deck, year, isNew) : OnPhoenixAlone(deck, year, isNew, morning);
+        return year.IsOnRiseAlone ? OnRiseAlone(deck, year, isNew) : OnPhoenixAlone(deck, year, isNew, others);
     }
 
-    private static RecapDeck OnPhoenixAlone(RecapDeck deck, TheirYear year, bool isNew, Morning morning)
+    private static RecapDeck OnPhoenixAlone(RecapDeck deck, TheirYear year, bool isNew, Others others)
     {
         var passed = HardestFirst.Of(year.Phoenix);
         var hardest = passed.FirstOrDefault();
-        var ahead = AheadOfTheMost.WorthASlide(year.Phoenix, year.Year.Person, morning.BestPasses[MixEnum.Phoenix], false);
+        var ahead = AheadOfTheMost.WorthASlide(year.Phoenix, others.BestPassesOn(year.Phoenix), false);
         var perfect = passed.Where(chart => chart.BestScore == RecapPlay.PerfectScore).ToArray();
         var best = passed.OrderByDescending(chart => chart.BestScore).ThenBy(chart => chart.Chart.FullName(), StringComparer.Ordinal).FirstOrDefault();
         return deck with
