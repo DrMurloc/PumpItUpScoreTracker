@@ -41,6 +41,7 @@ page under the app bar MUST open a live connection, the pages in the table inclu
 | The chart page | `/Charts/{MixSlug}/{SongSlug}/{DifficultySlug}` |
 | Charts | `/Charts` (what each part waits for is in CHARTS-025) |
 | Weekly Charts | `/WeeklyCharts` |
+| Sessions | `/Player/{UserIdParam:guid}/Sessions` (what each part waits for is in SESSION-025) |
 | Tier Lists, for a visitor who is not signed in | `/TierLists`, `/TierLists/{ChartTypeRoute}/{LevelRoute}` (what each part waits for is in TIERS-028) |
 | Mix Changes | `/MixChanges`, `/MixChanges/{FromSlug}/{ToSlug}` (what each part waits for is in MIXDIFF-016) |
 | PIU Scores Leaderboards | `/Leaderboards`, `/Leaderboards/Rankings`, `/Leaderboards/Challenges`, `/Leaderboards/Numbers`, `/Leaderboards/Numbers/{Number}`, `/Leaderboards/HowItsCounted` |
