@@ -1,0 +1,82 @@
+@using ScoreTracker.Components.Theming
+
+<WeekStyles />
+
+<div class="wk-page" data-mix="@Palettes.SlugFor(Theme)">
+    <PageFrame>
+        <div class="wk-layout">
+            <header class="wk-head">
+                <h1>@L["Weekly Charts"]</h1>
+                <p><span data-show="undocked">@L["New charts Monday, midnight ET"]</span>@if (_left != null) {<span data-show="undocked"> · </span>@_left}</p>
+            </header>
+            @if (_boards.Count == 0)
+            {
+                <div class="wk-none"><EmptyState Words="@L["This week's charts post Monday at midnight ET."]" /></div>
+            }
+            else
+            {
+                <div class="wk-boards">
+                    <SwipeBoards Deck="@Deck" Keys="_keys" Open="@_open" Context="key"><BoardOfTheWeek Board="_boards[key.Id]" Id="@key.Id" Mix="Mix" Reader="Reader" Flags="Flags" /></SwipeBoards>
+                </div>
+                <aside class="wk-side" aria-label="@L["The week’s charts"]"><WeekDeck Deck="@Deck" Size="DeckSize.Ladder" Keys="_keys" Open="@_open" Mix="Mix" /></aside>
+            }
+        </div>
+        @if (IsMaintainer)
+        {
+            <p class="wk-admin"><Button Kind="Kind.Quiet" Size="LibrarySize.Small" data-rotate>@L["Process Weekly Charts"]</Button></p>
+        }
+        @if (_boards.Count > 0)
+        {
+            <Dialog Id="wk-all" Title="@WeekWords.Charts(_boards.Count, L)" Eyebrow="@L["New charts Monday, midnight ET"]" Flush="true"><div class="wk-all"><WeekDeck Deck="@Deck" Size="DeckSize.Ladder" Keys="_keys" Open="@_open" Mix="Mix" /></div></Dialog>
+        }
+    </PageFrame>
+    @if (_boards.Count > 0)
+    {
+        <div class="wk-dock">
+            <div class="piu-page">
+                <div class="wk-bar" role="group" aria-label="@L["The week’s charts"]">
+                    <button type="button" class="wk-pull" commandfor="wk-all" command="show-modal" aria-label="@L["All charts by name"]"><Icon Name="IconName.Expand" /></button>
+                    <ActivityLine Deck="@Deck" Keys="_keys" Open="@_open" />
+                    <WeekDeck Deck="@Deck" Keys="_keys" Open="@_open" Mix="Mix" />
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<script src="@Assets["js/weekly-charts.js"]"></script>
+
+@code {
+    private const string Deck = "week";
+
+    private IReadOnlyDictionary<string, WeekBoard> _boards = new Dictionary<string, WeekBoard>();
+    private IReadOnlyList<DeckKey> _keys = [];
+    private string? _open;
+    private string? _left;
+
+    [Parameter] [EditorRequired] public WeekView Week { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public MixEnum Theme { get; set; }
+
+    [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
+
+    [Parameter] public User? Reader { get; set; }
+
+    [Parameter] public bool IsMaintainer { get; set; }
+
+    [Parameter] public string? Asked { get; set; }
+
+    [Parameter] public IReadOnlyDictionary<Name, Uri> Flags { get; set; } = new Dictionary<Name, Uri>();
+
+    protected override void OnParametersSet()
+    {
+        _boards = WeekKeys.ById(Week.Boards);
+        _keys = _boards.Select(board => new DeckKey(board.Key, board.Value.Chart)
+        {
+            Players = board.Value.Rows.Count, YourPlace = board.Value.Yours?.Place, Hint = WeekWords.NextPlace(board.Value.Yours, L)
+        }).ToArray();
+        _open = WeekKeys.OpenOf(_boards, Asked, Week.OpensOn);
+        _left = WeekWords.Left(Week.EndsAt, Now, L);
+    }
+}

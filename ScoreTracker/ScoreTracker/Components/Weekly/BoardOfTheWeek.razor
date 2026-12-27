@@ -1,0 +1,87 @@
+<OpenBoard Chart="Board.Chart" Eyebrow="@WeekWords.Players(Board.Rows.Count, L)">
+    <Actions>
+        <span class="wk-walk" data-show="undocked">
+            <IconButton Icon="IconName.Previous" Label="@L["Previous chart"]" Kind="Kind.Secondary" Size="LibrarySize.Small" data-walk="ArrowLeft" aria-keyshortcuts="ArrowLeft" />
+            <IconButton Icon="IconName.Next" Label="@L["Next chart"]" Kind="Kind.Secondary" Size="LibrarySize.Small" data-walk="ArrowRight" aria-keyshortcuts="ArrowRight" />
+        </span>
+        @if (Board.Rows.Count > 0)
+        {
+            @Record(Kind.Secondary)
+        }
+    </Actions>
+    <ChildContent>
+        @if (Board.Rows.Count > 0)
+        {
+            <Board Rows="_rows" Columns="_columns" You="_waiting" UnderYou="@_underYou" Count="_rows.Length" Empty="" aria-label="@($"{Board.Chart.Song.Name} {Board.Chart.DifficultyString}")" />
+        }
+        else
+        {
+            <OpenPlace Title="@L["First place is open"]"><Actions>@Record(Kind.Primary)</Actions></OpenPlace>
+        }
+    </ChildContent>
+    <Foot>
+        @if (Reader == null)
+        {
+            <div class="wk-invite"><p>@WeekWords.Invitation(Mix.HasOfficialSite(), L)</p><Button Size="LibrarySize.Small" Icon="IconName.SignIn" Href="@SignInReturnUrl.Append("/Login", $"/WeeklyCharts?chart={Id}")">@L["Sign in"]</Button></div>
+        }
+        <SignKey Marks="[]" Imported="Board.Rows.Any(row => row.IsImported)" />
+    </Foot>
+</OpenBoard>
+
+@code {
+    private Entry[] _rows = [];
+    private ScoreTracker.Components.Column<Entry>[] _columns = [];
+    private Entry? _waiting;
+    private RenderFragment? _underYou;
+
+    [Parameter] [EditorRequired] public WeekBoard Board { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string Id { get; set; } = "";
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] public User? Reader { get; set; }
+
+    [Parameter] public IReadOnlyDictionary<Name, Uri> Flags { get; set; } = new Dictionary<Name, Uri>();
+
+    protected override void OnParametersSet()
+    {
+        _columns =
+        [
+            new(L["When"], entry => @<text>@if (entry.At is { } at) {<Time At="at" As="TimeStyle.InWeek" />}</text>) { Drop = 2, Brief = "{0}", Quiet = true },
+            new(L["Score"], entry => @<text>@if (entry.Score is { } score) {<Score Value="score" Mix="entry.Mix" />}</text>)
+        ];
+        _rows = Board.Rows.Select(EntryOf).ToArray();
+        _waiting = Reader == null || Board.Yours != null ? null : new Entry(CardOf(Reader), Mix) { Mark = PlayerMark.You };
+        _underYou = _waiting == null ? WeekWords.NextPlaceInBold(Board.Yours, L) : @<text>@L["You’re not on it yet"]</text>;
+    }
+
+    private Entry EntryOf(WeekRow row) => new(row.Player == null ? new PlayerCard("") { HasLeft = true } : CardOf(row.Player), Mix)
+    {
+        Place = row.Place,
+        Mark = row.UserId == Reader?.Id ? PlayerMark.You : PlayerMark.None,
+        Proof = row.IsImported ? ScoreProof.Imported : null,
+        Score = new ScoreEntry(row.Score, row.IsBroken ? ScoreResult.Broken : row.Plate),
+        At = row.ScoreSetAt
+    };
+
+    private PlayerCard CardOf(User player) => new(player.Name)
+    {
+        Picture = player.ProfileImage.ToString(),
+        Country = player.Country?.ToString(),
+        Flag = player.Country is { } country ? Flags.GetValueOrDefault(country)?.ToString() : null,
+        IsPrivate = !HasAPage(player),
+        Href = HasAPage(player) ? $"/Player/{player.Id}" : null
+    };
+
+    private bool HasAPage(User player) => player.IsPublic || player.Id == Reader?.Id;
+
+    private RenderFragment Record(Kind kind) => @<text>@if (Reader != null) {<Button Kind="kind" Size="LibrarySize.Small" Icon="IconName.Add" data-record="@Board.Chart.Id">@L["Record"]</Button>}</text>;
+
+    private sealed record Entry(PlayerCard Player, MixEnum Mix) : BoardEntry(Player, Mix)
+    {
+        public ScoreEntry? Score { get; init; }
+
+        public DateTimeOffset? At { get; init; }
+    }
+}

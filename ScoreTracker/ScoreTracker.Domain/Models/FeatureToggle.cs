@@ -17,7 +17,10 @@ public enum FeatureToggle
     Recap2026,
 
     [FeatureToggleInfo("New Account page")]
-    AccountPage
+    AccountPage,
+
+    [FeatureToggleInfo("Weekly Charts, one open board")]
+    OpenBoard
 }
 
 [AttributeUsage(AttributeTargets.Field)]
