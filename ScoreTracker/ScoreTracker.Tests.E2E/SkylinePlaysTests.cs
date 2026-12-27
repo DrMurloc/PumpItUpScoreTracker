@@ -17,7 +17,6 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
 
     private static readonly DateTimeOffset FirstNight = new(2026, 9, 1, 12, 0, 0, TimeSpan.Zero);
     private static readonly TimeSpan AMoment = TimeSpan.FromSeconds(1);
-    private static readonly LocatorAssertionsToBeVisibleOptions Patiently = new() { Timeout = 60_000 };
 
     private readonly List<Guid> _sessions = [];
     private IBrowserContext _browser = null!;
@@ -94,9 +93,9 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
         var before = await PlacesAsync();
 
         mayComeUp.SetResult();
-        await Expect(Standings.First).ToHaveTextAsync("#2 of 4 peers", new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 });
+        await Expect(Standings.First).ToHaveTextAsync("#2 of 4 peers");
 
-        await Expect(March).ToHaveCountAsync(isYours ? 1 : 0, new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
+        await Expect(March).ToHaveCountAsync(isYours ? 1 : 0);
         await Expect(_page.Locator("[data-sn-first]")).ToHaveCountAsync(0);
         PagePlaces.NothingMoved(before, await PlacesAsync());
     }
@@ -126,7 +125,7 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
     public async Task ACardShowsItsSessionInPlaceAndTheTopComesBackIntoView()
     {
         await _page.GotoAsync(Address);
-        await Expect(Standings.First).ToBeVisibleAsync(Patiently);
+        await Expect(Standings.First).ToBeVisibleAsync();
         await _page.EvaluateAsync("() => { window.isTheSamePage = true; }");
         await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Next page" }).ClickAsync();
 
@@ -148,7 +147,7 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
     {
         await _page.SetViewportSizeAsync(wide, high);
         await _page.GotoAsync(Address);
-        await Expect(Standings.First).ToBeVisibleAsync(Patiently);
+        await Expect(Standings.First).ToBeVisibleAsync();
         await Expect(Rows).ToHaveCountAsync(atFirst);
 
         await _page.Locator("[data-sn-live] [data-sn-more]").ClickAsync();
@@ -165,20 +164,20 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
     {
         await SignInAsync();
         await _page.GotoAsync(Address);
-        await Expect(Standings.First).ToBeVisibleAsync(Patiently);
+        await Expect(Standings.First).ToBeVisibleAsync();
 
         await Rows.First.Locator(".name").ClickAsync();
-        await Expect(ChartDialog).ToBeVisibleAsync(Patiently);
+        await Expect(ChartDialog).ToBeVisibleAsync();
         await CloseAsync();
 
         await Rows.Filter(new LocatorFilterOptions { Has = _page.Locator(".peers > button") }).First.Locator(".piu-score").ClickAsync();
         await _page.Locator(".piu-standing .row").First.ClickAsync();
-        await Expect(ChartDialog.Locator("[data-testid='cdt-tab-Leaderboard'][aria-selected=true]")).ToBeVisibleAsync(Patiently);
+        await Expect(ChartDialog.Locator("[data-testid='cdt-tab-Leaderboard'][aria-selected=true]")).ToBeVisibleAsync();
         await Expect(_page.Locator(".piu-standing")).ToBeHiddenAsync();
         await CloseAsync();
 
         await Rows.First.Locator(".piu-judge").ClickAsync();
-        await Expect(_page.GetByTestId("score-breakdown-dialog")).ToBeVisibleAsync(Patiently);
+        await Expect(_page.GetByTestId("score-breakdown-dialog")).ToBeVisibleAsync();
 
         async Task CloseAsync()
         {
