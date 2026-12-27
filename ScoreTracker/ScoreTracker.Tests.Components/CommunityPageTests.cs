@@ -565,6 +565,8 @@ public sealed class CommunityPageTests : CommunityPageTestBase
         var (sessions, wins) = (Numbers(page).GetProperty("sessions"), Numbers(page).GetProperty("wins"));
         Assert.Equal([0, 1], sessions.EnumerateArray().Select(session => session[0].GetInt32()));
         Assert.Equal(("12", "[S] ADVANCED LV.7"), (sessions[1][3][2].GetString(), wins[sessions[1][4][0].GetInt32()][1].GetString()));
+        Assert.Single(page.FindAll(".cm-hearth > [data-cm-session]"));
+        Assert.Single(page.FindAll("[data-cm-pool] [data-cm-pattern=face]"));
     }
 
     [Theory]
