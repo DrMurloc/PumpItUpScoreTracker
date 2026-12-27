@@ -57,7 +57,7 @@ public sealed class LabPage : ComponentBase
             "LiveChoices" => Draw.Live<Choices>(),
             "Lists" => Draw.Part<Lists>(),
             "LiveLists" => Draw.Live<Lists>(),
-            "Scores" => Draw.Part<Scores>(),
+            "StillScores" => Draw.Part<StillScores>(),
             "LiveScores" => Draw.Live<Scores>(),
             "Picks" => Draw.Part<Picks>(),
             "LivePicks" => Draw.Live<Picks>(),
