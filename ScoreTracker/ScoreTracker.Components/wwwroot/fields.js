@@ -67,7 +67,7 @@
   PIU.figures = { typed, finish, showItsEnds };
 })();
 (() => {
-  const FIGURE = '.piu-box [data-figure]', DAY = '.piu-box[data-date] > input', BOX = `:is(.piu-field > .piu-box[data-text] > :is(input, textarea), ${FIGURE}, ${DAY}, .piu-picker .piu-box > input[role=combobox])`, TICK = '.piu-login > .keep input[type=checkbox]', PAUSE = 300, PAUSE_IN_A_SEARCH = 250, ALOUD = 900, A_LOOK = 30, MOST_A_MESSAGE_CARRIES = 16000;
+  const FIGURE = '.piu-box [data-figure]', DAY = '.piu-box[data-date] > input', BOX = `:is(.piu-field > .piu-box[data-text] > :is(input, textarea), ${FIGURE}, ${DAY}, .piu-picker .piu-box > input[role=combobox], .piu-scorefield > .slot > .digits > input)`, TICK = '.piu-login > .keep input[type=checkbox]', PAUSE = 300, PAUSE_IN_A_SEARCH = 250, ALOUD = 900, A_LOOK = 30, MOST_A_MESSAGE_CARRIES = 16000;
   const kept = new WeakMap(), waiting = new Set(), grows = CSS.supports('field-sizing', 'content'); let isDown = false;
   const of = box => kept.get(box) ?? kept.set(box, { told: 0, at: [null] }).get(box), near = (e, what) => e.target.closest?.(what), part = (box, what) => box.closest('.piu-field')?.querySelector(what), isFigure = box => box.matches(FIGURE);
   const isDay = box => box.matches(DAY), isHalfTyped = box => box.validity.badInput, isAYearBegun = box => isDay(box) && box.value !== '' && box.value < '1000', showWhetherEmpty = box => box.toggleAttribute('data-empty', !box.value && !isHalfTyped(box));
@@ -159,5 +159,6 @@
   const tellNow = box => { if (waiting.has(box)) tell(box); };
   const pickedIn = (box, text) => { const mine = of(box); clearTimeout(mine.soon); waiting.delete(box); Object.assign(mine, { text, isWriting: false }); box.value = text; };
   const putThePickBack = (box, was) => { const [pick] = was.split(' ', 1); pickedIn(box, was.slice(pick.length + 1)); box.closest('.piu-picker').dataset.pick = pick; sayWriting(box, false, false, { isTakenBack: true, pick: +pick }); };
-  Object.assign(PIU, { type, write, tellNow, pickedIn, tellAllIn, heard, takeBack, putThePickBack });
+  const thatIsAll = box => sayWriting(box, !!of(box).isWriting, false, { thatIsAll: true });
+  Object.assign(PIU, { type, write, thatIsAll, tellNow, pickedIn, tellAllIn, heard, takeBack, putThePickBack });
 })();

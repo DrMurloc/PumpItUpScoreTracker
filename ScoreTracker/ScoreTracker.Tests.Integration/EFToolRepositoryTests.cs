@@ -118,6 +118,19 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SHARE-007")]
+    public async Task OnlyTheToolsAskedForAreNamed()
+    {
+        var repository = BuildRepository();
+        var planner = await SaveTool(repository, "Planner");
+        var tracker = await SaveTool(repository, "Tracker");
+        await SaveTool(repository, "Digger");
+
+        Assert.Equal(new[] { "Planner", "Tracker" }, (await repository.GetNames(new[] { tracker.Id, planner.Id })).Order());
+        Assert.Empty(await repository.GetNames(Array.Empty<Guid>()));
+    }
+
+    [Fact]
     [Trait("Verifies", "SHARE-003")]
     public async Task AToolWhoseMakerHasNoDiscordIsNeverReachedByBlanketConsent()
     {

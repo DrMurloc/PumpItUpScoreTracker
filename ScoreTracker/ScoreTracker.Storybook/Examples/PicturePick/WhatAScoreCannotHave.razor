@@ -1,0 +1,25 @@
+<div class="pg-how">
+    <Segmented T="int" Label="Score" Block="true" Items="_scores" Value="_score" ValueChanged="Type" />
+    <PicturePick Label="Plate" Optional="true" Art="ArtKind.Plate" Mix="MixEnum.Phoenix2" IsOff="plate => !CanHave(plate)" Value="@_plate" ValueChanged="Pick" />
+</div>
+
+@code {
+    private const int Best = 1_000_000;
+    private const string PerfectGame = "Perfect Game";
+
+    private static readonly Choice<int>[] _scores = [new(980_000, "980,000"), new(Best, "1,000,000")];
+
+    private int _score = 980_000;
+    private string? _plate = "Marvelous Game";
+    private string? _before = "Marvelous Game";
+
+    private bool CanHave(string plate) => plate == PerfectGame == (_score == Best);
+
+    private void Type(int score) => (_score, _plate) = (score, score == Best ? PerfectGame : _before);
+
+    private void Pick(string? plate)
+    {
+        _plate = plate;
+        if (_score != Best) _before = plate;
+    }
+}

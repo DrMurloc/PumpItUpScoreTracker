@@ -1,0 +1,65 @@
+<div class="pg-frame" data-trip @onopenchanged="Follow">
+    <div class="pg-bar"><span class="where" translate="no" role="status"><i>piuscores.arroweclip.se</i><b>@Address</b></span>@if (_at is Stop.Home or Stop.Rivals) {<Button Size="Size.Small" Kind="Kind.Quiet" Icon="IconName.Restart" OnClick="() => _at = Stop.Invited">Start again</Button>}</div>
+    <div class="pg-page pg-short">
+        @switch (_at)
+        {
+            case Stop.Invited:
+                <LandingCard Title="Haneul invites you to track them as a rival" Note="@Says" Yes="Sign in to add them" Address="@Invite" Who="Haneul" />
+                break;
+            case Stop.SigningIn:
+                <Gate Reason="GateReason.SignIn" Title="Sign in" Note="New here? Signing in creates your account automatically — no forms, no site password." Address="@Invite">
+                    <Actions><SignInChoices ReturnTo="@Invite" /></Actions>
+                </Gate>
+                break;
+            case Stop.Back:
+                <LandingCard Title="Haneul invites you to track them as a rival" Note="@Says" Yes="Add Haneul as a rival" OnYes="Add" OnNo="() => _at = Stop.Home" Busy="_isAdding" Who="Haneul" />
+                break;
+            case Stop.Added:
+                <LandingCard Title="Haneul" Yes="Add Haneul as a rival" Done="They’re already one of your rivals." Who="Haneul"><Actions><Button Kind="Kind.Primary" OnClick="() => _at = Stop.Rivals">Go to Rivals</Button></Actions></LandingCard>
+                break;
+            case Stop.Rivals:
+                <div class="pg-in"><Panel Title="Your rivals" Flush="true"><Board Rows="_rivals" Columns="_pumbility" Count="_rivals.Length" Empty="No rivals yet." aria-label="Your rivals" /></Panel></div>
+                break;
+            default:
+                <div class="pg-in"><Panel Title="Weekly Charts" Flush="true"><div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">@foreach (var chart in _thisWeek) {<ChartRow Item="chart" />}</div></div></Panel></div>
+                break;
+        }
+    </div>
+</div>
+
+@code {
+    private const string Invite = "/Rivals/Invite/7Q4K-2M9X-BTRH";
+    private const string Says = "Add them as a rival, and their scores are beside yours.";
+
+    private static readonly ChartItem[] _thisWeek = [.. new[] { "Dancing S20", "Giselle D22", "Hi Bi D22" }.Select(chart => SampleScores.On(chart, MixEnum.Phoenix2) with { Yours = [], Value = null })];
+
+    private static readonly Column<SampleEntry>[] _pumbility = [new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))];
+
+    private static readonly SampleEntry[] _rivals = [.. new[] { SamplePlayers.Haneul, SamplePlayers.Twistr, SamplePlayers.Brackets, SamplePlayers.Rocio }.Select(player => SampleRanking.Of(player) with { Was = null, Mark = PlayerMark.None })];
+
+    private static readonly RenderFragment Haneul = @<PlayerFace Player="SamplePlayers.Haneul" Size="ArtSize.Page" />;
+
+    private Stop _at;
+    private bool _isAdding;
+
+    private string Address => _at switch { Stop.SigningIn => $"/Login?returnUrl={Invite}", Stop.Rivals => "/Rivals", Stop.Home => "/", _ => Invite };
+
+    private void Follow(OpenChangedEventArgs link) => _at = _at == Stop.Invited ? Stop.SigningIn : Stop.Back;
+
+    private async Task Add()
+    {
+        _isAdding = true;
+        await Task.Delay(800);
+        (_isAdding, _at) = (false, Stop.Added);
+    }
+
+    private enum Stop
+    {
+        Invited,
+        SigningIn,
+        Back,
+        Added,
+        Rivals,
+        Home
+    }
+}

@@ -1,0 +1,46 @@
+<Dialog Title="Choose an avatar" Size="Size.Large" data-inline>
+    <ChildContent>
+        <div class="pg-avbox"><div class="pg-av">
+            <div class="big">
+                <span class="pic"><img src="@(_isSecond ? _on.Second : _on.Picture)" alt="" /><span data-instead>@_on.Name</span></span><b translate="no">@_on.Name</b><small>@(IsMine ? "Now" : "")</small>
+                <div class="in"><Tag Words="Phoenix 2" /><Tag Words="Phoenix" />@if (_on.IsInXX) {<Tag Words="XX" />}</div>
+                @if (_on.Second != null)
+                {
+                    <div class="two" role="group" aria-label="Two versions">
+                        <span class="piu-eyebrow">Two versions</span>
+                        <button type="button" aria-pressed="@(_isSecond ? "false" : "true")" aria-label="First picture" @onclick="() => _isSecond = false"><img src="@_on.Picture" alt="" /><span data-instead>1</span></button>
+                        <button type="button" aria-pressed="@(_isSecond ? "true" : "false")" aria-label="Second picture" @onclick="() => _isSecond = true"><img src="@_on.Second" alt="" /><span data-instead>2</span></button>
+                    </div>
+                }
+            </div>
+            <div class="all">
+                <TextField InputType="TextType.Search" Label="Search avatars" @bind-Value="_typed" />
+                <p class="many" role="status">@(_typed.Length == 0 ? $"{Found.Length} avatars" : $"{Found.Length} of {SampleAvatars.All.Count}")</p>
+                <PicturePick Label="Avatar" Items="Found" Value="@_on.Name" ValueChanged="Pick" style="--tall:20.5rem" />
+                @if (Found.Length == 0)
+                {
+                    <EmptyState Small="true" Words="No avatar by that name." />
+                }
+            </div>
+        </div></div>
+    </ChildContent>
+    <Foot><Button Kind="Kind.Primary" Disabled="IsMine" OnClick="() => _mine = (_on, _isSecond)">Use this avatar</Button></Foot>
+</Dialog>
+
+@code {
+    private (SampleAvatar Avatar, bool IsSecond) _mine = (SampleAvatars.All.Single(avatar => avatar.Name == "Michael"), false);
+    private SampleAvatar _on = SampleAvatars.All.Single(avatar => avatar.Name == "Michael");
+    private bool _isSecond;
+    private string _typed = "";
+
+    private bool IsMine => _mine == (_on, _isSecond);
+
+    private PictureChoice[] Found => SampleAvatars.All.Where(avatar => avatar.Name.Contains(_typed.Trim(), StringComparison.OrdinalIgnoreCase))
+        .Select(avatar => new PictureChoice(avatar.Name, avatar.Name) { Picture = avatar.Picture, Second = avatar.Second, Mark = avatar == _mine.Avatar ? "Now" : null }).ToArray();
+
+    private void Pick(string? name)
+    {
+        _on = name == null ? _mine.Avatar : SampleAvatars.All.Single(avatar => avatar.Name == name);
+        _isSecond = _on == _mine.Avatar && _mine.IsSecond;
+    }
+}

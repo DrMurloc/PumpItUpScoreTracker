@@ -13,6 +13,7 @@ internal sealed class ToolAccessSaga :
     IRequestHandler<BlockToolCommand>,
     IRequestHandler<SetShareWithAllToolsCommand>,
     IRequestHandler<GetMyToolConnectionsQuery, IReadOnlyList<PlayerToolConnectionRecord>>,
+    IRequestHandler<GetToolsReadingMeQuery, IReadOnlyList<string>>,
     IRequestHandler<GetShareWithAllToolsQuery, bool>,
     IRequestHandler<GetPublicToolsQuery, IReadOnlyList<PublicToolRecord>>,
     IRequestHandler<GetToolReadablePlayersQuery, IReadOnlyList<Guid>>,
@@ -89,6 +90,13 @@ internal sealed class ToolAccessSaga :
         }
 
         return result.OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
+    public async Task<IReadOnlyList<string>> Handle(GetToolsReadingMeQuery request,
+        CancellationToken cancellationToken)
+    {
+        var toolIds = await _reach.ToolIdsReading(_currentUser.User.Id, cancellationToken);
+        return (await _tools.GetNames(toolIds, cancellationToken)).Order(StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
     public async Task<bool> Handle(GetShareWithAllToolsQuery request, CancellationToken cancellationToken)

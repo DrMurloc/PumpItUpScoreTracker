@@ -44,30 +44,88 @@ public sealed class TheYearInNumbersTests
 
     [Fact]
     [Trait("Verifies", "Y26-023")]
-    public void AJudgedPlayCountsItsJudgmentsAFinishedOneWithoutThemItsChartsStepsAndAFailWithoutThemNothing()
+    public void AJudgedPlayCountsItsJudgmentsAFinishedOneWithoutThemItsChartsStepsPassedOrNotAndOneThatBrokeOffWithoutThemNothing()
     {
         var numbers = NumbersOf(new RecapPlayerBuilder().Played([
-            On(A("Slam", 1_050)), On(A("Conflict", 1_200)).Judged(1_100, 50, 30, 10, 10),
-            On(A("Napalm", 900)).Judged(380, 10, 0, 0, 10).CutShort(), On(A("Vector", 800)).Failed()
+            On(A("Slam", 1_050)), On(A("Conflict", 1_200)).Judged(1_100, 50, 30, 10, 10), On(A("Vook", 700)).Scoring(412_000).Failed(),
+            On(A("Napalm", 900)).Judged(380, 10, 0, 0, 10).CutShort(), On(A("Vector", 800)).CutShort()
         ]));
 
-        Assert.Equal((4, 2_650), (numbers.Plays(), numbers.Steps()));
+        Assert.Equal((5, 3_350), (numbers.Plays(), numbers.Steps()));
     }
 
     [Theory]
     [Trait("Verifies", "Y26-023")]
-    [InlineData(300, 900, true, 40)]
-    [InlineData(900, 900, true, 120)]
-    [InlineData(null, 900, true, 120)]
-    [InlineData(300, null, true, 120)]
-    [InlineData(300, 900, false, 120)]
-    public void ASongThatBrokeOffLastsAsFarAsItsJudgmentsGot(int? judged, int? steps, bool isBroken, int seconds)
+    [InlineData(300, 900, "broke off", 40)]
+    [InlineData(900, 900, "broke off", 120)]
+    [InlineData(null, 900, "broke off", 120)]
+    [InlineData(300, null, "broke off", 120)]
+    [InlineData(300, 900, "finished, not passed", 120)]
+    [InlineData(300, 900, "passed", 120)]
+    public void ASongThatBrokeOffLastsAsFarAsItsJudgmentsGot(int? judged, int? steps, string how, int seconds)
     {
         var play = On(A("Slam", steps));
         if (judged is { } hit) play.Judged(hit, 0, 0, 0, 0);
-        if (isBroken) play.Failed();
+        if (how == "broke off") play.CutShort();
+        if (how == "finished, not passed") play.Failed();
 
         Assert.Equal(TimeSpan.FromSeconds(seconds), play.Build().TimeWithTheSongOn);
+    }
+
+    private static RecapPlayerBuilder WithACollectionOf(int older)
+    {
+        RecapPlay Saved(int i, int month, int day) => On(A($"Song {i}")).At(new DateTimeOffset(2026, month, day, 12, 0, 0, TimeSpan.Zero)).WithoutADate();
+        return new RecapPlayerBuilder().Played([.. Enumerable.Range(0, older).Select(i => Saved(i, 7, 20)), Saved(older, 8, 14), On(Slam)], MixEnum.Phoenix);
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26-023")]
+    [InlineData("nothing", 2)]
+    [InlineData("2025-09-30", 2)]
+    [InlineData("2025-10-01", 9)]
+    public void AnOldCollectionThatCameInOnOneDayIsNotThisYearsUnlessTheAutumnBeforeTellsThemApart(string lastRating, int plays)
+    {
+        var player = WithACollectionOf(7);
+        if (lastRating != "nothing") player.RatedOnPhoenixBefore(DateOnly.Parse(lastRating), 17);
+
+        var numbers = NumbersOf(player, SomebodyWith(1_500));
+
+        Assert.Equal((plays, plays, plays * 1_000, plays), (numbers.Plays(), numbers.Songs, numbers.Steps(), numbers.Grades.Values.Sum()));
+        Assert.Equal(50, numbers.PercentOfPlayersWithFewerSteps);
+        Assert.Null(DeckOf(new RecapPlayerBuilder().Played([On(Slam).WithoutADate()], MixEnum.Phoenix)).Numbers);
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-023")]
+    public void SomebodyNewKeepsTheirOldCollectionAndIsHeldAgainstOthersWithoutIt()
+    {
+        var august = new DateTimeOffset(2026, 8, 14, 12, 0, 0, TimeSpan.Zero);
+        RecapPlayer Newcomer(RecapPlayerBuilder player, int stepsOnPhoenix2) => player.FirstSeen(august).Importing(august)
+            .Played([On(A("Napalm", stepsOnPhoenix2)).WithoutADate()]);
+        var (collector, alsoOnPhoenix2, onPhoenix2) = (Newcomer(WithACollectionOf(7), 10), Newcomer(WithACollectionOf(1), 4_000),
+            Newcomer(new RecapPlayerBuilder(), 3_000));
+
+        var recaps = new EverybodyBuilder().With(collector, alsoOnPhoenix2, onPhoenix2).WorkedOut().Recaps;
+
+        (int, int, int?) Told(RecapPlayer player) => recaps[player.Id].Deck.Numbers! is var numbers
+            ? (numbers.Plays(), numbers.Steps(), numbers.PercentOfPlayersWithFewerSteps) : default;
+        Assert.Equal((10, 9_010, null), Told(collector));
+        Assert.Equal((4, 7_000, 66), Told(alsoOnPhoenix2));
+        Assert.Equal((1, 3_000, null), Told(onPhoenix2));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-007")]
+    public void MoreStepsThanAnybodyMakesStopNobodysRecap()
+    {
+        RecapPlay TwoBillion() => On(Slam).Judged(2_000_000_000, 0, 0, 0, 0);
+        var flooded = new RecapPlayerBuilder().Played([TwoBillion(), TwoBillion()]).Played([TwoBillion()], MixEnum.Phoenix).Build();
+        var other = SomebodyWith(1_000);
+
+        var recaps = new EverybodyBuilder().With(flooded, other).WorkedOut().Recaps;
+
+        Assert.Equal((200_000_000, 100_000_000), (recaps[flooded.Id].Deck.Numbers!.Steps(), recaps[flooded.Id].Deck.Numbers!.Judged!.Perfects));
+        Assert.Equal(1_000, recaps[other.Id].Deck.Numbers!.Steps());
     }
 
     [Fact]

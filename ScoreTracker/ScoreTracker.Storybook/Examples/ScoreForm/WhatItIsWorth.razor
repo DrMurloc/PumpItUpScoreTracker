@@ -1,0 +1,19 @@
+<Panel Eyebrow="Gargoyle - FULL SONG - S21" Note="with a Marvelous Game">
+    <div class="pg-calc">
+        <ScoreField Label="Your score" Mix="MixEnum.Phoenix2" @bind-Value="_score" />
+        <div class="is"><span class="label">PUMBILITY</span><b>@Whole<i>@Rest</i></b></div>
+    </div>
+</Panel>
+
+@code {
+    private static readonly SampleScore _mine = SampleScores.Of("Gargoyle - FULL SONG - S21");
+    private static readonly ScoringConfiguration _rules = ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix2, false);
+
+    private int? _score = _mine.Number;
+
+    private string[] Worth => _score is { } score ? _rules.GetScore(_mine.Chart, score, PhoenixPlate.MarvelousGame, false).ToString("0.00").Split('.') : ["–"];
+
+    private string Whole => Worth[0];
+
+    private string? Rest => Worth.Length > 1 ? $".{Worth[1]}" : null;
+}

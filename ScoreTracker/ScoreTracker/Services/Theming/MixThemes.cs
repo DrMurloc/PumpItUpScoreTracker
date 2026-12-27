@@ -31,10 +31,11 @@ public static class MixThemes
     public static MudTheme ThemeFor(MixEnum mix) =>
         Themes.TryGetValue(mix, out var theme) ? theme : Themes[MixEnum.Phoenix];
 
+    public static MixEnum? PinnedBy(string? overrideSetting) =>
+        Enum.TryParse<MixEnum>(overrideSetting, out var mix) && ThemedMixes.Contains(mix) ? mix : null;
+
     public static MixEnum ResolveThemeMix(string? overrideSetting, MixEnum currentMix) =>
-        Enum.TryParse<MixEnum>(overrideSetting, out var mix) && ThemedMixes.Contains(mix)
-            ? mix
-            : currentMix;
+        PinnedBy(overrideSetting) ?? currentMix;
 
     public static string CssClassFor(MixEnum mix) => mix switch
     {

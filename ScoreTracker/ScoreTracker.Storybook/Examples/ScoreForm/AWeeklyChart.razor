@@ -1,0 +1,11 @@
+<Panel Eyebrow="Weekly Charts, Odin D23">
+    <ScoreForm Chart="SampleCharts.Odin" Mix="MixEnum.Phoenix2" Before="_entry" Keep="ScoreKeep.Higher" OnSave="Enter">
+        <p class="piu-text" data-size="note" data-tone="muted">Importing with your PIUGAME login records scores automatically — manual entry is the fallback.</p>
+    </ScoreForm>
+</Panel>
+
+@code {
+    private ScoreEntry _entry = SampleScores.Of("Odin D23").Entry!;
+
+    private void Enter(ScoreEntry score) => _entry = score.Number > _entry.Number ? score : _entry;
+}

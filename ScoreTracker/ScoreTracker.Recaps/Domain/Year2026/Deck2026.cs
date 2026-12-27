@@ -20,7 +20,7 @@ internal static class Deck2026
             NameGotHereFirst = isNew ? Welcome.NameGotHereFirst(year) : null,
             Brought = isNew ? Welcome.Brought(year) : null,
             Goodbye = TheStart.Goodbye(year),
-            Numbers = TheYearInNumbers.Of(year, who.What, everybody),
+            Numbers = TheYearInNumbers.Of(year, who.What, isNew, everybody),
             Year = new YearSlide(who.What, everybody.PlayersOfEachKind(year.Year, who.What.Kind),
                 people.ClosestFirst.Where(person => everybody.YearOf(person) == who.What.Kind).ToArray()),
             Rise = OnRise.Of(year, who.What, others),

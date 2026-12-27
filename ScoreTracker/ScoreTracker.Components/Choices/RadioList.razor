@@ -1,0 +1,104 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@using Microsoft.AspNetCore.Components.Forms
+@typeparam T
+@inherits ChoiceBase
+@attribute [Says("Also takes the seven words every field has: `Label`, `Note`, `Help`, `Error`, `Optional`, `Disabled` and `Why`. They’re on the Field page.")]
+@attribute [AnswersKey("Tab", "To the picked line, then into its box and what’s under it.")]
+@attribute [AnswersKey("Down", "Picks the next one.")]
+@attribute [AnswersKey("Up", "Picks the one before.")]
+@inject IStringLocalizer L
+
+@Field.Around(this, _id, More.With(("data-picks", Heard), ("data-drawings", Drawings)), L, Lines, role: "radiogroup", look: "piu-choices piu-radios", drawsLabel: OwnName != null)
+
+@code {
+    private const string WhereTheBoxGoes = "{0}";
+
+    private readonly string _id = $"set-{Guid.NewGuid():N}"[..12];
+    private readonly Pick<T> _pick = new();
+    private readonly Dictionary<int, NameBeside> _besides = [];
+    private readonly Dictionary<int, string> _wrong = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Two answers or more. Each has a value and words, and can have a sentence under them, or be off and say why.")]
+    public IReadOnlyList<Choice<T>> Items { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The picked one. `null` when nothing is picked yet.")]
+    public T Value { get; set; } = default!;
+
+    [Parameter]
+    [Says("The box in the words of a line, where they say `{0}`: “Top {0} %”. A `NumberField` with `Inline`. It gets the line’s value. Typing in it picks the line, and picking another line leaves what was typed.")]
+    public RenderFragment<T>? Box { get; set; }
+
+    [Parameter]
+    [Says("What opens under the picked line. It gets the line’s value.")]
+    public RenderFragment<T>? Detail { get; set; }
+
+    [Parameter]
+    [Says("After a pick.")]
+    public EventCallback<T> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string? Picked => Enumerable.Range(0, Items.Count).Where(at => IsOn(Items[at])).Select(at => $"{at}").FirstOrDefault();
+
+    private bool IsOn(Choice<T> choice) => EqualityComparer<T>.Default.Equals(choice.Value, _pick.Or(Value));
+
+    private Task PickAsync(string key) => TellAsync(_pick, Items[int.Parse(key, CultureInfo.InvariantCulture)].Value, ValueChanged);
+
+    private NameBeside BesideOf(int at) => _besides.TryGetValue(at, out var beside) ? beside : _besides[at] = new NameBeside($"{_id}-{at}", $"{_id}-{at}-c") { Judge = (_, words) => Judge(at, words) };
+
+    private void Judge(int at, string? words)
+    {
+        if (_wrong.GetValueOrDefault(at) == words) return;
+        if (words == null) _wrong.Remove(at);
+        else _wrong[at] = words;
+        StateHasChanged();
+    }
+
+    private RenderFragment Lines => @<div class="piu-checks">
+        <InputRadioGroup TValue="string" Name="@_id" Value="@Picked" ValueChanged="PickAsync" ValueExpression="() => Label">
+            @for (var i = 0; i < Items.Count; i++)
+            {
+                var (at, choice) = (i, Items[i]);
+                var detail = Detail?.Invoke(choice.Value);
+                <div class="line">
+                    <label class="piu-check" @onpicked="Hear">@Inside(choice, at)</label>
+                    @if (!InContent.IsEmpty(detail))
+                    {
+                        <div class="more"><div class="in">@detail</div></div>
+                    }
+                </div>
+            }
+        </InputRadioGroup>
+    </div>;
+
+    private RenderFragment Inside(Choice<T> choice, int at)
+    {
+        var id = BesideOf(at).Id;
+        var wrong = _wrong.GetValueOrDefault(at);
+        var why = choice.Disabled ? choice.Why : null;
+        return @<text>
+            <InputRadio TValue="string" Value="@($"{at}")" disabled="@(Disabled || choice.Disabled)" aria-describedby="@(wrong != null ? $"{id}-e" : why == null ? null : $"{id}-w")" data-on="@IsOn(choice).When()" />
+            <span class="text">@WordsOf(choice, at)@if (choice.Note != null && why == null) {<small>@choice.Note</small>}</span>
+            @if (wrong != null)
+            {
+                <span class="error" id="@($"{id}-e")" role="alert">@IconArt.Draw(IconName.Wrong)<span>@wrong</span></span>
+            }
+            else if (why != null)
+            {
+                <span class="why" id="@($"{id}-w")">@why</span>
+            }
+        </text>;
+    }
+
+    private RenderFragment WordsOf(Choice<T> choice, int at)
+    {
+        if (Box == null || choice.Words.Split(WhereTheBoxGoes, 2) is not [var before, var after]) return @<text>@choice.Words</text>;
+        return @<text>@before<CascadingValue Value="BesideOf(at)" IsFixed="true">@Box(choice.Value)</CascadingValue>@after</text>;
+    }
+}

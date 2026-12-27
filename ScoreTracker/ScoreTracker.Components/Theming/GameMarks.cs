@@ -51,10 +51,20 @@ internal static class GameMarks
         FirstLetter(builder, song, null, "cover", false, true);
     };
 
-    private static void Load(RenderTreeBuilder builder, Song song, bool isEager)
+    public static RenderFragment Slice(Song song, bool isEager) => builder =>
+    {
+        builder.OpenElement(0, "img");
+        builder.AddAttribute(1, "class", "art");
+        builder.AddAttribute(2, "draggable", "false");
+        Load(builder, song, isEager, "sync");
+        builder.CloseElement();
+        FirstLetter(builder, song, null, "cover", false, false);
+    };
+
+    private static void Load(RenderTreeBuilder builder, Song song, bool isEager, string decoding = "async")
     {
         builder.AddAttribute(3, "loading", isEager ? "eager" : "lazy");
-        builder.AddAttribute(4, "decoding", "async");
+        builder.AddAttribute(4, "decoding", decoding);
         builder.AddAttribute(5, "src", song.ImagePath.ToString());
         builder.AddAttribute(6, "alt", "");
     }

@@ -1,0 +1,8 @@
+@code {
+    public static readonly AccountSetting Setting = new("visibility", l => l["Who can see you"])
+    {
+        Tab = "profile",
+        Answer = (answers, l) => answers.User.IsPublic ? l["Public, so everyone"] : l["Account: Private"],
+        Picture = answers => @<Icon Name="@(answers.User.IsPublic ? IconName.OfficialPlace : IconName.Private)" />
+    };
+}

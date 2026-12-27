@@ -1,0 +1,10 @@
+@code {
+    private static readonly int[] Bars = { 90, 70, 30 };
+
+    public static readonly AccountSetting Setting = new("data", l => l["Account: Your data"])
+    {
+        Tab = "profile",
+        Answer = (_, l) => l["Download, undo an import, delete"],
+        Picture = _ => @<span class="ac-kept">@foreach (var bar in Bars) {<i style="width:@bar%"></i>}</span>
+    };
+}

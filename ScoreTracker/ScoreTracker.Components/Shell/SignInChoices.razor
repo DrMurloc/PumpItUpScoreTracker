@@ -1,0 +1,108 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Discord, Google and PIUGAME, always in this order. Plain links, so they need neither a script nor a live page. On the account page, Disconnect and PIUGAME’s form do. An old Facebook sign-in is listed while an account has it, and never offered.")]
+@attribute [AnswersKey("Escape", "While a row asks: keeps it connected.")]
+@inject IStringLocalizer L
+@inject NavigationManager Site
+
+@if (Connected is { } connected)
+{
+    <div @attributes="More" class="piu-signin" data-rows>
+        @if (IsTheOnlyOne(SignInWay.PiuGame))
+        {
+            <Notice Tone="Tone.Caution">@L["PIUGAME logins depend on piugame.com being reachable, connect a backup sign-in method"]</Notice>
+        }
+        <ul class="piu-list" aria-label="@L["Ways to sign in"]">
+            @foreach (var way in Offered.Union(connected).Order())
+            {
+                <ListRow @key="way" Title="@NameOf(way)" Note="@StandingOf(way)" data-way-row="@NameOf(way)">
+                    <Lead>@Badge(way)</Lead>
+                    <Actions>
+                        @if (!connected.Contains(way))
+                        {
+                            <Button Size="Size.Small" Href="@(OpensAForm(way) ? null : AddressOf(way, "/Link"))" Opens="@(OpensAForm(way) ? PiuGameOpens : null)" data-connect="@NameOf(way)">@Named(L["Connect"], way)</Button>
+                        }
+                        else if (!IsTheOnlyOne(way))
+                        {
+                            <ConfirmButton Kind="Kind.Quiet" Size="Size.Small" Tone="Tone.Caution" Question="@L["Disconnect {0}?", NameOf(way)]" Yes="@L["Disconnect {0}", NameOf(way)]" Error="@L["Couldn’t disconnect {0}.", NameOf(way)]"
+                                           Note="@L["You still sign in with {0}.", connected.Where(other => other != way).Order().Select(NameOf).Aggregate((one, other) => L["{0} or {1}", one, other])]" OnConfirm="() => OnDisconnect.InvokeAsync(way)" data-disconnect="@NameOf(way)">@Named(L["Disconnect"], way)</ConfirmButton>
+                        }
+                    </Actions>
+                </ListRow>
+            }
+        </ul>
+        @Said
+    </div>
+}
+else
+{
+    <div @attributes="More" class="piu-signin">
+        @foreach (var way in Proves?.Order() ?? Offered)
+        {
+            @if (OpensAForm(way))
+            {
+                <button @key="way" type="button" class="piu-btn" data-kind="secondary" data-size="large" data-block commandfor="@PiuGameOpens" command="show-modal">@SignInWith(way)</button>
+            }
+            else
+            {
+                <a @key="way" class="piu-btn" data-kind="secondary" data-size="large" data-block href="@AddressOf(way, Proves == null ? "" : "/Verify")">@SignInWith(way)</a>
+            }
+        }
+        @Said
+    </div>
+}
+
+@code {
+    private static readonly IEnumerable<SignInWay> Offered = [SignInWay.Discord, SignInWay.Google, SignInWay.PiuGame];
+
+    [Parameter]
+    [Says("Where you come back to. A path on this site; anything else is left out, and so is a page that is itself about signing in. Without it, this page.")]
+    public string? ReturnTo { get; set; }
+
+    [Parameter]
+    [Says("Set on the account page: any of Discord, Facebook, Google and PiuGame. Each row then says Connected and offers Disconnect, or says Not connected and offers Connect.")]
+    public IReadOnlySet<SignInWay>? Connected { get; set; }
+
+    [Parameter]
+    [Says("For merging two accounts: the other one’s ways, and only those. They show it’s yours and leave you signed in as you are.")]
+    public IReadOnlySet<SignInWay>? Proves { get; set; }
+
+    [Parameter]
+    [Says("The Id of the `Dialog` that PIUGAME opens, with `LoginFields` in it. Without it, signing in goes to a page of its own, as the other two do. Connecting it and proving it have no such page, so they need the dialog and throw without it.")]
+    public string? PiuGameOpens { get; set; }
+
+    [Parameter]
+    [Says("One line under them, such as what the site keeps.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("A connected one was let go, after the row has asked. It isn’t offered on the last one.")]
+    public EventCallback<SignInWay> OnDisconnect { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string? Back => SignInReturnUrl.Sanitize(ReturnTo ?? $"/{Site.ToBaseRelativePath(Site.Uri)}");
+
+    private bool IsTheOnlyOne(SignInWay way) => Connected is { Count: 1 } connected && connected.Contains(way);
+
+    private bool OpensAForm(SignInWay way) => way == SignInWay.PiuGame && PiuGameOpens != null;
+
+    private string AddressOf(SignInWay way, string act) => SignInReturnUrl.Append(way != SignInWay.PiuGame ? $"/Login/{way}{act}" : act.Length == 0 ? "/PiuGameLogin" : throw new InvalidOperationException("Connecting and proving PIUGAME need PiuGameOpens: the site has no page of its own for them."), Back);
+
+    private string StandingOf(SignInWay way) => !Connected!.Contains(way) ? L["Not connected"]
+        : IsTheOnlyOne(way) ? L["This is your only sign-in method and cannot be disconnected"]
+        : way == SignInWay.Facebook ? L["Connected. New accounts can’t use it"]
+        : L["Connected"];
+
+    private static string NameOf(SignInWay way) => way == SignInWay.PiuGame ? "PIUGAME" : way.ToString();
+
+    private RenderFragment? Said => Note == null ? null : @<p class="note">@Note</p>;
+
+    private RenderFragment SignInWith(SignInWay way) => @<text>@Badge(way)<span class="label">@L["Sign in with {0}", NameOf(way)]</span></text>;
+
+    private static RenderFragment Named(string words, SignInWay way) => @<text>@words<span class="piu-hide">@($" {NameOf(way)}")</span></text>;
+
+    private static RenderFragment Badge(SignInWay way) => @<span class="piu-way" data-way="@way.ToString().ToLowerInvariant()" aria-hidden="true">@(way == SignInWay.PiuGame ? PiuGame : IconArt.Draw(Enum.Parse<IconName>(way.ToString())))</span>;
+
+    private static readonly MarkupString PiuGame = new("""<svg class="piu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5 7h-3v6h-4v-6H7z"/><rect x="7" y="18" width="10" height="3" rx="1"/></svg>""");
+}

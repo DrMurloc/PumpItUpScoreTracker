@@ -5,6 +5,7 @@ using ScoreTracker.Storybook.Pages.Buttons;
 using ScoreTracker.Storybook.Pages.Charts;
 using ScoreTracker.Storybook.Pages.Choices;
 using ScoreTracker.Storybook.Pages.Data;
+using ScoreTracker.Storybook.Pages.Decks;
 using ScoreTracker.Storybook.Pages.Feedback;
 using ScoreTracker.Storybook.Pages.Fields;
 using ScoreTracker.Storybook.Pages.GettingStarted;
@@ -191,6 +192,15 @@ public static class Stories
             Records = [typeof(Choice<>)],
             WorksWith = WorksWith.TheBrowser,
             Picture = ChoiceCardsPage.Picture
+        },
+        new("RadioList", "Radio list", typeof(RadioListPage), Components, "Choices")
+        {
+            Lede = "One of a few, as plain lines with a sentence under each. A line can hold a box.",
+            OtherWords = "radio group buttons options pick one number in a sentence settings",
+            Components = [typeof(RadioList<>)],
+            Records = [typeof(Choice<>)],
+            WorksWith = WorksWith.TheScript,
+            Picture = RadioListPage.Picture
         },
         new("Checkbox", "Checkbox", typeof(CheckboxPage), Components, "Choices")
         {
@@ -453,6 +463,13 @@ public static class Stories
             Picture = CodeBlockPage.Picture,
             PictureWidth = 440
         },
+        new("SignInChoices", "Sign-in choices", typeof(SignInChoicesPage), Components, "Shell")
+        {
+            Lede = "The buttons for signing in with Discord, Google or your PIUGAME account.",
+            OtherWords = "login log in oauth discord google piugame account connect ways to sign in",
+            Components = [typeof(SignInChoices)],
+            Picture = SignInChoicesPage.Picture
+        },
         new("Dock", "Dock", typeof(DockPage), Components, "Shell")
         {
             Lede = "A bar at the foot of a phone that holds this page’s main button within reach of your thumb.",
@@ -492,6 +509,16 @@ public static class Stories
             Playground = OwnScorePage.Playground,
             Picture = OwnScorePage.Picture
         },
+        new("ScoreForm", "Score form", typeof(ScoreFormPage), GameComponents, "Scores")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "Where you type a score: the number, the result, and Save.",
+            OtherWords = "record score entry submit quick record add score input plate broken number box",
+            Components = [typeof(ScoreForm), typeof(ScoreField)],
+            Records = [typeof(ScoreEntry)],
+            Picture = ScoreFormPage.Picture,
+            PictureWidth = 420
+        },
         new("GameArt", "Game art", typeof(GameArtPage), GameComponents, "Scores")
         {
             Lede = "The game’s own pictures: grades, plates, commands, flags and mix logos.",
@@ -515,6 +542,15 @@ public static class Stories
             Components = [typeof(ValueTag)],
             Picture = ValueTagPage.Picture,
             PictureWidth = 260
+        },
+        new("PicturePick", "Picture pick", typeof(PicturePickPage), GameComponents, "Scores")
+        {
+            Lede = "Pick a grade, a plate or your avatar by pressing its picture.",
+            OtherWords = "plate picker grade picker broken passed result lamp select picture picker avatar score colors",
+            Components = [typeof(PicturePick)],
+            Records = [typeof(PictureChoice)],
+            WorksWith = WorksWith.TheScript,
+            Picture = PicturePickPage.Picture
         },
         new("DifficultyBubble", "Difficulty bubble", typeof(DifficultyBubblePage), GameComponents, "Charts")
         {
@@ -653,6 +689,45 @@ public static class Stories
             Playground = BoardRowPage.Playground,
             Picture = BoardRowPage.Picture,
             PictureWidth = 420
+        },
+        new("WeekDeck", "Week deck", typeof(WeekDeckPage), GameComponents, "Decks")
+        {
+            Lede = "A week’s charts, one of them open: a reel of jackets under your thumb on a phone, a ladder of levels beside the board with more room.",
+            OtherWords = "song select carousel reel ladder weekly charts picker slider swipe tabs levels",
+            Components = [typeof(WeekDeck)],
+            Records = [typeof(DeckKey)],
+            WorksWith = WorksWith.TheScript,
+            Picture = WeekDeckPage.Picture,
+            PictureWidth = 390
+        },
+        new("DeckKey", "Deck key", typeof(DeckKeyPage), GameComponents, "Decks")
+        {
+            Lede = "One chart in a deck: its jacket, how many players, your place, and the sign of whoever you know on it.",
+            OtherWords = "jacket tile song button players place sign rival",
+            Records = [typeof(DeckKey)],
+            WorksWith = WorksWith.TheScript,
+            Picture = DeckKeyPage.Picture,
+            PictureWidth = 420
+        },
+        new("ActivityLine", "Activity line", typeof(ActivityLinePage), GameComponents, "Decks")
+        {
+            Lede = "A deck as thin bars, one for each chart and as tall as its players.",
+            OtherWords = "bars spark line players busy histogram scrubber thumb",
+            Components = [typeof(ActivityLine)],
+            Records = [typeof(DeckKey)],
+            WorksWith = WorksWith.TheScript,
+            Picture = ActivityLinePage.Picture,
+            PictureWidth = 390
+        },
+        new("SwipeBoards", "Swipe boards", typeof(SwipeBoardsPage), GameComponents, "Decks")
+        {
+            Lede = "The boards of a deck, side by side. One is open, and the next one comes along with a swipe.",
+            OtherWords = "swipe carousel table boards cards slides pages gesture flick",
+            Components = [typeof(SwipeBoards)],
+            Records = [typeof(DeckKey)],
+            WorksWith = WorksWith.TheScript,
+            Picture = SwipeBoardsPage.Picture,
+            PictureWidth = 390
         },
         new("ProgressBar", "Progress bar", typeof(ProgressBarPage), GameComponents, "Progress")
         {

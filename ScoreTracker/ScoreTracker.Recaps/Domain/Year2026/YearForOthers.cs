@@ -89,7 +89,7 @@ internal sealed record YearForOthers
             Level = player.Ratings?.CompetitiveLevel ?? 0,
             Titles = player.Titles.ToArray(),
             CoOpRung = TheirCoOps.RungOf(player),
-            Steps = TheYearInNumbers.StepsOf(player),
+            Steps = TheYearInNumbers.StepsOf(year),
             HasImportedOnASingleDay = TheStart.HasImportedOnASingleDay(player),
 
             IsOnPhoenix2 = player.Scores.Mixes.ContainsKey(MixEnum.Phoenix2),

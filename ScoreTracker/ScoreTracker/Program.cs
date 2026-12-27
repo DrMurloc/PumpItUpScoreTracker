@@ -262,6 +262,7 @@ builder.Services.AddLocalization(options => options.ResourcesPath = "Resources")
 builder.Services.AddScoped<IStringLocalizer<App>, StringLocalizer<App>>();
 builder.Services.AddScoped<IStringLocalizer>(services => services.GetRequiredService<IStringLocalizer<App>>());
 builder.Services.AddScoped<ScoreTracker.Components.Toasts>();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ChartScoringLevels>();
 builder.Services.AddScoped<DifficultyGlow>();
 builder.Services.AddScoped<FeatureGate>();
