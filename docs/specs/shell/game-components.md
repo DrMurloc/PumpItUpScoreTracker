@@ -257,3 +257,28 @@ reader who asked for less motion the other level MUST stand there at once.
 - **GIVEN** the map shows the world with titles picked
 - **WHEN** the reader presses Europe
 - **THEN** the map shows Europe's countries, each with its number of titles
+
+### Requirement: GAMELIB-025 A way up has a step for every session
+Climb MUST show how something grew: a column for each session since it began, what that session added on top, the last
+one lit, and lines for the marks on the way that say what they are. With one session there is no way up yet, and it
+MUST be a bar on its way to the next mark. In words it MUST say what grew and since when.
+
+#### Scenario: 54 days to a title
+- **GIVEN** 20 sessions added to a title since 2 October, and the last one completed it
+- **WHEN** its way up is shown
+- **THEN** there are 20 columns, and the last one is lit and passes the title's line
+
+#### Scenario: the first session
+- **GIVEN** one session began something and reached 57% of its first mark
+- **WHEN** its way up is shown
+- **THEN** it is one bar, 57% of the way to the mark
+
+### Requirement: GAMELIB-026 Tries show how far each one got
+Tries MUST show each play of a chart up to the pass as a column as high as it got into the song, in the order they
+were played, the last one lit, with the day of the first and the last. While there is no pass yet, no column MUST
+reach the top.
+
+#### Scenario: passed on the 5th try
+- **GIVEN** a player broke on a chart at 38%, 60%, 12% and 81%, and then passed it
+- **WHEN** its tries are shown
+- **THEN** there are five columns, and only the last one is full
