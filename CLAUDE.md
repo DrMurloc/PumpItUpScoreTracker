@@ -28,7 +28,7 @@ From the repo root. The solution is `ScoreTracker/ScoreTracker.sln`.
 - **Fast tests, no Docker:** `dotnet test` on `ScoreTracker/ScoreTracker.Tests`, `ScoreTracker/ScoreTracker.Tests.Api` and `ScoreTracker/ScoreTracker.Tests.Components`.
 - **Slow tests, Docker:** `dotnet test` on `ScoreTracker/ScoreTracker.Tests.Integration` and `ScoreTracker/ScoreTracker.Tests.E2E`.
 - **Exploration:** `ScoreTracker.ExplorationTests` is a workbench, not a test suite. It talks to real systems, read-only unless the owner says otherwise, and CI never runs it. Ask before running a probe that costs money, posts or signs in, and say what it costs.
-- **CI** (`azure-pipelines.yml`) builds `main`, never a pull request: whoever opens one has run its tests ([HOW-TO-TEST.md](docs/HOW-TO-TEST.md#running-the-tests) says which). A merge that changes code or tests cancels the older runs still building, runs all five suites and SonarQube, waits for the owner's approval, then applies migrations and deploys. CodeQL still reads every pull request.
+- **CI** (`azure-pipelines.yml`) builds `main`, never a pull request: whoever opens one has run its tests ([HOW-TO-TEST.md](docs/HOW-TO-TEST.md#running-the-tests) says which). A merge that changes code or tests cancels the older runs still building, runs all five suites and SonarQube, waits for the owner's approval, then applies migrations and deploys. The approval comes once the build and the fast suites have passed: a slow suite that fails shows, and doesn't stop a release. CodeQL still reads every pull request.
 
 ## Architecture conventions
 

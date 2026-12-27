@@ -7,7 +7,7 @@ using Xunit;
 namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
-///     Six rules in azure-pipelines.yml that give no error when they stop holding. What only draws the site
+///     Seven rules in azure-pipelines.yml that give no error when they stop holding. What only draws the site
 ///     (<see cref="UiSource" />) stays out of the coverage number: component and browser tests cover it, and only the
 ///     unit suite is measured, so its lines would read as covered by nothing. A change to it alone doesn't start the
 ///     integration suite, because it never reaches a database. And the storybook's browser tests run in a job of
@@ -15,15 +15,18 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 ///     project by namespace, so a filter that no longer matches would leave tests that run nowhere. For the same
 ///     reason each test of the storybook is on exactly one of its machines, one that has the engine in its name.
 ///     Those machines build without the migrations, which no page of the storybook needs, and no other job may: the
-///     site it ships would start on an old database. And a run on main cancels the older ones only when it deploys
-///     itself, or a merge of docs would stop the code before it from shipping, and only while their build stage, which
-///     it looks for by name, is unfinished.
+///     site it ships would start on an old database. A run on main cancels the older ones only when it deploys
+///     itself, or a merge of docs would stop the code before it from shipping: a whole run while its build stage is
+///     unfinished, and after that only its slow suites, because it may be deploying. It looks for both stages by name.
+///     And the deploy waits for the build with the fast suites and never for a slow one: the owner sees that it failed
+///     and decides.
 /// </summary>
 public sealed class PipelineTests
 {
     private const string Storybook = "ScoreTracker.Tests.E2E.Storybook";
 
     private static readonly string Pipeline = SourceTree.ReadAllText("azure-pipelines.yml");
+    private static readonly string[] Stages = Pipeline.ReplaceLineEndings("\n").Split("- stage: ")[1..];
 
     [Fact]
     public void WhatOnlyDrawsTheSiteStaysOutOfTheCoverageNumber()
@@ -90,13 +93,24 @@ public sealed class PipelineTests
     }
 
     [Fact]
-    public void OnlyARunThatDeploysCancelsTheOnesStillBuildingBeforeIt()
+    public void OnlyARunThatDeploysCancelsWhatIsStillBuildingBeforeIt()
     {
         var step = Assert.Single(Job("Touched").Split("\n    - "), part => part.Contains("{\"status\":\"cancelling\"}", StringComparison.Ordinal));
 
         Assert.Contains("condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), eq(variables['scope.deploy'], 'true'))", step);
-        var stage = Regex.Match(step, "\\.identifier == \"(?<name>\\w+)\" and \\.state != \"completed\"").Groups["name"].Value;
-        Assert.Contains($"\n- stage: {stage}\n", Pipeline.ReplaceLineEndings("\n"));
+        Assert.Contains("if grep -qx Build <<< \"$running\"; then what=\"$run\"; order='{\"status\":\"cancelling\"}'", step);
+        Assert.Contains("elif grep -qx SlowSuites <<< \"$running\"; then what=\"$run/stages/SlowSuites\"; order='{\"state\":\"cancel\"}'", step);
+        Assert.Equal(["Build", "SlowSuites"], new[] { StageOf("BuildAndUnitTests"), StageOf("IntegrationTests") });
+    }
+
+    [Fact]
+    public void ASlowSuiteThatFailsDoesNotStopARelease()
+    {
+        var waitsFor = Regex.Match(Stages.Single(stage => stage.StartsWith("DeployProduction\n", StringComparison.Ordinal)), @"dependsOn: \[(?<stages>[^\]]+)\]", RegexOptions.None, TimeSpan.FromSeconds(1))
+            .Groups["stages"].Value.Split(", ");
+
+        Assert.Contains(StageOf("BuildAndUnitTests"), waitsFor);
+        Assert.All(new[] { "IntegrationTests", "E2ETests", "StorybookTests" }, slow => Assert.DoesNotContain(StageOf(slow), waitsFor));
     }
 
     private static bool Picks(string filter, string test)
@@ -125,6 +139,11 @@ public sealed class PipelineTests
     private static string Job(string name)
     {
         return Assert.Single(Pipeline.ReplaceLineEndings("\n").Split("\n  - job: "), job => job.StartsWith($"{name}\n", StringComparison.Ordinal)).Split("\n- ")[0];
+    }
+
+    private static string StageOf(string job)
+    {
+        return Assert.Single(Stages, stage => stage.Contains($"\n  - job: {job}\n", StringComparison.Ordinal)).Split('\n')[0];
     }
 
     private static string ConditionOf(string job)
