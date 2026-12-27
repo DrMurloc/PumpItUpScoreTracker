@@ -101,7 +101,7 @@
 
     private void Look()
     {
-        var look = new ScoreLook(Mix, Form?.Before, Form?.Keep ?? ScoreKeep.Typed, IsBroken, Error, _isAsked);
+        var look = new ScoreLook(Mix, Form?.Before, Form?.Keep ?? ScoreKeep.Typed, Form?.KeepsThePass == true, IsBroken, Error, _isAsked);
         if (look == _look && _drawnPut == _box.Puts) return;
         (_look, _drawnPut, _drawn, _line) = (look, _box.Puts, _typed, look.LineOf(_typed, Words));
         _drawings++;

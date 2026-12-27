@@ -119,6 +119,44 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await Expect(Box("number")).ToHaveTextAsync("[986540]");
     }
 
+    [Fact]
+    public async Task DigitsAJapaneseKeyboardWritesInItsOwnWidthStayWhileTheyAreTypedAndAreTheNumberAfterwards()
+    {
+        await OpenAsync("LiveScores", Engine.Chrome);
+        await In("free").ClickAsync();
+        var keyboard = await Page.Context.NewCDPSessionAsync(Page);
+
+        foreach (var (typed, line) in new[] { ("\uff19", ""), ("\uff19\uff18", ""), ("\uff19\uff18\uff16", "986,000\u2060?Only \u2060986"), ("\uff19\uff18\uff16\uff15\uff14\uff10", "3,460 to SSS") })
+        {
+            await keyboard.SendAsync("Input.imeSetComposition", new Dictionary<string, object> { ["text"] = typed, ["selectionStart"] = typed.Length, ["selectionEnd"] = typed.Length });
+            await Expect(In("free")).ToHaveValueAsync(typed);
+            await Expect(Says("free")).ToHaveTextAsync(line);
+        }
+
+        await Expect(Box("number")).ToHaveTextAsync("[986540]");
+        await keyboard.SendAsync("Input.insertText", new Dictionary<string, object> { ["text"] = "\uff19\uff18\uff16\uff15\uff14\uff10" });
+        await Expect(In("free")).ToHaveValueAsync("986,540");
+        await Expect(Says("free")).ToHaveTextAsync("3,460 to SSS");
+        await TicksAsync(2);
+        await Expect(In("free")).ToHaveValueAsync("986,540");
+        await Expect(Box("number")).ToHaveTextAsync("[986540]");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task APastedNumberInAnyWidthIsTheNumber(Engine engine)
+    {
+        await OpenAsync("LiveScores", engine);
+        await In("free").ClickAsync();
+
+        await Page.Keyboard.InsertTextAsync("\uff19\uff18\uff16\uff0c\uff15\uff14\uff10");
+
+        await Expect(In("free")).ToHaveValueAsync("986,540");
+        await Expect(Says("free")).ToHaveTextAsync("3,460 to SSS");
+        await Expect(Box("number")).ToHaveTextAsync("[986540]");
+    }
+
     [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]

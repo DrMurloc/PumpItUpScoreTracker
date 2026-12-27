@@ -23,5 +23,6 @@ public sealed class StillScores : ComponentBase
             foreach (var keep in Enum.GetValues<ScoreKeep>())
                 foreach (var typed in new ScoreEntry[] { new(982_276), new(991_000), new(940_000), new(1_000_000), new(991_000, ScoreResult.Broken), new(940_000, ScoreResult.Broken) })
                     builder.AddContent(3, Draw.Part<FilledScoreForm>(("Chart", SampleCharts.Odin), ("Mix", MixEnum.Phoenix2), ("Before", before), ("Keep", keep), ("Typed", typed)));
+        builder.AddContent(4, Draw.Part<FilledScoreForm>(("Chart", SampleCharts.Odin), ("Mix", MixEnum.Phoenix2), ("Before", Passed), ("Keep", ScoreKeep.Higher), ("KeepsThePass", true), ("Typed", new ScoreEntry(991_000, ScoreResult.Broken))));
     }
 }
