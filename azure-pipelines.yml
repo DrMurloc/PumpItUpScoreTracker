@@ -9,7 +9,7 @@
 #     3) Linux:   run the Playwright E2E suite — the real web app on Kestrel against an
 #        ephemeral SQL Server, with WireMock standing in for phoenix.piugame.com.
 #     4) Linux:   open every page of the storybook in Chrome's engine and in Safari's, on five machines. No Docker.
-#     2, 3 and 4 run when the change could break what they cover, and always when code or tests change on main.
+#     2, 3 and 4 always run when code or tests change on main.
 #   Deploy — main-branch runs only, and never for a change to only docs, skills or tools. A deployment job against the 'production' environment:
 #        applies pending EF migrations (efbundle), then zip-deploys the Web app.
 #
@@ -37,8 +37,9 @@
 trigger:
 - main
 
-pr:
-- main
+# A pull request starts no run. Each one took eight machines, and there are ten for everything, so main
+# stood in line behind them. Whoever opens one has run its tests (docs/HOW-TO-TEST.md), and main runs them all.
+pr: none
 
 variables:
   solution: 'ScoreTracker/ScoreTracker.sln'
@@ -52,9 +53,10 @@ stages:
   jobs:
   # Says which slow suites a change could break. They can't be narrowed by a path filter on the
   # trigger: that skips the whole run, and with it the Windows job, which never skips - the fast
-  # suites read the docs, the specs and the language files, and SonarQube's check is required.
+  # suites read the docs, the specs and the language files.
   # When this can't tell, everything runs. On main a change to code or tests runs every suite,
-  # whatever it touched, because that build is the one that deploys. Tests count: when a broken
+  # whatever it touched, because that build is the one that deploys: only a run of another branch,
+  # started by hand, leaves out what its change can't break. Tests count: when a broken
   # test holds an app change back, the merge that fixes the test is what ships it. Docs, skills
   # and tools have nothing to deploy, so the deploy stage skips too.
   - job: Touched
@@ -142,8 +144,7 @@ stages:
     # compiler), Analyze + Publish after the test steps. Requires (once, owner-side): the
     # "SonarQube Cloud" Marketplace extension installed in the joneccker DevOps org, and a
     # service connection named 'SonarCloud' holding a sonarcloud.io token (My Account →
-    # Security). PR decoration comes from the SonarQube Cloud GitHub app via the project
-    # binding created when the project is imported on sonarcloud.io.
+    # Security).
     - task: SonarCloudPrepare@4
       displayName: 'Prepare SonarQube Cloud analysis'
       inputs:
@@ -379,9 +380,9 @@ stages:
         testRunTitle: 'Storybook ($(Agent.JobName))'
         failTaskOnFailedTests: true
 
-# Compile-time gate: the stage only exists in main-branch runs, so PR builds stop after
+# Compile-time gate: the stage only exists in main-branch runs, so any other run stops after
 # Build. A runtime `condition:` is NOT enough here — environment authorization is resolved
-# at run creation for every stage in the graph, so PR runs would fail on the 'production'
+# at run creation for every stage in the graph, so those runs would fail on the 'production'
 # environment before any condition is evaluated. The environment's approval check is what
 # makes this wait for a human — see the header comment.
 - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/main') }}:
