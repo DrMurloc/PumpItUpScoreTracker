@@ -1,0 +1,39 @@
+@inherits MyCharts
+<GraphCard Title="Your top 50, by level" Answer="@Answer" Size="Size.Small" Keys="@([new(Mark.Bar, "Singles", "chart-singles"), new(Mark.Split, "Doubles", "chart-doubles")])">
+    <ChildContent>
+        <BarGraph Label="Your top 50, by level" BarHead="Level" Bars="@SampleBars.ByLevel.Select(bar => bar with { Picked = bar.Label == $"{_level}" }).ToArray()" YAxis="SampleGraphs.Charts" OnPick="Show" />
+    </ChildContent>
+    <Foot>
+        <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+            @foreach (var score in Charts.Take(_all || Charts.Count <= Few + 1 ? Charts.Count : Few))
+            {
+                <ChartRow @key="score.Name" Item="@(WithoutItsBorder(score.Name) with { Value = score.Worth?.ToString("N2") })" Number="@score.Rank.ToString()" OnToDo="@Save(score.Name)" />
+            }
+        </div></div>
+        @if (Charts.Count > Few + 1)
+        {
+            <div class="pg-more"><Button Kind="Kind.Quiet" Icon="@(_all ? IconName.Collapse : IconName.Expand)" OnClick="() => _all = !_all">@(_all ? "Show fewer" : $"Show all {Charts.Count}")</Button></div>
+        }
+    </Foot>
+</GraphCard>
+
+@code {
+    private const int Few = 5;
+
+    private int _level = 23;
+    private bool _all;
+
+    private IReadOnlyList<SampleScore> Charts => SampleScores.TopFifty.Where(score => score.Chart.Level == _level).ToArray();
+
+    private string Answer
+    {
+        get
+        {
+            var words = new[] { (Type: ChartType.Single, Word: "single"), (Type: ChartType.Double, Word: "double") }.Select(each => (Count: Charts.Count(score => score.Chart.Type == each.Type), each.Word))
+                .Where(each => each.Count > 0).Select(each => $"{each.Count} {each.Word}{(each.Count == 1 ? "" : "s")}").ToArray();
+            return words.Length == 0 ? $"None on level {_level}." : $"Level {_level}: {string.Join(" and ", words)}.";
+        }
+    }
+
+    private void Show(string level) => (_level, _all) = (int.Parse(level), false);
+}

@@ -1,0 +1,13 @@
+<Table Label="What one of each costs, by how many notes the chart has" Columns="_costs" Items="_notes" />
+
+@code {
+    private static readonly int[] _notes = [500, 1_000, 1_500, 2_000];
+
+    private static readonly Column<int>[] _costs =
+    [
+        new("Notes", notes => notes), OneOf("Great", 398_000, "judg-great"), OneOf("Good", 801_000, "judg-good"), OneOf("Bad", 900_500, "judg-bad"),
+        OneOf("Miss", 1_000_000, "judg-miss") with { Help = "A Bad and a Miss break the combo too. In the middle of a long one that’s up to 2,500 more." }
+    ];
+
+    private static Column<int> OneOf(string judgement, decimal ofAll, string key) => new(judgement, notes => $"−{Math.Ceiling(ofAll / notes):N0}") { Number = true, Key = key };
+}

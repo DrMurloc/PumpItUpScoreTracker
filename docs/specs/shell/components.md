@@ -293,6 +293,27 @@ for the biggest. Picking something else MUST take the tick back, and the button 
 - **WHEN** the reader picks Phoenix as well
 - **THEN** the tick is gone and the button is off
 
+### Requirement: LIB-023 A table gives up columns, never digits
+A table that has no room for all its columns MUST drop them in the order it was given and keep the one the page is about.
+A number MUST NOT be cut. A press on a head MUST sort by it, a second one MUST turn it around, and a row without a value
+MUST stay last both ways.
+
+#### Scenario: a chart without a length
+- **GIVEN** a table of ten charts, one of which has no length
+- **WHEN** someone presses Length, and then presses it again
+- **THEN** the longest is first after the first press, and the shortest after the second
+- **AND** the one without a length is last both times
+
+### Requirement: LIB-024 A graph has its answer in words and its numbers in a table
+A graph MUST say in one sentence what it shows, unless a number beside it already does, and MUST offer the same numbers as
+a table. Where a number is missing, the line MUST have a gap. With too few numbers it MUST say what is missing in place of
+a drawing.
+
+#### Scenario: three weeks nobody read
+- **GIVEN** a graph of PlayerSix's PUMBILITY by week, with three weeks missing
+- **WHEN** it is drawn
+- **THEN** the line stops before them and starts again after them
+
 ### Requirement: LIB-027 The ways to sign in come in one order and bring you back
 The ways to sign in MUST stand in the order Discord, Google, PIUGAME, with an old Facebook sign-in after Discord while
 an account still holds one, and MUST be links that work without a script. Each MUST bring the reader back to the page
