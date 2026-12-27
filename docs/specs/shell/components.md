@@ -292,3 +292,33 @@ for the biggest. Picking something else MUST take the tick back, and the button 
 - **GIVEN** XX is picked, with 388 scores, and the tick is set
 - **WHEN** the reader picks Phoenix as well
 - **THEN** the tick is gone and the button is off
+
+### Requirement: LIB-029 A row of figures to pick from has one picked
+A row of figures to pick from MUST show each as a number and a word, MUST have at most one picked, and MUST keep the
+place it was swiped to while its numbers change. A figure without a number MUST keep its place and say so to nobody
+but the eye: it MUST still be reachable and named.
+
+#### Scenario: the numbers change under a finger
+- **GIVEN** a row of six figures is swiped to its fifth, which is picked
+- **WHEN** the page hands it new numbers
+- **THEN** the fifth is still in sight and still picked
+
+### Requirement: LIB-030 Four weeks of days, dragged or played
+A strip of days MUST show 28 bars, one a day, the last one today, and MUST say which day it stands on in words.
+Dragging it, pressing a bar and the arrow keys MUST move it, "Back to now" MUST bring it back, and playing MUST move
+it a day at a time until now. The thumb MUST follow the finger without the server. For a reader who asked for less
+motion nothing MUST play by itself.
+
+#### Scenario: a day two weeks ago
+- **GIVEN** a strip of days on which nothing is picked
+- **WHEN** the reader drags it to the bar fourteen days before the last
+- **THEN** it names that day, and "Back to now" is there
+
+### Requirement: LIB-031 A question at the top of a page can be put off
+A question the page asks its reader MUST show one line and one button that answers it, and, where the page lets it be
+put off, "Not now", which MUST take it away at once. A question that can't be put off MUST show no "Not now".
+
+#### Scenario: not now
+- **GIVEN** a page asks "Where in the United States?" and lets it be put off
+- **WHEN** the reader presses "Not now"
+- **THEN** the question is gone and the page tells whoever drew it

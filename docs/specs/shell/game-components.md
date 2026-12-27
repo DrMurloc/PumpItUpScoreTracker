@@ -119,3 +119,14 @@ the place in words. Anyone else's score MUST be plain.
 - **GIVEN** PlayerTwo is #9 of 94 peers on Odin D23
 - **WHEN** they press their score
 - **THEN** a box says that they are #9 of 94
+
+### Requirement: GAMELIB-019 A field of faces puts the last to play in the middle
+A field of faces MUST put the player who played last in the middle and the others further out the longer ago they
+played, MUST draw a player without a recent day as a small light, and MUST be reachable face by face with the
+keyboard. A press beside a face MUST pick the nearest one. Eight players or fewer MUST each get a line of 28 days with
+the days they played lit.
+
+#### Scenario: four friends
+- **GIVEN** a community of four
+- **WHEN** its field is drawn
+- **THEN** there are four lines of 28 days, the last to play first
