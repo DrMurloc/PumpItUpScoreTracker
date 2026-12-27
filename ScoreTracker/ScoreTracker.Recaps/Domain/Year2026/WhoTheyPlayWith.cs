@@ -29,7 +29,7 @@ internal static class WhoTheyPlayWith
 
     private static IEnumerable<int> SongsWithEachPartner(OneOfTheCrowd who)
     {
-        return who.Crowd.Together.SongsWithEachOther(who.Person, who.Year.Finishes).Where(songs => songs >= SongsOfAPartner);
+        return who.SongsWithEachOther.Where(songs => songs >= SongsOfAPartner);
     }
 
     public static Partner? TheirPartner(PlayersYear year)

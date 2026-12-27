@@ -16,6 +16,7 @@ internal sealed class Crowd
     private readonly Lazy<OtherPeoplesRuns> _lostRuns;
     private readonly Lazy<MostPeople> _mostPeople;
     private readonly Lazy<IReadOnlyList<(OneOfTheCrowd Who, double Points)>> _onHardFirstPasses;
+    private readonly Lazy<IReadOnlyDictionary<Guid, int>> _sessionsOnEachChart;
     private readonly Lazy<IReadOnlyDictionary<Name, double>> _songArtistShares;
     private readonly Lazy<IReadOnlyDictionary<Name, double>> _stepArtistShares;
     private readonly Lazy<FinishedTogether> _together;
@@ -32,6 +33,9 @@ internal sealed class Crowd
         _together = new(() => new FinishedTogether(People, charts.All));
         _onHardFirstPasses = new(() => _everybody.Value.Values.Select(who => (Who: who, Points: HowTheyHit.PointsAboveOthers(who)))
             .Where(person => person.Points != null).Select(person => (person.Who, person.Points!.Value)).ToArray());
+        _sessionsOnEachChart = new(() => People.Where(person => person.HasFiftyPlays).SelectMany(person => person.Charts)
+            .Where(chart => chart.Sessions > 0 && charts.All.ContainsKey(chart.ChartId))
+            .AggregateBy(chart => chart.ChartId, 0, (sessions, chart) => sessions + chart.Sessions).ToDictionary());
         _songArtistShares = new(() => SharesOf(chart => charts.ArtistsOf(chart.Song)));
         _stepArtistShares = new(() => SharesOf(charts.StepArtistsOf));
         _mostPeople = new(() => new MostPeople(People.Where(person => person.IsOnPhoenix2).Select(person => person.Shares).ToArray()));
@@ -105,10 +109,9 @@ internal sealed class Crowd
 
     private IReadOnlyDictionary<Name, double> SharesOf(Func<Chart, IReadOnlyList<Name>> artistsOf)
     {
-        var played = People.Where(person => person.HasFiftyPlays).SelectMany(person => person.Charts)
-            .Where(chart => chart.Sessions > 0 && Charts.All.ContainsKey(chart.ChartId)).ToArray();
-        var all = (double)played.Sum(chart => chart.Sessions);
-        return played.SelectMany(chart => artistsOf(Charts.All[chart.ChartId]).Select(artist => (Artist: artist, chart.Sessions)))
+        var all = (double)_sessionsOnEachChart.Value.Values.Sum();
+        return _sessionsOnEachChart.Value
+            .SelectMany(chart => artistsOf(Charts.All[chart.Key]).Select(artist => (Artist: artist, Sessions: chart.Value)))
             .AggregateBy(chart => chart.Artist, 0, (sessions, chart) => sessions + chart.Sessions)
             .ToDictionary(artist => artist.Key, artist => artist.Value / all);
     }

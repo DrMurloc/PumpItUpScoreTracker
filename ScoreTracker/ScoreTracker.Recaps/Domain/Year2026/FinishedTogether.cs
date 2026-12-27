@@ -27,13 +27,13 @@ internal sealed class FinishedTogether
             .Select(other => other.Person).Distinct().Select(other => (Other: other, Play: play))).ToLookup(song => song.Other, song => song.Play);
     }
 
-    public IEnumerable<int> SongsWithEachOther(Guid person, IEnumerable<Finish> finishes)
+    public IReadOnlyList<int> SongsWithEachOther(Guid person, IEnumerable<Finish> finishes)
     {
         return finishes.SelectMany(finish => OthersAtTheSameMoment(person, finish)
-            .Select(other => other.Person).Distinct()).CountBy(other => other).Select(other => other.Value);
+            .Select(other => other.Person).Distinct()).CountBy(other => other).Select(other => other.Value).ToArray();
     }
 
-    public IEnumerable<(Guid Person, Finish Finish)> OthersAtTheSameMoment(Guid person, RecapPlay play)
+    public IReadOnlyList<(Guid Person, Finish Finish)> OthersAtTheSameMoment(Guid person, RecapPlay play)
     {
         return OthersAtTheSameMoment(person, Finish.Of(play));
     }
@@ -45,15 +45,18 @@ internal sealed class FinishedTogether
                 yield return (Of(i), Of(j));
     }
 
-    private IEnumerable<(Guid Person, Finish Finish)> OthersAtTheSameMoment(Guid person, Finish finish)
+    private IReadOnlyList<(Guid Person, Finish Finish)> OthersAtTheSameMoment(Guid person, Finish finish)
     {
-        if (!_songs.TryGetValue(finish.ChartId, out var song)) yield break;
+        if (!_songs.TryGetValue(finish.ChartId, out var song)) return Array.Empty<(Guid, Finish)>();
 
+        List<(Guid, Finish)>? others = null;
         for (var i = FirstFrom(finish.At - AtMostApart); i < _inOrder.Length && _inOrder[i].At <= finish.At + AtMostApart; i++)
         {
             var other = Of(i);
-            if (other.Person != person && _songs[other.Finish.ChartId] == song) yield return other;
+            if (other.Person != person && _songs[other.Finish.ChartId] == song) (others ??= []).Add(other);
         }
+
+        return others != null ? others : Array.Empty<(Guid, Finish)>();
     }
 
     private (Guid Person, Finish Finish) Of(int place)
