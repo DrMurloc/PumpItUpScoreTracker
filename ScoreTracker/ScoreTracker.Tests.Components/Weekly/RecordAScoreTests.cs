@@ -158,7 +158,6 @@ public sealed class RecordAScoreTests : ComponentTestBase
     [Fact]
     [Trait("Verifies", "WEEKPAGE-022")]
     [Trait("Verifies", "DAILY-007")]
-    [Trait("Verifies", "DAILY-008")]
     public async Task OnLimboDayABrokenRunThatPlacesNowhereIsInTheFormWhichSaysThatItStays()
     {
         StandsOnTheDailyStep(isLimbo: true, (590_000, PhoenixPlate.RoughGame, true));

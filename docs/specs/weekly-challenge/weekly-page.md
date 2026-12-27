@@ -48,13 +48,13 @@ the table gives.
 - **THEN** the ladder shows all 37 without scrolling, beside the open board
 
 ### Requirement: WEEKPAGE-003 The whole week is in the first response
-The first response MUST hold every board of the week with all its rows. Opening another chart MUST NOT load the page
-again or ask the server, whether or not the live connection is up, and a reader that runs no script MUST find the
-boards one under the other. The response MUST carry the title "Weekly Charts", the description "{n} Pump It Up
-challenge charts this week, a daily chart with live standings, and the monthly PUMBILITY board." with this week's
-chart count, `/WeeklyCharts` as its canonical address whatever the query string, and a list of the week's charts, each
-with its name and link, as structured data for search engines; its preview image is the Daily Step's (see DAILY-015).
-Until the live connection is up a chart's name MUST lead to the chart's page.
+The first response MUST hold every board of the week with all its rows, and the month's boards (see WEEKPAGE-020).
+Opening another chart MUST NOT load the page again or ask the server, whether or not the live connection is up, and a
+reader that runs no script MUST find the week's boards one under the other. The response MUST carry the title "Weekly
+Charts", the description "{n} Pump It Up challenge charts this week, a daily chart with live standings, and the monthly
+PUMBILITY board." with this week's chart count, `/WeeklyCharts` as its canonical address whatever the query string, and
+a list of the week's charts, each with its name and link, as structured data for search engines; its preview image is
+the Daily Step's (see DAILY-015). Until the live connection is up a chart's name MUST lead to the chart's page.
 
 #### Scenario: a crawler's view
 - **GIVEN** this week's Phoenix 2 charts are drawn
@@ -78,7 +78,7 @@ with more players, and then to the first in the week's order (see WEEKLY-004).
 | this week, for a signed-in player who knows somebody with an entry | the newest entry of somebody they know (see WEEKPAGE-012) |
 | this week, for any other signed-in player | the newest entry of anybody else on a chart that suits them |
 | this week, for somebody signed out | the newest entry |
-| this week, with no such entry | the first chart that suits the reader |
+| this week, with no such entry | the first chart that suits the reader, or else the week's first |
 | a finished week | the board the reader placed highest on, or else the one with the most players |
 
 #### Scenario: early on Monday
@@ -98,10 +98,11 @@ with more players, and then to the first in the week's order (see WEEKLY-004).
 - **THEN** the S20's board is open
 
 ### Requirement: WEEKPAGE-005 The address says what is open
-The address MUST always say which board is open and which group is picked, so that a link, a reload and a bookmark
-open the same, and following it MUST NOT add a step to the browser's history: Back leaves the page. A board, and
-whatever else opens without loading a page, isn't a link as LIB-017 asks: it's in the page already. It MUST be read as
-the table says, and a value the week doesn't have MUST be read as if it weren't there.
+The address MUST always say which board is open and which group is picked, so that a link, a reload and a bookmark open
+the same, and following it MUST NOT add a step to the browser's history: Back leaves the page. The tabs and the chips
+are links as LIB-017 asks, though a press on one loads no page. A chart in the deck isn't: its board is in the page
+already. The address MUST be read as the table says, and a value the week doesn't have MUST be read as if it weren't
+there.
 
 | In the address | What opens |
 |---|---|
@@ -110,8 +111,10 @@ the table says, and a value the week doesn't have MUST be read as if it weren't 
 | `?week=2026-11-16` | the finished week that rotated on that date (see WEEKLY-012) |
 | `?tab=latest` | the Latest (see WEEKPAGE-018) |
 | `?tab=month` or `#monthly`, with `?type=Single`, `Double` or `CoOp` | the month, on that board (see WEEKPAGE-020) |
+| `?type=` without the month's tab | the week, with that board of the month behind its tab |
 | `?who=rivals`, `?who=country`, `?who=known` or `?community=Example Crew` | that group, picked (see WEEKPAGE-012) |
 | `?pool=1` | "Charts not yet featured", over the board (see WEEKLY-017) |
+| `?recorded=`, for the one load after a score was saved | the same board, with the score that was saved (see WEEKPAGE-022) |
 
 #### Scenario: a link to a board
 - **GIVEN** PlayerThree has this week's D20 open, and copies the address
@@ -119,10 +122,11 @@ the table says, and a value the week doesn't have MUST be read as if it weren't 
 - **THEN** the D20's board is open
 
 ### Requirement: WEEKPAGE-006 Your row says what the next place takes
-On the current week the reader's own row MUST say how many points more it needs to stand above the next place, which
-is one more than the gap, and which place that is. In first place it MUST say how far ahead it is, where anybody is
+On the current week the reader's own row MUST say how many points more it needs to stand above the next place, which is
+one more than the gap, and which place that is. In first place it MUST say how far ahead it is, where anybody is
 behind, and nothing of a lead while the place is shared. On a board they aren't on, a row of theirs MUST stay at the
-foot and say "You're not on it yet", or where their best would stand (see WEEKPAGE-016).
+foot and say "You're not on it yet", or where their best would stand (see WEEKPAGE-016). While nobody is on the board,
+or nobody from the group that's picked, there MUST be no such row.
 
 #### Scenario: one place up
 - **GIVEN** PlayerSeven is 7th on this week's S21 with 963,846, and 6th place has 968,693
@@ -163,8 +167,9 @@ their 14 most recent kept placements on the mix (see DAILY-011), newest first, e
 
 ### Requirement: WEEKPAGE-009 A finished week
 A finished week MUST be the same page with the charts that had an entry, and MUST say "Finished" where the current one
-says how long it has left. It MUST NOT have the time a score came in, a ✓, what the next place takes, Record, the
-Daily Step or the Latest.
+says how long it has left. Its boards MUST NOT have the time a score came in, a ✓, what the next place takes or Record,
+and it MUST NOT have the Daily Step or the Latest. Its month MUST say what the next place takes for as long as that
+month is running (see WEEKPAGE-020).
 
 #### Scenario: last week
 - **GIVEN** the Phoenix 2 board rotated on Monday 2026-11-23, and 34 of its charts had an entry
@@ -189,7 +194,7 @@ leads there.
 |---|---|---|
 | signed out, on Phoenix and Phoenix 2 | "Sign in, and your place shows on every board. Your scores enter by themselves when you import them." | sign in |
 | signed out, on Rise and Rise Arcade | "Sign in, and your place shows on every board." | sign in |
-| signed in, with no rival, community or country | "Rivals and the players of your communities stand out on every board." | `/Rivals` and `/Communities` |
+| signed in, with nobody in any group of WEEKPAGE-012 | "Rivals and the players of your communities stand out on every board." | `/Rivals` and `/Communities` |
 
 #### Scenario: a visitor on Rise
 - **GIVEN** a visitor who isn't signed in has Rise in view
@@ -197,13 +202,14 @@ leads there.
 - **THEN** the line under it says nothing about importing
 
 ### Requirement: WEEKPAGE-012 Only the people you pick
-A signed-in reader who has a rival, a community or a country MUST find a row of chips over the board, with "Everyone"
-picked at first and one more for each group in the table that isn't empty. A pick MUST keep only the reader and that
+A signed-in reader MUST find a row of chips over the board, with "Everyone" picked at first and one more for each group
+in the table that has anybody in it besides them, and no chips when none has. A pick MUST keep only the reader and that
 group's players, on every board at once and without asking the server: placed again among themselves, each with the
-place among everybody beside it, as "#12 overall", "2 of 19 players" in the board's head, and every number and place
-in the deck counted among the group. The list of all charts by name MUST say how many charts the group is on, as
-"Example Crew, 12 charts", without the Daily Step. While a group is picked no board MUST name anybody from outside it.
-An address that names a group the reader isn't in MUST open with Everyone.
+place among everybody beside it, as "#12 overall", "2 of 19 players" in the board's head, and every number and place in
+the deck counted among the group. The list of all charts by name MUST say how many charts the group or the reader is
+on, as "Example Crew, 12 charts", without the Daily Step, and "36 charts", which is all of them, when they are on none.
+While a group is picked no board MUST name anybody from outside it. An address that names a group the reader isn't in
+MUST open with Everyone.
 
 | Chip | Whom it keeps | In the address |
 |---|---|---|
@@ -224,10 +230,11 @@ An address that names a group the reader isn't in MUST open with Everyone.
 - **THEN** Everyone is picked
 
 ### Requirement: WEEKPAGE-013 People you know stand out on every board
-Each row MUST be marked as VISIBLE-005 says, and somebody who has no mark there and is from the reader's country MUST
-have the reader's flag after the name (see GAMELIB-003). The key under a board MUST name the signs that are on it and
-no others, and a group's own sign MUST be left out while that group is picked. In the deck a chart MUST carry the sign
-of the closest person the reader knows on it: a rival's before a community member's, and both before the flag.
+Each row MUST be marked as VISIBLE-005 says, and somebody who has no mark there, isn't private and is from the reader's
+country MUST have the reader's flag after the name (see GAMELIB-003). The key under a board MUST name the signs that
+are on it and on its scores from before, those behind "{n} more" too, and no others, and a group's own sign MUST be
+left out while that group is picked. In the deck a chart MUST carry the sign of the closest person the reader knows on
+it: a rival's before a community member's, and both before the flag.
 
 #### Scenario: a rival and a countryman on one chart
 - **GIVEN** PlayerTwelve's rival PlayerThirteen and their countryman PlayerFourteen are both on this week's D18, and nobody else they know is
@@ -236,10 +243,16 @@ of the closest person the reader knows on it: a rival's before a community membe
 - **AND** on its board PlayerThirteen's row is marked as a rival's and PlayerFourteen's name has the flag
 
 ### Requirement: WEEKPAGE-014 A chart nobody from the group is on
-With a group picked, a chart none of its players is on MUST be switched off in the deck (see GAMELIB-019). Its board,
-and its key when it's read aloud, MUST say "{group}: nobody yet", and the board how many players everybody has there,
-with "Show everyone", or Record where nobody at all is on it. A pick MUST keep the open chart open while the group has
-somebody on it, and otherwise MUST open the group's newest entry.
+With a group picked, a chart that neither its players nor the reader is on MUST be switched off in the deck (see
+GAMELIB-019). Its board, and its key when it's read aloud, MUST say "{group}: nobody yet", and the board how many
+players everybody has there, with "Show everyone", or Record where nobody at all is on it. A pick MUST keep the open
+chart open unless that switches it off, and then MUST open the board the table gives. Where the table gives none, the
+open chart MUST stay.
+
+| The page | A pick opens |
+|---|---|
+| this week | the newest entry of the group, or else of the reader, and the Daily Step when that is the only one they are on |
+| a finished week | of the boards the group or the reader is on, the one the reader placed highest on, or else the one with the most players |
 
 #### Scenario: a rival's absence
 - **GIVEN** PlayerTwo's rivals have no entry on this week's S17, on which three players stand
@@ -247,12 +260,13 @@ somebody on it, and otherwise MUST open the group's newest entry.
 - **THEN** its board says "Rivals: nobody yet" and "Everyone: 3 players", with "Show everyone"
 
 ### Requirement: WEEKPAGE-015 A thin board has the best scores from before
-Under a board of the current week with three entries or fewer, of the group that's picked if one is, a signed-in
-reader MUST find "Best scores from before": the best passes on that chart of the people they know and may see (see
+Under a board of the current week with three entries or fewer, of the group that's picked if one is, a signed-in reader
+MUST find "Best scores from before": the best passes on that chart of the people they know and may see (see
 WEEKPAGE-012, VISIBLE-002) and their own, set before the week began by players who aren't on the board, highest first
-(see GAMELIB-020). With a group picked they MUST be that group's alone. Where there are none and nobody is on the
-board it MUST say how many players have a score on the chart, as "{n} players have a score on it from another week.",
-or nothing when nobody has. The Daily Step and a finished week MUST have none of it.
+(see GAMELIB-020). With a group picked they MUST be that group's and the reader's own. Where there are none, and nobody
+is on the board or nobody from the group that's picked, it MUST say how many players have a score on the chart, as "{n}
+players have a score on it from another week.", or nothing when nobody has. The Daily Step and a finished week MUST
+have none of it.
 
 #### Scenario: one entry and company
 - **GIVEN** PlayerTen is the only one on this week's D25, and PlayerEleven, whom PlayerTen holds as a rival, passed it with 951,204 on 12 October
@@ -266,9 +280,10 @@ or nothing when nobody has. The Daily Step and a finished week MUST have none of
 
 ### Requirement: WEEKPAGE-016 Where your best would stand
 On a board of the current week that a signed-in reader isn't on, and whose chart they have passed, their row MUST say
-"Your best, {score}, would be #{place}", among the group that's picked if one is. In the deck's list by name, a chart
-that suits them (see WEEKLY-027) and that they aren't on MUST say "Your best would be #{place}" with its name. The
-Daily Step MUST NOT say it.
+"Your best, {score}, would be #{place}", among the group that's picked if one is. Where they have no row (see
+WEEKPAGE-006), their best MUST be among the scores from before alone (see WEEKPAGE-015). In the deck's list by name, a
+chart that suits them (see WEEKLY-027) and that they aren't on MUST say "Your best would be #{place}" with its name.
+The Daily Step MUST NOT say it.
 
 #### Scenario: a best from October
 - **GIVEN** PlayerTwelve's best on this week's D20 is 969,966, they have no entry on it, and one player there has more
@@ -283,11 +298,11 @@ Daily Step MUST NOT say it.
 ### Requirement: WEEKPAGE-017 What just happened on a board
 The head of a board MUST say how many of its players came in since yesterday began, counting days from 05:00 UTC, as
 the first table says, and one line under the name MUST say what happened there last, with a face and how long ago (see
-LIB-009). On the current week that line MUST be about the newest entry since yesterday of somebody the reader knows,
-or else the newest entry, and MUST be about the reader when theirs is newer; on the Daily Step, whose entries keep no
-moment, it MUST be about whoever is first. Its words MUST be the first of the second table that are true, by today's
-places among the group that's picked, and what it says of the reader MUST be a sentence of its own. An entry whose
-moment isn't known (see WEEKLY-026) MUST NOT count as new.
+LIB-009). On the current week that line MUST be about the newest entry since yesterday of somebody the reader knows, or
+else the newest entry, and MUST be about the reader when theirs is newer; on a board where no entry's moment is known,
+as on the Daily Step, it MUST be about whoever is first, without how long ago. Its words MUST be the first of the
+second table that are true, by today's places among the group that's picked, and what it says of the reader MUST be a
+sentence of its own. An entry whose moment isn't known (see WEEKLY-026) MUST NOT count as new.
 
 | The board | Its head |
 |---|---|
@@ -320,19 +335,20 @@ moment isn't known (see WEEKLY-026) MUST NOT count as new.
 - **THEN** the line doesn't say that PlayerNine passed them
 
 ### Requirement: WEEKPAGE-018 The Latest
-On the current week the page MUST have a tab "Latest" with the week's entries, newest first, under "Today",
-"Yesterday" and then the day's name (see LIB-009), whose entries the table says. Each MUST show the player, the chart,
-the score, the place it has now and how long ago it came in, and a press MUST open its board with that row lit. "First
-on it", "Took first place" and "Passed you" MUST stand in for the place when they were true as it came in. Entries of
-one player within 15 minutes MUST be one row, with a key for each chart. It MUST begin with those since yesterday,
-with "Show the whole week" for the others, and an entry whose moment isn't known MUST NOT be in it. The tab MUST say
+On the current week the page MUST have a tab "Latest" with the week's entries, newest first, under "Today", "Yesterday"
+and then the day's name (see LIB-009), whose entries the table says. Each MUST show the player, the chart, the score,
+the place it has now and how long ago it came in, and a press MUST open its board with that row lit. "First on it",
+"Took first place" and "Passed you" MUST stand in for the place when they were true as it came in, and one that only
+shared first place MUST say its place. Entries of one player within 15 minutes MUST be one row, with a key for each
+chart. It MUST begin with those since yesterday, with "Show the whole week" for the others, and with none since
+yesterday it MUST show the whole week at once. An entry whose moment isn't known MUST NOT be in it. The tab MUST say
 how many entries of other players since yesterday it has for the reader.
 
 | The reader | The entries |
 |---|---|
 | knows somebody | theirs and those of the people they know, and one line a day for the others, "{n} more from players you don't know" |
-| picked a group | theirs and the group's alone, or "{group}: nothing yet this week" |
-| is signed out or knows nobody | everybody's, at most the last 20 of those since yesterday at first |
+| picked a group | theirs and the group's alone; while the group has none, "{group}: nothing yet this week" over their own |
+| is signed out or knows nobody | everybody's, at first the last 20 of those since yesterday, or fewer where the 20th would split a row |
 
 #### Scenario: an import with three scores
 - **GIVEN** PlayerSix, whom PlayerFive holds as a rival, imported an hour ago, and three charts of the week were in it
@@ -355,10 +371,13 @@ The page MUST have a tab "Month" that shows one of the mix's monthly boards (see
 first, with a key for each that says the reader's place on it and who leads: in the bar under 600 pixels wide, and
 beside the board from there. A board MUST say which week of the month it is and how many entries count, as "Week 4 of
 the month · best 16 count", the reader's place of how many, and in one line how many of their entries count, for how
-much, and how many more could; or who leads, for a reader without one. It MUST show its first 20 rows, each with the
-player, their competitive level to two decimals and their total as a whole number, then the reader's own when they are
-further down, after how many are between, and a button for all the rows. A picked group MUST narrow it as it does the
-week (see WEEKPAGE-012). On Phoenix "How Scoring Works" MUST say under it how an entry is priced, and on no other mix.
+much, and, while the month is running, how many more could; or who leads, for a reader without one. It MUST show its
+first 20 rows, each with the player, their competitive level to two decimals and their total as a whole number, then
+the reader's own when they are further down, after how many are between, and a button for all the rows, which then
+shows the first 20 again. While the month is running the reader's row MUST say what the next place takes, as "283 to
+#1". A flick across the board and the arrow keys MUST turn to the next board. A picked group MUST narrow it as it does
+the week (see WEEKPAGE-012). On Phoenix "How Scoring Works" MUST say under it how an entry is priced, and on no other
+mix.
 
 | Mix | Its monthly boards |
 |---|---|
@@ -378,10 +397,10 @@ week (see WEEKPAGE-012). On Phoenix "How Scoring Works" MUST say under it how an
 - **THEN** it says "Nobody yet"
 
 ### Requirement: WEEKPAGE-021 What counts for you this month
-From 600 pixels wide, a signed-in player with an entry on the monthly board that's open MUST find "What counts for
-you" beside it: how many of how many count, and each of those entries with its chart, score and what it's worth, the
-most valuable first. A press on one MUST open its board, or the chart's details when it isn't a chart of the week
-that's open.
+From 600 pixels wide, a signed-in player with an entry on the monthly board that's open MUST find "What counts for you"
+beside it: how many of how many count, and each of those entries with its chart, its score and, unless it's a Co-op
+entry, what it's worth, the most valuable first. A press on one MUST open its board, or the chart's details when it
+isn't a chart of the week that's open.
 
 #### Scenario: an entry from last week
 - **GIVEN** PlayerSeven's most valuable entry on Combined is from last week's D23
@@ -391,11 +410,13 @@ that's open.
 ### Requirement: WEEKPAGE-022 A player records a score on the open board
 A signed-in player MUST find Record on every board of the current week, the Daily Step's included, and nobody else
 MUST; a finished week MUST have none. It MUST open the score form for that chart on the mix in view (see GAMELIB-013),
-with the player's entry in it when they have one, and the form MUST take a score from 0 to 1,000,000 and one of the
-mix's plates, Broken or neither, and MUST say that the higher of the two scores stays, or on a Limbo Day the lower.
-Once saved, the same board MUST show with the player's row lit, and say once "963,846 is on the board, #7" when it is;
-when it can't be saved the form MUST say so and keep what was typed. What is stored MUST be as the table says. A score
-recorded there MUST NOT be saved as the player's score anywhere else.
+with the player's entry in it when they have one, a Limbo Day's broken run that places nowhere included, and the form
+MUST take a score from 0 to 1,000,000 and one of the mix's plates, Broken or neither, and MUST say that the higher of
+the two scores stays, or on a Limbo Day the lower. Where the chart has left the board since the page was loaded, Record
+MUST load the page again instead. Once saved, the same board MUST show with the player's row lit, and say once "963,846
+is on the board, #7" when it is, with the place among the group that's picked if one is; when it can't be saved the
+form MUST say so and keep what was typed. What is stored MUST be as the table says. A score recorded there MUST NOT be
+saved as the player's score anywhere else.
 
 | Picked | Stored on Phoenix and Phoenix 2 | Stored on Rise and Rise Arcade |
 |---|---|---|
@@ -413,3 +434,9 @@ recorded there MUST NOT be saved as the player's score anywhere else.
 - **GIVEN** PlayerTwo's entry on this week's S22 is 971,200
 - **WHEN** they record 960,000 on it
 - **THEN** their entry stays 971,200
+
+#### Scenario: a page from before the reset
+- **GIVEN** PlayerThree loaded the page at 04:50 UTC on a Monday, and the week's charts were rotated at 05:00 UTC
+- **WHEN** they press Record at 05:10 UTC on a chart that has left the board
+- **THEN** the page loads again, with the new week's charts
+- **AND** no form opens

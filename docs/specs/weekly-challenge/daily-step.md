@@ -151,7 +151,7 @@ MUST be dropped when the mix has no board, and MUST show on the board from the n
 
 | | Record on `/WeeklyCharts` | Record on the widget |
 |---|---|---|
-| Opens with | the player's entry when it places, or else nothing filled in | never the player's entry: no score and Superb Game (NM on Rise) at first, then what was last chosen in that widget |
+| Opens with | the player's entry, on a Limbo Day a broken one too, or else nothing filled in | never the player's entry: no score and Superb Game (NM on Rise) at first, then what was last chosen in that widget |
 | Beside the score | the letter grade it earns on the mix (see PSCALC-002), and which of the two scores stays | nothing |
 | The plate, on Phoenix and Phoenix 2 | a plate, Broken or neither; a broken run is stored with Rough Game (see WEEKPAGE-022) | must be chosen; the run is a pass |
 | The plate, on Rise and Rise Arcade | the Record Score form's list (see RECORD-003): "Broken", then the mix's awards by their shorthand; "Broken" records a broken run with no plate, and left empty it records a pass with no plate | as on `/WeeklyCharts` |
@@ -164,6 +164,12 @@ MUST be dropped when the mix has no board, and MUST show on the board from the n
 - **WHEN** they record 650,000 with Fair Game on `/WeeklyCharts`
 - **THEN** their Daily Step entry is 650,000, a Fair Game pass, recorded by hand
 - **AND** their best score on that S8 stays 990,000
+
+#### Scenario: a pass over a broken run on Limbo Day
+- **GIVEN** today is Limbo Day, and PlayerFour's entry is a broken 590,000, which places nowhere
+- **WHEN** they press Record on `/WeeklyCharts` and type 604,000
+- **THEN** the form says "Broken now at 590,000"
+- **AND** says that 604,000 is 14,000 over the score that stays
 
 #### Scenario: a score submitted after the reset
 - **GIVEN** PlayerThree opens Record at 04:59 UTC on 2026-11-24, while the board drawn on 2026-11-23 is live

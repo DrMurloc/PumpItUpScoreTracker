@@ -187,10 +187,10 @@ both are passes or both broken.
 | PlayerThree | 975,000 | 2 |
 | PlayerFour | 940,000, broken | 4 |
 
-#### Scenario: a broken entry that outscores a pass, on the card
+#### Scenario: a broken entry that outscores a pass, on the open board
 - **GIVEN** S22's entries are PlayerOne 960,000 broken and PlayerTwo 940,000, a pass
-- **WHEN** a visitor opens this week's board
-- **THEN** S22's card places PlayerOne 1st and PlayerTwo 2nd
+- **WHEN** a visitor opens S22's board on `/WeeklyCharts`
+- **THEN** it places PlayerOne 1st and PlayerTwo 2nd
 
 #### Scenario: the same entries in the full leaderboard
 - **GIVEN** S22's entries are PlayerOne 960,000 broken and PlayerTwo 940,000, a pass

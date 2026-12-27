@@ -52,7 +52,7 @@ MUST stand in the same room.
 A player's name MUST lead to their page, unless they are private, when it is only a name and nothing says why. The
 reader MUST be marked with the word "You", which MUST NOT stand for anyone else, and a rival and someone from the
 reader's communities each with a sign of their own. On a page that marks countries, somebody who is neither MUST have
-the reader's flag after the name when their country is the same.
+the reader's flag after the name when their country is the same, unless they are private.
 
 #### Scenario: a private player on a board
 - **GIVEN** PlayerEight is private
@@ -109,9 +109,10 @@ top of the screen where it was, and the number the list is sorted by MUST show i
 - **THEN** the twentieth is still at the top of the screen
 
 ### Requirement: GAMELIB-007 Your own row is always in sight
-A board MUST hold the reader's own row at the edge of the screen until their real row is on it, and a press on the held one
-MUST go to their place. Equal scores MUST share a place, and the next one MUST skip as many. When the reader isn't on the
-board, their row MUST say what it takes.
+A board MUST hold the reader's own row at the edge of the screen until their real row is on it, and a press on the held
+one MUST go to their place. Equal scores MUST share a place, and the next one MUST skip as many. When the reader isn't
+on the board, their row MUST say what it takes. An open board that shows only its first rows MUST have the reader's own
+under them when it's further down, after how many are between, and all of them one press away.
 
 #### Scenario: place 754
 - **GIVEN** PlayerOne is #754 on a board that shows the first fifty
@@ -188,8 +189,9 @@ NOT press what it lies on when it lifts.
 
 ### Requirement: GAMELIB-028 A deck is a reel or a ladder by its width alone
 A deck MUST be a reel, with bars over it, on a page under 600 pixels wide, and from 600 a ladder with a line for each
-level. Both MUST say the same about every chart. A change of width MUST keep the open chart and MUST NOT load
-anything.
+level. Both MUST say the same about every chart, and with a group of people picked the places and numbers in a deck, of
+a week's charts or of a month's boards, MUST be the group's. A change of width MUST keep the open chart and MUST NOT
+load anything.
 
 #### Scenario: a phone is unfolded
 - **GIVEN** Mental Rider S21 is open in the reel on a screen 390 pixels wide
