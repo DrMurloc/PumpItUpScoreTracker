@@ -88,7 +88,7 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
         await _page.SetViewportSizeAsync(wide, high);
         await _page.GotoAsync(Address, new PageGotoOptions { WaitUntil = WaitUntilState.Commit });
         await Expect(_page.Locator("[data-sn-first] .sn-every .piu-sessioncard").Nth(7)).ToBeAttachedAsync();
-        await _page.WaitForFunctionAsync("() => document.fonts.size > 0 && [...document.fonts].every(face => face.status !== 'loading')");
+        await PagePlaces.StandsStillAsync(_page, "[data-sn-first] .sn-every > :last-child");
         await Expect(_page.Locator(".sn-plays .peers > button")).ToHaveCountAsync(0);
         var before = await PlacesAsync();
 

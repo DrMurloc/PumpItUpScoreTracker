@@ -195,7 +195,7 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
         await _page.SetViewportSizeAsync(wide, high);
         await _page.GotoAsync(Address, new PageGotoOptions { WaitUntil = WaitUntilState.Commit });
         await Expect(_page.Locator("[data-sn-first] .piu-skyline .now").First).ToHaveAttributeAsync("data-more", "+1");
-        await _page.WaitForFunctionAsync("() => document.fonts.size > 0 && [...document.fonts].every(face => face.status !== 'loading')");
+        await PagePlaces.StandsStillAsync(_page, "[data-sn-first] .sn-every > :last-child");
         return mayComeUp;
     }
 

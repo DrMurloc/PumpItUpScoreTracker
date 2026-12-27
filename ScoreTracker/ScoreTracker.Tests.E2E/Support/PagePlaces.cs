@@ -4,7 +4,7 @@ namespace ScoreTracker.Tests.E2E.Support;
 
 public static class PagePlaces
 {
-    private const int LessThanAPixel = 1;
+    private const double AQuarterOfAPixel = .25;
 
     public sealed record Place
     {
@@ -12,9 +12,17 @@ public static class PagePlaces
 
         public double[] Box { get; set; } = [];
 
-        public bool IsWhere(Place other) => Part == other.Part && Box.Zip(other.Box).All(side => Math.Abs(side.First - side.Second) < LessThanAPixel);
+        public bool IsWhere(Place other) => Part == other.Part && Box.Zip(other.Box).All(side => Math.Abs(side.First - side.Second) < AQuarterOfAPixel);
 
         public override string ToString() => $"{Part} at {string.Join(' ', Box.Select(side => side.ToString("0.0")))}";
+    }
+
+    public static async Task StandsStillAsync(IPage page, string itsLastPart)
+    {
+        await Assertions.Expect(page.Locator(itsLastPart)).ToBeAttachedAsync();
+        await page.WaitForFunctionAsync("""
+            () => document.fonts.size > 0 && [...document.fonts].every(face => face.status !== 'loading') && !document.getAnimations().some(one => one instanceof CSSTransition)
+            """);
     }
 
     public static Task<Place[]> OfEverythingInAsync(IPage page, string within, string except) => page.EvaluateAsync<Place[]>("""
