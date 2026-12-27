@@ -135,14 +135,14 @@ public sealed class AccountPageTests : IAsyncLifetime
     {
         await Unfold();
         await OpenAsync("/Account?open=nonsense");
-        await Expect(OpenRow).ToHaveAttributeAsync("data-row", "theme");
+        await Expect(OpenRow).ToHaveAttributeAsync("data-row", "name");
 
         await Fold();
         await Expect(OpenRow).ToHaveCountAsync(0);
         await Expect(Sheet).ToBeHiddenAsync();
 
         await Unfold();
-        await Expect(OpenRow).ToHaveAttributeAsync("data-row", "theme");
+        await Expect(OpenRow).ToHaveAttributeAsync("data-row", "name");
         await PressAsync("language");
         await IsAt("/Account?open=language");
         Assert.True(await _page.EvaluateAsync<bool>("() => window.isTheSamePage === true"));
@@ -350,7 +350,7 @@ public sealed class AccountPageTests : IAsyncLifetime
 
         var statements = await _fixture.Statements.During(async () => answers = await AccountAnswers.ReadAsync(me, MixEnum.Phoenix2, mediator));
 
-        Assert.Equal(new[] { "Arrow Count", "Chart Digger", "Combo Coach", "Set Planner" }, answers.Tools);
+        Assert.Equal(new[] { "Arrow Count", "Chart Digger", "Combo Coach", "Set Planner" }, answers.Tools.Select(tool => tool.Name));
         Assert.True(statements.Count == StatementsForTheList, $"{statements.Count} statements:{Environment.NewLine}{string.Join(Environment.NewLine, statements)}");
     }
 }

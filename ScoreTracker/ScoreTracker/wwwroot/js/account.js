@@ -1,7 +1,7 @@
 const LIST = '/Account', wide = matchMedia('(min-width: 700px)');
 const CONTROL = '.ac-pane :is(input:checked, input, select, button:not([data-undo])):not([inert] *)';
 const CALM = matchMedia('(prefers-reduced-motion: reduce)');
-let server, sheet, first, open, watches, isUndone = false;
+let server, sheet, first, open, watches, isUndone = false, isDeep = false;
 
 const write = address => history.replaceState(history.state, '', address);
 const isBehind = setting => !!setting && setting.row !== setting.name;
@@ -65,7 +65,17 @@ function goOnAfterUndo() {
   sheet.querySelector(CONTROL)?.focus({ preventScroll: true });
 }
 
-function ask(question) {
+function goOnWithoutWhatWasPressed(changes) {
+  const gone = part => changes.flatMap(({ removedNodes }) => [...removedNodes]).find(each => each.matches?.(part));
+  if (!open || !isNowhere()) return;
+  let next = null;
+  if (gone('.ac-pane')) next = wide.matches && !isDeep ? wayTo(open.name) : heading();
+  else if (gone('.ac-ask')) next = sheet.querySelector('.ac-cards input:checked') ?? heading();
+  else if (gone('[data-more]')) next = sheet.querySelectorAll('.ac-every .title')[gone('[data-more]').dataset.more];
+  next?.focus({ preventScroll: true });
+}
+
+function bringUp(question) {
   const behavior = CALM.matches ? 'auto' : 'smooth';
   if (!question.matches('[data-from-the-top]')) {
     question.scrollIntoView({ block: 'nearest', behavior });
@@ -76,15 +86,8 @@ function ask(question) {
   if (document.activeElement.closest('.ac-every')) question.querySelector('h3').focus({ preventScroll: true });
 }
 
-function askOrAnswer(changes) {
-  for (const { addedNodes, removedNodes } of changes) {
-    for (const added of addedNodes) if (added.matches?.('.ac-ask')) ask(added);
-    for (const gone of removedNodes) {
-      if (!gone.matches?.('.ac-ask, [data-more]') || !isNowhere()) continue;
-      const next = gone.matches('[data-more]') ? sheet.querySelectorAll('.ac-every .title')[gone.dataset.more] : sheet.querySelector('.ac-cards input:checked') ?? heading();
-      next?.focus({ preventScroll: true });
-    }
-  }
+function showTheQuestion(changes) {
+  for (const { addedNodes } of changes) for (const added of addedNodes) if (added.matches?.('.ac-ask')) bringUp(added);
 }
 
 export function start(account, pageId, sheetId, usual, asked) {
@@ -94,7 +97,7 @@ export function start(account, pageId, sheetId, usual, asked) {
   sheet.addEventListener('close', closed);
   sheet.addEventListener('click', e => { isUndone ||= !!e.target.closest('[data-undo]'); });
   wide.addEventListener('change', turned);
-  watches = [new MutationObserver(dress), new MutationObserver(goOnAfterUndo), new MutationObserver(askOrAnswer)];
+  watches = [new MutationObserver(dress), new MutationObserver(goOnAfterUndo), new MutationObserver(goOnWithoutWhatWasPressed), new MutationObserver(showTheQuestion)];
   watches[0].observe(document.getElementById(pageId), { attributeFilter: ['data-mix'], attributeOldValue: true });
   for (const watch of watches.slice(1)) watch.observe(sheet, { subtree: true, childList: true });
   open = asked ? { ...asked, isAsked: true } : wide.matches ? first : null;
@@ -103,7 +106,7 @@ export function start(account, pageId, sheetId, usual, asked) {
 }
 
 export function show(setting) {
-  const isDeep = isBehind(open) || isBehind(setting);
+  isDeep = isBehind(open) || isBehind(setting);
   open = { ...setting, isAsked: true };
   if (wide.matches) {
     write(open.address);
@@ -112,7 +115,6 @@ export function show(setting) {
     pullUp();
     sheet.querySelector(':scope > .body').scrollTop = 0;
   }
-  if (isNowhere()) (wide.matches && !isDeep ? wayTo(open.name) : heading())?.focus({ preventScroll: true });
 }
 
 export function wear(name) {

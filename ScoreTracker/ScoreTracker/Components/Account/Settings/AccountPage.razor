@@ -146,7 +146,6 @@
         if (setting != _open) _account!.Leave();
         (_open, _isAsked, _with) = (setting, true, with);
         StateHasChanged();
-        await Task.Yield();
         var script = await _script.Task;
         await script.InvokeVoidAsync("show", ForTheScript(setting));
     }
