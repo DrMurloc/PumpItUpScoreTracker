@@ -8,6 +8,7 @@
 @using ScoreTracker.Identity.Contracts.Queries
 @using ScoreTracker.SharedKernel.ValueTypes
 @using ScoreTracker.Web.Services.Localization
+@implements IDisposable
 @inject IMediator Mediator
 @inject NavigationManager Nav
 @inject TimeProvider Clock
@@ -143,6 +144,7 @@ else if (IsRead)
     private IReadOnlyList<ToolRecord>? _tools;
     private string _typed = string.Empty;
     private bool _isRunning;
+    private bool _isLeft;
 
     [CascadingParameter] public AccountPage Page { get; set; } = null!;
 
@@ -174,6 +176,8 @@ else if (IsRead)
         await ReadAsync(await Mediator.Send(new GetAccountDeletionBlockersQuery(Me.Id)));
         _tools = await tools;
     }
+
+    public void Dispose() => _isLeft = true;
 
     private static string DayOf(DateTimeOffset moment) => LongDate.WithTheWeekday(DateOnly.FromDateTime(moment.LocalDateTime));
 
@@ -223,7 +227,7 @@ else if (IsRead)
         if (_made!.FirstOrDefault(each => each.Name == community.Name) is not { HasNobodyElse: true }) return;
         await Mediator.Send(new DeleteCommunityCommand(community.Name));
         await ReadAgainAsync();
-        Account.Say(L["Community deleted"]);
+        if (!_isLeft) Account.Say(L["Community deleted"]);
     }
 
     private async Task LeaveAsync()
