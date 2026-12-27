@@ -113,6 +113,7 @@ public abstract class AccountTestBase : ComponentTestBase
         Services.AddSingleton<IStringLocalizer>(new InEnglish());
         Services.AddSingleton<TimeProvider>(Clock);
         Services.AddSingleton(Mock.Of<IUserRepository>(u => u.GetCountries(It.IsAny<CancellationToken>()) == Task.FromResult(Enumerable.Empty<CountryRecord>())));
+        Services.AddScoped<IMediator>(_ => new MediatorOfAScope(Mediator.Object));
         Services.AddMemoryCache();
         Services.AddSingleton<AccountProofService>();
         Services.AddSingleton<LeftForThePlayer>();
@@ -142,7 +143,36 @@ public abstract class AccountTestBase : ComponentTestBase
         return RenderComponent<AccountOfToday>();
     }
 
+    protected void ThePageIsLeft()
+    {
+        DisposeComponents();
+        ((IDisposable)Services.GetRequiredService<IMediator>()).Dispose();
+    }
+
     protected FakeNavigationManager Nav => Services.GetRequiredService<FakeNavigationManager>();
+
+    private sealed class MediatorOfAScope(IMediator all) : IMediator, IDisposable
+    {
+        private bool _isOver;
+
+        private IMediator Its => _isOver ? throw new ObjectDisposedException(nameof(IServiceProvider)) : all;
+
+        public void Dispose() => _isOver = true;
+
+        public Task<T> Send<T>(IRequest<T> request, CancellationToken cancellationToken = default) => Its.Send(request, cancellationToken);
+
+        public Task Send<T>(T request, CancellationToken cancellationToken = default) where T : IRequest => Its.Send(request, cancellationToken);
+
+        public Task<object?> Send(object request, CancellationToken cancellationToken = default) => Its.Send(request, cancellationToken);
+
+        public IAsyncEnumerable<T> CreateStream<T>(IStreamRequest<T> request, CancellationToken cancellationToken = default) => Its.CreateStream(request, cancellationToken);
+
+        public IAsyncEnumerable<object?> CreateStream(object request, CancellationToken cancellationToken = default) => Its.CreateStream(request, cancellationToken);
+
+        public Task Publish(object notification, CancellationToken cancellationToken = default) => Its.Publish(notification, cancellationToken);
+
+        public Task Publish<T>(T notification, CancellationToken cancellationToken = default) where T : INotification => Its.Publish(notification, cancellationToken);
+    }
 
     private sealed class InEnglish : IStringLocalizer<App>
     {

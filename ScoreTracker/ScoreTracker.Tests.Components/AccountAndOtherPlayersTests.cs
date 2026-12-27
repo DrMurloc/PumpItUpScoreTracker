@@ -396,6 +396,42 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-008")]
+    [Trait("Verifies", "ACCOUNT-023")]
+    public async Task GoingPrivateIsFinishedAlsoWhenThePageIsLeftWhileSharingIsStillBeingTurnedOff()
+    {
+        var turningOff = new TaskCompletionSource();
+        Mediator.Setup(m => m.Send(It.IsAny<SetShareWithAllToolsCommand>(), It.IsAny<CancellationToken>())).Returns(turningOff.Task);
+        var page = Open("/Account?open=visibility");
+        await Pick(page, false);
+        var pressed = Press(page, "Make Private");
+
+        ThePageIsLeft();
+        turningOff.SetResult();
+        await pressed;
+
+        Assert.Equal(new[] { "sharing off", "private" }, Changes);
+        Assert.False(_stored!.IsPublic);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-009")]
+    [Trait("Verifies", "ACCOUNT-023")]
+    public async Task WhereOnlySharingCouldBeTurnedOffThePageShowsWhatIs()
+    {
+        (Tools, IShareWithAllTools) = (new[] { "Arrow Count" }, true);
+        Mediator.Setup(m => m.Send(It.IsAny<UpdateUserCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException());
+        var page = Open("/Account?open=visibility");
+        await Pick(page, false);
+
+        await Press(page, "Make Private");
+
+        Assert.True(Says("That didn’t work."));
+        Assert.Equal(("Public, so everyone", "Nothing is shared with tools", ""), (Answer(page, "visibility"), Answer(page, "tools"), Corner(page)));
+        Assert.Equal("Going private", page.Find(".ac-ask h3").TextContent);
+    }
+
+    [Fact]
     [Trait("Verifies", "ACCOUNT-009")]
     [Trait("Verifies", "ACCOUNT-023")]
     public async Task WhereSharingCouldNotBeTurnedOffThePlayerStaysPublic()

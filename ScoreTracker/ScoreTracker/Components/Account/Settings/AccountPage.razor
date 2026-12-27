@@ -1,3 +1,4 @@
+@using ScoreTracker.CommunityTools.Contracts.Commands
 @using ScoreTracker.Identity.Contracts.Commands
 @using ScoreTracker.Identity.Contracts.Queries
 @using ScoreTracker.Web.Services.Localization
@@ -5,6 +6,7 @@
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IUiSettingsAccessor UiSettings
+@inject IServiceScopeFactory Scopes
 @inject IJSRuntime Browser
 @inject TimeProvider Clock
 @inject Toasts Toasts
@@ -234,15 +236,19 @@
     {
         var saved = _account!.Saved.User;
         var isAnotherPicture = (me.ProfileImage, me.AvatarIsPinned) != (saved.ProfileImage, saved.AvatarIsPinned);
-        var stored = await Mediator.Send(new GetUserByIdQuery(me.Id)) ?? saved;
+        await using var alsoOnceThePageIsLeft = Scopes.CreateAsyncScope();
+        alsoOnceThePageIsLeft.ServiceProvider.GetRequiredService<ICurrentUserAccessor>().SetScopedUser(CurrentUser.User);
+        var mediator = alsoOnceThePageIsLeft.ServiceProvider.GetRequiredService<IMediator>();
+        if (isPublic == false) await mediator.Send(new SetShareWithAllToolsCommand(false));
+        var stored = await mediator.Send(new GetUserByIdQuery(me.Id)) ?? saved;
         var now = stored with
         {
             Name = me.Name.ToString() == saved.Name.ToString() ? stored.Name : me.Name,
             IsPublic = isPublic ?? stored.IsPublic,
             Country = me.Country == saved.Country ? stored.Country : me.Country
         };
-        if ((now.Name.ToString(), now.IsPublic, now.Country) != (stored.Name.ToString(), stored.IsPublic, stored.Country)) await Mediator.Send(new UpdateUserCommand(now.Name, now.IsPublic, now.Country));
-        if (isAnotherPicture) now = await SaveAvatarAsync(now with { ProfileImage = me.ProfileImage, AvatarIsPinned = me.AvatarIsPinned });
+        if ((now.Name.ToString(), now.IsPublic, now.Country) != (stored.Name.ToString(), stored.IsPublic, stored.Country)) await mediator.Send(new UpdateUserCommand(now.Name, now.IsPublic, now.Country));
+        if (isAnotherPicture) now = await SaveAvatarAsync(now with { ProfileImage = me.ProfileImage, AvatarIsPinned = me.AvatarIsPinned }, mediator);
         try
         {
             await RefreshSignInAsync();
@@ -257,11 +263,11 @@
         return now;
     }
 
-    private async Task<User> SaveAvatarAsync(User me)
+    private static async Task<User> SaveAvatarAsync(User me, IMediator mediator)
     {
-        if (me.AvatarIsPinned || me.ImportedProfileImage == null) await Mediator.Send(new PinAvatarCommand(me.ProfileImage));
-        if (!me.AvatarIsPinned) await Mediator.Send(new UnpinAvatarCommand());
-        var worn = await Mediator.Send(new GetMyAvatarQuery());
+        if (me.AvatarIsPinned || me.ImportedProfileImage == null) await mediator.Send(new PinAvatarCommand(me.ProfileImage));
+        if (!me.AvatarIsPinned) await mediator.Send(new UnpinAvatarCommand());
+        var worn = await mediator.Send(new GetMyAvatarQuery());
         return me with { ProfileImage = worn.ImageUrl, AvatarIsPinned = worn.IsPinned, ImportedProfileImage = worn.ImportedImageUrl };
     }
 

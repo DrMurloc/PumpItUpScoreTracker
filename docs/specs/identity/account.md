@@ -419,8 +419,9 @@ A change made in a setting MUST be saved as soon as it is made, with no Save but
 read "Saved" with an "Undo" for eight seconds, longer while the Undo has the focus. Undo MUST save again what held
 before that setting's first change of those eight seconds, and the corner MUST read "Put back". A save MUST write only
 what the player changed and leave the rest of the account as it is stored at that moment, whatever the open page still
-shows. A change that could not be saved MUST be said, and the setting MUST show what is saved. The changes in the table
-MUST offer no Undo.
+shows, and a save of the username, the country, the avatar or who can see the player MUST be finished also when they
+leave the page while it runs. A change that could not be saved MUST be said, and the setting MUST show what is saved.
+The changes in the table MUST offer no Undo.
 
 | Change | Instead |
 |---|---|
