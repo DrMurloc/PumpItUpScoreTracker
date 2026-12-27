@@ -2,7 +2,7 @@ using ScoreTracker.Components;
 
 namespace ScoreTracker.Web.Components.CommunityTools.Wires.ToolPages;
 
-public sealed class TypedText
+public sealed class TypedText(Func<string, string>? asKept = null)
 {
     private string _typed = "";
 
@@ -22,7 +22,7 @@ public sealed class TypedText
 
     public bool IsEmpty => Words.Length == 0;
 
-    public bool IsChanged => Words != Saved.Trim();
+    public bool IsChanged => AsKept(Words) != AsKept(Saved.Trim());
 
     public FormStepState StepOf(bool isNeeded = true) => (IsEmpty, IsChanged) switch
     {
@@ -43,4 +43,6 @@ public sealed class TypedText
     public void WasSavedAs(string words) => Saved = words;
 
     public void PutBack() => Typed = Saved;
+
+    private string AsKept(string words) => asKept == null ? words : asKept(words);
 }

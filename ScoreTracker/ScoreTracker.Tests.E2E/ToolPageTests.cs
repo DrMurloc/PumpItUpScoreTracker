@@ -102,7 +102,7 @@ public sealed class ToolPageTests(E2EAppFixture fixture) : ToolPageBrowserTests(
     }
 
     [Theory]
-    [InlineData("Deliveries", "/webhooks")]
+    [InlineData("Code for it", "/code")]
     public async Task ALineWithoutAnInsideYetOpensTheSectionOfTodayAndBackBringsThePicture(string line, string address)
     {
         await OpenAsync(Address);

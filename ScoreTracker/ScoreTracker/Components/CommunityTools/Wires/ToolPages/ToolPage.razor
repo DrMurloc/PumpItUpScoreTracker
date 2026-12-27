@@ -191,6 +191,8 @@
 
     public string DayOf(DateTimeOffset moment) => LongDate.Of(DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(moment, _theirZone).DateTime));
 
+    public ValueTask GoToAsync(string partId) => _script!.InvokeVoidAsync("goTo", partId);
+
     public async Task LetGoAsync()
     {
         _isLeaving = true;

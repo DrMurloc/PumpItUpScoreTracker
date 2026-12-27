@@ -50,6 +50,12 @@ export function start(toolPage, pageId, addresses) {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
+export function goTo(partId) {
+  const part = document.getElementById(partId);
+  bringUp(part);
+  part.querySelector('button').focus({ preventScroll: true });
+}
+
 export function stop() {
   PIU.onBack(null);
 }
