@@ -15,7 +15,8 @@ the pages that run on it. This spec says what works before that connection is up
 reconnect card says, what an address no page answers gets back, and what a player sees when the server fails. It also
 covers the assets and headers every response carries. The theme a page wears (see THEME-002), its head (see SEO-001),
 the search itself (see SEARCH-015) and what the menu holds (see NAV-023) have specs of their own. Two outside services
-are loaded on every page under the app bar, Google Fonts and Microsoft Clarity; their behavior is not described here.
+are loaded on every page under the app bar, Google Fonts and, on the live site, Microsoft Clarity; their behavior is not
+described here.
 
 ## Requirements
 
@@ -261,11 +262,16 @@ Every answer the site gives without a server failure MUST carry the headers in t
 - **THEN** the browser refuses to show it
 
 ### Requirement: PAGE-018 Every page under the app bar loads its typeface and analytics from outside
-Every page under the app bar MUST load the Roboto typeface from Google Fonts and the Microsoft Clarity analytics
-script, for every visitor, signed in or not.
+Every page under the app bar MUST load the Roboto typeface from Google Fonts, for every visitor, signed in or not, and
+where the site runs in production (`ASPNETCORE_ENVIRONMENT`), and nowhere else, the Microsoft Clarity analytics script.
 
 #### Scenario: a first visit
-- **GIVEN** a visitor has never opened the site
+- **GIVEN** the site runs in production, and a visitor has never opened it
 - **WHEN** they open `/TierLists`
 - **THEN** the page asks Google Fonts for Roboto
 - **AND** it loads the Microsoft Clarity script
+
+#### Scenario: a copy on a developer's machine
+- **GIVEN** the site runs in development
+- **WHEN** someone, or a browser test, opens `/TierLists`
+- **THEN** the page doesn't load the Microsoft Clarity script
