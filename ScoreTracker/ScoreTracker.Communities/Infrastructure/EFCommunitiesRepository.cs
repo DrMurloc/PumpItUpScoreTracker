@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -190,14 +191,14 @@ namespace ScoreTracker.Communities.Infrastructure
         public async Task RemoveMembership(Name communityName, Guid userId, CancellationToken cancellationToken)
         {
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-            var communityId = await FindCommunityId(database, communityName, cancellationToken);
-            if (communityId == null) return;
+            var name = communityName.ToString();
+            var community = await database.Set<CommunityEntity>().Where(c => c.Name == name)
+                .Select(c => new { c.Id, c.OwningUserId }).FirstOrDefaultAsync(cancellationToken);
+            if (community == null || community.OwningUserId == userId) return;
 
             var banned = nameof(CommunityRole.Banned);
-            var creator = nameof(CommunityRole.Creator);
             var rows = await database.Set<CommunityMembershipEntity>()
-                .Where(m => m.CommunityId == communityId.Value && m.UserId == userId
-                                                              && m.Role != banned && m.Role != creator)
+                .Where(m => m.CommunityId == community.Id && m.UserId == userId && m.Role != banned)
                 .ToArrayAsync(cancellationToken);
             if (rows.Length == 0) return;
 
@@ -416,6 +417,44 @@ namespace ScoreTracker.Communities.Infrastructure
             return await database.Set<CommunityEntity>()
                 .Where(c => c.IsRegional && (c.Name == place || c.Name == untilLive))
                 .Select(c => c.Name).FirstOrDefaultAsync(cancellationToken);
+        }
+
+        public async Task FillBigRegions(CancellationToken cancellationToken)
+        {
+            var lies = JsonSerializer.Serialize(Places.All.Where(place => place.BigRegion != null).Select(place => new
+            {
+                Country = place.Name, Region = place.BigRegion, UntilLive = Places.NameUntilLive(place.BigRegion!)
+            }));
+            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+            await database.Database.ExecuteSqlAsync($"""
+                DECLARE @lies TABLE (Country nvarchar(450), Region nvarchar(450), UntilLive nvarchar(450));
+                INSERT INTO @lies SELECT Country, Region, UntilLive FROM OPENJSON({lies})
+                    WITH (Country nvarchar(450), Region nvarchar(450), UntilLive nvarchar(450));
+
+                INSERT INTO [scores].[Community]
+                    ([Id], [Name], [OwningUserId], [PrivacyType], [IsRegional], [DefaultAdminPermissions])
+                SELECT NEWID(), region.UntilLive, {Guid.Empty}, N'Public', 1, {(int)Community.DefaultAdminPermissionsSeed}
+                FROM (SELECT DISTINCT Region, UntilLive FROM @lies) AS region
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM [scores].[Community] AS taken
+                    WHERE taken.[Name] = region.UntilLive OR (taken.[IsRegional] = 1 AND taken.[Name] = region.Region));
+
+                INSERT INTO [scores].[CommunityMembership]
+                    ([Id], [CommunityId], [UserId], [Role], [Permissions], [JoinedAt])
+                SELECT NEWID(), region.[Id], player.[Id], N'Member', 0, {_dateTime.Now}
+                FROM [scores].[User] AS player
+                JOIN @lies AS lies ON lies.Country = player.[CountryName]
+                JOIN [scores].[Community] AS region
+                    ON region.[IsRegional] = 1 AND region.[Name] IN (lies.Region, lies.UntilLive)
+                WHERE EXISTS (
+                    SELECT 1 FROM [scores].[CommunityMembership] AS at_home
+                    JOIN [scores].[Community] AS country ON country.[Id] = at_home.[CommunityId]
+                    WHERE at_home.[UserId] = player.[Id] AND country.[Name] = player.[CountryName]
+                      AND at_home.[Role] <> N'Banned')
+                  AND NOT EXISTS (
+                    SELECT 1 FROM [scores].[CommunityMembership] AS already
+                    WHERE already.[CommunityId] = region.[Id] AND already.[UserId] = player.[Id]);
+                """, cancellationToken);
         }
 
         public async Task GivePlacesTheirNames(CancellationToken cancellationToken)

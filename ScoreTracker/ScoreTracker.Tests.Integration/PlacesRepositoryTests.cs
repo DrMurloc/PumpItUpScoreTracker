@@ -1,12 +1,18 @@
+using MassTransit;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Moq;
+using ScoreTracker.Communities.Application;
+using ScoreTracker.Communities.Contracts.Commands;
 using ScoreTracker.Communities.Domain;
 using ScoreTracker.Communities.Infrastructure;
 using ScoreTracker.Communities.Infrastructure.Entities;
-using ScoreTracker.Data.Migrations;
+using ScoreTracker.Data.Repositories;
+using ScoreTracker.Domain.Events;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Identity.Contracts.Events;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -52,6 +58,42 @@ public sealed class PlacesRepositoryTests : IAsyncLifetime
         await database.Database.ExecuteSqlRawAsync(sql);
     }
 
+    private async Task<string[]> BigRegionsOf(Guid player) =>
+        (await Communities().GetCommunities(player, None)).Where(c => c.IsBigRegionOrState)
+        .Select(c => c.CommunityName.ToString()).ToArray();
+
+    private CommunityFinder Finder(FeatureState map, ICurrentUserAccessor viewer)
+    {
+        var toggles = new Mock<IFeatureToggleReader>();
+        toggles.Setup(t => t.IsOnFor(FeatureToggle.CommunityMap, It.IsAny<User?>()))
+            .Returns((FeatureToggle _, User? person) => map.IsOnFor(person));
+        return new CommunityFinder(Communities(), viewer, toggles.Object);
+    }
+
+    private CommunitySaga Saga(FeatureState map, Guid? viewer = null)
+    {
+        var users = new EFUserRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()));
+        var user = viewer is { } id ? ((IUserReader)users).GetUser(id).Result : null;
+        var currentUser = Mock.Of<ICurrentUserAccessor>(c => c.IsLoggedIn == (user != null) && c.User == user);
+        return new CommunitySaga(currentUser, Communities(), Mock.Of<IBotClient>(), users, Mock.Of<IChartRepository>(),
+            Mock.Of<IScoreReader>(), Mock.Of<IMediator>(), Mock.Of<IPlayerStatsReader>(),
+            Mock.Of<IDateTimeOffsetAccessor>(d => d.Now == Now), Mock.Of<ILocalizedTextAccessor>(), Mock.Of<IBus>(),
+            Finder(map, currentUser));
+    }
+
+    private Task Press(FeatureState map) => Consume(map, new FeatureStateSetEvent(FeatureToggle.CommunityMap));
+
+    private Task Consume<T>(FeatureState map, T message) where T : class
+    {
+        var mediator = new Mock<IMediator>();
+        mediator.Setup(m => m.Send(It.IsAny<JoinCommunityCommand>(), It.IsAny<CancellationToken>()))
+            .Returns((JoinCommunityCommand join, CancellationToken token) => Saga(map).Handle(join, token));
+        mediator.Setup(m => m.Send(It.IsAny<LeaveCommunityCommand>(), It.IsAny<CancellationToken>()))
+            .Returns((LeaveCommunityCommand leave, CancellationToken token) => Saga(map).Handle(leave, token));
+        var places = new PlacesSaga(Communities(), Finder(map, Mock.Of<ICurrentUserAccessor>()), mediator.Object);
+        return ((IConsumer<T>)(object)places).Consume(Mock.Of<ConsumeContext<T>>(c => c.Message == message));
+    }
+
     private async Task<Guid> PlayerFrom(string? country)
     {
         var id = await _seed.SeedUserAsync(isPublic: false);
@@ -94,7 +136,7 @@ public sealed class PlacesRepositoryTests : IAsyncLifetime
     [Fact]
     [Trait("Verifies", "PLACE-003")]
     [Trait("Verifies", "CMTY-014")]
-    public async Task TheMigrationPutsEverybodyFromACountryIntoTheBigRegionTheListSays()
+    public async Task TheFirstPressPutsEverybodyFromACountryIntoTheBigRegionTheListSays()
     {
         var playersOf = new Dictionary<string, Guid>();
         foreach (var country in Places.All.Where(place => place.IsCountry))
@@ -107,65 +149,151 @@ public sealed class PlacesRepositoryTests : IAsyncLifetime
         var leftThemAll = await PlayerFrom("Spain");
         await Made("Europe", nowhere, playersOf["Peru"]);
 
-        await Run(BigRegions.Sql);
+        await Communities().FillBigRegions(None);
 
         foreach (var country in Places.All.Where(place => place.IsCountry))
-        {
-            var regions = (await Communities().GetCommunities(playersOf[country.Name], None))
-                .Where(c => c.IsBigRegionOrState).Select(c => c.CommunityName.ToString());
-            Assert.Equal(country.BigRegion == null ? [] : [$"{country.BigRegion} (Region)"], regions);
-        }
-
+            Assert.Equal(country.BigRegion == null ? [] : [$"{country.BigRegion} (Region)"],
+                await BigRegionsOf(playersOf[country.Name]));
         Assert.Equal("Europe", Assert.Single(await Communities().GetCommunities(nowhere, None)).CommunityName.ToString());
         Assert.Empty(await Communities().GetCommunities(leftThemAll, None));
         var region = await Communities().GetCommunityByName("Europe (Region)", None);
         Assert.Equal((Guid.Empty, CommunityPrivacyType.Public, true, 24),
             (region!.OwnerId, region.PrivacyType, region.IsRegional, region.MemberIds.Count));
+        Assert.All(region.Members, member => Assert.Equal((CommunityRole.Member, Now), (member.Role, member.JoinedAt)));
         Assert.Equal(2, (await Communities().GetCommunityByName("Europe", None))!.MemberIds.Count);
     }
 
     [Fact]
-    public async Task TakingTheMigrationBackLeavesEverythingAsItWas()
+    public async Task ARegionAPlayerMadeByMovingInFirstIsFilledAndNotMadeAgain()
     {
-        var (spain, peru) = (await PlayerFrom("Spain"), await PlayerFrom("Peru"));
-        await Keeps("Spain", spain, peru);
+        var (peru, chile, guest) = (await PlayerFrom("Peru"), await PlayerFrom("Chile"), await PlayerFrom("Spain"));
         await Keeps("Peru", peru);
-        await Made("Europe", peru, spain);
-        await Run("""
-            INSERT INTO [scores].[CommunityHighlight] ([Id], [EventId], [CommunityId], [UserId], [MixId], [OccurredAt], [Payload], [SchemaVersion])
-            SELECT NEWID(), NEWID(), [Id], [OwningUserId], NEWID(), SYSDATETIMEOFFSET(), '', 1 FROM [scores].[Community]
-            """);
-        var before = await Everything();
+        await Keeps("Chile", chile);
+        await Keeps("Latin America (Region)", peru, guest);
+        var id = await Communities().GetCommunityId("Latin America (Region)", None);
 
-        await Run(BigRegions.Sql);
-        var guest = await PlayerFrom(null);
-        await Communities().AddMembership("Europe (Region)", guest, None);
-        await new EFCommunityHighlightRepository(_fixture.DbContextFactory)
-            .AddForUserCommunities(Guid.NewGuid(), guest, MixEnum.Phoenix2, Now, None);
-        var region = await Communities().GetCommunityByName("Europe (Region)", None);
-        region!.Channels.Add(new Community.ChannelConfiguration(42));
-        await Communities().SaveCommunity(region, None);
-        Assert.NotEqual(before, await Everything());
-        await Run(BigRegions.UndoSql);
+        await Communities().FillBigRegions(None);
 
-        Assert.Equal(before, await Everything());
+        Assert.Equal(id, await Communities().GetCommunityId("Latin America (Region)", None));
+        Assert.Equal(new[] { peru, chile, guest }.Order(),
+            (await Communities().GetCommunityByName("Latin America (Region)", None))!.MemberIds.Order());
+        Assert.Single(await Names(), name => name.StartsWith("Latin America"));
     }
 
     [Fact]
-    public async Task ACommunityPlayersMadeUnderTheNewNameIsLeftAloneByTheMigration()
+    public async Task EveryPressAfterTheFirstChangesNothingUntilSomebodyIsMissing()
+    {
+        await Keeps("Spain", await PlayerFrom("Spain"));
+        await Made("Europe", await PlayerFrom("Canada"));
+        await Press(FeatureState.Dark);
+        var dark = await Everything();
+
+        await Press(FeatureState.SemiDark);
+        await Press(FeatureState.SemiDark);
+        Assert.Equal(dark, await Everything());
+
+        await Press(FeatureState.Live);
+        var live = await Everything();
+        Assert.Contains("Europe (Community)", await Names());
+        await Press(FeatureState.Live);
+        await Press(FeatureState.SemiDark);
+        await Press(FeatureState.Live);
+        Assert.Equal(live, await Everything());
+
+        var italy = await PlayerFrom("Italy");
+        await Keeps("Italy", italy);
+        await Press(FeatureState.SemiDark);
+        Assert.Equal(new[] { "Europe" }, await BigRegionsOf(italy));
+        Assert.Equal(new[]
+        {
+            "Asia", "Europe", "Europe (Community)", "Italy", "Latin America", "Middle East and Africa", "Oceania", "Spain"
+        }, await Names());
+    }
+
+    [Fact]
+    public async Task LiveMakesAndFillsThemByItselfWhenNoOtherPressCameFirst()
     {
         var spain = await PlayerFrom("Spain");
-        var creator = await PlayerFrom("Peru");
+        await Keeps("Spain", spain);
+        await Made("Europe", await PlayerFrom("Canada"));
+
+        await Press(FeatureState.Live);
+
+        Assert.Equal(new[] { "Europe" }, await BigRegionsOf(spain));
+        Assert.Contains("Europe (Community)", await Names());
+    }
+
+    [Fact]
+    public async Task WhoeverIsBannedStaysBannedAndNobodyIsPutInTwice()
+    {
+        var (outOfEurope, outOfSpain) = (await PlayerFrom("Spain"), await PlayerFrom("Spain"));
+        await Keeps("Europe (Region)", outOfEurope);
+        await Keeps("Spain", outOfEurope, outOfSpain);
+        var europe = await Communities().GetCommunityId("Europe (Region)", None);
+        await Run($"UPDATE [scores].[CommunityMembership] SET [Role] = 'Banned' WHERE [UserId] = '{outOfSpain}' OR [CommunityId] = '{europe}'");
+
+        await Communities().FillBigRegions(None);
+        await Communities().FillBigRegions(None);
+
+        var region = await Communities().GetCommunityByName("Europe (Region)", None);
+        Assert.Equal(new[] { outOfEurope }, region!.BannedUserIds);
+        Assert.Empty(region.MemberIds);
+    }
+
+    [Fact]
+    public async Task ACommunityPlayersMadeUnderTheNewNameIsNeverFilled()
+    {
+        var (spain, creator) = (await PlayerFrom("Spain"), await PlayerFrom("Peru"));
         await Keeps("Spain", spain);
         await Keeps("Peru", creator);
         await Made("Europe (Region)", creator);
 
-        await Run(BigRegions.Sql);
+        await Communities().FillBigRegions(None);
 
         Assert.Equal(new[] { creator }, (await Communities().GetCommunityByName("Europe (Region)", None))!.MemberIds);
         Assert.Null(await Communities().FindPlace("Europe", None));
-        Assert.Contains("Latin America (Region)", (await Communities().GetCommunities(creator, None))
-            .Select(c => c.CommunityName.ToString()));
+        Assert.Equal(new[] { "Latin America (Region)" }, await BigRegionsOf(creator));
+    }
+
+    [Theory]
+    [InlineData("Creator")]
+    [InlineData("Member")]
+    [Trait("Verifies", "CMTY-008")]
+    [Trait("Verifies", "PLACE-004")]
+    public async Task ACountrysCreatorWhoMovesStaysAndAnybodyElseGoes(string roleOfTheCreator)
+    {
+        var (creator, neighbor) = (await PlayerFrom("France"), await PlayerFrom("France"));
+        await Keeps("France", creator, neighbor);
+        await Run($"UPDATE [scores].[Community] SET [OwningUserId] = '{creator}' WHERE [Name] = 'France'");
+        await Run($"UPDATE [scores].[CommunityMembership] SET [Role] = '{roleOfTheCreator}' WHERE [UserId] = '{creator}'");
+
+        foreach (var player in new[] { creator, neighbor })
+            await Consume(FeatureState.Live, new UserUpdatedEvent(player, "Peru", false, null, "France"));
+
+        Assert.Equal(new[] { creator }, (await Communities().GetCommunityByName("France", None))!.MemberIds);
+        Assert.Contains("France", (await Communities().GetCommunities(creator, None)).Select(c => c.CommunityName.ToString()));
+        var standing = (await Communities().GetUserRoles(creator, None)).Single(role => role.CommunityName == "France");
+        Assert.Equal((CommunityRole.Creator, CommunityPermission.All), (standing.Role, standing.Permissions));
+        foreach (var player in new[] { creator, neighbor })
+            Assert.Contains("Peru", (await Communities().GetCommunities(player, None)).Select(c => c.CommunityName.ToString()));
+    }
+
+    [Theory]
+    [InlineData("Step Society", FeatureState.SemiDark)]
+    [InlineData("Step Society", FeatureState.Live)]
+    [InlineData("France", FeatureState.SemiDark)]
+    [InlineData("France", FeatureState.Live)]
+    [Trait("Verifies", "CMTY-008")]
+    public async Task ACreatorWhoLeavesByHandIsToldNothingAndStays(string name, FeatureState map)
+    {
+        var creator = await PlayerFrom("Peru");
+        await Made("Step Society", creator);
+        await Keeps("France", creator);
+        await Run($"UPDATE [scores].[Community] SET [OwningUserId] = '{creator}' WHERE [Name] = 'France'");
+
+        await Saga(map, creator).Handle(new LeaveCommunityCommand(name), None);
+
+        Assert.Equal(new[] { creator }, (await Communities().GetCommunityByName(name, None))!.MemberIds);
     }
 
     [Fact]

@@ -37,8 +37,10 @@ internal sealed class PlacesSaga(ICommunityRepository communities, CommunityFind
 
     public async Task Consume(ConsumeContext<FeatureStateSetEvent> context)
     {
-        if (context.Message.Toggle == FeatureToggle.CommunityMap && finder.IsLive)
-            await communities.GivePlacesTheirNames(context.CancellationToken);
+        if (context.Message.Toggle != FeatureToggle.CommunityMap) return;
+
+        await communities.FillBigRegions(context.CancellationToken);
+        if (finder.IsLive) await communities.GivePlacesTheirNames(context.CancellationToken);
     }
 
     private static UsState? StateOf(string? code)

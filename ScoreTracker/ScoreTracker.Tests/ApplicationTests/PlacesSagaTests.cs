@@ -225,14 +225,15 @@ public sealed class PlacesSagaTests
     }
 
     [Theory]
-    [InlineData(FeatureToggle.CommunityMap, FeatureState.Live, 1)]
-    [InlineData(FeatureToggle.CommunityMap, FeatureState.SemiDark, 0)]
-    [InlineData(FeatureToggle.CommunityMap, FeatureState.Dark, 0)]
-    [InlineData(FeatureToggle.Seasons, FeatureState.Live, 0)]
-    public async Task SettingTheMapLiveGivesThePlacesTheirNames(FeatureToggle toggle, FeatureState map, int times)
+    [InlineData(FeatureToggle.CommunityMap, FeatureState.Live, new[] { "FillBigRegions", "GivePlacesTheirNames" })]
+    [InlineData(FeatureToggle.CommunityMap, FeatureState.SemiDark, new[] { "FillBigRegions" })]
+    [InlineData(FeatureToggle.CommunityMap, FeatureState.Dark, new[] { "FillBigRegions" })]
+    [InlineData(FeatureToggle.Seasons, FeatureState.Live, new string[0])]
+    public async Task EverySettingOfTheMapFillsTheBigRegionsAndLiveThenGivesThePlacesTheirNames(FeatureToggle toggle,
+        FeatureState map, string[] done)
     {
         await Consume(map, new FeatureStateSetEvent(toggle));
 
-        _communities.Verify(c => c.GivePlacesTheirNames(It.IsAny<CancellationToken>()), Times.Exactly(times));
+        Assert.Equal(done, _communities.Invocations.Select(i => i.Method.Name));
     }
 }
