@@ -129,6 +129,7 @@ public sealed class WeekDeckTests : ComponentTestBase
     [Theory]
     [InlineData("en-US", "|17|\u00a0players", "You\u00a0|#6|", "|Daily|\u00a0Step")]
     [InlineData("ja-JP", "|17|\u4eba", "|6\u4f4d|", "|\u30c7\u30a4\u30ea\u30fc|\u30b9\u30c6\u30c3\u30d7")]
+    [InlineData("fr-FR", "|17|\u00a0joueurs", "Vous\u00a0|#6|", "Pas\u00a0|du Jour|")]
     public void TheNumbersStandAloneAndTheWordsAroundThemComeOutAsAJacketOpens(string language, string players, string you, string daily)
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);

@@ -688,6 +688,9 @@
   <data name="A quarter of lost runs end with a walk-off." xml:space="preserve">
     <value>失敗の4回に1回は、途中で降りています。</value>
   </data>
+  <data name="a rival is on it" xml:space="preserve">
+    <value>ライバルが参加中</value>
+  </data>
   <data name="A score is a number from 0 to 1,000,000." xml:space="preserve">
     <value>スコアは 0 から 1,000,000 までの数字です。</value>
   </data>
@@ -7277,7 +7280,7 @@
     <value>寄り道なら、​ここで​一番です。</value>
   </data>
   <data name="nobody yet" xml:space="preserve">
-    <value>まだ誰も</value>
+    <value>まだ誰もいません</value>
   </data>
   <data name="Nobody you know. Yet." xml:space="preserve">
     <value>知り合いにはいません。今はまだ。</value>
@@ -11466,6 +11469,12 @@
   <data name="Some step artists are mislabeled in the wild — we report what the community knows." xml:space="preserve">
     <value>一部のステップアーティスト表記には誤りがあります。コミュニティの知る情報を表示しています。</value>
   </data>
+  <data name="somebody from your communities is on it" xml:space="preserve">
+    <value>コミュニティのメンバーが参加中</value>
+  </data>
+  <data name="somebody from {0} is on it" xml:space="preserve">
+    <value>{0}のプレイヤーが参加中</value>
+  </data>
   <data name="Someone who left" xml:space="preserve">
     <value>退会したプレイヤー</value>
   </data>
@@ -12526,6 +12535,9 @@
   </data>
   <data name="The way Pass personalizes is being reworked, so this page waits for it rather than explaining the version being replaced." xml:space="preserve">
     <value>パスのパーソナライズは作り直し中です。置き換わる版を説明するより、このページは待ちます。</value>
+  </data>
+  <data name="The week’s charts" xml:space="preserve">
+    <value>この週の譜面</value>
   </data>
   <data name="The Whole Buffet" xml:space="preserve">
     <value>全部のせ</value>
@@ -13821,6 +13833,12 @@
   <data name="Weekly Charts — results and the new lineup" xml:space="preserve">
     <value>週間譜面 — 結果と新ラインナップ</value>
   </data>
+  <data name="Weekly Charts: Daily" xml:space="preserve">
+    <value>デイリー</value>
+  </data>
+  <data name="Weekly Charts: H. Doubles" xml:space="preserve">
+    <value>H. Doubles</value>
+  </data>
   <data name="weeks" xml:space="preserve">
     <value>週間</value>
   </data>
@@ -14410,6 +14428,9 @@
   </data>
   <data name="You" xml:space="preserve">
     <value>あなた</value>
+  </data>
+  <data name="You #{0}" xml:space="preserve">
+    <value>{0}位</value>
   </data>
   <data name="You against your level" xml:space="preserve">
     <value>同水準に対する現在地</value>
@@ -15328,6 +15349,9 @@
   </data>
   <data name="YouTube embeds on your session for anyone who wants to watch." xml:space="preserve">
     <value>YouTube はセッションに埋め込まれ、誰でも見られます。</value>
+  </data>
+  <data name="you’re #{0}" xml:space="preserve">
+    <value>あなたは{0}位</value>
   </data>
   <data name="\* = reclears" xml:space="preserve">
     <value>\* = 再クリア</value>
@@ -16783,6 +16807,9 @@
   </data>
   <data name="{0}: digits only, no commas." xml:space="preserve">
     <value>{0}：数字のみ。カンマは入れません。</value>
+  </data>
+  <data name="{0}: nobody yet" xml:space="preserve">
+    <value>{0}はまだ参加なし</value>
   </data>
   <data name="{0}: PG Perfect Game · FC Full Combo · NM No Miss" xml:space="preserve">
     <value>{0}：PG Perfect Game · FC Full Combo · NM No Miss</value>

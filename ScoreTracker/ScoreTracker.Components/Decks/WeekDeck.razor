@@ -73,12 +73,12 @@ else
 
     protected override void OnParametersSet() => _ladder = new LadderLines(Size == DeckSize.Ladder ? Keys : []);
 
-    private string DoublesHere => ChartTypeCategory.Double.TypeOn(Mix) == ChartType.HalfDouble ? L["H. Doubles"] : L["Doubles"];
+    private string DoublesHere => ChartTypeCategory.Double.TypeOn(Mix) == ChartType.HalfDouble ? L["Weekly Charts: H. Doubles"] : L["Doubles"];
 
     private string WordsOf(LadderLevel level) => level.Word switch
     {
         LadderLines.CoOp => L["Recap: Co-op"],
-        LadderLines.Day => L["Daily"],
+        LadderLines.Day => L["Weekly Charts: Daily"],
         _ => $"{level.Number}"
     };
 
@@ -94,7 +94,7 @@ else
     {
         get
         {
-            string whole = L["Daily Step"], brief = L["Daily"];
+            string whole = L["Daily Step"], brief = L["Weekly Charts: Daily"];
             return whole.StartsWith(brief, StringComparison.Ordinal) || whole.EndsWith(brief, StringComparison.Ordinal)
                 ? Around(whole, brief)
                 : @<text><span class="shut">@brief</span><span class="word whole">@whole</span></text>;
