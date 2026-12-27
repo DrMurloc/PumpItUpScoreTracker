@@ -39,6 +39,8 @@ internal sealed class LeaderboardHubSaga :
 
     private const int PoolSize = 50;
 
+    private static readonly object SnapshotStatsGate = new();
+
     private readonly IOfficialSnapshotRepository _snapshots;
     private readonly IOfficialRecordRepository _records;
     private readonly IMemoryCache _cache;
@@ -688,14 +690,34 @@ internal sealed class LeaderboardHubSaga :
     private async Task<SnapshotStats> GetSnapshotStats(MixEnum mix, int snapshotId, bool supplemented,
         CancellationToken ct)
     {
-        return (await _cache.GetOrCreateAsync(OfficialCacheKeys.SnapshotStats(mix, snapshotId, supplemented),
-            async entry =>
+        var key = OfficialCacheKeys.SnapshotStats(mix, snapshotId, supplemented);
+        Task<SnapshotStats> shared;
+        lock (SnapshotStatsGate)
+        {
+            shared = _cache.GetOrCreate(key, entry =>
             {
                 entry.SlidingExpiration = TimeSpan.FromHours(12);
-                var details = await _snapshots.GetPlacementDetails(snapshotId,
-                    supplemented ? PlacementScope.IncludingSupplemented : PlacementScope.OfficialOnly, ct);
-                return ComputeStats(mix, supplemented ? SupplementMerge.MergedBoards(details) : details);
-            }))!;
+                return Task.Run(() => BuildSnapshotStats(key, mix, snapshotId, supplemented));
+            })!;
+        }
+
+        return await shared.WaitAsync(ct);
+    }
+
+    private async Task<SnapshotStats> BuildSnapshotStats(string key, MixEnum mix, int snapshotId, bool supplemented)
+    {
+        try
+        {
+            var details = await _snapshots.GetPlacementDetails(snapshotId,
+                supplemented ? PlacementScope.IncludingSupplemented : PlacementScope.OfficialOnly,
+                CancellationToken.None);
+            return ComputeStats(mix, supplemented ? SupplementMerge.MergedBoards(details) : details);
+        }
+        catch
+        {
+            lock (SnapshotStatsGate) _cache.Remove(key);
+            throw;
+        }
     }
 
     private static SnapshotStats ComputeStats(MixEnum mix, IReadOnlyList<PlacementDetail> details)
