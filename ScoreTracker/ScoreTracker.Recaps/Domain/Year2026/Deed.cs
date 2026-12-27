@@ -22,6 +22,8 @@ internal sealed record Deed
 
     public Name? Title { get; init; }
 
+    public IReadOnlyList<Guid>? InCommunities { get; init; }
+
     public static Deed With(PlayersYear year, RecapPlay play)
     {
         return new Deed
@@ -37,6 +39,6 @@ internal sealed record Deed
 
     public Achieved InNumbers()
     {
-        return new Achieved(Chart?.Id, Number, Of, Score);
+        return new Achieved(Chart?.Id, Number, Of, Score) { InCommunities = InCommunities };
     }
 }

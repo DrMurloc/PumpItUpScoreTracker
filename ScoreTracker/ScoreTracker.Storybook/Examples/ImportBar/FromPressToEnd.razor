@@ -1,0 +1,31 @@
+<ImportBar Title="@_title" Note="@_note" Tone="_tone" Busy="_busy" Part="_part" Button="@(_busy ? "Importing" : "Import")" OnImport="Import"><TextLink Href="#">Import options</TextLink></ImportBar>
+
+@code {
+    private const int Scores = 35;
+
+    private string _title = "Last import Tue 24 Nov, 9:48 pm";
+    private string _note = "17 scores from the card NIGHTJAR.";
+    private Tone _tone;
+    private bool _busy;
+    private double? _part;
+
+    private async Task Import()
+    {
+        (_busy, _tone, _note) = (true, Tone.Plain, "You can leave this page, it runs on by itself.");
+        foreach (var step in new[] { "Signing in to piugame.com", "Reading page 1", "Reading page 2", "Reading page 3" }) await SayAsync(step);
+        for (var done = 10; done < Scores + 10; done += 10)
+        {
+            _part = Math.Min(done, Scores) / (double)Scores;
+            await SayAsync($"{Math.Min(done, Scores)} of {Scores} saved");
+        }
+
+        (_busy, _part, _tone, _title, _note) = (false, null, Tone.Good, $"{Scores} scores saved", "16 of them are new passes.");
+    }
+
+    private async Task SayAsync(string title)
+    {
+        _title = title;
+        StateHasChanged();
+        await Task.Delay(900);
+    }
+}

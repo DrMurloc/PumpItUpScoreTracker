@@ -242,7 +242,8 @@ public sealed class EverybodyElseTests
         Assert.Equal(new RecapDeck(recap.Deck.Facts)
         {
             Cover = recap.Deck.Cover, Numbers = recap.Deck.Numbers, Year = recap.Deck.Year, HardestPass = recap.Deck.HardestPass, Ahead = recap.Deck.Ahead,
-            Card = recap.Deck.Card, Next = WhatComesNext.Phoenix2, KnownFrom = recap.Deck.KnownFrom
+            Card = recap.Deck.Card, Next = WhatComesNext.Phoenix2, KnownFrom = recap.Deck.KnownFrom, SongsWith = recap.Deck.SongsWith,
+            Communities = recap.Deck.Communities
         }, recap.Deck);
         Assert.Equal((null, 0, 0), (recap.Summary.Type, recap.Summary.Badges.Count, recap.Summary.Achievements.Count));
     }
@@ -286,8 +287,8 @@ public sealed class EverybodyElseTests
         Assert.Equal(new RecapDeck(deck.Facts)
         {
             Hello = deck.Hello, Brought = deck.Brought, Numbers = deck.Numbers, Year = deck.Year, HardestPass = deck.HardestPass, Rise = deck.Rise,
-            OlderMixes = deck.OlderMixes, Flag = deck.Flag, Community = deck.Community, Card = deck.Card, Next = deck.Next, Known = deck.Known,
-            KnownFrom = deck.KnownFrom
+            OlderMixes = deck.OlderMixes, Flag = deck.Flag, Communities = deck.Communities, Card = deck.Card, Next = deck.Next,
+            KnownFrom = deck.KnownFrom, SongsWith = deck.SongsWith
         }, deck);
         Assert.All(deck.Card!.Proofs.Cast<PlainProof>(), proof => Assert.Equal(MixEnum.Rise, proof.Mix));
     }

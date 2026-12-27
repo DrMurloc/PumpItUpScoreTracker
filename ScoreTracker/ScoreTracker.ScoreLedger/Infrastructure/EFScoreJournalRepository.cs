@@ -226,6 +226,32 @@ internal sealed class EFScoreJournalRepository : IScoreJournalRepository
             .ToArray();
     }
 
+    public async Task<IReadOnlyList<ScoreJournalEntry>> GetEveryPlay(Guid userId, MixEnum mix,
+        CancellationToken cancellationToken)
+    {
+        var mixId = MixIds.For(mix);
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return (await EFStoredScoreReader.AsKept(database.Set<ScoreEventJournalEntity>()
+                    .Where(e => e.UserId == userId && e.MixId == mixId))
+                .ToArrayAsync(cancellationToken))
+            .Select(Map)
+            .ToArray();
+    }
+
+    public async Task<IReadOnlySet<Guid>> GetChartsPassedOnOtherMixes(Guid userId, MixEnum mix,
+        CancellationToken cancellationToken)
+    {
+        var mixId = MixIds.For(mix);
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        var inTheHistory = database.Set<ScoreEventJournalEntity>()
+            .Where(e => e.UserId == userId && e.MixId != mixId && e.IsBest && !e.IsBroken)
+            .Select(e => e.ChartId);
+        var onXx = database.Set<BestAttemptEntity>()
+            .Where(b => b.UserId == userId && b.MixId == MixIds.XX && !b.IsBroken)
+            .Select(b => b.ChartId);
+        return (await inTheHistory.Union(onXx).ToArrayAsync(cancellationToken)).ToHashSet();
+    }
+
     public async Task<IReadOnlyList<ScoreJournalEntry>> GetJournalPage(Guid userId, MixEnum mix,
         DateTimeOffset? beforeOccurredAt, Guid? beforeChartId, DateTimeOffset? since, int limit,
         CancellationToken cancellationToken)

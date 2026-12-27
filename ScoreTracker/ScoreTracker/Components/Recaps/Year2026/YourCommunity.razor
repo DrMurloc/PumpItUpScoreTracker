@@ -32,8 +32,7 @@
 </RecapSlide>
 @if (_crowds.Values.Any(photo => photo.InTheBack.Count > 0))
 {
-    <EverybodySheet Key="@EverybodySheet.InTheCommunity" Everybody="Slide.Others" Title="@(_name ?? L["Your community"])"
-                    IsGiven="_name != null" Line="_players" />
+    <EverybodySheet Key="@EverybodySheet.InTheCommunity" Everybody="Slide.Others" Title="@_name" IsGiven="true" Line="_players" />
 }
 
 @code {
@@ -49,7 +48,7 @@
     private string _everybody = string.Empty;
     private string _lengthOfTheName = string.Empty;
     private bool _isACrowd;
-    private string? _name;
+    private string _name = string.Empty;
     private int? _place;
     private Sentence _players = null!;
     private IReadOnlyList<InAGroup> _seen = Array.Empty<InAGroup>();
@@ -61,13 +60,13 @@
 
     private RenderFragment NameOnTheCloth => __builder =>
     {
-        if (_name != null && Recap.Words.NamesGoWithoutTheTitleFace)
+        if (Recap.Words.NamesGoWithoutTheTitleFace)
         {
             <span class="na">@_name</span>
         }
         else
         {
-            @(_name ?? L["Your community"])
+            @_name
         }
     };
 
@@ -76,7 +75,7 @@
         var own = Recap.Deck.Type?.Type;
         _everybody = RecapSheet.AddressOf(EverybodySheet.Sheet, EverybodySheet.InTheCommunity);
         _name = Recap.NameOfCommunity(Slide.CommunityId);
-        _lengthOfTheName = Invariant($"--k:{TitleFace.WidthOf(_name ?? L["Your community"]) / 100:0.0}");
+        _lengthOfTheName = Invariant($"--k:{TitleFace.WidthOf(_name) / 100:0.0}");
         _unbeaten = Slide.NobodyDoesItMore && own is { } type ? L.NobodyDoesItMore(type) : null;
         _players = Players();
         Boards(own);
@@ -98,7 +97,7 @@
                 ? new Sentence(L["{0} players here this year, and you're the one on Rise."], players)
                 : new Sentence(L["{0} players here this year. {1} of them play Rise."], players, SaidValue.Few(onRise));
 
-        if (_unbeaten != null && _name != null)
+        if (_unbeaten != null)
             return new Sentence(L["{0} players on Phoenix 2, in {1}."], players, SaidValue.Community(_name));
 
         return new Sentence(Slide.Players == 1 ? L["{0} player on Phoenix 2."] : L["{0} players on Phoenix 2."], players);
