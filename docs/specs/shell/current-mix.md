@@ -11,10 +11,10 @@ PIU Scores covers every Pump It Up mix, and every page shows one of them at a ti
 the app bar names it, and picking another mix from the pill reloads the page under the new one. A signed-in player's
 pick is saved on their account and follows them to every device; everyone's pick is also remembered in the browser.
 Anyone who has never picked sees Phoenix 2. The site's colors change with the mix because the theme a page wears
-follows the mix in view, unless a signed-in player chose a Site Theme on `/Account` (see THEME-002, THEME-003).
-Which mixes exist and how each is scored (see CATALOG-001, CATALOG-002) and which menu links a mix shows (see
-NAV-004) are stated elsewhere. A few pages show another mix than the one in view, and a page that cannot answer for
-the mix in view says so with one shared notice; both are described here.
+follows the mix in view, unless a signed-in player pinned one with Site colors on `/Account` (see THEME-002,
+THEME-003). Which mixes exist and how each is scored (see CATALOG-001, CATALOG-002) and which menu links a mix shows
+(see NAV-004) are stated elsewhere. A few pages show another mix than the one in view, and a page that cannot answer
+for the mix in view says so with one shared notice; both are described here.
 
 ## Requirements
 

@@ -229,6 +229,21 @@ public sealed class E2ESeedData
         await context.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task SeedToolsReadingEverybodyAsync(Guid player, params string[] names)
+    {
+        var maker = await SeedUserAsync("ToolMaker");
+        await using var context = await _factory.CreateDbContextAsync();
+        await context.Database.ExecuteSqlAsync($"""
+            INSERT INTO [scores].[ExternalLogin] ([LoginProvider], [ExternalId], [UserId]) VALUES ('Discord', 'e2e-tool-maker', {maker});
+            INSERT INTO [scores].[ToolSharePreference] ([UserId], [ShareWithAllTools], [SetAt]) VALUES ({player}, 1, SYSDATETIMEOFFSET());
+            """);
+        foreach (var name in names)
+            await context.Database.ExecuteSqlAsync($"""
+                INSERT INTO [scores].[Tool] ([Id], [OwnerUserId], [Name], [Description], [Url], [Visibility], [AcceptsAllToolsShare], [WebhookMode], [CreatedAt], [ApprovedAt], [AgreedToRulesAt], [Kind])
+                VALUES (NEWID(), {maker}, {name}, 'A tool', 'https://example.com/tool', 'Public', 1, 'None', SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET(), 'Integrated');
+                """);
+    }
+
     public async Task SeedRecapAsync(Guid userId, string deck, string summary = "{}",
         CancellationToken cancellationToken = default)
     {

@@ -1,6 +1,7 @@
 ﻿@page "/Account/Data/Delete"
 @rendermode RenderModes.Interactive
 @using MediatR
+@using ScoreTracker.Domain.Models
 @using ScoreTracker.Domain.Records
 @using ScoreTracker.Domain.SecondaryPorts
 @using ScoreTracker.Identity.Contracts
@@ -13,8 +14,16 @@
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Components
 @using ScoreTracker.Web.Components.Account
+@using ScoreTracker.Web.Components.Account.Settings
 @using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.Contracts
+
+@if (_instead != null)
+{
+    <AccountPage Opens="_instead"></AccountPage>
+    return;
+}
+
 <PageTitle>@L["Delete"]</PageTitle>
 
 <YourDataFrame Active="YourDataFrame.YourDataTab.Delete">
@@ -149,6 +158,7 @@
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject ISnackbar Snackbar
+@inject FeatureGate Features
 @inject NavigationManager Nav
 @code {
     private static readonly (ScoreDeletionItems Flag, string Label)[] ScoreItems =
@@ -185,8 +195,13 @@
         Array.Empty<ScoreTracker.CommunityTools.Contracts.ToolRecord>();
 
 
+    private AccountSetting? _instead;
+
     protected override async Task OnInitializedAsync()
     {
+        _instead = Features.IsOn(FeatureToggle.AccountPage) ? AccountSettings.Built("delete") : null;
+        if (_instead != null) return;
+
         await ReloadMixes();
     }
 

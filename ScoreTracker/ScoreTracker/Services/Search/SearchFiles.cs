@@ -37,7 +37,7 @@ public sealed class SearchFiles(
         var charts = await mediator.Send(new GetChartsQuery(mix, IncludeGhosts: true), cancellationToken);
         var communities = await mediator.Send(new GetPublicCommunitiesQuery(), cancellationToken);
         return SearchFile.Holding(new SearchDestinationsBuilder(texts, mix, language).Build(
-            Navigation.Destinations.Offered(mix, viewer), viewer.IsSignedIn, charts,
+            Navigation.Destinations.Offered(mix, viewer).Select(d => d.WhereItIsFor(viewer)), viewer.IsSignedIn, charts,
             communities.Select(c => c.CommunityName.ToString())));
     }
 

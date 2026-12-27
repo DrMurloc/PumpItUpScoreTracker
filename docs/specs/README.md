@@ -10,6 +10,7 @@ it claims. The files are the list, so none is kept here.
 IDs that never come back. A requirement taken out of a spec gets `- <ID> <former name> (removed <YYYY-MM-DD>): <reason>.`,
 ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <PREFIX> (retired <YYYY-MM-DD>): <reason>.`
 
+- ACCOUNT-002 Four tabs, and the address that opens each (removed 2026-12-26): the page lists its settings. Replaced by ACCOUNT-020.
 - COMMENT-005 The maintainer is told the tab is a preview (removed 2026-12-20): chart comments have no switch any more.
 - CPAGE-016 Where chart comments are off, only the maintainer sees them (removed 2026-12-20): chart comments have no switch any more.
 - DETAILS-009 Comments for the maintainer alone when comments are switched off (removed 2026-12-20): chart comments have no switch any more.

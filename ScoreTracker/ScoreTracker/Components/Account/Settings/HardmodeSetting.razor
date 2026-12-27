@@ -1,0 +1,8 @@
+@code {
+    public static readonly AccountSetting Setting = new("hardmode", l => l["Hardmode"])
+    {
+        Tab = "profile",
+        Answer = (answers, l) => answers.ShowsHardmode ? l["Shown on your sessions, Discord cards and highlights"] : l["Not shown"],
+        Picture = answers => @<span class="ac-bolt" data-on="@(answers.ShowsHardmode ? "" : null)"><Icon Name="IconName.Hardmode" /></span>
+    };
+}
