@@ -45,7 +45,7 @@ internal sealed class GetWeekHandler(IWeeklyTournamentRepository weeks, IDailySt
         });
         var boards = everybodys.Select(board => WithYourPlace(board, request.UserId)).ToArray();
         return WithGroups(new WeekView(boards, OpensOn: HighestOrFullest(boards)) { FinishedOn = finishedOn }, await knowing, request.UserId, (board, _) => WithYourPlace(board, request.UserId),
-            theirs => HighestOrFullest(theirs.Where(board => board.Rows.Count > 0)));
+            theirs => HighestOrFullest(boards.Where((_, at) => theirs[at].Rows.Count > 0)));
     }
 
     private async Task<WeekView> Running(GetWeekQuery request, CancellationToken cancellationToken)
