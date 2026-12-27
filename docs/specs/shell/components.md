@@ -121,7 +121,8 @@ somewhere MUST be a real link, so it works before the live connection is up and 
 
 ### Requirement: LIB-009 A moment is written the reader's way
 A date or a time MUST be written in the reader's language and time zone. One that says how long ago something was MUST
-say so in minutes, hours or days for a week and be a date after that, with the year when it isn't this year.
+say so in minutes, hours or days for a week and be a date after that, with the year when it isn't this year. A sentence
+that ends in a date MUST end in one full stop, also in a language that shortens the month with one.
 
 #### Scenario: two readers of one moment
 - **GIVEN** a comment was written at 23:30 UTC on 20 October
@@ -286,22 +287,23 @@ in the meantime, the reader MUST see both and pick before anything is saved.
 
 ### Requirement: LIB-022 Deleting a lot takes more than one press
 A form that deletes a lot MUST say what goes and what stays before it can be sent, and MUST take a tick, or a typed word
-for the biggest. Picking something else MUST take the tick back, and the button MUST name what goes.
+for the biggest. The button MUST name what goes. In the library's own form, picking something else MUST take the tick
+back; what a page's own form does with its tick is that page's rule (see DELDATA-003).
 
 #### Scenario: another mix
-- **GIVEN** XX is picked, with 388 scores, and the tick is set
+- **GIVEN** XX is picked in the library's own form, with 388 scores, and the tick is set
 - **WHEN** the reader picks Phoenix as well
 - **THEN** the tick is gone and the button is off
 
 ### Requirement: LIB-027 The ways to sign in come in one order and bring you back
 The ways to sign in MUST stand in the order Discord, Google, PIUGAME, with an old Facebook sign-in after Discord while
 an account still holds one, and MUST be links that work without a script. Each MUST bring the reader back to the page
-they came from; an address that isn't a path on this site MUST be left out. Asked to prove another account, they MUST
-be that account's ways and no other. With the player's connected ways, each row MUST say whether it is connected, and
-the last one that is MUST NOT offer to disconnect it.
+they came from; an address that isn't a path on this site MUST be left out. Asked to prove another account, they MUST be
+the ways the page hands them and no other. With the player's connected ways, each row MUST say whether it is connected,
+and the last one that is MUST NOT offer to disconnect it.
 
 #### Scenario: proving another account
-- **GIVEN** the account PlayerNine wants to merge signs in with Google alone
+- **GIVEN** a page asks PlayerNine to prove another account, and hands over Google alone
 - **WHEN** the ways to prove it are shown
 - **THEN** Google is offered, and neither Discord nor PIUGAME
 

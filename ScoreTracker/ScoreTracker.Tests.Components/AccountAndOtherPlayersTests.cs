@@ -379,6 +379,7 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
     [Fact]
     [Trait("Verifies", "ACCOUNT-008")]
     [Trait("Verifies", "ACCOUNT-009")]
+    [Trait("Verifies", "SIGNIN-012")]
     public async Task SharingIsStoredOffBeforeTheAccountIsStoredPrivateAndTheSignInIsRefreshedLast()
     {
         (Tools, IShareWithAllTools) = (new[] { "Arrow Count" }, true);
@@ -395,7 +396,7 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "ACCOUNT-008")]
+    [Trait("Verifies", "ACCOUNT-009")]
     [Trait("Verifies", "ACCOUNT-023")]
     public async Task WhereSharingCouldNotBeTurnedOffThePlayerStaysPublic()
     {
@@ -414,7 +415,7 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
 
     [Fact]
     [Trait("Verifies", "ACCOUNT-003")]
-    [Trait("Verifies", "ACCOUNT-008")]
+    [Trait("Verifies", "ACCOUNT-023")]
     public async Task ANameAndItsUndoLeaveWhoCanSeeYouAsItIsStored()
     {
         var page = Open("/Account?open=name");
@@ -431,7 +432,7 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
 
     [Fact]
     [Trait("Verifies", "ACCOUNT-005")]
-    [Trait("Verifies", "ACCOUNT-008")]
+    [Trait("Verifies", "ACCOUNT-023")]
     public async Task ACountryIsSavedWithTheNameAndTheRestAsTheyAreStored()
     {
         var page = Open("/Account?open=name");

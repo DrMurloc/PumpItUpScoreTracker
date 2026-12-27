@@ -30,10 +30,11 @@ Logout button beside it that signs them out (see SIGNIN-011), and a visitor who 
 - **THEN** they are sent to `/Login`
 
 ### Requirement: ACCOUNT-003 The username is saved when it is changed
-The Username field MUST show the player's username, take up to 100 characters and carry the note "Most people use
-their game tag.". What is typed MUST show on the leaderboard in the window as it is typed (see ACCOUNT-024), and MUST
-be saved when the field is left, with the spaces at either end removed (see ACCOUNT-023). A username left blank or
-made only of spaces MUST NOT be saved: the field MUST go back to the saved one, the page saying "Enter a username".
+The Username field MUST show the player's username, take up to 100 characters and carry the note "Most people use their
+game tag.". What is typed MUST show on the leaderboard in the window as it is typed (see ACCOUNT-024), and MUST be saved
+when the field is left or Enter is pressed, with the spaces at either end removed (see ACCOUNT-023). A username left
+blank or made only of spaces MUST NOT be saved: the field MUST go back to the saved one, the page saying "Enter a
+username".
 
 #### Scenario: a new username
 - **GIVEN** PlayerOne's username is "PlayerOne"
@@ -85,12 +86,14 @@ CMTY-013).
 - **THEN** `UserUpdatedEvent` is published for PlayerFour with `IsPublic` true
 
 ### Requirement: ACCOUNT-007 Hardmode, and where it shows
-The setting MUST carry the switch "Show Hardmode", the same switch as the one under the Hardmode tab's number, with
-"On your session page, your Discord session cards and the highlight feeds. Your Hardmode number and board place are
-kept either way.", and a link "Your Hardmode number" to that tab; how it saves is HARDMODE-014's, and what it shows
-and hides HARDMODE-015's. Its window, "On your session page", MUST show the player's latest Phoenix 2 session in
-short, its milestones and up to three of its scores, with Hardmode's own milestone and marks while the switch is on
-and without them while it is off, as the Sessions page would show them.
+The setting MUST carry the switch "Show Hardmode", the same switch as the one under the Hardmode tab's number, with "On
+your session page, your Discord session cards and the highlight feeds. Your Hardmode number and board place are kept
+either way.", and a link "Your Hardmode number" to that tab, which on a mix without Hardmode switches to Phoenix 2; how
+it saves is HARDMODE-014's, and what it shows and hides HARDMODE-015's. Its window, "On your session page", MUST show
+the player's latest Phoenix 2 session in short: up to four of its milestones - PUMBILITY, competitive levels, titles and
+folder lamps - and up to three of its scores, those with a Hardmode mark before the others, with Hardmode's own
+milestones and marks beside them while the switch is on and without them while it is off, as the Sessions page would
+show them.
 
 #### Scenario: turning Hardmode on
 - **GIVEN** PlayerFive's Hardmode switch is off, and their latest session moved their Hardmode number
@@ -122,15 +125,17 @@ player (see VISIBLE-002).
 - **THEN** the page says "4 tools stop reading your scores." and "The 2 you connected yourself go on."
 
 ### Requirement: ACCOUNT-009 Community tools, and sharing with all of them
-Going public on `/Account` MUST turn sharing with all tools on, and going private there MUST turn it off, which
-decides which tools may read the player (see SHARE-001). The setting's window, "Reading your scores now", MUST list
-every tool that reads the player's scores, their own tools included (see SHARE-007), though the directory's strip
-leaves those out (see TOOLDIR-003), each with "You connected it yourself" or "Through sharing with all tools", its
-corner reading "Tools, not players", and with none "No tool can read your scores.". For a public account the setting
-MUST offer the switch "Share my scores with community tools", saved at once (see ACCOUNT-023), and "See which", a link
-to `/CommunityTools`. For a private one it MUST say instead "Sharing with all tools needs a public profile" and "You
-can still connect to a single tool with an invite link from its maker. That works either way.", with "Go public",
-which opens Who can see you with Public picked (see ACCOUNT-008), and "Browse tools", a link to `/CommunityTools`.
+Going public on `/Account` MUST turn sharing with all tools on, and going private there MUST turn it off first, the
+account staying public when that fails; sharing decides which tools may read the player (see SHARE-001). The setting's
+window, "Reading your scores now", MUST list every tool that reads the player's scores, their own tools included (see
+SHARE-007), though the directory's strip leaves those out (see TOOLDIR-003), each with "You connected it yourself" or
+"Through sharing with all tools", its corner reading "Tools, not players", and with none "No tool can read your
+scores.". For a public account the setting MUST offer the switch "Share my scores with community tools", saved at once
+(see ACCOUNT-023), and "See which", a link to `/CommunityTools`. For a private one, and for one that has gone private
+somewhere else by the time the switch or its Undo would turn sharing on, it MUST share nothing and say instead "Sharing
+with all tools needs a public profile" and "You can still connect to a single tool with an invite link from its maker.
+That works either way.", with "Go public", which opens Who can see you with Public picked (see ACCOUNT-008), and "Browse
+tools", a link to `/CommunityTools`.
 
 #### Scenario: going public turns sharing on
 - **GIVEN** PlayerSeven's account is private and not shared with all tools
@@ -142,6 +147,12 @@ which opens Who can see you with Public picked (see ACCOUNT-008), and "Browse to
 - **GIVEN** PlayerSeven's account is private and Community tools is open
 - **WHEN** they press "Go public"
 - **THEN** Who can see you opens with Public picked, and their account is still private
+
+#### Scenario: a page opened before the account went private
+- **GIVEN** PlayerSeven has Community tools open on a laptop, and went private on their phone after that
+- **WHEN** they turn "Share my scores with community tools" on
+- **THEN** their account is not shared with all tools
+- **AND** the setting says "Sharing with all tools needs a public profile"
 
 ### Requirement: ACCOUNT-010 Download Scores writes the mix in view's records
 In Your data, Download Scores MUST download `scores.csv` for the mix in view, written as every CSV download is (see
@@ -161,11 +172,12 @@ their play history and never another mix's: a player downloads each mix's record
 - **AND** the Gargoyle S17 row reads `S` and `False`, and the rows of charts they have no record on are blank
 
 ### Requirement: ACCOUNT-012 A scheduled deletion shows at the top of `/Account` with its Cancel
-While the player's account is scheduled for deletion (see DELDATA-013) the top of `/Account` MUST show "Your account
-is scheduled for deletion on {date}." and "Until then your profile is hidden and your game tag is cleared.", the date
+While the player's account is scheduled for deletion (see DELDATA-013) the top of `/Account` MUST show "Your account is
+scheduled for deletion on {date}." and "Until then your profile is hidden and your game tag is cleared.", the date
 written long with its weekday in the page's language, beside a "Cancel deletion" button; pressing it MUST cancel the
-deletion (see DELDATA-016), say "Your account will not be deleted" and remove the notice. An account not scheduled for
-deletion MUST show no notice.
+deletion (see DELDATA-016), say "Your account will not be deleted" and remove the notice. While Delete your account is
+open, the notice MUST stand there instead of at the top (see DELDATA-014). An account not scheduled for deletion MUST
+show no notice.
 
 #### Scenario: cancelling a deletion
 - **GIVEN** PlayerTen's account is scheduled for deletion
@@ -277,14 +289,16 @@ MUST leave the name as it is.
 - **THEN** the account is still named STEPKID
 
 ### Requirement: ACCOUNT-018 RISE songs, and whether the player counts as linked
-The setting MUST carry a "RISE linked" switch that shows whether the player counts as linked (see CHANNEL-015), with
-the caption "Some Phoenix 2 songs open only with a linked RISE account. While this is off, tier lists and suggestions
-leave them out.", followed, while it is on because of their scores alone, by "It's on because you have a score on one
-of their doubles." Flipping it MUST save the choice on the account (`Universal__RiseLinked`, see ACCOUNT-014 and
-ACCOUNT-023), and a saved choice, on or off, MUST win over their scores from then on. Its window, "On your tier list",
-MUST show some charts of one Phoenix 2 folder that holds such songs, the one nearest the player's competitive level,
-with those songs among them while the switch is on, and while it is off without them and with the line the tier lists
-show in their place (see TIERS-027).
+The setting MUST carry a "RISE linked" switch that shows whether the player counts as linked (see CHANNEL-015), with the
+caption "Some Phoenix 2 songs open only with a linked RISE account. While this is off, tier lists and suggestions leave
+them out.", followed, while it is on because of their scores alone, by "It's on because you have a score on one of their
+doubles." Flipping it MUST save the choice on the account (`Universal__RiseLinked`, see ACCOUNT-014 and ACCOUNT-023),
+and a saved choice, on or off, MUST win over their scores from then on. Its window, "Singles {level}, on your tier list"
+or "Doubles {level}, on your tier list", MUST show some charts of one Phoenix 2 folder that holds such songs, on the
+side the player is stronger on: the one nearest their competitive level where the switch changes something, or, where it
+changes nothing in any, the nearest. Those songs MUST stand among the charts while the switch is on, and while it is off
+the line the tier lists show MUST stand in their place (see TIERS-027). One the player has a score on stays on the tier
+lists either way, so the window MUST leave it out while others are there to show.
 
 #### Scenario: on by itself
 - **GIVEN** PlayerSix has never touched the switch and has a score on Skybound D20 on Phoenix 2
@@ -332,7 +346,7 @@ open Ways to sign in whatever else it says.
 
 | Setting | Opened by | Stated by |
 |---|---|---|
-| Your name and picture | `open=name` | AVATAR-004, ACCOUNT-003, ACCOUNT-005, ACCOUNT-024 |
+| Your name and picture | `open=name`, `tab=profile` | AVATAR-004, ACCOUNT-003, ACCOUNT-005, ACCOUNT-024 |
 | Who can see you | `open=visibility` | ACCOUNT-008, ACCOUNT-024 |
 | Community tools | `open=tools` | ACCOUNT-009 |
 | Hardmode | `open=hardmode` | ACCOUNT-007 |
@@ -347,6 +361,7 @@ open Ways to sign in whatever else it says.
 | Language | `open=language` | LANG-007 |
 | Ways to sign in | `open=signin`, `tab=signin` | SIGNMETH-001 |
 | Merge another account, in Ways to sign in | `open=merge`, `/Account/Merge` | MERGE-001 |
+| Your merge, in Ways to sign in | `open=merged` | MERGE-014 |
 | For your own programs | `open=api`, `tab=api` | ACCOUNT-013 |
 
 #### Scenario: a link from before
@@ -362,14 +377,21 @@ open Ways to sign in whatever else it says.
 ### Requirement: ACCOUNT-021 A setting opens beside the list, or over it on a narrow screen
 On a page at least 700 pixels wide the list MUST stay in view with the open setting beside it. On a narrower one the
 setting MUST open in a sheet over the list, and closing it, by its button or with the browser's Back, MUST bring back
-the list with that row in focus; there the player's own row on the leaderboard MUST stand above the list, with
-"Change" opening Your name and picture, in place of that setting's row. A page that changes its width during a visit,
-as a phone does when it is folded or opened, MUST keep the same setting open, with everything typed in it.
+the list with that row in focus; there the player's own row on the leaderboard MUST stand above the list, with "Change"
+opening Your name and picture, in place of that setting's row. A setting whose sheet was closed MUST start afresh when
+its row is pressed again, even while the sheet is still closing. A page that changes its width during a visit, as a
+phone does when it is folded or opened, MUST keep the same setting open, with everything typed in it.
 
 #### Scenario: a phone unfolded with a setting open
 - **GIVEN** PlayerSeventeen has Site colors open in the sheet on a 411 pixel wide screen
 - **WHEN** they unfold the phone and the page is 750 pixels wide
 - **THEN** Site colors is open beside the list, and no sheet is shown
+
+#### Scenario: another row pressed right away
+- **GIVEN** PlayerSeventeen has Your name and picture open in the sheet, with the avatar picker in it
+- **WHEN** they close the sheet and press Site colors before it is gone
+- **THEN** the sheet shows Site colors
+- **AND** Your name and picture opens without the picker the next time
 
 ### Requirement: ACCOUNT-022 A setting starts with a window on what it changes
 Above its controls a setting MUST show a window: a piece of the page the setting changes, drawn from the player's own
@@ -384,6 +406,7 @@ once.
 | other players, for a public player | "Others see this" |
 | other players, for a private player | "Those who can see you see this" |
 | the player alone | "Only you see this" |
+| whoever's eyes the player borrows on Who can see you (see ACCOUNT-024) | nothing |
 | anyone else | what the setting's own rule says |
 
 #### Scenario: a new player opens a setting
@@ -394,8 +417,10 @@ once.
 ### Requirement: ACCOUNT-023 A change is saved at once, and Undo takes it back
 A change made in a setting MUST be saved as soon as it is made, with no Save button, and the window's corner MUST then
 read "Saved" with an "Undo" for eight seconds, longer while the Undo has the focus. Undo MUST save again what held
-before that setting's first change of those eight seconds, and the corner MUST read "Put back". A change that could
-not be saved MUST be said, and the setting MUST show what is saved. The changes in the table MUST offer no Undo.
+before that setting's first change of those eight seconds, and the corner MUST read "Put back". A save MUST write only
+what the player changed and leave the rest of the account as it is stored at that moment, whatever the open page still
+shows. A change that could not be saved MUST be said, and the setting MUST show what is saved. The changes in the table
+MUST offer no Undo.
 
 | Change | Instead |
 |---|---|
@@ -411,15 +436,20 @@ not be saved MUST be said, and the setting MUST show what is saved. The changes 
 - **THEN** their Site colors read "Match Current Mix"
 - **AND** the corner reads "Put back"
 
+#### Scenario: a page that has been open for a while
+- **GIVEN** PlayerNineteen has `/Account` open on a laptop, and went private on their phone after that
+- **WHEN** they save another username on the laptop, and then press "Undo"
+- **THEN** each time the username is saved and their account is still private
+
 ### Requirement: ACCOUNT-024 The leaderboard around you, as others see it
-The window of Your name and picture and of Who can see you MUST show the leaderboard the table names for the mix in
-view around the player: the two rows above theirs, their own, marked "You", and the two below, each with its place,
-name, flag, avatar and figures as that board has them. On Who can see you the player MUST be able to choose whose eyes
-it borrows: "Anyone", each community players made that they belong to, or "You". It MUST then show the players that
-viewer sees by VISIBLE-002, with the places that viewer would read; where the viewer does not see the player, their
-row MUST give way to "You aren't here for them". It MUST never name a player the signed-in player may not see
-themselves. Under the board Your name and picture MUST say where the place comes from, as the second table says, with
-"Import scores" to the mix's importer (see NAV-024).
+The window of Your name and picture and of Who can see you MUST show the leaderboard the table names for the mix in view
+around the player: the two rows above theirs, their own, marked "You", and the two below, each with its place, name,
+flag, avatar and figures as that board has them; a player without a place MUST stand last, under two rows and over none.
+On Who can see you the player MUST be able to choose whose eyes it borrows: "Anyone", each community players made that
+they belong to, or "You". It MUST then show the players that viewer sees by VISIBLE-002, with the places that viewer
+would read; where the viewer does not see the player, their row MUST give way to "You aren't here for them". It MUST
+never name a player the signed-in player may not see themselves. Under the board Your name and picture MUST say where
+the place comes from, or nothing, as the second table says, with "Import scores" to the mix's importer (see NAV-024).
 
 | The mix in view | The board |
 |---|---|
@@ -429,8 +459,10 @@ themselves. Under the board Your name and picture MUST say where the place comes
 | The player | The line reads |
 |---|---|
 | is on the board through an official import | "Your place is from your last import, {date}." |
-| is on the board with no official import on the mix | "Your place is from the scores you uploaded." |
+| is on the board of a mix that scores by letter grades | "Your place is from the scores you uploaded." |
+| is on the board of any other mix, with no stored official import on it (see UNDO-003) | nothing |
 | has scores, none on this mix | "You're not on this board yet. It starts with your first scores on {mix}.", their row standing without a place |
+| has scores on this mix and no place, because none of them counts on the board | nothing |
 | has no scores at all | "Your place and your PUMBILITY come with your first import.", with Net Score in its place on a mix that has that board |
 
 #### Scenario: a private player looks through a stranger's eyes
@@ -444,14 +476,20 @@ themselves. Under the board Your name and picture MUST say where the place comes
 - **WHEN** they choose Example Crew
 - **THEN** their own row is on the board
 
+#### Scenario: passes worth no PUMBILITY yet
+- **GIVEN** PlayerTwentyOne imported three Phoenix 2 passes, each worth 0 PUMBILITY
+- **WHEN** they open Your name and picture on Phoenix 2
+- **THEN** their row stands last, without a place
+- **AND** nothing is said about where a place comes from
+
 ### Requirement: ACCOUNT-025 Your data: what is kept, and the ways to take it, take it back or delete it
 The setting's window, "Scores kept, by mix", MUST show a bar for each mix the player holds records on, the most played
-first and as long as its count of records, with the count beside it, and with none "Nothing yet. Your first import
-fills this.". Under it the setting MUST offer, in this order, "Download Scores" and "Upload XX Scores" (see
-ACCOUNT-010), the player's three newest imports and play sessions as Undo an import lists them (see UNDO-005), each
-with an Undo that opens it there, "All {n} of them", which opens Undo an import, and "Manage or delete my data", which
-opens Delete scores and other data (see DELDATA-001). With no stored session it MUST say "Nothing to undo yet. Every
-import and play session shows up here, and you can take any of them back." in their place.
+first and as long as its count of records, with the count beside it, and with none "Nothing yet. Your first import fills
+this.". Under it the setting MUST offer, in this order, "Download Scores" and "Upload XX Scores" (see ACCOUNT-010), the
+player's three newest imports and play sessions as Undo an import lists them (see UNDO-005), each with an Undo that
+opens it there unless it is too old to undo (see UNDO-007), "All {n} of them", which opens Undo an import, and "Manage
+or delete my data", which opens Delete scores and other data (see DELDATA-001). With no stored session it MUST say
+"Nothing to undo yet. Every import and play session shows up here, and you can take any of them back." in their place.
 
 #### Scenario: undoing the newest import
 - **GIVEN** PlayerNine's newest stored session is an import on Phoenix 2

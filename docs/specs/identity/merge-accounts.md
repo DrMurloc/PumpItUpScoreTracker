@@ -23,10 +23,11 @@ answer the sign-ins a merge asks for; their behavior is not described here.
 
 ### Requirement: MERGE-001 A merge runs in four steps, with both accounts in its window
 `/Account/Merge` MUST open Merge another account, a setting inside Ways to sign in, for every signed-in player, saying
-"For when you ended up with two. Every way to sign in opens the one you keep. Scores don't move: the other one's go
-with it.", and a visitor who is not signed in MUST be sent to `/Login`. The merge MUST run the steps in the table in
-order, its window showing both accounts from the first step to the last, "Your two accounts", the player's own marked
-"This account".
+"For when you ended up with two. Every way to sign in opens the one you keep. Scores don't move: the other one's go with
+it.", and a visitor who is not signed in MUST be sent to `/Login`. The merge MUST run the steps in the table in order,
+its window showing both accounts from the first step to the last, "Your two accounts", the player's own marked "This
+account". While a merge that kept the player's account can still be undone, the address MUST open Your merge instead
+(see MERGE-014), unless it names an account other than the one merged.
 
 | Step | What it says | What the player does |
 |---|---|---|
@@ -78,13 +79,15 @@ Ways to sign in finds it held by another account (see SIGNMETH-008).
 - **GIVEN** PlayerOne's other account holds the Discord sign-in PlayerOne just connected in Ways to sign in
 - **WHEN** the Account page opens after the connection
 - **THEN** it shows "This sign-in method belongs to another account"
-- **AND** it offers Review and merge, a link to `/Account/Merge` on the other account
+- **AND** it offers Review and merge, which opens the merge on the other account, its address `/Account/Merge?with={the other account's id}`
 
 ### Requirement: MERGE-004 A merge needs a recent sign-in with one of the other account's sign-in methods
 Merge another account MUST offer to merge only after a recent sign-in with one of the other account's sign-in methods,
 and that proof MUST lapse after a short time. Until the player has such a proof, the merge MUST stay on Prove, under
 "Sign in to it one of its own ways. You stay signed in as {username}.", the other account's card reading "Its scores
-show once you've proved it's yours."; with it, the merge MUST go on to Choose. "Another account" MUST go back to Pick.
+show once you've proved it's yours."; with it, the merge MUST go on to Choose. Prove MUST offer Discord, Facebook,
+Google and PIUGAME whichever of them the other account has, since the page does not say which those are, and MUST name
+that account only while it is public. "Another account" MUST go back to Pick.
 
 #### Scenario: a proof finished in the provider's flow
 - **GIVEN** PlayerOne is signed in, and their other account holds a Google sign-in
@@ -121,11 +124,11 @@ Both MUST answer as the table says.
 - **AND** they are still signed in to PlayerOne's account
 
 ### Requirement: MERGE-006 A PIUGAME sign-in method is proven on the page
-When the other account holds a PIUGAME sign-in method, the Prove step MUST offer "Sign in with PIUGAME", which opens a
-dialog with a username field, a password field and "Sign in", under a notice that the username and password go
-straight to the official PIU site and are never stored (see IMPORT-014). The button MUST be disabled until both fields
-hold text and while a check runs, and the password field MUST be emptied after every check. A failed merge proof MUST
-show a message and go no further.
+Among its ways to sign in (see MERGE-004) the Prove step MUST offer "Sign in with PIUGAME", which opens a dialog with a
+username field, a password field and "Sign in", under a notice that the username and password go straight to the
+official PIU site and are never stored (see IMPORT-014). The button MUST be disabled until both fields hold text and
+while a check runs, and the password field MUST be emptied after every check. A failed merge proof MUST show a message
+and go no further.
 
 #### Scenario: a failed proof
 - **GIVEN** PlayerTwo is on the Prove step for an account that holds a PIUGAME sign-in method
@@ -225,15 +228,15 @@ table.
 - **AND** `AccountsMergedEvent` names PlayerOne's other account as `SurvivorUserId`
 
 ### Requirement: MERGE-012 Where the player lands after a merge
-After a merge the page MUST show "Accounts merged". After a merge that keeps the current account, the merge MUST
-return the player to the page of PIU Scores that opened it, or to the Account page when the address it was given is
-not one; after one that retires it, the player MUST be signed out, the sign-in page saying "You kept {name}. Sign in
-again to go on with it: every way you had opens it now.".
+After a merge the page MUST show "Accounts merged". After a merge that keeps the current account, the merge MUST return
+the player to the page of PIU Scores that opened it, or to Your merge on the Account page (see MERGE-014) when it was
+given none or the address is not one; after one that retires it, the player MUST be signed out, the sign-in page saying
+"You kept {name}. Sign in again to go on with it: every way you had opens it now.".
 
 #### Scenario: keeping the account signed in
 - **GIVEN** PlayerOne opened the merge from Ways to sign in and keeps their own account
 - **WHEN** they press Merge Accounts
-- **THEN** "Accounts merged" is shown and they land on the Account page
+- **THEN** "Accounts merged" is shown and they land on Your merge
 
 #### Scenario: keeping the other account
 - **GIVEN** PlayerOne is signed in to the account they choose not to keep
@@ -255,9 +258,9 @@ still holds (see PURGE-004, PURGE-008).
 For every merge that involves the signed-in player and is neither undone nor past its account's first purge pass, the
 top of `/Account` MUST show "Merged account data is deleted on {0}.", with the merge's deletion date written short in
 the page's language, and, only when the player's account is the one kept, "Until then {name} can be brought back." and
-Undo Merge, which opens the merge again. There the window MUST show both accounts, the one not kept "Hidden", and the
-page MUST say what an undo gives back and what stays (see MERGE-015), with Undo Merge, which MUST be disabled while an
-undo runs.
+Undo Merge, which opens Your merge, a setting inside Ways to sign in; while that is open, its notice MUST NOT stand at
+the top. Its window MUST show both accounts, the one not kept "Hidden", and the page MUST say what an undo gives back
+and what stays (see MERGE-015), with Undo Merge, which MUST be disabled while an undo runs.
 
 #### Scenario: the account kept sees Undo Merge
 - **GIVEN** PlayerOne kept their account in a merge on 2026-11-01

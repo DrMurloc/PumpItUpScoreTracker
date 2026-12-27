@@ -86,9 +86,9 @@ search MUST find it by that name (see SEARCH-017). A change to which tournaments
 ### Requirement: NAV-009 The avatar menu, or the sign-in link
 A signed-in player MUST see their avatar at the right of the app bar, and pressing it MUST open a menu holding the
 entries of the table, in this order. A visitor MUST see "Sign in" there instead, in words, linking to `/Login`. A new
-avatar MUST show in the app bar from the next page they open. Which avatar a player wears (see AVATAR-002), signing in
-and out (see SIGNIN-001, SIGNIN-011) and the pulse the avatar shows during an import (see IMPORT-012) are not described
-here.
+avatar MUST show in the app bar from the next page they open, and at once on `/Account` when it is picked there. Which
+avatar a player wears (see AVATAR-002), signing in and out (see SIGNIN-001, SIGNIN-011) and the pulse the avatar shows
+during an import (see IMPORT-012) are not described here.
 
 | Entry | Does |
 |---|---|

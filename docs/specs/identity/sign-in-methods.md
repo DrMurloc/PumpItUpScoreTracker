@@ -57,9 +57,11 @@ two methods or more MUST NOT see it.
 
 ### Requirement: SIGNMETH-003 Connect, and Merge another account
 Connect, beside each method the account does not hold, MUST do what the table says, and under the window the setting
-MUST always offer "Two accounts already?", "Merge them, and every way in opens the one you keep." and "Merge another
-account", which opens the merge (see MERGE-001). Facebook MUST NOT be offered; a Facebook connection MUST still be
-accepted at `GET Login/Facebook/Link` when that address is opened directly (see SIGNMETH-004).
+MUST offer "Two accounts already?", "Merge them, and every way in opens the one you keep." and "Merge another account",
+which opens the merge (see MERGE-001); while a merge that kept this account can still be undone, "You merged {name} into
+this one", "It can be undone until {date}." and "See your merge" MUST stand there instead (see MERGE-014). Facebook MUST
+NOT be offered; a Facebook connection MUST still be accepted at `GET Login/Facebook/Link` when that address is opened
+directly (see SIGNMETH-004).
 
 | Connect beside | What it does |
 |---|---|
@@ -96,10 +98,10 @@ table's order, before anything is connected, and MUST answer as it says when one
 - **THEN** the answer is `400`
 
 ### Requirement: SIGNMETH-005 What a Discord, Google or Facebook connection does
-The provider's answer MUST be matched against every account's sign-ins for that provider, and the callback MUST do
-what the table says. A return address given to `GET Login/{providerName}/Link` MUST be kept by the rules sign-in uses
-(see SIGNIN-008); the pages that give one are a tool's console pages, whose "Link Discord" brings the maker back to
-the console page it was pressed on.
+The provider's answer MUST be matched against every account's sign-ins for that provider, and the callback MUST do what
+the table says. A return address given to `GET Login/{providerName}/Link` MUST be kept by the rules sign-in uses (see
+SIGNIN-008); the pages that give one are Ways to sign in, where the player is brought back to `/Account?open=signin`,
+and a tool's console pages, whose "Link Discord" brings the maker back to the console page it was pressed on.
 
 | The provider's identity | What happens | Where the player lands |
 |---|---|---|
@@ -120,17 +122,18 @@ the console page it was pressed on.
 - **AND** they land on `/Account` with the invitation to merge (see SIGNMETH-006)
 
 ### Requirement: SIGNMETH-006 What `/Account` says after a connection
-`/Account` MUST show the message the table gives for its `linkResult`, the value matched in exactly that letter case,
-and for each of the three values MUST open Ways to sign in (see ACCOUNT-020). A conflicting connection's landing, and
-a PIUGAME connection another account holds (see SIGNMETH-008), MUST raise the invitation to merge with that account at
-the top of the page (see MERGE-003).
+When the player comes back from a connection, `/Account` MUST show the message the table gives for it, once. A
+`linkResult` in the address MUST open Ways to sign in for each of the three values, matched in exactly that letter case
+(see ACCOUNT-020), and MUST NOT show a message by itself. A conflicting connection's landing, and a PIUGAME connection
+another account holds (see SIGNMETH-008), MUST raise the invitation to merge with that account at the top of the page
+(see MERGE-003).
 
-| `linkResult` | Message |
+| The connection, and its `linkResult` | Message |
 |---|---|
 | `Linked` | "Sign-in method connected" |
 | `AlreadyLinked` | "This sign-in method is already connected to your account" |
 | `Conflict` | "This sign-in method is connected to a different account" |
-| any other value, or none | no message |
+| none was just made | no message |
 
 #### Scenario: back from a conflicting connection
 - **GIVEN** PlayerOne is signed in, and the Discord account they connect is already another PIU Scores account's sign-in

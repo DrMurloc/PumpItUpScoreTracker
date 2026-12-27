@@ -137,9 +137,10 @@ the place in words. Anyone else's score MUST be plain.
 - **THEN** a box says that they are #9 of 94
 
 ### Requirement: GAMELIB-017 A set of pictures says which one is picked
-A set of pictures to pick from MUST write the name of the picked one beside its label, MUST move with the arrow keys
-past the ones that can't be the answer, and MUST let go of the picked one when it is pressed again. One that can no
-longer be the answer MUST be let go. A mix without plates MUST show no set of plates.
+A set of pictures to pick from MUST write the name of the picked one beside its label, or, in a set of the page's own,
+every name under its picture, MUST move with the arrow keys past the ones that can't be the answer, and MUST let go of
+the picked one when it is pressed again. One that can no longer be the answer MUST be let go. A mix without plates MUST
+show no set of plates.
 
 #### Scenario: a plate that can't be
 - **GIVEN** Perfect Game is picked for a score of 1,000,000

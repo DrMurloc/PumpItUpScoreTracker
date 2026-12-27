@@ -68,11 +68,11 @@ being measured; a source with nobody in it on that mix or type MUST count nobody
 
 ### Requirement: PEERS-004 One choice for every mix, the competitive band by default
 The peer choice MUST be one setting (`Universal__PeerSources`) for every mix and chart type. A player who has never
-saved it MUST have Competitive level ticked alone; a player who saved with nothing ticked MUST have no peers. Your
-peers MUST list the sources the player could tick on the mix in view - Rivals, Competitive level and PUMBILITY peers,
-then their communities, their own clubs first, then their country, then World, each group by name with a country noted
-"Your region" - and MUST grey out PUMBILITY peers, unable to be changed, on a mix that does not play by Phoenix 2's
-PUMBILITY rules.
+saved it MUST have Competitive level ticked alone; a player who saved with nothing ticked MUST have no peers. Your peers
+MUST list the sources the player could tick on the mix in view, or on Phoenix 2 where that one does not score the
+Phoenix way - Rivals, Competitive level and PUMBILITY peers, then their communities, their own clubs first, then their
+country, then World, each group by name with a country noted "Your region" - and MUST grey out PUMBILITY peers, unable
+to be changed, when the mix in view does not play by Phoenix 2's PUMBILITY rules.
 
 #### Scenario: a player who never chose
 - **GIVEN** PlayerFive has never changed their peers
@@ -85,15 +85,16 @@ PUMBILITY rules.
 - **THEN** PUMBILITY peers is greyed out and reads "Not on this mix"
 
 ### Requirement: PEERS-005 Your peers counts each source, and the peers in all
-Beside each source the setting MUST print how many people it holds on the mix in view, not counting the player, as the
-table says, and under the sources "Your peers right now" with how many people the ticked sources hold together for
-singles and for doubles. The counts MUST follow every tick at once. For a player with no scores, Competitive level and
-PUMBILITY peers MUST read "Starts with your first scores", and Rivals with nobody in it "None yet".
+Beside each source the setting MUST print how many people it holds on the mix PEERS-004 lists it for, not counting the
+player, as the table says, and under the sources "Your peers right now" with how many people the ticked sources hold
+together for singles and for doubles. The counts MUST follow every tick at once. While the player has no score the
+window can show (see PEERS-022), a Competitive level or PUMBILITY peers that holds nobody MUST read "Starts with your
+first scores"; Rivals with nobody in it MUST read "None yet".
 
 | Source | Its count |
 |---|---|
 | Rivals, with no board-only rivals | "{n} players" |
-| Rivals, with board-only rivals | "{n} players · {b} board-only", where n counts every rival and then the b board-only rivals a second time |
+| Rivals, with board-only rivals | "{n} players · {b} board-only", where n counts every rival once, the b board-only ones among them |
 | Competitive level, PUMBILITY peers | "{s} singles · {d} doubles" |
 | PUMBILITY peers on a mix without them | "Not on this mix" |
 | a community | "{n} members" |
@@ -275,10 +276,11 @@ colors, the seven that paint by standing under "Peer standing", and under them a
 - **THEN** the window's scores turn to plain ink
 
 ### Requirement: PEERS-016 The glow rules
-A player's own score MUST glow by the one glow rule the player chose, as the table says, Top 10% for a player who
-never chose, whatever their color system. A Perfect Game MUST glow under every rule but Nothing glows, and a broken
-score MUST NOT glow under any. The two grade rules MUST need no peers. A number typed outside its rule's limits MUST
-be brought to the nearest limit, and choosing a rule MUST use the number last given for it.
+A player's own score MUST glow by the one glow rule the player chose, as the table says, Top 10% for a player who never
+chose, whatever their color system. A Perfect Game MUST glow under every rule but Nothing glows, and a broken score MUST
+NOT glow under any. The two grade rules MUST need no peers. A number typed outside its rule's limits MUST be brought to
+the nearest limit, and choosing a rule MUST use the number last given for it on this visit to the page. Only the chosen
+rule's number is saved: after a reload the others MUST stand at their defaults.
 
 | Rule, as the setting names it | Its number: limits, default | A score glows when |
 |---|---|---|
@@ -333,11 +335,13 @@ share rounded down; a Perfect Game MUST carry no such line, nor any score under 
 - **THEN** it reads "950 to SSS" and "81% of the way through SS+"
 
 ### Requirement: PEERS-020 The window of Score colors shows the player's own scores
-The window of Score colors and glow MUST show five of the player's own passing scores on the mix in view, or on
-Phoenix 2 where that mix does not score the Phoenix way (see CATALOG-002), picked so that their places lie as far
-apart as the player's scores allow, each with its bubble, jacket, score, grade, plate and standing, painted and lit by
-the choices as they stand in the setting (see PEERS-021). A player with fewer than five such scores MUST see sample
-scores instead (see ACCOUNT-022). Pressing a score there MUST NOT open a popover.
+The window of Score colors and glow MUST show five of the player's own passing scores on the mix in view, or on Phoenix
+2 where that mix does not score the Phoenix way (see CATALOG-002), picked so that their places lie as far apart as the
+player's scores allow, with one on a chart that glows red and one on a chart that glows green among them where the
+player has a place on such (see HMLIST-011), and scores without a place only where fewer than five have one. Each MUST
+stand with its bubble, jacket, score, grade, plate and standing, painted and lit by the choices as they stand in the
+setting (see PEERS-021). A player with fewer than five such scores MUST see sample scores instead (see ACCOUNT-022).
+Pressing a score there MUST NOT open a popover.
 
 #### Scenario: picking a system
 - **GIVEN** PlayerTwenty's window shows a score in 1st place among their peers and one in 16th
@@ -354,13 +358,17 @@ PEERS-016 from one standing, so the color, the glow, the printed standing and th
 - **THEN** the popover's standing is gold too
 
 ### Requirement: PEERS-022 The window of Your peers shows one score among the peers'
-The window of Your peers MUST show one of the player's own passing scores, on the mix PEERS-020 picks its scores from,
-with its standing against the peers ticked, and under it every peer's passing score on that chart as a dot between
-900,000 and 1,000,000, lower ones at the left edge, a rival's and a member of a ticked community's in a color of their
-own, and the player's place among them marked "You". Under the dots it MUST say "You beat {percent}%." with who has
-not passed the chart, and one line per source ticked with the player's place in it, or "No passes yet". Every tick
-MUST move the dots, the standing and the lines at once. With nothing ticked it MUST say "Nobody to measure it against,
-so it's plain.". The dots MUST carry no player's name and no exact score.
+The window of Your peers MUST show one of the player's own passing scores, on the mix PEERS-020 picks its scores from.
+It MUST be one of their fifty best by PUMBILITY, or of their fifty highest while none is worth any, co-op left out; of
+singles or doubles, whichever has more of the ticked peers; and of those one with ticked peers above it and below it
+where there is such a score, the one most of them have passed first. It MUST stand with its standing against the peers
+ticked, and under it every peer's passing score on that chart as a dot between 900,000 and 1,000,000, lower ones at the
+left edge, a rival's in a color of its own and so a member's of a ticked community that players made, the rest in grey,
+and the player's place among them marked "You". Under the dots it MUST say "You beat {percent}%." with who has not
+passed the chart, or, where no ticked peer has passed it, "None of your {n} peers have passed this yet." with how many
+tried and broke, and one line per source ticked with the player's place in it, or "No passes yet". Every tick MUST move
+the dots, the standing and the lines at once. With nothing ticked it MUST say "Nobody to measure it against, so it's
+plain.". The dots MUST carry no player's name and no exact score.
 
 #### Scenario: ticking Rivals
 - **GIVEN** PlayerTwentyOne has Competitive level ticked alone, and two rivals outside their competitive level passed the chart in the window
