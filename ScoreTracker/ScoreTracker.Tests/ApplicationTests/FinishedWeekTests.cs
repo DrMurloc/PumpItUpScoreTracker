@@ -44,12 +44,16 @@ public sealed class FinishedWeekTests
     private readonly Mock<IChartRepository> _charts = new();
     private readonly FinishedWeeks _finished = new(new MemoryCache(new MemoryCacheOptions()));
 
+    private DateTimeOffset _now = LastWeek.AddDays(3);
+
     public FinishedWeekTests()
     {
         _weeks.Setup(weeks => weeks.GetPastDates(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((MixEnum mix, CancellationToken _) => _kept.Where(each => each.Mix == mix).Select(each => each.Date).Distinct().Order().ToArray());
         _weeks.Setup(weeks => weeks.GetPastEntries(It.IsAny<MixEnum>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((MixEnum mix, DateTimeOffset date, CancellationToken _) => _kept.Where(each => each.Mix == mix && each.Date == date).Select(each => each.Entry).ToArray());
+        _weeks.Setup(weeks => weeks.GetPastEntriesByWeek(It.IsAny<MixEnum>(), It.IsAny<IReadOnlyCollection<DateTimeOffset>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum mix, IReadOnlyCollection<DateTimeOffset> dates, CancellationToken _) => _kept.Where(each => each.Mix == mix && dates.Contains(each.Date)).ToLookup(each => each.Date, each => each.Entry));
         _users.Setup(users => users.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IEnumerable<Guid> ids, CancellationToken _) => ids.Select(id => new UserBuilder().WithId(id).Build()).ToArray());
         _charts.Setup(charts => charts.GetCharts(It.IsAny<MixEnum>(), It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
@@ -141,6 +145,7 @@ public sealed class FinishedWeekTests
     {
         Keep(LastWeek, S20, (P.First, 990_000), (P.Me, 980_000));
         Keep(LastWeek, D24, (P.Me, 910_000), (P.Second, 900_000), (P.Third, 890_000));
+        _now = LastWeek.AddDays(10);
         var mine = await OpenAsync(P.Me);
         Forget();
 
@@ -269,7 +274,7 @@ public sealed class FinishedWeekTests
 
     private Task<WeekView> OpenAsync(Guid? reader = null, DateOnly? week = null, MixEnum mix = MixEnum.Phoenix2, bool isCurrent = false)
     {
-        return new GetWeekHandler(_weeks.Object, Mock.Of<IDailyStepRepository>(), _charts.Object, _users.Object, _stats.Object, AudienceBuilder.NobodyKnowsAnybody, Mock.Of<IScoreReader>(), _finished, new MemoryCache(new MemoryCacheOptions()), FakeDateTime.At(LastWeek.AddDays(3)).Object)
+        return new GetWeekHandler(_weeks.Object, Mock.Of<IDailyStepRepository>(), _charts.Object, _users.Object, _stats.Object, AudienceBuilder.NobodyKnowsAnybody, Mock.Of<IScoreReader>(), _finished, new MemoryCache(new MemoryCacheOptions()), FakeDateTime.At(_now).Object)
             .Handle(new GetWeekQuery(mix, reader, isCurrent ? null : week ?? DateOnly.FromDateTime(LastWeek.UtcDateTime)), CancellationToken.None);
     }
 }

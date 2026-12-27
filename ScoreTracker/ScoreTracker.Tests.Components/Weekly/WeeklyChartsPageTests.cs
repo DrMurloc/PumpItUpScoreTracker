@@ -148,6 +148,21 @@ public sealed class WeeklyChartsPageTests : ComponentTestBase
         Assert.Equal(picked, Open(query).Find(".wk-who [aria-current]").TextContent.Trim());
     }
 
+    [Fact]
+    [Trait("Verifies", "WEEKPAGE-005")]
+    public void TheAddressOfTheMonthReachesThePageAndTheFlagsOfItsPlayersAreAskedForWithTheOthers()
+    {
+        Toggles.Set(FeatureToggle.OpenBoard, FeatureState.Live);
+        var chart = WeekOf.Chart(ChartType.Single, 21);
+        Answer<GetWeekQuery, WeekView>(WeekOf.Boards(new WeekBoard(chart, [WeekOf.Row(1, WeekOf.Player("PlayerSix", country: "Peru"), 990_000)])) with
+        {
+            Month = WeekOf.Month(4, [chart], doubles: [WeekOf.Standing(1, WeekOf.Player("PlayerOne", country: "Chile"), 20, (chart, 980_000, 330))])
+        });
+
+        Assert.Equal("Doubles", Open("?tab=month&type=Double").Find(".wk-month > [data-board]:not([hidden]) h2").TextContent);
+        Assert.Equal(new Name[] { "Chile", "Peru" }, Mediator.Invocations.Select(asked => asked.Arguments[0]).OfType<GetCountryImagesQuery>().Single().Countries.Order());
+    }
+
     private static void ExpectTheNewPage(IRenderedFragment page, bool isNew)
     {
         Assert.Equal(isNew ? 1 : 0, page.FindAll(".wk-page").Count);

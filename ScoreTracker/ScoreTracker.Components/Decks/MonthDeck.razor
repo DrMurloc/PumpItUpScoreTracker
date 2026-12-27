@@ -9,7 +9,10 @@
     @foreach (var key in Boards)
     {
         <button @key="key.Id" type="button" role="tab" class="key" data-key="@key.Id" aria-selected="@SelectedOf(key.Id)" tabindex="@StopOf(key.Id)">
-            <span class="piu-hide">@key.Aloud(L)</span><b aria-hidden="true">@key.Name</b><span class="mine" data-you="@((key.YourPlace != null).When())" aria-hidden="true">@Yours(key)</span><span class="led" aria-hidden="true">@if (key.Leader != null) {<i>1</i><span translate="no">@key.Leader</span>} else {@L["Weekly Charts: Nobody yet"]}</span>
+            @foreach (var (words, whose) in Groups.Each(group => key.In(group).Aloud(L))) {<span @attributes="whose" class="piu-hide">@words</span>}
+            <b aria-hidden="true">@key.Name</b>
+            @foreach (var ((place, players), whose) in Groups.Each(group => (key.In(group).YourPlace, key.In(group).Number))) {<span @attributes="whose" class="mine" data-you="@((place != null).When())" aria-hidden="true">@Yours(place, players)</span>}
+            @foreach (var (leader, whose) in Groups.Each(group => key.In(group).Leader)) {<span @attributes="whose" class="led" aria-hidden="true">@if (leader != null) {<i>1</i><span translate="no">@leader</span>} else {@L["Weekly Charts: Nobody yet"]}</span>}
         </button>
     }
 </div>
@@ -28,12 +31,16 @@
     [Says("Nobody is signed in, so no key says where you stand.")]
     public bool SignedOut { get; set; }
 
+    [Parameter]
+    [Says("The groups a page can narrow to, and the one that’s picked. What each of them sees is in the key, `InGroups`.")]
+    public PlayerGroups? Groups { get; set; }
+
     protected override IEnumerable<string> Ids => Boards.Select(key => key.Id);
 
-    private RenderFragment? Yours(MonthKey key)
+    private RenderFragment? Yours(int? yours, string players)
     {
-        if (key.YourPlace is not { } place) return SignedOut ? null : @<text>@Figure.Dash</text>;
-        string whole = Size == Size.Large ? L["You #{0} of {1}", place, key.Number] : L["You #{0}", place], part = L["#{0}", place];
+        if (yours is not { } place) return SignedOut ? null : @<text>@Figure.Dash</text>;
+        string whole = Size == Size.Large ? L["You #{0} of {1}", place, players] : L["You #{0}", place], part = L["#{0}", place];
         var at = whole.IndexOf(part, StringComparison.Ordinal);
         if (at < 0) return @<text>@part</text>;
         var (before, after) = (whole[..at].Trim(), whole[(at + part.Length)..]);

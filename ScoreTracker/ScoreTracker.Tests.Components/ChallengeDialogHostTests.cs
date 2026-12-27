@@ -160,7 +160,6 @@ public sealed class ChallengeDialogHostTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-015")]
     [Trait("Verifies", "WEEKLY-014")]
     public async Task TheFullMonthlyBoardOnRiseOffersRisesTabsAndItsHalfDoubleTabReadsTheHalfDoubles()
     {
