@@ -97,11 +97,14 @@
     @@media (max-width: 699.98px) {
         .ac-list [data-row=name] { display: none; }
         .ac-pane { gap: .875rem; padding: .75rem 1rem 1.5rem; }
-        .ac-window[data-follows] { position: sticky; top: .5rem; z-index: 2; box-shadow: 0 -.5rem 0 0 var(--mix-surface), 0 .75rem .75rem -.375rem var(--mix-surface); }
         .ac-pane .ac-from, .ac-pane .ac-around .piu-board > .head,
         .ac-pane .ac-around[data-above="2"] .head + li, .ac-pane .ac-around[data-below="2"] .piu-board > li:last-child, .ac-pane .ac-around [data-load=first] .row:nth-child(n+5) { display: none; }
         .ac-pane .ac-around[data-above="2"] .piu-board { --over: linear-gradient(transparent -.5rem, var(--mix-ink) 2.25rem); }
         .ac-pane .ac-around[data-below="2"] .piu-board { --under: linear-gradient(var(--mix-ink) calc(100% - 2.25rem), transparent calc(100% + .5rem)); }
+    }
+
+    @@media (max-width: 699.98px) and (min-height: 30rem) {
+        .ac-window[data-follows] { position: sticky; top: .5rem; z-index: 2; box-shadow: 0 -.5rem 0 0 var(--mix-surface), 0 .75rem .75rem -.375rem var(--mix-surface); }
     }
 
     @@media (min-width: 700px) {

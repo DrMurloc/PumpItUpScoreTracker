@@ -1,5 +1,5 @@
 const LIST = '/Account', wide = matchMedia('(min-width: 700px)');
-const CONTROL = '.ac-pane :is(input:checked, input, select, button:not([data-undo]))';
+const CONTROL = '.ac-pane :is(input:checked, input, select, button:not([data-undo])):not([inert] *)';
 const CALM = matchMedia('(prefers-reduced-motion: reduce)');
 let server, sheet, first, open, watches, isUndone = false;
 
@@ -7,7 +7,7 @@ const write = address => history.replaceState(history.state, '', address);
 const isNowhere = () => [document.body, sheet].includes(document.activeElement);
 const inTheSheet = () => sheet.contains(document.activeElement) ? document.activeElement : null;
 
-const waysTo = name => [...document.querySelectorAll(`[data-opens="${name}"], .ac-list [data-row="${name}"] .title`)].find(way => way.getClientRects().length > 0);
+const wayTo = name => [...document.querySelectorAll(`[data-opens="${name}"], .ac-list [data-row="${name}"] .title`)].find(way => way.getClientRects().length > 0);
 
 function pullUp() {
   const at = inTheSheet();
@@ -44,7 +44,7 @@ async function closed() {
   if (wide.matches || !open) return;
   const { name } = open;
   open = null;
-  waysTo(name)?.focus({ preventScroll: true });
+  wayTo(name)?.focus({ preventScroll: true });
   await Promise.allSettled(sheet.getAnimations().map(fade => fade.finished));
   if (!open) server.invokeMethodAsync('Closed');
 }
@@ -90,11 +90,11 @@ export function show(setting) {
   if (wide.matches) {
     write(open.address);
     if (sheet.getBoundingClientRect().top < 0) scrollTo({ top: 0 });
-    if (isNowhere()) waysTo(open.name)?.focus({ preventScroll: true });
   } else {
     pullUp();
     sheet.querySelector(':scope > .body').scrollTop = 0;
   }
+  if (isNowhere()) (wide.matches ? wayTo(open.name) : sheet.querySelector('.head .piu-h2'))?.focus({ preventScroll: true });
 }
 
 export function wear(name) {

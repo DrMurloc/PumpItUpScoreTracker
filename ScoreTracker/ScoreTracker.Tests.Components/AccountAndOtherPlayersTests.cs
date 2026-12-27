@@ -52,7 +52,7 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
     private static string[] OnTheBoard(IRenderedFragment page) => page.FindAll(".ac-pane .piu-board > :is(.row, .says)")
         .Select(row => row.QuerySelector(".place") is { } place ? $"{place.TextContent} {row.QuerySelector(".name")!.TextContent}" : row.TextContent.Trim()).ToArray();
 
-    private static string[] Cells(IElement row) => row.QuerySelectorAll(".cell").Select(cell => cell.ChildNodes[^1].TextContent.Trim()).ToArray();
+    private static string[] Cells(IElement row) => row.QuerySelectorAll(".cell").Select(cell => cell.ChildNodes.LastOrDefault()?.TextContent.Trim() ?? "").ToArray();
 
     private UserUpdate[] Saved => Mediator.Invocations.Select(call => call.Arguments[0]).OfType<UpdateUserCommand>()
         .Select(command => new UserUpdate(command.newName.ToString(), command.newIsPublic, command.newCountry?.ToString())).ToArray();
@@ -115,6 +115,7 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
         var page = Open("/Account?open=name");
 
         Assert.Equal(new[] { "110 stepmode", "111 Tomas", "– NIGHTJAR" }, OnTheBoard(page));
+        Assert.Equal(new[] { "", "", "", "–" }, Cells(page.Find(".ac-pane .row[data-mark=you]")));
         Assert.Equal("Those who can see you see this", Corner(page));
         Assert.StartsWith("Your place and your PUMBILITY", page.Find(".ac-pane .ac-from p").TextContent.Trim());
         Assert.EndsWith("come with your first import.", page.Find(".ac-pane .ac-from p").TextContent.Trim());

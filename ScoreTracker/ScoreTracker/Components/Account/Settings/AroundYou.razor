@@ -14,6 +14,8 @@
 @Under?.Invoke(_board)
 
 @code {
+    private const string Nothing = "–";
+
     private readonly Dictionary<Name, Uri> _flags = new();
     private GetBoardAroundYouQuery? _asked;
     private BoardAroundYou? _board;
@@ -73,15 +75,15 @@
             new(L["Playstyle"], entry => @<PlaystyleTag Playstyle="entry.Figures.Playstyle" />) { Drop = 2 },
             Number(L["Leaderboards: Charts"], figures => figures.ChartsPassed, "N0", 1),
             Number(L["Comp Lv"], figures => figures.CompetitiveLevel, "0.00", 2),
-            Number("PUMBILITY", figures => figures.Pumbility, "N0")
+            Number("PUMBILITY", figures => figures.Pumbility, "N0", without: Nothing)
         ]
         : [
             new("SSS / SS / S / A", entry => entry.Figures.Legacy is { } passes ? $"{passes.TripleS:N0} / {passes.DoubleS:N0} / {passes.SingleS:N0} / {passes.A:N0}" : null) { Drop = 2 },
-            Number(L["Net Score"], figures => figures.Legacy?.NetScore ?? 0, "N0")
+            Number(L["Net Score"], figures => figures.Legacy?.NetScore ?? 0, "N0", without: Nothing)
         ];
 
-    private static ScoreTracker.Components.Column<Entry> Number(string title, Func<PlayerFigures, double> figure, string format, int drop = 0) =>
-        new(title, entry => entry.Place == null ? null : figure(entry.Figures).ToString(format)) { Number = true, Drop = drop };
+    private static ScoreTracker.Components.Column<Entry> Number(string title, Func<PlayerFigures, double> figure, string format, int drop = 0, string? without = null) =>
+        new(title, entry => entry.Place == null ? without : figure(entry.Figures).ToString(format)) { Number = true, Drop = drop };
 
     private sealed record Entry(PlayerCard Player, MixEnum Mix, PlayerFigures Figures) : BoardEntry(Player, Mix);
 }
