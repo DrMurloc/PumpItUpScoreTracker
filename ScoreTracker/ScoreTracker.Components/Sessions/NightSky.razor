@@ -1,0 +1,43 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@using ScoreTracker.SharedKernel.Enums
+@attribute [Says("It’s as high as what it stands in, so in cards of one height every session has one scale. Only to look at, and left out for a screen reader: the card’s words count what it shows.")]
+
+<svg @attributes="More" class="piu-nightsky" viewBox="@($"0 0 {Math.Max(1, Wide)} {Line + 1 + MostUnder * Under}")" aria-hidden="true"><path class="ground" d="@($"M0 {Line}H{Wide}")" />@foreach (var (ink, isBetter, blocks) in Drawn) {<path data-better="@isBetter.When()" d="@blocks" style="@($"--c:{ink}")" />}</svg>
+
+@code {
+    private const int MostOver = 8;
+    private const int MostUnder = 4;
+    private const int Over = 4;
+    private const int Under = 3;
+    private const int Apart = 5;
+    private const int Line = MostOver * Over;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("One for each tower of the `Skyline`, also where nothing happened, so every session has its folders in the same places.")]
+    public IReadOnlyList<NightColumn> Columns { get; set; } = [];
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private int Wide => Columns.Select((_, at) => PlaceOf(at)).DefaultIfEmpty().Max() + Apart - 1;
+
+    private IEnumerable<(string Ink, bool IsBetter, string Blocks)> Drawn => new[] { false, true }.SelectMany(isBetter => Columns.Select((column, at) => (Ink: TowerInk.Of(column.Type), Blocks: isBetter ? BlocksOf(at, column.Better, MostUnder, column => column.Better, Hanging) : BlocksOf(at, column.New, MostOver, column => column.New, Standing)))
+        .Where(column => column.Blocks.Length > 0).GroupBy(column => column.Ink, column => column.Blocks).Select(ink => (ink.Key, isBetter, string.Concat(ink))));
+
+    private int PlaceOf(int at) => (at + Columns.Take(at).Zip(Columns.Skip(1)).Count(pair => IsSingles(pair.First) && !IsSingles(pair.Second))) * Apart;
+
+    private static bool IsSingles(NightColumn column) => column.Type is ChartType.Single or ChartType.SinglePerformance;
+
+    private string BlocksOf(int at, int many, int most, Func<NightColumn, int> count, Func<int, double, double, string> block)
+    {
+        var scale = Math.Min(1, (double)most / Math.Max(1, Columns.Max(count)));
+        if (many == 0) return "";
+        return scale < .5 ? block(PlaceOf(at), 0, many * scale) : string.Concat(Enumerable.Range(0, many).Select(place => block(PlaceOf(at), place * scale, scale)));
+    }
+
+    private static string Standing(int across, double from, double high) => string.Create(CultureInfo.InvariantCulture, $"M{across} {Line - 1 - from * Over:0.##}h4v-{Math.Max(.75, high * Over - 1):0.##}h-4z");
+
+    private static string Hanging(int across, double from, double high) => string.Create(CultureInfo.InvariantCulture, $"M{across} {Line + 1.5 + from * Under:0.##}h4v{Math.Max(.75, high * Under - 1):0.##}h-4z");
+}

@@ -1,0 +1,8 @@
+<div class="piu-grid" data-min="200">
+    @foreach (var session in new[] { 39, 38, 37 })
+    {
+        <Panel Title="@($"Session {session + 1}")" Note="@($"{SampleSessions.Forty.NewIn(session)} new")">
+            <div style="height:3.5rem"><NightSky Columns="SampleSessions.Forty.Night(session)" /></div>
+        </Panel>
+    }
+</div>
