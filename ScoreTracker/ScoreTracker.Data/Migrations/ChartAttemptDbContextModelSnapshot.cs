@@ -4959,6 +4959,12 @@ namespace ScoreTracker.Data.Migrations
                     b.Property<int>("Score")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ScoreBefore")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("ScoreSetAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<int>("Source")
                         .HasColumnType("int");
 

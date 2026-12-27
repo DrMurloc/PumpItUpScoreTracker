@@ -728,6 +728,126 @@ public sealed class WeeklyTournamentSagaTests
             ChallengeEntrySource.Tool, It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    private static readonly DateTimeOffset Tuesday = new(2026, 11, 24, 18, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset Thursday = new(2026, 11, 26, 20, 30, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset NovemberWeekEnd = new(2026, 11, 30, 5, 0, 0, TimeSpan.Zero);
+
+    [Theory]
+    [Trait("Verifies", "WEEKLY-026")]
+    [InlineData(ChallengeEntrySource.Manual)]
+    [InlineData(ChallengeEntrySource.Official)]
+    [InlineData(ChallengeEntrySource.Tool)]
+    public async Task AFirstEntryKeepsWhenItCameInAndNoScoreBefore(ChallengeEntrySource source)
+    {
+        var mix = source == ChallengeEntrySource.Tool ? MixEnum.Rise : MixEnum.Phoenix2;
+        var s21 = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).WithMix(mix).Build();
+        var ctx = new HandlerContext(s21, mix, NovemberWeekEnd, Thursday);
+        ctx.GivenStats(singlesCompetitive: 20, doublesCompetitive: 18);
+        ctx.GivenExistingEntries(s21.Id, new[] { Entry(s21.Id, 981_004) with { ScoreSetAt = Tuesday } });
+        var playerOne = Guid.NewGuid();
+
+        await (source switch
+        {
+            ChallengeEntrySource.Manual => ctx.Saga.Handle(
+                new RegisterWeeklyChartScoreCommand(Entry(s21.Id, 963_846, playerOne), mix), CancellationToken.None),
+            ChallengeEntrySource.Official => ctx.Saga.Consume(BuildContext(ScoreImportCompletedEvent.Create(
+                Thursday.AddMinutes(-1), ScoreImportCompletedEvent.OfficialImportSource, playerOne, mix,
+                new[] { new ScoreImportCompletedEvent.ImportedScore(s21.Id, 963_846, "FairGame", false) }))),
+            _ => ctx.Saga.Consume(BuildContext(Posted(playerOne, mix,
+                new PostedPlaysRecordedEvent.PostedPlay(s21.Id, 963_846, PhoenixPlate.FairGame, false,
+                    Tuesday.AddHours(-3)))))
+        });
+
+        ctx.WeeklyTournies.Verify(w => w.SaveEntry(mix,
+            It.Is<WeeklyTournamentEntry>(e => e.UserId == playerOne && e.ScoreSetAt == Thursday
+                                              && e.ScoreBefore == null),
+            source, It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKLY-026")]
+    [InlineData(963_846, false, 971_200, false)]
+    [InlineData(963_846, true, 971_200, false)]
+    [InlineData(963_846, false, 971_200, true)]
+    public async Task AHigherScoreTakesItsOwnMomentAndKeepsTheScoreItReplaced(int score, bool isBroken,
+        int newScore, bool newIsBroken)
+    {
+        var saved = await Resubmitted(
+            new WeeklyTournamentEntry(Guid.NewGuid(), Guid.NewGuid(), score, isBroken ? null : PhoenixPlate.FairGame,
+                isBroken, null, 20, Tuesday, 940_112),
+            newScore, newIsBroken ? null : PhoenixPlate.TalentedGame, newIsBroken);
+
+        Assert.Equal(newScore, (int)saved.Score);
+        Assert.Equal(Thursday, saved.ScoreSetAt);
+        Assert.Equal((PhoenixScore?)score, saved.ScoreBefore);
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKLY-026")]
+    [InlineData(false, 931_507, PhoenixPlate.FairGame, false)]
+    [InlineData(false, 950_000, PhoenixPlate.FairGame, false)]
+    [InlineData(false, 950_000, PhoenixPlate.TalentedGame, false)]
+    [InlineData(false, 931_507, PhoenixPlate.TalentedGame, false)]
+    [InlineData(true, 950_000, PhoenixPlate.FairGame, false)]
+    [InlineData(true, 931_507, PhoenixPlate.FairGame, false)]
+    [InlineData(false, 931_507, null, true)]
+    public async Task WithoutAHigherScoreTheMomentAndTheScoreBeforeStay(bool isBroken, int newScore,
+        PhoenixPlate? newPlate, bool newIsBroken)
+    {
+        var saved = await Resubmitted(
+            new WeeklyTournamentEntry(Guid.NewGuid(), Guid.NewGuid(), 950_000, isBroken ? null : PhoenixPlate.FairGame,
+                isBroken, null, 20, Tuesday, 940_112),
+            newScore, newPlate, newIsBroken);
+
+        Assert.Equal(950_000, (int)saved.Score);
+        Assert.Equal(newIsBroken ? PhoenixPlate.FairGame : newPlate, saved.Plate);
+        Assert.False(saved.IsBroken);
+        Assert.Equal(Tuesday, saved.ScoreSetAt);
+        Assert.Equal((PhoenixScore?)940_112, saved.ScoreBefore);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-026")]
+    public async Task AnEntryWithoutATimeGetsOneOnlyFromAHigherScore()
+    {
+        var untimed = new WeeklyTournamentEntry(Guid.NewGuid(), Guid.NewGuid(), 950_000, PhoenixPlate.FairGame,
+            false, null, 20);
+
+        var platedOnly = await Resubmitted(untimed, 950_000, PhoenixPlate.TalentedGame, false);
+        var raised = await Resubmitted(untimed, 958_330, PhoenixPlate.FairGame, false);
+
+        Assert.Null(platedOnly.ScoreSetAt);
+        Assert.Null(platedOnly.ScoreBefore);
+        Assert.Equal(Thursday, raised.ScoreSetAt);
+        Assert.Equal((PhoenixScore?)950_000, raised.ScoreBefore);
+    }
+
+    private static async Task<WeeklyTournamentEntry> Resubmitted(WeeklyTournamentEntry existing, int score,
+        PhoenixPlate? plate, bool isBroken)
+    {
+        var d20 = new ChartBuilder().WithId(existing.ChartId).WithType(ChartType.Double).WithLevel(20)
+            .WithMix(MixEnum.Phoenix2).Build();
+        var ctx = new HandlerContext(d20, MixEnum.Phoenix2, NovemberWeekEnd, Thursday);
+        ctx.GivenStats(singlesCompetitive: 20, doublesCompetitive: 20);
+        ctx.GivenExistingEntries(d20.Id, new[] { existing });
+        WeeklyTournamentEntry? saved = null;
+        ctx.WeeklyTournies.Setup(w => w.SaveEntry(MixEnum.Phoenix2, It.IsAny<WeeklyTournamentEntry>(),
+                It.IsAny<ChallengeEntrySource>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .Callback((MixEnum _, WeeklyTournamentEntry entry, ChallengeEntrySource _, bool _, CancellationToken _) =>
+                saved = entry)
+            .Returns(Task.CompletedTask);
+
+        await ctx.Saga.Consume(BuildContext(ScoreImportCompletedEvent.Create(Thursday,
+            ScoreImportCompletedEvent.OfficialImportSource, existing.UserId, MixEnum.Phoenix2,
+            new[]
+            {
+                new ScoreImportCompletedEvent.ImportedScore(d20.Id, score, plate?.ToString() ?? "", isBroken)
+            })));
+
+        Assert.NotNull(saved);
+        return saved;
+    }
+
     private sealed class HandlerContext
     {
         private readonly MixEnum _mix;
@@ -739,7 +859,8 @@ public sealed class WeeklyTournamentSagaTests
         public Mock<IBus> Bus { get; } = new();
         public WeeklyTournamentSaga Saga { get; }
 
-        public HandlerContext(Chart chart, MixEnum mix = MixEnum.Phoenix, DateTimeOffset? expiration = null)
+        public HandlerContext(Chart chart, MixEnum mix = MixEnum.Phoenix, DateTimeOffset? expiration = null,
+            DateTimeOffset? now = null)
         {
             _mix = mix;
             WeeklyTournies.Setup(w => w.GetWeeklyCharts(mix, It.IsAny<CancellationToken>()))
@@ -751,7 +872,7 @@ public sealed class WeeklyTournamentSagaTests
                 .ReturnsAsync(new[] { chart });
 
             Saga = BuildSaga(charts: Charts, weeklyTournies: WeeklyTournies, playerStats: PlayerStats,
-                bus: Bus);
+                bus: Bus, dateTime: FakeDateTime.At(now ?? Now));
         }
 
         public void GivenStats(double singlesCompetitive, double doublesCompetitive)
