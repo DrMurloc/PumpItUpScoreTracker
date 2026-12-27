@@ -105,6 +105,35 @@ public sealed class AccountAvatarTests(E2EAppFixture fixture) : IAsyncLifetime
         foreach (var part in new[] { "face", "own" }) await Expect(_page.Locator($".sh-bar [data-panel={part}] .piu-face img")).ToHaveAttributeAsync("src", picture);
     }
 
+    private Task PressAsTheSheetClosesAsync(string row) => _page.EvaluateAsync("""
+        row => {
+            const sheet = document.getElementById('account-setting');
+            sheet.addEventListener('close', () => setTimeout(() => document.querySelector(`[data-row=${row}] .title`).click(), 50), { once: true });
+            sheet.querySelector('.head [aria-label=Close]').click();
+        }
+        """, row);
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-021")]
+    [Trait("Verifies", "AVATAR-006")]
+    public async Task OnASlowPhoneARowPressedWhileTheSheetStillClosesOpensItsSettingAfresh()
+    {
+        await _page.SetViewportSizeAsync(411, 960);
+        await _page.GotoAsync("/Account?open=name");
+        await ChangeAvatar.ClickAsync();
+        await Tile(12).ClickAsync();
+        await Expect(Pane.Locator(".ac-chosen h3")).ToHaveTextAsync("Avatar 012");
+
+        await PressAsTheSheetClosesAsync("name");
+        await ChangeAvatar.ClickAsync();
+        await Expect(Pane.Locator("[data-mark=you] .piu-face img")).ToHaveAttributeAsync("src", PictureOf(1));
+
+        await PressAsTheSheetClosesAsync("theme");
+        await Pane.Locator(".ac-sites .pick:has([value=XX])").ClickAsync();
+        await Expect(Corner).ToContainTextAsync("Saved");
+        await Expect(_page.Locator("#account-setting:modal .head h2")).ToHaveTextAsync("Site colors");
+    }
+
     [Fact]
     [Trait("Verifies", "ACCOUNT-021")]
     [Trait("Verifies", "AVATAR-002")]

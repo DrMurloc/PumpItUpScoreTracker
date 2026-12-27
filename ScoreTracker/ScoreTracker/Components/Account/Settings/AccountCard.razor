@@ -10,7 +10,7 @@
             <small>@L["Opened by"]</small>
             @if (Ways.Count == 0)
             {
-                <em>@L["nothing"]</em>
+                <em>@L["Account: nothing"]</em>
             }
             else
             {
@@ -24,7 +24,7 @@
                 <div @key="mix"><dt>@mix.GetName()</dt><dd>@account.Kept.GetValueOrDefault(mix).ToString("N0")</dd></div>
             }
             <div><dt>@L["Oldest"]</dt><dd>@DayOf(account.Dates?.Oldest)</dd></div>
-            <div><dt>@L["Newest"]</dt><dd>@DayOf(account.Dates?.Newest)</dd></div>
+            <div><dt>@L["Account: Newest"]</dt><dd>@DayOf(account.Dates?.Newest)</dd></div>
             <div><dt>@L["Total Rating"]</dt><dd>@account.TotalRating.ToString("N0")</dd></div>
         </dl>
         @if (HasMostHistory)

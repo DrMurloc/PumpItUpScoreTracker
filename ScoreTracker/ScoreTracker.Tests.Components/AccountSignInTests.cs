@@ -136,7 +136,7 @@ public sealed class AccountSignInTests : AccountTestBase
         Logins = ["Discord", "Google", "PiuGame"];
         var page = Open("/Account?open=signin");
         var asks = Asking(page, "PIUGAME");
-        Assert.Equal(("You still sign in with Discord or Google.", "Disconnect", "Account: Keep"), (asks.Note, asks.Yes, asks.No));
+        Assert.Equal(("You still sign in with Discord or Google.", "Disconnect", "Keep"), (asks.Note, asks.Yes, asks.No));
         Assert.All(page.FindAll(".ac-door > li"), row => Assert.True(row.HasAttribute("data-asks")));
 
         await Disconnect(page, "PIUGAME");
@@ -234,7 +234,7 @@ public sealed class AccountSignInTests : AccountTestBase
         { new HttpRequestException(), "Could not reach PIUGAME, try again later" },
         { new TaskCanceledException(), "Could not reach PIUGAME, try again later" },
         { new NoGameAccountAssociatedException(), "Your account is not associated with a game profile yet. Play a game on your account first, then try again." },
-        { new InvalidOperationException($"asked with {WrongPassword}"), "Account: That didn’t work." }
+        { new InvalidOperationException($"asked with {WrongPassword}"), "That didn’t work." }
     };
 
     [Theory]
@@ -316,14 +316,40 @@ public sealed class AccountSignInTests : AccountTestBase
 
     [Fact]
     [Trait("Verifies", "MERGE-003")]
-    [Trait("Verifies", "SIGNMETH-006")]
-    public void AProviderOfAnotherAccountInvitesToMergeOnTopOfThePage()
+    public async Task OnAPhoneTheInvitationToMergeStandsInTheSheetAndOnTopOfThePageOnceItIsClosed()
     {
+        TheWindowIs(wide: false);
+        Logins = ["Discord"];
+        _outcome = new ExternalLinkOutcome(ExternalLinkResult.ConflictingAccount, _other);
+        var page = Open("/Account?open=signin");
+
+        await Connect(page);
+
+        Assert.Contains("This sign-in method belongs to another account", page.Find(".ac-pane > .piu-notice").TextContent);
+        Assert.Empty(page.FindAll(".ac-notices"));
+        await page.InvokeAsync(() => page.FindComponent<AccountPage>().Instance.Closed(0));
+        Assert.Contains("This sign-in method belongs to another account", page.Find(".ac-notices").TextContent);
+
+        await page.Find("[data-row=signin] button.title").ClickAsync(new MouseEventArgs());
+        await page.Find(".ac-pane > .piu-notice button").ClickAsync(new MouseEventArgs());
+        Assert.Equal("Merge another account", page.Find("dialog .head h2").TextContent);
+        Assert.Contains($"/Account/Merge?with={_other}", Script.Invocations["show"].Last().Arguments[0]!.ToString());
+    }
+
+    [Theory]
+    [Trait("Verifies", "MERGE-003")]
+    [Trait("Verifies", "SIGNMETH-006")]
+    [InlineData(true, ".ac-notices", ".ac-pane")]
+    [InlineData(false, ".ac-pane", ".ac-notices")]
+    public void AProviderOfAnotherAccountInvitesToMergeOnceWhereItIsSeen(bool isWide, string where, string elsewhere)
+    {
+        TheWindowIs(isWide);
         Services.GetRequiredService<AccountProofService>().RecordProof(MyId, _other);
 
         var page = Open($"/Account?linkResult=Conflict&linkProvider=Discord&mergeWith={_other}");
 
-        Assert.Contains("This sign-in method belongs to another account", page.Find(".ac-notices").TextContent);
+        Assert.Contains("This sign-in method belongs to another account", page.Find(where).TextContent);
+        Assert.DoesNotContain(page.FindAll(elsewhere), part => part.TextContent.Contains("belongs to another account"));
         Assert.DoesNotContain(Mediator.Invocations, call => call.Arguments[0] is GetUserSignInProvidersQuery || call.Arguments[0] is GetUserByIdQuery { UserId: var asked } && asked == _other);
     }
 }

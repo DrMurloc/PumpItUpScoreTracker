@@ -37,31 +37,19 @@ public static class AccountSettings
 
     private static readonly AccountSetting[] All = Groups.SelectMany(group => group.Settings).Concat(BehindAnother).ToArray();
 
-    public static readonly AccountSetting First = All.First(setting => setting.Part != null);
+    public static readonly AccountSetting First = All[0];
 
     public static AccountSetting? Built(string? name)
     {
-        return All.FirstOrDefault(setting => setting.Part != null && setting.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        return All.FirstOrDefault(setting => setting.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
     }
 
-    public static string AddressOf(string name)
-    {
-        return All.Single(setting => setting.Name == name).Address;
-    }
-
-    public static bool HasPageOfToday(string query, out AccountSetting? opens)
+    public static AccountSetting? AskedFor(string query)
     {
         var asked = QueryHelpers.ParseQuery(query);
-        var isBackFromSigningIn = BackFromSigningIn.Contains(Asked("linkResult")) || Guid.TryParse(Asked("mergeWith"), out _);
-        opens = isBackFromSigningIn ? null : Built(Asked("open"));
-        if (opens != null) return false;
+        if (BackFromSigningIn.Contains(Asked("linkResult")) || Guid.TryParse(Asked("mergeWith"), out _)) return SignInSetting.Setting;
 
-        var tab = isBackFromSigningIn ? "signin" : Asked("tab");
-        var there = All.Where(setting => setting.Tab != null && setting.Tab.Equals(tab, StringComparison.OrdinalIgnoreCase)).ToArray();
-        if (there.Any(setting => setting.Part == null)) return true;
-
-        opens = there.FirstOrDefault();
-        return false;
+        return Built(Asked("open")) ?? All.FirstOrDefault(setting => setting.Tab != null && setting.Tab.Equals(Asked("tab"), StringComparison.OrdinalIgnoreCase));
 
         string? Asked(string key) => asked.GetValueOrDefault(key, StringValues.Empty).LastOrDefault();
     }

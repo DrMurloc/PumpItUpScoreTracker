@@ -200,7 +200,7 @@ public sealed class AccountPeersAndColorsTests : AccountTestBase
         await Task.WhenAll(ticks);
 
         Assert.Equal(new PeerSourceSelection(true, true, false, new HashSet<Guid> { NorCal }).Serialize(), Saved(PeerSourceSelection.SettingKey));
-        Assert.Equal("Saved Undo", Regex.Replace(Corner(page), "Account: Saved", "Saved ", RegexOptions.None, TimeSpan.FromSeconds(5)));
+        Assert.Equal("Saved Undo", Regex.Replace(Corner(page), "Saved", "Saved ", RegexOptions.None, TimeSpan.FromSeconds(5)));
         Assert.Empty(Mediator.Invocations);
 
         await page.Find("[data-undo]").ClickAsync(new MouseEventArgs());
@@ -245,6 +245,45 @@ public sealed class AccountPeersAndColorsTests : AccountTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-005")]
+    [Trait("Verifies", "PEERS-022")]
+    public async Task ACountOfOneIsSaidAsOne()
+    {
+        var chart = Passed("Odin", 23, 982_276);
+        Mediator.Setup(m => m.Send(It.IsAny<GetMyPeersInCountsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new PeersInCounts(
+            new PeerSourceInCounts[] { new(Rivals, true, 1, 1, 0), new(Level, true, 1, 0, 0), new(Club, true, 1, 1, 0) }, Array.Empty<PeerCrowd>(), Array.Empty<PeerCrowd>(),
+            new PeersOnChart(chart.Id, new[] { Rivals, Club, Level }, new[]
+            {
+                Crowd(new[] { 0 }, players: 1, broke: 1, better: 0), Crowd(new[] { 1 }, players: 1, broke: 0, better: 1, (45, 1)), Crowd(new[] { 2 }, players: 4, broke: 0, better: 0)
+            }, null)));
+        var page = Open("/Account?open=peers");
+        Assert.Equal(new[] { "1 player", "1 singles · 0 doubles", "1 member" }, page.FindAll(".ac-count").Select(Flat));
+
+        await Tick(page, "Competitive level", on: false);
+        await Tick(page, "Rivals");
+        Assert.Equal("None of your peers have passed this yet. 1 of them tried and broke.", Beat(page));
+
+        await Tick(page, "NorCal Pump");
+        Assert.Equal("1 peer passed it, 1 scored higher", page.Find(".ac-strip").GetAttribute("aria-label"));
+
+        await Tick(page, "Competitive level");
+        Assert.Equal("You beat 50%. 5 more haven’t passed it, 1 of them broke.", Beat(page));
+    }
+
+    [Theory]
+    [Trait("Verifies", "PEERS-005")]
+    [InlineData(1, 0, "1 player")]
+    [InlineData(1, 1, "1 player · 1 board-only")]
+    [InlineData(2, 1, "2 players · 1 board-only")]
+    public void RivalsAreCountedInWords(int rivals, int onBoardsOnly, string count)
+    {
+        Mediator.Setup(m => m.Send(It.IsAny<GetMyPeersInCountsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PeersInCounts(new PeerSourceInCounts[] { new(Rivals, true, rivals, rivals, onBoardsOnly) }, Array.Empty<PeerCrowd>(), Array.Empty<PeerCrowd>(), null));
+
+        Assert.Equal(count, Flat(Open("/Account?open=peers").Find(".ac-count")).Replace(" (rivals)", ""));
+    }
+
+    [Fact]
     [Trait("Verifies", "PEERS-006")]
     public async Task ACommunityThatWasLeftGoesWithTheNextChange()
     {
@@ -285,6 +324,23 @@ public sealed class AccountPeersAndColorsTests : AccountTestBase
         Assert.Equal("Nobody to measure it against, so it’s plain.", Beat(page));
         await Tick(page, "Rivals");
         Assert.Equal("#7 of 40", Place(page));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PEERS-022")]
+    public void WherePassesAreWorthNoPumbilityYetTheBestFiftyOfThemAreShownFrom()
+    {
+        for (var at = 0; at < 60; at++) Passed($"Song {at:00}", 3, 700_000 + at * 1_000);
+        _mine.Add(new RecordedPhoenixScore(Passed("Broken", 8, 999_000).Id, 999_000, null, true, DateTimeOffset.UnixEpoch));
+        _mine.RemoveAt(60);
+        Mediator.Setup(m => m.Send(It.IsAny<GetTop50ForPlayerQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
+
+        var page = Open("/Account?open=peers");
+
+        Assert.Empty(page.FindAll(".ac-example"));
+        Assert.Equal(("Song 59", "#2 of 7"), (page.Find(".ac-one .name").TextContent, Place(page)));
+        Mediator.Verify(m => m.Send(new GetPhoenixRecordsQuery(MyId, MixEnum.Phoenix2), It.IsAny<CancellationToken>()), Times.Once);
+        Mediator.Verify(m => m.Send(It.Is<GetMyPeersInCountsQuery>(query => query.Scores.Select(score => score.Score).SequenceEqual(Enumerable.Range(10, 50).Reverse().Select(at => 700_000 + at * 1_000))), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Theory]
@@ -531,7 +587,7 @@ public sealed class AccountPeersAndColorsTests : AccountTestBase
     {
         var href = RenderComponent<PeerStandingPopover>(p => p.Add(x => x.SourcesChosen, false)).Find(".peer-pop-foot a").GetAttribute("href")!;
 
-        Assert.Equal("Account: Your peers", Open(href).Find("dialog .head h2").TextContent);
+        Assert.Equal("Your peers", Open(href).Find("dialog .head h2").TextContent);
     }
 
     [Theory]

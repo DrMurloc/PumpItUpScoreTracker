@@ -1,8 +1,107 @@
+@using ScoreTracker.PlayerProgress.Contracts
+@using ScoreTracker.ScoreLedger.Contracts
+@using ScoreTracker.SharedKernel.ValueTypes
+@using ScoreTracker.Web.Services
+@using ScoreTracker.Web.Services.Navigation
+@inject IMediator Mediator
+@inject IUiSettingsAccessor UiSettings
+@inject SessionBreakdownBuilder Sessions
+
+<p class="ac-lede">@InWords.With(L["A second {0}, added up from the charts almost nobody holds. There’s a new list of them every Sunday.", "{0}"], WhatPumbilityIs)</p>
+<SettingWindow Heading="@L["On your session page"]" OthersSeeIt="true" Follows="true">
+    @if (_latest == null)
+    {
+        <Loading Skeleton="SkeletonShape.ChartRow" Count="SessionShown.Scores" />
+    }
+    else
+    {
+        @if (_latest.IsExample)
+        {
+            <p class="ac-example"><Tag Words="@L["An example until you have scores"]" /></p>
+        }
+        <div class="ac-session">
+            <div class="ac-miles">
+                @foreach (var milestone in _latest.MilestonesWith(Account.Answers.ShowsHardmode))
+                {
+                    var isHardmode = HardmodeVisibility.IsHardmode(milestone.Kind);
+                    <span data-hard="@(isHardmode ? "" : null)"><Tag Words="@Said(milestone)" Icon="@(isHardmode ? IconName.Hardmode : null)" /></span>
+                }
+            </div>
+            <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+                @foreach (var score in _latest.ScoresWith(Account.Answers.ShowsHardmode))
+                {
+                    <ChartRow @key="score.Row.ChartId" Item="@(new ChartItem(score.Chart!, MixEnum.Phoenix2) { Score = EntryOf(score) })"><Earned><PlayMarks Items="MarksOf(score)" Limit="3" /></Earned></ChartRow>
+                }
+            </div></div>
+        </div>
+    }
+</SettingWindow>
+<SettingRow Label="@L["Show Hardmode"]" Note="@L["On your session page, your Discord session cards and the highlight feeds. Your Hardmode number and board place are kept either way."]">
+    <Switch Value="Account.Answers.ShowsHardmode" ValueChanged="ShowAsync" />
+</SettingRow>
+<div class="ac-acts"><Button Size="LibrarySize.Small" Href="@TheirNumber">@L["Your Hardmode number"] <Icon Name="IconName.Next" /></Button></div>
+
+<style>
+    .ac-session { display: grid; gap: .5rem; min-width: 0; }
+    .ac-session .piu-rowsbox { border: 0; background: none; }
+    .ac-miles { display: flex; flex-wrap: wrap; gap: .375rem; }
+    .ac-miles > span { display: flex; min-width: 0; }
+    .ac-miles .piu-tag { white-space: normal; }
+    .ac-miles > [data-hard] { --tag: var(--hard-mark); animation: ac-in .3s var(--ease); }
+</style>
+
 @code {
     public static readonly AccountSetting Setting = new("hardmode", l => l["Hardmode"])
     {
+        Part = typeof(HardmodeSetting),
         Tab = "profile",
         Answer = (answers, l) => answers.ShowsHardmode ? l["Shown on your sessions, Discord cards and highlights"] : l["Not shown"],
         Picture = answers => @<span class="ac-bolt" data-on="@(answers.ShowsHardmode ? "" : null)"><Icon Name="IconName.Hardmode" /></span>
     };
+
+    private static readonly RenderFragment WhatPumbilityIs = @<CascadingValue Value="MixEnum.Phoenix2" IsFixed="true"><HelpTip Word="PUMBILITY" Text="HelpText.Pumbility" /></CascadingValue>;
+
+    private const string HardmodeTab = "/Pumbility/Hardmode";
+
+    private SessionShown? _latest;
+
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    private string TheirNumber => Account.Answers.Mix.HasHardmode() ? HardmodeTab : MixChoices.AddressOf(MixEnum.Phoenix2, HardmodeTab);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _latest = await SessionShown.LatestAsync(Account.Answers.User.Id, Sessions, Mediator);
+    }
+
+    private Task ShowAsync(bool isShown) => Account.ChangeAsync(Account.Answers with { ShowsHardmode = isShown }, answers =>
+        answers.ShowsHardmode ? UiSettings.SetSetting(HardmodeOptIn.SettingKey, "true") : UiSettings.ClearSetting(HardmodeOptIn.SettingKey));
+
+    private string Said(PlayerMilestoneRecord milestone) => milestone.Kind switch
+    {
+        MilestoneKind.PumbilityGain => $"PUMBILITY {milestone.OldValue:N0} → {milestone.NewValue:N0}",
+        MilestoneKind.SinglesCompetitiveGain => L["Singles {0} → {1}", $"{milestone.OldValue:0.00}", $"{milestone.NewValue:0.00}"],
+        MilestoneKind.DoublesCompetitiveGain => L["Doubles {0} → {1}", $"{milestone.OldValue:0.00}", $"{milestone.NewValue:0.00}"],
+        MilestoneKind.HardmodePumbilityGain when milestone.Detail?.Split('|')[0] is { } place => L["Hardmode {0} → {1}, #{2}", $"{milestone.OldValue:N0}", $"{milestone.NewValue:N0}", place],
+        _ when HardmodeVisibility.IsHardmode(milestone.Kind) => $"{L["Hardmode"]} {SessionMilestoneText.Of(milestone, L)}",
+        _ => SessionMilestoneText.Of(milestone, L)
+    };
+
+    private static ScoreEntry EntryOf(SessionScore score) => score.Row switch
+    {
+        { Score: { } number, IsStageBroken: false } row => new ScoreEntry(PhoenixScore.From(number), row.IsBroken ? ScoreResult.Broken : PhoenixPlateHelperMethods.TryParse(row.Plate)),
+        { IsBroken: false } => ScoreEntry.Passed,
+        var row => new ScoreEntry(new StageEnd(StageBreakProgress.PercentIn(row.JudgedNotes, score.Chart?.NoteCount)))
+    };
+
+    private PlayMark[] MarksOf(SessionScore score)
+    {
+        var earned = SessionBadges.For(score, L, includeGain: true).Select(badge => new PlayMark(badge.Kind, badge.Number, badge.Tooltip));
+        return (score.Row switch
+        {
+            { Classification: ScoreEventClassification.Upscore, PreviousBest: { } before, Score: { } now } when now > before => earned.Append(new PlayMark(PlayMarkKind.Better, L["{0} better", $"+{now - before:N0}"], L["Upscore"])),
+            { Classification: ScoreEventClassification.NewPass } => earned.Append(new PlayMark(PlayMarkKind.FirstPass, L["Account: New pass"], L["Your first pass on this chart"])),
+            _ => earned
+        }).ToArray();
+    }
 }

@@ -76,7 +76,7 @@
                     <div data-goes>
                         <h3 class="piu-eyebrow">@InWords.With(L["Goes with {0}", "{0}"], InWords.AName(off.Name))</h3>
                         <ul>
-                            <li><Icon Name="IconName.Close" /><span>@(off.Records == 0 ? L["Its scores"] : L["Its scores: {0}", InWords.AllOf(L, AccountInAMerge.MixesOf(off).Select(mix => L["{0} on {1}", off.Kept[mix].ToString("N0"), mix.GetName()].Value).ToArray())])</span></li>
+                            <li><Icon Name="IconName.Close" /><span>@(off.Records == 0 ? L["Its scores"] : L["Its scores: {0}", InWords.AllOf(L, AccountInAMerge.MixesOf(off).Select(mix => L["Account: {0} on {1}", off.Kept[mix].ToString("N0"), mix.GetName()].Value).ToArray())])</span></li>
                             <li><Icon Name="IconName.Close" /><span>@L["Its play history, ratings, titles and lists"]</span></li>
                             <li><Icon Name="IconName.Close" /><span>@L["Its communities"]</span></li>
                         </ul>
@@ -86,10 +86,10 @@
                 {
                     <Notice Tone="Tone.Caution">@InWords.With(L["You’re signed in to {0}, so you’re signed out. Sign in again to go on as {1}.", "{0}", "{1}"], InWords.AName(off.Name), InWords.AName(on.Name))</Notice>
                 }
-                <TextField Label="@L["Type {0} to confirm", off.Name]" Value="@_typed" ValueChanged="words => _typed = words" Disabled="_isMerging" autocapitalize="none" spellcheck="false" />
+                <TextField Label="@L["Account: Type {0} to confirm", off.Name]" Value="@_typed" ValueChanged="words => _typed = words" Disabled="_isMerging" autocapitalize="none" spellcheck="false" />
                 <div class="ac-acts">
                     @MergeButton(on, off)
-                    <Button Kind="Kind.Quiet" Disabled="_isMerging" OnClick="Unkeep">@L["Cancel"]</Button>
+                    <Button Kind="Kind.Quiet" Disabled="_isMerging" OnClick="Unkeep">@L["Account: Cancel"]</Button>
                 </div>
             </section>
         }
@@ -220,7 +220,7 @@
     {
         var mixes = AccountInAMerge.MixesOf(account, other);
         if (_kept == null)
-            return @<AccountCard @key="(account.User.Id, _kept?.User.Id)" Whose="account.User" Account="account" Ways="account.Ways" Mixes="mixes" Role="@role" HasMostHistory="account.Records > other.Records">@if (_held.Count == 0) {<Button Size="LibrarySize.Small" Block="true" OnClick="() => Keep(account)">@L["Keep this account"]</Button>}</AccountCard>;
+            return @<AccountCard @key="(account.User.Id, _kept?.User.Id)" Whose="account.User" Account="account" Ways="account.Ways" Mixes="mixes" Role="@role" HasMostHistory="account.Records > other.Records">@if (_held.Count == 0) {<Button Size="LibrarySize.Small" Block="true" OnClick="() => Keep(account)">@L["Account: Keep this account"]</Button>}</AccountCard>;
         if (_kept == account)
             return @<AccountCard @key="(account.User.Id, _kept?.User.Id)" Whose="account.User" Account="account" Ways="account.Ways.Union(other.Ways).Order().ToArray()" Mixes="mixes" Role="@L["You keep this one"]" Fate="keep" />;
         return @<AccountCard @key="(account.User.Id, _kept?.User.Id)" Whose="account.User" Account="account" Mixes="mixes" Role="@L["This account will be deleted"]" Fate="go"><p class="end"><Icon Name="IconName.Delete" /><span>@L["Hidden at once, and deleted on {0} with everything still in it.", StandingMerge.DayOf(Clock.GetUtcNow() + AccountMergeRecord.GracePeriod)]</span></p></AccountCard>;

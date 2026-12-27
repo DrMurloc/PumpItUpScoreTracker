@@ -23,7 +23,8 @@ public sealed record SearchPage(
     string? Under,
     bool InMenu,
     bool SignIn,
-    SearchTexts? English);
+    SearchTexts? English,
+    IReadOnlyList<string>? OldNames = null);
 
 public sealed record SearchFolders(
     string Side,

@@ -1,5 +1,6 @@
 @using ScoreTracker.CommunityTools.Contracts.Commands
 @using ScoreTracker.CommunityTools.Contracts.Queries
+@using ScoreTracker.Identity.Contracts.Queries
 @inject IMediator Mediator
 
 <p class="ac-lede">@L["Sites and bots that other players made: planners, analysis, Discord rank bots. They only work if they can read your scores."]</p>
@@ -20,18 +21,18 @@
 </SettingWindow>
 @if (Account.Answers.User.IsPublic)
 {
-    <SettingRow Label="@L["Share my scores with community tools"]" Note="@L["Any tool can read your scores once its maker has linked their Discord. Turning it off stops new access. Tools may keep what they already collected."]">
+    <SettingRow Label="@L["Account: Share my scores with community tools"]" Note="@L["Any tool can read your scores once its maker has linked their Discord. Turning it off stops new access. Tools may keep what they already collected."]">
         <Switch Value="Account.Answers.SharesWithAllTools" ValueChanged="ShareAsync" />
     </SettingRow>
-    <div class="ac-acts"><Button Size="LibrarySize.Small" Href="/CommunityTools">@L["See which"] <Icon Name="IconName.Next" /></Button></div>
+    <div class="ac-acts"><Button Size="LibrarySize.Small" Href="/CommunityTools">@L["Account: See which"] <Icon Name="IconName.Next" /></Button></div>
 }
 else
 {
     <Notice Tone="Tone.Plain" Title="@L["Sharing with all tools needs a public profile"]">
         <ChildContent>@L["You can still connect to a single tool with an invite link from its maker. That works either way."]</ChildContent>
         <Actions>
-            <Button Size="LibrarySize.Small" Kind="Kind.Primary" OnClick="GoPublicAsync">@L["Go public"]</Button>
-            <Button Size="LibrarySize.Small" Href="/CommunityTools">@L["Browse tools"]</Button>
+            <Button Size="LibrarySize.Small" Kind="Kind.Primary" OnClick="GoPublicAsync">@L["Account: Go public"]</Button>
+            <Button Size="LibrarySize.Small" Href="/CommunityTools">@L["Account: Browse tools"]</Button>
         </Actions>
     </Notice>
 }
@@ -68,7 +69,13 @@ else
 
     private async Task<AccountAnswers> SaveAsync(AccountAnswers answers)
     {
-        await Mediator.Send(new SetShareWithAllToolsCommand(answers.SharesWithAllTools));
+        if (answers.SharesWithAllTools && await Mediator.Send(new GetUserByIdQuery(answers.User.Id)) is { IsPublic: false } me)
+        {
+            answers = answers with { User = me };
+            Account.Leave();
+        }
+        else await Mediator.Send(new SetShareWithAllToolsCommand(answers.SharesWithAllTools));
+
         return answers.With(await Mediator.Send(new GetToolsReadingMeQuery()));
     }
 }

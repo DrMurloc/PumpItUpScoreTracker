@@ -79,10 +79,11 @@
             return;
         }
 
-        _isNew = Features.IsOn(FeatureToggle.AccountPage) && !AccountSettings.HasPageOfToday(new Uri(NavManager.Uri).Query, out _opens);
+        _isNew = Features.IsOn(FeatureToggle.AccountPage);
         var query = HttpUtility.ParseQueryString(new Uri(NavManager.Uri).Query);
         if (_isNew)
         {
+            _opens = AccountSettings.AskedFor(new Uri(NavManager.Uri).Query);
             _mergeInviteUserId = Guid.TryParse(query.Get("mergeWith"), out var holder) ? holder : null;
             return;
         }

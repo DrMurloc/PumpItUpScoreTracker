@@ -38,7 +38,7 @@ public sealed class AccountThreeSettingsTests : AccountTestBase
 
         var page = Open("/Account?open=theme");
 
-        Assert.Equal(new[] { "Account: Match Current Mix rise", "XX xx", "Phoenix phoenix", "Phoenix 2 phoenix2", "Rise rise", "Rise Arcade rise-arcade" },
+        Assert.Equal(new[] { "Match Current Mix rise", "XX xx", "Phoenix phoenix", "Phoenix 2 phoenix2", "Rise rise", "Rise Arcade rise-arcade" },
             page.FindAll(".ac-sites .pick").Select(pick => $"{pick.QuerySelector(".name")!.TextContent} {pick.QuerySelector(".ac-site")!.GetAttribute("data-mix")}"));
         Assert.Equal(MixThemes.MatchMixValue, page.FindComponent<PicturePick>().Instance.Value);
         Assert.Equal("Only you see this", Corner(page));
@@ -58,12 +58,12 @@ public sealed class AccountThreeSettingsTests : AccountTestBase
 
         Assert.Equal("RiseArcade", Settings[MixThemes.OverrideSettingKey]);
         Assert.Equal(("rise-arcade", "Always Rise Arcade"), (page.Find(".ac-page").GetAttribute("data-mix"), Row(page, "theme")));
-        Assert.Equal("Account: SavedUndo", Corner(page));
+        Assert.Equal("SavedUndo", Corner(page));
 
         await page.Find("[data-undo]").ClickAsync(new MouseEventArgs());
 
         Assert.Equal(MixThemes.MatchMixValue, Settings[MixThemes.OverrideSettingKey]);
-        Assert.Equal(("phoenix2", "Account: Match Current Mix"), (page.Find(".ac-page").GetAttribute("data-mix"), Row(page, "theme")));
+        Assert.Equal(("phoenix2", "Match Current Mix"), (page.Find(".ac-page").GetAttribute("data-mix"), Row(page, "theme")));
         Assert.Equal("Put back", Corner(page));
         Clock.Turn(TimeSpan.FromSeconds(8));
         page.WaitForAssertion(() => Assert.Equal("Only you see this", Corner(page)));
@@ -91,7 +91,7 @@ public sealed class AccountThreeSettingsTests : AccountTestBase
         var page = Open("/Account?open=theme");
 
         Assert.Equal(MixThemes.MatchMixValue, page.FindComponent<PicturePick>().Instance.Value);
-        Assert.Equal("Account: Match Current Mix", Row(page, "theme"));
+        Assert.Equal("Match Current Mix", Row(page, "theme"));
     }
 
     [Fact]
@@ -232,7 +232,7 @@ public sealed class AccountThreeSettingsTests : AccountTestBase
         Mediator.Setup(m => m.Send(It.IsAny<SetApiTokenCommand>(), It.IsAny<CancellationToken>())).ReturnsAsync(fresh);
         var page = Open("/Account?tab=api");
         var question = page.FindComponent<ConfirmButton>().Instance;
-        Assert.Equal(("Replace your token?", "Programs that use this one stop working.", "New Token", "Account: Keep"), (question.Question, question.Note, question.Yes, question.No));
+        Assert.Equal(("Replace your token?", "Programs that use this one stop working.", "New Token", "Keep"), (question.Question, question.Note, question.Yes, question.No));
 
         Mediator.Verify(m => m.Send(It.IsAny<SetApiTokenCommand>(), It.IsAny<CancellationToken>()), Times.Never);
         await page.Find(".ac-acts [data-yes]").ClickAsync(new MouseEventArgs());

@@ -331,6 +331,9 @@
   <data name="1 Bad" xml:space="preserve">
     <value>Bad 1</value>
   </data>
+  <data name="1 broken" xml:space="preserve">
+    <value>Break Off 1件</value>
+  </data>
   <data name="1 broken run made it to the end" xml:space="preserve">
 	  <value>1回の失敗プレイが最後まで完走</value>
   </data>
@@ -379,6 +382,9 @@
   <data name="1 more peer below" xml:space="preserve">
     <value>下に 1 人</value>
   </data>
+  <data name="1 of them tried and broke." xml:space="preserve">
+    <value>そのうち1人は挑戦してBreak Offしました。</value>
+  </data>
   <data name="1 of your imports arrived with all 50 plays new, so a few plays before it are probably missing." xml:space="preserve">
     <value>50プレイすべてが新規だったインポートが1回あります。その直前のプレイがいくつか漏れている可能性が高いです。</value>
   </data>
@@ -390,6 +396,9 @@
   </data>
   <data name="1 peer is from the official board." xml:space="preserve">
     <value>ピア 1 人は公式ランキングからです。</value>
+  </data>
+  <data name="1 peer passed it, {0} scored higher" xml:space="preserve">
+    <value>ピア1人がクリア、うち{0}人があなたより高スコア</value>
   </data>
   <data name="1 play since your first Watcher play." xml:space="preserve">
     <value>Watcherを使い始めてからのプレイは1回です。</value>
@@ -531,6 +540,9 @@
   </data>
   <data name="A 1 hour 45 minute session: charts as blocks, downtime as gaps, the last chart starting before the buzzer and finishing after it" xml:space="preserve">
     <value>1時間45分のセッション：譜面はブロック、休憩は隙間、最後の譜面はブザー前に始まりブザー後に終わる</value>
+  </data>
+  <data name="A 1,000,000 glows. Nothing else does." xml:space="preserve">
+    <value>1,000,000点だけが発光します。</value>
   </data>
   <data name="A 1,000,000 glows; nothing else does." xml:space="preserve">
     <value>1,000,000点だけが発光し、他は発光しません。</value>
@@ -724,6 +736,9 @@
   <data name="A plus sign." xml:space="preserve">
     <value>プラス記号が付きます。</value>
   </data>
+  <data name="A private account isn’t listed. Connect one of its ways to sign in under {0} instead, and you’re asked to merge the two." xml:space="preserve">
+    <value>非公開アカウントは表示されません。代わりに{0}で、そのアカウントで使っている方法を連携してください。2つを統合するか確認されます。</value>
+  </data>
   <data name="A private tool can still reach you through an invite link from its maker." xml:space="preserve">
     <value>非公開のツールは、作者からの招待リンクで今も接続できます。</value>
   </data>
@@ -762,6 +777,9 @@
   </data>
   <data name="A season is a calendar quarter, and there is always one running." xml:space="preserve">
     <value>シーズンは暦の四半期で、常にどれかが進行中です。</value>
+  </data>
+  <data name="A second {0}, added up from the charts almost nobody holds. There’s a new list of them every Sunday." xml:space="preserve">
+    <value>トップ50に入れている人がほとんどいない譜面だけで計算する、もう1つの{0}です。対象の譜面は、毎週日曜に新しくなります。</value>
   </data>
   <data name="A session belongs to one board, and the two boards are never compared." xml:space="preserve">
     <value>セッションは1つのボードに属し、2つのボードが比較されることはありません。</value>
@@ -880,11 +898,44 @@
   <data name="Account locked." xml:space="preserve">
     <value>アカウントをロックしました。</value>
   </data>
+  <data name="Account made Private" xml:space="preserve">
+    <value>アカウントを非公開にしました</value>
+  </data>
+  <data name="Account made Public" xml:space="preserve">
+    <value>アカウントを公開にしました</value>
+  </data>
   <data name="Account page" xml:space="preserve">
     <value>アカウントページ</value>
   </data>
   <data name="Account Stats" xml:space="preserve">
     <value>アカウント統計</value>
+  </data>
+  <data name="Account: Actual letter grade" xml:space="preserve">
+    <value>実際のランク</value>
+  </data>
+  <data name="Account: admin" xml:space="preserve">
+    <value>管理者</value>
+  </data>
+  <data name="Account: Also forget my saved PIUGAME password" xml:space="preserve">
+    <value>保存された PIUGAME のパスワードも削除する</value>
+  </data>
+  <data name="Account: always all mixes" xml:space="preserve">
+    <value>常にすべてのバージョン</value>
+  </data>
+  <data name="Account: Available in" xml:space="preserve">
+    <value>収録バージョン</value>
+  </data>
+  <data name="Account: Back to Auto" xml:space="preserve">
+    <value>自動に戻す</value>
+  </data>
+  <data name="Account: Best scores" xml:space="preserve">
+    <value>自己ベスト</value>
+  </data>
+  <data name="Account: Broken personal bests" xml:space="preserve">
+    <value>Break Offの自己ベスト</value>
+  </data>
+  <data name="Account: Browse tools" xml:space="preserve">
+    <value>ツールを見る</value>
   </data>
   <data name="Account: Cancel" xml:space="preserve">
     <value>キャンセル</value>
@@ -895,32 +946,254 @@
   <data name="Account: Change" xml:space="preserve">
     <value>変更</value>
   </data>
+  <data name="Account: Change avatar" xml:space="preserve">
+    <value>アバターを変更</value>
+  </data>
+  <data name="Account: Chart difficulty ratings" xml:space="preserve">
+    <value>譜面の難易度評価</value>
+  </data>
+  <data name="Account: Chart preference ratings" xml:space="preserve">
+    <value>譜面の好み評価</value>
+  </data>
+  <data name="Account: Choose a new creator" xml:space="preserve">
+    <value>新しい作成者を選ぶ</value>
+  </data>
+  <data name="Account: Classic" xml:space="preserve">
+    <value>クラシック</value>
+  </data>
+  <data name="Account: Clear" xml:space="preserve">
+    <value>選択解除</value>
+  </data>
+  <data name="Account: Co-op ratings" xml:space="preserve">
+    <value>CO-OPの難易度評価</value>
+  </data>
+  <data name="Account: Community memberships" xml:space="preserve">
+    <value>コミュニティへの参加</value>
+  </data>
   <data name="Account: Community tools" xml:space="preserve">
     <value>コミュニティツール</value>
+  </data>
+  <data name="Account: Connect" xml:space="preserve">
+    <value>連携</value>
+  </data>
+  <data name="Account: Connect {0}" xml:space="preserve">
+    <value>{0}を連携</value>
   </data>
   <data name="Account: Copied to Clipboard!" xml:space="preserve">
     <value>クリップボードにコピーしました！</value>
   </data>
+  <data name="Account: Delete all my scores" xml:space="preserve">
+    <value>すべてのスコアを削除する</value>
+  </data>
+  <data name="Account: Delete Community" xml:space="preserve">
+    <value>コミュニティ削除</value>
+  </data>
+  <data name="Account: Delete my account" xml:space="preserve">
+    <value>アカウントを削除する</value>
+  </data>
+  <data name="Account: Delete my {0} scores" xml:space="preserve">
+    <value>{0} のスコアを削除する</value>
+  </data>
+  <data name="Account: Delete the data I selected" xml:space="preserve">
+    <value>選んだデータを削除する</value>
+  </data>
+  <data name="Account: Delete your account" xml:space="preserve">
+    <value>アカウントの削除</value>
+  </data>
+  <data name="Account: Enter a username" xml:space="preserve">
+    <value>ユーザー名を入力してください</value>
+  </data>
+  <data name="Account: From now on, every import and play session shows up here and you can undo any of them. Scores you already had can still be deleted." xml:space="preserve">
+    <value>これ以降、インポートとプレイセッションはすべてここに表示され、どれでも取り消せます。すでにあるスコアも削除はできます。</value>
+  </data>
+  <data name="Account: Go public" xml:space="preserve">
+    <value>公開にする</value>
+  </data>
+  <data name="Account: Go to Delete" xml:space="preserve">
+    <value>削除へ</value>
+  </data>
+  <data name="Account: Had a bad import?" xml:space="preserve">
+    <value>インポートを間違えましたか？</value>
+  </data>
+  <data name="Account: Hand over your communities first" xml:space="preserve">
+    <value>先にコミュニティを譲渡してください</value>
+  </data>
+  <data name="Account: Import scores" xml:space="preserve">
+    <value>スコアインポート</value>
+  </data>
+  <data name="Account: Import undone" xml:space="preserve">
+    <value>インポートを取り消しました</value>
+  </data>
+  <data name="Account: Importing again will bring these scores straight back." xml:space="preserve">
+    <value>もう一度インポートすると、これらのスコアはそのまま戻ります。</value>
+  </data>
+  <data name="Account: Imports refresh your scores and game tag but leave this avatar alone." xml:space="preserve">
+    <value>インポートはスコアとゲームタグを更新しますが、このアバターには触れません。</value>
+  </data>
+  <data name="Account: It’s on because you have a score on one of their doubles." xml:space="preserve">
+    <value>それらの曲のダブル譜面にスコアがあるため、オンになっています。</value>
+  </data>
   <data name="Account: Keep" xml:space="preserve">
     <value>残す</value>
+  </data>
+  <data name="Account: Keep this account" xml:space="preserve">
+    <value>こちらを残す</value>
+  </data>
+  <data name="Account: Make Private" xml:space="preserve">
+    <value>非公開にする</value>
+  </data>
+  <data name="Account: Manage or delete my data" xml:space="preserve">
+    <value>データの管理・削除</value>
   </data>
   <data name="Account: Match Current Mix" xml:space="preserve">
     <value>バージョンに合わせる</value>
   </data>
+  <data name="Account: Milestones" xml:space="preserve">
+    <value>マイルストーン</value>
+  </data>
+  <data name="Account: New pass" xml:space="preserve">
+    <value>新規クリア</value>
+  </data>
+  <data name="Account: Newest" xml:space="preserve">
+    <value>最新</value>
+  </data>
+  <data name="Account: No passes yet" xml:space="preserve">
+    <value>まだクリアなし</value>
+  </data>
+  <data name="Account: Nobody yet" xml:space="preserve">
+    <value>未選択</value>
+  </data>
+  <data name="Account: None of your peers have passed this yet." xml:space="preserve">
+    <value>ピアの中でまだ誰もクリアしていません。</value>
+  </data>
+  <data name="Account: None of your records are failed runs. Nothing to clean up here." xml:space="preserve">
+    <value>Break Offの記録はありません。ここで整理するものはありません。</value>
+  </data>
+  <data name="Account: None of your {0} peers have passed this yet." xml:space="preserve">
+    <value>{0}人のピアのうち、まだ誰もクリアしていません。</value>
+  </data>
+  <data name="Account: nothing" xml:space="preserve">
+    <value>なし</value>
+  </data>
   <data name="Account: Nothing is shared with tools" xml:space="preserve">
     <value>ツールと共有しているものはありません</value>
+  </data>
+  <data name="Account: Nothing to undo yet" xml:space="preserve">
+    <value>取り消せるものはまだありません</value>
+  </data>
+  <data name="Account: Now" xml:space="preserve">
+    <value>現在</value>
+  </data>
+  <data name="Account: Of your peers." xml:space="preserve">
+    <value>ピアの中での割合です。</value>
+  </data>
+  <data name="Account: On every mix" xml:space="preserve">
+    <value>全バージョン共通</value>
+  </data>
+  <data name="Account: One glow" xml:space="preserve">
+    <value>一定の明るさ</value>
+  </data>
+  <data name="Account: Passed" xml:space="preserve">
+    <value>クリア済み</value>
+  </data>
+  <data name="Account: pick a mix first" xml:space="preserve">
+    <value>先にバージョンを選んでください</value>
+  </data>
+  <data name="Account: places" xml:space="preserve">
+    <value>順位</value>
+  </data>
+  <data name="Account: Play history" xml:space="preserve">
+    <value>プレイ履歴</value>
+  </data>
+  <data name="Account: points" xml:space="preserve">
+    <value>点数</value>
   </data>
   <data name="Account: Private" xml:space="preserve">
     <value>非公開</value>
   </data>
+  <data name="Account: Public" xml:space="preserve">
+    <value>公開</value>
+  </data>
+  <data name="Account: Rating history" xml:space="preserve">
+    <value>レーティング履歴</value>
+  </data>
+  <data name="Account: Remove broken records" xml:space="preserve">
+    <value>Break Offの記録を削除</value>
+  </data>
+  <data name="Account: Remove {0} broken records" xml:space="preserve">
+    <value>Break Offの記録を{0}件削除</value>
+  </data>
+  <data name="Account: Removed {0} broken records" xml:space="preserve">
+    <value>Break Offの記録を{0}件削除しました</value>
+  </data>
   <data name="Account: Saved" xml:space="preserve">
     <value>保存しました</value>
+  </data>
+  <data name="Account: Scores you’ve added since this import stay exactly as they are." xml:space="preserve">
+    <value>このインポート以降に追加したスコアはそのまま残ります。</value>
+  </data>
+  <data name="Account: See which" xml:space="preserve">
+    <value>一覧を見る</value>
+  </data>
+  <data name="Account: Select what to delete" xml:space="preserve">
+    <value>削除するものを選ぶ</value>
+  </data>
+  <data name="Account: selected mixes only" xml:space="preserve">
+    <value>選んだバージョンのみ</value>
+  </data>
+  <data name="Account: Session roundups &amp; highlights" xml:space="preserve">
+    <value>セッションまとめ・ハイライト</value>
+  </data>
+  <data name="Account: Share my scores with community tools" xml:space="preserve">
+    <value>コミュニティツールとスコアを共有する</value>
+  </data>
+  <data name="Account: Show all {0}" xml:space="preserve">
+    <value>{0}件すべて表示</value>
   </data>
   <data name="Account: That didn’t work." xml:space="preserve">
     <value>うまくいきませんでした。</value>
   </data>
+  <data name="Account: This cannot be undone." xml:space="preserve">
+    <value>取り消せません。</value>
+  </data>
+  <data name="Account: This can’t be undone" xml:space="preserve">
+    <value>これは取り消せません</value>
+  </data>
+  <data name="Account: Tournament results" xml:space="preserve">
+    <value>大会結果</value>
+  </data>
+  <data name="Account: Two versions" xml:space="preserve">
+    <value>2種類</value>
+  </data>
+  <data name="Account: Type {0} to confirm" xml:space="preserve">
+    <value>確認のため {0} と入力してください</value>
+  </data>
+  <data name="Account: Undo an import instead" xml:space="preserve">
+    <value>代わりにインポートを取り消す</value>
+  </data>
+  <data name="Account: Undo Merge" xml:space="preserve">
+    <value>統合を取り消す</value>
+  </data>
+  <data name="Account: Undo this import" xml:space="preserve">
+    <value>このインポートを取り消す</value>
+  </data>
+  <data name="Account: Undoing puts your scores back the way they were before it. Nothing is lost." xml:space="preserve">
+    <value>取り消すと、スコアは以前の状態に戻ります。失われるものはありません。</value>
+  </data>
   <data name="Account: Until then your profile is hidden and your game tag is cleared." xml:space="preserve">
     <value>それまではプロフィールは非表示になり、ゲームタグは消えます。</value>
+  </data>
+  <data name="Account: Use this avatar" xml:space="preserve">
+    <value>このアバターを使う</value>
+  </data>
+  <data name="Account: Weekly &amp; Daily Step entries" xml:space="preserve">
+    <value>週間・デイリーの記録</value>
+  </data>
+  <data name="Account: Who are your peers" xml:space="preserve">
+    <value>あなたのピアは誰か</value>
+  </data>
+  <data name="Account: Your account is content-locked. Message an admin if you have questions." xml:space="preserve">
+    <value>アカウントはコンテンツロック中です。質問があれば管理者へご連絡ください。</value>
   </data>
   <data name="Account: Your account is scheduled for deletion on {0}." xml:space="preserve">
     <value>このアカウントは {0} に削除される予定です。</value>
@@ -928,11 +1201,50 @@
   <data name="Account: Your account will not be deleted" xml:space="preserve">
     <value>アカウントは削除されません</value>
   </data>
+  <data name="Account: Your communities" xml:space="preserve">
+    <value>自分のコミュニティ</value>
+  </data>
+  <data name="Account: Your community tools stop working" xml:space="preserve">
+    <value>コミュニティツールが動作しなくなります</value>
+  </data>
   <data name="Account: Your data" xml:space="preserve">
     <value>あなたのデータ</value>
   </data>
+  <data name="Account: Your data has been deleted" xml:space="preserve">
+    <value>データを削除しました</value>
+  </data>
   <data name="Account: Your peers" xml:space="preserve">
     <value>あなたのピア</value>
+  </data>
+  <data name="Account: Your peers right now" xml:space="preserve">
+    <value>今のあなたのピア</value>
+  </data>
+  <data name="Account: Your region" xml:space="preserve">
+    <value>あなたの地域</value>
+  </data>
+  <data name="Account: {0} admins" xml:space="preserve">
+    <value>管理者{0}人</value>
+  </data>
+  <data name="Account: {0} and {1}" xml:space="preserve">
+    <value>{0}、{1}</value>
+  </data>
+  <data name="Account: {0} becomes the creator of this community and you become an admin. There is only one creator seat, so you can’t take it back yourself." xml:space="preserve">
+    <value>{0}さんがこのコミュニティの作成者になり、あなたは管理者になります。作成者は1人だけなので、自分では戻せません。</value>
+  </data>
+  <data name="Account: {0} on {1}" xml:space="preserve">
+    <value>{1} {0}件</value>
+  </data>
+  <data name="Account: {0} only" xml:space="preserve">
+    <value>{0}のみ</value>
+  </data>
+  <data name="Account: {0} player" xml:space="preserve">
+    <value>{0}人</value>
+  </data>
+  <data name="Account: {0} players · {1} board-only" xml:space="preserve">
+    <value>{0}人 · ボードのみ{1}人</value>
+  </data>
+  <data name="Account: {0} singles · {1} doubles" xml:space="preserve">
+    <value>シングル{0}人 · ダブル{1}人</value>
   </data>
   <data name="Account: {0} tools reading now" xml:space="preserve">
     <value>{0}個のツールが読み取り中</value>
@@ -1115,8 +1427,14 @@
   <data name="After a pass, the same chart again one time in ten." xml:space="preserve">
     <value>クリアしても、10回に1回はまた同じ譜面です。</value>
   </data>
+  <data name="After that" xml:space="preserve">
+    <value>その後</value>
+  </data>
   <data name="After the upload, if there are some rows/charts/attempts that did not upload correctly, you will be given the option to download a list of the failed rows and the reason they failed." xml:space="preserve">
 	  <value>アップロード後、正しくアップロードされなかった行・譜面・試行があれば、失敗した行とその理由のリストをダウンロードできます。</value>
+  </data>
+  <data name="After {0} it’s deleted and this can’t be undone. Until then neither account can be merged with another one." xml:space="preserve">
+    <value>{0}を過ぎると削除され、統合は取り消せなくなります。それまでは、どちらのアカウントもほかのアカウントと統合できません。</value>
   </data>
   <data name="After {0} of {1} fails, the same chart again." xml:space="preserve">
     <value>失敗{1}回中{0}回、また同じ譜面です。</value>
@@ -1260,6 +1578,9 @@
   <data name="All {0} charts passed." xml:space="preserve">
     <value>全{0}譜面クリア</value>
   </data>
+  <data name="All {0} of them" xml:space="preserve">
+    <value>全{0}件を見る</value>
+  </data>
   <data name="All {0} passed" xml:space="preserve">
     <value>{0} 全曲クリア</value>
   </data>
@@ -1332,6 +1653,9 @@
   <data name="among your peers, by place — ties share a place." xml:space="preserve">
     <value>ピアの中での順位基準。同点は同じ順位になります。</value>
   </data>
+  <data name="Among your peers. Ties share a place." xml:space="preserve">
+    <value>ピアの中での順位です。同点は同じ順位になります。</value>
+  </data>
   <data name="Amount" xml:space="preserve">
     <value>数値</value>
   </data>
@@ -1402,6 +1726,12 @@
 	  <value>匿名</value>
 	  
   </data>
+  <data name="Another account" xml:space="preserve">
+    <value>別のアカウントを選ぶ</value>
+  </data>
+  <data name="Another account, or a new, empty one" xml:space="preserve">
+    <value>別のアカウント、または空の新規アカウント</value>
+  </data>
   <data name="Any" xml:space="preserve">
     <value>すべて</value>
   </data>
@@ -1426,11 +1756,20 @@
   <data name="Any tool can read your scores once its maker has linked their Discord, so DrMurloc can reach them. Mostly this powers score-analysis tools. Turning it off stops new access — tools may keep what they already collected." xml:space="preserve">
     <value>作者が Discord を連携したツールは、あなたのスコアを読み取れます。DrMurloc が作者に連絡できるようにするためです。主にスコア分析ツールで使われます。オフにすると新しいアクセスは止まりますが、すでに取得されたデータはツール側に残る場合があります。</value>
   </data>
+  <data name="Any tool can read your scores once its maker has linked their Discord. Turning it off stops new access. Tools may keep what they already collected." xml:space="preserve">
+    <value>作者がDiscordを連携しているツールなら、どれでもスコアを読み取れます。オフにすると、新しい読み取りは止まります。取得済みのデータは、ツール側に残ることがあります。</value>
+  </data>
   <data name="Any tool whose maker has linked their Discord will be able to read your scores — that's what powers most score-analysis tools. It's a separate switch and you can turn it off right after, on this page." xml:space="preserve">
     <value>作者が Discord を連携したツールが、あなたのスコアを読み取れるようになります。ほとんどのスコア分析ツールがこれを使っています。別の設定なので、このページですぐにオフにできます。</value>
   </data>
   <data name="any — ×1.0" xml:space="preserve">
     <value>どれでも — ×1.0</value>
+  </data>
+  <data name="Anyone" xml:space="preserve">
+    <value>全員</value>
+  </data>
+  <data name="Anyone can open your page and see your scores and progress." xml:space="preserve">
+    <value>誰でもあなたのページを開いて、スコアと進捗を見られるようになります。</value>
   </data>
   <data name="Anyone could set a clock by you." xml:space="preserve">
     <value>時計より正確です。</value>
@@ -1545,6 +1884,9 @@
   <data name="As" xml:space="preserve">
 	  <value>A数</value>
 	  
+  </data>
+  <data name="As soon as you confirm" xml:space="preserve">
+    <value>確定後すぐ</value>
   </data>
   <data name="Ask on Discord" xml:space="preserve">
     <value>Discordで聞く</value>
@@ -1664,6 +2006,9 @@
   <data name="Avatar updated" xml:space="preserve">
     <value>アバターを変更しました</value>
   </data>
+  <data name="Avatars" xml:space="preserve">
+    <value>アバター</value>
+  </data>
   <data name="Average" xml:space="preserve">
     <value>平均</value>
   </data>
@@ -1732,6 +2077,9 @@
   </data>
   <data name="Back to Tier List" xml:space="preserve">
     <value>ティアリストに戻る</value>
+  </data>
+  <data name="Back to Ways to sign in" xml:space="preserve">
+    <value>ログイン方法に戻る</value>
   </data>
   <data name="Back to Weekly Charts" xml:space="preserve">
     <value>Weekly Charts に戻る</value>
@@ -2175,6 +2523,12 @@
   <data name="By the time you showed up, {0} of the world's boards already had it." xml:space="preserve">
     <value>ここに来たころには、もう公式ランキングの{0}譜面に載っていました。</value>
   </data>
+  <data name="By your place among your peers: grey, silver, green, gold, ice blue, then nearly white." xml:space="preserve">
+    <value>ピアの中での順位で色が変わります。下から、グレー、シルバー、グリーン、ゴールド、アイスブルー、ほぼ白の順です。</value>
+  </data>
+  <data name="By your place among your peers: grey, white, green, blue, purple, orange, pink." xml:space="preserve">
+    <value>ピアの中での順位で色が変わります。下から、グレー、白、グリーン、ブルー、パープル、オレンジ、ピンクの順です。</value>
+  </data>
   <data name="by {0}" xml:space="preserve">
     <value>作者: {0}</value>
   </data>
@@ -2228,6 +2582,9 @@
   </data>
   <data name="Capped — perfects pay +{0}" xml:space="preserve">
     <value>上限 — Perfect は +{0}</value>
+  </data>
+  <data name="Card {0}" xml:space="preserve">
+    <value>カード{0}</value>
   </data>
   <data name="Card {0} of {1}" xml:space="preserve">
     <value>カード {0}/{1}</value>
@@ -2549,6 +2906,9 @@
   <data name="Choose who your peers are on your Account page." xml:space="preserve">
     <value>アカウントページであなたのピアを選んでください。</value>
   </data>
+  <data name="Choose your score colors and what glows" xml:space="preserve">
+    <value>スコアの色と発光の条件を選べます</value>
+  </data>
   <data name="Classic" xml:space="preserve">
     <value>クラシック</value>
   </data>
@@ -2715,6 +3075,9 @@
   <data name="Colored by your standing among your peers" xml:space="preserve">
     <value>ピアの中での順位で色分け</value>
   </data>
+  <data name="Colors" xml:space="preserve">
+    <value>配色</value>
+  </data>
   <data name="colour = worth a 900,000 on a low level → a high one; the diagonal bands are the equal-value lines" xml:space="preserve">
     <value>色 = 低いレベル → 高いレベルの900,000相当。斜めの帯が等価値の線です</value>
   </data>
@@ -2778,6 +3141,9 @@
   <data name="Communities you've only joined are fine — you can't transfer those, and they don't block anything." xml:space="preserve">
     <value>参加しているだけのコミュニティは問題ありません。譲渡できず、何も妨げません。</value>
   </data>
+  <data name="Communities you’ve only joined are fine. You can’t transfer those, and they don’t block anything." xml:space="preserve">
+    <value>参加しているだけのコミュニティは、そのままで大丈夫です。譲渡はできませんが、アカウントの削除には影響しません。</value>
+  </data>
   <data name="Community" xml:space="preserve">
     <value>コミュニティ</value>
   </data>
@@ -2786,6 +3152,9 @@
   </data>
   <data name="Community comments belong to that community, and its admins handle them. I stay out of it, except for hate, discrimination, or threats. The rule is &quot;Don't Be An Asshole&quot; — where exactly that line sits is your admins' call." xml:space="preserve">
     <value>コミュニティのコメントはそのコミュニティのものであり、その管理者が対応します。憎悪・差別・脅迫を除いて、私は関与しません。ルールは "Don't Be An Asshole" です — その線がどこにあるかは、あなたの管理者が決めます。</value>
+  </data>
+  <data name="Community deleted" xml:space="preserve">
+    <value>コミュニティを削除しました</value>
   </data>
   <data name="Community Highlights" xml:space="preserve">
     <value>コミュニティのハイライト</value>
@@ -2831,6 +3200,15 @@
   </data>
   <data name="Community tools can read your scores" xml:space="preserve">
     <value>コミュニティツールがあなたのスコアを読めます</value>
+  </data>
+  <data name="Community tools can read your scores. You can turn that off right after." xml:space="preserve">
+    <value>コミュニティツールがスコアを読み取れるようになります。これは、公開後すぐにオフにできます。</value>
+  </data>
+  <data name="Community tools it made" xml:space="preserve">
+    <value>作成したコミュニティツール</value>
+  </data>
+  <data name="Community tools it made, and its place on the official boards, stay with this account." xml:space="preserve">
+    <value>移ってきたコミュニティツールと公式ランキングの順位は、このアカウントに残ります。</value>
   </data>
   <data name="Community Vote" xml:space="preserve">
     <value>コミュニティ投票</value>
@@ -2952,6 +3330,9 @@
   <data name="Connect" xml:space="preserve">
     <value>連携</value>
   </data>
+  <data name="Connect a second one, so losing it doesn’t lock you out." xml:space="preserve">
+    <value>もう1つ連携しておくと、片方が使えなくなってもログインできます。</value>
+  </data>
   <data name="Connect apps other players built on your scores" xml:space="preserve">
     <value>他のプレイヤーが作ったアプリと連携できます</value>
   </data>
@@ -2963,6 +3344,9 @@
   </data>
   <data name="Connect one from the list below, or turn on sharing with all tools on your Account page." xml:space="preserve">
     <value>下の一覧から接続するか、アカウントページですべてのツールとの共有をオンにしてください。</value>
+  </data>
+  <data name="Connect PIUGAME" xml:space="preserve">
+    <value>PIUGAMEを連携</value>
   </data>
   <data name="Connect {0}" xml:space="preserve">
     <value>{0}に接続</value>
@@ -3392,14 +3776,23 @@
   <data name="Delete my {0} scores" xml:space="preserve">
     <value>{0} のスコアを削除する</value>
   </data>
+  <data name="Delete scores and other data" xml:space="preserve">
+    <value>スコアなどのデータを削除</value>
+  </data>
   <data name="Delete Submission Warning" xml:space="preserve">
     <value>{1} のエントリーから {0} を削除すると、そのスコアと写真が順位から消えます。</value>
   </data>
   <data name="Delete the data I selected" xml:space="preserve">
     <value>選んだデータを削除する</value>
   </data>
+  <data name="delete them" xml:space="preserve">
+    <value>削除</value>
+  </data>
   <data name="Delete this comment?" xml:space="preserve">
     <value>このコメントを消しますか？</value>
+  </data>
+  <data name="Delete this community and everything in it?" xml:space="preserve">
+    <value>このコミュニティと全データを削除しますか？</value>
   </data>
   <data name="Delete this community and everything in it? This cannot be undone." xml:space="preserve">
     <value>このコミュニティと全データを削除しますか？元に戻せません。</value>
@@ -3642,6 +4035,12 @@
   <data name="Doubles {0}" xml:space="preserve">
     <value>Doubles {0}</value>
   </data>
+  <data name="Doubles {0} → {1}" xml:space="preserve">
+    <value>ダブル {0} → {1}</value>
+  </data>
+  <data name="Doubles {0}, on your tier list" xml:space="preserve">
+    <value>ティアリストのダブル{0}</value>
+  </data>
   <data name="Doubles: {0}/{1} charts" xml:space="preserve">
     <value>Doubles: {0}/{1} 譜面</value>
   </data>
@@ -3683,6 +4082,9 @@
   </data>
   <data name="Download the chart list as a spreadsheet" xml:space="preserve">
     <value>譜面リストをスプレッドシートとしてダウンロードできます</value>
+  </data>
+  <data name="Download your scores" xml:space="preserve">
+    <value>スコアをダウンロード</value>
   </data>
   <data name="Download, undo an import, delete" xml:space="preserve">
     <value>ダウンロード、取り消し、削除</value>
@@ -3977,6 +4379,9 @@
   <data name="Every grade stacked per folder, with a broken / unplayed cap for the folder count." xml:space="preserve">
     <value>フォルダごとに全グレードを積み上げ、未クリア／未プレイの区分でフォルダ総数も表示。</value>
   </data>
+  <data name="Every import and play session" xml:space="preserve">
+    <value>すべてのインポートとプレイセッション</value>
+  </data>
   <data name="Every level on {0}, its charts sorted from the easiest to the hardest." xml:space="preserve">
     <value>{0}の全レベルの譜面を、最も簡単なものから最も難しいものまで順に並べています。</value>
   </data>
@@ -4021,6 +4426,9 @@
   </data>
   <data name="Every peer has passed it" xml:space="preserve">
     <value>すべてのピアがクリア済み</value>
+  </data>
+  <data name="Every peer has passed it." xml:space="preserve">
+    <value>ピアは全員クリア済みです。</value>
   </data>
   <data name="Every Perfect on plays that came with judgments." xml:space="preserve">
     <value>判定付きのプレイで出したPerfectの合計です。</value>
@@ -4076,6 +4484,9 @@
   <data name="Every row in the file wins, even where it is worse than what you have." xml:space="preserve">
     <value>ファイルのすべての行が優先されます。今の記録より悪くても上書きされます。</value>
   </data>
+  <data name="Every score of yours says where it stands: “#6 of 94 peers”. Here you pick who those players are." xml:space="preserve">
+    <value>スコアには、「94人中 #6」のようにピアの中での順位が付きます。そのピアを、ここで選びます。</value>
+  </data>
   <data name="Every score that qualifies wears the same glow." xml:space="preserve">
     <value>条件を満たすスコアはすべて同じ発光になります。</value>
   </data>
@@ -4106,6 +4517,9 @@
   <data name="Every tracked personal best on this mix, stacked by grade band per level. The typical best at almost every level is an S or better." xml:space="preserve">
     <value>このバージョンで追跡している自己ベストをレベルごとにランク帯で積み上げています。ほぼどのレベルでも、典型的な自己ベストはS以上です。</value>
   </data>
+  <data name="Every way you connect opens this account. One you haven’t connected opens another account, or makes a new, empty one." xml:space="preserve">
+    <value>連携した方法なら、どれでもこのアカウントにログインできます。連携していない方法では、別のアカウントが開くか、空のアカウントが新しく作られます。</value>
+  </data>
   <data name="Every {0} song: all {1}." xml:space="preserve">
     <value>{0}の曲、全{1}曲</value>
   </data>
@@ -4133,6 +4547,9 @@
   <data name="Everyone on PIU Scores by PUMBILITY and more" xml:space="preserve">
     <value>PUMBILITYなどによるPIU Scores全員の順位</value>
   </data>
+  <data name="Everyone on your rivals list, also those who only stand on the official boards." xml:space="preserve">
+    <value>ライバルに追加した全員です。公式ランキングにだけ載っている「ボードのみ」の人も含みます。</value>
+  </data>
   <data name="Everyone on your rivals roster, board-only rivals included — their standings come from the weekly official board, so they only count on the charts it publishes." xml:space="preserve">
     <value>ライバル名簿の全員で、ボードのみのライバルも含みます。その順位は毎週の公式ボードから来るため、ボードに掲載される譜面でのみ数えられます。</value>
   </data>
@@ -4150,6 +4567,9 @@
   </data>
   <data name="Everyone within half a competitive level of you who has played these charts. Each score counts for less the more that player has improved since setting it." xml:space="preserve">
     <value>競技レベルが0.5以内で、これらの譜面をプレイした全員です。記録後にそのプレイヤーが上達しているほど、そのスコアの重みは下がります。</value>
+  </data>
+  <data name="Everyone, signed in or not." xml:space="preserve">
+    <value>ログインしていない人も含む全員です。</value>
   </data>
   <data name="Everyone: 1 player" xml:space="preserve">
     <value>全体では1人</value>
@@ -4171,6 +4591,12 @@
   </data>
   <data name="Everything goes — scores, history, votes, tournament results, communities, and the account itself." xml:space="preserve">
     <value>すべて消えます — スコア、履歴、投票、大会結果、コミュニティ、そしてアカウント自体。</value>
+  </data>
+  <data name="Everything goes: scores, history, votes, tournament results, communities, and the account itself." xml:space="preserve">
+    <value>スコア、履歴、投票、大会結果、コミュニティ、そしてアカウント自体も、すべて削除されます。</value>
+  </data>
+  <data name="Everything is deleted, and nobody can bring it back." xml:space="preserve">
+    <value>すべて削除され、誰にも元に戻せません。</value>
   </data>
   <data name="Everything it can do in your server" xml:space="preserve">
     <value>サーバーでできるすべてのこと</value>
@@ -4614,6 +5040,9 @@
   <data name="Follows your PIUGAME profile — every import picks up whatever it wears." xml:space="preserve">
     <value>PIUGAMEのプロフィールに追従します — インポートのたびに、そこで使っているものを取り込みます。</value>
   </data>
+  <data name="Follows your PIUGAME profile. Every import picks up whatever it wears." xml:space="preserve">
+    <value>PIUGAMEのプロフィールに合わせます。インポートのたびに、そこで使っているアバターになります。</value>
+  </data>
   <data name="Footswitches" xml:space="preserve">
     <value>フットスイッチ</value>
   </data>
@@ -4634,6 +5063,9 @@
   </data>
   <data name="For the technically curious — how it actually works" xml:space="preserve">
     <value>技術的に詳しく — 実際の仕組み</value>
+  </data>
+  <data name="For when you ended up with two. Every way to sign in opens the one you keep. Scores don’t move: the other one’s go with it." xml:space="preserve">
+    <value>アカウントが2つできてしまったときに使います。統合後は、どのログイン方法でも残したアカウントにログインできます。スコアは移りません。もう一方のスコアは、アカウントごと削除されます。</value>
   </data>
   <data name="For you" xml:space="preserve">
     <value>あなたに</value>
@@ -4682,6 +5114,9 @@
   </data>
   <data name="From 22 up a stamina bonus stacks on top, and it grows fast: +{0} at 22, +{1} at 24, +{2} at 26, +{3} at 29." xml:space="preserve">
     <value>22以上はスタミナボーナスが上乗せされ、急に増えます：22で+{0}、24で+{1}、26で+{2}、29で+{3}。</value>
+  </data>
+  <data name="From a file: song, difficulty, letter grade." xml:space="preserve">
+    <value>曲名、難易度、ランクを書いたファイルから取り込みます。</value>
   </data>
   <data name="From another mix" xml:space="preserve">
     <value>別のバージョンの譜面</value>
@@ -4886,6 +5321,15 @@
   </data>
   <data name="Goes on the {0} {1} board now, recorded as played now." xml:space="preserve">
     <value>いま {0} の {1} ボードに載り、いまプレイしたものとして記録されます。</value>
+  </data>
+  <data name="Goes with {0}" xml:space="preserve">
+    <value>{0}と一緒に消えるもの</value>
+  </data>
+  <data name="Going private" xml:space="preserve">
+    <value>非公開にすると</value>
+  </data>
+  <data name="Going public" xml:space="preserve">
+    <value>公開にすると</value>
   </data>
   <data name="Good" xml:space="preserve">
     <value>良い</value>
@@ -5103,6 +5547,9 @@
   <data name="Hardmode {0} {1}% → **{2}%**" xml:space="preserve">
     <value>Hardmode {0} {1}% → **{2}%**</value>
   </data>
+  <data name="Hardmode {0} → {1}, #{2}" xml:space="preserve">
+    <value>ハードモード {0} → {1}、#{2}</value>
+  </data>
   <data name="Hardmode: PUMBILITY on the charts nobody plays" xml:space="preserve">
     <value>Hardmode：誰も遊ばない譜面で競う PUMBILITY</value>
   </data>
@@ -5147,6 +5594,12 @@
   </data>
   <data name="Hidden" xml:space="preserve">
     <value>非表示</value>
+  </data>
+  <data name="Hidden at once, and deleted on {0} with everything still in it." xml:space="preserve">
+    <value>すぐに非表示になり、残っているデータごと{0}に削除されます。</value>
+  </data>
+  <data name="Hidden. Deleted on {0}." xml:space="preserve">
+    <value>非表示です。{0}に削除されます。</value>
   </data>
   <data name="Hide" xml:space="preserve">
 	  <value>隠す</value>
@@ -5298,6 +5751,9 @@
   <data name="How is this personalized?" xml:space="preserve">
     <value>どうパーソナライズされている？</value>
   </data>
+  <data name="How it glows" xml:space="preserve">
+    <value>光り方</value>
+  </data>
   <data name="How it looks in the top bar" xml:space="preserve">
     <value>上部バーでの見え方</value>
   </data>
@@ -5385,8 +5841,14 @@
   <data name="How Well" xml:space="preserve">
     <value>腕前</value>
   </data>
+  <data name="How you turn up in front of other players: on leaderboards, in communities, in search." xml:space="preserve">
+    <value>ランキング、コミュニティ、検索で、ほかのプレイヤーにこのように表示されます。</value>
+  </data>
   <data name="How you're playing today. Every projected score and gain on this page reads your peers at this level." xml:space="preserve">
     <value>今日の調子です。このページの予測スコアと増加はすべて、この水準のピアの記録に基づきます。</value>
+  </data>
+  <data name="How your own scores are painted, everywhere you look at them." xml:space="preserve">
+    <value>自分のスコアの見た目です。サイトのどこで見ても、この表示になります。</value>
   </data>
   <data name="I can't post in this channel yet — give me the View Channel and Send Messages permissions here, then run the command again." xml:space="preserve">
     <value>まだこのチャンネルに投稿できません。「チャンネルを見る」と「メッセージを送信」の権限を付与してから、もう一度コマンドを実行してください。</value>
@@ -5474,6 +5936,9 @@
   </data>
   <data name="If you leave this page or cancel, the upload will stop but you will not lose any scores that have already been recorded from your upload." xml:space="preserve">
 	  <value>このページを離れたら、アップロードしたスコアは失わないです。</value>
+  </data>
+  <data name="If you were public before, whoever followed you sees your progress again." xml:space="preserve">
+    <value>以前も公開していた場合は、当時フォローしていた人にまた進捗が見えるようになります。</value>
   </data>
   <data name="If your scores made the trip: {0} of your {1} passes map onto Phoenix 2 charts." xml:space="preserve">
     <value>もしスコアを持ち込めたら：あなたのクリア{1}譜面中{0}譜面がPhoenix 2の譜面に投影されます。</value>
@@ -5649,6 +6114,9 @@
   <data name="In Swagger: press Authorize and paste the key into toolKey — the key on its own, without the word Bearer." xml:space="preserve">
     <value>Swagger では: Authorize を押して toolKey にキーを貼り付けてください — Bearer という語は付けず、キーだけです。</value>
   </data>
+  <data name="In the last {0} % of a grade" xml:space="preserve">
+    <value>各ランクの最後の{0}%</value>
+  </data>
   <data name="In the pools above, plates carry {0} of the number." xml:space="preserve">
     <value>上のプールではプレートは数字の{0}を占めます。</value>
   </data>
@@ -5794,6 +6262,9 @@
   <data name="It beat you. You came back and passed it." xml:space="preserve">
     <value>負かされました。戻ってきて、クリアしました。</value>
   </data>
+  <data name="It can be undone until {0}." xml:space="preserve">
+    <value>{0}まで取り消せます。</value>
+  </data>
   <data name="It cannot record scores or change anything on your account. You can disconnect any time from Community Tools." xml:space="preserve">
     <value>スコアの記録やアカウントの変更はできません。コミュニティツールからいつでも接続を解除できます。</value>
   </data>
@@ -5802,6 +6273,9 @@
   </data>
   <data name="It comes off the {0} {1} board and everyone below it moves up one." xml:space="preserve">
     <value>{0} {1} ボードから外れ、下の全員が一つずつ上がります。</value>
+  </data>
+  <data name="It depends on piugame.com being reachable." xml:space="preserve">
+    <value>piugame.comにつながらないときは、ログインできません。</value>
   </data>
   <data name="It flags your tool for review — then post in the Discord and someone will look. There is no queue anybody watches." xml:space="preserve">
     <value>ツールに確認待ちの印を付けるだけです — そのあと Discord に書き込めば誰かが見ます。誰かが見張っている待ち行列はありません。</value>
@@ -5875,6 +6349,9 @@
   <data name="It's still waiting." xml:space="preserve">
     <value>今も​健在。</value>
   </data>
+  <data name="Its communities" xml:space="preserve">
+    <value>コミュニティへの参加</value>
+  </data>
   <data name="Its hardest {0} seconds are {1}, at the very end." xml:space="preserve">
     <value>最も難しい{0}秒は{1}で、終盤にあります。</value>
   </data>
@@ -5886,6 +6363,24 @@
   </data>
   <data name="Its maker still has to link a Discord account, so DrMurloc can reach them if anything goes wrong. Nothing has been shared." xml:space="preserve">
     <value>作者がまだ Discord アカウントを連携していません。何かあったときに DrMurloc が作者に連絡できるようにするためです。何も共有されていません。</value>
+  </data>
+  <data name="Its place on the official boards" xml:space="preserve">
+    <value>公式ランキングの順位</value>
+  </data>
+  <data name="Its play history, ratings, titles and lists" xml:space="preserve">
+    <value>プレイ履歴、レーティング、称号、リスト</value>
+  </data>
+  <data name="Its scores" xml:space="preserve">
+    <value>スコア</value>
+  </data>
+  <data name="Its scores show once you’ve proved it’s yours." xml:space="preserve">
+    <value>本人確認が済むと、スコアが表示されます。</value>
+  </data>
+  <data name="Its scores: {0}" xml:space="preserve">
+    <value>スコア（{0}）</value>
+  </data>
+  <data name="Its username" xml:space="preserve">
+    <value>もう一方のユーザー名</value>
   </data>
   <data name="It’s selected. Hold it, then pick Copy." xml:space="preserve">
     <value>選択済みです。長押しして「コピー」を選んでください。</value>
@@ -5991,6 +6486,9 @@
   </data>
   <data name="Keep one mix's colors on every mix" xml:space="preserve">
     <value>どのバージョンでも同じ配色で表示できます</value>
+  </data>
+  <data name="Keep the one with the scores you want. You type a name before anything happens." xml:space="preserve">
+    <value>残したいスコアがあるほうを選んでください。名前を入力して確定するまで、何も変わりません。</value>
   </data>
   <data name="Keep the PIU Scores Watcher open while you play. It sends every play with its judgments." xml:space="preserve">
     <value>プレイ中はPIU Scores Watcherを開いたままにしてください。すべてのプレイを判定付きで送ります。</value>
@@ -6911,6 +7409,9 @@
   <data name="Medals for a place, not a share: plain ink off the podium, copper #3, silver #2, gold #1. Reads best with small groups like a rivals roster, where a percentile is coarse." xml:space="preserve">
     <value>割合ではなく順位にメダルを: 表彰台の外は無色、3位は銅、2位は銀、1位は金。パーセンタイルが粗いライバル名簿のような小さなグループで最も読みやすいです。</value>
   </data>
+  <data name="Medals for a place: gold, silver, copper, and plain below third. Best with a small group, like your rivals." xml:space="preserve">
+    <value>順位に応じたメダルの色です。1位は金、2位は銀、3位は銅で、4位以下は色なしです。ライバルのような少人数のグループに向いています。</value>
+  </data>
   <data name="Median" xml:space="preserve">
 	  <value>中央値</value>
   </data>
@@ -6938,6 +7439,9 @@
   <data name="Members of the communities you tick. Your country and World are communities too." xml:space="preserve">
     <value>チェックしたコミュニティのメンバーです。あなたの国とWorldもコミュニティです。</value>
   </data>
+  <data name="Members of your communities and players who have you as a rival still see you." xml:space="preserve">
+    <value>同じコミュニティのメンバーと、あなたをライバルにしている人には、これまでどおり見えます。</value>
+  </data>
   <data name="Menu" xml:space="preserve">
     <value>メニュー</value>
   </data>
@@ -6950,11 +7454,17 @@
   <data name="Merge another account" xml:space="preserve">
     <value>別のアカウントを統合</value>
   </data>
+  <data name="Merge them, and every way in opens the one you keep." xml:space="preserve">
+    <value>統合すると、どのログイン方法でも、残したアカウントにログインできます。</value>
+  </data>
   <data name="Merge undone" xml:space="preserve">
     <value>統合を取り消しました</value>
   </data>
   <data name="Merged account data is deleted on" xml:space="preserve">
     <value>統合されたアカウントのデータは{0}に削除されます</value>
+  </data>
+  <data name="Merged account data is deleted on {0}." xml:space="preserve">
+    <value>統合されたアカウントのデータは{0}に削除されます。</value>
   </data>
   <data name="Merged automatically" xml:space="preserve">
     <value>自動で統合済み</value>
@@ -7196,6 +7706,9 @@
   <data name="Most people" xml:space="preserve">
     <value>ふつうの人</value>
   </data>
+  <data name="Most people use their game tag." xml:space="preserve">
+    <value>多くの人はゲームタグを使っています。</value>
+  </data>
   <data name="Most people: hardly any." xml:space="preserve">
     <value>ふつうはほぼゼロです。</value>
   </data>
@@ -7231,6 +7744,9 @@
   </data>
   <data name="Movers of the week" xml:space="preserve">
     <value>今週のムーバー</value>
+  </data>
+  <data name="Moves to {0}" xml:space="preserve">
+    <value>{0}に移るもの</value>
   </data>
   <data name="multiplier" xml:space="preserve">
     <value>倍率</value>
@@ -7373,6 +7889,9 @@
   </data>
   <data name="Needs an API key. You call the API, or PIU Scores calls you." xml:space="preserve">
     <value>API キーが必要です。あなたが API を呼ぶか、PIU Scores があなたを呼びます。</value>
+  </data>
+  <data name="Needs no peers." xml:space="preserve">
+    <value>ピアがいなくても使えます。</value>
   </data>
   <data name="Neither of you has scores on the same charts yet." xml:space="preserve">
     <value>まだ二人が同じチャートにスコアを持っていません。</value>
@@ -7609,6 +8128,9 @@
   <data name="No connection. The server goes on, and this picks up where it is." xml:space="preserve">
     <value>接続がありません。サーバーでは処理が続き、つながり次第ここに反映されます。</value>
   </data>
+  <data name="No country" xml:space="preserve">
+    <value>国の設定なし</value>
+  </data>
   <data name="No Cutoff" xml:space="preserve">
     <value>締め切りなし</value>
   </data>
@@ -7687,6 +8209,9 @@
   <data name="No peer holds it" xml:space="preserve">
     <value>持っているピアはいない</value>
   </data>
+  <data name="No peers" xml:space="preserve">
+    <value>ピアなし</value>
+  </data>
   <data name="No peers needed. SSS+ counts a Perfect Game as its next line." xml:space="preserve">
     <value>ピアは不要です。SSS+はパーフェクトゲームを次のラインとして数えます。</value>
   </data>
@@ -7723,6 +8248,9 @@
   <data name="No popularity snapshot yet - it lands with the weekly import." xml:space="preserve">
     <value>人気ランキングのスナップショットはまだありません - 週次インポートで作成されます。</value>
   </data>
+  <data name="No public account has that in its name." xml:space="preserve">
+    <value>その名前を含む公開アカウントはありません。</value>
+  </data>
   <data name="No rankings yet - they appear after the first weekly import." xml:space="preserve">
     <value>ランキングはまだありません - 最初の週次インポート後に表示されます。</value>
   </data>
@@ -7750,6 +8278,9 @@
   <data name="No saved sets yet." xml:space="preserve">
     <value>保存したセットはまだありません。</value>
   </data>
+  <data name="No score" xml:space="preserve">
+    <value>スコアなし</value>
+  </data>
   <data name="No Score Yet" xml:space="preserve">
     <value>スコアなし</value>
   </data>
@@ -7758,6 +8289,9 @@
   </data>
   <data name="no scores" xml:space="preserve">
     <value>スコアなし</value>
+  </data>
+  <data name="No scores are kept." xml:space="preserve">
+    <value>保存中のスコアはありません。</value>
   </data>
   <data name="No scores in this mix yet" xml:space="preserve">
     <value>このバージョンのスコアはまだありません</value>
@@ -7834,6 +8368,9 @@
   <data name="No titles match what you're looking for." xml:space="preserve">
     <value>条件に合う称号がありません。</value>
   </data>
+  <data name="No tool can read your scores." xml:space="preserve">
+    <value>スコアを読み取れるツールはありません。</value>
+  </data>
   <data name="No tools are listed yet" xml:space="preserve">
     <value>まだ登録されたツールはありません</value>
   </data>
@@ -7869,6 +8406,9 @@
   </data>
   <data name="No — I want to permanently delete data." xml:space="preserve">
     <value>いいえ — データを完全に削除したいです。</value>
+  </data>
+  <data name="No, I want to permanently delete data" xml:space="preserve">
+    <value>いいえ、データを完全に削除します</value>
   </data>
   <data name="nobody" xml:space="preserve">
     <value>誰も</value>
@@ -7945,6 +8485,9 @@
   <data name="Nobody keeps a cooler head than you." xml:space="preserve">
     <value>引き際の​良さなら、​ここで​一番です。</value>
   </data>
+  <data name="Nobody left" xml:space="preserve">
+    <value>引き継げる人がいません</value>
+  </data>
   <data name="Nobody mashes harder than you." xml:space="preserve">
     <value>ゴリ押しなら、​ここで​一番です。</value>
   </data>
@@ -7965,6 +8508,9 @@
   </data>
   <data name="Nobody stays later than you." xml:space="preserve">
     <value>居残りなら、​ここで​一番です。</value>
+  </data>
+  <data name="Nobody to measure it against, so it’s plain." xml:space="preserve">
+    <value>比べる相手がいないので、色は付きません。</value>
   </data>
   <data name="Nobody tries again more than you." xml:space="preserve">
     <value>諦めの​悪さなら、​ここで​一番です。</value>
@@ -8007,6 +8553,9 @@
   </data>
   <data name="None of your {0} peers have passed this yet." xml:space="preserve">
     <value>{0}人のピアのうち、まだ誰もクリアしていません。</value>
+  </data>
+  <data name="None yet" xml:space="preserve">
+    <value>まだいません</value>
   </data>
   <data name="Normalize to 100%" xml:space="preserve">
     <value>100%に正規化</value>
@@ -8234,6 +8783,9 @@
   <data name="Nothing called “{0}” in {1}" xml:space="preserve">
     <value>{1}で「{0}」は見つかりません</value>
   </data>
+  <data name="Nothing changed" xml:space="preserve">
+    <value>何も変わっていません</value>
+  </data>
   <data name="Nothing changed between these two mixes." xml:space="preserve">
     <value>この2つのバージョンの間に変更はありません。</value>
   </data>
@@ -8254,6 +8806,12 @@
   </data>
   <data name="Nothing gets sent when you ask, so post in the PIU Scores Discord and someone will look. Your tool keeps working in the meantime." xml:space="preserve">
     <value>申請しても自動で通知は飛びません。PIU Scores の Discord に書き込めば誰かが見ます。その間もツールは動き続けます。</value>
+  </data>
+  <data name="Nothing glows" xml:space="preserve">
+    <value>発光なし</value>
+  </data>
+  <data name="Nothing has changed on either account." xml:space="preserve">
+    <value>どちらのアカウントも、何も変わっていません。</value>
   </data>
   <data name="Nothing here yet." xml:space="preserve">
     <value>まだ何もありません。</value>
@@ -8336,6 +8894,12 @@
   <data name="Nothing to undo yet" xml:space="preserve">
     <value>取り消せるものはまだありません</value>
   </data>
+  <data name="Nothing to undo yet." xml:space="preserve">
+    <value>取り消せるものはまだありません。</value>
+  </data>
+  <data name="Nothing to undo yet. Every import and play session shows up here, and you can take any of them back." xml:space="preserve">
+    <value>取り消せるものはまだありません。インポートとプレイセッションはすべてここに表示され、どれでも取り消せます。</value>
+  </data>
   <data name="Nothing waiting." xml:space="preserve">
     <value>待機中のものはありません。</value>
   </data>
@@ -8353,6 +8917,9 @@
   </data>
   <data name="Nothing yet." xml:space="preserve">
     <value>まだ何もありません。</value>
+  </data>
+  <data name="Nothing yet. Your first import fills this." xml:space="preserve">
+    <value>まだ何もありません。最初のインポートをすると表示されます。</value>
   </data>
   <data name="Nothing your peers hold would clear your bar right now — play a few more charts and check back." xml:space="preserve">
     <value>ピアが持つ譜面で今の基準を超えるものはありません。もう少し譜面をプレイしてから確認してください。</value>
@@ -8516,6 +9083,9 @@
   <data name="Older scores count for less — {0} of your nearby scores are much older than the rest of your record." xml:space="preserve">
     <value>古いスコアは軽く数えられます — 近隣スコアのうち{0}件が他と比べて大幅に古くなっています。</value>
   </data>
+  <data name="Oldest" xml:space="preserve">
+    <value>最古</value>
+  </data>
   <data name="Oldest Score" xml:space="preserve">
     <value>最も古いスコア</value>
   </data>
@@ -8570,6 +9140,9 @@
   <data name="On the board." xml:space="preserve">
     <value>ボードに載りました。</value>
   </data>
+  <data name="On the bubbles: red on charts almost nobody holds in a PUMBILITY top 50, green on the ones most players hold. Phoenix 2 only." xml:space="preserve">
+    <value>難易度マークが光ります。PUMBILITYトップ50に入れている人がほとんどいない譜面は赤、多くの人が入れている譜面は緑です。Phoenix 2のみです。</value>
+  </data>
   <data name="On the same {0} charts" xml:space="preserve">
     <value>同じ{0}譜面で</value>
   </data>
@@ -8596,6 +9169,18 @@
   </data>
   <data name="On your rivals roster" xml:space="preserve">
     <value>ライバル名簿にいます</value>
+  </data>
+  <data name="On your session page" xml:space="preserve">
+    <value>セッションページでの表示</value>
+  </data>
+  <data name="On your session page, your Discord session cards and the highlight feeds. Your Hardmode number and board place are kept either way." xml:space="preserve">
+    <value>セッションページ、Discordのセッションカード、ハイライトフィードに表示します。オフにしても、ハードモードの数値と順位は残ります。</value>
+  </data>
+  <data name="On {0} chart your record is a run that failed the stage, because “Record broken scores as your best” was on when you imported." xml:space="preserve">
+    <value>インポート時に「Break Offスコアをベストとして記録」がオンだったため、{0}譜面で、ステージに失敗したプレイが自己ベストになっています。</value>
+  </data>
+  <data name="On {0} charts your record is a run that failed the stage, because “Record broken scores as your best” was on when you imported." xml:space="preserve">
+    <value>インポート時に「Break Offスコアをベストとして記録」がオンだったため、{0}譜面で、ステージに失敗したプレイが自己ベストになっています。</value>
   </data>
   <data name="On {0} lost runs: {1} times the usual Goods and Bads for every Miss." xml:space="preserve">
     <value>失敗した{0}回では、Miss 1個あたりのGoodとBadが、ふつうの{1}倍です。</value>
@@ -8632,6 +9217,9 @@
   </data>
   <data name="One chart took over." xml:space="preserve">
     <value>1つの譜面に、​1年を​持って​いかれました。</value>
+  </data>
+  <data name="One color from dark to bright. It reads the same for every kind of color vision." xml:space="preserve">
+    <value>1つの色を、暗い色から明るい色まで使います。どの色覚でも、同じように見分けられます。</value>
   </data>
   <data name="One configurable graph of your scores, grades, plates, or clears by level." xml:space="preserve">
     <value>スコア・グレード・プレート・クリアをレベル別に表示する設定可能なグラフ。</value>
@@ -8699,8 +9287,14 @@
   <data name="One of your first passes in this folder" xml:space="preserve">
     <value>このフォルダー最初期のクリア</value>
   </data>
+  <data name="One of your Phoenix 2 scores, and theirs" xml:space="preserve">
+    <value>あなたとピアのPhoenix 2のスコア</value>
+  </data>
   <data name="One of your saved randomizer presets" xml:space="preserve">
     <value>保存済みランダマイザープリセット</value>
+  </data>
+  <data name="One of your scores, and theirs" xml:space="preserve">
+    <value>あなたとピアのスコア</value>
   </data>
   <data name="One of {0} flags with five players or more." xml:space="preserve">
     <value>5人以上いる{0}の国・地域の1つです。</value>
@@ -8783,6 +9377,9 @@
   <data name="Only projected PUMBILITY gains" xml:space="preserve">
     <value>予測PUMBILITY増加のみ</value>
   </data>
+  <data name="Only scores go back. Your avatar, your game tag and the ways you sign in stay as they are." xml:space="preserve">
+    <value>元に戻るのはスコアだけです。アバター、ゲームタグ、ログイン方法は変わりません。</value>
+  </data>
   <data name="Only songs with a changed chart are listed." xml:space="preserve">
     <value>変更があった譜面を持つ曲のみ表示しています。</value>
   </data>
@@ -8803,6 +9400,9 @@
   </data>
   <data name="Only you see this" xml:space="preserve">
     <value>あなただけに見えます</value>
+  </data>
+  <data name="Only you, members of your communities, and players who have you as a rival." xml:space="preserve">
+    <value>あなた、同じコミュニティのメンバー、あなたをライバルにしている人だけです。</value>
   </data>
   <data name="Only {0}" xml:space="preserve">
     <value>{0}のみ</value>
@@ -8877,6 +9477,9 @@
   <data name="Open {0}" xml:space="preserve">
     <value>{0} を開く</value>
   </data>
+  <data name="Opened by" xml:space="preserve">
+    <value>ログイン方法</value>
+  </data>
   <data name="Opening your home page…" xml:space="preserve">
     <value>ホームページを開いています…</value>
   </data>
@@ -8912,6 +9515,9 @@
   </data>
   <data name="Other" xml:space="preserve">
 	  <value>その他</value>
+  </data>
+  <data name="Other mixes are untouched." xml:space="preserve">
+    <value>ほかのバージョンはそのままです。</value>
   </data>
   <data name="Other {0}s" xml:space="preserve">
     <value>他の{0}</value>
@@ -9153,6 +9759,9 @@
   <data name="Peer projections show once your singles pool has {0} charts." xml:space="preserve">
     <value>Singlesのプールが{0}譜面になるとピア予測が表示されます。</value>
   </data>
+  <data name="Peer standing" xml:space="preserve">
+    <value>ピア順位</value>
+  </data>
   <data name="Peer standing · classic" xml:space="preserve">
     <value>ピア順位 · クラシック</value>
   </data>
@@ -9217,6 +9826,9 @@
   <data name="percent" xml:space="preserve">
     <value>パーセント</value>
   </data>
+  <data name="percent of a grade" xml:space="preserve">
+    <value>ランク内のパーセント</value>
+  </data>
   <data name="Percentile" xml:space="preserve">
     <value>Percentile</value>
   </data>
@@ -9246,6 +9858,9 @@
   </data>
   <data name="Perfect Games glow" xml:space="preserve">
     <value>パーフェクトゲームが発光</value>
+  </data>
+  <data name="Perfect Games included." xml:space="preserve">
+    <value>パーフェクトゲームも発光しません。</value>
   </data>
   <data name="Perfect Games only" xml:space="preserve">
     <value>パーフェクトゲームのみ</value>
@@ -9471,6 +10086,9 @@
   <data name="Pick exact levels across Singles, Doubles, and Co-Op — each gets its own draw weight." xml:space="preserve">
     <value>Singles、Doubles、Co-Opから好きなレベルを個別に選べます — それぞれに抽選の重み（出やすさ）を設定できます。</value>
   </data>
+  <data name="Pick one below to see what undoing it does." xml:space="preserve">
+    <value>下から1つ選ぶと、取り消した後のスコアを確認できます。</value>
+  </data>
   <data name="Pick players to measure yourself against" xml:space="preserve">
     <value>自分と比べるプレイヤーを選べます</value>
   </data>
@@ -9480,8 +10098,14 @@
   <data name="Pick the folders you're working on." xml:space="preserve">
     <value>取り組んでいるフォルダを選んでください。</value>
   </data>
+  <data name="Pick the other one to see what would change. Nothing changes until you say so." xml:space="preserve">
+    <value>もう一方を選ぶと、何が変わるかを確認できます。確定するまで、何も変わりません。</value>
+  </data>
   <data name="Pick two different mixes." xml:space="preserve">
     <value>異なる2つのバージョンを選んでください。</value>
+  </data>
+  <data name="Pick what should go, and it’s crossed out above before you press." xml:space="preserve">
+    <value>削除するものを選ぶと、上の一覧に取り消し線が付くので、実行前に確認できます。</value>
   </data>
   <data name="Pick where to deliver, or choose Nothing." xml:space="preserve">
     <value>配信先を選ぶか、「なし」を選択してください。</value>
@@ -9585,6 +10209,9 @@
   <data name="PIUGAME sign-in goes directly to piugame.com — your password is never stored or logged here." xml:space="preserve">
     <value>PIUGAME ログイン情報は piugame.com に直接送信されます。パスワードがここに保存・記録されることはありません。</value>
   </data>
+  <data name="piugame.com didn’t take that username and password." xml:space="preserve">
+    <value>このユーザー名とパスワードでは、piugame.comにログインできませんでした。</value>
+  </data>
   <data name="PIUGame.com Password" xml:space="preserve">
     <value>PIUGame.comパスワード</value>
   </data>
@@ -9612,8 +10239,14 @@
   <data name="Places to Be" xml:space="preserve">
     <value>急いでるんで</value>
   </data>
+  <data name="Plain below the middle, gold above it, ice blue for the top 10%." xml:space="preserve">
+    <value>下半分は色なし、上半分はゴールド、上位10%はアイスブルーです。</value>
+  </data>
   <data name="Plain ink. Peers show only as the standing text." xml:space="preserve">
     <value>無色。ピアは順位テキストでのみ表示されます。</value>
+  </data>
+  <data name="Plain. Peers only show as the place beside it." xml:space="preserve">
+    <value>スコアに色は付きません。ピアとの比較は、横の順位だけに表示されます。</value>
   </data>
   <data name="Plan a session" xml:space="preserve">
     <value>セッションを計画</value>
@@ -9775,11 +10408,17 @@
   <data name="Players whose PUMBILITY is at most 500 below yours or 250 above. Singles and Doubles are counted apart." xml:space="preserve">
     <value>PUMBILITYがあなたの500下から250上までに収まるプレイヤーです。SinglesとDoublesは別々に数えます。</value>
   </data>
+  <data name="Players whose PUMBILITY is at most {0} below yours or {1} above." xml:space="preserve">
+    <value>PUMBILITYが、あなたの{0}下から{1}上までの人です。</value>
+  </data>
   <data name="Players with a full top 50 behind this list: {0}. It is early days, so expect it to move as more fill theirs." xml:space="preserve">
     <value>このリストの元になったトップ50が埋まっているプレイヤー: {0}人。まだ初期なので、トップ50を埋めるプレイヤーが増えると変動します。</value>
   </data>
   <data name="Players within half a level of you, per chart type — today's definition." xml:space="preserve">
     <value>譜面タイプごとに、あなたから半レベル以内のプレーヤー。現在の定義です。</value>
+  </data>
+  <data name="Players within half a level of you." xml:space="preserve">
+    <value>競技レベルの差が0.5以内の人です。</value>
   </data>
   <data name="Players within one competitive level of you for the type. You are never one of your own peers; the highlighted row is where you would sit." xml:space="preserve">
     <value>その種別であなたと競技レベル 1 以内のプレイヤーです。自分自身がピアになることはありません。強調行があなたの位置です。</value>
@@ -10051,6 +10690,9 @@
   <data name="Projected Scores" xml:space="preserve">
     <value>予測スコア</value>
   </data>
+  <data name="Projected scores, personalized tier lists and Discord cards keep their own peers." xml:space="preserve">
+    <value>予測スコア、自分用のティアリスト、Discordカードでは、ここでの選択とは別のピアを使います。</value>
+  </data>
   <data name="projected Singles PUMBILITY" xml:space="preserve">
     <value>予測シングルPUMBILITY</value>
   </data>
@@ -10284,6 +10926,9 @@
   <data name="Quick calculator" xml:space="preserve">
     <value>簡易計算機</value>
   </data>
+  <data name="Quick picks" xml:space="preserve">
+    <value>よく使う数値</value>
+  </data>
   <data name="Quick Record" xml:space="preserve">
     <value>クイック記録</value>
   </data>
@@ -10488,6 +11133,9 @@
   </data>
   <data name="Reading your peers' pools. This reads a few hundred players at your level, so it takes a moment." xml:space="preserve">
     <value>ピアのプールを読み込んでいます。同水準のプレイヤー数百人を参照するため、少し時間がかかります。</value>
+  </data>
+  <data name="Reading your scores now" xml:space="preserve">
+    <value>スコアを読み取り中のツール</value>
   </data>
   <data name="Reads As Grade" xml:space="preserve">
     <value>{0} 判定になります。</value>
@@ -10828,6 +11476,9 @@
   <data name="Remove This Score" xml:space="preserve">
     <value>このスコアを削除</value>
   </data>
+  <data name="Remove {0} broken record" xml:space="preserve">
+    <value>Break Offの記録を{0}件削除</value>
+  </data>
   <data name="Remove {0} broken records" xml:space="preserve">
     <value>Break Offの記録を{0}件削除</value>
   </data>
@@ -10851,6 +11502,9 @@
   </data>
   <data name="Removed the {0} community feed from this channel." xml:space="preserve">
     <value>このチャンネルから {0} コミュニティのフィードを解除しました。</value>
+  </data>
+  <data name="Removed {0} broken record" xml:space="preserve">
+    <value>Break Offの記録を{0}件削除しました</value>
   </data>
   <data name="Removed {0} broken records" xml:space="preserve">
     <value>Break Offの記録を{0}件削除しました</value>
@@ -11349,8 +12003,20 @@
   <data name="Scores by competitive level" xml:space="preserve">
     <value>競技レベル別スコア</value>
   </data>
+  <data name="Scores for one mix or all of them, or your whole account." xml:space="preserve">
+    <value>1つのバージョンのスコア、全バージョンのスコア、またはアカウント全体を削除できます。</value>
+  </data>
+  <data name="Scores from before PIU Scores kept imports apart can’t be undone: only the day they were played is known. You can still {0}." xml:space="preserve">
+    <value>PIU Scoresがインポートを1回ごとに分けて記録する前のスコアは、プレイした日しか分からないため、取り消せません。{0}はできます。</value>
+  </data>
   <data name="Scores from before we started recording sessions can't be undone — we didn't capture when they arrived, only when they were played. You can still delete them." xml:space="preserve">
     <value>セッションの記録を始める前のスコアは取り消せません。届いた時刻ではなく、プレイした時刻しか残っていないためです。削除はできます。</value>
+  </data>
+  <data name="Scores from XX" xml:space="preserve">
+    <value>XXのスコア</value>
+  </data>
+  <data name="Scores kept, by mix" xml:space="preserve">
+    <value>保存中のスコア（バージョン別）</value>
   </data>
   <data name="Scores land here as boards close." xml:space="preserve">
     <value>ボードが締まるとスコアがここに表示されます。</value>
@@ -11384,6 +12050,9 @@
   </data>
   <data name="Scores, vs your level" xml:space="preserve">
     <value>スコア（同レベル帯比較）</value>
+  </data>
+  <data name="scores.csv, your best scores on {0}. Switch the mix in the top bar for another." xml:space="preserve">
+    <value>{0}の自己ベストをscores.csvに保存します。ほかのバージョンは、上部バーで切り替えてください。</value>
   </data>
   <data name="Scoring" xml:space="preserve">
     <value>採点方式</value>
@@ -11472,8 +12141,14 @@
   <data name="Search words: account-choose-an-avatar" xml:space="preserve">
     <value>アイコン, あいこん, 画像, 写真, プロフィール画像</value>
   </data>
+  <data name="Search words: account-community-tools" xml:space="preserve">
+    <value>共有, 外部ツール, 連携, アプリ, ボット</value>
+  </data>
   <data name="Search words: account-download-scores" xml:space="preserve">
     <value>バックアップ, エクスポート, 書き出し, エクセル, csv保存</value>
+  </data>
+  <data name="Search words: account-hardmode" xml:space="preserve">
+    <value>はーどもーど, 非表示, ハイライト</value>
   </data>
   <data name="Search words: account-language" xml:space="preserve">
     <value>げんご, にほんご, 英語, 翻訳, 表示言語</value>
@@ -11489,6 +12164,9 @@
   </data>
   <data name="Search words: account-rise-linked" xml:space="preserve">
     <value>連携, ライズ, 解禁, 隠し曲, 未解禁曲, 出ない曲</value>
+  </data>
+  <data name="Search words: account-score-colors" xml:space="preserve">
+    <value>スコアの色, 比較相手, 光る, 虹色, 上位何%</value>
   </data>
   <data name="Search words: account-sign-in-methods" xml:space="preserve">
     <value>パスワード, グーグル, 連携, ログインできない</value>
@@ -11901,11 +12579,17 @@
   <data name="See you in" xml:space="preserve">
     <value>また会おう、</value>
   </data>
+  <data name="See your merge" xml:space="preserve">
+    <value>統合の内容を見る</value>
+  </data>
   <data name="See {0}'s page" xml:space="preserve">
     <value>{0}さんの​ページへ</value>
   </data>
   <data name="Seed" xml:space="preserve">
 	  <value>シード</value>
+  </data>
+  <data name="Seen by" xml:space="preserve">
+    <value>見る人</value>
   </data>
   <data name="Select a key, pick the chart it belongs to, then bind" xml:space="preserve">
     <value>キーを選択し、対応するチャートを選んでバインドしてください</value>
@@ -12082,6 +12766,9 @@
   <data name="shared top-50 charts" xml:space="preserve">
     <value>トップ50共通譜面</value>
   </data>
+  <data name="Sharing with all tools needs a public profile" xml:space="preserve">
+    <value>すべてのツールと共有するには、公開プロフィールが必要です</value>
+  </data>
   <data name="Sharing with community tools needs a public profile, so it will be turned off. Tools you connected individually stay connected." xml:space="preserve">
     <value>コミュニティツールとの共有には公開プロフィールが必要なため、共有はオフになります。個別に接続したツールはそのまま残ります。</value>
   </data>
@@ -12134,6 +12821,12 @@
   <data name="Show fewer" xml:space="preserve">
     <value>表示を減らす</value>
   </data>
+  <data name="Show Hardmode" xml:space="preserve">
+    <value>ハードモードを表示</value>
+  </data>
+  <data name="Show Hardmode on your sessions, or hide it" xml:space="preserve">
+    <value>セッションでのハードモードの表示を切り替えます</value>
+  </data>
   <data name="Show more comments" xml:space="preserve">
     <value>コメントをもっと見る</value>
   </data>
@@ -12175,6 +12868,9 @@
   </data>
   <data name="show suggested only" xml:space="preserve">
     <value>おすすめのみ表示</value>
+  </data>
+  <data name="Show that {0} is yours" xml:space="preserve">
+    <value>{0}の本人確認</value>
   </data>
   <data name="Show the first 20" xml:space="preserve">
     <value>上位20人のみ表示</value>
@@ -12245,6 +12941,9 @@
   <data name="Sign in" xml:space="preserve">
     <value>ログイン</value>
   </data>
+  <data name="Sign in and cancel, and your profile is back as it was." xml:space="preserve">
+    <value>ログインして削除を取り消すと、プロフィールは元どおりになります。</value>
+  </data>
   <data name="Sign in and import once. It takes about a minute." xml:space="preserve">
     <value>ログインして、1回インポートするだけ。1分ほどで終わります。</value>
   </data>
@@ -12268,6 +12967,9 @@
   </data>
   <data name="Sign in to import." xml:space="preserve">
     <value>インポートするにはサインインしてください。</value>
+  </data>
+  <data name="Sign in to it one of its own ways. You stay signed in as {0}." xml:space="preserve">
+    <value>そのアカウントのログイン方法でログインしてください。{0}にはログインしたままです。</value>
   </data>
   <data name="Sign in to order by your own tier lists" xml:space="preserve">
     <value>自分のティアリストで並び替えるにはログインしてください</value>
@@ -12368,6 +13070,12 @@
   <data name="Singles {0}" xml:space="preserve">
     <value>Singles {0}</value>
   </data>
+  <data name="Singles {0} → {1}" xml:space="preserve">
+    <value>シングル {0} → {1}</value>
+  </data>
+  <data name="Singles {0}, on your tier list" xml:space="preserve">
+    <value>ティアリストのシングル{0}</value>
+  </data>
   <data name="Singles: {0}/{1} charts" xml:space="preserve">
     <value>Singles: {0}/{1} 譜面</value>
   </data>
@@ -12388,6 +13096,9 @@
   </data>
   <data name="Site Theme" xml:space="preserve">
     <value>サイトテーマ</value>
+  </data>
+  <data name="Sites and bots that other players made: planners, analysis, Discord rank bots. They only work if they can read your scores." xml:space="preserve">
+    <value>プランナー、分析サイト、Discordのランクボットなど、ほかのプレイヤーが作ったサイトやボットです。スコアを読み取れないと動きません。</value>
   </data>
   <data name="Six songs in a row, each one level higher." xml:space="preserve">
     <value>6曲続けて、1レベルずつ上がりました。</value>
@@ -12467,6 +13178,12 @@
   </data>
   <data name="somebody from {0} is on it" xml:space="preserve">
     <value>{0}のプレイヤーが参加中</value>
+  </data>
+  <data name="Someone has to own it, so pick a new creator, or delete it if you’re the only one left." xml:space="preserve">
+    <value>誰かが引き継ぐ必要があるので、新しい作成者を選ぶか、残っているのがあなただけなら削除してください。</value>
+  </data>
+  <data name="Someone has to own them, so pick a new creator for each, or delete it if you’re the only one left." xml:space="preserve">
+    <value>誰かが引き継ぐ必要があるので、それぞれ新しい作成者を選ぶか、残っているのがあなただけなら削除してください。</value>
   </data>
   <data name="Someone who left" xml:space="preserve">
     <value>退会したプレイヤー</value>
@@ -12705,6 +13422,9 @@
   <data name="Starts" xml:space="preserve">
     <value>開始</value>
   </data>
+  <data name="Starts with your first scores" xml:space="preserve">
+    <value>最初のスコアが入ると始まります</value>
+  </data>
   <data name="Starts {0}" xml:space="preserve">
     <value>{0} 開始</value>
   </data>
@@ -12723,11 +13443,20 @@
   <data name="Stay in good standing." xml:space="preserve">
     <value>良識ある振る舞いを保つ。</value>
   </data>
+  <data name="Stay private" xml:space="preserve">
+    <value>非公開のままにする</value>
+  </data>
+  <data name="Stay public" xml:space="preserve">
+    <value>公開のままにする</value>
+  </data>
   <data name="Stay reachable." xml:space="preserve">
     <value>連絡がつくようにしておく。</value>
   </data>
   <data name="Stayed on Phoenix after Phoenix 2 came out." xml:space="preserve">
     <value>Phoenix 2が出ても、Phoenixに立てこもりました。</value>
+  </data>
+  <data name="stays" xml:space="preserve">
+    <value>そのまま</value>
   </data>
   <data name="Step analysis data from PIU Center" xml:space="preserve">
     <value>ステップ分析データ提供：PIU Center</value>
@@ -12962,8 +13691,14 @@
   <data name="Take this session off the board?" xml:space="preserve">
     <value>このセッションをボードから外しますか？</value>
   </data>
+  <data name="Take your scores with you, take one import back, or delete what’s here." xml:space="preserve">
+    <value>スコアのダウンロード、インポートの取り消し、データの削除ができます。</value>
+  </data>
   <data name="Take {0} out" xml:space="preserve">
     <value>{0}を外す</value>
+  </data>
+  <data name="Takes back only the scores one import or play session added, and puts back what you had before it. The others aren’t touched, newer ones included, and you can undo them in any order." xml:space="preserve">
+    <value>1回のインポートやプレイセッションで追加されたスコアだけを取り消し、その前の状態に戻します。ほかの回には、それより新しいものも含めて影響しません。どの順番でも取り消せます。</value>
   </data>
   <data name="Takes the pass today. The grade can wait." xml:space="preserve">
     <value>今日はクリアまで。ランクは後回しです。</value>
@@ -13082,11 +13817,20 @@
   <data name="That session can't be undone." xml:space="preserve">
     <value>そのセッションは取り消せません。</value>
   </data>
+  <data name="That session can’t be undone. It’s gone from the list, so it was probably undone somewhere else." xml:space="preserve">
+    <value>このセッションは取り消せません。一覧からなくなっているので、別の画面や端末ですでに取り消された可能性があります。</value>
+  </data>
   <data name="That session is not yours, or no longer exists." xml:space="preserve">
     <value>そのセッションはあなたのものではないか、すでに存在しません。</value>
   </data>
   <data name="That session was undone, so it no longer exists. Showing your most recent one instead." xml:space="preserve">
     <value>そのセッションは取り消され、存在しません。最新のセッションを表示しています。</value>
+  </data>
+  <data name="That {0} account isn’t connected to the other account." xml:space="preserve">
+    <value>その{0}アカウントは、もう1つのアカウントに連携されていません。</value>
+  </data>
+  <data name="That {0} account isn’t connected to {1}." xml:space="preserve">
+    <value>その{0}アカウントは、{1}に連携されていません。</value>
   </data>
   <data name="That’s a file without a kind." xml:space="preserve">
     <value>これは拡張子のないファイルです。</value>
@@ -13147,6 +13891,9 @@
   </data>
   <data name="The arc" xml:space="preserve">
     <value>あなたの軌跡</value>
+  </data>
+  <data name="The arcade opens some Phoenix 2 songs only to players whose account is linked to RISE, the PC game." xml:space="preserve">
+    <value>Phoenix 2には、PCゲームのRISEとアカウントを連携した人だけが、ゲームセンターで遊べる曲があります。</value>
   </data>
   <data name="the archetypes their top 50 lands in, and where yours lands" xml:space="preserve">
     <value>彼らのトップ50が入るアーキタイプと、あなたのものが入る場所</value>
@@ -13346,6 +14093,9 @@
   <data name="The game's own judgement colors, literally: Miss red at the bottom, then Bad violet, Good amber, Great green, Perfect ice at the top. The one ladder that starts red — opt-in only." xml:space="preserve">
     <value>ゲームの判定色そのまま: 一番下がMissの赤、次にBadの紫、Goodの琥珀、Greatの緑、一番上がPerfectの氷。赤から始まる唯一のはしごで、自分で選んだ場合だけです。</value>
   </data>
+  <data name="The game’s own judgment colors, from Miss red to Perfect ice." xml:space="preserve">
+    <value>MISSの赤からPERFECTのアイスブルーまで、ゲームの判定の色をそのまま使います。</value>
+  </data>
   <data name="The grade span did shrink: an SSS+ over a clean pass was worth +{0} on Phoenix and is +{1} here. But that only matters against what a level is worth, and the level shrank harder — Phoenix’s base is quadratic (+{2} at 20), Phoenix 2’s grows by a flat 5 (+{3}). Put the other way round: on Phoenix, passing one level higher took a 900,000 to {4} to match on the chart you already had; on Phoenix 2 the same level step is matched by {5}." xml:space="preserve">
     <value>ランクの幅は確かに縮みました。無難なクリアの上のSSS+はPhoenixで+{0}、ここでは+{1}です。でもそれはレベルの価値と並べて初めて意味を持ち、レベルの方がもっと縮みました — Phoenixのベースは二次式（20で+{2}）、Phoenix 2は固定5ずつ（+{3}）増えます。裏返せば、Phoenixで1レベル上のクリアに追いつくには手持ちの譜面で900,000を{4}まで上げる必要があり、Phoenix 2では同じ1レベルを{5}で追いつけます。</value>
   </data>
@@ -13384,6 +14134,9 @@
   </data>
   <data name="The Last Stand" xml:space="preserve">
     <value>最後の​砦</value>
+  </data>
+  <data name="The last {0} points of an S, {1} of an AAA." xml:space="preserve">
+    <value>Sなら最後の{0}点、AAAなら最後の{1}点です。</value>
   </data>
   <data name="The length of every song you played. A stage break counts up to where it ended." xml:space="preserve">
     <value>プレイしたすべての曲の長さの合計です。ステージブレイクは、終わったところまでを数えます。</value>
@@ -13481,6 +14234,12 @@
   <data name="the old session re-priced under this season's balance and tables" xml:space="preserve">
     <value>今シーズンのバランスと配点表で再計算した過去のセッション</value>
   </data>
+  <data name="The one you connected yourself goes on." xml:space="preserve">
+    <value>自分で接続した1個は、これまでどおり読み取れます。</value>
+  </data>
+  <data name="The one you kept" xml:space="preserve">
+    <value>残したアカウント</value>
+  </data>
   <data name="The ones worth framing" xml:space="preserve">
     <value>額に入れて飾りたい記録</value>
   </data>
@@ -13495,6 +14254,9 @@
   </data>
   <data name="The other hour: in line, or picking the next one." xml:space="preserve">
     <value>残りの1時間は、順番待ちか選曲です。</value>
+  </data>
+  <data name="The other one" xml:space="preserve">
+    <value>もう一方</value>
   </data>
   <data name="The other {0}: in line, or picking the next one." xml:space="preserve">
     <value>残りの{0}時間は、順番待ちか選曲です。</value>
@@ -13598,6 +14360,9 @@
   <data name="The same plays. Everything the Watcher sends has judgments." xml:space="preserve">
     <value>上と同じプレイです。Watcherが送るプレイには必ず判定が付いています。</value>
   </data>
+  <data name="The score has its own grade’s color. Peers only show as the place beside it." xml:space="preserve">
+    <value>スコアは、そのランクの色になります。ピアとの比較は、横の順位だけに表示されます。</value>
+  </data>
   <data name="The score wears its own grade's metal. Peers show only as the standing text." xml:space="preserve">
     <value>スコアが自分のランクのメタル色をまといます。ピアは順位テキストでのみ表示されます。</value>
   </data>
@@ -13618,6 +14383,9 @@
   </data>
   <data name="The shared tier list for this folder, built from everyone's data." xml:space="preserve">
     <value>このフォルダの共有ティアリスト。全員のデータから作られます。</value>
+  </data>
+  <data name="The sign-in page" xml:space="preserve">
+    <value>ログインページ</value>
   </data>
   <data name="The stamina ladder: 1 hour 45, as many points as you can" xml:space="preserve">
     <value>1時間45分でどれだけポイントを稼げるかのスタミナ勝負</value>
@@ -13667,6 +14435,9 @@
   <data name="The way Pass personalizes is being reworked, so this page waits for it rather than explaining the version being replaced." xml:space="preserve">
     <value>パスのパーソナライズは作り直し中です。置き換わる版を説明するより、このページは待ちます。</value>
   </data>
+  <data name="The week you’re in" xml:space="preserve">
+    <value>取り消せる7日間</value>
+  </data>
   <data name="The week’s charts" xml:space="preserve">
     <value>この週の譜面</value>
   </data>
@@ -13688,8 +14459,20 @@
   <data name="The year it really got going." xml:space="preserve">
     <value>今年、本格始動しました。</value>
   </data>
+  <data name="The {0} leaderboard, as anyone sees it" xml:space="preserve">
+    <value>{0}ランキング：全員からの見え方</value>
+  </data>
+  <data name="The {0} leaderboard, as you see it" xml:space="preserve">
+    <value>{0}ランキング：あなたからの見え方</value>
+  </data>
+  <data name="The {0} leaderboard, as {1} sees it" xml:space="preserve">
+    <value>{0}ランキング：{1}からの見え方</value>
+  </data>
   <data name="The {0} recap closed on {1}." xml:space="preserve">
     <value>{0}年のリキャップは、{1}に締め切りました。</value>
+  </data>
+  <data name="The {0} you connected yourself go on." xml:space="preserve">
+    <value>自分で接続した{0}個は、これまでどおり読み取れます。</value>
   </data>
   <data name="Their Hardmode pool, priced by the PUMBILITY formula" xml:space="preserve">
     <value>PUMBILITYの計算式で算出したハードモードプール</value>
@@ -13760,6 +14543,9 @@
   <data name="These three together get you there" xml:space="preserve">
     <value>この3譜面を合わせると到達できます</value>
   </data>
+  <data name="These two can’t be merged yet" xml:space="preserve">
+    <value>この2つはまだ統合できません</value>
+  </data>
   <data name="These two get you closer" xml:space="preserve">
     <value>この2譜面で目標に近づきます</value>
   </data>
@@ -13774,6 +14560,9 @@
   </data>
   <data name="They can't create a new tool until you lift this." xml:space="preserve">
     <value>解除するまで、新しいツールは作れません。</value>
+  </data>
+  <data name="They go on working until {0}." xml:space="preserve">
+    <value>{0}までは動作します。</value>
   </data>
   <data name="They made your songs." xml:space="preserve">
     <value>曲を作った人たちです。</value>
@@ -13801,6 +14590,9 @@
   </data>
   <data name="Third Cabinet's the Charm" xml:space="preserve">
     <value>三台目の​正直</value>
+  </data>
+  <data name="This account" xml:space="preserve">
+    <value>このアカウント</value>
   </data>
   <data name="This account is scheduled for deletion" xml:space="preserve">
     <value>このアカウントは削除予定です</value>
@@ -14027,6 +14819,9 @@
   <data name="This settings link is invalid" xml:space="preserve">
     <value>この設定リンクは無効です</value>
   </data>
+  <data name="This sign-in method belongs to another account" xml:space="preserve">
+    <value>このログイン方法は別のアカウントのものです</value>
+  </data>
   <data name="This sign-in method belongs to another account, you can merge the two accounts" xml:space="preserve">
     <value>このログイン方法は別のアカウントのものです。2つのアカウントを統合できます</value>
   </data>
@@ -14128,6 +14923,9 @@
   </data>
   <data name="Through a version…" xml:space="preserve">
     <value>指定アップデートまで…</value>
+  </data>
+  <data name="Through sharing with all tools" xml:space="preserve">
+    <value>「すべてのツールと共有」で接続</value>
   </data>
   <data name="Through {0}" xml:space="preserve">
     <value>{0}まで</value>
@@ -14279,6 +15077,9 @@
   <data name="Too early to call." xml:space="preserve">
     <value>当確​待ちです。</value>
   </data>
+  <data name="Too old to undo" xml:space="preserve">
+    <value>古いため取り消し不可</value>
+  </data>
   <data name="Took" xml:space="preserve">
     <value>所要時間</value>
   </data>
@@ -14308,6 +15109,9 @@
   </data>
   <data name="Tools that help players understand the game — score distributions, progress, analysis anyone can use. A tool built for one person's edge, like scouting opponents before a tournament, gets removed, and its maker does not get to make more." xml:space="preserve">
     <value>ゲームの理解を助けるツール — スコアの分布、進捗、誰でも使える分析。特定の誰かが有利になるために作られたもの、たとえば大会前に対戦相手を偵察するようなツールは削除し、その作者はもう作れません。</value>
+  </data>
+  <data name="Tools, not players" xml:space="preserve">
+    <value>ツールだけに見えます</value>
   </data>
   <data name="Top" xml:space="preserve">
     <value>人気順</value>
@@ -14372,11 +15176,20 @@
   <data name="Top {0}" xml:space="preserve">
     <value>上位{0}</value>
   </data>
+  <data name="Top {0} %" xml:space="preserve">
+    <value>上位{0}%</value>
+  </data>
   <data name="top {0} glow" xml:space="preserve">
     <value>{0}位までが発光</value>
   </data>
   <data name="top {0} of {1}" xml:space="preserve">
     <value>上位{0}件 / 全{1}件</value>
+  </data>
+  <data name="Top {0} place" xml:space="preserve">
+    <value>{0}位のみ</value>
+  </data>
+  <data name="Top {0} places" xml:space="preserve">
+    <value>{0}位まで</value>
   </data>
   <data name="Top {0}%" xml:space="preserve">
     <value>上位{0}%</value>
@@ -14508,6 +15321,9 @@
   <data name="Twists" xml:space="preserve">
     <value>捻り</value>
   </data>
+  <data name="Two accounts already?" xml:space="preserve">
+    <value>アカウントが2つありますか？</value>
+  </data>
   <data name="Two badges that nobody else holds together." xml:space="preserve">
     <value>この2つのバッジを両方持つ人は、ほかにいません。</value>
   </data>
@@ -14607,11 +15423,17 @@
   <data name="under {0} from the next grade glows" xml:space="preserve">
     <value>次のランクまで{0}点未満で発光</value>
   </data>
+  <data name="Under {0} points from the next grade" xml:space="preserve">
+    <value>次のランクまで{0}点未満</value>
+  </data>
   <data name="Underrated" xml:space="preserve">
     <value>過小評価</value>
   </data>
   <data name="Undo" xml:space="preserve">
     <value>取り消し</value>
+  </data>
+  <data name="Undo an import" xml:space="preserve">
+    <value>インポートの取り消し</value>
   </data>
   <data name="Undo an import instead" xml:space="preserve">
     <value>代わりにインポートを取り消す</value>
@@ -14630,6 +15452,9 @@
   </data>
   <data name="Undo this import?" xml:space="preserve">
     <value>このインポートを取り消しますか？</value>
+  </data>
+  <data name="Undo this merge" xml:space="preserve">
+    <value>この統合を取り消す</value>
   </data>
   <data name="Undoing a session removes only the scores it added and puts back what you had before it. Other sessions aren't affected, including newer ones, and you can undo them in any order." xml:space="preserve">
     <value>セッションを取り消すと、そのセッションが追加したスコアだけが消え、その前の状態に戻ります。他のセッションは新しいものも含めて影響を受けず、どの順番でも取り消せます。</value>
@@ -14694,8 +15519,17 @@
   <data name="until everything is deleted" xml:space="preserve">
     <value>すべてが削除されるまで</value>
   </data>
+  <data name="Until then you can bring it back." xml:space="preserve">
+    <value>それまでは元に戻せます。</value>
+  </data>
   <data name="Until then your profile is hidden and your game tag is cleared." xml:space="preserve">
     <value>それまではプロフィールは非表示になり、ゲームタグは消えます。</value>
+  </data>
+  <data name="Until then {0} can be brought back." xml:space="preserve">
+    <value>それまでは{0}を元に戻せます。</value>
+  </data>
+  <data name="Until {0}" xml:space="preserve">
+    <value>{0}まで</value>
   </data>
   <data name="Up" xml:space="preserve">
     <value>更新</value>
@@ -15210,6 +16044,9 @@
   <data name="What counts for you" xml:space="preserve">
     <value>あなたの対象エントリー</value>
   </data>
+  <data name="What each button opens" xml:space="preserve">
+    <value>各ボタンで開くアカウント</value>
+  </data>
   <data name="What each judgement costs" xml:space="preserve">
     <value>判定ごとの減点</value>
   </data>
@@ -15218,6 +16055,9 @@
   </data>
   <data name="What goes" xml:space="preserve">
     <value>削除されるもの</value>
+  </data>
+  <data name="What happens, and when" xml:space="preserve">
+    <value>削除までの流れ</value>
   </data>
   <data name="What holds the rungs" xml:space="preserve">
     <value>各順位のボーダー</value>
@@ -15260,6 +16100,9 @@
   </data>
   <data name="What kind of player are you?" xml:space="preserve">
     <value>どんなプレイヤーですか？</value>
+  </data>
+  <data name="What makes a score glow" xml:space="preserve">
+    <value>スコアが発光する条件</value>
   </data>
   <data name="What personal bests look like" xml:space="preserve">
     <value>自己ベストの分布</value>
@@ -15339,8 +16182,17 @@
   <data name="What would a clear be worth?" xml:space="preserve">
     <value>クリアするといくら？</value>
   </data>
+  <data name="What would be left" xml:space="preserve">
+    <value>削除後に残るデータ</value>
+  </data>
   <data name="What you can do here" xml:space="preserve">
     <value>ここでできること</value>
+  </data>
+  <data name="What you pick goes at once and for good. Undoing an import is the gentler way, and it’s the first thing here." xml:space="preserve">
+    <value>選んだものはすぐに削除され、元に戻せません。インポートの取り消しなら影響が少ないので、最初に載せています。</value>
+  </data>
+  <data name="What you picked goes, and nothing else does." xml:space="preserve">
+    <value>選んだものだけが削除されます。</value>
   </data>
   <data name="What you pulled off" xml:space="preserve">
     <value>数々の​偉業</value>
@@ -15380,6 +16232,9 @@
   </data>
   <data name="What's the Other Pad For?" xml:space="preserve">
     <value>隣の​パッドは​荷物置き</value>
+  </data>
+  <data name="What’s kept about you" xml:space="preserve">
+    <value>保存中のデータ</value>
   </data>
   <data name="When" xml:space="preserve">
     <value>日時</value>
@@ -15573,6 +16428,9 @@
   <data name="Who runs the site, its source code and contact" xml:space="preserve">
     <value>運営者、ソースコード、連絡先</value>
   </data>
+  <data name="Who runs what you made" xml:space="preserve">
+    <value>作成したコミュニティの引き継ぎ</value>
+  </data>
   <data name="Who times me?" xml:space="preserve">
     <value>誰が時間を計るの？</value>
   </data>
@@ -15644,6 +16502,9 @@
   </data>
   <data name="Wiping off the baby powder" xml:space="preserve">
     <value>ベビーパウダーを拭いています</value>
+  </data>
+  <data name="With that turned back on, another import brings them back." xml:space="preserve">
+    <value>この設定をもう一度オンにしてインポートすると、記録は戻ります。</value>
   </data>
   <data name="With the PIU Scores Watcher open, each one comes in by itself." xml:space="preserve">
     <value>PIU Scores Watcherを開いておけば、1回ずつ自動で入ってきます。</value>
@@ -15818,6 +16679,12 @@
   <data name="You are the only one so far" xml:space="preserve">
     <value>あなただけが参加中</value>
   </data>
+  <data name="You aren’t here for them" xml:space="preserve">
+    <value>この人たちには、あなたが見えません</value>
+  </data>
+  <data name="You aren’t in one yet. You join your country’s when you pick a country, and World when you go public." xml:space="preserve">
+    <value>まだどのコミュニティにも入っていません。国を選ぶとその国のコミュニティに、公開にするとWorldに参加します。</value>
+  </data>
   <data name="You beat it by {0}." xml:space="preserve">
     <value>{0}点差で勝ちました。</value>
   </data>
@@ -15829,6 +16696,9 @@
   </data>
   <data name="You beat {0}% of Peers on this." xml:space="preserve">
     <value>この譜面で同レベル帯の{0}%に勝っています。</value>
+  </data>
+  <data name="You beat {0}%." xml:space="preserve">
+    <value>ピアの{0}%に勝っています。</value>
   </data>
   <data name="You call the API when you want it. Skip this screen." xml:space="preserve">
     <value>必要なときに API を呼んでください。この画面は飛ばして構いません。</value>
@@ -15851,8 +16721,14 @@
   <data name="You can leave — anything found is added to your scores." xml:space="preserve">
     <value>ページを離れても大丈夫です。見つかったスコアはすべて追加されます。</value>
   </data>
+  <data name="You can merge the two accounts." xml:space="preserve">
+    <value>2つのアカウントを統合できます。</value>
+  </data>
   <data name="You can sign in to your account with any connected method" xml:space="preserve">
     <value>連携済みのどの方法でもアカウントにログインできます</value>
+  </data>
+  <data name="You can still connect to a single tool with an invite link from its maker. That works either way." xml:space="preserve">
+    <value>作者の招待リンクがあれば、そのツールだけに接続できます。こちらは、公開でも非公開でも使えます。</value>
   </data>
   <data name="You can take that back at any time." xml:space="preserve">
     <value>いつでも取り消せます。</value>
@@ -15865,6 +16741,9 @@
   </data>
   <data name="You connected directly" xml:space="preserve">
     <value>自分で接続しました</value>
+  </data>
+  <data name="You connected it yourself" xml:space="preserve">
+    <value>自分で接続</value>
   </data>
   <data name="You could set a clock by them." xml:space="preserve">
     <value>時計より正確です。</value>
@@ -15911,6 +16790,9 @@
   <data name="you have not played it" xml:space="preserve">
     <value>未プレイ</value>
   </data>
+  <data name="You have seven days to change your mind." xml:space="preserve">
+    <value>7日以内なら取り消せます。</value>
+  </data>
   <data name="You have {0} of {1} charts, so your peers are drawn from where your pool of the type would finish — {2} — if you hold your current standard. This settles as your pool fills." xml:space="preserve">
     <value>譜面は{1}譜面中{0}譜面なので、現在の水準を保った場合にその種別のプールが到達する点——{2}——を基準にピアを選んでいます。プールが埋まるにつれて落ち着きます。</value>
   </data>
@@ -15929,11 +16811,20 @@
   <data name="You hold the coded note" xml:space="preserve">
     <value>あなたは暗号化されたメモを持っています</value>
   </data>
+  <data name="You join the World community." xml:space="preserve">
+    <value>Worldコミュニティに参加します。</value>
+  </data>
   <data name="You keep coming back to the same favorites." xml:space="preserve">
     <value>結局いつも、​お気に入りに​戻ってきます。</value>
   </data>
+  <data name="You keep this one" xml:space="preserve">
+    <value>残すアカウント</value>
+  </data>
   <data name="You kept the other account, log in again to continue" xml:space="preserve">
     <value>もう一方のアカウントを残しました。続行するには再ログインしてください</value>
+  </data>
+  <data name="You kept {0}. Sign in again to go on with it: every way you had opens it now." xml:space="preserve">
+    <value>{0}を残しました。もう一度ログインして続けてください。これまでのログイン方法は、どれもこのアカウントで使えます。</value>
   </data>
   <data name="You know one of them" xml:space="preserve">
     <value>知り合いが1人</value>
@@ -15956,11 +16847,17 @@
   <data name="You lead by {0}" xml:space="preserve">
     <value>あなたが{0}点差で1位</value>
   </data>
+  <data name="You leave the World community." xml:space="preserve">
+    <value>Worldコミュニティから抜けます。</value>
+  </data>
   <data name="You left the old charts behind." xml:space="preserve">
     <value>クリア済みの譜面は置いてきました。</value>
   </data>
   <data name="You lose, then pick the same chart again." xml:space="preserve">
     <value>負けたら、また同じ譜面を選びます。</value>
+  </data>
+  <data name="You merged {0} into this one" xml:space="preserve">
+    <value>{0}をこのアカウントに統合しました</value>
   </data>
   <data name="You moved from the pad to the keyboard." xml:space="preserve">
     <value>パッドからキーボードに乗り換えました。</value>
@@ -16235,6 +17132,9 @@
   <data name="Your account is content-locked. Message an admin if you have questions." xml:space="preserve">
 	  <value>アカウントはコンテンツロック中です。質問があれば管理者へご連絡ください。</value>
   </data>
+  <data name="Your account is deleted on {0}" xml:space="preserve">
+    <value>アカウントは{0}に削除されます</value>
+  </data>
   <data name="Your account is hidden right away and permanently deleted on {0}. Sign in before then to cancel." xml:space="preserve">
     <value>アカウントはすぐに非表示になり、{0} に完全に削除されます。それまでにサインインすれば取り消せます。</value>
   </data>
@@ -16252,6 +17152,9 @@
   </data>
   <data name="Your arrows, hours and tries" xml:space="preserve">
     <value>踏んだ矢印、プレイ時間、挑戦回数</value>
+  </data>
+  <data name="Your avatar" xml:space="preserve">
+    <value>あなたのアバター</value>
   </data>
   <data name="Your bar" xml:space="preserve">
     <value>あなたの基準</value>
@@ -16379,6 +17282,9 @@
   <data name="Your file was larger than 10MB, please reduce it and try again." xml:space="preserve">
     <value>ファイルが10MBを超えています。サイズを小さくして再試行してください。</value>
   </data>
+  <data name="Your first pass on this chart" xml:space="preserve">
+    <value>この譜面の初クリア</value>
+  </data>
   <data name="Your first play is here to stay, and everything from now on counts for the next one." xml:space="preserve">
     <value>最初の1回は​ずっと残ります。​これからは、​全部次の​リキャップの​分です。</value>
   </data>
@@ -16414,6 +17320,9 @@
   </data>
   <data name="Your hardest singles pass on Phoenix was {0}. Now it's {1}: {2}." xml:space="preserve">
     <value>PhoenixでのSingles最高難度は{0}でした。今は{1}、{2}です。</value>
+  </data>
+  <data name="Your Hardmode number" xml:space="preserve">
+    <value>ハードモードの数値を見る</value>
   </data>
   <data name="Your Hardmode pool" xml:space="preserve">
     <value>あなたのハードモードプール</value>
@@ -16457,6 +17366,12 @@
   <data name="Your love life" xml:space="preserve">
     <value>あなたの​恋愛事情</value>
   </data>
+  <data name="Your merge" xml:space="preserve">
+    <value>アカウントの統合</value>
+  </data>
+  <data name="Your merge of {0}" xml:space="preserve">
+    <value>{0}の統合</value>
+  </data>
   <data name="Your most recent session, in full" xml:space="preserve">
     <value>最新のセッションのすべて</value>
   </data>
@@ -16490,6 +17405,12 @@
   <data name="your only session this season" xml:space="preserve">
     <value>今シーズン唯一のセッション</value>
   </data>
+  <data name="Your only way in, so it can’t be disconnected" xml:space="preserve">
+    <value>唯一のログイン方法のため連携解除できません</value>
+  </data>
+  <data name="Your other account" xml:space="preserve">
+    <value>もう1つのアカウント</value>
+  </data>
   <data name="Your own pages of widgets" xml:space="preserve">
     <value>ウィジェットで作る自分だけのページ</value>
   </data>
@@ -16520,6 +17441,9 @@
   <data name="Your personalized list moves {0} of {1} charts away from the community's." xml:space="preserve">
     <value>あなたのパーソナライズされたリストは{1}譜面中{0}譜面をコミュニティから動かしています。</value>
   </data>
+  <data name="Your Phoenix 2 scores, on any list" xml:space="preserve">
+    <value>リストに並ぶPhoenix 2のスコア</value>
+  </data>
   <data name="Your Phoenix Story" xml:space="preserve">
     <value>あなたのフェニックス・ストーリー</value>
   </data>
@@ -16535,8 +17459,23 @@
   <data name="Your piugame.com account" xml:space="preserve">
     <value>piugame.comのアカウント</value>
   </data>
+  <data name="Your place and your {0} come with your first import." xml:space="preserve">
+    <value>最初のインポートをすると、順位と{0}が表示されます。</value>
+  </data>
+  <data name="Your place is from the scores you uploaded." xml:space="preserve">
+    <value>アップロードしたスコアによる順位です。</value>
+  </data>
+  <data name="Your place is from your last import, {0}." xml:space="preserve">
+    <value>前回のインポート（{0}）時点の順位です。</value>
+  </data>
+  <data name="Your place, in the grades’ own metals. The letter you see is still your real grade." xml:space="preserve">
+    <value>ピアの中での順位を、ランクと同じメタルの色で表します。表示されるランクの文字は、実際のランクのままです。</value>
+  </data>
   <data name="Your Play History" xml:space="preserve">
     <value>あなたのプレイ履歴</value>
+  </data>
+  <data name="Your play history keeps them." xml:space="preserve">
+    <value>削除しても、プレイ履歴には残ります。</value>
   </data>
   <data name="Your play style" xml:space="preserve">
     <value>あなたのプレイスタイル</value>
@@ -16586,11 +17525,23 @@
   <data name="Your Pumbility and competitive level, plus your closest matches." xml:space="preserve">
     <value>あなたのPumbilityと競技レベル、そして最も近いライバル。</value>
   </data>
+  <data name="Your PUMBILITY and titles are worked out again, and what this session earned goes with it." xml:space="preserve">
+    <value>PUMBILITYと称号は計算し直され、このセッションで得た分はなくなります。</value>
+  </data>
   <data name="Your PUMBILITY titles" xml:space="preserve">
     <value>あなたのPUMBILITY称号</value>
   </data>
   <data name="Your Pumbility, titles, folder lamps and player stats are calculated from these — they reset on their own. You can't keep them." xml:space="preserve">
     <value>Pumbility・称号・フォルダランプ・プレイヤー統計はこれらから計算されるため、自動的にリセットされます。残すことはできません。</value>
+  </data>
+  <data name="Your PUMBILITY, titles, folder lamps and player stats are calculated from these. They reset on their own, and you can’t keep them." xml:space="preserve">
+    <value>PUMBILITY、称号、フォルダランプ、プレイヤー統計は、これらから計算されます。自動的にリセットされ、残すことはできません。</value>
+  </data>
+  <data name="Your PUMBILITY, your titles and your folder progress are reset everywhere." xml:space="preserve">
+    <value>PUMBILITY、称号、フォルダ進捗が、全バージョンでリセットされます。</value>
+  </data>
+  <data name="Your PUMBILITY, your titles and your folder progress are reset on {0}." xml:space="preserve">
+    <value>{0}のPUMBILITY、称号、フォルダ進捗がリセットされます。</value>
   </data>
   <data name="your real top 50 against theirs, by type" xml:space="preserve">
     <value>あなたの実際のトップ50と彼らのものを、タイプ別に</value>
@@ -16631,6 +17582,9 @@
   <data name="Your scores" xml:space="preserve">
     <value>あなたのスコア</value>
   </data>
+  <data name="Your scores and progress stop showing to everyone else." xml:space="preserve">
+    <value>スコアと進捗が、ほかの人には表示されなくなります。</value>
+  </data>
   <data name="Your scores are all in {0}." xml:space="preserve">
     <value>スコアはすべて {0} にあります。</value>
   </data>
@@ -16652,8 +17606,17 @@
   <data name="Your scores will be visible" xml:space="preserve">
     <value>スコアが公開されます</value>
   </data>
+  <data name="Your scores, on any list" xml:space="preserve">
+    <value>リストに並ぶあなたのスコア</value>
+  </data>
+  <data name="Your scores, once it’s undone" xml:space="preserve">
+    <value>取り消した後のスコア</value>
+  </data>
   <data name="Your scores, plates and player profile, on every mix you've played." xml:space="preserve">
     <value>プレイしたすべてのバージョンのスコア、プレート、プレイヤープロフィール。</value>
+  </data>
+  <data name="Your scores, your page and your place on the boards." xml:space="preserve">
+    <value>スコア、ページ、ランキングでの順位を、誰が見られるかの設定です。</value>
   </data>
   <data name="Your scores, your plates and your player profile, on every mix you've played. It cannot record scores, change anything, or act as you." xml:space="preserve">
     <value>プレイしたすべてのバージョンのスコア、プレート、プレイヤープロフィール。スコアの記録や変更、あなたとして振る舞うことはできません。</value>
@@ -16715,6 +17678,9 @@
   <data name="Your tools" xml:space="preserve">
     <value>あなたのツール</value>
   </data>
+  <data name="Your tools go on working." xml:space="preserve">
+    <value>あなたのツールは引き続き動作します。</value>
+  </data>
   <data name="Your tools, their keys, and how they hear about new scores." xml:space="preserve">
     <value>あなたのツール、そのキー、そして新しいスコアの受け取り方。</value>
   </data>
@@ -16736,6 +17702,12 @@
   <data name="Your turn." xml:space="preserve">
     <value>次の方、​どうぞ。</value>
   </data>
+  <data name="Your two accounts" xml:space="preserve">
+    <value>2つのアカウント</value>
+  </data>
+  <data name="Your two accounts, afterwards" xml:space="preserve">
+    <value>統合後の2つのアカウント</value>
+  </data>
   <data name="Your type" xml:space="preserve">
     <value>プレイスタイル</value>
   </data>
@@ -16744,6 +17716,9 @@
   </data>
   <data name="Your username and password are sent directly to piugame.com and are never stored" xml:space="preserve">
     <value>ユーザー名とパスワードはpiugame.comへ直接送信され、保存されることはありません</value>
+  </data>
+  <data name="Your username and password go straight to piugame.com and are never stored." xml:space="preserve">
+    <value>ユーザー名とパスワードはpiugame.comに直接送られ、保存されません。</value>
   </data>
   <data name="Your whole community, or everyone under your flag, played on the same day." xml:space="preserve">
     <value>コミュニティか旗の仲間が、全員同じ日に踏みました。</value>
@@ -16783,6 +17758,24 @@
   </data>
   <data name="You’re not on it yet" xml:space="preserve">
     <value>まだランキングに載っていません</value>
+  </data>
+  <data name="You’re not on this board yet. It starts with your first scores on {0}." xml:space="preserve">
+    <value>まだこのランキングに載っていません。{0}のスコアが入ると載ります。</value>
+  </data>
+  <data name="You’re off every board and your page is hidden. Your game tag is cleared, and you’re signed out everywhere." xml:space="preserve">
+    <value>すべてのランキングから外れ、ページは非表示になります。ゲームタグは消え、すべての端末でログアウトされます。</value>
+  </data>
+  <data name="You’re signed in to {0}, so you’re signed out. Sign in again to go on as {1}." xml:space="preserve">
+    <value>今は{0}にログインしているため、ログアウトされます。もう一度ログインすると、{1}として続けられます。</value>
+  </data>
+  <data name="You’re signed out and hidden. Sign in before then to cancel." xml:space="preserve">
+    <value>ログアウトされ、プロフィールは非表示になりました。それまでにログインすれば取り消せます。</value>
+  </data>
+  <data name="You’re the creator of {0} communities." xml:space="preserve">
+    <value>あなたは{0}個のコミュニティの作成者です。</value>
+  </data>
+  <data name="You’re the creator of {0} community." xml:space="preserve">
+    <value>あなたは{0}個のコミュニティの作成者です。</value>
   </data>
   <data name="You’ve passed all of these" xml:space="preserve">
     <value>すべてクリア済みです</value>
@@ -16850,6 +17843,9 @@
   <data name="{0} added to the draw" xml:space="preserve">
     <value>{0}を抽選結果に追加しました</value>
   </data>
+  <data name="{0} admin" xml:space="preserve">
+    <value>管理者{0}人</value>
+  </data>
   <data name="{0} admins" xml:space="preserve">
     <value>管理者 {0} 人</value>
   </data>
@@ -16910,6 +17906,9 @@
   <data name="{0} bests" xml:space="preserve">
     <value>自己ベスト{0}件</value>
   </data>
+  <data name="{0} better" xml:space="preserve">
+    <value>{0}点アップ</value>
+  </data>
   <data name="{0} board" xml:space="preserve">
     <value>{0} ボード</value>
   </data>
@@ -16924,6 +17923,9 @@
   </data>
   <data name="{0} broke" xml:space="preserve">
     <value>{0}人Break Off</value>
+  </data>
+  <data name="{0} broken" xml:space="preserve">
+    <value>Break Off {0}件</value>
   </data>
   <data name="{0} broken runs made it to the end" xml:space="preserve">
 	  <value>{0}回の失敗プレイが最後まで完走</value>
@@ -16981,6 +17983,9 @@
   </data>
   <data name="{0} chart passed: {1}." xml:space="preserve">
     <value>{0}譜面クリア：{1}</value>
+  </data>
+  <data name="{0} chart went back to what you had, and {1} went away." xml:space="preserve">
+    <value>{0}譜面のスコアが元に戻り、{1}譜面のスコアが消えました。</value>
   </data>
   <data name="{0} chart where nobody here has a better score" xml:space="preserve">
     <value>{0}譜面 ここでは敵なし</value>
@@ -17065,6 +18070,9 @@
   </data>
   <data name="{0} charts the official rankings undercount" xml:space="preserve">
     <value>公開ランキングで実際より少なく数えられている譜面 {0}</value>
+  </data>
+  <data name="{0} charts went back to what you had, and {1} went away." xml:space="preserve">
+    <value>{0}譜面のスコアが元に戻り、{1}譜面のスコアが消えました。</value>
   </data>
   <data name="{0} charts were re-stepped." xml:space="preserve">
     <value>{0} 件の譜面が変更されました。</value>
@@ -17213,6 +18221,12 @@
   <data name="{0} folder first" xml:space="preserve">
     <value>{0}フォルダ初</value>
   </data>
+  <data name="{0} folder lamp" xml:space="preserve">
+    <value>フォルダランプ{0}個</value>
+  </data>
+  <data name="{0} folder lamps" xml:space="preserve">
+    <value>フォルダランプ{0}個</value>
+  </data>
   <data name="{0} folders at 90% or better" xml:space="preserve">
     <value>{0}フォルダが90%以上</value>
   </data>
@@ -17233,6 +18247,18 @@
   </data>
   <data name="{0} gap" xml:space="preserve">
     <value>{0} の休憩</value>
+  </data>
+  <data name="{0} go away" xml:space="preserve">
+    <value>{0}件が消える</value>
+  </data>
+  <data name="{0} go back" xml:space="preserve">
+    <value>{0}件が元に戻る</value>
+  </data>
+  <data name="{0} goes away" xml:space="preserve">
+    <value>{0}件が消える</value>
+  </data>
+  <data name="{0} goes back" xml:space="preserve">
+    <value>{0}件が元に戻る</value>
   </data>
   <data name="{0} Goods" xml:space="preserve">
     <value>Good {0}</value>
@@ -17315,14 +18341,29 @@
   <data name="{0} in your pool that no peer holds" xml:space="preserve">
     <value>あなたのプールにあって持っているピアがいない譜面 {0}</value>
   </data>
+  <data name="{0} is back as it was: its game tag, and public if it was." xml:space="preserve">
+    <value>{0}は元どおりになります。ゲームタグが戻り、公開していた場合はまた公開になります。</value>
+  </data>
+  <data name="{0} is back as it was: {1} score, its game tag, and public if it was." xml:space="preserve">
+    <value>{0}は元どおりになります。スコア{1}件とゲームタグが戻り、公開していた場合はまた公開になります。</value>
+  </data>
+  <data name="{0} is back as it was: {1} scores, its game tag, and public if it was." xml:space="preserve">
+    <value>{0}は元どおりになります。スコア{1}件とゲームタグが戻り、公開していた場合はまた公開になります。</value>
+  </data>
   <data name="{0} is half-double. Cleared with no mark: leave {1} empty." xml:space="preserve">
     <value>{0} はハーフダブル。マークなしでクリアした場合は {1} を空欄にします。</value>
+  </data>
+  <data name="{0} is hidden, and deleted on {1}." xml:space="preserve">
+    <value>{0}は非表示になり、{1}に削除されます。</value>
   </data>
   <data name="{0} is not in {1} — the whole song left." xml:space="preserve">
     <value>{0} は {1} に収録されていません — 曲ごと削除されました。</value>
   </data>
   <data name="{0} is on the board, #{1}" xml:space="preserve">
     <value>{0}で{1}位にランクインしました</value>
+  </data>
+  <data name="{0} is part of an earlier merge that can still be undone, until {1}." xml:space="preserve">
+    <value>{0}は以前の統合の対象で、その統合は{1}まで取り消せます。</value>
   </data>
   <data name="{0} is the only one so far" xml:space="preserve">
     <value>{0}さんだけが参加中</value>
@@ -17399,6 +18440,9 @@
   <data name="{0} MB" xml:space="preserve">
     <value>{0}MB</value>
   </data>
+  <data name="{0} member" xml:space="preserve">
+    <value>メンバー{0}人</value>
+  </data>
   <data name="{0} members" xml:space="preserve">
     <value>メンバー{0}人</value>
   </data>
@@ -17459,6 +18503,15 @@
   <data name="{0} more haven’t passed it" xml:space="preserve">
     <value>あと{0}人が未クリア</value>
   </data>
+  <data name="{0} more haven’t passed it, 1 of them broke." xml:space="preserve">
+    <value>ほかに{0}人がまだクリアしておらず、うち1人はBreak Offです。</value>
+  </data>
+  <data name="{0} more haven’t passed it, {1} of them broke." xml:space="preserve">
+    <value>ほかに{0}人がまだクリアしておらず、うち{1}人はBreak Offです。</value>
+  </data>
+  <data name="{0} more haven’t passed it." xml:space="preserve">
+    <value>ほかに{0}人が、まだクリアしていません。</value>
+  </data>
   <data name="{0} more keep their profile private." xml:space="preserve">
     <value>他 {0} 人はプロフィールを非公開にしています。</value>
   </data>
@@ -17497,6 +18550,9 @@
   </data>
   <data name="{0} new · {1} upscored" xml:space="preserve">
     <value>新規 {0} · 更新 {1}</value>
+  </data>
+  <data name="{0} new, {1} improved" xml:space="preserve">
+    <value>{0}件追加、{1}件更新</value>
   </data>
   <data name="{0} not enough data" xml:space="preserve">
     <value>{0} はデータ不足</value>
@@ -17765,8 +18821,14 @@
   <data name="{0} open" xml:space="preserve">
     <value>残り {0}</value>
   </data>
+  <data name="{0} open {1} again, and no longer this account." xml:space="preserve">
+    <value>{0}でログインすると、このアカウントではなく、また{1}が開きます。</value>
+  </data>
   <data name="{0} opened {1} of {2} sessions." xml:space="preserve">
     <value>{2}セッション中{1}回、1曲目は{0}でした。</value>
+  </data>
+  <data name="{0} opens {1} again, and no longer this account." xml:space="preserve">
+    <value>{0}でログインすると、このアカウントではなく、また{1}が開きます。</value>
   </data>
   <data name="{0} or more" xml:space="preserve">
     <value>{0}以上</value>
@@ -17834,6 +18896,9 @@
   <data name="{0} peers are from the official board." xml:space="preserve">
     <value>ピア {0} 人は公式ランキングからです。</value>
   </data>
+  <data name="{0} peers passed it, {1} of them scored higher" xml:space="preserve">
+    <value>ピア{0}人がクリア、うち{1}人があなたより高スコア</value>
+  </data>
   <data name="{0} per chart" xml:space="preserve">
     <value>1譜面あたり{0}</value>
   </data>
@@ -17893,6 +18958,9 @@
   </data>
   <data name="{0} player through the door." xml:space="preserve">
     <value>{0}人目​のご来店です。</value>
+  </data>
+  <data name="{0} player · {1} board-only" xml:space="preserve">
+    <value>{0}人 · ボードのみ{1}人</value>
   </data>
   <data name="{0} Players" xml:space="preserve">
     <value>{0}人</value>
@@ -18086,11 +19154,17 @@
   <data name="{0} rivals" xml:space="preserve">
     <value>ライバル {0} 人</value>
   </data>
+  <data name="{0} runs {1} now" xml:space="preserve">
+    <value>{0}さんが{1}の作成者になりました</value>
+  </data>
   <data name="{0} sat this one out." xml:space="preserve">
     <value>{0}さんは​今回​お休みです。</value>
   </data>
   <data name="{0} Saved!" xml:space="preserve">
     <value>{0}を保存しました！</value>
+  </data>
+  <data name="{0} score" xml:space="preserve">
+    <value>{0}スコア</value>
   </data>
   <data name="{0} scores" xml:space="preserve">
     <value>{0}スコア</value>
@@ -18134,6 +19208,9 @@
   <data name="{0} short of {1}" xml:space="preserve">
     <value>{0}点差で{1}を逃す</value>
   </data>
+  <data name="{0} singles {1} doubles" xml:space="preserve">
+    <value>シングル {0} ダブル {1}</value>
+  </data>
   <data name="{0} singles · {1} doubles" xml:space="preserve">
     <value>シングル{0}人 · ダブル{1}人</value>
   </data>
@@ -18175,6 +19252,12 @@
   </data>
   <data name="{0} stage breaks skipped: {1}." xml:space="preserve">
     <value>ステージブレイク {0} 件をスキップ: {1}。</value>
+  </data>
+  <data name="{0} stay, beaten since" xml:space="preserve">
+    <value>{0}件はその後更新したのでそのまま</value>
+  </data>
+  <data name="{0} stays, beaten since" xml:space="preserve">
+    <value>{0}件はその後更新したのでそのまま</value>
   </data>
   <data name="{0} step" xml:space="preserve">
     <value>{0}歩</value>
@@ -18248,11 +19331,17 @@
   <data name="{0} tool reading now" xml:space="preserve">
     <value>{0}個のツールが読み取り中</value>
   </data>
+  <data name="{0} tool stops reading your scores." xml:space="preserve">
+    <value>{0}個のツールが、スコアを読み取れなくなります。</value>
+  </data>
   <data name="{0} tools can read your scores." xml:space="preserve">
     <value>{0} 個のツールがあなたのスコアを読めます。</value>
   </data>
   <data name="{0} tools reading now" xml:space="preserve">
     <value>{0}個のツールが読み取り中</value>
+  </data>
+  <data name="{0} tools stop reading your scores." xml:space="preserve">
+    <value>{0}個のツールが、スコアを読み取れなくなります。</value>
   </data>
   <data name="{0} top score here" xml:space="preserve">
     <value>ここで1位の{0}譜面</value>
@@ -18538,6 +19627,12 @@
   </data>
   <data name="{0}: {1} or {2}, then the level." xml:space="preserve">
     <value>{0}：{1} か {2} の後にレベル。</value>
+  </data>
+  <data name="{0}: {1} player loses access." xml:space="preserve">
+    <value>{0}：{1}人のプレイヤーが使えなくなります。</value>
+  </data>
+  <data name="{0}: {1} players lose access." xml:space="preserve">
+    <value>{0}：{1}人のプレイヤーが使えなくなります。</value>
   </data>
   <data name="{0}: {1} plays, best {2}." xml:space="preserve">
     <value>{0}：​{1}回踏んで、​ベスト{2}点</value>

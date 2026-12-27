@@ -22,9 +22,18 @@ public sealed record ScoreShown(Chart Chart, PhoenixScore Score, PhoenixPlate? P
 
     private static readonly Example[] One = { new(ChartTypeCategory.Double, 23, 982_276, PhoenixPlate.TalentedGame, 7, 40) };
 
+    private static readonly Example[] OfASession =
+    {
+        new(ChartTypeCategory.Double, 23, 982_276, PhoenixPlate.TalentedGame, 7, 40),
+        new(ChartTypeCategory.Double, 22, 985_045, PhoenixPlate.MarvelousGame, 9, 45),
+        new(ChartTypeCategory.Double, 21, 975_520, PhoenixPlate.TalentedGame, 18, 51)
+    };
+
     public static MixEnum MixFor(MixEnum inView) => inView.UsesLegacyScoring() ? MixEnum.Phoenix2 : inView;
 
     public static Task<IReadOnlyList<ScoreShown>> FiveExamplesAsync(MixEnum mix, IMediator mediator) => FromTheCatalogAsync(Five, mix, mediator);
+
+    public static Task<IReadOnlyList<ScoreShown>> ASessionsExamplesAsync(MixEnum mix, IMediator mediator) => FromTheCatalogAsync(OfASession, mix, mediator);
 
     public static async Task<ScoreShown?> OneExampleAsync(MixEnum mix, IMediator mediator) => (await FromTheCatalogAsync(One, mix, mediator)).FirstOrDefault();
 
