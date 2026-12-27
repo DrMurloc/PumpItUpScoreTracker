@@ -299,7 +299,7 @@ public sealed class AccountPageTests : AccountTestBase
         var card = page.Find(".ac-mine");
         Assert.Equal("On the PUMBILITY leaderboard", card.QuerySelector("figcaption b")!.TextContent);
         Assert.Equal(new[] { "111 Tomas", "112 NIGHTJAR", "113 KESTREL9" }, card.QuerySelectorAll(".row").Select(row => $"{row.QuerySelector(".place")!.TextContent} {row.QuerySelector(".name")!.TextContent}"));
-        Assert.Equal(("Your place is from the scores you uploaded.", "/UploadPhoenixScores"), (card.QuerySelector(".ac-from p")!.TextContent.Trim(), card.QuerySelector(".ac-from > a")!.GetAttribute("href")));
+        Assert.Equal(("", "/UploadPhoenixScores"), (card.QuerySelector(".ac-from p")!.TextContent.Trim(), card.QuerySelector(".ac-from > a")!.GetAttribute("href")));
         Assert.Empty(OpenRows(page));
 
         var change = page.Find(".ac-cover");

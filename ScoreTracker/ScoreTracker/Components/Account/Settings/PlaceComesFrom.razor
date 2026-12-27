@@ -46,15 +46,15 @@
         _wasOnTheBoard = Board.Place.HasValue;
         if (Board.Place == null)
         {
-            var mixes = await Mediator.Send(new GetMixesWithScoresQuery(Player));
-            _line = mixes.Any(mix => mix.ScoreCount > 0) ? Line.OtherMixes : Line.NoScores;
+            var mixes = (await Mediator.Send(new GetMixesWithScoresQuery(Player))).Where(mix => mix.ScoreCount > 0).Select(mix => mix.Mix).ToArray();
+            _line = mixes.Length == 0 ? Line.NoScores : mixes.Contains(Mix) ? Line.None : Line.OtherMixes;
             return;
         }
 
         var last = (await Mediator.Send(new GetScoreSessionsQuery(Player)))
             .Where(session => session.Mix == Mix && session.Source == ScoreJournalEntry.OfficialImportSource)
             .MaxBy(session => session.StartedAt);
-        (_line, _importedAt) = last == null ? (Line.Uploaded, default) : (Line.LastImport, last.StartedAt);
+        (_line, _importedAt) = last == null ? (Mix.UsesLegacyScoring() ? Line.Uploaded : Line.None, default) : (Line.LastImport, last.StartedAt);
     }
 
     private enum Line

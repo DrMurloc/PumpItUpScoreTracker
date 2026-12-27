@@ -143,12 +143,16 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
 
     [Theory]
     [Trait("Verifies", "ACCOUNT-024")]
-    [InlineData("officialImport", MixEnum.Phoenix2, 112, "Your place is from your last import, 22 Dec 2026 UTC.")]
-    [InlineData("officialImport", MixEnum.Phoenix, 112, "Your place is from the scores you uploaded.")]
-    [InlineData("manual", MixEnum.Phoenix2, 112, "Your place is from the scores you uploaded.")]
-    [InlineData("officialImport", MixEnum.Phoenix, null, "You’re not on this board yet. It starts with your first scores on Phoenix 2.")]
-    public void UnderTheBoardStandsWhereYourPlaceIsFrom(string source, MixEnum mix, int? place, string line)
+    [InlineData(MixEnum.Phoenix2, "officialImport", MixEnum.Phoenix2, 112, "Your place is from your last import, 22 Dec 2026 UTC.")]
+    [InlineData(MixEnum.Phoenix2, "officialImport", MixEnum.Phoenix, 112, "")]
+    [InlineData(MixEnum.Phoenix2, "manual", MixEnum.Phoenix2, 112, "")]
+    [InlineData(MixEnum.Phoenix, "officialImport", MixEnum.Phoenix2, 112, "")]
+    [InlineData(MixEnum.XX, "officialImport", MixEnum.Phoenix2, 112, "Your place is from the scores you uploaded.")]
+    [InlineData(MixEnum.Phoenix2, "officialImport", MixEnum.Phoenix, null, "You’re not on this board yet. It starts with your first scores on Phoenix 2.")]
+    [InlineData(MixEnum.Phoenix, "officialImport", MixEnum.Phoenix, null, "")]
+    public void UnderTheBoardStandsWhereYourPlaceIsFrom(MixEnum inView, string source, MixEnum mix, int? place, string line)
     {
+        UiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(inView);
         Board = Board with { Place = place };
         Mediator.Setup(m => m.Send(It.IsAny<GetScoreSessionsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { Session(source, mix, LastImport), Session(source, mix, LastImport.AddDays(-9)), Session("manual", MixEnum.Phoenix2, LastImport.AddDays(1)) });
