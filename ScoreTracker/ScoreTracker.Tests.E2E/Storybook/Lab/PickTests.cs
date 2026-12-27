@@ -95,7 +95,7 @@ public sealed class PickTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Number("percent")).ToBeFocusedAsync();
         await Expect(Box("rule-holds")).ToHaveTextAsync("percent, 10 %, 3 places");
 
-        await Page.Keyboard.PressAsync("ControlOrMeta+a");
+        await Number("percent").SelectTextAsync();
         await Page.Keyboard.PressAsync("5");
         await Box("rules").GetByText("Nothing glows").ClickAsync();
         await ExpectPickedAsync("rules", "0");
@@ -104,7 +104,7 @@ public sealed class PickTests(StorybookFixture storybook) : LabTest(storybook)
 
         await Number("places").FocusAsync();
         await ExpectPickedAsync("rules", "0");
-        await Page.Keyboard.PressAsync("ControlOrMeta+a");
+        await Number("places").SelectTextAsync();
         await Page.Keyboard.PressAsync("7");
         await ExpectPickedAsync("rules", "2");
         await Expect(Box("rule-holds")).ToHaveTextAsync("places, 5 %, 7 places");
