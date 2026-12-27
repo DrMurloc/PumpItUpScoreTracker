@@ -5,10 +5,10 @@
 @attribute [AnswersKey("Enter", "Opens the player, or the board.")]
 @inject IStringLocalizer L
 
-<li @attributes="More" class="piu-news" data-mark="@(Mark == PlayerMark.Country ? null : Mark.Word())" data-run="@((One == null).When())">
+<li @attributes="Marks" class="piu-news" data-run="@((One == null).When())">
     <PlayerFace Player="Player" Size="ArtSize.Tile" Hidden="true" />
     <span class="who">
-        <PlayerName Player="Player" Mark="Mark" Face="false" Flag="false" />
+        <span class="by"><PlayerName Player="Player" Face="false" Flag="false" />@PlayerSigns.In(_whose, MarkOf, L, Player)</span>
         @if (One is { } one)
         {
             <a class="on" href="@one.Href" data-chart="@one.Chart.Id"><DifficultyBubble Chart="one.Chart" Mix="one.Chart.Mix" /><span class="name" translate="no">@one.Chart.Song.Name</span></a>
@@ -28,6 +28,8 @@
 </li>
 
 @code {
+    private PlayerGroups? _whose;
+
     [Parameter]
     [EditorRequired]
     [Says("Who did it.")]
@@ -36,6 +38,14 @@
     [Parameter]
     [Says("As in a board’s row, with the same tint and the same bars.")]
     public PlayerMark Mark { get; set; }
+
+    [Parameter]
+    [Says("The groups its page can narrow to, as on OpenBoard, and the one that’s picked.")]
+    public PlayerGroups? Groups { get; set; }
+
+    [Parameter]
+    [Says("With `Groups`: the mark in each group the row shows in, everybody among them, by the group’s `Id`, without the group’s own sign.")]
+    public IReadOnlyDictionary<string, PlayerMark>? MarkIn { get; set; }
 
     [Parameter]
     [EditorRequired]
@@ -53,6 +63,16 @@
 
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private IReadOnlyDictionary<string, object> Marks => _whose.Marked(group => [("data-mark", MarkOf(group) == PlayerMark.Country ? null : MarkOf(group).Word())],
+        _whose?.All.Count < Groups?.All.Count ? More.With(_whose.Only(_whose.All.Select(group => group.Id)).Select(mark => (mark.Key, (object?)mark.Value)).ToArray()) : More);
+
+    protected override void OnParametersSet()
+    {
+        _whose = Groups == null || MarkIn == null ? null : Groups with { All = Groups.All.Where(group => MarkIn.ContainsKey(group.Id)).ToArray() };
+    }
+
+    private PlayerMark MarkOf(PlayerGroup? group) => group == null ? Mark : MarkIn!.GetValueOrDefault(group.Id);
 
     private NewsEntry? One => Entries.Count == 1 ? Entries[0] : null;
 

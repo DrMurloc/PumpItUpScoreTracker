@@ -170,7 +170,7 @@ public static class Stories
             Lede = "The names of the parts of a page, with a line under the one you are on.",
             OtherWords = "navigation section nav subpages underline panels",
             Components = [typeof(Tabs)],
-            Records = [typeof(TabItem)],
+            Records = [typeof(TabItem), typeof(PlayerGroups), typeof(PlayerGroup)],
             WorksWith = WorksWith.TheBrowser,
             Picture = TabsPage.Picture,
             PictureWidth = 260
@@ -729,7 +729,7 @@ public static class Stories
             Lede = "What one player did: a chart, a score, their place, and when.",
             OtherWords = "feed activity latest recent news event import passed you",
             Components = [typeof(NewsRow)],
-            Records = [typeof(NewsEntry), typeof(PlayerCard)],
+            Records = [typeof(NewsEntry), typeof(PlayerCard), typeof(PlayerGroups), typeof(PlayerGroup)],
             Picture = NewsRowPage.Picture,
             PictureWidth = 420
         },

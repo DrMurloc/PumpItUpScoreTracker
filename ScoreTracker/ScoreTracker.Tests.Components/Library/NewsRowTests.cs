@@ -51,6 +51,24 @@ public sealed class NewsRowTests : ComponentTestBase
         Assert.Empty(row.FindAll(".piu-plate"));
     }
 
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-013")]
+    [InlineData("everyone", "both", "Rival, In your communities")]
+    [InlineData("rivals", "community", "In your communities")]
+    [InlineData("owls", "rival", "Rival")]
+    [InlineData("states", null, "")]
+    public void InAGroupItGoesWithoutTheGroupsOwnSignAndIsThereOnlyInTheGroupsThePlayerIsIn(string picked, string? tint, string signs)
+    {
+        var groups = new PlayerGroups(new[] { "everyone", "rivals", "owls", "states" }.Select(id => new PlayerGroup(id, id)).ToArray(), picked);
+
+        var row = RenderComponent<NewsRow>(p => p.Add(n => n.Player, SamplePlayers.Twistr).Add(n => n.Entries, [OnDigitalis]).Add(n => n.At, OnThursday).Add(n => n.Groups, groups)
+            .Add(n => n.MarkIn, new Dictionary<string, PlayerMark> { ["everyone"] = PlayerMark.Both, ["rivals"] = PlayerMark.Community, ["owls"] = PlayerMark.Rival }));
+
+        Assert.Equal(("everyone rivals owls", tint == null), (row.Find("li").GetAttribute("data-whose"), row.Find("li").HasAttribute("hidden")));
+        if (tint != null) Assert.Equal(tint, row.Find("li").GetAttribute("data-mark"));
+        Assert.Equal(signs, string.Join(", ", row.FindAll(".piu-sign:not([hidden]) > svg").Where(_ => tint != null).Select(sign => sign.GetAttribute("aria-label"))));
+    }
+
     private IRenderedComponent<NewsRow> Draw(IReadOnlyList<NewsEntry> entries, string? says = null) => RenderComponent<NewsRow>(p => p.Add(n => n.Player, SamplePlayers.Twistr).Add(n => n.Mark, PlayerMark.Rival)
         .Add(n => n.Entries, entries).Add(n => n.At, OnThursday).Add(n => n.Says, says));
 }

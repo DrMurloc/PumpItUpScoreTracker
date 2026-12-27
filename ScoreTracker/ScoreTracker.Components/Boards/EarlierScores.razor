@@ -35,8 +35,6 @@
 
     private static readonly PlayerGroups Everybody = new([new PlayerGroup("", "")], "");
 
-    private static readonly PlayerMark[] Signs = [PlayerMark.You, PlayerMark.Rival, PlayerMark.Community, PlayerMark.Country];
-
     private PlayerGroups _whose = Everybody;
     private Line[] _lines = [];
 
@@ -85,21 +83,14 @@
         }).ToArray();
     }
 
-    private PlayerMark MarkIn(EarlierScore score, string group) => Groups == null ? score.Mark : score.In[group];
-
-    private static bool HasSign(PlayerMark mark, PlayerMark sign) => mark == sign || (mark == PlayerMark.Both && sign is PlayerMark.Rival or PlayerMark.Community);
-
     private IReadOnlyDictionary<string, object>? OnlyIn(IReadOnlyCollection<string> groups, int of) => groups.Count == of ? null : _whose.Only(groups);
 
     private RenderFragment Drawn(Line line) => @<li @attributes="OnlyIn(line.Shown, _whose.All.Count)" data-at="@(Groups == null ? null : line.At)" data-later="@line.ThenAlsoIn">
         <span class="who"><PlayerName Player="line.Score.Player" Flag="false" />@SignsOf(line)</span><Time At="line.Score.On" As="TimeStyle.Date" /><Score Value="new ScoreEntry(line.Score.Score)" Mix="Mix" Size="Size.Small" />
     </li>;
 
-    private RenderFragment SignsOf(Line line) => @<text>@foreach (var sign in Signs)
-    {
-        var having = line.In.Where(group => HasSign(MarkIn(line.Score, group), sign)).ToArray();
-        @if (having.Length > 0) {@PlayerSigns.Of(sign, L, player: line.Score.Player, whose: OnlyIn(having, line.In.Length))}
-    }</text>;
+    private RenderFragment SignsOf(Line line) => Groups == null ? PlayerSigns.In(null, _ => line.Score.Mark, L, line.Score.Player)
+        : PlayerSigns.In(_whose with { All = _whose.All.Where(group => line.In.Contains(group.Id)).ToArray() }, group => line.Score.In[group!.Id], L, line.Score.Player);
 
     private sealed record Line(EarlierScore Score, int At, string[] AtFirst, string[] Later)
     {

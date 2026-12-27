@@ -78,6 +78,20 @@ public sealed class TabsTests : ComponentTestBase
         Assert.Single(tabs.FindAll("[role=tabpanel]:not([hidden])"));
     }
 
+    [Theory]
+    [InlineData("everyone", "13")]
+    [InlineData("rivals", "4")]
+    [InlineData("owls", null)]
+    [InlineData("crew", "13")]
+    public void OnAPageWithGroupsTheCountIsTheOneOfTheGroupThatIsPicked(string picked, string? count)
+    {
+        var groups = new PlayerGroups(new[] { "everyone", "rivals", "owls", "crew" }.Select(id => new PlayerGroup(id, id)).ToArray(), picked);
+
+        var tabs = Draw([new("Latest", "/Latest") { Count = 13, CountIn = new Dictionary<string, int> { ["rivals"] = 4, ["owls"] = 0 } }], p => p.Add(t => t.Groups, groups));
+
+        Assert.Equal(count, tabs.FindAll(".piu-count:not([hidden])").Select(each => each.TextContent).SingleOrDefault());
+    }
+
     [Fact]
     public void ACountStandsBehindTheNameKeepsItsPlaceWhileItComesAndNoneSaysNothing()
     {

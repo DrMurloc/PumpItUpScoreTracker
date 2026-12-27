@@ -21,8 +21,6 @@ else
 
     private readonly string _more = $"row-{Guid.NewGuid():N}"[..12];
 
-    private static readonly PlayerMark[] Signs = [PlayerMark.You, PlayerMark.Rival, PlayerMark.Community, PlayerMark.Country];
-
     private BoardLook<T> _look = null!;
     private PlayerGroups? _groups;
 
@@ -100,14 +98,10 @@ else
 
     private bool HasColumn(int at) => !_look.Columns[at].InAGroup || _groups?.All.Any(_look.IsNarrowed) == true;
 
-    private bool HasSign(PlayerMark sign, PlayerGroup? group) => MarkIn(group) == sign || (MarkIn(group) == PlayerMark.Both && sign is PlayerMark.Rival or PlayerMark.Community);
-
-    private IEnumerable<(PlayerMark Sign, IReadOnlyDictionary<string, object>? Whose)> SignsHere => Signs.Where(sign => _groups?.All.Any(group => HasSign(sign, group)) ?? HasSign(sign, null)).Select(sign => (sign, OnlyWhere(group => HasSign(sign, group))));
-
     private RenderFragment Row => @<li @attributes="Marks" data-press="@((Opens || Way != null || Goes).When())">
         @PlacesHere
         <span class="change">@if (!_look.IsStill && Entry.Place is { } place) {<Change By="@(Entry.Was - place)" Of="ChangeKind.Places" />}</span>
-        <span class="who"><PlayerName Player="Entry.Player" Plain="Goes" Face="Size != Size.Small" Flag="Size != Size.Small" />@foreach (var (sign, whose) in SignsHere) {@PlayerSigns.Of(sign, L, "piu-sign gives", Entry.Player, whose)}@if (Entry.Tag != null) {<Tag Words="@Entry.Tag" />}</span>
+        <span class="who"><PlayerName Player="Entry.Player" Plain="Goes" Face="Size != Size.Small" Flag="Size != Size.Small" />@PlayerSigns.In(_groups, MarkIn, L, Entry.Player, "piu-sign gives")@if (Entry.Tag != null) {<Tag Words="@Entry.Tag" />}</span>
         @if (CellContent != null)
         {
             @CellContent

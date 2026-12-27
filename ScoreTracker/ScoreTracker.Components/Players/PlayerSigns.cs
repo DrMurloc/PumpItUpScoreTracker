@@ -5,6 +5,18 @@ namespace ScoreTracker.Components;
 
 internal static class PlayerSigns
 {
+    private static readonly PlayerMark[] Each = [PlayerMark.You, PlayerMark.Rival, PlayerMark.Community, PlayerMark.Country];
+
+    public static RenderFragment In(PlayerGroups? groups, Func<PlayerGroup?, PlayerMark> markIn, IStringLocalizer l, PlayerCard player, string you = "piu-sign") => builder =>
+    {
+        foreach (var sign in Each)
+        {
+            var having = groups?.All.Where(group => Has(markIn(group), sign)).Select(group => group.Id).ToArray();
+            if (having == null ? !Has(markIn(null), sign) : having.Length == 0) continue;
+            builder.AddContent(0, Of(sign, l, you, player, having == null || having.Length == groups!.All.Count ? null : groups.Only(having)));
+        }
+    };
+
     public static RenderFragment Of(PlayerMark mark, IStringLocalizer l, string you = "piu-sign", PlayerCard? player = null, IReadOnlyDictionary<string, object>? whose = null) => builder =>
     {
         if (mark == PlayerMark.You)
@@ -25,6 +37,8 @@ internal static class PlayerSigns
         builder.AddComponentParameter(9, nameof(CountrySign.More), whose);
         builder.CloseComponent();
     };
+
+    private static bool Has(PlayerMark mark, PlayerMark sign) => mark == sign || (mark == PlayerMark.Both && sign is PlayerMark.Rival or PlayerMark.Community);
 
     private static RenderFragment Sign(string color, string says, IconName picture, IReadOnlyDictionary<string, object>? whose) => builder =>
     {

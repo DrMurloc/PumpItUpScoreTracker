@@ -107,6 +107,7 @@
 .piu-news[data-mark]{background:color-mix(in srgb,var(--m) 11%,transparent);box-shadow:inset 3px 0 0 var(--m),inset -3px 0 0 var(--m)}
 .piu-news[data-mark=both]{background:linear-gradient(90deg,color-mix(in srgb,var(--rival) 12%,transparent) 0 50%,color-mix(in srgb,var(--community) 12%,transparent) 50% 100%);box-shadow:inset 3px 0 0 var(--rival),inset -3px 0 0 var(--community)}
 .piu-news>.who{display:grid;justify-items:start;gap:.125rem;min-width:0}
+.piu-news .by{display:flex;align-items:center;min-width:0;max-width:100%}
 .piu-news a.piu-player{z-index:1}
 .piu-news .on{display:flex;align-items:center;gap:.375rem;min-width:0;max-width:100%;font:500 var(--type-body)/1.2 var(--font-display);color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .piu-news .on::after{content:"";position:absolute;inset:0}
