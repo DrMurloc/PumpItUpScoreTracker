@@ -56,7 +56,14 @@ public sealed class EveryPage : IAsyncLifetime
                     window = await Window.OpenAsync(_storybook, visit.Opening);
                 }
 
-                _findings[visit].SetResult(await VisitAsync(window, visit));
+                var findings = await VisitAsync(window, visit);
+                if (visit.Press != null)
+                {
+                    await window.DisposeAsync();
+                    window = null;
+                }
+
+                _findings[visit].SetResult(findings);
             }
             catch (Exception problem)
             {
