@@ -433,6 +433,9 @@
   <data name="30 days" xml:space="preserve">
     <value>30 murgl</value>
   </data>
+  <data name="4 weeks ago" xml:space="preserve">
+    <value>4 grrglmurg mrgla</value>
+  </data>
   <data name="5 misses or fewer" xml:space="preserve">
     <value>5 mrglargl ol mgl</value>
   </data>
@@ -549,6 +552,9 @@
   </data>
   <data name="A Cool Million" xml:space="preserve">
     <value>A Urmo Blurrrrrrg</value>
+  </data>
+  <data name="A day in the last four weeks" xml:space="preserve">
+    <value>A grgl mrp mrp blgrlmrgl glurg grrglmurg</value>
   </data>
   <data name="A deleted community" xml:space="preserve">
     <value>Grombro plglmurgblub</value>
@@ -1528,6 +1534,9 @@
   </data>
   <data name="Back to back, from here" xml:space="preserve">
     <value>Arglblgrl grgl arglblgrl, romurg blubmorg</value>
+  </data>
+  <data name="Back to now" xml:space="preserve">
+    <value>Arglblgrl grgl magl</value>
   </data>
   <data name="Back to sliders" xml:space="preserve">
     <value>Bagro ro prglprgl</value>
@@ -5635,6 +5644,9 @@
   <data name="Last 30 days" xml:space="preserve">
     <value>Blgrlmrgl 30 grrglmrgl</value>
   </data>
+  <data name="Last 7 days" xml:space="preserve">
+    <value>Blgrlmrgl 7 grrglmrgl</value>
+  </data>
   <data name="Last 90 days" xml:space="preserve">
     <value>Blgrlmrgl 90 grrglmrgl</value>
   </data>
@@ -7640,6 +7652,9 @@
   <data name="Now You Can Play the Game" xml:space="preserve">
     <value>Magl Blub Grorp Grrglgrrgl mrp Glorgargl</value>
   </data>
+  <data name="Now, the last seven days" xml:space="preserve">
+    <value>Magl, mrp blgrlmrgl murggorm grrglmrgl</value>
+  </data>
   <data name="NPS" xml:space="preserve">
     <value>NPS</value>
   </data>
@@ -8892,6 +8907,9 @@
   </data>
   <data name="Play sessions, newest first" xml:space="preserve">
     <value>Grrglgrrgl glorgmaglgro, grglmurp murpargl</value>
+  </data>
+  <data name="Play the last four weeks" xml:space="preserve">
+    <value>Grrglgrrgl mrp blgrlmrgl glurg grrglmurg</value>
   </data>
   <data name="Play this week" xml:space="preserve">
     <value>Lurg grglmrp plglmorg</value>
@@ -12905,6 +12923,9 @@
   <data name="Those assume perfects in between. On greats the same three cost {0}, {1} and {2} notes." xml:space="preserve">
     <value>Grglblarg glplgl plglgrglurg mrp blgrlarglblgrl. Lurg blarggl mrp blubmurm morgmr lurgmagl {0}, {1} ro {2} roblub.</value>
   </data>
+  <data name="Those who played in the last 7 days, the latest first" xml:space="preserve">
+    <value>Grglblarg arg blubrgl mrp mrp blgrlmrgl 7 grrglmrgl, mrp murgm murpargl</value>
+  </data>
   <data name="Threats or harassment" xml:space="preserve">
     <value>Grrarg ap murglmrgl</value>
   </data>
@@ -15654,6 +15675,12 @@
   <data name="{0} day" xml:space="preserve">
     <value>{0} grgl</value>
   </data>
+  <data name="{0} day in four weeks" xml:space="preserve">
+    <value>{0} grgl mrp glurg grrglmurg</value>
+  </data>
+  <data name="{0} day with {1} in four weeks" xml:space="preserve">
+    <value>{0} grgl glgrgl {1} mrp glurg grrglmurg</value>
+  </data>
   <data name="{0} days" xml:space="preserve">
     <value>{0} grrglmrgl</value>
   </data>
@@ -15663,11 +15690,17 @@
   <data name="{0} days away, then back." xml:space="preserve">
     <value>{0} grrglmrgl blo, mrplurg arglblgrl.</value>
   </data>
+  <data name="{0} days in four weeks" xml:space="preserve">
+    <value>{0} grrglmrgl mrp glurg grrglmurg</value>
+  </data>
   <data name="{0} days left" xml:space="preserve">
     <value>{0} gralp lurgo</value>
   </data>
   <data name="{0} days old" xml:space="preserve">
     <value>{0} grrglmrgl rgl</value>
+  </data>
+  <data name="{0} days with {1} in four weeks" xml:space="preserve">
+    <value>{0} grrglmrgl glgrgl {1} mrp glurg grrglmurg</value>
   </data>
   <data name="{0} days without a step, on either game. Then, on {1}, you were back." xml:space="preserve">
     <value>{0} grrglmrgl momag a glorgmagl, ap arplo glorgargl. Mrplurg, ap {1}, blub glmagl arglblgrl.</value>

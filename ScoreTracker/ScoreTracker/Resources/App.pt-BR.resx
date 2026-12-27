@@ -433,6 +433,9 @@
   <data name="30 days" xml:space="preserve">
     <value>30 dias</value>
   </data>
+  <data name="4 weeks ago" xml:space="preserve">
+    <value>Há 4 semanas</value>
+  </data>
   <data name="5 misses or fewer" xml:space="preserve">
     <value>5 misses ou menos</value>
   </data>
@@ -549,6 +552,9 @@
   </data>
   <data name="A Cool Million" xml:space="preserve">
     <value>Um milhão limpinho</value>
+  </data>
+  <data name="A day in the last four weeks" xml:space="preserve">
+    <value>Um dia das últimas quatro semanas</value>
   </data>
   <data name="A deleted community" xml:space="preserve">
     <value>Uma comunidade excluída</value>
@@ -1521,6 +1527,9 @@
   </data>
   <data name="Back to back, from here" xml:space="preserve">
     <value>Seguidos, a partir daqui</value>
+  </data>
+  <data name="Back to now" xml:space="preserve">
+    <value>Voltar ao agora</value>
   </data>
   <data name="Back to sliders" xml:space="preserve">
     <value>Voltar às barras</value>
@@ -5617,6 +5626,9 @@
   <data name="Last 30 days" xml:space="preserve">
     <value>Últimos 30 dias</value>
   </data>
+  <data name="Last 7 days" xml:space="preserve">
+    <value>Últimos 7 dias</value>
+  </data>
   <data name="Last 90 days" xml:space="preserve">
     <value>Últimos 90 dias</value>
   </data>
@@ -7609,6 +7621,9 @@
   <data name="Now You Can Play the Game" xml:space="preserve">
     <value>Tutorial concluído</value>
   </data>
+  <data name="Now, the last seven days" xml:space="preserve">
+    <value>Agora, os últimos sete dias</value>
+  </data>
   <data name="NPS" xml:space="preserve">
     <value>NPS</value>
   </data>
@@ -8856,6 +8871,9 @@
   </data>
   <data name="Play sessions, newest first" xml:space="preserve">
     <value>Sessões de jogo, mais recentes primeiro</value>
+  </data>
+  <data name="Play the last four weeks" xml:space="preserve">
+    <value>Reproduzir as últimas quatro semanas</value>
   </data>
   <data name="Play this week" xml:space="preserve">
     <value>Jogar esta semana</value>
@@ -12847,6 +12865,9 @@
   <data name="Those assume perfects in between. On greats the same three cost {0}, {1} and {2} notes." xml:space="preserve">
     <value>Isso assume Perfects no meio. Com Greats, esses mesmos três custam {0}, {1} e {2} notas.</value>
   </data>
+  <data name="Those who played in the last 7 days, the latest first" xml:space="preserve">
+    <value>Quem jogou nos últimos 7 dias, mais recentes primeiro</value>
+  </data>
   <data name="Threats or harassment" xml:space="preserve">
     <value>Ameaças ou assédio</value>
   </data>
@@ -15586,6 +15607,12 @@
   <data name="{0} day" xml:space="preserve">
     <value>{0} dia</value>
   </data>
+  <data name="{0} day in four weeks" xml:space="preserve">
+    <value>{0} dia em quatro semanas</value>
+  </data>
+  <data name="{0} day with {1} in four weeks" xml:space="preserve">
+    <value>{0} dia com {1} em quatro semanas</value>
+  </data>
   <data name="{0} days" xml:space="preserve">
     <value>{0} dias</value>
   </data>
@@ -15595,11 +15622,17 @@
   <data name="{0} days away, then back." xml:space="preserve">
     <value>{0} dias de sumiço, e voltou.</value>
   </data>
+  <data name="{0} days in four weeks" xml:space="preserve">
+    <value>{0} dias em quatro semanas</value>
+  </data>
   <data name="{0} days left" xml:space="preserve">
     <value>Faltam {0} dias</value>
   </data>
   <data name="{0} days old" xml:space="preserve">
     <value>há {0} dias</value>
+  </data>
+  <data name="{0} days with {1} in four weeks" xml:space="preserve">
+    <value>{0} dias com {1} em quatro semanas</value>
   </data>
   <data name="{0} days without a step, on either game. Then, on {1}, you were back." xml:space="preserve">
     <value>{0} dias sem dar um passo, em nenhum dos dois jogos. E em {1}, olha você aí de novo.</value>
