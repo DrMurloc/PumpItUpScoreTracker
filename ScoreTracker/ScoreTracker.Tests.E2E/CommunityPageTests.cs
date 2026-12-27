@@ -108,6 +108,13 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(Session).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
     }
 
+    private async Task CutTheLineAsync()
+    {
+        await _page.RouteAsync("**/_blazor/**", route => route.AbortAsync());
+        await _page.EvaluateAsync("() => lines.forEach(line => line.close())");
+        await Expect(_page.Locator("#components-reconnect-modal")).ToHaveClassAsync(new Regex("components-reconnect-(show|failed)", RegexOptions.None, TimeSpan.FromSeconds(1)));
+    }
+
     private async Task StaysTheSamePageAsync(Func<Task> doing)
     {
         await _page.EvaluateAsync("() => { window.isTheSamePage = true; }");
@@ -142,9 +149,7 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
     {
         await SignInAsync("NIGHTJAR");
         await OpenAsync();
-        await _page.RouteAsync("**/_blazor/**", route => route.AbortAsync());
-        await _page.EvaluateAsync("() => lines.forEach(line => line.close())");
-        await Expect(_page.Locator("#components-reconnect-modal")).ToHaveClassAsync(new Regex("components-reconnect-(show|failed)", RegexOptions.None, TimeSpan.FromSeconds(1)));
+        await CutTheLineAsync();
 
         await Session.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "The one before" }).ClickAsync();
         await Expect(Session.Locator("[data-cm-name] .name")).ToHaveTextAsync("PlayerTwo");
@@ -164,6 +169,45 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
         await Face("PlayerTwo").ClickAsync();
         await Expect(Stat("Played")).ToHaveAttributeAsync("aria-pressed", "true");
         await Expect(Session.Locator("[data-cm-name] .name")).ToHaveTextAsync("PlayerTwo");
+    }
+
+    [Fact]
+    [Trait("Verifies", "CBOARD-012")]
+    public async Task ARowOpenedWhileTheConnectionIsGoneGetsItsTopChartsOnceItIsBack()
+    {
+        await SignInAsync("NIGHTJAR");
+        await OpenAsync();
+        await CutTheLineAsync();
+        await RowOf("PlayerOne").Locator(".open").ClickAsync();
+        await Expect(RowOf("PlayerOne").Locator(".cm-open")).ToBeVisibleAsync();
+        await Expect(RowOf("PlayerOne").Locator(".cm-open")).Not.ToContainTextAsync("Top charts");
+
+        await StaysTheSamePageAsync(async () =>
+        {
+            await _page.UnrouteAsync("**/_blazor/**");
+            await Expect(_page.Locator("#components-reconnect-modal.components-reconnect-hide")).ToHaveCountAsync(1, new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
+
+            await Expect(RowOf("PlayerOne").Locator(".cm-open")).ToContainTextAsync("Top charts");
+            await Expect(RowOf("PlayerOne").Locator(".piu-empty")).ToHaveTextAsync("Communities: No scores in this mix yet");
+        });
+    }
+
+    [Theory]
+    [InlineData(".piu-pager > .no >> nth=1")]
+    [InlineData(".row.pinned a.go")]
+    [Trait("Verifies", "CBOARD-011")]
+    public async Task WithTheConnectionGoneTheLinksToAPageOpenThatPage(string link)
+    {
+        await SignInAsync("NIGHTJAR");
+        await OpenAsync();
+        await CutTheLineAsync();
+
+        await _page.Locator(link).ClickAsync();
+
+        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Community/Leaderboard?CommunityName=Example+Crew&Board=Combined&Page=2");
+        await _page.UnrouteAsync("**/_blazor/**");
+        await _page.ReloadAsync();
+        await Expect(RowOf("NIGHTJAR")).ToHaveAttributeAsync("data-mark", "you", new LocatorAssertionsToHaveAttributeOptions { Timeout = 60_000 });
     }
 
     [Fact]

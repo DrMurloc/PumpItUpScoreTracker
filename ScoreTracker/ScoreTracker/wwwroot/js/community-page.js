@@ -150,16 +150,22 @@ export function start(home, server) {
     const added = target.querySelector('[aria-pressed=true]').textContent.trim();
     $('[data-cm-aloud]').textContent = sessions.length ? inWords(words.theLastBy, added, numbers.people[sessions[0].who].name) : added;
   });
+  let isAway = false;
+  const askToOpen = open => void server.invokeMethodAsync('Open', open.closest('.row').querySelector('[data-cm-open]').dataset.cmOpen);
   home.addEventListener('click', e => {
     const by = e.target.closest('button, a');
     if (by?.matches('[data-cm-step]')) tell(at + +by.dataset.cmStep);
     else if (by?.matches('[data-cm-row]')) void showRow(sessions[at].who);
-    else if (by?.matches('.piu-board .open') && by.getAttribute('aria-expanded') !== 'true') void server.invokeMethodAsync('Open', by.closest('.row').querySelector('[data-cm-open]').dataset.cmOpen);
-    else if (by?.matches('.piu-pager > a[href], .piu-board a.go') && PIU.isPlain(e)) {
+    else if (by?.matches('.piu-board .open') && by.getAttribute('aria-expanded') !== 'true') askToOpen(by);
+    else if (by?.matches('.piu-pager > a[href], .piu-board a.go') && PIU.isPlain(e) && !isAway) {
       e.preventDefault();
       server.invokeMethodAsync('Turn', +new URL(by.href).searchParams.get('Page')).catch(() => location.assign(by.href));
     }
   });
+  document.addEventListener('components-reconnect-state-changed', ({ detail }) => {
+    isAway = detail.state !== 'hide';
+    if (!isAway) all('.piu-board .open[aria-expanded="true"]').forEach(askToOpen);
+  }, true);
 
   const head = $('[data-cm-head]'), clock = $('[data-cm-clock]');
   if (clock) clock.textContent = inWords(words.clock, new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: clock.dataset.cmZone }).format(), clock.dataset.cmCity);
