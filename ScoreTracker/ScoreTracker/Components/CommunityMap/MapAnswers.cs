@@ -71,7 +71,7 @@ public sealed record MapAnswers(MixEnum Mix, User? Reader, DateOnly Today, MapGr
         var activity = await activityRead;
         var groups = activity.Communities.Select(community =>
             MapGroup.Of(community, l["World"],
-            community.Place is { IsCountry: true } country ? flags.GetValueOrDefault(country.Name) : null, reader)).ToArray();
+            community.Place is { IsCountry: true } country ? flags.GetValueOrDefault(country.Name) : null, reader)).DistinctBy(group => group.Key).ToArray();
         var latest = await latestRead;
         var board = mix.HasPumbility() ? LeaderboardKind.Pumbility : LeaderboardKind.NetScore;
 

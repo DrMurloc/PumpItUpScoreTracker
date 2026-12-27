@@ -19,7 +19,7 @@ internal sealed class ShownSessions
     {
         var aWeekAgo = now.AddDays(-7);
         var named = groups.Select((group, i) => (group, i)).Where(each => each.group.Community != null)
-            .ToDictionary(each => each.group.Community!.Name, each => each.i);
+            .DistinctBy(each => each.group.Community!.Name).ToDictionary(each => each.group.Community!.Name, each => each.i);
         foreach (var session in answers.Latest)
         {
             var player = session.Player;
