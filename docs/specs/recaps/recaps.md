@@ -341,7 +341,7 @@ Y26OTHER-015 and Y26OTHER-018 say.
 |---|---|---|
 | the menu | "My Recap" | to every signed-in player (see NAV-022) |
 | a player's page | "2026 Recap →", beside Sessions | for a public player, or your own page (see PLAYER-014) |
-| a community's leaderboard (see CBOARD-005) | a sparkle button titled "2026 Recap" on a member's row | when the member is public |
+| a community's leaderboard (see CBOARD-005) | "2026 Recap" in a member's opened row (see CBOARD-017) | when the member is public |
 
 #### Scenario: a community's leaderboard on Rise
 - **GIVEN** PlayerThirtyTwo is a public member of Example Crew and PlayerThirtyThree a private one

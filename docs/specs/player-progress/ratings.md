@@ -222,9 +222,9 @@ the all-time row as it is and the rest of the capture going on (see HILITE-003).
 ### Requirement: RATING-014 A player's playstyle archetype
 A player's playstyle archetype MUST be banded from the average score of their PUMBILITY pool on the mix, by the table;
 Phoenix 2 bands on its own floors, every other mix on Phoenix's. The archetype MUST be shown only where the surface's
-guard holds, as its name, shortened to its initials at widths of 500 pixels or less, except that the season recap always prints the name and a
-community's leaderboard drops its Playstyle column at those widths. The archetypes are ways to play, not a ladder: no
-surface MUST call one better than another, or put one above another.
+guard holds, as its name, shortened to its initials at widths of 500 pixels or less, except that the season recap
+always prints the name. The archetypes are ways to play, not a ladder: no surface MUST call one better than another,
+or put one above another.
 
 | Archetype | Initials | Phoenix 2, from an average of | Every other mix, from |
 |---|---|---|---|
@@ -236,13 +236,12 @@ surface MUST call one better than another, or put one above another.
 
 | Surface | The average | Shown when |
 |---|---|---|
-| a community's leaderboard (see CBOARD-005) | the row's PUMBILITY average score | the player holds 10 or more passes and a PUMBILITY of at least 1 |
 | the PIU Scores Leaderboards (see BOARDS-005) | the average score of the row's PUMBILITY | the player holds 10 or more passes and a PUMBILITY of at least 1 |
 | the season recap (see RECAP-011), a board player on the official rankings (see RANKINGS-006) | the scores of the pool's charts that are worth something | the pool holds 10 or more such charts |
 
 #### Scenario: an S+ fifty on Phoenix 2
 - **GIVEN** PlayerSixteen holds 600 Phoenix 2 passes and their PUMBILITY pool averages 977,000
-- **WHEN** a visitor opens their community's leaderboard on Phoenix 2
+- **WHEN** a visitor opens the PIU Scores Leaderboards' Rankings on Phoenix 2
 - **THEN** PlayerSixteen wears Balanced Player
 
 ### Requirement: RATING-015 PUMBILITY is rounded only where it is shown

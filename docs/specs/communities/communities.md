@@ -42,9 +42,9 @@ deletion is refused as DELDATA-014 says. The creator alone may later change the 
 A community MUST be listed and read as its privacy allows in the table, World and the country communities being
 Public. Every viewer who may read a community MUST see its public members on its rankings and its member list, and its
 members MUST see its private members there too, those of a country, a big region or a state as well. A viewer who may
-not read a Private community MUST be answered as for a name no community has: its Members page and its Discord page
-say "Community was not found." (see ROLES-004), its rankings page fails as a failure inside the live connection does
-(see PAGE-008), and the API's community filter answers as APIAUTH-007 says for an unknown name.
+not read a Private community MUST be answered as for a name no community has: its page and its Discord page say
+"Community was not found." (see CBOARD-001, ROLES-004), and the API's community filter answers as APIAUTH-007 says for
+an unknown name.
 
 | Privacy | Listed in the directory | Who may read its rankings and member list |
 |---|---|---|

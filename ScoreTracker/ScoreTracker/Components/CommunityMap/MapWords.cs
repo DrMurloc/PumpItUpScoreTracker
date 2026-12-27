@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Localization;
 using ScoreTracker.Communities.Contracts;
+using static ScoreTracker.Web.Components.CommunityMap.SharedWords;
 
 namespace ScoreTracker.Web.Components.CommunityMap;
 
@@ -7,13 +8,11 @@ public static class MapWords
 {
     public static object Of(IEnumerable<ActivityStat> stats, IStringLocalizer<App> l)
     {
-        return new
+        return new Dictionary<string, object>(SharedWords.Of(stats, l))
         {
-            Stats = stats.ToDictionary(stat => stat.ToString(), stat => StatWords.Of(stat, l)),
-            Players = Both(l["Communities: {0} player"], l["Leaderboards: {0} players"]),
-            InCountries = Both(l["in {0} country"], l["in {0} countries"]),
-            InStates = Both(l["in {0} state"], l["in {0} states"]),
-            Lede = new
+            ["inCountries"] = Both(l["in {0} country"], l["in {0} countries"]),
+            ["inStates"] = Both(l["in {0} state"], l["in {0} states"]),
+            ["lede"] = new
             {
                 Now = new
                 {
@@ -44,9 +43,9 @@ public static class MapWords
                     None = l["Communities: {0} on {1}."].Value
                 }
             },
-            Covers = l["Last 7 days"].Value,
-            CoversOf = l["Communities: last 7 days"].Value,
-            Said = new
+            ["covers"] = l["Last 7 days"].Value,
+            ["coversOf"] = l["Communities: last 7 days"].Value,
+            ["said"] = new
             {
                 PlayedLately = Both(l["Communities: {0} played in the last 7 days (one)"], l["{0} played in the last 7 days"]),
                 PlayedThatDay = Both(l["Communities: {0} played that day (one)"], l["{0} played that day"]),
@@ -54,7 +53,7 @@ public static class MapWords
                 Lately = l["{0} in the last 7 days"].Value,
                 ThatDay = l["{0} that day"].Value
             },
-            Card = new
+            ["card"] = new
             {
                 Lately = Both(l["Communities: {0} played in the last 7 days. (one)"], l["{0} played in the last 7 days."]),
                 LatelyAndToday = Both(l["Communities: {0} played in the last 7 days, {1} today. (one)"], l["{0} played in the last 7 days, {1} today."]),
@@ -68,21 +67,7 @@ public static class MapWords
                 NobodyOn = l["Nobody played on {0}."].Value,
                 Clock = l["{0} in {1}"].Value
             },
-            NobodyThatDay = l["Nobody played that day."].Value,
-            NewPasses = Both(l["{0} new pass"], l["{0} new passes"]),
-            Upscores = Both(l["{0} upscore"], l["{0} upscores"]),
-            FirstImport = l["First import on this mix"].Value,
-            Ago = l["{0} ago"].Value,
-            JustNow = l["just now"].Value,
-            Minutes = l["Communities: {0}m"].Value,
-            Hours = l["Communities: {0}h"].Value,
-            Days = l["{0}d"].Value,
-            Weeks = l["{0}w"].Value
+            ["nobodyThatDay"] = l["Nobody played that day."].Value
         };
-
-        static string[] Both(LocalizedString one, LocalizedString many)
-        {
-            return [one, many];
-        }
     }
 }

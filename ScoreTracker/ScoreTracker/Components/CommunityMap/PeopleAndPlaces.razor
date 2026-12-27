@@ -1,0 +1,25 @@
+@if (Groups.Count > 0)
+{
+    <div class="cm-ties">
+        <h3 class="piu-eyebrow">@Title</h3>
+        <ul>
+            @foreach (var (group, players) in Groups)
+            {
+                <li @key="group.Key">
+                    <a href="@group.Ranking">
+                        <LightDisc Lights="group.Counted.Players" Bright="group.Counted.Activity.LastSevenDays[ActivityStat.Played].Bright" Lit="group.Counted.Activity.LastSevenDays[ActivityStat.Played].Lit" HasYou="group.IsYourOwn || group.IsYourHome" Size="36" />
+                        <span><b>@group.Name</b><small>@Count(players)</small></span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    [Parameter] [EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter] [EditorRequired] public IReadOnlyList<(MapGroup Group, int Players)> Groups { get; set; } = [];
+
+    [Parameter] [EditorRequired] public Func<int, string> Count { get; set; } = null!;
+}

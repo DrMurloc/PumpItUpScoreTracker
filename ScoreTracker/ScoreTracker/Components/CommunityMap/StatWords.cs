@@ -11,6 +11,16 @@ public sealed record StatWords(string One, string Many, string Bare, string? Non
         return sum == 1 ? One : Many;
     }
 
+    public string Alone(double sum)
+    {
+        return Alone(For(sum));
+    }
+
+    public static string Alone(string words)
+    {
+        return words.Replace("{0}", "").Trim();
+    }
+
     public static string Figure(ActivityStat stat, double sum)
     {
         return stat switch
