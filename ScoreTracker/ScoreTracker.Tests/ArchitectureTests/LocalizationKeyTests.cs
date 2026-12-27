@@ -57,7 +57,8 @@ public sealed class LocalizationKeyTests
     {
         [FeatureToggle.ComponentLibrary] = new[]
         {
-            "ScoreTracker/ScoreTracker.Components/Lights/"
+            "ScoreTracker/ScoreTracker.Components/Lights/",
+            "ScoreTracker/ScoreTracker.Components/Sessions/"
         },
         [FeatureToggle.AccountPage] = new[]
         {

@@ -1,0 +1,42 @@
+@namespace ScoreTracker.Components
+@attribute [Says("One picture for a screen reader: the day of each play, and what it was.")]
+@inject IStringLocalizer L
+
+@if (Items.Count > 0)
+{
+    <span @attributes="More" class="piu-tries" role="img" aria-label="@Aloud" data-size="@Size.Word()" style="@($"--c:{InCss.Color(Ink ?? "mix-primary")}")">@foreach (var (one, at) in Items.Select((one, at) => (one, at))) {<span class="try" data-now="@((at == Last).When())"><i style="@FormattableString.Invariant($"--b:{HeightOf(one):0.###}")"></i><small>@DayAt(at)</small>@if (Size == Size.Large) {<small class="what">@one.What</small>}</span>}</span>
+}
+
+@code {
+    private const double JustBegun = 4;
+    private const double JustUnderTheTop = 94;
+    private const double TheTop = 100;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Every play up to the pass, the oldest first. The last one is lit. A day stands under a column once, however many plays it had, and the days in between stand where they have room.")]
+    public IReadOnlyList<Try> Items { get; set; } = [];
+
+    [Parameter]
+    [Says("There was no pass yet, so no column reaches the top.")]
+    public bool Open { get; set; }
+
+    [Parameter]
+    [Says("`Large` says under each try what it was. A screen reader hears it at any size.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("A color’s key, for the chart’s type: `type-singles`, `type-doubles`, `type-coop`. Without it, `mix-primary`.")]
+    public string? Ink { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private int Last => Items.Count - 1;
+
+    private string Aloud => string.Join(", ", Items.Select(one => L["Sessions: {0}: {1}", one.Day, one.What].Value));
+
+    private double HeightOf(Try one) => Math.Clamp(one.Far, JustBegun, Open ? JustUnderTheTop : TheTop) / TheTop;
+
+    private string? DayAt(int at) => at == Last || (Items[at].Day != Items[Last].Day && (at == 0 || Items[at].Day != Items[at - 1].Day)) ? Items[at].Day : null;
+}
