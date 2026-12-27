@@ -70,14 +70,20 @@ internal sealed class ToolReach
 
     public async Task<IReadOnlyList<Guid>> ToolIdsReading(Guid userId, CancellationToken cancellationToken)
     {
+        var reaching = await ToolsReading(userId, cancellationToken);
+        return reaching.DirectToolIds.Union(reaching.PooledTools.Select(t => t.ToolId)).Distinct().ToArray();
+    }
+
+    public async Task<ToolsReaching> ToolsReading(Guid userId, CancellationToken cancellationToken)
+    {
         var reaching = await _tools.GetToolsReaching(userId, cancellationToken);
         var linked = await DiscordAccounts(reaching.PooledTools.Select(t => t.OwnerUserId), cancellationToken);
-
-        return reaching.DirectToolIds
-            .Union(reaching.PooledTools
+        return reaching with
+        {
+            PooledTools = reaching.PooledTools
                 .Where(t => Tool.TakesPlayers(t.ToolId, linked.ContainsKey(t.OwnerUserId)))
-                .Select(t => t.ToolId))
-            .Distinct()
-            .ToArray();
+                .Where(t => !reaching.DirectToolIds.Contains(t.ToolId))
+                .ToArray()
+        };
     }
 }
