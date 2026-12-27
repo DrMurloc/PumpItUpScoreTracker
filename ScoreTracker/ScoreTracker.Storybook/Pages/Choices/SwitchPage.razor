@@ -1,0 +1,53 @@
+<style>
+.pg-share{display:grid;gap:1rem 1.5rem;grid-template-columns:minmax(0,1fr) minmax(0,15rem);align-items:start}
+@@container stage (max-width:34rem){.pg-share{grid-template-columns:minmax(0,1fr)}}
+.pg-share .piu-charts{grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));align-content:start;padding:.75rem;border-radius:var(--round-3);background:var(--mix-bg)}
+.pg-share .piu-chart>.foot{border-top:0;padding-top:0}
+.pg-share[data-no~=Badges] .piu-chart>.foot{display:none}
+.pg-share[data-no~=Badges] .piu-chart>.over{padding-bottom:.375rem}
+.pg-share .piu-setting{min-height:2.75rem}
+.pg-share h3{min-height:1.75rem;padding-top:.3125rem}
+.pg-share h3:not(:first-child){margin-top:1rem}
+.pg-share[data-no*="Song names"] .piu-chart .name{visibility:hidden}
+.pg-share[data-no*="Letter grades"] :is(.piu-grade,.piu-grade+*),.pg-share[data-no~=Plates] :is(.piu-plate,.piu-plate+*),.pg-share[data-no~=Scores] .piu-score>.n,.pg-share[data-no~=PUMBILITY] .corner{display:none}
+.states-row{--min:9.375rem}
+.state{align-items:start;justify-items:start;text-align:left}
+.state-part{min-height:0;align-content:start;justify-items:start}
+.pg-board{min-height:23rem}
+.pg-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1rem;padding-bottom:.5rem}
+</style>
+
+<Example Of="typeof(Examples.Switch.DownloadImage)" Title="It works the moment you press it. Try them on the picture." Live="true" />
+
+<Section Title="By itself">
+    <Example Of="typeof(Examples.Switch.OnlyMyRivals)" Title="With its words beside it, over the list it changes." Live="true" />
+</Section>
+
+<Section Title="When it can’t be saved">
+    <Example Of="typeof(Examples.Switch.ASaveThatFails)" Title="It goes back, and says so. The first press fails here, the next ones work." Narrow="true" Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <States>
+        <State Label="Off"><Switch Label="My rivals" /></State>
+        <State Label="On"><Switch Label="My rivals" Value="true" /></State>
+        <State Label="Under a mouse"><Switch Label="My rivals" data-force="hover" /></State>
+        <State Label="Under a finger"><Switch Label="My rivals" data-force="active" /></State>
+        <State Label="Reached by keyboard"><Switch Label="My rivals" data-force="focus" /></State>
+        <State Label="Waiting" Note="after half a second"><Switch Label="My rivals" Value="true" Busy="true" /></State>
+        <State Label="Can’t be used"><Switch Label="My rivals" Disabled="true" Why="You have no rivals yet." /></State>
+        <State Label="That didn’t save"><Switch Label="My rivals" Error="That didn’t save. Try again." /></State>
+        <State Label="No connection"><div data-offline><Switch Label="My rivals" Value="true" /></div></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Name what it turns on" Note="The switch itself says on or off."><Switch Label="Public profile" Note="Others can see your scores." Value="true" /></Do>
+        <Dont Title="A name that changes with it" Note="You have to press it to find out what off means."><Switch Label="On — your scores show on leaderboards" Value="true" /></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div style="display:grid;gap:.25rem;width:11rem"><Switch Label="Song names" Value="true" /><Switch Label="Letter grades" Value="true" /><Switch Label="Plates" /></div>;
+}

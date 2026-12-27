@@ -1,0 +1,61 @@
+<style>
+.pg-body{padding-top:1rem}
+.pg-body .piu-sectionhead{margin-bottom:.625rem}
+.pg-body .piu-rowsbox,.pg-body .piu-boardbox{margin:0}
+.pg-lines{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-self:start;width:100%}
+.pg-lines>.piu-seg{justify-self:start;max-width:100%}
+.pg-chart{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;padding:.875rem 1rem .5rem}
+.pg-chart>:first-child{flex:1 1 auto}
+.pg-tab{max-width:100%}
+.pg-part{padding:1rem}
+.pg-ends{display:grid;grid-template-columns:minmax(0,1fr);gap:2rem;padding:1.25rem 1rem}
+</style>
+
+<Example Of="typeof(Examples.Tabs.PagesOfASection)" Title="Press them. Turn the switch on and What It Takes leaves the row, but never while you’re on it." Live="true" />
+
+<Section Title="Pages or parts">
+    <div class="scroll"><table class="map">
+        <thead><tr><th>Its items have</th><th>Use it for</th><th>What it does</th></tr></thead>
+        <tbody>
+        <tr><td>An address</td><td>The pages of a section</td><td>Real links. Back goes back, and any of them can be sent or opened in a new tab.</td></tr>
+        <tr><td>A key</td><td>The parts of a dialog or a widget</td><td>Opens the part under it. The arrow keys move along the row.</td></tr>
+        </tbody>
+    </table></div>
+    <Example Of="typeof(Examples.Tabs.PartsOfAChart)" Title="Parts. Each one loads when it’s first opened, then stays, with what you typed still in it." Flush="true" Live="true" />
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.Tabs.OnAPhone)" Title="The row scrolls and fades where there’s more. It opens with the one you’re on in the middle." Phone="true" NoCode="true" />
+</Section>
+
+<Section Title="At the end of the line">
+    <Example Of="typeof(Examples.Tabs.AtTheEnd)" Title="One button or one switch. An icon stays on the line at any width. On a phone, words go under it." Flush="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="150">
+        <State Label="At rest"><div class="pg-tab"><Tabs Label="At rest" Items="Rankings" /></div></State>
+        <State Label="Under a mouse or a finger"><div class="pg-tab" data-held="hover" data-held-part="a"><Tabs Label="Under a mouse" Items="Rankings" /></div></State>
+        <State Label="Reached by keyboard"><div class="pg-tab" data-held="focus" data-held-part="a"><Tabs Label="Reached by keyboard" Items="Rankings" /></div></State>
+        <State Label="The one you’re on"><div class="pg-tab"><Tabs Label="The one you’re on" Items="Rankings" Value="@Rankings[0].AddressOrKey" /></div></State>
+        <State Label="With a count"><div class="pg-tab"><Tabs Label="With a count" Items="@([new("Manage", "#manage") { Count = 2 }])" /></div></State>
+        <State Label="Its count on the way"><div class="pg-tab"><Tabs Label="Its count on the way" Items="@([new("Manage", "#manage") { Counting = true }])" /></div></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="One row of tabs, then a choice" Note="It’s the same board from two places."><div class="pg-lines"><Tabs Label="PUMBILITY" Items="Pumbility" Value="#hardmode" /><Segmented Label="Whose scores" Items="Whose" Value="@Whose[0].Value" /></div></Do>
+        <Dont Title="Not tabs under tabs" Note="Nothing says which of the two goes to another page."><div class="pg-lines"><Tabs Label="PUMBILITY" Items="Pumbility" Value="#hardmode" /><Tabs Label="Whose scores" Items="@Whose.Select(each => new TabItem(each.Words, $"#{each.Value}")).ToArray()" Value="@($"#{Whose[0].Value}")" /></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly TabItem[] Rankings = [new("Rankings", "#rankings")];
+
+    private static readonly TabItem[] Pumbility = [new("Play", "#play"), new("Hardmode", "#hardmode"), new("Phoenix 1", "#phoenix")];
+
+    private static readonly Choice<string>[] Whose = [new("piu-scores", "PIU Scores"), new("official", "Official boards")];
+
+    internal static readonly RenderFragment Picture = @<Tabs Label="Rankings" Items="@([new("Rankings", "#rankings"), new("Members", "#members"), new("Activity", "#activity")])" Value="#rankings" />;
+}

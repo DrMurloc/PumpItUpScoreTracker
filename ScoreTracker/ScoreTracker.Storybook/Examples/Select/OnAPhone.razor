@@ -1,0 +1,19 @@
+<div class="pg-on">
+    <div class="pg-phone">
+        <div class="pg-behind" inert><h3 class="piu-h2">Rankings</h3><Select Label="Board" Items="Boards" Value="@("S22")" /></div>
+        <StillList Label="Board" Items="Boards" Value="@("S22")" Sheet="true" />
+    </div>
+    <div class="pg-own">
+        <figure><ul class="pg-sys">@foreach (var language in _languages) {<li data-on="@(language == "English" ? "" : null)">@language</li>}</ul><figcaption>Plain words. Each phone draws this its own way.</figcaption></figure>
+        <figure><ul class="pg-sys"><li data-on>Friday bracket, Singles 18 to 21, 5 charts</li><li>Warm-up, Doubles 14 to 17, 3 charts</li><li>Finals, Doubles 23 to 25, 7 charts</li></ul><figcaption>In a browser that can’t draw the sheet: the same rows, in words.</figcaption></figure>
+    </div>
+</div>
+
+@code {
+    private static readonly string[] _languages = ["Automatic", "English", "Español (México)", "Español (España)", "Português", "한국어", "日本語", "Français", "Italiano", "Murloc"];
+
+    private Choice<string>[] Boards => [new("All", "All"), new("Singles", "Singles"), new("Doubles", "Doubles"), .. Levels("S", ChartType.Single), .. Levels("D", ChartType.Double)];
+
+    private IEnumerable<Choice<string>> Levels(string letter, ChartType type) =>
+        Enumerable.Range(21, 3).Select(level => new Choice<string>($"{letter}{level}", $"{letter}{level}") { Picture = @<DifficultyBubble Type="type" Level="level" Mix="Mix" /> });
+}

@@ -11,6 +11,14 @@ internal static class InContent
         FramesOf(content).FirstOrDefault(frame => frame.FrameType is RenderTreeFrameType.Component or RenderTreeFrameType.Element) is { FrameType: RenderTreeFrameType.Component } first
         && first.ComponentType == typeof(T);
 
+    public static bool IsEmpty(RenderFragment? content) => FramesOf(content).All(frame => frame.FrameType switch
+    {
+        RenderTreeFrameType.Text => string.IsNullOrWhiteSpace(frame.TextContent),
+        RenderTreeFrameType.Markup => string.IsNullOrWhiteSpace(frame.MarkupContent),
+        RenderTreeFrameType.Region => true,
+        _ => false
+    });
+
     public static object? SettingOf<T>(RenderFragment? content, string setting) where T : IComponent => FramesOf(content)
         .SkipWhile(frame => frame.FrameType != RenderTreeFrameType.Component || frame.ComponentType != typeof(T)).Skip(1).TakeWhile(frame => frame.FrameType == RenderTreeFrameType.Attribute)
         .Where(frame => frame.AttributeName == setting).Select(frame => frame.AttributeValue).FirstOrDefault();

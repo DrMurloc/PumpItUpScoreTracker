@@ -20,12 +20,8 @@ public sealed class LogoutControllerTests
     private static readonly User PlayerSix = new(Guid.Parse("66666666-6666-6666-6666-666666666666"), "PlayerSix", true, "SIX",
         new Uri("https://piu.test/six.png"), null);
 
-    private static readonly User Owner = new(Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713"), "Owner", true, null,
-        new Uri("https://piu.test/owner.png"), null);
-
     private readonly DefaultHttpContext _http = new();
     private readonly Mock<IAuthenticationService> _signIns = new();
-    private readonly FakeFeatureToggles _toggles = new();
 
     private async Task<IActionResult> LogOutAsync(User? signedIn, User? whoseSignInHasEnded = null)
     {
@@ -35,17 +31,11 @@ public sealed class LogoutControllerTests
         currentUser.SetupGet(c => c.IsLoggedIn).Returns(signedIn != null);
         currentUser.SetupGet(c => c.User).Returns(() => signedIn ?? throw new InvalidOperationException("Nobody is signed in."));
 
-        var answer = await new LogoutController(Mock.Of<IMediator>(), currentUser.Object, _toggles)
+        var answer = await new LogoutController(Mock.Of<IMediator>(), currentUser.Object)
             { ControllerContext = new ControllerContext { HttpContext = _http } }.LogOut();
 
         _signIns.Verify(s => s.SignOutAsync(_http, null, null), Times.Once);
         return answer;
-    }
-
-    private static void AssertGoesToLoginAsEver(IActionResult answer, HttpResponse response)
-    {
-        Assert.Equal("/Login", Assert.IsType<RedirectResult>(answer).Url);
-        Assert.False(response.Headers.ContainsKey("Cache-Control"));
     }
 
     private void AssertForgets(IActionResult answer, User account)
@@ -64,10 +54,8 @@ public sealed class LogoutControllerTests
     [Fact]
     [Trait("Verifies", "RECENT-011")]
     [Trait("Verifies", "SIGNIN-011")]
-    public async Task WhoeverHasThePanelLeavesThroughAPageThatForgetsTheirList()
+    public async Task WhoeverIsSignedInLeavesThroughAPageThatForgetsTheirList()
     {
-        _toggles.Set(FeatureToggle.MenuPanel, FeatureState.Live);
-
         AssertForgets(await LogOutAsync(PlayerSix), PlayerSix);
     }
 
@@ -77,38 +65,14 @@ public sealed class LogoutControllerTests
     [Trait("Verifies", "MERGE-012")]
     public async Task ADeletionOrAMergeThatEndedTheSignInFirstStillSaysWhoLeaves()
     {
-        _toggles.Set(FeatureToggle.MenuPanel, FeatureState.Live);
-
         AssertForgets(await LogOutAsync(null, PlayerSix), PlayerSix);
-    }
-
-    [Theory]
-    [InlineData(FeatureState.Dark)]
-    [InlineData(FeatureState.SemiDark)]
-    [Trait("Verifies", "SIGNIN-011")]
-    [Trait("Verifies", "TOGGLE-003")]
-    public async Task WhoeverHasNoPanelIsSentToLoginAsEver(FeatureState state)
-    {
-        _toggles.Set(FeatureToggle.MenuPanel, state);
-
-        AssertGoesToLoginAsEver(await LogOutAsync(PlayerSix), _http.Response);
-    }
-
-    [Fact]
-    [Trait("Verifies", "TOGGLE-003")]
-    public async Task WhileItIsSemiDarkTheOwnerAloneGetsThePage()
-    {
-        _toggles.Set(FeatureToggle.MenuPanel, FeatureState.SemiDark);
-
-        AssertForgets(await LogOutAsync(Owner), Owner);
     }
 
     [Fact]
     [Trait("Verifies", "RECENT-011")]
     public async Task AVisitorKeepsTheirList()
     {
-        _toggles.Set(FeatureToggle.MenuPanel, FeatureState.Live);
-
-        AssertGoesToLoginAsEver(await LogOutAsync(null), _http.Response);
+        Assert.Equal("/Login", Assert.IsType<RedirectResult>(await LogOutAsync(null)).Url);
+        Assert.False(_http.Response.Headers.ContainsKey("Cache-Control"));
     }
 }

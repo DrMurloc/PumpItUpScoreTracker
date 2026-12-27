@@ -1,0 +1,17 @@
+app.post("/hooks/piu", express.json(), (req, res) => {
+  if (req.header("X-PIU-Scores-Token") !== process.env.PIU_TOKEN)
+    return res.sendStatus(401);
+
+  // The verification call. Answer with your secret, nothing else.
+  if (req.body.type === "url_verification")
+    return res.type("text/plain").send(process.env.PIU_VERIFICATION_SECRET);
+
+  // X-PIU-Delivery-Id is stable across retries — dedupe on it.
+  const id = req.header("X-PIU-Delivery-Id")!;
+  if (seen.has(id)) return res.sendStatus(200);
+  seen.add(id);
+
+  for (const score of req.body.scores) upsert(score);
+
+  res.sendStatus(200);
+});

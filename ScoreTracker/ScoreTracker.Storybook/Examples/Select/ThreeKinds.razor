@@ -1,0 +1,23 @@
+<div class="pg-three">
+    <Select Label="Language" Items="_languages" @bind-Value="_language" />
+    <Select Label="Board" Items="Boards" @bind-Value="_board" />
+    <Select Label="Saved settings" Items="_presets" @bind-Value="_preset" />
+</div>
+
+@code {
+    private static readonly Choice<string>[] _languages = new[] { "Automatic", "English", "Español (México)", "Español (España)", "Português", "한국어", "日本語", "Français", "Italiano", "Murloc" }
+        .Select(language => new Choice<string>(language, language)).ToArray();
+
+    private static readonly Choice<string>[] _presets =
+    [
+        new("bracket", "Friday bracket") { Note = "Singles 18 to 21, 5 charts" }, new("warm-up", "Warm-up") { Note = "Doubles 14 to 17, 3 charts" }, new("finals", "Finals") { Note = "Doubles 23 to 25, 7 charts" }
+    ];
+
+    private string _language = "English";
+    private string _board = "S22";
+    private string _preset = "bracket";
+
+    private Choice<string>[] Boards => [new("All", "All"), new("Singles", "Singles"), new("Doubles", "Doubles"), Level("S22", ChartType.Single, 22), Level("D23", ChartType.Double, 23)];
+
+    private Choice<string> Level(string words, ChartType type, int level) => new(words, words) { Picture = @<DifficultyBubble Type="type" Level="level" Mix="Mix" /> };
+}

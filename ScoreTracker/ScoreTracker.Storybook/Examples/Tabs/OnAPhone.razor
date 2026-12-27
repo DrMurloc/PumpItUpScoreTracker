@@ -1,0 +1,6 @@
+<PageHead Title="Combo Counter" Note="Your tool" />
+<Tabs Label="Combo Counter" Items="_pages" Value="#Webhooks" />
+
+@code {
+    private static readonly TabItem[] _pages = new[] { "Tool", "API", "Players", "Webhooks", "Code", "Insights" }.Select(page => new TabItem(page, $"#{page}")).ToArray();
+}

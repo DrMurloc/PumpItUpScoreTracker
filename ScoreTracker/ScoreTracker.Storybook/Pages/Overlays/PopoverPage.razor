@@ -1,5 +1,17 @@
 <style>
 .pg-scene{position:relative;isolation:isolate;width:100%;min-width:0}
+.pg-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 2rem}
+.pg-two>figure{margin:0;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:.75rem}
+.pg-two figcaption{order:-1;margin:0;font-size:13.5px;color:var(--mix-ink-muted)}
+@@container stage (max-width:36rem){.pg-two{grid-template-columns:minmax(0,1fr)}}
+.pg-phones{display:flex;flex-wrap:wrap;gap:26px 20px;justify-content:center}
+.pg-phones>figure{margin:0;display:grid;justify-items:center;gap:10px}
+.pg-phones figcaption{font-size:13.5px;max-width:32ch;text-align:center;margin:0;color:var(--mix-ink-muted)}
+.pg-phones .pg-phone{height:560px;zoom:.74}
+.pg-phone[data-pg-end]>.page{position:absolute;inset:auto 0 0;padding-bottom:.75rem}
+.pg-phones .piu-float[data-inline]{position:absolute;z-index:3}
+@@media(max-width:699.98px){.pg-phones .pg-phone{zoom:.84}}
+@@media(max-width:359.98px){.pg-phones .pg-phone{zoom:.72}}
 .pg-real{margin:0;font-size:13.5px;color:var(--mix-ink-muted)}
 .pg-open{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem .75rem;padding-top:1.5rem}
 .pg-phone{position:relative;width:392px;border:8px solid color-mix(in srgb,var(--mix-ink) 12%,black);border-radius:34px;overflow:clip;background:var(--mix-bg);isolation:isolate}
@@ -31,7 +43,13 @@
 <Section Title="Where it opens">
     <p class="rule">It opens on a press, never on hover.</p>
     <p>Under what you pressed, from its left edge. At the edge of the screen it slides in, and with no room below it opens upwards.</p>
+    <Example Of="typeof(Examples.Popover.InTwoPhones)" NoCode="true" />
     <Example Of="typeof(Examples.Popover.PressThenScroll)" Title="Press a row’s marks, then scroll. The box stays with them, and closes when they’re out of sight." Flush="true" NoCode="true" />
+</Section>
+
+<Section Title="One setting">
+    <p>A setting can be in the box too, if it works the moment you touch it. There’s nothing to save.</p>
+    <Example Of="typeof(Examples.Popover.OneSetting)" Live="true" />
 </Section>
 
 <Section Title="While it fills">
@@ -44,11 +62,18 @@
 
 <Section Title="Which one?">
     <ul class="pg-which" lang="@Reader.Language">
-        <li><b>Popover</b><span class="for">A few lines about one thing, or one setting.</span></li>
+        <li><b>Popover</b><span class="for">A few lines about one thing, or one setting.</span><span class="try"><EachMix Context="mix"><OwnScore Chart="SampleCharts.Odin" Score="@(SampleScores.Of("Odin D23").EntryOn(mix)!)" Mix="mix" Standing="SampleStandings.Odin" /></EachMix></span></li>
         <li><b><TextLink Href="/Components/Menu">Menu</TextLink></b><span class="for">Things to do, or one thing to pick.</span><span class="try"><Menu Label="More about this comment"><MenuItem Icon="IconName.Edit">Edit</MenuItem><MenuItem Icon="IconName.Delete" Tone="Tone.Danger">Delete</MenuItem></Menu></span></li>
         <li><b><TextLink Href="/Components/HelpTip">Help tip</TextLink></b><span class="for">What a word means.</span><span class="try">PUMBILITY <EachMix><HelpTip Text="HelpText.Pumbility" /></EachMix></span></li>
         <li><b><TextLink Href="/Components/Dialog">Dialog</TextLink></b><span class="for">A whole job, with a button to finish it.</span></li>
     </ul>
+    <Duo>
+        <Do Title="One thing you set" Note="A press beside it loses nothing."><div class="pg-cell" data-drawn inert><Popover Label="Rest between charts"><RangeSlider Label="Rest between charts" Min="10" Max="180" Step="5" Value="@(new(To: 35))" Format="@(seconds => $"{seconds} s")" /></Popover></div></Do>
+        <Dont Title="Not a form">
+            <ChildContent><div class="pg-cell" data-drawn inert><Popover Label="New match" Title="New match"><div class="piu-stack"><TextField Label="Name" Value="Semifinal, station 2" /><div class="piu-row"><span class="piu-tail"><Button Size="Size.Small" Kind="Kind.Primary">Create</Button></span></div></div></Popover></div></ChildContent>
+            <Says>A press beside it throws the words away. That’s a <a href="/Components/Dialog">dialog</a>.</Says>
+        </Dont>
+    </Duo>
 </Section>
 
 @code {

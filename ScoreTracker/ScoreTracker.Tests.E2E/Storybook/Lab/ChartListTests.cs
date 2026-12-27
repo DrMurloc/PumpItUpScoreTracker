@@ -84,6 +84,20 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
     }
 
     [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ThePickedLookIsThereAgainOnTheNextVisit(Engine engine)
+    {
+        await OpenAsync("LiveCharts", engine);
+        await LookAtItAsAsync("Compact", false);
+
+        await Page.ReloadAsync();
+
+        await Expect(Page.Locator("#all .piu-chartlist")).ToHaveAttributeAsync("data-density", "compact");
+        await Expect(Look("Compact")).ToBeCheckedAsync();
+    }
+
+    [Theory]
     [Trait("Verifies", "GAMELIB-006")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
@@ -178,7 +192,7 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
     public async Task AColumnWithoutRoomIsNamedAndTheTicksAreKept(Engine engine)
     {
         await OpenAsync("LiveCharts", engine);
-        await PressAsync("Table");
+        await Look("Table").ClickAsync();
         await Expect(Page.Locator("#all .heads > [data-column=Artist]")).ToBeVisibleAsync();
         await Page.Locator(".piu-columnpicker button").First.ClickAsync();
         await Page.GetByLabel("BPM").UncheckAsync();
@@ -188,7 +202,6 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
         await Expect(Page.Locator(".piu-columnpicker [data-says]")).ToHaveTextAsync("No room here for Artist.");
 
         await Page.ReloadAsync();
-        await PressAsync("Table");
         await Expect(Page.Locator("#all .piu-chartrow").First).ToBeVisibleAsync();
         await Expect(Page.Locator("#all .heads > [data-column=BPM]")).ToHaveCountAsync(0);
     }
@@ -223,9 +236,11 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
         await FramesAsync(3);
     }
 
-    private async Task PressWhereItStandsAsync(string id, bool phone)
+    private ILocator Look(string look) => Page.GetByRole(AriaRole.Radio, new PageGetByRoleOptions { Name = look, Exact = true });
+
+    private async Task PressWhereItStandsAsync(string look, bool phone)
     {
-        var at = (await Box(id).BoundingBoxAsync())!;
+        var at = (await Look(look).BoundingBoxAsync())!;
         var (x, y) = (at.X + at.Width / 2, at.Y + at.Height / 2);
         await (phone ? Page.Touchscreen.TapAsync(x, y) : Page.Mouse.ClickAsync(x, y));
     }

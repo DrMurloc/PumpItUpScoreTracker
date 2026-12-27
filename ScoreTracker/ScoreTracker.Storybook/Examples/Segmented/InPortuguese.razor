@@ -1,0 +1,5 @@
+<div class="pg-bar"><Segmented Block="true" Label="Lista" Items="_views" Value="@("Minhas pontuações")" /><span><DensitySwitch RememberAs="StorybookPortuguese" Value="UiDensity.Compact" /></span></div>
+
+@code {
+    private static readonly Choice<string>[] _views = new[] { "Comunidade", "Personalizado", "Minhas pontuações", "Velocidade" }.Select(view => new Choice<string>(view, view)).ToArray();
+}

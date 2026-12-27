@@ -1,0 +1,28 @@
+const headers = { Authorization: "Bearer piu_scores_live_…ab12" };
+
+// Up to 500 rows a page. `next` is the full URL of the next page: follow it as it is
+// until it is null. 600 requests a minute per key: a 429 is waited out for its
+// Retry-After and asked again, and any other failure throws, so a sweep is never cut
+// short in silence.
+async function* rows(url: string | null): AsyncGenerator<any> {
+  while (url) {
+    const res = await fetch(url, { headers });
+    if (res.status === 429) {
+      const wait = Number(res.headers.get("Retry-After") ?? 60);
+      await new Promise(resolve => setTimeout(resolve, 1000 * wait));
+      continue;
+    }
+    if (!res.ok) throw new Error(`${res.status} ${url}: ${await res.text()}`);
+
+    const page = await res.json();
+    yield* page.data;
+    url = page.next;
+  }
+}
+
+// The players who shared with this tool, then each one's best scores by id.
+// A tool key has no "me" — that is a personal token's own scores.
+for await (const player of rows("https://piuscores.arroweclip.se/api/v2/players?limit=500"))
+  for await (const score of rows(
+    `https://piuscores.arroweclip.se/api/v2/players/${player.userId}/scores?mix=Phoenix2&limit=500`))
+    console.log(player.username, score.chartId, score.score, score.letterGrade);

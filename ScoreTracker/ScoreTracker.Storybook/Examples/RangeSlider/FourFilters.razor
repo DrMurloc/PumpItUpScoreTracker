@@ -1,0 +1,20 @@
+<div class="piu-stack" data-gap="16">
+    <RangeSlider Label="Singles" Min="19" Max="26" Bubbles="new FolderKind(Mix, ChartType.Single)" Counts="[1, 12, 24, 9, 3, 2, 3, 1]" @bind-Value="_singles" />
+    <RangeSlider Label="Doubles" Min="20" Max="23" Bubbles="new FolderKind(Mix, ChartType.Double)" Counts="[6, 13, 6, 10]" @bind-Value="_doubles" />
+    <RangeSlider Label="Song length" Min="60" Max="380" Step="5" Format="Clock" NoneWords="Any" @bind-Value="_length" />
+    <RangeSlider Label="BPM" Min="80" Max="260" NoneWords="Any" @bind-Value="_tempo" />
+    <Button Kind="Kind.Primary" Block="true">Show @Left @(Left == 1 ? "chart" : "charts")</Button>
+</div>
+
+@code {
+    private NumberSpan _singles = new(20, 23);
+    private NumberSpan _doubles = new(21, 23);
+    private NumberSpan _length = new(60, 150);
+    private NumberSpan _tempo = new(80, 260);
+
+    private int Left => SampleScores.All.Count(score => IsIn(score.Chart.Type == ChartType.Single ? _singles : _doubles, score.Chart.Level) && IsIn(_length, score.Chart.Song.Duration.TotalSeconds));
+
+    private static bool IsIn(NumberSpan span, double value) => value >= span.From && value <= span.To;
+
+    private static string Clock(double seconds) => TimeSpan.FromSeconds(seconds).ToString("m\\:ss");
+}

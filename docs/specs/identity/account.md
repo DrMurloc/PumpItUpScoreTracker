@@ -195,15 +195,22 @@ MUST show no notice.
 ### Requirement: ACCOUNT-013 The API tab shows the personal token
 A player's personal token MUST be shown on their Account page's API tab, in a field labelled "API Token" captioned
 with the `Authorization` header it makes (see APIAUTH-002), and New Token MUST issue a fresh one, saying "New API
-Token Generated!". While a token is shown, Copy Token MUST put it on the clipboard, saying "Copied to Clipboard!", and
-API Documentation MUST open `/swagger` in a new tab; a player who has no token MUST see an empty field and New Token
-alone. What a token reaches is stated by APIAUTH-001.
+Token Generated!". A player MUST have one token at most: a fresh one replaces the one they had, which is refused from
+then on (see APIAUTH-003). While a token is shown, Copy Token MUST put it on the clipboard, saying "Copied to
+Clipboard!", and API Documentation MUST open `/swagger` in a new tab; a player who has no token MUST see an empty field
+and New Token alone. What a token reaches is stated by APIAUTH-001.
 
 #### Scenario: a first token
 - **GIVEN** PlayerTwelve has never had a personal token
 - **WHEN** they press New Token
 - **THEN** a token is shown with the page saying "New API Token Generated!"
 - **AND** Copy Token and API Documentation are offered
+
+#### Scenario: a fresh token replaces the old one
+- **GIVEN** PlayerTwelve has a personal token that a script of theirs uses
+- **WHEN** they press New Token
+- **THEN** the page shows the fresh token, and still does after a reload
+- **AND** the script's next call is answered `401` until it is given the fresh token
 
 ### Requirement: ACCOUNT-014 Where a remembered choice is kept
 A choice the site remembers for a viewer - a density, a tab, a filter, the mix, a language, a Site Theme, the Hardmode

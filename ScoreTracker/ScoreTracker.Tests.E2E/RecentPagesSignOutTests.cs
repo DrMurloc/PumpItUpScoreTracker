@@ -23,7 +23,6 @@ public sealed class RecentPagesSignOutTests(E2EAppFixture fixture) : IAsyncLifet
         await fixture.ResetDatabaseAsync();
         await fixture.Seed.SeedPhoenixChartAsync("Conflict", 20, "Single");
         await fixture.Seed.SeedPhoenix2ChartAsync("Gargoyle", 22, "Double");
-        await fixture.Seed.SeedToggleAsync("MenuPanel", "Live");
         _browser = await fixture.NewBrowserContextAsync();
         _page = await _browser.NewPageAsync();
         await SignInWithSomethingKeptAsync(await fixture.Seed.SeedUserAsync("PLAYERONE"));

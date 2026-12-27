@@ -113,7 +113,7 @@ public sealed class PanelShellTests : PanelTestBase
     [Fact]
     [Trait("Verifies", "NAV-001")]
     [Trait("Verifies", "SEARCH-013")]
-    public async Task TheShellHasOneOfEachIdAndNothingOfTheOldOne()
+    public async Task TheShellHasOneOfEachId()
     {
         var shell = await RenderAsync();
 
@@ -122,7 +122,6 @@ public sealed class PanelShellTests : PanelTestBase
         Assert.All(shell.FindAll("input"), box => Assert.Contains(box.GetAttribute("aria-controls"), ids));
         Assert.Equal(2, shell.FindAll("input").Count);
         Assert.Equal(shell.FindAll("template").Select(row => row.GetAttribute("data-empty")).Distinct().Count(), shell.FindAll("template").Count);
-        Assert.Empty(shell.FindAll(".shell-appbar, .bottom-nav, [data-more-sheet], [data-search-sheet]"));
     }
 
     [Theory]

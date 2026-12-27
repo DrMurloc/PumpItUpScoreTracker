@@ -71,7 +71,7 @@
     if (e.newState === 'open') place(box, by); by.setAttribute('aria-expanded', String(e.newState === 'open'));
   }, true);
 
-  const EVENTS = ['openchanged', 'folderpicked', 'writing', 'tickasked'], said = new Map();
+  const EVENTS = ['openchanged', 'folderpicked', 'writing', 'tickasked', 'picked'], said = new Map();
   document.addEventListener('DOMContentLoaded', () => EVENTS.forEach(name => window.Blazor?.registerCustomEventType(name, { createEventArgs: e => e.detail })));
   const say = ({ to, id, open }) => to.dispatchEvent(new CustomEvent('openchanged', { bubbles: true, detail: { id, open } }));
   const tell = (to, id, open) => { const last = { to, id, open }; said.set(`${to.id}/${id}`, last); say(last); };

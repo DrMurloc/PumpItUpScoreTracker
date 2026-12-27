@@ -1,0 +1,42 @@
+<Panel Title="Download image">
+    <div class="pg-share" data-no="@string.Join(' ', _shows.Where(each => !each.Value).Select(each => each.Key))">
+        <div class="piu-charts">
+            @foreach (var (chart, borders, badges) in _six)
+            {
+                <ChartCard @key="chart" Item="@(SampleScores.On(chart, Mix) with { Value = null, Skills = badges, Yours = borders.Where(border => _shows[Name(border)]).ToArray() })">
+                    <Corner>@if (SampleScores.Of(chart).Worth is { } worth) {<ValueTag Value="@worth.ToString("N0")" />}</Corner>
+                </ChartCard>
+            }
+        </div>
+        <div>
+            <h3 class="piu-eyebrow">On each chart</h3>
+            @foreach (var name in _parts) {@Row(name)}
+            <h3 class="piu-eyebrow">Borders</h3>
+            @foreach (var name in _borders) {@Row(name)}
+        </div>
+    </div>
+</Panel>
+
+@code {
+    private static readonly string[] _parts = ["Song names", "Letter grades", "Plates", "Scores", "PUMBILITY", "Badges"];
+
+    private static readonly string[] _borders = ["To Do", "In your top 50", "Passed", "Passed on another mix", "Played, not passed"];
+
+    private static readonly (string Chart, ChartState[] Borders, Skill[] Badges)[] _six =
+    [
+        ("Odin D23", [ChartState.Top50, ChartState.Passed], [Core("Twists", SkillKind.Twists), Core("Drills", SkillKind.StaminaAndRuns)]), ("Another Truth D21", [ChartState.Passed], [Core("Twists", SkillKind.Twists)]),
+        ("ERRORCODE: 0 S25", [ChartState.Played], [Core("Footswitches", SkillKind.Tech)]), ("Further S24", [ChartState.ToDo], [Core("Anchor Runs", SkillKind.StaminaAndRuns)]),
+        ("STAGER S19", [ChartState.PassedElsewhere], [Core("Twists", SkillKind.Twists)]), ("Big Daddy D23", [], [Core("Mid-6 Doubles", SkillKind.DoublesTech)])
+    ];
+
+    private readonly Dictionary<string, bool> _shows = _parts.Concat(_borders).ToDictionary(name => name, name => name is not ("PUMBILITY" or "Badges" or "In your top 50" or "Passed on another mix"));
+
+    private RenderFragment Row(string name) => @<SettingRow Label="@name"><Switch Value="_shows[name]" ValueChanged="on => _shows[name] = on" /></SettingRow>;
+
+    private static string Name(ChartState border) => border switch
+    {
+        ChartState.ToDo => "To Do", ChartState.Top50 => "In your top 50", ChartState.Passed => "Passed", ChartState.PassedElsewhere => "Passed on another mix", _ => "Played, not passed"
+    };
+
+    private static Skill Core(string badge, SkillKind kind) => new(badge, kind) { Core = true };
+}

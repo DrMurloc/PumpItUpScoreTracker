@@ -1,0 +1,25 @@
+<Segmented Label="Chart" Items="_charts" @bind-Value="_chart" />
+<div class="pg-side">
+    <Panel Title="Best scores" Flush="true"><Board Rows="_best[_chart]" Columns="_score" Count="3" Empty="Nobody has played it yet." aria-label="Best scores" /></Panel>
+    @if (_chart == WithATitle)
+    {
+        <aside><Panel Title="Its title"><div class="pg-titles"><b>[PHOENIX] SINGLE BOSS BREAKER</b>Any clear earns it.</div></Panel></aside>
+    }
+</div>
+
+@code {
+    private const string WithATitle = "1948 S26";
+    private const string Without = "Odin D23";
+
+    private static readonly Choice<string>[] _charts = [new(WithATitle, WithATitle), new(Without, Without)];
+
+    private static readonly Column<SampleEntry>[] _score = [new("Score", entry => entry.Score)];
+
+    private static readonly IReadOnlyDictionary<string, SampleEntry[]> _best = new Dictionary<string, SampleEntry[]>
+    {
+        [WithATitle] = [SampleEntry.With(SamplePlayers.Zeromiss, 1, 982_042), SampleEntry.With(SamplePlayers.Haneul, 2, 976_318), SampleEntry.With(SamplePlayers.Twistr, 3, 951_443) with { Mark = PlayerMark.Rival }],
+        [Without] = [SampleEntry.With(SamplePlayers.Luzia, 1, 994_459), SampleEntry.With(SamplePlayers.Twistr, 2, 993_806) with { Mark = PlayerMark.Rival }, SampleEntry.With(SamplePlayers.Brackets, 3, 990_294)]
+    };
+
+    private string _chart = WithATitle;
+}

@@ -1,0 +1,27 @@
+import time
+import requests
+
+s = requests.Session()
+s.headers["Authorization"] = "Bearer piu_scores_live_…ab12"
+
+# Up to 500 rows a page. `next` is the full URL of the next page: follow it as it is
+# until it is None. 600 requests a minute per key: a 429 is waited out for its
+# Retry-After and asked again, and any other failure raises, so a sweep is never cut
+# short in silence.
+def rows(url):
+    while url:
+        r = s.get(url)
+        if r.status_code == 429:
+            time.sleep(int(r.headers.get("Retry-After", "60")))
+            continue
+        r.raise_for_status()
+
+        page = r.json()
+        yield from page["data"]
+        url = page["next"]
+
+# The players who shared with this tool, then each one's best scores by id.
+# A tool key has no "me" — that is a personal token's own scores.
+for player in rows("https://piuscores.arroweclip.se/api/v2/players?limit=500"):
+    for score in rows(f"https://piuscores.arroweclip.se/api/v2/players/{player['userId']}/scores?mix=Phoenix2&limit=500"):
+        print(player["username"], score["chartId"], score["score"], score["letterGrade"])

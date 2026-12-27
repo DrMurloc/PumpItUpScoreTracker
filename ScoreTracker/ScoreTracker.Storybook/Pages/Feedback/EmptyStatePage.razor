@@ -2,6 +2,11 @@
 .pg-why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));width:100%;border:1px solid var(--line);border-radius:var(--round-3);overflow:hidden}
 .pg-why>div{display:grid;align-content:center;min-height:12rem;box-shadow:0 0 0 .5px var(--line)}
 .pg-home{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.75rem;width:100%}
+.pg-side{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:1rem;width:100%;margin-top:1.25rem}
+.pg-side:not(:has(>aside)){grid-template-columns:minmax(0,1fr)}
+@@container (max-width:36rem){.pg-side{grid-template-columns:minmax(0,1fr)}}
+.pg-titles{font-size:var(--type-dense);line-height:1.45;color:var(--mix-ink-muted)}
+.pg-titles b{display:block;font:600 var(--type-lead)/1.25 var(--font-display);color:var(--mix-ink)}
 .pg-same .duo-stage{min-height:11rem}
 </style>
 
@@ -13,6 +18,11 @@
 <Section Title="In a widget">
     <p>One muted line, where the first row would be. The box keeps its place and its size.</p>
     <Example Of="typeof(Examples.EmptyState.InAWidget)" Plain="true" />
+</Section>
+
+<Section Title="Beside the page">
+    <p>A side panel with nothing in it isn’t drawn, and the page takes the room.</p>
+    <Example Of="typeof(Examples.EmptyState.BesideThePage)" Title="Clearing 1948 earns a title. Odin has none: pick it, and watch the board take the room." NoCode="true" Live="true" />
 </Section>
 
 <Section Title="Do and don’t">

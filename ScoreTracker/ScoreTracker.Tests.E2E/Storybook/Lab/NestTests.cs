@@ -49,6 +49,50 @@ public sealed class NestTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "LIB-006")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
+    public async Task OneThatIsAskedForAgainBeforeABusyBrowserHasSaidItClosedStillOpens(Engine engine)
+    {
+        await OpenAsync("Live", engine);
+        await PressAsync("box");
+        await PressAsync("boxed-by-code");
+        await ExpectOpenAsync("boxed-code");
+        await ExpectStepAsync();
+        await Page.EvaluateAsync("() => { const later = window.setTimeout; window.setTimeout = (does, ms, ...given) => later(does, Math.max(ms ?? 0, 3000), ...given); }");
+
+        await Page.Keyboard.PressAsync("Escape");
+        await ExpectClosedAsync("boxed-code");
+        await PressAsync("boxed-by-code");
+
+        await ExpectOpenAsync("boxed-code");
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-006")]
+    [InlineData("open-outer", "deep")]
+    [InlineData("menu", "rowed")]
+    public async Task OneThatComesInTheVeryMomentTheLastClosingHasEndedStays(string opener, string name)
+    {
+        await OpenAsync("Live", Engine.Chrome);
+        await PressAsync(opener);
+        await PressAsync($"{name}-by-code");
+        await ExpectOpenAsync($"{name}-code");
+        await StillAsync(Box($"{name}-code"));
+
+        Assert.Equal("open", await Page.EvaluateAsync<string>("""
+            async id => {
+              const dialog = document.getElementById(id), last = dialog.closest('.piu-menu') ?? dialog, frame = () => new Promise(requestAnimationFrame);
+              if (!dialog.matches(':modal')) return 'shut before anybody closed it';
+              dialog.close(); while (last.matches(':modal, :popover-open')) await frame();
+              await Promise.allSettled(last.getAnimations().map(fade => fade.finished));
+              dialog.dataset.wish = 'open in that moment'; for (let frames = 0; frames < 5; frames++) await frame();
+              await new Promise(done => setTimeout(done)); return dialog.matches(':modal') ? 'open' : 'shut again';
+            }
+            """, $"{name}-code").WaitAsync(LongerThanItEverTakes));
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-006")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
     public async Task OneThatComesAfterTheReaderHasLeftHoldsNothing(Engine engine)
     {
         await OpenAsync("Live", engine);

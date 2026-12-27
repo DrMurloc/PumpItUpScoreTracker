@@ -1,0 +1,13 @@
+<Panel Title="On the picture" Flush="true">
+    <SettingRow Label="Scores"><Switch @bind-Value="_scores" /></SettingRow>
+    <SettingRow Child="true" Label="Broken ones too"><Switch Disabled="!_scores" @bind-Value="_broken" /></SettingRow>
+    <SettingRow Label="PUMBILITY" Note="What the chart is worth to you."><Switch @bind-Value="_worth" /></SettingRow>
+    <SettingRow Child="true" Label="What you’d gain" Note="And the grade that takes."><Switch Disabled="!_worth" @bind-Value="_gain" /></SettingRow>
+</Panel>
+
+@code {
+    private bool _scores = true;
+    private bool _broken = true;
+    private bool _worth;
+    private bool _gain;
+}

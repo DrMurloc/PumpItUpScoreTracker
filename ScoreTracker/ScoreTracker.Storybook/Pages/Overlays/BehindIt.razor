@@ -1,0 +1,12 @@
+@inherits InTheReadersMix
+<div class="pg-behind" inert>
+    @foreach (var (name, color, charts) in Tiers)
+    {
+        <TierSection Title="@name" Color="color" Count="charts.Length" Folds="false"><div class="piu-tiles">@foreach (var chart in charts) {<ChartTile Item="SampleScores.On(chart, Mix)" />}</div></TierSection>
+    }
+</div>
+
+@code {
+    private static readonly (string Name, TierColor Color, string[] Charts)[] Tiers =
+        SampleScores.Tiers.Where(tier => tier.Color is TierColor.VeryHigh or TierColor.High).Select(tier => (tier.Name, tier.Color, tier.Charts.Select(score => score.Name).ToArray())).ToArray();
+}

@@ -17,7 +17,6 @@ public sealed class ShellModelFactory
 
     public const string MixCookieName = "CurrentMix";
 
-    private const string GameTagKey = "GameTag";
     private const string ProfileImageKey = "ProfileImage";
     private const string FolderTypeKey = "TierLists__ChartType";
     private const string FolderLevelKey = "TierLists__Level";
@@ -66,7 +65,6 @@ public sealed class ShellModelFactory
         return _built = new ShellViewModel(
             loggedIn,
             userId,
-            loggedIn ? DisplayNameFor(settings) : null,
             Setting(settings, ProfileImageKey) is { Length: > 0 } image ? image : DefaultAvatar,
             currentMix,
             themeMix,
@@ -89,13 +87,6 @@ public sealed class ShellModelFactory
 
     private static string? Setting(IDictionary<string, string> settings, string key) =>
         settings.TryGetValue(key, out var value) ? value : null;
-
-    private string DisplayNameFor(IDictionary<string, string> settings)
-    {
-        var name = _currentUser.User.Name.ToString();
-        var gameTag = Setting(settings, GameTagKey);
-        return string.IsNullOrWhiteSpace(gameTag) ? name : $"{name} ({gameTag})";
-    }
 
     private static MixEnum ResolveMix(HttpContext http, IDictionary<string, string> settings)
     {

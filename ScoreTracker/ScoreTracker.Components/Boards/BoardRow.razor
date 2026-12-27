@@ -132,7 +132,7 @@ else
 
     private RenderFragment Gone => @<text>@if (Dropped.Where(at => _look.Columns[at].Brief == null && _look.Kind(at) != CellKind.Picture).ToArray() is { Length: > 0 } gone)
     {
-        <dl>@foreach (var at in gone) {<div data-in="@_look.Steps[at]"><dt>@_look.Columns[at].Title</dt><dd>@(_look.Columns[at].WordsOf(Entry) is { } words ? Figure.WithQuietCents(words) : _look.Columns[at].Cell(Entry))</dd></div>}</dl>
+        <dl>@foreach (var at in gone) {<div class="col" data-in="@_look.Steps[at]"><dt>@_look.Columns[at].Title</dt><dd>@(_look.Columns[at].WordsOf(Entry) is { } words ? Figure.WithQuietCents(words) : _look.Columns[at].Cell(Entry))</dd></div>}</dl>
     }</text>;
 
     private RenderFragment Briefly => @<text>@if (Dropped.Where(at => _look.Columns[at].Brief != null).ToArray() is { Length: > 0 } brief)

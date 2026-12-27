@@ -84,7 +84,9 @@ The code an example shows MUST be the text of the file that draws it, and Copy M
 
 ### Requirement: STORY-007 A component's settings are read from the component
 A component's page MUST list every setting it has, with its name, its type, what it is when nobody sets it, and what it
-does, all read from the component itself. A component MUST NOT have more than twelve settings.
+does, all read from the component itself. The seven words every field takes, such as its label and what's wrong with it,
+MUST be listed on Field's page alone, and the other fields name them. A component MUST NOT have more than twelve
+settings of its own.
 
 #### Scenario: a setting is added
 - **GIVEN** `Button` gets a new setting, with the words for it

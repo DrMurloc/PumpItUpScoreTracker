@@ -1,0 +1,17 @@
+<div class="pg-two">
+    <div data-list-open><Select Label="Board" Items="Boards" Value="@("S22")" /><StillList Label="Board" Items="Boards" Value="@("S22")" Hot="@("D22")" /></div>
+    <div data-list-open><Select Label="Saved settings" Items="_presets" Value="@("warm-up")" /><StillList Label="Saved settings" Items="_presets" Value="@("warm-up")" /></div>
+</div>
+
+@code {
+    private static readonly Choice<string>[] _presets =
+    [
+        new("bracket", "Friday bracket") { Note = "Singles 18 to 21, 5 charts" }, new("warm-up", "Warm-up") { Note = "Doubles 14 to 17, 3 charts" }, new("finals", "Finals") { Note = "Doubles 23 to 25, 7 charts" },
+        new("push", "Under 950,000") { Disabled = true, Why = "Score filters need a mix with Phoenix scores." }
+    ];
+
+    private Choice<string>[] Boards =>
+        [new("All", "All"), new("Singles", "Singles"), new("Doubles", "Doubles"), Level("S22", ChartType.Single, 22), Level("D22", ChartType.Double, 22), Level("D23", ChartType.Double, 23)];
+
+    private Choice<string> Level(string words, ChartType type, int level) => new(words, words) { Picture = @<DifficultyBubble Type="type" Level="level" Mix="Mix" /> };
+}

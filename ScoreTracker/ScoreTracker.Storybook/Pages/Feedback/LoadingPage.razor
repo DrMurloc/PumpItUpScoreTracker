@@ -1,10 +1,18 @@
 <style>
 .pg-shape{width:100%;text-align:start}
-.state-part:has(>.pg-shape){align-self:start}
+.pg-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;margin-bottom:1.25rem}
+.pg-bar>.piu-btn{margin-left:auto}
+.pg-swap{width:100%;display:grid;text-align:start}
+.state-part:has(>.pg-swap){align-self:start}
+.pg-swap>*{grid-area:1/1;min-width:0}
+.pg-swap>[data-side]{transition:opacity var(--base)}
+.pg-swaps:not(:has([data-swaps] input:checked)) .pg-swap>[data-side=real],.pg-swaps:has([data-swaps] input:checked) .pg-swap>[data-side=grey]{opacity:0;visibility:hidden}
+.pg-words{margin:0;font-size:var(--type-body);line-height:1.55}
+.pg-photo{display:block;width:100%;height:10rem;object-fit:cover;border-radius:var(--round-3)}
 .pg-tall .duo-stage{min-height:17.5rem}
 </style>
 
-<Example Of="typeof(Examples.Loading.SixCharts)" Title="Six charts from S22." />
+<Example Of="typeof(Examples.Loading.SixCharts)" Title="Six charts from S22. Pick how long the server takes. Nothing moves when they arrive." Live="true" />
 
 <Section Title="How long is it?">
     <p class="rule">The longer the wait, the more it says. A short one says nothing.</p>
@@ -21,17 +29,25 @@
 </Section>
 
 <Section Title="The shapes">
-    <p>Each shape is the frame of a real part.</p>
-    <States Min="280">
-        <State Label="Card" Note="A folder, a search, a To Do list."><div class="pg-shape"><Loading Skeleton="SkeletonShape.Card" Count="2" /></div></State>
-        <State Label="Tile" Note="The same, compact."><div class="pg-shape"><Loading Skeleton="SkeletonShape.Tile" /></div></State>
-        <State Label="Chart row" Note="The same, as a table."><div class="pg-shape"><Loading Count="3" /></div></State>
-        <State Label="Board row" Note="Rankings, a chart’s board."><div class="pg-shape"><Loading Skeleton="SkeletonShape.BoardRow" Count="4" /></div></State>
-        <State Label="Number" Note="A tile with one number in it."><div class="pg-shape"><Loading Skeleton="SkeletonShape.Number" Count="2" /></div></State>
-        <State Label="Text" Note="A comment, the line under a title."><div class="pg-shape"><Loading Skeleton="SkeletonShape.Text" /></div></State>
-        <State Label="Block" Note="A graph or a picture, in three heights."><div class="pg-shape"><Loading Skeleton="SkeletonShape.Block" Size="Size.Small" /></div></State>
-        <State Label="In a widget" Note="Its frame and its title are there at once."><div class="pg-shape"><Panel Title="Suggested charts" Flush="true"><Loading Count="2" /></Panel></div></State>
-    </States>
+    <p>Each shape is the frame of a real part. Swap them and watch the lines stay where they are.</p>
+    <div class="pg-swaps">
+        <div class="pg-bar" data-stage data-swaps><Switch Label="Show the real thing" /></div>
+        <States Min="280">
+            <State Label="Card" Note="A folder, a search, a To Do list.">@Swap(@<Loading Skeleton="SkeletonShape.Card" Count="2" />, mix => @<div class="piu-charts"><ChartCard Item="@SampleScores.On("Cleaner - SHORT CUT - S22", mix)" @attributes="Charts.ChartCardPage.WithABookmark" /><ChartCard Item="@SampleScores.On("Gargoyle D20", mix)" @attributes="Charts.ChartCardPage.WithABookmark" /></div>)</State>
+            <State Label="Tile" Note="The same, compact.">@Swap(@<Loading Skeleton="SkeletonShape.Tile" />, mix => @<div class="piu-tiles">@foreach (var chart in Six) {<ChartTile Item="SampleScores.On(chart, mix)" />}</div>)</State>
+            <State Label="Chart row" Note="The same, as a table.">@Swap(@<Loading Count="3" />, mix => RowsOf(mix, Six[..3]))</State>
+            <State Label="Board row" Note="Rankings, a chart’s board.">@Swap(@<Loading Skeleton="SkeletonShape.BoardRow" Count="4" />, @<Board Rows="First" Columns="Whole" Count="4" Empty="Nobody yet." aria-label="World ranking" />)</State>
+            <State Label="Number" Note="A tile with one number in it.">@Swap(@<Loading Skeleton="SkeletonShape.Number" Count="2" />, @<StatTiles Label="Your numbers" Items="@([new("PUMBILITY", "17,738") { Note = $"#{754} in the world" }, new("Singles", "17,651") { Note = "EXPERT LV.1" }])" />)</State>
+            <State Label="Text" Note="A comment, the line under a title.">@Swap(@<Loading Skeleton="SkeletonShape.Text" />, @<div class="pg-words">The run at the end is a staircase that turns twice. Hold the left bar from the first turn and it carries you through to the last step.</div>)</State>
+            <State Label="Block" Note="A graph or a picture, in three heights.">@Swap(@<Loading Skeleton="SkeletonShape.Block" Size="Size.Small" />, @<img class="pg-photo" src="@SampleCharts.Odin.Song.ImagePath" alt="" />)</State>
+            <State Label="In a widget" Note="Its frame and its title are there at once.">@Swap(@<Panel Title="Suggested charts" Flush="true"><Loading Count="2" /></Panel>, mix => @<Panel Title="Suggested charts" Flush="true">@RowsOf(mix, "Spooky Macaron S20", "Dancing S20")</Panel>)</State>
+        </States>
+    </div>
+</Section>
+
+<Section Title="Again">
+    <p>What was on screen stays there, a little dimmer. A filter never empties the page.</p>
+    <Example Of="typeof(Examples.Loading.AnotherFolder)" Title="Pick another folder: the old rows can’t be pressed, because they aren’t what you asked for. Refresh: they can, because they still are." Live="true" />
 </Section>
 
 <Section Title="Do and don’t">
@@ -42,5 +58,17 @@
 </Section>
 
 @code {
+    private static readonly string[] Six = ["Cleaner - SHORT CUT - S22", "4NT S22", "See S22", "Rush-More S22", "Paved Garden S22", "Destr0yer S22"];
+
+    private static readonly Column<SampleEntry>[] Whole = [new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))];
+
+    private static readonly SampleEntry[] First = SampleRanking.All.Take(4).Select(entry => entry with { Mark = PlayerMark.None }).ToArray();
+
+    private static RenderFragment Swap(RenderFragment grey, RenderFragment real) => @<div class="pg-swap"><div data-side="grey">@grey</div><div data-side="real">@real</div></div>;
+
+    private static RenderFragment Swap(RenderFragment grey, RenderFragment<MixEnum> real) => Swap(grey, @<EachMix ChildContent="real" />);
+
+    private static RenderFragment RowsOf(MixEnum mix, params string[] charts) => @<div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">@foreach (var chart in charts) {<ChartRow Item="@(SampleScores.On(chart, mix) with { Yours = [], Value = null })" @attributes="Charts.ChartCardPage.WithABookmark" />}</div></div>;
+
     internal static readonly RenderFragment Picture = @<EachMix Context="mix"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;width:100%"><Loading Skeleton="SkeletonShape.Card" Count="1" /><ChartCard Item="@(SampleScores.On("Iolite Sky D21", mix) with { Yours = [] })" /></div></EachMix>;
 }

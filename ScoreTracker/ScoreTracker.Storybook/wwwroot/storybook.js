@@ -35,7 +35,7 @@
   $('#hard').addEventListener('change', () => { pick('hard', new Set($$('[data-hard]:checked').map(box => box.dataset.hard))); hardCases(); });
   hardCases();
 
-  main.addEventListener('click', e => { const a = e.target.closest('a[href="#"], a[href^="/Chart/"]'); if (!a) return; e.preventDefault(); const box = a.dataset.opens && document.getElementById(a.dataset.opens); if (box && !box.closest('[inert]')) box.showModal(); });
+  main.addEventListener('click', e => { const a = e.target.closest('a[href^="#"], a[href^="/Chart/"]'); if (!a) return; e.preventDefault(); const box = a.dataset.opens && document.getElementById(a.dataset.opens); if (box && !box.closest('[inert]')) box.showModal(); });
 
   const drawer = open => { root.toggleAttribute('data-nav-open', open); $('#nav-btn').setAttribute('aria-expanded', open); };
   $('#nav-btn').onclick = () => drawer(!root.hasAttribute('data-nav-open'));
@@ -112,13 +112,15 @@
   });
   document.addEventListener('close', e => { if ($('[data-cable]', e.target)) plugIn(); }, true);
 
-  $$('[data-drawn] [popover]').forEach(box => {
+  PIU.arrives('[data-drawn] [popover]:not([data-shut] *)', box => {
     const by = $(`[popovertarget="${box.id}"]`); box.removeAttribute('popover'); box.dataset.inline = ''; if (box.closest('.ex-phone, [data-drawn=sheet]')) box.dataset.sheet = ''; if (!by) return; by.removeAttribute('popovertarget'); by.dataset.opened = '';
-    if (by.closest('.piu-chart')) by.closest('.pg-scene, [data-drawn=sheet]').append(box);
+    if (by.closest('.piu-chart, .piu-chartrow')) by.closest('.pg-scene, [data-drawn=sheet]')?.append(box);
     const scene = by.closest('.pg-scene'); if (!scene) return;
     const hang = () => {
-      box.style.left = box.style.top = '0'; const o = box.getBoundingClientRect(), at = PIU.spotOf(by), room = scene.getBoundingClientRect(), top = at.bottom - room.top + 6;
-      box.style.left = `${Math.max(0, Math.min(at.left - room.left, room.width - o.width))}px`; box.style.top = `${top}px`; scene.style.minHeight = `${top + o.height}px`;
+      box.style.left = box.style.top = '0'; const o = box.getBoundingClientRect(), at = PIU.spotOf(by), room = scene.getBoundingClientRect(), isPhone = scene.matches('.pg-phone'), k = isPhone ? room.width / scene.offsetWidth || 1 : 1;
+      const x = room.left + scene.clientLeft * k, y = room.top + scene.clientTop * k, wide = scene.clientWidth * k, high = scene.clientHeight * k, edge = isPhone ? 10 * k : 0;
+      const below = at.bottom - y + 6 * k, isAbove = isPhone && below + o.height > high, top = isAbove ? at.top - y - o.height - 6 * k : below;
+      box.style.left = `${Math.max(edge, Math.min(at.left - x, wide - o.width - edge)) / k}px`; box.style.top = `${top / k}px`; if (!isPhone) scene.style.minHeight = `${top + o.height}px`;
     };
     new ResizeObserver(() => requestAnimationFrame(hang)).observe(scene);
   });
@@ -140,6 +142,8 @@
     new ResizeObserver(draw).observe(box); void document.fonts.ready.then(draw); new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-mix'] });
   };
   PIU.arrives('[data-names-parts]', nameParts);
+  const onNextFrame = does => new ResizeObserver(all => requestAnimationFrame(() => does(all)));
+  const onView = does => new MutationObserver(does).observe(root, { attributes: true, attributeFilter: ['data-view'] });
   const stageOf = part => { let box = part.parentElement; while (/^(contents|none)$/.test(getComputedStyle(box).display)) box = box.parentElement; return box; };
   const roomIn = box => { const { paddingLeft, paddingRight } = getComputedStyle(box); return box.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight); };
   const fit = part => { const width = +part.dataset.fits, room = roomIn(stageOf(part)); if (room <= 0) return; part.style.width = `${width}px`; part.style.zoom = Math.min(1, room / width); };
@@ -178,8 +182,106 @@
   document.addEventListener('click', e => { if (!e.target.closest('[data-form] > .foot .piu-btn')) return; saved = e.target.closest('[data-form]'); toFirstWrong(saved); });
   PIU.arrives('[data-form] .piu-field > .error', error => { if (!saved?.contains(error)) return; toFirstWrong(saved); saved = null; });
 
+  PIU.arrives('[data-fades-out]', pane => {
+    const look = () => { const end = pane.getBoundingClientRect().bottom - 90; $$('[data-chart], summary', pane).forEach(part => { part.inert = part.getBoundingClientRect().top > end; }); };
+    new MutationObserver(look).observe(pane, { subtree: true, childList: true }); new ResizeObserver(look).observe(pane.firstElementChild); look();
+  });
   const scaled = new ResizeObserver(all => all.forEach(({ target }) => { const page = target.firstElementChild; page.style.scale = target.clientWidth / page.dataset.scaled; }));
   $$('[data-scaled]').forEach(page => scaled.observe(page.parentElement));
+
+  document.addEventListener('change', e => { const set = e.target.closest?.('[data-turns-to]'); if (set) $$('[data-turn]', set.closest('[data-turns]')).forEach((page, at) => { page.hidden = $$('input', set)[at] !== e.target; }); });
+  $$('[data-tells]').forEach(says => {
+    const phone = says.previousElementSibling, pages = $$('[data-turn]', phone);
+    const tell = () => {
+      const page = pages.find(each => !each.hidden), first = $('[data-first]', page), high = Math.round($('.piu-pagehead', page).getBoundingClientRect().height); if (!high) return;
+      says.innerHTML = `<b>${high} px</b> of heading, and the first ${first.dataset.first} <b>${Math.round(first.getBoundingClientRect().top - phone.getBoundingClientRect().top + phone.scrollTop)} px</b> down`;
+    };
+    const sizes = onNextFrame(tell); pages.forEach(page => sizes.observe(page)); pages.forEach(page => new MutationObserver(() => { phone.scrollTop = 0; }).observe(page, { attributes: true, attributeFilter: ['hidden'] }));
+  });
+  const LONGEST_BACK = 400 * 864e5, LONGEST_AHEAD = 60 * 864e5, LEAST = 2e4;
+  const farFrom = x => x ? Math.sign(x) * LEAST * ((x < 0 ? LONGEST_BACK : LONGEST_AHEAD) / LEAST) ** (Math.abs(x) / 100) : -LEAST;
+  $$('[data-when]').forEach(when => {
+    const knob = $('input', when), track = $('.track', when), words = { ago: 'just now', left: '{0}\u00a0left' }; track.prepend(document.createElement('i'));
+    const pull = () => {
+      const at = new Date(Date.now() + farFrom(+knob.value)).toISOString(), as = +knob.value > 0 ? 'left' : 'ago', x = (+knob.value + 100) / 200;
+      $$('time', when).forEach(time => { if (time.dataset.as !== 'date-time') Object.assign(time.dataset, { as, words: words[as] }); time.dateTime = at; });
+      track.style.setProperty('--from', Math.min(x, .5)); track.style.setProperty('--to', Math.max(x, .5)); setTimeout(() => knob.setAttribute('aria-valuetext', $('time', when).textContent));
+    };
+    knob.addEventListener('input', () => setTimeout(pull)); pull();
+  });
+  const px = v => `${v.toFixed(2)}px`, num = s => Number.parseFloat(s) || 0;
+  const linesOf = rects => {
+    const rows = [];
+    for (const r of rects) { const row = rows.at(-1); if (row && r.y < row.bottom - 2) { row.kids.push(r); row.bottom = Math.max(row.bottom, r.y + r.h); row.top = Math.min(row.top, r.y); } else rows.push({ top: r.y, bottom: r.y + r.h, kids: [r] }); }
+    return rows;
+  };
+  const GAPS_OF = { page: '.piu-page>.in', stack: '.piu-stack', row: '.piu-row', grid: '.piu-grid', split: '.piu-split', rail: '.piu-rail' }, PAGES = { Phone: 390, Tablet: 760, Desktop: 1280 };
+  $$('[data-every-gap]').forEach(ray => {
+    const scene = $('.pg-scene', ray), sheet = $('.pg-sheet', ray), gaps = $('.pg-gaps', ray), whole = $$('[data-whole]', ray), shows = $('[data-shows] input', ray), widths = $$('.top input[type=radio]', ray);
+    let wide = 0, only = '', all = false, k = 1;
+    const bandsOf = (box, kind, at) => {
+      const cs = getComputedStyle(box), b = at(box);
+      if (kind === 'page') { const l = num(cs.paddingLeft), t = num(cs.paddingTop), f = num(cs.paddingBottom), x = b.x + l * k, w = b.w - 2 * l * k; return [{ x: b.x, y: b.y, w: l * k, h: b.h }, { x: b.x + b.w - l * k, y: b.y, w: l * k, h: b.h }, { x, y: b.y, w, h: t * k, n: t, at: .2 }, { x, y: b.y + b.h - f * k, w, h: f * k, n: f, at: .2, too: true }]; }
+      const gx = num(cs.columnGap), gy = num(cs.rowGap), rows = linesOf([...box.children].map(part => at(part)).filter(r => r.w && r.h)), out = [];
+      rows.forEach((row, i) => {
+        if (i) out.push({ x: b.x, y: rows[i - 1].bottom, w: b.w, h: row.top - rows[i - 1].bottom, n: gy });
+        row.kids.slice(1).forEach(r => { const x = r.x - gx * k; if (x >= b.x && x + gx * k <= b.x + b.w) out.push({ x, y: row.top, w: gx * k, h: row.bottom - row.top, n: gx }); });
+      });
+      return out;
+    };
+    const draw = () => {
+      const o = gaps.getBoundingClientRect(), at = e => { const r = e.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; }; let bands = '', labels = '';
+      if (shows.checked) for (const [kind, sel] of Object.entries(GAPS_OF)) if (!only || only === kind) for (const box of $$(sel, sheet)) {
+        const got = bandsOf(box, kind, at).filter(g => g.w > .5 && g.h > .5), first = got.find(g => g.n);
+        bands += got.map(g => `<i style="left:${px(g.x)};top:${px(g.y)};width:${px(g.w)};height:${px(g.h)}"></i>`).join('');
+        for (const g of [first, ...got.filter(g => g.too)]) if (g) labels += `<b style="left:${px(g.x + g.w * (g.at || .5))};top:${px(g.w > g.h ? g.y + g.h / 2 : kind === 'grid' && got.some(o => o.w > o.h) ? g.y + g.h + g.w / 2 : g.y)}">${g.n}</b>`;
+      }
+      gaps.innerHTML = bands + labels;
+    };
+    const more = () => scene.toggleAttribute('data-pg-more', scene.scrollTop + scene.clientHeight < scene.scrollHeight - 2);
+    const fit = () => {
+      const has = scene.clientWidth; if (!has) return;
+      if (!wide) { const at = has < 480 ? 'Phone' : 'Desktop'; wide = PAGES[at]; widths.find(r => r.value === at).checked = true; }
+      const high = w => { sheet.style.width = `${w}px`; return sheet.offsetHeight * Math.min(1, has / w); };
+      const least = has < 480 ? 480 : high(1280), h = high(wide); k = Math.min(1, has / wide);
+      sheet.style.transform = `translateX(${px(Math.max(0, (has - wide * k) / 2))}) scale(${k})`; scene.firstElementChild.style.height = px(h);
+      const cut = h > least + 8; scene.style.height = px(cut && !all ? least : h); whole.forEach(b => { b.hidden = !cut || (b.dataset.whole === 'true') === all; }); if (!cut || all) scene.scrollTop = 0; more(); draw();
+    };
+    const find = () => { const b = only && $('b', gaps); if (!b || all) return; const y = num(b.style.top), from = scene.scrollTop, high = scene.clientHeight; if (y > from + 4 && y < from + high - 72) return; scene.scrollTo({ top: Math.max(0, Math.min(y - 120, scene.scrollHeight - high)), behavior: PIU.calm() ? 'auto' : 'smooth' }); };
+    scene.addEventListener('scroll', more); shows.addEventListener('change', draw);
+    widths.forEach(r => r.addEventListener('change', () => { wide = PAGES[r.value]; scene.scrollTop = 0; fit(); find(); }));
+    whole.forEach(b => b.addEventListener('click', () => { all = !all; fit(); const other = whole.find(o => o !== b); other.focus({ preventScroll: true }); if (!all) other.scrollIntoView({ block: 'nearest' }); }));
+    $('.pg-kinds', ray).addEventListener('click', e => { const b = e.target.closest('[data-pg-kind]'); if (!b) return; only = only === b.dataset.pgKind ? '' : b.dataset.pgKind; $$('[data-pg-kind]', ray).forEach(x => x.setAttribute('aria-pressed', x.dataset.pgKind === only)); shows.checked = true; draw(); find(); });
+    onNextFrame(fit).observe(scene); onNextFrame(() => { if (Math.abs(sheet.offsetHeight * k - num(scene.firstElementChild.style.height)) > 1) fit(); }).observe(sheet); onView(fit);
+  });
+  const SAYS = {
+    lines: b => { const c = linesOf([...b.children].map(e => { const r = e.getBoundingClientRect(); return { y: r.top, h: r.height }; })).length; return `${c} ${c === 1 ? 'line' : 'lines'}`; },
+    across: b => `${getComputedStyle(b).gridTemplateColumns.split(' ').length} across`
+  };
+  $$('[data-bench]').forEach(el => {
+    const room = $('.room', el), box = $('.box', el), edge = $('.edge', el), said = $('.said', el), number = $('.num', el), its = $$('[data-it]', el), picks = $$('.top input[type=radio]', el).filter(r => r.value === 'All' || +r.value), MIN = +el.dataset.min, CAP = +el.dataset.cap || 0;
+    let w = 0, full = true, held = null, run = 0;
+    const space = () => room.clientWidth;
+    const show = () => {
+      const s = space(); if (!s) return; if (full) w = s; w = Math.max(MIN, Math.min(s, w)); const now = Math.round(w);
+      box.style.width = px(w); box.style.height = '';
+      const high = box.offsetHeight, cap = CAP * num(getComputedStyle(root).fontSize), cut = cap && high > cap + 2; room.style.height = px(cut ? cap : high); if (cut) box.style.height = px(cap);
+      box.toggleAttribute('data-pg-more', !!cut); edge.style.left = px(w); number.textContent = now; number.style.left = px(Math.min(edge.offsetLeft + edge.offsetWidth / 2, el.clientWidth - number.offsetWidth / 2)); said.textContent = SAYS[el.dataset.bench](its.find(x => !x.hidden));
+      edge.setAttribute('aria-valuemax', Math.round(s)); edge.setAttribute('aria-valuenow', now); edge.setAttribute('aria-valuetext', `${now} wide. ${said.textContent}.`);
+      picks.forEach(r => { r.checked = r.value === 'All' ? full : +r.value === now && !full; r.closest('label').style.display = +r.value >= Math.round(s) ? 'none' : ''; });
+    };
+    const go = (to, isWhole) => {
+      cancelAnimationFrame(run); const from = w, t0 = performance.now(), end = () => { w = to; full = isWhole; show(); }; full = false; if (PIU.calm()) { end(); return; }
+      const tick = t => { const x = Math.min(1, Math.max(0, (t - t0) / 220)), e = 1 - (1 - x) ** 3; if (x >= 1) { end(); return; } w = from + (to - from) * e; show(); run = requestAnimationFrame(tick); }; run = requestAnimationFrame(tick);
+    };
+    edge.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); cancelAnimationFrame(run); edge.setPointerCapture(e.pointerId); held = w - e.clientX; edge.focus({ preventScroll: true, focusVisible: false }); });
+    edge.addEventListener('pointermove', e => { if (held === null) return; w = held + e.clientX; full = w >= space() - 1; show(); });
+    for (const up of ['pointerup', 'pointercancel']) edge.addEventListener(up, () => { held = null; });
+    edge.addEventListener('keydown', e => { const to = { ArrowLeft: w - 10, ArrowDown: w - 10, ArrowRight: w + 10, ArrowUp: w + 10, PageDown: w - 100, PageUp: w + 100, Home: MIN, End: space() }[e.key]; if (to === undefined) return; e.preventDefault(); w = e.key === 'End' ? to : Math.round(to / 10) * 10; full = w >= space(); show(); });
+    picks.forEach(r => r.addEventListener('change', () => go(r.value === 'All' ? space() : Math.min(+r.value, space()), r.value === 'All')));
+    $$('[data-shows-it] input', el).forEach((r, at) => r.addEventListener('change', () => { its.forEach((g, i) => { g.hidden = i !== at; }); show(); }));
+    onNextFrame(show).observe(el); onView(show);
+  });
 
   const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
   const light = colors => {
@@ -217,6 +319,10 @@
     for (const sheet of document.styleSheets) if (sheet.href?.includes('/_content/ScoreTracker.Components/')) walk(sheet.cssRules, x => x);
     document.head.append(Object.assign(document.createElement('style'), { textContent: out.join('\n') }));
   };
+  $$('[data-unfolded] .old').forEach(row => { row.hidden = false; row.disabled = false; }); $$('[data-unfolded] [data-more]').forEach(by => by.setAttribute('aria-expanded', 'true'));
+  document.addEventListener('change', e => { if (e.target.closest?.('[data-sets-mix]')) $$('[data-set-mix]').find(by => by.value === e.target.value)?.click(); });
+  $$('[data-grips]').forEach(box => { $('.track', box).dataset.held = ''; $('[data-thumb=to]', box).dataset.lit = ''; });
+  $$('[data-list-open] > .piu-field > .piu-box').forEach(box => { box.dataset.open = ''; });
   $$('[data-held-part]').forEach(el => { $(el.dataset.heldPart, el).dataset.force = el.dataset.held; });
   $$('.piu-statbox[data-force]').forEach(box => { $('.piu-stat', box).dataset.force = box.dataset.force; });
   PIU.arrives(':is([data-force=done] [data-copy], [data-copy][data-force=done])', async button => { await document.fonts.ready; const label = $('.label', button); button.style.minWidth = getComputedStyle(button).width; button.dataset.done = 'yes'; if (label) label.textContent = button.dataset.said; });

@@ -1,0 +1,55 @@
+<div data-mix="@(_theme is { } mix ? Palettes.SlugFor(mix) : null)"><Panel Title="Peers and colors" Note="Only you can see these." Flush="true">
+    <SettingRow Label="Your peers" Note="@SamplePeers.InWords(_peers)" Saved="_peersSaved"><Button Opens="pick-peers">Change</Button></SettingRow>
+    <SettingRow Label="Site theme" Note="Changes the colors, not your mix." Saved="_themeSaved"><Select T="MixEnum?" NoneWords="Follow current mix" Items="_themes" Value="_theme" ValueChanged="SaveTheme" /></SettingRow>
+    <SettingRow Label="Show difficulty glow" Saved="_glowSaved" Note="Glows red on the charts in each folder that almost nobody holds in a PUMBILITY top 50, and green on the ones the most players hold. Phoenix 2, rebuilt every Sunday.">
+        <Switch Value="_glow" ValueChanged="SaveGlow" />
+    </SettingRow>
+</Panel></div>
+<Dialog Id="pick-peers" Title="Your peers" Size="Size.Small" OpenChanged="open => { if (open) _ticked = [.. _peers]; }">
+    <ChildContent>
+        <div class="piu-checks">
+            @foreach (var group in SamplePeers.Groups)
+            {
+                <Checkbox Label="@group.Name" Note="@group.Note" Value="_ticked.Contains(group)" ValueChanged="on => Tick(group, on)" />
+            }
+        </div>
+        <p class="pg-now" role="status">@SamplePeers.Counted(_ticked)</p>
+    </ChildContent>
+    <Foot><Button Kind="Kind.Quiet" ClosesDialog="true">Cancel</Button><Button Kind="Kind.Primary" ClosesDialog="true" OnClick="SavePeers">Save</Button></Foot>
+</Dialog>
+
+@code {
+    private static readonly Choice<MixEnum?>[] _themes = new[] { (MixEnum.XX, "XX"), (MixEnum.Phoenix, "Phoenix"), (MixEnum.Phoenix2, "Phoenix 2"), (MixEnum.Rise, "RISE"), (MixEnum.RiseArcade, "RISE Arcade") }
+        .Select(theme => new Choice<MixEnum?>(theme.Item1, theme.Item2)).ToArray();
+
+    private SamplePeers[] _peers = SamplePeers.Groups.Where(group => group.Name is "Rivals" or "Competitive level" or "NorCal Pump" or "United States").ToArray();
+    private HashSet<SamplePeers> _ticked = [];
+    private MixEnum? _theme;
+    private bool _glow = true;
+    private SaveState _peersSaved;
+    private SaveState _themeSaved;
+    private SaveState _glowSaved;
+
+    private void Tick(SamplePeers group, bool on) => _ = on ? _ticked.Add(group) : _ticked.Remove(group);
+
+    private async Task SavePeers()
+    {
+        (_peers, _peersSaved) = (SamplePeers.Groups.Where(_ticked.Contains).ToArray(), SaveState.Saving);
+        await Task.Delay(1400);
+        _peersSaved = SaveState.Saved;
+    }
+
+    private async Task SaveTheme(MixEnum? theme)
+    {
+        (_theme, _themeSaved) = (theme, SaveState.Saving);
+        await Task.Delay(250);
+        _themeSaved = SaveState.Saved;
+    }
+
+    private async Task SaveGlow(bool on)
+    {
+        (_glow, _glowSaved) = (on, SaveState.Saving);
+        await Task.Delay(250);
+        _glowSaved = SaveState.Saved;
+    }
+}

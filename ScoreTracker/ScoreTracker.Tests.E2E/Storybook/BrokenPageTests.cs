@@ -152,7 +152,7 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
         await pages.LookAtAsync(new Opening("Button", 1280, Engine.Chrome), _ => Task.CompletedTask);
 
         var wrong = await pages.LookAtAsync(new Opening("Panel", 1280, Engine.Chrome),
-            page => page.EvaluateAsync("document.querySelectorAll('.piu-btn').forEach(button => button.addEventListener('focus', () => button.blur()))"));
+            page => page.EvaluateAsync("document.addEventListener('focusin', e => { if (e.target.matches('.piu-btn')) e.target.blur(); })"));
 
         Assert.StartsWith("the Tab key goes past it: <button type=\"button\" class=\"piu-btn\"", Assert.Single(wrong));
     }
@@ -174,6 +174,20 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
             page => page.EvaluateAsync("document.querySelector('link[href*=\"reset\"]').remove()"));
 
         Assert.Contains(wrong, said => said.StartsWith("beside MudBlazor its appearance is button and not auto") && said.EndsWith("<button type=\"button\" class=\"piu-btn\" data-kind=\"quiet\"> “Cancel”, under “Three kinds”"));
+    }
+
+    [Fact]
+    public async Task WhatThePageTakesAwayWhileMudBlazorLoadsIsNotWrong()
+    {
+        var wrong = await pages.LookAtAsync(new Opening("Button", 1280, Engine.Chrome), page => page.EvaluateAsync("""
+            const late = document.createElement('p');
+            late.className = 'piu-lede';
+            late.textContent = 'On its way';
+            document.querySelector('.page-body').append(late);
+            new MutationObserver(() => { if (document.querySelector('head > link[data-beside]')) late.remove(); }).observe(document.head, { childList: true });
+            """));
+
+        Assert.Empty(wrong);
     }
 
     [Fact]

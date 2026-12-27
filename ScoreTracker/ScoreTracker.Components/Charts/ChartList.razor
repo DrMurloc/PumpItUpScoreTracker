@@ -94,6 +94,10 @@
     public SortBy? Sort { get; set; }
 
     [Parameter]
+    [Says("The address of each order, so they’re links, and they work on a page without a live connection. In place of `SortChanged`.")]
+    public Func<SortBy, string>? SortHref { get; set; }
+
+    [Parameter]
     [Says("`First` draws grey shapes in the look you have. `Refreshing` dims what’s there.")]
     public Load Load { get; set; }
 
@@ -281,6 +285,8 @@
     {
         var on = IsSortedBy(name) ? Sort : null;
         string way = isWords ? on is { Down: true } ? L["Z to A"] : L["A to Z"] : on is { Down: true } ? L["highest first"] : L["lowest first"];
-        return @<span class="@place" data-column="@column" data-way="@(on == null ? null : on.Down ? "down" : "up")">@if (canSort && SortChanged.HasDelegate) {<button type="button" class="sort" aria-pressed="@(on == null ? "false" : "true")" @onclick="() => SortChanged.InvokeAsync(new SortBy(name, on == null ? !isWords : !on.Down))">@words@if (on != null) {<span class="piu-hide">, @way</span>}</button>} else {<span>@words</span>}</span>;
+        var next = new SortBy(name, on == null ? !isWords : !on.Down);
+        RenderFragment inside = @<text>@words@if (on != null) {<span class="piu-hide">, @way</span>}</text>;
+        return @<span class="@place" data-column="@column" data-way="@(on == null ? null : on.Down ? "down" : "up")">@if (canSort && SortHref != null) {<a class="sort" href="@SortHref(next)" aria-current="@(on == null ? null : "true")">@inside</a>} else if (canSort && SortChanged.HasDelegate) {<button type="button" class="sort" aria-pressed="@(on == null ? "false" : "true")" @onclick="() => SortChanged.InvokeAsync(next)">@inside</button>} else {<span>@words</span>}</span>;
     }
 }
