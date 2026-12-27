@@ -41,7 +41,7 @@ internal sealed partial class PqlReader
         if (read == null) return null;
 
         var value = read with { Place = new PqlPlace(piece.From, LastEnd) };
-        if (!value.IsNeat) _edits.Add(new PqlEdit(value.Place.From, value.Place.To, PqlWriter.Write(field, value)));
+        if (!value.IsNeat) Replace(value.Place, PqlWriter.Write(field, value));
         return value;
     }
 

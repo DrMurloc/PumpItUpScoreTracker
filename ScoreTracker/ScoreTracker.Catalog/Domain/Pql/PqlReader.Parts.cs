@@ -331,13 +331,14 @@ internal sealed partial class PqlReader
     {
         if (low.First.Level is not { } one || high.First.Level is not { } other || one.Side == other.Side)
             return (low, high);
-        if (one.Side == PqlSide.Either) return (On(other.Side, one), high);
-        return other.Side == PqlSide.Either ? (low, On(one.Side, other)) : null;
+        if (one.Side == PqlSide.Either && On(other.Side, one) is { } lowThere) return (lowThere, high);
+        return other.Side == PqlSide.Either && On(one.Side, other) is { } highThere ? (low, highThere) : null;
     }
 
-    private static PqlValue On(PqlSide side, PqlLevel level)
+    private static PqlValue? On(PqlSide side, PqlLevel level)
     {
-        return new PqlValue(PqlAtom.Of(level with { Side = side }));
+        var there = level with { Side = side };
+        return there.Exists ? new PqlValue(PqlAtom.Of(there)) : null;
     }
 
     private NamedField? FieldAt(int index)
@@ -379,8 +380,14 @@ internal sealed partial class PqlReader
     private void Rewrite(PqlPlace place, string by)
     {
         ForgetEditsIn(place);
+        Replace(place, by);
+    }
+
+    private void Replace(PqlPlace place, string by)
+    {
         var before = PqlText.IsLetterAt(by, 0) && PqlText.IsLetterAt(_source.View, place.From - 1) ? " " : "";
-        _edits.Add(new PqlEdit(place.From, place.To, before + by));
+        var after = PqlText.IsLetterAt(by, by.Length - 1) && PqlText.IsLetterAt(_source.View, place.To) ? " " : "";
+        _edits.Add(new PqlEdit(place.From, place.To, before + by + after));
     }
 
     private void ForgetEditsIn(PqlPlace place)

@@ -57,11 +57,9 @@ internal sealed partial class PqlReader
         var place = new PqlPlace(from, LastEnd);
         if (one.First.Level is { } first && other.First.Level is { } second)
         {
-            if (first.Side == PqlSide.Either && second.Side != PqlSide.Either)
-                return SpanOf(field, new PqlValue(PqlAtom.Of(first with { Side = second.Side })), other) with
-                {
-                    Place = place, WasRewritten = true
-                };
+            if (first.Side == PqlSide.Either && second.Side != PqlSide.Either &&
+                On(second.Side, first) is { } onThatSide)
+                return SpanOf(field, onThatSide, other) with { Place = place, WasRewritten = true };
             if (first.Side != second.Side)
             {
                 Wrong(FilterMistakeKind.TwoSides, from, place.To);
@@ -143,9 +141,9 @@ internal sealed partial class PqlReader
                     break;
                 }
 
-                var isNeeded = values.Count > 0 && before?.Kind != PqlPieceKind.Comma &&
-                               Peek(1)!.Kind != PqlPieceKind.Close;
-                _edits.Add(new PqlEdit(LastEnd, piece.To, isNeeded ? CommaBefore(piece.To) : ""));
+                var by = values.Count == 0 ? "" : CommaBefore(piece.To);
+                _edits.Add(new PqlEdit(LastEnd, piece.To,
+                    before?.Kind == PqlPieceKind.Comma ? by.TrimStart(',') : by));
                 _at++;
             }
             else if ((values.Count > 0 || !isFine) &&
