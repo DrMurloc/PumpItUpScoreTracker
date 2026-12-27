@@ -33,13 +33,13 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
     [InlineData("es-ES", Engine.Chrome)]
     public async Task TheScriptSaysTheSameAsTheServerDrewInTheReadersNumbers(string language, Engine engine)
     {
-        var address = $"Scores?language={language}";
+        var address = $"StillScores?language={language}";
         await OpenAsync(address, engine);
         var html = await (await Page.APIRequest.GetAsync($"{Line.Address}Lab/{address}")).TextAsync();
         await Page.EvaluateAsync(WhatAFieldShows);
 
-        var drawn = await Page.EvaluateAsync<string[]>("html => [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('#stills .piu-scorefield')].map(shown)", html);
-        var painted = await Page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('#stills .piu-scorefield')].map(shown)");
+        var drawn = await Page.EvaluateAsync<string[]>("html => [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.piu-scorefield')].map(shown)", html);
+        var painted = await Page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('.piu-scorefield')].map(shown)");
 
         Assert.True(drawn.Length > 80, $"Only {drawn.Length} were drawn.");
         Assert.Equal(drawn, painted);
