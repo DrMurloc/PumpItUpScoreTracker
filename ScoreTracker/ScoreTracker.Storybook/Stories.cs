@@ -5,6 +5,7 @@ using ScoreTracker.Storybook.Pages.Buttons;
 using ScoreTracker.Storybook.Pages.Charts;
 using ScoreTracker.Storybook.Pages.Choices;
 using ScoreTracker.Storybook.Pages.Data;
+using ScoreTracker.Storybook.Pages.Decks;
 using ScoreTracker.Storybook.Pages.Feedback;
 using ScoreTracker.Storybook.Pages.Fields;
 using ScoreTracker.Storybook.Pages.GettingStarted;
@@ -599,6 +600,16 @@ public static class Stories
             Playground = BoardRowPage.Playground,
             Picture = BoardRowPage.Picture,
             PictureWidth = 420
+        },
+        new("WeekDeck", "Week deck", typeof(WeekDeckPage), GameComponents, "Decks")
+        {
+            Lede = "A week’s charts, one of them open: a reel of jackets under your thumb on a phone, a ladder of levels beside the board with more room.",
+            OtherWords = "song select carousel reel ladder weekly charts picker slider swipe tabs levels",
+            Components = [typeof(WeekDeck)],
+            Records = [typeof(DeckKey)],
+            WorksWith = WorksWith.TheScript,
+            Picture = WeekDeckPage.Picture,
+            PictureWidth = 390
         },
         new("ProgressBar", "Progress bar", typeof(ProgressBarPage), GameComponents, "Progress")
         {

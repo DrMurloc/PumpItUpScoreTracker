@@ -1,0 +1,56 @@
+@namespace ScoreTracker.Components
+@inherits DeckPart
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@attribute [Says("Put both sizes on the page, with the same `Deck`. Under 600 pixels the reel shows, from 600 the ladder, and a phone that’s unfolded keeps its open chart.")]
+@attribute [AnswersKey("Tab", "Goes to the open chart.")]
+@attribute [AnswersKey("← →", "The next chart on that side opens.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-deck" data-size="reel" data-deck="@Deck" data-open="@Shown" data-heard="@HeardOf" @onchartopened="Heard" @onchartopened:stopPropagation="true">
+    <div class="rail" role="tablist" aria-label="@L["The week’s charts"]">
+        @foreach (var key in Keys)
+        {
+            <button @key="key.Id" type="button" role="tab" class="key" data-key="@key.Id" data-is="@LooksOf(key)" data-you="@((key.YourPlace != null).When())" aria-selected="@(key.Id == Shown ? "true" : "false")" tabindex="@(key.Id == Shown ? 0 : -1)" aria-label="@key.Aloud(Mix, Group, L)">
+                <span class="pic">@GameMarks.Slice(key.Chart.Song, true)@Bubble.Of(key.Chart, Mix).Drawn(L)<span class="top">@if (key.Daily) {<b class="day">@Daily</b>}@Yours(key)</span><span class="facts">@Sign(key)<span class="n">@Around(key.PlayersIn(L), key.Number)</span></span></span>
+            </button>
+        }
+    </div>
+    <i class="frame" aria-hidden="true"></i>
+</div>
+
+@code {
+    private const char Blank = '\u00a0';
+
+    [Parameter]
+    [Says("`Reel` is a row of jackets under a thumb, the open one in the middle. `Ladder` has a line for each level, Singles on its left and Doubles on its right.")]
+    public DeckSize Size { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Whose bubbles, and what Doubles are called.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [Says("The group that’s picked, such as Rivals. A chart that’s switched off is read aloud as “Rivals: nobody yet”.")]
+    public string? Group { get; set; }
+
+    private RenderFragment? Yours(DeckKey key) => key.YourPlace is { } place ? @<b class="you">@Around(L["You #{0}", place], L["#{0}", place])</b> : null;
+
+    private RenderFragment Sign(DeckKey key) => @<text>@if (key.Sign != PlayerMark.None) {@PlayerSigns.Of(key.Sign, L)} else if (key.Country != null) {<span class="piu-sign"><GameArt Art="ArtKind.Flag" Name="@key.Country" Picture="@key.Flag" Hidden="true" /></span>}</text>;
+
+    private RenderFragment Daily
+    {
+        get
+        {
+            string whole = L["Daily Step"], brief = L["Daily"];
+            return whole.StartsWith(brief, StringComparison.Ordinal) || whole.EndsWith(brief, StringComparison.Ordinal)
+                ? Around(whole, brief)
+                : @<text><span class="shut">@brief</span><span class="word whole">@whole</span></text>;
+        }
+    }
+
+    private static RenderFragment Around(string words, string part) => @<text>@{ var at = words.IndexOf(part, StringComparison.Ordinal); }@if (at > 0) {<span class="word">@Held(words[..at])</span>}@part@if (at >= 0 && at + part.Length < words.Length) {<span class="word">@Held(words[(at + part.Length)..])</span>}</text>;
+
+    private static string Held(string words) => $"{(words.StartsWith(' ') ? Blank : "")}{words.Trim(' ')}{(words.EndsWith(' ') ? Blank : "")}";
+}

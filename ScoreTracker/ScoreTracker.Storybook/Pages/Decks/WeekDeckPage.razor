@@ -1,0 +1,10 @@
+<Example Of="typeof(Examples.WeekDeck.TheReel)" Title="Drag it, let it roll, or press a jacket. The one in the middle is open, also while it’s still moving." Phone="true" Flush="true" />
+
+<Section Title="A group is picked">
+    <p>A chart with nobody from the group steps back to a spine. The reel stops on the others, and a press on a spine still opens it.</p>
+    <Example Of="typeof(Examples.WeekDeck.OnlyRivals)" Phone="true" Flush="true" />
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<WeekDeck Deck="picture" Keys="SampleWeek.Keys" Open="@SampleWeek.Open" Mix="MixEnum.Phoenix2" />;
+}
