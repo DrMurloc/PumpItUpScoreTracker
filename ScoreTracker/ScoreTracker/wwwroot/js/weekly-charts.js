@@ -5,7 +5,7 @@
   const page = document.querySelector('.wk-page'), who = page.querySelector('.wk-who'), groups = JSON.parse(who?.dataset.groups ?? '[]'), chips = [...who?.querySelectorAll('a.piu-chip') ?? []];
   const tabs = [...page.querySelectorAll('.wk-line .piu-tabs > a')], panes = [...page.querySelectorAll('[data-pane]')], tabOf = link => new URL(link.href).searchParams.get('tab') ?? WEEK, isOf = (pane, to) => pane.dataset.pane.split(' ').includes(to), lastWeek = page.querySelector('.wk-last');
   const month = page.querySelector('.wk-month'), months = [...page.querySelectorAll('[data-deck=month]')], monthKeys = [...months[0]?.querySelectorAll('.key') ?? []], monthOpen = () => monthKeys.findIndex(key => key.getAttribute('aria-selected') === 'true');
-  let live = null, open = boards?.dataset.open, picked = chips.findIndex(chip => chip.hasAttribute('aria-current')), tab = WEEK, ofTheMonth = monthOpen(), written;
+  let live = null, open = boards?.dataset.open, picked = chips.findIndex(chip => chip.hasAttribute('aria-current')), tab = WEEK, ofTheMonth = monthOpen(), written; const drawnFor = picked;
   for (const link of tabs) if (link.hasAttribute('aria-current')) tab = tabOf(link);
   window.weeklyCharts = { register(piece) { live = piece; document.documentElement.setAttribute('data-week-ready', ''); } };
 
@@ -26,7 +26,7 @@
   };
   const show = chart => { open = chart; for (const part of document.querySelectorAll(DECK)) part.dataset.open = chart; };
   if (/^#(daily|history)$/.test(given.hash) && byId('week-daily')) show('daily');
-  const bringTheMonth = () => { for (const kept of page.querySelectorAll('[data-pane=month] > template')) { const pane = kept.parentElement; kept.replaceWith(kept.content.cloneNode(true)); if (picked >= 0) PIU.narrow(pane, groups[picked].id); showTheMonths(); } };
+  const bringTheMonth = () => { for (const kept of page.querySelectorAll('[data-pane=month] > template')) { const pane = kept.parentElement; kept.replaceWith(kept.content.cloneNode(true)); if (picked !== drawnFor) PIU.narrow(pane, groups[picked].id); showTheMonths(); } };
   const showTheMonths = () => { for (const part of page.querySelectorAll('[data-board]')) part.hidden = part.dataset.board !== monthKeys[ofTheMonth].dataset.key; };
   const turn = to => {
     if (to === tab) return; tab = to; if (to === MONTH) bringTheMonth(); for (const pane of panes) pane.hidden = !isOf(pane, to);
@@ -99,7 +99,7 @@
     setTimeout(() => removeEventListener('click', keep, true), SAME_PRESS);
   };
   let pull = null;
-  bar?.addEventListener('pointerdown', e => { pull = e.button ? null : { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+  bar?.addEventListener('pointerdown', e => { pull = e.button || tab === MONTH ? null : { id: e.pointerId, x: e.clientX, y: e.clientY }; });
   document.addEventListener('pointermove', e => {
     if (pull?.id !== e.pointerId || pull.isUp) return;
     if (Math.abs(e.clientX - pull.x) > ASIDE) pull = null; else pull.isUp = pull.y - e.clientY > HIGH_ENOUGH;

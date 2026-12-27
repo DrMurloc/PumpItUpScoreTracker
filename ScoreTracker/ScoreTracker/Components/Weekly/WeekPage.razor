@@ -28,8 +28,10 @@
                 {
                     <Latest Whose="_whose" Days="Week.Latest" Now="Now" IsOpen="_tab == WeekInGroups.Latest" />
                 }
-                <aside class="wk-side" data-pane="@NotTheMonth" aria-label="@L["The week’s charts"]" hidden="@IsOnTheMonth"><WeekDeck Deck="@Deck" Size="DeckSize.Ladder" Keys="_keys" Groups="_whose.All" Open="@_open" Mix="Mix"><Foot>@NotYetFeaturedOnes</Foot></WeekDeck></aside>
-                <aside class="wk-side" data-pane="@WeekInGroups.Month" aria-label="@L["The month’s boards"]" hidden="@(!IsOnTheMonth)"><MonthDeck Deck="@WeekInGroups.Month" Boards="_months" Groups="_whose.All" Open="@_whose.OpenOfTheMonth" Size="LibrarySize.Large" SignedOut="Reader == null" />@OnceOpened(@<WhatCounts Whose="_whose" Month="Week.Month" Mix="Mix" />)</aside>
+                <aside class="wk-side" aria-label="@L["The week’s charts"]">
+                    <div data-pane="@NotTheMonth" hidden="@IsOnTheMonth"><WeekDeck Deck="@Deck" Size="DeckSize.Ladder" Keys="_keys" Groups="_whose.All" Open="@_open" Mix="Mix"><Foot>@NotYetFeaturedOnes</Foot></WeekDeck></div>
+                    <div data-pane="@WeekInGroups.Month" hidden="@(!IsOnTheMonth)"><MonthDeck Deck="@WeekInGroups.Month" Boards="_months" Groups="_whose.All" Open="@_whose.OpenOfTheMonth" Size="LibrarySize.Large" SignedOut="Reader == null" />@OnceOpened(@<WhatCounts Whose="_whose" Month="Week.Month" Mix="Mix" />)</div>
+                </aside>
             }
         </div>
         @if (IsMaintainer && !IsFinished)
@@ -46,12 +48,14 @@
     {
         <div class="wk-dock">
             <div class="piu-page">
-                <div class="wk-bar" data-pane="@NotTheMonth" role="group" aria-label="@L["The week’s charts"]" hidden="@IsOnTheMonth">
-                    <button type="button" class="wk-pull" commandfor="wk-all" command="show-modal" aria-label="@L["All charts by name"]"><Icon Name="IconName.Expand" /></button>
-                    <ActivityLine Deck="@Deck" Keys="_keys" Groups="_whose.All" Open="@_open" />
-                    <WeekDeck Deck="@Deck" Keys="_keys" Groups="_whose.All" Open="@_open" Mix="Mix" />
+                <div class="wk-bar" role="group" aria-label="@L["The week’s charts"]">
+                    <div data-pane="@NotTheMonth" hidden="@IsOnTheMonth">
+                        <button type="button" class="wk-pull" commandfor="wk-all" command="show-modal" aria-label="@L["All charts by name"]"><Icon Name="IconName.Expand" /></button>
+                        <ActivityLine Deck="@Deck" Keys="_keys" Groups="_whose.All" Open="@_open" />
+                        <WeekDeck Deck="@Deck" Keys="_keys" Groups="_whose.All" Open="@_open" Mix="Mix" />
+                    </div>
+                    <div class="wk-keys" data-pane="@WeekInGroups.Month" hidden="@(!IsOnTheMonth)"><MonthDeck Deck="@WeekInGroups.Month" Boards="_months" Groups="_whose.All" Open="@_whose.OpenOfTheMonth" SignedOut="Reader == null" /></div>
                 </div>
-                <div class="wk-bar" data-pane="@WeekInGroups.Month" hidden="@(!IsOnTheMonth)"><MonthDeck Deck="@WeekInGroups.Month" Boards="_months" Groups="_whose.All" Open="@_whose.OpenOfTheMonth" SignedOut="Reader == null" /></div>
             </div>
         </div>
     }

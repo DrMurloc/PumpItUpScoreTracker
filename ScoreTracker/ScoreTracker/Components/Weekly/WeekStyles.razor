@@ -40,7 +40,7 @@
     .wk-others { display: grid; place-items: center; min-height: 2.25rem; background: color-mix(in srgb, var(--mix-bg) 45%, transparent); font-size: var(--type-note); color: var(--mix-ink-muted); }
     .wk-month { touch-action: pan-y pinch-zoom; scroll-margin-top: calc(var(--bar-h) + .5rem); }
     .wk-how { margin-top: .75rem; }
-    .wk-side > .piu-monthdeck { margin-bottom: .75rem; }
+    .wk-side .piu-monthdeck { margin-bottom: .75rem; }
     .wk-counts { display: grid; margin: 0; padding: 0; list-style: none; }
     .wk-counts > li + li { border-top: 1px solid var(--line); }
     .wk-counts a { display: grid; grid-template-columns: 1.75rem auto minmax(0, 1fr) auto auto; align-items: center; gap: .5rem; min-height: 2.625rem; padding: 0 1rem; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
@@ -63,7 +63,7 @@
     .wk-dock { position: fixed; inset: auto 0 var(--bottom-nav-h); z-index: 1299; transition: transform .25s ease; }
     .wk-dock::after { content: ""; position: absolute; inset: 100% 0 auto; height: env(safe-area-inset-bottom); background: var(--mix-nav); }
     .wk-bar { position: relative; border-top: 1px solid var(--line-strong); background: var(--mix-nav); box-shadow: 0 -10px 24px -14px color-mix(in srgb, black 90%, transparent); }
-    .wk-bar[data-pane=month] { padding: .375rem .5rem; }
+    .wk-keys { padding: .375rem .5rem; }
     .wk-pull { position: absolute; z-index: 1; bottom: 100%; left: .75rem; display: grid; place-items: center; width: 2.75rem; height: 1rem; border: 1px solid var(--line-strong); border-bottom: 0; border-radius: var(--round-2) var(--round-2) 0 0; background: var(--mix-nav); color: var(--mix-ink-muted); touch-action: none; -webkit-tap-highlight-color: transparent; }
     .wk-pull::before { content: ""; position: absolute; inset: -1rem -.75rem 0; }
     .wk-pull > .piu-icon { width: 1.25rem; height: 1.25rem; rotate: 180deg; }

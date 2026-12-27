@@ -4,9 +4,9 @@
 {
     <div data-board="@id" hidden="@(id != Whose.OpenOfTheMonth)"><BoardOfTheMonth Whose="Whose" Month="Month" Id="@id" Mix="Mix" Reader="Reader" /></div>
 }
-@if (Mix == MixEnum.Phoenix)
+@if (Mix.HasPumbility() && !Mix.UsesPhoenix2Pumbility())
 {
-    <div class="wk-how"><Fold Title="@L["How Scoring Works"]" Boxed="true"><ChallengeScoringLegend Mix="Mix" /></Fold></div>
+    <div class="wk-how"><Fold Title="@L["How Scoring Works"]"><ChallengeScoringLegend Mix="Mix" /></Fold></div>
 }
 
 @code {
