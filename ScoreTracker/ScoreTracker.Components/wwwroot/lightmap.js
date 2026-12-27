@@ -4,10 +4,14 @@
   const of = map => states.get(map) ?? states.set(map, { plans: new Map(), shapes: new Map(), figures: new Map(), nodes: [], dots: [], gone: [], faint: [], wires: [], near: 0, frame: 0, flight: null, ping: null, you: map.dataset.you ?? NOWHERE }).get(map);
   const isAsleep = map => map.closest('[data-offline]') && !map.closest('[data-local]');
 
-  const pen = document.createElement('canvas').getContext('2d'), widths = new Map(); let family = '';
+  const pen = document.createElement('canvas').getContext('2d'), widths = new Map(); let family = '', digit = 0;
   const wide = (words, px, weight = 600) => {
     const key = `${weight} ${words}`; let at = widths.get(key);
     if (at === undefined) { pen.font = `${weight} 20px ${family}`; at = Math.max(...words.split('\n').map(line => pen.measureText(line).width)) / 20; widths.set(key, at); } return at * px;
+  };
+  const wideOf = (figure, px) => { const digits = figure.replace(/\D/g, '').length; return wide(figure.replace(/\d/g, ''), px, 700) + digits * digit * px; };
+  const measureDigit = () => {
+    const probe = Object.assign(document.createElement('span'), { textContent: '0' }); probe.style.cssText = `position:absolute;visibility:hidden;font:700 20px ${family};font-variant-numeric:tabular-nums`; document.body.append(probe); digit = probe.getBoundingClientRect().width / 20; probe.remove();
   };
 
   const read = map => {
@@ -132,7 +136,7 @@
       const { place } = node, count = one ? homesIn(one, place) : 0, { figure = '', said } = place.button.dataset; return { node, place, isFull: node.isFull, count, figure: one ? count ? `${count}` : '' : figure, said: one ? one.button.dataset.from.replace('{0}', () => count) : said };
     });
     const box = each => {
-      const { node: { cx, x, y, w, h, px, name, isHeld, label: high }, place, figure } = each, words = each.isFull ? name : place.letters; each.w = wide(words, px) + (each.isFull ? 0 : words.length * px * .02) + (figure ? wide(figure, px, 700) + 4 : 0); each.h = words.includes('\n') ? high : px * 1.24;
+      const { node: { cx, x, y, w, h, px, name, isHeld, label: high }, place, figure } = each, words = each.isFull ? name : place.letters; each.w = wide(words, px) + (each.isFull ? 0 : words.length * px * .02) + (figure ? wideOf(figure, px) + 4 : 0); each.h = words.includes('\n') ? high : px * 1.24;
       each.edge = isHeld ? '' : each.slides ?? (x < 12 || cx - each.w / 2 < 2 ? 'left' : x + w > W - 12 || cx + each.w / 2 > W - 2 ? 'right' : ''); each.x = each.edge === 'left' ? x : each.edge === 'right' ? x + w - each.w : cx - each.w / 2; each.y = y + h - each.h; each.words = words;
     };
     const touch = (a, b) => { const apart = b.node ? 8 : 0; return a.x < b.x + b.w + apart && b.x < a.x + a.w + apart && a.y < b.y + b.h - line && b.y < a.y + a.h - line; }; all.forEach(box);
@@ -265,7 +269,7 @@
   PIU.arrives(MAP, map => {
     sizes ??= new ResizeObserver(all => all.forEach(({ target }) => redraw(target))); sizes.observe(map);
     $(map, ':scope > .row').addEventListener('scroll', () => { const s = of(map); if (s.wires.length) { tie(map, read(map), true); wake(map); } }, { passive: true });
-    family ||= getComputedStyle($(map, ':scope > .back')).fontFamily; const ready = () => { of(map).isReady = true; redraw(map); }; document.fonts.load(`600 14px ${family}`).then(() => document.fonts.load(`700 14px ${family}`)).then(ready, ready);
+    family ||= getComputedStyle($(map, ':scope > .back')).fontFamily; const ready = () => { if (!digit) measureDigit(); of(map).isReady = true; redraw(map); }; document.fonts.load(`600 14px ${family}`).then(() => document.fonts.load(`700 14px ${family}`)).then(ready, ready);
   });
   watch(MAP, show, ['data-lights', 'data-bright', 'data-lit', 'data-figure', 'data-said', 'data-name', 'data-homes', 'data-earned', 'data-day', 'data-you', 'data-by', 'data-also']);
 

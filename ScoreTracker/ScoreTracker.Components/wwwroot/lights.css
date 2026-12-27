@@ -104,7 +104,7 @@
 .piu-lightmap>.places .name{white-space:pre;text-align:center}
 .piu-lightmap>.places [data-short]{gap:.1875rem}
 .piu-lightmap>.places [data-short]>.name{letter-spacing:.02em}
-.piu-lightmap>.places b{font-weight:700;color:var(--lit-ink)}
+.piu-lightmap>.places b{font-weight:700;color:var(--lit-ink);font-variant-numeric:tabular-nums}
 .piu-lightmap b:empty{display:none}
 .piu-lightmap>.places [data-shines]{color:var(--mix-ink)}
 .piu-lightmap>.places [data-out]{opacity:.45}
@@ -145,7 +145,7 @@
 .piu-lightmap>.row{position:relative;display:flex;gap:.125rem;margin:0;padding:.25rem .625rem 0;list-style:none;overflow-x:auto;scrollbar-width:none}
 .piu-lightmap>.row>li{flex:none}
 .piu-lightmap>.row>.globe{position:relative;order:-1;margin-inline-end:.625rem}
-.piu-lightmap>.row>.globe::after{content:"";position:absolute;inset:.5rem -.3125rem 1.5rem auto;width:1px;background:var(--line-strong)}
+.piu-lightmap>.row>.globe:not(:only-child)::after{content:"";position:absolute;inset:.5rem -.3125rem 1.5rem auto;width:1px;background:var(--line-strong)}
 .piu-lightmap .orb{display:grid;place-items:center;width:2.875rem;height:2.875rem;border-radius:50%;color:var(--lit-ink);background:radial-gradient(circle,color-mix(in srgb,var(--lit) 42%,transparent),color-mix(in srgb,var(--lit) 12%,transparent) 70%);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--lit) 65%,transparent),0 0 1rem -.125rem var(--lit)}
 .piu-lightmap .orb>.piu-icon{width:2rem;height:2rem}
 .piu-lightmap>.row button{--c:var(--lit);position:relative;display:grid;justify-items:center;align-content:start;gap:.0625rem;width:4.625rem;height:5.875rem;padding:.125rem .125rem 0;border-radius:var(--round-3);background:none;text-align:center;-webkit-tap-highlight-color:transparent;transition:opacity var(--base)}
@@ -159,5 +159,7 @@
 .piu-lightmap>.row [aria-pressed=true]>.name{color:var(--c)}
 .piu-lightmap[data-picked]>.row [aria-pressed=false]{opacity:.55}
 @media(hover:hover){.piu-lightmap>.row{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}.piu-lightmap>.row button:hover{background:var(--fill-1);opacity:1}}
+.piu-lightmap:has([data-waits])>:is(canvas,.places,.row){opacity:.5}
+.piu-lightmap [data-waits]{cursor:default}
 .piu-lightmap [hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.piu-lightmap[data-lands]>.places button,.piu-lightmap>.face>.piu-face,.piu-lightmap>.waiting>.piu-spark{animation:none}}

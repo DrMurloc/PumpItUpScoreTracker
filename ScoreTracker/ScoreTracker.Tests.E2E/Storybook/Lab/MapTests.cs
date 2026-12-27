@@ -137,7 +137,9 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Page.Locator("#map .legend")).ToHaveTextAsync("Each light is a player\ntoday\nlast 7 days\nthe others", new LocatorAssertionsToHaveTextOptions { UseInnerText = true });
         await StillAsync();
         var gold = await PictureAsync();
-        await Page.EvaluateAsync("PIU.lights.tell(document.getElementById('days'), 'dayshown', { to: '14' })");
+        await Page.Locator("#days .track").ScrollIntoViewIfNeededAsync();
+        var bar = await Page.Locator("#days .bars > i").Nth(13).BoundingBoxAsync();
+        await Page.Mouse.ClickAsync(bar!.X + bar.Width / 2, bar.Y + bar.Height - 1);
         await Expect(Of("europe")).ToContainTextAsync("titles that day");
         await Expect(Page.Locator("#map .legend")).ToHaveTextAsync("Each light is a player\nthat day\nthe week before\nthe others", new LocatorAssertionsToHaveTextOptions { UseInnerText = true });
         await StillAsync();
