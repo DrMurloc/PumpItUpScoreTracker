@@ -9,7 +9,7 @@
 {
     <div @attributes="More" class="piu-strip" data-hears="@Heard" data-holds="@Holds" data-moves="@Moves" data-note="@Note" data-words="@JsonSerializer.Serialize(Bars.Select(bar => bar.Words))" data-local="@((!ValueChanged.HasDelegate).When())" @onlightpicked="Hearing">
         <div class="track">
-            <span class="bars" aria-hidden="true" style="@($"--of:{Bars.Count + (Next == null ? 0 : 1)}")">@foreach (var (bar, at) in Bars.Select((bar, at) => (bar, at))) {<i data-now="@((at == Holds).When())" style="@Shape(bar)"></i>}@if (Next != null) {<i data-next data-now="@(IsFilling.When())" style="@Shape(Next)"></i>}</span>
+            <span class="bars" aria-hidden="true" style="@($"--of:{Bars.Count + (Next ? 1 : 0)}")">@foreach (var (bar, at) in Bars.Select((bar, at) => (bar, at))) {<i data-now="@((at == Holds).When())" style="@Shape(bar)"></i>}@if (Next) {<i data-next></i>}</span>
             <input type="range" min="0" max="@(Bars.Count - 1)" step="1" value="@Holds" aria-label="@Label" aria-valuetext="@Bars[Holds].Words" />
         </div>
         <div class="ends" aria-hidden="true"><span>@From</span><span class="say">@Note</span><span>@To</span></div>
@@ -53,8 +53,8 @@
     public string? To { get; set; }
 
     [Parameter]
-    [Says("A place at the end for the session that comes in next, on somebody’s own page. It’s dashed as long as there’s nothing in it, and fills while an import saves.")]
-    public SessionBar? Next { get; set; }
+    [Says("A dashed place at the end for the session that comes in next, on somebody’s own page. Once an import has saved something, its session is the last of the bars.")]
+    public bool Next { get; set; }
 
     [Parameter]
     [Says("Another session, once it’s let go, tapped, or an arrow key was pressed.")]
@@ -64,8 +64,6 @@
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
     private int Holds => Math.Clamp(_pick.Or(Value), 0, Bars.Count - 1);
-
-    private bool IsFilling => Next is { New: > 0 } or { Better: > 0 };
 
     private int? Heard => RendererInfo.IsInteractive && ValueChanged.HasDelegate ? _heard : null;
 

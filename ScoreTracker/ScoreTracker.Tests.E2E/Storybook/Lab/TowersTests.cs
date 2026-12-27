@@ -32,6 +32,13 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
         for (const name of ['setInterval', 'setTimeout', 'requestAnimationFrame']) { const real = window[name].bind(window); window[name] = (...all) => { note(name); return real(...all); }; }
         """;
 
+    private const string TheServersOwnPartsTakeOver = """
+        async () => {
+          const page = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html');
+          for (const id of ['sky', 'strip']) document.getElementById(id).replaceWith(document.adoptNode(page.getElementById(id)));
+        }
+        """;
+
     private const string AtRest = "Press or drag to go back";
     private const string WhereABarIs = "at => { const bar = document.querySelectorAll('#strip .bars > i')[at].getBoundingClientRect(); return [bar.x + bar.width / 2, bar.bottom - 4]; }";
 
@@ -282,6 +289,54 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
         await PressAsync("fifth");
         await Expect(Slider).ToHaveJSPropertyAsync("value", "4");
         await Page.WaitForFunctionAsync($"() => ({LightsOn})(document.getElementById('sky')) === {SampleSessions.Forty.Bars[4].New}");
+    }
+
+    [Theory]
+    [Trait("Verifies", "GAMELIB-023")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task WhenTheLivePageTakesOverDuringAPullItsTowersStayOnItsSession(Engine engine)
+    {
+        await OpenStillAsync("TwentyFirst", engine);
+        await MoveToBarAsync(20);
+        await Page.Mouse.DownAsync();
+        await MoveToBarAsync(12);
+        await Expect(Says).ToHaveTextAsync(SampleSessions.Forty.Bars[12].Words);
+
+        await Page.EvaluateAsync(TheServersOwnPartsTakeOver);
+        await MoveToBarAsync(8);
+        await MoveToBarAsync(5);
+        await Page.Mouse.UpAsync();
+        await FramesAsync(2);
+
+        await Expect(Slider).ToHaveJSPropertyAsync("value", "20");
+        await Expect(Says).ToHaveTextAsync(AtRest);
+        Assert.Equal(SampleSessions.Forty.Bars[20].New, await Sky.EvaluateAsync<int>(LightsOn));
+
+        await Page.Mouse.DownAsync();
+        await Page.Mouse.UpAsync();
+        await Expect(Says).ToHaveTextAsync(SampleSessions.Forty.Bars[5].Words);
+        Assert.Equal(SampleSessions.Forty.Bars[5].New, await Sky.EvaluateAsync<int>(LightsOn));
+    }
+
+    [Theory]
+    [Trait("Verifies", "GAMELIB-023")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AnImportsSessionIsTheLastBarAndItsLightsComeOn(Engine engine)
+    {
+        await OpenAsync("LiveTowers", engine);
+        await PressAsync("before");
+        await Expect(Slider).ToHaveJSPropertyAsync("value", "20");
+        await Expect(Slider).ToHaveAttributeAsync("max", "38");
+        await Expect(Strip.Locator("[data-next]")).ToHaveCountAsync(1);
+
+        await PressAsync("save");
+
+        await Expect(Slider).ToHaveJSPropertyAsync("value", "39");
+        await Page.WaitForFunctionAsync($"() => ({LightsOn})(document.getElementById('sky')) === 10");
+        Assert.Equal("39", await Strip.EvaluateAsync<string>("strip => [...strip.querySelectorAll('.bars > i')].flatMap((bar, at) => bar.hasAttribute('data-now') ? [at] : []).join()"));
+        await Expect(Strip.Locator("[data-next]")).ToHaveCountAsync(0);
     }
 
     [Theory]

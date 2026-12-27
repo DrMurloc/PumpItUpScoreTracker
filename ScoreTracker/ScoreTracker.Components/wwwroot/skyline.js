@@ -123,8 +123,9 @@
     const strip = e.target.closest?.(STRIP); if (!strip || e.button || held?.strip.isConnected && held.finger !== e.pointerId || rangeOf(strip).dataset.waits !== undefined) return;
     held = { strip, finger: e.pointerId, x: e.clientX, y: e.clientY, was: +rangeOf(strip).value }; if (e.pointerType === 'mouse') { e.preventDefault(); grab(e); pull(e); }
   });
-  document.addEventListener('pointermove', e => { if (held?.finger !== e.pointerId) return; const [across, down] = goneFrom(held, e); if (!held.isOn && (across < SIDEWAYS || across < down)) return; if (!held.isOn) grab(e); pull(e); });
-  document.addEventListener('pointerup', e => { if (held?.finger !== e.pointerId) return; const { strip, isOn } = held, isATap = Math.max(...goneFrom(held, e)) < SIDEWAYS; held = null; if (isOn || isATap) rest(strip, under(strip, e.clientX)); });
-  document.addEventListener('pointercancel', e => { if (held?.finger !== e.pointerId) return; const { strip, isOn, was } = held; held = null; if (isOn) rest(strip, was); });
+  const isHis = ({ pointerId }) => { if (held?.finger !== pointerId) return false; if (held.strip.isConnected) return true; held = null; return false; };
+  document.addEventListener('pointermove', e => { if (!isHis(e)) return; const [across, down] = goneFrom(held, e); if (!held.isOn && (across < SIDEWAYS || across < down)) return; if (!held.isOn) grab(e); pull(e); });
+  document.addEventListener('pointerup', e => { if (!isHis(e)) return; const { strip, isOn } = held, isATap = Math.max(...goneFrom(held, e)) < SIDEWAYS; held = null; if (isOn || isATap) rest(strip, under(strip, e.clientX)); });
+  document.addEventListener('pointercancel', e => { if (!isHis(e)) return; const { strip, isOn, was } = held; held = null; if (isOn) rest(strip, was); });
   for (const [type, how] of [['input', step], ['change', rest]]) document.addEventListener(type, e => { const strip = e.isTrusted && e.target.closest?.(STRIP); if (strip) how(strip, +e.target.value); });
 })();

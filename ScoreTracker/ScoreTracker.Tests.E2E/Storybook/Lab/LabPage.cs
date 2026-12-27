@@ -71,6 +71,7 @@ public sealed class LabPage : ComponentBase
             "Lights" => Draw.Part<Lights>(),
             "LiveLights" => Draw.Live<Lights>(),
             "Towers" => Draw.Part<Towers>(),
+            "TwentyFirst" => Draw.Part<Towers>(("OpensOn", 20)),
             "LiveTowers" => Draw.Live<Towers>(("IsLive", true)),
             "TheMost" => Draw.Part<Towers>(("Sessions", SampleSessions.TheMost)),
             "AllAtOnce" => Draw.Part<Towers>(("Sessions", SampleSessions.AllAtOnce)),
