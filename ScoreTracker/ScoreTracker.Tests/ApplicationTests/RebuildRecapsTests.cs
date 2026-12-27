@@ -448,6 +448,21 @@ public sealed class RebuildRecapsTests : RecapSagaTestBase
         Assert.Equal(0, _shared.BadgeHolders[Badge2026.IPaidForTheWholeStage]);
     }
 
+    [Theory]
+    [Trait("Verifies", "Y26-023")]
+    [InlineData(0, true)]
+    [InlineData(9, false)]
+    public async Task WhoeverHasPlayedPhoenix2EnoughHasTheirRatingsOnPhoenixReadForAPlayThereWithoutADateAlone(int hoursOfTheSitesClock, bool areRead)
+    {
+        _plays.AddRange(Enumerable.Range(0, 50).Select(i => new PlayBuilder().By(PlayerOne).On(_chart.Id).At(Played.AddMinutes(4 * i)).Build()));
+        _plays.Add(new PlayBuilder().By(PlayerOne).Playing(MixEnum.Phoenix).On(_chart.Id).At(Played.ToOffset(TimeSpan.FromHours(hoursOfTheSitesClock))));
+
+        await Reader().Read(RecapEditions.Year2026, CancellationToken.None);
+
+        _ratingHistory.Verify(r => r.GetHistory(MixEnum.Phoenix, It.Is<IEnumerable<Guid>>(ids => ids.Contains(PlayerOne)), It.IsAny<CancellationToken>()),
+            Times.Exactly(areRead ? 1 : 0));
+    }
+
     [Fact]
     [Trait("Verifies", "Y26TYPE-017")]
     public async Task ThePassCountsOfTheLastRatingBeforeTheYearAndOfTheLastInItAreRead()

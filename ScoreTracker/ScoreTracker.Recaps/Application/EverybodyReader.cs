@@ -150,7 +150,7 @@ internal sealed class EverybodyReader(
         var weeksOnWorldBoards = (await officialBoards.GetWeeksOnBoards(MixEnum.Phoenix2, ids.Where(arrivals.IsNew).ToArray(),
             edition.FinalFrom, cancellationToken)).ToLookup(week => week.UserId);
         var onPhoenix = (await ratingHistory.GetHistory(MixEnum.Phoenix,
-                players.Where(player => TellsItsYearOnPhoenix(player.Value)).Select(player => player.Key), cancellationToken))
+                players.Where(player => HasToTellThisYearOnPhoenixFromBefore(player.Value)).Select(player => player.Key), cancellationToken))
             .ToLookup(rated => rated.UserId);
 
         return players.Select(player => new RecapPlayer(player.Key, firstAccountOf(player.Key), player.Value,
@@ -185,10 +185,11 @@ internal sealed class EverybodyReader(
         return held.ToLookup(title => title.UserId, title => title.Title);
     }
 
-    private static bool TellsItsYearOnPhoenix(PlayerScores player)
+    private static bool HasToTellThisYearOnPhoenixFromBefore(PlayerScores player)
     {
-        return player.Mixes.GetValueOrDefault(MixEnum.Phoenix)?.Plays.Count > 0
-            && !(player.Mixes.GetValueOrDefault(MixEnum.Phoenix2)?.Plays.Count >= PlayersYear.EnoughPlays);
+        return player.Mixes.GetValueOrDefault(MixEnum.Phoenix)?.Plays is { Count: > 0 } onPhoenix
+            && (onPhoenix.Any(play => !play.HasADate)
+                || !(player.Mixes.GetValueOrDefault(MixEnum.Phoenix2)?.Plays.Count >= PlayersYear.EnoughPlays));
     }
 
     private static Rated? LastOf(IEnumerable<PlayerRatingRecord> history)

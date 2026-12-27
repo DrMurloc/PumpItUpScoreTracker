@@ -7,15 +7,17 @@ namespace ScoreTracker.Recaps.Domain.Year2026;
 
 internal static class TheYearInNumbers
 {
-    public static int StepsOf(RecapPlayer player)
+    private const int MoreThanAnybodyMakes = 100_000_000;
+
+    public static int StepsOf(TheirYear year)
     {
-        return StepsOf(player.OnEveryMix().SelectMany(mix => mix.Plays));
+        return StepsOf(WithoutAnOldCollection(year).SelectMany(mix => mix.Plays));
     }
 
-    public static NumbersSlide? Of(TheirYear year, WhatHappened what, Morning morning)
+    public static NumbersSlide? Of(TheirYear year, WhatHappened what, bool isNew, Morning morning)
     {
         var player = year.Year.Player;
-        var mixes = player.OnEveryMix().Where(mix => mix.Plays.Count > 0).ToArray();
+        var mixes = (isNew ? player.OnEveryMix() : WithoutAnOldCollection(year)).Where(mix => mix.Plays.Count > 0).ToArray();
         if (mixes.Length == 0) return null;
 
         var plays = mixes.SelectMany(mix => mix.Plays).ToArray();
@@ -23,7 +25,7 @@ internal static class TheYearInNumbers
         var scores = mixes.SelectMany(mix => mix.Plays.Where(play => play is { IsBroken: false, Score: not null })
             .Select(pass => (mix.Mix, Score: PhoenixScore.From(pass.Score!.Value)))).ToArray();
         var platesOf = year.IsOnRiseAlone && player.Scores.Mixes.ContainsKey(MixEnum.Rise) ? MixEnum.Rise : MixEnum.Phoenix2;
-        var fewer = morning.PlayersWithFewerSteps(year.Year.Person, StepsOf(plays));
+        var fewer = morning.PlayersWithFewerSteps(year.Year.Person, StepsOf(year));
         return new NumbersSlide(MixesOf(mixes), TheStart.IsOnAKeyboard(year, what))
         {
             PercentOfPlayersWithFewerSteps = fewer.Part * 2 >= fewer.All ? fewer.InWholePercent : null,
@@ -48,6 +50,13 @@ internal static class TheYearInNumbers
         };
     }
 
+    private static IEnumerable<PlayerOnMix> WithoutAnOldCollection(TheirYear year)
+    {
+        return year.Year.Player.OnEveryMix().Select(mix => mix.Mix == MixEnum.Phoenix
+            ? new PlayerOnMix(mix.Mix, year.OnPhoenixAlone.PlaysOfThisYear, mix.PassedCharts)
+            : mix);
+    }
+
     private static IReadOnlyList<MixInNumbers> MixesOf(IReadOnlyList<PlayerOnMix> mixes)
     {
         var inOrder = mixes.OrderByDescending(mix => mix.Plays.Count).ThenByDescending(mix => mix.Mix.DisplayOrder())
@@ -63,8 +72,8 @@ internal static class TheYearInNumbers
         var judged = plays.Select(play => play.Judgements).OfType<JudgementCounts>().ToArray();
         return judged.Length == 0
             ? null
-            : new JudgedPlays(judged.Length, judged.Sum(play => play.Perfects), judged.Sum(play => play.Greats),
-                judged.Sum(play => play.Goods), judged.Sum(play => play.Bads), judged.Sum(play => play.Misses));
+            : new JudgedPlays(judged.Length, Together(judged.Select(play => play.Perfects)), Together(judged.Select(play => play.Greats)),
+                Together(judged.Select(play => play.Goods)), Together(judged.Select(play => play.Bads)), Together(judged.Select(play => play.Misses)));
     }
 
     private static LongestCombo? LongestComboOf(IEnumerable<PlayerOnMix> mixes)
@@ -121,7 +130,12 @@ internal static class TheYearInNumbers
 
     private static int StepsOf(IEnumerable<RecapPlay> plays)
     {
-        return plays.Sum(play => play.Steps ?? 0);
+        return Together(plays.Select(play => play.Steps ?? 0));
+    }
+
+    private static int Together(IEnumerable<int> counts)
+    {
+        return (int)Math.Min(MoreThanAnybodyMakes, counts.Sum(count => (long)count));
     }
 
     private static int InMinutes(TimeSpan time)

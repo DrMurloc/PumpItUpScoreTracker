@@ -13,7 +13,7 @@ internal sealed record WhatTheyHold(PlayerType2026? Type, KindOfYear2026 Year, I
         return new WhatTheyHold(who.Type?.Type, who.What.Kind, Year2026.Badges.All.Keys.Where(year.Year.Holds).ToHashSet(),
             achievements.ToHashSet(), year.Year.Player.Scores.Mixes.ContainsKey(MixEnum.Phoenix2), year.ChartsOnRise > 0)
         {
-            Steps = TheYearInNumbers.StepsOf(year.Year.Player)
+            Steps = TheYearInNumbers.StepsOf(year)
         };
     }
 

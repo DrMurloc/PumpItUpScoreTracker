@@ -28,6 +28,11 @@ internal sealed class YearOnPhoenix
         var since = phoenix.DatedPlays.Where(play => play.At >= TheYear.Phoenix2Opened).ToArray();
         SincePhoenix2 = since.Length > 0 ? new PlaysSince(since.Length, year.Clock.DaysOf(since).Count) : null;
         DaysWithAScore = year.Clock.DaysOf(phoenix.Plays);
+
+        var collectionOn = CanTellThisYearFromBefore
+            ? null
+            : phoenix.Plays.Where(play => !play.HasADate).Select(play => (DateOnly?)year.Clock.DayOf(play.At)).Min();
+        PlaysOfThisYear = phoenix.Plays.Where(play => play.HasADate || year.Clock.DayOf(play.At) != collectionOn).ToArray();
     }
 
     public Share OldCharts { get; }
@@ -41,6 +46,8 @@ internal sealed class YearOnPhoenix
     public PlaysSince? SincePhoenix2 { get; }
 
     public IReadOnlyList<DateOnly> DaysWithAScore { get; }
+
+    public IReadOnlyList<RecapPlay> PlaysOfThisYear { get; }
 
     public bool CanTellThisYearFromBefore => _ratings.LastBeforeTheTime?.Day >= TheAutumnBefore;
 
