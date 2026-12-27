@@ -7,9 +7,9 @@ const FAILED = /^\s*Failed ScoreTracker\.\S/, NEXT = /^\s*(Failed|Passed|Skipped
 
 (async () => {
   if (what === '--who') {
-    for (const b of (await read(`${API}?$top=${letters === "700" ? 40 : letters}&queryOrder=queueTimeDescending&api-version=7.1`)).value.filter(b => b.result === 'failed')) {
+    for (const b of (await read(`${API}?$top=${letters === "700" ? 40 : letters}&queryOrder=queueTimeDescending&api-version=7.1`)).value.filter(b => b.result === 'failed' || b.status === 'inProgress')) {
       const found = []; for (const record of failed(await recordsOf(b.id))) found.push(...(await linesOf(record)).filter(line => FAILED.test(line) && line.includes(part)));
-      if (found.length) console.log(b.id, b.finishTime.slice(0, 16), b.sourceBranch.replace('refs/', ''), found.map(line => line.trim().slice(0, 200)).join('\n   '));
+      if (found.length) console.log(b.id, (b.finishTime ?? b.queueTime).slice(0, 16), b.sourceBranch.replace('refs/', ''), found.map(line => line.trim().slice(0, 200)).join('\n   '));
     }
     return;
   }
