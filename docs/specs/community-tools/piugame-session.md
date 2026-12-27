@@ -96,10 +96,10 @@ who accepted the session warning for a tool that has since left session mode MUS
 - **THEN** PlayerOne is not connected to "Example Tracker"
 
 ### Requirement: PGSESS-006 Entering session mode needs no connected players and a request header
-A tool MUST enter PIUGame session mode - from the setup wizard's "Get told when someone plays" screen or its
-deliveries (see HOOKS-003) - only while both checks in the table hold, the page and each refusal saying what the table
-gives, a refusal by the server in English in every locale. A tool already in the mode MUST NOT be refused either check
-when its maker saves it again, and leaving the mode MUST always be allowed.
+A tool MUST enter PIUGame session mode - from its deliveries (see HOOKS-003) - only while both checks in the table
+hold, the page and each refusal saying what the table gives, a refusal by the server in English in every locale. A
+tool already in the mode MUST NOT be refused either check when its maker saves it again, and leaving the mode MUST
+always be allowed.
 
 | Check on entering | Holds when | Otherwise |
 |---|---|---|

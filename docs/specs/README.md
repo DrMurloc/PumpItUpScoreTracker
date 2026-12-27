@@ -12,6 +12,9 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 
 - ACCOUNT-002 Four tabs, and the address that opens each (removed 2026-12-26): the page lists its settings. Replaced by ACCOUNT-020.
 - COMMENT-005 The maintainer is told the tab is a preview (removed 2026-12-20): chart comments have no switch any more.
+- CONSOLE-006 The setup wizard's screens (removed 2026-12-26): making a tool ends with its name, and the rest is done on the tool's own page. Replaced by CONSOLE-028.
+- CONSOLE-009 The wizard's key is shown once, and is the way out (removed 2026-12-26): a first key is made where every key is. Replaced by CONSOLE-020.
+- CONSOLE-010 The wizard's optional screens (removed 2026-12-26): each of them is a line on the tool's page. Replaced by CONSOLE-028.
 - CONSOLE-015 The all-tools switch saves with the Tool section (removed 2026-12-26): the switch stands with the other ways players come in, and saves at once. Replaced by CONSOLE-026.
 - CPAGE-016 Where chart comments are off, only the maintainer sees them (removed 2026-12-20): chart comments have no switch any more.
 - DETAILS-009 Comments for the maintainer alone when comments are switched off (removed 2026-12-20): chart comments have no switch any more.
