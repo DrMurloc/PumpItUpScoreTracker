@@ -30,7 +30,7 @@ You're building **<T3, its title>** for PIU Scores, alone, as one pull request. 
 
 **Stop at <95>% of the weekly limit** (`mcp__ccd_session_mgmt__get_usage`, before each commit), or when you're running out of room: push what's green and say what's left.
 
-**Report back:** the pull request and its head; the calls you made that a player would notice; where the spec no longer matches; questions that have to be answered before it goes live; what only real rows can answer, if you had sample ones; what to run after the deploy; a bug you came across that players already hit today; anything you left out.
+**Report back:** the pull request and its head; the calls you made that a player would notice; where the spec no longer matches; questions that have to be answered before it goes live; what only real rows can answer, if you had sample ones; what to run after the deploy; a bug you came across that players already hit today, unless this run fixes it; anything you left out.
 
 Fixes come back to you here, from the review or from the pull request below yours. Merge that one's branch into yours when it changes, or `main` once it has merged. Make exactly the fixes you're given, in one go, and push.
 
