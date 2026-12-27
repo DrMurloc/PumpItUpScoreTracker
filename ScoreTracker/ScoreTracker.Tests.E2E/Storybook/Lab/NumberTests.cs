@@ -6,6 +6,7 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 public sealed class NumberTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private const float TwelveASecond = 1000f / 12;
+    private const int LongerThanItRuns = 10_000;
 
     private ILocator Cards => Page.Locator("#cards input");
 
@@ -96,8 +97,10 @@ public sealed class NumberTests(StorybookFixture storybook) : LabTest(storybook)
         await OpenOnASlowLineAsync(engine);
         var (less, more) = (Page.Locator("#cards [data-nudge='-1']"), Page.Locator("#cards [data-nudge='1']"));
 
+        await StopTheClockAsync();
         await more.HoverAsync();
         await Page.Mouse.DownAsync();
+        await Page.Clock.RunForAsync(LongerThanItRuns);
         await Expect(Cards).ToHaveValueAsync("30");
         await Expect(more).ToHaveAttributeAsync("data-end", "");
         await Page.Mouse.UpAsync();
@@ -118,6 +121,7 @@ public sealed class NumberTests(StorybookFixture storybook) : LabTest(storybook)
         await Cards.PressAsync("ArrowDown");
         await Expect(Cards).ToHaveValueAsync("1");
         await Expect(less).ToHaveAttributeAsync("aria-disabled", "true");
+        await Page.Clock.RunForAsync(LongerThanItRuns);
         await Expect(Box("page-cards")).ToHaveTextAsync("[1], told 4");
     }
 
