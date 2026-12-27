@@ -120,7 +120,7 @@ the table says, and a value the week doesn't have MUST be read as if it weren't 
 On the current week the reader's own row MUST say how many points more it needs to stand above the next place, which
 is one more than the gap, and which place that is. In first place it MUST say how far ahead it is, where anybody is
 behind, and nothing of a lead while the place is shared. On a board they aren't on, a row of theirs MUST stay at the
-foot and say "You're not on it yet".
+foot and say "You're not on it yet", or where their best would stand (see WEEKPAGE-016).
 
 #### Scenario: one place up
 - **GIVEN** PlayerSeven is 7th on this week's S21 with 963,846, and 6th place has 968,693
@@ -243,3 +243,37 @@ somebody on it, and otherwise MUST open the group's newest entry.
 - **GIVEN** PlayerTwo's rivals have no entry on this week's S17, on which three players stand
 - **WHEN** PlayerTwo picks "Rivals" and presses the S17
 - **THEN** its board says "Rivals: nobody yet" and "Everyone: 3 players", with "Show everyone"
+
+### Requirement: WEEKPAGE-015 A thin board has the best scores from before
+Under a board of the current week with three entries or fewer, of the group that's picked if one is, a signed-in
+reader MUST find "Best scores from before": the best passes on that chart of the people they know and may see (see
+WEEKPAGE-012, VISIBLE-002) and their own, set before the week began by players who aren't on the board, highest first
+(see GAMELIB-020). With a group picked they MUST be that group's alone. Where there are none and nobody is on the
+board it MUST say how many players have a score on the chart, as "{n} players have a score on it from another week.",
+or nothing when nobody has. The Daily Step and a finished week MUST have none of it.
+
+#### Scenario: one entry and company
+- **GIVEN** PlayerTen is the only one on this week's D25, and PlayerEleven, whom PlayerTen holds as a rival, passed it with 951,204 on 12 October
+- **WHEN** PlayerTen opens the D25's board
+- **THEN** PlayerEleven's 951,204 stands under "Best scores from before", with 12 October and no place
+
+#### Scenario: a private stranger
+- **GIVEN** PlayerFifteen is private, is from PlayerTen's country and shares nothing else with them
+- **WHEN** PlayerTen opens the board of a chart PlayerFifteen has passed
+- **THEN** PlayerFifteen isn't among the best scores from before
+
+### Requirement: WEEKPAGE-016 Where your best would stand
+On a board of the current week that a signed-in reader isn't on, and whose chart they have passed, their row MUST say
+"Your best, {score}, would be #{place}", among the group that's picked if one is. In the deck's list by name, a chart
+that suits them (see WEEKLY-027) and that they aren't on MUST say "Your best would be #{place}" with its name. The
+Daily Step MUST NOT say it.
+
+#### Scenario: a best from October
+- **GIVEN** PlayerTwelve's best on this week's D20 is 969,966, they have no entry on it, and one player there has more
+- **WHEN** they open its board
+- **THEN** their row says "Your best, 969,966, would be #2"
+
+#### Scenario: on it already
+- **GIVEN** PlayerTwelve leads this week's D15, which suits them
+- **WHEN** they open the list of all charts by name
+- **THEN** the D15 says nothing of where their best would be
