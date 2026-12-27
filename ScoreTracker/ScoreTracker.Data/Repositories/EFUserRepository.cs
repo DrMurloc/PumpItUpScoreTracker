@@ -487,6 +487,15 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
         });
     }
 
+    public async Task<IReadOnlyDictionary<Name, Uri>> GetCountryImages(CancellationToken cancellationToken = default)
+    {
+        return (await _cache.GetOrCreateAsync($"{nameof(EFUserRepository)}__Country__Images", async o =>
+        {
+            o.AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(1);
+            return (await GetCountries(cancellationToken)).ToDictionary(country => country.Name, country => country.ImagePath);
+        }))!;
+    }
+
     public async Task<IEnumerable<CountryRecord>> GetCountries(CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
