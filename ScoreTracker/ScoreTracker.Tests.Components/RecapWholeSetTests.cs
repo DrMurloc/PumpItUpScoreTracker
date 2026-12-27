@@ -42,13 +42,11 @@ public sealed class RecapWholeSetTests : RecapTestBase
         })
     };
 
-    private static SeenRecap WithTheSet(int yours = 6, bool isYours = true, IReadOnlyList<Guid>? known = null, RecapSummary? summary = null,
+    private static SeenRecap WithTheSet(bool isYours = true, Guid[]? known = null, RecapSummary? summary = null,
         IReadOnlyList<Proof>? did = null, params RecapPerson[] seen)
     {
-        return SeenBy(DeckOf() with
-        {
-            TheWholeSet = new WholeSetSlide(yours) { WhatYouDid = did ?? [] }, Known = known ?? seen.Select(person => person.Id).ToArray()
-        }, isYours, seen) with
+        return SeenBy(Knowing(DeckOf() with { TheWholeSet = new WholeSetSlide { WhatYouDid = did ?? [] } },
+            known ?? seen.Select(person => person.Id).ToArray()), isYours, seen) with
         {
             Shared = Shared, Summaries = seen.ToDictionary(person => person.Id, _ => Theirs).Append(new(PlayerOne, summary ?? Yours)).ToDictionary()
         };
@@ -97,12 +95,15 @@ public sealed class RecapWholeSetTests : RecapTestBase
     }
 
     [Theory]
-    [InlineData(2, "115 things to find.")]
-    [InlineData(3, "3 of 115 are yours.")]
+    [InlineData(0, "115 things to find.")]
+    [InlineData(1, "3 of 115 are yours.")]
     [Trait("Verifies", "Y26-021")]
-    public void ItCountsFromThreeUp(int yours, string says)
+    public void ItCountsFromThreeUpTheTypeAndTheYearToo(int badges, string says)
     {
-        Assert.Equal(says, Words(DrawSet(WithTheSet(yours)).Find(".s.set .hd p")));
+        var summary = new RecapSummary(false)
+            { Type = PlayerType2026.Hipster, Year = KindOfYear2026.TheMarathon, Badges = Yours.Badges.Take(badges).ToArray() };
+
+        Assert.Equal(says, Words(DrawSet(WithTheSet(summary: summary)).Find(".s.set .hd p")));
     }
 
     [Theory]
@@ -131,7 +132,7 @@ public sealed class RecapWholeSetTests : RecapTestBase
         {
             Deck = seen.Deck! with
             {
-                TheWholeSet = new WholeSetSlide(6)
+                TheWholeSet = new WholeSetSlide
                 {
                     HoldersWithYou = new Holders(719, 28, new Dictionary<Badge2026, int> { [Badge2026.PumpMashter] = 50 },
                         new Dictionary<Achievement2026, int> { [Achievement2026.TacoCat] = 13 })

@@ -22,14 +22,14 @@ internal static class Deck2026
             Goodbye = TheStart.Goodbye(year),
             Numbers = TheYearInNumbers.Of(year, who.What, everybody),
             Year = new YearSlide(who.What, everybody.PlayersOfEachKind(year.Year, who.What.Kind),
-                people.ClosestFirst.Where(person => everybody.YearOf(person) == who.What.Kind).ToArray()),
+                people.Known.Where(person => everybody.YearOf(person) == who.What.Kind).ToArray()),
             Rise = OnRise.Of(year, who.What, others),
             OlderMixes = OlderPumps.Of(year),
             Flag = TheirGroups.Flag(year.Year, people, others),
-            Community = TheirGroups.Community(year, people, who.Type, everybody),
-            Known = people.ClosestFirst,
+            Communities = TheirGroups.Communities(year, people, who.Type, everybody),
             KnownFrom = people.Communities.ToDictionary(community => community.Id,
-                community => (IReadOnlyList<Guid>)community.Others.Select(member => member.Person).ToArray())
+                community => (IReadOnlyList<Guid>)community.Others.Select(member => member.Person).ToArray()),
+            SongsWith = people.SongsWith
         };
         if (!year.IsOnPhoenix2) return OneGameAlone.Of(deck, year, isNew, others);
 
@@ -60,7 +60,7 @@ internal static class Deck2026
             CoOps = coOps,
             Card = card,
             More = more,
-            InTheWorld = TheirWorld.BehindWhatIsTold(card, more, lines, people),
+            InTheWorld = TheirWorld.BehindWhatIsTold(card, more, lines),
             TheWholeSet = TheWholeSet.Of(year.Year, achievements, summary, everybody)
         };
     }

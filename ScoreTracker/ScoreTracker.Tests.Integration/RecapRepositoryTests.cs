@@ -66,7 +66,7 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
     private static string DeckOf(int plays)
     {
         return $"{{\"facts\":[{{\"mix\":\"Phoenix2\",\"plays\":{plays},\"chartsPassed\":0,\"sessions\":0,\"days\":0,"
-               + $"\"hoursInSessions\":0,\"hoursOfSongs\":0,\"hardestPass\":{{\"chartId\":\"{Chart}\",\"level\":21}}}}],\"known\":[],\"knownFrom\":{{}}}}";
+               + $"\"hoursInSessions\":0,\"hoursOfSongs\":0,\"hardestPass\":{{\"chartId\":\"{Chart}\",\"level\":21}}}}],\"communities\":[],\"knownFrom\":{{}},\"songsWith\":{{}}}}";
     }
 
     [Fact]
@@ -259,7 +259,7 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
             },
             CoOps = new CoOpSlide(new Dictionary<int, int> { [2] = 10, [5] = 1 }) { Rung = 1, Rating = 1_273.4 },
             Flag = new FlagSlide("Chile", new[] { new Somebody(PlayerThree, PlayerType2026.Grinder) }, 1) { WorldBoards = 12 },
-            Community = new CommunitySlide(Crew, new[] { new Somebody(PlayerThree, null) }, 2) { PlayersOnRise = 1 },
+            Communities = new[] { new CommunitySlide(Crew, new[] { new Somebody(PlayerThree, null) }, 2) { PlayersOnRise = 1 } },
             Card = new CardSlide(new Proof[]
             {
                 new PlainProof.PlaceInTheWorld(1, Chart), new AchievementProof.HandHolders(), new PlainProof.OwesYouOne(Chart, 848) { Mix = MixEnum.RiseArcade }
@@ -271,8 +271,8 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
                 Plays = 1, Since = new DateOnly(2026, 9, 21), IsUndefeated = true, ChartsByName = new[] { new ScoreOnAMix(MixEnum.Phoenix2, Chart, 931_000) }
             },
             Ahead = new AheadSlide(24, new ScoreOnAMix(MixEnum.Phoenix2, Chart, 931_000), true),
-            HardestPass = new ScoreOnAMix(MixEnum.Rise, Chart, 984_849), Next = WhatComesNext.KeepTheWatcherOpen, Known = new[] { PlayerThree },
-            KnownFrom = new Dictionary<Guid, IReadOnlyList<Guid>> { [Crew] = new[] { PlayerThree } },
+            HardestPass = new ScoreOnAMix(MixEnum.Rise, Chart, 984_849), Next = WhatComesNext.KeepTheWatcherOpen,
+            KnownFrom = new Dictionary<Guid, IReadOnlyList<Guid>> { [Crew] = new[] { PlayerThree } }, SongsWith = new Dictionary<Guid, int> { [PlayerThree] = 31 },
             Numbers = new NumbersSlide(new[] { new MixInNumbers(MixEnum.Phoenix2, 442, 452_671, 817), new MixInNumbers(MixEnum.XX, 4, 0, 8) }, true)
             {
                 PercentOfPlayersWithFewerSteps = 66, Judged = new JudgedPlays(430, 473_212, 16_510, 8_316, 3_437, 5_923),
@@ -301,7 +301,7 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
         Assert.Equal(new[] { false, true }, Assert.IsType<WhatHappened.TheGrudgeMatch>(read.Deck.Year!.What).Passes);
         Assert.Equal(53, read.Deck.Year.Players[KindOfYear2026.TheGrudgeMatch]);
         Assert.Equal(new[] { PlayerThree, PlayerTwo, PlayerThree, PlayerThree }, read.Deck.EverybodyInIt());
-        Assert.Equal(new[] { PlayerThree }, read.Deck.KnownFrom[Crew]);
+        Assert.Equal((PlayerThree, 31), (Assert.Single(read.Deck.KnownFrom[Crew]), read.Deck.SongsWith[PlayerThree]));
         Assert.Equal(new SetDay(8, 11, DayOfWeek.Saturday),
             Assert.Single(Assert.IsType<BadgeProof.CantItsThursday>(Assert.Single(read.Deck.Type!.Habits).Proof).Days));
         Assert.Equal(saved.Grudge.Passes, read.Deck.Grudge!.Passes);
@@ -312,7 +312,7 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
         Assert.Equal((11, 1, 1_273.4), (read.Deck.CoOps!.Passed(), read.Deck.CoOps.Rung, read.Deck.CoOps.Rating));
         Assert.Equal(("Chile", 1, 12), (read.Deck.Flag!.Country, read.Deck.Flag.Known, read.Deck.Flag.WorldBoards));
         Assert.Equal(saved.Flag.Others, read.Deck.Flag.Others);
-        Assert.Equal((Crew, 2, 1), (read.Deck.Community!.CommunityId, read.Deck.Community.Players, read.Deck.Community.PlayersOnRise));
+        Assert.Equal((Crew, 2, 1), (Assert.Single(read.Deck.Communities).CommunityId, read.Deck.Community!.Players, read.Deck.Community.PlayersOnRise));
         Assert.Equal(saved.Card.Proofs, read.Deck.Card!.Proofs);
         Assert.Equal((saved.Hello, saved.Ahead, saved.HardestPass, saved.Next), (read.Deck.Hello, read.Deck.Ahead, read.Deck.HardestPass, read.Deck.Next));
         Assert.Equal((7, Chart), (read.Deck.NameGotHereFirst!.BestPlace, read.Deck.NameGotHereFirst.ChartOfTheBestPlace));
