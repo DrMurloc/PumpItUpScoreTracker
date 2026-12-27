@@ -29,6 +29,7 @@ async function turn(isByLine) {
 
 function pressed(e) {
   const link = e.target.closest('a[href]');
+  if (isDown && link?.closest('.tp-asks')) e.preventDefault();
   if (isDown || !link || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !opensHere(link)) return;
   e.preventDefault();
   if (link.href !== location.href) history.pushState(null, '', link.href);

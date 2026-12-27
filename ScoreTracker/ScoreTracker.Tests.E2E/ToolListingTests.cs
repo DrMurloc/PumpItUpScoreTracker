@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Playwright;
+using ScoreTracker.Tests.E2E.Storybook.Lab;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
 
@@ -171,7 +172,7 @@ public sealed class ToolListingTests(E2EAppFixture fixture) : ToolPageBrowserTes
     public async Task OnePressOpensDiscordAndPutsTheToolInTheQueue(bool isOnAPhone)
     {
         if (isOnAPhone) await OnAPhoneAsync();
-        await Browser.RouteAsync("https://discord.gg/**", route => route.FulfillAsync(new RouteFulfillOptions { ContentType = "text/html", Body = "Discord" }));
+        await StandInForDiscordAsync();
         await OpenAsync(Directory);
 
         await Expect(Page.GetByText("Still open: a source link")).ToBeVisibleAsync();
@@ -192,6 +193,30 @@ public sealed class ToolListingTests(E2EAppFixture fixture) : ToolPageBrowserTes
         await Page.ReloadAsync();
         await Expect(Chip).ToHaveTextAsync("Turned down");
         await Expect(Page.Locator(".tp-turned")).ToContainTextAsync("The repository is empty.");
+    }
+
+    private Task StandInForDiscordAsync() => Browser.RouteAsync("https://discord.gg/**", route => route.FulfillAsync(new RouteFulfillOptions { ContentType = "text/html", Body = "Discord" }));
+
+    [Fact]
+    [Trait("Verifies", "CONSOLE-016")]
+    public async Task WhileTheConnectionIsLostThePressOpensNothingAndAsksForNothing()
+    {
+        await using var line = new Relay(new Uri(Fixture.BaseUrl));
+        await SignInAsync(await Fixture.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = line.Address.ToString() }));
+        await StandInForDiscordAsync();
+        await GiveItASourceAsync();
+        await OpenAsync(Directory);
+        await Expect(Write).ToHaveAttributeAsync("href", Discord);
+        await Page.EvaluateAsync("() => addEventListener('click', e => { window.opensNothing = e.defaultPrevented; })");
+
+        await Page.LoseTheLineAsync(line);
+        await Page.PressAsync(Write);
+        Assert.True(await Page.EvaluateAsync<bool>("() => window.opensNothing"));
+        Assert.Equal((1, "Private"), (Browser.Pages.Count, await VisibilityAsync()));
+
+        await Page.GetTheLineBackAsync();
+        await OpensDiscordAsync(false);
+        await Expect(Chip).ToHaveTextAsync("Awaiting review");
     }
 
     private async Task PressOffAsync()

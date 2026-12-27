@@ -1,7 +1,7 @@
 @if (Tool.MakerDiscordId == null && !Tool.CanTakePlayers)
 {
     <ToolFact Label="@L["Discord"]">
-        <ChildContent>@(IsMine ? L["Community Tools: Link your Discord to let other players share their scores with this tool. It guarantees DrMurloc can contact you if anything goes wrong, for your players or for you."] : L["Community Tools: Not linked"])</ChildContent>
+        <ChildContent>@(IsMine && !Page.Standing.IsOnlyASite ? L["Community Tools: Link your Discord to let other players share their scores with this tool. It guarantees DrMurloc can contact you if anything goes wrong, for your players or for you."] : L["Community Tools: Not linked"])</ChildContent>
         <Note>@if (IsMine) {@L["Community Tools: Discord asks you to confirm, then brings you back here."]}</Note>
     </ToolFact>
     @if (IsMine)

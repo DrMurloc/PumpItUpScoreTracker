@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Playwright;
-using ScoreTracker.Domain.Models;
+using ScoreTracker.Data.Persistence;
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Storybook.Lab;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
@@ -48,14 +49,6 @@ public sealed class ToolPageTests(E2EAppFixture fixture) : ToolPageBrowserTests(
         await IsAt("/About");
     }
 
-    private async Task LoseTheLineOnAsync(Relay line, string address)
-    {
-        await Page.RouteAsync("**/_blazor/negotiate**", route => Page.Url.EndsWith(address, StringComparison.Ordinal) ? route.AbortAsync() : route.ContinueAsync());
-        line.Cut();
-        line.Restore();
-        await Expect(Page.Locator("#components-reconnect-modal:is(.components-reconnect-show, .components-reconnect-retrying)")).ToHaveCountAsync(1);
-    }
-
     [Fact]
     [Trait("Verifies", "CONSOLE-011")]
     public async Task APressOrAStepBackWhileTheConnectionIsLostStillShowsWhatTheAddressSays()
@@ -64,14 +57,14 @@ public sealed class ToolPageTests(E2EAppFixture fixture) : ToolPageBrowserTests(
         await SignInAsync(await Fixture.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = line.Address.ToString() }));
         await OpenAsync(Address);
 
-        await LoseTheLineOnAsync(line, Address);
+        await Page.LoseTheLineAsync(line);
         await PressAsync("What ran");
         await Expect(Open).ToHaveTextAsync("PIU Scores");
         await Expect(Page).ToHaveURLAsync($"{line.Address}{Address[1..]}/insights");
 
         await Page.UnrouteAllAsync();
         await OpenAsync(Address);
-        await LoseTheLineOnAsync(line, Address);
+        await Page.LoseTheLineAsync(line);
         await PressAsync("Directory");
         await Expect(Page.GetByText("What the directory shows")).ToBeVisibleAsync();
         await Expect(Page).ToHaveURLAsync($"{line.Address}{Address[1..]}#directory");
@@ -80,7 +73,7 @@ public sealed class ToolPageTests(E2EAppFixture fixture) : ToolPageBrowserTests(
         await OpenAsync(Address);
         await PressAsync("What ran");
         await Expect(Open).ToHaveTextAsync("PIU Scores");
-        await LoseTheLineOnAsync(line, $"{Address}/insights");
+        await Page.LoseTheLineAsync(line);
         await Page.GoBackAsync();
         await Expect(Open).ToHaveCountAsync(0);
         await Expect(Picture).ToBeVisibleAsync();
@@ -101,20 +94,41 @@ public sealed class ToolPageTests(E2EAppFixture fixture) : ToolPageBrowserTests(
 
     [Theory]
     [Trait("Verifies", "CONSOLE-025")]
-    [InlineData("Integrated")]
-    [InlineData("ListingOnly")]
-    public async Task AMakerWithoutDiscordHasTheWayToLinkItOnceAtEverySize(string kind)
+    [Trait("Verifies", "CONSOLE-013")]
+    [InlineData("Integrated", "", "Only you can use this tool right now.")]
+    [InlineData("ListingOnly", "#directory", "Not linked")]
+    public async Task AMakerWithoutDiscordHasTheWayToLinkItOnceAtEverySize(string kind, string line, string says)
     {
         await using var context = await Fixture.DbContextFactory.CreateDbContextAsync();
         await context.Database.ExecuteSqlAsync($"DELETE FROM [scores].[ExternalLogin]; UPDATE [scores].[Tool] SET [Kind] = {kind};");
-        await OpenAsync(Address);
-        await Expect(Page.GetByText("Only you can use this tool right now.")).ToBeVisibleAsync();
+        await OpenAsync(Address + line);
+        await Expect(Page.GetByText(says, new PageGetByTextOptions { Exact = true })).ToBeVisibleAsync();
 
         foreach (var (width, height) in new[] { (1280, 820), (750, 740), (390, 844) })
         {
             await Page.SetViewportSizeAsync(width, height);
             await Expect(Page.Locator("a[data-discord]:visible")).ToHaveCountAsync(1);
         }
+    }
+
+    [Theory]
+    [Trait("Verifies", "INSIGHT-008")]
+    [InlineData(750, 740)]
+    [InlineData(390, 844)]
+    public async Task ATableOfDaysThatFitsHasNothingToScrollThoughADeliveryFailed(int width, int height)
+    {
+        await using (var context = await Fixture.DbContextFactory.CreateDbContextAsync())
+            await context.Database.ExecuteSqlAsync($"""
+                INSERT INTO [scores].[WebhookDelivery] ([Id], [ToolId], [UserId], [MixId], [Mode], [DeliveryId], [QueuedAt], [Attempt], [Status], [RemoteStatusCode], [FailureReason], [IsTest])
+                SELECT NEWID(), {Tool}, {Maker}, {MixIds.For(MixEnum.Phoenix2)}, 'ScorePush', CONCAT('d-', [value]), SYSDATETIMEOFFSET(), 1, IIF([value] = 0, 'Failed', 'Succeeded'), IIF([value] = 0, 500, 200), IIF([value] = 0, 'ServerError', 'None'), 0 FROM GENERATE_SERIES(0, 3)
+                """);
+        await Page.SetViewportSizeAsync(width, height);
+        await OpenAsync(Address);
+
+        await Page.GetByText("Day by day").ClickAsync();
+        await Expect(Page.Locator(".tp-days td > a").First).ToBeVisibleAsync();
+
+        Assert.Equal(0, await Page.Locator(".tp-days .piu-tablebox > .scroll").EvaluateAsync<int>("table => table.scrollWidth - table.clientWidth"));
     }
 
     [Fact]

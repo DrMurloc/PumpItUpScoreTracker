@@ -29,6 +29,9 @@ public sealed class Wires : ComponentBase, IDisposable
         ("In", new[] { Kind(LineKind.Picked), Kind(LineKind.Shared), Kind(LineKind.Careful) with { Current = true }, Kind(LineKind.CouldBe) }), ("Out", new[] { Kind(LineKind.Waiting), Kind(LineKind.Broken) with { Tone = Tone.Danger }, Kind(LineKind.Off) with { Back = true } }),
         ("ChildContent", Draw.Html("<p id=\"shown\" style=\"margin:0;height:3rem\">What it shows</p>")));
 
+    public static RenderFragment LongWords => Draw.Part<LineMap>(("Label", "Long words"), ("id", "map"), ("Start", new MapStop("Players")), ("Middle", new MapStop("PIU Scores") { Href = "#" }), ("End", new MapStop("WWWWWWWWWWWWWWWWWWWW’s tool") { Href = "#" }),
+        ("In", new[] { Kind(LineKind.Broken) with { Tone = Tone.Danger, Note = Draw.Words("Add a license, see https://docs.example.com/en/repositories/managingyourrepositorys/licensing/adding_a_license_to_a_repository") } }), ("Out", new[] { Kind(LineKind.Picked) }));
+
     protected override void OnAfterRender(bool firstRender)
     {
         if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);

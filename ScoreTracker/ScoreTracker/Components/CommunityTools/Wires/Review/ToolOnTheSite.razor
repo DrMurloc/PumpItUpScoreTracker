@@ -12,7 +12,7 @@
         <Tag Words="@Listing.Words" Tone="Listing.Tone" />
         @if (!Tool.IsOnlyASite)
         {
-            <span>@(Its.ConnectedPlayers == 1 ? L["Community Tools: {0} player", 1] : L["Community Tools: {0} players", Its.ConnectedPlayers.ToString("N0")])</span>
+            <span>@(Singular.Takes(Its.ConnectedPlayers) ? L["Community Tools: {0} player", Its.ConnectedPlayers] : L["Community Tools: {0} players", Its.ConnectedPlayers.ToString("N0")])</span>
         }
     </End>
     <Actions>

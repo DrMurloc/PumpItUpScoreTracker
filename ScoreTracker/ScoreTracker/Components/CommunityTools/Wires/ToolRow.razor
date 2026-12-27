@@ -59,7 +59,7 @@
     private RenderFragment? Note => Now is { } now ? @<text>@now</text> : Tool.Listing?.Description is { Length: > 0 } description ? @<span class="ct-text">@description</span> : null;
 
     private RenderFragment? Players => Tool.Players is { } players && !Line.IsOnlyASite
-        ? @<span>@(players == 1 ? L["Community Tools: {0} player", players] : L["Community Tools: {0} players", players.ToString("N0")])</span>
+        ? @<span>@(Singular.Takes(players) ? L["Community Tools: {0} player", players] : L["Community Tools: {0} players", players.ToString("N0")])</span>
         : null;
 
     private RenderFragment? Act => Line.HasSwitch ? null

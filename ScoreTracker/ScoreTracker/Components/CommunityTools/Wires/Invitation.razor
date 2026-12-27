@@ -138,7 +138,7 @@
     private RenderFragment Facts => @<p class="tags">
         <Tag Words="@(_tool!.IsPublic ? L["In the directory"] : L["Not in the directory"])" />
         <span>@L["Community Tools: by {0}", _tool.OwnerName]</span>
-        <span>@(_tool.ConnectedPlayers == 1 ? L["Community Tools: {0} player", 1] : L["Community Tools: {0} players", _tool.ConnectedPlayers.ToString("N0")])</span>
+        <span>@(Singular.Takes(_tool.ConnectedPlayers) ? L["Community Tools: {0} player", _tool.ConnectedPlayers] : L["Community Tools: {0} players", _tool.ConnectedPlayers.ToString("N0")])</span>
     </p>;
 
     protected override async Task OnInitializedAsync()

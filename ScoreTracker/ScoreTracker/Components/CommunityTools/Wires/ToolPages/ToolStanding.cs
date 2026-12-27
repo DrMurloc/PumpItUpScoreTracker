@@ -99,7 +99,7 @@ public sealed class ToolStanding
 
     private bool IsASessionTool => Tool.WebhookMode == WebhookMode.PiuGameSession;
 
-    private bool TakesEverybody => Tool.AcceptsAllToolsShare && !IsASessionTool && !IsOnlyASite;
+    private bool TakesEverybody => Tool.AcceptsAllToolsShare && !IsASessionTool;
 
     private bool SendsNothing => Tool.WebhookMode == WebhookMode.None;
 
@@ -109,7 +109,9 @@ public sealed class ToolStanding
 
     private static string N(int number) => number.ToString("N0");
 
-    private string And(IReadOnlyList<string> words) => words.Count == 1 ? words[0] : L["Community Tools: {0} and {1}", string.Join(", ", words.SkipLast(1)), words[^1]];
+    private string And(IReadOnlyList<string> words) => words.Count == 1 ? words[0] : L["Community Tools: {0} and {1}", WithCommas(words.SkipLast(1)), words[^1]];
+
+    private string WithCommas(IEnumerable<string> words) => words.Aggregate((all, word) => L["{0}, {1}", all, word]);
 
     private ToolLine Directory()
     {
@@ -128,7 +130,7 @@ public sealed class ToolStanding
         };
     }
 
-    private Said SinceItWasListed => new(_page.Clicks == 1 ? L["Since {0} · {1} click in all", "{0}", 1] : L["Since {0} · {1} clicks in all", "{0}", N(_page.Clicks)], Tool.ApprovedAt, TimeStyle.Date);
+    private Said SinceItWasListed => new(Singular.Takes(_page.Clicks) ? L["Since {0} · {1} click in all", "{0}", _page.Clicks] : L["Since {0} · {1} clicks in all", "{0}", N(_page.Clicks)], Tool.ApprovedAt, TimeStyle.Date);
 
     private string WhatAListingNeeds => StillOpen(Tool.Description, Tool.Url, Tool.RepositoryUrl) is { } missing ? L["Needs {0}", missing]
         : IsMine ? L["Ready: message DrMurloc"] : L["Ready to be listed"];
@@ -247,7 +249,7 @@ public sealed class ToolStanding
 
     private IEnumerable<ToolNeed> WhatNeedsTheMaker()
     {
-        if (WaitsForMyDiscord)
+        if (WaitsForMyDiscord && !IsOnlyASite)
             yield return new ToolNeed(Tone.Caution, L["Community Tools: Only you can use this tool right now."], string.Join(" ", new[]
             {
                 L["Community Tools: Link your Discord to let other players share their scores with this tool. It guarantees DrMurloc can contact you if anything goes wrong, for your players or for you."].Value,
@@ -259,7 +261,7 @@ public sealed class ToolStanding
         if (Ran.IsBroken)
             yield return new ToolNeed(Tone.Danger, HowManyFailed, whatBecomesOfIt, L["See them"], _address.At(ToolPart.Deliveries, ToolAddress.Failed))
             {
-                Since = new Said(L["Since {0}: {1}.", "{0}", string.Join(", ", Ran.LastFailed.GroupBy(HowItFailed).Select(how => HowManyOf(how.Key, how.Count())))], Ran.LastFailed[^1].OccurredAt, TimeStyle.Date)
+                Since = new Said(L["Since {0}: {1}.", "{0}", WithCommas(Ran.LastFailed.GroupBy(HowItFailed).Select(how => HowManyOf(how.Key, how.Count())))], Ran.LastFailed[^1].OccurredAt, TimeStyle.Date)
             };
         else if (!SendsNothing && IsVerified && Ran.FailedWithin(TwoDays) is > 0 and var lost)
             yield return new ToolNeed(Tone.Caution, lost == 1 ? L["{0} delivery failed in the last 2 days", 1] : L["{0} deliveries failed in the last 2 days", N(lost)],

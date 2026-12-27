@@ -56,7 +56,6 @@
     private bool _isMakingOne;
     private Guid? _madeOne;
     private SaveState _accepting;
-    private Action? _takeTheMessageAway;
 
     [CascadingParameter] public ToolPage Page { get; set; } = null!;
 
@@ -70,7 +69,7 @@
 
     private RenderFragment ItsMaker => @<text>@L["Community Tools: You are connected to your own tool, so you always have one real player to build against."]</text>;
 
-    private RenderFragment HowMany => @<b>@(Tool.ConnectedPlayers == 1 ? L["Community Tools: {0} player", 1] : L["Community Tools: {0} players", Tool.ConnectedPlayers.ToString("N0")])</b>;
+    private RenderFragment HowMany => @<b>@(Singular.Takes(Tool.ConnectedPlayers) ? L["Community Tools: {0} player", Tool.ConnectedPlayers] : L["Community Tools: {0} players", Tool.ConnectedPlayers.ToString("N0")])</b>;
 
     private async Task MakeOneAsync()
     {
@@ -82,7 +81,6 @@
     private async Task AcceptAsync(bool on)
     {
         _accepting = SaveState.Saving;
-        _takeTheMessageAway?.Invoke();
         var before = 0;
         try
         {
@@ -100,8 +98,9 @@
             return;
         }
 
+        Page.TakeAwayWhomItLost?.Invoke();
         var lost = before - Tool.ConnectedPlayers;
-        if (lost > 0) _takeTheMessageAway = Toasts.Undo(WhomItLost(lost), WhomItLost, 1, TakeThemBackAsync);
+        if (lost > 0) Page.TakeAwayWhomItLost = Toasts.Undo(WhomItLost(lost), WhomItLost, 1, TakeThemBackAsync);
     }
 
     private string WhomItLost(int players) => players == 1

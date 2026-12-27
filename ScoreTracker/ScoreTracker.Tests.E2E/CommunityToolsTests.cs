@@ -1,6 +1,8 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Playwright;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Tests.E2E.Storybook.Lab;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
 
@@ -10,6 +12,11 @@ namespace ScoreTracker.Tests.E2E;
 public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
 {
     private const int TooSoonToAnswer = 400;
+    private const string Menu = "document.querySelector('.sh-slots').getBoundingClientRect()";
+
+    private static readonly TimeSpan UntilTheSiteKnowsThatThePageIsGone = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan ALookLater = TimeSpan.FromMilliseconds(100);
+    private static readonly TimeSpan LongEnoughToSave = TimeSpan.FromSeconds(10);
 
     private static readonly LocatorAssertionsToBeVisibleOptions Patiently = new() { Timeout = 60_000 };
 
@@ -41,7 +48,7 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
         await _browser.DisposeAsync();
     }
 
-    private async Task OpenAsync(int width, int height)
+    private async Task OpenAsync(int width, int height, int? reading = 5)
     {
         await _page.SetViewportSizeAsync(width, height);
         await _page.GotoAsync("/Login");
@@ -49,10 +56,11 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
             "id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })",
             _player.ToString());
         await _page.GotoAsync("/CommunityTools");
-        await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync("5 tools can read your scores", new LocatorAssertionsToContainTextOptions { Timeout = 60_000 });
+        await Expect(Row("Set Planner")).ToBeVisibleAsync(Patiently);
+        if (reading != null) await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync($"{reading} tools can read your scores");
     }
 
-    private ILocator Row(string tool) => _page.Locator(".piu-listrow").Filter(new LocatorFilterOptions { HasText = $"{tool} by" });
+    private ILocator Row(string tool) => _page.Locator($".piu-listrow:has(.title:has-text('{tool}'))");
 
     private ILocator Under(string title) => _page.Locator(".piu-panel").Filter(new LocatorFilterOptions { Has = _page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = title, Exact = true }) });
 
@@ -70,18 +78,157 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
         return (blocked, connected);
     }
 
+    private async Task PullAsync(string first, string last)
+    {
+        var (from, to) = (await SwitchOf(first), await SwitchOf(last));
+        await _page.Mouse.MoveAsync(from.X, from.Y);
+        await _page.Mouse.DownAsync();
+        await _page.Mouse.MoveAsync(to.X, to.Y, new MouseMoveOptions { Steps = 8 });
+        await _page.Mouse.UpAsync();
+    }
+
+    private async Task LeaveWhileItIsSavedAsync(Func<Task> press)
+    {
+        await using var connection = new SqlConnection(fixture.ConnectionString);
+        await connection.OpenAsync();
+        await using var holds = connection.BeginTransaction();
+        await using (var hold = new SqlCommand("SELECT TOP 1 1 FROM [scores].[ToolShare] WITH (TABLOCKX, HOLDLOCK); SELECT TOP 1 1 FROM [scores].[ToolBlock] WITH (TABLOCKX, HOLDLOCK);", connection, holds))
+            await hold.ExecuteNonQueryAsync();
+
+        await press();
+        await using (var waiting = new SqlCommand("SELECT COUNT(*) FROM sys.dm_exec_requests WHERE [blocking_session_id] = @@SPID", connection, holds))
+            while ((int)(await waiting.ExecuteScalarAsync())! == 0)
+                await Task.Delay(ALookLater);
+        await _page.GotoAsync("about:blank");
+        await Task.Delay(UntilTheSiteKnowsThatThePageIsGone);
+        await holds.RollbackAsync();
+    }
+
+    private async Task ExpectInTheDatabaseAsync(int blocked, int connected)
+    {
+        for (var waited = TimeSpan.Zero; waited < LongEnoughToSave && await InTheDatabase() != (blocked, connected); waited += ALookLater) await Task.Delay(ALookLater);
+        Assert.Equal((blocked, connected), await InTheDatabase());
+    }
+
+    [Fact]
+    [Trait("Verifies", "TOOLDIR-011")]
+    public async Task APullOverFiveSwitchesOffAllOfThemThoughThePageIsLeftAtOnce()
+    {
+        await OpenAsync(1280, 820);
+
+        await LeaveWhileItIsSavedAsync(() => PullAsync("Arrow Count", "Step Stats"));
+
+        await ExpectInTheDatabaseAsync(5, 0);
+    }
+
+    [Fact]
+    [Trait("Verifies", "TOOLDIR-011")]
+    public async Task UndoOfFivePutsAllOfThemBackAsTheyWereThoughThePageIsLeftAtOnce()
+    {
+        await OpenAsync(1280, 820);
+        await PullAsync("Arrow Count", "Step Stats");
+        await Expect(Message).ToContainTextAsync("5 tools can no longer read your scores");
+        await ExpectInTheDatabaseAsync(5, 0);
+
+        await LeaveWhileItIsSavedAsync(() => Message.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Undo" }).ClickAsync());
+
+        await ExpectInTheDatabaseAsync(0, 0);
+    }
+
+    [Fact]
+    [Trait("Verifies", "TOOLDIR-011")]
+    public async Task AToolThatWasSwitchedOffStaysOutWhenItsMakerTakesEverybodyLater()
+    {
+        await using var context = await fixture.DbContextFactory.CreateDbContextAsync();
+        await context.Database.ExecuteSqlAsync($"INSERT INTO [scores].[ToolShare] ([Id], [ToolId], [UserId], [Source], [GrantedAt]) SELECT NEWID(), [Id], {_player}, 'Direct', SYSDATETIMEOFFSET() FROM [scores].[Tool] WHERE [Name] = 'Stream Overlay'");
+        await OpenAsync(1280, 820, reading: 6);
+        await _page.PressAsync(Row("Stream Overlay").Locator(".piu-lineend input"));
+        await Expect(Message).ToContainTextAsync("Stream Overlay can no longer read your scores");
+        await Message.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Undo" }).ClickAsync();
+        await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync("6 tools can read your scores");
+        Assert.Equal((0, 1), await InTheDatabase());
+        await _page.PressAsync(Row("Stream Overlay").Locator(".piu-lineend input"));
+        await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync("5 tools can read your scores");
+
+        await context.Database.ExecuteSqlAsync($"UPDATE [scores].[Tool] SET [AcceptsAllToolsShare] = 1 WHERE [Name] = 'Stream Overlay'");
+        await _page.ReloadAsync();
+
+        await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync("5 tools can read your scores");
+        await Expect(Under("More tools")).ToContainTextAsync("Stream Overlay");
+    }
+
+    [Theory]
+    [Trait("Verifies", "TOOLDIR-011")]
+    [Trait("Verifies", "TOOLDIR-018")]
+    [InlineData(".piu-listrow:has(.title:has-text('Set Planner')) .piu-lineend input")]
+    [InlineData("[data-start=all] input[role=switch]")]
+    public async Task ASwitchPressedWhileTheConnectionIsLostStaysAsItIs(string which)
+    {
+        await using var line = new Relay(new Uri(fixture.BaseUrl));
+        await _browser.DisposeAsync();
+        _browser = await fixture.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = line.Address.ToString() });
+        _page = await _browser.NewPageAsync();
+        await OpenAsync(390, 844);
+        var pressed = _page.Locator(which);
+
+        await _page.EvaluateAsync("() => addEventListener('click', e => { window.wasASwitch = e.target.closest('label.piu-check') !== null; }, true)");
+
+        await _page.LoseTheLineAsync(line);
+        await _page.PressAsync(pressed);
+        Assert.True(await _page.EvaluateAsync<bool>("() => window.wasASwitch"));
+        await Expect(pressed).ToHaveAttributeAsync("aria-disabled", "true");
+        await Expect(pressed).ToBeCheckedAsync();
+        await Row("Rival Tally").ScrollIntoViewIfNeededAsync();
+        await PullAsync("Set Planner", "Rival Tally");
+        await Expect(_page.Locator(".piu-lineend input:checked")).ToHaveCountAsync(5);
+
+        await _page.GetTheLineBackAsync();
+        await Expect(pressed).Not.ToHaveAttributeAsync("aria-disabled", "true");
+        await Expect(pressed).ToBeCheckedAsync();
+        await _page.PressAsync(pressed);
+        await Expect(_page.Locator(".piu-lineboard .hub")).Not.ToContainTextAsync("5 tools can read your scores");
+        await Expect(pressed).Not.ToBeCheckedAsync();
+    }
+
+    [Theory]
+    [InlineData(390, 844)]
+    [InlineData(750, 740)]
+    public async Task AMessageStandsOnTheMenuOfThePhoneAndGoesDownWithIt(int width, int height)
+    {
+        await OpenAsync(width, height);
+        await _page.PressAsync(Row("Set Planner").Locator(".piu-lineend input"));
+        await Expect(Message).ToBeVisibleAsync();
+
+        await _page.EvaluateAsync("() => document.documentElement.classList.remove('nav-away')");
+        await FootOfTheMessageAsync($"foot <= {Menu}.top && foot > {Menu}.top - 24");
+        await _page.EvaluateAsync("() => document.documentElement.classList.add('nav-away')");
+        await FootOfTheMessageAsync("foot <= innerHeight && foot > innerHeight - 24");
+    }
+
+    private Task FootOfTheMessageAsync(string isRight) => _page.WaitForFunctionAsync(
+        $"() => {{ const foot = document.querySelector('.piu-toast:not([data-gone])').getBoundingClientRect().bottom; return document.querySelector('.sh-slots').getAnimations().length === 0 && {isRight}; }}");
+
+    [Theory]
+    [InlineData("ko-KR", "keep-all")]
+    [InlineData("ja-JP", "auto-phrase")]
+    public async Task AMessageBreaksItsLinesBetweenWordsAsThePageDoes(string language, string breaks)
+    {
+        await fixture.Seed.SeedCultureAsync(_player, language);
+        await OpenAsync(390, 844, reading: null);
+
+        await _page.PressAsync(Row("Set Planner").Locator(".piu-lineend input"));
+
+        await Expect(Message).ToHaveCSSAsync("word-break", breaks);
+    }
+
     [Fact]
     [Trait("Verifies", "TOOLDIR-011")]
     [Trait("Verifies", "WIRE-003")]
     public async Task ThreeSwitchedOffInOnePullAreOneMessageAndUndoLeavesThemAsTheyWere()
     {
         await OpenAsync(1280, 820);
-        var (from, to) = (await SwitchOf("Combo Coach"), await SwitchOf("Set Planner"));
 
-        await _page.Mouse.MoveAsync(from.X, from.Y);
-        await _page.Mouse.DownAsync();
-        await _page.Mouse.MoveAsync(to.X, to.Y, new MouseMoveOptions { Steps = 8 });
-        await _page.Mouse.UpAsync();
+        await PullAsync("Combo Coach", "Set Planner");
 
         await Expect(Message).ToContainTextAsync("3 tools can no longer read your scores");
         await Expect(Message).ToHaveCountAsync(1);

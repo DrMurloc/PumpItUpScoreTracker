@@ -79,7 +79,7 @@
     }
 
     private string WhoShares(ToolStanding tool) => tool.IsOnlyASite ? L["Players"]
-        : tool.Tool.ConnectedPlayers == 1 ? L["Community Tools: {0} player", 1] : L["Community Tools: {0} players", tool.Tool.ConnectedPlayers.ToString("N0")];
+        : Singular.Takes(tool.Tool.ConnectedPlayers) ? L["Community Tools: {0} player", tool.Tool.ConnectedPlayers] : L["Community Tools: {0} players", tool.Tool.ConnectedPlayers.ToString("N0")];
 
     private RenderFragment OnTheWayIn(ToolLine line, string players) => @<Line Kind="line.Kind" Tone="line.Tone"><From>@players</From><To>@L["PIU Scores"]</To></Line>;
 

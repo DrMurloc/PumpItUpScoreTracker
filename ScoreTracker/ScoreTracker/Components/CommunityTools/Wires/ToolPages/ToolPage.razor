@@ -94,6 +94,8 @@
 
     public SampleLanguage Language { get; private set; }
 
+    public Action? TakeAwayWhomItLost { get; set; }
+
     private Crumb[] WayBack =>
     [
         _standing is { IsMine: false } ? new Crumb(L["Community Tools: Tool Review"], $"/Admin/CommunityTools#{Address.ToolId}")
@@ -103,7 +105,7 @@
 
     private MapStop Players => Standing.IsOnlyASite
         ? new MapStop(L["Players"]) { Picture = @<Icon Name="IconName.Communities" /> }
-        : new MapStop(Standing.Tool.ConnectedPlayers == 1 ? L["Community Tools: player"] : L["Community Tools: players"])
+        : new MapStop(Singular.Takes(Standing.Tool.ConnectedPlayers) ? L["Community Tools: player"] : L["Community Tools: players"])
         {
             Figure = Standing.Tool.ConnectedPlayers.ToString("N0"),
             Note = Standing.WhoShares,

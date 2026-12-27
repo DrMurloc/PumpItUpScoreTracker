@@ -396,6 +396,28 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
         }
     }
 
+    [Theory]
+    [Trait("Verifies", "WIRE-001")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ALongLinkAndALongNameStayInsideTheMapAtEverySize(Engine engine)
+    {
+        await OpenAsync("LongWords", engine);
+        foreach (var width in new[] { 1280, 750, 390, 360 })
+        {
+            await WidthAsync(width);
+
+            var sticksOut = await Page.EvaluateAsync<string[]>("""
+                () => [...document.querySelectorAll('#map :is(.strand, .stop) *')].filter(part => part.textContent.trim()).filter(part => {
+                  const words = document.createRange(), box = part.closest('.strand, .stop').getBoundingClientRect(); words.selectNodeContents(part);
+                  const { left, right } = words.getBoundingClientRect(); return right > box.right + 1 || left < box.left - 1;
+                }).map(part => part.textContent).concat(document.documentElement.scrollWidth > innerWidth ? ['the page'] : [])
+                """);
+
+            Assert.True(sticksOut.Length == 0, $"At {width} these stick out: {string.Join(" | ", sticksOut)}");
+        }
+    }
+
     private ILocator Wire(string name) => Page.Locator($"#board .piu-lines > [data-id={name}]");
 
     private ILocator Switch(string name) => Page.GetByRole(AriaRole.Switch, new PageGetByRoleOptions { Name = $"{name} can read" });
