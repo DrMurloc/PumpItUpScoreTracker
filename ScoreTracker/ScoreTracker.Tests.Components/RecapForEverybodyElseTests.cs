@@ -231,6 +231,8 @@ public sealed class RecapForEverybodyElseTests : RecapTestBase
 
         Assert.Equal((title, how), (Words(slide.QuerySelector("h2")!), slide.QuerySelector(".tx") is { } said ? Words(said) : null));
         Assert.Equal((press, to), (slide.QuerySelector("a.lane")!.GetAttribute("aria-label"), slide.QuerySelector("a.lane")!.GetAttribute("href")));
+        Assert.Equal(8, slide.QuerySelectorAll("a.lane .p:not(.me)").Length);
+        Assert.Empty(slide.QuerySelectorAll("a.lane .fig"));
     }
 
     [Theory]

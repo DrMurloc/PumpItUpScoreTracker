@@ -1,9 +1,9 @@
-<a class="lane" href="@To" aria-label="@Recap.Words.Plain(Says)" style="--ex:@Invariant($"{_end.X / Wide * 100:0.0}")%;--ey:@Invariant($"{100 - _end.Y / High * 100:0.0}")%">
+<a class="lane" href="@To" aria-label="@Recap.Words.Plain(Says)">
     <svg viewBox="0 0 @Wide @High" aria-hidden="true">
         @for (var i = Numbers.Count - 1; i >= 0; i--)
         {
             var from = (i + 1) * (Long + Gap);
-            var light = AtTheEnd != null ? 1 - i * .06 : Math.Max(.16, 1 - i / Math.Max(6, Numbers.Count + 1.5));
+            var light = Math.Max(.16, 1 - i / Math.Max(6, Numbers.Count + 1.5));
             <g class="p" style="--n:@(i + 1);opacity:@Invariant($"{light:0.00}")">
                 @Shine(from, .03, "acid", 15 * light + 2, .34, 7)
                 <path d="@Panel(from, 0)" fill="var(--acid)" /><path d="@Panel(from, .035)" fill="color-mix(in srgb,var(--leaf) 66%,var(--ground))" />
@@ -20,7 +20,6 @@
             <path class="f" d="@Panel(0, 0)" fill="var(--cream)" />
         </g>
     </svg>
-    @AtTheEnd
 </a>
 
 @code {
@@ -33,7 +32,6 @@
     private const int BetweenDigits = 8;
     private const double Room = Wide * .7;
 
-    private Spot _end;
     private IReadOnlyList<string> _lines = Array.Empty<string>();
     private double _size;
 
@@ -43,11 +41,8 @@
 
     [Parameter] [EditorRequired] public IReadOnlyList<int> Numbers { get; set; } = Array.Empty<int>();
 
-    [Parameter] public RenderFragment? AtTheEnd { get; set; }
-
     protected override void OnParametersSet()
     {
-        _end = At((Numbers.Count + 1) * (Long + Gap) + .06, .5);
         _lines = TitleFace.InOneLineOrTwo(Recap.Words.Say(Says).ToString(), SizeOf, TwoLinesWinBy);
         _size = SizeOf(_lines);
     }
