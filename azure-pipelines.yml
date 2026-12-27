@@ -333,7 +333,7 @@ stages:
     # These machines have no graphics card. Safari's engine would draw through one made of software, which costs it more
     # than drawing by itself. And .NET doesn't measure what it compiles: that pays off after minutes, and until then the
     # browsers want the core.
-    - script: dotnet test ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj -c $(buildConfiguration) --no-build --filter "FullyQualifiedName~ScoreTracker.Tests.E2E.Storybook&$(tests)" --logger "console;verbosity=normal" --logger "trx;LogFileName=storybook.trx" --results-directory $(Agent.TempDirectory)
+    - script: dotnet test ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj -c $(buildConfiguration) --no-build --filter "FullyQualifiedName~ScoreTracker.Tests.E2E.Storybook&$(tests)" --blame-hang-timeout 10m --blame-hang-dump-type none --logger "console;verbosity=normal" --logger "trx;LogFileName=storybook.trx" --results-directory $(Agent.TempDirectory)
       displayName: 'Open every page of the storybook'
       env:
         WEBKIT_SKIA_ENABLE_CPU_RENDERING: 1
