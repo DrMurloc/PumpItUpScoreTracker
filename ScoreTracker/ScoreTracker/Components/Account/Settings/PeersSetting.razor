@@ -22,7 +22,7 @@
             <p class="ac-example"><Tag Words="@L["An example until you have scores"]" /></p>
         }
         <div class="ac-one"><OwnScoreRow Shown="_shown with { Standing = Standing }" Mix="ScoreMix" /></div>
-        <div class="ac-strip" style="@DotSize" role="img" aria-label="@(Standing == null ? L["No peers"] : L["{0} peers passed it, {1} of them scored higher", Standing.Passed.ToString("N0"), Standing.Better.ToString("N0")])">
+        <div class="ac-strip" style="@DotSize" role="img" aria-label="@(Standing == null ? L["No peers"] : Standing.Passed == 1 ? L["1 peer passed it, {0} scored higher", Standing.Better] : L["{0} peers passed it, {1} of them scored higher", Standing.Passed.ToString("N0"), Standing.Better.ToString("N0")])">
             @foreach (var step in Steps)
             {
                 <span>@Dots("community", step.Clubmates)@Dots("rival", step.Rivals)@Dots(null, step.Others)</span>
@@ -152,8 +152,13 @@ else
         {
             if (Standing is not { } standing) return L["Nobody to measure it against, so it’s plain."];
             if (standing.HasCohort) return $"{L["You beat {0}%.", Math.Round(standing.Percentile!.Value * 100)]} {WhoHasNotPassed(standing)}";
-            string nobody = standing.PeerCount > 0 ? L["Account: None of your {0} peers have passed this yet.", standing.PeerCount.ToString("N0")] : L["Account: None of your peers have passed this yet."];
-            return standing.Broke > 0 ? $"{nobody} {L["{0} of them tried and broke.", standing.Broke.ToString("N0")]}" : nobody;
+            string nobody = standing.PeerCount > 1 ? L["Account: None of your {0} peers have passed this yet.", standing.PeerCount.ToString("N0")] : L["Account: None of your peers have passed this yet."];
+            return standing.Broke switch
+            {
+                0 => nobody,
+                1 => $"{nobody} {L["1 of them tried and broke."]}",
+                var many => $"{nobody} {L["{0} of them tried and broke.", many.ToString("N0")]}"
+            };
         }
     }
 
@@ -201,8 +206,11 @@ else
     private string CountOf(PeerSourceInCounts line) => line.Source.Kind switch
     {
         PeerSourceKind.Rivals when line.Singles == 0 => L["None yet"],
+        PeerSourceKind.Rivals when line is { Singles: 1, BoardOnly: 1 } => L["{0} player · {1} board-only", 1, 1],
         PeerSourceKind.Rivals when line.BoardOnly > 0 => L["Account: {0} players · {1} board-only", line.Singles.ToString("N0"), line.BoardOnly.ToString("N0")],
+        PeerSourceKind.Rivals when line.Singles == 1 => L["Account: {0} player", 1],
         PeerSourceKind.Rivals => L["{0} players (rivals)", line.Singles.ToString("N0")],
+        PeerSourceKind.Community when line.Singles == 1 => L["{0} member", 1],
         PeerSourceKind.Community => L["{0} members", line.Singles.ToString("N0")],
         _ when !IsOn(line) => L["Not on this mix"],
         _ when _isExample && line.Singles + line.Doubles == 0 => L["Starts with your first scores"],
@@ -238,6 +246,7 @@ else
         { NotPassed: 0 } => L["Every peer has passed it."],
         { NotPassed: 1 } => PeerStandingText.NotPassed(standing, L),
         { Broke: 0 } => L["{0} more haven’t passed it.", standing.NotPassed.ToString("N0")],
+        { Broke: 1 } => L["{0} more haven’t passed it, 1 of them broke.", standing.NotPassed.ToString("N0")],
         _ => L["{0} more haven’t passed it, {1} of them broke.", standing.NotPassed.ToString("N0"), standing.Broke.ToString("N0")]
     };
 

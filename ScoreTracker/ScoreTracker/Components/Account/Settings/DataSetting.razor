@@ -56,7 +56,10 @@
                 </li>
             }
         </ul>
-        <Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="() => UndoAsync()">@L["All {0} of them", _sessions.Count.ToString("N0")] <Icon Name="IconName.Next" /></Button>
+        @if (_sessions.Count > Newest)
+        {
+            <Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="() => UndoAsync()">@L["All {0} of them", _sessions.Count.ToString("N0")] <Icon Name="IconName.Next" /></Button>
+        }
     }
 </section>
 <section class="ac-line ac-danger">

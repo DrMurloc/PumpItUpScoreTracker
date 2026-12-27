@@ -322,6 +322,9 @@
   <data name="0:00 · your first song starts the clock" xml:space="preserve">
     <value>0:00 · blub murpargl mrogl grolp blu grglmrglub</value>
   </data>
+  <data name="1 broken" xml:space="preserve">
+    <value>1 morgl</value>
+  </data>
   <data name="1 broken run made it to the end" xml:space="preserve">
 	  <value>1 morgl gro glorggl ur murgl</value>
   </data>
@@ -346,6 +349,9 @@
   <data name="1 more peer below" xml:space="preserve">
     <value>1 maglmurp glub</value>
   </data>
+  <data name="1 of them tried and broke." xml:space="preserve">
+    <value>1 ob rorgglr glorggrog opa morgl.</value>
+  </data>
   <data name="1 of your imports arrived with all 50 plays new, so a few plays before it are probably missing." xml:space="preserve">
     <value>1 mrgl gromurp glorggl gromurgargl glgrgl rgl 50 lurg grgl, ro a mgl lurg arg gl mrp murgab glurgro.</value>
   </data>
@@ -357,6 +363,9 @@
   </data>
   <data name="1 peer is from the official board." xml:space="preserve">
     <value>1 maglmurp blurgab urgmrmurg mrglblarg.</value>
+  </data>
+  <data name="1 peer passed it, {0} scored higher" xml:space="preserve">
+    <value>1 maglmurp rglplgl gl, {0} blubmagl mrrglgro</value>
   </data>
   <data name="1 play since your first Watcher play." xml:space="preserve">
     <value>1 lurg grglglorg gromurp murpargl Grorpmorp lurg.</value>
@@ -1158,6 +1167,9 @@
   </data>
   <data name="Account: {0} only" xml:space="preserve">
     <value>{0} mrpmurg</value>
+  </data>
+  <data name="Account: {0} player" xml:space="preserve">
+    <value>{0} morp</value>
   </data>
   <data name="Account: {0} players · {1} board-only" xml:space="preserve">
     <value>{0} morp · {1} mrglblarg-argl</value>
@@ -17376,6 +17388,9 @@
   <data name="{0} more haven't passed it" xml:space="preserve">
     <value>{0} mrrgl rorggurg rglplgl mrp</value>
   </data>
+  <data name="{0} more haven’t passed it, 1 of them broke." xml:space="preserve">
+    <value>{0} mrrgl rorggurg rglplgl gl, 1 mrgl grglblarg morgl.</value>
+  </data>
   <data name="{0} more haven’t passed it, {1} of them broke." xml:space="preserve">
     <value>{0} mrrgl rorggurg rglplgl gl, {1} mrgl grglblarg morgl.</value>
   </data>
@@ -17786,6 +17801,9 @@
   </data>
   <data name="{0} player through the door." xml:space="preserve">
     <value>{0} morp urgrogl mrp argmrp.</value>
+  </data>
+  <data name="{0} player · {1} board-only" xml:space="preserve">
+    <value>{0} morp · {1} mrglblarg-argl</value>
   </data>
   <data name="{0} Players" xml:space="preserve">
     <value>{0} Morp</value>

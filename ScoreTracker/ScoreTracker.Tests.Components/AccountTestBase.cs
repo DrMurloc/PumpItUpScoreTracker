@@ -60,6 +60,8 @@ public abstract class AccountTestBase : ComponentTestBase
 
     protected List<AccountMergeRecord> Merges { get; } = new();
 
+    protected HashSet<string> TextsAskedFor { get; } = new();
+
     protected User Me { get; set; } = new(MyId, Name.From("NIGHTJAR"), true, Name.From("NIGHTJAR #0001"),
         new Uri("https://example.invalid/nightjar.png"), Name.From("Brazil"));
 
@@ -109,8 +111,8 @@ public abstract class AccountTestBase : ComponentTestBase
         Answer<GetTitleProgressQuery, IEnumerable<TitleProgress>>(_ => Array.Empty<TitleProgress>());
         Answer<GetPlayerFolderLevelsQuery, IEnumerable<FolderLevelRecord>>(_ => Array.Empty<FolderLevelRecord>());
 
-        Services.AddSingleton<IStringLocalizer<App>>(new InEnglish());
-        Services.AddSingleton<IStringLocalizer>(new InEnglish());
+        Services.AddSingleton<IStringLocalizer<App>>(new InEnglish(TextsAskedFor));
+        Services.AddSingleton<IStringLocalizer>(new InEnglish(TextsAskedFor));
         Services.AddSingleton<TimeProvider>(Clock);
         Services.AddSingleton(Mock.Of<IUserRepository>(u => u.GetCountries(It.IsAny<CancellationToken>()) == Task.FromResult(Enumerable.Empty<CountryRecord>())));
         Services.AddScoped<IMediator>(_ => new MediatorOfAScope(Mediator.Object));
@@ -174,11 +176,18 @@ public abstract class AccountTestBase : ComponentTestBase
         public Task Publish<T>(T notification, CancellationToken cancellationToken = default) where T : INotification => Its.Publish(notification, cancellationToken);
     }
 
-    private sealed class InEnglish : IStringLocalizer<App>
+    private sealed class InEnglish(ISet<string> askedFor) : IStringLocalizer<App>
     {
         private const string OwnEntry = "Account: ";
 
-        public LocalizedString this[string name] => new(name, name.StartsWith(OwnEntry) ? name[OwnEntry.Length..] : name);
+        public LocalizedString this[string name]
+        {
+            get
+            {
+                askedFor.Add(name);
+                return new LocalizedString(name, name.StartsWith(OwnEntry) ? name[OwnEntry.Length..] : name);
+            }
+        }
 
         public LocalizedString this[string name, params object[] arguments] => new(name, string.Format(this[name].Value, arguments));
 

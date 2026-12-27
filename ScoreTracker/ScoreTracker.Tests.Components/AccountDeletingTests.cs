@@ -187,6 +187,16 @@ public sealed class AccountDeletingTests : AccountTestBase
 
     [Fact]
     [Trait("Verifies", "DELDATA-017")]
+    public void ASingleBrokenRecordIsSaidAsOneInTheWindowToo()
+    {
+        _broken[MixEnum.Phoenix] = 1;
+
+        Assert.EndsWith(", 1 broken", Left(Open("/Account?open=delete"))[1]);
+        Assert.Contains("1 broken", TextsAskedFor);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DELDATA-017")]
     [Trait("Verifies", "BEST-012")]
     public void APlayerWithNoRecordsReadsThatNoneAreKeptAndNoFigureIsAskedFor()
     {

@@ -219,7 +219,7 @@
         if (earned.Pumbility > 0) yield return ($"PUMBILITY {earned.Pumbility:N0}", false, isOut);
         if (!string.IsNullOrEmpty(earned.Title)) yield return (earned.Title, false, isOut);
         if (earned.FolderLamps > 0) yield return (earned.FolderLamps == 1 ? L["{0} folder lamp", 1] : L["{0} folder lamps", earned.FolderLamps.ToString("N0")], false, isOut);
-        if (broken > 0) yield return (L["{0} broken", broken.ToString("N0")], true, isOut);
+        if (broken > 0) yield return (broken == 1 ? L["1 broken"] : L["{0} broken", broken.ToString("N0")], true, isOut);
         if (!_chosen.Mixes.Contains(mix)) yield break;
         foreach (var (item, name) in Scores)
             if (item != ScoreDeletionItems.BestScores && _chosen.Scores.HasFlag(item)) yield return (name(L), false, true);

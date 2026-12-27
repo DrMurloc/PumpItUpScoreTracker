@@ -322,6 +322,9 @@
   <data name="0:00 · your first song starts the clock" xml:space="preserve">
     <value>0:00 · 첫 곡이 시계를 켭니다</value>
   </data>
+  <data name="1 broken" xml:space="preserve">
+    <value>브레이크 오프 1개</value>
+  </data>
   <data name="1 broken run made it to the end" xml:space="preserve">
 	  <value>실패한 플레이 1회가 끝까지 완주</value>
   </data>
@@ -346,6 +349,9 @@
   <data name="1 more peer below" xml:space="preserve">
     <value>아래로 1명 더</value>
   </data>
+  <data name="1 of them tried and broke." xml:space="preserve">
+    <value>그중 1명은 도전했지만 브레이크 오프했습니다.</value>
+  </data>
   <data name="1 of your imports arrived with all 50 plays new, so a few plays before it are probably missing." xml:space="preserve">
     <value>가져온 플레이 50회가 모두 새 플레이였던 적이 1번 있습니다. 그 직전의 플레이가 몇 회 빠졌을 가능성이 높습니다.</value>
   </data>
@@ -357,6 +363,9 @@
   </data>
   <data name="1 peer is from the official board." xml:space="preserve">
     <value>동료 1명은 공식 랭킹에서 가져왔습니다.</value>
+  </data>
+  <data name="1 peer passed it, {0} scored higher" xml:space="preserve">
+    <value>동료 1명이 클리어했고, 그중 {0}명의 점수가 더 높습니다</value>
   </data>
   <data name="1 play since your first Watcher play." xml:space="preserve">
     <value>Watcher 첫 플레이부터 1회 플레이했습니다.</value>
@@ -1158,6 +1167,9 @@
   </data>
   <data name="Account: {0} only" xml:space="preserve">
     <value>{0} 기록만</value>
+  </data>
+  <data name="Account: {0} player" xml:space="preserve">
+    <value>유저 {0}명</value>
   </data>
   <data name="Account: {0} players · {1} board-only" xml:space="preserve">
     <value>유저 {0}명 · 보드 전용 {1}명</value>
@@ -17308,6 +17320,9 @@
   <data name="{0} more haven't passed it" xml:space="preserve">
     <value>{0}명이 아직 클리어하지 못했습니다</value>
   </data>
+  <data name="{0} more haven’t passed it, 1 of them broke." xml:space="preserve">
+    <value>다른 {0}명은 아직 클리어하지 못했고, 그중 1명은 브레이크 오프입니다.</value>
+  </data>
   <data name="{0} more haven’t passed it, {1} of them broke." xml:space="preserve">
     <value>다른 {0}명은 아직 클리어하지 못했고, 그중 {1}명은 브레이크 오프입니다.</value>
   </data>
@@ -17718,6 +17733,9 @@
   </data>
   <data name="{0} player through the door." xml:space="preserve">
     <value>{0}번째 손님입니다.</value>
+  </data>
+  <data name="{0} player · {1} board-only" xml:space="preserve">
+    <value>유저 {0}명 · 보드 전용 {1}명</value>
   </data>
   <data name="{0} Players" xml:space="preserve">
     <value>{0}명</value>

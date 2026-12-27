@@ -93,11 +93,11 @@ first scores"; Rivals with nobody in it MUST read "None yet".
 
 | Source | Its count |
 |---|---|
-| Rivals, with no board-only rivals | "{n} players" |
-| Rivals, with board-only rivals | "{n} players · {b} board-only", where n counts every rival once, the b board-only ones among them |
+| Rivals, with no board-only rivals | "{n} players", or "1 player" |
+| Rivals, with board-only rivals | "{n} players · {b} board-only", where n counts every rival once, the b board-only ones among them, or "1 player · 1 board-only" |
 | Competitive level, PUMBILITY peers | "{s} singles · {d} doubles" |
 | PUMBILITY peers on a mix without them | "Not on this mix" |
-| a community | "{n} members" |
+| a community | "{n} members", or "1 member" |
 
 #### Scenario: an overlap counted once
 - **GIVEN** PlayerSix's competitive band holds three singles players, one of whom is among their two rivals
@@ -365,10 +365,10 @@ where there is such a score, the one most of them have passed first. It MUST sta
 ticked, and under it every peer's passing score on that chart as a dot between 900,000 and 1,000,000, lower ones at the
 left edge, a rival's in a color of its own and so a member's of a ticked community that players made, the rest in grey,
 and the player's place among them marked "You". Under the dots it MUST say "You beat {percent}%." with who has not
-passed the chart, or, where no ticked peer has passed it, "None of your {n} peers have passed this yet." with how many
-tried and broke, and one line per source ticked with the player's place in it, or "No passes yet". Every tick MUST move
-the dots, the standing and the lines at once. With nothing ticked it MUST say "Nobody to measure it against, so it's
-plain.". The dots MUST carry no player's name and no exact score.
+passed the chart, or, where no ticked peer has passed it, "None of your {n} peers have passed this yet.", the number
+left out for a single one, with how many tried and broke, and one line per source ticked with the player's place in it,
+or "No passes yet". Every tick MUST move the dots, the standing and the lines at once. With nothing ticked it MUST say
+"Nobody to measure it against, so it's plain.". The dots MUST carry no player's name and no exact score.
 
 #### Scenario: ticking Rivals
 - **GIVEN** PlayerTwentyOne has Competitive level ticked alone, and two rivals outside their competitive level passed the chart in the window

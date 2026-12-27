@@ -322,6 +322,9 @@
   <data name="0:00 · your first song starts the clock" xml:space="preserve">
     <value>0:00 · il tuo primo brano fa partire il cronometro</value>
   </data>
+  <data name="1 broken" xml:space="preserve">
+    <value>rotto: 1</value>
+  </data>
   <data name="1 broken run made it to the end" xml:space="preserve">
 	  <value>1 tentativo fallito è arrivato alla fine</value>
   </data>
@@ -346,6 +349,9 @@
   <data name="1 more peer below" xml:space="preserve">
     <value>1 pari in più sotto</value>
   </data>
+  <data name="1 of them tried and broke." xml:space="preserve">
+    <value>1 di loro ci ha provato e ha rotto.</value>
+  </data>
   <data name="1 of your imports arrived with all 50 plays new, so a few plays before it are probably missing." xml:space="preserve">
     <value>Una delle tue importazioni è arrivata con 50 tentativi nuovi su 50, quindi probabilmente manca qualche tentativo precedente.</value>
   </data>
@@ -357,6 +363,9 @@
   </data>
   <data name="1 peer is from the official board." xml:space="preserve">
     <value>1 pari proviene dalla classifica ufficiale.</value>
+  </data>
+  <data name="1 peer passed it, {0} scored higher" xml:space="preserve">
+    <value>1 pari l'ha passato, {0} con un punteggio più alto</value>
   </data>
   <data name="1 play since your first Watcher play." xml:space="preserve">
     <value>1 tentativo dal tuo primo con il Watcher.</value>
@@ -1158,6 +1167,9 @@
   </data>
   <data name="Account: {0} only" xml:space="preserve">
     <value>Solo {0}</value>
+  </data>
+  <data name="Account: {0} player" xml:space="preserve">
+    <value>{0} giocatore</value>
   </data>
   <data name="Account: {0} players · {1} board-only" xml:space="preserve">
     <value>{0} giocatori · {1} solo classifica</value>
@@ -17376,6 +17388,9 @@
   <data name="{0} more haven't passed it" xml:space="preserve">
     <value>Altri {0} non l'hanno passato</value>
   </data>
+  <data name="{0} more haven’t passed it, 1 of them broke." xml:space="preserve">
+    <value>Altri {0} non l'hanno passato, 1 dei quali con un break.</value>
+  </data>
   <data name="{0} more haven’t passed it, {1} of them broke." xml:space="preserve">
     <value>Altri {0} non l'hanno passato, {1} dei quali con un break.</value>
   </data>
@@ -17786,6 +17801,9 @@
   </data>
   <data name="{0} player through the door." xml:space="preserve">
     <value>{0}ª persona a varcare la soglia.</value>
+  </data>
+  <data name="{0} player · {1} board-only" xml:space="preserve">
+    <value>{0} giocatore · {1} solo classifica</value>
   </data>
   <data name="{0} Players" xml:space="preserve">
     <value>{0} giocatori</value>
