@@ -53,6 +53,8 @@ public sealed class LabPage : ComponentBase
             "LiveLinks" => Draw.Live<Links>(),
             "Choices" => Draw.Part<Choices>(),
             "LiveChoices" => Draw.Live<Choices>(),
+            "Decks" => Draw.Part<Decks>(),
+            "LiveDecks" => Draw.Live<Decks>(),
             _ => Draw.Part<Rows>()
         }));
         builder.AddContent(2, What is "Answers" or "LiveAnswers" or "LiveChoices" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" ? Draw.Part<ReconnectCard>() : Draw.Html("""<div id="components-reconnect-modal"></div>"""));

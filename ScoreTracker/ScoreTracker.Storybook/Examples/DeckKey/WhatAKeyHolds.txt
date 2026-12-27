@@ -1,0 +1,9 @@
+new DeckKey("s21", chart)
+{
+    Players = 17, YourPlace = 6, Sign = PlayerMark.Rival, Hint = L["{0} to #{1}", 3310, 5]
+}
+
+new DeckKey("daily", chart)
+{
+    Players = 4, Country = country.Name, Flag = country.Flag, Daily = true
+}
