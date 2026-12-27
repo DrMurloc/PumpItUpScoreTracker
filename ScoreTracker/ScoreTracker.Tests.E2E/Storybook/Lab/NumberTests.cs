@@ -6,7 +6,7 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 public sealed class NumberTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private const float TwelveASecond = 1000f / 12;
-    private const int LongerThanItRuns = 10_000;
+    private const int LongerThanItRuns = 4_000;
 
     private ILocator Cards => Page.Locator("#cards input");
 
