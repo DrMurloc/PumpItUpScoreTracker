@@ -101,7 +101,7 @@ public sealed class LogoutControllerTests
 
         var kept = await LeaveAsync(FeatureState.Live, day, PlayerSix);
 
-        Assert.Equal(DateOnly.FromDateTime(day.LocalDateTime).ToString("O"), kept[LeavingLine.LastDay]);
+        Assert.Equal(DateOnly.FromDateTime(day.LocalDateTime).DayNumber, kept[LeavingLine.LastDay]);
     }
 
     [Theory]

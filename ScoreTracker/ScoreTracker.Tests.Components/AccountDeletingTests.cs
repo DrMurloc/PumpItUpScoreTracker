@@ -395,15 +395,12 @@ public sealed class AccountDeletingTests : AccountTestBase
         Assert.Equal("true", Delete(page).GetAttribute("aria-busy"));
         Assert.True(page.Find(".ac-form").HasAttribute("inert"));
         Assert.True(Box(page, Armed).HasAttribute("disabled"));
-        await page.InvokeAsync(() => press.InvokeAsync());
-        await Pick(page, MixEnum.Phoenix);
-        await Press(page, "Remove 15 broken records");
-        await Press(page, "Phoenix 2 only");
+        var more = new[] { page.InvokeAsync(() => press.InvokeAsync()), Pick(page, MixEnum.Phoenix), Press(page, "Remove 15 broken records"), Press(page, "Phoenix 2 only") };
         Assert.Equal("Delete my Phoenix 2 scores", Flat(Delete(page)));
         Assert.Single(Sent);
 
         await page.InvokeAsync(running.SetResult);
-        await delete;
+        await Task.WhenAll(more.Append(delete));
         Assert.Equal("Your data has been deleted", Corner(page));
         await page.InvokeAsync(() => press.InvokeAsync());
         Assert.Single(Sent);

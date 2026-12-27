@@ -1,5 +1,6 @@
 @page "/Welcome"
 @using System.Globalization
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
 @using ScoreTracker.Components.Theming
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Components.Account
@@ -81,9 +82,9 @@
     <div class="hero-signin" id="signin" data-nosnippet>
         <div class="signin">
             <h2>@L["Sign in"]</h2>
-            @if (TempData[LeavingLine.LastDay] is string lastDay)
+            @if (Request.Cookies.ContainsKey(CookieTempDataProvider.CookieName) && TempData[LeavingLine.LastDay] is int lastDay)
             {
-                @(await Html.RenderComponentAsync<LeavingLine>(RenderMode.Static, new { Until = DateOnly.ParseExact(lastDay, "O") }))
+                @(await Html.RenderComponentAsync<LeavingLine>(RenderMode.Static, new { Until = DateOnly.FromDayNumber(lastDay) }))
             }
             <p class="new-here">@L["New here? Signing in creates your account automatically — no forms, no site password."]</p>
 

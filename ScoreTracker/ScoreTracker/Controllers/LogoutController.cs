@@ -58,7 +58,7 @@ public sealed class LogoutController : Controller
     {
         if (WhoLeaves() is { } leaves && toggles.IsOnFor(FeatureToggle.AccountPage, leaves)
                                       && await _mediator.Send(new GetPendingAccountDeletionQuery(leaves.Id)) is { } pending)
-            TempData[LeavingLine.LastDay] = DateOnly.FromDateTime(pending.PurgeAfter.LocalDateTime).ToString("O");
+            TempData[LeavingLine.LastDay] = DateOnly.FromDateTime(pending.PurgeAfter.LocalDateTime).DayNumber;
 
         return await LogOut();
     }

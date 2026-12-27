@@ -64,7 +64,7 @@ public sealed class AccountLeavingTests : AccountTestBase
 
     private static string[] Week(IRenderedFragment page) => page.FindAll(".ac-week li").Select(Flat).ToArray();
 
-    private static string[] Seats(IRenderedFragment page) => page.FindAll(".ac-seats li").Select(Flat).ToArray();
+    private static string[] Seats(IRenderedFragment page) => page.FindAll(".ac-seats li").Select(seat => string.Join(" ", seat.Children.Select(Flat))).ToArray();
 
     private static IElement Act(IRenderedFragment page, string words) => page.FindAll(".ac-pane .piu-btn").First(button => Flat(button) == words);
 
