@@ -2,7 +2,7 @@ let page;
 
 function rememberTheRow({ target }) {
   const row = target.closest('a[href^="/Developers/"]')?.closest('.piu-listrow');
-  if (row) history.replaceState(history.state, '', `${location.pathname}${location.search}#${row.id}`);
+  if (row) history.replaceState(null, '', `${location.pathname}${location.search}#${row.id}`);
 }
 
 export function start(pageId, openRow) {

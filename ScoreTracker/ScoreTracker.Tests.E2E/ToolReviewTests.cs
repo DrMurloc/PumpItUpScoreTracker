@@ -111,6 +111,34 @@ public sealed class ToolReviewTests(E2EAppFixture fixture) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "REVIEW-009")]
+    [Trait("Verifies", "REVIEW-011")]
+    public async Task ABanIsAskedForInTheRowAndSaidOnceItsQuestionIsShut()
+    {
+        await SignInAsync(_owner);
+        await _page.GotoAsync(Address);
+        await Row("Set Planner").Locator(".title").ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
+        await Row("Set Planner").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Ban ToolMaker" }).ClickAsync();
+        var question = _page.Locator("dialog.piu-dialog:modal");
+        await Expect(question.Locator("h2")).ToHaveTextAsync("Ban ToolMaker from making tools?");
+
+        await question.Locator("textarea").FillAsync("Ads on the site");
+        await question.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Ban ToolMaker" }).ClickAsync();
+
+        await Expect(_page.Locator("dialog.piu-dialog")).ToHaveCountAsync(0);
+        await Expect(_page.Locator(".piu-toast:not([data-gone])")).ToContainTextAsync("ToolMaker can no longer make tools.");
+        await Expect(_page.Locator(".piu-lineboard .piu-panel h3")).ToHaveTextAsync(["Tools that read nobody"]);
+        await Expect(_page.Locator(".piu-lineboard .acts").Filter(new LocatorFilterOptions { HasText = "Lift ban" })).ToHaveCountAsync(Tools.Length);
+        await Expect(_page.Locator(".piu-lines > [data-id]")).ToHaveCountAsync(0);
+        await using (var after = await fixture.DbContextFactory.CreateDbContextAsync())
+            Assert.Equal("Ads on the site", await after.Database.SqlQuery<string>($"SELECT [Notes] AS [Value] FROM [scores].[ToolMakerBan]").SingleAsync());
+
+        await LeaveByAsync("Set Planner");
+        await _page.GoBackAsync();
+        await StandsOpenInViewAsync("Set Planner");
+    }
+
+    [Fact]
     [Trait("Verifies", "REVIEW-006")]
     public async Task AReasonIsTypedOnTheCardWithoutLeavingTheKeyboardAndReachesTheTool()
     {

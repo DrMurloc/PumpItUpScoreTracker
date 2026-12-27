@@ -60,7 +60,7 @@
     </div>
     @if (Opened is { IsMakerBanned: false } opened)
     {
-        <BanMaker @key="opened.Tool.OwnerUserId" MakerName="@opened.Tool.OwnerName" OnBan="notes => BanAsync(opened.Tool, notes)" />
+        <BanMaker @key="opened.Tool.OwnerUserId" MakerName="@opened.Tool.OwnerName" Ban="notes => GetsThroughAsync(new BanToolMakerCommand(opened.Tool.OwnerUserId, notes))" OnBanned="@(() => SayAsync(L["{0} can no longer make tools.", opened.Tool.OwnerName]))" />
     }
 </WiresPage>
 
@@ -142,20 +142,33 @@
         StateHasChanged();
     }
 
-    private Task ApproveAsync(ToolRecord tool) => WorksAsync(new ApproveToolCommand(tool.Id), L["{0} is listed", tool.Name]);
+    private async Task ApproveAsync(ToolRecord tool)
+    {
+        if (await GetsThroughAsync(new ApproveToolCommand(tool.Id))) await SayAsync(L["{0} is listed", tool.Name]);
+    }
 
-    private Task RejectAsync(ToolRecord tool, string reason) =>
-        WorksAsync(new RejectToolCommand(tool.Id, reason), L["{0} was turned down. Its maker reads why on their tool’s page.", tool.Name]);
+    private async Task RejectAsync(ToolRecord tool, string reason)
+    {
+        if (await GetsThroughAsync(new RejectToolCommand(tool.Id, reason))) await SayAsync(L["{0} was turned down. Its maker reads why on their tool’s page.", tool.Name]);
+    }
 
-    private Task<bool> BanAsync(ToolRecord tool, string notes) => WorksAsync(new BanToolMakerCommand(tool.OwnerUserId, notes), L["{0} can no longer make tools.", tool.OwnerName]);
+    private async Task LiftBanAsync(ToolRecord tool)
+    {
+        if (await GetsThroughAsync(new LiftToolMakerBanCommand(tool.OwnerUserId))) await SayAsync(L["{0} can make tools again, and theirs read players again.", tool.OwnerName]);
+    }
 
-    private Task LiftBanAsync(ToolRecord tool) => WorksAsync(new LiftToolMakerBanCommand(tool.OwnerUserId), L["{0} can make tools again, and theirs read players again.", tool.OwnerName]);
+    private Task SayAsync(string words)
+    {
+        Toasts.Say(words);
+        return ReadAsync();
+    }
 
-    private async Task<bool> WorksAsync<TCommand>(TCommand command, string done) where TCommand : IRequest
+    private async Task<bool> GetsThroughAsync<TCommand>(TCommand command) where TCommand : IRequest
     {
         try
         {
             await Mediator.Send(command);
+            return true;
         }
         catch (Exception problem)
         {
@@ -164,9 +177,5 @@
             if (problem is CommunityToolsException) await ReadAsync();
             return false;
         }
-
-        Toasts.Say(done);
-        await ReadAsync();
-        return true;
     }
 }

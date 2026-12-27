@@ -23,12 +23,18 @@
 
     [Parameter] [EditorRequired] public string MakerName { get; set; } = "";
 
-    [Parameter] [EditorRequired] public Func<string, Task<bool>> OnBan { get; set; } = null!;
+    [Parameter] [EditorRequired] public Func<string, Task<bool>> Ban { get; set; } = null!;
+
+    [Parameter] public EventCallback OnBanned { get; set; }
 
     private async Task BanAsync()
     {
         _isBanning = true;
-        if (await OnBan(_notes)) _isOpen = false;
+        var isBanned = await Ban(_notes);
         _isBanning = false;
+        if (!isBanned) return;
+
+        _isOpen = false;
+        await OnBanned.InvokeAsync();
     }
 }
