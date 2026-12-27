@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.ScoreLedger.Contracts;
 using ScoreTracker.ScoreLedger.Domain;
 using ScoreTracker.ScoreLedger.Infrastructure.Entities;
 using ScoreTracker.SharedKernel.Enums;
@@ -22,17 +23,19 @@ internal sealed class EFPlayedSessionReader(IDbContextFactory<ChartAttemptDbCont
             .Select(s => new
             {
                 s.Id, s.UserId, s.StartedAt, s.LastActivityAt, s.NewCount, s.UpscoreCount,
-                FirstStartedAt = withAPlay.Where(e => e.UserId == s.UserId).Min(e => e.StartedAt)
+                PlayedBefore = s.StartedAt > withAPlay.Where(e => e.UserId == s.UserId).Min(e => e.StartedAt) ||
+                               plays.Any(p => p.UserId == s.UserId && p.MixId == mixId && p.SessionId == null &&
+                                              p.OccurredAt < ScoreSessionRecord.UndoFloor)
             })
             .ToDictionaryAsync(s => s.Id, cancellationToken);
 
-        return stored.Values.GroupBy(s => new { s.UserId, s.FirstStartedAt })
+        return stored.Values.GroupBy(s => s.UserId)
             .SelectMany(player => SessionFold.Fold(player.Select(s => new StoredSessionKey(s.Id, null, mix,
                     s.StartedAt, s.LastActivityAt, new ImportWindow(s.StartedAt, s.LastActivityAt))))
-                .Select(session => new PlayedSession(player.Key.UserId, session.SessionIds, session.End,
+                .Select(session => new PlayedSession(player.Key, session.SessionIds, session.End,
                     session.SessionIds.Sum(id => stored[id].NewCount),
                     session.SessionIds.Sum(id => stored[id].UpscoreCount),
-                    session.Start == player.Key.FirstStartedAt)))
+                    session.SessionIds.Any(id => !stored[id].PlayedBefore))))
             .ToArray();
     }
 }
