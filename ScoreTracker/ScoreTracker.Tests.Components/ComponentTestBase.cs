@@ -19,7 +19,7 @@ namespace ScoreTracker.Tests.Components;
 
 public abstract class ComponentTestBase : TestContext
 {
-    private static readonly string[] OwnWords = ["Library: ", "Graph: ", "Table: ", "Score form: ", "Folder: ", "Community Tools: "];
+    private static readonly string[] OwnWords = ["Library: ", "Graph: ", "Table: ", "Score form: ", "Folder: ", "Community Tools: ", "Sessions: "];
 
     private static readonly IReadOnlyDictionary<string, string> OneWordForTwo = new Dictionary<string, string>
     {

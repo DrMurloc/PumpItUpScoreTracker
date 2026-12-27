@@ -19,6 +19,7 @@ internal sealed class PlayBuilder
     private bool _isStageBroken;
     private JudgementCounts? _judgements;
     private Guid? _sessionId;
+    private bool _isRecord;
 
     public PlayBuilder By(Guid userId) { _userId = userId; return this; }
     public PlayBuilder Playing(MixEnum mix) { _mix = mix; return this; }
@@ -35,8 +36,10 @@ internal sealed class PlayBuilder
     public PlayBuilder Broken() { _isBroken = true; _plate = null; return this; }
     public PlayBuilder StageBroken() { _isStageBroken = true; _score = null; return Broken(); }
 
+    public PlayBuilder AsTheRecord() { _isRecord = true; return this; }
+
     public ScoreJournalEntry Build() => new(_at, _source, _userId, _chartId, _score, _plate, _isBroken,
-        _mix, _sessionId, _judgements, IsBest: false, IsStageBroken: _isStageBroken);
+        _mix, _sessionId, _judgements, IsBest: _isRecord, IsStageBroken: _isStageBroken);
 
     public static implicit operator ScoreJournalEntry(PlayBuilder b) => b.Build();
 }

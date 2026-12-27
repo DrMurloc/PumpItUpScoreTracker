@@ -1,0 +1,47 @@
+<style>
+.pg-room{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem}
+.pg-room>div{width:7.25rem}
+</style>
+
+<Play />
+
+<Section Title="Up to the pass">
+    <Example Of="typeof(Examples.Tries.OnACard)" Title="As high as each one got into the song. The last one passed it and is lit." Narrow="true" />
+    <Example Of="typeof(Examples.Tries.Large)" Title="Large says what each one was." />
+</Section>
+
+<Section Title="No pass yet">
+    <Example Of="typeof(Examples.Tries.NoPassYet)" Title="No column reaches the top, also when the song was played to its end." Narrow="true" />
+</Section>
+
+<Section Title="The days">
+    <p>A day stands under a column once, however many plays it had. The first and the last are always there, and those in between where they have room.</p>
+    <Example Of="typeof(Examples.Tries.NoRoomForEveryDay)" Title="Eight plays on eight days, wide and narrow." Narrow="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="200">
+        <State Label="On the fifth try"><Tries Items="SampleClimbs.PassedOnTheFifth" Ink="type-doubles" /></State>
+        <State Label="In one evening" Note="One day under all of them"><Tries Items="SampleClimbs.InOneEvening" Ink="type-singles" /></State>
+        <State Label="Still open"><Tries Items="SampleClimbs.StillOpen" Open="true" Ink="type-singles" /></State>
+        <State Label="One play"><Tries Items="SampleClimbs.StillOpen.Take(1).ToArray()" Open="true" Ink="type-singles" /></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Every play that led up to it" Note="The climb is what makes the pass worth something."><Tries Items="SampleClimbs.PassedOnTheFifth" Ink="type-doubles" /></Do>
+        <Dont Title="Not the pass alone" Note="A single full column says nothing. Leave the picture out."><Tries Items="SampleClimbs.PassedOnTheFifth.TakeLast(1).ToArray()" Ink="type-doubles" /></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly Playground Playground = new(typeof(Tries),
+        new("Plays", "five", "eight", "one evening"), new("Open") { Label = "No pass yet" }, new("Size", "medium", "large"), new("Ink", "type-singles", "type-doubles", "type-coop") { Start = "type-doubles" })
+    {
+        Wide = true,
+        Sets = turned => [("Items", new Named("_plays", turned["Plays"] switch { "eight" => SampleClimbs.EachOnADayOfItsOwn, "one evening" => SampleClimbs.InOneEvening, _ => SampleClimbs.PassedOnTheFifth }))]
+    };
+
+    internal static readonly RenderFragment Picture = @<Tries Items="SampleClimbs.PassedOnTheFifth" Ink="type-doubles" />;
+}
