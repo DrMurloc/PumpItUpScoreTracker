@@ -8,29 +8,32 @@
   const lasts = () => parseFloat(getComputedStyle(root).getPropertyValue('--base')) * 1000;
 
   const first = new WeakMap(), wrote = new WeakSet(); let writing = null;
-  const valueOf = field => /^(checkbox|radio)$/.test(field.type) ? field.checked : field.value;
+  const pickerOf = field => field.matches('[role=combobox]') ? field.closest('.piu-picker') : null;
+  const valueOf = field => /^(checkbox|radio)$/.test(field.type) ? field.checked : pickerOf(field) ? `${pickerOf(field).dataset.pick} ${field.value}` : field.value;
   const fieldsOf = d => all(FIELD, d).filter(field => field.closest(DIALOG) === d), writesIn = d => writing?.closest(DIALOG) === d;
-  const remember = d => fieldsOf(d).forEach(field => { if (!wrote.has(d) || !first.has(field)) first.set(field, valueOf(field)); });
-  const changed = d => fieldsOf(d).filter(field => first.has(field) && first.get(field) !== valueOf(field));
+  const rememberField = field => first.set(field, valueOf(field)), remember = d => fieldsOf(d).forEach(field => { if (!wrote.has(d) || !first.has(field)) rememberField(field); });
+  const isChanged = field => first.has(field) && first.get(field) !== valueOf(field), changed = d => fieldsOf(d).filter(isChanged);
   const unsaved = d => d.matches(ASKS) && wrote.has(d) && changed(d).length > 0;
   const ask = d => { d.dataset.asking = ''; d.querySelector('[data-keep]').focus(); };
   const goOn = d => { d.removeAttribute('data-asking'); (writesIn(d) ? writing : fieldsOf(d)[0]).focus(); };
   const leave = d => { if (d.matches(LOCKED)) return; if (unsaved(d)) ask(d); else d.close(); };
-  const putBack = field => {
-    const was = first.get(field); if (typeof was === 'boolean') field.checked = was; else field.value = was;
+  const putOneBack = field => {
+    const was = first.get(field); if (pickerOf(field)) { PIU.putThePickBack(field, was); return; } if (typeof was === 'boolean') field.checked = was; else field.value = was;
     if (field.type !== 'radio' || was) for (const type of ['input', 'change']) field.dispatchEvent(new Event(type, { bubbles: true }));
   };
-  const discard = d => {
-    const wasOff = field => first.get(field) === false, those = changed(d);
-    for (const field of [...those.filter(each => !wasOff(each)), ...those.filter(each => wasOff(each))]) putBack(field);
-    for (const field of changed(d)) putBack(field);
-    d.close();
+  const putBack = fields => {
+    const wasOff = field => first.get(field) === false, those = fields.filter(isChanged);
+    for (const field of [...those.filter(each => !wasOff(each)), ...those.filter(each => wasOff(each))]) putOneBack(field);
+    for (const field of fields.filter(isChanged)) putOneBack(field);
   };
+  const discard = d => { putBack(fieldsOf(d)); d.close(); };
   for (const type of ['pointerdown', 'focusin']) document.addEventListener(type, e => {
     const d = e.target.closest?.(DIALOG); if (!d) return;
     if (e.target.matches(FIELD)) writing = e.target; if (d.matches(ASKS)) remember(d);
   }, true);
-  document.addEventListener('input', e => { const d = e.target.closest?.(DIALOG); if (d) wrote.add(d); }, true);
+  const note = el => { const d = el?.closest(DIALOG); if (d) wrote.add(d); };
+  document.addEventListener('input', e => note(e.target), true);
+  document.addEventListener('click', e => note(e.target.closest?.('.piu-picker [role=option]')), true);
 
   const came = new WeakMap(), granted = new WeakMap(), inTheWayOf = d => openDialogs().find(each => !each.contains(d));
   const show = d => { const menu = d.closest('.piu-menu'); if (menu && !menu.matches(':popover-open')) menu.showPopover(); d.showModal(); };
@@ -83,14 +86,14 @@
   const look = () => { here = location.href; own = beneath(); };
   for (const name of ['pushState', 'replaceState']) { const go = history[name]; history[name] = (...given) => { go.apply(history, given); look(); }; }
   const step = () => {
-    const on = !!openDialog(); if (on === stepped) return; stepped = on;
+    const on = !!openDialog() || PIU.holdsBack(); if (on === stepped) return; stepped = on;
     if (on && !own) { history.scrollRestoration = 'manual'; try { history.pushState({ ...history.state, piuDialog: here }, ''); } catch { } history.scrollRestoration = 'auto'; }
     else if (!on && own && own !== here) history.replaceState(history.state, '', own);
   };
   addEventListener('popstate', e => {
     const from = here, was = own; look(); if (was === here || own && own === from) e.stopImmediatePropagation();
     if (own) return; setTimeout(() => { if (!beneath()) history.scrollRestoration = 'auto'; });
-    const d = openDialog(), had = stepped; stepped = false;
+    const d = openDialog(), had = stepped; stepped = false; if (!d && was === here && PIU.holdsBack()) { PIU.askOnBack(() => history.back()); return; }
     if (!had || !d) { if (was === here) history.back(); return; }
     leave(d); if (d.open) step();
   });
@@ -208,6 +211,7 @@
   view?.addEventListener('resize', keys); view?.addEventListener('scroll', keys);
   new ResizeObserver(() => { if (!openDialog()) root.toggleAttribute('data-bar', innerWidth > root.clientWidth); }).observe(root);
 
+  Object.assign(PIU, { step, rememberField, putBack }); step();
   PIU.arrives(`${DIALOG}[data-wish]`, grant);
   PIU.arrives(`${DIALOG}[open]`, d => { if (d.matches(':modal')) return; d.removeAttribute('open'); d.showModal(); if (writesIn(d)) writing.focus(); });
 })();

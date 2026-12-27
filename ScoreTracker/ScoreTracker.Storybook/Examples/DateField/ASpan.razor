@@ -1,0 +1,23 @@
+<Panel Title="Your scores">
+    <div class="piu-stack" data-gap="16">
+        <div class="piu-grid" data-min="wide" data-gap="16">
+            <DateField Label="Recorded from" Optional="true" Max="_today" @bind-Value="_from" />
+            <DateField Label="Recorded to" Optional="true" Min="_from" Max="_today" @bind-Value="_to" />
+        </div>
+        <Actions>
+            <Button Size="Size.Small" OnClick="() => Show(_seasonBegan)">This season</Button>
+            <Button Size="Size.Small" OnClick="() => Show(_today.AddDays(-29))">Last 30 days</Button>
+            <Button Size="Size.Small" OnClick="() => Show(_today)">Today</Button>
+        </Actions>
+    </div>
+</Panel>
+
+@code {
+    private static readonly DateOnly _today = new(2026, 10, 21);
+    private static readonly DateOnly _seasonBegan = new(2026, 10, 1);
+
+    private DateOnly? _from = _seasonBegan;
+    private DateOnly? _to = _today;
+
+    private void Show(DateOnly from) => (_from, _to) = (from, _today);
+}

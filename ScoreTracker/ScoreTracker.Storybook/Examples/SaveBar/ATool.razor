@@ -1,0 +1,43 @@
+<div class="pg-page" style="--pg-h:26rem">
+    <div class="pg-form">
+        <TextField Label="Name" MaxLength="64" Error="@Wrong(_nameWrong, _form.Name)" Value="@_form.Name" ValueChanged="name => _form = _form with { Name = name }" />
+        <TextField Label="Public source repository" InputType="TextType.Url" Optional="true" Error="@Wrong(_linkWrong, _form.Link)" Value="@_form.Link" ValueChanged="link => _form = _form with { Link = link }" />
+        <div data-wide><TextField Label="Description" Lines="2" MaxLength="500" Value="@_form.About" ValueChanged="about => _form = _form with { About = about }" /></div>
+        <div data-wide><Switch Label="Accept players who share with all tools" Value="_form.TakesAll" ValueChanged="takesAll => _form = _form with { TakesAll = takesAll }" /></div>
+    </div>
+    <SaveBar Changes="_form.ChangesFrom(_saved)" Problems="@(new[] { Wrong(_nameWrong, _form.Name), Wrong(_linkWrong, _form.Link) }.Count(wrong => wrong != null))" OnSave="SaveAsync" OnUndo="Undo" />
+</div>
+
+@code {
+    private static readonly (string Says, Func<string, bool> IsRight) _nameWrong = ("Give the tool a name.", name => name.Trim().Length > 0);
+    private static readonly (string Says, Func<string, bool> IsRight) _linkWrong = ("Start it with https://.", link => link.Length == 0 || link.StartsWith("https://", StringComparison.Ordinal));
+
+    private Form _saved = new("Score Bot", "", "Posts your new scores in your Discord server.", false);
+    private Form _form = new("", "github.com/you/your-tool", "Posts your new scores in your Discord server.", false);
+    private bool _wasPressed = true;
+    private bool _hasFailedOnce;
+
+    private string? Wrong((string Says, Func<string, bool> IsRight) rule, string text) => _wasPressed && !rule.IsRight(text) ? rule.Says : null;
+
+    private async Task SaveAsync()
+    {
+        _wasPressed = true;
+        if (!_nameWrong.IsRight(_form.Name) || !_linkWrong.IsRight(_form.Link)) return;
+        var form = _form;
+        await Task.Delay(800);
+        if (!_hasFailedOnce)
+        {
+            _hasFailedOnce = true;
+            throw new TimeoutException();
+        }
+
+        (_saved, _wasPressed) = (form, false);
+    }
+
+    private void Undo() => (_form, _wasPressed) = (_saved, false);
+
+    private sealed record Form(string Name, string Link, string About, bool TakesAll)
+    {
+        public int ChangesFrom(Form saved) => new[] { Name == saved.Name, Link == saved.Link, About == saved.About, TakesAll == saved.TakesAll }.Count(isSame => !isSame);
+    }
+}

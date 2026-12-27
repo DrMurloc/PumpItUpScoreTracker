@@ -37,11 +37,15 @@ public abstract class FieldBase : ComponentBase
 
     internal string? OwnName => Label.Length > 0 ? Label : null;
 
+    internal virtual RenderFragment Name => builder => builder.AddContent(0, Label);
+
     internal string? NamedBy => Label.Length > 0 ? null : Beside?.Id;
 
     protected internal virtual string? Wrong => Error;
 
-    internal string? Under => Disabled && Why != null ? Why : Note;
+    internal virtual bool IsWrongByItself => Wrong != null && Wrong != Error;
+
+    internal virtual string? Under => Disabled && Why != null ? Why : Note;
 
     internal string? SaidBy(string id) => Wrong != null ? $"{id}-e" : Under != null ? $"{id}-n" : null;
 }

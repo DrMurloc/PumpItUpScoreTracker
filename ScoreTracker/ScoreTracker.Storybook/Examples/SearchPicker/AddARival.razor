@@ -1,0 +1,27 @@
+<Panel Title="Rivals">
+    <SearchPicker T="PlayerCard" Label="Add a rival" Placeholder="Player’s name" Note="Players here, and tags on the current official boards." Search="FindAsync" OnPick="Add" />
+    <ul class="piu-list pg-edge" aria-label="Your rivals">
+        @foreach (var rival in _rivals)
+        {
+            <ListRow @key="rival" Title="@rival.Name" Note="@SampleSearch.Of(rival).Note" Href="#" data-lit="@(rival == _added ? "" : null)">
+                <Lead><PlayerFace Player="rival" Size="ArtSize.Card" Hidden="true" /></Lead>
+                <Actions><IconButton Icon="IconName.Close" Label="@($"Remove {rival.Name}")" OnClick="() => _rivals.Remove(rival)" /></Actions>
+            </ListRow>
+        }
+    </ul>
+</Panel>
+
+@code {
+    private readonly List<PlayerCard> _rivals = [SamplePlayers.Twistr, SamplePlayers.Rocio];
+
+    private PlayerCard? _added;
+
+    private async Task<IReadOnlyList<Found<PlayerCard>>> FindAsync(string words, CancellationToken cancel) =>
+        (await SampleSearch.Players(words, cancel)).Select(found => found with { Why = found.Item == SamplePlayers.Nightjar ? "You" : _rivals.Contains(found.Item) ? "Your rival" : null }).ToArray();
+
+    private void Add(PlayerCard player)
+    {
+        _added = player;
+        _rivals.Insert(0, player);
+    }
+}

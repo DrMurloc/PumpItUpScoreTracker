@@ -1,0 +1,19 @@
+<div class="pg-page" data-page>
+    <div class="pg-bar"><b translate="no">PIU SCORES</b><div data-sets-mix><MixPicker Label="Mix" Inline="true" Mixes="Mixes.Primary" Value="Mix" /></div></div>
+    <div class="pg-form">
+        <TextField Label="Your tool’s name" @bind-Value="_name" />
+        <SaveBar Changes="@(_name == _saved ? 0 : 1)" OnSave="SaveAsync" OnUndo="() => _name = _saved" />
+    </div>
+</div>
+
+@code {
+    private string _saved = "Score Bot";
+    private string _name = "Score Bot";
+
+    private async Task SaveAsync()
+    {
+        var name = _name;
+        await Task.Delay(800);
+        _saved = name;
+    }
+}

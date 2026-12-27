@@ -1,0 +1,172 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@using System.Numerics
+@using System.Text
+@typeparam T where T : struct, INumber<T>, IMinMaxValue<T>
+@inherits FieldBase
+@implements IDisposable
+@attribute [Says("`T` is `int`, `decimal` or `double`. Also takes Label, Note, Help, Error, Optional, Disabled and Why, explained on the Field page.")]
+@attribute [AnswersKey("Up, Down", "One step.")]
+@attribute [AnswersKey("Enter", "Checks the limits, as leaving the box does.")]
+@inject IStringLocalizer L
+
+@if (Inline)
+{
+    <span @attributes="More" class="piu-box piu-innumber" data-size="small" data-disabled="@Disabled.When()" @onwriting="HearWriting">@Figure</span>
+    @if (Wrong != null && !IsJudgedAround)
+    {
+        <span class="wrong" id="@($"{_id}-e")" role="alert">@IconArt.Draw(IconName.Wrong)<span>@Wrong</span></span>
+    }
+}
+else
+{
+    @Field.Around(this, _id, More, L, Box, drawsLabel: OwnName != null)
+}
+
+@code {
+    private const string InDigits = "0.###############";
+    private const string InGroups = $"#,{InDigits}";
+
+    private readonly string _id = Field.NewId();
+    private readonly Typed<T?> _typed;
+
+    private int? _putBeforeWhatIsUntold;
+
+    public NumberField() => _typed = new Typed<T?>(number => number is { } known ? Written(known) : "");
+
+    [Parameter]
+    [Says("The number. Null when the box is empty, which isn’t 0.")]
+    public T? Value { get; set; }
+
+    [Parameter]
+    [Says("The lowest allowed. The field says so itself: “Pick 1 or more.”")]
+    public T? Min { get; set; }
+
+    [Parameter]
+    [Says("The highest allowed: “Pick 30 or fewer.”")]
+    public T? Max { get; set; }
+
+    [Parameter]
+    [Says("What a press on plus or minus, Up or Down changes. A step with decimals lets decimals in.")]
+    public T Step { get; set; } = T.One;
+
+    [Parameter]
+    [Says("Plus and minus at the ends. For counts of up to about 50.")]
+    public bool Buttons { get; set; }
+
+    [Parameter]
+    [Says("The ones people pick most, one press each, under the box: 3, 5, 7, 10.")]
+    public IReadOnlyList<T>? Quick { get; set; }
+
+    [Parameter]
+    [Says("After the digits: “sec”, “%”.")]
+    public string? Unit { get; set; }
+
+    [Parameter]
+    [Says("Small, inside a sentence. The label is read aloud and not drawn, and the Field around it says what’s wrong.")]
+    public bool Inline { get; set; }
+
+    [Parameter]
+    [Says("300 ms after the last digit, on leaving, or on a press. Never with a number outside Min and Max.")]
+    public EventCallback<T?> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected internal override string? Wrong => _typed.Wrong;
+
+    private NumberFormatInfo Marks => (More?.GetValueOrDefault("lang") is string language ? CultureInfo.GetCultureInfo(language) : CultureInfo.CurrentCulture).NumberFormat;
+
+    private T Least => Min ?? T.MinValue;
+
+    private T Most => Max ?? T.MaxValue;
+
+    private T? Number => Read(_typed.Text).Number;
+
+    private bool TakesDecimals => InvariantOf(Step).Contains('.');
+
+    private string? OutOfItsLimits
+    {
+        get
+        {
+            var (number, hasNoRoom) = Read(_typed.Text);
+            if (number < Least || (hasNoRoom && number < T.Zero)) return L["Pick {0} or more.", Written(Least)];
+            return number > Most || hasNoRoom ? L["Pick {0} or fewer.", Written(Most)].Value : null;
+        }
+    }
+
+    private bool IsJudgedAround => Beside?.Judge != null;
+
+    private string? DescribedBy => string.Join(' ', new[] { Unit == null || Inline ? null : $"{_id}-u", !Inline ? SaidBy(_id) : Wrong == null ? null : $"{(IsJudgedAround ? Beside!.Id : _id)}-e" }.OfType<string>()) is { Length: > 0 } ids ? ids : null;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _typed.Take(Value);
+        Judge();
+        await TellAsync();
+    }
+
+    public void Dispose() => Beside?.Judge?.Invoke(this, null);
+
+    private void Judge()
+    {
+        _typed.Judge(_typed.TooLong(L) ?? OutOfItsLimits ?? Error);
+        if (Inline) Beside?.Judge?.Invoke(this, Wrong);
+    }
+
+    private async Task HearAsync(string? typed)
+    {
+        if (_typed.Hear(typed)) _putBeforeWhatIsUntold = _typed.Puts;
+        Judge();
+        await TellAsync();
+    }
+
+    private void HearWriting(WritingEventArgs writing)
+    {
+        _typed.Hear(writing);
+        Judge();
+    }
+
+    private async Task TellAsync()
+    {
+        if (_putBeforeWhatIsUntold != _typed.Puts || OutOfItsLimits != null) return;
+        _putBeforeWhatIsUntold = null;
+        _typed.Tell(Number);
+        await ValueChanged.InvokeAsync(Number);
+    }
+
+    private (T? Number, bool HasNoRoom) Read(string text)
+    {
+        var plain = string.Concat(text.Normalize(NormalizationForm.FormKC).Replace(Marks.NumberGroupSeparator, "").Replace(Marks.NumberDecimalSeparator, ".").Where(letter => char.IsAsciiDigit(letter) || letter is '.' or '-'));
+        if (!plain.Any(char.IsAsciiDigit)) return (null, false);
+        return T.TryParse(plain, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number) ? (number, false) : (plain[0] == '-' ? T.MinValue : T.MaxValue, true);
+    }
+
+    private string Written(T number) => number.ToString(InGroups, Marks);
+
+    private static string InvariantOf(T number) => number.ToString(InDigits, CultureInfo.InvariantCulture);
+
+    private static string? InvariantOf(T? number) => number is { } known ? InvariantOf(known) : null;
+
+    private RenderFragment Box => @<text>
+        <span class="piu-box" data-number-box="@(Buttons ? "buttons" : "")" data-disabled="@Disabled.When()" @onwriting="HearWriting">
+            @if (Buttons) {@Nudge(-1, L["Less"], IconName.Less, Number <= Min)}
+            <span class="figure">@Figure@if (Unit != null) {<span class="unit" id="@($"{_id}-u")">@Unit</span>}</span>
+            @if (Buttons) {@Nudge(1, L["More\u2060"], IconName.Add, Number >= Max)}
+        </span>
+        @if (Quick is { Count: > 0 } quick)
+        {
+            <div class="quick" role="group" aria-label="@OwnName" aria-labelledby="@NamedBy">@foreach (var number in quick) {<button @key="number" type="button" data-quick="@InvariantOf(number)" data-local aria-pressed="@(number == Number ? "true" : "false")" disabled="@Disabled">@Written(number)</button>}</div>
+        }
+    </text>;
+
+    private RenderFragment Figure => @<input id="@_id" type="text" role="spinbutton" inputmode="@(TakesDecimals ? "decimal" : "numeric")" autocomplete="off" disabled="@Disabled" aria-label="@(Inline ? OwnName : null)" aria-labelledby="@NamedBy" aria-invalid="@(Wrong == null ? null : "true")" aria-describedby="@DescribedBy"
+                                            aria-valuemin="@InvariantOf(Min)" aria-valuemax="@InvariantOf(Max)" aria-valuenow="@InvariantOf(Number)" data-figure data-enter data-min="@InvariantOf(Min)" data-max="@InvariantOf(Max)" data-by="@InvariantOf(Step)" data-group="@Marks.NumberGroupSeparator" data-point="@Marks.NumberDecimalSeparator"
+                                            data-heard="@Live(_typed.Heard)" data-put="@Live(_typed.Puts)" @bind:get="Shown" @bind:set="HearAsync" />;
+
+    private string? Shown => RendererInfo.IsInteractive || _typed.Text.Length > 0 ? _typed.Text : null;
+
+    private RenderFragment Nudge(int by, string name, IconName art, bool isAtItsEnd) => @<button type="button" class="piu-iconbtn" data-size="small" data-nudge="@by" data-local tabindex="-1" aria-label="@name" disabled="@Disabled" data-end="@isAtItsEnd.When()" aria-disabled="@(isAtItsEnd ? "true" : null)">@IconArt.Draw(art)</button>;
+
+    private int? Live(int count) => RendererInfo.IsInteractive ? count : null;
+}
