@@ -1,13 +1,20 @@
 @inherits MyCharts
-<ChartList Items="_longest" Density="UiDensity.Table" Columns="_columns" Sort="_sort" OnToDo="SaveToDo" Empty="No charts match these filters" aria-label="Single 22" />
+<div class="pg-gap">
+    <ListBar CountWords="6 charts" Sorts="_orders" @bind-Sort="_sort" aria-label="Single 22">
+        <View><DensitySwitch RememberAs="StorybookListOnAPhone" @bind-Value="_density" /></View>
+    </ListBar>
+    <ChartList Items="_charts.Select(chart => Mine(chart, toDo: chart == InToDo)).By(_sort!, _columns)" Density="_density" Columns="_columns" @bind-Sort="_sort" OnToDo="SaveToDo" Empty="No charts match these filters" aria-label="Single 22" />
+</div>
 
 @code {
-    private static readonly SortBy _sort = new("Length", Down: true);
+    private const string InToDo = "Paved Garden S22";
+
+    private static readonly string[] _charts = ["4NT S22", "See S22", "Rush-More S22", InToDo, "Destr0yer S22", "Clematis Rapsodia S22"];
+
+    private static readonly Choice<string>[] _orders = SampleOrder.Of("Length", "PUMBILITY", "Score", "Chart");
 
     private static readonly Column<ChartItem>[] _columns = [new("Length", item => item.Chart.Song.Duration.ToString(@"m\:ss")) { Number = true, SortKey = item => item.Chart.Song.Duration }];
 
-    private ChartItem[] _longest = [];
-
-    protected override void OnInitialized() => _longest = new[] { "4NT S22", "See S22", "Rush-More S22", "Paved Garden S22", "Destr0yer S22", "Clematis Rapsodia S22" }
-        .Select(chart => Mine(chart, toDo: chart == "Paved Garden S22")).OrderByDescending(item => item.Chart.Song.Duration).ToArray();
+    private SortBy? _sort = new("Length", Down: true);
+    private UiDensity _density = UiDensity.Table;
 }

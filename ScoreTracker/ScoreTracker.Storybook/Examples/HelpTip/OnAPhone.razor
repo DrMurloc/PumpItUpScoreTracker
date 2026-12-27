@@ -1,0 +1,45 @@
+<div class="pg-phones" inert>
+    <figure>
+        <div class="pg-phone pg-scene">
+            <div class="page">
+                <PageHead Title="PUMBILITY Targets" />
+                <p class="pg-say">Charts that would raise your PUMBILITY, taken from the top 50 of your <HelpTip Text="HelpText.Peers" Word="peers" />.</p>
+                <div data-drawn><Table Label="PUMBILITY Targets" Columns="Columns" Items="_targets" /></div>
+            </div>
+        </div>
+        <figcaption>At the edge it slides in.</figcaption>
+    </figure>
+    <figure>
+        <div class="pg-phone pg-scene">
+            <div class="page">
+                <PageHead Title="Charts" />
+                <div class="piu-charts">@foreach (var chart in _charts) {<ChartCard Item="SampleScores.On(chart, Mix)" />}</div>
+            </div>
+            <span class="dark"></span>
+            <div data-drawn><Dialog Title="Filters" data-shape="sheet">@Plates</Dialog></div>
+        </div>
+        <figcaption>In a dialog it’s on top.</figcaption>
+    </figure>
+</div>
+<div class="pg-open"><Button Icon="IconName.Filter" Opens="@($"filters-{Mix}")">Filters</Button></div>
+<Dialog Id="@($"filters-{Mix}")" Title="Filters" Size="Size.Small">@Plates</Dialog>
+
+@code {
+    private static readonly string[] _charts = ["Odin D23", "Altale D23", "Star Command D23", "Point Break D23"];
+
+    private static readonly (string Name, double Gain)[] _targets =
+        [("What Happened D23", 6.8), ("Cross Over feat. LyuU S22", 4.9), ("Scorpion King D23", 4.4), ("Viyella's Nightmare S23", 2.1), ("Meteo5cience (GADGET mix) D22", 1.9), ("Chimera S23", 1.1), ("Big Daddy D23", .49)];
+
+    private static readonly Choice<PhoenixPlate>[] _plates = Enum.GetValues<PhoenixPlate>().OrderDescending()
+        .Select(plate => new Choice<PhoenixPlate>(plate, plate.GetName()) { Picture = @<GameArt Art="ArtKind.Plate" Name="@plate.GetName()" Mix="MixEnum.Phoenix2" Hidden="true" /> }).ToArray();
+
+    private static readonly IReadOnlySet<PhoenixPlate> _picked = new HashSet<PhoenixPlate> { PhoenixPlate.SuperbGame, PhoenixPlate.MarvelousGame };
+
+    private static readonly RenderFragment Plates = @<ChoiceChips Label="Plate" Items="_plates" Values="_picked" Help="HelpText.Plates" />;
+
+    private Column<(string Name, double Gain)>[] Columns =>
+    [
+        new("Chart", target => @<ChartName Chart="SampleScores.Of(target.Name).Chart" Mix="Mix" Plain="true" />),
+        new("Gain", target => @<b>+@target.Gain</b>) { Number = true, Help = "What it would add to your PUMBILITY, taking the place of the lowest of your fifty." }
+    ];
+}

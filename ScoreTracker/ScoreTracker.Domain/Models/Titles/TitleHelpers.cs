@@ -43,6 +43,14 @@ namespace ScoreTracker.Domain.Models.Titles
             }
         }
 
+        public static PhoenixDifficultyTitle? HighestDifficultyTitle(this IEnumerable<Title> titles)
+        {
+            return titles.OfType<PhoenixDifficultyTitle>()
+                .OrderByDescending(d => (int)d.Level)
+                .ThenByDescending(d => d.RequiredRating)
+                .FirstOrDefault();
+        }
+
         public static TitleProgress GetPushingTitle(this IEnumerable<TitleProgress> allTitles)
         {
             var titles = allTitles

@@ -134,6 +134,20 @@ public sealed class FileDropTests : ComponentTestBase
     }
 
     [Fact]
+    public async Task APressOnTryAgainRightAfterRemoveDoesNothing()
+    {
+        var drop = Draw(Photo);
+        await GiveAsync(drop, "IMG_2043.jpg", 3_100_000);
+        await drop.Find("[data-gone]").ClickAsync(new());
+        var before = _heard.Count;
+
+        await drop.Find(".acts [data-again]").ClickAsync(new());
+
+        Assert.Equal(before, _heard.Count);
+        Assert.Equal("Removed", Said(drop));
+    }
+
+    [Fact]
     public async Task TakenAwayWhileItWaitsToStartAgainItStaysAway()
     {
         var drop = RenderComponent<FileDrop>(p => p.Add(d => d.Label, "Photo").Add(d => d.Accept, Photo).Add(d => d.OnFile, EventCallback.Factory.Create<IBrowserFile?>(this, file =>

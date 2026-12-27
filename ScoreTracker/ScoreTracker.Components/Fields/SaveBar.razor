@@ -22,7 +22,7 @@
             <b id="@_id">@(Changes == 1 ? L["Leave without saving 1 change?"] : L["Leave without saving {0} changes?", Changes])</b>
             <div class="acts">
                 <Button OnClick="StayHere" data-stay data-local>@L["Stay"]</Button>
-                <Button Kind="Kind.Primary" Tone="Tone.Danger" OnClick="LeaveAsync" data-go data-local>@L["Leave\u2060"]</Button>
+                <Button Kind="Kind.Primary" Tone="Tone.Danger" OnClick="LeaveAsync" data-go data-local>@L["Library: Leave"]</Button>
             </div>
         </div>
     </div>
@@ -66,7 +66,7 @@
     public string? Error { get; set; }
 
     [Parameter]
-    [Says("How many fields have an error. Pressing the words goes to the first.")]
+    [Says("How many fields have an error. As long as there’s one, Save saves nothing and leads to the first. Take it back when the field changes, not with the next save.")]
     public int Problems { get; set; }
 
     [Parameter]
@@ -128,7 +128,7 @@
 
     private async Task SaveAsync()
     {
-        if (IsSaving) return;
+        if (IsSaving || Problems > 0) return;
         (_isSaving, _failedWith, _hasSaved, _wrongByThemselves) = (true, null, false, 0);
         try
         {

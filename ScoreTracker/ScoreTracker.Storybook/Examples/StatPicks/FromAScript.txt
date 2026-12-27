@@ -1,0 +1,9 @@
+<StatPicks Label="What lights the map" Items="_stats" id="stats" />
+
+<script>
+    const row = document.getElementById('stats');
+    row.addEventListener('lightpicked', e => light(e.detail.to));
+
+    PIU.lights.stats(row, { Played: { figure: '111', words: 'played' }, Titles: { figure: '+43', words: 'titles' }, Folders: { figure: null, words: 'folders cleared' } });
+    PIU.lights.go(row, 'Played');
+</script>

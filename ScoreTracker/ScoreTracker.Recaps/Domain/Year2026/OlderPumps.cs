@@ -14,7 +14,7 @@ internal static class OlderPumps
         var charts = year.Year.Crowd.Charts;
         var (mixes, played) = year.IsOnRiseAlone
             ? (charts.MixesOnRise, year.OnAKeyboard.SelectMany(mix => mix.PassedCharts.Values).Select(passed => passed.Chart))
-            : (charts.Mixes, year.Phoenix2.Plays.Concat(year.Phoenix.Plays).Select(play => play.Chart));
+            : (charts.Mixes, year.Phoenix2.Plays.Concat(year.PhoenixThisYear.Plays).Select(play => play.Chart));
         var songs = played.Select(chart => chart.Song).DistinctBy(song => song.Name).Where(song => mixes.Of(song) != null)
             .ToLookup(song => mixes.Of(song)!.Value, song => song.WithoutItsCut());
         var slide = new OlderMixesSlide(mixes.OlderOnes

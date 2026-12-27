@@ -96,13 +96,17 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "GAMELIB-027")]
     public async Task AFingerThatFlicksTheReelLetsItRollAndItComesToRestOnAChart()
     {
-        await OpenAsync("Decks", Engine.Chrome, true, NotesAsync);
+        await OpenAsync("Decks", Engine.Chrome, true, NotesAsync, wholeChrome: true);
         var box = (await Rail.BoundingBoxAsync())!;
         await Rail.EvaluateAsync(CountsWhenThePageMovesIt);
 
-        await FlickAsync(box.X + 320, box.Y + box.Height / 2, -170, 100);
+        const int pull = 170;
+        var from = await Rail.EvaluateAsync<double>("rail => rail.scrollLeft");
+
+        await FlickAsync(box.X + 320, box.Y + box.Height / 2, -pull, 100);
 
         await ExpectTheReelStaysOnAWholeJacketAsync();
+        Assert.True(await Rail.EvaluateAsync<double>("rail => rail.scrollLeft") - from > pull);
         Assert.Equal(0, await Page.EvaluateAsync<int>("window.movedByThePage"));
         var opened = (await OpenedAsync()).Select(id => Array.IndexOf(Order, id)).ToArray();
         Assert.Equal(opened.Distinct().Order(), opened);
@@ -192,7 +196,7 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "GAMELIB-019")]
     public async Task AFingerPullsTheReelToAChartThatStandsAloneBetweenSwitchedOffOnesAndItStaysThere()
     {
-        await OpenAsync("Decks?of=rivals", Engine.Chrome, true, NotesAsync);
+        await OpenAsync("Decks?of=rivals", Engine.Chrome, true, NotesAsync, wholeChrome: true);
         var (x, y) = await MiddleOfAsync(Rail);
 
         await FlickAsync(x, y, 90, 300);
@@ -330,7 +334,7 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "GAMELIB-027")]
     public async Task AFingerPullsTheNextBoardAlongAndOneThatGoesDownScrollsThePage()
     {
-        await OpenAsync("Decks", Engine.Chrome, true, NotesAsync);
+        await OpenAsync("Decks", Engine.Chrome, true, NotesAsync, wholeChrome: true);
         var button = await MiddleOfAsync(Page.Locator("[data-pos=now]").GetByRole(AriaRole.Button));
 
         await FlickAsync(button.X, button.Y, -150, 500);
@@ -566,7 +570,7 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     {
         const int steps = 10;
         var hand = await Page.Context.NewCDPSessionAsync(Page);
-        var from = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000d;
+        var from = DateTimeOffset.UtcNow.AddMilliseconds(-milliseconds - 1).ToUnixTimeMilliseconds() / 1000d;
         var moves = new List<Task> { TouchAsync("touchStart", 0, 0) };
         for (var i = 1; i <= steps; i++) moves.Add(TouchAsync("touchMove", milliseconds * i / steps, i / (float)steps));
         moves.Add(TouchAsync("touchEnd", milliseconds + 1));

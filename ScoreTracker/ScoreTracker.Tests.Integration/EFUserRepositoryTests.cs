@@ -4,6 +4,7 @@ using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.Data.Repositories;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.Integration.Fixtures;
 using ScoreTracker.Tests.Integration.TestData;
 
@@ -99,9 +100,10 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
             IsPublic: true,
             GameTag: "AliceTag",
             ProfileImage: new Uri("https://example.invalid/alice.png"),
-            Country: "US",
+            Country: Places.UnitedStates,
             IsContentLocked: true,
-            ClaimsInvalidatedAt: claimsTime);
+            ClaimsInvalidatedAt: claimsTime,
+            State: UsState.From("OR"));
 
         await BuildRepository().SaveUser(user);
 
@@ -112,9 +114,34 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
         Assert.True(retrieved.IsPublic);
         Assert.Equal("AliceTag", (string)retrieved.GameTag!);
         Assert.Equal(new Uri("https://example.invalid/alice.png"), retrieved.ProfileImage);
-        Assert.Equal("US", (string)retrieved.Country!);
+        Assert.Equal(Places.UnitedStates, (string)retrieved.Country!);
+        Assert.Equal("Oregon", retrieved.State!.Name);
         Assert.True(retrieved.IsContentLocked);
         Assert.Equal(claimsTime, retrieved.ClaimsInvalidatedAt);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-026")]
+    public async Task EveryReadOfAPlayerKnowsTheirStateUntilASaveTakesIt()
+    {
+        var player = new User(Guid.NewGuid(), "Alice", true, "ALICE#1", new Uri("https://example.invalid/a.png"),
+            Places.UnitedStates, State: UsState.From("OR"));
+        var repository = BuildRepository();
+        await repository.SaveUser(player with { State = null });
+        await repository.SaveUser(player);
+        await repository.CreateExternalLogin(player.Id, "discord", "alice");
+
+        Assert.Equal(player, await repository.GetUserByExternalLogin("discord", "alice"));
+        Assert.All(new[]
+        {
+            await repository.GetUsers(new[] { player.Id }), await repository.SearchForUsersByName("alice"),
+            await repository.SearchVisibleUsers("alice", 5, Array.Empty<Guid>()), await repository.GetUsersByGameTag("ALICE#1"),
+            await repository.GetUsersByGameTags(new[] { "ALICE#1" }), await repository.GetPublicUsersWithGameTag()
+        }, found => Assert.Equal(player, Assert.Single(found)));
+
+        await repository.SaveUser(player.LivingIn("Canada", player.State));
+
+        Assert.Null((await repository.GetUser(player.Id))!.State);
     }
 
     [Fact]
@@ -326,7 +353,7 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task OneSettingIsReadForEverybodyWhoHasIt()
+    public async Task OneSettingIsReadForThoseAskedForWhoHaveIt()
     {
         var on = await _seed.SeedUserAsync();
         var alsoOn = await _seed.SeedUserAsync();
@@ -338,27 +365,9 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
         await BuildRepository().SaveUserUiSetting(another, "note", "Universal__HardmodeOptIn");
 
         Assert.Equal(new Dictionary<Guid, string> { [on] = "true", [alsoOn] = "yes" },
-            await BuildRepository().GetUiSetting("Universal__HardmodeOptIn"));
+            await BuildRepository().GetUiSetting("Universal__HardmodeOptIn", [on, alsoOn, another, Guid.NewGuid()]));
         Assert.Equal(new Dictionary<Guid, string> { [alsoOn] = "yes" },
-            await BuildRepository().GetUiSetting("Universal__HardmodeOptIn", alsoOn));
-    }
-
-    [Fact]
-    public async Task ASettingIsReadForEverybodyWhateverTheirId()
-    {
-        var everybody = new[]
-        {
-            "00000000-0000-0000-0000-000000000001", "ffffffff-ffff-ffff-ffff-0fffffffffff",
-            "00000000-0000-0000-0000-100000000000", "ffffffff-ffff-ffff-ffff-efffffffffff",
-            "00000000-0000-0000-0000-f00000000000", "ffffffff-ffff-ffff-ffff-ffffffffffff"
-        }.Select(Guid.Parse).ToArray();
-        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
-        database.AddRange(everybody.Select(player => new UserEntity
-            { Id = player, Name = "player", ProfileImage = "https://example.invalid/a.png" }));
-        await database.SaveChangesAsync();
-        foreach (var player in everybody) await BuildRepository().SaveUserUiSetting(player, "theme", "dark");
-
-        Assert.Equal(everybody.Order(), (await BuildRepository().GetUiSetting("theme")).Keys.Order());
+            await BuildRepository().GetUiSetting("Universal__HardmodeOptIn", [alsoOn]));
     }
 
     [Fact]

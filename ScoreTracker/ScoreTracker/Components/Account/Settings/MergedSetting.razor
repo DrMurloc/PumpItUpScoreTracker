@@ -1,0 +1,92 @@
+@using ScoreTracker.Domain.Exceptions
+@using ScoreTracker.Identity.Contracts.Commands
+@using ScoreTracker.Web.Services.Localization
+@inject IMediator Mediator
+
+@if (Account.Answers.MyMerge is { Retired: { } retired } merge)
+{
+    var name = AccountInAMerge.NameOf(retired);
+    <p class="ac-lede">@InWords.With(L["{0} is hidden, and deleted on {1}.", "{0}", merge.LongDay], InWords.AName(name)) @L["Until then you can bring it back."]</p>
+    <SettingWindow Heading="@L["Your merge of {0}", LongDate.WithoutTheYear(DateOnly.FromDateTime(merge.Record.CreatedAt.LocalDateTime))]" Live="true">
+        @if (_mine == null || _theirs == null)
+        {
+            <Loading Skeleton="SkeletonShape.Text" Count="8" />
+        }
+        else
+        {
+            var mixes = AccountInAMerge.MixesOf(_mine, _theirs);
+            <TwoAccounts>
+                <AccountCard Whose="_mine.User" Account="_mine" Ways="Account.Answers.WaysIn" Mixes="mixes" Role="@L["The one you kept"]" Fate="keep" />
+                <AccountCard Whose="retired" Account="_theirs" Mixes="mixes" Role="@L["The other one"]" Fate="go"><p class="end"><Icon Name="IconName.Delete" /><span>@L["Hidden. Deleted on {0}.", merge.LongDay]</span></p></AccountCard>
+            </TwoAccounts>
+        }
+    </SettingWindow>
+    <section class="ac-ask">
+        <h3>@L["Undo this merge"]</h3>
+        <ul>
+            @if (Moved(merge) is { Length: > 0 } moved)
+            {
+                <li><Icon Name="IconName.SignIn" /><span>@InWords.With(moved.Length == 1 ? L["{0} opens {1} again, and no longer this account.", moved[0], "{0}"] : L["{0} open {1} again, and no longer this account.", InWords.AllOf(L, moved), "{0}"], InWords.AName(name))</span></li>
+            }
+            <li><Icon Name="IconName.Account" /><span>@InWords.With(_theirs?.Records switch
+            {
+                null or 0 => L["{0} is back as it was: its game tag, and public if it was.", "{0}"],
+                1 => L["{0} is back as it was: {1} score, its game tag, and public if it was.", "{0}", 1],
+                var records => L["{0} is back as it was: {1} scores, its game tag, and public if it was.", "{0}", records.Value.ToString("N0")]
+            }, InWords.AName(name))</span></li>
+            <li><Icon Name="IconName.CommunityTools" /><span>@L["Community tools it made, and its place on the official boards, stay with this account."]</span></li>
+        </ul>
+        <div class="ac-acts"><Button @key="merge.Record.Id" Kind="Kind.Primary" Busy="_isUndoing" OnClick="() => UndoAsync(merge)" data-for-good>@L["Undo Merge"]</Button></div>
+    </section>
+    <p class="ac-note">@L["After {0} it’s deleted and this can’t be undone. Until then neither account can be merged with another one.", merge.LongDay]</p>
+}
+
+@code {
+    public static readonly AccountSetting Setting = new("merged", l => l["Your merge"]) { Part = typeof(MergedSetting), Under = SignInSetting.Setting };
+
+    private AccountInAMerge? _mine;
+    private AccountInAMerge? _theirs;
+    private bool _isUndoing;
+
+    [CascadingParameter] public AccountPage Page { get; set; } = null!;
+
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Account.Answers.MyMerge is not { Retired: { } retired })
+        {
+            await Page.OpenAsync(MergeSetting.Setting);
+            return;
+        }
+
+        var mineRead = AccountInAMerge.ReadAsync(Account.Answers.User, Account.Answers.WaysIn, Mediator);
+        _theirs = await AccountInAMerge.ReadAsync(retired, [], Mediator);
+        _mine = await mineRead;
+    }
+
+    private static string[] Moved(StandingMerge merge) => AccountAnswers.WaysOf(merge.Record.MovedProviders).Select(SignInChoices.NameOf).ToArray();
+
+    private async Task UndoAsync(StandingMerge merge)
+    {
+        if (_isUndoing) return;
+        _isUndoing = true;
+        string? said = null;
+        await Account.SaveWithoutUndoAsync(Account.Answers, async answers =>
+        {
+            try
+            {
+                await Mediator.Send(new UndoAccountMergeCommand(merge.Record.Id));
+                said = L["Merge undone"];
+            }
+            catch (InvalidAccountMergeException)
+            {
+                said = L["Nothing changed"];
+            }
+
+            return answers;
+        });
+        _isUndoing = false;
+        if (said != null) await Page.StartAgainAsync(MergeSetting.Setting, said);
+    }
+}

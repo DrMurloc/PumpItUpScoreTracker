@@ -11,13 +11,15 @@ internal static class TheYearInNumbers
 
     public static int StepsOf(TheirYear year)
     {
-        return StepsOf(WithoutAnOldCollection(year).SelectMany(mix => mix.Plays));
+        return StepsOf(year.Year.Player.OnEveryMix()
+            .SelectMany(mix => mix.Mix == MixEnum.Phoenix ? year.OnPhoenixAlone.PlaysOfThisYear : mix.Plays));
     }
 
-    public static NumbersSlide? Of(TheirYear year, WhatHappened what, bool isNew, Morning morning)
+    public static NumbersSlide? Of(TheirYear year, WhatHappened what, Everybody everybody)
     {
         var player = year.Year.Player;
-        var mixes = (isNew ? player.OnEveryMix() : WithoutAnOldCollection(year)).Where(mix => mix.Plays.Count > 0).ToArray();
+        var mixes = player.OnEveryMix().Select(mix => mix.Mix == MixEnum.Phoenix ? year.PhoenixThisYear : mix)
+            .Where(mix => mix.Plays.Count > 0).ToArray();
         if (mixes.Length == 0) return null;
 
         var plays = mixes.SelectMany(mix => mix.Plays).ToArray();
@@ -25,7 +27,7 @@ internal static class TheYearInNumbers
         var scores = mixes.SelectMany(mix => mix.Plays.Where(play => play is { IsBroken: false, Score: not null })
             .Select(pass => (mix.Mix, Score: PhoenixScore.From(pass.Score!.Value)))).ToArray();
         var platesOf = year.IsOnRiseAlone && player.Scores.Mixes.ContainsKey(MixEnum.Rise) ? MixEnum.Rise : MixEnum.Phoenix2;
-        var fewer = morning.PlayersWithFewerSteps(year.Year.Person, StepsOf(year));
+        var fewer = everybody.PlayersWithFewerSteps(year.Year.Person, StepsOf(year));
         return new NumbersSlide(MixesOf(mixes), TheStart.IsOnAKeyboard(year, what))
         {
             PercentOfPlayersWithFewerSteps = fewer.Part * 2 >= fewer.All ? fewer.InWholePercent : null,
@@ -48,13 +50,6 @@ internal static class TheYearInNumbers
             WithoutABadOrAMiss = plays.Count(play => play is { IsBroken: false, Judgements: { Bads: 0, Misses: 0 } }),
             Points = scores.Sum(score => (long)(int)score.Score)
         };
-    }
-
-    private static IEnumerable<PlayerOnMix> WithoutAnOldCollection(TheirYear year)
-    {
-        return year.Year.Player.OnEveryMix().Select(mix => mix.Mix == MixEnum.Phoenix
-            ? new PlayerOnMix(mix.Mix, year.OnPhoenixAlone.PlaysOfThisYear, mix.PassedCharts)
-            : mix);
     }
 
     private static IReadOnlyList<MixInNumbers> MixesOf(IReadOnlyList<PlayerOnMix> mixes)

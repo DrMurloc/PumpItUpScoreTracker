@@ -165,18 +165,28 @@ internal static class WhatTheyPick
                 (lastWeek.DayNumber - plays.Min(play => play.On.Week).DayNumber) / 7 + 1);
     }
 
-    public static Measure? TimesTheUsualShareOfOneArtist(PlayersYear year)
+    public static Measure? TimesTheUsualShareOfOneArtist(OneOfTheCrowd who)
     {
-        return year.HasFiftyPlays && year.Phoenix2.DatedPlays.Count > 0
-            ? new Measure(TheArtistOf(year)?.TimesTheUsual ?? 0)
+        return who.Year is { HasFiftyPlays: true, DatedPlays: > 0 }
+            ? new Measure(who.Year.Favorites.Select(artist => (artist.Share, Usual: who.Crowd.ShareOfSongsBy(artist.Artist)))
+                .Where(artist => artist.Usual > 0).Select(artist => artist.Share / artist.Usual).DefaultIfEmpty(0).Max())
             : null;
     }
 
     public static ArtistPlayed? TheArtistOf(PlayersYear year)
     {
-        return ArtistsPlayed.OfSongs(year)
-            .Where(artist => artist is { Charts: >= PlaysOfAnArtist, Songs: >= SongsOfAnArtist, Sessions: >= SessionsOfAnArtist })
-            .FurthestAboveEverybody();
+        return ArtistsPlayed.OfSongs(year).Where(IsPlayedALot).FurthestAboveEverybody();
+    }
+
+    public static IEnumerable<Favorite> FavoritesOf(PlayersYear year)
+    {
+        return ArtistsPlayed.OfSongsByTheirShareAlone(year).Where(IsPlayedALot)
+            .Select(artist => new Favorite(artist.Artist, artist.TimesTheUsual));
+    }
+
+    private static bool IsPlayedALot(ArtistPlayed artist)
+    {
+        return artist is { Charts: >= PlaysOfAnArtist, Songs: >= SongsOfAnArtist, Sessions: >= SessionsOfAnArtist };
     }
 
     public static IEnumerable<(Chart Chart, int Session)> ChartsOfEachSession(PlayerOnMix player)

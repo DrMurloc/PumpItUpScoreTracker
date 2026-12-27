@@ -82,7 +82,7 @@
             var (hasAll, hasSome) = (CanBePicked.All(Picked.Contains), CanBePicked.Any(Picked.Contains));
             return All != null
                 ? @<span class="all"><button type="button" data-turns="@(hasAll ? "off" : "on")" aria-pressed="@(hasAll ? "true" : "false")" disabled="@Disabled" @onclick="() => TurnAllAsync(!hasAll)">@All</button></span>
-                : @<span class="all"><button type="button" data-turns="on" aria-disabled="@(hasAll ? "true" : null)" disabled="@Disabled" @onclick="() => TurnAllAsync(true)">@L["All"]</button>@if (!OneStays) {<button type="button" data-turns="off" aria-disabled="@(hasSome ? null : "true")" disabled="@Disabled" @onclick="() => TurnAllAsync(false)">@L["None"]</button>}</span>;
+                : @<span class="all"><button type="button" data-turns="on" aria-disabled="@(hasAll ? "true" : null)" disabled="@Disabled" @onclick="() => TurnAllAsync(true)">@L["Library: All"]</button>@if (!OneStays) {<button type="button" data-turns="off" aria-disabled="@(hasSome ? null : "true")" disabled="@Disabled" @onclick="() => TurnAllAsync(false)">@L["Library: None"]</button>}</span>;
         }
     }
 

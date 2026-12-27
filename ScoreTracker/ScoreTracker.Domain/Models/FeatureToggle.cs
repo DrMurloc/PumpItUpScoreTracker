@@ -19,6 +19,9 @@ public enum FeatureToggle
     [FeatureToggleInfo("New Account page")]
     AccountPage,
 
+    [FeatureToggleInfo("Community map", Adr = "ADR-006-community-map.md")]
+    CommunityMap,
+
     [FeatureToggleInfo("Weekly Charts, one open board")]
     OpenBoard
 }

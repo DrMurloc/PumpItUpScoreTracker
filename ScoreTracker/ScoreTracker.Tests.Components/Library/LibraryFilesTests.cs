@@ -14,6 +14,6 @@ public sealed class LibraryFilesTests
         var files = SourceTree.Files().Where(f => f.StartsWith(Folder, StringComparison.Ordinal))
             .Where(f => Path.GetExtension(f) is ".css" or ".js").Select(f => f[Folder.Length..]);
 
-        Assert.Equal(files.Order(), LibraryFiles.Styles.Concat(LibraryFiles.Scripts).Order());
+        Assert.Equal(files.Order(), LibraryFiles.Styles.Concat(LibraryFiles.Scripts).Append(LibraryFiles.MapScript).Order());
     }
 }

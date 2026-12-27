@@ -1,11 +1,206 @@
+@using ScoreTracker.Catalog.Contracts.Queries
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.Rivals.Contracts.Queries
+@using ScoreTracker.ScoreLedger.Contracts.Queries
+@inject IMediator Mediator
+@inject IUiSettingsAccessor UiSettings
+@inject ScoreColorPreferences Preferences
+@inject DifficultyGlow DifficultyGlow
+
+<p class="ac-lede">@L["How your own scores are painted, everywhere you look at them."]</p>
+<SettingWindow Heading="@(ScoreMix == Account.Answers.Mix ? L["Your scores, on any list"] : L["Your Phoenix 2 scores, on any list"])" Follows="true">
+    @if (_shown == null)
+    {
+        <Loading Skeleton="SkeletonShape.Text" Count="PlacesFarApart.Shown" />
+    }
+    else
+    {
+        @if (_isExample)
+        {
+            <p class="ac-example"><Tag Words="@L["An example until you have scores"]" /></p>
+        }
+        <ul class="ac-scores">
+            @foreach (var score in _shown)
+            {
+                <li @key="score.Chart.Id"><OwnScoreRow Shown="score" Mix="ScoreMix" /></li>
+            }
+        </ul>
+    }
+</SettingWindow>
+<div class="ac-colors">
+    <PicturePick Label="@L["Colors"]" Items="Sets" Value="@Chosen.System.ToString()" ValueChanged="PickSetAsync" />
+    <p class="ac-note">@WhatItDoes(Chosen.System)</p>
+</div>
+<RadioList T="GlowRule" Label="@L["What makes a score glow"]" Items="Rules" Value="Chosen.Glow" ValueChanged="PickRuleAsync">
+    <Box Context="rule"><NumberField T="decimal" Inline="true" Label="@NameOfBox(rule)" Value="@(rule == _showsItsNumberAgain ? null : NumberOf(rule))" ValueChanged="typed => TypeAsync(rule, typed)" /></Box>
+    <Detail Context="rule">
+        @if (ScoreColorSettings.IsGradeRuleFor(rule))
+        {
+            <div class="ac-quick" role="group" aria-label="@L["Quick picks"]">
+                @foreach (var number in QuickPicks[rule])
+                {
+                    <Button @key="number" Size="LibrarySize.Small" aria-pressed="@(number == NumberOf(rule) ? "true" : "false")" OnClick="() => GlowAsync(rule, number)">@(rule == GlowRule.LastPercentOfGrade ? (number / 100m).ToString("P0") : number.ToString("N0"))</Button>
+                }
+            </div>
+            <Segmented T="GlowStrength" Label="@L["How it glows"]" Size="LibrarySize.Small" Items="Strengths" Value="Chosen.Strength" ValueChanged="PickStrengthAsync" />
+        }
+    </Detail>
+</RadioList>
+<SettingRow Label="@L["Show difficulty glow"]" Note="@L["On the bubbles: red on charts almost nobody holds in a PUMBILITY top 50, green on the ones most players hold. Phoenix 2 only."]">
+    <Switch Value="Account.Answers.ShowsDifficultyGlow" ValueChanged="isOn => SaveAsync(Account.Answers with { ShowsDifficultyGlow = isOn })" />
+</SettingRow>
+
+<style>
+    .ac-scores { margin: 0; padding: 0; list-style: none; }
+    .ac-scores li + li { border-top: 1px solid var(--line); }
+    .ac-colors { display: grid; gap: .625rem; }
+    .ac-colors > p { margin: 0; min-height: 2.9em; font-size: var(--type-note); line-height: 1.45; text-wrap: pretty; color: var(--mix-ink-muted); }
+    .ac-colors .piu-picks[data-drawn] > .set { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); }
+    .ac-quick { display: flex; flex-wrap: wrap; gap: .375rem; }
+</style>
+
 @code {
     private const int Players = 100;
+    private const int Asked = 50;
+    private const int AskedThatGlow = 10;
+
+    private static readonly IReadOnlyDictionary<GlowRule, int[]> QuickPicks = new Dictionary<GlowRule, int[]>
+    {
+        [GlowRule.UnderPointsToNextGrade] = new[] { 500, 1_000, 2_500, 5_000 },
+        [GlowRule.LastPercentOfGrade] = new[] { 10, 20, 30, 50, 100 }
+    };
 
     public static readonly AccountSetting Setting = new("colors", l => l["Score colors and glow"])
     {
+        Part = typeof(ColorsSetting),
         Tab = "peers",
         Answer = (answers, l) => InWords.ListOf(NameOf(answers.ScoreColors.System, l), NameOf(answers.ScoreColors, l)),
         Picture = answers => @<span class="ac-inks">@foreach (var ink in InksOf(answers.ScoreColors.System)) {<i style="--ink:@ink"></i>}</span>
+    };
+
+    private IReadOnlyList<ScoreShown>? _shown;
+    private bool _isExample;
+    private GlowRule? _showsItsNumberAgain;
+
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    private MixEnum ScoreMix => ScoreShown.MixFor(Account.Answers.Mix);
+
+    private ScoreColorSettings Chosen => Account.Answers.ScoreColors;
+
+    private IReadOnlyList<PictureChoice> Sets => Enum.GetValues<ScoreColorSystem>()
+        .Select(set => new PictureChoice(set.ToString(), NameOf(set, L)) { Drawn = ColorSetPicture.Of(set), Group = set is ScoreColorSystem.ActualGrade or ScoreColorSystem.None ? null : L["Peer standing"].Value })
+        .ToArray();
+
+    private IReadOnlyList<Choice<GlowRule>> Rules => new Choice<GlowRule>[]
+    {
+        new(GlowRule.TopPercent, L["Top {0} %"]) { Note = L["Of your peers."] },
+        new(GlowRule.TopPlaces, NumberOf(GlowRule.TopPlaces) == 1 ? L["Top {0} place"] : L["Top {0} places"]) { Note = L["Among your peers. Ties share a place."] },
+        new(GlowRule.UnderPointsToNextGrade, L["Under {0} points from the next grade"]) { Note = L["Needs no peers."] },
+        new(GlowRule.LastPercentOfGrade, L["In the last {0} % of a grade"])
+        {
+            Note = L["The last {0} points of an S, {1} of an AAA.", (50 * NumberOf(GlowRule.LastPercentOfGrade)).ToString("N0"), (100 * NumberOf(GlowRule.LastPercentOfGrade)).ToString("N0")]
+        },
+        new(GlowRule.PerfectGames, L["Perfect Games only"]) { Note = L["A 1,000,000 glows. Nothing else does."] },
+        new(GlowRule.Off, L["Nothing glows"]) { Note = L["Perfect Games included."] }
+    };
+
+    private IReadOnlyList<Choice<GlowStrength>> Strengths => new Choice<GlowStrength>[] { new(GlowStrength.One, L["One glow"]), new(GlowStrength.BrighterTheCloser, L["Brighter the closer"]) };
+
+    protected override async Task OnInitializedAsync()
+    {
+        var charts = (await Mediator.Send(new GetChartsQuery(ScoreMix))).ToDictionary(chart => chart.Id);
+        var glows = await DifficultyGlow.EndsOn(ScoreMix);
+        var mine = (await Mediator.Send(new GetPhoenixRecordsQuery(Account.Answers.User.Id, ScoreMix)))
+            .Where(best => best is { Score: not null, IsBroken: false } && charts.ContainsKey(best.ChartId))
+            .OrderByDescending(best => (int)best.Score!.Value)
+            .Select(best => new ScoreShown(charts[best.ChartId], best.Score!.Value, best.Plate, Glow: GlowOf(glows.KindOf(best.ChartId))))
+            .ToArray();
+        if (mine.Length < PlacesFarApart.Shown)
+        {
+            (_isExample, _shown) = (true, await ScoreShown.FiveExamplesAsync(ScoreMix, Mediator));
+            return;
+        }
+
+        await Account.EverySaveAsync();
+        var asked = PlacesFarApart.Spread(mine, Asked)
+            .Concat(PlacesFarApart.Spread(mine.Where(score => score.Glow == BubbleGlow.Rare).ToArray(), AskedThatGlow))
+            .Concat(PlacesFarApart.Spread(mine.Where(score => score.Glow == BubbleGlow.Held).ToArray(), AskedThatGlow))
+            .Distinct().ToArray();
+        var placed = await WithTheirPlacesAsync(asked);
+        if (Account.Answers.Peers.Any && placed.Count(PlacesFarApart.HasPlace) < PlacesFarApart.Shown && asked.Length < mine.Length) placed = await WithTheirPlacesAsync(mine);
+        _shown = PlacesFarApart.Among(placed);
+    }
+
+    private async Task<IReadOnlyList<ScoreShown>> WithTheirPlacesAsync(IReadOnlyList<ScoreShown> scores)
+    {
+        var standings = await Mediator.Send(new GetPeerStandingsQuery(ScoreMix, scores.Select(score => score.Chart.Id).ToArray()));
+        return scores.Select(score => score with { Standing = standings.GetValueOrDefault(score.Chart.Id) }).ToArray();
+    }
+
+    private Task PickSetAsync(string? set) => set == null ? Task.CompletedTask : ChangeAsync(Chosen with { System = Enum.Parse<ScoreColorSystem>(set) });
+
+    private Task PickRuleAsync(GlowRule rule) => GlowAsync(rule, NumberOf(rule));
+
+    private Task PickStrengthAsync(GlowStrength strength) => ChangeAsync(Chosen with { Strength = strength });
+
+    private async Task TypeAsync(GlowRule rule, decimal? typed)
+    {
+        var number = typed is { } some ? ScoreColorSettings.Clamp(rule, (int)Math.Clamp(some, 0, ScoreColorSettings.MaxPoints)) : NumberOf(rule);
+        await GlowAsync(rule, number);
+        if (number == typed) return;
+        _showsItsNumberAgain = rule;
+        StateHasChanged();
+        await Task.Yield();
+        _showsItsNumberAgain = null;
+    }
+
+    private Task GlowAsync(GlowRule rule, int number) => ChangeAsync(Chosen with { Glow = rule, GlowThreshold = ScoreColorSettings.Clamp(rule, number) });
+
+    private Task ChangeAsync(ScoreColorSettings to) => to == Chosen
+        ? Task.CompletedTask
+        : SaveAsync(Account.Answers with { ScoreColors = to, GlowNumbers = new Dictionary<GlowRule, int>(Account.Answers.GlowNumbers) { [Chosen.Glow] = Chosen.GlowThreshold } });
+
+    private Task SaveAsync(AccountAnswers to) => Account.ChangeAsync(to, async answers =>
+    {
+        await Preferences.Save(answers.ScoreColors, answers.Peers);
+        if (answers.ShowsDifficultyGlow) await UiSettings.ClearSetting(DifficultyGlow.SettingKey);
+        else await UiSettings.SetSetting(DifficultyGlow.SettingKey, "true");
+    });
+
+    private int NumberOf(GlowRule rule)
+    {
+        if (rule == Chosen.Glow) return Chosen.GlowThreshold;
+        if (rule is GlowRule.PerfectGames or GlowRule.Off) return NumberOf(GlowRule.TopPercent);
+        return Account.Answers.GlowNumbers.TryGetValue(rule, out var given) ? given : ScoreColorSettings.Clamp(rule, null);
+    }
+
+    private static BubbleGlow GlowOf(DifficultyGlowKind kind) => kind switch
+    {
+        DifficultyGlowKind.Hard => BubbleGlow.Rare,
+        DifficultyGlowKind.Easy => BubbleGlow.Held,
+        _ => BubbleGlow.None
+    };
+
+    private string NameOfBox(GlowRule rule) => rule switch
+    {
+        GlowRule.TopPercent => L["percent"],
+        GlowRule.TopPlaces => L["places"],
+        GlowRule.UnderPointsToNextGrade => L["points"],
+        _ => L["percent of a grade"]
+    };
+
+    private string WhatItDoes(ScoreColorSystem set) => set switch
+    {
+        ScoreColorSystem.JudgementSpectrum => L["By your place among your peers: grey, silver, green, gold, ice blue, then nearly white."],
+        ScoreColorSystem.Classic => L["By your place among your peers: grey, white, green, blue, purple, orange, pink."],
+        ScoreColorSystem.GradeMetals => L["Your place, in the grades’ own metals. The letter you see is still your real grade."],
+        ScoreColorSystem.Podium => L["Medals for a place: gold, silver, copper, and plain below third. Best with a small group, like your rivals."],
+        ScoreColorSystem.SingleHue => L["One color from dark to bright. It reads the same for every kind of color vision."],
+        ScoreColorSystem.ResultScreen => L["The game’s own judgment colors, from Miss red to Perfect ice."],
+        ScoreColorSystem.ThreeSteps => L["Plain below the middle, gold above it, ice blue for the top 10%."],
+        ScoreColorSystem.ActualGrade => L["The score has its own grade’s color. Peers only show as the place beside it."],
+        _ => L["Plain. Peers only show as the place beside it."]
     };
 
     private static string NameOf(ScoreColorSystem system, IStringLocalizer<App> l) => system switch

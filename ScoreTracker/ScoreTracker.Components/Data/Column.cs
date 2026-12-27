@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace ScoreTracker.Components;
 
-[Says("One column of a list or a board. The page makes them once and hands them to what draws them, and to a `ColumnPicker`.")]
+[Says("One column of a table, a list or a board. A record, not a tag: the page makes them once and hands them to what draws them, and to a `ColumnPicker`. The first column of a `Table` is always held when it scrolls sideways.")]
 public sealed record Column<T>
 {
     private readonly Func<T, object?>? _words;
@@ -27,6 +27,9 @@ public sealed record Column<T>
     [Says("What to draw in a row: a Score, a Time, an icon, a PlaystyleTag. A number or a word goes in as it is: `b => b.Length`.")]
     public RenderFragment<T> Cell { get; }
 
+    [Says("In a `Table`: a picture in the head’s place. The title is then only read aloud.")]
+    public RenderFragment? Head { get; init; }
+
     [Says("At the right, figures of one width, highest first when sorted.")]
     public bool Number { get; init; }
 
@@ -39,8 +42,11 @@ public sealed record Column<T>
     [Says("How it reads in the line under a player’s name once the column went: “{0} charts”.")]
     public string? Brief { get; init; }
 
-    [Says("Steps back beside the number that ranks.")]
+    [Says("The whole column steps back, beside the number that counts.")]
     public bool Quiet { get; init; }
+
+    [Says("In a `Table`: only these rows step back. The lower of two scores, a length nobody knows.")]
+    public Func<T, bool>? QuietWhen { get; init; }
 
     [Says("It has a badge or a name in it and needs more room, so 1 goes at 928 px.")]
     public bool Wide { get; init; }
@@ -50,6 +56,18 @@ public sealed record Column<T>
 
     [Says("A “?” beside the head. Playstyle has its own.")]
     public HelpText? Help { get; init; }
+
+    [Says("In a `Table`: how strong the color behind a number is, 0 to 6.")]
+    public Func<T, int>? Step { get; init; }
+
+    [Says("The number itself, when the cell shows it rounded. `FindsEqual` compares these.")]
+    public Func<T, double>? Exact { get; init; }
+
+    [Says("In a `Table`: a color’s key, drawn as a square before the head: `judg-great`, `chart-singles`. For a column that has a color in a graph or on a result screen.")]
+    public string? Key { get; init; }
+
+    [Says("In a `Table`: how wide it is. With it, the grey rows are where the numbers will be.")]
+    public string? Width { get; init; }
 
     internal bool IsWords => _words != null;
 

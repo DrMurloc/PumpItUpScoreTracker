@@ -1,0 +1,31 @@
+<div class="pg-todo">
+    <h3 class="piu-h2">To Do</h3>
+    <ListBar CountWords="@($"{Found(_on).Length} of {_toDo.Length}")" Filters="Filters" aria-label="To Do">
+        <View>@if (_on.Count < _all.Length) {<Button Kind="Kind.Quiet" Size="Size.Small" Icon="IconName.Restart" OnClick="() => _on = [.. _all]">Start again</Button>}</View>
+    </ListBar>
+    <div class="pg-list">
+        @if (Found(_on) is { Length: > 0 } found)
+        {
+            <ChartList Items="@found.Select(score => SampleScores.On(score.Name, Mix) with { Yours = [ChartState.ToDo], Value = null, Note = score.Chart.Song.Duration.ToString(@"m\:ss") }).ToArray()" Empty="No charts match these filters" aria-label="To Do" />
+        }
+        else
+        {
+            <EmptyState Words="No charts match these filters" Filters="Filters" />
+        }
+    </div>
+</div>
+
+@code {
+    private static readonly SampleScore[] _toDo = new[] { "See S22", "Paved Garden S22", "Destr0yer S22", "8 6 - FULL SONG - S21", "Altale D23", "Odin D23" }.Select(SampleScores.Of).ToArray();
+
+    private static readonly (string Words, string Value, Func<SampleScore, bool> Fits)[] _all = [("Level", "22", score => score.Chart.Level == 22), ("Length", "over 3:00", score => score.Chart.Song.Duration > TimeSpan.FromMinutes(3))];
+
+    private List<(string Words, string Value, Func<SampleScore, bool> Fits)> _on = [.. _all];
+
+    private static SampleScore[] Found(IEnumerable<(string Words, string Value, Func<SampleScore, bool> Fits)> on) => _toDo.Where(score => on.All(filter => filter.Fits(score))).ToArray();
+
+    private AppliedFilter[] Filters => _on.Select(filter => new AppliedFilter(filter.Words)
+    {
+        Value = filter.Value, Without = Found(_on.Where(other => other != filter)).Length, Off = EventCallback.Factory.Create(this, () => { _on.Remove(filter); })
+    }).ToArray();
+}

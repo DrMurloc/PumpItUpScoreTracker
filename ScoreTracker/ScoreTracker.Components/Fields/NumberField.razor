@@ -152,7 +152,7 @@ else
         <span class="piu-box" data-number-box="@(Buttons ? "buttons" : "")" data-disabled="@Disabled.When()" @onwriting="HearWriting">
             @if (Buttons) {@Nudge(-1, L["Less"], IconName.Less, Number <= Min)}
             <span class="figure">@Figure@if (Unit != null) {<span class="unit" id="@($"{_id}-u")">@Unit</span>}</span>
-            @if (Buttons) {@Nudge(1, L["More\u2060"], IconName.Add, Number >= Max)}
+            @if (Buttons) {@Nudge(1, L["Library: More"], IconName.Add, Number >= Max)}
         </span>
         @if (Quick is { Count: > 0 } quick)
         {

@@ -27,7 +27,7 @@ internal static class Welcome
         var slide = new NameGotHereFirstSlide(before.TakeLast(WeeksDrawn)
             .Select(week => new WeekOnTheBoards(DateOnly.FromDateTime(week.CompletedAt.UtcDateTime), week.Boards)).ToArray());
         var bestThen = before.Min(week => week.BestPlace);
-        var inTheWorld = WorldPlaces.BestOf(player.WorldPlaces.GetValueOrDefault(MixEnum.Phoenix2) ?? [], year.Year.Crowd.Charts.All);
+        var inTheWorld = WorldPlaces.BestOf(player.PlacesInTheWorld, year.Year.Crowd.Charts.All);
         return inTheWorld?.Place <= bestThen
             ? WithTheBestPlace(slide, inTheWorld.Place, inTheWorld.ChartId)
             : WithTheBestPlace(slide, bestThen, null);

@@ -10,6 +10,11 @@ internal static class ArtistsPlayed
         return Of(year, chart => year.Crowd.Charts.ArtistsOf(chart.Song), year.Crowd.ShareOfSongsBy);
     }
 
+    public static IEnumerable<ArtistPlayed> OfSongsByTheirShareAlone(PlayersYear year)
+    {
+        return Of(year, chart => year.Crowd.Charts.ArtistsOf(chart.Song), _ => 1);
+    }
+
     public static IEnumerable<ArtistPlayed> OfSteps(PlayersYear year)
     {
         return Of(year, year.Crowd.Charts.StepArtistsOf, year.Crowd.ShareOfStepsBy);

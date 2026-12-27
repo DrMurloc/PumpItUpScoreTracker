@@ -20,6 +20,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Contracts.Events;
 using ScoreTracker.PlayerProgress.Contracts.Events;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Tests.TestHelpers;
 using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
@@ -235,7 +236,8 @@ public sealed class DiscordRoleTriggerTests
             .ReturnsAsync(new[] { new BotGuildRole(1, "@Bronze", null, null) });
 
         var saga = new DiscordRoleAdminSaga(roleRepo.Object, communities.Object, bot.Object,
-            currentUser.Object, _roles.Object, titles.Object, users.Object, bus.Object);
+            currentUser.Object, _roles.Object, titles.Object, users.Object, bus.Object,
+            ACommunityMap.FinderOver(communities, currentUser));
 
         await saga.Handle(new SetCommunityTitleRoleCommand(name, "[P.B] BRONZE", 1),
             CancellationToken.None);

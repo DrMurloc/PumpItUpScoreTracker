@@ -1,0 +1,70 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@using System.Text.Json
+@attribute [Says("The browser moves it, and the page hears of the day once it’s let go. Without `ValueChanged` it goes on working when the connection is gone, and a script of the page hears of every step. For the keyboard and a screen reader it’s one slider.")]
+@attribute [AnswersKey("Left, Right", "A day back, a day on.")]
+@attribute [AnswersKey("Home, End", "Four weeks ago, today.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-daybars" data-hears="@Heard" data-holds="@Holds" data-now="@((Holds == null).When())" data-earned="@Earned.When()" data-local="@((!ValueChanged.HasDelegate).When())"
+     data-today="@Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" data-words="@JsonSerializer.Serialize(Days.Select(day => day.Words))" data-says="@JsonSerializer.Serialize(Sentences)" @onlightpicked="Hearing">
+    <button type="button" class="piu-iconbtn" data-size="small" data-play="@L["Play the last four weeks"]" data-pause="@L["Pause"]" data-tip="@L["Play the last four weeks"]" aria-label="@L["Play the last four weeks"]">@IconArt.Draw(IconName.Watch)@IconArt.Draw(IconName.Paused)</button>
+    <div class="track">
+        <span class="bars" aria-hidden="true">@foreach (var (day, at) in Days.Select((day, at) => (day, at))) {<i style="@HeightOf(day)" data-none="@((day.Count == 0).When())" data-here="@((at == Last - Ago && Holds != null).When())"></i>}</span>
+        <input type="range" min="0" max="@Last" step="1" value="@(Last - Ago)" aria-label="@L["A day in the last four weeks"]" aria-valuetext="@(Holds == null ? Sentences[1] : $"{Day}, {Days[Last - Ago].Words}")" />
+    </div>
+    <div class="ends"><span aria-hidden="true" hidden="@(Holds != null)">@L["4 weeks ago"]</span><button type="button" hidden="@(Holds == null)">@L["Back to now"]</button><output aria-hidden="true">@(Holds == null ? Sentences[0] : $"{Day} · {Days[Last - Ago].Words}")</output></div>
+</div>
+
+@code {
+    private readonly Pick<int?> _pick = new();
+
+    private int _heard;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("28 of them, the oldest first, today last.")]
+    public IReadOnlyList<DayBar> Days { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Which day today is. The others are named after it, in the reader’s language.")]
+    public DateOnly Today { get; set; }
+
+    [Parameter]
+    [Says("The day it stands on: 0 is today, 27 is four weeks ago. Without it, it’s now, the last 7 days.")]
+    public int? Value { get; set; }
+
+    [Parameter]
+    [Says("Gold, for a stat somebody earned. Without it the bars have the mix’s own light, for who played.")]
+    public bool Earned { get; set; }
+
+    [Parameter]
+    [Says("Another day, once it’s let go, and each day while it plays. Nothing when it’s back to now.")]
+    public EventCallback<int?> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private int? Holds => _pick.Or(Value);
+
+    private int Ago => Holds ?? 0;
+
+    private int Last => Days.Count - 1;
+
+    private string Day => ScoreTracker.Components.Days.InWords(Today.AddDays(-Ago));
+
+    private string[] Sentences => [L["Last 7 days"], L["Now, the last seven days"], L["Today"], L["Yesterday"]];
+
+    private int? Heard => RendererInfo.IsInteractive && ValueChanged.HasDelegate ? _heard : null;
+
+    private EventCallback<LightPickedEventArgs> Hearing => ValueChanged.HasDelegate ? EventCallback.Factory.Create<LightPickedEventArgs>(this, HearAsync) : default;
+
+    private string HeightOf(DayBar day) => string.Create(CultureInfo.InvariantCulture, $"--h:{day.Count / Math.Max(1, Days.Max(each => each.Count)):0.####}");
+
+    private Task HearAsync(LightPickedEventArgs pick)
+    {
+        _heard = pick.Number;
+        return _pick.TellAsync(pick.To == null ? null : int.Parse(pick.To, CultureInfo.InvariantCulture), ValueChanged);
+    }
+}

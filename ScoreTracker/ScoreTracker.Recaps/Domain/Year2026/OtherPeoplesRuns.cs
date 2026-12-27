@@ -6,77 +6,78 @@ internal sealed class OtherPeoplesRuns
 {
     private const int RunsALevelCountsAs = 4;
 
-    private readonly Dictionary<Kind, Total> _everybodys = new();
-    private readonly Dictionary<(Guid Person, Kind Kind), Total> _own = new();
+    private readonly IReadOnlyDictionary<Kind, Total> _everybodys;
+    private readonly Func<JudgedRun, double[]> _numbersOf;
+    private readonly IReadOnlyDictionary<Guid, JudgedRun[]> _runs;
 
-    public OtherPeoplesRuns(IEnumerable<(Guid Person, RecapPlay Run)> runs, Func<RecapPlay, double[]> numbersOf)
+    public OtherPeoplesRuns(IReadOnlyDictionary<Guid, JudgedRun[]> runs, Func<JudgedRun, double[]> numbersOf)
     {
-        foreach (var (person, run) in runs)
+        (_runs, _numbersOf) = (runs, numbersOf);
+        _everybodys = TotalsOf(runs.Values.SelectMany(own => own));
+    }
+
+    public Func<JudgedRun, double[]?> AverageLeavingOut(Guid person)
+    {
+        var own = TotalsOf(_runs.GetValueOrDefault(person) ?? []);
+        return run =>
         {
-            var numbers = numbersOf(run);
-            foreach (var kind in new[] { Kind.OnItsChart(run), Kind.AtItsLevel(run) })
-            {
-                TotalOf(_everybodys, kind, numbers.Length).Add(numbers);
-                TotalOf(_own, (person, kind), numbers.Length).Add(numbers);
-            }
+            if (Others(Kind.AtItsLevel(run)) is not { } level) return null;
+
+            var chart = Others(Kind.OnItsChart(run));
+            return level.Sums.Select((sum, i) => ((chart?.Sums[i] ?? 0) + RunsALevelCountsAs * sum / level.Runs)
+                                                 / ((chart?.Runs ?? 0) + RunsALevelCountsAs)).ToArray();
+        };
+
+        Total? Others(Kind kind)
+        {
+            if (!_everybodys.TryGetValue(kind, out var others)) return null;
+
+            if (own.TryGetValue(kind, out var theirs)) others = others.Without(theirs);
+            return others.Runs == 0 ? null : others;
         }
     }
 
-    public double[]? AverageLike(RecapPlay run, Guid leavingOut)
+    private IReadOnlyDictionary<Kind, Total> TotalsOf(IEnumerable<JudgedRun> runs)
     {
-        if (Others(Kind.AtItsLevel(run), leavingOut) is not { } level) return null;
+        var totals = new Dictionary<Kind, Total>();
+        foreach (var run in runs)
+            foreach (var kind in new[] { Kind.OnItsChart(run), Kind.AtItsLevel(run) })
+            {
+                if (!totals.TryGetValue(kind, out var total)) totals[kind] = total = new Total();
+                total.Add(_numbersOf(run));
+            }
 
-        var chart = Others(Kind.OnItsChart(run), leavingOut);
-        return level.Sums.Select((sum, i) => ((chart?.Sums[i] ?? 0) + RunsALevelCountsAs * sum / level.Runs)
-                                             / ((chart?.Runs ?? 0) + RunsALevelCountsAs)).ToArray();
-    }
-
-    private Total? Others(Kind kind, Guid leavingOut)
-    {
-        if (!_everybodys.TryGetValue(kind, out var others)) return null;
-        if (_own.TryGetValue((leavingOut, kind), out var own)) others = others.Without(own);
-        return others.Runs == 0 ? null : others;
-    }
-
-    private static Total TotalOf<TKey>(Dictionary<TKey, Total> totals, TKey key, int numbers) where TKey : notnull
-    {
-        if (!totals.TryGetValue(key, out var total)) totals[key] = total = Total.Of(numbers);
-        return total;
+        return totals;
     }
 
     private readonly record struct Kind(Guid? ChartId, ChartType Type, int Level, bool IsCutShort)
     {
-        public static Kind OnItsChart(RecapPlay run)
+        public static Kind OnItsChart(JudgedRun run)
         {
-            return AtItsLevel(run) with { ChartId = run.Chart.Id };
+            return AtItsLevel(run) with { ChartId = run.ChartId };
         }
 
-        public static Kind AtItsLevel(RecapPlay run)
+        public static Kind AtItsLevel(JudgedRun run)
         {
-            return new Kind(null, run.Chart.Type, run.Chart.Level, run.IsStageBroken);
+            return new Kind(null, run.Type, run.Level, run.IsCutShort);
         }
     }
 
-    private sealed class Total(double[] sums, int runs)
+    private sealed class Total
     {
-        public double[] Sums { get; } = sums;
+        public double[] Sums { get; private set; } = [];
 
-        public int Runs { get; private set; } = runs;
-
-        public static Total Of(int numbers)
-        {
-            return new Total(new double[numbers], 0);
-        }
+        public int Runs { get; private set; }
 
         public void Add(double[] numbers)
         {
+            if (Runs++ == 0) Sums = new double[numbers.Length];
             for (var i = 0; i < numbers.Length; i++) Sums[i] += numbers[i];
-            Runs++;
         }
 
         public Total Without(Total own)
         {
-            return new Total(Sums.Select((sum, i) => sum - own.Sums[i]).ToArray(), Runs - own.Runs);
+            return new Total { Sums = Sums.Select((sum, i) => sum - own.Sums[i]).ToArray(), Runs = Runs - own.Runs };
         }
     }
 }

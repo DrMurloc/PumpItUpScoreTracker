@@ -17,7 +17,7 @@ public sealed class DifficultyGlow
 {
     public const string SettingKey = "Universal__HideHardmodeMark";
 
-    private readonly Dictionary<MixEnum, Ends> _byMix = new();
+    private readonly Dictionary<MixEnum, DifficultyGlowEnds> _byMix = new();
     private readonly ICurrentUserAccessor _currentUser;
     private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly IHardmodeChartReader _reader;
@@ -49,14 +49,12 @@ public sealed class DifficultyGlow
     public async Task<DifficultyGlowKind> GlowFor(MixEnum mix, Guid chartId,
         CancellationToken cancellationToken = default)
     {
-        if (!await IsEnabled(cancellationToken)) return DifficultyGlowKind.None;
-        var ends = await EndsFor(mix, cancellationToken);
-        return ends.Hard.Contains(chartId) ? DifficultyGlowKind.Hard
-            : ends.Easy.Contains(chartId) ? DifficultyGlowKind.Easy
+        return await IsEnabled(cancellationToken)
+            ? (await EndsOn(mix, cancellationToken)).KindOf(chartId)
             : DifficultyGlowKind.None;
     }
 
-    private async Task<Ends> EndsFor(MixEnum mix, CancellationToken cancellationToken)
+    public async Task<DifficultyGlowEnds> EndsOn(MixEnum mix, CancellationToken cancellationToken = default)
     {
         await _lock.WaitAsync(cancellationToken);
         try
@@ -66,7 +64,7 @@ public sealed class DifficultyGlow
                 .Select(c => c.ChartId).ToHashSet();
             var easy = (await _reader.GetMostHeldCharts(mix, cancellationToken))
                 .Select(c => c.ChartId).ToHashSet();
-            var ends = new Ends(hard, easy);
+            var ends = new DifficultyGlowEnds(hard, easy);
             _byMix[mix] = ends;
             return ends;
         }
@@ -75,6 +73,14 @@ public sealed class DifficultyGlow
             _lock.Release();
         }
     }
+}
 
-    private sealed record Ends(IReadOnlySet<Guid> Hard, IReadOnlySet<Guid> Easy);
+public sealed record DifficultyGlowEnds(IReadOnlySet<Guid> Hard, IReadOnlySet<Guid> Easy)
+{
+    public DifficultyGlowKind KindOf(Guid chartId)
+    {
+        return Hard.Contains(chartId) ? DifficultyGlowKind.Hard
+            : Easy.Contains(chartId) ? DifficultyGlowKind.Easy
+            : DifficultyGlowKind.None;
+    }
 }

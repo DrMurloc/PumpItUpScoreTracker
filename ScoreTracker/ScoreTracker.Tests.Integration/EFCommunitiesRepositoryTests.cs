@@ -169,7 +169,6 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "CMTY-001")]
     public async Task GetCommunitiesReturnsCommunitiesTheUserIsMemberOf()
     {
         var user = Guid.NewGuid();
@@ -250,7 +249,6 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "CMTY-001")]
     public async Task GetPublicCommunitiesReturnsOnlyPublicAndPublicWithCodeCommunities()
     {
         var owner = Guid.NewGuid();
@@ -344,16 +342,10 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
                 new[] { stranger, banned }, Array.Empty<Community.ChannelConfiguration>(),
                 new Dictionary<Guid, DateOnly?>(), isRegional), CancellationToken.None);
 
-        var communities = await ((ICommunityReader)BuildRepository()).GetPlayerMadeCommunities(null,
-            CancellationToken.None);
-        var mine = await ((ICommunityReader)BuildRepository()).GetPlayerMadeCommunities(mate, CancellationToken.None);
+        var communities = await ((ICommunityReader)BuildRepository()).GetPlayerMadeCommunities(CancellationToken.None);
 
         Assert.Equal(new[] { new[] { me, mate }.Order(), new[] { stranger, banned }.Order() }.OrderBy(m => m.First()),
             communities.Select(c => c.Members.Order()).OrderBy(m => m.First()));
-        Assert.Equal(new[] { me, mate }.Order(), Assert.Single(mine).Members.Order());
-        Assert.Contains(communities, c => c.Id == mine[0].Id);
-        Assert.Empty(await ((ICommunityReader)BuildRepository()).GetPlayerMadeCommunities(Guid.NewGuid(),
-            CancellationToken.None));
     }
 
     [Fact]

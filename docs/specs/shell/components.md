@@ -284,13 +284,20 @@ one to later letters.
 
 ### Requirement: LIB-021 What others will see waits for one Save
 Changes that other people will see MUST wait for a single Save, which says how many there are. Leaving the page or the tab
-with some unsaved MUST ask first, also right after a change that the server hasn't heard of yet. When someone else saved
-in the meantime, the reader MUST see both and pick before anything is saved.
+with some unsaved MUST ask first, also right after a change that the server hasn't heard of yet. While something in the
+form is wrong, Save MUST save nothing and lead to the first of it. When someone else saved in the meantime, the reader
+MUST see both and pick before anything is saved.
 
 #### Scenario: back to how it was
 - **GIVEN** a form with one change
 - **WHEN** the reader sets it back to what is saved
 - **THEN** the Save bar goes away
+
+#### Scenario: a name that was emptied
+- **GIVEN** a form that needs a name, with a change waiting
+- **WHEN** the reader empties the name and presses Enter
+- **THEN** nothing is saved, and the cursor is in the name
+- **AND** the bar says that there is 1 thing to fix
 
 ### Requirement: LIB-022 Deleting a lot takes more than one press
 A form that deletes a lot MUST say what goes and what stays before it can be sent, and MUST take a tick, or a typed word
@@ -300,6 +307,37 @@ for the biggest. Picking something else MUST take the tick back, and the button 
 - **GIVEN** XX is picked, with 388 scores, and the tick is set
 - **WHEN** the reader picks Phoenix as well
 - **THEN** the tick is gone and the button is off
+
+### Requirement: LIB-023 A table gives up columns, never digits
+A table that has no room for all its columns MUST drop them in the order it was given and keep the one the page is about.
+A number MUST NOT be cut. A press on a head MUST sort by it, a second one MUST turn it around, and a row without a value
+MUST stay last both ways.
+
+#### Scenario: a chart without a length
+- **GIVEN** a table of ten charts, one of which has no length
+- **WHEN** someone presses Length, and then presses it again
+- **THEN** the longest is first after the first press, and the shortest after the second
+- **AND** the one without a length is last both times
+
+### Requirement: LIB-024 A graph has its answer in words and its numbers in a table
+A graph MUST say in one sentence what it shows, unless a number beside it already does, and MUST offer the same numbers as
+a table. Where a number is missing, the line MUST have a gap. With too few numbers it MUST say what is missing in place of
+a drawing.
+
+#### Scenario: three weeks nobody read
+- **GIVEN** a graph of PlayerSix's PUMBILITY by week, with three weeks missing
+- **WHEN** it is drawn
+- **THEN** the line stops before them and starts again after them
+
+### Requirement: LIB-025 A filter says what it would leave
+A list's bar MUST say how many entries there are, how they are sorted and every filter that is on, each with a way to
+take it off. A choice in a filter MUST say how many it would leave. When nothing is left, the list MUST name the filter
+that brings back the most.
+
+#### Scenario: nothing left
+- **GIVEN** no chart matches Not passed and Remix together, and 12 match Remix alone
+- **WHEN** the list shows that it is empty
+- **THEN** it says that there are 12 without Not passed, and one press takes it off
 
 ### Requirement: LIB-027 The ways to sign in come in one order and bring you back
 The ways to sign in MUST stand in the order Discord, Google, PIUGAME, with an old Facebook sign-in after Discord while
@@ -327,3 +365,33 @@ typed as it is.
 - **GIVEN** "Nothing glows" is picked, and the line "Top 10 %" holds a box for the number
 - **WHEN** the reader types 5 into that box
 - **THEN** "Top 5 %" is the line that is picked
+
+### Requirement: LIB-029 A row of figures to pick from has one picked
+A row of figures to pick from MUST show each as a number and a word, MUST have at most one picked, and MUST keep the
+place it was swiped to while its numbers change. A figure without a number MUST keep its place and say so to nobody
+but the eye: it MUST still be reachable and named.
+
+#### Scenario: the numbers change under a finger
+- **GIVEN** a row of six figures is swiped to its fifth, which is picked
+- **WHEN** the page hands it new numbers
+- **THEN** the fifth is still in sight and still picked
+
+### Requirement: LIB-030 Four weeks of days, dragged or played
+A strip of days MUST show 28 bars, one a day, the last one today, and MUST say which day it stands on in words.
+Dragging it, pressing a bar and the arrow keys MUST move it, "Back to now" MUST bring it back, and playing MUST move
+it a day at a time until now. The thumb MUST follow the finger without the server. For a reader who asked for less
+motion nothing MUST play by itself.
+
+#### Scenario: a day two weeks ago
+- **GIVEN** a strip of days on which nothing is picked
+- **WHEN** the reader drags it to the bar fourteen days before the last
+- **THEN** it names that day, and "Back to now" is there
+
+### Requirement: LIB-031 A question at the top of a page can be put off
+A question the page asks its reader MUST show one line and one button that answers it, and, where the page lets it be
+put off, "Not now", which MUST take it away at once. A question that can't be put off MUST show no "Not now".
+
+#### Scenario: not now
+- **GIVEN** a page asks "Where in the United States?" and lets it be put off
+- **WHEN** the reader presses "Not now"
+- **THEN** the question is gone and the page tells whoever drew it

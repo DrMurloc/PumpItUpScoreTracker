@@ -1,0 +1,10 @@
+<div class="piu-stack" data-gap="12">
+    <StatPicks Label="What lights the faces" Items="SampleLights.Week" @bind-Value="_stat">
+        <Covers>Last 7 days</Covers>
+    </StatPicks>
+    <p class="piu-text" data-size="note" data-tone="muted">@(_stat == SampleStat.Played ? "Everybody who played is lit." : $"Only who earned {SampleLights.Many(_stat)} is lit.")</p>
+</div>
+
+@code {
+    private SampleStat _stat = SampleStat.Titles;
+}

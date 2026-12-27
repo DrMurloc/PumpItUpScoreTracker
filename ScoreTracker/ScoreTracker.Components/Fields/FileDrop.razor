@@ -113,7 +113,7 @@
         OnItsWay => Given is { IsBeingMadeSmaller: false, StartsAgain: false } ? L["Sending"] : HowFar,
         Stopped => HowFar,
         There when Given is { } given => Progress != null ? L["Sent"] : L["{0} is there", given.Name],
-        _ => _wasTakenAway ? L["Removed"] : ""
+        _ => _wasTakenAway ? L["Library: Removed"] : ""
     };
 
     private Task HearAsync(FileGivenEventArgs given)
@@ -138,10 +138,11 @@
 
     private async Task SendAsync()
     {
+        if (Given == null) return;
         var (turn, file) = (++_turn, _file);
         for (var isFirst = true; turn == _turn; isFirst = false)
         {
-            Given = Given! with { HasStopped = false, StartsAgain = false };
+            Given = Given with { HasStopped = false, StartsAgain = false };
             try
             {
                 await OnFile.InvokeAsync(file);
@@ -194,7 +195,7 @@
         <InputFile id="@_id" class="file-in" accept="@Accept" disabled="@Disabled" OnChange="TakeAsync" aria-label="@(OwnName == null && NamedBy == null ? Named : null)" aria-labelledby="@NamedBy" aria-invalid="@(State == Refused ? "true" : null)" aria-describedby="@($"{(State == Refused ? $"{_id}-s " : "")}{_id}-h{(Under == null ? "" : $" {_id}-n")}")" />
         <span class="pic" aria-hidden="true">@if (PreviewUrl != null && State != Refused) {<img src="@PreviewUrl" alt="" />} else {@IconArt.Draw(State == Refused ? "error" : IsForAPhoto ? "image" : "cloud-upload")}</span>
         <span class="words">
-            <span class="say" id="@($"{_id}-s")">@if (State == Refused) {@Refusal} else if (Given is { } given) {@NameOf(given)} else {<span class="wide">@Asks</span><span class="thin">@(IsForAPhoto ? L["Add a photo"] : L["Add a {0} file", Kinds])</span>}</span>
+            <span class="say" id="@($"{_id}-s")">@if (State == Refused) {@Refusal} else if (Given is { } given) {@NameOf(given)} else {<span class="wide">@Asks</span><span class="thin">@(IsForAPhoto ? L["Library: Add a photo"] : L["Add a {0} file", Kinds])</span>}</span>
             <span class="let" aria-hidden="true" data-add="@L["Let go to add it"]" data-change="@L["Let go to change it"]" data-pdf="@L["That’s a PDF"]" data-video="@L["That’s a video"]" data-picture="@L["That’s a picture"]" data-other="@L["That’s another kind of file"]">@L["Let go to add it"]</span>
             <small class="how" id="@($"{_id}-h")">@HowFar</small>
             <button type="button" class="piu-link redo" data-again @onclick="SendAsync">@L["Try again"]</button>
@@ -219,7 +220,7 @@
         get
         {
             var asks = (IsForAPhoto ? L["Drop a photo here, or {0}", WhereTheLinkGoes] : L["Drop a {0} file here, or {1}", Kinds, WhereTheLinkGoes]).Value.Split(WhereTheLinkGoes);
-            return @<text>@asks[0]<u>@L["choose one"]</u>@asks[^1]</text>;
+            return @<text>@asks[0]<u>@L["Library: choose one"]</u>@asks[^1]</text>;
         }
     }
 

@@ -2,8 +2,11 @@ using System.Diagnostics;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using Moq;
 using ScoreTracker.Components;
-using ScoreTracker.Tests.ArchitectureTests;
+using ScoreTracker.Web;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components.Library;
@@ -166,9 +169,9 @@ public sealed class TextFieldTests : ComponentTestBase
     }
 
     [Theory]
-    [InlineData(449, true, null, "51 \u2060left")]
-    [InlineData(450, false, null, "50 \u2060left")]
-    [InlineData(500, false, null, "0 \u2060left")]
+    [InlineData(449, true, null, "51 left")]
+    [InlineData(450, false, null, "50 left")]
+    [InlineData(500, false, null, "0 left")]
     [InlineData(512, false, "", "12 over")]
     public void TheCountComesNearTheEndAndSaysByHowMuchATextIsTooLong(int letters, bool hidden, string? over, string words)
     {
@@ -183,11 +186,9 @@ public sealed class TextFieldTests : ComponentTestBase
     [Fact]
     public void TheCountOfLettersHasATextOfItsOwn()
     {
-        var words = Draw(p => p.Add(f => f.MaxLength, 32)).Find(".count").GetAttribute("data-words")!.Split('|');
-        var taken = SourceTree.ReadAllText("ScoreTracker/ScoreTracker/Resources/App.en-US.resx");
+        Draw(p => p.Add(f => f.MaxLength, 32));
 
-        Assert.All(words, each => Assert.DoesNotContain($"<data name=\"{each}\"", taken, StringComparison.Ordinal));
-        Assert.DoesNotContain("{0}\u00a0left", words);
+        Mock.Get(Services.GetRequiredService<IStringLocalizer<App>>()).Verify(words => words["Library: {0} left"]);
     }
 
     [Fact]

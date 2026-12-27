@@ -67,7 +67,7 @@ internal static class Types
             [Badge2026.BanYaRaisedYouRight] = year => WhatTheyPick.SongsFromBeforeFiesta(year).InPercent >= 16,
             [Badge2026.MainDancer] = year => WhatTheyPick.KPop(year).InPercent >= 20,
             [Badge2026.EverybodysPlayerTwo] = year => WhoTheyPlayWith.PlaysWithSomebody(year).Value >= .2,
-            [Badge2026.JoinedAtTheBar] = year => WhoTheyPlayWith.PlaysWithTheSamePerson(year).InPercent >= 25,
+            [Badge2026.JoinedAtTheBar] = year => WhoTheyPlayWith.PlaysWithTheSamePerson(year.InTheCrowd).InPercent >= 25,
             [Badge2026.TheNationalAnthem] = year => year.ValueOf(Badge2026.TheNationalAnthem) >= .25,
             [Badge2026.NoSecondDates] = year => WhatTheyPlayNext.ChartsNewOnBothGames(year).Value >= .6
         };

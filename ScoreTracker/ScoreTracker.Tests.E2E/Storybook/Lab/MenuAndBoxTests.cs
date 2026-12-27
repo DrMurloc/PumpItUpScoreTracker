@@ -114,7 +114,7 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
         if (engine == Engine.Chrome)
         {
             await Page.Context.GrantPermissionsAsync(["clipboard-read"]);
-            Assert.Equal("https://example.com/odin", await Page.EvaluateAsync<string>("navigator.clipboard.readText()"));
+            Assert.Equal("https://example.com/odin", await Page.EvaluateAsync<string>("navigator.clipboard.readText()").WaitAsync(LongerThanItEverTakes));
         }
 
         await Page.Clock.RunForAsync(1_000);

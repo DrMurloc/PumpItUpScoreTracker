@@ -1,6 +1,8 @@
+using System.IO.Compression;
 using Microsoft.EntityFrameworkCore;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Domain;
+using ScoreTracker.Recaps.Domain.Year2026;
 using ScoreTracker.Recaps.Infrastructure;
 using ScoreTracker.Recaps.Infrastructure.Entities;
 using ScoreTracker.SharedKernel.Enums;
@@ -19,6 +21,8 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
     private static readonly Guid PlayerThree = Guid.NewGuid();
     private static readonly Guid Crew = Guid.NewGuid();
     private static readonly Guid Chart = Guid.NewGuid();
+    private static readonly TheirPart BestPassesAlone = new(new Dictionary<MixEnum, BestPass[]>
+        { [MixEnum.Phoenix2] = [new BestPass(Chart, 950_000)] }, null);
 
     private readonly SqlServerFixture _fixture;
     private readonly EFRecapRepository _recaps;
@@ -39,11 +43,17 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
 
     private Task Save(string edition, DateTimeOffset at, params (Guid UserId, int Plays)[] players)
     {
-        return _recaps.Save(edition, at, players.Select(p => new Recap(p.UserId, new RecapSummary(false),
+        return Save(edition, at, players.Select(p => new Recap(p.UserId, new RecapSummary(false),
             new RecapDeck(new[]
             {
                 new PlainFacts(MixEnum.Phoenix2, p.Plays, 0, 0, 0, 0, 0, new HardestPass(Chart, 21, null), null, null)
-            }))).ToArray(), CancellationToken.None);
+            }))).ToArray());
+    }
+
+    private Task Save(string edition, DateTimeOffset at, params Recap[] recaps)
+    {
+        return _recaps.Save(edition, at, recaps.Select(recap => new WorkedOut(recap.UserId, BestPassesAlone, recap, true)).ToArray(),
+            CancellationToken.None);
     }
 
     private async Task<IReadOnlyList<(string Edition, Guid UserId, string Deck, DateTimeOffset WorkedOutAt)>> Kept()
@@ -56,13 +66,13 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
     private static string DeckOf(int plays)
     {
         return $"{{\"facts\":[{{\"mix\":\"Phoenix2\",\"plays\":{plays},\"chartsPassed\":0,\"sessions\":0,\"days\":0,"
-               + $"\"hoursInSessions\":0,\"hoursOfSongs\":0,\"hardestPass\":{{\"chartId\":\"{Chart}\",\"level\":21}}}}],\"known\":[]}}";
+               + $"\"hoursInSessions\":0,\"hoursOfSongs\":0,\"hardestPass\":{{\"chartId\":\"{Chart}\",\"level\":21}}}}],\"known\":[],\"knownFrom\":{{}}}}";
     }
 
     [Fact]
     [Trait("Verifies", "DECK-004")]
-    [Trait("Verifies", "DECK-005")]
-    public async Task ARunReplacesAPlayersRecapWholeAndAddsTheOnesThatAreNew()
+    [Trait("Verifies", "DECK-027")]
+    public async Task APlayersRecapIsReplacedWholeAndOnesThatAreNewAreAdded()
     {
         await Save(Monday, (PlayerOne, 441));
         await Save("winter-2027", Monday.AddMinutes(-1), (PlayerOne, 9));
@@ -77,29 +87,18 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "DECK-006")]
-    public async Task AnOlderRunNeitherReplacesNorDeletesWhatIsWorkedOutFromNewerScores()
+    [Trait("Verifies", "DECK-009")]
+    [Trait("Verifies", "DECK-027")]
+    public async Task WhoeverIsMarkedAsBehindIsMadeAnewByTheNextStartAndNobodyElseIs()
     {
-        await Save(Tuesday, (PlayerOne, 445));
+        await Save(Monday, (PlayerOne, 1), (PlayerTwo, 1));
 
-        await Save(Monday, (PlayerOne, 442), (PlayerTwo, 7));
-        await _recaps.DeleteAllBut("2026", Monday, new HashSet<Guid> { PlayerTwo }, CancellationToken.None);
+        await _recaps.MarkAsBehind(PlayerOne, CancellationToken.None);
 
-        Assert.Equal(new[] { (PlayerTwo, DeckOf(7)), (PlayerOne, DeckOf(445)) },
-            (await Kept()).Select(r => (r.UserId, r.Deck)));
-    }
-
-    [Fact]
-    [Trait("Verifies", "DECK-005")]
-    public async Task WhoShouldHaveNoneAnyMoreLosesTheirsOfThatRecapAlone()
-    {
-        await Save(Monday, (PlayerOne, 441), (PlayerTwo, 7));
-        await Save("winter-2027", Monday.AddMinutes(-1), (PlayerOne, 9));
-
-        await _recaps.DeleteAllBut("2026", Tuesday, new HashSet<Guid> { PlayerTwo }, CancellationToken.None);
-
-        Assert.Equal(new[] { ("winter-2027", PlayerOne), ("2026", PlayerTwo) },
-            (await Kept()).Select(r => (r.Edition, r.UserId)));
+        var players = await _recaps.GetPlayers("2026", CancellationToken.None);
+        Assert.Equal((0, RulesOf2026.MadeBy), (players[PlayerOne].MadeBy, players[PlayerTwo].MadeBy));
+        Assert.Equal((Monday, true), (players[PlayerOne].WorkedOutAt, players[PlayerOne].Part != null));
+        Assert.False((await _recaps.Get("2026", PlayerOne, CancellationToken.None))!.IsUpToDate);
     }
 
     [Fact]
@@ -110,13 +109,110 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
 
         await _recaps.Delete("2026", PlayerOne, CancellationToken.None);
 
-        Assert.Equal(PlayerTwo, Assert.Single(await Kept()).UserId);
+        Assert.Equal((PlayerTwo, PlayerTwo), (Assert.Single(await Kept()).UserId, Assert.Single(await Everybody()).Key));
+    }
+
+    private Task<IReadOnlyDictionary<Guid, KnownPlayer>> Everybody()
+    {
+        return _recaps.GetPlayers("2026", CancellationToken.None);
+    }
+
+    private Task Save(Guid player, TheirPart? part, Recap? recap = null, bool isCompared = true)
+    {
+        return _recaps.Save("2026", Tuesday, new[] { new WorkedOut(player, part, recap, isCompared) }, CancellationToken.None);
     }
 
     [Fact]
-    [Trait("Verifies", "DECK-006")]
+    [Trait("Verifies", "DECK-027")]
+    [Trait("Verifies", "DECK-028")]
+    public async Task WhatIsKeptOfEverybodyComesBackWithTheirSummaryAndWithWhatMadeIt()
+    {
+        var (fromBefore, withoutARecap) = (Guid.NewGuid(), Guid.NewGuid());
+        await Save(Monday, (PlayerOne, 441), (fromBefore, 7));
+        await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            await database.Set<RecapPartEntity>().Where(p => p.UserId == fromBefore).ExecuteDeleteAsync();
+        }
+
+        await Save("winter-2027", Monday, (PlayerThree, 9));
+        await Save(withoutARecap, BestPassesAlone, isCompared: false);
+
+        var everybody = await Everybody();
+
+        Assert.Equal(new[] { PlayerOne, fromBefore, withoutARecap }.ToHashSet(), everybody.Keys.ToHashSet());
+        Assert.Equal(new BestPass(Chart, 950_000), Assert.Single(everybody[PlayerOne].Part!.BestPasses[MixEnum.Phoenix2]));
+        Assert.Equal((Monday, RulesOf2026.MadeBy, true, true),
+            (everybody[PlayerOne].WorkedOutAt, everybody[PlayerOne].MadeBy, everybody[PlayerOne].IsCompared, everybody[PlayerOne].Summary != null));
+        Assert.Equal((null, null, true), (everybody[fromBefore].Part, everybody[fromBefore].MadeBy, everybody[fromBefore].Summary != null));
+        Assert.Equal((Tuesday, false, null), (everybody[withoutARecap].WorkedOutAt, everybody[withoutARecap].IsCompared, everybody[withoutARecap].Summary));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-028")]
+    public async Task APartThatCantBeReadAnyMoreIsDueAndOneThatCouldntBeMadeIsNot()
+    {
+        await Save(Monday, (PlayerOne, 441));
+        await Save(PlayerTwo, null);
+        await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            using var written = new MemoryStream();
+            await using (var packed = new BrotliStream(written, CompressionLevel.Fastest)) packed.Write("{\"bestPasses\":{},\"year\":{}}"u8);
+            await database.Set<RecapPartEntity>().Where(p => p.UserId == PlayerOne).ExecuteUpdateAsync(p => p.SetProperty(row => row.Part, written.ToArray()));
+        }
+
+        var known = new KnownPlayers((await Everybody()).ToDictionary(),
+            new Dictionary<Guid, DateTimeOffset?> { [PlayerOne] = null, [PlayerTwo] = null });
+
+        Assert.All(known.All.Values, player => Assert.Null(player.Part));
+        Assert.Equal(PlayerOne, Assert.Single(known.WhoIsBehind()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-004")]
+    [Trait("Verifies", "DECK-007")]
+    public async Task WhoShouldHaveNoRecapAnyMoreLosesItAndWhoseCouldntBeWorkedOutKeepsIt()
+    {
+        await Save(Monday, (PlayerOne, 441), (PlayerTwo, 7));
+
+        await Save(PlayerOne, BestPassesAlone);
+        await Save(PlayerTwo, null);
+
+        Assert.Equal((PlayerTwo, DeckOf(7), Monday), Assert.Single((await Kept()).Select(r => (r.UserId, r.Deck, r.WorkedOutAt))));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-008")]
+    public async Task WhatEverybodyWasComparedWithGoesAndTheirRecapsStay()
+    {
+        await Save(Monday, Enumerable.Range(0, EFRecapRepository.PlayersAtOnce + 1).Select(i => (Guid.NewGuid(), i)).ToArray());
+        await Save("winter-2027", Monday, (PlayerOne, 9));
+
+        await _recaps.DeleteParts("2026", CancellationToken.None);
+
+        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        Assert.Equal(("winter-2027", EFRecapRepository.PlayersAtOnce + 2),
+            ((await database.Set<RecapPartEntity>().SingleAsync()).Edition, await database.Set<RecapEntity>().CountAsync()));
+    }
+
+    [Theory]
+    [Trait("Verifies", "DECK-029")]
+    [InlineData(true, 0, true)]
+    [InlineData(false, 0, false)]
+    [InlineData(true, 1, false)]
+    public async Task ARecapSaysWhetherItsComparedWithEverybodyAsTheyAreNow(bool isCompared, int releasesSince, bool isUpToDate)
+    {
+        await Save(PlayerOne, BestPassesAlone, new Recap(PlayerOne, new RecapSummary(false), new RecapDeck(Array.Empty<PlainFacts>())), isCompared);
+        await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            await database.Set<RecapPartEntity>().ExecuteUpdateAsync(p => p.SetProperty(row => row.MadeBy, RulesOf2026.MadeBy - releasesSince));
+        }
+
+        Assert.Equal(isUpToDate, (await _recaps.Get("2026", PlayerOne, CancellationToken.None))!.IsUpToDate);
+    }
+
+    [Fact]
     [Trait("Verifies", "Y26OTHER-013")]
-    public async Task WhatEveryDeckSharesIsOneRowThatAnOlderRunLeavesAlone()
+    public async Task WhatEveryDeckSharesIsOneRow()
     {
         await _recaps.SaveShared("2026", Monday, new RecapShared(1_146), CancellationToken.None);
         await _recaps.SaveShared("2026", Tuesday, new RecapShared(1_147)
@@ -125,7 +221,6 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
             AchievementHolders = new Dictionary<Achievement2026, int> { [Achievement2026.TacoCat] = 152 },
             UsualImport = new UsualImport(89, 72, 15)
         }, CancellationToken.None);
-        await _recaps.SaveShared("2026", Monday, new RecapShared(3), CancellationToken.None);
         Assert.Equal(new UsualImport(89, 72, 15), (await _recaps.GetShared("2026", CancellationToken.None))!.UsualImport);
         Assert.Null(await _recaps.GetShared("winter-2027", CancellationToken.None));
 
@@ -176,7 +271,8 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
                 Plays = 1, Since = new DateOnly(2026, 9, 21), IsUndefeated = true, ChartsByName = new[] { new ScoreOnAMix(MixEnum.Phoenix2, Chart, 931_000) }
             },
             Ahead = new AheadSlide(24, new ScoreOnAMix(MixEnum.Phoenix2, Chart, 931_000), true),
-            HardestPass = new ScoreOnAMix(MixEnum.Rise, Chart, 984_849), Next = WhatComesNext.KeepTheWatcherOpen,
+            HardestPass = new ScoreOnAMix(MixEnum.Rise, Chart, 984_849), Next = WhatComesNext.KeepTheWatcherOpen, Known = new[] { PlayerThree },
+            KnownFrom = new Dictionary<Guid, IReadOnlyList<Guid>> { [Crew] = new[] { PlayerThree } },
             Numbers = new NumbersSlide(new[] { new MixInNumbers(MixEnum.Phoenix2, 442, 452_671, 817), new MixInNumbers(MixEnum.XX, 4, 0, 8) }, true)
             {
                 PercentOfPlayersWithFewerSteps = 66, Judged = new JudgedPlays(430, 473_212, 16_510, 8_316, 3_437, 5_923),
@@ -192,8 +288,7 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
                 Points = 4_315_347_343
             }
         };
-        await _recaps.Save("2026", Monday, new[] { new Recap(PlayerOne, new RecapSummary(false), saved) },
-            CancellationToken.None);
+        await Save("2026", Monday, new Recap(PlayerOne, new RecapSummary(false), saved));
         await Save("winter-2027", Monday, (PlayerOne, 9));
 
         var read = await _recaps.Get("2026", PlayerOne, CancellationToken.None);
@@ -205,7 +300,8 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
         Assert.Equal(saved.Goodbye, read.Deck.Goodbye);
         Assert.Equal(new[] { false, true }, Assert.IsType<WhatHappened.TheGrudgeMatch>(read.Deck.Year!.What).Passes);
         Assert.Equal(53, read.Deck.Year.Players[KindOfYear2026.TheGrudgeMatch]);
-        Assert.Equal(new[] { PlayerTwo, PlayerThree, PlayerThree }, read.Deck.EverybodyInIt());
+        Assert.Equal(new[] { PlayerThree, PlayerTwo, PlayerThree, PlayerThree }, read.Deck.EverybodyInIt());
+        Assert.Equal(new[] { PlayerThree }, read.Deck.KnownFrom[Crew]);
         Assert.Equal(new SetDay(8, 11, DayOfWeek.Saturday),
             Assert.Single(Assert.IsType<BadgeProof.CantItsThursday>(Assert.Single(read.Deck.Type!.Habits).Proof).Days));
         Assert.Equal(saved.Grudge.Passes, read.Deck.Grudge!.Passes);
@@ -269,12 +365,12 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "Y26FLAG-009")]
     public async Task SummariesAreReadForWhoIsAskedForInThatRecapAlone()
     {
-        await _recaps.Save("2026", Monday, new[] { PlayerOne, PlayerTwo, PlayerThree }.Select((player, i) =>
+        await Save("2026", Monday, new[] { PlayerOne, PlayerTwo, PlayerThree }.Select((player, i) =>
             new Recap(player, new RecapSummary(false)
             {
                 Type = (PlayerType2026)i, Year = KindOfYear2026.TheMarathon, Badges = new[] { Badge2026.PumpMashter },
                 Achievements = new Dictionary<Achievement2026, Achieved> { [Achievement2026.AnyDayNow] = new(Chart, 14, null, 996_020) }
-            }, new RecapDeck(Array.Empty<PlainFacts>()))).ToArray(), CancellationToken.None);
+            }, new RecapDeck(Array.Empty<PlainFacts>()))).ToArray());
         await Save("winter-2027", Monday, (PlayerTwo, 9));
 
         var read = await _recaps.GetSummaries("2026", new[] { PlayerTwo, PlayerThree, Guid.NewGuid() }, CancellationToken.None);
@@ -315,31 +411,19 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task WhateverIsReadForAPageOrARunLeavesTheMorningWhereItIs()
+    [Trait("Verifies", "DECK-029")]
+    public async Task WhatAPageReadsLeavesTheOthersPartsWhereTheyAre()
     {
+        await Save(Monday, (PlayerOne, 441));
         var watch = new ReadWatch();
         var recaps = new EFRecapRepository(watch.On(_fixture));
-        var read = new Dictionary<string, Func<Task>>
-        {
-            [nameof(IRecapRepository.Save)] = () => recaps.Save("2026", Monday, new[] { new Recap(PlayerOne, new RecapSummary(false), new RecapDeck(Array.Empty<PlainFacts>())) }, CancellationToken.None),
-            [nameof(IRecapRepository.SaveShared)] = () => recaps.SaveShared("2026", Monday, new RecapShared(1), CancellationToken.None),
-            [nameof(IRecapRepository.Get)] = () => recaps.Get("2026", PlayerOne, CancellationToken.None),
-            [nameof(IRecapRepository.GetShared)] = () => recaps.GetShared("2026", CancellationToken.None),
-            [nameof(IRecapRepository.GetSummaries)] = () => recaps.GetSummaries("2026", null, CancellationToken.None),
-            [nameof(IRecapRepository.DeleteAllBut)] = () => recaps.DeleteAllBut("2026", Monday, new HashSet<Guid>(), CancellationToken.None),
-            [nameof(IRecapRepository.Delete)] = () => recaps.Delete("2026", PlayerOne, CancellationToken.None)
-        };
-        Assert.Equal(typeof(IRecapRepository).GetMethods().Select(method => method.Name).Order(), read.Keys
-            .Concat(new[] { nameof(IRecapRepository.SaveMorning), nameof(IRecapRepository.GetMorning), nameof(IRecapRepository.DeleteMorning) }).Order());
 
-        foreach (var once in new[] { 1, 2 })
-            foreach (var ask in read.Values) await ask();
+        await recaps.Get("2026", PlayerOne, CancellationToken.None);
+        await recaps.GetShared("2026", CancellationToken.None);
+        await recaps.GetSummaries("2026", null, CancellationToken.None);
 
-        Assert.NotEmpty(watch.Reads);
-        Assert.DoesNotContain(watch.Reads, read => read.Sql.Contains("Morning", StringComparison.Ordinal));
-        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
-        Assert.Equal(new[] { "Edition", "Shared", "WorkedOutAt" }, database.Model.FindEntityType(typeof(RecapEditionEntity))!
-            .GetProperties().Select(property => property.Name).Order());
+        Assert.Equal(3, watch.Reads.Count);
+        Assert.DoesNotContain(watch.Reads, read => read.Sql.Contains("[Part]", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -352,6 +436,6 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
 
         await new EFAccountPurgeRepository(_fixture.DbContextFactory).DeleteAllForUser(PlayerOne);
 
-        Assert.Equal(PlayerTwo, Assert.Single(await Kept()).UserId);
+        Assert.Equal((PlayerTwo, PlayerTwo), (Assert.Single(await Kept()).UserId, Assert.Single(await Everybody()).Key));
     }
 }

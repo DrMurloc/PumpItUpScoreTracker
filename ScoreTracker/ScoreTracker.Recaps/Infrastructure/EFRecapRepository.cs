@@ -10,46 +10,77 @@ namespace ScoreTracker.Recaps.Infrastructure;
 
 internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext> factory) : IRecapRepository
 {
-    public int BytesOfAMorningAtOnce { get; init; } = 1_000_000;
+    internal const int PlayersAtOnce = 50;
 
-    public async Task Save(string edition, DateTimeOffset workedOutAt, IReadOnlyCollection<Recap> recaps,
+    public async Task<IReadOnlyDictionary<Guid, KnownPlayer>> GetPlayers(string edition, CancellationToken cancellationToken)
+    {
+        Guid[] players;
+        await using (var database = await factory.CreateDbContextAsync(cancellationToken))
+        {
+            players = await database.Set<RecapPartEntity>().Where(p => p.Edition == edition).Select(p => p.UserId)
+                .Union(database.Set<RecapEntity>().Where(r => r.Edition == edition).Select(r => r.UserId))
+                .ToArrayAsync(cancellationToken);
+        }
+
+        var everybody = new Dictionary<Guid, KnownPlayer>();
+        foreach (var few in players.Chunk(PlayersAtOnce))
+            foreach (var (player, known) in await SmallPieces.ThenRest(() => GetAFew(edition, few, cancellationToken), cancellationToken))
+                everybody[player] = known;
+        return everybody;
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, KnownPlayer>> GetAFew(string edition, Guid[] players,
+        CancellationToken cancellationToken)
+    {
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        var parts = await database.Set<RecapPartEntity>().AsNoTracking()
+            .Where(p => p.Edition == edition && players.Contains(p.UserId)).ToDictionaryAsync(p => p.UserId, cancellationToken);
+        var recaps = await database.Set<RecapEntity>().Where(r => r.Edition == edition && players.Contains(r.UserId))
+            .Select(r => new { r.UserId, r.Summary }).ToDictionaryAsync(r => r.UserId, cancellationToken);
+        return players.ToDictionary(player => player, player =>
+        {
+            var summary = recaps.GetValueOrDefault(player) is { } recap
+                ? RecapJson.ReadWhereItStillCan<RecapSummary>(recap.Summary)
+                : null;
+            if (!parts.TryGetValue(player, out var kept)) return new KnownPlayer(null, summary, DateTimeOffset.MinValue, null, false);
+
+            var part = kept.Part == null ? null : PartOnRecord.ReadWhereItStillCan(kept.Part);
+            var isStillReadable = kept.Part == null || part != null;
+            return new KnownPlayer(part, summary, kept.WorkedOutAt, isStillReadable ? kept.MadeBy : 0, kept.IsCompared);
+        });
+    }
+
+    public async Task Save(string edition, DateTimeOffset workedOutAt, IReadOnlyCollection<WorkedOut> players,
         CancellationToken cancellationToken)
     {
         var started = Stopwatch.GetTimestamp();
-        var players = recaps.Select(r => r.UserId).ToArray();
+        var ids = players.Select(player => player.UserId).ToArray();
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
-        var kept = await database.Set<RecapEntity>()
-            .Where(r => r.Edition == edition && players.Contains(r.UserId))
-            .Select(r => new { r.UserId, r.WorkedOutAt })
-            .ToDictionaryAsync(r => r.UserId, r => r.WorkedOutAt, cancellationToken);
-        foreach (var recap in recaps)
+        var parts = await database.Set<RecapPartEntity>().Where(p => p.Edition == edition && ids.Contains(p.UserId))
+            .Select(p => p.UserId).ToArrayAsync(cancellationToken);
+        var recaps = await database.Set<RecapEntity>().Where(r => r.Edition == edition && ids.Contains(r.UserId))
+            .Select(r => r.UserId).ToArrayAsync(cancellationToken);
+        foreach (var player in players)
         {
-            var isKept = kept.TryGetValue(recap.UserId, out var keptAt);
-            if (isKept && keptAt > workedOutAt) continue;
-
-            var row = new RecapEntity
+            database.Entry(new RecapPartEntity
             {
-                Edition = edition, UserId = recap.UserId, Summary = RecapJson.Write(recap.Summary),
-                Deck = RecapJson.Write(recap.Deck), WorkedOutAt = workedOutAt
-            };
-            if (isKept) database.Update(row);
-            else database.Add(row);
+                Edition = edition, UserId = player.UserId, Part = player.Part == null ? null : PartOnRecord.Write(player.Part),
+                MadeBy = RulesOf2026.MadeBy, WorkedOutAt = workedOutAt, IsCompared = player.IsCompared
+            }).State = parts.Contains(player.UserId) ? EntityState.Modified : EntityState.Added;
+
+            var hasARecap = recaps.Contains(player.UserId);
+            if (player.Recap is { } recap)
+                database.Entry(new RecapEntity
+                {
+                    Edition = edition, UserId = player.UserId, Summary = RecapJson.Write(recap.Summary),
+                    Deck = RecapJson.Write(recap.Deck), WorkedOutAt = workedOutAt
+                }).State = hasARecap ? EntityState.Modified : EntityState.Added;
+            else if (hasARecap && player.Part is { Year: null })
+                database.Remove(new RecapEntity { Edition = edition, UserId = player.UserId });
         }
 
         await database.SaveChangesAsync(cancellationToken);
         await SmallPieces.RestSince(started, cancellationToken);
-    }
-
-    public async Task DeleteAllBut(string edition, DateTimeOffset workedOutAt, IReadOnlySet<Guid> players,
-        CancellationToken cancellationToken)
-    {
-        await using var database = await factory.CreateDbContextAsync(cancellationToken);
-        var older = database.Set<RecapEntity>().Where(r => r.Edition == edition && r.WorkedOutAt <= workedOutAt);
-        var gone = (await older.Select(r => r.UserId).ToArrayAsync(cancellationToken))
-            .Where(id => !players.Contains(id)).ToArray();
-        if (gone.Length == 0) return;
-
-        await older.Where(r => gone.Contains(r.UserId)).ExecuteDeleteAsync(cancellationToken);
     }
 
     public async Task SaveShared(string edition, DateTimeOffset workedOutAt, RecapShared shared,
@@ -61,11 +92,7 @@ internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext>
         if (row == null)
         {
             row = new RecapEditionEntity { Edition = edition };
-            database.AddRange(row, new RecapMorningEntity { Edition = edition });
-        }
-        else if (row.WorkedOutAt > workedOutAt)
-        {
-            return;
+            database.Add(row);
         }
 
         row.Shared = RecapJson.Write(shared);
@@ -82,33 +109,11 @@ internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext>
             : null;
     }
 
-    public async Task SaveMorning(Morning morning, CancellationToken cancellationToken)
-    {
-        var edition = morning.Edition.Key;
-        var written = MorningOnRecord.Write(morning);
-        await using var database = await factory.CreateDbContextAsync(cancellationToken);
-        await database.Set<RecapMorningEntity>().Where(m => m.Edition == edition)
-            .ExecuteUpdateAsync(row => row.SetProperty(m => m.Morning, Array.Empty<byte>()), cancellationToken);
-        foreach (var piece in written.Chunk(BytesOfAMorningAtOnce))
-            await SmallPieces.ThenRest(() => database.Database.ExecuteSqlAsync(
-                $"UPDATE scores.RecapEdition SET Morning.WRITE({piece}, NULL, 0) WHERE Edition = {edition}",
-                cancellationToken), cancellationToken);
-    }
-
-    public async Task<Morning?> GetMorning(string edition, CancellationToken cancellationToken)
+    public async Task MarkAsBehind(Guid userId, CancellationToken cancellationToken)
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
-        return await database.Set<RecapMorningEntity>().Where(m => m.Edition == edition).Select(m => m.Morning)
-            .FirstOrDefaultAsync(cancellationToken) is { } written
-            ? MorningOnRecord.Read(written)
-            : null;
-    }
-
-    public async Task DeleteMorning(string edition, CancellationToken cancellationToken)
-    {
-        await using var database = await factory.CreateDbContextAsync(cancellationToken);
-        await database.Set<RecapMorningEntity>().Where(m => m.Edition == edition && m.Morning != null)
-            .ExecuteUpdateAsync(row => row.SetProperty(m => m.Morning, (byte[]?)null), cancellationToken);
+        await database.Set<RecapPartEntity>().Where(p => p.UserId == userId)
+            .ExecuteUpdateAsync(part => part.SetProperty(p => p.MadeBy, 0), cancellationToken);
     }
 
     public async Task Delete(string edition, Guid userId, CancellationToken cancellationToken)
@@ -116,6 +121,19 @@ internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext>
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
         await database.Set<RecapEntity>().Where(r => r.Edition == edition && r.UserId == userId)
             .ExecuteDeleteAsync(cancellationToken);
+        await database.Set<RecapPartEntity>().Where(p => p.Edition == edition && p.UserId == userId)
+            .ExecuteDeleteAsync(cancellationToken);
+    }
+
+    public async Task DeleteParts(string edition, CancellationToken cancellationToken)
+    {
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        int deleted;
+        do
+        {
+            deleted = await SmallPieces.ThenRest(() => database.Set<RecapPartEntity>().Where(p => p.Edition == edition)
+                .Take(PlayersAtOnce).ExecuteDeleteAsync(cancellationToken), cancellationToken);
+        } while (deleted == PlayersAtOnce);
     }
 
     public async Task<KeptRecap?> Get(string edition, Guid userId, CancellationToken cancellationToken)
@@ -124,12 +142,18 @@ internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext>
         var kept = await (from recap in database.Set<RecapEntity>()
             where recap.Edition == edition && recap.UserId == userId
             from shared in database.Set<RecapEditionEntity>().Where(e => e.Edition == recap.Edition).DefaultIfEmpty()
-            select new { recap.Summary, recap.Deck, recap.WorkedOutAt, Shared = shared == null ? null : shared.Shared })
+            select new
+            {
+                recap.Summary, recap.Deck, recap.WorkedOutAt, Shared = shared == null ? null : shared.Shared,
+                IsUpToDate = database.Set<RecapPartEntity>().Any(p =>
+                    p.Edition == recap.Edition && p.UserId == recap.UserId && p.IsCompared && p.MadeBy == RulesOf2026.MadeBy)
+            })
             .FirstOrDefaultAsync(cancellationToken);
         return kept == null
             ? null
             : new KeptRecap(RecapJson.Read<RecapSummary>(kept.Summary)!, RecapJson.Read<RecapDeck>(kept.Deck)!,
-                kept.Shared == null ? new RecapShared(0) : RecapJson.Read<RecapShared>(kept.Shared)!, kept.WorkedOutAt);
+                kept.Shared == null ? new RecapShared(0) : RecapJson.Read<RecapShared>(kept.Shared)!, kept.WorkedOutAt,
+                kept.IsUpToDate);
     }
 
     public async Task<IReadOnlyDictionary<Guid, RecapSummary>> GetSummaries(string edition,

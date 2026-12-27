@@ -18,9 +18,13 @@
 @using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.Contracts
 
-@if (_instead != null)
+@if (_isNew)
 {
-    <AccountPage Opens="_instead"></AccountPage>
+    if (CurrentUser.IsLoggedIn)
+    {
+        <AccountPage Opens="DeleteSetting.Setting"></AccountPage>
+    }
+
     return;
 }
 
@@ -195,12 +199,16 @@
         Array.Empty<ScoreTracker.CommunityTools.Contracts.ToolRecord>();
 
 
-    private AccountSetting? _instead;
+    private bool _isNew;
 
     protected override async Task OnInitializedAsync()
     {
-        _instead = Features.IsOn(FeatureToggle.AccountPage) ? AccountSettings.Built("delete") : null;
-        if (_instead != null) return;
+        _isNew = Features.IsOn(FeatureToggle.AccountPage);
+        if (_isNew)
+        {
+            if (!CurrentUser.IsLoggedIn) Nav.NavigateTo("/Login");
+            return;
+        }
 
         await ReloadMixes();
     }

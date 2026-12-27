@@ -9,7 +9,9 @@ using ScoreTracker.Storybook.Pages.Decks;
 using ScoreTracker.Storybook.Pages.Feedback;
 using ScoreTracker.Storybook.Pages.Fields;
 using ScoreTracker.Storybook.Pages.GettingStarted;
+using ScoreTracker.Storybook.Pages.Graphs;
 using ScoreTracker.Storybook.Pages.Layout;
+using ScoreTracker.Storybook.Pages.Lights;
 using ScoreTracker.Storybook.Pages.Overlays;
 using ScoreTracker.Storybook.Pages.Players;
 using ScoreTracker.Storybook.Pages.Progress;
@@ -361,6 +363,7 @@ public static class Stories
             Lede = "What a list says when there is nothing in it, and what to do about it.",
             OtherWords = "no results blank zero placeholder nothing found nothing here",
             Components = [typeof(EmptyState)],
+            Records = [typeof(AppliedFilter)],
             Picture = EmptyStatePage.Picture
         },
         new("Gate", "Gate", typeof(GatePage), Components, "Feedback")
@@ -402,6 +405,17 @@ public static class Stories
             Components = [typeof(DangerForm)],
             Picture = DangerFormPage.Picture,
             PictureWidth = 460
+        },
+        new("Table", "Table", typeof(TablePage), Components, "Data")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "Rows and columns, for numbers you want to compare or sort.",
+            OtherWords = "data grid columns sort header sticky simple cells matrix",
+            Components = [typeof(Table<>)],
+            Records = [typeof(Column<>), typeof(SortBy)],
+            Playground = TablePage.Playground,
+            Picture = TablePage.Picture,
+            PictureWidth = 340
         },
         new("Pager", "Pager", typeof(PagerPage), Components, "Data")
         {
@@ -454,6 +468,16 @@ public static class Stories
             Picture = TagPage.Picture,
             PictureWidth = 280
         },
+        new("ListBar", "List bar", typeof(ListBarPage), Components, "Data")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "The line above a list: how many there are, what is filtered, how it’s sorted and how it’s shown.",
+            OtherWords = "toolbar filter sort filters drawer applied chips clear all count facets search density",
+            Components = [typeof(ListBar), typeof(FilterPanel), typeof(FilterGroup)],
+            Records = [typeof(AppliedFilter), typeof(Choice<>), typeof(SortBy)],
+            Picture = ListBarPage.Picture,
+            PictureWidth = 430
+        },
         new("CodeBlock", "Code block", typeof(CodeBlockPage), Components, "Data")
         {
             Lede = "Text for a computer, with a copy button, and secrets that show once.",
@@ -462,6 +486,68 @@ public static class Stories
             WorksWith = WorksWith.TheScript,
             Picture = CodeBlockPage.Picture,
             PictureWidth = 440
+        },
+        new("GraphCard", "Graph card", typeof(GraphCardPage), Components, "Graphs")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "The frame around every graph: its name, the answer in one sentence, the key, and what to say when there isn’t enough to draw.",
+            OtherWords = "chart graph legend tooltip axis visualization apex data table figure",
+            Components = [typeof(GraphCard)],
+            Records = [typeof(GraphKey)],
+            Playground = GraphCardPage.Playground,
+            Picture = GraphCardPage.Picture,
+            PictureWidth = 420
+        },
+        new("LineGraph", "Line graph", typeof(LineGraphPage), Components, "Graphs")
+        {
+            WorksWith = WorksWith.TheScript,
+            Lede = "How a number moved, over time or over levels.",
+            OtherWords = "line area step trend sparkline history over time apexcharts timeline",
+            Components = [typeof(LineGraph)],
+            Records = [typeof(GraphLine), typeof(Axis), typeof(Written), typeof(GraphMark), typeof(GraphPoint)],
+            Playground = LineGraphPage.Playground,
+            Picture = LineGraphPage.Picture,
+            PictureWidth = 420
+        },
+        new("BarGraph", "Bar graph", typeof(BarGraphPage), Components, "Graphs")
+        {
+            WorksWith = WorksWith.TheScript,
+            Lede = "How much of each: bars beside each other or under each other.",
+            OtherWords = "bars columns stacked histogram distribution breakdown parts share percentage",
+            Components = [typeof(BarGraph)],
+            Records = [typeof(GraphBar), typeof(GraphPart), typeof(Axis), typeof(GraphMark)],
+            Playground = BarGraphPage.Playground,
+            Picture = BarGraphPage.Picture,
+            PictureWidth = 420
+        },
+        new("StatPicks", "Stat picks", typeof(StatPicksPage), Components, "Lights")
+        {
+            Lede = "A row of numbers to press: one of them is on, and lights up the rest of the page.",
+            OtherWords = "stats metric switch toggle filter pills chips kpi tabs swipe row of stats",
+            Components = [typeof(StatPicks<>)],
+            Records = [typeof(Choice<>)],
+            WorksWith = WorksWith.TheScript,
+            Picture = StatPicksPage.Picture,
+            PictureWidth = 330
+        },
+        new("DayBars", "Day bars", typeof(DayBarsPage), Components, "Lights")
+        {
+            Lede = "Four weeks as 28 bars. Drag them, press one or play them to see any of those days.",
+            OtherWords = "timeline slider scrubber histogram bar chart sparkline play days weeks activity",
+            Components = [typeof(DayBars)],
+            Records = [typeof(DayBar)],
+            WorksWith = WorksWith.TheScript,
+            Picture = DayBarsPage.Picture
+        },
+        new("AskBar", "Ask bar", typeof(AskBarPage), Components, "Lights")
+        {
+            Lede = "One question at the top of a page, with the one button that answers it, and often “Not now”.",
+            OtherWords = "banner prompt nudge invite onboarding dismiss call to action not now later",
+            Components = [typeof(AskBar)],
+            WorksWith = WorksWith.TheScript,
+            Playground = AskBarPage.Playground,
+            Picture = AskBarPage.Picture,
+            PictureWidth = 340
         },
         new("SignInChoices", "Sign-in choices", typeof(SignInChoicesPage), Components, "Shell")
         {
@@ -676,6 +762,35 @@ public static class Stories
             Components = [typeof(PlaystyleTag)],
             Playground = PlaystyleTagPage.Playground,
             Picture = PlaystyleTagPage.Picture
+        },
+        new("FaceField", "Face field", typeof(FaceFieldPage), GameComponents, "Lights")
+        {
+            Lede = "The faces of one community: the last to play in the middle, and the further out, the longer ago.",
+            OtherWords = "members avatars activity cluster bubble cloud who played presence community people streak",
+            Components = [typeof(FaceField<>)],
+            Records = [typeof(FieldPlayer)],
+            WorksWith = WorksWith.TheScript,
+            Picture = FaceFieldPage.Picture,
+            PictureWidth = 390
+        },
+        new("LightMap", "Light map", typeof(LightMapPage), GameComponents, "Lights")
+        {
+            Lede = "Where everybody plays, on a night map: one light for each player, and closer on a press.",
+            OtherWords = "world map globe countries regions states night lights zoom activity communities who played heat map dots",
+            Components = [typeof(LightMap)],
+            Records = [typeof(LightPlace), typeof(LightCommunity), typeof(LightLegend), typeof(WaitingLight)],
+            WorksWith = WorksWith.TheScript,
+            Picture = LightMapPage.Picture,
+            PictureWidth = 390
+        },
+        new("LightDisc", "Light disc", typeof(LightDiscPage), GameComponents, "Lights")
+        {
+            Lede = "One community as a small round heap of lights.",
+            OtherWords = "community icon activity dots cluster circle sparkline who played",
+            Components = [typeof(LightDisc)],
+            WorksWith = WorksWith.TheScript,
+            Playground = LightDiscPage.Playground,
+            Picture = LightDiscPage.Picture
         },
         new("Board", "Board", typeof(BoardPage), GameComponents, "Boards")
         {

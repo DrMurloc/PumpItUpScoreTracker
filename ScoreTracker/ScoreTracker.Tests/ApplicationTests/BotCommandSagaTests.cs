@@ -62,7 +62,8 @@ public sealed class BotCommandSagaTests
     private BotCommandSaga Saga() =>
         new(_bot.Object, _communities.Object, _feeds.Object, _mediator.Object, _currentUser.Object,
             _localizer.Object, _roleConfiguration.Object, _discordRoles.Object,
-            FakeDateTime.At(Now).Object, _bus.Object, NullLogger<BotCommandSaga>.Instance);
+            FakeDateTime.At(Now).Object, _bus.Object, NullLogger<BotCommandSaga>.Instance,
+            ACommunityMap.FinderOver(_communities, _currentUser));
 
     private static HandleBotInteractionCommand Invoke(string[] path, Dictionary<string, string> options,
         bool canManage = false, string? userLocale = null) =>

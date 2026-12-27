@@ -50,7 +50,7 @@ public sealed class PiuGameLoginTests : IAsyncLifetime
             await page.Locator("input[name='username']")
                 .FillAsync(PiuGameLoginFlow.Username, new LocatorFillOptions { Timeout = 30_000 });
             await page.Locator("input[name='password']").FillAsync(PiuGameLoginFlow.Password);
-            await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Log In" }).ClickAsync();
+            await PiuGameLoginFlow.PressLogInAsync(page);
 
             await page.WaitForURLAsync(u => new Uri(u).AbsolutePath == "/Account",
                 new PageWaitForURLOptions { Timeout = 60_000 });
@@ -72,7 +72,7 @@ public sealed class PiuGameLoginTests : IAsyncLifetime
         await _page.Locator("input[name='username']")
             .FillAsync(PiuGameLoginFlow.Username, new LocatorFillOptions { Timeout = 30_000 });
         await _page.Locator("input[name='password']").FillAsync(PiuGameLoginFlow.Password);
-        await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Log In" }).ClickAsync();
+        await PiuGameLoginFlow.PressLogInAsync(_page);
 
         await _page.WaitForURLAsync(u => new Uri(u).AbsolutePath == "/Setup",
             new PageWaitForURLOptions { Timeout = 60_000 });
@@ -131,7 +131,7 @@ public sealed class PiuGameLoginTests : IAsyncLifetime
         await PiuGameLoginFlow.OpenFormAsync(_page);
         await _page.Locator("input[name='username']").FillAsync("e2euser");
         await _page.Locator("input[name='password']").FillAsync("wrong-password");
-        await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Log In" }).ClickAsync();
+        await PiuGameLoginFlow.PressLogInAsync(_page);
 
         await Expect(_page.GetByText("Invalid username or password"))
             .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });

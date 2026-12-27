@@ -1,0 +1,138 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@using System.Text.Json
+@attribute [Says("It’s handed counts, and never says whose a light is. The browser lays it out, comes closer and lights it. Without `InsideChanged` and `ValueChanged` it goes on working when the connection is gone, and a script of the page hears of every press and hands over the numbers of another stat or day.")]
+@attribute [AnswersKey("Tab", "To the places, on to the row at the foot, and out again.")]
+@attribute [AnswersKey("Arrows", "To the nearest place that way. In the row, to the next one and back.")]
+@attribute [AnswersKey("Enter, Space", "Comes closer, or picks it. A second press lets it go.")]
+@attribute [AnswersKey("Escape", "Lets go of what’s picked, then goes back to the whole world.")]
+@inject IStringLocalizer L
+
+<section @attributes="More" class="piu-lightmap" aria-label="@Label" data-script="@Assets[LibraryFiles.Folder + LibraryFiles.MapScript]" data-hears="@Heard" data-holds="@($"{Level}\n{Picked}")" data-earned="@Earned.When()" data-day="@OnADay.When()" data-you="@You" data-local="@((!IsHeard).When())" @onlightpicked="Hearing">
+    <canvas aria-hidden="true"></canvas>
+    <button type="button" class="back" hidden="@(Level == null)">@IconArt.Draw(IconName.Back)@L["World"]</button>
+    <ul class="places" data-level="" hidden="@(Level != null)" aria-label="@L["The world in eight places. The arrow keys go from one to the next"]">@Drawn(Places)</ul>
+    @foreach (var place in Places.Where(place => place.Inside.Count > 0))
+    {
+        <ul @key="place.Key" class="places" data-level="@place.Key" data-states="@place.HasStates.When()" hidden="@(Level != place.Key)" aria-label="@($"{L[place.HasStates ? "{0}, its states. The arrow keys go from one to the next" : "{0}, its countries. The arrow keys go from one to the next", place.Name]}. {L["Escape goes back to the world"]}")">@Drawn(place.Inside)</ul>
+    }
+    @if (Waiting != null)
+    {
+        <button type="button" class="waiting" commandfor="@Waiting.Opens" command="show-modal" data-also="@Waiting.AlsoInside" hidden="@(Level != null && Level != Waiting.AlsoInside)"><span class="piu-spark" aria-hidden="true"></span><span>@L["Your light"]<b>@Waiting.Words</b></span></button>
+    }
+    <p class="legend" aria-hidden="true"><b>@L["Each light is a player"]</b><span data-v="2"><i>@Legend.Today</i><i data-then>@L["that day"]</i></span><span data-v="1"><i>@Legend.LastDays</i><i data-then>@L["the week before"]</i></span><span data-v="0"><i>@Legend.Before</i><i data-then>@L["the others"]</i></span></p>
+    <span class="face" aria-hidden="true"></span>
+    <span class="fly" aria-hidden="true" hidden></span>
+    <ul class="row" aria-label="@L["World, then the communities. The arrow keys go from one to the next"]">
+        <li class="globe">@AtTheFoot(World, null)</li>
+        @foreach (var community in Communities)
+        {
+            <li @key="community.Key">@AtTheFoot(community, $"--c:var(--mono-{Monogram.HueOf(community.Name)})")</li>
+        }
+    </ul>
+</section>
+
+@code {
+    private readonly Pick<string?> _level = new();
+    private readonly Pick<string?> _picked = new();
+
+    private int _heard;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What it’s a map of. Read aloud, not drawn: “Where people play”.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What it opens on. The Tab key gets to the first of them. A place nobody lives in is left out, but for a state: that one is two faint letters.")]
+    public IReadOnlyList<LightPlace> Places { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The first at the foot. Its lines run to every place where somebody is lit, and inside a place it leads back.")]
+    public LightCommunity World { get; set; } = null!;
+
+    [Parameter]
+    [Says("The others at the foot, in the order they stand there.")]
+    public IReadOnlyList<LightCommunity> Communities { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The words under the map that the page has to give it.")]
+    public LightLegend Legend { get; set; } = null!;
+
+    [Parameter]
+    [Says("The `Key` of the place the reader is inside. Without it, it’s the whole world.")]
+    public string? Inside { get; set; }
+
+    [Parameter]
+    [Says("The `Key` of the place or the community that’s picked. A place that’s picked has its page’s card beside the map, and a community its lines on it.")]
+    public string? Value { get; set; }
+
+    [Parameter]
+    [Says("Gold, for a stat somebody earned. Without it the lights have the mix’s own color, for who played.")]
+    public bool Earned { get; set; }
+
+    [Parameter]
+    [Says("The numbers are one day’s and not the last 7 days’, and the words under the map say so.")]
+    public bool OnADay { get; set; }
+
+    [Parameter]
+    [Says("The `Key` of the country or state the reader’s own light is in. When it changes, the light flies there, and the map comes as close as that takes.")]
+    public string? You { get; set; }
+
+    [Parameter]
+    [Says("The reader’s own light, when it has no place yet.")]
+    public WaitingLight? Waiting { get; set; }
+
+    [Parameter]
+    [Says("The reader came closer, to the place with this key, or went back to the whole world: nothing.")]
+    public EventCallback<string?> InsideChanged { get; set; }
+
+    [Parameter]
+    [Says("Another place or community is picked, or none.")]
+    public EventCallback<string?> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string? Level => _level.Or(Inside);
+
+    private string? Picked => _picked.Or(Value);
+
+    private bool IsHeard => InsideChanged.HasDelegate || ValueChanged.HasDelegate;
+
+    private int? Heard => RendererInfo.IsInteractive && IsHeard ? _heard : null;
+
+    private EventCallback<LightPickedEventArgs> Hearing => IsHeard ? EventCallback.Factory.Create<LightPickedEventArgs>(this, HearAsync) : default;
+
+    private int LightsIn(LightPlace place) => place.Inside.Count > 0 ? place.Inside.Sum(LightsIn) : Math.Max(place.Lights, place.Key == You ? 1 : 0);
+
+    private static string At(LightPlace place) => string.Create(CultureInfo.InvariantCulture, $"{place.Across:0.####} {place.Down:0.####}");
+
+    private static string Around(LightGroup group) => string.Join(", ", new[] { "", group.Yours }.OfType<string>());
+
+    private RenderFragment Drawn(IReadOnlyList<LightPlace> places) => @<text>@foreach (var (place, at) in places.Select((place, at) => (place, at)))
+    {
+        var lights = LightsIn(place);
+        if (lights == 0)
+        {
+            <li @key="place.Key" data-at="@At(place)" data-letters="@place.Letters" hidden></li>
+            continue;
+        }
+
+        <li @key="place.Key" data-at="@At(place)">
+            <button type="button" data-of="@place.Key" data-name="@place.Name" data-letters="@place.Letters" data-lights="@lights" data-bright="@place.Bright" data-lit="@place.Lit" data-figure="@place.Figure" data-said="@place.Said" data-notset="@place.IsNotSet.When()" data-opens="@((place.Inside.Count > 0).When())"
+                    aria-pressed="@(place.Inside.Count > 0 ? null : place.Key == Picked ? "true" : "false")" tabindex="@(at == 0 ? 0 : -1)"><span class="name" aria-hidden="true">@place.Name</span><b aria-hidden="true">@place.Figure</b><span class="piu-hide">@place.Name, @place.About, <span class="said">@place.Said</span>@Around(place)@(place.Inside.Count == 0 ? null : $". {(place.HasStates ? L["Opens its states"] : L["Opens its countries"])}")</span></button>
+        </li>
+    }</text>;
+
+    private RenderFragment AtTheFoot(LightCommunity one, string? color) => @<button type="button" data-of="@one.Key" data-homes="@(one == World ? null : JsonSerializer.Serialize(one.Homes))" data-from="@one.From" data-figure="@one.Figure" data-said="@one.Said" data-yours="@((one.Yours != null).When())" style="@color" aria-pressed="@(one.Key == Picked ? "true" : "false")" tabindex="@(one == World ? 0 : -1)">@if (one == World) {<span class="orb" aria-hidden="true">@IconArt.Draw(IconName.OfficialPlace)</span>} else {<LightDisc Lights="one.Lights" Bright="one.Bright" Lit="one.Lit" Earned="Earned" HasYou="@(one.Yours != null)" Size="46" />}<b aria-hidden="true">@one.Figure</b><span class="name" aria-hidden="true">@one.Name</span><span class="piu-hide">@one.Name, @one.About, <span class="said">@one.Said</span>@Around(one)@if (one == World) {<span data-back hidden="@(Level == null)">. @L["Back to the whole world"]</span>}</span></button>;
+
+    private Task HearAsync(LightPickedEventArgs pick)
+    {
+        _heard = pick.Number;
+        return Task.WhenAll(pick.Inside == Level ? Task.CompletedTask : _level.TellAsync(pick.Inside, InsideChanged), pick.To == Picked ? Task.CompletedTask : _picked.TellAsync(pick.To, ValueChanged));
+    }
+}

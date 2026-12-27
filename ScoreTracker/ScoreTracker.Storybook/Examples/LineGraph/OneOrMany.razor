@@ -1,0 +1,8 @@
+<div class="pg-row">
+    <GraphCard Title="PUMBILITY" Answer="Your first week." Size="Size.Small" Help="@("Your PUMBILITY at the end of each week.")">
+        <LineGraph Label="PUMBILITY, by week" Series="@([new("PUMBILITY", [17_737.55])])" XAxis="SampleGraphs.LastWeek" YAxis="SampleGraphs.Pumbility" />
+    </GraphCard>
+    <GraphCard Title="PUMBILITY" Answer="Up 397 since 29 July." Size="Size.Small" Help="@("Your PUMBILITY at the end of each day.")">
+        <LineGraph Label="PUMBILITY, by day" Series="@([new("PUMBILITY", SampleGraphs.DayByDay)])" XAxis="SampleGraphs.EveryDay" YAxis="SampleGraphs.Pumbility" />
+    </GraphCard>
+</div>

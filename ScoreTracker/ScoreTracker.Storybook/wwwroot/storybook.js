@@ -114,7 +114,7 @@
 
   PIU.arrives('[data-drawn] [popover]:not([data-shut] *)', box => {
     const by = $(`[popovertarget="${box.id}"]`); box.removeAttribute('popover'); box.dataset.inline = ''; if (box.closest('.ex-phone, [data-drawn=sheet]')) box.dataset.sheet = ''; if (!by) return; by.removeAttribute('popovertarget'); by.dataset.opened = '';
-    if (by.closest('.piu-chart, .piu-chartrow')) by.closest('.pg-scene, [data-drawn=sheet]')?.append(box);
+    if (by.closest('.piu-chart, .piu-chartrow, .piu-table, .piu-dialog')) by.closest('.pg-scene, [data-drawn=sheet]')?.append(box);
     const scene = by.closest('.pg-scene'); if (!scene) return;
     const hang = () => {
       box.style.left = box.style.top = '0'; const o = box.getBoundingClientRect(), at = PIU.spotOf(by), room = scene.getBoundingClientRect(), isPhone = scene.matches('.pg-phone'), k = isPhone ? room.width / scene.offsetWidth || 1 : 1;
@@ -164,6 +164,11 @@
     new ResizeObserver(() => { const room = Math.min(640, Math.round(range.offsetWidth)), isFull = range.value === range.max; if (!room) return; range.max = room; if (isFull || range.value > room) range.value = room; draw(); }).observe(range);
   });
   PIU.arrives('[data-starts-in]', pane => { pane.scrollTop += $(pane.dataset.startsIn, pane).getBoundingClientRect().top - pane.getBoundingClientRect().top; });
+  PIU.arrives('[data-reads-at]', card => {
+    const stop = $$('.plot [data-stop]', card)[card.dataset.readsAt], { left, top, width, height } = stop.getBoundingClientRect();
+    stop.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: left + width / 2, clientY: top + height / 2 }));
+  });
+  PIU.arrives('[data-scrolled] .scroll', pane => { pane.scrollLeft = pane.closest('[data-scrolled]').dataset.scrolled; });
   addEventListener('load', () => $$('[data-presses]').forEach(box => $(box.dataset.presses, box).click()));
 
   $$('[data-types]').forEach(by => by.addEventListener('click', () => {
@@ -271,7 +276,7 @@
   $$('[data-scaled]').forEach(page => scaled.observe(page.parentElement));
 
   document.addEventListener('change', e => { const set = e.target.closest?.('[data-turns-to]'); if (set) $$('[data-turn]', set.closest('[data-turns]')).forEach((page, at) => { page.hidden = $$('input', set)[at] !== e.target; }); });
-  $$('[data-tells]').forEach(says => {
+  $$('.pg-tell[data-tells]').forEach(says => {
     const phone = says.previousElementSibling, pages = $$('[data-turn]', phone);
     const tell = () => {
       const page = pages.find(each => !each.hidden), first = $('[data-first]', page), high = Math.round($('.piu-pagehead', page).getBoundingClientRect().height); if (!high) return;
@@ -414,7 +419,7 @@
   PIU.arrives('.live:not([inert]) [data-begins-by]', box => $(box.dataset.beginsBy, box)?.click());
   PIU.arrives('.live:not([inert])', live => { const box = live.closest('[data-asks-at]'); if (box) PIU.asks($$('.piu-confirm', live)[box.dataset.asksAt]); });
   $$('[data-card]').forEach(place => {
-    const still = $('#components-reconnect-modal').cloneNode(true); for (const name of ['id', 'popover', 'role']) still.removeAttribute(name); $$('[id]', still).forEach((number, at) => { number.removeAttribute('id'); number.textContent = [place.dataset.attempt, 12][at]; });
+    const still = $('#components-reconnect-modal').cloneNode(true); for (const name of ['id', 'popover', 'role']) still.removeAttribute(name); $$('[id]', still).forEach(number => { number.textContent = number.id.endsWith('attempt') ? place.dataset.attempt : 12; number.removeAttribute('id'); });
     Object.assign(still.dataset, { state: place.dataset.card, inline: '' }); if (place.dataset.typed !== undefined) still.dataset.typed = ''; place.replaceWith(still);
   });
   $$('[data-box-of]').forEach(place => { const box = PIU.handBox($(place.dataset.boxOf)); box.dataset.inline = ''; box.removeAttribute('popover'); place.replaceWith(box); });
