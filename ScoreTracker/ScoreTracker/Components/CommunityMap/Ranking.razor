@@ -1,0 +1,140 @@
+@using ScoreTracker.SharedKernel.ValueTypes
+
+<Panel Flush="true" data-cm-ranking>
+    <div class="cm-boardbar">
+        @if (Answers.Boards.Count > 1)
+        {
+            <Segmented T="BoardKind" Block="true" Label="@L["Communities: Board"]" Items="Answers.Boards.Select(kind => new Choice<BoardKind>(kind, NameOf(kind))).ToArray()" Value="Kind" ValueChanged="KindChanged" />
+        }
+        @if (Answers.Guests > 0)
+        {
+            <Switch Label="@L["Show Regional Guests"]" Value="WithGuests" ValueChanged="WithGuestsChanged" data-cm-guests />
+        }
+        @if (Moved is { Length: > 0 } moved)
+        {
+            <p class="cm-moved">@moved</p>
+        }
+    </div>
+    <div class="cm-board" data-cm-board="@Kind">
+        <Board @key="(Kind, WithGuests)" T="RankedPlayer" Rows="_rows.Skip((At - 1) * PerPage).Take(PerPage).ToArray()" Columns="_columns" You="_rows.FirstOrDefault(row => row.Here.IsYou)" Count="_rows.Count" Page="At"
+               PageHref="PageHref" Under="@(Kind == BoardKind.CoOp ? null : Opened)" Empty="@L["Nobody has a score here yet."]" aria-label="@($"{Answers.Group.Name}, {NameOf(Kind)}")" />
+    </div>
+</Panel>
+
+@code {
+    public const int PerPage = 50;
+
+    private const int DaysThatCountAsNew = 30;
+
+    private IReadOnlyList<RankedPlayer> _rows = [];
+    private IReadOnlyList<BoardColumn> _columns = [];
+
+    [Parameter] [EditorRequired] public CommunityAnswers Answers { get; set; } = null!;
+
+    [Parameter] public BoardKind Kind { get; set; }
+
+    [Parameter] public EventCallback<BoardKind> KindChanged { get; set; }
+
+    [Parameter] public bool WithGuests { get; set; }
+
+    [Parameter] public EventCallback<bool> WithGuestsChanged { get; set; }
+
+    [Parameter] public int Page { get; set; } = 1;
+
+    [Parameter] [EditorRequired] public Func<int, string> PageHref { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public RenderFragment<RankedPlayer> Opened { get; set; } = null!;
+
+    private int At => Math.Clamp(Page, 1, Math.Max(1, (_rows.Count + PerPage - 1) / PerPage));
+
+    protected override void OnParametersSet()
+    {
+        _rows = Answers.Rank(Kind, WithGuests).Select(row => row.Here.IsGuest ? row with { Tag = L["Guest"] } : row).ToArray();
+        _columns = ColumnsOf().ToArray();
+    }
+
+    private string? Moved
+    {
+        get
+        {
+            var changed = Answers.Rank(Answers.Boards[0], false).Count(row => row.Was != null && row.Was != row.Place);
+            var since = Answers.Now.AddDays(-DaysThatCountAsNew);
+            var seen = Answers.Players.Where(player => !player.IsGuest).Select(player => player.User.Id).ToHashSet();
+            var joined = Answers.Group.Kind == GroupKind.BigRegion ? 0 : Answers.Community.Members.Count(member => member.JoinedAt > since && seen.Contains(member.UserId));
+            return string.Join(" · ", new[]
+            {
+                changed == 0 ? null : changed == 1 ? L["{0} place changed in 7 days", 1] : L["{0} places changed in 7 days", changed.ToString("N0")],
+                joined == 0 ? null : joined == 1 ? L["Communities: {0} joined in 30 days (one)", 1] : L["{0} joined in 30 days", joined.ToString("N0")]
+            }.OfType<LocalizedString>());
+        }
+    }
+
+    private string NameOf(BoardKind kind) => kind switch
+    {
+        BoardKind.Singles => L["Singles"],
+        BoardKind.Doubles => L["Doubles"],
+        BoardKind.CoOp => L["CoOp"],
+        BoardKind.NetScore => L["Net Score"],
+        _ => L["Communities: Combined"]
+    };
+
+    private IEnumerable<BoardColumn> ColumnsOf()
+    {
+        if (Kind is not (BoardKind.CoOp or BoardKind.NetScore)) yield return new BoardColumn(L["Last 7 days"], WeekOf) { Drop = 2 };
+        if (Answers.Mix.UsesPhoenix2Pumbility()) yield return new BoardColumn(L["Communities: Title"], TitleOf) { Drop = 2 };
+        yield return new BoardColumn(L["Communities: Charts"], row => row.Here.Charts?.ToString("N0") ?? "—") { Drop = 1, Quiet = true };
+        yield return Kind switch
+        {
+            BoardKind.CoOp => new BoardColumn(L["Communities: Completion"], row => Answers.CoOpCompletion.TryGetValue(row.Here.User.Id, out var share) ? share.ToString("P0") : "—") { Quiet = true },
+            BoardKind.NetScore => new BoardColumn(L["Comp Lv"], row => row.Here.Row!.Legacy is { } grades ? $"{grades.TripleS} / {grades.DoubleS} / {grades.SingleS} / {grades.A}" : "—") { Drop = 3, Quiet = true },
+            _ => new BoardColumn(L["Comp Lv"], row => LevelOf(row).ToString("0.00")) { Drop = 3, Quiet = true }
+        };
+        yield return Kind switch
+        {
+            BoardKind.CoOp => new BoardColumn(L["CO-OP Rating"], row => row.Rating.ToString("N0")),
+            BoardKind.NetScore => new BoardColumn(L["Net Score"], row => row.Here.Row!.Legacy is { Scored: > 0 } ? row.Rating.ToString("N0") : L["no scores"].Value),
+            _ => new BoardColumn(L["PUMBILITY"], RatingOf)
+        };
+    }
+
+    private double LevelOf(RankedPlayer row) => Kind switch
+    {
+        BoardKind.Singles => row.Here.Row!.SinglesCompetitiveLevel,
+        BoardKind.Doubles => row.Here.Row!.DoublesCompetitiveLevel,
+        _ => row.Here.Row!.CompetitiveLevel
+    };
+
+    private RenderFragment WeekOf(RankedPlayer row) => @<span class="cm-week" data-cm-light="@LightOf(row)" data-cm-under="@(row.Here.IsGuest || row.DaysThisWeek.Count > 0 || row.HasRisen ? "" : null)">
+        @if (row.Here.IsGuest)
+        {
+            <span class="cm-visit">@L["Guest"]</span>
+        }
+        @if (row.DaysThisWeek is { Count: > 0 } days)
+        {
+            <span class="cm-lamps"><span class="piu-hide">@(days.Count == 1 ? L["Played on {0} day of the last 7", 1] : L["Played on {0} days of the last 7", days.Count])</span>@for (var ago = 6; ago >= 0; ago--) {<i data-v="@(!days.Contains(ago) ? null : ago == 0 ? 2 : 1)"></i>}</span>
+        }
+        @if (row.HasRisen)
+        {
+            <b class="cm-up">+@PumbilityFormat.Gain(row.Rose)</b>
+        }
+    </span>;
+
+    private RenderFragment TitleOf(RankedPlayer row) => @<span class="cm-title" data-cm-light="@LightOf(row)" data-cm-under="@(Kind == BoardKind.CoOp ? "" : null)">
+        @if (row.Here.IsGuest && Kind == BoardKind.CoOp)
+        {
+            <span class="cm-visit">@L["Guest"]</span>
+        }
+        @if (row.Gem is { } gem)
+        {
+            <TitleBadge Name="@gem" Mix="Answers.Mix" Size="LibrarySize.Small" ShowName="gem == row.Title" />
+        }
+        @if (row.Title != row.Gem || row.Title == null)
+        {
+            <span translate="no">@(row.Title ?? "—")</span>
+        }
+    </span>;
+
+    private RenderFragment RatingOf(RankedPlayer row) => @<text>@if (row.Gem is { } gem) {<span class="cm-gem"><TitleBadge Name="@gem" Mix="Answers.Mix" Size="LibrarySize.Small" /></span>}@row.Rating.ToString("N0")</text>;
+
+    private static int? LightOf(RankedPlayer row) => row.Here.Played == Light.Dim ? null : (int)row.Here.Played;
+}

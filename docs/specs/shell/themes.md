@@ -145,17 +145,6 @@ Common.
 - **WHEN** the board prints place 1
 - **THEN** it is colored Prism
 
-### Requirement: THEME-008 A community leaderboard colors each rating against its own members
-On a community's leaderboard, each rating column MUST be colored on the rarity scale (see THEME-006) by
-the share of the members' ratings in that column at or below it, leaving zero ratings out of the field,
-and a zero rating MUST be Common.
-
-#### Scenario: an unrated member
-- **GIVEN** a community's members have Singles ratings of 0, 0, 10, 20 and 30
-- **WHEN** the leaderboard shows the member rated 20
-- **THEN** their share is 2 / 3, about 0.67
-- **AND** the rating is colored Emerald, while both zero ratings are Common
-
 ### Requirement: THEME-009 Difficulty colors run green to red in every theme
 A chart's place on a difficulty tier list (see TIERS-006) MUST be colored as the table says, the same in every theme.
 The difficulty colors MUST NOT be drawn from the rarity scale, nor the rarity scale from them.

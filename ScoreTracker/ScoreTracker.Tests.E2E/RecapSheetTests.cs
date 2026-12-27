@@ -19,6 +19,7 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
     {
         _companion = await Fixture.Seed.SeedUserAsync("COMPANION");
         _stranger = await Fixture.Seed.SeedUserAsync("STRANGER", false);
+        var crew = await Fixture.Seed.SeedCommunityAsync("Example Crew", "Public", _companion);
         _recap = await ARecapOf($$"""
             {
               "facts": [],
@@ -35,7 +36,8 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
                 "type": "PumpMashter", "players": { "Regular": 64, "PumpMashter": 57 }, "known": ["{{_stranger}}", "{{_companion}}"],
                 "habits": [{ "proof": { "is": "PumpMashter", "timesTheBads": 1.6, "timesTheMisses": 0.7 }, "aheadOf": 0.95 }]
               },
-              "card": { "proofs": [{ "is": "PerfectGames", "charts": 3 }] }
+              "card": { "proofs": [{ "is": "PerfectGames", "charts": 3 }] },
+              "knownFrom": { "{{crew}}": ["{{_companion}}", "{{_stranger}}"] }
             }
             """);
     }

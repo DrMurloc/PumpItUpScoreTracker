@@ -1,0 +1,337 @@
+using System.Text.RegularExpressions;
+using Microsoft.Playwright;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.PlayerProgress.Contracts;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Tests.E2E.Support;
+using static Microsoft.Playwright.Assertions;
+
+namespace ScoreTracker.Tests.E2E;
+
+[Collection("E2E")]
+public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
+{
+    private const string Crew = "Example Crew";
+    private const string Stranger = "<img src=x onerror=window.strangers=1>";
+    private const string SecretTitle = "[S] ADVANCED LV.7";
+    private const string SecretSong = "Curiosity Overdrive";
+    private const int Others = 56;
+
+    private static readonly DateTimeOffset Now = DateTimeOffset.UtcNow;
+
+    private readonly Dictionary<string, Guid> _players = [];
+    private IBrowserContext _browser = null!;
+    private IPage _page = null!;
+    private Guid _chart;
+
+    private ILocator Session => _page.Locator("[data-cm-session]");
+
+    private ILocator Field => _page.Locator(".piu-facefield");
+
+    private ILocator Rows => _page.Locator(".piu-board > .row:not(.pinned)");
+
+    private ILocator Stat(string stat) => _page.Locator($".piu-statpicks [data-of={stat}]");
+
+    private ILocator RowOf(string player) => Rows.Filter(new LocatorFilterOptions { Has = _page.Locator($".piu-player > .name:text-is('{player}')") });
+
+    private ILocator Face(string player) => Field.Locator("li > button", new LocatorLocatorOptions { HasText = player });
+
+    public async Task InitializeAsync()
+    {
+        await fixture.ResetDatabaseAsync();
+        var seed = fixture.Seed;
+        _chart = await seed.SeedPhoenix2ChartAsync(SecretSong, 20, "Single");
+        await seed.SeedToggleAsync(nameof(FeatureToggle.CommunityMap), nameof(FeatureState.Live));
+        foreach (var (name, pumbility) in new[] { ("PlayerOne", 18_000), ("PlayerTwo", 17_500), (Stranger, 17_400), ("NIGHTJAR", 12_000) }) await RatedAsync(name, pumbility);
+        await RatedAsync("PlayerHidden", 19_000, isPublic: false);
+        var others = await seed.SeedUsersAsync(Enumerable.Range(1, Others).Select(i => $"Player{i:00}"));
+        for (var i = 0; i < Others; i++) await seed.SeedRatingsAsync(MixEnum.Phoenix2, others[i], 16_000 - i * 10);
+        await seed.SeedHomeAsync("Peru", null, In("NIGHTJAR"));
+        await seed.SeedHomeAsync("Spain", null, In("PlayerOne", "PlayerTwo", "PlayerHidden"));
+        await seed.SeedPlaceAsync("Spain", In("PlayerOne", "PlayerTwo", "PlayerHidden"));
+        await seed.SeedCommunityAsync(Crew, "Public", _players["PlayerOne"], [.. In("PlayerOne", "PlayerTwo", "PlayerHidden", Stranger, "NIGHTJAR"), .. others]);
+        await seed.SeedCommunityAsync("Private Crew", "Private", _players["PlayerOne"], In("PlayerOne"));
+
+        foreach (var name in _players.Keys) await seed.SeedSessionAsync(MixEnum.Phoenix2, _players[name], Now.AddDays(-60), 400);
+        await PlayedAsync("PlayerOne", Now.AddHours(-30), 21, 1, winsATitle: true);
+        await PlayedAsync("PlayerTwo", Now.AddHours(-31), 4);
+        await PlayedAsync(Stranger, Now.AddHours(-32), 2);
+        await PlayedAsync("PlayerHidden", Now.AddHours(-29), 7, winsATitle: true);
+
+        await OpenABrowserAsync(1280, 820);
+    }
+
+    public async Task DisposeAsync()
+    {
+        await _browser.DisposeAsync();
+    }
+
+    private Guid[] In(params string[] names) => names.Select(name => _players[name]).ToArray();
+
+    private async Task RatedAsync(string name, double pumbility, bool isPublic = true)
+    {
+        _players[name] = await fixture.Seed.SeedUserAsync(name, isPublic);
+        await fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix2, _players[name], pumbility);
+    }
+
+    private async Task PlayedAsync(string name, DateTimeOffset at, int passes, int upscores = 0, bool winsATitle = false)
+    {
+        var session = await fixture.Seed.SeedSessionAsync(MixEnum.Phoenix2, _players[name], at, passes, upscores);
+        if (!winsATitle) return;
+        await fixture.Seed.SeedMilestoneAsync(_players[name], session, at, "TitleCompleted", title: SecretTitle, mix: MixEnum.Phoenix2);
+        await fixture.Seed.SeedWinAsync(MixEnum.Phoenix2, _players[name], session, at, new SignificantWin(WinKind.BigTitle, TitleName: SecretTitle));
+        await fixture.Seed.SeedWinAsync(MixEnum.Phoenix2, _players[name], session, at, new SignificantWin(WinKind.TopPumbility, _chart, SecretSong, "S20", Rank: 3, Score: 987_654));
+    }
+
+    private async Task OpenABrowserAsync(int width, int height)
+    {
+        if (_browser != null) await _browser.DisposeAsync();
+        _browser = await fixture.NewBrowserContextAsync(MixEnum.Phoenix2);
+        _browser.SetDefaultTimeout(60_000);
+        _page = await _browser.NewPageAsync();
+        await _page.SetViewportSizeAsync(width, height);
+        await _page.EmulateMediaAsync(new PageEmulateMediaOptions { ReducedMotion = ReducedMotion.Reduce });
+        await _page.AddInitScriptAsync("window.lines = []; window.WebSocket = class extends WebSocket { constructor(...given) { super(...given); lines.push(this); } };");
+    }
+
+    private async Task SignInAsync(string name)
+    {
+        await _page.GotoAsync("/Login");
+        await _page.EvaluateAsync(
+            "id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })",
+            _players[name].ToString());
+    }
+
+    private async Task OpenAsync(string community = Crew)
+    {
+        await _page.GotoAsync($"/Community/Leaderboard?CommunityName={Uri.EscapeDataString(community)}");
+        await Expect(Session).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
+    }
+
+    private async Task CutTheLineAsync()
+    {
+        await _page.RouteAsync("**/_blazor/**", route => route.AbortAsync());
+        await _page.EvaluateAsync("() => lines.forEach(line => line.close())");
+        await Expect(_page.Locator("#components-reconnect-modal")).ToHaveClassAsync(new Regex("components-reconnect-(show|failed)", RegexOptions.None, TimeSpan.FromSeconds(1)));
+    }
+
+    private async Task StaysTheSamePageAsync(Func<Task> doing)
+    {
+        await _page.EvaluateAsync("() => { window.isTheSamePage = true; }");
+        await doing();
+        Assert.True(await _page.EvaluateAsync<bool>("() => window.isTheSamePage === true"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CMTY-006")]
+    [Trait("Verifies", "ACTIVITY-007")]
+    [Trait("Verifies", "CBOARD-015")]
+    public async Task AVisitorsPageHoldsNoPrivatePlayerAndNoTitleOrChart()
+    {
+        await OpenAsync();
+
+        await Expect(_page.Locator(".cm-about > span").First).ToHaveTextAsync("61 members");
+        await Expect(Session.Locator("[data-cm-name] .name")).ToHaveTextAsync("PlayerOne");
+        await Expect(Session.Locator("[data-cm-gains]")).ToHaveTextAsync("21 new passes · 1 upscore");
+        await Expect(RowOf("PlayerOne").Locator(".place")).ToHaveTextAsync("1");
+        await Expect(Stat("Titles")).ToHaveTextAsync("+2 Communities: titles");
+        await Stat("Titles").ClickAsync();
+        await Expect(Face("PlayerOne")).ToHaveAttributeAsync("data-v", "1");
+        await Expect(Face("PlayerTwo")).ToHaveAttributeAsync("data-v", "0");
+
+        var page = await _page.ContentAsync();
+        foreach (var secret in new[] { "PlayerHidden", _players["PlayerHidden"].ToString(), SecretTitle, SecretSong }) Assert.DoesNotContain(secret, page);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CBOARD-015")]
+    public async Task WithTheConnectionGoneTheStatsTheFacesAndTheSessionsGoOn()
+    {
+        await SignInAsync("NIGHTJAR");
+        await OpenAsync();
+        await CutTheLineAsync();
+
+        await Session.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "The one before" }).ClickAsync();
+        await Expect(Session.Locator("[data-cm-name] .name")).ToHaveTextAsync("PlayerTwo");
+        await Session.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "The one after" }).ClickAsync();
+        await Expect(Session.Locator("[data-cm-name] .name")).ToHaveTextAsync("PlayerOne");
+        await Expect(Session.Locator("[data-cm-wins] .piu-chartname .name")).ToHaveTextAsync(SecretSong);
+        await Expect(Session.Locator("[data-cm-wins] .piu-score .n")).ToHaveTextAsync("987,654");
+        await Expect(Session.Locator("[data-cm-wins] .said b")).ToHaveTextAsync(SecretTitle);
+        await Expect(Face("PlayerOne")).ToHaveAttributeAsync("aria-current", "true");
+
+        await Face("PlayerTwo").ClickAsync();
+        await Expect(Session.Locator("[data-cm-gains]")).ToHaveTextAsync("4 new passes");
+        await Stat("Titles").ClickAsync();
+        await Expect(Session.Locator("[data-cm-name] .name")).ToHaveTextAsync("PlayerOne");
+        await Expect(Session.Locator("[data-cm-wins] > li")).ToHaveCountAsync(1);
+        await Expect(_page.Locator("[data-cm-aloud]")).ToContainTextAsync("the last by PlayerOne");
+        await Face("PlayerTwo").ClickAsync();
+        await Expect(Stat("Played")).ToHaveAttributeAsync("aria-pressed", "true");
+        await Expect(Session.Locator("[data-cm-name] .name")).ToHaveTextAsync("PlayerTwo");
+    }
+
+    [Fact]
+    [Trait("Verifies", "CBOARD-012")]
+    public async Task ARowOpenedWhileTheConnectionIsGoneGetsItsTopChartsOnceItIsBack()
+    {
+        await SignInAsync("NIGHTJAR");
+        await OpenAsync();
+        await CutTheLineAsync();
+        await RowOf("PlayerOne").Locator(".open").ClickAsync();
+        await Expect(RowOf("PlayerOne").Locator(".cm-open")).ToBeVisibleAsync();
+        await Expect(RowOf("PlayerOne").Locator(".cm-open")).Not.ToContainTextAsync("Top charts");
+
+        await StaysTheSamePageAsync(async () =>
+        {
+            await _page.UnrouteAsync("**/_blazor/**");
+            await Expect(_page.Locator("#components-reconnect-modal.components-reconnect-hide")).ToHaveCountAsync(1, new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
+
+            await Expect(RowOf("PlayerOne").Locator(".cm-open")).ToContainTextAsync("Top charts");
+            await Expect(RowOf("PlayerOne").Locator(".piu-empty")).ToHaveTextAsync("Communities: No scores in this mix yet");
+        });
+    }
+
+    [Theory]
+    [InlineData(".piu-pager > .no >> nth=1")]
+    [InlineData(".row.pinned a.go")]
+    [Trait("Verifies", "CBOARD-011")]
+    public async Task WithTheConnectionGoneTheLinksToAPageOpenThatPage(string link)
+    {
+        await SignInAsync("NIGHTJAR");
+        await OpenAsync();
+        await CutTheLineAsync();
+
+        await _page.Locator(link).ClickAsync();
+
+        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Community/Leaderboard?CommunityName=Example+Crew&Board=Combined&Page=2");
+        await _page.UnrouteAsync("**/_blazor/**");
+        await _page.ReloadAsync();
+        await Expect(RowOf("NIGHTJAR")).ToHaveAttributeAsync("data-mark", "you", new LocatorAssertionsToHaveAttributeOptions { Timeout = 60_000 });
+    }
+
+    [Fact]
+    [Trait("Verifies", "CBOARD-011")]
+    [Trait("Verifies", "CBOARD-012")]
+    [Trait("Verifies", "CBOARD-013")]
+    public async Task PagesTurnTheReadersPlaceIsFoundAndARowOpensWithoutLeavingThePage()
+    {
+        await SignInAsync("NIGHTJAR");
+        await OpenAsync();
+        await StaysTheSamePageAsync(async () =>
+        {
+            await _page.Locator(".row.pinned a.go").ClickAsync();
+            await Expect(RowOf("NIGHTJAR")).ToHaveAttributeAsync("data-mark", "you");
+            await Expect(RowOf("NIGHTJAR").Locator(".place")).ToHaveTextAsync("61");
+            await Expect(RowOf("NIGHTJAR").Locator(".open")).ToBeFocusedAsync();
+
+            await _page.Locator(".piu-pager > .no").First.ClickAsync();
+            await Expect(Rows).ToHaveCountAsync(50);
+
+            await _page.Locator(".cm-boardbar label", new PageLocatorOptions { HasText = "Singles" }).ClickAsync();
+            await Expect(_page.Locator("[data-cm-board=Singles]")).ToHaveCountAsync(1);
+            await _page.Locator(".piu-pager > .no").Nth(1).ClickAsync();
+            await Expect(Rows).ToHaveCountAsync(11);
+            await Session.Locator("[data-cm-row]").ClickAsync();
+            await Expect(_page.Locator("[data-cm-board=Combined]")).ToHaveCountAsync(1);
+            await Expect(RowOf("PlayerOne").Locator(".open")).ToBeFocusedAsync();
+            await Expect(RowOf("PlayerOne")).ToBeInViewportAsync();
+
+            await RowOf("PlayerOne").Locator(".open").PressAsync("Enter");
+            await Expect(RowOf("PlayerOne").Locator(".cm-open")).ToContainTextAsync("Top charts");
+            await Expect(RowOf("PlayerOne").Locator(".piu-empty")).ToHaveTextAsync("Communities: No scores in this mix yet");
+        });
+    }
+
+    [Fact]
+    [Trait("Verifies", "CBOARD-010")]
+    public async Task JoiningAsAGuestPutsThemOnTheBoardBesideThePrivatePlayers()
+    {
+        await SignInAsync("NIGHTJAR");
+        await OpenAsync("Spain");
+        await Expect(Rows).ToHaveCountAsync(2);
+
+        await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Join as guest" }).ClickAsync();
+
+        await Expect(_page.Locator(".piu-toast")).ToContainTextAsync("You’re a guest in Spain. Your light stays at home.");
+        await Expect(Rows).ToHaveCountAsync(4);
+        await Expect(RowOf("NIGHTJAR").Locator(".who > .piu-tag")).ToHaveTextAsync("Guest");
+        await Expect(RowOf("PlayerHidden")).ToHaveCountAsync(1);
+        await Expect(_page.Locator("[data-cm-guests] input")).ToBeCheckedAsync();
+        await Expect(Field.Locator("li")).ToHaveCountAsync(3);
+        await _page.ReloadAsync();
+        await Expect(_page.Locator("[data-cm-guests] input")).Not.ToBeCheckedAsync(new LocatorAssertionsToBeCheckedOptions { Timeout = 60_000 });
+        await Expect(Rows).ToHaveCountAsync(3);
+    }
+
+    [Fact]
+    public async Task UnfoldingAndFoldingAPhoneKeepsTheBoardTheStatTheOpenRowAndTheGuests()
+    {
+        await fixture.Seed.SeedCommunityAsync("Peru", "Public", Guid.Empty, In("NIGHTJAR", "PlayerOne", "PlayerTwo"), isRegional: true);
+        await OpenABrowserAsync(390, 844);
+        await _page.GotoAsync("/Community/Leaderboard?CommunityName=Peru");
+        await _page.Locator("[data-cm-guests] label, label[data-cm-guests]").First.ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
+        await Expect(Rows).ToHaveCountAsync(3);
+        await _page.Locator(".cm-boardbar label", new PageLocatorOptions { HasText = "Singles" }).ClickAsync();
+        await Expect(_page.Locator("[data-cm-board=Singles]")).ToHaveCountAsync(1);
+        await RowOf("PlayerTwo").Locator(".open").ClickAsync();
+        await StaysTheSamePageAsync(async () =>
+        {
+            foreach (var (width, height) in new[] { (750, 740), (390, 844) })
+            {
+                await _page.SetViewportSizeAsync(width, height);
+                await Expect(_page.Locator("[data-cm-board=Singles]")).ToHaveCountAsync(1);
+                await Expect(_page.Locator("[data-cm-guests] input")).ToBeCheckedAsync();
+                await Expect(RowOf("PlayerTwo").Locator(".cm-open")).ToBeVisibleAsync();
+                await Expect(RowOf("PlayerTwo").Locator(".cm-gem")).ToBeVisibleAsync();
+                Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
+            }
+        });
+
+        await OpenAsync();
+        await Stat("Passes").ClickAsync();
+        await _page.SetViewportSizeAsync(750, 740);
+        await _page.WaitForFunctionAsync("() => { const field = document.querySelector('.piu-facefield'); return field.querySelector('canvas').style.width === `${field.clientWidth}px`; }");
+        await Expect(Stat("Passes")).ToHaveAttributeAsync("aria-pressed", "true");
+        await Expect(Session.Locator("[data-cm-did]")).ToHaveTextAsync("Communities: +21 passes");
+    }
+
+    [Fact]
+    public async Task APlaceWithHundredsWhoPlayedTodayIsNotEmptyOnAPhone()
+    {
+        var many = await fixture.Seed.SeedUsersAsync(Enumerable.Range(1, 450).Select(i => $"Brazilian{i:000}"));
+        await fixture.Seed.SeedHomeAsync("Brazil", null, [.. many]);
+        await fixture.Seed.SeedPlaceAsync("Brazil", many);
+        foreach (var player in many) await fixture.Seed.SeedSessionAsync(MixEnum.Phoenix2, player, Now.AddMinutes(-5), 3);
+        await OpenABrowserAsync(390, 844);
+
+        await OpenAsync("Brazil");
+
+        await Expect(Field.Locator("li:visible")).ToHaveCountAsync(250);
+    }
+
+    [Fact]
+    public async Task NamesThatStrangersTypedAreOnlyWords()
+    {
+        await OpenAsync();
+
+        await Face(Stranger).ClickAsync();
+
+        await Expect(Session.Locator("[data-cm-name] .name")).ToHaveTextAsync(Stranger);
+        await Expect(_page.Locator("img[src=x]")).ToHaveCountAsync(0);
+        Assert.True(await _page.EvaluateAsync<bool>("() => window.strangers === undefined"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CBOARD-001")]
+    public async Task APrivateCommunityIsNotFoundByAnOutsiderAndTheWayBackLeadsToTheMap()
+    {
+        await SignInAsync("NIGHTJAR");
+        await _page.GotoAsync("/Community/Leaderboard?CommunityName=Private%20Crew");
+        await Expect(_page.Locator(".piu-gate h1")).ToHaveTextAsync("Community was not found.", new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 });
+
+        await OpenAsync("Spain");
+        await _page.Locator(".piu-pagehead .way a").First.ClickAsync();
+        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Communities");
+    }
+}

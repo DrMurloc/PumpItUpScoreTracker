@@ -583,9 +583,6 @@
   <data name="A check counts your scores level by level. A deep scan reads every page instead — slower, and the only way to find a score you improved without changing grade or plate." xml:space="preserve">
     <value>확인은 점수를 레벨별로 셉니다. 정밀 검사는 대신 모든 페이지를 읽습니다 — 더 느리지만, 등급이나 플레이트 변화 없이 올린 점수를 찾을 수 있는 유일한 방법입니다.</value>
   </data>
-  <data name="A community" xml:space="preserve">
-    <value>어느 커뮤니티</value>
-  </data>
   <data name="A community with this name already exists." xml:space="preserve">
     <value>이미 같은 이름의 커뮤니티가 있습니다.</value>
   </data>
@@ -735,9 +732,6 @@
   </data>
   <data name="A plus sign." xml:space="preserve">
     <value>플러스 기호가 붙습니다.</value>
-  </data>
-  <data name="A private community" xml:space="preserve">
-    <value>비공개 커뮤니티</value>
   </data>
   <data name="A private tool can still reach you through an invite link from its maker." xml:space="preserve">
     <value>비공개 도구는 제작자가 보낸 초대 링크로 여전히 연결할 수 있습니다.</value>
@@ -17474,9 +17468,6 @@
     <value>내 코옵</value>
   </data>
   <data name="Your Communities" xml:space="preserve">
-    <value>내 커뮤니티</value>
-  </data>
-  <data name="Your community" xml:space="preserve">
     <value>내 커뮤니티</value>
   </data>
   <data name="Your community kept a 30-day run alive, and one day it was all you." xml:space="preserve">

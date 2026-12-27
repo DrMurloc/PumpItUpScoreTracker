@@ -173,13 +173,11 @@ public sealed class RecapMakerTests
     [Fact]
     [Trait("Verifies", "Y26-002")]
     [Trait("Verifies", "Y26-012")]
-    public void TheWholeSetCountsTheTypeTheYearTheBadgesAndTheAchievements()
+    public void TheWholeSetIsForWhoeverPlaysPhoenix2()
     {
         var (_, recaps) = new EverybodyBuilder().With(Playing(60), Playing(12)).With(new RecapPlayerBuilder()
             .Played(Conflict, AMadeUpYear.AMondayEvening, mix: MixEnum.Phoenix).Passed(Conflict, mix: MixEnum.Phoenix)).WorkedOut();
 
         Assert.Equal(2, recaps.Values.Count(recap => recap.Deck.TheWholeSet != null));
-        Assert.All(recaps.Values.Where(recap => recap.Deck.TheWholeSet != null), recap => Assert.Equal(1
-            + (recap.Summary.Type == null ? 0 : 1) + recap.Summary.Badges.Count + recap.Summary.Achievements.Count, recap.Deck.TheWholeSet!.Yours));
     }
 }

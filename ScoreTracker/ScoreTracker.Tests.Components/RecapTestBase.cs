@@ -98,6 +98,15 @@ public abstract class RecapTestBase : ComponentTestBase
         return new RecapDeck(Array.Empty<PlainFacts>()) { Cover = cover, Goodbye = goodbye };
     }
 
+    protected static RecapDeck Knowing(RecapDeck deck, params Guid[] closestFirst)
+    {
+        return deck with
+        {
+            KnownFrom = new Dictionary<Guid, IReadOnlyList<Guid>> { [Guid.NewGuid()] = closestFirst },
+            SongsWith = closestFirst.Index().ToDictionary(person => person.Item, person => closestFirst.Length - person.Index)
+        };
+    }
+
     protected static YearSlide AYear(WhatHappened what, int players = 103, params Guid[] known)
     {
         return new YearSlide(what, Enum.GetValues<KindOfYear2026>().ToDictionary(kind => kind,

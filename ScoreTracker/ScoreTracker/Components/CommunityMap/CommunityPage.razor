@@ -1,0 +1,261 @@
+@using System.Text.Json
+@using System.Web
+@using ScoreTracker.Communities.Contracts.Commands
+@implements IDisposable
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IUiSettingsAccessor UiSettings
+@inject IDateTimeOffsetAccessor Clock
+@inject NavigationManager Site
+@inject Toasts Toasts
+@inject IJSRuntime Browser
+@inject ILogger<CommunityPage> Log
+
+<PageTitle>@(_answers == null ? L["Communities"] : $"{_answers.Name} · {L["Communities"]}")</PageTitle>
+<MapStyles />
+<CommunityStyles />
+
+<div class="cm-page">
+    <PageFrame>
+        @if (_isRead && _answers == null)
+        {
+            <Gate Reason="GateReason.Gone" Title="@L["Community was not found."]" Note="@L["The name may be wrong, or it’s private."]">
+                <Actions><Button Href="/Communities">@L["Communities"]</Button></Actions>
+            </Gate>
+        }
+        else if (_answers is not { } answers || _script == null)
+        {
+            <CommunitySkeleton />
+        }
+        else
+        {
+            <div class="cm-one" @ref="_page" data-cm-one data-cm-numbers="@_numbers!.Json" data-cm-words="@_words" data-cm-places="@_places">
+                <CommunityHead Answers="answers" IsJoining="_isJoining" OnJoin="JoinAsync" />
+                @if (!answers.HasNetScore)
+                {
+                    <section class="cm-hearth" aria-label="@L["Who played lately"]">
+                        <div class="cm-sums">
+                            @if (answers.IsQuiet)
+                            {
+                                @WhatItHas
+                            }
+                            else
+                            {
+                                <StatPicks T="string" Label="@L["What lights the faces"]" Items="StatsOf(answers.Group.Counted.Activity.LastSevenDays).ToArray()" Value="@(nameof(ActivityStat.Played))" data-cm-stats><Covers>@L["Last 7 days"]</Covers></StatPicks>
+                            }
+                        </div>
+                        @if (_faces.Count > 0)
+                        {
+                            <FaceField T="FaceHere" Players="_faces" data-cm-field />
+                        }
+                        <SessionCard Numbers="_numbers" Mix="answers.Mix" />
+                    </section>
+                }
+                else
+                {
+                    @WhatItHas
+                }
+                <Tabs Label="@answers.Group.Name" Items="@([new(L["Ranking"], answers.Group.Ranking!), new(L["Members"], CommunityHead.MembersOf(answers.Community.Name))])" Value="@answers.Group.Ranking" />
+                <div class="cm-body">
+                    <div>
+                        <Ranking Answers="answers" Kind="_kind" KindChanged="TurnToAsync" WithGuests="_withGuests" WithGuestsChanged="ShowGuestsAsync" Page="_at" PageHref="AddressOf">
+                            <Opened Context="player"><OpenedRow Player="player" Kind="_kind" Answers="answers" IsOpen="_opened.Contains(player.Here.User.Id)" /></Opened>
+                        </Ranking>
+                        @if (!answers.Group.IsPlace && WithoutScores.Length > 0)
+                        {
+                            <div class="cm-quiet">
+                                <h3 class="piu-eyebrow">@L["Communities: No scores in this mix yet"]</h3>
+                                <p translate="no">@string.Join(", ", WithoutScores)</p>
+                            </div>
+                        }
+                        <PeopleAndPlaces Title="@L["Where they play from"]" Groups="answers.PlayedFrom" Count="@(players => answers.Group.IsPlace ? L.Players(players) : L["{0} of them", players.ToString("N0")])" />
+                        <PeopleAndPlaces Title="@L["Communities with people from {0}", answers.Group.Name]" Groups="answers.CommunitiesFromHere" Count="@(players => L["{0} from {1}", players.ToString("N0"), answers.Group.Name])" />
+                    </div>
+                </div>
+                <span class="piu-hide" role="status" data-cm-aloud></span>
+            </div>
+        }
+    </PageFrame>
+</div>
+
+@code {
+    private const int MostFaces = 250;
+    private const int MostLights = 500;
+    private const int MostFacesInRows = 20;
+
+    private readonly HashSet<Guid> _opened = [];
+
+    private ElementReference _page;
+    private IJSObjectReference? _script;
+    private DotNetObjectReference<CommunityPage>? _self;
+    private string _name = "";
+    private CommunityAnswers? _answers;
+    private CommunityNumbers? _numbers;
+    private IReadOnlyList<FaceHere> _faces = [];
+    private string _places = "";
+    private string _words = "";
+    private BoardKind _kind;
+    private int _at = 1;
+    private int _turn;
+    private bool _withGuests;
+    private bool _isJoining;
+    private bool _isRead;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var address = HttpUtility.ParseQueryString(new Uri(Site.Uri).Query);
+        _name = address["CommunityName"] ?? "";
+        _kind = Enum.TryParse<BoardKind>(address["Board"], out var kind) ? kind : BoardKind.Combined;
+        _withGuests = address["Guests"] != null;
+        _at = int.TryParse(address["Page"], out var page) ? page : 1;
+        await ReadAsync();
+        _isRead = true;
+        if (_answers != null) _words = JsonSerializer.Serialize(CommunityWords.Of(_answers.Stats, L), JsonSerializerOptions.Web);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _script = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/community-page.js");
+            StateHasChanged();
+        }
+        else if (_script != null && _page.Id != null && _self == null)
+        {
+            _self = DotNetObjectReference.Create(this);
+            await _script.InvokeVoidAsync("start", _page, _self);
+        }
+    }
+
+    public void Dispose() => _self?.Dispose();
+
+    private async Task ReadAsync()
+    {
+        var mix = await UiSettings.GetSelectedMix();
+        var answers = await CommunityAnswers.ReadAsync(_name, mix, CurrentUser.IsLoggedIn ? CurrentUser.User : null, Clock.Now, Mediator, L);
+        if (answers == null) return;
+        if (!answers.Boards.Contains(_kind)) _kind = answers.Boards[0];
+        await ReadTheBoardAsync(answers, _kind, _withGuests);
+        _answers = answers;
+        var ranked = _answers.Rank(_answers.Boards[0], false).ToDictionary(player => player.Here.User.Id);
+        var players = _answers.Players.Where(player => !player.IsGuest && (!_answers.Group.IsPlace || ranked.ContainsKey(player.User.Id) || player.Sessions.Count > 0))
+            .OrderByDescending(player => player.Sessions.Count == 0 ? DateTimeOffset.MinValue : player.Sessions[0].At)
+            .ThenByDescending(player => player.Row?.SkillRating).ThenBy(player => player.User.Name.ToString()).ToArray();
+        var lit = players.Where(player => player.Played != Light.Dim).Take(MostFaces).ToArray();
+        var here = lit.Concat(players.Where(player => player.Played == Light.Dim).Take(lit.Length == 0 ? MostFacesInRows : MostLights - lit.Length)).ToArray();
+        _faces = here.Select(player => new FaceHere(player)
+        {
+            Last = player.Sessions.Count == 0 ? null : player.Sessions[0].At,
+            Ago = player.Sessions.Count == 0 ? null : L.Ago(_answers.Now - player.Sessions[0].At),
+            Played = player.Played, IsYou = player.IsYou, Days = player.DaysPlayed,
+            Note = ranked.TryGetValue(player.User.Id, out var row) ? $"#{row.Place}" : player.Sessions.Count > 0 ? null : L["Communities: No scores in this mix yet"]
+        }).ToArray();
+        _numbers = CommunityNumbers.Of(_answers, here, _turn, _answers.Now, L);
+        Place();
+    }
+
+    private async Task ReadTheBoardAsync(CommunityAnswers answers, BoardKind kind, bool withGuests)
+    {
+        if (withGuests) await answers.ReadGuestsAsync(Mediator);
+        if (kind == BoardKind.CoOp) await answers.ReadCoOpCompletionAsync(Mediator);
+    }
+
+    private void Place()
+    {
+        var ranked = _answers!.Rank(_answers.Boards[0], _withGuests).ToDictionary(player => player.Here.User.Id);
+        _places = JsonSerializer.Serialize(_faces.Select(face => ranked.TryGetValue(face.Here.User.Id, out var row) ? new[] { row.Place ?? 0, (row.Was - row.Place) ?? 0 } : null));
+    }
+
+    private async Task TurnToAsync(BoardKind kind)
+    {
+        await ReadTheBoardAsync(_answers!, kind, _withGuests);
+        (_kind, _at) = (kind, 1);
+        _opened.Clear();
+    }
+
+    private async Task ShowGuestsAsync(bool withGuests)
+    {
+        await ReadTheBoardAsync(_answers!, _kind, withGuests);
+        (_withGuests, _at) = (withGuests, 1);
+        _opened.Clear();
+        Place();
+    }
+
+    [JSInvokable]
+    public void Turn(int page)
+    {
+        _at = page;
+        _opened.Clear();
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void Open(Guid player)
+    {
+        if (_opened.Add(player)) StateHasChanged();
+    }
+
+    [JSInvokable]
+    public async Task Show(int place)
+    {
+        await TurnToAsync(_answers!.Boards[0]);
+        Turn((place - 1) / Ranking.PerPage + 1);
+    }
+
+    private async Task JoinAsync()
+    {
+        if (_isJoining) return;
+        _isJoining = true;
+        var group = _answers!.Group;
+        try
+        {
+            await Mediator.Send(new JoinCommunityCommand(group.Community!.Name, null));
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "Joining failed");
+            Toasts.Fail(L["There was an error while joining the community"]);
+            return;
+        }
+        finally
+        {
+            _isJoining = false;
+        }
+
+        (_withGuests, _turn, _at) = (group.IsPlace, _turn + 1, 1);
+        await ReadAsync();
+        Toasts.Say(group.IsPlace ? L["You’re a guest in {0}. Your light stays at home.", group.Name] : L["You’re in {0}. Your light is on here.", group.Name]);
+    }
+
+    private string AddressOf(int page) => $"{_answers!.Group.Ranking}&Board={_kind}&Page={page}{(_withGuests ? "&Guests=true" : "")}";
+
+    private string[] WithoutScores => _answers!.Players.Where(player => !player.IsScored).Select(player => player.User.Name.ToString()).Order(StringComparer.OrdinalIgnoreCase).ToArray();
+
+    private RenderFragment WhatItHas
+    {
+        get
+        {
+            var ranked = _answers!.Rank(_answers.Boards[0], false);
+            var facts = new (double Many, string Words)[]
+            {
+                (ranked.Count, ranked.Count == 1 ? L["Communities: {0} on the board (one)"] : L["Communities: {0} on the board"]),
+                (ranked.Sum(player => player.Here.Row!.ClearCount), L["{0} passes between them"]),
+                (_answers.HasNetScore || ranked.Count == 0 ? 0 : ranked[0].Rating, L["{0} PUMBILITY at the top"])
+            }.Where(fact => fact.Many > 0);
+            return @<ul class="cm-has">@foreach (var (many, words) in facts) {<li>@CommunityList.InBold(words, many.ToString("N0"))</li>}</ul>;
+        }
+    }
+
+    private IEnumerable<Choice<string>> StatsOf(ActivityMoment week)
+    {
+        var (played, today) = (week[ActivityStat.Played].Sum, week[ActivityStat.Played].Bright);
+        yield return new Choice<string>(nameof(ActivityStat.Played), played == 0 ? L["Communities: played"]
+            : today == 0 ? StatWords.Of(ActivityStat.Played, L).Alone(played)
+            : StatWords.Alone(played == 1 ? L["Communities: {0} played, {1} today (one)", "{0}", today] : L["{0} played, {1} today", "{0}", today.ToString("N0")]))
+        {
+            Figure = played == 0 ? null : StatWords.Figure(ActivityStat.Played, played)
+        };
+        foreach (var stat in _answers!.Stats.Where(stat => stat != ActivityStat.Played && week[stat].Sum > 0))
+            yield return new Choice<string>(stat.ToString(), StatWords.Of(stat, L).Alone(week[stat].Sum)) { Figure = StatWords.Figure(stat, week[stat].Sum) };
+    }
+}

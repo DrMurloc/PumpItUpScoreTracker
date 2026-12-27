@@ -1,0 +1,51 @@
+@using ScoreTracker.SharedKernel.ValueTypes
+
+<div class="cm-now" data-cm-session hidden>
+    <div class="cm-tick">
+        <span data-cm-face></span>
+        <div class="who">
+            <PlayerName Player="@(new PlayerCard("…") { Href = "/" })" Face="false" Flag="false" Mark="PlayerMark.You" data-cm-name />
+            <span class="when"><button type="button" data-cm-row></button> <span data-cm-ago></span></span>
+        </div>
+        <div class="did" data-cm-did></div>
+        <span class="steps">
+            <IconButton Icon="IconName.Previous" Size="LibrarySize.Small" ShowsName="false" Label="@L["The one after"]" data-cm-step="-1" data-local />
+            <IconButton Icon="IconName.Next" Size="LibrarySize.Small" ShowsName="false" Label="@L["The one before"]" data-cm-step="1" data-local />
+        </span>
+        <div class="all">
+            <p data-cm-gains></p>
+            <ul class="cm-wins" data-cm-wins></ul>
+        </div>
+    </div>
+</div>
+<div hidden data-cm-pool>
+    <PlayerFace Player="@(new PlayerCard("…"))" Size="ArtSize.Tile" data-cm-pattern="face" />
+    @foreach (var picture in Pictures)
+    {
+        <Icon @key="picture" Name="picture" data-cm-pattern="@picture" />
+    }
+    @foreach (var level in Numbers.Levels)
+    {
+        <TitleBadge @key="level" Name="@level" Mix="Mix" Size="LibrarySize.Small" data-cm-pattern="@level" />
+    }
+    @foreach (var chart in Numbers.Charts)
+    {
+        <span @key="CommunityNumbers.SignOf(chart)" data-cm-pattern="@CommunityNumbers.SignOf(chart)"><ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="Mix" /></span>
+    }
+    @foreach (var score in Numbers.Scores)
+    {
+        <Score @key="score" Value="@(new ScoreEntry(PhoenixScore.From(score)))" Mix="Mix" Size="LibrarySize.Small" data-cm-pattern="@($"score-{CommunityNumbers.BandOf(score, Mix)}")" />
+    }
+    @if (Numbers.Charts.Count > 0)
+    {
+        <ChartName Chart="Numbers.Charts[0]" Mix="Mix" Size="LibrarySize.Small" data-cm-pattern="chart" />
+    }
+</div>
+
+@code {
+    private static readonly IconName[] Pictures = [IconName.Titles, IconName.Folder, IconName.Popularity, IconName.First, IconName.Top50, IconName.Graph, IconName.Hardmode, IconName.Done];
+
+    [Parameter] [EditorRequired] public CommunityNumbers Numbers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+}

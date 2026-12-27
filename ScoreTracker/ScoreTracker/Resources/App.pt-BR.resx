@@ -583,9 +583,6 @@
   <data name="A check counts your scores level by level. A deep scan reads every page instead — slower, and the only way to find a score you improved without changing grade or plate." xml:space="preserve">
     <value>Uma conferência conta suas pontuações nível por nível. Uma varredura profunda lê cada página — é mais lenta, e é o único jeito de encontrar uma pontuação que você melhorou sem mudar de grau nem de plate.</value>
   </data>
-  <data name="A community" xml:space="preserve">
-    <value>Uma comunidade</value>
-  </data>
   <data name="A community with this name already exists." xml:space="preserve">
     <value>Já existe uma comunidade com esse nome.</value>
   </data>
@@ -735,9 +732,6 @@
   </data>
   <data name="A plus sign." xml:space="preserve">
     <value>Um sinal de mais.</value>
-  </data>
-  <data name="A private community" xml:space="preserve">
-    <value>Uma comunidade privada</value>
   </data>
   <data name="A private tool can still reach you through an invite link from its maker." xml:space="preserve">
     <value>Uma ferramenta privada ainda pode chegar até você por um link de convite de quem a fez.</value>
@@ -17475,9 +17469,6 @@
   </data>
   <data name="Your Communities" xml:space="preserve">
     <value>Suas comunidades</value>
-  </data>
-  <data name="Your community" xml:space="preserve">
-    <value>Sua comunidade</value>
   </data>
   <data name="Your community kept a 30-day run alive, and one day it was all you." xml:space="preserve">
     <value>Sua comunidade segurou uma sequência de 30 dias, e num deles foi só você.</value>

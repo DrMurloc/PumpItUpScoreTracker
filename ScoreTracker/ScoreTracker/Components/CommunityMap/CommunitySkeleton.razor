@@ -1,0 +1,9 @@
+<div class="cm-one" data-waits-for-the-community aria-busy="true">
+    <PageHead Size="LibrarySize.Small" Note="" />
+    <div class="cm-hearth"><span class="piu-skel"></span></div>
+    <Panel Flush="true"><Board T="RankedPlayer" Rows="[]" Columns="Pumbility" Count="0" Load="Load.First" Empty="" aria-label="@L["Ranking"]" /></Panel>
+</div>
+
+@code {
+    private IReadOnlyList<BoardColumn> Pumbility => [new(L["PUMBILITY"], _ => null)];
+}

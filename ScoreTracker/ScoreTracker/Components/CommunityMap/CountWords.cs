@@ -49,11 +49,25 @@ public static class CountWords
 
     public static string Ago(this IStringLocalizer<App> l, TimeSpan ago)
     {
-        if (ago.TotalMinutes < 1) return l["just now"];
-        var size = ago.TotalHours < 1 ? l["Communities: {0}m", (int)ago.TotalMinutes]
-            : ago.TotalDays < 1 ? l["Communities: {0}h", (int)ago.TotalHours]
-            : ago.TotalDays < DaysInAWeek ? l["{0}d", (int)ago.TotalDays]
-            : l["{0}w", (int)ago.TotalDays / DaysInAWeek];
-        return l["{0} ago", size.Value];
+        return ago.TotalMinutes < 1 ? l["just now"] : l["{0} ago", l.Short(ago)];
+    }
+
+    public static string Short(this IStringLocalizer<App> l, TimeSpan span)
+    {
+        return span.TotalHours < 1 ? l["Communities: {0}m", Math.Max(1, (int)span.TotalMinutes)]
+            : span.TotalDays < 1 ? l["Communities: {0}h", (int)span.TotalHours]
+            : span.TotalDays < DaysInAWeek ? l["{0}d", (int)span.TotalDays]
+            : l["{0}w", (int)span.TotalDays / DaysInAWeek];
+    }
+
+    public static string Passed(this IStringLocalizer<App> l, bool isFirst, int passes, int upscores)
+    {
+        return isFirst
+            ? l["First import on this mix"]
+            : string.Join(" · ", new[]
+            {
+                passes == 0 ? null : passes == 1 ? l["{0} new pass", 1] : l["{0} new passes", passes.ToString("N0")],
+                upscores == 0 ? null : upscores == 1 ? l["{0} upscore", 1] : l["{0} upscores", upscores.ToString("N0")]
+            }.OfType<LocalizedString>());
     }
 }
