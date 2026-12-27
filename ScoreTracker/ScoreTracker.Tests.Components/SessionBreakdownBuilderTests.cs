@@ -379,6 +379,30 @@ public sealed class SessionBreakdownBuilderTests
         Assert.Contains(model.History.Single().Headline, m => m.Kind == MilestoneKind.HardmodePumbilityGain);
     }
 
+    [Theory]
+    [Trait("Verifies", "HARDMODE-015")]
+    [Trait("Verifies", "ACCOUNT-007")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TheLatestSessionOnTheAccountPageIsWhatTheSessionsPageShowsWithTheSwitchEitherWay(bool hardmodeOn)
+    {
+        var chart = ChartAt(ChartType.Single, 21);
+        var rows = new[]
+        {
+            RowFrom(chart.Id, 980993, 905000) with { OccurredAt = Start.AddMinutes(20) },
+            Row(chart.Id, Start, 905000, false, ScoreEventClassification.NewPass)
+        };
+        var milestones = HardmodeMilestones().Append(new PlayerMilestoneRecord(MilestoneKind.PumbilityGain, Session, Start, 8000, 8100, null, null)).ToArray();
+
+        var (builder, page) = await BuildWith(chart, rows, MixEnum.Phoenix2, new[] { Phoenix1(chart.Id, 930000) }, highlights: HardmodeHighlights(chart),
+            milestones: milestones, hardmodeOn: hardmodeOn);
+        var latest = (await builder.Latest(User, MixEnum.Phoenix2, CancellationToken.None))!.SeenWith(hardmodeOn);
+
+        Assert.Equal(page.Hero!.Scores, latest.Scores);
+        Assert.Equal(page.Hero.Milestones, latest.Milestones);
+        Assert.Equal(hardmodeOn, latest.Scores.Any(score => score.Flags.HasFlag(HighlightFlags.HardmodeTop50)));
+    }
+
     [Fact]
     [Trait("Verifies", "HARDMODE-015")]
     [Trait("Verifies", "SESSION-020")]
@@ -664,6 +688,8 @@ public sealed class SessionBreakdownBuilderTests
                 .ThrowsAsync(new InvalidOperationException("settings unavailable"));
         var group = new RecentSessionsPage.SessionGroup(Session, new[] { Session }, null, mix, "officialImport",
             rows.Min(r => r.OccurredAt), rows.Max(r => r.OccurredAt), rows);
+
+        mediator.Setup(m => m.Send(new GetLatestSessionQuery(User, mix), It.IsAny<CancellationToken>())).ReturnsAsync(group);
 
         var now = Start.AddHours(4);
         var sessions = sessionEndedMinutesAgo == null

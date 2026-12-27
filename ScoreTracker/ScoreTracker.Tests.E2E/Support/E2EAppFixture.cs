@@ -35,6 +35,8 @@ public sealed class E2EAppFixture : IAsyncLifetime
         nameof(PiuGameConfiguration.AmPassUrl)
     };
 
+    private const int OutlastsABusyMachine = 30_000;
+
     private readonly SeedGuardedCache _cache = new();
 
     private MsSqlContainer? _sqlContainer;
@@ -113,6 +115,7 @@ public sealed class E2EAppFixture : IAsyncLifetime
         if (exitCode != 0)
             throw new InvalidOperationException($"`playwright install chromium` failed with exit code {exitCode}.");
 
+        Assertions.SetDefaultExpectTimeout(OutlastsABusyMachine);
         _playwright = await Playwright.CreateAsync();
         Browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
     }

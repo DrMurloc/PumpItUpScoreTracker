@@ -157,13 +157,13 @@ an error page.
 - **AND** no error page is shown
 
 ### Requirement: LANG-007 The Language picker on `/Account` and `/Setup`
-The Language field on `/Account` and on `/Setup` MUST list `Automatic` first, then the nine languages of LANG-001,
-and MUST show the saved Language as LANG-004 reads it, or `Automatic` when none is saved. Choosing a language
-MUST save it and reload the page through `GET Culture/Set`, so the page comes back in it; choosing `Automatic`
-MUST remove the saved Language and reload through `GET Culture/Clear`, so the browser's languages decide again.
-`/Account` MUST come back to `/Account`, and `/Setup` to the same `/Setup` address it was on, its sign-in return
-address (see SETUP-009) kept, and a page's language MUST NOT change without that reload. These two are the only
-Language pickers, and both are for signed-in players: a visitor who is not signed in MUST NOT be offered one.
+The Language field on `/Account` and on `/Setup` MUST list `Automatic` first, then the nine languages of LANG-001, and
+MUST show the saved Language as LANG-004 reads it, or `Automatic` when none is saved. Choosing a language MUST save it
+and reload the page through `GET Culture/Set`, so the page comes back in it; choosing `Automatic` MUST remove the saved
+Language and reload through `GET Culture/Clear`, so the browser's languages decide again. `/Account` MUST come back to
+`/Account?open=language`, and `/Setup` to the same `/Setup` address it was on, its sign-in return address (see
+SETUP-009) kept, and a page's language MUST NOT change without that reload. These two are the only Language pickers, and
+both are for signed-in players: a visitor who is not signed in MUST NOT be offered one.
 
 #### Scenario: choosing a language
 - **GIVEN** PlayerSeven is on `/Account` with no saved Language

@@ -63,7 +63,7 @@ depend on the box.
 Under "Which mix" the page MUST offer a chip for every mix that can hold scores, oldest mix first, as the table says,
 and any number of chips MUST be choosable at once. A chip MUST name its mix and, when the player holds records on it,
 their count of records there beside its name, written with digit grouping; the counts MUST be read when the setting
-opens and again after broken personal bests are removed.
+opens and again after a delete and after broken personal bests are removed.
 
 | Control | What it does |
 |---|---|
@@ -169,10 +169,10 @@ contribution MUST be deleted afterwards by the feature that keeps it. Asking for
 - **THEN** no `ContributionsDeletionRequestedEvent` is published
 
 ### Requirement: DELDATA-010 Every player but the maintainer may ask to delete their account
-Below the delete form, every signed-in player but the maintainer MUST be offered "Delete my account", under
-"Everything goes: scores, history, votes, tournament results, communities, and the account itself.", which opens
-Delete your account; the maintainer MUST NOT be offered it, and a request to delete the maintainer's account MUST be
-refused and change nothing.
+Below the delete form, every signed-in player but the maintainer MUST be offered "Delete my account", under "Everything
+goes: scores, history, votes, tournament results, communities, and the account itself.", which opens Delete your
+account; the maintainer MUST NOT be offered it, `/Account?open=leave` MUST open Delete scores and other data for them,
+and a request to delete the maintainer's account MUST be refused and change nothing.
 
 #### Scenario: the maintainer's page
 - **GIVEN** the maintainer is signed in
@@ -181,13 +181,16 @@ refused and change nothing.
 
 ### Requirement: DELDATA-011 A creator hands on each community first
 An account that is the creator of any community other than World and the country communities MUST NOT be scheduled for
-deletion. For such a player Delete your account MUST read those communities each time it opens and, in place of the
-way to confirm, show them in its window, "Who runs what you made", each with its count of members and admins, and say
-"Hand over your communities first" and "You're the creator of {count} communities. Someone has to own them, so pick a
-new creator for each, or delete it if you're the only one left.", with "Communities you've only joined are fine. You
-can't transfer those, and they don't block anything." Each community MUST offer what the table gives, on the spot;
-once none is left, the setting MUST go on to the way to confirm (see DELDATA-012). The communities MUST be read again
-when the deletion is confirmed, and one the player became creator of in between MUST bring this back.
+deletion. For such a player Delete your account MUST read those communities each time it opens and, in place of the way
+to confirm, show them in its window, "Who runs what you made", each with its count of members, banned players left out,
+and of admins, and say "Hand over your communities first" and "You're the creator of {count} communities. Someone has to
+own them, so pick a new creator for each, or delete it if you're the only one left.", with "Communities you've only
+joined are fine. You can't transfer those, and they don't block anything." Each community MUST offer what the table
+gives, on the spot, under its name, a link to its Members page; once none is left, the setting MUST go on to the way to
+confirm (see DELDATA-012). The communities and their members MUST be read again after every "Make Creator", one that
+failed included, before a community is deleted, and when the deletion is confirmed: somebody who is no longer a member
+MUST NOT be offered again, a community somebody joined in between MUST NOT be deleted, nor one whose members are still
+being read when the setting is left, and one the player became creator of in between MUST bring this back.
 
 | The community | What it offers |
 |---|---|
@@ -205,6 +208,12 @@ when the deletion is confirmed, and one the player became creator of in between 
 - **WHEN** they press "Make Creator"
 - **THEN** PlayerTen is the creator of Step Club and PlayerNine an admin of it
 - **AND** the setting asks for PlayerNine's username, to confirm the deletion
+
+#### Scenario: the member picked has left
+- **GIVEN** PlayerNine picked PlayerTen, the only other member of Step Club, who has left it since
+- **WHEN** they press "Make Creator"
+- **THEN** the page says "That didn't work."
+- **AND** Step Club offers "Delete Community"
 
 ### Requirement: DELDATA-012 The deletion is confirmed by typing the username
 For a player who is the creator of no community but World and the country communities, Delete your account MUST open
@@ -224,8 +233,9 @@ back to Your data and empty the field.
 ### Requirement: DELDATA-013 Confirming schedules the deletion seven days out and signs out
 Confirming MUST schedule the account for deletion seven days from that moment, make it private with no game tag, end
 every sign-in it has (see SIGNIN-010), and sign the player out, landing on `/Login` (see SIGNIN-011), their recent pages
-gone from that browser (see RECENT-011). Confirming again for an account already scheduled MUST change nothing but sign
-the player out.
+gone from that browser (see RECENT-011). The sign-in page MUST then say "Your account is deleted on {date}", the date
+written long with its weekday, and "You're signed out and hidden. Sign in before then to cancel.". Confirming again for
+an account already scheduled MUST change nothing but sign the player out.
 
 #### Scenario: scheduling a deletion
 - **GIVEN** PlayerEleven, public with the game tag ELEVEN, created no community
@@ -241,6 +251,7 @@ be treated as the table says. It MUST leave World and its country community only
 |---|---|
 | Signing in again | works as for any account |
 | `/Account` | shows the deletion and its "Cancel deletion" (see ACCOUNT-012) |
+| Delete your account | shows "The week you're in", from the day it was confirmed to its last day, and "Cancel deletion" in place of the way to confirm |
 | Every page it opens | raises the deletion notice (see DELDATA-015) |
 | Creating a community | refused, and the page fails as a failure inside the live connection does (see PAGE-008) |
 | Being made a community's creator (see MEMBERS-010) | refused; the Members page says "Could not transfer the community.", in English in every locale |
@@ -291,15 +302,22 @@ never purged is PURGE-001's rule.
 
 ### Requirement: DELDATA-017 The window shows what would be left
 The window of Delete scores and other data MUST show a bar for each mix the player holds records on, as long as its
-count of records, with the count, the broken ones as a part of the bar and in words, and what those records earned:
-the PUMBILITY, the highest title of its ladder and the count of folder lamps, where the mix has them. Its heading MUST
-read "What's kept about you" while nothing is chosen and "What would be left" once something is. As soon as something
-is chosen, the window MUST show what would go as gone: with "Best scores", the count of each chosen mix as 0 and what
-its records earned crossed out; any other item, its name crossed out, a Contributions item under "On every mix". A
-player with no records MUST read "No scores are kept.".
+count of records, with the count, the broken ones as a part of the bar and in words, and what those records earned: on a
+mix with PUMBILITY, the PUMBILITY, the count of folder lamps, and the PUMBILITY level where the mix has Phoenix 2's
+rules or else the highest title of its ladder, whatever is 0 left out. Its heading MUST read "What's kept about you"
+while nothing is chosen and "What would be left" once something is. As soon as something is chosen, the window MUST show
+what would go as gone: with "Best scores", the count of each chosen mix as 0 and what its records earned crossed out;
+any other item, its name crossed out, a Contributions item under "On every mix". A chosen mix without records MUST have
+a row too, with 0 and those names crossed out, once anything but "Best scores" is ticked for it. With no row to show the
+window MUST read "No scores are kept.".
 
 #### Scenario: Phoenix 2 chosen
 - **GIVEN** PlayerFifteen holds 2,314 Phoenix 2 records and 412 XX records, with "Best scores" ticked
 - **WHEN** they choose Phoenix 2
 - **THEN** the window reads "What would be left", with 0 for Phoenix 2, its PUMBILITY crossed out, and 412 for XX
 - **AND** nothing is deleted yet
+
+#### Scenario: a mix whose records are gone already
+- **GIVEN** PlayerFifteen holds no Phoenix records any more, and its play history is still kept
+- **WHEN** they choose Phoenix with "Play history" ticked alone
+- **THEN** Phoenix stands in the window with 0 and "Play history" crossed out

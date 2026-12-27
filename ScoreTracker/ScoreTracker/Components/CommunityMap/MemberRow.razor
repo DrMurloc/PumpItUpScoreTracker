@@ -1,0 +1,104 @@
+<li data-cm-member="@Here.User.Id" data-cm-bare="@(Acts.Count > 0 && !IsNear ? "" : null)" data-light="@Light">
+    <PlayerFace Player="Here.Card" Size="ArtSize.Tile" Hidden="true" />
+    <div class="who">
+        <p>
+            <PlayerName Player="Here.Card" Face="false" Mark="@(Here.IsYou ? PlayerMark.You : PlayerMark.None)" />
+            @if (Member.Role == CommunityRole.Banned)
+            {
+                <Tag Words="@L["Banned"]" Tone="Tone.Danger" />
+            }
+            else if (L.NameOf(Member.Role) is { } role)
+            {
+                <Tag Words="@role" />
+            }
+            @if (Here.IsGuest && Member.Role != CommunityRole.Banned)
+            {
+                <Tag Words="@L["Guest"]" />
+            }
+            @if (Member.IsMuted == true)
+            {
+                <Tag Words="@L["Muted"]" />
+            }
+        </p>
+        @if (Note is { Length: > 0 } note)
+        {
+            <small>@note</small>
+        }
+    </div>
+    <span class="when">@(Here.Sessions is [var last, ..] ? L.Short(Answers.Now - last.At) : null)</span>
+    @if (Acts.Count > 0 && IsNear)
+    {
+        <Menu Label="@Here.User.Name.ToString()" data-place="bottom end">
+            <Opener><IconButton Icon="IconName.More" Size="LibrarySize.Small" ShowsName="false" Label="@L["What you can do with {0}", Here.User.Name]" /></Opener>
+            <ChildContent>
+                @foreach (var act in Acts)
+                {
+                    <MenuItem @key="act" Icon="@PictureOf(act)" Tone="@(act == MemberAct.Ban ? Tone.Danger : Tone.Plain)" Opens="@(act == MemberAct.Ban ? Question : null)" OnClick="@(act == MemberAct.Ban ? default : EventCallback.Factory.Create(this, () => OnAct.InvokeAsync(act)))" data-cm-act="@act">@NameOf(act)</MenuItem>
+                }
+            </ChildContent>
+        </Menu>
+        @if (Acts.Contains(MemberAct.Ban))
+        {
+            <ConfirmButton id="@Question" Question="@L["Ban {0} from {1}?", Here.User.Name, Answers.Group.Name]" Yes="@L["Ban"]" No="@L["Cancel"]" Error="@L["Could not ban this member."]" OnConfirm="() => OnAct.InvokeAsync(MemberAct.Ban)" />
+        }
+    }
+</li>
+
+@code {
+    private const int DaysThatCountAsNew = 30;
+
+    [Parameter] [EditorRequired] public MemberHere Member { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public CommunityAnswers Answers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public bool IsNear { get; set; }
+
+    [Parameter] [EditorRequired] public EventCallback<MemberAct> OnAct { get; set; }
+
+    private IReadOnlyList<MemberAct> Acts { get; set; } = [];
+
+    private PlayerHere Here => Member.Here;
+
+    private string Question => $"ban-{Here.User.Id:N}";
+
+    private int? Light => Member.Role == CommunityRole.Banned || Here.Played == ScoreTracker.Components.Light.Dim ? null : (int)Here.Played;
+
+    protected override void OnParametersSet() => Acts = Answers.Rights.On(Member).ToArray();
+
+    private string? Note => Member.Role switch
+    {
+        CommunityRole.Creator => L["all permissions"],
+        CommunityRole.Admin => L.Listed(Member.Permissions),
+        CommunityRole.Member when !Here.IsYou && !Here.IsGuest && Answers.Group.Kind != GroupKind.BigRegion && Member.JoinedAt is { } joined && DaysSince(joined) < DaysThatCountAsNew => L["Joined {0}", DaysSince(joined) switch
+        {
+            <= 0 => L["Communities: today"].Value,
+            1 => L["{0} day ago", 1],
+            var many => L["{0} days ago", many]
+        }],
+        _ => null
+    };
+
+    private int DaysSince(DateTimeOffset moment) => Answers.Today.DayNumber - DateOnly.FromDateTime(moment.UtcDateTime).DayNumber;
+
+    private string NameOf(MemberAct act) => act switch
+    {
+        MemberAct.Promote => L["Promote to Admin"],
+        MemberAct.EditPermissions => L["Edit Permissions"],
+        MemberAct.Demote => L["Demote"],
+        MemberAct.MakeCreator => L["Make Creator"],
+        MemberAct.Mute => L["Mute"],
+        MemberAct.Unmute => L["Unmute"],
+        MemberAct.Ban => L["Ban"],
+        _ => L["Unban"]
+    };
+
+    private static IconName PictureOf(MemberAct act) => act switch
+    {
+        MemberAct.Promote => IconName.Admin,
+        MemberAct.EditPermissions => IconName.Settings,
+        MemberAct.Demote => IconName.Account,
+        MemberAct.MakeCreator => IconName.Swap,
+        MemberAct.Unban => IconName.Undo,
+        _ => IconName.Veto
+    };
+}

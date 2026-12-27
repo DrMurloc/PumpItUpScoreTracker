@@ -99,7 +99,8 @@ once, then one every three seconds; when all twelve fail, the card MUST offer to
 While a page's live connection is in trouble, a card MUST show in the corner under the app bar, leaving the page
 uncovered and undimmed, and MUST read as the table says for the connection's state; the card MUST be hidden while the
 connection is up. While the menu's panel is open the card MUST stand at the bottom right, and an open sheet MUST cover
-it (see NAV-026, NAV-029).
+it (see NAV-026, NAV-029). While a sheet or a box of `/Account` is open (see ACCOUNT-021), the card MUST stand on top of
+it, at the bottom right, and its button MUST answer.
 
 | The live connection | Title | Second line | Button |
 |---|---|---|---|
@@ -115,6 +116,12 @@ it (see NAV-026, NAV-029).
 - **WHEN** it wakes and the server refuses the old connection
 - **THEN** the card reads "Your session ended." and "Scrolling and links still work. Buttons need a reload."
 - **AND** "Reload the page" reloads `/Charts`
+
+#### Scenario: a setting open on a phone
+- **GIVEN** PlayerTwo has Site colors open in the sheet of `/Account` on a phone
+- **WHEN** the live connection is lost for good
+- **THEN** the card reads "Couldn't reconnect." on top of the sheet
+- **AND** "Try again" can be pressed
 
 ### Requirement: PAGE-007 The server keeps a dropped page for up to an hour
 The server MUST keep a page whose live connection dropped for up to one hour, so that a reconnect within that time

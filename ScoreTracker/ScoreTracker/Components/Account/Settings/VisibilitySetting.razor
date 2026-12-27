@@ -32,7 +32,7 @@ else
             }
         </ul>
         <div class="ac-acts">
-            <Button Kind="Kind.Primary" OnClick="GoAsync">@(Picked ? L["Make Public"] : L["Make Private"])</Button>
+            <Button Kind="Kind.Primary" OnClick="GoAsync">@(Picked ? L["Make Public"] : L["Account: Make Private"])</Button>
             <Button Kind="Kind.Quiet" OnClick="() => Pick(Me.IsPublic)">@(Picked ? L["Stay private"] : L["Stay public"])</Button>
         </div>
     </section>
@@ -83,11 +83,11 @@ else
 
     private IReadOnlyList<Choice<bool>> Cards =>
     [
-        new(true, L["Public"]) { Note = L["Everyone, signed in or not."], Picture = Me.IsPublic ? Now : null },
+        new(true, L["Account: Public"]) { Note = L["Everyone, signed in or not."], Picture = Me.IsPublic ? Now : null },
         new(false, L["Account: Private"]) { Note = L["Only you, members of your communities, and players who have you as a rival."], Picture = Me.IsPublic ? null : Now }
     ];
 
-    private RenderFragment Now => @<text>@L["Now"]</text>;
+    private RenderFragment Now => @<text>@L["Account: Now"]</text>;
 
     private IEnumerable<(IconName Icon, string Words)> WhatFollows
     {
@@ -125,20 +125,19 @@ else
     private async Task GoAsync()
     {
         var isPublic = Picked;
-        if (!await Account.SaveWithoutUndoAsync(Account.Answers with { User = Me with { IsPublic = isPublic } }, SaveWhoSeesAsync)) return;
-        _draft = null;
-        await Account.SaveWithoutUndoAsync(Account.Answers with { SharesWithAllTools = isPublic }, SaveSharingAsync, isPublic ? L["Account made Public"] : L["Account made Private"]);
+        var isSaved = await Account.SaveWithoutUndoAsync(Account.Answers with { User = Me with { IsPublic = isPublic } }, SaveWhoSeesAsync);
+        if (isSaved) _draft = null;
+        if (!isPublic) await Account.SaveWithoutUndoAsync(Account.Answers, ReadToolsAsync, isSaved ? L["Account made Private"] : null);
+        else if (isSaved) await Account.SaveWithoutUndoAsync(Account.Answers with { SharesWithAllTools = true }, SaveSharingAsync, L["Account made Public"]);
     }
 
-    private async Task<AccountAnswers> SaveWhoSeesAsync(AccountAnswers answers)
-    {
-        await Page.SaveAsync(answers.User);
-        return answers;
-    }
+    private async Task<AccountAnswers> SaveWhoSeesAsync(AccountAnswers answers) => answers with { User = await Page.SaveAsync(answers.User, answers.User.IsPublic) };
 
     private async Task<AccountAnswers> SaveSharingAsync(AccountAnswers answers)
     {
         await Mediator.Send(new SetShareWithAllToolsCommand(answers.SharesWithAllTools));
-        return answers.With(await Mediator.Send(new GetToolsReadingMeQuery()));
+        return await ReadToolsAsync(answers);
     }
+
+    private async Task<AccountAnswers> ReadToolsAsync(AccountAnswers answers) => answers.With(await Mediator.Send(new GetToolsReadingMeQuery()));
 }

@@ -207,13 +207,13 @@ from the next time a surface in HARDMODE-015 reads it.
 | Where | Off | On |
 |---|---|---|
 | The row under the Hardmode tab's number | "**Hardmode is off for you.** Your number and board place are real either way — turn it on to see Hardmode on your sessions, your Discord cards and the highlight feeds." and a "Turn on Hardmode" button | "Hardmode is on. It shows on your sessions, your Discord cards and the highlight feeds." and a "Turn Off" button |
-| `/Account`, the Profile tab's "Hardmode" switch (see ACCOUNT-007) | the switch off | the switch on |
+| Hardmode, on `/Account` (see ACCOUNT-007) | the switch off | the switch on |
 
 #### Scenario: turning it on from the tab
 - **GIVEN** PlayerSixteen has never touched the Hardmode switch
 - **WHEN** they press "Turn on Hardmode" under their Hardmode number
 - **THEN** the row reads "Hardmode is on. It shows on your sessions, your Discord cards and the highlight feeds."
-- **AND** the Profile tab's "Hardmode" switch reads on
+- **AND** "Show Hardmode" on `/Account` is on
 
 ### Requirement: HARDMODE-015 The switch decides where Hardmode is shown, never what is counted
 A player's Hardmode switch MUST decide whether the Hardmode facts of that player's scores are shown on the surfaces in
@@ -228,6 +228,7 @@ whichever way it is set.
 | Surface | Read | So a switch flipped later |
 |---|---|---|
 | The player's Sessions page, `/Player/{id}/Sessions` - the latest session in full and the cards of every one before it (see SESSION-020) | each time the page is shown | changes sessions already there, both ways |
+| The window of Hardmode on the player's `/Account` (see ACCOUNT-007) | as the switch stands in the setting | changes the session shown there at once, both ways |
 | Their Discord session card (see CARD-018) | when the card is posted | leaves cards already posted as they went |
 | The highlight feeds (see BIGWIN-006) | when the session's wins are kept | leaves wins already kept as they were |
 | The 2026 recap's badge Easy Mode Is Right There (see Y26BADGE-019) | each time the recap is worked out | gives or takes the badge from the next time on, until the recap is final |

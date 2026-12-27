@@ -143,17 +143,18 @@ shown. A visitor who is not signed in MUST be sent to `/Login`.
 ### Requirement: UNDO-008 The window says what the undo will do to each score before it does it
 Picking a session MUST show, in the window "Your scores, once it's undone", how many scores go back, go away and stay,
 and the charts themselves, each with its score now and what is left of it, as the table says, worked out by the undo's
-own rule (see UNDO-010), so that what the window shows is what the undo does. Five charts MUST show at first, those
-that go back before those that go away, and "Show all {n}" the rest. A chart the undo leaves as it is without a later
-play having beaten the session's MUST NOT be listed. Under the window the page MUST ask, naming the kind, the game
-tag, when the session began and its mix, and saying "Scores you've added since this import stay exactly as they are.",
-"Only scores go back. Your avatar, your game tag and the ways you sign in stay as they are." and "Your PUMBILITY and
-titles are worked out again, and what this session earned goes with it.", with "Undo this import" and "Cancel". While
-an undo runs it MUST NOT be possible to start another.
+own rule (see UNDO-010), so that what the window shows is what the undo does. Five charts MUST show at first, four on a
+phone, those that go back before those that go away, and "Show all {n}" the rest. A chart the undo leaves as it is
+without a later play having beaten the session's MUST NOT be listed, nor one whose record would change in nothing but
+its date or its source; one whose plate alone would change MUST be. Under the window the page MUST ask, naming the kind,
+the game tag, when the session began and its mix, and saying "Scores you've added since this import stay exactly as they
+are.", "Only scores go back. Your avatar, your game tag and the ways you sign in stay as they are." and "Your PUMBILITY
+and titles are worked out again, and what this session earned goes with it.", with "Undo this import" and "Cancel".
+While an undo runs it MUST NOT be possible to start another.
 
 | In the window | The charts | A chart's line |
 |---|---|---|
-| "{n} go back" | whose record on the session's mix the undo would set to another play | its score now, then the grade and score it goes back to |
+| "{n} go back" | whose record on the session's mix the undo would set to another play | its score now, or "No score" where it has no record, then the grade and score it goes back to |
 | "{n} go away" | the undo would leave without a record on that mix | its score now, then "No score" |
 | "{n} stay, beaten since" | the session gave a record that a later play has beaten | its score, and "stays" |
 

@@ -13,7 +13,7 @@ public static class InWords
 
     public static string AllOf(IStringLocalizer<App> l, params string[] words)
     {
-        return words.Length < 2 ? ListOf(words) : l["{0} and {1}", ListOf(words[..^1]), words[^1]];
+        return words.Length < 2 ? ListOf(words) : l["Account: {0} and {1}", ListOf(words[..^1]), words[^1]];
     }
 
     public static RenderFragment AName(string name)

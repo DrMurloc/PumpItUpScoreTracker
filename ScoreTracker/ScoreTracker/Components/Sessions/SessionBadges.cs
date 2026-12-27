@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Localization;
+using ScoreTracker.Components;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -10,7 +11,11 @@ namespace ScoreTracker.Web.Components;
 
 internal static class SessionBadges
 {
-    internal sealed record SessionBadge(string Text, string Tooltip, string Class = "sbd-badge");
+    internal sealed record SessionBadge(PlayMarkKind Kind, string? Sign, string? Number, string Tooltip,
+        string Class = "sbd-badge")
+    {
+        public string Text => string.Join(' ', new[] { Sign, Number }.OfType<string>());
+    }
 
     private const int PerfectGame = 1_000_000;
 
@@ -21,35 +26,41 @@ internal static class SessionBadges
     {
         var detail = score.Detail;
         if (score.Flags.HasFlag(HighlightFlags.PumbilityTop50))
-            yield return new SessionBadge(detail?.PumbilityRank is { } r ? $"👑 #{r}" : "👑",
+            yield return new SessionBadge(PlayMarkKind.Top50, "👑", Place(detail?.PumbilityRank),
                 l["In your PUMBILITY top 50"].Value);
         if (includeGain && detail?.PumbilityGain is { } gain && gain > 0)
-            yield return new SessionBadge($"+{PumbilityFormat.Gain(gain)}",
+            yield return new SessionBadge(PlayMarkKind.Gain, null, $"+{PumbilityFormat.Gain(gain)}",
                 l["What this play added to your PUMBILITY"].Value, "sbd-gain");
         if (score.Flags.HasFlag(HighlightFlags.HardmodeTop50))
-            yield return new SessionBadge(detail?.HardmodeRank is { } hard ? $"💀 #{hard}" : "💀",
+            yield return new SessionBadge(PlayMarkKind.Hardmode, "💀", Place(detail?.HardmodeRank),
                 l["In your Hardmode fifty"].Value, "sbd-badge hmd-badge");
         if (includeGain && detail?.HardmodeGain is { } hardGain && hardGain > 0)
-            yield return new SessionBadge($"+{PumbilityFormat.Gain(hardGain)}",
+            yield return new SessionBadge(PlayMarkKind.HardmodeGain, null, $"+{PumbilityFormat.Gain(hardGain)}",
                 l["What this play added to your Hardmode pool"].Value, "hmd-gain");
         if (score.Flags.HasFlag(HighlightFlags.FolderCompletion90))
-            yield return new SessionBadge("📁", l["Nearly complete folder"].Value);
+            yield return new SessionBadge(PlayMarkKind.Folder, "📁", null, l["Nearly complete folder"].Value);
         if (CompetitiveReadout(score) is { } readout)
-            yield return new SessionBadge(readout,
+            yield return new SessionBadge(PlayMarkKind.Rates, null, readout,
                 l["What this score rates, against your level when the session reached it"].Value,
                 "sbd-comp");
         if (score.Flags.HasFlag(HighlightFlags.FolderDebut))
-            yield return new SessionBadge(detail?.FolderDebutOrdinal is { } o ? $"🆕 #{o}" : "🆕",
+            yield return new SessionBadge(PlayMarkKind.First, "🆕", Place(detail?.FolderDebutOrdinal),
                 l["One of your first passes in this folder"].Value);
         if (score.Flags.HasFlag(HighlightFlags.OfficialBoardPlacement) && detail?.OfficialPlace is { } place)
-            yield return new SessionBadge($"🌐 ~#{place}", l["Estimated place on the official board"].Value);
+            yield return new SessionBadge(PlayMarkKind.Official, "🌐", $"~#{place}",
+                l["Estimated place on the official board"].Value);
         if (detail?.AttemptsBeforeClear is { } attempts && attempts > 0)
-            yield return new SessionBadge($"🎯 {attempts + 1}", l["Attempts before this clear"].Value);
+            yield return new SessionBadge(PlayMarkKind.Tries, "🎯", $"{attempts + 1}", l["Attempts before this clear"].Value);
         if (score.Row.IsReclear)
-            yield return new SessionBadge("🔁", l["Passed in other mixes"].Value);
+            yield return new SessionBadge(PlayMarkKind.Elsewhere, "🔁", null, l["Passed in other mixes"].Value);
         if (includePhoenix1 && score.Phoenix1Gain is { } phoenix1)
-            yield return new SessionBadge(l["+{0} over P1", phoenix1.ToString("N0")].Value,
+            yield return new SessionBadge(PlayMarkKind.OverPhoenix, null, l["+{0} over P1", phoenix1.ToString("N0")].Value,
                 l["The first Phoenix 2 score to beat your Phoenix 1 best"].Value, "sbd-p1");
+    }
+
+    private static string? Place(int? place)
+    {
+        return place is { } some ? $"#{some}" : null;
     }
 
     internal static string? Standing(SessionScore score, IStringLocalizer<App> l)

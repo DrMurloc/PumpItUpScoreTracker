@@ -24,11 +24,10 @@ the purge of any member's account (see PURGE-005).
 ## Requirements
 
 ### Requirement: MEMBERS-001 The Members page names its community in the address
-`/Community/Members?CommunityName=<name>` MUST show the named community's roster under the title "Members", the heading
-"<name> — Members" and the line "The roster is visible to everyone; management controls appear based on your role.",
-below a trail of "Communities" (to `/Communities`), the community's name (to its leaderboard) and "Members". It MUST
-say "Community was not found." when the address names no community, names one that does not exist, or names one the
-viewer may not read.
+`/Community/Members?CommunityName=<name>` MUST open the named community's page (see CBOARD-001) on its tab "Members",
+which MUST show its roster with a search by name and, for a community players made, the line "The roster is visible to
+everyone; management controls appear based on your role." It MUST say "Community was not found." when the address
+names no community, names one that does not exist, or names one the viewer may not read.
 
 #### Scenario: an address without a community
 - **GIVEN** a visitor opens the page with no `CommunityName`
@@ -51,7 +50,7 @@ one change any standing or setting in it.
 #### Scenario: a plain member's standing
 - **GIVEN** PlayerOne is a member of Step Club and not an admin
 - **WHEN** they open Step Club's Members page
-- **THEN** their row reads "Member"
+- **THEN** their row carries no role
 - **AND** no management control is shown to them
 
 ### Requirement: MEMBERS-003 Six permissions an admin can hold
@@ -74,11 +73,11 @@ the table says. The creator MUST hold all six.
 - **AND** no "Promote to Admin" button is shown
 
 ### Requirement: MEMBERS-004 The roster lists banned rows first, then the creator, admins and members
-The roster MUST list the players the viewer may see on the community's member list (see CMTY-006), with banned
-players among them, in a table of "Member" (avatar and name), "Role" and "Permissions". Rows
-MUST be ordered Banned, then Creator, then Admin, then Member, and by name within each. The "Permissions" column MUST
-read "all permissions" for the creator, an admin's permissions by their page names joined with " · " in the order of
-MEMBERS-003, and nothing for members and banned players.
+The roster MUST list the players the viewer may see on the community's member list (see CMTY-006), with banned players
+among them, each with their avatar and name, their role unless it is Member, how long ago they played, and what they
+may do. Rows MUST be ordered Banned, then Creator, then Admin, then Member, and on a place its guests last, marked
+"Guest", and by name within each. What they may do MUST read "all permissions" for the creator, an admin's permissions
+by their page names joined with " · " in the order of MEMBERS-003, and nothing for members and banned players.
 
 #### Scenario: a mixed roster
 - **GIVEN** Step Club's creator is PlayerThree, its admins are PlayerFour and PlayerFive, its members are PlayerSix, and PlayerSeven is banned
@@ -248,12 +247,12 @@ be refused for World and the country communities. A deletion that finds the comm
 - **AND** one `CommunityDeletedEvent` names Bracket Night
 
 ### Requirement: MEMBERS-016 The page links its moderators to comments and Discord
-The creator and every admin holding "Moderate comments (remove/mute)" MUST see the community's Reported comments section,
-and "Mute" MUST open "Mute {name}" reading "They stay in the community and can read everything, but can't post, reply
-or edit comments here until the mute is lifted. Existing comments stay.", with "Reason (optional)" of up to 500
-characters, "Cancel" and "Mute"; the section and a mute work as CMOD-008 and CMOD-014 say. Every holder of "Manage
-Discord roles" MUST see "Discord" with "Give members a Discord role when they earn a Phoenix 2 title." and "Manage
-Discord roles", opening `/Community/Discord` for the community.
+The creator and every admin holding "Moderate comments (remove/mute)" MUST see the community's Reported comments
+section when there are any, and "Mute" MUST open "Mute {name}" reading "They stay in the community and can read
+everything, but can't post, reply or edit comments here until the mute is lifted. Existing comments stay.", with
+"Reason (optional)" of up to 500 characters, "Cancel" and "Mute"; the section and a mute work as CMOD-008 and CMOD-014
+say. Every holder of "Manage Discord roles" MUST see "Discord" with "Give members a Discord role when they earn a
+Phoenix 2 title." and "Manage Discord roles", opening `/Community/Discord` for the community.
 
 #### Scenario: an admin without the moderation permission
 - **GIVEN** PlayerTwenty is an admin of Step Club holding only "Manage invite links"
