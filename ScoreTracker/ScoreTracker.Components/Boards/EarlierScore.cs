@@ -10,4 +10,7 @@ public sealed record EarlierScore(
 {
     [Says("`You`, `Rival`, `Community`, `Both` or `Country`, as in a board’s row.")]
     public PlayerMark Mark { get; init; }
+
+    [Says("With `Groups` on EarlierScores: the `Id` of each group it shows in, everybody among them, and its mark there, without the group’s own sign.")]
+    public IReadOnlyDictionary<string, PlayerMark> In { get; init; } = new Dictionary<string, PlayerMark>();
 }

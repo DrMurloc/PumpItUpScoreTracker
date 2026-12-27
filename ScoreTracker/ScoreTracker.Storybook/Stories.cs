@@ -719,7 +719,7 @@ public static class Stories
             Lede = "Best scores from before a board began, under it and never in it.",
             OtherWords = "older past best scores history previous personal best company",
             Components = [typeof(EarlierScores)],
-            Records = [typeof(EarlierScore)],
+            Records = [typeof(EarlierScore), typeof(PlayerGroups), typeof(PlayerGroup)],
             WorksWith = WorksWith.TheScript,
             Picture = EarlierScoresPage.Picture,
             PictureWidth = 420

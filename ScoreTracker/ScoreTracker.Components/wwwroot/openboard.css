@@ -92,7 +92,7 @@
 .piu-earlier>.note{margin:.125rem 0 0;font-size:var(--type-note);line-height:1.4;color:var(--mix-ink-muted)}
 .piu-earlier>ul{display:grid;margin:.375rem 0 0;padding:0;list-style:none}
 .piu-earlier li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.25rem;min-height:2.25rem;border-top:1px dashed var(--line)}
-.piu-earlier li>.piu-player{justify-self:start}
+.piu-earlier li>.who{display:flex;align-items:center;min-width:0}
 .piu-earlier li>.piu-time{font-size:var(--type-note);color:var(--mix-ink-muted)}
 .piu-earlier li>.piu-score{min-width:6rem;justify-content:end;opacity:.75}
 .piu-earlier li>.piu-score>.n{font-weight:500}

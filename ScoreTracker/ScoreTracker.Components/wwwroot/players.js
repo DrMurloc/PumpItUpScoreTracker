@@ -38,6 +38,7 @@
   };
   PIU.narrow = (page, group) => {
     const was = new Map(PIU.calm() ? [] : rowsOf(page).map(row => [row, topOf(row)]));
+    for (const part of all('[data-narrowed]', page)) part.dataset.narrowed = group;
     for (const part of all('[data-whose]', page)) { const isOut = !has(part.dataset.whose, group); if (part.hidden !== isOut) part.hidden = isOut; }
     for (const part of [page, ...all('[data-looks]', page)]) {
       const [, looks] = JSON.parse(part.dataset.looks ?? '[]').find(([whose]) => has(whose, group)) ?? [];

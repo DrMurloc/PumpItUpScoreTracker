@@ -1,5 +1,10 @@
 <Example Of="typeof(Examples.EarlierScores.UnderAThinBoard)" Title="Each has the day it was set, and no place. The button brings the other 29." Phone="true" />
 
+<Section Title="Only a group">
+    <p>Each score is in the page once and says in which groups it shows. A group has a first four of its own, a count of its own on the button, and never its own sign.</p>
+    <Example Of="typeof(Examples.EarlierScores.OneCommunity)" Phone="true" />
+</Section>
+
 <Section Title="Every state">
     <States Min="300">
         <State Label="Four or fewer" Note="No button"><div class="pg-before"><EarlierScores Scores="SampleOpenBoard.Before.Take(3).ToArray()" Mix="MixEnum.Phoenix2" Title="Best scores from before" /></div></State>
