@@ -13,7 +13,25 @@ public sealed record WeekView(IReadOnlyList<WeekBoard> Boards, DateTimeOffset? E
     public DateTimeOffset? FinishedOn { get; init; }
 
     public TodaysStep? Daily { get; init; }
+
+    public IReadOnlyList<WeekGroup> Groups { get; init; } = [];
+
+    public IReadOnlyDictionary<Guid, WeekAcquaintance> Known { get; init; } = new Dictionary<Guid, WeekAcquaintance>();
 }
+
+[ExcludeFromCodeCoverage]
+public sealed record WeekGroup(WeekCrowd Crowd, Name? Community, IReadOnlyList<WeekBoard> Boards, WeekBoard? Daily = null, Guid? OpensOn = null);
+
+public enum WeekCrowd
+{
+    Rivals,
+    Community,
+    Country,
+    Known
+}
+
+[ExcludeFromCodeCoverage]
+public sealed record WeekAcquaintance(bool IsRival, bool SharesACommunity, bool IsFromYourCountry);
 
 [ExcludeFromCodeCoverage]
 public sealed record TodaysStep(WeekBoard Board, bool IsLimbo, DateTimeOffset EndsAt, IReadOnlyList<PastStep> YourLast);

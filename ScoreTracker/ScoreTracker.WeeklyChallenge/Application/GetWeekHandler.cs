@@ -12,9 +12,11 @@ using ScoreTracker.WeeklyChallenge.Domain;
 namespace ScoreTracker.WeeklyChallenge.Application;
 
 internal sealed class GetWeekHandler(IWeeklyTournamentRepository weeks, IDailyStepRepository dailySteps, IChartRepository catalog, IUserReader users,
-    IPlayerStatsReader playerStats, FinishedWeeks finishedWeeks) : IRequestHandler<GetWeekQuery, WeekView>
+    IPlayerStatsReader playerStats, IPlayerVisibilityReader visibility, FinishedWeeks finishedWeeks) : IRequestHandler<GetWeekQuery, WeekView>
 {
     private const int LastSteps = 14;
+
+    private static readonly TimeSpan OneImport = TimeSpan.FromMinutes(1);
 
     public async Task<WeekView> Handle(GetWeekQuery request, CancellationToken cancellationToken)
     {
@@ -27,6 +29,7 @@ internal sealed class GetWeekHandler(IWeeklyTournamentRepository weeks, IDailySt
 
     private async Task<WeekView> Finished(GetWeekQuery request, DateTimeOffset finishedOn, CancellationToken cancellationToken)
     {
+        var knowing = GroupsOf(request, cancellationToken);
         var everybodys = await finishedWeeks.BoardsOf(request.Mix, finishedOn, async () =>
         {
             var entries = (await weeks.GetPastEntries(request.Mix, finishedOn, cancellationToken)).ToArray();
@@ -35,8 +38,8 @@ internal sealed class GetWeekHandler(IWeeklyTournamentRepository weeks, IDailySt
             var charts = await ChartsBy(request.Mix, onChart.Select(chart => chart.Key), cancellationToken);
             return InOrder(charts.Values).Select(chart => BoardOf(chart, onChart[chart.Id], players)).ToArray();
         });
-        var boards = everybodys.Select(board => board with { Yours = RowOf(request.UserId, board.Rows) is { } yours ? new WeekStanding(yours.Place) : null }).ToArray();
-        return new WeekView(boards, OpensOn: HighestOrFullest(boards)) { FinishedOn = finishedOn };
+        var boards = everybodys.Select(board => WithYourPlace(board, request.UserId)).ToArray();
+        return WithGroups(new WeekView(boards, OpensOn: HighestOrFullest(boards)) { FinishedOn = finishedOn }, await knowing, request.UserId, WithYourPlace);
     }
 
     private async Task<WeekView> Running(GetWeekQuery request, CancellationToken cancellationToken)
@@ -46,19 +49,51 @@ internal sealed class GetWeekHandler(IWeeklyTournamentRepository weeks, IDailySt
 
         var entering = weeks.GetEntriesWithSources(request.Mix, null, cancellationToken);
         var stepping = TodayOn(request, cancellationToken);
-        var levels = request.UserId is { } reader ? playerStats.GetStats(request.Mix, reader, cancellationToken) : null;
-        await Task.WhenAll(new Task?[] { entering, stepping, levels }.OfType<Task>());
+        var levels = LevelsOf(request, cancellationToken);
+        var knowing = GroupsOf(request, cancellationToken);
+        await Task.WhenAll(entering, stepping, levels, knowing);
 
-        var (entries, today) = ((await entering).ToArray(), await stepping);
+        var (entries, today, stats, groups) = ((await entering).ToArray(), await stepping, await levels, await knowing);
         var players = await PlayersOf(entries.Select(each => each.Entry).Concat(today.Entries.Select(DailyStepSaga.ToRanked)), cancellationToken);
         var charts = await ChartsBy(request.Mix, drawn.Select(chart => chart.ChartId).Concat(today.Charts), cancellationToken);
         var onChart = entries.ToLookup(each => each.Entry.ChartId, each => (each.Entry, (ChallengeEntrySource?)each.Source));
         var boards = InOrder(drawn.Select(chart => charts.GetValueOrDefault(chart.ChartId)).OfType<Chart>())
             .Select(chart => WithYours(BoardOf(chart, onChart[chart.Id], players), request.UserId)).ToArray();
-        return new WeekView(boards, drawn.Max(chart => chart.ExpirationDate), OpensOn(boards, request.UserId, levels == null ? null : await levels))
+        var week = new WeekView(boards, drawn.Max(chart => chart.ExpirationDate), OpensOn(boards, request.UserId, groups, stats)) { Daily = StepOf(today, charts, players, request.UserId) };
+        return WithGroups(week, groups, request.UserId, WithYours, stats);
+    }
+
+    private async Task<PlayerStatsRecord?> LevelsOf(GetWeekQuery request, CancellationToken cancellationToken)
+    {
+        return request.UserId is { } reader ? await playerStats.GetStats(request.Mix, reader, cancellationToken) : null;
+    }
+
+    private async Task<ReadersGroups> GroupsOf(GetWeekQuery request, CancellationToken cancellationToken)
+    {
+        if (request.UserId is not { } reader) return ReadersGroups.None;
+        var knowing = visibility.GetAudience(reader, cancellationToken);
+        var countrymen = request.Country is { } country ? await users.GetPublicUserIdsFrom(country, cancellationToken) : [];
+        return new ReadersGroups(await knowing, countrymen);
+    }
+
+    private static WeekView WithGroups(WeekView week, ReadersGroups groups, Guid? reader, Func<WeekBoard, Guid?, WeekBoard> withYours, PlayerStatsRecord? levels = null)
+    {
+        var known = week.Boards.Append(week.Daily?.Board).OfType<WeekBoard>().SelectMany(board => board.Rows).Select(row => row.UserId).Distinct()
+            .Select(player => (Id: player, As: groups.Of(player))).Where(player => player.As != null).ToDictionary(player => player.Id, player => player.As!);
+        return week with { Known = known, Groups = groups.All().Select(OnlyThem).ToArray() };
+
+        WeekGroup OnlyThem(PlayersGroup group)
         {
-            Daily = StepOf(today, charts, players, request.UserId)
-        };
+            var boards = week.Boards.Select(board => Among(board, group)).ToArray();
+            return new WeekGroup(group.Crowd, group.Community, boards, week.Daily == null ? null : Among(week.Daily.Board, group),
+                NewestOn(boards, row => row.UserId != reader, levels) ?? NewestOn(boards, _ => true, levels));
+        }
+
+        WeekBoard Among(WeekBoard board, PlayersGroup group)
+        {
+            var rows = board.Rows.Where(row => row.UserId == reader || group.Has(row.UserId)).ToArray();
+            return withYours(board with { Rows = rows.Select(row => row with { Place = 1 + Array.FindIndex(rows, each => each.Place == row.Place) }).ToArray() }, reader);
+        }
     }
 
     private async Task<Today> TodayOn(GetWeekQuery request, CancellationToken cancellationToken)
@@ -100,6 +135,11 @@ internal sealed class GetWeekHandler(IWeeklyTournamentRepository weeks, IDailySt
         return new WeekBoard(chart, ranked.Select(placed => RowOf(placed.Item1, placed.Item2, players.GetValueOrDefault(placed.Item2.UserId), sources[placed.Item2.UserId])).ToArray());
     }
 
+    private static WeekBoard WithYourPlace(WeekBoard board, Guid? reader)
+    {
+        return board with { Yours = RowOf(reader, board.Rows) is { } yours ? new WeekStanding(yours.Place) : null };
+    }
+
     private static WeekBoard WithYours(WeekBoard board, Guid? reader)
     {
         return board with { Yours = StandingOf(reader, board.Rows) };
@@ -135,12 +175,24 @@ internal sealed class GetWeekHandler(IWeeklyTournamentRepository weeks, IDailySt
         return boards.OrderBy(board => board.Yours?.Place ?? int.MaxValue).ThenByDescending(board => board.Rows.Count).Select(board => (Guid?)board.Chart.Id).FirstOrDefault();
     }
 
-    private static Guid? OpensOn(IReadOnlyList<WeekBoard> boards, Guid? reader, PlayerStatsRecord? levels)
+    private static Guid? OpensOn(IReadOnlyList<WeekBoard> boards, Guid? reader, ReadersGroups groups, PlayerStatsRecord? levels)
     {
-        var suiting = boards.Where(board => levels == null || WeeklyChartSuggestionPolicy.Suits(board.Chart, levels.DoublesCompetitiveLevel, levels.SinglesCompetitiveLevel)).ToArray();
-        var newest = suiting.SelectMany(board => board.Rows.Where(row => row.UserId != reader).Select(row => (board.Chart.Id, At: row.ScoreSetAt ?? DateTimeOffset.MinValue)))
-            .OrderByDescending(entry => entry.At).Select(entry => (Guid?)entry.Id).FirstOrDefault();
-        return newest ?? suiting.FirstOrDefault()?.Chart.Id ?? boards.FirstOrDefault()?.Chart.Id;
+        var suiting = boards.Where(board => Suits(board.Chart, levels)).ToArray();
+        return NewestOn(boards, row => groups.Of(row.UserId) != null, levels) ?? NewestOn(suiting, row => row.UserId != reader, levels)
+            ?? suiting.FirstOrDefault()?.Chart.Id ?? boards.FirstOrDefault()?.Chart.Id;
+    }
+
+    private static Guid? NewestOn(IEnumerable<WeekBoard> boards, Func<WeekRow, bool> counts, PlayerStatsRecord? levels)
+    {
+        var entries = boards.SelectMany(board => board.Rows.Where(counts).Select(row => (board.Chart, At: row.ScoreSetAt ?? DateTimeOffset.MinValue))).ToArray();
+        if (entries.Length == 0) return null;
+        var newest = entries.Max(entry => entry.At);
+        return entries.Where(entry => newest - entry.At <= OneImport).OrderByDescending(entry => Suits(entry.Chart, levels)).ThenByDescending(entry => entry.At).First().Chart.Id;
+    }
+
+    private static bool Suits(Chart chart, PlayerStatsRecord? levels)
+    {
+        return levels == null || WeeklyChartSuggestionPolicy.Suits(chart, levels.DoublesCompetitiveLevel, levels.SinglesCompetitiveLevel);
     }
 
     private sealed record Today(DailyStepBoard? Board, IReadOnlyList<DailyStepEntry> Entries, IReadOnlyList<DailyStepHistoryRecord> YourLast)

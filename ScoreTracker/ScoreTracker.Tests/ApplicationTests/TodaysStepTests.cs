@@ -145,7 +145,7 @@ public sealed class TodaysStepTests
         var charts = new Mock<IChartRepository>();
         charts.Setup(each => each.GetCharts(MixEnum.Phoenix2, It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((MixEnum _, DifficultyLevel? _, ChartType? _, IEnumerable<Guid>? ids, CancellationToken _) => new[] { Weekly, Daily }.Where(chart => ids!.Contains(chart.Id)).ToArray());
-        _week = await new GetWeekHandler(_weeks.Object, _steps.Object, charts.Object, _users.Object, _stats.Object, new FinishedWeeks(new MemoryCache(new MemoryCacheOptions())))
+        _week = await new GetWeekHandler(_weeks.Object, _steps.Object, charts.Object, _users.Object, _stats.Object, AudienceBuilder.NobodyKnowsAnybody, new FinishedWeeks(new MemoryCache(new MemoryCacheOptions())))
             .Handle(new GetWeekQuery(MixEnum.Phoenix2, reader), CancellationToken.None);
         return _week.Daily;
     }

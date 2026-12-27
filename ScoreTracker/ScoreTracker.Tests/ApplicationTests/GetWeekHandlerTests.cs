@@ -246,6 +246,6 @@ public sealed class GetWeekHandlerTests
         _weeks.Setup(weeks => weeks.GetEntriesWithSources(MixEnum.Phoenix2, null, It.IsAny<CancellationToken>())).ReturnsAsync(_entries.ToArray());
         _charts.Setup(charts => charts.GetCharts(MixEnum.Phoenix2, It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((MixEnum _, DifficultyLevel? _, ChartType? _, IEnumerable<Guid>? ids, CancellationToken _) => drawn.Where(chart => ids!.Contains(chart.Id)).ToArray());
-        return new GetWeekHandler(_weeks.Object, _steps.Object, _charts.Object, _users.Object, _stats.Object, new FinishedWeeks(new MemoryCache(new MemoryCacheOptions()))).Handle(new GetWeekQuery(MixEnum.Phoenix2, reader), CancellationToken.None);
+        return new GetWeekHandler(_weeks.Object, _steps.Object, _charts.Object, _users.Object, _stats.Object, AudienceBuilder.NobodyKnowsAnybody, new FinishedWeeks(new MemoryCache(new MemoryCacheOptions()))).Handle(new GetWeekQuery(MixEnum.Phoenix2, reader), CancellationToken.None);
     }
 }

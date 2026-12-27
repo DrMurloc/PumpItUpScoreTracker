@@ -1,5 +1,6 @@
 using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Domain.SecondaryPorts;
 
@@ -7,6 +8,8 @@ public interface IUserReader
 {
     Task<User?> GetUser(Guid userId, CancellationToken cancellationToken = default);
     Task<IEnumerable<User>> GetUsers(IEnumerable<Guid> userIds, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Guid>> GetPublicUserIdsFrom(Name country, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<User>> GetPublicUsersWithGameTag(CancellationToken cancellationToken = default);
 
