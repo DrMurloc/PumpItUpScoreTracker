@@ -209,7 +209,7 @@ public sealed class ToolPageTests : ToolPageTestBase
         Assert.Empty(page.FindAll("[aria-current=true]"));
         Mediator.Verify(m => m.Send(It.IsAny<GetToolPageQuery>(), It.IsAny<CancellationToken>()), Times.Once);
         var start = Script.VerifyInvoke("start");
-        Assert.Equal(new[] { Address, $"{Address}/insights", $"{Address}#directory", $"{Address}/players#all", $"{Address}/players", $"{Address}/webhooks" }, (string[])start.Arguments[2]!);
+        Assert.Equal(new[] { Address, $"{Address}/insights", $"{Address}#directory", $"{Address}/players#all", $"{Address}/players", $"{Address}/webhooks", $"{Address}/api", $"{Address}/code" }, (string[])start.Arguments[2]!);
     }
 
     [Fact]

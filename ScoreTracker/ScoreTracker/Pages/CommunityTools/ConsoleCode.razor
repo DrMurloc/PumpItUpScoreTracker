@@ -3,10 +3,18 @@
 @using MediatR
 @using ScoreTracker.CommunityTools.Contracts
 @using ScoreTracker.CommunityTools.Contracts.Queries
+@using ScoreTracker.Domain.Models
 @using ScoreTracker.Domain.SecondaryPorts
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Components.CommunityTools
+@using ScoreTracker.Web.Components.CommunityTools.Wires.ToolPages
 @using ScoreTracker.Web.Services
+@if (_isNew)
+{
+    <ToolPage @key="ToolId"></ToolPage>
+    return;
+}
+
 <PageTitle>@L["Developers"]</PageTitle>
 
 <ToolConsoleFrame Section="code" ToolId="ToolId" Context="tool">
@@ -59,6 +67,7 @@
 @inject IJSRuntime JSRuntime
 @inject NavigationManager NavManager
 @inject ICurrentUserAccessor CurrentUser
+@inject FeatureGate Features
 @code {
     [Parameter] public Guid ToolId { get; set; }
 
@@ -67,13 +76,15 @@
         ("cs", "C#"), ("java", "Java"), ("py", "Python"), ("ts", "TypeScript")
     };
 
+    private bool _isNew;
     private string _group = "api";
     private string _language = "cs";
     private ToolCodeContext _context = new(string.Empty, null, null, Array.Empty<MixEnum>());
 
     protected override async Task OnParametersSetAsync()
     {
-        if (!CurrentUser.IsLoggedIn) return;
+        _isNew = Features.IsOn(FeatureToggle.CommunityToolsPages) && ToolInsides.Has(NavManager.Uri);
+        if (_isNew || !CurrentUser.IsLoggedIn) return;
 
         _context = await Mediator.Send(new GetToolCodeSamplesQuery(ToolId));
     }
