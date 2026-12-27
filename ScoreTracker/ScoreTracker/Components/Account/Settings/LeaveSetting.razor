@@ -1,0 +1,264 @@
+@using ScoreTracker.Communities.Contracts
+@using ScoreTracker.Communities.Contracts.Commands
+@using ScoreTracker.Communities.Contracts.Queries
+@using ScoreTracker.CommunityTools.Contracts
+@using ScoreTracker.CommunityTools.Contracts.Queries
+@using ScoreTracker.Identity.Contracts
+@using ScoreTracker.Identity.Contracts.Commands
+@using ScoreTracker.Identity.Contracts.Queries
+@using ScoreTracker.SharedKernel.ValueTypes
+@using ScoreTracker.Web.Services.Localization
+@inject IMediator Mediator
+@inject NavigationManager Nav
+@inject TimeProvider Clock
+
+<p class="ac-lede">@L["Everything goes: scores, history, votes, tournament results, communities, and the account itself."] @L["You have seven days to change your mind."]</p>
+<SettingWindow Heading="@Heading" Live="true">
+    @if (!IsRead)
+    {
+        <Loading Skeleton="SkeletonShape.Text" Count="4" />
+    }
+    else if (HasToHandOver)
+    {
+        <ul class="ac-seats">
+            @foreach (var community in _made!)
+            {
+                var to = _picked.GetValueOrDefault(community.Name);
+                <li @key="community.Name">
+                    <span class="com">
+                        <Monogram Name="@community.Name" Size="ArtSize.Tile" />
+                        <span><b translate="no">@community.Name</b> <small>@(community.Members == 1 ? L["{0} member", 1] : L["{0} members", community.Members.ToString("N0")]) · @(community.Admins == 1 ? L["{0} admin", 1] : L["{0} admins", community.Admins.ToString("N0")])</small></span>
+                    </span>
+                    <span class="seat" data-off="@(to == null ? null : "")"><PlayerFace Player="NameSetting.CardOf(Me)" Size="ArtSize.Tile" Hidden="true" />@if (to == null) {<b translate="no">@Me.Name</b>} else {<s translate="no">@Me.Name</s>}</span>
+                    @if (to != null)
+                    {
+                        <Icon Name="IconName.On" />
+                        <span class="seat"><PlayerFace Player="CardOf(to)" Size="ArtSize.Tile" Hidden="true" /><b translate="no">@to.Name</b></span>
+                    }
+                    else if (community.HasNobodyElse)
+                    {
+                        <Icon Name="IconName.On" />
+                        <small>@L["Nobody left"]</small>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <ol class="ac-week">
+            <li><span class="pic"><Icon Name="IconName.Visible" /></span><p><b>@(Leaving is { } since ? DayOf(since.RequestedAt) : L["As soon as you confirm"])</b> @L["You’re off every board and your page is hidden. Your game tag is cleared, and you’re signed out everywhere."]</p></li>
+            <li><span class="pic"><Icon Name="IconName.SignIn" /></span><p><b>@L["Until {0}", LastDay]</b> @L["Sign in and cancel, and your profile is back as it was."]@if (_tools!.Count > 0) {<text> @L["Your tools go on working."]</text>}</p></li>
+            <li><span class="pic" data-end><Icon Name="IconName.Delete" /></span><p><b>@L["After that"]</b> @L["Everything is deleted, and nobody can bring it back."]</p></li>
+        </ol>
+    }
+</SettingWindow>
+@if (Leaving != null)
+{
+    @Page.LeavingNotice
+}
+else if (HasToHandOver)
+{
+    <section class="ac-handover">
+        <h3>@L["Hand over your communities first"]</h3>
+        <p>@(_made!.Count == 1 ? L["You’re the creator of {0} community.", 1] : L["You’re the creator of {0} communities.", _made.Count.ToString("N0")]) @(_made.Count == 1 ? L["Someone has to own it, so pick a new creator, or delete it if you’re the only one left."] : L["Someone has to own them, so pick a new creator for each, or delete it if you’re the only one left."])</p>
+    </section>
+    @foreach (var community in _made!)
+    {
+        <section class="ac-seat" @key="community.Name">
+            <h4 translate="no">@community.Name</h4>
+            @if (community.HasNobodyElse)
+            {
+                <ConfirmButton Size="LibrarySize.Small" Question="@L["Delete this community and everything in it?"]" Note="@L["This cannot be undone."]" Yes="@L["Delete Community"]" No="@L["Account: Keep"]" OnConfirm="() => DeleteAsync(community)">@L["Delete Community"]</ConfirmButton>
+            }
+            else
+            {
+                <Select T="Guid?" Label="@L["Choose a new creator"]" NoneWords="@L["Nobody yet"]" Items="community.Others.Select(ChoiceOf).ToArray()" Value="_picked.GetValueOrDefault(community.Name)?.UserId" ValueChanged="id => Pick(community, id)" Disabled="_isRunning" />
+                @if (_picked.GetValueOrDefault(community.Name) is { } to)
+                {
+                    <p class="ac-note">@InWords.With(L["{0} becomes the creator of this community and you become an admin. There is only one creator seat, so you can’t take it back yourself."], @<span translate="no">@to.Name</span>)</p>
+                    <div class="ac-acts">@HandOverButton(community, to)</div>
+                }
+            }
+        </section>
+    }
+    <p class="ac-note">@L["Communities you’ve only joined are fine. You can’t transfer those, and they don’t block anything."]</p>
+}
+else if (IsRead)
+{
+    @if (_tools!.Count > 0)
+    {
+        <Notice Tone="Tone.Caution" Title="@L["Your community tools stop working"]">
+            @foreach (var tool in _tools)
+            {
+                <text>@InWords.With(tool.ConnectedPlayers == 1 ? L["{0}: {1} player loses access.", "{0}", 1] : L["{0}: {1} players lose access.", "{0}", tool.ConnectedPlayers.ToString("N0")], @<span translate="no">@tool.Name</span>)<br /></text>
+            }
+            @L["They go on working until {0}.", LastDay]
+        </Notice>
+    }
+    <TextField Label="@L["Type {0} to confirm", Me.Name]" Value="@_typed" ValueChanged="words => _typed = words" Disabled="_isRunning" autocapitalize="none" spellcheck="false" />
+    <div class="ac-acts">
+        <Button Kind="Kind.Primary" Tone="Tone.Danger" Disabled="!IsTyped" Busy="_isRunning" OnClick="LeaveAsync" data-for-good>@L["Delete my account"]</Button>
+        <Button Kind="Kind.Quiet" Disabled="_isRunning" OnClick="() => Page.OpenAsync(DataSetting.Setting)">@L["Cancel"]</Button>
+    </div>
+}
+
+<style>
+    .ac-week { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+    .ac-week li { position: relative; display: grid; align-content: start; gap: .625rem; }
+    .ac-week .pic { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--fill-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
+    .ac-week .pic[data-end] { background: var(--danger-fill); color: var(--danger-ink); box-shadow: none; }
+    .ac-week li + li::before { content: ""; position: absolute; top: 1.375rem; right: calc(100% + .375rem); width: calc(100% - 3.5rem); height: 2px; background: var(--line-strong); }
+    .ac-week p { margin: 0; font-size: var(--type-note); line-height: 1.45; color: var(--mix-ink-muted); }
+    .ac-week b { display: block; margin-bottom: .25rem; font: 600 var(--type-body)/1.2 var(--font-display); color: var(--mix-ink); }
+    .ac-week b::first-letter { text-transform: uppercase; }
+    .ac-seats { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+    .ac-seats li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .5rem 0; }
+    .ac-seats li + li { border-top: 1px solid var(--line); }
+    .ac-seats .com { display: flex; flex: 1 1 13rem; align-items: center; gap: .625rem; min-width: 0; }
+    .ac-seats .com > span:last-child { display: grid; min-width: 0; }
+    .ac-seats :is(b, s) { font: 600 var(--type-body)/1.2 var(--font-display); overflow-wrap: anywhere; }
+    .ac-seats small { font-size: var(--type-small); color: var(--mix-ink-muted); }
+    .ac-seats .seat { display: inline-flex; align-items: center; gap: .5rem; min-width: 0; }
+    .ac-seats .seat[data-off] { opacity: .5; }
+    .ac-seats li > .piu-icon { color: var(--mix-ink-muted); }
+    .ac-handover { display: grid; gap: .5rem; }
+    .ac-handover h3, .ac-seat h4 { margin: 0; font: 600 var(--type-lead)/1.2 var(--font-display); overflow-wrap: anywhere; }
+    .ac-handover p { margin: 0; font-size: var(--type-dense); line-height: 1.5; text-wrap: pretty; }
+    .ac-seat { display: grid; gap: .5rem; min-width: 0; padding: .875rem 1rem; border: 1px solid var(--line); border-radius: var(--round-3); background: var(--fill-1); }
+    .ac-seat .piu-field { max-width: 22rem; }
+    .ac-seat .ac-note { margin: 0; font-size: var(--type-note); line-height: 1.45; text-wrap: pretty; color: var(--mix-ink-muted); }
+
+    @@container (max-width: 34rem) {
+        .ac-week { grid-template-columns: minmax(0, 1fr); gap: .875rem; }
+        .ac-week li { grid-template-columns: auto minmax(0, 1fr); gap: .75rem; }
+        .ac-week li + li::before { top: auto; right: auto; bottom: calc(100% - .125rem); left: 1.3125rem; width: 2px; height: calc(100% - 1.75rem); max-height: 1.75rem; }
+    }
+</style>
+
+@code {
+    public static readonly AccountSetting Setting = new("leave", l => l["Delete your account"]) { Part = typeof(LeaveSetting), Under = DeleteSetting.Setting };
+
+    private readonly Dictionary<Name, CommunityMemberRecord> _picked = new();
+
+    private IReadOnlyList<Made>? _made;
+    private IReadOnlyList<ToolRecord>? _tools;
+    private string _typed = string.Empty;
+    private bool _isRunning;
+
+    [CascadingParameter] public AccountPage Page { get; set; } = null!;
+
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    private User Me => Account.Answers.User;
+
+    private PendingAccountDeletion? Leaving => Account.Answers.Leaving;
+
+    private bool IsRead => _tools != null && _made != null;
+
+    private bool HasToHandOver => Leaving == null && _made?.Count > 0;
+
+    private bool IsTyped => string.Equals(_typed.Trim(), Me.Name.ToString(), StringComparison.OrdinalIgnoreCase);
+
+    private string LastDay => DayOf(Leaving?.PurgeAfter ?? Clock.GetUtcNow() + PendingAccountDeletion.GracePeriod);
+
+    private string Heading => Leaving != null ? L["The week you’re in"] : HasToHandOver ? L["Who runs what you made"] : L["What happens, and when"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Me.IsAdmin)
+        {
+            await Page.OpenAsync(DeleteSetting.Setting);
+            return;
+        }
+
+        var tools = Mediator.Send(new GetMyToolsQuery());
+        await ReadAsync(await Mediator.Send(new GetAccountDeletionBlockersQuery(Me.Id)));
+        _tools = await tools;
+    }
+
+    private static string DayOf(DateTimeOffset moment) => LongDate.WithTheWeekday(DateOnly.FromDateTime(moment.LocalDateTime));
+
+    private static PlayerCard CardOf(CommunityMemberRecord member) => new(member.Name) { Picture = member.ProfileImage.ToString() };
+
+    private Choice<Guid?> ChoiceOf(CommunityMemberRecord member) => new(member.UserId, member.Name)
+    {
+        Note = member.Role == CommunityRole.Admin ? L["admin"] : null,
+        Picture = @<PlayerFace Player="CardOf(member)" Hidden="true" />
+    };
+
+    private RenderFragment HandOverButton(Made community, CommunityMemberRecord to) =>
+        @<Button @key="to" Size="LibrarySize.Small" Kind="Kind.Primary" Busy="_isRunning" OnClick="() => HandOverAsync(community, to)" data-for-good>@L["Make Creator"]</Button>;
+
+    private void Pick(Made community, Guid? member)
+    {
+        if (_isRunning) return;
+        if (community.Others.FirstOrDefault(other => other.UserId == member) is { } to) _picked[community.Name] = to;
+        else _picked.Remove(community.Name);
+    }
+
+    private async Task ReadAsync(IEnumerable<OwnedCommunityRecord> mine)
+    {
+        _made = await Task.WhenAll(mine.OrderBy(community => community.CommunityName.ToString()).Select(async community =>
+            new Made(community, (await Mediator.Send(new GetCommunityRosterQuery(community.CommunityName))).ToArray(), Me.Id)));
+        foreach (var name in _picked.Keys.Except(_made.Select(community => community.Name)).ToArray()) _picked.Remove(name);
+    }
+
+    private async Task ReadAgainAsync() => await ReadAsync(await Mediator.Send(new GetAccountDeletionBlockersQuery(Me.Id)));
+
+    private async Task HandOverAsync(Made community, CommunityMemberRecord to)
+    {
+        if (_isRunning || _made!.All(each => each.Name != community.Name)) return;
+        _isRunning = true;
+        await Account.SaveWithoutUndoAsync(Account.Answers, async answers =>
+        {
+            await Mediator.Send(new TransferCommunityOwnershipCommand(community.Name, to.UserId));
+            await ReadAgainAsync();
+            return answers;
+        }, L["{0} runs {1} now", to.Name, community.Name]);
+        _isRunning = false;
+    }
+
+    private async Task DeleteAsync(Made community)
+    {
+        await ReadAgainAsync();
+        if (_made!.FirstOrDefault(each => each.Name == community.Name) is not { HasNobodyElse: true }) return;
+        await Mediator.Send(new DeleteCommunityCommand(community.Name));
+        await ReadAgainAsync();
+        Account.Say(L["Community deleted"]);
+    }
+
+    private async Task LeaveAsync()
+    {
+        if (_isRunning || !IsTyped) return;
+        _isRunning = true;
+        AccountDeletionResult? result = null;
+        await Account.SaveWithoutUndoAsync(Account.Answers, async answers =>
+        {
+            result = await Mediator.Send(new RequestAccountDeletionCommand(Me.Id));
+            await ReadAsync(result.Blockers);
+            return answers;
+        });
+        if (result?.Outcome is AccountDeletionOutcome.Scheduled or AccountDeletionOutcome.AlreadyScheduled)
+        {
+            Nav.NavigateTo(LeavingLine.WayOut, true);
+            return;
+        }
+
+        (_isRunning, _typed) = (false, result == null ? _typed : string.Empty);
+    }
+
+    private sealed record Made(OwnedCommunityRecord Community, IReadOnlyList<CommunityMemberRecord> Roster, Guid Me)
+    {
+        public Name Name => Community.CommunityName;
+
+        public int Members => Community.MemberCount - Roster.Count(member => member.Role == CommunityRole.Banned);
+
+        public int Admins => Community.AdminCount;
+
+        public IReadOnlyList<CommunityMemberRecord> Others { get; } = Roster.Where(member => member.UserId != Me && member.Role != CommunityRole.Banned)
+            .OrderByDescending(member => member.Role).ThenBy(member => member.Name.ToString()).ToArray();
+
+        public bool HasNobodyElse => Others.Count == 0 && Community.MemberCount == Roster.Count;
+    }
+}

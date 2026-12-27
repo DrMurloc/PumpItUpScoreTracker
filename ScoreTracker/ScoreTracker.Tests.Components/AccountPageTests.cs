@@ -21,7 +21,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components.Account;
 using ScoreTracker.Web.Components.Account.Settings;
 using ScoreTracker.Web.Pages;
-using ScoreTracker.Web.Pages.YourData;
 using ScoreTracker.Web.Services.Theming;
 using Xunit;
 using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
@@ -401,11 +400,10 @@ public sealed class AccountPageTests : AccountTestBase
     [Theory]
     [InlineData(FeatureState.Dark)]
     [InlineData(FeatureState.Live)]
-    public void MergingAndDeletingAreTodaysPagesUntilTheirSettingsHaveAWindow(FeatureState state)
+    public void MergingIsTodaysPageUntilItsSettingHasAWindow(FeatureState state)
     {
         Toggles.Set(FeatureToggle.AccountPage, state);
 
         Assert.Contains("Choose the account to merge with", RenderComponent<AccountMerge>().Markup);
-        Assert.Contains("No — I want to permanently delete data.", RenderComponent<DataDelete>().Markup);
     }
 }

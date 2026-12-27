@@ -94,6 +94,7 @@
     .ac-line > p { display: grid; flex: 1 1 14rem; gap: .125rem; min-width: 0; margin: 0; }
     .ac-line b { font: 600 var(--type-lead)/1.2 var(--font-display); }
     .ac-line small { font-size: var(--type-note); line-height: 1.4; color: var(--mix-ink-muted); }
+    .ac-danger { padding: 1rem; border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); border-radius: var(--round-3); }
     .ac-up { position: relative; display: none; align-items: center; gap: .375rem; min-height: 1.5rem; margin-bottom: .25rem; padding: 0; border: 0; background: none; cursor: pointer; font: 600 var(--type-note)/1.2 var(--font-body); color: var(--mix-ink-muted); }
     .ac-up::after { content: ""; position: absolute; inset: -.625rem -.5rem; }
     .ac-up .piu-icon { width: 1.125rem; height: 1.125rem; }
@@ -132,7 +133,7 @@
         .ac-window > .view { padding: 1rem 1.125rem; }
         .ac-up { display: inline-flex; }
         .ac-stage > dialog.piu-dialog:not(:modal) > .head > [data-back] { display: none; }
-        .ac-pane[data-open=undo] > .ac-window[data-follows] { position: sticky; top: calc(var(--shell-appbar-h) + .75rem); z-index: 2; box-shadow: 0 -.75rem 0 0 var(--mix-bg), 0 .75rem .75rem -.375rem var(--mix-bg); }
+        .ac-pane:is([data-open=undo], [data-open=delete]) > .ac-window[data-follows] { position: sticky; top: calc(var(--shell-appbar-h) + .75rem); z-index: 2; box-shadow: 0 -.75rem 0 0 var(--mix-bg), 0 .75rem .75rem -.375rem var(--mix-bg); }
         .ac-pane .piu-list { border: 1px solid var(--line); border-radius: var(--round-3); background: var(--ground); }
         .ac-stage > dialog.piu-dialog:not(:modal) { position: static; display: block; width: auto; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; opacity: 1; translate: none; transition: none; }
         .ac-stage > dialog.piu-dialog:not(:modal) > .head { padding: 0; border: 0; }

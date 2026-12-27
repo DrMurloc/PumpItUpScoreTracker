@@ -2,6 +2,7 @@
 @using System.Globalization
 @using ScoreTracker.Components.Theming
 @using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.Web.Components.Account
 @using ScoreTracker.Web.Pages
 @using ScoreTracker.Web.Services.Theming
 @model ScoreTracker.Web.Pages.FrontDoorModel
@@ -80,6 +81,10 @@
     <div class="hero-signin" id="signin" data-nosnippet>
         <div class="signin">
             <h2>@L["Sign in"]</h2>
+            @if (TempData[LeavingLine.LastDay] is string lastDay)
+            {
+                @(await Html.RenderComponentAsync<LeavingLine>(RenderMode.Static, new { Until = DateOnly.ParseExact(lastDay, "O") }))
+            }
             <p class="new-here">@L["New here? Signing in creates your account automatically — no forms, no site password."]</p>
 
             <div class="provider-stack">

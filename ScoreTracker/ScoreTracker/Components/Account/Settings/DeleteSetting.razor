@@ -1,0 +1,290 @@
+@using System.Globalization
+@using ScoreTracker.Application.Commands
+@using ScoreTracker.ScoreLedger.Contracts
+@using ScoreTracker.ScoreLedger.Contracts.Commands
+@implements IDisposable
+@inject IMediator Mediator
+
+<p class="ac-lede">@L["What you pick goes at once and for good. Undoing an import is the gentler way, and it’s the first thing here."]</p>
+<SettingWindow Heading="@(_chosen.IsNothing ? L["What’s kept about you"] : L["What would be left"])" Live="true" Follows="@(_kept?.Mixes.Count <= MixesThatLeaveRoom)">
+    @if (_kept == null)
+    {
+        <Loading Skeleton="SkeletonShape.Text" Count="5" />
+    }
+    else if (_kept.Mixes.Count == 0)
+    {
+        <div class="ac-none"><Icon Name="IconName.Table" /><p>@L["No scores are kept."]</p></div>
+    }
+    else
+    {
+        <ul class="ac-left">
+            @foreach (var mix in _kept.Mixes)
+            {
+                var (isOut, broken) = (_chosen.TakesTheBestScoresOf(mix.Mix), BrokenOn(mix.Mix));
+                <li @key="mix.Mix" data-out="@(isOut ? "" : null)">
+                    <GameArt Art="ArtKind.Mix" Name="@mix.Mix.GetName()" />
+                    <span class="bar" style="@LongAs(mix, broken)"><i></i>@if (broken > 0) {<i class="bad"></i>}</span>
+                    <b>@(isOut ? "0" : mix.ScoreCount.ToString("N0"))</b>
+                    @if (Beneath(mix.Mix, broken).ToArray() is { Length: > 0 } words)
+                    {
+                        <p>@foreach (var (word, isBroken, isGone) in words) {<text>@if (isGone) {<s>@word</s>} else {<span data-broken="@(isBroken ? "" : null)">@word</span>} </text>}</p>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    @if (_kept != null && _chosen.HasContributions)
+    {
+        <p class="ac-given"><b>@L["On every mix"]</b> @foreach (var (item, name) in Contributions) {@if (_chosen.Contributions.HasFlag(item)) {<text><s>@L[name]</s> </text>}}</p>
+    }
+</SettingWindow>
+@if (_kept != null)
+{
+    <div class="ac-line">
+        <p><b>@L["Had a bad import?"]</b><small>@L["Undoing puts your scores back the way they were before it. Nothing is lost."]</small></p>
+        <Button Size="LibrarySize.Small" Kind="Kind.Primary" Icon="IconName.Undo" OnClick="() => Page.OpenAsync(UndoSetting.Setting)">@L["Undo an import instead"]</Button>
+    </div>
+    <div class="ac-line">
+        <p>
+            <b>@L["Broken personal bests"]</b>
+            @if (_kept.Broken.Count == 0)
+            {
+                <small>@L["None of your records are failed runs. Nothing to clean up here."]</small>
+            }
+            else
+            {
+                <small>@(AllBroken == 1 ? L["On {0} chart your record is a run that failed the stage, because “Record broken scores as your best” was on when you imported.", 1] : L["On {0} charts your record is a run that failed the stage, because “Record broken scores as your best” was on when you imported.", AllBroken.ToString("N0")]) @L["Your play history keeps them."] @L["With that turned back on, another import brings them back."]</small>
+            }
+        </p>
+        <div class="ac-acts">
+            <Button @key="_kept.Broken" Size="LibrarySize.Small" Disabled="@(_kept.Broken.Count == 0 || AnotherRunsThan(_kept.Broken))" Busy="IsRunning(_kept.Broken)" OnClick="AsItSays(_kept.Broken, _kept.Broken)" data-for-good>@(AllBroken switch { 0 => L["Remove broken records"], 1 => L["Remove {0} broken record", 1], var many => L["Remove {0} broken records", many.ToString("N0")] })</Button>
+            @if (_kept.Broken.Count > 1)
+            {
+                @foreach (var mix in _kept.Broken)
+                {
+                    <Button @key="mix" Size="LibrarySize.Small" Kind="Kind.Quiet" Disabled="AnotherRunsThan(mix)" Busy="IsRunning(mix)" OnClick="AsItSays([mix], mix)" data-for-good>@L["{0} only", mix.Mix.GetName()]</Button>
+                }
+            }
+        </div>
+    </div>
+    <div class="ac-arm"><Checkbox Label="@L["No, I want to permanently delete data"]" Value="_isArmed" ValueChanged="on => _isArmed = on" Disabled="@(_running != null)" /></div>
+    <div class="ac-form" inert="@(!_isArmed || _running != null)">
+        <section>
+            <div class="ac-which">
+                <h3 class="piu-eyebrow">@L["Which mix"]</h3>
+                <Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="PickEveryMix">@L["All mixes"]</Button>
+                @if (_chosen.Mixes.Count > 0)
+                {
+                    <Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="() => Pick(new HashSet<MixEnum>())">@L["Clear"]</Button>
+                }
+            </div>
+            <ChoiceChips T="MixEnum" aria-label="@L["Which mix"]" Items="Chips" Values="_chosen.Mixes.ToHashSet()" ValuesChanged="Pick" />
+            @if (!_showsEveryMix && _kept.EveryMix.Any(mix => !IsOfferedAtFirst(mix)))
+            {
+                <div><Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="() => _showsEveryMix = true">@L["More Mixes"]</Button></div>
+            }
+        </section>
+        <section>
+            <h3 class="piu-eyebrow">@L["Scores"] <small>@(_chosen.Mixes.Count == 0 ? L["pick a mix first"] : L["selected mixes only"])</small></h3>
+            <div class="ac-boxes">
+                @foreach (var (item, name) in Scores)
+                {
+                    <Checkbox @key="item" Label="@L[name]" Value="_chosen.Scores.HasFlag(item)" ValueChanged="on => Choose(_chosen.With(item, on))" Disabled="@(_chosen.Mixes.Count == 0)" />
+                }
+            </div>
+            <p class="ac-note">@L["Your PUMBILITY, titles, folder lamps and player stats are calculated from these. They reset on their own, and you can’t keep them."]</p>
+        </section>
+        <Fold Title="@L["Contributions"]" Note="@L["always all mixes"]">
+            <div class="ac-boxes">
+                @foreach (var (item, name) in Contributions)
+                {
+                    <Checkbox @key="item" Label="@L[name]" Value="_chosen.Contributions.HasFlag(item)" ValueChanged="on => Choose(_chosen.With(item, on))" />
+                }
+            </div>
+        </Fold>
+        <div class="ac-final">
+            <p><b>@L["This can’t be undone"]</b><small>@_chosen.WhatIsReset(L)</small></p>
+            <div class="ac-acts">
+                @DeleteButton(_chosen)
+                <Button Kind="Kind.Quiet" OnClick="() => Page.OpenAsync(DataSetting.Setting)">@L["Cancel"]</Button>
+            </div>
+        </div>
+    </div>
+    @if (!Account.Answers.User.IsAdmin)
+    {
+        <section class="ac-line ac-danger">
+            <p><b>@L["Delete your account"]</b><small>@L["Everything goes: scores, history, votes, tournament results, communities, and the account itself."]</small></p>
+            <Button Size="LibrarySize.Small" Tone="Tone.Danger" OnClick="() => Page.OpenAsync(LeaveSetting.Setting)">@L["Delete my account"]</Button>
+        </section>
+    }
+}
+
+<style>
+    .ac-left { display: grid; grid-template-columns: fit-content(9rem) minmax(0, 1fr) auto; gap: .625rem .75rem; margin: 0; padding: 0; list-style: none; }
+    .ac-left > li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; row-gap: .125rem; }
+    .ac-left .piu-art { --art: 1.5rem; justify-self: center; min-width: 3.5rem; }
+    .ac-left .piu-art[data-words] { height: auto; line-height: 1.2; white-space: normal; }
+    .ac-left .bar { position: relative; height: .75rem; }
+    .ac-left .bar > i { position: absolute; inset: 0 auto 0 0; width: calc(var(--share) * 100%); border-radius: 2px; background: var(--mix-primary); }
+    .ac-left .bar > .bad { inset: 0 calc((1 - var(--share)) * 100%) 0 auto; width: max(.375rem, calc(var(--share) * var(--broken) * 100%)); border-radius: 0 2px 2px 0; background: repeating-linear-gradient(135deg, var(--danger) 0 2px, var(--mix-bg) 2px 4px); }
+    .ac-left b { min-width: 3.25rem; text-align: end; font: 600 var(--type-lead)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+    .ac-left p { grid-column: 2 / -1; margin: 0; }
+    .ac-left p, .ac-given { display: flex; flex-wrap: wrap; gap: .125rem .75rem; font-size: var(--type-small); line-height: 1.4; color: var(--mix-ink-muted); }
+    .ac-left [data-broken], .ac-left s, .ac-given s { color: var(--danger); }
+    .ac-left [data-out] > .piu-art { filter: grayscale(1); opacity: .5; }
+    .ac-left [data-out] > .bar > i { background: none; box-shadow: inset 0 0 0 1px var(--danger); opacity: .7; }
+    .ac-left [data-out] > .bar > .bad { display: none; }
+    .ac-left [data-out] > b { color: var(--danger); }
+    .ac-given { margin: 0; padding-top: .625rem; border-top: 1px solid var(--line); }
+    .ac-given b { font-weight: 600; color: var(--mix-ink); }
+    .ac-arm { padding: .625rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--round-3); }
+    .ac-form { display: grid; gap: 1.25rem; min-width: 0; transition: opacity var(--base); }
+    .ac-form[inert] { opacity: .38; filter: grayscale(.7); }
+    .ac-form > section { display: grid; gap: .5rem; min-width: 0; }
+    .ac-form h3 { margin: 0; }
+    .ac-form h3 > small { margin-left: .375rem; font: 400 var(--type-note)/1 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--mix-ink-muted); }
+    .ac-form .ac-note { margin: 0; font-size: var(--type-note); line-height: 1.45; text-wrap: pretty; color: var(--mix-ink-muted); }
+    .ac-which { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; }
+    .ac-which > h3 { margin-right: .25rem; }
+    .ac-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0 1rem; }
+    .ac-final { display: grid; gap: .75rem; padding: 1rem; border: 1px solid var(--danger); border-radius: var(--round-3); background: color-mix(in srgb, var(--danger-fill) 12%, transparent); }
+    .ac-final p { display: grid; gap: .125rem; margin: 0; }
+    .ac-final b { font: 600 var(--type-lead)/1.2 var(--font-display); }
+    .ac-final small { font-size: var(--type-note); line-height: 1.4; color: var(--ink-on-tint); }
+    .ac-final .piu-btn { max-width: 100%; }
+    .ac-final .piu-btn .label { white-space: normal; text-align: start; }
+</style>
+
+@code {
+    private const int MixesThatLeaveRoom = 6;
+    private const double NarrowestBroken = .02;
+
+    private static readonly (ScoreDeletionItems Item, string Name)[] Scores =
+    {
+        (ScoreDeletionItems.BestScores, "Best scores"),
+        (ScoreDeletionItems.PlayHistory, "Play history"),
+        (ScoreDeletionItems.RatingHistory, "Rating history"),
+        (ScoreDeletionItems.Highlights, "Session roundups & highlights"),
+        (ScoreDeletionItems.Milestones, "Milestones")
+    };
+
+    private static readonly (ContributionDeletionItems Item, string Name)[] Contributions =
+    {
+        (ContributionDeletionItems.ChartDifficultyRatings, "Chart difficulty ratings"),
+        (ContributionDeletionItems.ChartPreferenceRatings, "Chart preference ratings"),
+        (ContributionDeletionItems.CoOpRatings, "Co-op ratings"),
+        (ContributionDeletionItems.WeeklyAndDailyStep, "Weekly & Daily Step entries"),
+        (ContributionDeletionItems.TournamentResults, "Tournament results"),
+        (ContributionDeletionItems.CommunityMemberships, "Community memberships")
+    };
+
+    public static readonly AccountSetting Setting = new("delete", l => l["Delete scores and other data"]) { Part = typeof(DeleteSetting), Under = DataSetting.Setting };
+
+    private KeptScores? _kept;
+    private DataToDelete _chosen = DataToDelete.AtFirst;
+    private bool _isArmed;
+    private bool _showsEveryMix;
+    private object? _running;
+    private bool _isLeft;
+
+    [CascadingParameter] public AccountPage Page { get; set; } = null!;
+
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    private Guid Me => Account.Answers.User.Id;
+
+    private int AllBroken => _kept!.Broken.Sum(mix => mix.Count);
+
+    private IReadOnlyList<Choice<MixEnum>> Chips => _kept!.EveryMix.Where(mix => _showsEveryMix || IsOfferedAtFirst(mix))
+        .Select(mix => new Choice<MixEnum>(mix.Mix, mix.Mix.GetName()) { Count = mix.ScoreCount > 0 ? mix.ScoreCount : null }).ToArray();
+
+    protected override async Task OnInitializedAsync() => _kept = await KeptScores.ReadAsync(Me, Mediator);
+
+    public void Dispose() => _isLeft = true;
+
+    private static bool IsOfferedAtFirst(MixScoreCount mix) => mix.IsPrimary || mix.ScoreCount > 0;
+
+    private int BrokenOn(MixEnum mix) => _kept!.Broken.FirstOrDefault(each => each.Mix == mix)?.Count ?? 0;
+
+    private string LongAs(MixScoreCount mix, int broken) => string.Create(CultureInfo.InvariantCulture,
+        $"--share:{(double)mix.ScoreCount / _kept!.Mixes[0].ScoreCount:0.####};--broken:{Math.Clamp((double)broken / mix.ScoreCount, NarrowestBroken, 1):0.####}");
+
+    private IEnumerable<(string Word, bool IsBroken, bool IsGone)> Beneath(MixEnum mix, int broken)
+    {
+        var (earned, isOut) = (_kept!.Earned.GetValueOrDefault(mix, EarnedOnAMix.Nothing), _chosen.TakesTheBestScoresOf(mix));
+        if (earned.Pumbility > 0) yield return ($"PUMBILITY {earned.Pumbility:N0}", false, isOut);
+        if (!string.IsNullOrEmpty(earned.Title)) yield return (earned.Title, false, isOut);
+        if (earned.FolderLamps > 0) yield return (earned.FolderLamps == 1 ? L["{0} folder lamp", 1] : L["{0} folder lamps", earned.FolderLamps.ToString("N0")], false, isOut);
+        if (broken > 0) yield return (L["{0} broken", broken.ToString("N0")], true, isOut);
+        if (!_chosen.Mixes.Contains(mix)) yield break;
+        foreach (var (item, name) in Scores)
+            if (item != ScoreDeletionItems.BestScores && _chosen.Scores.HasFlag(item)) yield return (L[name], false, true);
+    }
+
+    private RenderFragment DeleteButton(DataToDelete what) => @<Button @key="what" Kind="Kind.Primary" Tone="Tone.Danger" Disabled="@(!_isArmed || what.IsNothing)" Busy="IsRunning(what)" OnClick="() => DeleteAsync(what)" data-for-good>@what.InAWord(L)</Button>;
+
+    private bool IsRunning(object button) => ReferenceEquals(_running, button);
+
+    private bool AnotherRunsThan(object button) => _running != null && !IsRunning(button);
+
+    private void PickEveryMix()
+    {
+        _showsEveryMix = true;
+        Pick(_kept!.EveryMix.Select(mix => mix.Mix).ToHashSet());
+    }
+
+    private void Pick(IReadOnlySet<MixEnum> mixes) => Choose(_chosen.On(mixes, _kept!.EveryMix.Select(mix => mix.Mix).ToArray()));
+
+    private void Choose(DataToDelete what)
+    {
+        if (_isArmed && _running == null) _chosen = what;
+    }
+
+    private async Task DeleteAsync(DataToDelete what)
+    {
+        if (!_isArmed || what.IsNothing) return;
+        var isDeleted = await RunAsync(what, async () =>
+        {
+            if (what.HasScores) await Mediator.Send(new WipeUserScoresCommand(Me, what.Mixes, what.Scores));
+            if (what.HasContributions) await Mediator.Send(new DeleteMyContributionsCommand(Me, what.Contributions));
+        });
+        if (!isDeleted) return;
+        (_chosen, _isArmed) = (DataToDelete.Nothing, false);
+        if (!_isLeft) Account.Say(L["Your data has been deleted"]);
+    }
+
+    private EventCallback AsItSays(IReadOnlyList<BrokenRecordCount> which, object button) => EventCallback.Factory.Create(this, () => RemoveBrokenAsync(which, button));
+
+    private async Task RemoveBrokenAsync(IReadOnlyList<BrokenRecordCount> which, object button)
+    {
+        var removed = 0;
+        var isRemoved = await RunAsync(button, async () => removed = await Mediator.Send(new DeleteBrokenRecordsCommand(Me, which.Select(mix => mix.Mix).ToArray())));
+        if (isRemoved && !_isLeft) Account.Say(removed == 1 ? L["Removed {0} broken record", 1] : L["Removed {0} broken records", removed.ToString("N0")]);
+    }
+
+    private async Task<bool> RunAsync(object button, Func<Task> work)
+    {
+        if (_running != null) return false;
+        _running = button;
+        try
+        {
+            return await Account.SaveWithoutUndoAsync(Account.Answers, async answers =>
+            {
+                try
+                {
+                    await work();
+                }
+                finally
+                {
+                    _kept = await _kept!.CountAgainAsync(Me, Mediator);
+                }
+
+                return answers;
+            });
+        }
+        finally
+        {
+            _running = null;
+        }
+    }
+}
