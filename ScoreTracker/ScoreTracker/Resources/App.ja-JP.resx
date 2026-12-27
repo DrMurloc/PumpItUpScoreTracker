@@ -433,9 +433,6 @@
   <data name="30 days" xml:space="preserve">
     <value>30日</value>
   </data>
-  <data name="4 weeks ago" xml:space="preserve">
-    <value>4週間前</value>
-  </data>
   <data name="5 misses or fewer" xml:space="preserve">
     <value>Miss 5以下</value>
   </data>
@@ -552,9 +549,6 @@
   </data>
   <data name="A Cool Million" xml:space="preserve">
     <value>百万長者</value>
-  </data>
-  <data name="A day in the last four weeks" xml:space="preserve">
-    <value>過去4週間の中の1日</value>
   </data>
   <data name="A deleted community" xml:space="preserve">
     <value>削除されたコミュニティ</value>
@@ -1534,9 +1528,6 @@
   </data>
   <data name="Back to back, from here" xml:space="preserve">
     <value>ここから連続で</value>
-  </data>
-  <data name="Back to now" xml:space="preserve">
-    <value>現在に戻る</value>
   </data>
   <data name="Back to sliders" xml:space="preserve">
     <value>スライダーに戻す</value>
@@ -5644,9 +5635,6 @@
   <data name="Last 30 days" xml:space="preserve">
     <value>過去30日</value>
   </data>
-  <data name="Last 7 days" xml:space="preserve">
-    <value>過去7日間</value>
-  </data>
   <data name="Last 90 days" xml:space="preserve">
     <value>過去90日</value>
   </data>
@@ -7652,9 +7640,6 @@
   <data name="Now You Can Play the Game" xml:space="preserve">
     <value>ここからが​本番</value>
   </data>
-  <data name="Now, the last seven days" xml:space="preserve">
-    <value>現在、過去7日間</value>
-  </data>
   <data name="NPS" xml:space="preserve">
     <value>NPS</value>
   </data>
@@ -8907,9 +8892,6 @@
   </data>
   <data name="Play sessions, newest first" xml:space="preserve">
     <value>プレイセッション（新しい順）</value>
-  </data>
-  <data name="Play the last four weeks" xml:space="preserve">
-    <value>過去4週間を再生</value>
   </data>
   <data name="Play this week" xml:space="preserve">
     <value>今週の譜面をプレイ</value>
@@ -12923,9 +12905,6 @@
   <data name="Those assume perfects in between. On greats the same three cost {0}, {1} and {2} notes." xml:space="preserve">
     <value>以上は間を Perfect で埋めた場合です。Great の場合、同じ3つは {0}、{1}、{2} ノートになります。</value>
   </data>
-  <data name="Those who played in the last 7 days, the latest first" xml:space="preserve">
-    <value>過去7日間にプレイした人（新しい順）</value>
-  </data>
   <data name="Threats or harassment" xml:space="preserve">
     <value>脅迫または嫌がらせ</value>
   </data>
@@ -15674,12 +15653,6 @@
   <data name="{0} day" xml:space="preserve">
     <value>{0}日</value>
   </data>
-  <data name="{0} day in four weeks" xml:space="preserve">
-    <value>4週間のうち{0}日プレイ</value>
-  </data>
-  <data name="{0} day with {1} in four weeks" xml:space="preserve">
-    <value>4週間のうち{1}があったのは{0}日</value>
-  </data>
   <data name="{0} days" xml:space="preserve">
     <value>{0}日</value>
   </data>
@@ -15689,17 +15662,11 @@
   <data name="{0} days away, then back." xml:space="preserve">
     <value>{0}日間、​音沙汰なし。​そして復活。</value>
   </data>
-  <data name="{0} days in four weeks" xml:space="preserve">
-    <value>4週間のうち{0}日プレイ</value>
-  </data>
   <data name="{0} days left" xml:space="preserve">
     <value>残り{0}日</value>
   </data>
   <data name="{0} days old" xml:space="preserve">
     <value>{0}日前</value>
-  </data>
-  <data name="{0} days with {1} in four weeks" xml:space="preserve">
-    <value>4週間のうち{1}があったのは{0}日</value>
   </data>
   <data name="{0} days without a step, on either game. Then, on {1}, you were back." xml:space="preserve">
     <value>{0}日間、どちらのゲームにも足を踏み入れませんでした。そして{1}、何食わぬ顔で復活です。</value>

@@ -433,9 +433,6 @@
   <data name="30 days" xml:space="preserve">
     <value>30 days</value>
   </data>
-  <data name="4 weeks ago" xml:space="preserve">
-    <value>4 weeks ago</value>
-  </data>
   <data name="5 misses or fewer" xml:space="preserve">
     <value>5 misses or fewer</value>
   </data>
@@ -552,9 +549,6 @@
   </data>
   <data name="A Cool Million" xml:space="preserve">
     <value>A Cool Million</value>
-  </data>
-  <data name="A day in the last four weeks" xml:space="preserve">
-    <value>A day in the last four weeks</value>
   </data>
   <data name="A deleted community" xml:space="preserve">
     <value>A deleted community</value>
@@ -1534,9 +1528,6 @@
   </data>
   <data name="Back to back, from here" xml:space="preserve">
     <value>Back to back, from here</value>
-  </data>
-  <data name="Back to now" xml:space="preserve">
-    <value>Back to now</value>
   </data>
   <data name="Back to sliders" xml:space="preserve">
     <value>Back to sliders</value>
@@ -5644,9 +5635,6 @@
   <data name="Last 30 days" xml:space="preserve">
     <value>Last 30 days</value>
   </data>
-  <data name="Last 7 days" xml:space="preserve">
-    <value>Last 7 days</value>
-  </data>
   <data name="Last 90 days" xml:space="preserve">
     <value>Last 90 days</value>
   </data>
@@ -7652,9 +7640,6 @@
   <data name="Now You Can Play the Game" xml:space="preserve">
     <value>Now You Can Play the Game</value>
   </data>
-  <data name="Now, the last seven days" xml:space="preserve">
-    <value>Now, the last seven days</value>
-  </data>
   <data name="NPS" xml:space="preserve">
     <value>NPS</value>
   </data>
@@ -8907,9 +8892,6 @@
   </data>
   <data name="Play sessions, newest first" xml:space="preserve">
     <value>Play sessions, newest first</value>
-  </data>
-  <data name="Play the last four weeks" xml:space="preserve">
-    <value>Play the last four weeks</value>
   </data>
   <data name="Play this week" xml:space="preserve">
     <value>Play this week</value>
@@ -12923,9 +12905,6 @@
   <data name="Those assume perfects in between. On greats the same three cost {0}, {1} and {2} notes." xml:space="preserve">
     <value>Those assume perfects in between. On greats the same three cost {0}, {1} and {2} notes.</value>
   </data>
-  <data name="Those who played in the last 7 days, the latest first" xml:space="preserve">
-    <value>Those who played in the last 7 days, the latest first</value>
-  </data>
   <data name="Threats or harassment" xml:space="preserve">
     <value>Threats or harassment</value>
   </data>
@@ -15675,12 +15654,6 @@
   <data name="{0} day" xml:space="preserve">
     <value>{0} day</value>
   </data>
-  <data name="{0} day in four weeks" xml:space="preserve">
-    <value>{0} day in four weeks</value>
-  </data>
-  <data name="{0} day with {1} in four weeks" xml:space="preserve">
-    <value>{0} day with {1} in four weeks</value>
-  </data>
   <data name="{0} days" xml:space="preserve">
     <value>{0} days</value>
   </data>
@@ -15690,17 +15663,11 @@
   <data name="{0} days away, then back." xml:space="preserve">
     <value>{0} days away, then back.</value>
   </data>
-  <data name="{0} days in four weeks" xml:space="preserve">
-    <value>{0} days in four weeks</value>
-  </data>
   <data name="{0} days left" xml:space="preserve">
     <value>{0} days left</value>
   </data>
   <data name="{0} days old" xml:space="preserve">
     <value>{0} days old</value>
-  </data>
-  <data name="{0} days with {1} in four weeks" xml:space="preserve">
-    <value>{0} days with {1} in four weeks</value>
   </data>
   <data name="{0} days without a step, on either game. Then, on {1}, you were back." xml:space="preserve">
     <value>{0} days without a step, on either game. Then, on {1}, you were back.</value>

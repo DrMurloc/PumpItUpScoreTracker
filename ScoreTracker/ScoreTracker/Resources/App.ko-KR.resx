@@ -433,9 +433,6 @@
   <data name="30 days" xml:space="preserve">
     <value>30일</value>
   </data>
-  <data name="4 weeks ago" xml:space="preserve">
-    <value>4주 전</value>
-  </data>
   <data name="5 misses or fewer" xml:space="preserve">
     <value>미스 5개 이하</value>
   </data>
@@ -552,9 +549,6 @@
   </data>
   <data name="A Cool Million" xml:space="preserve">
     <value>백만장자</value>
-  </data>
-  <data name="A day in the last four weeks" xml:space="preserve">
-    <value>최근 4주 중 하루</value>
   </data>
   <data name="A deleted community" xml:space="preserve">
     <value>삭제된 커뮤니티</value>
@@ -1527,9 +1521,6 @@
   </data>
   <data name="Back to back, from here" xml:space="preserve">
     <value>여기서부터 연속으로</value>
-  </data>
-  <data name="Back to now" xml:space="preserve">
-    <value>현재로 이동</value>
   </data>
   <data name="Back to sliders" xml:space="preserve">
     <value>슬라이더로 돌아가기</value>
@@ -5626,9 +5617,6 @@
   <data name="Last 30 days" xml:space="preserve">
     <value>최근 30일</value>
   </data>
-  <data name="Last 7 days" xml:space="preserve">
-    <value>최근 7일</value>
-  </data>
   <data name="Last 90 days" xml:space="preserve">
     <value>최근 90일</value>
   </data>
@@ -7621,9 +7609,6 @@
   <data name="Now You Can Play the Game" xml:space="preserve">
     <value>튜토리얼 완료</value>
   </data>
-  <data name="Now, the last seven days" xml:space="preserve">
-    <value>지금, 최근 7일</value>
-  </data>
   <data name="NPS" xml:space="preserve">
     <value>NPS</value>
   </data>
@@ -8871,9 +8856,6 @@
   </data>
   <data name="Play sessions, newest first" xml:space="preserve">
     <value>플레이 세션, 최신순</value>
-  </data>
-  <data name="Play the last four weeks" xml:space="preserve">
-    <value>최근 4주 재생</value>
   </data>
   <data name="Play this week" xml:space="preserve">
     <value>이번 주 플레이하기</value>
@@ -12865,9 +12847,6 @@
   <data name="Those assume perfects in between. On greats the same three cost {0}, {1} and {2} notes." xml:space="preserve">
     <value>위 수치는 사이를 Perfect로 채운 경우입니다. Great이라면 같은 세 값이 {0}, {1}, {2}노트가 됩니다.</value>
   </data>
-  <data name="Those who played in the last 7 days, the latest first" xml:space="preserve">
-    <value>최근 7일간 플레이한 사람, 최신순</value>
-  </data>
   <data name="Threats or harassment" xml:space="preserve">
     <value>협박 또는 괴롭힘</value>
   </data>
@@ -15607,12 +15586,6 @@
   <data name="{0} day" xml:space="preserve">
     <value>{0}일 출석</value>
   </data>
-  <data name="{0} day in four weeks" xml:space="preserve">
-    <value>4주 중 {0}일 플레이</value>
-  </data>
-  <data name="{0} day with {1} in four weeks" xml:space="preserve">
-    <value>4주 중 {1} 기록이 있는 날 {0}일</value>
-  </data>
   <data name="{0} days" xml:space="preserve">
     <value>{0}일 출석</value>
   </data>
@@ -15622,17 +15595,11 @@
   <data name="{0} days away, then back." xml:space="preserve">
     <value>{0}일 만의 귀환</value>
   </data>
-  <data name="{0} days in four weeks" xml:space="preserve">
-    <value>4주 중 {0}일 플레이</value>
-  </data>
   <data name="{0} days left" xml:space="preserve">
     <value>{0}일 남음</value>
   </data>
   <data name="{0} days old" xml:space="preserve">
     <value>{0}일 전</value>
-  </data>
-  <data name="{0} days with {1} in four weeks" xml:space="preserve">
-    <value>4주 중 {1} 기록이 있는 날 {0}일</value>
   </data>
   <data name="{0} days without a step, on either game. Then, on {1}, you were back." xml:space="preserve">
     <value>두 게임 모두 {0}일 동안 발판을 한 번도 밟지 않았습니다. 그러다 {1}, 돌아왔습니다.</value>
