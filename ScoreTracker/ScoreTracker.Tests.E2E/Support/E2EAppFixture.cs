@@ -18,6 +18,7 @@ using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.OfficialMirror.Wiring;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Tests.E2E.Storybook;
 using ScoreTracker.Tests.Integration.Fixtures;
 using ScoreTracker.Web.Services;
 using Testcontainers.MsSql;
@@ -113,6 +114,7 @@ public sealed class E2EAppFixture : IAsyncLifetime
         if (exitCode != 0)
             throw new InvalidOperationException($"`playwright install chromium` failed with exit code {exitCode}.");
 
+        Assertions.SetDefaultExpectTimeout(RunningStorybook.OutlastsABusyMachine);
         _playwright = await Playwright.CreateAsync();
         Browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
     }

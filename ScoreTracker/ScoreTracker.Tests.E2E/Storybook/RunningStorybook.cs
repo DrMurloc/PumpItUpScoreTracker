@@ -6,7 +6,7 @@ namespace ScoreTracker.Tests.E2E.Storybook;
 
 internal sealed class RunningStorybook
 {
-    private const int OutlastsABusyMachine = 30_000;
+    public const int OutlastsABusyMachine = 30_000;
     private static readonly string[] PaintsNothing = ["--force-gpu-mem-available-mb=1", "--log-level=3"];
 
     private static readonly Lazy<Task<RunningStorybook>> TheOne = new(StartAsync);
