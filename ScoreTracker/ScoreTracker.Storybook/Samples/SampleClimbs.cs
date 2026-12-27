@@ -4,7 +4,7 @@ using ScoreTracker.Components;
 
 namespace ScoreTracker.Storybook;
 
-public static class SampleSessions
+public static class SampleClimbs
 {
     public const double LevelNine = 17_100;
     public const double LevelTen = 17_700;

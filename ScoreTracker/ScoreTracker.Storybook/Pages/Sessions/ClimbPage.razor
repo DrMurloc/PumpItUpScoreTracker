@@ -22,18 +22,18 @@
 
 <Section Title="Every state">
     <States Min="250">
-        <State Label="It passed the mark"><Climb Steps="SampleSessions.ToATitle" Low="SampleSessions.LevelNine" High="17_725" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 1 October" /></State>
-        <State Label="On its way"><Climb Steps="SampleSessions.ToATitle.Take(14).ToArray()" Low="SampleSessions.LevelNine" High="SampleSessions.LevelTen" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 1 October" /></State>
-        <State Label="The first session"><Climb Steps="SampleSessions.TheFirst" High="14" Marks="SampleSessions.TheFirstTier" Ink="type-doubles" Label="Double 21, begun on 14 November" /></State>
-        <State Label="Not counted yet" Note="No column is lit."><Climb Steps="SampleSessions.ToATitle.Take(14).ToArray()" Low="SampleSessions.LevelNine" High="SampleSessions.LevelTen" Marks="SampleSessions.TheTitle" Ink="type-doubles" Unlit="true" Label="[D] ADVANCED LV.10, session by session since 1 October" /></State>
-        <State Label="Without marks"><Climb Steps="SampleSessions.InAFolder" High="57" Label="Every Single 19, session by session since 30 August" /></State>
+        <State Label="It passed the mark"><Climb Steps="SampleClimbs.ToATitle" Low="SampleClimbs.LevelNine" High="17_725" Marks="SampleClimbs.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 1 October" /></State>
+        <State Label="On its way"><Climb Steps="SampleClimbs.ToATitle.Take(14).ToArray()" Low="SampleClimbs.LevelNine" High="SampleClimbs.LevelTen" Marks="SampleClimbs.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 1 October" /></State>
+        <State Label="The first session"><Climb Steps="SampleClimbs.TheFirst" High="14" Marks="SampleClimbs.TheFirstTier" Ink="type-doubles" Label="Double 21, begun on 14 November" /></State>
+        <State Label="Not counted yet" Note="No column is lit."><Climb Steps="SampleClimbs.ToATitle.Take(14).ToArray()" Low="SampleClimbs.LevelNine" High="SampleClimbs.LevelTen" Marks="SampleClimbs.TheTitle" Ink="type-doubles" Unlit="true" Label="[D] ADVANCED LV.10, session by session since 1 October" /></State>
+        <State Label="Without marks"><Climb Steps="SampleClimbs.InAFolder" High="57" Label="Every Single 19, session by session since 30 August" /></State>
     </States>
 </Section>
 
 <Section Title="Do and don’t">
     <Duo>
-        <Do Title="Begin at the last thing reached" Note="A small step late on the way can still be seen."><Climb Steps="SampleSessions.ToATitle" Low="SampleSessions.LevelNine" High="17_725" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 1 October" /></Do>
-        <Dont Title="Not at zero" Note="Twenty sessions look like none."><Climb Steps="SampleSessions.ToATitle" High="17_725" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 1 October" /></Dont>
+        <Do Title="Begin at the last thing reached" Note="A small step late on the way can still be seen."><Climb Steps="SampleClimbs.ToATitle" Low="SampleClimbs.LevelNine" High="17_725" Marks="SampleClimbs.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 1 October" /></Do>
+        <Dont Title="Not at zero" Note="Twenty sessions look like none."><Climb Steps="SampleClimbs.ToATitle" High="17_725" Marks="SampleClimbs.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 1 October" /></Dont>
     </Duo>
 </Section>
 
@@ -44,10 +44,10 @@
         Wide = true,
         Sets = turned =>
         [
-            ("Steps", new Named("_steps", SampleSessions.ToATitle.Take(int.Parse(turned["Sessions"])).ToArray())), ("Low", SampleSessions.LevelNine), ("High", 17_725.0),
-            ("Marks", turned.Is("WithMarks") ? new Named("_levels", SampleSessions.TheTitle) : Array.Empty<BarMark>()), ("Label", "[D] ADVANCED LV.10, session by session since 1 October")
+            ("Steps", new Named("_steps", SampleClimbs.ToATitle.Take(int.Parse(turned["Sessions"])).ToArray())), ("Low", SampleClimbs.LevelNine), ("High", 17_725.0),
+            ("Marks", turned.Is("WithMarks") ? new Named("_levels", SampleClimbs.TheTitle) : Array.Empty<BarMark>()), ("Label", "[D] ADVANCED LV.10, session by session since 1 October")
         ]
     };
 
-    internal static readonly RenderFragment Picture = @<Climb Steps="SampleSessions.ToATitle" Low="SampleSessions.LevelNine" High="17_725" Marks="SampleSessions.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 1 October" />;
+    internal static readonly RenderFragment Picture = @<Climb Steps="SampleClimbs.ToATitle" Low="SampleClimbs.LevelNine" High="17_725" Marks="SampleClimbs.TheTitle" Ink="type-doubles" Label="[D] ADVANCED LV.10, session by session since 1 October" />;
 }

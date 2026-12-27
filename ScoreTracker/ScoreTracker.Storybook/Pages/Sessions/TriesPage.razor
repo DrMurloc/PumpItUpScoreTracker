@@ -21,17 +21,17 @@
 
 <Section Title="Every state">
     <States Min="200">
-        <State Label="On the fifth try"><Tries Items="SampleSessions.PassedOnTheFifth" Ink="type-doubles" /></State>
-        <State Label="In one evening" Note="One day under all of them"><Tries Items="SampleSessions.InOneEvening" Ink="type-singles" /></State>
-        <State Label="Still open"><Tries Items="SampleSessions.StillOpen" Open="true" Ink="type-singles" /></State>
-        <State Label="One play"><Tries Items="SampleSessions.StillOpen.Take(1).ToArray()" Open="true" Ink="type-singles" /></State>
+        <State Label="On the fifth try"><Tries Items="SampleClimbs.PassedOnTheFifth" Ink="type-doubles" /></State>
+        <State Label="In one evening" Note="One day under all of them"><Tries Items="SampleClimbs.InOneEvening" Ink="type-singles" /></State>
+        <State Label="Still open"><Tries Items="SampleClimbs.StillOpen" Open="true" Ink="type-singles" /></State>
+        <State Label="One play"><Tries Items="SampleClimbs.StillOpen.Take(1).ToArray()" Open="true" Ink="type-singles" /></State>
     </States>
 </Section>
 
 <Section Title="Do and don’t">
     <Duo>
-        <Do Title="Every play that led up to it" Note="The climb is what makes the pass worth something."><Tries Items="SampleSessions.PassedOnTheFifth" Ink="type-doubles" /></Do>
-        <Dont Title="Not the pass alone" Note="A single full column says nothing. Leave the picture out."><Tries Items="SampleSessions.PassedOnTheFifth.TakeLast(1).ToArray()" Ink="type-doubles" /></Dont>
+        <Do Title="Every play that led up to it" Note="The climb is what makes the pass worth something."><Tries Items="SampleClimbs.PassedOnTheFifth" Ink="type-doubles" /></Do>
+        <Dont Title="Not the pass alone" Note="A single full column says nothing. Leave the picture out."><Tries Items="SampleClimbs.PassedOnTheFifth.TakeLast(1).ToArray()" Ink="type-doubles" /></Dont>
     </Duo>
 </Section>
 
@@ -40,8 +40,8 @@
         new("Plays", "five", "eight", "one evening"), new("Open") { Label = "No pass yet" }, new("Size", "medium", "large"), new("Ink", "type-singles", "type-doubles", "type-coop") { Start = "type-doubles" })
     {
         Wide = true,
-        Sets = turned => [("Items", new Named("_plays", turned["Plays"] switch { "eight" => SampleSessions.EachOnADayOfItsOwn, "one evening" => SampleSessions.InOneEvening, _ => SampleSessions.PassedOnTheFifth }))]
+        Sets = turned => [("Items", new Named("_plays", turned["Plays"] switch { "eight" => SampleClimbs.EachOnADayOfItsOwn, "one evening" => SampleClimbs.InOneEvening, _ => SampleClimbs.PassedOnTheFifth }))]
     };
 
-    internal static readonly RenderFragment Picture = @<Tries Items="SampleSessions.PassedOnTheFifth" Ink="type-doubles" />;
+    internal static readonly RenderFragment Picture = @<Tries Items="SampleClimbs.PassedOnTheFifth" Ink="type-doubles" />;
 }

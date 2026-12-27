@@ -55,7 +55,7 @@ public sealed class SessionCardTests : ComponentTestBase
     private IRenderedComponent<SessionCard> Card(Action<ComponentParameterCollectionBuilder<SessionCard>>? more = null)
     {
         var card = RenderComponent<SessionCard>(p => p.Add(c => c.Title, "Session 40").Add(c => c.When, "Tue 24 Nov, 7:20 pm").Add(c => c.New, "40 new").Add(c => c.Better, "1 better").Add(c => c.Plays, "1,034 plays")
-            .Add(c => c.News, "[D] ADVANCED LV.10, PUMBILITY +17").Add(c => c.Meta, "Phoenix 2 import. S15–20").Add(c => c.Picture, SampleSessions.Night("12", "30")).Add<Jacket>(c => c.Shots!, jacket => jacket.Add(j => j.Song, SampleCharts.Odin.Song)));
+            .Add(c => c.News, "[D] ADVANCED LV.10, PUMBILITY +17").Add(c => c.Meta, "Phoenix 2 import. S15–20").Add(c => c.Picture, SampleClimbs.Night("12", "30")).Add<Jacket>(c => c.Shots!, jacket => jacket.Add(j => j.Song, SampleCharts.Odin.Song)));
         if (more != null) card.SetParametersAndRender(more);
         return card;
     }

@@ -13,7 +13,7 @@ public sealed class ClimbTests : ComponentTestBase
     [Trait("Verifies", "GAMELIB-025")]
     public void EachSessionIsAColumnFromWhereItBeganAndTheLastOneIsLitAndPassesTheLine()
     {
-        var climb = Climb(SampleSessions.ToATitle, SampleSessions.TheTitle, SampleSessions.LevelNine, 17_725, label: "[D] ADVANCED LV.10, session by session since 1 October");
+        var climb = Climb(SampleClimbs.ToATitle, SampleClimbs.TheTitle, SampleClimbs.LevelNine, 17_725, label: "[D] ADVANCED LV.10, session by session since 1 October");
 
         var columns = climb.FindAll(".cols > i");
         Assert.Equal(20, columns.Count);

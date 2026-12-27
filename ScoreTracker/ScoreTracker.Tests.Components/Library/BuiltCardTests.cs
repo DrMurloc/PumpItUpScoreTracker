@@ -42,7 +42,7 @@ public sealed class BuiltCardTests : ComponentTestBase
     {
         p.Add(c => c.Title, "S19 is 20% passed").Add(c => c.Tag, "Folder Lamp").Add(c => c.Line, "13 more on top of 42").Add(c => c.Value, "55 of 55").Add(c => c.Unit, "passed").Add(c => c.From, "30 Aug").Add(c => c.To, "Tue 24 Nov")
             .Add<DifficultyBubble>(c => c.Art!, bubble => bubble.Add(b => b.Type, ChartType.Single).Add(b => b.Level, 19).Add(b => b.Mix, MixEnum.Phoenix2))
-            .Add<Climb>(c => c.Picture!, climb => climb.Add(c => c.Steps, SampleSessions.InAFolder).Add(c => c.High, 57).Add(c => c.Marks, SampleSessions.EveryTier).Add(c => c.Label, "Session by session since 30 August"));
+            .Add<Climb>(c => c.Picture!, climb => climb.Add(c => c.Steps, SampleClimbs.InAFolder).Add(c => c.High, 57).Add(c => c.Marks, SampleClimbs.EveryTier).Add(c => c.Label, "Session by session since 30 August"));
         more?.Invoke(p);
     });
 
