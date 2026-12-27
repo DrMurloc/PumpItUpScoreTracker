@@ -65,8 +65,9 @@
         <li><b>Popover</b><span class="for">A few lines about one thing, or one setting.</span><span class="try"><EachMix Context="mix"><OwnScore Chart="SampleCharts.Odin" Score="@(SampleScores.Of("Odin D23").EntryOn(mix)!)" Mix="mix" Standing="SampleStandings.Odin" /></EachMix></span></li>
         <li><b><TextLink Href="/Components/Menu">Menu</TextLink></b><span class="for">Things to do, or one thing to pick.</span><span class="try"><Menu Label="More about this comment"><MenuItem Icon="IconName.Edit">Edit</MenuItem><MenuItem Icon="IconName.Delete" Tone="Tone.Danger">Delete</MenuItem></Menu></span></li>
         <li><b><TextLink Href="/Components/HelpTip">Help tip</TextLink></b><span class="for">What a word means.</span><span class="try">PUMBILITY <EachMix><HelpTip Text="HelpText.Pumbility" /></EachMix></span></li>
-        <li><b><TextLink Href="/Components/Dialog">Dialog</TextLink></b><span class="for">A whole job, with a button to finish it.</span></li>
+        <li><b><TextLink Href="/Components/Dialog">Dialog</TextLink></b><span class="for">A whole job, with a button to finish it.</span><span class="try"><Button Size="Size.Small" Icon="IconName.Add" Opens="record">Record a score</Button></span></li>
     </ul>
+    <div lang="@Reader.Language"><LiveExample Name="@typeof(RecordDialog).FullName" @rendermode="RenderMode.InteractiveServer" /></div>
     <Duo>
         <Do Title="One thing you set" Note="A press beside it loses nothing."><div class="pg-cell" data-drawn inert><Popover Label="Rest between charts"><RangeSlider Label="Rest between charts" Min="10" Max="180" Step="5" Value="@(new(To: 35))" Format="@(seconds => $"{seconds} s")" /></Popover></div></Do>
         <Dont Title="Not a form">
