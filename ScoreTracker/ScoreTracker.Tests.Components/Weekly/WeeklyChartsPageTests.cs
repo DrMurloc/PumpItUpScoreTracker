@@ -1,3 +1,4 @@
+using System.Globalization;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,6 +17,7 @@ using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.WeeklyChallenge.Contracts;
 using ScoreTracker.WeeklyChallenge.Contracts.Queries;
 using ScoreTracker.Web.Components.Challenges;
+using ScoreTracker.Web.Components.Weekly;
 using ScoreTracker.Web.Pages.Competition;
 using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.HomeDashboard;
@@ -33,6 +35,7 @@ public sealed class WeeklyChartsPageTests : ComponentTestBase
     public WeeklyChartsPageTests()
     {
         ComponentFactories.AddStub<ChallengeDialogHost>();
+        ComponentFactories.AddStub<NotYetFeatured>();
         Services.AddSingleton(Mock.Of<IUserRepository>());
         Services.AddScoped<ShellContext>().AddScoped<ChartCatalogCache>().AddScoped<CommunityGlowReader>();
         SetRendererInfo(new RendererInfo("Static", false));
@@ -63,15 +66,33 @@ public sealed class WeeklyChartsPageTests : ComponentTestBase
     }
 
     [Theory]
-    [InlineData("?week=2026-07-06", false)]
-    [InlineData("?pool=1", false)]
-    [InlineData("?chart=s21", true)]
-    [InlineData("?type=CoOp", true)]
-    public void AFinishedWeekAndTheChartsNotYetFeaturedStillOpenTodaysPage(string query, bool isNew)
+    [Trait("Verifies", "WEEKPAGE-005")]
+    [InlineData("?week=2026-07-06")]
+    [InlineData("?pool=1")]
+    [InlineData("?chart=daily")]
+    [InlineData("?type=CoOp")]
+    public void EveryAddressPeopleHaveOpensTheNewPageAndWithTheToggleOffTodays(string query)
+    {
+        ExpectTheNewPage(Open(query), false);
+
+        Toggles.Set(FeatureToggle.OpenBoard, FeatureState.Live);
+
+        ExpectTheNewPage(Open(query), true);
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKLY-012")]
+    [InlineData("?week=2026-07-06", "2026-07-06")]
+    [InlineData("?week=2026-07-06T05:00:00Z&chart=s21", "2026-07-06")]
+    [InlineData("?week=nonsense", null)]
+    [InlineData("?week=", null)]
+    public void TheWeekInTheAddressIsTheOneAskedFor(string query, string? week)
     {
         Toggles.Set(FeatureToggle.OpenBoard, FeatureState.Live);
 
-        ExpectTheNewPage(Open(query), isNew);
+        Open(query);
+
+        Assert.Equal(new GetWeekQuery(MixEnum.Phoenix2, null, week == null ? null : DateOnly.Parse(week, CultureInfo.InvariantCulture)), Mediator.Invocations.Select(asked => asked.Arguments[0]).OfType<GetWeekQuery>().Single());
     }
 
     [Theory]

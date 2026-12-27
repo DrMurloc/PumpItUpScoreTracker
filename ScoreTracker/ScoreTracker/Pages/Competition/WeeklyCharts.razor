@@ -20,7 +20,7 @@
 
 @if (_isOpenBoard)
 {
-    <OpenWeek Mix="_mix" Chart="@Chart"></OpenWeek>
+    <OpenWeek Mix="_mix" Chart="@Chart" Week="@Week"></OpenWeek>
     return;
 }
 
@@ -209,7 +209,7 @@ else
         _hasBoard = _mix.HasWeeklyBoard();
         if (!_hasBoard) return;
 
-        _isOpenBoard = Features.IsOn(FeatureToggle.OpenBoard) && string.IsNullOrWhiteSpace(Week) && Pool != "1";
+        _isOpenBoard = Features.IsOn(FeatureToggle.OpenBoard);
         if (_isOpenBoard) return;
 
         _charts = await ChartCatalog.GetCharts(_mix);

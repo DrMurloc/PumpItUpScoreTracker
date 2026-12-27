@@ -6,12 +6,24 @@
 
     .wk-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: .625rem; align-items: start; margin-top: calc(var(--space-2) * -1); }
     .wk-layout > * { min-width: 0; }
-    .wk-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-    .wk-head > h1 { margin: 0; font: 600 var(--type-small)/1.25 var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--mix-ink-muted); }
-    .wk-head > p { margin: 0; font: 500 var(--type-dense)/1.2 var(--font-display); font-variant-numeric: tabular-nums; color: var(--mix-ink-muted); }
+    .wk-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+    .wk-name { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+    .wk-name > h1 { margin: 0; font: 600 var(--type-small)/1.25 var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--mix-ink-muted); }
+    .wk-name > p { margin: 0; font: 500 var(--type-dense)/1.2 var(--font-display); font-variant-numeric: tabular-nums; color: var(--mix-ink-muted); }
+    .wk-line { display: flex; justify-content: flex-end; min-width: 0; }
+    .wk-weeks { --control: var(--control-small); }
+    .wk-weeks > .piu-field { display: flex; align-items: center; gap: .5rem; }
+    .wk-weeks > .piu-field > .label { margin: 0; font: 500 var(--type-body)/1 var(--font-display); letter-spacing: 0; color: var(--mix-ink-muted); white-space: nowrap; }
+    .wk-weeks .piu-select { width: auto; field-sizing: content; padding-block: .125rem; font-size: .9375rem; white-space: nowrap; }
     .wk-invite { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
     .wk-invite > p { flex: 1 1 14rem; margin: 0; font-size: var(--type-dense); line-height: 1.45; color: var(--mix-ink-muted); }
     .wk-admin { margin: 1rem 0 0; }
+    .wk-steps > ul { display: grid; margin: .375rem 0 0; padding: 0; list-style: none; }
+    .wk-steps li { display: grid; grid-template-columns: auto 3.5rem auto 1fr auto; align-items: center; gap: .5rem; min-height: 2.5rem; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    .wk-steps li:is(:lang(ja), :lang(ko)) { grid-template-columns: auto 4rem auto 1fr auto; }
+    .wk-steps li > :is(.on, small) { font-size: var(--type-note); color: var(--mix-ink-muted); }
+    .wk-steps .on { white-space: nowrap; }
+    .wk-steps li > b { font: 700 var(--type-lead)/1 var(--font-display); }
 
     .wk-dock { position: fixed; inset: auto 0 var(--bottom-nav-h); z-index: 1299; transition: transform .25s ease; }
     .wk-dock::after { content: ""; position: absolute; inset: 100% 0 auto; height: env(safe-area-inset-bottom); background: var(--mix-nav); }
@@ -27,13 +39,16 @@
     html.nav-away .wk-page .piu-board > [data-mark=you] { --dock: calc(var(--thumb) + env(safe-area-inset-bottom)); }
 
     @@container page (max-width: 37.49rem) { .wk-side { display: none; } }
+    @@container page (max-width: 59.99rem) { .wk-weeks > .piu-field > .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
     @@container page (min-width: 37.5rem) { .wk-bar { display: none; } }
     @@container page (min-width: 37.5rem) and (max-width: 59.99rem) {
         .wk-layout { grid-template: auto 1fr / minmax(14.5rem, 1fr) minmax(19.5rem, 1fr); column-gap: 1rem; margin-top: -.5rem; }
-        .wk-head { grid-area: 1/1; justify-content: flex-start; align-self: center; gap: .75rem; white-space: nowrap; }
-        .wk-head > h1 { font: 700 var(--type-title)/1.1 var(--font-display); letter-spacing: 0; text-transform: none; color: var(--mix-ink); }
+        .wk-head { display: contents; }
+        .wk-name { grid-area: 1/1; justify-content: flex-start; align-self: center; gap: .75rem; white-space: nowrap; }
+        .wk-line { grid-area: 1/2; align-self: center; }
+        .wk-name > h1 { font: 700 var(--type-title)/1.1 var(--font-display); letter-spacing: 0; text-transform: none; color: var(--mix-ink); }
         .wk-none { grid-area: 2/1/3/3; }
-        .wk-boards { grid-area: 1/2/3/3; overflow-x: clip; margin-inline-end: calc(var(--space-4) * -1); padding-inline-end: var(--space-4); }
+        .wk-boards { grid-area: 2/2; overflow-x: clip; margin-inline-end: calc(var(--space-4) * -1); padding-inline-end: var(--space-4); }
         .wk-side { --room: calc(100dvh - var(--bar-h) - var(--bottom-nav-h) - 4.375rem); grid-area: 2/1; position: sticky; top: calc(var(--bar-h) + .5rem); max-height: calc(var(--room) + .5rem); margin: -.25rem; padding: .25rem; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
     }
     @@container page (min-width: 43.75rem) and (max-width: 59.99rem) {
@@ -43,15 +58,16 @@
     @@media (max-height: 42rem) {
         @@container page (min-width: 37.5rem) and (max-width: 59.99rem) {
             .wk-side { --room: calc(100dvh - var(--bar-h) - var(--bottom-nav-h) - 2.125rem); }
-            .wk-head { justify-content: space-between; }
-            .wk-head > h1 { font: 600 var(--type-small)/1 var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--mix-ink-muted); }
-            .wk-head > p { font-size: var(--type-small); line-height: 1; }
+            .wk-name { justify-content: space-between; }
+            .wk-name > h1 { font: 600 var(--type-small)/1 var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--mix-ink-muted); }
+            .wk-name > p { font-size: var(--type-small); line-height: 1; }
         }
     }
     @@container page (min-width: 60rem) {
         .wk-layout { grid-template-columns: clamp(23rem, 42cqi, 32.5rem) minmax(0, 1fr); column-gap: 1.25rem; }
-        .wk-head { grid-column: 1/-1; min-height: 2.75rem; align-items: center; }
-        .wk-head > h1 { font: 700 var(--type-head)/1.1 var(--font-display); letter-spacing: 0; text-transform: none; color: var(--mix-ink); }
+        .wk-head { grid-column: 1/-1; display: flex; align-items: center; gap: 2.625rem; min-height: 2.75rem; }
+        .wk-name { display: contents; }
+        .wk-name > h1 { margin-inline-end: auto; font: 700 var(--type-head)/1.1 var(--font-display); letter-spacing: 0; text-transform: none; color: var(--mix-ink); }
         .wk-none { grid-column: 1/-1; }
         .wk-side { order: 1; position: sticky; top: calc(var(--bar-h) + .75rem); }
         .wk-boards { order: 2; }

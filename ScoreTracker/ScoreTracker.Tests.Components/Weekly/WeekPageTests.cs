@@ -1,3 +1,4 @@
+using System.Globalization;
 using AngleSharp.Dom;
 using Bunit;
 using Microsoft.AspNetCore.Components;
@@ -221,18 +222,161 @@ public sealed class WeekPageTests : ComponentTestBase
         var page = Open(WeekOf.Boards(new WeekBoard(WeekOf.Chart(ChartType.Single, 21), [])), now: WeekOf.End.AddMinutes(-minutes));
 
         Assert.Equal("Weekly Charts", Words(page.Find("h1")));
-        Assert.Equal("New charts Monday, midnight ET" + (left == "" ? "" : $" · {left}"), Words(page.Find(".wk-head > p")));
+        Assert.Equal("New charts Monday, midnight ET" + (left == "" ? "" : $" · {left}"), Words(page.Find(".wk-name > p")));
     }
 
     [Fact]
     [Trait("Verifies", "WEEKPAGE-010")]
     public void BeforeTheWeeksChartsAreDrawnThePageSaysWhenTheyPost()
     {
-        var page = Open(new WeekView([]), Owner, isMaintainer: true);
+        var page = Open(new WeekView([]) { FinishedWeeks = [new DateTimeOffset(2026, 11, 23, 5, 0, 0, TimeSpan.Zero)] }, Owner, isMaintainer: true);
 
-        Assert.Equal("This week's charts post Monday at midnight ET.", Words(page.Find(".wk-none")));
-        Assert.Empty(page.FindAll(".piu-openboard, .piu-deck, .wk-dock, dialog"));
+        Assert.Equal("This week's charts post Monday at midnight ET.", Words(page.Find(".wk-none .piu-empty > b")));
+        Assert.Empty(page.FindAll(".piu-openboard, .piu-deck, .wk-dock, #wk-all"));
+        Assert.Equal("wk-unseen", page.Find(".wk-none button").GetAttribute("commandfor"));
         Assert.Equal("Process Weekly Charts", Words(page.Find("[data-rotate]")));
+        Assert.Equal(new[] { "23 Nov", "16 Nov" }, page.FindAll(".wk-weeks option").Select(Words));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-012")]
+    [Trait("Verifies", "WEEKPAGE-009")]
+    public void AFinishedWeekSaysSoAndHasNoTimesNoChecksNoRecordNoNextPlaceAndNoDailyStep()
+    {
+        var board = new WeekBoard(WeekOf.Chart(ChartType.Single, 21), [WeekOf.Row(1, WeekOf.Player("PlayerOne"), 990_000, isImported: false), WeekOf.Row(2, Me, 980_000, isImported: false)], new WeekStanding(2));
+        var other = new WeekBoard(WeekOf.Chart(ChartType.Double, 20), [WeekOf.Row(1, WeekOf.Player("PlayerOne"), 970_000, isImported: false)]);
+        var week = Finished(board, other);
+
+        var page = Open(week, Owner with { Id = Me.Id }, isMaintainer: true);
+
+        Assert.Equal("Weekly Charts: Finished", Words(page.Find(".wk-name > p")));
+        Assert.Equal(new[] { "s21", "d20" }, page.FindAll(".wk-boards .lies").Select(each => each.GetAttribute("data-key")!));
+        Assert.Empty(page.FindAll(".piu-openboard time, .piu-openboard .proof, .piu-marks, [data-record], [data-rotate], .pinned, .under, .wk-steps, .wk-invite"));
+        Assert.Equal("#2", Words(page.Find(".wk-side [data-key=s21] .you")).Replace("You ", ""));
+        Assert.Equal("Leaderboards: Week of 16 Nov", Words(page.Find("#wk-all .piu-eyebrow")));
+        Assert.Empty(Open(week).FindAll(".wk-invite"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-012")]
+    public void TheWeeksToPickStandByTheDayTheyBeganNewestFirstAndEachHasTheAddressPeopleKnow()
+    {
+        var week = Finished(new WeekBoard(WeekOf.Chart(ChartType.Single, 21), [WeekOf.Row(1, Me, 990_000)]));
+
+        var picker = Open(week).Find(".wk-weeks");
+
+        Assert.Equal(new[] { "23 Nov", "16 Nov", "9 Nov" }, picker.QuerySelectorAll("option").Select(Words));
+        Assert.Equal("16 Nov", Words(Assert.Single(picker.QuerySelectorAll("option[data-on]"))));
+        Assert.Equal("/WeeklyCharts /WeeklyCharts?week=2026-11-23 /WeeklyCharts?week=2026-11-16", picker.GetAttribute("data-weeks"));
+        Assert.Equal("Week of", Words(picker.QuerySelector("label")!));
+        Assert.Equal("23 Nov", Words(Open(week with { FinishedOn = null, EndsAt = WeekOf.End }).Find(".wk-weeks option[data-on]")));
+    }
+
+    [Theory]
+    [InlineData("ko-KR", "11월 16일")]
+    [InlineData("ja-JP", "11月16日")]
+    [InlineData("fr-FR", "16 nov.")]
+    public void ADayIsWrittenTheReadersWay(string culture, string day)
+    {
+        var before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo(culture);
+
+            Assert.Equal(day, Words(Open(Finished(new WeekBoard(WeekOf.Chart(ChartType.Single, 21), []))).Find(".wk-weeks option[data-on]")));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKPAGE-002")]
+    [Trait("Verifies", "WEEKPAGE-008")]
+    public void TheDailyStepIsTheLastKeyAndNoneOfTheWeeksCharts()
+    {
+        var (weekly, daily) = (new WeekBoard(WeekOf.Chart(ChartType.Single, 21), []), new WeekBoard(WeekOf.Chart(ChartType.Single, 17, "Horang Pungryuga"), [WeekOf.Row(1, Me, 948_112)], new WeekStanding(1)));
+
+        var page = Open(WeekOf.Boards(weekly) with { Daily = WeekOf.Daily(daily) }, Me, asked: "DAILY");
+
+        foreach (var deck in new[] { ".wk-bar .piu-deck", ".wk-bar .piu-activity", ".wk-side .piu-deck", "#wk-all .piu-deck", ".wk-boards .table" })
+            Assert.Equal(new[] { "s21", "daily" }, page.FindAll($"{deck} [data-key]").Select(key => key.GetAttribute("data-key")!));
+        Assert.Equal("Daily Step", Words(page.Find(".wk-side [data-key=daily] .name > span")));
+        Assert.Equal("1 chart", Words(page.Find("#wk-all .piu-h2")));
+        Assert.Equal("daily", page.Find(".wk-boards [data-pos=now]").GetAttribute("data-key"));
+        Assert.Equal("s21", Open(WeekOf.Boards(weekly) with { Daily = WeekOf.Daily(daily) }, Me).Find(".wk-boards [data-pos=now]").GetAttribute("data-key"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-008")]
+    [Trait("Verifies", "DAILY-017")]
+    [InlineData(false, 1, 0, "Daily Step · Leaderboards: 1 player · Weekly Charts: Hours Minutes Left left")]
+    [InlineData(true, 4, 0, "Limbo Day, lowest pass wins · Leaderboards: 4 players · Weekly Charts: Hours Minutes Left left")]
+    [InlineData(false, 0, 149.5, "Daily Step · Weekly Charts: Nobody yet · Weekly Charts: Weekly Charts: 1m left")]
+    [InlineData(false, 2, 150, "Daily Step · Leaderboards: 2 players")]
+    public void ItsHeadSaysWhatItIsHowManyPlayersAndHowLongItIsOpen(bool isLimbo, int players, double minutesLater, string line)
+    {
+        var daily = new WeekBoard(WeekOf.Chart(ChartType.Single, 17), Enumerable.Range(1, players).Select(place => WeekOf.Row(place, WeekOf.Player($"Player{place}"), 900_000 + place)).ToArray());
+
+        var page = Open(WeekOf.Boards(new WeekBoard(WeekOf.Chart(ChartType.Single, 21), [])) with { Daily = WeekOf.Daily(daily, isLimbo) }, asked: "daily", now: WeekOf.Friday.AddMinutes(minutesLater));
+
+        Assert.Equal(line, Words(page.Find("[data-pos=now] .piu-openboard .piu-eyebrow")));
+        Assert.Empty(page.FindAll("[data-pos=now] time"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DAILY-007")]
+    [Trait("Verifies", "WEEKPAGE-008")]
+    public void RecordKnowsTheDailyStepFromTheSameChartsBoardOfTheWeek()
+    {
+        var chart = WeekOf.Chart(ChartType.Single, 21);
+        var week = WeekOf.Boards(new WeekBoard(chart, [WeekOf.Row(1, Me, 990_000)])) with { Daily = WeekOf.Daily(new WeekBoard(chart, [])) };
+
+        var records = Open(week, Me).FindAll("[data-record]");
+
+        Assert.Equal(new[] { (chart.Id.ToString(), false), (chart.Id.ToString(), true) }, records.Select(record => (record.GetAttribute("data-record")!, record.HasAttribute("data-daily"))));
+        Assert.Empty(Open(week).FindAll("[data-record]"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKPAGE-008")]
+    public void UnderItStandYourLastOnesEachOnALineAndNothingForSomebodyWhoHasNone()
+    {
+        DailyStepHistoryRecord On(int day, int place, int of, bool isBroken) => new(new DateTimeOffset(2026, 11, day, 5, 0, 7, TimeSpan.Zero), Guid.NewGuid(), false, place, of, 971_204, isBroken ? null : PhoenixPlate.MarvelousGame, isBroken);
+        var weekly = new WeekBoard(WeekOf.Chart(ChartType.Single, 21), []);
+        var daily = new WeekBoard(WeekOf.Chart(ChartType.Single, 17), [WeekOf.Row(1, WeekOf.Player("PlayerOne"), 948_112)]);
+        var past = new[] { new PastStep(WeekOf.Chart(ChartType.Single, 19), On(24, 2, 3, false)), new PastStep(WeekOf.Chart(ChartType.Double, 18), On(17, 1, 1, true)) };
+
+        var page = Open(WeekOf.Boards(weekly) with { Daily = WeekOf.Daily(daily, false, past) }, Me);
+
+        var steps = Assert.Single(page.FindAll(".wk-steps"));
+        Assert.Equal("Your last Daily Steps", Words(steps.QuerySelector("h3")!));
+        var lines = steps.QuerySelectorAll("li").ToArray();
+        Assert.Equal(new[] { "24 Nov", "17 Nov" }, lines.Select(line => Words(line.QuerySelector(".on")!)));
+        Assert.Equal(new[] { "#2 of 3", "#1 of 1" }, lines.Select(line => $"{Words(line.QuerySelector(":scope > b")!)} {Words(line.QuerySelector(":scope > small")!)}"));
+        Assert.All(lines, line => Assert.Contains("971,204", Words(line)));
+        Assert.Contains("Marvelous Game", lines[0].InnerHtml);
+        Assert.True(lines[1].QuerySelector(".piu-score")!.HasAttribute("data-broken"));
+        Assert.Equal("daily", page.FindAll(".wk-boards .lies").Single(board => board.QuerySelector(".wk-steps") != null).GetAttribute("data-key"));
+
+        Assert.Empty(Open(WeekOf.Boards(weekly) with { Daily = WeekOf.Daily(daily) }, Me).FindAll(".wk-steps"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-017")]
+    public void TheLaddersFootAndAllChartsByNameLeadToTheChartsNotYetFeatured()
+    {
+        var page = Open(WeekOf.Boards(new WeekBoard(WeekOf.Chart(ChartType.Single, 21), [])));
+
+        foreach (var foot in new[] { ".wk-side .foot button", "#wk-all .foot button" })
+        {
+            var opens = page.Find(foot);
+            Assert.Equal(("Weekly Charts: Charts not yet featured", "wk-unseen", "wk-unseen"), (Words(opens), opens.GetAttribute("commandfor"), opens.GetAttribute("data-asks")));
+        }
+
+        Assert.Equal("wk-unseen", page.Find("dialog#wk-unseen [data-slot]").GetAttribute("data-slot"));
+        Assert.Empty(page.FindAll("dialog#wk-unseen .piu-chartrow a"));
     }
 
     [Fact]
@@ -247,6 +391,11 @@ public sealed class WeekPageTests : ComponentTestBase
         Assert.Equal("New charts Monday, midnight ET", Words(page.Find("#wk-all .piu-eyebrow")));
         Assert.Equal("wk-all", page.Find(".wk-pull").GetAttribute("commandfor"));
     }
+
+    private static WeekView Finished(params WeekBoard[] boards) => new(boards, OpensOn: boards[0].Chart.Id)
+    {
+        FinishedWeeks = [WeekOf.End.AddDays(-7), WeekOf.End.AddDays(-14)], FinishedOn = WeekOf.End.AddDays(-7)
+    };
 
     private IRenderedComponent<WeekPage> Open(WeekView week, User? reader = null, MixEnum mix = MixEnum.Phoenix2, string? asked = null, bool isMaintainer = false, DateTimeOffset? now = null)
     {

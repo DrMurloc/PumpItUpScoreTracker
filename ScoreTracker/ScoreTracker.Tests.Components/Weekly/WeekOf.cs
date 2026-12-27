@@ -21,5 +21,7 @@ internal static class WeekOf
     public static WeekRow Row(int place, User? player, int score, PhoenixPlate? plate = PhoenixPlate.SuperbGame, bool isBroken = false, DateTimeOffset? at = null, bool isImported = true) =>
         new(place, player?.Id ?? Guid.NewGuid(), player, score, plate, isBroken, at, isImported);
 
+    public static TodaysStep Daily(WeekBoard board, bool isLimbo = false, params PastStep[] last) => new(board, isLimbo, Friday.AddHours(2.5), last);
+
     public static WeekView Boards(params WeekBoard[] boards) => new(boards, End, boards.FirstOrDefault()?.Chart.Id);
 }

@@ -6,15 +6,18 @@ namespace ScoreTracker.Web.Components.Weekly;
 
 public static class WeekKeys
 {
-    public static IReadOnlyDictionary<string, WeekBoard> ById(IEnumerable<WeekBoard> boards)
+    public const string Daily = "daily";
+
+    public static IReadOnlyDictionary<string, WeekBoard> ById(WeekView week)
     {
         var named = new Dictionary<string, WeekBoard>(StringComparer.OrdinalIgnoreCase);
-        foreach (var board in boards)
+        foreach (var board in week.Boards)
         {
             var (id, twin) = (IdOf(board.Chart), 1);
             while (!named.TryAdd(twin == 1 ? id : $"{id}-{twin}", board)) twin++;
         }
 
+        if (week.Daily is { } today) named.Add(Daily, today.Board);
         return named;
     }
 

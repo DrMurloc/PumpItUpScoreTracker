@@ -1,0 +1,19 @@
+@using MediatR
+@using ScoreTracker.WeeklyChallenge.Contracts.Queries
+
+<ChartList Items="_charts" Density="UiDensity.Table" Load="_load" Empty="@L["Weekly Charts: Every eligible chart has been featured."]" aria-label="@L["Weekly Charts: Charts not yet featured"]" />
+
+@inject IMediator Mediator
+
+@code {
+    private Load _load = Load.First;
+    private ChartItem[] _charts = [];
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _charts = (await Mediator.Send(new GetChartsNotYetFeaturedQuery(Mix))).Select(chart => new ChartItem(chart, Mix) { ShowScore = false }).ToArray();
+        _load = Load.Ready;
+    }
+}

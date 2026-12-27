@@ -1,0 +1,24 @@
+<header class="wk-head">
+    <div class="wk-name">
+        <h1>@L["Weekly Charts"]</h1>
+        <p>@if (Week.FinishedOn != null) {@L["Weekly Charts: Finished"]} else {<span data-show="undocked">@L["New charts Monday, midnight ET"]</span>@if (WeekWords.Left(Week.EndsAt, Now, L) is { } left) {<span data-show="undocked"> · </span>@left}}</p>
+    </div>
+    <div class="wk-line">
+        <div class="wk-weeks" data-weeks="@string.Join(' ', _weeks.Select(week => week.Value))"><Select T="string" Label="@L["Week of"]" Items="_weeks" Value="@Address(Week.FinishedOn)" /></div>
+    </div>
+</header>
+
+@code {
+    private Choice<string>[] _weeks = [];
+
+    [Parameter] [EditorRequired] public WeekView Week { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _weeks = [new Choice<string>(Address(null), WeekWords.ThisWeek(Week.EndsAt, Now)), .. Week.FinishedWeeks.Select(finishedOn => new Choice<string>(Address(finishedOn), WeekWords.WeekOf(finishedOn)))];
+    }
+
+    private static string Address(DateTimeOffset? finishedOn) => finishedOn is { } date ? $"/WeeklyCharts?week={date:yyyy-MM-dd}" : "/WeeklyCharts";
+}

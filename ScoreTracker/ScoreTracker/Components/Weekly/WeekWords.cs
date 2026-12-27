@@ -1,6 +1,8 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
+using ScoreTracker.Domain.Services;
+using ScoreTracker.Web.Services.Localization;
 using ScoreTracker.WeeklyChallenge.Contracts;
 
 namespace ScoreTracker.Web.Components.Weekly;
@@ -15,6 +17,28 @@ public static class WeekWords
         return L["Weekly Charts: {0} left", left.TotalDays >= 1 ? L["Days Hours Left", (int)left.TotalDays, left.Hours]
             : left.TotalHours >= 1 ? L["Hours Minutes Left", left.Hours, left.Minutes]
             : L["Weekly Charts: {0}m", Math.Max(1, left.Minutes)]];
+    }
+
+    public static string ThisWeek(DateTimeOffset? endsAt, DateTimeOffset now)
+    {
+        return endsAt is { } end ? WeekOf(end) : ShortDate.Of(PlayWeek.Of(PlayDay.Of(now)));
+    }
+
+    public static string WeekOf(DateTimeOffset end)
+    {
+        return ShortDate.Of(PlayWeek.OfTheBoardThatEnds(end));
+    }
+
+    public static string OverAllCharts(DateTimeOffset? finishedOn, IStringLocalizer<App> L)
+    {
+        return finishedOn is { } date ? L["Leaderboards: Week of {0}", WeekOf(date)] : L["New charts Monday, midnight ET"];
+    }
+
+    public static string Over(int players, TodaysStep? daily, DateTimeOffset now, IStringLocalizer<App> L)
+    {
+        if (daily == null) return Players(players, L);
+        string name = daily.IsLimbo ? L["Limbo Day, lowest pass wins"] : L["Daily Step"];
+        return string.Join(" · ", new[] { name, Players(players, L), Left(daily.EndsAt, now, L) }.OfType<string>());
     }
 
     public static string Players(int many, IStringLocalizer<App> L)

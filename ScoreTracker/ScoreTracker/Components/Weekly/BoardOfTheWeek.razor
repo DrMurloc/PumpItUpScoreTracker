@@ -1,4 +1,4 @@
-<OpenBoard Chart="Board.Chart" Eyebrow="@WeekWords.Players(Board.Rows.Count, L)">
+<OpenBoard Chart="Board.Chart" Eyebrow="@_eyebrow">
     <Actions>
         <span class="wk-walk" data-show="undocked">
             <IconButton Icon="IconName.Previous" Label="@L["Previous chart"]" Kind="Kind.Secondary" Size="LibrarySize.Small" data-walk="ArrowLeft" aria-keyshortcuts="ArrowLeft" />
@@ -20,7 +20,11 @@
         }
     </ChildContent>
     <Foot>
-        @if (Reader == null)
+        @if (Daily is { YourLast.Count: > 0 })
+        {
+            <LastSteps Steps="Daily.YourLast" Mix="Mix" />
+        }
+        @if (Reader == null && !IsFinished)
         {
             <div class="wk-invite"><p>@WeekWords.Invitation(Mix.HasOfficialSite(), L)</p><Button Size="LibrarySize.Small" Icon="IconName.SignIn" Href="@SignInReturnUrl.Append("/Login", $"/WeeklyCharts?chart={Id}")">@L["Sign in"]</Button></div>
         }
@@ -33,6 +37,7 @@
     private ScoreTracker.Components.Column<Entry>[] _columns = [];
     private Entry? _waiting;
     private RenderFragment? _underYou;
+    private string _eyebrow = "";
 
     [Parameter] [EditorRequired] public WeekBoard Board { get; set; } = null!;
 
@@ -40,19 +45,24 @@
 
     [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
 
+    [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
+
+    [Parameter] public TodaysStep? Daily { get; set; }
+
+    [Parameter] public bool IsFinished { get; set; }
+
     [Parameter] public User? Reader { get; set; }
 
     [Parameter] public IReadOnlyDictionary<Name, Uri> Flags { get; set; } = new Dictionary<Name, Uri>();
 
     protected override void OnParametersSet()
     {
-        _columns =
-        [
-            new(L["When"], entry => @<text>@if (entry.At is { } at) {<Time At="at" As="TimeStyle.InWeek" />}</text>) { Drop = 2, Brief = "{0}", Quiet = true },
-            new(L["Score"], entry => @<text>@if (entry.Score is { } score) {<Score Value="score" Mix="entry.Mix" />}</text>)
-        ];
+        ScoreTracker.Components.Column<Entry> scores = new(L["Score"], entry => @<text>@if (entry.Score is { } score) {<Score Value="score" Mix="entry.Mix" />}</text>);
+        _columns = IsFinished || Daily != null ? [scores]
+            : [new(L["When"], entry => @<text>@if (entry.At is { } at) {<Time At="at" As="TimeStyle.InWeek" />}</text>) { Drop = 2, Brief = "{0}", Quiet = true }, scores];
         _rows = Board.Rows.Select(EntryOf).ToArray();
-        _waiting = Reader == null || Board.Yours != null ? null : new Entry(CardOf(Reader), Mix) { Mark = PlayerMark.You };
+        _waiting = Reader == null || Board.Yours != null || IsFinished ? null : new Entry(CardOf(Reader), Mix) { Mark = PlayerMark.You };
+        _eyebrow = WeekWords.Over(Board.Rows.Count, Daily, Now, L);
         _underYou = _waiting == null ? WeekWords.NextPlaceInBold(Board.Yours, L) : @<text>@L["You’re not on it yet"]</text>;
     }
 
@@ -76,7 +86,7 @@
 
     private bool HasAPage(User player) => player.IsPublic || player.Id == Reader?.Id;
 
-    private RenderFragment Record(Kind kind) => @<text>@if (Reader != null) {<Button Kind="kind" Size="LibrarySize.Small" Icon="IconName.Add" data-record="@Board.Chart.Id">@L["Record"]</Button>}</text>;
+    private RenderFragment Record(Kind kind) => @<text>@if (Reader != null && !IsFinished) {<Button Kind="kind" Size="LibrarySize.Small" Icon="IconName.Add" data-record="@Board.Chart.Id" data-daily="@(Daily != null ? "" : null)">@L["Record"]</Button>}</text>;
 
     private sealed record Entry(PlayerCard Player, MixEnum Mix) : BoardEntry(Player, Mix)
     {
