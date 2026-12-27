@@ -6,7 +6,7 @@
         <div class="name">@if (IsSwitched) {<label id="@_beside.Id" for="@_beside.ControlId">@Label</label>} else {<b id="@_beside.Id">@Label</b>}@if (_savesItself) {<span class="said" role="status">@Said</span>}</div>
         @if (Note != null)
         {
-            <p class="note">@Note</p>
+            <p class="note">@Note@if (Help != null) {@(" ")<HelpTip Label="@Label" Text="Help" />}</p>
         }
         @if (Saved == SaveState.Failed)
         {
@@ -28,6 +28,10 @@
     [Parameter]
     [Says("What it does, in one sentence.")]
     public string? Note { get; set; }
+
+    [Parameter]
+    [Says("A longer explanation behind a “?” at the end of the `Note`.")]
+    public HelpText? Help { get; set; }
 
     [Parameter]
     [Says("`None`, `Saving`, `Saved` or `Failed`, after the name. Saving waits half a second before it shows, and Saved goes after two.")]
