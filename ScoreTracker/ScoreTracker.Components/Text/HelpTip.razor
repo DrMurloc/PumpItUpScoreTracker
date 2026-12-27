@@ -114,10 +114,10 @@ else
             if (rule.Plate == plate)
                 return rule switch
                 {
-                    { Axis: PlateAxis.NonPerfects } => L["Perfects only"],
+                    { Axis: PlateAxis.NonPerfects } => L["Library: Perfects only"],
                     { Axis: PlateAxis.GoodsBadsAndMisses } => L["Greats at worst"],
                     { Axis: PlateAxis.BadsAndMisses } => L["No bads or misses"],
-                    { MaxAllowed: 0 } => L["No misses"],
+                    { MaxAllowed: 0 } => L["Library: No misses"],
                     _ => L["Up to {0} misses", rule.MaxAllowed]
                 };
         return L["Over {0} misses", PhoenixPlateHelperMethods.Tolerances.Max(rule => rule.MaxAllowed)];

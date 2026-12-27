@@ -267,7 +267,7 @@
 
     private Task DropAsync(T item) => ValuesChanged.InvokeAsync(Values.Where(each => !Same(each, item)).ToHashSet());
 
-    private string? WhyNot(Found<T> found) => found.Why ?? (_isSeveral && Values.Contains(found.Item) ? L["Picked"].Value : null);
+    private string? WhyNot(Found<T> found) => found.Why ?? (_isSeveral && Values.Contains(found.Item) ? L["Library: Picked"].Value : null);
 
     private Found<T> FoundOf(T item) => _known.Concat(_finder.Found ?? []).Concat(Recent ?? []).FirstOrDefault(each => Same(each.Item, item)) ?? item switch
     {
@@ -360,7 +360,7 @@
                 <div @key="@(name ?? "")" role="group" aria-label="@name">
                     @if (name != null)
                     {
-                        <p class="piu-eyebrow" aria-hidden="true">@name@if (shown.Length < all.Length) {<span>@L["{0} of {1}", shown.Length, all.Length.ToString("N0")]</span>}</p>
+                        <p class="piu-eyebrow" aria-hidden="true">@name@if (shown.Length < all.Length) {<span>@L["Library: {0} of {1}", shown.Length, all.Length.ToString("N0")]</span>}</p>
                     }
                     @foreach (var found in shown)
                     {
@@ -419,9 +419,9 @@
         (FoundKind.Chart, 1) => L["1 chart"],
         (FoundKind.Chart, _) => L["{0} charts", finds.ToString("N0")],
         (FoundKind.Song, 1) => L["1 song"],
-        (FoundKind.Song, _) => L["{0}\u2060 songs", finds.ToString("N0")],
-        (FoundKind.Player, 1) => L["1 player"],
-        (FoundKind.Player, _) => L["{0} players", finds.ToString("N0")],
+        (FoundKind.Song, _) => L["Library: {0} songs", finds.ToString("N0")],
+        (FoundKind.Player, 1) => L["Library: 1 player"],
+        (FoundKind.Player, _) => L["Library: {0} players", finds.ToString("N0")],
         (FoundKind.Title, 1) => L["1 title"],
         (FoundKind.Title, _) => L["{0} titles", finds.ToString("N0")],
         (_, 1) => L["1 match"],

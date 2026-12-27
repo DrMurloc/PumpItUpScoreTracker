@@ -49,7 +49,7 @@
         </div>
         @if (OnClear.HasDelegate || ClearHref != null)
         {
-            <Button Kind="Kind.Quiet" Size="Size.Small" Href="@(OnClear.HasDelegate ? null : ClearHref)" OnClick="() => TakeOffAsync(OnClear, _filters.Select(each => each.Key).ToArray())" data-unfilter-all>@L["Clear all"]</Button>
+            <Button Kind="Kind.Quiet" Size="Size.Small" Href="@(OnClear.HasDelegate ? null : ClearHref)" OnClick="() => TakeOffAsync(OnClear, _filters.Select(each => each.Key).ToArray())" data-unfilter-all>@L["Library: Clear all"]</Button>
         }
     </div>
 </div>

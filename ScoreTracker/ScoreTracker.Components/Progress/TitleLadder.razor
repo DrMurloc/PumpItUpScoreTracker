@@ -86,10 +86,10 @@
     {
         string state = step.State switch
         {
-            StepState.Earned => L["earned"],
+            StepState.Earned => L["Library: earned"],
             StepState.Working => L["{0}% of the way", (int)(step.Progress * 100)],
             StepState.OfficialOnly => L["only an official import can tell"],
-            _ => L["not yet"]
+            _ => L["Library: not yet"]
         };
         return step.Chart is { } chart ? $"{step.Name}, {chart.Song.Name}, {Bubble.Of(chart, Mix).Aloud(L)}, {state}" : $"{step.Name}, {state}";
     }

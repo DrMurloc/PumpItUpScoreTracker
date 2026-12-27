@@ -12,7 +12,7 @@
     <Foot>
         @if (OnClear.HasDelegate || Address != null)
         {
-            <Button Kind="Kind.Quiet" Disabled="@(Bar is { HasFilters: false })" Href="@Address" OnClick="OnClear" data-unfilter-all>@L["Clear all"]</Button>
+            <Button Kind="Kind.Quiet" Disabled="@(Bar is { HasFilters: false })" Href="@Address" OnClick="OnClear" data-unfilter-all>@L["Library: Clear all"]</Button>
         }
         <Button Kind="Kind.Primary" ClosesDialog="true">@CountWords</Button>
     </Foot>

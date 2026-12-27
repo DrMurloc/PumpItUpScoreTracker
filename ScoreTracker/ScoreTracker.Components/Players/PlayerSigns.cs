@@ -17,7 +17,7 @@ internal static class PlayerSigns
         }
 
         if (mark is PlayerMark.Rival or PlayerMark.Both) builder.AddContent(4, Sign("--m:var(--rival)", l["Rival"], IconName.Rivals));
-        if (mark is PlayerMark.Community or PlayerMark.Both) builder.AddContent(5, Sign("--m:var(--community)", l["In your communities"], IconName.Communities));
+        if (mark is PlayerMark.Community or PlayerMark.Both) builder.AddContent(5, Sign("--m:var(--community)", l["Library: In your communities"], IconName.Communities));
     };
 
     private static RenderFragment Sign(string color, string says, IconName picture) => builder =>

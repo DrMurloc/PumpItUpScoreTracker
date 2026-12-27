@@ -136,7 +136,7 @@ public sealed class SaveBarTests : ComponentTestBase
         Assert.Equal(1, _undone);
         await bar.Find("[data-go]").ClickAsync(new());
         Assert.Equal(2, _undone);
-        Assert.Equal(["Stay", "Leave\u2060"], bar.FindAll(".ask .piu-btn").Select(button => button.TextContent));
+        Assert.Equal(["Stay", "Leave"], bar.FindAll(".ask .piu-btn").Select(button => button.TextContent));
     }
 
     [Fact]
