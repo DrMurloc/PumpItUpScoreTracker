@@ -52,6 +52,7 @@
 .piu-facefield{--face:1.5rem;position:relative}
 .piu-facefield:not([data-lines]){overflow-x:clip}
 @container page (max-width:43.74rem){.piu-facefield:not([data-lines]){margin-inline:-1rem}}
+@container page (min-width:43.75rem){.piu-facefield[data-lines]{padding-inline:1rem}}
 .piu-facefield>canvas{position:absolute;inset:0;pointer-events:none}
 .piu-facefield>ul{position:relative;height:8.25rem;margin:0;padding:0;list-style:none}
 .piu-facefield>ul>li{position:absolute;translate:-50% -50%;animation:piu-field-opens .5s var(--ease) backwards}
