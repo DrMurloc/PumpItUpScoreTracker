@@ -57,7 +57,7 @@ public sealed class EveryNumber(NumbersSlide slide, OpenedRecap recap, IStringLo
         return new LinesOfNumbers("time", L["Time"], slide.Mixes.Count > 1 ? L["On every mix"] : string.Empty, new[]
         {
             time.Plays < slide.Plays() ? new LineOfNumbers(L["Plays with a date"], _words.Count(time.Plays)) : null,
-            time.Days is { } days ? new LineOfNumbers(L["Recap: Days"], _words.Count(days)) : null,
+            new LineOfNumbers(L["Recap: Days"], _words.Count(time.Days)),
             new LineOfNumbers(L["Sessions"], _words.Count(time.Sessions)),
             time.MinutesAtTheArcade is { } minutes ? new LineOfNumbers(L["At the arcade"], Lasting(minutes)) : null,
             time.LongestSession is { } longest

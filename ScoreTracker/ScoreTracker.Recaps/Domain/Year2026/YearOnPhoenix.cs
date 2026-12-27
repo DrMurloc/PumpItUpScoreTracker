@@ -25,9 +25,10 @@ internal sealed class YearOnPhoenix
             .OrderByDescending(higher => higher.To).ThenBy(higher => higher.Type).FirstOrDefault();
         IsTheirHardestOfAll = HigherThanBefore is { } higher && passedBefore.All(chart => chart.Level <= higher.From);
 
+        var clock = OwnDays.ClockOf(player);
         var since = phoenix.DatedPlays.Where(play => play.At >= TheYear.Phoenix2Opened).ToArray();
-        SincePhoenix2 = since.Length > 0 ? new PlaysSince(since.Length, TheirYear.DaysOf(since).Count) : null;
-        DaysWithAScore = TheirYear.DaysOf(phoenix.Plays);
+        SincePhoenix2 = since.Length > 0 ? new PlaysSince(since.Length, clock.DaysOf(since).Count) : null;
+        DaysWithAScore = clock.DaysOf(phoenix.Plays);
     }
 
     public Share OldCharts { get; }

@@ -37,28 +37,25 @@ internal sealed record OwnDays(IReadOnlyList<DateOnly> Played, int All)
 
     public static IReadOnlySet<DateOnly> WithAPlayOnPhoenix2(RecapPlayer player)
     {
-        if (PlaysOnPhoenix2(player).ToArray() is not { Length: > 0 } plays) return new HashSet<DateOnly>();
-
-        var clock = new OwnClock(SessionsOnBothSince(plays, player), player.Country);
-        return plays.Select(play => clock.DayOf(play.At)).ToHashSet();
+        return ClockOf(player).DaysOf(PlaysOnPhoenix2(player)).ToHashSet();
     }
 
     public static IReadOnlySet<DateOnly> WithAPlayForTheFlag(RecapPlayer player)
     {
-        var onPhoenix2 = PlaysOnPhoenix2(player).ToArray();
-        var onPhoenix = DatedPlaysOf(player, MixEnum.Phoenix);
-        var clock = new OwnClock(onPhoenix2.Length > 0
-            ? SessionsOnBothSince(onPhoenix2, player)
-            : PlayerOnMix.SessionsOf(onPhoenix), player.Country);
-        return onPhoenix.Select(play => clock.DayOf(play.At)).Where(day => day >= PhoenixCountsForAFlagSince)
-            .Concat(onPhoenix2.Select(play => clock.DayOf(play.At))).ToHashSet();
+        var clock = ClockOf(player);
+        return clock.DaysOf(DatedPlaysOf(player, MixEnum.Phoenix)).Where(day => day >= PhoenixCountsForAFlagSince)
+            .Concat(clock.DaysOf(PlaysOnPhoenix2(player))).ToHashSet();
     }
 
-    public static ILookup<DateOnly, RecapPlay> OnEveryMix(RecapPlayer player, IReadOnlyList<IReadOnlyList<RecapPlay>> sessions)
+    public static OwnClock ClockOf(RecapPlayer player)
     {
         var onPhoenix2 = PlaysOnPhoenix2(player).ToArray();
-        var clock = new OwnClock(onPhoenix2.Length > 0 ? SessionsOnBothSince(onPhoenix2, player) : sessions, player.Country);
-        return sessions.SelectMany(session => session).ToLookup(play => clock.DayOf(play.At));
+        if (onPhoenix2.Length > 0) return new OwnClock(SessionsOnBothSince(onPhoenix2, player), player.Country);
+
+        var onPhoenix = DatedPlaysOf(player, MixEnum.Phoenix);
+        return new OwnClock(PlayerOnMix.SessionsOf(onPhoenix.Count > 0
+            ? onPhoenix
+            : player.OnEveryMix().SelectMany(mix => mix.DatedPlays).OrderBy(play => play.At)), player.Country);
     }
 
     private static IEnumerable<RecapPlay> PlaysOnPhoenix2(RecapPlayer player)

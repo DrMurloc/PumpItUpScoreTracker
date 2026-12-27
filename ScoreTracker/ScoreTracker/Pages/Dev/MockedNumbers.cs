@@ -25,7 +25,7 @@ public sealed class MockedNumbers(JsonElement told, Func<string, Guid> chartCall
             Grades = CountsIn(stats, "grades").ToDictionary(grade => PhoenixLetterGradeHelperMethods.TryParse(grade.Key)!.Value, grade => grade.Value),
             PlatesOf = isRise ? MixEnum.Rise : MixEnum.Phoenix2,
             Plates = CountsIn(stats, "plates").ToDictionary(plate => MockedDeck.Named<PhoenixPlate>(plate.Key), plate => plate.Value),
-            Time = TimeIn(stats, DaysOfTheirYear()),
+            Time = TimeIn(stats),
             Levels = stats.GetProperty("levels").EnumerateObject().ToDictionary(type => MockedDeck.Named<ChartType>(type.Name),
                 type => (IReadOnlyDictionary<int, int>)type.Value.EnumerateObject()
                     .ToDictionary(level => int.Parse(level.Name, CultureInfo.InvariantCulture), level => level.Value.GetInt32())),
@@ -60,20 +60,14 @@ public sealed class MockedNumbers(JsonElement told, Func<string, Guid> chartCall
             chartCalled($"{combo.GetProperty("song").GetString()} {(type == ChartType.CoOp ? "Co-op x" : type.GetShortHand())}{level}"));
     }
 
-    private int DaysOfTheirYear()
-    {
-        return MockedDeck.FactsOf(told, "year") is { } year && Known(year, "days") is { } days ? days.GetArrayLength() : 0;
-    }
-
-    private static TimeInNumbers? TimeIn(JsonElement stats, int daysOfTheirYear)
+    private static TimeInNumbers? TimeIn(JsonElement stats)
     {
         if (Known(stats, "dated") is not { } dated) return null;
 
         var (days, sessions, longest, biggest) = (Number(dated, "days"), Number(dated, "sessions"), dated.GetProperty("longest"), dated.GetProperty("biggestDay"));
         var months = stats.GetProperty("months").EnumerateArray().Select(month => new MonthInNumbers(Number(month, "month"), Number(month, "plays"))).ToArray();
-        return new TimeInNumbers(Number(dated, "plays"), sessions)
+        return new TimeInNumbers(Number(dated, "plays"), days, sessions)
         {
-            Days = days >= daysOfTheirYear ? days : null,
             MinutesAtTheArcade = Known(dated, "arcadeMinutes")?.GetInt32(),
             LongestSession = sessions > 1 ? new SessionInNumbers(Number(longest, "minutes"), Number(longest, "plays"), Number(longest, "steps")) : null,
             DayWithTheMostSteps = days > 1

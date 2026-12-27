@@ -344,6 +344,27 @@ public sealed class KindsOfYearTests
         Assert.Equal(isAMarathon, WhatHappenedTo(Days(12), others) is WhatHappened.TheMarathon { Days.Count: 12 });
     }
 
+    private static IEnumerable<RecapPlay> EveningsOverMidnightInUtc(int evenings, int songs, int month = 7)
+    {
+        var first = new DateTimeOffset(2026, month, 14, 23, 0, 0, TimeSpan.Zero);
+        return Enumerable.Range(0, evenings * songs).Select(i => new RecapPlayBuilder().On(Conflict)
+            .At(first.AddDays(2 * (i / songs)).AddMinutes(120.0 * (i % songs) / songs)).Build());
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26TYPE-011")]
+    [InlineData(12, false)]
+    [InlineData(13, true)]
+    public void AMarathonIsOfThePlayersOwnDaysHoweverManyDatesTheyHaveInUtc(int evenings, bool isAMarathon)
+    {
+        var others = Enumerable.Range(0, 19).Select(i => PlayingOn(Enumerable.Range(0, i < 3 ? 13 : 11), 5, _ => Conflict).Build()).ToArray();
+
+        var what = WhatHappenedTo(Somebody().Played(EveningsOverMidnightInUtc(evenings, 5)), others);
+
+        Assert.Equal(isAMarathon, what is WhatHappened.TheMarathon);
+        if (what is WhatHappened.TheMarathon marathon) Assert.Equal(evenings, marathon.Days.Count);
+    }
+
     [Fact]
     [Trait("Verifies", "Y26TYPE-012")]
     public void TheKindWithTheBetterPlaceAmongThoseItIsTrueForWins()
@@ -641,6 +662,33 @@ public sealed class KindsOfYearTests
 
         Assert.Equal(kind, KindOf(player));
         Assert.Equal(kind, WhatHappenedTo(player, KindOfYear2026.TheLastDance).Kind);
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26TYPE-017")]
+    [InlineData(1, KindOfYear2026.TheDebut)]
+    [InlineData(2, KindOfYear2026.TheHoldout)]
+    public void TheDaysOfAHoldoutAreThePlayersOwn(int evenings, KindOfYear2026 kind)
+    {
+        var what = WhatHappenedTo(Somebody().FirstSeen(InMay).Played(EveningsOverMidnightInUtc(evenings, 10), MixEnum.Phoenix));
+
+        Assert.Equal(kind, what.Kind);
+        if (what is WhatHappened.TheHoldout holdout) Assert.Equal((new PlaysSince(20, 2), 2), (holdout.Since, holdout.DaysOnPhoenix.Count));
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26TYPE-017")]
+    [InlineData(23, KindOfYear2026.TheHoldout, 23)]
+    [InlineData(-1, KindOfYear2026.TheLastDance, 22)]
+    [InlineData(1, KindOfYear2026.TheLastDance, 22)]
+    public void TheDayTheyWereLastSeenOnPhoenixIsThePlayersOwnToo(int hours, KindOfYear2026 kind, int day)
+    {
+        var last = new DateTimeOffset(2026, 7, 23, 0, 0, 0, TimeSpan.Zero).AddHours(hours);
+
+        var what = WhatHappenedTo(Somebody().Played(EveningsOverMidnightInUtc(2, 10, 3), MixEnum.Phoenix).Played(Conflict, last, mix: MixEnum.Phoenix));
+
+        Assert.Equal(kind, what.Kind);
+        Assert.Equal(new DateOnly(2026, 7, day), what is WhatHappened.TheLastDance dance ? dance.LastSeen : ((WhatHappened.TheHoldout)what).DaysOnPhoenix[^1]);
     }
 
     [Theory]

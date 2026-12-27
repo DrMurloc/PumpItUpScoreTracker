@@ -141,12 +141,14 @@ MUST be left out here and in Y26BADGE-005 to Y26BADGE-007.
 - **THEN** they have Eyes Bigger Than Your Feet, with 15 of 30, and If at First You Don't SSS
 
 ### Requirement: Y26BADGE-009 A player's own day
-Where a badge, an achievement or a board (see Y26FLAG-011) goes by a player's days, a day MUST start in the middle of
-their quietest hours and not at midnight: the middle of the longest stretch of the clock that holds no more than 2% of
-their dated plays, every session weighing the same, over Phoenix 2 and, from their first dated play there on, Phoenix.
-That moment MUST read 06:00 on the player's own clock, which gives each day its date and weekday. The clock MUST be
-the one nearest the time of the country on their account, and without a country one at most 13 and a half hours ahead
-of UTC. A day MUST count as played when a session began on it.
+Where a badge, an achievement, a board (see Y26FLAG-011) or a kind of year (see Y26TYPE-011, Y26TYPE-017) goes by a
+player's days, a day MUST start in the middle of their quietest hours and not at midnight: the middle of the longest
+stretch of the clock that holds no more than 2% of their dated plays, every session weighing the same, over Phoenix 2
+and, from their first dated play there on, Phoenix. That moment MUST read 06:00 on the player's own clock, which gives
+each day its date and weekday. The clock MUST be the one nearest the time of the country on their account, and without
+a country one at most 13 and a half hours ahead of UTC. For a player without a dated play on Phoenix 2 it MUST go by
+those on Phoenix, and without one there either by those on Rise; with none at all, a day is the date in UTC. A day
+MUST count as played when a session began on it.
 
 #### Scenario: a song after midnight
 - **GIVEN** PlayerTen plays between 19:00 and 02:00 by their own clock, and never in the morning

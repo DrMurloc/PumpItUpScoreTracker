@@ -211,19 +211,18 @@ public sealed class TheYearInNumbersTests
         Assert.Equal([new MonthInNumbers(10, 4), new MonthInNumbers(11, 1)], time.Months);
     }
 
-    [Theory]
+    [Fact]
+    [Trait("Verifies", "Y26-004")]
     [Trait("Verifies", "Y26-025")]
-    [InlineData(23, 25, null)]
-    [InlineData(20, 21, 6)]
-    public void DaysAreLeftOutWhereTheMarathonHasToldMoreOfThem(int firstHour, int lastHour, int? days)
+    public void TheMarathonAndThePageTellTheSameDays()
     {
         var sixEvenings = Enumerable.Range(0, 60).Select(i => On(Slam).At(new DateTimeOffset(2026, 10, 1 + i / 10, 0, 0, 0, TimeSpan.Zero)
-            .AddHours(i % 10 < 5 ? firstHour : lastHour).AddMinutes(4 * (i % 5))).Build());
+            .AddHours(i % 10 < 5 ? 23 : 25).AddMinutes(4 * (i % 5))).Build());
 
         var deck = DeckOf(new RecapPlayerBuilder().Played(sixEvenings).Passed(Slam));
 
-        Assert.IsType<WhatHappened.TheMarathon>(deck.Year!.What);
-        Assert.Equal((6, days), (deck.Numbers!.Time!.Sessions, deck.Numbers.Time.Days));
+        Assert.Equal(6, Assert.IsType<WhatHappened.TheMarathon>(deck.Year!.What).Days.Count);
+        Assert.Equal((6, 6), (deck.Numbers!.Time!.Sessions, deck.Numbers.Time.Days));
     }
 
     [Fact]
@@ -234,7 +233,7 @@ public sealed class TheYearInNumbersTests
         var oneEvening = NumbersOf(new RecapPlayerBuilder().Played([On(Slam)], MixEnum.Rise).Passed(Slam, mix: MixEnum.Rise)).Time!;
 
         Assert.Null(undated.Time);
-        Assert.Equal(new TimeInNumbers(1, 1) { Days = 1, Months = oneEvening.Months }, oneEvening);
+        Assert.Equal(new TimeInNumbers(1, 1, 1) { Months = oneEvening.Months }, oneEvening);
         Assert.Empty(oneEvening.Months);
     }
 

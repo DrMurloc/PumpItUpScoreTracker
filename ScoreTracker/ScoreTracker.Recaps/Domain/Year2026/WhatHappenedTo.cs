@@ -88,7 +88,7 @@ internal static class WhatHappenedTo
 
     public static WhatHappened Marathon(TheirYear year)
     {
-        return new WhatHappened.TheMarathon(year.DaysOnPhoenix2);
+        return new WhatHappened.TheMarathon(OwnDays.WithAPlayOnPhoenix2(year.Year.Player).Order().ToArray());
     }
 
     public static WhatHappened? DebutThisYear(TheirYear year)

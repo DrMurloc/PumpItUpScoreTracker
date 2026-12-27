@@ -189,8 +189,13 @@ different scores, and the first four kinds MUST also take ten charts passed on P
 | The Grudge Match | they failed one single or double eight times or more, counted as Y26-008 counts | the fails |
 | The Comeback | 28 days or more lie between two days they played Phoenix 2, and five sessions or more hold a pass on a single or double | the days away from Phoenix 2 |
 | The Climb | they've passed fewer than ten charts on Phoenix, their hardest single is two levels or more above the hardest single of their first three sessions with a pass on a single or double, or the same is true of their doubles, and there are five such sessions or more | the levels gained, then the hours of songs played |
-| The Marathon | they are among the 15% of these players who played Phoenix 2 on the most days, ties included | the days |
+| The Marathon | they are among the 15% of these players with a dated play on Phoenix 2 on the most days, ties included, a day being each player's own (see Y26BADGE-009) | the days |
 | The Debut | they've passed fewer than ten charts on Phoenix, and no other kind is true | |
+
+#### Scenario: evenings that end tomorrow in UTC
+- **GIVEN** PlayerTwentyTwo played Phoenix 2 on 40 evenings, from 18:00 to 21:00 by their own clock, which is 23:00 to 02:00 in UTC
+- **WHEN** The Marathon is looked at
+- **THEN** they have 40 days, and their slide would read "You were on a pad 40 days."
 
 #### Scenario: more new than old
 - **GIVEN** PlayerTwelve has passed 100 charts on Phoenix 2, 35 of which they had passed on Phoenix
@@ -270,7 +275,7 @@ in most, their place taken as Y26TYPE-012 says among everybody with a score on P
 plays on Phoenix 2. The first four rows MUST count only when the last day in their Phoenix rating history before 2026
 falls from October to December 2025, because otherwise nobody can tell this year's scores from older ones. When none
 is true, the first of the second table that fits MUST be theirs. A player was last seen on Phoenix on the last day a
-score of theirs there was played or came in.
+score of theirs there was played or came in. A day MUST be the player's own (see Y26BADGE-009).
 
 Of the charts they passed this year, no more MUST count as passed for the first time than their pass count grew by,
 from that day to the last one of their rating history in the year. The others MUST count as passed before, and those

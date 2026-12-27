@@ -486,8 +486,7 @@ without scripts the lamps MUST still work.
 ### Requirement: Y26-025 Every number
 The page behind the slide MUST read "The machine kept count.", or "The game kept count." for a player who only played
 Rise this year, and MUST list the groups below in this order, each only when it has something to say. The minutes of the
-mixes MUST add up to their sum. Days MUST be the player's own (see Y26BADGE-009), and MUST be left out when their kind
-of year has told more of them.
+mixes MUST add up to their sum. Days MUST be the player's own (see Y26BADGE-009).
 
 | Group | What stands there |
 |---|---|

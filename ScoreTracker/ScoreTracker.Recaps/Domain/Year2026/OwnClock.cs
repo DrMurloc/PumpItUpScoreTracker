@@ -27,6 +27,11 @@ internal sealed class OwnClock
         return DateOnly.FromDateTime(at.UtcDateTime + _aheadOfUtc - ADayStarts);
     }
 
+    public IReadOnlyList<DateOnly> DaysOf(IEnumerable<RecapPlay> plays)
+    {
+        return plays.Select(play => DayOf(play.At)).Distinct().Order().ToArray();
+    }
+
     private static double MiddleOfTheQuietHours(IReadOnlyList<IReadOnlyList<RecapPlay>> sessions)
     {
         var plays = sessions.SelectMany(session => session.Select(play =>

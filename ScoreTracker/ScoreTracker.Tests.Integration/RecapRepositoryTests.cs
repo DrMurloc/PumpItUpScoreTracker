@@ -183,9 +183,9 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
                 LongestCombo = new LongestCombo(2_606, MixEnum.Phoenix2, Chart), Passes = 435,
                 Grades = new Dictionary<PhoenixLetterGrade, int> { [PhoenixLetterGrade.SSSPlus] = 90, [PhoenixLetterGrade.F] = 1 }, PlatesOf = MixEnum.Rise,
                 Plates = new Dictionary<PhoenixPlate, int> { [PhoenixPlate.PerfectGame] = 9 },
-                Time = new TimeInNumbers(494, 41)
+                Time = new TimeInNumbers(494, 38, 41)
                 {
-                    Days = 38, MinutesAtTheArcade = 3_833, LongestSession = new SessionInNumbers(403, 32, 27_883),
+                    MinutesAtTheArcade = 3_833, LongestSession = new SessionInNumbers(403, 32, 27_883),
                     DayWithTheMostSteps = new DayInNumbers(new DateOnly(2026, 8, 6), 34_460), Months = new[] { new MonthInNumbers(7, 53) }
                 },
                 Levels = new Dictionary<ChartType, IReadOnlyDictionary<int, int>> { [ChartType.HalfDouble] = new Dictionary<int, int> { [21] = 95 } },

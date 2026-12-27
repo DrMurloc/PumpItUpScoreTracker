@@ -86,10 +86,8 @@ public sealed record JudgedPlays(int Plays, int Perfects, int Greats, int Goods,
 public sealed record LongestCombo(int Combo, MixEnum Mix, Guid ChartId);
 
 [ExcludeFromCodeCoverage]
-public sealed record TimeInNumbers(int Plays, int Sessions)
+public sealed record TimeInNumbers(int Plays, int Days, int Sessions)
 {
-    public int? Days { get; init; }
-
     public int? MinutesAtTheArcade { get; init; }
 
     public SessionInNumbers? LongestSession { get; init; }

@@ -22,9 +22,9 @@ public sealed class RecapNumbersTests : RecapTestBase
             [PhoenixLetterGrade.F] = 1
         },
         Plates = new Dictionary<PhoenixPlate, int> { [PhoenixPlate.PerfectGame] = 9, [PhoenixPlate.MarvelousGame] = 182, [PhoenixPlate.RoughGame] = 11 },
-        Time = new TimeInNumbers(494, 41)
+        Time = new TimeInNumbers(494, 38, 41)
         {
-            Days = 38, MinutesAtTheArcade = 3_833, LongestSession = new SessionInNumbers(403, 32, 27_883),
+            MinutesAtTheArcade = 3_833, LongestSession = new SessionInNumbers(403, 32, 27_883),
             DayWithTheMostSteps = new DayInNumbers(new DateOnly(2026, 8, 6), 34_460), Months = [new MonthInNumbers(7, 53), new MonthInNumbers(8, 226)]
         },
         Levels = new Dictionary<ChartType, IReadOnlyDictionary<int, int>>
@@ -246,11 +246,11 @@ public sealed class RecapNumbersTests : RecapTestBase
 
     [Fact]
     [Trait("Verifies", "Y26-025")]
-    public void DaysTheirKindOfYearHasToldAreLeftOutAndALongestSessionOfOneSongHasNoLineAboutIt()
+    public void ALongestSessionOfOneSongHasNoLineAboutIt()
     {
-        var page = ThePageBehind(OnOneMix(MixEnum.Phoenix2, 2, 1_900, 4) with { Time = new TimeInNumbers(2, 2) { LongestSession = new SessionInNumbers(3, 1, 900) } });
+        var page = ThePageBehind(OnOneMix(MixEnum.Phoenix2, 2, 1_900, 4) with { Time = new TimeInNumbers(2, 1, 2) { LongestSession = new SessionInNumbers(3, 1, 900) } });
 
-        Assert.Equal(["Sessions | 2", "Longest session | 3 min"], LinesOf(Group(page, "time")));
+        Assert.Equal(["Days | 1", "Sessions | 2", "Longest session | 3 min"], LinesOf(Group(page, "time")));
     }
 
     [Fact]

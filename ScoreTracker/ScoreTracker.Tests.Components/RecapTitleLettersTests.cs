@@ -88,7 +88,7 @@ public sealed class RecapTitleLettersTests : RecapTestBase
         {
             Judged = new JudgedPlays(3, 900, 60, 20, 10, 10), LongestCombo = new LongestCombo(700, MixEnum.Phoenix2, LogIn.Id), Songs = 250, Passes = 2,
             Grades = new Dictionary<PhoenixLetterGrade, int> { [PhoenixLetterGrade.SSS] = 2 }, Plates = new Dictionary<PhoenixPlate, int> { [PhoenixPlate.FairGame] = 2 },
-            Time = new TimeInNumbers(3, 1) { Months = [new MonthInNumbers(7, 1), new MonthInNumbers(8, 2)] },
+            Time = new TimeInNumbers(3, 1, 1) { Months = [new MonthInNumbers(7, 1), new MonthInNumbers(8, 2)] },
             Levels = new Dictionary<ChartType, IReadOnlyDictionary<int, int>> { [ChartType.Single] = new Dictionary<int, int> { [21] = 3 } }
         };
         yield return full;
