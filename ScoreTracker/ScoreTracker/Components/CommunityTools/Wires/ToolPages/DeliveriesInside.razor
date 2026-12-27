@@ -17,7 +17,7 @@
                 }
             </div>
         }
-        <div class="tp-steps">
+        <div class="tp-steps" data-clarity-mask="true">
             <FormSteps>
                 <FormStep State="@(Mode != Tool.WebhookMode ? FormStepState.Changed : SendsSomething ? FormStepState.Done : FormStepState.Optional)">
                     <ChoiceCards T="WebhookMode" Label="@L["What arrives"]" PerLine="2" Items="Modes" Value="Mode" ValueChanged="PickMode" />
@@ -68,7 +68,9 @@
         @if (SendsSomething)
         {
             <div class="tp-ways tp-code">
+                <CodeSample Title="@L["Answer in your code"]" Receives="true" />
                 <p class="quiet">@L["A delivery can arrive twice: when your server got it but answered late or with an error, it is sent again. Its X-PIU-Delivery-Id stays the same, so skip one you’ve already seen. PIUGame session deliveries are never sent again."]</p>
+                <WhereToAsk />
             </div>
         }
     </div>

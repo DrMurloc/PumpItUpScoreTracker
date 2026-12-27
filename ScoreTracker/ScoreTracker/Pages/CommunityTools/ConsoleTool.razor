@@ -184,7 +184,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        _isNew = Features.IsOn(FeatureToggle.CommunityToolsPages) && ToolInsides.Has(NavManager.Uri);
+        _isNew = Features.IsOn(FeatureToggle.CommunityToolsPages);
         if (_isNew || _loaded || !CurrentUser.IsLoggedIn) return;
 
         var tool = await Mediator.Send(new GetToolQuery(ToolId));

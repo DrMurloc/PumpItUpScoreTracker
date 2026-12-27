@@ -34,7 +34,6 @@
 @inject IMediator Mediator
 @inject ISnackbar Snackbar
 @inject ICurrentUserAccessor CurrentUser
-@inject NavigationManager NavManager
 @inject FeatureGate Features
 @code {
     [Parameter] public Guid ToolId { get; set; }
@@ -45,7 +44,7 @@
 
     protected override void OnParametersSet()
     {
-        _isNew = Features.IsOn(FeatureToggle.CommunityToolsPages) && ToolInsides.Has(NavManager.Uri);
+        _isNew = Features.IsOn(FeatureToggle.CommunityToolsPages);
     }
 
     private Task Reload() => _frame?.Reload() ?? Task.CompletedTask;

@@ -14,8 +14,6 @@ public static class ToolInsides
         [ToolPart.Code] = typeof(CodeInside)
     };
 
-    public static bool Has(string address) => ToolAddress.Read(address) is { } at && Built.ContainsKey(at.Part);
-
     public static Type Of(ToolPart part) => Built[part];
 
     public static string[] AddressesOf(Guid toolId) => Built.Keys.Select(part => new ToolAddress(toolId, part).ToString()).ToArray();

@@ -598,9 +598,9 @@ public sealed class DeliveriesInsideTests : ToolPageTestBase
         var page = OpenDeliveries(SetUp().With(t => t with { HasOutboundHeaderValue = false, HasVerificationSecret = false }));
         Assert.Empty(page.FindAll(".tp-kept > .piu-tag"));
         await PressAsync(page, "Generate one");
-        var made = Text(page, ".piu-code code");
+        var made = Text(page, ".tp-steps .piu-code code");
         Assert.Matches("^vfy_[0-9a-f]{48}$", made);
-        Assert.Equal((made, "Your new secret"), (Typed(page, Answers), Text(page, ".piu-code .label")));
+        Assert.Equal((made, "Your new secret"), (Typed(page, Answers), Text(page, ".tp-steps .piu-code .label")));
         Assert.Contains("Copy it into your handler and press Save. Only a hash is kept, so this is the last time you’ll see it here.", page.Markup);
         await TypeAsync(page, Header, "a-made-up-value");
         Assert.Contains("a-made-up-value", page.Markup);
@@ -628,11 +628,11 @@ public sealed class DeliveriesInsideTests : ToolPageTestBase
         Assert.Equal(("1 change", StopsForTheSecret), (BarWords(page), Text(page, ".tp-stops")));
 
         await TypeAsync(page, Answers, "a made-up answer");
-        Assert.Empty(page.FindAll(".piu-code"));
+        Assert.Empty(page.FindAll(".tp-steps .piu-code"));
 
         await PressAsync(page, "Generate one");
         await UndoAsync(page);
-        Assert.Empty(page.FindAll(".piu-code"));
+        Assert.Empty(page.FindAll(".tp-steps .piu-code"));
         Assert.Equal(("none", ""), (Bar(page), Typed(page, Answers)));
         Assert.Empty(_sent);
     }
@@ -655,13 +655,41 @@ public sealed class DeliveriesInsideTests : ToolPageTestBase
     }
 
     [Fact]
+    public async Task WhatIsTypedAndMadeStandsOnlyWhereRecordedVisitsAreMasked()
+    {
+        var page = OpenDeliveries(SetUp());
+        await PressAsync(page, "Generate one");
+        await TypeAsync(page, Header, "a-made-up-value");
+        await TypeAsync(page, ServerAddress, "hooks.example.com/a-made-up-token");
+        await SaveAsync(page);
+
+        foreach (var kept in new[] { Text(page, ".tp-steps .piu-code code"), "a-made-up-value", "a-made-up-token", Hook })
+            Assert.All(page.FindAll("*").Where(element => element.Children.Length == 0 && element.OuterHtml.Contains(kept)), element => Assert.NotNull(element.Closest("[data-clarity-mask=true]")));
+        Assert.Contains("a-made-up-token", ErrorAt(page, ServerAddress));
+    }
+
+    [Fact]
+    public async Task TheSampleAndWhereToAskStandBesideTheStepsWhileSomethingIsSent()
+    {
+        var page = OpenDeliveries(SetUp());
+
+        Assert.Equal(("Answer in your code", "The handler on your server"), (Text(page, ".tp-code h3"), Text(page, ".tp-code .piu-code .label")));
+        Assert.Contains("[Route(\"piu\")]", Text(page, ".tp-code pre"));
+        Assert.Equal(new[] { "/swagger", $"{Address}/code", "https://discord.gg/AvS5PxnvSN" }, page.FindAll(".tp-code .tk-help a").Select(link => link.GetAttribute("href")));
+        Assert.Equal(new[] { "tk-sample", "quiet", "tk-help" }, page.Find(".tp-code").Children.Select(part => part.ClassName));
+
+        await PickAsync(page, "Nothing");
+        Assert.Empty(page.FindAll(".tk-sample, .tk-help"));
+    }
+
+    [Fact]
     [Trait("Verifies", "HOOKS-016")]
     public void ThePageSaysThatADeliveryCanArriveTwice()
     {
         var page = OpenDeliveries(SetUp());
 
         Assert.Equal("A delivery can arrive twice: when your server got it but answered late or with an error, it is sent again. Its X-PIU-Delivery-Id stays the same, so skip one you’ve already seen. PIUGame session deliveries are never sent again.",
-            Text(page, ".tp-code .quiet"));
+            Text(page, ".tp-code > .quiet"));
     }
 
     [Theory]

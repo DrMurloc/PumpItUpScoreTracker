@@ -106,7 +106,6 @@
 
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
-@inject NavigationManager NavManager
 @inject FeatureGate Features
 @code {
     [Parameter] public Guid ToolId { get; set; }
@@ -118,7 +117,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        _isNew = Features.IsOn(FeatureToggle.CommunityToolsPages) && ToolInsides.Has(NavManager.Uri);
+        _isNew = Features.IsOn(FeatureToggle.CommunityToolsPages);
         if (_isNew || !CurrentUser.IsLoggedIn) return;
 
         _summary = await Mediator.Send(new GetToolActivitySummaryQuery(ToolId));

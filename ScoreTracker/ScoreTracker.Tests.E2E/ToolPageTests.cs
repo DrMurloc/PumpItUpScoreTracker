@@ -12,8 +12,6 @@ public sealed class ToolPageTests(E2EAppFixture fixture) : ToolPageBrowserTests(
 {
     private ILocator Open => Picture.Locator(".stop[aria-current] .words b");
 
-    private ILocator Today => Page.Locator(".ct-console-head");
-
     [Theory]
     [Trait("Verifies", "CONSOLE-011")]
     [InlineData(1280, 820)]
@@ -99,28 +97,6 @@ public sealed class ToolPageTests(E2EAppFixture fixture) : ToolPageBrowserTests(
         await OpenAsync($"{Address}/Console");
         await IsAt($"{Address}/insights");
         await Expect(Open).ToHaveTextAsync("PIU Scores");
-    }
-
-    [Theory]
-    [InlineData("Code for it", "/code")]
-    public async Task ALineWithoutAnInsideYetOpensTheSectionOfTodayAndBackBringsThePicture(string line, string address)
-    {
-        await OpenAsync(Address);
-
-        await PressAsync(line);
-        await Expect(Today).ToBeVisibleAsync();
-        await IsAt(Address + address);
-        await Expect(Picture).ToHaveCountAsync(0);
-
-        await Page.GoBackAsync();
-        await Expect(Picture).ToBeVisibleAsync();
-        await Expect(Today).ToHaveCountAsync(0);
-        await IsAt(Address);
-
-        await Page.GoForwardAsync();
-        await Expect(Today).ToBeVisibleAsync();
-        await Page.ReloadAsync();
-        await Expect(Today).ToBeVisibleAsync();
     }
 
     [Theory]

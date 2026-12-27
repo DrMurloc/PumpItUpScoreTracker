@@ -97,8 +97,8 @@ public sealed class ToolDeliveriesTests(E2EAppFixture fixture) : ToolPageBrowser
         await Header.FillAsync(HeaderValue);
         await ServerAddress.FillAsync($"{_maker.Urls[0]}/piu");
         await Button("Generate one").ClickAsync();
-        await Expect(Page.Locator(".piu-code code")).ToContainTextAsync("vfy_");
-        var answer = await Page.Locator(".piu-code code").TextContentAsync();
+        await Expect(Page.Locator(".tp-steps .piu-code code")).ToContainTextAsync("vfy_");
+        var answer = await Page.Locator(".tp-steps .piu-code code").TextContentAsync();
         await Expect(Answer).ToHaveValueAsync(answer!);
         if (isSavedByEnter) await ServerAddress.PressAsync("Enter");
         else await Button("Save").ClickAsync();
@@ -234,5 +234,50 @@ public sealed class ToolDeliveriesTests(E2EAppFixture fixture) : ToolPageBrowser
         await Expect(Button("Send a test")).ToBeEnabledAsync();
         await Expect(Proof).ToContainTextAsync("Verified");
         Assert.True((await StoredAsync()).IsVerified);
+    }
+
+    [Theory]
+    [Trait("Verifies", "CONSOLE-020")]
+    [InlineData(1280, 820)]
+    [InlineData(750, 740)]
+    [InlineData(390, 844)]
+    public async Task ANewKeyIsStillThereAfterALookAtTheDeliveries(int width, int height)
+    {
+        await SetItUpAsync();
+        var asked = new List<string>();
+        Page.Dialog += (_, question) =>
+        {
+            asked.Add(question.Type);
+            _ = question.AcceptAsync();
+        };
+        await Page.SetViewportSizeAsync(width, height);
+        await OpenAsync($"{Address}/api");
+        await Page.GetByLabel("Key name").FillAsync("nightly-sync");
+        await Button("Create key").ClickAsync();
+        var newKey = Page.Locator(".tk-once pre").First;
+        await Expect(newKey).ToContainTextAsync("piu_scores_live_");
+        var key = await newKey.InnerTextAsync();
+        await Page.WaitForFunctionAsync("() => !dispatchEvent(new Event('beforeunload', { cancelable: true }))");
+
+        await PressAsync("Score Push");
+        await Expect(Page.GetByText("What PIU Scores sends")).ToBeFocusedAsync();
+        await Expect(newKey).ToHaveCountAsync(0);
+        await PressAsync("nightly-sync");
+        await Expect(newKey).ToHaveTextAsync(key);
+
+        await PressAsync("Score Push");
+        await ServerAddress.FillAsync(Another);
+        await Expect(Bar.Locator(".words")).ToContainTextAsync("1 change");
+        await PressAsync("nightly-sync");
+        await Expect(Bar.GetByText("Leave without saving 1 change?")).ToBeVisibleAsync();
+        await Bar.Locator("[data-go]").ClickAsync();
+        await Expect(newKey).ToHaveTextAsync(key);
+
+        await Page.GoBackAsync();
+        await Expect(ServerAddress).ToHaveValueAsync(Verified);
+        await Page.GoBackAsync();
+        await Expect(newKey).ToHaveTextAsync(key);
+        await IsTheSamePicture();
+        Assert.Empty(asked);
     }
 }

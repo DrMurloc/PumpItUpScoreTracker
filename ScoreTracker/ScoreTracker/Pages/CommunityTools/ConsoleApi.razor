@@ -21,12 +21,11 @@
     </div>
 </ToolConsoleFrame>
 
-@inject NavigationManager NavManager
 @inject FeatureGate Features
 @code {
     private bool _isNew;
 
     [Parameter] public Guid ToolId { get; set; }
 
-    protected override void OnParametersSet() => _isNew = Features.IsOn(FeatureToggle.CommunityToolsPages) && ToolInsides.Has(NavManager.Uri);
+    protected override void OnParametersSet() => _isNew = Features.IsOn(FeatureToggle.CommunityToolsPages);
 }
