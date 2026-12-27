@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.OfficialMirror.Infrastructure.Entities;
+using ScoreTracker.Recaps.Domain.Year2026;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 
@@ -248,8 +249,12 @@ public sealed class E2ESeedData
         CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        var workedOutAt = DateTimeOffset.UtcNow;
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[Recap] ([Edition], [UserId], [Summary], [Deck], [WorkedOutAt]) VALUES ({"2026"}, {userId}, {summary}, {deck}, {new DateTimeOffset(2026, 12, 14, 11, 45, 0, TimeSpan.Zero)})",
+            $"INSERT INTO [scores].[Recap] ([Edition], [UserId], [Summary], [Deck], [WorkedOutAt]) VALUES ({"2026"}, {userId}, {summary}, {deck}, {workedOutAt})",
+            cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[RecapPart] ([Edition], [UserId], [MadeBy], [WorkedOutAt], [IsCompared]) VALUES ({"2026"}, {userId}, {RulesOf2026.MadeBy}, {workedOutAt}, {true})",
             cancellationToken);
     }
 
@@ -364,13 +369,13 @@ public sealed class E2ESeedData
         return SeedCommunityAsync(name, "Private", Guid.Empty, members, cancellationToken);
     }
 
-    public Task SeedCommunityAsync(string name, string privacy, Guid owner,
+    public Task<Guid> SeedCommunityAsync(string name, string privacy, Guid owner,
         CancellationToken cancellationToken = default)
     {
         return SeedCommunityAsync(name, privacy, owner, new[] { owner }, cancellationToken);
     }
 
-    private async Task SeedCommunityAsync(string name, string privacy, Guid owner, IEnumerable<Guid> members,
+    private async Task<Guid> SeedCommunityAsync(string name, string privacy, Guid owner, IEnumerable<Guid> members,
         CancellationToken cancellationToken)
     {
         var community = Guid.NewGuid();
@@ -382,6 +387,8 @@ public sealed class E2ESeedData
             await context.Database.ExecuteSqlInterpolatedAsync(
                 $"INSERT INTO [scores].[CommunityMembership] ([Id], [CommunityId], [UserId], [Role], [Permissions]) VALUES ({Guid.NewGuid()}, {community}, {member}, {"Member"}, {0})",
                 cancellationToken);
+
+        return community;
     }
 
     public async Task LinkBoardPlayersAsync(Guid userId, CancellationToken cancellationToken = default)

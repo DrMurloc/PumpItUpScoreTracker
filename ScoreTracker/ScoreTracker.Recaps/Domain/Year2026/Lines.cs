@@ -6,7 +6,7 @@ using ScoreTracker.SharedKernel.ValueTypes;
 namespace ScoreTracker.Recaps.Domain.Year2026;
 
 internal sealed class Lines(TheirYear year, ChosenType? type, WhatHappened what,
-    IReadOnlyDictionary<Achievement2026, Deed> achievements, Morning morning)
+    IReadOnlyDictionary<Achievement2026, Deed> achievements, Others others)
 {
     private static readonly IReadOnlyDictionary<Badge2026, KindOfYear2026[]> SaidByTheirYear =
         new Dictionary<Badge2026, KindOfYear2026[]>
@@ -23,7 +23,7 @@ internal sealed class Lines(TheirYear year, ChosenType? type, WhatHappened what,
 
     public WhatHappened What => what;
 
-    public Morning Morning => morning;
+    public Others Others => others;
 
     public Line? HardestPass()
     {
@@ -48,14 +48,14 @@ internal sealed class Lines(TheirYear year, ChosenType? type, WhatHappened what,
 
     public Line? AheadOf(int people)
     {
-        return AheadOfTheMost.Of(year.Phoenix2, year.Year.Person, morning.BestPasses[MixEnum.Phoenix2]) is { } ahead && ahead.People >= people
+        return AheadOfTheMost.Of(year.Phoenix2, others.BestPassesOn(year.Phoenix2)) is { } ahead && ahead.People >= people
             ? new Line(new PlainProof.AheadOf(ahead.People, ahead.ChartId), _charts[ahead.ChartId])
             : null;
     }
 
     public IEnumerable<(WorldPlace Place, Chart Chart)> PlacesInTheWorld(int atWorst)
     {
-        return WorldPlaces.InOrder(year.Year.Player.WorldPlaces.GetValueOrDefault(MixEnum.Phoenix2) ?? [], _charts)
+        return WorldPlaces.InOrder(year.Year.Player.PlacesInTheWorld, _charts)
             .Where(place => place.Place <= atWorst).Select(place => (place, _charts[place.ChartId]));
     }
 
@@ -69,7 +69,7 @@ internal sealed class Lines(TheirYear year, ChosenType? type, WhatHappened what,
         return Badges.AboutPhoenix2
             .Where(badge => year.Year.Holds(badge) && !IsBehindTheirType(badge) && !SaysOtherwiseThanTheirType(badge)
                 && !(SaidByTheirYear.TryGetValue(badge, out var kinds) && kinds.Contains(what.Kind)))
-            .OrderByDescending(badge => morning.Compared.Ranks.Of(year.Year, badge).Worth).ThenBy(badge => badge)
+            .OrderByDescending(badge => year.Year.Crowd.Ranks.Of(year.Year, badge).Worth).ThenBy(badge => badge)
             .Select(LineOf).OfType<Line>()
             .Where(line => line.Proof is not BadgeProof.IsItMondayYet weeks || weeks.TellsItsWeeks());
     }
@@ -77,7 +77,7 @@ internal sealed class Lines(TheirYear year, ChosenType? type, WhatHappened what,
     public IEnumerable<Line> AchievementsFromTheRarest(int heldByAtMost, Told told)
     {
         return achievements
-            .Select(done => (done.Key, Did: done.Value, Holders: morning.HoldersOf(done.Key)))
+            .Select(done => (done.Key, Did: done.Value, Holders: others.Everybody.HoldersOf(done.Key)))
             .Where(done => done.Holders <= heldByAtMost && !(told.HasTheirCoOps && done.Did.Title is { } title && CoOpLadder.Rungs.Any(rung => title == rung.Title))
                 && !(done.Key == Achievement2026.HowLowCanYouGo && year.Phoenix2.HasAPassTooLowToBeReal))
             .OrderBy(done => done.Holders).ThenBy(done => done.Key).Where(done => !told.Has(done.Key))
@@ -99,7 +99,7 @@ internal sealed class Lines(TheirYear year, ChosenType? type, WhatHappened what,
 
     private Line? LineOf(Badge2026 badge)
     {
-        return year.Year.ProofOf(badge, morning.Compared.MostPeople) is { } proof
+        return year.Year.ProofOf(badge, year.Year.Crowd.MostPeople) is { } proof
             ? new Line(proof, proof is BadgeProof.TheNationalAnthem anthem ? _charts[anthem.ChartOfTheSongId] : null)
                 { Badge = badge }
             : null;

@@ -1,3 +1,4 @@
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Recaps.Domain.Year2026;
@@ -54,5 +55,24 @@ internal static class JudgedRuns
         }
 
         return hardest;
+    }
+}
+
+internal readonly record struct JudgedRun(Guid ChartId, ChartType Type, int Level, bool IsCutShort, int Notes, int Greats, int Goods,
+    int Bads, int Misses, int? Score)
+{
+    public static JudgedRun Of(RecapPlay run)
+    {
+        var judged = run.Judgements!;
+        return new JudgedRun(run.Chart.Id, run.Chart.Type, run.Chart.Level, run.IsStageBroken, judged.NoteCount, judged.Greats,
+            judged.Goods, judged.Bads, judged.Misses, run.Score);
+    }
+}
+
+internal readonly record struct FinishedRun(int Level, int Notes, int Misses, int Bads, bool IsAPass)
+{
+    public static FinishedRun Of(RecapPlay run)
+    {
+        return new FinishedRun(run.Chart.Level, run.Judgements!.NoteCount, run.Judgements.Misses, run.Judgements.Bads, !run.IsBroken);
     }
 }

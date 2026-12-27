@@ -49,25 +49,28 @@ anybody else looking it MUST read the second (see DECK-015).
 ### Requirement: Y26FLAG-004 The community, with everybody in it
 The slide MUST be shown to a player who belongs to a community players made, never World or a country's, where
 somebody else plays Phoenix 2 (which one: see Y26FLAG-015). It MUST show its name, how many of its players play
-Phoenix 2, and its people around the player, those the viewer may see by name and picture (see DECK-014). It MUST say
-up to two boards the community is first at among communities, or in the top three at when it's first at none, leaving
-out what the slide of the flag has said; and with neither, the most common type other than the player's, when three or
-more there have it. Its title gives way to the ones in Y26FLAG-016.
+Phoenix 2, and its people around the player, those the viewer may see by name and picture (see DECK-014, Y26FLAG-005).
+It MUST say up to two boards the community is first at among communities, or in the top three at when it's first at
+none, leaving out what the slide of the flag has said; and with neither, the most common type other than the player's,
+when three or more there have it. Its title gives way to the ones in Y26FLAG-016.
 
 #### Scenario: what the flag has said
 - **GIVEN** the slide of PlayerFour's flag names K-Pop, and their community is first at K-Pop and at Title charts
 - **WHEN** they open their recap
 - **THEN** the slide of their community names Title charts alone
 
-### Requirement: Y26FLAG-005 A private community's name is for its members
+### Requirement: Y26FLAG-005 A private community's name and its people are for its members
 A Private community (see CMTY-006) MUST be named to its members alone. Anybody else MUST read "Your community" where a
 recap would name it, and on a board, where the player reads "A private community" for one they aren't in, anybody else
-MUST read "A community".
+MUST read "A community". Whoever can't read its name MUST NOT find any of its people named, pictured or put in front
+of others because of it: they are counted, on its slide and on the page behind it by type, and somebody the player
+knows from it alone is not among those they know, wherever a recap shows them. Whoever is in the recap for another
+reason, such as a flag, a shared first place or songs together, stays there for that one.
 
 #### Scenario: a visitor
 - **GIVEN** public PlayerFive's recap shows Example Crew, a Private community
 - **WHEN** a visitor who isn't in it opens the recap
-- **THEN** the slide reads "Your community"
+- **THEN** the slide reads "Your community", with how many play Phoenix 2 and nobody but PlayerFive named or pictured
 - **AND** the name Example Crew is nowhere in the page
 
 ### Requirement: Y26FLAG-006 Pick a flag, find your people
@@ -88,8 +91,8 @@ for what is missing, once, as the table says. It MUST NOT be shown to anybody el
 ### Requirement: Y26FLAG-007 Every board
 The page behind both slides MUST list every board of the flags and of the communities, the one where the player's own
 stands best first, each with its first five and always the player's own flag or community, wherever it stands, its
-place and figure included, and what the board counts. A player whose flag or community isn't ranked MUST see the other
-kind alone.
+place and figure included, and what the board counts. A player whose flag isn't ranked MUST see the communities alone,
+and one without a community the flags; one whose community isn't ranked still sees where the others stand.
 
 #### Scenario: twelfth at Hardmode
 - **GIVEN** PlayerSeven's flag is 12th at Hardmode
@@ -97,9 +100,9 @@ kind alone.
 - **THEN** it shows the first five and, under them, their flag as 12th
 
 ### Requirement: Y26FLAG-008 Everybody, by the way they play
-Behind the community, and behind the people under the flag, MUST be a page with everybody in it by type: how many of
-each, and those the viewer may see by name and picture, each opening their page (see Y26FLAG-009); the others MUST be
-counted under their type.
+Behind the community, and behind the people under the flag, MUST be a page with everybody in it by type, unless the
+community's slide shows them all already: how many of each, and those the viewer may see by name and picture, each
+opening their page (see Y26FLAG-009); the others MUST be counted under their type.
 
 #### Scenario: five Grinders, two of them in sight
 - **GIVEN** Example Crew has five Grinders, and a visitor may see two of them
@@ -107,11 +110,11 @@ counted under their type.
 - **THEN** two are named under "5 Grinders", with "and 3 more"
 
 ### Requirement: Y26FLAG-009 One person's page
-Wherever a recap names somebody, choosing them MUST open a page with their name and picture, the flag and the
-community they share with the player, their type and kind of year, the badges and achievements both have, and what
-else they have, the rarest first; and one story, a chart and what happened on it, when they have one. It MUST show
-nothing else of their recap. The story MUST be the one Any Day Now tells of them when they have it, and otherwise that
-of the first of these they have: Ten Notes From Home, Round Eleven, The Long Way to a Million, First Through the Wall,
+Wherever a recap names somebody, choosing them MUST open a page with their name and picture, their flag, the community
+of the recap when they're in it too, their type and kind of year, the badges and achievements both have, and what else
+they have, the rarest first; and one story, a chart and what happened on it, when they have one. It MUST show nothing
+else of their recap. The story MUST be the one Any Day Now tells of them when they have it, and otherwise that of the
+first of these they have: Ten Notes From Home, Round Eleven, The Long Way to a Million, First Through the Wall,
 Technically, Number One in the World, What's Everyone Complaining About?, No Arrow Left Behind, I'll Be Back, Okay,
 Now I Can Go Home, And Stay Down, Taco Cat, A Cool Million, One. Single. Great. and The Whole Song and Dance.
 
@@ -123,8 +126,9 @@ Now I Can Go Home, And Stay Down, Taco Cat, A Cool Million, One. Single. Great. 
 ### Requirement: Y26FLAG-010 Which groups are ranked
 Flags and communities MUST be ranked apart, on the same boards. A flag is everybody with that country on their
 account, a community one that players made, never World or a country's (see CMTY-001). A group MUST have five or more
-players with a dated play on Phoenix 2 to be ranked, and only they MUST count, second accounts left out (see
-DECK-010). Equal figures MUST share the better place.
+players with a dated play on Phoenix 2 to be ranked, and only they MUST count, except for "Best scores on the site",
+where everybody there with a recap MUST. Second accounts MUST be left out (see DECK-010). Equal figures MUST share the
+better place.
 
 #### Scenario: four who play and forty who don't
 - **GIVEN** Example Crew has 44 members, and four of them have a dated play on Phoenix 2
@@ -139,7 +143,7 @@ in the middle of the group, or halfway between the two in the middle, and those 
 | Board | What's counted |
 |---|---|
 | Best scores on the site | charts where one of them has the best score on PIU Scores, ties included, however it was recorded |
-| First to pass a chart | charts whose earliest dated pass on PIU Scores is by one of them |
+| First to pass a chart | charts whose earliest dated pass on PIU Scores from an official import is by one of them |
 | Names on the world's boards | official chart boards with one of them on it in the latest finished week, rows PIU Scores added itself left out |
 | Days in a row on a pad | the longest run of days with a dated play by any of them; for a flag, plays on Phoenix since 1 July 2026 and people who only play Phoenix count too |
 | Co-ops passed together | the co-ops one of them or more has passed |

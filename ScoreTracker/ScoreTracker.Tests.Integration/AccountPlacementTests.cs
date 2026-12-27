@@ -72,7 +72,7 @@ public sealed class AccountPlacementTests : IAsyncLifetime
 
     private Task<IReadOnlyList<AccountPlacement>> Read(Guid? userId = null)
     {
-        return _boards.GetAccountPlacements(MixEnum.Phoenix2, YearStarts, YearEnds, NamesOnABoard, userId,
+        return _boards.GetAccountPlacements(MixEnum.Phoenix2, YearStarts, YearEnds, NamesOnABoard, userId ?? Account,
             CancellationToken.None);
     }
 
@@ -90,7 +90,6 @@ public sealed class AccountPlacementTests : IAsyncLifetime
             placements.OrderBy(p => p.Place).Select(p => (p.ChartId, p.Place, p.Names, p.NamesInFirst)));
         Assert.Equal([September.AddMinutes(41), September.AddDays(7).AddMinutes(41)], placements.Single(p => p.ChartId == Skybound).WeeksInFirst);
         Assert.Empty(placements.Single(p => p.ChartId == Slam).WeeksInFirst);
-        Assert.Equal(2, (await Read(Account)).Count);
         Assert.Empty(await Read(Guid.NewGuid()));
     }
 
@@ -120,7 +119,7 @@ public sealed class AccountPlacementTests : IAsyncLifetime
 
     private Task<IReadOnlyList<AccountOnBoard>> ReadTheBoardsTheyAreOn(DateTimeOffset until, Guid? userId = null)
     {
-        return _boards.GetAccountsOnChartBoards(MixEnum.Phoenix2, YearStarts, until, userId, CancellationToken.None);
+        return _boards.GetAccountsOnChartBoards(MixEnum.Phoenix2, YearStarts, until, userId ?? Account, CancellationToken.None);
     }
 
     [Fact]
@@ -138,7 +137,6 @@ public sealed class AccountPlacementTests : IAsyncLifetime
         Assert.Equal(new[] { new AccountOnBoard(Account, Skybound, false), new AccountOnBoard(Account, Slam, true) }.ToHashSet(),
             (await ReadTheBoardsTheyAreOn(YearEnds)).ToHashSet());
         Assert.Equal(new AccountOnBoard(Account, Skybound, true), Assert.Single(await ReadTheBoardsTheyAreOn(September.AddDays(3))));
-        Assert.Equal(2, (await ReadTheBoardsTheyAreOn(YearEnds, Account)).Count);
         Assert.Empty(await ReadTheBoardsTheyAreOn(YearEnds, Guid.NewGuid()));
         Assert.Empty(await ReadTheBoardsTheyAreOn(September));
 
@@ -177,19 +175,5 @@ public sealed class AccountPlacementTests : IAsyncLifetime
         Assert.Equal(2, (await ReadTheirWeeks(September.AddDays(3), Account)).Length);
         Assert.Empty(await ReadTheirWeeks(YearEnds, Guid.NewGuid()));
         Assert.Empty(await ReadTheirWeeks(YearEnds));
-    }
-
-    [Fact]
-    [Trait("Verifies", "DECK-005")]
-    [Trait("Verifies", "DECK-011")]
-    public async Task EveryBoardOfAWeekIsReadHoweverManyThereAre()
-    {
-        const int atOnce = EFOfficialSnapshotRepository.BoardsCountedAtOnce;
-        var charts = Enumerable.Range(0, atOnce + 1).Select(_ => Guid.NewGuid()).ToArray();
-        var big = new[] { 0, atOnce - 1, atOnce }.Select(i => charts[i]).ToHashSet();
-        await AWeek(September, true, charts.Select(chart => (chart, 1, big.Contains(chart) ? NamesOnABoard : 1, 1)).ToArray());
-
-        Assert.Equal(big, (await Read()).Select(place => place.ChartId).ToHashSet());
-        Assert.Equal(charts.ToHashSet(), (await ReadTheBoardsTheyAreOn(YearEnds)).Select(on => on.ChartId).ToHashSet());
     }
 }

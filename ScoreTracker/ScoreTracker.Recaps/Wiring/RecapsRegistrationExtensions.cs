@@ -13,13 +13,12 @@ public static class RecapsRegistrationExtensions
     {
         services.AddTransient<IRecapRepository, EFRecapRepository>();
         services.AddTransient<IAccountPurgeRepository, EFAccountPurgeRepository>();
-        services.AddTransient<EverybodyReader>();
+        services.AddTransient<RecapReader>();
         services.AddTransient<RecapMaker>();
         services.AddTransient<EverybodysSummaries>();
         services.AddTransient<WhatToShowInstead>();
         services.AddSingleton<RecapGate>();
-        services.AddSingleton<RecapRuns>();
-        services.AddSingleton<KeptMornings>();
+        services.AddSingleton<KeptPlayers>();
         services.AddSingleton<BusyPlayers>();
         services.AddSingleton<PurgedAccounts>();
         services.AddSingleton<IDbModelContribution, RecapsModelContribution>();

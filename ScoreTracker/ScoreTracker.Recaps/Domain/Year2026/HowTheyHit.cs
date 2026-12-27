@@ -17,53 +17,50 @@ internal static class HowTheyHit
 
     private static readonly DateTimeOffset FailsAreKeptSince = new(2026, 8, 20, 0, 0, 0, TimeSpan.Zero);
 
-    public static Measure? BadsForEveryMiss(PlayersYear year)
+    public static Measure? BadsForEveryMiss(OneOfTheCrowd who)
     {
-        return TimesTheUsual(year) is var (bads, misses) ? new Measure(bads / misses, bads >= 1) : null;
+        return TimesTheUsual(who) is var (bads, misses) ? new Measure(bads / misses, bads >= 1) : null;
     }
 
-    public static (double Bads, double Misses)? TimesTheUsual(PlayersYear year)
+    public static (double Bads, double Misses)? TimesTheUsual(OneOfTheCrowd who)
     {
-        return SlipsOf(year) is var (own, others)
+        return SlipsOf(who) is var (own, others)
             ? ((own[Bads] + 1) / (others[Bads] + 1), (own[Misses] + 1) / (others[Misses] + 1))
             : null;
     }
 
-    public static Measure? MoreMissesAmongTheSlips(PlayersYear year)
+    public static Measure? MoreMissesAmongTheSlips(OneOfTheCrowd who)
     {
-        return MoreThanOthers(MissesAmongTheSlips(year));
+        return MoreThanOthers(MissesAmongTheSlips(who));
     }
 
-    public static (double Own, double Others)? MissesAmongTheSlips(PlayersYear year)
+    public static (double Own, double Others)? MissesAmongTheSlips(OneOfTheCrowd who)
     {
-        return AmongTheSlips(year, Misses);
+        return AmongTheSlips(who, Misses);
     }
 
-    public static Measure? MoreGreatsAmongTheSlips(PlayersYear year)
+    public static Measure? MoreGreatsAmongTheSlips(OneOfTheCrowd who)
     {
-        return MoreThanOthers(GreatsAmongTheSlips(year));
+        return MoreThanOthers(GreatsAmongTheSlips(who));
     }
 
-    public static (double Own, double Others)? GreatsAmongTheSlips(PlayersYear year)
+    public static (double Own, double Others)? GreatsAmongTheSlips(OneOfTheCrowd who)
     {
-        return AmongTheSlips(year, Greats);
+        return AmongTheSlips(who, Greats);
     }
 
-    public static Measure? PeopleNearbyBelow(PlayersYear year)
+    public static Measure? PeopleNearbyBelow(OneOfTheCrowd who)
     {
-        return PointsAboveOthers(year.Phoenix2, year.Person, year.Crowd.HardFirstPasses) is { } points
-               && year.Crowd.PeopleNearbyBelow(year.Person, year.Player.Ratings?.CompetitiveLevel ?? 0, points) is { } below
-            ? new Measure(below)
-            : null;
+        return who.PeopleNearbyBelow is { } below ? new Measure(below) : null;
     }
 
-    public static Measure? FightInLostRuns(PlayersYear year)
+    public static Measure? FightInLostRuns(OneOfTheCrowd who)
     {
-        var lost = JudgedRuns.LostRunsOf(year.Phoenix2);
-        if (lost.Count < LostRunsToJudge) return null;
+        if (who.Year.LostRuns.Length < LostRunsToJudge) return null;
 
-        var compared = lost
-            .Select(run => FightOf(run)[0] - year.Crowd.LostRuns.AverageLike(run, year.Person)?[0])
+        var others = who.Crowd.LostRuns.AverageLeavingOut(who.Person);
+        var compared = who.Year.LostRuns
+            .Select(run => FightOf(run)[0] - others(run)?[0])
             .OfType<double>().ToArray();
         return compared.Length == 0 ? null : new Measure(Math.Exp(compared.Average()));
     }
@@ -103,26 +100,29 @@ internal static class HowTheyHit
         return Share.Of(SinceFailsAreKept(year).Where(play => play.IsAFail).ToArray(), fail => fail.IsWalkOff);
     }
 
-    public static double[] MarksOf(RecapPlay run)
+    public static double[] MarksOf(JudgedRun run)
     {
-        var judged = run.Judgements!;
-        double notes = judged.NoteCount;
-        return new[]
-        {
-            judged.Greats / notes, judged.Goods / notes, judged.Bads / notes, judged.Misses / notes, run.Score!.Value
-        };
+        double notes = run.Notes;
+        return new[] { run.Greats / notes, run.Goods / notes, run.Bads / notes, run.Misses / notes, run.Score!.Value };
     }
 
-    public static double[] FightOf(RecapPlay lostRun)
+    public static double[] FightOf(JudgedRun lostRun)
     {
-        var judged = lostRun.Judgements!;
-        return new[] { Math.Log((judged.Goods + judged.Bads + 1) / (judged.Misses + 1.0)) };
+        return new[] { Math.Log((lostRun.Goods + lostRun.Bads + 1) / (lostRun.Misses + 1.0)) };
     }
 
-    public static double? PointsAboveOthers(PlayerOnMix player, Guid person, OtherPeoplesRuns others)
+    public static double? PointsAboveOthers(OneOfTheCrowd who)
     {
-        var compared = Compared(player, person, others);
-        return compared is { Count: > 0 } ? compared.Average(run => run.Own[Score] - run.Others[Score]) : null;
+        return who.HardFirstPasses.Count == 0 ? null : who.HardFirstPasses.Average(run => run.Own[Score] - run.Others[Score]);
+    }
+
+    public static IReadOnlyList<ComparedPass> ComparedWithOthers(OneOfTheCrowd who)
+    {
+        if (who.Year.HardFirstPasses.Length < HardFirstPassesToJudge) return [];
+
+        var others = who.Crowd.HardFirstPasses.AverageLeavingOut(who.Person);
+        return who.Year.HardFirstPasses.Select(run => (Own: MarksOf(run), Others: others(run), run.Notes))
+            .Where(run => run.Others != null).Select(run => new ComparedPass(run.Own, run.Others!, run.Notes)).ToArray();
     }
 
     private static Measure? MoreThanOthers((double Own, double Others)? share)
@@ -130,31 +130,19 @@ internal static class HowTheyHit
         return share is var (own, others) ? new Measure(own - others) : null;
     }
 
-    private static (double Own, double Others)? AmongTheSlips(PlayersYear year, int judgment)
+    private static (double Own, double Others)? AmongTheSlips(OneOfTheCrowd who, int judgment)
     {
-        return SlipsOf(year) is var (own, others) && own.Sum() > 0
+        return SlipsOf(who) is var (own, others) && own.Sum() > 0
             ? (own[judgment] / own.Sum(), others[judgment] / others.Sum())
             : null;
     }
 
-    private static (double[] Own, double[] Others)? SlipsOf(PlayersYear year)
+    private static (double[] Own, double[] Others)? SlipsOf(OneOfTheCrowd who)
     {
-        if (Compared(year.Phoenix2, year.Person, year.Crowd.HardFirstPasses) is not { Count: > 0 } compared)
-            return null;
+        if (who.HardFirstPasses.Count == 0) return null;
 
-        return (Enumerable.Range(0, Judgments).Select(i => compared.Sum(run => run.Own[i] * run.Notes)).ToArray(),
-            Enumerable.Range(0, Judgments).Select(i => compared.Sum(run => run.Others[i] * run.Notes)).ToArray());
-    }
-
-    private static IReadOnlyList<(double[] Own, double[] Others, int Notes)>? Compared(PlayerOnMix player, Guid person,
-        OtherPeoplesRuns others)
-    {
-        var hard = JudgedRuns.HardFirstPassesOf(player);
-        if (hard.Count < HardFirstPassesToJudge) return null;
-
-        return hard.Select(run => (Own: MarksOf(run), Others: others.AverageLike(run, person),
-                Notes: run.Judgements!.NoteCount))
-            .Where(run => run.Others != null).Select(run => (run.Own, run.Others!, run.Notes)).ToArray();
+        return (Enumerable.Range(0, Judgments).Select(i => who.HardFirstPasses.Sum(run => run.Own[i] * run.Notes)).ToArray(),
+            Enumerable.Range(0, Judgments).Select(i => who.HardFirstPasses.Sum(run => run.Others[i] * run.Notes)).ToArray());
     }
 
     private static IReadOnlyList<RecapPlay> SinceFailsAreKept(PlayersYear year)
