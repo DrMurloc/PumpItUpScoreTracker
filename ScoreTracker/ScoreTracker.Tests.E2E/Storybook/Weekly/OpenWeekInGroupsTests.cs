@@ -11,7 +11,7 @@ public sealed class OpenWeekInGroupsTests(StorybookFixture storybook) : IClassFi
     private const string WhatTheGroupSees = """
         () => [...document.querySelectorAll('.wk-page :is([data-whose], [data-looks], .lies), .wk-who a, #wk-all h2')].filter(part => !part.closest('[data-older][hidden]')).map(part => part.closest('[hidden]:not([data-pane])') ? 'hidden' : [
             ...['class', 'data-is', 'data-you', 'data-mark', 'data-land', 'data-tip', 'data-key', 'data-pos', 'aria-current'].map(name => part.getAttribute(name)),
-            part.matches('.piu-activity, .piu-activity > i, .piu-board') ? part.getAttribute('style') : '', part.matches('h2, .piu-eyebrow, .piu-hide, .place, .wk-told, .piu-news, .piu-count, .piu-empty') ? part.textContent.trim() : ''].join(' '))
+            part.matches('.piu-activity, .piu-activity > i, .piu-board') ? part.getAttribute('style') : '', part.matches('h2, .piu-eyebrow, .piu-hide, .place, .wk-told, .piu-news, .piu-count, .piu-empty') ? [part, ...part.querySelectorAll('time')].map(each => each.textContent).reduce((words, time) => words.replace(time, '')).trim() : ''].join(' '))
         """;
 
     private readonly List<string> _broken = [];

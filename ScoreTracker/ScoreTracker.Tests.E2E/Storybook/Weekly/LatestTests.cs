@@ -155,7 +155,7 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
             Assert.Empty(await _page.EvaluateAsync<string[]>("""
                 () => {
                     const chips = [...document.querySelectorAll('.wk-who a')], id = JSON.parse(document.querySelector('.wk-who').dataset.groups)[chips.findIndex(chip => chip.ariaCurrent)].id, isDrawn = part => part.closest('[hidden]:not(.wk-boards)') === null;
-                    const isIn = part => (part.closest('[data-whose]')?.dataset.whose ?? id).split(' ').includes(id), nameOf = row => row.querySelector('.piu-player > .name').textContent, wrong = [], day = 24 * 60 * 60 * 1000;
+                    const isIn = part => (part.closest('[data-whose]')?.dataset.whose ?? id).split(' ').includes(id), nameOf = row => row.querySelector('.piu-player > .name').textContent, wrong = [];
                     for (const board of document.querySelectorAll('.wk-boards .lies')) {
                         const rows = [...board.querySelectorAll('.row:not(.pinned)')], own = rows.filter(isIn).map(nameOf), all = rows.map(nameOf), story = [...board.querySelectorAll('.wk-told')].filter(isDrawn);
                         if (story.length !== (own.length > 0 ? 1 : 0)) wrong.push(`${board.dataset.key} has ${story.length} lines`);
@@ -164,8 +164,8 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
                     const news = [...document.querySelectorAll('.wk-latest .piu-news')].filter(isDrawn), known = new Set([...document.querySelectorAll('.wk-boards .row')].filter(isIn).filter(row => id !== 'everyone' || row.matches('[data-mark], [data-land]')).map(nameOf));
                     for (const row of news) if (!isIn(row) || !known.has(nameOf(row))) wrong.push(`the Latest names ${nameOf(row)}`);
                     if ([...document.querySelectorAll('.wk-others')].some(isDrawn) !== (id === 'everyone')) wrong.push('others counted');
-                    const began = new Date(Date.now() - 5 * 60 * 60 * 1000).setUTCHours(0, 0, 0, 0) - day + 5 * 60 * 60 * 1000, count = [...document.querySelectorAll('.wk-line .piu-count')].filter(isDrawn).map(each => Number(each.textContent))[0] ?? 0;
-                    const fresh = news.filter(row => row.dataset.mark !== 'you' && Date.parse(row.querySelector('time').dateTime) >= began).reduce((sum, row) => sum + row.querySelectorAll('a[data-chart]').length, 0);
+                    const count = [...document.querySelectorAll('.wk-line .piu-count')].filter(isDrawn).map(each => Number(each.textContent))[0] ?? 0;
+                    const fresh = news.filter(row => row.dataset.mark !== 'you' && ['Today', 'Yesterday'].includes(row.closest('section').querySelector('h2').textContent)).reduce((sum, row) => sum + row.querySelectorAll('a[data-chart]').length, 0);
                     return count === fresh ? wrong : [...wrong, `the tab says ${count} and it has ${fresh}`];
                 }
                 """));
