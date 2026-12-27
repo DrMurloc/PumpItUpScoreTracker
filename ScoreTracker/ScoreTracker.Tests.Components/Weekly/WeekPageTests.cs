@@ -296,7 +296,7 @@ public sealed class WeekPageTests : ComponentTestBase
     [Trait("Verifies", "WEEKPAGE-008")]
     public void TheDailyStepIsTheLastKeyAndNoneOfTheWeeksCharts()
     {
-        var (weekly, daily) = (new WeekBoard(WeekOf.Chart(ChartType.Single, 21), []), new WeekBoard(WeekOf.Chart(ChartType.Single, 17, "Horang Pungryuga"), [WeekOf.Row(1, Me, 948_112)], new WeekStanding(1)));
+        var (weekly, daily) = (new WeekBoard(WeekOf.Chart(ChartType.Single, 21), []), new WeekBoard(WeekOf.Chart(ChartType.Single, 17, "Horang Pungryuga"), [WeekOf.Row(1, Me, 941_500)], new WeekStanding(1)));
 
         var page = Open(WeekOf.Boards(weekly) with { Daily = WeekOf.Daily(daily) }, Me, asked: "DAILY");
 
@@ -343,9 +343,9 @@ public sealed class WeekPageTests : ComponentTestBase
     [Trait("Verifies", "WEEKPAGE-008")]
     public void UnderItStandYourLastOnesEachOnALineAndNothingForSomebodyWhoHasNone()
     {
-        DailyStepHistoryRecord On(int day, int place, int of, bool isBroken) => new(new DateTimeOffset(2026, 11, day, 5, 0, 7, TimeSpan.Zero), Guid.NewGuid(), false, place, of, 971_204, isBroken ? null : PhoenixPlate.MarvelousGame, isBroken);
+        DailyStepHistoryRecord On(int day, int place, int of, bool isBroken) => new(new DateTimeOffset(2026, 11, day, 5, 0, 7, TimeSpan.Zero), Guid.NewGuid(), false, place, of, 973_300, isBroken ? null : PhoenixPlate.MarvelousGame, isBroken);
         var weekly = new WeekBoard(WeekOf.Chart(ChartType.Single, 21), []);
-        var daily = new WeekBoard(WeekOf.Chart(ChartType.Single, 17), [WeekOf.Row(1, WeekOf.Player("PlayerOne"), 948_112)]);
+        var daily = new WeekBoard(WeekOf.Chart(ChartType.Single, 17), [WeekOf.Row(1, WeekOf.Player("PlayerOne"), 941_500)]);
         var past = new[] { new PastStep(WeekOf.Chart(ChartType.Single, 19), On(24, 2, 3, false)), new PastStep(WeekOf.Chart(ChartType.Double, 18), On(17, 1, 1, true)) };
 
         var page = Open(WeekOf.Boards(weekly) with { Daily = WeekOf.Daily(daily, false, past) }, Me);
@@ -355,7 +355,7 @@ public sealed class WeekPageTests : ComponentTestBase
         var lines = steps.QuerySelectorAll("li").ToArray();
         Assert.Equal(new[] { "24 Nov", "17 Nov" }, lines.Select(line => Words(line.QuerySelector(".on")!)));
         Assert.Equal(new[] { "#2 of 3", "#1 of 1" }, lines.Select(line => $"{Words(line.QuerySelector(":scope > b")!)} {Words(line.QuerySelector(":scope > small")!)}"));
-        Assert.All(lines, line => Assert.Contains("971,204", Words(line)));
+        Assert.All(lines, line => Assert.Contains("973,300", Words(line)));
         Assert.Contains("Marvelous Game", lines[0].InnerHtml);
         Assert.True(lines[1].QuerySelector(".piu-score")!.HasAttribute("data-broken"));
         Assert.Equal("daily", page.FindAll(".wk-boards .lies").Single(board => board.QuerySelector(".wk-steps") != null).GetAttribute("data-key"));

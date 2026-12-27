@@ -54,15 +54,15 @@ public sealed class TodaysStepTests
     [Theory]
     [Trait("Verifies", "WEEKPAGE-008")]
     [Trait("Verifies", "WEEKPAGE-006")]
-    [InlineData(624_910, 2, 1, 12_863, null)]
-    [InlineData(700_000, 4, 3, 11_786, null)]
-    [InlineData(601_377, 1, null, null, 10_671)]
-    [InlineData(612_048, 1, null, null, null)]
+    [InlineData(625_400, 2, 1, 15_401, null)]
+    [InlineData(702_500, 4, 3, 12_501, null)]
+    [InlineData(598_300, 1, null, null, 11_700)]
+    [InlineData(610_000, 1, null, null, null)]
     public async Task OnLimboDayTheLowestPassIsFirstAndYourRowCountsThePointsFewerItTakes(int yours, int place, int? next, int? points, int? firstBy)
     {
-        Enter(Guid.NewGuid(), 612_048);
+        Enter(Guid.NewGuid(), 610_000);
         if (place > 2) Enter(Guid.NewGuid(), 650_000);
-        Enter(Guid.NewGuid(), 688_215);
+        Enter(Guid.NewGuid(), 690_000);
         Enter(Guid.NewGuid(), 600_000, isBroken: true);
         Enter(Me, yours);
 
@@ -77,7 +77,7 @@ public sealed class TodaysStepTests
     [Trait("Verifies", "DAILY-005")]
     public async Task OnLimboDayABrokenRunOfYoursIsNotOnTheBoard()
     {
-        Enter(Guid.NewGuid(), 688_215);
+        Enter(Guid.NewGuid(), 690_000);
         Enter(Me, 600_000, isBroken: true);
 
         var board = (await OpenAsync(Me, isLimbo: true))!.Board;
@@ -90,7 +90,7 @@ public sealed class TodaysStepTests
     [Trait("Verifies", "WEEKPAGE-008")]
     public async Task YourLastFourteenComeWithTheirChartsAndNobodyElsesAreAsked()
     {
-        var last = new DailyStepHistoryRecord(Today.AddDays(-24), Weekly.Id, false, 2, 5, 971_204, PhoenixPlate.MarvelousGame, false);
+        var last = new DailyStepHistoryRecord(Today.AddDays(-24), Weekly.Id, false, 2, 5, 973_300, PhoenixPlate.MarvelousGame, false);
         _steps.Setup(steps => steps.GetUserHistory(MixEnum.Phoenix2, Me, 14, It.IsAny<CancellationToken>())).ReturnsAsync([last]);
 
         Assert.Equal(new[] { new PastStep(Weekly, last) }, (await OpenAsync(Me, isLimbo: false))!.YourLast);
