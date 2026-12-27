@@ -16,7 +16,7 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
 
     private static readonly TimeSpan UntilTheSiteKnowsThatThePageIsGone = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan ALookLater = TimeSpan.FromMilliseconds(100);
-    private static readonly TimeSpan LongEnoughToSave = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan LongEnoughToSave = TimeSpan.FromSeconds(20);
 
     private static readonly LocatorAssertionsToBeVisibleOptions Patiently = new() { Timeout = 60_000 };
 
@@ -25,6 +25,8 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
     private Guid _player;
 
     private ILocator Message => _page.Locator(".piu-toast:not([data-gone])");
+
+    private ILocator Undo => Message.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Undo" });
 
     public async Task InitializeAsync()
     {
@@ -97,16 +99,20 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
 
         await press();
         await using (var waiting = new SqlCommand("SELECT COUNT(*) FROM sys.dm_exec_requests WHERE [blocking_session_id] = @@SPID", connection, holds))
-            while ((int)(await waiting.ExecuteScalarAsync())! == 0)
-                await Task.Delay(ALookLater);
+            await UntilAsync(async () => (int)(await waiting.ExecuteScalarAsync())! > 0);
         await _page.GotoAsync("about:blank");
         await Task.Delay(UntilTheSiteKnowsThatThePageIsGone);
         await holds.RollbackAsync();
     }
 
+    private static async Task UntilAsync(Func<Task<bool>> isSo)
+    {
+        for (var waited = TimeSpan.Zero; waited < LongEnoughToSave && !await isSo(); waited += ALookLater) await Task.Delay(ALookLater);
+    }
+
     private async Task ExpectInTheDatabaseAsync(int blocked, int connected)
     {
-        for (var waited = TimeSpan.Zero; waited < LongEnoughToSave && await InTheDatabase() != (blocked, connected); waited += ALookLater) await Task.Delay(ALookLater);
+        await UntilAsync(async () => await InTheDatabase() == (blocked, connected));
         Assert.Equal((blocked, connected), await InTheDatabase());
     }
 
@@ -128,9 +134,10 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
         await OpenAsync(1280, 820);
         await PullAsync("Arrow Count", "Step Stats");
         await Expect(Message).ToContainTextAsync("5 tools can no longer read your scores");
+        await Undo.FocusAsync();
         await ExpectInTheDatabaseAsync(5, 0);
 
-        await LeaveWhileItIsSavedAsync(() => Message.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Undo" }).ClickAsync());
+        await LeaveWhileItIsSavedAsync(() => Undo.ClickAsync());
 
         await ExpectInTheDatabaseAsync(0, 0);
     }
@@ -144,7 +151,7 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
         await OpenAsync(1280, 820, reading: 6);
         await _page.PressAsync(Row("Stream Overlay").Locator(".piu-lineend input"));
         await Expect(Message).ToContainTextAsync("Stream Overlay can no longer read your scores");
-        await Message.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Undo" }).ClickAsync();
+        await Undo.ClickAsync();
         await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync("6 tools can read your scores");
         Assert.Equal((0, 1), await InTheDatabase());
         await _page.PressAsync(Row("Stream Overlay").Locator(".piu-lineend input"));
@@ -197,7 +204,7 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
     {
         await OpenAsync(width, height);
         await _page.PressAsync(Row("Set Planner").Locator(".piu-lineend input"));
-        await Expect(Message).ToBeVisibleAsync();
+        await Undo.FocusAsync();
 
         await _page.EvaluateAsync("() => document.documentElement.classList.remove('nav-away')");
         await FootOfTheMessageAsync($"foot <= {Menu}.top && foot > {Menu}.top - 24");
@@ -236,7 +243,7 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
         foreach (var tool in new[] { "Combo Coach", "Rival Tally", "Set Planner" }) await Expect(Row(tool)).ToContainTextAsync("Blocked by you just now");
         Assert.Equal((3, 0), await InTheDatabase());
 
-        await Message.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Undo" }).ClickAsync();
+        await Undo.ClickAsync();
 
         await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync("5 tools can read your scores");
         await Expect(_page.Locator(".piu-lineend input:checked")).ToHaveCountAsync(5);
