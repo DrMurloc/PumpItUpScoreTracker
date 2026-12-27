@@ -490,6 +490,60 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CBOARD-019")]
+    public async Task WhatOnlyAPrivatePlayerDidIsSaidAsTheNumbersBesideItSayIt()
+    {
+        var hidden = _players["PlayerHidden"];
+        DateTimeOffset lately = Now.Date.AddDays(-5).AddHours(12), before = Now.Date.AddDays(-10).AddHours(12);
+        var folder = await fixture.Seed.SeedSessionAsync(MixEnum.Phoenix2, hidden, lately, 6);
+        await fixture.Seed.SeedMilestoneAsync(hidden, folder, lately, "FolderPassLamp", detail: "S7", mix: MixEnum.Phoenix2);
+        var rise = await fixture.Seed.SeedSessionAsync(MixEnum.Phoenix2, hidden, before, 2);
+        await fixture.Seed.SeedMilestoneAsync(hidden, rise, before, "PumbilityGain", 18_960, 18_985, mix: MixEnum.Phoenix2);
+        ILocator feed = _page.Locator("[data-cm-feed]"), days = _page.Locator("[data-cm-days] input");
+        await OpenAsync();
+        await Expect(Late).ToHaveCountAsync(3);
+
+        await Stat("Folders").ClickAsync();
+        await Expect(feed).ToHaveTextAsync("+1 folder cleared");
+        await Stat("Folders").ClickAsync();
+        await days.FocusAsync();
+        for (var i = 0; i < 5; i++) await days.PressAsync("ArrowLeft");
+        await Expect(feed).ToHaveTextAsync("Communities: 1 played (one)");
+        await Expect(Stat("Played")).ToHaveTextAsync("1 Communities:  played (one)");
+        await Stat("Folders").ClickAsync();
+        await Expect(feed).ToHaveTextAsync("+1 folder cleared");
+        await Stat("Titles").ClickAsync();
+        await Expect(feed).ToHaveTextAsync("No titles that day.");
+
+        for (var i = 0; i < 5; i++) await days.PressAsync("ArrowLeft");
+        await Stat("Pumbility").ClickAsync();
+        await Expect(feed).ToHaveTextAsync("+25 PUMBILITY");
+        await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Back to now" }).ClickAsync();
+        await Expect(feed).ToHaveTextAsync("No PUMBILITY");
+
+        var page = await _page.ContentAsync();
+        foreach (var secret in new[] { "PlayerHidden", hidden.ToString() }) Assert.DoesNotContain(secret, page);
+    }
+
+    [Theory]
+    [InlineData(390, 844, "Latest")]
+    [InlineData(1280, 820, "Ranking")]
+    public async Task ALongNameDoesNotMakeThePageScrollSideways(int width, int height, string tab)
+    {
+        var name = string.Concat(Enumerable.Repeat("LONGNAME", 6))[..43];
+        await RatedAsync(name, 11_000);
+        await fixture.Seed.SeedCommunityAsync("Long Crew", "Public", _players["PlayerOne"], In("PlayerOne", name));
+        await PlayedAsync(name, Now.AddHours(-1), 3);
+        await OpenABrowserAsync(width, height);
+        await OpenAsync("Long Crew");
+
+        await Tab(tab).ClickAsync();
+
+        await Expect(Late.First.Locator(".piu-player > .name")).ToHaveTextAsync(name);
+        Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
+    }
+
+    [Fact]
     public async Task NamesThatStrangersTypedAreOnlyWords()
     {
         await OpenAsync();

@@ -1,6 +1,6 @@
 @if (!Numbers.HasSessions)
 {
-    <Panel Title="@L["Communities: Latest"]"><p class="cm-calm">@L["The next session here is the first on this page, and it turns the lights on."]</p></Panel>
+    <Panel Title="@L["Communities: Latest"]"><p class="cm-calm">@(Numbers.PlayedLately ?? L["The next session here is the first on this page, and it turns the lights on."])</p></Panel>
 }
 else
 {

@@ -242,6 +242,20 @@ public sealed class CommunityMembersTabTests : CommunityPageTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-005")]
+    public void ACreatorWhoIsAGuestOfTheirOwnPlaceMayNotLeaveIt()
+    {
+        var (me, local) = (Player("PlayerOne", country: "Chile"), Player("PlayerTwo", country: "Peru"));
+        Community("Peru", owner: me, members: [me, local]);
+        SignIn(me);
+
+        var page = OpenMembers("Peru");
+
+        Assert.Equal(["PlayerTwo", "PlayerOne"], Names(page));
+        Assert.Empty(page.FindAll(".cm-bye"));
+    }
+
+    [Fact]
     [Trait("Verifies", "MEMBERS-002")]
     public void ACreatorWhoIsNoMemberStillRunsTheirCommunityAndSeesWhatAnyoneElseDoes()
     {

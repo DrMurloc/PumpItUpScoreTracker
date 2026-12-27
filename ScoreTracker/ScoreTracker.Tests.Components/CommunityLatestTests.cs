@@ -35,6 +35,7 @@ public sealed class CommunityLatestTests : CommunityPageTestBase
         Assert.Equal("""[3,2,[1296,"1,296"],0,0,0]""", numbers.GetProperty("days")[0].GetRawText());
         Assert.Equal("[0,0,0,0,0,0]", numbers.GetProperty("days")[27].GetRawText());
         Assert.Equal(["+2", "Communities:  titles"], numbers.GetProperty("week").GetProperty("Titles").EnumerateArray().Select(each => each.GetString()));
+        Assert.Equal(["Communities: 3 played", "Communities: +2 titles", "+1,296 PUMBILITY", null, null, null], numbers.GetProperty("lately").EnumerateArray().Select(each => each.GetString()));
         Assert.DoesNotContain(hidden.ToString(), page.Markup);
     }
 
@@ -77,6 +78,24 @@ public sealed class CommunityLatestTests : CommunityPageTestBase
 
         Assert.Equal("The next session here is the first on this page, and it turns the lights on.", Words(latest.QuerySelector("p")));
         Assert.Empty(latest.QuerySelectorAll("[data-cm-feed], .piu-daybars"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CBOARD-019")]
+    public void WhereOnlyAPrivatePlayerPlayedTheTabSaysNoMoreAndNoLessThanTheNumberBesideIt()
+    {
+        var (seen, hidden) = (Player("PlayerOne", 16_000), Player("PlayerHidden", 15_000, isPublic: false));
+        Community(Crew, members: [seen, hidden]);
+        Played(Crew, played: 1, passes: 6, today: 1);
+        Session(hidden, Now.AddHours(-2), passes: 6);
+
+        var page = Open();
+        var latest = page.Find("[data-cm-part=latest]");
+
+        Assert.Equal("Communities: 1 played (one)", Words(latest.QuerySelector("p")));
+        Assert.StartsWith("1 ", Words(page.Find(".piu-statpicks [data-of=Played]")));
+        Assert.DoesNotContain("PlayerHidden", page.Markup);
+        Assert.DoesNotContain(hidden.ToString(), page.Markup);
     }
 
     [Fact]
