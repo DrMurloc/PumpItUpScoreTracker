@@ -155,6 +155,16 @@ internal sealed class EFScoreJournalRepository : IScoreJournalRepository
         return session == null ? null : (await Load(database, userId, new[] { session }, cancellationToken))[0];
     }
 
+    public async Task<JournalSessionRows?> GetLatestSessionGroup(Guid userId, MixEnum mix,
+        CancellationToken cancellationToken)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        var session = (await FoldedSessions(database, userId, cancellationToken))
+            .Where(s => s.Mix == mix)
+            .MaxBy(s => s.End);
+        return session == null ? null : (await Load(database, userId, new[] { session }, cancellationToken))[0];
+    }
+
     private static async Task<IReadOnlyList<FoldedSession>> FoldedSessions(ChartAttemptDbContext database,
         Guid userId, CancellationToken cancellationToken)
     {

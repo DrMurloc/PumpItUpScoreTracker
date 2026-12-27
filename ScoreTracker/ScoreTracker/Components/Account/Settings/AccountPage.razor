@@ -1,3 +1,4 @@
+@using ScoreTracker.CommunityTools.Contracts.Commands
 @using ScoreTracker.Identity.Contracts
 @using ScoreTracker.Identity.Contracts.Commands
 @using ScoreTracker.Identity.Contracts.Queries
@@ -6,6 +7,7 @@
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IUiSettingsAccessor UiSettings
+@inject IServiceScopeFactory Scopes
 @inject IJSRuntime Browser
 @inject TimeProvider Clock
 @inject Toasts Toasts
@@ -55,14 +57,14 @@
                 <Dialog Id="@SheetId" Title="@(_open?.Title(L) ?? L["Account"])" Flush="true" OnBack="@(_open?.Under == null ? default : EventCallback.Factory.Create(this, () => GoUpAsync(from!)))" data-led="@(_open?.Under == null ? null : "")">
                     @if (_open is { } open)
                     {
-                        <section class="ac-pane" data-open="@open.Name" @key="open.Name">
+                        <section class="ac-pane" data-open="@open.Name" @key="_visit">
                             @if (_account == null || _isWide == null)
                             {
                                 <Loading Skeleton="SkeletonShape.Block" />
                             }
                             else
                             {
-                                <CascadingValue Value="this" IsFixed="true"><CascadingValue Value="_account"><DynamicComponent Type="open.Part!" Parameters="_with" /></CascadingValue></CascadingValue>
+                                <CascadingValue Value="this" IsFixed="true"><CascadingValue Value="_account"><DynamicComponent Type="open.Part" Parameters="_with" /></CascadingValue></CascadingValue>
                             }
                         </section>
                     }
@@ -82,6 +84,7 @@
     private MixEnum _mix;
     private bool? _isWide;
     private bool _isAsked;
+    private int _visit;
     private bool _isStaying;
     private Guid? _heldBy;
     private readonly TaskCompletionSource<IJSObjectReference> _script = new();
@@ -99,6 +102,8 @@
             <Actions><Button Kind="Kind.Primary" Size="LibrarySize.Small" Busy="_isStaying" OnClick="StayAsync">@L["Account: Cancel deletion"]</Button></Actions>
         </Notice>;
 
+    public RenderFragment? InvitationInTheSheet => _heldBy is { } other && _isWide == false ? InvitationToMerge(other) : null;
+
     private RenderFragment InvitationToMerge(Guid other) =>
         @<Notice Tone="Tone.Caution" Title="@L["This sign-in method belongs to another account"]">
             <ChildContent>@L["You can merge the two accounts."]</ChildContent>
@@ -110,7 +115,7 @@
             <ChildContent>@($"{L["Merged account data is deleted on {0}.", merge.Day]} ")@if (merge.Retired is { } retired) {@InWords.With(L["Until then {0} can be brought back.", "{0}"], InWords.AName(AccountInAMerge.NameOf(retired)))}</ChildContent>
         </Notice>;
 
-    private RenderFragment UndoMerge => @<Button Size="LibrarySize.Small" OnClick="() => OpenAsync(MergedSetting.Setting)">@L["Undo Merge"]</Button>;
+    private RenderFragment UndoMerge => @<Button Size="LibrarySize.Small" OnClick="() => OpenAsync(MergedSetting.Setting)">@L["Account: Undo Merge"]</Button>;
 
     private User Me => _account?.Answers.User ?? CurrentUser.User;
 
@@ -145,8 +150,9 @@
     }
 
     [JSInvokable]
-    public void Closed()
+    public void Closed(int visit)
     {
+        if (visit != _visit) return;
         (_open, _with) = (null, null);
         _account?.Leave();
         StateHasChanged();
@@ -170,7 +176,12 @@
 
     public async Task OpenAsync(AccountSetting setting, IDictionary<string, object>? with = null, string? address = null)
     {
-        if (setting != _open) _account!.Leave();
+        if (setting != _open || _isWide == false)
+        {
+            _visit++;
+            _account!.Leave();
+        }
+
         (_open, _isAsked, _with) = (setting, true, with);
         StateHasChanged();
         var script = await _script.Task;
@@ -217,37 +228,56 @@
     {
         if (_account?.Answers is not { } answers) yield break;
         if (answers.Leaving != null && _open != LeaveSetting.Setting) yield return LeavingNotice!;
-        if (_heldBy is { } other) yield return InvitationToMerge(other);
+        if (_heldBy is { } other && (_isWide != false || _open != SignInSetting.Setting)) yield return InvitationToMerge(other);
         foreach (var merge in answers.Merges)
             if (merge.Retired == null || _open != MergedSetting.Setting) yield return NoticeOf(merge);
     }
 
     private Task GoUpAsync(AccountSetting from) => from == _open && from.Under is { } above ? OpenAsync(above) : Task.CompletedTask;
 
-    public async Task<User> SaveAsync(User me)
+    public async Task<User> SaveAsync(User me, bool? isPublic = null)
     {
         var saved = _account!.Saved.User;
         var isAnotherPicture = (me.ProfileImage, me.AvatarIsPinned) != (saved.ProfileImage, saved.AvatarIsPinned);
+        await using var alsoOnceThePageIsLeft = Scopes.CreateAsyncScope();
+        alsoOnceThePageIsLeft.ServiceProvider.GetRequiredService<ICurrentUserAccessor>().SetScopedUser(CurrentUser.User);
+        var mediator = alsoOnceThePageIsLeft.ServiceProvider.GetRequiredService<IMediator>();
+        if (isPublic == false) await mediator.Send(new SetShareWithAllToolsCommand(false));
+        var stored = await mediator.Send(new GetUserByIdQuery(me.Id)) ?? saved;
+        var now = stored with
+        {
+            Name = me.Name.ToString() == saved.Name.ToString() ? stored.Name : me.Name,
+            IsPublic = isPublic ?? stored.IsPublic
+        };
         var state = me.State == saved.State ? null : new StatePick(me.State);
-        if (state != null || (me.Name.ToString(), me.IsPublic, me.Country) != (saved.Name.ToString(), saved.IsPublic, saved.Country)) await Mediator.Send(new UpdateUserCommand(me.Name, me.IsPublic, me.Country, state));
-        if (isAnotherPicture) me = await SaveAvatarAsync(me);
-        await RefreshSignInAsync();
-        var script = await _script.Task;
-        await script.InvokeVoidAsync("wear", me.Name.ToString(), isAnotherPicture ? me.ProfileImage.ToString() : null);
-        return me;
+        now = now.LivingIn(me.Country == saved.Country ? stored.Country : me.Country, state == null ? stored.State : state.State);
+        if ((now.Name.ToString(), now.IsPublic, now.Country, now.State) != (stored.Name.ToString(), stored.IsPublic, stored.Country, stored.State)) await mediator.Send(new UpdateUserCommand(now.Name, now.IsPublic, now.Country, state));
+        if (isAnotherPicture) now = await SaveAvatarAsync(now with { ProfileImage = me.ProfileImage, AvatarIsPinned = me.AvatarIsPinned }, mediator);
+        try
+        {
+            await RefreshSignInAsync();
+            var script = await _script.Task;
+            await script.InvokeVoidAsync("wear", now.Name.ToString(), isAnotherPicture ? now.ProfileImage.ToString() : null);
+        }
+        catch (Exception problem) when (problem is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            Log.LogWarning(problem, "What was saved is not shown yet by this browser's sign-in");
+        }
+
+        return now;
     }
 
-    private async Task<User> SaveAvatarAsync(User me)
+    private static async Task<User> SaveAvatarAsync(User me, IMediator mediator)
     {
-        if (me.AvatarIsPinned || me.ImportedProfileImage == null) await Mediator.Send(new PinAvatarCommand(me.ProfileImage));
-        if (!me.AvatarIsPinned) await Mediator.Send(new UnpinAvatarCommand());
-        var worn = await Mediator.Send(new GetMyAvatarQuery());
+        if (me.AvatarIsPinned || me.ImportedProfileImage == null) await mediator.Send(new PinAvatarCommand(me.ProfileImage));
+        if (!me.AvatarIsPinned) await mediator.Send(new UnpinAvatarCommand());
+        var worn = await mediator.Send(new GetMyAvatarQuery());
         return me with { ProfileImage = worn.ImageUrl, AvatarIsPinned = worn.IsPinned, ImportedProfileImage = worn.ImportedImageUrl };
     }
 
     private Task RefreshSignInAsync() => Browser.RefreshSignInAsync();
 
-    private static object ForTheScript(AccountSetting setting, string? address = null) => new { setting.Name, Address = address ?? setting.Address, Row = setting.Row.Name };
+    private object ForTheScript(AccountSetting setting, string? address = null) => new { setting.Name, Address = address ?? setting.Address, Row = setting.Row.Name, Visit = _visit };
 
     private async Task StayAsync()
     {
@@ -274,7 +304,7 @@
         if (_account?.Answers is not { } answers) return @<ListRow @key="setting.Name" Title="" Load="Load.First" data-row="@setting.Name" />;
         var isOpen = setting == _open?.Row;
         return @<ListRow @key="setting.Name" Title="@setting.Title(L)" Load="Load.Ready" data-row="@setting.Name" data-open="@(isOpen ? "" : null)" aria-current="@(isOpen ? "true" : null)"
-                         Href="@(setting.Part == null ? setting.Address : null)" OnClick="@(setting.Part == null ? default : EventCallback.Factory.Create(this, () => OpenAsync(setting)))">
+                         OnClick="() => OpenAsync(setting)">
             <Lead><span class="ac-pic">@setting.Picture(answers)</span></Lead>
             <ChildContent>@if (setting.Warns(answers)) {<span class="ac-warns"><Icon Name="IconName.Careful" />@setting.Answer(answers, L)</span>} else {@setting.Answer(answers, L)}</ChildContent>
         </ListRow>;

@@ -235,6 +235,23 @@ public sealed class AccountAvatarTests : AccountTestBase
         Assert.Empty(_saves);
     }
 
+    [Theory]
+    [Trait("Verifies", "AVATAR-006")]
+    [Trait("Verifies", "ACCOUNT-021")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OnAPhoneTheSameSettingPressedAgainStartsAfreshAndBesideTheListItStays(bool isWide)
+    {
+        TheWindowIs(isWide);
+        var page = OpenWearing(Azura);
+        await Press(page, "Change avatar");
+        await Touch(page, Teddy);
+
+        await page.Find("[data-row=name] .title").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal((isWide ? 1 : 0, isWide ? Teddy : Azura), (page.FindAll(".ac-picker").Count, OnTheRow(page)));
+    }
+
     [Fact]
     [Trait("Verifies", "AVATAR-007")]
     public async Task ItSaysWhereAnAvatarIsAvailableAndOffersBothVersionsOfOneThatHasTwo()
@@ -299,7 +316,7 @@ public sealed class AccountAvatarTests : AccountTestBase
 
         Assert.Equal(new[] { $"pin {OtherJeanne}" }, _saves);
         Assert.Equal((OtherJeanne, OtherJeanne, OtherJeanne, "Pinned"), (OnTheRow(page), OnTheCard(page), InTheList(page), State(page)));
-        Assert.Equal("Account: SavedUndo", Corner(page));
+        Assert.Equal("SavedUndo", Corner(page));
         Assert.Equal((("NIGHTJAR", OtherJeanne), 1), (InTheAppBar, SignInsRefreshed));
         _saves.Clear();
 
@@ -325,7 +342,7 @@ public sealed class AccountAvatarTests : AccountTestBase
 
         Assert.Equal((onAuto, onAuto, onAuto, "Auto"), (OnTheRow(page), OnTheCard(page), InTheList(page), State(page)));
         Assert.Equal((new Uri(onAuto), false), (_stored.ProfileImage, _stored.AvatarIsPinned));
-        Assert.Equal(("Account: SavedUndo", ("NIGHTJAR", onAuto)), (Corner(page), InTheAppBar));
+        Assert.Equal(("SavedUndo", ("NIGHTJAR", onAuto)), (Corner(page), InTheAppBar));
 
         await Undo(page);
 

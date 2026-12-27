@@ -99,52 +99,7 @@
 
     protected override void OnParametersSet()
     {
-        Cards = Scores
-            .Where(s => s.IsFlagged && !s.Row.IsBroken)
-            .GroupBy(s => s.Row.ChartId)
-            .Select(chart =>
-            {
-                var newestFirst = chart.OrderByDescending(s => s.Row.OccurredAt).ToArray();
-                var merged = newestFirst[0];
-                foreach (var older in newestFirst.Skip(1))
-                    merged = merged with
-                    {
-                        Flags = merged.Flags | older.Flags,
-                        Detail = MergeDetail(older.Detail, merged.Detail),
-                        Phoenix1Gain = merged.Phoenix1Gain ?? older.Phoenix1Gain
-                    };
-                return new Card(merged);
-            })
-            .OrderByDescending(c => (int?)c.Score.Chart?.Level ?? 0)
-            .ToArray();
-    }
-
-    private static HighlightDetail? MergeDetail(HighlightDetail? older, HighlightDetail? newer)
-    {
-        if (older == null) return newer;
-        if (newer == null) return older;
-        return new HighlightDetail(
-            newer.PumbilityRank ?? older.PumbilityRank,
-            newer.FolderDebutOrdinal ?? older.FolderDebutOrdinal,
-            newer.PeerCount ?? older.PeerCount,
-            newer.PeerBetterCount ?? older.PeerBetterCount,
-            newer.PeerPgCount ?? older.PeerPgCount,
-            newer.SkillTitleName ?? older.SkillTitleName,
-            newer.SkillTitleScore ?? older.SkillTitleScore,
-            newer.SkillTitleThreshold ?? older.SkillTitleThreshold,
-            newer.PeerPercentile ?? older.PeerPercentile,
-            newer.AttemptsBeforeClear ?? older.AttemptsBeforeClear,
-            newer.OfficialPlace ?? older.OfficialPlace,
-            newer.OfficialBoardDepth ?? older.OfficialBoardDepth,
-            newer.OfficialAsOf ?? older.OfficialAsOf,
-            newer.CompetitiveBaseline ?? older.CompetitiveBaseline,
-            newer.PumbilityGain == null && older.PumbilityGain == null
-                ? null
-                : (newer.PumbilityGain ?? 0) + (older.PumbilityGain ?? 0),
-            newer.HardmodeGain == null && older.HardmodeGain == null
-                ? null
-                : (newer.HardmodeGain ?? 0) + (older.HardmodeGain ?? 0),
-            newer.HardmodeRank ?? older.HardmodeRank);
+        Cards = SessionHighlights.ByChart(Scores).Select(score => new Card(score)).ToArray();
     }
 
     private string RingClass(Card card)

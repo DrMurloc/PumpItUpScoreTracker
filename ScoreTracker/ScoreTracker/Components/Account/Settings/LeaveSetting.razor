@@ -28,7 +28,7 @@
                 <li @key="community.Name">
                     <span class="com">
                         <Monogram Name="@community.Name" Size="ArtSize.Tile" />
-                        <span><b translate="no">@community.Name</b> <small>@(community.Members == 1 ? L["{0} member", 1] : L["{0} members", community.Members.ToString("N0")]) · @(community.Admins == 1 ? L["{0} admin", 1] : L["{0} admins", community.Admins.ToString("N0")])</small></span>
+                        <span><b translate="no">@community.Name</b> <small>@(community.Members == 1 ? L["{0} member", 1] : L["{0} members", community.Members.ToString("N0")]) · @(community.Admins == 1 ? L["{0} admin", 1] : L["Account: {0} admins", community.Admins.ToString("N0")])</small></span>
                     </span>
                     <span class="seat" data-off="@(to == null ? null : "")"><PlayerFace Player="NameSetting.CardOf(Me)" Size="ArtSize.Tile" Hidden="true" />@if (to == null) {<b translate="no">@Me.Name</b>} else {<s translate="no">@Me.Name</s>}</span>
                     @if (to != null)
@@ -59,23 +59,23 @@
 else if (HasToHandOver)
 {
     <section class="ac-handover">
-        <h3>@L["Hand over your communities first"]</h3>
+        <h3>@L["Account: Hand over your communities first"]</h3>
         <p>@(_made!.Count == 1 ? L["You’re the creator of {0} community.", 1] : L["You’re the creator of {0} communities.", _made.Count.ToString("N0")]) @(_made.Count == 1 ? L["Someone has to own it, so pick a new creator, or delete it if you’re the only one left."] : L["Someone has to own them, so pick a new creator for each, or delete it if you’re the only one left."])</p>
     </section>
     @foreach (var community in _made!)
     {
         <section class="ac-seat" @key="community.Name">
-            <h4 translate="no">@community.Name</h4>
+            <h4 translate="no"><TextLink Href="@($"/Community/Members?CommunityName={Uri.EscapeDataString(community.Name.ToString())}")" Quiet="true">@community.Name</TextLink></h4>
             @if (community.HasNobodyElse)
             {
-                <ConfirmButton Size="LibrarySize.Small" Question="@L["Delete this community and everything in it?"]" Note="@L["This cannot be undone."]" Yes="@L["Delete Community"]" No="@L["Account: Keep"]" OnConfirm="() => DeleteAsync(community)">@L["Delete Community"]</ConfirmButton>
+                <ConfirmButton Size="LibrarySize.Small" Question="@L["Delete this community and everything in it?"]" Note="@L["Account: This cannot be undone."]" Yes="@L["Account: Delete Community"]" No="@L["Account: Keep"]" OnConfirm="() => DeleteAsync(community)">@L["Account: Delete Community"]</ConfirmButton>
             }
             else
             {
-                <Select T="Guid?" Label="@L["Choose a new creator"]" NoneWords="@L["Nobody yet"]" Items="community.Others.Select(ChoiceOf).ToArray()" Value="_picked.GetValueOrDefault(community.Name)?.UserId" ValueChanged="id => Pick(community, id)" Disabled="_isRunning" />
+                <Select T="Guid?" Label="@L["Account: Choose a new creator"]" NoneWords="@L["Account: Nobody yet"]" Items="community.Others.Select(ChoiceOf).ToArray()" Value="_picked.GetValueOrDefault(community.Name)?.UserId" ValueChanged="id => Pick(community, id)" Disabled="_isRunning" />
                 @if (_picked.GetValueOrDefault(community.Name) is { } to)
                 {
-                    <p class="ac-note">@InWords.With(L["{0} becomes the creator of this community and you become an admin. There is only one creator seat, so you can’t take it back yourself."], @<span translate="no">@to.Name</span>)</p>
+                    <p class="ac-note">@InWords.With(L["Account: {0} becomes the creator of this community and you become an admin. There is only one creator seat, so you can’t take it back yourself."], @<span translate="no">@to.Name</span>)</p>
                     <div class="ac-acts">@HandOverButton(community, to)</div>
                 }
             }
@@ -87,7 +87,7 @@ else if (IsRead)
 {
     @if (_tools!.Count > 0)
     {
-        <Notice Tone="Tone.Caution" Title="@L["Your community tools stop working"]">
+        <Notice Tone="Tone.Caution" Title="@L["Account: Your community tools stop working"]">
             @foreach (var tool in _tools)
             {
                 <text>@InWords.With(tool.ConnectedPlayers == 1 ? L["{0}: {1} player loses access.", "{0}", 1] : L["{0}: {1} players lose access.", "{0}", tool.ConnectedPlayers.ToString("N0")], @<span translate="no">@tool.Name</span>)<br /></text>
@@ -95,10 +95,10 @@ else if (IsRead)
             @L["They go on working until {0}.", LastDay]
         </Notice>
     }
-    <TextField Label="@L["Type {0} to confirm", Me.Name]" Value="@_typed" ValueChanged="words => _typed = words" Disabled="_isRunning" autocapitalize="none" spellcheck="false" />
+    <TextField Label="@L["Account: Type {0} to confirm", Me.Name]" Value="@_typed" ValueChanged="words => _typed = words" Disabled="_isRunning" autocapitalize="none" spellcheck="false" />
     <div class="ac-acts">
-        <Button Kind="Kind.Primary" Tone="Tone.Danger" Disabled="!IsTyped" Busy="_isRunning" OnClick="LeaveAsync" data-for-good>@L["Delete my account"]</Button>
-        <Button Kind="Kind.Quiet" Disabled="_isRunning" OnClick="() => Page.OpenAsync(DataSetting.Setting)">@L["Cancel"]</Button>
+        <Button Kind="Kind.Primary" Tone="Tone.Danger" Disabled="!IsTyped" Busy="_isRunning" OnClick="LeaveAsync" data-for-good>@L["Account: Delete my account"]</Button>
+        <Button Kind="Kind.Quiet" Disabled="_isRunning" OnClick="() => Page.OpenAsync(DataSetting.Setting)">@L["Account: Cancel"]</Button>
     </div>
 }
 
@@ -136,7 +136,7 @@ else if (IsRead)
 </style>
 
 @code {
-    public static readonly AccountSetting Setting = new("leave", l => l["Delete your account"]) { Part = typeof(LeaveSetting), Under = DeleteSetting.Setting };
+    public static readonly AccountSetting Setting = new("leave", l => l["Account: Delete your account"]) { Part = typeof(LeaveSetting), Under = DeleteSetting.Setting };
 
     private readonly Dictionary<Name, CommunityMemberRecord> _picked = new();
 
@@ -185,7 +185,7 @@ else if (IsRead)
 
     private Choice<Guid?> ChoiceOf(CommunityMemberRecord member) => new(member.UserId, member.Name)
     {
-        Note = member.Role == CommunityRole.Admin ? L["admin"] : null,
+        Note = member.Role == CommunityRole.Admin ? L["Account: admin"] : null,
         Picture = @<PlayerFace Player="CardOf(member)" Hidden="true" />
     };
 
@@ -201,9 +201,16 @@ else if (IsRead)
 
     private async Task ReadAsync(IEnumerable<OwnedCommunityRecord> mine)
     {
-        _made = await Task.WhenAll(mine.OrderBy(community => community.CommunityName.ToString()).Select(async community =>
-            new Made(community, (await Mediator.Send(new GetCommunityRosterQuery(community.CommunityName))).ToArray(), Me.Id)));
-        foreach (var name in _picked.Keys.Except(_made.Select(community => community.Name)).ToArray()) _picked.Remove(name);
+        var made = new List<Made>();
+        foreach (var community in mine.OrderBy(community => community.CommunityName.ToString()))
+        {
+            if (_isLeft) return;
+            made.Add(new Made(community, (await Mediator.Send(new GetCommunityRosterQuery(community.CommunityName))).ToArray(), Me.Id));
+        }
+
+        _made = made;
+        foreach (var (name, to) in _picked.ToArray())
+            if (made.FirstOrDefault(community => community.Name == name)?.Others.Any(other => other.UserId == to.UserId) != true) _picked.Remove(name);
     }
 
     private async Task ReadAgainAsync() => await ReadAsync(await Mediator.Send(new GetAccountDeletionBlockersQuery(Me.Id)));
@@ -214,8 +221,15 @@ else if (IsRead)
         _isRunning = true;
         await Account.SaveWithoutUndoAsync(Account.Answers, async answers =>
         {
-            await Mediator.Send(new TransferCommunityOwnershipCommand(community.Name, to.UserId));
-            await ReadAgainAsync();
+            try
+            {
+                await Mediator.Send(new TransferCommunityOwnershipCommand(community.Name, to.UserId));
+            }
+            finally
+            {
+                await ReadAgainAsync();
+            }
+
             return answers;
         }, L["{0} runs {1} now", to.Name, community.Name]);
         _isRunning = false;
@@ -224,7 +238,7 @@ else if (IsRead)
     private async Task DeleteAsync(Made community)
     {
         await ReadAgainAsync();
-        if (_made!.FirstOrDefault(each => each.Name == community.Name) is not { HasNobodyElse: true }) return;
+        if (_isLeft || _made!.FirstOrDefault(each => each.Name == community.Name) is not { HasNobodyElse: true }) return;
         await Mediator.Send(new DeleteCommunityCommand(community.Name));
         await ReadAgainAsync();
         if (!_isLeft) Account.Say(L["Community deleted"]);

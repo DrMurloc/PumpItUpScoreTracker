@@ -70,14 +70,15 @@ the hero MUST stack the pitch, then the sign-in card, then the live numbers.
 - **THEN** they pass the hero, "See where you stand", "More than a tracker", "New mix. Same you." and "No account needed to look around", then the footer
 
 ### Requirement: WELCOME-004 The sign-in card
-The hero's sign-in card MUST be headed "Sign in", say "New here? Signing in creates your account automatically — no
-forms, no site password.", and offer three buttons in this order: Log In With Discord (`/Login/Discord`), Log In With
-Google (`/Login/Google`) and Log In With PIUGAME (`/PiuGameLogin`). Each button MUST carry the return address the
-visitor arrived with, when SIGNIN-008 keeps it. Under the buttons the card MUST say that the PIUGAME sign-in goes
-directly to the official PIU site and that the password is never stored or logged here; then "Already have an
-account? Any sign-in method you've linked works — and you can link more from your Account page." with a "Full Privacy
-Policy" link; and below the card "Just browsing?" with "Explore the tier lists" linking to `/TierLists`. PIU Scores
-treats the PIUGAME password as an import does (see IMPORT-014).
+The hero's sign-in card MUST be headed "Sign in" and tell a player whom a deletion or a merge has just signed out what
+happened (see DELDATA-013, MERGE-012). It MUST say "New here? Signing in creates your account automatically — no forms,
+no site password.", and offer three buttons in this order: Log In With Discord (`/Login/Discord`), Log In With Google
+(`/Login/Google`) and Log In With PIUGAME (`/PiuGameLogin`). Each button MUST carry the return address the visitor
+arrived with, when SIGNIN-008 keeps it. Under the buttons the card MUST say that the PIUGAME sign-in goes directly to
+the official PIU site and that the password is never stored or logged here; then "Already have an account? Any sign-in
+method you've linked works — and you can link more from your Account page." with a "Full Privacy Policy" link; and below
+the card "Just browsing?" with "Explore the tier lists" linking to `/TierLists`. PIU Scores treats the PIUGAME password
+as an import does (see IMPORT-014).
 
 #### Scenario: a visitor sent here by a page
 - **GIVEN** a visitor who is not signed in opens `/Login?returnUrl=/Developers`

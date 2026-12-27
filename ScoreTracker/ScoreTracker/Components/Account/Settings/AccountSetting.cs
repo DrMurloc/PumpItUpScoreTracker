@@ -12,7 +12,7 @@ public sealed record AccountSetting(string Name, Func<IStringLocalizer<App>, str
 
     public Func<AccountAnswers, bool> Warns { get; init; } = _ => false;
 
-    public Type? Part { get; init; }
+    public required Type Part { get; init; }
 
     public string? Tab { get; init; }
 
@@ -20,7 +20,7 @@ public sealed record AccountSetting(string Name, Func<IStringLocalizer<App>, str
 
     public AccountSetting Row => Under?.Row ?? this;
 
-    public string Address => $"/Account?{(Part == null ? $"tab={Tab}" : $"open={Name}")}";
+    public string Address => $"/Account?open={Name}";
 }
 
 public sealed record SettingGroup(Func<IStringLocalizer<App>, string> Name, IconName Icon, IReadOnlyList<AccountSetting> Settings);

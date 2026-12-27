@@ -15,6 +15,8 @@ internal interface IScoreJournalRepository
     Task<JournalSessionRows?> GetSessionGroupContaining(Guid userId, Guid sessionId,
         CancellationToken cancellationToken);
 
+    Task<JournalSessionRows?> GetLatestSessionGroup(Guid userId, MixEnum mix, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<ScoreJournalEntry>> GetChartHistories(Guid userId, IEnumerable<Guid> chartIds,
         CancellationToken cancellationToken);
 

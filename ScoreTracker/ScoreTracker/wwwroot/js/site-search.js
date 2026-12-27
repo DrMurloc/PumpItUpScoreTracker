@@ -146,13 +146,15 @@ window.siteSearch = (() => {
     function readPage(page) {
         const english = page.english ?? page;
         const words = [...new Set([...english.words, ...page.words])];
+        const oldNames = page.oldNames ?? [];
         return {
             row: { ...page, kind: 'page' },
             names: [page.name, english.name].map(fold),
+            oldNames: oldNames.map(name => ({ word: name, ...fold(name) })),
             fullName: page.under ? fold(`${page.under} ${english.name}`) : null,
             words: words.map(word => ({ word, ...fold(word) })),
             englishWords: english.words.filter(word => word.length > 4).map(fold),
-            everything: fold([page.name, english.name, page.under, english.line, page.line, ...words].join(' '))
+            everything: fold([page.name, english.name, page.under, english.line, page.line, ...oldNames, ...words].join(' '))
         };
     }
 
@@ -199,6 +201,10 @@ window.siteSearch = (() => {
         let found = { match: best(typed, page.names) };
         if (found.match > ANY_ORDER && page.fullName) {
             found.match = Math.min(found.match, Math.max(ANY_ORDER, match(typed, page.fullName)));
+        }
+        for (const name of page.oldNames) {
+            const its = match(typed, name);
+            if (its < found.match) found = { match: its, word: name.word };
         }
         for (const word of page.words) {
             const itself = word.letters === typed.letters ? START : NO_MATCH;
@@ -317,7 +323,7 @@ window.siteSearch = (() => {
         }
 
         function closestPages(typed) {
-            return matches(allPages, page => Math.min(...[...page.names, ...page.englishWords].map(name => lettersOff(typed, name))))
+            return matches(allPages, page => Math.min(...[...page.names, ...page.oldNames, ...page.englishWords].map(name => lettersOff(typed, name))))
                 .sort((a, b) => a.match - b.match
                     || Number(Boolean(b.entry.row.inMenu)) - Number(Boolean(a.entry.row.inMenu)))
                 .slice(0, 3);

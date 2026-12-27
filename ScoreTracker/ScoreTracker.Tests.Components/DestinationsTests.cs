@@ -46,7 +46,7 @@ public sealed class DestinationsTests
         "community-tools-developers", "developers-api-docs", "discord", "about", "about-privacy-policy", "account",
         "account-language", "account-site-theme", "account-public-profile", "account-choose-an-avatar",
         "account-download-scores", "account-rise-linked", "account-sign-in-methods", "account-api",
-        "account-peers-score-colors", "account-merge-accounts", "your-data-undo", "your-data-delete", "logout",
+        "account-peers-score-colors", "account-score-colors", "account-community-tools", "account-hardmode", "account-merge-accounts", "your-data-undo", "your-data-delete", "logout",
         "login"
     };
 
@@ -177,18 +177,19 @@ public sealed class DestinationsTests
     public void WhereTheNewAccountPageIsOnASettingIsFoundAtItsOwnAddress()
     {
         static string[] Addresses(DestinationViewer viewer) => Destinations.Offered(MixEnum.Phoenix2, viewer)
-            .Where(d => d.Under == "account" || d.Id == "account").Select(d => d.WhereItIsFor(viewer).Address).ToArray();
+            .Where(d => d.Group == DestinationGroup.Account && d.Id is not ("login" or "logout")).Select(d => d.WhereItIsFor(viewer).Address).ToArray();
 
         Assert.Equal(new[]
         {
             "/Account", "/Account?open=language", "/Account?open=theme", "/Account?open=visibility", "/Account?open=name",
-            "/Account?open=data", "/Account?tab=profile", "/Account?open=signin", "/Account?open=api", "/Account?open=peers",
-            "/Account/Merge"
+            "/Account?open=data", "/Account?open=rise", "/Account?open=signin", "/Account?open=api", "/Account?open=colors",
+            "/Account?open=peers", "/Account?open=tools", "/Account?open=hardmode", "/Account?open=merge", "/Account?open=undo",
+            "/Account?open=delete"
         }, Addresses(Player));
         Assert.Equal(new[]
         {
             "/Account", "/Account", "/Account", "/Account", "/Account", "/Account", "/Account", "/Account?tab=signin",
-            "/Account?tab=api", "/Account?tab=peers", "/Account/Merge"
+            "/Account?tab=api", "/Account?tab=peers", "/Account/Merge", "/Account/Data/Undo", "/Account/Data/Delete"
         }, Addresses(Player with { Sees = toggle => toggle != FeatureToggle.AccountPage }));
     }
 
@@ -251,7 +252,7 @@ public sealed class DestinationsTests
             foreach (var language in SupportedCultures.Codes())
             {
                 CultureInfo.CurrentUICulture = new CultureInfo(language);
-                foreach (var destination in Destinations.All)
+                foreach (var destination in Destinations.All.Concat(Destinations.All.Where(d => d.MovesTo != null).Select(d => d.WhereItIsFor(Player))))
                 {
                     asked.Texts.Clear();
                     var texts = destination.Texts(asked, MixEnum.Phoenix2);

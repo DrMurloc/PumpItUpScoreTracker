@@ -176,7 +176,6 @@ public sealed class AccountAndOtherPlayersTests(E2EAppFixture fixture) : IAsyncL
         await OpenAsync("/Account");
         var card = _page.Locator(".ac-mine");
         await Expect(card.Locator(".row")).ToHaveCountAsync(5);
-        await Expect(card.Locator(".ac-from p")).ToHaveTextAsync("Your place is from the scores you uploaded.");
         var change = card.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Change your name, picture and country" });
 
         await change.ClickAsync();

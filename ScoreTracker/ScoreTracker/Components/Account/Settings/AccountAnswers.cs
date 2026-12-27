@@ -38,7 +38,13 @@ public sealed record AccountAnswers(User User, MixEnum Mix)
 
     public bool ShowsHardmode { get; init; }
 
-    public bool IsRiseLinked { get; init; }
+    public bool? RiseLinkChosen { get; init; }
+
+    public bool HasScoreOnlyRiseOpens { get; init; }
+
+    public bool IsRiseLinked => RiseLinkChosen ?? HasScoreOnlyRiseOpens;
+
+    public bool IsRiseLinkedByScores => RiseLinkChosen == null && HasScoreOnlyRiseOpens;
 
     public bool SharesWithAllTools { get; init; }
 
@@ -67,9 +73,8 @@ public sealed record AccountAnswers(User User, MixEnum Mix)
         var settings = await settingsRead;
         var peers = PeerSourceSelection.Parse(Saved(PeerSourceSelection.SettingKey));
         var communitiesRead = CommunitiesAmong(peers, mediator);
-        var isRiseLinkedRead = RiseLink.Choice(Saved(RiseLink.SettingKey)) is { } choice
-            ? Task.FromResult(choice)
-            : RiseLinkProof.IsInTheScoresOf(me.Id, mediator);
+        var riseLinkChosen = RiseLink.Choice(Saved(RiseLink.SettingKey));
+        var scoreOnlyRiseOpensRead = riseLinkChosen == null ? RiseLinkProof.IsInTheScoresOf(me.Id, mediator) : Task.FromResult(false);
 
         var communities = await communitiesRead;
         return new AccountAnswers(await accountRead ?? me, mix)
@@ -81,7 +86,8 @@ public sealed record AccountAnswers(User User, MixEnum Mix)
             ScoreColors = ScoreColorSettings.Parse(Saved(ScoreColorSettings.SettingKey)),
             ShowsDifficultyGlow = Saved(DifficultyGlow.SettingKey) == null,
             ShowsHardmode = HardmodeOptIn.IsOn(settings),
-            IsRiseLinked = await isRiseLinkedRead,
+            RiseLinkChosen = riseLinkChosen,
+            HasScoreOnlyRiseOpens = await scoreOnlyRiseOpensRead,
             WaysIn = WaysOf((await loginsRead).Select(login => login.LoginProviderName)),
             Token = await tokenRead,
             Leaving = await leavingRead,
