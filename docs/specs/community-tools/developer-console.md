@@ -330,12 +330,12 @@ maintainer who deleted another maker's tool to Tool Review.
 - **THEN** the tool is gone from their tools
 - **AND** a request with its key is answered `401`
 
-### Requirement: CONSOLE-018 The API section lists the tool's keys
-The API section MUST list the tool's unrevoked keys, newest first, each with its name, `…` and its last four
-characters, the chip the table gives, "Never expires" or "Expires {date}", and "Never used" or "Last used {date and
-time}" - the last time it authenticated a request. A revoked key MUST NOT be listed.
+### Requirement: CONSOLE-018 A tool's keys
+The keys' panel MUST list the tool's unrevoked keys, newest first, each with its name, `…` and its last four
+characters, the tag the table gives, when it last authenticated a request or "Never used", "Expires {date}" or "Never
+expires", and, when the rate limit refused it in the last 24 hours, how often. A revoked key MUST NOT be listed.
 
-| The key | Chip |
+| The key | Tag |
 |---|---|
 | past its expiry | "Expired" |
 | expiring within 14 days | "Expires in {n} days", whole days rounded down |
@@ -343,13 +343,15 @@ time}" - the last time it authenticated a request. A revoked key MUST NOT be lis
 
 #### Scenario: an expired key
 - **GIVEN** the key "old-laptop" expired yesterday and was never revoked
-- **WHEN** the maker opens the API section
+- **WHEN** the maker opens the tool's keys
 - **THEN** "old-laptop" is listed with "Expired"
 
 ### Requirement: CONSOLE-019 A tool holds at most two live keys
-A tool MUST hold at most two live keys - unrevoked and not expired - so one can be replaced with no downtime. Creating
-a third MUST be refused with "A tool can have 2 keys live at once — enough to roll one without downtime. Revoke the one
-you are replacing first.", in English in every locale; a revoked or expired key MUST NOT count.
+A tool MUST hold at most two live keys - unrevoked and not expired - so one can be replaced with no downtime. While it
+holds two, the form that creates one MUST be gone, with words in its place saying that both places are taken and one
+has to be revoked first; creating a third all the same MUST be refused with "A tool can have 2 keys live at once —
+enough to roll one without downtime. Revoke the one you are replacing first.", in English in every locale. A revoked
+or expired key MUST NOT count.
 
 #### Scenario: an expired key does not count
 - **GIVEN** "Example Tracker" has one live key and one expired key
@@ -357,12 +359,14 @@ you are replacing first.", in English in every locale; a revoked or expired key 
 - **THEN** the key is created
 
 ### Requirement: CONSOLE-020 Creating a key, shown once
-The API section's "Create key" MUST open "Create API key", asking for a Key Name (required, up to 64 characters) and an
-expiry from the table, counted from the moment the key is created, and choosing "Never" MUST warn that the key stays
-valid until it is revoked by hand. A new key MUST be `piu_scores_live_` and 64 lowercase hexadecimal characters, shown
-once, under "Copy your key now", with a copy control, "Send it like this" giving `Authorization: Bearer` and the key,
-how to paste it into Swagger, and its expiry; PIU Scores MUST keep only a hash of it, so after "I've saved it" the key
-MUST NOT be readable anywhere again.
+Under the keys, "Create an API key", or "Create another key", MUST ask for a Key name (required, up to 64 characters)
+and when it expires, from the table, counted from the moment the key is created, and choosing "Never" MUST warn that
+the key stays valid until it is revoked by hand. A new key MUST be `piu_scores_live_` and 64 lowercase hexadecimal
+characters, shown in the form's place under "Copy your key now", with a copy control, "Send it like this" giving
+`Authorization: Bearer` and the key, how to paste it into Swagger, and its expiry. It MUST stay there until "I've
+saved it", also when the maker looks at another line of the tool in between, and leaving the tool before that MUST ask
+first. PIU Scores MUST keep only a hash of it, so after that, or after a reload, the key MUST NOT be readable anywhere
+again.
 
 | Expiry | The key expires |
 |---|---|
@@ -372,15 +376,19 @@ MUST NOT be readable anywhere again.
 | "1 year" | 365 days after |
 | "Never" | never (see APIAUTH-004) |
 
-#### Scenario: the key after the dialog closes
+#### Scenario: the key once it is saved
 - **GIVEN** the maker created the key "nightly-sync" and pressed "I've saved it"
-- **WHEN** they open the API section again
+- **WHEN** they open the tool's keys again
 - **THEN** "nightly-sync" shows only its last four characters
+#### Scenario: a look at another line
+- **GIVEN** the maker created the key "nightly-sync" and hasn't pressed "I've saved it"
+- **WHEN** they press the tool's "Invite links" line and then the key's line
+- **THEN** the whole key is still there to copy
 
 ### Requirement: CONSOLE-021 Revoking a key
-"Revoke" MUST ask first, under "Revoke {0}?", saying anything still using the key starts getting `401` at once and that
-a revoked key cannot be brought back; "Keep it" MUST change nothing, and "Revoke key" MUST revoke the key at once (see
-APIAUTH-004) and drop it from the list.
+"Revoke" MUST ask on the spot, "Revoke {key}?", saying anything still using the key starts getting `401` at once and
+that a revoked key cannot be brought back; "Keep it" MUST change nothing, and "Revoke key" MUST revoke the key at once
+(see APIAUTH-004) and drop it from the list and the picture.
 
 #### Scenario: revoked
 - **GIVEN** "Example Tracker" holds the key "nightly-sync"
@@ -420,12 +428,15 @@ against."
 - **WHEN** they open its page
 - **THEN** its first stop reads "0 players" and "only you"
 
-### Requirement: CONSOLE-024 The Code section fills its samples in
-The Code section MUST offer two groups of code sample, "API" and "Webhook", each in C#, Java, Python and TypeScript,
-with a copy control, and MUST fill them in from the tool as the table says. The API sample MUST list the players the
-tool may read and then read each one's best scores by id, follow `next` as the full address it is, wait out a `429`
-for its `Retry-After` and stop on any other failure. The Webhook sample MUST check the request header, answer a
-verification call with the verification secret and skip a delivery id it has already seen. The section MUST link to
+### Requirement: CONSOLE-024 Code filled in for the tool
+"Code for it" MUST offer two samples, "The tool asks" and "PIU Scores calls", each in C#, Java, Python and TypeScript,
+with a copy control, and the first MUST stand beside the keys too, the second beside the deliveries. They MUST be
+filled in from the tool as the table says. The first MUST list the players the tool may read and then read each one's
+best scores by id, follow `next` as the full address it is, wait out a `429` for its `Retry-After` and one second
+more, and stop on any other failure. The second MUST turn away a call without the request header, answer a
+verification call, which carries no delivery id, with the verification secret, skip a delivery id it has handled and a
+test delivery (see DELIVERY-006), save the scores under `changes` (see DELIVERY-003), ask for the rest where `next`
+says (see DELIVERY-004), and count a delivery as handled only once its scores are saved. The page MUST link to
 Swagger.
 
 | Value | Filled in with | When the tool has none |
@@ -433,14 +444,18 @@ Swagger.
 | the site's address | the address the page is served from | - |
 | the key | `piu_scores_live_`, `…` and the last four characters of the tool's newest unrevoked key, never the whole key | `piu_scores_live_…` |
 | the mix | one of the mixes the tool's webhook takes | `Phoenix2` |
-| the webhook's path | the path of the tool's webhook URL | `/hooks/piu`, and the Webhook group says "Set a delivery URL on the Webhooks section and this fills in with yours." |
+| the webhook's path | the path of the tool's webhook URL | `/hooks/piu`, and the page says "Give PIU Scores your server's address, and its path fills in here." |
 | the request header | `X-PIU-Scores-Token` (see HOOKS-007) | - |
 
 #### Scenario: the Python API sample
 - **GIVEN** "Example Tracker"'s newest key ends `ab12` and its webhook takes Phoenix 2 alone
-- **WHEN** its maker picks API and Python on the Code section
+- **WHEN** its maker picks Python under "Code for it"
 - **THEN** the sample sends `Bearer` with a key ending `…ab12`
 - **AND** reads each player's scores with `mix=Phoenix2`
+#### Scenario: a server built from the sample
+- **GIVEN** a server runs the webhook sample as it is printed, in any of the four languages, and saving one delivery's scores fails halfway
+- **WHEN** the same delivery is sent again
+- **THEN** the server saves its scores
 
 ### Requirement: CONSOLE-025 What needs the maker comes first
 Above what ran, a tool's page MUST list what the table gives, each in words with the button that leads to it, and MUST
@@ -480,3 +495,28 @@ has to agree to that one by one.
 - **WHEN** its maker turns the switch off
 - **THEN** the page says that it can't read 1,113 players any more
 - **AND** offers Undo
+
+### Requirement: CONSOLE-027 The guide for an AI agent, and the schema
+"Code for it" MUST offer "Download the guide" and "Download the schema". The guide MUST be one Markdown file named
+after the tool, `{tool}-piu-scores.md`, that holds what the table says, in English in every locale. It MUST be
+answered only to whoever may open the tool's page (see CONSOLE-001, CONSOLE-002), and to anyone else as an address no
+page answers. It MUST NOT hold a key, the request header's value or the verification secret, and the tool's webhook
+URL MUST be cut before its `?`. The schema MUST be the site's OpenAPI document (see APICONV-012), saved as
+`piu-scores-openapi.json`.
+
+| The guide holds | Taken from |
+|---|---|
+| how many players the tool reads and how they came, its keys by name and last four characters, its delivery mode, its mixes, and what is set and verified | the tool as it is saved |
+| the rules a tool keeps to, signing in, paging, limits and refusals, a delivery's body, verification and retries | the API's and the deliveries' own rules |
+| every endpoint a tool key can call, with its parameters | the site's OpenAPI document, when the guide is asked for |
+| both samples of CONSOLE-024 | in the language picked on the page |
+
+#### Scenario: someone else asks
+- **GIVEN** PlayerOne made "Example Tracker", and PlayerTwo is signed in and is not the maintainer
+- **WHEN** PlayerTwo opens the address of its guide
+- **THEN** the answer is `404`
+#### Scenario: an address with a key in it
+- **GIVEN** the webhook URL of "Example Tracker" is `https://tracker.example.com/hook?token=abc`
+- **WHEN** its maker downloads the guide
+- **THEN** the guide says `https://tracker.example.com/hook`
+- **AND** `abc` is nowhere in it
