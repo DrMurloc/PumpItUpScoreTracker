@@ -10,6 +10,6 @@ public static partial class OnAPanel
         return chart with { Song = chart.Song with { Name = WhoSingsIt().Replace(chart.Song.Name, string.Empty) } };
     }
 
-    [GeneratedRegex(@" \(?(?:feat|ft)\.? .*?(?=\)| - SHORT CUT| - FULL SONG|$)\)?", RegexOptions.IgnoreCase, 1_000)]
+    [GeneratedRegex(@" \(?(?:feat|ft)\.? .*?(?=\)| - SHORT CUT| - FULL SONG|$)\)?", RegexOptions.IgnoreCase, 10_000)]
     private static partial Regex WhoSingsIt();
 }

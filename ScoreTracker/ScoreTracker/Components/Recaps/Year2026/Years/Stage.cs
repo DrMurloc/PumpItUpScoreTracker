@@ -162,6 +162,6 @@ public sealed partial class Stage
         }).ToArray();
     }
 
-    [GeneratedRegex(@"\s+|(?<=^\p{L}{1,2}’)", RegexOptions.None, 1_000)]
+    [GeneratedRegex(@"\s+|(?<=^\p{L}{1,2}’)", RegexOptions.None, 10_000)]
     private static partial Regex BetweenTheWords();
 }

@@ -25,7 +25,7 @@ internal static class Welcome
         if (before.Length == 0) return null;
 
         var slide = new NameGotHereFirstSlide(before.TakeLast(WeeksDrawn)
-            .Select(week => new WeekOnTheBoards(TheirYear.DayOf(week.CompletedAt), week.Boards)).ToArray());
+            .Select(week => new WeekOnTheBoards(DateOnly.FromDateTime(week.CompletedAt.UtcDateTime), week.Boards)).ToArray());
         var bestThen = before.Min(week => week.BestPlace);
         var inTheWorld = WorldPlaces.BestOf(player.WorldPlaces.GetValueOrDefault(MixEnum.Phoenix2) ?? [], year.Year.Crowd.Charts.All);
         return inTheWorld?.Place <= bestThen
@@ -60,7 +60,7 @@ internal static class Welcome
         return new BroughtSlide(MixEnum.Phoenix2, year.Phoenix2.PassedCharts.Count)
         {
             Plays = ToTell(plays.Count),
-            Since = year.Phoenix2.DatedPlays.FirstOrDefault() is { } first ? TheirYear.DayOf(first.At) : null,
+            Since = year.Phoenix2.DatedPlays.FirstOrDefault() is { } first ? year.Clock.DayOf(first.At) : null,
             IsUndefeated = plays.Count is > 0 and < PlaysOfALongerStart && plays.All(play => !play.IsBroken),
             ChartsByName = ByName([year.Phoenix2]),
             ChartsOnRise = ToTell(year.ChartsOnRise),

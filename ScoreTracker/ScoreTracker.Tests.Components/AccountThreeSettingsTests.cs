@@ -22,6 +22,8 @@ public sealed class AccountThreeSettingsTests : AccountTestBase
 
     private static string Row(IRenderedFragment page, string name) => page.Find($"[data-row={name}] .note").TextContent.Trim();
 
+    private bool SaysThatItDidNotWork => JSInterop.Invocations.Any(call => call.Identifier == "PIU.toast" && $"{call.Arguments[1]}".Contains("That didn’t work."));
+
     private static Task Pick(IRenderedFragment page, string? key)
     {
         var picks = page.FindComponent<PicturePick>();
@@ -187,6 +189,38 @@ public sealed class AccountThreeSettingsTests : AccountTestBase
 
         Assert.Equal(new[] { AToken.ToString(), Header }, page.FindAll(".piu-code pre").Select(pre => pre.TextContent));
         Assert.Equal(2, page.FindAll(".piu-code [data-copy]").Count);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-023")]
+    public async Task AFirstTokenThatCouldNotBeMadeIsSaidAndThereIsNone()
+    {
+        Mediator.Setup(m => m.Send(It.IsAny<SetApiTokenCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException());
+        var page = Open("/Account?open=api");
+
+        await page.FindAll(".ac-acts button").Single(b => b.TextContent.Contains("New Token")).ClickAsync(new MouseEventArgs());
+
+        Assert.True(SaysThatItDidNotWork);
+        Assert.Equal(("Whoever has the token", "No API token"), (Corner(page), Row(page, "api")));
+        Assert.Null(page.Find(".ac-acts button").GetAttribute("aria-busy"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "ACCOUNT-023")]
+    [InlineData("ja-JP")]
+    [InlineData("auto")]
+    public async Task ALanguageThatCouldNotBeSavedIsSaidAndThePageStays(string language)
+    {
+        Settings["Culture"] = "es-ES";
+        UiSettings.Setup(u => u.SetSetting(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException());
+        UiSettings.Setup(u => u.ClearSetting(It.IsAny<string>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException());
+        var page = Open("/Account?open=language");
+
+        await page.InvokeAsync(() => page.FindComponent<Select<string>>().Instance.ValueChanged.InvokeAsync(language == "auto" ? SupportedCultures.Automatic : language));
+
+        Assert.True(SaysThatItDidNotWork);
+        Assert.EndsWith("/Account?open=language", Nav.Uri);
+        Assert.Equal("es-ES", page.FindComponent<Select<string>>().Instance.Value);
     }
 
     [Fact]

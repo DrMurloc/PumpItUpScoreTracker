@@ -1,5 +1,6 @@
 using Bunit;
 using Bunit.TestDoubles;
+using MediatR;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -37,6 +38,15 @@ public abstract class AccountTestBase : ComponentTestBase
 
     protected string[] Tools { get; set; } = Array.Empty<string>();
 
+    protected string[] ToolsIConnected { get; set; } = Array.Empty<string>();
+
+    protected bool IShareWithAllTools { get; set; }
+
+    protected CountryRecord[] Countries { get; } = new[] { "Brazil", "Chile", "United States of America" }
+        .Select(name => new CountryRecord(name, new Uri($"https://example.invalid/{name[..2].ToLowerInvariant()}.png"))).ToArray();
+
+    protected BoardAroundYou Board { get; set; } = new(Array.Empty<LeaderboardRow>(), Array.Empty<LeaderboardRow>(), true, null, new PlayerFigures(), Array.Empty<Name>());
+
     protected string[] Logins { get; set; } = { "Discord" };
 
     protected Guid? Token { get; set; }
@@ -60,7 +70,8 @@ public abstract class AccountTestBase : ComponentTestBase
 
         Mediator.Setup(m => m.Send(It.IsAny<GetUserUiSettingsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => new Dictionary<string, string>(Settings, StringComparer.OrdinalIgnoreCase));
-        Mediator.Setup(m => m.Send(It.IsAny<GetToolsReadingMeQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => Tools);
+        Mediator.Setup(m => m.Send(It.IsAny<GetToolsReadingMeQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => new ToolsReadingMe(IShareWithAllTools, ToolsIConnected.Select(tool => new ToolReadingMe(tool, true)).Concat(Tools.Select(tool => new ToolReadingMe(tool, false))).ToArray()));
         Mediator.Setup(m => m.Send(It.IsAny<GetExternalLoginsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => Logins.Select(login => new ExternalLoginRecord(login, "made-up")).ToArray());
         Mediator.Setup(m => m.Send(It.IsAny<GetUserApiTokenQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => Token);
@@ -74,9 +85,12 @@ public abstract class AccountTestBase : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetScoreSessionsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<ScoreSessionRecord>());
 
         Mediator.Setup(m => m.Send(It.IsAny<GetBrokenRecordCountsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<BrokenRecordCount>());
-        Mediator.Setup(m => m.Send(It.IsAny<GetCountryImagesQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<Name, Uri>());
+        Mediator.Setup(m => m.Send(It.IsAny<GetCountryImagesQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IRequest<IReadOnlyDictionary<Name, Uri>> query, CancellationToken _) => Countries.Where(country => ((GetCountryImagesQuery)query).Countries.Contains(country.Name)).ToDictionary(country => country.Name, country => country.ImagePath));
+        Mediator.Setup(m => m.Send(It.IsAny<GetCountriesQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(Countries);
+        Mediator.Setup(m => m.Send(It.IsAny<GetBoardAroundYouQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IRequest<BoardAroundYou> query, CancellationToken _) => Board with { SeesYou = ((GetBoardAroundYouQuery)query).IsPublic || ((GetBoardAroundYouQuery)query).Eyes.Whose != WhoseEyes.Anyone });
         Mediator.Setup(m => m.Send(It.IsAny<GetPeerSourceCatalogQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(PeerSourceCatalog.Empty);
-        IStandOnTheBoard(null, new PlayerFigures());
 
         Services.AddSingleton<TimeProvider>(Clock);
         Services.AddSingleton(Mock.Of<IUserRepository>(u => u.GetCountries(It.IsAny<CancellationToken>()) == Task.FromResult(Enumerable.Empty<CountryRecord>())));
@@ -89,13 +103,8 @@ public abstract class AccountTestBase : ComponentTestBase
         Toggles.Set(FeatureToggle.AccountPage, FeatureState.Live);
     }
 
-    protected void IStandOnTheBoard(int? place, PlayerFigures? figures)
-    {
-        Mediator.Setup(m => m.Send(It.IsAny<GetLeaderboardQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new LeaderboardPage(
-            new LeaderboardsSummary(DateTimeOffset.UnixEpoch, 200), Array.Empty<LeaderboardKind>(), LeaderboardKind.Pumbility,
-            LeaderboardFilter.Everyone, Array.Empty<LeaderboardRow>(), 200, 1, 4, place is { } at ? new LeaderboardStanding(at, 3) : null,
-            null, Array.Empty<Name>(), new BoardsSoFar(0, 0)) { Yours = figures });
-    }
+    protected static LeaderboardRow Row(int place, string name, PlayerFigures figures, string? country = null) => new(place,
+        new User(Guid.NewGuid(), Name.From(name), true, null, new Uri($"https://example.invalid/{name}.png"), country), new PlayerVisibility(true, false, true, false, Array.Empty<Name>()), 0, figures);
 
     protected void TheWindowIs(bool wide) => Script.Setup<bool>("start", _ => true).SetResult(wide);
 

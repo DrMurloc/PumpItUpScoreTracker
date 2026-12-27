@@ -11,6 +11,7 @@ internal sealed class PlayersYear
         new Dictionary<Guid, PassedChart>());
 
     private readonly Dictionary<Badge2026, MeasuredBadge?> _badges = new();
+    private readonly Lazy<OwnClock> _clock;
     private readonly Lazy<IReadOnlyList<bool>> _isWhole;
     private readonly Lazy<IReadOnlyList<RecapPlay>> _passes;
 
@@ -19,6 +20,7 @@ internal sealed class PlayersYear
         Player = player;
         Crowd = crowd;
         Phoenix2 = player.Scores.Mixes.GetValueOrDefault(MixEnum.Phoenix2) ?? Nothing;
+        _clock = new Lazy<OwnClock>(() => OwnDays.ClockOf(player));
         _isWhole = new Lazy<IReadOnlyList<bool>>(() => WholeSessions.Among(Phoenix2, player.Imports));
         _passes = new Lazy<IReadOnlyList<RecapPlay>>(() => PassesOf(Phoenix2));
     }
@@ -35,6 +37,8 @@ internal sealed class PlayersYear
     public Crowd Crowd { get; }
 
     public PlayerOnMix Phoenix2 { get; }
+
+    public OwnClock Clock => _clock.Value;
 
     public IReadOnlyList<RecapPlay> Passes => _passes.Value;
 
