@@ -688,6 +688,9 @@
   <data name="A quarter of lost runs end with a walk-off." xml:space="preserve">
     <value>망한 판 4번 중 1번은 중간에 내려옵니다.</value>
   </data>
+  <data name="a rival is on it" xml:space="preserve">
+    <value>라이벌 있음</value>
+  </data>
   <data name="A score is a number from 0 to 1,000,000." xml:space="preserve">
     <value>점수는 0부터 1,000,000 사이의 숫자입니다.</value>
   </data>
@@ -11593,6 +11596,12 @@
   <data name="Some step artists are mislabeled in the wild — we report what the community knows." xml:space="preserve">
     <value>일부 스텝 아티스트 표기는 부정확할 수 있습니다. 커뮤니티가 아는 정보를 표시합니다.</value>
   </data>
+  <data name="somebody from your communities is on it" xml:space="preserve">
+    <value>내 커뮤니티 멤버 있음</value>
+  </data>
+  <data name="somebody from {0} is on it" xml:space="preserve">
+    <value>{0} 플레이어 있음</value>
+  </data>
   <data name="Someone who left" xml:space="preserve">
     <value>탈퇴한 플레이어</value>
   </data>
@@ -12651,6 +12660,9 @@
   </data>
   <data name="The way Pass personalizes is being reworked, so this page waits for it rather than explaining the version being replaced." xml:space="preserve">
     <value>패스의 개인화 방식을 다시 만드는 중이라, 교체될 버전을 설명하는 대신 이 페이지는 기다립니다.</value>
+  </data>
+  <data name="The week’s charts" xml:space="preserve">
+    <value>주간 채보 목록</value>
   </data>
   <data name="The Whole Buffet" xml:space="preserve">
     <value>뷔페 한 바퀴</value>
@@ -13960,6 +13972,12 @@
   <data name="Weekly Charts — results and the new lineup" xml:space="preserve">
     <value>주간 채보 — 결과와 새 라인업</value>
   </data>
+  <data name="Weekly Charts: Daily" xml:space="preserve">
+    <value>데일리</value>
+  </data>
+  <data name="Weekly Charts: H. Doubles" xml:space="preserve">
+    <value>하프 더블</value>
+  </data>
   <data name="weeks" xml:space="preserve">
     <value>주</value>
   </data>
@@ -14553,6 +14571,9 @@
   </data>
   <data name="You" xml:space="preserve">
     <value>나</value>
+  </data>
+  <data name="You #{0}" xml:space="preserve">
+    <value>나 {0}위</value>
   </data>
   <data name="You against your level" xml:space="preserve">
     <value>내 레벨 대비 현재 위치</value>
@@ -15489,6 +15510,9 @@
   </data>
   <data name="YouTube embeds on your session for anyone who wants to watch." xml:space="preserve">
     <value>YouTube는 세션에 삽입되어 누구나 볼 수 있습니다.</value>
+  </data>
+  <data name="you’re #{0}" xml:space="preserve">
+    <value>나는 {0}위</value>
   </data>
   <data name="\* = reclears" xml:space="preserve">
     <value>\* = 재클리어</value>
@@ -16950,6 +16974,9 @@
   </data>
   <data name="{0}: digits only, no commas." xml:space="preserve">
     <value>{0}: 숫자만, 쉼표 없이.</value>
+  </data>
+  <data name="{0}: nobody yet" xml:space="preserve">
+    <value>{0}: 아직 없음</value>
   </data>
   <data name="{0}: PG Perfect Game · FC Full Combo · NM No Miss" xml:space="preserve">
     <value>{0}: PG 퍼펙트 게임 · FC 풀 콤보 · NM 노 미스</value>
