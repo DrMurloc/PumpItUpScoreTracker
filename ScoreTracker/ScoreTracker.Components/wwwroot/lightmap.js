@@ -1,6 +1,6 @@
 (() => {
   const MAP = '.piu-lightmap', PRESSED = `${MAP} [data-of]`, NOWHERE = '', { watch, draw: redraw, pick, inksOf, fit, shine, ring, dot, spread, yoursOf, write } = PIU.lights;
-  const ACROSS = 660, OPENS = 420, RINGS = 1300, FLIES = 1100, NEAR = 30, SOON = 1200, states = new WeakMap(), $ = (within, what) => within.querySelector(what);
+  const ACROSS = 660, OPENS = 420, RINGS = 1300, FLIES = 1100, NEAR = 30, SOON = 1200, SAME = .05, states = new WeakMap(), $ = (within, what) => within.querySelector(what);
   const of = map => states.get(map) ?? states.set(map, { plans: new Map(), shapes: new Map(), figures: new Map(), nodes: [], dots: [], gone: [], faint: [], wires: [], near: 0, frame: 0, flight: null, ping: null, you: map.dataset.you ?? NOWHERE }).get(map);
   const isAsleep = map => map.closest('[data-offline]') && !map.closest('[data-local]');
 
@@ -57,21 +57,22 @@
     const shape = { lights: lights.map(({ leaf, i, x, y }) => ({ key: leaf.key, i, x: x - (left + right) / 2, y: y - (top + bottom) / 2 })), wide: right - left, high: bottom - top }; of(map).shapes.set(key, shape); return shape;
   };
 
-  const settle = (boxes, wide, high, gap, most) => {
+  const settle = (all, wide, high, gap, most) => {
+    const boxes = all.map(({ x, y, w, h, tx = 0, ty = 0, isHeld = false }) => ({ x, y, w, h, tx, ty, isHeld, size: Math.sqrt(w * h) })), handBack = left => { boxes.forEach(({ x, y }, i) => Object.assign(all[i], { x, y })); return left; };
     const across = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), down = (a, b) => Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
     for (let turn = 0; turn < most; turn++) {
       const pull = turn < most * .35 ? .05 * (1 - turn / most / .35) : 0; let isTight = false;
       if (pull) for (const box of boxes) if (!box.isHeld) { box.x += (box.tx - box.w / 2 - box.x) * pull; box.y += (box.ty - box.h / 2 - box.y) * pull; }
       for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
         const a = boxes[i], b = boxes[j], aside = across(a, b) + gap; if (aside <= 0) continue; const under = down(a, b) + gap; if (under <= 0 || a.isHeld && b.isHeld) continue; if (Math.min(aside, under) > gap + .6) isTight = true;
-        const gives = a.isHeld ? 0 : b.isHeld ? 1 : Math.sqrt(b.w * b.h) / (Math.sqrt(a.w * a.h) + Math.sqrt(b.w * b.h)), isLoose = !pull && (i * 7 + j * 13 + turn) % 9 === 0, isSide = !isLoose && aside < under * 1.1, by = isLoose ? Math.min(5, under * .5) : (isSide ? aside : under) * .6;
+        const gives = a.isHeld ? 0 : b.isHeld ? 1 : b.size / (a.size + b.size), isLoose = !pull && (i * 7 + j * 13 + turn) % 9 === 0, isSide = !isLoose && aside < under * 1.1, by = isLoose ? Math.min(5, under * .5) : (isSide ? aside : under) * .6;
         const held = a.isHeld ? a : b.isHeld ? b : null, inland = held && (isSide ? held.x < 10 ? 1 : 0 : held.y < 10 ? 1 : -1) * (held === b ? 1 : -1);
-        const way = inland || (isSide ? Math.sign(a.x + a.w / 2 - b.x - b.w / 2) : Math.sign(a.y + a.h / 2 - b.y - b.h / 2)) || 1, side = isSide ? 'x' : 'y'; a[side] += way * by * gives; b[side] -= way * by * (1 - gives);
+        const way = inland || (isSide ? Math.sign(a.x + a.w / 2 - b.x - b.w / 2) : Math.sign(a.y + a.h / 2 - b.y - b.h / 2)) || 1, push = way * by; if (isSide) { a.x += push * gives; b.x -= push * (1 - gives); } else { a.y += push * gives; b.y -= push * (1 - gives); }
       }
       for (const box of boxes) if (!box.isHeld) { box.x = Math.max(2, Math.min(wide - box.w - 2, box.x)); box.y = Math.max(0, Math.min(high - box.h, box.y)); }
-      if (!isTight && !pull) return 0;
+      if (!isTight && !pull) return handBack(0);
     }
-    let left = 0; for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) left += Math.max(0, Math.min(across(boxes[i], boxes[j]), down(boxes[i], boxes[j]))); return left;
+    let left = 0; for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) left += Math.max(0, Math.min(across(boxes[i], boxes[j]), down(boxes[i], boxes[j]))); return handBack(left);
   };
 
   const inTwo = (name, px) => {
@@ -79,11 +80,11 @@
   };
   const waitingAt = (map, level) => { const by = $(map, ':scope > .waiting'); return by && (level === NOWHERE || by.dataset.also === level) ? by : null; };
   const planning = function* (map, { key: level, hasStates, places }, W, H) {
-    const { plans, figures } = of(map), waits = waitingAt(map, level), back = $(map, ':scope > .back'), id = [level, W, H, waits?.textContent, ...places.map(({ key, name, lights }) => `${key} ${name} ${lights}`)].join('|'), known = plans.get(id); if (known) return known;
+    const { figures } = of(map), waits = waitingAt(map, level);
     const isIn = level !== NOWHERE, isSmall = W < 480, isWide = W > 700 && H > 420, least = isSmall ? 34 : 40, peopled = places.filter(({ button }) => button), mat = peopled.find(({ isNotSet }) => isNotSet), isFirst = hasStates && peopled.length === 1;
     const own = places.filter(place => place !== mat), at = isIn ? lying(own) : new Map(own.map(place => [place, [place.across, place.down]])), way = waits && { w: Math.ceil(waits.offsetWidth), h: 46 };
     const hidden = waits?.hidden; if (hidden) { waits.hidden = false; way.w = Math.ceil(waits.offsetWidth); waits.hidden = true; }
-    let best = { left: Infinity };
+    let best = { left: Infinity }, was = Infinity;
     for (let pitch = isIn ? isWide ? hasStates ? 9 : 11 : 7.4 : isWide ? 10.5 : isSmall ? 6.2 : 7; pitch > 3; pitch *= .93) {
       const boxes = [...at].map(([place, [across, down]]) => {
         if (!place.button) return { letters: place.letters, w: isSmall ? 17 : isFirst ? 32 : 24, h: isSmall ? 12 : 16, tx: across * W, ty: down * H };
@@ -100,11 +101,16 @@
         if (way) { const isOver = foot + way.w > W - 2; boxes.push({ ...way, waits, isHeld: true, x: isOver ? 4 : foot, y: isOver ? box.y - way.h - 4 : H - way.h - 2 }); }
       } else if (way) boxes.push({ ...way, waits, tx: W * .36, ty: H * .5 });
       for (const box of boxes) if (!box.isHeld) { box.x = box.tx - box.w / 2; box.y = box.ty - box.h / 2; }
-      const left = settle(boxes, W, H, isWide ? 5 : 2, hasStates ? 700 : 900); if (left < best.left) best = { boxes, left, pitch }; if (left < 2) break; yield;
+      const left = settle(boxes, W, H, isWide ? 5 : 2, hasStates ? 700 : 900); if (left < best.left) best = { boxes, left, pitch }; if (left < 2 || Math.abs(left - was) < SAME) break; was = left; yield;
     }
-    plans.set(id, best); return best;
+    return best;
   };
-  const planOf = (...all) => { const steps = planning(...all); let step; do step = steps.next(); while (!step.done); return step.value; };
+  const planFor = (map, level, W, H) => {
+    const { plans } = of(map), id = [level.key, W, H, waitingAt(map, level.key)?.textContent, ...level.places.map(({ key, name, lights }) => `${key} ${name} ${lights}`)].join('|');
+    if (!plans.has(id)) plans.set(id, { steps: planning(map, level, W, H), best: null }); return plans.get(id);
+  };
+  const goOn = plan => { plan.best = plan.steps.next().value ?? null; };
+  const planOf = (...all) => { const plan = planFor(...all); while (!plan.best) goOn(plan); return plan.best; };
 
   const over = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
   const sizeOf = map => {
@@ -195,7 +201,7 @@
   const step = (map, t) => {
     const s = of(map), { flight } = s, fast = PIU.calm() ? 1 : .2; s.frame = 0; if (!map.isConnected) return;
     if (flight) {
-      flight.start ??= t; const done = Math.min(1, Math.max(0, t - flight.start) / ACROSS), eased = done < .5 ? 4 * done ** 3 : 1 - (2 - 2 * done) ** 3 / 2; flight.eased = eased; s.near = flight.from + (flight.to - flight.from) * eased;
+      flight.start ??= performance.now(); const done = Math.min(1, Math.max(0, t - flight.start) / ACROSS), eased = done < .5 ? 4 * done ** 3 : 1 - (2 - 2 * done) ** 3 / 2; flight.eased = eased; s.near = flight.from + (flight.to - flight.from) * eased;
       for (const each of [...s.dots, ...s.gone]) if (each.trip) { const { x0, x1, y0, y1, r0, r1, comes } = each.trip; each.x = x0 + (x1 - x0) * eased; each.y = y0 + (y1 - y0) * eased; each.size = r0 + (r1 - r0) * eased; if (comes !== undefined) each.shows = comes ? eased : 1 - Math.min(1, eased * 1.6); }
       if (done === 1) land(map);
     }
@@ -261,7 +267,7 @@
   const whenIdle = window.requestIdleCallback ?? (work => setTimeout(work, 200));
   const ahead = map => {
     const s = of(map); clearTimeout(s.soon); s.soon = setTimeout(() => {
-      const next = [...read(map).levels.values()].map(level => planning(map, level, s.W, s.H)), work = () => { if (!next.length || !map.isConnected) return; if (next[0].next().done) next.shift(); whenIdle(work); }; whenIdle(work);
+      const next = [...read(map).levels.values()].map(level => planFor(map, level, s.W, s.H)), work = () => { while (next[0]?.best) next.shift(); if (!next.length || !map.isConnected) return; goOn(next[0]); whenIdle(work); }; whenIdle(work);
     }, SOON);
   };
 

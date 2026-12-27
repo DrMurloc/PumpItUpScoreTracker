@@ -68,6 +68,13 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
 
     private const string CountsMeasuredNames = "window.measured = new Set(); const real = CanvasRenderingContext2D.prototype.measureText; CanvasRenderingContext2D.prototype.measureText = function (words) { measured.add(words); return real.call(this, words); };";
 
+    private const string CountsTheSizesTried = """
+        window.whenIdle = null; window.requestIdleCallback = work => { whenIdle = work; };
+        window.tried = 0; const sizes = Object.getPrototypeOf(Object.getPrototypeOf((function* () {})())), { next } = sizes; sizes.next = function (...all) { tried++; return next.apply(this, all); };
+        """;
+
+    private const string OneFrameHasAnOldTime = "window.isLate = false; const frame = window.requestAnimationFrame; window.requestAnimationFrame = tell => frame(time => { const by = isLate ? 5000 : 0; isLate = false; tell(time - by); });";
+
     [Theory]
     [Trait("Verifies", "GAMELIB-030")]
     [InlineData(Engine.Chrome)]
@@ -177,6 +184,52 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Of("europe")).ToBeFocusedAsync();
         await Expect(Page.Locator("#map .back")).ToBeHiddenAsync();
         Assert.Equal("[[null,\"Step Society\"],[\"europe\",\"Step Society\"],[\"europe\",null],[null,null]]", await HeardAsync());
+    }
+
+    [Theory]
+    [Trait("Verifies", "GAMELIB-031")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ComingCloserIsSeenWhenItsFirstFrameIsLate(Engine engine)
+    {
+        await OpenMapAsync(engine, before: async page =>
+        {
+            await page.Clock.InstallAsync();
+            await page.AddInitScriptAsync(OneFrameHasAnOldTime);
+        });
+        await StopTheClockAsync();
+
+        await Page.EvaluateAsync("window.isLate = true");
+        await Of("europe").ClickAsync();
+        await Page.Clock.RunForAsync(200);
+
+        Assert.False(await Page.EvaluateAsync<bool>("window.isLate"));
+        await Expect(Map).ToHaveAttributeAsync("data-flies", "");
+    }
+
+    [Theory]
+    [Trait("Verifies", "GAMELIB-031")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task OnAnUnfoldedPhoneTheStatesTryNoSizeInVainAndAPressCarriesOnWhatHasBegun(Engine engine)
+    {
+        const int mostSizes = 6, begun = 2;
+        await OpenMapAsync(engine, before: page => page.AddInitScriptAsync(CountsTheSizesTried));
+        await FoldToAsync(750, 740);
+
+        var alone = await TriedOnAPressAsync(0);
+        var carriedOn = await TriedOnAPressAsync(begun);
+
+        Assert.InRange(alone, begun + 1, mostSizes);
+        Assert.Equal(alone - begun, carriedOn);
+
+        async Task<int> TriedOnAPressAsync(int ahead)
+        {
+            await Page.ReloadAsync();
+            await Page.WaitForFunctionAsync(IsLaid);
+            await Page.WaitForFunctionAsync("window.whenIdle !== null");
+            return await Page.EvaluateAsync<int>("ahead => { while (ahead--) whenIdle(); tried = 0; document.querySelector('#map [data-of=us]').click(); return tried; }", ahead);
+        }
     }
 
     [Theory]
