@@ -106,6 +106,7 @@ public sealed class AccountAvatarTests(E2EAppFixture fixture) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-021")]
     [Trait("Verifies", "AVATAR-002")]
     [Trait("Verifies", "AVATAR-006")]
     [Trait("Verifies", "AVATAR-008")]
@@ -162,6 +163,11 @@ public sealed class AccountAvatarTests(E2EAppFixture fixture) : IAsyncLifetime
         await IsWornAsync(inTheWindow: PictureOf(5), elsewhere: PictureOf(7));
         Assert.Equal((PictureOf(7), true), await StoredAsync());
 
+        await _page.EvaluateAsync("() => document.activeElement.blur()");
+        await _page.SetViewportSizeAsync(411, 860);
+        await Expect(_page.Locator("#account-setting:modal .ac-picker")).ToHaveCountAsync(1);
+        await IsWornAsync(inTheWindow: PictureOf(5), elsewhere: PictureOf(7));
+
         await _page.GotoAsync("/About");
         await IsInTheAppBarAsync(PictureOf(7));
     }
@@ -179,6 +185,9 @@ public sealed class AccountAvatarTests(E2EAppFixture fixture) : IAsyncLifetime
         await Tile(9).ClickAsync();
         await IsWornAsync(inTheWindow: PictureOf(9), elsewhere: AtFirst);
         await Expect(OnTheCard).ToHaveAttributeAsync("src", AtFirst);
+        await Tile(9).ClickAsync();
+        await Expect(Tile(9).Locator("input")).ToBeCheckedAsync();
+        await IsWornAsync(inTheWindow: PictureOf(9), elsewhere: AtFirst);
         await _page.GoBackAsync();
         await Expect(Pane).ToHaveCountAsync(0);
 
