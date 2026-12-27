@@ -229,8 +229,7 @@ a signed-in player (see RAND-005, RAND-007).
 `POST Preferences/Set` MUST take a form `key` and `value` from a signed-in player and save it on their account (see
 ACCOUNT-014), answering `204` with no body, when `value` is not blank and `key` begins with `Density__` or
 `WeeklyCharts__` in exactly that letter case; any other request from a signed-in player MUST be answered `400` and
-save nothing. A request from a visitor who is not signed in MUST save nothing. The Weekly Charts page sends its
-density (see WEEKLY-010) and its Relevant players switch (see WEEKLY-011) this way.
+save nothing. A request from a visitor who is not signed in MUST save nothing.
 
 | Request from a signed-in player | Answer |
 |---|---|

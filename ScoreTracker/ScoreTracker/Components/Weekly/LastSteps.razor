@@ -1,0 +1,24 @@
+@using ScoreTracker.Domain.Services
+@using ScoreTracker.Web.Services.Localization
+
+<section class="wk-steps">
+    <h3 class="piu-eyebrow">@L["Your last Daily Steps"]</h3>
+    <ul>
+        @foreach (var (chart, step) in Steps)
+        {
+            <li>
+                <ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="Mix" Size="ArtSize.Tile" />
+                <span class="on">@ShortDate.Of(PlayDay.Of(step.ForDate))</span>
+                <b>@L["#{0}", step.Place]</b>
+                <small>@L["of {0}", step.TotalPlayers.ToString("N0")]</small>
+                <Score Value="new ScoreEntry(step.Score, step.IsBroken ? ScoreResult.Broken : step.Plate)" Mix="Mix" Size="LibrarySize.Small" />
+            </li>
+        }
+    </ul>
+</section>
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<PastStep> Steps { get; set; } = [];
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+}

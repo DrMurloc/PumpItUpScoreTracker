@@ -65,7 +65,7 @@ public sealed class ChallengeDialogHostTests : ComponentTestBase
         return chart;
     }
 
-    private async Task<IRenderedFragment> OpenRecord(MixEnum mix, Chart chart, bool isDaily)
+    private async Task<IRenderedFragment> OpenRecord(MixEnum mix, Chart chart, bool isDaily, bool onTheOpenBoard = false)
     {
         var cut = Render(builder =>
         {
@@ -73,6 +73,7 @@ public sealed class ChallengeDialogHostTests : ComponentTestBase
             builder.CloseComponent();
             builder.OpenComponent<ChallengeDialogHost>(1);
             builder.AddComponentParameter(2, nameof(ChallengeDialogHost.Mix), mix);
+            if (onTheOpenBoard) builder.AddComponentParameter(3, nameof(ChallengeDialogHost.OnTheOpenBoard), true);
             builder.CloseComponent();
         });
         var host = cut.FindComponent<ChallengeDialogHost>();
@@ -104,6 +105,22 @@ public sealed class ChallengeDialogHostTests : ComponentTestBase
             cut.FindComponents<MudSelectItem<string>>().Select(i => i.Instance.Value!).ToArray());
         Assert.Equal("NM", cut.FindComponent<MudSelect<string>>().Instance.Value);
         Assert.DoesNotContain(PiugameLine, cut.Markup);
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKLY-005")]
+    [InlineData(false, true, "challengeBoard.register")]
+    [InlineData(true, false, "weeklyCharts.register")]
+    public async Task OnTheOpenBoardTheSameFormHasNoPhotoAndAnswersTheNewPagesScriptAlone(bool onTheOpenBoard, bool hasPhoto, string script)
+    {
+        var cut = await OpenRecord(MixEnum.Phoenix2, GivenChart(MixEnum.Phoenix2, ChartType.Single, 21), isDaily: false, onTheOpenBoard);
+
+        Assert.Contains(PiugameLine, cut.Markup);
+        Assert.Equal(hasPhoto, cut.Markup.Contains("Add photo"));
+        Assert.Equal(hasPhoto, cut.Markup.Contains("Optional — a photo is your proof"));
+        Assert.Equal(hasPhoto, cut.Markup.Contains("Suspected cheaters will be required"));
+        Assert.Equal(new[] { script }, JSInterop.Invocations.Select(call => call.Identifier).Where(name => name.EndsWith(".register", StringComparison.Ordinal)));
+        Mediator.Verify(m => m.Send(It.IsAny<GetMyRivalsQuery>(), It.IsAny<CancellationToken>()), onTheOpenBoard ? Times.Never() : Times.AtLeastOnce());
     }
 
     [Fact]

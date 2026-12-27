@@ -18,6 +18,8 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - CMTY-004 What each viewer may do from the directory (removed 2026-12-26): joining and leaving moved to the cards of the map. Replaced by CMAP-008.
 - COMMENT-005 The maintainer is told the tab is a preview (removed 2026-12-20): chart comments have no switch any more.
 - CPAGE-016 Where chart comments are off, only the maintainer sees them (removed 2026-12-20): chart comments have no switch any more.
+- DAILY-009 The Daily Step card on /WeeklyCharts (removed 2026-12-27): it is one of the page's boards. Replaced by WEEKPAGE-008.
+- DAILY-012 Your Daily Step History (removed 2026-12-27): it stands under the Daily Step's board. Replaced by WEEKPAGE-008.
 - DECK-005 `rebuild-recaps` works everybody out every day (removed 2026-12-26): each recap is worked out once and follows its player after that. Replaced by DECK-027.
 - DECK-006 One run at a time, and never an older recap over a newer one (removed 2026-12-26): no run works everybody out any more. Replaced by DECK-028.
 - DETAILS-009 Comments for the maintainer alone when comments are switched off (removed 2026-12-20): chart comments have no switch any more.
@@ -45,3 +47,8 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - SEARCH-010 Picking a row opens its page (removed 2026-12-24): there are more kinds of row. Replaced by SEARCH-026.
 - SEARCH-011 The search runs once typing pauses (removed 2026-12-24): only players wait for a pause. Replaced by SEARCH-022.
 - SPECTATE-009 The page's words are in English in every language (removed 2026-12-20): they are translated. Replaced by SPECTATE-010.
+- WEEKLY-010 What a chart's card and leaderboard show (removed 2026-12-27): the page shows one whole board in place of cards. Replaced by WEEKPAGE-001.
+- WEEKLY-011 Relevant players hides the entries outside a chart's band (removed 2026-12-27): every list shows everybody. Replaced by WEEKLY-027.
+- WEEKLY-013 Calibrated players open on their suggested charts (removed 2026-12-27): every chart is on the page, and one that suits the reader opens first. Replaced by WEEKPAGE-004.
+- WEEKLY-020 The week is in the page's first response (removed 2026-12-27): there is one view and it holds every row. Replaced by WEEKPAGE-003.
+- WEEKLY-024 On a phone the page docks its jump links (removed 2026-12-27): the week's charts lie in the bar. Replaced by WEEKPAGE-002.

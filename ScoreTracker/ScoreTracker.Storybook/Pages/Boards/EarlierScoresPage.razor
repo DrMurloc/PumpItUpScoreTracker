@@ -1,0 +1,35 @@
+<Example Of="typeof(Examples.EarlierScores.UnderAThinBoard)" Title="Each has the day it was set, and no place. The button brings the other 29." Phone="true" />
+
+<Section Title="Only a group">
+    <p>Each score is in the page once and says in which groups it shows. A group has a first four of its own, a count of its own on the button, and never its own sign.</p>
+    <Example Of="typeof(Examples.EarlierScores.OneCommunity)" Phone="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="300">
+        <State Label="Four or fewer" Note="No button"><div class="pg-before"><EarlierScores Scores="SampleOpenBoard.Before.Take(3).ToArray()" Mix="MixEnum.Phoenix2" Title="Best scores from before" /></div></State>
+        <State Label="On RISE"><div class="pg-before"><EarlierScores Scores="SampleOpenBoard.Before.Skip(1).Take(2).ToArray()" Mix="MixEnum.Rise" Title="Best scores from before" Note="Rivals, not on this week’s board" /></div></State>
+        <State Label="No room for a name"><div class="pg-before"><EarlierScores Scores="@LongNames" Mix="MixEnum.Phoenix2" Title="Best scores from before" /></div></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="A day where a place would be" Note="Nobody takes it for an entry."><div class="pg-before"><EarlierScores Scores="SampleOpenBoard.Before.Take(2).ToArray()" Mix="MixEnum.Phoenix2" Title="Best scores from before" /></div></Do>
+        <Dont Title="Not in the board" Note="Then somebody who hasn’t played this week is #1."><div class="pg-before"><Panel Flush="true"><Board Rows="AsRows" Columns="Score" Count="2" Empty="" aria-label="Older scores as rows" /></Panel></div></Dont>
+    </Duo>
+</Section>
+
+<style>
+.pg-before{width:100%;text-align:start}
+</style>
+
+@code {
+    private static readonly EarlierScore[] LongNames = [SampleOpenBoard.Before[1] with { Player = SamplePlayers.LongestName }, SampleOpenBoard.Before[2] with { Player = SamplePlayers.WhoLeft, Mark = PlayerMark.None }];
+
+    private static readonly WeekEntry[] AsRows = SampleOpenBoard.Before.Take(2).Select((score, at) => new WeekEntry(score.Player, new ScoreEntry(score.Score), 0) { Place = at + 1 }).ToArray();
+
+    private static readonly Column<WeekEntry>[] Score = [new("Score", entry => @<Score Value="entry.Score" Mix="entry.Mix" Size="Size.Small" />)];
+
+    internal static readonly RenderFragment Picture = @<EarlierScores Scores="SampleOpenBoard.Before.Take(3).ToArray()" Mix="MixEnum.Phoenix2" Title="Best scores from before" />;
+}

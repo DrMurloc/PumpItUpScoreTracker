@@ -46,6 +46,44 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
         }
     }
 
+    [Fact]
+    [Trait("Verifies", "WEEKPAGE-012")]
+    public async Task WhoIsFromACountryAreThePublicAccountsThatHaveIt()
+    {
+        var (first, second) = (await Account("Peru", true), await Account("Peru", true));
+        await Account("Peru", false);
+        await Account("Chile", true);
+        await Account(null, true);
+
+        var players = await Users.GetPublicUserIdsFrom("Peru");
+
+        Assert.Equal(new[] { first, second }.Order(), players.Order());
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKPAGE-015")]
+    public async Task WhoeverIsAskedForComesTogetherWithThePublicAccountsOfACountryAndAPrivateOneOnlyWhenAskedFor()
+    {
+        var (peruvian, hidden, chilean) = (await Account("Peru", true), await Account("Peru", false), await Account("Chile", false));
+        await Account("Peru", false);
+        await Account("Chile", true);
+
+        var players = await Users.GetUsersAndPublicOnesFrom("Peru", [hidden, chilean, Guid.NewGuid()]);
+
+        Assert.Equal(new[] { (peruvian, true), (hidden, false), (chilean, false) }.Order(), players.Select(player => (player.Id, player.IsPublic)).Order());
+        Assert.Equal(new[] { peruvian }, (await Users.GetUsersAndPublicOnesFrom("Peru", [])).Select(player => player.Id));
+    }
+
+    private EFUserRepository Users => new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()));
+
+    private async Task<Guid> Account(string? country, bool isPublic)
+    {
+        var id = await _seed.SeedUserAsync(isPublic: isPublic);
+        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        await database.User.Where(u => u.Id == id).ExecuteUpdateAsync(u => u.SetProperty(x => x.CountryName, country));
+        return id;
+    }
+
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 

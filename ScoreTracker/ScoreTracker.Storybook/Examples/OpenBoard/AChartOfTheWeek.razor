@@ -1,0 +1,18 @@
+<OpenBoard Chart="SampleOpenBoard.Chart" Eyebrow="12 players, 3 since yesterday">
+    <Story><PlayerFace Player="SamplePlayers.Twistr" Hidden="true" /><span><b translate="no">TWISTR</b> passed you<small>&nbsp;· <Time At="SampleOpenBoard.Week[1].At" As="TimeStyle.InWeek" /></small></span></Story>
+    <Actions><Button Size="Size.Small" Icon="IconName.Add">Record</Button></Actions>
+    <ChildContent>
+        <Board Rows="SampleOpenBoard.Week" Columns="_columns" Count="SampleOpenBoard.Week.Count" Empty="" aria-label="Digitalis, Single 21">
+            <UnderYou><b>3,311</b> to #5</UnderYou>
+        </Board>
+    </ChildContent>
+    <Foot><SignKey Marks="SampleOpenBoard.Marks" Country="@SampleOpenBoard.Country" Flag="@SampleOpenBoard.Flag" Imported="true" /></Foot>
+</OpenBoard>
+
+@code {
+    private static readonly Column<WeekEntry>[] _columns =
+    [
+        new("When", entry => @<Time At="entry.At" As="TimeStyle.InWeek" />) { Drop = 2, Brief = "{0}", Quiet = true },
+        new("Score", entry => @<Score Value="entry.Score" Mix="entry.Mix" />)
+    ];
+}

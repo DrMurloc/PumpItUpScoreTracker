@@ -1,0 +1,178 @@
+using System.Globalization;
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using ScoreTracker.Catalog.Contracts.Queries;
+using ScoreTracker.Communities.Contracts.Queries;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
+using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Identity.Contracts.Queries;
+using ScoreTracker.Rivals.Contracts;
+using ScoreTracker.Rivals.Contracts.Queries;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.WeeklyChallenge.Contracts;
+using ScoreTracker.WeeklyChallenge.Contracts.Queries;
+using ScoreTracker.Web.Components.Challenges;
+using ScoreTracker.Web.Components.Weekly;
+using ScoreTracker.Web.Pages.Competition;
+using ScoreTracker.Web.Services;
+using ScoreTracker.Web.Services.HomeDashboard;
+using Xunit;
+using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
+
+namespace ScoreTracker.Tests.Components.Weekly;
+
+public sealed class WeeklyChartsPageTests : ComponentTestBase
+{
+    private static readonly DateTimeOffset LastRotation = new(2026, 7, 6, 5, 0, 0, TimeSpan.Zero);
+
+    private readonly Chart _chart = WeekOf.Chart(ChartType.Single, 21, "Hi Bi");
+
+    public WeeklyChartsPageTests()
+    {
+        ComponentFactories.AddStub<ChallengeDialogHost>();
+        ComponentFactories.AddStub<NotYetFeatured>();
+        Services.AddSingleton(Mock.Of<IUserRepository>());
+        Services.AddScoped<ShellContext>().AddScoped<ChartCatalogCache>().AddScoped<CommunityGlowReader>();
+        SetRendererInfo(new RendererInfo("Static", false));
+        MixIs(MixEnum.Phoenix2);
+        Answer<GetChartsQuery, IEnumerable<Chart>>([_chart]);
+        Answer<GetPastWeeklyDatesQuery, IEnumerable<DateTimeOffset>>([LastRotation]);
+        Answer<GetAlreadyPlayedWeeklyChartsQuery, IEnumerable<Guid>>([]);
+        Answer<GetWeeklyBoardQuery, WeeklyBoardView>(new WeeklyBoardView([new WeeklyBoardChartSummary(_chart.Id, WeekOf.End, 0, [], null, false, [], 0)], true, false));
+        Answer<GetMonthlyLeaderboardQuery, MonthlyLeaderboardView>(new MonthlyLeaderboardView([], 1, 4, null, null));
+        Answer<GetUserDailyStepHistoryQuery, IEnumerable<DailyStepHistoryRecord>>([]);
+        Answer<GetMyCommunitiesQuery, IEnumerable<CommunityOverviewRecord>>([]);
+        Answer<GetMyRivalsQuery, IReadOnlyList<RivalSubject>>([]);
+        Answer<GetWeekQuery, WeekView>(WeekOf.Boards(new WeekBoard(_chart, [WeekOf.Row(1, WeekOf.Player("PlayerOne", country: "Brazil"), 990_000)])));
+        Answer<GetCountryImagesQuery, IReadOnlyDictionary<Name, Uri>>(new Dictionary<Name, Uri>());
+    }
+
+    [Theory]
+    [InlineData(FeatureState.Dark, true, false)]
+    [InlineData(FeatureState.SemiDark, true, true)]
+    [InlineData(FeatureState.SemiDark, false, false)]
+    [InlineData(FeatureState.Live, false, true)]
+    public void TheToggleAloneChoosesBetweenTheTwoPages(FeatureState state, bool isOwner, bool isNew)
+    {
+        Toggles.Set(FeatureToggle.OpenBoard, state);
+        if (isOwner) SignIn(Owner);
+
+        ExpectTheNewPage(Open(), isNew);
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-005")]
+    [InlineData("?week=2026-07-06")]
+    [InlineData("?pool=1")]
+    [InlineData("?chart=daily")]
+    [InlineData("?type=CoOp")]
+    public void EveryAddressPeopleHaveOpensTheNewPageAndWithTheToggleOffTodays(string query)
+    {
+        ExpectTheNewPage(Open(query), false);
+
+        Toggles.Set(FeatureToggle.OpenBoard, FeatureState.Live);
+
+        ExpectTheNewPage(Open(query), true);
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKLY-012")]
+    [InlineData("?week=2026-07-06", "2026-07-06")]
+    [InlineData("?week=2026-07-06T05:00:00Z&chart=s21", "2026-07-06")]
+    [InlineData("?week=nonsense", null)]
+    [InlineData("?week=", null)]
+    public void TheWeekInTheAddressIsTheOneAskedFor(string query, string? week)
+    {
+        Toggles.Set(FeatureToggle.OpenBoard, FeatureState.Live);
+
+        Open(query);
+
+        Assert.Equal(new GetWeekQuery(MixEnum.Phoenix2, null, week == null ? null : DateOnly.Parse(week, CultureInfo.InvariantCulture)), Mediator.Invocations.Select(asked => asked.Arguments[0]).OfType<GetWeekQuery>().Single());
+    }
+
+    [Theory]
+    [InlineData(FeatureState.Dark)]
+    [InlineData(FeatureState.Live)]
+    public void AMixWithoutABoardSaysSoOnBoth(FeatureState state)
+    {
+        Toggles.Set(FeatureToggle.OpenBoard, state);
+        MixIs(MixEnum.XX);
+
+        var page = Open();
+
+        Assert.Contains("Boards run per mix, and this one doesn't have its own rotation yet.", page.Markup);
+        Assert.Empty(page.FindAll(".wk-page"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKPAGE-003")]
+    public void SearchEnginesGetTheSameListFromBothPages()
+    {
+        var before = ListOf(Open());
+        Toggles.Set(FeatureToggle.OpenBoard, FeatureState.Live);
+
+        Assert.Equal(before, ListOf(Open()));
+        Assert.Contains("Hi Bi", before);
+    }
+
+    [Fact]
+    public void TheNewPageAsksOneQuestionAndForTheFlagsOfWhoIsOnIt()
+    {
+        Toggles.Set(FeatureToggle.OpenBoard, FeatureState.Live);
+        SignIn(WeekOf.Player("PlayerSeven", country: "Peru"));
+
+        Open("?chart=s21");
+
+        Assert.Equal(new object[] { new GetWeekQuery(MixEnum.Phoenix2, CurrentUser.Object.User.Id, Country: "Peru") }, Mediator.Invocations.Select(asked => asked.Arguments[0]).Where(asked => asked is not GetCountryImagesQuery));
+        Assert.Equal(new Name[] { "Brazil", "Peru" }, Mediator.Invocations.Select(asked => asked.Arguments[0]).OfType<GetCountryImagesQuery>().Single().Countries);
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-005")]
+    [InlineData("?who=rivals", "Rivals")]
+    [InlineData("?community=example%20crew&chart=s21", "Example Crew")]
+    [InlineData("?community=Second Crew", "Everyone")]
+    public void TheAddressOfAGroupReachesThePage(string query, string picked)
+    {
+        Toggles.Set(FeatureToggle.OpenBoard, FeatureState.Live);
+        var (me, friend) = (WeekOf.Player("PlayerSeven"), WeekOf.Player("PlayerSix"));
+        SignIn(me);
+        Answer<GetWeekQuery, WeekView>(WeekOf.InGroups(WeekOf.Boards(new WeekBoard(WeekOf.Chart(ChartType.Single, 21), [WeekOf.Row(1, friend, 990_000)])), me,
+            (WeekCrowd.Rivals, null, [friend]), (WeekCrowd.Community, "Example Crew", [friend])));
+
+        Assert.Equal(picked, Open(query).Find(".wk-who [aria-current]").TextContent.Trim());
+    }
+
+    private static void ExpectTheNewPage(IRenderedFragment page, bool isNew)
+    {
+        Assert.Equal(isNew ? 1 : 0, page.FindAll(".wk-page").Count);
+        Assert.Equal(isNew ? 0 : 1, page.FindAll(".challenge-head").Count);
+        Assert.Equal(isNew ? 1 : 0, page.FindAll("script[src*=weekly-charts]").Count);
+    }
+
+    private static string ListOf(IRenderedFragment page) => page.Find("script[type='application/ld+json']").TextContent;
+
+    private IRenderedComponent<WeeklyCharts> Open(string query = "")
+    {
+        Services.GetRequiredService<NavigationManager>().NavigateTo($"/WeeklyCharts{query}");
+        return RenderComponent<WeeklyCharts>();
+    }
+
+    private void SignIn(User user)
+    {
+        CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
+        CurrentUser.SetupGet(c => c.User).Returns(user);
+    }
+
+    private void MixIs(MixEnum mix) => UiSettings.Setup(s => s.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(mix);
+
+    private void Answer<TQuestion, TAnswer>(TAnswer answer) where TQuestion : MediatR.IRequest<TAnswer>
+    {
+        Mediator.Setup(m => m.Send(It.IsAny<TQuestion>(), It.IsAny<CancellationToken>())).ReturnsAsync(answer);
+    }
+}

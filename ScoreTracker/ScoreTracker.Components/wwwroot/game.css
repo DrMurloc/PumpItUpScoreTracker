@@ -122,6 +122,7 @@ a.piu-player:focus-visible{outline:2px solid var(--ring);outline-offset:3px;bord
 .piu-board{display:grid;grid-template-columns:auto auto minmax(0,1fr) repeat(var(--cols,1),auto);margin:0;padding:0;list-style:none}
 .piu-board>*{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;column-gap:.5rem;min-height:2.875rem;padding:.25rem 1rem;position:relative}
 .piu-board>*+*::after{content:"";position:absolute;inset:0 0 auto;border-top:1px solid var(--line);pointer-events:none}
+.piu-board>:nth-child(1 of :not([hidden]))::after{content:none}
 .piu-board .place{font:700 var(--type-lead)/1 var(--font-display);font-variant-numeric:tabular-nums;text-align:right;min-width:1.375rem}
 .piu-board .place[data-share]{color:var(--share)}
 .piu-board .change{font-size:var(--type-dense);min-width:1.875rem}

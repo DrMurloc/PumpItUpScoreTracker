@@ -19,11 +19,14 @@ public record BoardEntry(
     [Says("A few words after the name, such as “PIU Scores”. They’re under it where it’s narrow.")]
     public string? Tag { get; init; }
 
-    [Says("`You`, `Rival`, `Community`, `Both`.")]
+    [Says("`You`, `Rival`, `Community`, `Both`, or `Country` for somebody who is neither and from the reader’s country: their flag stands after the name.")]
     public PlayerMark Mark { get; init; }
 
     [Says("Where a week’s score comes from: an official import, or a photo and its address. A small sign after the number, in words in the key at the foot.")]
     public ScoreProof? Proof { get; init; }
+
+    [Says("Where they stand in each group they’re in, on a board in an `OpenBoard` that has `Groups`. While another group is picked, their row is hidden.")]
+    public IReadOnlyList<PlaceIn> In { get; init; } = [];
 }
 
 [Says("Where a week’s score comes from: `ScoreProof.Imported`, or a photo.")]

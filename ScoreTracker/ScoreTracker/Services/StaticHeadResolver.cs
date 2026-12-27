@@ -7,6 +7,7 @@ using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.EventCompetition.Contracts.Queries;
+using ScoreTracker.WeeklyChallenge.Contracts;
 using ScoreTracker.WeeklyChallenge.Contracts.Queries;
 using ScoreTracker.Web.Components;
 using ScoreTracker.Web.Components.Leaderboards;
@@ -342,11 +343,10 @@ public sealed class StaticHeadResolver
         CancellationToken cancellationToken)
     {
         var mix = currentMix.HasWeeklyBoard() ? currentMix : MixEnum.Phoenix;
-        var board = await _mediator.Send(new GetWeeklyBoardQuery(mix), cancellationToken);
-        var daily = await _mediator.Send(new GetDailyStepBoardQuery(mix), cancellationToken);
+        var drawn = (await _mediator.Send(new GetWeeklyChartsQuery(mix), cancellationToken)).Select(c => c.ChartId).ToArray();
+        var daily = await _mediator.Send(new GetDailyStepQuery(mix), cancellationToken);
 
-        var jacketChartId = daily?.Board.ChartId
-                            ?? board.Charts.Select(c => (Guid?)c.ChartId).FirstOrDefault();
+        var jacketChartId = daily?.ChartId ?? await FirstOfTheWeek(mix, drawn, cancellationToken);
         var jacket = jacketChartId is { } id
             ? (await _charts.FindChart(id, mix, cancellationToken))?.Song.ImagePath.ToString()
             : null;
@@ -355,8 +355,14 @@ public sealed class StaticHeadResolver
             _localizer["Weekly Charts"],
             _localizer[
                 "{0} Pump It Up challenge charts this week, a daily chart with live standings, and the monthly PUMBILITY board.",
-                board.Charts.Count],
+                drawn.Length],
             jacket,
             "https://piuscores.arroweclip.se/WeeklyCharts");
+    }
+
+    private async Task<Guid?> FirstOfTheWeek(MixEnum mix, IReadOnlyCollection<Guid> drawn, CancellationToken cancellationToken)
+    {
+        var charts = (await _mediator.Send(new GetChartsQuery(mix, ChartIds: drawn), cancellationToken)).ToDictionary(c => c.Id);
+        return drawn.OrderBy(id => WeeklyBoardOrder.SortKey(charts.GetValueOrDefault(id))).Select(id => (Guid?)id).FirstOrDefault();
     }
 }

@@ -1,0 +1,110 @@
+@using ScoreTracker.Components.Theming
+
+<WeekStyles />
+
+<div class="wk-page" data-mix="@Palettes.SlugFor(Theme)">
+    <PageFrame>
+        <div class="wk-layout">
+            <WeekHead Week="Week" Whose="_whose" Now="Now" Open="@_tab" />
+            @if (_whose.HasSome)
+            {
+                <WhoseScores Whose="_whose" />
+            }
+            @if (Week.LastWeek is { } last)
+            {
+                <a class="wk-last" href="@_whose.AddressOfWeek(last.FinishedOn)"><Icon Name="IconName.Sessions" /><span>@WeekWords.LastWeek(last, L)</span><ScoreTracker.Components.DifficultyBubble Chart="last.Chart" Mix="Mix" Size="ArtSize.Tile" /><span class="name" translate="no">@last.Chart.Song.Name</span><Icon Name="IconName.Next" /></a>
+            }
+            @if (_whose.Boards.Count == 0)
+            {
+                <div class="wk-none"><EmptyState Words="@L["This week's charts post Monday at midnight ET."]"><Actions>@NotYetFeaturedOnes</Actions></EmptyState></div>
+            }
+            else
+            {
+                <div class="wk-boards" data-pane="week" hidden="@(_tab != null)">
+                    <SwipeBoards Deck="@Deck" Keys="_keys" Groups="_whose.All" Open="@_open" Context="key"><BoardOfTheWeek Whose="_whose" Id="@key.Id" Mix="Mix" Now="Now" Daily="@(key.Daily ? Week.Daily : null)" IsFinished="IsFinished" Reader="Reader" /></SwipeBoards>
+                </div>
+                @if (!IsFinished)
+                {
+                    <Latest Whose="_whose" Days="Week.Latest" Now="Now" IsOpen="_tab == WeekInGroups.Latest" />
+                }
+                <aside class="wk-side" aria-label="@L["The week’s charts"]"><WeekDeck Deck="@Deck" Size="DeckSize.Ladder" Keys="_keys" Groups="_whose.All" Open="@_open" Mix="Mix"><Foot>@NotYetFeaturedOnes</Foot></WeekDeck></aside>
+            }
+        </div>
+        @if (IsMaintainer && !IsFinished)
+        {
+            <p class="wk-admin"><Button Kind="Kind.Quiet" Size="LibrarySize.Small" data-rotate>@L["Process Weekly Charts"]</Button></p>
+        }
+        @if (_whose.Boards.Count > 0)
+        {
+            <Dialog Id="wk-all" Title="@_whose.ChartsIn(_whose.All.Picked, L)" Eyebrow="@WeekWords.OverAllCharts(Week.FinishedOn, L)" Flush="true"><div class="wk-all"><WeekDeck Deck="@Deck" Size="DeckSize.Ladder" Keys="_keys" Groups="_whose.All" Open="@_open" Mix="Mix"><Foot>@NotYetFeaturedOnes</Foot></WeekDeck></div></Dialog>
+        }
+        <Dialog Id="@NotYetFeatured.Slot" Title="@L["Weekly Charts: Charts not yet featured"]" Size="LibrarySize.Small" AtSide="true" Flush="true"><div data-slot="@NotYetFeatured.Slot"><Loading Skeleton="SkeletonShape.ChartRow" Count="8" /></div></Dialog>
+    </PageFrame>
+    @if (_whose.Boards.Count > 0)
+    {
+        <div class="wk-dock">
+            <div class="piu-page">
+                <div class="wk-bar" role="group" aria-label="@L["The week’s charts"]">
+                    <button type="button" class="wk-pull" commandfor="wk-all" command="show-modal" aria-label="@L["All charts by name"]"><Icon Name="IconName.Expand" /></button>
+                    <ActivityLine Deck="@Deck" Keys="_keys" Groups="_whose.All" Open="@_open" />
+                    <WeekDeck Deck="@Deck" Keys="_keys" Groups="_whose.All" Open="@_open" Mix="Mix" />
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<script src="@Assets["js/weekly-charts.js"]"></script>
+
+@code {
+    private const string Deck = "week";
+
+    private WeekInGroups _whose = null!;
+    private IReadOnlyList<DeckKey> _keys = [];
+    private string? _open;
+    private string? _tab;
+
+    [Parameter] [EditorRequired] public WeekView Week { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public MixEnum Theme { get; set; }
+
+    [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
+
+    [Parameter] public User? Reader { get; set; }
+
+    [Parameter] public bool IsMaintainer { get; set; }
+
+    [Parameter] public string? Asked { get; set; }
+
+    [Parameter] public string? Crowd { get; set; }
+
+    [Parameter] public string? Community { get; set; }
+
+    [Parameter] public string? Tab { get; set; }
+
+    [Parameter] public IReadOnlyDictionary<Name, Uri> Flags { get; set; } = new Dictionary<Name, Uri>();
+
+    private bool IsFinished => Week.FinishedOn != null;
+
+    private RenderFragment NotYetFeaturedOnes => @<Button Kind="Kind.Quiet" Size="LibrarySize.Small" Icon="IconName.Charts" Opens="@NotYetFeatured.Slot" data-asks="@NotYetFeatured.Slot">@L["Weekly Charts: Charts not yet featured"]</Button>;
+
+    protected override void OnParametersSet()
+    {
+        _whose = new WeekInGroups(Week, Reader, Crowd, Community, Flags, L);
+        _keys = _whose.Boards.Keys.Select(id => KeyIn(null, id) with { InGroups = _whose.All.All.Skip(1).ToDictionary(group => group.Id, group => KeyIn(group.Id, id)) }).ToArray();
+        _open = _whose.OpenOf(Asked);
+        _tab = !IsFinished && _whose.Boards.Count > 0 && WeekInGroups.Latest.Equals(Tab, StringComparison.OrdinalIgnoreCase) ? WeekInGroups.Latest : null;
+    }
+
+    private DeckKey KeyIn(string? group, string id)
+    {
+        var (board, closest) = (_whose.BoardIn(group, id), _whose.ClosestIn(group, id));
+        return new DeckKey(id, board.Chart)
+        {
+            Players = board.Rows.Count, YourPlace = board.Yours?.Place, Hint = WeekWords.NextPlace(board.Yours, L) ?? WeekWords.WhereYourBestWouldBe(board.YourBest, L), Daily = id == WeekKeys.Daily, Off = group != null && board.Rows.Count == 0,
+            Sign = closest == PlayerMark.Country ? PlayerMark.None : closest, Country = closest == PlayerMark.Country ? _whose.Country : null,
+            Flag = closest == PlayerMark.Country ? _whose.FlagOf(Reader?.Country) : null
+        };
+    }
+}

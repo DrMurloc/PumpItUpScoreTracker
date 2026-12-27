@@ -37,7 +37,6 @@ public sealed class WeeklyChartsTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-020")]
     public async Task TheWeekAndItsSeoAreInTheHtmlBeforeAnyCircuit()
     {
         var response = await _page.APIRequest.GetAsync($"{_fixture.BaseUrl}/WeeklyCharts");
@@ -75,7 +74,6 @@ public sealed class WeeklyChartsTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-011")]
     [Trait("Verifies", "ACCOUNT-015")]
     public async Task RelevantPlayersSwitchHidesSandbaggersRenumbersAndPersists()
     {
@@ -104,7 +102,6 @@ public sealed class WeeklyChartsTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
     public async Task TheLineBeforeYouCountsWhoIsInViewAndShowsAtComfortableOnly()
     {
         for (var place = 2; place <= 9; place++)
@@ -138,7 +135,6 @@ public sealed class WeeklyChartsTests : IAsyncLifetime
     [Theory]
     [InlineData(390)]
     [InlineData(640)]
-    [Trait("Verifies", "WEEKLY-010")]
     public async Task AtTableARowFitsTheScreenWithEachScoreClearOfTheCountAndTheButtons(int width)
     {
         await _fixture.Seed.SeedWeeklyEntryAsync(_userId, _chartId, 970_000, competitiveLevel: 22.0);

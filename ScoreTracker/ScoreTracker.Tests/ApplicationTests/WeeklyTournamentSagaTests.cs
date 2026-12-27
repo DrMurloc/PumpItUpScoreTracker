@@ -953,7 +953,6 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-011")]
     public async Task WeeklyBoardShipsBothLaddersSoTheRelevantSwitchRenumbers()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -1014,7 +1013,6 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-013")]
     public async Task WeeklyBoardFlagsSuggestedChartsOnlyForCalibratedPlayers()
     {
         var inBand = new ChartBuilder().WithType(ChartType.Single).WithLevel(18).WithSongName("in").Build();
@@ -1040,7 +1038,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-013")]
+    [Trait("Verifies", "WEEKLY-027")]
     public async Task WeeklyBoardSkipsSuggestionsWhenStatsAreUncalibrated()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(18).Build();
@@ -1276,7 +1274,6 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
     public async Task WeeklyBoardRowsCarryTheirTrustSource()
     {
         var chartId = Guid.NewGuid();
@@ -1372,7 +1369,6 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
     public async Task ChartBoardReturnsEveryRowRankedWithItsSource()
     {
         var chartId = Guid.NewGuid();
@@ -1446,6 +1442,27 @@ public sealed class WeeklyTournamentSagaTests
         return mock;
     }
 
+    [Theory]
+    [Trait("Verifies", "WEEKLY-017")]
+    [InlineData(MixEnum.Phoenix2, ChartType.Double)]
+    [InlineData(MixEnum.Rise, ChartType.HalfDouble)]
+    public async Task NotYetFeaturedAreTheChartsARotationCanDrawAndHasNotDrawnHardestFirst(MixEnum mix, ChartType doubles)
+    {
+        Chart On(ChartType type, int level, string song) => new ChartBuilder().WithType(type).WithLevel(level).WithMix(mix).WithSongName(song).Build();
+        var (s26, s25A, s25B, d25, s10, coOp5, coOp2) = (On(ChartType.Single, 26, "Paradoxx"), On(ChartType.Single, 25, "Appassionata"), On(ChartType.Single, 25, "Neo Catharsis"),
+            On(doubles, 25, "1950"), On(ChartType.Single, 10, "Conflict"), On(ChartType.CoOp, 5, "Bee"), On(ChartType.CoOp, 2, "Bee"));
+        var (tooEasy, featured) = (On(ChartType.Single, 9, "Bee"), On(doubles, 27, "1950"));
+        var charts = new Mock<IChartRepository>();
+        charts.Setup(c => c.GetCharts(mix, null, null, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { coOp2, s10, d25, featured, s25B, tooEasy, coOp5, s26, s25A });
+        var weeklyTournies = new Mock<IWeeklyTournamentRepository>();
+        weeklyTournies.Setup(w => w.GetAlreadyPlayedCharts(mix, It.IsAny<CancellationToken>())).ReturnsAsync(new[] { featured.Id, Guid.NewGuid() });
+
+        var notYet = await BuildSaga(charts, weeklyTournies).Handle(new GetChartsNotYetFeaturedQuery(mix), CancellationToken.None);
+
+        Assert.Equal(new[] { s26, s25A, s25B, d25, s10, coOp5, coOp2 }, notYet);
+    }
+
     private sealed class ChartPickerContext
     {
         public Mock<IChartRepository> Charts_ { get; } = new();
@@ -1496,7 +1513,8 @@ public sealed class WeeklyTournamentSagaTests
         Mock<IUserReader>? users = null,
         Mock<IBus>? bus = null,
         Mock<IDateTimeOffsetAccessor>? dateTime = null,
-        Mock<IRandomNumberGenerator>? random = null)
+        Mock<IRandomNumberGenerator>? random = null,
+        FinishedWeeks? finishedWeeks = null)
     {
         if (charts == null)
         {
@@ -1514,7 +1532,7 @@ public sealed class WeeklyTournamentSagaTests
         random ??= new Mock<IRandomNumberGenerator>();
         return new WeeklyTournamentSaga(charts.Object, weeklyTournies.Object, playerStats.Object,
             NullLogger<WeeklyTournamentSaga>.Instance, users.Object, bus.Object,
-            dateTime.Object, random.Object, new MemoryCache(new MemoryCacheOptions()));
+            dateTime.Object, random.Object, new MemoryCache(new MemoryCacheOptions()), finishedWeeks ?? new FinishedWeeks(new MemoryCache(new MemoryCacheOptions())));
     }
 
     private static WeeklyTournamentEntry Entry(Guid chartId, int score, Guid? userId = null,

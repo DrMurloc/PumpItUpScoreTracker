@@ -17,8 +17,7 @@ internal sealed class GetCountryImagesHandler : IRequestHandler<GetCountryImages
     public async Task<IReadOnlyDictionary<Name, Uri>> Handle(GetCountryImagesQuery request,
         CancellationToken cancellationToken)
     {
-        var images = await Task.WhenAll(request.Countries.Distinct().Select(async country =>
-            (Country: country, Image: await _users.GetCountryImage(country, cancellationToken))));
-        return images.Where(i => i.Image != null).ToDictionary(i => i.Country, i => i.Image!);
+        var images = await _users.GetCountryImages(cancellationToken);
+        return request.Countries.Distinct().Where(images.ContainsKey).ToDictionary(country => country, country => images[country]);
     }
 }

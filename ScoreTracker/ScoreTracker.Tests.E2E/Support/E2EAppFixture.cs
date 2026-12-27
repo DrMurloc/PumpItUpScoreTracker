@@ -83,7 +83,6 @@ public sealed class E2EAppFixture : IAsyncLifetime
                 services.RemoveAll<IMemoryCache>();
                 services.AddSingleton<IMemoryCache>(_cache);
                 KeepWithTheCache(services, "PeerScoreStore");
-                services.ConfigureDbContext<ChartAttemptDbContext>(o => o.AddInterceptors(Statements));
             });
         });
         _factory.UseKestrel();

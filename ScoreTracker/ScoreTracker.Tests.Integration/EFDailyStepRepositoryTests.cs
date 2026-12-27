@@ -45,6 +45,25 @@ public sealed class EFDailyStepRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKPAGE-008")]
+    public async Task YourHistoryIsYourLastDaysNewestFirstEachWithHowManyPlacedOnIt()
+    {
+        var (me, other, firstDay) = (Guid.NewGuid(), Guid.NewGuid(), new DateTimeOffset(2026, 11, 2, 5, 0, 7, TimeSpan.Zero));
+        var repository = new EFDailyStepRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()));
+        DailyStepPlacing Placed(Guid player, int day, int place) => new(player, Guid.NewGuid(), firstDay.AddDays(day), IsLimbo: day == 3, place, PhoenixScore.From(900_000 + day),
+            day == 2 ? null : PhoenixPlate.FairGame, IsBroken: day == 2, CompetitiveLevel: 20.0, Source: ChallengeEntrySource.Official);
+        await repository.WriteHistories(MixEnum.Phoenix2, [Placed(me, 0, 1), Placed(me, 1, 2), Placed(other, 1, 1), Placed(me, 2, 1), Placed(me, 3, 3), Placed(other, 3, 1), Placed(Guid.NewGuid(), 3, 2), Placed(other, 4, 1)], CancellationToken.None);
+        await repository.WriteHistories(MixEnum.Phoenix, [Placed(me, 5, 1), Placed(other, 3, 2)], CancellationToken.None);
+
+        var mine = (await repository.GetUserHistory(MixEnum.Phoenix2, me, 3, CancellationToken.None)).ToArray();
+
+        Assert.Equal(new[] { (firstDay.AddDays(3), 3, 3, 900_003), (firstDay.AddDays(2), 1, 1, 900_002), (firstDay.AddDays(1), 2, 2, 900_001) }, mine.Select(day => (day.ForDate, day.Place, day.TotalPlayers, (int)day.Score)));
+        Assert.Equal(new[] { true, false, false }, mine.Select(day => day.IsLimbo));
+        Assert.Equal(new[] { (PhoenixPlate.FairGame, false), ((PhoenixPlate?)null, true), (PhoenixPlate.FairGame, false) }, mine.Select(day => (day.Plate, day.IsBroken)));
+        Assert.Empty(await repository.GetUserHistory(MixEnum.Phoenix2, Guid.NewGuid(), 14, CancellationToken.None));
+    }
+
+    [Fact]
     [Trait("Verifies", "NUMBERS-005")]
     public async Task LimboDaysAreTheFinishedOnesWithTodaysAndEachNamesItsChart()
     {

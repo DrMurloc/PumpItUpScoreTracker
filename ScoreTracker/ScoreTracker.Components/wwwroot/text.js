@@ -13,13 +13,13 @@
   void document.fonts.ready.then(() => document.querySelectorAll(OPENS).forEach(measure));
 })();
 (() => {
-  const TIME = 'time[data-as]', MINUTE = 6e4, QUARTER = 15 * MINUTE, HOUR = 36e5, DAY = 864e5, WEEK = 7, IN_KOREAN = { AM: '오전', PM: '오후' };
+  const TIME = 'time[data-as]', MINUTE = 6e4, QUARTER = 15 * MINUTE, HOUR = 36e5, HALF_A_DAY = 12 * HOUR, DAY = 864e5, WEEK = 7, IN_KOREAN = { AM: '오전', PM: '오후' };
   const made = {}, intl = (kind, language, how) => made[`${kind} ${language} ${JSON.stringify(how)}`] ??= new Intl[kind](language, how), two = n => String(n).padStart(2, '0');
   const twelve = new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hour12;
   const startsWithZero = language => intl('DateTimeFormat', language, { timeStyle: 'short', timeZone: 'UTC' }).format(5 * HOUR)[0] === '0';
   const dayIn = (moment, zone) => intl('DateTimeFormat', 'sv', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(moment), yearIn = (moment, zone) => dayIn(moment, zone).slice(0, 4);
 
-  const say = ({ at, as, until, ends, prefix, words, language = 'en', zone }) => {
+  const say = ({ at, as, until, ends, prefix, words, days: turns, language = 'en', zone }) => {
     const from = Date.parse(at), to = until ? Date.parse(until) : from, now = Date.now(); if (Number.isNaN(from)) return null;
     const english = language.startsWith('en'), code = english ? 'en-GB' : language, own = as === 'day' ? 'UTC' : zone;
     const asTheSiteDoes = text => text.replace(/\bhrs?\b\.?/, 'h').replace(/\bmins?\b\.?/, 'min').replace(/\bSept\b/g, 'Sep').split('–').map(part => part.trim()).join(' to ');
@@ -30,7 +30,7 @@
     const still = (n, unit) => tidy(words.replace('{0}', unit ? intl('NumberFormat', code, { style: 'unit', unit, unitDisplay: unit === 'day' ? 'long' : 'short' }).format(n) : n));
     const day = { day: 'numeric', month: 'short' }, full = { ...day, year: 'numeric' }, clock = { hour: (english ? !twelve : startsWithZero(code)) ? '2-digit' : 'numeric', minute: '2-digit', hour12: english ? twelve : undefined };
     const exact = date(as === 'day' ? full : { ...full, ...clock }), thisYear = yearIn(now, zone), short = () => date([from, to].every(each => yearIn(each, own) === thisYear) ? day : full);
-    const gone = now - from, rest = -gone, days = (Date.parse(dayIn(now, own)) - Date.parse(dayIn(from, own))) / DAY;
+    const gone = now - from, rest = -gone, days = (Date.parse(dayIn(now, turns ?? own)) - Date.parse(dayIn(from, turns ?? own))) / DAY;
     let text, state, next = QUARTER - now % QUARTER;
     if (as === 'left') {
       const seconds = Math.ceil(rest / 1000), minutes = Math.floor(seconds / 60);
@@ -38,6 +38,12 @@
       else if (rest <= 2 * HOUR) { text = still(`${minutes < 60 ? minutes : `${Math.floor(minutes / 60)}:${two(minutes % 60)}`}:${two(seconds % 60)}`); state = rest < HOUR ? 'soon' : 'ticks'; next = rest % 1000 || 1000; }
       else if (rest <= 2 * DAY) { text = still(Math.floor(rest / HOUR), 'hour'); next = rest % HOUR || HOUR; }
       else { text = still(Math.floor(rest / DAY), 'day'); next = rest % DAY || DAY; }
+    } else if (as === 'in-week' && gone > -MINUTE && days < WEEK) {
+      const [justNow, minutes, hours, today, yesterday] = words.split('|');
+      if (gone < MINUTE) { text = justNow; next = MINUTE - gone; }
+      else if (gone < HOUR) { text = tidy(minutes.replace('{0}', Math.floor(gone / MINUTE))); next = MINUTE - gone % MINUTE; }
+      else if (gone < HALF_A_DAY) { text = tidy(hours.replace('{0}', Math.floor(gone / HOUR))); next = HOUR - gone % HOUR; }
+      else text = [today, yesterday][days] ?? intl('DateTimeFormat', code, { timeZone: turns, weekday: 'long' }).format(from).replace('-feira', '');
     } else if (as === 'ago' && !until && gone > -MINUTE && days < WEEK) {
       if (gone < MINUTE) { text = words; next = MINUTE - gone; }
       else if (gone < HOUR) { text = ago(Math.floor(gone / MINUTE), 'minute'); next = MINUTE - gone % MINUTE; }
@@ -48,7 +54,7 @@
   };
 
   const write = time => {
-    const { as, until, ends, prefix, words } = time.dataset, said = say({ at: time.dateTime, as, until, ends, prefix, words, language: time.closest('[lang]')?.lang || undefined, zone: time.closest('[data-zone]')?.dataset.zone });
+    const { as, until, ends, prefix, words, days } = time.dataset, said = say({ at: time.dateTime, as, until, ends, prefix, words, days, language: time.closest('[lang]')?.lang || undefined, zone: time.closest('[data-zone]')?.dataset.zone });
     if (!said) return Infinity;
     if (time.firstChild?.nodeType !== 3) time.textContent = said.text; else if (time.firstChild.data !== said.text) time.firstChild.data = said.text;
     if (said.exact === said.text) time.removeAttribute('title'); else time.title = said.exact;
