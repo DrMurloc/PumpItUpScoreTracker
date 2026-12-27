@@ -228,6 +228,7 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         await Now.Locator("h2 > a").ClickAsync();
         await Expect(_page.Locator(".mud-dialog")).ToContainTextAsync("Napalm", new LocatorAssertionsToContainTextOptions { Timeout = 60_000 });
         await Expect(_page).ToHaveURLAsync(new Regex("/WeeklyCharts\\?chart=s22$", RegexOptions.None, AMoment));
+        await Expect(_page.Locator(".mud-dialog :focus")).ToHaveCountAsync(1);
         await _page.Keyboard.PressAsync("Escape");
         await Expect(_page.Locator(".mud-dialog")).ToHaveCountAsync(0);
 
