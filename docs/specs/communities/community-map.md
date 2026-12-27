@@ -157,3 +157,54 @@ typed MUST stay.
 - **GIVEN** a reader inside Europe with titles picked, on a phone 390 pixels wide
 - **WHEN** they unfold it to 750 pixels
 - **THEN** they are still inside Europe with titles picked
+
+### Requirement: CMAP-015 Whoever is nowhere on the map is asked where they play
+A signed-in player without a country MUST be asked for it, "You're not on the map yet." with "Set your country", under
+the heading of `/Communities`, on the map where a light waits, and over every community's page. One whose country is
+the United States of America and who has no state MUST be asked for the state, "Where in the United States?" with "Set
+your state", in the same places, but only on the pages of the United States of America and its states. Nobody else
+MUST be asked anything.
+
+#### Scenario: no state, on a community's page
+- **GIVEN** PlayerFive's country is the United States of America and they have no state
+- **WHEN** they open Example Crew's page
+- **THEN** they are asked nothing
+
+#### Scenario: a player with a country elsewhere
+- **GIVEN** PlayerSix's country is Peru
+- **WHEN** they open `/Communities`
+- **THEN** they are asked nothing
+
+### Requirement: CMAP-016 "Not now" is kept
+"Not now" MUST make the question one small card among the player's own, on every page and every device of the account,
+and the big one MUST NOT come back. A player who is in no community at all MUST be asked without "Not now".
+
+#### Scenario: on another device
+- **GIVEN** PlayerSeven pressed "Not now" on their phone
+- **WHEN** they open `/Communities` on a computer
+- **THEN** the question is one small card there too
+
+### Requirement: CMAP-017 A pick saves at once and the light comes on
+Picking a country or a state from the question MUST save it as ACCOUNT-005 and ACCOUNT-026 do, MUST turn the player's
+own light on in that place at once, and picking the United States of America MUST ask for the state next, which the
+player MUST be able to skip. A private player MUST be told that only members see their name.
+
+#### Scenario: from no country to Oregon
+- **GIVEN** PlayerEight has no country
+- **WHEN** they pick the United States of America and then Oregon
+- **THEN** their light is on in Oregon, and they are asked nothing any more
+
+#### Scenario: a private player
+- **GIVEN** PlayerNine is private and has no country
+- **WHEN** they pick Peru
+- **THEN** their own light is on in Peru for them, and Peru's number counts them
+
+### Requirement: CMAP-018 Going public from World's card
+"Join by going public" MUST first say what going public changes, in the words of ACCOUNT-008, with "Make Public" and
+"Stay private". "Make Public" MUST make the account public and MUST do what going public on `/Account` does (see
+ACCOUNT-009). Nothing else on the page MUST offer it but the card of the country the player lives in.
+
+#### Scenario: staying private
+- **GIVEN** PlayerTen, private, pressed "Join by going public"
+- **WHEN** they press "Stay private"
+- **THEN** their account is private and nothing was saved
