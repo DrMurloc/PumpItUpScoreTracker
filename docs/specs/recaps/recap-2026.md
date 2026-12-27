@@ -55,9 +55,9 @@ several songs, charts, artists or types and two fit it alike, it MUST be the fir
 
 ### Requirement: Y26-002 The cover names the player and every game of their year
 The cover MUST read "PIU Scores presents", "2026" and the player's name, then every mix they have a score on this
-year, older ones included, the one with the most charts first, and a button that leads on: "Step on", on a dance pad.
-For a player who only played Rise this year, and for one whose year is The Crossover, it MUST be a keyboard with
-"Press on".
+year, older ones included, the one with the most charts this year first, where an old collection on Phoenix (see
+Y26-023) counts only when there is nothing else, and a button that leads on: "Step on", on a dance pad. For a player
+who only played Rise this year, and for one whose year is The Crossover, it MUST be a keyboard with "Press on".
 
 #### Scenario: two games
 - **GIVEN** PlayerTwo has scores on 210 charts on Phoenix 2 and 64 on Phoenix this year
@@ -168,10 +168,11 @@ Perfect, a Great or a Good. Of more than 1,000 tries on it the last 1,000 MUST b
 
 ### Requirement: Y26-009 The older mixes, in one of three forms
 The slide MUST take the first form in the table that fits. The older mixes are those before Phoenix that Phoenix 2
-still has a song from, The 1st Dance Floor to XX, and a song MUST count for the mix it first appeared in. The pair of
-songs MUST come from one day on Phoenix 2: the day's first song from the oldest mix and its first from the newest,
-on the day where those lie most years apart, then where they were played closest together. The first and the last form
-MUST tell such a pair too, from eight years apart; how many minutes lay between MUST be told when it was 90 or fewer.
+still has a song from, The 1st Dance Floor to XX, and a song MUST count for the mix it first appeared in. An old
+collection on Phoenix (see Y26-023) MUST NOT count, except a new player's. The pair of songs MUST come from one day on
+Phoenix 2: the day's first song from the oldest mix and its first from the newest, on the day where those lie most
+years apart, then where they were played closest together. The first and the last form MUST tell such a pair too, from
+eight years apart; how many minutes lay between MUST be told when it was 90 or fewer.
 
 | Form | When | It says |
 |---|---|---|
@@ -405,9 +406,10 @@ their own recap says they have, and a second account (see DECK-010) in place of 
 before the viewer gets near it.
 
 One of them MUST be open at a time. A swipe, the wheel, the arrow keys, Page Up, Page Down and a press on the scale
-beside them MUST lead through them, and the deck MUST go on only at either end. One of the four kinds alone MUST be
-there to choose. Folding, unfolding and turning the screen MUST keep the open one, and closing a page MUST lead back to
-it, also when the page was reloaded in between.
+beside them MUST lead through them, and the deck MUST go on only at either end. One notch of the wheel at the title
+MUST open the first of them, and one at the first MUST lead back to the title. One of the four kinds alone MUST be
+there to choose. Folding, unfolding and turning the screen MUST keep the open one, and closing a page MUST lead back
+to it, also when the page was reloaded in between.
 
 | Things | Out of |
 |---|---|
@@ -458,8 +460,9 @@ They MUST be counted like this, on the slide and on the page behind it:
 | plates | every pass with one, which leaves out Rise's marks; for a player who only played Rise, its three marks alone: Perfect Game, Full Combo and No Miss |
 
 An old collection isn't this year's. When nobody can tell a player's scores of this year on Phoenix from older ones
-(see Y26TYPE-017), what came in there without a date up to the day that brought the most of it, that day included,
-MUST NOT count; what came in later MUST. A new player (see Y26OTHER-001) keeps them all, but "More than {0} of
+(see Y26TYPE-017), what came in there without a date on the first such day of the year MUST NOT count, and neither
+MUST what came in on a later one that brought more than 50 for each day since the one before, more than anybody
+passes; what came in on any other day MUST. A new player (see Y26OTHER-001) keeps them all, but "More than {0} of
 players." MUST go by everybody's steps without them, the new player's own too.
 
 #### Scenario: a collection from years before

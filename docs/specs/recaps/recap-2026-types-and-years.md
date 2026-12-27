@@ -168,7 +168,7 @@ as the first row of the table that fits them says.
 The Crossover MUST be the year of a player with a score on a pad mix on record, in any year, who has either 50 charts
 or more on Rise this year, Rise Arcade counted in, and more than on Phoenix and Phoenix 2 together, or charts on Rise
 this year and none on a pad. A best score on Phoenix 2 MUST count as a chart on a pad this year, also when no play of
-it is on record.
+it is on record, and an old collection on Phoenix (see Y26-023) MUST NOT.
 
 #### Scenario: hands only, since September
 - **GIVEN** PlayerEleven's last pad score is an XX pass from 2022, and they have 14 charts on Rise this year and nothing else

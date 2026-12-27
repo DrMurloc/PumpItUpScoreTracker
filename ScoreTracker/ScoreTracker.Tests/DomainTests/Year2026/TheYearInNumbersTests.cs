@@ -72,10 +72,10 @@ public sealed class TheYearInNumbersTests
         Assert.Equal(TimeSpan.FromSeconds(seconds), play.Build().TimeWithTheSongOn);
     }
 
-    private static RecapPlayerBuilder WithACollectionOf(int older, int before = 0)
+    private static RecapPlayerBuilder WithACollectionOf(int older, int? daysAfterTheFirst = null)
     {
         RecapPlay Saved(int i, int month, int day) => On(A($"Song {i}")).At(new DateTimeOffset(2026, month, day, 12, 0, 0, TimeSpan.Zero)).WithoutADate();
-        return new RecapPlayerBuilder().Played([.. Enumerable.Range(0, before).Select(i => Saved(100 + i, 2, 1 + i)),
+        return new RecapPlayerBuilder().Played([.. daysAfterTheFirst is { } days ? [Saved(1_000, 7, 20 - days)] : Array.Empty<RecapPlay>(),
             .. Enumerable.Range(0, older).Select(i => Saved(i, 7, 20)), Saved(older, 8, 14), On(Slam)], MixEnum.Phoenix);
     }
 
@@ -96,12 +96,15 @@ public sealed class TheYearInNumbersTests
         Assert.Null(DeckOf(new RecapPlayerBuilder().Played([On(Slam).WithoutADate()], MixEnum.Phoenix)).Numbers);
     }
 
-    [Fact]
+    [Theory]
     [Trait("Verifies", "Y26-023")]
-    public void TheCollectionIsWhatCameInUpToTheDayThatBroughtTheMostAndTheEarlierOfTwoAlike()
+    [InlineData(51, 1, 2)]
+    [InlineData(50, 1, 52)]
+    [InlineData(101, 2, 2)]
+    [InlineData(100, 2, 102)]
+    public void ALaterDayThatBroughtMoreThanFiftyForEachDaySinceTheOneBeforeIsACollectionToo(int cameIn, int daysAfterTheFirst, int plays)
     {
-        Assert.Equal(2, NumbersOf(WithACollectionOf(7, before: 3)).Plays());
-        Assert.Equal(4, NumbersOf(WithACollectionOf(1, before: 2)).Plays());
+        Assert.Equal(plays, NumbersOf(WithACollectionOf(cameIn, daysAfterTheFirst)).Plays());
     }
 
     [Fact]

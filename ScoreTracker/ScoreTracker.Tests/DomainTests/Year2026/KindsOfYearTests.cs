@@ -131,6 +131,19 @@ public sealed class KindsOfYearTests
 
     [Theory]
     [Trait("Verifies", "Y26TYPE-010")]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void AnOldCollectionOnPhoenixIsNoChartOnAPadThisYear(bool wasPlayedThisYear, bool isACrossover)
+    {
+        var onPhoenix = AMadeUpYear.Plays(20, i => Songs[i]).Select(play => wasPlayedThisYear ? play : play.WithoutADate()).InSessionsOf(60);
+        var player = Somebody().Played(AMadeUpYear.Plays(14, i => Songs[i]).InSessionsOf(60), MixEnum.Rise).Passed(Songs.Take(14), mix: MixEnum.Rise)
+            .Played(onPhoenix, MixEnum.Phoenix).Passed(Songs.Take(20), mix: MixEnum.Phoenix);
+
+        Assert.Equal(isACrossover, WhatHappenedTo(player) is WhatHappened.TheCrossover);
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26TYPE-010")]
     [InlineData(14, 0, true)]
     [InlineData(50, 49, true)]
     [InlineData(50, 50, false)]

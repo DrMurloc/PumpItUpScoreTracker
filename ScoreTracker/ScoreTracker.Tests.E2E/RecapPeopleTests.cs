@@ -127,6 +127,27 @@ public sealed class RecapPeopleTests(E2EAppFixture fixture) : RecapBrowserTestBa
         await ExpectSlide("under");
     }
 
+    [Theory]
+    [InlineData(390, 844)]
+    [InlineData(360, 740)]
+    [Trait("Verifies", "DECK-017")]
+    [Trait("Verifies", "Y26FLAG-009")]
+    public async Task ANameOfOneWordStandsInOneLineOverItsPageOnAPhone(int width, int height)
+    {
+        await OpenOn("under", _recap, width, height);
+        await Page.Locator(".under .tower").ClickAsync();
+        await Page.Locator($"{EverybodyUnderTheFlag} button", new() { HasText = "COMPANION" }).ClickAsync();
+        await Expect(Page.Locator($"{OnePerson} h2")).ToHaveTextAsync("COMPANION");
+
+        Assert.Equal(1, await Page.Locator($"{OnePerson} h2").EvaluateAsync<int>("""
+            title => {
+                const letters = document.createRange();
+                letters.selectNodeContents(title);
+                return new Set([...letters.getClientRects()].map(line => Math.round(line.top))).size;
+            }
+            """));
+    }
+
     [Fact]
     [Trait("Verifies", "Y26FLAG-001")]
     public async Task WithTheKeysAloneAnotherBoardOfTheSentenceIsChosenAndTheSlideStays()

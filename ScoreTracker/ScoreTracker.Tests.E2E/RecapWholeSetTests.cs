@@ -132,22 +132,28 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
         await ExpectSlide("set");
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(1440, 900)]
+    [InlineData(2560, 1440)]
     [Trait("Verifies", "Y26-021")]
     [Trait("Verifies", "DECK-017")]
-    public async Task TheWheelGoesThroughItAndOutAtItsTop()
+    public async Task OneNotchOfTheWheelLeadsFromItsTitleToTheFirstThingAndBackAndOutAtItsTop(int width, int height)
     {
-        await GoToTheSet(1440, 900);
-        await Page.Mouse.MoveAsync(1000, 500);
+        await GoToTheSet(width, height);
+        await Page.Mouse.MoveAsync(width * .7f, height / 2f);
 
-        await Page.Mouse.WheelAsync(0, 300);
+        await Page.Mouse.WheelAsync(0, 100);
         await ExpectOpen(0);
         await ExpectSlide("set");
         await Page.WaitForTimeoutAsync(700);
-        await Page.Mouse.WheelAsync(0, -300);
+        await Page.Mouse.WheelAsync(0, 200);
+        await Page.WaitForFunctionAsync($"!window.isMoving && {TheOpenOne} > 0");
+        await Page.EvaluateAsync("document.querySelector('.set .st').click()");
+        await ExpectOpen(0);
+        await Page.Mouse.WheelAsync(0, -100);
         await ExpectOpen(-1);
         await Page.WaitForTimeoutAsync(700);
-        await Page.Mouse.WheelAsync(0, -300);
+        await Page.Mouse.WheelAsync(0, -100);
 
         await ExpectSlide("more");
     }
