@@ -56,6 +56,10 @@ public sealed class ActivityReadsTests : IAsyncLifetime
         return id;
     }
 
+    private async Task Played(Guid player, DateTimeOffset at, MixEnum mix, Guid? session = null) =>
+        await new EFScoreJournalRepository(_fixture.DbContextFactory).Append(new ScoreJournalEntry(at, "officialImport",
+            player, await _seed.SeedChartAsync(), PhoenixScore.From(950000), PhoenixPlate.SuperbGame, false, mix, session), None);
+
     private async Task<IReadOnlyList<PlayedSession>> Read(MixEnum mix = MixEnum.Phoenix2) =>
         (await new EFPlayedSessionReader(_fixture.DbContextFactory).GetSessionsSince(mix, Since))
         .OrderBy(session => session.LastActivityAt).ToArray();
@@ -104,14 +108,29 @@ public sealed class ActivityReadsTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "ACTIVITY-004")]
+    public async Task WhoeverPlayedTheMixBeforeSessionsWereKeptIsNoNewcomer()
+    {
+        var (returning, fresh) = (await _seed.SeedUserAsync("Returning"), await _seed.SeedUserAsync("Fresh"));
+        await Played(returning, Now.AddYears(-2), MixEnum.Phoenix);
+        await Played(fresh, Now.AddYears(-2), MixEnum.Phoenix2);
+        await Import(returning, Now.AddDays(-3), 90, mix: MixEnum.Phoenix);
+        await Import(returning, Now.AddDays(-3), 700);
+        var session = await Import(fresh, Now.AddDays(-2), 800, mix: MixEnum.Phoenix);
+        await Played(fresh, Now.AddDays(-9), MixEnum.Phoenix, session);
+
+        Assert.Equal(new[] { (returning, 90, false), (fresh, 800, true) },
+            (await Read(MixEnum.Phoenix)).Select(read => (read.UserId, read.NewPasses, read.IsFirst)));
+        Assert.True(Assert.Single(await Read()).IsFirst);
+    }
+
+    [Fact]
     public async Task AnImportThatFoundNoPlayIsNoSessionAndOneWithoutANewBestIs()
     {
         var player = await _seed.SeedUserAsync();
         await Import(player, Now.AddDays(-3), 0);
         var replayed = await Import(player, Now.AddDays(-2), 0);
-        await new EFScoreJournalRepository(_fixture.DbContextFactory).Append(new ScoreJournalEntry(Now.AddDays(-2),
-            "officialImport", player, await _seed.SeedChartAsync(), PhoenixScore.From(950000), PhoenixPlate.SuperbGame,
-            false, MixEnum.Phoenix2, replayed), None);
+        await Played(player, Now.AddDays(-2), MixEnum.Phoenix2, replayed);
 
         Assert.Equal(replayed, Assert.Single(Assert.Single(await Read()).StoredSessionIds));
     }
@@ -197,7 +216,7 @@ public sealed class ActivityReadsTests : IAsyncLifetime
         var (reader, winner, stranger) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         await Made("Example Crew", CommunityPrivacyType.Public, false, In(stranger, CommunityRole.Creator), In(winner));
         var before = await Win(winner);
-        await Made("Sample Club", CommunityPrivacyType.Public, false, In(reader, CommunityRole.Creator), In(winner));
+        await Made("Night Crew", CommunityPrivacyType.Public, false, In(reader, CommunityRole.Creator), In(winner));
         var offered = await Win(winner);
         await Win(stranger);
 
@@ -206,7 +225,7 @@ public sealed class ActivityReadsTests : IAsyncLifetime
         Assert.Equal(offered, Assert.Single(shared));
         Assert.Empty(await Offered().GetEventsSharedWith(reader, [winner], MixEnum.Phoenix, Since, None));
         Assert.Empty(await Offered().GetEventsSharedWith(reader, [winner], MixEnum.Phoenix2, Now.AddDays(1), None));
-        await Made("Sample Club", CommunityPrivacyType.Public, false, In(reader, CommunityRole.Creator));
+        await Made("Night Crew", CommunityPrivacyType.Public, false, In(reader, CommunityRole.Creator));
         Assert.Empty(await Offered().GetEventsSharedWith(reader, [winner], MixEnum.Phoenix2, Since, None));
         await Made("Example Crew", CommunityPrivacyType.Public, false, In(stranger, CommunityRole.Creator), In(winner),
             In(reader, CommunityRole.Banned));

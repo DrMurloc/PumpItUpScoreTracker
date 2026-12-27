@@ -107,8 +107,8 @@ public sealed class LatestSessionsHandlerTests
         var reader = _some.Player("PlayerThirteen", isPublic: false);
         var (fellow, stranger) = (_some.Player("PlayerTwelve"), _some.Player("PlayerSixteen"));
         _some.Community(Crew, fellow, stranger);
-        _some.Community("Sample Club", fellow, reader);
-        Earned(fellow, _some.Now.AddDays(-1), [Crew, "Sample Club"], ATitle);
+        _some.Community("Night Crew", fellow, reader);
+        Earned(fellow, _some.Now.AddDays(-1), [Crew, "Night Crew"], ATitle);
         Earned(fellow, _some.Now.AddDays(-2), [Crew], AFolder);
         Earned(stranger, _some.Now.AddDays(-3), [Crew], AGem);
 
@@ -129,7 +129,7 @@ public sealed class LatestSessionsHandlerTests
         _some.Place("Peru", reader, fellow, open);
         _some.Place("Spain", open, stranger);
         _some.Community("World", reader, open, nowhere);
-        _some.PrivateCommunity("Sample Club", open);
+        _some.PrivateCommunity("Night Crew", open);
         foreach (var player in new[] { reader, open, fellow, stranger, nowhere })
             Earned(player, _some.Now.AddDays(-1), ["Peru", "Spain"], ATitle);
 
