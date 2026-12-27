@@ -10,7 +10,7 @@ community they belong to. It says what each group is best at, shows its people b
 them, and asks once for what is missing. Behind the slides are every board, everybody by name, and a page for each
 person. This spec says what those slides and pages show, how the groups rank on twenty-one boards, and which community
 a player's recap shows. Who may be named is the recaps spec's (see DECK-014), and communities themselves have their
-own (see CMTY-001).
+own (see PLACE-001).
 
 ## Requirements
 
@@ -122,7 +122,7 @@ Now I Can Go Home, And Stay Down, Taco Cat, A Cool Million, One. Single. Great. 
 
 ### Requirement: Y26FLAG-010 Which groups are ranked
 Flags and communities MUST be ranked apart, on the same boards. A flag is everybody with that country on their
-account, a community one that players made, never World or a country's (see CMTY-001). A group MUST have five or more
+account, a community one that players made, never World or a country's (see PLACE-001). A group MUST have five or more
 players with a dated play on Phoenix 2 to be ranked, and only they MUST count, second accounts left out (see
 DECK-010). Equal figures MUST share the better place.
 
