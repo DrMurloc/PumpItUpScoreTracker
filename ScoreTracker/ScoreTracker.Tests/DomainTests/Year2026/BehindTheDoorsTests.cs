@@ -57,18 +57,19 @@ public sealed class BehindTheDoorsTests
     }
 
     [Fact]
+    [Trait("Verifies", "DECK-003")]
     [Trait("Verifies", "Y26-020")]
-    public void EachMonthOfTheYearHasTheSongPlayedTheMostAndJanuaryIsNone()
+    public void EachMonthOfTheYearHasTheSongPlayedTheMostWithNewYearsEveInItAndJanuaryIsNone()
     {
-        var (july, august, newYear) = (new DateTimeOffset(2026, 7, 20, 19, 0, 0, TimeSpan.Zero), new DateTimeOffset(2026, 8, 3, 19, 0, 0, TimeSpan.Zero),
-            new DateTimeOffset(2027, 1, 1, 2, 0, 0, TimeSpan.Zero));
+        var (july, august, newYearsEve, january) = (new DateTimeOffset(2026, 7, 20, 19, 0, 0, TimeSpan.Zero), new DateTimeOffset(2026, 8, 3, 19, 0, 0, TimeSpan.Zero),
+            new DateTimeOffset(2027, 1, 1, 2, 0, 0, TimeSpan.Zero), new DateTimeOffset(2027, 1, 9, 19, 0, 0, TimeSpan.Zero));
         var (bee, vook) = (ChartOf("Bee", 14), ChartOf("Vook", 14));
         RecapPlay[] Evening(DateTimeOffset at, params Chart[] charts) => charts.Select(chart => new RecapPlayBuilder().On(chart)).InSessionsOf(9, at);
 
         var door = Behind<MoreDoor.StuckInYourFeet>(new RecapPlayerBuilder().Played(Evening(july, Slam, bee, bee)).Played(Evening(august, Slam, vook))
-            .Played(Evening(newYear, Slam, Slam, Slam)));
+            .Played(Evening(newYearsEve, vook)).Played(Evening(january, Slam, Slam, Slam)));
 
-        Assert.Equal([new SongOfAMonth(7, bee.Id), new SongOfAMonth(8, Slam.Id)], door.Months);
+        Assert.Equal([new SongOfAMonth(7, bee.Id), new SongOfAMonth(8, Slam.Id), new SongOfAMonth(12, vook.Id)], door.Months);
     }
 
     [Fact]
@@ -112,9 +113,12 @@ public sealed class BehindTheDoorsTests
         Assert.Equal([new ArtistInSessions("Cashew", 3), new ArtistInSessions("Cashew & D_AAN", 2), new ArtistInSessions("D_AAN", 2)], door.SongArtists);
     }
 
-    [Fact]
+    [Theory]
+    [Trait("Verifies", "DECK-003")]
     [Trait("Verifies", "Y26-020")]
-    public void EachSongOfTheirLifeHasItsPlaysAndItsDays()
+    [InlineData(0)]
+    [InlineData(295)]
+    public void EachSongOfTheirLifeHasItsPlaysAndItsDaysAlsoOnEveningsOverMidnightInUtc(int minutesLater)
     {
         var vook = ChartOf("Vook", 14);
         var player = new RecapPlayerBuilder().Played(Enumerable.Range(0, 10).SelectMany(day => (day switch
@@ -123,7 +127,7 @@ public sealed class BehindTheDoorsTests
             1 => [new RecapPlayBuilder().On(vook).Failed(), new RecapPlayBuilder().On(vook)],
             4 => [new RecapPlayBuilder().On(Slam), new RecapPlayBuilder().On(Slam), new RecapPlayBuilder().On(Slam)],
             _ => [new RecapPlayBuilder().On(ChartOf("Bee", 14))]
-        }).InSessionsOf(9, AMondayEvening.AddDays(day))));
+        }).InSessionsOf(9, AMondayEvening.AddDays(day).AddMinutes(minutesLater))));
         var day = DateOnly.FromDateTime(AMondayEvening.Date);
 
         Assert.Equal(
@@ -177,6 +181,18 @@ public sealed class BehindTheDoorsTests
         Assert.Equal((3, 1), (door.HoursAtTheArcade, door.HoursOfSongs));
         Assert.InRange(door.MinutesAtTheArcade, 175, 190);
         Assert.InRange(door.MinutesOfSongs, 45, 75);
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-016")]
+    [Trait("Verifies", "Y26-023")]
+    public void ASongThatBrokeOffIsOnOnlyAsFarAsItGotHereAndInTheYearInNumbers()
+    {
+        var plays = Enumerable.Range(0, 60).Select(i => new RecapPlayBuilder().On(Fillers[i % 7]).At(AMondayEvening.AddMinutes(4 * i)))
+            .Select((play, i) => (i % 2 == 0 ? play.Judged(1_000, 0, 0, 0, 0) : play.Judged(250, 0, 0, 0, 0).CutShort()).Build()).ToArray();
+
+        Assert.Equal(75, Behind<MoreDoor.WhereTheTimeWent>(new RecapPlayerBuilder().Played(plays)).MinutesOfSongs);
+        Assert.Equal(75, DeckOf(new RecapPlayerBuilder().Played(plays)).Numbers!.Minutes());
     }
 
     [Fact]

@@ -67,9 +67,9 @@ public static partial class NameOnAStep
         return lines;
     }
 
-    [GeneratedRegex(@"[\s\u200b]+", RegexOptions.None, 1_000)]
+    [GeneratedRegex(@"[\s\u200b]+", RegexOptions.None, 10_000)]
     private static partial Regex BetweenParts();
 
-    [GeneratedRegex(@"\s+", RegexOptions.None, 1_000)]
+    [GeneratedRegex(@"\s+", RegexOptions.None, 10_000)]
     private static partial Regex BetweenWordsAlone();
 }

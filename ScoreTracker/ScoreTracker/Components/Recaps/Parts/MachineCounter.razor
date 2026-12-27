@@ -1,0 +1,48 @@
+<svg class="ct" viewBox="0 0 @Invariant($"{_width:0.0}") @MachineDigits.Height" preserveAspectRatio="xMaxYMid" style="--a:@Invariant($"{_width / MachineDigits.Height:0.000}")" role="img" aria-label="@Recap.Words.Count(Of)" data-of="@Of">
+    <g transform="translate(@Invariant($"{Slant}") 0) skewX(-7)">
+        @foreach (var (glyph, kind, x, isDark) in _glyphs)
+        {
+            <use class="@(isDark ? $"{kind} z" : kind)" href="@(isDark ? $"#{glyph.Id}" : $"#{glyph.Id}-{NumberArt.Ink}")" x="@x" />
+        }
+    </g>
+</svg>
+
+@code {
+    private const string Digit = "d";
+    private const string Mark = "m";
+    private const double Slant = 10.8;
+    private const int PlaceIsWide = 72;
+    private const int BetweenPlaces = 8;
+    private const int MarkIsWide = 32;
+    private const int GapWithoutAMark = 24;
+    private const int NarrowOneIsIn = 12;
+    private const int PlacesOfAGroup = 3;
+
+    private readonly List<(MachineDigit Glyph, string Kind, int X, bool IsDark)> _glyphs = new();
+    private double _width;
+
+    [Parameter] [EditorRequired] public int Of { get; set; }
+
+    [Parameter] [EditorRequired] public int Places { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _glyphs.Clear();
+        var number = Invariant($"{Of}");
+        var places = number.PadLeft(Places, '0');
+        var mark = Recap.Words.Count(1_000).Where(letter => !char.IsDigit(letter)).Select(MachineDigits.Of).FirstOrDefault();
+        var x = 0;
+        for (var i = 0; i < places.Length; i++)
+        {
+            var (isDark, left) = (i < places.Length - number.Length, places.Length - i - 1);
+            _glyphs.Add((MachineDigits.Of(places[i])!, Digit, places[i] == '1' ? x + NarrowOneIsIn : x, isDark));
+            x += PlaceIsWide;
+            if (left == 0 || left % PlacesOfAGroup != 0) continue;
+
+            if (mark != null) _glyphs.Add((mark, Mark, x, isDark));
+            x += mark != null ? MarkIsWide : GapWithoutAMark;
+        }
+
+        _width = x - BetweenPlaces + Slant;
+    }
+}

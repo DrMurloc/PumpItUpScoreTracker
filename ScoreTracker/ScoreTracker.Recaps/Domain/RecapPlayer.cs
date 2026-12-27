@@ -35,4 +35,11 @@ internal sealed record RecapPlayer(
     public int TitlesOnPhoenix { get; init; }
 
     public IReadOnlySet<Guid>? CommunitiesNow { get; init; }
+
+    public IReadOnlyList<PlayerOnMix> OnOlderMixes { get; init; } = Array.Empty<PlayerOnMix>();
+
+    public IEnumerable<PlayerOnMix> OnEveryMix()
+    {
+        return Scores.Mixes.Values.Concat(OnOlderMixes);
+    }
 }

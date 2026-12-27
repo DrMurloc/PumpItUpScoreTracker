@@ -77,6 +77,12 @@ internal sealed class Morning
         return _everybody.GetValueOrDefault(person) is { IsOnRise: true };
     }
 
+    public Share PlayersWithFewerSteps(Guid person, int steps)
+    {
+        var others = _everybody.Where(other => other.Key != person).Select(other => other.Value.Steps).ToArray();
+        return new Share(others.Count(theirs => theirs < steps), others.Length + 1);
+    }
+
     public Somebody SomebodyCalled(Guid person)
     {
         return new Somebody(person, TypeOf(person));

@@ -39,7 +39,8 @@ public sealed class Deck2026Tests
         Assert.NotNull(deck.Card);
         Assert.Equal(new RecapDeck(deck.Facts)
         {
-            Cover = deck.Cover, Year = deck.Year, Type = deck.Type, Card = deck.Card, More = deck.More, TheWholeSet = deck.TheWholeSet
+            Cover = deck.Cover, Numbers = deck.Numbers, Year = deck.Year, Type = deck.Type, Card = deck.Card, More = deck.More,
+            TheWholeSet = deck.TheWholeSet
         }, deck);
     }
 
@@ -110,6 +111,19 @@ public sealed class Deck2026Tests
             .Played(Songs[1], Evening.AddDays(-3), mix: MixEnum.Phoenix).Played(Songs[2], Evening, mix: MixEnum.Phoenix)).Goodbye;
 
         Assert.Equal(saysGoodbye ? new GoodbyeSlide(50, new LastSong(new DateOnly(2026, 9, 21), Songs[2].Id)) : null, goodbye);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-003")]
+    [Trait("Verifies", "Y26-003")]
+    public void TheDayOfTheLastSongOnPhoenixIsThePlayersOwn()
+    {
+        var beforeMidnight = Evening.AddMinutes(290);
+
+        var goodbye = DeckOf(Playing(12, beforeMidnight.AddDays(9)).Passed(Songs.Take(50), mix: MixEnum.Phoenix)
+            .Played(Songs[1], beforeMidnight, mix: MixEnum.Phoenix).Played(Songs[2], beforeMidnight.AddMinutes(20), mix: MixEnum.Phoenix)).Goodbye!;
+
+        Assert.Equal(new LastSong(new DateOnly(2026, 9, 21), Songs[2].Id), goodbye.LastSong);
     }
 
     [Fact]
@@ -186,13 +200,16 @@ public sealed class Deck2026Tests
         Assert.Null(slide.TwoSongs);
     }
 
-    [Fact]
+    [Theory]
+    [Trait("Verifies", "DECK-003")]
     [Trait("Verifies", "Y26-009")]
-    public void ThePairIsTheOldestAndTheNewestSongOfTheDayWhereTheyLieFurthestApartThenClosestTogetherWithRisesSongsLeftOut()
+    [InlineData(0)]
+    [InlineData(297)]
+    public void ThePairIsTheOldestAndTheNewestSongOfTheDayWhereTheyLieFurthestApartThenClosestTogetherWithRisesSongsLeftOut(int minutesLater)
     {
         var (old, older, middle, newest, onRiseToo) = (From(MixEnum.Zero, "Moonlight"), From(MixEnum.Extra, "Dr. M"), From(MixEnum.Prime, "Allegro"),
             From(MixEnum.Phoenix2, "Nxde"), From(MixEnum.Rise, "Brand New"));
-        RecapPlay At(Chart chart, int day, int minute) => new RecapPlayBuilder().On(chart).At(Evening.AddDays(day).AddMinutes(minute));
+        RecapPlay At(Chart chart, int day, int minute) => new RecapPlayBuilder().On(chart).At(Evening.AddDays(day).AddMinutes(minutesLater + minute));
         var player = new RecapPlayerBuilder().Played([
             At(old, 0, 0), At(onRiseToo, 0, 4), At(newest, 1, 0), At(middle, 1, 2), At(older, 1, 9), At(older, 2, 0), At(onRiseToo, 2, 5), At(newest, 2, 6)
         ]);

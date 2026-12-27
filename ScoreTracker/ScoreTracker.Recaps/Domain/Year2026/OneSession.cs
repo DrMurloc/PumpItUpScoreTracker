@@ -12,7 +12,7 @@ internal static class OneSession
             .OrderByDescending(session => session.Replayed)
             .Select(session => new Deed
             {
-                Day = DateOnly.FromDateTime(session.From.UtcDateTime), Number = session.Replayed
+                Day = year.Clock.DayOf(session.From), Number = session.Replayed
             })
             .FirstOrDefault();
     }
@@ -21,7 +21,7 @@ internal static class OneSession
     {
         return year.Phoenix2.Sessions.SelectMany(ClimbsOf).Where(climb => climb.Songs >= SongsOfAStairway)
             .OrderByDescending(climb => climb.Songs)
-            .Select(climb => Deed.With(climb.From) with { Number = climb.Songs })
+            .Select(climb => Deed.With(year, climb.From) with { Number = climb.Songs })
             .FirstOrDefault();
     }
 
