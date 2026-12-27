@@ -1,7 +1,7 @@
 namespace ScoreTracker.Recaps.Contracts;
 
 [ExcludeFromCodeCoverage]
-public sealed record WholeSetSlide(int Yours)
+public sealed record WholeSetSlide
 {
     public IReadOnlyList<Proof> WhatYouDid { get; init; } = Array.Empty<Proof>();
 

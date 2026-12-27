@@ -53,6 +53,7 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - SESSION-006 The session's header (removed 2026-12-27): the headline says how much was new. Replaced by SESSION-026.
 - SESSION-007 The band: PUMBILITY and competitive level (removed 2026-12-27): each number has its own past, and a mix without it shows none. Replaced by SESSION-027.
 - SPECTATE-009 The page's words are in English in every language (removed 2026-12-20): they are translated. Replaced by SPECTATE-010.
+- THEME-008 A community leaderboard colors each rating against its own members (removed 2026-12-26): the gem beside a rating says how high it is.
 - TOOLDIR-008 The connect dialog for a tool that reads scores (removed 2026-12-26): an invite page says what the tool gets and connects at one press, and a row in the directory asks on the spot. Replaced by TOOLDIR-019.
 - TOOLDIR-012 Review access lists who can read your scores (removed 2026-12-26): the page itself lists them, with nothing to open. Replaced by TOOLDIR-003.
 - WEEKLY-010 What a chart's card and leaderboard show (removed 2026-12-27): the page shows one whole board in place of cards. Replaced by WEEKPAGE-001.

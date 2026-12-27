@@ -34,12 +34,11 @@ public sealed class RecapPeopleTests : RecapTestBase
             { [Achievement2026.TacoCat] = 152, [Achievement2026.AnyDayNow] = 61, [Achievement2026.DinnerForEight] = 368 }
     };
 
-    private IRenderedComponent<Web.Components.Recaps.Year2026.Deck> DrawWith(RecapSummary theirs, RecapSummary? yours = null,
-        bool mayReadTheName = true)
+    private IRenderedComponent<Web.Components.Recaps.Year2026.Deck> DrawWith(RecapSummary theirs, RecapSummary? yours = null)
     {
-        return Draw(Seen(SeenBy(DeckOf() with { Community = new CommunitySlide(Crew, [new Somebody(Eight.Id, theirs.Type)], 2) }, true, Eight) with
+        return Draw(Seen(SeenBy(DeckOf() with { Communities = [new CommunitySlide(Crew, [new Somebody(Eight.Id, theirs.Type)], 2)] }, true, Eight) with
         {
-            Shared = Shared, Communities = mayReadTheName ? new Dictionary<Guid, string> { [Crew] = "Example Crew" } : [],
+            Shared = Shared, Communities = new Dictionary<Guid, string> { [Crew] = "Example Crew" },
             Summaries = new Dictionary<Guid, RecapSummary> { [PlayerOne] = yours ?? Yours, [Eight.Id] = theirs }
         }, LogIn));
     }
@@ -124,14 +123,6 @@ public sealed class RecapPeopleTests : RecapTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "Y26FLAG-005")]
-    [Trait("Verifies", "Y26FLAG-009")]
-    public void ACommunityTheViewerMayNotReadIsLeftOut()
-    {
-        Assert.Equal(new[] { "Chile" }, PageOf(DrawWith(Theirs, mayReadTheName: false)).QuerySelectorAll(".from > *").Select(Words));
-    }
-
-    [Fact]
     [Trait("Verifies", "Y26FLAG-009")]
     public void WhereverSomebodyIsNamedTheirPageIsADoorAway()
     {
@@ -187,11 +178,11 @@ public sealed class RecapPeopleTests : RecapTestBase
 
     private IRenderedComponent<Web.Components.Recaps.Year2026.Deck> DrawMissing(bool hasAFlag, bool hasACommunity, bool isYours)
     {
-        return Draw(Seen(DeckOf() with
+        return Draw(Seen(SeenBy(DeckOf() with
         {
             Year = AYear(new WhatHappened.TheRebuild(61, 0, Array.Empty<SoFar>())),
             Flag = hasAFlag ? new FlagSlide("Chile", Array.Empty<Somebody>(), 0) : null,
-            Community = hasACommunity ? new CommunitySlide(Crew, Hidden(1, null), 2) : null
-        }, isYours));
+            Communities = hasACommunity ? [new CommunitySlide(Crew, Hidden(1, null), 2)] : []
+        }, isYours) with { Communities = new Dictionary<Guid, string> { [Crew] = "Example Crew" } }));
     }
 }

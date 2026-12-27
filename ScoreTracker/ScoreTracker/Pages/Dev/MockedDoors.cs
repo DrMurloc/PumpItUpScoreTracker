@@ -31,13 +31,9 @@ public sealed class MockedDoors(JsonElement told, Func<string, Guid> chartCalled
 
     public WholeSetSlide? TheWholeSet()
     {
-        if (MockedDeck.SlideOf(told, "book") is not { } slide) return null;
-
-        var yours = MockedDeck.LinesOf(slide).First();
-        return new WholeSetSlide(MockedDeck.TextOf(yours).StartsWith("{0}") ? yours.GetProperty("a")[0].GetProperty("v").GetInt32() : 0)
-        {
-            WhatYouDid = WhatTheyDid("badges", 1).Concat(WhatTheyDid("feats", 2)).Concat(AnyDayNow()).ToArray()
-        };
+        return MockedDeck.SlideOf(told, "book") == null
+            ? null
+            : new WholeSetSlide { WhatYouDid = WhatTheyDid("badges", 1).Concat(WhatTheyDid("feats", 2)).Concat(AnyDayNow()).ToArray() };
     }
 
     public Guid[] Known()

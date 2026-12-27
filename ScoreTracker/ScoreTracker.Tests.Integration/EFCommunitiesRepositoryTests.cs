@@ -350,7 +350,7 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "Y26FLAG-005")]
-    public async Task APrivateCommunitysNameIsReadByItsMembersAlone()
+    public async Task APrivateCommunityIsReadByItsMembersAloneAndNeitherWorldNorACountrysIsAPlayers()
     {
         var (owner, member, banned, stranger) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         var repository = BuildRepository();
@@ -358,23 +358,25 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
             Array.Empty<Community.ChannelConfiguration>(), new Dictionary<Guid, DateOnly?>(), false);
         crew.Ban(owner, banned);
         await repository.SaveCommunity(crew, CancellationToken.None);
-        foreach (var (name, privacy) in new[]
-                     { ("Step Club", CommunityPrivacyType.PublicWithCode), ("Not Asked For", CommunityPrivacyType.Public) })
+        foreach (var (name, privacy, isRegional) in new[]
+                 {
+                     ("Step Club", CommunityPrivacyType.PublicWithCode, false), ("World", CommunityPrivacyType.Public, false),
+                     ("Narnia", CommunityPrivacyType.Public, true)
+                 })
             await repository.SaveCommunity(new Community(name, owner, privacy, new[] { owner },
-                Array.Empty<Community.ChannelConfiguration>(), new Dictionary<Guid, DateOnly?>(), false), CancellationToken.None);
-        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
-        var ids = await database.Set<CommunityEntity>().Where(c => c.Name != "Not Asked For").Select(c => c.Id).ToListAsync();
+                Array.Empty<Community.ChannelConfiguration>(), new Dictionary<Guid, DateOnly?>(), isRegional), CancellationToken.None);
 
-        async Task<IEnumerable<string>> ReadBy(Guid? viewer)
+        async Task<IEnumerable<(string, bool)>> ReadBy(Guid? viewer)
         {
-            return (await ((ICommunityReader)repository).GetNamesReadBy(viewer, ids)).Values.Select(name => (string)name).Order();
+            return (await ((ICommunityReader)repository).GetPlayerMadeCommunitiesReadBy(viewer))
+                .Select(community => (community.Name.ToString(), community.IsPrivate)).Order();
         }
 
-        Assert.Equal(new[] { "Example Crew", "Step Club" }, await ReadBy(owner));
-        Assert.Equal(new[] { "Example Crew", "Step Club" }, await ReadBy(member));
-        Assert.Equal(new[] { "Step Club" }, await ReadBy(banned));
-        Assert.Equal(new[] { "Step Club" }, await ReadBy(stranger));
-        Assert.Equal(new[] { "Step Club" }, await ReadBy(null));
+        Assert.Equal(new[] { ("Example Crew", true), ("Step Club", false) }, await ReadBy(owner));
+        Assert.Equal(new[] { ("Example Crew", true), ("Step Club", false) }, await ReadBy(member));
+        Assert.Equal(new[] { ("Step Club", false) }, await ReadBy(banned));
+        Assert.Equal(new[] { ("Step Club", false) }, await ReadBy(stranger));
+        Assert.Equal(new[] { ("Step Club", false) }, await ReadBy(null));
     }
 
     [Fact]

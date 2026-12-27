@@ -1,0 +1,80 @@
+@inject IMediator Mediator
+@inject FeatureGate Features
+@inject ILogger<OpenedRow> Log
+
+<div class="cm-open" data-cm-open="@Player.Here.User.Id">
+    @if (Player.Here.Sessions is [var last, ..])
+    {
+        <p class="last">@LastSession(last)</p>
+    }
+    @if (IsOpen)
+    {
+        <h3 class="piu-eyebrow">@L["Top charts"]</h3>
+        @if (_isWrong)
+        {
+            <Notice Tone="Tone.Danger" Live="true" Title="@L["Something went wrong."]">
+                <Actions><Button Size="LibrarySize.Small" Icon="IconName.Refresh" OnClick="ReadAsync">@L["Try again"]</Button></Actions>
+            </Notice>
+        }
+        else
+        {
+            <ChartList Items="@(_charts == null ? [] : _isWhole ? _charts : _charts.Take(AtFirst).ToArray())" Load="@(_charts == null ? Load.First : Load.Ready)" Density="@(Kind == BoardKind.NetScore ? UiDensity.Table : UiDensity.Compact)"
+                       Empty="@L["Communities: No scores in this mix yet"]" aria-label="@L["{0}’s top charts", Player.Player.Name]" />
+        }
+    }
+    <Actions>
+        @if (!_isWhole && _charts?.Count > AtFirst)
+        {
+            <Button Size="LibrarySize.Small" OnClick="() => _isWhole = true">@L["Communities: All {0}", _charts.Count]</Button>
+        }
+        <TextLink Href="@Player.Player.Href" Arrow="Arrow.On">@(L["{0}’s page", Player.Player.Name])</TextLink>
+        @if (Player.Here.User.IsPublic && Features.IsOn(FeatureToggle.Recap2026))
+        {
+            <TextLink Href="@($"/Player/{Player.Here.User.Id}/Recap/2026")">@L["2026 Recap"]</TextLink>
+        }
+    </Actions>
+</div>
+
+@code {
+    private const int AtFirst = 12;
+
+    private IReadOnlyList<ChartItem>? _charts;
+    private bool _isWhole;
+    private bool _isWrong;
+    private bool _isAsked;
+
+    [Parameter] [EditorRequired] public RankedPlayer Player { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public BoardKind Kind { get; set; }
+
+    [Parameter] [EditorRequired] public CommunityAnswers Answers { get; set; } = null!;
+
+    [Parameter] public bool IsOpen { get; set; }
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (!IsOpen || _isAsked) return Task.CompletedTask;
+        _isAsked = true;
+        return ReadAsync();
+    }
+
+    private async Task ReadAsync()
+    {
+        (_charts, _isWrong) = (null, false);
+        try
+        {
+            _charts = await TopCharts.ReadAsync(Player, Kind, Mediator);
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "Somebody’s top charts weren’t read");
+            _isWrong = true;
+        }
+    }
+
+    private string LastSession(LatestSessionRecord session)
+    {
+        var (ago, brought) = (L.Short(Answers.Now - session.At), L.Passed(session.IsFirst, (int)session[ActivityStat.Passes], session.Upscores));
+        return brought.Length == 0 ? L["Last session {0} ago", ago] : L["Last session {0} ago: {1}", ago, brought];
+    }
+}

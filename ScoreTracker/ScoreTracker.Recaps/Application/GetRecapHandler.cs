@@ -43,8 +43,11 @@ internal sealed class GetRecapHandler(
         if (isYours && !isFinal && (!kept.IsUpToDate || dateTime.Now - kept.WorkedOutAt > ADay))
             await bus.Publish(new RecapSaga.WorkOutWhoWasOpenedCommand(player.Id), cancellationToken);
 
-        var names = await CommunitiesNamedTo(viewer, kept, cancellationToken);
-        var deck = kept.Deck.ForSomebodyWhoMayRead(names.Keys.ToArray());
+        var readable = await communities.GetPlayerMadeCommunitiesReadBy(viewer, cancellationToken);
+        var mayRead = readable.Select(community => community.Id).ToHashSet();
+        var deck = kept.Deck.ForSomebodyWhoMayRead(mayRead);
+        var onTheBoards = readable.Where(community => !community.IsPrivate || community.Id == deck.Community?.CommunityId)
+            .ToDictionary(community => community.Id, community => community.Name.ToString());
         var seen = await SeenBy(viewer, deck.EverybodyInIt().Where(id => id != player.Id).Distinct().ToArray(), cancellationToken);
         var summaries = await everybodysSummaries.Of(request.Edition, seen, cancellationToken);
         return new SeenRecap(player.Id, isYours, seen.Values.Append(you).ToDictionary(person => person.Id), deck)
@@ -53,9 +56,10 @@ internal sealed class GetRecapHandler(
             IsSeenBySomebodySignedIn = viewer != null,
             WorkedOutOn = DateOnly.FromDateTime(kept.WorkedOutAt.UtcDateTime),
             IsFinal = isFinal,
-            Shared = kept.Shared,
-            Summaries = summaries.Append(new KeyValuePair<Guid, RecapSummary>(player.Id, kept.Summary)).ToDictionary(),
-            Communities = names
+            Shared = kept.Shared with { Communities = kept.Shared.Communities.Among(onTheBoards.Keys) },
+            Summaries = summaries.Append(new KeyValuePair<Guid, RecapSummary>(player.Id, kept.Summary))
+                .ToDictionary(person => person.Key, person => person.Value.ForSomebodyWhoMayRead(mayRead)),
+            Communities = onTheBoards
         };
     }
 
@@ -68,18 +72,5 @@ internal sealed class GetRecapHandler(
         return (await users.GetUsers(people, cancellationToken))
             .Where(user => audience.Describe(user.Id, user.IsPublic).CanView).Select(RecapPerson.Of)
             .ToDictionary(person => person.Id);
-    }
-
-    private async Task<IReadOnlyDictionary<Guid, string>> CommunitiesNamedTo(Guid? viewer, KeptRecap kept,
-        CancellationToken cancellationToken)
-    {
-        var inTheDeck = kept.Deck.KnownFrom.Keys.ToHashSet();
-        if (kept.Deck.Community is { } community)
-            inTheDeck.UnionWith(kept.Shared.Communities.Boards.Values.SelectMany(standings => standings)
-                .Select(standing => standing.Group).Append(community.CommunityId));
-        return inTheDeck.Count == 0
-            ? new Dictionary<Guid, string>()
-            : (await communities.GetNamesReadBy(viewer, inTheDeck, cancellationToken))
-            .ToDictionary(name => name.Key, name => name.Value.ToString());
     }
 }

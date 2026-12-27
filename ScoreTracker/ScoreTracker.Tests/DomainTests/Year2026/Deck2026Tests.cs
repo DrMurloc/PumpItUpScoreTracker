@@ -40,7 +40,7 @@ public sealed class Deck2026Tests
         Assert.Equal(new RecapDeck(deck.Facts)
         {
             Cover = deck.Cover, Numbers = deck.Numbers, Year = deck.Year, Type = deck.Type, Card = deck.Card, More = deck.More,
-            TheWholeSet = deck.TheWholeSet, KnownFrom = deck.KnownFrom
+            TheWholeSet = deck.TheWholeSet, KnownFrom = deck.KnownFrom, SongsWith = deck.SongsWith, Communities = deck.Communities
         }, deck);
     }
 
@@ -357,10 +357,11 @@ public sealed class Deck2026Tests
         var player = Under("Peru", 60, 0);
         var (stranger, mate, partner, elsewhere) = (Under("Peru", 50), Under("Peru", 0), Under("Peru", 9), Under("Chile", 12));
 
+        var crew = Guid.NewGuid();
         var recaps = new EverybodyBuilder().With(player, stranger, mate, partner, elsewhere, new RecapPlayerBuilder().From("Peru")
                 .Played(Conflict, Evening, mix: MixEnum.Phoenix).Passed(Conflict, mix: MixEnum.Phoenix))
-            .WithACommunityOf(player, mate, partner, elsewhere).WorkedOut().Recaps;
-        var deck = recaps[player.Id].Deck;
+            .WithACommunity(crew, player, mate, partner, elsewhere).WorkedOut().Recaps;
+        var deck = recaps[player.Id].Deck.ForSomebodyWhoMayRead([crew]);
         Guid[] Like(Func<RecapSummary, object?> ofThem) => new[] { elsewhere.Id, partner.Id, mate.Id }
             .Where(one => Equals(ofThem(recaps[one].Summary), ofThem(recaps[player.Id].Summary))).ToArray();
 

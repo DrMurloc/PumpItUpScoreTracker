@@ -583,9 +583,6 @@
   <data name="A check counts your scores level by level. A deep scan reads every page instead — slower, and the only way to find a score you improved without changing grade or plate." xml:space="preserve">
     <value>A mrglurg grorpgl gromurp mgrlgmrg grorpmurm bu grorpmurm. A grrgl murgblarg rorgmo olga plglur ugmorgru — grrolurg, ap gro ub gorlub ro grubmarg a mrglrgl blub uplarga momag grolurg rorgl ol murp.</value>
   </data>
-  <data name="A community" xml:space="preserve">
-    <value>A plglmurgblub</value>
-  </data>
   <data name="A community with this name already exists." xml:space="preserve">
     <value>GRO plglmurgblub glgrgl grglmrp mrg glglgrrgl glmrp.</value>
   </data>
@@ -720,9 +717,6 @@
   </data>
   <data name="A plus sign." xml:space="preserve">
     <value>A grglgrrgl mrpmurp.</value>
-  </data>
-  <data name="A private community" xml:space="preserve">
-    <value>A glblgrlmagl plglmurgblub</value>
   </data>
   <data name="A private tool can still reach you through an invite link from its maker." xml:space="preserve">
     <value>Grumba marogl blorp am olo pragl la grumb.</value>
@@ -16151,9 +16145,6 @@
   </data>
   <data name="Your Communities" xml:space="preserve">
     <value>Gromurp Grglrglplglblub</value>
-  </data>
-  <data name="Your community" xml:space="preserve">
-    <value>Gromurp plglmurgblub</value>
   </data>
   <data name="Your community kept a 30-day run alive, and one day it was all you." xml:space="preserve">
     <value>Gromurp plglmurgblub mrgloru a 30-grgl plgl morgmrgl, ro argl grgl gl ro rgl blub.</value>

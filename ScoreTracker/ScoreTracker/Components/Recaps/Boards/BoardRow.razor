@@ -42,7 +42,7 @@
         _class = string.Join(' ', new[]
         {
             "row", Of.IsYours ? "me" : null, Of.IsYours && Turn >= FirstRows ? "out" : null,
-            Of is { HasNoName: true, IsYours: false } ? "blank" : null, Of is { SaysWhatIsCounted: true, IsYours: false } ? "says" : null
+            Of is { SaysWhatIsCounted: true, IsYours: false } ? "says" : null
         }.OfType<string>());
     }
 }

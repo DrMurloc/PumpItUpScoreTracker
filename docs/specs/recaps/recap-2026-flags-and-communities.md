@@ -49,29 +49,40 @@ anybody else looking it MUST read the second (see DECK-015).
 ### Requirement: Y26FLAG-004 The community, with everybody in it
 The slide MUST be shown to a player who belongs to a community players made, never World or a country's, where
 somebody else plays Phoenix 2 (which one: see Y26FLAG-015). It MUST show its name, how many of its players play
-Phoenix 2, and its people around the player, those the viewer may see by name and picture (see DECK-014, Y26FLAG-005).
-It MUST say up to two boards the community is first at among communities, or in the top three at when it's first at
-none, leaving out what the slide of the flag has said; and with neither, the most common type other than the player's,
-when three or more there have it. Its title gives way to the ones in Y26FLAG-016.
+Phoenix 2, and its people around the player, those the viewer may see by name and picture (see DECK-014). It MUST say
+up to two boards the community is first at among communities, or in the top three at when it's first at none, leaving
+out what the slide of the flag has said; and with neither, the most common type other than the player's, when three or
+more there have it. Its title gives way to the ones in Y26FLAG-016.
 
 #### Scenario: what the flag has said
 - **GIVEN** the slide of PlayerFour's flag names K-Pop, and their community is first at K-Pop and at Title charts
 - **WHEN** they open their recap
 - **THEN** the slide of their community names Title charts alone
 
-### Requirement: Y26FLAG-005 A private community's name and its people are for its members
-A Private community (see CMTY-006) MUST be named to its members alone. Anybody else MUST read "Your community" where a
-recap would name it, and on a board, where the player reads "A private community" for one they aren't in, anybody else
-MUST read "A community". Whoever can't read its name MUST NOT find any of its people named, pictured or put in front
-of others because of it: they are counted, on its slide and on the page behind it by type, and somebody the player
-knows from it alone is not among those they know, wherever a recap shows them. Whoever is in the recap for another
-reason, such as a flag, a shared first place or songs together, stays there for that one.
+### Requirement: Y26FLAG-005 A private community is there for its members alone
+Whoever isn't a member of a Private community (see CMTY-006) MUST get every recap as if nobody in it were in that
+community.
 
 #### Scenario: a visitor
-- **GIVEN** public PlayerFive's recap shows Example Crew, a Private community
-- **WHEN** a visitor who isn't in it opens the recap
-- **THEN** the slide reads "Your community", with how many play Phoenix 2 and nobody but PlayerFive named or pictured
-- **AND** the name Example Crew is nowhere in the page
+- **GIVEN** public PlayerFive is in Example Crew, a Private community, and in no other that players made
+- **WHEN** a visitor opens their recap
+- **THEN** it has no slide of a community, and nobody is in it whom PlayerFive knows from Example Crew alone
+- **AND** no board of the communities is there
+
+#### Scenario: an open one beside it
+- **GIVEN** PlayerFive dances most with the members of Example Crew, and is in Step Club as well, which anybody may read
+- **WHEN** a rival of theirs who isn't in Example Crew opens their recap
+- **THEN** the slide shows Step Club, and on its boards nothing stands where Example Crew would
+
+#### Scenario: somebody else in it
+- **GIVEN** PlayerSix is in Example Crew too, which would be third at K-Pop among the communities anybody may read
+- **WHEN** they open PlayerFive's recap
+- **THEN** the slide shows Example Crew, and on that board it's third
+
+#### Scenario: something it alone gives
+- **GIVEN** PlayerFive has The Last Stand for a chart that only the others in Example Crew have tried
+- **WHEN** PlayerSix and a visitor each open their recap
+- **THEN** PlayerSix finds The Last Stand among what PlayerFive has, and the visitor doesn't
 
 ### Requirement: Y26FLAG-006 Pick a flag, find your people
 A player with no country on their account, in no community Y26FLAG-004 shows, or neither, MUST see one slide that asks
@@ -125,9 +136,10 @@ Now I Can Go Home, And Stay Down, Taco Cat, A Cool Million, One. Single. Great. 
 
 ### Requirement: Y26FLAG-010 Which groups are ranked
 Flags and communities MUST be ranked apart, on the same boards. A flag is everybody with that country on their
-account, a community one that players made, never World or a country's (see PLACE-001). A group MUST have five or more
-players with a dated play on Phoenix 2 to be ranked, and only they MUST count, except for "Best scores on the site",
-where everybody there with a recap MUST. Second accounts MUST be left out (see DECK-010). Equal figures MUST share the
+account, a community one that players made, never World or a country's (see PLACE-001). A Private one MUST be ranked
+only in a recap that shows it (see Y26FLAG-005), beside those anybody may read. A group MUST have five or more players
+with a dated play on Phoenix 2 to be ranked, and only they MUST count, except for "Best scores on the site", where
+everybody there with a recap MUST. Second accounts MUST be left out (see DECK-010). Equal figures MUST share the
 better place.
 
 #### Scenario: four who play and forty who don't
@@ -201,8 +213,8 @@ above 0.
 - **THEN** the slide asks for a flag without that sentence
 
 ### Requirement: Y26FLAG-015 Which community a recap shows
-Of the player's communities that Y26FLAG-004 allows, the recap MUST show the one with whose members they have finished
-the most songs together (see Y26BADGE-022), and among equals the biggest.
+Of the player's communities that Y26FLAG-004 allows and the viewer may read (see Y26FLAG-005), the recap MUST show the
+one with whose members they have finished the most songs together (see Y26BADGE-022), and among equals the biggest.
 
 #### Scenario: a small one they dance with
 - **GIVEN** PlayerEleven is in a community of 90 and one of six, and has finished 31 songs together with members of the second and none with the first's

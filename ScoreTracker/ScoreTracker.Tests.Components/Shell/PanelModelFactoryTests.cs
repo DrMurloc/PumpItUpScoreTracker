@@ -120,7 +120,7 @@ public sealed class PanelModelFactoryTests : PanelTestBase
     {
         var recap = MyRecap(await BuildAsync(mix, hasRecap: hasOldRecap));
 
-        Assert.Equal(($"/Player/{PlayerSix.Id}/Recap/2026", MudBlazor.Icons.Material.Filled.AutoAwesome), (recap?.To, recap?.Icon));
+        Assert.Equal(($"/Player/{PlayerSix.Id}/Recap/2026", MudBlazor.Icons.Material.Filled.Celebration), (recap?.To, recap?.Icon));
         Assert.Null(MyRecap(await BuildAsync(mix, false)));
     }
 
