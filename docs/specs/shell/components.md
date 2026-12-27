@@ -300,9 +300,9 @@ MUST stay last both ways.
 
 #### Scenario: a chart without a length
 - **GIVEN** a table of ten charts, one of which has no length
-- **WHEN** someone presses Length twice
-- **THEN** the longest is first
-- **AND** the one without a length is last
+- **WHEN** someone presses Length, and then presses it again
+- **THEN** the longest is first after the first press, and the shortest after the second
+- **AND** the one without a length is last both times
 
 ### Requirement: LIB-024 A graph has its answer in words and its numbers in a table
 A graph MUST say in one sentence what it shows, unless a number beside it already does, and MUST offer the same numbers as
