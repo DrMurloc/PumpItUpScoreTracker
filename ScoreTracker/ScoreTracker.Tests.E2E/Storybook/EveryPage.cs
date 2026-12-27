@@ -82,7 +82,7 @@ public sealed class EveryPage : IAsyncLifetime
             if (visit.LosesItsPictures)
             {
                 await page.EvaluateAsync(Look);
-                lost = await page.EvaluateAsync<Lost>("look.losePictures()");
+                lost = await page.EvaluateAsync<Lost>("look.losePictures()").WaitAsync(Window.LongerThanALookEverTakes);
             }
         }, Patience);
         return new Findings(wrong, lost.Moved, lost.Silent);

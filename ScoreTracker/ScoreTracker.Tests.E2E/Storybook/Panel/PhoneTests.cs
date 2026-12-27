@@ -88,7 +88,7 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
 
     private async Task<LocatorBoundingBoxResult> BoxOfAsync(ILocator what)
     {
-        await Page.EvaluateAsync("Promise.all([...document.querySelectorAll('[data-panel=sheet], [data-panel=slots]')].flatMap(each => each.getAnimations()).map(moving => moving.finished))");
+        await Page.EvaluateAsync("Promise.all([...document.querySelectorAll('[data-panel=sheet], [data-panel=slots]')].flatMap(each => each.getAnimations()).map(moving => moving.finished))").WaitAsync(StorybookFixture.LongerThanItEverTakes);
         return (await what.BoundingBoxAsync())!;
     }
 
