@@ -30,7 +30,7 @@ public static class PlacesFarApart
             if (lit.Length > 0 && picked.All(score => score.Glow != glow)) Pick(wanted.MinBy(percent => lit.Min(score => Off(score, percent))), lit);
         }
 
-        while (wanted.Count > 0) Pick(wanted[0], left);
+        foreach (var percent in wanted.ToArray()) Pick(percent, left);
         return picked.OrderByDescending(PercentOf).ToArray();
 
         void Pick(double percent, IEnumerable<ScoreShown> from)
