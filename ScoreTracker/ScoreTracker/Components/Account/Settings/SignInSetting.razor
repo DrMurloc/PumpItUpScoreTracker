@@ -1,0 +1,19 @@
+@code {
+    public static readonly AccountSetting Setting = new("signin", l => l["Ways to sign in"])
+    {
+        Tab = "signin",
+        Answer = (answers, l) => answers.WaysIn.Select(NameOf).ToArray() is [var only] ? l["{0} is your only way in", only] : InWords.ListOf(answers.WaysIn.Select(NameOf).ToArray()),
+        Warns = answers => answers.WaysIn.Count == 1,
+        Picture = answers => @<span class="ac-ways">@foreach (var way in answers.WaysIn) {<span class="piu-way" data-way="@way.ToString().ToLowerInvariant()"><Icon Name="IconOf(way)" /></span>}</span>
+    };
+
+    private static string NameOf(SignInWay way) => way == SignInWay.PiuGame ? "PIUGAME" : way.ToString();
+
+    private static IconName IconOf(SignInWay way) => way switch
+    {
+        SignInWay.Discord => IconName.Discord,
+        SignInWay.Facebook => IconName.Facebook,
+        SignInWay.Google => IconName.Google,
+        _ => IconName.SignIn
+    };
+}

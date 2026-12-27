@@ -21,6 +21,9 @@ public sealed record GetToolsAwaitingReviewQuery : IQuery<IReadOnlyList<ToolReco
 public sealed record GetMyToolConnectionsQuery : IQuery<IReadOnlyList<PlayerToolConnectionRecord>>;
 
 [ExcludeFromCodeCoverage]
+public sealed record GetToolsReadingMeQuery : IQuery<IReadOnlyList<string>>;
+
+[ExcludeFromCodeCoverage]
 public sealed record GetShareWithAllToolsQuery : IQuery<bool>;
 
 [ExcludeFromCodeCoverage]

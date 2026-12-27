@@ -9,15 +9,14 @@ claims:
 
 ## Purpose
 
-`/Account` is a signed-in player's own page. Its Profile tab holds their username, country, Language, Site Theme,
-the Hardmode, "RISE linked" and Public switches, the Your Data downloads, the deletion notice and the link to delete their
-data; its API tab holds their personal API token. The Language field is stated by the languages spec (see LANG-007),
-Site Theme by the themes spec (see THEME-003), the Hardmode switch by the Hardmode spec (see HARDMODE-014), the avatar
-at the top of the Profile tab by the avatar spec (see AVATAR-004), the Sign-In Methods tab by the sign-in methods spec
-(see SIGNMETH-001), the merge notices above the tabs by the merge spec (see MERGE-003, MERGE-014), and the Peers &
-score colors tab by the peers spec (see PEERS-001). This spec also owns where every remembered choice on the site is
-kept, the background endpoint the Weekly Charts page saves its choices through, and the content lock the maintainer
-sets on `/Admin`.
+`/Account` is a signed-in player's own page. It lists their settings in three groups, each with its answer beside it.
+A row opens its setting, which starts with a window: a working piece of the site that the setting changes, so that a
+new player sees what it does. A row whose setting still has a tab of its own opens that tab (see ACCOUNT-020). This
+spec owns the page, the list, the window, how a change is saved and taken back, and the settings without a spec of
+their own: the username, the country, who can see the player, sharing with community tools, the "RISE linked" switch,
+the download of their scores and their personal API token. The specs ACCOUNT-020 names state the others. This spec
+also owns where every remembered choice on the site is kept, the background endpoint the Weekly Charts page saves its
+choices through, and the content lock the maintainer sets on `/Admin`.
 
 ## Requirements
 
@@ -30,29 +29,6 @@ Logout button beside it that signs them out (see SIGNIN-011), and a visitor who 
 - **GIVEN** a visitor is not signed in
 - **WHEN** they open `/Account`
 - **THEN** they are sent to `/Login`
-
-### Requirement: ACCOUNT-002 Four tabs, and the address that opens each
-`/Account` MUST show the four tabs below and open on the one its address names, the `tab` value read in any letter
-case, and on Profile when the address names none or a value the table does not list. An address carrying a
-`linkResult` of `Linked`, `AlreadyLinked` or `Conflict` (see SIGNMETH-006) MUST open on Sign-In Methods whatever
-`tab` says.
-
-| Tab | Opened by | Stated by |
-|---|---|---|
-| Profile | no `tab`, or any value not below | this spec |
-| Sign-In Methods | `tab=signin` | the sign-in methods spec (see SIGNMETH-001) |
-| API | `tab=api` | this spec (see ACCOUNT-013) |
-| Peers & score colors | `tab=peers` | the peers spec (see PEERS-001) |
-
-#### Scenario: a link to the API tab
-- **GIVEN** PlayerOne is signed in
-- **WHEN** they open `/Account?tab=API`
-- **THEN** the API tab is the one open
-
-#### Scenario: a value no tab answers
-- **GIVEN** PlayerOne is signed in
-- **WHEN** they open `/Account?tab=settings`
-- **THEN** the Profile tab is the one open
 
 ### Requirement: ACCOUNT-003 The username is saved when it is changed
 The Username field MUST show the player's username and take up to 100 characters, and a change MUST be saved when the
@@ -170,21 +146,19 @@ their play history and never another mix's: a player downloads each mix's record
 
 ### Requirement: ACCOUNT-011 The Danger Zone leads to Your Data: Delete
 The Profile tab MUST end in a "Danger Zone" card reading "Undo an import, delete scores for one mix or all of them, or
-delete your account." with a "Manage or delete my data" button to `/Account/Data/Delete`, and below it the account's
-id, shown as "Id: {id}" with the tooltip "Used primarily for debugging", and a button that copies the id and says
-"Copied to Clipboard!".
+delete your account." with a "Manage or delete my data" button to `/Account/Data/Delete`.
 
 #### Scenario: opening the delete page
 - **GIVEN** PlayerNine is on the Profile tab
 - **WHEN** they press "Manage or delete my data"
 - **THEN** `/Account/Data/Delete` opens
 
-### Requirement: ACCOUNT-012 A scheduled deletion shows on the Profile tab with its Cancel
-While the player's account is scheduled for deletion (see DELDATA-013) the Profile tab MUST show "Your account is
-scheduled for deletion on {date}." and "Until then your profile is hidden and your game tag is cleared.", the date
-written long in the page's language, beside a "Cancel deletion" button; pressing it MUST cancel the deletion (see
-DELDATA-016), say "Your account will not be deleted" and remove the notice. An account not scheduled for deletion
-MUST show no notice.
+### Requirement: ACCOUNT-012 A scheduled deletion shows at the top of `/Account` with its Cancel
+While the player's account is scheduled for deletion (see DELDATA-013) the top of `/Account` MUST show "Your account
+is scheduled for deletion on {date}." and "Until then your profile is hidden and your game tag is cleared.", the date
+written long with its weekday in the page's language, beside a "Cancel deletion" button; pressing it MUST cancel the
+deletion (see DELDATA-016), say "Your account will not be deleted" and remove the notice. An account not scheduled for
+deletion MUST show no notice.
 
 #### Scenario: cancelling a deletion
 - **GIVEN** PlayerTen's account is scheduled for deletion
@@ -192,35 +166,42 @@ MUST show no notice.
 - **THEN** the page says "Your account will not be deleted"
 - **AND** their account is no longer scheduled for deletion
 
-### Requirement: ACCOUNT-013 The API tab shows the personal token
-A player's personal token MUST be shown on their Account page's API tab, in a field labelled "API Token" captioned
-with the `Authorization` header it makes (see APIAUTH-002), and New Token MUST issue a fresh one, saying "New API
-Token Generated!". A player MUST have one token at most: a fresh one replaces the one they had, which is refused from
-then on (see APIAUTH-003). While a token is shown, Copy Token MUST put it on the clipboard, saying "Copied to
-Clipboard!", and API Documentation MUST open `/swagger` in a new tab; a player who has no token MUST see an empty field
-and New Token alone. What a token reaches is stated by APIAUTH-001.
+### Requirement: ACCOUNT-013 For your own programs holds the personal token
+The setting's window, "What a script gets", MUST show the request a script sends for the player's own details and the
+answer it gets, with the player's own username, country, public setting and game tag in it and dots where the token
+goes, and MUST say "Whoever has the token" sees it. A player with no token MUST be offered New Token, which issues one
+and says "New API Token Generated!". A player MUST have one token at most: a fresh one replaces the one they had,
+which is refused from then on (see APIAUTH-003). While there is a token, the setting MUST show it as "API Token", and
+the `Authorization` header it makes (see APIAUTH-002) as "Authorization header", each hidden until Show is pressed and
+each with a Copy; New Token MUST then first ask "Replace your token?", saying "Programs that use this one stop
+working.". API Documentation MUST open `/swagger` in a new tab. What a token reaches is stated by APIAUTH-001.
 
 #### Scenario: a first token
 - **GIVEN** PlayerTwelve has never had a personal token
 - **WHEN** they press New Token
-- **THEN** a token is shown with the page saying "New API Token Generated!"
-- **AND** Copy Token and API Documentation are offered
+- **THEN** the page says "New API Token Generated!" and shows the token's box, its letters hidden
+- **AND** Show and Copy are offered for the token and for the header
 
 #### Scenario: a fresh token replaces the old one
 - **GIVEN** PlayerTwelve has a personal token that a script of theirs uses
-- **WHEN** they press New Token
-- **THEN** the page shows the fresh token, and still does after a reload
+- **WHEN** they press New Token and agree to replace it
+- **THEN** the setting holds the fresh token, and still does after a reload
 - **AND** the script's next call is answered `401` until it is given the fresh token
 
+#### Scenario: replacing a token
+- **GIVEN** PlayerTwelve has a personal token
+- **WHEN** they press New Token and then Keep
+- **THEN** their token is the one they had
+
 ### Requirement: ACCOUNT-014 Where a remembered choice is kept
-A choice the site remembers for a viewer - a density, a tab, a filter, the mix, a language, a Site Theme, the Hardmode
-switch - MUST be kept as the table says, and a choice made in a browser while signed out MUST NOT be carried onto
-the account on sign-in. A saved choice MUST answer from the next page load, on any device the player is signed in on,
-and choices saved at the same moment MUST all be kept, on an account that had none saved included.
-Four are kept differently as well, as their own specs say: the mix, which the browser also remembers (see
-CURMIX-003), the language, which the browser remembers for a visitor who is not signed in (see LANG-005), the
-step chart's choices, which only the browser keeps (see STEPS-010), and the Chart Randomizer's density and remembered
-settings, which it keeps only for a signed-in player (see RAND-005, RAND-007).
+A choice the site remembers for a viewer - a density, a tab, a filter, the mix, a language, the Site colors, the
+Hardmode switch - MUST be kept as the table says, and a choice made in a browser while signed out MUST NOT be carried
+onto the account on sign-in. A saved choice MUST answer from the next page load, on any device the player is signed in
+on, and choices saved at the same moment MUST all be kept, on an account that had none saved included. Four are kept
+differently as well, as their own specs say: the mix, which the browser also remembers (see CURMIX-003), the language,
+which the browser remembers for a visitor who is not signed in (see LANG-005), the step chart's choices, which only
+the browser keeps (see STEPS-010), and the Chart Randomizer's density and remembered settings, which it keeps only for
+a signed-in player (see RAND-005, RAND-007).
 
 | The viewer | Where the choice is kept |
 |---|---|
@@ -257,7 +238,7 @@ density (see WEEKLY-010) and its Relevant players switch (see WEEKLY-011) this w
 - **GIVEN** PlayerThirteen is signed in
 - **WHEN** they send `POST Preferences/Set` with `key=Universal__ThemeOverride` and `value=XX`
 - **THEN** the answer is `400`
-- **AND** their Site Theme is unchanged
+- **AND** their Site colors are unchanged
 
 ### Requirement: ACCOUNT-016 The maintainer locks and unlocks accounts on `/Admin`
 The admin home's Content Lock card MUST let the maintainer find an account by its id or by any part of its username in
@@ -304,3 +285,107 @@ ACCOUNT-014) without reloading the page, and a saved choice, on or off, MUST win
 - **GIVEN** PlayerSix's switch is on because of that score
 - **WHEN** they turn it off and open the Profile tab again
 - **THEN** it reads off
+
+### Requirement: ACCOUNT-019 The settings, each with its answer
+`/Account` MUST list the settings in the table, in its order and under its three headings, each on a row with its
+name, its answer in words as the table says, and a small picture of that answer. Pressing a row MUST open it (see
+ACCOUNT-020). Under the list the page MUST show the account's id as "Id: {id}" with the tip "Used primarily for
+debugging", and a button that copies the id and says "Copied to Clipboard!".
+
+| Heading | Setting | Its answer |
+|---|---|---|
+| You and other players | Your name and picture | the username, then the country when there is one |
+| You and other players | Who can see you | "Public, so everyone" or "Private" |
+| You and other players | Community tools | "{n} tools reading now" (see ACCOUNT-009), or "Nothing is shared with tools" |
+| You and other players | Your peers | the peer sources ticked, or "Nobody, so scores render plain" |
+| Your scores | Score colors and glow | the color system, then the glow rule |
+| Your scores | Hardmode | "Shown on your sessions, Discord cards and highlights" or "Not shown" |
+| Your scores | RISE songs | "RISE linked" or "Not linked, so those songs are left out" |
+| Your scores | Your data | "Download, undo an import, delete" |
+| Site and account | Site colors | "Match Current Mix", or "Always {mix}" |
+| Site and account | Language | the language's own name, or "Automatic, {language} now" |
+| Site and account | Ways to sign in | the methods connected; with a single one, the warning "{method} is your only way in" |
+| Site and account | For your own programs | "You have an API token" or "No API token" |
+
+#### Scenario: a player with one way in
+- **GIVEN** PlayerSixteen's account holds a Google sign-in and no other
+- **WHEN** they open `/Account`
+- **THEN** the row Ways to sign in reads "Google is your only way in", as a warning
+
+### Requirement: ACCOUNT-020 The address that opens each setting
+`/Account` MUST open on the setting its address names, as the table says, a value read in any letter case, and
+pressing a row MUST put that setting's address in the browser's address bar. An address that names none, or a value
+the table does not list, MUST open the list, with the first setting that has no tab open beside it where there is room
+(see ACCOUNT-021). An address carrying a `linkResult` of `Linked`, `AlreadyLinked` or `Conflict` (see SIGNMETH-006)
+MUST open Ways to sign in whatever else it says.
+
+| Setting | Opened by | Stated by |
+|---|---|---|
+| Your name and picture, Who can see you, Community tools, Hardmode, RISE songs, Your data | `tab=profile`, the Profile tab | this spec, and AVATAR-004 |
+| Your peers, Score colors and glow | `tab=peers`, the Peers & score colors tab | PEERS-001 |
+| Site colors | `open=theme` | THEME-003 |
+| Language | `open=language` | LANG-007 |
+| Ways to sign in | `tab=signin`, the Sign-In Methods tab | SIGNMETH-001 |
+| For your own programs | `open=api`, `tab=api` | ACCOUNT-013 |
+
+#### Scenario: a link from before
+- **GIVEN** PlayerOne is signed in
+- **WHEN** they open `/Account?tab=API`
+- **THEN** For your own programs is open
+
+#### Scenario: a value nothing answers
+- **GIVEN** PlayerOne is signed in
+- **WHEN** they open `/Account?open=nonsense`
+- **THEN** the list is shown
+
+### Requirement: ACCOUNT-021 A setting opens beside the list, or over it on a narrow screen
+On a page at least 700 pixels wide the list MUST stay in view with the open setting beside it. On a narrower one the
+setting MUST open in a sheet over the list, and closing it, by its button or with the browser's Back, MUST bring back
+the list with that row in focus; there the player's own row on the leaderboard MUST stand above the list, with
+"Change" opening Your name and picture, in place of that setting's row. A page that changes its width during a visit,
+as a phone does when it is folded or opened, MUST keep the same setting open, with everything typed in it.
+
+#### Scenario: a phone unfolded with a setting open
+- **GIVEN** PlayerSeventeen has Site colors open in the sheet on a 411 pixel wide screen
+- **WHEN** they unfold the phone and the page is 750 pixels wide
+- **THEN** Site colors is open beside the list, and no sheet is shown
+
+### Requirement: ACCOUNT-022 A setting starts with a window on what it changes
+Above its controls a setting MUST show a window: a piece of the page the setting changes, drawn from the player's own
+data on the mix in view, with a heading that says which piece it is and, in its corner, who sees it, as the table
+says. A change made in the setting MUST show in the window at once. Nothing in the window MUST answer a press, unless
+the setting's own rule says so. A player with no scores to draw from MUST see sample scores under the tag "An example
+until you have scores". A window's data MUST be asked for when its setting is opened, never for the whole page at
+once.
+
+| Who sees the piece | The corner reads |
+|---|---|
+| other players, for a public player | "Others see this" |
+| other players, for a private player | "Those who can see you see this" |
+| the player alone | "Only you see this" |
+| anyone else | what the setting's own rule says |
+
+#### Scenario: a new player opens a setting
+- **GIVEN** PlayerEighteen has no scores, and a setting's window is made of scores
+- **WHEN** they open that setting
+- **THEN** the window shows sample scores under "An example until you have scores"
+
+### Requirement: ACCOUNT-023 A change is saved at once, and Undo takes it back
+A change made in a setting MUST be saved as soon as it is made, with no Save button, and the window's corner MUST then
+read "Saved" with an "Undo" for eight seconds, longer while the Undo has the focus. Undo MUST save again what held
+before that setting's first change of those eight seconds, and the corner MUST read "Put back". A change that could
+not be saved MUST be said, and the setting MUST show what is saved. The changes in the table MUST offer no Undo.
+
+| Change | Instead |
+|---|---|
+| going public or private | it asks first (see ACCOUNT-008) |
+| a language | the page comes back in it (see LANG-007), and the old one can be picked again |
+| a new token | replacing one asks first (see ACCOUNT-013) |
+| connecting or disconnecting a way to sign in | disconnecting asks first (see SIGNMETH-011) |
+| undoing an import, deleting, merging | each says first what it does (see UNDO-008, DELDATA-007, MERGE-008) |
+
+#### Scenario: two changes, one Undo
+- **GIVEN** PlayerNineteen's Site colors read "Match Current Mix", and they picked XX and then Rise within eight seconds
+- **WHEN** they press "Undo"
+- **THEN** their Site colors read "Match Current Mix"
+- **AND** the corner reads "Put back"
