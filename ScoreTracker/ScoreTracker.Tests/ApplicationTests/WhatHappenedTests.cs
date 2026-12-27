@@ -449,8 +449,7 @@ public sealed class WhatHappenedTests
 
     private Task<WeekView> WeekAsync(bool isSignedIn = true, bool isFinished = false, string? country = Peru)
     {
-        _weeks.Setup(weeks => weeks.GetPastDates(MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync([_lastWeekEnded]);
-        _weeks.Setup(weeks => weeks.GetPastEntries(MixEnum.Phoenix2, _lastWeekEnded, It.IsAny<CancellationToken>())).ReturnsAsync(_lastWeeks.ToArray());
+        _weeks.HasFinished(MixEnum.Phoenix2, (_lastWeekEnded, _lastWeeks.ToArray()));
         _weeks.Setup(weeks => weeks.GetWeeklyCharts(MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync(new[] { S18, D20, S21 }.Select(chart => new WeeklyTournamentChart(chart.Id, _ends)).ToArray());
         _weeks.Setup(weeks => weeks.GetEntriesWithSources(MixEnum.Phoenix2, null, It.IsAny<CancellationToken>())).ReturnsAsync(_entries.Select(entry => (entry, ChallengeEntrySource.Official)).ToArray());
         var users = new Mock<IUserReader>();

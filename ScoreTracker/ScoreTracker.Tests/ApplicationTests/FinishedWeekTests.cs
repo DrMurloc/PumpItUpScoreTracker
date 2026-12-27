@@ -50,6 +50,8 @@ public sealed class FinishedWeekTests
             .ReturnsAsync((MixEnum mix, CancellationToken _) => _kept.Where(each => each.Mix == mix).Select(each => each.Date).Distinct().Order().ToArray());
         _weeks.Setup(weeks => weeks.GetPastEntries(It.IsAny<MixEnum>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((MixEnum mix, DateTimeOffset date, CancellationToken _) => _kept.Where(each => each.Mix == mix && each.Date == date).Select(each => each.Entry).ToArray());
+        _weeks.Setup(weeks => weeks.GetPastEntriesByWeek(It.IsAny<MixEnum>(), It.IsAny<IReadOnlyCollection<DateTimeOffset>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum mix, IReadOnlyCollection<DateTimeOffset> dates, CancellationToken _) => _kept.Where(each => each.Mix == mix && dates.Contains(each.Date)).ToLookup(each => each.Date, each => each.Entry));
         _users.Setup(users => users.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IEnumerable<Guid> ids, CancellationToken _) => ids.Select(id => new UserBuilder().WithId(id).Build()).ToArray());
         _charts.Setup(charts => charts.GetCharts(It.IsAny<MixEnum>(), It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
