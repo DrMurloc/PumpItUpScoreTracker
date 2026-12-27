@@ -9,7 +9,8 @@ using ScoreTracker.SharedKernel.Enums;
 namespace ScoreTracker.ScoreLedger.Application;
 
 internal sealed class SessionFeedHandler : IRequestHandler<GetRecentSessionsQuery, RecentSessionsPage>,
-    IRequestHandler<GetSessionContainingQuery, RecentSessionsPage.SessionGroup?>
+    IRequestHandler<GetSessionContainingQuery, RecentSessionsPage.SessionGroup?>,
+    IRequestHandler<GetLatestSessionQuery, RecentSessionsPage.SessionGroup?>
 {
     private readonly IScoreJournalRepository _journal;
     private readonly IUserReader _users;
@@ -42,11 +43,26 @@ internal sealed class SessionFeedHandler : IRequestHandler<GetRecentSessionsQuer
     {
         if (!await CanRead(request.UserId, cancellationToken)) return null;
 
-        var group = await _journal.GetSessionGroupContaining(request.UserId, request.SessionId,
+        return await Classified(request.UserId,
+            await _journal.GetSessionGroupContaining(request.UserId, request.SessionId, cancellationToken),
             cancellationToken);
+    }
+
+    public async Task<RecentSessionsPage.SessionGroup?> Handle(GetLatestSessionQuery request,
+        CancellationToken cancellationToken)
+    {
+        if (!await CanRead(request.UserId, cancellationToken)) return null;
+
+        return await Classified(request.UserId,
+            await _journal.GetLatestSessionGroup(request.UserId, request.Mix, cancellationToken), cancellationToken);
+    }
+
+    private async Task<RecentSessionsPage.SessionGroup?> Classified(Guid userId, JournalSessionRows? group,
+        CancellationToken cancellationToken)
+    {
         return group == null
             ? null
-            : (await ClassifyGroups(request.UserId, new[] { group }, cancellationToken)).FirstOrDefault();
+            : (await ClassifyGroups(userId, new[] { group }, cancellationToken)).FirstOrDefault();
     }
 
     private async Task<bool> CanRead(Guid userId, CancellationToken cancellationToken)

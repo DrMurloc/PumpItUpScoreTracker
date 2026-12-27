@@ -61,7 +61,7 @@
                             }
                             else
                             {
-                                <CascadingValue Value="this" IsFixed="true"><CascadingValue Value="_account"><DynamicComponent Type="open.Part!" Parameters="_with" /></CascadingValue></CascadingValue>
+                                <CascadingValue Value="this" IsFixed="true"><CascadingValue Value="_account"><DynamicComponent Type="open.Part" Parameters="_with" /></CascadingValue></CascadingValue>
                             }
                         </section>
                     }
@@ -276,7 +276,7 @@
         if (_account?.Answers is not { } answers) return @<ListRow @key="setting.Name" Title="" Load="Load.First" data-row="@setting.Name" />;
         var isOpen = setting == _open?.Row;
         return @<ListRow @key="setting.Name" Title="@setting.Title(L)" Load="Load.Ready" data-row="@setting.Name" data-open="@(isOpen ? "" : null)" aria-current="@(isOpen ? "true" : null)"
-                         Href="@(setting.Part == null ? setting.Address : null)" OnClick="@(setting.Part == null ? default : EventCallback.Factory.Create(this, () => OpenAsync(setting)))">
+                         OnClick="() => OpenAsync(setting)">
             <Lead><span class="ac-pic">@setting.Picture(answers)</span></Lead>
             <ChildContent>@if (setting.Warns(answers)) {<span class="ac-warns"><Icon Name="IconName.Careful" />@setting.Answer(answers, L)</span>} else {@setting.Answer(answers, L)}</ChildContent>
         </ListRow>;

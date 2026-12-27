@@ -172,15 +172,12 @@ public sealed class AccountPageTests : AccountTestBase
 
     [Fact]
     [Trait("Verifies", "ACCOUNT-020")]
-    public void ARowWithoutAWindowYetLeadsToItsTabOfToday()
+    public void NoRowLeadsToATabOfTodayAnyMore()
     {
         var page = Open();
 
-        var ways = page.FindAll(".ac-list a.title").ToDictionary(a => a.Closest("li")!.GetAttribute("data-row")!, a => a.GetAttribute("href"));
-        Assert.Equal(new Dictionary<string, string?>
-        {
-            ["hardmode"] = "/Account?tab=profile", ["rise"] = "/Account?tab=profile"
-        }, ways);
+        Assert.Empty(page.FindAll(".ac-list a"));
+        Assert.Equal(12, page.FindAll(".ac-list button.title").Count);
     }
 
     [Fact]
@@ -203,6 +200,9 @@ public sealed class AccountPageTests : AccountTestBase
     [Theory]
     [Trait("Verifies", "ACCOUNT-020")]
     [InlineData("/Account?tab=API", "api")]
+    [InlineData("/Account?tab=profile", "name")]
+    [InlineData("/Account?open=hardmode", "hardmode")]
+    [InlineData("/Account?open=rise", "rise")]
     [InlineData("/Account?open=language", "language")]
     [InlineData("/Account?tab=peers", "peers")]
     [InlineData("/Account?open=colors", "colors")]
@@ -386,13 +386,13 @@ public sealed class AccountPageTests : AccountTestBase
 
     [Theory]
     [Trait("Verifies", "ACCOUNT-020")]
-    [InlineData("/Account?tab=profile", 0, FeatureState.Live)]
-    [InlineData("/Account?tab=signin", 1, FeatureState.Dark)]
-    [InlineData("/Account?linkResult=Linked", 1, FeatureState.Dark)]
-    [InlineData("/Account?linkResult=Conflict&mergeWith=66666666-6666-6666-6666-666666666666", 1, FeatureState.Dark)]
-    public void WithTheToggleOffOrAWindowMissingTheAddressIsTodaysPageOnThatTab(string address, int tab, FeatureState state)
+    [InlineData("/Account?tab=profile", 0)]
+    [InlineData("/Account?tab=signin", 1)]
+    [InlineData("/Account?linkResult=Linked", 1)]
+    [InlineData("/Account?linkResult=Conflict&mergeWith=66666666-6666-6666-6666-666666666666", 1)]
+    public void WithTheToggleOffTheAddressIsTodaysPageOnThatTab(string address, int tab)
     {
-        Toggles.Set(FeatureToggle.AccountPage, state);
+        Toggles.Set(FeatureToggle.AccountPage, FeatureState.Dark);
 
         var page = Open(address);
 

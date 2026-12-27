@@ -112,6 +112,9 @@ public abstract class AccountTestBase : ComponentTestBase
         Services.AddMemoryCache();
         Services.AddSingleton<AccountProofService>();
         Services.AddSingleton<LeftForThePlayer>();
+        Services.AddSingleton(Mock.Of<IScoreReader>(s => s.GetPlayerScores(It.IsAny<MixEnum>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()) == Task.FromResult(Enumerable.Empty<UserPhoenixScore>())));
+        Services.AddSingleton(Mock.Of<IDateTimeOffsetAccessor>());
+        Services.AddScoped<SessionBreakdownBuilder>();
         this.RenderInteractive();
         Script = JSInterop.SetupModule("./js/account.js");
         Script.Mode = JSRuntimeMode.Loose;

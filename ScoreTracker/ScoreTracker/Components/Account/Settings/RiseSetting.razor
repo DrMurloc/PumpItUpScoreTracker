@@ -1,8 +1,85 @@
+@using ScoreTracker.PlayerProgress.Contracts
+@using ScoreTracker.SharedKernel.Models
+@inject IMediator Mediator
+@inject IUiSettingsAccessor UiSettings
+
+<p class="ac-lede">@L["The arcade opens some Phoenix 2 songs only to players whose account is linked to RISE, the PC game."]</p>
+<SettingWindow Heading="@Heading" Follows="true">
+    @if (_folder is { } folder)
+    {
+        @if (folder.IsExample)
+        {
+            <p class="ac-example"><Tag Words="@L["An example until you have scores"]" /></p>
+        }
+        <div class="ac-tiles">
+            @foreach (var chart in folder.Others.Take(BeforeTheRiseSongs)) {@TileOf(chart)}
+            @if (Account.Answers.IsRiseLinked || folder.LeftOut == 0)
+            {
+                @foreach (var chart in folder.RiseSongs)
+                {
+                    <span @key="chart.Id" class="piu-tile ac-rise"><ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="RiseFolder.Mix" /><img src="@GamePictures.Logo(MixEnum.Rise)" alt="" /><b translate="no">@chart.Song.Name</b></span>
+                }
+            }
+            @foreach (var chart in folder.Others.Skip(BeforeTheRiseSongs)) {@TileOf(chart)}
+        </div>
+        @if (!Account.Answers.IsRiseLinked && folder.LeftOut > 0)
+        {
+            <p class="ac-star">@(folder.LeftOut == 1 ? L["* 1 R!SE Vol.1 chart isn't listed. It needs a linked RISE account."] : L["* {0} R!SE Vol.1 charts aren't listed. They need a linked RISE account.", folder.LeftOut])</p>
+        }
+    }
+    else
+    {
+        <Loading Skeleton="SkeletonShape.Tile" Count="6" />
+    }
+</SettingWindow>
+<SettingRow Label="@L["RISE linked"]" Note="@WhatItDoes">
+    <Switch Value="Account.Answers.IsRiseLinked" ValueChanged="LinkAsync" />
+</SettingRow>
+
+<style>
+    .ac-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.25rem), 1fr)); gap: .5rem; }
+    .ac-rise { display: grid; place-items: center; background: var(--fill-2); animation: ac-in .3s var(--ease); }
+    .ac-rise > img { width: 58%; height: auto; }
+    .ac-rise > .piu-bubble { position: absolute; left: .25rem; top: .25rem; }
+    .ac-rise > b { position: absolute; inset: auto .375rem .25rem; font: 600 var(--type-small)/1.15 var(--font-display); text-align: center; color: var(--mix-ink); }
+    .ac-star { margin: 0; font-size: var(--type-note); line-height: 1.45; text-wrap: pretty; color: var(--mix-ink); }
+</style>
+
 @code {
+    private const int BeforeTheRiseSongs = 2;
+
     public static readonly AccountSetting Setting = new("rise", l => l["RISE songs"])
     {
+        Part = typeof(RiseSetting),
         Tab = "profile",
         Answer = (answers, l) => answers.IsRiseLinked ? l["RISE linked"] : l["Not linked, so those songs are left out"],
         Picture = answers => @<img class="ac-logo" src="@GamePictures.Logo(MixEnum.Rise)" alt="" data-off="@(answers.IsRiseLinked ? null : "")" />
     };
+
+    private RiseFolder? _folder;
+
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    private string Heading => _folder switch
+    {
+        null => string.Empty,
+        { Side: ChartTypeCategory.Single } folder => L["Singles {0}, on your tier list", folder.Level],
+        var folder => L["Doubles {0}, on your tier list", folder.Level]
+    };
+
+    private string WhatItDoes => string.Join(' ', new[]
+    {
+        L["Some Phoenix 2 songs open only with a linked RISE account. While this is off, tier lists and suggestions leave them out."].Value,
+        Account.Answers.IsRiseLinkedByScores ? L["It's on because you have a score on one of their doubles."].Value : null
+    }.OfType<string>());
+
+    protected override async Task OnInitializedAsync()
+    {
+        _folder = await RiseFolder.NearestAsync(Account.Answers.User.Id, Mediator);
+    }
+
+    private Task LinkAsync(bool isLinked) => Account.ChangeAsync(Account.Answers with { RiseLinkChosen = isLinked }, answers =>
+        answers.RiseLinkChosen is { } chosen ? UiSettings.SetSetting(RiseLink.SettingKey, chosen.ToString()) : UiSettings.ClearSetting(RiseLink.SettingKey));
+
+    private RenderFragment TileOf(Chart chart) => @<ChartTile @key="chart.Id" Item="@(new ChartItem(chart, RiseFolder.Mix) { Score = _folder!.Scores.GetValueOrDefault(chart.Id) is { Score: { } score } best ? new ScoreEntry(score, best.IsBroken ? ScoreResult.Broken : best.Plate) : null })" />;
 }

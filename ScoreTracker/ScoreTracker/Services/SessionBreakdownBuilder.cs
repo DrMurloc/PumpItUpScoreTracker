@@ -63,6 +63,21 @@ public sealed class SessionBreakdownBuilder(IMediator mediator, IScoreReader led
         };
     }
 
+    public async Task<SessionInShort?> Latest(Guid userId, MixEnum mix, CancellationToken cancellationToken)
+    {
+        var group = await mediator.Send(new GetLatestSessionQuery(userId, mix), cancellationToken);
+        if (group == null) return null;
+
+        var chartsRead = ChartsOf(group, cancellationToken);
+        var highlightsRead = HighlightsOf(userId, group, cancellationToken);
+        var milestonesRead = MilestonesOf(userId, group, cancellationToken);
+        var phoenix1Read = Phoenix1Bests(userId, mix, ChartIdsOf(group), cancellationToken);
+        return new SessionInShort(
+            SessionMilestones.Collapse((await milestonesRead).Where(m => m.Kind != MilestoneKind.TitleProgress)),
+            ScoresOf(group, await chartsRead, await highlightsRead, await phoenix1Read,
+                new Dictionary<ScoreOnChart, PeerStanding>()));
+    }
+
     private Task<bool> HardmodeIsOn(Guid userId, CancellationToken cancellationToken)
     {
         return HardmodeOptIn.Read(mediator, userId, cancellationToken);
@@ -89,34 +104,18 @@ public sealed class SessionBreakdownBuilder(IMediator mediator, IScoreReader led
     private async Task<SessionBreakdown> BuildOne(Guid userId, RecentSessionsPage.SessionGroup group,
         IReadOnlyList<ScoreSessionRecord> sessions, bool hardmode, CancellationToken cancellationToken)
     {
-        var chartIds = group.Rows.Select(r => r.ChartId).Distinct().ToArray();
-        var charts = (await mediator.Send(new GetChartsQuery(group.Mix, ChartIds: chartIds), cancellationToken))
-            .ToDictionary(c => c.Id);
-
-        var highlights = group.SessionIds.Count == 0
-            ? Array.Empty<ScoreHighlightRecord>()
-            : (await mediator.Send(new GetScoreHighlightsForSessionsQuery(userId, group.SessionIds),
-                cancellationToken)).ToArray();
-        var milestones = group.SessionIds.Count == 0
-            ? Array.Empty<PlayerMilestoneRecord>()
-            : (await mediator.Send(new GetPlayerMilestonesForSessionsQuery(userId, group.SessionIds),
-                cancellationToken)).ToArray();
+        var charts = await ChartsOf(group, cancellationToken);
+        var highlights = await HighlightsOf(userId, group, cancellationToken);
+        var milestones = await MilestonesOf(userId, group, cancellationToken);
         if (!hardmode)
         {
             highlights = highlights.Select(HardmodeVisibility.Strip).ToArray();
             milestones = HardmodeVisibility.Strip(milestones).ToArray();
         }
 
-        var pinned = PinHighlights(group.Rows, highlights);
-        var phoenix1 = await Phoenix1Bests(userId, group.Mix, chartIds, cancellationToken);
+        var phoenix1 = await Phoenix1Bests(userId, group.Mix, ChartIdsOf(group), cancellationToken);
         var standings = await Standings(userId, group, cancellationToken);
-        var scores = group.Rows
-            .Select((r, index) => new SessionScore(r, charts.GetValueOrDefault(r.ChartId),
-                pinned[index].Flags, pinned[index].Detail, Phoenix1Gain(r, phoenix1),
-                r.Score is { } score && !r.IsBroken
-                    ? standings.GetValueOrDefault(new ScoreOnChart(r.ChartId, score))
-                    : null))
-            .ToArray();
+        var scores = ScoresOf(group, charts, highlights, phoenix1, standings);
 
         var stats = await mediator.Send(new GetPlayerStatsQuery(userId, group.Mix), cancellationToken);
         var stored = StoredSessions(group, sessions);
@@ -127,6 +126,50 @@ public sealed class SessionBreakdownBuilder(IMediator mediator, IScoreReader led
             CaptureWindowOpen(stored),
             highlights.Length + milestones.Length,
             HardmodeTitleBars.From(group.Mix, milestones));
+    }
+
+    private static Guid[] ChartIdsOf(RecentSessionsPage.SessionGroup group)
+    {
+        return group.Rows.Select(r => r.ChartId).Distinct().ToArray();
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, Chart>> ChartsOf(RecentSessionsPage.SessionGroup group,
+        CancellationToken cancellationToken)
+    {
+        return (await mediator.Send(new GetChartsQuery(group.Mix, ChartIds: ChartIdsOf(group)), cancellationToken))
+            .ToDictionary(c => c.Id);
+    }
+
+    private async Task<ScoreHighlightRecord[]> HighlightsOf(Guid userId, RecentSessionsPage.SessionGroup group,
+        CancellationToken cancellationToken)
+    {
+        return group.SessionIds.Count == 0
+            ? Array.Empty<ScoreHighlightRecord>()
+            : (await mediator.Send(new GetScoreHighlightsForSessionsQuery(userId, group.SessionIds),
+                cancellationToken)).ToArray();
+    }
+
+    private async Task<PlayerMilestoneRecord[]> MilestonesOf(Guid userId, RecentSessionsPage.SessionGroup group,
+        CancellationToken cancellationToken)
+    {
+        return group.SessionIds.Count == 0
+            ? Array.Empty<PlayerMilestoneRecord>()
+            : (await mediator.Send(new GetPlayerMilestonesForSessionsQuery(userId, group.SessionIds),
+                cancellationToken)).ToArray();
+    }
+
+    private static SessionScore[] ScoresOf(RecentSessionsPage.SessionGroup group,
+        IReadOnlyDictionary<Guid, Chart> charts, IReadOnlyList<ScoreHighlightRecord> highlights,
+        IReadOnlyDictionary<Guid, int> phoenix1, IReadOnlyDictionary<ScoreOnChart, PeerStanding> standings)
+    {
+        var pinned = PinHighlights(group.Rows, highlights);
+        return group.Rows
+            .Select((r, index) => new SessionScore(r, charts.GetValueOrDefault(r.ChartId),
+                pinned[index].Flags, pinned[index].Detail, Phoenix1Gain(r, phoenix1),
+                r.Score is { } score && !r.IsBroken
+                    ? standings.GetValueOrDefault(new ScoreOnChart(r.ChartId, score))
+                    : null))
+            .ToArray();
     }
 
     private static IReadOnlyList<ScoreSessionRecord> StoredSessions(RecentSessionsPage.SessionGroup group,
