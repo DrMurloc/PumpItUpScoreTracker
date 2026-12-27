@@ -1,0 +1,12 @@
+<div class="pg-foot"><Dock data-inline><Main><Button Kind="Kind.Primary" Icon="IconName.Add" Opens="record">Record a score</Button></Main></Dock></div>
+<Dialog Id="record" Eyebrow="Phoenix 2" Title="Odin" Size="Size.Small" @bind-Open="_isOpen">
+    <Lead><DifficultyBubble Chart="SampleCharts.Odin" Mix="MixEnum.Phoenix2" Size="ArtSize.Card" /></Lead>
+    <ChildContent><ScoreForm @key="_mine" Chart="SampleCharts.Odin" Mix="MixEnum.Phoenix2" Before="_mine" OnSave="Save" /></ChildContent>
+</Dialog>
+
+@code {
+    private ScoreEntry _mine = SampleScores.Of("Odin D23").Entry!;
+    private bool _isOpen;
+
+    private void Save(ScoreEntry score) => (_mine, _isOpen) = (score, false);
+}
