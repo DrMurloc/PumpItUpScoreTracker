@@ -3,6 +3,7 @@ using Bunit.TestDoubles;
 using MediatR;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Communities.Contracts.Queries;
@@ -24,6 +25,7 @@ using ScoreTracker.ScoreLedger.Contracts;
 using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Web;
 using ScoreTracker.Web.Services;
 using AccountOfToday = ScoreTracker.Web.Pages.Account;
 
@@ -107,6 +109,8 @@ public abstract class AccountTestBase : ComponentTestBase
         Answer<GetTitleProgressQuery, IEnumerable<TitleProgress>>(_ => Array.Empty<TitleProgress>());
         Answer<GetPlayerFolderLevelsQuery, IEnumerable<FolderLevelRecord>>(_ => Array.Empty<FolderLevelRecord>());
 
+        Services.AddSingleton<IStringLocalizer<App>>(new InEnglish());
+        Services.AddSingleton<IStringLocalizer>(new InEnglish());
         Services.AddSingleton<TimeProvider>(Clock);
         Services.AddSingleton(Mock.Of<IUserRepository>(u => u.GetCountries(It.IsAny<CancellationToken>()) == Task.FromResult(Enumerable.Empty<CountryRecord>())));
         Services.AddMemoryCache();
@@ -139,4 +143,15 @@ public abstract class AccountTestBase : ComponentTestBase
     }
 
     protected FakeNavigationManager Nav => Services.GetRequiredService<FakeNavigationManager>();
+
+    private sealed class InEnglish : IStringLocalizer<App>
+    {
+        private const string OwnEntry = "Account: ";
+
+        public LocalizedString this[string name] => new(name, name.StartsWith(OwnEntry) ? name[OwnEntry.Length..] : name);
+
+        public LocalizedString this[string name, params object[] arguments] => new(name, string.Format(this[name].Value, arguments));
+
+        public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) => Array.Empty<LocalizedString>();
+    }
 }

@@ -23,19 +23,19 @@ else
             <img src="@Me.ProfileImage" alt="@L["Your avatar"]" />
             <div>
                 <Tag Words="@(Me.AvatarIsPinned ? L["Pinned"] : L["Auto"])" Icon="@(Me.AvatarIsPinned ? IconName.Pin : IconName.Refresh)" />
-                <p class="ac-note">@(Me.AvatarIsPinned ? L["Imports refresh your scores and game tag but leave this avatar alone."] : L["Follows your PIUGAME profile. Every import picks up whatever it wears."])</p>
+                <p class="ac-note">@(Me.AvatarIsPinned ? L["Account: Imports refresh your scores and game tag but leave this avatar alone."] : L["Follows your PIUGAME profile. Every import picks up whatever it wears."])</p>
                 <div class="ac-acts">
-                    <Button Size="LibrarySize.Small" Icon="IconName.Account" Busy="_isReading" OnClick="OpenPickerAsync">@L["Change avatar"]</Button>
+                    <Button Size="LibrarySize.Small" Icon="IconName.Account" Busy="_isReading" OnClick="OpenPickerAsync">@L["Account: Change avatar"]</Button>
                     @if (Me.AvatarIsPinned)
                     {
-                        <Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="GoBackToAutoAsync" data-auto>@L["Back to Auto"]</Button>
+                        <Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="GoBackToAutoAsync" data-auto>@L["Account: Back to Auto"]</Button>
                     }
                 </div>
             </div>
         </div>
         <div class="ac-fields">
             <TextField Label="@L["Username"]" Value="@(_typed ?? Me.Name)" ValueChanged="words => _typed = words" MaxLength="LongestName" OnEnter="KeepAsync" @onfocusout="KeepAsync"
-                       Disabled="Me.IsContentLocked" Note="@(Me.IsContentLocked ? null : L["Most people use their game tag."])" Why="@(Me.IsContentLocked ? L["Your account is content-locked. Message an admin if you have questions."] : null)" />
+                       Disabled="Me.IsContentLocked" Note="@(Me.IsContentLocked ? null : L["Most people use their game tag."])" Why="@(Me.IsContentLocked ? L["Account: Your account is content-locked. Message an admin if you have questions."] : null)" />
             <Select T="string?" Label="@L["Country"]" NoneWords="@L["No country"]" Items="Countries" Value="@Me.Country?.ToString()" ValueChanged="PickAsync" />
         </div>
     </div>
@@ -98,7 +98,7 @@ else
     {
         if (_typed is not { Length: <= LongestName } typed) return;
         _typed = null;
-        if (string.IsNullOrWhiteSpace(typed)) Toasts.Fail(L["Enter a username"]);
+        if (string.IsNullOrWhiteSpace(typed)) Toasts.Fail(L["Account: Enter a username"]);
         else if (typed.Trim() != Me.Name.ToString()) await ChangeAsync(Me with { Name = typed });
     }
 

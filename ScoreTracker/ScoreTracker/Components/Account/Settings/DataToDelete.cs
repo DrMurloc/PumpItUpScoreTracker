@@ -41,9 +41,9 @@ public sealed record DataToDelete(IReadOnlyList<MixEnum> Mixes, ScoreDeletionIte
 
     public string InAWord(IStringLocalizer<App> l)
     {
-        if (IsNothing) return l["Select what to delete"];
-        if (!HasBestScores) return l["Delete the data I selected"];
-        return IsEveryMix ? l["Delete all my scores"] : l["Delete my {0} scores", InWords.ListOf(Names)];
+        if (IsNothing) return l["Account: Select what to delete"];
+        if (!HasBestScores) return l["Account: Delete the data I selected"];
+        return IsEveryMix ? l["Account: Delete all my scores"] : l["Account: Delete my {0} scores", InWords.ListOf(Names)];
     }
 
     public string WhatIsReset(IStringLocalizer<App> l)

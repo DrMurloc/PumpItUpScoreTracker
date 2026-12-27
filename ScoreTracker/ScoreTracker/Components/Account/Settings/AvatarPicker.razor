@@ -4,7 +4,7 @@
 <div class="ac-picker">
     <div class="ac-chosen">
         <h3 tabindex="-1" translate="no">@Picked.Avatar.Name</h3>
-        <p><span>@L["Available in"]</span>@foreach (var mix in MixesWithAvatars) {<Tag Words="@mix.GetName()" aria-hidden="@(IsIn(mix) ? null : "true")" />}</p>
+        <p><span>@L["Account: Available in"]</span>@foreach (var mix in MixesWithAvatars) {<Tag Words="@mix.GetName()" aria-hidden="@(IsIn(mix) ? null : "true")" />}</p>
     </div>
     <TextField InputType="TextType.Search" Label="@L["Search by name"]" @bind-Value="_find" />
     <p class="ac-note" role="status">@(string.IsNullOrWhiteSpace(_find) ? L["{0} avatars", Avatars.Count] : L["{0} of {1}", found.Length, Avatars.Count])</p>
@@ -19,15 +19,15 @@
     <div class="ac-acts ac-use">
         @if (Picked.Avatar.Pictures.Count > 1)
         {
-            <div class="ac-two" role="group" aria-label="@L["Two versions"]">
-                <span>@L["Two versions"]</span>
+            <div class="ac-two" role="group" aria-label="@L["Account: Two versions"]">
+                <span>@L["Account: Two versions"]</span>
                 @foreach (var version in Picked.Avatar.Pictures.Select((_, version) => Picked with { Version = version }))
                 {
                     <button type="button" @key="version.Address" aria-pressed="@(version == Picked ? "true" : "false")" aria-label="@InWords.ListOf(version.Avatar.Pictures[version.Version].Mixes.Select(mix => mix.GetName()).ToArray())" @onclick="() => PickedChanged.InvokeAsync(version)"><img src="@version.Address" alt="" /></button>
                 }
             </div>
         }
-        <Button Kind="Kind.Primary" Disabled="Picked == Worn" OnClick="OnUse">@L["Use this avatar"]</Button>
+        <Button Kind="Kind.Primary" Disabled="Picked == Worn" OnClick="OnUse">@L["Account: Use this avatar"]</Button>
         <Button Kind="Kind.Quiet" OnClick="OnCancel">@L["Cancel"]</Button>
     </div>
 </div>
@@ -92,7 +92,7 @@
     {
         Picture = avatar == Picked.Avatar ? Picked.Address.ToString() : IdOf(avatar),
         Second = avatar.Pictures.Count > 1 ? avatar.Pictures[1].ImageUrl.ToString() : null,
-        Mark = avatar == Worn?.Avatar ? L["Now"] : null
+        Mark = avatar == Worn?.Avatar ? L["Account: Now"] : null
     };
 
     private Task PickAsync(string? id) => id == null ? Task.CompletedTask : PickedChanged.InvokeAsync(new AvatarPicture(Avatars.First(avatar => IdOf(avatar) == id), 0));

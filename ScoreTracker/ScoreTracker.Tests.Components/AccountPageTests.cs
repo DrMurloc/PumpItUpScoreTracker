@@ -66,12 +66,12 @@ public sealed class AccountPageTests : AccountTestBase
         {
             "name: Your name and picture | NIGHTJAR, Brazil",
             "visibility: Who can see you | Public, so everyone",
-            "tools: Account: Community tools | Account: 3 tools reading now",
-            "peers: Account: Your peers | Rivals, NorCal Pump, Brazil, World, Competitive level (peers), PUMBILITY peers",
+            "tools: Community tools | 3 tools reading now",
+            "peers: Your peers | Rivals, NorCal Pump, Brazil, World, Competitive level (peers), PUMBILITY peers",
             "colors: Score colors and glow | Podium, top 3 glow",
             "hardmode: Hardmode | Shown on your sessions, Discord cards and highlights",
             "rise: RISE songs | RISE linked",
-            "data: Account: Your data | Download, undo an import, delete",
+            "data: Your data | Download, undo an import, delete",
             "theme: Site colors | Always XX",
             "language: Language | 한국어",
             "signin: Ways to sign in | Discord, PIUGAME",
@@ -80,7 +80,7 @@ public sealed class AccountPageTests : AccountTestBase
         Assert.Equal(new[] { "You and other players", "Your scores", "Site and account" }, page.FindAll(".ac-list h2").Select(h => h.TextContent.Trim()));
         Assert.Contains($"Id: {MyId}", page.Find(".ac-id").TextContent);
         Assert.Equal("Used Primarily for debugging", page.Find(".ac-id [data-tip]").GetAttribute("data-tip"));
-        Assert.Equal((MyId.ToString(), "Account: Copied to Clipboard!"), (page.Find(".ac-id button").GetAttribute("data-copy"), page.Find(".ac-id button").GetAttribute("data-said")));
+        Assert.Equal((MyId.ToString(), "Copied to Clipboard!"), (page.Find(".ac-id button").GetAttribute("data-copy"), page.Find(".ac-id button").GetAttribute("data-said")));
     }
 
     [Fact]
@@ -95,14 +95,14 @@ public sealed class AccountPageTests : AccountTestBase
         Assert.Equal(new[]
         {
             "name: Your name and picture | NIGHTJAR",
-            "visibility: Who can see you | Account: Private",
-            "tools: Account: Community tools | Account: Nothing is shared with tools",
-            "peers: Account: Your peers | Competitive level (peers)",
+            "visibility: Who can see you | Private",
+            "tools: Community tools | Nothing is shared with tools",
+            "peers: Your peers | Competitive level (peers)",
             "colors: Score colors and glow | Judgement spectrum, top 10% glows",
             "hardmode: Hardmode | Not shown",
             "rise: RISE songs | Not linked, so those songs are left out",
-            "data: Account: Your data | Download, undo an import, delete",
-            "theme: Site colors | Account: Match Current Mix",
+            "data: Your data | Download, undo an import, delete",
+            "theme: Site colors | Match Current Mix",
             "language: Language | Automatic, English now",
             "signin: Ways to sign in | Google is your only way in",
             "api: For your own programs | No API token"
@@ -284,7 +284,7 @@ public sealed class AccountPageTests : AccountTestBase
         Assert.Empty(OpenRows(page));
 
         var change = page.Find(".ac-cover");
-        Assert.Equal(("Change your name, picture and country", "Account: Change"), (change.GetAttribute("aria-label"), change.TextContent.Trim()));
+        Assert.Equal(("Change your name, picture and country", "Change"), (change.GetAttribute("aria-label"), change.TextContent.Trim()));
         await change.ClickAsync(new MouseEventArgs());
 
         Assert.Equal(new[] { "name" }, OpenRows(page));

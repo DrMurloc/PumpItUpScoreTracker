@@ -36,7 +36,7 @@
             }, InWords.AName(name))</span></li>
             <li><Icon Name="IconName.CommunityTools" /><span>@L["Community tools it made, and its place on the official boards, stay with this account."]</span></li>
         </ul>
-        <div class="ac-acts"><Button @key="merge.Record.Id" Kind="Kind.Primary" Busy="_isUndoing" OnClick="() => UndoAsync(merge)" data-for-good>@L["Undo Merge"]</Button></div>
+        <div class="ac-acts"><Button @key="merge.Record.Id" Kind="Kind.Primary" Busy="_isUndoing" OnClick="() => UndoAsync(merge)" data-for-good>@L["Account: Undo Merge"]</Button></div>
     </section>
     <p class="ac-note">@L["After {0} it’s deleted and this can’t be undone. Until then neither account can be merged with another one.", merge.LongDay]</p>
 }

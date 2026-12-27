@@ -51,7 +51,7 @@
         }
         @if (IsCut)
         {
-            <div class="ac-more"><Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="() => _showsAll = !_showsAll">@(_showsAll ? L["Show fewer"] : L["Show all {0}", _charts.Count.ToString("N0")])</Button></div>
+            <div class="ac-more"><Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="() => _showsAll = !_showsAll">@(_showsAll ? L["Show fewer"] : L["Account: Show all {0}", _charts.Count.ToString("N0")])</Button></div>
         }
     }
 </SettingWindow>
@@ -60,20 +60,20 @@
     <section class="ac-ask" data-from-the-top @key="picked.Id">
         <h3 tabindex="-1">@NameOf(picked, L) <small><Time At="picked.StartedAt" As="TimeStyle.DateTime" /> · @picked.Mix.GetName()</small></h3>
         <ul>
-            <li><Icon Name="IconName.Done" /><span>@L["Scores you’ve added since this import stay exactly as they are."]</span></li>
+            <li><Icon Name="IconName.Done" /><span>@L["Account: Scores you’ve added since this import stay exactly as they are."]</span></li>
             <li><Icon Name="IconName.Account" /><span>@L["Only scores go back. Your avatar, your game tag and the ways you sign in stay as they are."]</span></li>
             <li><Icon Name="IconName.Pumbility" /><span>@L["Your PUMBILITY and titles are worked out again, and what this session earned goes with it."]</span></li>
             @if (IsImport(picked))
             {
-                <li><Icon Name="IconName.Refresh" /><span>@L["Importing again will bring these scores straight back."]</span></li>
+                <li><Icon Name="IconName.Refresh" /><span>@L["Account: Importing again will bring these scores straight back."]</span></li>
             }
         </ul>
         @if (IsImport(picked))
         {
-            <Checkbox Label="@L["Also forget my saved PIUGAME password"]" Value="_forgets" ValueChanged="on => _forgets = on" Disabled="_isUndoing" />
+            <Checkbox Label="@L["Account: Also forget my saved PIUGAME password"]" Value="_forgets" ValueChanged="on => _forgets = on" Disabled="_isUndoing" />
         }
         <div class="ac-acts">
-            <Button Kind="Kind.Primary" Tone="Tone.Danger" Busy="_isUndoing" OnClick="UndoAsync">@L["Undo this import"]</Button>
+            <Button Kind="Kind.Primary" Tone="Tone.Danger" Busy="_isUndoing" OnClick="UndoAsync">@L["Account: Undo this import"]</Button>
             <Button Kind="Kind.Quiet" Disabled="_isUndoing" OnClick="Unpick">@L["Cancel"]</Button>
         </div>
     </section>
@@ -81,8 +81,8 @@
 @if (_sessions is { Count: 0 })
 {
     <div class="ac-line">
-        <p><b>@L["Nothing to undo yet"]</b><small>@L["From now on, every import and play session shows up here and you can undo any of them. Scores you already had can still be deleted."]</small></p>
-        <Button Size="LibrarySize.Small" OnClick="GoToDeleteAsync">@L["Go to Delete"]</Button>
+        <p><b>@L["Account: Nothing to undo yet"]</b><small>@L["Account: From now on, every import and play session shows up here and you can undo any of them. Scores you already had can still be deleted."]</small></p>
+        <Button Size="LibrarySize.Small" OnClick="GoToDeleteAsync">@L["Account: Go to Delete"]</Button>
     </div>
 }
 else
@@ -255,7 +255,7 @@ else
         if (undone.Outcome != ScoreSessionUndoOutcome.Undone) await RefuseAsync();
         else
             await FinishAsync(back == 1 ? L["{0} chart went back to what you had, and {1} went away.", 1, away.ToString("N0")]
-                : L["{0} charts went back to what you had, and {1} went away.", back.ToString("N0"), away.ToString("N0")], L["Import undone"]);
+                : L["{0} charts went back to what you had, and {1} went away.", back.ToString("N0"), away.ToString("N0")], L["Account: Import undone"]);
     }
 
     private Task RefuseAsync() => FinishAsync(L["That session can’t be undone. It’s gone from the list, so it was probably undone somewhere else."], L["Nothing changed"]);

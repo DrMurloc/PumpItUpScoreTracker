@@ -200,7 +200,7 @@ public sealed class AccountPeersAndColorsTests : AccountTestBase
         await Task.WhenAll(ticks);
 
         Assert.Equal(new PeerSourceSelection(true, true, false, new HashSet<Guid> { NorCal }).Serialize(), Saved(PeerSourceSelection.SettingKey));
-        Assert.Equal("Saved Undo", Regex.Replace(Corner(page), "Account: Saved", "Saved ", RegexOptions.None, TimeSpan.FromSeconds(5)));
+        Assert.Equal("Saved Undo", Regex.Replace(Corner(page), "Saved", "Saved ", RegexOptions.None, TimeSpan.FromSeconds(5)));
         Assert.Empty(Mediator.Invocations);
 
         await page.Find("[data-undo]").ClickAsync(new MouseEventArgs());
@@ -531,7 +531,7 @@ public sealed class AccountPeersAndColorsTests : AccountTestBase
     {
         var href = RenderComponent<PeerStandingPopover>(p => p.Add(x => x.SourcesChosen, false)).Find(".peer-pop-foot a").GetAttribute("href")!;
 
-        Assert.Equal("Account: Your peers", Open(href).Find("dialog .head h2").TextContent);
+        Assert.Equal("Your peers", Open(href).Find("dialog .head h2").TextContent);
     }
 
     [Theory]

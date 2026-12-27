@@ -118,7 +118,7 @@ public sealed class AccountHardmodeAndRiseTests : AccountTestBase
 
         Assert.Equal(new[] { "PUMBILITY 17,712 → 17,738", "Singles 21.40 → 21.52", "! Hardmode 9,312 → 9,480, #48" }, Milestones(page));
         Assert.Equal(new[] { "Odin 982,276: top50 #2, gain +4.9, hard #3", "Giselle 975,520: top50, pass New pass", "Darkside of The Mind 985,045: hard #17, better +4,210 better" }, Scores(page));
-        Assert.Equal(("true", "Shown on your sessions, Discord cards and highlights", "Account: SavedUndo"), (Settings[HardmodeOptIn.SettingKey], Row(page, "hardmode"), Corner(page)));
+        Assert.Equal(("true", "Shown on your sessions, Discord cards and highlights", "SavedUndo"), (Settings[HardmodeOptIn.SettingKey], Row(page, "hardmode"), Corner(page)));
 
         await Undo(page);
 
@@ -252,14 +252,14 @@ public sealed class AccountHardmodeAndRiseTests : AccountTestBase
         TheTwenties();
         _mine.Add(new RecordedPhoenixScore(_charts.Single(chart => chart.Song.Name == "Skybound" && chart.Level == 20).Id, 950_000, PhoenixPlate.FairGame, false, Evening));
         var page = Open("/Account?open=rise");
-        Assert.EndsWith("suggestions leave them out. It's on because you have a score on one of their doubles.", Flat(page.Find(".ac-pane .piu-setting")));
+        Assert.EndsWith("suggestions leave them out. It’s on because you have a score on one of their doubles.", Flat(page.Find(".ac-pane .piu-setting")));
         Assert.Contains("RISE The Last Stand", Tiles(page));
 
         await Turn(page, false);
 
         Assert.DoesNotContain(Tiles(page), tile => tile.StartsWith("RISE"));
         Assert.Equal("* 1 R!SE Vol.1 chart isn't listed. It needs a linked RISE account.", Footnote(page));
-        Assert.DoesNotContain("It's on because", page.Find(".ac-pane").TextContent);
+        Assert.DoesNotContain("on one of their doubles", page.Find(".ac-pane").TextContent);
         Assert.Equal("False", Settings[RiseLink.SettingKey]);
         Assert.False(Open("/Account?open=rise").Find(".ac-pane .piu-setting input[type=checkbox]").HasAttribute("data-on"));
     }

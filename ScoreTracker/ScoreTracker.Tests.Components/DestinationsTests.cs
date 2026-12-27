@@ -252,7 +252,7 @@ public sealed class DestinationsTests
             foreach (var language in SupportedCultures.Codes())
             {
                 CultureInfo.CurrentUICulture = new CultureInfo(language);
-                foreach (var destination in Destinations.All)
+                foreach (var destination in Destinations.All.Concat(Destinations.All.Where(d => d.MovesTo != null).Select(d => d.WhereItIsFor(Player))))
                 {
                     asked.Texts.Clear();
                     var texts = destination.Texts(asked, MixEnum.Phoenix2);

@@ -34,7 +34,7 @@
             <p class="ac-each">
                 @foreach (var source in Standing.Sources)
                 {
-                    <span><Icon Name="SignOf(source)" />@NameOf(source.Kind, source.CommunityName) <b>@(source.Passed == 0 ? L["No passes yet"] : L["#{0} of {1}", source.Place.ToString("N0"), source.Of.ToString("N0")])</b></span>
+                    <span><Icon Name="SignOf(source)" />@NameOf(source.Kind, source.CommunityName) <b>@(source.Passed == 0 ? L["Account: No passes yet"] : L["#{0} of {1}", source.Place.ToString("N0"), source.Of.ToString("N0")])</b></span>
                 }
             </p>
         }
@@ -46,19 +46,19 @@
 }
 else
 {
-    <div class="piu-checks ac-sources" data-ruled role="group" aria-label="@L["Who are your peers"]">
+    <div class="piu-checks ac-sources" data-ruled role="group" aria-label="@L["Account: Who are your peers"]">
         @foreach (var source in _peers.Sources.Where(source => source.Source.Kind != PeerSourceKind.Community))
         {
             @Line(source, HelpOf(source.Source.Kind))
         }
     </div>
-    <h3 class="piu-eyebrow ac-over">@L["Your communities"]</h3>
+    <h3 class="piu-eyebrow ac-over">@L["Account: Your communities"]</h3>
     @if (_peers.Sources.Any(source => source.Source.Kind == PeerSourceKind.Community))
     {
-        <div class="piu-checks ac-sources" data-ruled role="group" aria-label="@L["Your communities"]">
+        <div class="piu-checks ac-sources" data-ruled role="group" aria-label="@L["Account: Your communities"]">
             @foreach (var source in _peers.Sources.Where(source => source.Source.Kind == PeerSourceKind.Community))
             {
-                @Line(source, source.Source is { IsRegional: true, IsWorld: false } ? L["Your region"].Value : null)
+                @Line(source, source.Source is { IsRegional: true, IsWorld: false } ? L["Account: Your region"].Value : null)
             }
         </div>
     }
@@ -66,7 +66,7 @@ else
     {
         <p class="ac-note">@L["You aren’t in one yet. You join your country’s when you pick a country, and World when you go public."]</p>
     }
-    <p class="ac-tally" role="status"><span>@L["Your peers right now"]</span> @InWords.With(L["{0} singles {1} doubles"], Together(_peers.Singles), Together(_peers.Doubles))</p>
+    <p class="ac-tally" role="status"><span>@L["Account: Your peers right now"]</span> @InWords.With(L["{0} singles {1} doubles"], Together(_peers.Singles), Together(_peers.Doubles))</p>
     <p class="ac-note">@L["Projected scores, personalized tier lists and Discord cards keep their own peers."]</p>
 }
 
@@ -197,12 +197,12 @@ else
     private string CountOf(PeerSourceInCounts line) => line.Source.Kind switch
     {
         PeerSourceKind.Rivals when line.Singles == 0 => L["None yet"],
-        PeerSourceKind.Rivals when line.BoardOnly > 0 => L["{0} players · {1} board-only", line.Singles.ToString("N0"), line.BoardOnly.ToString("N0")],
+        PeerSourceKind.Rivals when line.BoardOnly > 0 => L["Account: {0} players · {1} board-only", line.Singles.ToString("N0"), line.BoardOnly.ToString("N0")],
         PeerSourceKind.Rivals => L["{0} players (rivals)", line.Singles.ToString("N0")],
         PeerSourceKind.Community => L["{0} members", line.Singles.ToString("N0")],
         _ when !IsOn(line) => L["Not on this mix"],
         _ when _isExample && line.Singles + line.Doubles == 0 => L["Starts with your first scores"],
-        _ => L["{0} singles · {1} doubles", line.Singles.ToString("N0"), line.Doubles.ToString("N0")]
+        _ => L["Account: {0} singles · {1} doubles", line.Singles.ToString("N0"), line.Doubles.ToString("N0")]
     };
 
     private string? HelpOf(PeerSourceKind kind) => kind switch

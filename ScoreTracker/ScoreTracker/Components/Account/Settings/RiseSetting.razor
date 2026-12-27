@@ -70,7 +70,7 @@
     private string WhatItDoes => string.Join(' ', new[]
     {
         L["Some Phoenix 2 songs open only with a linked RISE account. While this is off, tier lists and suggestions leave them out."].Value,
-        Account.Answers.IsRiseLinkedByScores ? L["It's on because you have a score on one of their doubles."].Value : null
+        Account.Answers.IsRiseLinkedByScores ? L["Account: It’s on because you have a score on one of their doubles."].Value : null
     }.OfType<string>());
 
     protected override async Task OnInitializedAsync()

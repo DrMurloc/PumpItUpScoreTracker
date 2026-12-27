@@ -136,7 +136,7 @@ public sealed class AccountSignInTests : AccountTestBase
         Logins = ["Discord", "Google", "PiuGame"];
         var page = Open("/Account?open=signin");
         var asks = Asking(page, "PIUGAME");
-        Assert.Equal(("You still sign in with Discord or Google.", "Disconnect", "Account: Keep"), (asks.Note, asks.Yes, asks.No));
+        Assert.Equal(("You still sign in with Discord or Google.", "Disconnect", "Keep"), (asks.Note, asks.Yes, asks.No));
         Assert.All(page.FindAll(".ac-door > li"), row => Assert.True(row.HasAttribute("data-asks")));
 
         await Disconnect(page, "PIUGAME");
@@ -234,7 +234,7 @@ public sealed class AccountSignInTests : AccountTestBase
         { new HttpRequestException(), "Could not reach PIUGAME, try again later" },
         { new TaskCanceledException(), "Could not reach PIUGAME, try again later" },
         { new NoGameAccountAssociatedException(), "Your account is not associated with a game profile yet. Play a game on your account first, then try again." },
-        { new InvalidOperationException($"asked with {WrongPassword}"), "Account: That didn’t work." }
+        { new InvalidOperationException($"asked with {WrongPassword}"), "That didn’t work." }
     };
 
     [Theory]

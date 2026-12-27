@@ -109,7 +109,7 @@
             <ChildContent>@($"{L["Merged account data is deleted on {0}.", merge.Day]} ")@if (merge.Retired is { } retired) {@InWords.With(L["Until then {0} can be brought back.", "{0}"], InWords.AName(AccountInAMerge.NameOf(retired)))}</ChildContent>
         </Notice>;
 
-    private RenderFragment UndoMerge => @<Button Size="LibrarySize.Small" OnClick="() => OpenAsync(MergedSetting.Setting)">@L["Undo Merge"]</Button>;
+    private RenderFragment UndoMerge => @<Button Size="LibrarySize.Small" OnClick="() => OpenAsync(MergedSetting.Setting)">@L["Account: Undo Merge"]</Button>;
 
     private User Me => _account?.Answers.User ?? CurrentUser.User;
 

@@ -161,7 +161,7 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
         await Leave(page);
 
         Assert.Equal(new UserUpdate("StepQueen", true, "Brazil"), Assert.Single(Saved));
-        Assert.Equal(("Account: SavedUndo", "StepQueen, Brazil", "StepQueen"), (Corner(page), Answer(page, "name"), page.FindComponent<TextField>().Instance.Value));
+        Assert.Equal(("SavedUndo", "StepQueen, Brazil", "StepQueen"), (Corner(page), Answer(page, "name"), page.FindComponent<TextField>().Instance.Value));
         Assert.Equal("StepQueen", Assert.Single(Script.Invocations["wear"]).Arguments[0]);
 
         await Undo(page);
@@ -289,7 +289,7 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
     {
         (ToolsIConnected, Tools, IShareWithAllTools) = (new[] { "PIU Tracker", "Rank Bot" }, new[] { "A", "B", "C", "D" }, true);
         var page = Open("/Account?open=visibility");
-        Assert.Equal(new[] { "Public|Everyone, signed in or not.|Now", "Account: Private|Only you, members of your communities, and players who have you as a rival.|" },
+        Assert.Equal(new[] { "Public|Everyone, signed in or not.|Now", "Private|Only you, members of your communities, and players who have you as a rival.|" },
             page.FindAll(".piu-card-choice").Select(card => $"{card.QuerySelector("b")!.TextContent}|{card.QuerySelector("p")!.TextContent}|{card.QuerySelector(".picture")?.TextContent}"));
         Assert.Equal("Pick the other one to see what would change. Nothing changes until you say so.", page.Find(".ac-pane > .ac-note").TextContent);
         await Look(page, BorrowedEyes.You);
@@ -347,7 +347,7 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
 
         Assert.Equal(new UserUpdate("NIGHTJAR", false, "Brazil"), Assert.Single(Saved));
         Mediator.Verify(m => m.Send(new SetShareWithAllToolsCommand(false), It.IsAny<CancellationToken>()), Times.Once);
-        Assert.Equal(("Account made Private", "Account: Private", "1 tool reading now"), (Corner(page), Answer(page, "visibility"), Answer(page, "tools")));
+        Assert.Equal(("Account made Private", "Private", "1 tool reading now"), (Corner(page), Answer(page, "visibility"), Answer(page, "tools")));
         Assert.Empty(page.FindAll("[data-undo], .ac-ask"));
         Assert.Equal("Now", page.FindAll(".piu-card-choice")[1].QuerySelector(".picture")!.TextContent);
         Assert.Contains(Gap, OnTheBoard(page));
@@ -372,7 +372,7 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
         await Press(page, "Make Public");
 
         Assert.Equal(new UserUpdate("NIGHTJAR", true, "Brazil"), Assert.Single(Saved));
-        Assert.Equal(("Account made Public", "Public, so everyone", "Account: 2 tools reading now"), (Corner(page), Answer(page, "visibility"), Answer(page, "tools")));
+        Assert.Equal(("Account made Public", "Public, so everyone", "2 tools reading now"), (Corner(page), Answer(page, "visibility"), Answer(page, "tools")));
         await page.Find("[data-row=tools] button.title").ClickAsync(new MouseEventArgs());
         Assert.True(page.FindComponent<Switch>().Instance.Value);
     }
@@ -389,7 +389,7 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
         await Press(page, "Make Public");
 
         Assert.True(Says("That didn’t work."));
-        Assert.Equal(("Public, so everyone", "Account: Nothing is shared with tools", ""), (Answer(page, "visibility"), Answer(page, "tools"), Corner(page)));
+        Assert.Equal(("Public, so everyone", "Nothing is shared with tools", ""), (Answer(page, "visibility"), Answer(page, "tools"), Corner(page)));
     }
 
     [Fact]
@@ -404,7 +404,7 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
         await Press(page, "Make Public");
 
         Assert.True(Says("That didn’t work."));
-        Assert.Equal(("Account: Private", ""), (Answer(page, "visibility"), Corner(page)));
+        Assert.Equal(("Private", ""), (Answer(page, "visibility"), Corner(page)));
         Assert.Equal("Going public", page.Find(".ac-ask h3").TextContent);
         Mediator.Verify(m => m.Send(It.IsAny<SetShareWithAllToolsCommand>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -425,7 +425,7 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
 
         Mediator.Verify(m => m.Send(new SetShareWithAllToolsCommand(false), It.IsAny<CancellationToken>()), Times.Once);
         Assert.Equal(new[] { "Rank Bot: You connected it yourself" }, Listed());
-        Assert.Equal(("Account: SavedUndo", "1 tool reading now"), (Corner(page), Answer(page, "tools")));
+        Assert.Equal(("SavedUndo", "1 tool reading now"), (Corner(page), Answer(page, "tools")));
 
         await Undo(page);
 
@@ -456,7 +456,7 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
         Assert.True(page.FindComponent<ChoiceCards<bool>>().Instance.Value);
         Assert.Equal("Going public", page.Find(".ac-ask h3").TextContent);
         Assert.Empty(Saved);
-        Assert.Equal("Account: Private", Answer(page, "visibility"));
+        Assert.Equal("Private", Answer(page, "visibility"));
 
         await page.Find("[data-row=tools] button.title").ClickAsync(new MouseEventArgs());
         await page.Find("[data-row=visibility] button.title").ClickAsync(new MouseEventArgs());

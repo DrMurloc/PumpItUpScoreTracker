@@ -188,7 +188,7 @@ public sealed class AccountDataAndUndoTests : AccountTestBase
         Assert.Contains("Address = /Account?open=undo, Row = data", Script.Invocations["show"][^1].Arguments[0]!.ToString());
         Assert.Empty(Undone);
 
-        Assert.Equal("Your data", Flat(page.Find(".ac-up")).Replace("Account: ", ""));
+        Assert.Equal("Your data", Flat(page.Find(".ac-up")));
         await page.Find("dialog > .head > [data-back]").ClickAsync(new MouseEventArgs());
 
         Assert.Equal("Scores kept, by mix", Heading(page));

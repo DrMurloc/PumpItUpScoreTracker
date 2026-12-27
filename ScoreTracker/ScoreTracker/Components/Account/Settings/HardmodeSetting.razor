@@ -100,7 +100,7 @@
         return (score.Row switch
         {
             { Classification: ScoreEventClassification.Upscore, PreviousBest: { } before, Score: { } now } when now > before => earned.Append(new PlayMark(PlayMarkKind.Better, L["{0} better", $"+{now - before:N0}"], L["Upscore"])),
-            { Classification: ScoreEventClassification.NewPass } => earned.Append(new PlayMark(PlayMarkKind.FirstPass, L["New pass"], L["Your first pass on this chart"])),
+            { Classification: ScoreEventClassification.NewPass } => earned.Append(new PlayMark(PlayMarkKind.FirstPass, L["Account: New pass"], L["Your first pass on this chart"])),
             _ => earned
         }).ToArray();
     }

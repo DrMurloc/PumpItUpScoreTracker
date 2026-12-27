@@ -22,7 +22,7 @@
             <CascadingValue Value="Mix">@FirstImport[0]@if (Mix.HasPumbility()) {<HelpTip Word="PUMBILITY" Text="HelpText.Pumbility" />} else {@L["Net Score"]}@FirstImport[^1]</CascadingValue>
         }
     </p>
-    <Button Size="LibrarySize.Small" Kind="@(_line == Line.NoScores ? Kind.Primary : Kind.Secondary)" Icon="IconName.Upload" Href="@Importer">@L["Import scores"]</Button>
+    <Button Size="LibrarySize.Small" Kind="@(_line == Line.NoScores ? Kind.Primary : Kind.Secondary)" Icon="IconName.Upload" Href="@Importer">@L["Account: Import scores"]</Button>
 </div>
 
 @code {

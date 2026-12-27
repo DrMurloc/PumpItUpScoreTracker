@@ -58,10 +58,6 @@ public sealed class LocalizationKeyTests
         [FeatureToggle.ComponentLibrary] = new[]
         {
             "ScoreTracker/ScoreTracker.Components/"
-        },
-        [FeatureToggle.AccountPage] = new[]
-        {
-            "ScoreTracker/ScoreTracker/Components/Account/"
         }
     };
 
@@ -244,6 +240,7 @@ public sealed class LocalizationKeyTests
             "PIU Tracker",
             "GitHub", "GitLab", "Codeberg",
             "Claude",
+            "scores.csv",
             "Don't Be An Asshole",
             "MR_WEQ", "daryen",
             "Windows", "Warm Up"
