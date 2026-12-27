@@ -8,7 +8,7 @@
         new("Level", level => @<DifficultyBubble Type="ChartType.Single" Level="level" Mix="Mix" />) { Head = @<text></text> },
         .. SampleWorth.Grades.Select(grade => new Column<int>(grade.GetName(), level => SampleWorth.Of(level, grade).ToString("N0"))
         {
-            Head = @<GameArt Art="ArtKind.Grade" Name="@grade.GetName()" Mix="Mix" Size="Size.Small" />,
+            Head = @<GameArt Art="ArtKind.Grade" Name="@grade.GetName()" Mix="MixEnum.Phoenix2" Size="Size.Small" />,
             Number = true,
             Step = level => SampleWorth.StepOf(SampleWorth.Of(level, grade)),
             Exact = level => SampleWorth.Of(level, grade)

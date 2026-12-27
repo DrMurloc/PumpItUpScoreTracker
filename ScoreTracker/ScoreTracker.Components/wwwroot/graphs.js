@@ -49,6 +49,8 @@
     const bars = all('[data-arrow]', bar.closest(PLOT)); e.preventDefault(); bars[Math.max(0, Math.min(bars.length - 1, bars.indexOf(bar) + way))].focus();
   });
 
+  document.addEventListener('click', e => e.target.closest?.(`${PLOT}[role=group] button[data-arrow]`)?.focus({ preventScroll: true }));
+
   PIU.arrives(`${CARD} .read`, read => {
     const card = cardOf(read), held = stopsOf(card).findIndex(stop => stop.dataset.held !== undefined), plot = card.querySelector(`${PLOT}[role=slider]`);
     if (held >= 0) { rest(card); show(card, held); } else if (plot) say(card, Math.min(plot.getAttribute('aria-valuenow'), stopsOf(card).length) - 1);

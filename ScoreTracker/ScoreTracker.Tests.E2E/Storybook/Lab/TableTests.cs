@@ -73,17 +73,17 @@ public sealed class TableTests(StorybookFixture storybook) : LabTest(storybook)
     public async Task APressedNumberLightsUpTheClosestAndFollowsTheNumbersWhenTheyChange(Engine engine)
     {
         await OpenAsync("LiveGraphs", engine);
-        var says = Page.Locator("#worth .equal");
+        var says = Page.Locator("#worth .equal > :visible");
         var number = Page.Locator("#worth tbody td > button");
-        await Expect(says).ToHaveTextAsync("Press a number, and the closest ones light up.");
+        await Expect(says).ToHaveTextAsync(["Press a number, and the closest ones light up."]);
 
         await number.Nth(3).ClickAsync();
         await Expect(number.Nth(3)).ToHaveAttributeAsync("aria-pressed", "true");
-        await Expect(says).ToHaveTextAsync("S22SSS+176.40≈ the closest oneS23SS174Clear");
+        await Expect(says).ToHaveTextAsync(["S22SSS+176.40", "≈ the closest one", "S23SS174", "Clear"]);
         await Expect(Page.Locator("#worth [data-same]")).ToHaveTextAsync("174");
 
         await PressAsync("more");
-        await Expect(says).ToHaveTextAsync("S22SSS+186.40≈ the closest oneS23SS184Clear");
+        await Expect(says).ToHaveTextAsync(["S22SSS+186.40", "≈ the closest one", "S23SS184", "Clear"]);
 
         await number.Nth(3).FocusAsync();
         await Page.Keyboard.PressAsync("ArrowRight");
@@ -91,8 +91,8 @@ public sealed class TableTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Keyboard.PressAsync("ArrowUp");
         await Expect(number.Nth(1)).ToBeFocusedAsync();
 
-        await says.GetByRole(AriaRole.Button).ClickAsync();
-        await Expect(says).ToHaveTextAsync("Press a number, and the closest ones light up.");
+        await says.Last.ClickAsync();
+        await Expect(says).ToHaveTextAsync(["Press a number, and the closest ones light up."]);
         await Expect(number.Nth(3)).ToBeFocusedAsync();
         await Expect(Page.Locator("#worth [aria-pressed=true]")).ToHaveCountAsync(0);
     }

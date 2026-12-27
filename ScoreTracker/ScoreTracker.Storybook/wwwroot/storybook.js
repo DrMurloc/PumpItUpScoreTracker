@@ -195,7 +195,7 @@
   $$('[data-scaled]').forEach(page => scaled.observe(page.parentElement));
 
   document.addEventListener('change', e => { const set = e.target.closest?.('[data-turns-to]'); if (set) $$('[data-turn]', set.closest('[data-turns]')).forEach((page, at) => { page.hidden = $$('input', set)[at] !== e.target; }); });
-  $$('[data-tells]').forEach(says => {
+  $$('.pg-tell[data-tells]').forEach(says => {
     const phone = says.previousElementSibling, pages = $$('[data-turn]', phone);
     const tell = () => {
       const page = pages.find(each => !each.hidden), first = $('[data-first]', page), high = Math.round($('.piu-pagehead', page).getBoundingClientRect().height); if (!high) return;

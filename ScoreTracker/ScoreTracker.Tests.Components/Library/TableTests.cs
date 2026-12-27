@@ -6,6 +6,7 @@ using ScoreTracker.Components;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Storybook;
 using Xunit;
+using Examples = ScoreTracker.Storybook.Examples;
 
 namespace ScoreTracker.Tests.Components.Library;
 
@@ -49,6 +50,31 @@ public sealed class TableTests : ComponentTestBase
         await Head(table, "Chart").ClickAsync(new MouseEventArgs());
 
         Assert.Equal(["Ödin", "player 9", "Player 10", "Zero", "–"], Names(table));
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-023")]
+    [InlineData(typeof(Examples.Table.YourBestCharts), 4)]
+    [InlineData(typeof(Examples.Table.YouAndTwistr), 4)]
+    [InlineData(typeof(Examples.Table.InItalian), 4)]
+    [InlineData(typeof(Examples.HelpTip.OnAColumnHead), 4)]
+    public async Task EveryHeadOfItsExamplesSortsBothWays(Type example, int heads)
+    {
+        var table = RenderComponent<DynamicComponent>(p => p.Add(d => d.Type, example));
+        Assert.Equal(heads, table.FindAll("thead .sort").Count);
+
+        for (var head = 0; head < heads; head++)
+        {
+            var orders = new List<string>();
+            for (var press = 0; press < 2; press++)
+            {
+                await table.FindAll("thead .sort")[head].ClickAsync(new MouseEventArgs());
+                Assert.True(table.FindAll("thead th")[head].HasAttribute("aria-sort"));
+                orders.Add(string.Join(", ", Names(table)));
+            }
+
+            Assert.NotEqual(orders[0], orders[1]);
+        }
     }
 
     [Fact]

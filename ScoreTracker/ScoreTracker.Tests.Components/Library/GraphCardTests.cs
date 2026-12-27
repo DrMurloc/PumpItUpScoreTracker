@@ -135,8 +135,8 @@ public sealed class GraphCardTests : ComponentTestBase
         var card = RenderComponent<GraphCard>(p => p.Add(c => c.Title, "Luzia’s week").Add(c => c.Load, Load.First).Add(c => c.Answer, "49 of 64 charts on Saturday.").AddChildContent(builder =>
         {
             builder.OpenComponent(0, graph);
-            builder.AddComponentParameter(1, "Label", "Not there yet");
-            foreach (var (missing, at) in (graph == typeof(LineGraph) ? new[] { "Series", "XAxis", "YAxis" } : ["Bars", "YAxis"]).Select((name, at) => (name, at))) builder.AddComponentParameter(at + 2, missing, null);
+            builder.AddMultipleAttributes(1, (graph == typeof(LineGraph) ? new[] { "Series", "XAxis", "YAxis" } : ["Bars", "YAxis"]).ToDictionary(missing => missing, _ => (object)null!));
+            builder.AddComponentParameter(2, "Label", "Not there yet");
             builder.CloseComponent();
         }));
 

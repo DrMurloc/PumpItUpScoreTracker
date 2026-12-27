@@ -87,7 +87,7 @@
     {
         Wide = true,
         Sets = _ => [("Label", "Recently played"), ("Columns", new Named("_columns") { In = Recently }), ("Items", new Named("_recent", _recent))],
-        Around = (table, turned) => @<div style="--own:9rem;width:@(turned["Width"])px;max-width:calc(100vw - 68px);margin:auto">@table</div>,
+        Around = (table, turned) => @<div style="--own:9rem;width:@(turned["Width"])px;max-width:100%;margin:auto">@table</div>,
         Code = _ => """
                     IReadOnlyList<Column<Best>> _columns =>
                     [
@@ -106,7 +106,7 @@
         new("Level", level => @<DifficultyBubble Type="ChartType.Single" Level="level" Mix="mix" />) { Head = @<text></text> },
         .. SampleWorth.Grades.Take(6).Select(grade => new Column<int>(grade.GetName(), level => SampleWorth.Of(level, grade).ToString("N0"))
         {
-            Head = @<GameArt Art="ArtKind.Grade" Name="@grade.GetName()" Mix="mix" Size="Size.Small" />, Number = true, Step = level => SampleWorth.StepOf(SampleWorth.Of(level, grade))
+            Head = @<GameArt Art="ArtKind.Grade" Name="@grade.GetName()" Mix="MixEnum.Phoenix2" Size="Size.Small" />, Number = true, Step = level => SampleWorth.StepOf(SampleWorth.Of(level, grade))
         })
     ];
 

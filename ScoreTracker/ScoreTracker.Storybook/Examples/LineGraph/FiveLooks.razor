@@ -1,7 +1,7 @@
 <div class="pg-looks">
     <figure>
-        <GraphCard Title="To be in the top 100" Answer="18,724 now, 204 more than in July." Help="@("The PUMBILITY of #100 on the official board, week by week.")">
-            <LineGraph Label="PUMBILITY of #100 in the world, by week" Series="_boards" XAxis="SampleGraphs.Weeks" YAxis="@(new(18_400, 18_800))" />
+        <GraphCard Title="To be in the top 100" Answer="18,724 now, 204 more than in July." Help="@($"The PUMBILITY of #{100} on the official board, week by week.")">
+            <LineGraph Label="@($"PUMBILITY of #{100} in the world, by week")" Series="_boards" XAxis="SampleGraphs.Weeks" YAxis="@(new(18_400, 18_800))" />
         </GraphCard>
         <figcaption><b>Step</b> It holds until the next board.</figcaption>
     </figure>
@@ -29,7 +29,7 @@
 @code {
     private static readonly Axis _levels = new(20, 25) { Name = "Doubles level", Read = "Level {0}" };
 
-    private static readonly GraphLine[] _boards = [new("#100 in the world", [18_520, 18_548, 18_561, 18_590, 18_590, 18_612, 18_634, 18_641, 18_660, 18_672, 18_689, 18_703, 18_724], LineLook.Step)];
+    private static readonly GraphLine[] _boards = [new($"#{100} in the world", [18_520, 18_548, 18_561, 18_590, 18_590, 18_612, 18_634, 18_641, 18_660, 18_672, 18_689, 18_703, 18_724], LineLook.Step)];
 
     private static readonly GraphLine[] _scores =
     [

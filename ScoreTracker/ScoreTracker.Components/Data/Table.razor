@@ -149,7 +149,7 @@
 
     private IEnumerable<T> InOrder(Func<T, object?> keyOf, bool isDown)
     {
-        var rows = Items.Select(item => (Item: item, Key: keyOf(item) is var key and not (null or "" or double.NaN) ? key : null)).ToLookup(row => row.Key != null);
+        var rows = Items.Select(item => (Item: item, Key: InReadersOrder.KeyOf(keyOf(item)))).ToLookup(row => row.Key != null);
         var known = isDown ? rows[true].OrderByDescending(row => row.Key, InReadersOrder.Of) : rows[true].OrderBy(row => row.Key, InReadersOrder.Of);
         return known.Concat(rows[false]).Select(row => row.Item);
     }
