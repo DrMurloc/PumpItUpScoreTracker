@@ -953,7 +953,6 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-011")]
     public async Task WeeklyBoardShipsBothLaddersSoTheRelevantSwitchRenumbers()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -1014,7 +1013,6 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-013")]
     public async Task WeeklyBoardFlagsSuggestedChartsOnlyForCalibratedPlayers()
     {
         var inBand = new ChartBuilder().WithType(ChartType.Single).WithLevel(18).WithSongName("in").Build();
@@ -1040,7 +1038,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-013")]
+    [Trait("Verifies", "WEEKLY-027")]
     public async Task WeeklyBoardSkipsSuggestionsWhenStatsAreUncalibrated()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(18).Build();
@@ -1276,7 +1274,6 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
     public async Task WeeklyBoardRowsCarryTheirTrustSource()
     {
         var chartId = Guid.NewGuid();
@@ -1372,7 +1369,6 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
     public async Task ChartBoardReturnsEveryRowRankedWithItsSource()
     {
         var chartId = Guid.NewGuid();

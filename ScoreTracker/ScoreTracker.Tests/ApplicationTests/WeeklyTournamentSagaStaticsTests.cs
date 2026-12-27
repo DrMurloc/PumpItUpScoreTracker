@@ -78,7 +78,7 @@ public sealed class WeeklyTournamentSagaStaticsTests
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-013")]
+    [Trait("Verifies", "WEEKLY-027")]
     public void GetSuggestedChartsAlwaysIncludesCoOp()
     {
         var coOp = new ChartBuilder().WithType(ChartType.CoOp).WithLevel(3).Build();
@@ -87,7 +87,7 @@ public sealed class WeeklyTournamentSagaStaticsTests
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-013")]
+    [Trait("Verifies", "WEEKLY-027")]
     public void GetSuggestedChartsIncludesSinglesWithinRangeOfSinglesCompetitive()
     {
         var inRange = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -105,7 +105,7 @@ public sealed class WeeklyTournamentSagaStaticsTests
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-013")]
+    [Trait("Verifies", "WEEKLY-027")]
     public void GetSuggestedChartsIncludesDoublesWithinRangeOfDoublesCompetitive()
     {
         var inRange = new ChartBuilder().WithType(ChartType.Double).WithLevel(18).Build();
@@ -121,7 +121,7 @@ public sealed class WeeklyTournamentSagaStaticsTests
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-013")]
+    [Trait("Verifies", "WEEKLY-027")]
     public void GetSuggestedChartsExcludesSinglesOutsideSinglesCompetitiveRange()
     {
         var farFromSingles = new ChartBuilder().WithType(ChartType.Single).WithLevel(25).Build();
