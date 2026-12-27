@@ -7,7 +7,7 @@ namespace ScoreTracker.Recaps.Domain;
 
 internal static partial class ChartKinds
 {
-    private const int LongestMatchInMilliseconds = 1_000;
+    private const int LongestMatchInMilliseconds = 10_000;
 
     public static bool IsASingleOrDouble(this Chart chart)
     {

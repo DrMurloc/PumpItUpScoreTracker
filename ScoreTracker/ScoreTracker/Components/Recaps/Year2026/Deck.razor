@@ -24,6 +24,10 @@
     {
         <Goodbye Slide="goodbye" />
     }
+    @if (Recap.Deck.Numbers is { } numbers)
+    {
+        <YearInNumbers Slide="numbers" />
+    }
     @if (Recap.Deck is { Ahead: { } ahead, HardestPass: null })
     {
         <AheadOfThisMany Slide="ahead" />

@@ -18,7 +18,7 @@ internal static class AgainstTheOdds
             .Select(play => (Play: play, NotesLeft: play.Chart.NoteCount - play.Judgements!.NoteCount))
             .Where(run => run.NotesLeft is > 0 and <= NotesFromHome)
             .OrderBy(run => run.NotesLeft)
-            .Select(run => Deed.With(run.Play) with { Number = run.NotesLeft })
+            .Select(run => Deed.With(year, run.Play) with { Number = run.NotesLeft })
             .FirstOrDefault();
     }
 
@@ -30,7 +30,7 @@ internal static class AgainstTheOdds
                 Similar: others.FinishedRuns.PassesAmongTheNearest(SimilarRunsCompared, pass, year.Person)))
             .Where(pass => pass.Similar <= PassesAmongThem)
             .OrderBy(pass => pass.Similar).ThenByDescending(pass => (int)pass.Pass.Chart.Level)
-            .Select(pass => Deed.With(pass.Pass) with { Number = pass.Pass.Judgements!.Misses })
+            .Select(pass => Deed.With(year, pass.Pass) with { Number = pass.Pass.Judgements!.Misses })
             .FirstOrDefault();
     }
 
@@ -41,7 +41,7 @@ internal static class AgainstTheOdds
             .Where(first => first.Others.People >= OthersWhoTriedIt && first.Others.Passed * 3 <= first.Others.People)
             .OrderBy(first => first.Others.Passed / (double)first.Others.People)
             .ThenByDescending(first => (int)first.Pass.Chart.Level)
-            .Select(first => Deed.With(first.Pass) with { Number = first.Others.Passed, Of = first.Others.People })
+            .Select(first => Deed.With(year, first.Pass) with { Number = first.Others.Passed, Of = first.Others.People })
             .FirstOrDefault();
     }
 
@@ -52,7 +52,7 @@ internal static class AgainstTheOdds
             .Select(pass => (Pass: pass, OthersWhoHadFailed: others.Walls.HadFailed(pass.Chart.Id, pass.At, year.Person)))
             .Where(wall => wall.OthersWhoHadFailed >= OthersWhoFailedAWall)
             .OrderByDescending(wall => wall.OthersWhoHadFailed)
-            .Select(wall => Deed.With(wall.Pass) with { Number = wall.OthersWhoHadFailed })
+            .Select(wall => Deed.With(year, wall.Pass) with { Number = wall.OthersWhoHadFailed })
             .FirstOrDefault();
     }
 }

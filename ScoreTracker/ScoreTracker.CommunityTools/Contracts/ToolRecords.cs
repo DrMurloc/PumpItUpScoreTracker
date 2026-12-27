@@ -60,6 +60,12 @@ public sealed record PlayerToolConnectionRecord(
     DateTimeOffset GrantedAt);
 
 [ExcludeFromCodeCoverage]
+public sealed record ToolsReadingMe(bool SharesWithAllTools, IReadOnlyList<ToolReadingMe> Tools);
+
+[ExcludeFromCodeCoverage]
+public sealed record ToolReadingMe(string Name, bool IsConnectedByMe);
+
+[ExcludeFromCodeCoverage]
 public sealed record ApiKeyRecord(
     Guid Id,
     string Name,

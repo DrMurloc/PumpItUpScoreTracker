@@ -189,8 +189,13 @@ different scores, and the first four kinds MUST also take ten charts passed on P
 | The Grudge Match | they failed one single or double eight times or more, counted as Y26-008 counts | the fails |
 | The Comeback | 28 days or more lie between two days they played Phoenix 2, and five sessions or more hold a pass on a single or double | the days away from Phoenix 2 |
 | The Climb | they've passed fewer than ten charts on Phoenix, their hardest single is two levels or more above the hardest single of their first three sessions with a pass on a single or double, or the same is true of their doubles, and there are five such sessions or more | the levels gained, then the hours of songs played |
-| The Marathon | they are among the 15% of these players who played Phoenix 2 on the most days, ties included | the days |
+| The Marathon | they are among the 15% of these players with a dated play on Phoenix 2 on the most days, ties included | the days |
 | The Debut | they've passed fewer than ten charts on Phoenix, and no other kind is true | |
+
+#### Scenario: evenings that end tomorrow in UTC
+- **GIVEN** PlayerTwentyTwo played Phoenix 2 on 40 evenings, from 18:00 to 21:00 by their own clock, which is 23:00 to 02:00 in UTC
+- **WHEN** The Marathon is looked at
+- **THEN** they have 40 days, and their slide would read "You were on a pad 40 days."
 
 #### Scenario: more new than old
 - **GIVEN** PlayerTwelve has passed 100 charts on Phoenix 2, 35 of which they had passed on Phoenix
@@ -247,13 +252,18 @@ RATING-011); one without such a row wasn't first seen in 2026.
 - **THEN** their year is The Cameo
 
 ### Requirement: Y26TYPE-015 A day is a day somebody played, never a day scores came in
-For The Comeback a day MUST be a UTC date with a dated play, on Phoenix 2 or on Phoenix (see DECK-002). A day on which
+For The Comeback a day MUST be one with a dated play, on Phoenix 2 or on Phoenix (see DECK-002). A day on which
 scores without a date were saved MUST NOT count as one, neither as the start of a break nor as its end.
 
 #### Scenario: a break between two imports
 - **GIVEN** PlayerSixteen's Phoenix scores came in on 3 March and on 5 June, none with a date, and their only dated plays are from every week since July
 - **WHEN** their recap is worked out
 - **THEN** the 94 days between the two imports are no break, and their year isn't The Comeback for them
+
+#### Scenario: a day sooner than UTC says
+- **GIVEN** PlayerTwentyThree's last song before a break was at 19:00 by their own clock on 1 August, and their first one after it at 21:00 on 28 August, which is 29 August in UTC
+- **WHEN** their recap is worked out
+- **THEN** they were away for 27 days, and The Comeback isn't true for them
 
 ### Requirement: Y26TYPE-016 An old pass counts at the level Phoenix gave it
 Wherever a kind of year reads a player's hardest pass on Phoenix, a pass MUST count at the level its chart has on

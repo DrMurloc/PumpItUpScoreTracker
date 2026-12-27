@@ -15,6 +15,8 @@ public sealed record RecapDeck(IReadOnlyList<PlainFacts> Facts)
 
     public GoodbyeSlide? Goodbye { get; init; }
 
+    public NumbersSlide? Numbers { get; init; }
+
     public AheadSlide? Ahead { get; init; }
 
     public YearSlide? Year { get; init; }
@@ -57,6 +59,7 @@ public sealed record RecapDeck(IReadOnlyList<PlainFacts> Facts)
             .Concat(Year?.What is WhatHappened.TheBreakthroughOnPhoenix { FirstChartWhenNotTheirHardestOfAll: not null }
                 ? [MixEnum.Phoenix]
                 : [])
+            .Concat(Numbers?.LongestCombo is { } combo ? [combo.Mix] : [])
             .Prepend(MixEnum.Phoenix2).Distinct().ToArray();
     }
 

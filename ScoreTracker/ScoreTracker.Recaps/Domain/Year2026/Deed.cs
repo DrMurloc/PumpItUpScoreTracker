@@ -22,11 +22,11 @@ internal sealed record Deed
 
     public Name? Title { get; init; }
 
-    public static Deed With(RecapPlay play)
+    public static Deed With(PlayersYear year, RecapPlay play)
     {
         return new Deed
         {
-            Chart = play.Chart, Day = play.HasADate ? DateOnly.FromDateTime(play.At.UtcDateTime) : null
+            Chart = play.Chart, Day = play.HasADate ? year.Clock.DayOf(play.At) : null
         };
     }
 

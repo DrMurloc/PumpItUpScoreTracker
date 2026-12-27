@@ -37,8 +37,10 @@ public sealed class RecapSlidesTests : RecapTestBase
         var type = AType(PlayerType2026.PumpMashter, new BadgeProof.PumpMashter(1.6, .7));
         var card = new CardSlide(Array.Empty<Proof>());
 
-        Assert.Equal(new[] { "cover", "bye", "year", "type", "card", "yours" }, SlidesOf(DeckOf(OnThePad, WithoutASong) with
-            { Year = year, Type = type, Card = card }));
+        var numbers = new NumbersSlide([new MixInNumbers(MixEnum.Phoenix2, 3, 1_217, 6)], false);
+
+        Assert.Equal(new[] { "cover", "bye", "numbers", "year", "type", "card", "yours" }, SlidesOf(DeckOf(OnThePad, WithoutASong) with
+            { Numbers = numbers, Year = year, Type = type, Card = card }));
         Assert.Equal(new[] { "cover", "year", "early", "card", "yours" },
             SlidesOf(DeckOf(OnThePad) with { Year = year, Early = new EarlySlide(), Card = card }));
         Assert.Equal(new[] { "cover", "yours" }, SlidesOf(DeckOf(OnThePad)));

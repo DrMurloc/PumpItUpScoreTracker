@@ -8,10 +8,10 @@ internal sealed class YearOnPhoenix
 
     private readonly RatedOnPhoenix _ratings;
 
-    public YearOnPhoenix(RecapPlayer player, PlayerOnMix phoenix)
+    public YearOnPhoenix(PlayersYear year, PlayerOnMix phoenix)
     {
-        _ratings = player.PhoenixRatings;
-        var before = player.Scores.PassedOnPhoenixBefore;
+        _ratings = year.Player.PhoenixRatings;
+        var before = year.Player.Scores.PassedOnPhoenixBefore;
         var charts = phoenix.Plays.Where(play => !play.IsBroken).GroupBy(pass => pass.Chart.Id)
             .Select(passes => (passes.First().Chart, Best: passes.Max(pass => pass.Score))).ToArray();
         var onRecordBefore = charts.Count(chart => before.ContainsKey(chart.Chart.Id));
@@ -26,8 +26,13 @@ internal sealed class YearOnPhoenix
         IsTheirHardestOfAll = HigherThanBefore is { } higher && passedBefore.All(chart => chart.Level <= higher.From);
 
         var since = phoenix.DatedPlays.Where(play => play.At >= TheYear.Phoenix2Opened).ToArray();
-        SincePhoenix2 = since.Length > 0 ? new PlaysSince(since.Length, TheirYear.DaysOf(since).Count) : null;
-        DaysWithAScore = TheirYear.DaysOf(phoenix.Plays);
+        SincePhoenix2 = since.Length > 0 ? new PlaysSince(since.Length, year.Clock.DaysOf(since).Count) : null;
+        DaysWithAScore = year.Clock.DaysOf(phoenix.Plays);
+
+        var collectionOn = CanTellThisYearFromBefore
+            ? null
+            : phoenix.Plays.Where(play => !play.HasADate).Select(play => (DateOnly?)year.Clock.DayOf(play.At)).Min();
+        PlaysOfThisYear = phoenix.Plays.Where(play => play.HasADate || year.Clock.DayOf(play.At) != collectionOn).ToArray();
     }
 
     public Share OldCharts { get; }
@@ -41,6 +46,8 @@ internal sealed class YearOnPhoenix
     public PlaysSince? SincePhoenix2 { get; }
 
     public IReadOnlyList<DateOnly> DaysWithAScore { get; }
+
+    public IReadOnlyList<RecapPlay> PlaysOfThisYear { get; }
 
     public bool CanTellThisYearFromBefore => _ratings.LastBeforeTheTime?.Day >= TheAutumnBefore;
 

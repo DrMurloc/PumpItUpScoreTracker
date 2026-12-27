@@ -1,0 +1,28 @@
+<div class="ac-mine">
+    <figure class="ac-window">
+        <figcaption><b>@(Account == null ? "\u00a0" : L["On the {0} leaderboard", AroundYou.NameOf(Mix, L)])</b></figcaption>
+        <div class="view">
+            <AroundYou You="Me" Mix="Mix" IsPublic="Me.IsPublic" Waits="!IsShown">
+                <Under Context="board"><PlaceComesFrom Player="Me.Id" Mix="Mix" Board="board" /></Under>
+            </AroundYou>
+        </div>
+    </figure>
+    @if (IsShown)
+    {
+        <button type="button" class="ac-cover" data-opens="@NameSetting.Setting.Name" aria-label="@L["Change your name, picture and country"]" @onclick="OnChange"><span><Icon Name="IconName.Edit" />@L["Account: Change"]</span></button>
+    }
+</div>
+
+@code {
+    [Parameter] [EditorRequired] public AccountChanges? Account { get; set; }
+
+    [Parameter] [EditorRequired] public User Me { get; set; } = null!;
+
+    [Parameter] public bool IsNarrow { get; set; }
+
+    [Parameter] public EventCallback OnChange { get; set; }
+
+    private bool IsShown => IsNarrow && Account != null;
+
+    private MixEnum Mix => Account?.Answers.Mix ?? default;
+}
