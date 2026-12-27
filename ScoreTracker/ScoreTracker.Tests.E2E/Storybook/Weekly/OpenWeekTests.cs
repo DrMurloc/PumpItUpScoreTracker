@@ -364,6 +364,7 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
 
         await picker.SelectOptionAsync("23 Nov");
         await Expect(_page).ToHaveURLAsync(new Regex("/WeeklyCharts\\?week=2026-11-30$", RegexOptions.None, TimeSpan.FromSeconds(1)));
+        await _page.WaitForLoadStateAsync();
 
         await _page.GoBackAsync();
         await ExpectAddressAsync("?week=2026-12-07&chart=d23");
