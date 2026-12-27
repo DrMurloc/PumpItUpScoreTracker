@@ -1,5 +1,3 @@
-using System.Globalization;
-using Microsoft.AspNetCore.Components;
 using ScoreTracker.Components;
 
 namespace ScoreTracker.Storybook;
@@ -55,14 +53,4 @@ public static class SampleClimbs
 
         return steps;
     }
-
-    public static RenderFragment Night(string singles, string doubles) => night =>
-    {
-        var towers = singles.Select(count => (Of: "singles", Count: count - '0')).Append(("none", 0)).Concat(doubles.Select(count => ("doubles", count - '0'))).ToArray();
-        var blocks = towers.SelectMany((tower, at) => Enumerable.Range(0, tower.Item2).Select(level => Block(tower.Item1, at, level)));
-        night.AddMarkupContent(0, $"<svg viewBox=\"0 0 {towers.Length * 5} 45\" aria-hidden=\"true\"><path d=\"M0 32H{towers.Length * 5}\" style=\"stroke:var(--line-strong)\"/>{string.Concat(blocks)}</svg>");
-    };
-
-    private static string Block(string type, int at, int level) =>
-        string.Create(CultureInfo.InvariantCulture, $"<path d=\"M{at * 5} {31 - level * 4}h4v-3h-4z\" style=\"fill:color-mix(in srgb,var(--type-{type}) 34%,var(--mix-ink))\"/>");
 }

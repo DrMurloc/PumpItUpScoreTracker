@@ -944,46 +944,33 @@ public static class Stories
             Picture = MonthDeckPage.Picture,
             PictureWidth = 420
         },
-        new("ProgressBar", "Progress bar", typeof(ProgressBarPage), GameComponents, "Progress")
+        new("Skyline", "Skyline", typeof(SkylinePage), GameComponents, "Sessions")
         {
-            Lede = "How far something is on its way to a goal.",
-            OtherWords = "progress meter bar linear goal percentage budget level",
-            Components = [typeof(ProgressBar)],
-            Records = [typeof(BarMark)],
-            Playground = ProgressBarPage.Playground,
-            Picture = ProgressBarPage.Picture
+            Lede = "Every chart somebody has passed as one light, in a tower for its folder, with a session’s own large and bright on top.",
+            OtherWords = "history progress towers lights passes folders levels session import histogram bar chart timeline",
+            Components = [typeof(Skyline)],
+            Records = [typeof(SkylineStreet), typeof(FolderTower), typeof(TowerLight)],
+            WorksWith = WorksWith.TheScript,
+            Picture = SkylinePage.Picture,
+            PictureWidth = 390
         },
-        new("FolderBar", "Folder bar", typeof(FolderBarPage), GameComponents, "Progress")
+        new("SessionStrip", "Session strip", typeof(SessionStripPage), GameComponents, "Sessions")
         {
-            Lede = "One folder as a strip of color: how many charts you have at each grade.",
-            OtherWords = "spectrum lamp folder progress grades distribution strip clear",
-            Components = [typeof(FolderBar)],
-            Picture = FolderBarPage.Picture
+            Lede = "One bar for each session, and a slider over them: pull it back, and the towers go back in time with it.",
+            OtherWords = "timeline slider scrubber history bars histogram time travel sessions import",
+            Components = [typeof(SessionStrip)],
+            Records = [typeof(SessionBar)],
+            WorksWith = WorksWith.TheScript,
+            Picture = SessionStripPage.Picture
         },
-        new("NextStep", "Next step", typeof(NextStepPage), GameComponents, "Progress")
+        new("NightSky", "Night sky", typeof(NightSkyPage), GameComponents, "Sessions")
         {
-            WorksWith = WorksWith.TheConnection,
-            Lede = "The next goal in reach: what it is, how far you are, and what would get you there.",
-            OtherWords = "goal next milestone target title level progress suggestion recommend gauge",
-            Components = [typeof(NextStep)],
-            Records = [typeof(ChartItem)],
-            Picture = NextStepPage.Picture
-        },
-        new("TitleLadder", "Title ladder", typeof(TitleLadderPage), GameComponents, "Progress")
-        {
-            WorksWith = WorksWith.TheConnection,
-            Lede = "The steps of a title, which ones you have and which one is next.",
-            OtherWords = "titles achievements rungs levels badges skill bracket expert advanced pip",
-            Components = [typeof(TitleLadder)],
-            Records = [typeof(TitleStep)],
-            Picture = TitleLadderPage.Picture
-        },
-        new("TitleBadge", "Title badge", typeof(TitleBadgePage), GameComponents, "Progress")
-        {
-            Lede = "The picture of a title or a PUMBILITY level.",
-            OtherWords = "pumbility level title picture emblem expert",
-            Components = [typeof(TitleBadge)],
-            Picture = TitleBadgePage.Picture
+            Lede = "One session by itself, small enough for a card: its new passes over a line, its better scores under it, folder by folder.",
+            OtherWords = "session card thumbnail sparkline miniature histogram passes upscores blocks",
+            Components = [typeof(NightSky)],
+            Records = [typeof(NightColumn)],
+            Picture = NightSkyPage.Picture,
+            PictureWidth = 220
         },
         new("Climb", "Climb", typeof(ClimbPage), GameComponents, "Sessions")
         {
@@ -1030,6 +1017,47 @@ public static class Stories
             Playground = ImportBarPage.Playground,
             Picture = ImportBarPage.Picture,
             PictureWidth = 420
+        },
+        new("ProgressBar", "Progress bar", typeof(ProgressBarPage), GameComponents, "Progress")
+        {
+            Lede = "How far something is on its way to a goal.",
+            OtherWords = "progress meter bar linear goal percentage budget level",
+            Components = [typeof(ProgressBar)],
+            Records = [typeof(BarMark)],
+            Playground = ProgressBarPage.Playground,
+            Picture = ProgressBarPage.Picture
+        },
+        new("FolderBar", "Folder bar", typeof(FolderBarPage), GameComponents, "Progress")
+        {
+            Lede = "One folder as a strip of color: how many charts you have at each grade.",
+            OtherWords = "spectrum lamp folder progress grades distribution strip clear",
+            Components = [typeof(FolderBar)],
+            Picture = FolderBarPage.Picture
+        },
+        new("NextStep", "Next step", typeof(NextStepPage), GameComponents, "Progress")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "The next goal in reach: what it is, how far you are, and what would get you there.",
+            OtherWords = "goal next milestone target title level progress suggestion recommend gauge",
+            Components = [typeof(NextStep)],
+            Records = [typeof(ChartItem)],
+            Picture = NextStepPage.Picture
+        },
+        new("TitleLadder", "Title ladder", typeof(TitleLadderPage), GameComponents, "Progress")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "The steps of a title, which ones you have and which one is next.",
+            OtherWords = "titles achievements rungs levels badges skill bracket expert advanced pip",
+            Components = [typeof(TitleLadder)],
+            Records = [typeof(TitleStep)],
+            Picture = TitleLadderPage.Picture
+        },
+        new("TitleBadge", "Title badge", typeof(TitleBadgePage), GameComponents, "Progress")
+        {
+            Lede = "The picture of a title or a PUMBILITY level.",
+            OtherWords = "pumbility level title picture emblem expert",
+            Components = [typeof(TitleBadge)],
+            Picture = TitleBadgePage.Picture
         }
     ];
 

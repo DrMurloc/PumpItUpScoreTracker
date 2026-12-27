@@ -1,0 +1,85 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@using System.Text.Json
+@attribute [Says("The browser moves it, and the `Skyline` with it. The page hears of the session once it’s let go, and a script of the page hears of every step. Without `ValueChanged` it goes on working when the connection is gone. For the keyboard and a screen reader it’s one slider.")]
+@attribute [AnswersKey("Left, Right", "A session back, a session on.")]
+@attribute [AnswersKey("Home, End", "The first session, the last.")]
+
+@if (Bars.Count > 0)
+{
+    <div @attributes="More" class="piu-strip" data-hears="@Heard" data-holds="@Holds" data-moves="@Moves" data-note="@Note" data-words="@JsonSerializer.Serialize(Bars.Select(bar => bar.Words))" data-local="@((!ValueChanged.HasDelegate).When())" @onlightpicked="Hearing">
+        <div class="track">
+            <span class="bars" aria-hidden="true" style="@($"--of:{Bars.Count + (Next == null ? 0 : 1)}")">@foreach (var (bar, at) in Bars.Select((bar, at) => (bar, at))) {<i data-now="@((at == Holds).When())" style="@Shape(bar)"></i>}@if (Next != null) {<i data-next data-now="@(IsFilling.When())" style="@Shape(Next)"></i>}</span>
+            <input type="range" min="0" max="@(Bars.Count - 1)" step="1" value="@Holds" aria-label="@Label" aria-valuetext="@Bars[Holds].Words" />
+        </div>
+        <div class="ends" aria-hidden="true"><span>@From</span><span class="say">@Note</span><span>@To</span></div>
+    </div>
+}
+
+@code {
+    private readonly Pick<int> _pick = new();
+
+    private int _heard;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("One for each session, the oldest first.")]
+    public IReadOnlyList<SessionBar> Bars { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The session the page shows, counted from 0.")]
+    public int Value { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What it picks. Read aloud, not drawn: “Which session is shown”.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [Says("The `id` of the `Skyline` that goes back in time with it.")]
+    public string? Moves { get; set; }
+
+    [Parameter]
+    [Says("What to do with it, under the bars: “Press or drag to go back”. While it moves, the session under the thumb stands there.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("The day of the first session, at its left end.")]
+    public string? From { get; set; }
+
+    [Parameter]
+    [Says("The day of the last one, at its right end.")]
+    public string? To { get; set; }
+
+    [Parameter]
+    [Says("A place at the end for the session that comes in next, on somebody’s own page. It’s dashed as long as there’s nothing in it, and fills while an import saves.")]
+    public SessionBar? Next { get; set; }
+
+    [Parameter]
+    [Says("Another session, once it’s let go, tapped, or an arrow key was pressed.")]
+    public EventCallback<int> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private int Holds => Math.Clamp(_pick.Or(Value), 0, Bars.Count - 1);
+
+    private bool IsFilling => Next is { New: > 0 } or { Better: > 0 };
+
+    private int? Heard => RendererInfo.IsInteractive && ValueChanged.HasDelegate ? _heard : null;
+
+    private EventCallback<LightPickedEventArgs> Hearing => ValueChanged.HasDelegate ? EventCallback.Factory.Create<LightPickedEventArgs>(this, HearAsync) : default;
+
+    private string Shape(SessionBar bar)
+    {
+        double all = bar.New + bar.Better, most = Math.Max(1, Bars.Max(each => each.New + each.Better));
+        return string.Create(CultureInfo.InvariantCulture, $"--v:{Math.Min(1, all / most):0.###};--w:{(all > 0 ? bar.New / all : 0):0.###}");
+    }
+
+    private Task HearAsync(LightPickedEventArgs pick)
+    {
+        _heard = pick.Number;
+        return _pick.TellAsync(int.Parse(pick.To!, CultureInfo.InvariantCulture), ValueChanged);
+    }
+}
