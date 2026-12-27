@@ -110,7 +110,8 @@
     const box = document.activeElement; if (!e.isTrusted || !box?.matches(BOX) || !of(box).isWriting || !near(e, ACTS)) return; if (!box.closest('.piu-picker > .in, .piu-box').contains(e.target)) stop(box, false);
   };
   const isOnItsWay = box => waiting.has(box) && !isHalfTyped(box) || of(box).told > +box.dataset.heard;
-  const heard = async within => { for (const box of within.querySelectorAll(BOX)) if (of(box).isWriting) stop(box, false); tellAll(); const isWaitedFor = () => !isDown && [...within.querySelectorAll(BOX)].some(isOnItsWay); while (isWaitedFor()) await new Promise(done => setTimeout(done, A_LOOK)); return !isDown; };
+  const tellAllIn = within => { for (const box of within.querySelectorAll(BOX)) if (of(box).isWriting) stop(box, false); tellAll(); };
+  const heard = async within => { tellAllIn(within); const isWaitedFor = () => !isDown && [...within.querySelectorAll(BOX)].some(isOnItsWay); while (isWaitedFor()) await new Promise(done => setTimeout(done, A_LOOK)); return !isDown; };
   const isLoose = box => { const picker = box.closest('.piu-picker'); return picker !== null && box.value !== (picker.dataset.picked ?? ''); };
   const takeBack = within => { for (const box of within.querySelectorAll(BOX)) if (box.closest('[data-error=itself]') || isLoose(box)) { waiting.delete(box); clearTimeout(of(box).soon); sayWriting(box, false, false, { isTakenBack: true }); } };
   const noteWhere = box => { of(box).at = [box.selectionStart, box.selectionEnd]; };
@@ -158,5 +159,5 @@
   const tellNow = box => { if (waiting.has(box)) tell(box); };
   const pickedIn = (box, text) => { const mine = of(box); clearTimeout(mine.soon); waiting.delete(box); Object.assign(mine, { text, isWriting: false }); box.value = text; };
   const putThePickBack = (box, was) => { const [pick] = was.split(' ', 1); pickedIn(box, was.slice(pick.length + 1)); box.closest('.piu-picker').dataset.pick = pick; sayWriting(box, false, false, { isTakenBack: true, pick: +pick }); };
-  Object.assign(PIU, { type, write, tellNow, pickedIn, heard, takeBack, putThePickBack });
+  Object.assign(PIU, { type, write, tellNow, pickedIn, tellAllIn, heard, takeBack, putThePickBack });
 })();

@@ -276,8 +276,8 @@ one to later letters.
 
 ### Requirement: LIB-021 What others will see waits for one Save
 Changes that other people will see MUST wait for a single Save, which says how many there are. Leaving the page or the tab
-with some unsaved MUST ask first. When someone else saved in the meantime, the reader MUST see both and pick before
-anything is saved.
+with some unsaved MUST ask first, also right after a change that the server hasn't heard of yet. When someone else saved
+in the meantime, the reader MUST see both and pick before anything is saved.
 
 #### Scenario: back to how it was
 - **GIVEN** a form with one change
