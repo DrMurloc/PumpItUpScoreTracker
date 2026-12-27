@@ -14,6 +14,7 @@ internal sealed class ToolAccessSaga :
     IRequestHandler<SetShareWithAllToolsCommand>,
     IRequestHandler<GetMyToolConnectionsQuery, IReadOnlyList<PlayerToolConnectionRecord>>,
     IRequestHandler<GetToolsReadingMeQuery, ToolsReadingMe>,
+    IRequestHandler<GetMyCommunityToolsQuery, MyCommunityTools>,
     IRequestHandler<GetShareWithAllToolsQuery, bool>,
     IRequestHandler<GetPublicToolsQuery, IReadOnlyList<PublicToolRecord>>,
     IRequestHandler<GetToolReadablePlayersQuery, IReadOnlyList<Guid>>,
@@ -100,6 +101,49 @@ internal sealed class ToolAccessSaga :
             .Select(tool => new ToolReadingMe(tool.Value, reading.DirectToolIds.Contains(tool.Key)))
             .OrderByDescending(tool => tool.IsConnectedByMe).ThenBy(tool => tool.Name, StringComparer.OrdinalIgnoreCase)
             .ToArray());
+    }
+
+    public async Task<MyCommunityTools> Handle(GetMyCommunityToolsQuery request, CancellationToken cancellationToken)
+    {
+        var me = _currentUser.User;
+        var reading = await _reach.ToolsReading(me.Id, cancellationToken);
+        var connectedAt = (await _tools.GetSharesForUser(me.Id, cancellationToken))
+            .ToDictionary(s => s.ToolId, s => s.GrantedAt);
+        var tools = await _tools.GetAllTools(cancellationToken);
+
+        var pooled = reading.PooledTools.Select(t => t.ToolId).ToHashSet();
+        var readingMe = tools.Where(t => t.OwnerUserId != me.Id)
+            .Where(t => connectedAt.ContainsKey(t.Id) || pooled.Contains(t.Id)).ToArray();
+        var listed = tools.Where(t => t.Visibility == ToolVisibility.Public).Except(readingMe).ToArray();
+        var linked = await _reach.DiscordAccounts(listed.Select(t => t.OwnerUserId), cancellationToken);
+        var others = listed.Where(t => t.CanTakePlayers(linked.ContainsKey(t.OwnerUserId))).ToArray();
+        var players = await _tools.CountPlayersOf(others.Select(t => t.Id).ToArray(), cancellationToken);
+        var makers = (await _users.GetUsers(readingMe.Concat(others).Select(t => t.OwnerUserId).Distinct().ToArray(),
+            cancellationToken)).ToDictionary(u => u.Id, u => u.Name.ToString());
+
+        return new MyCommunityTools(reading.SharesWithAllTools,
+            readingMe.Select(OnMyPage).ToArray(),
+            others.Select(t => OnMyPage(t) with { Players = players.GetValueOrDefault(t.Id) })
+                .OrderByDescending(t => t.Players).ToArray(),
+            tools.Count(t => t.OwnerUserId == me.Id),
+            me.IsAdmin ? tools.Count(t => t.Visibility == ToolVisibility.PendingApproval) : 0);
+
+        ToolOnMyPage OnMyPage(Tool tool)
+        {
+            return new ToolOnMyPage(tool.Id, tool.Name.ToString(), makers.GetValueOrDefault(tool.OwnerUserId, ""),
+                tool.RequiresExplicitShare, ListingOf(tool))
+            {
+                ConnectedAt = connectedAt.TryGetValue(tool.Id, out var at) ? at : null,
+                IsMine = tool.OwnerUserId == me.Id
+            };
+        }
+    }
+
+    private static ToolListing? ListingOf(Tool tool)
+    {
+        return tool.Visibility == ToolVisibility.Public
+            ? new ToolListing(tool.Kind, tool.Description, tool.Url?.ToString(), tool.RepositoryUrl?.ToString())
+            : null;
     }
 
     public async Task<bool> Handle(GetShareWithAllToolsQuery request, CancellationToken cancellationToken)
