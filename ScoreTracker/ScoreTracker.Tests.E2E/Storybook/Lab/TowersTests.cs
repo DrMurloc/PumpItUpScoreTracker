@@ -233,8 +233,9 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
         await OpenStillAsync("Towers", Engine.Chrome, phone: true);
         var (x, y) = await WhereAsync(20);
 
+        await Page.EvaluateAsync("() => { window.rested = new Promise(done => addEventListener('scrollend', () => done(scrollY), { once: true })); }");
         await FingerAsync((x, y), (x, y - 100), (x, y - 200));
-        Assert.True(await Page.EvaluateAsync<double>("scrollY") > 100);
+        Assert.InRange(await Page.EvaluateAsync<double>("() => window.rested").WaitAsync(LongerThanItEverTakes), 100, 200);
         await Expect(Slider).ToHaveJSPropertyAsync("value", "39");
         await Expect(Says).ToHaveTextAsync(AtRest);
 
