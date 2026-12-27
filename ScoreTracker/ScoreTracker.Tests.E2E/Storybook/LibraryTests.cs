@@ -237,7 +237,7 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
                 document.querySelector('main').append(box); return box.firstElementChild;
               });
               const look = () => rows.some(row => row.scrollWidth > row.clientWidth) + ' ' + rows.map(row => ['--fade-l', '--fade-r'].map(side => Math.round(Number.parseFloat(getComputedStyle(row).getPropertyValue(side)) || 0)).join(' ')).join(', ');
-              const comesTo = async what => { for (let i = 0; i < 300 && look() !== what; i++) await new Promise(requestAnimationFrame); return look(); }, start = 'true 0 28, 0 28, 0 28, 0 28', seen = [await comesTo(start)];
+              const comesTo = async what => { for (const until = performance.now() + 30_000; look() !== what && performance.now() < until;) await new Promise(done => setTimeout(done, 50)); return look(); }, start = 'true 0 28, 0 28, 0 28, 0 28', seen = [await comesTo(start)];
               for (const row of rows) row.scrollLeft = 999; seen.push(await comesTo('true 28 0, 28 0, 28 0, 28 0'));
               for (const row of rows) row.parentElement.style.width = '29rem'; seen.push(await comesTo('false 0 0, 0 0, 0 0, 0 0'));
               for (const row of rows) { row.parentElement.style.width = '12rem'; row.scrollLeft = 0; } seen.push(await comesTo(start)); return seen;

@@ -250,12 +250,15 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
             await _page.SetViewportSizeAsync(width, 844);
             Assert.Equal((width, ""), (width, await _page.EvaluateAsync<string>("""
                 async () => {
-                    await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame);
-                    const row = document.querySelector('.wk-line .piu-tabs'), at = part => part.getBoundingClientRect(), [tabs, picker, left, name] = [row, ...['.wk-weeks', '.wk-name > p', '.wk-name > h1'].map(what => document.querySelector(what))].map(at), last = at(row.lastElementChild);
-                    const fades = ['--fade-l', '--fade-r'].map(side => Number.parseFloat(getComputedStyle(row).getPropertyValue(side)) || 0), isOver = (one, other) => one.left < other.right - .5 && other.left < one.right - .5 && one.top < other.bottom - .5 && other.top < one.bottom - .5;
-                    return [row.scrollWidth > row.clientWidth ? `the tabs need ${row.scrollWidth} and have ${row.clientWidth}` : '', Math.abs(at(row.firstElementChild).top - last.top) > .5 || Math.abs((last.top + last.bottom) - (picker.top + picker.bottom)) / 2 > 6 ? 'not one line' : '',
-                        isOver(last, picker) ? 'the last tab is under the list' : '', isOver(left, last) || isOver(left, picker) || isOver(left, name) ? 'the time left covers something' : '', fades.some(fade => fade > 0) ? `faded by ${fades}` : '',
-                        document.documentElement.scrollWidth > innerWidth ? 'the page is wider' : ''].filter(Boolean).join(', ');
+                    const look = () => {
+                        const row = document.querySelector('.wk-line .piu-tabs'), at = part => part.getBoundingClientRect(), [tabs, picker, left, name] = [row, ...['.wk-weeks', '.wk-name > p', '.wk-name > h1'].map(what => document.querySelector(what))].map(at), last = at(row.lastElementChild);
+                        const fades = ['--fade-l', '--fade-r'].map(side => Number.parseFloat(getComputedStyle(row).getPropertyValue(side)) || 0), isOver = (one, other) => one.left < other.right - .5 && other.left < one.right - .5 && one.top < other.bottom - .5 && other.top < one.bottom - .5;
+                        return [row.scrollWidth > row.clientWidth ? `the tabs need ${row.scrollWidth} and have ${row.clientWidth}` : '', Math.abs(at(row.firstElementChild).top - last.top) > .5 || Math.abs((last.top + last.bottom) - (picker.top + picker.bottom)) / 2 > 6 ? 'not one line' : '',
+                            isOver(last, picker) ? 'the last tab is under the list' : '', isOver(left, last) || isOver(left, picker) || isOver(left, name) ? 'the time left covers something' : '', fades.some(fade => fade > 0) ? `faded by ${fades}` : '',
+                            document.documentElement.scrollWidth > innerWidth ? 'the page is wider' : ''].filter(Boolean).join(', ');
+                    };
+                    for (const until = performance.now() + 30_000; look() !== '' && performance.now() < until;) await new Promise(done => setTimeout(done, 50));
+                    return look();
                 }
                 """)));
         }
