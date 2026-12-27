@@ -18,7 +18,7 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
 
     private const string AtFirst = "PUMBILITY, highest first: Level: S22, Not passed, Artist: USAO";
 
-    private ILocator Panel => Page.Locator("dialog[data-filters]");
+    private ILocator Panel => Box("taken").Locator("dialog[data-filters]");
 
     private ILocator InPanel(string field) => Panel.Locator($"[data-field={field}] input");
 
