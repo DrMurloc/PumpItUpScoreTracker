@@ -65,7 +65,7 @@ public sealed class ScoreFieldTests : ComponentTestBase
         var field = Draw(p => p.Add(f => f.Value, 1_000_001));
 
         Assert.Equal(("A score is a number from 0 to 1,000,000.", null), (LineOf(field), GradeOf(field)));
-        Assert.True(field.Find(".piu-scorefield").HasAttribute("data-error"));
+        Assert.Equal("itself", field.Find(".piu-scorefield").GetAttribute("data-error"));
         Assert.Equal(("true", field.Find(".line").Id), (field.Find("input").GetAttribute("aria-invalid"), field.Find("input").GetAttribute("aria-describedby")));
     }
 
@@ -104,6 +104,17 @@ public sealed class ScoreFieldTests : ComponentTestBase
     }
 
     [Fact]
+    public async Task ANumberThatIsTakenBackMakesWayForTheOneThePageHas()
+    {
+        var field = Draw(p => p.Add(f => f.Value, 986_540));
+        await TypeAsync(field, "1,000,001");
+
+        await field.Find("input").TriggerEventAsync("onwriting", new WritingEventArgs { IsTakenBack = true });
+
+        Assert.Equal(("986,540", "2", "3,460 to SSS"), (TextIn(field), field.Find("input").GetAttribute("data-put"), LineOf(field)));
+    }
+
+    [Fact]
     public async Task WhatTheScriptPaintsIsLeftAloneWhileTheReaderTypes()
     {
         var field = Draw(p => p.Add(f => f.Value, 986_540));
@@ -123,6 +134,7 @@ public sealed class ScoreFieldTests : ComponentTestBase
         Assert.Equal(("Score optional", "From the result screen.", "That chart has no such score."), (field.Find("label").TextContent, field.Find(".help").TextContent, LineOf(field)));
         Assert.Equal($"{field.Find(".line").Id} {field.Find(".help").Id}", field.Find("input").GetAttribute("aria-describedby"));
         Assert.True(field.Find("input").HasAttribute("disabled"));
+        Assert.Equal("", field.Find(".piu-scorefield").GetAttribute("data-error"));
     }
 
     private IRenderedComponent<ScoreField> Draw(Action<ComponentParameterCollectionBuilder<ScoreField>> more, MixEnum mix = MixEnum.Phoenix2) => RenderComponent<ScoreField>(p =>

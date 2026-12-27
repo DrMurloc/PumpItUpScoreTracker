@@ -10,14 +10,9 @@
 
 @code {
     private readonly string _id = Field.NewId();
-    private readonly Echoes _echoes = new();
+    private readonly Typed<int?> _box = new(number => TypedScore.Of(number).Text);
     private TypedScore _typed = TypedScore.Nothing;
-    private string _text = "";
     private string? _meant;
-    private TypedScore? _aside;
-    private int _puts;
-    private int _heard;
-    private bool _isWriting;
     private bool _isAsked;
 
     private ScoreLook? _look;
@@ -47,11 +42,13 @@
 
     protected internal override string? Wrong => null;
 
+    internal override bool IsWrongByItself => _line.IsWrong && _line.Words != Error;
+
     private bool IsBroken => Form?.IsBroken == true;
 
     private bool IsBusy => Form?.IsBusy == true;
 
-    private string? Shown => RendererInfo.IsInteractive || _text.Length > 0 ? _text : null;
+    private string? Shown => RendererInfo.IsInteractive || _box.Text.Length > 0 ? _box.Text : null;
 
     private ScoreWords Words => ScoreWords.Of(L);
 
@@ -66,18 +63,13 @@
 
     protected override void OnParametersSet()
     {
-        if (_echoes.IsNews($"{Value}"))
-        {
-            if (_isWriting) _aside = TypedScore.Of(Value);
-            else Put(TypedScore.Of(Value));
-        }
-
+        Settle(() => _box.Take(Value));
         Look();
     }
 
     internal void Write(int? number)
     {
-        Put(TypedScore.Of(number));
+        Settle(() => _box.Put(TypedScore.Of(number).Text));
         Look();
         Form?.Hear(_typed);
         StateHasChanged();
@@ -92,49 +84,42 @@
 
     protected void StartWith(string text)
     {
-        Put(TypedScore.Of(text));
+        _typed = TypedScore.Of(text);
+        _box.Put(_typed.Text);
         Look();
     }
 
-    private void Put(TypedScore typed)
+    private bool Settle(Action change)
     {
-        _puts++;
-        _aside = null;
-        _isAsked = false;
-        (_typed, _text, _meant) = (typed, typed.Text, typed.IsExact ? typed.Digits : null);
+        var puts = _box.Puts;
+        change();
+        if (_box.Puts == puts) return false;
+        _typed = TypedScore.Exactly(_box.Text);
+        (_meant, _isAsked) = (_typed.IsExact ? _typed.Digits : null, false);
+        return true;
     }
 
     private void Look()
     {
         var look = new ScoreLook(Mix, Form?.Before, Form?.Keep ?? ScoreKeep.Typed, IsBroken, Error, _isAsked);
-        if (look == _look && _drawnPut == _puts) return;
-        (_look, _drawnPut, _drawn, _line) = (look, _puts, _typed, look.LineOf(_typed, Words));
+        if (look == _look && _drawnPut == _box.Puts) return;
+        (_look, _drawnPut, _drawn, _line) = (look, _box.Puts, _typed, look.LineOf(_typed, Words));
         _drawings++;
     }
 
     private Task HearAsync(string? text)
     {
-        _heard++;
-        _text = text ?? "";
-        var typed = TypedScore.Of(_text, _meant);
+        if (!_box.Hear(text)) return Task.CompletedTask;
+        var typed = TypedScore.Of(_box.Text, _meant);
         if (!typed.IsExact) _meant = null;
-        if (typed.Digits != _typed.Digits) (_isAsked, _aside) = (false, null);
+        if (typed.Digits != _typed.Digits) _isAsked = false;
         return TellAsync(typed);
     }
 
-    private async Task HearWritingAsync(WritingEventArgs writing)
+    private Task HearWritingAsync(WritingEventArgs writing)
     {
-        _isWriting = writing.On;
-        if (writing.ThatIsAll)
-        {
-            _meant = _typed.Digits;
-            await TellAsync(TypedScore.Of(_typed.Digits, _meant));
-        }
-        else if (!_isWriting && _aside is { } aside)
-        {
-            Put(aside);
-            Look();
-        }
+        if (writing.ThatIsAll) _meant = _typed.Digits;
+        return Settle(() => _box.Hear(writing)) || writing.ThatIsAll ? TellAsync(TypedScore.Of(_box.Text, _meant)) : Task.CompletedTask;
     }
 
     private Task TellAsync(TypedScore typed)
@@ -144,17 +129,17 @@
         Look();
         Form?.Hear(typed);
         if (typed.Value == was) return Task.CompletedTask;
-        _echoes.Tell($"{typed.Value}");
+        _box.Tell(typed.Value);
         return ValueChanged.InvokeAsync(typed.Value);
     }
 
     private int? Live(int count) => RendererInfo.IsInteractive ? count : null;
 
     private RenderFragment Box => @<text>
-        <span class="piu-box slot" data-disabled="@Disabled.When()">
+        <span class="piu-box slot" data-disabled="@Disabled.When()" @onwriting="HearWritingAsync">
             <span class="digits">
                 <input id="@_id" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" disabled="@Disabled" readonly="@IsBusy" aria-labelledby="@NamedBy" aria-invalid="@(_line.IsWrong ? "true" : null)" aria-describedby="@(Under == null ? $"{_id}-l" : $"{_id}-l {_id}-n")"
-                       data-heard="@Live(_heard)" data-put="@Live(_puts)" @bind:get="Shown" @bind:set="HearAsync" @onwriting="HearWritingAsync" />
+                       data-heard="@Live(_box.Heard)" data-put="@Live(_box.Puts)" @bind:get="Shown" @bind:set="HearAsync" />
                 <span @key="_drawings" class="rest" aria-hidden="true">@Rest(_drawn)</span>
             </span>
             <span class="grade">@foreach (var grade in Ladder) {<span @key="grade" data-of="@grade.GetName()" hidden="@(grade != _look!.GradeOf(_drawn))">@GameMarks.Letter(grade, Mix, IsBroken, isLazy: true)</span>}</span>

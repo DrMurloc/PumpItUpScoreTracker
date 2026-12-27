@@ -1,0 +1,67 @@
+<div class="pg-page" style="--pg-h:26rem">
+    <Tabs Label="Bay Area Pump" Items="_tabs" Value="@To(At)" />
+    @if (At == Members)
+    {
+        <div class="pg-tab"><ul class="pg-people">
+            <li><PlayerName Player="SamplePlayers.Nightjar" Note="Creator" /></li>
+            <li><PlayerName Player="SamplePlayers.Luzia" Note="Admin" /></li>
+            <li><PlayerName Player="SamplePlayers.Marisol" /></li>
+            <li><PlayerName Player="SamplePlayers.Holdtight" /></li>
+        </ul></div>
+    }
+    else
+    {
+        <div class="pg-form">
+            <Field Label="Who can join"><Segmented T="string" Items="_ways" Block="true" Value="_form.Way" ValueChanged="way => _form = _form with { Way = way }" /></Field>
+            <Select T="string" Label="Default notification language" NoneWords="Not set" Items="_languages" Value="_form.Language" ValueChanged="language => _form = _form with { Language = language }" />
+            <div data-wide><Field Label="Default Admin Permissions"><div class="piu-checks pg-may">
+                @foreach (var may in _permissions)
+                {
+                    <Checkbox Label="@may" Value="_form.Has(may)" ValueChanged="on => _form = _form.With(may, on)" />
+                }
+            </div></Field></div>
+        </div>
+        <SaveBar Changes="_form.ChangesFrom(_saved)" OnSave="SaveAsync" OnUndo="() => _form = _saved" />
+    }
+</div>
+
+@code {
+    private const string Settings = "Settings";
+    private const string Members = "Members";
+    private const string MayManageRoles = "Manage Discord roles";
+
+    private static readonly TabItem[] _tabs = [new(Settings, To(Settings)), new(Members, To(Members))];
+    private static readonly Choice<string>[] _ways = Named("Public", "Invite required", "Private");
+    private static readonly Choice<string>[] _languages = Named("English", "Español (México)", "Español (España)", "Português", "한국어", "日本語", "Français", "Italiano", "Murloc");
+    private static readonly string[] _permissions = ["Manage invite links", "Promote other admins", "Manage users (ban/unban)", "Manage channel subscriptions", "Moderate comments (remove/mute)", MayManageRoles];
+
+    private Form _saved = new("Invite required", null, [_permissions[0], _permissions[2], _permissions[3], _permissions[4]]);
+    private Form _form = null!;
+
+    [SupplyParameterFromQuery]
+    public string? Tab { get; set; }
+
+    private string At => Tab == Members ? Members : Settings;
+
+    protected override void OnInitialized() => _form = _saved.With(MayManageRoles, true) with { Way = "Public" };
+
+    private async Task SaveAsync()
+    {
+        var form = _form;
+        await Task.Delay(800);
+        _saved = form;
+    }
+
+    private static string To(string tab) => $"/Components/SaveBar?tab={tab}";
+
+    private static Choice<string>[] Named(params string[] names) => names.Select(name => new Choice<string>(name, name)).ToArray();
+
+    private sealed record Form(string Way, string? Language, string[] May)
+    {
+        public bool Has(string may) => May.Contains(may);
+
+        public Form With(string may, bool on) => this with { May = on ? [.. May, may] : May.Where(each => each != may).ToArray() };
+
+        public int ChangesFrom(Form saved) => (Way == saved.Way ? 0 : 1) + (Language == saved.Language ? 0 : 1) + May.Except(saved.May).Count() + saved.May.Except(May).Count();
+    }
+}

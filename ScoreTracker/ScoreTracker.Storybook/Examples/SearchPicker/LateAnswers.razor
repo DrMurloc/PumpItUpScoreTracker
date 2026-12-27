@@ -1,0 +1,33 @@
+<div class="pg-two">
+    <SearchPicker T="Chart" Label="Chart" Placeholder="Song or chart" Search="FindSlowlyAsync" @bind-Value="_chart" />
+    <div class="pg-late">
+        <Button Size="Size.Small" OnClick="_answers.Clear" data-types-fast="paradoxx">Type “paradoxx” fast</Button>
+        <ol>
+            @if (_answers.Count == 0)
+            {
+                <li><span>The answers are listed here, in the order they come.</span></li>
+            }
+            @foreach (var (words, took, isLate) in _answers.TakeLast(MostListed))
+            {
+                <li data-late="@(isLate ? "" : null)"><span class="pg-typed">@words</span><span>@took ms</span><span>@(isLate ? "too late, dropped" : "shown")</span></li>
+            }
+        </ol>
+    </div>
+</div>
+
+@code {
+    private const int MostListed = 8;
+
+    private readonly List<(string Words, int Took, bool IsLate)> _answers = [];
+
+    private Chart? _chart;
+
+    private async Task<IReadOnlyList<Found<Chart>>> FindSlowlyAsync(string words, CancellationToken cancel)
+    {
+        var took = Random.Shared.Next(180, 1020);
+        await Task.Delay(took, CancellationToken.None);
+        if (cancel.CanBeCanceled) _answers.Add((words, took, cancel.IsCancellationRequested));
+        StateHasChanged();
+        return await SampleSearch.Charts(Mix)(words, cancel);
+    }
+}

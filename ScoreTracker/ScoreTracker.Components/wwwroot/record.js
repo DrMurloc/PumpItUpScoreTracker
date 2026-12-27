@@ -16,7 +16,7 @@
     const { best: had, better, broken, overPass, said, refused, max, comma, words: all, lines } = field.dataset, words = JSON.parse(all), best = had === undefined ? null : +had, { hasTyped, isWriting } = stateOf(field), isHere = document.activeElement === box;
     if (isTooHigh) return { wrong: words.tooHigh.replace('{0}', written(+max, comma)) };
     if (refused !== undefined && !hasTyped && !digits) return { wrong: words.first };
-    if (said && !isWriting) return { wrong: said };
+    if (said && !isWriting) return { wrong: said, isSaid: true };
     if (offer !== null) return { offer: [words.offer, offer], only: [words.only, number] };
     if (digits && !isWhole) return isHere && (refused === undefined || hasTyped) ? {} : { text: left === 1 ? words.oneShort : words.short.replace('{0}', left), only: [words.only, number] };
     if (!isWhole) return {};
@@ -32,9 +32,9 @@
 
   const button = (words, kind, mark, value) => { const b = make('button', { type: 'button', className: 'piu-btn' }, make('span', { className: 'label', textContent: words })); Object.assign(b.dataset, { kind, size: 'small', local: '', [mark]: value }); return b; };
   const bold = (words, number, comma) => { const [before, after] = words.split('{0}'); return make('span', {}, before, make('b', { textContent: written(number, comma) }), after); };
-  const draw = (field, { wrong, text, number, offer, only }) => {
+  const draw = (field, { wrong, isSaid, text, number, offer, only }) => {
     const line = $('.line', field), sign = $(':scope > .piu-icon', line), { comma } = field.dataset, put = ([words, value], ...look) => button(words.replace('{0}', written(value, comma)), ...look);
-    sign?.toggleAttribute('hidden', !wrong); field.toggleAttribute('data-error', !!wrong); field.toggleAttribute('data-offer', !!offer);
+    sign?.toggleAttribute('hidden', !wrong); if (wrong) field.dataset.error = isSaid ? '' : 'itself'; else field.removeAttribute('data-error'); field.toggleAttribute('data-offer', !!offer);
     line.replaceChildren(...[sign, wrong && make('span', { textContent: wrong }), offer && put(offer, 'secondary', 'fill', offer[1]), text && (number === undefined ? make('span', { textContent: text }) : bold(text, number, comma)), only && put(only, 'quiet', 'only', '')].filter(Boolean));
   };
 

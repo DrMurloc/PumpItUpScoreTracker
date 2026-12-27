@@ -1,0 +1,27 @@
+<Panel Title="Profile" Note="What other players see of you." Flush="true">
+    <SettingRow Label="Public profile" Note="Everyone can see your scores, and you’re in the World community."><Switch Value="_form.IsPublic" ValueChanged="on => _form = _form with { IsPublic = on }" /></SettingRow>
+    <SettingRow Child="true" Label="Share my scores with community tools" Note="3 tools reading now"><Switch Disabled="!_form.IsPublic" Value="_form.IsShared" ValueChanged="on => _form = _form with { IsShared = on }" /></SettingRow>
+    <SettingRow Label="Country"><Select T="string" NoneWords="Not set" Items="_countries" Value="_form.Country" ValueChanged="country => _form = _form with { Country = country }" /></SettingRow>
+    <SettingRow Label="Hardmode" Note="Shows Hardmode on your session page, your Discord session cards and the highlight feeds. Your Hardmode number and board place are kept either way."><Switch Value="_form.ShowsHardmode" ValueChanged="on => _form = _form with { ShowsHardmode = on }" /></SettingRow>
+</Panel>
+<div class="pg-foot"><SaveBar Changes="_form.ChangesFrom(_saved)" OnSave="SaveAsync" OnUndo="() => _form = _saved" /></div>
+
+@code {
+    private static readonly Choice<string>[] _countries = new[] { "Brazil", "Canada", "Chile", "France", "Germany", "Indonesia", "New Zealand", "South Korea", "Spain", "United States" }
+        .Select(country => new Choice<string>(country, country) { Picture = @<GameArt Art="ArtKind.Flag" Name="@country" Picture="@SamplePlayers.FlagOf(country)" Hidden="true" /> }).ToArray();
+
+    private Form _saved = new(true, true, "Brazil", true);
+    private Form _form = new(true, true, "Canada", false);
+
+    private async Task SaveAsync()
+    {
+        var form = _form;
+        await Task.Delay(800);
+        _saved = form;
+    }
+
+    private sealed record Form(bool IsPublic, bool IsShared, string? Country, bool ShowsHardmode)
+    {
+        public int ChangesFrom(Form saved) => new[] { IsPublic == saved.IsPublic, IsShared == saved.IsShared, Country == saved.Country, ShowsHardmode == saved.ShowsHardmode }.Count(isSame => !isSame);
+    }
+}

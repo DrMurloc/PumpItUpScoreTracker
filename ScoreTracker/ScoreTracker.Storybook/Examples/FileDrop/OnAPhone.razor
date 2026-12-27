@@ -1,0 +1,10 @@
+@using ScoreTracker.Storybook.Pages.Fields
+<div class="piu-stack" data-gap="24">
+    <FileDrop Label="Photo of the result screen" Accept="image/*" Camera="true" Note="Only the organizers see it." data-touch />
+    <DrawnFileDrop Label="On its way" Accept="image/*" Camera="true" Progress=".4" PreviewUrl="@Photo" data-touch />
+    <DrawnFileDrop Label="There" Accept="image/*" Camera="true" PreviewUrl="@Photo" data-touch />
+</div>
+
+@code {
+    private static readonly string Photo = $"{SampleCharts.FourNt.Song.ImagePath}";
+}

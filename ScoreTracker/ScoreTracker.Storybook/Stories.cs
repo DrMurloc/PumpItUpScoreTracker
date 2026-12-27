@@ -233,6 +233,15 @@ public static class Stories
             Records = [typeof(PiuLogin)],
             Picture = TextFieldPage.Picture
         },
+        new("NumberField", "Number field", typeof(NumberFieldPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "A box for a number that isn’t a score.",
+            OtherWords = "numeric input number stepper quantity min max spin",
+            Components = [typeof(NumberField<>)],
+            Playground = NumberFieldPage.Playground,
+            Picture = NumberFieldPage.Picture
+        },
         new("Select", "Select", typeof(SelectPage), Components, "Fields")
         {
             WorksWith = WorksWith.TheBrowser,
@@ -241,6 +250,16 @@ public static class Stories
             Components = [typeof(Select<>)],
             Records = [typeof(Choice<>)],
             Picture = SelectPage.Picture
+        },
+        new("SearchPicker", "Search picker", typeof(SearchPickerPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "Type a few letters, get matching charts, songs or players with their pictures, press one.",
+            OtherWords = "autocomplete typeahead combobox find player lookup and",
+            Components = [typeof(SearchPicker<>)],
+            Records = [typeof(Found<>)],
+            Picture = SearchPickerPage.Picture,
+            PictureWidth = 340
         },
         new("RangeSlider", "Range slider", typeof(RangeSliderPage), Components, "Fields")
         {
@@ -251,6 +270,23 @@ public static class Stories
             Records = [typeof(NumberSpan), typeof(FolderKind)],
             Picture = RangeSliderPage.Picture
         },
+        new("DateField", "Date field", typeof(DateFieldPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheBrowser,
+            Lede = "Picks a day.",
+            OtherWords = "picker calendar from to deadline",
+            Components = [typeof(DateField)],
+            Picture = DateFieldPage.Picture
+        },
+        new("FileDrop", "File drop", typeof(FileDropPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "Where you give the site a file or a photo.",
+            OtherWords = "upload drag photo camera csv attachment image proof",
+            Components = [typeof(FileDrop)],
+            Picture = FileDropPage.Picture,
+            PictureWidth = 340
+        },
         new("MixPicker", "Mix picker", typeof(MixPickerPage), Components, "Fields")
         {
             WorksWith = WorksWith.TheBrowser,
@@ -258,6 +294,15 @@ public static class Stories
             OtherWords = "phoenix xx rise switch",
             Components = [typeof(MixPicker)],
             Picture = MixPickerPage.Picture,
+            PictureWidth = 340
+        },
+        new("SaveBar", "Save bar", typeof(SaveBarPage), Components, "Fields")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "A bar that appears when you’ve changed something others will see, with Save and Undo changes.",
+            OtherWords = "unsaved changes dirty form publish discard footer bar",
+            Components = [typeof(SaveBar)],
+            Picture = SaveBarPage.Picture,
             PictureWidth = 340
         },
         new("Dialog", "Dialog", typeof(DialogPage), Components, "Overlays")
@@ -338,6 +383,15 @@ public static class Stories
             Components = [typeof(ReconnectCard)],
             WorksWith = WorksWith.TheScript,
             Picture = ReconnectCardPage.Picture
+        },
+        new("DangerForm", "Danger form", typeof(DangerFormPage), Components, "Feedback")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "A form for deleting a lot, which stays off until you’ve said exactly what and that you mean it.",
+            OtherWords = "delete account destructive danger zone type to confirm remove data",
+            Components = [typeof(DangerForm)],
+            Picture = DangerFormPage.Picture,
+            PictureWidth = 460
         },
         new("Pager", "Pager", typeof(PagerPage), Components, "Data")
         {

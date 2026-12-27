@@ -1,0 +1,25 @@
+@if (_isGoing)
+{
+    <Notice Tone="Tone.Good" Title="Your account goes on 28 Oct" Live="true">
+        <ChildContent>Nobody can see it from now on. Sign in before then to cancel.</ChildContent>
+        <Actions><Button Size="Size.Small" Icon="IconName.Restart" OnClick="() => _isGoing = false">Start over</Button></Actions>
+    </Notice>
+}
+else
+{
+    <DangerForm Title="Delete your account" Loses="_goes" Keeps="_stays" Agree="I know my account is gone for good on 28 Oct." TypeToAgree="NIGHTJAR" Yes="Delete my account" OnConfirm="DeleteAsync" />
+}
+
+@code {
+    private static readonly string[] _goes = ["2,310 scores in three mixes", "Your play history, titles and votes", "Your places in tournaments and communities", "Combo Counter, for the 38 players who use it"];
+
+    private static readonly string[] _stays = ["All of it until 28 Oct. Sign in before then to cancel", "Your PIUGAME account and everything in it"];
+
+    private bool _isGoing;
+
+    private async Task DeleteAsync()
+    {
+        await Task.Delay(1100);
+        _isGoing = true;
+    }
+}

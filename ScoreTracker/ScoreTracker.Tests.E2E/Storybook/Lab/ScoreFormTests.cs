@@ -11,7 +11,7 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         () => { window.shown = field => {
           const grade = [...field.querySelectorAll('.grade > [data-of]')].filter(each => !each.hidden).map(each => each.dataset.of), sign = field.querySelector('.line > .piu-icon');
           return [field.querySelector('label').textContent, field.querySelector('.rest').textContent, grade.join(), [...field.querySelector('.line').children].map(each => `${each.localName} ${each.textContent}`).join('|'),
-            ...['data-guess', 'data-offer', 'data-error'].map(name => field.hasAttribute(name)), sign.hasAttribute('hidden'), field.querySelector('input').getAttribute('aria-invalid')].join(' / ');
+            ...['data-guess', 'data-offer', 'data-error'].map(name => field.getAttribute(name)), sign.hasAttribute('hidden'), field.querySelector('input').getAttribute('aria-invalid')].join(' / ');
         }; }
         """;
 

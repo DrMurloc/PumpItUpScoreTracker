@@ -1,0 +1,21 @@
+<div class="pg-phone">
+    <DateField Label="Recorded to" Value="_today" Max="_today" data-force="focus" />
+    <div class="pg-cal" aria-hidden="true">
+        <header><span>October 2026</span><span>‹&emsp;›</span></header>
+        <div class="days">
+            @foreach (var day in "SMTWTFS")
+            {
+                <b>@day</b>
+            }
+            @for (var day = 1 - (int)new DateOnly(2026, 10, 1).DayOfWeek; day <= 31; day++)
+            {
+                <span data-on="@(day == _today.Day ? "" : null)" data-off="@(day > _today.Day ? "" : null)">@(day > 0 ? day : null)</span>
+            }
+        </div>
+        <footer><span>Clear</span><span>Cancel</span><span>Set</span></footer>
+    </div>
+</div>
+
+@code {
+    private static readonly DateOnly _today = new(2026, 10, 21);
+}

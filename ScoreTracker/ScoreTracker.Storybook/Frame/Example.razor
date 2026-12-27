@@ -1,7 +1,7 @@
 <figure class="ex">
     @if (Title != null)
     {
-        <figcaption>@Title</figcaption>
+        <figcaption>@Title@if (See != null) {@(" ")@See}</figcaption>
     }
     <div class="ex-frame">
         <div class="@Look" lang="@Reader.Language" data-drawn="@(Drawn ? "" : null)">
@@ -41,6 +41,9 @@
 
     [Parameter]
     public string? Title { get; set; }
+
+    [Parameter]
+    public RenderFragment? See { get; set; }
 
     [Parameter]
     public bool Live { get; set; }

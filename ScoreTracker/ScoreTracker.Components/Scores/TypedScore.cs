@@ -54,5 +54,7 @@ internal sealed record TypedScore(string Digits, bool IsExact)
         return new TypedScore(digits, digits.Length > 0 && digits == meant);
     }
 
+    public static TypedScore Exactly(string text) => Of(text) is { Digits.Length: > 0 } typed ? typed with { IsExact = true } : Nothing;
+
     public static TypedScore Of(int? number) => number is { } given ? new TypedScore(given.ToString(CultureInfo.InvariantCulture), true) : Nothing;
 }
