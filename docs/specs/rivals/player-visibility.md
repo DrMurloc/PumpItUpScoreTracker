@@ -121,14 +121,15 @@ with no dialog.
 ### Requirement: VISIBLE-005 A row is marked as you, your rival or your community's member
 Where a leaderboard, a feed, a roster or the site search marks the rows of site players, a row MUST carry at most one
 mark, the first line of the table that fits, and a list that marks the members of the viewer's communities MUST mark
-the viewer's rivals too. Four lists mark less, as their own rules say: the `/Rivals` page's feed and its
-`Rivals of you` list mark only the members of the viewer's communities, green (see RIVAL-008, RIVAL-018); the home
-page's highlights feed follows the table only while it shows both communities and rivals, and then marks green every
-winner its community half brought, World members included (see COMPWID-016); and the `Account Stats` home widget's peer
-list follows it only for the sources of peers the viewer picked (see PEERS-003, PROGWID-007). A community MUST mark its
-members only when it is one the viewer belongs to, World and the country communities aside. The marks MUST be the same
-colors in every theme, the rival, community and split marks each a tint across the row with a bar down each edge. The
-site search MUST say the mark in words, or as an icon, instead (see SEARCH-022).
+the viewer's rivals too. Four lists mark less, as their own rules say: the `/Rivals` page's feed and its `Rivals of
+you` list mark only the members of the viewer's communities, green (see RIVAL-008, RIVAL-018); the home page's
+highlights feed follows the table only while it shows both communities and rivals, and then marks green every winner
+its community half brought, World members included (see COMPWID-016); and the `Account Stats` home widget's peer list
+follows it only for the sources of peers the viewer picked (see PEERS-003, PROGWID-007). A community MUST mark its
+members only when it is one the viewer belongs to, World and the country communities aside. A countryman MUST NOT get
+a mark; on `/WeeklyCharts` alone the viewer's flag stands after their name (see WEEKPAGE-013). The marks MUST be the
+same colors in every theme, the rival, community and split marks each a tint across the row with a bar down each edge.
+The site search MUST say the mark in words, or as an icon, instead (see SEARCH-022).
 
 | Order | The row's player | The mark |
 |---|---|---|

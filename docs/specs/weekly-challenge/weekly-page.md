@@ -75,7 +75,8 @@ with more players, and then to the first in the week's order (see WEEKLY-004).
 
 | The page | It opens |
 |---|---|
-| this week, for a signed-in player | the newest entry of anybody else on a chart that suits them |
+| this week, for a signed-in player who knows somebody with an entry | the newest entry of somebody they know (see WEEKPAGE-012) |
+| this week, for any other signed-in player | the newest entry of anybody else on a chart that suits them |
 | this week, for somebody signed out | the newest entry |
 | this week, with no such entry | the first chart that suits the reader |
 | a finished week | the board the reader placed highest on, or else the one with the most players |
@@ -86,22 +87,28 @@ with more players, and then to the first in the week's order (see WEEKLY-004).
 - **THEN** the board of the first chart that suits them is open
 - **AND** it says "First place is open"
 
+#### Scenario: a rival has just played
+- **GIVEN** PlayerFive holds PlayerSix as a rival, PlayerSix's score on this week's D22 came in an hour ago, and a stranger's on an S20 came in a minute ago
+- **WHEN** PlayerFive opens the page
+- **THEN** the D22's board is open
+
 #### Scenario: two second places
 - **GIVEN** in the week of 2026-11-16 PlayerFour was 2nd of 4 on Conflict D19 and 2nd of 7 on Conflict S20, and nowhere higher
 - **WHEN** they open that week
 - **THEN** the S20's board is open
 
 ### Requirement: WEEKPAGE-005 The address says what is open
-The address MUST always say which board is open, so that a link, a reload and a bookmark open the same one, and
-following it MUST NOT add a step to the browser's history: Back leaves the page. A board, and whatever else opens
-without loading a page, isn't a link as LIB-017 asks: it's in the page already. It MUST be read as the table says, and
-a value the week doesn't have MUST be read as if it weren't there.
+The address MUST always say which board is open and which group is picked, so that a link, a reload and a bookmark
+open the same, and following it MUST NOT add a step to the browser's history: Back leaves the page. A board, and
+whatever else opens without loading a page, isn't a link as LIB-017 asks: it's in the page already. It MUST be read as
+the table says, and a value the week doesn't have MUST be read as if it weren't there.
 
 | In the address | What opens |
 |---|---|
 | `?chart=s21`, `d20`, `hd21` or `coop3` | the board of the week's chart with that type and level, or for that many players |
 | `?chart=daily`, `#daily` or `#history` | the Daily Step |
 | `?week=2026-11-16` | the finished week that rotated on that date (see WEEKLY-012) |
+| `?who=rivals`, `?who=country`, `?who=known` or `?community=Example Crew` | that group, picked (see WEEKPAGE-012) |
 | `?pool=1` | "Charts not yet featured", over the board (see WEEKLY-017) |
 
 #### Scenario: a link to a board
@@ -180,8 +187,59 @@ leads there.
 |---|---|---|
 | signed out, on Phoenix and Phoenix 2 | "Sign in, and your place shows on every board. Your scores enter by themselves when you import them." | sign in |
 | signed out, on Rise and Rise Arcade | "Sign in, and your place shows on every board." | sign in |
+| signed in, with no rival, community or country | "Rivals and the players of your communities stand out on every board." | `/Rivals` and `/Communities` |
 
 #### Scenario: a visitor on Rise
 - **GIVEN** a visitor who isn't signed in has Rise in view
 - **WHEN** they open a board
 - **THEN** the line under it says nothing about importing
+
+### Requirement: WEEKPAGE-012 Only the people you pick
+A signed-in reader who has a rival, a community or a country MUST find a row of chips over the board, with "Everyone"
+picked at first and one more for each group in the table that isn't empty. A pick MUST keep only the reader and that
+group's players, on every board at once and without asking the server: placed again among themselves, each with the
+place among everybody beside it, as "#12 overall", "2 of 19 players" in the board's head, and every number and place
+in the deck counted among the group. The list of all charts by name MUST say how many charts the group is on, as
+"Example Crew, 12 charts", without the Daily Step. While a group is picked no board MUST name anybody from outside it.
+An address that names a group the reader isn't in MUST open with Everyone.
+
+| Chip | Whom it keeps | In the address |
+|---|---|---|
+| "Rivals" | the players the reader holds as rivals | `?who=rivals` |
+| a community's name, one chip for each user-created community the reader belongs to | its members | `?community=Example Crew` |
+| the reader's country, "United States" for the United States of America | the public players whose account has the same country | `?who=country` |
+| "People you know" | everybody the other chips keep | `?who=known` |
+
+#### Scenario: one community
+- **GIVEN** 19 players are on this week's S21, and PlayerSix and PlayerNine, 4th and 11th, are the only ones from Example Crew
+- **WHEN** PlayerSeven, a member of Example Crew who isn't on it, picks "Example Crew"
+- **THEN** the board has PlayerSix as #1 with "#4 overall" and PlayerNine as #2 with "#11 overall"
+- **AND** its head says "2 of 19 players"
+
+#### Scenario: somebody else's link
+- **GIVEN** PlayerEight isn't a member of Example Crew
+- **WHEN** they open `/WeeklyCharts?community=Example Crew`
+- **THEN** Everyone is picked
+
+### Requirement: WEEKPAGE-013 People you know stand out on every board
+Each row MUST be marked as VISIBLE-005 says, and somebody who has no mark there and is from the reader's country MUST
+have the reader's flag after the name (see GAMELIB-003). The key under a board MUST name the signs that are on it and
+no others, and a group's own sign MUST be left out while that group is picked. In the deck a chart MUST carry the sign
+of the closest person the reader knows on it: a rival's before a community member's, and both before the flag.
+
+#### Scenario: a rival and a countryman on one chart
+- **GIVEN** PlayerTwelve's rival PlayerThirteen and their countryman PlayerFourteen are both on this week's D18, and nobody else they know is
+- **WHEN** PlayerTwelve opens the page
+- **THEN** the D18 carries the rival's sign in the deck
+- **AND** on its board PlayerThirteen's row is marked as a rival's and PlayerFourteen's name has the flag
+
+### Requirement: WEEKPAGE-014 A chart nobody from the group is on
+With a group picked, a chart none of its players is on MUST be switched off in the deck (see GAMELIB-019). Its board,
+and its key when it's read aloud, MUST say "{group}: nobody yet", and the board how many players everybody has there,
+with "Show everyone", or Record where nobody at all is on it. A pick MUST keep the open chart open while the group has
+somebody on it, and otherwise MUST open the group's newest entry.
+
+#### Scenario: a rival's absence
+- **GIVEN** PlayerTwo's rivals have no entry on this week's S17, on which three players stand
+- **WHEN** PlayerTwo picks "Rivals" and presses the S17
+- **THEN** its board says "Rivals: nobody yet" and "Everyone: 3 players", with "Show everyone"
