@@ -1,9 +1,3 @@
-/* Why "without any of its pictures nothing moves" compares part by part since the ticket with the charts.
-   bash tools/node.sh tools/suite-tries/lost-pictures.js <address of a served storybook>
-   It measured twice, wrote every place down with one digit after the point, and compared the two lists.
-   1. Chrome lays out in 64ths of a pixel, and in a drawing that's scaled a part lands 1/64 beside its old place: 1276.15 became 1276.1 and the next 1276.2.
-   2. Safari answers a container query inside a card that was never on screen as if the card had no width, so the number at its end was "not there" before and there afterwards. It's right in the frame the card appears.
-   Now each part is compared with itself, more than a tenth of a pixel counts, and what's off screen is laid out too, so it looks at more than before. The BAD ones have to be named by both. */
 const { chromium, webkit } = require('playwright'), base = process.argv[2];
 const PAGES = [['ChartList', 390, webkit], ['OwnScore', 390, webkit], ['FolderPicker', 1280, chromium], ['ChartRow', 1280, chromium]];
 const BAD = [['a bubble that comes back wider', 'ChartRow', '.piu-bubble[data-instead]{width:3.5rem!important}'], ['a picture that leaves no room', 'ChartRow', '.piu-chartrow>.piu-jacket[data-instead]{display:none!important}'], ['a grade two pixels lower', 'ChartList', '.piu-grade[data-instead]{height:calc(var(--g) + 2px)!important}']];

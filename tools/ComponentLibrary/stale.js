@@ -1,6 +1,3 @@
-/* What keeps its old size when words change in place, as Blazor, a Time's script or a late font change them. In Safari's engine a grid aligned by its baseline does.
-   bash tools/ComponentLibrary/node.sh tools/ComponentLibrary/stale.js <storybook address> Name,Name [webkit|chromium] [1280,390]
-   It makes every word longer, then shorter, and compares the page with itself laid out afresh. */
 const pw = require('playwright'), base = process.argv[2].replace(/\/$/, '');
 const pages = process.argv[3].split(','), engines = (process.argv[4] || 'webkit').split(','), widths = (process.argv[5] || '1280,390').split(',').map(Number);
 (async () => { for (const engine of engines) { const b = await pw[engine].launch(); for (const width of widths) { const p = await b.newPage({ viewport: { width, height: 900 } });

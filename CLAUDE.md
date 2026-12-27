@@ -11,7 +11,7 @@ PIU Scores: a Blazor Server site and MVC API for tracking Pump It Up scores, lea
 - **What each feature does:** `docs/specs/`, kept the way [docs/SPECS.md](docs/SPECS.md) says. To find one, run `git grep "^# " docs/specs`, or search for the page, endpoint or job it claims.
 - **The standing rules:** `docs/ARCHITECTURE.md`, "Architecture conventions" below, and [docs/UX-GUIDELINES.md](docs/UX-GUIDELINES.md) for anything on screen. They change only when the owner has approved the words.
 - **One effort's technical decisions:** `docs/adr/`. An ADR is never cited as a standing rule. It moves to `docs/adr/archive/` when its effort is done.
-- **How to** [run it](docs/HOW-TO-RUN.md), [test it](docs/HOW-TO-TEST.md), [name things](docs/DOMAIN.md), [translate it](docs/LOCALIZATION.md).
+- **How to** [run it](docs/HOW-TO-RUN.md), [test it](docs/HOW-TO-TEST.md), [build a component](docs/HOW-TO-BUILD-COMPONENTS.md), [name things](docs/DOMAIN.md), [translate it](docs/LOCALIZATION.md).
 - **When they change:** a spec is written before the work that builds it, and each pull request carries its own part. Some drift during a run is fine, and the final review corrects it. The other docs are brought up to date once, when the work goes live.
 - **What no doc holds:** a list of every project, table, job, page or spec (the code is the list), or history (git has it). Don't add another kind of doc without asking.
 

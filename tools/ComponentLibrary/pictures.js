@@ -1,4 +1,3 @@
-// What pictures.sh runs.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), where = require('./where');
 (async () => {
   const [name, mix = 'phoenix2'] = process.argv.slice(2), out = path.join(where.epic(), 'pictures'), at = 'http://localhost:8123/index.html';

@@ -1,5 +1,3 @@
-/* Where things are. The mock isn't in this repo: it's in the epic's folder, notes/epics/component-library, beside the checkout.
-   COMPONENT_LIBRARY=<that folder> says so when it's somewhere else. */
 const fs = require('fs'), path = require('path'), EPIC = 'notes/epics/component-library';
 const upFrom = at => { const found = path.join(at, EPIC), above = path.dirname(at); return fs.existsSync(found) ? found : above === at ? null : upFrom(above); };
 const epic = () => {

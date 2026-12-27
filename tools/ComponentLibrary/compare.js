@@ -1,7 +1,3 @@
-/* A page of the storybook beside the same page of the mock, as it will ship.
-   bash tools/ComponentLibrary/node.sh tools/ComponentLibrary/compare.js <storybook address> <Name>=<mock page>[,<Name>=<page>…] [--mix phoenix2,xx] [--width 1280,390] [--engine chromium,webkit] [--api] [--out <folder>] [--tree <your worktree>] [--no-pictures]
-   It prints what differs, part by part: every piu- element of a section both pages have, by its size, colors, borders and font. And it puts both pages in one picture, the mock on the left.
-   --tree serves the stylesheets and scripts from your worktree, so a change shows without a build. */
 const fs = require('fs'), path = require('path'), playwright = require('playwright'), where = require('./where');
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(`--${k}`); return i < 0 ? d : args[i + 1]; }, has = k => args.includes(`--${k}`);
 const [base, names] = args, list = s => s.split(',').filter(Boolean), out = opt('out', path.join(where.epic(), 'pictures')), tree = opt('tree'), MOCK = 'http://localhost:8123/';
@@ -9,11 +5,9 @@ const [base, names] = args, list = s => s.split(',').filter(Boolean), out = opt(
 const serve = async page => { if (tree) await page.route(/\/_content\/ScoreTracker\.(Components|Storybook)\/([\w-]+)\.\w+\.(css|js)$/, r => { const [, lib, name, ext] = /ScoreTracker\.(\w+)\/([\w-]+)\.\w+\.(css|js)$/.exec(r.request().url()); return r.fulfill({ path: path.join(tree, `ScoreTracker/ScoreTracker.${lib}/wwwroot/${name}.${ext}`) }); }); };
 const settle = async page => { await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(700); };
 
-/* what one page has: for each section its piu- elements, in order */
 const read = () => {
   const KEEP = ['color', 'backgroundColor', 'borderTopWidth', 'borderTopColor', 'borderTopLeftRadius', 'paddingLeft', 'paddingTop', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textDecorationLine', 'textDecorationColor', 'opacity', 'boxShadow', 'outlineStyle', 'outlineColor', 'gap', 'display'];
   const shown = el => el.checkVisibility() && !el.closest('[data-mock], .nav-new, .gal-pic'), title = s => s.querySelector('h2')?.firstChild?.textContent.trim() || '', parts = {}, words = {};
-  /* what a picture would say if it didn't load stands behind it, hidden: it's no word of the part */
   const text = e => [...e.childNodes].map(n => n.nodeType === 3 ? n.data : n.nodeType === 1 && !(n.matches('[data-instead]') && !n.checkVisibility()) ? text(n) : '').join('');
   const body = [...document.querySelectorAll('.page-body')].find(b => b.checkVisibility()); if (!body) return { parts, words, height: document.body.scrollHeight };
   const top = [...body.children].filter(x => !/^(style|template)$/.test(x.localName));
@@ -46,7 +40,6 @@ const read = () => {
           const x = a.parts[t], y = b.parts[t]; if (!x || !y) { said.push(`section "${t}" is only in ${x ? 'the mock' : 'the storybook'}`); continue; }
           for (const w of a.words[t]) if (w && !b.words[t].includes(w)) said.push(`${t}: words only in the mock: ${w.slice(0, 150)}`);
           for (const w of b.words[t]) if (w && !a.words[t].includes(w)) said.push(`${t}: words only in the storybook: ${w.slice(0, 150)}`);
-          /* pair what is the same part: same element, class and words */
           const left = [...y], key = e => `${e.is}|${e.says.replace(/\s/g, '').slice(0, 30)}`;
           for (const e of x) {
             const i = left.findIndex(o => key(o) === key(e)); if (i < 0) { said.push(`${t}: only in the mock: ${e.is} "${e.says}"`); continue; }

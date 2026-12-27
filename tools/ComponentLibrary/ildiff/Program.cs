@@ -7,7 +7,6 @@ using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
 using System.Text;
 
-// usage: ildiff <baseDll> <headDll> <outFile> [extraHeadDll...]
 var baseDump = new Dictionary<string, string>();
 var headDump = new Dictionary<string, string>();
 new Dumper(args[0], baseDump).Run();

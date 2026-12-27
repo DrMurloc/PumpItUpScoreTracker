@@ -1,7 +1,3 @@
-/* The site's new menu loads the library. Does any part of it look or stand otherwise with your stylesheets and scripts than with the ones before?
-   Before: a folder with the old files, one each: git show <base>:ScoreTracker/ScoreTracker.Components/wwwroot/<file> > <folder>/<file>   (in Git Bash with MSYS_NO_PATHCONV=1)
-   bash tools/ComponentLibrary/node.sh tools/ComponentLibrary/same-menu.js <address of a served storybook> <that folder> [chromium,webkit] [1280] [phoenix-2,xx]
-   It opens the menu, types a level, a song and a player, opens the mixes, and compares every part's place and look. Under 960 pixels it's the phone's sheet: give 1280,390 for both. */
 const pw = require('playwright'), fs = require('fs'), path = require('path'), [base, OLD, engines = 'chromium,webkit', widths = '1280', mixes = 'phoenix-2,xx'] = process.argv.slice(2);
 const read = () => {
   const KEEP = ['color', 'backgroundColor', 'borderTopWidth', 'borderTopColor', 'borderTopLeftRadius', 'paddingLeft', 'paddingTop', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'opacity', 'boxShadow', 'outlineStyle', 'gap', 'display', 'position', 'zIndex', 'overflow', 'visibility', 'textShadow', 'backgroundImage', 'transform', 'cursor'];

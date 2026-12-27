@@ -1,17 +1,11 @@
-/* The storybook's player is invented, and so are the scores. invented.json says which number stands for which real one, so it's private:
-   it lies in the epic's folder and never comes into this repo.
-   bash tools/ComponentLibrary/node.sh tools/ComponentLibrary/invent.js <a file or a folder> --check    says whether a real one is in it: a diff, a project
-   bash tools/ComponentLibrary/node.sh tools/ComponentLibrary/invent.js <a folder>                      puts the invented ones in. A second run changes nothing. */
 const fs = require('fs'), path = require('path'), where = require('./where');
 const [at, check] = process.argv.slice(2), list = JSON.parse(fs.readFileSync(path.join(where.epic(), 'invented.json'), 'utf8'));
 const comma = n => Number(n).toLocaleString('en-US'), numbers = new Map(Object.entries(list.numbers));
-/* a score, with or without its comma: never part of a color or a path, and never two points of a graph */
 const TOKEN = /(?<![\d.#\w])(?<!\d,)(\d{3},\d{3})(?![\d\w]|[.,]\d)|(?<![\d.#\w])(\d{6})(?![\d\w]|[.]\d)/g;
 const files = p => fs.statSync(p).isFile() ? [p] : fs.readdirSync(p, { withFileTypes: true }).flatMap(f => /^(art|fonts|bin|obj|\.git|node_modules)$/.test(f.name) ? [] : f.isDirectory() ? files(path.join(p, f.name)) : /\.(js|html|css|json|cs|razor|md|patch|diff|txt|resx)$/.test(f.name) ? [path.join(p, f.name)] : []);
 
 const invent = (text, name) => {
   const held = [], hold = s => { held.push(s); return `\u0001${held.length - 1}\u0002`; };
-  /* first what was worked out from a score, where it stands: 2,555 to SSS+ */
   for (const { file, old, now } of list.texts) if (name.endsWith('/' + file) && (file.includes('/') || !name.includes('/pages/'))) { if (!text.includes(old) && !text.includes(now)) console.log(`${name}: not found: ${old}`); text = text.split(old).join(hold(now)); }
   for (const [old, now] of list.names) text = text.replace(new RegExp(old, 'g'), now);
   text = text.replace(TOKEN, m => { const to = numbers.get(m.replace(',', '')); return to === undefined ? m : m.includes(',') ? comma(to) : String(to); });

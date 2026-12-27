@@ -1,6 +1,3 @@
-/* What the pull request's checks found: the state of each job, and each failed test with what it says. The pipeline can be read without signing in.
-   bash tools/ComponentLibrary/node.sh tools/ComponentLibrary/pipeline.js <pull request number> [part of a job's name] [letters of each message, 700 without it]
-   bash tools/ComponentLibrary/node.sh tools/ComponentLibrary/pipeline.js --who <part of a test's name> [how many builds]      which of the last builds had that test failing, on any branch */
 const API = 'https://dev.azure.com/joneccker/2a5b9abc-024b-4e79-8eb4-33f51bbba280/_apis/build/builds', [what, part = '', letters = '700'] = process.argv.slice(2);
 const read = async (url, type = 'application/json') => { const answer = await fetch(url, { headers: { Accept: type } }); if (!answer.ok) throw new Error(`${answer.status} for ${url}`); return type === 'text/plain' ? answer.text() : answer.json(); };
 const linesOf = async record => (await read(record.log.url, 'text/plain')).split(/\r?\n/).map(line => line.replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z ?/, ''));

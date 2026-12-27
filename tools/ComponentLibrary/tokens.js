@@ -1,5 +1,3 @@
-/* Every token the mock names, against the storybook's, in all five mixes.
-   bash tools/ComponentLibrary/node.sh tools/ComponentLibrary/tokens.js <storybook address> */
 const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch(), mock = await browser.newPage(), mine = await browser.newPage(); await mock.goto('http://localhost:8123/#button'); await mine.goto(`${process.argv[2]}/Components/Button`); await mock.waitForTimeout(800);
