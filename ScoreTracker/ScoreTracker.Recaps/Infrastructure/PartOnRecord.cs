@@ -9,7 +9,8 @@ internal static class PartOnRecord
 {
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
     {
-        Converters = { new JsonStringEnumConverter() }, IncludeFields = true, IgnoreReadOnlyProperties = true
+        Converters = { new JsonStringEnumConverter() }, IncludeFields = true, IgnoreReadOnlyProperties = true,
+        RespectNullableAnnotations = true
     };
 
     public static byte[] Write(TheirPart part)
@@ -26,7 +27,7 @@ internal static class PartOnRecord
             using var packed = new BrotliStream(new MemoryStream(written), CompressionMode.Decompress);
             return JsonSerializer.Deserialize<TheirPart>(packed, Options);
         }
-        catch (JsonException)
+        catch (Exception ex) when (ex is JsonException or InvalidDataException or InvalidOperationException)
         {
             return null;
         }

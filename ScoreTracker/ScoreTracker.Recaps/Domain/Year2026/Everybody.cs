@@ -5,6 +5,7 @@ namespace ScoreTracker.Recaps.Domain.Year2026;
 
 internal sealed record Everybody
 {
+    private readonly Lazy<Groups> _groups;
     private readonly IReadOnlyDictionary<Guid, TheirPart> _parts;
     private readonly IReadOnlyDictionary<Guid, Guid> _secondAccounts;
 
@@ -15,6 +16,7 @@ internal sealed record Everybody
         Today = DateOnly.FromDateTime(now.UtcDateTime);
         Crowd = new Crowd(charts, parts.Values.Select(part => part.Year).OfType<YearForOthers>()
             .Where(year => !secondAccounts.ContainsKey(year.Person)));
+        _groups = new(() => new Groups(this));
     }
 
     public WhatThereWas There { get; }
@@ -24,6 +26,12 @@ internal sealed record Everybody
     public Crowd Crowd { get; }
 
     public required IReadOnlyDictionary<Guid, RecapSummary> Recaps { get; init; }
+
+    public void PutTogether()
+    {
+        _ = _groups.Value;
+        Crowd.PutTogether();
+    }
 
     public Guid? FirstAccountOf(Guid player)
     {
@@ -91,7 +99,6 @@ internal sealed record Everybody
         var people = WithARecap().ToArray();
         var holders = HoldersAmong(people);
         var rungs = people.Where(person => person.Year.IsOnPhoenix2).Select(person => person.Year.CoOpRung).OfType<int>().ToArray();
-        var groups = new Groups(this);
         return new RecapShared(people.Length)
         {
             PlayersOnPhoenix2 = holders.PlayersOnPhoenix2,
@@ -103,8 +110,8 @@ internal sealed record Everybody
             CoOpsByPlayers = TheirCoOps.ByPlayers(Crowd.Charts.ThereByTheEndOfIt.Where(TheirCoOps.IsACoOp)),
             CoOpTitleHolders = CoOpLadder.Rungs.Select((_, i) => rungs.Count(rung => rung > i)).ToArray(),
             UsualImport = UsualImportOf(people.Select(person => person.Year).Where(year => year.HasImportedOnASingleDay).ToArray()),
-            Flags = groups.Flags,
-            Communities = groups.Communities
+            Flags = _groups.Value.Flags,
+            Communities = _groups.Value.Communities
         };
     }
 

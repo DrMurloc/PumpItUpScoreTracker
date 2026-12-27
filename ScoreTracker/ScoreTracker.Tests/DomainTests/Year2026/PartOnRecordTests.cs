@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging.Abstractions;
 using ScoreTracker.Domain.Models.Titles.Phoenix2;
 using ScoreTracker.Recaps.Application;
@@ -45,14 +46,15 @@ public sealed class PartOnRecordTests
             .WithHardmodeCharts(doubles).WithAWeeklyChart(new DateOnly(2026, 9, 21), singles[0]).WithBrackets(singles[1], .8m);
     }
 
-    private static IReadOnlyDictionary<Guid, string> RecapsComparedWith(EverybodyBuilder people, Func<TheirPart, TheirPart> kept)
+    private static IReadOnlyDictionary<Guid, JsonArray> RecapsComparedWith(EverybodyBuilder people, Func<TheirPart, TheirPart> kept)
     {
         var there = people.WhatThereWas();
         var charts = new ChartsOfTheYear(there);
         var everybody = new Everybody(there, charts, people.Players.ToDictionary(player => player.Id, player => kept(Maker.PartOf(player, charts)!)),
             new Dictionary<Guid, Guid>(), InDecember) { Recaps = new Dictionary<Guid, RecapSummary>() };
         return Maker.RecapsOf(people.Players, everybody).Recaps
-            .ToDictionary(recap => recap.Key, recap => RecapJson.Write(recap.Value.Summary) + RecapJson.Write(recap.Value.Deck));
+            .ToDictionary(recap => recap.Key, recap => new JsonArray(JsonNode.Parse(RecapJson.Write(recap.Value.Summary)),
+                JsonNode.Parse(RecapJson.Write(recap.Value.Deck))));
     }
 
     [Fact]
@@ -63,9 +65,10 @@ public sealed class PartOnRecordTests
         var people = TwelvePeopleWhoDoALittleOfEverything();
 
         var recaps = RecapsComparedWith(people, part => part);
+        var readBack = RecapsComparedWith(people, part => PartOnRecord.ReadWhereItStillCan(PartOnRecord.Write(part))!);
 
-        Assert.Equal(12, recaps.Count);
-        Assert.Equal(recaps, RecapsComparedWith(people, part => PartOnRecord.ReadWhereItStillCan(PartOnRecord.Write(part))!));
+        Assert.Equal((12, 12), (recaps.Count, readBack.Count));
+        Assert.All(recaps, recap => Assert.True(JsonNode.DeepEquals(recap.Value, readBack[recap.Key])));
     }
 
     [Fact]
@@ -82,6 +85,20 @@ public sealed class PartOnRecordTests
         Assert.NotNull(PartOnRecord.ReadWhereItStillCan(Packed("""{"bestPasses":{"Phoenix2":[]},"year":null}""")));
         Assert.Null(PartOnRecord.ReadWhereItStillCan(Packed("""{"bestPasses":{},"year":{"person":"c9ac7e64-1c5d-4e40-b2a9-9d1f2c3b4a55"}}""")));
         Assert.Null(PartOnRecord.ReadWhereItStillCan(Packed("""{"bestPasses":{"Phoenix9":[]},"year":null}""")));
+        Assert.Null(PartOnRecord.ReadWhereItStillCan(Packed("""{"bestPasses":null,"year":null}""")));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-007")]
+    [Trait("Verifies", "DECK-028")]
+    public void APartThatIsDamagedIsNoneAndStopsNobodyElsesFromBeingRead()
+    {
+        var written = PartOnRecord.Write(new TheirPart(new Dictionary<MixEnum, BestPass[]>
+            { [MixEnum.Phoenix2] = [new BestPass(Guid.NewGuid(), 950_000), new BestPass(Guid.NewGuid(), 960_000)] }, null));
+
+        Assert.NotNull(PartOnRecord.ReadWhereItStillCan(written));
+        Assert.All(new[] { 0, 1, written.Length / 2, written.Length - 1 }, bytes => Assert.Null(PartOnRecord.ReadWhereItStillCan(written[..bytes])));
+        Assert.Null(PartOnRecord.ReadWhereItStillCan([0xFF, 0xFF, 0xFF, 0xFF, 0xFF]));
     }
 
     [Fact]

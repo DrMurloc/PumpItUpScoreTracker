@@ -42,6 +42,11 @@ internal sealed class KnownPlayers(Dictionary<Guid, KnownPlayer> players, Dictio
         _setAside.Remove(player.UserId);
     }
 
+    public void LeaveOut(Guid player)
+    {
+        if (players.TryGetValue(player, out var known)) players[player] = known with { Part = null, MadeBy = 0 };
+    }
+
     public void SetAside(Guid player)
     {
         _setAside.Add(player);

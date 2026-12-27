@@ -10,45 +10,73 @@ internal sealed class RecapMaker(ILogger<RecapMaker> logger)
     public (IReadOnlyList<WorkedOut> WorkedOut, RecapShared? Shared) Make(PlayersRead read, KnownPlayers known, DateTimeOffset now)
     {
         var charts = new ChartsOfTheYear(read.There);
-        var made = read.Scores.ToDictionary(player => player.Key, player => (TheirPart?)TheirPart.Of(player.Value, null));
-        foreach (var player in read.Players) made[player.Id] = PartOf(player, charts);
-
-        var parts = known.All.Where(player => player.Value.Part != null)
+        var parts = known.All.Where(player => player.Value.Part != null && !read.Scores.ContainsKey(player.Key))
             .ToDictionary(player => player.Key, player => player.Value.Part!);
-        foreach (var (player, part) in made)
-            if (part == null) parts.Remove(player);
-            else parts[player] = part;
-        if (!known.AreNearlyAll(parts.ContainsKey))
-            return (made.Select(player => new WorkedOut(player.Key, player.Value, null, player.Value?.Year == null)).ToArray(), null);
+        foreach (var (player, scores) in read.Scores) parts[player] = TheirPart.Of(scores, null);
+        foreach (var player in read.Players)
+            if (PartOf(player, charts) is { } part) parts[player.Id] = part;
+            else parts.Remove(player.Id);
 
-        var years = parts.Values.Select(part => part.Year).OfType<YearForOthers>().ToArray();
-        var (everybody, recaps) = RecapsOf(read.Players.Where(player => made[player.Id] != null),
-            new Everybody(read.There, charts, parts, SecondAccounts.Among(years, charts.All), now)
-            {
-                Recaps = known.All.Where(player => player.Value.Summary != null)
-                    .ToDictionary(player => player.Key, player => player.Value.Summary!)
-            });
-        var isComparedWithThisMaking = known.AreNearlyAll(player => made.TryGetValue(player, out var part)
-            ? part != null
-            : known.HasAPartOfThisMaking(player));
-        return (made.Select(player => new WorkedOut(player.Key, player.Value, recaps.GetValueOrDefault(player.Key),
-            isComparedWithThisMaking || player.Value?.Year == null)).ToArray(), everybody.InEveryDeck());
+        IReadOnlyDictionary<Guid, Recap> recaps = new Dictionary<Guid, Recap>();
+        var everybody = PutTogether(read.There, charts, parts, known, now);
+        if (everybody != null) (everybody, recaps) = RecapsOf(read.Players.Where(player => parts.ContainsKey(player.Id)), everybody);
+
+        var areOfThisMaking = everybody != null && known.AreNearlyAll(player => parts.ContainsKey(player)
+            && (read.Scores.ContainsKey(player) || known.HasAPartOfThisMaking(player)));
+        return (read.Scores.Keys.Select(player => parts.TryGetValue(player, out var part)
+            ? new WorkedOut(player, part, recaps.GetValueOrDefault(player), areOfThisMaking || part.Year == null)
+            : new WorkedOut(player, null, null, true)).ToArray(), everybody?.InEveryDeck());
     }
 
     public TheirPart? PartOf(RecapPlayer player, ChartsOfTheYear charts)
     {
-        return Try(player, () => TheirPart.Of(player.Scores,
+        return Try("Working out the recap of", player.Id, () => TheirPart.Of(player.Scores,
             YearForOthers.Of(new TheirYear(new PlayersYear(player, new Crowd(charts, []))))));
     }
 
     public (Everybody Everybody, IReadOnlyDictionary<Guid, Recap> Recaps) RecapsOf(IEnumerable<RecapPlayer> players, Everybody everybody)
     {
-        var years = players.Select(player => Try(player, () => WorkOut(player, everybody))).OfType<WhatCameOut>().ToArray();
+        var years = players.Select(player => Try("Working out the recap of", player.Id, () => WorkOut(player, everybody)))
+            .OfType<WhatCameOut>().ToArray();
         var summaries = everybody.Recaps.ToDictionary();
         foreach (var year in years) summaries[year.Player.Id] = year.Summary;
         everybody = everybody with { Recaps = summaries };
-        return (everybody, years.Select(year => Try(year.Player, () => RecapWriter.Write(year.Year, year.Who, year.Achievements,
-            year.Summary, new Others(everybody, year.Year.Year)))).OfType<Recap>().ToDictionary(recap => recap.UserId));
+        return (everybody, years.Select(year => Try("Writing the recap of", year.Player.Id, () => RecapWriter.Write(year.Year, year.Who,
+            year.Achievements, year.Summary, new Others(everybody, year.Year.Year)))).OfType<Recap>().ToDictionary(recap => recap.UserId));
+    }
+
+    private Everybody? PutTogether(WhatThereWas there, ChartsOfTheYear charts, Dictionary<Guid, TheirPart> parts, KnownPlayers known,
+        DateTimeOffset now)
+    {
+        var summaries = known.All.Where(player => player.Value.Summary != null)
+            .ToDictionary(player => player.Key, player => player.Value.Summary!);
+        while (known.AreNearlyAll(parts.ContainsKey))
+            try
+            {
+                return Of(parts);
+            }
+            catch (Exception)
+            {
+                var odd = parts.Where(part => Try("Comparing anybody with", part.Key,
+                    () => Of(new Dictionary<Guid, TheirPart> { [part.Key] = part.Value })) == null).Select(part => part.Key).ToArray();
+                if (odd.Length == 0) throw;
+
+                foreach (var player in odd)
+                {
+                    parts.Remove(player);
+                    known.LeaveOut(player);
+                }
+            }
+
+        return null;
+
+        Everybody Of(IReadOnlyDictionary<Guid, TheirPart> some)
+        {
+            var years = some.Values.Select(part => part.Year).OfType<YearForOthers>().ToArray();
+            var everybody = new Everybody(there, charts, some, SecondAccounts.Among(years, charts.All), now) { Recaps = summaries };
+            everybody.PutTogether();
+            return everybody;
+        }
     }
 
     private static WhatCameOut WorkOut(RecapPlayer player, Everybody everybody)
@@ -60,7 +88,7 @@ internal sealed class RecapMaker(ILogger<RecapMaker> logger)
         return new WhatCameOut(theirs, who, achievements, RecapWriter.Summary(year, who, achievements));
     }
 
-    private T? Try<T>(RecapPlayer player, Func<T> workOut) where T : class
+    private T? Try<T>(string what, Guid userId, Func<T> workOut) where T : class
     {
         try
         {
@@ -68,7 +96,7 @@ internal sealed class RecapMaker(ILogger<RecapMaker> logger)
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Working out the recap of {UserId} failed", player.Id);
+            logger.LogError(ex, "{What} {UserId} failed", what, userId);
             return null;
         }
     }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using MassTransit;
@@ -79,9 +80,14 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
         return Assert.Single(_saved[player].Recap.Deck.Facts);
     }
 
-    private string TextOf(Guid player)
+    private JsonArray WhatItSaysOf(Guid player)
     {
-        return RecapJson.Write(_saved[player].Recap.Summary) + RecapJson.Write(_saved[player].Recap.Deck);
+        return new JsonArray(JsonNode.Parse(RecapJson.Write(_saved[player].Recap.Summary)), JsonNode.Parse(RecapJson.Write(_saved[player].Recap.Deck)));
+    }
+
+    private void VerifyItSays(JsonArray recap, Guid player)
+    {
+        Assert.True(JsonNode.DeepEquals(recap, WhatItSaysOf(player)));
     }
 
     private void VerifyReadAlone(Guid player, Times times)
@@ -141,7 +147,7 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
     public async Task AFirstImportIsComparedWithWhatIsKeptOfTheOthersAndNobodyElseIsRead()
     {
         await WorkEverybodyOut();
-        var before = TextOf(PlayerTwo);
+        var before = WhatItSaysOf(PlayerTwo);
         _scores.Invocations.Clear();
         _plays.Add(new PlayBuilder().By(PlayerTwo).On(_chart).Scoring(999_000).At(Played.AddDays(8)));
         _firstSeen[Newcomer] = Evening;
@@ -149,7 +155,7 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
         await Import(Newcomer, new PlayBuilder().On(_chart).Scoring(990_000).At(Played.AddDays(9)));
 
         Assert.Equal((2, 3), (FactsOf(Newcomer).AheadOf!.People, _shared!.Players));
-        Assert.Equal(before, TextOf(PlayerTwo));
+        VerifyItSays(before, PlayerTwo);
         VerifyRead(PlayerTwo, Times.Never());
     }
 
@@ -204,13 +210,14 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
         for (var i = 0; i < 60; i++)
             _plays.Add(new PlayBuilder().By(PlayerOne).On(_chart).Judged().At(Played.AddDays(i / 12).AddMinutes(4 * i)));
         await WorkEverybodyOut();
-        var together = TextOf(PlayerOne);
+        var together = WhatItSaysOf(PlayerOne);
 
         await Import(PlayerOne);
-        Assert.Equal((together, Evening.AddSeconds(38)), (TextOf(PlayerOne), _saved[PlayerOne].At));
+        Assert.Equal(Evening.AddSeconds(38), _saved[PlayerOne].At);
+        VerifyItSays(together, PlayerOne);
 
         await _saga.Consume(Message(new RecapSaga.WorkOutOnceQuietCommand(PlayerOne)));
-        Assert.Equal(together, TextOf(PlayerOne));
+        VerifyItSays(together, PlayerOne);
         VerifyReadAlone(PlayerOne, Times.Exactly(2));
     }
 
@@ -387,7 +394,7 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
     public async Task ARecapThatCantBeWorkedOutStaysAndWhoeverStandsBehindItGetsTheirs()
     {
         await WorkEverybodyOut();
-        var before = TextOf(PlayerOne);
+        var before = WhatItSaysOf(PlayerOne);
         _scores.Setup(s => s.GetPassesBefore(It.Is<IReadOnlyCollection<Guid>>(players => players.Contains(PlayerOne)), MixEnum.Phoenix,
             RecapEditions.Year2026.From, It.IsAny<CancellationToken>())).Throws<TimeoutException>();
 
@@ -395,7 +402,8 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
         await Save(0, PlayerTwo);
         await LetTheTimePass();
 
-        Assert.Equal((before, December), (TextOf(PlayerOne), _saved[PlayerOne].At));
+        Assert.Equal(December, _saved[PlayerOne].At);
+        VerifyItSays(before, PlayerOne);
         Assert.Equal(Evening.AddSeconds(30), _saved[PlayerTwo].At);
     }
 

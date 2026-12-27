@@ -59,6 +59,12 @@ internal sealed class Crowd
 
     public KindsOfYear Kinds => _kinds.Value;
 
+    public void PutTogether()
+    {
+        foreach (var badge in Badges.All.Keys) Ranks.MeasuredFor(badge);
+        _ = (FinishedRuns, MostPeople, PumbilityHabit, Kinds, _stepArtistShares.Value);
+    }
+
     public double ShareOfSongsBy(Name artist)
     {
         return _songArtistShares.Value.GetValueOrDefault(artist);

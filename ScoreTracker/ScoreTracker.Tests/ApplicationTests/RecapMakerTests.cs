@@ -1,8 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.Extensions.Logging;
+using Moq;
+using ScoreTracker.Recaps.Application;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Domain;
+using ScoreTracker.Recaps.Domain.Year2026;
 using ScoreTracker.Recaps.Infrastructure;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -48,6 +52,39 @@ public sealed class RecapMakerTests
         Assert.Equal(others.Select(player => player.Id).ToHashSet(), recaps.Keys.ToHashSet());
         Assert.All(recaps.Values, recap => Assert.NotNull(recap.Deck.Card));
         Assert.True(shared.Flags.IsRanked("Peru"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "DECK-007")]
+    [Trait("Verifies", "DECK-028")]
+    [InlineData(60, 1)]
+    [InlineData(60, 2)]
+    public void WhoeverNobodyCanBeComparedWithIsLeftOutAndTheLogSaysWhoItIs(int players, int odd)
+    {
+        var log = new Mock<ILogger<RecapMaker>>();
+        var maker = new RecapMaker(log.Object);
+        var people = new EverybodyBuilder().With(Enumerable.Range(0, players).Select(_ => Playing(3)).ToArray());
+        var charts = new ChartsOfTheYear(people.WhatThereWas());
+        var known = new KnownPlayers(people.Players.ToDictionary(player => player.Id, player => new KnownPlayer(maker.PartOf(player, charts),
+                new RecapSummary(false), AMadeUpYear.InDecember, RulesOf2026.MadeBy, true)),
+            people.Players.ToDictionary(player => player.Id, _ => (DateTimeOffset?)null));
+        var theOdd = people.Players.Take(odd).Select(player => player.Id).ToArray();
+        foreach (var player in theOdd)
+        {
+            var part = known.All[player].Part!;
+            known.Put(new WorkedOut(player, part with { Year = part.Year! with { Finishes = null! } }, null, true), AMadeUpYear.InDecember);
+        }
+
+        var me = people.Players[^1];
+
+        var (workedOut, shared) = maker.Make(new PlayersRead(people.WhatThereWas(), new Dictionary<Guid, PlayerScores> { [me.Id] = me.Scores }, [me]),
+            known, AMadeUpYear.InDecember);
+
+        var areEnoughLeft = odd * 50 <= players;
+        Assert.Equal((areEnoughLeft, areEnoughLeft ? players - odd : null), (Assert.Single(workedOut).Recap != null, shared?.Players));
+        Assert.Equal(theOdd.ToHashSet(), known.WhoIsBehind().ToHashSet());
+        Assert.All(theOdd, player => Assert.Single(log.Invocations, call => call.Method.Name == nameof(ILogger.Log)
+            && call.Arguments[2].ToString() == $"Comparing anybody with {player} failed"));
     }
 
     [Fact]

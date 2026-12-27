@@ -425,7 +425,9 @@ was kept before, and what a recap says about other players MUST come from that a
 it. After a release that changes what is kept, no recap MUST be worked out until nearly every player with scores on
 the recap's mixes has it, all but one in fifty at most, so that nobody is compared with half of the players: until
 then every recap MUST stay as it was. A recap that was worked out while the others were still of before a release MUST
-be worked out once more when nearly all of them have followed it.
+be worked out once more when nearly all of them have followed it. Where what is kept of somebody can't be compared
+with, it MUST be left out until it's made anew, at the next start of the site at the latest, and MUST NOT stop anybody
+else's recap.
 
 #### Scenario: somebody else improves
 - **GIVEN** PlayerEight's recap says they're ahead of 12 people on Napalm D23, one of them PlayerNine
@@ -436,6 +438,12 @@ be worked out once more when nearly all of them have followed it.
 - **GIVEN** a release changed what is kept, and 900 of 1,914 players with scores have been through since
 - **WHEN** somebody opens PlayerTen's recap
 - **THEN** it reads as it did before the release
+
+#### Scenario: one account nobody can be compared with
+- **GIVEN** what is kept of PlayerTwelve can't be compared with anybody's
+- **WHEN** PlayerThirteen's import has ended
+- **THEN** PlayerThirteen's recap holds it, compared with everybody but PlayerTwelve
+- **AND** the log names PlayerTwelve's account
 
 ### Requirement: DECK-029 Opening a recap that's more than a day old brings it up to date
 Whoever opens a recap that isn't final MUST see it at once, as it is. When it was worked out more than a day ago, or

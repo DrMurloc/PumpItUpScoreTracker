@@ -33,7 +33,7 @@ internal sealed class BadgeRanks(Func<Badge2026, IEnumerable<(Guid Person, Measu
         return MeasuredFor(one).Any(other => other.Measured.IsEarned && other.Person != leavingOut && holders.Contains(other.Person));
     }
 
-    private IReadOnlyList<(Guid Person, MeasuredBadge Measured)> MeasuredFor(Badge2026 badge)
+    public IReadOnlyList<(Guid Person, MeasuredBadge Measured)> MeasuredFor(Badge2026 badge)
     {
         if (!_measured.TryGetValue(badge, out var measured)) _measured[badge] = measured = measuredFor(badge).ToArray();
         return measured;
