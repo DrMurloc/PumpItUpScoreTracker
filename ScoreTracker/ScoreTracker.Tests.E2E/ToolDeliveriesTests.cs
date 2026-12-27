@@ -77,6 +77,14 @@ public sealed class ToolDeliveriesTests(E2EAppFixture fixture) : ToolPageBrowser
             JSON.stringify(localStorage), JSON.stringify(sessionStorage), document.cookie, location.href, JSON.stringify(history.state)].join('\n')
         """);
 
+    private async Task ServerAnswersAsync(string body)
+    {
+        _maker.Given(Request.Create().WithPath("/piu").UsingPost()).RespondWith(Response.Create().WithStatusCode(200).WithBody(body));
+        using var itsSlowFirstAnswer = new HttpClient();
+        using var answer = await itsSlowFirstAnswer.PostAsync($"{_maker.Urls[0]}/piu", new StringContent("{}"));
+        _maker.ResetLogEntries();
+    }
+
     [Theory]
     [Trait("Verifies", "HOOKS-009")]
     [Trait("Verifies", "HOOKS-011")]
@@ -116,7 +124,7 @@ public sealed class ToolDeliveriesTests(E2EAppFixture fixture) : ToolPageBrowser
         Assert.DoesNotContain(answer!, held);
         Assert.DoesNotContain(HeaderValue, held);
 
-        _maker.Given(Request.Create().WithPath("/piu").UsingPost()).RespondWith(Response.Create().WithStatusCode(200).WithBody(answer!));
+        await ServerAnswersAsync(answer!);
         await Button("Verify").ClickAsync();
         await Expect(Proof).ToContainTextAsync("Verified — deliveries are on.", new LocatorAssertionsToContainTextOptions { Timeout = LongerThanAServerMayTake });
         await Button("Send a test").ClickAsync();
