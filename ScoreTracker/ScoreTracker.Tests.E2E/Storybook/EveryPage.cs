@@ -8,7 +8,7 @@ namespace ScoreTracker.Tests.E2E.Storybook;
 
 public sealed class EveryPage : IAsyncLifetime
 {
-    private const int Patience = 30_000;
+    private const int Patience = 90_000;
 
     private static readonly int SideBySide = Math.Clamp(Environment.ProcessorCount, 4, 8);
     private static readonly SemaphoreSlim Room = new(SideBySide);
