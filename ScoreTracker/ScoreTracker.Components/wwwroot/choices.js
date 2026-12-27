@@ -13,7 +13,7 @@
     for (const box of boxesOf(set)) {
       const isMine = heard < state.told && state.mine.has(box); wentBack = put(box, isMine ? state.mine.get(box) : holds(box)) || wentBack; if (box.matches(TICK)) box.indeterminate = !isMine && box.dataset.mixed !== undefined;
     }
-    if (set.matches('.piu-range')) PIU.paint(set);
+    if (set.matches('.piu-range')) PIU.paint(set); if (set.matches('.piu-picks')) PIU.named(set);
     if (wentBack) set.dispatchEvent(new CustomEvent('settled', { bubbles: true }));
   };
   const hold = set => { note(set); return stateOf(set).told; };
@@ -40,6 +40,11 @@
     const by = e.target.closest?.(`${TICK}, [data-stays]`), set = by?.closest('[data-one-stays]'); if (!set) return;
     const isLast = by.dataset.stays !== undefined || !by.checked && !all(TICK, set).some(box => box.checked); set.toggleAttribute('data-staying', isLast); if (isLast) e.preventDefault();
   }, true);
+
+  for (const type of ['click', 'input']) document.addEventListener(type, e => {
+    const line = e.target.closest?.('.piu-radios .piu-check .piu-box')?.closest('.piu-check'); if (!line) return;
+    if (type === 'click') e.preventDefault(); const radio = line.querySelector(':scope > input'); if (!radio.checked) radio.click();
+  });
 
   const RADIO = ':is(.piu-seg, .piu-cards, .piu-mix) input[type=radio]'; let focused = null;
   document.addEventListener('pointerdown', () => { focused = null; }, true);

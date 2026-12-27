@@ -1,0 +1,47 @@
+<style>
+.pg-week{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:start}
+.pg-thumb{position:sticky;z-index:var(--layer-dock);bottom:0;margin:.75rem calc(var(--space-4)*-1) calc(var(--space-12)*-1);border-top:1px solid var(--line);background:var(--mix-nav)}
+@@container page (min-width:37.5rem){.pg-week{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pg-week>.piu-deck{order:-1}.pg-boards{overflow-x:clip}.pg-thumb{display:none}}
+.pg-two{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem}
+.pg-two>.piu-deck[data-size=reel]{width:100%;max-width:24.375rem;margin-inline:auto}
+.pg-sheet{padding:.25rem .75rem 1rem}
+.pg-half{width:15rem;max-width:100%;margin-inline:auto}
+.pg-heard{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:.75rem}
+.pg-heard>.piu-deck{width:100%;max-width:24.375rem}
+.pg-heard>p{margin:0}
+</style>
+
+<Example Of="typeof(Examples.WeekDeck.AWeek)" Title="A week, with its boards. Drag the reel, press a chart, swipe a board, or use the arrow keys. With 600 pixels the ladder takes the reel’s place." Flush="true" />
+
+<Section Title="A reel of songs">
+    <p>It scrolls the way everything on a phone scrolls and comes to rest on a chart. The one in the middle is open, also while it’s still moving, and says in words what the others say in numbers. Nobody on it: a dark jacket with a 0.</p>
+    <Example Of="typeof(Examples.WeekDeck.TheReel)" Phone="true" Flush="true" />
+</Section>
+
+<Section Title="A ladder of levels">
+    <p>A line for each level, Singles on the left, Doubles on the right, then Co-op and the Daily Step. The frame slides to the chart that opens.</p>
+    <Example Of="typeof(Examples.WeekDeck.TheLadder)" />
+    <Example Of="typeof(Examples.WeekDeck.InHalfAPhone)" Title="Too narrow for names: the jackets say it, and the last line says Daily." />
+    <Example Of="typeof(Examples.WeekDeck.OnRise)" Title="RISE has half-doubles and no Co-op." />
+</Section>
+
+<Section Title="All of them by name, on a phone">
+    <p>In a dialog the ladder shows at any width. Your place and what the next one takes are under the name.</p>
+    <Example Of="typeof(Examples.WeekDeck.InADialog)" Phone="true" Flush="true" Drawn="true" />
+</Section>
+
+<Section Title="A group is picked">
+    <p>A chart with nobody from the group is switched off: a spine in the reel, dark in the ladder. The reel, a swipe and the arrow keys pass it by, and a press still opens it.</p>
+    <Example Of="typeof(Examples.WeekDeck.OnlyRivals)" />
+</Section>
+
+<Section Title="What the page hears">
+    <p>Once a chart has come to rest, the page hears which one. It can also open one itself.</p>
+    <Example Of="typeof(Examples.WeekDeck.ThePageHears)" Live="true" />
+    <p>A page without a connection listens in its own script, and opens a chart by its attribute.</p>
+    <Snippet Of="WeekDeck/WithoutAConnection" />
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<WeekDeck Deck="picture" Keys="SampleWeek.Keys" Open="@SampleWeek.Open" Mix="MixEnum.Phoenix2" />;
+}

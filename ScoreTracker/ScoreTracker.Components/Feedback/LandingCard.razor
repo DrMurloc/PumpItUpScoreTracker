@@ -24,7 +24,7 @@
         }
         else if (Address != null)
         {
-            <Button Kind="Kind.Primary" Icon="IconName.SignIn" Href="@SignIn.ThenBackTo(Address)">@Yes</Button>
+            <Button Kind="Kind.Primary" Icon="IconName.SignIn" Href="@SignInReturnUrl.Append("/Login", Address)">@Yes</Button>
         }
         else
         {

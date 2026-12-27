@@ -1,0 +1,165 @@
+using System.Globalization;
+using Bunit;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using ScoreTracker.Components;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Storybook;
+using ScoreTracker.Web;
+using Xunit;
+
+namespace ScoreTracker.Tests.Components.Library;
+
+public sealed class WeekDeckTests : ComponentTestBase
+{
+    private static readonly DeckKey Otada = new("s21", SampleCharts.CapriceOfDjOtada) { Players = 17, YourPlace = 6, Sign = PlayerMark.Rival };
+
+    private static readonly DeckKey[] Three = [Otada, new("d21", SampleCharts.IoliteSky) { Players = 1, Sign = PlayerMark.Community }, new("s20", SampleCharts.EightSix)];
+
+    private readonly CultureInfo _language = CultureInfo.CurrentUICulture;
+
+    public WeekDeckTests()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+        Services.AddSingleton<IStringLocalizer>(new StringLocalizer<App>(new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance)));
+        this.RenderInteractive();
+    }
+
+    [Fact]
+    public void AKeySaysItsChartHowManyPlayersYourPlaceAndWhoYouKnowOnIt()
+    {
+        Assert.Equal(["Caprice of DJ Otada, Single 21, 17 players, you’re #6, a rival is on it", "Iolite Sky, Double 21, 1 player, somebody from your communities is on it", "8 6, Single 20, nobody yet"],
+            Aloud(Deck(DeckSize.Reel, Three)));
+    }
+
+    [Fact]
+    public void WhatTheNextPlaceTakesAndACountrymanAreReadToo()
+    {
+        Assert.Equal(["Caprice of DJ Otada, Single 21, 17 players, you’re #6, somebody from Brazil is on it, 3,310 to #5"],
+            Aloud(Deck(DeckSize.Reel, [Otada with { Sign = PlayerMark.None, Country = "Brazil", Flag = SamplePlayers.FlagOf("Brazil"), Hint = "3,310 to #5" }])));
+    }
+
+    [Fact]
+    [Trait("Verifies", "GAMELIB-019")]
+    public void OneThatIsSwitchedOffStaysAndSaysThatNobodyFromTheGroupIsOnIt()
+    {
+        var deck = Deck(DeckSize.Reel, [Otada, new DeckKey("d21", SampleCharts.IoliteSky) { Off = true }], "Rivals");
+
+        Assert.Equal("Iolite Sky, Double 21, Rivals: nobody yet", Aloud(deck)[1]);
+        Assert.Equal("off", deck.Find("[data-key=d21]").GetAttribute("data-is"));
+    }
+
+    [Fact]
+    public void OneChartIsOpenAndItIsTheFirstWhenThePageNamesNone()
+    {
+        Assert.Equal(["d21"], Selected(Deck(DeckSize.Reel, Three, open: "d21")));
+        Assert.Equal(["s21"], Selected(Deck(DeckSize.Reel, Three, open: null)));
+        Assert.Equal(["s21"], Selected(Deck(DeckSize.Reel, Three, open: "s26")));
+    }
+
+    [Fact]
+    public void AWeekWithoutChartsIsAnEmptyRail()
+    {
+        Assert.Empty(Deck(DeckSize.Reel, [], open: null).FindAll(".key"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "GAMELIB-028")]
+    public void TheReelAndTheLadderSayTheSameAboutEveryChart()
+    {
+        foreach (var keys in new[] { SampleWeek.Keys, SampleWeek.KeysOfRivals })
+            Assert.Equal(Aloud(Deck(DeckSize.Reel, keys, SampleWeek.Rivals)), Aloud(Deck(DeckSize.Ladder, keys, SampleWeek.Rivals)));
+    }
+
+    [Fact]
+    public void TheLadderHasALineForEachLevelThenCoOpAndTheDailyStep()
+    {
+        var ladder = Deck(DeckSize.Ladder, [Otada, new("d21", SampleCharts.IoliteSky), new("s19", SampleCharts.Stager), Together("coop2"), Together("coop3"), new("daily", SampleCharts.EightSix) { Daily = true }]);
+
+        Assert.Equal(["21", "20", "19", "Co-op", "Daily"], ladder.FindAll(".level").Select(level => level.TextContent));
+        Assert.Equal(["PlayersSingles", "DoublesPlayers"], ladder.FindAll(".side").Select(side => side.TextContent));
+        Assert.Equal(["s21 0 s", "d21 0 d", "s19 2 s", "coop2 3 s", "coop3 3 d", "daily 4 d"], Places(ladder));
+        Assert.Equal("--lines:5", ladder.Find(".lines").GetAttribute("style"));
+    }
+
+    [Fact]
+    public void MoreChartsThanALineHoldsGoOnTheNextOne()
+    {
+        var ladder = Deck(DeckSize.Ladder, [Otada, new("other", SampleCharts.Infinity), Together("a"), Together("b"), Together("c"), new("daily", SampleCharts.EightSix) { Daily = true }]);
+
+        Assert.Equal(["s21 0 s", "other 1 s", "a 2 s", "b 2 d", "c 3 s", "daily 4 d"], Places(ladder));
+    }
+
+    [Fact]
+    public void OnRiseTheRightSideIsHalfDoubles()
+    {
+        var ladder = RenderComponent<WeekDeck>(p => p.Add(d => d.Deck, "week").Add(d => d.Keys, SampleWeek.KeysOnRise).Add(d => d.Open, SampleWeek.Open).Add(d => d.Size, DeckSize.Ladder).Add(d => d.Mix, MixEnum.Rise));
+
+        Assert.Equal("H. DoublesPlayers", ladder.FindAll(".side")[1].TextContent);
+        Assert.Empty(ladder.FindAll(".level[data-word]"));
+        Assert.Contains("d21 6 d", Places(ladder));
+    }
+
+    [Fact]
+    public void WhatTheNextPlaceTakesIsUnderTheNameAndInTheTip()
+    {
+        var key = Deck(DeckSize.Ladder, [Otada with { Hint = "3,310 to #5" }, new DeckKey("daily", SampleCharts.EightSix) { Daily = true, Hint = "Your best would be #4" }]).FindAll(".key");
+
+        Assert.Equal(["Caprice of DJ OtadaYou #6 · 3,310 to #5", "Daily StepYour best would be #4"], key.Select(each => each.QuerySelector(".name")!.TextContent));
+        Assert.Equal(["Caprice of DJ Otada · 3,310 to #5", "8 6 · Your best would be #4"], key.Select(each => each.GetAttribute("data-tip")));
+    }
+
+    [Theory]
+    [InlineData(DeckSize.Reel)]
+    [InlineData(DeckSize.Ladder)]
+    public async Task ThePageHearsWhichChartCameToRest(DeckSize size)
+    {
+        var heard = "";
+        var deck = RenderComponent<WeekDeck>(p => p.Add(d => d.Deck, "week").Add(d => d.Keys, Three).Add(d => d.Open, "s21").Add(d => d.Size, size).Add(d => d.Mix, MixEnum.Phoenix2).Add(d => d.OpenChanged, open => heard = open));
+        Assert.Equal("0", deck.Find(".piu-deck").GetAttribute("data-heard"));
+
+        await deck.Find(".piu-deck").TriggerEventAsync("onchartopened", new ChartOpenedEventArgs { Open = "s20", Number = 3 });
+
+        Assert.Equal("s20", heard);
+        Assert.Equal("3", deck.Find(".piu-deck").GetAttribute("data-heard"));
+    }
+
+    [Theory]
+    [InlineData("en-US", "|17|\u00a0players", "You\u00a0|#6|", "|Daily|\u00a0Step")]
+    [InlineData("ja-JP", "|17|\u4eba", "|6\u4f4d|", "|\u30c7\u30a4\u30ea\u30fc|\u30b9\u30c6\u30c3\u30d7")]
+    [InlineData("fr-FR", "|17|\u00a0joueurs", "Vous\u00a0|#6|", "Pas\u00a0|du Jour|")]
+    public void TheNumbersStandAloneAndTheWordsAroundThemComeOutAsAJacketOpens(string language, string players, string you, string daily)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+
+        var deck = Deck(DeckSize.Reel, [Otada with { Daily = true }]);
+
+        Assert.Equal((players, you, daily), (Parted(deck, ".n"), Parted(deck, ".you"), Parted(deck, ".day")));
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        CultureInfo.CurrentUICulture = _language;
+        base.Dispose(disposing);
+    }
+
+    private static DeckKey Together(string id) => new(id, SampleCharts.EightSix with { Type = ChartType.CoOp, Level = 2 });
+
+    private static string[] Places(IRenderedFragment ladder) => ladder.FindAll(".key").Select(key => $"{key.GetAttribute("data-key")} {key.GetAttribute("style")!["--at:".Length..]} {key.GetAttribute("data-t")}").ToArray();
+
+    private static string Parted(IRenderedFragment deck, string part)
+    {
+        var words = deck.Find(part).ChildNodes.Where(node => node.TextContent.Trim('\r', '\n', '\t', ' ').Length > 0).ToArray();
+        var number = Array.FindIndex(words, node => node.NodeType == AngleSharp.Dom.NodeType.Text);
+        return string.Join('|', string.Concat(words[..number].Select(node => node.TextContent)), words[number].TextContent, string.Concat(words[(number + 1)..].Select(node => node.TextContent)));
+    }
+
+    private static string[] Selected(IRenderedFragment deck) => deck.FindAll("[aria-selected=true][tabindex='0']").Select(key => key.GetAttribute("data-key")!).ToArray();
+
+    private static string[] Aloud(IRenderedFragment deck) => deck.FindAll(".key > .piu-hide").Select(key => key.TextContent).ToArray();
+
+    private IRenderedComponent<WeekDeck> Deck(DeckSize size, IReadOnlyList<DeckKey> keys, string? group = null, string? open = "s21") =>
+        RenderComponent<WeekDeck>(p => p.Add(d => d.Deck, "week").Add(d => d.Keys, keys).Add(d => d.Open, open).Add(d => d.Size, size).Add(d => d.Mix, MixEnum.Phoenix2).Add(d => d.Group, group));
+}

@@ -1,0 +1,11 @@
+<RadioList lang="fr" Label="Ce qui fait briller un score" Items="_rules" Value="GlowRule.UnderPointsToNextGrade">
+    <Box Context="rule"><NumberField T="int" Inline="true" Label="points" Min="1" Max="5000" Value="@(rule == GlowRule.TopPercent ? 10 : 1000)" /></Box>
+</RadioList>
+
+@code {
+    private static readonly Choice<GlowRule>[] _rules =
+    [
+        new(GlowRule.TopPercent, "Top {0} %") { Note = "De vos pairs." }, new(GlowRule.UnderPointsToNextGrade, "À moins de {0} points du grade suivant") { Note = "Pas besoin de pairs." },
+        new(GlowRule.PerfectGames, "Perfect Games seulement") { Note = "Un 1 000 000 brille. Rien d’autre." }
+    ];
+}

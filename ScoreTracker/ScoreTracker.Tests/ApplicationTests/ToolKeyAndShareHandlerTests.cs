@@ -626,6 +626,24 @@ public sealed class ToolKeyAndShareHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHARE-007")]
+    public async Task TheToolsReadingAPlayerAreNamedInOneQuestionInTheOrderOfTheirNames()
+    {
+        var direct = Guid.NewGuid();
+        var pooled = Guid.NewGuid();
+        _tools.Setup(t => t.GetToolsReaching(MakerId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ToolsReaching(new[] { direct }, new[] { new PooledTool(pooled, OtherMakerId), new PooledTool(Guid.NewGuid(), Guid.NewGuid()) }));
+        MakersWithDiscord(OtherMakerId);
+        _tools.Setup(t => t.GetNames(It.Is<IReadOnlyCollection<Guid>>(ids => ids.ToHashSet().SetEquals(new[] { direct, pooled })),
+            It.IsAny<CancellationToken>())).ReturnsAsync(new[] { "rank bot", "Arrow Count" });
+
+        var names = await AccessSaga().Handle(new GetToolsReadingMeQuery(), CancellationToken.None);
+
+        Assert.Equal(new[] { "Arrow Count", "rank bot" }, names);
+        _tools.Verify(t => t.GetTool(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     [Trait("Verifies", "CONSOLE-014")]
     public async Task AToolRecordCarriesTheMakersLinkedDiscordAccount()
     {
