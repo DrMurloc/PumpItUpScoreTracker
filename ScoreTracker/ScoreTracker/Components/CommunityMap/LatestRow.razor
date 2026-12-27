@@ -1,0 +1,38 @@
+<div class="cm-tick" data-cm-tick hidden>
+    <span data-cm-face></span>
+    <div class="who">
+        <PlayerName Player="@(new PlayerCard("…") { Href = "/" })" Face="false" Flag="false" Mark="PlayerMark.You" data-cm-name />
+        <span class="when"><span data-cm-ago></span><span data-cm-from>, <button type="button" data-cm-visit="" data-local></button></span></span>
+    </div>
+    <div class="did" data-cm-did></div>
+    <span class="steps">
+        <IconButton Icon="IconName.Previous" Size="LibrarySize.Small" ShowsName="false" Label="@L["The one after"]" data-cm-step="-1" data-local />
+        <IconButton Icon="IconName.Watch" Size="LibrarySize.Small" ShowsName="false" Label="@L["Go on by itself"]" data-cm-goes data-local />
+        <IconButton Icon="IconName.Paused" Size="LibrarySize.Small" ShowsName="false" Label="@L["Communities: Stop"]" data-cm-stops data-local />
+        <IconButton Icon="IconName.Next" Size="LibrarySize.Small" ShowsName="false" Label="@L["The one before"]" data-cm-step="1" data-local />
+    </span>
+</div>
+<p class="cm-then" data-cm-then hidden><b data-cm-day></b><span class="cm-own" data-cm-own></span></p>
+<ul class="cm-next" data-cm-next hidden></ul>
+<div hidden data-cm-pool>
+    <PlayerFace Player="@(new PlayerCard("…"))" Size="ArtSize.Tile" data-cm-pattern="face" />
+    <ul>
+        <li data-cm-pattern="next"><span data-cm-face></span><b translate="no"></b><span class="from"></span><small></small></li>
+    </ul>
+    <button type="button" data-cm-pattern="home" data-cm-visit="" data-local></button>
+    <Icon Name="IconName.Titles" data-cm-pattern="Titles" />
+    <Icon Name="IconName.Popularity" data-cm-pattern="Pumbility" />
+    <Icon Name="IconName.Done" data-cm-pattern="Passes" />
+    @foreach (var (win, at) in Lines.Select((win, at) => (win, at)))
+    {
+        <div @key="win" data-cm-pattern="@($"line-{at}")"><WinLine Win="win" Mix="Mix" Chart="@(win.ChartId is { } id ? Charts.GetValueOrDefault(id) : null)" /></div>
+    }
+</div>
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<SignificantWin> Lines { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public IReadOnlyDictionary<Guid, Chart> Charts { get; set; } = null!;
+}

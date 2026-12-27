@@ -1,0 +1,76 @@
+<ListRow id="@Its.Id" data-roomy Title="@Its.Name" Aside="@L["by {0}", Its.OwnerName]" Note="@WhatItLacks" Off="Tool.IsMakerBanned" IsOpen="IsOpen" OnClick="OnPress">
+    <Lead><LineEnd Id="@Its.Id.ToString()" From="@(Tool.Line == LineKind.Shared ? "all" : "own")" Kind="Tool.Line"><Monogram Name="@Its.Name" Size="ArtSize.Tile" /></LineEnd></Lead>
+    <End>
+        @if (Tool.IsOnlyASite)
+        {
+            <Tag Words="@L["Site only"]" />
+        }
+        @if (Tool.IsMakerBanned)
+        {
+            <Tag Words="@L["Maker banned"]" Tone="Tone.Danger" />
+        }
+        <Tag Words="@Listing.Words" Tone="Listing.Tone" />
+        @if (!Tool.IsOnlyASite)
+        {
+            <span>@(Its.ConnectedPlayers == 1 ? L["{0} player", 1] : L["{0} players", Its.ConnectedPlayers.ToString("N0")])</span>
+        }
+    </End>
+    <Actions>
+        @if (Tool.IsMakerBanned)
+        {
+            <Button Size="LibrarySize.Small" Busy="_isLifting" OnClick="LiftAsync">@L["Lift ban"]</Button>
+        }
+        <Button Size="LibrarySize.Small" Href="@($"/Developers/{Its.Id}")">@L["Manage"]</Button>
+    </Actions>
+    <Under>
+        <div class="ct-about">
+            @if (string.IsNullOrWhiteSpace(Its.Description))
+            {
+                <p class="quiet">@L["Its maker hasn’t said what it does."]</p>
+            }
+            else
+            {
+                <p>@Its.Description</p>
+            }
+            <ToolFacts Tool="Tool" />
+            @if (!Tool.IsMakerBanned)
+            {
+                <div class="ct-acts"><Button Size="LibrarySize.Small" Tone="Tone.Danger" Opens="@BanMaker.DialogId">@L["Ban {0}", Its.OwnerName]</Button></div>
+            }
+        </div>
+    </Under>
+</ListRow>
+
+@code {
+    private bool _isLifting;
+
+    [Parameter] [EditorRequired] public ReviewedTool Tool { get; set; } = null!;
+
+    [Parameter] public bool IsOpen { get; set; }
+
+    [Parameter] public EventCallback OnPress { get; set; }
+
+    [Parameter] [EditorRequired] public Func<Task> OnLift { get; set; } = null!;
+
+    private ToolRecord Its => Tool.Tool;
+
+    private (string Words, Tone Tone) Listing => ToolPages.ToolStanding.ListingOf(Its.Visibility, L);
+
+    private string? WhatItLacks
+    {
+        get
+        {
+            var lacks = new List<string>();
+            if (Tool.WaitsForDiscord) lacks.Add(L["No Discord linked, so it takes nobody"]);
+            if (string.IsNullOrWhiteSpace(Its.RepositoryUrl)) lacks.Add(L["No source published"]);
+            return lacks.Count == 0 ? null : string.Join(" · ", lacks);
+        }
+    }
+
+    private async Task LiftAsync()
+    {
+        _isLifting = true;
+        await OnLift();
+        _isLifting = false;
+    }
+}

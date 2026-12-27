@@ -271,7 +271,8 @@
   const leave = () => { const { bar, go } = going; end(); isFree = true; tell(bar, 'go'); go?.(); };
   const save = async bar => {
     if ($('[data-save]', bar).matches('[aria-busy=true]') || !await PIU.heard(homeOf(bar))) return;
-    const wrong = wrongAt(bar); if (wrong.some(each => each.matches(BY_ITSELF))) { stop(bar, wrong.length); goToTheFirst(bar); return; }
+    const wrong = wrongAt(bar); if (wrong.some(each => each.matches(BY_ITSELF))) { stop(bar, wrong.length); }
+    if (wrong.length) { goToTheFirst(bar); return; }
     if (WORTH_SAVING.includes(bar.dataset.state)) { of(bar).wants = true; tell(bar, 'save'); }
   };
 

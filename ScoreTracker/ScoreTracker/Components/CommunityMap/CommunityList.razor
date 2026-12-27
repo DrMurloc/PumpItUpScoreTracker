@@ -1,0 +1,158 @@
+@using System.Globalization
+@inject IDateTimeOffsetAccessor Clock
+
+<Panel Title="@L["All communities"]" Note="@(Answers.IsDark ? null : L["What each one gained in the last 7 days"].Value)" Flush="true">
+    <div class="cm-tools">
+        <TextField Label="@L["Find a community"]" InputType="TextType.Search" Value="@_find" ValueChanged="find => _find = find" />
+        <Select T="ListOrder" Label="@L["Order"]" Items="Orders" @bind-Value="_order" data-cm-order />
+    </div>
+    <ul class="cm-rows">
+        @if (Places.Count > 0)
+        {
+            <li class="cm-onmap">
+                <span>@L["On the map"]</span>
+                @foreach (var place in Places)
+                {
+                    <button @key="place.Key" type="button" data-cm-visit="@place.Key" data-local><PlaceMark Group="place" />@place.Name</button>
+                }
+            </li>
+        }
+        @foreach (var community in Shown)
+        {
+            var (group, record, week) = (community, community.Community!, community.Counted.Activity.LastSevenDays);
+            var players = week[ActivityStat.Played].Sum;
+            <li @key="group.Key" class="cm-row">
+                <LightDisc Lights="group.Counted.Players" Bright="week[ActivityStat.Played].Bright" Lit="week[ActivityStat.Played].Lit" HasYou="group.IsYourOwn" Size="44" />
+                <div class="who">
+                    <a class="cm-name" href="@group.Ranking">@group.Name</a>
+                    <span class="meta">@L.Members(group.Counted.Players)</span>
+                    @if (Gains(week).ToArray() is { Length: > 0 } gains)
+                    {
+                        <span class="cm-own">@foreach (var (stat, sum) in gains) {<span data-cm-on="@(stat == Sorted ? "" : null)">@InBold(StatWords.Of(stat, L).For(sum), StatWords.Figure(stat, sum))</span>}</span>
+                    }
+                    <span class="tags">
+                        <Tag Icon="@(record.Privacy switch { CommunityPrivacyType.Private => IconName.Private, CommunityPrivacyType.PublicWithCode => IconName.Key, _ => IconName.OfficialPlace })" Words="@L.NameOf(record.Privacy)" />
+                        @if (L.NameOf(record.YourRole) is { } role)
+                        {
+                            <Tag Words="@role" />
+                        }
+                        @if (record.YourPlace is { } place)
+                        {
+                            <Tag Words="@L["You’re #{0}", place.Place]" data-cm-you />
+                        }
+                    </span>
+                </div>
+                <div class="lit">
+                    @if (players > 0)
+                    {
+                        <b>@players.ToString("N0")</b>
+                        <small>@(players == 1 ? L["Communities: played (one)"] : L["Communities: played"])</small>
+                    }
+                    @if (record.LastPlayedAt is { } last)
+                    {
+                        <small>@L.Ago(Clock.Now - last)</small>
+                    }
+                </div>
+                @if (Answers.Reader != null && group.CanBeJoined)
+                {
+                    <Button Size="LibrarySize.Small" Busy="@(group.Key == Joining)" aria-label="@L["Join {0}", group.Name]" OnClick="() => OnJoin.InvokeAsync(group)">@L["Join"]</Button>
+                }
+            </li>
+        }
+        @if (Found.Count == 0 && Places.Count == 0)
+        {
+            <li class="cm-none">@L["No community is called “{0}”.", _find.Trim()]</li>
+        }
+    </ul>
+    @if (Shown.Count < Found.Count)
+    {
+        <div class="cm-more"><Button Kind="Kind.Quiet" OnClick="() => _isWhole = true">@L["Communities: Show all {0}", Found.Count]</Button></div>
+    }
+</Panel>
+
+@code {
+    private const int AtFirst = 10;
+    private const int MostPlaces = 5;
+    private const int LeastToFindAPlace = 2;
+
+    private string _find = "";
+    private ListOrder _order;
+    private bool _isWhole;
+
+    [Parameter] [EditorRequired] public MapAnswers Answers { get; set; } = null!;
+
+    [Parameter] public string? Joining { get; set; }
+
+    [Parameter] public EventCallback<MapGroup> OnJoin { get; set; }
+
+    private enum ListOrder
+    {
+        LatestFirst,
+        MostMembers,
+        ByName,
+        MostPlayers,
+        MostTitles,
+        MostPumbility,
+        MostPasses,
+        MostFolders,
+        MostLevels
+    }
+
+    private ActivityStat? Sorted => _order switch
+    {
+        ListOrder.MostPlayers => ActivityStat.Played,
+        ListOrder.MostTitles => ActivityStat.Titles,
+        ListOrder.MostPumbility => ActivityStat.Pumbility,
+        ListOrder.MostPasses => ActivityStat.Passes,
+        ListOrder.MostFolders => ActivityStat.Folders,
+        ListOrder.MostLevels => ActivityStat.Levels,
+        _ => null
+    };
+
+    private IReadOnlyList<Choice<ListOrder>> Orders => new[]
+        {
+            (Order: ListOrder.LatestFirst, Words: L["Latest first"], Stat: (ActivityStat?)null),
+            (ListOrder.MostMembers, L["Most members"], null),
+            (ListOrder.ByName, L["A to Z"], null),
+            (ListOrder.MostPlayers, L["Most players"], ActivityStat.Played),
+            (ListOrder.MostTitles, L["Most titles"], ActivityStat.Titles),
+            (ListOrder.MostPumbility, L["Most PUMBILITY gained"], ActivityStat.Pumbility),
+            (ListOrder.MostPasses, L["Most new passes"], ActivityStat.Passes),
+            (ListOrder.MostFolders, L["Most folders cleared"], ActivityStat.Folders),
+            (ListOrder.MostLevels, L["Most levels reached"], ActivityStat.Levels)
+        }
+        .Where(each => each.Stat is not { } stat || Answers.Stats.Contains(stat))
+        .Select(each => new Choice<ListOrder>(each.Order, each.Words)).ToArray();
+
+    private IReadOnlyList<MapGroup> Found
+    {
+        get
+        {
+            var fits = Answers.Communities.Where(community => Fits(community.Name));
+            var sorted = Sorted;
+            return (_order switch
+            {
+                ListOrder.ByName => fits.OrderBy(community => community.Name, StringComparer.CurrentCultureIgnoreCase),
+                ListOrder.MostMembers => fits.OrderByDescending(community => community.Counted.Players),
+                _ => fits.OrderByDescending(community => sorted is { } stat ? community.Counted.Activity.LastSevenDays[stat].Sum : 0)
+                    .ThenByDescending(community => community.Community!.LastPlayedAt).ThenByDescending(community => community.Counted.Players)
+            }).ToArray();
+        }
+    }
+
+    private IReadOnlyList<MapGroup> Shown => _isWhole || _find.Trim().Length > 0 ? Found : Found.Take(AtFirst).ToArray();
+
+    private IReadOnlyList<MapGroup> Places => _find.Trim().Length < LeastToFindAPlace
+        ? []
+        : Answers.OnTheMap.SelectMany(place => place.Inside.Prepend(place)).Where(place => place.IsPlace && Fits(place.Name))
+            .OrderByDescending(place => IsAt(place.Name) == 0).Take(MostPlaces).ToArray();
+
+    private bool Fits(string name) => IsAt(name) >= 0;
+
+    private int IsAt(string name) => CultureInfo.InvariantCulture.CompareInfo.IndexOf(name, _find.Trim(), CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace);
+
+    private IEnumerable<(ActivityStat Stat, double Sum)> Gains(ActivityMoment week) =>
+        Answers.Stats.Where(stat => stat != ActivityStat.Played).Select(stat => (stat, week[stat].Sum)).Where(gain => gain.Sum > 0);
+
+    private static RenderFragment InBold(string words, string figure) => @<text>@words.Split("{0}")[0]<b>@figure</b>@words[(words.IndexOf("{0}", StringComparison.Ordinal) + 3)..]</text>;
+}

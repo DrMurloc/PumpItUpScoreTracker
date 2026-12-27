@@ -900,6 +900,18 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
             .ToArray();
     }
 
+    public async Task<RecordDates?> GetRecordDates(Guid userId, CancellationToken cancellationToken = default)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await database.Set<PhoenixRecordEntity>()
+            .Where(p => p.UserId == userId)
+            .Select(p => p.RecordedDate)
+            .Concat(database.Set<BestAttemptEntity>().Where(b => b.UserId == userId).Select(b => b.RecordedDate))
+            .GroupBy(_ => 1)
+            .Select(dates => new RecordDates(dates.Min(), dates.Max()))
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
     public async Task DeleteRecord(MixEnum mix, Guid userId, Guid chartId,
         SeasonId season, CancellationToken cancellationToken = default)
     {

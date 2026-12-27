@@ -9,3 +9,21 @@
 <Fold Title="What gets imported" Open="true" RememberAs="Fold__WhatGetsImported">
     <p class="piu-text">Your new and improved scores. On a chart you’ve never passed, your best break becomes your record. A pass always wins.</p>
 </Fold>
+<Fold Title="Recent imports" Note="5 imports" RememberAs="Fold__RecentImports">
+    <Table Label="Recent imports" Columns="_columns" Items="_imports" />
+</Fold>
+
+@code {
+    private static readonly Column<Import>[] _columns =
+    [
+        new("Started", import => import.Started), new("Mix", _ => "Phoenix 2") { Drop = 2 }, new("Type", import => import.Type) { Drop = 2 }, new("Took", import => import.Took) { Number = true, Drop = 1 },
+        new("Scores", import => import.Scores) { Number = true }, new("Result", import => @<Tag Words="@(import.Scores == null ? "Sign-in refused" : "Finished")" Tone="@(import.Scores == null ? Tone.Caution : Tone.Good)" />)
+    ];
+
+    private static readonly Import[] _imports =
+    [
+        new("21 Oct, 9:42 am", "Import", "0:48", 20), new("18 Oct, 9:07 pm", "Import", "0:51", 28), new("18 Oct, 9:05 pm", "Import", "0:04", null), new("11 Oct, 5:30 pm", "Import", "0:46", 19), new("2 Oct, 8:15 pm", "Deep scan", "14:22", 1_204)
+    ];
+
+    private sealed record Import(string Started, string Type, string Took, int? Scores);
+}

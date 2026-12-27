@@ -1,0 +1,13 @@
+@using ScoreTracker.Components
+@using ScoreTracker.SharedKernel.Models
+@using ScoreTracker.SharedKernel.ValueTypes
+@inherits StateField
+
+@if (IsAsked)
+{
+    <Select T="UsState?" Label="@L["State"]" NoneWords="@L["No state"]" Note="@L["Whoever sees your country sees your state too."]" Items="States" Value="State" ValueChanged="StateChanged" />
+}
+
+@code {
+    private static readonly IReadOnlyList<Choice<UsState?>> States = Places.States.Select(state => new Choice<UsState?>(state, state.Name)).ToArray();
+}

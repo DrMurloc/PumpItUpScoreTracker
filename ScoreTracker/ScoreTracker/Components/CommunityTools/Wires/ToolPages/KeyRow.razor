@@ -1,0 +1,33 @@
+@inject IMediator Mediator
+
+<ListRow Title="@Key.Name" Aside="@($"…{Key.Last4}")" TagWords="@End?.Words" Tone="@(End?.Tone ?? Tone.Plain)">
+    <Lead><Icon Name="IconName.Key" /></Lead>
+    <ChildContent>
+        @if (TurnedAway > 0) {@(TurnedAway == 1 ? L["Turned away {0} time in 24 hours: it asked more than 600 times in a minute.", 1] : L["Turned away {0} times in 24 hours: it asked more than 600 times in a minute.", TurnedAway.ToString("N0")])@(" ")}
+        @if (Key.LastUsedAt is { } used) {<Time At="used" Prefix="@L["Last used {0}"]" />} else {@L["Never used"]}
+        @(" · ")
+        @if (Key.ExpiresAt is { } end) {<Time At="end" As="TimeStyle.Date" Prefix="@(End?.Tone == Tone.Danger ? L["Expired {0}"] : L["Expires {0}"])" />} else {@L["Never expires"]}
+    </ChildContent>
+    <Actions>
+        <ConfirmButton Kind="Kind.Quiet" Size="LibrarySize.Small" Question="@L["Revoke {0}?", Key.Name]" Note="@L["Anything still using this key starts getting 401 the moment you confirm, and it cannot be un-revoked — you would create a new one."]"
+                       Yes="@L["Revoke key"]" No="@L["Keep it"]" OnConfirm="RevokeAsync">@L["Revoke"]</ConfirmButton>
+    </Actions>
+</ListRow>
+
+@code {
+    private static readonly TimeSpan OneDay = TimeSpan.FromDays(1);
+
+    [CascadingParameter] public ToolPage Page { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public ApiKeyRecord Key { get; set; } = null!;
+
+    private (string Words, Tone Tone)? End => Page.Standing.EndOf(Key);
+
+    private int TurnedAway => Page.Standing.Ran.TurnedAwayWithin(OneDay, Key);
+
+    private Task RevokeAsync() => Page.InTurnAsync(async () =>
+    {
+        await Mediator.Send(new RevokeToolApiKeyCommand(Page.Address.ToolId, Key.Id));
+        if (Page.NewKey?.Id == Key.Id) Page.ShowOnce(null);
+    });
+}

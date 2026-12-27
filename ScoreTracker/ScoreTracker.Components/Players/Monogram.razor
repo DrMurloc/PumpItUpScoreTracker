@@ -38,7 +38,7 @@
 
     private static bool StandsAlone(int letter) => letter is >= 0x1100 and <= 0x11ff or >= 0x3040 and <= 0x30ff or >= 0x3130 and <= 0x318f or >= 0x3400 and <= 0x9fff or >= 0xac00 and <= 0xd7af or >= 0x20000;
 
-    private static uint HueOf(string name)
+    internal static uint HueOf(string name)
     {
         var hash = Start;
         foreach (var letter in name.Trim().ToLowerInvariant().EnumerateRunes()) hash = unchecked((hash ^ (uint)letter.Value) * Step);

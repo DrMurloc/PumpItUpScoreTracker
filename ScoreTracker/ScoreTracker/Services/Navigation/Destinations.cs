@@ -600,7 +600,7 @@ public static class Destinations
             Icons.Material.Filled.AccountCircle,
             (l, _) => new(l["Choose an avatar"], l["Change the picture beside your name"],
                 l["Search words: account-choose-an-avatar"]))
-            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, "/Account?tab=profile") },
+            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("name")) },
         new("account-download-scores", "/Account", DestinationGroup.Account,
             Icons.Material.Filled.Download,
             (l, _) => new(l["Download Scores"], l["Your scores on this mix as a spreadsheet"],

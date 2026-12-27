@@ -15,14 +15,14 @@ internal sealed class CommunityPlayerSaga :
     IRequestHandler<GetCommunityCoOpCompletionQuery, IReadOnlyDictionary<Guid, double>>
 {
     private readonly IChartRepository _charts;
-    private readonly ICommunityRepository _communities;
     private readonly ICurrentUserAccessor _currentUser;
+    private readonly CommunityFinder _finder;
     private readonly IScoreReader _scores;
 
-    public CommunityPlayerSaga(ICommunityRepository communities, ICurrentUserAccessor currentUser,
+    public CommunityPlayerSaga(CommunityFinder finder, ICurrentUserAccessor currentUser,
         IScoreReader scores, IChartRepository charts)
     {
-        _communities = communities;
+        _finder = finder;
         _currentUser = currentUser;
         _scores = scores;
         _charts = charts;
@@ -56,7 +56,7 @@ internal sealed class CommunityPlayerSaga :
 
     private async Task<Community> GuardCommunity(Name communityName, CancellationToken cancellationToken)
     {
-        var community = await _communities.GetCommunityByName(communityName, cancellationToken)
+        var community = await _finder.Find(communityName, cancellationToken)
                         ?? throw new CommunityNotFoundException();
         if (community.PrivacyType == CommunityPrivacyType.Private &&
             !(_currentUser.IsLoggedIn && community.MemberIds.Contains(_currentUser.User.Id)))

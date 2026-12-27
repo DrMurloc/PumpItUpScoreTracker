@@ -1,0 +1,12 @@
+@if (Said.At is { } at)
+{
+    <Time At="at" As="Said.As" Prefix="@Said.Words" />
+}
+else
+{
+    @Said.Words
+}
+
+@code {
+    [Parameter] [EditorRequired] public Said Said { get; set; } = null!;
+}

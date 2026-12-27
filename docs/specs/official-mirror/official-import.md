@@ -319,7 +319,7 @@ but cannot be unlocked (see IMPORT-016).
 
 ### Requirement: IMPORT-018 A game tag another account carries invites a merge
 When the card chosen on the page carries a game tag that another PIU Scores account also carries, the page MUST say
-"An account with game tag {0} already exists, is that you?" with Review and merge, which opens the merge wizard on that
+"An account with game tag {0} already exists, is that you?" with Review and merge, which opens the merge on that
 account and comes back to Import Scores (see MERGE-002).
 
 #### Scenario: a second account

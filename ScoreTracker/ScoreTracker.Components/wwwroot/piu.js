@@ -72,7 +72,7 @@
     if (e.newState === 'open') place(box, by); by.setAttribute('aria-expanded', String(e.newState === 'open'));
   }, true);
 
-  const EVENTS = ['openchanged', 'folderpicked', 'writing', 'tickasked', 'picked', 'filegiven', 'savestopped', 'savetouched', 'chartopened'], said = new Map();
+  const EVENTS = ['openchanged', 'folderpicked', 'writing', 'tickasked', 'picked', 'filegiven', 'savestopped', 'savetouched', 'chartopened', 'switched', 'lightpicked'], said = new Map();
   document.addEventListener('DOMContentLoaded', () => EVENTS.forEach(name => window.Blazor?.registerCustomEventType(name, { createEventArgs: e => e.detail })));
   const say = ({ to, id, open }) => to.dispatchEvent(new CustomEvent('openchanged', { bubbles: true, detail: { id, open } }));
   const tell = (to, id, open) => { const last = { to, id, open }; said.set(`${to.id}/${id}`, last); say(last); };
@@ -95,5 +95,14 @@
     ask(by.dataset.asks, open);
   });
 
-  window.PIU = { arrives, openerOf, spotOf, place, tell, forget, afterADrop };
+  const isPlain = e => e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
+  const A_FRAME = 300, NO_FRAMES = 60; let followed = null, isLeaving = false;
+  const follow = link => {
+    let isOver = false; const go = () => { if (isOver) return; isOver = true; followed = link; link.click(); followed = null; isLeaving = true; };
+    requestAnimationFrame(() => setTimeout(go)); setTimeout(go, isLeaving ? NO_FRAMES : A_FRAME);
+  };
+  const isFollowed = link => link === followed, isOnItsWay = () => isLeaving;
+  addEventListener('pageshow', () => { isLeaving = false; });
+
+  window.PIU = { arrives, openerOf, spotOf, place, tell, forget, afterADrop, isPlain, follow, isFollowed, isOnItsWay };
 })();

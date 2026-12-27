@@ -1,0 +1,188 @@
+@namespace ScoreTracker.Components
+@attribute [Says("It takes its numbers from the graph inside it: the table, the key and what’s read at a point are never typed twice.")]
+@attribute [AnswersKey("←  →", "The point before or after, once the graph has the focus.")]
+@attribute [AnswersKey("Home  End", "The first and the last point.")]
+@attribute [AnswersKey("Esc", "Lets go of the point.")]
+@attribute [ReadsVariable("--graph-h", "15rem", "How high the graph is with the words under it.")]
+@inject IStringLocalizer L
+
+<section @attributes="More" class="piu-panel piu-graphcard" aria-labelledby="@_id" data-size="@Size.Word()" data-load="@Load.Word()" aria-busy="@(Load == Load.Ready ? null : "true")" inert="@(Load == Load.Replacing)" data-bare="@((Answer == null && !Waits).When())" data-tall="@((Shown?.IsTall == true).When())" data-newest="@((Shown?.HasNewestFirst == true).When())"><div class="part">
+    <header class="top">
+        <h3 class="title" id="@_id" aria-label="@(HasHelp ? Title : null)">@Lead<span>@Title@if (HasHelp) {@(" ")<CascadingValue Value="_showTheNumbers" IsFixed="true"><HelpTip Label="@Title" Text="@(Help ?? "")" data-how /></CascadingValue>}</span></h3>
+        @if (Shown != null)
+        {
+            <button type="button" class="piu-btn back" data-kind="quiet" data-size="small" data-turn data-local style="--need:@RoomForTheWayBack.Rem()">@IconArt.Draw(Shown.Kind == "line" ? "show-chart" : "bar-chart")<span class="label">@L["Show the graph"]</span></button>
+        }
+        @if (Waits)
+        {
+            <div class="answer"><span class="piu-skel"></span></div>
+        }
+        else if (Answer != null)
+        {
+            <div class="answer">@Answer</div>
+        }
+        @if (Shown != null)
+        {
+            <div class="read" aria-hidden="true" @key="_said" data-many="@((Shown.ReadKeys.Count > 1).When())" style="@(Shown.ReadKeys.Count > 1 ? RoomToRead(Shown) : null)">@ReadAt(Shown, Shown.Rows[^1])</div>
+        }
+    </header>
+    <div class="body">
+        @if (Waits || TooFew == null)
+        {
+            <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+        }
+        @if (Shown == null && !Waits)
+        {
+            <div class="few">@(TooFew ?? L["Nothing here yet."])</div>
+        }
+        else if (Shown != null)
+        {
+            <div class="numbers" tabindex="-1" role="group" aria-labelledby="@_id" data-short="@((Shown.Rows.Max(row => Letters.Ems(row.Name)) < ShortNames).When())" data-wide="@((Shown.Heads.Count > FewHeads).When())">@TableOf(Shown)</div>
+        }
+    </div>
+    @if (Known.Count > 0 || Cut != null)
+    {
+        <div class="under">
+            @if (Known.Count > 0)
+            {
+                <div class="keys" role="group" aria-label="@L["Graph: Key"]">@if (Waits) {<span class="piu-skel"></span>} else {@foreach (var key in Known) {@KeyOf(key)}}</div>
+            }
+            @if (Cut != null)
+            {
+                <span class="cut">@Cut</span>
+            }
+        </div>
+    }
+    @if (Foot != null)
+    {
+        <div class="more">@Foot</div>
+    }
+</div></section>
+
+@code {
+    private const int ShortNames = 5;
+    private const int FewHeads = 4;
+    private const int ManyKeys = 3;
+    private const int LinesThatCanGo = 12;
+
+    private readonly string _id = $"graph-{Guid.NewGuid():N}"[..14];
+    private readonly List<GraphBase> _graphs = [];
+
+    private HelpAct _showTheNumbers = null!;
+    private GraphNumbers? _numbers;
+    private int _said;
+    private int _handedOver;
+    private int _taken;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What is drawn: “PUMBILITY”, “Scores on Odin D23, by level”.")]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    [Says("What it says, in one sentence: “Up 397 since 29 July.” Leave it out where a number above already says it.")]
+    public string? Answer { get; set; }
+
+    [Parameter]
+    [Says("Mark, words, and whether it’s on. None with one line. Lines bring their own: hand them in to add You, or, with a line’s own name, to let it be taken away. Bars don’t: name their pieces here, each with its color.")]
+    public IReadOnlyList<GraphKey> Keys { get; set; } = [];
+
+    [Parameter]
+    [Says("How to read it, behind the “?”.")]
+    public HelpText? Help { get; set; }
+
+    [Parameter]
+    [Says("`First` keeps the height, `Refreshing` keeps the old graph.")]
+    public Load Load { get; set; }
+
+    [Parameter]
+    [Says("Stands in the graph’s place: “Needs 10 passes, you have 4.”")]
+    public string? TooFew { get; set; }
+
+    [Parameter]
+    [Says("160, 240 or 320 high.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("One graph.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("A difficulty bubble before the title.")]
+    public RenderFragment? Lead { get; set; }
+
+    [Parameter]
+    [Says("Under the graph, in the same box: the charts of the bar that’s pressed.")]
+    public RenderFragment? Foot { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    internal bool Waits => Load == Load.First;
+
+    private GraphNumbers? Shown => Waits || TooFew != null || _numbers is not { Rows.Count: > 0 } ? null : _numbers;
+
+    private IReadOnlyList<DrawnKey> Known => TooFew != null && !Waits ? [] : _numbers?.Keys ?? [];
+
+    private bool HasHelp => Help != null || Shown != null;
+
+    private string? Cut => Shown?.StartsAt is { } start ? L["Bars start at {0}", start].Value : null;
+
+    private double RoomForTheWayBack => Letters.Ems(Title) * 1.125 + (Lead == null ? 0 : 2.25) + Letters.Ems(L["Show the graph"]) + 5.5;
+
+    protected override void OnInitialized() => _showTheNumbers = new HelpAct(@<button type="button" class="piu-btn turn" data-kind="secondary" data-size="small" data-turn data-local>@IconArt.Draw(IconName.Table)<span class="label">@L["Show the numbers"]</span></button>);
+
+    protected override void OnParametersSet() => _handedOver++;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (_taken != _handedOver) _graphs.FirstOrDefault()?.DrawAgain();
+    }
+
+    internal GraphNumbers Take(GraphBase graph)
+    {
+        if (!_graphs.Contains(graph)) _graphs.Add(graph);
+        var now = graph.NumbersWith(Keys);
+        if (graph != _graphs[0]) return now;
+        _taken = _handedOver;
+        if (now.SaysTheSameAs(_numbers)) return now;
+        _numbers = now;
+        _said++;
+        StateHasChanged();
+        return now;
+    }
+
+    internal void LetGo(GraphBase graph)
+    {
+        var wasFirst = _graphs.IndexOf(graph) == 0;
+        _graphs.Remove(graph);
+        if (!wasFirst) return;
+        _numbers = null;
+        if (_graphs.FirstOrDefault() is { } next) next.DrawAgain();
+        else StateHasChanged();
+    }
+
+    private static string RoomToRead(GraphNumbers numbers)
+    {
+        var keys = numbers.ReadKeys.OfType<DrawnKey>().ToArray();
+        var between = keys.Length > ManyKeys ? .5 : .75;
+        var bare = numbers.Rows.Max(row => Letters.Ems(row.Name) + keys.Sum(key => Letters.Ems(row.Numbers[key.Series!.Value - 1]))) + keys.Sum(key => (key.IsSlim ? .75 : 1.25) + .3125 + between) + 2.25;
+        return $"--need:{(bare + keys.Sum(key => Letters.Ems(key.Words) + .25)).Rem()};--bare:{bare.Rem()};--between:{between.Rem()}";
+    }
+
+    private static RenderFragment ReadAt(GraphNumbers numbers, GraphRow row) => @<text><b class="at">@row.Name</b>@foreach (var key in numbers.ReadKeys) {<span data-s="@(key?.Series ?? 1)">@if (key != null) {@key.Picture<span class="n">@($"{key.Words} ")</span>}<b>@Number(numbers, row.Numbers[(key?.Series ?? 1) - 1])</b></span>}</text>;
+
+    private static RenderFragment Number(GraphNumbers numbers, string words) => numbers.HasCents ? Figure.WithQuietCents(words) : @<text>@words</text>;
+
+    private RenderFragment KeyOf(DrawnKey key) => key is { On: { } on, Series: <= LinesThatCanGo }
+        ? @<button @key="(key.Words, key.Series)" type="button" data-local aria-pressed="@(on ? "true" : "false")" data-s="@key.Series">@key.Picture<span>@key.Words</span></button>
+        : @<span data-s="@key.Series">@key.Picture<span>@key.Words</span></span>;
+
+    private RenderFragment TableOf(GraphNumbers numbers)
+    {
+        Column<GraphRow>[] columns = [new(numbers.Heads[0], row => Named(numbers.Heads[0], row.Name)), .. numbers.Heads.Skip(1).Select((head, at) => new Column<GraphRow>(head, row => Number(numbers, row.Numbers[at])) { Number = true })];
+        return @<Table T="GraphRow" Label="@Title" Columns="columns" Items="@(numbers.HasNewestFirst ? numbers.Rows.Reverse().ToArray() : numbers.Rows)" OwnScroll="true" style="--own:100%" />;
+    }
+
+    private static RenderFragment Named(string head, string name) => @<text>@if (GraphNumbers.Inside(head, name) is var own && own.Length < name.Length) {<span class="again">@name[..^own.Length]</span>}@own</text>;
+}

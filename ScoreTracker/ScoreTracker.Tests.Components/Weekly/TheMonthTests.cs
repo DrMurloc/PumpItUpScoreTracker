@@ -121,8 +121,8 @@ public sealed class TheMonthTests : ComponentTestBase
 
     [Theory]
     [Trait("Verifies", "WEEKPAGE-020")]
-    [InlineData(34, "Weekly Charts: 13 more", 22)]
-    [InlineData(22, "Weekly Charts: 1 more", 22)]
+    [InlineData(34, "13 more", 22)]
+    [InlineData(22, "1 more", 22)]
     [InlineData(21, null, 21)]
     [InlineData(20, null, 20)]
     [InlineData(1, null, 20)]

@@ -1,0 +1,31 @@
+<Panel Title="What players read">
+    <ChildContent>
+        <FormSteps>
+            <FormStep State="@(Is(_name, _saved.Name))"><TextField Label="Name" MaxLength="64" @bind-Value="_name" /></FormStep>
+            <FormStep State="@(Is(_description, _saved.Description))"><TextField Label="Description" Lines="2" MaxLength="500" Placeholder="What does it do for a player?" @bind-Value="_description" /></FormStep>
+            <FormStep State="@(Is(_link, _saved.Link, isNeeded: false))"><TextField Label="Its site" Optional="true" InputType="TextType.Url" Placeholder="https://" @bind-Value="_link" /></FormStep>
+            <FormStep State="FormStepState.Waiting">
+                <h3 class="piu-h3">Review</h3>
+                <p class="piu-text" data-size="dense" data-tone="muted">A maintainer reads every tool before it’s listed.</p>
+                <div><Button Kind="Kind.Primary" Disabled="@(_description.Length == 0 || !IsSaved)" Why="@(_description.Length == 0 ? "Still open: a description" : "Save first.")">Ask to be listed</Button></div>
+            </FormStep>
+        </FormSteps>
+    </ChildContent>
+    <Foot>
+        <Actions data-end><Button OnClick="Save">Save</Button></Actions>
+    </Foot>
+</Panel>
+
+@code {
+    private string _name = "Arrow Almanac";
+    private string _description = "";
+    private string _link = "";
+    private (string Name, string Description, string Link) _saved = ("Arrow Almanac", "", "");
+
+    private bool IsSaved => _saved == (_name, _description, _link);
+
+    private static FormStepState Is(string typed, string saved, bool isNeeded = true) =>
+        typed != saved ? FormStepState.Changed : typed.Length > 0 ? FormStepState.Done : isNeeded ? FormStepState.Open : FormStepState.Optional;
+
+    private void Save() => _saved = (_name, _description, _link);
+}

@@ -1,0 +1,59 @@
+<article class="ac-acc" data-fate="@Fate">
+    <header><PlayerFace Player="NameSetting.CardOf(Whose)" Size="ArtSize.Card" Hidden="true" /><div><b translate="no">@AccountInAMerge.NameOf(Whose)</b><small>@Role</small></div></header>
+    @if (Account is not { } account)
+    {
+        <p class="shut"><Icon Name="IconName.Private" /><span>@L["Its scores show once you’ve proved it’s yours."]</span></p>
+    }
+    else
+    {
+        <div class="ways">
+            <small>@L["Opened by"]</small>
+            @if (Ways.Count == 0)
+            {
+                <em>@L["nothing"]</em>
+            }
+            else
+            {
+                <span aria-hidden="true">@foreach (var way in Ways) {@SignInChoices.Badge(way)}</span>
+                <span class="piu-hide">@InWords.ListOf(Ways.Select(SignInChoices.NameOf).ToArray())</span>
+            }
+        </div>
+        <dl>
+            @foreach (var mix in Mixes)
+            {
+                <div @key="mix"><dt>@mix.GetName()</dt><dd>@account.Kept.GetValueOrDefault(mix).ToString("N0")</dd></div>
+            }
+            <div><dt>@L["Oldest"]</dt><dd>@DayOf(account.Dates?.Oldest)</dd></div>
+            <div><dt>@L["Newest"]</dt><dd>@DayOf(account.Dates?.Newest)</dd></div>
+            <div><dt>@L["Total Rating"]</dt><dd>@account.TotalRating.ToString("N0")</dd></div>
+        </dl>
+        @if (HasMostHistory)
+        {
+            <p><Tag Words="@L["Most history"]" Tone="Tone.Info" /></p>
+        }
+    }
+    @if (ChildContent != null)
+    {
+        <div class="foot">@ChildContent</div>
+    }
+</article>
+
+@code {
+    [Parameter] [EditorRequired] public User Whose { get; set; } = null!;
+
+    [Parameter] public AccountInAMerge? Account { get; set; }
+
+    [Parameter] public IReadOnlyList<SignInWay> Ways { get; set; } = Array.Empty<SignInWay>();
+
+    [Parameter] public IReadOnlyList<MixEnum> Mixes { get; set; } = Array.Empty<MixEnum>();
+
+    [Parameter] [EditorRequired] public string Role { get; set; } = string.Empty;
+
+    [Parameter] public string? Fate { get; set; }
+
+    [Parameter] public bool HasMostHistory { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private static RenderFragment DayOf(DateTimeOffset? moment) => @<text>@if (moment is { } at) {<Time At="at" As="TimeStyle.Date" />} else {<text>–</text>}</text>;
+}

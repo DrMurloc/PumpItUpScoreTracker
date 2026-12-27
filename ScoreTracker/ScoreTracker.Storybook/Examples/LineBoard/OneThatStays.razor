@@ -1,0 +1,35 @@
+<LineBoard Label="Who can read your scores" OnSwitch="Save">
+    <Hub>
+        <LineStart Id="all" Kind="LineKind.Shared" Name="Share with all tools" Words="@(_told == 0 ? "Nothing sent yet" : $"Sent {_told}×, the last time {_last}")" />
+    </Hub>
+    <ChildContent>
+        <Panel Flush="true">
+            <ul class="piu-list">
+                @foreach (var tool in SampleTool.ThroughSharing)
+                {
+                    <ListRow @key="tool" Title="@tool.Name" Note="@(tool == SampleTool.RivalTally && _refused ? "Couldn’t be switched off. Try again." : null)" Off="_off.Contains(tool)">
+                        <Lead><LineEnd Id="@tool.Name" From="all" Kind="LineKind.Shared" Off="_off.Contains(tool)" Label="@tool.CanRead"><Monogram Name="@tool.Name" Size="ArtSize.Tile" /></LineEnd></Lead>
+                    </ListRow>
+                }
+            </ul>
+        </Panel>
+    </ChildContent>
+</LineBoard>
+
+@code {
+    private readonly HashSet<SampleTool> _off = [];
+
+    private int _told;
+    private string _last = "";
+    private bool _refused;
+
+    private async Task Save(SwitchedLines lines)
+    {
+        (_told, _last) = (_told + 1, lines.Ids.Count == 1 ? "for one tool" : $"for {lines.Ids.Count} tools at once");
+        await Task.Delay(700);
+        _refused = lines.Ids.Contains(SampleTool.RivalTally.Name) && !lines.On;
+        foreach (var tool in SampleTool.ThroughSharing.Where(tool => lines.Ids.Contains(tool.Name)))
+            if (lines.On) _off.Remove(tool);
+            else if (tool != SampleTool.RivalTally) _off.Add(tool);
+    }
+}

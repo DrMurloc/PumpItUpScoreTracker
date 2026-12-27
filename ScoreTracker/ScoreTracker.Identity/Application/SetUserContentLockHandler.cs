@@ -40,9 +40,10 @@ internal sealed class SetUserContentLockHandler : IRequestHandler<SetUserContent
                   "A name must be provided when locking a user without a GameTag.")
             : existing.Name;
 
-        var locked = new User(existing.Id, newName, existing.IsPublic, existing.GameTag, existing.ProfileImage,
-            existing.Country, request.IsLocked, _clock.Now,
-            existing.ImportedProfileImage, existing.AvatarIsPinned);
+        var locked = existing with
+        {
+            Name = newName, IsContentLocked = request.IsLocked, ClaimsInvalidatedAt = _clock.Now
+        };
 
         await _users.SaveUser(locked, cancellationToken);
         await _bus.Publish(UserUpdatedEvent.From(locked), cancellationToken);

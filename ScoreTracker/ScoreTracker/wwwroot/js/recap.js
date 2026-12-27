@@ -468,6 +468,8 @@ function climbThrough(slide) {
         return true;
     }
 
+    const isBesideTheTitle = way => (wanted ?? open) === (way > 0 ? -1 : 0);
+
     run.addEventListener('scroll', move, { passive: true });
     run.addEventListener('scrollend', () => { wanted = null; });
     deck.addEventListener('scroll', () => {
@@ -480,7 +482,11 @@ function climbThrough(slide) {
         if (kind) only(kind.dataset.only);
         if (gauge) headFor(nearest(e.clientY));
     });
-    return { slide, by, measure, get open() { return things.indexOf(steps[wanted ?? open]); }, set open(step) { open = step; } };
+    return { slide, by, isBesideTheTitle, measure, get open() { return things.indexOf(steps[wanted ?? open]); }, set open(step) { open = step; } };
+}
+
+function goFurther(step, things) {
+    if (slides[at] !== climb?.slide || unread(step) || !climb.by(things)) goOn(step);
 }
 
 function goOn(step) {
@@ -498,9 +504,8 @@ addEventListener('keydown', e => {
     if ((isChoosing && e.target.matches('input')) || (e.key === ' ' && e.target.closest('button, a'))) return;
     if (e.key === 'Home') goTo(0, true);
     else if (e.key === 'End') goTo(slides.length - 1, true);
-    else if (e.key in steps) {
-        if (slides[at] !== climb?.slide || unread(steps[e.key]) || !climb.by(climbs[e.key])) goOn(steps[e.key]);
-    } else return;
+    else if (e.key in steps) goFurther(steps[e.key], climbs[e.key]);
+    else return;
     e.preventDefault();
 });
 
@@ -532,7 +537,8 @@ deck.addEventListener('wheel', e => {
     wheel.rises = size > wheel.size ? wheel.rises + 1 : 0;
     if (isAnotherPush(e.timeStamp, size)) {
         wheel.way = wheel.most = 0;
-        wheel.isInside = scrollsItself(e.target, Math.sign(e.deltaY));
+        const way = Math.sign(e.deltaY);
+        wheel.isInside = scrollsItself(e.target, way) && !(slides[at] === climb?.slide && climb.isBesideTheTitle(way));
         wheel.wentAt = wheel.isInside ? e.timeStamp : 0;
     }
     wheel.at = e.timeStamp;
@@ -543,7 +549,7 @@ deck.addEventListener('wheel', e => {
     wheel.way += e.deltaY;
     if (wheel.wentAt || Math.abs(wheel.way) < 30) return;
     wheel.wentAt = e.timeStamp;
-    goOn(Math.sign(wheel.way));
+    goFurther(Math.sign(wheel.way), Math.sign(wheel.way));
 }, { passive: false });
 
 document.addEventListener('touchstart', () => {}, { passive: true });

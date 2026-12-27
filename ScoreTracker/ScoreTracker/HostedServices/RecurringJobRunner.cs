@@ -9,7 +9,6 @@ using ScoreTracker.Identity.Contracts.Messages;
 using ScoreTracker.Leaderboards.Contracts.Messages;
 using ScoreTracker.OfficialMirror.Contracts.Messages;
 using ScoreTracker.PlayerProgress.Contracts.Messages;
-using ScoreTracker.Recaps.Contracts.Messages;
 using ScoreTracker.ScoreLedger.Contracts.Messages;
 using ScoreTracker.Seasons.Contracts.Messages;
 using ScoreTracker.Translations.Contracts.Messages;
@@ -119,9 +118,6 @@ public sealed class RecurringJobRunner
 
     public Task PublishRollupSeasonStats() =>
         _bus.Publish(new RollupSeasonStatsCommand());
-
-    public Task PublishRebuildRecaps() =>
-        _bus.Publish(new RebuildRecapsCommand());
 
     public Task PublishProcessAccountPurges() =>
         _bus.Publish(new ProcessAccountPurgesCommand());

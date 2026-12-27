@@ -1,0 +1,140 @@
+@{ var place = Answers.YourPlaceIn(Group); }
+<section class="cm-card" data-cm-card="@Group.Key" aria-label="@Group.Name" data-cm-zone="@Clock?.Zone" data-cm-city="@Clock?.City" hidden>
+    <div class="top">
+        @if (Group.Kind == GroupKind.World)
+        {
+            <span class="cm-orb" aria-hidden="true"><Icon Name="IconName.OfficialPlace" /></span>
+        }
+        else if (Group.Kind == GroupKind.Community)
+        {
+            <Monogram Name="@Group.Name" Size="ArtSize.Tile" />
+        }
+        else
+        {
+            <PlaceMark Group="Group" />
+        }
+        <h2>@if (Ranking == null) {@Group.Name} else {<a href="@Ranking">@Group.Name</a>}</h2>
+        <p>
+            @if (Group.Kind == GroupKind.NotSet)
+            {
+                @(Group.Counted.Players == 1 ? L["{0} player in the United States", 1] : L["{0} players in the United States", Players])
+            }
+            else
+            {
+                @string.Join(" · ", Facts)<span data-cm-clock></span>@if (Group.IsYourGuestPlace) {@(" · ")<b class="cm-guest">@L["Guest"]</b>}
+            }
+        </p>
+        @if (Ranking != null)
+        {
+            <Button Kind="Kind.Primary" Size="LibrarySize.Small" Href="@Ranking" aria-label="@(place == null ? L["Ranking of {0}", Group.Name] : L["Ranking, you’re #{0} of {1}", place.Place, place.Of])">@L["Ranking"]@(place == null ? "" : $" · #{place.Place}")<Icon Name="IconName.On" /></Button>
+        }
+        <IconButton Icon="IconName.Close" Size="LibrarySize.Small" ShowsName="false" Label="@WayBack" data-cm-shut data-local />
+    </div>
+    @if (Group.Kind == GroupKind.NotSet)
+    {
+        <p class="line">@(HasStates ? Group.Counted.Players == 1
+            ? L["{0} player in the United States hasn’t picked a state. Their lights are part of the country’s, and of its ranking.", 1]
+            : L["{0} players in the United States haven’t picked a state. Their lights are part of the country’s, and of its ranking.", Players]
+            : L["States are new here. The first to pick one puts it on the map, and everybody counts for the United States all the same."])</p>
+    }
+    else
+    {
+        <p class="line"><span data-cm-line></span>@if (YourPumbility is { } pumbility) {<span class="yours">@pumbility[0]<b>@Math.Floor(Answers.YourPlaceInWorld!.Figure).ToString("N0")</b>@pumbility[1]</span>}</p>
+    }
+    @if (Group.Kind != GroupKind.World)
+    {
+        <p class="cm-own" data-cm-own></p>
+    }
+    @if (Group.Kind != GroupKind.NotSet)
+    {
+        <div class="faces" data-cm-faces></div>
+    }
+    @if (Group.Kind == GroupKind.Community)
+    {
+        <p class="homes" data-cm-homes></p>
+    }
+    @if (Group.Kind == GroupKind.World)
+    {
+        <p class="cm-rule">@L["World and regions follow your account's country and public setting — no invites, no roles."]</p>
+    }
+    @if (GoesPublic || Joins || Group.CanBeLeft)
+    {
+        <Actions>
+            @if (GoesPublic)
+            {
+                <Button Size="LibrarySize.Small" Icon="IconName.OfficialPlace" Href="/Account">@L["Join by going public"]</Button>
+            }
+            @if (Joins)
+            {
+                <Button Size="LibrarySize.Small" Icon="IconName.Add" Busy="IsJoining" OnClick="() => OnJoin.InvokeAsync(Group)">@(Group.IsPlace ? L["Join as guest"] : L["Join"])</Button>
+            }
+            @if (Group.CanBeLeft)
+            {
+                <ConfirmButton Kind="Kind.Quiet" Size="LibrarySize.Small" Question="@L["Leave {0}?", Group.Name]" Yes="@L["Leave"]" No="@L["Stay"]" Error="@L["There was an error while leaving the community"]"
+                               Note="@(Group.Community!.Privacy == CommunityPrivacyType.Public ? L["It’s open: you can join again whenever you like."] : L["You’ll need an invite link to come back."])"
+                               OnConfirm="() => OnLeave.InvokeAsync(Group)">@L["Leave"]</ConfirmButton>
+            }
+        </Actions>
+    }
+</section>
+
+@code {
+    [Parameter] [EditorRequired] public MapGroup Group { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MapAnswers Answers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string? Ranking { get; set; }
+
+    [Parameter] public bool IsJoining { get; set; }
+
+    [Parameter] public EventCallback<MapGroup> OnJoin { get; set; }
+
+    [Parameter] public EventCallback<MapGroup> OnLeave { get; set; }
+
+    private string Players => Group.Counted.Players.ToString("N0");
+
+    private bool Joins => Answers.Reader != null && Group.CanBeJoined;
+
+    private bool GoesPublic => Group.Kind == GroupKind.World && Answers.Reader is { IsPublic: false };
+
+    private bool HasStates => Answers.Places.Any(place => place is { Kind: GroupKind.State, Counted.Players: > 0 });
+
+    private string[]? YourPumbility => Group.Kind == GroupKind.World && Answers is { Mix: var mix, YourPlaceInWorld.Figure: > 0 } && mix.HasPumbility()
+        ? L["Your PUMBILITY is {0}."].Value.Split("{0}")
+        : null;
+
+    private CityClock? Clock => Group is { Kind: GroupKind.Country, IsWhereYouLive: false, Place: { } place } ? PlaceSigns.ClockOf(place) : null;
+
+    private string WayBack => Group switch
+    {
+        { Kind: GroupKind.State or GroupKind.NotSet } => L["Back to the United States"],
+        { Place.BigRegion: { } region } => L["Back to {0}", region],
+        { Kind: GroupKind.Community } => L["Close"],
+        _ => L["Back to the whole world"]
+    };
+
+    private IEnumerable<string> Facts
+    {
+        get
+        {
+            var members = L.Members(Group.Counted.Players);
+            yield return Group.IsPlace && Group.Community!.GuestsSeen is > 0 and var guests ? $"{members}, {L.Guests(guests)}" : members;
+            switch (Group.Kind)
+            {
+                case GroupKind.World:
+                    yield return L["Communities: Everyone who has gone public"];
+                    break;
+                case GroupKind.BigRegion:
+                    yield return L.Countries(Group.Inside.Count);
+                    break;
+                case GroupKind.State:
+                    yield return PlaceSigns.NameOf(Places.Named(Places.UnitedStates)!);
+                    break;
+                case GroupKind.Community:
+                    yield return L.NameOf(Group.Community!.Privacy);
+                    if (L.NameOf(Group.Community.YourRole) is { } role) yield return role;
+                    break;
+            }
+        }
+    }
+}

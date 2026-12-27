@@ -1,0 +1,99 @@
+@using ScoreTracker.Catalog.Contracts
+
+@{ var found = Avatars.Where(avatar => avatar.Name.Contains(_find.Trim(), StringComparison.OrdinalIgnoreCase)).Select(TileOf).ToArray(); }
+<div class="ac-picker">
+    <div class="ac-chosen">
+        <h3 tabindex="-1" translate="no">@Picked.Avatar.Name</h3>
+        <p><span>@L["Available in"]</span>@foreach (var mix in MixesWithAvatars) {<Tag Words="@mix.GetName()" aria-hidden="@(IsIn(mix) ? null : "true")" />}</p>
+    </div>
+    <TextField InputType="TextType.Search" Label="@L["Search by name"]" @bind-Value="_find" />
+    <p class="ac-note" role="status">@(string.IsNullOrWhiteSpace(_find) ? L["{0} avatars", Avatars.Count] : L["{0} of {1}", found.Length, Avatars.Count])</p>
+    @if (found.Length == 0)
+    {
+        <p class="ac-note">@L["No avatar by that name."]</p>
+    }
+    else
+    {
+        <PicturePick Label="@L["Avatars"]" Items="found" Value="@IdOf(Picked.Avatar)" ValueChanged="PickAsync" />
+    }
+    <div class="ac-acts ac-use">
+        @if (Picked.Avatar.Pictures.Count > 1)
+        {
+            <div class="ac-two" role="group" aria-label="@L["Two versions"]">
+                <span>@L["Two versions"]</span>
+                @foreach (var version in Picked.Avatar.Pictures.Select((_, version) => Picked with { Version = version }))
+                {
+                    <button type="button" @key="version.Address" aria-pressed="@(version == Picked ? "true" : "false")" aria-label="@InWords.ListOf(version.Avatar.Pictures[version.Version].Mixes.Select(mix => mix.GetName()).ToArray())" @onclick="() => PickedChanged.InvokeAsync(version)"><img src="@version.Address" alt="" /></button>
+                }
+            </div>
+        }
+        <Button Kind="Kind.Primary" Disabled="Picked == Worn" OnClick="OnUse">@L["Use this avatar"]</Button>
+        <Button Kind="Kind.Quiet" OnClick="OnCancel">@L["Cancel"]</Button>
+    </div>
+</div>
+
+<style>
+    .ac-picker { display: grid; gap: .75rem; align-content: start; min-width: 0; min-height: 70dvh; --under: var(--mix-surface); }
+    .ac-chosen { display: grid; gap: .5rem; }
+    .ac-chosen h3 { margin: 0; font: 600 var(--type-title)/1.15 var(--font-display); overflow-wrap: anywhere; }
+    .ac-chosen h3:focus { outline: 0; }
+    .ac-chosen p, .ac-two { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; margin: 0; font-size: var(--type-note); color: var(--mix-ink-muted); }
+    .ac-chosen .piu-tag[aria-hidden] { opacity: .4; text-decoration: line-through; }
+    .ac-picker > [role=status] { margin-top: -.375rem; }
+    .ac-picker .piu-picks > .label { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .ac-picker .piu-picks[data-scrolls] > .set { max-height: none; overflow: visible; overscroll-behavior: auto; }
+    .ac-picker .pick { content-visibility: auto; contain-intrinsic-block-size: auto 7.5rem; }
+    .ac-use { position: sticky; bottom: 0; z-index: 2; margin: 0 -.25rem; padding: .75rem .25rem calc(.75rem + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, var(--under) .75rem); }
+    .ac-two { flex: 1 0 100%; }
+    .ac-two button { padding: 2px; border: 1px solid var(--line-strong); border-radius: var(--round-2); background: none; cursor: pointer; line-height: 0; }
+    .ac-two button[aria-pressed=true] { border-color: var(--mix-primary); box-shadow: 0 0 0 1px var(--mix-primary); }
+    .ac-two button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+    .ac-two img { width: 3.25rem; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--round-1); }
+
+    @@media (max-width: 699.98px) and (min-height: 30rem) {
+        .ac-picker .pick > input { scroll-margin-block: 13rem 7rem; }
+    }
+
+    @@media (min-width: 700px) {
+        .ac-picker { --under: var(--mix-bg); }
+    }
+
+    @@media (min-width: 700px) and (min-height: 40rem) {
+        .ac-picker .pick > input { scroll-margin-block: 22rem 10rem; }
+    }
+
+    @@media (min-width: 700px) and (max-width: 959.98px) {
+        html:not(.nav-away) .ac-use { bottom: var(--bottom-nav-h); padding-bottom: .75rem; }
+    }
+</style>
+
+@code {
+    private static readonly MixEnum[] MixesWithAvatars = { MixEnum.XX, MixEnum.Phoenix, MixEnum.Phoenix2 };
+
+    private string _find = string.Empty;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<AvatarRecord> Avatars { get; set; } = Array.Empty<AvatarRecord>();
+
+    [Parameter] [EditorRequired] public AvatarPicture? Worn { get; set; }
+
+    [Parameter] [EditorRequired] public AvatarPicture Picked { get; set; } = null!;
+
+    [Parameter] public EventCallback<AvatarPicture> PickedChanged { get; set; }
+
+    [Parameter] public EventCallback OnUse { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private bool IsIn(MixEnum mix) => Picked.Avatar.Mixes.Contains(mix);
+
+    private static string IdOf(AvatarRecord avatar) => avatar.Pictures[0].ImageUrl.ToString();
+
+    private PictureChoice TileOf(AvatarRecord avatar) => new(IdOf(avatar), avatar.Name)
+    {
+        Picture = avatar == Picked.Avatar ? Picked.Address.ToString() : IdOf(avatar),
+        Second = avatar.Pictures.Count > 1 ? avatar.Pictures[1].ImageUrl.ToString() : null,
+        Mark = avatar == Worn?.Avatar ? L["Now"] : null
+    };
+
+    private Task PickAsync(string? id) => id == null ? Task.CompletedTask : PickedChanged.InvokeAsync(new AvatarPicture(Avatars.First(avatar => IdOf(avatar) == id), 0));
+}

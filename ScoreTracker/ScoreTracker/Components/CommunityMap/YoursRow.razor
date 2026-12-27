@@ -1,0 +1,33 @@
+@if (Answers.Reader == null)
+{
+    <nav class="cm-mineside" aria-label="@L["Yours"]">
+        <AskBar Title="@L["Every light is a player."]">
+            <ChildContent>@L["Sign in to find yours."]</ChildContent>
+            <Action><Button Kind="Kind.Primary" Size="LibrarySize.Small" Icon="IconName.SignIn" Href="@SignInReturnUrl.Append("/Login", "/Communities")">@L["Sign in"]</Button></Action>
+        </AskBar>
+    </nav>
+}
+else if (Answers.Yours.Count > 0)
+{
+    <nav class="cm-mineside" aria-label="@L["Yours"]">
+        <ul class="cm-yours">
+            @foreach (var group in Answers.Yours)
+            {
+                <li @key="group.Key">
+                    <a class="cm-mine" href="@group.Ranking">
+                        <LightDisc Lights="group.Counted.Players" HasYou="@(!group.IsYourGuestPlace)" Size="40" data-cm-disc="@group.Key" />
+                        <span class="words">
+                            <span class="name">@group.Name</span>
+                            <span class="note">@if (group.IsYourGuestPlace) {@L["Guest"]} else if (group.Community!.YourPlace is { } place) {<b>#@place.Place</b>@L["of {0}", place.Of.ToString("N0")]} else {@L.Members(group.Counted.Players)}<span class="lit" data-cm-lit-of="@group.Key"></span></span>
+                        </span>
+                        <Icon Name="IconName.Next" />
+                    </a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
+
+@code {
+    [Parameter] [EditorRequired] public MapAnswers Answers { get; set; } = null!;
+}

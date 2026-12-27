@@ -208,16 +208,15 @@ glow MUST carry no hover text. The two colors are THEME-017's.
 
 ### Requirement: HMLIST-011 Show difficulty glow is on until a player switches it off
 A visitor who is not signed in MUST always see the glow. A signed-in player MUST see it unless they switched "Show
-difficulty glow" off on the Glow section of the Peers & score colors tab (see PEERS-001), described there as "Glows
-red on the charts in each folder that almost nobody holds in a PUMBILITY top 50, and green on the ones the most
-players hold. Phoenix 2, rebuilt every Sunday."; the switch MUST start on, and MUST be saved with the tab's Save
-(`Universal__HideHardmodeMark`), switching it off writing a value and switching it on clearing it, kept on the
-account (see ACCOUNT-014). A saved switch MUST apply from the next page load, and a page already open MUST keep the
-glow it opened with. The Hardmode switch (see HARDMODE-014) MUST NOT change the glow, and the glow switch MUST NOT
-change Hardmode.
+difficulty glow" off in Score colors and glow on `/Account` (see PEERS-001), described there as "On the bubbles: red
+on charts almost nobody holds in a PUMBILITY top 50, green on the ones most players hold. Phoenix 2 only."; the switch
+MUST start on, and MUST be saved as it is flipped (`Universal__HideHardmodeMark`, see ACCOUNT-023), switching it off
+writing a value and switching it on clearing it, kept on the account (see ACCOUNT-014). A saved switch MUST apply from
+the next page load, and a page already open MUST keep the glow it opened with, but for the setting's own window. The
+Hardmode switch (see HARDMODE-014) MUST NOT change the glow, and the glow switch MUST NOT change Hardmode.
 
 #### Scenario: switching the glow off
-- **GIVEN** PlayerFour, signed in, switched "Show difficulty glow" off and pressed Save
+- **GIVEN** PlayerFour, signed in, switched "Show difficulty glow" off
 - **WHEN** they next load a page that shows the bubble of one of the week's Phoenix 2 Hardmode charts
 - **THEN** the bubble does not glow
 

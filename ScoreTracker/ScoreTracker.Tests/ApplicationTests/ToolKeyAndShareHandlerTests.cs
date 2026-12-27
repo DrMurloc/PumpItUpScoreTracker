@@ -476,6 +476,48 @@ public sealed class ToolKeyAndShareHandlerTests
         _bans.Verify(b => b.Ban(It.IsAny<ToolMakerBan>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    [Theory]
+    [Trait("Verifies", "REVIEW-014")]
+    [InlineData("approve")]
+    [InlineData("reject")]
+    [InlineData("ban")]
+    [InlineData("lift")]
+    [InlineData("read the bans")]
+    public async Task WhatTheMaintainerDoesIsRefusedToAToolsOwnMaker(string what)
+    {
+        var tool = Tool.Create(ToolId, MakerId, Name.From("Planner"), Now, new Uri("https://github.com/example/planner"));
+        tool.Describe(Name.From("Planner"), "Plans a session.", null, new Uri("https://github.com/example/planner"));
+        tool.RequestListing(makerHasDiscord: true);
+        _tools.Setup(t => t.GetTool(ToolId, It.IsAny<CancellationToken>())).ReturnsAsync(tool);
+        Task Try() => what switch
+        {
+            "approve" => ManagementSaga().Handle(new ApproveToolCommand(ToolId), CancellationToken.None),
+            "reject" => ManagementSaga().Handle(new RejectToolCommand(ToolId, "No."), CancellationToken.None),
+            "ban" => BanSaga(asAdmin: false).Handle(new BanToolMakerCommand(OtherMakerId, null), CancellationToken.None),
+            "lift" => BanSaga(asAdmin: false).Handle(new LiftToolMakerBanCommand(MakerId), CancellationToken.None),
+            _ => BanSaga(asAdmin: false).Handle(new GetToolMakerBansQuery(), CancellationToken.None)
+        };
+
+        var refusal = await Assert.ThrowsAsync<ToolNotFoundException>(Try);
+
+        Assert.Equal("That tool doesn't exist, or isn't yours.", refusal.Message);
+        Assert.Equal(ToolVisibility.PendingApproval, tool.Visibility);
+        _tools.Verify(t => t.Save(It.IsAny<Tool>(), It.IsAny<CancellationToken>()), Times.Never);
+        _bans.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    [Trait("Verifies", "REVIEW-014")]
+    public async Task TheQueueAndTheListOfEveryToolAnswerNothingToAnybodyElse()
+    {
+        var saga = ManagementSaga();
+
+        Assert.Empty(await saga.Handle(new GetToolsAwaitingReviewQuery(), CancellationToken.None));
+        Assert.Empty(await saga.Handle(new GetAllToolsQuery(), CancellationToken.None));
+
+        _tools.VerifyNoOtherCalls();
+    }
+
     private readonly Mock<IToolActivityRepository> _activity = new();
 
     private ToolMetricsSaga MetricsSaga()

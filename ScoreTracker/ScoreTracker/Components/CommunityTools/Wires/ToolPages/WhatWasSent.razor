@@ -1,0 +1,50 @@
+<div class="tp-sent">
+    <SectionHead Title="@L["What was sent"]" HeadingLevel="3">
+        <Actions>
+            @if (Failed > 0)
+            {
+                <Segmented T="bool" Label="@L["Show"]" Size="LibrarySize.Small" Items="@([new Choice<bool>(false, L["All"]), new Choice<bool>(true, L["{0} failed", Failed.ToString("N0")])])" Value="OnlyFailed" ValueChanged="OnlyFailedChanged" />
+            }
+        </Actions>
+    </SectionHead>
+    <ul tabindex="0" aria-label="@L["What was sent"]">
+        @foreach (var delivery in Shown)
+        {
+            <li @key="delivery.Id" data-way="@WayOf(delivery)"><Icon Name="@PictureOf(delivery)" /><span>@WordsFor(delivery)</span>@if (delivery.RemoteStatusCode is { } answer) {<b>@answer</b>}<Time At="delivery.OccurredAt" As="TimeStyle.DateTime" /></li>
+        }
+    </ul>
+    @if (Failed > 0)
+    {
+        <p class="quiet">@(Page.Standing.Tool.WebhookMode == WebhookMode.PiuGameSession ? L["A session is handed over once. What failed isn’t sent again."] : L["What fails is tried five times in all, over about an hour. After that it isn’t sent again."])</p>
+    }
+</div>
+
+@code {
+    private const int MostLines = 50;
+
+    [CascadingParameter] public ToolPage Page { get; set; } = null!;
+
+    [Parameter] public bool OnlyFailed { get; set; }
+
+    [Parameter] public EventCallback<bool> OnlyFailedChanged { get; set; }
+
+    private IReadOnlyList<ToolActivityRecord> Sent => Page.Standing.Ran.Deliveries;
+
+    private int Failed => Sent.Count(WhatRan.HasFailed);
+
+    private IEnumerable<ToolActivityRecord> Shown => (OnlyFailed && Failed > 0 ? Sent.Where(WhatRan.HasFailed) : Sent).Take(MostLines);
+
+    private static string WayOf(ToolActivityRecord delivery) => delivery.IsWaiting ? "waits" : WhatRan.HasFailed(delivery) ? "failed" : "arrived";
+
+    private static IconName PictureOf(ToolActivityRecord delivery) => delivery.IsWaiting ? IconName.Waiting : WhatRan.HasFailed(delivery) ? IconName.Close : IconName.Done;
+
+    private string WordsFor(ToolActivityRecord delivery) => delivery switch
+    {
+        { IsWaiting: true } => L["On its way"],
+        { Kind: ToolActivityKind.DeliverySucceeded } => L["Delivered"],
+        { Kind: ToolActivityKind.DeliveryTimedOut } => L["No answer in 10 seconds"],
+        { Kind: ToolActivityKind.DeliveryUnreachable } => L["Couldn’t reach your server"],
+        { RemoteStatusCode: not null } => L["Your server answered"],
+        _ => L["Not delivered"]
+    };
+}

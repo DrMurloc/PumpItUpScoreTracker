@@ -66,9 +66,10 @@ public sealed class GroupsTests
 
     [Fact]
     [Trait("Verifies", "Y26FLAG-011")]
-    public void ABestScoreCountsHoweverItWasRecordedAndAFirstPassTakesADate()
+    public void ABestScoreCountsHoweverItWasRecordedAndAFirstPassTakesADateFromAnOfficialImport()
     {
-        var uploaded = new RecapPlayerBuilder().From("Peru").Passed(Slam, 990_000).Build();
+        var uploaded = new RecapPlayerBuilder().From("Peru").Passed(Slam, 990_000)
+            .Played([new RecapPlayBuilder().On(Slam).At(Evening.AddDays(-20)).SentByATool()]).Build();
         var first = new RecapPlayerBuilder().From("Korea").Played(Slam, Evening.AddDays(-9)).Passed(Slam, 950_000).Build();
         var tied = new RecapPlayerBuilder().From("Spain").Played(Slam, Evening.AddDays(9)).Passed(Slam, 990_000).Build();
 

@@ -1,0 +1,74 @@
+<Panel>
+    <ChildContent>
+        <div class="tr-waits">
+            <Line Large="true" Kind="@(Tool.IsOnlyASite ? LineKind.CouldBe : Tool.WantsTheSession ? LineKind.Careful : LineKind.Waiting)" Planned="true">
+                <From><Icon Name="IconName.Communities" /><b>@L["Whoever connects"]</b></From>
+                <To><Monogram Name="@Its.Name" Size="ArtSize.Page" /><h3>@Its.Name</h3></To>
+                <ChildContent>@(Tool.IsOnlyASite ? L["only a visit"] : Tool.WantsTheSession ? L["scores and PIUGame session"] : L["scores, plates, profile"])</ChildContent>
+            </Line>
+            <p class="by">@L["by {0}", Its.OwnerName]@if (!Tool.IsOnlyASite) {@(" · ")@(Its.ConnectedPlayers == 1 ? L["{0} player already", 1] : L["{0} players already", Its.ConnectedPlayers.ToString("N0")])}</p>
+            @if (Tool.WantsTheSession)
+            {
+                <Notice Tone="Tone.Danger" Title="@L["It asks for the PIUGame session"]">@L["This tool asks players for their PIUGame session, not just their scores. Listing it puts that request in front of everyone — each player still has to accept the warning, but only approve this if you know who runs it."]</Notice>
+            }
+            <p>@Its.Description</p>
+            <ToolFacts Tool="Tool" IsWaiting="true" />
+        </div>
+    </ChildContent>
+    <Foot>
+        @if (IsTurningDown)
+        {
+            <div class="tr-turn" id="@BoxId(Its.Id)">
+                <TextField Label="@L["What should they change?"]" Note="@L["The maker sees this on their tool page."]" Lines="LongestBox" MaxLength="LongestReason" @bind-Value="_reason" />
+                <Actions data-end>
+                    <Button OnClick="() => OnTurn.InvokeAsync(false)">@L["Not now"]</Button>
+                    <Button Kind="Kind.Primary" Tone="Tone.Danger" Busy="_isBusy" Disabled="@(string.IsNullOrWhiteSpace(_reason) || _reason.Length > LongestReason)" OnClick="() => WaitForAsync(OnReject(_reason))">@L["Reject {0}", Its.Name]</Button>
+                </Actions>
+            </div>
+        }
+        else
+        {
+            <Actions data-end>
+                <Button id="@ButtonId(Its.Id)" OnClick="AskWhyAsync">@L["Reject"]</Button>
+                <Button Kind="Kind.Primary" Busy="_isBusy" OnClick="() => WaitForAsync(OnApprove())">@L["Approve"]</Button>
+            </Actions>
+        }
+    </Foot>
+</Panel>
+
+@code {
+    private const int LongestBox = 12;
+    private const int LongestReason = 500;
+
+    private bool _isBusy;
+    private string _reason = "";
+
+    [Parameter] [EditorRequired] public ReviewedTool Tool { get; set; } = null!;
+
+    [Parameter] public bool IsTurningDown { get; set; }
+
+    [Parameter] public EventCallback<bool> OnTurn { get; set; }
+
+    [Parameter] [EditorRequired] public Func<Task> OnApprove { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public Func<string, Task> OnReject { get; set; } = null!;
+
+    private ToolRecord Its => Tool.Tool;
+
+    public static string BoxId(Guid tool) => $"why-{tool}";
+
+    public static string ButtonId(Guid tool) => $"reject-{tool}";
+
+    private Task AskWhyAsync()
+    {
+        _reason = "";
+        return OnTurn.InvokeAsync(true);
+    }
+
+    private async Task WaitForAsync(Task answer)
+    {
+        _isBusy = true;
+        await answer;
+        _isBusy = false;
+    }
+}

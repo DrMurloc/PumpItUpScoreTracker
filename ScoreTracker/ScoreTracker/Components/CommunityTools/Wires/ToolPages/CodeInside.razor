@@ -1,0 +1,39 @@
+@using ScoreTracker.Web.Services.ToolCode
+
+<Panel Title="@(Page.Standing.IsMine ? L["Code for your tool"] : L["Code for this tool"])" Note="@L["Filled in with this tool’s own values."]">
+    <section class="tk-agent">
+        <Icon Name="IconName.Bot" />
+        <div>
+            <h3>@L["For your AI agent"]</h3>
+            <p class="quiet">@L["One file with all it needs to build on PIU Scores: this tool’s settings, the rules, every endpoint a key can reach, and what a delivery looks like, with examples in {0}. No key or secret is in it. The schema is every answer’s exact shape.", Page.Language.Name()]</p>
+        </div>
+        <Actions>
+            <Button Icon="IconName.Download" Href="@Guide" download>@L["Download the guide"]</Button>
+            <Button Icon="IconName.Download" Href="/swagger/v1/swagger.json" download="piu-scores-openapi.json">@L["Download the schema"]</Button>
+        </Actions>
+    </section>
+    <div class="piu-grid tk-both">
+        <CodeSample Title="@L["The tool asks"]" Lines="LinesOfEach" />
+        <div>
+            <CodeSample Title="@L["PIU Scores calls"]" Lines="LinesOfEach" Receives="true" />
+            <p class="quiet" data-clarity-mask="true">
+                @(Server is { } server ? L["It calls {0}.", server.Split("://", 2)[1]] : L["Give PIU Scores your server’s address, and its path fills in here."])
+                <TextLink Href="@Page.Address.At(ToolPart.Deliveries).ToString()">@(Server != null ? L["Change the address"] : L["Set it up"])</TextLink>
+            </p>
+        </div>
+    </div>
+    <div class="tk-foot">
+        <p class="quiet">@L["A delivery can arrive twice: when your server got it but answered late or with an error, it is sent again. Its X-PIU-Delivery-Id stays the same, so skip one you’ve already seen. PIUGame session deliveries are never sent again."]</p>
+        <WhereToAsk />
+    </div>
+</Panel>
+
+@code {
+    private const int LinesOfEach = 22;
+
+    [CascadingParameter] public ToolPage Page { get; set; } = null!;
+
+    private string? Server => Page.Standing.Tool.WebhookUrl;
+
+    private string Guide => $"{Page.Address.At(ToolPart.Overview)}/guide?in={Page.Language.Key()}";
+}

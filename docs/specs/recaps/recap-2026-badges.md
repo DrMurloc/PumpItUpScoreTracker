@@ -180,8 +180,8 @@ logarithm of its days over a seventh of all days, added up. The deals MUST be 40
 exactly, and the same days MUST give the same answer every time.
 
 #### Scenario: the same answer tomorrow
-- **GIVEN** PlayerTwelve's 14 days played come out as set weekdays in Monday's run
-- **WHEN** Tuesday's run reads the same 14 days
+- **GIVEN** PlayerTwelve's 14 days played come out as set weekdays when they're worked out on Monday
+- **WHEN** they're worked out again on Tuesday from the same 14 days
 - **THEN** their weekdays are still set
 
 ### Requirement: Y26BADGE-012 How long their sessions run
@@ -312,7 +312,7 @@ The Hardmode charts MUST be the week's as they stand when the recap is worked ou
 | Badge | What's measured | Least to judge it | Earned at |
 |---|---|---|---|
 | Before It Was Cool | on dated plays, the share from the half of their folder the world plays least | 30 such charts, and 50 plays | 37.5% or more, and not Easy Mode Is Right There |
-| Easy Mode Is Right There | from 13:00 UTC on 15 September 2026 on, when Hardmode opened, the share of those at level 14 and up that are Hardmode charts, on plays dated or not, walk-offs left out | the Hardmode switch on (see HARDMODE-014), 30 such charts, and 50 plays | 10% or more |
+| Easy Mode Is Right There | from 13:00 UTC on 15 September 2026 on, when Hardmode opened, the share of those at level 14 and up that are Hardmode charts, on plays dated or not, walk-offs left out | 30 such charts, and 50 plays | 10% or more, with the Hardmode switch on (see HARDMODE-014) |
 
 #### Scenario: both would fit
 - **GIVEN** 40% of PlayerTwenty's charts are from the less played half, and they hold Easy Mode Is Right There
@@ -347,9 +347,9 @@ earned at 4 times or more.
 
 ### Requirement: Y26BADGE-022 Playing together
 Two people MUST count as having played together each time both finished the same song at most one second apart, on
-dated plays on Phoenix 2, on the same chart or on two different ones. Somebody finishes a song once in a second: of
-several plays of it in one, the first MUST count. What a recap says about it MUST read "together" and MUST NOT say
-that they stood side by side, because two players matched online leave the same trace.
+dated plays on Phoenix 2 from official imports, on the same chart or on two different ones. Somebody finishes a song
+once in a second: of several plays of it in one, the first MUST count. What a recap says about it MUST read "together"
+and MUST NOT say that they stood side by side, because two players matched online leave the same trace.
 
 | Badge | What's measured | Least to judge it | Earned at |
 |---|---|---|---|

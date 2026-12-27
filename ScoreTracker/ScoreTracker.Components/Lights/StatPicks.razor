@@ -1,0 +1,70 @@
+@namespace ScoreTracker.Components
+@typeparam T
+@attribute [Says("The browser turns them, and then the page hears of it. Without `ValueChanged` they go on working when the connection is gone, and a script of the page hears of every press.")]
+@attribute [AnswersKey("Tab", "To the next one.")]
+@attribute [AnswersKey("Enter, Space", "Turns it on. On the one that’s on, back to the first.")]
+
+<div @attributes="More" class="piu-statpicks" data-hears="@Heard" data-holds="@On" data-earned="@HasEarned.When()" data-local="@((!ValueChanged.HasDelegate).When())" @onlightpicked="Hearing">
+    @if (Covers != null || End != null)
+    {
+        <div class="over"><p>@Covers</p>@End</div>
+    }
+    <ul aria-label="@Label">
+        @foreach (var item in Items)
+        {
+            <li @key="KeyOf(item)"><button type="button" data-of="@KeyOf(item)" data-none="@((item.Figure == null).When())" aria-pressed="@(KeyOf(item) == On ? "true" : "false")"><b>@item.Figure</b> <span>@item.Words</span></button></li>
+        }
+    </ul>
+</div>
+
+@code {
+    private readonly Pick<T?> _pick = new();
+
+    private int _heard;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What the row is for. Read aloud, not drawn: “What lights the map”.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Each has a value, its `Words` and its number, the `Figure`. One without a number keeps its place and steps back. The first is where a press on the one that’s on leads back to, and the others are gold when they’re on.")]
+    public IReadOnlyList<Choice<T>> Items { get; set; } = [];
+
+    [Parameter]
+    [Says("The one that’s on. None is when none of them has it.")]
+    public T? Value { get; set; }
+
+    [Parameter]
+    [Says("What time the numbers cover, over the row: “Last 7 days”. A place in front of it goes in a `<b>`.")]
+    public RenderFragment? Covers { get; set; }
+
+    [Parameter]
+    [Says("Across from that: the way to a ranking.")]
+    public RenderFragment? End { get; set; }
+
+    [Parameter]
+    [Says("Another one is on.")]
+    public EventCallback<T> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string On => $"{_pick.Or(Value)}";
+
+    private bool HasEarned => Items.Skip(1).Any(item => KeyOf(item) == On);
+
+    private int? Heard => RendererInfo.IsInteractive && ValueChanged.HasDelegate ? _heard : null;
+
+    private EventCallback<LightPickedEventArgs> Hearing => ValueChanged.HasDelegate ? EventCallback.Factory.Create<LightPickedEventArgs>(this, HearAsync) : default;
+
+    private static string KeyOf(Choice<T> item) => $"{item.Value}";
+
+    private async Task HearAsync(LightPickedEventArgs pick)
+    {
+        _heard = pick.Number;
+        var to = Items.FirstOrDefault(item => KeyOf(item) == pick.To);
+        if (to != null) await _pick.TellAsync(to.Value, ValueChanged!);
+    }
+}

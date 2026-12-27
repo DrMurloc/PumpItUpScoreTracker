@@ -143,7 +143,7 @@ public sealed class OpenBoardTests : ComponentTestBase
 
         Assert.Equal([("1", "everyone", null), ("2", "everyone", null), ("3", "everyone", null), ("5", "owls", "everyone owls"), ("6", null, null), ("7", "owls", "everyone owls")],
             board.FindAll(".piu-board > .row").Select(row => (row.QuerySelector(".place")!.TextContent, row.GetAttribute("data-whose"), row.GetAttribute("data-else"))));
-        Assert.Equal(("Weekly Charts: 2 more", "everyone", ""), (board.Find(".piu-board > .gap").TextContent, board.Find(".piu-board > .gap").GetAttribute("data-whose"), board.Find(".piu-board > .gap").GetAttribute("data-else")));
+        Assert.Equal(("2 more", "everyone", ""), (board.Find(".piu-board > .gap").TextContent, board.Find(".piu-board > .gap").GetAttribute("data-whose"), board.Find(".piu-board > .gap").GetAttribute("data-else")));
         Assert.Equal("you", board.Find(".piu-board > .gap + .row").GetAttribute("data-mark"));
         var waiting = ((IHtmlTemplateElement)board.Find(".piu-boardbox > template")).Content.QuerySelectorAll(".row");
         Assert.Equal([("4", "3"), ("8", "6"), ("9", "6"), ("10", "6"), ("11", "6"), ("12", "6")], waiting.Select(row => (row.QuerySelector(".place")!.TextContent, row.GetAttribute("data-after")!)));

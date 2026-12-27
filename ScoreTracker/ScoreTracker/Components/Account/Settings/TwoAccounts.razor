@@ -1,0 +1,42 @@
+<div class="ac-pair">@ChildContent</div>
+
+<style>
+    .ac-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .ac-acc { display: flex; flex-direction: column; gap: .625rem; min-width: 0; padding: .875rem; border: 1px solid var(--line-strong); border-radius: var(--round-3); background: var(--mix-surface); }
+    .ac-acc p { margin: 0; }
+    .ac-acc header { display: flex; align-items: center; gap: .625rem; min-width: 0; }
+    .ac-acc header > div { display: grid; min-width: 0; }
+    .ac-acc header b { font: 600 var(--type-lead)/1.15 var(--font-display); overflow-wrap: anywhere; }
+    .ac-acc header .piu-face { --face: 2.75rem !important; }
+    .ac-acc small { font-size: var(--type-small); line-height: 1.3; color: var(--mix-ink-muted); }
+    .ac-acc .ways { display: grid; gap: .25rem; }
+    .ac-acc .ways > [aria-hidden] { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; min-height: 1.625rem; }
+    .ac-acc .ways .piu-way { width: 1.625rem; height: 1.625rem; }
+    .ac-acc .ways > em { min-height: 1.625rem; font-size: var(--type-note); font-style: normal; line-height: 1.625rem; color: var(--mix-ink-muted); }
+    .ac-acc dl { display: grid; gap: .1875rem; margin: 0; font-size: var(--type-note); }
+    .ac-acc dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .5rem; }
+    .ac-acc dt { color: var(--mix-ink-muted); }
+    .ac-acc dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .ac-acc[data-fate=keep] { --mix-ink-muted: var(--ink-on-tint); border-color: var(--on-line); background: color-mix(in srgb, var(--mix-primary) 12%, var(--mix-surface)); }
+    .ac-acc[data-fate=go] { border-style: dashed; border-color: var(--danger); background: none; }
+    .ac-acc[data-fate=go] .piu-face { filter: grayscale(1); }
+    .ac-acc[data-fate=go] :is(dd, header b) { color: var(--mix-ink-muted); text-decoration: line-through; }
+    .ac-acc[data-fate=go] header small { color: var(--danger); }
+    .ac-acc[data-fate=none] { align-items: center; justify-content: center; gap: .5rem; min-height: 9rem; border-style: dashed; background: none; text-align: center; font-size: var(--type-dense); color: var(--mix-ink-muted); }
+    .ac-acc[data-fate=none] .piu-icon { width: 2rem; height: 2rem; }
+    .ac-acc > .foot { margin-top: auto; }
+    .ac-acc :is(.shut, .end) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem; font-size: var(--type-note); line-height: 1.4; color: var(--mix-ink-muted); }
+    .ac-acc :is(.shut, .end) .piu-icon { width: 1.125rem; height: 1.125rem; }
+    .ac-acc .end .piu-icon { color: var(--danger); }
+
+    @@container (max-width: 28rem) {
+        .ac-pair { gap: .5rem; }
+        .ac-acc { padding: .625rem; }
+        .ac-acc header { gap: .5rem; }
+        .ac-acc header .piu-face { --face: 2rem !important; }
+    }
+</style>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

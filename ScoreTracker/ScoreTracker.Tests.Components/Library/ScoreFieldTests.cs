@@ -35,11 +35,11 @@ public sealed class ScoreFieldTests : ComponentTestBase
 
     [Theory]
     [InlineData("", null, "", "000,000", null)]
-    [InlineData("98", null, "4 more digitsOnly \u206098", "980,000", null)]
-    [InlineData("986", "SS+", "986,000\u2060?Only \u2060986", "986,000", "986000")]
-    [InlineData("98612", "SS+", "1 more digitOnly \u206098,612", "986,120", null)]
-    [InlineData("1000", "SSS+", "1,000,000\u2060?Only \u20601,000", "1,000,000", "1000000")]
-    [InlineData("099", "F", "3 more digitsOnly \u206099", "099,000", null)]
+    [InlineData("98", null, "4 more digitsOnly 98", "980,000", null)]
+    [InlineData("986", "SS+", "986,000?Only 986", "986,000", "986000")]
+    [InlineData("98612", "SS+", "1 more digitOnly 98,612", "986,120", null)]
+    [InlineData("1000", "SSS+", "1,000,000?Only 1,000", "1,000,000", "1000000")]
+    [InlineData("099", "F", "3 more digitsOnly 99", "099,000", null)]
     public void ANumberThatIsNotWholeShowsThePlacesStillToComeAndOffersTheZerosOnlyForThreeDigits(string typed, string? grade, string line, string places, string? offer)
     {
         var field = RenderComponent<HalfTypedScoreField>(p => p.Add(f => f.Label, "Score").Add(f => f.Mix, MixEnum.Phoenix2).Add(f => f.Typed, typed));

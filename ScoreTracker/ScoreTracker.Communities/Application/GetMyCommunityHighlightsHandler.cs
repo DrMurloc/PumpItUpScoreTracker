@@ -11,12 +11,14 @@ internal sealed class GetMyCommunityHighlightsHandler
     : IRequestHandler<GetMyCommunityHighlightsQuery, IEnumerable<PlayerHighlightRecord>>
 {
     private readonly ICurrentUserAccessor _currentUser;
+    private readonly CommunityFinder _finder;
     private readonly ICommunityHighlightRepository _index;
     private readonly IMediator _mediator;
 
     public GetMyCommunityHighlightsHandler(ICommunityHighlightRepository index,
-        ICurrentUserAccessor currentUser, IMediator mediator)
+        ICurrentUserAccessor currentUser, IMediator mediator, CommunityFinder finder)
     {
+        _finder = finder;
         _index = index;
         _currentUser = currentUser;
         _mediator = mediator;
@@ -29,8 +31,8 @@ internal sealed class GetMyCommunityHighlightsHandler
             return Array.Empty<PlayerHighlightRecord>();
 
         var userId = _currentUser.User.Id;
-        var eventIds = await _index.GetVisibleEventIds(userId, request.Communities, request.Mix, request.Take,
-            cancellationToken);
+        var eventIds = await _index.GetVisibleEventIds(userId, request.Communities, _finder.ShowsPlaces,
+            request.Mix, request.Take, cancellationToken);
         if (eventIds.Count == 0) return Array.Empty<PlayerHighlightRecord>();
 
         var records = (await _mediator.Send(new GetPlayerHighlightsForEventsQuery(eventIds), cancellationToken))

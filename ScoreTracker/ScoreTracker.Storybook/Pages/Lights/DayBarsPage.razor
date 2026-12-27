@@ -1,0 +1,45 @@
+<style>
+.pg-wide{width:100%}
+</style>
+
+<Example Of="typeof(Examples.DayBars.DragIt)" Title="Drag it, press a bar, or play it. The page hears of the day once you let go." Live="true" />
+
+<Section Title="A stat is on">
+    <p>Gold is for what was earned, and the mix’s own light for who played. The last seven are lit while it stands on now.</p>
+    <Example Of="typeof(Examples.DayBars.AStatIsOn)" />
+</Section>
+
+<Section Title="On a phone">
+    <p>A finger on its way down the page moves nothing. One that goes sideways does, and so does a tap.</p>
+    <Example Of="typeof(Examples.DayBars.OnAPhone)" Phone="true" Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="250">
+        <State Label="Now">@One(null)</State>
+        <State Label="Reached by keyboard" Note="the arrows move it a day">@One(null, held: "focus")</State>
+        <State Label="Today">@One(0)</State>
+        <State Label="Two weeks ago">@One(14)</State>
+        <State Label="Nobody that day">@One(9, SampleStat.Titles)</State>
+        <State Label="No connection" Note="when the page needs it"><div class="pg-wide" data-offline><DayBars Days="SampleLights.Days()" Today="SampleLights.Today" ValueChanged="Nothing" /></div></State>
+    </States>
+</Section>
+
+<Section Title="Without the server">
+    <p>Leave <code>ValueChanged</code> out, and a script of the page hears of every step while a finger is still on it, and hands over the bars of another stat.</p>
+    <Snippet Of="DayBars/FromAScript" />
+</Section>
+
+<Section Title="Less motion">
+    <p>It never plays by itself. Whoever asked for less motion and presses play sees each day for longer.</p>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<DayBars Days="SampleLights.Days()" Today="SampleLights.Today" />;
+
+    private static RenderFragment One(int? ago, SampleStat stat = SampleStat.Played, string? held = null) => @<div class="pg-wide" data-held="@held" data-held-part="@(held == null ? null : ".track")"><DayBars Days="SampleLights.Days(stat)" Today="SampleLights.Today" Earned="stat != SampleStat.Played" Value="ago" /></div>;
+
+    private static void Nothing()
+    {
+    }
+}

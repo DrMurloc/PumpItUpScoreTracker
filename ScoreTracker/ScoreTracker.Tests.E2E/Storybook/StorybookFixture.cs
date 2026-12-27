@@ -28,13 +28,14 @@ public sealed class StorybookFixture : IAsyncLifetime
         return _open;
     }
 
-    public async Task<IPage> BlankAsync(Engine engine, BrowserNewPageOptions options, Action<string> asksTheInternet, bool ownClipboard = false)
+    public async Task<IPage> BlankAsync(Engine engine, BrowserNewPageOptions options, Action<string> asksTheInternet, bool ownClipboard = false, bool wholeChrome = false)
     {
-        var browser = ownClipboard ? await _storybook.BrowserOfItsOwnAsync(engine) : await _storybook.SharedBrowserAsync(engine);
+        var isItsOwn = ownClipboard || wholeChrome;
+        var browser = isItsOwn ? await _storybook.BrowserOfItsOwnAsync(engine, wholeChrome) : await _storybook.SharedBrowserAsync(engine);
         options.BaseURL ??= Http.BaseAddress!.ToString();
         options.IgnoreHTTPSErrors = true;
         var page = await browser.NewPageAsync(options);
-        if (ownClipboard) page.Close += (_, _) => _ = browser.CloseAsync();
+        if (isItsOwn) page.Close += (_, _) => _ = browser.CloseAsync();
         page.SetDefaultNavigationTimeout(LongestLoadOnABusyMachine);
         page.Request += (_, request) =>
         {

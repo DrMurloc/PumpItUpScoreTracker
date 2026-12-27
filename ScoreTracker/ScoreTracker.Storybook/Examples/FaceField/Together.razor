@@ -1,0 +1,13 @@
+<div class="piu-stack" data-gap="12">
+    <StatPicks Label="What lights the faces" Items="SampleLights.On(_ago)" @bind-Value="_stat">
+        <Covers>@SampleLights.DayOf(_ago)</Covers>
+    </StatPicks>
+    <FaceField T="SampleMember" Players="SampleLights.CrowdOn(_stat, _ago, _picked)" Earned="@SampleLights.Many(_stat)" OnPick="member => _picked = member" />
+    <DayBars Days="SampleLights.Days(_stat)" Today="SampleLights.Today" Earned="_stat != SampleStat.Played" @bind-Value="_ago" />
+</div>
+
+@code {
+    private SampleStat _stat;
+    private int? _ago;
+    private SampleMember? _picked;
+}

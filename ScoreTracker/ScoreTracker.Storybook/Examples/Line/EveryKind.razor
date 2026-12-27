@@ -1,0 +1,15 @@
+<ul class="pg-kinds">
+    @foreach (var (kind, tone, says) in Kinds)
+    {
+        <li><Line Kind="kind" Tone="tone">@says</Line></li>
+    }
+</ul>
+
+@code {
+    private static readonly (LineKind Kind, Tone Tone, string Says)[] Kinds =
+    [
+        (LineKind.Picked, Tone.Plain, "You connected it yourself"), (LineKind.Shared, Tone.Plain, "It came through one switch for many"), (LineKind.Careful, Tone.Plain, "It gets more than your scores"),
+        (LineKind.CouldBe, Tone.Plain, "It could be connected"), (LineKind.Waiting, Tone.Plain, "It waits for somebody"), (LineKind.Broken, Tone.Danger, "It’s broken"),
+        (LineKind.Broken, Tone.Plain, "It’s cut, and nobody has to mend it"), (LineKind.Off, Tone.Plain, "You switched it off just now"), (LineKind.Picked, Tone.Caution, "It runs, and needs a look soon")
+    ];
+}

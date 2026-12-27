@@ -212,12 +212,13 @@ MUST NOT carry the big wins themselves.
 - **THEN** `PlayerHighlightsStoredEvent` is published once with that batch, PlayerOne and Phoenix 2
 
 ### Requirement: BIGWIN-009 A community's feed holds the wins of its members at the time
-When `PlayerHighlightsStoredEvent` is published, the batch's big wins MUST be offered to every community the winner is a
-member of at that moment, on that mix, and to no community they join later. A community's feed MUST be read only by its
-members, and a win offered to several communities a reader shares with the winner MUST reach that reader once. A winner
-who leaves a community MUST NOT take back the wins already offered to it; deleting a community MUST remove everything
-offered to it (see MEMBERS-015). A failure while offering a win MUST NOT affect anything else: the win is then missing
-from the community feeds.
+When `PlayerHighlightsStoredEvent` is published, the batch's big wins MUST be offered to every community the winner is
+a member of at that moment, on that mix, and to no community they join later. A private winner's big wins MUST be read
+only by members of a community or a place they share. A public winner's MUST be read by members of a community they
+share and, on the Communities pages, by every signed-in player whose profile is public. A win offered to several
+communities a reader shares with the winner MUST reach that reader once. A winner who leaves a community MUST NOT take
+back the wins already offered to it; deleting a community MUST remove everything offered to it (see MEMBERS-015). A
+failure while offering a win MUST NOT affect anything else: the win is then missing from the community feeds.
 
 #### Scenario: joining after the win
 - **GIVEN** PlayerTwelve's big win was kept on Monday, and on Tuesday they join the community Example Crew
@@ -229,10 +230,15 @@ from the community feeds.
 - **WHEN** PlayerThirteen reads the feed of both communities together
 - **THEN** PlayerTwelve's big win appears once
 
-#### Scenario: a reader who is not a member
-- **GIVEN** PlayerFourteen is not a member of Example Crew
-- **WHEN** they ask for Example Crew's feed
-- **THEN** they receive no big wins from it
+#### Scenario: a public reader who is not a member
+- **GIVEN** PlayerFourteen is public and signed in, and not a member of Example Crew, where PlayerTwelve, public, has a kept big win
+- **WHEN** they open Example Crew's page
+- **THEN** they see PlayerTwelve's big win
+
+#### Scenario: a private winner
+- **GIVEN** PlayerFifteen, private, is a member of Example Crew and has a kept big win
+- **WHEN** PlayerFourteen, who is not a member, opens Example Crew's page
+- **THEN** PlayerFifteen's big win is not shown
 
 ### Requirement: BIGWIN-010 A rivals feed holds the kept wins of the players you rival
 A rivals feed MUST hold the kept big wins, on the mix asked for, of every PIU Scores player the reader rivals, read

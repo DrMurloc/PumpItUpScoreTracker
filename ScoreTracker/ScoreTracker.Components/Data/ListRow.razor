@@ -1,7 +1,7 @@
 @namespace ScoreTracker.Components
 @attribute [Says("One thing in a list. Rows are in a ul, which brings its own ground and gives it up inside a Panel.")]
 @attribute [AnswersKey("Tab", "The row, then each of its buttons")]
-@attribute [AnswersKey("Enter", "Opens the row, or presses the button")]
+@attribute [AnswersKey("Enter", "Opens the row, or closes one that opens in its place, or presses the button")]
 @inject IStringLocalizer L
 
 @if (Load == Load.First)
@@ -10,7 +10,7 @@
 }
 else
 {
-    <li @attributes="More" class="piu-listrow" data-press="@Goes.When()" data-picked="@Picked.When()" data-off="@Off.When()" data-tone="@(_sign == null ? null : Tone.Sign())"
+    <li @attributes="More" class="piu-listrow" data-press="@Goes.When()" data-picked="@Picked.When()" data-off="@Off.When()" data-unfolds="@Unfolds" data-tone="@(_sign == null ? null : Tone.Sign())"
         aria-busy="@(Busy ? "true" : null)" data-lead="@(_tagLeads ? "tag" : Leads ? "" : null)">
         @if (Leads)
         {
@@ -21,15 +21,19 @@ else
                 <div class="words">
                     @if (Href != null)
                     {
-                        <a class="title" href="@Href" aria-current="@(Picked ? "true" : null)">@Title</a>
+                        <a class="title" href="@Href" aria-current="@(Picked ? "true" : null)">@Name</a>
+                    }
+                    else if (IsOpen != null)
+                    {
+                        <button @ref="_title" type="button" class="title" aria-expanded="@(IsOpen == true ? "true" : "false")" @onclick="Press">@Name</button>
                     }
                     else if (OnClick.HasDelegate)
                     {
-                        <button type="button" class="title" aria-pressed="@(_picks ? Picked ? "true" : "false" : null)" @onclick="Press">@Title</button>
+                        <button type="button" class="title" aria-pressed="@(_picks ? Picked ? "true" : "false" : null)" @onclick="Press">@Name</button>
                     }
                     else
                     {
-                        <span class="title">@Title</span>
+                        <span class="title">@Name</span>
                     }
                     @if (Note != null || ChildContent != null)
                     {
@@ -58,7 +62,11 @@ else
         {
             <span class="go">@IconArt.Draw(IconName.Next)</span>
         }
-        @if (Under != null)
+        @if (Under != null && IsOpen != null)
+        {
+            <div class="under"><div class="fold" inert="@(IsOpen == false)"><div>@Under</div></div></div>
+        }
+        else if (Under != null)
         {
             <div class="under">@Under</div>
         }
@@ -69,11 +77,16 @@ else
     private bool _picks;
     private bool _tagLeads;
     private (string Picture, string? Says)? _sign;
+    private ElementReference _title;
 
     [Parameter]
     [EditorRequired]
     [Says("The name. A long one wraps, it’s never cut")]
     public string Title { get; set; } = "";
+
+    [Parameter]
+    [Says("A few muted words right after the name: who it’s by")]
+    public string? Aside { get; set; }
 
     [Parameter]
     [Says("The muted line under it")]
@@ -98,6 +111,10 @@ else
     [Parameter]
     [Says("Grey: it doesn’t count, or it left")]
     public bool Off { get; set; }
+
+    [Parameter]
+    [Says("For a row that opens in its place, together with `OnClick`: the arrow turns, and `Under` folds out. Leave it away, and `Under` always shows")]
+    public bool? IsOpen { get; set; }
 
     [Parameter]
     [Says("It was pressed and hasn’t answered yet: the waiting mark in the arrow’s place")]
@@ -134,7 +151,14 @@ else
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
+    [Says("Puts the focus on a row that opens in its place, and brings it into view.")]
+    public ValueTask FocusAsync() => _title.FocusAsync();
+
     private bool Goes => Href != null || OnClick.HasDelegate;
+
+    private string? Unfolds => IsOpen switch { true => "open", false => "shut", null => null };
+
+    private RenderFragment Name => @<text>@Title@if (Aside != null) {@(" ")<small>@Aside</small>}</text>;
 
     private bool Leads => Lead != null || _sign != null;
 
@@ -149,7 +173,7 @@ else
         _tagLeads = InContent.StartsWith<Tag>(Lead);
         _sign = Lead != null || TagWords != null ? null : Tone switch
         {
-            Tone.Good => ("check-circle", L["Good"]),
+            Tone.Good => ("check-circle", L["Library: Good"]),
             Tone.Danger => ("cancel", L["Not good"]),
             Tone.Caution => ("warning", L["Look at this"]),
             Tone.Info => ("info", null),

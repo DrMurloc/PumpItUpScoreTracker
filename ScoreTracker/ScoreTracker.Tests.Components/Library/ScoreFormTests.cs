@@ -51,7 +51,7 @@ public sealed class ScoreFormTests : ComponentTestBase
     [Theory]
     [Trait("Verifies", "GAMELIB-013")]
     [InlineData("", "Type a score first.")]
-    [InlineData("986,12", "1 more digitOnly \u206098,612")]
+    [InlineData("986,12", "1 more digitOnly 98,612")]
     public async Task SaveSaysWhatIsMissingUntilTheReaderTypesOn(string typed, string line)
     {
         var form = Draw();
@@ -96,8 +96,8 @@ public sealed class ScoreFormTests : ComponentTestBase
     }
 
     [Theory]
-    [InlineData(MixEnum.Phoenix2, "Broken|Rough Game, over 20 misses|Fair Game, up to 20 misses|Talented Game, up to 10 misses|Marvelous Game, up to 5 misses|Superb Game, no misses|Extreme Game, no bads or misses|Ultimate Game, Greats at worst|Perfect Game, Perfects \u2060only")]
-    [InlineData(MixEnum.Rise, "Broken|No Miss, no misses|Full Combo, Greats at worst|Perfect Game, Perfects \u2060only")]
+    [InlineData(MixEnum.Phoenix2, "Broken|Rough Game, over 20 misses|Fair Game, up to 20 misses|Talented Game, up to 10 misses|Marvelous Game, up to 5 misses|Superb Game, no misses|Extreme Game, no bads or misses|Ultimate Game, Greats at worst|Perfect Game, Perfects only")]
+    [InlineData(MixEnum.Rise, "Broken|No Miss, no misses|Full Combo, Greats at worst|Perfect Game, Perfects only")]
     public void TheBoxHoldsBrokenAndThenThePlatesOfTheMix(MixEnum mix, string rows)
     {
         var form = Draw(mix: mix);

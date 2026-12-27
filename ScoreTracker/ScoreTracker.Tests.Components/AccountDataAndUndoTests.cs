@@ -113,7 +113,7 @@ public sealed class AccountDataAndUndoTests : AccountTestBase
             "PIUGAME, NIGHTJAR 22 Dec 2026 UTC · Phoenix 2 · 12 new, 29 improved | Undo ",
             "Manual entry 19 Dec 2026 UTC · Phoenix · 1 new, 2 improved | Undo ",
             "CSV Upload 14 Dec 2026 UTC · Phoenix 2 · 1 new, 0 improved | Undo ",
-            "Delete Scores for one mix or all of them, or your whole account. | Manage or delete my data /Account/Data/Delete"
+            "Delete Scores for one mix or all of them, or your whole account. | Manage or delete my data "
         }, page.FindAll(".ac-line").Select(line => $"{string.Join(" ", line.QuerySelectorAll("p > *").Select(Flat))} | {Flat(line.QuerySelector(".piu-btn")!)} {line.QuerySelector(".piu-btn")!.GetAttribute("href")}"));
         Assert.Contains("All 4 of them", page.Find(".ac-newest").TextContent);
         Assert.Equal(new[] { nameof(GetMixesWithScoresQuery), nameof(GetScoreSessionsQuery) }, AskedBeside("api"));
@@ -196,6 +196,20 @@ public sealed class AccountDataAndUndoTests : AccountTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-020")]
+    public async Task PressingTheWayBackTwiceGoesBackOnce()
+    {
+        var page = Open("/Account?open=undo");
+        var back = page.FindComponent<ScoreTracker.Components.Dialog>().Instance.OnBack;
+
+        await page.InvokeAsync(() => back.InvokeAsync());
+        await page.InvokeAsync(() => back.InvokeAsync());
+
+        Assert.Equal("Scores kept, by mix", Heading(page));
+        Assert.Equal("data", Assert.Single(page.FindAll(".ac-list [data-open]")).GetAttribute("data-row"));
+    }
+
+    [Fact]
     [Trait("Verifies", "UNDO-005")]
     [Trait("Verifies", "UNDO-007")]
     public async Task EveryImportIsListedNewestFirstAndOneThatIsTooOldSaysSoAndCannotBePicked()
@@ -213,17 +227,18 @@ public sealed class AccountDataAndUndoTests : AccountTestBase
         Assert.Equal(new[] { "Card made-up-card", null, null, "Card made-up-card" }, page.FindAll(".ac-every .piu-listrow").Take(4).Select(row => row.GetAttribute("data-tip")));
         Assert.Equal(3, page.FindAll(".ac-every button.title").Count);
         Assert.Contains("only the day they were played is known. You can still delete them.", Flat(page.FindAll(".ac-note")[^1]));
-        Assert.Equal("/Account/Data/Delete", page.Find(".ac-note a").GetAttribute("href"));
-
         Assert.Equal(6, Rows(page).Length);
         await Press(page, "Show 3 more");
         Assert.Equal(9, Rows(page).Length);
         Assert.Empty(page.FindAll("[data-more]"));
+
+        await page.Find(".ac-note .piu-link").ClickAsync(new MouseEventArgs());
+        Assert.Equal("Delete scores and other data", page.Find("dialog .head h2").TextContent);
     }
 
     [Fact]
     [Trait("Verifies", "UNDO-006")]
-    public void WithNothingToUndoThePageSaysSoAndLeadsToDeleting()
+    public async Task WithNothingToUndoThePageSaysSoAndLeadsToDeleting()
     {
         _sessions = [];
 
@@ -231,8 +246,10 @@ public sealed class AccountDataAndUndoTests : AccountTestBase
 
         Assert.Equal("Nothing to undo yet.", InTheWindow(page));
         Assert.StartsWith("Nothing to undo yet", Flat(page.Find(".ac-line")));
-        Assert.Equal(("Go to Delete", "/Account/Data/Delete"), (Flat(page.Find(".ac-line .piu-btn")), page.Find(".ac-line .piu-btn").GetAttribute("href")));
         Assert.Empty(page.FindAll(".ac-every"));
+
+        await Press(page, "Go to Delete");
+        Assert.Equal("Delete scores and other data", page.Find("dialog .head h2").TextContent);
     }
 
     [Fact]

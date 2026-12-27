@@ -71,7 +71,7 @@ internal sealed class KindsOfYear
     private readonly Field _onPhoenixAlone;
     private readonly Field _withFiftyPlays;
 
-    public KindsOfYear(IReadOnlyCollection<WhereTheyStandOut> people)
+    public KindsOfYear(IReadOnlyCollection<YearForOthers> people)
     {
         _firstOnRise = people.Where(person => person.FirstOnRise != null)
             .Select(person => (person.Person, person.FirstOnRise!.Value)).ToArray();
@@ -127,12 +127,12 @@ internal sealed class KindsOfYear
             : WhatHappenedTo.NewGround(year, passesOnPhoenix) ?? WhatHappenedTo.Rebuild(year, passesOnPhoenix);
     }
 
-    private sealed class Field(IReadOnlyCollection<WhereTheyStandOut> people)
+    private sealed class Field(IReadOnlyCollection<YearForOthers> people)
     {
         private readonly IReadOnlySet<Guid> _people = people.Select(person => person.Person).ToHashSet();
 
         private readonly ILookup<KindOfYear2026, (Guid Person, (double, double) By)> _trueFor = people
-            .SelectMany(person => person.By.Select(kind => (kind.Key, By: (person.Person, kind.Value))))
+            .SelectMany(person => person.StandsOutBy.Select(kind => (kind.Key, By: (person.Person, kind.Value))))
             .ToLookup(kind => kind.Key, kind => kind.By);
 
         public IReadOnlyList<KindThatStandsOut> FromTheBestPlace(TheirYear year)

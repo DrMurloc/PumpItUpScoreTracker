@@ -3,6 +3,8 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Moq;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Accessors;
 using ScoreTracker.Web.Security;
 using Xunit;
@@ -42,6 +44,24 @@ public sealed class HttpContextUserAccessorTests
         accessor.SetupGet(a => a.HttpContext).Returns((HttpContext?)null);
         Assert.True(sut.IsLoggedIn);
         Assert.Equal(userId, sut.User.Id);
+    }
+
+    [Theory]
+    [InlineData("OR")]
+    [InlineData(null)]
+    [Trait("Verifies", "SIGNIN-012")]
+    public void ASignInCarriesTheStateBesideTheCountry(string? state)
+    {
+        var account = new User(Guid.NewGuid(), "Tester", true, null, new Uri("https://piuimages.arroweclip.se/avatars/x.png"),
+            Places.UnitedStates, State: state == null ? null : UsState.From(state));
+
+        Assert.Equal(account, account.GetClaimsPrincipal().GetUser());
+    }
+
+    [Fact]
+    public void ASignInFromBeforeThereWereStatesHasNone()
+    {
+        Assert.Null(Authenticated(Guid.NewGuid()).GetUser().State);
     }
 
     [Fact]

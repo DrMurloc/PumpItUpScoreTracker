@@ -1,0 +1,269 @@
+@namespace ScoreTracker.Components
+@inherits GraphBase
+@attribute [Says("Stands in a `GraphCard`. One bar cut in parts is a `StackBar`, one amount on its way to a goal a `ProgressBar`.")]
+@attribute [AnswersKey("←  →", "The bar before or after, where a press on one does something.")]
+@inject IStringLocalizer L
+
+@if (Waits)
+{
+    <div class="wait" data-kind="bar" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="piu-skel"></span></div>
+}
+else if (InACard is { Rows.Count: 0 })
+{
+}
+else if (Horizontal)
+{
+    <div @attributes="More" class="piu-graph" data-kind="bar" data-reads="@Reads.When()" data-lying data-both="@_bars.GoBothWays.When()" data-blocks="@_bars.AreBlocks.When()" data-long="@_bars.All.Any(bar => Letters.Ems(bar.Label) > Long).When()" style="--ends:@RoomAtTheEnd.Rem()"><div class="frame">
+        <div class="plot" @attributes="PlotMarks.Of(Label, InACard, IsPressed)"><div class="rows">
+            @if (HasScale)
+            {
+                <div class="scale" aria-hidden="true">@foreach (var (at, _) in _scale.Marks) {<i style="--x:@_scale.Left(at).Percent()"></i>}</div>
+            }
+            else if (_bars.GoBothWays)
+            {
+                <div class="scale" aria-hidden="true"><i data-base style="--x:@_scale.Left(0).Percent()"></i></div>
+            }
+            @foreach (var row in _bars.Rows)
+            {
+                @Pressed(row.SelectMany(line => line).ToArray(), "row", !_bars.AreBlocks && row.Count == 1, null, Lying(row))
+            }
+            @if (Threshold != null && _scale.Left(Threshold.At) is var line)
+            {
+                <div class="scale" data-line><span style="--x:@line.Percent()" data-side="@(line > Halfway ? "right" : null)"><b>@_scale.WordsOf(Threshold)</b></span></div>
+            }
+            @if (_foot != null)
+            {
+                <div class="scale" aria-hidden="true"><i class="break"></i></div>
+            }
+            @if (HasScale)
+            {
+                @UnderWords.Drawn(_scale.Marks.Select(mark => (mark.Words, _scale.Left(mark.At))).ToArray(), false)
+            }
+        </div></div>
+    </div></div>
+}
+else
+{
+    <div @attributes="More" class="piu-graph" data-kind="bar" data-reads="@Reads.When()" data-amounts="@_hasAmounts.When()" data-cut="@((_foot != null).When())" data-many="@_bars.AreMany.When()"><div class="frame">
+        @if (!_hasAmounts)
+        {
+            <div class="y" aria-hidden="true" translate="no">@foreach (var (at, words) in _scale.Marks) {<span style="--y:@_scale.Top(at).Percent()">@words</span>}</div>
+        }
+        <div class="plot" @attributes="PlotMarks.Of(Label, InACard, IsPressed)">
+            @if (!_hasAmounts)
+            {
+                @foreach (var (at, _) in _scale.Marks)
+                {
+                    <i class="tick" style="--y:@_scale.Top(at).Percent()"></i>
+                }
+            }
+            <div class="cols" style="--n:@_bars.All.Count">@for (var i = 0; i < _bars.All.Count; i++) {@Standing(i)}</div>
+            @if (_foot != null)
+            {
+                <i class="break"></i>
+            }
+            <i class="tick" data-base style="--y:@Math.Min(100, _scale.Top(Foot)).Percent()"></i>
+            @if (Threshold != null)
+            {
+                <span class="across" style="--y:@_scale.Top(Threshold.At).Percent()" data-side="@(HighestOn(false) <= HighestOn(true) ? "left" : "right")" data-under="@((_scale.Top(Threshold.At) < NoRoomAbove).When())"><b>@_scale.WordsOf(Threshold)</b></span>
+            }
+        </div>
+        @if (_bars.All.Any(bar => bar.Picture != null))
+        {
+            <div class="x" data-art aria-hidden="true">@foreach (var bar in _bars.All) {<span>@bar.Picture</span>}</div>
+        }
+        else
+        {
+            @UnderWords.Drawn(_bars.All.Select((bar, at) => (bar.Label, LeftOf(at))).ToArray(), _bars.AreMany)
+        }
+    </div></div>
+}
+
+@code {
+    private const int Long = 4;
+    private const int Halfway = 50;
+    private const int NoRoomAbove = 9;
+    private const double RoomOnAPhone = 19;
+    private const double SizeOfAnAmount = .8125;
+    private const double BetweenAmounts = .25;
+    private const double SizeAtTheEnd = .875;
+    private const double BesideTheEnd = .625;
+    private const double OpenEnd = 1.125;
+    private const string Quiet = "graph-quiet";
+    private const string Main = "mix-primary";
+
+    private BarSet _bars = null!;
+    private double? _foot;
+    private Scale _scale = null!;
+    private GraphNumbers? _said;
+    private bool _hasAmounts;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("In the order they’re in.")]
+    public IReadOnlyList<GraphBar> Bars { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What the bars are, the head over their names in the table: “Level”, “Player”.")]
+    public string BarHead { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("How the amounts are written, and from where to where if not from zero to the highest.")]
+    public Axis YAxis { get; set; } = new();
+
+    [Parameter]
+    [Says("One line across to get past: 351.33 and “Your #" + "50”.")]
+    public GraphMark? Threshold { get; set; }
+
+    [Parameter]
+    [Says("Bars lie down, for long names and for bars with their own start.")]
+    public bool Horizontal { get; set; }
+
+    [Parameter]
+    [Says("Where all bars start when it isn’t zero: the foot is torn, and the card says the number. The axis’ `From` does the same. A lower bar moves it down, and bars with a `Start` of their own keep theirs.")]
+    public double? StartsAt { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Read aloud: “Your top 50, by level”.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [Says("A bar was pressed, with its label. Up to 12 bars, so each one is wide enough for a finger.")]
+    public EventCallback<string> OnPick { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool IsPressed => OnPick.HasDelegate || _bars.All.Any(bar => bar.Href != null);
+
+    private bool Reads => InACard != null && !IsPressed;
+
+    private string? IsSaid => IsPressed ? "true" : null;
+
+    private bool HasScale => _bars.AreSpans || YAxis.Marks.Count > 0;
+
+    private double Foot => _foot ?? 0;
+
+    private double RoomAtTheEnd => _bars.All.Select(EndOf).Concat(_bars.GoBothWays ? _bars.All.Select(UnderZero) : []).OfType<string>().Select(words => Letters.Ems(words) * SizeAtTheEnd + BesideTheEnd).DefaultIfEmpty().Max() + (_bars.All.Any(bar => bar.AtLeast) ? OpenEnd : 0);
+
+    protected override void OnParametersSet()
+    {
+        _bars = new BarSet(Bars, Horizontal);
+        var numbers = _bars.Numbers.Concat(Threshold == null ? [] : [Threshold.At]).ToArray();
+        _foot = _bars.AreSpans ? null : FootUnder(numbers, StartsAt ?? YAxis?.From);
+        base.OnParametersSet();
+        if (Waits) return;
+        if (YAxis.Flip) throw new InvalidOperationException($"The axis of “{Label}” is turned over, and a bar can’t grow downwards. Places are for a line.");
+        if (_foot != null && _bars.HaveParts) throw new InvalidOperationException($"The bars of “{Label}” are cut in pieces, so they start at zero. From {_foot} on, their first pieces would look too large.");
+        _scale = Scale.FromZero(_bars.AreSpans ? YAxis : YAxis with { From = _foot ?? Math.Min(YAxis.From ?? 0, 0) }, numbers);
+        _hasAmounts = _foot == null && YAxis.Marks.Count == 0 && _bars.All.Count * (_bars.All.Select(bar => Letters.Ems(YAxis.Say(bar.Sum))).DefaultIfEmpty().Max() * SizeOfAnAmount + BetweenAmounts) <= RoomOnAPhone;
+        _said = IsPressed ? InACard ?? NumbersWith([]) : null;
+    }
+
+    internal override GraphNumbers NumbersWith(IReadOnlyList<GraphKey> keys)
+    {
+        var axis = YAxis ?? new();
+        var named = keys.Where(key => key.Mark is Mark.Bar or Mark.Split).ToList();
+        if (named.GroupBy(ColorOf).FirstOrDefault(alike => alike.Skip(1).Any()) is { } alike)
+            throw new InvalidOperationException($"{string.Join(" and ", alike.Select(key => $"“{key.Words}”"))} have one color, {alike.Key}. A color is how a bar finds its words.");
+        var faint = keys.FirstOrDefault(key => key.Mark == Mark.Faint)?.Words;
+        var areNamed = named.Count > 0 && _bars.HaveParts;
+        if (areNamed) named.AddRange(_bars.Colors.Except(named.Select(ColorOf)).Select(color => new GraphKey(Mark.Bar, L["Graph: Other"], color)));
+        var haveSums = !_bars.GoBothWays && !_bars.AreEven;
+        return new GraphNumbers
+        {
+            Kind = "bar", HasCents = axis.HasCents, Lies = Horizontal && !_bars.AreBlocks, StartsAt = _foot is { } foot ? Written.Number(foot) : null,
+            Heads = [BarHead, .. !areNamed ? [axis.Name ?? L["Amount"]] : named.Select(key => key.Words), .. areNamed && haveSums ? new string[] { L["Graph: All"] } : []],
+            Rows = _bars.All.Select((bar, at) => new GraphRow(_bars.NameOf(at) + (bar.Off && faint != null ? $", {Uncapitalized(faint)}" : ""),
+                [.. !areNamed ? [Alone(bar, axis)] : named.Select(key => axis.Say(bar.AmountIn(ColorOf(key)))), .. areNamed && haveSums ? new[] { Alone(bar, axis) } : []])).ToArray(),
+            Keys =
+            [
+                .. named.Select((key, i) => new DrawnKey(LookOf(key), key.Words, ColorOf(key)) { Series = areNamed ? i + 1 : null }),
+                .. keys.Where(key => key.Mark is not (Mark.Bar or Mark.Split)).Select(key => new DrawnKey(key.Mark.Name(), key.Words, key.Color ?? "mix-ink"))
+            ]
+        };
+    }
+
+    private string Alone(GraphBar bar, Axis axis) => bar.AmountWords
+        ?? (_bars.GoBothWays ? L["{0} to {1}", axis.Say(bar.Under?.Amount ?? 0), axis.Say(bar.Over?.Amount ?? 0)]
+            : bar.Start is { } start ? L["{0} to {1}", axis.Say(start), axis.Say(bar.Amount)] : bar.AtLeast ? L["{0} or more", axis.Say(bar.Sum)] : axis.Say(bar.Sum));
+
+    private static double? FootUnder(double[] numbers, double? given)
+    {
+        var foot = numbers.Any(number => number < given) ? Scale.Around(new Axis(), numbers).From : given;
+        return foot > 0 ? foot : null;
+    }
+
+    private static string ColorOf(GraphKey key) => key.Color ?? Main;
+
+    private string LookOf(GraphKey key) => key.Mark switch
+    {
+        Mark.Split => Horizontal ? "rails" : _bars.AreMany ? "cap" : "split",
+        _ when _bars.ArePairs && key.Color == Quiet => "thin",
+        _ => key.Mark.Name()
+    };
+
+    private static string Uncapitalized(string words) => words.Length > 1 && char.IsLower(words[1]) ? char.ToLowerInvariant(words[0]) + words[1..] : words;
+
+    private double LeftOf(int at) => 100 * (at + .5) / _bars.All.Count;
+
+    private double HighestOn(bool right) => _bars.All.Where((_, at) => right ? LeftOf(at) >= Halfway : LeftOf(at) <= Halfway).Select(bar => bar.Sum).DefaultIfEmpty().Max();
+
+    private string? EndOf(GraphBar bar) => bar.AmountWords ?? (_bars.AreSpans ? null : YAxis.Say(_bars.GoBothWays ? bar.Over?.Amount ?? 0 : bar.Sum));
+
+    private string UnderZero(GraphBar bar) => YAxis.Say(Math.Abs(bar.Under?.Amount ?? 0));
+
+    private RenderFragment Standing(int at)
+    {
+        var bar = _bars.All[at];
+        return Pressed([at], "col", true, $"--t:{_scale.Top(Math.Max(bar.Sum, Foot)).Percent()};--b:{Math.Max(0, 100 - _scale.Top(Math.Min(bar.Sum, Foot))).Percent()};--c:{InCss.Color(bar.Color)}",
+            @<text><i class="fill" data-split="@bar.IsDouble.When()" data-off="@bar.Off.When()" data-more="@bar.AtLeast.When()" data-parts="@((bar.Parts.Count > 0).When())" data-lamp="@bar.Lamp.When()" style="@(bar.Lamp ? $"--lamp:{InCss.Color(bar.LastColor)}" : null)">@Parts(bar)</i>@if (_hasAmounts) {<b class="v" aria-hidden="@IsSaid">@YAxis.Say(bar.Sum)</b>}</text>);
+    }
+
+    private RenderFragment Lying(IReadOnlyList<IReadOnlyList<int>> row) => @<text><span class="name" aria-hidden="@IsSaid">@_bars.All[row[0][0]].Picture@if (_bars.All[row[0][0]].Label is { Length: > 0 } label) {<span>@label</span>}</span><span class="tracks" aria-hidden="@IsSaid">@foreach (var line in row) {<span class="track" data-stop="@((row.Count > 1 && !_bars.AreBlocks).When())">@foreach (var at in line) {@(_bars.GoBothWays ? BothWays(_bars.All[at]) : OneWay(_bars.All[at]))}</span>}</span></text>;
+
+    private RenderFragment OneWay(GraphBar bar)
+    {
+        var (start, end) = (_scale.Within(bar.Start ?? Foot), _scale.Within(bar.Sum));
+        var (left, right) = (_scale.Left(Math.Min(start, end)).Percent(), (100 - _scale.Left(Math.Max(start, end))).Percent());
+        return @<text><i class="fill" data-split="@bar.IsDouble.When()" data-thin="@((_bars.ArePairs && bar.Color == Quiet).When())" data-parts="@((bar.Parts.Count > 0).When())" data-off="@bar.Off.When()" data-more="@bar.AtLeast.When()" data-stop="@_bars.AreBlocks.When()" style="--l:@left;--r:@right;--c:@InCss.Color(bar.Color)">@Parts(bar)</i>@if (EndOf(bar) is { } words) {<b class="v" style="--r:@right">@words</b>}</text>;
+    }
+
+    private RenderFragment BothWays(GraphBar bar)
+    {
+        var (under, over, middle) = (bar.Under ?? new GraphPart(0, Quiet), bar.Over ?? new GraphPart(0, bar.Color), _scale.Left(0));
+        var (left, right) = (_scale.Left(under.Amount).Percent(), (100 - _scale.Left(over.Amount)).Percent());
+        return @<text><i class="fill" data-less data-split="@under.IsDouble.When()" data-off="@bar.Off.When()" style="--l:@left;--r:@((100 - middle).Percent());--c:@InCss.Color(under.Ink)"></i><b class="v" data-less style="--l:@left">@UnderZero(bar)</b><i class="fill" data-split="@over.IsDouble.When()" data-off="@bar.Off.When()" data-more="@bar.AtLeast.When()" style="--l:@middle.Percent();--r:@right;--c:@InCss.Color(over.Ink)"></i><b class="v" style="--r:@right">@EndOf(bar)</b></text>;
+    }
+
+    private static RenderFragment Parts(GraphBar bar) => @<text>@foreach (var part in bar.Parts.Where(part => part.Amount > 0).Reverse()) {<i data-split="@part.IsDouble.When()" style="flex-grow:@part.Amount.Plain();--c:@InCss.Color(part.Ink)"></i>}</text>;
+
+    private RenderFragment Pressed(IReadOnlyList<int> its, string look, bool isAStop, string? style, RenderFragment inside) => builder =>
+    {
+        var bar = _bars.All[its[0]];
+        var isButton = bar.Href == null && OnPick.HasDelegate;
+        builder.OpenElement(0, bar.Href != null ? "a" : isButton ? "button" : "i");
+        builder.AddAttribute(1, "class", look);
+        builder.AddAttribute(2, "href", bar.Href);
+        builder.AddAttribute(3, "type", isButton ? "button" : null);
+        builder.AddAttribute(4, "data-stop", isAStop.When());
+        builder.AddAttribute(5, "data-arrow", (bar.Href != null || isButton).When());
+        builder.AddAttribute(6, "aria-pressed", !isButton ? null : bar.Picked ? "true" : "false");
+        builder.AddAttribute(7, "data-none", bar.Sum.Equals(0).When());
+        builder.AddAttribute(8, "style", style);
+        if (isButton) builder.AddAttribute(9, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => OnPick.InvokeAsync(bar.Label)));
+        if (_said != null && (bar.Href != null || isButton))
+        {
+            builder.OpenElement(10, "span");
+            builder.AddAttribute(11, "class", "piu-hide");
+            builder.AddContent(12, string.Join(", ", its.Select(_said.Said)));
+            builder.CloseElement();
+        }
+
+        builder.AddContent(13, inside);
+        builder.CloseElement();
+    };
+}

@@ -68,7 +68,7 @@
 
     private string? Ink => Tone is Tone.Good or Tone.Caution ? Tone.Sign() : null;
 
-    private string Said => Words ?? L["{0} of {1}", Written(Value), Written(Max)];
+    private string Said => Words ?? L["Library: {0} of {1}", Written(Value), Written(Max)];
 
     private string Amount => Words == null ? Written(Value) : Figure.AtTheStartOf(Words);
 
