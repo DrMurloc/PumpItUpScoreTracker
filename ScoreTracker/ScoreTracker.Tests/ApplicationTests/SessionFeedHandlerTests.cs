@@ -312,7 +312,7 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-006")]
+    [Trait("Verifies", "SESSION-033")]
     public async Task GroupsCarryDominantSourceAndTimeSpan()
     {
         var sessionId = Guid.NewGuid();

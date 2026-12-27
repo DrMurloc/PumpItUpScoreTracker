@@ -68,6 +68,10 @@ public sealed class LocalizationKeyTests
         {
             "ScoreTracker/ScoreTracker/Components/CommunityMap/",
             "ScoreTracker/ScoreTracker/Pages/CommunityMap/"
+        },
+        [FeatureToggle.Skyline] = new[]
+        {
+            "ScoreTracker/ScoreTracker/Components/SessionsPage/"
         }
     };
 

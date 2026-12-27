@@ -1,0 +1,97 @@
+@using System.Text.Json
+@using ScoreTracker.PlayerProgress.Contracts
+
+<div class="sn-top" data-sn-top data-sn-totals="@JsonSerializer.Serialize(Skyline.Sessions.Select(TotalAfter))" data-sn-sessions="@JsonSerializer.Serialize(Skyline.Sessions.Select(session => session.Id))">
+    @if (Answers.IsUndone)
+    {
+        <div class="sn-notice"><Notice>@L["That session was undone, so it no longer exists. Showing the most recent one instead."]</Notice></div>
+    }
+    <SessionsHead Answers="Answers" Title="@_words.TitleOf(Shown)" Headline="@_words.HeadlineOf(Shown)" Note="@(Answers.IsBeingWorkedOut ? L["What they moved is still being worked out."].Value : null)">
+        <Ways>
+            @if (Skyline.Sessions.Count > 1)
+            {
+                <span class="ways">
+                    @if (Shown != Skyline.Latest)
+                    {
+                        <Button Kind="Kind.Quiet" Size="LibrarySize.Small" Href="@WayTo(Skyline.Latest)" OnClick="() => OnShow.InvokeAsync(Skyline.Latest)">@L["Sessions: Latest"]</Button>
+                    }
+                    <IconButton Icon="IconName.Previous" Label="@L["Session before"]" Size="LibrarySize.Small" Kind="Kind.Secondary" Href="@WayTo(Before)" Disabled="Before == null" OnClick="() => OnShow.InvokeAsync(Before)" />
+                    <IconButton Icon="IconName.Next" Label="@L["Session after"]" Size="LibrarySize.Small" Kind="Kind.Secondary" Href="@WayTo(After)" Disabled="After == null" OnClick="() => OnShow.InvokeAsync(After)" />
+                </span>
+            }
+        </Ways>
+        <Facts>
+            @if (_words.FactsOf(Shown).ToArray() is { Length: > 0 } facts)
+            {
+                <div class="sn-facts">@foreach (var (words, many) in facts) {<span><Counted Words="@words" Number="@many" /></span>}</div>
+            }
+        </Facts>
+    </SessionsHead>
+    @if (Answers.Numbers is { Count: > 0 } numbers)
+    {
+        <div class="sn-numbers" style="--of:@numbers.Count">
+            @foreach (var number in numbers)
+            {
+                <NumberTile @key="number.Kind" Number="number" Words="_words" BoardOf="Answers.BoardOf" IsBefore="Answers.IsBeingWorkedOut" />
+            }
+        </div>
+    }
+    <section class="sn-hero" aria-label="@L["Everything passed so far"]">
+        <Skyline id="@Sky" Streets="_streets" Mix="Skyline.Mix" Label="@L["Charts passed, folder by folder"]" At="Shown.At" Live="LightsUp" />
+        <div class="sn-line">
+            <div class="sn-total">
+                <p><span><Counted Words="@L["{0} charts passed on {1}", Counted.Place, Skyline.Mix.GetName()]" Number="@TotalAfter(Shown)" data-sn-total /></span> <HelpTip Label="@L["The lights"]" Text="@L["One light is one chart passed. The large ones are new in this session. A small one that shines has a better score now, and the rest were there before. Press a tower for its story."]" /></p>
+                @if (Skyline.Sessions.Count > 2)
+                {
+                    <span class="play" data-local>
+                        <IconButton Icon="IconName.Try" Label="@L["Play it from the first session"]" Size="LibrarySize.Small" data-sn-play />
+                        <IconButton Icon="IconName.StagePass" Label="@L["Sessions: Stop"]" Size="LibrarySize.Small" data-sn-stop hidden />
+                    </span>
+                }
+            </div>
+            @if (Skyline.Sessions.Count > 1)
+            {
+                <SessionStrip Bars="_bars" Value="Shown.At" ValueChanged="Picks" Moves="@Sky" Next="Answers.IsYours" Label="@L["Which session is shown"]" Note="@L["Press or drag to go back"]"
+                              From="@_words.FirstDayOf(Skyline.Sessions[0])" To="@_words.FirstDayOf(Skyline.Sessions[^1])" />
+            }
+        </div>
+    </section>
+</div>
+
+@code {
+    private SkylineWords _words = null!;
+    private IReadOnlyList<SkylineStreet> _streets = [];
+    private IReadOnlyList<SessionBar> _bars = [];
+    private PlayerSkyline? _drawn;
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] public bool LightsUp { get; set; }
+
+    [Parameter] public EventCallback<SkylineSession> OnShow { get; set; }
+
+    private PlayerSkyline Skyline => Answers.Skyline;
+
+    private SkylineSession Shown => Answers.Shown!;
+
+    private string Sky => OnShow.HasDelegate ? "sky" : "sky-at-first";
+
+    private SkylineSession? Before => Skyline.Sessions.ElementAtOrDefault(Shown.At - 1) is { Number: not null } before ? before : null;
+
+    private SkylineSession? After => Skyline.Sessions.ElementAtOrDefault(Shown.At + 1);
+
+    private EventCallback<int> Picks => OnShow.HasDelegate ? EventCallback.Factory.Create<int>(this, at => OnShow.InvokeAsync(Skyline.Sessions[at])) : default;
+
+    protected override void OnParametersSet()
+    {
+        if (_drawn == Skyline) return;
+        _drawn = Skyline;
+        _words = new SkylineWords(L, Skyline);
+        _streets = _words.Streets;
+        _bars = Skyline.Sessions.Select(session => new SessionBar(session.New, session.Better, _words.BarOf(session))).ToArray();
+    }
+
+    private string? WayTo(SkylineSession? session) => OnShow.HasDelegate || session == null ? null : SessionsAddress.Of(Answers.Player.Id, session);
+
+    private static string TotalAfter(SkylineSession session) => session.PassedSoFar.ToString("N0");
+}

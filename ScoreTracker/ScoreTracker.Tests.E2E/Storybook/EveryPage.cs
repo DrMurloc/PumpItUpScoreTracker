@@ -56,14 +56,7 @@ public sealed class EveryPage : IAsyncLifetime
                     window = await Window.OpenAsync(_storybook, visit.Opening);
                 }
 
-                var findings = await VisitAsync(window, visit);
-                if (visit.Press != null)
-                {
-                    await window.DisposeAsync();
-                    window = null;
-                }
-
-                _findings[visit].SetResult(findings);
+                _findings[visit].SetResult(await VisitAsync(window, visit));
             }
             catch (Exception problem)
             {
@@ -83,8 +76,7 @@ public sealed class EveryPage : IAsyncLifetime
         {
             if (visit.Press is { } button)
             {
-                await page.EvaluateAsync(Look);
-                await window.CheckAsync("patience => look.ready(patience)", Patience);
+                await page.WaitForFunctionAsync("!document.querySelector('.live[aria-busy]')", null, new PageWaitForFunctionOptions { Timeout = Patience });
                 await page.Locator(button).ClickAsync();
                 await page.WaitForFunctionAsync("document.querySelector(':modal, :popover-open')");
             }

@@ -53,7 +53,6 @@ public sealed class PlayerSessionsPageTests : ComponentTestBase
         RenderComponent<PlayerSessions>(p => p.Add(x => x.UserIdParam, TargetId));
 
     [Fact]
-    [Trait("Verifies", "SESSION-003")]
     public async Task TheFirstReadShowsThePatienceCardUnderTheHeader()
     {
         var user = new TaskCompletionSource<User?>();
@@ -73,7 +72,6 @@ public sealed class PlayerSessionsPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-003")]
     public async Task TheCardGivesWayToTheAnswerWhenTheReadLands()
     {
         GivenUserRead(Task.FromResult<User?>(Player(true)));
