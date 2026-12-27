@@ -8,7 +8,7 @@
 @inject ILogger<SaveBar> Log
 @inject NavigationManager Site
 
-<div @attributes="More" class="piu-savebar" data-state="@State" data-n="@Changes" data-goes-to="@_asksAbout" @onsavestopped="Stop" @onsavestopped:stopPropagation="true">
+<div @attributes="More" class="piu-savebar" data-state="@State" data-n="@Changes" data-heard="@_heard" data-goes-to="@_asksAbout" @onsavestopped="Stop" @onsavestopped:stopPropagation="true" @onsavetouched="Hear" @onsavetouched:stopPropagation="true">
     <p class="said" role="status"></p>
     <div class="in" role="group" aria-label="@L["Unsaved changes"]">
         <div class="now">
@@ -36,6 +36,7 @@
     private const string ToFix = "problems";
     private const string Failed = "failed";
     private const string Save = "Save";
+    private const int Everything = int.MaxValue;
 
     private readonly string _id = $"save-{Guid.NewGuid():N}"[..13];
 
@@ -43,6 +44,7 @@
     private string? _asksAbout;
     private int? _failedWith;
     private int _wrongByThemselves;
+    private int _heard;
     private bool _isSaving;
     private bool _hasSaved;
     private bool _isLeaving;
@@ -106,14 +108,23 @@
 
     private ValueTask AskBeforeGoing(Microsoft.AspNetCore.Components.Routing.LocationChangingContext going)
     {
-        if (Changes == 0 || _isLeaving) return ValueTask.CompletedTask;
-        going.PreventNavigation();
-        _asksAbout = going.TargetLocation;
+        if (Changes == 0 || _isLeaving)
+        {
+            _heard = Everything;
+        }
+        else
+        {
+            going.PreventNavigation();
+            _asksAbout = going.TargetLocation;
+        }
+
         StateHasChanged();
         return ValueTask.CompletedTask;
     }
 
     private void Stop(SaveStoppedEventArgs stopped) => _wrongByThemselves = stopped.Wrong;
+
+    private void Hear(SaveTouchedEventArgs touched) => _heard = touched.Touches;
 
     private async Task SaveAsync()
     {

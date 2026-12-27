@@ -30,13 +30,15 @@ window.look = (() => {
     await frames(3);
     await Promise.race([frames(60), Promise.allSettled(all(OPEN).flatMap(open => open.getAnimations({ subtree: true })).map(move => move.finished))]);
   };
+  const hasItsAnswer = picker => picker.dataset.found === picker.querySelector('[role=combobox]').value;
+  const notUpYet = () => all('.live').filter(live => live.matches('[aria-busy]') || (live.closest('[data-begins]') && !all('.piu-picker', live).every(hasItsAnswer)));
   const ready = async patience => {
     put('*, *::before, *::after { transition: none !important; animation: none !important; content-visibility: visible !important } #examples, #api, .code[hidden] { display: block !important } .code-pane:has(code:empty) { display: none }');
     const until = performance.now() + patience;
-    while (document.querySelector('.live[aria-busy]') && performance.now() < until) await frames(1);
+    while (notUpYet().length && performance.now() < until) await frames(1);
     await document.fonts.ready;
     if (document.querySelector(OPEN)) await settled();
-    return all('.live[aria-busy]').map(live => `a live example never came up: ${name(live)}`);
+    return notUpYet().map(live => `a live example never came up: ${name(live)}`);
   };
   const setAsideOtherMixes = () => {
     const aside = document.createElement('div');
@@ -297,5 +299,5 @@ window.look = (() => {
     return { found, looked };
   };
 
-  return { all, openBox, frames, scrolls, isGone, setAsideOtherMixes, cut, shown, off, put, linesOf, name, ready, plain, partsToReach, standBefore, passedBy, accessible };
+  return { all, openBox, frames, scrolls, isGone, setAsideOtherMixes, cut, shown, off, put, linesOf, name, notUpYet, ready, plain, partsToReach, standBefore, passedBy, accessible };
 })();

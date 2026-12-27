@@ -50,7 +50,7 @@
                 }
                 @if (_shown.Count == 0)
                 {
-                    <li class="none">@(IsSearched ? L["No one here is called “{0}”.", _finder.For!] : Empty)</li>
+                    <li class="none">@(IsSearched ? L["No one here is called “{0}”.", _finder.Wanted!.Text] : Empty)</li>
                 }
             }
         </ol>

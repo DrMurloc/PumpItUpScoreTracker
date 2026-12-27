@@ -156,8 +156,10 @@ public sealed class SaveBarTests : ComponentTestBase
         Assert.Equal((NavigationState.Succeeded, "/Rivals", 1), (site.History.First().State, site.History.First().Uri, _undone));
 
         bar.SetParametersAndRender(p => p.Add(b => b.Changes, 0));
+        await bar.Find(".piu-savebar").TriggerEventAsync("onsavetouched", new SaveTouchedEventArgs { Touches = 4 });
+        Assert.Equal("4", Heard(bar));
         site.NavigateTo("/Charts");
-        Assert.Equal(NavigationState.Succeeded, site.History.First().State);
+        Assert.Equal((NavigationState.Succeeded, $"{int.MaxValue}"), (site.History.First().State, Heard(bar)));
     }
 
     [Theory]
@@ -187,6 +189,8 @@ public sealed class SaveBarTests : ComponentTestBase
     });
 
     private static AngleSharp.Dom.IElement Save(IRenderedFragment bar) => bar.Find("[data-save]");
+
+    private static string? Heard(IRenderedFragment bar) => bar.Find(".piu-savebar").GetAttribute("data-heard");
 
     private static string? State(IRenderedFragment bar) => bar.Find(".piu-savebar").GetAttribute("data-state");
 
