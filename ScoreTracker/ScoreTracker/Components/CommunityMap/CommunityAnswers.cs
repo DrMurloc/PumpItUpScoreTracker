@@ -66,8 +66,8 @@ public sealed record CommunityAnswers(MixEnum Mix, User? Reader, DateTimeOffset 
 
         var activity = await activityRead;
         var groups = activity.Communities.Select(each => MapGroup.Of(each, l["World"],
-            each.Place is { IsCountry: true } country ? flags.GetValueOrDefault(country.Name) : null, reader)).ToArray();
-        var (board, counts, latest) = ((await boardRead).ToDictionary(row => row.UserId), await countsRead, await latestRead);
+            each.Place is { IsCountry: true } country ? flags.GetValueOrDefault(country.Name) : null, reader)).DistinctBy(group => group.Key).ToArray();
+        var (board, counts, latest) = ((await boardRead).DistinctBy(row => row.UserId).ToDictionary(row => row.UserId), await countsRead, await latestRead);
         var sessions = latest.ToLookup(session => session.Player.UserId);
         var isYours = reader != null && community.MemberIds.Contains(reader.Id);
         var people = await peopleRead;

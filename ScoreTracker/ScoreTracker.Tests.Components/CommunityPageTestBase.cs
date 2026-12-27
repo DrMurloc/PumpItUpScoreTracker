@@ -31,7 +31,7 @@ public abstract class CommunityPageTestBase : ComponentTestBase
     private readonly Dictionary<Guid, CommunityLeaderboardRecord> _rows = [];
     private readonly Dictionary<Guid, (double Total, double Singles, double Doubles)> _rose = [];
     private readonly List<LatestSessionRecord> _sessions = [];
-    private readonly Dictionary<string, (Guid Id, CommunityPrivacyType Privacy, Guid Owner, List<CommunityMember> Members)> _communities = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (CommunityPrivacyType Privacy, Guid Owner, List<CommunityMember> Members)> _communities = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, ActivityRecord> _activity = [];
 
     protected CommunityPageTestBase()
@@ -51,7 +51,7 @@ public abstract class CommunityPageTestBase : ComponentTestBase
             .ReturnsAsync((GetUsersByIdsQuery asked, CancellationToken _) => _players.Where(player => asked.UserIds.Contains(player.Id)).ToArray());
         Mediator.Setup(m => m.Send(It.IsAny<GetCommunityLeaderboardQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((GetCommunityLeaderboardQuery asked, CancellationToken _) => _communities[asked.Community].Members
-                .Where(member => _rows.ContainsKey(member.UserId) && (Who(member.UserId).IsPublic || Read(asked.Community).MemberIds.Contains(Me))).Select(member => _rows[member.UserId]).ToArray());
+                .Where(member => _rows.ContainsKey(member.UserId) && (Who(member.UserId).IsPublic || Read(asked.Community).MemberIds.Contains(Me))).Select(member => _rows[member.UserId]).SelectMany(Often).ToArray());
         Mediator.Setup(m => m.Send(It.IsAny<GetCommunityPlayCountsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => _rows.Keys.ToDictionary(id => id, _ => 1_042));
         Mediator.Setup(m => m.Send(It.IsAny<GetCommunityCoOpCompletionQuery>(), It.IsAny<CancellationToken>()))
@@ -62,7 +62,7 @@ public abstract class CommunityPageTestBase : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetRankingAWeekAgoQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((GetRankingAWeekAgoQuery asked, CancellationToken _) => AWeekAgo(asked));
         Mediator.Setup(m => m.Send(It.IsAny<GetActivityEverywhereQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => new ActivityEverywhereRecord(Today, _communities.Keys.Select(Tell).ToArray(), null));
+            .ReturnsAsync(() => new ActivityEverywhereRecord(Today, _communities.Keys.SelectMany(Often).Select(Tell).ToArray(), null));
         Mediator.Setup(m => m.Send(It.IsAny<GetCountriesQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Places.All.Where(place => place.IsCountry)
                 .Select(place => new CountryRecord(place.Name, new Uri($"https://example.invalid/{Uri.EscapeDataString(place.Name)}.png"))).ToArray());
@@ -73,6 +73,8 @@ public abstract class CommunityPageTestBase : ComponentTestBase
     protected MixEnum Mix { get; set; } = MixEnum.Phoenix2;
 
     protected Guid Me { get; private set; }
+
+    protected bool IsEverythingThereTwice { get; set; }
 
     protected List<Chart> Charts { get; } = [];
 
@@ -101,7 +103,7 @@ public abstract class CommunityPageTestBase : ComponentTestBase
 
     protected void Community(string name, CommunityPrivacyType privacy = CommunityPrivacyType.Public, Guid? owner = null, IEnumerable<Guid>? banned = null, params Guid[] members)
     {
-        _communities[name] = (Guid.NewGuid(), privacy, owner ?? Guid.Empty, members.Select(member => new CommunityMember(member, CommunityRole.Member, CommunityPermission.None, null, Now.AddDays(-400)))
+        _communities[name] = (privacy, owner ?? Guid.Empty, members.Select(member => new CommunityMember(member, CommunityRole.Member, CommunityPermission.None, null, Now.AddDays(-400)))
             .Concat((banned ?? []).Select(member => new CommunityMember(member, CommunityRole.Banned, CommunityPermission.None, null, null))).ToList());
     }
 
@@ -156,6 +158,8 @@ public abstract class CommunityPageTestBase : ComponentTestBase
 
     protected static JsonElement Numbers(IRenderedFragment page) => JsonDocument.Parse(page.Find("[data-cm-numbers]").GetAttribute("data-cm-numbers")!).RootElement;
 
+    private IEnumerable<T> Often<T>(T one) => Enumerable.Repeat(one, IsEverythingThereTwice ? 2 : 1);
+
     private User Who(Guid player) => _players.Single(user => user.Id == player);
 
     private Community Read(Name name)
@@ -171,13 +175,13 @@ public abstract class CommunityPageTestBase : ComponentTestBase
 
     private CommunityActivityRecord Tell(string name)
     {
-        var (id, privacy, _, members) = _communities[name];
+        var (privacy, _, members) = _communities[name];
         var place = Places.Of(name, IsAPlace(name));
         var people = members.Where(member => member.Role != CommunityRole.Banned).Select(member => Who(member.UserId)).ToArray();
         var living = people.Where(user => place == null || user.LivesIn(place)).ToArray();
         var isIn = people.Any(user => user.Id == Me);
         var seen = people.Where(user => user.IsPublic || isIn).ToArray();
-        return new CommunityActivityRecord(id, name, place, privacy, new CountedPlayersRecord(living.Length, _activity.GetValueOrDefault(name) ?? new ActivityRecord(Nothing, Enumerable.Repeat(Nothing, 28).ToArray())),
+        return new CommunityActivityRecord(Guid.NewGuid(), name, place, privacy, new CountedPlayersRecord(living.Length, _activity.GetValueOrDefault(name) ?? new ActivityRecord(Nothing, Enumerable.Repeat(Nothing, 28).ToArray())),
             seen.Count(living.Contains), place == null ? 0 : seen.Count(user => !living.Contains(user)), place == null ? Homes : new Dictionary<string, int>(), null,
             isIn ? CommunityRole.Member : null, place != null && isIn && living.All(user => user.Id != Me), null);
     }

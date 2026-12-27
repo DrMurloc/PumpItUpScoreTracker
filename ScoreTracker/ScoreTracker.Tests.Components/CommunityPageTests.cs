@@ -3,10 +3,12 @@ using Bunit;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using ScoreTracker.Communities.Contracts;
 using ScoreTracker.Communities.Contracts.Commands;
 using ScoreTracker.Communities.Contracts.Queries;
 using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Models.Titles.Phoenix2;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Contracts;
@@ -445,6 +447,21 @@ public sealed class CommunityPageTests : CommunityPageTestBase
     }
 
     [Fact]
+    public async Task AnAddressWithGuestsWaitsForThemBehindItsSkeleton()
+    {
+        var guests = new TaskCompletionSource<IReadOnlyDictionary<PumbilityPool, IReadOnlyList<RankedAWeekAgoRecord>>>();
+        Mediator.Setup(m => m.Send(new GetRankingAWeekAgoQuery(MixEnum.Phoenix2, "Peru", true), It.IsAny<CancellationToken>())).Returns(guests.Task);
+        Community("Peru", members: [Player("PlayerOne", 14_000, country: "Peru"), Player("PlayerTwelve", 15_000, country: "Chile")]);
+
+        var page = Open("Peru", "&Guests=true");
+        Assert.Single(page.FindAll("[data-waits-for-the-community]"));
+        JSInterop.VerifyNotInvoke("start");
+
+        await page.InvokeAsync(() => guests.SetResult(new Dictionary<PumbilityPool, IReadOnlyList<RankedAWeekAgoRecord>>()));
+        page.WaitForAssertion(() => Assert.Equal(["PlayerTwelve", "PlayerOne"], Ranked(page)));
+    }
+
+    [Fact]
     [Trait("Verifies", "CBOARD-009")]
     public void WhoeverHasNoScoresOnTheMixIsNamedUnderTheBoardOfACommunityAndNotOfAPlace()
     {
@@ -596,14 +613,18 @@ public sealed class CommunityPageTests : CommunityPageTestBase
     }
 
     [Fact]
-    public void TheBiggestPlaceHandsOverNoMoreFacesThanAPhoneHasRoomFor()
+    public void ABigPlaceHandsOverNoMorePlayersThanAPhoneHasRoomFor()
     {
-        var players = Enumerable.Range(1, 450).Select(i => Player($"Player{i:000}", 17_000 - i, country: "Brazil")).ToArray();
+        var players = Enumerable.Range(1, 600).Select(i => Player($"Player{i:000}", 17_000 - i, country: "Brazil")).ToArray();
         Community("Brazil", members: players);
-        foreach (var player in players) Session(player, Now.AddHours(-2));
+        foreach (var player in players[..100]) Session(player, Now.AddHours(-2));
+        Assert.Equal(new string('2', 100) + new string('0', 400), PlayedIn(Open("Brazil")));
 
-        Assert.Equal(400, Open("Brazil").Find(".piu-facefield").GetAttribute("data-played")!.Length);
+        foreach (var player in players[100..400]) Session(player, Now.AddDays(-2));
+        Assert.Equal(new string('2', 100) + new string('1', 150) + new string('0', 200), PlayedIn(Open("Brazil")));
     }
+
+    private static string PlayedIn(IRenderedFragment page) => page.Find(".piu-facefield").GetAttribute("data-played")!;
 
     [Fact]
     public void WhoeverJoinedLatelyIsCountedButNotOnABigRegionWhichFillsInOneGo()
@@ -643,6 +664,38 @@ public sealed class CommunityPageTests : CommunityPageTestBase
 
     private static string[] Ties(IRenderedFragment page) => page.FindAll(".cm-ties")
         .Select(ties => $"{ties.QuerySelector("h3")!.TextContent}: {string.Join(", ", ties.QuerySelectorAll("a").Select(link => $"{link.QuerySelector("b")!.TextContent} {link.QuerySelector("small")!.TextContent}>{link.GetAttribute("href")}"))}").ToArray();
+
+    [Theory]
+    [InlineData(Crew)]
+    [InlineData("Peru")]
+    [InlineData("Latin America (Region)")]
+    public void ACommunityAndAPlaceThatAreThereTwiceOpenAllTheSame(string community)
+    {
+        IsEverythingThereTwice = true;
+        Homes["Peru"] = 1;
+        var player = Player("PlayerOne", 16_000, country: "Peru");
+        foreach (var name in new[] { Crew, "Peru", "Latin America (Region)" }) Community(name, members: player);
+        SignIn(player);
+
+        var page = Open(community);
+
+        Assert.Equal(["PlayerOne"], Ranked(page));
+        Assert.StartsWith("1 member", About(page));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CBOARD-010")]
+    public async Task ACountryWithNothingButGuestsShowsThemWhenAsked()
+    {
+        Community("Nepal", members: Player("PlayerOne", 16_000, country: "Peru"));
+
+        var page = Open("Nepal");
+        Assert.StartsWith("0 members | 1 guest", About(page));
+        Assert.Empty(Ranked(page));
+
+        await ShowGuestsAsync(page);
+        Assert.Equal(["PlayerOne"], Ranked(page));
+    }
 
     [Fact]
     public void ANameFullOfMarkupStaysAName()

@@ -79,7 +79,8 @@
 </div>
 
 @code {
-    private const int MostFaces = 400;
+    private const int MostFaces = 250;
+    private const int MostLights = 500;
     private const int MostFacesInRows = 20;
 
     private readonly HashSet<Guid> _opened = [];
@@ -119,7 +120,7 @@
             _script = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/community-page.js");
             StateHasChanged();
         }
-        else if (_script != null && _answers != null && _self == null)
+        else if (_script != null && _page.Id != null && _self == null)
         {
             _self = DotNetObjectReference.Create(this);
             await _script.InvokeVoidAsync("start", _page, _self);
@@ -131,15 +132,17 @@
     private async Task ReadAsync()
     {
         var mix = await UiSettings.GetSelectedMix();
-        _answers = await CommunityAnswers.ReadAsync(_name, mix, CurrentUser.IsLoggedIn ? CurrentUser.User : null, Clock.Now, Mediator, L);
-        if (_answers == null) return;
-        if (!_answers.Boards.Contains(_kind)) _kind = _answers.Boards[0];
-        await ReadTheBoardAsync();
+        var answers = await CommunityAnswers.ReadAsync(_name, mix, CurrentUser.IsLoggedIn ? CurrentUser.User : null, Clock.Now, Mediator, L);
+        if (answers == null) return;
+        if (!answers.Boards.Contains(_kind)) _kind = answers.Boards[0];
+        await ReadTheBoardAsync(answers, _kind, _withGuests);
+        _answers = answers;
         var ranked = _answers.Rank(_answers.Boards[0], false).ToDictionary(player => player.Here.User.Id);
-        var here = _answers.Players.Where(player => !player.IsGuest && (!_answers.Group.IsPlace || ranked.ContainsKey(player.User.Id) || player.Sessions.Count > 0))
+        var players = _answers.Players.Where(player => !player.IsGuest && (!_answers.Group.IsPlace || ranked.ContainsKey(player.User.Id) || player.Sessions.Count > 0))
             .OrderByDescending(player => player.Sessions.Count == 0 ? DateTimeOffset.MinValue : player.Sessions[0].At)
-            .ThenByDescending(player => player.Row?.SkillRating).ThenBy(player => player.User.Name.ToString())
-            .Take(_answers.Players.Any(player => player.Played != Light.Dim) ? MostFaces : MostFacesInRows).ToArray();
+            .ThenByDescending(player => player.Row?.SkillRating).ThenBy(player => player.User.Name.ToString()).ToArray();
+        var lit = players.Where(player => player.Played != Light.Dim).Take(MostFaces).ToArray();
+        var here = lit.Concat(players.Where(player => player.Played == Light.Dim).Take(lit.Length == 0 ? MostFacesInRows : MostLights - lit.Length)).ToArray();
         _faces = here.Select(player => new FaceHere(player)
         {
             Last = player.Sessions.Count == 0 ? null : player.Sessions[0].At,
@@ -151,10 +154,10 @@
         Place();
     }
 
-    private async Task ReadTheBoardAsync()
+    private async Task ReadTheBoardAsync(CommunityAnswers answers, BoardKind kind, bool withGuests)
     {
-        if (_withGuests) await _answers!.ReadGuestsAsync(Mediator);
-        if (_kind == BoardKind.CoOp) await _answers!.ReadCoOpCompletionAsync(Mediator);
+        if (withGuests) await answers.ReadGuestsAsync(Mediator);
+        if (kind == BoardKind.CoOp) await answers.ReadCoOpCompletionAsync(Mediator);
     }
 
     private void Place()
@@ -165,16 +168,16 @@
 
     private async Task TurnToAsync(BoardKind kind)
     {
+        await ReadTheBoardAsync(_answers!, kind, _withGuests);
         (_kind, _at) = (kind, 1);
         _opened.Clear();
-        await ReadTheBoardAsync();
     }
 
     private async Task ShowGuestsAsync(bool withGuests)
     {
+        await ReadTheBoardAsync(_answers!, _kind, withGuests);
         (_withGuests, _at) = (withGuests, 1);
         _opened.Clear();
-        await ReadTheBoardAsync();
         Place();
     }
 
