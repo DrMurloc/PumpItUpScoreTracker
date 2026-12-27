@@ -151,7 +151,7 @@
 
     private async Task ShowNewAsync(string name)
     {
-        await ReadAsync(answers => answers.Communities.FirstOrDefault(community => community.Name.Equals(name, StringComparison.OrdinalIgnoreCase))?.Key);
+        await ReadAsync(answers => answers.Communities.FirstOrDefault(community => community.IsYourOwn && community.Name.Equals(name, StringComparison.OrdinalIgnoreCase))?.Key);
         Toasts.Say(L["{0} is yours. Its first light is you.", name]);
     }
 

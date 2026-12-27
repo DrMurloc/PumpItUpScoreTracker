@@ -359,6 +359,55 @@ public sealed class CommunityMapPageTests : CommunityMapTestBase
         else Assert.Contains("Must give the community a name.", page.Find("#create-community").TextContent);
     }
 
+    [Fact]
+    public void TwoCommunitiesOfOneNameAreBothDrawn()
+    {
+        Add("World", 400);
+        Add("Example Crew", 7);
+        Add("example crew", 3);
+        Latest = [Session("PlayerOne", Now.AddHours(-1), ["Example Crew", "example crew"])];
+
+        var page = Open();
+
+        Assert.Equal(["World", "Example Crew", "example crew"], page.FindAll(".piu-lightmap .row .name").Select(name => name.TextContent));
+        Assert.Equal(["Example Crew", "example crew"], page.FindAll(".cm-row .cm-name").Select(name => name.TextContent));
+        Assert.Equal(["World", "Example Crew", "example crew"], page.FindAll("[data-cm-card]").Select(card => card.GetAttribute("aria-label")));
+    }
+
+    [Fact]
+    public void APlaceThatWasMadeTwiceIsDrawnOnce()
+    {
+        Add("World", 400);
+        Add(UnitedStates, 9);
+        Add("Oregon (Region)", 4);
+        Add("Oregon", 1);
+        Latest = [Session("PlayerOne", Now.AddHours(-1), [UnitedStates, "Oregon (Region)", "Oregon"], country: UnitedStates, state: "OR")];
+
+        var page = Open();
+
+        Assert.Equal(["Oregon"], OnTheMap(page, UnitedStates));
+        Assert.Contains("4 members", Card(page, "Oregon").TextContent);
+    }
+
+    [Fact]
+    public async Task CreatingANameSomebodyMadeAtTheSameMomentTurnsToTheReadersOwn()
+    {
+        SignIn();
+        Add("World", 400);
+        CommunityActivityRecord? own = null;
+        Mediator.Setup(m => m.Send(It.IsAny<CreateCommunityCommand>(), It.IsAny<CancellationToken>())).Callback(() =>
+        {
+            Add("Example Crew", 1);
+            own = Add("Example Crew", 1, role: CommunityRole.Creator);
+        }).Returns(Task.CompletedTask);
+        var page = Open();
+        await page.Find("#create-community input[type=text]").ChangeAsync(new() { Value = "Example Crew" });
+
+        await page.FindAll("#create-community .foot .piu-btn")[1].ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(own!.CommunityId.ToString("N"), Numbers(page).GetProperty("turn").GetProperty("to").GetString());
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

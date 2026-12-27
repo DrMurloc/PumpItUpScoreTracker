@@ -374,6 +374,28 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ACountryWhoseFirstPlayerMovedInAMomentAgoWaitsForItsNumbers()
+    {
+        var problems = new List<string>();
+        _page.PageError += (_, problem) => problems.Add(problem);
+        await fixture.Seed.SeedPlaceAsync("Mongolia", In("PlayerFour"));
+        await fixture.Seed.SeedCommunityAsync("Another Crew", "Public", _players["PlayerTwo"], In("PlayerOne", "PlayerTwo", "PlayerThree"));
+        await OpenAsync();
+        await Expect(Tick.Locator("[data-cm-from]")).ToHaveTextAsync(", Spain");
+
+        await fixture.Seed.SeedHomeAsync("Mongolia", null, In("PlayerOne"));
+        await OpenAsync();
+        await Expect(Tick).ToContainTextAsync("PlayerOne");
+        await Expect(Tick.Locator("[data-cm-from]")).ToBeHiddenAsync();
+        await Community("Another Crew").ClickAsync();
+
+        await Expect(Card.Locator("h2")).ToHaveTextAsync("Another Crew");
+        await Expect(Card.Locator("[data-cm-homes] button")).ToHaveCountAsync(2);
+        await Expect(Tick).ToBeHiddenAsync();
+        Assert.Empty(problems);
+    }
+
+    [Fact]
     public async Task NamesThatStrangersTypedAreOnlyWords()
     {
         await SignInAsync("NIGHTJAR");

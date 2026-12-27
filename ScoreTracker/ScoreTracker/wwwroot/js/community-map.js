@@ -116,8 +116,8 @@ function start(home) {
     return lastOfEach(numbers.sessions.filter(session => (ago === null ? session.isLate : session.ago === ago) && earnedIn(session, which).sum && session.who.in.includes(i)));
   };
   const homeOf = session => {
-    const { country, state } = session.who;
-    return numbers.groups[scope().kind === 'Country' ? state : country];
+    const { country, state } = session.who, home = numbers.groups[scope().kind === 'Country' ? state : country];
+    return home && cardOf(home.key) ? home : null;
   };
   const leafOf = session => {
     const { country, state } = session.who, home = numbers.groups[state ?? country];
@@ -175,7 +175,7 @@ function start(home) {
     });
     fill('faces', ...faces.length > 1 || stat !== PLAYED ? faces : [], ...seen > MOST_FACES ? [make('b', `+${count(seen - MOST_FACES)}`)] : []);
 
-    const homes = Object.entries(group.homes ?? {}).filter(([key]) => groups.get(key)?.parent === inside).sort(([, a], [, b]) => b - a);
+    const homes = Object.entries(group.homes ?? {}).filter(([key]) => groups.get(key)?.parent === inside && cardOf(key)).sort(([, a], [, b]) => b - a);
     fill('homes', ...homes.length > 1 ? homes.slice(0, MOST_HOMES).map(([key, n]) => {
       const home = copyOf('home');
       home.dataset.cmVisit = key;
