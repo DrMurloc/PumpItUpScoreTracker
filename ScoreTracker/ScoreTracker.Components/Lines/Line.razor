@@ -1,0 +1,50 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Without words or ends it’s left out for a screen reader, so the sentence beside it has to say what it means. A line to every row of a list is a `LineBoard`, and lines between three stops are a `LineMap`.")]
+
+@if (Large)
+{
+    <div @attributes="More" class="piu-line" data-large data-wire="@Kind.Name()" data-tone="@Tone.Word()" data-planned="@Planned.When()" data-fresh="@Fresh.When()"><div class="who">@From</div><div class="run"><i></i>@if (ChildContent != null) {<span>@ChildContent</span>}</div><div class="who">@To</div></div>
+}
+else
+{
+    <span @attributes="More" class="piu-line" data-ends="@HasEnds.When()" data-wire="@Kind.Name()" data-tone="@Tone.Word()" data-planned="@Planned.When()" aria-hidden="@(HasEnds || ChildContent != null ? null : "true")">@if (From != null) {<span class="who">@From</span>}<i></i>@if (ChildContent != null) {<span>@ChildContent</span>}@if (To != null) {<span class="who">@To</span>}</span>
+}
+
+@code {
+    [Parameter]
+    [Says("What it means, and so its shape: `Picked` is thick, `Shared` thin, `Careful` double, `CouldBe` dotted, `Waiting` dashed, `Broken` cut with a cross, `Off` thin and faint.")]
+    public LineKind Kind { get; set; }
+
+    [Parameter]
+    [Says("`Caution` for a line that runs and needs a look soon, `Danger` for one that broke. A `Broken` one without a tone is grey: it’s cut, and nobody has to mend it.")]
+    public Tone Tone { get; set; }
+
+    [Parameter]
+    [Says("As on an invite: a face at each end, its words under it, and an arrow. Without it the line is as high as the words around it.")]
+    public bool Large { get; set; }
+
+    [Parameter]
+    [Says("Nobody has drawn it yet. A `Careful` one is dashed then, and stays double.")]
+    public bool Planned { get; set; }
+
+    [Parameter]
+    [Says("It was drawn just now, by a press: a large one draws itself, once.")]
+    public bool Fresh { get; set; }
+
+    [Parameter]
+    [Says("Who is at its start: a name, or a picture and a name when it’s large.")]
+    public RenderFragment? From { get; set; }
+
+    [Parameter]
+    [Says("Who is at its end. Leave out `From`, and it goes on from the line before it.")]
+    public RenderFragment? To { get; set; }
+
+    [Parameter]
+    [Says("The words on it: what runs there.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool HasEnds => From != null || To != null;
+}

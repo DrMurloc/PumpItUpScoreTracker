@@ -120,7 +120,9 @@ internal static class IconArt
             [IconName.Review] = ("fact-check", "fact-check"),
             [IconName.Admin] = ("admin-panel-settings", "admin-panel-settings"),
             [IconName.Translate] = ("translate", "translate"),
-            [IconName.Merge] = ("merge-type", "merge-type")
+            [IconName.Merge] = ("merge-type", "merge-type"),
+            [IconName.Sent] = ("output", "output"),
+            [IconName.Try] = ("play-arrow", "play-arrow")
         };
 
     public static MarkupString Of(IconName name, bool on = false) => Of(on ? Pictures[name].On : Pictures[name].Off);

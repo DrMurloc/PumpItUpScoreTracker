@@ -1,0 +1,35 @@
+<style>
+.pg-desk{overflow-x:auto;scrollbar-width:thin}
+.pg-desk>.piu-linemap{min-width:72rem}
+.pg-desk:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.pg-one{width:100%;max-width:21rem}
+</style>
+
+<Example Of="typeof(Examples.LineMap.ThreeStops)" Title="Three stops, and what runs between them. Every line says how it stands, and leads to what’s behind it." Plain="true" />
+
+<Section Title="On a desktop">
+    <div role="group" aria-label="The map on a desktop"><Example Of="typeof(Examples.LineMap.OnADesktop)" Title="From 912 pixels the lines run through their own words, and what one opens hangs under them." NoCode="true" /></div>
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.LineMap.InTrouble)" Title="What a line opens stands right after it. What the lines wait for is a button in the stop itself." Phone="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="The state in words" Note="A name, how it stands, and one sentence."><div class="pg-one">@One(true)</div></Do>
+        <Dont Title="A line that says nothing" Note="Green, so it’s fine? The reader has to press it to find out."><div class="pg-one">@One(false)</div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly MapStop Players = new("Players"), Site = new("PIU Scores"), Tool = new("Your tool");
+
+    private static RenderFragment One(bool isSaid) => @<LineMap Label="Two lines" Start="Players" Middle="Site" End="Tool" In="@([Named("Invite links", isSaid ? "2 open" : null, isSaid ? "Whoever has one can connect" : null)])" Out="@([Named("Score Push", isSaid ? "On" : null, isSaid ? "Every import is sent" : null)])" />;
+
+    private static MapLine Named(string name, string? state, string? note) => new(name, name, LineKind.Picked, "#") { State = Said(state), Note = Said(note) };
+
+    private static RenderFragment Said(string? words) => builder => builder.AddContent(0, words);
+
+    internal static readonly RenderFragment Picture = @<div style="width:19rem">@One(true)</div>;
+}

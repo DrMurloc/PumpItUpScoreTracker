@@ -115,5 +115,7 @@ public enum IconName
     Review,
     Admin,
     Translate,
-    Merge
+    Merge,
+    Sent,
+    Try
 }

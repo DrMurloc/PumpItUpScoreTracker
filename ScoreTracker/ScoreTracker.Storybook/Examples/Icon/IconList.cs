@@ -161,7 +161,9 @@ internal static class IconList
             new(IconName.Review, "Waiting to be checked", "approve", "Checklist"),
             new(IconName.Admin, "Only admins see it"),
             new(IconName.Translate, "Translations", "language"),
-            new(IconName.Merge, "Two accounts into one", "join")
+            new(IconName.Merge, "Two accounts into one", "join"),
+            new(IconName.Sent, "Something that was sent", "delivered webhook out"),
+            new(IconName.Try, "Try it once", "test run play")
         ])
     ];
 }

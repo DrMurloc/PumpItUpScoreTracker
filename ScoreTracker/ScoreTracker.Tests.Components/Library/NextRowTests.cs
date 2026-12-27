@@ -69,6 +69,11 @@ public sealed class NextRowTests : ComponentTestBase
         [typeof(ConfirmButton)] = [("Question", "Ban Haneul from Bay Area Pump?", "Delete “Finals”?"), ("Yes", "Ban Haneul", "Delete preset"), ("Note", "They can’t rejoin until someone lifts it.", null), ("Icon", null, IconName.Delete), ("ChildContent", (RenderFragment)(b => b.AddContent(0, "Ban")), null)],
         [typeof(CopyButton)] = [("Label", "Copy link", "Copy invite link"), ("Text", "https://example.com/7", "https://example.com/8"), ("IconOnly", true, false)],
         [typeof(ShareButton)] = [("Label", "Share", "Share this session"), ("Href", "/Charts/phoenix-2/odin/d23", null), ("Title", "Odin D23", null), ("IconOnly", false, true)],
+        [typeof(Line)] = [("Kind", LineKind.Careful, LineKind.Picked), ("Tone", Tone.Plain, Tone.Caution), ("Planned", true, false)],
+        [typeof(LineEnd)] = [("Id", "Step Stats", "Set Planner"), ("From", "own", "all"), ("Kind", LineKind.Picked, null), ("Label", "Step Stats can read your scores", null), ("Off", true, false), ("Several", false, true)],
+        [typeof(LineStart)] = [("Id", "own", "all"), ("Kind", LineKind.Picked, null), ("Name", "NIGHTJAR", null), ("Figure", "8", null), ("Words", "tools can read your scores", null)],
+        [typeof(SmallBars)] = [("Items", new SmallBar[] { new(5), new(1, 3), new(0) { Unknown = true } }, new SmallBar[] { new(2, 1), new(4) })],
+        [typeof(FormStep)] = [("State", FormStepState.Changed, FormStepState.Open)],
         [typeof(FolderPicker)] = [("Mix", MixEnum.Phoenix2, MixEnum.Rise), ("Value", new Folder(ChartType.Single, 21), new Folder(ChartType.HalfDouble, 12)), ("AllowAll", true, false)]
     };
 

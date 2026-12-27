@@ -47,6 +47,7 @@ public sealed class RequirementCoverageTests
         "docs/specs/shell/menu-import.md",
         "docs/specs/shell/recent-pages.md",
         "docs/specs/shell/storybook.md",
+        "docs/specs/shell/wires.md",
     };
 
     [Fact]

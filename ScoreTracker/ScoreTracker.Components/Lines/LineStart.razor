@@ -1,0 +1,50 @@
+@namespace ScoreTracker.Components
+@attribute [Says("One part of the hub. Its lines leave from the middle of its edge: at the right where there’s room, at the left on a phone. The first one’s lines stay outside the second one’s.")]
+
+<div @attributes="More" class="piu-linestart" data-start="@Id" data-wire="@Kind?.Name()">
+    @if (Name != null || Figure != null || Words != null)
+    {
+        <div class="whose">
+            @if (Lead != null)
+            {
+                <span class="lead">@Lead</span>
+            }
+            <div class="say">@if (Name != null) {<h2>@Name</h2>}<p>@if (Figure != null) {<b class="n">@Figure</b>@(" ")}@Words</p></div>
+        </div>
+    }
+    @ChildContent
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("What a `LineEnd` names in its `From`.")]
+    public string Id { get; set; } = "";
+
+    [Parameter]
+    [Says("The kind of the lines that leave here now, which fills the dot. Without one nothing leaves.")]
+    public LineKind? Kind { get; set; }
+
+    [Parameter]
+    [Says("Who it is, small and muted above the rest.")]
+    public string? Name { get; set; }
+
+    [Parameter]
+    [Says("How many, already written for the reader. The largest thing in the hub.")]
+    public string? Figure { get; set; }
+
+    [Parameter]
+    [Says("What the number counts, or what these have in common.")]
+    public string? Words { get; set; }
+
+    [Parameter]
+    [Says("A `PlayerFace`, or an `Icon` for people without one face, beside them.")]
+    public RenderFragment? Lead { get; set; }
+
+    [Parameter]
+    [Says("Anything else that stands here: a `SettingRow` with the switch these lines hang on.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

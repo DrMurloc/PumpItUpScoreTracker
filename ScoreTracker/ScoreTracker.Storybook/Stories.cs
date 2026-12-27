@@ -9,6 +9,7 @@ using ScoreTracker.Storybook.Pages.Feedback;
 using ScoreTracker.Storybook.Pages.Fields;
 using ScoreTracker.Storybook.Pages.GettingStarted;
 using ScoreTracker.Storybook.Pages.Layout;
+using ScoreTracker.Storybook.Pages.Lines;
 using ScoreTracker.Storybook.Pages.Overlays;
 using ScoreTracker.Storybook.Pages.Players;
 using ScoreTracker.Storybook.Pages.Progress;
@@ -461,6 +462,51 @@ public static class Stories
             WorksWith = WorksWith.TheScript,
             Picture = DockPage.Picture,
             PictureWidth = 390
+        },
+        new("Line", "Line", typeof(LinePage), Components, "Lines")
+        {
+            Lede = "Who is connected to whom, and how: one line between two ends, whose shape says what it means.",
+            OtherWords = "wire connection link cable dashed dotted arrow relation between edge legend",
+            Components = [typeof(Line)],
+            Picture = LinePage.Picture,
+            PictureWidth = 260
+        },
+        new("LineBoard", "Line board", typeof(LineBoardPage), Components, "Lines")
+        {
+            Lede = "One hub, and a line from it to every row that belongs to it. A switch at a line’s end turns it off, and a finger can pull over several.",
+            OtherWords = "wires hub connections permissions access toggle swipe stroke drag switches many at once connected apps",
+            Components = [typeof(LineBoard), typeof(LineStart), typeof(LineEnd)],
+            Records = [typeof(SwitchedLines)],
+            WorksWith = WorksWith.TheConnection,
+            Picture = LineBoardPage.Picture,
+            PictureWidth = 390
+        },
+        new("LineMap", "Line map", typeof(LineMapPage), Components, "Lines")
+        {
+            Lede = "Three stops and the lines between them. Each line says how it stands, and leads to what’s behind it.",
+            OtherWords = "wires diagram flow pipeline topology status overview route graph nodes",
+            Components = [typeof(LineMap)],
+            Records = [typeof(MapStop), typeof(MapLine), typeof(SmallBar)],
+            WorksWith = WorksWith.TheScript,
+            Picture = LineMapPage.Picture,
+            PictureWidth = 330
+        },
+        new("FormSteps", "Form steps", typeof(FormStepsPage), Components, "Lines")
+        {
+            Lede = "A form drawn down a line. A mark at each step says where it stands, while you type.",
+            OtherWords = "stepper wizard checklist progress vertical onboarding setup timeline done open",
+            Components = [typeof(FormSteps), typeof(FormStep)],
+            Picture = FormStepsPage.Picture,
+            PictureWidth = 220
+        },
+        new("SmallBars", "Small bars", typeof(SmallBarsPage), Components, "Lines")
+        {
+            Lede = "What ran in the last days, a bar a day, beside the words that count it.",
+            OtherWords = "sparkline spark bars mini chart activity history failures trend days",
+            Components = [typeof(SmallBars)],
+            Records = [typeof(SmallBar)],
+            Picture = SmallBarsPage.Picture,
+            PictureWidth = 300
         },
         new("Score", "Score", typeof(ScorePage), GameComponents, "Scores")
         {
