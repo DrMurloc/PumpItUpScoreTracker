@@ -257,3 +257,74 @@ reader who asked for less motion the other level MUST stand there at once.
 - **GIVEN** the map shows the world with titles picked
 - **WHEN** the reader presses Europe
 - **THEN** the map shows Europe's countries, each with its number of titles
+
+### Requirement: GAMELIB-022 The towers show what was there and what is new
+Skyline MUST draw a tower for each folder it is given: a small light for each chart passed before the session looked
+at, and over them a large one for each chart that session passed for the first time, with "+{n}" on top and the
+folder's bubble under it. The small light of a chart that got a better score in that session MUST shine. The towers
+MUST keep their height whatever they hold, more lights sharing a row where there are more. Each MUST say in words how
+many charts it holds and how many are new.
+
+#### Scenario: four new ones
+- **GIVEN** a player had passed 25 Double 23s, and their session passed four more
+- **WHEN** the skyline shows that session
+- **THEN** the D23 tower has four large lights over its small ones and "+4" on top
+- **AND** a screen reader hears "Double 23: 29 passed, 4 new"
+
+#### Scenario: 768 at once
+- **GIVEN** a player's only session passed 768 charts, 83 of them Single 17s
+- **WHEN** the skyline shows it on a screen 390 pixels wide
+- **THEN** its towers are no taller than those of a session with one new pass, and none reaches past the screen
+
+### Requirement: GAMELIB-023 The row of bars goes back in time under a thumb
+SessionStrip MUST show one bar for each session, as high as its new passes with its better scores on top, and MUST
+mark the one looked at however low its bar is. While the bars are pulled the skyline MUST follow to each session they
+pass, without asking the server, and only letting go MUST pick one. The arrow keys, Home and End MUST go from bar to
+bar the same way, each press picking. A finger that moves up or down MUST scroll the page and pick nothing.
+
+#### Scenario: pulling back
+- **GIVEN** a skyline of 40 sessions, open on the last
+- **WHEN** somebody pulls the bars back to the 21st and holds them there
+- **THEN** the towers show what was passed by the 21st session
+- **AND** the server was not asked
+
+#### Scenario: only scrolling
+- **GIVEN** a finger comes down on the bars
+- **WHEN** it moves up by 200 pixels
+- **THEN** the page scrolls, and the session looked at stays
+
+### Requirement: GAMELIB-024 A session by itself keeps one scale
+NightSky MUST show one session: a block over the line for each new pass and one under it for each better score, a
+column for each folder. Up to eight new passes in a column every one MUST have the same height wherever it is shown,
+so a larger night is a larger picture; a taller column MUST lower all of its session's blocks, so that no picture
+leaves its card.
+
+#### Scenario: a small night beside a large one
+- **GIVEN** a session with at most 5 new passes in a folder, and one with 83
+- **WHEN** their cards stand side by side
+- **THEN** the first one's highest column is five blocks tall, and the second's fills its card and no more
+
+### Requirement: GAMELIB-025 A way up has a step for every session
+Climb MUST show how something grew: a column for each session since it began, what that session added on top, the last
+one lit, and lines for the marks on the way that say what they are. With one session there is no way up yet, and it
+MUST be a bar on its way to the next mark. In words it MUST say what grew and since when.
+
+#### Scenario: 54 days to a title
+- **GIVEN** 20 sessions added to a title since 2 October, and the last one completed it
+- **WHEN** its way up is shown
+- **THEN** there are 20 columns, and the last one is lit and passes the title's line
+
+#### Scenario: the first session
+- **GIVEN** one session began something and reached 57% of its first mark
+- **WHEN** its way up is shown
+- **THEN** it is one bar, 57% of the way to the mark
+
+### Requirement: GAMELIB-026 Tries show how far each one got
+Tries MUST show each play of a chart up to the pass as a column as high as it got into the song, in the order they
+were played, the last one lit, with the day of the first and the last. While there is no pass yet, no column MUST
+reach the top.
+
+#### Scenario: passed on the 5th try
+- **GIVEN** a player broke on a chart at 38%, 60%, 12% and 81%, and then passed it
+- **WHEN** its tries are shown
+- **THEN** there are five columns, and only the last one is full

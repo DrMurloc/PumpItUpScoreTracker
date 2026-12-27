@@ -19,7 +19,7 @@ namespace ScoreTracker.Tests.Components;
 
 public abstract class ComponentTestBase : TestContext
 {
-    private static readonly string[] OwnWords = ["Library: ", "Graph: ", "Table: ", "Score form: ", "Folder: "];
+    private static readonly string[] OwnWords = ["Library: ", "Graph: ", "Table: ", "Score form: ", "Folder: ", "Sessions: "];
 
     protected Mock<ICurrentUserAccessor> CurrentUser { get; } = new();
 

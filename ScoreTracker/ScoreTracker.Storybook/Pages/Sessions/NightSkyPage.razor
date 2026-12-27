@@ -1,0 +1,27 @@
+<style>
+.pg-card{height:5.5rem;width:100%}
+.pg-card>svg{margin-inline:auto}
+</style>
+
+<Example Of="typeof(Examples.NightSky.ThreeNights)" Title="Three sessions of one player. A block over the line is a new pass, one under it a better score, and every folder has its place." />
+
+<Section Title="One scale">
+    <p>Up to eight in a column every block has the same height, so a larger night is a larger picture. A larger one gets lower blocks, and in the end whole columns. It never leaves its card.</p>
+    <Example Of="typeof(Examples.NightSky.SevenHundred)" Title="768 new passes" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="200">
+        <State Label="One new pass">@One(new NightColumn(ChartType.Single, 0, 0), new(ChartType.Single, 1, 0), new(ChartType.Double, 0, 0))</State>
+        <State Label="Eight of a folder">@One(new NightColumn(ChartType.Single, 2, 1), new(ChartType.Single, 8, 0), new(ChartType.Double, 5, 4))</State>
+        <State Label="Twelve of a folder">@One(new NightColumn(ChartType.Single, 2, 1), new(ChartType.Single, 12, 0), new(ChartType.Double, 5, 4))</State>
+        <State Label="Better scores alone">@One(new NightColumn(ChartType.Single, 0, 2), new(ChartType.Double, 0, 9), new(ChartType.CoOp, 0, 1))</State>
+        <State Label="Neither">@One(new NightColumn(ChartType.Single, 0, 0), new(ChartType.Single, 0, 0), new(ChartType.Double, 0, 0), new(ChartType.Double, 0, 0))</State>
+    </States>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div class="pg-card" style="height:8rem"><NightSky Columns="SampleSessions.Forty.Night(39)" /></div>;
+
+    private static RenderFragment One(params NightColumn[] columns) => @<div class="pg-card"><NightSky Columns="columns" /></div>;
+}
