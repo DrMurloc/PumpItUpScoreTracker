@@ -65,7 +65,7 @@ else if (HasToHandOver)
     @foreach (var community in _made!)
     {
         <section class="ac-seat" @key="community.Name">
-            <h4 translate="no">@community.Name</h4>
+            <h4 translate="no"><TextLink Href="@($"/Community/Members?CommunityName={Uri.EscapeDataString(community.Name.ToString())}")" Quiet="true">@community.Name</TextLink></h4>
             @if (community.HasNobodyElse)
             {
                 <ConfirmButton Size="LibrarySize.Small" Question="@L["Delete this community and everything in it?"]" Note="@L["Account: This cannot be undone."]" Yes="@L["Account: Delete Community"]" No="@L["Account: Keep"]" OnConfirm="() => DeleteAsync(community)">@L["Account: Delete Community"]</ConfirmButton>
@@ -201,9 +201,11 @@ else if (IsRead)
 
     private async Task ReadAsync(IEnumerable<OwnedCommunityRecord> mine)
     {
-        _made = await Task.WhenAll(mine.OrderBy(community => community.CommunityName.ToString()).Select(async community =>
-            new Made(community, (await Mediator.Send(new GetCommunityRosterQuery(community.CommunityName))).ToArray(), Me.Id)));
-        foreach (var name in _picked.Keys.Except(_made.Select(community => community.Name)).ToArray()) _picked.Remove(name);
+        var made = new List<Made>();
+        foreach (var community in mine.OrderBy(community => community.CommunityName.ToString())) made.Add(new Made(community, (await Mediator.Send(new GetCommunityRosterQuery(community.CommunityName))).ToArray(), Me.Id));
+        _made = made;
+        foreach (var (name, to) in _picked.ToArray())
+            if (made.FirstOrDefault(community => community.Name == name)?.Others.Any(other => other.UserId == to.UserId) != true) _picked.Remove(name);
     }
 
     private async Task ReadAgainAsync() => await ReadAsync(await Mediator.Send(new GetAccountDeletionBlockersQuery(Me.Id)));
@@ -214,8 +216,15 @@ else if (IsRead)
         _isRunning = true;
         await Account.SaveWithoutUndoAsync(Account.Answers, async answers =>
         {
-            await Mediator.Send(new TransferCommunityOwnershipCommand(community.Name, to.UserId));
-            await ReadAgainAsync();
+            try
+            {
+                await Mediator.Send(new TransferCommunityOwnershipCommand(community.Name, to.UserId));
+            }
+            finally
+            {
+                await ReadAgainAsync();
+            }
+
             return answers;
         }, L["{0} runs {1} now", to.Name, community.Name]);
         _isRunning = false;
