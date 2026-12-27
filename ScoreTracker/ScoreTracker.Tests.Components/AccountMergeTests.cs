@@ -129,7 +129,7 @@ public sealed class AccountMergeTests : AccountTestBase
 
     private static Task Confirm(IRenderedFragment page, string words) => page.Find(".ac-step .piu-field input").ChangeAsync(new() { Value = words });
 
-    private static Task Look(IRenderedFragment page, string words) => page.Find(".ac-step input[type=search]").ChangeAsync(new() { Value = words });
+    private static Task Look(IRenderedFragment page, string words) => page.InvokeAsync(() => page.Find(".ac-step input[type=search]").ChangeAsync(new() { Value = words }));
 
     private static async Task SignInWithPiugame(IRenderedFragment page, string username)
     {
