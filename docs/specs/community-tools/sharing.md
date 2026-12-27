@@ -122,9 +122,10 @@ ACCOUNT-009).
 
 ### Requirement: SHARE-008 What Disconnect and Block this tool do
 Disconnect MUST end the player's direct connection to the tool. Block this tool MUST end any direct connection to the
-tool and keep that tool out of the player's sharing with all tools until the player connects to it again (see
-SHARE-006), and MUST NOT change the player's sharing with any other tool. Where each is offered, and what the page
-says after, is stated in TOOLDIR-011.
+tool and keep that tool out of the player's sharing with all tools, whatever its maker changes, until the player
+connects to it again (see SHARE-006) or lifts the block, which MUST leave no direct connection; and it MUST NOT change
+the player's sharing with any other tool. Where each is offered, and what the page says after, is stated in
+TOOLDIR-011.
 
 #### Scenario: blocking one pooled tool
 - **GIVEN** PlayerTwelve shares with all tools, which reaches "Example Planner" and "Example Digger"

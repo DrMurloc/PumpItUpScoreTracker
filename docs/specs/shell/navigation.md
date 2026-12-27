@@ -156,7 +156,7 @@ as the table says.
 | `/Admin/Translations` | is sent to the home page | cannot use it |
 | `/Admin/Seasons` | is sent to the home page | cannot use it |
 | `/Admin/Toggles` | is sent to the home page | cannot use it |
-| `/Admin/CommunityTools` | sees "Admins only" and nothing else | sees "Admins only" and nothing else |
+| `/Admin/CommunityTools` | is answered as an address no page has (see PAGE-009) | is answered as an address no page has |
 
 #### Scenario: a player opens the admin home
 - **GIVEN** PlayerOne is signed in and is not the maintainer
