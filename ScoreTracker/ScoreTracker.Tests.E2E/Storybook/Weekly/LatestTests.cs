@@ -182,7 +182,7 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
     {
         const string chart = "d27", group = "Third Crew";
         await OpenAsync(engine, 390, $"&tab=latest&chart={chart}");
-        await Expect(_page.Locator(".wk-bar .key[aria-selected=true]")).ToHaveAttributeAsync("data-key", chart);
+        await Expect(_page.Locator(".wk-bar .piu-deck .key[aria-selected=true]")).ToHaveAttributeAsync("data-key", chart);
         var opens = await _page.EvaluateAsync<string>("group => JSON.parse(document.querySelector('.wk-who').dataset.groups)[[...document.querySelectorAll('.wk-who a')].findIndex(chip => chip.textContent.trim() === group)].opens", group);
         Assert.NotEqual(chart, opens);
 
@@ -190,7 +190,7 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
         await TheReelRestsAsync();
 
         await Expect(Latest).ToBeVisibleAsync();
-        await Expect(_page.Locator(".wk-bar .key[aria-selected=true]")).ToHaveAttributeAsync("data-key", opens);
+        await Expect(_page.Locator(".wk-bar .piu-deck .key[aria-selected=true]")).ToHaveAttributeAsync("data-key", opens);
         Assert.Equal($"latest {opens}", await _page.EvaluateAsync<string>("(at => `${at.get('tab')} ${at.get('chart')}`)(new URLSearchParams(location.search))"));
     }
 

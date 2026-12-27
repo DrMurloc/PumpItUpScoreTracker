@@ -195,17 +195,26 @@ public sealed class TheMonthTests(StorybookFixture storybook) : IClassFixture<St
     [Trait("Verifies", "WEEKPAGE-020")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
-    public async Task APickThatOpensAnotherChartOnAPhoneStaysOnTheMonth(Engine engine)
+    public async Task OnAPhoneAPickThatOpensAChartFarFromTheOneThatWasOpenStaysOnTheMonthAndTheWeekHasItThen(Engine engine)
     {
-        await OpenAsync(engine, 390, "&chart=s18&tab=month");
-        await _page.Clock.InstallAsync();
+        const string chart = "d27", group = "Third Crew";
+        var reelsKey = ".wk-bar .piu-deck .key[aria-selected=true]";
+        await OpenAsync(engine, 390, $"&chart={chart}");
+        await Expect(_page.Locator(reelsKey)).ToHaveAttributeAsync("data-key", chart);
+        var opens = await _page.EvaluateAsync<string>("group => JSON.parse(document.querySelector('.wk-who').dataset.groups)[[...document.querySelectorAll('.wk-who a')].findIndex(chip => chip.textContent.trim() === group)].opens", group);
+        Assert.NotEqual(chart, opens);
+        await MonthTab.ClickAsync();
 
-        await _page.Locator(".wk-who a").Nth(1).ClickAsync();
+        await _page.Locator(".wk-who").GetByRole(AriaRole.Link, new LocatorGetByRoleOptions { Name = group, Exact = true }).ClickAsync();
+        await TheReelRestsAsync();
 
-        await _page.WaitForFunctionAsync("() => new URLSearchParams(location.search).get('who') === 'rivals' && new URLSearchParams(location.search).get('chart') !== 's18'");
-        await _page.Clock.RunForAsync(2_000);
         await Expect(Board.Locator("h2")).ToHaveTextAsync("Combined");
-        Assert.Equal("month", await _page.EvaluateAsync<string>("new URLSearchParams(location.search).get('tab')"));
+        Assert.Equal($"month {opens}", await _page.EvaluateAsync<string>("(at => `${at.get('tab')} ${at.get('chart')}`)(new URLSearchParams(location.search))"));
+        await _page.Locator(".wk-line .piu-tabs > a").First.ClickAsync();
+        await TheReelRestsAsync();
+        await Expect(_page.Locator(reelsKey)).ToHaveAttributeAsync("data-key", opens);
+        await Expect(_page.Locator(".wk-boards .lies[data-pos=now]")).ToHaveAttributeAsync("data-key", opens);
+        await Expect(_page.Locator(reelsKey)).ToBeInViewportAsync();
     }
 
     [Theory]
@@ -301,6 +310,8 @@ public sealed class TheMonthTests(StorybookFixture storybook) : IClassFixture<St
             if (request.Url.StartsWith("http://127.0.0.1", StringComparison.Ordinal) && !request.Url.Contains("/_blazor", StringComparison.Ordinal) && !request.Url.Contains("/fonts/", StringComparison.Ordinal)) _asked.Add(request.Url);
         };
     }
+
+    private Task TheReelRestsAsync() => _page.WaitForFunctionAsync("() => { const at = document.querySelector('.wk-bar .rail').scrollLeft; if (at !== window.stoodAt) Object.assign(window, { stoodAt: at, since: performance.now() }); return performance.now() - since > 700; }");
 
     private ILocator Key(string board) => _page.Locator($".piu-monthdeck:visible [data-key={board}]");
 
