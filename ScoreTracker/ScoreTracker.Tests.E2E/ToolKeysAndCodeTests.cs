@@ -11,9 +11,9 @@ namespace ScoreTracker.Tests.E2E;
 [Collection("E2E")]
 public sealed class ToolKeysAndCodeTests(E2EAppFixture fixture) : ToolPageBrowserTests(fixture)
 {
-    private const string Token = "token-in-the-address";
-    private const string Header = "what-the-server-checks";
-    private const string Hash = "hash-of-what-it-answers";
+    private const string CutFromTheAddress = "not-for-you";
+    private const string WhatTheServerChecks = "what-the-server-checks";
+    private const string WhatItAnswers = "what-it-answers";
     private const int TooSoonToAnswer = 400;
 
     private static readonly string Keys = $"{Address}/api";
@@ -35,6 +35,7 @@ public sealed class ToolKeysAndCodeTests(E2EAppFixture fixture) : ToolPageBrowse
         await Page.GetByLabel("Key name").FillAsync("nightly-sync");
         await Button("Create key").ClickAsync();
         await Expect(NewKey).ToHaveTextAsync(new Regex("^piu_scores_live_[0-9a-f]{64}$", RegexOptions.None, TimeSpan.FromSeconds(1)));
+        await Page.WaitForFunctionAsync("() => !dispatchEvent(new Event('beforeunload', { cancelable: true }))");
         return await NewKey.InnerTextAsync();
     }
 
@@ -51,7 +52,7 @@ public sealed class ToolKeysAndCodeTests(E2EAppFixture fixture) : ToolPageBrowse
         await using var context = await Fixture.DbContextFactory.CreateDbContextAsync();
         await context.Database.ExecuteSqlAsync($"""
             UPDATE [scores].[Tool] SET [WebhookMode] = 'ScorePush', [WebhookUrl] = {address}, [WebhookUrlVerifiedAt] = SYSDATETIMEOFFSET(),
-                [OutboundHeaderName] = 'X-PIU-Scores-Token', [OutboundHeaderValue] = {Header}, [WebhookVerificationSecretHash] = {Hash}
+                [OutboundHeaderName] = 'X-PIU-Scores-Token', [OutboundHeaderValue] = {WhatTheServerChecks}, [WebhookVerificationSecretHash] = {WhatItAnswers}
             """);
     }
 
@@ -160,7 +161,7 @@ public sealed class ToolKeysAndCodeTests(E2EAppFixture fixture) : ToolPageBrowse
     [Trait("Verifies", "CONSOLE-027")]
     public async Task TheGuideAndTheSchemaAreSavedAndNoSecretOfTheToolIsInTheGuide()
     {
-        await SendingAsync($"https://maker:{Token}@hooks.almanac.example/piu?key={Token}#{Token}");
+        await SendingAsync($"https://{CutFromTheAddress}:{CutFromTheAddress}@hooks.almanac.example/piu?key={CutFromTheAddress}#{CutFromTheAddress}");
         await OpenAsync(Keys);
         var key = await MakeAKeyAsync();
         await PressAsync("Code for it");
@@ -176,7 +177,7 @@ public sealed class ToolKeysAndCodeTests(E2EAppFixture fixture) : ToolPageBrowse
         Assert.Contains("- **Deliveries:** Score Push to `https://hooks.almanac.example/piu`, verified", words);
         Assert.Contains("## A start in Python", words);
         Assert.Contains("**`/api/v2/players/{playerId}/scores`**", words);
-        Assert.All(new[] { key, key[^12..], Token, Header, Hash }, secret => Assert.DoesNotContain(secret, words));
+        Assert.All(new[] { key, key[^12..], CutFromTheAddress, WhatTheServerChecks, WhatItAnswers }, secret => Assert.DoesNotContain(secret, words));
         Assert.Equal(await Page.EvaluateAsync<string>("() => fetch('/swagger/v1/swagger.json').then(answer => answer.text())"), await File.ReadAllTextAsync(await schema.PathAsync()));
         await Expect(Question).ToBeHiddenAsync();
         await IsAt(Code);
