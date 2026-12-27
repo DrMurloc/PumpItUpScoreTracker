@@ -54,9 +54,9 @@ public sealed class SearchChartsHandlerTests
 
     private SearchChartsHandler BuildHandler()
     {
-        return new SearchChartsHandler(_charts.Object, _metrics.Object, _tierLists.Object, _scoringLevels.Object,
-            _ratings.Object, _scores.Object, new MemoryCache(new MemoryCacheOptions()),
-            FakeDateTime.At(2026, 7, 19, 9).Object);
+        return new SearchChartsHandler(_charts.Object, new ChartFactReader(_metrics.Object, _tierLists.Object,
+            _scoringLevels.Object, _ratings.Object, _scores.Object, new MemoryCache(new MemoryCacheOptions()),
+            FakeDateTime.At(2026, 7, 19, 9).Object));
     }
 
     private void SeedMix(MixEnum mix, params Chart[] charts)

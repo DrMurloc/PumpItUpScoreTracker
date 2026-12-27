@@ -28,6 +28,7 @@ public static class PlayerProgressRegistrationExtensions
         services.AddTransient<CohortScoreProvider>();
         services.AddSingleton<PumbilityProjectionCache>();
         services.AddTransient<IHardmodeRatingRepository, EFHardmodeRatingRepository>();
+        services.AddTransient<IPumbilityPoolReader, PumbilityPoolReader>();
         services.AddSingleton<PumbilityCohortCache>();
         services.AddSingleton<IDbModelContribution, PlayerProgressModelContribution>();
         return services;
