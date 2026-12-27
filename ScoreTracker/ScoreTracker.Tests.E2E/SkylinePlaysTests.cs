@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
+using ScoreTracker.Data.Persistence;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Tests.E2E.Support;
@@ -31,6 +32,8 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
 
     private ILocator Standings => _page.Locator("[data-sn-live] .sn-plays .peers > button");
 
+    private ILocator March => _page.Locator("[data-sn-live] .sn-plays a[href*=MarchOfMurlocs]");
+
     private ILocator ChartDialog => _page.Locator(".mud-dialog.chart-details-dialog");
 
     public async Task InitializeAsync()
@@ -55,6 +58,9 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
             await fixture.Seed.SeedMilestoneAsync(_player, session, began.AddMinutes(61), "PumbilityGain", 15_000 + night * 10, 15_010 + night * 10, mix: MixEnum.Phoenix2);
             _sessions.Add(session);
         }
+
+        var (season, _) = await fixture.Seed.SeedMoMSeasonAsync("IX", DateTimeOffset.UtcNow.AddDays(-30), DateTimeOffset.UtcNow.AddDays(30));
+        await fixture.Seed.SeedMoMBoardAsync(season, "IX", MixIds.For(MixEnum.Phoenix2));
 
         _browser = await fixture.NewBrowserContextAsync(MixEnum.Phoenix2);
         _page = await _browser.NewPageAsync();
@@ -90,6 +96,7 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
         mayComeUp.SetResult();
         await Expect(Standings.First).ToHaveTextAsync("#2 of 4 peers", new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 });
 
+        await Expect(March).ToHaveCountAsync(isYours ? 1 : 0, new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
         await Expect(_page.Locator("[data-sn-first]")).ToHaveCountAsync(0);
         PagePlaces.NothingMoved(before, await PlacesAsync());
     }
@@ -186,5 +193,5 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
         await _page.EvaluateAsync("id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })", _player.ToString());
     }
 
-    private Task<PagePlaces.Place[]> PlacesAsync() => PagePlaces.OfEverythingInAsync(_page, ".sn-all", ".plot, img, svg, .piu-jacket, .peers > button");
+    private Task<PagePlaces.Place[]> PlacesAsync() => PagePlaces.OfEverythingInAsync(_page, ".sn-all", ".plot, img, svg, .piu-jacket, .peers > button, .sn-march");
 }

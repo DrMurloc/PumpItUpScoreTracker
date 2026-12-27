@@ -15,18 +15,23 @@
             </div></div>
         }
     </div>
-    <div class="sn-after" data-prompts="@(Answers.IsYours && !Answers.Skyline.Mix.UsesLegacyScoring() ? "" : null)">
+    <div class="sn-after">
         @if (_left > 0 || _late > 0)
         {
             <Button data-sn-more data-few="@(_left == 0 ? "" : null)" OnClick="() => Draw(_presses + 1)">@(_left > More ? L["Show 50 more of {0}", _many.ToString("N0")] : L["Sessions: Show all {0}", _many.ToString("N0")])</Button>
         }
-        @if (Later.March?.Recorded is { } recorded)
+        @if (Answers.IsYours && !Answers.Skyline.Mix.UsesLegacyScoring())
         {
-            <Button Kind="Kind.Quiet" Icon="IconName.Timer" Href="@MoMText.SessionPath(recorded.SessionId)">@L["March of Murlocs session"]: @L["{0} on {1}", PlaceText.Ordinal(recorded.Place, L), recorded.ChartType == ChartType.Single ? L["Singles"] : L["Doubles"]] · @L["{0} points", recorded.TotalScore.ToString("N0")]</Button>
-        }
-        else if (Later.March?.RecordBoardId is { } board)
-        {
-            <Button Kind="Kind.Quiet" Icon="IconName.Timer" Href="@MoMText.RecordPath(board)">@L["Sessions: Record as a March of Murlocs session"]</Button>
+            <div class="sn-march">
+                @if (Later.March?.Recorded is { } recorded)
+                {
+                    <Button Kind="Kind.Quiet" Icon="IconName.Timer" Href="@MoMText.SessionPath(recorded.SessionId)">@L["March of Murlocs session"]: @L["{0} on {1}", PlaceText.Ordinal(recorded.Place, L), recorded.ChartType == ChartType.Single ? L["Singles"] : L["Doubles"]] · @L["{0} points", recorded.TotalScore.ToString("N0")]</Button>
+                }
+                else if (Later.March?.RecordBoardId is { } board)
+                {
+                    <Button Kind="Kind.Quiet" Icon="IconName.Timer" Href="@MoMText.RecordPath(board)">@L["Sessions: Record as a March of Murlocs session"]</Button>
+                }
+            </div>
         }
     </div>
     @if (IsLive)
