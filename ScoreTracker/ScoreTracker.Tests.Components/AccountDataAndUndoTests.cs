@@ -196,6 +196,20 @@ public sealed class AccountDataAndUndoTests : AccountTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-020")]
+    public async Task PressingTheWayBackTwiceGoesBackOnce()
+    {
+        var page = Open("/Account?open=undo");
+        var back = page.FindComponent<ScoreTracker.Components.Dialog>().Instance.OnBack;
+
+        await page.InvokeAsync(() => back.InvokeAsync());
+        await page.InvokeAsync(() => back.InvokeAsync());
+
+        Assert.Equal("Scores kept, by mix", Heading(page));
+        Assert.Equal("data", Assert.Single(page.FindAll(".ac-list [data-open]")).GetAttribute("data-row"));
+    }
+
+    [Fact]
     [Trait("Verifies", "UNDO-005")]
     [Trait("Verifies", "UNDO-007")]
     public async Task EveryImportIsListedNewestFirstAndOneThatIsTooOldSaysSoAndCannotBePicked()

@@ -48,11 +48,12 @@
                 <p class="ac-id"><span data-tip="@L["Used Primarily for debugging"]">@L["Id: {0}", Me.Id]</span><CopyButton IconOnly="true" Size="LibrarySize.Small" Label="@L["Copy your id"]" Text="@Me.Id.ToString()" Said="@L["Account: Copied to Clipboard!"]" /></p>
             </div>
             <div class="ac-stage">
+                @{ var from = _open; }
                 @if (_open?.Under is { } above)
                 {
-                    <button type="button" class="ac-up" @onclick="GoUpAsync"><Icon Name="IconName.Back" />@above.Title(L)</button>
+                    <button type="button" class="ac-up" @onclick="() => GoUpAsync(from!)"><Icon Name="IconName.Back" />@above.Title(L)</button>
                 }
-                <Dialog Id="@SheetId" Title="@(_open?.Title(L) ?? L["Account"])" Flush="true" OnBack="@(_open?.Under == null ? default : EventCallback.Factory.Create(this, GoUpAsync))" data-led="@(_open?.Under == null ? null : "")">
+                <Dialog Id="@SheetId" Title="@(_open?.Title(L) ?? L["Account"])" Flush="true" OnBack="@(_open?.Under == null ? default : EventCallback.Factory.Create(this, () => GoUpAsync(from!)))" data-led="@(_open?.Under == null ? null : "")">
                     @if (_open is { } open)
                     {
                         <section class="ac-pane" data-open="@open.Name" @key="open.Name">
@@ -150,7 +151,7 @@
         await script.InvokeVoidAsync("show", ForTheScript(setting));
     }
 
-    private Task GoUpAsync() => OpenAsync(_open!.Under!);
+    private Task GoUpAsync(AccountSetting from) => from == _open && from.Under is { } above ? OpenAsync(above) : Task.CompletedTask;
 
     public async Task SaveAsync(User me)
     {
