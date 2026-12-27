@@ -1,0 +1,24 @@
+<div class="tk-once" tabindex="-1" data-clarity-mask="true" @ref="_block">
+    <CodeBlock Once="true" Label="@L["Copy your key now"]" Text="@Made.Key" Lines="3" OnKept="OnKept" />
+    <p class="quiet">@L["I store a hash, not the key. If you lose it, create a new one — you can run two keys at once, so replacing one costs no downtime."]</p>
+    <CodeBlock Label="@L["Send it like this"]" Text="@($"Authorization: Bearer {Made.Key}")" Lines="5" />
+    <p class="quiet">
+        @L["In Swagger: press Authorize and paste the key into toolKey — the key on its own, without the word Bearer."]@(" ")
+        @if (Made.ExpiresAt is { } end) {<Time At="end" As="TimeStyle.Date" Prefix="@L["It stops on {0}."]" />@(" ")@L["No email goes out when one expires — this page is the whole warning."]} else {@L["It never expires."]}
+    </p>
+</div>
+
+@code {
+    private ElementReference _block;
+
+    [Parameter] [EditorRequired] public MintedApiKey Made { get; set; } = null!;
+
+    [Parameter] public bool TakesFocus { get; set; }
+
+    [Parameter] public EventCallback OnKept { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && TakesFocus) await _block.FocusAsync();
+    }
+}

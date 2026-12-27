@@ -1,0 +1,114 @@
+@using Microsoft.AspNetCore.Components.Sections
+@inject IMediator Mediator
+
+<Panel Title="@L["What the directory shows"]" Note="@WhoReadsIt">
+    @if (Tool.Visibility == ToolVisibility.Rejected)
+    {
+        <div class="tp-turned"><Notice Tone="Tone.Danger" Title="@L["The listing was turned down"]">@Tool.RejectionReason</Notice></div>
+    }
+    <div class="piu-split tp-split">
+        <div class="tp-entry">
+            <FormSteps>
+                <FormStep State="_name.StepOf()">
+                    <TextField Label="@L["Name"]" MaxLength="64" Error="@_name.Wrong" @bind-Value="_name.Typed" />
+                </FormStep>
+                <FormStep State="_description.StepOf()">
+                    <TextField Label="@L["Description"]" Lines="12" MaxLength="500" Placeholder="@L["What does it do for a player?"]" @bind-Value="_description.Typed" />
+                </FormStep>
+                <FormStep State="_site.StepOf(isNeeded: Page.Standing.IsOnlyASite)">
+                    @if (Page.Standing.IsOnlyASite)
+                    {
+                        <TextField Label="@L["Link"]" InputType="TextType.Url" MaxLength="500" Placeholder="https://" Note="@L["Where Visit takes a player."]" Error="@_site.Wrong" @bind-Value="_site.Typed" />
+                    }
+                    else
+                    {
+                        <TextField Label="@L["Its site"]" Optional="true" InputType="TextType.Url" MaxLength="500" Placeholder="https://" Error="@_site.Wrong" @bind-Value="_site.Typed" />
+                    }
+                </FormStep>
+                <FormStep State="_source.StepOf()">
+                    <TextField Label="@L["Public source repository"]" InputType="TextType.Url" MaxLength="500" Placeholder="https://" Error="@_source.Wrong" @bind-Value="_source.Typed"
+                               Note="@($"{L["Players see a link to it next to your tool."]} {L["If you ask to be listed, DrMurloc reads it before approving."]}")" />
+                </FormStep>
+                <FormStep State="@(Tool.CanTakePlayers ? FormStepState.Done : FormStepState.Open)"><MakersDiscord /></FormStep>
+                <FormStep State="@Reviewed"><AskToBeListed StillOpen="@Page.Standing.StillOpen(_description.Words, _site.Words, _source.Words)" IsSaved="@(Changes == 0)" /></FormStep>
+            </FormSteps>
+        </div>
+        <AsPlayersSeeIt Name="@_name.Words" Description="@_description.WordsOrNothing" Site="@_site.Words" Source="@_source.Words" />
+    </div>
+</Panel>
+<SectionContent SectionId="Page.Foot">
+    <SaveBar Changes="Changes" Problems="Problems" Error="@_refused" SaveWords="@(IsListed ? L["Save, and back to review"] : L["Save"])" OnSave="SaveAsync" OnUndo="Undo" />
+</SectionContent>
+
+@code {
+    private readonly TypedText _name = new();
+    private readonly TypedText _description = new();
+    private readonly TypedText _site = new();
+    private readonly TypedText _source = new();
+
+    private string? _refused;
+
+    [CascadingParameter] public ToolPage Page { get; set; } = null!;
+
+    private ToolRecord Tool => Page.Standing.Tool;
+
+    private bool IsListed => Tool.Visibility == ToolVisibility.Public;
+
+    private TypedText[] Boxes => [_name, _description, _site, _source];
+
+    private int Changes => Boxes.Count(box => box.IsChanged);
+
+    private int Problems => Boxes.Count(box => box.Wrong != null);
+
+    private string WhoReadsIt => string.Join(" ", new[]
+    {
+        Page.Standing.IsOnlyASite ? L["Players read this before they visit."].Value : L["Players read this before they connect."],
+        IsListed ? L["Change any of it, and it leaves the directory until DrMurloc has approved it again."] : null
+    }.OfType<string>());
+
+    private FormStepState Reviewed => Tool.Visibility switch
+    {
+        ToolVisibility.Public => FormStepState.Done,
+        ToolVisibility.PendingApproval => FormStepState.Waiting,
+        _ => FormStepState.Open
+    };
+
+    protected override void OnParametersSet()
+    {
+        _name.Learn(Tool.Name);
+        _description.Learn(Tool.Description);
+        _site.Learn(Tool.Url);
+        _source.Learn(Tool.RepositoryUrl);
+    }
+
+    private async Task SaveAsync()
+    {
+        _refused = null;
+        if (_name.IsEmpty) _name.Wrong = L["Name was empty."];
+        foreach (var link in new[] { _site, _source })
+            if (!link.IsEmpty && !WebLink.IsOne(link.Words))
+                link.Wrong = L["“{0}” isn’t a valid link. Include https://", link.Words];
+        if (Problems > 0) return;
+
+        var saves = Boxes.Select(box => (Box: box, box.Words)).ToArray();
+        var asTyped = new UpdateToolCommand(Tool.Id, _name.Words, _description.WordsOrNothing, _site.WordsOrNothing, _source.WordsOrNothing);
+        try
+        {
+            await Page.InTurnAsync(async () =>
+            {
+                await Mediator.Send(asTyped);
+                foreach (var (box, words) in saves) box.WasSavedAs(words);
+            });
+        }
+        catch (CommunityToolsException refused)
+        {
+            _refused = refused.Message;
+        }
+    }
+
+    private void Undo()
+    {
+        _refused = null;
+        foreach (var box in Boxes) box.PutBack();
+    }
+}

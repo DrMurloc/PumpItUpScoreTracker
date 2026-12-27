@@ -1,0 +1,9 @@
+@Parts[0]@ChildContent@Parts[1]
+
+@code {
+    [Parameter] [EditorRequired] public string Words { get; set; } = "";
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string[] Parts => Words.Split("{0}", 2);
+}
