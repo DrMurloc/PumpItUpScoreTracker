@@ -1,0 +1,151 @@
+---
+prefix: WEEKPAGE
+claims:
+  routes: [/WeeklyCharts]
+---
+# The Weekly Charts page - one open board
+
+## Purpose
+
+`/WeeklyCharts` shows one chart's whole board at a time, with every other chart of the week one press or one swipe
+away. Anyone can read it, and it opens on the board where something happened last. Which charts a week has, how scores
+enter, how they are placed and what a finished week keeps are Weekly Charts' rules (see WEEKLY-001). How a deck of
+charts answers a finger, a mouse and a keyboard is the same wherever there is one (see GAMELIB-027).
+
+## Requirements
+
+### Requirement: WEEKPAGE-001 One chart's whole board is open
+`/WeeklyCharts` MUST show one board at a time and all of it: the chart's picture, difficulty and name, how many
+players are on it, and a row for every entry with its place (see WEEKLY-009), the player, the score with its grade,
+and its plate or Broken (see GAMELIB-001). On the current week a row MUST also say when its score came in (see
+WEEKLY-026, LIB-009), or nothing when that isn't known, and carry a ✓ when the score came from an official import. The
+reader's own row MUST be marked. The chart's name MUST open its details (see DETAILS-001) and a player's name their
+page (see GAMELIB-003).
+
+#### Scenario: nineteen players
+- **GIVEN** 19 players have an entry on this week's S21
+- **WHEN** a visitor opens its board
+- **THEN** it says "19 players"
+- **AND** it has 19 rows, from #1 down
+
+### Requirement: WEEKPAGE-002 Every chart of the week is one press away
+The page MUST hold every chart of the week beside the open board, in the order of WEEKLY-004, as one deck (see
+GAMELIB-027, GAMELIB-028). Each MUST say how many players are on it and the reader's place, and one with nobody MUST
+be dark and say 0. The reel MUST lie in a bar over the bottom nav (see NAV-016), and a pull on that bar, or a press on
+its tab, MUST bring up all charts by name. The ladder MUST stand left of the board, with the sides the table gives.
+
+| Mix | Left of the levels | Right of them | Under the levels |
+|---|---|---|---|
+| Phoenix, Phoenix 2 | Singles | Doubles | the co-op charts |
+| Rise | Singles | H. Doubles | nothing |
+| Rise Arcade | Singles | Doubles | nothing |
+
+#### Scenario: an unfolded phone
+- **GIVEN** this week has 36 charts
+- **WHEN** a visitor opens the page on a screen of 750 by 740 pixels
+- **THEN** the ladder shows all 36 without scrolling, beside the open board
+
+### Requirement: WEEKPAGE-003 The whole week is in the first response
+The first response MUST hold every board of the week with all its rows. Opening another chart MUST NOT load the page
+again or ask the server, whether or not the live connection is up, and a reader that runs no script MUST find the
+boards one under the other. The response MUST carry the title "Weekly Charts", the description "{n} Pump It Up
+challenge charts this week, a daily chart with live standings, and the monthly PUMBILITY board." with this week's
+chart count, `/WeeklyCharts` as its canonical address whatever the query string, and a list of the week's charts, each
+with its name and link, as structured data for search engines; its preview image is the Daily Step's (see DAILY-015).
+Until the live connection is up a chart's name MUST lead to the chart's page.
+
+#### Scenario: a crawler's view
+- **GIVEN** this week's Phoenix 2 charts are drawn
+- **WHEN** a crawler requests `/WeeklyCharts` without running scripts
+- **THEN** the response has every chart's board with all its rows
+- **AND** carries the same charts as a structured list
+
+#### Scenario: with the connection down
+- **GIVEN** PlayerOne has the page open, and their phone has just lost its signal
+- **WHEN** they swipe to the next chart
+- **THEN** its board opens
+
+### Requirement: WEEKPAGE-004 Which board opens first
+Where the address names no board, the page MUST open the one the table gives. An entry whose moment isn't known (see
+WEEKLY-026) MUST count as the oldest, and of several from the same moment the one on a chart that suits the reader
+(see WEEKLY-027) MUST win.
+
+| The page | It opens |
+|---|---|
+| this week, for a signed-in player | the newest entry of anybody else on a chart that suits them |
+| this week, for somebody signed out | the newest entry |
+| this week, with no such entry | the first chart that suits the reader |
+
+#### Scenario: early on Monday
+- **GIVEN** this week's charts were drawn an hour ago, nobody has an entry yet, and PlayerTwo's singles and doubles levels are both 19.4
+- **WHEN** PlayerTwo opens the page
+- **THEN** the board of the first chart that suits them is open
+- **AND** it says "First place is open"
+
+### Requirement: WEEKPAGE-005 The address says what is open
+The address MUST always say which board is open, so that a link, a reload and a bookmark open the same one, and
+following it MUST NOT add a step to the browser's history: Back leaves the page. A board, and whatever else opens
+without loading a page, isn't a link as LIB-017 asks: it's in the page already. It MUST be read as the table says, and
+a value the week doesn't have MUST be read as if it weren't there.
+
+| In the address | What opens |
+|---|---|
+| `?chart=s21`, `d20`, `hd21` or `coop3` | the board of the week's chart with that type and level, or for that many players |
+
+#### Scenario: a link to a board
+- **GIVEN** PlayerThree has this week's D20 open, and copies the address
+- **WHEN** a visitor opens it
+- **THEN** the D20's board is open
+
+### Requirement: WEEKPAGE-006 Your row says what the next place takes
+On the current week the reader's own row MUST say how many points more it needs to stand above the next place, which
+is one more than the gap, and which place that is. In first place it MUST say how far ahead it is, where anybody is
+behind, and nothing of a lead while the place is shared. On a board they aren't on, a row of theirs MUST stay at the
+foot and say "You're not on it yet".
+
+#### Scenario: one place up
+- **GIVEN** PlayerSeven is 7th on this week's S21 with 963,846, and 6th place has 968,693
+- **WHEN** they open its board
+- **THEN** their row says "4,848 to #6"
+
+#### Scenario: in first place
+- **GIVEN** PlayerOne leads this week's D18 with 996,000, and second place has 963,142
+- **WHEN** they open its board
+- **THEN** their row says "First by 32,858"
+
+#### Scenario: a shared first place
+- **GIVEN** PlayerOne and PlayerTwo share first place on this week's D18 with 996,000, and third place has 963,142
+- **WHEN** PlayerOne opens its board
+- **THEN** their row says nothing of a lead
+
+### Requirement: WEEKPAGE-007 A chart nobody has played
+A board of the current week with nobody on it MUST say "First place is open" (see GAMELIB-021), with Record for a
+signed-in player.
+
+#### Scenario: the first one to play it
+- **GIVEN** nobody has an entry on this week's S18
+- **WHEN** PlayerFour, who is signed in, opens its board
+- **THEN** it says "First place is open", with Record
+
+### Requirement: WEEKPAGE-010 Before the week's charts are drawn
+While the current board of a mix that runs one holds no chart, the page MUST say "This week's charts post Monday at
+midnight ET." and show no board.
+
+#### Scenario: a mix's first week
+- **GIVEN** Rise Arcade has never had a weekly board
+- **WHEN** a visitor opens `/WeeklyCharts` on Rise Arcade
+- **THEN** it says "This week's charts post Monday at midnight ET."
+
+### Requirement: WEEKPAGE-011 A reader who is missing something is told what
+Under the rows of the open board of the current week each reader in the table MUST find their line, with a button that
+leads there.
+
+| The reader | The line | Leads to |
+|---|---|---|
+| signed out, on Phoenix and Phoenix 2 | "Sign in, and your place shows on every board. Your scores enter by themselves when you import them." | sign in |
+| signed out, on Rise and Rise Arcade | "Sign in, and your place shows on every board." | sign in |
+
+#### Scenario: a visitor on Rise
+- **GIVEN** a visitor who isn't signed in has Rise in view
+- **WHEN** they open a board
+- **THEN** the line under it says nothing about importing

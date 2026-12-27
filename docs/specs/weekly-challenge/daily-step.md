@@ -211,7 +211,7 @@ NOT carry it; the page's mobile dock MUST show the same "resets in" time.
 | The head | "Daily Step", Record for a signed-in player (see DAILY-007), and a trophy that opens the full board (see DAILY-010) for anyone |
 | The chart | its jacket and name, each linking to the chart's page, its difficulty bubble, and "resets in …" |
 | On Limbo Day | "Limbo — lowest pass wins" |
-| The rows | the first five rows of the board's places (see DAILY-005), each with player, score and plate, then the signed-in player's own row when its place is below fifth, under the dotted line a weekly chart's card draws (see WEEKLY-010) |
+| The rows | the first five rows of the board's places (see DAILY-005), each with player, score and plate, then the signed-in player's own row when its place is below fifth, under a dotted line that says how many are between |
 | The foot | "{n} on board" and "Full board" |
 | No entries | "No entries yet." |
 | No board | "Today's Step posts at midnight.", with no chart, rows or Record |
