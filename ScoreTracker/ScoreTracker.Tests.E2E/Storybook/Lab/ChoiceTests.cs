@@ -389,7 +389,7 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         var row = Box("tab").Locator(".piu-tabs");
         await row.HoverAsync();
         await Page.Mouse.WheelAsync(400, 0);
-        await Page.WaitForFunctionAsync($"{IsAtTheEnd} > 0");
+        await Page.WaitForFunctionAsync($"() => {{ const at = {IsAtTheEnd}; if (at !== window.stoodAt) Object.assign(window, {{ stoodAt: at, since: performance.now() }}); return at > 0 && performance.now() - since > 250; }}");
         var pulled = await row.EvaluateAsync<double>("row => row.scrollLeft");
 
         await PressAsync("count");
