@@ -211,6 +211,65 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    public async Task VisitorsWhoArriveTogetherShareOneReadOfTheBoards()
+    {
+        var f = Arrange(Run(2, Week2));
+        var boards = SlowBoards(f);
+
+        var visitors = Enumerable.Range(0, 12)
+            .Select(_ => f.Saga.Handle(new GetOfficialRankingsQuery(MixEnum.Phoenix2), CancellationToken.None))
+            .ToArray();
+        boards.SetResult(new[] { Pumbility(1, 1, 30000m) });
+        var answers = await Task.WhenAll(visitors);
+
+        Assert.All(answers, a => Assert.Equal(1, Assert.Single(a.Rankings).Rank));
+        f.Snapshots.Verify(s => s.GetPlacementDetails(2, It.IsAny<PlacementScope>(), It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task AVisitorWhoLeavesDoesNotTakeTheBoardsFromThoseStillWaiting()
+    {
+        var f = Arrange(Run(2, Week2));
+        var boards = SlowBoards(f);
+        using var leaving = new CancellationTokenSource();
+
+        var first = f.Saga.Handle(new GetOfficialRankingsQuery(MixEnum.Phoenix2), leaving.Token);
+        var second = f.Saga.Handle(new GetOfficialRankingsQuery(MixEnum.Phoenix2), CancellationToken.None);
+        await leaving.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first);
+        boards.SetResult(new[] { Pumbility(1, 1, 30000m) });
+
+        Assert.Single((await second).Rankings);
+        f.Snapshots.Verify(s => s.GetPlacementDetails(2, It.IsAny<PlacementScope>(), It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task AFailedReadOfTheBoardsIsTriedAgainByTheNextVisitor()
+    {
+        var f = Arrange(Run(2, Week2));
+        f.Snapshots.SetupSequence(s => s.GetPlacementDetails(2, It.IsAny<PlacementScope>(),
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new TimeoutException())
+            .ReturnsAsync(new[] { Pumbility(1, 1, 30000m) });
+
+        await Assert.ThrowsAsync<TimeoutException>(() =>
+            f.Saga.Handle(new GetOfficialRankingsQuery(MixEnum.Phoenix2), CancellationToken.None));
+        var next = await f.Saga.Handle(new GetOfficialRankingsQuery(MixEnum.Phoenix2), CancellationToken.None);
+
+        Assert.Single(next.Rankings);
+    }
+
+    private static TaskCompletionSource<IReadOnlyList<PlacementDetail>> SlowBoards(Fixture f)
+    {
+        var boards = new TaskCompletionSource<IReadOnlyList<PlacementDetail>>();
+        f.Snapshots.Setup(s => s.GetPlacementDetails(2, It.IsAny<PlacementScope>(), It.IsAny<CancellationToken>()))
+            .Returns((int _, PlacementScope _, CancellationToken ct) => boards.Task.WaitAsync(ct));
+        return boards;
+    }
+
+    [Fact]
     [Trait("Verifies", "RANKINGS-003")]
     [Trait("Verifies", "RANKINGS-004")]
     public async Task Phoenix2RankingsFollowTheOfficialBoardWithDeltas()
