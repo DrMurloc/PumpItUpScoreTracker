@@ -57,7 +57,6 @@ public sealed class LocalizationKeyTests
     {
         [FeatureToggle.ComponentLibrary] = new[]
         {
-            "ScoreTracker/ScoreTracker.Components/Lights/",
             "ScoreTracker/ScoreTracker.Components/Boards/EarlierScores.razor",
             "ScoreTracker/ScoreTracker.Components/Boards/NewsRow.razor",
             "ScoreTracker/ScoreTracker.Components/Boards/OpenBoard.razor",
@@ -74,11 +73,6 @@ public sealed class LocalizationKeyTests
         [FeatureToggle.CommunityToolsPages] = new[]
         {
             "ScoreTracker/ScoreTracker/Components/CommunityTools/Wires/"
-        },
-        [FeatureToggle.CommunityMap] = new[]
-        {
-            "ScoreTracker/ScoreTracker/Components/CommunityMap/",
-            "ScoreTracker/ScoreTracker/Pages/CommunityMap/"
         },
         [FeatureToggle.OpenBoard] = new[]
         {

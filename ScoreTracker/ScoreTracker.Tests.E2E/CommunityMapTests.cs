@@ -164,7 +164,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(Tick).ToContainTextAsync("PlayerOne");
         await Expect(Tick.Locator("[data-cm-did]")).ToHaveTextAsync("21 new passes · 1 upscore");
         await Stat("Titles").ClickAsync();
-        await Expect(Lede).ToHaveTextAsync("+1 title in 7 days, by Communities: 1 player.");
+        await Expect(Lede).ToHaveTextAsync("+1 title in 7 days, by 1 player.");
         await Expect(Tick.Locator("[data-cm-did]")).ToHaveTextAsync("+1 title");
 
         var page = await _page.ContentAsync();
@@ -203,7 +203,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await Of("Europe").ClickAsync();
         await IsAt($"{Page}?place=Europe");
         await Expect(Lede).ToHaveTextAsync("0 played today, 4 in 7 days, in 2 countries.");
-        await Expect(Covers).ToHaveTextAsync("Europe, Communities: last 7 days");
+        await Expect(Covers).ToHaveTextAsync("Europe, last 7 days");
         await Expect(_page.Locator("[data-cm-rank]:visible")).ToHaveAttributeAsync("href", "/Community/Leaderboard?CommunityName=Europe");
         await Expect(Card.Locator("h2")).ToHaveTextAsync("Europe");
         await Expect(Card.Locator("[data-cm-shut]")).ToBeHiddenAsync();
@@ -217,7 +217,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await _page.GoBackAsync();
         await IsStillAsync();
         await Expect(Level).ToHaveAttributeAsync("data-level", "Europe");
-        await Expect(Covers).ToHaveTextAsync("Europe, Communities: last 7 days");
+        await Expect(Covers).ToHaveTextAsync("Europe, last 7 days");
 
         await Of("France").ClickAsync();
         await _page.Keyboard.PressAsync("Escape");
@@ -240,21 +240,21 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await CutTheLineAsync();
 
         await Stat("Passes").ClickAsync();
-        await Expect(Lede).ToHaveTextAsync("Communities: +35 passes in 7 days, by 5 players.");
+        await Expect(Lede).ToHaveTextAsync("+35 passes in 7 days, by 5 players.");
         await Expect(Of("Europe").Locator("b")).ToHaveTextAsync("+34");
         await Of(Places.UnitedStates).ClickAsync();
-        await Expect(Lede).ToHaveTextAsync("Communities: +1 pass in 7 days, by Communities: 1 player.");
+        await Expect(Lede).ToHaveTextAsync("+1 pass in 7 days, by 1 player.");
         await Expect(Of("Oregon").Locator("b")).ToHaveTextAsync("+1");
         await _page.Locator(".piu-lightmap > .back").ClickAsync();
 
         await PickADayAsync(13);
         var day = new DateTime(DateOnly.FromDateTime(Now.UtcDateTime).AddDays(-13), TimeOnly.MinValue).ToString("dddd d MMMM", System.Globalization.CultureInfo.InvariantCulture);
-        await Expect(Lede).ToHaveTextAsync($"Communities: +9 passes on {day}, by Communities: 1 player.");
+        await Expect(Lede).ToHaveTextAsync($"+9 passes on {day}, by 1 player.");
         await Stat("Played").ClickAsync();
         await Expect(Of("Europe").Locator("b")).ToHaveTextAsync("1");
         await Community("Example Crew").ClickAsync();
         await Expect(Card.Locator("h2")).ToHaveTextAsync("Example Crew");
-        await Expect(Card.Locator("[data-cm-line]")).ToHaveTextAsync($"Communities: 1 played on {day}. (one)");
+        await Expect(Card.Locator("[data-cm-line]")).ToHaveTextAsync($"1 played on {day}.");
         await Expect(Of("Europe").Locator("b")).ToHaveTextAsync("1");
         await Expect(Of(Places.UnitedStates).Locator("b")).ToHaveTextAsync("1");
         await Expect(Card.Locator("[data-cm-homes] button")).ToHaveCountAsync(2);
@@ -317,7 +317,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await _page.Mouse.MoveAsync(2, 2);
         await Tick.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "The one before" }).FocusAsync();
         await StaysAsync();
-        await Tick.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Communities: Stop" }).ClickAsync();
+        await Tick.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Stop" }).ClickAsync();
         await Expect(Tick.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Go on by itself" })).ToBeFocusedAsync();
         await _page.EvaluateAsync("() => document.activeElement.blur()");
         await _page.Mouse.MoveAsync(2, 2);
@@ -361,7 +361,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(Card.Locator("h2")).ToHaveTextAsync("Spain");
         await Expect(Card).ToContainTextAsync("3 members, 1 guest");
         await Expect(Card).ToContainTextAsync("3 played in the last 7 days.");
-        await Expect(Covers).ToHaveTextAsync("Europe, Communities: last 7 days");
+        await Expect(Covers).ToHaveTextAsync("Europe, last 7 days");
 
         await Card.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Leave Spain" }).Or(Card.Locator("[data-ask]")).First.ClickAsync();
         await Expect(Card).ToContainTextAsync("Leave Spain?It’s open: you can join again whenever you like.");
