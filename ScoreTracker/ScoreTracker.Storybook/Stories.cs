@@ -710,6 +710,25 @@ public static class Stories
             Picture = FaceFieldPage.Picture,
             PictureWidth = 390
         },
+        new("LightMap", "Light map", typeof(LightMapPage), GameComponents, "Lights")
+        {
+            Lede = "Where everybody plays, on a night map: one light for each player, and closer on a press.",
+            OtherWords = "world map globe countries regions states night lights zoom activity communities who played heat map dots",
+            Components = [typeof(LightMap)],
+            Records = [typeof(LightPlace), typeof(LightCommunity), typeof(LightLegend), typeof(WaitingLight)],
+            WorksWith = WorksWith.TheScript,
+            Picture = LightMapPage.Picture,
+            PictureWidth = 390
+        },
+        new("LightDisc", "Light disc", typeof(LightDiscPage), GameComponents, "Lights")
+        {
+            Lede = "One community as a small round heap of lights.",
+            OtherWords = "community icon activity dots cluster circle sparkline who played",
+            Components = [typeof(LightDisc)],
+            WorksWith = WorksWith.TheScript,
+            Playground = LightDiscPage.Playground,
+            Picture = LightDiscPage.Picture
+        },
         new("Board", "Board", typeof(BoardPage), GameComponents, "Boards")
         {
             WorksWith = WorksWith.TheConnection,

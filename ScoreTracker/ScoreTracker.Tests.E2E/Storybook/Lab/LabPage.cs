@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using ScoreTracker.Components;
 using ScoreTracker.Components.Theming;
+using ScoreTracker.Storybook;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
@@ -61,9 +62,12 @@ public sealed class LabPage : ComponentBase
             "LiveDecks" => Draw.Live<Decks>(),
             "Lights" => Draw.Part<Lights>(),
             "LiveLights" => Draw.Live<Lights>(),
+            "Map" => Draw.Part<Maps>(),
+            "EveryState" => Draw.Part<Maps>(("Places", SampleMap.EveryState)),
+            "LiveMap" => Draw.Live<Maps>(("IsLive", true)),
             _ => Draw.Part<Rows>()
         }));
-        builder.AddContent(2, What is "Answers" or "LiveAnswers" or "LiveChoices" or "LiveScores" or "LiveLights" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" ? Draw.Part<ReconnectCard>() : Draw.Html("""<div id="components-reconnect-modal"></div>"""));
+        builder.AddContent(2, What is "Answers" or "LiveAnswers" or "LiveChoices" or "LiveScores" or "LiveLights" or "LiveMap" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" ? Draw.Part<ReconnectCard>() : Draw.Html("""<div id="components-reconnect-modal"></div>"""));
         builder.AddMarkupContent(3, $"""{string.Concat(LibraryFiles.Scripts.Select(file => $"<script src=\"{LibraryFiles.Folder}{file}\"></script>"))}{LikeTheSite}""");
     }
 }

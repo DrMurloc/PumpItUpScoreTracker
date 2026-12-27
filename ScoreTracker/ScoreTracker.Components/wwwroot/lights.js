@@ -4,7 +4,7 @@
   const PARTS = {};
   const draw = (part, isMoved = false) => { for (const what in PARTS) if (part.matches(what)) PARTS[what](part, of(part).to, isMoved); };
   const set = (part, to, isMoved) => { const state = of(part); state.told++; state.to = to === null ? null : String(to); draw(part, isMoved); };
-  const go = (part, to) => set(part, to, true), pick = (part, to) => { set(part, to); tell(part, 'lightpicked', { number: of(part).told, to: of(part).to }); };
+  const go = (part, to) => set(part, to, true), pick = (part, to, says) => { set(part, to); tell(part, 'lightpicked', { number: of(part).told, to: of(part).to, ...says }); };
   const settle = part => { const state = of(part), was = state.to; if (hears(part) >= state.told) Object.assign(state, { told: hears(part), to: holds(part) }); draw(part, state.to !== was); };
   const watch = (what, show, seen) => { PARTS[what] = show; PIU.arrives(what, part => { new MutationObserver(() => settle(part)).observe(part, { attributes: true, childList: true, subtree: true, attributeFilter: ['data-hears', 'data-holds', ...seen] }); draw(part); }); };
   const SOON = 300;
@@ -97,8 +97,8 @@
   document.addEventListener('click', e => { const bar = e.target.closest?.('.piu-askbar [data-not-now]')?.closest('.piu-askbar'); if (bar) void PIU.closeUp(bar); });
 })();
 (() => {
-  const FIELD = '.piu-facefield', FACE = `${FIELD} li > button`, WIDE = 560, NEAR = 40, FULL = 6.283, { watch, draw, pick } = PIU.lights, sprites = new Map(), lays = new WeakMap();
-  const inksOf = part => { const its = getComputedStyle(part), ink = name => its.getPropertyValue(name).trim(); return { rest: ink('--hue-1'), week: ink(part.dataset.earned === undefined ? '--hue-3' : '--rarity-gold'), day: ink('--hue-6'), you: ink('--you') }; };
+  const PAINTED = '.piu-facefield, .piu-lightdisc, .piu-lightmap', FULL = 6.283, TURN = 2.399963, sprites = new Map(); let mixes = null;
+  const inksOf = part => { const its = getComputedStyle(part), ink = name => its.getPropertyValue(name).trim(); return { rest: ink('--hue-1'), week: ink(part.dataset.earned === undefined ? '--hue-3' : '--rarity-gold'), day: ink('--hue-6'), you: ink('--you'), line: ink('--mix-ink') }; };
   const glow = color => {
     if (sprites.has(color)) return sprites.get(color);
     const sprite = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), x = sprite.getContext('2d'), fades = x.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -111,12 +111,25 @@
   const shine = (x, color, { x: across, y: down }, far, alpha) => { x.globalCompositeOperation = 'lighter'; x.globalAlpha = alpha; x.drawImage(glow(color), across - far, down - far, far * 2, far * 2); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; };
   const round = (x, color, { x: across, y: down }, size) => { x.fillStyle = color; x.beginPath(); x.arc(across, down, size, 0, FULL); x.fill(); };
   const ring = (x, color, { x: across, y: down }, size, line) => { x.strokeStyle = color; x.lineWidth = line; x.beginPath(); x.arc(across, down, size, 0, FULL); x.stroke(); };
-  const dot = (x, at, light, size, isYou, ink) => {
-    if (!light) { x.globalAlpha = .62; round(x, ink.rest, at, 1.15 * size); x.globalAlpha = 1; }
-    else { const isDay = light > 1; shine(x, ink.week, at, (isDay ? 10.5 : 4.5) * size, isDay ? .9 : .55); round(x, ink.week, at, (isDay ? 1.85 : 1.35) * size); if (isDay) round(x, ink.day, at, 1.75 * size); }
-    if (isYou) { round(x, ink.you, at, 2.1 * size); ring(x, ink.you, at, 4.4 * size, 1.25); }
+  const dot = (x, { light, size, shows = 1, tint, isYou, ...at }, ink) => {
+    const lit = Math.min(1, light), day = Math.max(0, light - 1); if (shows <= .01) return;
+    if (light < 1) { x.globalAlpha = .62 * shows * (1 - light * .6); round(x, tint ?? ink.rest, at, 1.15 * size); }
+    if (light > 0) {
+      shine(x, tint ?? ink.week, at, (4.5 + 6 * day) * size * (.7 + .3 * lit), lit * shows * (.55 + .35 * day)); x.globalAlpha = lit * shows; round(x, tint ?? ink.week, at, (1.35 + .5 * day) * size);
+      if (day) { x.globalAlpha = day * shows; round(x, ink.day, at, 1.75 * size); }
+    }
+    if (isYou) { x.globalAlpha = Math.max(.9, shows); round(x, ink.you, at, 2.1 * size); ring(x, ink.you, at, 4.4 * size, 1.25); }
+    x.globalAlpha = 1;
   };
-
+  const yoursOf = lights => lights >> 2, spread = i => { const far = .56 * Math.sqrt(i + .4); return [Math.cos(i * TURN) * far, Math.sin(i * TURN) * far]; };
+  PIU.arrives(PAINTED, () => {
+    if (mixes) return; mixes = new MutationObserver(() => document.querySelectorAll(PAINTED).forEach(part => PIU.lights.draw(part)));
+    mixes.observe(document, { subtree: true, attributes: true, attributeFilter: ['data-mix'] });
+  });
+  Object.assign(PIU.lights, { inksOf, fit, shine, ring, dot, spread, yoursOf });
+})();
+(() => {
+  const FIELD = '.piu-facefield', FACE = `${FIELD} li > button`, WIDE = 560, NEAR = 40, { watch, draw, pick, inksOf, fit, shine, ring, dot } = PIU.lights, lays = new WeakMap();
   const place = (all, wide, high, by) => {
     const flat = Math.min(3.4, wide / high), spots = []; let turn = 0, was = -1;
     for (const each of all) {
@@ -152,20 +165,16 @@
     part.querySelectorAll('li > button').forEach(b => { if (b.dataset.at === to) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     if (part.dataset.lines !== undefined || !part.clientWidth) return;
     const { wide, high, spots } = lay(part), { lights, you } = part.dataset, ink = inksOf(part), x = fit(part.querySelector('canvas'), wide, high), lit = spots.filter(({ at }) => lights[at] !== '0').length;
-    if (lit) { x.globalAlpha = Math.min(.5, .16 + lit / spots.length * .5); x.save(); x.translate(wide / 2, high / 2); x.scale(wide / high, 1); x.drawImage(glow(ink.week), -high * .55, -high * .55, high * 1.1, high * 1.1); x.restore(); x.globalAlpha = 1; }
+    if (lit) { x.save(); x.translate(wide / 2, high / 2); x.scale(wide / high, 1); shine(x, ink.week, { x: 0, y: 0 }, high * .55, Math.min(.5, .16 + lit / spots.length * .5)); x.restore(); }
     for (const spot of spots) {
-      const light = +lights[spot.at]; if (!spot.isFace) { dot(x, spot, light, Math.max(1.1, spot.r / 2), String(spot.at) === you, ink); if (String(spot.at) === to) ring(x, ink.day, spot, spot.r + 5, 1.5); }
+      const light = +lights[spot.at]; if (!spot.isFace) { dot(x, { x: spot.x, y: spot.y, light, size: Math.max(1.1, spot.r / 2), isYou: String(spot.at) === you }, ink); if (String(spot.at) === to) ring(x, ink.day, spot, spot.r + 5, 1.5); }
       else if (light) shine(x, ink.week, spot, spot.r * (light > 1 ? 1.75 : 1.4), light > 1 ? .85 : .4);
     }
   };
   watch(FIELD, show, ['data-played', 'data-lights', 'data-you', 'data-earned', 'data-lines']);
 
   let sizes = null;
-  const begin = () => {
-    new MutationObserver(() => document.querySelectorAll(FIELD).forEach(part => draw(part))).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-mix'] });
-    return new ResizeObserver(all => requestAnimationFrame(() => all.forEach(({ target }) => { if (target.isConnected) draw(target); })));
-  };
-  PIU.arrives(FIELD, part => { sizes ??= begin(); sizes.observe(part); });
+  PIU.arrives(FIELD, part => { sizes ??= new ResizeObserver(all => requestAnimationFrame(() => all.forEach(({ target }) => { if (target.isConnected) draw(target); }))); sizes.observe(part); });
 
   document.addEventListener('click', e => {
     const part = e.target.closest?.(FIELD); if (!part) return; const b = e.target.closest('button'); if (b) { pick(part, b.dataset.at); return; } const laid = lays.get(part); if (part.dataset.lines !== undefined || !laid || part.closest('[data-offline]') && !part.closest('[data-local]')) return;
@@ -175,5 +184,30 @@
     const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], from = by && e.target.closest?.(FACE); if (!from) return;
     const part = from.closest(FIELD), all = [...part.querySelectorAll('li > button')], to = all[all.indexOf(from) + by]; if (!to) return;
     e.preventDefault(); all.forEach(b => { b.tabIndex = b === to ? 0 : -1; }); to.focus(); if (to.dataset.lately !== undefined && to.dataset.waits === undefined) pick(part, to.dataset.at);
+  });
+})();
+(() => {
+  const DISC = '.piu-lightdisc', FEW = 5, FULL = 6.283, { watch, inksOf, fit, shine, dot, spread, yoursOf } = PIU.lights;
+  watch(DISC, disc => {
+    const [size, lights, bright, lit] = ['size', 'lights', 'bright', 'lit'].map(name => +disc.dataset[name]), x = fit(disc, size, size), ink = inksOf(disc), mid = size / 2, isOn = bright + lit;
+    const pitch = Math.min(size * .3, (size - 7) / (1.12 * Math.sqrt(Math.max(1, lights)))), r = Math.min(3, Math.max(.8, pitch * .3)), isRing = lights > 1 && lights <= FEW, yours = disc.dataset.you === undefined || !lights ? -1 : yoursOf(lights);
+    if (isOn) shine(x, ink.week, { x: mid, y: mid }, mid, .2 * Math.min(1, .45 + isOn / lights));
+    const spot = i => { const turn = i / lights * FULL - FULL / 4, [across, down] = isRing ? [Math.cos(turn) * size * .2, Math.sin(turn) * size * .2] : lights === 1 ? [0, 0] : spread(i).map(far => far * pitch); return { x: mid + across, y: mid + down }; };
+    for (let i = lights - 1; i >= 0; i--) if (i !== yours) dot(x, { ...spot(i), light: i < bright ? 2 : i < isOn ? 1 : 0, size: r }, ink);
+    if (yours >= 0) dot(x, { ...spot(yours), light: 0, size: Math.max(.75, r * .8), isYou: true }, ink);
+  }, ['data-size', 'data-lights', 'data-bright', 'data-lit', 'data-earned', 'data-you']);
+})();
+(() => {
+  let isAsked = false;
+  PIU.arrives('.piu-lightmap', map => { if (isAsked) return; isAsked = true; document.head.append(Object.assign(document.createElement('script'), { src: map.dataset.script })); });
+  Object.assign(PIU.lights, {
+    places: (map, all, isEarned, isOnADay) => {
+      const buttons = new Map([...map.querySelectorAll('[data-of]')].map(b => [b.dataset.of, b])); map.toggleAttribute('data-earned', isEarned); map.toggleAttribute('data-day', isOnADay);
+      map.querySelectorAll('.piu-lightdisc').forEach(disc => disc.toggleAttribute('data-earned', isEarned));
+      all.forEach(({ of, figure, words, bright = 0, lit = 0 }, at) => {
+        const b = buttons.get(of); if (!b) return; Object.assign(b.dataset, { figure: figure ?? '', said: words }); Object.assign((b.querySelector('.piu-lightdisc') ?? b).dataset, { bright, lit }); if (b.matches('.row > :not(.globe) > *')) b.parentElement.style.order = at;
+      });
+    },
+    face: (map, of, face) => { const spot = map.querySelector(':scope > .face'); spot.replaceChildren(...face ? [face.cloneNode(true)] : []); spot.dataset.by = face ? of : ''; }
   });
 })();
