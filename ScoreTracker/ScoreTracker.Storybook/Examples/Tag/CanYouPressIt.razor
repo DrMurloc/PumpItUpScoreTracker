@@ -1,0 +1,14 @@
+<div class="pg-three">
+    <div><div><Tag Words="To Do" Icon="IconName.ToDo" /></div><span><b>Tag.</b> It says so, and that’s all.</span></div>
+    <div><div><ChoiceChips Items="_toDo" @bind-Values="_picked" /></div><span><b>Choice chip.</b> Picks it, or not.</span></div>
+    <div><div>@if (_isOn) {<ListBar CountWords="6 charts" Filters="Filters" />} else {<Button Kind="Kind.Quiet" Size="Size.Small" OnClick="() => _isOn = true">Put it back</Button>}</div><span><b>Filter.</b> It’s on. Take it off.</span></div>
+</div>
+
+@code {
+    private static readonly Choice<string>[] _toDo = [new("To Do", "To Do") { Icon = IconName.ToDo }];
+
+    private IReadOnlySet<string> _picked = new HashSet<string> { "To Do" };
+    private bool _isOn = true;
+
+    private AppliedFilter[] Filters => [new("To Do") { Off = EventCallback.Factory.Create(this, () => _isOn = false) }];
+}

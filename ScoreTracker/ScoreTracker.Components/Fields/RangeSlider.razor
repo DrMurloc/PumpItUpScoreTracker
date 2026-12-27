@@ -77,7 +77,7 @@
 
     private double PlaceOfAStep => IsSpan || Bubbles != null ? Step : 0;
 
-    private string[] Sentences => [L["{0} to {1}"], L["{0} only"], L["{0} and up"], L["Up to {0}"]];
+    private string[] Sentences => [L["{0} to {1}"], L["Library: {0} only"], L["{0} and up"], L["Library: Up to {0}"]];
 
     private int Room => Math.Max(IsSpan ? Say(Max).Length * 2 + TwoValuesAndAWord : Say(Max).Length, NoneWords?.Length ?? 0);
 

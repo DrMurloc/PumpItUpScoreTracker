@@ -26,10 +26,10 @@ internal sealed class RunningStorybook
 
     public Task<IBrowser> SharedBrowserAsync(Engine engine) => _browsers.GetOrAdd(engine, each => new Lazy<Task<IBrowser>>(() => InstallAndLaunchAsync(each))).Value;
 
-    public async Task<IBrowser> BrowserOfItsOwnAsync(Engine engine)
+    public async Task<IBrowser> BrowserOfItsOwnAsync(Engine engine, bool wholeChrome = false)
     {
         await SharedBrowserAsync(engine);
-        return await LaunchAsync(engine);
+        return await LaunchAsync(engine, wholeChrome);
     }
 
     private static async Task<RunningStorybook> StartAsync()
@@ -48,11 +48,11 @@ internal sealed class RunningStorybook
         return await LaunchAsync(engine);
     }
 
-    private Task<IBrowser> LaunchAsync(Engine engine)
+    private Task<IBrowser> LaunchAsync(Engine engine, bool wholeChrome = false)
     {
         var outside = new Proxy { Server = _internet.Address, Bypass = "127.0.0.1" };
         return engine == Engine.Safari
             ? _playwright.Webkit.LaunchAsync(new BrowserTypeLaunchOptions { Proxy = HasTooFewLinesForTheInternet(engine) ? null : outside })
-            : _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Proxy = outside, Args = PaintsNothing });
+            : _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Proxy = outside, Args = PaintsNothing, Channel = wholeChrome ? "chromium" : null });
     }
 }

@@ -110,7 +110,7 @@ public sealed class GraphCardTests : ComponentTestBase
 
         var card = Card(new GraphLine("Phoenix 2", [1, 2, 3], Color: "chart-singles"), new GraphLine("Phoenix", [1, 1, 1], LineLook.Dashed, "mix-ink-muted"), new GraphLine("Middle half", [1, 2, 1, 2, 1, 2], LineLook.Band));
 
-        Assert.Equal("Key\u2060", card.Find(".keys").GetAttribute("aria-label"));
+        Assert.Equal("Key", card.Find(".keys").GetAttribute("aria-label"));
         Assert.Equal([("Phoenix 2", "1", null, "--c:var(--chart-singles)"), ("Phoenix", "2", "1", "--c:var(--mix-ink-muted)"), ("Middle half", "3", null, "--c:var(--mix-primary)")],
             card.FindAll(".keys > span").Select(key => (key.TextContent, key.GetAttribute("data-s"), key.QuerySelector(".mark")!.GetAttribute("data-dash"), key.QuerySelector(".mark")!.GetAttribute("style"))));
         Assert.Equal(["line", "line", "band"], card.FindAll(".keys .mark").Select(mark => mark.GetAttribute("data-look")));

@@ -26,7 +26,7 @@
 @media(hover:hover){.piu-text[data-unfold][aria-expanded]:hover::after{border-color:var(--mix-primary)}}
 .piu-text[data-unfold]:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .piu-formula{mask-image:linear-gradient(90deg,transparent,#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,0px)),transparent);margin:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;white-space:nowrap;font:500 var(--type-title)/1.15 var(--font-display);color:var(--mix-ink-muted);font-variant-numeric:tabular-nums}
-@supports (animation-timeline:scroll()){.piu-formula{animation:piu-rail-fade linear both;animation-timeline:scroll(self inline)}}
+@supports (animation-timeline:scroll()){.piu-formula{animation:piu-rail-fade linear both;animation-timeline:scroll(self inline);animation-range-end:calc(100% + .125px)}}
 .piu-formula>b{display:inline-grid;justify-items:center;gap:.125rem;font-weight:700;color:var(--mix-ink)}
 .piu-formula>b>small{font:500 var(--type-note)/1.25 var(--font-display);letter-spacing:.01em;color:var(--mix-ink-muted)}
 .piu-formula:focus-visible{outline:2px solid var(--ring);outline-offset:4px;border-radius:var(--round-1)}

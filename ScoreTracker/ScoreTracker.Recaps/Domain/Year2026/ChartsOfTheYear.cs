@@ -20,9 +20,9 @@ internal sealed class ChartsOfTheYear
     private readonly IReadOnlyDictionary<Name, Chart> _chartsOfSongs;
     private readonly IReadOnlyDictionary<Name, IReadOnlyList<Name>> _stepArtists;
 
-    public ChartsOfTheYear(Everybody everybody)
+    public ChartsOfTheYear(WhatThereWas there)
     {
-        All = everybody.Charts[MixEnum.Phoenix2];
+        All = there.Charts[MixEnum.Phoenix2];
         var charts = All.Values.ToArray();
         var ages = charts.GroupBy(chart => chart.Song.Name)
             .SelectMany(song =>
@@ -31,7 +31,7 @@ internal sealed class ChartsOfTheYear
                 return song.Select(chart => (chart.Id, Oldest: oldest));
             }).ToArray();
         Mixes = new MixesOfSongs(charts);
-        MixesOnRise = new MixesOfSongs(everybody.Charts[MixEnum.Rise].Values.Concat(everybody.Charts[MixEnum.RiseArcade].Values));
+        MixesOnRise = new MixesOfSongs(there.Charts[MixEnum.Rise].Values.Concat(there.Charts[MixEnum.RiseArcade].Values));
         OfNewSongs = ages.Where(chart => chart.Oldest == MixEnum.Phoenix2.DisplayOrder())
             .Select(chart => chart.Id).ToHashSet();
         FromBeforeFiesta = ages.Where(chart => chart.Oldest < MixEnum.Fiesta.DisplayOrder())
@@ -43,7 +43,7 @@ internal sealed class ChartsOfTheYear
 
         PlayedLeast = charts.Where(chart => chart.IsASingleOrDouble() && !OfNewSongs.Contains(chart.Id))
             .GroupBy(chart => (chart.Type, (int)chart.Level))
-            .SelectMany(folder => LeastPlayedHalfOf(folder, everybody.Popularity))
+            .SelectMany(folder => LeastPlayedHalfOf(folder, there.Popularity))
             .ToHashSet();
         _artists = charts.Select(chart => chart.Song.Artist).Distinct()
             .ToDictionary(credit => credit, Artists.OfSongs.Credited);
@@ -52,12 +52,12 @@ internal sealed class ChartsOfTheYear
         _chartsOfSongs = charts.GroupBy(chart => chart.Song.WithoutItsCut())
             .ToDictionary(song => song.Key, song => song.OrderBy(chart => chart.Song.Name != song.Key)
                 .ThenBy(chart => chart.Song.Name.ToString(), StringComparer.Ordinal).ThenBy(chart => chart.Id).First());
-        Hardmode = everybody.HardmodeCharts;
-        OnTheWeeklyBoards = everybody.WeeklyCharts
-            .Where(board => board.Week < PlayDay.Of(everybody.Edition.Until)).ToHashSet();
+        Hardmode = there.HardmodeCharts;
+        OnTheWeeklyBoards = there.WeeklyCharts
+            .Where(board => board.Week < PlayDay.Of(there.Edition.Until)).ToHashSet();
 
         ThereByTheEndOfIt = charts
-            .Where(chart => !(chart.AddedIn?.ReleaseDate >= PlayDay.Of(everybody.Edition.Until))).ToArray();
+            .Where(chart => !(chart.AddedIn?.ReleaseDate >= PlayDay.Of(there.Edition.Until))).ToArray();
         BigSongs = ThereByTheEndOfIt.GroupBy(chart => chart.Song.Name)
             .Where(song => song.Count() >= ChartsOfAWholeSong)
             .Select(song => (IReadOnlyList<Chart>)song.ToArray()).ToArray();
@@ -70,7 +70,7 @@ internal sealed class ChartsOfTheYear
             .Where(artist => artist.Count() >= SongsOfAWholeArtist)
             .ToDictionary(artist => artist.Key, artist => (IReadOnlyList<Name>)artist.ToArray());
         BracketWalls = charts.Where(chart => chart.Type == ChartType.Single && chart.Level >= LowestBracketWall
-                && everybody.BracketShares.GetValueOrDefault(chart.Id) >= BracketsOfAWall)
+                && there.BracketShares.GetValueOrDefault(chart.Id) >= BracketsOfAWall)
             .Select(chart => chart.Id).ToHashSet();
     }
 

@@ -61,6 +61,24 @@ public sealed class SetUserContentLockHandlerTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "ACCOUNT-006")]
+    public async Task ALockAndAnUnlockKeepTheStateAndNameNoEarlierPlace(bool isLocked)
+    {
+        var existing = new UserBuilder().WithGameTag("GAMETAG").FromState("OR").Build();
+        var (handler, users, bus) = Build(new UserBuilder().WithId(AdminId));
+        users.Setup(u => u.GetUser(existing.Id, It.IsAny<CancellationToken>())).ReturnsAsync(existing);
+
+        await handler.Handle(new SetUserContentLockCommand(existing.Id, isLocked, null), CancellationToken.None);
+
+        users.Verify(u => u.SaveUser(It.Is<User>(saved => saved.State == existing.State && saved.Country == existing.Country),
+            It.IsAny<CancellationToken>()), Times.Once);
+        bus.Verify(b => b.Publish(new UserUpdatedEvent(existing.Id, Places.UnitedStates, true, "OR", null, null),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     [Fact]
     [Trait("Verifies", "ACCOUNT-016")]
     public async Task ThrowsWhenActorIsNotAdmin()

@@ -1,0 +1,64 @@
+<style>
+.pg-demo{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;min-width:0}
+.pg-address{display:flex;align-items:center;gap:.25rem;min-width:0;padding:.125rem .75rem .125rem .125rem;border-radius:var(--round-full);background:color-mix(in srgb,var(--mix-bg) 70%,transparent);box-shadow:inset 0 0 0 1px var(--line)}
+.pg-address>span{min-width:0;overflow-x:auto;scrollbar-width:none;white-space:nowrap;font:400 var(--type-note)/1.4 var(--font-code);color:var(--mix-ink-muted)}
+.pg-address>span>b{font-weight:400;color:var(--mix-ink)}
+:is(.pg-demo,.pg-phone) .piu-chartlist .key{display:none}
+.pg-panel dialog[data-inline]{position:static;height:auto;min-height:41.5rem;max-height:none;margin:0;border-width:1px;border-radius:var(--round-3);opacity:1;translate:none;grid-template-rows:auto minmax(0,1fr) auto}
+.pg-panel dialog[data-inline]>.grab{display:none}
+.pg-panel dialog[data-inline]>.foot>.piu-btn{flex:0 1 auto;min-height:var(--control)}
+.ex-phone:has(.pg-phone){padding:0}
+.pg-phone .piu-chart{content-visibility:visible}
+.pg-phone .piu-page>.in{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;padding:1rem}
+.pg-sort{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1.5rem;align-items:start}
+.pg-sort .piu-listbar>.count{flex:1 0 100%}
+.pg-sort .piu-listbar>.sorts{justify-items:start}
+.pg-wide{width:100%;text-align:start}
+.duo .duo-stage>.piu-listbar{width:100%}
+</style>
+
+<Example Of="typeof(Examples.ListBar.TheWorkingList)" Title="Take a chip off, press its words to change it, open Filters, turn the order round." Live="true" />
+
+<Section Title="The panel">
+    <Example Of="typeof(Examples.ListBar.ThePanel)" Title="The ones used most come first. Each choice says how many charts it would give." Narrow="true" Live="true" />
+</Section>
+
+<Section Title="The order, in words">
+    <Example Of="typeof(Examples.ListBar.TheOrderInWords)" Title="Press the order you’re on to turn it round. One that only goes one way has no arrow." Drawn="true" />
+</Section>
+
+<Section Title="Other lists">
+    <Example Of="typeof(Examples.ListBar.OtherLists)" Title="Each list brings only what it needs." />
+</Section>
+
+<Section Title="Every state">
+    <States Min="380">
+        <State Label="No filters"><div class="pg-wide"><ListBar CountWords="84 charts" Sorts="Levels">@Panel(84)</ListBar></div></State>
+        <State Label="Counting"><div class="pg-wide"><ListBar Load="Load.Refreshing" CountWords="84 charts" Filters="@([new AppliedFilter("Not passed")])" ClearHref="#" Sorts="Levels">@Panel(84)</ListBar></div></State>
+        <State Label="Several from a long list"><div class="pg-wide"><ListBar CountWords="31 charts" Filters="@([new AppliedFilter("Not passed"), new AppliedFilter("Step artist") { Value = "SUNNY, EXC and 3 more" }])" ClearHref="#" Sorts="Levels">@Panel(31)</ListBar></div></State>
+        <State Label="Nothing found"><div class="pg-wide"><ListBar CountWords="0 charts" Filters="NothingLeft" ClearHref="#" Sorts="Levels">@Panel(0)</ListBar><EmptyState Words="No charts match these filters" Filters="NothingLeft"><Actions><Button Kind="Kind.Quiet">Clear all</Button></Actions></EmptyState></div></State>
+    </States>
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.ListBar.OnAPhone)" Title="Fourteen filters stay on one line. Filters and the order move down to the Dock." Phone="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Say the order" Note="You know the order without opening it."><ListBar CountWords="84 charts" Sorts="@([new Choice<string>("PUMBILITY", "PUMBILITY")])" /></Do>
+        <Dont Title="Not an icon alone" Note="You have to open it to know the order."><ListBar CountWords="84 charts"><View><IconButton Icon="IconName.Sort" Label="Sort" Kind="Kind.Secondary" Size="Size.Small" /></View></ListBar></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly Choice<string>[] Levels = [new("Level", "Level") { Down = "hardest first", Up = "easiest first" }];
+
+    private static readonly AppliedFilter[] NothingLeft = [new("Level") { Value = "S22" }, new("Not passed") { Without = 2 }, new("Grade") { Value = "SS+" }, new("Length") { Value = "under 2:00", Without = 1 }];
+
+    private static readonly Choice<string>[] Passed = [new("Yes", "Yes") { Count = 53 }, new("Not yet", "Not yet") { Count = 31 }];
+
+    private static RenderFragment Panel(int found) => @<FilterPanel CountWords="@(found == 0 ? "No charts" : $"Show {SampleFilters.Counted(found)}")"><Fields><ChoiceChips Label="Passed" Items="Passed" /></Fields></FilterPanel>;
+
+    internal static readonly RenderFragment Picture = @<EachMix Context="mix"><div style="width:430px;display:grid;gap:12px"><ListBar CountWords="15 charts" Filters="@([new AppliedFilter("Level") { Value = "S20 to S23" }, new AppliedFilter("Length") { Value = "under 2:00" }])" ClearHref="#" Sorts="@([new Choice<string>("PUMBILITY", "PUMBILITY")])">@Panel(15)</ListBar><ChartList Items="@([SampleScores.On("4NT S22", mix) with { Yours = [] }, SampleScores.On("See S22", mix) with { Yours = [] }])" Empty="No charts" aria-label="Charts" /></div></EachMix>;
+}

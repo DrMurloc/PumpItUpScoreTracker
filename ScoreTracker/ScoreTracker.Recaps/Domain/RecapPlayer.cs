@@ -34,9 +34,9 @@ internal sealed record RecapPlayer(
 
     public int TitlesOnPhoenix { get; init; }
 
-    public IReadOnlySet<Guid>? CommunitiesNow { get; init; }
-
     public IReadOnlyList<PlayerOnMix> OnOlderMixes { get; init; } = Array.Empty<PlayerOnMix>();
+
+    public IReadOnlyList<AccountPlacement> PlacesInTheWorld => WorldPlaces.GetValueOrDefault(MixEnum.Phoenix2) ?? Array.Empty<AccountPlacement>();
 
     public IEnumerable<PlayerOnMix> OnEveryMix()
     {

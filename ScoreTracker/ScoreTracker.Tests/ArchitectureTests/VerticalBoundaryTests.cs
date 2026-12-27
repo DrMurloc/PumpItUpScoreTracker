@@ -16,6 +16,7 @@ using ScoreTracker.CompositionRoot;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.ScoreLedger.Application;
 using ScoreTracker.ScoreLedger.Wiring;
+using ScoreTracker.WeeklyChallenge.Application;
 using ScoreTracker.WeeklyChallenge.Contracts.Commands;
 using Xunit;
 
@@ -202,6 +203,7 @@ public sealed class VerticalBoundaryTests
         services.AddTransient(_ => new Mock<IUserReader>().Object);
         services.AddTransient(_ => new Mock<IDateTimeOffsetAccessor>().Object);
         services.AddTransient(_ => new Mock<IRandomNumberGenerator>().Object);
+        services.AddSingleton<FinishedWeeks>();
         using var provider = services.BuildServiceProvider();
 
         var handler = provider.GetService<IRequestHandler<RegisterWeeklyChartScoreCommand>>();

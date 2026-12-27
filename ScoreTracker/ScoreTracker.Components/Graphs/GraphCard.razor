@@ -45,7 +45,7 @@
         <div class="under">
             @if (Known.Count > 0)
             {
-                <div class="keys" role="group" aria-label="@L["Key\u2060"]">@if (Waits) {<span class="piu-skel"></span>} else {@foreach (var key in Known) {@KeyOf(key)}}</div>
+                <div class="keys" role="group" aria-label="@L["Graph: Key"]">@if (Waits) {<span class="piu-skel"></span>} else {@foreach (var key in Known) {@KeyOf(key)}}</div>
             }
             @if (Cut != null)
             {

@@ -19,6 +19,8 @@ namespace ScoreTracker.Tests.Components;
 
 public abstract class ComponentTestBase : TestContext
 {
+    private static readonly string[] OwnWords = ["Library: ", "Graph: ", "Table: ", "Score form: ", "Folder: "];
+
     protected Mock<ICurrentUserAccessor> CurrentUser { get; } = new();
 
     protected Mock<IMediator> Mediator { get; } = new();
@@ -60,11 +62,13 @@ public abstract class ComponentTestBase : TestContext
 
         var localizer = new Mock<IStringLocalizer<App>>();
         localizer.Setup(l => l[It.IsAny<string>()])
-            .Returns((string key) => new LocalizedString(key, key));
+            .Returns((string key) => new LocalizedString(key, InEnglish(key)));
         localizer.Setup(l => l[It.IsAny<string>(), It.IsAny<object[]>()])
-            .Returns((string key, object[] args) => new LocalizedString(key, string.Format(key, args)));
+            .Returns((string key, object[] args) => new LocalizedString(key, string.Format(InEnglish(key), args)));
         Services.AddSingleton(localizer.Object);
         Services.AddSingleton<IStringLocalizer>(localizer.Object);
         Services.AddScoped<Toasts>();
     }
+
+    private static string InEnglish(string key) => OwnWords.FirstOrDefault(name => key.StartsWith(name, StringComparison.Ordinal)) is { } name ? key[name.Length..] : key;
 }

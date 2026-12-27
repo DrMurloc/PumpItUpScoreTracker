@@ -123,6 +123,37 @@ public sealed class RecapGroupsTests
         Assert.Equal(isTold, new FlagSlide(Ours, People((PlayerType2026.Regular, 39)), known).KnowsSomeOfThem());
     }
 
+    [Fact]
+    [Trait("Verifies", "DECK-014")]
+    [Trait("Verifies", "Y26FLAG-005")]
+    public void WhoeverIsKnownFromACommunityOneMayNotReadIsNamedNowhereForItNorStandsInFront()
+    {
+        var (open, hidden) = (Guid.NewGuid(), Guid.NewGuid());
+        Guid Number(int number) => new(number, 0, 0, new byte[8]);
+        var (first, fromTheHidden, last, fromBoth) = (Number(1), Number(5), Number(8), Number(9));
+        var kinds = new Dictionary<KindOfYear2026, int>();
+        var types = new Dictionary<PlayerType2026, int>();
+        var deck = new RecapDeck([])
+        {
+            Known = [fromTheHidden, fromBoth],
+            KnownFrom = new Dictionary<Guid, IReadOnlyList<Guid>> { [open] = [fromBoth], [hidden] = [fromBoth, fromTheHidden] },
+            Year = new YearSlide(new WhatHappened.TheMarathon([]), kinds, [fromTheHidden]),
+            Type = new TypeSlide(PlayerType2026.Regular, [], types, [fromTheHidden, fromBoth]),
+            Flag = new FlagSlide(Ours, [new(fromTheHidden, null), new(fromBoth, null), new(last, null), new(first, null)], 2),
+            InTheWorld = new InTheWorld([]) { InFirstToo = [fromTheHidden, fromBoth, last, first] },
+            Community = new CommunitySlide(hidden, [new(fromTheHidden, PlayerType2026.Grinder), new(fromBoth, null)], 3)
+        };
+
+        var seen = deck.ForSomebodyWhoMayRead([open]);
+
+        Assert.Same(deck, deck.ForSomebodyWhoMayRead([hidden, open]));
+        Assert.Equal([[fromBoth], [], [fromBoth]], new[] { seen.Known, seen.Year!.Known, seen.Type!.Known });
+        Assert.Equal([fromBoth, first, fromTheHidden, last], seen.Flag!.Others.Select(one => one.Id));
+        Assert.Equal([fromBoth, first, fromTheHidden, last], seen.InTheWorld!.InFirstToo);
+        Assert.Equal([Somebody.Unnamed(PlayerType2026.Grinder), Somebody.Unnamed(null)], seen.Community!.Others);
+        Assert.Equal(new[] { fromBoth, first, last, fromTheHidden }.ToHashSet(), seen.EverybodyInIt().ToHashSet());
+    }
+
     [Theory]
     [InlineData(2, null)]
     [InlineData(3, PlayerType2026.Grinder)]

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace ScoreTracker.Components;
 
-[Says("One answer. `Segmented`, `ChoiceChips`, `ChoiceCards`, `RadioList` and `Select` take a list of them, and each draws what it has a place for.")]
+[Says("One answer. `Segmented`, `ChoiceChips`, `ChoiceCards`, `RadioList` and `Select` take a list of them, a `ListBar` its orders, and each draws what it has a place for.")]
 public sealed record Choice<T>([property: Says("What’s picked.")] T Value, [property: Says("Its words.")] string Words)
 {
     [Says("What it means, in one sentence: under a card’s words, and a quiet second line in a list.")]
@@ -11,7 +11,7 @@ public sealed record Choice<T>([property: Says("What’s picked.")] T Value, [pr
     [Says("How many are behind it.")]
     public int? Count { get; init; }
 
-    [Says("A number over its word: `17,737.55`. For a `Segmented`.")]
+    [Says("A number of its own: `17,737.55`. Over the word in a `Segmented`, in front of it in `StatPicks`.")]
     public string? Figure { get; init; }
 
     [Says("In front of the words.")]
@@ -31,6 +31,15 @@ public sealed record Choice<T>([property: Says("What’s picked.")] T Value, [pr
 
     [Says("Why it can’t be picked. It’s printed.")]
     public string? Why { get; init; }
+
+    [Says("How a list runs when the order goes down: “hardest first”. For a `ListBar`. An order that says neither this nor `Up` is “highest first” and “lowest first”.")]
+    public string? Down { get; init; }
+
+    [Says("The same turned round: “easiest first”. An order that says only one of the two goes one way.")]
+    public string? Up { get; init; }
+
+    [Says("It starts with `Up`, as names do: “A to Z”.")]
+    public bool StartsUp { get; init; }
 
     internal bool ShowsOnlyItsIcon { get; init; }
 }

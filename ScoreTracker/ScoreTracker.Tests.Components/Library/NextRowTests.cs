@@ -11,7 +11,7 @@ namespace ScoreTracker.Tests.Components.Library;
 
 public sealed class NextRowTests : ComponentTestBase
 {
-    private static readonly Regex EachDrawingsOwn = new("(?<=[\" ])(pop|help|own|folder|row|name|why|ask|field|login|seg|set|tick|flip|tabs|search|file|pick|graph)-[0-9a-f]+(?=(-[a-zA-Z0-9-]+)?[\" ])|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
+    private static readonly Regex EachDrawingsOwn = new("(?<=[\" ])(pop|help|own|folder|row|name|why|ask|field|login|seg|set|tick|flip|tabs|search|file|pick|graph|sort|filters)-[0-9a-f]+(?=(-[a-zA-Z0-9-]+)?[\" ])|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
 
     private static readonly Func<string, CancellationToken, Task<IReadOnlyList<Found<string>>>> NothingYet = (_, _) => Task.FromResult<IReadOnlyList<Found<string>>>([]);
 
@@ -84,6 +84,11 @@ public sealed class NextRowTests : ComponentTestBase
         [typeof(ScoreField)] = [("Label", "Score", "Your score"), ("Mix", MixEnum.Phoenix2, MixEnum.Rise), ("Value", 1_000_001, 986_540), ("Error", null, "That chart has no such score."), ("Optional", true, false)],
         [typeof(ScoreForm)] = [("Chart", First.Chart, Next.Chart), ("Mix", MixEnum.Phoenix2, MixEnum.Rise), ("Before", First.Score, new ScoreEntry(855_091, ScoreResult.Broken)), ("Keep", ScoreKeep.Higher, ScoreKeep.Typed), ("SaveWords", "Record", "Send"), ("Busy", true, false), ("Error", "That didn’t save.", null)],
         [typeof(MixPicker)] = [("Label", "Mix", "Record to"), ("Mixes", Mixes.Primary, new[] { MixEnum.Phoenix, MixEnum.Phoenix2 }), ("Value", MixEnum.XX, MixEnum.Phoenix), ("NoneWords", "All mixes", null)],
+        [typeof(ListBar)] =
+        [
+            ("CountWords", "16 charts", "2 charts"), ("Filters", new AppliedFilter[] { new("Level") { Value = "S22" }, new("Not passed") }, new AppliedFilter[] { new("Not passed") }), ("Load", Load.Refreshing, Load.Ready),
+            ("Sorts", SampleOrder.Of("PUMBILITY", "Level"), SampleOrder.Of("Length", "Chart", "Score")), ("Sort", new SortBy("Level", Down: false), new SortBy("Chart", Down: true))
+        ],
         [typeof(Pager)] = [("Page", 2, 25), ("Count", 180, 1204), ("PageHref", (int page) => $"?page={page}", (int page) => $"?page={page}")],
         [typeof(NextStep)] = [("Reached", "LV.8", "LV.9"), ("Goal", "LV.9", null), ("Value", 17388.67, 20697.38), ("Low", 17100d, 20000d), ("High", 17400d, null), ("Gap", "11.33 to go", ""), ("Ways", new[] { First with { Value = "+4.9" } }, Array.Empty<ChartItem>())],
         [typeof(TitleLadder)] = [("Name", "BRACKET", "PRIME"), ("Mix", MixEnum.Phoenix2, MixEnum.Phoenix), ("Steps", SampleTitles.Steps("BRACKET", "1:earned|2:40|3"), SampleTitles.Bosses[2].Steps), ("Words", "1 of 3", "1 of 2")],
@@ -96,6 +101,12 @@ public sealed class NextRowTests : ComponentTestBase
         [typeof(SmallBars)] = [("Items", new SmallBar[] { new(5), new(1, 3), new(0) { Unknown = true } }, new SmallBar[] { new(2, 1), new(4) })],
         [typeof(FormStep)] = [("State", FormStepState.Changed, FormStepState.Open)],
         [typeof(FolderPicker)] = [("Mix", MixEnum.Phoenix2, MixEnum.Rise), ("Value", new Folder(ChartType.Single, 21), new Folder(ChartType.HalfDouble, 12)), ("AllowAll", true, false)],
+        [typeof(StatPicks<string>)] = [("Label", "What lights the map", "What lights the faces"), ("Items", new Choice<string>[] { new("played", "played") { Figure = "26" }, new("titles", "titles") { Figure = "+27" } }, new Choice<string>[] { new("played", "played"), new("passes", "passes") { Figure = "+647" } }), ("Value", "titles", "played")],
+        [typeof(DayBars)] = [("Days", SampleLights.Days(), SampleLights.Days(SampleStat.Titles)), ("Today", SampleLights.Today, SampleLights.Today.AddDays(1)), ("Value", 14, null), ("Earned", false, true)],
+        [typeof(AskBar)] = [("Title", "You’re not on the map yet.", "Where in the United States?"), ("CanWait", true, false)],
+        [typeof(FaceField<SampleMember>)] = [("Players", SampleLights.Crowd, SampleLights.FourFriends), ("Earned", null, "titles")],
+        [typeof(LightDisc)] = [("Lights", 108, 4), ("Bright", 8, 1), ("Lit", 18, 2), ("Earned", false, true), ("HasYou", true, false), ("Size", 46, 40)],
+        [typeof(LightMap)] = [("Label", "Where people play", "The first day"), ("Places", SampleMap.Week, SampleMap.FirstDay), ("World", SampleMap.Everybody, SampleMap.Everywhere(SampleStat.Titles)), ("Communities", SampleMap.Communities, Array.Empty<LightCommunity>()), ("Legend", SampleMap.Legend, new LightLegend("今日", "過去7日", "それ以前")), ("Inside", "europe", "us"), ("Value", "Step Society", null), ("Earned", false, true), ("OnADay", false, true), ("You", "us-or", "us-notset"), ("Waiting", null, new WaitingLight("Set your state", "home") { AlsoInside = "us" })],
         [typeof(Table<SampleScore>)] = [("Label", "Your best charts", "Played last"), ("Columns", Best, Best[..1]), ("Items", SampleScores.TopFifty.Take(3).ToArray(), SampleScores.TopFifty.Skip(2).Take(3).ToArray()), ("RowMark", (SampleScore score) => score.Rank == 3 ? RowMark.Picked : RowMark.None, null)],
         [typeof(LineGraph)] = [("Label", "PUMBILITY, by week", "Singles level, by week"), ("Series", SampleGraphs.YourPumbility, SampleGraphs.SinglesLevel), ("XAxis", SampleGraphs.Weeks, SampleGraphs.Weeks), ("YAxis", SampleGraphs.Pumbility, SampleGraphs.SinglesLevels), ("Threshold", new GraphMark(17_800, "DIAMOND LV.5"), null)],
         [typeof(BarGraph)] = [("Label", "Your top 50, by level", "Your night and TWISTR’s"), ("BarHead", "Level", "Chart"), ("Bars", SampleBars.ByLevel, SampleBars.TwoNights), ("YAxis", SampleGraphs.Charts, SampleBars.OfTheRun), ("Horizontal", false, true)],

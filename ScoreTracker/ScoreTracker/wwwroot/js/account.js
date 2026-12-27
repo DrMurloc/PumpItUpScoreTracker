@@ -1,9 +1,12 @@
 const LIST = '/Account', wide = matchMedia('(min-width: 700px)');
 const CONTROL = '.ac-pane :is(input:checked, input, select, button:not([data-undo])):not([inert] *)';
 const CALM = matchMedia('(prefers-reduced-motion: reduce)');
-let server, sheet, first, open, watches, isUndone = false;
+const ONCE = '[data-for-good], [data-back], .ac-up', SOON = 400, NEAR = 40, ROOM = 14;
+let server, sheet, first, open, watches, isUndone = false, isDeep = false, last = { at: -SOON };
 
 const write = address => history.replaceState(history.state, '', address);
+const isBehind = setting => !!setting && setting.row !== setting.name;
+const heading = () => sheet.querySelector('.head .piu-h2');
 const isNowhere = () => [document.body, sheet].includes(document.activeElement);
 const inTheSheet = () => sheet.contains(document.activeElement) ? document.activeElement : null;
 
@@ -33,7 +36,7 @@ function layFlat() {
 
 function turned() {
   if (wide.matches) layFlat();
-  else if (open?.isAsked || inTheSheet()) {
+  else if (open?.isAsked || inTheSheet() || sheet.querySelector('.ac-picker')) {
     open = { ...open, isAsked: true };
     pullUp();
   } else open = null;
@@ -42,9 +45,9 @@ function turned() {
 
 async function closed() {
   if (wide.matches || !open) return;
-  const { name } = open;
+  const { row } = open;
   open = null;
-  wayTo(name)?.focus({ preventScroll: true });
+  wayTo(row)?.focus({ preventScroll: true });
   await Promise.allSettled(sheet.getAnimations().map(fade => fade.finished));
   if (!open) server.invokeMethodAsync('Closed');
 }
@@ -64,14 +67,61 @@ function goOnAfterUndo() {
 }
 
 function goOnWithoutWhatWasPressed(changes) {
-  const isGone = part => changes.some(({ removedNodes }) => [...removedNodes].some(gone => gone.matches?.(part)));
+  const gone = part => changes.flatMap(({ removedNodes }) => [...removedNodes]).find(each => each.matches?.(part));
   if (!open || !isNowhere()) return;
-  if (isGone('.ac-pane')) (wide.matches ? wayTo(open.name) : sheet.querySelector('.head .piu-h2'))?.focus({ preventScroll: true });
-  else if (isGone('.ac-ask')) sheet.querySelector('.ac-cards input:checked')?.focus({ preventScroll: true });
+  let next = null;
+  if (gone('.ac-pane')) next = wide.matches && !isDeep ? wayTo(open.name) : heading();
+  else if (gone('.ac-step')) next = sheet.querySelector('.ac-step h3[data-starts], .ac-step [data-starts] input') ?? heading();
+  else if (gone('.ac-you')) next = sheet.querySelector('.ac-picker h3');
+  else if (gone('.ac-picker, [data-auto]')) next = sheet.querySelector('.ac-avatar .piu-btn');
+  else if (gone('.ac-ask')) next = sheet.querySelector('.ac-cards input:checked') ?? heading();
+  else if (gone('.ac-seat, .piu-notice')) next = sheet.querySelector('.ac-seat :is(select, button)') ?? heading();
+  else if (gone('[data-for-good]')) next = sheet.querySelector('.ac-arm input') ?? heading();
+  else if (gone('[data-more]')) next = sheet.querySelectorAll('.ac-every .title')[gone('[data-more]').dataset.more];
+  next?.focus({ preventScroll: true });
+}
+
+const howToMove = () => CALM.matches ? 'auto' : 'smooth';
+const whatScrolls = () => wide.matches ? window : sheet.querySelector(':scope > .body');
+const windowOfTheSetting = () => sheet.querySelector('.ac-window');
+
+function bringUp(question) {
+  const behavior = howToMove();
+  if (!question.matches('[data-from-the-top]')) {
+    question.scrollIntoView({ block: 'nearest', behavior });
+    return;
+  }
+
+  whatScrolls().scrollTo({ top: 0, behavior });
+  if (document.activeElement.closest('.ac-every')) question.querySelector('h3').focus({ preventScroll: true });
+}
+
+function moveOutFromUnderTheWindow(part) {
+  const hidden = windowOfTheSetting().getBoundingClientRect().bottom + ROOM - part.getBoundingClientRect().top;
+  if (hidden > 0) whatScrolls().scrollBy({ top: -hidden, behavior: howToMove() });
+}
+
+function showThePicker(changes) {
+  for (const { addedNodes, removedNodes } of changes) {
+    for (const added of addedNodes) if (added.matches?.('.ac-picker')) {
+      moveOutFromUnderTheWindow(added);
+      added.querySelector('input[type=search]').addEventListener('focus', ({ target }) => moveOutFromUnderTheWindow(target));
+    }
+    for (const gone of removedNodes) if (gone.matches?.('.ac-picker')) windowOfTheSetting().scrollIntoView({ block: 'nearest', behavior: howToMove() });
+  }
 }
 
 function showTheQuestion(changes) {
-  for (const { addedNodes } of changes) for (const added of addedNodes) if (added.matches?.('.ac-ask')) added.scrollIntoView({ block: 'nearest', behavior: CALM.matches ? 'auto' : 'smooth' });
+  for (const { addedNodes } of changes) for (const added of addedNodes) if (added.matches?.('.ac-ask, .ac-step[data-from-the-top]')) bringUp(added);
+}
+
+function countOnce(press) {
+  const { timeStamp: at, clientX: x, clientY: y } = press, was = last;
+  last = { at, x, y };
+  const isTheSameHand = press.detail === 0 || Math.hypot(x - was.x, y - was.y) <= NEAR;
+  if (at - was.at >= SOON || !isTheSameHand || !press.target.closest?.(ONCE)) return;
+  press.preventDefault();
+  press.stopImmediatePropagation();
 }
 
 export function start(account, pageId, sheetId, usual, asked) {
@@ -80,16 +130,19 @@ export function start(account, pageId, sheetId, usual, asked) {
   sheet = document.getElementById(sheetId);
   sheet.addEventListener('close', closed);
   sheet.addEventListener('click', e => { isUndone ||= !!e.target.closest('[data-undo]'); });
+  document.addEventListener('click', countOnce, true);
   wide.addEventListener('change', turned);
-  watches = [new MutationObserver(dress), new MutationObserver(goOnAfterUndo), new MutationObserver(goOnWithoutWhatWasPressed), new MutationObserver(showTheQuestion)];
+  watches = [new MutationObserver(dress), new MutationObserver(goOnAfterUndo), new MutationObserver(goOnWithoutWhatWasPressed), new MutationObserver(showTheQuestion), new MutationObserver(showThePicker)];
   watches[0].observe(document.getElementById(pageId), { attributeFilter: ['data-mix'], attributeOldValue: true });
   for (const watch of watches.slice(1)) watch.observe(sheet, { subtree: true, childList: true });
   open = asked ? { ...asked, isAsked: true } : wide.matches ? first : null;
+  isDeep = isBehind(open);
   if (asked && !wide.matches) pullUp();
   return wide.matches;
 }
 
 export function show(setting) {
+  isDeep = isBehind(open) || isBehind(setting);
   open = { ...setting, isAsked: true };
   if (wide.matches) {
     write(open.address);
@@ -100,15 +153,17 @@ export function show(setting) {
   }
 }
 
-export function wear(name) {
+export function wear(name, picture) {
   const menu = document.querySelector('.sh-bar [data-panel=own]'), face = document.querySelector('.sh-bar [data-panel=face]');
   if (!menu || !face) return;
   menu.setAttribute('aria-label', name);
   face.setAttribute('aria-label', name);
   for (const words of menu.querySelector('[data-own] > span:not(.piu-face)').childNodes) if (words.nodeType === Node.TEXT_NODE && words.nodeValue.trim()) words.nodeValue = name;
+  if (picture) for (const shown of document.querySelectorAll('.sh-bar :is([data-panel=own], [data-panel=face]) .piu-face > img')) shown.src = picture;
 }
 
 export function stop() {
+  document.removeEventListener('click', countOnce, true);
   wide.removeEventListener('change', turned);
   for (const watch of watches) watch.disconnect();
 }

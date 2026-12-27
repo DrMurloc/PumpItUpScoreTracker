@@ -127,6 +127,7 @@
 @inject ICurrentUserAccessor CurrentUser
 @inject ISnackbar Snackbar
 @inject FeatureGate Features
+@inject NavigationManager Nav
 @code {
     private readonly DialogOptions _dialogOptions = new() { MaxWidth = MaxWidth.False, FullWidth = true };
 
@@ -141,8 +142,12 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _instead = Features.IsOn(FeatureToggle.AccountPage) ? AccountSettings.Built("undo") : null;
-        if (_instead != null) return;
+        if (Features.IsOn(FeatureToggle.AccountPage))
+        {
+            if (CurrentUser.IsLoggedIn) _instead = AccountSettings.Built("undo");
+            else Nav.NavigateTo("/Login");
+            return;
+        }
 
         await Load();
     }

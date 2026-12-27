@@ -18,6 +18,10 @@ internal interface IPlayerMilestoneRepository
 
     Task<IEnumerable<(Guid UserId, MixEnum Mix, PlayerMilestoneRecord Record)>> GetFeedMilestonesSince(
         DateTimeOffset since, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<SessionMilestoneSum>> GetSessionSums(MixEnum mix, DateTimeOffset since,
+        IReadOnlyCollection<MilestoneKind> kinds, IReadOnlyCollection<string> titlesLeftOut,
+        CancellationToken cancellationToken);
 }
 
 internal sealed record PlayerMilestoneWrite(
@@ -28,3 +32,13 @@ internal sealed record PlayerMilestoneWrite(
     double? NewValue = null,
     string? Title = null,
     string? Detail = null);
+
+internal sealed record SessionMilestoneSum(
+    Guid UserId,
+    Guid SessionId,
+    MilestoneKind Kind,
+    int Titles,
+    int Details,
+    double Rose,
+    double From,
+    double To);

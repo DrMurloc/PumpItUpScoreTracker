@@ -139,22 +139,14 @@ namespace ScoreTracker.WeeklyChallenge.Infrastructure
         {
             await using var database = await factory.CreateDbContextAsync(cancellationToken);
             var mixId = MixIds.For(mix);
-            var mine = await database.Set<UserDailyStepPlacingEntity>()
-                .Where(e => e.MixId == mixId && e.UserId == userId)
+            var placings = database.Set<UserDailyStepPlacingEntity>().Where(e => e.MixId == mixId);
+            var mine = await placings.Where(e => e.UserId == userId)
                 .OrderByDescending(e => e.ForDate)
                 .Take(take)
+                .Select(e => new { Placing = e, Total = placings.Count(each => each.ForDate == e.ForDate) })
                 .ToArrayAsync(cancellationToken);
-            if (mine.Length == 0) return Array.Empty<DailyStepHistoryRecord>();
-
-            var dates = mine.Select(e => e.ForDate).Distinct().ToArray();
-            var totals = await database.Set<UserDailyStepPlacingEntity>()
-                .Where(e => e.MixId == mixId && dates.Contains(e.ForDate))
-                .GroupBy(e => e.ForDate)
-                .Select(g => new { ForDate = g.Key, Count = g.Count() })
-                .ToDictionaryAsync(g => g.ForDate, g => g.Count, cancellationToken);
-
-            return mine.Select(e => new DailyStepHistoryRecord(e.ForDate, e.ChartId, e.IsLimbo, e.Place,
-                totals.GetValueOrDefault(e.ForDate, 1), e.Score, PlateColumn.Read(e.Plate), e.IsBroken));
+            return mine.Select(e => new DailyStepHistoryRecord(e.Placing.ForDate, e.Placing.ChartId, e.Placing.IsLimbo,
+                e.Placing.Place, e.Total, e.Placing.Score, PlateColumn.Read(e.Placing.Plate), e.Placing.IsBroken));
         }
 
         public async Task WriteHistories(MixEnum mix, IEnumerable<DailyStepPlacing> placings,

@@ -1,0 +1,21 @@
+@using ScoreTracker.SharedKernel.Models
+@using ScoreTracker.SharedKernel.ValueTypes
+@inherits StateField
+
+@if (IsAsked)
+{
+    <MudSelect T="string" Class="mt-4" Label="@L["State"]" Value="@(State?.Code ?? NoState)" ValueChanged="PickAsync"
+               HelperText="@L["Whoever sees your country sees your state too."]">
+        <MudSelectItem T="string" Value="NoState">@L["No state"]</MudSelectItem>
+        @foreach (var state in Places.States)
+        {
+            <MudSelectItem T="string" Value="state.Code">@state.Name</MudSelectItem>
+        }
+    </MudSelect>
+}
+
+@code {
+    private const string NoState = "none";
+
+    private Task PickAsync(string code) => StateChanged.InvokeAsync(code == NoState ? null : UsState.From(code));
+}

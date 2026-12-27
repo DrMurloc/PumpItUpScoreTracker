@@ -17,6 +17,7 @@ public sealed class EveryPage : IAsyncLifetime
     private static readonly string Axe = new BundledAxeScriptProvider().GetScript();
     private static readonly string[] Mixes = Palettes.ThemedMixes.Select(Palettes.SlugFor).ToArray();
     private static readonly Lazy<Task<string>> MudBlazor = new(MudBlazorBeside.StylesAsync);
+    private static readonly string InItsLanguage = Environment.GetEnvironmentVariable("LOOK_IN") is { Length: > 0 } language ? $"?language={language}&connects=1" : "";
 
     private readonly StorybookFixture _storybook = new();
     private readonly ConcurrentDictionary<Visit, TaskCompletionSource<Findings>> _findings = new();
@@ -82,7 +83,7 @@ public sealed class EveryPage : IAsyncLifetime
             if (visit.LosesItsPictures)
             {
                 await page.EvaluateAsync(Look);
-                lost = await page.EvaluateAsync<Lost>("look.losePictures()");
+                lost = await page.EvaluateAsync<Lost>("look.losePictures()").WaitAsync(Window.LongerThanALookEverTakes);
             }
         }, Patience);
         return new Findings(wrong, lost.Moved, lost.Silent);
@@ -90,7 +91,7 @@ public sealed class EveryPage : IAsyncLifetime
 
     private async Task<IReadOnlyList<string>> LookAtAsync(Window window, Opening opening, Func<IPage, Task> alter, int patience)
     {
-        await window.GoToAsync(Stories.Find(opening.Page)!.Href);
+        await window.GoToAsync(Stories.Find(opening.Page)!.Href + InItsLanguage);
         await alter(window.Page);
         await window.Page.EvaluateAsync(Look);
         await window.CheckAsync("patience => look.ready(patience)", patience);

@@ -1,0 +1,21 @@
+<div class="pg-sort">
+    <div><ListBar CountWords="84 charts" Sorts="_charts" Sort="@(new SortBy("PUMBILITY", Down: true))" /></div>
+    <div><ListBar CountWords="38 plays" Sorts="_plays" Sort="@(new SortBy("Played", Down: false))" /></div>
+</div>
+
+@code {
+    private static readonly Choice<string>[] _charts =
+    [
+        new("PUMBILITY", "PUMBILITY"),
+        new("Score", "Score"),
+        new("Level", "Level") { Down = "hardest first", Up = "easiest first" },
+        new("Chart", "Song") { Down = "Z to A", Up = "A to Z", StartsUp = true }
+    ];
+
+    private static readonly Choice<string>[] _plays =
+    [
+        new("Played", "Play order") { Up = "first to last" },
+        new("Score", "Score"),
+        new("Chart", "Song") { Down = "Z to A", Up = "A to Z", StartsUp = true }
+    ];
+}

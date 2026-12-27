@@ -1,8 +1,9 @@
 <Dialog Title="@Ladder.Steps[At].Name" Eyebrow="Skill" Size="Size.Small" AtSide="AtSide" Open="Open" OpenChanged="OpenChanged">
     <ChildContent><TitleDetail Ladder="Ladder" At="At" /></ChildContent>
     <Foot>
-        <span class="pg-turn">@if (At > 0) {<Button Kind="Kind.Quiet" OnClick="() => AtChanged.InvokeAsync(At - 1)"><Icon Name="IconName.Previous" />@NameOf(At - 1)</Button>}</span>
-        <span class="pg-turn">@if (At < Ladder.Steps.Count - 1) {<Button Kind="Kind.Quiet" OnClick="() => AtChanged.InvokeAsync(At + 1)">@NameOf(At + 1)<Icon Name="IconName.Next" /></Button>}</span>
+        @{var (previous, next) = (At - 1, At + 1);}
+        <span class="pg-turn">@if (previous >= 0) {<Button Kind="Kind.Quiet" OnClick="() => AtChanged.InvokeAsync(previous)"><Icon Name="IconName.Previous" />@NameOf(previous)</Button>}</span>
+        <span class="pg-turn">@if (next < Ladder.Steps.Count) {<Button Kind="Kind.Quiet" OnClick="() => AtChanged.InvokeAsync(next)">@NameOf(next)<Icon Name="IconName.Next" /></Button>}</span>
     </Foot>
 </Dialog>
 

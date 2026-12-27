@@ -36,6 +36,7 @@ namespace ScoreTracker.Communities.Application
         private readonly ICommunityRepository _communities;
         private readonly ICurrentUserAccessor _currentUser;
         private readonly IDiscordFeedSubscriptionRepository _feeds;
+        private readonly CommunityFinder _finder;
         private readonly ILocalizedTextAccessor _localizer;
         private readonly IMediator _mediator;
         private readonly IDiscordRoleRepository _roleConfiguration;
@@ -48,8 +49,9 @@ namespace ScoreTracker.Communities.Application
             IDiscordFeedSubscriptionRepository feeds, IMediator mediator, ICurrentUserAccessor currentUser,
             ILocalizedTextAccessor localizer, IDiscordRoleRepository roleConfiguration,
             IDiscordRoleService discordRoles, IDateTimeOffsetAccessor dateTime, IBus bus,
-            ILogger<BotCommandSaga> logger)
+            ILogger<BotCommandSaga> logger, CommunityFinder finder)
         {
+            _finder = finder;
             _roleConfiguration = roleConfiguration;
             _discordRoles = discordRoles;
             _dateTime = dateTime;
@@ -187,13 +189,9 @@ namespace ScoreTracker.Communities.Application
             if (!interaction.Options.TryGetValue("community", out var name) || string.IsNullOrWhiteSpace(name))
                 return new BotReply(Text: _localizer.Get(invokerCulture, "Pick a community."));
 
-            var communityName = Name.From(name);
-            var communityId = await _communities.GetCommunityId(communityName, cancellationToken);
-            if (communityId is not { } id)
-                return new BotReply(Text: _localizer.Get(invokerCulture, "That community wasn't found."));
-
-            var community = await _communities.GetCommunityByName(communityName, cancellationToken);
-            if (community == null)
+            var community = await _finder.Find(Name.From(name), cancellationToken);
+            if (community == null ||
+                await _communities.GetCommunityId(community.Name, cancellationToken) is not { } id)
                 return new BotReply(Text: _localizer.Get(invokerCulture, "That community wasn't found."));
             if (!community.HasPermission(user.Id, CommunityPermission.ManageDiscord))
                 return new BotReply(Text: RefusalReason(community, user, invokerCulture));
@@ -351,7 +349,7 @@ namespace ScoreTracker.Communities.Application
             CancellationToken cancellationToken)
         {
             var feeds = await _feeds.GetForChannel(interaction.ChannelId, cancellationToken);
-            var communities = await _communities.GetChannelCommunities(interaction.ChannelId, cancellationToken);
+            var communities = await ChannelCommunities(interaction.ChannelId, cancellationToken);
             if (feeds.Count == 0 && communities.Count == 0)
                 return new BotReply(Text: _localizer.Get(invokerCulture,
                     "This channel isn't registered for anything yet. Use /piu register to add a feed."));
@@ -377,7 +375,7 @@ namespace ScoreTracker.Communities.Application
             CancellationToken cancellationToken)
         {
             var partial = request.PartialValue?.Trim() ?? string.Empty;
-            var communities = await _communities.GetPublicCommunities(cancellationToken);
+            var communities = _finder.Shown(await _communities.GetPublicCommunities(cancellationToken));
             return communities
                 .Select(c => (string)c.CommunityName)
                 .Where(name => name.Contains(partial, StringComparison.OrdinalIgnoreCase))
@@ -387,6 +385,13 @@ namespace ScoreTracker.Communities.Application
                 .ToArray();
         }
 
+        private async Task<IReadOnlyList<ChannelCommunityInfo>> ChannelCommunities(ulong channelId,
+            CancellationToken cancellationToken)
+        {
+            return (await _communities.GetChannelCommunities(channelId, cancellationToken))
+                .Where(community => _finder.Shows(community.Name, community.IsRegional)).ToArray();
+        }
+
         private async Task<IReadOnlyList<BotOptionChoice>> FeedChoices(BotAutocompleteRequest request,
             CancellationToken cancellationToken)
         {
@@ -394,7 +399,7 @@ namespace ScoreTracker.Communities.Application
             foreach (var f in await _feeds.GetForChannel(request.ChannelId, cancellationToken))
                 choices.Add(new BotOptionChoice($"{FeedName(f.Kind)} — {f.Mix.GetName()}",
                     $"feed:{f.Kind}:{f.Mix}"));
-            foreach (var community in await _communities.GetChannelCommunities(request.ChannelId, cancellationToken))
+            foreach (var community in await ChannelCommunities(request.ChannelId, cancellationToken))
                 choices.Add(new BotOptionChoice($"Community — {(string)community.Name}",
                     $"community:{(string)community.Name}"));
             return choices.Take(25).ToArray();

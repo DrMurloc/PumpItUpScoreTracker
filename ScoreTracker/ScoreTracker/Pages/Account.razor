@@ -10,7 +10,7 @@
 
 @if (_isNew)
 {
-    <AccountPage Opens="_opens"></AccountPage>
+    <AccountPage Opens="_opens" HeldBy="_mergeInviteUserId"></AccountPage>
     return;
 }
 
@@ -80,9 +80,13 @@
         }
 
         _isNew = Features.IsOn(FeatureToggle.AccountPage) && !AccountSettings.HasPageOfToday(new Uri(NavManager.Uri).Query, out _opens);
-        if (_isNew) return;
-
         var query = HttpUtility.ParseQueryString(new Uri(NavManager.Uri).Query);
+        if (_isNew)
+        {
+            _mergeInviteUserId = Guid.TryParse(query.Get("mergeWith"), out var holder) ? holder : null;
+            return;
+        }
+
         _activeTab = query.Get("tab")?.ToLowerInvariant() switch
         {
             "signin" => 1,

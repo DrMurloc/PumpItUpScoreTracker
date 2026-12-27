@@ -94,15 +94,16 @@ stand alone. A session MUST span its first to its last play by the plays' own da
 - **WHEN** they import Phoenix 2 at 20:30 UTC
 - **THEN** the two imports are two sessions
 
-### Requirement: UNDO-005 Undo lists every stored session, one at a time
-`/Account/Data/Undo` MUST open with "Undoing a session removes only the scores it added and puts back what you had
-before it. Other sessions aren't affected, including newer ones, and you can undo them in any order." and MUST list
-each of the signed-in player's stored sessions on its own row, every mix together, newest first by when it began,
-unfolded (see UNDO-004). A row MUST show its kind, "{0} scores" - the number of new
-and improved charts the session was announced with - the game tag the import read, with the card's id shown when the tag is
-pointed at, the date and time it began, "{0} new", "{0} improved", and the mix. Below the list the page MUST say "Scores from
-before we started recording sessions can't be undone — we didn't capture when they arrived, only when they were
-played. You can still delete them."
+### Requirement: UNDO-005 Undo an import lists every stored session, one at a time
+`/Account/Data/Undo` MUST open Undo an import, a setting inside Your data (see ACCOUNT-025), saying "Takes back only
+the scores one import or play session added, and puts back what you had before it. The others aren't touched, newer
+ones included, and you can undo them in any order." It MUST list each of the signed-in player's stored sessions on its
+own row under "Every import and play session", every mix together, newest first by when it began, unfolded (see
+UNDO-004), six at first and the rest behind "Show {n} more". A row MUST show its kind, the game tag the import read,
+with the card's id shown when the row is pointed at, the date and time it began, the mix, "{0} new, {1} improved", and
+"{0} scores", the number of new and improved charts the session was announced with. Pressing a row MUST pick it (see
+UNDO-008). Below the list the page MUST say "Scores from before PIU Scores kept imports apart can't be undone: only
+the day they were played is known. You can still delete them.", "delete them" opening `/Account/Data/Delete`.
 
 | Stored session | Kind shown |
 |---|---|
@@ -128,39 +129,50 @@ opens `/Account/Data/Delete` (see DELDATA-001).
 
 ### Requirement: UNDO-007 Only the player's own session, and only from 2026-08-01, can be undone
 A stored session MUST be undone only for the player it belongs to and only when it began at or after 05:00 UTC on
-2026-08-01; a row that began earlier MUST show no Undo button. An undo asked for any other session, or one that does not
-exist, MUST change nothing and say "That session can't be undone.", and a preview asked for another player's
-session MUST open no dialog. A visitor who is not signed in MUST see no sessions: the page fails as PAGE-008
-describes.
+2026-08-01; a row that began earlier MUST read "Too old to undo" and MUST NOT be pickable. An undo asked for any other
+session, or one that does not exist, MUST change nothing and say "That session can't be undone. It's gone from the
+list, so it was probably undone somewhere else.", and what another player's session would give back MUST never be
+shown. A visitor who is not signed in MUST be sent to `/Login`.
 
 #### Scenario: a session already undone elsewhere
-- **GIVEN** PlayerSeven has the Undo page open in two tabs and undoes a session in the first
+- **GIVEN** PlayerSeven has Undo an import open in two tabs and undoes a session in the first
 - **WHEN** they confirm the same session's undo in the second tab
-- **THEN** the second tab says "That session can't be undone."
+- **THEN** the second tab says "That session can't be undone. It's gone from the list, so it was probably undone somewhere else."
 - **AND** no record changes
 
-### Requirement: UNDO-008 The dialog says what the undo will do before it does it
-A row's Undo button MUST open a dialog headed "Undo this import?", whatever the session's kind, showing the kind,
-when it began and the mix, "{0} charts go back to their previous best", "{0} charts had no previous score and will be
-removed" and "Scores you've added since this import stay exactly as they are.", with "Cancel" and "Undo this import".
-The two counts MUST be worked out as the table says, and while an undo runs every Undo, Cancel and Undo this import
-button MUST be off.
+### Requirement: UNDO-008 The window says what the undo will do to each score before it does it
+Picking a session MUST show, in the window "Your scores, once it's undone", how many scores go back, go away and stay,
+and the charts themselves, each with its score now and what is left of it, as the table says, worked out by the undo's
+own rule (see UNDO-010), so that what the window shows is what the undo does. Five charts MUST show at first, those
+that go back before those that go away, and "Show all {n}" the rest. A chart the undo leaves as it is without a later
+play having beaten the session's MUST NOT be listed. Under the window the page MUST ask, naming the kind, the game
+tag, when the session began and its mix, and saying "Scores you've added since this import stay exactly as they are.",
+"Only scores go back. Your avatar, your game tag and the ways you sign in stay as they are." and "Your PUMBILITY and
+titles are worked out again, and what this session earned goes with it.", with "Undo this import" and "Cancel". While
+an undo runs it MUST NOT be possible to start another.
 
-| Count | Charts in it |
-|---|---|
-| go back to their previous best | charts the session played with a play that could be a record (see BEST-007), where the player has such a play of that chart outside the session, on any mix |
-| had no previous score and will be removed | the rest of the charts the session played with a play that could be a record |
-| (neither) | charts the session played only with stage breaks |
+| In the window | The charts | A chart's line |
+|---|---|---|
+| "{n} go back" | whose record on the session's mix the undo would set to another play | its score now, then the grade and score it goes back to |
+| "{n} go away" | the undo would leave without a record on that mix | its score now, then "No score" |
+| "{n} stay, beaten since" | the session gave a record that a later play has beaten | its score, and "stays" |
 
 #### Scenario: a first import
-- **GIVEN** PlayerEight's Phoenix 2 import brought scores on three charts, one of which they had played before
-- **WHEN** they press that row's Undo
-- **THEN** the dialog reads "1 charts go back to their previous best" and "2 charts had no previous score and will be removed"
+- **GIVEN** PlayerEight's Phoenix 2 import brought their records on three charts, one of which they had a lower Phoenix 2 score on before
+- **WHEN** they pick that import
+- **THEN** the window reads "1 goes back" and "2 go away"
+- **AND** the first chart's line ends in the score they had before
+
+#### Scenario: beaten since
+- **GIVEN** PlayerEight's record on a D23 rose to 950,000 in session A and to 985,000 in a later session B
+- **WHEN** they pick session A
+- **THEN** the D23 is listed as staying, at 985,000
 
 ### Requirement: UNDO-009 Undoing an official import warns that importing brings it back
-For an official import the dialog MUST also say "Importing again will bring these scores straight back." with "Also
-forget my saved PIUGAME password", ticked each time the dialog opens; when the undo succeeds with it ticked, every
-PIUGAME password the player saved MUST be forgotten (see IMPORT-017). For any other kind the dialog MUST show neither.
+For an official import the question MUST also say "Importing again will bring these scores straight back." with "Also
+forget my saved PIUGAME password", ticked each time an import is picked; when the undo succeeds with it ticked, every
+PIUGAME password the player saved MUST be forgotten (see IMPORT-017). For any other kind the question MUST show
+neither.
 
 #### Scenario: undo and forget
 - **GIVEN** PlayerNine saved their PIUGAME password and imported from the wrong card
@@ -249,11 +261,12 @@ UNDO-007) MUST publish neither.
 - **THEN** `ScoreSessionUndoneEvent` is published once with their id, that session's id and Phoenix
 
 ### Requirement: UNDO-014 The page says how the undo went and lists what is left
-After a confirmed undo the dialog MUST close, the page MUST say "Import undone" for a successful undo, whatever the
-session's kind, or "That session can't be undone." for a refused one (see UNDO-007), and the list MUST be read again.
+After a confirmed undo the window MUST say "{0} charts went back to what you had, and {1} went away.", its corner
+"Import undone" whatever the session's kind; after a refused one it MUST say what UNDO-007 says, its corner "Nothing
+changed". The question MUST close either way, and the list MUST be read again.
 
 #### Scenario: a manual entry undone
 - **GIVEN** PlayerFourteen's newest stored session is a Manual entry
 - **WHEN** they undo it
-- **THEN** the page says "Import undone"
+- **THEN** the window's corner reads "Import undone"
 - **AND** the session is no longer listed

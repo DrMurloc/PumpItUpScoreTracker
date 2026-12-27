@@ -5,6 +5,13 @@
 .pg-wide{width:100%;text-align:start}
 .pg-top{display:grid;gap:.75rem;justify-items:start}
 .pg-line{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;color:var(--mix-ink-muted);font-size:var(--type-body)}
+.pg-three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr));gap:1rem .75rem;text-align:center}
+.pg-three>div{display:grid;grid-template-columns:minmax(0,1fr);gap:.625rem;justify-items:center;align-content:start;font-size:var(--type-note);line-height:1.4;color:var(--mix-ink-muted)}
+.pg-three>div>div{display:grid;place-items:center;width:100%;height:2.5rem}
+.pg-three :is(.piu-listbar,.piu-field){width:100%;justify-content:center}
+.pg-three .piu-chips{justify-content:center}
+.pg-three .piu-listbar>.count{display:none}
+.pg-three .piu-listbar>.on>.chips{flex:none;margin-inline:auto}
 .pg-loud{display:inline-flex;align-items:center;height:1.5rem;padding:0 .5rem;border-radius:99px;background:var(--danger);color:var(--mix-bg);font:500 .8125rem/1 var(--font-body)}
 .pg-places{display:grid;grid-template-columns:10.5rem minmax(0,1fr);gap:1.25rem 1.5rem;align-items:center;width:100%;text-align:start}
 .pg-side{display:grid;gap:1.25rem;min-width:0}
@@ -37,6 +44,10 @@
 
 <Section Title="On a picture">
     <Example Of="typeof(Examples.Tag.OnAPicture)" Title="On a jacket the ground is dark. A tag that doesn’t fit is left out, never cut." />
+</Section>
+
+<Section Title="Can you press it?">
+    <Example Of="typeof(Examples.Tag.CanYouPressIt)" Title="The same words three times. Press all three." Live="true" />
 </Section>
 
 <Section Title="On a phone">

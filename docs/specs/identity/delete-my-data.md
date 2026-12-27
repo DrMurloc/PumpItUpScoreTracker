@@ -8,61 +8,62 @@ claims:
 
 ## Purpose
 
-`/Account/Data/Delete` is where a signed-in player deletes their own data. It first points them at Undo, which takes
-back one import or play session (see UNDO-005), and at the broken personal bests card (see BEST-012); its delete form
-stays inert until they say they really want to delete. The form deletes chosen score items on chosen mixes, and chosen
-contributions on every mix, at once and for good. Below it, every player but the maintainer can schedule their whole
-account for deletion: the account is hidden and signed out at once, and the deletion can be cancelled from the Account
-page. The account purge takes the account at the first run of `process-account-purges` at or after its seven days are
-up, deleting its data then and removing the account a week later, once its scores are gone, and never takes one
-cancelled before that first run (see PURGE-001, PURGE-008). A player who created a community hands it on, or deletes
-it, before they can ask. This spec owns what being scheduled for deletion means; what each score item removes is the
-personal bests spec's (see BEST-013), and what the purge deletes is the account purge spec's (see PURGE-004).
+Delete scores and other data, a setting inside Your data on `/Account`, is where a signed-in player deletes their own
+data; `/Account/Data/Delete` opens it. It first points them at Undo an import, which takes back one import or play
+session (see UNDO-005), and at the broken personal bests (see BEST-012); its delete form stays inert until they say
+they really want to delete, and its window shows what would be left. The form deletes chosen score items on chosen
+mixes, and chosen contributions on every mix, at once and for good. Every player but the maintainer can go on from
+there to schedule their whole account for deletion: the account is hidden and signed out at once, and the deletion can
+be cancelled from the Account page. The account purge takes the account at the first run of `process-account-purges`
+at or after its seven days are up, deleting its data then and removing the account a week later, once its scores are
+gone, and never takes one cancelled before that first run (see PURGE-001, PURGE-008). A player who created a community
+hands it on, or deletes it, before they can ask. This spec owns what being scheduled for deletion means; what each
+score item removes is the personal bests spec's (see BEST-013), and what the purge deletes is the account purge spec's
+(see PURGE-004).
 
 ## Requirements
 
-### Requirement: DELDATA-001 Your Data: Delete is a signed-in player's own page
-`/Account/Data/Delete` MUST show the signed-in player's own data under the heading "Your Data", beside a switch of
-"Undo", opening `/Account/Data/Undo`, and "Delete", filled while this page is open. A visitor who is not signed in
-MUST get no form: the page fails as a failure inside the live connection does (see PAGE-008).
+### Requirement: DELDATA-001 Deleting is done in a setting of the player's own Account page
+`/Account/Data/Delete` MUST open Delete scores and other data, a setting inside Your data (see ACCOUNT-025), on the
+signed-in player's own data, saying "What you pick goes at once and for good. Undoing an import is the gentler way,
+and it's the first thing here." A visitor who is not signed in MUST be sent to `/Login`.
 
 #### Scenario: a visitor who is not signed in
 - **GIVEN** a visitor is not signed in
 - **WHEN** they open `/Account/Data/Delete`
-- **THEN** no delete form is shown
-- **AND** the error bar appears
+- **THEN** they are sent to `/Login`
 
 ### Requirement: DELDATA-002 Undo is offered before anything is deleted
-The page MUST open with a card reading "Had a bad import?" and "Undoing puts your scores back the way they were before
-it. Nothing is lost." with an "Undo an import instead" button to `/Account/Data/Undo`, then the broken personal bests
-card (see BEST-012), then the "No — I want to permanently delete data." box above the delete form.
+Under its window the setting MUST start with "Had a bad import?" and "Undoing puts your scores back the way they were
+before it. Nothing is lost.", with an "Undo an import instead" button that opens Undo an import (see UNDO-005), then
+the broken personal bests (see BEST-012), then the "No, I want to permanently delete data" box above the delete form.
 
 #### Scenario: a player who imported the wrong card
 - **GIVEN** PlayerOne opens `/Account/Data/Delete` after a wrong-card import
 - **WHEN** they press "Undo an import instead"
-- **THEN** `/Account/Data/Undo` opens
+- **THEN** Undo an import opens
 
 ### Requirement: DELDATA-003 The delete form stays inert until the box is ticked
-The delete form - the mix chips, the Scores and Contributions items, the consequence notice and its buttons - MUST stay
-on the page, dimmed, with none of its controls answering a click or a tap, until the player ticks "No — I want to
-permanently delete data."; unticking it MUST make the form inert again. The "Delete your account" card below the form
-MUST NOT depend on the box.
+The delete form - the mix chips, the Scores and Contributions items, the consequence notice and its buttons - MUST
+stay on the page, dimmed, with none of its controls answering a click or a tap, until the player ticks "No, I want to
+permanently delete data"; unticking it MUST make the form inert again. "Delete my account" below the form MUST NOT
+depend on the box.
 
 #### Scenario: the box unticked
-- **GIVEN** PlayerTwo has not ticked "No — I want to permanently delete data."
+- **GIVEN** PlayerTwo has not ticked "No, I want to permanently delete data"
 - **WHEN** they click the Phoenix 2 chip
 - **THEN** no mix is chosen
 
 #### Scenario: the box ticked
-- **GIVEN** PlayerTwo has ticked "No — I want to permanently delete data."
+- **GIVEN** PlayerTwo has ticked "No, I want to permanently delete data"
 - **WHEN** they click the Phoenix 2 chip
 - **THEN** Phoenix 2 is chosen and its chip reads as selected
 
 ### Requirement: DELDATA-004 The mix chips offer every mix
 Under "Which mix" the page MUST offer a chip for every mix that can hold scores, oldest mix first, as the table says,
 and any number of chips MUST be choosable at once. A chip MUST name its mix and, when the player holds records on it,
-their count of records there in brackets, the count written with digit grouping; the counts MUST be read when the page
-opens and again after the broken personal bests card removes records.
+their count of records there beside its name, written with digit grouping; the counts MUST be read when the setting
+opens and again after broken personal bests are removed.
 
 | Control | What it does |
 |---|---|
@@ -74,25 +75,25 @@ opens and again after the broken personal bests card removes records.
 #### Scenario: an older mix with no records
 - **GIVEN** PlayerThree holds 1,204 Phoenix 2 records and none on Prex
 - **WHEN** they open `/Account/Data/Delete`
-- **THEN** the Phoenix 2 chip reads "Phoenix 2 (1,204)"
+- **THEN** the Phoenix 2 chip reads "Phoenix 2" and "1,204"
 - **AND** no Prex chip shows until they press "More Mixes"
 
 ### Requirement: DELDATA-005 The Scores items need a mix
-The "Scores" section MUST be open when the page opens and MUST list "Best scores", "Play history", "Rating history",
-"Session roundups & highlights" and "Milestones", with "Best scores" ticked at first, beside "— pick a mix first"
-while no mix is chosen and "— selected mixes only" once one is. Its items MUST NOT be tickable while no mix is chosen,
-and choosing no mix any more MUST untick all of them. Below the items the section MUST say "Your Pumbility, titles,
-folder lamps and player stats are calculated from these — they reset on their own. You can't keep them." What each
-item deletes on each chosen mix is BEST-013's, RATING-018's and HILITE-020's.
+The "Scores" section MUST list "Best scores", "Play history", "Rating history", "Session roundups & highlights" and
+"Milestones", with "Best scores" ticked at first, beside "pick a mix first" while no mix is chosen and "selected mixes
+only" once one is. Its items MUST NOT be tickable while no mix is chosen, and choosing no mix any more MUST untick all
+of them. Below the items the section MUST say "Your PUMBILITY, titles, folder lamps and player stats are calculated
+from these. They reset on their own, and you can't keep them." What each item deletes on each chosen mix is
+BEST-013's, RATING-018's and HILITE-020's.
 
 #### Scenario: clearing the mixes
 - **GIVEN** PlayerFour has Phoenix chosen with "Best scores" and "Play history" ticked
 - **WHEN** they unchoose Phoenix
-- **THEN** the section reads "— pick a mix first"
+- **THEN** the section reads "pick a mix first"
 - **AND** no Scores item is ticked
 
 ### Requirement: DELDATA-006 The Contributions items cover every mix
-The "Contributions" section, captioned "— always all mixes", MUST be closed when the page opens, MUST list the six
+The "Contributions" section, captioned "always all mixes", MUST be closed when the setting opens, MUST list the six
 items below with none ticked, and MUST be tickable whatever mixes are chosen. An item MUST delete, on every mix, what
 the table gives, and nothing a different item names.
 
@@ -111,23 +112,26 @@ the table gives, and nothing a different item names.
 - **THEN** their difficulty ratings are gone
 - **AND** their S21 entry stays on the board
 
-### Requirement: DELDATA-007 The page says what a delete resets before it is pressed
-Above the delete button the page MUST show "This can't be undone" with the line the table gives for the mixes chosen.
+### Requirement: DELDATA-007 What a delete resets is said, and crossed out, before it is pressed
+Above the delete button the setting MUST show "This can't be undone" with the line the table gives for what is chosen,
+and what the choice takes MUST be crossed out in the window as it is chosen (see DELDATA-017).
 
-| Mixes chosen | The line |
+| What is chosen | The line |
 |---|---|
-| none, or every mix | "Deleting every mix resets your Pumbility, your titles and your folder progress everywhere." |
-| some but not every mix | "Deleting your {mixes} scores resets your Pumbility, your titles and your folder progress for that mix. Other mixes are untouched.", the chosen mixes' names joined by commas |
+| nothing | "Pick what should go, and it's crossed out above before you press." |
+| "Best scores" with every mix chosen | "Your PUMBILITY, your titles and your folder progress are reset everywhere." |
+| "Best scores" with some mixes chosen | "Your PUMBILITY, your titles and your folder progress are reset on {mixes}. Other mixes are untouched.", the chosen mixes named one after the other |
+| anything else | "What you picked goes, and nothing else does." |
 
 #### Scenario: one mix chosen
-- **GIVEN** PlayerSix has Phoenix chosen and other mixes left out
-- **WHEN** they read the notice
-- **THEN** it says "Deleting your Phoenix scores resets your Pumbility, your titles and your folder progress for that mix. Other mixes are untouched."
+- **GIVEN** PlayerSix has "Best scores" ticked with Phoenix chosen and other mixes left out
+- **WHEN** they read the line
+- **THEN** it says "Your PUMBILITY, your titles and your folder progress are reset on Phoenix. Other mixes are untouched."
 
 ### Requirement: DELDATA-008 The delete button names what it deletes
 The delete button MUST read as the table says, and MUST be off while the box is unticked, while a delete is running,
 and while nothing is chosen - nothing is chosen when no Contributions item is ticked and either no Scores item is
-ticked or no mix is chosen. A "Cancel" button beside it MUST open `/Account`.
+ticked or no mix is chosen. A "Cancel" button beside it MUST open Your data.
 
 | What is chosen | The button reads |
 |---|---|
@@ -143,10 +147,10 @@ ticked or no mix is chosen. A "Cancel" button beside it MUST open `/Account`.
 
 ### Requirement: DELDATA-009 A delete runs at once and cannot be undone
 Pressing the delete button MUST delete the ticked Scores items on the chosen mixes (see BEST-013), then ask for the
-ticked Contributions items to go, say "Your data has been deleted", and leave the form with no mix chosen, no item
-ticked and the box unticked. The score items MUST be gone before the page says so; each contribution MUST be deleted
-afterwards by the feature that keeps it. Asking for contributions MUST publish `ContributionsDeletionRequestedEvent`
-once, as the table says, and only when a Contributions item was ticked.
+ticked Contributions items to go, say "Your data has been deleted" in the window's corner, and leave the form with no
+mix chosen, no item ticked and the box unticked. The score items MUST be gone before the page says so; each
+contribution MUST be deleted afterwards by the feature that keeps it. Asking for contributions MUST publish
+`ContributionsDeletionRequestedEvent` once, as the table says, and only when a Contributions item was ticked.
 
 | `ContributionsDeletionRequestedEvent` field | Value |
 |---|---|
@@ -165,48 +169,57 @@ once, as the table says, and only when a Contributions item was ticked.
 - **THEN** no `ContributionsDeletionRequestedEvent` is published
 
 ### Requirement: DELDATA-010 Every player but the maintainer may ask to delete their account
-Below the delete form, every signed-in player but the maintainer MUST see a "Delete your account" card reading
-"Everything goes — scores, history, votes, tournament results, communities, and the account itself." with a "Delete
-my account" button; the maintainer MUST NOT see the card, and a request to delete the maintainer's account MUST be
+Below the delete form, every signed-in player but the maintainer MUST be offered "Delete my account", under
+"Everything goes: scores, history, votes, tournament results, communities, and the account itself.", which opens
+Delete your account; the maintainer MUST NOT be offered it, and a request to delete the maintainer's account MUST be
 refused and change nothing.
 
 #### Scenario: the maintainer's page
 - **GIVEN** the maintainer is signed in
 - **WHEN** they open `/Account/Data/Delete`
-- **THEN** no "Delete your account" card is shown
+- **THEN** "Delete my account" is not offered
 
 ### Requirement: DELDATA-011 A creator hands on each community first
-An account that is the creator of any community other than World and the country communities MUST NOT be scheduled
-for deletion. Pressing "Delete my account" MUST read those communities first, and when there are any, the dialog MUST
-be titled "Hand over your communities first", say "You're the creator of {count} communities. Someone has to own them,
-so pick a new creator for each — or delete it, if you're the only one left.", list each with "{n} members · {n}
-admins" and the button the table gives, add "Communities you've only joined are fine — you can't transfer those, and
-they don't block anything.", and offer only "Close". The communities MUST be read again when the deletion is
-confirmed, and one the player became creator of in between MUST turn the dialog into this list.
+An account that is the creator of any community other than World and the country communities MUST NOT be scheduled for
+deletion. For such a player Delete your account MUST read those communities each time it opens and, in place of the
+way to confirm, show them in its window, "Who runs what you made", each with its count of members and admins, and say
+"Hand over your communities first" and "You're the creator of {count} communities. Someone has to own them, so pick a
+new creator for each, or delete it if you're the only one left.", with "Communities you've only joined are fine. You
+can't transfer those, and they don't block anything." Each community MUST offer what the table gives, on the spot;
+once none is left, the setting MUST go on to the way to confirm (see DELDATA-012). The communities MUST be read again
+when the deletion is confirmed, and one the player became creator of in between MUST bring this back.
 
-| The community | Its button, to the community's Members page (see MEMBERS-001) |
+| The community | What it offers |
 |---|---|
-| has other members | "Choose a new creator" (see MEMBERS-010) |
-| has only the creator | "Delete Community" |
+| has other members | "Choose a new creator", from its members, its admins marked; the one picked shows in the window with "{name} becomes the creator of this community and you become an admin. There is only one creator seat, so you can't take it back yourself.", and "Make Creator" does it (see MEMBERS-010) |
+| has only the creator | "Delete Community", which first asks "Delete this community and everything in it?" |
 
 #### Scenario: a creator asks to delete their account
 - **GIVEN** PlayerNine created the community Step Club, with 12 members and 2 admins, and has joined World and their country
-- **WHEN** they press "Delete my account"
-- **THEN** the dialog reads "Hand over your communities first" and lists Step Club with "12 members · 2 admins" and "Choose a new creator"
+- **WHEN** they open Delete your account
+- **THEN** it reads "Hand over your communities first" and shows Step Club with 12 members and 2 admins
 - **AND** it offers no way to confirm the deletion
 
+#### Scenario: the last community handed over
+- **GIVEN** PlayerNine created Step Club and no other community, and picked PlayerTen as its new creator
+- **WHEN** they press "Make Creator"
+- **THEN** PlayerTen is the creator of Step Club and PlayerNine an admin of it
+- **AND** the setting asks for PlayerNine's username, to confirm the deletion
+
 ### Requirement: DELDATA-012 The deletion is confirmed by typing the username
-For a player who is the creator of no community but World and the country communities, "Delete my account" MUST open
-a dialog titled "Delete your account" reading "Everything goes — scores, history, votes, tournament results,
-communities, and the account itself.", then, when they own registered tools, "Your community tools stop working" and
-each tool as "{name} — {n} players lose access" (see SHARE-012), then a field labelled "Type {username} to
-confirm". Its "Delete my account" button MUST stay off until the field holds the username, spaces around it and
-letter case ignored; "Cancel" MUST close the dialog and empty the field.
+For a player who is the creator of no community but World and the country communities, Delete your account MUST open
+with "Everything goes: scores, history, votes, tournament results, communities, and the account itself. You have seven
+days to change your mind." and, in its window "What happens, and when", what follows as soon as they confirm, until
+when they can sign in and cancel, with the day written out, and what is left after that. When they own registered
+tools it MUST say "Your community tools stop working", each tool as "{name}: {n} players lose access.", and "They go
+on working until {date}." (see SHARE-012). Under a field labelled "Type {username} to confirm" its "Delete my account"
+button MUST stay off until the field holds the username, spaces around it and letter case ignored; "Cancel" MUST go
+back to Your data and empty the field.
 
 #### Scenario: a username typed in lower case
 - **GIVEN** PlayerTen's username is "PlayerTen" and they created no community
 - **WHEN** they type "playerten " in the field
-- **THEN** the dialog's "Delete my account" button turns on
+- **THEN** "Delete my account" turns on
 
 ### Requirement: DELDATA-013 Confirming schedules the deletion seven days out and signs out
 Confirming MUST schedule the account for deletion seven days from that moment, make it private with no game tag, end
@@ -275,3 +288,18 @@ never purged is PURGE-001's rule.
 - **WHEN** they press "Cancel deletion" on the third day
 - **THEN** their account is public with the game tag FOURTEEN
 - **AND** it is no longer scheduled for deletion
+
+### Requirement: DELDATA-017 The window shows what would be left
+The window of Delete scores and other data MUST show a bar for each mix the player holds records on, as long as its
+count of records, with the count, the broken ones as a part of the bar and in words, and what those records earned:
+the PUMBILITY, the highest title of its ladder and the count of folder lamps, where the mix has them. Its heading MUST
+read "What's kept about you" while nothing is chosen and "What would be left" once something is. As soon as something
+is chosen, the window MUST show what would go as gone: with "Best scores", the count of each chosen mix as 0 and what
+its records earned crossed out; any other item, its name crossed out, a Contributions item under "On every mix". A
+player with no records MUST read "No scores are kept.".
+
+#### Scenario: Phoenix 2 chosen
+- **GIVEN** PlayerFifteen holds 2,314 Phoenix 2 records and 412 XX records, with "Best scores" ticked
+- **WHEN** they choose Phoenix 2
+- **THEN** the window reads "What would be left", with 0 for Phoenix 2, its PUMBILITY crossed out, and 412 for XX
+- **AND** nothing is deleted yet

@@ -1,4 +1,116 @@
+@using System.Globalization
+@using ScoreTracker.Catalog.Contracts.Queries
+@using ScoreTracker.PlayerProgress.Contracts.Queries
+@using ScoreTracker.Rivals.Contracts
+@using ScoreTracker.Rivals.Contracts.Queries
+@using PeerStanding = ScoreTracker.Domain.Models.PeerStanding
+@using PumbilityPeers = ScoreTracker.Domain.Services.Contracts.PeerGroup
+@inject IMediator Mediator
+@inject ScoreColorPreferences Preferences
+
+<p class="ac-lede">@L["Every score of yours says where it stands: “#6 of 94 peers”. Here you pick who those players are."]</p>
+<SettingWindow Heading="@(ScoreMix == Account.Answers.Mix ? L["One of your scores, and theirs"] : L["One of your Phoenix 2 scores, and theirs"])" Follows="true">
+    @if (_peers == null)
+    {
+        <Loading Skeleton="SkeletonShape.Block" />
+    }
+    else if (_shown != null)
+    {
+        @if (_isExample)
+        {
+            <p class="ac-example"><Tag Words="@L["An example until you have scores"]" /></p>
+        }
+        <div class="ac-one"><OwnScoreRow Shown="_shown with { Standing = Standing }" Mix="ScoreMix" /></div>
+        <div class="ac-strip" style="@DotSize" role="img" aria-label="@(Standing == null ? L["No peers"] : L["{0} peers passed it, {1} of them scored higher", Standing.Passed.ToString("N0"), Standing.Better.ToString("N0")])">
+            @foreach (var step in Steps)
+            {
+                <span>@Dots("community", step.Clubmates)@Dots("rival", step.Rivals)@Dots(null, step.Others)</span>
+            }
+            <b class="me" style="@MyPlace"><i>@L["You"]</i></b>
+        </div>
+        <p class="ac-beat">@WhereItStands</p>
+        @if (!_isExample && Standing is { Sources.Count: > 0 })
+        {
+            <p class="ac-each">
+                @foreach (var source in Standing.Sources)
+                {
+                    <span><Icon Name="SignOf(source)" />@NameOf(source.Kind, source.CommunityName) <b>@(source.Passed == 0 ? L["No passes yet"] : L["#{0} of {1}", source.Place.ToString("N0"), source.Of.ToString("N0")])</b></span>
+                }
+            </p>
+        }
+    }
+</SettingWindow>
+@if (_peers == null)
+{
+    <Loading Skeleton="SkeletonShape.Text" Count="3" />
+}
+else
+{
+    <div class="piu-checks ac-sources" data-ruled role="group" aria-label="@L["Who are your peers"]">
+        @foreach (var source in _peers.Sources.Where(source => source.Source.Kind != PeerSourceKind.Community))
+        {
+            @Line(source, HelpOf(source.Source.Kind))
+        }
+    </div>
+    <h3 class="piu-eyebrow ac-over">@L["Your communities"]</h3>
+    @if (_peers.Sources.Any(source => source.Source.Kind == PeerSourceKind.Community))
+    {
+        <div class="piu-checks ac-sources" data-ruled role="group" aria-label="@L["Your communities"]">
+            @foreach (var source in _peers.Sources.Where(source => source.Source.Kind == PeerSourceKind.Community))
+            {
+                @Line(source, source.Source is { IsRegional: true, IsWorld: false } ? L["Your region"].Value : null)
+            }
+        </div>
+    }
+    else
+    {
+        <p class="ac-note">@L["You aren’t in one yet. You join your country’s when you pick a country, and World when you go public."]</p>
+    }
+    <p class="ac-tally" role="status"><span>@L["Your peers right now"]</span> @InWords.With(L["{0} singles {1} doubles"], Together(_peers.Singles), Together(_peers.Doubles))</p>
+    <p class="ac-note">@L["Projected scores, personalized tier lists and Discord cards keep their own peers."]</p>
+}
+
+<style>
+    .ac-strip { position: relative; display: grid; grid-template-columns: repeat(@PeersOnChart.Steps, minmax(0, 1fr)); align-items: end; height: 5.75rem; padding-top: 1.25rem; border-bottom: 1px solid var(--line-strong); }
+    .ac-strip > span { display: grid; justify-items: center; }
+    .ac-strip > span > i { --high: calc(var(--dot) * 1.14); width: min(var(--dot), 100%); height: calc(var(--n) * var(--high)); background: radial-gradient(circle closest-side, var(--ink, var(--mix-ink-muted)) 90%, transparent) 0 100% / 100% var(--high); opacity: .75; order: 1; transition: height var(--base) var(--ease); }
+    .ac-strip > span > [data-of] { opacity: 1; }
+    .ac-strip [data-of=community] { --ink: var(--community); order: 3; }
+    .ac-strip [data-of=rival] { --ink: var(--rival); order: 2; }
+    .ac-strip .me { position: absolute; left: var(--at); top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--you); }
+    .ac-strip .me i { position: absolute; top: 0; left: 50%; translate: -50% 0; padding: 0 .375rem; border-radius: var(--round-1); background: var(--you); font: 700 var(--type-small)/1.35 var(--font-display); white-space: nowrap; color: var(--mix-bg); }
+    .ac-beat { margin: 0; font-size: var(--type-note); color: var(--mix-ink-muted); }
+    .ac-each { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: 0; font-size: var(--type-note); color: var(--mix-ink-muted); }
+    .ac-each span { display: inline-flex; align-items: center; gap: .25rem; }
+    .ac-each .piu-icon { width: 1rem; height: 1rem; }
+    .ac-each b { font-weight: 600; color: var(--mix-ink); }
+    .ac-sources { container-type: inline-size; }
+    .ac-sources > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 1rem; }
+    .ac-sources .piu-check { padding-block: 0; }
+    .ac-sources .ac-count { font-size: var(--type-note); line-height: 1.625; color: var(--mix-ink-muted); }
+    .ac-sources [data-off] .ac-count { opacity: .45; }
+    .ac-over { margin: .5rem 0 0; }
+    .ac-tally { display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem .5rem; padding: .625rem .875rem; border-radius: var(--round-2); background: var(--fill-1); font-size: var(--type-dense); }
+    .ac-pane > .ac-tally { color: var(--mix-ink); }
+    .ac-tally > span { margin-right: .25rem; color: var(--mix-ink-muted); }
+    .ac-tally b { font: 600 var(--type-lead)/1 var(--font-display); }
+
+    @@container (max-width: 28rem) {
+        .ac-sources > [data-noted] { grid-template-columns: minmax(0, 1fr); }
+        .ac-sources > [data-noted] > .ac-count { padding-left: calc(1.25rem + 11px); }
+    }
+</style>
+
 @code {
+    private const int Fifty = 50;
+    private const double LargestDot = 7;
+    private const double RoomForDots = 62;
+
+    private static readonly int[] ExampleSteps = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2, 4, 1, 0, 1, 0, 1, 0, 1, 2, 0, 1, 0, 1, 0 };
+
+    private static readonly PeersOnChart ExamplePeers = new(Guid.Empty, new[] { new PeerSource(PeerSourceKind.CompetitiveLevel, null, null, false, false) },
+        new[] { new PeerCrowdOnChart(new[] { 0 }, 61, 6, 6, 0, 0, ExampleSteps) }, null);
+
     private static readonly string[] Faces =
     {
         "https://piuimages.arroweclip.se/avatars/p2/0015ee3f24b5766ad193eee77d6e2a4e.png",
@@ -8,15 +120,127 @@
 
     public static readonly AccountSetting Setting = new("peers", l => l["Account: Your peers"])
     {
+        Part = typeof(PeersSetting),
         Tab = "peers",
         Answer = (answers, l) => Ticked(answers, l).ToArray() is { Length: > 0 } ticked ? InWords.ListOf(ticked) : l["Nobody, so scores render plain"],
         Picture = answers => @<span class="ac-trio" data-off="@(answers.Peers.Any ? null : "")">@foreach (var face in Faces) {<img src="@face" alt="" />}</span>
     };
 
+    private PeersInCounts? _peers;
+    private PeersOnChart _onChart = ExamplePeers;
+    private ScoreShown? _shown;
+    private bool _isExample;
+
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    private MixEnum ScoreMix => ScoreShown.MixFor(Account.Answers.Mix);
+
+    private PeerSourceSelection Counted => !_isExample ? Account.Answers.Peers : Account.Answers.Peers.Any ? PeerSourceSelection.Default : PeerSourceSelection.Nothing;
+
+    private PeerStanding? Standing => _onChart.Among(Counted);
+
+    private IReadOnlyList<PeersAtAStep> Steps => _onChart.StepByStep(Counted);
+
+    private string DotSize => string.Create(CultureInfo.InvariantCulture, $"--dot:{Math.Min(LargestDot, RoomForDots / Math.Max(1, Steps.Max(step => step.All))):0.##}px");
+
+    private string MyPlace => string.Create(CultureInfo.InvariantCulture, $"--at:{Math.Max(0, (int)_shown!.Score - PeersOnChart.From) * 100d / (PeersOnChart.Through - PeersOnChart.From):0.##}%");
+
+    private string WhereItStands
+    {
+        get
+        {
+            if (Standing is not { } standing) return L["Nobody to measure it against, so it’s plain."];
+            if (standing.HasCohort) return $"{L["You beat {0}%.", Math.Round(standing.Percentile!.Value * 100)]} {WhoHasNotPassed(standing)}";
+            string nobody = standing.PeerCount > 0 ? L["None of your {0} peers have passed this yet.", standing.PeerCount.ToString("N0")] : L["None of your peers have passed this yet."];
+            return standing.Broke > 0 ? $"{nobody} {L["{0} of them tried and broke.", standing.Broke.ToString("N0")]}" : nobody;
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var fifty = (await Mediator.Send(new GetTop50ForPlayerQuery(Account.Answers.User.Id, null, Fifty, ScoreMix))).ToArray();
+        var peers = await Mediator.Send(new GetMyPeersInCountsQuery(ScoreMix, fifty.Select(best => new ScoreOnChart(best.ChartId, (int)best.Score!.Value)).ToArray(), Account.Answers.Peers));
+        if (peers.OnChart is { } onChart)
+        {
+            var (chart, mine) = ((await Mediator.Send(new GetChartsQuery(ScoreMix, ChartIds: new[] { onChart.ChartId }))).Single(), fifty.Single(best => best.ChartId == onChart.ChartId));
+            (_onChart, _shown) = (onChart, new ScoreShown(chart, mine.Score!.Value, mine.Plate));
+        }
+        else (_isExample, _shown) = (true, await ScoreShown.OneExampleAsync(ScoreMix, Mediator));
+
+        _peers = peers;
+    }
+
+    private Task TickAsync(PeerSource source, bool isTicked)
+    {
+        var offered = _peers!.Sources.Where(each => each.Source.Kind == PeerSourceKind.Community).Select(each => each.Source).ToArray();
+        var before = Account.Answers.Peers;
+        var ticked = offered.Where(community => community == source ? isTicked : community.IsTickedIn(before)).ToArray();
+        return Account.ChangeAsync(Account.Answers with
+        {
+            Peers = new PeerSourceSelection(source.Kind == PeerSourceKind.Rivals ? isTicked : before.Rivals, source.Kind == PeerSourceKind.CompetitiveLevel ? isTicked : before.CompetitiveLevel,
+                source.Kind == PeerSourceKind.Pumbility ? isTicked : before.Pumbility, ticked.Select(community => community.CommunityId!.Value).ToHashSet()),
+            PeerCommunities = ticked.Select(community => community.Name!).ToArray()
+        }, answers => Preferences.Save(answers.ScoreColors, answers.Peers));
+    }
+
+    private RenderFragment Line(PeerSourceInCounts line, string? help) => @<div @key="line.Source" data-noted="@(help == null ? null : "")" data-off="@(IsOn(line) ? null : "")">
+        <Checkbox Label="@NameOf(line.Source.Kind, line.Source.Name)" Note="@help" Value="line.Source.IsTickedIn(Account.Answers.Peers)" Disabled="@(!IsOn(line))" ValueChanged="on => TickAsync(line.Source, on)" />
+        <span class="ac-count">@CountOf(line)</span>
+    </div>;
+
+    private RenderFragment Together(IReadOnlyList<PeerCrowd> crowds) => @<b>@crowds.Where(crowd => crowd.In.Any(at => _peers!.Sources[at].Source.IsTickedIn(Account.Answers.Peers))).Sum(crowd => crowd.Players).ToString("N0")</b>;
+
+    private static RenderFragment Dots(string? of, int count) => @<text>@if (count > 0) {<i data-of="@of" style="--n:@count"></i>}</text>;
+
+    private bool IsOn(PeerSourceInCounts line) => line.Available && (line.Source.Kind != PeerSourceKind.Pumbility || Account.Answers.Mix.UsesPhoenix2Pumbility());
+
+    private string CountOf(PeerSourceInCounts line) => line.Source.Kind switch
+    {
+        PeerSourceKind.Rivals when line.Singles == 0 => L["None yet"],
+        PeerSourceKind.Rivals when line.BoardOnly > 0 => L["{0} players · {1} board-only", line.Singles.ToString("N0"), line.BoardOnly.ToString("N0")],
+        PeerSourceKind.Rivals => L["{0} players (rivals)", line.Singles.ToString("N0")],
+        PeerSourceKind.Community => L["{0} members", line.Singles.ToString("N0")],
+        _ when !IsOn(line) => L["Not on this mix"],
+        _ when _isExample && line.Singles + line.Doubles == 0 => L["Starts with your first scores"],
+        _ => L["{0} singles · {1} doubles", line.Singles.ToString("N0"), line.Doubles.ToString("N0")]
+    };
+
+    private string? HelpOf(PeerSourceKind kind) => kind switch
+    {
+        PeerSourceKind.Rivals => L["Everyone on your rivals list, also those who only stand on the official boards."],
+        PeerSourceKind.CompetitiveLevel => L["Players within half a level of you."],
+        _ => L["Players whose PUMBILITY is at most {0} below yours or {1} above.", PumbilityPeers.PumbilityWindowBelow, PumbilityPeers.PumbilityWindowAbove]
+    };
+
+    private string NameOf(PeerSourceKind kind, string? community) => kind switch
+    {
+        PeerSourceKind.Rivals => L["Rivals"],
+        PeerSourceKind.CompetitiveLevel => L["Competitive level (peers)"],
+        PeerSourceKind.Pumbility => L["PUMBILITY peers"],
+        _ => community!
+    };
+
+    private static IconName SignOf(PeerStandingSource source) => source switch
+    {
+        { Kind: PeerSourceKind.Rivals } => IconName.Rivals,
+        { Kind: PeerSourceKind.CompetitiveLevel } => IconName.Graph,
+        { Kind: PeerSourceKind.Pumbility } => IconName.Pumbility,
+        { IsRegional: false, IsWorld: false } => IconName.Communities,
+        _ => IconName.OfficialPlace
+    };
+
+    private string WhoHasNotPassed(PeerStanding standing) => standing switch
+    {
+        { NotPassed: 0 } => L["Every peer has passed it."],
+        { NotPassed: 1 } => PeerStandingText.NotPassed(standing, L),
+        { Broke: 0 } => L["{0} more haven’t passed it.", standing.NotPassed.ToString("N0")],
+        _ => L["{0} more haven’t passed it, {1} of them broke.", standing.NotPassed.ToString("N0"), standing.Broke.ToString("N0")]
+    };
+
     private static IEnumerable<string> Ticked(AccountAnswers answers, IStringLocalizer<App> l)
     {
         if (answers.Peers.Rivals) yield return l["Rivals"];
-        foreach (var community in answers.PeerCommunities) yield return community.CommunityName;
+        foreach (var community in answers.PeerCommunities) yield return community;
         if (answers.Peers.CompetitiveLevel) yield return l["Competitive level (peers)"];
         if (answers.Peers.Pumbility) yield return l["PUMBILITY peers"];
     }

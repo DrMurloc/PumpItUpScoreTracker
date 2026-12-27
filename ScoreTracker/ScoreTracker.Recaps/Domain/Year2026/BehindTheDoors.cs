@@ -85,8 +85,8 @@ internal static class BehindTheDoors
     {
         var songs = year.Crowd.Together.SongsWithEachOther(year.Person, year.Phoenix2.DatedPlays)[door.PersonId].ToArray();
         var onTheSameChart = songs.SelectMany(play => year.Crowd.Together.OthersAtTheSameMoment(year.Person, play)
-            .Where(other => other.Person == door.PersonId && other.ChartId == play.Chart.Id).Take(1)
-            .Select(other => (Own: play.Score, Theirs: other.Score))).ToArray();
+            .Where(other => other.Person == door.PersonId && other.Finish.ChartId == play.Chart.Id).Take(1)
+            .Select(other => (Own: play.Score, Theirs: other.Finish.Score))).ToArray();
         return door with
         {
             ChartsOfTheSongs = songs.DistinctBy(play => play.Chart.Song.Name).Take(SongsOfAFloor).Select(play => play.Chart.Id).ToArray(),

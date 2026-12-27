@@ -21,6 +21,11 @@ public static class LongDate
               culture.DateTimeFormat.LongDatePattern);
     }
 
+    public static string WithoutTheYear(DateOnly day)
+    {
+        return day.ToString(CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "en" ? "d MMMM" : "M");
+    }
+
     public static string MonthOf(DateOnly day)
     {
         return day.ToString("Y");

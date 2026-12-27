@@ -71,7 +71,7 @@ else if (CurrentUser.IsLoggedIn)
         }
     }
 
-    private static string ShortNameOf(Name country) => country.ToString().Replace(" of America", string.Empty);
+    public static string ShortNameOf(Name country) => country.ToString().Replace(" of America", string.Empty);
 
     private static LeaderboardLine LineOf(LeaderboardRow row)
     {

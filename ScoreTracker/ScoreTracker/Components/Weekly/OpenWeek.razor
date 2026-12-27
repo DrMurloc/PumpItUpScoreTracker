@@ -1,0 +1,63 @@
+@using System.Globalization
+@using System.Text.Json
+@using MediatR
+@using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.WeeklyChallenge.Contracts.Queries
+@using ScoreTracker.Web.Components.Challenges
+
+@if (_forSearchEngines != null)
+{
+    @((MarkupString)$"<script type=\"application/ld+json\">{_forSearchEngines}</script>")
+}
+<WeekPage Week="_week" Mix="Mix" Theme="Shell.ThemeMix" Now="Clock.Now" Reader="_reader" IsMaintainer="CurrentUser.IsLoggedInAsAdmin" Asked="@Chart" Crowd="@Who" Community="@Community" Tab="@Tab" Flags="_flags" />
+<ChallengeDialogHost @rendermode="RenderModes.Interactive" Mix="Mix" OnTheOpenBoard="true" />
+<NotYetFeatured @rendermode="RenderModes.Interactive" Mix="Mix" />
+
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IDateTimeOffsetAccessor Clock
+@inject NavigationManager NavManager
+@inject ShellContext Shell
+
+@code {
+    private WeekView _week = new([]);
+    private IReadOnlyDictionary<Name, Uri> _flags = new Dictionary<Name, Uri>();
+    private User? _reader;
+    private string? _forSearchEngines;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] public string? Chart { get; set; }
+
+    [Parameter] public string? Week { get; set; }
+
+    [Parameter] public string? Who { get; set; }
+
+    [Parameter] public string? Community { get; set; }
+
+    [Parameter] public string? Tab { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _reader = CurrentUser.IsLoggedIn ? CurrentUser.User : null;
+        _week = await Mediator.Send(new GetWeekQuery(Mix, _reader?.Id,
+            DateTimeOffset.TryParse(Week, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var asked) ? DateOnly.FromDateTime(asked.DateTime) : null, _reader?.Country));
+        var countries = _week.Boards.Append(_week.Daily?.Board).OfType<WeekBoard>().SelectMany(board => board.Rows).Select(row => row.Player?.Country).Append(_reader?.Country).OfType<Name>().Distinct().ToArray();
+        _flags = await Mediator.Send(new GetCountryImagesQuery(countries));
+        if (_week.Boards.Count > 0) _forSearchEngines = ListOf(_week.Boards);
+    }
+
+    private string ListOf(IEnumerable<WeekBoard> boards) => JsonSerializer.Serialize(new Dictionary<string, object?>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "ItemList",
+        ["name"] = L["Weekly Charts"].Value,
+        ["itemListElement"] = boards.Select((board, at) => new Dictionary<string, object?>
+        {
+            ["@type"] = "ListItem",
+            ["position"] = at + 1,
+            ["url"] = NavManager.ToAbsoluteUri(board.Chart.CanonicalPath()).ToString(),
+            ["name"] = board.Chart.Song.Name.ToString()
+        })
+    });
+}

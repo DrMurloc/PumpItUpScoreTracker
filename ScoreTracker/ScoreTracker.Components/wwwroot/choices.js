@@ -2,7 +2,7 @@
   const TICK = 'input:is([type=radio], [type=checkbox])', LIST = 'select.piu-select', SLIDE = '.piu-range input[type=range]', PICK = `:is(${TICK}, ${LIST}, ${SLIDE})`, SET = '[data-picks]:not([role=tablist])', SOON = 300, all = (what, within = document) => [...within.querySelectorAll(what)];
   const states = new WeakMap(), setOf = el => el.closest?.(SET), boxesOf = set => all(PICK, set).filter(box => setOf(box) === set);
   const stateOf = set => states.get(set) ?? states.set(set, { told: +set.dataset.picks, mine: new Map() }).get(set);
-  const shown = list => { list.parentElement.querySelectorAll(':scope > .pics > [data-of]').forEach(picture => { picture.hidden = picture.dataset.of !== list.value; }); if (list.hidden) PIU.paintMix(list); };
+  const shown = list => { list.parentElement.querySelectorAll(':scope > .pics > [data-of]').forEach(picture => { picture.hidden = picture.dataset.of !== list.value; }); if (list.hidden) PIU.paintMix(list); PIU.paintOrder?.(list); };
   const now = box => box.matches(TICK) ? box.checked : box.value, holds = box => box.matches(LIST) ? [...box.options].find(row => row.dataset.on !== undefined)?.value ?? '' : box.matches(SLIDE) ? box.dataset.on : box.dataset.on !== undefined;
   const put = (box, to) => { const isNew = now(box) !== to; if (isNew) { if (box.matches(TICK)) box.checked = to; else box.value = to; } if (box.matches(LIST)) shown(box); return isNew; };
   const note = set => { const state = stateOf(set); state.told++; state.mine = new Map(boxesOf(set).map(box => [box, now(box)])); };

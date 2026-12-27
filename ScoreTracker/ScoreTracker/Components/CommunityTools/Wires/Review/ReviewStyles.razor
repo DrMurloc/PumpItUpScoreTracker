@@ -1,0 +1,12 @@
+<style>
+    .tr-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; min-width: 0; }
+    .tr-part > .piu-sectionhead .piu-h2 { font-size: var(--type-lead); }
+    .tr-waits { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    .tr-waits > p { margin: 0; font-size: var(--type-body); line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
+    .tr-waits > .by { font-size: var(--type-note); color: var(--mix-ink-muted); }
+    .tr-turn { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    .tr-ban { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+    .tr-ban > p { margin: 0; line-height: 1.5; text-wrap: pretty; }
+    :is(.tr-turn, .tr-ban) textarea { --rows: 2 !important; }
+    .ct-page .piu-lineboard .piu-listrow[id] { scroll-margin-top: calc(var(--bar-h) + .5rem); }
+</style>

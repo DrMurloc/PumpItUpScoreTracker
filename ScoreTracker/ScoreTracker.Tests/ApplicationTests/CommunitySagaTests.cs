@@ -1914,108 +1914,6 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "CMTY-012")]
-    [Trait("Verifies", "CMTY-013")]
-    public async Task UserUpdatedJoinsWorldAndCountryWhenPublic()
-    {
-        var userId = Guid.NewGuid();
-        var ctx = new HandlerContext();
-
-        await ctx.Saga.Consume(BuildContext(new UserUpdatedEvent(userId, Country: "USA", IsPublic: true)));
-
-        ctx.Mediator.Verify(m => m.Send(
-            It.Is<JoinCommunityCommand>(j => (string)j.CommunityName == "World" && j.UserId == userId),
-            It.IsAny<CancellationToken>()), Times.Once);
-        ctx.Mediator.Verify(m => m.Send(
-            It.Is<JoinCommunityCommand>(j => (string)j.CommunityName == "USA" && j.UserId == userId),
-            It.IsAny<CancellationToken>()), Times.Once);
-        ctx.Mediator.Verify(m => m.Send(It.IsAny<LeaveCommunityCommand>(), It.IsAny<CancellationToken>()),
-            Times.Never);
-    }
-
-    [Fact]
-    [Trait("Verifies", "CMTY-012")]
-    public async Task UserUpdatedLeavesWorldWhenNoLongerPublic()
-    {
-        var userId = Guid.NewGuid();
-        var ctx = new HandlerContext();
-        ctx.GivenCommunityExists("World");
-
-        await ctx.Saga.Consume(BuildContext(new UserUpdatedEvent(userId, Country: null, IsPublic: false)));
-
-        ctx.Mediator.Verify(m => m.Send(
-            It.Is<LeaveCommunityCommand>(l => (string)l.CommunityName == "World" && l.UserId == userId),
-            It.IsAny<CancellationToken>()), Times.Once);
-        ctx.Mediator.Verify(m => m.Send(It.IsAny<JoinCommunityCommand>(), It.IsAny<CancellationToken>()),
-            Times.Never);
-    }
-
-    [Fact]
-    [Trait("Verifies", "CMTY-012")]
-    public async Task UserUpdatedSkipsLeaveWhenWorldDoesNotExist()
-    {
-        var userId = Guid.NewGuid();
-        var ctx = new HandlerContext();
-
-        await ctx.Saga.Consume(BuildContext(new UserUpdatedEvent(userId, Country: null, IsPublic: false)));
-
-        ctx.Mediator.Verify(m => m.Send(It.IsAny<LeaveCommunityCommand>(), It.IsAny<CancellationToken>()),
-            Times.Never);
-    }
-
-    [Fact]
-    [Trait("Verifies", "CMTY-014")]
-    public async Task UserUpdatedCreatesWorldCommunityOnFirstJoin()
-    {
-        var userId = Guid.NewGuid();
-        var ctx = new HandlerContext();
-
-        await ctx.Saga.Consume(BuildContext(new UserUpdatedEvent(userId, Country: null, IsPublic: true)));
-
-        ctx.Communities.Verify(c => c.SaveCommunity(
-            It.Is<Community>(comm => (string)comm.Name == "World" && comm.IsRegional
-                                     && comm.PrivacyType == CommunityPrivacyType.Public
-                                     && comm.OwnerId == Guid.Empty),
-            It.IsAny<CancellationToken>()), Times.Once);
-        ctx.Mediator.Verify(m => m.Send(
-            It.Is<JoinCommunityCommand>(j => (string)j.CommunityName == "World" && j.UserId == userId),
-            It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    [Fact]
-    [Trait("Verifies", "CMTY-014")]
-    public async Task UserUpdatedCreatesCountryCommunityOnFirstJoin()
-    {
-        var userId = Guid.NewGuid();
-        var ctx = new HandlerContext();
-        ctx.GivenCommunityExists("World");
-
-        await ctx.Saga.Consume(BuildContext(new UserUpdatedEvent(userId, Country: "Peru", IsPublic: true)));
-
-        ctx.Communities.Verify(c => c.SaveCommunity(
-            It.Is<Community>(comm => (string)comm.Name == "Peru" && comm.IsRegional),
-            It.IsAny<CancellationToken>()), Times.Once);
-        ctx.Mediator.Verify(m => m.Send(
-            It.Is<JoinCommunityCommand>(j => (string)j.CommunityName == "Peru" && j.UserId == userId),
-            It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    [Fact]
-    [Trait("Verifies", "CMTY-014")]
-    public async Task UserUpdatedDoesNotRecreateExistingSystemCommunities()
-    {
-        var userId = Guid.NewGuid();
-        var ctx = new HandlerContext();
-        ctx.GivenCommunityExists("World");
-        ctx.GivenCommunityExists("Peru");
-
-        await ctx.Saga.Consume(BuildContext(new UserUpdatedEvent(userId, Country: "Peru", IsPublic: true)));
-
-        ctx.Communities.Verify(c => c.SaveCommunity(It.IsAny<Community>(), It.IsAny<CancellationToken>()),
-            Times.Never);
-    }
-
-    [Fact]
     public async Task PhoenixRecordsForACommunityThatDoesNotExistIsAnEmptyBoard()
     {
         var ctx = new HandlerContext();
@@ -2136,7 +2034,8 @@ public sealed class CommunitySagaTests
         public Mock<IBus> Bus { get; } = new();
         public CommunitySaga Saga { get; }
 
-        public HandlerContext(Guid? currentUserId = null, bool isLoggedIn = true)
+        public HandlerContext(Guid? currentUserId = null, bool isLoggedIn = true,
+            FeatureState map = FeatureState.SemiDark)
         {
             var id = currentUserId ?? Guid.NewGuid();
             CurrentUser.SetupGet(u => u.User).Returns(new UserBuilder().WithId(id).Build());
@@ -2157,7 +2056,7 @@ public sealed class CommunitySagaTests
                 It.IsAny<CancellationToken>())).ReturnsAsync(Stats(0, 0));
             Saga = new CommunitySaga(CurrentUser.Object, Communities.Object, Bot.Object, Users.Object,
                 Charts.Object, Scores.Object, Mediator.Object, PlayerStats.Object, DateTime.Object,
-                Localizer.Object, Bus.Object);
+                Localizer.Object, Bus.Object, ACommunityMap.FinderOver(Communities, CurrentUser, map));
         }
 
         private static PlayerStatsRecord Stats(double singlesCompetitive, double doublesCompetitive)

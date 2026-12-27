@@ -419,7 +419,7 @@
   PIU.arrives('.live:not([inert]) [data-begins-by]', box => $(box.dataset.beginsBy, box)?.click());
   PIU.arrives('.live:not([inert])', live => { const box = live.closest('[data-asks-at]'); if (box) PIU.asks($$('.piu-confirm', live)[box.dataset.asksAt]); });
   $$('[data-card]').forEach(place => {
-    const still = $('#components-reconnect-modal').cloneNode(true); for (const name of ['id', 'popover', 'role']) still.removeAttribute(name); $$('[id]', still).forEach((number, at) => { number.removeAttribute('id'); number.textContent = [place.dataset.attempt, 12][at]; });
+    const still = $('#components-reconnect-modal').cloneNode(true); for (const name of ['id', 'popover', 'role']) still.removeAttribute(name); $$('[id]', still).forEach(number => { number.textContent = number.id.endsWith('attempt') ? place.dataset.attempt : 12; number.removeAttribute('id'); });
     Object.assign(still.dataset, { state: place.dataset.card, inline: '' }); if (place.dataset.typed !== undefined) still.dataset.typed = ''; place.replaceWith(still);
   });
   $$('[data-box-of]').forEach(place => { const box = PIU.handBox($(place.dataset.boxOf)); box.dataset.inline = ''; box.removeAttribute('popover'); place.replaceWith(box); });

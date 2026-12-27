@@ -173,11 +173,7 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
             allCompleted.Any(c => !existingTitles.ContainsKey(c.Title)))
             await _bus.Publish(new PlayerTitlesChangedEvent(userId, mix), cancellationToken);
 
-        var highest = allCompleted.Select(t => GetTitleByName(mix, t.Title))
-            .Where(t => t is PhoenixDifficultyTitle).Cast<PhoenixDifficultyTitle>()
-            .OrderByDescending(d => (int)d.Level)
-            .ThenByDescending(d => d.RequiredRating)
-            .FirstOrDefault();
+        var highest = allCompleted.Select(t => GetTitleByName(mix, t.Title)).HighestDifficultyTitle();
         if (highest != null)
             await _titles.SetHighestDifficultyTitle(mix, userId, highest.Name, highest.Level, cancellationToken);
 

@@ -1,0 +1,16 @@
+<div class="piu-stack" data-gap="12">
+    <StatPicks Label="What lights the map" Items="SampleMap.On(_ago)" @bind-Value="_stat">
+        <Covers>@SampleLights.DayOf(_ago)</Covers>
+    </StatPicks>
+    <LightMap Label="Where people play" Places="SampleMap.Places(_stat, _ago)" World="SampleMap.Everywhere(_stat, _ago)" Communities="SampleMap.Around(_stat, _ago)" Legend="SampleMap.Legend"
+              Earned="_stat != SampleStat.Played" OnADay="_ago != null" @bind-Inside="_inside" @bind-Value="_picked" />
+    <DayBars Days="SampleMap.Days(_stat)" Today="SampleLights.Today" Earned="_stat != SampleStat.Played" @bind-Value="_ago" />
+    <p class="piu-text" data-size="note" data-tone="muted">Inside: @SampleMap.NameOf(_inside ?? "world"). Picked: @SampleMap.NameOf(_picked).</p>
+</div>
+
+@code {
+    private SampleStat _stat = SampleStat.Titles;
+    private int? _ago;
+    private string? _inside;
+    private string? _picked;
+}

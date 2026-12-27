@@ -688,91 +688,33 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
     }
 
     public async Task<IReadOnlyList<AccountPlacement>> GetAccountPlacements(MixEnum mix, DateTimeOffset from,
-        DateTimeOffset until, int minimumNames, Guid? userId, PlacementScope scope, CancellationToken ct)
+        DateTimeOffset until, int minimumNames, Guid userId, PlacementScope scope, CancellationToken ct)
     {
         var mixId = MixIds.For(mix);
-        var best = new Dictionary<(Guid, Guid), HeldPlace>();
-        var first = new List<HeldPlace>();
-        await foreach (var held in PlacesByWeek(mixId, from, until, minimumNames, userId, scope, ct))
+        var held = await SmallPieces.ThenRest(async () =>
         {
-            if (held.Place == 1) first.Add(held);
-            if (!best.TryGetValue((held.UserId, held.ChartId), out var kept) || held.Place < kept.Place
-                || (held.Place == kept.Place && held.CompletedAt >= kept.CompletedAt))
-                best[(held.UserId, held.ChartId)] = held;
-        }
-
-        var weeksInFirst = first.ToLookup(h => (h.UserId, h.ChartId), h => h.CompletedAt);
-        return best.Values.Select(h => new AccountPlacement(h.UserId, h.ChartId, h.Place, h.Names, h.NamesInFirst)
-            { WeeksInFirst = weeksInFirst[(h.UserId, h.ChartId)].ToArray() }).ToArray();
-    }
-
-    private async IAsyncEnumerable<HeldPlace> PlacesByWeek(Guid mixId, DateTimeOffset from, DateTimeOffset until,
-        int minimumNames, Guid? userId, PlacementScope scope, [EnumeratorCancellation] CancellationToken ct)
-    {
-        foreach (var (week, boards) in await WeekByWeek(mixId, from, until, userId, ct))
+            await using var database = await _factory.CreateDbContextAsync(ct);
+            var weeks = FinishedWeeks(database, mixId, from, until);
+            var placements = Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope);
+            return await (from tag in TagsOf(database, mixId).Where(tag => tag.UserId == userId)
+                    join p in placements on tag.Id equals p.PlayerId
+                    join week in weeks on p.SnapshotId equals week.Id
+                    join board in ChartBoards(database) on p.LeaderboardId equals board.Id
+                    select new
+                    {
+                        ChartId = board.ChartId!.Value, p.Place, CompletedAt = week.CompletedAt!.Value,
+                        Names = placements.Count(o => o.SnapshotId == p.SnapshotId && o.LeaderboardId == p.LeaderboardId),
+                        NamesInFirst = placements.Count(o => o.SnapshotId == p.SnapshotId
+                            && o.LeaderboardId == p.LeaderboardId && o.Place == 1)
+                    })
+                .ToArrayAsync(ct);
+        }, ct);
+        return held.Where(h => h.Names >= minimumNames).GroupBy(h => h.ChartId).Select(chart =>
         {
-            var places = await SmallPieces.ThenRest(async () =>
-            {
-                await using var database = await _factory.CreateDbContextAsync(ct);
-                return await HeldPlaces(database,
-                        database.Set<OfficialLeaderboardSnapshotEntity>().Where(w => w.Id == week),
-                        PlacementsOn(database, week, boards, scope), TagsOf(database, mixId, userId), minimumNames)
-                    .ToArrayAsync(ct);
-            }, ct);
-            foreach (var held in places) yield return held;
-        }
-    }
-
-    private async Task<IReadOnlyList<(int Week, (int First, int Last) Boards)>> WeekByWeek(Guid mixId,
-        DateTimeOffset from, DateTimeOffset until, Guid? userId, CancellationToken ct)
-    {
-        int[] weeks;
-        await using (var database = await _factory.CreateDbContextAsync(ct))
-        {
-            weeks = userId != null && !await TagsOf(database, mixId, userId).AnyAsync(ct)
-                ? Array.Empty<int>()
-                : await FinishedWeeks(database, mixId, from, until).OrderBy(w => w.CompletedAt).Select(w => w.Id).ToArrayAsync(ct);
-        }
-
-        var pieces = userId == null ? await ChartBoardsInPieces(mixId, ct) : AllBoards;
-        return weeks.SelectMany(week => pieces.Select(boards => (week, boards))).ToArray();
-    }
-
-    private static IQueryable<HeldPlace> HeldPlaces(ChartAttemptDbContext database,
-        IQueryable<OfficialLeaderboardSnapshotEntity> weeks, IQueryable<OfficialLeaderboardPlacementEntity> placements,
-        IQueryable<OfficialPlayerEntity> tags, int minimumNames)
-    {
-        var bigEnough = from p in placements
-            join week in weeks on p.SnapshotId equals week.Id
-            group p by new { p.SnapshotId, p.LeaderboardId }
-            into board
-            where board.Count() >= minimumNames
-            select new
-            {
-                board.Key.SnapshotId, board.Key.LeaderboardId, Names = board.Count(),
-                NamesInFirst = board.Count(p => p.Place == 1)
-            };
-        return from p in placements
-            join tag in tags on p.PlayerId equals tag.Id
-            join week in weeks on p.SnapshotId equals week.Id
-            join board in ChartBoards(database) on p.LeaderboardId equals board.Id
-            join names in bigEnough on new { p.SnapshotId, p.LeaderboardId }
-                equals new { names.SnapshotId, names.LeaderboardId }
-            select new HeldPlace
-            {
-                UserId = tag.UserId!.Value, ChartId = board.ChartId!.Value, Place = p.Place, Names = names.Names,
-                NamesInFirst = names.NamesInFirst, CompletedAt = week.CompletedAt!.Value
-            };
-    }
-
-    private sealed class HeldPlace
-    {
-        public Guid UserId { get; init; }
-        public Guid ChartId { get; init; }
-        public int Place { get; init; }
-        public int Names { get; init; }
-        public int NamesInFirst { get; init; }
-        public DateTimeOffset CompletedAt { get; init; }
+            var best = chart.OrderBy(h => h.Place).ThenByDescending(h => h.CompletedAt).First();
+            return new AccountPlacement(userId, chart.Key, best.Place, best.Names, best.NamesInFirst)
+                { WeeksInFirst = chart.Where(h => h.Place == 1).Select(h => h.CompletedAt).Order().ToArray() };
+        }).ToArray();
     }
 
     private static IQueryable<OfficialLeaderboardSnapshotEntity> FinishedWeeks(ChartAttemptDbContext database,
@@ -784,54 +726,27 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         database.Set<OfficialLeaderboardEntity>()
             .Where(b => b.LeaderboardType == LeaderboardTypes.Chart && b.ChartId != null);
 
-    private static IQueryable<OfficialPlayerEntity> TagsOf(ChartAttemptDbContext database, Guid mixId,
-        Guid? userId = null)
-    {
-        var tags = database.Set<OfficialPlayerEntity>().Where(p => p.MixId == mixId && p.UserId != null);
-        return userId == null ? tags : tags.Where(p => p.UserId == userId);
-    }
-
-    internal const int BoardsCountedAtOnce = 200;
-
-    private static readonly IReadOnlyList<(int First, int Last)> AllBoards = new[] { (0, int.MaxValue) };
-
-    private async Task<IReadOnlyList<(int First, int Last)>> ChartBoardsInPieces(Guid mixId, CancellationToken ct)
-    {
-        await using var database = await _factory.CreateDbContextAsync(ct);
-        var boards = await ChartBoards(database).Where(b => b.MixId == mixId).Select(b => b.Id).Order()
-            .ToArrayAsync(ct);
-        return boards.Chunk(BoardsCountedAtOnce).Select(few => (few[0], few[^1])).ToArray();
-    }
-
-    private static IQueryable<OfficialLeaderboardPlacementEntity> PlacementsOn(ChartAttemptDbContext database,
-        int snapshotId, (int First, int Last) boards, PlacementScope scope)
-    {
-        var (first, last) = boards;
-        return Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope)
-            .Where(p => p.SnapshotId == snapshotId && p.LeaderboardId >= first && p.LeaderboardId <= last);
-    }
+    private static IQueryable<OfficialPlayerEntity> TagsOf(ChartAttemptDbContext database, Guid mixId) =>
+        database.Set<OfficialPlayerEntity>().Where(p => p.MixId == mixId && p.UserId != null);
 
     public async Task<IReadOnlyList<AccountOnBoard>> GetAccountsOnChartBoards(MixEnum mix, DateTimeOffset from,
-        DateTimeOffset until, Guid? userId, PlacementScope scope, CancellationToken ct)
+        DateTimeOffset until, Guid userId, PlacementScope scope, CancellationToken ct)
     {
         var mixId = MixIds.For(mix);
-        var lastWeekOn = new Dictionary<(Guid UserId, Guid ChartId), int>();
-        var pieces = await WeekByWeek(mixId, from, until, userId, ct);
-        foreach (var (week, boards) in pieces)
+        return await SmallPieces.ThenRest(async () =>
         {
-            var names = await SmallPieces.ThenRest(async () =>
-            {
-                await using var database = await _factory.CreateDbContextAsync(ct);
-                return await (from p in PlacementsOn(database, week, boards, scope)
-                        join tag in TagsOf(database, mixId, userId) on p.PlayerId equals tag.Id
-                        join board in ChartBoards(database) on p.LeaderboardId equals board.Id
-                        select new { UserId = tag.UserId!.Value, ChartId = board.ChartId!.Value })
-                    .ToArrayAsync(ct);
-            }, ct);
-            foreach (var name in names) lastWeekOn[(name.UserId, name.ChartId)] = week;
-        }
-
-        return lastWeekOn.Select(on => new AccountOnBoard(on.Key.UserId, on.Key.ChartId, on.Value == pieces[^1].Week)).ToArray();
+            await using var database = await _factory.CreateDbContextAsync(ct);
+            var weeks = FinishedWeeks(database, mixId, from, until);
+            return await (from tag in TagsOf(database, mixId).Where(tag => tag.UserId == userId)
+                    join p in Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope) on tag.Id equals p.PlayerId
+                    join week in weeks on p.SnapshotId equals week.Id
+                    join board in ChartBoards(database) on p.LeaderboardId equals board.Id
+                    group week by board.ChartId!.Value
+                    into chart
+                    select new AccountOnBoard(userId, chart.Key,
+                        chart.Max(week => week.CompletedAt) == weeks.Max(week => week.CompletedAt)))
+                .ToArrayAsync(ct);
+        }, ct);
     }
 
     private const int PlayersReadAtOnce = 25;

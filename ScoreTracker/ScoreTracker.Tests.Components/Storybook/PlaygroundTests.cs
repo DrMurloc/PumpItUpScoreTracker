@@ -105,6 +105,26 @@ public sealed class PlaygroundTests : StorybookTestBase
     }
 
     [Fact]
+    public void NoTwoKnobsTogetherBreakAComponent()
+    {
+        var problems = new List<string>();
+        foreach (var story in Stories.All.Where(story => story.Playground != null))
+        {
+            var playground = story.Playground!;
+            foreach (var (one, other) in playground.Knobs.SelectMany((knob, at) => playground.Knobs.Skip(at + 1).Select(next => (knob, next))))
+            foreach (var (way, otherWay) in WaysOf(playground, one).SelectMany(_ => WaysOf(playground, other), (way, otherWay) => (way, otherWay)))
+            {
+                var refusal = Record.Exception(() => Render(playground.Draw(new Turned(playground.Knobs) { [one.Name] = way, [other.Name] = otherWay })));
+                if (refusal != null) problems.Add($"{story.Title}, {one.Label} {way} and {other.Label} {otherWay}: {refusal.Message}");
+            }
+
+            DisposeComponents();
+        }
+
+        Problems.None(problems);
+    }
+
+    [Fact]
     public void EveryKnobTurnsSomething()
     {
         Problems.None(Stories.All.Where(story => story.Playground != null).SelectMany(story => story.Playground!.Knobs
@@ -125,6 +145,14 @@ public sealed class PlaygroundTests : StorybookTestBase
         return others.Select(other => new Turned(playground.Knobs) { [knob.Name] = other })
             .Any(turned => playground.Write(turned) != playground.Write(start) || Render(playground.Draw(turned)).Markup != Render(playground.Draw(start)).Markup);
     }
+
+    private static IEnumerable<string> WaysOf(Playground playground, Knob knob) => playground.LookOf(knob) switch
+    {
+        KnobLook.Switch => ["true", "false"],
+        KnobLook.Slider => [$"{knob.From}", $"{knob.To}"],
+        KnobLook.Box => ["12", knob.Start],
+        _ => knob.Options
+    };
 
     private static string CodeOf(IRenderedFragment play) => play.Find(".play-code code").TextContent;
 

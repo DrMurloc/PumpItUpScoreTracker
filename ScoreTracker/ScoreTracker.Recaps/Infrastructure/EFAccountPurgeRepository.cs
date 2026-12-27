@@ -8,7 +8,7 @@ namespace ScoreTracker.Recaps.Infrastructure;
 internal sealed class EFAccountPurgeRepository(IDbContextFactory<ChartAttemptDbContext> factory)
     : IAccountPurgeRepository
 {
-    internal static readonly Type[] UserOwned = { typeof(RecapEntity) };
+    internal static readonly Type[] UserOwned = { typeof(RecapEntity), typeof(RecapPartEntity) };
 
     public Task DeleteAllForUser(Guid userId, CancellationToken cancellationToken = default)
     {

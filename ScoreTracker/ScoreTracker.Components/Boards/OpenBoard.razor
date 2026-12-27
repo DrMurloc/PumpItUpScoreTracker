@@ -1,0 +1,124 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("One look, for the one board that’s open. A chart’s name is a link to the chart, and its picture is part of the name. A `Board` in it leaves out its head and its key.")]
+@attribute [AnswersKey("Tab", "The name, the buttons, then the players.")]
+@attribute [AnswersKey("Enter", "On the name: opens the chart.")]
+@inject IStringLocalizer L
+
+<article @attributes="More" class="piu-openboard" data-chart="@Chart?.Id" aria-label="@Whole">
+    @if (Light is { } light)
+    {
+        <img class="light" src="@light.ImagePath" alt="" decoding="async" aria-hidden="true" />
+    }
+    <div class="stage">
+        @if (Chart != null)
+        {
+            @GameMarks.Slice(Chart.Song, true)
+        }
+        else if (Pictures.Count > 0)
+        {
+            <div class="art" data-many aria-hidden="true">@foreach (var picture in Pictures.Take(MostPictures)) {<span>@GameMarks.Slice(picture.Song, true)</span>}</div>
+        }
+        <div class="song">
+            @if (Chart != null)
+            {
+                @Bubble.Of(Chart, Chart.Mix).Drawn(L)
+            }
+            else if (Lead != null)
+            {
+                <p class="lead">@Lead</p>
+            }
+            <div class="titles">
+                @foreach (var (words, whose) in Groups.Each(group => group == null ? Eyebrow : EyebrowIn?.GetValueOrDefault(group.Id) ?? Eyebrow))
+                {
+                    @if (words != null)
+                    {
+                        <p @attributes="whose" class="piu-eyebrow">@words</p>
+                    }
+                }
+                <h2 data-long="@Long">@if (Chart != null) {<a class="name" href="@($"/Chart/{Chart.Id}")"><span translate="no">@Name</span>@IconArt.Draw(IconName.Next)<span class="piu-hide">, @Bubble.Of(Chart, Chart.Mix).Aloud(L), @L["about this chart"]</span></a>} else {@Name}</h2>
+            </div>
+        </div>
+        @if (Actions != null)
+        {
+            <div class="acts">@Actions</div>
+        }
+    </div>
+    @if (Story != null)
+    {
+        <p class="story">@Story</p>
+    }
+    <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+    @if (Foot != null)
+    {
+        <div class="after">@Foot</div>
+    }
+</article>
+
+@code {
+    private const int MostPictures = 8;
+    private const int LongName = 15;
+    private const int LongestName = 24;
+
+    [Parameter]
+    [Says("Gives the picture, the bubble and the name. Without one the board has a `Title` and `Pictures`.")]
+    public Chart? Chart { get; set; }
+
+    [Parameter]
+    [Says("The name of a board that isn’t a chart’s, such as “Combined”.")]
+    public string? Title { get; set; }
+
+    [Parameter]
+    [Says("Up to eight charts whose jackets stand side by side in place of one picture. The first one lights the board.")]
+    public IReadOnlyList<Chart> Pictures { get; set; } = [];
+
+    [Parameter]
+    [Says("The small line over the name: “19 players, 7 since yesterday”.")]
+    public string? Eyebrow { get; set; }
+
+    [Parameter]
+    [Says("The groups its page can narrow to, and the one that’s picked. A `Board` in it then shows only that group, placed among themselves. What else only some of them have carries `Groups.Only(ids)`.")]
+    public PlayerGroups? Groups { get; set; }
+
+    [Parameter]
+    [Says("What the small line says in a group, by the group’s `Id`: “2 of 19 players”.")]
+    public IReadOnlyDictionary<string, string>? EyebrowIn { get; set; }
+
+    [Parameter]
+    [Says("One line about what just happened on it: a face, and in a `<span>` what that player did and when. A name in it is a `<b>`, and what steps back is a `<small>`.")]
+    public RenderFragment? Story { get; set; }
+
+    [Parameter]
+    [Says("What stands before the name of a board without a chart: your place on it, and in a `<small>` of how many.")]
+    public RenderFragment? Lead { get; set; }
+
+    [Parameter]
+    [Says("Small buttons on the picture.")]
+    public RenderFragment? Actions { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("A `Board`, or an `OpenPlace` when nobody is on it.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("What follows the rows, such as `EarlierScores`, and a `SignKey` last.")]
+    public RenderFragment? Foot { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string? Name => Chart?.Song.Name.ToString() ?? Title;
+
+    private string? Whole => Chart == null ? Title : $"{Name}, {Bubble.Of(Chart, Chart.Mix).Aloud(L)}";
+
+    private Song? Light => (Chart ?? (Pictures.Count > 0 ? Pictures[0] : null))?.Song;
+
+    private string? Long => (Name ?? "").EnumerateRunes().Count() switch
+    {
+        > LongestName => "more",
+        > LongName => "some",
+        _ => null
+    };
+}

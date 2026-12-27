@@ -171,12 +171,12 @@ else
             throw new InvalidOperationException($"{string.Join(" and ", alike.Select(key => $"“{key.Words}”"))} have one color, {alike.Key}. A color is how a bar finds its words.");
         var faint = keys.FirstOrDefault(key => key.Mark == Mark.Faint)?.Words;
         var areNamed = named.Count > 0 && _bars.HaveParts;
-        if (areNamed) named.AddRange(_bars.Colors.Except(named.Select(ColorOf)).Select(color => new GraphKey(Mark.Bar, L["Other"], color)));
+        if (areNamed) named.AddRange(_bars.Colors.Except(named.Select(ColorOf)).Select(color => new GraphKey(Mark.Bar, L["Graph: Other"], color)));
         var haveSums = !_bars.GoBothWays && !_bars.AreEven;
         return new GraphNumbers
         {
             Kind = "bar", HasCents = axis.HasCents, Lies = Horizontal && !_bars.AreBlocks, StartsAt = _foot is { } foot ? Written.Number(foot) : null,
-            Heads = [BarHead, .. !areNamed ? [axis.Name ?? L["Amount"]] : named.Select(key => key.Words), .. areNamed && haveSums ? new string[] { L["All"] } : []],
+            Heads = [BarHead, .. !areNamed ? [axis.Name ?? L["Amount"]] : named.Select(key => key.Words), .. areNamed && haveSums ? new string[] { L["Graph: All"] } : []],
             Rows = _bars.All.Select((bar, at) => new GraphRow(_bars.NameOf(at) + (bar.Off && faint != null ? $", {Uncapitalized(faint)}" : ""),
                 [.. !areNamed ? [Alone(bar, axis)] : named.Select(key => axis.Say(bar.AmountIn(ColorOf(key)))), .. areNamed && haveSums ? new[] { Alone(bar, axis) } : []])).ToArray(),
             Keys =

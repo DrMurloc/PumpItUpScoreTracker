@@ -72,7 +72,6 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
     public async Task SaveEntryRoundTripsTheTrustSource()
     {
         var manual = new WeeklyTournamentEntry(Guid.NewGuid(), Guid.NewGuid(), 900000,

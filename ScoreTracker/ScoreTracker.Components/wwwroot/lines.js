@@ -66,7 +66,7 @@
   };
   const lay = picture => {
     const svg = picture.querySelector(LINES), at = svg?.getBoundingClientRect(); if (!at?.width) return;
-    const scale = picture.getBoundingClientRect().width / picture.offsetWidth, across = x => (x - at.left) / scale, down = y => (y - at.top) / scale;
+    const wide = picture.getBoundingClientRect().width, scale = Math.abs(wide - picture.offsetWidth) < 1 ? 1 : wide / picture.offsetWidth, across = x => (x - at.left) / scale, down = y => (y - at.top) / scale;
     const box = el => { const { left, right, top, bottom } = el.getBoundingClientRect(); return { left: across(left), right: across(right), top: down(top), bottom: down(bottom), middle: down((top + bottom) / 2) }; };
     const isMap = picture.matches(MAP), way = +getComputedStyle(svg).getPropertyValue('--way'); paint(svg, isMap ? betweenTheStops(picture, box, way < 2) : toTheRows(picture, box, way < 1));
   };

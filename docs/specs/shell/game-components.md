@@ -49,15 +49,21 @@ MUST stand in the same room.
 - **THEN** "S21" stands where the bubble would be, and nothing around it moved
 
 ### Requirement: GAMELIB-003 A player's mark says who they are to you
-A player's name MUST lead to their page, unless they are private, when it is only a name and nothing says why. The reader
-MUST be marked with the word "You", which MUST NOT stand for anyone else, and a rival and someone from the reader's
-communities each with a sign of their own.
+A player's name MUST lead to their page, unless they are private, when it is only a name and nothing says why. The
+reader MUST be marked with the word "You", which MUST NOT stand for anyone else, and a rival and someone from the
+reader's communities each with a sign of their own. On a page that marks countries, somebody who is neither MUST have
+the reader's flag after the name when their country is the same.
 
 #### Scenario: a private player on a board
 - **GIVEN** PlayerEight is private
 - **WHEN** someone else sees their name on a board
 - **THEN** the name is there, and it isn't a link
 - **AND** nothing says that they are private
+
+#### Scenario: somebody from your country
+- **GIVEN** PlayerFifteen and PlayerSixteen both have Peru as their country and share nothing else
+- **WHEN** PlayerFifteen sees PlayerSixteen's name on a page that marks countries
+- **THEN** the flag of Peru stands after it
 
 ### Requirement: GAMELIB-004 A chart's border is about you
 The border around a chart MUST say what the chart is to the reader, as the table says, with the upper line winning where
@@ -199,3 +205,55 @@ swipe and the arrow keys MUST pass it by, and a press MUST still open it.
 - **GIVEN** Stardream D16 is switched off, between Tropicanic S16 and Ghost Bloody Train S15
 - **WHEN** somebody swipes on from Tropicanic S16
 - **THEN** Ghost Bloody Train S15 opens
+
+### Requirement: GAMELIB-020 An older score is never taken for an entry
+A score from before a board began MUST stand under the board and not in it, with the day it was set where a place
+would be, and MUST NOT have a place. Of more than four, the first four MUST show, with a button that says how many
+more there are.
+
+#### Scenario: 33 older scores
+- **GIVEN** a board with one entry, and 33 older scores to go with it
+- **WHEN** it is shown
+- **THEN** four of them stand under it, each with its day
+- **AND** a button reads "29 more"
+
+### Requirement: GAMELIB-021 A board with nobody on it is an open first place
+A board nobody is on MUST say that first place is open, or which group has nobody on it, with the one thing to do
+about it where there is one. It MUST NOT look like a list that couldn't be loaded (see LIB-010).
+
+#### Scenario: a chart nobody has played
+- **GIVEN** nobody has an entry on Catastrophe S18
+- **WHEN** PlayerOne, who can record a score there, opens its board
+- **THEN** it says "First place is open", with a button to record
+
+### Requirement: GAMELIB-029 A field of faces puts the last to play in the middle
+A field of faces MUST put the player who played last in the middle and the others further out the longer ago they
+played, MUST draw a player without a recent day as a small light, and MUST be reachable face by face with the
+keyboard. A press beside a face MUST pick the nearest one. Eight players or fewer MUST each get a line of 28 days with
+the days they played lit.
+
+#### Scenario: four friends
+- **GIVEN** a community of four
+- **WHEN** its field is drawn
+- **THEN** there are four lines of 28 days, the last to play first
+
+### Requirement: GAMELIB-030 The map of lights names every place and can be used without a mouse
+The map of lights MUST draw as many lights for a place as it is told, bright, lit or dim as it is told, and MUST NOT
+say whose a light is. Each place MUST be a button named after the place, its members and its number, on at least 34 by
+34 pixels, and the arrow keys MUST go from one to the next. No two names MUST overlap: one that has no room MUST be
+shortened to letters. A press between two places MUST go to the nearer one.
+
+#### Scenario: a name without room
+- **GIVEN** two places whose names would touch on a phone
+- **WHEN** the map is drawn
+- **THEN** the smaller one shows its letters, and a screen reader still says its name
+
+### Requirement: GAMELIB-031 Coming closer keeps the same lights
+A press on a place that has an inside MUST come closer: its lights MUST move to the places inside it and the others
+MUST leave. "← World" and Escape MUST go back. The stat, the day and a picked community MUST stay as they are. For a
+reader who asked for less motion the other level MUST stand there at once.
+
+#### Scenario: into Europe
+- **GIVEN** the map shows the world with titles picked
+- **WHEN** the reader presses Europe
+- **THEN** the map shows Europe's countries, each with its number of titles

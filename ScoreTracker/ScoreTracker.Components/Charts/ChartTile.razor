@@ -66,7 +66,7 @@ else
     private string Aloud => string.Join(", ", new string?[]
     {
         Item.Chart.Song.Name, Bubble.Of(Item.Chart, Item.Mix).Aloud(L), Item.ShowScore ? _score?.Aloud(L) ?? L["Not played"].Value : null,
-        _state is ChartState.None or ChartState.Played ? null : _state.Words(L), Item.Note, Part == null ? Shown : null, Item.Picked && !OnOpen.HasDelegate ? L["Picked"].Value : null, Item.Off ? L["Off"].Value : null
+        _state is ChartState.None or ChartState.Played ? null : _state.Words(L), Item.Note, Part == null ? Shown : null, Item.Picked && !OnOpen.HasDelegate ? L["Library: Picked"].Value : null, Item.Off ? L["Library: Off"].Value : null
     }.OfType<string>());
 
     private RenderFragment Inside => @<text><span class="piu-hide">@Aloud@(Part == null ? null : ", ")</span>@GameMarks.Cover(Item.Chart.Song)@((Bubble.Of(Item.Chart, Item.Mix) with { Glow = Item.Glow, IsOff = Item.Off }).Drawn(L))@if (Item.List?.Corner is { } corner) {<span class="corner">@corner</span>}@if (_score is { Letter: { } letter }) {<span class="grade" aria-hidden="true">@GameMarks.Letter(letter, Item.Mix, _score.IsBroken, false)</span>}@if (Part != null) {<span class="piu-value">@Part</span>} else if (Shown != null) {<ValueTag Value="@Shown" Hollow="@(Value == null && Item.IsHollow)" aria-hidden="true" />}@if (Item.Picked) {<span class="pick">@IconArt.Draw(IconName.Done)</span>}</text>;

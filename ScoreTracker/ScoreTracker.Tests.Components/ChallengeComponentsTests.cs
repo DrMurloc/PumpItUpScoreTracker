@@ -41,7 +41,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
         new(userId, chartId, score, PhoenixPlate.SuperbGame, false, null, 18.0);
 
     [Fact]
-    [Trait("Verifies", "DAILY-009")]
     public void DailyRailCardShowsTheMidnightEmptyStateWithoutABoard()
     {
         var cut = RenderComponent<DailyStepRailCard>(p => p
@@ -53,7 +52,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DAILY-009")]
     public void DailyRailCardWearsTheLimboTreatmentOnLimboDays()
     {
         var chart = MakeChart("Butterfly", ChartType.Single, 3);
@@ -84,7 +82,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     [InlineData(new[] { 1, 2, 3, 4, 5, 5, 7, 8, 9 }, 7, new[] { "1", "2", "3", "4", "5", "1 more", "you 7" })]
     [InlineData(new[] { 1, 1, 1, 1, 1, 6, 7, 8, 9 }, 6, new[] { "1", "1", "1", "1", "1", "you 6" })]
     [InlineData(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, 3, new[] { "1", "2", "you 3", "4", "5" })]
-    [Trait("Verifies", "DAILY-009")]
     public void DailyRailCardSaysHowManyStandBetweenFifthAndYou(int[] places, int mine, string[] lines)
     {
         var chart = MakeChart();
@@ -104,7 +101,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "DAILY-007")]
-    [Trait("Verifies", "DAILY-009")]
     public void DailyRailCardWearsTheWidgetIconPair()
     {
         var chart = MakeChart();
@@ -155,7 +151,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "WEEKLY-015")]
-    [Trait("Verifies", "WEEKLY-020")]
     public void MonthlyRailCardRendersAllFourBoardsWithOnlyTheActiveVisible()
     {
         var view = new MonthlyLeaderboardView(new[] { MonthlyRow(1, MakeUser(), 3137) }, 1, 4, null, null);
@@ -263,7 +258,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
     public void WeeklyGridRendersTheDensityVariantItIsGiven()
     {
         var chart = MakeChart();
@@ -278,8 +272,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
-    [Trait("Verifies", "WEEKLY-013")]
     public void WeeklyCardMarksSuggestedWithTheBorderAttributeAndShowsTheUnplayedDash()
     {
         var chart = MakeChart();
@@ -295,7 +287,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-011")]
     public void WeeklyCardShipsBothWorldsOnItsRows()
     {
         var chart = MakeChart();
@@ -365,7 +356,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
         .Select(p => (995_000 - p * 4_000, aboveTheBand.Contains(p) ? AboveTheBand : InTheBand)).ToArray();
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
     public void WeeklyCardSaysHowManyStandBetweenThirdAndTenth()
     {
         var cut = WeeklyCard(mine: 9, FourteenApart());
@@ -374,7 +364,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
     public void WeeklyCardPutsFourthStraightUnderThird()
     {
         var cut = WeeklyCard(mine: 3, FourteenApart());
@@ -384,7 +373,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
     public void SharingThirdPlaceLeavesNobodyOut()
     {
         var cut = WeeklyCard(mine: 3, (1_000_000, InTheBand), (992_080, InTheBand), (987_289, InTheBand),
@@ -395,7 +383,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
     public void ASecondThirdPlaceAlreadyOnTheCardIsNotLeftOut()
     {
         var cut = WeeklyCard(mine: 4, (994_997, AboveTheBand), (994_627, AboveTheBand), (994_024, InTheBand),
@@ -406,7 +393,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
     public void ASecondThirdPlaceMissingFromTheCardIsCounted()
     {
         var cut = WeeklyCard(mine: 4, (965_444, InTheBand), (952_525, InTheBand), (930_523, AboveTheBand),
@@ -416,7 +402,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
     public void WithRelevantPlayersTheLineCountsOnlyTheBand()
     {
         var cut = WeeklyCard(mine: 9, FourteenApart(aboveTheBand: [1, 3, 7]));
@@ -426,7 +411,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
     public void OutsideTheBandRelevantPlayersDrawsNoLine()
     {
         var cut = WeeklyCard(mine: 9, FourteenApart(aboveTheBand: [1, 10]));
@@ -436,7 +420,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-010")]
     public void WeeklyGridEmptyStateNamesTheMondayRotation()
     {
         var cut = RenderComponent<WeeklyBoardGrid>(p => p
@@ -464,7 +447,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DAILY-012")]
     public void HistoryEmptyStateNamesTheAction()
     {
         var cut = RenderComponent<DailyStepHistory>(p => p
@@ -475,7 +457,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DAILY-012")]
     public void HistoryTagsLimboDays()
     {
         var chart = MakeChart();

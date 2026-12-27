@@ -1,0 +1,8 @@
+<div class="piu-stack" data-gap="12">
+    <DayBars Days="SampleLights.Days()" Today="SampleLights.Today" @bind-Value="_ago" />
+    <p class="piu-text" data-size="note" data-tone="muted">The page shows: @SampleLights.DayOf(_ago)</p>
+</div>
+
+@code {
+    private int? _ago = 17;
+}

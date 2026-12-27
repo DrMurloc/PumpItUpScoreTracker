@@ -49,6 +49,7 @@ public interface IUserRepository
 
     Task CreateCountry(CountryRecord country, CancellationToken cancellationToken = default);
     Task<Uri?> GetCountryImage(Name countryName, CancellationToken cancellationToken = default);
+    Task<IReadOnlyDictionary<Name, Uri>> GetCountryImages(CancellationToken cancellationToken = default);
     Task<IEnumerable<CountryRecord>> GetCountries(CancellationToken cancellationToken = default);
 
     Task<PlayerbaseCounts> GetPlayerbaseCounts(CancellationToken cancellationToken = default);

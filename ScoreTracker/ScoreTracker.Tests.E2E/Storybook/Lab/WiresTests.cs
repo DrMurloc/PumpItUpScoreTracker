@@ -53,6 +53,22 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "WIRE-001")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
+    public async Task OnALongBoardWhoseWidthIsNoWholeNumberTheLastLineStillEndsAtItsRow(Engine engine)
+    {
+        await OpenWiresAsync(engine);
+        await ExpectLinesAsync(7);
+
+        await Page.EvaluateAsync("""() => { const board = document.getElementById('board'); board.style.width = '320.4px'; board.querySelector('.ends').style.paddingTop = '3000px'; }""");
+        await FramesAsync(3);
+
+        var astray = await Page.EvaluateAsync<double>("astray()");
+        Assert.True(astray < AHair, $"a line was {astray:0.0} pixels from where it belongs");
+    }
+
+    [Theory]
+    [Trait("Verifies", "WIRE-001")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
     public async Task ALineMovesOnlyAfterAPressAndKeepsItsPlaceThroughEveryRedraw(Engine engine)
     {
         await OpenWiresAsync(engine, "?late=true");

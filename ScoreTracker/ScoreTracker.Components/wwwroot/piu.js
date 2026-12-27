@@ -15,7 +15,8 @@
   const show = el => {
     const name = el.dataset.tip; if (!name) return;
     tip ??= Object.assign(document.createElement('div'), { className: 'piu-tip', popover: 'manual' }); tip.setAttribute('aria-hidden', 'true');
-    document.body.append(tip); tip.textContent = name; try { tip.showPopover(); } catch { return; }
+    if (tip.textContent !== name) tip.textContent = name;
+    if (!isOpen()) { document.body.append(tip); try { tip.showPopover(); } catch { return; } }
     const at = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, above = at.top > h + 14;
     tip.style.left = `${Math.max(8, Math.min(at.left + at.width / 2 - w / 2, innerWidth - w - 8))}px`; tip.style.top = `${above ? at.top - h - 7 : at.bottom + 7}px`;
   };
@@ -71,7 +72,7 @@
     if (e.newState === 'open') place(box, by); by.setAttribute('aria-expanded', String(e.newState === 'open'));
   }, true);
 
-  const EVENTS = ['openchanged', 'folderpicked', 'writing', 'tickasked', 'picked', 'filegiven', 'savestopped', 'savetouched', 'chartopened', 'switched'], said = new Map();
+  const EVENTS = ['openchanged', 'folderpicked', 'writing', 'tickasked', 'picked', 'filegiven', 'savestopped', 'savetouched', 'chartopened', 'switched', 'lightpicked'], said = new Map();
   document.addEventListener('DOMContentLoaded', () => EVENTS.forEach(name => window.Blazor?.registerCustomEventType(name, { createEventArgs: e => e.detail })));
   const say = ({ to, id, open }) => to.dispatchEvent(new CustomEvent('openchanged', { bubbles: true, detail: { id, open } }));
   const tell = (to, id, open) => { const last = { to, id, open }; said.set(`${to.id}/${id}`, last); say(last); };
@@ -94,5 +95,14 @@
     ask(by.dataset.asks, open);
   });
 
-  window.PIU = { arrives, openerOf, spotOf, place, tell, forget, afterADrop };
+  const isPlain = e => e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
+  const A_FRAME = 300, NO_FRAMES = 60; let followed = null, isLeaving = false;
+  const follow = link => {
+    let isOver = false; const go = () => { if (isOver) return; isOver = true; followed = link; link.click(); followed = null; isLeaving = true; };
+    requestAnimationFrame(() => setTimeout(go)); setTimeout(go, isLeaving ? NO_FRAMES : A_FRAME);
+  };
+  const isFollowed = link => link === followed, isOnItsWay = () => isLeaving;
+  addEventListener('pageshow', () => { isLeaving = false; });
+
+  window.PIU = { arrives, openerOf, spotOf, place, tell, forget, afterADrop, isPlain, follow, isFollowed, isOnItsWay };
 })();
