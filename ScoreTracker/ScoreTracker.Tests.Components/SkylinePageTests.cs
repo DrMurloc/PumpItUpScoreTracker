@@ -359,6 +359,24 @@ public sealed class SkylinePageTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "SESSION-004")]
+    public async Task PickingTheOneThatIsStillShownTakesTheLastPickBack()
+    {
+        FourNights();
+        var page = Live();
+        var slow = new TaskCompletionSource<IEnumerable<ScoreHighlightRecord>>();
+        Mediator.SetupSequence(m => m.Send(It.IsAny<GetScoreHighlightsForSessionsQuery>(), It.IsAny<CancellationToken>())).Returns(slow.Task).ReturnsAsync([]);
+
+        var away = page.Find(".piu-strip").TriggerEventAsync("onlightpicked", new LightPickedEventArgs { Number = 1, To = "0" });
+        var back = page.Find(".piu-strip").TriggerEventAsync("onlightpicked", new LightPickedEventArgs { Number = 2, To = "3" });
+        slow.SetResult([]);
+        await Task.WhenAll(away, back);
+
+        Assert.StartsWith("Session 4", Title(page));
+        Assert.Equal(("2", "3"), (page.Find(".piu-strip").GetAttribute("data-hears"), page.Find(".piu-strip").GetAttribute("data-holds")));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSION-004")]
     public async Task ThePlaysFromBeforeSessionsWereKeptCannotBePicked()
     {
         FourNights();

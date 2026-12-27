@@ -36,7 +36,7 @@
     {
         _picked = SessionsAddress.SessionIn(Nav.Uri);
         if (Reader?.Id == Player) _captured = UiHub.Subscribe<ScoreHighlightsCapturedEvent>(UiTopics.User(Player), _ => InvokeAsync(ReadAgainAsync));
-        _answers = await ReadAsync();
+        await AloneAsync(async () => _answers = await ReadAsync());
         if (_answers == null) Nav.NavigateTo("/");
     }
 
@@ -58,7 +58,7 @@
             return;
         }
 
-        if (id == _answers!.Shown?.Id) return;
+        if (id == (_picked ?? _answers!.Shown?.Id)) return;
         _picked = id;
         var mine = ++_picks;
         await AloneAsync(async () =>
