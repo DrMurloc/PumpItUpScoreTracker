@@ -137,12 +137,12 @@ public sealed class ScoreTests : ComponentTestBase
 
     public static TheoryData<StageEnd, string> Ends => new()
     {
-        { new StageEnd(47), "Stage break · 47% in" },
+        { new StageEnd(47), "Stage break\u00a0· 47% in" },
         { new StageEnd(null), "Stage break" },
-        { new StageEnd(12, StageBreakCause.WalkedOff), "Walk off · 12% in" },
+        { new StageEnd(12, StageBreakCause.WalkedOff), "Walk off\u00a0· 12% in" },
         { new StageEnd(null, StageBreakCause.WalkedOff), "Walk off" },
-        { new StageEnd(30, new StageBreakCause(true, null, null)) { MaybeTheOtherPad = true }, "Stage break · likely a Pass command on the other pad" },
-        { new StageEnd(30, new StageBreakCause(true, null, null)), "Stage break · couldn't determine what caused stage break" }
+        { new StageEnd(30, new StageBreakCause(true, null, null)) { MaybeTheOtherPad = true }, "Stage break\u00a0· likely a Pass command on the other pad" },
+        { new StageEnd(30, new StageBreakCause(true, null, null)), "Stage break\u00a0· couldn't determine what caused stage break" }
     };
 
     [Theory]

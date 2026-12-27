@@ -9,6 +9,9 @@ namespace ScoreTracker.Components;
 
 internal sealed record DrawnScore(ScoreEntry Value, MixEnum Mix, ScoreParts Show = ScoreParts.Full)
 {
+    private const string Dot = " · ";
+    private const string DotOnTheFirstLine = "\u00a0· ";
+
     public bool HasEnded => Value.End != null;
 
     public bool IsBroken => Value.Result.IsBroken;
@@ -76,7 +79,7 @@ internal sealed record DrawnScore(ScoreEntry Value, MixEnum Mix, ScoreParts Show
         builder.AddAttribute(2, "data-word", "");
         builder.AddAttribute(3, "data-ended", "");
         if (end.Cause.IsNamed) Command(builder, end, l);
-        else builder.AddContent(4, WordsFor(end, l));
+        else builder.AddContent(4, WordsFor(end, l).Replace(Dot, DotOnTheFirstLine));
         builder.CloseElement();
     };
 

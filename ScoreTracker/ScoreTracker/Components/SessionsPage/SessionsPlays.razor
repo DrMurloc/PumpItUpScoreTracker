@@ -1,0 +1,99 @@
+@using ScoreTracker.EventCompetition.Contracts
+@using ScoreTracker.Web.Services.Theming
+
+<section class="sn-part sn-plays" data-sn-plays tabindex="-1" aria-label="@L["Sessions: Plays"]">
+    <SectionHead Title="@L["Sessions: Plays"]" Count="Answers.Shown!.Plays" Help="@ColorsExplained" Note="@_history.WhenAndWhere(Answers.Shown)" />
+    <ChoiceChips T="PlayKind" aria-label="@L["Which plays"]" Items="_kinds" Values="_open" ValuesChanged="NarrowAsync" />
+    <div class="sn-two">
+        @foreach (var half in _halves)
+        {
+            <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0" aria-label="@_words.NameOf(Open)">
+                @foreach (var (play, isJoined, isLate) in half)
+                {
+                    <PlayRow @key="play.At" Play="play" Joined="isJoined" Late="isLate" Words="_words" Mix="Answers.Skyline.Mix" Standings="Later.Standings" Colors="Colors" IsYours="Answers.IsYours" OnChart="@(IsLive ? EventCallback.Factory.Create<Chart>(this, chart => _dialogs!.OpenChart(chart)) : default)" OnBoard="request => _dialogs!.OpenBoard(request)" OnBreakdown="score => _dialogs!.OpenBreakdown(score)" />
+                }
+            </div></div>
+        }
+    </div>
+    <div class="sn-after" data-prompts="@(Answers.IsYours && !Answers.Skyline.Mix.UsesLegacyScoring() ? "" : null)">
+        @if (_left > 0 || _late > 0)
+        {
+            <Button data-sn-more data-few="@(_left == 0 ? "" : null)" OnClick="() => Draw(_presses + 1)">@(_left > More ? L["Show 50 more of {0}", _many.ToString("N0")] : L["Sessions: Show all {0}", _many.ToString("N0")])</Button>
+        }
+        @if (Later.March?.Recorded is { } recorded)
+        {
+            <Button Kind="Kind.Quiet" Icon="IconName.Timer" Href="@MoMText.SessionPath(recorded.SessionId)">@L["March of Murlocs session"]: @L["{0} on {1}", PlaceText.Ordinal(recorded.Place, L), recorded.ChartType == ChartType.Single ? L["Singles"] : L["Doubles"]] · @L["{0} points", recorded.TotalScore.ToString("N0")]</Button>
+        }
+        else if (Later.March?.RecordBoardId is { } board)
+        {
+            <Button Kind="Kind.Quiet" Icon="IconName.Timer" Href="@MoMText.RecordPath(board)">@L["Sessions: Record as a March of Murlocs session"]</Button>
+        }
+    </div>
+    @if (IsLive)
+    {
+        <PlayDialogs @ref="_dialogs" Player="Answers.Player.Id" Mix="Answers.Skyline.Mix" Charts="Answers.Skyline.Charts" />
+    }
+</section>
+
+@code {
+    private const int AtFirst = 8;
+    private const int AtFirstOnAPhone = 5;
+    private const int More = 50;
+    private const int EnoughForTwo = 4;
+
+    private PlayDialogs? _dialogs;
+    private PlayWords _words = null!;
+    private HistoryWords _history = null!;
+    private IReadOnlyList<Choice<PlayKind>> _kinds = [];
+    private IReadOnlySet<PlayKind> _open = new HashSet<PlayKind>();
+    private IReadOnlyList<(SessionPlay Play, bool IsJoined, bool IsLate)[]> _halves = [];
+    private SessionsAnswers? _drawn;
+    private int _presses;
+    private int _many;
+    private int _left;
+    private int _late;
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public LaterAnswers Later { get; set; } = LaterAnswers.None;
+
+    [Parameter] public ScoreColorSettings Colors { get; set; } = ScoreColorSettings.Default;
+
+    [Parameter] public bool IsLive { get; set; }
+
+    [Parameter] public PlayKind? Picked { get; set; }
+
+    [Parameter] public EventCallback<PlayKind> PickedChanged { get; set; }
+
+    private PlayKind Open => _open.Single();
+
+    private HelpText? ColorsExplained => Answers.Plays.Of(PlayKind.All).All(play => play.Measured == null) ? (HelpText?)null
+        : Answers.IsYours ? L["A score takes the color of its place among your peers who have a score on that chart."].Value
+        : L["A score takes the color of its place among their peers who have a score on that chart."].Value;
+
+    protected override void OnParametersSet()
+    {
+        var kinds = Answers.Plays.Kinds.ToArray();
+        var open = Picked is { } picked && kinds.Contains(picked) ? picked : kinds[0];
+        var isTheSameList = _drawn?.Shown?.At == Answers.Shown!.At && _open.Contains(open);
+        if (ReferenceEquals(_drawn, Answers) && isTheSameList) return;
+        _drawn = Answers;
+        (_words, _history) = (new PlayWords(L, Answers), new HistoryWords(L, Answers.Skyline));
+        _kinds = kinds.Select(kind => new Choice<PlayKind>(kind, _words.NameOf(kind)) { Count = Answers.Plays.Of(kind).Count }).ToArray();
+        _open = new HashSet<PlayKind> { open };
+        Draw(isTheSameList ? _presses : 0);
+    }
+
+    private void Draw(int presses)
+    {
+        _presses = presses;
+        var plays = Answers.Plays.Of(Open);
+        var shown = plays.Take(AtFirst + presses * More).Select((play, at) => (Play: play, IsJoined: at > 0 && plays[at - 1].Chart.Id == play.Chart.Id, IsLate: presses == 0 && at >= AtFirstOnAPhone)).ToArray();
+        (_many, _left, _late) = (plays.Count, plays.Count - shown.Length, shown.Count(row => row.IsLate));
+        var middle = shown.Length < EnoughForTwo ? shown.Length : (shown.Length + 1) / 2;
+        while (middle < shown.Length && shown[middle].IsJoined) middle++;
+        _halves = new[] { shown[..middle], shown[middle..] }.Where(half => half.Length > 0).ToArray();
+    }
+
+    private Task NarrowAsync(IReadOnlySet<PlayKind> picked) => picked.Except(_open).ToArray() is [var kind, ..] ? PickedChanged.InvokeAsync(kind) : Task.CompletedTask;
+}

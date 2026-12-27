@@ -68,7 +68,7 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
         var asked = await fixture.Statements.During(async () => answer = await _browser.APIRequest.GetAsync(Address));
 
         var page = await answer.TextAsync();
-        Assert.All(["Session 5, ", "5 new passes", "15,050", "Single 15: 5 passed, 1 new", "<b data-sn-total>15</b>"], words => Assert.Contains(words, page));
+        Assert.All(["Session 5, ", "5 new passes", "15,050", "Single 15: 5 passed, 1 new", "<b data-sn-total>15</b>", "Song 4 0", "The first Single 15 on Phoenix 2.", "All 5 sessions together", "Phoenix 2 import."], words => Assert.Contains(words, page));
         Assert.Equal("noindex", answer.Headers["x-robots-tag"]);
         Assert.True(asked.Count <= MostQuestions, string.Join(Environment.NewLine, asked));
     }
@@ -211,7 +211,7 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
     }
 
     private Task<string[]> PlacesAsync() => _page.EvaluateAsync<string[]>("""
-        () => [...document.querySelectorAll('[data-sn-top] *')].filter(part => part.checkVisibility() && !part.closest('.plot, img')).map(part => {
+        () => [...document.querySelectorAll('.sn-all *')].filter(part => part.checkVisibility() && !part.closest('.plot, img')).map(part => {
           const { x, y, width, height } = part.getBoundingClientRect();
           return [part.tagName === 'A' ? 'BUTTON' : part.tagName, ...[x, y, width, height].map(size => size.toFixed(1))].join(' ');
         })
