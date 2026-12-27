@@ -38,103 +38,103 @@
         </TwoAccounts>
     }
 </SettingWindow>
-@if (_mine == null || _isReading)
+@if (_mine != null && !_isReading)
 {
-}
-else if (_theirs is { } other)
-{
-    @if (_held.Count > 0)
+    @if (_theirs is { } other)
     {
-        <Notice Tone="Tone.Danger" Title="@L["These two can’t be merged yet"]">
-            @foreach (var (name, until) in _held)
-            {
-                @InWords.With($"{L["{0} is part of an earlier merge that can still be undone, until {1}.", "{0}", StandingMerge.DayOf(until)]} ", InWords.AName(name))
-            }
-            @L["Nothing has changed on either account."]
-        </Notice>
-        <div class="ac-acts"><Button Size="LibrarySize.Small" OnClick="() => Page.OpenAsync(SignInSetting.Setting)">@L["Back to Ways to sign in"]</Button></div>
+        @if (_held.Count > 0)
+        {
+            <Notice Tone="Tone.Danger" Title="@L["These two can’t be merged yet"]">
+                @foreach (var (name, until) in _held)
+                {
+                    @InWords.With($"{L["{0} is part of an earlier merge that can still be undone, until {1}.", "{0}", StandingMerge.DayOf(until)]} ", InWords.AName(name))
+                }
+                @L["Nothing has changed on either account."]
+            </Notice>
+            <div class="ac-acts"><Button Size="LibrarySize.Small" OnClick="() => Page.OpenAsync(SignInSetting.Setting)">@L["Back to Ways to sign in"]</Button></div>
+        }
+        else if (_kept == null)
+        {
+            <section class="ac-step" data-from-the-top @key="@("choose")"><p>@L["Keep the one with the scores you want. You type a name before anything happens."]</p></section>
+        }
+        else
+        {
+            var (on, off) = _kept == _mine ? (_mine, other) : (other, _mine);
+            <section class="ac-step" data-from-the-top @key="on.User.Id">
+                <div class="ac-lists">
+                    <div>
+                        <h3 class="piu-eyebrow">@InWords.With(L["Moves to {0}", "{0}"], InWords.AName(on.Name))</h3>
+                        <ul>
+                            @if (off.Ways.Count > 0)
+                            {
+                                <li><Icon Name="IconName.SignIn" /><span>@InWords.AllOf(L, off.Ways.Select(SignInChoices.NameOf).ToArray())</span></li>
+                            }
+                            <li><Icon Name="IconName.CommunityTools" /><span>@L["Community tools it made"]</span></li>
+                            <li><Icon Name="IconName.OfficialPlace" /><span>@L["Its place on the official boards"]</span></li>
+                        </ul>
+                    </div>
+                    <div data-goes>
+                        <h3 class="piu-eyebrow">@InWords.With(L["Goes with {0}", "{0}"], InWords.AName(off.Name))</h3>
+                        <ul>
+                            <li><Icon Name="IconName.Close" /><span>@(off.Records == 0 ? L["Its scores"] : L["Its scores: {0}", InWords.AllOf(L, AccountInAMerge.MixesOf(off).Select(mix => L["{0} on {1}", off.Kept[mix].ToString("N0"), mix.GetName()].Value).ToArray())])</span></li>
+                            <li><Icon Name="IconName.Close" /><span>@L["Its play history, ratings, titles and lists"]</span></li>
+                            <li><Icon Name="IconName.Close" /><span>@L["Its communities"]</span></li>
+                        </ul>
+                    </div>
+                </div>
+                @if (off == _mine)
+                {
+                    <Notice Tone="Tone.Caution">@InWords.With(L["You’re signed in to {0}, so you’re signed out. Sign in again to go on as {1}.", "{0}", "{1}"], InWords.AName(off.Name), InWords.AName(on.Name))</Notice>
+                }
+                <TextField Label="@L["Type {0} to confirm", off.Name]" Value="@_typed" ValueChanged="words => _typed = words" Disabled="_isMerging" autocapitalize="none" spellcheck="false" />
+                <div class="ac-acts">
+                    @MergeButton(on, off)
+                    <Button Kind="Kind.Quiet" Disabled="_isMerging" OnClick="Unkeep">@L["Cancel"]</Button>
+                </div>
+            </section>
+        }
     }
-    else if (_kept == null)
+    else if (_other != null)
     {
-        <section class="ac-step" data-from-the-top @key="@("choose")"><p>@L["Keep the one with the scores you want. You type a name before anything happens."]</p></section>
+        <section class="ac-step" data-from-the-top @key="@("prove")">
+            <div>
+                @if (_seen != null)
+                {
+                    <h3 tabindex="-1" data-starts>@InWords.With(L["Show that {0} is yours", "{0}"], InWords.AName(AccountInAMerge.NameOf(_seen)))</h3>
+                }
+                <p>@InWords.With(L["Sign in to it one of its own ways. You stay signed in as {0}.", "{0}"], InWords.AName(Me.Name))</p>
+            </div>
+            @if (_triedInVain is { } way)
+            {
+                <Notice Tone="Tone.Danger" Live="true">@(_seen == null ? L["That {0} account isn’t connected to the other account.", SignInChoices.NameOf(way)] : L["That {0} account isn’t connected to {1}.", SignInChoices.NameOf(way), AccountInAMerge.NameOf(_seen)])</Notice>
+            }
+            <div class="ac-prove"><SignInChoices Proves="EveryWay" ReturnTo="@BackHere" PiuGameOpens="@BoxId" /></div>
+            <div class="ac-acts"><Button Size="LibrarySize.Small" Kind="Kind.Quiet" Icon="IconName.Back" OnClick="PickAnother">@L["Another account"]</Button></div>
+        </section>
     }
     else
     {
-        var (on, off) = _kept == _mine ? (_mine, other) : (other, _mine);
-        <section class="ac-step" data-from-the-top @key="on.User.Id">
-            <div class="ac-lists">
-                <div>
-                    <h3 class="piu-eyebrow">@InWords.With(L["Moves to {0}", "{0}"], InWords.AName(on.Name))</h3>
-                    <ul>
-                        @if (off.Ways.Count > 0)
-                        {
-                            <li><Icon Name="IconName.SignIn" /><span>@InWords.AllOf(L, off.Ways.Select(SignInChoices.NameOf).ToArray())</span></li>
-                        }
-                        <li><Icon Name="IconName.CommunityTools" /><span>@L["Community tools it made"]</span></li>
-                        <li><Icon Name="IconName.OfficialPlace" /><span>@L["Its place on the official boards"]</span></li>
-                    </ul>
-                </div>
-                <div data-goes>
-                    <h3 class="piu-eyebrow">@InWords.With(L["Goes with {0}", "{0}"], InWords.AName(off.Name))</h3>
-                    <ul>
-                        <li><Icon Name="IconName.Close" /><span>@(off.Records == 0 ? L["Its scores"] : L["Its scores: {0}", InWords.AllOf(L, AccountInAMerge.MixesOf(off).Select(mix => L["{0} on {1}", off.Kept[mix].ToString("N0"), mix.GetName()].Value).ToArray())])</span></li>
-                        <li><Icon Name="IconName.Close" /><span>@L["Its play history, ratings, titles and lists"]</span></li>
-                        <li><Icon Name="IconName.Close" /><span>@L["Its communities"]</span></li>
-                    </ul>
-                </div>
+        <section class="ac-step" @key="@("pick")">
+            <div data-starts>
+                <p class="ac-its" aria-hidden="true">@L["Its username"]</p>
+                <TextField InputType="TextType.Search" Label="@L["Its username"]" Placeholder=" " Value="@_looked" ValueChanged="LookAsync" />
             </div>
-            @if (off == _mine)
+            @if (_found is { Count: > 0 })
             {
-                <Notice Tone="Tone.Caution">@InWords.With(L["You’re signed in to {0}, so you’re signed out. Sign in again to go on as {1}.", "{0}", "{1}"], InWords.AName(off.Name), InWords.AName(on.Name))</Notice>
+                <ul class="piu-list" aria-label="@L["Players"]">
+                    @foreach (var player in _found)
+                    {
+                        <ListRow @key="player.Id" Title="@player.Name" OnClick="() => TurnToAsync(player.Id, player)"><Lead><PlayerFace Player="NameSetting.CardOf(player)" Size="ArtSize.Tile" Hidden="true" /></Lead></ListRow>
+                    }
+                </ul>
             }
-            <TextField Label="@L["Type {0} to confirm", off.Name]" Value="@_typed" ValueChanged="words => _typed = words" Disabled="_isMerging" autocapitalize="none" spellcheck="false" />
-            <div class="ac-acts">
-                @MergeButton(on, off)
-                <Button Kind="Kind.Quiet" Disabled="_isMerging" OnClick="Unkeep">@L["Cancel"]</Button>
-            </div>
+            else if (_found != null)
+            {
+                <p class="ac-note" role="status">@L["No public account has that in its name."]</p>
+            }
+            <p class="ac-note">@InWords.With(L["A private account isn’t listed. Connect one of its ways to sign in under {0} instead, and you’re asked to merge the two.", "{0}"], @<button type="button" class="piu-link" @onclick="() => Page.OpenAsync(SignInSetting.Setting)">@L["Ways to sign in"]</button>)</p>
         </section>
     }
-}
-else if (_other != null)
-{
-    <section class="ac-step" data-from-the-top @key="@("prove")">
-        <div>
-            @if (_seen != null)
-            {
-                <h3 tabindex="-1" data-starts>@InWords.With(L["Show that {0} is yours", "{0}"], InWords.AName(AccountInAMerge.NameOf(_seen)))</h3>
-            }
-            <p>@InWords.With(L["Sign in to it one of its own ways. You stay signed in as {0}.", "{0}"], InWords.AName(Me.Name))</p>
-        </div>
-        @if (_triedInVain is { } way)
-        {
-            <Notice Tone="Tone.Danger" Live="true">@(_seen == null ? L["That {0} account isn’t connected to the other account.", SignInChoices.NameOf(way)] : L["That {0} account isn’t connected to {1}.", SignInChoices.NameOf(way), AccountInAMerge.NameOf(_seen)])</Notice>
-        }
-        <div class="ac-prove"><SignInChoices Proves="EveryWay" ReturnTo="@BackHere" PiuGameOpens="@BoxId" /></div>
-        <div class="ac-acts"><Button Size="LibrarySize.Small" Kind="Kind.Quiet" Icon="IconName.Back" OnClick="PickAnother">@L["Another account"]</Button></div>
-    </section>
-}
-else
-{
-    <section class="ac-step" @key="@("pick")">
-        <div data-starts>
-            <p class="ac-its" aria-hidden="true">@L["Its username"]</p>
-            <TextField InputType="TextType.Search" Label="@L["Its username"]" Placeholder=" " Value="@_looked" ValueChanged="LookAsync" />
-        </div>
-        @if (_found is { Count: > 0 })
-        {
-            <ul class="piu-list" aria-label="@L["Players"]">
-                @foreach (var player in _found)
-                {
-                    <ListRow @key="player.Id" Title="@player.Name" OnClick="() => TurnToAsync(player.Id, player)"><Lead><PlayerFace Player="NameSetting.CardOf(player)" Size="ArtSize.Tile" Hidden="true" /></Lead></ListRow>
-                }
-            </ul>
-        }
-        else if (_found != null)
-        {
-            <p class="ac-note" role="status">@L["No public account has that in its name."]</p>
-        }
-        <p class="ac-note">@InWords.With(L["A private account isn’t listed. Connect one of its ways to sign in under {0} instead, and you’re asked to merge the two.", "{0}"], @<button type="button" class="piu-link" @onclick="() => Page.OpenAsync(SignInSetting.Setting)">@L["Ways to sign in"]</button>)</p>
-    </section>
 }
 <PiuGameBox Id="@BoxId" Title="@L["Sign in with {0}", SignInChoices.NameOf(SignInWay.PiuGame)]" Yes="@L["Sign in"]" OnSignedIn="ProveAsync" />
 

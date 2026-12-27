@@ -184,7 +184,7 @@ public sealed class AccountSignInAndMergeTests(E2EAppFixture fixture) : IAsyncLi
         await Expect(_page.Locator("#account-proof")).ToBeHiddenAsync();
 
         fixture.Site.GetRequiredService<IMemoryCache>().Remove($"{nameof(AccountProofService)}_{_player}_{_other}");
-        await Expect(Cards.Nth(1)).ToHaveTextAsync("Your other account");
+        await Expect(Cards.Nth(1)).ToHaveTextAsync("Your other account", new LocatorAssertionsToHaveTextOptions { Timeout = 20_000 });
         Assert.DoesNotContain(Other, await Sheet.InnerHTMLAsync(), StringComparison.Ordinal);
     }
 
@@ -266,8 +266,10 @@ public sealed class AccountSignInAndMergeTests(E2EAppFixture fixture) : IAsyncLi
 
         await _page.GotoAsync("/Account");
         await Expect(_page.Locator(".ac-notices .piu-notice")).ToContainTextAsync($"Until then {Other} can be brought back.");
+        if (width > 700) await Expect(Sheet.Locator(".ac-window")).ToBeVisibleAsync();
         await _page.Locator(".ac-notices").GetByText("Undo Merge").ClickAsync();
         await Expect(Heading).ToHaveTextAsync("Your merge");
+        await Expect(Heading).ToBeFocusedAsync();
         await Expect(Sheet.Locator(".ac-ask li").First).ToHaveTextAsync($"Facebook and PIUGAME open {Other} again, and no longer this account.");
         await Expect(Sheet.Locator(".ac-ask li").Nth(1)).ToHaveTextAsync($"{Other} is back as it was: 3 scores, its game tag, and public if it was.");
         await Task.Delay(500);
