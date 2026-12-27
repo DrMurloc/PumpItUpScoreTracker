@@ -220,19 +220,19 @@ player's scores by date reads these dates (see SCOREAPI-004).
 - **AND** reading their scores with `recordedAfter` set to Sunday 2026-11-22 does not return it
 
 ### Requirement: BEST-012 Broken personal bests can be withdrawn on Your Data
-The Your Data: Delete page's "Broken personal bests" card (see DELDATA-002) MUST be usable without ticking the page's
-box (see DELDATA-003) and MUST list every Phoenix-scored mix with how many of the player's records on it are broken
-and came from an official import, zero included, each season's broken seasonal personal bests counting as records of
-their own so that one broken run can count twice, and its remove action MUST delete exactly those records, on every
-season, with the per-score stats of the charts whose record went, leaving the play history, every other record and
-every other player's records as they were. After a removal, an announcement with no score changes MUST be published
-for each mix that lost records (see BATCH-001), so the player's stats, PUMBILITY and titles there are worked out again
-from the records left, and the card MUST read its counts again.
+"Broken personal bests", in Delete scores and other data (see DELDATA-002), MUST be usable without ticking the
+setting's box (see DELDATA-003) and MUST list every Phoenix-scored mix with how many of the player's records on it are
+broken and came from an official import, zero included, each season's broken seasonal personal bests counting as
+records of their own so that one broken run can count twice, and its remove action MUST delete exactly those records,
+on every season, with the per-score stats of the charts whose record went, leaving the play history, every other
+record and every other player's records as they were. After a removal, an announcement with no score changes MUST be
+published for each mix that lost records (see BATCH-001), so the player's stats, PUMBILITY and titles there are worked
+out again from the records left, and the counts MUST be read again.
 
 | Case | The card |
 |---|---|
 | None to remove | "None of your records are failed runs. Nothing to clean up here.", and Remove broken records is off |
-| Some to remove | the explainer "On these charts your record is a run that failed the stage, because "Record broken scores as your best" was on when you imported. …", "Turning the setting back on and importing again will bring them back — piugame still lists them.", and Remove {0} broken records for the total |
+| Some to remove | "On {0} charts your record is a run that failed the stage, because "Record broken scores as your best" was on when you imported.", "Your play history keeps them.", "With that turned back on, another import brings them back.", and Remove {0} broken records for the total |
 | More than one mix has some | also a "{0} only" button per such mix, removing that mix's alone |
 | After removing | "Removed {0} broken records" |
 | A broken record typed in, uploaded in a spreadsheet, posted by a tool, or saved before PIU Scores kept a record's source | not counted and never removed |

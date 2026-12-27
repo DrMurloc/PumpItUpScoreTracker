@@ -98,7 +98,7 @@ public sealed class Toasts(IJSRuntime page, IStringLocalizer L, ILogger<Toasts> 
 
     private Act? Take(int act) => _acts.Remove(act, out var taken) ? taken : null;
 
-    private void Show(Message message) => _saying = ShowAsync(message with { Id = Guid.NewGuid(), Dismiss = L["Dismiss"], Close = IconArt.Draw(IconName.Close).Value }, _saying);
+    private void Show(Message message) => _saying = ShowAsync(message with { Id = Guid.NewGuid(), Dismiss = L["Library: Dismiss"], Close = IconArt.Draw(IconName.Close).Value }, _saying);
 
     private async Task ShowAsync(Message message, Task before)
     {

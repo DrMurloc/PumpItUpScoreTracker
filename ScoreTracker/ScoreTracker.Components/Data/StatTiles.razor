@@ -116,7 +116,7 @@ else
 
     private static RenderFragment Moved(StatItem item) => @<Change By="item.Change" Of="@(item.Value?.StartsWith('#') == true ? ChangeKind.Places : ChangeKind.Amount)" />;
 
-    private string WordsOf(Standing standing) => standing.Words ?? (standing.Place is { } place ? L["#{0} of {1}", place, standing.Of.ToString("N0")] : L["Not on the board"]);
+    private string WordsOf(Standing standing) => standing.Words ?? (standing.Place is { } place ? L["#{0} of {1}", place, standing.Of.ToString("N0")] : L["Library: Not on the board"]);
 
     private static bool IsASmallShare(string? number) => number?.TrimStart('+', '-', '−') is ['0', '.' or ',', ..];
 

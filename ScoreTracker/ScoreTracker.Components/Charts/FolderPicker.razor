@@ -153,7 +153,7 @@ else
 
     private string NameOf(Folder folder) => folder switch
     {
-        { Level: null } => L["All folders"],
+        { Level: null } => L["Library: All folders"],
         { Type: ChartType.CoOp, Level: { } players } => L["Co-op ×{0}", players],
         _ => folder.ToString()
     };
@@ -177,8 +177,8 @@ else
     private string WordsOf(ChartType type) => type switch
     {
         ChartType.Double => L["Doubles"],
-        ChartType.HalfDouble => L["Half-Doubles"],
-        ChartType.CoOp => L["Co-op"],
+        ChartType.HalfDouble => L["Library: Half-Doubles"],
+        ChartType.CoOp => L["Library: Co-op"],
         _ => L["Singles"]
     };
 
@@ -224,11 +224,11 @@ else
         {
             @if (FolderHref == null)
             {
-                <button type="button" class="lv every" data-folder="all" data-name="@L["All folders"]" aria-current="@(Values == null && Value.Level == null ? "true" : null)">@IconArt.Draw("apps")<span>@L["All folders"]</span></button>
+                <button type="button" class="lv every" data-folder="all" data-name="@L["Library: All folders"]" aria-current="@(Values == null && Value.Level == null ? "true" : null)">@IconArt.Draw("apps")<span>@L["Library: All folders"]</span></button>
             }
             else
             {
-                <a class="lv every" href="@FolderHref(Folder.All)" data-folder="all" data-name="@L["All folders"]" aria-current="@(Value.Level == null ? "true" : null)">@IconArt.Draw("apps")<span>@L["All folders"]</span></a>
+                <a class="lv every" href="@FolderHref(Folder.All)" data-folder="all" data-name="@L["Library: All folders"]" aria-current="@(Value.Level == null ? "true" : null)">@IconArt.Draw("apps")<span>@L["Library: All folders"]</span></a>
             }
         }
     </text>;
@@ -239,7 +239,7 @@ else
         var passed = ProgressOf != null && !isOff ? Math.Clamp(ProgressOf(folder), 0, 1) : (double?)null;
         var aloud = new Bubble(folder.Type, folder.Level, null, null, Mix).Aloud(L);
         var name = passed is { } part ? $"{aloud}, {L["{0}% passed", (int)(part * 100)]}" : aloud;
-        RenderFragment inside = @<text>@if (folder.Type == ChartType.CoOp) {@BubbleOf(folder, null, isOff)<span>@L["{0} players", level]</span>} else {@level}@if (passed is { } line) {<i style="@FormattableString.Invariant($"--p:{line:0.###}")"></i>}</text>;
+        RenderFragment inside = @<text>@if (folder.Type == ChartType.CoOp) {@BubbleOf(folder, null, isOff)<span>@L["Library: {0} players", level]</span>} else {@level}@if (passed is { } line) {<i style="@FormattableString.Invariant($"--p:{line:0.###}")"></i>}</text>;
         if (FolderHref != null && Values == null)
             return @<a class="lv" href="@(isOff ? null : FolderHref(folder))" role="@(isOff ? "link" : null)" aria-disabled="@(isOff ? "true" : null)" data-folder="@folder.Code" data-name="@NameOf(folder)" data-brief="@BriefOf(folder)" data-pic="@PictureOf(folder)" tabindex="@(isEntry ? null : -1)" aria-current="@(IsPicked(folder) ? "true" : null)" aria-label="@name">@inside</a>;
         return @<button type="button" class="lv" data-folder="@folder.Code" data-name="@(Values == null ? NameOf(folder) : null)" data-brief="@(Values == null ? BriefOf(folder) : null)" data-pic="@(Values == null ? PictureOf(folder) : null)" disabled="@isOff" tabindex="@(isEntry ? null : -1)"

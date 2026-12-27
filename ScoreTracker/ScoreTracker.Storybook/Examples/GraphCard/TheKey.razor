@@ -1,0 +1,16 @@
+<GraphCard Title="Scores on Odin D23, by level" Answer="Your score is the middle score at level 24." Help="@("Everyone who passed it, by their doubles level. Half of them are inside the band.")" Keys="_keys">
+    <LineGraph Label="Scores on Odin D23, by doubles level" Series="_scores" XAxis="_levels" YAxis="@(new(900_000, 1_000_000))" You="@(new(22.3, 982_276))" />
+</GraphCard>
+
+@code {
+    private static readonly Axis _levels = new(20, 25) { Name = "Doubles level", Read = "Level {0}" };
+
+    private static readonly GraphKey[] _keys = [new(Mark.Line, "Middle") { On = true }, new(Mark.Dashed, "On Phoenix") { On = true }, new(Mark.Band, "Middle half") { On = true }, new(Mark.You, "You")];
+
+    private static readonly GraphLine[] _scores =
+    [
+        new("Middle", [921_400, 946_200, 961_900, 972_800, 981_300, 988_100], Color: "mix-ink"),
+        new("On Phoenix", [911_200, 934_800, 953_100, 966_400, 976_700, 984_500], LineLook.Dashed, "mix-ink-muted"),
+        new("Middle half", [904_800, 936_100, 930_900, 957_600, 948_200, 971_400, 962_300, 980_900, 972_500, 987_700, 981_200, 993_300], LineLook.Band, "mix-ink")
+    ];
+}

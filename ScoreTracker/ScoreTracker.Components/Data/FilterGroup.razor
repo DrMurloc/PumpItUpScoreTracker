@@ -1,0 +1,23 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Some fields of a `FilterPanel` under a heading of their own. A panel with only a few needs none.")]
+
+<section @attributes="More" class="piu-filtergroup">
+    @if (Title != null)
+    {
+        <h3 class="piu-eyebrow">@Title</h3>
+    }
+    @ChildContent
+</section>
+
+@code {
+    [Parameter]
+    [Says("A small heading over them.")]
+    public string? Title { get; set; }
+
+    [Parameter]
+    [Says("The fields. With `data-field=\"level\"` on one, a filter with that `Field` opens the panel there.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

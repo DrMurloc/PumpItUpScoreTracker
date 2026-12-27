@@ -88,12 +88,12 @@
         var most = PhoenixPlateHelperMethods.Tolerances.Where(each => each.Plate == plate).Select(each => (PlateTolerance?)each).FirstOrDefault();
         return most switch
         {
-            null => L["over {0} misses", PhoenixPlateHelperMethods.Tolerances.Max(each => each.MaxAllowed)],
-            { Axis: PlateAxis.NonPerfects } => L["Perfects only"],
+            null => L["Library: over {0} misses", PhoenixPlateHelperMethods.Tolerances.Max(each => each.MaxAllowed)],
+            { Axis: PlateAxis.NonPerfects } => L["Library: Perfects only"],
             { Axis: PlateAxis.GoodsBadsAndMisses } => L["Greats at worst"],
-            { Axis: PlateAxis.BadsAndMisses } => L["no bads or misses"],
+            { Axis: PlateAxis.BadsAndMisses } => L["Library: no bads or misses"],
             { MaxAllowed: 0 } => L["no misses"],
-            { MaxAllowed: var misses } => L["up to {0} misses", misses]
+            { MaxAllowed: var misses } => L["Library: up to {0} misses", misses]
         };
     }
 

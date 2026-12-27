@@ -1,0 +1,20 @@
+@namespace ScoreTracker.Web.Components.Account
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.Web.Components.Account.Settings
+
+<div class="kept" role="status" style="--ok: @MixPalette.Success">
+    <b>@L["Accounts merged"]</b>
+    <p>@InWords.With(L["You kept {0}. Sign in again to go on with it: every way you had opens it now.", "{0}"], InWords.AName(Account))</p>
+</div>
+<style>
+    .kept { margin: 10px 0 16px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--ok) 60%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--ok) 14%, transparent); }
+    .kept b { font: 600 18px/1.2 var(--font-display); }
+    .kept p { margin: 4px 0 0; font-size: 14px; }
+</style>
+
+@code {
+    public const string WayOut = "/Logout/Merged";
+    public const string Name = "AccountKept";
+
+    [Parameter] [EditorRequired] public string Account { get; set; } = string.Empty;
+}

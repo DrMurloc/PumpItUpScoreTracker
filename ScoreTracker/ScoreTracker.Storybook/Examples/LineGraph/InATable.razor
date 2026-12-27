@@ -1,0 +1,23 @@
+<Table Label="Your community" Columns="_columns" Items="_players" RowMark="@(each => each.Player == SamplePlayers.Nightjar ? RowMark.You : RowMark.None)" />
+
+@code {
+    private static readonly Axis _weeks = new(1, 8);
+
+    private static readonly Climb[] _players =
+    [
+        new(SamplePlayers.Luzia, 20280.65, "Luzia, the last 8 weeks", [20710, 20745, 20810, 20810, 20902, 20955, 21040, 21102.77]),
+        new(SamplePlayers.Brackets, 20077.24, "BRACKETS, the last 8 weeks", [20698, 20702, 20702, 20705, 20705, 20705, 20711, 20711.6]),
+        new(SamplePlayers.Otterpop, 17861.2, "OTTERPOP, 6 of the last 8 weeks", [17690, 17712, null, null, 17790, 17833, 17850, 17861.2]),
+        new(SamplePlayers.Marisol, 17752.9, "Marisol, the last 8 weeks", [17741, 17741, 17741, 17748, 17748, 17750.2, 17752, 17752.9]),
+        new(SamplePlayers.Nightjar, 17737.55, "NIGHTJAR, the last 8 weeks", [17478.93, 17512.3, 17512.3, 17566.84, 17601.22, 17655.47, 17701.2, 17737.55])
+    ];
+
+    private static readonly Column<Climb>[] _columns =
+    [
+        new("Player", each => @<PlayerName Player="each.Player" />),
+        new("8 weeks", each => @<LineGraph Tiny="true" Label="@each.Label" Series="@([new("PUMBILITY", each.Weeks)])" XAxis="_weeks" YAxis="SampleGraphs.Pumbility" />),
+        new("PUMBILITY", each => each.Now.ToString("N2")) { Number = true }
+    ];
+
+    private sealed record Climb(PlayerCard Player, double Now, string Label, double?[] Weeks);
+}

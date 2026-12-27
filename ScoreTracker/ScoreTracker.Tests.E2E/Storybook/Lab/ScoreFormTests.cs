@@ -33,13 +33,13 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
     [InlineData("es-ES", Engine.Chrome)]
     public async Task TheScriptSaysTheSameAsTheServerDrewInTheReadersNumbers(string language, Engine engine)
     {
-        var address = $"Scores?language={language}";
+        var address = $"StillScores?language={language}";
         await OpenAsync(address, engine);
         var html = await (await Page.APIRequest.GetAsync($"{Line.Address}Lab/{address}")).TextAsync();
         await Page.EvaluateAsync(WhatAFieldShows);
 
-        var drawn = await Page.EvaluateAsync<string[]>("html => [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('#stills .piu-scorefield')].map(shown)", html);
-        var painted = await Page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('#stills .piu-scorefield')].map(shown)");
+        var drawn = await Page.EvaluateAsync<string[]>("html => [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.piu-scorefield')].map(shown)", html);
+        var painted = await Page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('.piu-scorefield')].map(shown)");
 
         Assert.True(drawn.Length > 80, $"Only {drawn.Length} were drawn.");
         Assert.Equal(drawn, painted);
@@ -56,7 +56,7 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
 
         foreach (var (key, text, grade, line) in new[]
                  {
-                     ("9", "9", null, ""), ("8", "98", null, ""), ("6", "986", "SS+", "986,000\u2060?Only \u2060986"), ("5", "986,5", "SS+", ""), ("4", "986,54", "SS+", ""), ("0", "986,540", "SS+", "3,460 to SSS"),
+                     ("9", "9", null, ""), ("8", "98", null, ""), ("6", "986", "SS+", "986,000?Only 986"), ("5", "986,5", "SS+", ""), ("4", "986,54", "SS+", ""), ("0", "986,540", "SS+", "3,460 to SSS"),
                      ("1", "9,865,401", null, "A score is a number from 0 to 1,000,000."), ("Backspace", "986,540", "SS+", "3,460 to SSS")
                  })
         {
@@ -94,7 +94,7 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await Expect(Page.Locator("#form .piu-scorefield")).ToHaveAttributeAsync("data-broken", "");
         await TicksAsync(3);
         await Expect(In("form")).ToHaveValueAsync("980");
-        await Expect(Says("form")).ToHaveTextAsync("980,000\u2060?Only \u2060980");
+        await Expect(Says("form")).ToHaveTextAsync("980,000?Only 980");
     }
 
     [Theory]
@@ -185,7 +185,7 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await Expect(Says("form")).ToHaveTextAsync("");
         await Expect(In("form")).Not.ToHaveAttributeAsync("aria-invalid", "true");
         await Page.Keyboard.PressAsync("Enter");
-        await Expect(Says("form")).ToHaveTextAsync("1 more digitOnly \u206098,612");
+        await Expect(Says("form")).ToHaveTextAsync("1 more digitOnly 98,612");
         await Page.Keyboard.TypeAsync("0");
         await Page.Keyboard.PressAsync("Enter");
         await Expect(Box("saved")).ToHaveTextAsync("986,120 passed.");

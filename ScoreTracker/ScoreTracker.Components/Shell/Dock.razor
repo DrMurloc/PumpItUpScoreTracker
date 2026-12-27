@@ -1,4 +1,5 @@
 @namespace ScoreTracker.Components
+@implements IDisposable
 @attribute [Says("One on a page. It’s drawn under 960, where the bottom menu is; from there up the page has its button in the PageHead.")]
 @attribute [AnswersKey("Escape", "With `Focus`, and with nothing open: takes the way back.")]
 @attribute [ReadsVariable("--dock", "0px", "Set for you, on what scrolls: how much of its foot is covered. A toast and a held row are on it.")]
@@ -12,9 +13,9 @@
             <p class="note">@Figure.WithBold(Note, Figure.AtTheStartOf(Note))</p>
         }
         <button type="button" class="piu-iconbtn out" data-kind="secondary" aria-label="@L["Exit full screen"]" data-local>@IconArt.Draw(IconName.ExitFullScreen)</button>
-        @if (Side != null)
+        @if (Side != null || Page?.Buttons != null)
         {
-            <div class="side">@Side</div>
+            <div class="side">@Page?.Buttons@Side</div>
         }
         @if (Main != null)
         {
@@ -25,6 +26,9 @@
 
 @code {
     private readonly string _id = $"dock-{Guid.NewGuid():N}"[..13];
+
+    [CascadingParameter]
+    private DockOfThePage? Page { get; set; }
 
     [Parameter]
     [Says("A line above the buttons, such as “1:30:01 left, 8 charts”.")]
@@ -50,6 +54,10 @@
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
     private string Id => More?.GetValueOrDefault("id") as string ?? _id;
+
+    protected override void OnInitialized() => Page?.Came(StateHasChanged);
+
+    public void Dispose() => Page?.Went();
 
     private Task Heard(OpenChangedEventArgs e) => e.Id == Id && !e.Open && Focus ? FocusChanged.InvokeAsync(false) : Task.CompletedTask;
 }

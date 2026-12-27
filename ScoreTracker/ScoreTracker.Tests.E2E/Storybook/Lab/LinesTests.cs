@@ -257,7 +257,7 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
     {
         if (engine != Engine.Chrome) return;
         await Page.Context.GrantPermissionsAsync(["clipboard-read"]);
-        Assert.Equal(words, await Page.EvaluateAsync<string>("navigator.clipboard.readText()"));
+        Assert.Equal(words, await Page.EvaluateAsync<string>("navigator.clipboard.readText()").WaitAsync(LongerThanItEverTakes));
     }
 
     private Task PressFoldAsync(string id) => Page.Locator($"#{id} > summary").ClickAsync();

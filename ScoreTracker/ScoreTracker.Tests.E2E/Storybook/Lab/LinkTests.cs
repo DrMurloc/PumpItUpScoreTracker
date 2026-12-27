@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
@@ -166,6 +167,26 @@ public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Says).ToHaveTextAsync(AtFirst);
         await Expect(Page.Locator("#heard").GetByRole(AriaRole.Radio, new LocatorGetByRoleOptions { Name = "Daily" })).ToBeCheckedAsync();
         await Expect(Page.Locator("#tabs a").First).ToHaveAttributeAsync("aria-current", "page");
+    }
+
+    [Fact]
+    public async Task APressWhileTheLaterScriptsAreStillOnTheirWayBreaksNothing()
+    {
+        await OpenAsync("Links", Engine.Chrome);
+        var mayCome = new TaskCompletionSource();
+        await Page.RouteAsync(new Regex(@"/lists[^/]*\.js", RegexOptions.None, TimeSpan.FromSeconds(1)), async route =>
+        {
+            await mayCome.Task;
+            await route.ContinueAsync();
+        });
+        await Page.GotoAsync("/Lab/Links", new PageGotoOptions { WaitUntil = WaitUntilState.Commit });
+        await Page.WaitForFunctionAsync("window.PIU?.holdsBack && !PIU.carry");
+
+        await Page.EvaluateAsync("document.body.click()");
+
+        mayCome.SetResult();
+        await Page.WaitForFunctionAsync("!!window.PIU.carry");
+        await Page.WaitForLoadStateAsync();
     }
 
     private static async Task<(float X, float Y)> MiddleOfAsync(ILocator link)

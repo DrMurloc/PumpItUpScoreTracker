@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MassTransit;
@@ -97,5 +99,30 @@ public sealed class DisconnectExternalProviderHandlerTests
 
         _users.Verify(u => u.RemoveExternalLogin(_userId, "Discord", "discord-id", It.IsAny<CancellationToken>()),
             Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SIGNMETH-010")]
+    public async Task TwoTabsThatEachDisconnectAnotherMethodAtOnceLeaveOne()
+    {
+        var held = new List<ExternalLoginRecord> { new("Discord", "discord-id"), new("Google", "google-id") };
+        _users.Setup(u => u.GetExternalLogins(_userId, It.IsAny<CancellationToken>())).Returns(async () =>
+        {
+            var read = held.ToArray();
+            await Task.Delay(20);
+            return read;
+        });
+        _users.Setup(u => u.RemoveExternalLogin(_userId, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>())).Returns(async (Guid _, string provider, string _, CancellationToken _) =>
+        {
+            await Task.Delay(20);
+            held.RemoveAll(login => login.LoginProviderName == provider);
+        });
+
+        var tabs = new[] { "Discord", "Google" }.Select(provider => Record.ExceptionAsync(() => new DisconnectExternalProviderHandler(_currentUser.Object, _users.Object, _bus.Object)
+            .Handle(new DisconnectExternalProviderCommand(provider), CancellationToken.None)));
+        var answers = await Task.WhenAll(tabs);
+
+        Assert.Single(held);
+        Assert.IsType<CannotRemoveLastExternalLoginException>(Assert.Single(answers, answer => answer != null));
     }
 }

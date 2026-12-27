@@ -1,0 +1,20 @@
+<Table Label="PUMBILITY Targets" Columns="Columns" Items="_targets" @bind-Sort="_sort" RowHref="@(_ => "#")" />
+
+@code {
+    private static readonly Target[] _targets = [new("What Happened D23", 38, 94, 975_418, 6.8), new("Scorpion King D23", 31, 94, 972_231, 4.4), new("Meteo5cience (GADGET mix) D22", 44, 94, 981_572, 1.9), new("Chimera S23", 12, 88, 951_900, 1.1)];
+
+    private SortBy? _sort = new("Gain", Down: true);
+
+    private Column<Target>[] Columns =>
+    [
+        new("Chart", target => @<ChartName Chart="target.Chart" Mix="Mix" Plain="true" />) { SortKey = target => target.Chart.Song.Name },
+        new("Peers", target => $"{target.Peers} of {target.All}") { Number = true, SortKey = target => target.Peers, Drop = 1, Help = "How many of your peers have it in their top 50." },
+        new("Projected", target => target.Projected) { Number = true, SortKey = target => target.Projected, Drop = 2, Help = HelpText.ProjectedScore },
+        new("Gain", target => @<b>+@target.Gain</b>) { Number = true, SortKey = target => target.Gain, Help = "What it would add to your PUMBILITY, taking the place of the lowest of your fifty." }
+    ];
+
+    private sealed record Target(string Name, int Peers, int All, int Projected, double Gain)
+    {
+        public Chart Chart => SampleScores.Of(Name).Chart;
+    }
+}
