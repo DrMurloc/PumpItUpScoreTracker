@@ -11,4 +11,14 @@
     const next = [...list.children].find(line => !line.hidden && (waited.includes(line) || rest.includes(line))); if (!next) return;
     const to = next.querySelector('a') ?? next; if (to === next) to.tabIndex = -1; to.focus({ preventScroll: true });
   });
+
+  const BY = '.piu-openboard > .after > [data-rows]', brought = new WeakSet();
+  document.addEventListener('click', e => {
+    const by = e.target.closest?.(BY); if (!by) return;
+    const board = by.closest('.piu-openboard'), box = board.querySelector('.piu-boardbox[data-narrowed]'), list = box.querySelector('.piu-board'), kept = box.querySelector(':scope > template'), rows = [...list.querySelectorAll(':scope > .row')], shown = rows.filter(row => !row.hidden);
+    if (kept && !brought.has(kept)) { brought.add(kept); for (const row of [...kept.content.children, ...kept.children]) list.insertBefore(row.cloneNode(true), rows[row.dataset.after] ?? null); }
+    for (const { dataset } of board.querySelectorAll('[data-else]')) [dataset.whose, dataset.else] = [dataset.else, dataset.whose];
+    PIU.narrow(board, box.dataset.narrowed);
+    const next = [...list.querySelectorAll(':scope > .row')].find(row => !row.hidden && !shown.includes(row) && row.querySelector('a')); if (next) next.querySelector('a').focus({ preventScroll: true }); else [...board.querySelectorAll(BY)].find(other => !other.hidden).focus();
+  });
 })();

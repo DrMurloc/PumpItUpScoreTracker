@@ -43,6 +43,8 @@ internal sealed class BoardLook<T> where T : BoardEntry
 
     public bool LeadsLarge { get; init; }
 
+    public FirstRows<T>? First { get; init; }
+
     public string TracksIn(PlayerGroup? group)
     {
         var steps = ColumnsIn(IsNarrowed(group)).Select(at => Steps[at]).ToArray();
@@ -56,7 +58,7 @@ internal sealed class BoardLook<T> where T : BoardEntry
 
     public bool HasProofIn(PlayerGroup? group) => _rows.Any(row => row.Proof != null && IsIn(row, group));
 
-    public bool IsIn(T row, PlayerGroup? group) => !IsNarrowed(group) || row.In.Any(place => place.Group == group!.Id);
+    public bool IsIn(T row, PlayerGroup? group) => group == null || Groups?.Has(row, group) != false;
 
     public CellKind Kind(int at) => _kinds[at];
 

@@ -33,9 +33,7 @@
 @code {
     private const int AtFirst = 4;
 
-    private static readonly PlayerGroups Everybody = new([new PlayerGroup("", "")], "");
-
-    private PlayerGroups _whose = Everybody;
+    private PlayerGroups _whose = PlayerGroups.OnlyEverybody;
     private Line[] _lines = [];
 
     [Parameter]
@@ -73,7 +71,7 @@
 
     protected override void OnParametersSet()
     {
-        _whose = Groups is not { } groups ? Everybody : groups with { All = groups.All.Where(group => Scores.Any(score => score.In.ContainsKey(group.Id))).ToArray() };
+        _whose = Groups is not { } groups ? PlayerGroups.OnlyEverybody : groups with { All = groups.All.Where(group => Scores.Any(score => score.In.ContainsKey(group.Id))).ToArray() };
         var before = _whose.All.ToDictionary(group => group.Id, _ => 0);
         _lines = Scores.Select((score, at) =>
         {
