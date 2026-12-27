@@ -31,9 +31,26 @@ public sealed class OpenWeekPage : ComponentBase
 
     private static readonly string[] Crews = ["Example Crew", "Second Crew", "Third Crew", "Fourth Crew", "Fifth Crew", "Sixth Crew"];
 
+    private static readonly string[] WithBestsFromBefore = ["d25", "s22", "s21", "s16", "s14"];
+
+    private static readonly (User Player, WeekAcquaintance As, string[] Crews)[] FromBefore = Enumerable.Range(0, 14).Select(at =>
+    {
+        var crews = Crews.Where((_, crew) => at % (crew + 2) == 0).ToArray();
+        var card = SampleRanking.All.Where(entry => entry.Mark == PlayerMark.None).Skip(700 + at).First().Player;
+        return (PlayerOf(card with { IsPrivate = at == 6 }), new WeekAcquaintance(at % 5 == 1, crews.Length > 0, at % 3 == 2 || (crews.Length == 0 && at % 5 != 1)), crews);
+    }).ToArray();
+
     private readonly Dictionary<Guid, (WeekAcquaintance As, string[] Crews)> _known = [];
 
     private PanelModel _model = null!;
+
+    public static IReadOnlyList<string> NamesFromBefore(string group) => FromBefore.Where(each => group switch
+    {
+        "Everyone" or "People you know" => true,
+        "Rivals" => each.As.IsRival,
+        Home => each.As.IsFromYourCountry,
+        _ => each.Crews.Contains(group)
+    }).Select(each => each.Player.Name.ToString()).ToArray();
 
     [CascadingParameter]
     private HttpContext Http { get; set; } = null!;
@@ -87,7 +104,8 @@ public sealed class OpenWeekPage : ComponentBase
     private WeekView WeekOn(MixEnum mix)
     {
         var boards = KeysOn(mix).Select(key => BoardOf(key, mix)).ToArray();
-        return new WeekView(boards, Now.AddHours(26.5), boards.Single(board => board.Rows.Count == 17).Chart.Id) { FinishedWeeks = Finished, Daily = Asks("stepless") ? null : StepOn(mix) };
+        if (Asks("knows")) foreach (var (player, known, crews) in FromBefore) _known[player.Id] = (known, crews);
+        return new WeekView(boards.Select(board => WithBests(board, _known.ContainsKey)).ToArray(), Now.AddHours(26.5), boards.Single(board => board.Rows.Count == 17).Chart.Id) { FinishedWeeks = Finished, Daily = Asks("stepless") ? null : StepOn(mix) };
     }
 
     private WeekView FinishedOn(MixEnum mix)
@@ -117,6 +135,19 @@ public sealed class OpenWeekPage : ComponentBase
         return new WeekBoard(key.Chart with { Mix = mix }, rows, yours);
     }
 
+    private WeekBoard WithBests(WeekBoard board, Func<Guid, bool> isKnown)
+    {
+        if (!CurrentUser.IsLoggedIn) return board;
+        var (me, best) = (CurrentUser.User, PhoenixScore.From(964_211));
+        var isOnIt = board.Rows.Any(row => row.UserId == me.Id);
+        var pool = SampleWeek.Keys.Any(key => key.Chart.Id == board.Chart.Id && WithBestsFromBefore.Contains(key.Id)) ? FromBefore.Select((each, at) => new BestFromBefore(each.Player, 971_000 - at * 1_213, Now.AddDays(-20 - at * 9))) : [];
+        var before = board.Rows.Count > 3 ? [] : pool.Where(each => isKnown(each.Player.Id)).Concat(isOnIt || !pool.Any() ? [] : [new BestFromBefore(me, best, Now.AddDays(-31))]).OrderByDescending(each => each.Score).ToArray();
+        return board with
+        {
+            YourBest = isOnIt ? null : new BestStanding(best, 1 + board.Rows.Count(row => row.Score > best), true), Before = before, PlayersBefore = board.Rows.Count == 0 && before.Length == 0 ? 319 : 0
+        };
+    }
+
     private void Meet(Guid player, DeckKey key, int at)
     {
         var isKnown = at == 1 && key.Sign != PlayerMark.None;
@@ -136,7 +167,7 @@ public sealed class OpenWeekPage : ComponentBase
             Known = _known.ToDictionary(known => known.Key, known => known.Value.As),
             Groups = groups.Select(group =>
             {
-                var boards = week.Boards.Select(board => Among(board, group.Has)).ToArray();
+                var boards = week.Boards.Select(board => week.FinishedOn == null ? WithBests(Among(board, group.Has), group.Has) : Among(board, group.Has)).ToArray();
                 return new WeekGroup(group.Item1, group.Item2, boards, week.Daily == null ? null : Among(week.Daily.Board, group.Has), boards.FirstOrDefault(board => board.Rows.Any(row => row.UserId != CurrentUser.User.Id))?.Chart.Id);
             }).ToArray()
         };
@@ -147,7 +178,7 @@ public sealed class OpenWeekPage : ComponentBase
         var rows = board.Rows.Where(row => row.UserId == CurrentUser.User.Id || has(row.UserId)).ToArray();
         var placed = rows.Select(row => row with { Place = 1 + rows.Count(each => each.Place < row.Place) }).ToArray();
         var yours = Array.FindIndex(placed, row => row.UserId == CurrentUser.User.Id);
-        return board with { Rows = placed, Yours = yours < 0 ? null : new WeekStanding(yours + 1, yours == 0 ? null : new NextPlace(yours, placed[yours - 1].Score - placed[yours].Score + 1)) };
+        return board with { Rows = placed, YourBest = null, Before = [], PlayersBefore = 0, Yours = yours < 0 ? null : new WeekStanding(yours + 1, yours == 0 ? null : new NextPlace(yours, placed[yours - 1].Score - placed[yours].Score + 1)) };
     }
 
     private static User PlayerOf(PlayerCard player)

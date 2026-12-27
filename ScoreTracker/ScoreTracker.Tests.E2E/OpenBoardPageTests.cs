@@ -1,12 +1,15 @@
 using System.Text.RegularExpressions;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Playwright;
 using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.Domain.Events;
 using ScoreTracker.Domain.Records;
+using ScoreTracker.SharedKernel.Caching;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
 
@@ -249,9 +252,20 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         Assert.Single(cold, asked => asked.Contains("[Country]", StringComparison.Ordinal));
         AssertAtMost(MostForEverybody, await _fixture.Statements.During(() => ResponseAsync()));
 
+        await SignInAsync(_others[3]);
+        await ResponseAsync();
         await SignInAsync();
         await ResponseAsync("/Privacy");
-        AssertAtMost(MostForAReader, await _fixture.Statements.During(() => ResponseAsync()));
+        _fixture.Site.GetRequiredService<IMemoryCache>().Remove(CacheKeys.Viewer("EFPlayerStatsRepository", MixEnum.Phoenix, SeasonId.AllTime, _player));
+        var withNothingOfTheReadersInMemory = await _fixture.Statements.During(() => ResponseAsync());
+        Assert.Single(withNothingOfTheReadersInMemory, asked => asked.Contains("[PlayerStats]", StringComparison.Ordinal));
+        Assert.Single(withNothingOfTheReadersInMemory, asked => asked.Contains("PhoenixRecord", StringComparison.Ordinal));
+        AssertAtMost(MostForAReader, withNothingOfTheReadersInMemory);
+
+        var second = await _fixture.Statements.During(() => ResponseAsync());
+        AssertAtMost(MostForAReader - 2, second);
+        Assert.DoesNotContain(second, asked => asked.Contains("PhoenixRecord", StringComparison.Ordinal));
+        Assert.Single(second, asked => asked.Contains("[User]", StringComparison.Ordinal));
         Assert.Equal(14, Regex.Count((await ResponseAsync()).Split("class=\"wk-steps\"")[1].Split("</section>")[0], "<li", RegexOptions.None, AMoment));
     }
 
@@ -314,10 +328,10 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         return await client.GetStringAsync(address);
     }
 
-    private async Task SignInAsync()
+    private async Task SignInAsync(Guid? player = null)
     {
         await _page.GotoAsync("/Login");
-        await _page.EvaluateAsync("id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })", _player.ToString());
+        await _page.EvaluateAsync("id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })", (player ?? _player).ToString());
     }
 
     private Task ConnectedAsync() => _page.WaitForFunctionAsync("() => document.documentElement.hasAttribute('data-week-ready')", null, new PageWaitForFunctionOptions { Timeout = 60_000 });

@@ -245,7 +245,8 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
     {
         string name = country;
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        return await database.User.Where(u => userIds.Contains(u.Id) || (u.IsPublic && u.CountryName == name))
+        return await database.User.Where(u => EF.Parameter(userIds).Contains(u.Id))
+            .Union(database.User.Where(u => u.IsPublic && u.CountryName == name))
             .Select(u => new User(u.Id, u.Name, u.IsPublic, u.GameTag, new Uri(u.ProfileImage), u.CountryName,
                 u.IsContentLocked, u.ClaimsInvalidatedAt,
                 u.ImportedProfileImage == null ? null : new Uri(u.ImportedProfileImage), u.AvatarIsPinned))

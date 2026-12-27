@@ -51,7 +51,7 @@ public sealed class OpenWeekInGroupsTests(StorybookFixture storybook) : IClassFi
         await Expect(Rows.First).ToContainTextAsync("TWISTR");
         await Expect(Rows.First.GetByText("#2 overall").Locator("visible=true")).ToHaveCountAsync(1);
         await Expect(Rows.Last.Locator(".place:visible")).ToHaveTextAsync("2");
-        await Expect(Now.Locator(".piu-eyebrow:visible")).ToHaveTextAsync("2 of 17 players");
+        await Expect(Now.Locator(".titles > .piu-eyebrow:visible")).ToHaveTextAsync("2 of 17 players");
         await Expect(Chip("Rivals")).ToHaveAttributeAsync("aria-current", "true");
         await ExpectAddressAsync("?knows=&chart=s21&who=rivals");
 

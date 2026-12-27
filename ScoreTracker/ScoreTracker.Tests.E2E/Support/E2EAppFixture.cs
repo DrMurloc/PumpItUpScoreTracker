@@ -82,7 +82,6 @@ public sealed class E2EAppFixture : IAsyncLifetime
                 services.AddSingleton<IFileUploadClient, FakeFileUploadClient>();
                 services.RemoveAll<IMemoryCache>();
                 services.AddSingleton<IMemoryCache>(_cache);
-                services.ConfigureDbContext<ChartAttemptDbContext>(o => o.AddInterceptors(Statements));
             });
         });
         _factory.UseKestrel();
