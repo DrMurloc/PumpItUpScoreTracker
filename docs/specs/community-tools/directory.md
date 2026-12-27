@@ -124,36 +124,32 @@ counted.
 - **WHEN** PlayerSix presses "Visit" on its row
 - **THEN** Chart Atlas's directory clicks for that hour go up by one
 
-### Requirement: TOOLDIR-008 The connect dialog for a tool that reads scores
-For a tool that is not in PIUGame session mode, the connect dialog MUST be titled "Connect {tool}", MUST say "It will
-be able to read" and "Your scores, plates and player profile, on every mix you've played.", then "It cannot record
-scores or change anything on your account. You can disconnect any time from Community Tools.", and MUST offer
-"Cancel" and "Connect".
+### Requirement: TOOLDIR-009 What Connect does, by page and tool
+"Connect" on a directory row and "Connect {tool}" on an invite page MUST do what the table says, chosen by what the
+tool asked for when the page was loaded. "Cancel" MUST close the session warning without connecting anything, and MUST
+clear its tick, so it opens unticked the next time.
 
-#### Scenario: opening the dialog
-- **GIVEN** Step Planner reads scores and is not in PIUGame session mode
-- **WHEN** PlayerSix presses "Connect" on its row
-- **THEN** a dialog titled "Connect Step Planner" opens with "Cancel" and "Connect"
+| The tool | On a directory row | On an invite page |
+|---|---|---|
+| reads scores | asks on the spot (see TOOLDIR-019) | connects at once, the page having said what the tool gets (see TOOLDIR-016) |
+| is in PIUGame session mode | opens the session warning (see PGSESS-004) | opens the session warning |
 
-### Requirement: TOOLDIR-009 Which connect dialog opens
-"Connect {tool}" on an invite page MUST open TOOLDIR-008's dialog for a tool that reads scores, and the session
-warning (see PGSESS-004) for a tool in PIUGame session mode, chosen by what the tool asked for when the page was
-loaded. "Connect" on a directory row MUST open that same session warning. "Cancel" MUST close either dialog without
-connecting anything, and MUST clear the session warning's tick, so the warning opens unticked the next time.
-
+#### Scenario: an ordinary tool's invite
+- **GIVEN** PlayerSix is signed in, opened Step Planner's invite page, and Step Planner doesn't read them
+- **WHEN** they press "Connect Step Planner"
+- **THEN** Step Planner reads PlayerSix, with nothing else to answer
 #### Scenario: a session-mode tool's invite
 - **GIVEN** Session Mirror is in PIUGame session mode and was made by PlayerEight
 - **WHEN** PlayerSix presses "Connect Session Mirror" on its invite page
-- **THEN** the dialog titled "Session Mirror needs your PIUGame session" opens, not "Connect Session Mirror"
+- **THEN** the dialog titled "Session Mirror needs your PIUGame session" opens
+- **AND** nothing is shared yet
 
-### Requirement: TOOLDIR-010 Pressing connect
-Pressing connect, in either dialog or as the answer to TOOLDIR-019's question, MUST connect the player as SHARE-006
-says and MUST say "{tool} can now read your scores", with ", and gets your PIUGame session at every import" for a tool
-in PIUGame session mode. On the directory the tool's line MUST then be drawn, and its row MUST stand open under "You
-connected"; an invite page MUST turn to its connected line (see TOOLDIR-016). A connection that is refused - the tool
-deleted meanwhile, or refused as SHARE-003 or PGSESS-005 says - MUST share nothing. The directory MUST then say why,
-in English in every locale, and leave the row as it was; an invite page MUST raise the error bar (see PAGE-008), with
-no message of its own.
+### Requirement: TOOLDIR-010 Connecting
+Connecting MUST connect the player as SHARE-006 says and MUST show it. On the directory the page MUST say "{tool} can
+now read your scores", with ", and gets your PIUGame session at every import" for a tool in PIUGame session mode, the
+tool's line MUST be drawn, and its row MUST stand open under "You connected". An invite page MUST turn to its
+connected line (see TOOLDIR-016). A connection that is refused - the tool deleted meanwhile, or refused as SHARE-003
+or PGSESS-005 says - MUST share nothing, and the page MUST stay as it was and say why, in English in every locale.
 
 #### Scenario: a tool moves to session mode while the page is open
 - **GIVEN** PlayerSix opened `/CommunityTools`, and Step Planner's maker then switched it to PIUGame session mode
@@ -214,50 +210,53 @@ answered as not found (see PAGE-009).
 - **THEN** the page says "This invite link doesn't work"
 
 ### Requirement: TOOLDIR-015 What an invite page says about the tool
-An invite page for a working code MUST show the tool's name, "invited you to connect", its description when it has
-one, and chips reading "Public tool" for a Public tool or "Private tool" for any other, "by {maker}" and "{n}
-Players", the players the tool may read (see SHARE-001) other than its maker, shown for a listing-only tool too. It
-MUST add a "Visit site" link when the tool has a site and a "Read the source" link when it has a source link, each
-opening in a new tab.
+An invite page for a working code MUST open with the viewer at one end of a line and the tool at the other, and on the
+line what would go over it: "scores, plates, profile", or "scores and PIUGame session" for a tool in PIUGame session
+mode. It MUST show the tool's name, "invited you to connect", its description or "Its maker hasn't said what it
+does.", "In the directory" for a Public tool or "Not in the directory" for any other, "by {maker}" and "{n} players",
+the players the tool may read (see SHARE-001) other than its maker, shown for a listing-only tool too. It MUST add a
+"Visit site" link when the tool has a site and "Its source code" when it has a source link, each opening in a new tab.
 
 #### Scenario: a private tool's invite
 - **GIVEN** Step Planner is Private, is made by PlayerEight and reads three players besides its maker
 - **WHEN** a visitor opens its invite page
-- **THEN** the chips read "Private tool", "by PlayerEight" and "3 Players"
+- **THEN** the page reads "Not in the directory", "by PlayerEight" and "3 players"
+- **AND** its description is shown, though nobody has approved it
 
 ### Requirement: TOOLDIR-016 What an invite page offers
 An invite page for a working code MUST offer what the first line of the table that fits says. A viewer counts as
 connected when the tool can read them (see SHARE-007), as its maker is from the moment it is registered (see
-SHARE-004).
+SHARE-004). Once the viewer is connected, "See who reads your scores" MUST lead to `/CommunityTools`.
 
 | The viewer and the tool | The page shows |
 |---|---|
-| the tool may not take players (see SHARE-003) and the viewer is not connected | "{tool} can't connect players yet", then the reason, which begins "Its maker still has to link a Discord account" and ends "Nothing has been shared.", and a "Browse tools" link; no sign-in button and no connect button |
+| connected on this page just now | "{tool} can now read your scores" and "You can end it any time on Community Tools." |
+| connected before | "{tool} already reads your scores" and why: "It's your own tool.", "It does because you share with all tools. This link changed nothing." or "You connected it on {date}. This link changed nothing." |
+| connected, to a tool in PIUGame session mode | in place of the second sentence of either, "It also gets your PIUGame session at every import, until you disconnect it on Community Tools." |
+| the tool may not take players (see SHARE-003) | "{tool} can't connect players yet", then the reason, which begins "Its maker still has to link a Discord account" and says that nothing has been shared and that the link works as soon as they have, and a "Browse tools" link; no sign-in button and no connect button |
 | any other viewer | a box saying what the tool gets: "This tool asks for your PIUGame session" and "That is control of your PIUGame account, not just your scores. You'll see the full warning before anything is shared." for a tool in PIUGame session mode, otherwise "What it will be able to read" and "Your scores, your plates and your player profile, on every mix you've played. It cannot record scores, change anything, or act as you."; then the line below for that viewer |
 | ...not signed in | "Sign in to continue", which comes back to this invite page after signing in (see SIGNIN-008), with "You'll come back here after signing in. Nothing is shared until you press Connect." |
-| ...connected | "{tool} can now read your scores", with a "Community Tools" link to `/CommunityTools` |
-| ...signed in and not connected | "No thanks", a link to `/CommunityTools`, and "Connect {tool}", which opens the connect dialog (see TOOLDIR-009); connecting there turns the page to the connected line |
+| ...signed in | "Connect {tool}" (see TOOLDIR-009), and "No thanks", a link to `/CommunityTools` |
 
 #### Scenario: a player already connected to a tool that can no longer take players
 - **GIVEN** PlayerSix connected directly to Step Planner, whose maker has since unlinked their Discord account
 - **WHEN** PlayerSix opens Step Planner's invite page
-- **THEN** the page says "Step Planner can now read your scores"
+- **THEN** the page says "Step Planner already reads your scores"
 - **AND** it does not say "Step Planner can't connect players yet"
-
 #### Scenario: a visitor who is not signed in
 - **GIVEN** a visitor who is not signed in, and a tool whose maker has Discord linked
 - **WHEN** they open the tool's invite page
 - **THEN** a "Sign in to continue" button is shown in place of "Connect"
 
 ### Requirement: TOOLDIR-017 A private profile is told a direct connection still works
-An invite page that offers "Connect {tool}" to a signed-in player whose profile is private MUST add "Connecting one
-tool you trust works fine on a private profile — it's a direct connection, not public sharing. Your profile stays
-private and no other tool gains access.", and MUST NOT show it to a public profile or to a player already connected.
+An invite page that offers "Connect {tool}" to a signed-in player whose profile is private MUST add "Your profile is
+private, and it stays so. This connects one tool directly, and no other tool gains access.", and MUST NOT show it to a
+public profile or to a player already connected.
 
 #### Scenario: a private player opens an invite
 - **GIVEN** PlayerSeven's profile is private and they are not connected to Step Planner
 - **WHEN** they open Step Planner's invite page
-- **THEN** the page says "Connecting one tool you trust works fine on a private profile"
+- **THEN** the page says "Your profile is private, and it stays so."
 
 ### Requirement: TOOLDIR-018 The switch for all tools stands beside what it does
 For a player whose profile is public the directory MUST carry the switch "Share with all tools", which is the Account
