@@ -122,7 +122,8 @@ internal static class IconArt
             [IconName.Translate] = ("translate", "translate"),
             [IconName.Merge] = ("merge-type", "merge-type"),
             [IconName.Sent] = ("output", "output"),
-            [IconName.Try] = ("play-arrow", "play-arrow")
+            [IconName.Try] = ("play-arrow", "play-arrow"),
+            [IconName.Visitor] = ("person", "person")
         };
 
     public static MarkupString Of(IconName name, bool on = false) => Of(on ? Pictures[name].On : Pictures[name].Off);
