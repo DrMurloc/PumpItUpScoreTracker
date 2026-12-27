@@ -41,7 +41,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
         new(userId, chartId, score, PhoenixPlate.SuperbGame, false, null, 18.0);
 
     [Fact]
-    [Trait("Verifies", "DAILY-009")]
     public void DailyRailCardShowsTheMidnightEmptyStateWithoutABoard()
     {
         var cut = RenderComponent<DailyStepRailCard>(p => p
@@ -53,7 +52,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DAILY-009")]
     public void DailyRailCardWearsTheLimboTreatmentOnLimboDays()
     {
         var chart = MakeChart("Butterfly", ChartType.Single, 3);
@@ -84,7 +82,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     [InlineData(new[] { 1, 2, 3, 4, 5, 5, 7, 8, 9 }, 7, new[] { "1", "2", "3", "4", "5", "1 more", "you 7" })]
     [InlineData(new[] { 1, 1, 1, 1, 1, 6, 7, 8, 9 }, 6, new[] { "1", "1", "1", "1", "1", "you 6" })]
     [InlineData(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, 3, new[] { "1", "2", "you 3", "4", "5" })]
-    [Trait("Verifies", "DAILY-009")]
     public void DailyRailCardSaysHowManyStandBetweenFifthAndYou(int[] places, int mine, string[] lines)
     {
         var chart = MakeChart();
@@ -104,7 +101,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "DAILY-007")]
-    [Trait("Verifies", "DAILY-009")]
     public void DailyRailCardWearsTheWidgetIconPair()
     {
         var chart = MakeChart();
@@ -451,7 +447,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DAILY-012")]
     public void HistoryEmptyStateNamesTheAction()
     {
         var cut = RenderComponent<DailyStepHistory>(p => p
@@ -462,7 +457,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DAILY-012")]
     public void HistoryTagsLimboDays()
     {
         var chart = MakeChart();
