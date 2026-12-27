@@ -19,9 +19,10 @@ else
 }
 <span class="piu-float piu-help" popover id="@_id" role="note" aria-label="@(Title ?? _words.Label ?? Word)"><span class="pad">
     @if (Title != null) {<b>@Title</b>}
-    <span>@_words.Text</span>
+    @if (_words.Text.Length > 0 || Act == null) {<span>@_words.Text</span>}
     @if ((Picture ?? ItsOwn) is { } picture) {<span class="art">@picture</span>}
     @if (_words.Href != null) {<a href="@_words.Href">@L["How it works"]@IconArt.Draw(IconName.Next)</a>}
+    @Act?.Drawn
 </span></span>
 
 @code {
@@ -66,6 +67,9 @@ else
 
     [CascadingParameter]
     private MixEnum Mix { get; set; } = MixEnum.Phoenix2;
+
+    [CascadingParameter]
+    private HelpAct? Act { get; set; }
 
     private RenderFragment? ItsOwn => _words.Picture switch
     {

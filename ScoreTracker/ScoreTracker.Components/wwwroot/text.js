@@ -1,5 +1,5 @@
 (() => {
-  const OPENS = '[data-unfold], .piu-formula, .piu-code > pre', fit = new ResizeObserver(all => requestAnimationFrame(() => all.forEach(x => measure(x.target))));
+  const OPENS = '[data-unfold], .piu-formula, .piu-code > pre, .piu-tablebox > .scroll', fit = new ResizeObserver(all => requestAnimationFrame(() => all.forEach(x => measure(x.target))));
   const measure = t => {
     if (t.getAttribute('aria-expanded') === 'true') return;
     const cut = t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1, on = t.matches('[data-unfold]') ? { tabindex: 0, role: 'button', 'aria-expanded': false } : { tabindex: 0 };
