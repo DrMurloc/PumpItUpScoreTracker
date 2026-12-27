@@ -1,0 +1,118 @@
+<style>
+    .mud-container:has(> .ac-page) { max-width: none; padding: 0; }
+    :root:lang(ja) .ac-page { word-break: auto-phrase; line-break: strict; }
+    :root:lang(ko) .ac-page { word-break: keep-all; }
+
+    .ac-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: 1rem; }
+    .ac-top .piu-h1 { margin: 0; }
+    .ac-notices { margin-bottom: 1.25rem; }
+    .ac-notices .piu-notice { max-width: none; }
+    .ac-columns, .ac-side, .ac-list { display: grid; gap: 1.25rem; align-items: start; min-width: 0; }
+    .ac-stage { min-width: 0; }
+    .ac-list h2 { display: flex; align-items: center; gap: .375rem; margin: 0 0 .5rem; }
+    .ac-list h2 .piu-icon { width: 1rem; height: 1rem; }
+    .ac-list .piu-listrow[data-open] { --mix-ink-muted: var(--ink-on-tint); background: var(--on); box-shadow: inset 3px 0 0 var(--mix-primary); }
+    .ac-list .piu-listrow[data-open] > .go { color: var(--mix-primary); }
+    .ac-list .piu-listrow[aria-hidden] { min-height: 3.571875rem; }
+    .ac-warns { display: inline-flex; align-items: center; gap: .25rem; color: var(--warn); }
+    .ac-warns .piu-icon { flex: none; width: .9375rem; height: .9375rem; }
+    .ac-id { display: flex; align-items: center; gap: .25rem; margin: 0; font-size: var(--type-small); color: var(--mix-ink-muted); overflow-wrap: anywhere; }
+
+    .ac-pic { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--round-2); background: var(--fill-1); color: var(--mix-ink-muted); overflow: hidden; }
+    .ac-pic > .piu-icon { width: 1.375rem; height: 1.375rem; }
+    .ac-pic > .piu-face { width: 100%; height: 100%; border-radius: 0; }
+    .ac-logo { width: 2.125rem; height: auto; }
+    .ac-logo[data-off] { filter: grayscale(1); opacity: .5; }
+    .ac-glyph { font: 700 1.125rem/1 var(--font-display); color: var(--mix-ink); }
+    .ac-bolt { display: grid; }
+    .ac-bolt[data-on] { color: var(--hard-mark); }
+    .ac-bolt .piu-icon { width: 1.375rem; height: 1.375rem; }
+    .ac-trio { position: relative; width: 2rem; height: 1.875rem; }
+    .ac-trio img { position: absolute; left: .46875rem; top: 0; width: 1.0625rem; height: 1.0625rem; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--mix-surface); }
+    .ac-trio img:nth-child(2) { left: 0; top: auto; bottom: 0; }
+    .ac-trio img:nth-child(3) { left: auto; top: auto; right: 0; bottom: 0; }
+    .ac-trio[data-off] img { filter: grayscale(1); opacity: .4; }
+    .ac-inks { display: flex; align-items: flex-end; gap: 2px; height: 1.375rem; }
+    .ac-inks i { width: 4px; height: 100%; border-radius: 1px; background: var(--ink); }
+    .ac-inks i:nth-child(1) { height: 40%; }
+    .ac-inks i:nth-child(2) { height: 52%; }
+    .ac-inks i:nth-child(3) { height: 64%; }
+    .ac-inks i:nth-child(4) { height: 76%; }
+    .ac-inks i:nth-child(5) { height: 88%; }
+    .ac-ways { display: flex; }
+    .ac-ways .piu-way { width: 1.25rem; height: 1.25rem; border-radius: var(--round-1); box-shadow: 0 0 0 2px var(--mix-surface); }
+    .ac-ways .piu-way + .piu-way { margin-left: -.375rem; }
+    .ac-ways .piu-way .piu-icon { width: .875rem; height: .875rem; }
+    .ac-kept { display: grid; gap: 3px; width: 1.5rem; }
+    .ac-kept i { height: 4px; border-radius: 1px; background: var(--mix-primary); }
+
+    .ac-window { margin: 0; border: 1px solid var(--line-strong); border-radius: var(--round-3); background: var(--mix-bg); overflow: clip; container-type: inline-size; }
+    .ac-window > figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .125rem .75rem; padding: .5rem .875rem; border-bottom: 1px solid var(--line); background: var(--mix-surface-muted); }
+    .ac-window > figcaption b { font: 600 var(--type-dense)/1.3 var(--font-display); letter-spacing: .01em; }
+    .ac-window > figcaption > [role=status] { display: grid; }
+    .ac-window .who { display: inline-flex; align-items: center; gap: .3125rem; font-size: var(--type-small); color: var(--mix-ink-muted); }
+    .ac-window .who .piu-icon { width: .9375rem; height: .9375rem; }
+    .ac-window .said { display: inline-flex; align-items: center; gap: .375rem; font: 600 var(--type-note)/1.2 var(--font-body); color: var(--ok); animation: ac-in .25s var(--ease); }
+    .ac-window .said .piu-icon { width: 1rem; height: 1rem; }
+    .ac-window .said .piu-link { position: relative; margin-left: .25rem; font-size: inherit; }
+    .ac-window .said .piu-link::after { content: ""; position: absolute; inset: -.75rem -.625rem; }
+    .ac-window > .view { display: grid; gap: .625rem; padding: .75rem .875rem .875rem; }
+    @@keyframes ac-in { from { opacity: 0; translate: 0 6px; } }
+
+    .ac-stage > dialog.piu-dialog:not(:modal) > .grab,
+    .ac-stage > dialog.piu-dialog:not(:modal) > .head > .piu-iconbtn:last-child { display: none; }
+    .ac-pane { display: grid; gap: 1rem; min-width: 0; }
+    .ac-pane > p { margin: 0; text-wrap: pretty; color: var(--mix-ink-muted); }
+    .ac-pane > .ac-lede { max-width: 44rem; font-size: var(--type-dense); line-height: 1.5; }
+    .ac-pane > .ac-note { font-size: var(--type-note); line-height: 1.45; }
+    .ac-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+
+    .ac-mine { position: relative; }
+    .ac-mine .view { min-height: 3.75rem; align-content: center; padding: .375rem .5rem; }
+    .ac-mine .piu-boardbox { border: 0; border-radius: 0; background: none; }
+    .ac-cover { position: absolute; inset: 0; z-index: 1; border-radius: var(--round-3); -webkit-tap-highlight-color: transparent; }
+    .ac-cover:active { background: var(--press); }
+    .ac-cover:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+    .ac-cover > span { position: absolute; right: .5rem; top: .3125rem; display: inline-flex; align-items: center; gap: .25rem; min-height: 1.625rem; padding: 0 .5rem; border-radius: var(--round-2); background: var(--mix-bg); font: 600 var(--type-note)/1 var(--font-body); color: var(--mix-primary); }
+    .ac-cover .piu-icon { width: 1rem; height: 1rem; }
+
+    @@media (max-width: 699.98px) {
+        .ac-list [data-row=name] { display: none; }
+        .ac-pane { gap: .875rem; padding: .75rem 1rem 1.5rem; }
+    }
+
+    @@media (min-width: 700px) {
+        .ac-mine { display: none; }
+        .ac-columns { grid-template-columns: minmax(20rem, 24rem) minmax(0, 1fr); gap: 2rem; }
+        .ac-side { position: sticky; top: calc(var(--shell-appbar-h) + 1rem); }
+        .ac-side, .ac-list { gap: .875rem; }
+        .ac-list h2 { margin-bottom: .375rem; }
+        .ac-list .piu-listrow { min-height: 3rem; padding-block: .25rem; }
+        .ac-list .piu-listrow[aria-hidden] { min-height: 3.071875rem; }
+        .ac-window > .view { padding: 1rem 1.125rem; }
+        .ac-stage > dialog.piu-dialog:not(:modal) { position: static; display: block; width: auto; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; opacity: 1; translate: none; transition: none; }
+        .ac-stage > dialog.piu-dialog:not(:modal) > .head { padding: 0; border: 0; }
+        .ac-stage > dialog.piu-dialog:not(:modal) > .body { overflow: visible; padding-top: .25rem; }
+    }
+
+    @@media (min-width: 700px) and (max-width: 959.98px) {
+        .ac-page .piu-page > .in { padding-top: .75rem; }
+        .ac-top { margin-bottom: .25rem; }
+        .ac-top .piu-h1 { font-size: var(--type-title); line-height: 1.2; }
+        .ac-top .piu-btn { min-height: 2rem; }
+        .ac-columns { grid-template-columns: minmax(14.5rem, 16rem) minmax(0, 1fr); gap: 1.25rem; }
+        .ac-side { top: calc(var(--shell-appbar-h) + .5rem); }
+        .ac-side, .ac-list { gap: .625rem; }
+        .ac-list h2 { margin-bottom: .25rem; font-size: var(--type-micro); }
+        .ac-list .piu-listrow { gap: .625rem; min-height: 2.75rem; padding: .1875rem .625rem; }
+        .ac-list .piu-listrow[aria-hidden] { min-height: 2.75rem; }
+        .ac-list .piu-listrow[aria-hidden]:is([data-row=colors], [data-row=rise]) { min-height: 3.425rem; }
+        .ac-list .piu-listrow[aria-hidden] > .lead { height: 2rem; overflow: hidden; }
+        .ac-list .piu-listrow > .go { display: none; }
+        .ac-list .piu-listrow .title { font-size: var(--type-dense); line-height: 1.2; }
+        .ac-list .piu-listrow .note { font-size: var(--type-small); line-height: 1.25; }
+        .ac-pic { width: 2rem; height: 2rem; }
+        .ac-logo { width: 1.75rem; }
+        .ac-window > .view { padding: .75rem .875rem; }
+    }
+</style>

@@ -180,16 +180,28 @@ MUST show their board tag and the avatar the mirror holds for them, or a placeho
 
 ### Requirement: CHARTLB-010 Marked rows
 Every board MUST mark the viewer's own row and the rows of the viewer's rivals and of the members of their
-communities other than World and the country communities (see VISIBLE-005); a row from a
-PIU Scores account is matched by its account, and a board player's row only by a board-only rival's tag. On the
-Official board, a row whose board player is linked to a public account MUST be marked as that account, the viewer's
-own linked row MUST be marked as theirs, and a row whose board tag is one of the viewer's board-only rivals, in any
-letter case, MUST be marked as a rival.
+communities other than World and the country communities (see VISIBLE-005), whether their profiles are public or
+private; a row from a PIU Scores account is matched by its account, and a board player's row only by a board-only
+rival's tag. On the Official board, a row whose board tag is linked to an account MUST be marked as that account, and a
+row whose board tag is one the viewer holds as a rival, in any letter case, MUST be marked as a rival. A private
+player's row there MUST carry no mark for any other viewer.
 
 #### Scenario: a board-only rival on the Official board
 - **GIVEN** PlayerOne rivals the board tag GHOSTONE#9 and the Official board holds ghostone#9
 - **WHEN** PlayerOne views the Official board
 - **THEN** that row is marked as a rival's
+
+#### Scenario: a private community member on the Official board
+- **GIVEN** PlayerTwo's profile is private and linked to the board tag CREWTWO#2, and PlayerOne and PlayerTwo are both members of the community Example Crew
+- **WHEN** PlayerOne views an Official board that holds CREWTWO#2
+- **THEN** that row is marked as a community member's
+- **AND** it is named CREWTWO#2
+
+#### Scenario: a private stranger on the Official board
+- **GIVEN** PlayerThree's profile is private and linked to the board tag STRANGER#3, and PlayerOne neither holds them as a rival nor shares a community with them
+- **WHEN** PlayerOne views an Official board that holds STRANGER#3
+- **THEN** that row carries no mark
+- **AND** it is named STRANGER#3
 
 ### Requirement: CHARTLB-011 The Official board
 The Official board MUST rank the chart's mirrored official board (see OPLAYER-005), taking each row as the table says,

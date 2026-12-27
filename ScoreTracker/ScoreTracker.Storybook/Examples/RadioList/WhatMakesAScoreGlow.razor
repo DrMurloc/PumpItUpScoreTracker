@@ -1,0 +1,39 @@
+<RadioList Label="What makes a score glow" Items="Rules" @bind-Value="_rule">
+    <Box Context="rule">
+        @if (rule == GlowRule.TopPercent)
+        {
+            <NumberField T="int" Inline="true" Label="percent" Min="1" Max="50" @bind-Value="_percent" />
+        }
+        else if (rule == GlowRule.TopPlaces)
+        {
+            <NumberField T="int" Inline="true" Label="places" Min="1" Max="50" @bind-Value="_places" />
+        }
+        else
+        {
+            <NumberField T="int" Inline="true" Label="points" Min="1" Max="5000" @bind-Value="_points" />
+        }
+    </Box>
+    <Detail Context="rule">
+        @if (rule == GlowRule.UnderPointsToNextGrade)
+        {
+            <Segmented Label="How it glows" Size="Size.Small" Items="_strengths" @bind-Value="_strength" />
+        }
+    </Detail>
+</RadioList>
+
+@code {
+    private static readonly Choice<GlowStrength>[] _strengths = [new(GlowStrength.One, "One glow"), new(GlowStrength.BrighterTheCloser, "Brighter the closer")];
+
+    private GlowRule _rule = GlowRule.TopPercent;
+    private GlowStrength _strength;
+    private int? _percent = 10;
+    private int? _places = 3;
+    private int? _points = 1000;
+
+    private Choice<GlowRule>[] Rules =>
+    [
+        new(GlowRule.TopPercent, "Top {0} %") { Note = "Of your peers." }, new(GlowRule.TopPlaces, _places == 1 ? "Top {0} place" : "Top {0} places") { Note = "Among your peers. Ties share a place." },
+        new(GlowRule.UnderPointsToNextGrade, "Under {0} points from the next grade") { Note = "Needs no peers." }, new(GlowRule.PerfectGames, "Perfect Games only") { Note = "A 1,000,000 glows. Nothing else does." },
+        new(GlowRule.Off, "Nothing glows") { Note = "Perfect Games included." }
+    ];
+}

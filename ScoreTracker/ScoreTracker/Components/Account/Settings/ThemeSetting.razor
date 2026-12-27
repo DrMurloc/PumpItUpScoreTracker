@@ -1,0 +1,58 @@
+@inject IUiSettingsAccessor UiSettings
+
+<p class="ac-lede">@L["Each mix has its own colors. The site follows the mix you’re in, or keeps to one."]</p>
+<SettingWindow Heading="@L["Every page, this one too"]" Live="true">
+    <div class="ac-sites">
+        <PicturePick aria-label="@L["Site colors"]" Items="Choices" Value="@KeyOf(Account.Answers.PinnedColors)" ValueChanged="PickAsync" />
+    </div>
+</SettingWindow>
+<p class="ac-note">@L["Only the colors change. The mix every page shows stays the one in the top bar."]</p>
+
+<style>
+    .ac-window > .view:has(> .ac-sites) { padding: .75rem .875rem; }
+    .ac-sites .piu-picks>.set { grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.25rem), 1fr)); gap: .75rem .625rem; }
+    .ac-sites .piu-picks .pick:is(:hover, :active, :focus-within, :has(:checked), :not(:checked)) { gap: .375rem; padding: 0; background: none; box-shadow: none; }
+    .ac-sites .piu-picks .pick:has(:focus-visible) { outline: 0; }
+    .ac-sites .piu-picks .pick>.name { font-size: var(--type-dense); line-height: 1.2; }
+    .ac-sites .piu-picks .pick:has(:checked)>.name { color: var(--mix-primary); }
+    .ac-site { display: grid; gap: 5px; align-content: start; height: 5.5rem; padding: 0 .5rem .5rem; border: 1px solid var(--line-strong); border-radius: var(--round-2); background: var(--mix-bg); overflow: hidden; }
+    .ac-site .bar { display: flex; align-items: center; height: 1.5rem; margin: 0 -.5rem 4px; padding: 3px .5rem; background: var(--mix-nav); }
+    .ac-site .bar img { width: auto; height: 1.125rem; }
+    .ac-site .title { width: 46%; height: 10px; border-radius: 2px; background: var(--mix-ink); }
+    .ac-site .line { height: 5px; border-radius: 2px; background: var(--mix-ink-muted); opacity: .6; }
+    .ac-site .line+.line { width: 72%; }
+    .ac-site .button { width: 42%; height: 12px; border-radius: 3px; background: var(--mix-primary); }
+    .ac-sites .pick:has(:checked) .ac-site { outline: 2px solid var(--ring); outline-offset: 2px; }
+    .ac-sites .pick:has(:focus-visible) .ac-site { outline: 3px solid var(--ring); outline-offset: 3px; }
+    @@media (hover: hover) { .ac-sites .pick:hover .ac-site { border-color: var(--mix-ink-muted); } }
+</style>
+
+@code {
+    public static readonly AccountSetting Setting = new("theme", l => l["Site colors"])
+    {
+        Part = typeof(ThemeSetting),
+        Answer = (answers, l) => answers.PinnedColors is { } mix ? l["Always {0}", mix.GetName()] : l["Account: Match Current Mix"],
+        Picture = answers => @<img class="ac-logo" src="@LogoOf(answers.SiteColors)" alt="" />
+    };
+
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    private IReadOnlyList<PictureChoice> Choices => MixThemes.ThemedMixes
+        .Select(mix => new PictureChoice(KeyOf(mix), mix.GetName()) { Drawn = PageIn(mix) })
+        .Prepend(new PictureChoice(KeyOf(null), L["Account: Match Current Mix"]) { Drawn = PageIn(Account.Answers.Mix) })
+        .ToArray();
+
+    private static string KeyOf(MixEnum? mix) => mix?.ToString() ?? MixThemes.MatchMixValue;
+
+    private static string LogoOf(MixEnum mix) => GamePictures.Logo(MixThemes.ThemedMixes.Contains(mix) ? mix : MixEnum.Phoenix);
+
+    private Task PickAsync(string? key) => key == null
+        ? Task.CompletedTask
+        : Account.ChangeAsync(Account.Answers with { PinnedColors = MixThemes.PinnedBy(key) }, SaveAsync);
+
+    private Task SaveAsync(AccountAnswers answers) => UiSettings.SetSetting(MixThemes.OverrideSettingKey, KeyOf(answers.PinnedColors));
+
+    private static RenderFragment PageIn(MixEnum mix) => @<span class="ac-site" data-mix="@Palettes.SlugFor(mix)">
+        <span class="bar"><img src="@LogoOf(mix)" alt="" /></span><span class="title"></span><span class="line"></span><span class="line"></span><span class="button"></span>
+    </span>;
+}

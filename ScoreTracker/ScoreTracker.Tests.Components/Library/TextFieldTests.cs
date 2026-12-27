@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -208,9 +209,10 @@ public sealed class TextFieldTests : ComponentTestBase
         var answer = new TaskCompletionSource();
         var field = RenderComponent<TextField>(p => p.Add(f => f.Label, "Song name").Add(f => f.InputType, TextType.Search).Add(f => f.ValueChanged, EventCallback.Factory.Create<string>(this, _ => answer.Task)));
 
+        var sinceTyped = Stopwatch.StartNew();
         var typing = TypeAsync(field, "nigh");
-        Assert.False(field.Find(".piu-box").HasAttribute("aria-busy"));
         field.WaitForAssertion(() => Assert.Equal("true", field.Find(".piu-box").GetAttribute("aria-busy")));
+        Assert.True(sinceTyped.ElapsedMilliseconds >= 400, $"It said so after {sinceTyped.ElapsedMilliseconds} ms.");
         Assert.Single(field.FindAll(".piu-box > .piu-pad"));
 
         answer.SetResult();

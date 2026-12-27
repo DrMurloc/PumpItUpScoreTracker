@@ -1,0 +1,75 @@
+@using System.Text
+@using ScoreTracker.Identity.Contracts.Commands
+@inject IMediator Mediator
+
+<p class="ac-lede">@L["A token lets a script you write read and save your own scores. If you don’t write any, you don’t need one."]</p>
+<SettingWindow Heading="@L["What a script gets"]" SeenBy="@((IconName.Code, L["Whoever has the token"]))">
+    <pre class="ac-code" translate="no"><b>GET</b> /api/v2/players/me
+<b>Authorization:</b> Basic @if (Token == null) {<i translate="yes">@L["your token"]</i>} else {<i>••••••••••••</i>}@("\n\n{\n")  <i>"username"</i>: "@Me.Name",
+  <i>"country"</i>: @InQuotes(Me.Country),
+  <i>"isPublic"</i>: @(Me.IsPublic ? "true" : "false"),
+  <i>"gameTag"</i>: @InQuotes(Me.GameTag)
+}</pre>
+</SettingWindow>
+@if (Token is { } token)
+{
+    <CodeBlock Label="@L["API Token"]" Secret="true" Text="@token.ToString()" />
+    <CodeBlock Label="@L["Authorization header"]" Secret="true" Text="@HeaderOf(token)" />
+    <div class="ac-acts">
+        @Documentation(Kind.Secondary, LibrarySize.Small)
+        <ConfirmButton Kind="Kind.Quiet" Size="LibrarySize.Small" Tone="Tone.Caution" Question="@L["Replace your token?"]" Note="@L["Programs that use this one stop working."]"
+                       Yes="@L["New Token"]" No="@L["Account: Keep"]" OnConfirm="MakeAsync">@L["New Token"]</ConfirmButton>
+    </div>
+}
+else
+{
+    <div class="ac-acts">
+        <Button Kind="Kind.Primary" Icon="IconName.Key" Busy="_isMaking" OnClick="MakeAsync">@L["New Token"]</Button>
+        @Documentation(Kind.Quiet, LibrarySize.Medium)
+    </div>
+}
+
+<style>
+    .ac-code { margin: 0; font: 400 var(--type-note)/1.6 var(--font-code); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--mix-ink); }
+    .ac-code b { font-weight: 400; color: var(--mix-primary); }
+    .ac-code i { font-style: normal; color: var(--mix-ink-muted); }
+</style>
+
+@code {
+    public static readonly AccountSetting Setting = new("api", l => l["For your own programs"])
+    {
+        Part = typeof(ApiSetting),
+        Tab = "api",
+        Answer = (answers, l) => answers.Token == null ? l["No API token"] : l["You have an API token"],
+        Picture = _ => @<Icon Name="IconName.Code" />
+    };
+
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    private bool _isMaking;
+
+    private Guid? Token => Account.Answers.Token;
+
+    private User Me => Account.Answers.User;
+
+    private static string InQuotes(object? words) => words == null ? "null" : $"\"{words}\"";
+
+    private static string HeaderOf(Guid token) => $"Basic {Convert.ToBase64String(Encoding.UTF8.GetBytes($":{token}"))}";
+
+    private async Task MakeAsync()
+    {
+        _isMaking = true;
+        try
+        {
+            var token = await Mediator.Send(new SetApiTokenCommand());
+            Account.Learn(Account.Answers with { Token = token });
+            Account.Say(L["New API Token Generated!"]);
+        }
+        finally
+        {
+            _isMaking = false;
+        }
+    }
+
+    private RenderFragment Documentation(Kind kind, LibrarySize size) => @<Button Kind="kind" Size="size" Href="/swagger" target="_blank" rel="noopener">@L["API Documentation"] <Icon Name="IconName.NewTab" /></Button>;
+}

@@ -11,7 +11,14 @@
 @using ScoreTracker.OfficialMirror.Contracts.Queries
 @using ScoreTracker.PlayerProgress.Contracts.Queries
 @using ScoreTracker.ScoreLedger.Contracts.Queries
+@using ScoreTracker.Web.Components.Account.Settings
 @using ScoreTracker.Web.Services
+
+@if (_instead != null)
+{
+    <AccountPage Opens="_instead"></AccountPage>
+    return;
+}
 
 <PageTitle>@L["Merge Accounts"]</PageTitle>
 
@@ -135,6 +142,7 @@
 @inject AccountProofService Proofs
 @inject NavigationManager NavManager
 @inject ISnackbar Snackbar
+@inject FeatureGate Features
 @code {
     private enum MergeStep
     {
@@ -168,6 +176,8 @@
         return user.GameTag?.ToString() ?? user.Name.ToString();
     }
 
+    private AccountSetting? _instead;
+
     protected override async Task OnInitializedAsync()
     {
         if (!CurrentUser.IsLoggedIn)
@@ -175,6 +185,9 @@
             NavManager.NavigateTo("/Login");
             return;
         }
+
+        _instead = Features.IsOn(FeatureToggle.AccountPage) ? AccountSettings.Built("merge") : null;
+        if (_instead != null) return;
 
         var query = HttpUtility.ParseQueryString(new Uri(NavManager.Uri).Query);
         var back = query.Get("returnUrl");

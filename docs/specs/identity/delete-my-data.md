@@ -227,7 +227,7 @@ be treated as the table says. It MUST leave World and its country community only
 | While scheduled | What happens |
 |---|---|
 | Signing in again | works as for any account |
-| The Profile tab of `/Account` | shows the deletion and its "Cancel deletion" (see ACCOUNT-012) |
+| `/Account` | shows the deletion and its "Cancel deletion" (see ACCOUNT-012) |
 | Every page it opens | raises the deletion notice (see DELDATA-015) |
 | Creating a community | refused, and the page fails as a failure inside the live connection does (see PAGE-008) |
 | Being made a community's creator (see MEMBERS-010) | refused; the Members page says "Could not transfer the community.", in English in every locale |

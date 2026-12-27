@@ -19,7 +19,7 @@ public sealed class FaceFieldTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "GAMELIB-019")]
+    [Trait("Verifies", "GAMELIB-029")]
     public void WhoeverPlayedLastComesFirstAndThoseLongAgoAreSmallLights()
     {
         var field = Draw(Crowd(3, 5, 20));
@@ -44,7 +44,7 @@ public sealed class FaceFieldTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "GAMELIB-019")]
+    [Trait("Verifies", "GAMELIB-029")]
     public void EightOrFewerEachHaveALineOf28DaysWithTheLastToPlayFirst()
     {
         var field = Draw(

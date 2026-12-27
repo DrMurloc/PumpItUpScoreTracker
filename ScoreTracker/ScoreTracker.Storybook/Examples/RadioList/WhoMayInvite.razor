@@ -1,0 +1,11 @@
+<RadioList Label="Who may invite to Bay Area Pump" Items="_who" @bind-Value="_picked" />
+
+@code {
+    private static readonly Choice<string>[] _who =
+    [
+        new("everyone", "Every member") { Note = "Each has a link of their own." }, new("admins", "Admins") { Note = "Members can ask one of them." },
+        new("nobody", "Nobody") { Note = "Links that are out there stop working." }
+    ];
+
+    private string _picked = "admins";
+}

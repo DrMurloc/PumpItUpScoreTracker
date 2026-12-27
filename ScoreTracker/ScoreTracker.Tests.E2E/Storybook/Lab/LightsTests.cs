@@ -253,7 +253,7 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [Trait("Verifies", "GAMELIB-019")]
+    [Trait("Verifies", "GAMELIB-029")]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Safari, true)]
     public async Task TheLastToPlayStandsInTheMiddleAndTheOthersFurtherOut(Engine engine, bool phone)
@@ -268,7 +268,7 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [Trait("Verifies", "GAMELIB-019")]
+    [Trait("Verifies", "GAMELIB-029")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task APressBesideAFacePicksItAndOneAmongTheSmallLightsPicksOneOfThem(Engine engine)
@@ -294,7 +294,7 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [Trait("Verifies", "GAMELIB-019")]
+    [Trait("Verifies", "GAMELIB-029")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task TheArrowKeysGoFromFaceToFaceAndTheTabKeyGoesOn(Engine engine)

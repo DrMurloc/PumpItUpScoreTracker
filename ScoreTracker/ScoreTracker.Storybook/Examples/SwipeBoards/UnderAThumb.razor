@@ -1,0 +1,11 @@
+<PageFrame>
+    <SwipeBoards Deck="boards" Keys="SampleWeek.Keys" Open="@SampleWeek.Open" Context="key">
+        <Panel Title="@NameOf(key)" Flush="true"><Board Rows="SampleWeek.BoardOf(key)" Columns="_score" Count="key.Players" Empty="First place is open." aria-label="@NameOf(key)" /></Panel>
+    </SwipeBoards>
+</PageFrame>
+
+@code {
+    private static readonly Column<SampleEntry>[] _score = [new("Score", entry => @<Score Value="new ScoreEntry(entry.Score, entry.Plate!.Value)" Mix="entry.Mix" Size="Size.Small" />)];
+
+    private static string NameOf(DeckKey key) => key.Daily ? "Daily Step" : $"{key.Chart.Song.Name} {key.Chart.DifficultyString}";
+}

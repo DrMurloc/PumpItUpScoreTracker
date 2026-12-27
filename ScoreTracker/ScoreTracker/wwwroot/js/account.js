@@ -1,0 +1,91 @@
+const LIST = '/Account', wide = matchMedia('(min-width: 700px)');
+const CONTROL = '.ac-pane :is(input:checked, input, select, button:not([data-undo]))';
+let server, sheet, first, open, watches, isUndone = false;
+
+const write = address => history.replaceState(history.state, '', address);
+const inTheSheet = () => sheet.contains(document.activeElement) ? document.activeElement : null;
+
+function pullUp() {
+  const at = inTheSheet();
+  if (!sheet.open) {
+    write(LIST);
+    sheet.showModal();
+    PIU.step();
+    at?.focus({ preventScroll: true });
+  }
+  write(open.address);
+}
+
+function layFlat() {
+  const at = inTheSheet();
+  if (sheet.open) {
+    sheet.close();
+    PIU.step();
+    at?.focus({ preventScroll: true });
+  }
+  write(open?.isAsked ? open.address : LIST);
+  open ??= first;
+}
+
+function turned() {
+  if (wide.matches) layFlat();
+  else if (open?.isAsked || inTheSheet()) {
+    open = { ...open, isAsked: true };
+    pullUp();
+  } else open = null;
+  server.invokeMethodAsync('Turned', wide.matches, !!open);
+}
+
+async function closed() {
+  if (wide.matches || !open) return;
+  const { name } = open;
+  open = null;
+  document.querySelector(`.ac-list [data-row="${name}"] .title`)?.focus({ preventScroll: true });
+  await Promise.allSettled(sheet.getAnimations().map(fade => fade.finished));
+  if (!open) server.invokeMethodAsync('Closed');
+}
+
+function dress([{ oldValue, target }]) {
+  if (!oldValue) return;
+  const { mix } = target.dataset;
+  document.body.dataset.mix = mix;
+  document.body.className = document.body.className.replace(/\btheme-[\w-]+/, `theme-${mix}`);
+  for (const part of document.querySelectorAll('.piu-page[data-mix]')) part.dataset.mix = mix;
+}
+
+function goOnAfterUndo() {
+  if (!isUndone || sheet.querySelector('[data-undo]')) return;
+  isUndone = false;
+  sheet.querySelector(CONTROL)?.focus({ preventScroll: true });
+}
+
+export function start(account, pageId, sheetId, usual, asked) {
+  server = account;
+  first = usual;
+  sheet = document.getElementById(sheetId);
+  sheet.addEventListener('close', closed);
+  sheet.addEventListener('click', e => { isUndone ||= !!e.target.closest('[data-undo]'); });
+  wide.addEventListener('change', turned);
+  watches = [new MutationObserver(dress), new MutationObserver(goOnAfterUndo)];
+  watches[0].observe(document.getElementById(pageId), { attributeFilter: ['data-mix'], attributeOldValue: true });
+  watches[1].observe(sheet, { subtree: true, childList: true });
+  open = asked ? { ...asked, isAsked: true } : wide.matches ? first : null;
+  if (asked && !wide.matches) pullUp();
+  return wide.matches;
+}
+
+export function show(setting) {
+  open = { ...setting, isAsked: true };
+  if (wide.matches) {
+    write(open.address);
+    if (sheet.getBoundingClientRect().top < 0) scrollTo({ top: 0 });
+  } else {
+    pullUp();
+    sheet.querySelector(':scope > .body').scrollTop = 0;
+  }
+}
+
+export function stop() {
+  wide.removeEventListener('change', turned);
+  for (const watch of watches) watch.disconnect();
+}

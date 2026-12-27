@@ -2,9 +2,17 @@
 @rendermode RenderModes.Interactive
 @using System.Web
 @using MediatR
+@using ScoreTracker.Domain.Models
 @using ScoreTracker.Domain.SecondaryPorts
 @using ScoreTracker.Identity.Contracts
 @using ScoreTracker.Web.Components.Account
+@using ScoreTracker.Web.Components.Account.Settings
+
+@if (_isNew)
+{
+    <AccountPage Opens="_opens"></AccountPage>
+    return;
+}
 
 <PageTitle>@L["Account"]</PageTitle>
 
@@ -53,9 +61,12 @@
 @inject ICurrentUserAccessor CurrentUser;
 @inject IMediator Mediator;
 @inject ISnackbar Snackbar;
+@inject FeatureGate Features;
 @code
 {
     private int _activeTab = 0;
+    private bool _isNew;
+    private AccountSetting? _opens;
     private Guid? _mergeInviteUserId;
     private IReadOnlyList<AccountMergeRecord> _activeMerges = Array.Empty<AccountMergeRecord>();
     private bool _isUndoingMerge = false;
@@ -67,6 +78,9 @@
             NavManager.NavigateTo("/Login");
             return;
         }
+
+        _isNew = Features.IsOn(FeatureToggle.AccountPage) && !AccountSettings.HasPageOfToday(new Uri(NavManager.Uri).Query, out _opens);
+        if (_isNew) return;
 
         var query = HttpUtility.ParseQueryString(new Uri(NavManager.Uri).Query);
         _activeTab = query.Get("tab")?.ToLowerInvariant() switch
