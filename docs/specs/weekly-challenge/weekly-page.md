@@ -109,6 +109,7 @@ the table says, and a value the week doesn't have MUST be read as if it weren't 
 | `?chart=daily`, `#daily` or `#history` | the Daily Step |
 | `?week=2026-11-16` | the finished week that rotated on that date (see WEEKLY-012) |
 | `?tab=latest` | the Latest (see WEEKPAGE-018) |
+| `?tab=month` or `#monthly`, with `?type=Single`, `Double` or `CoOp` | the month, on that board (see WEEKPAGE-020) |
 | `?who=rivals`, `?who=country`, `?who=known` or `?community=Example Crew` | that group, picked (see WEEKPAGE-012) |
 | `?pool=1` | "Charts not yet featured", over the board (see WEEKLY-017) |
 
@@ -348,3 +349,41 @@ none.
 - **GIVEN** PlayerFour's best place last week was 2nd of 7, on Conflict S20
 - **WHEN** they open the page on Monday evening
 - **THEN** a line says "Last week #2 of 7" with Conflict S20
+
+### Requirement: WEEKPAGE-020 The month's boards
+The page MUST have a tab "Month" that shows one of the mix's monthly boards (see WEEKLY-014) at a time, Combined at
+first, with a key for each that says the reader's place on it and who leads: in the bar under 600 pixels wide, and
+beside the board from there. A board MUST say which week of the month it is and how many entries count, as "Week 4 of
+the month · best 16 count", the reader's place of how many, and in one line how many of their entries count, for how
+much, and how many more could; or who leads, for a reader without one. It MUST show its first 20 rows, each with the
+player, their competitive level to two decimals and their total as a whole number, then the reader's own when they are
+further down, after how many are between, and a button for all the rows. A picked group MUST narrow it as it does the
+week (see WEEKPAGE-012). On Phoenix "How Scoring Works" MUST say under it how an entry is priced, and on no other mix.
+
+| Mix | Its monthly boards |
+|---|---|
+| Phoenix, Phoenix 2 | Combined, Singles, Doubles, Co-op |
+| Rise | Combined, Singles, H. Doubles |
+| Rise Arcade | Combined, Singles, Doubles |
+
+#### Scenario: a player below the first 20
+- **GIVEN** it's November's fourth week, and PlayerSix is 34th of 178 on Combined with five entries that count
+- **WHEN** they open the Month
+- **THEN** the board says "Week 4 of the month · best 16 count"
+- **AND** it shows places 1 to 20, "13 more", then PlayerSix's row
+
+#### Scenario: nobody yet
+- **GIVEN** nobody has a Co-op entry this month
+- **WHEN** a visitor opens the month's Co-op board
+- **THEN** it says "Nobody yet"
+
+### Requirement: WEEKPAGE-021 What counts for you this month
+From 600 pixels wide, a signed-in player with an entry on the monthly board that's open MUST find "What counts for
+you" beside it: how many of how many count, and each of those entries with its chart, score and what it's worth, the
+most valuable first. A press on one MUST open its board, or the chart's details when it isn't a chart of the week
+that's open.
+
+#### Scenario: an entry from last week
+- **GIVEN** PlayerSeven's most valuable entry on Combined is from last week's D23
+- **WHEN** they press it under "What counts for you" on this week's page
+- **THEN** the D23's details open

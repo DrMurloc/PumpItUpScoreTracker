@@ -11,7 +11,7 @@
 @inject IStringLocalizer L
 @inject ILogger<Board<T>> Log
 
-<div @attributes="Rest" class="piu-boardbox" data-load="@LoadNow.Word()" data-found="@_finder.For" aria-busy="@(LoadNow == Load.Ready ? null : "true")" inert="@(LoadNow == Load.Replacing)">
+<div @attributes="Rest" class="piu-boardbox" data-narrowed="@(_look.First == null ? null : _look.Groups!.Picked)" data-load="@LoadNow.Word()" data-found="@_finder.For" aria-busy="@(LoadNow == Load.Ready ? null : "true")" inert="@(LoadNow == Load.Replacing)">
     @if (Find != null)
     {
         <div class="top">
@@ -37,6 +37,13 @@
                 @LineUnder(0)
                 @foreach (var ((entry, key), at) in Keyed(_shown).Select((row, at) => (row, at)))
                 {
+                    @if (IsYou(entry))
+                    {
+                        @foreach (var (players, whose) in _look.First?.BetweenThemAndYou ?? [])
+                        {
+                            <li @attributes="whose" class="gap"><span>@L["Library: {0} more", players.ToString("N0")]</span></li>
+                        }
+                    }
                     <BoardRow @key="key" Entry="entry" Size="Size" Under="@(Under?.Invoke(entry) ?? (IsYou(entry) ? UnderYou : null))" />
                     @LineUnder(at + 1)
                 }
@@ -54,6 +61,10 @@
                 }
             }
         </ol>
+        @if (_later.Count > 0)
+        {
+            <template>@foreach (var (entry, after) in _later) {<BoardRow Entry="entry" data-after="@after" />}</template>
+        }
     </CascadingValue>
     @if (LoadNow != Load.First && (HasPages || SeesAll != null || _signs.Count > 0))
     {
@@ -84,6 +95,7 @@
 
     private BoardLook<T> _look = null!;
     private IReadOnlyList<T> _shown = [];
+    private IReadOnlyList<(T Entry, int After)> _later = [];
     private T? _held;
     private int _between;
     private bool _isHere;
@@ -131,7 +143,7 @@
     public Func<string, CancellationToken, Task<IReadOnlyList<Found<T>>>>? Find { get; set; }
 
     [Parameter]
-    [Says("Only the first few, then you, then “Show all”.")]
+    [Says("Only the first few, then you, then “Show all”. In an `OpenBoard` with `Groups` each group has its own first few, and the others wait in the page: a button with `data-rows` in the foot brings them, or puts them away.")]
     public int? Top { get; set; }
 
     [Parameter]
@@ -164,7 +176,7 @@
 
     private bool IsSmall => Size == Size.Small;
 
-    private bool IsAWidget => Top != null;
+    private bool IsAWidget => Top != null && InAnOpenBoard == null;
 
     private bool IsSearched => _finder.Found != null;
 
@@ -201,21 +213,33 @@
     private void Arrange()
     {
         var isShort = Rows.Count >= Count && Count <= Short;
-        var rows = _finder.Found?.Take(RowsOnAPage).Select(each => each.Item) ?? (Top is { } top && !isShort ? Rows.Take(top) : Rows);
+        var rows = _finder.Found?.Take(RowsOnAPage).Select(each => each.Item) ?? (IsAWidget && !isShort ? Rows.Take(Top!.Value) : Rows);
         var all = Marked(rows);
         _shown = all;
         _held = !IsSearched && You is { } you && !all.Any(IsYou) ? you with { Mark = PlayerMark.You } : null;
         _isHere = InAnOpenBoard != null ? _held != null || all.Any(IsYou) : !IsAWidget && all.Length > Short && all.Any(IsYou);
         _between = _held == null || !IsAWidget || all.Length == 0 ? 0 : Math.Max(0, (_held.Row ?? _held.Place ?? Count + 1) - 1 - all.Length);
         _signs = InAnOpenBoard == null ? SignsOf(all).ToArray() : [];
-        _look = new BoardLook<T>(Columns, _held == null ? all : [.. all, _held], InAnOpenBoard?.Groups)
+        var groups = InAnOpenBoard?.Groups;
+        _look = new BoardLook<T>(Columns, _held == null ? all : [.. all, _held], groups)
         {
+            First = groups != null && Top is { } first ? new FirstRows<T>(groups, all, first, IsYou) : null,
             HasEnds = IsSearched || Under != null, OpensByItself = !IsSearched && Under != null, IsAbove = YourPage < At, LeadsLarge = InAnOpenBoard?.Chart != null, Left = IsSearched ? EventCallback.Factory.Create(this, Clear) : default,
             WayTo = entry => IsAWidget || entry.Place is not { } place ? null
                 : ReferenceEquals(entry, _held) ? PageHref?.Invoke(YourPage)
                 : IsSearched ? PageHref?.Invoke(PageOf(entry.Row ?? place))
                 : null
         };
+        PutAside(all);
+    }
+
+    private void PutAside(T[] all)
+    {
+        var (first, later) = (new List<T>(), new List<(T, int)>());
+        foreach (var row in all)
+            if (_look.First?.Has(row) == false) later.Add((row, first.Count));
+            else first.Add(row);
+        (_shown, _later) = (first, later);
     }
 
     private IReadOnlyDictionary<string, object> Tracks => _look.Groups.Marked(group => [("style", _look.TracksIn(group))]);

@@ -309,6 +309,26 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-014")]
+    public async Task SeveralFinishedWeeksComeTogetherEachWithItsOwnEntriesOfTheMix()
+    {
+        var (first, second, other) = (new DateTimeOffset(2026, 11, 9, 5, 0, 2, 117, TimeSpan.Zero), new DateTimeOffset(2026, 11, 16, 5, 0, 7, TimeSpan.Zero), new DateTimeOffset(2026, 11, 2, 5, 0, 4, TimeSpan.Zero));
+        var chart = Guid.NewGuid();
+        UserTourneyHistory On(DateTimeOffset week, int score) => new(Guid.NewGuid(), chart, week, 1, 18.5, score, null, true, true, ChallengeEntrySource.Official);
+        await BuildRepository().WriteHistories(MixEnum.Phoenix2, [On(first, 970_000), On(second, 960_000), On(second, 950_000), On(other, 940_000)], CancellationToken.None);
+        await BuildRepository().WriteHistories(MixEnum.Phoenix, [On(second, 930_000)], CancellationToken.None);
+        var dates = (await BuildRepository().GetPastDates(MixEnum.Phoenix2, CancellationToken.None)).Where(date => date != other).ToArray();
+
+        var weeks = await BuildRepository().GetPastEntriesByWeek(MixEnum.Phoenix2, dates, CancellationToken.None);
+
+        Assert.Equal(2, weeks.Count);
+        Assert.Equal((970_000, true, 18.5), weeks[first].Select(entry => ((int)entry.Score, entry.IsBroken, entry.CompetitiveLevel)).Single());
+        Assert.Equal([950_000, 960_000], weeks[second].Select(entry => (int)entry.Score).Order());
+        Assert.Equal([950_000, 960_000, 970_000], (await BuildRepository().GetPastEntries(MixEnum.Phoenix2, dates, CancellationToken.None)).Select(entry => (int)entry.Score).Order());
+        Assert.Empty(await BuildRepository().GetPastEntriesByWeek(MixEnum.Phoenix2, [], CancellationToken.None));
+    }
+
+    [Fact]
     public async Task SaveEntryStampsTheRangeVerdictAndResaveMovesIt()
     {
         var userId = Guid.NewGuid();

@@ -1,0 +1,27 @@
+<div class="tp-seen">
+    <p class="piu-eyebrow">@L["How players see it"]</p>
+    <div inert>
+        <ul class="piu-list"><ToolRow Line="InTheDirectory" OnPress="@(() => { })" /></ul>
+    </div>
+</div>
+
+@code {
+    private const string NoName = "…";
+
+    [CascadingParameter] public ToolPage Page { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string Name { get; set; } = "";
+
+    [Parameter] [EditorRequired] public string? Description { get; set; }
+
+    [Parameter] [EditorRequired] public string Site { get; set; } = "";
+
+    [Parameter] [EditorRequired] public string Source { get; set; } = "";
+
+    private ToolRecord Tool => Page.Standing.Tool;
+
+    private Wires.ToolLine InTheDirectory => new(new ToolOnMyPage(Tool.Id, Name.Length > 0 ? Name : NoName, Tool.OwnerName, Tool.WebhookMode == WebhookMode.PiuGameSession,
+        new ToolListing(Tool.Kind, Description, Link(Site), Link(Source))) { Players = Tool.ConnectedPlayers }, Wires.ToolStanding.Unconnected);
+
+    private static string? Link(string words) => WebLink.IsOne(words) ? words : null;
+}

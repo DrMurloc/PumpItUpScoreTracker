@@ -141,7 +141,7 @@ public sealed class ToolTests
         var tool = NewTool();
         tool.SetWebhook(WebhookMode.ScorePush, Hook, 0, hasOutboundHeader: true);
 
-        var error = Assert.Throws<ToolWebhookModeException>(() =>
+        var error = Assert.Throws<PlayersAreConnectedException>(() =>
             tool.SetWebhook(WebhookMode.PiuGameSession, Hook, 1204, hasOutboundHeader: true));
 
         Assert.Contains("1204", error.Message);

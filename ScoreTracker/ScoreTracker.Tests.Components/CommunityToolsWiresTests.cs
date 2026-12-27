@@ -1,4 +1,3 @@
-using System.Text.Json;
 using AngleSharp.Dom;
 using Bunit;
 using Microsoft.AspNetCore.Components;
@@ -19,9 +18,6 @@ namespace ScoreTracker.Tests.Components;
 
 public sealed class CommunityToolsWiresTests : ComponentTestBase
 {
-    private const string Shows = "PIU.toast";
-
-    private static readonly JsonSerializerOptions AsTheBrowserGetsIt = new(JsonSerializerDefaults.Web);
     private static readonly DateTimeOffset AMonthAgo = new(2026, 11, 26, 12, 0, 0, TimeSpan.Zero);
 
     private readonly List<ToolOnMyPage> _tools = [];
@@ -81,7 +77,7 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetMyToolsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<ToolRecord>());
     }
 
-    private Said[] Messages => JSInterop.Invocations[Shows].Select(shown => JsonSerializer.SerializeToElement(shown.Arguments[1], AsTheBrowserGetsIt).Deserialize<Said>(AsTheBrowserGetsIt)!).ToArray();
+    private MessageOnThePage[] Messages => JSInterop.Messages();
 
     private string Location => Services.GetRequiredService<NavigationManager>().Uri;
 
@@ -131,12 +127,7 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
 
     private static IElement ButtonIn(IElement around, string words) => around.QuerySelectorAll("button, a").Single(button => button.TextContent.Trim() == words);
 
-    private Task PressInAMessage(IRenderedFragment page, string does, params int[] acts)
-    {
-        var given = JSInterop.Invocations[Shows][0].Arguments[0]!;
-        var presses = given.GetType().GetProperty("Value")!.GetValue(given)!;
-        return page.InvokeAsync(() => presses.GetType().GetMethod(does)!.Invoke(presses, [acts]) as Task ?? Task.CompletedTask);
-    }
+    private Task PressInAMessage(IRenderedFragment page, string does, params int[] acts) => JSInterop.PressInAMessage(page, does, acts);
 
     private static string NoteOf(IRenderedFragment page, string tool) => RowOf(page, tool).QuerySelector(".note")?.TextContent.Trim() ?? "";
 
@@ -746,6 +737,4 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
     }
 
     private sealed class Refused(string message) : CommunityToolsException(message);
-
-    private sealed record Said(string Words, string? Tone, string? Label, int Act, string? Group, string[] Counts);
 }

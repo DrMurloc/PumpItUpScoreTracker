@@ -234,8 +234,7 @@ public sealed class BestsFromBeforeTests
     {
         var weeks = new Mock<IWeeklyTournamentRepository>();
         Chart[] drawn = [D25, S21, isOnTheWeek ?? D20];
-        weeks.Setup(each => each.GetPastDates(MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync([LastWeek]);
-        weeks.Setup(each => each.GetPastEntries(MixEnum.Phoenix2, LastWeek, It.IsAny<CancellationToken>())).ReturnsAsync(_entries.ToArray());
+        weeks.HasFinished(MixEnum.Phoenix2, (LastWeek, _entries.ToArray()));
         weeks.Setup(each => each.GetWeeklyCharts(MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync(drawn.Select(chart => new WeeklyTournamentChart(chart.Id, WeekEnd)).ToArray());
         weeks.Setup(each => each.GetEntriesWithSources(MixEnum.Phoenix2, null, It.IsAny<CancellationToken>())).ReturnsAsync(_entries.Select(entry => (entry, ChallengeEntrySource.Official)).ToArray());
         _users.Setup(users => users.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync((IEnumerable<Guid> ids, CancellationToken _) => ids.Select(PlayerBy).ToArray());

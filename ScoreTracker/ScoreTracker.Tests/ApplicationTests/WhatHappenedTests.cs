@@ -102,8 +102,8 @@ public sealed class WhatHappenedTests
 
     [Theory]
     [Trait("Verifies", "WEEKPAGE-017")]
-    [InlineData(959_718, 4_128, 990_000, 963_846, 950_000)]
-    [InlineData(959_718, 4_128, 963_846, 959_718)]
+    [InlineData(959_706, 4_140, 990_000, 963_846, 950_000)]
+    [InlineData(959_706, 4_140, 963_846, 959_706)]
     public async Task TheNextOneBehindYouIsSaidByHowMuchAlsoWhenTwoShareThatPlace(int theirs, int points, params int[] others)
     {
         Enter(S21, P.Me, 963_846, Tuesday);
@@ -193,18 +193,18 @@ public sealed class WhatHappenedTests
         Enter(S21, P.Rival, 980_000, null);
         Enter(D20, P.Stranger, 990_000, null);
         Enter(D20, P.Me, 990_000, null);
-        Step(P.Rival, 612_048);
-        Step(P.Me, 624_910);
+        Step(P.Rival, 611_300);
+        Step(P.Me, 623_700);
 
         var week = await WeekAsync();
 
         Assert.Equal([(LeadsBy, P.Stranger, 10_000), (SharesFirstPlace, P.Me, 0)], week.Boards.Take(2).Select(Said));
-        Assert.Equal((LeadsBy, P.Rival, 12_862), Said(week.Daily!.Board));
+        Assert.Equal((LeadsBy, P.Rival, 12_400), Said(week.Daily!.Board));
         Assert.All(week.Boards.Take(2).Append(week.Daily.Board), board => Assert.Null(board.Story!.At));
         Assert.Null(week.Boards[2].Story);
 
         _today[0] = _today[0] with { Score = 640_000 };
-        Assert.Equal((LeadsBy, P.Me, 15_090), Said((await WeekAsync()).Daily!.Board));
+        Assert.Equal((LeadsBy, P.Me, 16_300), Said((await WeekAsync()).Daily!.Board));
     }
 
     [Fact]
@@ -401,7 +401,7 @@ public sealed class WhatHappenedTests
 
     [Fact]
     [Trait("Verifies", "WEEKPAGE-019")]
-    public async Task NobodyElseFindsItAndNothingIsReadForThem()
+    public async Task NobodyElseFindsItAndNothingMoreIsReadForThem()
     {
         _now = LastWeek.AddHours(12);
         Keep(S21, (P.Rival, 984_007));
@@ -415,7 +415,7 @@ public sealed class WhatHappenedTests
         _ends = Began;
         Assert.Null((await WeekAsync()).LastWeek);
 
-        _weeks.Verify(weeks => weeks.GetPastEntries(It.IsAny<MixEnum>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()), Times.Never);
+        _weeks.Verify(weeks => weeks.GetPastEntriesByWeek(It.IsAny<MixEnum>(), It.IsAny<IReadOnlyCollection<DateTimeOffset>>(), It.IsAny<CancellationToken>()), Times.Exactly(3));
     }
 
     private static readonly Comparer<(Chart Chart, Guid, int Place, NewsKind?)> ByScore = Comparer<(Chart Chart, Guid, int Place, NewsKind?)>.Create((one, other) =>
@@ -449,8 +449,7 @@ public sealed class WhatHappenedTests
 
     private Task<WeekView> WeekAsync(bool isSignedIn = true, bool isFinished = false, string? country = Peru)
     {
-        _weeks.Setup(weeks => weeks.GetPastDates(MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync([_lastWeekEnded]);
-        _weeks.Setup(weeks => weeks.GetPastEntries(MixEnum.Phoenix2, _lastWeekEnded, It.IsAny<CancellationToken>())).ReturnsAsync(_lastWeeks.ToArray());
+        _weeks.HasFinished(MixEnum.Phoenix2, (_lastWeekEnded, _lastWeeks.ToArray()));
         _weeks.Setup(weeks => weeks.GetWeeklyCharts(MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync(new[] { S18, D20, S21 }.Select(chart => new WeeklyTournamentChart(chart.Id, _ends)).ToArray());
         _weeks.Setup(weeks => weeks.GetEntriesWithSources(MixEnum.Phoenix2, null, It.IsAny<CancellationToken>())).ReturnsAsync(_entries.Select(entry => (entry, ChallengeEntrySource.Official)).ToArray());
         var users = new Mock<IUserReader>();

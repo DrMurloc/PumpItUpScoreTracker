@@ -262,7 +262,7 @@ in the month its board began, and the live week in the month of the day the lead
 |---|---|---|
 | Combined, the default | every chart but co-op | its PUMBILITY on the mix; a broken entry is worth 0 |
 | Singles | singles | as on Combined |
-| Doubles, H. DOUBLE on Rise | the charts of the type that fills the mix's Doubles folder (see RATING-003) | as on Combined |
+| Doubles, H. Doubles on Rise | the charts of the type that fills the mix's Doubles folder (see RATING-003) | as on Combined |
 | Co-Op | co-op | its score |
 
 #### Scenario: the second week of the month
@@ -278,39 +278,7 @@ in the month its board began, and the live week in the month of the day the lead
 #### Scenario: the live week at the turn of a month
 - **GIVEN** the live week began on Monday 2026-11-30
 - **WHEN** a visitor opens `/WeeklyCharts` on Tuesday 2026-12-01
-- **THEN** the monthly boards count that week as December's first, reading "Week 1 — best 4 count · PUMBILITY"
-
-### Requirement: WEEKLY-015 Where the monthly standings show
-The page MUST show each monthly board's top 20, every row with the player's avatar, their competitive level to two
-decimals (the highest stored on their entries of that board) and their total as a whole number, then the signed-in
-player's own row when it sits below 20th, under a dotted line that says how many are between, or "Scores land
-here as boards close." when the board is empty; the mix's tabs in the table MUST switch between the boards, on the page
-and in the full board's dialog. The page MUST open the current month's full board in a dialog whichever week it shows, each row there adding the player's
-top four entries and every counted one; a signed-in player viewing the current week MUST see their own place as
-"Monthly #N" on the board the page opens on (Combined, or the tab `?type=Single`, `Double` or `CoOp` names when the mix
-has it, `Double` naming H. DOUBLE on Rise) when they hold one. On Phoenix the page MUST explain how entries are priced
-under "How Scoring Works", and on every other mix it MUST NOT.
-
-| Mix | Its monthly tabs |
-|---|---|
-| Phoenix, Phoenix 2 | Combined, Singles, Doubles, Co-Op |
-| Rise | Combined, Singles, H. DOUBLE |
-| Rise Arcade | Combined, Singles, Doubles |
-
-#### Scenario: the full board's subtitle
-- **GIVEN** it is November's second week
-- **WHEN** a visitor opens the full Combined board
-- **THEN** its subtitle reads "Week 2 — best 8 count · PUMBILITY"
-
-#### Scenario: a player below the top 20
-- **GIVEN** PlayerSix is signed in and stands 34th on the Combined board
-- **WHEN** they open `/WeeklyCharts`
-- **THEN** the board shows places 1 to 20, a dotted line reading "13 more", then PlayerSix's row
-
-#### Scenario: Rise's tabs
-- **GIVEN** a visitor's mix in view is Rise
-- **WHEN** they open `/WeeklyCharts`
-- **THEN** the monthly leaderboard's tabs read Combined, Singles and H. DOUBLE, with no Co-Op tab
+- **THEN** the monthly boards count that week as December's first, reading "Week 1 of the month · best 4 count"
 
 ### Requirement: WEEKLY-016 The monthly leaderboard catches up within a minute
 The site-wide monthly boards of the current month MUST show a new entry no later than 60 seconds after it is saved,
