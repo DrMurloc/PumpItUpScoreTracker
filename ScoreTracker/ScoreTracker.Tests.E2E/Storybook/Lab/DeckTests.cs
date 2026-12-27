@@ -166,6 +166,25 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AReelWithoutAChartTakesAPullAndNothingBreaks(Engine engine)
+    {
+        await OpenAsync("Decks", engine, true);
+        await ExpectOpenInTheReelAsync("s21");
+        await Rail.EvaluateAsync("async rail => { rail.replaceChildren(); await new Promise(requestAnimationFrame); }");
+        var (x, y) = await MiddleOfAsync(Rail);
+
+        await Page.Mouse.MoveAsync(x, y);
+        await Page.Mouse.DownAsync();
+        await Page.Mouse.MoveAsync(x - 100, y, new MouseMoveOptions { Steps = 5 });
+        await Page.Mouse.UpAsync();
+        await FramesAsync(2);
+
+        await Expect(Page.Locator("[data-pos=now]")).ToHaveAttributeAsync("data-key", "s21");
+    }
+
+    [Theory]
     [Trait("Verifies", "GAMELIB-019")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
