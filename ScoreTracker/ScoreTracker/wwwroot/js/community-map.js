@@ -239,12 +239,11 @@ function start(home) {
   const turnTo = (level, key) => {
     const [wasInside, wasPicked] = [inside, picked];
     [inside, picked] = [level, key];
-    if (level !== wasInside) {
-      const address = new URL(location);
-      if (level) address.searchParams.set('place', level); else address.searchParams.delete('place');
-      history.replaceState(history.state, '', address);
-      at = 0;
-    }
+    PIU.step();
+    const address = new URL(location);
+    if (level) address.searchParams.set('place', level); else address.searchParams.delete('place');
+    if (address.href !== location.href) history.replaceState(history.state, '', address);
+    if (level !== wasInside) at = 0;
 
     redraw();
     if (key ? key !== wasPicked : level !== wasInside) aloud(`${groups.get(key || level || WORLD).name}, ${said(groups.get(key || level || WORLD))}`);

@@ -430,6 +430,32 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CMAP-003")]
+    public async Task TheAddressKeepsThePlaceAfterEachPickHoweverLateTheWindowSettles()
+    {
+        const int late = 1_000;
+        var inside = $"{Page}?place=United+States+of+America";
+        await _page.AddInitScriptAsync($"const soon = window.setTimeout; window.setTimeout = (does, ms, ...given) => soon(does, ms || (window.isSlow ? {late} : 0), ...given);");
+        await ComesFromNowhereAsync("PlayerNew");
+        await OpenAsync();
+        await Ask.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Set your country" }).ClickAsync();
+        await Expect(Window).ToBeVisibleAsync();
+        await _page.EvaluateAsync("() => { window.isSlow = true; }");
+
+        await Home(Places.UnitedStates).ClickAsync();
+        await Window.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Not now" }).ClickAsync();
+        await Expect(Of("not-set")).ToHaveAttributeAsync("aria-pressed", "true");
+        await _page.WaitForTimeoutAsync(late * 2);
+        await IsAt(inside);
+
+        await _page.Locator(".piu-lightmap > .waiting").ClickAsync();
+        await Home("Oregon").ClickAsync();
+        await Expect(Of("Oregon")).ToHaveAttributeAsync("aria-pressed", "true");
+        await _page.WaitForTimeoutAsync(late * 2);
+        await IsAt(inside);
+    }
+
+    [Fact]
     [Trait("Verifies", "CMAP-016")]
     public async Task NotNowOnAPhoneIsNotNowOnAComputerToo()
     {
