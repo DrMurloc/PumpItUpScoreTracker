@@ -28,6 +28,22 @@ public sealed class ToolAddressTests
         Assert.Equal(address, ToolAddress.Read($"https://site.example/developers/{Tool.ToUpperInvariant()}{end}"));
     }
 
+    [Theory]
+    [Trait("Verifies", "CONSOLE-028")]
+    [InlineData("?new#directory", ToolPart.Directory)]
+    [InlineData("/players?new", ToolPart.InviteLinks)]
+    [InlineData("/api?new", ToolPart.Keys)]
+    [InlineData("/webhooks?new", ToolPart.Deliveries)]
+    public void ANewToolsAddressSaysThatItLeadsOnAndALineOfItDoesNot(string end, ToolPart part)
+    {
+        var address = new ToolAddress(Guid.Parse(Tool), part) { LeadsOn = true };
+
+        Assert.Equal($"/Developers/{Tool}{end}", address.ToString());
+        Assert.Equal(address, ToolAddress.Read($"https://site.example/Developers/{Tool}{end}"));
+        Assert.False(address.At(part).LeadsOn);
+        Assert.False(ToolAddress.Read($"https://site.example{address.At(part)}")!.LeadsOn);
+    }
+
     [Fact]
     public void HowAnAddressIsWrittenMakesNoDifference()
     {

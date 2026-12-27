@@ -1,12 +1,13 @@
+@using ScoreTracker.Web.Components.CommunityTools.Wires.Making
 @inject IMediator Mediator
 @inject IDateTimeOffsetAccessor Clock
 @inject NavigationManager NavManager
 
-<PageTitle>@L["Your tools"]</PageTitle>
+<PageTitle>@(_isMaking ? L["Make a tool"] : L["Your tools"])</PageTitle>
 
 @if (_isMaking)
 {
-    <ToolSetupWizard OnFinished="LeaveWizardAsync"></ToolSetupWizard>
+    <MakeATool HasToolsAlready="@(_mine.Count > 0)" />
     return;
 }
 
@@ -75,13 +76,6 @@
 
         var pages = await Task.WhenAll(_mine.Select(tool => Mediator.Send(new GetToolPageQuery(tool.Id))));
         _tools = pages.OfType<ToolPageRecord>().Select(page => new ToolStanding(page, true, Clock.Now, L)).ToArray();
-    }
-
-    private async Task LeaveWizardAsync()
-    {
-        var before = _mine.Select(tool => tool.Id).ToHashSet();
-        var made = (await Mediator.Send(new GetMyToolNamesQuery())).FirstOrDefault(tool => !before.Contains(tool.Id));
-        NavManager.NavigateTo(made == null ? ToolAddress.List : new ToolAddress(made.Id).ToString());
     }
 
     private string WhoShares(ToolStanding tool) => tool.IsOnlyASite ? L["Players"]

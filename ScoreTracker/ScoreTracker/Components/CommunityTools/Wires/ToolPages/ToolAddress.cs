@@ -6,8 +6,11 @@ public sealed record ToolAddress(Guid ToolId, ToolPart Part = ToolPart.Overview,
     public const string AnotherTool = "/Developers?new";
     public const string Failed = "failed";
 
+    private const string LeadingOn = "?new";
     private const string DirectoryFragment = "directory";
     private const string SharingWithAllFragment = "all";
+
+    public bool LeadsOn { get; init; }
 
     public static ToolAddress? Read(string address)
     {
@@ -18,7 +21,7 @@ public sealed record ToolAddress(Guid ToolId, ToolPart Part = ToolPart.Overview,
 
         var fragment = at.Fragment.Length > 1 ? at.Fragment[1..] : null;
         var section = steps.Length == 3 ? steps[2].ToLowerInvariant() : "";
-        return (section, fragment) switch
+        ToolAddress? read = (section, fragment) switch
         {
             ("", DirectoryFragment) => new ToolAddress(toolId, ToolPart.Directory),
             ("", _) => new ToolAddress(toolId),
@@ -30,23 +33,26 @@ public sealed record ToolAddress(Guid ToolId, ToolPart Part = ToolPart.Overview,
             ("code", _) => new ToolAddress(toolId, ToolPart.Code),
             _ => null
         };
+        return read == null ? null : read with { LeadsOn = at.Query == LeadingOn };
     }
 
     public ToolAddress At(ToolPart part, string? fragment = null) => new(ToolId, part, fragment);
 
     public ToolAddress SamePartOf(Guid toolId) => new(toolId, Part);
 
-    public override string ToString() => $"{List}/{ToolId}" + Part switch
+    public override string ToString()
     {
-        ToolPart.Directory => $"#{DirectoryFragment}",
-        ToolPart.SharingWithAll => $"/players#{SharingWithAllFragment}",
-        ToolPart.InviteLinks => "/players",
-        ToolPart.WhatRan => "/insights",
-        ToolPart.Keys => $"/api{End}",
-        ToolPart.Deliveries => $"/webhooks{End}",
-        ToolPart.Code => "/code",
-        _ => ""
-    };
-
-    private string End => Fragment == null ? "" : $"#{Fragment}";
+        var (section, fragment) = Part switch
+        {
+            ToolPart.Directory => ("", DirectoryFragment),
+            ToolPart.SharingWithAll => ("/players", SharingWithAllFragment),
+            ToolPart.InviteLinks => ("/players", null),
+            ToolPart.WhatRan => ("/insights", null),
+            ToolPart.Keys => ("/api", Fragment),
+            ToolPart.Deliveries => ("/webhooks", Fragment),
+            ToolPart.Code => ("/code", null),
+            _ => ("", null)
+        };
+        return $"{List}/{ToolId}{section}{(LeadsOn ? LeadingOn : "")}{(fragment == null ? "" : $"#{fragment}")}";
+    }
 }

@@ -3,6 +3,10 @@
 @inject IDateTimeOffsetAccessor Clock
 
 <Panel Title="@L["The keys it asks with"]" Note="@L["A key says which tool is asking. Each one can ask 600 times a minute."]">
+    @if (Page.Address.LeadsOn && Keys.Count == 0 && Page.NewKey == null)
+    {
+        <div class="tp-born"><Notice Tone="Tone.Good" Title="@L["{0} is registered", Page.Standing.Tool.Name]">@if (WhomItReads is { } players) {@players@(" ")}@L["Next, the key it asks with."]</Notice></div>
+    }
     <div class="piu-split tk-split">
         <div class="tp-ways" tabindex="-1" @ref="_mine">
             @if (Keys.Count > 0)
@@ -42,6 +46,10 @@
             <WhereToAsk />
         </div>
     </div>
+    @if (Keys.Count > 0 && Page.NewKey == null)
+    {
+        <WayOn To="ToolPart.InviteLinks" Words="@L["Next: let players in"]" TakesFocus="_isKept" />
+    }
 </Panel>
 
 @code {
@@ -55,11 +63,19 @@
     private ElementReference _mine;
     private int _days = SixMonths;
     private bool _isMaking;
+    private bool _isKept;
     private Guid? _madeHere;
 
     [CascadingParameter] public ToolPage Page { get; set; } = null!;
 
     private IReadOnlyList<ApiKeyRecord> Keys => Page.Answers.Keys;
+
+    private string? WhomItReads => Page.Standing.Tool.ConnectedPlayers switch
+    {
+        0 => null,
+        1 => L["It can already read the {0} player who shares with all tools.", 1],
+        var players => L["It can already read the {0} players who share with all tools.", players.ToString("N0")]
+    };
 
     private bool CanMakeIt => !_name.IsEmpty && _name.Typed.Length <= MostLetters;
 
@@ -84,7 +100,8 @@
 
     private async Task KeepAsync()
     {
+        _isKept = true;
         Page.ShowOnce(null);
-        await _mine.FocusAsync();
+        if (!Page.Address.LeadsOn) await _mine.FocusAsync();
     }
 }

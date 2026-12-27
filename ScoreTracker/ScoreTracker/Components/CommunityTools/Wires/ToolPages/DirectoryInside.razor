@@ -6,6 +6,10 @@
     {
         <div class="tp-turned"><Notice Tone="Tone.Danger" Title="@L["The listing was turned down"]">@Tool.RejectionReason</Notice></div>
     }
+    else if (Page.Address.LeadsOn && Page.Standing.IsOnlyASite)
+    {
+        <div class="tp-born"><Notice Tone="Tone.Good" Title="@L["{0} is registered", Tool.Name]" /></div>
+    }
     <div class="piu-split tp-split">
         <div class="tp-entry">
             <FormSteps>
