@@ -24,10 +24,6 @@ namespace ScoreTracker.Tests.E2E;
 public sealed class AccountPageTests : IAsyncLifetime
 {
     private const int StatementsForTheList = 11;
-    private const int YourPeersAtFirst = 11;
-    private const int YourPeersAgain = 3;
-    private const int ScoreColorsAtFirst = 10;
-    private const int ScoreColorsAgain = 4;
 
     private readonly E2EAppFixture _fixture;
     private IBrowserContext _browser = null!;
@@ -397,25 +393,27 @@ public sealed class AccountPageTests : IAsyncLifetime
     [Theory]
     [Trait("Verifies", "ACCOUNT-022")]
     [Trait("Verifies", "PEERS-022")]
-    [InlineData(5, 50)]
-    [InlineData(40, 70)]
-    public async Task YourPeersAndScoreColorsTakeAFewStatementsHoweverManyPeersAndCharts(int players, int charts)
+    [InlineData(5, 50, true, 11, 3, 10, 4)]
+    [InlineData(40, 70, true, 11, 3, 10, 4)]
+    [InlineData(5, 50, false, 12, 3, 6, 1)]
+    [InlineData(40, 70, false, 12, 3, 6, 1)]
+    public async Task YourPeersAndScoreColorsTakeAFewStatementsHoweverManyPeersAndCharts(int players, int charts, bool isEverybodyTicked, int peersAtFirst, int peersAgain, int colorsAtFirst, int colorsAgain)
     {
         await _fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix2, _player, 17_000);
         var peers = await PeersAsync("Peer", players, charts);
         await _fixture.Seed.SeedRivalAsync(_player, peers[0]);
-        await _fixture.Seed.SeedWorldAsync(peers.Append(_player));
+        await _fixture.Seed.SeedWorldAsync(peers.Append(_player).Concat(await _fixture.Seed.SeedUsersAsync(new[] { "Far away" })));
         var world = (await SendAsync(new GetMyCommunitiesQuery())).Single().CommunityId;
-        var everybody = new PeerSourceSelection(true, true, true, new HashSet<Guid> { world });
-        await SendAsync(new SaveUserUiSettingCommand(PeerSourceSelection.SettingKey, everybody.Serialize()));
+        var ticked = isEverybodyTicked ? new PeerSourceSelection(true, true, true, new HashSet<Guid> { world }) : PeerSourceSelection.Default;
+        await SendAsync(new SaveUserUiSettingCommand(PeerSourceSelection.SettingKey, ticked.Serialize()));
         var (everyChart, mine, fifty) = (new GetChartsQuery(MixEnum.Phoenix2), new GetPhoenixRecordsQuery(_player, MixEnum.Phoenix2), new GetTop50ForPlayerQuery(_player, null, 50, MixEnum.Phoenix2));
         var scores = (await SendAsync(fifty)).Select(best => new ScoreOnChart(best.ChartId, (int)best.Score!.Value)).ToArray();
         Assert.Equal(50, scores.Length);
-        var yourPeers = new object[] { fifty, new GetMyPeersInCountsQuery(MixEnum.Phoenix2, scores, everybody) };
+        var yourPeers = new object[] { fifty, new GetMyPeersInCountsQuery(MixEnum.Phoenix2, scores, ticked) };
         var scoreColors = new object[] { everyChart, mine, new GetPeerStandingsQuery(MixEnum.Phoenix2, scores.Select(score => score.ChartId).ToArray()) };
 
-        Assert.Equal((YourPeersAtFirst, YourPeersAgain), (await AtFirstAsync(yourPeers), await StatementsAsync(yourPeers)));
-        Assert.Equal((ScoreColorsAtFirst, ScoreColorsAgain), (await AtFirstAsync(scoreColors), await StatementsAsync(scoreColors)));
+        Assert.Equal((peersAtFirst, peersAgain, colorsAtFirst, colorsAgain),
+            (await AtFirstAsync(yourPeers), await StatementsAsync(yourPeers), await AtFirstAsync(scoreColors), await StatementsAsync(scoreColors)));
 
         async Task<int> AtFirstAsync(object[] asked)
         {
@@ -450,7 +448,7 @@ public sealed class AccountPageTests : IAsyncLifetime
         Assert.Contains("982,276", sent);
         Assert.DoesNotContain("987,654", sent);
         Assert.DoesNotContain("987654", sent);
-        Assert.DoesNotContain("Secretive0", sent);
+        Assert.All(peers.Select((_, at) => $"Secretive{at}"), name => Assert.DoesNotContain(name, sent));
         Assert.All(peers, peer => Assert.DoesNotContain($"{peer}", sent, StringComparison.OrdinalIgnoreCase));
     }
 
@@ -480,18 +478,23 @@ public sealed class AccountPageTests : IAsyncLifetime
         await Expect(_page.Locator(".ac-scores .place")).ToHaveCountAsync(0);
 
         var (places, row) = (_page.GetByRole(AriaRole.Spinbutton, new PageGetByRoleOptions { Name = "places" }), _page.Locator("[data-row=colors] .note"));
-        foreach (var typed in new[] { "600", "700", "" })
-        {
-            await places.FillAsync(typed);
-            await places.BlurAsync();
-            await Expect(places).ToHaveValueAsync("50");
-            await Expect(row).ToHaveTextAsync("Judgement spectrum, top 50 glow");
-        }
+        await TypeAsync("600");
+        await Expect(_page.Locator(".ac-pane figcaption .said")).ToContainTextAsync("Saved");
+        await TypeAsync("700");
+        await TypeAsync("");
 
         await _page.Locator(".piu-setting .piu-check").ScrollIntoViewIfNeededAsync();
         await Expect(_page.Locator(".ac-scores > li").First).ToBeInViewportAsync();
         await OpenAsync($"{line.Address}Account?open=colors");
         await Expect(places).ToHaveValueAsync("50");
         await Expect(_page.Locator("[data-row=peers] .note")).ToHaveTextAsync("Rivals");
+
+        async Task TypeAsync(string typed)
+        {
+            await places.FillAsync(typed);
+            await places.BlurAsync();
+            await Expect(places).ToHaveValueAsync("50");
+            await Expect(row).ToHaveTextAsync("Judgement spectrum, top 50 glow");
+        }
     }
 }

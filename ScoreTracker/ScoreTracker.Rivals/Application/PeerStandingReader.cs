@@ -214,29 +214,34 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
             .ToDictionary(chart => chart.Id, chart => chart.Type);
         if (types.Count == 0) return null;
 
-        var (mine, peers) = request.Scores.Where(score => types.ContainsKey(score.ChartId))
+        var (mine, everybody) = request.Scores.Where(score => types.ContainsKey(score.ChartId))
             .GroupBy(score => types[score.ChartId])
             .Select(mine => (Scores: mine.ToArray(), Peers: EverybodyOffered(offered, mix, mine.Key, me)))
-            .MaxBy(each => (each.Peers.Among(request.Ticked).Count, each.Scores.Length));
-        var rows = await ReadRows(me, mix, peers, mine.Select(score => score.ChartId).ToArray(), cancellationToken);
+            .MaxBy(each => (each.Peers.Among(request.Ticked).Union.Count, each.Scores.Length));
+        var shown = await WithPeersOnBothSides(me, mix, mine, everybody, request.Ticked, cancellationToken);
+        var row = (await ReadRows(me, mix, everybody, new[] { shown.ChartId }, cancellationToken))[shown.ChartId];
+        return new PeersOnChart(shown.ChartId, everybody.Sources.Select(SourceOf).ToArray(),
+            PeerCounter.Count(everybody.Sources.Select(source => source.Members).ToArray(), shown.Score,
+                PeerStandingCalculator.BestOf(row.Passes, everybody.Union), row.Broken), row.OfficialAsOf);
+    }
 
-        (ScoreOnChart Score, PeerStanding Standing) WithPeersOnBothSides(IReadOnlySet<PeerVoice> among)
+    private async Task<ScoreOnChart> WithPeersOnBothSides(Guid me, MixEnum mix, IReadOnlyList<ScoreOnChart> mine,
+        ResolvedPeers everybody, PeerSourceSelection ticked, CancellationToken cancellationToken)
+    {
+        foreach (var among in new[] { ticked, PeerSourceSelection.Default }.Select(everybody.Among))
         {
-            return mine.Select(score => (Score: score, Standing: PeerStandingCalculator.Compute(score.Score,
-                    rows[score.ChartId].Passes, rows[score.ChartId].Broken,
-                    Array.Empty<PeerStandingCalculator.SourceMembers>(), among, null)))
+            if (among.Union.Count == 0) continue;
+            var rows = await ReadRows(me, mix, among, mine.Select(score => score.ChartId).ToArray(), cancellationToken);
+            var (shown, standing) = mine.Select(score => (Score: score, Standing: PeerStandingCalculator.Compute(
+                    score.Score, rows[score.ChartId].Passes, rows[score.ChartId].Broken,
+                    Array.Empty<PeerStandingCalculator.SourceMembers>(), among.Union, null)))
                 .OrderByDescending(each => each.Standing.Better > 0 && each.Standing.Better < each.Standing.Passed)
                 .ThenByDescending(each => each.Standing.Passed)
                 .First();
+            if (standing.HasCohort) return shown;
         }
 
-        var shown = WithPeersOnBothSides(peers.Among(request.Ticked));
-        if (!shown.Standing.HasCohort) shown = WithPeersOnBothSides(peers.Union);
-
-        var row = rows[shown.Score.ChartId];
-        return new PeersOnChart(shown.Score.ChartId, peers.Sources.Select(SourceOf).ToArray(),
-            PeerCounter.Count(peers.Sources.Select(source => source.Members).ToArray(), shown.Score.Score,
-                PeerStandingCalculator.BestOf(row.Passes, peers.Union), row.Broken), row.OfficialAsOf);
+        return mine[0];
     }
 
     private static ResolvedPeers EverybodyOffered(Offered offered, MixEnum mix, ChartType type, Guid me)
@@ -330,8 +335,12 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
         public bool Has(PeerSourceKind kind, Guid id) =>
             Sources.Any(s => s.Kind == kind && s.Members.Contains(PeerVoice.Account(id)));
 
-        public IReadOnlySet<PeerVoice> Among(PeerSourceSelection ticked) =>
-            Sources.Where(s => SourceOf(s).IsTickedIn(ticked)).SelectMany(s => s.Members).ToHashSet();
+        public ResolvedPeers Among(PeerSourceSelection ticked)
+        {
+            var some = new ResolvedPeers { Ghosts = ticked.Rivals ? Ghosts : Array.Empty<RivalSubject>() };
+            foreach (var source in Sources.Where(source => SourceOf(source).IsTickedIn(ticked))) some.Add(source);
+            return some;
+        }
 
         public bool IsClubmate(Guid id) =>
             Sources.Any(s => s.Kind == PeerSourceKind.Community && !s.IsRegional && !s.IsWorld

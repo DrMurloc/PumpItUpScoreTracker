@@ -270,16 +270,17 @@ public sealed class PeersInCountsTests
 
     [Fact]
     [Trait("Verifies", "PEERS-010")]
-    public async Task FiftyScoresAreReadInOneGoAndFromMemoryTheNextTime()
+    public async Task FiftyScoresAreReadForTheTickedAloneTheOneShownForEverybodyAndBothFromMemoryTheNextTime()
     {
         AnyMixOfPeers();
         var mine = Enumerable.Range(0, 50).Select(_ => (AChart(), Mine)).ToArray();
 
-        await Ask(null, mine);
+        await Ask(PeerSourceSelection.Default, mine);
         await Ask(PeerSourceSelection.Default, mine);
 
-        _scores.Verify(s => s.GetPlayerScores(It.IsAny<MixEnum>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()), Times.Once);
-        _scores.Verify(s => s.GetBrokenBests(It.IsAny<MixEnum>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Equal(new[] { (3, 50), (9, 1) }, _scores.Invocations.Where(call => call.Method.Name == nameof(IScoreReader.GetPlayerScores))
+            .Select(call => (((IEnumerable<Guid>)call.Arguments[1]).Count(id => id != Me), ((IEnumerable<Guid>)call.Arguments[2]).Count())));
+        _scores.Verify(s => s.GetBrokenBests(It.IsAny<MixEnum>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
         _communities.Verify(c => c.GetMembers(It.IsAny<Name>(), It.IsAny<CancellationToken>()), Times.Exactly(3));
     }
 
