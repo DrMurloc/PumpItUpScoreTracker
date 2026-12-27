@@ -109,7 +109,7 @@ public sealed class YourToolsTests : ToolPageTestBase
 
         var page = Open();
 
-        Assert.Empty(page.FindAll(".tp-page"));
+        Assert.Empty(page.FindAll(".ct-page"));
         Assert.Contains("Your tools, their keys, and how they hear about new scores.", page.Markup);
         Mediator.Verify(m => m.Send(It.IsAny<GetMyToolNamesQuery>(), It.IsAny<CancellationToken>()), Times.Never);
         Mediator.Verify(m => m.Send(It.IsAny<GetToolPageQuery>(), It.IsAny<CancellationToken>()), Times.Never);

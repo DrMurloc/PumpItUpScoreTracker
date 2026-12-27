@@ -1,8 +1,5 @@
-@using MediatR
 @inject IMediator Mediator
-@inject ICurrentUserAccessor CurrentUser
 @inject IDateTimeOffsetAccessor Clock
-@inject IUiSettingsAccessor UiSettings
 @inject NavigationManager NavManager
 
 <PageTitle>@L["Your tools"]</PageTitle>
@@ -15,50 +12,47 @@
 
 <ToolPageStyles />
 
-<div class="tp-page" data-mix="@_colors">
-    <PageFrame>
-        <div class="tp-head-of-list">
-            <PageHead Title="@L["Your tools"]" Note="@L["How each one stands, and the way into it."]" Crumbs="WayBack">
-                <Actions><Button Icon="IconName.Add" Href="@ToolAddress.AnotherTool">@L["New tool"]</Button></Actions>
-            </PageHead>
-        </div>
-        @if (_tools == null)
-        {
-            <div class="tp-minis"><Loading Skeleton="SkeletonShape.Block" Size="LibrarySize.Small" Count="2" /></div>
-        }
-        else
-        {
-            <ul class="tp-minis">
-                @foreach (var tool in _tools)
-                {
-                    <li @key="tool.Tool.Id"><a class="tp-mini" href="@(new ToolAddress(tool.Tool.Id))">
-                        <Monogram Name="@tool.Tool.Name" Size="ArtSize.Card" />
-                        <span class="name"><b translate="no">@tool.Tool.Name</b><Tag Words="@tool.Listing.Words" Tone="tool.Listing.Tone" /></span>
-                        <Icon Name="IconName.Next" />
-                        <span class="way">@OnTheWayIn(ToolLine.MostUrgent(tool.In), WhoShares(tool))@OnTheWayOut(ToolLine.MostUrgent(tool.Out), tool.WhoseTool)</span>
-                        @if (tool.Out.Where(line => line.InShort != null).ToArray() is { Length: > 0 } urgent)
-                        {
-                            <span class="says">
-                                @foreach (var line in urgent)
-                                {
-                                    <span data-tone="@line.Tone.ToString().ToLowerInvariant()">@if (line.Last4 != null) {<Icon Name="IconName.Key" Label="@L["Key"]" />@(" ")}@line.InShort</span>
-                                }
-                                @if (tool.HasAKeyThatEndsSoon)
-                                {
-                                    <small>@L["No email goes out, so this is the reminder."]</small>
-                                }
-                            </span>
-                        }
-                    </a></li>
-                }
-            </ul>
-        }
-    </PageFrame>
-</div>
+<WiresPage>
+    <div class="tp-head-of-list">
+        <PageHead Title="@L["Your tools"]" Note="@L["How each one stands, and the way into it."]" Crumbs="WayBack">
+            <Actions><Button Icon="IconName.Add" Href="@ToolAddress.AnotherTool">@L["New tool"]</Button></Actions>
+        </PageHead>
+    </div>
+    @if (_tools == null)
+    {
+        <div class="tp-minis"><Loading Skeleton="SkeletonShape.Block" Size="LibrarySize.Small" Count="2" /></div>
+    }
+    else
+    {
+        <ul class="tp-minis">
+            @foreach (var tool in _tools)
+            {
+                <li @key="tool.Tool.Id"><a class="tp-mini" href="@(new ToolAddress(tool.Tool.Id))">
+                    <Monogram Name="@tool.Tool.Name" Size="ArtSize.Card" />
+                    <span class="name"><b translate="no">@tool.Tool.Name</b><Tag Words="@tool.Listing.Words" Tone="tool.Listing.Tone" /></span>
+                    <Icon Name="IconName.Next" />
+                    <span class="way">@OnTheWayIn(ToolLine.MostUrgent(tool.In), WhoShares(tool))@OnTheWayOut(ToolLine.MostUrgent(tool.Out), tool.WhoseTool)</span>
+                    @if (tool.Out.Where(line => line.InShort != null).ToArray() is { Length: > 0 } urgent)
+                    {
+                        <span class="says">
+                            @foreach (var line in urgent)
+                            {
+                                <span data-tone="@line.Tone.ToString().ToLowerInvariant()">@if (line.Last4 != null) {<Icon Name="IconName.Key" Label="@L["Key"]" />@(" ")}@line.InShort</span>
+                            }
+                            @if (tool.HasAKeyThatEndsSoon)
+                            {
+                                <small>@L["No email goes out, so this is the reminder."]</small>
+                            }
+                        </span>
+                    }
+                </a></li>
+            }
+        </ul>
+    }
+</WiresPage>
 
 @code {
     private bool _isMaking;
-    private string? _colors;
     private IReadOnlyList<ToolNameRecord> _mine = Array.Empty<ToolNameRecord>();
     private ToolStanding[]? _tools;
 
@@ -79,7 +73,6 @@
             return;
         }
 
-        _colors = Palettes.SlugFor(MixThemes.ResolveThemeMix(await UiSettings.GetSetting(MixThemes.OverrideSettingKey), await UiSettings.GetSelectedMix()));
         var pages = await Task.WhenAll(_mine.Select(tool => Mediator.Send(new GetToolPageQuery(tool.Id))));
         _tools = pages.OfType<ToolPageRecord>().Select(page => new ToolStanding(page, true, Clock.Now, L)).ToArray();
     }

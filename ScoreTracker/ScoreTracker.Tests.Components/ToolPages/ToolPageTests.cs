@@ -150,11 +150,11 @@ public sealed class ToolPageTests : ToolPageTestBase
 
         var page = Open<ConsoleTool>($"{Address}#directory");
 
-        Assert.Empty(page.FindAll(".tp-page"));
+        Assert.Empty(page.FindAll(".ct-page"));
         Assert.Single(page.FindAll(".ct-console-head"));
 
         Nav.NavigateTo(Address);
-        page.WaitForAssertion(() => Assert.Single(page.FindAll(".tp-page")));
+        page.WaitForAssertion(() => Assert.Single(page.FindAll(".ct-page")));
         Assert.Empty(page.FindAll(".ct-console-head"));
     }
 
@@ -311,7 +311,7 @@ public sealed class ToolPageTests : ToolPageTestBase
 
         var page = RenderComponent<ToolPage>();
 
-        Assert.Equal("This tool is only a site. It has no key, and nothing is sent to it.", Text(page, ".tp-none"));
+        Assert.Equal("This tool is only a site. It has no key, and nothing is sent to it.", Text(page, ".ct-none"));
     }
 
     [Theory]
@@ -329,8 +329,8 @@ public sealed class ToolPageTests : ToolPageTestBase
         var insights = Open<ConsoleInsights>($"{Address}/insights");
         var console = Open<ConsoleTool>(Address);
 
-        Assert.Empty(insights.FindAll(".tp-page"));
-        Assert.Empty(console.FindAll(".tp-page"));
+        Assert.Empty(insights.FindAll(".ct-page"));
+        Assert.Empty(console.FindAll(".ct-page"));
         Assert.Contains("Key production: 8765 API calls", insights.Markup);
         Assert.Equal(4, insights.FindAll(".olb-rank-card").Count(row => row.TextContent.Contains("Delivery rejected")));
         Assert.DoesNotContain("On its way", insights.Markup);

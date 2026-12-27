@@ -31,7 +31,7 @@ namespace ScoreTracker.Tests.Integration;
 [ExcludeFromCodeCoverage]
 public sealed class ToolPageQueryTests : IAsyncLifetime
 {
-    private const int StatementsForAPage = 15;
+    private const int StatementsForAPage = 11;
 
     private static readonly DateTimeOffset Now = new(2026, 12, 27, 15, 30, 0, TimeSpan.Zero);
 

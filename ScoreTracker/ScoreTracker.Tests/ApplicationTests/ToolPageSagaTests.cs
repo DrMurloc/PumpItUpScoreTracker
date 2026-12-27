@@ -38,8 +38,9 @@ public sealed class ToolPageSagaTests
         SignedInAs(MakerId);
         _tools.Setup(t => t.GetTool(ToolId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Tool.Create(ToolId, MakerId, Name.From("Arrow Almanac"), Now.AddMonths(-4)));
-        _tools.Setup(t => t.GetReadablePlayerIds(ToolId, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((Guid _, bool takesPlayers, CancellationToken _) => takesPlayers ? new[] { MakerId, Guid.NewGuid(), Guid.NewGuid() } : new[] { MakerId });
+        _tools.Setup(t => t.GetReadablePlayerIds(ToolId, false, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { MakerId });
+        _tools.Setup(t => t.CountPlayersOf(new[] { ToolId }, It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<Guid, int> { [ToolId] = 2 });
         _pages.Setup(p => p.GetFacts(ToolId, It.IsAny<CancellationToken>())).ReturnsAsync(new ToolPageFacts(true, "X-PIU-Scores-Token", true, true, 214));
         _pages.Setup(p => p.GetNamesOwnedBy(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<ToolNameRecord>());
         _pages.Setup(p => p.GetNamesOwnedBy(MakerId, It.IsAny<CancellationToken>()))

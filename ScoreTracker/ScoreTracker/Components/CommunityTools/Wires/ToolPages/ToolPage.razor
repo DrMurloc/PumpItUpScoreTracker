@@ -1,17 +1,15 @@
-@using MediatR
 @implements IAsyncDisposable
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IDateTimeOffsetAccessor Clock
-@inject IUiSettingsAccessor UiSettings
 @inject IJSRuntime Browser
 @inject NavigationManager NavManager
 
 <PageTitle>@(_standing?.Tool.Name ?? L["Your tools"])</PageTitle>
 <ToolPageStyles />
 
-<div class="tp-page" id="@PageId" data-mix="@_colors">
-    <PageFrame>
+<WiresPage>
+    <div id="@PageId">
         @if (_isGone)
         {
             <Gate Reason="GateReason.DeadLink" Title="@L["That tool doesn’t exist, or isn’t yours."]">
@@ -58,14 +56,13 @@
                 </LineMap>
             </CascadingValue>
         }
-    </PageFrame>
-</div>
+    </div>
+</WiresPage>
 
 @code {
     private const string PageId = "tool-page";
 
     private bool _isGone;
-    private string? _colors;
     private ToolStanding? _standing;
     private DotNetObjectReference<ToolPage>? _self;
     private IJSObjectReference? _script;
@@ -117,7 +114,6 @@
         }
 
         Address = ToolAddress.Read(NavManager.Uri)!;
-        _colors = Palettes.SlugFor(MixThemes.ResolveThemeMix(await UiSettings.GetSetting(MixThemes.OverrideSettingKey), await UiSettings.GetSelectedMix()));
         await ReadAgainAsync();
     }
 

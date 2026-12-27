@@ -1,9 +1,4 @@
 <style>
-    .mud-container:has(> .tp-page) { max-width: none; padding: 0; }
-    :root:lang(ja) .tp-page { word-break: auto-phrase; line-break: strict; }
-    :root:lang(ko) .tp-page { word-break: keep-all; }
-
-    .tp-page { --bar-h: var(--shell-appbar-h); }
     .tp-whose { margin-bottom: .75rem; }
     .tp-whose .piu-notice { max-width: none; }
     .tp-head { margin-bottom: .75rem; }
@@ -12,9 +7,8 @@
     .tp-head .piu-pagehead .piu-actions > .piu-btn { flex: none; }
     .tp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; font-size: var(--type-dense); }
     .tp-reads { margin: 0; line-height: 1.5; text-wrap: pretty; }
-    .tp-none { margin: 0; font-size: var(--type-dense); line-height: 1.5; color: var(--mix-ink-muted); }
 
-    .tp-page :is(.piu-linemap, .piu-linemap .cell, .piu-linemap .shows) { scroll-margin-top: calc(var(--bar-h) + .5rem); }
+    .ct-page :is(.piu-linemap, .piu-linemap .cell, .piu-linemap .shows) { scroll-margin-top: calc(var(--bar-h) + .5rem); }
     .tp-waits .piu-skel { min-height: 27.5rem; }
 
     .tp-home { display: grid; gap: var(--space-4); }

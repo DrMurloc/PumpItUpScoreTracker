@@ -1,5 +1,3 @@
-@using MediatR
-@using ScoreTracker.CommunityTools.Contracts.Commands
 @inject IMediator Mediator
 @inject NavigationManager NavManager
 @inject Toasts Toasts
@@ -57,7 +55,7 @@
         {
             Log.LogWarning(problem, "The tool {ToolId} could not be deleted", Tool.Id);
             _isDeleting = false;
-            Toasts.Fail(L["That didn’t work."]);
+            Toasts.Fail(Refusal.InWords(problem, L));
             await Page.ReadAgainAsync();
             return;
         }

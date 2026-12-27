@@ -85,7 +85,8 @@ internal sealed class ToolPageSaga :
         var discord = accounts.TryGetValue(tool.OwnerUserId, out var id)
             ? new DiscordLinkRecord(id, await _discordNames.HandleOf(id, cancellationToken))
             : null;
-        return (discord, await _reach.CountConnectedPlayers(tool, tool.CanTakePlayers(discord is not null),
-            cancellationToken));
+        return (discord, tool.CanTakePlayers(discord is not null)
+            ? (await _tools.CountPlayersOf(new[] { tool.Id }, cancellationToken)).GetValueOrDefault(tool.Id)
+            : await _reach.CountConnectedPlayers(tool, false, cancellationToken));
     }
 }
