@@ -44,6 +44,8 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
 
     private ILocator Ask => _page.Locator(".piu-askbar");
 
+    private ILocator Small => _page.Locator(".cm-yours > li:first-child > .cm-mine");
+
     private ILocator Window => _page.Locator("#set-your-home");
 
     private ILocator Home(string name) => Window.Locator(".cm-lands button", new LocatorLocatorOptions { HasText = name });
@@ -435,16 +437,15 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await ComesFromNowhereAsync("PlayerNew");
         await OpenAsync();
         await Ask.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Not now" }).ClickAsync();
-        var small = _page.Locator(".cm-yours > li:first-child > .cm-mine");
-        await Expect(small).ToContainTextAsync("Set your country");
+        await Expect(Small).ToContainTextAsync("Set your country");
         await Expect(Ask).ToHaveCountAsync(0);
 
         await OpenABrowserAsync(1280, 820);
         await SignInAsync("PlayerNew");
         await OpenAsync();
-        await Expect(small).ToContainTextAsync("Set your country");
+        await Expect(Small).ToContainTextAsync("Set your country");
         await Expect(Ask).ToHaveCountAsync(0);
-        await small.ClickAsync();
+        await Small.ClickAsync();
         await Expect(Window).ToBeVisibleAsync();
         await _page.GotoAsync("/Community/Leaderboard?CommunityName=Another+Crew");
         await Expect(_page.Locator("[data-cm-ready]")).ToHaveCountAsync(1);
