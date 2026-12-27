@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Domain.Models;
@@ -16,6 +17,7 @@ using ScoreTracker.Web.Accessors;
 using ScoreTracker.Web.Components.Account;
 using ScoreTracker.Web.Controllers;
 using ScoreTracker.Web.Security;
+using ScoreTracker.Web.Services;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components.Shell;
@@ -112,6 +114,28 @@ public sealed class LogoutControllerTests
     public async Task WithTheNewPageOffNothingScheduledOrNobodyThereTheSignInPageIsToldNothing(FeatureState state, bool isScheduled, bool isSomebody)
     {
         Assert.Empty(await LeaveAsync(state, isScheduled ? DateTimeOffset.UtcNow.AddDays(7) : null, isSomebody ? PlayerSix : null));
+    }
+
+    [Theory]
+    [Trait("Verifies", "MERGE-012")]
+    [Trait("Verifies", "RECENT-011")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task WhoeverKeptTheOtherAccountIsSignedOutAndTheSignInPageIsToldItsName(bool theyMerged)
+    {
+        var left = new LeftForThePlayer(new MemoryCache(new MemoryCacheOptions()));
+        left.Leave(theyMerged ? PlayerSix.Id : Guid.NewGuid(), new AccountKeptInstead("2027-01-01"));
+        _http.RequestServices = new ServiceCollection().AddSingleton(_signIns.Object).BuildServiceProvider();
+        _http.Features.Set(new EndedSignIn(PlayerSix.GetClaimsPrincipal()));
+        var kept = new TempDataDictionary(_http, Mock.Of<ITempDataProvider>());
+
+        var answer = await new LogoutController(Mock.Of<IMediator>(), Mock.Of<ICurrentUserAccessor>())
+            { ControllerContext = new ControllerContext { HttpContext = _http }, TempData = kept }.LeaveForTheAccountKept(left);
+
+        AssertForgets(answer, PlayerSix);
+        _signIns.Verify(s => s.SignOutAsync(_http, null, null), Times.Once);
+        Assert.Equal(theyMerged ? new[] { "2027-01-01" } : null, kept[KeptLine.Name]);
+        Assert.Null(left.Take<AccountKeptInstead>(PlayerSix.Id));
     }
 
     [Fact]
