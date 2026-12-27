@@ -16,8 +16,14 @@ public sealed class MockedRecapTests : IDisposable
 {
     private const string Cast = """
         {"kicks": {"name": "KICKS", "meta": {"year": "The Crossover"},
-          "slides": [{"id": "cover"}, {"id": "bye", "say": {"lines": [{"a": [{"as": "day", "v": "2026-08-01"}]}]}}],
+          "slides": [{"id": "cover"}, {"id": "bye", "say": {"lines": [{"a": [{"as": "day", "v": "2026-08-01"}]}]}}, {"id": "numbers"}],
           "facts": {"games": ["Phoenix 2", "Rise Arcade"],
+                    "stats": {"mixes": [{"mix": "Phoenix 2", "plays": 3, "steps": 2434, "minutes": 5}, {"mix": "Rise Arcade", "plays": 1, "steps": 900, "minutes": 2}],
+                              "minutes": 8, "moreThan": {"steps": 66}, "judged": null, "combo": {"combo": 700, "song": "Log In", "type": "Single", "level": 20},
+                              "passes": 4, "grades": {"SSS+": 3, "A": 1}, "plates": {"Perfect Game": 1}, "levels": {"Single": {"20": 4}}, "types": {"Single": 4},
+                              "songs": 1, "charts": 1, "artists": 1, "stepArtists": 0, "perfectGames": 1, "withoutBadOrMiss": 0, "points": 3900000,
+                              "dated": {"plays": 4, "days": 2, "sessions": 2, "arcadeMinutes": 60, "longest": {"minutes": 40, "plays": 3, "steps": 2434},
+                                        "biggestDay": {"day": "2026-08-01", "steps": 2434}}, "months": [{"month": 8, "plays": 4}]},
                     "bye": {"passes": 415, "song": {"name": "Log In", "type": "Single", "level": 20}}},
           "people": {"0": {"name": "kicks", "face": "12"},
                      "1": {"name": "SOCKS", "face": "", "seen": {"friend": true, "stranger": true}},
@@ -82,6 +88,10 @@ public sealed class MockedRecapTests : IDisposable
         Assert.Equal(new[] { MixEnum.Phoenix2, MixEnum.RiseArcade }, recap.Deck.Cover!.Mixes);
         Assert.True(recap.Deck.Cover.IsOnKeyboard);
         Assert.Equal((415, new DateOnly(2026, 8, 1)), (recap.Deck.Goodbye!.PassedCharts, recap.Deck.Goodbye.LastSong!.Day));
+        var numbers = recap.Deck.Numbers!;
+        Assert.Equal((4, 3_334, 8, 66, 3, true), (numbers.Plays(), numbers.Steps(), numbers.Minutes(), numbers.PercentOfPlayersWithFewerSteps,
+            numbers.Grades[PhoenixLetterGrade.SSSPlus], numbers.IsOnKeyboard));
+        Assert.Equal((40, new DateOnly(2026, 8, 1)), (numbers.Time!.LongestSession!.Minutes, numbers.Time.DayWithTheMostSteps!.Day));
         var chart = recap.ChartOn(MixEnum.Phoenix2, recap.Deck.Goodbye.LastSong.ChartId)!;
         Assert.Equal(("Log In", "S20"), ((string)chart.Song.Name, chart.DifficultyString));
         Assert.Contains("jackets/login.jpg", chart.Song.ImagePath.ToString());

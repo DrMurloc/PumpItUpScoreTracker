@@ -23,6 +23,10 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
             {
               "facts": [],
               "cover": { "mixes": ["Phoenix2"], "isOnKeyboard": false },
+              "numbers": {
+                "mixes": [{ "mix": "Phoenix2", "plays": 1, "steps": 1217, "minutes": 2 }], "isOnKeyboard": false, "passes": 1, "grades": { "SSS": 1 },
+                "platesOf": "Phoenix2", "plates": { "FairGame": 1 }, "levels": {}, "songs": 1, "charts": 1
+              },
               "year": {
                 "what": { "is": "TheRebuild", "wonBack": 199, "better": 66, "byDay": [] },
                 "players": { "TheDebut": 285, "TheRebuild": 103 }, "known": ["{{_companion}}", "{{_stranger}}"]
@@ -78,9 +82,11 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
     [InlineData("Escape", "year")]
     [InlineData("the back button", "year")]
     [InlineData("the back button", "type")]
+    [InlineData("its X", "numbers")]
     [Trait("Verifies", "DECK-018")]
     [Trait("Verifies", "Y26-004")]
     [Trait("Verifies", "Y26-005")]
+    [Trait("Verifies", "Y26-025")]
     public async Task APageBehindASlideCoversTheScreenAndClosesThreeWaysToTheSlideItCameFrom(string closedBy, string slide)
     {
         await OpenOn(slide);

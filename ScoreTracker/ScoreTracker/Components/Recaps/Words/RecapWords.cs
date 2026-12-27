@@ -109,7 +109,7 @@ public sealed partial class RecapWords(CultureInfo language, int year)
         return WithoutMarks(Say(text, values).ToString());
     }
 
-    public string Count(int count)
+    public string Count(long count)
     {
         return count.ToString("N0", language);
     }

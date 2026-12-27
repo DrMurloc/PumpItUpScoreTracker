@@ -37,8 +37,7 @@ internal static class TheYearInNumbers
                 .SelectMany(mix => mix.Plays).Where(play => !play.IsBroken).Select(pass => pass.Plate).OfType<PhoenixPlate>()),
             Time = TimeOf(player, mixes, what),
             Levels = plays.Select(play => play.Chart).Where(chart => !TheirCoOps.IsACoOp(chart))
-                .GroupBy(KindOf).OrderBy(kind => kind.Key)
-                .ToDictionary(kind => kind.Key, kind => CountOf(kind.Select(chart => (int)chart.Level))),
+                .GroupBy(KindOf).ToDictionary(kind => kind.Key, kind => CountOf(kind.Select(chart => (int)chart.Level))),
             CoOps = plays.Count(play => TheirCoOps.IsACoOp(play.Chart)),
             Songs = charts.Select(chart => chart.Song.Name).Distinct().Count(),
             Charts = charts.Length,
@@ -144,6 +143,6 @@ internal static class TheYearInNumbers
 
     private static IReadOnlyDictionary<T, int> CountOf<T>(IEnumerable<T> all) where T : notnull
     {
-        return all.CountBy(one => one).OrderByDescending(one => one.Key).ToDictionary(one => one.Key, one => one.Value);
+        return all.CountBy(one => one).ToDictionary();
     }
 }

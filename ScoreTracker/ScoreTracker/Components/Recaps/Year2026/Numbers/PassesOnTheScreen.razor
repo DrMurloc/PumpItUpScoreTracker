@@ -1,0 +1,34 @@
+<div class="pn two" style="--n:@Board.Rows">
+    <div class="@(Board.HasPluses ? "bd" : "bd np1")">
+        @foreach (var side in new[] { Board.Grades, Board.Plates })
+        {
+            <ul class="gr" role="list">
+                @foreach (var cell in side)
+                {
+                    <li class="ce @cell.Metal" style="--r:@cell.Row;--c:@cell.Column;--f:@Invariant($"{cell.Share:0.000}");--q:@Invariant($"{Board.TurnOf(cell):0.00}")">
+                        <b class="tt" aria-hidden="@(cell.Plate == null ? null : "true")">@cell.Says</b>
+                        @if (cell.Plate is { } plate)
+                        {
+                            <span class="vh">@L.NameOf(plate, Slide.PlatesOf)</span>
+                        }
+                        <MachineCounter Of="cell.Count" Places="cell.Places" />
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+    <p class="nt"><Say Text="@(_passes == 1 ? L["From {0} pass"] : L["From {0} passes"])" With="[_passes]" Plainly="true" /></p>
+</div>
+
+@code {
+    private int _passes;
+
+    [Parameter] [EditorRequired] public NumbersSlide Slide { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public BoardOfPasses Board { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _passes = Slide.Grades.Count > 0 ? Slide.Grades.Values.Sum() : Slide.Passes;
+    }
+}

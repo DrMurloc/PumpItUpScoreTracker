@@ -37,6 +37,11 @@ public sealed class TheYearInNumbersTests
         return new RecapPlayerBuilder().Played([On(A("Extravaganza", steps))]);
     }
 
+    private static IEnumerable<(T, int)> HighestFirst<T>(IReadOnlyDictionary<T, int> counts)
+    {
+        return counts.OrderByDescending(one => one.Key).Select(one => (one.Key, one.Value));
+    }
+
     [Fact]
     [Trait("Verifies", "Y26-023")]
     public void AJudgedPlayCountsItsJudgmentsAFinishedOneWithoutThemItsChartsStepsAndAFailWithoutThemNothing()
@@ -110,7 +115,7 @@ public sealed class TheYearInNumbersTests
     [Fact]
     [Trait("Verifies", "Y26-023")]
     [Trait("Verifies", "Y26-024")]
-    public void EveryPassWithAScoreHasTheGradeOfItsOwnMixBestFirst()
+    public void EveryPassWithAScoreHasTheGradeOfItsOwnMix()
     {
         var numbers = NumbersOf(new RecapPlayerBuilder().Played([On(Slam).Scoring(900_000), On(Slam).Scoring(998_000), On(Slam).Scoring(960_000).Failed(), On(Slam).WithNoScore()])
             .Played([On(Slam).Scoring(900_000)], MixEnum.Phoenix).Played([On(Slam).Scoring(998_000)], MixEnum.Rise)
@@ -118,7 +123,7 @@ public sealed class TheYearInNumbersTests
 
         Assert.Equal([
             (PhoenixLetterGrade.SSSPlus, 1), (PhoenixLetterGrade.SSS, 1), (PhoenixLetterGrade.AA, 1), (PhoenixLetterGrade.APlus, 1)
-        ], numbers.Grades.Select(grade => (grade.Key, grade.Value)));
+        ], HighestFirst(numbers.Grades));
         Assert.Equal((6, 1), (numbers.Passes, numbers.Fails()));
         Assert.Equal((3_796_000, 949_000), (numbers.Points, numbers.AverageScore()));
     }
@@ -137,8 +142,8 @@ public sealed class TheYearInNumbersTests
         var alone = NumbersOf(APlayerOnRise());
         var onTheArcadeModeAlone = NumbersOf(new RecapPlayerBuilder().Passed(Slam, mix: MixEnum.RiseArcade).Played([With(PhoenixPlate.FairGame)], MixEnum.RiseArcade));
 
-        Assert.Equal([(PhoenixPlate.SuperbGame, 1), (PhoenixPlate.MarvelousGame, 1), (PhoenixPlate.RoughGame, 1)], both.Plates.Select(plate => (plate.Key, plate.Value)));
-        Assert.Equal([(PhoenixPlate.PerfectGame, 1), (PhoenixPlate.UltimateGame, 2), (PhoenixPlate.SuperbGame, 1)], alone.Plates.Select(plate => (plate.Key, plate.Value)));
+        Assert.Equal([(PhoenixPlate.SuperbGame, 1), (PhoenixPlate.MarvelousGame, 1), (PhoenixPlate.RoughGame, 1)], HighestFirst(both.Plates));
+        Assert.Equal([(PhoenixPlate.PerfectGame, 1), (PhoenixPlate.UltimateGame, 2), (PhoenixPlate.SuperbGame, 1)], HighestFirst(alone.Plates));
         Assert.Equal((MixEnum.Phoenix2, MixEnum.Rise, MixEnum.Phoenix2), (both.PlatesOf, alone.PlatesOf, onTheArcadeModeAlone.PlatesOf));
         Assert.Equal([PhoenixPlate.FairGame], onTheArcadeModeAlone.Plates.Keys);
         Assert.Equal((false, true), (both.IsOnKeyboard, alone.IsOnKeyboard));
@@ -242,8 +247,8 @@ public sealed class TheYearInNumbersTests
         var numbers = NumbersOf(new RecapPlayerBuilder().Played([On(A("Slam", level: 21)), On(A("Slam", level: 21)).Failed(), On(A("Slam", level: 9)), On(coOp), On(coOp)])
             .Played([On(half)], MixEnum.Rise).PlayedThisYearOn(MixEnum.Prime2, On(A("Slam", null, 7, ChartType.SinglePerformance)), On(A("Slam", null, 8, ChartType.DoublePerformance))));
 
-        Assert.Equal([ChartType.Single, ChartType.Double, ChartType.HalfDouble], numbers.Levels.Keys);
-        Assert.Equal([(21, 2), (9, 1), (7, 1)], numbers.Levels[ChartType.Single].Select(level => (level.Key, level.Value)));
+        Assert.Equal([ChartType.Single, ChartType.Double, ChartType.HalfDouble], numbers.Levels.Keys.Order());
+        Assert.Equal([(21, 2), (9, 1), (7, 1)], HighestFirst(numbers.Levels[ChartType.Single]));
         Assert.Equal((2, 14.333), (numbers.CoOps, Math.Round(numbers.AverageLevel()!.Value, 3)));
     }
 
