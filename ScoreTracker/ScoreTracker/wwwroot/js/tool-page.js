@@ -1,5 +1,7 @@
 const CALM = matchMedia('(prefers-reduced-motion: reduce)');
-let server, page, inside, shown;
+let server, page, inside, shown, isDown = false;
+
+document.addEventListener('components-reconnect-state-changed', e => { isDown = e.detail.state !== 'hide'; }, true);
 
 const at = ({ pathname, hash }) => pathname + hash;
 const opensHere = to => inside.includes(at(to)) || inside.includes(to.pathname) && to.hash !== '#directory';
@@ -27,7 +29,7 @@ async function turn(isByLine) {
 
 function pressed(e) {
   const link = e.target.closest('a[href]');
-  if (!link || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !opensHere(link)) return;
+  if (isDown || !link || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !opensHere(link)) return;
   e.preventDefault();
   if (link.href !== location.href) history.pushState(null, '', link.href);
   turn(!!link.closest('.piu-linemap'));
@@ -35,8 +37,8 @@ function pressed(e) {
 
 function wentBack() {
   if (at(location) === shown) return false;
-  if (opensHere(location)) turn(false);
-  else location.reload();
+  if (isDown || !opensHere(location)) location.reload();
+  else turn(false);
   return true;
 }
 

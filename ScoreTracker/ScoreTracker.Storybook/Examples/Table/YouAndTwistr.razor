@@ -1,0 +1,31 @@
+<Table Label="Scores you and TWISTR both have" Columns="Columns" Items="_both" @bind-Sort="_sort" RowHref="@(both => $"/Chart/{both.Yours.Chart.Id}")" />
+
+@code {
+    private static readonly Both[] _both =
+    [
+        new("Achluoias S24", 968_596, "MG"), new("Odin D23", 993_806, "MG"), new("The End of the World ft. Skizzo S20", 1_000_000, "PG"), new("Caprice of DJ Otada S21", 987_220, "TG"), new("Cleaner - SHORT CUT - S22", 984_570, "SG")
+    ];
+
+    private SortBy? _sort = new("Difference", Down: false);
+
+    private IReadOnlyList<Column<Both>> Columns =>
+    [
+        new("Chart", both => @<ChartName Chart="both.Yours.Chart" Mix="Mix" Plain="true" />) { SortKey = both => both.Yours.Chart.Song.Name },
+        Side("You", both => both.Yours, both => both.Theirs), Side("TWISTR", both => both.Theirs, both => both.Yours) with { Drop = 1 },
+        new("Difference", both => $"{both.Difference:+#,0;−#,0;0}") { Number = true, SortKey = both => both.Difference, QuietWhen = both => both.Difference <= 0, Help = "Your score minus TWISTR’s." }
+    ];
+
+    private Column<Both> Side(string name, Func<Both, SampleScore> of, Func<Both, SampleScore> other) => new(name, both => @<Score Value="of(both).EntryOn(Mix)!" Mix="Mix" Size="Size.Small" />)
+    {
+        Number = true, SortKey = both => of(both).Number, QuietWhen = both => of(both).Number < other(both).Number
+    };
+
+    private sealed record Both(string Name, int Number, string Plate)
+    {
+        public SampleScore Yours => SampleScores.Of(Name);
+
+        public SampleScore Theirs => Yours with { Number = Number, Plate = Plate };
+
+        public int Difference => Yours.Number!.Value - Number;
+    }
+}

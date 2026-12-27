@@ -6,6 +6,7 @@ namespace ScoreTracker.Storybook;
 public static class SampleSongs
 {
     private const string Pictures = "https://piuimages.arroweclip.se/songs/";
+    private const int MadeUp = 120;
 
     public static readonly IReadOnlyList<Song> All =
     [
@@ -96,6 +97,8 @@ public static class SampleSongs
         Song("Doppelganger", "MonstDeath", 120, "Doppelgangerc"),
         Song("Digitalis", "NeLiME", 120, "Digitalis")
     ];
+
+    public static TimeSpan? KnownLength(this Song song) => song.Duration == TimeSpan.FromSeconds(MadeUp) ? null : song.Duration;
 
     public static Song Named(string name) => All.First(song => song.Name == name);
 

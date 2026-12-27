@@ -1,0 +1,245 @@
+@namespace ScoreTracker.Components
+@typeparam T
+@using System.Globalization
+@using Marked = ScoreTracker.Components.RowMark
+@attribute [AnswersKey("Tab", "Through the heads that sort, then the rows that open something.")]
+@attribute [AnswersKey("Enter, Space", "On a head: sorts, or turns it round.")]
+@attribute [AnswersKey("Arrow keys", "Scroll a table that’s wider than its place. With `FindsEqual` they go from number to number.")]
+@attribute [ReadsVariable("--own", "20rem", "How high its own scroll box gets.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-tablebox" data-own="@OwnScroll.When()" aria-busy="@(Load == Load.Ready ? null : "true")" inert="@(Load == Load.Replacing)">
+    <div class="scroll" role="region" aria-label="@Label">
+        <table class="piu-table" data-worth="@_isWorth.When()" data-equal="@((FindsEqual != null).When())" aria-label="@Label" style="@(_isWorth ? $"--cols:{Columns.Count - 1}" : null)">
+            <thead><tr>
+                @for (var i = 0; i < Columns.Count; i++)
+                {
+                    var (at, column) = (i, Columns[i]);
+                    <th scope="col" class="@(column.Number ? "n" : null)" data-until="@_until[at]" data-end="@_end[at]" aria-sort="@Way(column)" style="@(column.Width == null ? null : $"width:{column.Width}")"><span class="head">@if (column.Key != null) {<i class="key" aria-hidden="true" style="--key:var(--@column.Key)"></i>}@Head(column)@if (column.Help != null) {<HelpTip Label="@column.Title" Text="column.Help" />}</span></th>
+                }
+            </tr></thead>
+            <tbody>
+                @if (Load == Load.First)
+                {
+                    @for (var row = 0; row < (Items.Count > 0 ? Items.Count : RowsAtFirst); row++)
+                    {
+                        @Grey(row)
+                    }
+                }
+                else if (_rows.Count == 0)
+                {
+                    <tr class="none"><td colspan="@Columns.Count">@(Empty ?? L["Nothing here yet."])</td></tr>
+                }
+                else
+                {
+                    @foreach (var (item, key) in _rows)
+                    {
+                        <tr @key="key" data-mark="@RowMark?.Invoke(item).Word()" data-href="@((RowHref != null).When())">@Cells(item, key == _rows[0].Key)</tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (FindsEqual != null && Load != Load.First)
+    {
+        <div class="equal" role="status" data-words="@FindsEqual" data-none="@L["Nothing within reach"]" data-clear="@L["Clear"]"><span class="words" data-rest>@L["Press a number, and the closest ones light up."]</span></div>
+    }
+</div>
+
+@code {
+    private const int RowsAtFirst = 8;
+    private const int StrongestStep = 6;
+    private const double RoomForAName = 11;
+    private const double RoomForWords = 7;
+    private const double RoomForAScore = 8;
+    private const double RoomForANumber = 5;
+    private const int Narrowest = 18;
+    private const int Widest = 72;
+
+    private static readonly string[] GreyNames = ["7rem", "5rem", "8.5rem", "6rem"];
+    private static readonly string[] GreyCells = ["2.75rem", "3.25rem", "2.25rem"];
+
+    private IReadOnlyList<(T Item, object Key)> _rows = [];
+    private int?[] _until = [];
+    private int?[] _end = [];
+    private bool _isWorth;
+    private int _firstStep;
+    private SortBy? _given;
+    private SortBy? _own;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What each column is. See below.")]
+    public IReadOnlyList<Column<T>> Columns { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The rows. While it loads for the first time there are as many grey ones, or eight.")]
+    public IReadOnlyList<T> Items { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What the table is, read aloud.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [Says("The column and the direction. The same value as a `ListBar`’s order. The table puts the rows in it by itself.")]
+    public SortBy? Sort { get; set; }
+
+    [Parameter]
+    [Says("A head was pressed.")]
+    public EventCallback<SortBy> SortChanged { get; set; }
+
+    [Parameter]
+    [Says("The address of each order, so they’re links, and they work on a page without a live connection. In place of `SortChanged`.")]
+    public Func<SortBy, string>? SortHref { get; set; }
+
+    [Parameter]
+    [Says("You, Picked or Off.")]
+    public Func<T, RowMark>? RowMark { get; set; }
+
+    [Parameter]
+    [Says("Makes the first cell a link that the whole row presses.")]
+    public Func<T, string>? RowHref { get; set; }
+
+    [Parameter]
+    [Says("`First`: the heads and grey rows. `Refreshing`: the old rows, stepped back.")]
+    public Load Load { get; set; }
+
+    [Parameter]
+    [Says("Its own scroll box, with a head that stays.")]
+    public bool OwnScroll { get; set; }
+
+    [Parameter]
+    [Says("A press on a number with a `Step` marks the closest one in every other row, and a row with nothing within 1.5% steps back. These words are in front of what it found, under the table.")]
+    public string? FindsEqual { get; set; }
+
+    [Parameter]
+    [Says("The words when there are no rows.")]
+    public string? Empty { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool SortsItself => !SortChanged.HasDelegate && SortHref == null && (RendererInfo.IsInteractive || AssignedRenderMode != null);
+
+    private Sorting Sorting => new(_own ?? Sort, SortHref, SortChanged.HasDelegate ? SortChanged : SortsItself ? EventCallback.Factory.Create<SortBy>(this, SortAsPressed) : default);
+
+    protected override void OnParametersSet()
+    {
+        if (Sort != _given) (_given, _own) = (Sort, null);
+        _isWorth = Columns.Count > 1 && Columns.Skip(1).All(column => column.Step != null);
+        _firstStep = Columns.Skip(1).TakeWhile(column => column.Step == null).Count() + 1;
+        SeeWhatFits();
+        Arrange();
+    }
+
+    private void SortAsPressed(SortBy sort)
+    {
+        _own = sort;
+        Arrange();
+    }
+
+    private void Arrange()
+    {
+        var by = _own ?? Sort;
+        var key = Columns.FirstOrDefault(column => column.Is(by?.Name))?.SortKey;
+        _rows = Keyed(by == null || key == null ? Items : InOrder(key, by.Down)).ToArray();
+    }
+
+    private IEnumerable<T> InOrder(Func<T, object?> keyOf, bool isDown)
+    {
+        var rows = Items.Select(item => (Item: item, Key: InReadersOrder.KeyOf(keyOf(item)))).ToLookup(row => row.Key != null);
+        var known = isDown ? rows[true].OrderByDescending(row => row.Key, InReadersOrder.Of) : rows[true].OrderBy(row => row.Key, InReadersOrder.Of);
+        return known.Concat(rows[false]).Select(row => row.Item);
+    }
+
+    private static IEnumerable<(T Item, object Key)> Keyed(IEnumerable<T> items)
+    {
+        var seen = new Dictionary<ValueTuple<T>, int>();
+        foreach (var item in items)
+        {
+            var before = seen.GetValueOrDefault(new(item));
+            seen[new(item)] = before + 1;
+            yield return (item, (item, before));
+        }
+    }
+
+    private void SeeWhatFits()
+    {
+        var needs = Columns.Select((column, at) => at == 0 ? RoomForAName : !column.Number ? RoomForWords : HoldsScores(column) ? RoomForAScore : RoomForANumber).ToArray();
+        var drops = Columns.Select((column, at) => at == 0 ? 0 : column.Drop).ToArray();
+        var (room, gone) = (needs.Sum(), new Dictionary<int, int>());
+        foreach (var step in drops.Where(drop => drop > 0).Distinct().Order())
+        {
+            gone[step] = Math.Clamp((int)Math.Ceiling(room / 2) * 2, Narrowest, Widest);
+            room -= needs.Where((_, at) => drops[at] == step).Sum();
+        }
+
+        _until = drops.Select(drop => drop > 0 ? gone[drop] : (int?)null).ToArray();
+        _end = _until.Select((_, at) => _until.Skip(at + 1).ToArray() is { Length: > 0 } after && after.All(until => until != null) ? after.Min() : null).ToArray();
+    }
+
+    private bool HoldsScores(Column<T> column) => !column.IsWords && Items.Count > 0 && column.Cell(Items[0]) is var cell && (InContent.StartsWith<Score>(cell) || InContent.StartsWith<OwnScore>(cell));
+
+    private string? Way(Column<T> column) => Sorting.By(column.Title) switch
+    {
+        null => null,
+        { Down: true } => "descending",
+        _ => "ascending"
+    };
+
+    private RenderFragment Head(Column<T> column)
+    {
+        RenderFragment words = column.Head == null ? @<text>@column.Title</text> : @<text><span class="piu-hide">@column.Title</span><span aria-hidden="true">@column.Head</span></text>;
+        return column.SortKey != null && Load != Load.First && Sorting is { IsPossible: true } sorting ? sorting.Head(this, column.Title, !column.Number, false, words) : @<span>@words</span>;
+    }
+
+    private RenderFragment Cells(T item, bool isFirst) => @<text>
+        @for (var i = 0; i < Columns.Count; i++)
+        {
+            var (at, column) = (i, Columns[i]);
+            if (at == 0)
+            {
+                <th scope="row" class="@LookOf(column, item)" data-end="@_end[at]">@if (RowHref != null) {<a href="@RowHref(item)">@Cell(column, item)</a>} else {@Cell(column, item)}@if (RowMark?.Invoke(item) == Marked.Picked) {<span class="piu-hide">, @L["picked"]</span>}</th>
+            }
+            else if (FindsEqual != null && column.Step != null)
+            {
+                <td class="@LookOf(column, item)" data-until="@_until[at]" data-end="@_end[at]" data-v="@Exactly(column, item)" data-tint="@Tint(column, item)"><button type="button" data-local aria-pressed="false" tabindex="@(isFirst && at == _firstStep ? 0 : -1)">@Cell(column, item)</button></td>
+            }
+            else
+            {
+                <td class="@LookOf(column, item)" data-until="@_until[at]" data-end="@_end[at]" data-tint="@Tint(column, item)">@Cell(column, item)</td>
+            }
+        }</text>;
+
+    private static RenderFragment Cell(Column<T> column, T item) => column.IsWords && column.WordsOf(item) == null ? @<text>@Figure.Dash</text> : column.Cell(item);
+
+    private static string? LookOf(Column<T> column, T item)
+    {
+        var look = string.Join(' ', new[] { column.Number ? "n" : null, column.Quiet || column.QuietWhen?.Invoke(item) == true ? "quiet" : null }.OfType<string>());
+        return look.Length > 0 ? look : null;
+    }
+
+    private static int? Tint(Column<T> column, T item) => column.Step == null ? null : Math.Clamp(column.Step(item), 0, StrongestStep);
+
+    private static string? Exactly(Column<T> column, T item) =>
+        (column.Exact?.Invoke(item) ?? (double.TryParse(column.WordsOf(item), NumberStyles.Number, CultureInfo.CurrentCulture, out var shown) ? shown : (double?)null))?.ToString("0.######", CultureInfo.InvariantCulture);
+
+    private RenderFragment Grey(int row) => @<tr aria-hidden="true">
+        @for (var i = 0; i < Columns.Count; i++)
+        {
+            var (at, column) = (i, Columns[i]);
+            if (at == 0)
+            {
+                <th class="@(column.Number ? "n" : null)" data-end="@_end[at]">@Bar(column, GreyNames[row % GreyNames.Length])</th>
+            }
+            else
+            {
+                <td class="@(column.Number ? "n" : null)" data-until="@_until[at]" data-end="@_end[at]">@Bar(column, GreyCells[at % GreyCells.Length])</td>
+            }
+        }
+    </tr>;
+
+    private static RenderFragment Bar(Column<T> column, string width) => @<span class="piu-skel" aria-hidden="true" style="width:@(column.Width == null ? width : $"100%;max-width:{width}");height:.75rem"></span>;
+}

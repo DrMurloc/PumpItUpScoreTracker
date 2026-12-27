@@ -90,6 +90,77 @@ public sealed class ToolPageTests : ToolPageTestBase
         Assert.Equal("2026-12-27T15:29:00Z", page.FindAll(".tp-ran time")[1].GetAttribute("datetime"));
     }
 
+    private static string[] Days(IRenderedFragment page) => page.FindAll(".tp-days tr").Select(row => string.Join(" | ", row.Children.Select(cell => cell.TextContent.Trim()))).ToArray();
+
+    [Fact]
+    [Trait("Verifies", "INSIGHT-008")]
+    public void DayByDayAddsUpTheDaysAndListsThemNewestFirst()
+    {
+        ThereIs(InTrouble().Calls(1000, TimeSpan.FromDays(1)).TimedOut(TimeSpan.FromDays(1)).Delivered(TimeSpan.FromDays(3)).Waits(TimeSpan.Zero).Calls(5, TimeSpan.FromDays(14)));
+
+        var page = Open<ConsoleTool>(Address);
+
+        Assert.Equal("Day by day The last 14 days", string.Join(" ", Texts(page, ".tp-days summary .words > *")));
+        Assert.Equal("What ran, day by day", page.Find(".tp-days table").GetAttribute("aria-label"));
+        var days = Days(page);
+        Assert.Equal(new[]
+        {
+            "Day | Calls | Turned away | Delivered | Failed", "Together | 9,765 | 41 | 2 | 2", "Today | 8,765 | 41 | 1 | 1", "Yesterday | 1,000 | – | – | 1", "25 Dec 2026 | – | – | – | –", "24 Dec 2026 | – | – | 1 | –"
+        }, days.Take(6));
+        Assert.Equal((16, "14 Dec 2026 | – | – | – | –"), (days.Length, days[^1]));
+        Assert.Equal(new[] { $"{Address}/webhooks#failed" }, page.FindAll(".tp-days td a").Select(link => link.GetAttribute("href")).Distinct());
+        Assert.Equal(3, page.FindAll(".tp-days td a").Count);
+        Assert.Equal(new[] { "Together" }, Texts(page, ".tp-days th b"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "INSIGHT-008")]
+    public void DayByDayHasAColumnForEachKeyThatAskedAndNoneForWhatNeverRan()
+    {
+        ThereIs(new MadeUpTool().WithKey().WithKey("spare").Calls(40, TimeSpan.FromDays(2), "revoked since").Calls(7, AMinute).Delivered(AMinute));
+
+        var page = Open<ConsoleTool>(Address);
+
+        Assert.Equal(new[] { "Day | revoked since | production | Delivered", "Together | 40 | 7 | 1", "Today | – | 7 | 1", "Yesterday | – | – | –", "25 Dec 2026 | 40 | – | –" }, Days(page).Take(5));
+        Assert.Equal(new string?[] { null, null, "yes", null }, page.FindAll(".tp-days thead th").Select(head => head.HasAttribute("data-until") ? "yes" : null));
+    }
+
+    [Fact]
+    [Trait("Verifies", "INSIGHT-008")]
+    public void DayByDayOfAListingOnlyToolCountsItsClicks()
+    {
+        ThereIs(new MadeUpTool().OnlyASite().Listed(clicks: 88).Ran(ToolActivityKind.DirectoryClicked, TimeSpan.FromDays(1), 3).Ran(ToolActivityKind.DirectoryClicked, TimeSpan.FromDays(4)));
+
+        Assert.Equal(new[] { "Day | Clicks", "Together | 4", "Today | –", "Yesterday | 3" }, Days(Open<ConsoleTool>(Address)).Take(4));
+    }
+
+    [Fact]
+    [Trait("Verifies", "INSIGHT-008")]
+    public void DayByDayOfABusyToolHoldsOnlyTheWholeDays()
+    {
+        MadeUpTool Busy(TimeSpan apart) => Enumerable.Range(0, 510).Aggregate(new MadeUpTool().Sending(WebhookMode.ScorePush), (tool, at) => tool.Delivered(at * apart));
+
+        ThereIs(Busy(TimeSpan.FromSeconds(20)));
+        var today = Open<ConsoleTool>(Address);
+        Assert.Equal("Day by day Today", string.Join(" ", Texts(today, ".tp-days summary .words > *")));
+        Assert.Equal(new[] { "Day | Delivered", "Together | 500", "Today | 500" }, Days(today));
+
+        ThereIs(Busy(TimeSpan.FromMinutes(6)));
+        Assert.Equal(new[] { "Together", "Today", "Yesterday" }, Days(Open<ConsoleTool>(Address)).Skip(1).Select(row => row.Split(" | ")[0]));
+    }
+
+    [Fact]
+    [Trait("Verifies", "INSIGHT-008")]
+    public void ThereIsNoDayByDayWhenNothingRanInThem()
+    {
+        ThereIs(new MadeUpTool().WithKey().Calls(5, TimeSpan.FromDays(19)));
+
+        var page = Open<ConsoleTool>(Address);
+
+        Assert.Single(page.FindAll(".tp-ran li"));
+        Assert.Empty(page.FindAll(".tp-days"));
+    }
+
     [Fact]
     public void WhileItLoadsNoLineSaysAnythingItDoesNotKnow()
     {

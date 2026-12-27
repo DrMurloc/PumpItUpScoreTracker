@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Playwright;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Tests.E2E.Storybook.Lab;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
 
@@ -14,6 +15,7 @@ public sealed class ToolPageTests : IAsyncLifetime
 
     private readonly E2EAppFixture _fixture;
     private IBrowserContext _browser = null!;
+    private Guid _maker;
     private IPage _page = null!;
 
     public ToolPageTests(E2EAppFixture fixture)
@@ -32,15 +34,21 @@ public sealed class ToolPageTests : IAsyncLifetime
         await _fixture.ResetDatabaseAsync();
         await _fixture.Seed.SeedPhoenix2ChartAsync("Conflict", 20, "Single");
         await _fixture.Seed.SeedToggleAsync(nameof(FeatureToggle.CommunityToolsPages), nameof(FeatureState.Live));
-        var maker = await _fixture.Seed.SeedUserAsync("NIGHTJAR");
-        await SeedToolAsync(maker);
-        _browser = await _fixture.NewBrowserContextAsync();
+        _maker = await _fixture.Seed.SeedUserAsync("NIGHTJAR");
+        await SeedToolAsync(_maker);
+        await SignInAsync(await _fixture.NewBrowserContextAsync());
+    }
+
+    private async Task SignInAsync(IBrowserContext browser)
+    {
+        if (_browser != null) await _browser.DisposeAsync();
+        _browser = browser;
         _browser.SetDefaultTimeout(60_000);
         _page = await _browser.NewPageAsync();
         await _page.GotoAsync("/Login");
         await _page.EvaluateAsync(
             "id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })",
-            maker.ToString());
+            _maker.ToString());
     }
 
     public async Task DisposeAsync()
@@ -108,6 +116,37 @@ public sealed class ToolPageTests : IAsyncLifetime
         await Expect(Open).ToHaveCountAsync(0);
         await _page.GoBackAsync();
         await IsAt("/About");
+    }
+
+    private async Task LoseTheLineOnAsync(Relay line, string address)
+    {
+        await _page.RouteAsync("**/_blazor/negotiate**", route => new Uri(_page.Url).AbsolutePath == address ? route.AbortAsync() : route.ContinueAsync());
+        line.Cut();
+        line.Restore();
+        await Expect(_page.Locator("#components-reconnect-modal:is(.components-reconnect-show, .components-reconnect-retrying)")).ToHaveCountAsync(1);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CONSOLE-011")]
+    public async Task APressOrAStepBackWhileTheConnectionIsLostStillShowsWhatTheAddressSays()
+    {
+        await using var line = new Relay(new Uri(_fixture.BaseUrl));
+        await SignInAsync(await _fixture.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = line.Address.ToString() }));
+        await OpenAsync(Address);
+
+        await LoseTheLineOnAsync(line, Address);
+        await PressAsync("What ran");
+        await Expect(Open).ToHaveTextAsync("PIU Scores");
+        await Expect(_page).ToHaveURLAsync($"{line.Address}{Address[1..]}/insights");
+
+        await _page.UnrouteAllAsync();
+        await OpenAsync(Address);
+        await PressAsync("What ran");
+        await Expect(Open).ToHaveTextAsync("PIU Scores");
+        await LoseTheLineOnAsync(line, $"{Address}/insights");
+        await _page.GoBackAsync();
+        await Expect(Open).ToHaveCountAsync(0);
+        await Expect(Picture).ToBeVisibleAsync();
     }
 
     [Fact]

@@ -16,6 +16,7 @@
                     <li @key="line.Id" data-bad="@(line.IsBad ? "" : null)"><Icon Name="line.Icon" /><span>@line.Words</span>@if (line.StatusCode is { } answer) {<b>@answer</b>}<Time At="line.At" /></li>
                 }
             </ul>
+            <DayByDay />
         }
     </Panel>
 </div>

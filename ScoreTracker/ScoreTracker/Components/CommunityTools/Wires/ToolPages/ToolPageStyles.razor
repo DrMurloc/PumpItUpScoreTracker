@@ -20,6 +20,11 @@
     .tp-ran b { font: 600 var(--type-dense)/1 var(--font-code); }
     .tp-ran [data-bad] :is(.piu-icon, b) { color: var(--danger); }
     .tp-ran time { grid-column: 4; font-size: var(--type-note); color: var(--mix-ink-muted); font-variant-numeric: tabular-nums; }
+    .tp-days .piu-fold.piu-fold.piu-fold { margin-bottom: 0; border-top: 1px solid var(--line); }
+    .tp-days .piu-fold > summary { padding-inline: 1rem; }
+    .tp-days td > :is(a, b) { color: var(--danger); font-weight: 700; }
+    .tp-days td > a { position: relative; text-underline-offset: .2em; }
+    .tp-days td > a::after { content: ""; position: absolute; inset: -.5rem -1rem; }
 
     .tp-head-of-list { margin-bottom: .75rem; }
     .tp-minis { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
