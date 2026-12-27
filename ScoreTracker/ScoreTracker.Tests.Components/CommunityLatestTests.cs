@@ -86,9 +86,10 @@ public sealed class CommunityLatestTests : CommunityPageTestBase
         Mix = MixEnum.XX;
         Community(Crew, members: Player("PlayerNine", legacy: new LegacyScoreTotals(Guid.Empty, 2_000, 3, 40, 30, 4, 3, 2, 1)));
 
-        var page = Open();
+        var page = Open(more: "&Tab=Latest");
 
         Assert.Equal(["Ranking", "Members"], page.FindAll(".piu-tabs > a").Select(Words));
+        Assert.Equal("ranking", page.Find(".cm-body").GetAttribute("data-on"));
         Assert.Empty(page.FindAll("[data-cm-part=latest]"));
     }
 

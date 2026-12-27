@@ -1,6 +1,6 @@
 import { atTheStart, either, filled, inTheirWords, inWords, make, PASSES, PLAYED, PUMBILITY } from './community-words.js';
 
-const DAY = 24 * 60 * 60, WEEK = 7 * DAY, LAST_DAY = 27, LIT = 1500, TOO_CLOSE = 6, SESSIONS_AT_ONCE = 12, MEMBERS_AT_ONCE = 40, WIDE = 960;
+const DAY = 24 * 60 * 60, WEEK = 7 * DAY, LAST_DAY = 27, LIT = 1500, TOO_CLOSE = 6, SESSIONS_AT_ONCE = 12, MEMBERS_AT_ONCE = 40, A_PAUSE = 150, WIDE = 960;
 const RANKING = 'ranking', MEMBERS = 'members';
 const PICTURES = { [PUMBILITY]: 'Popularity', [PASSES]: 'Done' };
 
@@ -28,19 +28,28 @@ export function show(home, tab) {
 const plain = words => words.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
 PIU.arrives('[data-cm-roster]', roster => {
   const part = roster.closest('[data-cm-part]'), box = part.querySelector('[data-cm-find] input'), more = part.querySelector('[data-cm-more]'), words = JSON.parse(roster.closest('[data-cm-one]').dataset.cmWords);
-  let most = MEMBERS_AT_ONCE;
+  let most = MEMBERS_AT_ONCE, soon = 0;
+  const found = () => {
+    const its = plain(box.value);
+    return [...roster.querySelectorAll(':scope > [data-cm-member]')].filter(row => plain(row.querySelector('.piu-player > .name').textContent).includes(its));
+  };
+  const comeNear = () => {
+    const bare = [...roster.querySelectorAll(':scope > [data-cm-bare]:not([hidden])')].map(row => row.dataset.cmMember);
+    if (bare.length) roster.dispatchEvent(new CustomEvent('memberscame', { bubbles: true, detail: bare }));
+  };
   const look = () => {
-    const its = plain(box.value), rows = [...roster.querySelectorAll(':scope > [data-cm-member]')], fits = rows.filter(row => plain(row.querySelector('.piu-player > .name').textContent).includes(its)), shown = new Set(fits.slice(0, most));
-    for (const row of rows) row.hidden = !shown.has(row);
+    const fits = found(), shown = new Set(fits.slice(0, most));
+    for (const row of roster.querySelectorAll(':scope > [data-cm-member]')) row.hidden = !shown.has(row);
     roster.querySelector('[data-cm-nobody]').hidden = fits.length > 0;
     offerMore(more, fits.length - most, MEMBERS_AT_ONCE, words.showMore);
+    clearTimeout(soon);
+    soon = setTimeout(comeNear, A_PAUSE);
   };
   box.addEventListener('input', () => { most = MEMBERS_AT_ONCE; look(); });
   more.addEventListener('click', e => {
-    const next = [...roster.querySelectorAll(':scope > [hidden]')].find(row => plain(row.textContent).includes(plain(box.value)));
     most += MEMBERS_AT_ONCE;
     look();
-    goOnFrom(next, e);
+    goOnFrom(found()[most - MEMBERS_AT_ONCE], e);
   });
   new MutationObserver(look).observe(roster, { childList: true });
   look();
@@ -189,7 +198,7 @@ export function start(home, server) {
     part('ago').textContent = short(since(session));
     part('did').append(...did ? [did] : [], ...did && gained ? [' · '] : [], ...gained ? [Object.assign(make('b', `+${gained}`), { className: 'cm-up' })] : []);
     part('did').hidden = !did && !gained;
-    if (wins.length) part('wins').append(...wins.map(row => winRow(row)));
+    if (wins.length) part('wins').append(...wins.map(winRow));
     else if (stat !== PLAYED && !PICTURES[stat]) part('wins').replaceWith(Object.assign(make('p', Object.assign(make('b', phrase(stat, earnedIn(session))), { className: 'cm-up' })), { className: 'did' }));
     else part('wins').remove();
     return row;
@@ -253,6 +262,7 @@ export function start(home, server) {
     const added = target.querySelector('[aria-pressed=true]').textContent.trim();
     $('[data-cm-aloud]').textContent = sessions.length ? inWords(words.theLastBy, added, numbers.people[sessions[0].who].name) : added;
   });
+  home.addEventListener('memberscame', ({ detail }) => { server.invokeMethodAsync('ComeNear', detail).catch(() => {}); });
   home.addEventListener('dayshown', ({ detail }) => {
     light(stat, detail.to === null ? null : +detail.to);
     tell(0);

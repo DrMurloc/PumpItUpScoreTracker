@@ -78,7 +78,7 @@
                     <div data-cm-part="@NameOf(CommunityTab.Members)">
                         @if (_hasMembers)
                         {
-                            <MembersPart Answers="answers" OnChanged="ReadAgainAsync" OnLeave="LeaveAsync" />
+                            <MembersPart Answers="answers" Near="_near" OnChanged="ReadAgainAsync" OnLeave="LeaveAsync" />
                         }
                         else
                         {
@@ -99,6 +99,7 @@
     private const int AFew = 8;
 
     private readonly HashSet<Guid> _opened = [];
+    private readonly HashSet<Guid> _near = [];
 
     private ElementReference _page;
     private IJSObjectReference? _script;
@@ -130,6 +131,7 @@
         _opens = address["Tab"] == nameof(CommunityTab.Latest) ? CommunityTab.Latest : Opens;
         _hasMembers = _opens == CommunityTab.Members;
         await ReadAsync();
+        if (_opens == CommunityTab.Latest && _answers?.HasNetScore == true) _opens = CommunityTab.Ranking;
         _isRead = true;
         if (_answers != null) _words = JsonSerializer.Serialize(CommunityWords.Of(_answers.Stats, L), JsonSerializerOptions.Web);
     }
@@ -219,6 +221,13 @@
     public void OpenMembers()
     {
         _hasMembers = true;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void ComeNear(Guid[] members)
+    {
+        _near.UnionWith(members);
         StateHasChanged();
     }
 

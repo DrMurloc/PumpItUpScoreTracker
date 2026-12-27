@@ -20,7 +20,7 @@
                 }
             </ul>
         }
-        <div class="cm-newlink">
+        <div class="cm-newlink" @onwriting="writing => _isHalfADay = writing.IsHalfTyped">
             <DateField Label="@L["Communities: Expires"]" Optional="true" Min="Today" @bind-Value="_until" />
             <Button Icon="IconName.Add" Busy="_isCreating" OnClick="CreateAsync">@L["New invite link"]</Button>
         </div>
@@ -32,6 +32,7 @@
     private const int Shown = 8;
 
     private DateOnly? _until;
+    private bool _isHalfADay;
     private bool _isCreating;
 
     [Parameter] [EditorRequired] public IReadOnlyList<(Guid Code, DateOnly? Until)> Links { get; set; } = [];
@@ -44,7 +45,7 @@
 
     private async Task CreateAsync()
     {
-        if (_isCreating || _until < Today) return;
+        if (_isCreating || _isHalfADay || _until < Today) return;
         _isCreating = true;
         await OnCreate.InvokeAsync(_until);
         (_until, _isCreating) = (null, false);

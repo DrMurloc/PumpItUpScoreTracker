@@ -1,4 +1,4 @@
-<li data-cm-member data-light="@Light">
+<li data-cm-member="@Here.User.Id" data-cm-bare="@(Acts.Count > 0 && !IsNear ? "" : null)" data-light="@Light">
     <PlayerFace Player="Here.Card" Size="ArtSize.Tile" Hidden="true" />
     <div class="who">
         <p>
@@ -26,7 +26,7 @@
         }
     </div>
     <span class="when">@(Here.Sessions is [var last, ..] ? L.Short(Answers.Now - last.At) : null)</span>
-    @if (Acts.Count > 0)
+    @if (Acts.Count > 0 && IsNear)
     {
         <Menu Label="@Here.User.Name.ToString()" data-place="bottom end">
             <Opener><IconButton Icon="IconName.More" Size="LibrarySize.Small" ShowsName="false" Label="@L["What you can do with {0}", Here.User.Name]" /></Opener>
@@ -50,6 +50,8 @@
     [Parameter] [EditorRequired] public MemberHere Member { get; set; } = null!;
 
     [Parameter] [EditorRequired] public CommunityAnswers Answers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public bool IsNear { get; set; }
 
     [Parameter] [EditorRequired] public EventCallback<MemberAct> OnAct { get; set; }
 

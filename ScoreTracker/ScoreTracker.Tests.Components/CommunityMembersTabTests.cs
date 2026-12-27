@@ -313,6 +313,22 @@ public sealed class CommunityMembersTabTests : CommunityPageTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-005")]
+    public async Task OfALongRosterOnlyTheRowsInSightCarryTheirMenus()
+    {
+        var players = Enumerable.Range(1, 60).Select(i => Player($"Player{i:00}")).ToArray();
+        Community(Crew, owner: players[0], members: players);
+        SignIn(players[0]);
+
+        var page = OpenMembers();
+        Assert.Equal((60, 39, 20), (Names(page).Length, page.FindAll(".cm-roster .piu-menu").Count, page.FindAll("[data-cm-bare]").Count));
+
+        await page.InvokeAsync(() => page.FindComponent<CommunityPage>().Instance.ComeNear([players[59]]));
+        Assert.Equal(Creates, Acts(RowWith(page, "Player60")));
+        Assert.Equal(19, page.FindAll("[data-cm-bare]").Count);
+    }
+
+    [Fact]
     [Trait("Verifies", "MEMBERS-006")]
     [Trait("Verifies", "MEMBERS-017")]
     public async Task APromotionGrantsTheDefaultsAndTheRowSaysSo()
@@ -518,7 +534,7 @@ public sealed class CommunityMembersTabTests : CommunityPageTestBase
 
     [Fact]
     [Trait("Verifies", "MEMBERS-017")]
-    public async Task ALinkThatIsNotMadeOrNotRevokedSaysSoAndADayThatIsOverIsNotAskedFor()
+    public async Task ALinkThatIsNotMadeOrNotRevokedSaysSoAndADayThatIsOverOrHalfTypedIsNotAskedFor()
     {
         Mixed();
         Links[Guid.NewGuid()] = null;
@@ -534,6 +550,9 @@ public sealed class CommunityMembersTabTests : CommunityPageTestBase
         Assert.Single(page.FindAll("[data-cm-link]"));
 
         await page.Find(".cm-newlink input").ChangeAsync(new ChangeEventArgs { Value = "2026-12-21" });
+        await PressInAsync(page, ".cm-newlink", "New invite link");
+        await page.Find(".cm-newlink input").ChangeAsync(new ChangeEventArgs { Value = "2026-12-24" });
+        await page.Find(".cm-newlink .piu-box").TriggerEventAsync("onwriting", new ScoreTracker.Components.WritingEventArgs { IsHalfTyped = true });
         await PressInAsync(page, ".cm-newlink", "New invite link");
         Mediator.Verify(m => m.Send(It.IsAny<CreateInviteLinkCommand>(), It.IsAny<CancellationToken>()), Times.Once);
     }

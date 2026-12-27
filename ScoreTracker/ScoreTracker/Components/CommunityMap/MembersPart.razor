@@ -26,9 +26,9 @@ else
                 <p class="cm-hint">@L["You are the Creator. Only you can transfer the community, delete it, change its privacy, set default admin permissions, and set the notification language."]</p>
             }
             <ul class="cm-roster" data-cm-roster>
-                @foreach (var member in _roster)
+                @foreach (var (member, at) in _roster.Select((member, at) => (member, at)))
                 {
-                    <MemberRow @key="member.Here.User.Id" Member="member" Answers="Answers" OnAct="act => DoAsync(member, act)" />
+                    <MemberRow @key="member.Here.User.Id" Member="member" Answers="Answers" IsNear="@(at < AtFirst || Near.Contains(member.Here.User.Id))" OnAct="act => DoAsync(member, act)" />
                 }
                 <li class="cm-none" data-cm-nobody hidden="@(_roster.Count > 0)">@L["Nobody by that name."]</li>
             </ul>
@@ -129,6 +129,7 @@ else
 @code {
     private const string DeleteDialog = "delete-community";
     private const int LongestReason = 500;
+    private const int AtFirst = 40;
 
     private readonly SemaphoreSlim _oneAtATime = new(1);
 
@@ -142,6 +143,8 @@ else
     private bool _asksToDelete;
 
     [Parameter] [EditorRequired] public CommunityAnswers Answers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public IReadOnlySet<Guid> Near { get; set; } = null!;
 
     [Parameter] [EditorRequired] public EventCallback<MemberChange> OnChanged { get; set; }
 
@@ -165,7 +168,7 @@ else
         if (ReferenceEquals(_read, Answers)) return;
         var answers = Answers;
         var (commentsIn, muted) = await ReadMutesAsync(answers.Rights);
-        (_read, _commentsIn, _roster) = (answers, commentsIn, MemberHere.Of(answers, muted));
+        if (ReferenceEquals(answers, Answers)) (_read, _commentsIn, _roster) = (answers, commentsIn, MemberHere.Of(answers, muted));
     }
 
     private async Task<(Guid? CommentsIn, IReadOnlySet<Guid>? Muted)> ReadMutesAsync(MemberRights rights)
@@ -230,7 +233,11 @@ else
     private Task SetDefaultAsync((CommunityPermission Permission, bool IsOn) turned) =>
         RunAsync(() => new SetDefaultAdminPermissionsCommand(Community.Name, PermissionSwitches.With(Community.DefaultAdminPermissions, turned)), L["Could not update default permissions."]);
 
-    private Task CreateLinkAsync(DateOnly? until) => RunAsync(() => Mediator.Send(new CreateInviteLinkCommand(Community.Name, until)), L["Could not create the invite link."]);
+    private Task CreateLinkAsync(DateOnly? until) => TryAsync(() => InTurnAsync(async () =>
+    {
+        await Mediator.Send(new CreateInviteLinkCommand(Community.Name, until));
+        await OnChanged.InvokeAsync(MemberChange.Standing);
+    }), L["Could not create the invite link."]);
 
     private Task RevokeLinkAsync(Guid code) => RunAsync(() => new RevokeInviteLinkCommand(Community.Name, code), L["Could not revoke the invite link."]);
 
@@ -238,22 +245,23 @@ else
     {
         if (!_asksToDelete) return;
         _asksToDelete = false;
-        if (await TryAsync(() => Mediator.Send(new DeleteCommunityCommand(Community.Name)), L["Could not delete the community."])) Site.NavigateTo("/Communities");
+        if (await TryAsync(() => InTurnAsync(() => Mediator.Send(new DeleteCommunityCommand(Community.Name))), L["Could not delete the community."])) Site.NavigateTo("/Communities");
     }
 
     private Task RunAsync<T>(Func<T> command, string wrong, MemberChange change = MemberChange.Standing) where T : IRequest => TryAsync(() => SendAsync(command, change), wrong);
 
-    private Task RunAsync(Func<Task> send, string wrong) => TryAsync(() => InTurnAsync(send, MemberChange.Standing), wrong);
+    private Task SendAsync<T>(Func<T> command, MemberChange change) where T : IRequest => InTurnAsync(async () =>
+    {
+        await Mediator.Send(command());
+        await OnChanged.InvokeAsync(change);
+    });
 
-    private Task SendAsync<T>(Func<T> command, MemberChange change) where T : IRequest => InTurnAsync(() => Mediator.Send(command()), change);
-
-    private async Task InTurnAsync(Func<Task> send, MemberChange change)
+    private async Task InTurnAsync(Func<Task> does)
     {
         await _oneAtATime.WaitAsync();
         try
         {
-            await send();
-            await OnChanged.InvokeAsync(change);
+            await does();
         }
         finally
         {
