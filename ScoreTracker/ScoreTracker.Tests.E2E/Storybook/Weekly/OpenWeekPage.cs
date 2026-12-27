@@ -1,0 +1,85 @@
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.AspNetCore.Http;
+using ScoreTracker.Components;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Storybook;
+using ScoreTracker.Tests.E2E.Storybook.Panel;
+using ScoreTracker.Web.Components;
+using ScoreTracker.Web.Components.Weekly;
+using ScoreTracker.Web.Services;
+using ScoreTracker.Web.Services.Navigation;
+using ScoreTracker.WeeklyChallenge.Contracts;
+
+namespace ScoreTracker.Tests.E2E.Storybook.Weekly;
+
+[Route("/OpenWeek")]
+public sealed class OpenWeekPage : ComponentBase
+{
+    private const string WhatBlazorHears = """
+        <script>window.stepsHeard = 0; addEventListener('popstate', () => { stepsHeard += 1; });</script>
+        """;
+
+    private static readonly DateTimeOffset Now = DateTimeOffset.UtcNow;
+
+    private PanelModel _model = null!;
+
+    [CascadingParameter]
+    private HttpContext Http { get; set; } = null!;
+
+    [Inject]
+    private PanelModelFactory Factory { get; set; } = null!;
+
+    [Inject]
+    private ICurrentUserAccessor CurrentUser { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var mix = MadeUpSite.MixOf(Http.Request.Query["mix"]);
+        _model = await Factory.BuildAsync(new ShellViewModel(CurrentUser.IsLoggedIn, CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null,
+            CurrentUser.User.ProfileImage.ToString(), mix, mix, false, [], Http.Request.Path, $"{Http.Request.Path}{Http.Request.QueryString}"));
+    }
+
+    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    {
+        var mix = _model.Shell.CurrentMix;
+        builder.AddMarkupContent(0, SiteAround.Head(mix, "Weekly Charts"));
+        builder.OpenComponent<PanelShell>(1);
+        builder.AddComponentParameter(2, nameof(PanelShell.Model), _model);
+        builder.CloseComponent();
+        builder.AddMarkupContent(3, """<main class="shell-main"><div class="mud-container mud-container-maxwidth-lg">""");
+        builder.OpenComponent<WeekPage>(4);
+        builder.AddComponentParameter(5, nameof(WeekPage.Week), WeekOn(mix));
+        builder.AddComponentParameter(6, nameof(WeekPage.Mix), mix);
+        builder.AddComponentParameter(7, nameof(WeekPage.Theme), mix);
+        builder.AddComponentParameter(8, nameof(WeekPage.Now), Now);
+        builder.AddComponentParameter(9, nameof(WeekPage.Reader), CurrentUser.IsLoggedIn ? CurrentUser.User : null);
+        builder.AddComponentParameter(10, nameof(WeekPage.Asked), (string?)Http.Request.Query["chart"]);
+        builder.CloseComponent();
+        builder.AddMarkupContent(11, "</div></main>");
+        builder.AddMarkupContent(12, SiteAround.Foot(Http, WhatBlazorHears));
+    }
+
+    private WeekView WeekOn(MixEnum mix)
+    {
+        var keys = mix == MixEnum.Rise ? SampleWeek.KeysOnRise : SampleWeek.Keys.Where(key => !key.Daily);
+        var boards = keys.Select(key => BoardOf(key, mix)).ToArray();
+        return new WeekView(boards, Now.AddHours(26.5), boards.Single(board => board.Rows.Count == 17).Chart.Id);
+    }
+
+    private WeekBoard BoardOf(DeckKey key, MixEnum mix)
+    {
+        var rows = SampleWeek.BoardOf(key).Select((entry, at) => new WeekRow(at + 1, Guid.Empty, entry.Mark == PlayerMark.You ? CurrentUser.User : PlayerOf(entry.Player),
+            entry.Score, entry.Plate, at == 3, at == 2 ? null : Now.AddHours(-9 * at - .5), at % 5 != 4)).Select(row => row with { UserId = row.Player!.Id }).ToArray();
+        var yours = CurrentUser.IsLoggedIn && key.YourPlace is { } place ? new WeekStanding(place, place == 1 ? null : new NextPlace(place - 1, rows[place - 2].Score - rows[place - 1].Score + 1), place == 1 ? rows[0].Score - rows[1].Score : null) : null;
+        return new WeekBoard(key.Chart with { Mix = mix }, rows, yours);
+    }
+
+    private static User PlayerOf(PlayerCard player)
+    {
+        return new User(Guid.NewGuid(), Name.From(player.Name), !player.IsPrivate, null, new Uri(player.Picture ?? "https://piuimages.arroweclip.se/avatars/player.png"), player.Country);
+    }
+}

@@ -75,7 +75,7 @@
 
     rail.addEventListener('pointerdown', e => { if (e.button) return; still(); set = rail.scrollLeft; drag = e.pointerType === 'mouse' ? { id: e.pointerId, x: e.clientX, from: rail.scrollLeft, at: e.timeStamp, last: e.clientX, speed: 0 } : null; });
     rail.addEventListener('pointermove', e => {
-      if (drag?.id !== e.pointerId) return; const by = e.clientX - drag.x; if (!drag.on) { if (Math.abs(by) < 5) return; drag.on = true; hold(rail, e); rail.dataset.slides = ''; }
+      if (drag?.id !== e.pointerId) return; if (!e.buttons) { drag = null; return; } const by = e.clientX - drag.x; if (!drag.on) { if (Math.abs(by) < 5) return; drag.on = true; hold(rail, e); rail.dataset.slides = ''; }
       const passed = Math.max(1, e.timeStamp - drag.at); drag.speed = .7 * (e.clientX - drag.last) / passed + .3 * drag.speed; drag.at = e.timeStamp; drag.last = e.clientX; move(drag.from - by + half); pick(pos);
     });
     const drop = () => { const was = drag; drag = null; if (!was?.on) return; hush(); glide(closest(clamp(pos - was.speed * 220)), 90, true); };

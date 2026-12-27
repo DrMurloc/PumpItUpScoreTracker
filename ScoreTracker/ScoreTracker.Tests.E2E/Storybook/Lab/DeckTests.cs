@@ -53,6 +53,27 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "GAMELIB-027")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
+    public async Task AMouseThatLetGoBesideTheReelDoesNotDragItWhenItComesBack(Engine engine)
+    {
+        await OpenAsync("Decks", engine, true, NotesAsync);
+        var (x, y) = await MiddleOfAsync(Rail);
+
+        await Page.Mouse.MoveAsync(x, y);
+        await Page.Mouse.DownAsync();
+        await Page.Mouse.MoveAsync(x, y - 200, new MouseMoveOptions { Steps = 10 });
+        await Page.Mouse.UpAsync();
+        await Page.Mouse.MoveAsync(x, y);
+        await Page.Mouse.MoveAsync(x - 150, y, new MouseMoveOptions { Steps = 10 });
+        await FramesAsync(5);
+
+        await ExpectOpenInTheReelAsync("s21");
+        Assert.Empty(await OpenedAsync());
+    }
+
+    [Theory]
+    [Trait("Verifies", "GAMELIB-027")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
     public async Task AReelWhosePositionIsMovedOpensEachChartInTheMiddleAndComesToRestOnOne(Engine engine)
     {
         await OpenAsync("Decks", engine, true, NotesAsync);

@@ -23,12 +23,12 @@
   };
   let pull = null;
   bar?.addEventListener('pointerdown', e => { pull = e.button ? null : { id: e.pointerId, x: e.clientX, y: e.clientY }; });
-  bar?.addEventListener('pointermove', e => {
+  document.addEventListener('pointermove', e => {
     if (pull?.id !== e.pointerId || pull.isUp) return;
     if (Math.abs(e.clientX - pull.x) > ASIDE) pull = null; else pull.isUp = pull.y - e.clientY > HIGH_ENOUGH;
   });
-  bar?.addEventListener('pointerup', e => { const isUp = pull?.id === e.pointerId && pull.isUp; pull = null; if (isUp) { hush(); setTimeout(() => all.showModal()); } });
-  bar?.addEventListener('pointercancel', () => { pull = null; });
+  document.addEventListener('pointerup', e => { const isUp = pull?.id === e.pointerId && pull.isUp; pull = null; if (isUp) { hush(); setTimeout(() => all.showModal()); } });
+  document.addEventListener('pointercancel', () => { pull = null; });
 
   const walk = by => {
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: by, bubbles: true, cancelable: true }));
