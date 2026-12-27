@@ -97,5 +97,17 @@ public sealed class TableTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Page.Locator("#worth [aria-pressed=true]")).ToHaveCountAsync(0);
     }
 
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task UnderZeroTheClosestNumberIsTheClosestToo(Engine engine)
+    {
+        await OpenAsync("Graphs", engine);
+
+        await Page.Locator("#lost tbody td > button").First.ClickAsync();
+
+        await Expect(Page.Locator("#lost [data-same]")).ToHaveTextAsync("-99");
+    }
+
     private ILocator Head(string words) => Page.Locator("#own thead .sort", new PageLocatorOptions { HasText = words });
 }

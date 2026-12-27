@@ -49,11 +49,11 @@
   const one = (by, ...says) => { const cell = by.parentElement, table = by.closest('table'); return made('span', 'one', ...copied(cell.parentElement.cells[0]), ...copied(table.tHead.rows[0].cells[cell.cellIndex].querySelector('.head > :is(.sort, span)')), ...says); };
   const whole = (by, value) => new Intl.NumberFormat(by.closest('[lang]')?.lang || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
   const findEqual = (table, by) => {
-    const says = table.closest('.piu-tablebox').querySelector(':scope > .equal'), rows = [...table.tBodies[0].rows], at = by && rows.indexOf(by.closest('tr')), found = [], off = other => Math.abs(worth(other) - worth(by)) / worth(by);
+    const says = table.closest('.piu-tablebox').querySelector(':scope > .equal'), rows = [...table.tBodies[0].rows], at = by && rows.indexOf(by.closest('tr')), found = [], off = other => Math.abs(worth(other) - worth(by)) / Math.abs(worth(by)) || 0;
     table.toggleAttribute('data-lit', !!by); for (const each of numbersIn(table)) { each.setAttribute('aria-pressed', String(each === by)); each.removeAttribute('data-same'); if (by) each.tabIndex = each === by ? 0 : -1; }
     rows.forEach((row, i) => {
       row.removeAttribute('data-far'); const all = by && i !== at ? numbersIn(row) : []; if (!all.length) return;
-      const best = all.reduce((near, each) => off(each) < off(near) ? each : near); if (off(best) > REACH) { row.dataset.far = ''; return; }
+      const best = all.reduce((near, each) => off(each) < off(near) ? each : near, all[0]); if (off(best) > REACH) { row.dataset.far = ''; return; }
       best.dataset.same = ''; if (Math.abs(i - at) < NEAR_ROWS || off(best) < NEARLY) found.push(best);
     });
     says.querySelectorAll(':scope > :not([data-rest])').forEach(part => part.remove()); says.querySelector('[data-rest]').hidden = !!by; if (!by) return;
