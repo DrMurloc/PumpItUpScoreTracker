@@ -8,16 +8,16 @@ claims:
 ## Purpose
 
 A community is a group of PIU Scores players ranked on the site's own scores. Players create their own - Public,
-Invite Required or Private - and the site keeps two kinds of its own: World, and one community per country. The
-`/Communities` directory lists them for everyone, and there signed-in players create a community, join a public one
-and leave one; an invite link opens a community that needs one. World and the country communities are never joined by
-hand: they follow each account's Public setting and country. This spec states the directory, who may read a community,
-how a player joins and leaves, invite links and their page, World and the country communities, and what deleting
-"Community memberships" removes. A community's rankings (see CBOARD-001), its members' roles, permissions and bans
-(see MEMBERS-002), its Discord title roles (see ROLES-010), its Discord feeds (see FEEDS-001) and the bot's commands
-(see BOT-004) have their own specs; whether a profile is public, a new one being private, is VISIBLE-001's, and who may
-see a private player VISIBLE-002's. Discord is named here only for the directory's invitation to add the PIU Scores
-bot; what Discord does with it is not described here.
+Invite Required or Private - and the site keeps two kinds of its own: World, and one community for each place (see
+PLACE-001). The `/Communities` directory lists them for everyone, and there signed-in players create a community, join
+a public one and leave one; an invite link opens a community that needs one. World and the places a player lives in
+are never joined by hand: they follow each account's Public setting, country and state (see PLACE-003). This spec
+states the directory, who may read a community, how a player joins and leaves, invite links and their page, World and
+the country communities, and what deleting "Community memberships" removes. A community's rankings (see CBOARD-001),
+its members' roles, permissions and bans (see MEMBERS-002), its Discord title roles (see ROLES-010), its Discord feeds
+(see FEEDS-001) and the bot's commands (see BOT-004) have their own specs; whether a profile is public, a new one
+being private, is VISIBLE-001's, and who may see a private player VISIBLE-002's. Discord is named here only for the
+directory's invitation to add the PIU Scores bot; what Discord does with it is not described here.
 
 ## Requirements
 
@@ -106,15 +106,16 @@ leave is in progress the Join and Leave buttons MUST be off.
 ### Requirement: CMTY-005 Creating a community
 "Create Community" MUST open a dialog with a "Community name" field taking up to 50 characters and the privacy choice
 "Public", "Invite Required" or "Private", "Invite Required" already picked, with "Close" and "Create". While a name is
-typed the dialog MUST check it, and when a community already has that name MUST say "A community with this name
-already exists." and keep "Create" off. "Create" with no name MUST say "Must give the community a name." and create
-nothing. A created community MUST take the name as typed, without its leading and trailing spaces, and the privacy
-picked, MUST make the player its creator and its first member, and MUST appear at once under Your Communities marked
-"Creator"; a name another community took in the meantime MUST be refused with "A community with this name already
-exists." "Create" with a name of only spaces MUST be treated as no name. An account scheduled for deletion is
-refused as DELDATA-014 says. The creator alone may later change the privacy (see MEMBERS-012).
+typed the dialog MUST check it, and when a community or a place (see PLACE-008) already has that name MUST say "A
+community with this name already exists." and keep "Create" off. "Create" with no name MUST say "Must give the
+community a name." and create nothing. A created community MUST take the name as typed, without its leading and
+trailing spaces, and the privacy picked, MUST make the player its creator and its first member, and MUST appear at
+once under Your Communities marked "Creator"; a name another community took in the meantime MUST be refused with "A
+community with this name already exists." "Create" with a name of only spaces MUST be treated as no name. An account
+scheduled for deletion is refused as DELDATA-014 says. The creator alone may later change the privacy (see
+MEMBERS-012).
 
-#### Scenario: creating a club
+#### Scenario: creating a community
 - **GIVEN** no community is named Example Crew
 - **WHEN** PlayerFive creates "Example Crew" with "Private" picked
 - **THEN** Example Crew is a Private community whose creator is PlayerFive
@@ -122,10 +123,11 @@ refused as DELDATA-014 says. The creator alone may later change the privacy (see
 
 ### Requirement: CMTY-006 Who may read a community and its member list
 A community MUST be listed and read as its privacy allows in the table, World and the country communities being
-Public. Every viewer who may read a community MUST see its public members on its rankings and its member list. A
-viewer who may not read a Private community MUST be answered as for a name no community has: its Members page and its
-Discord page say "Community was not found." (see ROLES-004), its rankings page fails as a failure inside the live
-connection does (see PAGE-008), and the API's community filter answers as APIAUTH-007 says for an unknown name.
+Public. Every viewer who may read a community MUST see its public members on its rankings and its member list, and its
+members MUST see its private members there too, those of a country, a big region or a state as well. A viewer who may
+not read a Private community MUST be answered as for a name no community has: its Members page and its Discord page
+say "Community was not found." (see ROLES-004), its rankings page fails as a failure inside the live connection does
+(see PAGE-008), and the API's community filter answers as APIAUTH-007 says for an unknown name.
 
 | Privacy | Listed in the directory | Who may read its rankings and member list |
 |---|---|---|
@@ -162,8 +164,8 @@ join MUST add only that player, leaving every other membership as it was however
 
 ### Requirement: CMTY-008 Leaving a community
 A member who leaves a community MUST stop being its member, and the community's creator MUST stay its creator and
-member whatever leave is asked for. A leave by a player who is not a member MUST change nothing. World and the
-country communities are not left from the directory (see CMTY-014).
+member whatever leave is asked for. A leave by a player who is not a member MUST change nothing. Nobody leaves World
+or a place they live in by hand (see CMTY-014, PLACE-005).
 
 #### Scenario: a member leaves
 - **GIVEN** PlayerNine is a member of Example Crew, which PlayerTen created
@@ -229,7 +231,7 @@ as the table says. An account scheduled for deletion leaves World only as DELDAT
 | `UserId` | the account |
 | `IsPublic` true | the account is made a member of World |
 | `IsPublic` false | the account leaves World |
-| `Country` | see CMTY-013 |
+| `Country`, `State`, `CountryBefore`, `StateBefore` | see CMTY-013, PLACE-003 and PLACE-004 |
 
 #### Scenario: going public joins World
 - **GIVEN** PlayerFourteen's account is private and not a member of World
@@ -241,19 +243,20 @@ as the table says. An account scheduled for deletion leaves World only as DELDAT
 - **WHEN** they make it private on `/Account`
 - **THEN** PlayerFifteen is no longer a member of World
 
-### Requirement: CMTY-013 A public player with a country is in that country's community
-When `UserUpdatedEvent` names a public account whose `Country` is set, the account MUST be made a member of the
-community named that country.
+### Requirement: CMTY-013 A player with a country is in that country's community
+When `UserUpdatedEvent` names an account whose `Country` is set, the account MUST be made a member of the community
+named that country, whether it is public or private. The big region and the state follow the same way (see PLACE-003),
+and what a move does is PLACE-004's.
 
 #### Scenario: setting a country
-- **GIVEN** PlayerSixteen's account is public and has no country
+- **GIVEN** PlayerSixteen's account is private and has no country
 - **WHEN** they set their country to Peru on `/Account`
 - **THEN** PlayerSixteen is a member of the Peru community
 
-### Requirement: CMTY-014 World and the country communities make themselves and cannot be deleted
-World and each country community MUST be created the first time an account is put in it (see CMTY-012, CMTY-013), as
-a Public community with no creator, MUST NOT be deleted by anyone, and MUST NOT be joined or left from the
-directory.
+### Requirement: CMTY-014 World and the places make themselves and cannot be deleted
+World and each country's and state's community MUST be created the first time an account is put in it (see CMTY-012,
+CMTY-013), and each big region's MUST exist from the start, all of them Public communities with no creator. They MUST
+NOT be deleted by anyone. World MUST NOT be joined or left by hand; a place is joined and left as PLACE-005 says.
 
 #### Scenario: the first player from a country
 - **GIVEN** no account has ever been in the Iceland community, so none exists
@@ -263,9 +266,9 @@ directory.
 
 ### Requirement: CMTY-015 Deleting "Community memberships"
 Deleting "Community memberships" on Your Data: Delete (see DELDATA-006) MUST end the player's membership of every
-community they belong to, World and their country community included, and MUST take every big win of theirs out of
-every community feed (see BIGWIN-013). World and the country community MUST take the player back only from the next
-`UserUpdatedEvent` that puts them in (see CMTY-012, CMTY-013).
+community they belong to, World and every place included, and MUST take every big win of theirs out of every community
+feed (see BIGWIN-013). World and the places the player lives in MUST take the player back only from the next
+`UserUpdatedEvent` that puts them in (see CMTY-012, PLACE-003).
 
 #### Scenario: memberships deleted
 - **GIVEN** PlayerEighteen, public with the country Peru, belongs to Example Crew, World and Peru
