@@ -1,0 +1,20 @@
+<LightMap Label="Where people play" Places="SampleMap.Places(home: _home)" World="SampleMap.Everybody" Communities="SampleMap.Communities" Legend="SampleMap.Legend" You="@_home"
+          Waiting="@(_home == null ? new WaitingLight("Set your country", "home") : null)" @bind-Inside="_inside" @bind-Value="_picked" />
+<Dialog Id="home" Title="Set your country" Width="Width.Small">
+    <ChildContent><p>Your light comes on there.</p></ChildContent>
+    <Foot>
+        <Button ClosesDialog="true" OnClick="@(() => _home = "ca")">Canada</Button>
+        <Button ClosesDialog="true" OnClick="@(() => _home = "es")">Spain</Button>
+        <Button ClosesDialog="true" OnClick="@(() => _home = "us-or")">Oregon</Button>
+    </Foot>
+</Dialog>
+@if (_home != null)
+{
+    <Button Size="Size.Small" OnClick="() => _home = null">Take it away again</Button>
+}
+
+@code {
+    private string? _home;
+    private string? _inside;
+    private string? _picked;
+}

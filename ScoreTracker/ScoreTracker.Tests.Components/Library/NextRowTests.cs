@@ -78,7 +78,9 @@ public sealed class NextRowTests : ComponentTestBase
         [typeof(StatPicks<string>)] = [("Label", "What lights the map", "What lights the faces"), ("Items", new Choice<string>[] { new("played", "played") { Figure = "26" }, new("titles", "titles") { Figure = "+27" } }, new Choice<string>[] { new("played", "played"), new("passes", "passes") { Figure = "+647" } }), ("Value", "titles", "played")],
         [typeof(DayBars)] = [("Days", SampleLights.Days(), SampleLights.Days(SampleStat.Titles)), ("Today", SampleLights.Today, SampleLights.Today.AddDays(1)), ("Value", 14, null), ("Earned", false, true)],
         [typeof(AskBar)] = [("Title", "You’re not on the map yet.", "Where in the United States?"), ("CanWait", true, false)],
-        [typeof(FaceField<SampleMember>)] = [("Players", SampleLights.Crowd, SampleLights.FourFriends), ("Earned", null, "titles")]
+        [typeof(FaceField<SampleMember>)] = [("Players", SampleLights.Crowd, SampleLights.FourFriends), ("Earned", null, "titles")],
+        [typeof(LightDisc)] = [("Lights", 108, 4), ("Bright", 8, 1), ("Lit", 18, 2), ("Earned", false, true), ("HasYou", true, false), ("Size", 46, 40)],
+        [typeof(LightMap)] = [("Label", "Where people play", "The first day"), ("Places", SampleMap.Week, SampleMap.FirstDay), ("World", SampleMap.Everybody, SampleMap.Everywhere(SampleStat.Titles)), ("Communities", SampleMap.Communities, Array.Empty<LightCommunity>()), ("Legend", SampleMap.Legend, new LightLegend("今日", "過去7日", "それ以前")), ("Inside", "europe", "us"), ("Value", "Step Society", null), ("Earned", false, true), ("OnADay", false, true), ("You", "us-or", "us-notset"), ("Waiting", null, new WaitingLight("Set your state", "home") { AlsoInside = "us" })]
     };
 
     public static TheoryData<string> Names() => new(Parts.Keys.Select(part => part.Name));

@@ -1,0 +1,14 @@
+<StatPicks Label="What lights the map" Items="_stats" id="stats" />
+<LightMap Label="Where people play" Places="_places" World="_world" Communities="_communities" Legend="_legend" id="map" />
+
+<script>
+    const map = document.getElementById('map');
+    map.addEventListener('lightpicked', e => show(e.detail.inside, e.detail.to));
+
+    document.getElementById('stats').addEventListener('lightpicked', () => PIU.lights.places(map, [
+        { of: 'es', figure: '+20', words: '+20 titles in the last 7 days', bright: 0, lit: 10 },
+        { of: 'fr', figure: null, words: 'no titles in the last 7 days', bright: 0, lit: 0 }
+    ], true, false));
+    PIU.lights.go(map, 'es');
+    PIU.lights.face(map, 'es', document.querySelector('.latest .piu-face'));
+</script>

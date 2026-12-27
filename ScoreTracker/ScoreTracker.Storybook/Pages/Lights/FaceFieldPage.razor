@@ -42,7 +42,7 @@
 </Section>
 
 @code {
-    internal static readonly RenderFragment Picture = @<FaceField Players="@SampleLights.Crowd.Take(40).ToArray()" />;
+    internal static readonly RenderFragment Picture = @<div style="width:390px"><FaceField Players="@SampleLights.Crowd.Take(40).ToArray()" /></div>;
 
     private static SampleMember Friend(int at) => SampleLights.FourFriends[at];
 

@@ -3,6 +3,7 @@ namespace ScoreTracker.Components;
 public static class LibraryFiles
 {
     public const string Folder = "_content/ScoreTracker.Components/";
+    public const string MapScript = "lightmap.js";
 
     public static readonly IReadOnlyList<string> Styles =
     [
