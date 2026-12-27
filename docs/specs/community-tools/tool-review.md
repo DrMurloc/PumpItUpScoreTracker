@@ -37,10 +37,10 @@ read (see SHARE-001), what is delivered to it, or its keys.
 
 | Listing state | Its chip on Tool Review | Listed in the directory |
 |---|---|---|
-| Private | "Private" | no |
+| Private | "Not listed" | no |
 | Awaiting review | "Awaiting review" | no |
-| Public | "Public" | yes, while REVIEW-008 does not take it out |
-| Rejected | "Listing was turned down" | no |
+| Public | "Listed" | yes, while REVIEW-008 does not take it out |
+| Rejected | "Turned down" | no |
 
 #### Scenario: a tool waiting on review
 - **GIVEN** PlayerOne's tool "Example Planner" is awaiting review and two players are connected to it
@@ -76,22 +76,24 @@ Tracker MUST pass the last check without a linked Discord (see SHARE-003).
 - **AND** it carries no reason for being turned down
 
 ### Requirement: REVIEW-004 The review queue shows what players will read and who is asking
-"Community tools awaiting review" MUST show, under the line "Approving a tool puts its name, description and link in
-front of every player. Everything else about it — webhooks, keys, who it can read — is the maker's business and is
-not reviewed here.", one card per tool awaiting review, in no set order, each card carrying what the table lists. With
-none waiting, the section MUST say "Nothing waiting." and "Tools appear here when a maker asks to be listed publicly."
+"Community tools awaiting review" MUST show how many wait and, under the line "Approving a tool puts its name,
+description and link in front of every player. Everything else about it — webhooks, keys, who it can read — is the
+maker's business and is not reviewed here.", one card per tool awaiting review, the tool registered first at the
+front, each card carrying what the table lists. With none waiting, the section MUST say "Nothing waiting." and "Tools
+appear here when a maker asks to be listed publicly."
 
 | On the card | What it shows |
 |---|---|
-| heading | the tool's name, then "by {maker}" and "{n} connected", n being its connected players other than its maker (see CONSOLE-023) |
-| actions | Approve and Reject |
-| Description | the tool's description as players will read it |
+| the picture | a line from whoever connects to the tool, and on it what would go over: "scores, plates, profile", "scores and PIUGame session", or "only a visit" |
+| the maker | "by {maker}" and, for a tool that reads scores, "{n} players already", n being its connected players other than its maker (see CONSOLE-023) |
+| the description | as players will read it |
 | Link | the tool's link, opening in a new tab, or "None given" |
-| Public source repository | the source link, opening in a new tab, then the account it sits under (the link's first path segment), or "No source published" |
+| Source | the source link, opening in a new tab and named after the account it sits under (the link's first path segment), or "No source published" |
 | Delivery | "Score Push", "Player ping", "PIUGame session" or "None" |
-| Registered | the date the tool was registered, as day, month and year |
+| Registered | the date the tool was registered |
 | Discord | the maker's linked Discord account as "@{handle}" (see CONSOLE-014), or "View on Discord" when Discord gave no name, either opening their Discord profile in a new tab; "Not linked" when they have none |
-| a tool in PIUGame session mode | the warning "This tool asks players for their PIUGame session, not just their scores. Listing it puts that request in front of everyone — each player still has to accept the warning, but only approve this if you know who runs it.", which no other tool carries |
+| the buttons | Reject and Approve |
+| a tool in PIUGame session mode | "It asks for the PIUGame session" and "This tool asks players for their PIUGame session, not just their scores. Listing it puts that request in front of everyone — each player still has to accept the warning, but only approve this if you know who runs it.", which no other tool carries |
 
 #### Scenario: a session-mode tool in the queue
 - **GIVEN** PlayerThree's tool "Example Session Tool" is in PIUGame session mode and is awaiting review
@@ -100,28 +102,29 @@ none waiting, the section MUST say "Nothing waiting." and "Tools appear here whe
 - **AND** the card carries the PIUGame session warning
 
 ### Requirement: REVIEW-005 Approve lists the tool
-Approve MUST make a tool awaiting review Public, record when it was approved, clear any reason it was turned down,
-say "Approved", and take it out of the queue, telling the maker nothing; from then on the directory lists it, except
-as REVIEW-008 says. A tool that is not awaiting review MUST NOT be approved.
+Approve MUST make a tool awaiting review Public, record when it was approved, clear any reason it was turned down, say
+"{tool} is listed", and take it out of the queue, telling the maker nothing; from then on the directory lists it,
+except as REVIEW-008 says. A tool that is not awaiting review MUST NOT be approved.
 
 #### Scenario: approving a tool
 - **GIVEN** "Example Planner" is awaiting review
 - **WHEN** the maintainer approves it
-- **THEN** the page says "Approved"
+- **THEN** the page says "Example Planner is listed"
 - **AND** "Example Planner" is Public and no longer in the queue
 
 ### Requirement: REVIEW-006 A tool is turned down with a reason its maker reads
-Reject MUST open "Reject {name}" with the field "What should they change?" and the help "The maker sees this on their
-tool page.", its Reject button staying off until the field holds more than spaces; confirming MUST make the tool
-Rejected with that reason, say "Rejected", and take it out of the queue. The maker MUST read the reason only on the
-tool's console (see CONSOLE-016), and MUST NOT be notified any other way. A tool that is not awaiting review MUST NOT
-be turned down, and a reason of only spaces MUST be refused.
+Reject MUST ask on the card itself "What should they change?", with "The maker sees this on their tool page.", its
+"Reject {tool}" button staying off until the box holds more than spaces and "Not now" putting the card back as it was;
+confirming MUST make the tool Rejected with that reason, say "{tool} was turned down. Its maker reads why on their
+tool's page.", and take it out of the queue. The maker MUST read the reason only on the tool's page (see CONSOLE-016),
+and MUST NOT be notified any other way. A tool that is not awaiting review MUST NOT be turned down, and a reason of
+only spaces MUST be refused.
 
 #### Scenario: turning a tool down
 - **GIVEN** "Example Digger" is awaiting review
 - **WHEN** the maintainer rejects it with "Add a description of what it reads."
-- **THEN** the page says "Rejected"
-- **AND** the maker's console reads "Listing was turned down: Add a description of what it reads."
+- **THEN** the page says "Example Digger was turned down. Its maker reads why on their tool's page."
+- **AND** its maker reads "The listing was turned down" and "Add a description of what it reads." on the tool's page
 
 ### Requirement: REVIEW-007 Changing what players read sends a listed tool back to review
 When a Public tool's name, description, link or source repository link is changed, the tool MUST go back to Awaiting
@@ -161,23 +164,31 @@ A Public tool MUST leave the directory in each case below and only in these, and
 - **THEN** "Example Planner" is not in it
 - **AND** "Example Planner" is still Public
 
-### Requirement: REVIEW-009 All tools lists every tool on the site
-"All tools · {n}" MUST list every tool on the site, whatever its listing state, in no set order, under the line
-"Manage opens their console, with a banner saying whose tool it is. The maker is not told.", each row carrying what
-the table lists.
+### Requirement: REVIEW-009 All tools lists every tool on the site, by whom it reads
+"All tools" MUST show how many tools the site has and, under the line "Manage opens their console, with a banner
+saying whose tool it is. The maker is not told.", a row for every one of them, whatever its listing state, in the
+lists the first table gives, with a line to it from the players it reads (see WIRE-001). Within a list the tools with
+most connected players MUST come first. Each row MUST carry what the second table lists, and pressing it MUST open it
+in its place. Coming back from a tool's page by its "Tool Review" link MUST open the row it was left from.
+
+| The list | Its tools |
+|---|---|
+| "Tools that read only who connected" | those in PIUGame session mode, then those that don't accept the all-tools share (see SHARE-005) |
+| "Tools that read everybody who shares with all" | the others that may take players (see SHARE-003) |
+| "Tools that read nobody" | listing-only tools, those of a banned maker, and those with no connected player that may take none |
 
 | On the row | What it shows |
 |---|---|
-| name and chip | the tool's name and its listing state's chip (see REVIEW-002), and "Site only" for a listing-only tool |
-| maker | the maker's name, then "@{handle}" when their Discord account is linked and Discord gave its name (see CONSOLE-014) |
-| players | "{n} Players" for a tool that reads scores, n as on the queue card (see REVIEW-004) |
-| source | the source repository link and the account it sits under, or "No source published" |
-| actions | Manage, then "Ban maker", or "Lift ban" when the maker is banned |
+| name and tags | the tool's name, "by {maker}", "Site only" for a listing-only tool, "Maker banned", and its listing state's chip (see REVIEW-002) |
+| players | "{n} players" for a tool that reads scores, n as on the queue card (see REVIEW-004) |
+| what it lacks | "No Discord linked, so it takes nobody" and "No source published" |
+| the buttons | Manage (see REVIEW-010), and "Lift ban" when the maker is banned |
+| opened | its description, the reason it was turned down, the day its maker was banned, its link, source, delivery and day of registration, its maker's Discord as on the queue card, and "Ban {maker}" |
 
 #### Scenario: a private tool on the list
 - **GIVEN** PlayerFour's tool "Example Notes" is Private and was never asked to be listed
 - **WHEN** the maintainer opens `/Admin/CommunityTools`
-- **THEN** "Example Notes" is under All tools with the chip "Private"
+- **THEN** "Example Notes" is under All tools with the chip "Not listed"
 - **AND** it is not in the review queue
 
 ### Requirement: REVIEW-010 Manage opens the tool's page as the maintainer
@@ -190,11 +201,12 @@ isn't told." whenever the person viewing it is not the tool's maker, and MUST te
 - **THEN** the page of "Example Notes" opens with the banner "You're editing PlayerFour's tool as an admin. PlayerFour isn't told."
 
 ### Requirement: REVIEW-011 Ban maker bars an account from making tools
-"Ban maker" MUST open "Ban {maker} from making tools" with an optional Notes field of up to 1,000 characters, and
-confirming MUST record the ban against the maker's account with when it was made and who made it, the notes trimmed
-and blank notes kept as none, then show "Lift ban" on every row of that maker's tools and say the message the table
-gives, telling the maker nothing. The notes MUST NOT be shown on any page. Banning a maker already banned MUST keep
-the first ban as it was.
+"Ban {maker}", in a tool's opened row, MUST ask "Ban {maker} from making tools?", saying that their tools can't read
+anybody from that moment, that they can't make a new one until the ban is lifted, that nothing is deleted and a listed
+tool stays listed, and that they aren't told, with an optional Notes box of up to 1,000 characters. Confirming MUST
+record the ban against the maker's account with when it was made and who made it, the notes trimmed and blank notes
+kept as none, then show "Maker banned" and "Lift ban" on every row of that maker's tools and say the message the table
+gives. The notes MUST NOT be shown on any page. Banning a maker already banned MUST keep the first ban as it was.
 
 | Outcome | The page says |
 |---|---|
@@ -205,7 +217,7 @@ the first ban as it was.
 - **GIVEN** PlayerFive made the tools "Example Ads" and "Example Ads Two"
 - **WHEN** the maintainer bans PlayerFive with the notes "Ads on the site"
 - **THEN** the page says "PlayerFive can no longer make tools."
-- **AND** both rows show Lift ban
+- **AND** both rows show "Lift ban"
 
 ### Requirement: REVIEW-012 What a maker ban does
 A ban MUST have the effects the table gives, for every tool the banned account made, from the next time each is read,
@@ -233,14 +245,14 @@ and MUST delete nothing.
 - **THEN** PlayerSix is not one of the players it may read
 
 ### Requirement: REVIEW-013 Lift ban gives the maker their tools back
-"Lift ban" MUST remove the ban and its notes at once, with no confirmation, say "{maker} can make tools again.", and
-leave every one of the maker's tools as it was before the ban, reading again the players SHARE-001 allows, and the
-maker free to register tools.
+"Lift ban" MUST remove the ban and its notes at once, with no confirmation, say "{maker} can make tools again, and
+theirs read players again.", and leave every one of the maker's tools as it was before the ban, reading again the
+players SHARE-001 allows, and the maker free to register tools.
 
 #### Scenario: lifting a ban
 - **GIVEN** PlayerSix stayed connected to "Example Ads" while PlayerFive was banned
 - **WHEN** the maintainer lifts PlayerFive's ban
-- **THEN** the page says "PlayerFive can make tools again."
+- **THEN** the page says "PlayerFive can make tools again, and theirs read players again."
 - **AND** "Example Ads" may read PlayerSix again
 
 ### Requirement: REVIEW-014 Only the maintainer reviews tools and bans makers
