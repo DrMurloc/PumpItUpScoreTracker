@@ -95,7 +95,7 @@
 @code {
     private const int GreyRows = 8;
 
-    private readonly SemaphoreSlim _turn = new(1);
+    private readonly Turns _turns = new();
 
     private ToolLists? _lists;
     private Guid? _open;
@@ -149,13 +149,12 @@
 
     private static string WithoutTheNumber(string words) => words.Replace("{0}", "").Trim();
 
-    private async Task ReadAsync()
+    private Task ReadAsync() => _turns.ReadAsync(() => Mediator.Send(new GetMyCommunityToolsQuery()), answer =>
     {
-        var answer = await Mediator.Send(new GetMyCommunityToolsQuery());
         if (_lists == null) _lists = new ToolLists(answer);
         else _lists.Learn(answer);
         StateHasChanged();
-    }
+    });
 
     private RenderFragment Row(ToolLine line) => @<ToolRow @key="line.Tool.Id" Line="line" SharesWithAllTools="_lists!.Answer.SharesWithAllTools" IsOpen="@(_open == line.Tool.Id)" IsBusy="@(_working == line.Tool.Id)" TakesFocus="@(_justConnected == line.Tool.Id)"
                                                            OnPress="() => Press(line.Tool.Id)" OnSwitch="() => SwitchAsync(line)" OnConnect="() => ConnectAsync(line.Tool)" OnClicked="() => Mediator.Send(new RecordToolClickCommand(line.Tool.Id))" />;
@@ -184,18 +183,21 @@
         }
     }
 
-    private Task SwitchOffAsync(IReadOnlyList<Guid> tools) => InTurnAsync(async () =>
+    private async Task SwitchOffAsync(IReadOnlyList<Guid> tools)
     {
-        var off = await ThoseThatWorkAsync(tools.Select(_lists!.Reading), EndAsync);
-        foreach (var tool in off) _lists.SwitchOff(tool);
-        if (off.Any(tool => tool.Id == _open && tool.ConnectedAt != null)) _open = null;
-        SayTheyAreOff(off);
+        await _turns.SaveAsync(async () =>
+        {
+            var off = await ThoseThatWorkAsync(tools.Select(_lists!.Reading), EndAsync);
+            foreach (var tool in off) _lists.SwitchOff(tool);
+            if (off.Any(tool => tool.Id == _open && tool.ConnectedAt != null)) _open = null;
+            SayTheyAreOff(off);
+        });
         await ReadAsync();
-    });
+    }
 
     private async Task EndAsync(ToolOnMyPage tool)
     {
-        if (tool.ConnectedAt == null || _lists!.Answer.SharesWithAllTools)
+        if (tool.ConnectedAt == null || _lists!.IsSharing)
         {
             await Mediator.Send(new BlockToolCommand(tool.Id));
             return;
@@ -216,22 +218,20 @@
 
     private async Task<string?> PutBackAsync(IReadOnlyList<ToolOnMyPage> off)
     {
-        await InTurnAsync(async () =>
+        try
         {
-            try
+            await _turns.SaveAsync(() => Task.WhenAll(off.Where(tool => _lists!.SwitchedOff(tool.Id) == tool).Select(async tool =>
             {
-                await Task.WhenAll(off.Where(tool => _lists!.SwitchedOff(tool.Id) == tool).Select(async tool =>
-                {
-                    await RestoreAsync(tool);
-                    _lists!.Forget(tool);
-                }));
-            }
-            finally
-            {
-                await ReadAsync();
-            }
-        });
-        var waiting = _lists!.Answer.SharesWithAllTools ? [] : off.Where(tool => tool.ConnectedAt == null).ToArray();
+                await RestoreAsync(tool);
+                _lists!.PutBack(tool);
+            })));
+        }
+        finally
+        {
+            await ReadAsync();
+        }
+
+        var waiting = _lists!.IsSharing ? [] : off.Where(tool => tool.ConnectedAt == null).ToArray();
         return waiting.Length switch
         {
             0 => null,
@@ -240,19 +240,22 @@
         };
     }
 
-    private Task SwitchOnAsync(IReadOnlyList<Guid> tools) => InTurnAsync(async () =>
+    private async Task SwitchOnAsync(IReadOnlyList<Guid> tools)
     {
-        _takeTheMessageAway?.Invoke();
-        foreach (var tool in await ThoseThatWorkAsync(tools.Select(_lists!.SwitchedOff), RestoreAsync)) _lists.Forget(tool);
+        await _turns.SaveAsync(async () =>
+        {
+            _takeTheMessageAway?.Invoke();
+            foreach (var tool in await ThoseThatWorkAsync(tools.Select(_lists!.SwitchedOff), RestoreAsync)) _lists.PutBack(tool);
+        });
         await ReadAsync();
-    });
+    }
 
     private Task RestoreAsync(ToolOnMyPage tool) => tool.ConnectedAt == null ? Mediator.Send(new UnblockToolCommand(tool.Id)) : Mediator.Send(new ConnectToolCommand(tool.Id));
 
     private async Task ShareAsync(bool on)
     {
         _sharing = SaveState.Saving;
-        await InTurnAsync(async () =>
+        await _turns.SaveAsync(async () =>
         {
             try
             {
@@ -265,9 +268,8 @@
                 Log.LogError(problem, "Sharing with all tools was not switched");
                 _sharing = SaveState.Failed;
             }
-
-            await ReadAsync();
         });
+        await ReadAsync();
     }
 
     private async Task ConnectAsync(ToolOnMyPage tool)
@@ -278,34 +280,18 @@
     private async Task<bool> IsConnectedAsync(ToolOnMyPage tool, bool isSessionAccepted = false)
     {
         var isConnected = false;
-        await InTurnAsync(async () =>
-        {
-            isConnected = await WorksAsync(() => Mediator.Send(new ConnectToolCommand(tool.Id, isSessionAccepted)));
-            if (!isConnected) await ReadAsync();
-        });
+        await _turns.SaveAsync(async () => isConnected = await WorksAsync(() => Mediator.Send(new ConnectToolCommand(tool.Id, isSessionAccepted))));
+        if (!isConnected) await ReadAsync();
         return isConnected;
     }
 
-    private Task ShowConnectedAsync(ToolOnMyPage tool) => InTurnAsync(async () =>
+    private async Task ShowConnectedAsync(ToolOnMyPage tool)
     {
         _takeTheMessageAway?.Invoke();
-        _lists!.Forget(tool);
+        _lists!.PutBack(tool);
         (_open, _justConnected) = (tool.Id, tool.Id);
         await ReadAsync();
         Toasts.Say(tool.RequiresPiuGameSession ? L["{0} can now read your scores, and gets your PIUGame session at every import", tool.Name] : L["Community Tools: {0} can now read your scores", tool.Name]);
-    });
-
-    private async Task InTurnAsync(Func<Task> work)
-    {
-        await _turn.WaitAsync();
-        try
-        {
-            await work();
-        }
-        finally
-        {
-            _turn.Release();
-        }
     }
 
     private async Task<ToolOnMyPage[]> ThoseThatWorkAsync(IEnumerable<ToolOnMyPage?> tools, Func<ToolOnMyPage, Task> press)

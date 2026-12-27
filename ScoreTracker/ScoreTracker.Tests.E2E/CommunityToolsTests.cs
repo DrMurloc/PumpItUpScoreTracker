@@ -14,6 +14,9 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
     private const int TooSoonToAnswer = 400;
     private const string Menu = "document.querySelector('.sh-slots').getBoundingClientRect()";
 
+    private static readonly string[] WhatAPressSaves = ["ToolShare", "ToolBlock"];
+    private static readonly string[] OnlyThePageReads = ["Tool"];
+
     private static readonly TimeSpan UntilTheSiteKnowsThatThePageIsGone = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan ALookLater = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan LongEnoughToSave = TimeSpan.FromSeconds(20);
@@ -89,17 +92,18 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
         await _page.Mouse.UpAsync();
     }
 
-    private async Task LeaveWhileItIsSavedAsync(Func<Task> press)
+    private async Task LeaveWhileTheSiteWaitsForAsync(string[] tables, Func<Task> press, Func<Task>? next = null)
     {
         await using var connection = new SqlConnection(fixture.ConnectionString);
         await connection.OpenAsync();
         await using var holds = connection.BeginTransaction();
-        await using (var hold = new SqlCommand("SELECT TOP 1 1 FROM [scores].[ToolShare] WITH (TABLOCKX, HOLDLOCK); SELECT TOP 1 1 FROM [scores].[ToolBlock] WITH (TABLOCKX, HOLDLOCK);", connection, holds))
+        await using (var hold = new SqlCommand(string.Concat(tables.Select(table => $"SELECT TOP 1 1 FROM [scores].[{table}] WITH (TABLOCKX, HOLDLOCK);")), connection, holds))
             await hold.ExecuteNonQueryAsync();
 
         await press();
         await using (var waiting = new SqlCommand("SELECT COUNT(*) FROM sys.dm_exec_requests WHERE [blocking_session_id] = @@SPID", connection, holds))
             await UntilAsync(async () => (int)(await waiting.ExecuteScalarAsync())! > 0);
+        if (next != null) await next();
         await _page.GotoAsync("about:blank");
         await Task.Delay(UntilTheSiteKnowsThatThePageIsGone);
         await holds.RollbackAsync();
@@ -122,7 +126,7 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
     {
         await OpenAsync(1280, 820);
 
-        await LeaveWhileItIsSavedAsync(() => PullAsync("Arrow Count", "Step Stats"));
+        await LeaveWhileTheSiteWaitsForAsync(WhatAPressSaves, () => PullAsync("Arrow Count", "Step Stats"));
 
         await ExpectInTheDatabaseAsync(5, 0);
     }
@@ -137,9 +141,33 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
         await Undo.FocusAsync();
         await ExpectInTheDatabaseAsync(5, 0);
 
-        await LeaveWhileItIsSavedAsync(() => Undo.ClickAsync());
+        await LeaveWhileTheSiteWaitsForAsync(WhatAPressSaves, () => Undo.ClickAsync());
 
         await ExpectInTheDatabaseAsync(0, 0);
+    }
+
+    [Theory]
+    [Trait("Verifies", "TOOLDIR-011")]
+    [Trait("Verifies", "TOOLDIR-018")]
+    [InlineData(".piu-listrow:has(.title:has-text('Set Planner')) .piu-lineend input", 2, true)]
+    [InlineData("[data-start=all] input[role=switch]", 1, false)]
+    public async Task ASecondPressIsSavedWhileThePageIsStillReadAgainAfterTheFirst(string second, int blocked, bool shares)
+    {
+        await OpenAsync(1280, 820);
+
+        await LeaveWhileTheSiteWaitsForAsync(OnlyThePageReads, () => _page.PressAsync(Row("Combo Coach").Locator(".piu-lineend input")), async () =>
+        {
+            await _page.PressAsync(_page.Locator(second));
+            await UntilAsync(async () => await WhatIsStoredAsync() == (blocked, shares));
+        });
+
+        Assert.Equal((blocked, shares), await WhatIsStoredAsync());
+    }
+
+    private async Task<(int Blocked, bool Shares)> WhatIsStoredAsync()
+    {
+        await using var context = await fixture.DbContextFactory.CreateDbContextAsync();
+        return ((await InTheDatabase()).Blocked, await context.Database.SqlQuery<bool>($"SELECT [ShareWithAllTools] AS [Value] FROM [scores].[ToolSharePreference] WHERE [UserId] = {_player}").SingleAsync());
     }
 
     [Fact]

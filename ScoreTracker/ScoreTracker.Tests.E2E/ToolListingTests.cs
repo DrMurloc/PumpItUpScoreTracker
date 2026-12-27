@@ -11,6 +11,8 @@ public sealed class ToolListingTests(E2EAppFixture fixture) : ToolPageBrowserTes
 {
     private const string Discord = "https://discord.gg/AvS5PxnvSN";
     private const int TooSoonToAnswer = 400;
+    private const int ALookLater = 100;
+    private const int MostLooks = 200;
 
     private static readonly string Directory = $"{Address}#directory";
     private static readonly string Players = $"{Address}/players";
@@ -279,6 +281,36 @@ public sealed class ToolListingTests(E2EAppFixture fixture) : ToolPageBrowserTes
         await Page.EvaluateAsync("() => { window.asked = performance.now(); }");
         await Expect(Link.GetByText("Revoke the link “posted in the club chat”?")).ToBeVisibleAsync();
         await Page.WaitForFunctionAsync("soon => performance.now() - window.asked > soon", TooSoonToAnswer);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CONSOLE-026")]
+    public async Task TheSwitchIsSavedWhileThePageIsStillReadAgainAfterAnotherPress()
+    {
+        await OpenAsync($"{Players}#all");
+        await using (var held = await Fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            await held.Database.BeginTransactionAsync();
+            await held.Database.ExecuteSqlAsync($"SELECT TOP 0 1 FROM [scores].[ToolApiKey] WITH (TABLOCKX, HOLDLOCK)");
+            await Button("New invite link").ClickAsync();
+            await UntilAsync(async () => await CountAsync($"SELECT COUNT(*) AS [Value] FROM sys.dm_exec_requests WHERE [blocking_session_id] <> 0") > 0);
+            await Page.Locator("label.piu-check").Filter(new LocatorFilterOptions { Has = Page.GetByRole(AriaRole.Switch, new PageGetByRoleOptions { Name = "Accept players who share with all tools" }) }).ClickAsync();
+            await UntilAsync(async () => await CountAsync($"SELECT CAST([AcceptsAllToolsShare] AS int) AS [Value] FROM [scores].[Tool]") == 0);
+            await Page.GotoAsync("about:blank");
+        }
+
+        Assert.Equal((0, 1), (await CountAsync($"SELECT CAST([AcceptsAllToolsShare] AS int) AS [Value] FROM [scores].[Tool]"), await CountAsync($"SELECT COUNT(*) AS [Value] FROM [scores].[ToolInviteCode]")));
+    }
+
+    private async Task<int> CountAsync(FormattableString sql)
+    {
+        await using var context = await Fixture.DbContextFactory.CreateDbContextAsync();
+        return await context.Database.SqlQuery<int>(sql).SingleAsync();
+    }
+
+    private static async Task UntilAsync(Func<Task<bool>> isSo)
+    {
+        for (var looks = 0; looks < MostLooks && !await isSo(); looks++) await Task.Delay(ALookLater);
     }
 
     [Theory]

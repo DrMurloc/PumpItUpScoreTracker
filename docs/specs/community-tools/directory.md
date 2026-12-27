@@ -169,7 +169,8 @@ again once sharing is on. Several switched off in one pull (see WIRE-003), or on
 stands, MUST share one message, "{n} tools can no longer read your scores", and one Undo, but a tool in PIUGame
 session mode among them MUST have a message of its own, without Undo. Of several, each MUST be switched off or brought
 back whatever becomes of the others, and all of them also when the player leaves the page right after the press. A
-switch pressed while the page has lost its connection MUST stay as it is (see LIB-014).
+press, on the switch of TOOLDIR-018 too, MUST wait for the one before it only until that one is saved, not until the
+page shows it. A switch pressed while the page has lost its connection MUST stay as it is (see LIB-014).
 
 | The tool reaches the player | Switched off | Undo |
 |---|---|---|

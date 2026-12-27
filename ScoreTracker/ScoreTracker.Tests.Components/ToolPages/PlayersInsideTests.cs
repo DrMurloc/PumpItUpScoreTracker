@@ -220,7 +220,7 @@ public sealed class PlayersInsideTests : ToolPageTestBase
 
     [Fact]
     [Trait("Verifies", "CONSOLE-026")]
-    public async Task SwitchedOnAgainWhileTheFirstPressIsStillSavedTheMessageGoesOnceItIsOn()
+    public async Task SwitchedOnAgainWhileTheFirstPressIsStillSavedNobodyIsSaidToBeLost()
     {
         var page = OpenPlayers(new MadeUpTool());
         var saves = new TaskCompletionSource();
@@ -236,8 +236,8 @@ public sealed class PlayersInsideTests : ToolPageTestBase
         Assert.Empty(JSInterop.Messages());
         saves.SetResult();
 
-        page.WaitForAssertion(() => Assert.Equal([JSInterop.Messages().Single().Act], JSInterop.Invocations["PIU.untoast"].Select(call => (int)call.Arguments[0]!)));
-        Assert.Equal(("saved", "On"), (Accepting(page), Text(page, "[data-strand=all] .now")));
+        page.WaitForAssertion(() => Assert.Equal(("saved", "On"), (Accepting(page), Text(page, "[data-strand=all] .now"))));
+        Assert.Empty(JSInterop.Messages());
     }
 
     [Fact]

@@ -73,7 +73,7 @@
 @code {
     private const string PageId = "tool-page";
 
-    private readonly SemaphoreSlim _turn = new(1, 1);
+    private readonly Turns _turns = new();
 
     private bool _isGone;
     private bool _isLeaving;
@@ -158,13 +158,12 @@
         StateHasChanged();
     }
 
-    public async Task ReadAgainAsync()
+    public Task ReadAgainAsync() => _turns.ReadAsync(() => Mediator.Send(new GetToolPageQuery(Address.ToolId)), answers =>
     {
-        var answers = await Mediator.Send(new GetToolPageQuery(Address.ToolId));
         _isGone = answers == null;
         if (answers != null) Answers = answers;
         Stand();
-    }
+    });
 
     public void ShowOnce(MintedApiKey? newKey)
     {
@@ -180,21 +179,13 @@
 
     public async Task InTurnAsync(Func<Task> press)
     {
-        await _turn.WaitAsync();
         try
         {
-            try
-            {
-                await press();
-            }
-            finally
-            {
-                await ReadAgainAsync();
-            }
+            await _turns.SaveAsync(press);
         }
         finally
         {
-            _turn.Release();
+            await ReadAgainAsync();
         }
     }
 

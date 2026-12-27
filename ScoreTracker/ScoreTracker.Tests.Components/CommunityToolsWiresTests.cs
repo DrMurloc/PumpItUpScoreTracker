@@ -33,6 +33,7 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
     private int _waiting;
     private Func<string, Exception?> _refuses = _ => null;
     private TaskCompletionSource? _answers;
+    private TaskCompletionSource? _isRead;
     private User _me = new(Guid.Parse("4b0c7a1e-59d2-4f7e-9b1a-c2d60e8f3a75"), Name.From("NIGHTJAR"), true, null, new Uri("https://example.invalid/nightjar.png"), null);
 
     public CommunityToolsWiresTests()
@@ -43,11 +44,13 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
         UiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Phoenix2);
         Toggles.Set(FeatureToggle.CommunityToolsPages, FeatureState.Live);
 
-        Mediator.Setup(m => m.Send(It.IsAny<GetMyCommunityToolsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() =>
+        Mediator.Setup(m => m.Send(It.IsAny<GetMyCommunityToolsQuery>(), It.IsAny<CancellationToken>())).Returns(async () =>
         {
             _readings++;
-            return new MyCommunityTools(_shares, _tools.Where(Reads).Select(tool => tool with { ConnectedAt = _connected.Contains(tool.Id) ? AMonthAgo : null, Players = null }).ToArray(),
+            var answer = new MyCommunityTools(_shares, _tools.Where(Reads).Select(tool => tool with { ConnectedAt = _connected.Contains(tool.Id) ? AMonthAgo : null, Players = null }).ToArray(),
                 _tools.Where(tool => tool.Listing != null && !Reads(tool)).OrderByDescending(tool => tool.Players).ToArray(), _madeByMe, _waiting);
+            if (_isRead is { } isRead) await isRead.Task;
+            return answer;
         });
         Mediator.Setup(m => m.Send(It.IsAny<GetShareWithAllToolsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _shares);
         Mediator.Setup(m => m.Send(It.IsAny<ConnectToolCommand>(), It.IsAny<CancellationToken>()))
@@ -387,6 +390,49 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
         _answers.SetResult();
         await back;
         Assert.Equal("3 tools can read your scores", Hub(page));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TOOLDIR-011")]
+    [Trait("Verifies", "TOOLDIR-018")]
+    public async Task ThePressesAfterTheFirstAreSentWhileThePageIsStillReadAgainAndNothingJumpsBackMeanwhile()
+    {
+        foreach (var name in new[] { "Combo Coach", "Set Planner", "Step Stats" }) Add(name);
+        var page = Open();
+        var first = _isRead = new TaskCompletionSource();
+
+        await Switch(page, "Combo Coach", false);
+        await Switch(page, "Set Planner", false);
+        Assert.Equal(["Block Combo Coach", "Block Set Planner"], _sent);
+        var second = _isRead = new TaskCompletionSource();
+        first.SetResult();
+        page.WaitForAssertion(() => Assert.Equal(4, _readings));
+        Assert.Equal((false, false, true), (IsOn(page, "Combo Coach"), IsOn(page, "Set Planner"), IsOn(page, "Step Stats")));
+        await page.Find("[data-start=all] input[role=switch]").ChangeAsync(new ChangeEventArgs { Value = false });
+        Assert.Equal("Share False", _sent[^1]);
+
+        _isRead = null;
+        second.SetResult();
+        page.WaitForAssertion(() => Assert.Equal("No tools can read your scores", Hub(page)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TOOLDIR-011")]
+    public async Task OffOnAndOffAgainIsSentThoughThePageStillSaysOffFromTheFirstTime()
+    {
+        Add("Combo Coach");
+        Add("Set Planner");
+        var page = Open();
+        await Switch(page, "Set Planner", false);
+        _isRead = new TaskCompletionSource();
+
+        await Switch(page, "Set Planner", true);
+        Assert.Equal(["Combo Coach", "Set Planner"], RowsUnder(page, "Through sharing with all tools"));
+        await Switch(page, "Set Planner", false);
+
+        Assert.Equal(["Block Set Planner", "Unblock Set Planner", "Block Set Planner"], _sent);
+        _isRead.SetResult();
+        page.WaitForAssertion(() => Assert.Equal(("1 tool can read your scores", false), (Hub(page), IsOn(page, "Set Planner"))));
     }
 
     [Fact]
