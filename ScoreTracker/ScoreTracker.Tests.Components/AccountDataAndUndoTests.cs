@@ -412,6 +412,28 @@ public sealed class AccountDataAndUndoTests : AccountTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-021")]
+    public async Task ASettingThatWasHandedSomethingAndClosedLeavesNothingForTheOneAWiderPageOpens()
+    {
+        TheWindowIs(wide: false);
+        var page = Open("/Account?open=data");
+        var account = page.FindComponent<AccountPage>().Instance;
+        await Press(page, "Undo");
+
+        await page.InvokeAsync(account.Closed);
+        await page.InvokeAsync(() => account.Turned(true, true));
+
+        Assert.StartsWith("How you turn up in front of other players", page.Find(".ac-pane .ac-lede").TextContent);
+
+        await page.InvokeAsync(() => account.OpenAsync(DataSetting.Setting));
+        await Press(page, "Undo");
+        await page.InvokeAsync(() => account.Turned(false, false));
+        await page.InvokeAsync(() => account.Turned(true, true));
+
+        Assert.StartsWith("How you turn up in front of other players", page.Find(".ac-pane .ac-lede").TextContent);
+    }
+
+    [Fact]
     [Trait("Verifies", "UNDO-005")]
     [Trait("Verifies", "UNDO-007")]
     public void TheAddressOfTodayOpensTheNewOneAndSendsAVisitorToSignIn()

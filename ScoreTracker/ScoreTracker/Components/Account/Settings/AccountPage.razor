@@ -113,14 +113,14 @@
     {
         _isWide = isWide;
         if (isWide) _open ??= AccountSettings.First;
-        else if (!isOpen) _open = null;
+        else if (!isOpen) (_open, _with) = (null, null);
         StateHasChanged();
     }
 
     [JSInvokable]
     public void Closed()
     {
-        _open = null;
+        (_open, _with) = (null, null);
         _account?.Leave();
         StateHasChanged();
     }
