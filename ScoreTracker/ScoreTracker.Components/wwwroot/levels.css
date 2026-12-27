@@ -44,9 +44,9 @@
 .piu-levelmap .strip{grid-area:strip;container:strip/inline-size;min-width:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
 .piu-levelmap .strip::-webkit-scrollbar{display:none}
 .piu-levelmap .strip[data-pulled]{scroll-snap-type:none}
-.piu-levelmap .lanes{display:grid;isolation:isolate}
-.piu-levelmap .strip>.lanes{grid-template:var(--up) var(--spine) var(--down)/repeat(var(--levels),calc(100cqi/min(var(--shown,8),var(--levels))));width:max-content}
-.piu-levelmap .lanes>*{grid-column:1/-1;display:grid;grid-template-columns:subgrid}
+.piu-levelmap .lanes{display:grid;grid-template-columns:minmax(0,1fr);isolation:isolate}
+.piu-levelmap .strip>.lanes{grid-template-rows:var(--up) var(--spine) var(--down);width:calc(100cqi*var(--levels)/min(var(--shown,8),var(--levels)))}
+.piu-levelmap .lanes>*{display:grid;grid-template-columns:repeat(var(--levels),minmax(0,1fr));min-width:0}
 .piu-levelmap .lane{--high:var(--up);position:relative;grid-row:1;touch-action:pan-y;cursor:pointer}
 .piu-levelmap .lane[data-row=d]{--high:var(--down);grid-row:3}
 .piu-levelmap .spine{grid-row:2;text-align:center;font:600 var(--type-lead)/var(--spine) var(--font-display);font-variant-numeric:tabular-nums;color:var(--mix-ink-muted);cursor:pointer}
@@ -120,7 +120,7 @@
 .piu-levelmap .go[data-lit=d]::before{background:var(--type-doubles)}
 .piu-levelmap .go[data-go="4"]:is([data-lit~=s],[data-lit~=d])::before{right:auto;left:.25rem}
 .piu-levelmap .coop{--both:calc(var(--up) + var(--down));display:none;grid-area:1/2/4/-1;padding-inline:var(--side)}
-.piu-levelmap .coop>.lanes{grid-template:var(--both) var(--spine)/repeat(var(--levels),minmax(0,1fr))}
+.piu-levelmap .coop>.lanes{grid-template-rows:var(--both) var(--spine)}
 .piu-levelmap .coop .lane{--high:var(--both)}
 .piu-levelmap .coop>.name{display:none}
 .piu-levelmap .coop .bar{padding-inline:.5rem}
@@ -184,7 +184,7 @@
   .piu-levelmap>.field{--shown:99;--side:.5rem;--four:8rem;grid-template:"up . strip . coop" var(--up) ". . strip . coop" var(--spine) "down . strip . coop" var(--down)/minmax(3.25rem,max-content) var(--side) minmax(0,1fr) 1.25rem var(--four)}
   .piu-levelmap:not([data-has~=coop])>.field{grid-template-columns:minmax(3.25rem,max-content) var(--side) minmax(0,1fr) 0 0}
   .piu-levelmap[data-spreads]>.field{--side:4.25rem}
-  .piu-levelmap>.top>.spread{position:absolute;bottom:calc(var(--row) + var(--spine)/2);left:3.75rem;translate:0 50%;flex-direction:column;gap:.5rem}
+  .piu-levelmap>.top>.spread{position:absolute;z-index:1;bottom:calc(var(--row) + var(--spine)/2);left:3.75rem;translate:0 50%;flex-direction:column;gap:.5rem}
   .piu-levelmap[data-painting]>.top>.spread{display:flex}
   .piu-levelmap>.top>.spread>button{width:3.625rem;min-height:2rem;padding:.125rem .25rem;white-space:normal;overflow-wrap:anywhere}
   .piu-levelmap .n{font-size:var(--type-small)}

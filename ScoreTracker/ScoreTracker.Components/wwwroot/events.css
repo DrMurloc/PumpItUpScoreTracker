@@ -25,8 +25,8 @@
 .piu-drawn[data-look=tile]>.dots>.piu-iconbtn[aria-expanded=true]{--pill:var(--mix-primary);color:var(--mix-primary-contrast)}
 @media(hover:hover){.piu-drawn[data-look=tile]>.dots>.piu-iconbtn:hover:not(:disabled,[aria-expanded=true]){--pill:var(--mix-bg);background:none}.piu-drawn[data-whole]>.piu-tile:hover{box-shadow:0 0 0 2px var(--ring)}}
 .piu-drawn[data-opens]>.fate{right:2.625rem}
-.piu-drawn[data-look=row]{min-height:3.375rem;border:1px solid var(--line);border-radius:var(--round-2);background:var(--fill-1)}
-.piu-drawn[data-look=row]>.piu-chartrow{display:grid;grid-template:minmax(3.25rem,auto)/auto auto auto minmax(0,1fr) auto;border:0;border-radius:inherit}
+.piu-drawn[data-look=row]{display:grid;grid-template-columns:minmax(0,1fr);min-height:3.375rem;border:1px solid var(--line);border-radius:var(--round-2);background:var(--fill-1)}
+.piu-drawn[data-look=row]>.piu-chartrow{display:grid;grid-column:1;grid-template:minmax(3.25rem,auto)/auto auto auto minmax(0,1fr) auto;border:0;border-radius:inherit}
 .piu-drawn[data-look=row]>.piu-chartrow>.none{display:none}
 .piu-drawn[data-look=row]>.piu-chartrow>*{grid-row:1}
 .piu-drawn[data-look=row]>.piu-chartrow>.number{grid-column:1}
@@ -42,7 +42,10 @@
 .piu-drawn[data-look=row] .fate>.piu-icon{width:1.5rem;height:1.5rem}
 .piu-drawn[data-look=row][data-fate=protected]{border-color:var(--mix-primary)}
 .piu-drawn>*{transition:opacity var(--base),filter var(--base),scale var(--base) var(--ease)}
-.piu-drawn[data-stepped]>:is(.piu-tile,.piu-chartrow){opacity:.42;scale:.95;filter:saturate(.45)}
+.piu-drawn[data-stepped]>:is(.piu-tile,.piu-chartrow){scale:.95;filter:saturate(.45)}
+.piu-drawn[data-stepped]>.piu-tile{background:color-mix(in srgb,var(--mix-surface-muted) 42%,transparent)}
+.piu-drawn[data-stepped] :is(.art,.piu-jacket,img.piu-bubble){opacity:.42}
+.piu-drawn[data-stepped] :is(.name,.number){color:var(--mix-ink-muted)}
 .piu-drawn[data-stepped]>.called{opacity:.7}
 .piu-drawn[data-stepped]>.dots{opacity:.5}
 .piu-drawn>.back,.piu-drawn[data-turns]::before{border:1px solid var(--line-strong);background:var(--mix-surface-muted)}

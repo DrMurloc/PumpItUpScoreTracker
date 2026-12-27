@@ -3,7 +3,7 @@
 @using ScoreTracker.Components.Theming
 @using ScoreTracker.SharedKernel.Enums
 @attribute [Says("The browser lights the bars under the finger, and the page hears of it once, when it lifts. A page that uses it hands over counts and does the filtering: the map knows no chart. For one folder alone there’s `FolderPicker`.")]
-@attribute [AnswersKey("Tab", "To the bars, at the first one that’s lit, and out again.")]
+@attribute [AnswersKey("Tab", "To the bars, at the first one that’s lit, and on. With odds it goes through the signs on the bars, and where levels are out of sight to the arrows.")]
 @attribute [AnswersKey("← →", "The folder beside it.")]
 @attribute [AnswersKey("↑ ↓", "The row above or below, at the nearest level.")]
 @attribute [AnswersKey("Home, End", "The first and the last folder of the row.")]
@@ -63,7 +63,7 @@
             }
             @foreach (var row in _rows)
             {
-                @Name(row, row.Place == Players ? "name turns" : "name")
+                @Name(row, row.Place == Players ? Turns : "name")
             }
             @if (_highest > 0)
             {
@@ -76,8 +76,8 @@
                         <div class="spine" aria-hidden="true">@foreach (var level in Enumerable.Range(1, _highest)) {<span @key="level" data-level="@level">@level</span>}</div>
                     </div>
                 </div>
-                <button type="button" class="go" data-go="-4" tabindex="-1" aria-label="@L["Lower levels"]">@IconArt.Draw(IconName.Previous)</button>
-                <button type="button" class="go" data-go="4" tabindex="-1" aria-label="@L["Higher levels"]">@IconArt.Draw(IconName.Next)</button>
+                <button type="button" class="go" data-go="-4" data-local aria-label="@L["Lower levels"]">@IconArt.Draw(IconName.Previous)</button>
+                <button type="button" class="go" data-go="4" data-local aria-label="@L["Higher levels"]">@IconArt.Draw(IconName.Next)</button>
             }
             @if (_rows.FirstOrDefault(row => row.Place == Players) is { } players)
             {
@@ -101,6 +101,7 @@
 
 @code {
     private const string Players = "coop";
+    private const string Turns = "name turns";
     private const int FewestSpread = 2;
     private const int MostCards = 30;
     private const int MostParts = 99;
@@ -283,7 +284,7 @@
         }
     }
 
-    private RenderFragment Name(Row row, string look) => @<button type="button" class="@look" data-row="@row.Place" aria-pressed="@(row.Folders.Any(folder => IsLit(folder.Folder)) ? "true" : "false")"><span class="ring" aria-hidden="true">@row.Letters</span><span>@LevelWords.OfARow(row.Type, L)</span></button>;
+    private RenderFragment Name(Row row, string look) => @<button type="button" class="@look" data-row="@row.Place" data-local="@((look == Turns).When())" aria-pressed="@(row.Folders.Any(folder => IsLit(folder.Folder)) ? "true" : "false")"><span class="ring" aria-hidden="true">@row.Letters</span><span>@LevelWords.OfARow(row.Type, L)</span></button>;
 
     private RenderFragment Lane(Row row, int from, int to, OddsNow? odds) => @<div @key="row.Place" class="lane" data-row="@row.Place" data-first="@from" data-name="@LevelWords.OfARow(row.Type, L)" role="group" aria-label="@LevelWords.OfARow(row.Type, L)">
         @foreach (var folder in Enumerable.Range(from, to - from + 1).Select(level => new Folder(row.Type, level)))
@@ -321,7 +322,7 @@
             }
             else if (odds != null)
             {
-                <span class="steps"><button type="button" tabindex="-1" data-by="1" aria-label="@($"{name}: {L["Library: More"]}")">@IconArt.Draw(IconName.Add)</button><button type="button" tabindex="-1" data-by="-1" aria-label="@($"{name}: {L["Less"]}")">@IconArt.Draw(IconName.Less)</button></span>
+                <span class="steps"><button type="button" data-by="1" aria-label="@($"{name}: {L["Library: More"]}")">@IconArt.Draw(IconName.Add)</button><button type="button" data-by="-1" aria-label="@($"{name}: {L["Less"]}")">@IconArt.Draw(IconName.Less)</button></span>
             }
         </span>;
     }

@@ -2,7 +2,7 @@
   const MAP = '.piu-levelmap', PLAYERS = 'coop', ROWS = ['s', 'd', PLAYERS], { watch, pick, tell, write } = PIU.lights;
   const $ = (what, within) => within.querySelector(what), all = (what, within) => [...within.querySelectorAll(what)], boxOf = el => el.getBoundingClientRect(), is = (map, mark) => mark in map.dataset;
   const levelOf = code => +code.replace(/^\D+/, ''), rowOf = code => code.startsWith(PLAYERS) ? PLAYERS : code[0] === 's' ? 's' : 'd';
-  const foldersIn = within => all('[data-folder]', within).map(col => ({ code: col.dataset.folder, row: rowOf(col.dataset.folder), level: levelOf(col.dataset.folder), col, bar: col.firstElementChild }));
+  const foldersIn = within => all('[data-folder]', within).map(col => ({ code: col.dataset.folder, row: rowOf(col.dataset.folder), level: levelOf(col.dataset.folder), col, bar: $(':scope > .bar', col) }));
   const folderAt = (map, code) => foldersIn(map).find(folder => folder.code === code), mapAt = el => el.closest?.(MAP), isAsleep = map => map.closest('[data-offline]') && !map.closest('[data-local]');
 
   const states = new WeakMap(), of = map => states.get(map) ?? states.set(map, { to: map.dataset.holds, view: null, sizes: '', at: null, pressed: null, anchor: null }).get(map);
@@ -19,9 +19,9 @@
   };
 
   let stroke = null, isSpent = false;
-  const strokeOn = map => stroke?.live && stroke.map === map ? stroke : null;
+  const strokeOn = map => stroke?.live && stroke.map === map && stroke.codes ? stroke : null, shown = map => { const on = strokeOn(map); return on ? new Set(beside(map, on.lane.dataset.row, on.codes)) : litOf(map); };
   const show = map => {
-    const lit = strokeOn(map)?.whole ?? litOf(map), folders = foldersIn(map), on = folders.filter(({ code }) => lit.has(code)), places = new Set(on.map(({ row, level }) => `${row}${level}`)), rows = ROWS.filter(row => on.some(folder => folder.row === row));
+    const lit = shown(map), folders = foldersIn(map), on = folders.filter(({ code }) => lit.has(code)), places = new Set(on.map(({ row, level }) => `${row}${level}`)), rows = ROWS.filter(row => on.some(folder => folder.row === row));
     const stop = folders.find(({ code }) => code === of(map).at) ?? on[0] ?? folders[0];
     for (const { code, bar } of folders) { bar.setAttribute('aria-pressed', String(lit.has(code))); bar.tabIndex = code === stop.code ? 0 : -1; }
     for (const name of all('.name', map)) name.setAttribute('aria-pressed', String(rows.includes(name.dataset.row)));
@@ -50,7 +50,7 @@
 
   const look = map => {
     const strip = $('.strip', map); if (!strip) return; const lanes = strip.firstElementChild, wide = lanes.offsetWidth / +map.style.getPropertyValue('--levels') || 1, first = Math.round(strip.scrollLeft / wide) + 1, room = Math.round(strip.clientWidth / wide);
-    of(map).view = { first, room, last: first + room - 1, wide, isWhole: getComputedStyle(strip).overflowX === 'visible' }; const lit = strokeOn(map)?.whole ?? litOf(map); showArrows(map, lit); showOthers(map, lit);
+    of(map).view = { first, room, last: first + room - 1, wide, isWhole: getComputedStyle(strip).overflowX === 'visible' }; const lit = shown(map); showArrows(map, lit); showOthers(map, lit);
   };
   const turn = (map, toPlayers) => { if (toPlayers) map.dataset.show = PLAYERS; else delete map.dataset.show; hush(map); };
   const goTo = (map, first, isSmooth) => { const { view } = of(map); $('.strip', map)?.scrollTo({ left: Math.round((first - 1) * view.wide), behavior: isSmooth && !PIU.calm() ? 'smooth' : 'instant' }); };
@@ -83,7 +83,7 @@
   const begin = (more, how) => { stroke = { ...stroke, ...more, how, live: true, codes: null }; stroke.map.dataset.painting = stroke.lane.dataset.row; hush(stroke.map); if (how === 'stroke') stroke.creeps = setInterval(creep, CREEP); };
   const paint = codes => {
     const { map, lane } = stroke; if (stroke.codes?.join() === codes.join()) return;
-    stroke.codes = codes; stroke.whole = new Set(beside(map, lane.dataset.row, codes)); showReading(map, lane, codes); show(map);
+    stroke.codes = codes; showReading(map, lane, codes); show(map);
   };
   const paintTo = x => { stroke.x = x; paint(between(stroke.lane, stroke.from, levelAt(stroke.lane, x))); };
   const showReading = (map, lane, codes) => {
