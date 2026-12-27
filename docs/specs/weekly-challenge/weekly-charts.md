@@ -109,12 +109,12 @@ charts after all the rest - 3 to 5 players before 2 - and charts that tie on all
 - **THEN** the charts read D24, S22, D22, the 3-player co-op chart, then the 2-player co-op chart
 
 ### Requirement: WEEKLY-005 A signed-in player records a score from the open board
-A signed-in player MUST find Record on the open board (see WEEKPAGE-001), and a visitor who is not signed in MUST NOT;
-the record dialog MUST open filled in with the player's current entry on that chart, or with no score and Superb Game
-(NM on Rise) when there is none, and MUST take a score from 0 to 1,000,000 - showing beside it the letter grade it
-earns on the mix (see PSCALC-002), Submit staying off until one is given - and a plate from the mix's list in the
-first table, then say "Recorded" and show the page again on the same board with the entry on it. A score recorded
-there MUST NOT be saved as the player's score anywhere else.
+A signed-in player MUST find Record on the open board of the current week (see WEEKPAGE-001), and a visitor who is not
+signed in MUST NOT, nor anybody on a finished week; the record dialog MUST open filled in with the player's current
+entry on that chart, or with no score and Superb Game (NM on Rise) when there is none, and MUST take a score from 0 to
+1,000,000 - showing beside it the letter grade it earns on the mix (see PSCALC-002), Submit staying off until one is
+given - and a plate from the mix's list in the first table, then say "Recorded" and show the page again on the same
+board with the entry on it. A score recorded there MUST NOT be saved as the player's score anywhere else.
 
 | | On Phoenix and Phoenix 2 | On Rise and Rise Arcade |
 |---|---|---|
@@ -125,7 +125,6 @@ there MUST NOT be saved as the player's score anywhere else.
 | Case | What happens |
 |---|---|
 | Recording fails | "There was an error while recording the score." |
-| A finished week's card | the Record button is there too; what it records is kept only as WEEKLY-007 allows |
 
 #### Scenario: recording a broken run
 - **GIVEN** PlayerOne is signed in, viewing Phoenix 2, with no entry on this week's D24
@@ -170,9 +169,9 @@ imported scores on other charts MUST NOT be entered.
 An entry MUST be kept only when its chart is on its mix's current board, whether or not that board's week has ended,
 and any other entry MUST be dropped without an error.
 
-#### Scenario: a score recorded on last week's card
-- **GIVEN** PlayerThree is viewing last week's board, and its D21 is not on this week's board
-- **WHEN** they record 950,000 on that D21
+#### Scenario: a score submitted after the rotation
+- **GIVEN** PlayerThree opened Record on a D21 before the rotation, and that D21 is not on the new board
+- **WHEN** they submit 950,000 after it
 - **THEN** the dialog says "Recorded"
 - **AND** no entry is kept
 
@@ -238,14 +237,14 @@ A rotation MUST keep every entry of the finished week - player, chart, place, sc
 whether that level was in the chart's band (see WEEKLY-027) and source (see WEEKLY-008) - dated by the rotation. The
 week picker MUST list each finished week that had at least one entry, newest first, by the date the week began, and
 choosing one MUST show that week's kept entries on the charts that had any, placed again from their scores (see
-WEEKLY-009), with no trust marks and no suggestions. `?week=` naming a finished week's rotation date MUST open that
-week, and any other value MUST open the current week.
+WEEKLY-009). `?week=` naming a finished week's rotation date MUST open that week, and any other value MUST open the
+current week. What such a week's page leaves out is WEEKPAGE-009's.
 
 #### Scenario: opening last week
 - **GIVEN** the Phoenix board rotated at 05:00 UTC on Monday 2026-11-16 with PlayerOne 1st on S21
 - **WHEN** a visitor opens `/WeeklyCharts?week=2026-11-16`
-- **THEN** the picker reads "Week: Nov 9"
-- **AND** S21 shows PlayerOne 1st, with no trust mark
+- **THEN** the week that began on 9 November is the one picked
+- **AND** S21 shows PlayerOne 1st, with no ✓
 
 #### Scenario: an imported entry and a typed one
 - **GIVEN** the Phoenix 2 board holds PlayerOne's imported 985,000 and PlayerTwo's recorded 960,000 on S23, and its week has ended
@@ -323,10 +322,10 @@ from the next time they are read.
 - **THEN** PlayerFour is on the Combined board
 
 ### Requirement: WEEKLY-017 The charts not yet drawn
-`/WeeklyCharts?pool=1` MUST list for anyone, under "Charts not yet featured", every chart of the mix that a rotation
-can draw (see WEEKLY-003) and has not drawn since its bucket last started over, grouped by level, highest first, each
-opening its chart's page, and "Every eligible chart has been featured." when there are none; the board MUST link to
-it.
+`/WeeklyCharts?pool=1` MUST open "Charts not yet featured" over the page, for anyone: every chart of the mix that a
+rotation can draw (see WEEKLY-003) and has not drawn since its bucket last started over, by level, highest first, each
+leading to its chart's page, and "Every eligible chart has been featured." when there are none; the week's list of
+charts MUST lead to it.
 
 #### Scenario: a chart leaves the pool when drawn
 - **GIVEN** a D24 is listed under "Charts not yet featured"

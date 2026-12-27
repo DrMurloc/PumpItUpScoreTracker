@@ -8,9 +8,10 @@ claims:
 ## Purpose
 
 `/WeeklyCharts` shows one chart's whole board at a time, with every other chart of the week one press or one swipe
-away. Anyone can read it, and it opens on the board where something happened last. Which charts a week has, how scores
-enter, how they are placed and what a finished week keeps are Weekly Charts' rules (see WEEKLY-001). How a deck of
-charts answers a finger, a mouse and a keyboard is the same wherever there is one (see GAMELIB-027).
+away and the Daily Step as the last of them. Anyone can read it, and it opens on the board where something happened
+last. Which charts a week has, how scores enter, how they are placed and what a finished week keeps are Weekly Charts'
+rules (see WEEKLY-001), and the day's chart is the Daily Step's (see DAILY-001). How a deck of charts answers a
+finger, a mouse and a keyboard is the same wherever there is one (see GAMELIB-027).
 
 ## Requirements
 
@@ -29,21 +30,22 @@ page (see GAMELIB-003).
 - **AND** it has 19 rows, from #1 down
 
 ### Requirement: WEEKPAGE-002 Every chart of the week is one press away
-The page MUST hold every chart of the week beside the open board, in the order of WEEKLY-004, as one deck (see
-GAMELIB-027, GAMELIB-028). Each MUST say how many players are on it and the reader's place, and one with nobody MUST
-be dark and say 0. The reel MUST lie in a bar over the bottom nav (see NAV-016), and a pull on that bar, or a press on
-its tab, MUST bring up all charts by name. The ladder MUST stand left of the board, with the sides the table gives.
+The page MUST hold every chart of the week beside the open board, in the order of WEEKLY-004 with the Daily Step last,
+as one deck (see GAMELIB-027, GAMELIB-028). Each MUST say how many players are on it and the reader's place, and one
+with nobody MUST be dark and say 0. The reel MUST lie in a bar over the bottom nav (see NAV-016), and a pull on that
+bar, or a press on its tab, MUST bring up all charts by name. The ladder MUST stand left of the board, with the sides
+the table gives.
 
 | Mix | Left of the levels | Right of them | Under the levels |
 |---|---|---|---|
-| Phoenix, Phoenix 2 | Singles | Doubles | the co-op charts |
-| Rise | Singles | H. Doubles | nothing |
-| Rise Arcade | Singles | Doubles | nothing |
+| Phoenix, Phoenix 2 | Singles | Doubles | the co-op charts, the Daily Step |
+| Rise | Singles | H. Doubles | the Daily Step |
+| Rise Arcade | Singles | Doubles | the Daily Step |
 
 #### Scenario: an unfolded phone
-- **GIVEN** this week has 36 charts
+- **GIVEN** this week has 36 charts, and today's Daily Step is drawn
 - **WHEN** a visitor opens the page on a screen of 750 by 740 pixels
-- **THEN** the ladder shows all 36 without scrolling, beside the open board
+- **THEN** the ladder shows all 37 without scrolling, beside the open board
 
 ### Requirement: WEEKPAGE-003 The whole week is in the first response
 The first response MUST hold every board of the week with all its rows. Opening another chart MUST NOT load the page
@@ -68,19 +70,26 @@ Until the live connection is up a chart's name MUST lead to the chart's page.
 ### Requirement: WEEKPAGE-004 Which board opens first
 Where the address names no board, the page MUST open the one the table gives. An entry whose moment isn't known (see
 WEEKLY-026) MUST count as the oldest, and of several from the same moment the one on a chart that suits the reader
-(see WEEKLY-027) MUST win.
+(see WEEKLY-027) MUST win. On a finished week a tie, of two best places or of two full boards, MUST go to the board
+with more players, and then to the first in the week's order (see WEEKLY-004).
 
 | The page | It opens |
 |---|---|
 | this week, for a signed-in player | the newest entry of anybody else on a chart that suits them |
 | this week, for somebody signed out | the newest entry |
 | this week, with no such entry | the first chart that suits the reader |
+| a finished week | the board the reader placed highest on, or else the one with the most players |
 
 #### Scenario: early on Monday
 - **GIVEN** this week's charts were drawn an hour ago, nobody has an entry yet, and PlayerTwo's singles and doubles levels are both 19.4
 - **WHEN** PlayerTwo opens the page
 - **THEN** the board of the first chart that suits them is open
 - **AND** it says "First place is open"
+
+#### Scenario: two second places
+- **GIVEN** in the week of 2026-11-16 PlayerFour was 2nd of 4 on Conflict D19 and 2nd of 7 on Conflict S20, and nowhere higher
+- **WHEN** they open that week
+- **THEN** the S20's board is open
 
 ### Requirement: WEEKPAGE-005 The address says what is open
 The address MUST always say which board is open, so that a link, a reload and a bookmark open the same one, and
@@ -91,6 +100,9 @@ a value the week doesn't have MUST be read as if it weren't there.
 | In the address | What opens |
 |---|---|
 | `?chart=s21`, `d20`, `hd21` or `coop3` | the board of the week's chart with that type and level, or for that many players |
+| `?chart=daily`, `#daily` or `#history` | the Daily Step |
+| `?week=2026-11-16` | the finished week that rotated on that date (see WEEKLY-012) |
+| `?pool=1` | "Charts not yet featured", over the board (see WEEKLY-017) |
 
 #### Scenario: a link to a board
 - **GIVEN** PlayerThree has this week's D20 open, and copies the address
@@ -127,9 +139,33 @@ signed-in player.
 - **WHEN** PlayerFour, who is signed in, opens its board
 - **THEN** it says "First place is open", with Record
 
+### Requirement: WEEKPAGE-008 The Daily Step is the last board
+On the current week the last board MUST be today's Daily Step for the mix in view, with everybody who places on it
+(see DAILY-005) and without the time a score came in. Its head MUST say "Daily Step", or on a Limbo Day "Limbo Day,
+lowest pass wins", how many players are on it and the time left (see DAILY-017). On a Limbo Day the reader's row MUST
+say how many points fewer it needs (see WEEKPAGE-006). Under it a signed-in player MUST find "Your last Daily Steps",
+their 14 most recent kept placements on the mix (see DAILY-011), newest first, each with its day, chart, "#{place}",
+"of {n}" and score, and nothing there when they have none. While no chart is drawn the week MUST have no Daily Step.
+
+#### Scenario: a player who skipped days
+- **GIVEN** PlayerThree placed on 20 days, the last of them 2 November
+- **WHEN** they open the Daily Step on 23 November
+- **THEN** "Your last Daily Steps" has 14 lines, 2 November first
+
+### Requirement: WEEKPAGE-009 A finished week
+A finished week MUST be the same page with the charts that had an entry, and MUST say "Finished" where the current one
+says how long it has left. It MUST NOT have the time a score came in, a ✓, what the next place takes, Record or the
+Daily Step.
+
+#### Scenario: last week
+- **GIVEN** the Phoenix 2 board rotated on Monday 2026-11-23, and 34 of its charts had an entry
+- **WHEN** a visitor opens `/WeeklyCharts?week=2026-11-23`
+- **THEN** the page has 34 charts and says "Finished"
+- **AND** no board has Record
+
 ### Requirement: WEEKPAGE-010 Before the week's charts are drawn
 While the current board of a mix that runs one holds no chart, the page MUST say "This week's charts post Monday at
-midnight ET." and show no board.
+midnight ET." and show no board, and the finished weeks MUST still be there to pick.
 
 #### Scenario: a mix's first week
 - **GIVEN** Rise Arcade has never had a weekly board
