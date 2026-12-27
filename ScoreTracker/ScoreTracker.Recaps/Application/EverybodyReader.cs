@@ -27,6 +27,7 @@ internal sealed class EverybodyReader(
     PurgedAccounts purged)
 {
     private const int NamesOnAWorldBoard = 100;
+    private const int MostPlaysReadAlone = 20_000;
 
     public async Task<Everybody> Read(RecapEdition edition, CancellationToken cancellationToken)
     {
@@ -47,6 +48,11 @@ internal sealed class EverybodyReader(
             (await hardmode.GetQualifyingCharts(MixEnum.Phoenix2, cancellationToken)).Select(c => c.ChartId).ToHashSet(),
             (await challenges.GetWeeklyCharts(MixEnum.Phoenix2, cancellationToken)).ToHashSet(),
             await skills.GetBracketShares(cancellationToken)) { OnWorldBoards = onWorldBoards };
+    }
+
+    public async Task<bool> IsLeftToTheDailyRun(Guid userId, CancellationToken cancellationToken)
+    {
+        return await scores.CountPlays(userId, cancellationToken) > MostPlaysReadAlone;
     }
 
     public async Task<RecapPlayer?> ReadOne(Guid userId, Morning morning, CancellationToken cancellationToken)

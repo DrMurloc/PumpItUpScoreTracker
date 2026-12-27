@@ -128,7 +128,7 @@ CATALOG-008).
 | Completionist | 90% or more of a folder passed | the fullest folder, then the bigger one |
 | You Know Pump It Up Doesn't Do Lamps, Right? | a whole folder passed | the biggest folder |
 | Clearly Has Friends | more than 10% of the co-ops for two passed | - |
-| Friendship is Magic | more than half of the co-ops for two passed | - |
+| Friendship Is Magic | more than half of the co-ops for two passed | - |
 | Title Hunter | a quarter or more of the mix's titles held (see TITLE-001) | - |
 | Seriously, Leave Some Titles for the Rest of Us | more than half of the mix's titles held | - |
 | Special Snowflake | a title that fewer than 1% of the players with any Phoenix 2 title hold, themself counted in | the rarest title, then the first by name |

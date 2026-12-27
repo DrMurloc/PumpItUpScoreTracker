@@ -1,0 +1,586 @@
+[
+ {
+  "name": "BAD, so it should be named: a line in a block, wider than the panel",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => {  const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<div><p style=\\\"white-space:nowrap;margin:0\\\">Everyone who counts as one of your peers on Phoenix 2 and RISE, and a good deal more than fits on a phone or in a panel of this width</p></div>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a line in a block, wider than the panel",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => {  const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<div><p style=\\\"white-space:nowrap;margin:0\\\">Everyone who counts as one of your peers on Phoenix 2 and RISE, and a good deal more than fits on a phone or in a panel of this width</p></div>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a line in a block, wider than the panel",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Safari",
+  "script": "() => {  const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<div><p style=\\\"white-space:nowrap;margin:0\\\">Everyone who counts as one of your peers on Phoenix 2 and RISE, and a good deal more than fits on a phone or in a panel of this width</p></div>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a line in a block, wider than the panel",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => {  const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<div><p style=\\\"white-space:nowrap;margin:0\\\">Everyone who counts as one of your peers on Phoenix 2 and RISE, and a good deal more than fits on a phone or in a panel of this width</p></div>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a line in a grid cell",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => {  const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<div style=\\\"display:grid;grid-template-columns:minmax(0,1fr)\\\"><span style=\\\"white-space:nowrap\\\">Everyone who counts as one of your peers on Phoenix 2 and RISE, and a good deal more than fits on a phone or in a panel of this width</span></div>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a line in a grid cell",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => {  const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<div style=\\\"display:grid;grid-template-columns:minmax(0,1fr)\\\"><span style=\\\"white-space:nowrap\\\">Everyone who counts as one of your peers on Phoenix 2 and RISE, and a good deal more than fits on a phone or in a panel of this width</span></div>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: role=button without tabindex",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => {  const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<div role=\\\"button\\\" style=\\\"cursor:pointer;padding:16px\\\">Open me</div>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: role=button without tabindex",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => {  const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<div role=\\\"button\\\" style=\\\"cursor:pointer;padding:16px\\\">Open me</div>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: tabindex -1 and a pointer",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => {  const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<div tabindex=\\\"-1\\\" style=\\\"cursor:pointer;padding:16px\\\">Open me</div>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: tabindex -1 and a pointer",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => {  const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<div tabindex=\\\"-1\\\" style=\\\"cursor:pointer;padding:16px\\\">Open me</div>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a button whose word is not displayed",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => {  const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<button type=\\\"button\\\" style=\\\"width:44px;height:44px\\\"><svg viewBox=\\\"0 0 24 24\\\" aria-hidden=\\\"true\\\"></svg><span style=\\\"display:none\\\">Save</span></button>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a button whose word is not displayed",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => {  const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<button type=\\\"button\\\" style=\\\"width:44px;height:44px\\\"><svg viewBox=\\\"0 0 24 24\\\" aria-hidden=\\\"true\\\"></svg><span style=\\\"display:none\\\">Save</span></button>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a button whose word is not displayed",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Safari",
+  "script": "() => {  const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<button type=\\\"button\\\" style=\\\"width:44px;height:44px\\\"><svg viewBox=\\\"0 0 24 24\\\" aria-hidden=\\\"true\\\"></svg><span style=\\\"display:none\\\">Save</span></button>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a button whose word is not displayed",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => {  const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<button type=\\\"button\\\" style=\\\"width:44px;height:44px\\\"><svg viewBox=\\\"0 0 24 24\\\" aria-hidden=\\\"true\\\"></svg><span style=\\\"display:none\\\">Save</span></button>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: its word goes on a phone only",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => { const s = document.createElement('style'); s.textContent = \"@media(max-width:700px){.zz span{display:none}}\"; document.head.append(s); const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<button type=\\\"button\\\" class=\\\"zz\\\" style=\\\"width:44px;height:44px\\\"><svg viewBox=\\\"0 0 24 24\\\" aria-hidden=\\\"true\\\"></svg><span>Save</span></button>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: its word goes on a phone only",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => { const s = document.createElement('style'); s.textContent = \"@media(max-width:700px){.zz span{display:none}}\"; document.head.append(s); const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<button type=\\\"button\\\" class=\\\"zz\\\" style=\\\"width:44px;height:44px\\\"><svg viewBox=\\\"0 0 24 24\\\" aria-hidden=\\\"true\\\"></svg><span>Save</span></button>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: the seventh of a kind is faint",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => { const s = document.createElement('style'); s.textContent = \".zz[data-tint=\\\"6\\\"]{color:#444}\"; document.head.append(s); const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<div><b class=\\\"zz\\\" data-tint=\\\"0\\\">Tint 0</b> <b class=\\\"zz\\\" data-tint=\\\"1\\\">Tint 1</b> <b class=\\\"zz\\\" data-tint=\\\"2\\\">Tint 2</b> <b class=\\\"zz\\\" data-tint=\\\"3\\\">Tint 3</b> <b class=\\\"zz\\\" data-tint=\\\"4\\\">Tint 4</b> <b class=\\\"zz\\\" data-tint=\\\"5\\\">Tint 5</b> <b class=\\\"zz\\\" data-tint=\\\"6\\\">Tint 6</b> </div>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: the seventh of a kind is faint",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => { const s = document.createElement('style'); s.textContent = \".zz[data-tint=\\\"6\\\"]{color:#444}\"; document.head.append(s); const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<div><b class=\\\"zz\\\" data-tint=\\\"0\\\">Tint 0</b> <b class=\\\"zz\\\" data-tint=\\\"1\\\">Tint 1</b> <b class=\\\"zz\\\" data-tint=\\\"2\\\">Tint 2</b> <b class=\\\"zz\\\" data-tint=\\\"3\\\">Tint 3</b> <b class=\\\"zz\\\" data-tint=\\\"4\\\">Tint 4</b> <b class=\\\"zz\\\" data-tint=\\\"5\\\">Tint 5</b> <b class=\\\"zz\\\" data-tint=\\\"6\\\">Tint 6</b> </div>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a box cut off by a fold with overflow clip",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => {  const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<div style=\\\"overflow:clip;border:1px solid\\\"><button type=\\\"button\\\" style=\\\"width:700px;height:44px;text-align:right\\\">Save</button></div>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a box cut off by a fold with overflow clip",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => {  const at = document.querySelector(\"#a-long-heading .ex-stage .piu-panel .part:last-child\"); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<div style=\\\"overflow:clip;border:1px solid\\\"><button type=\\\"button\\\" style=\\\"width:700px;height:44px;text-align:right\\\">Save</button></div>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: faint words on a chart card, in the last example",
+  "page": "Loading",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => {  const all = document.querySelectorAll(\".duo-stage\"), at = all[all.length - 1]; if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<article class=\\\"piu-chart\\\" style=\\\"min-height:120px\\\"><div class=\\\"foot\\\"><span class=\\\"start\\\" style=\\\"color:#4a4a4a\\\">Faint further down</span></div></article>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: faint words on a chart card, in the last example",
+  "page": "Loading",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => {  const all = document.querySelectorAll(\".duo-stage\"), at = all[all.length - 1]; if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<article class=\\\"piu-chart\\\" style=\\\"min-height:120px\\\"><div class=\\\"foot\\\"><span class=\\\"start\\\" style=\\\"color:#4a4a4a\\\">Faint further down</span></div></article>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: faint words on a chart tile, further down",
+  "page": "Loading",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => {  const all = document.querySelectorAll(\".duo-stage\"), at = all[all.length - 1]; if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<a class=\\\"piu-tile\\\" href=\\\"#\\\"><b style=\\\"color:#4a4a4a;position:relative\\\">Faint tile</b></a>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: faint words on a chart tile, further down",
+  "page": "Loading",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => {  const all = document.querySelectorAll(\".duo-stage\"), at = all[all.length - 1]; if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<a class=\\\"piu-tile\\\" href=\\\"#\\\"><b style=\\\"color:#4a4a4a;position:relative\\\">Faint tile</b></a>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: the card as it is in RISE only",
+  "page": "Loading",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => { const s = document.createElement('style'); s.textContent = \"html[data-mix=rise] .piu-chart .zz{color:#4a4a4a}\"; document.head.append(s); const all = document.querySelectorAll(\".duo-stage\"), at = all[all.length - 1]; if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<article class=\\\"piu-chart\\\" style=\\\"min-height:120px\\\"><div class=\\\"foot\\\"><span class=\\\"start zz\\\">Faint in RISE</span></div></article>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: the card as it is in RISE only",
+  "page": "Loading",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => { const s = document.createElement('style'); s.textContent = \"html[data-mix=rise] .piu-chart .zz{color:#4a4a4a}\"; document.head.append(s); const all = document.querySelectorAll(\".duo-stage\"), at = all[all.length - 1]; if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', \"<article class=\\\"piu-chart\\\" style=\\\"min-height:120px\\\"><div class=\\\"foot\\\"><span class=\\\"start zz\\\">Faint in RISE</span></div></article>\"); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: an open box of the bar, 600 wide on a phone",
+  "page": "Button",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => { const h = document.querySelector('#hard'); h.style.cssText = 'width:600px;inset:100px auto auto 12px'; h.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: an open box of the bar, 600 wide on a phone",
+  "page": "Button",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => { const h = document.querySelector('#hard'); h.style.cssText = 'width:600px;inset:100px auto auto 12px'; h.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: an open help box with something 600 wide in it",
+  "page": "HelpTip",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => { const box = document.querySelector('.pg-two > figure:last-child .piu-help'); box.insertAdjacentHTML('beforeend', '<div style=\"width:600px;height:20px\">Wide</div>'); box.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: an open help box with something 600 wide in it",
+  "page": "HelpTip",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => { const box = document.querySelector('.pg-two > figure:last-child .piu-help'); box.insertAdjacentHTML('beforeend', '<div style=\"width:600px;height:20px\">Wide</div>'); box.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a chart card with a line of badges wider than the card",
+  "page": "Loading",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector('.ex-stage').insertAdjacentHTML('beforeend', '<article class=\"piu-chart\" style=\"width:200px;min-height:120px\"><div class=\"foot\"><span style=\"display:flex;gap:8px\">' + '<span class=\"piu-tag\" style=\"flex:none\">In your top 50</span>'.repeat(4) + '</span></div></article>'); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a chart card with a line of badges wider than the card",
+  "page": "Loading",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => { document.querySelector('.ex-stage').insertAdjacentHTML('beforeend', '<article class=\"piu-chart\" style=\"width:200px;min-height:120px\"><div class=\"foot\"><span style=\"display:flex;gap:8px\">' + '<span class=\"piu-tag\" style=\"flex:none\">In your top 50</span>'.repeat(4) + '</span></div></article>'); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: the Tab key in an open dialog goes past a button",
+  "page": "Button",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector('#find-btn').click(); document.querySelector('#find-list').insertAdjacentHTML('beforebegin', '<button type=\"button\" class=\"shy\" onfocus=\"this.blur()\">Shy</button>'); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: the Tab key in an open dialog goes past a button",
+  "page": "Button",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => { document.querySelector('#find-btn').click(); document.querySelector('#find-list').insertAdjacentHTML('beforebegin', '<button type=\"button\" class=\"shy\" onfocus=\"this.blur()\">Shy</button>'); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: its example is empty",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => { document.querySelectorAll('.ex-stage, .duo-stage').forEach(s => s.replaceChildren()); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: its example is empty",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => { document.querySelectorAll('.ex-stage, .duo-stage').forEach(s => s.replaceChildren()); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: its example is empty",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Safari",
+  "script": "() => { document.querySelectorAll('.ex-stage, .duo-stage').forEach(s => s.replaceChildren()); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: its example is empty",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => { document.querySelectorAll('.ex-stage, .duo-stage').forEach(s => s.replaceChildren()); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good dialog, open",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<dialog class=\\\"piu-dialog\\\" id=\\\"zz\\\" closedby=\\\"any\\\" aria-labelledby=\\\"zz-t\\\"><span class=\\\"grab\\\" aria-hidden=\\\"true\\\"></span><div class=\\\"head\\\"><div class=\\\"titles\\\"><h2 class=\\\"piu-h2\\\" id=\\\"zz-t\\\" tabindex=\\\"-1\\\">Record a score</h2></div><button class=\\\"piu-iconbtn\\\" type=\\\"button\\\" aria-label=\\\"Close\\\" data-size=\\\"small\\\"><svg viewBox=\\\"0 0 24 24\\\" class=\\\"piu-icon\\\" aria-hidden=\\\"true\\\"><path d=\\\"M19 6.41 17.59 5 12 10.59\\\"/></svg></button></div><div class=\\\"body\\\"><p class=\\\"piu-text\\\">Two hundred charts.</p></div><div class=\\\"foot\\\"><button type=\\\"button\\\" class=\\\"piu-btn\\\" data-kind=\\\"primary\\\"><span class=\\\"label\\\">Save</span></button></div></dialog>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good dialog, open",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<dialog class=\\\"piu-dialog\\\" id=\\\"zz\\\" closedby=\\\"any\\\" aria-labelledby=\\\"zz-t\\\"><span class=\\\"grab\\\" aria-hidden=\\\"true\\\"></span><div class=\\\"head\\\"><div class=\\\"titles\\\"><h2 class=\\\"piu-h2\\\" id=\\\"zz-t\\\" tabindex=\\\"-1\\\">Record a score</h2></div><button class=\\\"piu-iconbtn\\\" type=\\\"button\\\" aria-label=\\\"Close\\\" data-size=\\\"small\\\"><svg viewBox=\\\"0 0 24 24\\\" class=\\\"piu-icon\\\" aria-hidden=\\\"true\\\"><path d=\\\"M19 6.41 17.59 5 12 10.59\\\"/></svg></button></div><div class=\\\"body\\\"><p class=\\\"piu-text\\\">Two hundred charts.</p></div><div class=\\\"foot\\\"><button type=\\\"button\\\" class=\\\"piu-btn\\\" data-kind=\\\"primary\\\"><span class=\\\"label\\\">Save</span></button></div></dialog>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good dialog, open",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Safari",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<dialog class=\\\"piu-dialog\\\" id=\\\"zz\\\" closedby=\\\"any\\\" aria-labelledby=\\\"zz-t\\\"><span class=\\\"grab\\\" aria-hidden=\\\"true\\\"></span><div class=\\\"head\\\"><div class=\\\"titles\\\"><h2 class=\\\"piu-h2\\\" id=\\\"zz-t\\\" tabindex=\\\"-1\\\">Record a score</h2></div><button class=\\\"piu-iconbtn\\\" type=\\\"button\\\" aria-label=\\\"Close\\\" data-size=\\\"small\\\"><svg viewBox=\\\"0 0 24 24\\\" class=\\\"piu-icon\\\" aria-hidden=\\\"true\\\"><path d=\\\"M19 6.41 17.59 5 12 10.59\\\"/></svg></button></div><div class=\\\"body\\\"><p class=\\\"piu-text\\\">Two hundred charts.</p></div><div class=\\\"foot\\\"><button type=\\\"button\\\" class=\\\"piu-btn\\\" data-kind=\\\"primary\\\"><span class=\\\"label\\\">Save</span></button></div></dialog>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good dialog, open",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<dialog class=\\\"piu-dialog\\\" id=\\\"zz\\\" closedby=\\\"any\\\" aria-labelledby=\\\"zz-t\\\"><span class=\\\"grab\\\" aria-hidden=\\\"true\\\"></span><div class=\\\"head\\\"><div class=\\\"titles\\\"><h2 class=\\\"piu-h2\\\" id=\\\"zz-t\\\" tabindex=\\\"-1\\\">Record a score</h2></div><button class=\\\"piu-iconbtn\\\" type=\\\"button\\\" aria-label=\\\"Close\\\" data-size=\\\"small\\\"><svg viewBox=\\\"0 0 24 24\\\" class=\\\"piu-icon\\\" aria-hidden=\\\"true\\\"><path d=\\\"M19 6.41 17.59 5 12 10.59\\\"/></svg></button></div><div class=\\\"body\\\"><p class=\\\"piu-text\\\">Two hundred charts.</p></div><div class=\\\"foot\\\"><button type=\\\"button\\\" class=\\\"piu-btn\\\" data-kind=\\\"primary\\\"><span class=\\\"label\\\">Save</span></button></div></dialog>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good large dialog, open",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<dialog class=\\\"piu-dialog\\\" id=\\\"zz\\\" closedby=\\\"any\\\" aria-labelledby=\\\"zz-t\\\" data-width=\\\"large\\\"><span class=\\\"grab\\\" aria-hidden=\\\"true\\\"></span><div class=\\\"head\\\"><div class=\\\"titles\\\"><h2 class=\\\"piu-h2\\\" id=\\\"zz-t\\\" tabindex=\\\"-1\\\">Record a score</h2></div><button class=\\\"piu-iconbtn\\\" type=\\\"button\\\" aria-label=\\\"Close\\\" data-size=\\\"small\\\"><svg viewBox=\\\"0 0 24 24\\\" class=\\\"piu-icon\\\" aria-hidden=\\\"true\\\"><path d=\\\"M19 6.41 17.59 5 12 10.59\\\"/></svg></button></div><div class=\\\"body\\\"><p class=\\\"piu-text\\\">Two hundred charts.</p></div><div class=\\\"foot\\\"><button type=\\\"button\\\" class=\\\"piu-btn\\\" data-kind=\\\"primary\\\"><span class=\\\"label\\\">Save</span></button></div></dialog>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good large dialog, open",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Safari",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<dialog class=\\\"piu-dialog\\\" id=\\\"zz\\\" closedby=\\\"any\\\" aria-labelledby=\\\"zz-t\\\" data-width=\\\"large\\\"><span class=\\\"grab\\\" aria-hidden=\\\"true\\\"></span><div class=\\\"head\\\"><div class=\\\"titles\\\"><h2 class=\\\"piu-h2\\\" id=\\\"zz-t\\\" tabindex=\\\"-1\\\">Record a score</h2></div><button class=\\\"piu-iconbtn\\\" type=\\\"button\\\" aria-label=\\\"Close\\\" data-size=\\\"small\\\"><svg viewBox=\\\"0 0 24 24\\\" class=\\\"piu-icon\\\" aria-hidden=\\\"true\\\"><path d=\\\"M19 6.41 17.59 5 12 10.59\\\"/></svg></button></div><div class=\\\"body\\\"><p class=\\\"piu-text\\\">Two hundred charts.</p></div><div class=\\\"foot\\\"><button type=\\\"button\\\" class=\\\"piu-btn\\\" data-kind=\\\"primary\\\"><span class=\\\"label\\\">Save</span></button></div></dialog>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good dialog at the side, open",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<dialog class=\\\"piu-dialog\\\" id=\\\"zz\\\" closedby=\\\"any\\\" aria-labelledby=\\\"zz-t\\\" data-side=\\\"right\\\"><span class=\\\"grab\\\" aria-hidden=\\\"true\\\"></span><div class=\\\"head\\\"><div class=\\\"titles\\\"><h2 class=\\\"piu-h2\\\" id=\\\"zz-t\\\" tabindex=\\\"-1\\\">Record a score</h2></div><button class=\\\"piu-iconbtn\\\" type=\\\"button\\\" aria-label=\\\"Close\\\" data-size=\\\"small\\\"><svg viewBox=\\\"0 0 24 24\\\" class=\\\"piu-icon\\\" aria-hidden=\\\"true\\\"><path d=\\\"M19 6.41 17.59 5 12 10.59\\\"/></svg></button></div><div class=\\\"body\\\"><p class=\\\"piu-text\\\">Two hundred charts.</p></div><div class=\\\"foot\\\"><button type=\\\"button\\\" class=\\\"piu-btn\\\" data-kind=\\\"primary\\\"><span class=\\\"label\\\">Save</span></button></div></dialog>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a dialog with something 600 wide in it",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<dialog class=\\\"piu-dialog\\\" id=\\\"zz\\\" closedby=\\\"any\\\" aria-labelledby=\\\"zz-t\\\"><span class=\\\"grab\\\" aria-hidden=\\\"true\\\"></span><div class=\\\"head\\\"><div class=\\\"titles\\\"><h2 class=\\\"piu-h2\\\" id=\\\"zz-t\\\" tabindex=\\\"-1\\\">Record a score</h2></div><button class=\\\"piu-iconbtn\\\" type=\\\"button\\\" aria-label=\\\"Close\\\" data-size=\\\"small\\\"><svg viewBox=\\\"0 0 24 24\\\" class=\\\"piu-icon\\\" aria-hidden=\\\"true\\\"><path d=\\\"M19 6.41 17.59 5 12 10.59\\\"/></svg></button></div><div class=\\\"body\\\"><div style=\\\"width:600px;height:44px;background:#357\\\">Wide</div></div><div class=\\\"foot\\\"><button type=\\\"button\\\" class=\\\"piu-btn\\\" data-kind=\\\"primary\\\"><span class=\\\"label\\\">Save</span></button></div></dialog>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a dialog with something 600 wide in it",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<dialog class=\\\"piu-dialog\\\" id=\\\"zz\\\" closedby=\\\"any\\\" aria-labelledby=\\\"zz-t\\\"><span class=\\\"grab\\\" aria-hidden=\\\"true\\\"></span><div class=\\\"head\\\"><div class=\\\"titles\\\"><h2 class=\\\"piu-h2\\\" id=\\\"zz-t\\\" tabindex=\\\"-1\\\">Record a score</h2></div><button class=\\\"piu-iconbtn\\\" type=\\\"button\\\" aria-label=\\\"Close\\\" data-size=\\\"small\\\"><svg viewBox=\\\"0 0 24 24\\\" class=\\\"piu-icon\\\" aria-hidden=\\\"true\\\"><path d=\\\"M19 6.41 17.59 5 12 10.59\\\"/></svg></button></div><div class=\\\"body\\\"><div style=\\\"width:600px;height:44px;background:#357\\\">Wide</div></div><div class=\\\"foot\\\"><button type=\\\"button\\\" class=\\\"piu-btn\\\" data-kind=\\\"primary\\\"><span class=\\\"label\\\">Save</span></button></div></dialog>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a dialog with a button that loses the focus",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<dialog class=\\\"piu-dialog\\\" id=\\\"zz\\\" closedby=\\\"any\\\" aria-labelledby=\\\"zz-t\\\"><span class=\\\"grab\\\" aria-hidden=\\\"true\\\"></span><div class=\\\"head\\\"><div class=\\\"titles\\\"><h2 class=\\\"piu-h2\\\" id=\\\"zz-t\\\" tabindex=\\\"-1\\\">Record a score</h2></div><button class=\\\"piu-iconbtn\\\" type=\\\"button\\\" aria-label=\\\"Close\\\" data-size=\\\"small\\\"><svg viewBox=\\\"0 0 24 24\\\" class=\\\"piu-icon\\\" aria-hidden=\\\"true\\\"><path d=\\\"M19 6.41 17.59 5 12 10.59\\\"/></svg></button></div><div class=\\\"body\\\"><button type=\\\"button\\\" class=\\\"shy\\\" onfocus=\\\"this.blur()\\\" style=\\\"min-height:44px\\\">Shy</button></div><div class=\\\"foot\\\"><button type=\\\"button\\\" class=\\\"piu-btn\\\" data-kind=\\\"primary\\\"><span class=\\\"label\\\">Save</span></button></div></dialog>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a dialog with a button that loses the focus",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<dialog class=\\\"piu-dialog\\\" id=\\\"zz\\\" closedby=\\\"any\\\" aria-labelledby=\\\"zz-t\\\"><span class=\\\"grab\\\" aria-hidden=\\\"true\\\"></span><div class=\\\"head\\\"><div class=\\\"titles\\\"><h2 class=\\\"piu-h2\\\" id=\\\"zz-t\\\" tabindex=\\\"-1\\\">Record a score</h2></div><button class=\\\"piu-iconbtn\\\" type=\\\"button\\\" aria-label=\\\"Close\\\" data-size=\\\"small\\\"><svg viewBox=\\\"0 0 24 24\\\" class=\\\"piu-icon\\\" aria-hidden=\\\"true\\\"><path d=\\\"M19 6.41 17.59 5 12 10.59\\\"/></svg></button></div><div class=\\\"body\\\"><button type=\\\"button\\\" class=\\\"shy\\\" onfocus=\\\"this.blur()\\\" style=\\\"min-height:44px\\\">Shy</button></div><div class=\\\"foot\\\"><button type=\\\"button\\\" class=\\\"piu-btn\\\" data-kind=\\\"primary\\\"><span class=\\\"label\\\">Save</span></button></div></dialog>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good menu, open",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<div class=\\\"piu-float piu-menu\\\" popover id=\\\"zz\\\" role=\\\"menu\\\" aria-label=\\\"More\\\"><button type=\\\"button\\\" role=\\\"menuitem\\\"><span>Copy the address</span></button></div>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good menu, open",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<div class=\\\"piu-float piu-menu\\\" popover id=\\\"zz\\\" role=\\\"menu\\\" aria-label=\\\"More\\\"><button type=\\\"button\\\" role=\\\"menuitem\\\"><span>Copy the address</span></button></div>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good menu, open",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Safari",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<div class=\\\"piu-float piu-menu\\\" popover id=\\\"zz\\\" role=\\\"menu\\\" aria-label=\\\"More\\\"><button type=\\\"button\\\" role=\\\"menuitem\\\"><span>Copy the address</span></button></div>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good menu, open",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<div class=\\\"piu-float piu-menu\\\" popover id=\\\"zz\\\" role=\\\"menu\\\" aria-label=\\\"More\\\"><button type=\\\"button\\\" role=\\\"menuitem\\\"><span>Copy the address</span></button></div>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a menu 600 wide, open",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<div class=\\\"piu-float piu-menu\\\" popover id=\\\"zz\\\" role=\\\"menu\\\" aria-label=\\\"More\\\" style=\\\"width:600px;max-width:none\\\"><button type=\\\"button\\\" role=\\\"menuitem\\\"><span>Copy the address</span></button></div>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a menu 600 wide, open",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<div class=\\\"piu-float piu-menu\\\" popover id=\\\"zz\\\" role=\\\"menu\\\" aria-label=\\\"More\\\" style=\\\"width:600px;max-width:none\\\"><button type=\\\"button\\\" role=\\\"menuitem\\\"><span>Copy the address</span></button></div>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a menu with a row wider than it, open",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<div class=\\\"piu-float piu-menu\\\" popover id=\\\"zz\\\" role=\\\"menu\\\" aria-label=\\\"More\\\"><button type=\\\"button\\\" role=\\\"menuitem\\\" style=\\\"width:600px\\\"><span>Copy the address</span></button></div>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "BAD, so it should be named: a menu with a row wider than it, open",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => { document.querySelector(\"#no-box-in-a-box .duo-stage\").insertAdjacentHTML('beforeend', \"<div class=\\\"piu-float piu-menu\\\" popover id=\\\"zz\\\" role=\\\"menu\\\" aria-label=\\\"More\\\"><button type=\\\"button\\\" role=\\\"menuitem\\\" style=\\\"width:600px\\\"><span>Copy the address</span></button></div>\"); const z = document.querySelector('#zz'); z.matches('dialog') ? z.showModal() : z.showPopover(); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good menu, opened by its button",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector('#no-box-in-a-box .duo-stage').insertAdjacentHTML('beforeend', \"<button type=\\\"button\\\" class=\\\"piu-btn\\\" id=\\\"zzb\\\" popovertarget=\\\"zz\\\" aria-expanded=\\\"false\\\" aria-haspopup=\\\"menu\\\"><span class=\\\"label\\\">More</span></button><div class=\\\"piu-float piu-menu\\\" popover id=\\\"zz\\\" role=\\\"menu\\\" aria-label=\\\"More\\\"><button type=\\\"button\\\" role=\\\"menuitem\\\"><span>Copy the address</span></button><button type=\\\"button\\\" role=\\\"menuitem\\\"><span>Share</span></button></div>\"); document.querySelector('#zzb').click(); if (!document.querySelector('#zz').matches(':popover-open, :modal')) throw new Error('it did not open'); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good menu, opened by its button",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector('#no-box-in-a-box .duo-stage').insertAdjacentHTML('beforeend', \"<button type=\\\"button\\\" class=\\\"piu-btn\\\" id=\\\"zzb\\\" popovertarget=\\\"zz\\\" aria-expanded=\\\"false\\\" aria-haspopup=\\\"menu\\\"><span class=\\\"label\\\">More</span></button><div class=\\\"piu-float piu-menu\\\" popover id=\\\"zz\\\" role=\\\"menu\\\" aria-label=\\\"More\\\"><button type=\\\"button\\\" role=\\\"menuitem\\\"><span>Copy the address</span></button><button type=\\\"button\\\" role=\\\"menuitem\\\"><span>Share</span></button></div>\"); document.querySelector('#zzb').click(); if (!document.querySelector('#zz').matches(':popover-open, :modal')) throw new Error('it did not open'); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good menu, opened by its button",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Safari",
+  "script": "() => { document.querySelector('#no-box-in-a-box .duo-stage').insertAdjacentHTML('beforeend', \"<button type=\\\"button\\\" class=\\\"piu-btn\\\" id=\\\"zzb\\\" popovertarget=\\\"zz\\\" aria-expanded=\\\"false\\\" aria-haspopup=\\\"menu\\\"><span class=\\\"label\\\">More</span></button><div class=\\\"piu-float piu-menu\\\" popover id=\\\"zz\\\" role=\\\"menu\\\" aria-label=\\\"More\\\"><button type=\\\"button\\\" role=\\\"menuitem\\\"><span>Copy the address</span></button><button type=\\\"button\\\" role=\\\"menuitem\\\"><span>Share</span></button></div>\"); document.querySelector('#zzb').click(); if (!document.querySelector('#zz').matches(':popover-open, :modal')) throw new Error('it did not open'); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good menu, opened by its button",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => { document.querySelector('#no-box-in-a-box .duo-stage').insertAdjacentHTML('beforeend', \"<button type=\\\"button\\\" class=\\\"piu-btn\\\" id=\\\"zzb\\\" popovertarget=\\\"zz\\\" aria-expanded=\\\"false\\\" aria-haspopup=\\\"menu\\\"><span class=\\\"label\\\">More</span></button><div class=\\\"piu-float piu-menu\\\" popover id=\\\"zz\\\" role=\\\"menu\\\" aria-label=\\\"More\\\"><button type=\\\"button\\\" role=\\\"menuitem\\\"><span>Copy the address</span></button><button type=\\\"button\\\" role=\\\"menuitem\\\"><span>Share</span></button></div>\"); document.querySelector('#zzb').click(); if (!document.querySelector('#zz').matches(':popover-open, :modal')) throw new Error('it did not open'); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good dialog, opened by its button",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector('#no-box-in-a-box .duo-stage').insertAdjacentHTML('beforeend', \"<button type=\\\"button\\\" class=\\\"piu-btn\\\" id=\\\"zzb\\\" commandfor=\\\"zz\\\" command=\\\"show-modal\\\"><span class=\\\"label\\\">Record</span></button><dialog class=\\\"piu-dialog\\\" id=\\\"zz\\\" closedby=\\\"any\\\" aria-labelledby=\\\"zz-t\\\"><span class=\\\"grab\\\" aria-hidden=\\\"true\\\"></span><div class=\\\"head\\\"><div class=\\\"titles\\\"><h2 class=\\\"piu-h2\\\" id=\\\"zz-t\\\" tabindex=\\\"-1\\\">Record a score</h2></div></div><div class=\\\"body\\\"><p class=\\\"piu-text\\\">Two hundred charts.</p></div><div class=\\\"foot\\\"><button type=\\\"button\\\" class=\\\"piu-btn\\\" data-kind=\\\"primary\\\"><span class=\\\"label\\\">Save</span></button></div></dialog>\"); document.querySelector('#zzb').click(); if (!document.querySelector('#zz').matches(':popover-open, :modal')) throw new Error('it did not open'); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good dialog, opened by its button",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector('#no-box-in-a-box .duo-stage').insertAdjacentHTML('beforeend', \"<button type=\\\"button\\\" class=\\\"piu-btn\\\" id=\\\"zzb\\\" commandfor=\\\"zz\\\" command=\\\"show-modal\\\"><span class=\\\"label\\\">Record</span></button><dialog class=\\\"piu-dialog\\\" id=\\\"zz\\\" closedby=\\\"any\\\" aria-labelledby=\\\"zz-t\\\"><span class=\\\"grab\\\" aria-hidden=\\\"true\\\"></span><div class=\\\"head\\\"><div class=\\\"titles\\\"><h2 class=\\\"piu-h2\\\" id=\\\"zz-t\\\" tabindex=\\\"-1\\\">Record a score</h2></div></div><div class=\\\"body\\\"><p class=\\\"piu-text\\\">Two hundred charts.</p></div><div class=\\\"foot\\\"><button type=\\\"button\\\" class=\\\"piu-btn\\\" data-kind=\\\"primary\\\"><span class=\\\"label\\\">Save</span></button></div></dialog>\"); document.querySelector('#zzb').click(); if (!document.querySelector('#zz').matches(':popover-open, :modal')) throw new Error('it did not open'); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good dialog, opened by its button",
+  "page": "Panel",
+  "width": 1280,
+  "engine": "Safari",
+  "script": "() => { document.querySelector('#no-box-in-a-box .duo-stage').insertAdjacentHTML('beforeend', \"<button type=\\\"button\\\" class=\\\"piu-btn\\\" id=\\\"zzb\\\" commandfor=\\\"zz\\\" command=\\\"show-modal\\\"><span class=\\\"label\\\">Record</span></button><dialog class=\\\"piu-dialog\\\" id=\\\"zz\\\" closedby=\\\"any\\\" aria-labelledby=\\\"zz-t\\\"><span class=\\\"grab\\\" aria-hidden=\\\"true\\\"></span><div class=\\\"head\\\"><div class=\\\"titles\\\"><h2 class=\\\"piu-h2\\\" id=\\\"zz-t\\\" tabindex=\\\"-1\\\">Record a score</h2></div></div><div class=\\\"body\\\"><p class=\\\"piu-text\\\">Two hundred charts.</p></div><div class=\\\"foot\\\"><button type=\\\"button\\\" class=\\\"piu-btn\\\" data-kind=\\\"primary\\\"><span class=\\\"label\\\">Save</span></button></div></dialog>\"); document.querySelector('#zzb').click(); if (!document.querySelector('#zz').matches(':popover-open, :modal')) throw new Error('it did not open'); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a good dialog, opened by its button",
+  "page": "Panel",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => { document.querySelector('#no-box-in-a-box .duo-stage').insertAdjacentHTML('beforeend', \"<button type=\\\"button\\\" class=\\\"piu-btn\\\" id=\\\"zzb\\\" commandfor=\\\"zz\\\" command=\\\"show-modal\\\"><span class=\\\"label\\\">Record</span></button><dialog class=\\\"piu-dialog\\\" id=\\\"zz\\\" closedby=\\\"any\\\" aria-labelledby=\\\"zz-t\\\"><span class=\\\"grab\\\" aria-hidden=\\\"true\\\"></span><div class=\\\"head\\\"><div class=\\\"titles\\\"><h2 class=\\\"piu-h2\\\" id=\\\"zz-t\\\" tabindex=\\\"-1\\\">Record a score</h2></div></div><div class=\\\"body\\\"><p class=\\\"piu-text\\\">Two hundred charts.</p></div><div class=\\\"foot\\\"><button type=\\\"button\\\" class=\\\"piu-btn\\\" data-kind=\\\"primary\\\"><span class=\\\"label\\\">Save</span></button></div></dialog>\"); document.querySelector('#zzb').click(); if (!document.querySelector('#zz').matches(':popover-open, :modal')) throw new Error('it did not open'); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: the help box of this pull request, opened by its word",
+  "page": "HelpTip",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector('.pg-two > figure:last-child .piu-term').click(); if (!document.querySelector('.piu-help:popover-open')) throw new Error('it did not open'); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: the help box of this pull request, opened by its word",
+  "page": "HelpTip",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector('.pg-two > figure:last-child .piu-term').click(); if (!document.querySelector('.piu-help:popover-open')) throw new Error('it did not open'); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: the help box of this pull request, opened by its word",
+  "page": "HelpTip",
+  "width": 1280,
+  "engine": "Safari",
+  "script": "() => { document.querySelector('.pg-two > figure:last-child .piu-term').click(); if (!document.querySelector('.piu-help:popover-open')) throw new Error('it did not open'); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: the help box of this pull request, opened by its word",
+  "page": "HelpTip",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => { document.querySelector('.pg-two > figure:last-child .piu-term').click(); if (!document.querySelector('.piu-help:popover-open')) throw new Error('it did not open'); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a help box with a link in it, opened by its mark",
+  "page": "HelpTip",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector('.pg-two > figure:last-child .piu-help .pad').insertAdjacentHTML('beforeend', '<a href=\"/PumbilityCalculator\">How it works</a>'); document.querySelector('.pg-two > figure:last-child .piu-term').click(); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a help box with a link in it, opened by its mark",
+  "page": "HelpTip",
+  "width": 390,
+  "engine": "Chrome",
+  "script": "() => { document.querySelector('.pg-two > figure:last-child .piu-help .pad').insertAdjacentHTML('beforeend', '<a href=\"/PumbilityCalculator\">How it works</a>'); document.querySelector('.pg-two > figure:last-child .piu-term').click(); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a help box with a link in it, opened by its mark",
+  "page": "HelpTip",
+  "width": 1280,
+  "engine": "Safari",
+  "script": "() => { document.querySelector('.pg-two > figure:last-child .piu-help .pad').insertAdjacentHTML('beforeend', '<a href=\"/PumbilityCalculator\">How it works</a>'); document.querySelector('.pg-two > figure:last-child .piu-term').click(); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a help box with a link in it, opened by its mark",
+  "page": "HelpTip",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => { document.querySelector('.pg-two > figure:last-child .piu-help .pad').insertAdjacentHTML('beforeend', '<a href=\"/PumbilityCalculator\">How it works</a>'); document.querySelector('.pg-two > figure:last-child .piu-term').click(); }",
+  "patience": null
+ }
+]

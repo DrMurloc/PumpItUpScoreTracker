@@ -176,6 +176,12 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
         await foreach (var pass in passes.WithCancellation(cancellationToken)) yield return pass;
     }
 
+    public async Task<int> CountPlays(Guid userId, CancellationToken cancellationToken = default)
+    {
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        return await database.Set<ScoreEventJournalEntity>().CountAsync(e => e.UserId == userId, cancellationToken);
+    }
+
     public async Task<IReadOnlyList<ScoreJournalEntry>> GetLastDatedPlaysBefore(MixEnum mix, DateTimeOffset moment,
         Guid? userId = null, CancellationToken cancellationToken = default)
     {

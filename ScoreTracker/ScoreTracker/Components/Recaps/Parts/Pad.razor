@@ -52,6 +52,7 @@
     private const int WordsAt = 152;
     private const int TopOfTheFace = 113;
     private const double TwoLinesReachUp = .76;
+    private const double WiderGapInEnglish = 22;
 
     private static readonly Lens InFrontOfYou = new();
     private static readonly IReadOnlyList<Spot> Button = PanelShapes.Octagon(6, 12);
@@ -88,7 +89,12 @@
     {
         var scale = Seen.ScaleAt(WordsAt);
         var tallest = lines.Count > 1 ? Math.Min(scale * 27, RoomAboveTheWords / TwoLinesReachUp) : scale * 32;
-        return Math.Min(tallest, scale * 70 / (lines.Max(TitleFace.WidthOf) / 100 * 1.07));
+        return Math.Min(tallest, scale * 70 / (lines.Max(WidthOf) / 100 * 1.07));
+    }
+
+    private double WidthOf(string line)
+    {
+        return TitleFace.WidthOf(line) + (Recap.Words.IsEnglish ? WiderGapInEnglish * line.Count(letter => letter == '\u00a0') : 0);
     }
 
     private string PlaceOf(int line)

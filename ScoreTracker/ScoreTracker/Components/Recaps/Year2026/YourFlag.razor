@@ -50,11 +50,11 @@
                         @if (_places.Count > 1)
                         {
                             var place = IndexOf(name);
-                            <label>@name<input type="radio" name="flag-board" value="@place" checked="@(place == 0)" /></label>
+                            <label><Say Text="@name" /><input type="radio" name="flag-board" value="@place" checked="@(place == 0)" /></label>
                         }
                         else
                         {
-                            <b class="v v-label on">@name</b>
+                            <b class="v v-label on"><Say Text="@name" /></b>
                         }
                     </Label>
                 </Say>

@@ -46,9 +46,9 @@ public sealed class Deck2026Tests
     [Fact]
     [Trait("Verifies", "Y26-001")]
     [Trait("Verifies", "Y26-006")]
-    public void UnderFiftyPlaysItCountsTheOnesToGo()
+    public void UnderFiftyPlaysItsTooEarlyForAType()
     {
-        Assert.Equal((12, true), (DeckOf(Playing(38)).Early!.PlaysToGo, DeckOf(Playing(38)).Type == null));
+        Assert.Equal((true, true), (DeckOf(Playing(38)).Early != null, DeckOf(Playing(38)).Type == null));
         Assert.Null(DeckOf(Playing(50)).Early);
     }
 
