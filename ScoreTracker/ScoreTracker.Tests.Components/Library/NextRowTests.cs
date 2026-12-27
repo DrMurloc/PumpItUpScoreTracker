@@ -69,7 +69,11 @@ public sealed class NextRowTests : ComponentTestBase
         [typeof(ConfirmButton)] = [("Question", "Ban Haneul from Bay Area Pump?", "Delete “Finals”?"), ("Yes", "Ban Haneul", "Delete preset"), ("Note", "They can’t rejoin until someone lifts it.", null), ("Icon", null, IconName.Delete), ("ChildContent", (RenderFragment)(b => b.AddContent(0, "Ban")), null)],
         [typeof(CopyButton)] = [("Label", "Copy link", "Copy invite link"), ("Text", "https://example.com/7", "https://example.com/8"), ("IconOnly", true, false)],
         [typeof(ShareButton)] = [("Label", "Share", "Share this session"), ("Href", "/Charts/phoenix-2/odin/d23", null), ("Title", "Odin D23", null), ("IconOnly", false, true)],
-        [typeof(FolderPicker)] = [("Mix", MixEnum.Phoenix2, MixEnum.Rise), ("Value", new Folder(ChartType.Single, 21), new Folder(ChartType.HalfDouble, 12)), ("AllowAll", true, false)]
+        [typeof(FolderPicker)] = [("Mix", MixEnum.Phoenix2, MixEnum.Rise), ("Value", new Folder(ChartType.Single, 21), new Folder(ChartType.HalfDouble, 12)), ("AllowAll", true, false)],
+        [typeof(StatPicks<string>)] = [("Label", "What lights the map", "What lights the faces"), ("Items", new Choice<string>[] { new("played", "played") { Figure = "26" }, new("titles", "titles") { Figure = "+27" } }, new Choice<string>[] { new("played", "played"), new("passes", "passes") { Figure = "+647" } }), ("Value", "titles", "played")],
+        [typeof(DayBars)] = [("Days", SampleLights.Days(), SampleLights.Days(SampleStat.Titles)), ("Today", SampleLights.Today, SampleLights.Today.AddDays(1)), ("Value", 14, null), ("Earned", false, true)],
+        [typeof(AskBar)] = [("Title", "You’re not on the map yet.", "Where in the United States?"), ("CanWait", true, false)],
+        [typeof(FaceField<SampleMember>)] = [("Players", SampleLights.Crowd, SampleLights.FourFriends), ("Earned", null, "titles")]
     };
 
     public static TheoryData<string> Names() => new(Parts.Keys.Select(part => part.Name));

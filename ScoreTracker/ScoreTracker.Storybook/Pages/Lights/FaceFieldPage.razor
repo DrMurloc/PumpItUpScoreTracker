@@ -1,0 +1,54 @@
+<style>
+.pg-lines{width:100%}
+</style>
+
+<Example Of="typeof(Examples.FaceField.PressAFace)" Title="A community of 108. The last to play stands in the middle. Press a face, or beside one, or a small light." Live="true" />
+
+<Section Title="Three lights">
+    <p>The brightest ring is for today, the one in the mix’s own color for the last 7 days, and whoever played longer ago is a small light. Blue is you. A second ring says that the page shows them now.</p>
+</Section>
+
+<Section Title="Eight or fewer">
+    <p>Then there’s room for each to have a line: four weeks, and a light for every day they played.</p>
+    <Example Of="typeof(Examples.FaceField.FourFriends)" Live="true" />
+</Section>
+
+<Section Title="A stat is on">
+    <p>Whoever earned it shines in gold, and the others step back. Nobody moves, so an eye can stay where it was.</p>
+    <Example Of="typeof(Examples.FaceField.AStatIsOn)" />
+</Section>
+
+<Section Title="Nobody lately">
+    <p>In a quiet community everybody stands in rows, in the same light.</p>
+    <Example Of="typeof(Examples.FaceField.NobodyLately)" />
+</Section>
+
+<Section Title="With the stats and the days">
+    <p>All three on one page: a stat or a day changes who shines.</p>
+    <Example Of="typeof(Examples.FaceField.Together)" Live="true" />
+</Section>
+
+<Section Title="Every state of a line">
+    <States Min="300">
+        <State Label="Played today">@One(Friend(0))</State>
+        <State Label="In the last 7 days, and you">@One(Friend(1))</State>
+        <State Label="Longer ago">@One(Friend(2))</State>
+        <State Label="Never on this mix">@One(Friend(3))</State>
+        <State Label="Picked">@One(Friend(1) with { Picked = true })</State>
+        <State Label="Reached by keyboard">@One(Friend(2), held: "focus")</State>
+        <State Label="A stat is on">@One(Friend(1) with { Days = [20, 9, 5] }, "titles")</State>
+        <State Label="No connection" Note="when the page needs it"><div class="pg-lines" data-offline><FaceField T="SampleMember" Players="[Friend(2)]" OnPick="Nothing" /></div></State>
+    </States>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<FaceField Players="@SampleLights.Crowd.Take(40).ToArray()" />;
+
+    private static SampleMember Friend(int at) => SampleLights.FourFriends[at];
+
+    private static RenderFragment One(SampleMember friend, string? earned = null, string? held = null) => @<div class="pg-lines" data-held="@held" data-held-part="@(held == null ? null : "li > button")"><FaceField Players="[friend]" Earned="@earned" /></div>;
+
+    private static void Nothing()
+    {
+    }
+}

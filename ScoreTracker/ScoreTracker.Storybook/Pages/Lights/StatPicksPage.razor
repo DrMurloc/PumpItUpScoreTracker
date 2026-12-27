@@ -1,0 +1,56 @@
+<Example Of="typeof(Examples.StatPicks.PressOne)" Title="Press one, and press it again: it goes back to the first." Live="true" />
+
+<Section Title="What they cover">
+    <p>The time stands over them, and the way to the ranking across from it. Inside a place, its name comes first.</p>
+    <Example Of="typeof(Examples.StatPicks.InsideAPlace)" />
+</Section>
+
+<Section Title="On a phone">
+    <p>A thumb pulls them sideways. They stay where they were pulled to while the numbers change: play the days and see.</p>
+    <Example Of="typeof(Examples.StatPicks.OnAPhone)" Phone="true" Live="true" />
+</Section>
+
+<Section Title="Without a number">
+    <p>On a day when nobody cleared a folder, the word keeps its place, so nothing jumps while the days go by.</p>
+    <Example Of="typeof(Examples.StatPicks.OneWithoutANumber)" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="150">
+        <State Label="At rest">@One("nothing")</State>
+        <State Label="Under a mouse">@One("nothing", "hover")</State>
+        <State Label="Reached by keyboard">@One("nothing", "focus")</State>
+        <State Label="On, the first" Note="the mix’s own light">@One("played")</State>
+        <State Label="On, any other" Note="gold: somebody earned it">@Two("titles")</State>
+        <State Label="Without a number"><StatPicks Label="A day" Items="@([new Choice<string>("folders", "folders cleared")])" /></State>
+        <State Label="No connection" Note="when the page needs it"><span data-offline><StatPicks T="string" Label="A day" Items="[Played]" ValueChanged="Nothing" /></span></State>
+        <State Label="No connection" Note="when a script does it"><span data-offline>@One("nothing")</span></State>
+    </States>
+</Section>
+
+<Section Title="Without the server">
+    <p>Leave <code>ValueChanged</code> out, and a script of the page does the rest: it hears which one is on and hands over new numbers. One it leaves out goes away.</p>
+    <Snippet Of="StatPicks/FromAScript" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="A gain has its plus" Note="How many played is a count, so it has none.">@Two("played")</Do>
+        <Dont Title="A stat nobody earned" Note="For the last 7 days, leave it out."><StatPicks Label="A week" Items="@([Played, new Choice<string>("titles", "titles") { Figure = "0" }])" Value="@("played")" /></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly Choice<string> Played = new("played", "played") { Figure = "26" };
+    private static readonly Choice<string> Titles = new("titles", "titles") { Figure = "+27" };
+
+    internal static readonly RenderFragment Picture = @<StatPicks Label="What lights the faces" Items="@([Played, Titles, new Choice<string>("passes", "passes") { Figure = "+647" }])" Value="@("titles")"><Covers>Last 7 days</Covers></StatPicks>;
+
+    private static RenderFragment One(string on, string? held = null) => @<span data-held="@held" data-held-part="@(held == null ? null : "li > button")"><StatPicks Label="A week" Items="[Played]" Value="@on" /></span>;
+
+    private static RenderFragment Two(string on) => @<StatPicks Label="A week" Items="[Played, Titles]" Value="@on" />;
+
+    private static void Nothing()
+    {
+    }
+}

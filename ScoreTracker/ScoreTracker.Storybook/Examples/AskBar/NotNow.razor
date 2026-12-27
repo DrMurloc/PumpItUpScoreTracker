@@ -1,0 +1,15 @@
+@if (_asks)
+{
+    <AskBar Title="Where in the United States?" CanWait="true" OnNotNow="() => _asks = false">
+        <ChildContent>Pick your state, and your light goes on there.</ChildContent>
+        <Action><Button Kind="Kind.Primary" Size="Size.Small">Set your state</Button></Action>
+    </AskBar>
+}
+else
+{
+    <Button Size="Size.Small" OnClick="() => _asks = true">Ask again</Button>
+}
+
+@code {
+    private bool _asks = true;
+}

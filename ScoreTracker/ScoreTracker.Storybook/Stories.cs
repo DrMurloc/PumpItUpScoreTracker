@@ -9,6 +9,7 @@ using ScoreTracker.Storybook.Pages.Feedback;
 using ScoreTracker.Storybook.Pages.Fields;
 using ScoreTracker.Storybook.Pages.GettingStarted;
 using ScoreTracker.Storybook.Pages.Layout;
+using ScoreTracker.Storybook.Pages.Lights;
 using ScoreTracker.Storybook.Pages.Overlays;
 using ScoreTracker.Storybook.Pages.Players;
 using ScoreTracker.Storybook.Pages.Progress;
@@ -453,6 +454,35 @@ public static class Stories
             Picture = CodeBlockPage.Picture,
             PictureWidth = 440
         },
+        new("StatPicks", "Stat picks", typeof(StatPicksPage), Components, "Lights")
+        {
+            Lede = "A row of numbers to press: one of them is on, and lights up the rest of the page.",
+            OtherWords = "stats metric switch toggle filter pills chips kpi tabs swipe row of stats",
+            Components = [typeof(StatPicks<>)],
+            Records = [typeof(Choice<>)],
+            WorksWith = WorksWith.TheScript,
+            Picture = StatPicksPage.Picture,
+            PictureWidth = 330
+        },
+        new("DayBars", "Day bars", typeof(DayBarsPage), Components, "Lights")
+        {
+            Lede = "Four weeks as 28 bars. Drag them, press one or play them to see any of those days.",
+            OtherWords = "timeline slider scrubber histogram bar chart sparkline play days weeks activity",
+            Components = [typeof(DayBars)],
+            Records = [typeof(DayBar)],
+            WorksWith = WorksWith.TheScript,
+            Picture = DayBarsPage.Picture
+        },
+        new("AskBar", "Ask bar", typeof(AskBarPage), Components, "Lights")
+        {
+            Lede = "One question at the top of a page, with the one button that answers it, and often “Not now”.",
+            OtherWords = "banner prompt nudge invite onboarding dismiss call to action not now later",
+            Components = [typeof(AskBar)],
+            WorksWith = WorksWith.TheScript,
+            Playground = AskBarPage.Playground,
+            Picture = AskBarPage.Picture,
+            PictureWidth = 340
+        },
         new("Dock", "Dock", typeof(DockPage), Components, "Shell")
         {
             Lede = "A bar at the foot of a phone that holds this page’s main button within reach of your thumb.",
@@ -633,6 +663,16 @@ public static class Stories
             Components = [typeof(PlaystyleTag)],
             Playground = PlaystyleTagPage.Playground,
             Picture = PlaystyleTagPage.Picture
+        },
+        new("FaceField", "Face field", typeof(FaceFieldPage), GameComponents, "Lights")
+        {
+            Lede = "The faces of one community: the last to play in the middle, and the further out, the longer ago.",
+            OtherWords = "members avatars activity cluster bubble cloud who played presence community people streak",
+            Components = [typeof(FaceField<>)],
+            Records = [typeof(FieldPlayer)],
+            WorksWith = WorksWith.TheScript,
+            Picture = FaceFieldPage.Picture,
+            PictureWidth = 390
         },
         new("Board", "Board", typeof(BoardPage), GameComponents, "Boards")
         {
