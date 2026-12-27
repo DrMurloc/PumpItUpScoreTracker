@@ -1,4 +1,9 @@
 <style>
+.pg-steps{list-style:none;margin:0;padding:0;display:grid;gap:1rem;counter-reset:step}
+.pg-steps>li{counter-increment:step;display:grid;grid-template-columns:1rem minmax(0,1fr);column-gap:.5rem;row-gap:.5rem;justify-items:start;font-size:var(--type-body);line-height:1.5;text-wrap:pretty}
+.pg-steps>li::before{content:counter(step);font:700 var(--type-lead)/1.35 var(--font-display);color:var(--mix-ink-muted)}
+.pg-steps>li>:not(:first-child){grid-column:2}
+.pg-pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr));gap:.75rem;max-width:15.75rem}
 .pg-folds{display:grid;gap:.75rem}
 .pg-older{width:100%;max-width:16rem}
 </style>

@@ -1,0 +1,22 @@
+<div class="pg-width">
+    <Panel Title="Suggested charts">@Settings</Panel>
+    <Panel Title="Suggested charts">@Settings</Panel>
+</div>
+
+@code {
+    private static readonly Choice<string>[] _goals = new[] { "Title Hunt", "Score Push", "Fill Gaps", "Pumbility Push", "Hot Streak" }.Select(goal => new Choice<string>(goal, goal)).ToArray();
+
+    private string _goal = "Score Push";
+    private int? _below = 1;
+    private int? _above = 2;
+    private int? _bar = 60;
+
+    private RenderFragment Settings => @<div class="piu-stack" data-gap="16">
+        <Select Label="Goal" Items="_goals" @bind-Value="_goal" />
+        <div class="piu-grid" data-gap="16">
+            <NumberField T="int" Label="Levels below" Buttons="true" Min="0" Max="5" @bind-Value="_below" />
+            <NumberField T="int" Label="Levels above" Buttons="true" Min="0" Max="5" @bind-Value="_above" />
+            <NumberField T="int" Label="Standout bar" Unit="%" Min="0" Max="99" @bind-Value="_bar" />
+        </div>
+    </div>;
+}

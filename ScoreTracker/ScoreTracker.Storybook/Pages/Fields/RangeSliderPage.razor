@@ -42,7 +42,10 @@
 <Section Title="Or a number">
     <Duo>
         <Do Title="About right is right" Note="Nobody minds whether it ends at 2:15 or 2:20."><div class="pg-wide"><RangeSlider Label="Song length" Min="60" Max="380" Step="5" Format="Clock" Value="new(90, 135)" /></div></Do>
-        <Dont Title="It has to be exact" Note="One pixel is thousands of points here. Let them type it."><div class="pg-wide"><RangeSlider Label="Score to beat" Min="0" Max="1000000" Value="new(973_015)" /></div></Dont>
+        <Dont Title="It has to be exact">
+            <ChildContent><div class="pg-wide"><RangeSlider Label="Score to beat" Min="0" Max="1000000" Value="new(973_015)" /></div></ChildContent>
+            <Says>One pixel is thousands of points here. Let them type it: <a href="/Components/NumberField">NumberField</a>.</Says>
+        </Dont>
     </Duo>
 </Section>
 

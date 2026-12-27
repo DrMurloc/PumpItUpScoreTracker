@@ -1,0 +1,8 @@
+<div class="piu-stack" data-gap="16">
+    <SearchPicker T="string" Label="Artist" Placeholder="Name" Search="SampleSearch.Artists" @bind-Values="_artists" />
+    <Button Kind="Kind.Primary" Block="true">@(_artists.Count == 0 ? $"Show all {SampleScores.All.Count} charts" : $"Show {SampleSearch.Counted(SampleSearch.CountBy(_artists))}")</Button>
+</div>
+
+@code {
+    private IReadOnlySet<string> _artists = new HashSet<string> { "USAO", "Doin" };
+}

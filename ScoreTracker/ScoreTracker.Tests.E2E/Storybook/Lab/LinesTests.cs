@@ -275,7 +275,4 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box("folder-news")).ToContainTextAsync($"{folder} has a new chart.");
         await Expect(Box("folder-news")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = news });
     }
-
-    private async Task TicksAsync(int many) =>
-        await Page.WaitForFunctionAsync("until => +document.querySelector('#ticks').textContent >= until", int.Parse(await Box("ticks").InnerTextAsync()) + many, new PageWaitForFunctionOptions { PollingInterval = 50 });
 }

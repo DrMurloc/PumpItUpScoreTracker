@@ -1,0 +1,61 @@
+<style>
+.pg-six{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5rem),1fr));gap:.875rem .75rem}
+.pg-out{display:flex;align-items:center;min-height:2.5rem;color:var(--mix-ink-muted)}
+.pg-in{width:min(100%,14rem);align-self:start}
+.pg-three{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr))}
+.pg-top .state,.pg-top .state-part{align-self:start}
+</style>
+
+<Example Of="typeof(Examples.NumberField.ScoreCalculator)" Title="One play’s result screen. Type over any count: the first press takes the whole number." Live="true" />
+
+<Section Title="Plus and minus">
+    <p>Only for counts of up to about 50: a long way is faster typed. Hold one and it runs, and at the end it goes grey. The numbers people pick most can go under the box.</p>
+    <Play />
+</Section>
+
+<Section Title="Past the limit">
+    <p>What’s wrong is said when you leave the box, and it goes as soon as it’s right. A mouse wheel changes nothing.</p>
+    <Duo>
+        <Do Title="It says so" Note="60 stays, so you see the slip. Make it 6."><div class="pg-in"><LiveExample Name="@typeof(SixtyCards).FullName" @rendermode="RenderMode.InteractiveServer" /></div></Do>
+        <Dont Title="It picks for you" Note="60 turns into 30 without a word, and thirty cards are drawn."><div class="pg-in"><NumberField T="int" Label="Cards per draw" Value="30" Min="1" Max="30" /></div></Dont>
+    </Duo>
+</Section>
+
+<Section Title="In a sentence">
+    <Example Of="typeof(Examples.NumberField.InASentence)" Title="Where the number is part of what you’re saying. Each one has its own name for a screen reader." Live="true" />
+</Section>
+
+<Section Title="Points and commas">
+    <p>The number is written the page’s way while you type. A comma and a point both work in each, because some phones only have one of them.</p>
+    <Example Of="typeof(Examples.NumberField.PointsAndCommas)" Title="Type or paste 1.234,5 or 1,234.5 in any of them." Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <div class="pg-top"><States Min="170">
+        <State Label="Empty" Note="not the same as 0"><NumberField T="decimal" Label="Calories" Optional="true" Min="0" Step="0.1m" /></State>
+        <State Label="Typing in it"><NumberField T="int" Label="Miss" Value="1" Min="0" data-force="focus" /></State>
+        <State Label="With a unit"><NumberField T="int" Label="Rest between charts" Value="35" Min="10" Max="180" Step="5" Unit="sec" /></State>
+        <State Label="At its lowest"><NumberField T="int" Label="Cards per draw" Value="1" Min="1" Max="30" Buttons="true" /></State>
+        <State Label="Wrong"><NumberField T="int" Label="Rest between charts" Value="5" Min="10" Max="180" Unit="sec" /></State>
+        <State Label="Off"><NumberField T="int" Label="Cards per draw" Value="7" Min="1" Max="30" Buttons="true" Disabled="true" /></State>
+    </States></div>
+</Section>
+
+@code {
+    private const string MostPicked = "[3, 5, 7, 10]";
+
+    internal static readonly Playground Playground = new(typeof(NumberField<int>),
+        new("Buttons") { Start = "true" }, new("Step", "1", "5", "10"), new("Max", "10", "30", "50") { Start = "30" }, new("Quick", "none", MostPicked) { Start = MostPicked }, new("Unit"), new("Optional"), new("Disabled"))
+    {
+        Sets = turned =>
+        [
+            ("Label", "Cards per draw"),
+            ("Min", 1),
+            ("Quick", turned["Quick"] == MostPicked ? new Named(MostPicked, new[] { 3, 5, 7, 10 }) : null),
+            ("Value", new Named("_cards", 7) { IsBound = true })
+        ],
+        Around = (field, _) => @<div style="width:min(100%,14rem)">@field</div>
+    };
+
+    internal static readonly RenderFragment Picture = @<div class="piu-stack" data-gap="12" style="width:13rem"><NumberField T="int" Label="Cards per draw" Value="7" Min="1" Max="30" Buttons="true" /><NumberField T="int" Label="Rest between charts" Value="35" Unit="sec" /></div>;
+}
