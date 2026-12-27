@@ -72,7 +72,8 @@ public sealed record SampleFilters
 
     public IEnumerable<AppliedFilter> Applied()
     {
-        if (Levels != EveryLevel) yield return On(Level, "Level", Levels.From == Levels.To ? $"{Letter}{Levels.To}" : $"{Letter}{Levels.From} to {Letter}{Levels.To}");
+        var (from, to) = ((int)Levels.From!, (int)Levels.To);
+        if (Levels != EveryLevel) yield return On(Level, "Level", from == to ? $"{Letter}{to}" : $"{Letter}{from} to {Letter}{to}");
         else if (Letter.Length > 0) yield return On(Type, In(Type).Single());
         if (In(Top) is { Count: 1 } top) yield return On(Top, top.Contains(InTheTop) ? "In your top 50" : "Not in your top 50");
         foreach (var (field, words, _) in Sets.Where(set => set.Words.Length > 0 && In(set.Field).Count > 0)) yield return On(field, words, InWords(Answers[field].Where(In(field).Contains).Select(answer => field == Length ? answer.ToLowerInvariant() : answer).ToArray()));
