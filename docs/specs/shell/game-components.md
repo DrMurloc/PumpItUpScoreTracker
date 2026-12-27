@@ -5,7 +5,8 @@ prefix: GAMELIB
 
 ## Purpose
 
-The components that show the game: scores, charts, players, boards, graphs of them, and the form a score is typed in.
+The components that show the game: scores, charts, players, boards, graphs of them, the cards of a draw, and the form a
+score is typed in.
 This spec says what a reader can count on from them on every page that is drawn with them. What each looks like and what
 can be set on it is on its page in the storybook (see STORY-002), and which scores, charts or players a page shows is in
 that page's spec. What a score is worth, and the grades and plates a mix has, come from the mix (see THEME-011 for their
@@ -329,3 +330,48 @@ reach the top.
 - **GIVEN** a player broke on a chart at 38%, 60%, 12% and 81%, and then passed it
 - **WHEN** its tries are shown
 - **THEN** there are five columns, and only the last one is full
+
+### Requirement: GAMELIB-032 A drawn chart is all picture, and its name can be read on it
+A chart that was drawn MUST be shown as its whole jacket, with its bubble on it and its name on a dark chip, so that
+the name has a contrast of at least 4.5 to 1 on the lightest jacket there is. A name that is too long MUST end in "…"
+and MUST be whole in its tip and for a screen reader. In a table it MUST be a row with its place in the order of play,
+its bubble, a small jacket and its name; the picture MUST NOT say a place. A draw has nothing to say under a picture,
+so it MUST have these two looks and no third, unlike a list of charts (see GAMELIB-006).
+
+#### Scenario: a jacket that is nearly white
+- **GIVEN** the jacket of MilK is nearly white
+- **WHEN** a draw of twelve charts shows it on a phone
+- **THEN** its name is light on a dark chip, and can be read
+
+### Requirement: GAMELIB-033 A shield or a cross says what became of a drawn chart
+A drawn chart that was protected MUST have a shield, and a line around it in the mix's own color, which is green on
+Phoenix 2. One that was vetoed MUST be grey and have a cross. Both signs MUST stand in the same place, at the top
+right of a picture and at the end of a row, with no word beside them, and a screen reader MUST hear "Protected" or
+"Vetoed" after the chart's name. Where a press marks the charts, all of the picture or the row MUST take it.
+
+#### Scenario: one of each
+- **GIVEN** Good Night S20 was protected, and Paradoxx S21 was vetoed
+- **WHEN** their draw is shown as pictures
+- **THEN** Good Night has a shield and a line around it, and Paradoxx is grey with a cross
+- **AND** a screen reader hears "Paradoxx, Single 21, Vetoed"
+
+### Requirement: GAMELIB-034 A card of a draw says whether it may change
+A place whose chart is still to be drawn MUST lie face down, as large as the others, and MUST say its number to a
+screen reader. A chart that no longer fits what is asked for MUST step back, pale and a little smaller, in the place
+where it lies. One that stays when the others are drawn again MUST have a pin, and the word for it in a row and for a
+screen reader.
+
+#### Scenario: other levels
+- **GIVEN** a draw holds Iolite Sky D21, Chimera D22 and Good Night S20, and Good Night is kept
+- **WHEN** its player asks for S21 to S23 instead
+- **THEN** Iolite Sky and Chimera have stepped back where they lie
+- **AND** Good Night has not, and has a pin
+
+### Requirement: GAMELIB-035 New cards turn over one after another
+Charts that have just been drawn MUST turn over one after another, a tenth of a second apart, each in the place it
+will keep. In a table, and for a reader who asked for less motion, they MUST lie there at once.
+
+#### Scenario: three new cards
+- **GIVEN** a draw is shown as pictures
+- **WHEN** three new charts are dealt
+- **THEN** the first one turns over at once, the second a tenth of a second later, and the third after that
