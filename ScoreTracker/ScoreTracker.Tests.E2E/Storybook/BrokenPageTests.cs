@@ -184,6 +184,25 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
     }
 
     [Fact]
+    public async Task ADialogWhoseMarginChromeSaysIsZeroOnceOnlyItsInsideChangedIsNotWrong()
+    {
+        var wrong = await pages.LookAtAsync(new Opening("ListBar", 1280, Engine.Chrome), page => page.EvaluateAsync("""
+            const first = document.head.firstChild;
+            document.addEventListener('load', event => {
+                if (!event.target.matches?.('link[data-beside]')) return;
+                for (const sheet of document.styleSheets) if (first.compareDocumentPosition(sheet.ownerNode) & Node.DOCUMENT_POSITION_PRECEDING) sheet.disabled = true;
+                const filters = document.querySelector('.live dialog[data-filters]'), margin = () => getComputedStyle(filters).marginLeft;
+                filters.showModal();
+                margin();
+                filters.querySelector('.body').append('One more');
+                margin();
+            }, true);
+            """));
+
+        Assert.Empty(wrong);
+    }
+
+    [Fact]
     public async Task WhatThePageTakesAwayWhileMudBlazorLoadsIsNotWrong()
     {
         var wrong = await pages.LookAtAsync(new Opening("Button", 1280, Engine.Chrome), page => page.EvaluateAsync("""

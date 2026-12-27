@@ -449,8 +449,5 @@ list uses it again: `NextRowTests` takes yours with two lines.
 
 **What GitHub checks**
 
-- **SonarQube reads `main`, after the merge, and fails it for** a C# `Regex` without a time limit, `==` between two
-  `double`s, a promise nobody waits for, a made-up secret in a field called `_secret`, and less than 80 percent of the
-  new lines covered by `ScoreTracker.Tests`.
 - **CodeQL reads the scripts of every pull request** and doesn't want tags or comments taken out of HTML with `replace`,
   or a pattern with two ways to read the same thing.
