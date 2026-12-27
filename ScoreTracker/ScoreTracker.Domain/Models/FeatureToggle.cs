@@ -17,7 +17,10 @@ public enum FeatureToggle
     Recap2026,
 
     [FeatureToggleInfo("New Account page")]
-    AccountPage
+    AccountPage,
+
+    [FeatureToggleInfo("Community Tools pages")]
+    CommunityToolsPages
 }
 
 [AttributeUsage(AttributeTargets.Field)]
