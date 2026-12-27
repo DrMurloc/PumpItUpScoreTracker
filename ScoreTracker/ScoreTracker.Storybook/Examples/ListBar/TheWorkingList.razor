@@ -1,6 +1,6 @@
 @inherits MyCharts
 <div class="pg-demo">
-    <div class="pg-address"><IconButton Icon="IconName.Back" Label="Back" Size="Size.Small" ShowsName="false" Disabled="@(_before.Count == 0)" OnClick="GoBack" /><span translate="no">/Charts@(Address.Length > 0 ? "?" : "")<b>@Address</b></span></div>
+    <div class="pg-address"><IconButton Icon="IconName.Back" Label="Back" Size="Size.Small" ShowsName="false" Disabled="@(_before.Length == 0)" OnClick="GoBack" /><span translate="no">/Charts@(Address.Length > 0 ? "?" : "")<b>@Address</b></span></div>
     <ListBar CountWords="@SampleFilters.Counted(_found.Length)" Filters="Applied" OnClear="Clear" Sorts="_orders" Sort="_sort" SortChanged="Reorder" aria-label="Charts">
         <View><DensitySwitch RememberAs="StorybookListBar" @bind-Value="_density" /></View>
         <ChildContent>

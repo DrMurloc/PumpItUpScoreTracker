@@ -47,14 +47,14 @@
 })();
 (() => {
   const BAR = '.piu-listbar', ROW = '.piu-orders > [role=menuitemradio]', OFF = '[data-unfilter]', CHIP = `${BAR} > .on > .chips > .piu-chip`, PANEL = '.piu-dialog[data-filters]', MORE = '.piu-filtermore', SOON = 300;
-  const all = (what, within = document) => [...within.querySelectorAll(what)], say = (el, words) => { el.firstChild.nodeValue = words; }, isLost = () => (document.activeElement ?? document.body) === document.body;
+  const all = (what, within = document) => [...within.querySelectorAll(what)], say = (el, words) => { if (el.firstChild) el.firstChild.nodeValue = words; else el.append(words); }, isLost = () => (document.activeElement ?? document.body) === document.body;
 
   const keyOf = (row, way) => `${row.dataset.by} ${way}`, wayOn = (row, key) => ['down', 'up'].find(way => keyOf(row, way) === key);
   const paint = (sorts, key) => {
     const menu = sorts.querySelector(':scope > .piu-orders'), rows = all(':scope > [role=menuitemradio]', menu), on = rows.find(row => wayOn(row, key)); if (!on) return;
     for (const row of rows) { const way = wayOn(row, key) ?? row.dataset.first; row.setAttribute('aria-checked', String(row === on)); row.dataset.way = way; say(row.querySelector('small'), row.dataset[way] ?? row.dataset[row.dataset.first]); }
     for (const button of [...all(':scope > .order', sorts), ...all(`.piu-dock .order[popovertarget="${menu.id}"]`)]) {
-      say(button.querySelector('.by'), on.querySelector('.by').textContent); button.querySelector('.as').textContent = `, ${on.querySelector('small').textContent}`; button.dataset.way = on.dataset.way; button.toggleAttribute('data-turns', !!(on.dataset.down && on.dataset.up));
+      say(button.querySelector('.by'), on.querySelector('.by').textContent); say(button.querySelector('.as'), `, ${on.querySelector('small').textContent}`); button.dataset.way = on.dataset.way; button.toggleAttribute('data-turns', !!(on.dataset.down && on.dataset.up));
     }
   };
   PIU.paintOrder = list => { const sorts = list.closest('.sorts'); if (sorts) paint(sorts, list.value); };

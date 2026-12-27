@@ -4,10 +4,11 @@
 .pg-address>span{min-width:0;overflow-x:auto;scrollbar-width:none;white-space:nowrap;font:400 var(--type-note)/1.4 var(--font-code);color:var(--mix-ink-muted)}
 .pg-address>span>b{font-weight:400;color:var(--mix-ink)}
 :is(.pg-demo,.pg-phone) .piu-chartlist .key{display:none}
-.pg-panel dialog[data-inline]{position:static;height:auto;max-height:none;margin:0;border-width:1px;border-radius:var(--round-3);opacity:1;translate:none;grid-template-rows:auto minmax(0,1fr) auto}
+.pg-panel dialog[data-inline]{position:static;height:auto;min-height:41.5rem;max-height:none;margin:0;border-width:1px;border-radius:var(--round-3);opacity:1;translate:none;grid-template-rows:auto minmax(0,1fr) auto}
 .pg-panel dialog[data-inline]>.grab{display:none}
 .pg-panel dialog[data-inline]>.foot>.piu-btn{flex:0 1 auto;min-height:var(--control)}
 .ex-phone:has(.pg-phone){padding:0}
+.pg-phone .piu-chart{content-visibility:visible}
 .pg-phone .piu-page>.in{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;padding:1rem}
 .pg-sort{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1.5rem;align-items:start}
 .pg-sort .piu-listbar>.count{flex:1 0 100%}

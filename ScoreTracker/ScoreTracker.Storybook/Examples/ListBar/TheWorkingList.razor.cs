@@ -8,6 +8,7 @@ public sealed partial class TheWorkingList
 {
     private const int Tiles = 15;
     private const int Cards = 6;
+    private const int MostSteps = 20;
 
     private static readonly Choice<string>[] _orders = SampleOrder.Of("PUMBILITY", "Score", "Level", "Length", "Chart");
 
@@ -19,7 +20,7 @@ public sealed partial class TheWorkingList
 
     private static readonly IReadOnlyDictionary<string, (int From, int To)> _seconds = new Dictionary<string, (int, int)> { [SampleFilters.Short] = (0, 119), [SampleFilters.Middling] = (120, 150), [SampleFilters.Long] = (151, 0) };
 
-    private readonly Stack<(SampleFilters Filters, SortBy Sort)> _before = new();
+    private (SampleFilters Filters, SortBy Sort)[] _before = [];
 
     private SampleFilters _filters = new SampleFilters { Levels = new NumberSpan(20, 23) }.With(SampleFilters.Type, SampleFilters.Singles).With(SampleFilters.Length, SampleFilters.Short);
     private SortBy _sort = _usual;
@@ -51,13 +52,15 @@ public sealed partial class TheWorkingList
 
     private void Go(SampleFilters filters, SortBy sort)
     {
-        _before.Push((_filters, _sort));
+        _before = [.. _before.TakeLast(MostSteps - 1), (_filters, _sort)];
         Show(filters, sort);
     }
 
     private void GoBack()
     {
-        var (filters, sort) = _before.Pop();
+        if (_before.Length == 0) return;
+        var (filters, sort) = _before[^1];
+        _before = _before[..^1];
         Show(filters, sort);
     }
 

@@ -242,6 +242,19 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
+    public async Task OnAWidePageWithoutItsDockTheyStayInTheBarHoweverNarrowItsColumnIs(Engine engine)
+    {
+        await OpenAsync("Lists", engine);
+        await Page.AddStyleTagAsync(new PageAddStyleTagOptions { Content = "#taken { max-width: 20rem }" });
+
+        await Expect(Page.Locator(".piu-dock .order")).ToBeHiddenAsync();
+        await Expect(Box("taken").Locator(".piu-listbar .order")).ToBeVisibleAsync();
+        await Expect(Box("taken").Locator(".piu-listbar > .piu-btn")).ToBeVisibleAsync();
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
     public async Task OnAPhoneTheyAreInTheDockOnAPlainPageToo(Engine engine)
     {
         await OpenAsync("Lists", engine, phone: true);

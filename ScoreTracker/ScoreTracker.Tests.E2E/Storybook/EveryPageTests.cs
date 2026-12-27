@@ -38,7 +38,7 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
                      ("filters beside a list", "Dialog", "[commandfor=filters][command=show-modal]"),
                      ("a list's filters", "ListBar", ".live:not([inert]) .piu-listbar > .piu-btn:visible >> nth=0"),
                      ("a list's orders", "ListBar", ".live:not([inert]) .order:visible >> nth=0"),
-                     ("a list's orders from the dock", "ListBar", ".piu-dock .order:visible >> nth=0"),
+                     ("a list's orders from the dock", "ListBar", "main:has(.pg-panel details[open]) .piu-dock .order:visible >> nth=0"),
                      ("a menu", "Popover", "[popovertarget][aria-label^=More]"),
                      ("a menu with one row picked", "Icon", ".pg-places [popovertarget]"),
                      ("what a play earned", "PlayMarks", ".ex button.piu-earned:visible >> nth=0"),

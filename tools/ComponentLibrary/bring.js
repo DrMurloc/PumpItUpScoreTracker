@@ -27,6 +27,7 @@ const OWN = [['[data-mix]{--glows:initial}[data-mix=phoenix2],.piu-bubble[data-g
   [/\.piu-folderpicker>\.in>button/g, '.piu-folderpicker>.in>:is(button,a)'],
   ['>.title .ask{', '>.title [data-how]{'], ['.piu-help .turn{display:flex;width:max-content;margin-top:.625rem}', '.piu-help>.pad>.turn{display:flex;width:max-content;margin-top:.25rem}\n.piu-help>.pad>.turn:first-child{margin-top:.625rem}'], ['.piu-help .how{display:block}.piu-help .how:not(:last-child){margin-bottom:.125rem}\n', ''],
   ['.piu-filterpanel>.foot>.show.piu-btn', '.piu-dialog[data-filters]>.foot>[data-kind=primary]'], ['.piu-filterpanel>.foot>.clear.piu-btn', '.piu-dialog[data-filters]>.foot>[data-kind=quiet]'], [/\.piu-filterpanel/g, '.piu-dialog[data-filters]'],
+  ['@container listbar (max-width:30rem){.piu-listbar[data-docked]>:is(.sorts,.filters){display:none}}\n', ''],
   ['.piu-listbar[data-docked]>:is(.sorts,.filters){display:none}', '.piu-listbar[data-docked]>.sorts{position:absolute}.piu-listbar[data-docked]>.piu-btn,.piu-listbar[data-docked]>.sorts>.order{display:none}'],
   ['.piu-listbar :is(.order,.filters,.clear)::after', ':is(.piu-listbar .order,.piu-listbar>.piu-btn,.piu-listbar>.on>.piu-btn)::after'], ['.piu-listbar>:is(.view,.sorts,.filters)', '.piu-listbar>:is(.view,.sorts,.piu-btn)'],
   ['.piu-listbar:has(>.sorts~.filters)', '.piu-listbar:has(>.sorts~.piu-btn)'], ['.piu-listbar>.filters{', '.piu-listbar>.piu-btn{'], [/\.piu-listbar:has\(>\.filters\)/g, '.piu-listbar:has(>.piu-btn)'], [/\.piu-listbar \.clear\{/g, '.piu-listbar>.on>.piu-btn{'],
@@ -74,6 +75,7 @@ const ADDED = {
   'lists.css': [
     '.piu-filtergroup:has(>.piu-filtergroup){display:contents}', '.piu-filtermore>.piu-filtergroup>.piu-filtergroup:first-child{padding-top:.25rem}',
     '.piu-listbar>.view{display:flex;gap:.5rem}', '.piu-btn.order[data-way=up]>[data-way]{rotate:180deg}', '.piu-btn.order:not([data-turns])>[data-way]{display:none}',
+    '.piu-listbar[aria-busy=true]>.count>:not(.piu-pad){opacity:.74}', '.piu-orders>:is(:hover,:active,:focus-visible)>.words>small{color:var(--mix-ink)}',
     '.piu-orders>[aria-checked=false]>.way{visibility:hidden}', '.piu-orders>[data-down][data-up][data-way=up]>.way{rotate:180deg}',
     '.piu-pager[aria-busy=true]>:not([aria-current]){opacity:.74}', '@media(prefers-reduced-motion:no-preference){.piu-tag[data-live]>.dot{animation:piu-skel 1.8s ease-in-out infinite}}'] };
 const LATER = { 'graphs.css': css => css.replace(/\/\* -+ a crowd: rows with a scale[\s\S]*?(?=\/\* with hardly any room)/, '').replace(/\/\* upright, the marks of its key[\s\S]*?(?=\/\* -+ the card)/, '').replace(/\/\* -+ parts of a whole[\s\S]*$/, '')
