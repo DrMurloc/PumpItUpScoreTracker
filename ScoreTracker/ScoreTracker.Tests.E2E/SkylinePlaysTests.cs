@@ -50,7 +50,7 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
             for (var play = 0; play < plays; play++)
             {
                 var chart = await fixture.Seed.SeedPhoenix2ChartAsync($"Song {night} {play}", 20, "Single");
-                await fixture.Seed.SeedJudgedPlayAsync(MixEnum.Phoenix2, _player, chart, session, began.AddMinutes(play * 3), 960_000 + play, "SuperbGame", new JudgementCounts(900, 20, 5, 1, 2, 400));
+                await fixture.Seed.SeedJudgedPlayAsync(MixEnum.Phoenix2, _player, chart, session, began.AddMinutes(play * 3), 960_000 + play, "Superb Game", new JudgementCounts(900, 20, 5, 1, 2, 400));
                 if (play % 3 != 2) await fixture.Seed.SeedPhoenix2ScoresAsync(peers.Select((peer, at) => (peer, chart, 950_000 + at * 7_000, false)));
             }
 
