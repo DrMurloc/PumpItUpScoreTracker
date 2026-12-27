@@ -32,6 +32,10 @@ public abstract class DeckPart : ComponentBase
 
     protected int? HeardOf => RendererInfo.IsInteractive ? _heard : null;
 
+    protected string SelectedOf(DeckKey key) => key.Id == Shown ? "true" : "false";
+
+    protected int StopOf(DeckKey key) => key.Id == Shown ? 0 : -1;
+
     protected static string LooksOf(DeckKey key) => key.Off ? "off" : key.Players == 0 ? "none" : "some";
 
     protected Task Heard(ChartOpenedEventArgs e)

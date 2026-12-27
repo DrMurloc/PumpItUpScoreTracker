@@ -1,0 +1,9 @@
+<div class="pg-heard">
+    <WeekDeck Deck="heard" Keys="SampleWeek.Keys" @bind-Open="_open" Mix="MixEnum.Phoenix2" />
+    <p>The page heard: @SampleWeek.Keys.First(key => key.Id == _open).Chart.Song.Name</p>
+    <Button Size="Size.Small" OnClick="@(() => _open = "daily")">Open the Daily Step</Button>
+</div>
+
+@code {
+    private string _open = SampleWeek.Open;
+}

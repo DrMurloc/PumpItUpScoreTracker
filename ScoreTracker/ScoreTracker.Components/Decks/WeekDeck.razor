@@ -2,25 +2,57 @@
 @inherits DeckPart
 @using ScoreTracker.Components.Theming
 @using ScoreTracker.SharedKernel.Enums
-@attribute [Says("Put both sizes on the page, with the same `Deck`. Under 600 pixels the reel shows, from 600 the ladder, and a phone that’s unfolded keeps its open chart.")]
+@attribute [Says("Put both sizes on the page, with the same `Deck`. On a page under 600 pixels the reel shows, from 600 the ladder, and a phone that’s unfolded keeps its open chart. In a dialog the ladder shows at any width.")]
 @attribute [AnswersKey("Tab", "Goes to the open chart.")]
-@attribute [AnswersKey("← →", "The next chart on that side opens.")]
+@attribute [AnswersKey("← →", "The next chart on that side opens. Also with nothing in focus, when it’s the only deck on the page.")]
+@attribute [AnswersKey("↑ ↓", "In the ladder: the chart of the next level on the same side.")]
+@attribute [ReadsVariable("--room", "none", "How high the ladder may be with what’s at its foot. Its lines share that, from 20 to 36 pixels each. Without it they’re 36.")]
 @inject IStringLocalizer L
 
-<div @attributes="More" class="piu-deck" data-size="reel" data-deck="@Deck" data-open="@Shown" data-heard="@HeardOf" @onchartopened="Heard" @onchartopened:stopPropagation="true">
-    <div class="rail" role="tablist" aria-label="@L["The week’s charts"]">
-        @foreach (var key in Keys)
+@if (Size == DeckSize.Reel)
+{
+    <div @attributes="More" class="piu-deck" data-size="reel" data-deck="@Deck" data-open="@Shown" data-heard="@HeardOf" @onchartopened="Heard" @onchartopened:stopPropagation="true">
+        <div class="rail" role="tablist" aria-label="@L["The week’s charts"]">
+            @foreach (var key in Keys)
+            {
+                <button @key="key.Id" type="button" role="tab" class="key" data-key="@key.Id" data-is="@LooksOf(key)" data-you="@((key.YourPlace != null).When())" aria-selected="@SelectedOf(key)" tabindex="@StopOf(key)">
+                    <span class="piu-hide">@key.Aloud(Mix, Group, L)</span><span class="pic" aria-hidden="true">@GameMarks.Slice(key.Chart.Song, true)@Bubble.Of(key.Chart, Mix).Drawn(L)<span class="top">@if (key.Daily) {<b class="day">@Daily</b>}@Yours(key)</span><span class="facts">@Sign(key)<span class="n">@Around(key.PlayersIn(L), key.Number)</span></span></span>
+                </button>
+            }
+        </div>
+        <i class="frame" aria-hidden="true"></i>
+    </div>
+}
+else
+{
+    <div @attributes="More" class="piu-deck" data-size="ladder" data-deck="@Deck" data-open="@Shown" data-heard="@HeardOf" @onchartopened="Heard" @onchartopened:stopPropagation="true">
+        <div class="lines" role="tablist" aria-label="@L["The week’s charts"]" style="@($"--lines:{_ladder.Height}")">
+            <span class="side" data-t="s" aria-hidden="true"><span class="many">@L["Players"]</span>@L["Singles"]</span>
+            <span class="side" data-t="d" aria-hidden="true">@DoublesHere<span class="many">@L["Players"]</span></span>
+            @foreach (var level in _ladder.Levels)
+            {
+                <span class="level" aria-hidden="true" data-word="@level.Word" style="@($"--at:{level.At}")">@WordsOf(level)</span>
+            }
+            @foreach (var key in Keys)
+            {
+                var (at, isLeft) = _ladder.PlaceOf(key);
+                <button @key="key.Id" type="button" role="tab" class="key" data-key="@key.Id" data-t="@(isLeft ? "s" : "d")" data-is="@LooksOf(key)" data-you="@((key.YourPlace != null).When())" aria-selected="@SelectedOf(key)" tabindex="@StopOf(key)" data-tip="@TipOf(key)" style="@($"--at:{at}")">
+                    <span class="piu-hide">@key.Aloud(Mix, Group, L)</span>@GameMarks.Slice(key.Chart.Song, false)<span class="name" aria-hidden="true"><span translate="no">@key.NameIn(L)</span>@if (UnderItsName(key) is { Length: > 0 } under) {<small>@under</small>}</span>@Yours(key)<span class="facts" aria-hidden="true">@Sign(key)<span class="n">@key.Number</span></span>
+                </button>
+            }
+            <i class="cursor" aria-hidden="true"></i>
+        </div>
+        @if (Foot != null)
         {
-            <button @key="key.Id" type="button" role="tab" class="key" data-key="@key.Id" data-is="@LooksOf(key)" data-you="@((key.YourPlace != null).When())" aria-selected="@(key.Id == Shown ? "true" : "false")" tabindex="@(key.Id == Shown ? 0 : -1)" aria-label="@key.Aloud(Mix, Group, L)">
-                <span class="pic">@GameMarks.Slice(key.Chart.Song, true)@Bubble.Of(key.Chart, Mix).Drawn(L)<span class="top">@if (key.Daily) {<b class="day">@Daily</b>}@Yours(key)</span><span class="facts">@Sign(key)<span class="n">@Around(key.PlayersIn(L), key.Number)</span></span></span>
-            </button>
+            <div class="foot">@Foot</div>
         }
     </div>
-    <i class="frame" aria-hidden="true"></i>
-</div>
+}
 
 @code {
     private const char Blank = '\u00a0';
+
+    private LadderLines _ladder = new([]);
 
     [Parameter]
     [Says("`Reel` is a row of jackets under a thumb, the open one in the middle. `Ladder` has a line for each level, Singles on its left and Doubles on its right.")]
@@ -35,7 +67,26 @@
     [Says("The group that’s picked, such as Rivals. A chart that’s switched off is read aloud as “Rivals: nobody yet”.")]
     public string? Group { get; set; }
 
-    private RenderFragment? Yours(DeckKey key) => key.YourPlace is { } place ? @<b class="you">@Around(L["You #{0}", place], L["#{0}", place])</b> : null;
+    [Parameter]
+    [Says("Under the ladder, such as a button to the charts that aren’t in it.")]
+    public RenderFragment? Foot { get; set; }
+
+    protected override void OnParametersSet() => _ladder = new LadderLines(Size == DeckSize.Ladder ? Keys : []);
+
+    private string DoublesHere => ChartTypeCategory.Double.TypeOn(Mix) == ChartType.HalfDouble ? L["H. Doubles"] : L["Doubles"];
+
+    private string WordsOf(LadderLevel level) => level.Word switch
+    {
+        LadderLines.CoOp => L["Recap: Co-op"],
+        LadderLines.Day => L["Daily"],
+        _ => $"{level.Number}"
+    };
+
+    private string TipOf(DeckKey key) => string.Join(" · ", new[] { Letters.WithBreaks(key.Chart.Song.Name.ToString()), key.Hint }.OfType<string>());
+
+    private string UnderItsName(DeckKey key) => string.Join(" · ", new[] { key.YourPlace is { } place ? L["You #{0}", place].Value : null, key.Hint }.OfType<string>());
+
+    private RenderFragment? Yours(DeckKey key) => key.YourPlace is { } place ? @<b class="you" aria-hidden="true">@Around(L["You #{0}", place], L["#{0}", place])</b> : null;
 
     private RenderFragment Sign(DeckKey key) => @<text>@if (key.Sign != PlayerMark.None) {@PlayerSigns.Of(key.Sign, L)} else if (key.Country != null) {<span class="piu-sign"><GameArt Art="ArtKind.Flag" Name="@key.Country" Picture="@key.Flag" Hidden="true" /></span>}</text>;
 

@@ -65,6 +65,67 @@ public sealed class WeekDeckTests : ComponentTestBase
         Assert.Empty(Deck(DeckSize.Reel, [], open: null).FindAll(".key"));
     }
 
+    [Fact]
+    [Trait("Verifies", "GAMELIB-028")]
+    public void TheReelAndTheLadderSayTheSameAboutEveryChart()
+    {
+        foreach (var keys in new[] { SampleWeek.Keys, SampleWeek.KeysOfRivals })
+            Assert.Equal(Aloud(Deck(DeckSize.Reel, keys, SampleWeek.Rivals)), Aloud(Deck(DeckSize.Ladder, keys, SampleWeek.Rivals)));
+    }
+
+    [Fact]
+    public void TheLadderHasALineForEachLevelThenCoOpAndTheDailyStep()
+    {
+        var ladder = Deck(DeckSize.Ladder, [Otada, new("d21", SampleCharts.IoliteSky), new("s19", SampleCharts.Stager), Together("coop2"), Together("coop3"), new("daily", SampleCharts.EightSix) { Daily = true }]);
+
+        Assert.Equal(["21", "20", "19", "Co-op", "Daily"], ladder.FindAll(".level").Select(level => level.TextContent));
+        Assert.Equal(["PlayersSingles", "DoublesPlayers"], ladder.FindAll(".side").Select(side => side.TextContent));
+        Assert.Equal(["s21 0 s", "d21 0 d", "s19 2 s", "coop2 3 s", "coop3 3 d", "daily 4 d"], Places(ladder));
+        Assert.Equal("--lines:5", ladder.Find(".lines").GetAttribute("style"));
+    }
+
+    [Fact]
+    public void MoreChartsThanALineHoldsGoOnTheNextOne()
+    {
+        var ladder = Deck(DeckSize.Ladder, [Otada, new("other", SampleCharts.Infinity), Together("a"), Together("b"), Together("c"), new("daily", SampleCharts.EightSix) { Daily = true }]);
+
+        Assert.Equal(["s21 0 s", "other 1 s", "a 2 s", "b 2 d", "c 3 s", "daily 4 d"], Places(ladder));
+    }
+
+    [Fact]
+    public void OnRiseTheRightSideIsHalfDoubles()
+    {
+        var ladder = RenderComponent<WeekDeck>(p => p.Add(d => d.Deck, "week").Add(d => d.Keys, SampleWeek.KeysOnRise).Add(d => d.Open, SampleWeek.Open).Add(d => d.Size, DeckSize.Ladder).Add(d => d.Mix, MixEnum.Rise));
+
+        Assert.Equal("H. DoublesPlayers", ladder.FindAll(".side")[1].TextContent);
+        Assert.Empty(ladder.FindAll(".level[data-word]"));
+        Assert.Contains("d21 6 d", Places(ladder));
+    }
+
+    [Fact]
+    public void WhatTheNextPlaceTakesIsUnderTheNameAndInTheTip()
+    {
+        var key = Deck(DeckSize.Ladder, [Otada with { Hint = "3,310 to #5" }, new DeckKey("daily", SampleCharts.EightSix) { Daily = true, Hint = "Your best would be #4" }]).FindAll(".key");
+
+        Assert.Equal(["Caprice of DJ OtadaYou #6 · 3,310 to #5", "Daily StepYour best would be #4"], key.Select(each => each.QuerySelector(".name")!.TextContent));
+        Assert.Equal(["Caprice of DJ Otada · 3,310 to #5", "8 6 · Your best would be #4"], key.Select(each => each.GetAttribute("data-tip")));
+    }
+
+    [Theory]
+    [InlineData(DeckSize.Reel)]
+    [InlineData(DeckSize.Ladder)]
+    public async Task ThePageHearsWhichChartCameToRest(DeckSize size)
+    {
+        var heard = "";
+        var deck = RenderComponent<WeekDeck>(p => p.Add(d => d.Deck, "week").Add(d => d.Keys, Three).Add(d => d.Open, "s21").Add(d => d.Size, size).Add(d => d.Mix, MixEnum.Phoenix2).Add(d => d.OpenChanged, open => heard = open));
+        Assert.Equal("0", deck.Find(".piu-deck").GetAttribute("data-heard"));
+
+        await deck.Find(".piu-deck").TriggerEventAsync("onchartopened", new ChartOpenedEventArgs { Open = "s20", Number = 3 });
+
+        Assert.Equal("s20", heard);
+        Assert.Equal("3", deck.Find(".piu-deck").GetAttribute("data-heard"));
+    }
+
     [Theory]
     [InlineData("en-US", "|17|\u00a0players", "You\u00a0|#6|", "|Daily|\u00a0Step")]
     [InlineData("ja-JP", "|17|\u4eba", "|6\u4f4d|", "|\u30c7\u30a4\u30ea\u30fc|\u30b9\u30c6\u30c3\u30d7")]
@@ -83,6 +144,10 @@ public sealed class WeekDeckTests : ComponentTestBase
         base.Dispose(disposing);
     }
 
+    private static DeckKey Together(string id) => new(id, SampleCharts.EightSix with { Type = ChartType.CoOp, Level = 2 });
+
+    private static string[] Places(IRenderedFragment ladder) => ladder.FindAll(".key").Select(key => $"{key.GetAttribute("data-key")} {key.GetAttribute("style")!["--at:".Length..]} {key.GetAttribute("data-t")}").ToArray();
+
     private static string Parted(IRenderedFragment deck, string part)
     {
         var words = deck.Find(part).ChildNodes.Where(node => node.TextContent.Trim('\r', '\n', '\t', ' ').Length > 0).ToArray();
@@ -92,7 +157,7 @@ public sealed class WeekDeckTests : ComponentTestBase
 
     private static string[] Selected(IRenderedFragment deck) => deck.FindAll("[aria-selected=true][tabindex='0']").Select(key => key.GetAttribute("data-key")!).ToArray();
 
-    private static string[] Aloud(IRenderedFragment deck) => deck.FindAll(".key").Select(key => key.GetAttribute("aria-label")!).ToArray();
+    private static string[] Aloud(IRenderedFragment deck) => deck.FindAll(".key > .piu-hide").Select(key => key.TextContent).ToArray();
 
     private IRenderedComponent<WeekDeck> Deck(DeckSize size, IReadOnlyList<DeckKey> keys, string? group = null, string? open = "s21") =>
         RenderComponent<WeekDeck>(p => p.Add(d => d.Deck, "week").Add(d => d.Keys, keys).Add(d => d.Open, open).Add(d => d.Size, size).Add(d => d.Mix, MixEnum.Phoenix2).Add(d => d.Group, group));

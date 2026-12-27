@@ -8,6 +8,9 @@ public static class SampleWeek
     public const string Open = "s21";
     public const string Rivals = "Rivals";
 
+    private const int Best = 992_418;
+    private const int FromPlaceToPlace = 2_317;
+
     private static readonly string[] OfTheRivals = ["d23", "s21", "d21", "s19", "d18", "s17", "d16"];
 
     public static readonly IReadOnlyList<DeckKey> Keys =
@@ -23,6 +26,24 @@ public static class SampleWeek
 
     public static readonly IReadOnlyList<DeckKey> KeysOfRivals = Keys.Select(key => OfTheRivals.Contains(key.Id)
         ? key with { Players = Math.Min(key.Players, 3), YourPlace = key.YourPlace == null ? null : 1, Hint = null } : key with { Players = 0, Sign = PlayerMark.None, Country = null, YourPlace = null, Hint = null, Off = true }).ToArray();
+
+    public static readonly IReadOnlyList<DeckKey> KeysOnRise = Keys.Where(key => key.Chart.Type != ChartType.CoOp && !key.Daily)
+        .Select(key => key with { Chart = key.Chart with { Mix = MixEnum.Rise, Type = key.Chart.Type == ChartType.Double ? ChartType.HalfDouble : key.Chart.Type } }).ToArray();
+
+    public static IReadOnlyList<SampleEntry> BoardOf(DeckKey key)
+    {
+        var at = Keys.TakeWhile(each => each.Id != key.Id).Count();
+        var others = SampleRanking.All.Where(entry => entry.Mark == PlayerMark.None).Skip(20 + at * 17).Select(entry => entry.Player);
+        var known = key.Sign == PlayerMark.None ? null : key.Sign == PlayerMark.Rival ? SamplePlayers.Twistr : SamplePlayers.Otterpop;
+        return others.Take(key.Players).Select((player, i) => (i + 1 == key.YourPlace, i == 1) switch
+        {
+            (true, _) => Entry(SamplePlayers.Nightjar, i, at) with { Mark = PlayerMark.You },
+            (_, true) when known != null => Entry(known, i, at) with { Mark = key.Sign },
+            _ => Entry(player, i, at)
+        }).ToArray();
+    }
+
+    private static SampleEntry Entry(PlayerCard player, int place, int chart) => SampleEntry.With(player, place + 1, Best - chart * 411 - place * FromPlaceToPlace - place * place * 97, SampleChartBoard.Likely(Best - chart * 411 - place * FromPlaceToPlace)) with { Proof = ScoreProof.Imported };
 
     private static DeckKey S(int level, string song, int players, PlayerMark sign = PlayerMark.None) => new($"s{level}", SampleCharts.S(song, level)) { Players = players, Sign = sign };
 
