@@ -136,6 +136,7 @@ export function start(account, pageId, sheetId, usual, asked) {
   watches[0].observe(document.getElementById(pageId), { attributeFilter: ['data-mix'], attributeOldValue: true });
   for (const watch of watches.slice(1)) watch.observe(sheet, { subtree: true, childList: true });
   open = asked ? { ...asked, isAsked: true } : wide.matches ? first : null;
+  isDeep = isBehind(open);
   if (asked && !wide.matches) pullUp();
   return wide.matches;
 }

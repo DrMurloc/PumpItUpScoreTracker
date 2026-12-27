@@ -427,6 +427,7 @@ public sealed class AccountMergeTests : AccountTestBase
         await Press(page, "Merge Accounts");
 
         Assert.Contains("until 8 January 2027", Flat(page.Find(".ac-pane .piu-notice")));
+        Assert.Equal("Nothing changed", Corner(page));
         Assert.Equal(new string?[] { null, null }, Fates(page));
         Assert.DoesNotContain("grace window", page.Markup);
     }

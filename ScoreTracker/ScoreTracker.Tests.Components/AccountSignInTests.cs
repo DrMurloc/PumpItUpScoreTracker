@@ -259,10 +259,12 @@ public sealed class AccountSignInTests : AccountTestBase
         Assert.Equal((new PiuLogin(), (string?)null), (Box(page).Value, Box(page).Error));
     }
 
-    [Fact]
+    [Theory]
     [Trait("Verifies", "SIGNMETH-008")]
     [Trait("Verifies", "MERGE-003")]
-    public async Task APiugameOfAnotherAccountInvitesToMergeAndProvesThatAccount()
+    [InlineData(".ac-notices button")]
+    [InlineData(".ac-pane > .ac-line button")]
+    public async Task APiugameOfAnotherAccountInvitesToMergeAndProvesThatAccount(string way)
     {
         Logins = ["Discord"];
         _outcome = new ExternalLinkOutcome(ExternalLinkResult.ConflictingAccount, _other);
@@ -276,7 +278,7 @@ public sealed class AccountSignInTests : AccountTestBase
         Assert.True(Services.GetRequiredService<AccountProofService>().HasProof(MyId, _other));
         Assert.DoesNotContain($"{_other}", page.Markup);
 
-        await page.Find(".ac-notices button").ClickAsync(new MouseEventArgs());
+        await page.Find(way).ClickAsync(new MouseEventArgs());
         Assert.Equal("Merge another account", page.Find("dialog .head h2").TextContent);
         Assert.Contains($"/Account/Merge?with={_other}", Script.Invocations["show"].Last().Arguments[0]!.ToString());
     }

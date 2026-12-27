@@ -180,6 +180,7 @@ else
     private int _looks;
     private bool _isReading;
     private bool _isMerging;
+    private bool _isLeft;
 
     [CascadingParameter] public AccountPage Page { get; set; } = null!;
 
@@ -209,7 +210,11 @@ else
         if (Invitation?.With is { } other && other != Me.Id) await TurnToAsync(other);
     }
 
-    public void Dispose() => _watch?.Dispose();
+    public void Dispose()
+    {
+        _isLeft = true;
+        _watch?.Dispose();
+    }
 
     private RenderFragment SideOf(AccountInAMerge account, AccountInAMerge other, string role)
     {
@@ -306,6 +311,7 @@ else
         _watch?.Dispose();
         _watch = Clock.CreateTimer(_ => _ = InvokeAsync(() =>
         {
+            if (_isLeft) return;
             if (IsStillProved()) WatchTheProof();
             StateHasChanged();
         }), null, Often, Timeout.InfiniteTimeSpan);
@@ -344,6 +350,7 @@ else
             catch (InvalidAccountMergeException)
             {
                 isRefused = true;
+                await ShowBothAsync(on == _mine ? off.User.Id : on.User.Id);
             }
 
             return answers;
@@ -357,7 +364,7 @@ else
         _isMerging = false;
         if (!isRefused) return;
         _kept = null;
-        await ShowBothAsync(_theirs!.User.Id);
+        if (!_isLeft) Account.Say(L["Nothing changed"]);
     }
 
     private async Task GoOnAsync(AccountInAMerge kept)

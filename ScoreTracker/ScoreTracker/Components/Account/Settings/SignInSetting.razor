@@ -47,7 +47,7 @@
     else
     {
         <p><b>@L["Two accounts already?"]</b><small>@L["Merge them, and every way in opens the one you keep."]</small></p>
-        <Button Size="LibrarySize.Small" Icon="IconName.Merge" OnClick="() => Page.OpenAsync(MergeSetting.Setting)">@L["Merge another account"]</Button>
+        <Button Size="LibrarySize.Small" Icon="IconName.Merge" OnClick="Page.OpenMergingAsync">@L["Merge another account"]</Button>
     }
 </div>
 <PiuGameBox Id="@BoxId" Title="@L["Connect PIUGAME"]" Yes="@L["Connect"]" OnSignedIn="ConnectAsync" />
