@@ -51,9 +51,9 @@ internal static class PlayerNumbers
             .ToArray();
 
         yield return new PlayerNumber(PlayerNumberKind.ArrowsPressed,
-            judged.Sum(p => (double)Arrows(p.Judgements)), judged.Length);
+            judged.Sum(p => (double)PlayMeasure.Arrows(p.Judgements)), judged.Length);
         yield return new PlayerNumber(PlayerNumberKind.Steps,
-            judged.Sum(p => Arrows(p.Judgements) * (1 - mix.HoldTickShareOf(p.ChartId))), judged.Length);
+            judged.Sum(p => PlayMeasure.Arrows(p.Judgements) * (1 - mix.HoldTickShareOf(p.ChartId))), judged.Length);
         yield return new PlayerNumber(PlayerNumberKind.Perfects,
             judged.Sum(p => (double)p.Judgements.Perfects), judged.Length);
         yield return new PlayerNumber(PlayerNumberKind.Bads,
@@ -62,14 +62,9 @@ internal static class PlayerNumbers
             judged.Sum(p => (double)p.Judgements.Misses), judged.Length);
     }
 
-    private static int Arrows(JudgementCounts judgements)
-    {
-        return judgements.Perfects + judgements.Greats + judgements.Goods + judgements.Bads;
-    }
-
     private static IEnumerable<PlayerNumber> FromPlays(IReadOnlyList<ScoreJournalEntry> plays, MixFacts mix)
     {
-        var seconds = plays.Select(p => SecondsPlayed(p, mix.ChartOf(p.ChartId))).Where(s => s > 0).ToArray();
+        var seconds = plays.Select(p => PlayMeasure.SecondsPlayed(p, mix.ChartOf(p.ChartId))).Where(s => s > 0).ToArray();
 
         yield return new PlayerNumber(PlayerNumberKind.TimePlayed, seconds.Sum(), seconds.Length);
         yield return new PlayerNumber(PlayerNumberKind.DaysPlayed,
@@ -95,16 +90,6 @@ internal static class PlayerNumbers
     private static PlayerNumber HowMany(PlayerNumberKind kind, int plays)
     {
         return new PlayerNumber(kind, plays, plays);
-    }
-
-    private static double SecondsPlayed(ScoreJournalEntry play, Chart chart)
-    {
-        var wholeSong = chart.Song.Duration.TotalSeconds;
-        if (!play.IsStageBroken) return wholeSong;
-
-        return play.Judgements != null && chart.NoteCount > 0
-            ? wholeSong * Math.Min(1, (double)play.Judgements.NoteCount / chart.NoteCount.Value)
-            : 0;
     }
 
     private static PlayerNumber MostTries(StoredScores stored)

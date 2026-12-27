@@ -18,6 +18,10 @@ internal interface IScoreJournalRepository
     Task<IReadOnlyList<ScoreJournalEntry>> GetChartHistories(Guid userId, IEnumerable<Guid> chartIds,
         CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<ScoreJournalEntry>> GetEveryPlay(Guid userId, MixEnum mix, CancellationToken cancellationToken);
+
+    Task<IReadOnlySet<Guid>> GetChartsPassedOnOtherMixes(Guid userId, MixEnum mix, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<ScoreJournalEntry>> GetJournalPage(Guid userId, MixEnum mix,
         DateTimeOffset? beforeOccurredAt, Guid? beforeChartId, DateTimeOffset? since, int limit,
         CancellationToken cancellationToken);
