@@ -79,7 +79,7 @@
   document.addEventListener('pointermove', e => { if (held?.finger !== e.pointerId) return; const far = Math.abs(e.clientX - held.x); if (!held.isOn && (far < SIDEWAYS || far < Math.abs(e.clientY - held.y))) return; if (!held.isOn) grab(e); pull(e); });
   const drop = (e, isKept) => {
     if (held?.finger !== e.pointerId) return; if (isKept && !held.isOn) grab(e); if (isKept) pull(e);
-    const { part, ago, was, isOn } = held; held = null; if (isKept) pick(part, ago); else if (isOn) step(part, was);
+    const { part, ago, was, isOn } = held; held = null; if (isKept) pick(part, ago); else if (isOn) rest(part, was);
   };
   document.addEventListener('pointerup', e => drop(e, true));
   document.addEventListener('pointercancel', e => drop(e, false));
