@@ -24,6 +24,13 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
         });
         """;
 
+    private const string CountsWhenThePageMovesIt = """
+        rail => {
+          const { get, set } = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollLeft'); window.movedByThePage = 0;
+          Object.defineProperty(rail, 'scrollLeft', { get, set(x) { window.movedByThePage++; set.call(this, x); } });
+        }
+        """;
+
     private ILocator Rail => Page.Locator(Reel);
 
     private ILocator Heard => Page.Locator("#heard");
@@ -91,13 +98,15 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     {
         await OpenAsync("Decks", Engine.Chrome, true, NotesAsync);
         var box = (await Rail.BoundingBoxAsync())!;
+        await Rail.EvaluateAsync(CountsWhenThePageMovesIt);
 
-        await FlickAsync(box.X + 320, box.Y + box.Height / 2, -150, 100);
+        await FlickAsync(box.X + 320, box.Y + box.Height / 2, -170, 100);
 
-        await Page.WaitForFunctionAsync("() => window.opened.length > 3");
-        await Page.WaitForFunctionAsync($"() => /^(\\w+) in the middle, \\1 open$/.test(({WhatTheMiddleHolds})(document.querySelector('{Reel}')))");
-        var opened = await OpenedAsync();
-        Assert.Equal(opened.Distinct(), opened);
+        await ExpectTheReelStaysOnAWholeJacketAsync();
+        Assert.Equal(0, await Page.EvaluateAsync<int>("window.movedByThePage"));
+        var opened = (await OpenedAsync()).Select(id => Array.IndexOf(Order, id)).ToArray();
+        Assert.Equal(opened.Distinct().Order(), opened);
+        Assert.InRange(opened[^1], Array.IndexOf(Order, "d20"), Order.Length - 1);
     }
 
     [Theory]
