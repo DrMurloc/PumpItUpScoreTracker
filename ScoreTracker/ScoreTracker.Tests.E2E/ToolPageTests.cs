@@ -146,6 +146,24 @@ public sealed class ToolPageTests : IAsyncLifetime
         await Expect(Today).ToBeVisibleAsync();
     }
 
+    [Theory]
+    [Trait("Verifies", "CONSOLE-025")]
+    [InlineData("Integrated")]
+    [InlineData("ListingOnly")]
+    public async Task AMakerWithoutDiscordHasTheWayToLinkItOnceAtEverySize(string kind)
+    {
+        await using var context = await _fixture.DbContextFactory.CreateDbContextAsync();
+        await context.Database.ExecuteSqlAsync($"DELETE FROM [scores].[ExternalLogin]; UPDATE [scores].[Tool] SET [Kind] = {kind};");
+        await OpenAsync(Address);
+        await Expect(_page.GetByText("Only you can use this tool right now.")).ToBeVisibleAsync();
+
+        foreach (var (width, height) in new[] { (1280, 820), (750, 740), (390, 844) })
+        {
+            await _page.SetViewportSizeAsync(width, height);
+            await Expect(_page.Locator("a[data-discord]:visible")).ToHaveCountAsync(1);
+        }
+    }
+
     [Fact]
     [Trait("Verifies", "CONSOLE-003")]
     public async Task AMakerWithOneToolLandsOnItsPageAndBackLeadsToWhereTheyCameFrom()

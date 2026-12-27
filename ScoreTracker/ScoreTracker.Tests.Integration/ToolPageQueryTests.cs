@@ -32,6 +32,7 @@ namespace ScoreTracker.Tests.Integration;
 public sealed class ToolPageQueryTests : IAsyncLifetime
 {
     private const int StatementsForAPage = 11;
+    private const int StatementsWithoutDiscord = 13;
 
     private static readonly DateTimeOffset Now = new(2026, 12, 27, 15, 30, 0, TimeSpan.Zero);
 
@@ -106,6 +107,12 @@ public sealed class ToolPageQueryTests : IAsyncLifetime
 
         Assert.Equal((6, 3, 3, 6, 3), (page!.Tool.ConnectedPlayers, page.Keys.Count, page.InviteLinks.Count, page.Activity.Count, page.MyOtherTools.Count));
         Assert.Equal((StatementsForAPage, StatementsForAPage), (nearlyEmpty, _database.Statements.Count));
+
+        await using var context = await _fixture.DbContextFactory.CreateDbContextAsync();
+        await context.ExternalLogin.ExecuteDeleteAsync();
+        _database.Statements.Clear();
+        Assert.Equal(0, (await PageFor(_maker))!.Tool.ConnectedPlayers);
+        Assert.Equal(StatementsWithoutDiscord, _database.Statements.Count);
     }
 
     [Fact]

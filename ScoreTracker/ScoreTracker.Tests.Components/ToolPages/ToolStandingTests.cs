@@ -412,8 +412,19 @@ public sealed class ToolStandingTests : ComponentTestBase
 
         Assert.Equal("Caution: Only you can use this tool right now. | Link your Discord to let other players share their scores with this tool. It guarantees DrMurloc can contact you if anything goes wrong, for your players or for you. Everybody who shares with all tools comes in at once, unless you turn that line off first. Discord asks you to confirm, then brings you back here. | Link Discord | ",
             Rows(Mine(alone).Needs)[0]);
-        Assert.DoesNotContain("Everybody who shares", Mine(alone.With(t => t with { AcceptsAllToolsShare = false })).Needs[0].Note);
         Assert.Equal(new[] { "The listing was turned down" }, Theirs(alone).Needs.Select(need => need.Title));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CONSOLE-025")]
+    public void EverybodyIsOnlyPromisedToAToolThatTakesThem()
+    {
+        bool Promises(MadeUpTool tool) => Mine(tool.WithoutDiscord()).Needs[0].Note.Contains("Everybody who shares with all tools comes in at once");
+
+        Assert.Equal(new[] { true, false, false, false }, new[]
+        {
+            Promises(new MadeUpTool()), Promises(new MadeUpTool().With(t => t with { AcceptsAllToolsShare = false })), Promises(new MadeUpTool().OnlyASite()), Promises(new MadeUpTool().Sending(WebhookMode.PiuGameSession))
+        });
     }
 
     [Fact]

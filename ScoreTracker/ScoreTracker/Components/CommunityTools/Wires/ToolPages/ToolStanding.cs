@@ -84,6 +84,8 @@ public sealed class ToolStanding
 
     private bool IsASessionTool => Tool.WebhookMode == WebhookMode.PiuGameSession;
 
+    private bool TakesEverybody => Tool.AcceptsAllToolsShare && !IsASessionTool && !IsOnlyASite;
+
     private bool SendsNothing => Tool.WebhookMode == WebhookMode.None;
 
     private bool IsVerified => Tool.WebhookUrlVerifiedAt != null;
@@ -242,7 +244,7 @@ public sealed class ToolStanding
             yield return new ToolNeed(Tone.Caution, L["Only you can use this tool right now."], string.Join(" ", new[]
             {
                 L["Link your Discord to let other players share their scores with this tool. It guarantees DrMurloc can contact you if anything goes wrong, for your players or for you."].Value,
-                Tool.AcceptsAllToolsShare ? L["Everybody who shares with all tools comes in at once, unless you turn that line off first."] : null,
+                TakesEverybody ? L["Everybody who shares with all tools comes in at once, unless you turn that line off first."] : null,
                 L["Discord asks you to confirm, then brings you back here."]
             }.OfType<string>()), L["Link Discord"], null);
 
