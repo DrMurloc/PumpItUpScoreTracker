@@ -2,7 +2,7 @@ const LIST = '/Account', wide = matchMedia('(min-width: 700px)');
 const CONTROL = '.ac-pane :is(input:checked, input, select, button:not([data-undo])):not([inert] *)';
 const CALM = matchMedia('(prefers-reduced-motion: reduce)');
 const ONCE = '[data-for-good], [data-back], .ac-up', SOON = 400, NEAR = 40, ROOM = 14;
-let server, sheet, first, open, watches, isUndone = false, isDeep = false, last = { at: -SOON };
+let server, sheet, first, open, visit, watches, isUndone = false, isDeep = false, last = { at: -SOON };
 
 const write = address => history.replaceState(history.state, '', address);
 const isBehind = setting => !!setting && setting.row !== setting.name;
@@ -45,11 +45,11 @@ function turned() {
 
 async function closed() {
   if (wide.matches || !open) return;
-  const { row } = open;
+  const { row } = open, was = visit;
   open = null;
   wayTo(row)?.focus({ preventScroll: true });
   await Promise.allSettled(sheet.getAnimations().map(fade => fade.finished));
-  if (!open) server.invokeMethodAsync('Closed');
+  if (!open) server.invokeMethodAsync('Closed', was);
 }
 
 function dress([{ oldValue, target }]) {
@@ -135,6 +135,7 @@ export function start(account, pageId, sheetId, usual, asked) {
   watches = [new MutationObserver(dress), new MutationObserver(goOnAfterUndo), new MutationObserver(goOnWithoutWhatWasPressed), new MutationObserver(showTheQuestion), new MutationObserver(showThePicker)];
   watches[0].observe(document.getElementById(pageId), { attributeFilter: ['data-mix'], attributeOldValue: true });
   for (const watch of watches.slice(1)) watch.observe(sheet, { subtree: true, childList: true });
+  visit = 0;
   open = asked ? { ...asked, isAsked: true } : wide.matches ? first : null;
   isDeep = isBehind(open);
   if (asked && !wide.matches) pullUp();
@@ -144,6 +145,7 @@ export function start(account, pageId, sheetId, usual, asked) {
 export function show(setting) {
   isDeep = isBehind(open) || isBehind(setting);
   open = { ...setting, isAsked: true };
+  visit = setting.visit;
   if (wide.matches) {
     write(open.address);
     if (sheet.getBoundingClientRect().top < 0) scrollTo({ top: 0 });

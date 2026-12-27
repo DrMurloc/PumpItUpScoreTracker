@@ -225,9 +225,28 @@ public sealed class AccountPageTests : AccountTestBase
         await page.Find("[data-row=theme] button.title").ClickAsync(new MouseEventArgs());
         Assert.Equal(new[] { "theme" }, OpenRows(page));
 
-        await page.InvokeAsync(() => page.FindComponent<AccountPage>().Instance.Closed());
+        await page.InvokeAsync(() => page.FindComponent<AccountPage>().Instance.Closed(1));
         Assert.Empty(OpenRows(page));
         Assert.Empty(page.FindAll(".ac-pane"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "ACCOUNT-021")]
+    [InlineData("language")]
+    [InlineData("theme")]
+    public async Task ASheetThatClosedBeforeTheLastPressLeavesTheSettingPressedOpen(string next)
+    {
+        TheWindowIs(wide: false);
+        var page = Open();
+        await page.Find("[data-row=theme] button.title").ClickAsync(new MouseEventArgs());
+        await page.Find($"[data-row={next}] button.title").ClickAsync(new MouseEventArgs());
+
+        await page.InvokeAsync(() => page.FindComponent<AccountPage>().Instance.Closed(1));
+
+        Assert.Equal(new[] { next }, OpenRows(page));
+        Assert.Equal(next, page.Find(".ac-pane").GetAttribute("data-open"));
+        await page.InvokeAsync(() => page.FindComponent<AccountPage>().Instance.Closed(2));
+        Assert.Empty(OpenRows(page));
     }
 
     [Fact]

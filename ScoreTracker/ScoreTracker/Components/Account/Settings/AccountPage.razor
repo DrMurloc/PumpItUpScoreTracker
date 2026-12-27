@@ -54,7 +54,7 @@
                 <Dialog Id="@SheetId" Title="@(_open?.Title(L) ?? L["Account"])" Flush="true" OnBack="@(_open?.Under == null ? default : EventCallback.Factory.Create(this, () => GoUpAsync(from!)))" data-led="@(_open?.Under == null ? null : "")">
                     @if (_open is { } open)
                     {
-                        <section class="ac-pane" data-open="@open.Name" @key="open.Name">
+                        <section class="ac-pane" data-open="@open.Name" @key="_visit">
                             @if (_account == null || _isWide == null)
                             {
                                 <Loading Skeleton="SkeletonShape.Block" />
@@ -81,6 +81,7 @@
     private MixEnum _mix;
     private bool? _isWide;
     private bool _isAsked;
+    private int _visit;
     private bool _isStaying;
     private Guid? _heldBy;
     private readonly TaskCompletionSource<IJSObjectReference> _script = new();
@@ -144,8 +145,9 @@
     }
 
     [JSInvokable]
-    public void Closed()
+    public void Closed(int visit)
     {
+        if (visit != _visit) return;
         (_open, _with) = (null, null);
         _account?.Leave();
         StateHasChanged();
@@ -169,7 +171,12 @@
 
     public async Task OpenAsync(AccountSetting setting, IDictionary<string, object>? with = null, string? address = null)
     {
-        if (setting != _open) _account!.Leave();
+        if (setting != _open || _isWide == false)
+        {
+            _visit++;
+            _account!.Leave();
+        }
+
         (_open, _isAsked, _with) = (setting, true, with);
         StateHasChanged();
         var script = await _script.Task;
@@ -264,7 +271,7 @@
         await login.InvokeVoidAsync("refreshLogin");
     }
 
-    private static object ForTheScript(AccountSetting setting, string? address = null) => new { setting.Name, Address = address ?? setting.Address, Row = setting.Row.Name };
+    private object ForTheScript(AccountSetting setting, string? address = null) => new { setting.Name, Address = address ?? setting.Address, Row = setting.Row.Name, Visit = _visit };
 
     private async Task StayAsync()
     {

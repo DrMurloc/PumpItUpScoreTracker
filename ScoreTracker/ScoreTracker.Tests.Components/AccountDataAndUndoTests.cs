@@ -437,7 +437,7 @@ public sealed class AccountDataAndUndoTests : AccountTestBase
         var account = page.FindComponent<AccountPage>().Instance;
         await Press(page, "Undo");
 
-        await page.InvokeAsync(account.Closed);
+        await page.InvokeAsync(() => account.Closed(1));
         await page.InvokeAsync(() => account.Turned(true, true));
 
         Assert.StartsWith("How you turn up in front of other players", page.Find(".ac-pane .ac-lede").TextContent);
