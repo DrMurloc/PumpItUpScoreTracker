@@ -3079,6 +3079,9 @@
   <data name="Community Tools: Its keys stop working, its webhooks stop firing, and the {0} players connected to it lose access." xml:space="preserve">
     <value>Sus claves dejan de funcionar, sus webhooks dejan de dispararse y los {0} jugadores conectados pierden el acceso.</value>
   </data>
+  <data name="Community Tools: I’ve saved it" xml:space="preserve">
+    <value>Ya la guardé</value>
+  </data>
   <data name="Community Tools: Just a directory entry pointing at your site. No key, no API, no webhooks." xml:space="preserve">
     <value>Solo una ficha en el directorio que apunta a tu sitio. Sin clave, sin API, sin webhooks.</value>
   </data>
@@ -3285,6 +3288,9 @@
   </data>
   <data name="Community Tools: This invite link doesn’t work" xml:space="preserve">
     <value>Este enlace de invitación no funciona</value>
+  </data>
+  <data name="Community Tools: This is the only time you’ll see it." xml:space="preserve">
+    <value>Es la única vez que la verás.</value>
   </data>
   <data name="Community Tools: This tool asks for your PIUGame session" xml:space="preserve">
     <value>Esta herramienta pide tu sesión de PIUGame</value>
@@ -8312,7 +8318,7 @@
     <value>No necesitas cuenta para mirar</value>
   </data>
   <data name="No answer in 10 seconds" xml:space="preserve">
-    <value>Sin respuesta en 10 s</value>
+    <value>Sin respuesta en 10 s</value>
   </data>
   <data name="No answer in 10 seconds." xml:space="preserve">
     <value>Sin respuesta en 10 segundos.</value>
@@ -18371,7 +18377,7 @@
     <value>Entregadas: {0} hoy</value>
   </data>
   <data name="{0} delivered, {1} failed in {2} days" xml:space="preserve">
-    <value>Entregadas: {0}, fallidas: {1} en {2} días</value>
+    <value>{0} OK, {1} fallidas en {2} días</value>
   </data>
   <data name="{0} delivered, {1} failed today" xml:space="preserve">
     <value>Entregadas: {0}, fallidas: {1} hoy</value>

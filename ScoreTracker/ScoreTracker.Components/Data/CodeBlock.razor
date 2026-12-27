@@ -16,7 +16,7 @@
     <pre id="@_id" role="region" aria-labelledby="@($"{_id}-l")"><code>@if (Hidden) {<span role="img" aria-label="@L["Hidden"]">••••••••••••</span>} else {@Text}</code></pre>
     @if (Once)
     {
-        <div class="once"><p>@IconArt.Draw(IconName.Careful)<span>@L["This is the only time you’ll see it."]</span></p><Button Kind="Kind.Primary" OnClick="OnKept">@L["I’ve saved it"]</Button></div>
+        <div class="once"><p>@IconArt.Draw(IconName.Careful)<span>@(OnceWords ?? L["This is the only time you’ll see it."])</span></p><Button Kind="Kind.Primary" OnClick="OnKept">@(KeptWords ?? L["I’ve saved it"])</Button></div>
     }
     @if (_handedOver)
     {
@@ -47,6 +47,14 @@
     [Parameter]
     [Says("Says this is the only time you’ll see it, until “I’ve saved it” is pressed")]
     public bool Once { get; set; }
+
+    [Parameter]
+    [Says("Your own words for “This is the only time you’ll see it.”, where a language bends them to what it is")]
+    public string? OnceWords { get; set; }
+
+    [Parameter]
+    [Says("The same for “I’ve saved it”")]
+    public string? KeptWords { get; set; }
 
     [Parameter]
     [Says("Its height in lines, before it scrolls")]

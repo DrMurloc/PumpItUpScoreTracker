@@ -3079,6 +3079,9 @@
   <data name="Community Tools: Its keys stop working, its webhooks stop firing, and the {0} players connected to it lose access." xml:space="preserve">
     <value>키가 작동을 멈추고 웹훅 전송이 중단되며, 연결된 플레이어 {0}명이 접근 권한을 잃습니다.</value>
   </data>
+  <data name="Community Tools: I’ve saved it" xml:space="preserve">
+    <value>저장했습니다</value>
+  </data>
   <data name="Community Tools: Just a directory entry pointing at your site. No key, no API, no webhooks." xml:space="preserve">
     <value>도구 목록에 내 사이트로 가는 링크만 올립니다. 키도, API도, 웹훅도 없습니다.</value>
   </data>
@@ -3285,6 +3288,9 @@
   </data>
   <data name="Community Tools: This invite link doesn’t work" xml:space="preserve">
     <value>이 초대 링크는 사용할 수 없습니다</value>
+  </data>
+  <data name="Community Tools: This is the only time you’ll see it." xml:space="preserve">
+    <value>지금 이 순간에만 볼 수 있습니다.</value>
   </data>
   <data name="Community Tools: This tool asks for your PIUGame session" xml:space="preserve">
     <value>이 도구는 PIUGame 세션을 요구합니다</value>

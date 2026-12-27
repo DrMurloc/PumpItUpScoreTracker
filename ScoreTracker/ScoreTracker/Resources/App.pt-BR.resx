@@ -3038,7 +3038,7 @@
     <value>Expira em {0}</value>
   </data>
   <data name="Community Tools: Failed" xml:space="preserve">
-    <value>Falhou</value>
+    <value>Falharam</value>
   </data>
   <data name="Community Tools: Free to use and free of ads. A tip jar or community fund covering your hosting is fine — a supporter tier that unlocks features is not. Anything built to turn a profit gets removed." xml:space="preserve">
     <value>Grátis para usar e sem anúncios. Uma caixinha ou um fundo da comunidade que cubra a sua hospedagem tudo bem — um nível de apoiador que libera recursos não. Qualquer coisa feita para dar lucro é removida.</value>
@@ -3078,6 +3078,9 @@
   </data>
   <data name="Community Tools: Its keys stop working, its webhooks stop firing, and the {0} players connected to it lose access." xml:space="preserve">
     <value>As chaves param de funcionar, os webhooks param de disparar e os {0} jogadores conectados perdem o acesso.</value>
+  </data>
+  <data name="Community Tools: I’ve saved it" xml:space="preserve">
+    <value>Guardei</value>
   </data>
   <data name="Community Tools: Just a directory entry pointing at your site. No key, no API, no webhooks." xml:space="preserve">
     <value>Só uma ficha no diretório apontando para o seu site. Sem chave, sem API, sem webhooks.</value>
@@ -3285,6 +3288,9 @@
   </data>
   <data name="Community Tools: This invite link doesn’t work" xml:space="preserve">
     <value>Este link de convite não funciona</value>
+  </data>
+  <data name="Community Tools: This is the only time you’ll see it." xml:space="preserve">
+    <value>É a única vez que você vai ver isto.</value>
   </data>
   <data name="Community Tools: This tool asks for your PIUGame session" xml:space="preserve">
     <value>Esta ferramenta pede sua sessão do PIUGame</value>
@@ -8312,7 +8318,7 @@
     <value>Não precisa de conta para dar uma olhada</value>
   </data>
   <data name="No answer in 10 seconds" xml:space="preserve">
-    <value>Timeout (10 s)</value>
+    <value>Timeout (10 s)</value>
   </data>
   <data name="No answer in 10 seconds." xml:space="preserve">
     <value>Sem resposta em 10 segundos.</value>

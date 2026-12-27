@@ -3070,7 +3070,7 @@
     <value>{0}さんを信頼して接続</value>
   </data>
   <data name="Community Tools: I understand {0} will be able to act as me on piugame.com, including deleting my account there." xml:space="preserve">
-    <value>{0}がpiugame.comで私として振る舞えること、そこのアカウント削除も可能であることを理解しました。</value>
+    <value>{0}がpiugame.comで私として振る&#x2060;舞えること、そこのアカウント削除も可能であることを理解しました。</value>
   </data>
   <data name="Community Tools: In Swagger: press Authorize and paste the key into toolKey — the key on its own, without the word Bearer." xml:space="preserve">
     <value>Swaggerでは、Authorizeを押して、toolKeyにキーを貼り付けてください。Bearerという語は付けず、キーだけを入れます。</value>
@@ -3089,6 +3089,9 @@
   </data>
   <data name="Community Tools: Its keys stop working, its webhooks stop firing, and the {0} players connected to it lose access." xml:space="preserve">
     <value>キーは無効になり、Webhook の送信も止まり、接続している {0} 人のプレイヤーがアクセスを失います。</value>
+  </data>
+  <data name="Community Tools: I’ve saved it" xml:space="preserve">
+    <value>保存しました</value>
   </data>
   <data name="Community Tools: Just a directory entry pointing at your site. No key, no API, no webhooks." xml:space="preserve">
     <value>ツール一覧に、あなたのサイトへのリンクを載せるだけです。キーもAPIもWebhookも使いません。</value>
@@ -3297,6 +3300,9 @@
   <data name="Community Tools: This invite link doesn’t work" xml:space="preserve">
     <value>この招待リンクは使えません</value>
   </data>
+  <data name="Community Tools: This is the only time you’ll see it." xml:space="preserve">
+    <value>これが表示されるのは今回だけです。</value>
+  </data>
   <data name="Community Tools: This tool asks for your PIUGame session" xml:space="preserve">
     <value>このツールはPIUGameセッションを要求します</value>
   </data>
@@ -3346,7 +3352,7 @@
     <value>自分のツールには自分が接続しているので、開発に使える本物のプレイヤーが常に一人います。</value>
   </data>
   <data name="Community Tools: Your scores, your plates and your player profile, on every mix you’ve played. It cannot record scores, change anything, or act as you." xml:space="preserve">
-    <value>プレイしたすべてのバージョンのスコア、プレート、プレイヤープロフィール。スコアの記録や変更、あなたとして振る舞うことはできません。</value>
+    <value>プレイしたすべてのバージョンのスコア、プレート、プレイヤープロフィール。スコアの記録や変更、あなたとして振る&#x2060;舞うことはできません。</value>
   </data>
   <data name="Community Tools: Your tools" xml:space="preserve">
     <value>あなたのツール</value>
@@ -3367,7 +3373,7 @@
     <value>{0}はもうあなたのスコアを読み取れません</value>
   </data>
   <data name="Community Tools: {0} can now read your scores" xml:space="preserve">
-    <value>{0}があなたのスコアを読み取れるようになりました</value>
+    <value>{0}にスコアの読み取りを許可しました</value>
   </data>
   <data name="Community Tools: {0} can’t connect players yet" xml:space="preserve">
     <value>{0}はまだプレイヤーと接続できません</value>
@@ -4854,7 +4860,7 @@
     <value>期限切れ</value>
   </data>
   <data name="Expired {0}" xml:space="preserve">
-    <value>{0}に期限切れ</value>
+    <value>{0}失効</value>
   </data>
   <data name="Expires" xml:space="preserve">
     <value>期限</value>
@@ -12343,7 +12349,7 @@
     <value>スコアは想定どおり</value>
   </data>
   <data name="scores and PIUGame session" xml:space="preserve">
-    <value>スコアとPIUGameセッション</value>
+    <value>スコアとPIUGame&#x200B;セッション</value>
   </data>
   <data name="Scores by competitive level" xml:space="preserve">
     <value>競技レベル別スコア</value>
@@ -17901,7 +17907,7 @@
     <value>プレイしたすべてのバージョンのスコア、プレート、プレイヤープロフィール。スコアの記録や変更、あなたとして振る舞うことはできません。</value>
   </data>
   <data name="Your server answered" xml:space="preserve">
-    <value>サーバー応答</value>
+    <value>応答</value>
   </data>
   <data name="Your server answers again." xml:space="preserve">
     <value>サーバーは再び応答しています。</value>

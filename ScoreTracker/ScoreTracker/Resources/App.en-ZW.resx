@@ -602,7 +602,7 @@
     <value>Murp murlg blub mrgl gropm. Murgl Mgrlgmrg Mrglrlgrlgl murlg, murlg blub argl gro morg — prgl gro brgl mo murgl blarg mrp glub rorg mo murp murlg blub argl. PIUGame murpmurp murlg blub mrp murrgl, argl murpmurp blub mo.</value>
   </data>
   <data name="A delivery can arrive twice: when your server got it but answered late or with an error, it is sent again. Its X-PIU-Delivery-Id stays the same, so skip one you’ve already seen. PIUGame session deliveries are never sent again." xml:space="preserve">
-    <value>A urmorp grorp glorb blugrob: mrpgrrgl gromurp blubmurg grab gl bum urrorggro gurgblub argl glgrgl blgrl blargurg, gl urg mrmrgro morgro. Argl Ｘ-PIU-DELIVERY-ID murmo mrp plom, ro blorp argl plglgrrgl glglgrrgl grrglgro. PIUGame orgab urmorp mrp glargl mrmrgro morgro.</value>
+    <value>A urmorp grorp glorb blugrob: mrpgrrgl gromurp blubmurg grab gl bum urrorggro gurgblub argl glgrgl blgrl blargurg, gl urg mrmrgro morgro. Argl X-PIU-DELIVERY-ID murmo mrp plom, ro blorp argl plglgrrgl glglgrrgl grrglgro. PIUGame orgab urmorp mrp glargl mrmrgro morgro.</value>
   </data>
   <data name="a description" xml:space="preserve">
     <value>a murpgrourgblgrl</value>
@@ -3090,6 +3090,9 @@
   <data name="Community Tools: Its keys stop working, its webhooks stop firing, and the {0} players connected to it lose access." xml:space="preserve">
     <value>Argl blarglurp roglorg grogrolg, argl glmurrgl roglorg urmogl, ro mrp {0} morp urgblgrlplgl grgl gl bloop golba.</value>
   </data>
+  <data name="Community Tools: I’ve saved it" xml:space="preserve">
+    <value>Mrgl murpmurm gl</value>
+  </data>
   <data name="Community Tools: Just a directory entry pointing at your site. No key, no API, no webhooks." xml:space="preserve">
     <value>Murgmorg a rorglgrog plglargl grorpmrpgl og gromurp plglmorg. Mrp blarglurp, mrp API, mrp glmurrgl.</value>
   </data>
@@ -3296,6 +3299,9 @@
   </data>
   <data name="Community Tools: This invite link doesn’t work" xml:space="preserve">
     <value>Grglmrp blargmurgl grorpgl bo murmgl</value>
+  </data>
+  <data name="Community Tools: This is the only time you’ll see it." xml:space="preserve">
+    <value>Grglmrp urg mrp mrpmurg grglmrgl blub blarg gl.</value>
   </data>
   <data name="Community Tools: This tool asks for your PIUGame session" xml:space="preserve">
     <value>Grglmrp rorgl argmo ro gromurp PIUGame orgab</value>
@@ -14430,7 +14436,7 @@
     <value>Mrp mrrrglmrgl: {0}, {1}.</value>
   </data>
   <data name="The header your server checks" xml:space="preserve">
-    <value>Mrp grumba gromurp blubmurg mrglurg</value>
+    <value>Gromurp blubmurg grumba</value>
   </data>
   <data name="The Holdout" xml:space="preserve">
     <value>Mrp Mrpromorp</value>
@@ -14700,7 +14706,7 @@
     <value>Mrp grrglgro mrglblgrl blurgum</value>
   </data>
   <data name="The secret your server answers with" xml:space="preserve">
-    <value>Mrp grumb gromurp blubmurg urrorg glgrgl</value>
+    <value>Gromurp blubmurg grumb</value>
   </data>
   <data name="The secure connection failed." xml:space="preserve">
     <value>Mrp maglmrp galm rglmurm.</value>
@@ -17911,7 +17917,7 @@
     <value>Gromurp blubmurg blgrlro murplurgmagl</value>
   </data>
   <data name="Your server {0}" xml:space="preserve">
-    <value>Gromurp blubmurg {0}</value>
+    <value>Blubmurg: {0}</value>
   </data>
   <data name="Your server’s address" xml:space="preserve">
     <value>Gromurp blubmurg glorgmaglglorg</value>

@@ -1,5 +1,5 @@
 <div class="tk-once" tabindex="-1" data-clarity-mask="true" @ref="_block">
-    <CodeBlock Once="true" Label="@L["Community Tools: Copy your key now"]" Text="@Made.Key" Lines="3" OnKept="OnKept" />
+    <CodeBlock Once="true" OnceWords="@L["Community Tools: This is the only time you’ll see it."]" KeptWords="@L["Community Tools: I’ve saved it"]" Label="@L["Community Tools: Copy your key now"]" Text="@Made.Key" Lines="3" OnKept="OnKept" />
     <p class="quiet">@L["Community Tools: I store a hash, not the key. If you lose it, create a new one — you can run two keys at once, so replacing one costs no downtime."]</p>
     <CodeBlock Label="@L["Community Tools: Send it like this"]" Text="@($"Authorization: Bearer {Made.Key}")" Lines="5" />
     <p class="quiet">

@@ -3046,7 +3046,7 @@
     <value>Scade tra {0} giorni</value>
   </data>
   <data name="Community Tools: Expires {0}" xml:space="preserve">
-    <value>Scade il {0}</value>
+    <value>Scadenza: {0}</value>
   </data>
   <data name="Community Tools: Failed" xml:space="preserve">
     <value>Fallite</value>
@@ -3089,6 +3089,9 @@
   </data>
   <data name="Community Tools: Its keys stop working, its webhooks stop firing, and the {0} players connected to it lose access." xml:space="preserve">
     <value>Le sue chiavi smettono di funzionare, i suoi webhook smettono di partire e {0} giocatori collegati perdono l'accesso.</value>
+  </data>
+  <data name="Community Tools: I’ve saved it" xml:space="preserve">
+    <value>Ho salvato una copia</value>
   </data>
   <data name="Community Tools: Just a directory entry pointing at your site. No key, no API, no webhooks." xml:space="preserve">
     <value>Solo una scheda nell'elenco che punta al tuo sito. Niente chiave, niente API, niente webhook.</value>
@@ -3297,6 +3300,9 @@
   <data name="Community Tools: This invite link doesn’t work" xml:space="preserve">
     <value>Questo link d'invito non funziona</value>
   </data>
+  <data name="Community Tools: This is the only time you’ll see it." xml:space="preserve">
+    <value>Compare solo questa volta.</value>
+  </data>
   <data name="Community Tools: This tool asks for your PIUGame session" xml:space="preserve">
     <value>Questo strumento chiede la tua sessione PIUGame</value>
   </data>
@@ -3319,7 +3325,7 @@
     <value>Strumenti che aiutano a capire il gioco — distribuzione dei punteggi, progressi, analisi utili a tutti. Uno strumento fatto per il vantaggio di una sola persona, come studiare gli avversari prima di un torneo, viene rimosso, e chi l'ha fatto non ne fa altri.</value>
   </data>
   <data name="Community Tools: Verified {0}" xml:space="preserve">
-    <value>Verificato il {0}</value>
+    <value>Verificato: {0}</value>
   </data>
   <data name="Community Tools: Verified — deliveries are on." xml:space="preserve">
     <value>Verificato — le consegne sono attive.</value>
@@ -4854,7 +4860,7 @@
     <value>Scaduta</value>
   </data>
   <data name="Expired {0}" xml:space="preserve">
-    <value>Scaduta il {0}</value>
+    <value>Scaduta: {0}</value>
   </data>
   <data name="Expires" xml:space="preserve">
     <value>Scadenza</value>
@@ -6551,7 +6557,7 @@
     <value>Parte privato e pienamente funzionante. Puoi cambiare tutto questo più avanti.</value>
   </data>
   <data name="It stops on {0}." xml:space="preserve">
-    <value>Scade il {0}.</value>
+    <value>Scadenza: {0}.</value>
   </data>
   <data name="It stops showing, and the thread keeps its shape. The author is not told." xml:space="preserve">
     <value>Smette di comparire e il thread mantiene la sua forma. Chi l’ha scritto non viene avvisato.</value>
@@ -7364,7 +7370,7 @@
     <value>Elencato dal</value>
   </data>
   <data name="Listed since {0}." xml:space="preserve">
-    <value>Dal {0}.</value>
+    <value>Inserito: {0}.</value>
   </data>
   <data name="Listing" xml:space="preserve">
     <value>Scheda</value>
@@ -7542,7 +7548,7 @@
     <value>Liv. {0}</value>
   </data>
   <data name="Made {0}" xml:space="preserve">
-    <value>Creato il {0}</value>
+    <value>Creato: {0}</value>
   </data>
   <data name="Main Dancer" xml:space="preserve">
     <value>Main Dancer</value>
@@ -8318,7 +8324,7 @@
     <value>accanto a quanto vale un livello</value>
   </data>
   <data name="Next, the key it asks with." xml:space="preserve">
-    <value>Ora la chiave con cui chiederli.</value>
+    <value>Ora la chiave con cui chiede.</value>
   </data>
   <data name="Next: hear about new scores" xml:space="preserve">
     <value>Avanti: ricevi i nuovi punteggi</value>
@@ -12009,7 +12015,7 @@
     <value>Revoca link</value>
   </data>
   <data name="Revoke the link made {0}?" xml:space="preserve">
-    <value>Revocare il link creato il {0}?</value>
+    <value>Revocare il link con data {0}?</value>
   </data>
   <data name="Revoke the link “{0}”?" xml:space="preserve">
     <value>Revocare il link «{0}»?</value>
@@ -13356,10 +13362,10 @@
     <value>Da quando</value>
   </data>
   <data name="Since {0} · {1} click in all" xml:space="preserve">
-    <value>Dal {0} · {1} clic in tutto</value>
+    <value>Inserito: {0} · {1} clic in tutto</value>
   </data>
   <data name="Since {0} · {1} clicks in all" xml:space="preserve">
-    <value>Dal {0} · {1} clic in tutto</value>
+    <value>Inserito: {0} · {1} clic in tutto</value>
   </data>
   <data name="Since {0}: {1}." xml:space="preserve">
     <value>Dal {0}: {1}.</value>
@@ -18439,7 +18445,7 @@
     <value>Consegnate oggi: {0}</value>
   </data>
   <data name="{0} delivered, {1} failed in {2} days" xml:space="preserve">
-    <value>Consegnate: {0}, fallite: {1} in {2} giorni</value>
+    <value>{0} OK, {1} fallite in {2} giorni</value>
   </data>
   <data name="{0} delivered, {1} failed today" xml:space="preserve">
     <value>Consegnate oggi: {0}, fallite: {1}</value>
