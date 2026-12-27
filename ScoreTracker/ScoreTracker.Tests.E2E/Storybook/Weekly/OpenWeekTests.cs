@@ -46,7 +46,7 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
             () => {
                 const [bar, menu] = ['.wk-bar', '[data-panel=slots]'].map(part => document.querySelector(part).getBoundingClientRect());
                 if (Math.abs(bar.bottom - menu.top) > .5) return -1;
-                return [...document.querySelectorAll('.wk-boards [data-pos=now] .row')].filter(row => row.getBoundingClientRect().bottom <= bar.top - 16).length;
+                return [...document.querySelectorAll('.wk-boards [data-pos=now] .row')].filter(row => row.getBoundingClientRect().bottom <= bar.top).length;
             }
             """);
         Assert.InRange(seen, 6, 17);
