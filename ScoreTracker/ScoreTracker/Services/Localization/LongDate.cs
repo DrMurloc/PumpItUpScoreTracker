@@ -12,6 +12,15 @@ public static class LongDate
         return day.ToString(WithoutTheWeekday(CultureInfo.CurrentCulture));
     }
 
+    public static string WithTheWeekday(DateOnly day)
+    {
+        var culture = CultureInfo.CurrentCulture;
+        return day.ToString(culture.TwoLetterISOLanguageName == "en"
+            ? $"{Weekday}, {English}"
+            : culture.DateTimeFormat.GetAllDateTimePatterns('D').FirstOrDefault(pattern => pattern.Contains(Weekday)) ??
+              culture.DateTimeFormat.LongDatePattern);
+    }
+
     public static string MonthOf(DateOnly day)
     {
         return day.ToString("Y");

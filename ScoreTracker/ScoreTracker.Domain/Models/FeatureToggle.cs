@@ -14,7 +14,10 @@ public enum FeatureToggle
     ComponentLibrary,
 
     [FeatureToggleInfo("2026 recap", Adr = "ADR-004-recaps.md")]
-    Recap2026
+    Recap2026,
+
+    [FeatureToggleInfo("New Account page")]
+    AccountPage
 }
 
 [AttributeUsage(AttributeTargets.Field)]

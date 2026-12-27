@@ -1,0 +1,10 @@
+@code {
+    public static readonly AccountSetting Setting = new("name", l => l["Your name and picture"])
+    {
+        Tab = "profile",
+        Answer = (answers, _) => answers.User.Country is { } country ? $"{answers.User.Name}, {country}" : answers.User.Name,
+        Picture = answers => @<PlayerFace Player="CardOf(answers.User)" Size="ArtSize.Card" Hidden="true" />
+    };
+
+    public static PlayerCard CardOf(User user) => new(user.Name) { Picture = user.ProfileImage.ToString(), Country = user.Country };
+}
