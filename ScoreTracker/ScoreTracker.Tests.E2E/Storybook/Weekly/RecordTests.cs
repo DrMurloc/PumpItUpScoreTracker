@@ -113,7 +113,7 @@ public sealed class RecordTests(StorybookFixture storybook) : IClassFixture<Stor
             await Expect(Form.Locator("select [data-on]")).ToHaveJSPropertyAsync("index", picked);
             Assert.Equal((typed, ""), (typed, string.Join(", ", await _page.EvaluateAsync<string[]>("""
                 () => [...document.querySelectorAll('#wk-record :is(.piu-eyebrow, .piu-h2, label, .words, .line, .line *, .piu-tail, .piu-btn, .piu-btn > .label)')]
-                    .filter(part => part.checkVisibility() && getComputedStyle(part).display !== 'inline' && (part.scrollWidth > part.clientWidth + 1 || part.matches('.words') && part.getBoundingClientRect().height > part.closest('select').clientHeight)).map(part => `${part.className} ${part.textContent.trim()}: ${part.scrollWidth} in ${part.clientWidth}`)
+                    .filter(part => part.checkVisibility() && getComputedStyle(part).display !== 'inline' && (part.scrollWidth > part.clientWidth + 1 || part.matches('.words') && part.closest('select').offsetHeight > 65)).map(part => `${part.className} ${part.textContent.trim()}: ${part.scrollWidth} in ${part.clientWidth}`)
                     .concat(document.querySelector('#wk-record').scrollWidth > innerWidth ? ['the form is wider'] : [])
                 """))));
         }

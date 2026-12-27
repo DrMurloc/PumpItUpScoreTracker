@@ -79,6 +79,7 @@
 .piu-scoreform .ask .digits>:is(input,.rest){font-size:min(2.75rem,15cqi)}
 .piu-scoreform .ask>[data-result]>.piu-box>.piu-select{min-height:calc(4rem - 2px);font:600 var(--type-lead)/1.2 var(--font-display)}
 .piu-scoreform .ask>[data-result]>.piu-box>.piu-select:has(.none:checked){font:500 var(--type-body)/1.2 var(--font-display)}
+.piu-scoreform .ask>[data-result]>.piu-box>.piu-select:lang(ko):has(.none:checked){font-size:var(--type-dense)}
 .piu-scorefield>.below>.piu-tail{font:500 var(--type-dense)/1.35 var(--font-display);color:var(--mix-ink-muted)}
 .piu-scorefield>.below{display:flex;flex-wrap:wrap;align-items:center;gap:0 .75rem;min-width:0}
 .piu-scorefield>.below>.line{flex:1 1 auto;min-width:0}
