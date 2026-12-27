@@ -183,7 +183,7 @@
       if (!forms.every(form => +scoreOf(form).dataset.heard && +$('[data-result]', form).dataset.picks)) return; heard.disconnect(); live.removeAttribute('aria-busy');
     });
     live.setAttribute('aria-busy', 'true'); heard.observe(live, { subtree: true, attributes: true, attributeFilter: ['data-heard', 'data-picks'] });
-    forms.forEach((form, at) => { const [number, result] = begins[at], box = scoreOf(form); type(box, number); box.dispatchEvent(new Event('change', { bubbles: true })); pickResult(form, result); });
+    forms.forEach((form, at) => { const [number, result] = begins[at], box = scoreOf(form); type(box, number); box.dispatchEvent(new Event('change', { bubbles: true })); pickResult(form, result === 'Broken' ? form.dataset.broken : result); });
   });
   let typing = 0;
   document.addEventListener('click', e => {
