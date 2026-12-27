@@ -8,7 +8,7 @@ internal static class TheirType
     {
         return new TypeSlide(type.Type, type.Behind == null ? [] : HabitsOf(year.Year, type),
             everybody.PlayersOfEachType(year.Year, type.Type),
-            people.ClosestFirst.Where(person => everybody.TypeOf(person) == type.Type).ToArray())
+            people.Known.Where(person => everybody.TypeOf(person) == type.Type).ToArray())
         {
             WithoutAHabit = type.Behind == null ? WhatTheyPlayed(year) : null
         };

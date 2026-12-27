@@ -6,7 +6,7 @@ internal static class TheirWorld
 {
     private const int PlacesListed = 8;
 
-    public static InTheWorld? BehindWhatIsTold(CardSlide card, MoreSlide? more, Lines lines, PeopleTheyKnow people)
+    public static InTheWorld? BehindWhatIsTold(CardSlide card, MoreSlide? more, Lines lines)
     {
         var told = card.Proofs.OfType<PlainProof.PlaceInTheWorld>().Select(place => (Guid?)place.ChartId).FirstOrDefault()
             ?? more?.Doors.OfType<MoreDoor.WorldFamous>().Select(door => (Guid?)door.ChartId).FirstOrDefault();
@@ -20,9 +20,7 @@ internal static class TheirWorld
         {
             Boards = player.WorldBoardsOfTheTime, BoardsStillThere = player.WorldBoards.Count,
             OthersInFirst = first.Place == 1 ? first.NamesInFirst - 1 : null,
-            InFirstToo = first.Place == 1
-                ? people.InOrder(lines.Others.InFirstToo(chartId))
-                : Array.Empty<Guid>()
+            InFirstToo = first.Place == 1 ? lines.Others.InFirstToo(chartId) : Array.Empty<Guid>()
         };
     }
 }

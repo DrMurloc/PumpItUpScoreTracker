@@ -11,6 +11,7 @@ public sealed class RecapPeopleTests(E2EAppFixture fixture) : RecapBrowserTestBa
     private const string OnePerson = "dialog.sh-who";
 
     private Guid _companion;
+    private Guid _hidden;
     private Guid _member;
     private Guid _neighbor;
     private Guid _player;
@@ -26,7 +27,9 @@ public sealed class RecapPeopleTests(E2EAppFixture fixture) : RecapBrowserTestBa
         _member = await Fixture.Seed.SeedUserAsync("HOUSEMATE", false);
         _neighbor = await Fixture.Seed.SeedUserAsync("NEIGHBOR");
         _stranger = await Fixture.Seed.SeedUserAsync("STRANGER", false);
-        var crew = await Fixture.Seed.SeedPrivateCommunityAsync("Example Crew", [_player, _member, _neighbor]);
+        _hidden = await Fixture.Seed.SeedPrivateCommunityAsync("Night Shift", [_player, _member, _neighbor]);
+        var crew = await Fixture.Seed.SeedCommunityAsync("Example Crew", "Public", _player);
+        var another = await Fixture.Seed.SeedCommunityAsync("Step Club", "PublicWithCode", _companion);
         await Fixture.Seed.SeedWhatRecapsShareAsync($$"""
             {
               "players": 1146, "playersOnPhoenix2": 718, "badgeHolders": { "PumpMashter": 49 }, "achievementHolders": { "TacoCat": 152 },
@@ -35,7 +38,7 @@ public sealed class RecapPeopleTests(E2EAppFixture fixture) : RecapBrowserTestBa
                 "CoOps": [{ "group": "Chile", "place": 1, "figure": 0.2 }, { "group": "Korea", "place": 2, "figure": 0.1 }],
                 "Songs": [{ "group": "Korea", "place": 1, "figure": 90 }, { "group": "Chile", "place": 2, "figure": 80 }] } },
               "communities": { "groups": 27, "boards": {
-                "Days": [{ "group": "{{crew}}", "place": 1, "figure": 40.5 }, { "group": "{{Guid.NewGuid()}}", "place": 2, "figure": 30 }] } }
+                "Days": [{ "group": "{{_hidden}}", "place": 1, "figure": 50 }, { "group": "{{crew}}", "place": 2, "figure": 40.5 }, { "group": "{{another}}", "place": 3, "figure": 30 }] } }
             }
             """);
         var regulars = string.Concat(Enumerable.Range(0, 12).Select(_ => $$""", { "id": "{{Guid.NewGuid()}}", "type": "Regular" }"""));
@@ -45,10 +48,14 @@ public sealed class RecapPeopleTests(E2EAppFixture fixture) : RecapBrowserTestBa
               "cover": { "mixes": ["Phoenix2"], "isOnKeyboard": false },
               "coOps": { "passedByPlayers": { "2": 3 } },
               "flag": { "country": "Chile", "known": 0, "others": [{ "id": "{{_companion}}", "type": "Hipster" }, { "id": "{{_stranger}}", "type": "Regular" }{{regulars}}] },
-              "community": { "communityId": "{{crew}}", "players": 4, "others": [{ "id": "{{_member}}", "type": "Grinder" }, { "id": "{{_neighbor}}" }, { "id": "{{_stranger}}" }] },
-              "known": ["{{_member}}", "{{_neighbor}}"], "knownFrom": { "{{crew}}": ["{{_member}}", "{{_neighbor}}"] }
+              "communities": [
+                { "communityId": "{{_hidden}}", "players": 3, "others": [{ "id": "{{_member}}", "type": "Grinder" }, { "id": "{{_neighbor}}" }] },
+                { "communityId": "{{crew}}", "players": 3, "others": [{ "id": "{{_companion}}", "type": "Hipster" }, { "id": "{{_stranger}}" }] }
+              ],
+              "knownFrom": { "{{_hidden}}": ["{{_member}}", "{{_neighbor}}"], "{{crew}}": ["{{_companion}}", "{{_stranger}}"] },
+              "theWholeSet": {}
             }
-            """, """{ "type": "Hipster", "badges": ["PumpMashter"] }""");
+            """, $$"""{ "type": "Hipster", "year": "TheRebuild", "badges": ["PumpMashter"], "achievements": { "TheLastStand": { "inCommunities": ["{{_hidden}}"] } } }""");
         await Fixture.Seed.SeedRecapAsync(_companion, """{ "facts": [] }""", $$"""
             { "type": "Hipster", "badges": ["PumpMashter"], "achievements": { "TacoCat": { "chartId": "{{chart}}", "score": 912219 } } }
             """);
@@ -214,7 +221,7 @@ public sealed class RecapPeopleTests(E2EAppFixture fixture) : RecapBrowserTestBa
         await OpenOn("crew", await AnotherRecap($$"""
             {
               "facts": [], "cover": { "mixes": ["Phoenix2"], "isOnKeyboard": false },
-              "community": { "communityId": "{{club}}", "players": 23, "others": [{{string.Join(',', others)}}] }
+              "communities": [{ "communityId": "{{club}}", "players": 23, "others": [{{string.Join(',', others)}}] }]
             }
             """), width, height);
 
@@ -283,29 +290,27 @@ public sealed class RecapPeopleTests(E2EAppFixture fixture) : RecapBrowserTestBa
     [Trait("Verifies", "DECK-014")]
     [Trait("Verifies", "VISIBLE-003")]
     [Trait("Verifies", "Y26FLAG-005")]
-    public async Task APrivateCommunityAndItsPeopleAreNamedToItsMembersAndNobodyHiddenIsGivenAway()
+    public async Task APrivateCommunityIsThereForItsMembersAndNobodyElseFindsAnythingOfIt()
     {
-        async Task ExpectNothingOfTheCommunity()
+        async Task ExpectTheOpenOneAlone()
         {
             var page = await Client.GetStringAsync(_recap);
-            Assert.Contains("COMPANION", page);
-            Assert.Contains("Your community", page);
-            foreach (var hidden in new[] { "Example Crew", "STRANGER", $"{_stranger}", "HOUSEMATE", $"{_member}", "NEIGHBOR", $"{_neighbor}", "rivate" })
+            foreach (var seen in new[] { "COMPANION", "Example Crew", "Step Club", ">3</b> of 115 are yours." }) Assert.Contains(seen, page);
+            foreach (var hidden in new[] { "Night Shift", $"{_hidden}", "STRANGER", $"{_stranger}", "HOUSEMATE", $"{_member}", "NEIGHBOR", $"{_neighbor}", "rivate" })
                 Assert.DoesNotContain(hidden, page, StringComparison.OrdinalIgnoreCase);
         }
 
-        await ExpectNothingOfTheCommunity();
+        await ExpectTheOpenOneAlone();
         await SignInAs(_companion);
-        await ExpectNothingOfTheCommunity();
+        await ExpectTheOpenOneAlone();
 
         await SignInAs(_member);
         var asAMember = await Client.GetStringAsync(_recap);
-        Assert.Contains("Example Crew", asAMember);
-        Assert.Contains("NEIGHBOR", asAMember);
+        foreach (var seen in new[] { "Night Shift", "Example Crew", "NEIGHBOR", ">4</b> of 115 are yours." }) Assert.Contains(seen, asAMember);
 
         await SignInAs(_player);
         var own = await Client.GetStringAsync(_recap);
-        Assert.Contains("Example Crew", own);
+        Assert.Contains("Night Shift", own);
         Assert.Contains("HOUSEMATE", own);
         Assert.DoesNotContain("STRANGER", own);
     }

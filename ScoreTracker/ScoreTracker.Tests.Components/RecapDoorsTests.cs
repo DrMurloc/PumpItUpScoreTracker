@@ -320,7 +320,7 @@ public sealed class RecapDoorsTests : RecapTestBase
     public void WhoToAskForAPlayerTwoIsWhoHasTheMostCompanyFirst()
     {
         var people = PeopleNamed("ALPHA", "BRAVO", "CHARLIE");
-        var deck = DrawDoors([new MoreDoor.WhosGotPlayer2(50), TheTime], deck: DeckOf() with { Known = people.Select(person => person.Id).ToArray() },
+        var deck = DrawDoors([new MoreDoor.WhosGotPlayer2(50), TheTime], deck: Knowing(DeckOf(), people.Select(person => person.Id).ToArray()),
             summaries: new Dictionary<Guid, RecapSummary>
             {
                 [people[0].Id] = new(false) { Type = PlayerType2026.PartyPlayer }, [people[1].Id] = new(false) { Type = PlayerType2026.Hipster },
@@ -342,7 +342,7 @@ public sealed class RecapDoorsTests : RecapTestBase
             new AchievementProof.RoundEleven(LogIn.Id, 12), new AchievementProof.GrandMashter(3), new AchievementProof.TitleHunter(.3), new AchievementProof.NewShoes(5),
             new AchievementProof.TheFullReportCard(), new AchievementProof.StairwayToHeaven(3, 9)
         };
-        var page = Behind(DrawDoors([new MoreDoor.WhatYouPulledOff(done[1]), TheTime], deck: DeckOf() with { TheWholeSet = new WholeSetSlide(13) { WhatYouDid = done } }), "sh-feat");
+        var page = Behind(DrawDoors([new MoreDoor.WhatYouPulledOff(done[1]), TheTime], deck: DeckOf() with { TheWholeSet = new WholeSetSlide { WhatYouDid = done } }), "sh-feat");
 
         Assert.Equal("Hand Holders", Words(page.QuerySelector(".cd h3")!));
         Assert.Equal((7, "and 2 more"), (page.QuerySelectorAll("li button").Length, Words(page.QuerySelector("li.and")!)));

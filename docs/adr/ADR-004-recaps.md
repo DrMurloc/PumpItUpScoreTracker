@@ -26,7 +26,7 @@ The first recap, Your Phoenix Story, was built for one mix and one moment, and n
 | `RecapPart`, one row per recap and player with scores | what everybody else is compared with: their best passes, their year's runs, and how much they stand out, compressed, about 22 KB. It comes from their own plays alone. `MadeBy`: which rules made it, or 0 when it has to be made anew. It's saved with the recap in one save, and no page reads it. Once the recap is final the rows are deleted |
 | `RecapEdition`, one row per recap | what every deck shows alike: the flag and community boards, how many hold each thing |
 
-**D5. Names and sentences are never stored.** People are ids, and the page names whoever this viewer may see today (VISIBLE-002). Whoever stands in a deck because of a community is named only to somebody who can read its name today (CMTY-006), so a deck keeps who its player knows from which. The words are in the slides, through `L[...]`, where the language test finds them.
+**D5. Names and sentences are never stored.** People are ids, and the page names whoever this viewer may see today (VISIBLE-002). A Private community is there for its members alone (CMTY-006), and it can turn private at any time, also after the recap is final. So what's kept says what comes from which community, and whoever opens a recap gets it without the ones they can't read that day. The words are in the slides, through `L[...]`, where the language test finds them.
 
 **D6. A recap is filled once, slowly, and events keep it up to date.** The first version worked everybody out in one daily run: it held everybody's plays at once, and a restart lost all of it.
 

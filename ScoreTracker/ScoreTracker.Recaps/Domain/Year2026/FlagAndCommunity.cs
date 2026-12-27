@@ -13,14 +13,13 @@ internal static class FlagAndCommunity
     public static Deed? TheOnlyOneToPassIt(PlayersYear year, Others others)
     {
         var passes = year.Passes.Where(pass => pass.Chart.IsASingleOrDouble()).DistinctBy(pass => pass.Chart.Id).ToArray();
-        return others.OnPhoenix2InTheirCommunities()
-            .SelectMany(community => passes.Where(pass => !community.Any(other => other.HasPassed(pass.Chart.Id)))
-                .Select(pass => (Pass: pass, Tried: community.Count(other => other.HasTried(pass.Chart.Id)))))
+        return TheFirstOf(others.OnPhoenix2InTheirCommunities()
+            .SelectMany(community => passes.Where(pass => !community.Others.Any(other => other.HasPassed(pass.Chart.Id)))
+                .Select(pass => (community.Id, Pass: pass, Tried: community.Others.Count(other => other.HasTried(pass.Chart.Id)))))
             .Where(stand => stand.Tried >= OthersWhoTriedIt)
             .OrderByDescending(stand => stand.Tried).ThenByDescending(stand => (int)stand.Pass.Chart.Level)
             .ThenBy(stand => stand.Pass.At)
-            .Select(stand => Deed.With(year, stand.Pass) with { Number = stand.Tried })
-            .FirstOrDefault();
+            .Select(stand => ((Guid?)stand.Id, Deed.With(year, stand.Pass) with { Number = stand.Tried })));
     }
 
     public static Deed? TheFirstUnderTheFlag(PlayersYear year, Others others)
@@ -34,13 +33,12 @@ internal static class FlagAndCommunity
     public static Deed? EverybodyOnTheSameDay(PlayersYear year, Others others)
     {
         var own = OwnDays.WithAPlayOnPhoenix2(year.Player);
-        return others.OnPhoenix2InTheirCommunities().Where(community => community.Count + 1 >= FewestPeopleOfACommunity)
-            .SelectMany(community => own.Where(day => community.All(other => other.DaysOnPhoenix2.Contains(day)))
-                .Select(day => (Day: day, People: community.Count + 1)))
-            .Concat(DaysOfTheWholeFlag(year, others))
+        return TheFirstOf(others.OnPhoenix2InTheirCommunities().Where(community => community.Others.Count + 1 >= FewestPeopleOfACommunity)
+            .SelectMany(community => own.Where(day => community.Others.All(other => other.DaysOnPhoenix2.Contains(day)))
+                .Select(day => (Community: (Guid?)community.Id, Day: day, People: community.Others.Count + 1)))
+            .Concat(DaysOfTheWholeFlag(year, others).Select(day => (Community: (Guid?)null, day.Day, day.People)))
             .OrderBy(day => day.Day).ThenByDescending(day => day.People)
-            .Select(day => new Deed { Day = day.Day, Number = day.People })
-            .FirstOrDefault();
+            .Select(day => (day.Community, new Deed { Day = day.Day, Number = day.People })));
     }
 
     public static Deed? TheOnlyOneUnderTheFlagThatDay(PlayersYear year, Others others)
@@ -59,11 +57,22 @@ internal static class FlagAndCommunity
     public static Deed? TheOnlyOneInTheCommunityThatDay(PlayersYear year, Others others)
     {
         var own = OwnDays.WithAPlayOnPhoenix2(year.Player);
-        return others.OnPhoenix2InTheirCommunities().Where(community => community.Count + 1 >= FewestPeopleOfACommunity)
-            .SelectMany(community => DaysHeldAlone(own, community.Select(other => other.DaysOnPhoenix2), DaysOfAHold))
+        return TheFirstOf(others.OnPhoenix2InTheirCommunities().Where(community => community.Others.Count + 1 >= FewestPeopleOfACommunity)
+            .SelectMany(community => DaysHeldAlone(own, community.Others.Select(other => other.DaysOnPhoenix2), DaysOfAHold)
+                .Select(day => (community.Id, day.Day, day.Run)))
             .OrderByDescending(day => day.Run).ThenByDescending(day => day.Day)
-            .Select(day => new Deed { Day = day.Day, Number = day.Run })
-            .FirstOrDefault();
+            .Select(day => ((Guid?)day.Id, new Deed { Day = day.Day, Number = day.Run })));
+    }
+
+    private static Deed? TheFirstOf(IEnumerable<(Guid? Community, Deed Deed)> inOrder)
+    {
+        var all = inOrder.ToArray();
+        return all.Length == 0
+            ? null
+            : all[0].Deed with
+            {
+                InCommunities = all.Any(one => one.Community == null) ? null : all.Select(one => one.Community!.Value).Distinct().Order().ToArray()
+            };
     }
 
     private static IEnumerable<(DateOnly Day, int People)> DaysOfTheWholeFlag(PlayersYear year, Others others)

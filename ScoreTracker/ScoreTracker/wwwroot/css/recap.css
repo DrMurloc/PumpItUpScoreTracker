@@ -1664,7 +1664,6 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .sh-boards .row{position:relative;display:flex;align-items:center;gap:1.2rem;height:var(--h);padding:0 2.4rem 0 1.4rem;--h:7rem;--room:17.6rem}
 .sh-boards .bar{position:absolute;inset:0 auto 0 0;width:var(--w);overflow:hidden;background:var(--tile-hi);animation:sh-boards-run .34s calc(var(--j) * 34ms) cubic-bezier(.16,.84,.3,1) both}
 .sh-boards .teams .bar{background:linear-gradient(var(--cloth-lo),var(--leaf))}
-.sh-boards .teams .blank .bar{background:var(--tile)}
 .sh-boards .teams .me .bar{background:var(--banner)}
 .sh-boards .row .num{position:relative;height:calc(var(--h) * .46)}
 .sh-boards .nm{position:relative;font:italic 900 min(3.1rem,var(--room) / var(--k))/1 var(--N);font-stretch:75%;white-space:nowrap;color:var(--white);-webkit-text-stroke:.6rem var(--pit);paint-order:stroke fill;stroke-linejoin:round;word-spacing:.08em}
