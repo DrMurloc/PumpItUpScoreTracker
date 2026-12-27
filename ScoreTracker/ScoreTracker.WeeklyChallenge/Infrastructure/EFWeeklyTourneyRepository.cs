@@ -148,7 +148,7 @@ namespace ScoreTracker.WeeklyChallenge.Infrastructure
             return (await query.ToArrayAsync(cancellationToken)).Select(q => (
                 new WeeklyTournamentEntry(q.UserId, q.ChartId, q.Score, PlateColumn.Read(q.Plate),
                     q.IsBroken, q.Photo == null ? null : new Uri(q.Photo, UriKind.Absolute),
-                    q.CompetitiveLevel),
+                    q.CompetitiveLevel, q.ScoreSetAt, q.ScoreBefore),
                 q.Source));
         }
 
@@ -174,7 +174,9 @@ namespace ScoreTracker.WeeklyChallenge.Infrastructure
                     Photo = entry.PhotoUrl?.ToString(),
                     CompetitiveLevel = entry.CompetitiveLevel,
                     Source = source,
-                    WasWithinRange = wasWithinRange
+                    WasWithinRange = wasWithinRange,
+                    ScoreSetAt = entry.ScoreSetAt,
+                    ScoreBefore = entry.ScoreBefore
                 }, cancellationToken);
             }
             else
@@ -186,6 +188,8 @@ namespace ScoreTracker.WeeklyChallenge.Infrastructure
                 entity.Photo = entry.PhotoUrl?.ToString();
                 entity.Source = source;
                 entity.WasWithinRange = wasWithinRange;
+                entity.ScoreSetAt = entry.ScoreSetAt;
+                entity.ScoreBefore = entry.ScoreBefore;
             }
 
             await database.SaveChangesAsync(cancellationToken);
