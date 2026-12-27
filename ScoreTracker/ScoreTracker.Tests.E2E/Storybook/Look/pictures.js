@@ -19,7 +19,7 @@ Object.assign(window.look, (() => {
 
   const losePictures = async () => {
     put('*, *::before, *::after { transition: none !important; animation: none !important; content-visibility: visible !important }');
-    while (document.querySelector('.live[aria-busy]')) await frames(1);
+    while (document.querySelector('.live[aria-busy], [data-begins] .piu-picker:not(:has([role=option]))')) await frames(1);
     setAsideOtherMixes();
     const pictures = all('main img');
     for (const picture of pictures) picture.loading = 'eager';
