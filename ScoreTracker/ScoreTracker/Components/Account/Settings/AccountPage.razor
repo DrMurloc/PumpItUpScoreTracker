@@ -30,7 +30,7 @@
         }
         <div class="ac-columns">
             <div class="ac-side">
-                <YourRow Me="Me" Mix="_mix" IsShown="@(_isWide == false && _account != null)" />
+                <YourCard Account="_account" Me="Me" IsNarrow="@(_isWide == false)" OnChange="() => OpenAsync(NameSetting.Setting)" />
                 <nav class="ac-list" aria-label="@L["Your settings"]">
                     @foreach (var group in AccountSettings.Groups)
                     {
@@ -52,13 +52,13 @@
                     @if (_open is { } open)
                     {
                         <section class="ac-pane" @key="open.Name">
-                            @if (_account == null)
+                            @if (_account == null || _isWide == null)
                             {
                                 <Loading Skeleton="SkeletonShape.Block" />
                             }
                             else
                             {
-                                <CascadingValue Value="_account"><DynamicComponent Type="open.Part!" /></CascadingValue>
+                                <CascadingValue Value="this" IsFixed="true"><CascadingValue Value="_account"><DynamicComponent Type="open.Part!" Parameters="_with" /></CascadingValue></CascadingValue>
                             }
                         </section>
                     }
@@ -74,6 +74,7 @@
 
     private AccountChanges? _account;
     private AccountSetting? _open;
+    private IDictionary<string, object>? _with;
     private MixEnum _mix;
     private bool? _isWide;
     private bool _isAsked;
@@ -136,13 +137,33 @@
         }
     }
 
-    private async Task OpenAsync(AccountSetting setting)
+    public async Task OpenAsync(AccountSetting setting, IDictionary<string, object>? with = null)
     {
         if (setting != _open) _account!.Leave();
-        (_open, _isAsked) = (setting, true);
+        (_open, _isAsked, _with) = (setting, true, with);
         StateHasChanged();
         var script = await _script.Task;
         await script.InvokeVoidAsync("show", ForTheScript(setting));
+    }
+
+    public async Task SaveAsync(User me)
+    {
+        await Mediator.Send(new UpdateUserCommand(me.Name, me.IsPublic, me.Country));
+        await RefreshSignInAsync();
+        var script = await _script.Task;
+        await script.InvokeVoidAsync("wear", me.Name.ToString());
+    }
+
+    public async Task ReadAgainAsync()
+    {
+        var me = await Mediator.Send(new GetUserByIdQuery(Me.Id)) ?? Me;
+        _account!.Learn(await AccountAnswers.ReadAsync(me, _mix, Mediator));
+    }
+
+    private async Task RefreshSignInAsync()
+    {
+        var login = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/helpers.js");
+        await login.InvokeVoidAsync("refreshLogin");
     }
 
     private static object ForTheScript(AccountSetting setting) => new { setting.Name, setting.Address };
@@ -153,11 +174,9 @@
         try
         {
             await Mediator.Send(new CancelAccountDeletionCommand(Me.Id));
-            var me = await Mediator.Send(new GetUserByIdQuery(Me.Id)) ?? Me;
-            _account!.Learn(await AccountAnswers.ReadAsync(me, _mix, Mediator));
+            await ReadAgainAsync();
             Toasts.Say(L["Account: Your account will not be deleted"]);
-            var login = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/helpers.js");
-            await login.InvokeVoidAsync("refreshLogin");
+            await RefreshSignInAsync();
         }
         finally
         {

@@ -18,7 +18,7 @@ public sealed class AccountChanges(
 
     private AccountAnswers _saved = answers;
     private AccountAnswers? _before;
-    private Func<AccountAnswers, Task>? _save;
+    private Func<AccountAnswers, Task<AccountAnswers>>? _save;
     private Task _saving = Task.CompletedTask;
     private int _asked;
     private int _setting;
@@ -30,7 +30,13 @@ public sealed class AccountChanges(
 
     public WhatWasSaid? Said { get; private set; }
 
-    public async Task ChangeAsync(AccountAnswers to, Func<AccountAnswers, Task> save)
+    public Task ChangeAsync(AccountAnswers to, Func<AccountAnswers, Task> save) => ChangeAsync(to, async answers =>
+    {
+        await save(answers);
+        return answers;
+    });
+
+    public async Task ChangeAsync(AccountAnswers to, Func<AccountAnswers, Task<AccountAnswers>> save)
     {
         var (setting, before) = (_setting, _before ??= Answers);
         if (!await IsSavedAsync(to, save) || setting != _setting) return;
@@ -45,6 +51,15 @@ public sealed class AccountChanges(
         if (!await IsSavedAsync(before, save) || setting != _setting) return;
         Settle();
         Say(l["Put back"]);
+    }
+
+    public async Task<bool> DoAsync(AccountAnswers to, Func<AccountAnswers, Task<AccountAnswers>> save, string said)
+    {
+        Settle();
+        var setting = _setting;
+        var isDone = await IsSavedAsync(to, save);
+        if (isDone && setting == _setting) Say(said);
+        return isDone;
     }
 
     public void Leave()
@@ -94,7 +109,7 @@ public sealed class AccountChanges(
         redraw();
     }
 
-    private async Task<bool> IsSavedAsync(AccountAnswers to, Func<AccountAnswers, Task> save)
+    private async Task<bool> IsSavedAsync(AccountAnswers to, Func<AccountAnswers, Task<AccountAnswers>> save)
     {
         var (mine, before, done) = (++_asked, _saving, new TaskCompletionSource());
         _saving = done.Task;
@@ -103,8 +118,7 @@ public sealed class AccountChanges(
         await before;
         try
         {
-            await save(to);
-            _saved = to;
+            _saved = await save(to);
             return true;
         }
         catch (Exception problem)

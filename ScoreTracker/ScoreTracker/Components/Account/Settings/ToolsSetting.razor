@@ -1,6 +1,53 @@
+@using ScoreTracker.CommunityTools.Contracts.Commands
+@using ScoreTracker.CommunityTools.Contracts.Queries
+@inject IMediator Mediator
+
+<p class="ac-lede">@L["Sites and bots that other players made: planners, analysis, Discord rank bots. They only work if they can read your scores."]</p>
+<SettingWindow Heading="@L["Reading your scores now"]" SeenBy="@((IconName.CommunityTools, L["Tools, not players"]))" Follows="true">
+    @if (Account.Answers.Tools.Count > 0)
+    {
+        <ul class="ac-tools">
+            @foreach (var tool in Account.Answers.Tools)
+            {
+                <li><Monogram Name="@tool.Name" Size="ArtSize.Tile" /><span><b translate="no">@tool.Name</b><small>@(tool.IsConnectedByMe ? L["You connected it yourself"] : L["Through sharing with all tools"])</small></span></li>
+            }
+        </ul>
+    }
+    else
+    {
+        <div class="ac-none"><Icon Name="IconName.CommunityTools" /><p>@L["No tool can read your scores."]</p></div>
+    }
+</SettingWindow>
+@if (Account.Answers.User.IsPublic)
+{
+    <SettingRow Label="@L["Account: Share my scores with community tools"]" Note="@L["Any tool can read your scores once its maker has linked their Discord. Turning it off stops new access. Tools may keep what they already collected."]">
+        <Switch Value="Account.Answers.SharesWithAllTools" ValueChanged="ShareAsync" />
+    </SettingRow>
+    <div class="ac-acts"><Button Size="LibrarySize.Small" Href="/CommunityTools">@L["Account: See which"] <Icon Name="IconName.Next" /></Button></div>
+}
+else
+{
+    <Notice Title="@L["Sharing with all tools needs a public profile"]">
+        <ChildContent>@L["You can still connect to a single tool with an invite link from its maker. That works either way."]</ChildContent>
+        <Actions>
+            <Button Size="LibrarySize.Small" Kind="Kind.Primary" OnClick="GoPublicAsync">@L["Account: Go public"]</Button>
+            <Button Size="LibrarySize.Small" Href="/CommunityTools">@L["Account: Browse tools"]</Button>
+        </Actions>
+    </Notice>
+}
+
+<style>
+    .ac-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: .5rem 1rem; margin: 0; padding: 0; list-style: none; }
+    .ac-tools li { display: flex; align-items: center; gap: .625rem; min-width: 0; min-height: 2.25rem; }
+    .ac-tools li > span:last-child { display: grid; min-width: 0; }
+    .ac-tools b { font: 600 var(--type-body)/1.2 var(--font-display); overflow-wrap: anywhere; }
+    .ac-tools small { font-size: var(--type-small); color: var(--mix-ink-muted); }
+</style>
+
 @code {
     public static readonly AccountSetting Setting = new("tools", l => l["Account: Community tools"])
     {
+        Part = typeof(ToolsSetting),
         Tab = "profile",
         Answer = (answers, l) => answers.Tools.Count switch
         {
@@ -8,6 +55,20 @@
             1 => l["{0} tool reading now", 1],
             var many => l["Account: {0} tools reading now", many]
         },
-        Picture = answers => @<text>@if (answers.Tools.Count > 0) {<Monogram Name="@answers.Tools[0]" Size="ArtSize.Tile" />} else {<Icon Name="IconName.CommunityTools" />}</text>
+        Picture = answers => @<text>@if (answers.Tools.Count > 0) {<Monogram Name="@answers.Tools[0].Name" Size="ArtSize.Tile" />} else {<Icon Name="IconName.CommunityTools" />}</text>
     };
+
+    [CascadingParameter] public AccountPage Page { get; set; } = null!;
+
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    private Task GoPublicAsync() => Page.OpenAsync(VisibilitySetting.Setting, new Dictionary<string, object> { [nameof(VisibilitySetting.StartsPublic)] = true });
+
+    private Task ShareAsync(bool isShared) => Account.ChangeAsync(Account.Answers with { SharesWithAllTools = isShared }, SaveAsync);
+
+    private async Task<AccountAnswers> SaveAsync(AccountAnswers answers)
+    {
+        await Mediator.Send(new SetShareWithAllToolsCommand(answers.SharesWithAllTools));
+        return answers.With(await Mediator.Send(new GetToolsReadingMeQuery()));
+    }
 }

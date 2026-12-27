@@ -1,0 +1,68 @@
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.ScoreLedger.Contracts.Queries
+@using ScoreTracker.Web.Services.Navigation
+@inject IMediator Mediator
+
+<div class="ac-from">
+    <p>
+        @if (_line == Line.LastImport)
+        {
+            <Time At="_importedAt" As="TimeStyle.Date" Prefix="@L["Your place is from your last import, {0}."]" />
+        }
+        else if (_line == Line.Uploaded)
+        {
+            @L["Your place is from the scores you uploaded."]
+        }
+        else if (_line == Line.OtherMixes)
+        {
+            @L["You’re not on this board yet. It starts with your first scores on {0}.", Mix.GetName()]
+        }
+        else if (_line == Line.NoScores)
+        {
+            <CascadingValue Value="Mix">@FirstImport[0]@if (Mix.HasPumbility()) {<HelpTip Word="PUMBILITY" Text="HelpText.Pumbility" />} else {@L["Net Score"]}@FirstImport[^1]</CascadingValue>
+        }
+    </p>
+    <Button Size="LibrarySize.Small" Kind="@(_line == Line.NoScores ? Kind.Primary : Kind.Secondary)" Icon="IconName.Upload" Href="@Importer">@L["Account: Import scores"]</Button>
+</div>
+
+@code {
+    private Line _line;
+    private bool? _wasOnTheBoard;
+    private DateTimeOffset _importedAt;
+
+    [Parameter] [EditorRequired] public Guid Player { get; set; }
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public BoardAroundYou? Board { get; set; }
+
+    private string Importer => Destinations.All.Single(page => page.Id is "import-scores" or "upload-xx-scores" && page.IsOn(Mix)).Address;
+
+    private string[] FirstImport => L["Your place and your {0} come with your first import."].Value.Split("{0}");
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Board == null || _wasOnTheBoard == Board.Place.HasValue) return;
+        _wasOnTheBoard = Board.Place.HasValue;
+        if (Board.Place == null)
+        {
+            var mixes = await Mediator.Send(new GetMixesWithScoresQuery(Player));
+            _line = mixes.Any(mix => mix.ScoreCount > 0) ? Line.OtherMixes : Line.NoScores;
+            return;
+        }
+
+        var last = (await Mediator.Send(new GetScoreSessionsQuery(Player)))
+            .Where(session => session.Mix == Mix && session.Source == ScoreJournalEntry.OfficialImportSource)
+            .MaxBy(session => session.StartedAt);
+        (_line, _importedAt) = last == null ? (Line.Uploaded, default) : (Line.LastImport, last.StartedAt);
+    }
+
+    private enum Line
+    {
+        None,
+        LastImport,
+        Uploaded,
+        OtherMixes,
+        NoScores
+    }
+}
