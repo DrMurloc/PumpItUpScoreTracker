@@ -227,6 +227,73 @@ public sealed class AccountLeavingTests : AccountTestBase
 
     [Fact]
     [Trait("Verifies", "DELDATA-011")]
+    public async Task SomebodyWhoCannotTakeACommunityAnyMoreIsNotOfferedAgainAndTheNameLeadsToItsMembers()
+    {
+        IMade("Step & Club", Member("Marisol"));
+        Mediator.Setup(m => m.Send(It.IsAny<TransferCommunityOwnershipCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException());
+        var page = Open("/Account?open=leave");
+        Assert.Equal(("Step & Club", "/Community/Members?CommunityName=Step%20%26%20Club"), (page.Find(".ac-seat h4 a").TextContent, page.Find(".ac-seat h4 a").GetAttribute("href")));
+        await Choose(page, "Step & Club", "Marisol");
+        _communities["Step & Club"].RemoveAt(1);
+
+        await Press(page, "Make Creator");
+
+        Assert.Contains(JSInterop.Invocations, call => call.Identifier == "PIU.toast" && $"{call.Arguments[1]}".Contains("That didn’t work."));
+        Assert.Equal("Step & Club 1 member · 0 admins NIGHTJAR Nobody left", Assert.Single(Seats(page)));
+        Assert.DoesNotContain(page.FindAll(".ac-pane .piu-btn"), button => Flat(button) == "Make Creator");
+        Assert.Contains(page.FindAll(".ac-seat .piu-btn"), button => Flat(button) == "Delete Community");
+    }
+
+    [Fact]
+    [Trait("Verifies", "DELDATA-011")]
+    public void TheMembersOfYourCommunitiesAreReadOneCommunityAfterTheOther()
+    {
+        foreach (var name in new[] { "Bracket Night", "Old Feud", "Step Club" }) IMade(name, Member("Marisol"));
+        var answers = new List<TaskCompletionSource<IEnumerable<CommunityMemberRecord>>>();
+        Mediator.Setup(m => m.Send(It.IsAny<GetCommunityRosterQuery>(), It.IsAny<CancellationToken>())).Returns(() =>
+        {
+            answers.Add(new TaskCompletionSource<IEnumerable<CommunityMemberRecord>>());
+            return answers[^1].Task;
+        });
+
+        var page = Open("/Account?open=leave");
+
+        for (var read = 1; read <= 3; read++)
+        {
+            Assert.Equal(read, answers.Count);
+            answers[^1].SetResult(Array.Empty<CommunityMemberRecord>());
+            page.WaitForState(() => answers.Count > read || page.FindAll(".ac-seat").Count == 3);
+        }
+    }
+
+    [Theory]
+    [Trait("Verifies", "DELDATA-011")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OnceTheSettingIsLeftNoMoreMembersAreReadAndNoCommunityIsDeleted(bool isDeleting)
+    {
+        foreach (var name in new[] { "Bracket Night", "Old Feud", "Step Club" }) IMade(name);
+        var (reads, reading) = (0, new TaskCompletionSource());
+        var page = isDeleting ? Open("/Account?open=leave") : null;
+        Mediator.Setup(m => m.Send(It.IsAny<GetCommunityRosterQuery>(), It.IsAny<CancellationToken>())).Returns(async (IRequest<IEnumerable<CommunityMemberRecord>> query, CancellationToken _) =>
+        {
+            reads++;
+            await reading.Task;
+            return _communities[((GetCommunityRosterQuery)query).CommunityName];
+        });
+        var pressed = page?.Find(".ac-seat [data-yes]").ClickAsync(new MouseEventArgs()) ?? Task.CompletedTask;
+        page ??= Open("/Account?open=leave");
+
+        await page.Find("[data-row=theme] button.title").ClickAsync(new MouseEventArgs());
+        await page.InvokeAsync(reading.SetResult);
+        await pressed;
+
+        Assert.Equal(1, reads);
+        Assert.Empty(Sent);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DELDATA-011")]
     public void MembersThePageDoesNotSeeKeepACommunityFromLookingEmpty()
     {
         IMade("Step Club", Member("Marisol"));

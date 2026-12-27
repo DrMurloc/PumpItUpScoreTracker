@@ -331,6 +331,9 @@
   <data name="1 Bad" xml:space="preserve">
     <value>배드 1개</value>
   </data>
+  <data name="1 broken" xml:space="preserve">
+    <value>브레이크 오프 1개</value>
+  </data>
   <data name="1 broken run made it to the end" xml:space="preserve">
 	  <value>실패한 플레이 1회가 끝까지 완주</value>
   </data>
@@ -379,6 +382,9 @@
   <data name="1 more peer below" xml:space="preserve">
     <value>아래로 1명 더</value>
   </data>
+  <data name="1 of them tried and broke." xml:space="preserve">
+    <value>그중 1명은 도전했지만 브레이크 오프했습니다.</value>
+  </data>
   <data name="1 of your imports arrived with all 50 plays new, so a few plays before it are probably missing." xml:space="preserve">
     <value>가져온 플레이 50회가 모두 새 플레이였던 적이 1번 있습니다. 그 직전의 플레이가 몇 회 빠졌을 가능성이 높습니다.</value>
   </data>
@@ -390,6 +396,9 @@
   </data>
   <data name="1 peer is from the official board." xml:space="preserve">
     <value>동료 1명은 공식 랭킹에서 가져왔습니다.</value>
+  </data>
+  <data name="1 peer passed it, {0} scored higher" xml:space="preserve">
+    <value>동료 1명이 클리어했고, 그중 {0}명의 점수가 더 높습니다</value>
   </data>
   <data name="1 play since your first Watcher play." xml:space="preserve">
     <value>Watcher 첫 플레이부터 1회 플레이했습니다.</value>
@@ -525,6 +534,9 @@
   </data>
   <data name="A 1 hour 45 minute session: charts as blocks, downtime as gaps, the last chart starting before the buzzer and finishing after it" xml:space="preserve">
     <value>1시간 45분 세션: 채보는 블록, 휴식은 빈틈, 마지막 채보는 버저 전에 시작해 버저 뒤에 끝남</value>
+  </data>
+  <data name="A 1,000,000 glows. Nothing else does." xml:space="preserve">
+    <value>1,000,000점만 빛납니다. 다른 점수는 빛나지 않습니다.</value>
   </data>
   <data name="A 1,000,000 glows; nothing else does." xml:space="preserve">
     <value>1,000,000점만 발광합니다. 다른 점수는 발광하지 않습니다.</value>
@@ -733,6 +745,9 @@
   <data name="A plus sign." xml:space="preserve">
     <value>플러스 기호가 붙습니다.</value>
   </data>
+  <data name="A private account isn’t listed. Connect one of its ways to sign in under {0} instead, and you’re asked to merge the two." xml:space="preserve">
+    <value>비공개 계정은 표시되지 않습니다. 대신 {0} 설정에서 그 계정의 로그인 방법을 하나 연결하면 두 계정을 병합할지 묻습니다.</value>
+  </data>
   <data name="A private tool can still reach you through an invite link from its maker." xml:space="preserve">
     <value>비공개 도구는 제작자가 보낸 초대 링크로 여전히 연결할 수 있습니다.</value>
   </data>
@@ -771,6 +786,9 @@
   </data>
   <data name="A season is a calendar quarter, and there is always one running." xml:space="preserve">
     <value>시즌은 달력상의 분기이며, 언제나 하나가 진행 중입니다.</value>
+  </data>
+  <data name="A second {0}, added up from the charts almost nobody holds. There’s a new list of them every Sunday." xml:space="preserve">
+    <value>거의 아무도 보유하지 않은 채보만 합산하는 두 번째 {0}입니다. 채보 목록은 매주 일요일에 새로 바뀝니다.</value>
   </data>
   <data name="A session belongs to one board, and the two boards are never compared." xml:space="preserve">
     <value>세션은 하나의 보드에만 속하며, 두 보드는 절대 서로 비교하지 않습니다.</value>
@@ -904,11 +922,44 @@
   <data name="Account locked." xml:space="preserve">
     <value>계정을 잠갔습니다.</value>
   </data>
+  <data name="Account made Private" xml:space="preserve">
+    <value>비공개로 전환했습니다</value>
+  </data>
+  <data name="Account made Public" xml:space="preserve">
+    <value>공개로 전환했습니다</value>
+  </data>
   <data name="Account page" xml:space="preserve">
     <value>계정 페이지</value>
   </data>
   <data name="Account Stats" xml:space="preserve">
     <value>계정 통계</value>
+  </data>
+  <data name="Account: Actual letter grade" xml:space="preserve">
+    <value>실제 등급</value>
+  </data>
+  <data name="Account: admin" xml:space="preserve">
+    <value>관리자</value>
+  </data>
+  <data name="Account: Also forget my saved PIUGAME password" xml:space="preserve">
+    <value>저장된 PIUGAME 비밀번호도 삭제</value>
+  </data>
+  <data name="Account: always all mixes" xml:space="preserve">
+    <value>항상 모든 시리즈</value>
+  </data>
+  <data name="Account: Available in" xml:space="preserve">
+    <value>수록 시리즈</value>
+  </data>
+  <data name="Account: Back to Auto" xml:space="preserve">
+    <value>자동으로 되돌리기</value>
+  </data>
+  <data name="Account: Best scores" xml:space="preserve">
+    <value>최고 점수</value>
+  </data>
+  <data name="Account: Broken personal bests" xml:space="preserve">
+    <value>브레이크 오프 개인 최고 기록</value>
+  </data>
+  <data name="Account: Browse tools" xml:space="preserve">
+    <value>도구 둘러보기</value>
   </data>
   <data name="Account: Cancel" xml:space="preserve">
     <value>취소</value>
@@ -919,32 +970,254 @@
   <data name="Account: Change" xml:space="preserve">
     <value>변경</value>
   </data>
+  <data name="Account: Change avatar" xml:space="preserve">
+    <value>아바타 변경</value>
+  </data>
+  <data name="Account: Chart difficulty ratings" xml:space="preserve">
+    <value>채보 난이도 평가</value>
+  </data>
+  <data name="Account: Chart preference ratings" xml:space="preserve">
+    <value>채보 선호도 평가</value>
+  </data>
+  <data name="Account: Choose a new creator" xml:space="preserve">
+    <value>새 개설자 선택</value>
+  </data>
+  <data name="Account: Classic" xml:space="preserve">
+    <value>클래식</value>
+  </data>
+  <data name="Account: Clear" xml:space="preserve">
+    <value>선택 해제</value>
+  </data>
+  <data name="Account: Co-op ratings" xml:space="preserve">
+    <value>코옵 평가</value>
+  </data>
+  <data name="Account: Community memberships" xml:space="preserve">
+    <value>가입한 커뮤니티</value>
+  </data>
   <data name="Account: Community tools" xml:space="preserve">
     <value>커뮤니티 도구</value>
+  </data>
+  <data name="Account: Connect" xml:space="preserve">
+    <value>연결</value>
+  </data>
+  <data name="Account: Connect {0}" xml:space="preserve">
+    <value>{0} 연결</value>
   </data>
   <data name="Account: Copied to Clipboard!" xml:space="preserve">
     <value>클립보드에 복사됨!</value>
   </data>
+  <data name="Account: Delete all my scores" xml:space="preserve">
+    <value>모든 점수 삭제</value>
+  </data>
+  <data name="Account: Delete Community" xml:space="preserve">
+    <value>커뮤니티 삭제</value>
+  </data>
+  <data name="Account: Delete my account" xml:space="preserve">
+    <value>계정 삭제</value>
+  </data>
+  <data name="Account: Delete my {0} scores" xml:space="preserve">
+    <value>{0} 점수 삭제</value>
+  </data>
+  <data name="Account: Delete the data I selected" xml:space="preserve">
+    <value>선택한 데이터 삭제</value>
+  </data>
+  <data name="Account: Delete your account" xml:space="preserve">
+    <value>계정 삭제</value>
+  </data>
+  <data name="Account: Enter a username" xml:space="preserve">
+    <value>아이디를 입력하세요</value>
+  </data>
+  <data name="Account: From now on, every import and play session shows up here and you can undo any of them. Scores you already had can still be deleted." xml:space="preserve">
+    <value>이제부터 모든 가져오기와 플레이 세션이 여기에 표시되며, 하나씩 골라 되돌릴 수 있습니다. 이미 있던 점수도 삭제는 가능합니다.</value>
+  </data>
+  <data name="Account: Go public" xml:space="preserve">
+    <value>공개로 전환</value>
+  </data>
+  <data name="Account: Go to Delete" xml:space="preserve">
+    <value>삭제로 이동</value>
+  </data>
+  <data name="Account: Had a bad import?" xml:space="preserve">
+    <value>잘못 가져오셨나요?</value>
+  </data>
+  <data name="Account: Hand over your communities first" xml:space="preserve">
+    <value>먼저 커뮤니티를 넘겨주세요</value>
+  </data>
+  <data name="Account: Import scores" xml:space="preserve">
+    <value>점수 가져오기</value>
+  </data>
+  <data name="Account: Import undone" xml:space="preserve">
+    <value>가져오기를 되돌렸습니다</value>
+  </data>
+  <data name="Account: Importing again will bring these scores straight back." xml:space="preserve">
+    <value>다시 가져오면 이 점수들이 그대로 돌아옵니다.</value>
+  </data>
+  <data name="Account: Imports refresh your scores and game tag but leave this avatar alone." xml:space="preserve">
+    <value>가져오기는 점수와 게임 태그를 갱신하지만 이 아바타는 건드리지 않습니다.</value>
+  </data>
+  <data name="Account: It’s on because you have a score on one of their doubles." xml:space="preserve">
+    <value>이 곡들의 더블 채보에 점수가 있어서 켜져 있습니다.</value>
+  </data>
   <data name="Account: Keep" xml:space="preserve">
     <value>유지</value>
+  </data>
+  <data name="Account: Keep this account" xml:space="preserve">
+    <value>이 계정 유지</value>
+  </data>
+  <data name="Account: Make Private" xml:space="preserve">
+    <value>비공개하기</value>
+  </data>
+  <data name="Account: Manage or delete my data" xml:space="preserve">
+    <value>내 데이터 관리 또는 삭제</value>
   </data>
   <data name="Account: Match Current Mix" xml:space="preserve">
     <value>현재 시리즈에 맞추기</value>
   </data>
+  <data name="Account: Milestones" xml:space="preserve">
+    <value>마일스톤</value>
+  </data>
+  <data name="Account: New pass" xml:space="preserve">
+    <value>신규 클리어</value>
+  </data>
+  <data name="Account: Newest" xml:space="preserve">
+    <value>최근</value>
+  </data>
+  <data name="Account: No passes yet" xml:space="preserve">
+    <value>아직 클리어 없음</value>
+  </data>
+  <data name="Account: Nobody yet" xml:space="preserve">
+    <value>아직 없음</value>
+  </data>
+  <data name="Account: None of your peers have passed this yet." xml:space="preserve">
+    <value>동료 중 아직 아무도 클리어하지 못했습니다.</value>
+  </data>
+  <data name="Account: None of your records are failed runs. Nothing to clean up here." xml:space="preserve">
+    <value>브레이크 오프 기록이 없습니다. 여기서 정리할 것이 없습니다.</value>
+  </data>
+  <data name="Account: None of your {0} peers have passed this yet." xml:space="preserve">
+    <value>동료 {0}명 중 아직 아무도 클리어하지 못했습니다.</value>
+  </data>
+  <data name="Account: nothing" xml:space="preserve">
+    <value>없음</value>
+  </data>
   <data name="Account: Nothing is shared with tools" xml:space="preserve">
     <value>도구와 공유된 것이 없습니다</value>
+  </data>
+  <data name="Account: Nothing to undo yet" xml:space="preserve">
+    <value>아직 되돌릴 것이 없습니다</value>
+  </data>
+  <data name="Account: Now" xml:space="preserve">
+    <value>현재</value>
+  </data>
+  <data name="Account: Of your peers." xml:space="preserve">
+    <value>동료 기준입니다.</value>
+  </data>
+  <data name="Account: On every mix" xml:space="preserve">
+    <value>모든 시리즈에서</value>
+  </data>
+  <data name="Account: One glow" xml:space="preserve">
+    <value>항상 같은 밝기로</value>
+  </data>
+  <data name="Account: Passed" xml:space="preserve">
+    <value>클리어</value>
+  </data>
+  <data name="Account: pick a mix first" xml:space="preserve">
+    <value>먼저 시리즈를 선택하세요</value>
+  </data>
+  <data name="Account: places" xml:space="preserve">
+    <value>순위</value>
+  </data>
+  <data name="Account: Play history" xml:space="preserve">
+    <value>플레이 기록</value>
+  </data>
+  <data name="Account: points" xml:space="preserve">
+    <value>점수</value>
   </data>
   <data name="Account: Private" xml:space="preserve">
     <value>비공개</value>
   </data>
+  <data name="Account: Public" xml:space="preserve">
+    <value>공개</value>
+  </data>
+  <data name="Account: Rating history" xml:space="preserve">
+    <value>레이팅 기록</value>
+  </data>
+  <data name="Account: Remove broken records" xml:space="preserve">
+    <value>브레이크 오프 기록 삭제</value>
+  </data>
+  <data name="Account: Remove {0} broken records" xml:space="preserve">
+    <value>브레이크 오프 기록 {0}개 삭제</value>
+  </data>
+  <data name="Account: Removed {0} broken records" xml:space="preserve">
+    <value>브레이크 오프 기록 {0}개를 삭제했습니다</value>
+  </data>
   <data name="Account: Saved" xml:space="preserve">
     <value>저장했습니다</value>
+  </data>
+  <data name="Account: Scores you’ve added since this import stay exactly as they are." xml:space="preserve">
+    <value>이 가져오기 이후에 추가한 점수는 그대로 남습니다.</value>
+  </data>
+  <data name="Account: See which" xml:space="preserve">
+    <value>목록 보기</value>
+  </data>
+  <data name="Account: Select what to delete" xml:space="preserve">
+    <value>삭제할 항목 선택</value>
+  </data>
+  <data name="Account: selected mixes only" xml:space="preserve">
+    <value>선택한 시리즈만</value>
+  </data>
+  <data name="Account: Session roundups &amp; highlights" xml:space="preserve">
+    <value>세션 요약 및 하이라이트</value>
+  </data>
+  <data name="Account: Share my scores with community tools" xml:space="preserve">
+    <value>커뮤니티 도구와 내 점수 공유</value>
+  </data>
+  <data name="Account: Show all {0}" xml:space="preserve">
+    <value>전체 {0}개 보기</value>
   </data>
   <data name="Account: That didn’t work." xml:space="preserve">
     <value>처리하지 못했습니다.</value>
   </data>
+  <data name="Account: This cannot be undone." xml:space="preserve">
+    <value>되돌릴 수 없습니다.</value>
+  </data>
+  <data name="Account: This can’t be undone" xml:space="preserve">
+    <value>되돌릴 수 없습니다</value>
+  </data>
+  <data name="Account: Tournament results" xml:space="preserve">
+    <value>대회 결과</value>
+  </data>
+  <data name="Account: Two versions" xml:space="preserve">
+    <value>두 가지 버전</value>
+  </data>
+  <data name="Account: Type {0} to confirm" xml:space="preserve">
+    <value>확인하려면 아이디를 입력하세요: {0}</value>
+  </data>
+  <data name="Account: Undo an import instead" xml:space="preserve">
+    <value>대신 가져오기 되돌리기</value>
+  </data>
+  <data name="Account: Undo Merge" xml:space="preserve">
+    <value>병합 취소</value>
+  </data>
+  <data name="Account: Undo this import" xml:space="preserve">
+    <value>이 가져오기 되돌리기</value>
+  </data>
+  <data name="Account: Undoing puts your scores back the way they were before it. Nothing is lost." xml:space="preserve">
+    <value>되돌리면 점수가 이전 상태로 돌아갑니다. 잃는 것은 없습니다.</value>
+  </data>
   <data name="Account: Until then your profile is hidden and your game tag is cleared." xml:space="preserve">
     <value>그때까지 프로필은 숨겨지고 게임 태그는 지워집니다.</value>
+  </data>
+  <data name="Account: Use this avatar" xml:space="preserve">
+    <value>이 아바타 사용</value>
+  </data>
+  <data name="Account: Weekly &amp; Daily Step entries" xml:space="preserve">
+    <value>주간·데일리 스텝 참가 기록</value>
+  </data>
+  <data name="Account: Who are your peers" xml:space="preserve">
+    <value>내 동료는 누구인가</value>
+  </data>
+  <data name="Account: Your account is content-locked. Message an admin if you have questions." xml:space="preserve">
+    <value>본인의 계정은 콘텐츠 잠금 상태입니다. 문의 사항이 있으시면 관리자에게 메시지를 보내주세요.</value>
   </data>
   <data name="Account: Your account is scheduled for deletion on {0}." xml:space="preserve">
     <value>이 계정은 {0}에 삭제될 예정입니다.</value>
@@ -952,11 +1225,50 @@
   <data name="Account: Your account will not be deleted" xml:space="preserve">
     <value>계정이 삭제되지 않습니다</value>
   </data>
+  <data name="Account: Your communities" xml:space="preserve">
+    <value>내 커뮤니티</value>
+  </data>
+  <data name="Account: Your community tools stop working" xml:space="preserve">
+    <value>커뮤니티 도구가 작동을 멈춥니다</value>
+  </data>
   <data name="Account: Your data" xml:space="preserve">
     <value>내 데이터</value>
   </data>
+  <data name="Account: Your data has been deleted" xml:space="preserve">
+    <value>데이터를 삭제했습니다</value>
+  </data>
   <data name="Account: Your peers" xml:space="preserve">
     <value>내 동료</value>
+  </data>
+  <data name="Account: Your peers right now" xml:space="preserve">
+    <value>지금 내 동료</value>
+  </data>
+  <data name="Account: Your region" xml:space="preserve">
+    <value>내 지역</value>
+  </data>
+  <data name="Account: {0} admins" xml:space="preserve">
+    <value>관리자 {0}명</value>
+  </data>
+  <data name="Account: {0} and {1}" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Account: {0} becomes the creator of this community and you become an admin. There is only one creator seat, so you can’t take it back yourself." xml:space="preserve">
+    <value>{0}님이 이 커뮤니티의 개설자가 되고 회원님은 관리자가 됩니다. 개설자 자리는 하나뿐이라 직접 되돌릴 수 없습니다.</value>
+  </data>
+  <data name="Account: {0} on {1}" xml:space="preserve">
+    <value>{1}에서 {0}개</value>
+  </data>
+  <data name="Account: {0} only" xml:space="preserve">
+    <value>{0} 기록만</value>
+  </data>
+  <data name="Account: {0} player" xml:space="preserve">
+    <value>유저 {0}명</value>
+  </data>
+  <data name="Account: {0} players · {1} board-only" xml:space="preserve">
+    <value>유저 {0}명 · 보드 전용 {1}명</value>
+  </data>
+  <data name="Account: {0} singles · {1} doubles" xml:space="preserve">
+    <value>싱글 {0}명 · 더블 {1}명</value>
   </data>
   <data name="Account: {0} tools reading now" xml:space="preserve">
     <value>{0}개 도구가 읽는 중</value>
@@ -1141,8 +1453,14 @@
   <data name="After five tries one isn’t sent again, but its scores are still in the API." xml:space="preserve">
     <value>다섯 번 시도해도 실패하면 다시 보내지 않지만, 점수는 API에 그대로 있습니다.</value>
   </data>
+  <data name="After that" xml:space="preserve">
+    <value>그 이후</value>
+  </data>
   <data name="After the upload, if there are some rows/charts/attempts that did not upload correctly, you will be given the option to download a list of the failed rows and the reason they failed." xml:space="preserve">
     <value>업로드 후에 일부 행/채보/기록이 올바르게 업로드되지 않은 경우, 실패한 행 목록과 실패 사유를 다운로드하실 수 있는 옵션이 제공됩니다.</value>
+  </data>
+  <data name="After {0} it’s deleted and this can’t be undone. Until then neither account can be merged with another one." xml:space="preserve">
+    <value>{0} 이후에는 계정이 삭제되어 병합을 취소할 수 없습니다. 그때까지 두 계정 모두 다른 계정과 병합할 수 없습니다.</value>
   </data>
   <data name="After {0} of {1} fails, the same chart again." xml:space="preserve">
     <value>실패 {1}번 중 {0}번은 바로 같은 채보를 다시 했습니다.</value>
@@ -1285,6 +1603,9 @@
   <data name="All {0} charts passed." xml:space="preserve">
     <value>채보 {0}개 전부 클리어</value>
   </data>
+  <data name="All {0} of them" xml:space="preserve">
+    <value>전체 {0}개 보기</value>
+  </data>
   <data name="All {0} passed" xml:space="preserve">
     <value>{0} 전곡 클리어</value>
   </data>
@@ -1353,6 +1674,9 @@
   </data>
   <data name="among your peers, by place — ties share a place." xml:space="preserve">
     <value>동료들 사이의 순위 기준입니다. 동점은 같은 순위를 공유합니다.</value>
+  </data>
+  <data name="Among your peers. Ties share a place." xml:space="preserve">
+    <value>동료 사이의 순위 기준입니다. 동점은 같은 순위입니다.</value>
   </data>
   <data name="Amount" xml:space="preserve">
     <value>값</value>
@@ -1423,6 +1747,12 @@
   <data name="Anonymous" xml:space="preserve">
     <value>익명</value>
   </data>
+  <data name="Another account" xml:space="preserve">
+    <value>다른 계정 선택</value>
+  </data>
+  <data name="Another account, or a new, empty one" xml:space="preserve">
+    <value>다른 계정 또는 비어 있는 새 계정</value>
+  </data>
   <data name="Answer in your code" xml:space="preserve">
     <value>코드에서 응답하기</value>
   </data>
@@ -1453,11 +1783,20 @@
   <data name="Any tool can read your scores once its maker has linked their Discord, so DrMurloc can reach them. Mostly this powers score-analysis tools. Turning it off stops new access — tools may keep what they already collected." xml:space="preserve">
     <value>제작자가 Discord를 연결한 도구는 내 점수를 읽을 수 있습니다. DrMurloc가 제작자에게 연락할 수 있도록 하기 위해서입니다. 주로 점수 분석 도구에 사용됩니다. 끄면 새로운 접근이 중단되지만, 이미 수집한 데이터는 도구에 남아 있을 수 있습니다.</value>
   </data>
+  <data name="Any tool can read your scores once its maker has linked their Discord. Turning it off stops new access. Tools may keep what they already collected." xml:space="preserve">
+    <value>제작자가 Discord를 연결한 도구라면 모두 내 점수를 읽을 수 있습니다. 끄면 새로운 접근이 중단됩니다. 이미 수집한 데이터는 도구에 남아 있을 수 있습니다.</value>
+  </data>
   <data name="Any tool whose maker has linked their Discord will be able to read your scores — that's what powers most score-analysis tools. It's a separate switch and you can turn it off right after, on this page." xml:space="preserve">
     <value>제작자가 Discord를 연결한 도구가 내 점수를 읽을 수 있게 됩니다. 대부분의 점수 분석 도구가 이 기능을 사용합니다. 별도의 설정이므로 이 페이지에서 바로 끌 수 있습니다.</value>
   </data>
   <data name="any — ×1.0" xml:space="preserve">
     <value>아무거나 — ×1.0</value>
+  </data>
+  <data name="Anyone" xml:space="preserve">
+    <value>누구나</value>
+  </data>
+  <data name="Anyone can open your page and see your scores and progress." xml:space="preserve">
+    <value>누구나 내 페이지를 열어 점수와 진행도를 볼 수 있습니다.</value>
   </data>
   <data name="Anyone could set a clock by you." xml:space="preserve">
     <value>시계를 맞춰도 될 만큼 규칙적입니다.</value>
@@ -1572,6 +1911,9 @@
   </data>
   <data name="As" xml:space="preserve">
     <value>As</value>
+  </data>
+  <data name="As soon as you confirm" xml:space="preserve">
+    <value>확인 즉시</value>
   </data>
   <data name="Ask from your code" xml:space="preserve">
     <value>코드에서 호출하기</value>
@@ -1696,6 +2038,9 @@
   <data name="Avatar updated" xml:space="preserve">
     <value>아바타가 변경되었습니다</value>
   </data>
+  <data name="Avatars" xml:space="preserve">
+    <value>아바타</value>
+  </data>
   <data name="Average" xml:space="preserve">
     <value>중급</value>
   </data>
@@ -1767,6 +2112,9 @@
   </data>
   <data name="Back to Tier List" xml:space="preserve">
     <value>티어리스트로 돌아가기</value>
+  </data>
+  <data name="Back to Ways to sign in" xml:space="preserve">
+    <value>로그인 방법으로 돌아가기</value>
   </data>
   <data name="Back to Weekly Charts" xml:space="preserve">
     <value>Weekly Charts로 돌아가기</value>
@@ -2221,6 +2569,12 @@
   <data name="By the time you showed up, {0} of the world's boards already had it." xml:space="preserve">
     <value>오기도 전에 공식 리더보드 {0}곳에 이미 올라 있었습니다.</value>
   </data>
+  <data name="By your place among your peers: grey, silver, green, gold, ice blue, then nearly white." xml:space="preserve">
+    <value>동료 사이의 순위가 오를수록 회색, 은색, 초록색, 금색, 얼음빛 파란색, 거의 흰색 순으로 바뀝니다.</value>
+  </data>
+  <data name="By your place among your peers: grey, white, green, blue, purple, orange, pink." xml:space="preserve">
+    <value>동료 사이의 순위가 오를수록 회색, 흰색, 초록색, 파란색, 보라색, 주황색, 분홍색 순으로 바뀝니다.</value>
+  </data>
   <data name="by {0}" xml:space="preserve">
     <value>제작: {0}</value>
   </data>
@@ -2274,6 +2628,9 @@
   </data>
   <data name="Capped — perfects pay +{0}" xml:space="preserve">
     <value>상한 — Perfect가 +{0}</value>
+  </data>
+  <data name="Card {0}" xml:space="preserve">
+    <value>카드 {0}</value>
   </data>
   <data name="Card {0} of {1}" xml:space="preserve">
     <value>카드 {0}/{1}</value>
@@ -2605,6 +2962,9 @@
   <data name="Choose who your peers are on your Account page." xml:space="preserve">
     <value>계정 페이지에서 내 동료를 선택하세요.</value>
   </data>
+  <data name="Choose your score colors and what glows" xml:space="preserve">
+    <value>점수 색상과 발광 조건 정하기</value>
+  </data>
   <data name="Classic" xml:space="preserve">
     <value>클래식</value>
   </data>
@@ -2779,6 +3139,9 @@
   <data name="Colored by your standing among your peers" xml:space="preserve">
     <value>동료들 사이의 순위로 색상 표시</value>
   </data>
+  <data name="Colors" xml:space="preserve">
+    <value>색상</value>
+  </data>
   <data name="colour = worth a 900,000 on a low level → a high one; the diagonal bands are the equal-value lines" xml:space="preserve">
     <value>색 = 낮은 레벨 → 높은 레벨의 900,000어치; 대각선 띠가 같은 가치의 선입니다</value>
   </data>
@@ -2842,6 +3205,9 @@
   <data name="Communities you've only joined are fine — you can't transfer those, and they don't block anything." xml:space="preserve">
     <value>가입만 한 커뮤니티는 괜찮습니다. 양도할 수 없고 아무것도 막지 않습니다.</value>
   </data>
+  <data name="Communities you’ve only joined are fine. You can’t transfer those, and they don’t block anything." xml:space="preserve">
+    <value>가입만 한 커뮤니티는 괜찮습니다. 양도할 수 없고 아무것도 막지 않습니다.</value>
+  </data>
   <data name="Community" xml:space="preserve">
     <value>커뮤니티</value>
   </data>
@@ -2850,6 +3216,9 @@
   </data>
   <data name="Community comments belong to that community, and its admins handle them. I stay out of it, except for hate, discrimination, or threats. The rule is &quot;Don't Be An Asshole&quot; — where exactly that line sits is your admins' call." xml:space="preserve">
     <value>커뮤니티 댓글은 그 커뮤니티의 것이고, 그곳 관리자가 처리합니다. 혐오, 차별, 협박이 아니라면 저는 관여하지 않습니다. 규칙은 "Don't Be An Asshole"이며 — 그 선이 정확히 어디인지는 여러분의 관리자가 정합니다.</value>
+  </data>
+  <data name="Community deleted" xml:space="preserve">
+    <value>커뮤니티를 삭제했습니다</value>
   </data>
   <data name="Community Highlights" xml:space="preserve">
     <value>커뮤니티 하이라이트</value>
@@ -2895,6 +3264,15 @@
   </data>
   <data name="Community tools can read your scores" xml:space="preserve">
     <value>커뮤니티 도구가 내 점수를 읽을 수 있습니다</value>
+  </data>
+  <data name="Community tools can read your scores. You can turn that off right after." xml:space="preserve">
+    <value>커뮤니티 도구가 내 점수를 읽을 수 있습니다. 전환한 뒤 바로 끌 수 있습니다.</value>
+  </data>
+  <data name="Community tools it made" xml:space="preserve">
+    <value>제작한 커뮤니티 도구</value>
+  </data>
+  <data name="Community tools it made, and its place on the official boards, stay with this account." xml:space="preserve">
+    <value>그 계정이 제작한 커뮤니티 도구와 공식 보드 순위는 이 계정에 남습니다.</value>
   </data>
   <data name="Community Tools: 30 days" xml:space="preserve">
     <value>30일</value>
@@ -3502,6 +3880,9 @@
   <data name="Connect" xml:space="preserve">
     <value>연결</value>
   </data>
+  <data name="Connect a second one, so losing it doesn’t lock you out." xml:space="preserve">
+    <value>이 방법을 잃어도 로그인할 수 있도록 하나 더 연결하세요.</value>
+  </data>
   <data name="Connect apps other players built on your scores" xml:space="preserve">
     <value>다른 플레이어가 만든 앱을 내 점수와 연결하기</value>
   </data>
@@ -3513,6 +3894,9 @@
   </data>
   <data name="Connect one from the list below, or turn on sharing with all tools on your Account page." xml:space="preserve">
     <value>아래 목록에서 하나를 연결하거나, 계정 페이지에서 모든 도구와의 공유를 켜세요.</value>
+  </data>
+  <data name="Connect PIUGAME" xml:space="preserve">
+    <value>PIUGAME 연결</value>
   </data>
   <data name="Connect {0}" xml:space="preserve">
     <value>{0} 연결</value>
@@ -3958,14 +4342,23 @@
   <data name="Delete my {0} scores" xml:space="preserve">
     <value>{0} 점수 삭제</value>
   </data>
+  <data name="Delete scores and other data" xml:space="preserve">
+    <value>점수 및 기타 데이터 삭제</value>
+  </data>
   <data name="Delete Submission Warning" xml:space="preserve">
     <value>{1}의 기록에서 {0}을(를) 삭제하면 그 점수와 사진이 순위에서 사라집니다.</value>
   </data>
   <data name="Delete the data I selected" xml:space="preserve">
     <value>선택한 데이터 삭제</value>
   </data>
+  <data name="delete them" xml:space="preserve">
+    <value>삭제</value>
+  </data>
   <data name="Delete this comment?" xml:space="preserve">
     <value>이 댓글을 지울까요?</value>
+  </data>
+  <data name="Delete this community and everything in it?" xml:space="preserve">
+    <value>이 커뮤니티와 모든 데이터를 삭제하시겠습니까?</value>
   </data>
   <data name="Delete this community and everything in it? This cannot be undone." xml:space="preserve">
     <value>이 커뮤니티와 모든 데이터를 삭제하시겠습니까? 되돌릴 수 없습니다.</value>
@@ -4228,6 +4621,12 @@
   <data name="Doubles {0}" xml:space="preserve">
     <value>더블 {0}</value>
   </data>
+  <data name="Doubles {0} → {1}" xml:space="preserve">
+    <value>더블 {0} → {1}</value>
+  </data>
+  <data name="Doubles {0}, on your tier list" xml:space="preserve">
+    <value>내 티어리스트의 더블 {0}</value>
+  </data>
   <data name="Doubles: {0}/{1} charts" xml:space="preserve">
     <value>더블: {0}/{1}곡</value>
   </data>
@@ -4275,6 +4674,9 @@
   </data>
   <data name="Download the schema" xml:space="preserve">
     <value>스키마 다운로드</value>
+  </data>
+  <data name="Download your scores" xml:space="preserve">
+    <value>내 점수 다운로드</value>
   </data>
   <data name="Download, undo an import, delete" xml:space="preserve">
     <value>다운로드, 가져오기 되돌리기, 삭제</value>
@@ -4579,6 +4981,9 @@
   <data name="Every grade stacked per folder, with a broken / unplayed cap for the folder count." xml:space="preserve">
     <value>폴더별로 모든 등급을 쌓고, 실패 / 미플레이 구간으로 폴더 전체 수까지 표시.</value>
   </data>
+  <data name="Every import and play session" xml:space="preserve">
+    <value>모든 가져오기와 플레이 세션</value>
+  </data>
   <data name="Every level on {0}, its charts sorted from the easiest to the hardest." xml:space="preserve">
     <value>{0}의 모든 레벨, 채보를 가장 쉬운 것부터 가장 어려운 것까지 정렬했습니다.</value>
   </data>
@@ -4626,6 +5031,9 @@
   </data>
   <data name="Every peer has passed it" xml:space="preserve">
     <value>모든 동료가 클리어했습니다</value>
+  </data>
+  <data name="Every peer has passed it." xml:space="preserve">
+    <value>모든 동료가 클리어했습니다.</value>
   </data>
   <data name="Every Perfect on plays that came with judgments." xml:space="preserve">
     <value>판정이 기록된 플레이의 모든 퍼펙트입니다.</value>
@@ -4684,6 +5092,9 @@
   <data name="Every row in the file wins, even where it is worse than what you have." xml:space="preserve">
     <value>파일의 모든 행이 우선합니다. 지금 기록보다 나빠도 덮어씁니다.</value>
   </data>
+  <data name="Every score of yours says where it stands: “#6 of 94 peers”. Here you pick who those players are." xml:space="preserve">
+    <value>내 점수마다 “동료 94명 중 #6”처럼 순위가 표시됩니다. 그 동료가 누구인지 여기서 정합니다.</value>
+  </data>
   <data name="Every score that qualifies wears the same glow." xml:space="preserve">
     <value>조건에 맞는 모든 점수가 같은 발광을 냅니다.</value>
   </data>
@@ -4717,6 +5128,9 @@
   <data name="Every tracked personal best on this mix, stacked by grade band per level. The typical best at almost every level is an S or better." xml:space="preserve">
     <value>이 시리즈에서 추적된 모든 개인 최고 기록을 레벨별 랭크 구간으로 쌓아 보여줍니다. 거의 모든 레벨에서 일반적인 최고 기록은 S 이상입니다.</value>
   </data>
+  <data name="Every way you connect opens this account. One you haven’t connected opens another account, or makes a new, empty one." xml:space="preserve">
+    <value>연결한 방법으로 로그인하면 모두 이 계정이 열립니다. 연결하지 않은 방법으로 로그인하면 다른 계정이 열리거나 비어 있는 새 계정이 만들어집니다.</value>
+  </data>
   <data name="Every {0} song: all {1}." xml:space="preserve">
     <value>{0}⁠의 곡 {1}개 전부</value>
   </data>
@@ -4747,6 +5161,9 @@
   <data name="Everyone on PIU Scores by PUMBILITY and more" xml:space="preserve">
     <value>PUMBILITY 등으로 본 PIU Scores 전체 순위</value>
   </data>
+  <data name="Everyone on your rivals list, also those who only stand on the official boards." xml:space="preserve">
+    <value>내 라이벌 목록 전체이며, 공식 보드에만 있는 플레이어도 포함됩니다.</value>
+  </data>
   <data name="Everyone on your rivals roster, board-only rivals included — their standings come from the weekly official board, so they only count on the charts it publishes." xml:space="preserve">
     <value>라이벌 명단의 모든 사람이며, 보드 전용 라이벌도 포함됩니다. 이들의 순위는 매주 갱신되는 공식 보드에서 오므로 보드가 공개하는 채보에서만 집계됩니다.</value>
   </data>
@@ -4765,6 +5182,9 @@
   <data name="Everyone within half a competitive level of you who has played these charts. Each score counts for less the more that player has improved since setting it." xml:space="preserve">
     <value>경쟁 레벨이 0.5 이내이면서 이 채보들을 플레이한 모든 사람입니다. 기록 이후 그 플레이어가 성장했을수록 해당 점수의 비중은 낮아집니다.</value>
   </data>
+  <data name="Everyone, signed in or not." xml:space="preserve">
+    <value>로그인하지 않은 사람도 누구나 볼 수 있습니다.</value>
+  </data>
   <data name="Everything" xml:space="preserve">
     <value>전체</value>
   </data>
@@ -4779,6 +5199,12 @@
   </data>
   <data name="Everything goes — scores, history, votes, tournament results, communities, and the account itself." xml:space="preserve">
     <value>전부 사라집니다 — 점수, 기록, 투표, 대회 결과, 커뮤니티, 그리고 계정 자체까지.</value>
+  </data>
+  <data name="Everything goes: scores, history, votes, tournament results, communities, and the account itself." xml:space="preserve">
+    <value>점수, 기록, 투표, 대회 결과, 커뮤니티, 그리고 계정 자체까지 모두 삭제됩니다.</value>
+  </data>
+  <data name="Everything is deleted, and nobody can bring it back." xml:space="preserve">
+    <value>모든 것이 삭제되며 누구도 복구할 수 없습니다.</value>
   </data>
   <data name="Everything it can do in your server" xml:space="preserve">
     <value>서버에서 할 수 있는 모든 것</value>
@@ -5224,6 +5650,9 @@
   <data name="Follows your PIUGAME profile — every import picks up whatever it wears." xml:space="preserve">
     <value>PIUGAME 프로필을 따라갑니다 — 가져올 때마다 그곳의 아바타를 가져옵니다.</value>
   </data>
+  <data name="Follows your PIUGAME profile. Every import picks up whatever it wears." xml:space="preserve">
+    <value>PIUGAME 프로필을 따릅니다. 점수를 가져올 때마다 그 프로필의 아바타로 바뀝니다.</value>
+  </data>
   <data name="Footswitches" xml:space="preserve">
     <value>풋스위치</value>
   </data>
@@ -5247,6 +5676,9 @@
   </data>
   <data name="For the technically curious — how it actually works" xml:space="preserve">
     <value>기술이 궁금하다면 — 실제 작동 방식</value>
+  </data>
+  <data name="For when you ended up with two. Every way to sign in opens the one you keep. Scores don’t move: the other one’s go with it." xml:space="preserve">
+    <value>계정이 두 개가 되었을 때 사용하세요. 모든 로그인 방법으로 유지한 계정이 열립니다. 점수는 옮겨지지 않으며, 다른 계정의 점수는 그 계정과 함께 삭제됩니다.</value>
   </data>
   <data name="For you" xml:space="preserve">
     <value>당신을 위해</value>
@@ -5298,6 +5730,9 @@
   </data>
   <data name="From 22 up a stamina bonus stacks on top, and it grows fast: +{0} at 22, +{1} at 24, +{2} at 26, +{3} at 29." xml:space="preserve">
     <value>22부터는 체력 보너스가 위에 얹히고, 빠르게 커집니다: 22에서 +{0}, 24에서 +{1}, 26에서 +{2}, 29에서 +{3}.</value>
+  </data>
+  <data name="From a file: song, difficulty, letter grade." xml:space="preserve">
+    <value>곡, 난이도, 등급이 담긴 파일로 등록합니다.</value>
   </data>
   <data name="From another mix" xml:space="preserve">
     <value>다른 시리즈의 채보</value>
@@ -5511,6 +5946,15 @@
   </data>
   <data name="Goes on the {0} {1} board now, recorded as played now." xml:space="preserve">
     <value>지금 {0} {1} 보드에 오르고, 지금 플레이한 것으로 기록됩니다.</value>
+  </data>
+  <data name="Goes with {0}" xml:space="preserve">
+    <value>{0} 계정과 함께 삭제되는 항목</value>
+  </data>
+  <data name="Going private" xml:space="preserve">
+    <value>비공개로 전환하면</value>
+  </data>
+  <data name="Going public" xml:space="preserve">
+    <value>공개로 전환하면</value>
   </data>
   <data name="Good" xml:space="preserve">
     <value>좋음</value>
@@ -5728,6 +6172,9 @@
   <data name="Hardmode {0} {1}% → **{2}%**" xml:space="preserve">
     <value>Hardmode {0} {1}% → **{2}%**</value>
   </data>
+  <data name="Hardmode {0} → {1}, #{2}" xml:space="preserve">
+    <value>하드모드 {0} → {1}, #{2}</value>
+  </data>
   <data name="Hardmode: PUMBILITY on the charts nobody plays" xml:space="preserve">
     <value>Hardmode: 아무도 플레이하지 않는 채보로 겨루는 PUMBILITY</value>
   </data>
@@ -5775,6 +6222,12 @@
   </data>
   <data name="Hidden" xml:space="preserve">
     <value>숨겨짐</value>
+  </data>
+  <data name="Hidden at once, and deleted on {0} with everything still in it." xml:space="preserve">
+    <value>즉시 숨겨지고, 남아 있는 모든 데이터와 함께 {0}에 삭제됩니다.</value>
+  </data>
+  <data name="Hidden. Deleted on {0}." xml:space="preserve">
+    <value>숨겨졌습니다. {0}에 삭제됩니다.</value>
   </data>
   <data name="Hide" xml:space="preserve">
     <value>숨기기</value>
@@ -5929,6 +6382,9 @@
   <data name="How is this personalized?" xml:space="preserve">
     <value>어떻게 개인화되나요?</value>
   </data>
+  <data name="How it glows" xml:space="preserve">
+    <value>발광 방식</value>
+  </data>
   <data name="How it looks in the top bar" xml:space="preserve">
     <value>상단 바에서 보이는 모습</value>
   </data>
@@ -6022,8 +6478,14 @@
   <data name="How Well" xml:space="preserve">
     <value>실력</value>
   </data>
+  <data name="How you turn up in front of other players: on leaderboards, in communities, in search." xml:space="preserve">
+    <value>리더보드, 커뮤니티, 검색에서 다른 플레이어가 보는 모습입니다.</value>
+  </data>
   <data name="How you're playing today. Every projected score and gain on this page reads your peers at this level." xml:space="preserve">
     <value>오늘의 컨디션입니다. 이 페이지의 모든 예상 점수와 이득은 이 수준의 동료 기록을 기준으로 합니다.</value>
+  </data>
+  <data name="How your own scores are painted, everywhere you look at them." xml:space="preserve">
+    <value>내 점수가 나오는 모든 화면에 적용되는 색상입니다.</value>
   </data>
   <data name="I can't post in this channel yet — give me the View Channel and Send Messages permissions here, then run the command again." xml:space="preserve">
     <value>아직 이 채널에 게시할 수 없습니다. 채널 보기와 메시지 보내기 권한을 부여한 뒤 명령어를 다시 실행해주세요.</value>
@@ -6114,6 +6576,9 @@
   </data>
   <data name="If you leave this page or cancel, the upload will stop but you will not lose any scores that have already been recorded from your upload." xml:space="preserve">
     <value>이 페이지를 떠나시거나 취소하시면 업로드가 중지되지만, 이미 기록된 점수는 손실되지 않습니다.</value>
+  </data>
+  <data name="If you were public before, whoever followed you sees your progress again." xml:space="preserve">
+    <value>전에 공개한 적이 있다면, 그때 나를 팔로우하던 사람이 내 진행도를 다시 볼 수 있습니다.</value>
   </data>
   <data name="If your scores made the trip: {0} of your {1} passes map onto Phoenix 2 charts." xml:space="preserve">
     <value>점수를 가져갈 수 있다면: 클리어한 {1}개 중 {0}개가 Phoenix 2 채보에 투영됩니다.</value>
@@ -6292,6 +6757,9 @@
   <data name="In the directory" xml:space="preserve">
     <value>도구 목록에 있음</value>
   </data>
+  <data name="In the last {0} % of a grade" xml:space="preserve">
+    <value>등급의 마지막 {0} % 구간</value>
+  </data>
   <data name="In the pools above, plates carry {0} of the number." xml:space="preserve">
     <value>위 풀들에서 플레이트는 숫자의 {0}를 차지합니다.</value>
   </data>
@@ -6457,6 +6925,9 @@
   <data name="It can already read the {0} players who share with all tools." xml:space="preserve">
     <value>모든 도구와 공유하는 플레이어 {0}명의 점수를 이미 읽을 수 있습니다.</value>
   </data>
+  <data name="It can be undone until {0}." xml:space="preserve">
+    <value>{0}까지 취소할 수 있습니다.</value>
+  </data>
   <data name="It cannot record scores or change anything on your account. You can disconnect any time from Community Tools." xml:space="preserve">
     <value>점수를 기록하거나 계정을 변경할 수는 없습니다. 커뮤니티 도구에서 언제든 연결을 해제할 수 있습니다.</value>
   </data>
@@ -6474,6 +6945,9 @@
   </data>
   <data name="It couldn’t be reached." xml:space="preserve">
     <value>서버에 접속할 수 없었습니다.</value>
+  </data>
+  <data name="It depends on piugame.com being reachable." xml:space="preserve">
+    <value>piugame.com에 접속할 수 없으면 로그인도 할 수 없습니다.</value>
   </data>
   <data name="It does because you share with all tools. This link changed nothing." xml:space="preserve">
     <value>모든 도구와 공유하고 있기 때문입니다. 이 링크로 바뀐 것은 없습니다.</value>
@@ -6574,6 +7048,9 @@
   <data name="Its address wasn’t found." xml:space="preserve">
     <value>서버 주소를 찾을 수 없습니다.</value>
   </data>
+  <data name="Its communities" xml:space="preserve">
+    <value>커뮤니티</value>
+  </data>
   <data name="Its hardest {0} seconds are {1}, at the very end." xml:space="preserve">
     <value>가장 어려운 {0}초는 {1}이며, 맨 끝에 있습니다.</value>
   </data>
@@ -6604,11 +7081,29 @@
   <data name="its maker’s Discord" xml:space="preserve">
     <value>제작자의 Discord 연결</value>
   </data>
+  <data name="Its place on the official boards" xml:space="preserve">
+    <value>공식 보드 순위</value>
+  </data>
+  <data name="Its play history, ratings, titles and lists" xml:space="preserve">
+    <value>플레이 기록, 레이팅, 칭호, 목록</value>
+  </data>
+  <data name="Its scores" xml:space="preserve">
+    <value>점수</value>
+  </data>
+  <data name="Its scores show once you’ve proved it’s yours." xml:space="preserve">
+    <value>본인 계정임을 확인하면 점수가 표시됩니다.</value>
+  </data>
+  <data name="Its scores: {0}" xml:space="preserve">
+    <value>점수: {0}</value>
+  </data>
   <data name="Its site" xml:space="preserve">
     <value>도구 사이트</value>
   </data>
   <data name="Its source code" xml:space="preserve">
     <value>소스 코드</value>
+  </data>
+  <data name="Its username" xml:space="preserve">
+    <value>다른 계정의 아이디</value>
   </data>
   <data name="It’s in the review queue" xml:space="preserve">
     <value>검토 대기열에 올렸습니다</value>
@@ -6735,6 +7230,9 @@
   </data>
   <data name="Keep one mix's colors on every mix" xml:space="preserve">
     <value>모든 시리즈에서 한 시리즈의 색상 유지하기</value>
+  </data>
+  <data name="Keep the one with the scores you want. You type a name before anything happens." xml:space="preserve">
+    <value>원하는 점수가 있는 계정을 유지하세요. 아이디를 입력해 확인하기 전에는 아무 일도 일어나지 않습니다.</value>
   </data>
   <data name="Keep the PIU Scores Watcher open while you play. It sends every play with its judgments." xml:space="preserve">
     <value>플레이하는 동안 PIU Scores Watcher를 켜 두세요. 모든 플레이를 판정과 함께 보내 줍니다.</value>
@@ -7672,6 +8170,9 @@
   <data name="Medals for a place, not a share: plain ink off the podium, copper #3, silver #2, gold #1. Reads best with small groups like a rivals roster, where a percentile is coarse." xml:space="preserve">
     <value>비율이 아닌 순위에 메달을 줍니다: 포디움 밖은 기본색, 3위는 구리, 2위는 은, 1위는 금. 백분위가 거친 라이벌 명단 같은 소규모 그룹에서 가장 읽기 좋습니다.</value>
   </data>
+  <data name="Medals for a place: gold, silver, copper, and plain below third. Best with a small group, like your rivals." xml:space="preserve">
+    <value>순위에 따라 금, 은, 동 메달 색을 입히고 4위부터는 기본색입니다. 라이벌처럼 인원이 적을 때 가장 잘 어울립니다.</value>
+  </data>
   <data name="Median" xml:space="preserve">
     <value>중앙값</value>
   </data>
@@ -7699,6 +8200,9 @@
   <data name="Members of the communities you tick. Your country and World are communities too." xml:space="preserve">
     <value>체크한 커뮤니티의 멤버입니다. 내 국가와 World도 커뮤니티입니다.</value>
   </data>
+  <data name="Members of your communities and players who have you as a rival still see you." xml:space="preserve">
+    <value>내 커뮤니티 멤버와 나를 라이벌로 등록한 플레이어에게는 계속 보입니다.</value>
+  </data>
   <data name="Menu" xml:space="preserve">
     <value>메뉴</value>
   </data>
@@ -7711,11 +8215,17 @@
   <data name="Merge another account" xml:space="preserve">
     <value>다른 계정 병합</value>
   </data>
+  <data name="Merge them, and every way in opens the one you keep." xml:space="preserve">
+    <value>병합하면 어떤 방법으로 로그인해도 유지한 계정이 열립니다.</value>
+  </data>
   <data name="Merge undone" xml:space="preserve">
     <value>병합이 취소되었습니다</value>
   </data>
   <data name="Merged account data is deleted on" xml:space="preserve">
     <value>병합된 계정의 데이터는 {0}에 삭제됩니다</value>
+  </data>
+  <data name="Merged account data is deleted on {0}." xml:space="preserve">
+    <value>병합된 계정의 데이터는 {0}에 삭제됩니다.</value>
   </data>
   <data name="Merged automatically" xml:space="preserve">
     <value>자동으로 병합됨</value>
@@ -7957,6 +8467,9 @@
   <data name="Most people" xml:space="preserve">
     <value>보통</value>
   </data>
+  <data name="Most people use their game tag." xml:space="preserve">
+    <value>대부분 게임 태그를 그대로 사용합니다.</value>
+  </data>
   <data name="Most people: hardly any." xml:space="preserve">
     <value>보통은 거의 없습니다.</value>
   </data>
@@ -7992,6 +8505,9 @@
   </data>
   <data name="Movers of the week" xml:space="preserve">
     <value>이번 주의 무버</value>
+  </data>
+  <data name="Moves to {0}" xml:space="preserve">
+    <value>{0} 계정으로 옮겨지는 항목</value>
   </data>
   <data name="multiplier" xml:space="preserve">
     <value>배율</value>
@@ -8139,6 +8655,9 @@
   </data>
   <data name="Needs an API key. You call the API, or PIU Scores calls you." xml:space="preserve">
     <value>API 키가 필요합니다. 여러분이 API를 호출하거나, PIU Scores가 여러분을 호출합니다.</value>
+  </data>
+  <data name="Needs no peers." xml:space="preserve">
+    <value>동료가 필요 없습니다.</value>
   </data>
   <data name="Needs {0}" xml:space="preserve">
     <value>{0} 필요</value>
@@ -8392,6 +8911,9 @@
   <data name="No connection. The server goes on, and this picks up where it is." xml:space="preserve">
     <value>연결이 끊어졌습니다. 서버는 계속 작업하며, 다시 연결되면 여기에 이어서 표시됩니다.</value>
   </data>
+  <data name="No country" xml:space="preserve">
+    <value>국가 없음</value>
+  </data>
   <data name="No Cutoff" xml:space="preserve">
     <value>마감 없음</value>
   </data>
@@ -8485,6 +9007,9 @@
   <data name="No peer holds it" xml:space="preserve">
     <value>보유한 동료 없음</value>
   </data>
+  <data name="No peers" xml:space="preserve">
+    <value>동료 없음</value>
+  </data>
   <data name="No peers needed. SSS+ counts a Perfect Game as its next line." xml:space="preserve">
     <value>동료가 필요 없습니다. SSS+는 퍼펙트 게임을 다음 기준선으로 봅니다.</value>
   </data>
@@ -8521,6 +9046,9 @@
   <data name="No popularity snapshot yet - it lands with the weekly import." xml:space="preserve">
     <value>아직 인기 순위 스냅샷이 없습니다 - 주간 가져오기와 함께 생성됩니다.</value>
   </data>
+  <data name="No public account has that in its name." xml:space="preserve">
+    <value>아이디에 이 글자가 들어간 공개 계정이 없습니다.</value>
+  </data>
   <data name="No rankings yet - they appear after the first weekly import." xml:space="preserve">
     <value>아직 랭킹이 없습니다 - 첫 주간 가져오기 후에 표시됩니다.</value>
   </data>
@@ -8548,6 +9076,9 @@
   <data name="No saved sets yet." xml:space="preserve">
     <value>아직 저장한 세트가 없습니다.</value>
   </data>
+  <data name="No score" xml:space="preserve">
+    <value>점수 없음</value>
+  </data>
   <data name="No Score Yet" xml:space="preserve">
     <value>아직 점수 없음</value>
   </data>
@@ -8556,6 +9087,9 @@
   </data>
   <data name="no scores" xml:space="preserve">
     <value>점수 없음</value>
+  </data>
+  <data name="No scores are kept." xml:space="preserve">
+    <value>저장된 점수가 없습니다.</value>
   </data>
   <data name="No scores in this mix yet" xml:space="preserve">
     <value>이 시리즈에는 아직 점수가 없습니다</value>
@@ -8632,6 +9166,9 @@
   <data name="No titles match what you're looking for." xml:space="preserve">
     <value>조건에 맞는 칭호가 없습니다.</value>
   </data>
+  <data name="No tool can read your scores." xml:space="preserve">
+    <value>내 점수를 읽을 수 있는 도구가 없습니다.</value>
+  </data>
   <data name="No tool reads your scores through this now, but the next new one will." xml:space="preserve">
     <value>지금은 이 설정으로 내 점수를 읽는 도구가 없지만, 새 도구가 나오면 읽게 됩니다.</value>
   </data>
@@ -8673,6 +9210,9 @@
   </data>
   <data name="No — I want to permanently delete data." xml:space="preserve">
     <value>아니요 — 데이터를 영구히 삭제하겠습니다.</value>
+  </data>
+  <data name="No, I want to permanently delete data" xml:space="preserve">
+    <value>아니요, 데이터를 영구히 삭제하겠습니다</value>
   </data>
   <data name="nobody" xml:space="preserve">
     <value>없음</value>
@@ -8749,6 +9289,9 @@
   <data name="Nobody keeps a cooler head than you." xml:space="preserve">
     <value>멘탈은 여기서 1등입니다.</value>
   </data>
+  <data name="Nobody left" xml:space="preserve">
+    <value>남은 멤버 없음</value>
+  </data>
   <data name="Nobody mashes harder than you." xml:space="preserve">
     <value>뭉개기는 여기서 1등입니다.</value>
   </data>
@@ -8772,6 +9315,9 @@
   </data>
   <data name="Nobody stays later than you." xml:space="preserve">
     <value>밤샘은 여기서 1등입니다.</value>
+  </data>
+  <data name="Nobody to measure it against, so it’s plain." xml:space="preserve">
+    <value>비교할 동료가 없어 색상 없이 표시됩니다.</value>
   </data>
   <data name="Nobody tries again more than you." xml:space="preserve">
     <value>재도전은 여기서 1등입니다.</value>
@@ -8817,6 +9363,9 @@
   </data>
   <data name="None of your {0} peers have passed this yet." xml:space="preserve">
     <value>동료 {0}명 중 아직 아무도 클리어하지 못했습니다.</value>
+  </data>
+  <data name="None yet" xml:space="preserve">
+    <value>아직 없음</value>
   </data>
   <data name="None yet, beside “Invite links”" xml:space="preserve">
     <value>아직 없음</value>
@@ -9070,6 +9619,9 @@
   <data name="Nothing called “{0}” in {1}" xml:space="preserve">
     <value>{1}에서 "{0}" 검색 결과가 없습니다</value>
   </data>
+  <data name="Nothing changed" xml:space="preserve">
+    <value>바뀐 것이 없습니다</value>
+  </data>
   <data name="Nothing changed between these two mixes." xml:space="preserve">
     <value>이 두 시리즈 사이에 바뀐 것이 없습니다.</value>
   </data>
@@ -9091,8 +9643,14 @@
   <data name="Nothing gets sent when you ask, so post in the PIU Scores Discord and someone will look. Your tool keeps working in the meantime." xml:space="preserve">
     <value>요청해도 자동으로 전달되는 알림은 없습니다. PIU Scores 디스코드에 글을 남기면 누군가 확인합니다. 그동안에도 도구는 계속 작동합니다.</value>
   </data>
+  <data name="Nothing glows" xml:space="preserve">
+    <value>발광 없음</value>
+  </data>
   <data name="Nothing goes there until you connect it." xml:space="preserve">
     <value>연결하기 전에는 이 도구에 아무것도 전달되지 않습니다.</value>
+  </data>
+  <data name="Nothing has changed on either account." xml:space="preserve">
+    <value>두 계정 모두 바뀐 것은 없습니다.</value>
   </data>
   <data name="Nothing here yet." xml:space="preserve">
     <value>아직 아무것도 없습니다.</value>
@@ -9193,6 +9751,12 @@
   <data name="Nothing to undo yet" xml:space="preserve">
     <value>아직 되돌릴 것이 없습니다</value>
   </data>
+  <data name="Nothing to undo yet." xml:space="preserve">
+    <value>아직 되돌릴 것이 없습니다.</value>
+  </data>
+  <data name="Nothing to undo yet. Every import and play session shows up here, and you can take any of them back." xml:space="preserve">
+    <value>아직 되돌릴 것이 없습니다. 모든 가져오기와 플레이 세션이 여기에 표시되며, 하나씩 골라 되돌릴 수 있습니다.</value>
+  </data>
   <data name="Nothing today" xml:space="preserve">
     <value>오늘 호출 없음</value>
   </data>
@@ -9213,6 +9777,9 @@
   </data>
   <data name="Nothing yet." xml:space="preserve">
     <value>아직 없습니다.</value>
+  </data>
+  <data name="Nothing yet. Your first import fills this." xml:space="preserve">
+    <value>아직 없습니다. 점수를 처음 가져오면 채워집니다.</value>
   </data>
   <data name="Nothing your peers hold would clear your bar right now — play a few more charts and check back." xml:space="preserve">
     <value>동료가 보유한 채보 중 지금 기준선을 넘는 것이 없습니다 — 채보를 조금 더 플레이한 뒤 다시 확인하세요.</value>
@@ -9379,6 +9946,9 @@
   <data name="Older scores count for less — {0} of your nearby scores are much older than the rest of your record." xml:space="preserve">
     <value>오래된 스코어는 덜 반영됩니다 — 주변 스코어 중 {0}개가 나머지 기록보다 훨씬 오래되었습니다.</value>
   </data>
+  <data name="Oldest" xml:space="preserve">
+    <value>최초</value>
+  </data>
   <data name="Oldest Score" xml:space="preserve">
     <value>가장 오래된 점수</value>
   </data>
@@ -9442,6 +10012,9 @@
   <data name="On the board." xml:space="preserve">
     <value>보드에 올랐습니다.</value>
   </data>
+  <data name="On the bubbles: red on charts almost nobody holds in a PUMBILITY top 50, green on the ones most players hold. Phoenix 2 only." xml:space="preserve">
+    <value>난이도 배지에 적용됩니다. PUMBILITY 상위 50에 거의 아무도 보유하지 않은 채보는 빨간색, 가장 많은 플레이어가 보유한 채보는 초록색으로 빛납니다. Phoenix 2 전용입니다.</value>
+  </data>
   <data name="On the same {0} charts" xml:space="preserve">
     <value>같은 채보 {0}개 기준</value>
   </data>
@@ -9468,6 +10041,18 @@
   </data>
   <data name="On your rivals roster" xml:space="preserve">
     <value>라이벌 명단에 있음</value>
+  </data>
+  <data name="On your session page" xml:space="preserve">
+    <value>내 세션 페이지</value>
+  </data>
+  <data name="On your session page, your Discord session cards and the highlight feeds. Your Hardmode number and board place are kept either way." xml:space="preserve">
+    <value>세션 페이지, Discord 세션 카드, 하이라이트 피드에 표시됩니다. 하드모드 수치와 보드 순위는 어느 쪽이든 유지됩니다.</value>
+  </data>
+  <data name="On {0} chart your record is a run that failed the stage, because “Record broken scores as your best” was on when you imported." xml:space="preserve">
+    <value>점수를 가져올 때 “브레이크 오프 점수를 최고 기록으로 저장” 설정이 켜져 있어서, 채보 {0}개의 최고 기록이 스테이지를 통과하지 못한 플레이로 남아 있습니다.</value>
+  </data>
+  <data name="On {0} charts your record is a run that failed the stage, because “Record broken scores as your best” was on when you imported." xml:space="preserve">
+    <value>점수를 가져올 때 “브레이크 오프 점수를 최고 기록으로 저장” 설정이 켜져 있어서, 채보 {0}개의 최고 기록이 스테이지를 통과하지 못한 플레이로 남아 있습니다.</value>
   </data>
   <data name="On {0} lost runs: {1} times the usual Goods and Bads for every Miss." xml:space="preserve">
     <value>망한 판 {0}번: 미스 1개당 굿과 배드가 보통의 {1}배입니다.</value>
@@ -9510,6 +10095,9 @@
   </data>
   <data name="One chart took over." xml:space="preserve">
     <value>채보 하나가 한 해를 집어삼켰습니다.</value>
+  </data>
+  <data name="One color from dark to bright. It reads the same for every kind of color vision." xml:space="preserve">
+    <value>한 가지 색을 어두운 톤부터 밝은 톤까지 사용합니다. 어떤 색각에서도 똑같이 읽힙니다.</value>
   </data>
   <data name="One configurable graph of your scores, grades, plates, or clears by level." xml:space="preserve">
     <value>점수, 등급, 플레이트 또는 클리어를 레벨별로 보여주는 구성 가능한 그래프.</value>
@@ -9586,8 +10174,14 @@
   <data name="One of your first passes in this folder" xml:space="preserve">
     <value>이 폴더의 첫 클리어 중 하나</value>
   </data>
+  <data name="One of your Phoenix 2 scores, and theirs" xml:space="preserve">
+    <value>내 Phoenix 2 점수 하나와 동료들의 점수</value>
+  </data>
   <data name="One of your saved randomizer presets" xml:space="preserve">
     <value>저장된 랜덤 프리셋 중 하나</value>
+  </data>
+  <data name="One of your scores, and theirs" xml:space="preserve">
+    <value>내 점수 하나와 동료들의 점수</value>
   </data>
   <data name="One of {0} flags with five players or more." xml:space="preserve">
     <value>플레이어가 5명 이상인 {0}개국 중 하나입니다.</value>
@@ -9679,6 +10273,9 @@
   <data name="Only projected PUMBILITY gains" xml:space="preserve">
     <value>예상 PUMBILITY 이득만</value>
   </data>
+  <data name="Only scores go back. Your avatar, your game tag and the ways you sign in stay as they are." xml:space="preserve">
+    <value>점수만 되돌아갑니다. 아바타, 게임 태그, 로그인 방법은 그대로 유지됩니다.</value>
+  </data>
   <data name="Only songs with a changed chart are listed." xml:space="preserve">
     <value>변경된 채보가 있는 노래만 표시됩니다.</value>
   </data>
@@ -9705,6 +10302,9 @@
   </data>
   <data name="Only you see this" xml:space="preserve">
     <value>나에게만 보임</value>
+  </data>
+  <data name="Only you, members of your communities, and players who have you as a rival." xml:space="preserve">
+    <value>나, 내 커뮤니티 멤버, 나를 라이벌로 등록한 플레이어만 볼 수 있습니다.</value>
   </data>
   <data name="Only {0}" xml:space="preserve">
     <value>{0}만</value>
@@ -9784,6 +10384,9 @@
   <data name="Open {0}" xml:space="preserve">
     <value>{0} 열기</value>
   </data>
+  <data name="Opened by" xml:space="preserve">
+    <value>로그인 방법</value>
+  </data>
   <data name="Opening your home page…" xml:space="preserve">
     <value>메인 페이지를 여는 중…</value>
   </data>
@@ -9822,6 +10425,9 @@
   </data>
   <data name="Other" xml:space="preserve">
     <value>기타</value>
+  </data>
+  <data name="Other mixes are untouched." xml:space="preserve">
+    <value>다른 시리즈는 그대로입니다.</value>
   </data>
   <data name="Other {0}s" xml:space="preserve">
     <value>다른 {0}</value>
@@ -10057,6 +10663,9 @@
   <data name="Peer projections show once your singles pool has {0} charts." xml:space="preserve">
     <value>싱글 풀이 {0}곡을 채우면 동료 예측이 표시됩니다.</value>
   </data>
+  <data name="Peer standing" xml:space="preserve">
+    <value>동료 순위</value>
+  </data>
   <data name="Peer standing · classic" xml:space="preserve">
     <value>동료 순위 · 클래식</value>
   </data>
@@ -10117,6 +10726,9 @@
   <data name="percent" xml:space="preserve">
     <value>퍼센트</value>
   </data>
+  <data name="percent of a grade" xml:space="preserve">
+    <value>등급 구간 퍼센트</value>
+  </data>
   <data name="Percentile" xml:space="preserve">
     <value>Percentile</value>
   </data>
@@ -10146,6 +10758,9 @@
   </data>
   <data name="Perfect Games glow" xml:space="preserve">
     <value>퍼펙트 게임 발광</value>
+  </data>
+  <data name="Perfect Games included." xml:space="preserve">
+    <value>퍼펙트 게임도 빛나지 않습니다.</value>
   </data>
   <data name="Perfect Games only" xml:space="preserve">
     <value>퍼펙트 게임만</value>
@@ -10369,6 +10984,9 @@
   <data name="Pick exact levels across Singles, Doubles, and Co-Op — each gets its own draw weight." xml:space="preserve">
     <value>싱글, 더블, 코옵에서 원하는 레벨을 직접 고르세요 — 레벨마다 추첨 가중치를 따로 정할 수 있습니다.</value>
   </data>
+  <data name="Pick one below to see what undoing it does." xml:space="preserve">
+    <value>아래에서 하나를 선택하면 되돌린 결과를 미리 볼 수 있습니다.</value>
+  </data>
   <data name="Pick players to measure yourself against" xml:space="preserve">
     <value>실력을 겨룰 플레이어 고르기</value>
   </data>
@@ -10378,8 +10996,14 @@
   <data name="Pick the folders you're working on." xml:space="preserve">
     <value>작업 중인 폴더를 선택하세요.</value>
   </data>
+  <data name="Pick the other one to see what would change. Nothing changes until you say so." xml:space="preserve">
+    <value>다른 쪽을 선택하면 무엇이 바뀌는지 볼 수 있습니다. 확정하기 전에는 아무것도 바뀌지 않습니다.</value>
+  </data>
   <data name="Pick two different mixes." xml:space="preserve">
     <value>서로 다른 시리즈 두 개를 선택하세요.</value>
+  </data>
+  <data name="Pick what should go, and it’s crossed out above before you press." xml:space="preserve">
+    <value>삭제할 항목을 선택하면 버튼을 누르기 전에 위에서 취소선으로 표시됩니다.</value>
   </data>
   <data name="Pick where to deliver, or choose Nothing." xml:space="preserve">
     <value>전달할 곳을 고르거나 '없음'을 선택하세요.</value>
@@ -10492,6 +11116,9 @@
   <data name="PIUGAME sign-in goes directly to piugame.com — your password is never stored or logged here." xml:space="preserve">
     <value>PIUGAME 로그인 정보는 piugame.com으로 바로 전송되며, 비밀번호는 여기에 저장되거나 기록되지 않습니다.</value>
   </data>
+  <data name="piugame.com didn’t take that username and password." xml:space="preserve">
+    <value>piugame.com에서 이 아이디와 비밀번호로 로그인할 수 없었습니다.</value>
+  </data>
   <data name="PIUGame.com Password" xml:space="preserve">
     <value>PIUGame.com 비밀번호</value>
   </data>
@@ -10519,8 +11146,14 @@
   <data name="Places to Be" xml:space="preserve">
     <value>바쁘신 몸</value>
   </data>
+  <data name="Plain below the middle, gold above it, ice blue for the top 10%." xml:space="preserve">
+    <value>중간 아래는 기본색, 그 위는 금색, 상위 10%는 얼음빛 파란색입니다.</value>
+  </data>
   <data name="Plain ink. Peers show only as the standing text." xml:space="preserve">
     <value>기본색입니다. 동료는 순위 텍스트로만 표시됩니다.</value>
+  </data>
+  <data name="Plain. Peers only show as the place beside it." xml:space="preserve">
+    <value>기본색입니다. 동료는 옆의 순위로만 나타납니다.</value>
   </data>
   <data name="Plan a session" xml:space="preserve">
     <value>세션 계획하기</value>
@@ -10711,11 +11344,17 @@
   <data name="Players whose PUMBILITY is at most 500 below yours or 250 above. Singles and Doubles are counted apart." xml:space="preserve">
     <value>PUMBILITY가 나보다 최대 500 낮거나 최대 250 높은 플레이어입니다. 싱글과 더블은 따로 계산합니다.</value>
   </data>
+  <data name="Players whose PUMBILITY is at most {0} below yours or {1} above." xml:space="preserve">
+    <value>PUMBILITY가 나보다 최대 {0} 낮거나 {1} 높은 플레이어입니다.</value>
+  </data>
   <data name="Players with a full top 50 behind this list: {0}. It is early days, so expect it to move as more fill theirs." xml:space="preserve">
     <value>이 목록의 바탕이 된 상위 50을 가득 채운 플레이어: {0}명. 아직 초기라서 상위 50을 채우는 사람이 늘어나면 달라집니다.</value>
   </data>
   <data name="Players within half a level of you, per chart type — today's definition." xml:space="preserve">
     <value>채보 유형별로 나와 반 레벨 이내인 유저입니다. 현재 사용 중인 기준입니다.</value>
+  </data>
+  <data name="Players within half a level of you." xml:space="preserve">
+    <value>레벨 차이가 0.5 이내인 플레이어입니다.</value>
   </data>
   <data name="Players within one competitive level of you for the type. You are never one of your own peers; the highlighted row is where you would sit." xml:space="preserve">
     <value>해당 유형에서 나와 경쟁 레벨 1 이내인 플레이어입니다. 나는 나 자신의 동료가 될 수 없으며, 강조된 행이 내가 있을 자리입니다.</value>
@@ -10984,6 +11623,9 @@
   <data name="Projected Scores" xml:space="preserve">
     <value>예상 점수</value>
   </data>
+  <data name="Projected scores, personalized tier lists and Discord cards keep their own peers." xml:space="preserve">
+    <value>예상 점수, 개인화된 티어리스트, Discord 카드는 이 설정과 별개로 각자의 동료 기준을 사용합니다.</value>
+  </data>
   <data name="projected Singles PUMBILITY" xml:space="preserve">
     <value>예상 싱글 PUMBILITY</value>
   </data>
@@ -11221,6 +11863,9 @@
   <data name="Quick calculator" xml:space="preserve">
     <value>간단 계산기</value>
   </data>
+  <data name="Quick picks" xml:space="preserve">
+    <value>빠른 선택</value>
+  </data>
   <data name="Quick Record" xml:space="preserve">
     <value>빠른 기록</value>
   </data>
@@ -11424,6 +12069,9 @@
   </data>
   <data name="Reading your peers' pools. This reads a few hundred players at your level, so it takes a moment." xml:space="preserve">
     <value>동료들의 풀을 읽는 중입니다. 비슷한 레벨의 플레이어 수백 명을 참조하므로 잠시 걸립니다.</value>
+  </data>
+  <data name="Reading your scores now" xml:space="preserve">
+    <value>지금 내 점수를 읽는 도구</value>
   </data>
   <data name="Reads As Grade" xml:space="preserve">
     <value>{0} 등급입니다.</value>
@@ -11764,6 +12412,9 @@
   <data name="Remove This Score" xml:space="preserve">
     <value>이 점수 삭제</value>
   </data>
+  <data name="Remove {0} broken record" xml:space="preserve">
+    <value>브레이크 오프 기록 {0}개 삭제</value>
+  </data>
   <data name="Remove {0} broken records" xml:space="preserve">
     <value>브레이크 오프 기록 {0}개 삭제</value>
   </data>
@@ -11787,6 +12438,9 @@
   </data>
   <data name="Removed the {0} community feed from this channel." xml:space="preserve">
     <value>이 채널에서 {0} 커뮤니티 피드를 해제했습니다.</value>
+  </data>
+  <data name="Removed {0} broken record" xml:space="preserve">
+    <value>브레이크 오프 기록 {0}개를 삭제했습니다</value>
   </data>
   <data name="Removed {0} broken records" xml:space="preserve">
     <value>브레이크 오프 기록 {0}개를 삭제했습니다</value>
@@ -12301,8 +12955,20 @@
   <data name="Scores by competitive level" xml:space="preserve">
     <value>경쟁 레벨별 점수</value>
   </data>
+  <data name="Scores for one mix or all of them, or your whole account." xml:space="preserve">
+    <value>한 시리즈 또는 모든 시리즈의 점수, 아니면 계정 전체를 삭제할 수 있습니다.</value>
+  </data>
+  <data name="Scores from before PIU Scores kept imports apart can’t be undone: only the day they were played is known. You can still {0}." xml:space="preserve">
+    <value>PIU Scores가 가져오기를 따로 구분해 저장하기 전의 점수는 플레이한 날짜만 알 수 있어 되돌릴 수 없습니다. 대신 {0}할 수는 있습니다.</value>
+  </data>
   <data name="Scores from before we started recording sessions can't be undone — we didn't capture when they arrived, only when they were played. You can still delete them." xml:space="preserve">
     <value>세션 기록을 시작하기 전의 점수는 되돌릴 수 없습니다. 도착 시각이 아니라 플레이 시각만 남아 있기 때문입니다. 삭제는 가능합니다.</value>
+  </data>
+  <data name="Scores from XX" xml:space="preserve">
+    <value>XX 점수</value>
+  </data>
+  <data name="Scores kept, by mix" xml:space="preserve">
+    <value>시리즈별 저장된 점수</value>
   </data>
   <data name="Scores land here as boards close." xml:space="preserve">
     <value>보드가 마감되면 점수가 여기에 표시됩니다.</value>
@@ -12342,6 +13008,9 @@
   </data>
   <data name="Scores, vs your level" xml:space="preserve">
     <value>점수 (동레벨 비교)</value>
+  </data>
+  <data name="scores.csv, your best scores on {0}. Switch the mix in the top bar for another." xml:space="preserve">
+    <value>{0} 최고 점수가 담긴 scores.csv 파일입니다. 다른 시리즈의 점수는 상단 바에서 시리즈를 바꾼 뒤 받으세요.</value>
   </data>
   <data name="Scoring" xml:space="preserve">
     <value>점수 방식</value>
@@ -12430,8 +13099,14 @@
   <data name="Search words: account-choose-an-avatar" xml:space="preserve">
     <value>프로필 사진, 프사, 아이콘, 이미지</value>
   </data>
+  <data name="Search words: account-community-tools" xml:space="preserve">
+    <value>공유, 권한, 앱, 봇, 연동</value>
+  </data>
   <data name="Search words: account-download-scores" xml:space="preserve">
     <value>백업, 엑셀, 내보내기, 내려받기</value>
+  </data>
+  <data name="Search words: account-hardmode" xml:space="preserve">
+    <value>하드모드 숨기기, 하이라이트</value>
   </data>
   <data name="Search words: account-language" xml:space="preserve">
     <value>영어, 일본어, 한글, 번역</value>
@@ -12447,6 +13122,9 @@
   </data>
   <data name="Search words: account-rise-linked" xml:space="preserve">
     <value>라이즈 연동, 잠긴 곡, 해금, 안 보이는 곡</value>
+  </data>
+  <data name="Search words: account-score-colors" xml:space="preserve">
+    <value>비교 대상, 비슷한 실력, 색깔, 무지개</value>
   </data>
   <data name="Search words: account-sign-in-methods" xml:space="preserve">
     <value>계정 연동, 비밀번호, 소셜 로그인, 디스코드, 구글</value>
@@ -12868,11 +13546,17 @@
   <data name="See you in" xml:space="preserve">
     <value>다시 만나요,</value>
   </data>
+  <data name="See your merge" xml:space="preserve">
+    <value>병합 내역 보기</value>
+  </data>
   <data name="See {0}'s page" xml:space="preserve">
     <value>{0}님 페이지 보기</value>
   </data>
   <data name="Seed" xml:space="preserve">
     <value>시드</value>
+  </data>
+  <data name="Seen by" xml:space="preserve">
+    <value>보는 사람</value>
   </data>
   <data name="Select a key, pick the chart it belongs to, then bind" xml:space="preserve">
     <value>키를 선택하고 해당 채보를 골라 연결하세요</value>
@@ -13072,6 +13756,9 @@
   <data name="Sharing with all tools" xml:space="preserve">
     <value>모든 도구와 공유</value>
   </data>
+  <data name="Sharing with all tools needs a public profile" xml:space="preserve">
+    <value>모든 도구와 공유하려면 공개 프로필이 필요합니다</value>
+  </data>
   <data name="Sharing with community tools needs a public profile, so it will be turned off. Tools you connected individually stay connected." xml:space="preserve">
     <value>커뮤니티 도구 공유에는 공개 프로필이 필요하므로 공유가 해제됩니다. 개별적으로 연결한 도구는 그대로 유지됩니다.</value>
   </data>
@@ -13120,6 +13807,12 @@
   <data name="Show fewer" xml:space="preserve">
     <value>접기</value>
   </data>
+  <data name="Show Hardmode" xml:space="preserve">
+    <value>하드모드 표시</value>
+  </data>
+  <data name="Show Hardmode on your sessions, or hide it" xml:space="preserve">
+    <value>세션에 하드모드를 표시하거나 숨기기</value>
+  </data>
   <data name="Show more comments" xml:space="preserve">
     <value>댓글 더 보기</value>
   </data>
@@ -13158,6 +13851,9 @@
   </data>
   <data name="show suggested only" xml:space="preserve">
     <value>추천만 보기</value>
+  </data>
+  <data name="Show that {0} is yours" xml:space="preserve">
+    <value>{0} 계정이 본인 것임을 확인하세요</value>
   </data>
   <data name="Show the graph" xml:space="preserve">
     <value>그래프로 보기</value>
@@ -13222,6 +13918,9 @@
   <data name="Sign in" xml:space="preserve">
     <value>로그인</value>
   </data>
+  <data name="Sign in and cancel, and your profile is back as it was." xml:space="preserve">
+    <value>로그인해서 취소하면 프로필이 원래대로 돌아옵니다.</value>
+  </data>
   <data name="Sign in and import once. It takes about a minute." xml:space="preserve">
     <value>로그인하고 점수를 한 번만 가져오면 됩니다. 1분 정도 걸립니다.</value>
   </data>
@@ -13245,6 +13944,9 @@
   </data>
   <data name="Sign in to import." xml:space="preserve">
     <value>가져오려면 로그인하세요.</value>
+  </data>
+  <data name="Sign in to it one of its own ways. You stay signed in as {0}." xml:space="preserve">
+    <value>그 계정의 로그인 방법 중 하나로 로그인하세요. {0} 계정의 로그인은 그대로 유지됩니다.</value>
   </data>
   <data name="Sign in to order by your own tier lists" xml:space="preserve">
     <value>내 티어 리스트로 정렬하려면 로그인하세요</value>
@@ -13351,6 +14053,12 @@
   <data name="Singles {0}" xml:space="preserve">
     <value>싱글 {0}</value>
   </data>
+  <data name="Singles {0} → {1}" xml:space="preserve">
+    <value>싱글 {0} → {1}</value>
+  </data>
+  <data name="Singles {0}, on your tier list" xml:space="preserve">
+    <value>내 티어리스트의 싱글 {0}</value>
+  </data>
   <data name="Singles: {0}/{1} charts" xml:space="preserve">
     <value>싱글: {0}/{1}곡</value>
   </data>
@@ -13371,6 +14079,9 @@
   </data>
   <data name="Site Theme" xml:space="preserve">
     <value>사이트 테마</value>
+  </data>
+  <data name="Sites and bots that other players made: planners, analysis, Discord rank bots. They only work if they can read your scores." xml:space="preserve">
+    <value>다른 플레이어가 만든 사이트와 봇입니다. 플래너, 점수 분석, Discord 랭크 봇 등이 있으며, 내 점수를 읽을 수 있어야 작동합니다.</value>
   </data>
   <data name="Six songs in a row, each one level higher." xml:space="preserve">
     <value>6곡 연속, 한 곡에 1레벨씩 위로</value>
@@ -13449,6 +14160,12 @@
   </data>
   <data name="somebody from {0} is on it" xml:space="preserve">
     <value>{0} 플레이어 있음</value>
+  </data>
+  <data name="Someone has to own it, so pick a new creator, or delete it if you’re the only one left." xml:space="preserve">
+    <value>누군가는 맡아야 하니 새 개설자를 정하거나, 혼자 남았다면 삭제하세요.</value>
+  </data>
+  <data name="Someone has to own them, so pick a new creator for each, or delete it if you’re the only one left." xml:space="preserve">
+    <value>누군가는 맡아야 하니 각각 새 개설자를 정하거나, 혼자 남았다면 삭제하세요.</value>
   </data>
   <data name="Someone who left" xml:space="preserve">
     <value>탈퇴한 플레이어</value>
@@ -13684,6 +14401,9 @@
   <data name="Starts" xml:space="preserve">
     <value>시작</value>
   </data>
+  <data name="Starts with your first scores" xml:space="preserve">
+    <value>첫 점수가 생기면 시작됨</value>
+  </data>
   <data name="Starts {0}" xml:space="preserve">
     <value>{0} 시작</value>
   </data>
@@ -13702,11 +14422,20 @@
   <data name="Stay in good standing." xml:space="preserve">
     <value>좋은 평판을 지킬 것.</value>
   </data>
+  <data name="Stay private" xml:space="preserve">
+    <value>비공개 유지</value>
+  </data>
+  <data name="Stay public" xml:space="preserve">
+    <value>공개 유지</value>
+  </data>
   <data name="Stay reachable." xml:space="preserve">
     <value>연락이 닿게 있을 것.</value>
   </data>
   <data name="Stayed on Phoenix after Phoenix 2 came out." xml:space="preserve">
     <value>Phoenix 2가 나온 뒤에도 Phoenix에 남았습니다.</value>
+  </data>
+  <data name="stays" xml:space="preserve">
+    <value>유지</value>
   </data>
   <data name="Step analysis data from PIU Center" xml:space="preserve">
     <value>스텝 분석 데이터 제공: PIU Center</value>
@@ -13942,8 +14671,14 @@
   <data name="Take this session off the board?" xml:space="preserve">
     <value>이 세션을 보드에서 내릴까요?</value>
   </data>
+  <data name="Take your scores with you, take one import back, or delete what’s here." xml:space="preserve">
+    <value>점수를 내려받거나, 가져오기를 되돌리거나, 저장된 데이터를 삭제할 수 있습니다.</value>
+  </data>
   <data name="Take {0} out" xml:space="preserve">
     <value>{0} 선택 해제</value>
+  </data>
+  <data name="Takes back only the scores one import or play session added, and puts back what you had before it. The others aren’t touched, newer ones included, and you can undo them in any order." xml:space="preserve">
+    <value>가져오기나 플레이 세션 하나가 추가한 점수만 되돌리고 그 이전의 점수를 복원합니다. 더 최근 것을 포함해 나머지는 그대로이며, 순서에 상관없이 되돌릴 수 있습니다.</value>
   </data>
   <data name="Takes the pass today. The grade can wait." xml:space="preserve">
     <value>일단 깨고 봅니다. 등급은 나중 일입니다.</value>
@@ -14077,6 +14812,9 @@
   <data name="That session can't be undone." xml:space="preserve">
     <value>그 세션은 되돌릴 수 없습니다.</value>
   </data>
+  <data name="That session can’t be undone. It’s gone from the list, so it was probably undone somewhere else." xml:space="preserve">
+    <value>이 세션은 되돌릴 수 없습니다. 목록에서 사라진 것으로 보아 다른 곳에서 이미 되돌린 것 같습니다.</value>
+  </data>
   <data name="That session is not yours, or no longer exists." xml:space="preserve">
     <value>그 세션은 회원님의 것이 아니거나 더 이상 존재하지 않습니다.</value>
   </data>
@@ -14085,6 +14823,12 @@
   </data>
   <data name="That tool doesn’t exist, or isn’t yours." xml:space="preserve">
     <value>도구가 없거나 내 것이 아닙니다.</value>
+  </data>
+  <data name="That {0} account isn’t connected to the other account." xml:space="preserve">
+    <value>이 {0} 계정은 병합하려는 다른 계정에 연결되어 있지 않습니다.</value>
+  </data>
+  <data name="That {0} account isn’t connected to {1}." xml:space="preserve">
+    <value>이 {0} 계정은 {1} 계정에 연결되어 있지 않습니다.</value>
   </data>
   <data name="That’s a file without a kind." xml:space="preserve">
     <value>확장자가 없는 파일입니다.</value>
@@ -14148,6 +14892,9 @@
   </data>
   <data name="The arc" xml:space="preserve">
     <value>성장 곡선</value>
+  </data>
+  <data name="The arcade opens some Phoenix 2 songs only to players whose account is linked to RISE, the PC game." xml:space="preserve">
+    <value>오락실에서는 일부 Phoenix 2 곡이 PC 게임 RISE에 계정을 연결한 플레이어에게만 열립니다.</value>
   </data>
   <data name="the archetypes their top 50 lands in, and where yours lands" xml:space="preserve">
     <value>그들의 상위 50이 속하는 유형과 내 것이 속하는 곳</value>
@@ -14350,6 +15097,9 @@
   <data name="The game's own judgement colors, literally: Miss red at the bottom, then Bad violet, Good amber, Great green, Perfect ice at the top. The one ladder that starts red — opt-in only." xml:space="preserve">
     <value>게임 판정 색 그대로: 맨 아래 Miss 빨강, 그 위로 Bad 보라, Good 호박, Great 초록, 맨 위 Perfect 얼음. 빨강으로 시작하는 유일한 사다리이므로 직접 선택해야만 켜집니다.</value>
   </data>
+  <data name="The game’s own judgment colors, from Miss red to Perfect ice." xml:space="preserve">
+    <value>미스의 빨간색부터 퍼펙트의 얼음빛까지, 게임의 판정 색상 그대로입니다.</value>
+  </data>
   <data name="The grade span did shrink: an SSS+ over a clean pass was worth +{0} on Phoenix and is +{1} here. But that only matters against what a level is worth, and the level shrank harder — Phoenix’s base is quadratic (+{2} at 20), Phoenix 2’s grows by a flat 5 (+{3}). Put the other way round: on Phoenix, passing one level higher took a 900,000 to {4} to match on the chart you already had; on Phoenix 2 the same level step is matched by {5}." xml:space="preserve">
     <value>등급의 폭은 분명 줄었습니다: 무난한 클리어 위의 SSS+는 Phoenix에서 +{0}였고 여기서는 +{1}입니다. 하지만 그것은 레벨의 가치와 견줘야만 의미가 있고, 레벨이 더 많이 줄었습니다 — Phoenix의 베이스는 2차 함수(20에서 +{2}), Phoenix 2는 고정 5씩(+{3}) 늘어납니다. 뒤집어 말하면: Phoenix에서 한 레벨 위를 클리어하는 것과 같아지려면 이미 가진 채보에서 900,000을 {4}까지 올려야 했고, Phoenix 2에서는 같은 한 레벨을 {5}이면 따라잡습니다.</value>
   </data>
@@ -14412,6 +15162,9 @@
   </data>
   <data name="The last {0} deliveries failed" xml:space="preserve">
     <value>최근 전달 {0}건 모두 실패</value>
+  </data>
+  <data name="The last {0} points of an S, {1} of an AAA." xml:space="preserve">
+    <value>S는 마지막 {0}점, AAA는 마지막 {1}점입니다.</value>
   </data>
   <data name="The length of every song you played. A stage break counts up to where it ended." xml:space="preserve">
     <value>플레이한 모든 곡의 길이입니다. 스테이지 브레이크는 중단된 지점까지만 계산합니다.</value>
@@ -14509,6 +15262,12 @@
   <data name="the old session re-priced under this season's balance and tables" xml:space="preserve">
     <value>이번 시즌의 보정값과 배점표로 다시 계산한 지난 세션</value>
   </data>
+  <data name="The one you connected yourself goes on." xml:space="preserve">
+    <value>직접 연결한 도구는 계속 읽습니다.</value>
+  </data>
+  <data name="The one you kept" xml:space="preserve">
+    <value>유지한 계정</value>
+  </data>
   <data name="The ones worth framing" xml:space="preserve">
     <value>액자에 걸어둘 기록들</value>
   </data>
@@ -14523,6 +15282,9 @@
   </data>
   <data name="The other hour: in line, or picking the next one." xml:space="preserve">
     <value>나머지 1시간은 줄 서기 아니면 곡 고르기였습니다.</value>
+  </data>
+  <data name="The other one" xml:space="preserve">
+    <value>다른 계정</value>
   </data>
   <data name="The other {0}: in line, or picking the next one." xml:space="preserve">
     <value>나머지 {0}시간은 줄 서기 아니면 곡 고르기였습니다.</value>
@@ -14629,6 +15391,9 @@
   <data name="The same plays. Everything the Watcher sends has judgments." xml:space="preserve">
     <value>위와 같은 플레이가 빠집니다. Watcher가 보내는 플레이에는 모두 판정이 있습니다.</value>
   </data>
+  <data name="The score has its own grade’s color. Peers only show as the place beside it." xml:space="preserve">
+    <value>점수가 해당 등급의 색으로 표시됩니다. 동료는 옆의 순위로만 나타납니다.</value>
+  </data>
   <data name="The score wears its own grade's metal. Peers show only as the standing text." xml:space="preserve">
     <value>점수가 자기 랭크의 메탈 색을 입습니다. 동료는 순위 텍스트로만 표시됩니다.</value>
   </data>
@@ -14655,6 +15420,9 @@
   </data>
   <data name="The shared tier list for this folder, built from everyone's data." xml:space="preserve">
     <value>이 폴더의 공유 티어리스트로, 모두의 데이터로 만들어집니다.</value>
+  </data>
+  <data name="The sign-in page" xml:space="preserve">
+    <value>로그인 페이지</value>
   </data>
   <data name="The stamina ladder: 1 hour 45, as many points as you can" xml:space="preserve">
     <value>1시간 45분 동안 최대한 많은 점수를 쌓는 체력전</value>
@@ -14707,6 +15475,9 @@
   <data name="The way Pass personalizes is being reworked, so this page waits for it rather than explaining the version being replaced." xml:space="preserve">
     <value>패스의 개인화 방식을 다시 만드는 중이라, 교체될 버전을 설명하는 대신 이 페이지는 기다립니다.</value>
   </data>
+  <data name="The week you’re in" xml:space="preserve">
+    <value>지금 진행 중인 7일</value>
+  </data>
   <data name="The week’s charts" xml:space="preserve">
     <value>주간 채보 목록</value>
   </data>
@@ -14728,8 +15499,20 @@
   <data name="The year it really got going." xml:space="preserve">
     <value>본격적으로 시작한 해</value>
   </data>
+  <data name="The {0} leaderboard, as anyone sees it" xml:space="preserve">
+    <value>누구에게나 보이는 {0} 리더보드</value>
+  </data>
+  <data name="The {0} leaderboard, as you see it" xml:space="preserve">
+    <value>나에게 보이는 {0} 리더보드</value>
+  </data>
+  <data name="The {0} leaderboard, as {1} sees it" xml:space="preserve">
+    <value>{1} 멤버에게 보이는 {0} 리더보드</value>
+  </data>
   <data name="The {0} recap closed on {1}." xml:space="preserve">
     <value>{0} 리캡은 {1}에 마감됐습니다.</value>
+  </data>
+  <data name="The {0} you connected yourself go on." xml:space="preserve">
+    <value>직접 연결한 도구 {0}개는 계속 읽습니다.</value>
   </data>
   <data name="Their Hardmode pool, priced by the PUMBILITY formula" xml:space="preserve">
     <value>PUMBILITY 공식으로 계산한 하드모드 폀</value>
@@ -14803,6 +15586,9 @@
   <data name="These three together get you there" xml:space="preserve">
     <value>이 세 채보를 합치면 달성합니다</value>
   </data>
+  <data name="These two can’t be merged yet" xml:space="preserve">
+    <value>아직 병합할 수 없습니다</value>
+  </data>
   <data name="These two get you closer" xml:space="preserve">
     <value>이 두 채보로 더 가까워집니다</value>
   </data>
@@ -14823,6 +15609,9 @@
   </data>
   <data name="They come in by themselves" xml:space="preserve">
     <value>자동으로 연결됨</value>
+  </data>
+  <data name="They go on working until {0}." xml:space="preserve">
+    <value>{0}까지는 계속 작동합니다.</value>
   </data>
   <data name="They made your songs." xml:space="preserve">
     <value>곡을 만든 분들입니다.</value>
@@ -14853,6 +15642,9 @@
   </data>
   <data name="Third Cabinet's the Charm" xml:space="preserve">
     <value>3대째 클리어</value>
+  </data>
+  <data name="This account" xml:space="preserve">
+    <value>이 계정</value>
   </data>
   <data name="This account is scheduled for deletion" xml:space="preserve">
     <value>이 계정은 삭제 예정입니다</value>
@@ -15081,6 +15873,9 @@
   </data>
   <data name="This settings link is invalid" xml:space="preserve">
     <value>이 설정 링크는 유효하지 않습니다</value>
+  </data>
+  <data name="This sign-in method belongs to another account" xml:space="preserve">
+    <value>이 로그인 방법은 다른 계정에 속해 있습니다</value>
   </data>
   <data name="This sign-in method belongs to another account, you can merge the two accounts" xml:space="preserve">
     <value>이 로그인 방법은 다른 계정에 속해 있습니다. 두 계정을 병합할 수 있습니다</value>
@@ -15349,6 +16144,9 @@
   <data name="Too early to call." xml:space="preserve">
     <value>아직 개표 중입니다.</value>
   </data>
+  <data name="Too old to undo" xml:space="preserve">
+    <value>오래되어 되돌릴 수 없음</value>
+  </data>
   <data name="Took" xml:space="preserve">
     <value>소요 시간</value>
   </data>
@@ -15387,6 +16185,9 @@
   </data>
   <data name="Tools you connected" xml:space="preserve">
     <value>직접 연결한 도구</value>
+  </data>
+  <data name="Tools, not players" xml:space="preserve">
+    <value>도구에만 보임</value>
   </data>
   <data name="Top" xml:space="preserve">
     <value>인기순</value>
@@ -15451,11 +16252,20 @@
   <data name="Top {0}" xml:space="preserve">
     <value>상위 {0}</value>
   </data>
+  <data name="Top {0} %" xml:space="preserve">
+    <value>상위 {0} %</value>
+  </data>
   <data name="top {0} glow" xml:space="preserve">
     <value>{0}위까지 발광</value>
   </data>
   <data name="top {0} of {1}" xml:space="preserve">
     <value>상위 {0} / 전체 {1}</value>
+  </data>
+  <data name="Top {0} place" xml:space="preserve">
+    <value>{0} 위까지</value>
+  </data>
+  <data name="Top {0} places" xml:space="preserve">
+    <value>{0} 위까지</value>
   </data>
   <data name="Top {0}%" xml:space="preserve">
     <value>상위 {0}%</value>
@@ -15613,6 +16423,9 @@
   <data name="Twists" xml:space="preserve">
     <value>틀기</value>
   </data>
+  <data name="Two accounts already?" xml:space="preserve">
+    <value>이미 계정이 두 개 있으신가요?</value>
+  </data>
   <data name="Two badges that nobody else holds together." xml:space="preserve">
     <value>다른 누구도 갖지 못한 배지 2개의 조합</value>
   </data>
@@ -15718,11 +16531,17 @@
   <data name="under {0} from the next grade glows" xml:space="preserve">
     <value>다음 등급까지 {0}점 미만 발광</value>
   </data>
+  <data name="Under {0} points from the next grade" xml:space="preserve">
+    <value>다음 등급까지 {0} 점 미만</value>
+  </data>
   <data name="Underrated" xml:space="preserve">
     <value>과소평가</value>
   </data>
   <data name="Undo" xml:space="preserve">
     <value>되돌리기</value>
+  </data>
+  <data name="Undo an import" xml:space="preserve">
+    <value>가져오기 되돌리기</value>
   </data>
   <data name="Undo an import instead" xml:space="preserve">
     <value>대신 가져오기 되돌리기</value>
@@ -15741,6 +16560,9 @@
   </data>
   <data name="Undo this import?" xml:space="preserve">
     <value>이 가져오기를 되돌릴까요?</value>
+  </data>
+  <data name="Undo this merge" xml:space="preserve">
+    <value>이 병합 취소</value>
   </data>
   <data name="Undoing a session removes only the scores it added and puts back what you had before it. Other sessions aren't affected, including newer ones, and you can undo them in any order." xml:space="preserve">
     <value>세션을 되돌리면 그 세션이 추가한 점수만 사라지고 그 이전 상태로 돌아갑니다. 더 최근 것을 포함해 다른 세션은 영향을 받지 않으며, 순서에 상관없이 되돌릴 수 있습니다.</value>
@@ -15805,11 +16627,20 @@
   <data name="until everything is deleted" xml:space="preserve">
     <value>모두 삭제되기까지</value>
   </data>
+  <data name="Until then you can bring it back." xml:space="preserve">
+    <value>그때까지는 복구할 수 있습니다.</value>
+  </data>
   <data name="Until then your profile is hidden and your game tag is cleared." xml:space="preserve">
     <value>그때까지 프로필은 숨겨지고 게임 태그는 지워집니다.</value>
   </data>
+  <data name="Until then {0} can be brought back." xml:space="preserve">
+    <value>그때까지 {0} 계정을 복구할 수 있습니다.</value>
+  </data>
   <data name="Until you turned sharing off" xml:space="preserve">
     <value>공유를 끄기 전까지 연결됨</value>
+  </data>
+  <data name="Until {0}" xml:space="preserve">
+    <value>{0}까지</value>
   </data>
   <data name="Up" xml:space="preserve">
     <value>갱신</value>
@@ -16300,6 +17131,9 @@
   <data name="What does it do for a player?" xml:space="preserve">
     <value>플레이어에게 어떤 도움이 되는 도구인지 적어 주세요</value>
   </data>
+  <data name="What each button opens" xml:space="preserve">
+    <value>버튼별로 열리는 계정</value>
+  </data>
   <data name="What each judgement costs" xml:space="preserve">
     <value>판정별 감점</value>
   </data>
@@ -16311,6 +17145,9 @@
   </data>
   <data name="What goes" xml:space="preserve">
     <value>삭제될 항목</value>
+  </data>
+  <data name="What happens, and when" xml:space="preserve">
+    <value>삭제 진행 순서</value>
   </data>
   <data name="What holds the rungs" xml:space="preserve">
     <value>각 순위 컷</value>
@@ -16356,6 +17193,9 @@
   </data>
   <data name="What kind of player are you?" xml:space="preserve">
     <value>어떤 스타일로 플레이하세요?</value>
+  </data>
+  <data name="What makes a score glow" xml:space="preserve">
+    <value>점수가 빛나는 조건</value>
   </data>
   <data name="What needs you" xml:space="preserve">
     <value>확인이 필요한 항목</value>
@@ -16459,8 +17299,17 @@
   <data name="What would a clear be worth?" xml:space="preserve">
     <value>클리어하면 얼마일까요?</value>
   </data>
+  <data name="What would be left" xml:space="preserve">
+    <value>삭제 후 남는 데이터</value>
+  </data>
   <data name="What you can do here" xml:space="preserve">
     <value>여기서 할 수 있는 작업</value>
+  </data>
+  <data name="What you pick goes at once and for good. Undoing an import is the gentler way, and it’s the first thing here." xml:space="preserve">
+    <value>선택한 항목은 즉시 영구적으로 삭제됩니다. 가져오기 되돌리기가 더 안전한 방법이라 가장 먼저 보여 드립니다.</value>
+  </data>
+  <data name="What you picked goes, and nothing else does." xml:space="preserve">
+    <value>선택한 항목만 삭제되고 나머지는 그대로 남습니다.</value>
   </data>
   <data name="What you pulled off" xml:space="preserve">
     <value>이걸 해내네</value>
@@ -16506,6 +17355,9 @@
   </data>
   <data name="Whatever still uses it is turned away." xml:space="preserve">
     <value>아직 이 키를 쓰는 호출은 거부됩니다.</value>
+  </data>
+  <data name="What’s kept about you" xml:space="preserve">
+    <value>저장된 내 데이터</value>
   </data>
   <data name="When" xml:space="preserve">
     <value>일시</value>
@@ -16714,6 +17566,9 @@
   <data name="Who runs the site, its source code and contact" xml:space="preserve">
     <value>운영자, 소스 코드, 연락처 안내</value>
   </data>
+  <data name="Who runs what you made" xml:space="preserve">
+    <value>내가 만든 커뮤니티의 운영자</value>
+  </data>
   <data name="Who times me?" xml:space="preserve">
     <value>시간은 누가 재나요?</value>
   </data>
@@ -16791,6 +17646,9 @@
   </data>
   <data name="Wiping off the baby powder" xml:space="preserve">
     <value>베이비파우더 닦아내는 중</value>
+  </data>
+  <data name="With that turned back on, another import brings them back." xml:space="preserve">
+    <value>그 설정을 다시 켜고 점수를 가져오면 되돌아옵니다.</value>
   </data>
   <data name="With the PIU Scores Watcher open, each one comes in by itself." xml:space="preserve">
     <value>PIU Scores Watcher를 켜 두면 알아서 들어옵니다.</value>
@@ -16954,6 +17812,12 @@
   <data name="You are the Creator. Only you can transfer the community, delete it, change its privacy, set default admin permissions, and set the notification language." xml:space="preserve">
     <value>당신은 개설자입니다. 커뮤니티 양도, 삭제, 공개 설정 변경, 기본 관리자 권한 및 알림 언어 설정은 개설자만 할 수 있습니다.</value>
   </data>
+  <data name="You aren’t here for them" xml:space="preserve">
+    <value>이들에게는 내가 보이지 않습니다</value>
+  </data>
+  <data name="You aren’t in one yet. You join your country’s when you pick a country, and World when you go public." xml:space="preserve">
+    <value>아직 가입한 커뮤니티가 없습니다. 국가를 선택하면 그 국가의 커뮤니티에, 공개로 전환하면 World에 가입됩니다.</value>
+  </data>
   <data name="You beat it by {0}." xml:space="preserve">
     <value>{0}점 차로 이겼습니다.</value>
   </data>
@@ -16965,6 +17829,9 @@
   </data>
   <data name="You beat {0}% of Peers on this." xml:space="preserve">
     <value>이 채보에서 동급 플레이어의 {0}%를 이겼습니다.</value>
+  </data>
+  <data name="You beat {0}%." xml:space="preserve">
+    <value>{0}%를 이겼습니다.</value>
   </data>
   <data name="You call the API when you want it." xml:space="preserve">
     <value>필요할 때 직접 API를 호출합니다.</value>
@@ -16993,8 +17860,14 @@
   <data name="You can leave — anything found is added to your scores." xml:space="preserve">
     <value>페이지를 떠나도 됩니다 — 찾은 점수는 모두 기록에 추가됩니다.</value>
   </data>
+  <data name="You can merge the two accounts." xml:space="preserve">
+    <value>두 계정을 병합할 수 있습니다.</value>
+  </data>
   <data name="You can sign in to your account with any connected method" xml:space="preserve">
     <value>연결된 어떤 방법으로도 계정에 로그인할 수 있습니다</value>
+  </data>
+  <data name="You can still connect to a single tool with an invite link from its maker. That works either way." xml:space="preserve">
+    <value>제작자의 초대 링크로 도구 하나에만 연결할 수도 있습니다. 공개든 비공개든 가능합니다.</value>
   </data>
   <data name="You can take that back at any time." xml:space="preserve">
     <value>언제든지 되돌릴 수 있습니다.</value>
@@ -17013,6 +17886,9 @@
   </data>
   <data name="You connected it on {0}. This link changed nothing." xml:space="preserve">
     <value>{0}에 연결했습니다. 이 링크로 바뀐 것은 없습니다.</value>
+  </data>
+  <data name="You connected it yourself" xml:space="preserve">
+    <value>직접 연결함</value>
   </data>
   <data name="You connected it yourself on {0}." xml:space="preserve">
     <value>{0}에 직접 연결했습니다.</value>
@@ -17071,6 +17947,9 @@
   <data name="you have not played it" xml:space="preserve">
     <value>플레이하지 않음</value>
   </data>
+  <data name="You have seven days to change your mind." xml:space="preserve">
+    <value>7일 안에는 취소할 수 있습니다.</value>
+  </data>
   <data name="You have {0} of {1} charts, so your peers are drawn from where your pool of the type would finish — {2} — if you hold your current standard. This settles as your pool fills." xml:space="preserve">
     <value>보유한 차트가 {1}개 중 {0}개라, 지금 수준을 유지했을 때 해당 유형의 풀이 도달할 지점—{2}—을 기준으로 동료를 고릅니다. 풀이 채워지면 안정됩니다.</value>
   </data>
@@ -17092,11 +17971,20 @@
   <data name="You hold the coded note" xml:space="preserve">
     <value>당신은 암호화된 메모를 가지고 있습니다</value>
   </data>
+  <data name="You join the World community." xml:space="preserve">
+    <value>World 커뮤니티에 가입됩니다.</value>
+  </data>
   <data name="You keep coming back to the same favorites." xml:space="preserve">
     <value>결국 늘 하던 곡으로 돌아옵니다.</value>
   </data>
+  <data name="You keep this one" xml:space="preserve">
+    <value>유지하는 계정</value>
+  </data>
   <data name="You kept the other account, log in again to continue" xml:space="preserve">
     <value>다른 계정을 유지했습니다. 계속하려면 다시 로그인하세요</value>
+  </data>
+  <data name="You kept {0}. Sign in again to go on with it: every way you had opens it now." xml:space="preserve">
+    <value>{0} 계정을 유지했습니다. 계속하려면 다시 로그인하세요. 이제 기존의 모든 로그인 방법으로 이 계정이 열립니다.</value>
   </data>
   <data name="You know one of them" xml:space="preserve">
     <value>아는 사람 1명</value>
@@ -17116,11 +18004,17 @@
   <data name="You know {0} of them." xml:space="preserve">
     <value>그중 {0}명은 아는 사람입니다.</value>
   </data>
+  <data name="You leave the World community." xml:space="preserve">
+    <value>World 커뮤니티에서 탈퇴됩니다.</value>
+  </data>
   <data name="You left the old charts behind." xml:space="preserve">
     <value>전작 채보는 돌아보지 않았습니다.</value>
   </data>
   <data name="You lose, then pick the same chart again." xml:space="preserve">
     <value>지면 같은 채보를 또 고릅니다.</value>
+  </data>
+  <data name="You merged {0} into this one" xml:space="preserve">
+    <value>{0} 계정을 이 계정에 병합했습니다</value>
   </data>
   <data name="You moved from the pad to the keyboard." xml:space="preserve">
     <value>발판에서 키보드로 갈아탔습니다.</value>
@@ -17392,6 +18286,9 @@
   <data name="Your account is content-locked. Message an admin if you have questions." xml:space="preserve">
     <value>본인의 계정은 콘텐츠 잠금 상태입니다. 문의 사항이 있으시면 관리자에게 메시지를 보내주세요.</value>
   </data>
+  <data name="Your account is deleted on {0}" xml:space="preserve">
+    <value>계정이 {0}에 삭제됩니다</value>
+  </data>
   <data name="Your account is hidden right away and permanently deleted on {0}. Sign in before then to cancel." xml:space="preserve">
     <value>계정은 즉시 숨겨지고 {0}에 영구 삭제됩니다. 그 전에 로그인하면 취소할 수 있습니다.</value>
   </data>
@@ -17409,6 +18306,9 @@
   </data>
   <data name="Your arrows, hours and tries" xml:space="preserve">
     <value>내가 밟은 화살표, 플레이 시간, 시도 횟수</value>
+  </data>
+  <data name="Your avatar" xml:space="preserve">
+    <value>내 아바타</value>
   </data>
   <data name="Your bar" xml:space="preserve">
     <value>내 기준선</value>
@@ -17536,6 +18436,9 @@
   <data name="Your file was larger than 10MB, please reduce it and try again." xml:space="preserve">
     <value>파일이 10MB를 초과했습니다. 크기를 줄여 다시 시도해 주세요.</value>
   </data>
+  <data name="Your first pass on this chart" xml:space="preserve">
+    <value>이 채보의 첫 클리어</value>
+  </data>
   <data name="Your first play is here to stay, and everything from now on counts for the next one." xml:space="preserve">
     <value>첫 플레이는 그대로 남습니다. 앞으로의 플레이는 다음 리캡에 들어갑니다.</value>
   </data>
@@ -17571,6 +18474,9 @@
   </data>
   <data name="Your hardest singles pass on Phoenix was {0}. Now it's {1}: {2}." xml:space="preserve">
     <value>Phoenix에서 싱글은 {0}까지였습니다. 이제는 {1}도 깹니다: {2}.</value>
+  </data>
+  <data name="Your Hardmode number" xml:space="preserve">
+    <value>내 하드모드 수치</value>
   </data>
   <data name="Your Hardmode pool" xml:space="preserve">
     <value>내 하드모드 풀</value>
@@ -17611,6 +18517,12 @@
   <data name="Your love life" xml:space="preserve">
     <value>내 연애사</value>
   </data>
+  <data name="Your merge" xml:space="preserve">
+    <value>병합 내역</value>
+  </data>
+  <data name="Your merge of {0}" xml:space="preserve">
+    <value>{0} 병합 내역</value>
+  </data>
   <data name="Your most recent session, in full" xml:space="preserve">
     <value>가장 최근 세션 전체</value>
   </data>
@@ -17647,6 +18559,12 @@
   <data name="your only session this season" xml:space="preserve">
     <value>이번 시즌 유일한 세션</value>
   </data>
+  <data name="Your only way in, so it can’t be disconnected" xml:space="preserve">
+    <value>유일한 로그인 방법이라 연결을 해제할 수 없습니다</value>
+  </data>
+  <data name="Your other account" xml:space="preserve">
+    <value>내 다른 계정</value>
+  </data>
   <data name="Your own pages of widgets" xml:space="preserve">
     <value>위젯으로 꾸미는 나만의 페이지</value>
   </data>
@@ -17677,6 +18595,9 @@
   <data name="Your personalized list moves {0} of {1} charts away from the community's." xml:space="preserve">
     <value>내 개인화 리스트는 {1}개 채보 중 {0}개를 커뮤니티와 다르게 배치합니다.</value>
   </data>
+  <data name="Your Phoenix 2 scores, on any list" xml:space="preserve">
+    <value>목록에 보이는 내 Phoenix 2 점수</value>
+  </data>
   <data name="Your Phoenix Story" xml:space="preserve">
     <value>당신의 피닉스 스토리</value>
   </data>
@@ -17695,8 +18616,23 @@
   <data name="Your piugame.com account" xml:space="preserve">
     <value>piugame.com 계정</value>
   </data>
+  <data name="Your place and your {0} come with your first import." xml:space="preserve">
+    <value>점수를 처음 가져오면 {0} 및 내 순위가 표시됩니다.</value>
+  </data>
+  <data name="Your place is from the scores you uploaded." xml:space="preserve">
+    <value>업로드한 점수 기준 순위입니다.</value>
+  </data>
+  <data name="Your place is from your last import, {0}." xml:space="preserve">
+    <value>마지막 가져오기({0}) 기준 순위입니다.</value>
+  </data>
+  <data name="Your place, in the grades’ own metals. The letter you see is still your real grade." xml:space="preserve">
+    <value>내 순위를 등급의 메탈 색으로 나타냅니다. 표시되는 등급은 그대로 실제 등급입니다.</value>
+  </data>
   <data name="Your Play History" xml:space="preserve">
     <value>내 플레이 기록</value>
+  </data>
+  <data name="Your play history keeps them." xml:space="preserve">
+    <value>삭제해도 플레이 기록에는 남습니다.</value>
   </data>
   <data name="Your play style" xml:space="preserve">
     <value>나의 플레이 스타일</value>
@@ -17758,11 +18694,23 @@
   <data name="Your Pumbility and competitive level, plus your closest matches." xml:space="preserve">
     <value>당신의 Pumbility와 경쟁 레벨, 그리고 가장 가까운 상대.</value>
   </data>
+  <data name="Your PUMBILITY and titles are worked out again, and what this session earned goes with it." xml:space="preserve">
+    <value>PUMBILITY와 칭호를 다시 계산하며, 이 세션에서 얻은 것도 함께 사라집니다.</value>
+  </data>
   <data name="Your PUMBILITY titles" xml:space="preserve">
     <value>나의 PUMBILITY 칭호</value>
   </data>
   <data name="Your Pumbility, titles, folder lamps and player stats are calculated from these — they reset on their own. You can't keep them." xml:space="preserve">
     <value>Pumbility, 칭호, 폴더 램프, 플레이어 통계는 이 데이터에서 계산되므로 자동으로 초기화됩니다. 남길 수 없습니다.</value>
+  </data>
+  <data name="Your PUMBILITY, titles, folder lamps and player stats are calculated from these. They reset on their own, and you can’t keep them." xml:space="preserve">
+    <value>PUMBILITY, 칭호, 폴더 램프, 플레이어 통계는 이 데이터로 계산됩니다. 자동으로 초기화되며 남길 수 없습니다.</value>
+  </data>
+  <data name="Your PUMBILITY, your titles and your folder progress are reset everywhere." xml:space="preserve">
+    <value>모든 시리즈에서 PUMBILITY, 칭호, 폴더 진행도가 초기화됩니다.</value>
+  </data>
+  <data name="Your PUMBILITY, your titles and your folder progress are reset on {0}." xml:space="preserve">
+    <value>{0}에서 PUMBILITY, 칭호, 폴더 진행도가 초기화됩니다.</value>
   </data>
   <data name="your real top 50 against theirs, by type" xml:space="preserve">
     <value>내 실제 상위 50과 그들의 것을 종류별로</value>
@@ -17803,6 +18751,9 @@
   <data name="Your scores" xml:space="preserve">
     <value>내 점수</value>
   </data>
+  <data name="Your scores and progress stop showing to everyone else." xml:space="preserve">
+    <value>내 점수와 진행도가 다른 사람에게 더 이상 보이지 않습니다.</value>
+  </data>
   <data name="Your scores are all in {0}." xml:space="preserve">
     <value>점수가 모두 {0}에 있습니다.</value>
   </data>
@@ -17821,11 +18772,20 @@
   <data name="Your scores will be visible" xml:space="preserve">
     <value>점수가 공개됩니다</value>
   </data>
+  <data name="Your scores, on any list" xml:space="preserve">
+    <value>목록에 보이는 내 점수</value>
+  </data>
+  <data name="Your scores, once it’s undone" xml:space="preserve">
+    <value>되돌린 뒤의 내 점수</value>
+  </data>
   <data name="Your scores, plates and player profile, on every mix you've played." xml:space="preserve">
     <value>플레이한 모든 시리즈의 점수, 플레이트, 플레이어 프로필.</value>
   </data>
   <data name="Your scores, plates and profile" xml:space="preserve">
     <value>내 점수, 플레이트, 프로필</value>
+  </data>
+  <data name="Your scores, your page and your place on the boards." xml:space="preserve">
+    <value>내 점수와 페이지, 보드 순위를 누가 볼 수 있는지 정합니다.</value>
   </data>
   <data name="Your scores, your plates and your player profile, on every mix you've played. It cannot record scores, change anything, or act as you." xml:space="preserve">
     <value>플레이한 모든 시리즈의 점수, 플레이트, 플레이어 프로필. 점수를 기록하거나 무언가를 변경하거나 나를 대신해 행동할 수는 없습니다.</value>
@@ -17914,6 +18874,9 @@
   <data name="Your tools" xml:space="preserve">
     <value>내 도구</value>
   </data>
+  <data name="Your tools go on working." xml:space="preserve">
+    <value>내가 만든 도구는 계속 작동합니다.</value>
+  </data>
   <data name="Your tools, their keys, and how they hear about new scores." xml:space="preserve">
     <value>내 도구, 도구의 키, 그리고 새 점수를 전달받는 방식.</value>
   </data>
@@ -17935,6 +18898,12 @@
   <data name="Your turn." xml:space="preserve">
     <value>다음 분.</value>
   </data>
+  <data name="Your two accounts" xml:space="preserve">
+    <value>내 두 계정</value>
+  </data>
+  <data name="Your two accounts, afterwards" xml:space="preserve">
+    <value>병합 후 내 두 계정</value>
+  </data>
   <data name="Your type" xml:space="preserve">
     <value>내 플레이 스타일</value>
   </data>
@@ -17943,6 +18912,9 @@
   </data>
   <data name="Your username and password are sent directly to piugame.com and are never stored" xml:space="preserve">
     <value>아이디와 비밀번호는 piugame.com으로 직접 전송되며 절대 저장되지 않습니다</value>
+  </data>
+  <data name="Your username and password go straight to piugame.com and are never stored." xml:space="preserve">
+    <value>아이디와 비밀번호는 piugame.com으로 바로 전송되며 절대 저장되지 않습니다.</value>
   </data>
   <data name="Your whole community, or everyone under your flag, played on the same day." xml:space="preserve">
     <value>커뮤니티 전원, 또는 같은 국기 아래 전원이 같은 날 뛰었습니다.</value>
@@ -17973,6 +18945,24 @@
   </data>
   <data name="you’re #{0}" xml:space="preserve">
     <value>나는 {0}위</value>
+  </data>
+  <data name="You’re not on this board yet. It starts with your first scores on {0}." xml:space="preserve">
+    <value>아직 이 보드에 오르지 않았습니다. {0} 점수가 처음 생기면 순위가 표시됩니다.</value>
+  </data>
+  <data name="You’re off every board and your page is hidden. Your game tag is cleared, and you’re signed out everywhere." xml:space="preserve">
+    <value>모든 보드에서 내려가고 내 페이지가 숨겨집니다. 게임 태그가 지워지고 모든 기기에서 로그아웃됩니다.</value>
+  </data>
+  <data name="You’re signed in to {0}, so you’re signed out. Sign in again to go on as {1}." xml:space="preserve">
+    <value>지금 {0} 계정으로 로그인되어 있어 로그아웃됩니다. {1} 계정으로 계속하려면 다시 로그인하세요.</value>
+  </data>
+  <data name="You’re signed out and hidden. Sign in before then to cancel." xml:space="preserve">
+    <value>로그아웃되었고 계정은 숨겨져 있습니다. 그 전에 로그인하면 취소할 수 있습니다.</value>
+  </data>
+  <data name="You’re the creator of {0} communities." xml:space="preserve">
+    <value>{0}개 커뮤니티의 개설자입니다.</value>
+  </data>
+  <data name="You’re the creator of {0} community." xml:space="preserve">
+    <value>{0}개 커뮤니티의 개설자입니다.</value>
   </data>
   <data name="You’ve passed all of these" xml:space="preserve">
     <value>이 채보들은 모두 클리어했습니다</value>
@@ -18040,6 +19030,9 @@
   <data name="{0} added to the draw" xml:space="preserve">
     <value>{0} 채보를 추첨 결과에 추가했습니다</value>
   </data>
+  <data name="{0} admin" xml:space="preserve">
+    <value>관리자 {0}명</value>
+  </data>
   <data name="{0} admins" xml:space="preserve">
     <value>관리자 {0}명</value>
   </data>
@@ -18103,6 +19096,9 @@
   <data name="{0} bests" xml:space="preserve">
     <value>기록 {0}건</value>
   </data>
+  <data name="{0} better" xml:space="preserve">
+    <value>{0}점 상승</value>
+  </data>
   <data name="{0} board" xml:space="preserve">
     <value>{0} 보드</value>
   </data>
@@ -18117,6 +19113,9 @@
   </data>
   <data name="{0} broke" xml:space="preserve">
     <value>{0}명 브레이크 오프</value>
+  </data>
+  <data name="{0} broken" xml:space="preserve">
+    <value>브레이크 오프 {0}개</value>
   </data>
   <data name="{0} broken runs made it to the end" xml:space="preserve">
 	  <value>실패한 플레이 {0}회가 끝까지 완주</value>
@@ -18183,6 +19182,9 @@
   </data>
   <data name="{0} chart passed: {1}." xml:space="preserve">
     <value>{0}개 채보 클리어: {1}</value>
+  </data>
+  <data name="{0} chart went back to what you had, and {1} went away." xml:space="preserve">
+    <value>채보 {0}개가 이전 점수로 돌아갔고, 사라진 점수는 {1}개입니다.</value>
   </data>
   <data name="{0} chart where nobody here has a better score" xml:space="preserve">
     <value>{0}개 채보에서 사이트 1위</value>
@@ -18267,6 +19269,9 @@
   </data>
   <data name="{0} charts the official rankings undercount" xml:space="preserve">
     <value>공식 랭킹에서 실제보다 적게 집계되는 채보 {0}개</value>
+  </data>
+  <data name="{0} charts went back to what you had, and {1} went away." xml:space="preserve">
+    <value>채보 {0}개가 이전 점수로 돌아갔고, 사라진 점수는 {1}개입니다.</value>
   </data>
   <data name="{0} charts were re-stepped." xml:space="preserve">
     <value>채보 {0}개가 변경되었습니다.</value>
@@ -18451,6 +19456,12 @@
   <data name="{0} folder first" xml:space="preserve">
     <value>{0} 폴더 최초</value>
   </data>
+  <data name="{0} folder lamp" xml:space="preserve">
+    <value>폴더 램프 {0}개</value>
+  </data>
+  <data name="{0} folder lamps" xml:space="preserve">
+    <value>폴더 램프 {0}개</value>
+  </data>
   <data name="{0} folders at 90% or better" xml:space="preserve">
     <value>{0}개 폴더 90% 이상</value>
   </data>
@@ -18471,6 +19482,18 @@
   </data>
   <data name="{0} gap" xml:space="preserve">
     <value>{0} 휴식</value>
+  </data>
+  <data name="{0} go away" xml:space="preserve">
+    <value>{0}개 사라짐</value>
+  </data>
+  <data name="{0} go back" xml:space="preserve">
+    <value>{0}개 복원</value>
+  </data>
+  <data name="{0} goes away" xml:space="preserve">
+    <value>{0}개 사라짐</value>
+  </data>
+  <data name="{0} goes back" xml:space="preserve">
+    <value>{0}개 복원</value>
   </data>
   <data name="{0} Goods" xml:space="preserve">
     <value>굿 {0}개</value>
@@ -18565,17 +19588,32 @@
   <data name="{0} in your pool that no peer holds" xml:space="preserve">
     <value>내 풀에서 보유한 동료가 없는 채보 {0}개</value>
   </data>
+  <data name="{0} is back as it was: its game tag, and public if it was." xml:space="preserve">
+    <value>{0} 계정이 원래대로 돌아옵니다. 게임 태그가 복구되고, 공개 계정이었다면 다시 공개됩니다.</value>
+  </data>
+  <data name="{0} is back as it was: {1} score, its game tag, and public if it was." xml:space="preserve">
+    <value>{0} 계정이 원래대로 돌아옵니다. 점수 {1}개와 게임 태그가 복구되고, 공개 계정이었다면 다시 공개됩니다.</value>
+  </data>
+  <data name="{0} is back as it was: {1} scores, its game tag, and public if it was." xml:space="preserve">
+    <value>{0} 계정이 원래대로 돌아옵니다. 점수 {1}개와 게임 태그가 복구되고, 공개 계정이었다면 다시 공개됩니다.</value>
+  </data>
   <data name="{0} is gone" xml:space="preserve">
     <value>{0} 도구를 삭제했습니다</value>
   </data>
   <data name="{0} is half-double. Cleared with no mark: leave {1} empty." xml:space="preserve">
     <value>{0}은(는) 하프 더블입니다. 마크 없이 클리어했다면 {1}을(를) 비워 두세요.</value>
   </data>
+  <data name="{0} is hidden, and deleted on {1}." xml:space="preserve">
+    <value>{0} 계정은 숨겨졌으며 {1}에 삭제됩니다.</value>
+  </data>
   <data name="{0} is listed" xml:space="preserve">
     <value>{0} 도구가 등록되었습니다</value>
   </data>
   <data name="{0} is not in {1} — the whole song left." xml:space="preserve">
     <value>{0}은(는) {1}에 없습니다 — 노래 전체가 삭제되었습니다.</value>
+  </data>
+  <data name="{0} is part of an earlier merge that can still be undone, until {1}." xml:space="preserve">
+    <value>{0} 계정은 이전에 병합한 적이 있으며, 그 병합은 {1}까지 취소할 수 있습니다.</value>
   </data>
   <data name="{0} is registered" xml:space="preserve">
     <value>{0} 생성 완료</value>
@@ -18646,6 +19684,9 @@
   <data name="{0} MB" xml:space="preserve">
     <value>{0} MB</value>
   </data>
+  <data name="{0} member" xml:space="preserve">
+    <value>멤버 {0}명</value>
+  </data>
   <data name="{0} members" xml:space="preserve">
     <value>멤버 {0}명</value>
   </data>
@@ -18703,6 +19744,15 @@
   <data name="{0} more haven’t passed it" xml:space="preserve">
     <value>{0}명이 아직 클리어하지 못했습니다</value>
   </data>
+  <data name="{0} more haven’t passed it, 1 of them broke." xml:space="preserve">
+    <value>다른 {0}명은 아직 클리어하지 못했고, 그중 1명은 브레이크 오프입니다.</value>
+  </data>
+  <data name="{0} more haven’t passed it, {1} of them broke." xml:space="preserve">
+    <value>다른 {0}명은 아직 클리어하지 못했고, 그중 {1}명은 브레이크 오프입니다.</value>
+  </data>
+  <data name="{0} more haven’t passed it." xml:space="preserve">
+    <value>다른 {0}명은 아직 클리어하지 못했습니다.</value>
+  </data>
   <data name="{0} more keep their profile private." xml:space="preserve">
     <value>{0}명이 프로필을 비공개로 설정했습니다.</value>
   </data>
@@ -18741,6 +19791,9 @@
   </data>
   <data name="{0} new · {1} upscored" xml:space="preserve">
     <value>신규 {0} · 갱신 {1}</value>
+  </data>
+  <data name="{0} new, {1} improved" xml:space="preserve">
+    <value>{0}개 신규, {1}개 갱신</value>
   </data>
   <data name="{0} not enough data" xml:space="preserve">
     <value>{0}개는 데이터 부족</value>
@@ -19009,8 +20062,14 @@
   <data name="{0} open" xml:space="preserve">
     <value>{0} 남음</value>
   </data>
+  <data name="{0} open {1} again, and no longer this account." xml:space="preserve">
+    <value>{0} 로그인은 이제 이 계정이 아니라 다시 {1} 계정을 엽니다.</value>
+  </data>
   <data name="{0} opened {1} of {2} sessions." xml:space="preserve">
     <value>세션 {2}번 중 {1}번의 첫 곡: {0}</value>
+  </data>
+  <data name="{0} opens {1} again, and no longer this account." xml:space="preserve">
+    <value>{0} 로그인은 이제 이 계정이 아니라 다시 {1} 계정을 엽니다.</value>
   </data>
   <data name="{0} or more" xml:space="preserve">
     <value>{0} 이상</value>
@@ -19071,6 +20130,9 @@
   </data>
   <data name="{0} peers are from the official board." xml:space="preserve">
     <value>동료 {0}명은 공식 랭킹에서 가져왔습니다.</value>
+  </data>
+  <data name="{0} peers passed it, {1} of them scored higher" xml:space="preserve">
+    <value>동료 {0}명이 클리어했고, 그중 {1}명의 점수가 더 높습니다</value>
   </data>
   <data name="{0} per chart" xml:space="preserve">
     <value>채보당 {0}</value>
@@ -19134,6 +20196,9 @@
   </data>
   <data name="{0} player through the door." xml:space="preserve">
     <value>{0}번째 손님입니다.</value>
+  </data>
+  <data name="{0} player · {1} board-only" xml:space="preserve">
+    <value>유저 {0}명 · 보드 전용 {1}명</value>
   </data>
   <data name="{0} Players" xml:space="preserve">
     <value>{0}명</value>
@@ -19321,11 +20386,17 @@
   <data name="{0} rivals" xml:space="preserve">
     <value>라이벌 {0} 명</value>
   </data>
+  <data name="{0} runs {1} now" xml:space="preserve">
+    <value>이제 {0}님이 {1} 커뮤니티를 운영합니다</value>
+  </data>
   <data name="{0} sat this one out." xml:space="preserve">
     <value>{0}님은 이번 판을 쉬었습니다.</value>
   </data>
   <data name="{0} Saved!" xml:space="preserve">
     <value>{0} 저장됨!</value>
+  </data>
+  <data name="{0} score" xml:space="preserve">
+    <value>점수 {0}개</value>
   </data>
   <data name="{0} scores" xml:space="preserve">
     <value>점수 {0}개</value>
@@ -19362,6 +20433,9 @@
   </data>
   <data name="{0} short of {1}" xml:space="preserve">
     <value>{1}까지 {0}</value>
+  </data>
+  <data name="{0} singles {1} doubles" xml:space="preserve">
+    <value>싱글 {0}명 더블 {1}명</value>
   </data>
   <data name="{0} singles · {1} doubles" xml:space="preserve">
     <value>싱글 {0}명 · 더블 {1}명</value>
@@ -19404,6 +20478,12 @@
   </data>
   <data name="{0} stage breaks skipped: {1}." xml:space="preserve">
     <value>스테이지 브레이크 {0}개 제외: {1}.</value>
+  </data>
+  <data name="{0} stay, beaten since" xml:space="preserve">
+    <value>{0}개 유지 (이후 갱신함)</value>
+  </data>
+  <data name="{0} stays, beaten since" xml:space="preserve">
+    <value>{0}개 유지 (이후 갱신함)</value>
   </data>
   <data name="{0} step" xml:space="preserve">
     <value>{0} 스텝</value>
@@ -19498,6 +20578,9 @@
   <data name="{0} tool reads your scores through this one switch. A public profile turns it on." xml:space="preserve">
     <value>이 설정 하나로 도구 {0}개가 내 점수를 읽습니다. 프로필을 공개하면 켜집니다.</value>
   </data>
+  <data name="{0} tool stops reading your scores." xml:space="preserve">
+    <value>도구 {0}개가 더 이상 내 점수를 읽지 못합니다.</value>
+  </data>
   <data name="{0} tools aren’t blocked any more. Turn on sharing with all tools, and they read your scores again." xml:space="preserve">
     <value>도구 {0}개의 차단을 해제했습니다. “모든 도구와 공유” 설정을 켜면 다시 내 점수를 읽습니다.</value>
   </data>
@@ -19518,6 +20601,9 @@
   </data>
   <data name="{0} tools reading now" xml:space="preserve">
     <value>{0}개 도구가 읽는 중</value>
+  </data>
+  <data name="{0} tools stop reading your scores." xml:space="preserve">
+    <value>도구 {0}개가 더 이상 내 점수를 읽지 못합니다.</value>
   </data>
   <data name="{0} top score here" xml:space="preserve">
     <value>여기서 1위인 채보 {0}개</value>
@@ -19821,6 +20907,12 @@
   </data>
   <data name="{0}: {1} or {2}, then the level." xml:space="preserve">
     <value>{0}: {1} 또는 {2} 다음에 레벨.</value>
+  </data>
+  <data name="{0}: {1} player loses access." xml:space="preserve">
+    <value>{0}: 플레이어 {1}명이 접근 권한을 잃습니다.</value>
+  </data>
+  <data name="{0}: {1} players lose access." xml:space="preserve">
+    <value>{0}: 플레이어 {1}명이 접근 권한을 잃습니다.</value>
   </data>
   <data name="{0}: {1} plays, best {2}." xml:space="preserve">
     <value>{0}: {1}판, 최고 {2}점</value>

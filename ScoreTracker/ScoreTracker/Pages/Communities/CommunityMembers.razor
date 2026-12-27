@@ -13,6 +13,14 @@
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.ValueTypes
 @using ScoreTracker.Web.Components.ChartComments
+@using ScoreTracker.Web.Components.CommunityMap
+@using System.Web
+
+@if (_isNew)
+{
+    <CommunityPage Opens="CommunityTab.Members"></CommunityPage>
+    return;
+}
 
 <PageTitle>@L["Members"]</PageTitle>
 
@@ -282,10 +290,12 @@ else
 @inject NavigationManager NavManager
 @inject IJSRuntime JSRuntime
 @inject ICurrentUserAccessor CurrentUser
+@inject FeatureGate Features
 
 @code {
     [Parameter, SupplyParameterFromQuery] public string? CommunityName { get; set; }
 
+    private bool _isNew;
     private bool _loading = true;
     private CommunityMemberRecord? _transferTarget;
     private bool _showTransferConfirm;
@@ -389,7 +399,12 @@ else
         Snackbar.Add(L["Copied to clipboard!"].Value, Severity.Success);
     }
 
-    protected override async Task OnInitializedAsync() => await Load();
+    protected override async Task OnInitializedAsync()
+    {
+        var isWorld = string.Equals(HttpUtility.UrlDecode(CommunityName)?.Trim(), "World", StringComparison.OrdinalIgnoreCase);
+        _isNew = !isWorld && Features.IsOn(FeatureToggle.CommunityMap);
+        if (!_isNew) await Load();
+    }
 
     private async Task Load()
     {

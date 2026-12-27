@@ -3,6 +3,7 @@ using Bunit.TestDoubles;
 using MediatR;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Communities.Contracts.Queries;
@@ -24,6 +25,7 @@ using ScoreTracker.ScoreLedger.Contracts;
 using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Web;
 using ScoreTracker.Web.Services;
 using AccountOfToday = ScoreTracker.Web.Pages.Account;
 
@@ -57,6 +59,8 @@ public abstract class AccountTestBase : ComponentTestBase
     protected PendingAccountDeletion? Leaving { get; set; }
 
     protected List<AccountMergeRecord> Merges { get; } = new();
+
+    protected HashSet<string> TextsAskedFor { get; } = new();
 
     protected User Me { get; set; } = new(MyId, Name.From("NIGHTJAR"), true, Name.From("NIGHTJAR #0001"),
         new Uri("https://example.invalid/nightjar.png"), Name.From("Brazil"));
@@ -107,11 +111,17 @@ public abstract class AccountTestBase : ComponentTestBase
         Answer<GetTitleProgressQuery, IEnumerable<TitleProgress>>(_ => Array.Empty<TitleProgress>());
         Answer<GetPlayerFolderLevelsQuery, IEnumerable<FolderLevelRecord>>(_ => Array.Empty<FolderLevelRecord>());
 
+        Services.AddSingleton<IStringLocalizer<App>>(new InEnglish(TextsAskedFor));
+        Services.AddSingleton<IStringLocalizer>(new InEnglish(TextsAskedFor));
         Services.AddSingleton<TimeProvider>(Clock);
         Services.AddSingleton(Mock.Of<IUserRepository>(u => u.GetCountries(It.IsAny<CancellationToken>()) == Task.FromResult(Enumerable.Empty<CountryRecord>())));
+        Services.AddScoped<IMediator>(_ => new MediatorOfAScope(Mediator.Object));
         Services.AddMemoryCache();
         Services.AddSingleton<AccountProofService>();
         Services.AddSingleton<LeftForThePlayer>();
+        Services.AddSingleton(Mock.Of<IScoreReader>(s => s.GetPlayerScores(It.IsAny<MixEnum>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()) == Task.FromResult(Enumerable.Empty<UserPhoenixScore>())));
+        Services.AddSingleton(Mock.Of<IDateTimeOffsetAccessor>());
+        Services.AddScoped<SessionBreakdownBuilder>();
         this.RenderInteractive();
         Script = JSInterop.SetupModule("./js/account.js");
         Script.Mode = JSRuntimeMode.Loose;
@@ -135,5 +145,52 @@ public abstract class AccountTestBase : ComponentTestBase
         return RenderComponent<AccountOfToday>();
     }
 
+    protected void ThePageIsLeft()
+    {
+        DisposeComponents();
+        ((IDisposable)Services.GetRequiredService<IMediator>()).Dispose();
+    }
+
     protected FakeNavigationManager Nav => Services.GetRequiredService<FakeNavigationManager>();
+
+    private sealed class MediatorOfAScope(IMediator all) : IMediator, IDisposable
+    {
+        private bool _isOver;
+
+        private IMediator Its => _isOver ? throw new ObjectDisposedException(nameof(IServiceProvider)) : all;
+
+        public void Dispose() => _isOver = true;
+
+        public Task<T> Send<T>(IRequest<T> request, CancellationToken cancellationToken = default) => Its.Send(request, cancellationToken);
+
+        public Task Send<T>(T request, CancellationToken cancellationToken = default) where T : IRequest => Its.Send(request, cancellationToken);
+
+        public Task<object?> Send(object request, CancellationToken cancellationToken = default) => Its.Send(request, cancellationToken);
+
+        public IAsyncEnumerable<T> CreateStream<T>(IStreamRequest<T> request, CancellationToken cancellationToken = default) => Its.CreateStream(request, cancellationToken);
+
+        public IAsyncEnumerable<object?> CreateStream(object request, CancellationToken cancellationToken = default) => Its.CreateStream(request, cancellationToken);
+
+        public Task Publish(object notification, CancellationToken cancellationToken = default) => Its.Publish(notification, cancellationToken);
+
+        public Task Publish<T>(T notification, CancellationToken cancellationToken = default) where T : INotification => Its.Publish(notification, cancellationToken);
+    }
+
+    private sealed class InEnglish(ISet<string> askedFor) : IStringLocalizer<App>
+    {
+        private const string OwnEntry = "Account: ";
+
+        public LocalizedString this[string name]
+        {
+            get
+            {
+                askedFor.Add(name);
+                return new LocalizedString(name, name.StartsWith(OwnEntry) ? name[OwnEntry.Length..] : name);
+            }
+        }
+
+        public LocalizedString this[string name, params object[] arguments] => new(name, string.Format(this[name].Value, arguments));
+
+        public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) => Array.Empty<LocalizedString>();
+    }
 }

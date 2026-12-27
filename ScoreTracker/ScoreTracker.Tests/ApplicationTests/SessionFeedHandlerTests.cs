@@ -413,6 +413,36 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-007")]
+    public async Task TheLatestSessionOnAMixIsClassifiedAsTheFeedDoes()
+    {
+        var session = Guid.NewGuid();
+        var ctx = new HandlerContext();
+        var rows = new[]
+        {
+            Entry(Now.AddMinutes(-40), 900000, sessionId: session, mix: MixEnum.Phoenix2),
+            Entry(Now, 950000, sessionId: session, mix: MixEnum.Phoenix2)
+        };
+        ctx.Journal.Setup(j => j.GetLatestSessionGroup(UserId, MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new JournalSessionRows(session, new[] { session }, null, MixEnum.Phoenix2, rows));
+        ctx.GivenHistories(rows);
+
+        var latest = await ctx.Handler.Handle(new GetLatestSessionQuery(UserId, MixEnum.Phoenix2), CancellationToken.None);
+
+        Assert.Equal(new[] { ScoreEventClassification.Upscore, ScoreEventClassification.NewPass }, latest!.Rows.Select(r => r.Classification));
+        Assert.Null(await ctx.Handler.Handle(new GetLatestSessionQuery(UserId, MixEnum.Rise), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task APrivatePlayersLatestSessionIsNobodyElses()
+    {
+        var ctx = new HandlerContext(isPublic: false, viewerId: Guid.NewGuid());
+
+        Assert.Null(await ctx.Handler.Handle(new GetLatestSessionQuery(UserId, MixEnum.Phoenix2), CancellationToken.None));
+        ctx.Journal.Verify(j => j.GetLatestSessionGroup(It.IsAny<Guid>(), It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task APrivatePlayersSessionDoesNotOpenByLinkForAnyoneElse()
     {
         var ctx = new HandlerContext(isPublic: false, viewerId: Guid.NewGuid());

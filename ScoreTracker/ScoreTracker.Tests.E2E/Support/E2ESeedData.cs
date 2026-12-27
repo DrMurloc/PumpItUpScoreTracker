@@ -396,6 +396,20 @@ public sealed class E2ESeedData
         return community;
     }
 
+    public async Task SeedRoleAsync(string community, Guid player, string role, CommunityPermission permissions = CommunityPermission.None)
+    {
+        await using var context = await _factory.CreateDbContextAsync();
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE [scores].[CommunityMembership] SET [Role] = {role}, [Permissions] = {(int)permissions} WHERE [UserId] = {player} AND [CommunityId] = (SELECT [Id] FROM [scores].[Community] WHERE [Name] = {community})");
+    }
+
+    public async Task SeedInviteLinkAsync(string community, Guid code)
+    {
+        await using var context = await _factory.CreateDbContextAsync();
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[CommunityInviteCode] ([InviteCode], [CommunityId]) SELECT {code}, [Id] FROM [scores].[Community] WHERE [Name] = {community}");
+    }
+
     public Task SeedPlaceAsync(string name, IEnumerable<Guid> members, CancellationToken cancellationToken = default)
     {
         return SeedCommunityAsync(name, "Public", Guid.Empty, members, cancellationToken, isRegional: true);
@@ -534,12 +548,12 @@ public sealed class E2ESeedData
     }
 
     public async Task SeedJournalRowAsync(Guid userId, Guid chartId, DateTimeOffset occurredAt, int? score,
-        string? plate, bool isBroken, Guid? sessionId, string source = "manual",
+        string? plate, bool isBroken, Guid? sessionId, string source = "manual", MixEnum mix = MixEnum.Phoenix,
         CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[ScoreEventJournal] ([Id], [EventId], [OccurredAt], [Source], [MixId], [UserId], [ChartId], [Score], [Plate], [IsBroken], [SessionId]) VALUES ({Guid.NewGuid()}, {Guid.NewGuid()}, {occurredAt}, {source}, {PhoenixMixId}, {userId}, {chartId}, {score}, {plate}, {isBroken}, {sessionId})",
+            $"INSERT INTO [scores].[ScoreEventJournal] ([Id], [EventId], [OccurredAt], [Source], [MixId], [UserId], [ChartId], [Score], [Plate], [IsBroken], [SessionId]) VALUES ({Guid.NewGuid()}, {Guid.NewGuid()}, {occurredAt}, {source}, {MixIds.For(mix)}, {userId}, {chartId}, {score}, {plate}, {isBroken}, {sessionId})",
             cancellationToken);
     }
 
@@ -554,11 +568,12 @@ public sealed class E2ESeedData
     }
 
     public async Task SeedHighlightAsync(Guid userId, Guid chartId, Guid? sessionId, DateTimeOffset occurredAt,
-        int flags, int level, int? pumbilityRank = null, CancellationToken cancellationToken = default)
+        int flags, int level, int? pumbilityRank = null, int? hardmodeRank = null, MixEnum mix = MixEnum.Phoenix,
+        CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[ScoreHighlight] ([Id], [UserId], [MixId], [ChartId], [SessionId], [OccurredAt], [Flags], [Level], [ScoringLevel], [PumbilityRank]) VALUES ({Guid.NewGuid()}, {userId}, {PhoenixMixId}, {chartId}, {sessionId}, {occurredAt}, {flags}, {level}, {null}, {pumbilityRank})",
+            $"INSERT INTO [scores].[ScoreHighlight] ([Id], [UserId], [MixId], [ChartId], [SessionId], [OccurredAt], [Flags], [Level], [ScoringLevel], [PumbilityRank], [HardmodeRank]) VALUES ({Guid.NewGuid()}, {userId}, {MixIds.For(mix)}, {chartId}, {sessionId}, {occurredAt}, {flags}, {level}, {null}, {pumbilityRank}, {hardmodeRank})",
             cancellationToken);
     }
 

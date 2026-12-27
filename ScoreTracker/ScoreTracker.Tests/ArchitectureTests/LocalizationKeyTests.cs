@@ -67,10 +67,6 @@ public sealed class LocalizationKeyTests
             "ScoreTracker/ScoreTracker.Components/Sessions/",
             "ScoreTracker/ScoreTracker.Components/Text/Time.razor"
         },
-        [FeatureToggle.AccountPage] = new[]
-        {
-            "ScoreTracker/ScoreTracker/Components/Account/"
-        },
         [FeatureToggle.CommunityMap] = new[]
         {
             "ScoreTracker/ScoreTracker/Components/CommunityMap/",
@@ -262,6 +258,7 @@ public sealed class LocalizationKeyTests
             "PIU Tracker",
             "GitHub", "GitLab", "Codeberg",
             "Claude",
+            "scores.csv",
             "Don't Be An Asshole",
             "MR_WEQ", "daryen",
             "Windows", "Word", "Excel", "Warm Up"

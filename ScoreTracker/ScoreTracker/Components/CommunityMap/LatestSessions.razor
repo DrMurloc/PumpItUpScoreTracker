@@ -1,0 +1,32 @@
+@if (!Numbers.HasSessions)
+{
+    <Panel Title="@L["Communities: Latest"]"><p class="cm-calm">@(Numbers.PlayedLately ?? L["The next session here is the first on this page, and it turns the lights on."])</p></Panel>
+}
+else
+{
+    <Panel Title="@L["Communities: Latest"]" Flush="true">
+        <div class="cm-latedays" hidden="@IsFew"><DayBars Days="FourWeeks" Today="Today" data-cm-days /></div>
+        <ul class="cm-feed" data-cm-feed></ul>
+        <div class="cm-more"><Button Kind="Kind.Quiet" hidden="true" data-local data-cm-later /></div>
+    </Panel>
+    <ul hidden data-cm-pool>
+        <li class="one" data-cm-pattern="late">
+            <span data-cm-face></span>
+            <div class="in">
+                <p class="who"><PlayerName Player="@(new PlayerCard("…") { Href = "/", Flag = "/" })" Face="false" Mark="PlayerMark.You" data-cm-name /><span data-cm-ago></span></p>
+                <p class="did" data-cm-did></p>
+                <ul class="cm-wins" data-cm-wins></ul>
+            </div>
+        </li>
+    </ul>
+}
+
+@code {
+    private static readonly DayBar[] FourWeeks = Enumerable.Repeat(new DayBar(0, ""), 28).ToArray();
+
+    [Parameter] [EditorRequired] public CommunityNumbers Numbers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public DateOnly Today { get; set; }
+
+    [Parameter] public bool IsFew { get; set; }
+}

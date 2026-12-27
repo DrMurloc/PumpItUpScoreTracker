@@ -31,6 +31,11 @@ public sealed record StatWords(string One, string Many, string Bare, string? Non
         };
     }
 
+    public static string? Phrase(ActivityStat stat, double sum, IStringLocalizer<App> l)
+    {
+        return sum == 0 ? null : Of(stat, l).For(sum).Replace("{0}", Figure(stat, sum));
+    }
+
     public static StatWords Of(ActivityStat stat, IStringLocalizer<App> l)
     {
         return stat switch

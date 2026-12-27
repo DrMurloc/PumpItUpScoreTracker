@@ -1,0 +1,15 @@
+<div class="cm-switches">
+    @foreach (var permission in PermissionWords.InOrder)
+    {
+        <Switch @key="permission" Label="@L.NameOf(permission)" Value="@Value.HasFlag(permission)" ValueChanged="isOn => OnTurned.InvokeAsync((permission, isOn))" />
+    }
+</div>
+
+@code {
+    [Parameter] [EditorRequired] public CommunityPermission Value { get; set; }
+
+    [Parameter] [EditorRequired] public EventCallback<(CommunityPermission Permission, bool IsOn)> OnTurned { get; set; }
+
+    public static CommunityPermission With(CommunityPermission permissions, (CommunityPermission Permission, bool IsOn) turned) =>
+        turned.IsOn ? permissions | turned.Permission : permissions & ~turned.Permission;
+}

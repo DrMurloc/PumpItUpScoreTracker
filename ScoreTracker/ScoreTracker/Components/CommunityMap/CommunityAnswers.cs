@@ -28,6 +28,8 @@ public sealed record CommunityAnswers(MixEnum Mix, User? Reader, DateTimeOffset 
 
     public IReadOnlyList<PlayerHere> Players { get; private init; } = [];
 
+    public IReadOnlyList<PlayerHere> Banned { get; private init; } = [];
+
     public int Living { get; private init; }
 
     public IReadOnlyDictionary<Guid, Chart> Charts { get; private init; } = new Dictionary<Guid, Chart>();
@@ -46,7 +48,9 @@ public sealed record CommunityAnswers(MixEnum Mix, User? Reader, DateTimeOffset 
 
     public bool IsYours => Reader != null && Community.MemberIds.Contains(Reader.Id);
 
-    public CommunityRole? YourRole => IsYours ? Community.RoleOf(Reader!.Id) : null;
+    public MemberRights Rights => MemberRights.Of(Community, Reader);
+
+    public CommunityRole? YourRole => Rights.Role;
 
     public IReadOnlyList<BoardKind> Boards { get; } = Mix.UsesLegacyScoring()
         ? [BoardKind.NetScore]
@@ -58,8 +62,9 @@ public sealed record CommunityAnswers(MixEnum Mix, User? Reader, DateTimeOffset 
         IStringLocalizer<App> l)
     {
         if (await FindAsync(name, mediator) is not { } community) return null;
+        var banned = MemberRights.Of(community, reader).Can(CommunityPermission.ManageUsers) ? community.BannedUserIds : [];
         var activityRead = mediator.Send(new GetActivityEverywhereQuery(mix));
-        var peopleRead = mediator.Send(new GetUsersByIdsQuery(community.MemberIds.ToArray()));
+        var peopleRead = mediator.Send(new GetUsersByIdsQuery(community.MemberIds.Union(banned).ToArray()));
         var boardRead = mediator.Send(new GetCommunityLeaderboardQuery(community.Name, mix));
         var countsRead = mediator.Send(new GetCommunityPlayCountsQuery(community.Name, mix));
         var latestRead = mediator.Send(new GetLatestSessionsQuery(mix, community.Name));
@@ -72,13 +77,14 @@ public sealed record CommunityAnswers(MixEnum Mix, User? Reader, DateTimeOffset 
         var (board, counts, latest) = ((await boardRead).DistinctBy(row => row.UserId).ToDictionary(row => row.UserId), await countsRead, await latestRead);
         var sessions = latest.ToLookup(session => session.Player.UserId);
         var isYours = reader != null && community.MemberIds.Contains(reader.Id);
-        var people = await peopleRead;
+        var people = (await peopleRead).ToLookup(user => banned.Contains(user.Id));
 
         return new CommunityAnswers(mix, reader, now, activity.Today, community,
             groups.FirstOrDefault(group => group.Community!.Name == community.Name) ?? MapGroup.Of(NobodyIn(community), l["World"], null, reader), groups)
         {
-            Living = people.Count(user => !IsAGuest(user)),
-            Players = people.Where(user => user.IsPublic || isYours).Select(Tell).ToArray(),
+            Living = people[false].Count(user => !IsAGuest(user)),
+            Players = people[false].Where(user => user.IsPublic || isYours).Select(Tell).ToArray(),
+            Banned = people[true].Where(user => user.IsPublic || isYours).Select(Tell).ToArray(),
             Charts = await MapAnswers.ChartsOf(latest, mix, mediator),
             _aWeekAgo = await weekAgoRead
         };
@@ -153,7 +159,7 @@ public sealed record CommunityAnswers(MixEnum Mix, User? Reader, DateTimeOffset 
             .Where(each => each.Seen > EnoughByThemselves || (each.Seen > 1 && each.Seen * ShareThatCounts >= each.community.Community!.Seen))
             .OrderByDescending(each => each.Seen).Take(MostPlayedFrom).ToArray();
 
-    private static async Task<Community?> FindAsync(string name, IMediator mediator)
+    public static async Task<Community?> FindAsync(string name, IMediator mediator)
     {
         foreach (var written in new[] { name, System.Web.HttpUtility.UrlDecode(name) }.Distinct().Where(each => !string.IsNullOrWhiteSpace(each)))
             try

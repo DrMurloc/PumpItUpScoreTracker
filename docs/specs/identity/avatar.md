@@ -32,12 +32,12 @@ it is not.
 - **AND** it wears Azura's Phoenix picture
 
 ### Requirement: AVATAR-002 The avatar worn is the one every surface shows
-Every surface that shows a player's avatar MUST show the avatar their account wears, except that the signed-in
-player's own avatar beside the chart comment box, in You vs and on their own card in a merge MUST follow their sign-in
-(see SIGNIN-012), which a pin or Back to Auto refreshes from the next page load and an official import does not. The
-app bar's avatar menu (see NAV-009) MUST show the signed-in player's avatar from the next page load after an official
-import, a pin or Back to Auto changes it, and MUST show the default avatar until one of those first sets it, and
-whenever the picture fails to load.
+Every surface that shows a player's avatar MUST show the avatar their account wears, except that the signed-in player's
+own avatar beside the chart comment box and in You vs MUST follow their sign-in (see SIGNIN-012), which a pin or Back to
+Auto refreshes from the next page load and an official import does not. The app bar's avatar menu (see NAV-009) MUST
+show the signed-in player's avatar from the next page load after an official import, a pin or Back to Auto changes it,
+and on `/Account` as soon as it is pinned or taken back there; it MUST show the default avatar until one of those first
+sets it, and whenever the picture fails to load.
 
 #### Scenario: a picture that no longer loads
 - **GIVEN** a signed-in player's avatar points at a picture that fails to load
@@ -126,16 +126,15 @@ selected MUST show at once on the player's row in the window, and be saved only 
 - **AND** the first avatar in the list is selected
 
 ### Requirement: AVATAR-007 The selected avatar shows where it is available and its versions
-The picker MUST show the selected avatar's name, its picture on the player's row in the window, and under "Available
-in" a chip each for XX, Phoenix and Phoenix 2, each chip dimmed where that mix's avatar page does not list the avatar;
-the chips MUST NOT be controls. For an avatar with two pictures the picker MUST offer "Two versions", one thumbnail
-per picture, and choosing a thumbnail MUST show that picture. Selecting another tile MUST select that avatar with its
-first picture.
+The picker MUST show the selected avatar's name, its picture on the player's row in the window, and under "Available in"
+a plain chip each for XX, Phoenix and Phoenix 2, dimmed where that mix's avatar page does not list the avatar; the chips
+MUST NOT be controls. For an avatar with two pictures the picker MUST offer "Two versions", one thumbnail per picture,
+and choosing a thumbnail MUST show that picture. Selecting another tile MUST select that avatar with its first picture.
 
 #### Scenario: an avatar XX never listed
 - **GIVEN** the Alic!ta avatar is listed on the Phoenix and Phoenix 2 avatar pages only
 - **WHEN** a player selects Alic!ta
-- **THEN** the picker shows Phoenix and Phoenix 2 in their colors and XX dimmed
+- **THEN** the chips of Phoenix and Phoenix 2 are plain and XX's is dimmed
 - **AND** it offers no "Two versions" choice
 
 ### Requirement: AVATAR-008 Search filters the avatars by name

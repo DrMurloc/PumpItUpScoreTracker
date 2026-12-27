@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Primitives;
 using MudBlazor;
 using ScoreTracker.Domain.Models;
@@ -181,7 +182,7 @@ public static class Destinations
                 l["Search words: titles"]))
             { MenuOrder = 14, IsOn = mix => TitleLadders.HasLadder(mix) },
         new("my-recap", "/Player/{me}/PhoenixRecap", DestinationGroup.MyProgress,
-            Icons.Material.Filled.AutoAwesome,
+            Icons.Material.Filled.Celebration,
             (l, _) => new(l["My Recap"], l["Your Phoenix story, slide by slide"],
                 l["Search words: my-recap"]))
             {
@@ -189,7 +190,7 @@ public static class Destinations
                 GoneWith = FeatureToggle.Recap2026
             },
         new("my-2026-recap", "/Player/{me}/Recap/2026", DestinationGroup.MyProgress,
-            Icons.Material.Filled.AutoAwesome,
+            Icons.Material.Filled.Celebration,
             (l, _) => new(l["My Recap"], l["2026 Recap"],
                 l["Search words: my-2026-recap"]))
             { MenuOrder = 15, NeedsAccount = true, Toggle = FeatureToggle.Recap2026 },
@@ -585,65 +586,80 @@ public static class Destinations
             Icons.Material.Filled.Translate,
             (l, _) => new(l["Language"], l["Read the site in another language"],
                 l["Search words: account-language"]))
-            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("language")) },
+            { Under = "account", NeedsAccount = true, MovesTo = To(LanguageSetting.Setting) },
         new("account-site-theme", "/Account", DestinationGroup.Account,
             Icons.Material.Filled.LightMode,
             (l, _) => new(l["Site Theme"], l["Keep one mix's colors on every mix"],
                 l["Search words: account-site-theme"]))
-            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("theme")) },
+            { Under = "account", NeedsAccount = true, MovesTo = To(ThemeSetting.Setting) },
         new("account-public-profile", "/Account", DestinationGroup.Account,
             Icons.Material.Filled.Visibility,
             (l, _) => new(l["Public profile"], l["Choose who can see you and your scores"],
                 l["Search words: account-public-profile"]))
-            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("visibility")) },
+            { Under = "account", NeedsAccount = true, MovesTo = To(VisibilitySetting.Setting) },
         new("account-choose-an-avatar", "/Account", DestinationGroup.Account,
             Icons.Material.Filled.AccountCircle,
             (l, _) => new(l["Choose an avatar"], l["Change the picture beside your name"],
                 l["Search words: account-choose-an-avatar"]))
-            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("name")) },
+            { Under = "account", NeedsAccount = true, MovesTo = To(NameSetting.Setting, l => l["Change your name, picture and country"]) },
         new("account-download-scores", "/Account", DestinationGroup.Account,
             Icons.Material.Filled.Download,
             (l, _) => new(l["Download Scores"], l["Your scores on this mix as a spreadsheet"],
                 l["Search words: account-download-scores"]))
-            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("data")) },
+            { Under = "account", NeedsAccount = true, MovesTo = To(DataSetting.Setting, l => l["Download, undo an import, delete"]) },
         new("account-rise-linked", "/Account", DestinationGroup.Account,
             Icons.Material.Filled.AccountCircle,
             (l, _) => new(l["RISE linked"], l["Include the songs a linked RISE account opens"],
                 l["Search words: account-rise-linked"]))
             {
                 Under = "account", IsOn = mix => mix.HasRiseLink(), NeedsAccount = true,
-                MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("rise"))
+                MovesTo = To(RiseSetting.Setting)
             },
         new("account-sign-in-methods", "/Account?tab=signin", DestinationGroup.Account,
             Icons.Material.Filled.Login,
             (l, _) => new(l["Sign-In Methods"], l["Connect Discord, Google or PIUGAME"],
                 l["Search words: account-sign-in-methods"]))
-            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("signin")) },
+            { Under = "account", NeedsAccount = true, MovesTo = To(SignInSetting.Setting) },
         new("account-api", "/Account?tab=api", DestinationGroup.Account,
             Icons.Material.Filled.Key,
             (l, _) => new(l["API"], l["Your personal token for scripts"],
                 l["Search words: account-api"]))
-            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("api")) },
+            { Under = "account", NeedsAccount = true, MovesTo = To(ApiSetting.Setting) },
+        new("account-score-colors", "/Account", DestinationGroup.Account,
+            Icons.Material.Filled.Palette,
+            (l, _) => new(ColorsSetting.Setting.Title(l), l["Choose your score colors and what glows"],
+                l["Search words: account-score-colors"]))
+            { Under = "account", NeedsAccount = true, Toggle = FeatureToggle.AccountPage, MovesTo = To(ColorsSetting.Setting) },
         new("account-peers-score-colors", "/Account?tab=peers", DestinationGroup.Account,
             Icons.Material.Filled.Group,
             (l, _) => new(l["Peers & score colors"], l["Who your scores are compared with, and their colors"],
                 l["Search words: account-peers-score-colors"]))
-            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("peers")) },
+            { Under = "account", NeedsAccount = true, MovesTo = To(PeersSetting.Setting) },
+        new("account-community-tools", "/Account", DestinationGroup.Account,
+            Icons.Material.Filled.Extension,
+            (l, _) => new(ToolsSetting.Setting.Title(l), l["See which tools read your scores and stop one"],
+                l["Search words: account-community-tools"]))
+            { Under = "account", NeedsAccount = true, Toggle = FeatureToggle.AccountPage, MovesTo = To(ToolsSetting.Setting) },
+        new("account-hardmode", "/Account", DestinationGroup.Account,
+            Icons.Material.Filled.LocalFireDepartment,
+            (l, _) => new(HardmodeSetting.Setting.Title(l), l["Show Hardmode on your sessions, or hide it"],
+                l["Search words: account-hardmode"]))
+            { Under = "account", NeedsAccount = true, Toggle = FeatureToggle.AccountPage, MovesTo = To(HardmodeSetting.Setting) },
         new("account-merge-accounts", "/Account/Merge", DestinationGroup.Account,
             Icons.Material.Filled.MergeType,
             (l, _) => new(l["Merge Accounts"], l["Turn two accounts into one"],
                 l["Search words: account-merge-accounts"]))
-            { Under = "account", NeedsAccount = true },
+            { Under = "account", NeedsAccount = true, MovesTo = To(MergeSetting.Setting) },
         new("your-data-undo", "/Account/Data/Undo", DestinationGroup.Account,
             Icons.Material.Filled.Undo,
             (l, _) => new(l["Search: Undo"], l["Take back one import or play session"],
                 l["Search words: your-data-undo"]))
-            { Section = DestinationSection.YourData, NeedsAccount = true },
+            { Section = DestinationSection.YourData, NeedsAccount = true, MovesTo = To(UndoSetting.Setting) },
         new("your-data-delete", "/Account/Data/Delete", DestinationGroup.Account,
             Icons.Material.Filled.DeleteForever,
             (l, _) => new(l["Delete"], l["Delete chosen scores, or your whole account"],
                 l["Search words: your-data-delete"]))
-            { Section = DestinationSection.YourData, NeedsAccount = true },
+            { Section = DestinationSection.YourData, NeedsAccount = true, MovesTo = To(DeleteSetting.Setting) },
         new("logout", "/Logout", DestinationGroup.Account,
             Icons.Material.Filled.Logout,
             (l, _) => new(l["Logout"], l["Sign out on this device"],
@@ -655,6 +671,11 @@ public static class Destinations
                 l["Search words: login"]))
             { VisitorsOnly = true }
     };
+
+    private static DestinationMove To(AccountSetting setting, Func<IStringLocalizer<App>, string>? line = null)
+    {
+        return new DestinationMove(FeatureToggle.AccountPage, setting.Address, setting.Title) { Line = line };
+    }
 
     public static IEnumerable<Destination> Offered(MixEnum mix, DestinationViewer viewer)
     {

@@ -7,19 +7,19 @@
 @inject IMediator Mediator
 
 <p class="ac-lede">@L["What you pick goes at once and for good. Undoing an import is the gentler way, and it’s the first thing here."]</p>
-<SettingWindow Heading="@(_chosen.IsNothing ? L["What’s kept about you"] : L["What would be left"])" Live="true" Follows="@(_kept?.Mixes.Count <= MixesThatLeaveRoom)">
+<SettingWindow Heading="@(_chosen.IsNothing ? L["What’s kept about you"] : L["What would be left"])" Live="true" Follows="@(_kept != null && Rows.Count <= MixesThatLeaveRoom)">
     @if (_kept == null)
     {
         <Loading Skeleton="SkeletonShape.Text" Count="5" />
     }
-    else if (_kept.Mixes.Count == 0)
+    else if (Rows.Count == 0)
     {
         <div class="ac-none"><Icon Name="IconName.Table" /><p>@L["No scores are kept."]</p></div>
     }
     else
     {
         <ul class="ac-left">
-            @foreach (var mix in _kept.Mixes)
+            @foreach (var mix in Rows)
             {
                 var (isOut, broken) = (_chosen.TakesTheBestScoresOf(mix.Mix), BrokenOn(mix.Mix));
                 <li @key="mix.Mix" data-out="@(isOut ? "" : null)">
@@ -36,21 +36,21 @@
     }
     @if (_kept != null && _chosen.HasContributions)
     {
-        <p class="ac-given"><b>@L["On every mix"]</b> @foreach (var (item, name) in Contributions) {@if (_chosen.Contributions.HasFlag(item)) {<text><s>@name(L)</s> </text>}}</p>
+        <p class="ac-given"><b>@L["Account: On every mix"]</b> @foreach (var (item, name) in Contributions) {@if (_chosen.Contributions.HasFlag(item)) {<text><s>@name(L)</s> </text>}}</p>
     }
 </SettingWindow>
 @if (_kept != null)
 {
     <div class="ac-line">
-        <p><b>@L["Had a bad import?"]</b><small>@L["Undoing puts your scores back the way they were before it. Nothing is lost."]</small></p>
-        <Button Size="LibrarySize.Small" Kind="Kind.Primary" Icon="IconName.Undo" OnClick="() => Page.OpenAsync(UndoSetting.Setting)">@L["Undo an import instead"]</Button>
+        <p><b>@L["Account: Had a bad import?"]</b><small>@L["Account: Undoing puts your scores back the way they were before it. Nothing is lost."]</small></p>
+        <Button Size="LibrarySize.Small" Kind="Kind.Primary" Icon="IconName.Undo" OnClick="() => Page.OpenAsync(UndoSetting.Setting)">@L["Account: Undo an import instead"]</Button>
     </div>
     <div class="ac-line">
         <p>
-            <b>@L["Broken personal bests"]</b>
+            <b>@L["Account: Broken personal bests"]</b>
             @if (_kept.Broken.Count == 0)
             {
-                <small>@L["None of your records are failed runs. Nothing to clean up here."]</small>
+                <small>@L["Account: None of your records are failed runs. Nothing to clean up here."]</small>
             }
             else
             {
@@ -58,12 +58,12 @@
             }
         </p>
         <div class="ac-acts">
-            <Button @key="_kept.Broken" Size="LibrarySize.Small" Disabled="@(_kept.Broken.Count == 0 || AnotherRunsThan(_kept.Broken))" Busy="IsRunning(_kept.Broken)" OnClick="AsItSays(_kept.Broken, _kept.Broken)" data-for-good>@(AllBroken switch { 0 => L["Remove broken records"], 1 => L["Remove {0} broken record", 1], var many => L["Remove {0} broken records", many.ToString("N0")] })</Button>
+            <Button @key="_kept.Broken" Size="LibrarySize.Small" Disabled="@(_kept.Broken.Count == 0 || AnotherRunsThan(_kept.Broken))" Busy="IsRunning(_kept.Broken)" OnClick="AsItSays(_kept.Broken, _kept.Broken)" data-for-good>@(AllBroken switch { 0 => L["Account: Remove broken records"], 1 => L["Remove {0} broken record", 1], var many => L["Account: Remove {0} broken records", many.ToString("N0")] })</Button>
             @if (_kept.Broken.Count > 1)
             {
                 @foreach (var mix in _kept.Broken)
                 {
-                    <Button @key="mix" Size="LibrarySize.Small" Kind="Kind.Quiet" Disabled="AnotherRunsThan(mix)" Busy="IsRunning(mix)" OnClick="AsItSays([mix], mix)" data-for-good>@L["{0} only", mix.Mix.GetName()]</Button>
+                    <Button @key="mix" Size="LibrarySize.Small" Kind="Kind.Quiet" Disabled="AnotherRunsThan(mix)" Busy="IsRunning(mix)" OnClick="AsItSays([mix], mix)" data-for-good>@L["Account: {0} only", mix.Mix.GetName()]</Button>
                 }
             }
         </div>
@@ -76,7 +76,7 @@
                 <Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="PickEveryMix">@L["All mixes"]</Button>
                 @if (_chosen.Mixes.Count > 0)
                 {
-                    <Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="() => Pick(new HashSet<MixEnum>())">@L["Clear"]</Button>
+                    <Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="() => Pick(new HashSet<MixEnum>())">@L["Account: Clear"]</Button>
                 }
             </div>
             <ChoiceChips T="MixEnum" aria-label="@L["Which mix"]" Items="Chips" Values="_chosen.Mixes.ToHashSet()" ValuesChanged="Pick" />
@@ -86,7 +86,7 @@
             }
         </section>
         <section>
-            <h3 class="piu-eyebrow">@L["Scores"] <small>@(_chosen.Mixes.Count == 0 ? L["pick a mix first"] : L["selected mixes only"])</small></h3>
+            <h3 class="piu-eyebrow">@L["Scores"] <small>@(_chosen.Mixes.Count == 0 ? L["Account: pick a mix first"] : L["Account: selected mixes only"])</small></h3>
             <div class="ac-boxes">
                 @foreach (var (item, name) in Scores)
                 {
@@ -95,7 +95,7 @@
             </div>
             <p class="ac-note">@L["Your PUMBILITY, titles, folder lamps and player stats are calculated from these. They reset on their own, and you can’t keep them."]</p>
         </section>
-        <Fold Title="@L["Contributions"]" Note="@L["always all mixes"]">
+        <Fold Title="@L["Contributions"]" Note="@L["Account: always all mixes"]">
             <div class="ac-boxes">
                 @foreach (var (item, name) in Contributions)
                 {
@@ -104,18 +104,18 @@
             </div>
         </Fold>
         <div class="ac-final">
-            <p><b>@L["This can’t be undone"]</b><small>@_chosen.WhatIsReset(L)</small></p>
+            <p><b>@L["Account: This can’t be undone"]</b><small>@_chosen.WhatIsReset(L)</small></p>
             <div class="ac-acts">
                 @DeleteButton(_chosen)
-                <Button Kind="Kind.Quiet" OnClick="() => Page.OpenAsync(DataSetting.Setting)">@L["Cancel"]</Button>
+                <Button Kind="Kind.Quiet" OnClick="() => Page.OpenAsync(DataSetting.Setting)">@L["Account: Cancel"]</Button>
             </div>
         </div>
     </div>
     @if (!Account.Answers.User.IsAdmin)
     {
         <section class="ac-line ac-danger">
-            <p><b>@L["Delete your account"]</b><small>@L["Everything goes: scores, history, votes, tournament results, communities, and the account itself."]</small></p>
-            <Button Size="LibrarySize.Small" Tone="Tone.Danger" OnClick="() => Page.OpenAsync(LeaveSetting.Setting)">@L["Delete my account"]</Button>
+            <p><b>@L["Account: Delete your account"]</b><small>@L["Everything goes: scores, history, votes, tournament results, communities, and the account itself."]</small></p>
+            <Button Size="LibrarySize.Small" Tone="Tone.Danger" OnClick="() => Page.OpenAsync(LeaveSetting.Setting)">@L["Account: Delete my account"]</Button>
         </section>
     }
 }
@@ -162,21 +162,21 @@
 
     private static readonly (ScoreDeletionItems Item, Func<IStringLocalizer<App>, string> Name)[] Scores =
     {
-        (ScoreDeletionItems.BestScores, l => l["Best scores"]),
-        (ScoreDeletionItems.PlayHistory, l => l["Play history"]),
-        (ScoreDeletionItems.RatingHistory, l => l["Rating history"]),
-        (ScoreDeletionItems.Highlights, l => l["Session roundups & highlights"]),
-        (ScoreDeletionItems.Milestones, l => l["Milestones"])
+        (ScoreDeletionItems.BestScores, l => l["Account: Best scores"]),
+        (ScoreDeletionItems.PlayHistory, l => l["Account: Play history"]),
+        (ScoreDeletionItems.RatingHistory, l => l["Account: Rating history"]),
+        (ScoreDeletionItems.Highlights, l => l["Account: Session roundups & highlights"]),
+        (ScoreDeletionItems.Milestones, l => l["Account: Milestones"])
     };
 
     private static readonly (ContributionDeletionItems Item, Func<IStringLocalizer<App>, string> Name)[] Contributions =
     {
-        (ContributionDeletionItems.ChartDifficultyRatings, l => l["Chart difficulty ratings"]),
-        (ContributionDeletionItems.ChartPreferenceRatings, l => l["Chart preference ratings"]),
-        (ContributionDeletionItems.CoOpRatings, l => l["Co-op ratings"]),
-        (ContributionDeletionItems.WeeklyAndDailyStep, l => l["Weekly & Daily Step entries"]),
-        (ContributionDeletionItems.TournamentResults, l => l["Tournament results"]),
-        (ContributionDeletionItems.CommunityMemberships, l => l["Community memberships"])
+        (ContributionDeletionItems.ChartDifficultyRatings, l => l["Account: Chart difficulty ratings"]),
+        (ContributionDeletionItems.ChartPreferenceRatings, l => l["Account: Chart preference ratings"]),
+        (ContributionDeletionItems.CoOpRatings, l => l["Account: Co-op ratings"]),
+        (ContributionDeletionItems.WeeklyAndDailyStep, l => l["Account: Weekly & Daily Step entries"]),
+        (ContributionDeletionItems.TournamentResults, l => l["Account: Tournament results"]),
+        (ContributionDeletionItems.CommunityMemberships, l => l["Account: Community memberships"])
     };
 
     public static readonly AccountSetting Setting = new("delete", l => l["Delete scores and other data"]) { Part = typeof(DeleteSetting), Under = DataSetting.Setting };
@@ -196,6 +196,9 @@
 
     private int AllBroken => _kept!.Broken.Sum(mix => mix.Count);
 
+    private IReadOnlyList<MixScoreCount> Rows => (_chosen.Scores & ~ScoreDeletionItems.BestScores) == ScoreDeletionItems.None ? _kept!.Mixes
+        : [.. _kept!.Mixes, .. _kept.EveryMix.Where(mix => mix.ScoreCount == 0 && _chosen.Mixes.Contains(mix.Mix))];
+
     private IReadOnlyList<Choice<MixEnum>> Chips => _kept!.EveryMix.Where(mix => _showsEveryMix || IsOfferedAtFirst(mix))
         .Select(mix => new Choice<MixEnum>(mix.Mix, mix.Mix.GetName()) { Count = mix.ScoreCount > 0 ? mix.ScoreCount : null }).ToArray();
 
@@ -207,7 +210,7 @@
 
     private int BrokenOn(MixEnum mix) => _kept!.Broken.FirstOrDefault(each => each.Mix == mix)?.Count ?? 0;
 
-    private string LongAs(MixScoreCount mix, int broken) => string.Create(CultureInfo.InvariantCulture,
+    private string LongAs(MixScoreCount mix, int broken) => mix.ScoreCount == 0 ? "--share:0" : string.Create(CultureInfo.InvariantCulture,
         $"--share:{(double)mix.ScoreCount / _kept!.Mixes[0].ScoreCount:0.####};--broken:{Math.Clamp((double)broken / mix.ScoreCount, NarrowestBroken, 1):0.####}");
 
     private IEnumerable<(string Word, bool IsBroken, bool IsGone)> Beneath(MixEnum mix, int broken)
@@ -216,7 +219,7 @@
         if (earned.Pumbility > 0) yield return ($"PUMBILITY {earned.Pumbility:N0}", false, isOut);
         if (!string.IsNullOrEmpty(earned.Title)) yield return (earned.Title, false, isOut);
         if (earned.FolderLamps > 0) yield return (earned.FolderLamps == 1 ? L["{0} folder lamp", 1] : L["{0} folder lamps", earned.FolderLamps.ToString("N0")], false, isOut);
-        if (broken > 0) yield return (L["{0} broken", broken.ToString("N0")], true, isOut);
+        if (broken > 0) yield return (broken == 1 ? L["1 broken"] : L["{0} broken", broken.ToString("N0")], true, isOut);
         if (!_chosen.Mixes.Contains(mix)) yield break;
         foreach (var (item, name) in Scores)
             if (item != ScoreDeletionItems.BestScores && _chosen.Scores.HasFlag(item)) yield return (name(L), false, true);
@@ -251,7 +254,7 @@
         });
         if (!isDeleted) return;
         (_chosen, _isArmed) = (DataToDelete.Nothing, false);
-        if (!_isLeft) Account.Say(L["Your data has been deleted"]);
+        if (!_isLeft) Account.Say(L["Account: Your data has been deleted"]);
     }
 
     private EventCallback AsItSays(IReadOnlyList<BrokenRecordCount> which, object button) => EventCallback.Factory.Create(this, () => RemoveBrokenAsync(which, button));
@@ -260,7 +263,7 @@
     {
         var removed = 0;
         var isRemoved = await RunAsync(button, async () => removed = await Mediator.Send(new DeleteBrokenRecordsCommand(Me, which.Select(mix => mix.Mix).ToArray())));
-        if (isRemoved && !_isLeft) Account.Say(removed == 1 ? L["Removed {0} broken record", 1] : L["Removed {0} broken records", removed.ToString("N0")]);
+        if (isRemoved && !_isLeft) Account.Say(removed == 1 ? L["Removed {0} broken record", 1] : L["Account: Removed {0} broken records", removed.ToString("N0")]);
     }
 
     private async Task<bool> RunAsync(object button, Func<Task> work)
