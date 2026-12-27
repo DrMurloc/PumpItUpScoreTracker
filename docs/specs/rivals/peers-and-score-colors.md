@@ -5,38 +5,32 @@ prefix: PEERS
 
 ## Purpose
 
-A signed-in player chooses on the Peers & score colors tab of `/Account` who their peers are - their rivals, their
-competitive level, their PUMBILITY peers and any of their communities, together - which color system paints their own
-scores, and what makes a score glow. Wherever the site shows a player's own Phoenix-scored score - the tier lists,
-Chart Details, the chart page, the Import Scores results, the PUMBILITY pages and the Sessions page - that score is
-measured against those peers: its standing is printed as a place, tapping the score explains it source by source, and
-its color and glow follow the player's choices. This spec owns that standing and its color. Who is in each source is
-the source's own spec's (the competitive band, the PUMBILITY peers, a player's rivals, World and the country
-communities, see CMTY-012, CMTY-013), as is the difficulty glow switch that shares the tab (see HMLIST-011), and
+A signed-in player chooses on `/Account` who their peers are, in Your peers - their rivals, their competitive level,
+their PUMBILITY peers and any of their communities, together - and, in Score colors and glow, which color system
+paints their own scores and what makes a score glow. Wherever the site shows a player's own Phoenix-scored score - the
+tier lists, Chart Details, the chart page, the Import Scores results, the PUMBILITY pages and the Sessions page - that
+score is measured against those peers: its standing is printed as a place, tapping the score explains it source by
+source, and its color and glow follow the player's choices. This spec owns that standing and its color. Who is in each
+source is the source's own spec's (the competitive band, the PUMBILITY peers, a player's rivals, World and the country
+communities, see CMTY-012, CMTY-013), as is the difficulty glow switch that shares the setting (see HMLIST-011), and
 which boards a standing's sources open. Board players and board-only rivals are counted from PIU Scores' copy of the
 official PIU site's weekly boards; the official site's own behavior is not described here.
 
 ## Requirements
 
-### Requirement: PEERS-001 The Peers & score colors tab
-The Peers & score colors tab of `/Account` (`tab=peers`, see ACCOUNT-020) MUST hold the sections the table lists, in
-that order, open on the player's saved choices, and MUST write nothing until Save is pressed: Save MUST write the peer
-sources, the color system with its glow rule and the difficulty glow switch together, and say "Peers and score colors
-saved"; leaving the tab without saving MUST discard every change made on it.
+### Requirement: PEERS-001 Your peers, and Score colors and glow
+`/Account` MUST hold the two settings the table lists, open on the player's saved choices, each change in them saved
+as it is made (see ACCOUNT-023), with no Save.
 
-| Section | What it holds |
+| Setting | What it holds |
 |---|---|
-| (lede) | "Who your scores are measured against on this site, and how that measurement paints them. Projections, personalized tier lists and Discord cards keep the peer groups they are calibrated on." |
-| Who are your peers | "Pick any of these. Your peers are everyone in the groups you tick, together. You are never one of your own peers.", the peer sources (PEERS-003) and the tally (PEERS-005) |
-| Color your scores by | the nine color systems (PEERS-014), under "The standing ("#6 of 94 peers") always prints beside the score, whatever you pick here." |
-| Glow | "One rule. The glow says a score crossed the line you set; the two grade options can also brighten as a score closes in.", the glow rules (PEERS-016) and Show difficulty glow (see HMLIST-011) |
-| Preview | the sample scores of PEERS-020 |
-| Save | the button that writes the tab |
+| Your peers | "Every score of yours says where it stands: "#6 of 94 peers". Here you pick who those players are.", a window on one of the player's scores among their peers' (PEERS-022), the peer sources (PEERS-003), the tally (PEERS-005), and "Projected scores, personalized tier lists and Discord cards keep their own peers." |
+| Score colors and glow | "How your own scores are painted, everywhere you look at them.", a window on five of the player's scores (PEERS-020), the nine color systems (PEERS-014), the glow rules under "What makes a score glow" (PEERS-016), and Show difficulty glow (see HMLIST-011) |
 
-#### Scenario: leaving without saving
-- **GIVEN** PlayerOne's saved color system is "Peer standing · judgement spectrum", and they have picked "Peer standing · podium" on the tab without pressing Save
-- **WHEN** they open another page
-- **THEN** their scores are still painted on the judgement spectrum
+#### Scenario: a pick, with no Save
+- **GIVEN** PlayerOne's color system is "Judgement spectrum"
+- **WHEN** they pick "Podium" and open another page
+- **THEN** their scores are painted by the podium
 
 ### Requirement: PEERS-002 The choice paints scores, and calibrates nothing
 A player's peer choice MUST change only where their own scores stand and how they are painted, together with two
@@ -55,12 +49,12 @@ A player's peers MUST be everyone in the sources they tick, together, each count
 player themself. Each source MUST count the people the table gives, read for the mix and chart type of the score
 being measured; a source with nobody in it on that mix or type MUST count nobody, and the others still count.
 
-| Source, as the tab names it | Its help line | Who it counts |
+| Source, as the setting names it | Its help line | Who it counts |
 |---|---|---|
-| Rivals | "Everyone on your rivals roster, board-only rivals included — their standings come from the weekly official board, so they only count on the charts it publishes." | every rival the player holds (see RIVAL-002), board-only rivals included (see PEERS-008) |
-| Competitive level | "Players within half a level of you, per chart type — today's definition." | the player's competitive peers for the chart's type (see RATING-009), on the mix's singles and doubles types only (see RATING-003) |
-| PUMBILITY peers | "Players whose pool of the type sits within 500 below and 250 above yours. On Phoenix 1 this group is empty." | the player's PUMBILITY peers for the chart's type (see PMBPLAY-007), board players included, on the mix's singles and doubles types only, on a mix that plays by Phoenix 2's PUMBILITY rules, and only when the player measured is the viewer |
-| each community, under Communities ("Members of the communities you tick. Your country and World are communities too.") | none | the community's members other than those it has banned (see MEMBERS-009), while the player is still a member of it (see CMTY-008) |
+| Rivals | "Everyone on your rivals list, also those who only stand on the official boards." | every rival the player holds (see RIVAL-002), board-only rivals included (see PEERS-008) |
+| Competitive level | "Players within half a level of you." | the player's competitive peers for the chart's type (see RATING-009), on the mix's singles and doubles types only (see RATING-003) |
+| PUMBILITY peers | "Players whose PUMBILITY is at most 500 below yours or 250 above." | the player's PUMBILITY peers for the chart's type (see PMBPLAY-007), board players included, on the mix's singles and doubles types only, on a mix that plays by Phoenix 2's PUMBILITY rules, and only when the player measured is the viewer |
+| each community, under Your communities; for a player in none, "You aren't in one yet. You join your country's when you pick a country, and World when you go public." | none | the community's members other than those it has banned (see MEMBERS-009), while the player is still a member of it (see CMTY-008) |
 
 #### Scenario: one player in two sources
 - **GIVEN** PlayerThree ticks Rivals and the community Night Owls, and PlayerFour is both their rival and a Night Owls member
@@ -74,27 +68,27 @@ being measured; a source with nobody in it on that mix or type MUST count nobody
 
 ### Requirement: PEERS-004 One choice for every mix, the competitive band by default
 The peer choice MUST be one setting (`Universal__PeerSources`) for every mix and chart type. A player who has never
-saved it MUST have Competitive level ticked alone; a player who saved with nothing ticked MUST have no peers. The tab
-MUST list the sources the player could tick on the mix in view - Rivals, Competitive level and PUMBILITY peers, then
-their communities, the ones players made first, then the countries they are in (see PLACE-009), then World, each group
-by name with a country tagged "Region" - and MUST grey out PUMBILITY peers, unable to be changed, on a mix that does
-not play by Phoenix 2's PUMBILITY rules.
+saved it MUST have Competitive level ticked alone; a player who saved with nothing ticked MUST have no peers. Your
+peers MUST list the sources the player could tick on the mix in view - Rivals, Competitive level and PUMBILITY peers,
+then their communities, the ones players made first, then the countries they are in (see PLACE-009), then World, each
+group by name with a country noted "Your region" - and MUST grey out PUMBILITY peers, unable to be changed, on a mix
+that does not play by Phoenix 2's PUMBILITY rules.
 
 #### Scenario: a player who never chose
-- **GIVEN** PlayerFive has never saved the tab
-- **WHEN** they open it
+- **GIVEN** PlayerFive has never changed their peers
+- **WHEN** they open Your peers
 - **THEN** Competitive level is ticked and nothing else is
 
 #### Scenario: PUMBILITY peers on Phoenix
 - **GIVEN** PlayerFive's mix in view is Phoenix
-- **WHEN** they open the tab
+- **WHEN** they open Your peers
 - **THEN** PUMBILITY peers is greyed out and reads "Not on this mix"
 
-### Requirement: PEERS-005 The tab counts each source and the peers in all
-Beside each source the tab MUST print how many people it holds on the mix in view, not counting the player, as the
+### Requirement: PEERS-005 Your peers counts each source, and the peers in all
+Beside each source the setting MUST print how many people it holds on the mix in view, not counting the player, as the
 table says, and under the sources "Your peers right now" with how many people the ticked sources hold together for
-singles and for doubles, adding "— nothing ticked, so scores render plain" when nothing is ticked. The counts MUST
-follow every tick before Save.
+singles and for doubles. The counts MUST follow every tick at once. For a player with no scores, Competitive level and
+PUMBILITY peers MUST read "Starts with your first scores", and Rivals with nobody in it "None yet".
 
 | Source | Its count |
 |---|---|
@@ -110,13 +104,13 @@ follow every tick before Save.
 - **THEN** "Your peers right now" reads 4 singles
 
 ### Requirement: PEERS-006 A community the player left stops being a source
-A community the player has left, or has been banned from, MUST NOT be listed or count as a source, and the next Save
-on the tab MUST remove it from the saved choice.
+A community the player has left, or has been banned from, MUST NOT be listed or count as a source, and the next change
+in Your peers MUST remove it from the saved choice.
 
 #### Scenario: a club left
-- **GIVEN** PlayerSeven ticked the community Night Owls, has since left it, and has the tab open
-- **WHEN** they press Save
-- **THEN** Night Owls is not listed on the tab, and their saved choice does not name it
+- **GIVEN** PlayerSeven ticked the community Night Owls, has since left it, and has Your peers open
+- **WHEN** they tick Rivals
+- **THEN** Night Owls is not listed, and their saved choice does not name it
 
 ### Requirement: PEERS-007 What a standing counts
 A score's standing MUST be read against the peers' passes on the chart, as the table says. A standing MUST exist only
@@ -183,7 +177,7 @@ A standing MUST read the player's own scores as they are when the page asks for 
 at once. The peers' scores MUST be up to 15 minutes old, who is in a player's competitive band and in a community up
 to an hour old, and who their PUMBILITY peers are as old as the PUMBILITY section keeps them (see PMBPLAY-009); a
 change to which sources are ticked, or to who the player's rivals are, MUST count from the next time a standing is
-read. The saved choices MUST apply from the next page load, and at once on the tab's own page.
+read. The saved choices MUST apply from the next page load, and at once on `/Account`.
 
 #### Scenario: a new rival
 - **GIVEN** PlayerTwelve ticks Rivals and adds a rival who passed an S20 a week ago
@@ -214,7 +208,7 @@ the nearest, a half going to the even one.
 
 | State | The popover says |
 |---|---|
-| the viewer has nothing ticked and the score was not measured | "You have no peer groups selected.", then "Scores render plain until you choose some." and "Choose peers ›", which opens the Peers & score colors tab |
+| the viewer has nothing ticked and the score was not measured | "You have no peer groups selected.", then "Scores render plain until you choose some." and "Choose peers ›", which opens Your peers |
 | no standing has been read for the score yet | "Still working out where this sits." |
 | no peer has passed the chart | "None of your {n} peers have passed this yet." ("None of your peers have passed this yet." with no peers), "{k} of them tried and broke." when any broke, and each source as "{icon} 0 / {members}", joined by " · " |
 | measured | the standing of PEERS-011 in the score's color, then "You beat {percentile as a whole percent}% · {who has not passed}", the source lines of PEERS-013, the chart's song and difficulty, and "* Official board data, as of {day} {month}." when a pass from the official board is counted |
@@ -245,55 +239,55 @@ source's board (see CHARTLB-004).
 
 ### Requirement: PEERS-014 The nine color systems
 A player's own score MUST be painted by the color system they chose (`Universal__ScoreColors`), as the table says,
-"Peer standing · judgement spectrum" for a player who never chose. The seven standing systems MUST paint a score
-with no standing to measure in plain ink; "Actual letter grade" and "No color" MUST NOT read the standing. A broken
-score MUST NOT be painted under any system.
+"Judgement spectrum" for a player who never chose. The seven standing systems MUST paint a score with no standing to
+measure in plain ink; "Actual letter grade" and "No color" MUST NOT read the standing. A broken score MUST NOT be
+painted under any system.
 
-| System, as the tab names it | Paints a score by | From the bottom up |
+| System, as the setting names it | Paints a score by | From the bottom up |
 |---|---|---|
-| Peer standing · judgement spectrum | its percentile, on the rarity scale (see THEME-006) | grey, silver, green, gold, ice blue, prism, at 0.25 / 0.50 / 0.75 / 0.90 / 0.99 |
-| Peer standing · classic | its percentile | grey, white, green, blue, purple, orange, pink, at 0.10 / 0.25 / 0.50 / 0.75 / 0.90 / 0.99 |
-| Peer standing · letter-grade metals | its percentile | the grade colors of THEME-011: below-A green, A copper, AAA silver, S gold, SSS ice, then SSS+, at 0.25 / 0.50 / 0.75 / 0.90 / 0.99 |
-| Peer standing · podium | its place | plain ink below 3rd, copper 3rd, silver 2nd, gold 1st |
-| Peer standing · single hue | its percentile | six steps of the mix's own hue from dark to bright, at 0.25 / 0.50 / 0.75 / 0.90 / 0.99 |
-| Peer standing · result screen | its percentile | the judgment colors (see THEME-013): Miss, Bad, Good, Great, Perfect, at 0.25 / 0.50 / 0.75 / 0.90 |
-| Peer standing · three steps | its percentile | plain ink, gold, ice blue, at 0.50 / 0.90 |
+| Judgement spectrum | its percentile, on the rarity scale (see THEME-006) | grey, silver, green, gold, ice blue, prism, at 0.25 / 0.50 / 0.75 / 0.90 / 0.99 |
+| Classic | its percentile | grey, white, green, blue, purple, orange, pink, at 0.10 / 0.25 / 0.50 / 0.75 / 0.90 / 0.99 |
+| Letter-grade metals | its percentile | the grade colors of THEME-011: below-A green, A copper, AAA silver, S gold, SSS ice, then SSS+, at 0.25 / 0.50 / 0.75 / 0.90 / 0.99 |
+| Podium | its place | plain ink below 3rd, copper 3rd, silver 2nd, gold 1st |
+| Single hue | its percentile | six steps of the mix's own hue from dark to bright, at 0.25 / 0.50 / 0.75 / 0.90 / 0.99 |
+| Result screen | its percentile | the judgment colors (see THEME-013): Miss, Bad, Good, Great, Perfect, at 0.25 / 0.50 / 0.75 / 0.90 |
+| Three steps | its percentile | plain ink, gold, ice blue, at 0.50 / 0.90 |
 | Actual letter grade | its own letter grade on its mix | the grade's own color (see THEME-011) |
 | No color | nothing | plain ink |
 
 #### Scenario: a tied first on the podium
-- **GIVEN** PlayerFifteen's color system is "Peer standing · podium" and one peer ties their best on an S19, nobody higher
+- **GIVEN** PlayerFifteen's color system is "Podium" and one peer ties their best on an S19, nobody higher
 - **WHEN** the S19 score is shown
 - **THEN** it is painted gold
 
 #### Scenario: nobody measured it
-- **GIVEN** PlayerFifteen's color system is "Peer standing · classic" and none of their peers has passed a D24
+- **GIVEN** PlayerFifteen's color system is "Classic" and none of their peers has passed a D24
 - **WHEN** their pass on it is shown
 - **THEN** it is in plain ink
 
-### Requirement: PEERS-015 The tab's color system choices
-The tab MUST offer the nine systems of PEERS-014 as one choice, each with a strip of its colors from the bottom up and
-a line saying what it does.
+### Requirement: PEERS-015 The color system choices
+Score colors and glow MUST offer the nine systems of PEERS-014 as one choice, each drawn as eight places in its own
+colors, the seven that paint by standing under "Peer standing", and under them a line saying what the one picked does.
 
 #### Scenario: picking a system
-- **GIVEN** PlayerFifteen's color system is "Peer standing · judgement spectrum"
-- **WHEN** they choose "No color" on the tab
-- **THEN** the preview's scores turn to plain ink
+- **GIVEN** PlayerFifteen's color system is "Judgement spectrum"
+- **WHEN** they pick "No color"
+- **THEN** the window's scores turn to plain ink
 
 ### Requirement: PEERS-016 The glow rules
 A player's own score MUST glow by the one glow rule the player chose, as the table says, Top 10% for a player who
-never chose, whatever their color system. A Perfect Game MUST glow under every rule but Off, and a broken score MUST
-NOT glow under any. The two grade rules MUST need no peers. A number typed outside its rule's limits MUST be brought
-to the nearest limit, and choosing a rule MUST use the number last given for it on the tab.
+never chose, whatever their color system. A Perfect Game MUST glow under every rule but Nothing glows, and a broken
+score MUST NOT glow under any. The two grade rules MUST need no peers. A number typed outside its rule's limits MUST
+be brought to the nearest limit, and choosing a rule MUST use the number last given for it.
 
-| Rule, as the tab names it | Its number: limits, default | A score glows when |
+| Rule, as the setting names it | Its number: limits, default | A score glows when |
 |---|---|---|
-| Perfect Games only ("A 1,000,000 glows; nothing else does.") | none | it is a Perfect Game |
-| Top {N} place / places ("among your peers, by place — ties share a place.") | 1 to 50, 1 | its place is N or better |
-| Top {N} % ("of your peers.") | 1 to 50, 10 | its percentile is at least 1 - N/100 |
-| Under {N} points from the next grade ("No peers needed. SSS+ counts a Perfect Game as its next line.") | 1 to 5,000, 1,000 | it is strictly fewer than N points below its next grade's floor on its own mix, or below 1,000,000 at the top grade |
+| Perfect Games only ("A 1,000,000 glows. Nothing else does.") | none | it is a Perfect Game |
+| Top {N} place / places ("Among your peers. Ties share a place.") | 1 to 50, 1 | its place is N or better |
+| Top {N} % ("Of your peers.") | 1 to 50, 10 | its percentile is at least 1 - N/100 |
+| Under {N} points from the next grade ("Needs no peers.") | 1 to 5,000, 1,000 | it is strictly fewer than N points below its next grade's floor on its own mix, or below 1,000,000 at the top grade |
 | In the last {N} % of a grade | 1 to 100, 20 | it has covered at least (100 - N)% of its grade's width, counted in whole points, so a score on that edge glows |
-| Off ("No glow anywhere, Perfect Games included.") | none | never |
+| Nothing glows ("Perfect Games included.") | none | never |
 
 #### Scenario: Top 10% at the line
 - **GIVEN** PlayerSixteen's glow rule is Top 10% and their S20 sits at percentile 0.90
@@ -309,27 +303,24 @@ to the nearest limit, and choosing a rule MUST use the number last given for it 
 ### Requirement: PEERS-017 One glow, or brighter the closer
 Every peer rule MUST light a score with the one glow. Under a grade rule the player MUST be able to choose One glow,
 the default, or Brighter the closer, which MUST be faint where the rule's window opens and grow to its strongest at
-the next grade; the choice MUST be offered beneath the grade rule that is selected, with its line: "Every score that
-qualifies wears the same glow." for One glow, and for Brighter the closer "Faint at {N} points away, full at the next
-grade.", "Faint where the last {N}% starts, full at the next grade." or, at 100%, "Faint at the bottom of a grade,
-full at the next one.". The popover's standing MUST wear the score's color without its glow.
+the next grade; the choice MUST be offered beneath the grade rule that is selected. The popover's standing MUST wear
+the score's color without its glow.
 
 #### Scenario: closing in
 - **GIVEN** PlayerSeventeen's rule is Under 1,000 points from the next grade, Brighter the closer
 - **WHEN** a score 900 points from its next grade and one 100 points from it are shown
 - **THEN** both glow, the second more strongly
 
-### Requirement: PEERS-018 The grade rules' quick selects
-Each grade rule MUST carry quick selects that set its number and select it - 500, 1,000, 2,500 and 5,000 points for
-Under N points, and 10%, 20%, 30%, 50% and 100% for In the last N % - and In the last N % MUST say what its number
-means for three grades: "Grows with the grade: the last {a} points of an S, {b} of an AAA, {c} of a Phoenix 2 A.",
-for a width of 5,000, 10,000 and 100,000 points.
+### Requirement: PEERS-018 The grade rules' quick picks
+Each grade rule MUST carry quick picks that set its number while it is the one selected - 500, 1,000, 2,500 and 5,000
+points for Under N points, and 10%, 20%, 30%, 50% and 100% for In the last N % - and In the last N % MUST say what its
+number means for two grades: "The last {a} points of an S, {b} of an AAA.", for a width of 5,000 and 10,000 points.
 
-#### Scenario: a quick select
-- **GIVEN** PlayerEighteen's glow rule is Top 10%
-- **WHEN** they choose the 30% quick select
-- **THEN** In the last 30 % of a grade is selected
-- **AND** it reads "Grows with the grade: the last 1,500 points of an S, 3,000 of an AAA, 30,000 of a Phoenix 2 A."
+#### Scenario: a quick pick
+- **GIVEN** PlayerEighteen's glow rule is In the last 20 % of a grade
+- **WHEN** they press the quick pick 30%
+- **THEN** the rule reads In the last 30 % of a grade
+- **AND** its line reads "The last 1,500 points of an S, 3,000 of an AAA."
 
 ### Requirement: PEERS-019 Under a grade rule the popover says how far
 While a grade rule is the player's glow rule, the popover MUST carry, in every state of PEERS-012, a line "{points}
@@ -341,15 +332,17 @@ share rounded down; a Perfect Game MUST carry no such line, nor any score under 
 - **WHEN** they open the popover on their 989,050
 - **THEN** it reads "950 to SSS" and "81% of the way through SS+"
 
-### Requirement: PEERS-020 The preview paints the draft
-The tab's Preview MUST show seven fixed Phoenix sample scores, the same for every player and not the player's own,
-each with its standing, painted with the color system and glow rule as they stand on the tab before Save, and MUST
-NOT open a popover.
+### Requirement: PEERS-020 The window of Score colors shows the player's own scores
+The window of Score colors and glow MUST show five of the player's own passing scores on the mix in view, or on
+Phoenix 2 where that mix does not score the Phoenix way (see CATALOG-002), picked so that their places lie as far
+apart as the player's scores allow, each with its bubble, jacket, score, grade, plate and standing, painted and lit by
+the choices as they stand in the setting (see PEERS-021). A player with fewer than five such scores MUST see sample
+scores instead (see ACCOUNT-022). Pressing a score there MUST NOT open a popover.
 
-#### Scenario: a draft system
-- **GIVEN** PlayerTwenty has picked "Peer standing · podium" but not saved
-- **WHEN** they look at the Preview
-- **THEN** its first-placed samples are gold and its samples off the podium are in plain ink
+#### Scenario: picking a system
+- **GIVEN** PlayerTwenty's window shows a score in 1st place among their peers and one in 16th
+- **WHEN** they pick "Podium"
+- **THEN** the first turns gold and the second is in plain ink
 
 ### Requirement: PEERS-021 A chosen system paints every own score the same way
 Every surface that shows a player's own Phoenix-scored score with its standing MUST paint and light it by PEERS-014 and
@@ -359,3 +352,18 @@ PEERS-016 from one standing, so the color, the glow, the printed standing and th
 - **GIVEN** PlayerOne's S21 is gold on `/TierLists`
 - **WHEN** they tap that S21 score on its card
 - **THEN** the popover's standing is gold too
+
+### Requirement: PEERS-022 The window of Your peers shows one score among the peers'
+The window of Your peers MUST show one of the player's own passing scores, on the mix PEERS-020 picks its scores from,
+with its standing against the peers ticked, and under it every peer's passing score on that chart as a dot between
+900,000 and 1,000,000, lower ones at the left edge, a rival's and a member of a ticked community's in a color of their
+own, and the player's place among them marked "You". Under the dots it MUST say "You beat {percent}%." with who has
+not passed the chart, and one line per source ticked with the player's place in it, or "No passes yet". Every tick
+MUST move the dots, the standing and the lines at once. With nothing ticked it MUST say "Nobody to measure it against,
+so it's plain.". The dots MUST carry no player's name and no exact score.
+
+#### Scenario: ticking Rivals
+- **GIVEN** PlayerTwentyOne has Competitive level ticked alone, and two rivals outside their competitive level passed the chart in the window
+- **WHEN** they tick Rivals
+- **THEN** two dots more stand in the window, in the rivals' color
+- **AND** the standing counts two peers more

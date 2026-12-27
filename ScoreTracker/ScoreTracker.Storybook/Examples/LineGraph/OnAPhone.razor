@@ -1,0 +1,16 @@
+<div class="piu-stack">
+    <GraphCard Title="Place in the world" Answer="Up 55 places since July." Help="@("Your place at the end of each week.")" data-reads-at="12">
+        <LineGraph Label="Place in the world, by week" Series="SampleGraphs.YourPlace" XAxis="SampleGraphs.WeeksSinceMidJuly" YAxis="SampleGraphs.Places" />
+    </GraphCard>
+    <GraphCard Title="Scores on Odin D23, by level" Answer="Your score is the middle score at level 24." Help="@("Everyone who passed it, by their doubles level. Half of them are inside the band.")">
+        <LineGraph Label="Scores on Odin D23, by doubles level" Series="_scores" XAxis="@(new(20, 25) { Name = "Doubles level", Read = "Level {0}" })" YAxis="@(new(900_000, 1_000_000))" You="@(new(22.3, 982_276))" Marker="@(new(23, "D23"))" />
+    </GraphCard>
+</div>
+
+@code {
+    private static readonly GraphLine[] _scores =
+    [
+        new("Middle", [921_400, 946_200, 961_900, 972_800, 981_300, 988_100], Color: "mix-ink"),
+        new("Middle half", [904_800, 936_100, 930_900, 957_600, 948_200, 971_400, 962_300, 980_900, 972_500, 987_700, 981_200, 993_300], LineLook.Band, "mix-ink")
+    ];
+}

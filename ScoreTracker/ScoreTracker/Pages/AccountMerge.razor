@@ -14,9 +14,9 @@
 @using ScoreTracker.Web.Components.Account.Settings
 @using ScoreTracker.Web.Services
 
-@if (_instead != null)
+@if (_invitation != null)
 {
-    <AccountPage Opens="_instead"></AccountPage>
+    <AccountPage Opens="MergeSetting.Setting" Invitation="_invitation"></AccountPage>
     return;
 }
 
@@ -176,7 +176,7 @@
         return user.GameTag?.ToString() ?? user.Name.ToString();
     }
 
-    private AccountSetting? _instead;
+    private MergeInvitation? _invitation;
 
     protected override async Task OnInitializedAsync()
     {
@@ -186,11 +186,14 @@
             return;
         }
 
-        _instead = Features.IsOn(FeatureToggle.AccountPage) ? AccountSettings.Built("merge") : null;
-        if (_instead != null) return;
-
         var query = HttpUtility.ParseQueryString(new Uri(NavManager.Uri).Query);
         var back = query.Get("returnUrl");
+        if (Features.IsOn(FeatureToggle.AccountPage))
+        {
+            _invitation = new MergeInvitation(Guid.TryParse(query.Get("with"), out var other) && other != CurrentUser.User.Id ? other : null, back);
+            return;
+        }
+
         _returnUrl = SignInReturnUrl.IsLocal(back) ? back : null;
         if (Guid.TryParse(query.Get("with"), out var withId) && withId != CurrentUser.User.Id)
         {

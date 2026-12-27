@@ -33,7 +33,7 @@ public static class AccountSettings
         })
     };
 
-    private static readonly AccountSetting[] BehindAnother = { UndoSetting.Setting };
+    private static readonly AccountSetting[] BehindAnother = { UndoSetting.Setting, DeleteSetting.Setting, LeaveSetting.Setting, MergeSetting.Setting, MergedSetting.Setting };
 
     private static readonly AccountSetting[] All = Groups.SelectMany(group => group.Settings).Concat(BehindAnother).ToArray();
 

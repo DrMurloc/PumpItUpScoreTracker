@@ -40,13 +40,18 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
                      ("every mix", "MixPicker", ".live:not([inert]) .piu-mix > .open:visible >> nth=0"),
                      ("what a login asks", "TextField", ".live:not([inert]) .piu-login input[type=checkbox]"),
                      ("the login that connects PIUGAME", "SignInChoices", "main:has(.live:not([inert]) #connect-piugame) .piu-signin > [commandfor=connect-piugame]"),
+                     ("filters beside a list", "Dialog", "[commandfor=filters][command=show-modal]"),
+                     ("a list's filters", "ListBar", ".live:not([inert]) .piu-listbar > .piu-btn:visible >> nth=0"),
+                     ("a list's orders", "ListBar", ".live:not([inert]) .order:visible >> nth=0"),
+                     ("a list's orders from the dock", "ListBar", "main:has(.pg-panel details[open]) .piu-dock .order:visible >> nth=0"),
                      ("a menu", "Popover", "[popovertarget][aria-label^=More]"),
                      ("a menu with one row picked", "Icon", ".pg-places [popovertarget]"),
                      ("what a play earned", "PlayMarks", ".ex button.piu-earned:visible >> nth=0"),
                      ("your place among your peers", "OwnScore", ".live:not([inert]) .piu-chart button.piu-score:visible >> nth=0"),
                      ("your place on the song with the longest name", "ChartCard", "#tight-places .live:not([inert]) .piu-chart button.piu-score:visible >> nth=0"),
                      ("every folder", "FolderPicker", ".live:not([inert]) .now:visible >> nth=0"),
-                     ("a title and who has it", "TitleLadder", ".live:not([inert]) .step:visible >> nth=1")
+                     ("a title and who has it", "TitleLadder", ".live:not([inert]) .step:visible >> nth=1"),
+                     ("how to read a graph", "GraphCard", "#reading-a-point [data-how]:visible >> nth=0")
                  })
         foreach (var width in new[] { 1280, 390 })
         foreach (var engine in Enum.GetValues<Engine>())

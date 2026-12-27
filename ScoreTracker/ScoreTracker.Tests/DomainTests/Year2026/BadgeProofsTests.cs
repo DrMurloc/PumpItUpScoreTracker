@@ -21,10 +21,8 @@ public sealed class BadgeProofsTests
 
     private static BadgeProof? ProofOf(Badge2026 badge, RecapPlayer player, double value = .5, params RecapPlayer[] others)
     {
-        var crowd = new Crowd(new EverybodyBuilder().With(others).With(player).Build());
-        var year = player.Holding(crowd, (badge, value));
-        return year.ProofOf(badge, new MostPeople(others.Append(player)
-            .Select(one => MostPeople.SharesOf(new PlayersYear(one, crowd))).ToArray()));
+        var crowd = new EverybodyBuilder().With(others).With(player).Build().Crowd;
+        return player.Holding(crowd, (badge, value)).ProofOf(badge, crowd.MostPeople);
     }
 
     private static RecapPlayer Playing(int plays, int kPop, int undated = 0)

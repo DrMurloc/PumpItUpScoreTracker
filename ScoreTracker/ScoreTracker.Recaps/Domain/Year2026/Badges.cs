@@ -62,15 +62,15 @@ internal static class Badges
     public static readonly IReadOnlyList<Badge2026> AboutPhoenix2 = All.Keys
         .Except(new[] { Badge2026.NoneOfTheAbove, Badge2026.FeetFirst, Badge2026.LookNoFeet }).ToArray();
 
-    public static IReadOnlyDictionary<Badge2026, MeasuredBadge> Of(RecapPlayer player, Crowd crowd)
+    public static IReadOnlyDictionary<Badge2026, MeasuredBadge> OfTheirOwnPlays(PlayersYear year)
     {
-        var year = new PlayersYear(player, crowd);
-        return All.Keys.Select(key => (Key: key, Measured: year.Measured(key)))
+        return All.Values.Where(badge => !badge.IsAmongOthers && badge.Key != Badge2026.NoneOfTheAbove)
+            .Select(badge => (badge.Key, Measured: year.Measured(badge.Key)))
             .Where(badge => badge.Measured != null)
             .ToDictionary(badge => badge.Key, badge => badge.Measured!.Value);
     }
 
-    public static IReadOnlyDictionary<Badge2026, int> HoldersAmong(IReadOnlyCollection<IReadOnlySet<Badge2026>> players)
+    public static IReadOnlyDictionary<Badge2026, int> HoldersAmong(IReadOnlyCollection<IReadOnlyCollection<Badge2026>> players)
     {
         return All.Keys.ToDictionary(key => key, key => players.Count(player => player.Contains(key)));
     }

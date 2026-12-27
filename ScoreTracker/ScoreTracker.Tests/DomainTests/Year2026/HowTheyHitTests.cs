@@ -183,15 +183,15 @@ public sealed class HowTheyHitTests
     {
         var me = Guid.NewGuid();
         var charts = AMadeUpYear.Charts(2, 24, ChartType.Double);
-        RecapPlay Pass(Chart chart, int score) => new RecapPlayBuilder().On(chart).Scoring(score).Judged();
-        var others = new OtherPeoplesRuns(new[]
+        JudgedRun Pass(Chart chart, int score) => JudgedRun.Of(new RecapPlayBuilder().On(chart).Scoring(score).Judged());
+        var others = new OtherPeoplesRuns(new Dictionary<Guid, JudgedRun[]>
         {
-            (Guid.NewGuid(), Pass(charts[0], 912_000)), (Guid.NewGuid(), Pass(charts[1], 954_000)),
-            (Guid.NewGuid(), Pass(charts[1], 954_000)), (me, Pass(charts[0], 990_000)), (me, Pass(charts[1], 700_000))
-        }, run => new double[] { run.Score!.Value });
+            [Guid.NewGuid()] = [Pass(charts[0], 912_000), Pass(charts[1], 954_000)], [Guid.NewGuid()] = [Pass(charts[1], 954_000)],
+            [me] = [Pass(charts[0], 990_000), Pass(charts[1], 700_000)]
+        }, run => [run.Score!.Value]);
 
-        Assert.Equal(934_400, Assert.Single(others.AverageLike(Pass(charts[0], 990_000), me)!), 6);
-        Assert.Null(others.AverageLike(Pass(AMadeUpYear.Charts(1, 27, ChartType.Double)[0], 990_000), me));
+        Assert.Equal(934_400, Assert.Single(others.AverageLeavingOut(me)(Pass(charts[0], 990_000))!), 6);
+        Assert.Null(others.AverageLeavingOut(me)(Pass(AMadeUpYear.Charts(1, 27, ChartType.Double)[0], 990_000)));
     }
 
     [Fact]

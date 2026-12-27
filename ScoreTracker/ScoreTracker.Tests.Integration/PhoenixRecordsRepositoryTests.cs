@@ -8,6 +8,7 @@ using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.ScoreLedger.Contracts;
 using ScoreTracker.ScoreLedger.Infrastructure;
 using ScoreTracker.ScoreLedger.Infrastructure.Entities;
 using ScoreTracker.Tests.Integration.Fixtures;
@@ -79,6 +80,25 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
             ChartType.Single, 19, 21);
 
         Assert.Empty(read);
+    }
+
+    [Fact]
+    [Trait("Verifies", "MERGE-007")]
+    public async Task TheOldestAndNewestRecordAreOfEveryMixAndOfOneAccount()
+    {
+        var (userId, stranger, empty) = (await _seed.SeedUserAsync(), await _seed.SeedUserAsync(), await _seed.SeedUserAsync());
+        var (first, second) = (await _seed.SeedPhoenixChartAsync(20), await _seed.SeedPhoenixChartAsync(21));
+        await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            PhoenixRecordEntity Record(Guid player, Guid chart, int daysLater, short season = 0) => new()
+                { Id = Guid.NewGuid(), UserId = player, ChartId = chart, MixId = MixIds.Phoenix, SeasonId = season, RecordedDate = RecordedAt.AddDays(daysLater), Score = 950_000 };
+            database.AddRange(Record(userId, first, 0), Record(userId, second, 40), Record(userId, second, 90, 1), Record(stranger, first, -400), Record(stranger, second, 400));
+            database.Add(new BestAttemptEntity { Id = Guid.NewGuid(), UserId = userId, ChartId = first, MixId = MixIds.XX, RecordedDate = RecordedAt.AddDays(-7), LetterGrade = "S" });
+            await database.SaveChangesAsync();
+        }
+
+        Assert.Equal(new RecordDates(RecordedAt.AddDays(-7), RecordedAt.AddDays(40)), await BuildRepository().GetRecordDates(userId));
+        Assert.Null(await BuildRepository().GetRecordDates(empty));
     }
 
     [Fact]

@@ -1,0 +1,77 @@
+<style>
+.pg-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start}
+.pg-under{display:grid;gap:1rem}
+@@container stage (max-width:34rem){.pg-two{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<Play />
+
+<Section Title="Reading a point">
+    <p>Move over it, put a finger on it, or use the arrow keys. The numbers are in one place, above your hand.</p>
+    <Example Of="typeof(Examples.GraphCard.TwoSideBySide)" Title="Singles and Doubles are two graphs side by side, each with its bubble." />
+</Section>
+
+<Section Title="The same numbers as a table">
+    <Example Of="typeof(Examples.GraphCard.AsATable)" Title="Press the “?”, then Show the numbers. The table takes the graph’s place, so nothing under it moves." />
+</Section>
+
+<Section Title="The key">
+    <p>It comes with the second line, and draws the same marks as the graph. Press one to take it away.</p>
+    <Example Of="typeof(Examples.GraphCard.TheKey)" />
+</Section>
+
+<Section Title="Say what it says">
+    <Duo>
+        <Do Title="The answer" Note="What someone would say after looking at it. How to read it waits behind the “?”."><GraphCard Title="PUMBILITY" Answer="Up 397 since 29 July." Help="@AtTheEndOfAWeek" Size="Size.Small">@Pumbility</GraphCard></Do>
+        <Dont Title="A manual" Note="Everyone reads it once and then steps over it forever."><GraphCard Title="PUMBILITY history" Answer="Each point is the end of one week." Size="Size.Small">@Pumbility</GraphCard></Dont>
+    </Duo>
+</Section>
+
+<Section Title="Under a number">
+    <p>The number already said the answer, so the graph leaves it out. In a panel it has no frame of its own.</p>
+    <Example Of="typeof(Examples.GraphCard.UnderANumber)" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="300">
+        <State Label="At rest"><GraphCard Title="Singles level" Answer="@Past" Help="@Average" Size="Size.Small">@Singles</GraphCard></State>
+        <State Label="A point held"><GraphCard Title="Singles level" Answer="@Past" Help="@Average" Size="Size.Small" data-reads-at="4">@Singles</GraphCard></State>
+        <State Label="A line off"><GraphCard Title="Singles level" Answer="@Past" Help="@Average" Size="Size.Small" Keys="OneOff">@Singles</GraphCard></State>
+        <State Label="As a table"><GraphCard Title="Singles level" Answer="@Past" Help="@Average" Size="Size.Small" data-as="table">@Singles</GraphCard></State>
+        <State Label="Loading" Note="as tall as it will be"><GraphCard Title="Singles level" Help="@Average" Size="Size.Small" Load="Load.First">@Singles</GraphCard></State>
+        <State Label="Loading again" Note="the old one steps back"><GraphCard Title="Singles level" Answer="@Past" Help="@Average" Size="Size.Small" Load="Load.Refreshing">@Singles</GraphCard></State>
+        <State Label="Too few"><GraphCard Title="Singles level" Help="@Average" Size="Size.Small" TooFew="@Needs">@Singles</GraphCard></State>
+        <State Label="One point"><GraphCard Title="Singles level" Help="@Average" Size="Size.Small"><LineGraph Label="Singles level, by week" Series="@([new("Phoenix 2", [21.8], Color: "chart-singles")])" XAxis="SampleGraphs.LastWeek" YAxis="@(new(21, 23) { Write = Written.Level, Marks = [21, 22, 23] })" /></GraphCard></State>
+    </States>
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.GraphCard.OnAPhone)" Phone="true" NoCode="true" />
+</Section>
+
+@code {
+    private const string AtTheEndOfAWeek = "Your PUMBILITY at the end of each week.";
+    private const string Average = "The average level of your 50 best singles, in each mix.";
+    private const string Past = "Past your Phoenix level.";
+    private const string Needs = "Needs 10 passes, you have 4.";
+
+    private static readonly GraphKey[] OneOff = [new(Mark.Line, "Phoenix 2") { On = true }, new(Mark.Dashed, "Phoenix") { On = false }];
+
+    private static readonly RenderFragment Pumbility = @<LineGraph Label="PUMBILITY, by week" Series="SampleGraphs.YourPumbility" XAxis="SampleGraphs.Weeks" YAxis="SampleGraphs.Pumbility" />;
+
+    private static readonly RenderFragment Singles = @<LineGraph Label="Singles level, by week" Series="SampleGraphs.SinglesLevel" XAxis="SampleGraphs.Weeks" YAxis="SampleGraphs.SinglesLevels" />;
+
+    internal static readonly Playground Playground = new(typeof(GraphCard),
+        new("Title") { Start = "Singles level" }, new("Answer") { Start = "Past your Phoenix level since September." }, new("Size", "small", "medium", "large") { Start = "medium" }, new("Load", "ready", "first", "refreshing"),
+        new("Lead") { Start = "true" }, new("Help") { Start = "true" }, new("TooFew") { Label = "Too few", Start = "false" }, new("Width") { From = 300, To = 860, Start = "620" })
+    {
+        Wide = true,
+        Sets = turned =>
+        [
+            ("Help", turned.Is("Help") ? new Named($"@(\"{Average}\")", (HelpText)Average) : null), ("TooFew", turned.Is("TooFew") ? Needs : null), ("Lead", turned.Is("Lead") ? typeof(Examples.GraphCard.ABubble) : null), ("ChildContent", typeof(Examples.GraphCard.Singles))
+        ],
+        Around = (card, turned) => @<div style="width:@(turned["Width"])px;max-width:100%">@card</div>
+    };
+
+    internal static readonly RenderFragment Picture = @<EachMix Context="mix"><GraphCard Title="Singles level" Answer="Past your Phoenix level since September." Help="@Average" Size="Size.Small"><Lead><DifficultyBubble Type="ChartType.Single" Level="21" Mix="mix" /></Lead><ChildContent>@Singles</ChildContent></GraphCard></EachMix>;
+}

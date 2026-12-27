@@ -149,7 +149,7 @@ else
         _tagLeads = InContent.StartsWith<Tag>(Lead);
         _sign = Lead != null || TagWords != null ? null : Tone switch
         {
-            Tone.Good => ("check-circle", L["Good"]),
+            Tone.Good => ("check-circle", L["Library: Good"]),
             Tone.Danger => ("cancel", L["Not good"]),
             Tone.Caution => ("warning", L["Look at this"]),
             Tone.Info => ("info", null),

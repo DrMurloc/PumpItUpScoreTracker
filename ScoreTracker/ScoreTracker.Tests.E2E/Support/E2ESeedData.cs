@@ -5,6 +5,7 @@ using ScoreTracker.Data.Persistence;
 using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.OfficialMirror.Infrastructure.Entities;
 using ScoreTracker.PlayerProgress.Contracts;
+using ScoreTracker.Recaps.Domain.Year2026;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 
@@ -253,8 +254,12 @@ public sealed class E2ESeedData
         CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        var workedOutAt = DateTimeOffset.UtcNow;
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[Recap] ([Edition], [UserId], [Summary], [Deck], [WorkedOutAt]) VALUES ({"2026"}, {userId}, {summary}, {deck}, {new DateTimeOffset(2026, 12, 14, 11, 45, 0, TimeSpan.Zero)})",
+            $"INSERT INTO [scores].[Recap] ([Edition], [UserId], [Summary], [Deck], [WorkedOutAt]) VALUES ({"2026"}, {userId}, {summary}, {deck}, {workedOutAt})",
+            cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[RecapPart] ([Edition], [UserId], [MadeBy], [WorkedOutAt], [IsCompared]) VALUES ({"2026"}, {userId}, {RulesOf2026.MadeBy}, {workedOutAt}, {true})",
             cancellationToken);
     }
 
@@ -332,6 +337,16 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
+    public async Task SeedPhoenix2ScoresAsync(IEnumerable<(Guid Player, Guid Chart, int Score, bool IsBroken)> scores,
+        CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        foreach (var (player, chart, score, isBroken) in scores)
+            await context.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO [scores].[PhoenixRecord] ([Id], [UserId], [ChartId], [MixId], [RecordedDate], [Score], [IsBroken]) VALUES ({Guid.NewGuid()}, {player}, {chart}, {MixIds.For(MixEnum.Phoenix2)}, {new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero)}, {score}, {isBroken})",
+                cancellationToken);
+    }
+
     public async Task SeedRatingsAsync(MixEnum mix, Guid userId, double pumbility,
         CancellationToken cancellationToken = default)
     {
@@ -354,13 +369,18 @@ public sealed class E2ESeedData
         return SeedCommunityAsync("World", "Public", Guid.Empty, members, cancellationToken);
     }
 
-    public Task SeedCommunityAsync(string name, string privacy, Guid owner,
+    public Task SeedCommunityOfAsync(string name, IEnumerable<Guid> members, CancellationToken cancellationToken = default)
+    {
+        return SeedCommunityAsync(name, "Private", Guid.Empty, members, cancellationToken);
+    }
+
+    public Task<Guid> SeedCommunityAsync(string name, string privacy, Guid owner,
         CancellationToken cancellationToken = default)
     {
         return SeedCommunityAsync(name, privacy, owner, new[] { owner }, cancellationToken);
     }
 
-    public async Task SeedCommunityAsync(string name, string privacy, Guid owner, IEnumerable<Guid> members,
+    public async Task<Guid> SeedCommunityAsync(string name, string privacy, Guid owner, IEnumerable<Guid> members,
         CancellationToken cancellationToken = default, bool isRegional = false)
     {
         var community = Guid.NewGuid();
@@ -372,6 +392,8 @@ public sealed class E2ESeedData
             await context.Database.ExecuteSqlInterpolatedAsync(
                 $"INSERT INTO [scores].[CommunityMembership] ([Id], [CommunityId], [UserId], [Role], [Permissions]) VALUES ({Guid.NewGuid()}, {community}, {member}, {"Member"}, {0})",
                 cancellationToken);
+
+        return community;
     }
 
     public Task SeedPlaceAsync(string name, IEnumerable<Guid> members, CancellationToken cancellationToken = default)

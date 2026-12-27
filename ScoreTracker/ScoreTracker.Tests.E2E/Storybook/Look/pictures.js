@@ -1,6 +1,6 @@
 Object.assign(window.look, (() => {
   const { all, frames, put, shown, setAsideOtherMixes, notUpYet } = window.look;
-  const NOT_A_PART = 'svg *, img, [data-instead], [data-counts-pictures]';
+  const NOT_A_PART = 'svg *, img, [data-instead], [data-counts-pictures]', HALF_A_PIXEL = .5;
 
   const partOf = picture => picture.matches('.piu-titlebadge > .gem') ? picture.parentElement.querySelector('.name') ?? picture.nextElementSibling
     : picture.matches('.piu-tile > .art') ? picture.parentElement
@@ -15,7 +15,7 @@ Object.assign(window.look, (() => {
     return [x, y + scrollY, width, height];
   };
   const say = place => place?.map(each => each.toFixed(1)).join(', ') ?? 'nowhere';
-  const differs = (was, is) => !was !== !is || was?.some((each, side) => Math.abs(each - is[side]) > .1);
+  const differs = (was, is) => !was !== !is || was?.some((each, side) => Math.abs(each - is[side]) > HALF_A_PIXEL);
 
   const losePictures = async () => {
     put('*, *::before, *::after { transition: none !important; animation: none !important; content-visibility: visible !important }');

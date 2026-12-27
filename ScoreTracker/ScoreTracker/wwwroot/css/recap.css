@@ -1980,7 +1980,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 
 .sh-who .pg{min-height:100dvh;display:grid;grid-template-columns:35rem 1fr;grid-template-rows:auto 1fr auto;padding:2rem 0 3rem}
 .sh-who .hi{grid-column:1/3;padding:0 9rem 0 3rem}
-.sh-who h2{font-size:10.4rem;line-height:.92;font-stretch:84%;overflow-wrap:anywhere}
+.sh-who h2{font-size:10.4rem;line-height:.92;font-stretch:84%}
 .sh-who .from{display:flex;flex-wrap:wrap;gap:.8rem;margin:1rem 0 0}
 .sh-who .from>*{position:relative;overflow:hidden;display:flex;align-items:center;height:3.8rem;padding:0 1.6rem;font-size:2.1rem;font-weight:700;--h:3.8rem;background:var(--banner);color:var(--white)}
 .sh-who .from .land{padding:0 5rem 0 1.6rem}

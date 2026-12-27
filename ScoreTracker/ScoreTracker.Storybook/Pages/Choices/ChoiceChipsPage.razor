@@ -1,4 +1,8 @@
 <style>
+.map.pg-alike td{vertical-align:middle}
+.map.pg-alike td:first-child{white-space:nowrap;padding-right:1.25rem}
+.pg-alike .piu-listbar{width:max-content;container-type:normal}
+.pg-alike .piu-listbar>.count{display:none}
 .pg-strip{margin-block:-.1875rem -.5625rem}
 .pg-strip>.piu-rail{gap:.375rem}
 .pg-strip .none{margin:0;height:5.3125rem;display:grid;place-items:center;font-size:var(--type-dense);color:var(--mix-ink-muted)}
@@ -35,6 +39,18 @@
         <State Label="Off"><ChoiceChips Items="@One("S28")" Disabled="true" /></State>
         <State Label="Picked and off"><ChoiceChips Items="@One("S20")" Values="@Just("S20")" Disabled="true" /></State>
     </States>
+</Section>
+
+<Section Title="Four that look alike">
+    <div class="scroll"><table class="map pg-alike">
+        <thead><tr><th>Looks like</th><th>Press it and</th><th>It’s a</th></tr></thead>
+        <tbody>
+        <tr><td><Tag Words="Full song" /></td><td>nothing happens</td><td><a href="/Components/Tag">Tag</a>, saying what something is</td></tr>
+        <tr><td><ChoiceChips Items="@One("Full song")" /></td><td>it’s picked, or let go</td><td>chip, one of these</td></tr>
+        <tr><td><ListBar CountWords="4 charts" Filters="@([new AppliedFilter("Full song")])" /></td><td>that filter is gone</td><td>filter that’s on, in a <a href="/Components/ListBar">ListBar</a></td></tr>
+        <tr><td><Button Size="Size.Small">Show 4 charts</Button></td><td>something happens</td><td>small <a href="/Components/Button">Button</a></td></tr>
+        </tbody>
+    </table></div>
 </Section>
 
 <Section Title="Do and don’t">

@@ -1,0 +1,83 @@
+@using System.Security.Authentication
+@using ScoreTracker.Domain.Exceptions
+@using ScoreTracker.OfficialMirror.Contracts
+@using ScoreTracker.OfficialMirror.Contracts.Queries
+@inject IMediator Mediator
+@inject ILogger<PiuGameBox> Log
+
+<Dialog Id="@Id" Title="@Title" Size="LibrarySize.Small" Open="_isOpen" OpenChanged="HearOpen">
+    <ChildContent>
+        <div class="ac-piugame" inert="@_isRunning">
+            <LoginFields Value="_login" ValueChanged="login => _login = login" Error="@_refused" OnEnter="GoAsync" CanRemember="false" />
+            <p class="ac-note">@L["Your username and password go straight to piugame.com and are never stored."]</p>
+        </div>
+    </ChildContent>
+    <Foot>
+        <Button ClosesDialog="true" Disabled="_isRunning">@L["Cancel"]</Button>
+        <Button Kind="Kind.Primary" Disabled="!IsTyped" Busy="_isRunning" OnClick="GoAsync" data-do="piugame">@Yes</Button>
+    </Foot>
+</Dialog>
+
+<style>
+    .ac-piugame { display: grid; gap: 1rem; }
+    .ac-piugame .ac-note { margin: 0; font-size: var(--type-note); line-height: 1.45; text-wrap: pretty; color: var(--mix-ink-muted); }
+</style>
+
+@code {
+    private PiuLogin _login = new();
+    private string? _refused;
+    private bool _isOpen;
+    private bool _isRunning;
+
+    [Parameter] [EditorRequired] public string Id { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public string Title { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public string Yes { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public Func<PiuGameAccountIdentity, Task<bool>> OnSignedIn { get; set; } = null!;
+
+    private bool IsTyped => !string.IsNullOrWhiteSpace(_login.Username) && !string.IsNullOrWhiteSpace(_login.Password);
+
+    private void HearOpen(bool isOpen)
+    {
+        _isOpen = isOpen;
+        if (!isOpen) (_login, _refused) = (new PiuLogin(), null);
+    }
+
+    private async Task GoAsync()
+    {
+        if (_isRunning || !IsTyped) return;
+        (_isRunning, _refused) = (true, null);
+        var refused = await TryAsync(_login);
+        _isRunning = false;
+        if (refused == null) HearOpen(false);
+        else if (_isOpen) (_login, _refused) = (_login with { Password = string.Empty }, refused);
+    }
+
+    private async Task<string?> TryAsync(PiuLogin login)
+    {
+        try
+        {
+            var identity = await Mediator.Send(new GetPiuGameAccountIdentityQuery(login.Username, login.Password));
+            return await OnSignedIn(identity) ? null : L["Account: That didn’t work."];
+        }
+        catch (InvalidCredentialException)
+        {
+            return L["piugame.com didn’t take that username and password."];
+        }
+        catch (NoGameAccountAssociatedException)
+        {
+            return L["Your account is not associated with a game profile yet. Play a game on your account first, then try again."];
+        }
+        catch (Exception problem) when (problem is HttpRequestException or TaskCanceledException)
+        {
+            return L["Could not reach PIUGAME, try again later"];
+        }
+        catch (Exception problem)
+        {
+            Log.LogError("Asking PIUGAME whose account it is failed with {Problem}", problem.GetType().Name);
+            return L["Account: That didn’t work."];
+        }
+    }
+}

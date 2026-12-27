@@ -1,0 +1,14 @@
+<div class="pg-two">
+    <Panel><div class="pg-under">
+        <HeroNumber Label="PUMBILITY" Value="17,737.55" Ink="HeroInk.Gold" Note="Up 397 since 29 July" />
+        <GraphCard Title="Since July" Size="Size.Small" Help="@("Your PUMBILITY at the end of each week.")">
+            <LineGraph Label="PUMBILITY, by week" Series="SampleGraphs.YourPumbility" XAxis="SampleGraphs.Weeks" YAxis="SampleGraphs.Pumbility" />
+        </GraphCard>
+    </div></Panel>
+    <Panel><div class="pg-under">
+        <HeroNumber Label="World" Value="@($"#{754}")" Note="Up 55 places since July" />
+        <GraphCard Title="Since June" Size="Size.Small" Help="@("Your place at the end of each week. Up is better.")">
+            <LineGraph Label="Place in the world, by week" Series="SampleGraphs.YourPlace" XAxis="SampleGraphs.WeeksSinceMidJuly" YAxis="SampleGraphs.Places" />
+        </GraphCard>
+    </div></Panel>
+</div>

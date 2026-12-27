@@ -101,7 +101,7 @@ internal sealed class RecapPlayerBuilder
     public RecapPlayerBuilder Played(Chart chart, DateTimeOffset at, bool hasADate = true, int? score = 950_000,
         bool isBroken = false, MixEnum mix = MixEnum.Phoenix2)
     {
-        return Played(new[] { new RecapPlay(chart, at, hasADate, score, null, isBroken, false, false, false, null) },
+        return Played(new[] { new RecapPlay(chart, at, hasADate, score, null, isBroken, false, false, false, null) { IsFromAnImport = true } },
             mix);
     }
 

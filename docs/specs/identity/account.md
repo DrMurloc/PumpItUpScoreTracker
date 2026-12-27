@@ -327,16 +327,20 @@ open Ways to sign in whatever else it says.
 
 | Setting | Opened by | Stated by |
 |---|---|---|
-| Your name and picture | `open=name` | ACCOUNT-003, ACCOUNT-005, ACCOUNT-024 |
+| Your name and picture | `open=name` | AVATAR-004, ACCOUNT-003, ACCOUNT-005, ACCOUNT-024 |
 | Who can see you | `open=visibility` | ACCOUNT-008, ACCOUNT-024 |
 | Community tools | `open=tools` | ACCOUNT-009 |
-| Hardmode, RISE songs | `tab=profile`, the Profile tab, which also holds the avatar | this spec, and AVATAR-004 |
+| Hardmode, RISE songs | `tab=profile`, the Profile tab | ACCOUNT-007, ACCOUNT-018 |
 | Your data | `open=data` | ACCOUNT-010, ACCOUNT-025 |
 | Undo an import, in Your data | `open=undo`, `/Account/Data/Undo` | UNDO-005 |
-| Your peers, Score colors and glow | `tab=peers`, the Peers & score colors tab | PEERS-001 |
+| Delete scores and other data, in Your data | `open=delete`, `/Account/Data/Delete` | DELDATA-001 |
+| Delete your account, in Delete scores and other data | `open=leave` | DELDATA-010 |
+| Your peers | `open=peers`, `tab=peers` | PEERS-001 |
+| Score colors and glow | `open=colors` | PEERS-001 |
 | Site colors | `open=theme` | THEME-003 |
 | Language | `open=language` | LANG-007 |
-| Ways to sign in | `tab=signin`, the Sign-In Methods tab | SIGNMETH-001 |
+| Ways to sign in | `open=signin`, `tab=signin` | SIGNMETH-001 |
+| Merge another account, in Ways to sign in | `open=merge`, `/Account/Merge` | MERGE-001 |
 | For your own programs | `open=api`, `tab=api` | ACCOUNT-013 |
 
 #### Scenario: a link from before
@@ -440,8 +444,8 @@ first and as long as its count of records, with the count beside it, and with no
 fills this.". Under it the setting MUST offer, in this order, "Download Scores" and "Upload XX Scores" (see
 ACCOUNT-010), the player's three newest imports and play sessions as Undo an import lists them (see UNDO-005), each
 with an Undo that opens it there, "All {n} of them", which opens Undo an import, and "Manage or delete my data", which
-opens `/Account/Data/Delete`. With no stored session it MUST say "Nothing to undo yet. Every import and play session
-shows up here, and you can take any of them back." in their place.
+opens Delete scores and other data (see DELDATA-001). With no stored session it MUST say "Nothing to undo yet. Every
+import and play session shows up here, and you can take any of them back." in their place.
 
 #### Scenario: undoing the newest import
 - **GIVEN** PlayerNine's newest stored session is an import on Phoenix 2

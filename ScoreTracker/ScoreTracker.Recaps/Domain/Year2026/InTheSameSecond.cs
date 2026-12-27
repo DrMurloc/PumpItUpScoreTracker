@@ -22,7 +22,7 @@ internal static class InTheSameSecond
     {
         return year.Phoenix2.DatedPlays.Where(counts)
             .Where(play => year.Crowd.Together.OthersAtTheSameMoment(year.Person, play)
-                .Any(other => other.ChartId == play.Chart.Id && goesWith(play, other)))
+                .Any(other => other.Finish.ChartId == play.Chart.Id && goesWith(play, other.Finish)))
             .OrderByDescending(play => (int)play.Chart.Level);
     }
 }

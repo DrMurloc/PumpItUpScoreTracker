@@ -10,7 +10,7 @@
         @if (Left > 0)
         {
             <Button Busy="Busy" OnClick="() => PageChanged.InvokeAsync(Page + 1)">@L["Show {0} more", Math.Min(PerPage, Left).ToString("N0")]</Button>
-            <span class="of">@L["{0} of {1}", (Count - Left).ToString("N0"), Count.ToString("N0")]</span>
+            <span class="of">@L["Library: {0} of {1}", (Count - Left).ToString("N0"), Count.ToString("N0")]</span>
         }
         else
         {

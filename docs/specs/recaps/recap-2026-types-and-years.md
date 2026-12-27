@@ -139,7 +139,7 @@ number MUST be that badge's.
 ### Requirement: Y26TYPE-008 A type stays while its badge holds
 A type MUST stay a player's for as long as they hold the badge behind it, even when another type has come to add up to
 more, until the recap is final. Two things MUST change it all the same: coming to hold Pump Mashter, and a release
-that changes the rules (see DECK-005). A Wild Card with no badge behind it MUST be chosen anew each time.
+that changes the rules (see DECK-027). A Wild Card with no badge behind it MUST be chosen anew each time.
 
 #### Scenario: a close race
 - **GIVEN** PlayerNine is a Grinder through This Isn't Over, and after Saturday's import a Hipster's badges add up to more while they still hold This Isn't Over
@@ -168,7 +168,7 @@ as the first row of the table that fits them says.
 The Crossover MUST be the year of a player with a score on a pad mix on record, in any year, who has either 50 charts
 or more on Rise this year, Rise Arcade counted in, and more than on Phoenix and Phoenix 2 together, or charts on Rise
 this year and none on a pad. A best score on Phoenix 2 MUST count as a chart on a pad this year, also when no play of
-it is on record.
+it is on record, and an old collection on Phoenix (see Y26-023) MUST NOT.
 
 #### Scenario: hands only, since September
 - **GIVEN** PlayerEleven's last pad score is an XX pass from 2022, and they have 14 charts on Rise this year and nothing else
@@ -283,9 +283,10 @@ is true, the first of the second table that fits MUST be theirs. A player was la
 score of theirs there was played or came in.
 
 Of the charts they passed this year, no more MUST count as passed for the first time than their pass count grew by,
-from that day to the last one of their rating history in the year. The others MUST count as passed before, and those
-without a score on record from before 2026 as old scores beaten: until July 2026 only the best score on a chart was
-kept, at its latest date, so an old pass they beat this year looks like a new one.
+from that day to the first one of their rating history that isn't before their last score of the year there, one in
+January included, or else to the last one in the year. The others MUST count as passed before, and those without a
+score on record from before 2026 as old scores beaten: until July 2026 only the best score on a chart was kept, at its
+latest date, so an old pass they beat this year looks like a new one.
 
 | Kind | True when | They stand out by |
 |---|---|---|
@@ -312,12 +313,17 @@ kept, at its latest date, so an old pass they beat this year looks like a new on
 - **WHEN** their recap is worked out
 - **THEN** 15 count as passed for the first time and 45 as old scores beaten, and their year is The Upgrade
 
+#### Scenario: home for the holidays, imported in January
+- **GIVEN** PlayerTwentyOne's Phoenix rating history has a day on 20 December 2025, with 412 passes, and then one on 9 January 2027, with 427, after an import that brought 60 passes from 2026, none of them with an older score on record
+- **WHEN** their recap is worked out
+- **THEN** 15 count as passed for the first time and 45 as old scores beaten
+
 ### Requirement: Y26TYPE-018 A kind of year stays while it's true
 A kind of year MUST stay a player's for as long as what made it theirs is still true, its row in Y26TYPE-011 with
 Y26TYPE-013, or its row in Y26TYPE-014 or Y26TYPE-017, even when they have come to stand out more in another, until
 the recap is final. A row for everybody else is never what makes a kind theirs: The Last Dance, and The Debut of the
 last row in Y26TYPE-014, MUST give way to the first other kind that fits. A release that changes the rules MUST choose
-it anew (see DECK-005), and coming to fit The Crossover MUST change it.
+it anew (see DECK-027), and coming to fit The Crossover MUST change it.
 
 #### Scenario: another true thing
 - **GIVEN** PlayerNineteen's year is The Rebuild, and Sunday's import takes them higher among those for whom The Marathon is true, while half their charts are still old ones

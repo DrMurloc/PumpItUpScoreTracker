@@ -9,12 +9,15 @@ using ScoreTracker.Communities.Contracts.Queries;
 using ScoreTracker.CommunityTools.Contracts;
 using ScoreTracker.CommunityTools.Contracts.Queries;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Models.Titles;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Contracts;
 using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.Leaderboards.Contracts;
 using ScoreTracker.Leaderboards.Contracts.Queries;
+using ScoreTracker.PlayerProgress.Contracts;
+using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.Rivals.Contracts;
 using ScoreTracker.Rivals.Contracts.Queries;
 using ScoreTracker.ScoreLedger.Contracts;
@@ -53,8 +56,12 @@ public abstract class AccountTestBase : ComponentTestBase
 
     protected PendingAccountDeletion? Leaving { get; set; }
 
+    protected List<AccountMergeRecord> Merges { get; } = new();
+
     protected User Me { get; set; } = new(MyId, Name.From("NIGHTJAR"), true, Name.From("NIGHTJAR #0001"),
         new Uri("https://example.invalid/nightjar.png"), Name.From("Brazil"));
+
+    protected User TheMaintainer => Me with { Id = Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713") };
 
     protected AccountTestBase()
     {
@@ -76,6 +83,7 @@ public abstract class AccountTestBase : ComponentTestBase
             .ReturnsAsync(() => Logins.Select(login => new ExternalLoginRecord(login, "made-up")).ToArray());
         Mediator.Setup(m => m.Send(It.IsAny<GetUserApiTokenQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => Token);
         Mediator.Setup(m => m.Send(It.IsAny<GetPendingAccountDeletionQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => Leaving);
+        Mediator.Setup(m => m.Send(It.IsAny<GetActiveAccountMergesQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => Merges.ToArray());
         Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<ScoreTracker.SharedKernel.Models.Chart>());
         Mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
@@ -91,16 +99,29 @@ public abstract class AccountTestBase : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetBoardAroundYouQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IRequest<BoardAroundYou> query, CancellationToken _) => Board with { SeesYou = ((GetBoardAroundYouQuery)query).IsPublic || ((GetBoardAroundYouQuery)query).Eyes.Whose != WhoseEyes.Anyone });
         Mediator.Setup(m => m.Send(It.IsAny<GetPeerSourceCatalogQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(PeerSourceCatalog.Empty);
+        Mediator.Setup(m => m.Send(It.IsAny<GetTop50ForPlayerQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
+        Mediator.Setup(m => m.Send(It.IsAny<GetMyPeersInCountsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(PeersInCounts.Empty);
+        Mediator.Setup(m => m.Send(It.IsAny<GetPeerStandingsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<Guid, PeerStanding>());
+
+        Answer<GetPlayerStatsQuery, PlayerStatsRecord>(query => new PlayerStatsRecord(MyId, 0, 1, 0, 0, 0, query.Mix == MixEnum.Phoenix2 ? 17_738.42 : 18_326, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1));
+        Answer<GetTitleProgressQuery, IEnumerable<TitleProgress>>(_ => Array.Empty<TitleProgress>());
+        Answer<GetPlayerFolderLevelsQuery, IEnumerable<FolderLevelRecord>>(_ => Array.Empty<FolderLevelRecord>());
 
         Services.AddSingleton<TimeProvider>(Clock);
         Services.AddSingleton(Mock.Of<IUserRepository>(u => u.GetCountries(It.IsAny<CancellationToken>()) == Task.FromResult(Enumerable.Empty<CountryRecord>())));
         Services.AddMemoryCache();
         Services.AddSingleton<AccountProofService>();
+        Services.AddSingleton<LeftForThePlayer>();
         this.RenderInteractive();
         Script = JSInterop.SetupModule("./js/account.js");
         Script.Mode = JSRuntimeMode.Loose;
         TheWindowIs(wide: true);
         Toggles.Set(FeatureToggle.AccountPage, FeatureState.Live);
+    }
+
+    protected void Answer<TAsked, TAnswer>(Func<TAsked, TAnswer> answer) where TAsked : IRequest<TAnswer>
+    {
+        Mediator.Setup(m => m.Send(It.IsAny<TAsked>(), It.IsAny<CancellationToken>())).ReturnsAsync((IRequest<TAnswer> asked, CancellationToken _) => answer((TAsked)asked));
     }
 
     protected static LeaderboardRow Row(int place, string name, PlayerFigures figures, string? country = null) => new(place,

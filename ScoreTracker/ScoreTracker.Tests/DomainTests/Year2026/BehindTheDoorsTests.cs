@@ -273,6 +273,7 @@ public sealed class BehindTheDoorsTests
         var deck = new EverybodyBuilder().With(player, far, close, stranger).WithACommunityOf(player, far, close).WorkedOut().Recaps[player.Id].Deck;
 
         Assert.Equal([close.Id, far.Id], deck.Known);
+        Assert.Equal(deck.Known.ToHashSet(), Assert.Single(deck.KnownFrom).Value.ToHashSet());
         Assert.Subset(deck.EverybodyInIt().ToHashSet(), deck.Known.ToHashSet());
     }
 }

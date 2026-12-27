@@ -1,7 +1,13 @@
 namespace ScoreTracker.Recaps.Contracts;
 
 [ExcludeFromCodeCoverage]
-public sealed record Somebody(Guid Id, PlayerType2026? Type);
+public sealed record Somebody(Guid Id, PlayerType2026? Type)
+{
+    public static Somebody Unnamed(PlayerType2026? type)
+    {
+        return new Somebody(Guid.Empty, type);
+    }
+}
 
 public static class People
 {

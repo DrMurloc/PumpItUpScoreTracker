@@ -27,7 +27,7 @@
 .piu-deck[data-size=reel] .top>b{display:flex;padding:.08em .25em;border-radius:3px;font:inherit;font-variant-numeric:tabular-nums;white-space:nowrap}
 .piu-deck[data-size=reel] .top>.you{background:var(--you);color:var(--mix-bg)}
 .piu-deck[data-size=reel] .top>.day{position:absolute;right:0;top:1.7em;background:var(--chip-back)}
-.piu-deck[data-size=reel] .top>.day:lang(ja){font-size:.9em}
+.piu-deck[data-size=reel] .top>.day:lang(ja){font-size:.92em}
 .piu-deck[data-size=reel] .facts{position:absolute;inset:auto 4px 4px;justify-content:flex-end;gap:.2em;font-size:.875em;text-shadow:0 1px 3px var(--mix-bg)}
 .piu-deck[data-size=reel] .n{display:flex;white-space:nowrap}
 .piu-deck[data-size=reel] .piu-sign>.piu-icon{width:1em;height:1em}

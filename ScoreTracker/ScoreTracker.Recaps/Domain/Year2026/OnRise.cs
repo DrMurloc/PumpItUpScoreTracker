@@ -10,7 +10,7 @@ internal static class OnRise
     private const int PeopleOfATopScore = 3;
     private const int GoodScore = 800_000;
 
-    public static RiseSlide? Of(TheirYear year, WhatHappened what, IReadOnlyDictionary<MixEnum, BestPasses> everybodys)
+    public static RiseSlide? Of(TheirYear year, WhatHappened what, Others others)
     {
         if (year.ChartsOnRise < (year.IsOnRiseAlone ? 1 : ChartsToTell)) return null;
 
@@ -21,7 +21,8 @@ internal static class OnRise
             .ThenBy(passed => passed.Chart.FullName(), StringComparer.Ordinal).ToArray();
         if (scores.Length == 0) return null;
 
-        var top = scores.Select(passed => (passed.Chart, Top: TopScoreOf(passed.Score, year, everybodys[passed.Score.Mode])))
+        var bestPasses = year.OnAKeyboard.ToDictionary(mix => mix.Mix, others.BestPassesOn);
+        var top = scores.Select(passed => (passed.Chart, Top: TopScoreOf(passed.Score, bestPasses[passed.Score.Mode])))
             .Where(passed => passed.Top != null)
             .OrderByDescending(passed => (int)passed.Chart.Level).ThenBy(passed => passed.Top!.Others)
             .ThenBy(passed => passed.Chart.FullName(), StringComparer.Ordinal).DistinctBy(passed => passed.Chart.Id)
@@ -41,12 +42,10 @@ internal static class OnRise
             .Select(passed => passed.Chart.Id).Distinct().Count();
     }
 
-    private static TopScore? TopScoreOf(ScoreOnRise score, TheirYear year, BestPasses everybodys)
+    private static TopScore? TopScoreOf(ScoreOnRise score, BestPassesOfOthers others)
     {
-        var others = everybodys.People(score.ChartId, year.Year.Person);
-        return others + 1 >= PeopleOfATopScore && everybodys.HasNothingAbove(score.ChartId, score.Score, year.Year.Person)
-            ? new TopScore(score, others)
-            : null;
+        var people = others.People(score.ChartId);
+        return people + 1 >= PeopleOfATopScore && others.HasNothingAbove(score.ChartId, score.Score) ? new TopScore(score, people) : null;
     }
 
     private static BothWays? BothWaysOf(IReadOnlyList<PassedBothWays> charts)

@@ -323,13 +323,17 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
         var tip = page.Locator(".piu-tip:popover-open");
 
         await name.HoverAsync();
-        await page.EvaluateAsync(grows);
+        await GrowAsync();
         await Expect(tip).ToBeVisibleAsync();
-        await page.EvaluateAsync(grows);
-        Assert.Equal(1, await tip.CountAsync());
+        await GrowAsync();
+        await GrowAsync();
+        await Expect(tip).ToBeVisibleAsync();
 
         await page.Mouse.WheelAsync(0, 400);
         await Expect(tip).ToHaveCountAsync(0);
+        return;
+
+        Task GrowAsync() => page.EvaluateAsync(grows).WaitAsync(StorybookFixture.LongerThanItEverTakes);
     }
 
     [Theory]

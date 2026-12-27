@@ -40,23 +40,28 @@ In `ScoreTracker/`:
 2. **Its look.** `bring.js <group>.css` brings the mock's stylesheet without its comments, and says which colors in it
    still need a token.
 3. **Its script,** by hand, only what the component needs. Words come from the site, not from the script.
-4. **The examples.** Their text is plain English, no `L`. A link goes to `#`. Players and scores are made up
+4. **Its words** go through `L[...]`, and land in all nine language files with the component
+   ([LOCALIZATION.md](LOCALIZATION.md)). Only an epic that's still behind its toggle may wait: it lists its own folders
+   and files in `WaitingForLanguages`. **A word the site has with another meaning gets an entry of its own,** with a name
+   in front. `L["Clear"]` empties a box and `L["Table: Clear"]` lets go of a number, and most languages need two words
+   for that. Its English is "Clear" all the same, and that's what your tests expect.
+5. **The examples.** Their text is plain English, no `L`. A link goes to `#`. Players and scores are made up
    (STORY-008): take them from the `Sample…` classes.
-5. **The page.** Sections are `<Section Title>`, with `<Example Of="typeof(Examples.Button.Sizes)" Row="true" />`
+6. **The page.** Sections are `<Section Title>`, with `<Example Of="typeof(Examples.Button.Sizes)" Row="true" />`
    inside. The looks are `Center`, `Row`, `Grid`, `Flush`, `Plain`, `Narrow`, `Phone`, `Tall` and `NoCode`. States are
    `<States>` and `<State Label>`, with `data-force="hover"`, `active` or `focus` to hold one still. Pairs are `<Duo>`,
    `<Do>` and `<Dont>`. Styles only this page needs go in a `<style>` at its top, with names that begin with `pg-`. The
    small picture for the Overview is `Picture`, at the end of the page.
-6. **Live** only if it needs the server: `Live="true"` on the example. The rest is done: it's a grey shape of its own
+7. **Live** only if it needs the server: `Live="true"` on the example. The rest is done: it's a grey shape of its own
    size until the connection is up, and nobody can press it before.
-7. **What waits for another part** gets a line on the waiting list: the page, some of its words, and the names it waits
+8. **What waits for another part** gets a line on the waiting list: the page, some of its words, and the names it waits
    for. When that part arrives, the test fails and says what to bring.
-8. **Other pages stay as they are.** The site's menu loads the library on every page, so nothing of yours may start by
+9. **Other pages stay as they are.** The site's menu loads the library on every page, so nothing of yours may start by
    itself where nobody uses it. `same-menu.js` compares the menu with your styles and without, and `same-pages.js`
    compares two dumps of the site's own pages.
-9. **Compare.** `compare.js` lists every part that differs from the mock in size, color or font, and puts both pages in
-   one picture. Look at 390 and 1280 pixels, in all five mixes, in both engines. It leaves out the small picture on the
-   Overview, so look at that yourself.
+10. **Compare.** `compare.js` lists every part that differs from the mock in size, color or font, and puts both pages in
+    one picture. Look at 390 and 1280 pixels, in all five mixes, in both engines. It leaves out the small picture on the
+    Overview, so look at that yourself.
 
 ## A playground
 
@@ -101,6 +106,9 @@ what the code leaves out.
   `Pages/Overlays/KeyDialog.razor` does, drawn with `<LiveExample Name="…" @rendermode="…" />`.
 - **`WorksWith` on the story** says at the foot of the page what the part needs: `TheBrowser`, `TheScript` or
   `TheConnection`. Without it, it says plain HTML.
+- **An example that begins by itself:** `data-begins-by="<selector>"` around it presses that once it's live, and
+  `data-begins="gar"` types that into its search. The page suite waits for the answers.
+- **An example with a Save bar** stands in a `<div data-page>`, or the bar holds the storybook's own links.
 - **The bar above the page.** A mix, a width, double text, no color and less motion work by themselves. For **long
   words**, a name or a song carries `translate="no"` and stays. For **no connection**, whatever works without the server
   says `data-local`.
@@ -182,9 +190,38 @@ page may have lost its picture, and the copy would stay without one.
 - **A list that waits, is empty or failed.** `Load.First` draws grey shapes. Nothing in it is an `EmptyState`. Failed is
   a `Notice` with `Tone.Danger` and "Try again", in the list's place. No component shows its empty look while it waits
   (LIB-010).
+- **The bar above a list is a `ListBar`** with a `FilterPanel` in it. The page does the counting and hands in words and
+  numbers: no part of the bar sees the list. One list of `AppliedFilter` makes the chips, the number on Filters and the
+  `EmptyState` that names the filter in the way. `Field` is a field's `data-field` in the panel, which opens there.
+- **What takes a filter off is `EventCallback.Factory.Create(this, …)`,** so the page is drawn again. With `Href`,
+  `SortHref` and `ClearHref` in place of handlers, all of the bar works on a plain page.
+- **Filters and the order go into the page's `Dock` by themselves,** where a `PageFrame` is around both. Give the `Dock`
+  only its `Main`.
 - **A moment is a `Time`,** also in a row's note or a page head. The page hands over the `DateTimeOffset` and never
   writes a date. To see a page as somebody else, put it in `lang="ko" data-zone="Asia/Seoul"`.
 - **What stays as it was left:** `RememberAs` on a Fold or a Notice. It's kept in the browser.
+
+**Tables and graphs**
+
+- **Numbers to compare or sort are a `Table<T>`** with a list of `Column<T>`. The first column stays, the others leave
+  in the order of `Drop`, and the table works out when. Hand a number in as a number, `score => score.Number`: it gets
+  its thousands, and one that's missing is a dash. A cell with more than words in it is `score => @<b>…</b>`.
+- **A head that sorts is drawn by `Sorting`,** in a table and in a list of charts.
+- **A graph stands in a `GraphCard` and tells it what it shows.** The card makes the table, the key and the line for one
+  point from that, so nothing is typed twice. A point nobody has is `null`, and with too few of them the card's `TooFew`
+  says what's missing.
+- **A name finds its numbers by what it is, never by its place.** A line has its own name, and a key you hand in for it
+  has the same one: with `On` it can be pressed. A piece of a bar finds its key by its color, so an empty piece can stay
+  away. What no key names is called "Other".
+- **What can't be matched is an error, not a guess:** more or fewer points than the axis has steps, days that aren't in
+  their order, two keys of one color, and a bar in pieces that doesn't start at zero. Days stand as far apart as they
+  are.
+- **How an axis writes its numbers is a function:** `Written.Cents`, `Written.Place`, or one of yours. Without `From`
+  and `To`, or where a number is past them, a line finds round numbers by itself.
+- **A new kind of graph** inherits `GraphBase` and says its numbers in `NumbersWith`. The styles of a bar cut in parts
+  and of a spread are in the mock already. `bring.js` leaves them out until somebody takes them off its `LATER`.
+- **On a page of the storybook,** `data-reads-at="4"` on a card holds its fifth point, and `data-as="table"` shows its
+  numbers.
 
 **The game**
 
@@ -225,9 +262,36 @@ page may have lost its picture, and the copy would stay without one.
 - **Nothing is written into a box somebody types in.** From the first letter until the reader leaves or presses Enter,
   the component keeps the page's text aside (the event `writing`). Do it in the component, not in the script: putting
   the reader's text back afterwards moves the cursor and doubles a Korean letter.
+- **`Typed<T>` holds what's in a box,** for every part somebody types in. Make it with how your value is written:
+  `Take(Value)` in `OnParametersSet`, `Hear(text)` on the change, `Hear(writing)` on `writing`, `Tell(value)` right
+  before you hand it to the page, and `Put(text)` for a text of your own. `Judge(words)` gets what's wrong right now.
 - **An error waits until the reader has left.**
 - **A `TextField` that's called a password says `autocomplete` itself.** A piugame login is `LoginFields`, which stays
   on the page while something runs: drawn anew, its password box is empty.
+
+- **A box can send 16,000 letters, on a page anybody may open.** What you do with them on the server may cost no more
+  than their length: nothing for each pair of words, nothing that's made again for each row.
+- **What a box finds wrong by itself, the page never hears.** Its frame says `data-error="itself"` (from
+  `IsWrongByItself`), and a Save bar stops there.
+
+**A search**
+
+- **One way of searching for every list:** `Finder<T>` asks after a pause and drops an older answer, and
+  `Closest.Among(rows, words)` puts the closest first and marks the letters. `SearchPicker` and `Board` stand on the
+  same two. They look at the first 100 letters, and that's what the page's own `Search` or `Find` gets.
+- **A `Found<T>` with a `Why` is grey** and says it.
+
+**One Save**
+
+- **The `SaveBar` stands in a `PageFrame`'s `Foot`, and the page counts** the changes and the problems. `OnSave` is
+  awaited: when it throws, the bar says so and keeps the changes. `OnUndo` puts your form back.
+- **While there's a problem, nothing is saved.** Take it back when its field changes, not with the next save.
+- **A way out that isn't a link** gets `data-leaves`, or goes through `PIU.mayLeave(pressed, go)`. Anything else the
+  reader has to answer before a save gets `data-problem`.
+- **A press that changes the form without an `input` or a `change` event** goes into `A_PICK` in `pickers.js`, or the
+  bar doesn't ask right after it.
+- **A `DangerForm` takes the tick back at any press on what there is to pick from.** Set `Loses` as soon as you know the
+  pick, or say `Busy` while you count.
 
 **A choice**
 
@@ -250,8 +314,10 @@ It finds your page by itself, in `Stories`, and opens it at 1280 and 390 pixels,
 needs no Docker.
 
 - **Run what your change touches:** `dotnet test ScoreTracker/ScoreTracker.Tests.E2E --filter
-  "FullyQualifiedName~ThatTest"`. The whole suite is the pipeline's, split over five machines by the names in
-  `azure-pipelines.yml`.
+  "FullyQualifiedName~ThatTest"`. One page is `"DisplayName~%22Table%22"`, quotes and all: `Score` alone is in the name
+  of every test. The whole suite is the pipeline's, split over five machines by the names in `azure-pipelines.yml`.
+- **In another language:** `LOOK_IN=ko-KR` in front of the command. Do it once for each language when your component
+  has new words, in Chrome (`&DisplayName~Chrome`). Its one false alarm is the mix picker's name in Japanese.
 - **It says** "Button at 390 pixels in Safari's engine: a finger has only 20 by 30 pixels: `<button …>` “x”, under
   “Sizes”". The words are in `Look/`, which runs inside the page.
 - **It looks for** errors, requests to the internet, live examples that never come up, what sticks out of its example or
@@ -306,6 +372,10 @@ list uses it again: `NextRowTests` takes yours with two lines.
 
 - **`class` on a library component is overwritten by its own.** Put an element around it.
 - **The link is `<TextLink>`,** because `<link>` is an HTML element that can't hold anything.
+- **Beside a named slot the rest needs its name too:** with `<Lead>` or `<Foot>` in a `GraphCard`, the graph goes into
+  `<ChildContent>`.
+- **Razor inside Razor goes one deep.** A column whose cell is `@<b>…</b>` can't be written in an attribute of something
+  that's `@<…>` itself. Give the columns a line in `@code`.
 - **A page of the storybook can't be called like its component,** or it draws itself. That's why it's `ButtonPage`.
 - **`@media` and `@container` in a page's `<style>` are `@@media` and `@@container`.** `#000` in there trips the test on
   colors, and so does "#754" anywhere: write the place as a number of its own.
