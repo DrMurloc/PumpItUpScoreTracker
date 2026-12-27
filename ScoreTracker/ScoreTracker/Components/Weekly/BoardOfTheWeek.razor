@@ -29,7 +29,7 @@
     <Foot>
         @if (_before.Length > 0)
         {
-            <EarlierScores Scores="_before" Mix="Mix" Title="@L["Best scores from before"]" Groups="Whose.All" NoteIn="_whose" />
+            <EarlierScores Scores="_before" Mix="Mix" Title="@L["Best scores from before"]" Groups="Whose.All" NoteIn="_whoseBests" />
         }
         @foreach (var (many, whose) in Whose.All.Each(group => Whose.BoardIn(group?.Id, Id).PlayersBefore))
         {
@@ -62,7 +62,7 @@
     private Entry[] _rows = [];
     private ScoreTracker.Components.Column<Entry>[] _columns = [];
     private EarlierScore[] _before = [];
-    private IReadOnlyDictionary<string, string> _whose = new Dictionary<string, string>();
+    private IReadOnlyDictionary<string, string> _whoseBests = new Dictionary<string, string>();
     private Entry? _waiting;
     private RenderFragment? _underYou;
     private RenderFragment? _everybody;
@@ -99,7 +99,7 @@
         _eyebrows = Groups.ToDictionary(group => group, group => OverIn(group));
         _rows = Rows();
         _before = Before();
-        _whose = Whose.All.All.ToDictionary(group => group.Id, group => L["{0}, not on this week’s board", group.Id == WeekInGroups.Everyone ? L["People you know"] : group.Name].Value);
+        _whoseBests = Whose.All.All.ToDictionary(group => group.Id, group => L["{0}, not on this week’s board", group.Id == WeekInGroups.Everyone ? L["People you know"] : group.Name].Value);
     }
 
     private EarlierScore[] Before()

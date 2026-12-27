@@ -103,7 +103,7 @@ public sealed class BestsFromBeforeTests(StorybookFixture storybook) : IClassFix
 
     [Theory]
     [Trait("Verifies", "WEEKPAGE-016")]
-    [MemberData(nameof(InEveryLanguage))]
+    [MemberData(nameof(InEightLanguages))]
     public async Task WhereYourBestWouldBeIsWholeUnderTheNameOnANarrowPhone(string language, string words, Engine engine)
     {
         await OpenAsync(engine, 360);
@@ -122,7 +122,7 @@ public sealed class BestsFromBeforeTests(StorybookFixture storybook) : IClassFix
         Assert.Empty(cut);
     }
 
-    public static TheoryData<string, string, Engine> InEveryLanguage()
+    public static TheoryData<string, string, Engine> InEightLanguages()
     {
         var rows = new TheoryData<string, string, Engine>();
         foreach (var (language, words) in new[]
