@@ -25,8 +25,9 @@
   };
 
   const partsOf = plot => {
-    if (!plot.firstElementChild) plot.append(...['glow', 'house', 'picture', 'own', 'up'].map(className => Object.assign(document.createElement(className === 'picture' ? 'canvas' : 'span'), { className })));
-    const [glow, house, picture, own, up] = plot.children; return { glow, house, picture, own, up };
+    const made = (name, className) => Object.assign(document.createElement(name), { className });
+    if (!plot.firstElementChild) { plot.append(made('span', 'now'), made('span', 'house'), made('canvas', 'picture')); plot.firstElementChild.append(made('span', 'own')); }
+    const [now, house, picture] = plot.children; return { now, house, picture, own: now.firstElementChild };
   };
   const read = sky => {
     const state = skies.get(sky) ?? skies.set(sky, {}).get(sky), isDark = sky.dataset.load !== undefined, given = +(sky.dataset.at ?? 0), listIn = (el, what) => JSON.parse(el.dataset[what] ?? '[]');
@@ -67,7 +68,7 @@
   const LANDS = [{ opacity: 0, translate: '0 1.75rem' }, { opacity: 1, translate: '0 0', filter: 'brightness(1)', offset: .55 }, { filter: 'brightness(1.35)', offset: .7 }, { opacity: 1, translate: '0 0', filter: 'none' }], RISES = [{ opacity: 0 }, { opacity: 1 }];
   const land = lights => {
     const step = Math.min(60, 1500 / lights.length), late = { duration: 700, delay: 500, easing: 'ease-out', fill: 'backwards' };
-    return lights.sort((a, b) => a.turn - b.turn).flatMap(({ light, tower, isFirst }, i) => [light.animate(LANDS, { duration: 420, delay: i * step, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }), ...isFirst ? [tower.up.animate(RISES, late), tower.glow.animate(RISES, late)] : []]);
+    return lights.sort((a, b) => a.turn - b.turn).flatMap(({ light, tower, isFirst }, i) => [light.animate(LANDS, { duration: 420, delay: i * step, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }), ...isFirst ? ['::before', '::after'].map(pseudoElement => tower.now.animate(RISES, { ...late, pseudoElement })) : []]);
   };
 
   const draw = (sky, isOpened = false) => {
@@ -75,14 +76,12 @@
     const { s, l, shapes, tall } = isDark ? inTheDark(towers) : plan(towers, at, here), fits = tallest(towers, [{ tall }]).map((its, side) => its > talls[side] ? talls[side] / its : 1), isOther = state.drawn !== at, coming = [];
     if (isOther) { state.landing?.forEach(each => each.cancel()); state.landing = []; } state.drawn = at;
     towers.forEach((tower, i) => {
-      const { el, glow, house, own, up, lights, turns } = tower, shape = shapes[i], { old, fresh } = shape, place = rooms[tower.side], by = fits[tower.side], high = place.high * by; if (!place.wide) return;
+      const { el, now, house, lights, turns } = tower, shape = shapes[i], { old, fresh } = shape, place = rooms[tower.side], by = fits[tower.side], high = place.high * by; if (!place.wide) return;
       const pitch = high * l * shape.largeBy, gap = Math.min(place.air + .5, high * l * .22) * shape.largeBy, litHigh = shape.lit * high * l; paint(tower, shape, place, s * by, litHigh, state); if (isDark) return;
-      const under = shape.under * high * s, was = isOther && isOpened ? 0 : shown.get(own) ?? 0; shown.set(own, fresh); write(house, 'height', inPixels(tall[i] * high)); for (const each of [glow, up]) write(each, 'visibility', fresh ? 'visible' : 'hidden');
-      if (fresh) {
-        for (const [part, name, value] of [[glow, 'bottom', under], [glow, 'height', litHigh], [own, 'bottom', under], [own, '--light', pitch - gap], [own, '--between', gap], [up, 'bottom', under + litHigh]]) write(part, name, inPixels(value)); write(own, '--span', `${100 / shape.wide}%`); up.dataset.more = `+${figures.format(fresh)}`;
-      }
-      lights.forEach((light, j) => { write(light, 'visibility', j < fresh ? 'visible' : 'hidden'); if (j >= was && j < fresh) coming.push({ light, tower, turn: turns[old + j] ?? 0, isFirst: j === 0 }); });
-      if (at === here) PIU.lights.write(el.lastElementChild, says[fresh ? 1 : 0].replace('{0}', () => el.dataset.name).replace('{1}', figures.format(old + fresh)).replace('{2}', figures.format(fresh)));
+      const was = isOther && isOpened ? 0 : shown.get(now) ?? 0; shown.set(now, fresh); write(now, 'visibility', fresh ? 'visible' : 'hidden');
+      if (fresh) { for (const [name, value] of [['bottom', shape.under * high * s], ['height', litHigh], ['--light', pitch - gap], ['--between', gap]]) write(now, name, inPixels(value)); write(now, '--span', `${100 / shape.wide}%`); now.dataset.more = `+${figures.format(fresh)}`; }
+      lights.forEach((light, j) => { write(light, 'visibility', j < fresh ? 'inherit' : 'hidden'); if (j >= was && j < fresh) coming.push({ light, tower, turn: turns[old + j] ?? 0, isFirst: j === 0 }); });
+      if (at === here) { write(house, 'height', inPixels(tall[i] * high)); PIU.lights.write(el.lastElementChild, says[fresh ? 1 : 0].replace('{0}', () => el.dataset.name).replace('{1}', figures.format(old + fresh)).replace('{2}', figures.format(fresh))); }
     });
     if (isOpened && coming.length && sky.dataset.live !== undefined && !PIU.calm()) state.landing.push(...land(coming));
   };

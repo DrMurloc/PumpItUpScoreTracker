@@ -6,27 +6,27 @@
 .piu-skyline button.tower::after{content:"";position:absolute;inset:0 calc(50% - max(50%,.8125rem))}
 .piu-skyline .plot{position:relative;display:block;box-sizing:content-box;width:calc(100% - 4px);max-width:3.5rem;margin-inline:auto;height:calc(var(--h)*var(--tall,1));contain:size layout style;padding-bottom:1px;border-bottom:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
 .piu-skyline .plot>*{position:absolute;pointer-events:none}
-.piu-skyline :is(.glow,.up,.own>i){visibility:hidden}
 .piu-skyline .picture{inset:auto auto -5px -6px;width:calc(100% + 12px);height:calc(100% + 11px)}
 .piu-skyline .house{inset:auto 0 1px}
-.piu-skyline .glow{inset:auto -1rem 0;margin-bottom:-1rem;padding-bottom:2.25rem;box-sizing:content-box;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 46%,transparent),transparent)}
-.piu-skyline .own{inset:auto 0 0;margin-bottom:1px;scale:1 -1}
+.piu-skyline .now{inset:auto 0 0;margin-bottom:1px}
+.piu-skyline :is(.now,.own>i){visibility:hidden}
+.piu-skyline .now::before{content:"";position:absolute;inset:-1.25rem -1rem -1rem;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 46%,transparent),transparent)}
+.piu-skyline .now::after{content:attr(data-more);position:absolute;inset:auto -.5rem 100%;margin-bottom:1px;height:var(--say);font:700 var(--type-small)/var(--say) var(--font-display);font-variant-numeric:tabular-nums;text-align:center;color:color-mix(in srgb,var(--c) 22%,var(--mix-ink))}
+.piu-skyline .own{position:absolute;inset:0;scale:1 -1}
 .piu-skyline .own>i{float:left;width:calc(var(--span) - min(var(--air),1px));height:var(--light);margin:0 min(var(--air)*.5,.5px) var(--between);border-radius:min(2px,calc(var(--light)*.25));background:linear-gradient(0deg,color-mix(in srgb,var(--c) 6%,var(--mix-ink)),color-mix(in srgb,var(--c) 30%,var(--mix-ink)));box-shadow:0 0 .5rem -1px color-mix(in srgb,var(--c) 85%,transparent)}
-.piu-skyline .up{inset:auto -.5rem 0;margin-bottom:2px;height:var(--say);font:700 var(--type-small)/var(--say) var(--font-display);font-variant-numeric:tabular-nums;text-align:center;color:color-mix(in srgb,var(--c) 22%,var(--mix-ink))}
-.piu-skyline .up::before{content:attr(data-more)}
 .piu-skyline .sign{display:grid;place-items:center;height:1.625rem;--bubble:min(1.375rem,calc(94cqi/var(--of)))}
 .piu-skyline .sign>b{font:600 var(--type-small)/.95 var(--font-display);color:var(--mix-ink-muted);text-align:center;min-width:0}
 .piu-skyline .sign>b[data-type]{font:700 var(--type-body)/1 var(--font-display);color:color-mix(in srgb,var(--c) 62%,var(--mix-ink))}
 @container sky (min-width:42rem){
   .piu-skyline>.in{--h:6.75rem;--say:1.125rem;gap:var(--space-2)}
-  .piu-skyline .up{font-size:var(--type-dense)}
+  .piu-skyline .now::after{font-size:var(--type-dense)}
   .piu-skyline .sign{height:2rem;--bubble:1.75rem}
 }
 @container sky (min-width:68rem){
   .piu-skyline>.in{--h:13rem;--air:2px;--say:1.25rem;grid-template-columns:var(--beside);gap:var(--space-6);align-items:end}
   .piu-skyline>.in[data-one]{grid-template-columns:minmax(0,1fr)}
   .piu-skyline .sign{height:2.25rem;--bubble:1.875rem}
-  .piu-skyline .up{font-size:var(--type-body)}
+  .piu-skyline .now::after{font-size:var(--type-body)}
 }
 @media(max-height:32.5rem) and (orientation:landscape){
   .piu-skyline:not([data-load])>.in:not([data-one]){--h:4.75rem;grid-template-columns:var(--beside);gap:var(--space-4);align-items:end}

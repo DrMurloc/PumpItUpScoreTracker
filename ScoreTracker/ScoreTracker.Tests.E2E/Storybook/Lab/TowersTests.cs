@@ -53,11 +53,11 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
 
         var (own, towers) = (await Sky.EvaluateAsync<int>(LightsOn), await Tower().CountAsync());
 
-        Assert.Equal(await Sky.EvaluateAsync<int>("sky => [...sky.querySelectorAll('.up')].filter(up => up.checkVisibility({ visibilityProperty: true })).reduce((sum, up) => sum + +up.dataset.more, 0)"), own);
+        Assert.Equal(await Sky.EvaluateAsync<int>("sky => [...sky.querySelectorAll('.now')].filter(now => now.checkVisibility({ visibilityProperty: true })).reduce((sum, now) => sum + +now.dataset.more, 0)"), own);
         Assert.InRange(own, 1, 99);
         await Expect(Sky.Locator("canvas")).ToHaveCountAsync(towers);
         Assert.Equal(0, await Sky.EvaluateAsync<int>(EveryStepBackAndWhatItAddsOrTakesAway));
-        await Expect(Tower("Single 17").Locator(".up")).ToHaveAttributeAsync("data-more", "+3");
+        await Expect(Tower("Single 17").Locator(".now")).ToHaveAttributeAsync("data-more", "+3");
     }
 
     [Theory]
@@ -88,7 +88,7 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
 
         await OpenStillAsync("AllAtOnce", engine, phone: true);
 
-        await Expect(Tower("Single 17").Locator(".up")).ToHaveAttributeAsync("data-more", "+83");
+        await Expect(Tower("Single 17").Locator(".now")).ToHaveAttributeAsync("data-more", "+83");
         Assert.Equal(768, await Sky.EvaluateAsync<int>(LightsOn));
         Assert.InRange(await Sky.EvaluateAsync<double>(Tallest), 40, few + 1);
         Assert.InRange((await Sky.BoundingBoxAsync())!.Height, 100, usual + 1);
@@ -142,9 +142,9 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
     {
         await OpenAsync("LiveTowers", engine);
         await PressAsync("read");
-        await Expect(Sky.Locator(".up:visible")).ToHaveCountAsync(0);
+        await Expect(Sky.Locator(".now:visible")).ToHaveCountAsync(0);
         await PressAsync("save");
-        await Expect(Sky.Locator(".up:visible")).Not.ToHaveCountAsync(0);
+        await Expect(Sky.Locator(".now:visible")).Not.ToHaveCountAsync(0);
         await Page.EvaluateAsync("() => Promise.all(document.getAnimations().map(each => each.finished))").WaitAsync(LongerThanItEverTakes);
         Assert.Equal(10, await Sky.EvaluateAsync<int>(LightsOn));
 
