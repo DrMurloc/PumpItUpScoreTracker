@@ -1,4 +1,5 @@
 @using System.Globalization
+@using Microsoft.Extensions.Localization
 @using ScoreTracker.Application.Commands
 @using ScoreTracker.ScoreLedger.Contracts
 @using ScoreTracker.ScoreLedger.Contracts.Commands
@@ -35,7 +36,7 @@
     }
     @if (_kept != null && _chosen.HasContributions)
     {
-        <p class="ac-given"><b>@L["On every mix"]</b> @foreach (var (item, name) in Contributions) {@if (_chosen.Contributions.HasFlag(item)) {<text><s>@L[name]</s> </text>}}</p>
+        <p class="ac-given"><b>@L["On every mix"]</b> @foreach (var (item, name) in Contributions) {@if (_chosen.Contributions.HasFlag(item)) {<text><s>@name(L)</s> </text>}}</p>
     }
 </SettingWindow>
 @if (_kept != null)
@@ -89,7 +90,7 @@
             <div class="ac-boxes">
                 @foreach (var (item, name) in Scores)
                 {
-                    <Checkbox @key="item" Label="@L[name]" Value="_chosen.Scores.HasFlag(item)" ValueChanged="on => Choose(_chosen.With(item, on))" Disabled="@(_chosen.Mixes.Count == 0)" />
+                    <Checkbox @key="item" Label="@name(L)" Value="_chosen.Scores.HasFlag(item)" ValueChanged="on => Choose(_chosen.With(item, on))" Disabled="@(_chosen.Mixes.Count == 0)" />
                 }
             </div>
             <p class="ac-note">@L["Your PUMBILITY, titles, folder lamps and player stats are calculated from these. They reset on their own, and you can’t keep them."]</p>
@@ -98,7 +99,7 @@
             <div class="ac-boxes">
                 @foreach (var (item, name) in Contributions)
                 {
-                    <Checkbox @key="item" Label="@L[name]" Value="_chosen.Contributions.HasFlag(item)" ValueChanged="on => Choose(_chosen.With(item, on))" />
+                    <Checkbox @key="item" Label="@name(L)" Value="_chosen.Contributions.HasFlag(item)" ValueChanged="on => Choose(_chosen.With(item, on))" />
                 }
             </div>
         </Fold>
@@ -159,23 +160,23 @@
     private const int MixesThatLeaveRoom = 6;
     private const double NarrowestBroken = .02;
 
-    private static readonly (ScoreDeletionItems Item, string Name)[] Scores =
+    private static readonly (ScoreDeletionItems Item, Func<IStringLocalizer<App>, string> Name)[] Scores =
     {
-        (ScoreDeletionItems.BestScores, "Best scores"),
-        (ScoreDeletionItems.PlayHistory, "Play history"),
-        (ScoreDeletionItems.RatingHistory, "Rating history"),
-        (ScoreDeletionItems.Highlights, "Session roundups & highlights"),
-        (ScoreDeletionItems.Milestones, "Milestones")
+        (ScoreDeletionItems.BestScores, l => l["Best scores"]),
+        (ScoreDeletionItems.PlayHistory, l => l["Play history"]),
+        (ScoreDeletionItems.RatingHistory, l => l["Rating history"]),
+        (ScoreDeletionItems.Highlights, l => l["Session roundups & highlights"]),
+        (ScoreDeletionItems.Milestones, l => l["Milestones"])
     };
 
-    private static readonly (ContributionDeletionItems Item, string Name)[] Contributions =
+    private static readonly (ContributionDeletionItems Item, Func<IStringLocalizer<App>, string> Name)[] Contributions =
     {
-        (ContributionDeletionItems.ChartDifficultyRatings, "Chart difficulty ratings"),
-        (ContributionDeletionItems.ChartPreferenceRatings, "Chart preference ratings"),
-        (ContributionDeletionItems.CoOpRatings, "Co-op ratings"),
-        (ContributionDeletionItems.WeeklyAndDailyStep, "Weekly & Daily Step entries"),
-        (ContributionDeletionItems.TournamentResults, "Tournament results"),
-        (ContributionDeletionItems.CommunityMemberships, "Community memberships")
+        (ContributionDeletionItems.ChartDifficultyRatings, l => l["Chart difficulty ratings"]),
+        (ContributionDeletionItems.ChartPreferenceRatings, l => l["Chart preference ratings"]),
+        (ContributionDeletionItems.CoOpRatings, l => l["Co-op ratings"]),
+        (ContributionDeletionItems.WeeklyAndDailyStep, l => l["Weekly & Daily Step entries"]),
+        (ContributionDeletionItems.TournamentResults, l => l["Tournament results"]),
+        (ContributionDeletionItems.CommunityMemberships, l => l["Community memberships"])
     };
 
     public static readonly AccountSetting Setting = new("delete", l => l["Delete scores and other data"]) { Part = typeof(DeleteSetting), Under = DataSetting.Setting };
@@ -218,7 +219,7 @@
         if (broken > 0) yield return (L["{0} broken", broken.ToString("N0")], true, isOut);
         if (!_chosen.Mixes.Contains(mix)) yield break;
         foreach (var (item, name) in Scores)
-            if (item != ScoreDeletionItems.BestScores && _chosen.Scores.HasFlag(item)) yield return (L[name], false, true);
+            if (item != ScoreDeletionItems.BestScores && _chosen.Scores.HasFlag(item)) yield return (name(L), false, true);
     }
 
     private RenderFragment DeleteButton(DataToDelete what) => @<Button @key="what" Kind="Kind.Primary" Tone="Tone.Danger" Disabled="@(!_isArmed || what.IsNothing)" Busy="IsRunning(what)" OnClick="() => DeleteAsync(what)" data-for-good>@what.InAWord(L)</Button>;
@@ -265,26 +266,21 @@
     private async Task<bool> RunAsync(object button, Func<Task> work)
     {
         if (_running != null) return false;
-        _running = button;
-        try
+        (_running, var kept) = (button, _kept!);
+        var isDone = await Account.SaveWithoutUndoAsync(Account.Answers, async answers =>
         {
-            return await Account.SaveWithoutUndoAsync(Account.Answers, async answers =>
+            try
             {
-                try
-                {
-                    await work();
-                }
-                finally
-                {
-                    _kept = await _kept!.CountAgainAsync(Me, Mediator);
-                }
+                await work();
+            }
+            finally
+            {
+                kept = await kept.CountAgainAsync(Me, Mediator);
+            }
 
-                return answers;
-            });
-        }
-        finally
-        {
-            _running = null;
-        }
+            return answers;
+        });
+        (_running, _kept) = (null, kept);
+        return isDone;
     }
 }

@@ -32,13 +32,11 @@
                     <span class="seat" data-off="@(to == null ? null : "")"><PlayerFace Player="NameSetting.CardOf(Me)" Size="ArtSize.Tile" Hidden="true" />@if (to == null) {<b translate="no">@Me.Name</b>} else {<s translate="no">@Me.Name</s>}</span>
                     @if (to != null)
                     {
-                        <Icon Name="IconName.On" />
-                        <span class="seat"><PlayerFace Player="CardOf(to)" Size="ArtSize.Tile" Hidden="true" /><b translate="no">@to.Name</b></span>
+                        <span class="seat"><Icon Name="IconName.On" /><PlayerFace Player="CardOf(to)" Size="ArtSize.Tile" Hidden="true" /><b translate="no">@to.Name</b></span>
                     }
                     else if (community.HasNobodyElse)
                     {
-                        <Icon Name="IconName.On" />
-                        <small>@L["Nobody left"]</small>
+                        <span class="seat"><Icon Name="IconName.On" /><small>@L["Nobody left"]</small></span>
                     }
                 </li>
             }
@@ -48,7 +46,7 @@
     {
         <ol class="ac-week">
             <li><span class="pic"><Icon Name="IconName.Visible" /></span><p><b>@(Leaving is { } since ? DayOf(since.RequestedAt) : L["As soon as you confirm"])</b> @L["You’re off every board and your page is hidden. Your game tag is cleared, and you’re signed out everywhere."]</p></li>
-            <li><span class="pic"><Icon Name="IconName.SignIn" /></span><p><b>@L["Until {0}", LastDay]</b> @L["Sign in and cancel, and your profile is back as it was."]@if (_tools!.Count > 0) {<text> @L["Your tools go on working."]</text>}</p></li>
+            <li><span class="pic"><Icon Name="IconName.SignIn" /></span><p><b>@L["Until {0}", LastDay]</b> @L["Sign in and cancel, and your profile is back as it was."] @(_tools!.Count > 0 ? L["Your tools go on working."] : null)</p></li>
             <li><span class="pic" data-end><Icon Name="IconName.Delete" /></span><p><b>@L["After that"]</b> @L["Everything is deleted, and nobody can bring it back."]</p></li>
         </ol>
     }
@@ -121,7 +119,7 @@ else if (IsRead)
     .ac-seats small { font-size: var(--type-small); color: var(--mix-ink-muted); }
     .ac-seats .seat { display: inline-flex; align-items: center; gap: .5rem; min-width: 0; }
     .ac-seats .seat[data-off] { opacity: .5; }
-    .ac-seats li > .piu-icon { color: var(--mix-ink-muted); }
+    .ac-seats .seat > .piu-icon { color: var(--mix-ink-muted); }
     .ac-handover { display: grid; gap: .5rem; }
     .ac-handover h3, .ac-seat h4 { margin: 0; font: 600 var(--type-lead)/1.2 var(--font-display); overflow-wrap: anywhere; }
     .ac-handover p { margin: 0; font-size: var(--type-dense); line-height: 1.5; text-wrap: pretty; }
