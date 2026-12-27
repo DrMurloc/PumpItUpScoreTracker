@@ -1,18 +1,18 @@
 ---
 prefix: THEME
 ---
-# Themes - each mix's look, Site Theme, and the colors that carry meaning
+# Themes - each mix's look, Site colors, and the colors that carry meaning
 
 ## Purpose
 
-Every page wears a theme: the colors of its ground, app bar, menus, buttons and links, the color its
-graphs draw Singles and Doubles in, and the hues of its rarity scale. Five mixes have a theme of their own
-and every other mix wears Phoenix's, so switching the mix in view - from the mix pill in the app bar (see
-CURMIX-003) - changes the site's colors along with its content. A signed-in player can pin one theme for every mix with
-Site Theme on `/Account`. On top of the theme sit the colors that carry meaning - rarity, difficulty,
-plates and grades, chart types, judgments, lifebar zones and the rest - which keep their meaning in every
-theme, so a red Miss or a gold plate reads the same whichever mix is in view. How a player's own score is
-painted against their chosen peers is not described here (see PEERS-014).
+Every page wears a theme: the colors of its ground, app bar, menus, buttons and links, the color its graphs draw
+Singles and Doubles in, and the hues of its rarity scale. Five mixes have a theme of their own and every other mix
+wears Phoenix's, so switching the mix in view - from the mix pill in the app bar (see CURMIX-003) - changes the site's
+colors along with its content. A signed-in player can pin one theme for every mix with Site colors on `/Account`. On
+top of the theme sit the colors that carry meaning - rarity, difficulty, plates and grades, chart types, judgments,
+lifebar zones and the rest - which keep their meaning in every theme, so a red Miss or a gold plate reads the same
+whichever mix is in view. How a player's own score is painted against their chosen peers is not described here (see
+PEERS-014).
 
 ## Requirements
 
@@ -48,38 +48,37 @@ its headings and its text in a Japanese face, also on a system that has a Korean
 - **THEN** the kana and kanji of its headings and its text are drawn in the Japanese face
 
 ### Requirement: THEME-002 The theme follows the mix in view
-Unless Site Theme pins one (see THEME-003), a page MUST wear the theme of the mix in view (see CURMIX-005),
-read when the page loads - also on a page that shows another mix's content (see CURMIX-007) - and a visitor who
-is not signed in MUST always wear it; the Phoenix recap's deck (see RECAP-006) and a recap (see DECK-016) alone wear
-colors of their own whatever the theme. Switching the mix reloads the page, and the reloaded page MUST wear the new
-mix's theme.
+Unless Site colors pins one (see THEME-003), a page MUST wear the theme of the mix in view (see CURMIX-005), read when
+the page loads - also on a page that shows another mix's content (see CURMIX-007) - and a visitor who is not signed in
+MUST always wear it; the Phoenix recap's deck (see RECAP-006) and a recap (see DECK-016) alone wear colors of their
+own whatever the theme. Switching the mix reloads the page, and the reloaded page MUST wear the new mix's theme.
 
 #### Scenario: switching from Phoenix to Phoenix 2
 - **GIVEN** a visitor is reading `/TierLists` with Phoenix in view
 - **WHEN** they pick Phoenix 2 from the mix pill
 - **THEN** `/TierLists` reloads in the Phoenix 2 theme
 
-### Requirement: THEME-003 Site Theme pins one theme for every mix
-A signed-in player's Site Theme field on `/Account` MUST offer "Match Current Mix", first and chosen until the player
-picks another, followed by XX, Phoenix, Phoenix 2, Rise and Rise Arcade. Picking a mix MUST save the choice with the
-account (see ACCOUNT-014) and reload `/Account` in that theme, and from then on every page the player loads MUST wear
-it whatever mix is in view; picking "Match Current Mix" MUST return the theme to the mix in view. A saved choice that
-is not one of the five mixes MUST be read as "Match Current Mix". Site Theme changes only the colors: the mix every
-page shows MUST stay the mix in view.
+### Requirement: THEME-003 Site colors pins one theme for every mix
+A signed-in player's Site colors setting on `/Account` MUST offer "Match Current Mix", first and chosen until the
+player picks another, followed by XX, Phoenix, Phoenix 2, Rise and Rise Arcade, each drawn as a small page in its own
+theme. Picking a mix MUST save the choice with the account (see ACCOUNT-014) and dress `/Account` in that theme at
+once, and from then on every page the player loads MUST wear it whatever mix is in view; picking "Match Current Mix"
+MUST return the theme to the mix in view. A saved choice that is not one of the five mixes MUST be read as "Match
+Current Mix". Site colors changes only the colors: the mix every page shows MUST stay the mix in view.
 
 #### Scenario: pinning the XX theme
-- **GIVEN** PlayerOne is signed in with Phoenix 2 in view and Site Theme on "Match Current Mix"
-- **WHEN** they pick XX from Site Theme
-- **THEN** `/Account` reloads in the XX theme
+- **GIVEN** PlayerOne is signed in with Phoenix 2 in view and Site colors on "Match Current Mix"
+- **WHEN** they pick XX in Site colors
+- **THEN** `/Account` turns to the XX theme
 
 #### Scenario: a pinned theme leaves the content alone
-- **GIVEN** PlayerOne's Site Theme is XX and Phoenix 2 is in view
+- **GIVEN** PlayerOne's Site colors is XX and Phoenix 2 is in view
 - **WHEN** they open `/TierLists`
 - **THEN** the page wears the XX theme
 - **AND** it shows Phoenix 2's tier lists
 
 #### Scenario: a pinned theme survives a mix switch
-- **GIVEN** PlayerTwo's Site Theme is Phoenix
+- **GIVEN** PlayerTwo's Site colors is Phoenix
 - **WHEN** they switch the mix in view to Rise
 - **THEN** the reloaded page shows Rise's content in Phoenix's theme
 

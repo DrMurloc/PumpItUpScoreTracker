@@ -22,10 +22,10 @@ own specs.
 ## Requirements
 
 ### Requirement: SIGNMETH-001 The tab lists each connected method once
-The Sign-In Methods tab (opened as ACCOUNT-002 says) MUST open with the line "You can sign in to your account with
-any connected method" and MUST list each sign-in method the player's account holds once, however many parts it has,
-in alphabetical order of the method's name, each with its icon and label from the table and a Disconnect button.
-The list MUST be read again after every disconnection and every PIUGAME connection the official PIU site accepts.
+The Sign-In Methods tab (opened as ACCOUNT-020 says) MUST open with the line "You can sign in to your account with any
+connected method" and MUST list each sign-in method the player's account holds once, however many parts it has, in
+alphabetical order of the method's name, each with its icon and label from the table and a Disconnect button. The list
+MUST be read again after every disconnection and every PIUGAME connection the official PIU site accepts.
 
 | Method | Label | Icon |
 |---|---|---|
@@ -115,8 +115,9 @@ the console page it was pressed on.
 
 ### Requirement: SIGNMETH-006 What `/Account` says after a connection
 `/Account` MUST show the message the table gives for its `linkResult`, the value matched in exactly that letter case,
-and for each of the three values MUST open on the Sign-In Methods tab (see ACCOUNT-002). A conflicting connection's
-landing, and a PIUGAME connection another account holds (see SIGNMETH-008), MUST raise the invitation to merge with that account above the tabs (see MERGE-003).
+and for each of the three values MUST open on the Sign-In Methods tab (see ACCOUNT-020). A conflicting connection's
+landing, and a PIUGAME connection another account holds (see SIGNMETH-008), MUST raise the invitation to merge with
+that account above the tabs (see MERGE-003).
 
 | `linkResult` | Message |
 |---|---|
