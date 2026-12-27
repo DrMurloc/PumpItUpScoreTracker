@@ -46,7 +46,7 @@
         _ => null
     };
 
-    private string? TagWords => Tool.IsMine ? L["Yours"].Value : Tool.RequiresPiuGameSession ? L["Community Tools: PIUGame session"].Value : Line.IsOnlyASite ? L["Community Tools: Site only"].Value : null;
+    private string? TagWords => Tool.IsMine ? L["Community Tools: Yours"].Value : Tool.RequiresPiuGameSession ? L["Community Tools: PIUGame session"].Value : Line.IsOnlyASite ? L["Community Tools: Site only"].Value : null;
 
     private string? Now => Line.Standing switch
     {

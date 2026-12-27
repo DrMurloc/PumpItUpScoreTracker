@@ -3718,6 +3718,9 @@
   <data name="Community Tools: Your tools" xml:space="preserve">
     <value>내 도구</value>
   </data>
+  <data name="Community Tools: Yours" xml:space="preserve">
+    <value>내 도구</value>
+  </data>
   <data name="Community Tools: You’ll come back here after signing in. Nothing is shared until you press Connect." xml:space="preserve">
     <value>로그인 후 이 페이지로 돌아옵니다. 연결을 누르기 전에는 아무것도 공유되지 않습니다.</value>
   </data>
@@ -18921,9 +18924,6 @@
   </data>
   <data name="Your year" xml:space="preserve">
     <value>나의 한 해</value>
-  </data>
-  <data name="Yours" xml:space="preserve">
-    <value>내 도구</value>
   </data>
   <data name="Yours alone" xml:space="preserve">
     <value>나만의 것</value>

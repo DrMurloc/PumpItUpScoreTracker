@@ -3729,6 +3729,9 @@
   <data name="Community Tools: Your tools" xml:space="preserve">
     <value>Gromurp rorgl</value>
   </data>
+  <data name="Community Tools: Yours" xml:space="preserve">
+    <value>Glmagl</value>
+  </data>
   <data name="Community Tools: You’ll come back here after signing in. Nothing is shared until you press Connect." xml:space="preserve">
     <value>Blub urgmagl arglblgrl blubmorg glmrp urgmurgurg mrp. Blarggllurg urg murpro murlo blub urgglorg Galm.</value>
   </data>
@@ -18989,9 +18992,6 @@
   </data>
   <data name="Your year" xml:space="preserve">
     <value>Gromurp murgloborg</value>
-  </data>
-  <data name="Yours" xml:space="preserve">
-    <value>Glmagl</value>
   </data>
   <data name="Yours alone" xml:space="preserve">
     <value>Morp murgl</value>

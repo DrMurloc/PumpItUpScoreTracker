@@ -3718,6 +3718,9 @@
   <data name="Community Tools: Your tools" xml:space="preserve">
     <value>Tus herramientas</value>
   </data>
+  <data name="Community Tools: Yours" xml:space="preserve">
+    <value>Tuya</value>
+  </data>
   <data name="Community Tools: You’ll come back here after signing in. Nothing is shared until you press Connect." xml:space="preserve">
     <value>Volverás aquí después de iniciar sesión. No se comparte nada hasta que pulses Conectar.</value>
   </data>
@@ -18921,9 +18924,6 @@
   </data>
   <data name="Your year" xml:space="preserve">
     <value>Tu año</value>
-  </data>
-  <data name="Yours" xml:space="preserve">
-    <value>Tuya</value>
   </data>
   <data name="Yours alone" xml:space="preserve">
     <value>Solo tuyos</value>
