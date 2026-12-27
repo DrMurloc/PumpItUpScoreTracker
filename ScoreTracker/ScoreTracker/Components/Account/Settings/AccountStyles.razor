@@ -86,9 +86,15 @@
     }
 
     @@container (max-width: 27rem) {
-        .ac-one, .ac-scores li { grid-template-columns: auto auto auto; justify-content: space-between; }
+        .ac-one, .ac-scores li { grid-template-columns: auto auto minmax(0, auto); justify-content: space-between; }
         :is(.ac-one, .ac-scores) .piu-jacket { width: 4.25rem; }
         :is(.ac-one, .ac-scores) .name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+        :is(.ac-one, .ac-scores) .place { flex: 0 1 5.75em; min-width: 0; white-space: normal; text-wrap: balance; line-height: 1.15; }
+    }
+
+    @@container (max-width: 22rem) {
+        .ac-one, .ac-scores li { gap: .5rem; }
+        :is(.ac-one, .ac-scores) .piu-jacket { width: 2.75rem; }
     }
 
     dialog > #components-reconnect-modal { inset: auto .5rem .5rem auto; margin: 0; padding: 0; border: 0; overflow: visible; }

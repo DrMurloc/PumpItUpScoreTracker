@@ -16,6 +16,7 @@ using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Storybook.Lab;
 using ScoreTracker.Tests.E2E.Support;
 using ScoreTracker.Web.Components.Account.Settings;
+using ScoreTracker.Web.Services.Localization;
 using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E;
@@ -496,5 +497,36 @@ public sealed class AccountPageTests : IAsyncLifetime
             await Expect(places).ToHaveValueAsync("50");
             await Expect(row).ToHaveTextAsync("Judgement spectrum, top 50 glow");
         }
+    }
+
+    [Theory]
+    [Trait("Verifies", "PEERS-020")]
+    [InlineData(360, "en-US")]
+    [InlineData(360, "ko-KR")]
+    [InlineData(390, "en-ZW")]
+    public async Task OnAPhoneTheWordsBesideAPerfectScoreStayInTheWindow(int width, string language)
+    {
+        await _fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix2, _player, 17_000);
+        var peers = await PeersAsync("Peer", players: 24, charts: 4);
+        var perfect = await _fixture.Seed.SeedPhoenix2ChartAsync("Everybody's best", 20, "Single");
+        await _fixture.Seed.SeedPhoenix2ScoresAsync(peers.Append(_player).Select(player => (player, perfect, 1_000_000, false)));
+        await SendAsync(new SaveUserUiSettingCommand(UserSettingRequestCultureProvider.SettingKey, language));
+        await _page.SetViewportSizeAsync(width, 800);
+
+        await OpenAsync("/Account?open=colors");
+
+        var places = _page.Locator(".ac-pane .ac-scores .place");
+        await Expect(places).ToHaveCountAsync(5);
+        await Expect(places.Filter(new LocatorFilterOptions { HasText = "24" }).First).ToBeVisibleAsync();
+        await Expect(_page.Locator("html")).ToHaveAttributeAsync("lang", language[..2]);
+        Assert.InRange(await _page.EvaluateAsync<double>("""
+            () => {
+                const list = document.querySelector('.ac-pane .ac-scores'), words = document.createRange();
+                return Math.max(...[...list.querySelectorAll('.place')].map(place => {
+                    words.selectNodeContents(place);
+                    return words.getBoundingClientRect().right - list.getBoundingClientRect().right;
+                }));
+            }
+            """), double.MinValue, 0.5);
     }
 }
