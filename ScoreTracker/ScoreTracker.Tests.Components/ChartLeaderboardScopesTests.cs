@@ -550,6 +550,34 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-011")]
+    public async Task SwitchingBoardsWhileTheOfficialOneLoadsNeverNamesAPrivateStranger()
+    {
+        var stranger = Guid.NewGuid();
+        var board = new TaskCompletionSource<OfficialChartBoardRecord?>();
+        _mediator.Setup(m => m.Send(It.IsAny<GetOfficialChartBoardQuery>(), It.IsAny<CancellationToken>()))
+            .Returns(board.Task);
+        _readers.Setup(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IEnumerable<Guid> ids, CancellationToken _) => ids.Contains(stranger)
+                ? new[]
+                {
+                    new User(stranger, Name.From("SECRETSTRANGER"), false, null,
+                        new Uri("https://example.invalid/c.png"), Name.From("Peru"))
+                }
+                : Array.Empty<User>());
+        var cut = RenderDialog();
+        cut.WaitForElement("[data-testid='cld-empty']");
+
+        var official = cut.Find("[data-testid='cld-scope-Official']").ClickAsync(new MouseEventArgs());
+        await cut.Find("[data-testid='cld-scope-World']").ClickAsync(new MouseEventArgs());
+        board.SetResult(new OfficialChartBoardRecord(When, new[] { BoardEntry(1, "STRANGER#3", 997_000, stranger) }));
+        await official;
+
+        Assert.DoesNotContain("SECRETSTRANGER", cut.Markup);
+        Assert.DoesNotContain("c.png", cut.Markup);
+    }
+
+    [Fact]
     [Trait("Verifies", "CHARTLB-001")]
     public void AnUnflaggedChartShowsNoLimboChipAtAll()
     {

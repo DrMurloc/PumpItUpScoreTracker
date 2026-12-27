@@ -401,9 +401,14 @@ else
                 foreach (var entry in _officialBoard.Entries)
                     _boardAvatars[entry.Player.Username] = entry.Player.AvatarUrl;
 
+                var viewer = CurrentUser.IsLoggedIn ? CurrentUser.User.Id : (Guid?)null;
                 return _officialBoard.Entries
-                    .Select(e => new UserPhoenixScore(e.Player.UserId ?? Guid.Empty, ChartId, e.Player.Username,
-                        e.Score, null, false))
+                    .Select(e => new UserPhoenixScore(
+                        e.Player.UserId is { } id
+                        && (id == viewer || _clubmates.Contains(id) || _rivalUserIds.Contains(id))
+                            ? id
+                            : Guid.Empty,
+                        ChartId, e.Player.Username, e.Score, null, false))
                     .ToArray();
             }
             case LeaderboardScope.Region:
