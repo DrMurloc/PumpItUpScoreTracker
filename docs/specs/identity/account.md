@@ -325,10 +325,10 @@ open Ways to sign in whatever else it says.
 
 | Setting | Opened by | Stated by |
 |---|---|---|
-| Your name and picture | `open=name` | ACCOUNT-003, ACCOUNT-005, ACCOUNT-024 |
+| Your name and picture | `open=name` | AVATAR-004, ACCOUNT-003, ACCOUNT-005, ACCOUNT-024 |
 | Who can see you | `open=visibility` | ACCOUNT-008, ACCOUNT-024 |
 | Community tools | `open=tools` | ACCOUNT-009 |
-| Hardmode, RISE songs | `tab=profile`, the Profile tab, which also holds the avatar | this spec, and AVATAR-004 |
+| Hardmode, RISE songs | `tab=profile`, the Profile tab | ACCOUNT-007, ACCOUNT-018 |
 | Your data | `open=data` | ACCOUNT-010, ACCOUNT-025 |
 | Undo an import, in Your data | `open=undo`, `/Account/Data/Undo` | UNDO-005 |
 | Delete scores and other data, in Your data | `open=delete`, `/Account/Data/Delete` | DELDATA-001 |
