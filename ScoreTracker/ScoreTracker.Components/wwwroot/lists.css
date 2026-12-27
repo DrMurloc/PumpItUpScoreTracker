@@ -42,6 +42,7 @@
 .piu-listrow .main{flex:999 1 auto;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem;min-width:min(100%,8rem);max-width:100%}
 .piu-listrow .words{flex:1 1 5rem;display:grid;gap:.125rem;min-width:0}
 .piu-listrow .words>.title{all:unset;font:600 var(--type-lead)/1.2 var(--font-display);letter-spacing:.005em;overflow-wrap:anywhere;color:inherit}
+.piu-listrow .title>small{margin-left:.125rem;font:400 var(--type-note)/1.3 var(--font-body);letter-spacing:0;color:var(--mix-ink-muted)}
 .piu-listrow .note{width:0;min-width:100%;font-size:var(--type-note);line-height:1.35;color:var(--mix-ink-muted);overflow-wrap:anywhere;text-wrap:pretty}
 .piu-listrow .end{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.25rem .5rem;font-size:var(--type-note);line-height:1.3;color:var(--mix-ink-muted);font-variant-numeric:tabular-nums;text-align:end}
 .piu-listrow .acts{flex:none;display:flex;align-items:center;gap:.125rem;margin-inline:auto -.5625rem;position:relative;z-index:1;max-width:100%}
@@ -52,6 +53,14 @@
 .piu-listrow>.go{position:absolute;right:calc(var(--x) - .3125rem);top:50%;translate:0 -50%;display:grid;color:var(--mix-ink-muted)}
 .piu-listrow>.go>.piu-icon{width:1.375rem;height:1.375rem}
 @supports(anchor-scope:--a){.piu-listrow:has(>.go){anchor-scope:--row-name}.piu-listrow:has(>.go) .main{anchor-name:--row-name}.piu-listrow>.go{top:anchor(--row-name center,50%)}}
+.piu-listrow[data-unfolds]{grid-template-rows:1fr auto}
+.piu-listrow[data-unfolds]>.go{transition:rotate var(--base) var(--ease)}
+.piu-listrow[data-unfolds=open]>.go{rotate:90deg}
+.piu-listrow[data-unfolds]>.under{padding-top:0}
+.piu-listrow>.under>.fold{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:0fr;transition:grid-template-rows var(--base) var(--ease)}
+.piu-listrow>.under>.fold>div{min-width:0;min-height:0;overflow:hidden;visibility:hidden;transition:visibility var(--base)}
+.piu-listrow[data-unfolds=open]>.under>.fold{grid-template-rows:1fr}
+.piu-listrow[data-unfolds=open]>.under>.fold>div{visibility:visible}
 .piu-listrow[aria-hidden] .words{gap:.5rem}
 .piu-listrow:has(>.go){padding-right:calc(var(--x) + 1.5rem)}.piu-listrow[data-asked]{padding-right:var(--x)}
 .piu-listrow:has(>.go) .acts.acts{margin-right:-.375rem}

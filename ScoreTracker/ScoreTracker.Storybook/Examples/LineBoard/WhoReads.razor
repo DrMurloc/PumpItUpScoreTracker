@@ -51,8 +51,8 @@
 
     private int Reading => _own.Count(tool => !_off.Contains(tool)) + (_shares ? SampleTool.ThroughSharing.Count(tool => !_off.Contains(tool)) + NotShownByName : 0);
 
-    private RenderFragment Row(SampleTool tool, string from, LineKind kind) => @<ListRow @key="tool" Title="@tool.Name" Note="@(_off.Contains(tool) ? "Switched off just now" : $"by {tool.Maker}")" Off="_off.Contains(tool)"
-                                                                                      OnClick="() => Open(tool)" Under="@(_open == tool ? About(tool) : null)">
+    private RenderFragment Row(SampleTool tool, string from, LineKind kind) => @<ListRow @key="tool" Title="@tool.Name" Aside="@($"by {tool.Maker}")" Note="@(_off.Contains(tool) ? "Switched off just now" : null)" Off="_off.Contains(tool)"
+                                                                                      IsOpen="_open == tool" OnClick="() => Open(tool)" Under="About(tool)">
         <Lead><LineEnd Id="@tool.Name" From="@from" Kind="kind" Off="_off.Contains(tool)" Label="@tool.CanRead"><Monogram Name="@tool.Name" Size="ArtSize.Tile" /></LineEnd></Lead>
     </ListRow>;
 

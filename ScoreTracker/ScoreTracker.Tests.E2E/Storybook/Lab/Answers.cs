@@ -29,6 +29,7 @@ public sealed class Answers : ComponentBase, IDisposable
     private string[] _sets = Sets;
     private string _typed = "";
     private string _token = "";
+    private Action? _takeAway;
 
     [SupplyParameterFromQuery(Name = "moment")]
     public string? WaitsFor { get; set; }
@@ -49,6 +50,7 @@ public sealed class Answers : ComponentBase, IDisposable
         builder.AddContent(1, Draw.Box("div class=piu-actions", Draw.All(Press("say", "Say it", () => Toasts.Say("The draw is on Discord")), Press("fail", "Fail", () => Toasts.Fail("Couldn’t save the draw.", Save)),
             Press("go", "Go", () => Toasts.Go("Import finished.", "See them", "/Lab/Rows")), Press("save", "Save", () => _saved++, ("Kind", Kind.Primary)), Press("break", "Break", () => throw new InvalidOperationException()),
             Press("full", "Full screen", () => _isFull = true), Press("edit", "Edit", () => _isEditing = true), Press("undo", "Delete a set", DeleteASet), Press("later", "Say it later", SayItLaterAsync), Press("goes-first", "The row goes first", () => _goesFirst = true),
+            Press("pull", "Switch three off", () => _takeAway = Toasts.Undo("Switched off one", count => $"Switched off {count}", 3, () => Task.FromResult<string?>(null))), Press("take-away", "Switch them on again", () => _takeAway?.Invoke()),
             Opens("box"), Opens("asks"), Opens("words"))));
         builder.AddContent(2, Draw.Box("div class=piu-actions", Draw.All(Everyone.Select(rival => Press($"remove-{rival}", $"Remove {rival}", () => Remove(rival))).ToArray())));
         builder.OpenElement(3, "input");
