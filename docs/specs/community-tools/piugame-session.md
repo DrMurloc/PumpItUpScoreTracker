@@ -87,13 +87,13 @@ give the tool what the table's last row says.
 - **AND** "I trust MakerOne — connect" stays off until PlayerOne ticks the acknowledgement
 
 ### Requirement: PGSESS-005 A connection that agreed to something else is refused
-A connection MUST be refused, granting nothing, when the tool is in PIUGame session mode but the player pressed
-connect in the ordinary dialog, the tool having entered the mode after the dialog opened (see TOOLDIR-010). A player
+A connection MUST be refused, granting nothing, when the tool is in PIUGame session mode but the player connected
+without the session warning, the tool having entered the mode after the page was loaded (see TOOLDIR-010). A player
 who accepted the session warning for a tool that has since left session mode MUST be connected.
 
-#### Scenario: the tool changed mode while the dialog was open
-- **GIVEN** PlayerOne opened the ordinary connect dialog for "Example Tracker", and its maker then switched it to PIUGame session mode
-- **WHEN** PlayerOne presses Connect
+#### Scenario: the tool changed mode while the page was open
+- **GIVEN** PlayerOne opened the invite page of "Example Tracker", and its maker then switched it to PIUGame session mode
+- **WHEN** PlayerOne presses "Connect Example Tracker"
 - **THEN** PlayerOne is not connected to "Example Tracker"
 
 ### Requirement: PGSESS-006 Entering session mode needs no connected players and a request header
