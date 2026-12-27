@@ -1,0 +1,15 @@
+<OpenBoard Chart="SampleOpenBoard.Chart" Groups="_everybody" Eyebrow="12 players">
+    <ChildContent>
+        <Board Rows="SampleOpenBoard.Week" Columns="_columns" Top="3" Count="SampleOpenBoard.Week.Count" Empty="" aria-label="Digitalis, Single 21"><UnderYou><b>3,311</b> to #5</UnderYou></Board>
+    </ChildContent>
+    <Foot>
+        <Button @attributes="@(_everybody.Only(["everyone"], []))" Kind="Kind.Quiet" Block="true" data-rows>Show all 12</Button>
+        <Button @attributes="@(_everybody.Only([], ["everyone"]))" Kind="Kind.Quiet" Block="true" data-rows>Show the first 3</Button>
+    </Foot>
+</OpenBoard>
+
+@code {
+    private static readonly PlayerGroups _everybody = new([new PlayerGroup("everyone", "Everyone")], "everyone");
+
+    private static readonly Column<WeekEntry>[] _columns = [new("Score", entry => @<Score Value="entry.Score" Mix="entry.Mix" />)];
+}

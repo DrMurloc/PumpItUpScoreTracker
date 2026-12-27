@@ -218,13 +218,19 @@ namespace ScoreTracker.WeeklyChallenge.Infrastructure
         public async Task<IEnumerable<WeeklyTournamentEntry>> GetPastEntries(MixEnum mix,
             IReadOnlyCollection<DateTimeOffset> dates, CancellationToken cancellationToken)
         {
-            if (dates.Count == 0) return Array.Empty<WeeklyTournamentEntry>();
+            return (await GetPastEntriesByWeek(mix, dates, cancellationToken)).SelectMany(week => week);
+        }
+
+        public async Task<ILookup<DateTimeOffset, WeeklyTournamentEntry>> GetPastEntriesByWeek(MixEnum mix,
+            IReadOnlyCollection<DateTimeOffset> dates, CancellationToken cancellationToken)
+        {
+            if (dates.Count == 0) return Array.Empty<WeeklyTournamentEntry>().ToLookup(_ => default(DateTimeOffset));
             await using var database = await factory.CreateDbContextAsync(cancellationToken);
             var mixId = MixIds.For(mix);
             return (await database.Set<UserWeeklyPlacingEntity>()
                     .Where(e => dates.Contains(e.ObtainedDate) && e.MixId == mixId)
                     .ToArrayAsync(cancellationToken))
-                .Select(u => new WeeklyTournamentEntry(u.UserId, u.ChartId, u.Score,
+                .ToLookup(u => u.ObtainedDate, u => new WeeklyTournamentEntry(u.UserId, u.ChartId, u.Score,
                     PlateColumn.Read(u.Plate), u.IsBroken, null, u.CompetitiveLevel));
         }
     }

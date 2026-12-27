@@ -16,6 +16,7 @@ using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.WeeklyChallenge.Domain;
 
 namespace ScoreTracker.WeeklyChallenge.Application
 {
@@ -188,29 +189,21 @@ namespace ScoreTracker.WeeklyChallenge.Application
         private async Task<MonthlyLeaderboardView> ComputeMonthlyLeaderboard(GetMonthlyLeaderboardQuery request,
             CancellationToken cancellationToken)
         {
-            var now = dateTime.Now;
-            var anchorStart = request.AnchorWeek == null ? now : request.AnchorWeek.Value - TimeSpan.FromDays(7);
-            var monthDates = (await weeklyTournies.GetPastDates(request.Mix, cancellationToken))
-                .Where(d => (d - TimeSpan.FromDays(7)).Year == anchorStart.Year &&
-                            (d - TimeSpan.FromDays(7)).Month == anchorStart.Month)
-                .ToArray();
-            var isCurrentMonth = anchorStart.Year == now.Year && anchorStart.Month == now.Month;
+            var month = Month.Of(request.AnchorWeek, await weeklyTournies.GetPastDates(request.Mix, cancellationToken), dateTime.Now);
 
             var entries = new List<WeeklyTournamentEntry>();
-            entries.AddRange(await weeklyTournies.GetPastEntries(request.Mix, monthDates, cancellationToken));
+            entries.AddRange(await weeklyTournies.GetPastEntries(request.Mix, month.FinishedWeeks, cancellationToken));
             DateTimeOffset? liveWeekStart = null;
-            if (isCurrentMonth)
+            if (month.IsRunning)
             {
                 var liveCharts = (await weeklyTournies.GetWeeklyCharts(request.Mix, cancellationToken)).ToArray();
                 if (liveCharts.Any()) liveWeekStart = liveCharts.Max(c => c.ExpirationDate) - TimeSpan.FromDays(7);
                 entries.AddRange(await weeklyTournies.GetEntries(request.Mix, null, cancellationToken));
             }
 
-            var weekInMonth = monthDates.Length + (isCurrentMonth ? 1 : 0);
-            var countedPerPlayer = 4 * weekInMonth;
-            DateTimeOffset? windowStart = monthDates.Any() ? monthDates.Min() - TimeSpan.FromDays(7) : liveWeekStart;
-            DateTimeOffset? windowEnd = isCurrentMonth ? null :
-                monthDates.Any() ? monthDates.Max() - TimeSpan.FromDays(1) : null;
+            DateTimeOffset? windowStart = month.FinishedWeeks.Any() ? month.FinishedWeeks.Min() - TimeSpan.FromDays(7) : liveWeekStart;
+            DateTimeOffset? windowEnd = month.IsRunning ? null :
+                month.FinishedWeeks.Any() ? month.FinishedWeeks.Max() - TimeSpan.FromDays(1) : null;
 
             if (request.OnlyUserIds is { Count: > 0 })
             {
@@ -219,50 +212,23 @@ namespace ScoreTracker.WeeklyChallenge.Application
             }
 
             if (!entries.Any())
-                return new MonthlyLeaderboardView(Array.Empty<MonthlyLeaderboardRow>(), weekInMonth,
-                    countedPerPlayer, windowStart, windowEnd);
+                return new MonthlyLeaderboardView(Array.Empty<MonthlyLeaderboardRow>(), month.Weeks,
+                    month.Counts, windowStart, windowEnd);
 
             var chartDict = (await charts.GetCharts(request.Mix,
                     chartIds: entries.Select(e => e.ChartId).Distinct().ToArray(),
                     cancellationToken: cancellationToken))
                 .ToDictionary(c => c.Id);
-            entries = entries.Where(e => chartDict.TryGetValue(e.ChartId, out var chart) &&
-                                         (request.Type == null
-                                             ? chart.Type != ChartType.CoOp
-                                             : chart.Type == request.Type)).ToList();
+            var standings = new MonthlyStandings(request.Mix, chartDict, entries, month.Counts).On(request.Type);
 
-            var isLegacy = request.Mix.UsesLegacyScoring();
-            var pricing = isLegacy ? null : new ChallengeEntryPricing(request.Mix);
-            double Price(WeeklyTournamentEntry entry)
-            {
-                var chart = chartDict[entry.ChartId];
-                return request.Type == ChartType.CoOp || isLegacy
-                    ? (int)entry.Score
-                    : pricing!.ValueOf(chart, entry.Score, entry.Plate, entry.IsBroken);
-            }
-
-            var totals = entries.GroupBy(e => e.UserId).Select(g =>
-                {
-                    var counted = g
-                        .Select(e => new MonthlyEntry(e.ChartId, e.Score, e.Plate, e.IsBroken, Price(e)))
-                        .OrderByDescending(m => m.Points).ThenByDescending(m => (int)m.Score)
-                        .Take(countedPerPlayer).ToArray();
-                    return (UserId: g.Key, Counted: counted,
-                        Total: counted.Sum(m => m.Points),
-                        RawSum: counted.Sum(m => (long)(int)m.Score),
-                        CompetitiveLevel: g.Max(e => e.CompetitiveLevel));
-                })
-                .OrderByDescending(r => r.Total).ThenByDescending(r => r.RawSum)
-                .ToArray();
-
-            var userDict = (await users.GetUsers(totals.Select(t => t.UserId).ToArray(), cancellationToken))
+            var userDict = (await users.GetUsers(standings.Select(standing => standing.UserId).ToArray(), cancellationToken))
                 .ToDictionary(u => u.Id);
-            var rows = totals.Select((r, i) => new MonthlyLeaderboardRow(i + 1,
-                    userDict.GetValueOrDefault(r.UserId), r.Total,
-                    r.Counted.Take(4).ToArray(), r.Counted, r.CompetitiveLevel))
+            var rows = standings.Select((standing, i) => new MonthlyLeaderboardRow(i + 1,
+                    userDict.GetValueOrDefault(standing.UserId), standing.Total,
+                    standing.Counted.Take(4).ToArray(), standing.Counted, standing.CompetitiveLevel))
                 .ToArray();
 
-            return new MonthlyLeaderboardView(rows, weekInMonth, countedPerPlayer, windowStart, windowEnd);
+            return new MonthlyLeaderboardView(rows, month.Weeks, month.Counts, windowStart, windowEnd);
         }
 
         public async Task<IEnumerable<WeeklyPlacementRecord>> Handle(GetUserWeeklyPlacementsQuery request,

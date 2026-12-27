@@ -68,13 +68,13 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
             () => {
                 const at = part => document.querySelector(part).getBoundingClientRect(), side = document.querySelector('.wk-side');
                 const [bar, menu, board] = ['[data-panel=bar]', '[data-panel=slots]', '.wk-boards [data-pos=now]'].map(at);
-                return [...side.querySelectorAll('.key')].filter(key => { const own = key.getBoundingClientRect(); return own.top < bar.bottom || own.bottom > menu.top || own.right > board.left; }).map(key => key.dataset.key)
+                return [...side.querySelectorAll('.piu-deck .key')].filter(key => { const own = key.getBoundingClientRect(); return own.top < bar.bottom || own.bottom > menu.top || own.right > board.left; }).map(key => key.dataset.key)
                     .concat(side.scrollHeight > side.clientHeight + 1 ? ['it scrolls'] : []);
             }
             """);
         Assert.Empty(hidden);
-        await Expect(_page.Locator(".wk-side .key")).ToHaveCountAsync(mix == "" ? 37 : 35);
-        await Expect(_page.Locator(".wk-side .key").Last).ToContainTextAsync("Daily Step");
+        await Expect(_page.Locator(".wk-side .piu-deck .key")).ToHaveCountAsync(mix == "" ? 37 : 35);
+        await Expect(_page.Locator(".wk-side .piu-deck .key").Last).ToContainTextAsync("Daily Step");
     }
 
     [Theory]
@@ -323,7 +323,7 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
 
         await ExpectOpenAsync(open);
         await Expect(Now.Locator("h2")).ToBeInViewportAsync();
-        await Expect(_page.Locator(".wk-bar .key[aria-selected=true]")).ToHaveAttributeAsync("data-key", open);
+        await Expect(_page.Locator(".wk-bar .piu-deck .key[aria-selected=true]")).ToHaveAttributeAsync("data-key", open);
         await ExpectAddressAsync($"?{(query.Contains("stepless", StringComparison.Ordinal) ? "stepless=&" : "")}chart={open}");
         await _page.GoBackAsync();
         await ExpectToHaveLeftAsync();

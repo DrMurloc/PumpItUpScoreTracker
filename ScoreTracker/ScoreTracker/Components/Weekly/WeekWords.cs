@@ -66,7 +66,7 @@ public static class WeekWords
 
     public static RenderFragment? WhatHappened(BoardStory story, bool isYou, bool isFinished, IStringLocalizer<App> L)
     {
-        var (who, with, points) = (NameOf(story.Player), NameOf(story.With), story.Number.ToString("N0"));
+        var (who, with, points) = (NameOf(story.Player, L), NameOf(story.With, L), story.Number.ToString("N0"));
         string words = (story.Kind, isYou, isFinished) switch
         {
             (BoardStoryKind.PassedYou, _, _) => L["{0} passed you", who],
@@ -87,8 +87,6 @@ public static class WeekWords
             _ => L["{0} came in #{1}", who, story.Number]
         };
         return InBold(isYou ? WithYouInBold(words, L) : words);
-
-        string NameOf(User? player) => $"{NameBegins}{player?.Name.ToString() ?? L["Someone who left"]}{BoldEnds}";
     }
 
     public static string DayOf(DateOnly day, DateTimeOffset now, IStringLocalizer<App> L)
@@ -130,8 +128,32 @@ public static class WeekWords
     public static string Invitation(bool canImport, IStringLocalizer<App> L)
     {
         string signIn = L["Sign in, and your place shows on every board."];
-        if (!canImport) return signIn;
-        return string.Join(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja" ? "" : " ", signIn, L["Your scores enter by themselves when you import them."]);
+        return canImport ? OneAfterTheOther(signIn, L["Your scores enter by themselves when you import them."]) : signIn;
+    }
+
+    public static string WeekOfTheMonth(MonthView month, IStringLocalizer<App> L)
+    {
+        return L["Week {0} of the month · best {1} count", month.Weeks, month.Counts];
+    }
+
+    public static RenderFragment? WhatYoursCountFor(MonthRow yours, MonthView month, string? unit, IStringLocalizer<App> L)
+    {
+        var many = yours.Counted.Count;
+        string worth = Worth(yours.Total, unit), sum = many == 1 ? L["Your {0} entry counts for {1}.", Bold("1"), worth] : L["Your {0} entries count for {1}.", Bold($"{many}"), worth];
+        if (!month.IsRunning) return InBold(sum);
+        return InBold(OneAfterTheOther(sum, month.Counts > many ? L["Room for {0} more", month.Counts - many] : L["Better ones take their place"]));
+    }
+
+    public static RenderFragment? WhoLeads(MonthRow first, string? unit, IStringLocalizer<App> L)
+    {
+        return InBold(L["{0} leads with {1}", NameOf(first.Player, L), Worth(first.Total, unit)]);
+    }
+
+    public static RenderFragment? WhatTheNextPlaceTakes(MonthBoard board, MonthRow yours, IStringLocalizer<App> L)
+    {
+        if (yours.Place == 1) return null;
+        var next = board.Rows[yours.Place - 2];
+        return NextPlaceInBold(new WeekStanding(yours.Place, new NextPlace(next.Place, (int)(next.Total - yours.Total) + 1)), L);
     }
 
     public static string? NextPlace(WeekStanding? yours, IStringLocalizer<App> L)
@@ -164,6 +186,15 @@ public static class WeekWords
         if (sinceYesterday == 0) return Players(many, L);
         if (many == 1) return L["1 player, since yesterday"];
         return many == sinceYesterday ? L["{0} players, all since yesterday", many.ToString("N0")] : L["{0} players, {1} since yesterday", many.ToString("N0"), sinceYesterday.ToString("N0")];
+    }
+
+    private static string NameOf(User? player, IStringLocalizer<App> L) => $"{NameBegins}{player?.Name.ToString() ?? L["Someone who left"]}{BoldEnds}";
+
+    private static string Worth(double total, string? unit) => unit == null ? Bold(total.ToString("N0")) : $"{Bold(total.ToString("N0"))} {unit}";
+
+    private static string OneAfterTheOther(string first, string second)
+    {
+        return string.Join(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja" ? "" : " ", first, second);
     }
 
     private static string Bold(string words) => $"{BoldBegins}{words}{BoldEnds}";

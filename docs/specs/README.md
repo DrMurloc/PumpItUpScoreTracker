@@ -53,5 +53,6 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - WEEKLY-010 What a chart's card and leaderboard show (removed 2026-12-27): the page shows one whole board in place of cards. Replaced by WEEKPAGE-001.
 - WEEKLY-011 Relevant players hides the entries outside a chart's band (removed 2026-12-27): every list shows everybody. Replaced by WEEKLY-027.
 - WEEKLY-013 Calibrated players open on their suggested charts (removed 2026-12-27): every chart is on the page, and one that suits the reader opens first. Replaced by WEEKPAGE-004.
+- WEEKLY-015 Where the monthly standings show (removed 2026-12-27): the month is one open board as well. Replaced by WEEKPAGE-020.
 - WEEKLY-020 The week is in the page's first response (removed 2026-12-27): there is one view and it holds every row. Replaced by WEEKPAGE-003.
 - WEEKLY-024 On a phone the page docks its jump links (removed 2026-12-27): the week's charts lie in the bar. Replaced by WEEKPAGE-002.
