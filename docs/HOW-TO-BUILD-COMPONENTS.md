@@ -182,6 +182,13 @@ page may have lost its picture, and the copy would stay without one.
 - **A list that waits, is empty or failed.** `Load.First` draws grey shapes. Nothing in it is an `EmptyState`. Failed is
   a `Notice` with `Tone.Danger` and "Try again", in the list's place. No component shows its empty look while it waits
   (LIB-010).
+- **The bar above a list is a `ListBar`** with a `FilterPanel` in it. The page does the counting and hands in words and
+  numbers: no part of the bar sees the list. One list of `AppliedFilter` makes the chips, the number on Filters and the
+  `EmptyState` that names the filter in the way. `Field` is a field's `data-field` in the panel, which opens there.
+- **What takes a filter off is `EventCallback.Factory.Create(this, …)`,** so the page is drawn again. With `Href`,
+  `SortHref` and `ClearHref` in place of handlers, all of the bar works on a plain page.
+- **Filters and the order go into the page's `Dock` by themselves,** where a `PageFrame` is around both. Give the `Dock`
+  only its `Main`.
 - **A moment is a `Time`,** also in a row's note or a page head. The page hands over the `DateTimeOffset` and never
   writes a date. To see a page as somebody else, put it in `lang="ko" data-zone="Asia/Seoul"`.
 - **What stays as it was left:** `RememberAs` on a Fold or a Notice. It's kept in the browser.
