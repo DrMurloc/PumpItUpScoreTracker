@@ -28,11 +28,11 @@
     }
 </SettingWindow>
 <div class="ac-colors">
-    <PicturePick Label="@L["Colors"]" Items="Sets" Value="@Colors.System.ToString()" ValueChanged="PickSetAsync" />
-    <p class="ac-note">@WhatItDoes(Colors.System)</p>
+    <PicturePick Label="@L["Colors"]" Items="Sets" Value="@Chosen.System.ToString()" ValueChanged="PickSetAsync" />
+    <p class="ac-note">@WhatItDoes(Chosen.System)</p>
 </div>
-<RadioList T="GlowRule" Label="@L["What makes a score glow"]" Items="Rules" Value="Colors.Glow" ValueChanged="PickRuleAsync">
-    <Box Context="rule"><NumberField T="decimal" Inline="true" Label="@NameOfBox(rule)" Value="@(rule == _typedAnew ? null : NumberOf(rule))" ValueChanged="typed => TypeAsync(rule, typed)" /></Box>
+<RadioList T="GlowRule" Label="@L["What makes a score glow"]" Items="Rules" Value="Chosen.Glow" ValueChanged="PickRuleAsync">
+    <Box Context="rule"><NumberField T="decimal" Inline="true" Label="@NameOfBox(rule)" Value="@(rule == _showsItsNumberAgain ? null : NumberOf(rule))" ValueChanged="typed => TypeAsync(rule, typed)" /></Box>
     <Detail Context="rule">
         @if (ScoreColorSettings.IsGradeRuleFor(rule))
         {
@@ -42,7 +42,7 @@
                     <Button @key="number" Size="LibrarySize.Small" aria-pressed="@(number == NumberOf(rule) ? "true" : "false")" OnClick="() => GlowAsync(rule, number)">@(rule == GlowRule.LastPercentOfGrade ? (number / 100m).ToString("P0") : number.ToString("N0"))</Button>
                 }
             </div>
-            <Segmented T="GlowStrength" Label="@L["How it glows"]" Size="LibrarySize.Small" Items="Strengths" Value="Colors.Strength" ValueChanged="PickStrengthAsync" />
+            <Segmented T="GlowStrength" Label="@L["How it glows"]" Size="LibrarySize.Small" Items="Strengths" Value="Chosen.Strength" ValueChanged="PickStrengthAsync" />
         }
     </Detail>
 </RadioList>
@@ -80,13 +80,13 @@
 
     private IReadOnlyList<ScoreShown>? _shown;
     private bool _isExample;
-    private GlowRule? _typedAnew;
+    private GlowRule? _showsItsNumberAgain;
 
     [CascadingParameter] public AccountChanges Account { get; set; } = null!;
 
     private MixEnum ScoreMix => ScoreShown.MixFor(Account.Answers.Mix);
 
-    private ScoreColorSettings Colors => Account.Answers.ScoreColors;
+    private ScoreColorSettings Chosen => Account.Answers.ScoreColors;
 
     private IReadOnlyList<PictureChoice> Sets => Enum.GetValues<ScoreColorSystem>()
         .Select(set => new PictureChoice(set.ToString(), NameOf(set, L)) { Drawn = ColorSetPicture.Of(set), Group = set is ScoreColorSystem.ActualGrade or ScoreColorSystem.None ? null : L["Peer standing"].Value })
@@ -138,28 +138,28 @@
         return scores.Select(score => score with { Standing = standings.GetValueOrDefault(score.Chart.Id) }).ToArray();
     }
 
-    private Task PickSetAsync(string? set) => set == null ? Task.CompletedTask : ChangeAsync(Colors with { System = Enum.Parse<ScoreColorSystem>(set) });
+    private Task PickSetAsync(string? set) => set == null ? Task.CompletedTask : ChangeAsync(Chosen with { System = Enum.Parse<ScoreColorSystem>(set) });
 
     private Task PickRuleAsync(GlowRule rule) => GlowAsync(rule, NumberOf(rule));
 
-    private Task PickStrengthAsync(GlowStrength strength) => ChangeAsync(Colors with { Strength = strength });
+    private Task PickStrengthAsync(GlowStrength strength) => ChangeAsync(Chosen with { Strength = strength });
 
     private async Task TypeAsync(GlowRule rule, decimal? typed)
     {
-        var number = typed is { } some ? (int)Math.Clamp(some, 0, ScoreColorSettings.MaxPoints) : NumberOf(rule);
+        var number = typed is { } some ? ScoreColorSettings.Clamp(rule, (int)Math.Clamp(some, 0, ScoreColorSettings.MaxPoints)) : NumberOf(rule);
         await GlowAsync(rule, number);
-        if (NumberOf(rule) == typed) return;
-        _typedAnew = rule;
+        if (number == typed) return;
+        _showsItsNumberAgain = rule;
         StateHasChanged();
         await Task.Yield();
-        _typedAnew = null;
+        _showsItsNumberAgain = null;
     }
 
-    private Task GlowAsync(GlowRule rule, int number) => ChangeAsync(Colors with { Glow = rule, GlowThreshold = ScoreColorSettings.Clamp(rule, number) });
+    private Task GlowAsync(GlowRule rule, int number) => ChangeAsync(Chosen with { Glow = rule, GlowThreshold = ScoreColorSettings.Clamp(rule, number) });
 
-    private Task ChangeAsync(ScoreColorSettings to) => to == Colors
+    private Task ChangeAsync(ScoreColorSettings to) => to == Chosen
         ? Task.CompletedTask
-        : SaveAsync(Account.Answers with { ScoreColors = to, GlowNumbers = new Dictionary<GlowRule, int>(Account.Answers.GlowNumbers) { [Colors.Glow] = Colors.GlowThreshold } });
+        : SaveAsync(Account.Answers with { ScoreColors = to, GlowNumbers = new Dictionary<GlowRule, int>(Account.Answers.GlowNumbers) { [Chosen.Glow] = Chosen.GlowThreshold } });
 
     private Task SaveAsync(AccountAnswers to) => Account.ChangeAsync(to, async answers =>
     {
@@ -170,7 +170,7 @@
 
     private int NumberOf(GlowRule rule)
     {
-        if (rule == Colors.Glow) return Colors.GlowThreshold;
+        if (rule == Chosen.Glow) return Chosen.GlowThreshold;
         if (rule is GlowRule.PerfectGames or GlowRule.Off) return NumberOf(GlowRule.TopPercent);
         return Account.Answers.GlowNumbers.TryGetValue(rule, out var given) ? given : ScoreColorSettings.Clamp(rule, null);
     }

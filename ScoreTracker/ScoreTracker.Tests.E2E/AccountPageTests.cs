@@ -1,11 +1,19 @@
+using System.Text;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Playwright;
+using ScoreTracker.Catalog.Contracts.Queries;
+using ScoreTracker.Communities.Contracts.Queries;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Identity.Contracts.Commands;
+using ScoreTracker.PlayerProgress.Contracts.Queries;
+using ScoreTracker.Rivals.Contracts.Queries;
 using ScoreTracker.ScoreLedger.Contracts.Commands;
+using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Tests.E2E.Storybook.Lab;
 using ScoreTracker.Tests.E2E.Support;
 using ScoreTracker.Web.Components.Account.Settings;
 using static Microsoft.Playwright.Assertions;
@@ -16,6 +24,10 @@ namespace ScoreTracker.Tests.E2E;
 public sealed class AccountPageTests : IAsyncLifetime
 {
     private const int StatementsForTheList = 11;
+    private const int YourPeersAtFirst = 11;
+    private const int YourPeersAgain = 3;
+    private const int ScoreColorsAtFirst = 10;
+    private const int ScoreColorsAgain = 4;
 
     private readonly E2EAppFixture _fixture;
     private IBrowserContext _browser = null!;
@@ -341,5 +353,145 @@ public sealed class AccountPageTests : IAsyncLifetime
 
         Assert.Equal(new[] { "Arrow Count", "Chart Digger", "Combo Coach", "Set Planner" }, answers.Tools.Select(tool => tool.Name));
         Assert.True(statements.Count == StatementsForTheList, $"{statements.Count} statements:{Environment.NewLine}{string.Join(Environment.NewLine, statements)}");
+    }
+
+    private async Task<IReadOnlyList<Guid>> PeersAsync(string named, int players, int charts, int myScore = 982_276)
+    {
+        var peers = await _fixture.Seed.SeedUsersAsync(Enumerable.Range(0, players).Select(at => $"{named}{at}"));
+        foreach (var peer in peers) await _fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix2, peer, 17_000);
+        for (var at = 0; at < charts; at++)
+        {
+            var chart = await _fixture.Seed.SeedPhoenix2ChartAsync($"{named} song {at}", 20, "Single");
+            await _fixture.Seed.SeedPhoenix2ScoresAsync(peers.Select((peer, n) => (peer, chart, 987_654 - 1_111 * n * (at % 5 + 1), n % 7 == 6)).Append((_player, chart, myScore - at, false)));
+        }
+
+        return peers;
+    }
+
+    private async Task AsMeAsync(Func<IMediator, Task> visit)
+    {
+        using var scope = _fixture.Site.CreateScope();
+        scope.ServiceProvider.GetRequiredService<ICurrentUserAccessor>().SetScopedUser(new User(_player, "NIGHTJAR", true, null, new Uri("https://e2e-files.invalid/avatar.png"), null));
+        await visit(scope.ServiceProvider.GetRequiredService<IMediator>());
+    }
+
+    private async Task<T> SendAsync<T>(MediatR.IRequest<T> query)
+    {
+        T answer = default!;
+        await AsMeAsync(async mediator => answer = await mediator.Send(query));
+        return answer;
+    }
+
+    private Task SendAsync(MediatR.IRequest command) => AsMeAsync(mediator => mediator.Send(command));
+
+    private async Task<int> StatementsAsync(params object[] asked)
+    {
+        IReadOnlyList<string> statements = [];
+        await AsMeAsync(async mediator => statements = await _fixture.Statements.During(async () =>
+        {
+            foreach (var query in asked) await mediator.Send(query);
+        }));
+        return statements.Count;
+    }
+
+    [Theory]
+    [Trait("Verifies", "ACCOUNT-022")]
+    [Trait("Verifies", "PEERS-022")]
+    [InlineData(5, 50)]
+    [InlineData(40, 70)]
+    public async Task YourPeersAndScoreColorsTakeAFewStatementsHoweverManyPeersAndCharts(int players, int charts)
+    {
+        await _fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix2, _player, 17_000);
+        var peers = await PeersAsync("Peer", players, charts);
+        await _fixture.Seed.SeedRivalAsync(_player, peers[0]);
+        await _fixture.Seed.SeedWorldAsync(peers.Append(_player));
+        var world = (await SendAsync(new GetMyCommunitiesQuery())).Single().CommunityId;
+        var everybody = new PeerSourceSelection(true, true, true, new HashSet<Guid> { world });
+        await SendAsync(new SaveUserUiSettingCommand(PeerSourceSelection.SettingKey, everybody.Serialize()));
+        var (everyChart, mine, fifty) = (new GetChartsQuery(MixEnum.Phoenix2), new GetPhoenixRecordsQuery(_player, MixEnum.Phoenix2), new GetTop50ForPlayerQuery(_player, null, 50, MixEnum.Phoenix2));
+        var scores = (await SendAsync(fifty)).Select(best => new ScoreOnChart(best.ChartId, (int)best.Score!.Value)).ToArray();
+        Assert.Equal(50, scores.Length);
+        var yourPeers = new object[] { fifty, new GetMyPeersInCountsQuery(MixEnum.Phoenix2, scores, everybody) };
+        var scoreColors = new object[] { everyChart, mine, new GetPeerStandingsQuery(MixEnum.Phoenix2, scores.Select(score => score.ChartId).ToArray()) };
+
+        Assert.Equal((YourPeersAtFirst, YourPeersAgain), (await AtFirstAsync(yourPeers), await StatementsAsync(yourPeers)));
+        Assert.Equal((ScoreColorsAtFirst, ScoreColorsAgain), (await AtFirstAsync(scoreColors), await StatementsAsync(scoreColors)));
+
+        async Task<int> AtFirstAsync(object[] asked)
+        {
+            await _fixture.Seed.SeedUserAsync("Anybody");
+            await StatementsAsync(everyChart, mine);
+            return await StatementsAsync(asked);
+        }
+    }
+
+    [Fact]
+    [Trait("Verifies", "PEERS-022")]
+    public async Task NoNameNoIdAndNoScoreOfAPeerIsSentToTheBrowser()
+    {
+        await _fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix2, _player, 17_000);
+        var peers = await PeersAsync("Secretive", players: 6, charts: 5);
+        await _fixture.Seed.SeedRivalAsync(_player, peers[1]);
+        await _fixture.Seed.SeedCommunityOfAsync("NorCal Pump", peers.Take(3).Append(_player));
+        var received = new MemoryStream();
+        _page.WebSocket += (_, socket) => socket.FrameReceived += (_, frame) =>
+        {
+            lock (received) received.Write(frame.Binary ?? Encoding.UTF8.GetBytes(frame.Text ?? ""));
+        };
+        await OpenAsync("/Account?open=peers");
+        foreach (var source in new[] { "Rivals", "NorCal Pump" }) await _page.Locator(".ac-sources .piu-check", new PageLocatorOptions { HasText = source }).ClickAsync();
+        await Expect(_page.Locator(".ac-strip [data-of=rival]")).ToHaveCountAsync(1);
+        await Expect(_page.Locator(".ac-strip [data-of=community]")).Not.ToHaveCountAsync(0);
+        await PressAsync("colors");
+        await Expect(_page.Locator(".ac-scores > li")).ToHaveCountAsync(5);
+
+        var sent = await _page.ContentAsync();
+        lock (received) sent += Encoding.UTF8.GetString(received.ToArray());
+        Assert.Contains("982,276", sent);
+        Assert.DoesNotContain("987,654", sent);
+        Assert.DoesNotContain("987654", sent);
+        Assert.DoesNotContain("Secretive0", sent);
+        Assert.All(peers, peer => Assert.DoesNotContain($"{peer}", sent, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PEERS-005")]
+    [Trait("Verifies", "PEERS-016")]
+    [Trait("Verifies", "PEERS-022")]
+    public async Task OnASlowLineTwoQuickTicksBothCountAndABoxShowsItsLimitOnceItIsLeft()
+    {
+        await _fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix2, _player, 17_000);
+        var peers = await PeersAsync("Peer", players: 6, charts: 5);
+        await _fixture.Seed.SeedRivalAsync(_player, (await _fixture.Seed.SeedUsersAsync(new[] { "Far away" }))[0]);
+        await _fixture.Seed.SeedCommunityOfAsync("NorCal Pump", peers.Take(3).Append(_player));
+        await using var line = new Relay(new Uri(_fixture.BaseUrl)) { EachWay = TimeSpan.FromMilliseconds(100) };
+        await _page.SetViewportSizeAsync(750, 740);
+        await OpenAsync($"{line.Address}Account?open=peers");
+        var tally = _page.Locator(".ac-tally b").First;
+        await Expect(tally).ToHaveTextAsync("6");
+
+        await _page.EvaluateAsync("() => { for (const at of [0, 1]) document.querySelectorAll('.ac-sources input')[at].click(); }");
+
+        await Expect(tally).ToHaveTextAsync("1");
+        await Expect(_page.Locator(".ac-beat")).ToHaveTextAsync("None of your 1 peers have passed this yet.");
+        await Expect(_page.Locator("[data-row=peers] .note")).ToHaveTextAsync("Rivals");
+        await PressAsync("colors");
+        await Expect(_page.Locator(".ac-scores > li")).ToHaveCountAsync(5);
+        await Expect(_page.Locator(".ac-scores .place")).ToHaveCountAsync(0);
+
+        var (places, row) = (_page.GetByRole(AriaRole.Spinbutton, new PageGetByRoleOptions { Name = "places" }), _page.Locator("[data-row=colors] .note"));
+        foreach (var typed in new[] { "600", "700", "" })
+        {
+            await places.FillAsync(typed);
+            await places.BlurAsync();
+            await Expect(places).ToHaveValueAsync("50");
+            await Expect(row).ToHaveTextAsync("Judgement spectrum, top 50 glow");
+        }
+
+        await _page.Locator(".piu-setting .piu-check").ScrollIntoViewIfNeededAsync();
+        await Expect(_page.Locator(".ac-scores > li").First).ToBeInViewportAsync();
+        await OpenAsync($"{line.Address}Account?open=colors");
+        await Expect(places).ToHaveValueAsync("50");
+        await Expect(_page.Locator("[data-row=peers] .note")).ToHaveTextAsync("Rivals");
     }
 }
