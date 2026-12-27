@@ -106,10 +106,11 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
     [InlineData(false)]
     [InlineData(true)]
     [Trait("Verifies", "WEEKPAGE-009")]
-    public async Task TheSecondVisitToAFinishedWeekAsksTheDatabaseNothing(bool isSignedIn)
+    public async Task TheSecondVisitToAFinishedWeekAsksTheDatabaseNothingButWhoTheReaderKnows(bool isSignedIn)
     {
         await FinishAWeekAsync();
         await ShowTheNewPageAsync();
+        await KnowSomebodyAsync();
         if (isSignedIn) await SignInAsync();
         await ResponseAsync("/Privacy");
 
@@ -117,7 +118,8 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         var second = await _fixture.Statements.During(() => ResponseAsync(LastWeek));
 
         Assert.Single(first, asked => asked.Contains("[UserWeeklyPlacing]", StringComparison.Ordinal) && asked.Contains("[Score]", StringComparison.Ordinal));
-        Assert.Empty(second);
+        Assert.Equal(isSignedIn ? 3 : 0, second.Count);
+        Assert.All(second, asked => Assert.True(asked.Contains("[CommunityMembership]", StringComparison.Ordinal) || asked.Contains("[Rival]", StringComparison.Ordinal) || asked.Contains("[CountryName] =", StringComparison.Ordinal), asked));
         Assert.Equal(isSignedIn, (await ResponseAsync(LastWeek)).Contains("data-mark=\"you\"", StringComparison.Ordinal));
     }
 
@@ -240,6 +242,7 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         await _fixture.Seed.SeedDailyStepAsync(_conflict, DateTimeOffset.UtcNow.AddHours(5));
         for (var at = 0; at < 3; at++) await _fixture.Seed.SeedDailyEntryAsync(_others[at], _conflict, 950_000 - at * 1_000);
         for (var day = 1; day <= 16; day++) await _fixture.Seed.SeedFinishedDailyStepAsync(_player, _napalm, LastRotation.AddDays(-day), 2, 900_000 + day);
+        await KnowSomebodyAsync();
         await ShowTheNewPageAsync();
 
         var cold = await _fixture.Statements.During(() => ResponseAsync());
@@ -250,6 +253,41 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         await ResponseAsync("/Privacy");
         AssertAtMost(MostForAReader, await _fixture.Statements.During(() => ResponseAsync()));
         Assert.Equal(14, Regex.Count((await ResponseAsync()).Split("class=\"wk-steps\"")[1].Split("</section>")[0], "<li", RegexOptions.None, AMoment));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKPAGE-012")]
+    [Trait("Verifies", "WEEKPAGE-013")]
+    public async Task TheGroupsAreTheReadersOwnAndNeitherWorldNorAPrivatePlayersCountryIsAmongThem()
+    {
+        await KnowSomebodyAsync();
+        await _fixture.Seed.SetPublicAsync(_others[4], false);
+        await ShowTheNewPageAsync();
+        await SignInAsync();
+
+        await _page.GotoAsync("/WeeklyCharts?chart=s22");
+        await Expect(_page.Locator(".wk-who a")).ToHaveTextAsync(["Everyone", "Rivals", "Example Crew", "Brazil", "People you know"]);
+        await Expect(Now.Locator(".row:has-text('PLAYER5')")).ToHaveCountAsync(1);
+        Assert.Equal("everyone", await Now.Locator(".row:has-text('PLAYER5')").GetAttributeAsync("data-whose"));
+
+        await _browser.SetOfflineAsync(true);
+        foreach (var (chip, players) in new[] { ("Rivals", new[] { "PLAYER2" }), ("Example Crew", ["PLAYER2", "PLAYER3"]), ("Brazil", ["PLAYER1"]), ("People you know", ["PLAYER1", "PLAYER2", "PLAYER3"]) })
+        {
+            await _page.Locator(".wk-who").GetByRole(AriaRole.Link, new LocatorGetByRoleOptions { Name = chip }).ClickAsync();
+            await Expect(Now.Locator(".row:not(.pinned):visible .piu-player > .name")).ToHaveTextAsync(players);
+        }
+    }
+
+    private async Task KnowSomebodyAsync()
+    {
+        await _fixture.Seed.SeedRivalAsync(_player, _others[1]);
+        await _fixture.Seed.SeedPrivateCommunityAsync("Example Crew", [_player, _others[1], _others[2]]);
+        var home = await _fixture.Seed.SeedPrivateCommunityAsync("Brazil", [_player, _others[6]]);
+        await _fixture.Seed.SeedWorldAsync([_player, .. _others]);
+        await using var context = await _fixture.DbContextFactory.CreateDbContextAsync();
+        await context.Database.ExecuteSqlInterpolatedAsync($"UPDATE [scores].[Community] SET [IsRegional] = 1 WHERE [Id] = {home}");
+        var fromBrazil = new[] { _player, _others[0], _others[4] };
+        await context.User.Where(user => fromBrazil.Contains(user.Id)).ExecuteUpdateAsync(user => user.SetProperty(each => each.CountryName, "Brazil"));
     }
 
     private static void AssertAtMost(int most, IReadOnlyList<string> asked)

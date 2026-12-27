@@ -45,6 +45,28 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
         }
     }
 
+    [Fact]
+    [Trait("Verifies", "WEEKPAGE-012")]
+    public async Task WhoIsFromACountryAreThePublicAccountsThatHaveIt()
+    {
+        var (first, second) = (await Account("Peru", true), await Account("Peru", true));
+        await Account("Peru", false);
+        await Account("Chile", true);
+        await Account(null, true);
+
+        var players = await new EFUserRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())).GetPublicUserIdsFrom("Peru");
+
+        Assert.Equal(new[] { first, second }.Order(), players.Order());
+
+        async Task<Guid> Account(string? country, bool isPublic)
+        {
+            var id = await _seed.SeedUserAsync(isPublic: isPublic);
+            await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+            await database.User.Where(u => u.Id == id).ExecuteUpdateAsync(u => u.SetProperty(x => x.CountryName, country));
+            return id;
+        }
+    }
+
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
