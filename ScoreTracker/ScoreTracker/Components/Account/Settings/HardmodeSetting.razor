@@ -24,7 +24,7 @@
                 @foreach (var milestone in _latest.MilestonesWith(Account.Answers.ShowsHardmode))
                 {
                     var isHardmode = HardmodeVisibility.IsHardmode(milestone.Kind);
-                    <span @key="(milestone.Kind, milestone.Title, milestone.Detail)" data-hard="@(isHardmode ? "" : null)"><Tag Words="@Said(milestone)" Icon="@(isHardmode ? IconName.Hardmode : null)" /></span>
+                    <span data-hard="@(isHardmode ? "" : null)"><Tag Words="@Said(milestone)" Icon="@(isHardmode ? IconName.Hardmode : null)" /></span>
                 }
             </div>
             <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
