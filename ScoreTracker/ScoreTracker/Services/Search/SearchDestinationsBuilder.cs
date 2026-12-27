@@ -32,11 +32,13 @@ public sealed class SearchDestinationsBuilder(IStringLocalizer<App> l, MixEnum m
     {
         var own = Own(() => destination.Texts(l, mix));
         var english = English(() => destination.Texts(l, mix));
+        var oldNames = new[] { own.OldLabel, english.OldLabel }.OfType<string>().Distinct().ToArray();
         return new SearchPage(destination.Id, destination.Address, destination.Icon, own.Label, own.Line,
             Words(own.SearchWords), Own(() => ParentOf(destination) ?? GroupOf(destination.Group)),
             English(() => SectionOf(destination.Section) ?? ParentOf(destination)), destination.MenuOrder != null,
             destination.NeedsAccount && !isSignedIn,
-            IsEnglish ? null : new SearchTexts(english.Label, english.Line, Words(english.SearchWords)));
+            IsEnglish ? null : new SearchTexts(english.Label, english.Line, Words(english.SearchWords)),
+            oldNames.Length == 0 ? null : oldNames);
     }
 
     private SearchFolders FoldersOf(IGrouping<ChartTypeCategory, Chart> side)

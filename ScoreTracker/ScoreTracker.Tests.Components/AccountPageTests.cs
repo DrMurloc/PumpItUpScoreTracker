@@ -66,12 +66,12 @@ public sealed class AccountPageTests : AccountTestBase
         {
             "name: Your name and picture | NIGHTJAR, Brazil",
             "visibility: Who can see you | Public, so everyone",
-            "tools: Account: Community tools | Account: 3 tools reading now",
-            "peers: Account: Your peers | Rivals, NorCal Pump, Brazil, World, Competitive level (peers), PUMBILITY peers",
+            "tools: Community tools | 3 tools reading now",
+            "peers: Your peers | Rivals, NorCal Pump, Brazil, World, Competitive level (peers), PUMBILITY peers",
             "colors: Score colors and glow | Podium, top 3 glow",
             "hardmode: Hardmode | Shown on your sessions, Discord cards and highlights",
             "rise: RISE songs | RISE linked",
-            "data: Account: Your data | Download, undo an import, delete",
+            "data: Your data | Download, undo an import, delete",
             "theme: Site colors | Always XX",
             "language: Language | 한국어",
             "signin: Ways to sign in | Discord, PIUGAME",
@@ -80,7 +80,7 @@ public sealed class AccountPageTests : AccountTestBase
         Assert.Equal(new[] { "You and other players", "Your scores", "Site and account" }, page.FindAll(".ac-list h2").Select(h => h.TextContent.Trim()));
         Assert.Contains($"Id: {MyId}", page.Find(".ac-id").TextContent);
         Assert.Equal("Used Primarily for debugging", page.Find(".ac-id [data-tip]").GetAttribute("data-tip"));
-        Assert.Equal((MyId.ToString(), "Account: Copied to Clipboard!"), (page.Find(".ac-id button").GetAttribute("data-copy"), page.Find(".ac-id button").GetAttribute("data-said")));
+        Assert.Equal((MyId.ToString(), "Copied to Clipboard!"), (page.Find(".ac-id button").GetAttribute("data-copy"), page.Find(".ac-id button").GetAttribute("data-said")));
     }
 
     [Fact]
@@ -95,14 +95,14 @@ public sealed class AccountPageTests : AccountTestBase
         Assert.Equal(new[]
         {
             "name: Your name and picture | NIGHTJAR",
-            "visibility: Who can see you | Account: Private",
-            "tools: Account: Community tools | Account: Nothing is shared with tools",
-            "peers: Account: Your peers | Competitive level (peers)",
+            "visibility: Who can see you | Private",
+            "tools: Community tools | Nothing is shared with tools",
+            "peers: Your peers | Competitive level (peers)",
             "colors: Score colors and glow | Judgement spectrum, top 10% glows",
             "hardmode: Hardmode | Not shown",
             "rise: RISE songs | Not linked, so those songs are left out",
-            "data: Account: Your data | Download, undo an import, delete",
-            "theme: Site colors | Account: Match Current Mix",
+            "data: Your data | Download, undo an import, delete",
+            "theme: Site colors | Match Current Mix",
             "language: Language | Automatic, English now",
             "signin: Ways to sign in | Google is your only way in",
             "api: For your own programs | No API token"
@@ -172,15 +172,12 @@ public sealed class AccountPageTests : AccountTestBase
 
     [Fact]
     [Trait("Verifies", "ACCOUNT-020")]
-    public void ARowWithoutAWindowYetLeadsToItsTabOfToday()
+    public void NoRowLeadsToATabOfTodayAnyMore()
     {
         var page = Open();
 
-        var ways = page.FindAll(".ac-list a.title").ToDictionary(a => a.Closest("li")!.GetAttribute("data-row")!, a => a.GetAttribute("href"));
-        Assert.Equal(new Dictionary<string, string?>
-        {
-            ["hardmode"] = "/Account?tab=profile", ["rise"] = "/Account?tab=profile"
-        }, ways);
+        Assert.Empty(page.FindAll(".ac-list a"));
+        Assert.Equal(12, page.FindAll(".ac-list button.title").Count);
     }
 
     [Fact]
@@ -203,6 +200,9 @@ public sealed class AccountPageTests : AccountTestBase
     [Theory]
     [Trait("Verifies", "ACCOUNT-020")]
     [InlineData("/Account?tab=API", "api")]
+    [InlineData("/Account?tab=profile", "name")]
+    [InlineData("/Account?open=hardmode", "hardmode")]
+    [InlineData("/Account?open=rise", "rise")]
     [InlineData("/Account?open=language", "language")]
     [InlineData("/Account?tab=peers", "peers")]
     [InlineData("/Account?open=colors", "colors")]
@@ -225,9 +225,28 @@ public sealed class AccountPageTests : AccountTestBase
         await page.Find("[data-row=theme] button.title").ClickAsync(new MouseEventArgs());
         Assert.Equal(new[] { "theme" }, OpenRows(page));
 
-        await page.InvokeAsync(() => page.FindComponent<AccountPage>().Instance.Closed());
+        await page.InvokeAsync(() => page.FindComponent<AccountPage>().Instance.Closed(1));
         Assert.Empty(OpenRows(page));
         Assert.Empty(page.FindAll(".ac-pane"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "ACCOUNT-021")]
+    [InlineData("language")]
+    [InlineData("theme")]
+    public async Task ASheetThatClosedBeforeTheLastPressLeavesTheSettingPressedOpen(string next)
+    {
+        TheWindowIs(wide: false);
+        var page = Open();
+        await page.Find("[data-row=theme] button.title").ClickAsync(new MouseEventArgs());
+        await page.Find($"[data-row={next}] button.title").ClickAsync(new MouseEventArgs());
+
+        await page.InvokeAsync(() => page.FindComponent<AccountPage>().Instance.Closed(1));
+
+        Assert.Equal(new[] { next }, OpenRows(page));
+        Assert.Equal(next, page.Find(".ac-pane").GetAttribute("data-open"));
+        await page.InvokeAsync(() => page.FindComponent<AccountPage>().Instance.Closed(2));
+        Assert.Empty(OpenRows(page));
     }
 
     [Fact]
@@ -280,11 +299,11 @@ public sealed class AccountPageTests : AccountTestBase
         var card = page.Find(".ac-mine");
         Assert.Equal("On the PUMBILITY leaderboard", card.QuerySelector("figcaption b")!.TextContent);
         Assert.Equal(new[] { "111 Tomas", "112 NIGHTJAR", "113 KESTREL9" }, card.QuerySelectorAll(".row").Select(row => $"{row.QuerySelector(".place")!.TextContent} {row.QuerySelector(".name")!.TextContent}"));
-        Assert.Equal(("Your place is from the scores you uploaded.", "/UploadPhoenixScores"), (card.QuerySelector(".ac-from p")!.TextContent.Trim(), card.QuerySelector(".ac-from > a")!.GetAttribute("href")));
+        Assert.Equal(("", "/UploadPhoenixScores"), (card.QuerySelector(".ac-from p")!.TextContent.Trim(), card.QuerySelector(".ac-from > a")!.GetAttribute("href")));
         Assert.Empty(OpenRows(page));
 
         var change = page.Find(".ac-cover");
-        Assert.Equal(("Change your name, picture and country", "Account: Change"), (change.GetAttribute("aria-label"), change.TextContent.Trim()));
+        Assert.Equal(("Change your name, picture and country", "Change"), (change.GetAttribute("aria-label"), change.TextContent.Trim()));
         await change.ClickAsync(new MouseEventArgs());
 
         Assert.Equal(new[] { "name" }, OpenRows(page));
@@ -386,13 +405,13 @@ public sealed class AccountPageTests : AccountTestBase
 
     [Theory]
     [Trait("Verifies", "ACCOUNT-020")]
-    [InlineData("/Account?tab=profile", 0, FeatureState.Live)]
-    [InlineData("/Account?tab=signin", 1, FeatureState.Dark)]
-    [InlineData("/Account?linkResult=Linked", 1, FeatureState.Dark)]
-    [InlineData("/Account?linkResult=Conflict&mergeWith=66666666-6666-6666-6666-666666666666", 1, FeatureState.Dark)]
-    public void WithTheToggleOffOrAWindowMissingTheAddressIsTodaysPageOnThatTab(string address, int tab, FeatureState state)
+    [InlineData("/Account?tab=profile", 0)]
+    [InlineData("/Account?tab=signin", 1)]
+    [InlineData("/Account?linkResult=Linked", 1)]
+    [InlineData("/Account?linkResult=Conflict&mergeWith=66666666-6666-6666-6666-666666666666", 1)]
+    public void WithTheToggleOffTheAddressIsTodaysPageOnThatTab(string address, int tab)
     {
-        Toggles.Set(FeatureToggle.AccountPage, state);
+        Toggles.Set(FeatureToggle.AccountPage, FeatureState.Dark);
 
         var page = Open(address);
 

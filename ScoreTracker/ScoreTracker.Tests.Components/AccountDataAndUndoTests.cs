@@ -99,7 +99,7 @@ public sealed class AccountDataAndUndoTests : AccountTestBase
 
     [Fact]
     [Trait("Verifies", "ACCOUNT-025")]
-    public void YourDataShowsWhatIsKeptTheFilesTheThreeNewestImportsAndTheWayToDeleting()
+    public async Task YourDataShowsWhatIsKeptTheFilesTheThreeNewestImportsAndTheWayToDeleting()
     {
         var page = Open("/Account?open=data");
 
@@ -116,6 +116,8 @@ public sealed class AccountDataAndUndoTests : AccountTestBase
             "Delete Scores for one mix or all of them, or your whole account. | Manage or delete my data "
         }, page.FindAll(".ac-line").Select(line => $"{string.Join(" ", line.QuerySelectorAll("p > *").Select(Flat))} | {Flat(line.QuerySelector(".piu-btn")!)} {line.QuerySelector(".piu-btn")!.GetAttribute("href")}"));
         Assert.Contains("All 4 of them", page.Find(".ac-newest").TextContent);
+        await Press(page, "All 4 of them");
+        Assert.Equal("Pick one below to see what undoing it does.", InTheWindow(page));
         Assert.Equal(new[] { nameof(GetMixesWithScoresQuery), nameof(GetScoreSessionsQuery) }, AskedBeside("api"));
     }
 
@@ -133,17 +135,28 @@ public sealed class AccountDataAndUndoTests : AccountTestBase
         Assert.DoesNotContain("of them", page.Find(".ac-newest").TextContent.Replace("any of them", ""));
     }
 
+    [Theory]
+    [Trait("Verifies", "ACCOUNT-025")]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void WhereEveryImportIsListedNothingLeadsToTheRest(int imports)
+    {
+        _sessions = _sessions[..imports];
+
+        var page = Open("/Account?open=data");
+
+        Assert.Equal(Enumerable.Repeat("Undo", imports), page.FindAll(".ac-newest .piu-btn").Select(Flat));
+    }
+
     [Fact]
     [Trait("Verifies", "ACCOUNT-025")]
-    public async Task AnImportThatIsTooOldHasNoUndoAmongTheNewestEither()
+    public void AnImportThatIsTooOldHasNoUndoAmongTheNewestEither()
     {
         _sessions = [Import, TooOld];
 
         var page = Open("/Account?open=data");
 
         Assert.Equal(new[] { true, false }, page.FindAll(".ac-newest li").Select(line => line.QuerySelector(".piu-btn") != null));
-        await Press(page, "All 2 of them");
-        Assert.Equal("Pick one below to see what undoing it does.", InTheWindow(page));
     }
 
     [Theory]
@@ -188,7 +201,7 @@ public sealed class AccountDataAndUndoTests : AccountTestBase
         Assert.Contains("Address = /Account?open=undo, Row = data", Script.Invocations["show"][^1].Arguments[0]!.ToString());
         Assert.Empty(Undone);
 
-        Assert.Equal("Your data", Flat(page.Find(".ac-up")).Replace("Account: ", ""));
+        Assert.Equal("Your data", Flat(page.Find(".ac-up")));
         await page.Find("dialog > .head > [data-back]").ClickAsync(new MouseEventArgs());
 
         Assert.Equal("Scores kept, by mix", Heading(page));
@@ -437,7 +450,7 @@ public sealed class AccountDataAndUndoTests : AccountTestBase
         var account = page.FindComponent<AccountPage>().Instance;
         await Press(page, "Undo");
 
-        await page.InvokeAsync(account.Closed);
+        await page.InvokeAsync(() => account.Closed(1));
         await page.InvokeAsync(() => account.Turned(true, true));
 
         Assert.StartsWith("How you turn up in front of other players", page.Find(".ac-pane .ac-lede").TextContent);

@@ -6,6 +6,8 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Playwright;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -62,6 +64,32 @@ public sealed class SiteSearchTests(StorybookFixture storybook) : IClassFixture<
         var slowest = (await AskAllAsync(Engine.Chrome, ten)).MaxBy(asked => asked.Got.Milliseconds)!;
 
         Assert.True(slowest.Got.Milliseconds < ten, $"{slowest.Question} took {slowest.Got.Milliseconds} ms");
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-017")]
+    public async Task EveryWordThatFoundASettingByItsOldNameStillFindsItInEveryLanguage()
+    {
+        var page = await OpenAsync(Engine.Chrome);
+        var lost = new List<string>();
+        foreach (var language in SupportedCultures.Codes())
+            lost.AddRange(await page.EvaluateAsync<string[]>("""
+                ({ songs, before, now, language }) => {
+                    const over = destinations => siteSearch.over({ songs: JSON.parse(songs), destinations: JSON.parse(destinations) });
+                    const [old, current] = [over(before), over(now)];
+                    const finds = (search, typed, id) => {
+                        const { answer, sections } = search.ask(typed);
+                        return [answer, ...sections.flatMap(({ rows }) => rows)].some(row => row?.id === id);
+                    };
+                    const wordsOf = ({ name, words, english }) => [name, ...name.split(/[\s&-]+/), ...words, ...(english ? wordsOf(english) : [])];
+                    const partsOf = name => /[^\x00-\u024f]/.test(name) ? [...name].flatMap((_, from) => [2, 3, 4, 5, 6].map(length => name.slice(from, from + length))) : [];
+                    return JSON.parse(before).pages.filter(({ to }) => to.startsWith('/Account')).flatMap(({ id, ...row }) =>
+                        [...new Set([...wordsOf(row), ...partsOf(row.name)])].filter(typed => finds(old, typed, id) && !finds(current, typed, id)).map(typed => `${language} ${id}: ${typed}`));
+                }
+                """, new { songs = Songs(MixEnum.Phoenix2), before = SettingsIn(language, false), now = SettingsIn(language, true), language }));
+
+        await page.CloseAsync();
+        Assert.True(lost.Count == 0, $"{lost.Count} words are lost:\n{string.Join('\n', lost)}");
     }
 
     [Theory]
@@ -277,6 +305,13 @@ public sealed class SiteSearchTests(StorybookFixture storybook) : IClassFixture<
         return Encoding.UTF8.GetString(SearchFile.Holding(new SearchDestinationsBuilder(Texts, mix, language).Build(
             Destinations.All.Where(d => offered.Contains(d) || d.Id == PageOfWorld), isSignedIn,
             PhoenixTwoSongs.ChartsOn(mix), Communities)).Content);
+    }
+
+    private static string SettingsIn(string language, bool isAccountPageOn)
+    {
+        var viewer = new DestinationViewer(true, true, toggle => isAccountPageOn || toggle != FeatureToggle.AccountPage);
+        return Encoding.UTF8.GetString(SearchFile.Holding(new SearchDestinationsBuilder(Texts, MixEnum.Phoenix2, language).Build(
+            Destinations.Offered(MixEnum.Phoenix2, viewer).Select(d => d.WhereItIsFor(viewer)), true, PhoenixTwoSongs.ChartsOn(MixEnum.Phoenix2), Communities)).Content);
     }
 
     private static MadeUpPerson[] PeopleNamed(string typed)

@@ -10,10 +10,10 @@ public sealed class AccountSettingsTests
     private static readonly AccountSetting[] All = AccountSettings.Groups.SelectMany(group => group.Settings).ToArray();
 
     [Fact]
-    public void EverySettingHasItsWindowOrATabOfToday()
+    public void EverySettingHasItsWindow()
     {
         Assert.Equal(12, All.Select(setting => setting.Name).Distinct().Count());
-        Assert.All(All, setting => Assert.True(setting.Part?.IsAssignableTo(typeof(IComponent)) ?? setting.Tab is "profile" or "signin" or "api" or "peers", setting.Name));
+        Assert.All(All, setting => Assert.True(setting.Part.IsAssignableTo(typeof(IComponent)), setting.Name));
     }
 
     [Theory]
@@ -25,6 +25,8 @@ public sealed class AccountSettingsTests
     [InlineData("?open=visibility", "visibility")]
     [InlineData("?open=Tools", "tools")]
     [InlineData("?open=data", "data")]
+    [InlineData("?open=Hardmode", "hardmode")]
+    [InlineData("?open=rise", "rise")]
     [InlineData("?open=undo", "undo")]
     [InlineData("?open=delete", "delete")]
     [InlineData("?open=leave", "leave")]
@@ -40,6 +42,8 @@ public sealed class AccountSettingsTests
     [InlineData("?tab=api", "api")]
     [InlineData("?tab=API", "api")]
     [InlineData("?tab=peers", "peers")]
+    [InlineData("?tab=profile", "name")]
+    [InlineData("?tab=Profile&open=nonsense", "name")]
     [InlineData("", null)]
     [InlineData("?open=nonsense", null)]
     [InlineData("?tab=settings", null)]
@@ -47,18 +51,7 @@ public sealed class AccountSettingsTests
     [InlineData("?mergeWith=nobody", null)]
     public void AnAddressOpensItsSettingOrTheList(string query, string? opens)
     {
-        Assert.False(AccountSettings.HasPageOfToday(query, out var setting));
-        Assert.Equal(opens, setting?.Name);
-    }
-
-    [Theory]
-    [Trait("Verifies", "ACCOUNT-020")]
-    [InlineData("?tab=profile")]
-    [InlineData("?tab=Profile&open=nonsense")]
-    public void AnAddressOfASettingWithoutAWindowKeepsItsTab(string query)
-    {
-        Assert.True(AccountSettings.HasPageOfToday(query, out var setting));
-        Assert.Null(setting);
+        Assert.Equal(opens, AccountSettings.AskedFor(query)?.Name);
     }
 
     [Fact]

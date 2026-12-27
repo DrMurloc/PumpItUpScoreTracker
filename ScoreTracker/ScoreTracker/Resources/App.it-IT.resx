@@ -331,6 +331,9 @@
   <data name="1 Bad" xml:space="preserve">
     <value>1 Bad</value>
   </data>
+  <data name="1 broken" xml:space="preserve">
+    <value>rotto: 1</value>
+  </data>
   <data name="1 broken run made it to the end" xml:space="preserve">
 	  <value>1 tentativo fallito è arrivato alla fine</value>
   </data>
@@ -379,6 +382,9 @@
   <data name="1 more peer below" xml:space="preserve">
     <value>1 pari in più sotto</value>
   </data>
+  <data name="1 of them tried and broke." xml:space="preserve">
+    <value>1 di loro ci ha provato e ha rotto.</value>
+  </data>
   <data name="1 of your imports arrived with all 50 plays new, so a few plays before it are probably missing." xml:space="preserve">
     <value>Una delle tue importazioni è arrivata con 50 tentativi nuovi su 50, quindi probabilmente manca qualche tentativo precedente.</value>
   </data>
@@ -390,6 +396,9 @@
   </data>
   <data name="1 peer is from the official board." xml:space="preserve">
     <value>1 pari proviene dalla classifica ufficiale.</value>
+  </data>
+  <data name="1 peer passed it, {0} scored higher" xml:space="preserve">
+    <value>1 pari l'ha passato, {0} con un punteggio più alto</value>
   </data>
   <data name="1 play since your first Watcher play." xml:space="preserve">
     <value>1 tentativo dal tuo primo con il Watcher.</value>
@@ -525,6 +534,9 @@
   </data>
   <data name="A 1 hour 45 minute session: charts as blocks, downtime as gaps, the last chart starting before the buzzer and finishing after it" xml:space="preserve">
     <value>Una sessione di 1 ora e 45 minuti: i chart come blocchi, la pausa come spazi vuoti, l'ultimo chart iniziato prima della sirena e finito dopo</value>
+  </data>
+  <data name="A 1,000,000 glows. Nothing else does." xml:space="preserve">
+    <value>Un 1.000.000 brilla. Nient'altro.</value>
   </data>
   <data name="A 1,000,000 glows; nothing else does." xml:space="preserve">
     <value>Un 1.000.000 brilla; nient'altro.</value>
@@ -718,6 +730,9 @@
   <data name="A plus sign." xml:space="preserve">
     <value>Un segno più.</value>
   </data>
+  <data name="A private account isn’t listed. Connect one of its ways to sign in under {0} instead, and you’re asked to merge the two." xml:space="preserve">
+    <value>Un account privato non compare nell'elenco. In quel caso collega uno dei suoi metodi di accesso in {0}, e ti verrà chiesto di unire i due.</value>
+  </data>
   <data name="A private tool can still reach you through an invite link from its maker." xml:space="preserve">
     <value>Uno strumento privato può comunque raggiungerti con un link d'invito di chi l'ha creato.</value>
   </data>
@@ -756,6 +771,9 @@
   </data>
   <data name="A season is a calendar quarter, and there is always one running." xml:space="preserve">
     <value>Una stagione è un trimestre solare, e ce n'è sempre una in corso.</value>
+  </data>
+  <data name="A second {0}, added up from the charts almost nobody holds. There’s a new list of them every Sunday." xml:space="preserve">
+    <value>Una seconda {0}, sommata sui chart che quasi nessuno tiene. Ogni domenica ne esce una nuova lista.</value>
   </data>
   <data name="A session belongs to one board, and the two boards are never compared." xml:space="preserve">
     <value>Una sessione appartiene a una sola board, e le due board non vengono mai confrontate.</value>
@@ -871,11 +889,44 @@
   <data name="Account locked." xml:space="preserve">
     <value>Account bloccato.</value>
   </data>
+  <data name="Account made Private" xml:space="preserve">
+    <value>Account reso privato</value>
+  </data>
+  <data name="Account made Public" xml:space="preserve">
+    <value>Account reso pubblico</value>
+  </data>
   <data name="Account page" xml:space="preserve">
     <value>pagina Account</value>
   </data>
   <data name="Account Stats" xml:space="preserve">
     <value>Statistiche account</value>
+  </data>
+  <data name="Account: Actual letter grade" xml:space="preserve">
+    <value>Voto reale</value>
+  </data>
+  <data name="Account: admin" xml:space="preserve">
+    <value>admin</value>
+  </data>
+  <data name="Account: Also forget my saved PIUGAME password" xml:space="preserve">
+    <value>Dimentica anche la mia password PIUGAME salvata</value>
+  </data>
+  <data name="Account: always all mixes" xml:space="preserve">
+    <value>sempre tutti i Mix</value>
+  </data>
+  <data name="Account: Available in" xml:space="preserve">
+    <value>Disponibile in</value>
+  </data>
+  <data name="Account: Back to Auto" xml:space="preserve">
+    <value>Torna ad Automatico</value>
+  </data>
+  <data name="Account: Best scores" xml:space="preserve">
+    <value>Punteggi migliori</value>
+  </data>
+  <data name="Account: Broken personal bests" xml:space="preserve">
+    <value>Record rotti</value>
+  </data>
+  <data name="Account: Browse tools" xml:space="preserve">
+    <value>Esplora gli strumenti</value>
   </data>
   <data name="Account: Cancel" xml:space="preserve">
     <value>Indietro</value>
@@ -886,32 +937,254 @@
   <data name="Account: Change" xml:space="preserve">
     <value>Modifica</value>
   </data>
+  <data name="Account: Change avatar" xml:space="preserve">
+    <value>Cambia avatar</value>
+  </data>
+  <data name="Account: Chart difficulty ratings" xml:space="preserve">
+    <value>Valutazioni di difficoltà dei chart</value>
+  </data>
+  <data name="Account: Chart preference ratings" xml:space="preserve">
+    <value>Valutazioni di gradimento dei chart</value>
+  </data>
+  <data name="Account: Choose a new creator" xml:space="preserve">
+    <value>Scegli un nuovo creatore</value>
+  </data>
+  <data name="Account: Classic" xml:space="preserve">
+    <value>Classico</value>
+  </data>
+  <data name="Account: Clear" xml:space="preserve">
+    <value>Deseleziona</value>
+  </data>
+  <data name="Account: Co-op ratings" xml:space="preserve">
+    <value>Valutazioni dei co-op</value>
+  </data>
+  <data name="Account: Community memberships" xml:space="preserve">
+    <value>Iscrizioni alle community</value>
+  </data>
   <data name="Account: Community tools" xml:space="preserve">
     <value>Strumenti della community</value>
+  </data>
+  <data name="Account: Connect" xml:space="preserve">
+    <value>Collega</value>
+  </data>
+  <data name="Account: Connect {0}" xml:space="preserve">
+    <value>Collega {0}</value>
   </data>
   <data name="Account: Copied to Clipboard!" xml:space="preserve">
     <value>Copiato negli appunti!</value>
   </data>
+  <data name="Account: Delete all my scores" xml:space="preserve">
+    <value>Elimina tutti i miei punteggi</value>
+  </data>
+  <data name="Account: Delete Community" xml:space="preserve">
+    <value>Elimina la community</value>
+  </data>
+  <data name="Account: Delete my account" xml:space="preserve">
+    <value>Elimina il mio account</value>
+  </data>
+  <data name="Account: Delete my {0} scores" xml:space="preserve">
+    <value>Elimina i miei punteggi {0}</value>
+  </data>
+  <data name="Account: Delete the data I selected" xml:space="preserve">
+    <value>Elimina i dati selezionati</value>
+  </data>
+  <data name="Account: Delete your account" xml:space="preserve">
+    <value>Elimina il tuo account</value>
+  </data>
+  <data name="Account: Enter a username" xml:space="preserve">
+    <value>Inserisci un nome utente</value>
+  </data>
+  <data name="Account: From now on, every import and play session shows up here and you can undo any of them. Scores you already had can still be deleted." xml:space="preserve">
+    <value>D'ora in poi ogni importazione e sessione compare qui e puoi annullarne una qualsiasi. I punteggi che avevi già restano eliminabili.</value>
+  </data>
+  <data name="Account: Go public" xml:space="preserve">
+    <value>Rendi pubblico</value>
+  </data>
+  <data name="Account: Go to Delete" xml:space="preserve">
+    <value>Vai a Elimina</value>
+  </data>
+  <data name="Account: Had a bad import?" xml:space="preserve">
+    <value>Importazione sbagliata?</value>
+  </data>
+  <data name="Account: Hand over your communities first" xml:space="preserve">
+    <value>Prima trasferisci le tue community</value>
+  </data>
+  <data name="Account: Import scores" xml:space="preserve">
+    <value>Importa punteggi</value>
+  </data>
+  <data name="Account: Import undone" xml:space="preserve">
+    <value>Importazione annullata</value>
+  </data>
+  <data name="Account: Importing again will bring these scores straight back." xml:space="preserve">
+    <value>Reimportare riporterà subito questi punteggi.</value>
+  </data>
+  <data name="Account: Imports refresh your scores and game tag but leave this avatar alone." xml:space="preserve">
+    <value>Le importazioni aggiornano i punteggi e il tag, ma non toccano questo avatar.</value>
+  </data>
+  <data name="Account: It’s on because you have a score on one of their doubles." xml:space="preserve">
+    <value>È attiva perché hai un punteggio su uno dei loro doubles.</value>
+  </data>
   <data name="Account: Keep" xml:space="preserve">
     <value>Tieni</value>
+  </data>
+  <data name="Account: Keep this account" xml:space="preserve">
+    <value>Mantieni questo</value>
+  </data>
+  <data name="Account: Make Private" xml:space="preserve">
+    <value>Rendi privato</value>
+  </data>
+  <data name="Account: Manage or delete my data" xml:space="preserve">
+    <value>Gestisci o elimina i miei dati</value>
   </data>
   <data name="Account: Match Current Mix" xml:space="preserve">
     <value>Segui il Mix attuale</value>
   </data>
+  <data name="Account: Milestones" xml:space="preserve">
+    <value>Traguardi</value>
+  </data>
+  <data name="Account: New pass" xml:space="preserve">
+    <value>Nuovo Pass</value>
+  </data>
+  <data name="Account: Newest" xml:space="preserve">
+    <value>Ultimo</value>
+  </data>
+  <data name="Account: No passes yet" xml:space="preserve">
+    <value>Ancora nessun pass</value>
+  </data>
+  <data name="Account: Nobody yet" xml:space="preserve">
+    <value>Ancora nessuno</value>
+  </data>
+  <data name="Account: None of your peers have passed this yet." xml:space="preserve">
+    <value>Nessuno dei tuoi pari l'ha ancora passato.</value>
+  </data>
+  <data name="Account: None of your records are failed runs. Nothing to clean up here." xml:space="preserve">
+    <value>Nessuno dei tuoi record è un tentativo rotto. Qui non c'è nulla da pulire.</value>
+  </data>
+  <data name="Account: None of your {0} peers have passed this yet." xml:space="preserve">
+    <value>Nessuno dei tuoi {0} pari l'ha ancora passato.</value>
+  </data>
+  <data name="Account: nothing" xml:space="preserve">
+    <value>nessun metodo</value>
+  </data>
   <data name="Account: Nothing is shared with tools" xml:space="preserve">
     <value>Niente è condiviso con gli strumenti</value>
+  </data>
+  <data name="Account: Nothing to undo yet" xml:space="preserve">
+    <value>Non c'è ancora nulla da annullare</value>
+  </data>
+  <data name="Account: Now" xml:space="preserve">
+    <value>Attuale</value>
+  </data>
+  <data name="Account: Of your peers." xml:space="preserve">
+    <value>Dei tuoi pari.</value>
+  </data>
+  <data name="Account: On every mix" xml:space="preserve">
+    <value>Su tutti i Mix</value>
+  </data>
+  <data name="Account: One glow" xml:space="preserve">
+    <value>Un bagliore</value>
+  </data>
+  <data name="Account: Passed" xml:space="preserve">
+    <value>Passato</value>
+  </data>
+  <data name="Account: pick a mix first" xml:space="preserve">
+    <value>scegli prima un Mix</value>
+  </data>
+  <data name="Account: places" xml:space="preserve">
+    <value>posizioni</value>
+  </data>
+  <data name="Account: Play history" xml:space="preserve">
+    <value>Cronologia di gioco</value>
+  </data>
+  <data name="Account: points" xml:space="preserve">
+    <value>punti</value>
   </data>
   <data name="Account: Private" xml:space="preserve">
     <value>Privato</value>
   </data>
+  <data name="Account: Public" xml:space="preserve">
+    <value>Pubblico</value>
+  </data>
+  <data name="Account: Rating history" xml:space="preserve">
+    <value>Cronologia del rating</value>
+  </data>
+  <data name="Account: Remove broken records" xml:space="preserve">
+    <value>Rimuovi i record rotti</value>
+  </data>
+  <data name="Account: Remove {0} broken records" xml:space="preserve">
+    <value>Rimuovi {0} record rotti</value>
+  </data>
+  <data name="Account: Removed {0} broken records" xml:space="preserve">
+    <value>Rimossi {0} record rotti</value>
+  </data>
   <data name="Account: Saved" xml:space="preserve">
     <value>Salvato</value>
+  </data>
+  <data name="Account: Scores you’ve added since this import stay exactly as they are." xml:space="preserve">
+    <value>I punteggi aggiunti dopo questa importazione restano invariati.</value>
+  </data>
+  <data name="Account: See which" xml:space="preserve">
+    <value>Vedi quali</value>
+  </data>
+  <data name="Account: Select what to delete" xml:space="preserve">
+    <value>Scegli cosa eliminare</value>
+  </data>
+  <data name="Account: selected mixes only" xml:space="preserve">
+    <value>solo i Mix selezionati</value>
+  </data>
+  <data name="Account: Session roundups &amp; highlights" xml:space="preserve">
+    <value>Riepiloghi e highlight di sessione</value>
+  </data>
+  <data name="Account: Share my scores with community tools" xml:space="preserve">
+    <value>Condividi i miei punteggi con gli strumenti della community</value>
+  </data>
+  <data name="Account: Show all {0}" xml:space="preserve">
+    <value>Mostra tutto ({0})</value>
   </data>
   <data name="Account: That didn’t work." xml:space="preserve">
     <value>Non ha funzionato.</value>
   </data>
+  <data name="Account: This cannot be undone." xml:space="preserve">
+    <value>Questa azione non è reversibile.</value>
+  </data>
+  <data name="Account: This can’t be undone" xml:space="preserve">
+    <value>Questo non si può annullare</value>
+  </data>
+  <data name="Account: Tournament results" xml:space="preserve">
+    <value>Risultati dei tornei</value>
+  </data>
+  <data name="Account: Two versions" xml:space="preserve">
+    <value>Due versioni</value>
+  </data>
+  <data name="Account: Type {0} to confirm" xml:space="preserve">
+    <value>Scrivi {0} per confermare</value>
+  </data>
+  <data name="Account: Undo an import instead" xml:space="preserve">
+    <value>Annulla invece un'importazione</value>
+  </data>
+  <data name="Account: Undo Merge" xml:space="preserve">
+    <value>Annulla unione</value>
+  </data>
+  <data name="Account: Undo this import" xml:space="preserve">
+    <value>Annulla questa importazione</value>
+  </data>
+  <data name="Account: Undoing puts your scores back the way they were before it. Nothing is lost." xml:space="preserve">
+    <value>Annullare riporta i punteggi com'erano prima. Non si perde nulla.</value>
+  </data>
   <data name="Account: Until then your profile is hidden and your game tag is cleared." xml:space="preserve">
     <value>Fino ad allora il profilo è nascosto e il game tag viene rimosso.</value>
+  </data>
+  <data name="Account: Use this avatar" xml:space="preserve">
+    <value>Usa questo avatar</value>
+  </data>
+  <data name="Account: Weekly &amp; Daily Step entries" xml:space="preserve">
+    <value>Partecipazioni a Chart settimanali e Passo Giornaliero</value>
+  </data>
+  <data name="Account: Who are your peers" xml:space="preserve">
+    <value>Chi sono i tuoi pari</value>
+  </data>
+  <data name="Account: Your account is content-locked. Message an admin if you have questions." xml:space="preserve">
+    <value>Il tuo account ha il content lock attivo. Contatta un admin se hai domande.</value>
   </data>
   <data name="Account: Your account is scheduled for deletion on {0}." xml:space="preserve">
     <value>L'eliminazione del tuo account è prevista per {0}.</value>
@@ -919,11 +1192,50 @@
   <data name="Account: Your account will not be deleted" xml:space="preserve">
     <value>Il tuo account non verrà eliminato</value>
   </data>
+  <data name="Account: Your communities" xml:space="preserve">
+    <value>Le tue community</value>
+  </data>
+  <data name="Account: Your community tools stop working" xml:space="preserve">
+    <value>I tuoi strumenti della community smetteranno di funzionare</value>
+  </data>
   <data name="Account: Your data" xml:space="preserve">
     <value>I tuoi dati</value>
   </data>
+  <data name="Account: Your data has been deleted" xml:space="preserve">
+    <value>I tuoi dati sono stati eliminati</value>
+  </data>
   <data name="Account: Your peers" xml:space="preserve">
     <value>I tuoi pari</value>
+  </data>
+  <data name="Account: Your peers right now" xml:space="preserve">
+    <value>I tuoi pari adesso</value>
+  </data>
+  <data name="Account: Your region" xml:space="preserve">
+    <value>La tua regione</value>
+  </data>
+  <data name="Account: {0} admins" xml:space="preserve">
+    <value>{0} amministratori</value>
+  </data>
+  <data name="Account: {0} and {1}" xml:space="preserve">
+    <value>{0} e {1}</value>
+  </data>
+  <data name="Account: {0} becomes the creator of this community and you become an admin. There is only one creator seat, so you can’t take it back yourself." xml:space="preserve">
+    <value>{0} diventa il creatore di questa community e tu diventi amministratore. C'è un solo posto da creatore, quindi non potrai riprendertelo da solo.</value>
+  </data>
+  <data name="Account: {0} on {1}" xml:space="preserve">
+    <value>{0} su {1}</value>
+  </data>
+  <data name="Account: {0} only" xml:space="preserve">
+    <value>Solo {0}</value>
+  </data>
+  <data name="Account: {0} player" xml:space="preserve">
+    <value>{0} giocatore</value>
+  </data>
+  <data name="Account: {0} players · {1} board-only" xml:space="preserve">
+    <value>{0} giocatori · {1} solo classifica</value>
+  </data>
+  <data name="Account: {0} singles · {1} doubles" xml:space="preserve">
+    <value>{0} singles · {1} doubles</value>
   </data>
   <data name="Account: {0} tools reading now" xml:space="preserve">
     <value>{0} strumenti stanno leggendo</value>
@@ -1106,8 +1418,14 @@
   <data name="After a pass, the same chart again one time in ten." xml:space="preserve">
     <value>Dopo 1 pass su 10, di nuovo lo stesso chart.</value>
   </data>
+  <data name="After that" xml:space="preserve">
+    <value>Dopo</value>
+  </data>
   <data name="After the upload, if there are some rows/charts/attempts that did not upload correctly, you will be given the option to download a list of the failed rows and the reason they failed." xml:space="preserve">
     <value>Dopo il caricamento, se ci sono righe/chart/tentativi che non sono stati caricati correttamente, avrai la possibilità di scaricare un elenco delle righe fallite e il motivo dell'errore.</value>
+  </data>
+  <data name="After {0} it’s deleted and this can’t be undone. Until then neither account can be merged with another one." xml:space="preserve">
+    <value>Scadenza: {0}. Dopo viene eliminato e non si può più annullare. Fino ad allora nessuno dei due account si può unire a un altro.</value>
   </data>
   <data name="After {0} of {1} fails, the same chart again." xml:space="preserve">
     <value>Dopo {0} break su {1}, di nuovo lo stesso chart.</value>
@@ -1248,6 +1566,9 @@
   <data name="All {0} charts passed." xml:space="preserve">
     <value>Passati tutti e {0} i chart.</value>
   </data>
+  <data name="All {0} of them" xml:space="preserve">
+    <value>Tutte e {0}</value>
+  </data>
   <data name="All {0} passed" xml:space="preserve">
     <value>Tutte le {0} superate</value>
   </data>
@@ -1316,6 +1637,9 @@
   </data>
   <data name="among your peers, by place — ties share a place." xml:space="preserve">
     <value>tra i tuoi pari, per posto: i pareggi condividono il posto.</value>
+  </data>
+  <data name="Among your peers. Ties share a place." xml:space="preserve">
+    <value>Tra i tuoi pari. Chi pareggia condivide la posizione.</value>
   </data>
   <data name="Amount" xml:space="preserve">
     <value>Valore</value>
@@ -1387,6 +1711,12 @@
     <value>Anonimo</value>
     <comment>Display name shown for users who have set their profile private.</comment>
   </data>
+  <data name="Another account" xml:space="preserve">
+    <value>Un altro account</value>
+  </data>
+  <data name="Another account, or a new, empty one" xml:space="preserve">
+    <value>Un altro account, o uno nuovo e vuoto</value>
+  </data>
   <data name="Any" xml:space="preserve">
     <value>Tutti</value>
   </data>
@@ -1411,11 +1741,20 @@
   <data name="Any tool can read your scores once its maker has linked their Discord, so DrMurloc can reach them. Mostly this powers score-analysis tools. Turning it off stops new access — tools may keep what they already collected." xml:space="preserve">
     <value>Qualsiasi strumento può leggere i tuoi punteggi non appena chi lo sviluppa collega il proprio Discord, così DrMurloc può contattarlo. Serve soprattutto agli strumenti di analisi. Disattivarlo blocca i nuovi accessi, ma gli strumenti possono conservare ciò che hanno già raccolto.</value>
   </data>
+  <data name="Any tool can read your scores once its maker has linked their Discord. Turning it off stops new access. Tools may keep what they already collected." xml:space="preserve">
+    <value>Qualsiasi strumento può leggere i tuoi punteggi, se chi l'ha creato ha collegato il proprio Discord. Disattivare l'opzione blocca i nuovi accessi. Gli strumenti possono conservare ciò che hanno già raccolto.</value>
+  </data>
   <data name="Any tool whose maker has linked their Discord will be able to read your scores — that's what powers most score-analysis tools. It's a separate switch and you can turn it off right after, on this page." xml:space="preserve">
     <value>Qualsiasi strumento il cui creatore ha collegato il proprio Discord potrà leggere i tuoi punteggi — è ciò che alimenta la maggior parte degli strumenti di analisi. È un'impostazione separata e puoi disattivarla subito dopo, in questa pagina.</value>
   </data>
   <data name="any — ×1.0" xml:space="preserve">
     <value>qualsiasi — ×1,0</value>
+  </data>
+  <data name="Anyone" xml:space="preserve">
+    <value>Chiunque</value>
+  </data>
+  <data name="Anyone can open your page and see your scores and progress." xml:space="preserve">
+    <value>Chiunque può aprire la tua pagina e vedere i tuoi punteggi e progressi.</value>
   </data>
   <data name="Anyone could set a clock by you." xml:space="preserve">
     <value>Su di te ci si regola l'orologio.</value>
@@ -1530,6 +1869,9 @@
   <data name="As" xml:space="preserve">
     <value>As</value>
     <comment>Plural of letter grade A — column header counting A grades.</comment>
+  </data>
+  <data name="As soon as you confirm" xml:space="preserve">
+    <value>Appena confermi</value>
   </data>
   <data name="Ask on Discord" xml:space="preserve">
     <value>Chiedi su Discord</value>
@@ -1649,6 +1991,9 @@
   <data name="Avatar updated" xml:space="preserve">
     <value>Avatar aggiornato</value>
   </data>
+  <data name="Avatars" xml:space="preserve">
+    <value>Avatar</value>
+  </data>
   <data name="Average" xml:space="preserve">
     <value>Media</value>
   </data>
@@ -1717,6 +2062,9 @@
   </data>
   <data name="Back to Tier List" xml:space="preserve">
     <value>Torna alla Tier List</value>
+  </data>
+  <data name="Back to Ways to sign in" xml:space="preserve">
+    <value>Torna a Metodi di accesso</value>
   </data>
   <data name="Back to Weekly Charts" xml:space="preserve">
     <value>Torna a Weekly Charts</value>
@@ -2154,6 +2502,12 @@
   <data name="By the time you showed up, {0} of the world's boards already had it." xml:space="preserve">
     <value>Al tuo arrivo, il tuo nome era già in {0} classifiche mondiali.</value>
   </data>
+  <data name="By your place among your peers: grey, silver, green, gold, ice blue, then nearly white." xml:space="preserve">
+    <value>In base alla tua posizione tra i tuoi pari: grigio, argento, verde, oro, azzurro ghiaccio, poi quasi bianco.</value>
+  </data>
+  <data name="By your place among your peers: grey, white, green, blue, purple, orange, pink." xml:space="preserve">
+    <value>In base alla tua posizione tra i tuoi pari: grigio, bianco, verde, blu, viola, arancione, rosa.</value>
+  </data>
   <data name="by {0}" xml:space="preserve">
     <value>di {0}</value>
   </data>
@@ -2207,6 +2561,9 @@
   </data>
   <data name="Capped — perfects pay +{0}" xml:space="preserve">
     <value>Al tetto: i Perfect rendono +{0}</value>
+  </data>
+  <data name="Card {0}" xml:space="preserve">
+    <value>Carta {0}</value>
   </data>
   <data name="Card {0} of {1}" xml:space="preserve">
     <value>Scheda {0} di {1}</value>
@@ -2528,6 +2885,9 @@
   <data name="Choose who your peers are on your Account page." xml:space="preserve">
     <value>Scegli chi sono i tuoi pari nella pagina Account.</value>
   </data>
+  <data name="Choose your score colors and what glows" xml:space="preserve">
+    <value>Scegli i colori dei tuoi punteggi e cosa li fa brillare</value>
+  </data>
   <data name="Classic" xml:space="preserve">
     <value>Classici</value>
   </data>
@@ -2694,6 +3054,9 @@
   <data name="Colored by your standing among your peers" xml:space="preserve">
     <value>Colorato in base alla tua posizione tra i tuoi pari</value>
   </data>
+  <data name="Colors" xml:space="preserve">
+    <value>Colori</value>
+  </data>
   <data name="colour = worth a 900,000 on a low level → a high one; the diagonal bands are the equal-value lines" xml:space="preserve">
     <value>colore = vale un 900.000 su un livello basso → uno alto; le bande diagonali sono le linee di pari valore</value>
   </data>
@@ -2757,6 +3120,9 @@
   <data name="Communities you've only joined are fine — you can't transfer those, and they don't block anything." xml:space="preserve">
     <value>Le community a cui ti sei solo unito non contano: non si possono trasferire e non bloccano nulla.</value>
   </data>
+  <data name="Communities you’ve only joined are fine. You can’t transfer those, and they don’t block anything." xml:space="preserve">
+    <value>Le community di cui sei solo membro non contano. Non si possono trasferire, e non bloccano nulla.</value>
+  </data>
   <data name="Community" xml:space="preserve">
     <value>Community</value>
   </data>
@@ -2765,6 +3131,9 @@
   </data>
   <data name="Community comments belong to that community, and its admins handle them. I stay out of it, except for hate, discrimination, or threats. The rule is &quot;Don't Be An Asshole&quot; — where exactly that line sits is your admins' call." xml:space="preserve">
     <value>I commenti di una comunità appartengono a quella comunità, e sono i suoi amministratori a gestirli. Io resto fuori, tranne in caso di odio, discriminazione o minacce. La regola è "Don't Be An Asshole" — dove esattamente passi quel limite lo decidono i tuoi amministratori.</value>
+  </data>
+  <data name="Community deleted" xml:space="preserve">
+    <value>Community eliminata</value>
   </data>
   <data name="Community Highlights" xml:space="preserve">
     <value>In evidenza dalla comunità</value>
@@ -2810,6 +3179,15 @@
   </data>
   <data name="Community tools can read your scores" xml:space="preserve">
     <value>Gli strumenti della community possono leggere i tuoi punteggi</value>
+  </data>
+  <data name="Community tools can read your scores. You can turn that off right after." xml:space="preserve">
+    <value>Gli strumenti della community possono leggere i tuoi punteggi. Puoi disattivare la condivisione subito dopo.</value>
+  </data>
+  <data name="Community tools it made" xml:space="preserve">
+    <value>Gli strumenti della community che ha creato</value>
+  </data>
+  <data name="Community tools it made, and its place on the official boards, stay with this account." xml:space="preserve">
+    <value>Gli strumenti della community che ha creato e la sua posizione nelle classifiche ufficiali restano a questo account.</value>
   </data>
   <data name="Community Vote" xml:space="preserve">
     <value>Voto della community</value>
@@ -2931,6 +3309,9 @@
   <data name="Connect" xml:space="preserve">
     <value>Collega</value>
   </data>
+  <data name="Connect a second one, so losing it doesn’t lock you out." xml:space="preserve">
+    <value>Collegane un secondo, così se perdi questo non resti fuori.</value>
+  </data>
   <data name="Connect apps other players built on your scores" xml:space="preserve">
     <value>Collega app fatte da altri giocatori che usano i tuoi punteggi</value>
   </data>
@@ -2942,6 +3323,9 @@
   </data>
   <data name="Connect one from the list below, or turn on sharing with all tools on your Account page." xml:space="preserve">
     <value>Collegane uno dall'elenco qui sotto, oppure attiva la condivisione con tutti gli strumenti nella pagina Account.</value>
+  </data>
+  <data name="Connect PIUGAME" xml:space="preserve">
+    <value>Collega PIUGAME</value>
   </data>
   <data name="Connect {0}" xml:space="preserve">
     <value>Collega {0}</value>
@@ -3371,14 +3755,23 @@
   <data name="Delete my {0} scores" xml:space="preserve">
     <value>Elimina i miei punteggi {0}</value>
   </data>
+  <data name="Delete scores and other data" xml:space="preserve">
+    <value>Elimina punteggi e altri dati</value>
+  </data>
   <data name="Delete Submission Warning" xml:space="preserve">
     <value>Rimuovere {0} dall'iscrizione di {1} toglie quel punteggio e la foto dalla classifica.</value>
   </data>
   <data name="Delete the data I selected" xml:space="preserve">
     <value>Elimina i dati selezionati</value>
   </data>
+  <data name="delete them" xml:space="preserve">
+    <value>eliminarli</value>
+  </data>
   <data name="Delete this comment?" xml:space="preserve">
     <value>Eliminare questo commento?</value>
+  </data>
+  <data name="Delete this community and everything in it?" xml:space="preserve">
+    <value>Eliminare questa community e tutto il suo contenuto?</value>
   </data>
   <data name="Delete this community and everything in it? This cannot be undone." xml:space="preserve">
     <value>Eliminare questa comunità e tutto il suo contenuto? Non può essere annullato.</value>
@@ -3621,6 +4014,12 @@
   <data name="Doubles {0}" xml:space="preserve">
     <value>Doubles {0}</value>
   </data>
+  <data name="Doubles {0} → {1}" xml:space="preserve">
+    <value>Doubles {0} → {1}</value>
+  </data>
+  <data name="Doubles {0}, on your tier list" xml:space="preserve">
+    <value>Doubles {0}, nella tua tier list</value>
+  </data>
   <data name="Doubles: {0}/{1} charts" xml:space="preserve">
     <value>Doubles: {0}/{1} chart</value>
   </data>
@@ -3662,6 +4061,9 @@
   </data>
   <data name="Download the chart list as a spreadsheet" xml:space="preserve">
     <value>Scarica la lista dei chart come foglio di calcolo</value>
+  </data>
+  <data name="Download your scores" xml:space="preserve">
+    <value>Scarica i tuoi punteggi</value>
   </data>
   <data name="Download, undo an import, delete" xml:space="preserve">
     <value>Scarica, annulla un'importazione, elimina</value>
@@ -3956,6 +4358,9 @@
   <data name="Every grade stacked per folder, with a broken / unplayed cap for the folder count." xml:space="preserve">
     <value>Ogni voto impilato per cartella, con un segmento rotto / non giocato per il totale della cartella.</value>
   </data>
+  <data name="Every import and play session" xml:space="preserve">
+    <value>Ogni importazione e sessione</value>
+  </data>
   <data name="Every level on {0}, its charts sorted from the easiest to the hardest." xml:space="preserve">
     <value>Ogni livello di {0}, con i suoi chart ordinati dal più facile al più difficile.</value>
   </data>
@@ -4000,6 +4405,9 @@
   </data>
   <data name="Every peer has passed it" xml:space="preserve">
     <value>Ogni pari l'ha passato</value>
+  </data>
+  <data name="Every peer has passed it." xml:space="preserve">
+    <value>Ogni pari l'ha passato.</value>
   </data>
   <data name="Every Perfect on plays that came with judgments." xml:space="preserve">
     <value>Ogni Perfect nei tentativi arrivati con i giudizi.</value>
@@ -4055,6 +4463,9 @@
   <data name="Every row in the file wins, even where it is worse than what you have." xml:space="preserve">
     <value>Ogni riga del file vince, anche dove è peggiore di quella che hai.</value>
   </data>
+  <data name="Every score of yours says where it stands: “#6 of 94 peers”. Here you pick who those players are." xml:space="preserve">
+    <value>Ogni tuo punteggio dice a che posto sta: «#6 di 94 pari». Qui scegli chi sono quei giocatori.</value>
+  </data>
   <data name="Every score that qualifies wears the same glow." xml:space="preserve">
     <value>Ogni punteggio che rientra ha lo stesso bagliore.</value>
   </data>
@@ -4085,6 +4496,9 @@
   <data name="Every tracked personal best on this mix, stacked by grade band per level. The typical best at almost every level is an S or better." xml:space="preserve">
     <value>Ogni record personale tracciato su questo Mix, impilato per fascia di lettera per livello. Il record tipico a quasi ogni livello è un S o meglio.</value>
   </data>
+  <data name="Every way you connect opens this account. One you haven’t connected opens another account, or makes a new, empty one." xml:space="preserve">
+    <value>Ogni metodo che colleghi apre questo account. Uno che non hai collegato apre un altro account, o ne crea uno nuovo e vuoto.</value>
+  </data>
   <data name="Every {0} song: all {1}." xml:space="preserve">
     <value>{0}: tutte e {1} le canzoni.</value>
   </data>
@@ -4112,6 +4526,9 @@
   <data name="Everyone on PIU Scores by PUMBILITY and more" xml:space="preserve">
     <value>Tutti i giocatori di PIU Scores, per PUMBILITY e altro</value>
   </data>
+  <data name="Everyone on your rivals list, also those who only stand on the official boards." xml:space="preserve">
+    <value>Tutti i tuoi rivali, anche chi sta solo nelle classifiche ufficiali.</value>
+  </data>
   <data name="Everyone on your rivals roster, board-only rivals included — their standings come from the weekly official board, so they only count on the charts it publishes." xml:space="preserve">
     <value>Tutti i rivali del tuo roster, inclusi quelli solo da classifica: le loro posizioni vengono dalla classifica ufficiale settimanale, quindi contano solo sui chart che pubblica.</value>
   </data>
@@ -4130,6 +4547,9 @@
   <data name="Everyone within half a competitive level of you who has played these charts. Each score counts for less the more that player has improved since setting it." xml:space="preserve">
     <value>Tutti quelli entro mezzo livello competitivo da te che hanno giocato questi chart. Ogni punteggio conta meno quanto più quel giocatore è migliorato da allora.</value>
   </data>
+  <data name="Everyone, signed in or not." xml:space="preserve">
+    <value>Tutti, con o senza accesso.</value>
+  </data>
   <data name="Everything" xml:space="preserve">
     <value>Tutto</value>
   </data>
@@ -4144,6 +4564,12 @@
   </data>
   <data name="Everything goes — scores, history, votes, tournament results, communities, and the account itself." xml:space="preserve">
     <value>Sparisce tutto: punteggi, cronologia, voti, risultati dei tornei, community e l'account stesso.</value>
+  </data>
+  <data name="Everything goes: scores, history, votes, tournament results, communities, and the account itself." xml:space="preserve">
+    <value>Sparisce tutto: punteggi, cronologia, voti, risultati dei tornei, community e l'account stesso.</value>
+  </data>
+  <data name="Everything is deleted, and nobody can bring it back." xml:space="preserve">
+    <value>Viene eliminato tutto, e nessuno può recuperarlo.</value>
   </data>
   <data name="Everything it can do in your server" xml:space="preserve">
     <value>Tutto quello che sa fare nel tuo server</value>
@@ -4578,6 +5004,9 @@
   <data name="Follows your PIUGAME profile — every import picks up whatever it wears." xml:space="preserve">
     <value>Segue il tuo profilo PIUGAME — ogni importazione prende quello che indossa.</value>
   </data>
+  <data name="Follows your PIUGAME profile. Every import picks up whatever it wears." xml:space="preserve">
+    <value>Segue il tuo profilo PIUGAME. Ogni importazione prende quello che indossa.</value>
+  </data>
   <data name="Footswitches" xml:space="preserve">
     <value>Footswitches</value>
   </data>
@@ -4598,6 +5027,9 @@
   </data>
   <data name="For the technically curious — how it actually works" xml:space="preserve">
     <value>Per i più tecnici: come funziona davvero</value>
+  </data>
+  <data name="For when you ended up with two. Every way to sign in opens the one you keep. Scores don’t move: the other one’s go with it." xml:space="preserve">
+    <value>Per quando ti ritrovi con due account. Ogni metodo di accesso aprirà quello che mantieni. I punteggi non si spostano: quelli dell'altro spariscono con lui.</value>
   </data>
   <data name="For you" xml:space="preserve">
     <value>Per te</value>
@@ -4646,6 +5078,9 @@
   </data>
   <data name="From 22 up a stamina bonus stacks on top, and it grows fast: +{0} at 22, +{1} at 24, +{2} at 26, +{3} at 29." xml:space="preserve">
     <value>Dal 22 in su si impila un bonus resistenza, e cresce in fretta: +{0} al 22, +{1} al 24, +{2} al 26, +{3} al 29.</value>
+  </data>
+  <data name="From a file: song, difficulty, letter grade." xml:space="preserve">
+    <value>Da un file: canzone, difficoltà, voto in lettere.</value>
   </data>
   <data name="From another mix" xml:space="preserve">
     <value>Da un altro mix</value>
@@ -4850,6 +5285,15 @@
   </data>
   <data name="Goes on the {0} {1} board now, recorded as played now." xml:space="preserve">
     <value>Va sulla board {0} {1} ora, registrata come giocata adesso.</value>
+  </data>
+  <data name="Goes with {0}" xml:space="preserve">
+    <value>Sparisce con {0}</value>
+  </data>
+  <data name="Going private" xml:space="preserve">
+    <value>Se passi a privato</value>
+  </data>
+  <data name="Going public" xml:space="preserve">
+    <value>Se passi a pubblico</value>
   </data>
   <data name="Good" xml:space="preserve">
     <value>Buono</value>
@@ -5067,6 +5511,9 @@
   <data name="Hardmode {0} {1}% → **{2}%**" xml:space="preserve">
     <value>Hardmode {0} {1}% → **{2}%**</value>
   </data>
+  <data name="Hardmode {0} → {1}, #{2}" xml:space="preserve">
+    <value>Hardmode {0} → {1}, #{2}</value>
+  </data>
   <data name="Hardmode: PUMBILITY on the charts nobody plays" xml:space="preserve">
     <value>Hardmode: PUMBILITY sulle chart che nessuno gioca</value>
   </data>
@@ -5111,6 +5558,12 @@
   </data>
   <data name="Hidden" xml:space="preserve">
     <value>Nascosto</value>
+  </data>
+  <data name="Hidden at once, and deleted on {0} with everything still in it." xml:space="preserve">
+    <value>Nascosto subito. Eliminazione con tutto il contenuto: {0}.</value>
+  </data>
+  <data name="Hidden. Deleted on {0}." xml:space="preserve">
+    <value>Nascosto. Eliminazione: {0}.</value>
   </data>
   <data name="Hide" xml:space="preserve">
     <value>Nascondi</value>
@@ -5262,6 +5715,9 @@
   <data name="How is this personalized?" xml:space="preserve">
     <value>Come viene personalizzata?</value>
   </data>
+  <data name="How it glows" xml:space="preserve">
+    <value>Come brilla</value>
+  </data>
   <data name="How it looks in the top bar" xml:space="preserve">
     <value>Come appare nella barra in alto</value>
   </data>
@@ -5349,8 +5805,14 @@
   <data name="How Well" xml:space="preserve">
     <value>Qualità</value>
   </data>
+  <data name="How you turn up in front of other players: on leaderboards, in communities, in search." xml:space="preserve">
+    <value>Come ti vedono gli altri giocatori: nelle classifiche, nelle community, nella ricerca.</value>
+  </data>
   <data name="How you're playing today. Every projected score and gain on this page reads your peers at this level." xml:space="preserve">
     <value>Come stai giocando oggi. Ogni punteggio e guadagno previsti in questa pagina si leggono dai tuoi pari a questo livello.</value>
+  </data>
+  <data name="How your own scores are painted, everywhere you look at them." xml:space="preserve">
+    <value>Come si colorano i tuoi punteggi, ovunque li guardi.</value>
   </data>
   <data name="I can't post in this channel yet — give me the View Channel and Send Messages permissions here, then run the command again." xml:space="preserve">
     <value>Non posso ancora pubblicare in questo canale — dammi i permessi Visualizzare il canale e Inviare messaggi qui, poi riesegui il comando.</value>
@@ -5438,6 +5900,9 @@
   </data>
   <data name="If you leave this page or cancel, the upload will stop but you will not lose any scores that have already been recorded from your upload." xml:space="preserve">
     <value>Se lasci questa pagina o annulli, il caricamento si fermerà ma non perderai i punteggi già registrati dal tuo upload.</value>
+  </data>
+  <data name="If you were public before, whoever followed you sees your progress again." xml:space="preserve">
+    <value>Se il tuo account era già stato pubblico, chi ti seguiva torna a vedere i tuoi progressi.</value>
   </data>
   <data name="If your scores made the trip: {0} of your {1} passes map onto Phoenix 2 charts." xml:space="preserve">
     <value>Se i tuoi punteggi facessero il viaggio: {0} dei tuoi {1} pass si proiettano sulle chart di Phoenix 2.</value>
@@ -5613,6 +6078,9 @@
   <data name="In Swagger: press Authorize and paste the key into toolKey — the key on its own, without the word Bearer." xml:space="preserve">
     <value>In Swagger: premi Authorize e incolla la chiave in toolKey — solo la chiave, senza la parola Bearer.</value>
   </data>
+  <data name="In the last {0} % of a grade" xml:space="preserve">
+    <value>Nell'ultimo {0} % di un voto</value>
+  </data>
   <data name="In the pools above, plates carry {0} of the number." xml:space="preserve">
     <value>Nei pool sopra, i plate pesano il {0} del numero.</value>
   </data>
@@ -5758,6 +6226,9 @@
   <data name="It beat you. You came back and passed it." xml:space="preserve">
     <value>Prima ha vinto il chart. Poi hai vinto tu.</value>
   </data>
+  <data name="It can be undone until {0}." xml:space="preserve">
+    <value>Ultimo giorno per annullare: {0}.</value>
+  </data>
   <data name="It cannot record scores or change anything on your account. You can disconnect any time from Community Tools." xml:space="preserve">
     <value>Non può registrare punteggi né modificare nulla del tuo account. Puoi scollegarlo quando vuoi da Strumenti della community.</value>
   </data>
@@ -5766,6 +6237,9 @@
   </data>
   <data name="It comes off the {0} {1} board and everyone below it moves up one." xml:space="preserve">
     <value>Esce dalla classifica {0} {1} e tutti quelli sotto salgono di una posizione.</value>
+  </data>
+  <data name="It depends on piugame.com being reachable." xml:space="preserve">
+    <value>Funziona solo se piugame.com è raggiungibile.</value>
   </data>
   <data name="It flags your tool for review — then post in the Discord and someone will look. There is no queue anybody watches." xml:space="preserve">
     <value>Segna il tuo strumento per la revisione, poi scrivi sul Discord e qualcuno darà un'occhiata. Non c'è nessuna coda che qualcuno sorvegli.</value>
@@ -5839,6 +6313,9 @@
   <data name="It's still waiting." xml:space="preserve">
     <value>Ti aspetta ancora.</value>
   </data>
+  <data name="Its communities" xml:space="preserve">
+    <value>Le sue community</value>
+  </data>
   <data name="Its hardest {0} seconds are {1}, at the very end." xml:space="preserve">
     <value>I suoi {0} secondi più duri sono {1}, proprio alla fine.</value>
   </data>
@@ -5850,6 +6327,24 @@
   </data>
   <data name="Its maker still has to link a Discord account, so DrMurloc can reach them if anything goes wrong. Nothing has been shared." xml:space="preserve">
     <value>Chi lo sviluppa deve ancora collegare un account Discord, così DrMurloc può contattarlo se qualcosa va storto. Non è stato condiviso nulla.</value>
+  </data>
+  <data name="Its place on the official boards" xml:space="preserve">
+    <value>La sua posizione nelle classifiche ufficiali</value>
+  </data>
+  <data name="Its play history, ratings, titles and lists" xml:space="preserve">
+    <value>La sua cronologia di gioco, i rating, i titoli e le liste</value>
+  </data>
+  <data name="Its scores" xml:space="preserve">
+    <value>I suoi punteggi</value>
+  </data>
+  <data name="Its scores show once you’ve proved it’s yours." xml:space="preserve">
+    <value>Vedrai i suoi punteggi dopo aver dimostrato che è tuo.</value>
+  </data>
+  <data name="Its scores: {0}" xml:space="preserve">
+    <value>I suoi punteggi: {0}</value>
+  </data>
+  <data name="Its username" xml:space="preserve">
+    <value>Il suo nome utente</value>
   </data>
   <data name="It’s selected. Hold it, then pick Copy." xml:space="preserve">
     <value>È selezionato. Tieni premuto, poi scegli Copia.</value>
@@ -5955,6 +6450,9 @@
   </data>
   <data name="Keep one mix's colors on every mix" xml:space="preserve">
     <value>Tieni i colori di un Mix anche su tutti gli altri</value>
+  </data>
+  <data name="Keep the one with the scores you want. You type a name before anything happens." xml:space="preserve">
+    <value>Mantieni quello con i punteggi che vuoi. Prima che succeda qualcosa devi scrivere un nome.</value>
   </data>
   <data name="Keep the PIU Scores Watcher open while you play. It sends every play with its judgments." xml:space="preserve">
     <value>Tieni aperto il PIU Scores Watcher mentre giochi, così invia ogni tentativo con i suoi giudizi.</value>
@@ -6869,6 +7367,9 @@
   <data name="Medals for a place, not a share: plain ink off the podium, copper #3, silver #2, gold #1. Reads best with small groups like a rivals roster, where a percentile is coarse." xml:space="preserve">
     <value>Medaglie per un posto, non per una quota: inchiostro neutro fuori dal podio, rame #3, argento #2, oro #1. Rende meglio con gruppi piccoli come un roster di rivali, dove un percentile è grossolano.</value>
   </data>
+  <data name="Medals for a place: gold, silver, copper, and plain below third. Best with a small group, like your rivals." xml:space="preserve">
+    <value>Medaglie per la posizione: oro, argento, rame, e senza colore dopo il terzo posto. Meglio con un gruppo piccolo, come i tuoi rivali.</value>
+  </data>
   <data name="Median" xml:space="preserve">
     <value>Mediana</value>
   </data>
@@ -6896,6 +7397,9 @@
   <data name="Members of the communities you tick. Your country and World are communities too." xml:space="preserve">
     <value>I membri delle community che spunti. Anche il tuo paese e World sono community.</value>
   </data>
+  <data name="Members of your communities and players who have you as a rival still see you." xml:space="preserve">
+    <value>I membri delle tue community e chi ti ha come rivale ti vedono ancora.</value>
+  </data>
   <data name="Menu" xml:space="preserve">
     <value>Menu</value>
   </data>
@@ -6908,11 +7412,17 @@
   <data name="Merge another account" xml:space="preserve">
     <value>Unisci un altro account</value>
   </data>
+  <data name="Merge them, and every way in opens the one you keep." xml:space="preserve">
+    <value>Uniscili, e ogni metodo di accesso aprirà quello che mantieni.</value>
+  </data>
   <data name="Merge undone" xml:space="preserve">
     <value>Unione annullata</value>
   </data>
   <data name="Merged account data is deleted on" xml:space="preserve">
     <value>I dati dell'account unito verranno eliminati il {0}</value>
+  </data>
+  <data name="Merged account data is deleted on {0}." xml:space="preserve">
+    <value>I dati dell'account unito verranno eliminati il {0}.</value>
   </data>
   <data name="Merged automatically" xml:space="preserve">
     <value>Uniti automaticamente</value>
@@ -7151,6 +7661,9 @@
   <data name="Most people" xml:space="preserve">
     <value>Gli altri</value>
   </data>
+  <data name="Most people use their game tag." xml:space="preserve">
+    <value>La maggior parte usa il proprio game tag.</value>
+  </data>
   <data name="Most people: hardly any." xml:space="preserve">
     <value>Gli altri: quasi zero.</value>
   </data>
@@ -7186,6 +7699,9 @@
   </data>
   <data name="Movers of the week" xml:space="preserve">
     <value>Scalatori della settimana</value>
+  </data>
+  <data name="Moves to {0}" xml:space="preserve">
+    <value>Passa a {0}</value>
   </data>
   <data name="multiplier" xml:space="preserve">
     <value>moltiplicatore</value>
@@ -7328,6 +7844,9 @@
   </data>
   <data name="Needs an API key. You call the API, or PIU Scores calls you." xml:space="preserve">
     <value>Serve una chiave API. Chiami tu l'API, oppure PIU Scores chiama te.</value>
+  </data>
+  <data name="Needs no peers." xml:space="preserve">
+    <value>Non dipende dai pari.</value>
   </data>
   <data name="Neither of you has scores on the same charts yet." xml:space="preserve">
     <value>Nessuno dei due ha ancora punteggi sugli stessi chart.</value>
@@ -7558,6 +8077,9 @@
   <data name="No connection. The server goes on, and this picks up where it is." xml:space="preserve">
     <value>Nessuna connessione. Il server va avanti, e qui si riprende da dove è arrivato.</value>
   </data>
+  <data name="No country" xml:space="preserve">
+    <value>Nessun paese</value>
+  </data>
   <data name="No Cutoff" xml:space="preserve">
     <value>Nessuna scadenza</value>
   </data>
@@ -7636,6 +8158,9 @@
   <data name="No peer holds it" xml:space="preserve">
     <value>Nessun pari la tiene</value>
   </data>
+  <data name="No peers" xml:space="preserve">
+    <value>Nessun pari</value>
+  </data>
   <data name="No peers needed. SSS+ counts a Perfect Game as its next line." xml:space="preserve">
     <value>Nessun pari necessario. SSS+ conta un Perfect Game come linea successiva.</value>
   </data>
@@ -7672,6 +8197,9 @@
   <data name="No popularity snapshot yet - it lands with the weekly import." xml:space="preserve">
     <value>Ancora nessuna istantanea di popolarità - arriva con l'import settimanale.</value>
   </data>
+  <data name="No public account has that in its name." xml:space="preserve">
+    <value>Nessun account pubblico ha queste lettere nel nome.</value>
+  </data>
   <data name="No rankings yet - they appear after the first weekly import." xml:space="preserve">
     <value>Ancora nessuna classifica - compare dopo il primo import settimanale.</value>
   </data>
@@ -7699,6 +8227,9 @@
   <data name="No saved sets yet." xml:space="preserve">
     <value>Ancora nessun set salvato.</value>
   </data>
+  <data name="No score" xml:space="preserve">
+    <value>Nessun punteggio</value>
+  </data>
   <data name="No Score Yet" xml:space="preserve">
     <value>Nessun punteggio</value>
   </data>
@@ -7707,6 +8238,9 @@
   </data>
   <data name="no scores" xml:space="preserve">
     <value>nessun punteggio</value>
+  </data>
+  <data name="No scores are kept." xml:space="preserve">
+    <value>Nessun punteggio salvato.</value>
   </data>
   <data name="No scores in this mix yet" xml:space="preserve">
     <value>Ancora nessun punteggio in questo Mix</value>
@@ -7783,6 +8317,9 @@
   <data name="No titles match what you're looking for." xml:space="preserve">
     <value>Nessun titolo corrisponde alla tua ricerca.</value>
   </data>
+  <data name="No tool can read your scores." xml:space="preserve">
+    <value>Nessuno strumento può leggere i tuoi punteggi.</value>
+  </data>
   <data name="No tools are listed yet" xml:space="preserve">
     <value>Non c'è ancora nessuno strumento in elenco</value>
   </data>
@@ -7818,6 +8355,9 @@
   </data>
   <data name="No — I want to permanently delete data." xml:space="preserve">
     <value>No — voglio eliminare i dati in modo definitivo.</value>
+  </data>
+  <data name="No, I want to permanently delete data" xml:space="preserve">
+    <value>No, voglio eliminare i dati in modo definitivo</value>
   </data>
   <data name="nobody" xml:space="preserve">
     <value>nessuno</value>
@@ -7894,6 +8434,9 @@
   <data name="Nobody keeps a cooler head than you." xml:space="preserve">
     <value>Nessuno ha più sangue freddo di te.</value>
   </data>
+  <data name="Nobody left" xml:space="preserve">
+    <value>Non resta nessuno</value>
+  </data>
   <data name="Nobody mashes harder than you." xml:space="preserve">
     <value>Nessuno pesta più di te.</value>
   </data>
@@ -7914,6 +8457,9 @@
   </data>
   <data name="Nobody stays later than you." xml:space="preserve">
     <value>Nessuno tira più tardi di te.</value>
+  </data>
+  <data name="Nobody to measure it against, so it’s plain." xml:space="preserve">
+    <value>Nessuno con cui confrontarlo, quindi resta senza colore.</value>
   </data>
   <data name="Nobody tries again more than you." xml:space="preserve">
     <value>Nessuno insiste più di te.</value>
@@ -7956,6 +8502,9 @@
   </data>
   <data name="None of your {0} peers have passed this yet." xml:space="preserve">
     <value>Nessuno dei tuoi {0} pari l'ha ancora passato.</value>
+  </data>
+  <data name="None yet" xml:space="preserve">
+    <value>Ancora nessuno</value>
   </data>
   <data name="Normalize to 100%" xml:space="preserve">
     <value>Normalizza al 100%</value>
@@ -8183,6 +8732,9 @@
   <data name="Nothing called “{0}” in {1}" xml:space="preserve">
     <value>Nessun risultato per "{0}" su {1}</value>
   </data>
+  <data name="Nothing changed" xml:space="preserve">
+    <value>Non è cambiato nulla</value>
+  </data>
   <data name="Nothing changed between these two mixes." xml:space="preserve">
     <value>Non è cambiato nulla tra questi due mix.</value>
   </data>
@@ -8203,6 +8755,12 @@
   </data>
   <data name="Nothing gets sent when you ask, so post in the PIU Scores Discord and someone will look. Your tool keeps working in the meantime." xml:space="preserve">
     <value>Chiederlo non invia niente, quindi scrivi sul Discord di PIU Scores e qualcuno darà un'occhiata. Nel frattempo il tuo strumento continua a funzionare.</value>
+  </data>
+  <data name="Nothing glows" xml:space="preserve">
+    <value>Non brilla nulla</value>
+  </data>
+  <data name="Nothing has changed on either account." xml:space="preserve">
+    <value>Non è cambiato nulla in nessuno dei due account.</value>
   </data>
   <data name="Nothing here yet." xml:space="preserve">
     <value>Ancora niente.</value>
@@ -8285,6 +8843,12 @@
   <data name="Nothing to undo yet" xml:space="preserve">
     <value>Non c'è ancora nulla da annullare</value>
   </data>
+  <data name="Nothing to undo yet." xml:space="preserve">
+    <value>Non c'è ancora nulla da annullare.</value>
+  </data>
+  <data name="Nothing to undo yet. Every import and play session shows up here, and you can take any of them back." xml:space="preserve">
+    <value>Non c'è ancora nulla da annullare. Ogni importazione e sessione compare qui, e puoi annullarne una qualsiasi.</value>
+  </data>
   <data name="Nothing waiting." xml:space="preserve">
     <value>Niente in attesa.</value>
   </data>
@@ -8302,6 +8866,9 @@
   </data>
   <data name="Nothing yet." xml:space="preserve">
     <value>Ancora niente.</value>
+  </data>
+  <data name="Nothing yet. Your first import fills this." xml:space="preserve">
+    <value>Ancora nulla. Si riempie con la tua prima importazione.</value>
   </data>
   <data name="Nothing your peers hold would clear your bar right now — play a few more charts and check back." xml:space="preserve">
     <value>Niente di ciò che i tuoi pari tengono supererebbe ora la tua soglia: gioca qualche chart in più e ritorna.</value>
@@ -8465,6 +9032,9 @@
   <data name="Older scores count for less — {0} of your nearby scores are much older than the rest of your record." xml:space="preserve">
     <value>I punteggi vecchi contano meno — {0} dei tuoi punteggi nelle vicinanze sono molto più vecchi del resto del tuo storico.</value>
   </data>
+  <data name="Oldest" xml:space="preserve">
+    <value>Primo</value>
+  </data>
   <data name="Oldest Score" xml:space="preserve">
     <value>Punteggio più vecchio</value>
   </data>
@@ -8519,6 +9089,9 @@
   <data name="On the board." xml:space="preserve">
     <value>Sulla board.</value>
   </data>
+  <data name="On the bubbles: red on charts almost nobody holds in a PUMBILITY top 50, green on the ones most players hold. Phoenix 2 only." xml:space="preserve">
+    <value>Sulle icone di difficoltà: rosso sui chart che quasi nessuno tiene in una top 50 PUMBILITY, verde su quelli tenuti da più giocatori. Solo Phoenix 2.</value>
+  </data>
   <data name="On the same {0} charts" xml:space="preserve">
     <value>Sugli stessi {0} chart</value>
   </data>
@@ -8545,6 +9118,18 @@
   </data>
   <data name="On your rivals roster" xml:space="preserve">
     <value>Nel tuo roster di rivali</value>
+  </data>
+  <data name="On your session page" xml:space="preserve">
+    <value>Nella pagina delle sessioni</value>
+  </data>
+  <data name="On your session page, your Discord session cards and the highlight feeds. Your Hardmode number and board place are kept either way." xml:space="preserve">
+    <value>Nella pagina delle sessioni, nelle card sessione di Discord e nei feed In evidenza. Il tuo numero Hardmode e la tua posizione in classifica restano comunque.</value>
+  </data>
+  <data name="On {0} chart your record is a run that failed the stage, because “Record broken scores as your best” was on when you imported." xml:space="preserve">
+    <value>Su {0} chart il tuo record è un tentativo rotto, perché «Registra i punteggi rotti come tuo record» era attivo quando hai importato.</value>
+  </data>
+  <data name="On {0} charts your record is a run that failed the stage, because “Record broken scores as your best” was on when you imported." xml:space="preserve">
+    <value>Su {0} chart il tuo record è un tentativo rotto, perché «Registra i punteggi rotti come tuo record» era attivo quando hai importato.</value>
   </data>
   <data name="On {0} lost runs: {1} times the usual Goods and Bads for every Miss." xml:space="preserve">
     <value>Su {0} partite perse: {1} volte i soliti Good e Bad per ogni Miss.</value>
@@ -8581,6 +9166,9 @@
   </data>
   <data name="One chart took over." xml:space="preserve">
     <value>Un chart si è preso tutto l'anno.</value>
+  </data>
+  <data name="One color from dark to bright. It reads the same for every kind of color vision." xml:space="preserve">
+    <value>Un solo colore, da scuro a chiaro. Si legge allo stesso modo con qualsiasi visione dei colori.</value>
   </data>
   <data name="One configurable graph of your scores, grades, plates, or clears by level." xml:space="preserve">
     <value>Un grafico configurabile dei tuoi punteggi, voti, plate o clear per livello.</value>
@@ -8648,8 +9236,14 @@
   <data name="One of your first passes in this folder" xml:space="preserve">
     <value>Uno dei tuoi primi pass in questa cartella</value>
   </data>
+  <data name="One of your Phoenix 2 scores, and theirs" xml:space="preserve">
+    <value>Un tuo punteggio di Phoenix 2 e i loro</value>
+  </data>
   <data name="One of your saved randomizer presets" xml:space="preserve">
     <value>Uno dei tuoi preset salvati del randomizer</value>
+  </data>
+  <data name="One of your scores, and theirs" xml:space="preserve">
+    <value>Un tuo punteggio e i loro</value>
   </data>
   <data name="One of {0} flags with five players or more." xml:space="preserve">
     <value>Una delle {0} bandiere con almeno 5 giocatori.</value>
@@ -8732,6 +9326,9 @@
   <data name="Only projected PUMBILITY gains" xml:space="preserve">
     <value>Solo guadagni PUMBILITY previsti</value>
   </data>
+  <data name="Only scores go back. Your avatar, your game tag and the ways you sign in stay as they are." xml:space="preserve">
+    <value>Tornano indietro solo i punteggi. Avatar, game tag e metodi di accesso restano come sono.</value>
+  </data>
   <data name="Only songs with a changed chart are listed." xml:space="preserve">
     <value>Sono elencate solo le canzoni con almeno una chart cambiata.</value>
   </data>
@@ -8752,6 +9349,9 @@
   </data>
   <data name="Only you see this" xml:space="preserve">
     <value>Lo vedi solo tu</value>
+  </data>
+  <data name="Only you, members of your communities, and players who have you as a rival." xml:space="preserve">
+    <value>Solo tu, i membri delle tue community e chi ti ha come rivale.</value>
   </data>
   <data name="Only {0}" xml:space="preserve">
     <value>Solo {0}</value>
@@ -8826,6 +9426,9 @@
   <data name="Open {0}" xml:space="preserve">
     <value>Apri {0}</value>
   </data>
+  <data name="Opened by" xml:space="preserve">
+    <value>Si apre con</value>
+  </data>
   <data name="Opening your home page…" xml:space="preserve">
     <value>Apertura della tua home…</value>
   </data>
@@ -8861,6 +9464,9 @@
   </data>
   <data name="Other" xml:space="preserve">
     <value>Altro</value>
+  </data>
+  <data name="Other mixes are untouched." xml:space="preserve">
+    <value>Gli altri Mix restano intatti.</value>
   </data>
   <data name="Other {0}s" xml:space="preserve">
     <value>Altre {0}</value>
@@ -9096,6 +9702,9 @@
   <data name="Peer projections show once your singles pool has {0} charts." xml:space="preserve">
     <value>Le proiezioni dei pari compaiono quando il tuo insieme Singles raggiunge {0} chart.</value>
   </data>
+  <data name="Peer standing" xml:space="preserve">
+    <value>Posizione tra i pari</value>
+  </data>
   <data name="Peer standing · classic" xml:space="preserve">
     <value>Posizione tra i pari · classico</value>
   </data>
@@ -9157,6 +9766,9 @@
   <data name="percent" xml:space="preserve">
     <value>per cento</value>
   </data>
+  <data name="percent of a grade" xml:space="preserve">
+    <value>per cento di un voto</value>
+  </data>
   <data name="Percentile" xml:space="preserve">
     <value>Percentile</value>
   </data>
@@ -9186,6 +9798,9 @@
   </data>
   <data name="Perfect Games glow" xml:space="preserve">
     <value>brillano i Perfect Games</value>
+  </data>
+  <data name="Perfect Games included." xml:space="preserve">
+    <value>Nemmeno i Perfect Games.</value>
   </data>
   <data name="Perfect Games only" xml:space="preserve">
     <value>Solo Perfect Games</value>
@@ -9411,6 +10026,9 @@
   <data name="Pick exact levels across Singles, Doubles, and Co-Op — each gets its own draw weight." xml:space="preserve">
     <value>Scegli livelli precisi tra Singles, Doubles e Co-Op — ognuno ha il suo peso nell'estrazione.</value>
   </data>
+  <data name="Pick one below to see what undoing it does." xml:space="preserve">
+    <value>Scegline una qui sotto per vedere cosa succede se la annulli.</value>
+  </data>
   <data name="Pick players to measure yourself against" xml:space="preserve">
     <value>Scegli i giocatori con cui confrontarti</value>
   </data>
@@ -9420,8 +10038,14 @@
   <data name="Pick the folders you're working on." xml:space="preserve">
     <value>Scegli le cartelle su cui stai lavorando.</value>
   </data>
+  <data name="Pick the other one to see what would change. Nothing changes until you say so." xml:space="preserve">
+    <value>Scegli l'altra opzione per vedere cosa cambierebbe. Non cambia nulla finché non lo dici tu.</value>
+  </data>
   <data name="Pick two different mixes." xml:space="preserve">
     <value>Scegli due mix diversi.</value>
+  </data>
+  <data name="Pick what should go, and it’s crossed out above before you press." xml:space="preserve">
+    <value>Scegli cosa deve sparire: prima di premere lo vedi barrato qui sopra.</value>
   </data>
   <data name="Pick where to deliver, or choose Nothing." xml:space="preserve">
     <value>Scegli dove consegnare, oppure seleziona Niente.</value>
@@ -9525,6 +10149,9 @@
   <data name="PIUGAME sign-in goes directly to piugame.com — your password is never stored or logged here." xml:space="preserve">
     <value>L'accesso con PIUGAME va direttamente su piugame.com — la tua password non viene mai salvata né registrata qui.</value>
   </data>
+  <data name="piugame.com didn’t take that username and password." xml:space="preserve">
+    <value>piugame.com non ha accettato nome utente e password.</value>
+  </data>
   <data name="PIUGame.com Password" xml:space="preserve">
     <value>Password PIUGame.com</value>
   </data>
@@ -9552,8 +10179,14 @@
   <data name="Places to Be" xml:space="preserve">
     <value>Vado di fretta</value>
   </data>
+  <data name="Plain below the middle, gold above it, ice blue for the top 10%." xml:space="preserve">
+    <value>Senza colore sotto la metà, oro sopra, azzurro ghiaccio per il top 10%.</value>
+  </data>
   <data name="Plain ink. Peers show only as the standing text." xml:space="preserve">
     <value>Inchiostro neutro. I pari compaiono solo nel testo della posizione.</value>
+  </data>
+  <data name="Plain. Peers only show as the place beside it." xml:space="preserve">
+    <value>Senza colore. I pari si vedono solo nella posizione accanto.</value>
   </data>
   <data name="Plan a session" xml:space="preserve">
     <value>Pianifica una sessione</value>
@@ -9715,11 +10348,17 @@
   <data name="Players whose PUMBILITY is at most 500 below yours or 250 above. Singles and Doubles are counted apart." xml:space="preserve">
     <value>Giocatori con PUMBILITY da 500 in meno a 250 in più di te. Singles e Doubles si contano separatamente.</value>
   </data>
+  <data name="Players whose PUMBILITY is at most {0} below yours or {1} above." xml:space="preserve">
+    <value>Giocatori con PUMBILITY al massimo {0} sotto la tua o {1} sopra.</value>
+  </data>
   <data name="Players with a full top 50 behind this list: {0}. It is early days, so expect it to move as more fill theirs." xml:space="preserve">
     <value>Giocatori con una top 50 completa dietro questa lista: {0}. È ancora presto, quindi aspettati che cambi man mano che altri giocatori completano la loro.</value>
   </data>
   <data name="Players within half a level of you, per chart type — today's definition." xml:space="preserve">
     <value>Giocatori entro mezzo livello da te, per tipo di chart: la definizione attuale.</value>
+  </data>
+  <data name="Players within half a level of you." xml:space="preserve">
+    <value>Giocatori entro mezzo livello da te.</value>
   </data>
   <data name="Players within one competitive level of you for the type. You are never one of your own peers; the highlighted row is where you would sit." xml:space="preserve">
     <value>Giocatori entro ±1 livello competitivo da te su quel tipo. Non sei mai un tuo pari; la riga evidenziata è dove ti collocheresti.</value>
@@ -9988,6 +10627,9 @@
   <data name="Projected Scores" xml:space="preserve">
     <value>Punteggi previsti</value>
   </data>
+  <data name="Projected scores, personalized tier lists and Discord cards keep their own peers." xml:space="preserve">
+    <value>I punteggi previsti, le tier list personalizzate e le card Discord mantengono i propri pari.</value>
+  </data>
   <data name="projected Singles PUMBILITY" xml:space="preserve">
     <value>PUMBILITY Singles proiettato</value>
   </data>
@@ -10221,6 +10863,9 @@
   <data name="Quick calculator" xml:space="preserve">
     <value>Calcolatore rapido</value>
   </data>
+  <data name="Quick picks" xml:space="preserve">
+    <value>Scelte rapide</value>
+  </data>
   <data name="Quick Record" xml:space="preserve">
     <value>Registrazione rapida</value>
   </data>
@@ -10425,6 +11070,9 @@
   </data>
   <data name="Reading your peers' pools. This reads a few hundred players at your level, so it takes a moment." xml:space="preserve">
     <value>Lettura degli insiemi dei tuoi pari. Consulta qualche centinaio di giocatori del tuo livello, quindi ci vuole un momento.</value>
+  </data>
+  <data name="Reading your scores now" xml:space="preserve">
+    <value>Chi legge ora i tuoi punteggi</value>
   </data>
   <data name="Reads As Grade" xml:space="preserve">
     <value>Corrisponde a {0}.</value>
@@ -10762,6 +11410,9 @@
   <data name="Remove This Score" xml:space="preserve">
     <value>Rimuovi questo punteggio</value>
   </data>
+  <data name="Remove {0} broken record" xml:space="preserve">
+    <value>Rimuovi {0} record rotto</value>
+  </data>
   <data name="Remove {0} broken records" xml:space="preserve">
     <value>Rimuovi {0} record rotti</value>
   </data>
@@ -10785,6 +11436,9 @@
   </data>
   <data name="Removed the {0} community feed from this channel." xml:space="preserve">
     <value>Feed della community {0} rimosso da questo canale.</value>
+  </data>
+  <data name="Removed {0} broken record" xml:space="preserve">
+    <value>Rimosso {0} record rotto</value>
   </data>
   <data name="Removed {0} broken records" xml:space="preserve">
     <value>Rimossi {0} record rotti</value>
@@ -11277,8 +11931,20 @@
   <data name="Scores by competitive level" xml:space="preserve">
     <value>Punteggi per livello competitivo</value>
   </data>
+  <data name="Scores for one mix or all of them, or your whole account." xml:space="preserve">
+    <value>I punteggi di un Mix o di tutti, oppure tutto l'account.</value>
+  </data>
+  <data name="Scores from before PIU Scores kept imports apart can’t be undone: only the day they were played is known. You can still {0}." xml:space="preserve">
+    <value>I punteggi di prima che PIU Scores tenesse separate le importazioni non si possono annullare: si sa solo in che giorno li hai giocati. Puoi comunque {0}.</value>
+  </data>
   <data name="Scores from before we started recording sessions can't be undone — we didn't capture when they arrived, only when they were played. You can still delete them." xml:space="preserve">
     <value>I punteggi precedenti alla registrazione delle sessioni non si possono annullare: non abbiamo salvato quando sono arrivati, solo quando sono stati giocati. Puoi comunque eliminarli.</value>
+  </data>
+  <data name="Scores from XX" xml:space="preserve">
+    <value>Punteggi di XX</value>
+  </data>
+  <data name="Scores kept, by mix" xml:space="preserve">
+    <value>Punteggi salvati, per Mix</value>
   </data>
   <data name="Scores land here as boards close." xml:space="preserve">
     <value>I punteggi compaiono qui alla chiusura dei tabelloni.</value>
@@ -11312,6 +11978,9 @@
   </data>
   <data name="Scores, vs your level" xml:space="preserve">
     <value>Punteggi, contro il tuo livello</value>
+  </data>
+  <data name="scores.csv, your best scores on {0}. Switch the mix in the top bar for another." xml:space="preserve">
+    <value>scores.csv, i tuoi punteggi migliori su {0}. Per un altro Mix, cambialo nella barra in alto.</value>
   </data>
   <data name="Scoring" xml:space="preserve">
     <value>Punteggio</value>
@@ -11400,8 +12069,14 @@
   <data name="Search words: account-choose-an-avatar" xml:space="preserve">
     <value>foto profilo, immagine profilo, icona, cambiare avatar</value>
   </data>
+  <data name="Search words: account-community-tools" xml:space="preserve">
+    <value>condividere, condivisione, permessi, bot</value>
+  </data>
   <data name="Search words: account-download-scores" xml:space="preserve">
     <value>esportare, scaricare, salvare, foglio di calcolo</value>
+  </data>
+  <data name="Search words: account-hardmode" xml:space="preserve">
+    <value>nascondere hardmode, modalità difficile, in evidenza</value>
   </data>
   <data name="Search words: account-language" xml:space="preserve">
     <value>tradurre, traduzione, cambiare lingua, inglese</value>
@@ -11417,6 +12092,9 @@
   </data>
   <data name="Search words: account-rise-linked" xml:space="preserve">
     <value>canzoni bloccate, chart mancanti, sbloccare, collegare rise</value>
+  </data>
+  <data name="Search words: account-score-colors" xml:space="preserve">
+    <value>confronto, giocatori simili, arcobaleno, rarità, bagliore</value>
   </data>
   <data name="Search words: account-sign-in-methods" xml:space="preserve">
     <value>collegare account, scollegare, cambiare password, credenziali</value>
@@ -11829,11 +12507,17 @@
   <data name="See you in" xml:space="preserve">
     <value>Ci vediamo in</value>
   </data>
+  <data name="See your merge" xml:space="preserve">
+    <value>Vedi l'unione</value>
+  </data>
   <data name="See {0}'s page" xml:space="preserve">
     <value>La pagina di {0}</value>
   </data>
   <data name="Seed" xml:space="preserve">
     <value>Seed</value>
+  </data>
+  <data name="Seen by" xml:space="preserve">
+    <value>Chi guarda</value>
   </data>
   <data name="Select a key, pick the chart it belongs to, then bind" xml:space="preserve">
     <value>Seleziona una chiave, scegli il chart a cui appartiene e collegali</value>
@@ -12010,6 +12694,9 @@
   <data name="shared top-50 charts" xml:space="preserve">
     <value>chart della top 50 in comune</value>
   </data>
+  <data name="Sharing with all tools needs a public profile" xml:space="preserve">
+    <value>Per condividere con tutti gli strumenti serve un profilo pubblico</value>
+  </data>
   <data name="Sharing with community tools needs a public profile, so it will be turned off. Tools you connected individually stay connected." xml:space="preserve">
     <value>La condivisione con gli strumenti della community richiede un profilo pubblico, quindi verrà disattivata. Gli strumenti a cui ti sei collegato singolarmente restano collegati.</value>
   </data>
@@ -12059,6 +12746,12 @@
   <data name="Show fewer" xml:space="preserve">
     <value>Mostra meno</value>
   </data>
+  <data name="Show Hardmode" xml:space="preserve">
+    <value>Mostra Hardmode</value>
+  </data>
+  <data name="Show Hardmode on your sessions, or hide it" xml:space="preserve">
+    <value>Mostra o nascondi Hardmode nelle tue sessioni</value>
+  </data>
   <data name="Show more comments" xml:space="preserve">
     <value>Mostra altri commenti</value>
   </data>
@@ -12100,6 +12793,9 @@
   </data>
   <data name="show suggested only" xml:space="preserve">
     <value>mostra solo consigliati</value>
+  </data>
+  <data name="Show that {0} is yours" xml:space="preserve">
+    <value>Dimostra che {0} è tuo</value>
   </data>
   <data name="Show the graph" xml:space="preserve">
     <value>Mostra il grafico</value>
@@ -12164,6 +12860,9 @@
   <data name="Sign in" xml:space="preserve">
     <value>Accedi</value>
   </data>
+  <data name="Sign in and cancel, and your profile is back as it was." xml:space="preserve">
+    <value>Accedi e annulla l'eliminazione: il tuo profilo torna com'era.</value>
+  </data>
   <data name="Sign in and import once. It takes about a minute." xml:space="preserve">
     <value>Accedi e importa una volta. Ci vuole circa un minuto.</value>
   </data>
@@ -12187,6 +12886,9 @@
   </data>
   <data name="Sign in to import." xml:space="preserve">
     <value>Accedi per importare.</value>
+  </data>
+  <data name="Sign in to it one of its own ways. You stay signed in as {0}." xml:space="preserve">
+    <value>Accedi con uno dei suoi metodi. Il tuo accesso come {0} resta attivo.</value>
   </data>
   <data name="Sign in to order by your own tier lists" xml:space="preserve">
     <value>Accedi per ordinare in base alle tue tier list</value>
@@ -12284,6 +12986,12 @@
   <data name="Singles {0}" xml:space="preserve">
     <value>Singles {0}</value>
   </data>
+  <data name="Singles {0} → {1}" xml:space="preserve">
+    <value>Singles {0} → {1}</value>
+  </data>
+  <data name="Singles {0}, on your tier list" xml:space="preserve">
+    <value>Singles {0}, nella tua tier list</value>
+  </data>
   <data name="Singles: {0}/{1} charts" xml:space="preserve">
     <value>Singles: {0}/{1} chart</value>
   </data>
@@ -12304,6 +13012,9 @@
   </data>
   <data name="Site Theme" xml:space="preserve">
     <value>Tema del sito</value>
+  </data>
+  <data name="Sites and bots that other players made: planners, analysis, Discord rank bots. They only work if they can read your scores." xml:space="preserve">
+    <value>Siti e bot fatti da altri giocatori: pianificatori, analisi, bot di classifica per Discord. Funzionano solo se possono leggere i tuoi punteggi.</value>
   </data>
   <data name="Six songs in a row, each one level higher." xml:space="preserve">
     <value>6 canzoni di fila, ognuna un livello più su.</value>
@@ -12383,6 +13094,12 @@
   </data>
   <data name="somebody from {0} is on it" xml:space="preserve">
     <value>c'è qualcuno del tuo paese ({0})</value>
+  </data>
+  <data name="Someone has to own it, so pick a new creator, or delete it if you’re the only one left." xml:space="preserve">
+    <value>Qualcuno deve prenderla in carico: scegli un nuovo creatore, oppure eliminala se ci sei solo tu.</value>
+  </data>
+  <data name="Someone has to own them, so pick a new creator for each, or delete it if you’re the only one left." xml:space="preserve">
+    <value>Qualcuno deve prenderle in carico: scegli un nuovo creatore per ognuna, oppure eliminala se ci sei solo tu.</value>
   </data>
   <data name="Someone who left" xml:space="preserve">
     <value>Qualcuno che se n'è andato</value>
@@ -12621,6 +13338,9 @@
   <data name="Starts" xml:space="preserve">
     <value>Inizio</value>
   </data>
+  <data name="Starts with your first scores" xml:space="preserve">
+    <value>Si parte con i tuoi primi punteggi</value>
+  </data>
   <data name="Starts {0}" xml:space="preserve">
     <value>Inizia il {0}</value>
   </data>
@@ -12639,11 +13359,20 @@
   <data name="Stay in good standing." xml:space="preserve">
     <value>Resta in buoni rapporti.</value>
   </data>
+  <data name="Stay private" xml:space="preserve">
+    <value>Lascia privato</value>
+  </data>
+  <data name="Stay public" xml:space="preserve">
+    <value>Lascia pubblico</value>
+  </data>
   <data name="Stay reachable." xml:space="preserve">
     <value>Resta raggiungibile.</value>
   </data>
   <data name="Stayed on Phoenix after Phoenix 2 came out." xml:space="preserve">
     <value>Ancora su Phoenix, anche dopo l'uscita di Phoenix 2.</value>
+  </data>
+  <data name="stays" xml:space="preserve">
+    <value>resta</value>
   </data>
   <data name="Step analysis data from PIU Center" xml:space="preserve">
     <value>Dati di analisi degli step da PIU Center</value>
@@ -12878,8 +13607,14 @@
   <data name="Take this session off the board?" xml:space="preserve">
     <value>Vuoi togliere questa sessione dalla classifica?</value>
   </data>
+  <data name="Take your scores with you, take one import back, or delete what’s here." xml:space="preserve">
+    <value>Porta con te i tuoi punteggi, annulla un'importazione o elimina quello che c'è qui.</value>
+  </data>
   <data name="Take {0} out" xml:space="preserve">
     <value>Togli {0}</value>
+  </data>
+  <data name="Takes back only the scores one import or play session added, and puts back what you had before it. The others aren’t touched, newer ones included, and you can undo them in any order." xml:space="preserve">
+    <value>Toglie solo i punteggi aggiunti da un'importazione o da una sessione, e rimette quelli che avevi prima. Le altre non vengono toccate, nemmeno le più recenti, e puoi annullarle in qualsiasi ordine.</value>
   </data>
   <data name="Takes the pass today. The grade can wait." xml:space="preserve">
     <value>Oggi il pass. Il voto può aspettare.</value>
@@ -12998,11 +13733,20 @@
   <data name="That session can't be undone." xml:space="preserve">
     <value>Quella sessione non si può annullare.</value>
   </data>
+  <data name="That session can’t be undone. It’s gone from the list, so it was probably undone somewhere else." xml:space="preserve">
+    <value>Quella sessione non si può annullare. Non è più nell'elenco, quindi probabilmente è già stata annullata altrove.</value>
+  </data>
   <data name="That session is not yours, or no longer exists." xml:space="preserve">
     <value>Quella sessione non è tua, o non esiste più.</value>
   </data>
   <data name="That session was undone, so it no longer exists. Showing your most recent one instead." xml:space="preserve">
     <value>Quella sessione è stata annullata e non esiste più. Ecco la più recente.</value>
+  </data>
+  <data name="That {0} account isn’t connected to the other account." xml:space="preserve">
+    <value>Quell'account {0} non è collegato all'altro account.</value>
+  </data>
+  <data name="That {0} account isn’t connected to {1}." xml:space="preserve">
+    <value>Quell'account {0} non è collegato a {1}.</value>
   </data>
   <data name="That’s a file without a kind." xml:space="preserve">
     <value>È un file senza estensione.</value>
@@ -13063,6 +13807,9 @@
   </data>
   <data name="The arc" xml:space="preserve">
     <value>L&apos;arco</value>
+  </data>
+  <data name="The arcade opens some Phoenix 2 songs only to players whose account is linked to RISE, the PC game." xml:space="preserve">
+    <value>In sala giochi alcune canzoni di Phoenix 2 si sbloccano solo per chi ha l'account collegato a RISE, il gioco per PC.</value>
   </data>
   <data name="the archetypes their top 50 lands in, and where yours lands" xml:space="preserve">
     <value>gli archetipi in cui cade la loro top 50, e dove cade la tua</value>
@@ -13262,6 +14009,9 @@
   <data name="The game's own judgement colors, literally: Miss red at the bottom, then Bad violet, Good amber, Great green, Perfect ice at the top. The one ladder that starts red — opt-in only." xml:space="preserve">
     <value>I colori di giudizio del gioco, alla lettera: Miss rosso in basso, poi Bad viola, Good ambra, Great verde, Perfect ghiaccio in cima. L'unica scala che parte dal rosso: solo se la scegli.</value>
   </data>
+  <data name="The game’s own judgment colors, from Miss red to Perfect ice." xml:space="preserve">
+    <value>I colori dei giudizi del gioco, dal rosso di Miss al ghiaccio di Perfect.</value>
+  </data>
   <data name="The grade span did shrink: an SSS+ over a clean pass was worth +{0} on Phoenix and is +{1} here. But that only matters against what a level is worth, and the level shrank harder — Phoenix’s base is quadratic (+{2} at 20), Phoenix 2’s grows by a flat 5 (+{3}). Put the other way round: on Phoenix, passing one level higher took a 900,000 to {4} to match on the chart you already had; on Phoenix 2 the same level step is matched by {5}." xml:space="preserve">
     <value>La distanza di grado si è davvero ridotta: un SSS+ sopra un pass pulito valeva +{0} su Phoenix ed è +{1} qui. Ma conta solo accanto a quanto vale un livello, e il livello si è ridotto di più — la base di Phoenix è quadratica (+{2} a 20), quella di Phoenix 2 cresce di 5 fissi (+{3}). Detto al contrario: su Phoenix, pareggiare un pass un livello più su richiedeva di portare un 900.000 a {4} sul chart che avevi già; su Phoenix 2 lo stesso gradino di livello si pareggia con {5}.</value>
   </data>
@@ -13300,6 +14050,9 @@
   </data>
   <data name="The Last Stand" xml:space="preserve">
     <value>L'ultimo baluardo</value>
+  </data>
+  <data name="The last {0} points of an S, {1} of an AAA." xml:space="preserve">
+    <value>Gli ultimi {0} punti di una S, {1} di una AAA.</value>
   </data>
   <data name="The length of every song you played. A stage break counts up to where it ended." xml:space="preserve">
     <value>La durata di ogni canzone che hai giocato. Uno stage break conta fino al punto in cui finisce.</value>
@@ -13391,6 +14144,12 @@
   <data name="the old session re-priced under this season's balance and tables" xml:space="preserve">
     <value>la vecchia sessione rivalutata con il bilanciamento e le tabelle di questa stagione</value>
   </data>
+  <data name="The one you connected yourself goes on." xml:space="preserve">
+    <value>Quello che hai collegato tu continua.</value>
+  </data>
+  <data name="The one you kept" xml:space="preserve">
+    <value>Quello mantenuto</value>
+  </data>
   <data name="The ones worth framing" xml:space="preserve">
     <value>Quelle da incorniciare</value>
   </data>
@@ -13405,6 +14164,9 @@
   </data>
   <data name="The other hour: in line, or picking the next one." xml:space="preserve">
     <value>L'altra ora: in fila, o a scegliere la prossima canzone.</value>
+  </data>
+  <data name="The other one" xml:space="preserve">
+    <value>L'altro</value>
   </data>
   <data name="The other {0}: in line, or picking the next one." xml:space="preserve">
     <value>Le altre {0}: in fila, o a scegliere la prossima canzone.</value>
@@ -13508,6 +14270,9 @@
   <data name="The same plays. Everything the Watcher sends has judgments." xml:space="preserve">
     <value>Gli stessi tentativi. Tutto quello che invia il Watcher ha i giudizi.</value>
   </data>
+  <data name="The score has its own grade’s color. Peers only show as the place beside it." xml:space="preserve">
+    <value>Il punteggio ha il colore del suo voto. I pari si vedono solo nella posizione accanto.</value>
+  </data>
   <data name="The score wears its own grade's metal. Peers show only as the standing text." xml:space="preserve">
     <value>Il punteggio indossa il metallo del proprio voto. I pari compaiono solo nel testo della posizione.</value>
   </data>
@@ -13528,6 +14293,9 @@
   </data>
   <data name="The shared tier list for this folder, built from everyone's data." xml:space="preserve">
     <value>La tier list condivisa di questa cartella, costruita con i dati di tutti.</value>
+  </data>
+  <data name="The sign-in page" xml:space="preserve">
+    <value>La pagina di accesso</value>
   </data>
   <data name="The stamina ladder: 1 hour 45, as many points as you can" xml:space="preserve">
     <value>La sfida di resistenza: 1 ora e 45 per fare più punti possibile</value>
@@ -13577,6 +14345,9 @@
   <data name="The way Pass personalizes is being reworked, so this page waits for it rather than explaining the version being replaced." xml:space="preserve">
     <value>Il modo in cui Pass si personalizza è in fase di revisione, quindi questa pagina aspetta invece di spiegare la versione che sta per essere sostituita.</value>
   </data>
+  <data name="The week you’re in" xml:space="preserve">
+    <value>La settimana in corso</value>
+  </data>
   <data name="The week’s charts" xml:space="preserve">
     <value>I chart della settimana</value>
   </data>
@@ -13598,8 +14369,20 @@
   <data name="The year it really got going." xml:space="preserve">
     <value>L'anno in cui si fa sul serio.</value>
   </data>
+  <data name="The {0} leaderboard, as anyone sees it" xml:space="preserve">
+    <value>Classifica {0}, vista da chiunque</value>
+  </data>
+  <data name="The {0} leaderboard, as you see it" xml:space="preserve">
+    <value>Classifica {0}, vista da te</value>
+  </data>
+  <data name="The {0} leaderboard, as {1} sees it" xml:space="preserve">
+    <value>Classifica {0}, vista da {1}</value>
+  </data>
   <data name="The {0} recap closed on {1}." xml:space="preserve">
     <value>Il recap {0} si è chiuso il {1}.</value>
+  </data>
+  <data name="The {0} you connected yourself go on." xml:space="preserve">
+    <value>Quelli che hai collegato tu ({0}) continuano.</value>
   </data>
   <data name="Their Hardmode pool, priced by the PUMBILITY formula" xml:space="preserve">
     <value>Il loro pool Hardmode, calcolato con la formula PUMBILITY</value>
@@ -13670,6 +14453,9 @@
   <data name="These three together get you there" xml:space="preserve">
     <value>Con questi tre insieme ci arrivi</value>
   </data>
+  <data name="These two can’t be merged yet" xml:space="preserve">
+    <value>Questi due non si possono ancora unire</value>
+  </data>
   <data name="These two get you closer" xml:space="preserve">
     <value>Con questi due ti avvicini</value>
   </data>
@@ -13684,6 +14470,9 @@
   </data>
   <data name="They can't create a new tool until you lift this." xml:space="preserve">
     <value>Non potrà creare un nuovo strumento finché non lo revochi.</value>
+  </data>
+  <data name="They go on working until {0}." xml:space="preserve">
+    <value>Continuano a funzionare fino a {0}.</value>
   </data>
   <data name="They made your songs." xml:space="preserve">
     <value>Le canzoni le hanno fatte loro.</value>
@@ -13711,6 +14500,9 @@
   </data>
   <data name="Third Cabinet's the Charm" xml:space="preserve">
     <value>Non c'è due senza tre</value>
+  </data>
+  <data name="This account" xml:space="preserve">
+    <value>Questo account</value>
   </data>
   <data name="This account is scheduled for deletion" xml:space="preserve">
     <value>Questo account è programmato per l'eliminazione</value>
@@ -13937,6 +14729,9 @@
   <data name="This settings link is invalid" xml:space="preserve">
     <value>Questo link alle impostazioni non è valido</value>
   </data>
+  <data name="This sign-in method belongs to another account" xml:space="preserve">
+    <value>Questo metodo di accesso appartiene a un altro account</value>
+  </data>
   <data name="This sign-in method belongs to another account, you can merge the two accounts" xml:space="preserve">
     <value>Questo metodo di accesso appartiene a un altro account, puoi unire i due account</value>
   </data>
@@ -14038,6 +14833,9 @@
   </data>
   <data name="Through a version…" xml:space="preserve">
     <value>Fino a una versione…</value>
+  </data>
+  <data name="Through sharing with all tools" xml:space="preserve">
+    <value>Tramite la condivisione con tutti</value>
   </data>
   <data name="Through {0}" xml:space="preserve">
     <value>Fino a {0}</value>
@@ -14189,6 +14987,9 @@
   <data name="Too early to call." xml:space="preserve">
     <value>Troppo presto per dirlo.</value>
   </data>
+  <data name="Too old to undo" xml:space="preserve">
+    <value>Non più annullabile</value>
+  </data>
   <data name="Took" xml:space="preserve">
     <value>Durata</value>
   </data>
@@ -14215,6 +15016,9 @@
   </data>
   <data name="Tools that help players understand the game — score distributions, progress, analysis anyone can use. A tool built for one person's edge, like scouting opponents before a tournament, gets removed, and its maker does not get to make more." xml:space="preserve">
     <value>Strumenti che aiutano a capire il gioco — distribuzione dei punteggi, progressi, analisi utili a tutti. Uno strumento fatto per il vantaggio di una sola persona, come studiare gli avversari prima di un torneo, viene rimosso, e chi l'ha fatto non ne fa altri.</value>
+  </data>
+  <data name="Tools, not players" xml:space="preserve">
+    <value>Strumenti, non giocatori</value>
   </data>
   <data name="Top" xml:space="preserve">
     <value>In evidenza</value>
@@ -14279,11 +15083,20 @@
   <data name="Top {0}" xml:space="preserve">
     <value>Top {0}</value>
   </data>
+  <data name="Top {0} %" xml:space="preserve">
+    <value>Top {0} %</value>
+  </data>
   <data name="top {0} glow" xml:space="preserve">
     <value>brilla la top {0}</value>
   </data>
   <data name="top {0} of {1}" xml:space="preserve">
     <value>top {0} di {1}</value>
+  </data>
+  <data name="Top {0} place" xml:space="preserve">
+    <value>Top {0} posizione</value>
+  </data>
+  <data name="Top {0} places" xml:space="preserve">
+    <value>Top {0} posizioni</value>
   </data>
   <data name="Top {0}%" xml:space="preserve">
     <value>Top {0}%</value>
@@ -14415,6 +15228,9 @@
   <data name="Twists" xml:space="preserve">
     <value>Twists</value>
   </data>
+  <data name="Two accounts already?" xml:space="preserve">
+    <value>Hai già due account?</value>
+  </data>
   <data name="Two badges that nobody else holds together." xml:space="preserve">
     <value>Due badge che nessun altro ha insieme.</value>
   </data>
@@ -14514,11 +15330,17 @@
   <data name="under {0} from the next grade glows" xml:space="preserve">
     <value>brilla a meno di {0} punti dal voto successivo</value>
   </data>
+  <data name="Under {0} points from the next grade" xml:space="preserve">
+    <value>A meno di {0} punti dal voto successivo</value>
+  </data>
   <data name="Underrated" xml:space="preserve">
     <value>Sottovalutato</value>
   </data>
   <data name="Undo" xml:space="preserve">
     <value>Annulla</value>
+  </data>
+  <data name="Undo an import" xml:space="preserve">
+    <value>Annulla un'importazione</value>
   </data>
   <data name="Undo an import instead" xml:space="preserve">
     <value>Annulla invece un'importazione</value>
@@ -14537,6 +15359,9 @@
   </data>
   <data name="Undo this import?" xml:space="preserve">
     <value>Annullare questa importazione?</value>
+  </data>
+  <data name="Undo this merge" xml:space="preserve">
+    <value>Annulla questa unione</value>
   </data>
   <data name="Undoing a session removes only the scores it added and puts back what you had before it. Other sessions aren't affected, including newer ones, and you can undo them in any order." xml:space="preserve">
     <value>Annullare una sessione rimuove solo i punteggi che ha aggiunto e ripristina quelli di prima. Le altre sessioni non cambiano, comprese le più recenti, e puoi annullarle in qualsiasi ordine.</value>
@@ -14602,8 +15427,17 @@
   <data name="until everything is deleted" xml:space="preserve">
     <value>prima che venga eliminato tutto</value>
   </data>
+  <data name="Until then you can bring it back." xml:space="preserve">
+    <value>Fino ad allora puoi recuperarlo.</value>
+  </data>
   <data name="Until then your profile is hidden and your game tag is cleared." xml:space="preserve">
     <value>Fino ad allora il profilo è nascosto e il game tag viene rimosso.</value>
+  </data>
+  <data name="Until then {0} can be brought back." xml:space="preserve">
+    <value>Fino ad allora puoi recuperare {0}.</value>
+  </data>
+  <data name="Until {0}" xml:space="preserve">
+    <value>Fino a {0}</value>
   </data>
   <data name="Up" xml:space="preserve">
     <value>Migliorate</value>
@@ -15070,6 +15904,9 @@
   <data name="What changed underneath you" xml:space="preserve">
     <value>Cosa è cambiato sotto di te</value>
   </data>
+  <data name="What each button opens" xml:space="preserve">
+    <value>Cosa apre ogni pulsante</value>
+  </data>
   <data name="What each judgement costs" xml:space="preserve">
     <value>Quanto costa ogni giudizio</value>
   </data>
@@ -15078,6 +15915,9 @@
   </data>
   <data name="What goes" xml:space="preserve">
     <value>Cosa sparisce</value>
+  </data>
+  <data name="What happens, and when" xml:space="preserve">
+    <value>Cosa succede, e quando</value>
   </data>
   <data name="What holds the rungs" xml:space="preserve">
     <value>Cosa difende ogni gradino</value>
@@ -15120,6 +15960,9 @@
   </data>
   <data name="What kind of player are you?" xml:space="preserve">
     <value>E tu, che tipo sei?</value>
+  </data>
+  <data name="What makes a score glow" xml:space="preserve">
+    <value>Cosa fa brillare un punteggio</value>
   </data>
   <data name="What personal bests look like" xml:space="preserve">
     <value>Come sono i record personali</value>
@@ -15199,8 +16042,17 @@
   <data name="What would a clear be worth?" xml:space="preserve">
     <value>Quanto varrebbe un clear?</value>
   </data>
+  <data name="What would be left" xml:space="preserve">
+    <value>Cosa resterebbe</value>
+  </data>
   <data name="What you can do here" xml:space="preserve">
     <value>Cosa puoi fare qui</value>
+  </data>
+  <data name="What you pick goes at once and for good. Undoing an import is the gentler way, and it’s the first thing here." xml:space="preserve">
+    <value>Quello che scegli sparisce subito e per sempre. Annullare un'importazione è meno drastico, ed è la prima cosa che trovi qui.</value>
+  </data>
+  <data name="What you picked goes, and nothing else does." xml:space="preserve">
+    <value>Sparisce quello che hai scelto, e nient'altro.</value>
   </data>
   <data name="What you pulled off" xml:space="preserve">
     <value>Le tue imprese</value>
@@ -15240,6 +16092,9 @@
   </data>
   <data name="What's the Other Pad For?" xml:space="preserve">
     <value>E l'altra pedana a che serve?</value>
+  </data>
+  <data name="What’s kept about you" xml:space="preserve">
+    <value>Cosa c'è salvato su di te</value>
   </data>
   <data name="When" xml:space="preserve">
     <value>Quando</value>
@@ -15433,6 +16288,9 @@
   <data name="Who runs the site, its source code and contact" xml:space="preserve">
     <value>Chi gestisce il sito, il codice sorgente e i contatti</value>
   </data>
+  <data name="Who runs what you made" xml:space="preserve">
+    <value>Chi gestisce ciò che hai creato</value>
+  </data>
   <data name="Who times me?" xml:space="preserve">
     <value>Chi mi cronometra?</value>
   </data>
@@ -15501,6 +16359,9 @@
   </data>
   <data name="Wiping off the baby powder" xml:space="preserve">
     <value>Rimozione del talco</value>
+  </data>
+  <data name="With that turned back on, another import brings them back." xml:space="preserve">
+    <value>Se riattivi quell'opzione, un'altra importazione li riporta.</value>
   </data>
   <data name="With the PIU Scores Watcher open, each one comes in by itself." xml:space="preserve">
     <value>Con il PIU Scores Watcher aperto, arrivano da sole.</value>
@@ -15669,6 +16530,12 @@
   <data name="You are the Creator. Only you can transfer the community, delete it, change its privacy, set default admin permissions, and set the notification language." xml:space="preserve">
     <value>Sei il creatore. Solo tu puoi trasferire la comunità, eliminarla, cambiarne la privacy, impostare le autorizzazioni admin predefinite e la lingua delle notifiche.</value>
   </data>
+  <data name="You aren’t here for them" xml:space="preserve">
+    <value>Per loro qui non ci sei</value>
+  </data>
+  <data name="You aren’t in one yet. You join your country’s when you pick a country, and World when you go public." xml:space="preserve">
+    <value>Non sei ancora in nessuna. Entri in quella del tuo paese quando lo scegli, e in World quando rendi pubblico l'account.</value>
+  </data>
   <data name="You beat it by {0}." xml:space="preserve">
     <value>L'hai battuto di {0}.</value>
   </data>
@@ -15680,6 +16547,9 @@
   </data>
   <data name="You beat {0}% of Peers on this." xml:space="preserve">
     <value>Hai battuto il {0}% dei tuoi pari su questo chart.</value>
+  </data>
+  <data name="You beat {0}%." xml:space="preserve">
+    <value>Pari battuti: {0}%.</value>
   </data>
   <data name="You call the API when you want it. Skip this screen." xml:space="preserve">
     <value>Chiami l'API quando vuoi. Salta questa schermata.</value>
@@ -15699,8 +16569,14 @@
   <data name="You can leave — anything found is added to your scores." xml:space="preserve">
     <value>Puoi uscire — tutto ciò che viene trovato viene aggiunto ai tuoi punteggi.</value>
   </data>
+  <data name="You can merge the two accounts." xml:space="preserve">
+    <value>Puoi unire i due account.</value>
+  </data>
   <data name="You can sign in to your account with any connected method" xml:space="preserve">
     <value>Puoi accedere al tuo account con qualsiasi metodo collegato</value>
+  </data>
+  <data name="You can still connect to a single tool with an invite link from its maker. That works either way." xml:space="preserve">
+    <value>Puoi comunque collegarti a un singolo strumento con un link d'invito di chi l'ha creato. Funziona in entrambi i casi.</value>
   </data>
   <data name="You can take that back at any time." xml:space="preserve">
     <value>Puoi revocarlo quando vuoi.</value>
@@ -15713,6 +16589,9 @@
   </data>
   <data name="You connected directly" xml:space="preserve">
     <value>Ti sei collegato direttamente</value>
+  </data>
+  <data name="You connected it yourself" xml:space="preserve">
+    <value>L'hai collegato tu</value>
   </data>
   <data name="You could set a clock by them." xml:space="preserve">
     <value>Ci puoi regolare l'orologio.</value>
@@ -15759,6 +16638,9 @@
   <data name="you have not played it" xml:space="preserve">
     <value>non l'hai giocato</value>
   </data>
+  <data name="You have seven days to change your mind." xml:space="preserve">
+    <value>Hai sette giorni per ripensarci.</value>
+  </data>
   <data name="You have {0} of {1} charts, so your peers are drawn from where your pool of the type would finish — {2} — if you hold your current standard. This settles as your pool fills." xml:space="preserve">
     <value>Hai {0} chart su {1}, quindi i tuoi pari vengono scelti in base a dove arriverebbe il tuo insieme del tipo — {2} — mantenendo il tuo livello attuale. Si assesterà man mano che il tuo insieme si riempie.</value>
   </data>
@@ -15777,11 +16659,20 @@
   <data name="You hold the coded note" xml:space="preserve">
     <value>Tu hai il biglietto in codice</value>
   </data>
+  <data name="You join the World community." xml:space="preserve">
+    <value>Entri nella community World.</value>
+  </data>
   <data name="You keep coming back to the same favorites." xml:space="preserve">
     <value>Torni sempre dai tuoi vecchi amori.</value>
   </data>
+  <data name="You keep this one" xml:space="preserve">
+    <value>Lo mantieni</value>
+  </data>
   <data name="You kept the other account, log in again to continue" xml:space="preserve">
     <value>Hai mantenuto l'altro account, accedi di nuovo per continuare</value>
+  </data>
+  <data name="You kept {0}. Sign in again to go on with it: every way you had opens it now." xml:space="preserve">
+    <value>Hai mantenuto {0}. Accedi di nuovo per continuare: ora tutti i metodi di accesso che avevi lo aprono.</value>
   </data>
   <data name="You know one of them" xml:space="preserve">
     <value>Ne conosci 1</value>
@@ -15801,11 +16692,17 @@
   <data name="You know {0} of them." xml:space="preserve">
     <value>Ne conosci {0}.</value>
   </data>
+  <data name="You leave the World community." xml:space="preserve">
+    <value>Esci dalla community World.</value>
+  </data>
   <data name="You left the old charts behind." xml:space="preserve">
     <value>Per te i vecchi chart sono acqua passata.</value>
   </data>
   <data name="You lose, then pick the same chart again." xml:space="preserve">
     <value>Perdi, e rimetti lo stesso chart.</value>
+  </data>
+  <data name="You merged {0} into this one" xml:space="preserve">
+    <value>Hai unito {0} a questo account</value>
   </data>
   <data name="You moved from the pad to the keyboard." xml:space="preserve">
     <value>Hai lasciato la pedana per la tastiera.</value>
@@ -16068,6 +16965,9 @@
   <data name="Your account is content-locked. Message an admin if you have questions." xml:space="preserve">
     <value>Il tuo account ha il content lock attivo. Contatta un admin se hai domande.</value>
   </data>
+  <data name="Your account is deleted on {0}" xml:space="preserve">
+    <value>Il tuo account verrà eliminato {0}</value>
+  </data>
   <data name="Your account is hidden right away and permanently deleted on {0}. Sign in before then to cancel." xml:space="preserve">
     <value>Il tuo account viene nascosto subito ed eliminato definitivamente il {0}. Accedi prima di allora per annullare.</value>
   </data>
@@ -16085,6 +16985,9 @@
   </data>
   <data name="Your arrows, hours and tries" xml:space="preserve">
     <value>Le tue frecce, le ore e i tentativi</value>
+  </data>
+  <data name="Your avatar" xml:space="preserve">
+    <value>Il tuo avatar</value>
   </data>
   <data name="Your bar" xml:space="preserve">
     <value>La tua soglia</value>
@@ -16206,6 +17109,9 @@
   <data name="Your file was larger than 10MB, please reduce it and try again." xml:space="preserve">
     <value>Il file superava i 10MB, riducilo e riprova.</value>
   </data>
+  <data name="Your first pass on this chart" xml:space="preserve">
+    <value>Il tuo primo pass su questo chart</value>
+  </data>
   <data name="Your first play is here to stay, and everything from now on counts for the next one." xml:space="preserve">
     <value>La tua prima partita resta qui, e da adesso tutto conta per il prossimo.</value>
   </data>
@@ -16241,6 +17147,9 @@
   </data>
   <data name="Your hardest singles pass on Phoenix was {0}. Now it's {1}: {2}." xml:space="preserve">
     <value>In singles, su Phoenix il tuo massimo era {0}. Ora è {1}: {2}.</value>
+  </data>
+  <data name="Your Hardmode number" xml:space="preserve">
+    <value>Il tuo numero Hardmode</value>
   </data>
   <data name="Your Hardmode pool" xml:space="preserve">
     <value>Il tuo pool Hardmode</value>
@@ -16281,6 +17190,12 @@
   <data name="Your love life" xml:space="preserve">
     <value>La tua vita amorosa</value>
   </data>
+  <data name="Your merge" xml:space="preserve">
+    <value>La tua unione</value>
+  </data>
+  <data name="Your merge of {0}" xml:space="preserve">
+    <value>La tua unione, {0}</value>
+  </data>
   <data name="Your most recent session, in full" xml:space="preserve">
     <value>La tua sessione più recente, per intero</value>
   </data>
@@ -16314,6 +17229,12 @@
   <data name="your only session this season" xml:space="preserve">
     <value>la tua unica sessione in questa stagione</value>
   </data>
+  <data name="Your only way in, so it can’t be disconnected" xml:space="preserve">
+    <value>È il tuo unico accesso, quindi non puoi scollegarlo</value>
+  </data>
+  <data name="Your other account" xml:space="preserve">
+    <value>L'altro tuo account</value>
+  </data>
   <data name="Your own pages of widgets" xml:space="preserve">
     <value>Le tue pagine di widget</value>
   </data>
@@ -16344,6 +17265,9 @@
   <data name="Your personalized list moves {0} of {1} charts away from the community's." xml:space="preserve">
     <value>La tua lista personalizzata sposta {0} chart su {1} rispetto alla community.</value>
   </data>
+  <data name="Your Phoenix 2 scores, on any list" xml:space="preserve">
+    <value>I tuoi punteggi di Phoenix 2, in ogni lista</value>
+  </data>
   <data name="Your Phoenix Story" xml:space="preserve">
     <value>La tua storia Phoenix</value>
   </data>
@@ -16359,8 +17283,23 @@
   <data name="Your piugame.com account" xml:space="preserve">
     <value>Il tuo account piugame.com</value>
   </data>
+  <data name="Your place and your {0} come with your first import." xml:space="preserve">
+    <value>Posizione e {0} arrivano con la tua prima importazione.</value>
+  </data>
+  <data name="Your place is from the scores you uploaded." xml:space="preserve">
+    <value>Posizione calcolata sui punteggi che hai caricato.</value>
+  </data>
+  <data name="Your place is from your last import, {0}." xml:space="preserve">
+    <value>Posizione calcolata sull'ultima importazione, {0}.</value>
+  </data>
+  <data name="Your place, in the grades’ own metals. The letter you see is still your real grade." xml:space="preserve">
+    <value>La tua posizione, con i metalli dei voti. La lettera che vedi resta il tuo voto reale.</value>
+  </data>
   <data name="Your Play History" xml:space="preserve">
     <value>La tua cronologia di gioco</value>
+  </data>
+  <data name="Your play history keeps them." xml:space="preserve">
+    <value>Questi tentativi restano nella tua cronologia di gioco.</value>
   </data>
   <data name="Your play style" xml:space="preserve">
     <value>Il tuo stile di gioco</value>
@@ -16410,11 +17349,23 @@
   <data name="Your Pumbility and competitive level, plus your closest matches." xml:space="preserve">
     <value>Il tuo Pumbility e livello competitivo, più i rivali più vicini a te.</value>
   </data>
+  <data name="Your PUMBILITY and titles are worked out again, and what this session earned goes with it." xml:space="preserve">
+    <value>PUMBILITY e titoli vengono ricalcolati, e quello che hai ottenuto in questa sessione sparisce con lei.</value>
+  </data>
   <data name="Your PUMBILITY titles" xml:space="preserve">
     <value>I tuoi titoli PUMBILITY</value>
   </data>
   <data name="Your Pumbility, titles, folder lamps and player stats are calculated from these — they reset on their own. You can't keep them." xml:space="preserve">
     <value>Pumbility, titoli, lampade delle cartelle e statistiche si calcolano da questi dati: si azzerano da soli. Non puoi conservarli.</value>
+  </data>
+  <data name="Your PUMBILITY, titles, folder lamps and player stats are calculated from these. They reset on their own, and you can’t keep them." xml:space="preserve">
+    <value>PUMBILITY, titoli, lampade delle cartelle e statistiche si calcolano da questi dati. Si azzerano da soli, e non puoi conservarli.</value>
+  </data>
+  <data name="Your PUMBILITY, your titles and your folder progress are reset everywhere." xml:space="preserve">
+    <value>PUMBILITY, titoli e avanzamento delle cartelle si azzerano ovunque.</value>
+  </data>
+  <data name="Your PUMBILITY, your titles and your folder progress are reset on {0}." xml:space="preserve">
+    <value>PUMBILITY, titoli e avanzamento delle cartelle si azzerano su {0}.</value>
   </data>
   <data name="your real top 50 against theirs, by type" xml:space="preserve">
     <value>la tua vera top 50 contro la loro, per tipo</value>
@@ -16455,6 +17406,9 @@
   <data name="Your scores" xml:space="preserve">
     <value>I tuoi punteggi</value>
   </data>
+  <data name="Your scores and progress stop showing to everyone else." xml:space="preserve">
+    <value>Gli altri non vedono più i tuoi punteggi e progressi.</value>
+  </data>
   <data name="Your scores are all in {0}." xml:space="preserve">
     <value>Tutti i tuoi punteggi sono in {0}.</value>
   </data>
@@ -16473,8 +17427,17 @@
   <data name="Your scores will be visible" xml:space="preserve">
     <value>I tuoi punteggi saranno visibili</value>
   </data>
+  <data name="Your scores, on any list" xml:space="preserve">
+    <value>I tuoi punteggi, in ogni lista</value>
+  </data>
+  <data name="Your scores, once it’s undone" xml:space="preserve">
+    <value>Come restano i tuoi punteggi</value>
+  </data>
   <data name="Your scores, plates and player profile, on every mix you've played." xml:space="preserve">
     <value>I tuoi punteggi, le plate e il profilo giocatore, su ogni mix a cui hai giocato.</value>
+  </data>
+  <data name="Your scores, your page and your place on the boards." xml:space="preserve">
+    <value>I tuoi punteggi, la tua pagina e la tua posizione in classifica.</value>
   </data>
   <data name="Your scores, your plates and your player profile, on every mix you've played. It cannot record scores, change anything, or act as you." xml:space="preserve">
     <value>I tuoi punteggi, le tue plate e il tuo profilo giocatore, su ogni mix a cui hai giocato. Non può registrare punteggi, modificare nulla, né agire al posto tuo.</value>
@@ -16536,6 +17499,9 @@
   <data name="Your tools" xml:space="preserve">
     <value>I tuoi strumenti</value>
   </data>
+  <data name="Your tools go on working." xml:space="preserve">
+    <value>I tuoi strumenti continuano a funzionare.</value>
+  </data>
   <data name="Your tools, their keys, and how they hear about new scores." xml:space="preserve">
     <value>I tuoi strumenti, le loro chiavi, e come vengono a sapere dei punteggi nuovi.</value>
   </data>
@@ -16557,6 +17523,12 @@
   <data name="Your turn." xml:space="preserve">
     <value>Tocca a te.</value>
   </data>
+  <data name="Your two accounts" xml:space="preserve">
+    <value>I tuoi due account</value>
+  </data>
+  <data name="Your two accounts, afterwards" xml:space="preserve">
+    <value>I tuoi due account, dopo</value>
+  </data>
   <data name="Your type" xml:space="preserve">
     <value>Il tuo tipo</value>
   </data>
@@ -16565,6 +17537,9 @@
   </data>
   <data name="Your username and password are sent directly to piugame.com and are never stored" xml:space="preserve">
     <value>Il tuo nome utente e la tua password vengono inviati direttamente a piugame.com e non vengono mai memorizzati</value>
+  </data>
+  <data name="Your username and password go straight to piugame.com and are never stored." xml:space="preserve">
+    <value>Nome utente e password vanno direttamente a piugame.com e non vengono mai salvati.</value>
   </data>
   <data name="Your whole community, or everyone under your flag, played on the same day." xml:space="preserve">
     <value>Tutta la tua community, o tutti sotto la tua bandiera, in pedana lo stesso giorno.</value>
@@ -16592,6 +17567,24 @@
   </data>
   <data name="you’re #{0}" xml:space="preserve">
     <value>tu sei #{0}</value>
+  </data>
+  <data name="You’re not on this board yet. It starts with your first scores on {0}." xml:space="preserve">
+    <value>Non sei ancora in questa classifica. Si parte con i tuoi primi punteggi su {0}.</value>
+  </data>
+  <data name="You’re off every board and your page is hidden. Your game tag is cleared, and you’re signed out everywhere." xml:space="preserve">
+    <value>Sparisci da ogni classifica e la tua pagina è nascosta. Il tuo game tag viene rimosso ed esci da tutti i dispositivi.</value>
+  </data>
+  <data name="You’re signed in to {0}, so you’re signed out. Sign in again to go on as {1}." xml:space="preserve">
+    <value>Il tuo accesso attuale è con {0}, quindi verrà chiuso. Accedi di nuovo per continuare come {1}.</value>
+  </data>
+  <data name="You’re signed out and hidden. Sign in before then to cancel." xml:space="preserve">
+    <value>Sei fuori da tutti i dispositivi e il tuo profilo è nascosto. Accedi prima di quel giorno per annullare.</value>
+  </data>
+  <data name="You’re the creator of {0} communities." xml:space="preserve">
+    <value>Sei il creatore di {0} community.</value>
+  </data>
+  <data name="You’re the creator of {0} community." xml:space="preserve">
+    <value>Sei il creatore di {0} community.</value>
   </data>
   <data name="You’ve passed all of these" xml:space="preserve">
     <value>Questi li hai passati tutti</value>
@@ -16659,6 +17652,9 @@
   <data name="{0} added to the draw" xml:space="preserve">
     <value>{0} aggiunto all'estrazione</value>
   </data>
+  <data name="{0} admin" xml:space="preserve">
+    <value>{0} amministratore</value>
+  </data>
   <data name="{0} admins" xml:space="preserve">
     <value>{0} amministratori</value>
   </data>
@@ -16719,6 +17715,9 @@
   <data name="{0} bests" xml:space="preserve">
     <value>{0} record</value>
   </data>
+  <data name="{0} better" xml:space="preserve">
+    <value>{0} in più</value>
+  </data>
   <data name="{0} board" xml:space="preserve">
     <value>Board {0}</value>
   </data>
@@ -16733,6 +17732,9 @@
   </data>
   <data name="{0} broke" xml:space="preserve">
     <value>{0} con un break</value>
+  </data>
+  <data name="{0} broken" xml:space="preserve">
+    <value>rotti: {0}</value>
   </data>
   <data name="{0} broken runs made it to the end" xml:space="preserve">
 	  <value>{0} tentativi falliti sono arrivati alla fine</value>
@@ -16787,6 +17789,9 @@
   </data>
   <data name="{0} chart passed: {1}." xml:space="preserve">
     <value>{0} chart passato: {1}.</value>
+  </data>
+  <data name="{0} chart went back to what you had, and {1} went away." xml:space="preserve">
+    <value>{0} chart è tornato com'era. Spariti: {1}.</value>
   </data>
   <data name="{0} chart where nobody here has a better score" xml:space="preserve">
     <value>{0} chart su cui nessuno, qui, ha fatto di meglio</value>
@@ -16871,6 +17876,9 @@
   </data>
   <data name="{0} charts the official rankings undercount" xml:space="preserve">
     <value>{0} chart che le classifiche ufficiali sottostimano</value>
+  </data>
+  <data name="{0} charts went back to what you had, and {1} went away." xml:space="preserve">
+    <value>{0} chart sono tornati com'erano. Spariti: {1}.</value>
   </data>
   <data name="{0} charts were re-stepped." xml:space="preserve">
     <value>{0} chart sono state ripassate.</value>
@@ -17019,6 +18027,12 @@
   <data name="{0} folder first" xml:space="preserve">
     <value>primo della cartella {0}</value>
   </data>
+  <data name="{0} folder lamp" xml:space="preserve">
+    <value>lampada di cartella: {0}</value>
+  </data>
+  <data name="{0} folder lamps" xml:space="preserve">
+    <value>lampade delle cartelle: {0}</value>
+  </data>
   <data name="{0} folders at 90% or better" xml:space="preserve">
     <value>{0} cartelle al 90% o più</value>
   </data>
@@ -17039,6 +18053,18 @@
   </data>
   <data name="{0} gap" xml:space="preserve">
     <value>{0} di pausa</value>
+  </data>
+  <data name="{0} go away" xml:space="preserve">
+    <value>{0} spariscono</value>
+  </data>
+  <data name="{0} go back" xml:space="preserve">
+    <value>{0} tornano com'erano</value>
+  </data>
+  <data name="{0} goes away" xml:space="preserve">
+    <value>{0} sparisce</value>
+  </data>
+  <data name="{0} goes back" xml:space="preserve">
+    <value>{0} torna com'era</value>
   </data>
   <data name="{0} Goods" xml:space="preserve">
     <value>{0} Goods</value>
@@ -17121,11 +18147,26 @@
   <data name="{0} in your pool that no peer holds" xml:space="preserve">
     <value>{0} nel tuo insieme che nessun pari tiene</value>
   </data>
+  <data name="{0} is back as it was: its game tag, and public if it was." xml:space="preserve">
+    <value>{0} torna com'era: il suo game tag, e pubblico se lo era.</value>
+  </data>
+  <data name="{0} is back as it was: {1} score, its game tag, and public if it was." xml:space="preserve">
+    <value>{0} torna com'era: {1} punteggio, il suo game tag, e pubblico se lo era.</value>
+  </data>
+  <data name="{0} is back as it was: {1} scores, its game tag, and public if it was." xml:space="preserve">
+    <value>{0} torna com'era: {1} punteggi, il suo game tag, e pubblico se lo era.</value>
+  </data>
   <data name="{0} is half-double. Cleared with no mark: leave {1} empty." xml:space="preserve">
     <value>{0} è l'half-double. Superato senza PG, FC né NM: lascia {1} vuoto.</value>
   </data>
+  <data name="{0} is hidden, and deleted on {1}." xml:space="preserve">
+    <value>L'account {0} è nascosto. Eliminazione prevista: {1}.</value>
+  </data>
   <data name="{0} is not in {1} — the whole song left." xml:space="preserve">
     <value>{0} non è in {1} — è uscita l'intera canzone.</value>
+  </data>
+  <data name="{0} is part of an earlier merge that can still be undone, until {1}." xml:space="preserve">
+    <value>{0} fa parte di un'unione precedente che si può ancora annullare. Ultimo giorno: {1}.</value>
   </data>
   <data name="{0} is there" xml:space="preserve">
     <value>{0} aggiunto</value>
@@ -17187,6 +18228,9 @@
   <data name="{0} MB" xml:space="preserve">
     <value>{0} MB</value>
   </data>
+  <data name="{0} member" xml:space="preserve">
+    <value>{0} membro</value>
+  </data>
   <data name="{0} members" xml:space="preserve">
     <value>{0} membri</value>
   </data>
@@ -17244,6 +18288,15 @@
   <data name="{0} more haven’t passed it" xml:space="preserve">
     <value>Altri {0} non l'hanno passato</value>
   </data>
+  <data name="{0} more haven’t passed it, 1 of them broke." xml:space="preserve">
+    <value>Altri {0} non l'hanno passato, 1 dei quali con un break.</value>
+  </data>
+  <data name="{0} more haven’t passed it, {1} of them broke." xml:space="preserve">
+    <value>Altri {0} non l'hanno passato, {1} dei quali con un break.</value>
+  </data>
+  <data name="{0} more haven’t passed it." xml:space="preserve">
+    <value>Altri {0} non l'hanno passato.</value>
+  </data>
   <data name="{0} more keep their profile private." xml:space="preserve">
     <value>Altri {0} tengono il profilo privato.</value>
   </data>
@@ -17282,6 +18335,9 @@
   </data>
   <data name="{0} new · {1} upscored" xml:space="preserve">
     <value>{0} nuovi · {1} migliorati</value>
+  </data>
+  <data name="{0} new, {1} improved" xml:space="preserve">
+    <value>{0} chart in più, {1} upscore</value>
   </data>
   <data name="{0} not enough data" xml:space="preserve">
     <value>{0} senza dati sufficienti</value>
@@ -17547,8 +18603,14 @@
   <data name="{0} open" xml:space="preserve">
     <value>{0} liberi</value>
   </data>
+  <data name="{0} open {1} again, and no longer this account." xml:space="preserve">
+    <value>{0} aprono di nuovo {1}, e non più questo account.</value>
+  </data>
   <data name="{0} opened {1} of {2} sessions." xml:space="preserve">
     <value>{0} ha aperto {1} sessioni su {2}.</value>
+  </data>
+  <data name="{0} opens {1} again, and no longer this account." xml:space="preserve">
+    <value>{0} apre di nuovo {1}, e non più questo account.</value>
   </data>
   <data name="{0} or more" xml:space="preserve">
     <value>{0} o più</value>
@@ -17610,6 +18672,9 @@
   <data name="{0} peers are from the official board." xml:space="preserve">
     <value>{0} pari provengono dalla classifica ufficiale.</value>
   </data>
+  <data name="{0} peers passed it, {1} of them scored higher" xml:space="preserve">
+    <value>{0} pari l'hanno passato, {1} di loro con un punteggio più alto</value>
+  </data>
   <data name="{0} per chart" xml:space="preserve">
     <value>{0} per chart</value>
   </data>
@@ -17669,6 +18734,9 @@
   </data>
   <data name="{0} player through the door." xml:space="preserve">
     <value>{0}ª persona a varcare la soglia.</value>
+  </data>
+  <data name="{0} player · {1} board-only" xml:space="preserve">
+    <value>{0} giocatore · {1} solo classifica</value>
   </data>
   <data name="{0} Players" xml:space="preserve">
     <value>{0} giocatori</value>
@@ -17853,11 +18921,17 @@
   <data name="{0} rivals" xml:space="preserve">
     <value>{0} rivali</value>
   </data>
+  <data name="{0} runs {1} now" xml:space="preserve">
+    <value>Ora {0} gestisce {1}</value>
+  </data>
   <data name="{0} sat this one out." xml:space="preserve">
     <value>{0} ha saltato questo giro.</value>
   </data>
   <data name="{0} Saved!" xml:space="preserve">
     <value>{0} salvato!</value>
+  </data>
+  <data name="{0} score" xml:space="preserve">
+    <value>{0} punteggio</value>
   </data>
   <data name="{0} scores" xml:space="preserve">
     <value>{0} punteggi</value>
@@ -17894,6 +18968,9 @@
   </data>
   <data name="{0} short of {1}" xml:space="preserve">
     <value>{0} sotto {1}</value>
+  </data>
+  <data name="{0} singles {1} doubles" xml:space="preserve">
+    <value>{0} singles {1} doubles</value>
   </data>
   <data name="{0} singles · {1} doubles" xml:space="preserve">
     <value>{0} singles · {1} doubles</value>
@@ -17936,6 +19013,12 @@
   </data>
   <data name="{0} stage breaks skipped: {1}." xml:space="preserve">
     <value>{0} stage break saltati: {1}.</value>
+  </data>
+  <data name="{0} stay, beaten since" xml:space="preserve">
+    <value>{0} restano, già battuti</value>
+  </data>
+  <data name="{0} stays, beaten since" xml:space="preserve">
+    <value>{0} resta, già battuto</value>
   </data>
   <data name="{0} step" xml:space="preserve">
     <value>{0} passo</value>
@@ -18006,11 +19089,17 @@
   <data name="{0} tool reading now" xml:space="preserve">
     <value>{0} strumento sta leggendo</value>
   </data>
+  <data name="{0} tool stops reading your scores." xml:space="preserve">
+    <value>{0} strumento smette di leggere i tuoi punteggi.</value>
+  </data>
   <data name="{0} tools can read your scores." xml:space="preserve">
     <value>{0} strumenti possono leggere i tuoi punteggi.</value>
   </data>
   <data name="{0} tools reading now" xml:space="preserve">
     <value>{0} strumenti stanno leggendo</value>
+  </data>
+  <data name="{0} tools stop reading your scores." xml:space="preserve">
+    <value>{0} strumenti smettono di leggere i tuoi punteggi.</value>
   </data>
   <data name="{0} top score here" xml:space="preserve">
     <value>{0} record del sito</value>
@@ -18278,6 +19367,12 @@
   </data>
   <data name="{0}: {1} or {2}, then the level." xml:space="preserve">
     <value>{0}: {1} o {2}, poi il livello.</value>
+  </data>
+  <data name="{0}: {1} player loses access." xml:space="preserve">
+    <value>{0}: {1} giocatore perde l'accesso.</value>
+  </data>
+  <data name="{0}: {1} players lose access." xml:space="preserve">
+    <value>{0}: {1} giocatori perdono l'accesso.</value>
   </data>
   <data name="{0}: {1} plays, best {2}." xml:space="preserve">
     <value>{0}: {1} partite, record {2}.</value>

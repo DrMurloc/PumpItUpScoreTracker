@@ -292,6 +292,31 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
         Assert.Null(missing);
     }
 
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-007")]
+    public async Task TheLatestSessionOfAMixIsTheFirstTheFeedHasOfItWhateverWasPlayedSince()
+    {
+        var userId = await _seed.SeedUserAsync();
+        var chart = await _seed.SeedChartAsync();
+        var repo = BuildRepository();
+        var night = new[] { Guid.NewGuid(), Guid.NewGuid() };
+        await repo.Append(Entry(userId, chart, Now.AddDays(-9), 870000, Guid.NewGuid()) with { Mix = MixEnum.Phoenix2 }, CancellationToken.None);
+        await repo.Append(Entry(userId, chart, Now.AddDays(-5), 880000, night[0]) with { Mix = MixEnum.Phoenix2 }, CancellationToken.None);
+        await repo.Append(Entry(userId, chart, Now.AddDays(-5).AddMinutes(45), 890000, night[1]) with { Mix = MixEnum.Phoenix2 }, CancellationToken.None);
+        await Imported(night[0], userId, Now.AddDays(-5), MixEnum.Phoenix2);
+        await Imported(night[1], userId, Now.AddDays(-5).AddMinutes(45), MixEnum.Phoenix2);
+        await repo.Append(Entry(userId, chart, Now, 900000, Guid.NewGuid()), CancellationToken.None);
+
+        var latest = await repo.GetLatestSessionGroup(userId, MixEnum.Phoenix2, CancellationToken.None);
+        var (_, feed) = await repo.GetSessionGroups(userId, 1, 10, null, CancellationToken.None);
+
+        var inTheFeed = feed.First(group => group.Mix == MixEnum.Phoenix2);
+        Assert.Equal((night[1], 2), (latest!.SessionId, latest.Rows.Count));
+        Assert.Equal((inTheFeed.SessionId, inTheFeed.Rows.Count), (latest.SessionId, latest.Rows.Count));
+        Assert.Equal(inTheFeed.SessionIds, latest.SessionIds);
+        Assert.Null(await repo.GetLatestSessionGroup(userId, MixEnum.Rise, CancellationToken.None));
+    }
+
     private Task Imported(Guid sessionId, Guid userId, DateTimeOffset startedAt, MixEnum mix = MixEnum.Phoenix)
     {
         return new EFScoreSessionRepository(_fixture.DbContextFactory).Open(sessionId, userId, mix,

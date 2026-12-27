@@ -94,7 +94,7 @@
 
     private IReadOnlyList<Choice<GlowRule>> Rules => new Choice<GlowRule>[]
     {
-        new(GlowRule.TopPercent, L["Top {0} %"]) { Note = L["Of your peers."] },
+        new(GlowRule.TopPercent, L["Top {0} %"]) { Note = L["Account: Of your peers."] },
         new(GlowRule.TopPlaces, NumberOf(GlowRule.TopPlaces) == 1 ? L["Top {0} place"] : L["Top {0} places"]) { Note = L["Among your peers. Ties share a place."] },
         new(GlowRule.UnderPointsToNextGrade, L["Under {0} points from the next grade"]) { Note = L["Needs no peers."] },
         new(GlowRule.LastPercentOfGrade, L["In the last {0} % of a grade"])
@@ -105,7 +105,7 @@
         new(GlowRule.Off, L["Nothing glows"]) { Note = L["Perfect Games included."] }
     };
 
-    private IReadOnlyList<Choice<GlowStrength>> Strengths => new Choice<GlowStrength>[] { new(GlowStrength.One, L["One glow"]), new(GlowStrength.BrighterTheCloser, L["Brighter the closer"]) };
+    private IReadOnlyList<Choice<GlowStrength>> Strengths => new Choice<GlowStrength>[] { new(GlowStrength.One, L["Account: One glow"]), new(GlowStrength.BrighterTheCloser, L["Brighter the closer"]) };
 
     protected override async Task OnInitializedAsync()
     {
@@ -185,8 +185,8 @@
     private string NameOfBox(GlowRule rule) => rule switch
     {
         GlowRule.TopPercent => L["percent"],
-        GlowRule.TopPlaces => L["places"],
-        GlowRule.UnderPointsToNextGrade => L["points"],
+        GlowRule.TopPlaces => L["Account: places"],
+        GlowRule.UnderPointsToNextGrade => L["Account: points"],
         _ => L["percent of a grade"]
     };
 
@@ -206,13 +206,13 @@
     private static string NameOf(ScoreColorSystem system, IStringLocalizer<App> l) => system switch
     {
         ScoreColorSystem.JudgementSpectrum => l["Judgement spectrum"],
-        ScoreColorSystem.Classic => l["Classic"],
+        ScoreColorSystem.Classic => l["Account: Classic"],
         ScoreColorSystem.GradeMetals => l["Letter-grade metals"],
         ScoreColorSystem.Podium => l["Podium"],
         ScoreColorSystem.SingleHue => l["Single hue"],
         ScoreColorSystem.ResultScreen => l["Result screen"],
         ScoreColorSystem.ThreeSteps => l["Three steps"],
-        ScoreColorSystem.ActualGrade => l["Actual letter grade"],
+        ScoreColorSystem.ActualGrade => l["Account: Actual letter grade"],
         _ => l["No color"]
     };
 
