@@ -91,7 +91,7 @@
         .wk-head { display: contents; }
         .wk-head > *, .wk-who, .wk-last { margin-bottom: .625rem; }
         .wk-line .piu-tabs { --reach: clamp(.34375rem, 8.82cqi - 3.46rem, min(.875rem, 14px)); }
-        .wk-name { grid-area: 1/1; justify-content: flex-start; align-self: center; gap: .75rem; white-space: nowrap; }
+        .wk-name { grid-area: 1/1; flex-wrap: wrap; justify-content: flex-start; align-self: center; gap: 0 .75rem; white-space: nowrap; }
         .wk-line { grid-area: 1/2; align-self: center; }
         .wk-name > h1 { font: 700 var(--type-title)/1.1 var(--font-display); letter-spacing: 0; text-transform: none; color: var(--mix-ink); }
         .wk-none { grid-area: 4/1/5/3; }
@@ -115,6 +115,7 @@
             .wk-name > p { font-size: var(--type-small); line-height: 1; }
         }
     }
+    @@container page (min-width: 60rem) and (max-width: 63.99rem) { .wk-name [data-show=undocked] { display: none; } }
     @@container page (min-width: 60rem) {
         .wk-layout { grid-template-columns: clamp(23rem, 42cqi, 32.5rem) minmax(0, 1fr); column-gap: 1.25rem; }
         .wk-head { grid-column: 1/-1; position: relative; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.75rem; min-height: 2.75rem; }

@@ -119,7 +119,7 @@ public sealed class OpenWeekPage : ComponentBase
     {
         var boards = KeysOn(mix).Select(key => BoardOf(key, mix)).ToArray();
         if (Asks("knows")) foreach (var (player, known, crews) in FromBefore) _known[player.Id] = (known, crews);
-        return new WeekView(boards.Select(board => WithBests(board, _known.ContainsKey)).ToArray(), Now.AddHours(26.5), boards.Single(board => board.Rows.Count == 17).Chart.Id) { FinishedWeeks = Finished, Daily = Asks("stepless") ? null : StepOn(mix), Month = MonthOn(mix) };
+        return new WeekView(boards.Select(board => WithBests(board, _known.ContainsKey)).ToArray(), Now.AddMinutes(12 * 60 + 46.5), boards.Single(board => board.Rows.Count == 17).Chart.Id) { FinishedWeeks = Finished, Daily = Asks("stepless") ? null : StepOn(mix), Month = MonthOn(mix) };
     }
 
     private WeekView FinishedOn(MixEnum mix)
