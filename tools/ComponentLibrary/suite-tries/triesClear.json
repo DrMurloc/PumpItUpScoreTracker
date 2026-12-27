@@ -1,0 +1,18 @@
+[
+ {
+  "name": "GOOD, so nothing should be said: a search whose Clear takes its rows away",
+  "page": "Button",
+  "width": 1280,
+  "engine": "Chrome",
+  "script": "() => { const at = document.querySelector('#sizes .ex-stage'); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', `<span><input role=\"combobox\" aria-label=\"Chart\" aria-expanded=\"true\" aria-controls=\"charts\" aria-activedescendant=\"stager\" value=\"s\" style=\"height: 32px\" onkeydown=\"if (event.key === 'ArrowDown') this.setAttribute('aria-activedescendant', 'see')\"><button type=\"button\" class=\"clear\" tabindex=\"-1\" aria-label=\"Clear\" style=\"padding: 8px\" onclick=\"this.previousElementSibling.value = ''; requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('charts').replaceChildren()))\">x</button><span role=\"listbox\" id=\"charts\" aria-label=\"Charts\"><b role=\"option\" id=\"stager\" aria-selected=\"true\" style=\"cursor: pointer\">Stager</b> <b role=\"option\" id=\"see\" aria-selected=\"false\" style=\"cursor: pointer\">See</b></span></span>`); }",
+  "patience": null
+ },
+ {
+  "name": "GOOD, so nothing should be said: a search whose Clear takes its rows away",
+  "page": "Button",
+  "width": 390,
+  "engine": "Safari",
+  "script": "() => { const at = document.querySelector('#sizes .ex-stage'); if (!at) throw new Error('no place'); at.insertAdjacentHTML('beforeend', `<span><input role=\"combobox\" aria-label=\"Chart\" aria-expanded=\"true\" aria-controls=\"charts\" aria-activedescendant=\"stager\" value=\"s\" style=\"height: 32px\" onkeydown=\"if (event.key === 'ArrowDown') this.setAttribute('aria-activedescendant', 'see')\"><button type=\"button\" class=\"clear\" tabindex=\"-1\" aria-label=\"Clear\" style=\"padding: 8px\" onclick=\"this.previousElementSibling.value = ''; requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('charts').replaceChildren()))\">x</button><span role=\"listbox\" id=\"charts\" aria-label=\"Charts\"><b role=\"option\" id=\"stager\" aria-selected=\"true\" style=\"cursor: pointer\">Stager</b> <b role=\"option\" id=\"see\" aria-selected=\"false\" style=\"cursor: pointer\">See</b></span></span>`); }",
+  "patience": null
+ }
+]

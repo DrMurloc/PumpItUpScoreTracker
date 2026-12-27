@@ -1,0 +1,19 @@
+What the review of pull request 425 tried, so the fixes can be checked in a minute.
+
+breaks.json                         73 tries: "BAD" has to be named, "GOOD" has to pass without a word.
+ZzReview.cs                         runs them. Copy it to ScoreTracker/ScoreTracker.Tests.E2E/, build that project, never commit it.
+
+From the worktree's root, in Git Bash, with S as this folder:
+  REVIEW_TRIES="$S/breaks.json" dotnet test ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj --no-build --filter "FullyQualifiedName~ZzReview.Tries"
+  bash tools/ComponentLibrary/node.sh "$S/score.js" "$S/breaks.json.out.txt"
+All 73 have to come out right.
+Since the classes run side by side (pull request 461) it's 73 too. One try takes the words out of a page's live playground: whether that is named depends on who's quicker.
+
+tries7.json needs REVIEW_SHARED=1: the second page's buttons lose the focus, and that has to be named although Button was looked at before.
+
+lost-pictures.js                    what LostPicturesTests names, the old way (every number of a part rounded to one digit) and the new one
+                                    (part by part, more than a tenth of a pixel, nothing left undrawn): four pages with nothing wrong, and three
+                                    breaks in both engines. GOOD has to be 0, BAD has to be more. bash tools/ComponentLibrary/node.sh tools/ComponentLibrary/suite-tries/lost-pictures.js <address>
+
+triesClear.json                     a search whose "Clear" takes its rows away. The suite pressed it, looked for a row that was gone, and nobody could look at the page any more.
+                                    Now it presses such buttons last (pull request 476). BrokenPageTests has the same case among the good ones, so it stays held.
