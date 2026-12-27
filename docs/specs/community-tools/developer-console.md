@@ -225,47 +225,47 @@ every other address MUST say "This tool is only a site. It has no key, and nothi
 - **WHEN** they press Back
 - **THEN** the "Directory" line is open again
 
-### Requirement: CONSOLE-012 The Tool section saves what players read
-The Tool section MUST let the maker edit the fields in the table, and "Save" MUST save them, each trimmed and a blank
-optional field cleared, then say "Saved" and reload the page. Save MUST refuse, before saving anything, a Tool's URL or
-source link that is not an absolute `http` or `https` address, with "\"{0}\" isn't a valid link. Include https://",
-and MUST refuse a blank name with "Name was empty.", in English in every locale, saving nothing. Saving a listed tool
-returns it to review as REVIEW-007 says, and the source link stays optional until the tool asks to be listed (see
-REVIEW-003).
+### Requirement: CONSOLE-012 The Directory line saves what players read
+The Directory line MUST let the maker edit the fields in the table, drawn as steps (see WIRE-004), with a copy of the
+tool's row in the directory beside them that shows what is typed as players would read it. Nothing MUST be saved while
+typing: a bar MUST count what changed, and its "Save", which reads "Save, and back to review" for a Public tool (see
+REVIEW-007), MUST save them all, each trimmed and a blank optional field cleared. Leaving the line with changes not
+saved MUST ask first. Save MUST refuse, before saving anything and at the field itself, a link that is not an absolute
+`http` or `https` address, with "\"{0}\" isn't a valid link. Include https://", and a blank name, with "Name was
+empty." The source link stays optional until the tool asks to be listed (see REVIEW-003).
 
-| Field | Card | Up to |
-|---|---|---|
-| Name (required) | Identity | 64 characters |
-| Tool's URL | Identity | 500 characters |
-| Description | Identity | 500 characters |
-| Public source repository | Contact & source | 500 characters |
+| Field | Up to |
+|---|---|
+| Name (required) | 64 characters |
+| Description | 500 characters |
+| "Its site", or "Link" for a listing-only tool | 500 characters |
+| Public source repository | 500 characters |
 
 #### Scenario: a bare host
-- **GIVEN** the maker of "Example Tracker" types `tracker.example.com` as the Tool's URL
+- **GIVEN** the maker of "Example Tracker" types `tracker.example.com` as its site
 - **WHEN** they press Save
-- **THEN** they are told "\"tracker.example.com\" isn't a valid link. Include https://"
+- **THEN** the field says "\"tracker.example.com\" isn't a valid link. Include https://"
 - **AND** nothing is saved
-
 #### Scenario: a blank name
 - **GIVEN** the maker of "Example Tracker" has cleared its Name
 - **WHEN** they press Save
-- **THEN** they are told "Name was empty."
+- **THEN** the field says "Name was empty."
 - **AND** the tool is still named "Example Tracker"
 
-### Requirement: CONSOLE-013 Contact & source shows how the maker is reached
-The Tool section's Contact & source card MUST show the maker's Discord as the table says. "Link Discord" MUST be
-offered only to the tool's own maker, and connecting Discord from it MUST bring them back to the console page it was
-pressed on (see SIGNMETH-005).
+### Requirement: CONSOLE-013 The Directory line shows how the maker is reached
+The Directory line's Discord step MUST show the maker's Discord as the table says. "Link Discord" MUST be offered only
+to the tool's own maker, here and wherever the page says that the tool may not take players (see CONSOLE-025), and
+connecting Discord from it MUST bring them back to the address it was pressed on (see SIGNMETH-005).
 
-| The maker's Discord | The card shows |
+| The maker's Discord | The step shows |
 |---|---|
-| not linked | "Not linked", "Link your Discord to let other players share their scores with this tool." with the reason that the maintainer can then reach them, the "Link Discord" button and "Discord asks you to confirm, then brings you back here."; and, unless the tool takes players without it (see SHARE-003), "Only you can use this tool right now." |
-| linked | "Linked", the account as CONSOLE-014 shows it, that the maintainer can reach them there, and "To use a different account, change it on your Account page.", linking to `/Account?tab=signin` |
+| not linked | "Link your Discord to let other players share their scores with this tool." with the reason that the maintainer can then reach them, the "Link Discord" button and "Discord asks you to confirm, then brings you back here."; to the maintainer, "Not linked" |
+| linked | the account as CONSOLE-014 shows it, and to the maker that the maintainer can reach them there and "To use a different account, change it on your Account page.", linking to `/Account?tab=signin` |
 
 #### Scenario: a maker without Discord
-- **GIVEN** PlayerOne has no Discord linked and opens their tool's console
+- **GIVEN** PlayerOne has no Discord linked and opened their tool's Directory line
 - **WHEN** they press "Link Discord" and confirm on Discord
-- **THEN** they are back on `/Developers/{toolId}`
+- **THEN** they are back on the Directory line of that tool
 
 ### Requirement: CONSOLE-014 The maker's Discord name is asked of Discord
 The maker's linked Discord account MUST be read from the account's Discord sign-in, and its name asked of Discord, as
@@ -283,24 +283,14 @@ so the next page asks again. The same name MUST be shown on the console, the wiz
 - **WHEN** they open their tool's console
 - **THEN** Contact & source shows "Linked" and "View on Discord"
 
-### Requirement: CONSOLE-015 The all-tools switch saves with the Tool section
-For a tool that reads scores, the Tool section's "Who can find it" card MUST hold the "Accept players who share with
-all tools" switch SHARE-005 describes, with "Off means only people who connect to you directly.", and "Save" MUST save
-it after the fields of CONSOLE-012, so a Save refused for a link or the name MUST leave the switch as it was; a
-listing-only tool's card MUST NOT hold it.
-
-#### Scenario: a refused save keeps the switch
-- **GIVEN** "Example Tracker" accepts players who share with all tools, and its maker has turned the switch off and cleared the Name
-- **WHEN** they press Save
-- **THEN** they are told "Name was empty."
-- **AND** "Example Tracker" still accepts players who share with all tools
-
 ### Requirement: CONSOLE-016 Asking to be listed, and the chip beside a tool's name
 The chip beside a tool's name, on its page and the list of tools, MUST say where its listing stands as the first table
-gives, and the Tool section's "Who can find it" card MUST show what the second table gives. "Ask to be listed" MUST
-ask for the tool as saved, edits not yet saved on the page not counted, and MUST be refused or pass as REVIEW-003
-says, a refusal shown as its message; a request that passes MUST say "Marked for review — now go ask on Discord" and
-reload the page. What takes a listed tool out of the directory again is stated in REVIEW-008.
+gives, and the Directory line's last step MUST show what the second gives. For the maker, "Message DrMurloc on
+Discord" MUST be a link to the PIU Scores Discord, in a new tab, and for a tool that is Private or Rejected the same
+press MUST ask for it to be listed (see REVIEW-003). It MUST be off while the tool lacks something REVIEW-003 checks,
+saying "Still open: {what}", and while a change is not saved, saying "Save first." On another maker's tool the
+maintainer MUST be offered "Put it in your queue" instead, which asks the same and opens nothing. A request that is
+refused MUST be shown as its message. What takes a listed tool out of the directory again is stated in REVIEW-008.
 
 | Listing state (see REVIEW-002) | Chip |
 |---|---|
@@ -309,24 +299,22 @@ reload the page. What takes a listed tool out of the directory again is stated i
 | Rejected | "Turned down" |
 | Private | "Not listed" |
 
-| The tool is | Who can find it shows |
+| The tool is | The last step shows |
 |---|---|
-| Public | "Listed in the directory." |
-| Awaiting review | "Waiting on a human — give them a nudge" and "Nothing gets sent when you ask, so post in the PIU Scores Discord and someone will look. Your tool keeps working in the meantime." |
-| Private | "Ask to be listed" |
-| Rejected | "Ask to be listed", and "Listing was turned down: {reason}" |
+| Public | "Listed since {date}." and how often players pressed its links (see INSIGHT-006) |
+| Awaiting review | "Waiting on a human — give them a nudge", that the maintainer hears about it from the maker, on Discord, and "Message DrMurloc on Discord", which then only opens Discord; to the maintainer, "It's in your queue" |
+| Private | that every tool is looked at before it's listed, and "Message DrMurloc on Discord" |
+| Rejected | the same, and above the steps "The listing was turned down" with the reason |
 
 #### Scenario: a description typed but not saved
-- **GIVEN** "Example Tracker" was saved with no description, has a source link and a maker with Discord linked, and its maker has typed a description without pressing Save
-- **WHEN** its maker presses "Ask to be listed"
-- **THEN** they are told "A listed tool needs a description — it is what players read before they decide to connect."
-- **AND** the chip still reads "Not listed"
-
+- **GIVEN** "Example Tracker" was saved with no description, has a source link and a maker with Discord linked
+- **WHEN** its maker types a description and doesn't save it
+- **THEN** "Message DrMurloc on Discord" is off, beside "Save first."
 #### Scenario: ready to be listed
 - **GIVEN** "Example Tracker" is saved with a description and a source link, and its maker has Discord linked
-- **WHEN** its maker presses "Ask to be listed"
-- **THEN** the page says "Marked for review — now go ask on Discord"
-- **AND** "Who can find it" shows "Waiting on a human — give them a nudge"
+- **WHEN** its maker presses "Message DrMurloc on Discord"
+- **THEN** the PIU Scores Discord opens in a new tab
+- **AND** the chip reads "Awaiting review"
 
 ### Requirement: CONSOLE-017 Deleting a tool
 "Delete {tool}" in the More menu MUST ask first, under "Delete {tool}?", saying what stops: "Its keys stop working,
@@ -400,26 +388,32 @@ APIAUTH-004) and drop it from the list.
 - **THEN** "nightly-sync" is no longer listed
 - **AND** a request with it is answered `401`
 
-### Requirement: CONSOLE-022 Invite links on the Players section
-The Players section's "Invite Links" card MUST list the tool's unrevoked invite links, oldest first, each showing its
-code, a copy control that copies the link's whole address (`/CommunityTools/Invite/{code}` on the site), a note and
-"Revoke". "New invite link" MUST add one. A note MUST be saved when the maker leaves its field, trimmed and up to 200
-characters, a blank note clearing it, and MUST NOT be shown to the player who follows the link. "Revoke" MUST revoke a
-link at once, with no confirmation, and drop it from the list, after which the link's page says it doesn't work (see
-TOOLDIR-014).
-While the tool cannot take players beyond its maker (see SHARE-003), the card MUST say "Nobody can connect through
-these links yet." and "Link your Discord first. Links you've already shared start working as soon as you do.", with
-"Link Discord" for the tool's own maker.
+### Requirement: CONSOLE-022 Invite links
+"Invite links" MUST list the tool's unrevoked invite links, oldest first, each showing its whole address
+(`/CommunityTools/Invite/{code}` on the site), the day it was made, "Copy link", "Where you shared it" and "Revoke".
+"New invite link" MUST add one. "Where you shared it" MUST be saved when the maker leaves the box, trimmed and up to
+200 characters, a blank one clearing it, and MUST NOT be shown to the player who follows the link. "Revoke" MUST ask
+on the spot, naming the link by its note or its day, and saying that whoever still has it sees that it doesn't work
+and that players who came in by it stay connected; only "Revoke link" MUST revoke it and drop it from the list, after
+which the link's page says it doesn't work (see TOOLDIR-014). While the tool cannot take players beyond its maker (see
+SHARE-003) and has a link, the list MUST say "Nobody can connect through these links yet." and "Link your Discord
+first. Links you've already shared start working as soon as you do.", with "Link Discord" for the tool's own maker.
 
 #### Scenario: a note on a link
 - **GIVEN** "Example Tracker" has one invite link with no note
-- **WHEN** its maker types "posted in the club chat" as its note and leaves the field
+- **WHEN** its maker types "posted in the club chat" under "Where you shared it" and leaves the box
 - **THEN** the note is kept when the page is opened again
+#### Scenario: revoking a link
+- **GIVEN** PlayerSix connected to "Example Tracker" by an invite link
+- **WHEN** its maker presses "Revoke" beside that link and then "Revoke link"
+- **THEN** the link's page says "This invite link doesn't work"
+- **AND** "Example Tracker" still reads PlayerSix
 
 ### Requirement: CONSOLE-023 The connected count leaves out the maker
-The first stop of a tool's picture ("{n} players share with it, besides you"), the Players section's "Connected · {n}"
-card, the list of tools and the delete warning MUST count the players the tool may read other than its maker, and the
-card MUST say "You are connected to your own tool, so you always have one real player to build against."
+The first stop of a tool's picture ("{n} players share with it, besides you"), "Connected" beside its invite links
+("{n} players, and you"), the list of tools and the delete warning MUST count the players the tool may read other than
+its maker, and "Connected" MUST say "You are connected to your own tool, so you always have one real player to build
+against."
 
 #### Scenario: a brand-new tool
 - **GIVEN** PlayerOne has just registered "Example Tracker", and nobody shares with all tools
@@ -473,3 +467,16 @@ are still in the API, and a PIUGame session is handed over once, never again.
 - **GIVEN** three deliveries of "Example Tracker" failed yesterday, and every one since got through
 - **WHEN** its maker opens its page
 - **THEN** it says "3 deliveries failed in the last 2 days"
+
+### Requirement: CONSOLE-026 The all-tools switch saves at once
+Beside the invite links of a tool that reads scores MUST stand the "Accept players who share with all tools" switch
+SHARE-005 describes, with "Off means only people who connect to you directly.", saved as soon as it is pressed. When
+turning it off ends the tool's access to players, the page MUST say to how many, with Undo (see LIB-011). For a tool
+in PIUGame session mode the switch's place MUST say that sharing with all tools never reaches it, because every player
+has to agree to that one by one.
+
+#### Scenario: turned off by mistake
+- **GIVEN** "Example Tracker" reads 1,113 players who share with all tools, and 3 who connected directly
+- **WHEN** its maker turns the switch off
+- **THEN** the page says that it can't read 1,113 players any more
+- **AND** offers Undo

@@ -12,6 +12,7 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 
 - ACCOUNT-002 Four tabs, and the address that opens each (removed 2026-12-26): the page lists its settings. Replaced by ACCOUNT-020.
 - COMMENT-005 The maintainer is told the tab is a preview (removed 2026-12-20): chart comments have no switch any more.
+- CONSOLE-015 The all-tools switch saves with the Tool section (removed 2026-12-26): the switch stands with the other ways players come in, and saves at once. Replaced by CONSOLE-026.
 - CPAGE-016 Where chart comments are off, only the maintainer sees them (removed 2026-12-20): chart comments have no switch any more.
 - DETAILS-009 Comments for the maintainer alone when comments are switched off (removed 2026-12-20): chart comments have no switch any more.
 - HARDMODE-005 The PIU Scores leaderboard lists the players the viewer may see (removed 2026-12-23): Hardmode is ranked with the other PIU Scores boards. Replaced by BOARDS-002.
