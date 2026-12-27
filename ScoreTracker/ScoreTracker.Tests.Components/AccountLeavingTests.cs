@@ -266,6 +266,32 @@ public sealed class AccountLeavingTests : AccountTestBase
         }
     }
 
+    [Theory]
+    [Trait("Verifies", "DELDATA-011")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OnceTheSettingIsLeftNoMoreMembersAreReadAndNoCommunityIsDeleted(bool isDeleting)
+    {
+        foreach (var name in new[] { "Bracket Night", "Old Feud", "Step Club" }) IMade(name);
+        var (reads, reading) = (0, new TaskCompletionSource());
+        var page = isDeleting ? Open("/Account?open=leave") : null;
+        Mediator.Setup(m => m.Send(It.IsAny<GetCommunityRosterQuery>(), It.IsAny<CancellationToken>())).Returns(async (IRequest<IEnumerable<CommunityMemberRecord>> query, CancellationToken _) =>
+        {
+            reads++;
+            await reading.Task;
+            return _communities[((GetCommunityRosterQuery)query).CommunityName];
+        });
+        var pressed = page?.Find(".ac-seat [data-yes]").ClickAsync(new MouseEventArgs()) ?? Task.CompletedTask;
+        page ??= Open("/Account?open=leave");
+
+        await page.Find("[data-row=theme] button.title").ClickAsync(new MouseEventArgs());
+        await page.InvokeAsync(reading.SetResult);
+        await pressed;
+
+        Assert.Equal(1, reads);
+        Assert.Empty(Sent);
+    }
+
     [Fact]
     [Trait("Verifies", "DELDATA-011")]
     public void MembersThePageDoesNotSeeKeepACommunityFromLookingEmpty()

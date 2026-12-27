@@ -189,8 +189,8 @@ joined are fine. You can't transfer those, and they don't block anything." Each 
 gives, on the spot, under its name, a link to its Members page; once none is left, the setting MUST go on to the way to
 confirm (see DELDATA-012). The communities and their members MUST be read again after every "Make Creator", one that
 failed included, before a community is deleted, and when the deletion is confirmed: somebody who is no longer a member
-MUST NOT be offered again, a community somebody joined in between MUST NOT be deleted, and one the player became creator
-of in between MUST bring this back.
+MUST NOT be offered again, a community somebody joined in between MUST NOT be deleted, nor one whose members are still
+being read when the setting is left, and one the player became creator of in between MUST bring this back.
 
 | The community | What it offers |
 |---|---|

@@ -202,7 +202,12 @@ else if (IsRead)
     private async Task ReadAsync(IEnumerable<OwnedCommunityRecord> mine)
     {
         var made = new List<Made>();
-        foreach (var community in mine.OrderBy(community => community.CommunityName.ToString())) made.Add(new Made(community, (await Mediator.Send(new GetCommunityRosterQuery(community.CommunityName))).ToArray(), Me.Id));
+        foreach (var community in mine.OrderBy(community => community.CommunityName.ToString()))
+        {
+            if (_isLeft) return;
+            made.Add(new Made(community, (await Mediator.Send(new GetCommunityRosterQuery(community.CommunityName))).ToArray(), Me.Id));
+        }
+
         _made = made;
         foreach (var (name, to) in _picked.ToArray())
             if (made.FirstOrDefault(community => community.Name == name)?.Others.Any(other => other.UserId == to.UserId) != true) _picked.Remove(name);
@@ -233,7 +238,7 @@ else if (IsRead)
     private async Task DeleteAsync(Made community)
     {
         await ReadAgainAsync();
-        if (_made!.FirstOrDefault(each => each.Name == community.Name) is not { HasNobodyElse: true }) return;
+        if (_isLeft || _made!.FirstOrDefault(each => each.Name == community.Name) is not { HasNobodyElse: true }) return;
         await Mediator.Send(new DeleteCommunityCommand(community.Name));
         await ReadAgainAsync();
         if (!_isLeft) Account.Say(L["Community deleted"]);
