@@ -426,8 +426,7 @@ it. After a release that changes what is kept, no recap MUST be worked out until
 the recap's mixes has it, all but one in fifty at most, so that nobody is compared with half of the players: until
 then every recap MUST stay as it was. A recap that was worked out while the others were still of before a release MUST
 be worked out once more when nearly all of them have followed it. Where what is kept of somebody can't be compared
-with, it MUST be left out until it's made anew, at the next start of the site at the latest, and MUST NOT stop anybody
-else's recap.
+with, it MUST be left out until that player is worked out again, and MUST NOT stop anybody else's recap.
 
 #### Scenario: somebody else improves
 - **GIVEN** PlayerEight's recap says they're ahead of 12 people on Napalm D23, one of them PlayerNine

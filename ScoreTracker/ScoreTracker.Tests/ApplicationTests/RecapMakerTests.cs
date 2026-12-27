@@ -81,8 +81,13 @@ public sealed class RecapMakerTests
             known, AMadeUpYear.InDecember);
 
         var areEnoughLeft = odd * 50 <= players;
-        Assert.Equal((areEnoughLeft, areEnoughLeft ? players - odd : null), (Assert.Single(workedOut).Recap != null, shared?.Players));
-        Assert.Equal(theOdd.ToHashSet(), known.WhoIsBehind().ToHashSet());
+        Assert.Equal((areEnoughLeft, areEnoughLeft ? players - odd : null), (workedOut.Single(player => player.UserId == me.Id).Recap != null, shared?.Players));
+        Assert.Equal(theOdd.ToHashSet(), workedOut.Where(player => player.Part == null).Select(player => player.UserId).ToHashSet());
+
+        foreach (var player in workedOut) known.Put(player, AMadeUpYear.InDecember);
+        maker.Make(new PlayersRead(people.WhatThereWas(), new Dictionary<Guid, PlayerScores> { [me.Id] = me.Scores }, [me]), known, AMadeUpYear.InDecember);
+
+        Assert.Empty(known.WhoIsBehind());
         Assert.All(theOdd, player => Assert.Single(log.Invocations, call => call.Method.Name == nameof(ILogger.Log)
             && call.Arguments[2].ToString() == $"Comparing anybody with {player} failed"));
     }
