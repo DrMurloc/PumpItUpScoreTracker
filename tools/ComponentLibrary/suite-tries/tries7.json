@@ -1,0 +1,1 @@
+[{"name":"53 Button first, nothing wrong","page":"Button","width":1280,"engine":"Chrome","script":""},{"name":"54 then the buttons of Panel lose the focus","page":"Panel","width":1280,"engine":"Chrome","script":"() => { document.querySelectorAll('.piu-btn').forEach(b => b.addEventListener('focus', () => b.blur())); }"}]

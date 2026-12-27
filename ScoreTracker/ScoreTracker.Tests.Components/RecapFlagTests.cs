@@ -68,6 +68,19 @@ public sealed class RecapFlagTests : RecapTestBase
     }
 
     [Fact]
+    public void TheJapaneseNameOfABoardBreaksWhereItIsMarkedAndNowhereElse()
+    {
+        In("ja-JP");
+        var flag = new FlagSlide(Ours, Hidden(6, null), 0);
+
+        var several = DrawFlag(flag, Boards((GroupBoard2026.Days, 2), (GroupBoard2026.Songs, 3)));
+        var alone = DrawFlag(flag, Boards((GroupBoard2026.Days, 2)));
+
+        Assert.Equal(2, several.FindAll(".flag .claim label > bdi.kp").Count);
+        Assert.Single(alone.FindAll(".flag .claim .on > bdi.kp"));
+    }
+
+    [Fact]
     [Trait("Verifies", "Y26FLAG-001")]
     public void InNoTopThreeItIsOneOfSoManyOnTheBoardItStandsBestAt()
     {

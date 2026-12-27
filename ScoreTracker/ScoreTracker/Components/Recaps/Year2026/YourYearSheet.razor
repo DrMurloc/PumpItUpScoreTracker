@@ -1,7 +1,7 @@
 <RecapSheet Name="sh-year">
     <div class="book">
         <div>
-            <h2 id="t-sh-year" data-fit="2"><Label Text="@L.NameOf(_kind)" Skin="GlyphSkin.Ink" /></h2>
+            <h2 id="t-sh-year" data-fit="2"><Label Text="@RecapWords.Typeset(L.NameOf(_kind))" Skin="GlyphSkin.Ink" /></h2>
             <div class="what"><Emblem Of="SignArt.KindsOfYear[_kind]" Skin="SignSkin.Ink" /><p class="means"><Say Text="@L.MeaningOf(_kind)" /></p></div>
             <p class="how"><Say Text="@L["*{0}* of {1} players had this kind of year."]" With="[_players, _all]" Plainly="true" /></p>
             <svg class="all" viewBox="0 0 @Strokes.N(PlayersInARow * 10 + _lean) @_high" aria-hidden="true">
