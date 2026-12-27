@@ -8,7 +8,7 @@ claims:
 ## Purpose
 
 `/Developers` is where a maker registers a community tool and runs it; a signed-in player reaches it from the
-Community Tools directory's "Dev Console" or "Create a tool" button (see TOOLDIR-002). A first tool is registered
+Community Tools directory's "Your tools" or "Create a tool" button (see TOOLDIR-002). A first tool is registered
 through a setup wizard that starts with the rules every maker accepts; after that, each tool has a console of its own,
 one section per job: Tool (what players read about it, how its maker is reached, its listing and deletion), API (its
 keys), Players (its invite links and how many players it reaches), Webhooks, Code (samples filled in with the tool's

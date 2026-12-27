@@ -67,7 +67,7 @@ no tally.
 | API calls | a request to `api/v2/*` is authenticated by one of the tool's live keys, whatever the endpoint then answers | "Key {name}: {count} API calls" |
 | Rate limit hits | the v2 rate limit refuses a request carrying one of the tool's keys (see APIAUTH-008), as above | "Key {name}: rate limit hit {count} times" |
 | Expired key | a request to `api/v2/*` presents one of the tool's keys that is past its expiry and not revoked, the request itself being refused (see APIAUTH-004) | "Key {name} expired: {count} requests rejected" |
-| Directory clicks | a player presses the tool's "Read the source" link, or a listing-only tool's "Visit", on the Community Tools directory (see TOOLDIR-007) while the tool is Public, each press counting | "{count} directory clicks" |
+| Directory clicks | a player presses the tool's "Its source code" link, or a listing-only tool's "Visit", on the Community Tools directory (see TOOLDIR-007) while the tool is Public, each press counting | "{count} directory clicks" |
 
 #### Scenario: a key carries traffic
 - **GIVEN** the tool "Example Tracker" holds a live key named "production"

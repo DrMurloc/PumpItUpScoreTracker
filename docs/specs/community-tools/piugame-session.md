@@ -68,14 +68,15 @@ asks for the player's PIUGame session in place of the list of what an ordinary t
 - **THEN** "Example Tracker" carries the "PIUGame session" chip
 
 ### Requirement: PGSESS-004 Connecting asks the player to accept the session warning
-The session warning, which opens in place of the ordinary connect dialog (see TOOLDIR-009), MUST tell the player what
-the table says, and MUST connect them only once they tick its acknowledgement and press its connect button, which
-MUST stay off until they do. A player who connects MUST give the tool what the table's last row says.
+The session warning, which opens in place of the ordinary way to connect (see TOOLDIR-006, TOOLDIR-009), MUST tell the
+player what the table says, and MUST connect them only once they tick its acknowledgement and press its connect
+button, which MUST stay off until they do. A press beside the warning MUST NOT close it. A player who connects MUST
+give the tool what the table's last row says.
 
 | | The session warning |
 |---|---|
 | Title | "{tool} needs your PIUGame session" |
-| What the player is told | "This gives {tool} control of your PIUGame account."; that on every import PIU Scores hands the tool the session key it signs in to the official site with, and "While that key is alive it can do anything you can do there — change your card, change your settings, delete your PIUGame account."; "It is not limited to reading scores, and I can't limit it."; that the key stays valid until the official site expires it; and that their PIU Scores account stays under their control, so they should connect only if they trust the person who runs the tool |
+| What the player is told | "This gives {tool} control of your PIUGame account."; that on every import PIU Scores hands the tool the session key it signs in to the official site with, and "While that key is alive it can do anything you can do there — change your card, change your settings, delete your PIUGame account."; "It is not limited to reading scores, and PIU Scores can't limit it."; that the key stays valid until the official site expires it; and, apart from that, that the tool reads their scores, plates and profile here like any other, that their PIU Scores account stays under their control, and that they should connect only if they trust the person who runs the tool |
 | What the player must do | tick the acknowledgement that the tool will be able to act as them on the official site, including deleting their account there, then press "I trust {maker} — connect" |
 | What the tool gets | what any tool the player connects to gets - their scores through the API (see SHARE-001) - and their PIUGame session on each of their imports (see PGSESS-001) |
 
