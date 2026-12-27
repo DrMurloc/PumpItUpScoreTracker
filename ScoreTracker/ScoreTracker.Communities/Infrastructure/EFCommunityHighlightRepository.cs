@@ -3,6 +3,7 @@ using ScoreTracker.Communities.Domain;
 using ScoreTracker.Communities.Infrastructure.Entities;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Communities.Infrastructure;
@@ -44,18 +45,22 @@ internal sealed class EFCommunityHighlightRepository : ICommunityHighlightReposi
     }
 
     public async Task<IReadOnlyList<Guid>> GetVisibleEventIds(Guid requestingUserId,
-        IReadOnlyCollection<Name> communityNames, MixEnum mix, int take, CancellationToken cancellationToken)
+        IReadOnlyCollection<Name> communityNames, bool showsPlaces, MixEnum mix, int take, CancellationToken cancellationToken)
     {
         if (communityNames.Count == 0 || take <= 0) return Array.Empty<Guid>();
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         var mixId = MixIds.For(mix);
         var nameStrings = communityNames.Select(n => n.ToString()).ToArray();
+        var hidden = showsPlaces
+            ? Array.Empty<string>()
+            : nameStrings.Where(n => Places.Of(n, true) is { IsCountry: false }).ToArray();
 
         var fetched = await (
                 from highlight in database.Set<CommunityHighlightEntity>()
                 where highlight.MixId == mixId
                 join community in database.Set<CommunityEntity>() on highlight.CommunityId equals community.Id
                 where nameStrings.Contains(community.Name)
+                      && !(community.IsRegional && hidden.Contains(community.Name))
                 join requesterMembership in database.Set<CommunityMembershipEntity>()
                     on new { highlight.CommunityId, UserId = requestingUserId }
                     equals new { requesterMembership.CommunityId, requesterMembership.UserId }

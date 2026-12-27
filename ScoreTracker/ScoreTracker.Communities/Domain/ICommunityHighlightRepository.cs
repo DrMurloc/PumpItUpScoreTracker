@@ -9,7 +9,7 @@ internal interface ICommunityHighlightRepository
         CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Guid>> GetVisibleEventIds(Guid requestingUserId,
-        IReadOnlyCollection<Name> communityNames, MixEnum mix, int take, CancellationToken cancellationToken);
+        IReadOnlyCollection<Name> communityNames, bool showsPlaces, MixEnum mix, int take, CancellationToken cancellationToken);
 
     Task<int> PurgeBefore(DateTimeOffset cutoff, CancellationToken cancellationToken);
 

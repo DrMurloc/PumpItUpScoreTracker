@@ -40,6 +40,10 @@ namespace ScoreTracker.Communities.Domain
 
         Task<Community?> GetCommunityByName(Name communityName, CancellationToken cancellationToken);
 
+        Task<Name?> FindPlace(string place, CancellationToken cancellationToken);
+
+        Task GivePlacesTheirNames(CancellationToken cancellationToken);
+
         Task<Guid?> GetCommunityId(Name communityName, CancellationToken cancellationToken);
 
         Task<IReadOnlyList<ChannelCommunityInfo>> GetChannelCommunities(ulong channelId,

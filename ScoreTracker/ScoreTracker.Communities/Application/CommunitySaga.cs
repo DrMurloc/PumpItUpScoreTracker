@@ -8,7 +8,6 @@ using ScoreTracker.Communities.Domain;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Domain.Events;
-using ScoreTracker.Identity.Contracts.Events;
 using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Models;
@@ -46,17 +45,15 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     IRequestHandler<RemoveDiscordChannelFromCommunityCommand>,
     IRequestHandler<GetPhoenixRecordsForCommunityQuery, IEnumerable<UserPhoenixScore>>,
     IConsumer<ScoreHighlightsCapturedEvent>,
-    IConsumer<NewTitlesAcquiredEvent>,
-    IConsumer<UserUpdatedEvent>
+    IConsumer<NewTitlesAcquiredEvent>
 
 {
-    private const string WorldCommunityName = "World";
-
     private readonly IBotClient _bot;
     private readonly IBus _bus;
     private readonly IChartRepository _charts;
     private readonly ICommunityRepository _communities;
     private readonly ICurrentUserAccessor _currentUser;
+    private readonly CommunityFinder _finder;
     private readonly IMediator _mediator;
     private readonly IScoreReader _scores;
     private readonly IUserReader _users;
@@ -67,9 +64,10 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     public CommunitySaga(ICurrentUserAccessor currentUser, ICommunityRepository communities, IBotClient bot,
         IUserReader users, IChartRepository charts, IScoreReader scores, IMediator mediator,
         IPlayerStatsReader playerStats, IDateTimeOffsetAccessor dateTime, ILocalizedTextAccessor localizer,
-        IBus bus)
+        IBus bus, CommunityFinder finder)
     {
         _bus = bus;
+        _finder = finder;
         _currentUser = currentUser;
         _communities = communities;
         _bot = bot;
@@ -780,26 +778,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         return type == ChartTypeCategory.Double.TypeOn(mix) ? stats.DoublesCompetitiveLevel : 0;
     }
 
-    public async Task Consume(ConsumeContext<UserUpdatedEvent> context)
-    {
-        if (context.Message.IsPublic)
-            await JoinSystemCommunity(WorldCommunityName, context.Message.UserId, context.CancellationToken);
-        else if (await _communities.GetCommunityByName(WorldCommunityName, context.CancellationToken) != null)
-            await _mediator.Send(new LeaveCommunityCommand(WorldCommunityName, context.Message.UserId));
-
-        if (context.Message.Country != null)
-            await JoinSystemCommunity(context.Message.Country, context.Message.UserId, context.CancellationToken);
-    }
-
-    private async Task JoinSystemCommunity(Name name, Guid userId, CancellationToken cancellationToken)
-    {
-        if (await _communities.GetCommunityByName(name, cancellationToken) == null)
-            await _communities.SaveCommunity(new Community(name, Guid.Empty, CommunityPrivacyType.Public, true),
-                cancellationToken);
-
-        await _mediator.Send(new JoinCommunityCommand(name, null, userId), cancellationToken);
-    }
-
     public async Task Handle(AddDiscordChannelToCommunityCommand request, CancellationToken cancellationToken)
     {
         var community = await LoadCommunity(request.CommunityName, request.InviteCode, cancellationToken);
@@ -825,9 +803,9 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
             throw new DeniedFromCommunityException(
                 "Your account is scheduled for deletion, so you can't create a community.");
 
-        var community = await _communities.GetCommunityByName(request.CommunityName, cancellationToken);
-        if (community != null) throw new CommunityAlreadyExistsException(request.CommunityName);
-        community = new Community(request.CommunityName, userId, request.PrivacyType, false);
+        if (await IsTaken(request.CommunityName, cancellationToken))
+            throw new CommunityAlreadyExistsException(request.CommunityName);
+        var community = new Community(request.CommunityName, userId, request.PrivacyType, false);
         community.MemberIds.Add(userId);
         await _communities.SaveCommunity(community,
             cancellationToken);
@@ -870,7 +848,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
                                                                            .User.Id)))
             throw new DeniedFromCommunityException("This community is private and you must be a member to view it");
 
-        var leaderboard = await _communities.GetLeaderboard(request.Mix, request.Community, cancellationToken);
+        var leaderboard = await _communities.GetLeaderboard(request.Mix, community.Name, cancellationToken);
 
         var viewerIsMember = _currentUser.IsLoggedIn && community.MemberIds.Contains(_currentUser.User.Id);
         return viewerIsMember ? leaderboard : leaderboard.Where(l => l.IsPublic).ToArray();
@@ -895,16 +873,15 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     public async Task<IEnumerable<CommunityOverviewRecord>> Handle(GetMyCommunitiesQuery request,
         CancellationToken cancellationToken)
     {
-        if (_currentUser.IsLoggedIn)
-            return await _communities.GetCommunities(_currentUser.User.Id, cancellationToken);
-
-        return await _communities.GetPublicCommunities(cancellationToken);
+        return _finder.Shown(_currentUser.IsLoggedIn
+            ? await _communities.GetCommunities(_currentUser.User.Id, cancellationToken)
+            : await _communities.GetPublicCommunities(cancellationToken));
     }
 
     public async Task<IEnumerable<UserPhoenixScore>> Handle(GetPhoenixRecordsForCommunityQuery request,
         CancellationToken cancellationToken)
     {
-        var community = await _communities.GetCommunityByName(request.CommuityName, cancellationToken);
+        var community = await _finder.Find(request.CommuityName, cancellationToken);
         if (community == null) return Array.Empty<UserPhoenixScore>();
 
         return await _scores.GetPhoenixScores(request.Mix, community.MemberIds, request.ChartId,
@@ -914,7 +891,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     public async Task<IEnumerable<CommunityOverviewRecord>> Handle(GetPublicCommunitiesQuery request,
         CancellationToken cancellationToken)
     {
-        return await _communities.GetPublicCommunities(cancellationToken);
+        return _finder.Shown(await _communities.GetPublicCommunities(cancellationToken));
     }
 
     public async Task<int> Handle(GetCommunityCountQuery request, CancellationToken cancellationToken)
@@ -924,20 +901,26 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
 
     public async Task<bool> Handle(DoesCommunityExistQuery request, CancellationToken cancellationToken)
     {
-        return await _communities.GetCommunityByName(request.CommunityName, cancellationToken) != null;
+        return await IsTaken(request.CommunityName, cancellationToken);
+    }
+
+    private async Task<bool> IsTaken(Name name, CancellationToken cancellationToken)
+    {
+        return (_finder.IsLive && Places.Named(name) != null) ||
+               await _communities.GetCommunityByName(name, cancellationToken) != null;
     }
 
     public async Task<IEnumerable<Guid>> Handle(GetCommunityMembersQuery request,
         CancellationToken cancellationToken)
     {
-        var community = await _communities.GetCommunityByName(request.CommunityName, cancellationToken);
+        var community = await _finder.Find(request.CommunityName, cancellationToken);
         return community?.MemberIds ?? (IEnumerable<Guid>)Array.Empty<Guid>();
     }
 
     public async Task<IReadOnlySet<Guid>?> Handle(GetCommunityMembersForViewerQuery request,
         CancellationToken cancellationToken)
     {
-        var community = await _communities.GetCommunityByName(request.CommunityName, cancellationToken);
+        var community = await _finder.FindAsEverybody(request.CommunityName, cancellationToken);
         if (community is null) return null;
 
         if (community.PrivacyType == CommunityPrivacyType.Private
@@ -959,7 +942,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     {
         var communityName = await _communities.GetCommunityByInviteCode(request.InviteCode, cancellationToken);
         if (communityName == null) return null;
-        var community = await _communities.GetCommunityByName(communityName.Value, cancellationToken);
+        var community = await _finder.Find(communityName.Value, cancellationToken);
         if (community == null) return null;
 
         community.InviteCodes.TryGetValue(request.InviteCode, out var expiration);
@@ -978,12 +961,13 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     public async Task Handle(JoinCommunityCommand request, CancellationToken cancellationToken)
     {
         var userId = request.UserId ?? _currentUser.User.Id;
-        var community = await GetCommunity(request.CommunityName, cancellationToken);
+        var community = await GetCommunityFor(request.CommunityName, request.UserId, cancellationToken);
 
         if (community.IsBanned(userId))
             throw new DeniedFromCommunityException("You have been banned from this community");
 
         if (community.MemberIds.Contains(userId)) return;
+        if (request.UserId is null) await RefuseWhatTheSiteDecides(community, userId, cancellationToken);
 
         switch (community.PrivacyType)
         {
@@ -1013,11 +997,27 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     public async Task Handle(LeaveCommunityCommand request, CancellationToken cancellationToken)
     {
         var userId = request.UserId ?? _currentUser.User.Id;
-        var community = await GetCommunity(request.CommunityName, cancellationToken);
+        var community = await GetCommunityFor(request.CommunityName, request.UserId, cancellationToken);
         if (!community.MemberIds.Contains(userId)) return;
+        if (request.UserId is null) await RefuseWhatTheSiteDecides(community, userId, cancellationToken);
 
         await _communities.RemoveMembership(community.Name, userId, cancellationToken);
         await SettleDiscordRoles(community.Name, userId, cancellationToken);
+    }
+
+    private async Task<Community> GetCommunityFor(Name name, Guid? putInByTheSite, CancellationToken cancellationToken)
+    {
+        if (putInByTheSite is null) return await GetCommunity(name, cancellationToken);
+        return await _communities.GetCommunityByName(name, cancellationToken) ?? throw new CommunityNotFoundException();
+    }
+
+    private async Task RefuseWhatTheSiteDecides(Community community, Guid userId, CancellationToken cancellationToken)
+    {
+        if (!_finder.ShowsPlaces) return;
+        if (community.Name == SystemCommunities.World || (community.Place is { } place &&
+                                                          await _users.GetUser(userId, cancellationToken) is { } user &&
+                                                          user.LivesIn(place)))
+            throw new DeniedFromCommunityException("The site puts its players in this one, and takes them out");
     }
 
     private async Task SettleDiscordRoles(Name communityName, Guid userId, CancellationToken cancellationToken)
@@ -1028,8 +1028,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
 
     public async Task Handle(RemoveDiscordChannelFromCommunityCommand request, CancellationToken cancellationToken)
     {
-        var community = await _communities.GetCommunityByName(request.CommunityName, cancellationToken) ??
-                        throw new CommunityNotFoundException();
+        var community = await GetCommunity(request.CommunityName, cancellationToken);
 
         var culture = community.Channels
             .FirstOrDefault(c => c.ChannelId == request.ChannelId)?.Culture;
@@ -1047,7 +1046,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
 
     private async Task<Community> GetCommunity(Name name, CancellationToken cancellationToken)
     {
-        var community = await _communities.GetCommunityByName(name, cancellationToken);
+        var community = await _finder.Find(name, cancellationToken);
         return community ?? throw new CommunityNotFoundException();
     }
 
@@ -1061,8 +1060,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         if (communityName == null)
             throw new InvalidOperationException("Community Name must be provided if invite code is not used");
 
-        var community = await _communities.GetCommunityByName(communityName.Value, cancellationToken) ??
-                        throw new CommunityNotFoundException();
+        var community = await GetCommunity(communityName.Value, cancellationToken);
         if (community.RequiresCode && (inviteCode == null || !community.InviteCodes.ContainsKey(inviteCode.Value) ||
                                        community.InviteCodes[inviteCode.Value] <
                                        new DateOnly(_dateTime.Now.Year, _dateTime.Now.Month,
@@ -1101,8 +1099,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     private async Task<IReadOnlyList<DiscordFeedChannel>> GetCommunityChannels(Guid userId,
         CancellationToken cancellationToken)
     {
-        var communities =
-            await _communities.GetCommunities(userId, cancellationToken);
+        var communities = _finder.Shown(await _communities.GetCommunities(userId, cancellationToken));
         var channels = new List<DiscordFeedChannel>();
         foreach (var communityName in communities.Select(c => c.CommunityName))
         {

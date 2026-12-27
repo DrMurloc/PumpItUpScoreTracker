@@ -38,13 +38,15 @@ internal sealed class CommunityManagementSaga :
     private readonly ICommunityRepository _communities;
     private readonly ICurrentUserAccessor _currentUser;
     private readonly IDiscordRoleService _discordRoles;
+    private readonly CommunityFinder _finder;
     private readonly IMediator _mediator;
     private readonly IDiscordRoleRepository _roleConfiguration;
 
     public CommunityManagementSaga(ICommunityRepository communities, ICurrentUserAccessor currentUser,
         IMediator mediator, IBus bus, IDiscordRoleService discordRoles,
-        IDiscordRoleRepository roleConfiguration)
+        IDiscordRoleRepository roleConfiguration, CommunityFinder finder)
     {
+        _finder = finder;
         _communities = communities;
         _currentUser = currentUser;
         _mediator = mediator;
@@ -106,22 +108,22 @@ internal sealed class CommunityManagementSaga :
         if (SystemCommunities.IsSystem(community.Name, community.IsRegional))
             throw new CommunityPermissionException("This community belongs to the site and can't be deleted.");
 
-        if (await _communities.GetCommunityId(request.CommunityName, cancellationToken) is { } communityId)
+        if (await _communities.GetCommunityId(community.Name, cancellationToken) is { } communityId)
         {
             await _discordRoles.RevokeAll(communityId, cancellationToken);
             await _roleConfiguration.DeleteAllForCommunity(communityId, cancellationToken);
         }
 
-        var deletedId = await _communities.DeleteCommunity(request.CommunityName, cancellationToken);
+        var deletedId = await _communities.DeleteCommunity(community.Name, cancellationToken);
 
         if (deletedId is { } id)
-            await _bus.Publish(new CommunityDeletedEvent(id, request.CommunityName), cancellationToken);
+            await _bus.Publish(new CommunityDeletedEvent(id, community.Name), cancellationToken);
     }
 
     public async Task<CommunityRoleRecord> Handle(GetMyCommunityRoleQuery request,
         CancellationToken cancellationToken)
     {
-        var community = await _communities.GetCommunityByName(request.CommunityName, cancellationToken);
+        var community = await _finder.Find(request.CommunityName, cancellationToken);
         if (community == null || !_currentUser.IsLoggedIn)
             return new CommunityRoleRecord(null, CommunityPermission.None);
         var userId = _currentUser.User.Id;
@@ -145,7 +147,9 @@ internal sealed class CommunityManagementSaga :
     public async Task<IEnumerable<CommunityMemberRecord>> Handle(GetCommunityRosterQuery request,
         CancellationToken cancellationToken)
     {
-        var roster = await _communities.GetRoster(request.CommunityName, cancellationToken);
+        if (await _finder.NameOf(request.CommunityName, cancellationToken) is not { } name)
+            return Array.Empty<CommunityMemberRecord>();
+        var roster = await _communities.GetRoster(name, cancellationToken);
 
         if (_currentUser.IsLoggedIn && roster.Any(m => m.UserId == _currentUser.User.Id)) return roster;
         return roster.Where(m => m.IsPublic).ToArray();
@@ -159,11 +163,11 @@ internal sealed class CommunityManagementSaga :
         await _communities.SaveCommunity(community, cancellationToken);
 
         if (affectedUserId is { } userId &&
-            await _communities.GetCommunityId(communityName, cancellationToken) is { } communityId)
+            await _communities.GetCommunityId(community.Name, cancellationToken) is { } communityId)
             await _bus.Publish(new ReconcileDiscordRolesCommand(communityId, userId), cancellationToken);
     }
 
     private async Task<Community> Load(Name communityName, CancellationToken cancellationToken) =>
-        await _communities.GetCommunityByName(communityName, cancellationToken)
+        await _finder.Find(communityName, cancellationToken)
         ?? throw new CommunityNotFoundException();
 }

@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Communities.Contracts;
@@ -256,7 +257,7 @@ namespace ScoreTracker.Communities.Infrastructure
         async Task<IEnumerable<CommunityOverviewRecord>> ICommunityReader.GetUserCommunities(Guid userId,
             CancellationToken cancellationToken)
         {
-            return await GetCommunities(userId, cancellationToken);
+            return (await GetCommunities(userId, cancellationToken)).Where(c => !c.IsBigRegionOrState).ToArray();
         }
 
         async Task<IEnumerable<OwnedCommunityRecord>> ICommunityReader.GetOwnedCommunities(Guid userId,
@@ -407,6 +408,77 @@ namespace ScoreTracker.Communities.Infrastructure
             return await database.Set<CommunityEntity>().Where(c => c.Name == nameString)
                 .Select(c => (Guid?)c.Id).FirstOrDefaultAsync(cancellationToken);
         }
+
+        public async Task<Name?> FindPlace(string place, CancellationToken cancellationToken)
+        {
+            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+            var untilLive = Places.NameUntilLive(place);
+            return await database.Set<CommunityEntity>()
+                .Where(c => c.IsRegional && (c.Name == place || c.Name == untilLive))
+                .Select(c => c.Name).FirstOrDefaultAsync(cancellationToken);
+        }
+
+        public async Task GivePlacesTheirNames(CancellationToken cancellationToken)
+        {
+            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+            await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+            var communities = await database.Set<CommunityEntity>().ToArrayAsync(cancellationToken);
+            var taken = communities.Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var renamed = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var community in communities.Where(c => !c.IsRegional && Places.Named(c.Name) != null))
+                Rename(community, Enumerable.Range(1, communities.Length + 1)
+                    .Select(again => PlayersCommunity.NamedLike(community.Name, again))
+                    .First(name => !taken.Contains(name)));
+            foreach (var community in communities)
+                if (Places.Of(community.Name, community.IsRegional) is { } place && !taken.Contains(place.Name))
+                    Rename(community, place.Name);
+            if (renamed.Count == 0) return;
+
+            await database.SaveChangesAsync(cancellationToken);
+            await RenameInTheWinsWidgets(database, renamed, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return;
+
+            void Rename(CommunityEntity community, string name)
+            {
+                renamed[community.Name] = name;
+                taken.Remove(community.Name);
+                taken.Add(name);
+                community.Name = name;
+            }
+        }
+
+        private static async Task RenameInTheWinsWidgets(ChartAttemptDbContext database,
+            IReadOnlyDictionary<string, string> renamed, CancellationToken cancellationToken)
+        {
+            var widgets = await database.Database.SqlQuery<WinsWidget>($"""
+                SELECT [Id], [ConfigJson] FROM [scores].[HomePageWidget]
+                WHERE [WidgetType] = 'community-highlights' AND ISJSON([ConfigJson]) = 1
+                """).ToArrayAsync(cancellationToken);
+            foreach (var widget in widgets)
+            {
+                if (JsonNode.Parse(widget.ConfigJson) is not JsonObject config ||
+                    config["communities"] is not JsonArray picked) continue;
+
+                var changed = false;
+                for (var at = 0; at < picked.Count; at++)
+                {
+                    if (picked[at] is not JsonValue pick || !pick.TryGetValue<string>(out var name) ||
+                        !renamed.TryGetValue(name, out var newName)) continue;
+                    picked[at] = newName;
+                    changed = true;
+                }
+
+                if (!changed) continue;
+                var json = config.ToJsonString();
+                await database.Database.ExecuteSqlAsync(
+                    $"UPDATE [scores].[HomePageWidget] SET [ConfigJson] = {json} WHERE [Id] = {widget.Id}",
+                    cancellationToken);
+            }
+        }
+
+        private sealed record WinsWidget(Guid Id, string ConfigJson);
 
         public async Task<Community?> GetCommunityByName(Name communityName, CancellationToken cancellationToken)
         {

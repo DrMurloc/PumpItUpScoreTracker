@@ -1,6 +1,7 @@
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models.UserGroups;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Domain.Models;
@@ -81,6 +82,7 @@ public sealed class Community : UserGroup
     public CommunityPrivacyType PrivacyType { get; private set; }
     public IDictionary<Guid, DateOnly?> InviteCodes { get; }
     public bool IsRegional { get; }
+    public Place? Place => Places.Of(Name, IsRegional);
     public bool RequiresCode => PrivacyType is CommunityPrivacyType.Private or CommunityPrivacyType.PublicWithCode;
 
     public CommunityPermission DefaultAdminPermissions { get; private set; } = DefaultAdminPermissionsSeed;
