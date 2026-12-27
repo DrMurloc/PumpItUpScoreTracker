@@ -186,14 +186,8 @@
 
     private Task SwitchOffAsync(IReadOnlyList<Guid> tools) => InTurnAsync(async () =>
     {
-        var off = new List<ToolOnMyPage>();
-        foreach (var tool in tools.Select(_lists!.Reading).OfType<ToolOnMyPage>())
-        {
-            if (!await WorksAsync(() => EndAsync(tool))) continue;
-            _lists.SwitchOff(tool);
-            off.Add(tool);
-        }
-
+        var off = await ThoseThatWorkAsync(tools.Select(_lists!.Reading), EndAsync);
+        foreach (var tool in off) _lists.SwitchOff(tool);
         if (off.Any(tool => tool.Id == _open && tool.ConnectedAt != null)) _open = null;
         SayTheyAreOff(off);
         await ReadAsync();
@@ -201,8 +195,14 @@
 
     private async Task EndAsync(ToolOnMyPage tool)
     {
-        if (tool.ConnectedAt != null) await Mediator.Send(new DisconnectToolCommand(tool.Id));
-        if (tool.ConnectedAt == null || await Mediator.Send(new CanToolReadPlayerQuery(tool.Id, Me.Id))) await Mediator.Send(new BlockToolCommand(tool.Id));
+        if (tool.ConnectedAt == null || _lists!.Answer.SharesWithAllTools)
+        {
+            await Mediator.Send(new BlockToolCommand(tool.Id));
+            return;
+        }
+
+        await Mediator.Send(new DisconnectToolCommand(tool.Id));
+        if (await Mediator.Send(new GetShareWithAllToolsQuery())) await Mediator.Send(new BlockToolCommand(tool.Id));
     }
 
     private void SayTheyAreOff(IReadOnlyList<ToolOnMyPage> off)
@@ -220,12 +220,11 @@
         {
             try
             {
-                foreach (var tool in off.Where(tool => _lists!.SwitchedOff(tool.Id) == tool))
+                await Task.WhenAll(off.Where(tool => _lists!.SwitchedOff(tool.Id) == tool).Select(async tool =>
                 {
-                    if (tool.ConnectedAt == null) await LiftTheBlockAsync(tool);
-                    else await Mediator.Send(new ConnectToolCommand(tool.Id));
+                    await RestoreAsync(tool);
                     _lists!.Forget(tool);
-                }
+                }));
             }
             finally
             {
@@ -244,17 +243,11 @@
     private Task SwitchOnAsync(IReadOnlyList<Guid> tools) => InTurnAsync(async () =>
     {
         _takeTheMessageAway?.Invoke();
-        foreach (var tool in tools.Select(_lists!.SwitchedOff).OfType<ToolOnMyPage>())
-            if (await WorksAsync(() => LiftTheBlockAsync(tool)))
-                _lists.Forget(tool);
+        foreach (var tool in await ThoseThatWorkAsync(tools.Select(_lists!.SwitchedOff), RestoreAsync)) _lists.Forget(tool);
         await ReadAsync();
     });
 
-    private async Task LiftTheBlockAsync(ToolOnMyPage tool)
-    {
-        await Mediator.Send(new ConnectToolCommand(tool.Id));
-        await Mediator.Send(new DisconnectToolCommand(tool.Id));
-    }
+    private Task RestoreAsync(ToolOnMyPage tool) => tool.ConnectedAt == null ? Mediator.Send(new UnblockToolCommand(tool.Id)) : Mediator.Send(new ConnectToolCommand(tool.Id));
 
     private async Task ShareAsync(bool on)
     {
@@ -313,6 +306,13 @@
         {
             _turn.Release();
         }
+    }
+
+    private async Task<ToolOnMyPage[]> ThoseThatWorkAsync(IEnumerable<ToolOnMyPage?> tools, Func<ToolOnMyPage, Task> press)
+    {
+        var all = tools.OfType<ToolOnMyPage>().ToArray();
+        var works = await Task.WhenAll(all.Select(tool => WorksAsync(() => press(tool))));
+        return all.Where((_, at) => works[at]).ToArray();
     }
 
     private async Task<bool> WorksAsync(Func<Task> press)

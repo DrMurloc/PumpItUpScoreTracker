@@ -11,6 +11,7 @@ internal sealed class ToolAccessSaga :
     IRequestHandler<ConnectToolCommand>,
     IRequestHandler<DisconnectToolCommand>,
     IRequestHandler<BlockToolCommand>,
+    IRequestHandler<UnblockToolCommand>,
     IRequestHandler<SetShareWithAllToolsCommand>,
     IRequestHandler<GetMyToolConnectionsQuery, IReadOnlyList<PlayerToolConnectionRecord>>,
     IRequestHandler<GetToolsReadingMeQuery, ToolsReadingMe>,
@@ -60,6 +61,13 @@ internal sealed class ToolAccessSaga :
     {
         await _tools.RevokeShare(request.ToolId, _currentUser.User.Id, _dateTime.Now, cancellationToken);
         await _tools.BlockTool(request.ToolId, _currentUser.User.Id, _dateTime.Now, cancellationToken);
+    }
+
+    public async Task Handle(UnblockToolCommand request, CancellationToken cancellationToken)
+    {
+        if (await _tools.GetOwnerId(request.ToolId, cancellationToken) is null) throw new ToolNotFoundException();
+
+        await _tools.UnblockTool(request.ToolId, _currentUser.User.Id, cancellationToken);
     }
 
     public async Task Handle(SetShareWithAllToolsCommand request, CancellationToken cancellationToken)
