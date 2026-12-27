@@ -46,7 +46,7 @@
       if (!half || !mid.length) return; at = clamp(at); const b = Math.max(0, mid.findIndex(m => m >= at)), a = b && mid[b] > at ? b - 1 : b, t = a === b ? 0 : (at - mid[a]) / (mid[b] - mid[a]), ea = full - base[a], eb = full - base[b], room = (ea * (1 - t) + eb * t) / 2;
       keys.forEach((key, i) => {
         const o = i === a ? 1 - t : i === b ? t : 0, by = a === b ? Math.sign(i - a) * room : i < a ? -room : i > b ? room : i === a ? -eb * t / 2 : ea * (1 - t) / 2, now = `${o.toFixed(3)} ${by.toFixed(1)}`;
-        if (drawn[i] !== now) { drawn[i] = now; key.style.setProperty('--o', o.toFixed(3)); key.style.translate = `${by.toFixed(1)}px`; }
+        if (drawn[i] !== now) { drawn[i] = now; key.style.setProperty('--o', o.toFixed(3)); key.style.translate = `${by.toFixed(1)}px`; key.style.scrollMargin = `0 ${(-by).toFixed(1)}px 0 ${by.toFixed(1)}px`; }
       });
     };
     const move = x => { pos = x; rail.scrollLeft = x - half; set = rail.scrollLeft; fan(x); }, still = () => { cancelAnimationFrame(raf); raf = 0; delete rail.dataset.slides; };

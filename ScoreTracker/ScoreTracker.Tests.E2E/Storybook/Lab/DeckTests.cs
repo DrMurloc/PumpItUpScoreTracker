@@ -132,6 +132,39 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
         await ExpectOpenInTheReelAsync("d21");
     }
 
+    [Fact]
+    [Trait("Verifies", "GAMELIB-027")]
+    [Trait("Verifies", "GAMELIB-019")]
+    public async Task AFingerPullsTheReelToAChartThatStandsAloneBetweenSwitchedOffOnesAndItStaysThere()
+    {
+        await OpenAsync("Decks?of=rivals", Engine.Chrome, true, NotesAsync);
+        var (x, y) = await MiddleOfAsync(Rail);
+
+        await FlickAsync(x, y, 90, 300);
+
+        await ExpectTheReelStaysOnAWholeJacketAsync();
+        Assert.Equal(["d23"], await OpenedAsync());
+    }
+
+    [Theory]
+    [Trait("Verifies", "GAMELIB-027")]
+    [Trait("Verifies", "GAMELIB-019")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AWheelTurnsTheReelToAChartThatStandsAloneBetweenSwitchedOffOnesAndItStaysThere(Engine engine)
+    {
+        await OpenAsync("Decks?of=rivals", engine, before: NotesAsync);
+        await Page.SetViewportSizeAsync(390, 800);
+        await ExpectOpenInTheReelAsync("s21");
+        var (x, y) = await MiddleOfAsync(Rail);
+
+        await Page.Mouse.MoveAsync(x, y);
+        await Page.Mouse.WheelAsync(-100, 0);
+
+        await Page.WaitForFunctionAsync("() => window.opened.length > 0");
+        await ExpectTheReelStaysOnAWholeJacketAsync();
+    }
+
     [Theory]
     [Trait("Verifies", "GAMELIB-019")]
     [InlineData(Engine.Chrome)]
@@ -409,6 +442,14 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     private Task ExpectOpenInTheReelAsync(string id, bool resting = true) => resting
         ? Page.WaitForFunctionAsync($"is => ({WhatTheMiddleHolds})(document.querySelector('{Reel}')) === is", $"{id} in the middle, {id} open")
         : Expect(Key(id)).ToHaveAttributeAsync("aria-selected", "true");
+
+    private Task ExpectTheReelStaysOnAWholeJacketAsync() => Page.WaitForFunctionAsync("""
+        () => {
+          const rail = document.querySelector('#reel .rail'), frame = document.querySelector('#reel .frame').getBoundingClientRect(), open = rail.querySelector('[aria-selected=true] > .pic').getBoundingClientRect();
+          const isWhole = Math.abs(open.left - frame.left) < 1 && Math.abs(open.width - frame.width) < 1;
+          window.stood = isWhole && window.opened.length > 0 && rail.scrollLeft === window.stoodAt ? window.stood + 1 : 0; window.stoodAt = rail.scrollLeft; return window.stood > 30;
+        }
+        """);
 
     private Task ExpectOpenAsync(string id) => Page.WaitForFunctionAsync("""
         id => document.querySelector('.lies[data-pos=now]').dataset.key === id && document.querySelector('#line [data-chosen]').dataset.key === id
