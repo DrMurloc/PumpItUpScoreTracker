@@ -52,7 +52,7 @@ public sealed class OpenWeekPage : ComponentBase
         builder.CloseComponent();
         builder.AddMarkupContent(3, """<main class="shell-main"><div class="mud-container mud-container-maxwidth-lg">""");
         builder.OpenComponent<WeekPage>(4);
-        builder.AddComponentParameter(5, nameof(WeekPage.Week), WeekOn(mix));
+        builder.AddComponentParameter(5, nameof(WeekPage.Week), Http.Request.Query.ContainsKey("undrawn") ? new WeekView([]) : WeekOn(mix));
         builder.AddComponentParameter(6, nameof(WeekPage.Mix), mix);
         builder.AddComponentParameter(7, nameof(WeekPage.Theme), mix);
         builder.AddComponentParameter(8, nameof(WeekPage.Now), Now);

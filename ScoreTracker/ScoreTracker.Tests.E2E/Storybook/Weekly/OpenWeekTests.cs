@@ -288,6 +288,20 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
     }
 
     [Theory]
+    [Trait("Verifies", "WEEKPAGE-010")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task BeforeTheFirstDrawThePageSaysWhenTheChartsPostAndHasNoReel(Engine engine)
+    {
+        await OpenAsync(engine, 390, 844, "?undrawn");
+
+        await Expect(_page.GetByText("This week's charts post Monday at midnight ET.")).ToBeVisibleAsync();
+        await Expect(_page.Locator(".piu-deck, .piu-openboard")).ToHaveCountAsync(0);
+        await _page.Mouse.ClickAsync(200, 700);
+        await ExpectAddressAsync("?undrawn");
+    }
+
+    [Theory]
     [MemberData(nameof(Languages))]
     public async Task NothingIsCutInTheListOfAllChartsOnANarrowPhone(string language, Engine engine)
     {
