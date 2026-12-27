@@ -183,7 +183,8 @@ public static class MadeUpSite
                 GetChartsQuery charts => PhoenixTwoSongs.ChartsOn(charts.Mix),
                 GetWeeklyChartsQuery => SampleWeek.Keys.Where(key => !key.Daily).Select(key => new WeeklyTournamentChart(key.Chart.Id, DateTimeOffset.UtcNow.AddDays(1))).ToArray(),
                 GetWeeklyChartEntriesQuery { ChartId: { } chart } => YoursOn(SampleWeek.Keys.First(key => key.Chart.Id == chart)).Select(yours => new WeeklyTournamentEntry(WhoeverIsAsked.PlayerOne.Id, chart, yours.Score, yours.Plate, false, null, 20)).ToArray(),
-                GetDailyStepBoardQuery => TodaysStep(),
+                GetDailyStepQuery => TodaysStep(),
+                GetDailyStepEntriesQuery => YoursToday(),
                 GetChartsNotYetFeaturedQuery hidden => PhoenixTwoSongs.ChartsOn(hidden.Mix).OrderByDescending(chart => (int)chart.Level).Take(60).ToArray(),
                 GetTranslatedSongNamesQuery => PhoenixTwoSongs.KoreanNames,
                 GetPublicCommunitiesQuery => Everybodys.Select((name, at) => Community(name, 1000 - at)).ToArray(),
@@ -234,12 +235,11 @@ public static class MadeUpSite
 
         private static IEnumerable<SampleEntry> YoursOn(DeckKey key) => SampleWeek.BoardOf(key).Where(entry => entry.Mark == PlayerMark.You);
 
-        private static DailyStepBoardView TodaysStep()
-        {
-            var step = SampleWeek.Keys.Single(key => key.Daily);
-            var yours = YoursOn(step).Select(entry => new DailyStepBoardRow(step.YourPlace!.Value, WhoeverIsAsked.PlayerOne, new DailyStepEntry(WhoeverIsAsked.PlayerOne.Id, step.Chart.Id, entry.Score, entry.Plate, false, 20, ChallengeEntrySource.Official))).ToArray();
-            return new DailyStepBoardView(new DailyStepBoard(step.Chart.Id, DateTimeOffset.UtcNow, false, DateTimeOffset.UtcNow.AddHours(2)), yours, yours.Single());
-        }
+        private static DeckKey DailyStep => SampleWeek.Keys.Single(key => key.Daily);
+
+        private static DailyStepBoard TodaysStep() => new(DailyStep.Chart.Id, DateTimeOffset.UtcNow, false, DateTimeOffset.UtcNow.AddHours(2));
+
+        private static DailyStepEntry[] YoursToday() => YoursOn(DailyStep).Select(entry => new DailyStepEntry(WhoeverIsAsked.PlayerOne.Id, DailyStep.Chart.Id, entry.Score, entry.Plate, false, 20, ChallengeEntrySource.Official)).ToArray();
 
         private static ImportStartResult EndingIn(string outcome, string? password = null)
         {

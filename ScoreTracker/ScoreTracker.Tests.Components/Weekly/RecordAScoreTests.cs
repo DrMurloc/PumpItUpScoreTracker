@@ -1,4 +1,5 @@
 using Bunit;
+using Bunit.TestDoubles;
 using MediatR;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -123,10 +124,10 @@ public sealed class RecordAScoreTests : ComponentTestBase
     [InlineData("a weekly chart as the Daily Step")]
     [InlineData("the Daily Step as a weekly chart")]
     [InlineData("a mix without a Daily Step")]
-    public async Task TheServerOpensItForNobodyElseAndForNoOtherBoardWhateverThePageAsks(string what)
+    public async Task TheServerOpensItForNobodyElseAndForNoOtherBoardAndLoadsAPageThatIsBehindOnceMore(string what)
     {
         if (what == "somebody signed out") CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
-        if (what == "a mix without a Daily Step") Mediator.Setup(m => m.Send(It.IsAny<GetDailyStepBoardQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync((DailyStepBoardView?)null);
+        if (what == "a mix without a Daily Step") Mediator.Setup(m => m.Send(It.IsAny<GetDailyStepQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync((DailyStepBoard?)null);
         var (chart, isDaily) = what switch
         {
             "a chart that isn't on this week's board" => (_onNeither, false),
@@ -141,6 +142,34 @@ public sealed class RecordAScoreTests : ComponentTestBase
 
         Assert.Empty(form.FindAll("dialog"));
         Mediator.Verify(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Equal(what == "somebody signed out" ? 0 : 1, Loads);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKPAGE-022")]
+    public async Task ThePageIsNotLoadedAgainWithoutAPressOrForAChartThatIsStillThere()
+    {
+        await OpenAsync(_onTheWeek);
+        await OpenAsync(_onTheDailyStep, isDaily: true);
+
+        Assert.Equal(0, Loads);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKPAGE-022")]
+    [Trait("Verifies", "DAILY-007")]
+    [Trait("Verifies", "DAILY-008")]
+    public async Task OnLimboDayABrokenRunThatPlacesNowhereIsInTheFormWhichSaysThatItStays()
+    {
+        StandsOnTheDailyStep(isLimbo: true, (590_000, PhoenixPlate.RoughGame, true));
+        var form = await OpenAsync(_onTheDailyStep, isDaily: true);
+        Assert.Equal("Broken now at 590,000", YourScore(form));
+
+        await TypeAsync(form, "604,000");
+        await PickAsync(form, "Broken");
+        await PickAsync(form, "");
+
+        Assert.Equal("14,000 over your score, which stays", form.Find(".line").TextContent);
     }
 
     [Fact]
@@ -207,10 +236,12 @@ public sealed class RecordAScoreTests : ComponentTestBase
 
     private void StandsOnTheDailyStep(bool isLimbo = false, (int Score, PhoenixPlate? Plate, bool IsBroken)? mine = null)
     {
-        var row = mine is { } entry ? new DailyStepBoardRow(1, Me, new DailyStepEntry(Me.Id, _onTheDailyStep.Id, entry.Score, entry.Plate, entry.IsBroken, 20, ChallengeEntrySource.Manual)) : null;
-        Mediator.Setup(m => m.Send(It.IsAny<GetDailyStepBoardQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new DailyStepBoardView(new DailyStepBoard(_onTheDailyStep.Id, WeekOf.Friday, isLimbo, WeekOf.End), row == null ? [] : [row], row));
+        Mediator.Setup(m => m.Send(It.IsAny<GetDailyStepQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new DailyStepBoard(_onTheDailyStep.Id, WeekOf.Friday, isLimbo, WeekOf.End));
+        DailyStepEntry[] standing = [new(WeekOf.Player("PlayerSix").Id, _onTheDailyStep.Id, 555_555, null, false, 20, ChallengeEntrySource.Manual), .. mine is { } entry ? [new DailyStepEntry(Me.Id, _onTheDailyStep.Id, entry.Score, entry.Plate, entry.IsBroken, 20, ChallengeEntrySource.Manual)] : Array.Empty<DailyStepEntry>()];
+        Mediator.Setup(m => m.Send(It.IsAny<GetDailyStepEntriesQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(standing);
     }
+
+    private int Loads => Services.GetRequiredService<FakeNavigationManager>().History.Count(load => load.Options.ForceLoad);
 
     private IEnumerable<object?> ToldThePage() => JSInterop.Invocations["weeklyCharts.recorded"].Select(told => told.Arguments.Single());
 

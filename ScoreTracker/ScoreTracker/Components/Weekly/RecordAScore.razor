@@ -18,6 +18,7 @@
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IJSRuntime JS
+@inject NavigationManager Navigation
 @inject Toasts Toasts
 @inject ILogger<RecordAScore> Logger
 
@@ -40,7 +41,13 @@
     [JSInvokable]
     public async Task Open(Guid chart, bool isDaily)
     {
-        if (!CurrentUser.IsLoggedIn || await StandingOn(chart, isDaily) is not { } standing) return;
+        if (!CurrentUser.IsLoggedIn) return;
+        if (await StandingOn(chart, isDaily) is not { } standing)
+        {
+            Navigation.Refresh(forceReload: true);
+            return;
+        }
+
         _chart = (await Mediator.Send(new GetChartsQuery(Mix, ChartIds: [chart]))).SingleOrDefault();
         (_standing, _isDaily, _isOpen, _isStored, _error) = (standing, isDaily, true, false, null);
         _presses++;
@@ -64,9 +71,10 @@
         var me = CurrentUser.User.Id;
         if (isDaily)
         {
-            var today = await Mediator.Send(new GetDailyStepBoardQuery(Mix, me));
-            if (today?.Board.ChartId != chart) return null;
-            return new Standing(today.MyRow is { Entry: var yours } ? EntryOf(yours.Score, yours.Plate, yours.IsBroken) : null, today.Board.IsLimbo ? ScoreKeep.Lower : ScoreKeep.Higher);
+            var today = await Mediator.Send(new GetDailyStepQuery(Mix));
+            if (today?.ChartId != chart) return null;
+            var yours = (await Mediator.Send(new GetDailyStepEntriesQuery(Mix))).FirstOrDefault(each => each.UserId == me && each.ChartId == chart);
+            return new Standing(yours == null ? null : EntryOf(yours.Score, yours.Plate, yours.IsBroken), today.IsLimbo ? ScoreKeep.Lower : ScoreKeep.Higher);
         }
 
         if ((await Mediator.Send(new GetWeeklyChartsQuery(Mix))).All(drawn => drawn.ChartId != chart)) return null;

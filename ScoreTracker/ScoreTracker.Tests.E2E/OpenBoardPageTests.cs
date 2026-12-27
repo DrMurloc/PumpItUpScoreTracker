@@ -248,7 +248,7 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
     [Trait("Verifies", "WEEKPAGE-022")]
     [InlineData(false, "/WeeklyCharts?chart=s22")]
     [InlineData(true, LastWeek)]
-    public async Task ASignedOutVisitorAndAFinishedWeekHaveNoRecordAndTheServerOpensNoFormForThemEither(bool isSignedIn, string address)
+    public async Task ASignedOutVisitorAndAFinishedWeekHaveNoRecordAndAskedAllTheSameTheServerOpensNoFormAndLoadsThePageAgainForAPlayer(bool isSignedIn, string address)
     {
         var finished = await _fixture.Seed.SeedPhoenixChartAsync("Bee", 17, "Single");
         await _fixture.Seed.SeedFinishedWeeklyEntryAsync(_player, finished, LastRotation, 980_000);
@@ -259,8 +259,12 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         await ConnectedAsync();
 
         await Expect(_page.Locator("[data-record]")).ToHaveCountAsync(0);
-        await _page.EvaluateAsync("chart => server.invokeMethodAsync('Open', chart, false)", (isSignedIn ? finished : _napalm).ToString());
+        await _page.EvaluateAsync("() => { document.documentElement.dataset.before = ''; }");
+        const string ask = "server.invokeMethodAsync('Open', chart, false)";
+        await _page.EvaluateAsync(isSignedIn ? $"chart => {{ {ask}; }}" : $"chart => {ask}", (isSignedIn ? finished : _napalm).ToString());
 
+        await Expect(_page.Locator("html[data-before]")).ToHaveCountAsync(isSignedIn ? 0 : 1);
+        await ConnectedAsync();
         await Expect(_page.Locator("#wk-record")).ToHaveCountAsync(0);
         if (!isSignedIn) return;
         await _page.EvaluateAsync("chart => server.invokeMethodAsync('Open', chart, false)", _napalm.ToString());
