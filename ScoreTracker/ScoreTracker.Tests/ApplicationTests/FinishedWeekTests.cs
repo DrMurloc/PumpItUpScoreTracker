@@ -269,7 +269,7 @@ public sealed class FinishedWeekTests
 
     private Task<WeekView> OpenAsync(Guid? reader = null, DateOnly? week = null, MixEnum mix = MixEnum.Phoenix2, bool isCurrent = false)
     {
-        return new GetWeekHandler(_weeks.Object, Mock.Of<IDailyStepRepository>(), _charts.Object, _users.Object, _stats.Object, AudienceBuilder.NobodyKnowsAnybody, _finished)
+        return new GetWeekHandler(_weeks.Object, Mock.Of<IDailyStepRepository>(), _charts.Object, _users.Object, _stats.Object, AudienceBuilder.NobodyKnowsAnybody, Mock.Of<IScoreReader>(), _finished, new MemoryCache(new MemoryCacheOptions()))
             .Handle(new GetWeekQuery(mix, reader, isCurrent ? null : week ?? DateOnly.FromDateTime(LastWeek.UtcDateTime)), CancellationToken.None);
     }
 }

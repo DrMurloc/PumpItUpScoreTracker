@@ -51,10 +51,10 @@ public sealed class WeekInGroups
 
     public WeekBoard BoardIn(string? group, string id) => (group == null ? Boards : _boards.GetValueOrDefault(group, Boards))[id];
 
-    public PlayerMark MarkIn(string? group, WeekRow row)
+    public PlayerMark MarkIn(string? group, Guid player)
     {
-        if (_reader != null && row.UserId == _reader.Id) return PlayerMark.You;
-        if (!_week.Known.TryGetValue(row.UserId, out var known)) return PlayerMark.None;
+        if (player == _reader?.Id) return PlayerMark.You;
+        if (!_week.Known.TryGetValue(player, out var known)) return PlayerMark.None;
         var crowd = group == null ? null : _groups.GetValueOrDefault(group)?.Crowd;
         return (known.IsRival && crowd != WeekCrowd.Rivals, known.SharesACommunity && crowd != WeekCrowd.Community) switch
         {
@@ -67,7 +67,7 @@ public sealed class WeekInGroups
 
     public PlayerMark ClosestIn(string? group, string id)
     {
-        var marks = BoardIn(group, id).Rows.Select(row => MarkIn(group, row)).ToHashSet();
+        var marks = BoardIn(group, id).Rows.Select(row => MarkIn(group, row.UserId)).ToHashSet();
         return marks.Overlaps([PlayerMark.Rival, PlayerMark.Both]) ? PlayerMark.Rival
             : marks.Contains(PlayerMark.Community) ? PlayerMark.Community
             : marks.Contains(PlayerMark.Country) ? PlayerMark.Country

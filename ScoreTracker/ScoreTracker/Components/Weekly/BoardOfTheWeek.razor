@@ -27,6 +27,17 @@
         }
     </ChildContent>
     <Foot>
+        @if (_before.Length > 0)
+        {
+            <EarlierScores Scores="_before" Mix="Mix" Title="@L["Best scores from before"]" Groups="Whose.All" NoteIn="_whose" />
+        }
+        @foreach (var (many, whose) in Whose.All.Each(group => Whose.BoardIn(group?.Id, Id).PlayersBefore))
+        {
+            @if (many > 0)
+            {
+                <p @attributes="whose" class="wk-ever">@WeekWords.PlayersBefore(many, L)</p>
+            }
+        }
         @if (Daily is { YourLast.Count: > 0 })
         {
             <LastSteps Steps="Daily.YourLast" Mix="Mix" />
@@ -50,6 +61,8 @@
     private WeekBoard _board = null!;
     private Entry[] _rows = [];
     private ScoreTracker.Components.Column<Entry>[] _columns = [];
+    private EarlierScore[] _before = [];
+    private IReadOnlyDictionary<string, string> _whose = new Dictionary<string, string>();
     private Entry? _waiting;
     private RenderFragment? _underYou;
     private RenderFragment? _everybody;
@@ -81,10 +94,20 @@
         _columns = IsFinished || Daily != null ? [overall, scores]
             : [overall, new(L["When"], entry => @<text>@if (entry.At is { } at) {<Time At="at" As="TimeStyle.InWeek" />}</text>) { Drop = 2, Brief = "{0}", Quiet = true }, scores];
         _waiting = Reader == null || _board.Yours != null || IsFinished ? null : new Entry(CardOf(Reader), Mix) { Mark = PlayerMark.You };
-        _underYou = _waiting == null ? WeekWords.NextPlaceInBold(_board.Yours, L) : @<text>@L["You’re not on it yet"]</text>;
+        _underYou = _waiting == null ? WeekWords.NextPlaceInBold(_board.Yours, L) : @<text>@foreach (var (best, whose) in Whose.All.Each(group => Whose.BoardIn(group?.Id, Id).YourBest)) {<span @attributes="whose">@if (WeekWords.YourBestInBold(best, L) is { } words) {@words} else {@L["You’re not on it yet"]}</span>}</text>;
         _everybody = _board.Rows.Count == 0 ? null : @<text>@WeekWords.Everybody(_board.Rows.Count, L)</text>;
         _eyebrows = Groups.ToDictionary(group => group, group => OverIn(group));
         _rows = Rows();
+        _before = Before();
+        _whose = Whose.All.All.ToDictionary(group => group.Id, group => L["{0}, not on this week’s board", group.Id == WeekInGroups.Everyone ? L["People you know"] : group.Name].Value);
+    }
+
+    private EarlierScore[] Before()
+    {
+        return Whose.All.All.SelectMany(group => Whose.BoardIn(group.Id, Id).Before.Select(best => (Best: best, Group: group.Id))).GroupBy(each => each.Best.Player.Id)
+            .Select(each => (each.First().Best, In: each.ToDictionary(one => one.Group, one => Whose.MarkIn(one.Group, each.Key))))
+            .OrderByDescending(each => each.Best.Score).ThenBy(each => each.Best.SetAt)
+            .Select(each => new EarlierScore(CardOf(each.Best.Player), each.Best.Score, each.Best.SetAt) { In = each.In }).ToArray();
     }
 
     private Entry[] Rows()
@@ -93,12 +116,12 @@
         {
             var theirs = Whose.BoardIn(group, Id);
             var under = theirs.Yours == _board.Yours ? _underYou : WeekWords.NextPlaceInBold(theirs.Yours, L);
-            return theirs.Rows.Select(row => (row.UserId, In: new PlaceIn(group, row.Place) { Mark = Whose.MarkIn(group, row), Under = row.UserId == Reader?.Id ? under : null }));
+            return theirs.Rows.Select(row => (row.UserId, In: new PlaceIn(group, row.Place) { Mark = Whose.MarkIn(group, row.UserId), Under = row.UserId == Reader?.Id ? under : null }));
         }).ToLookup(place => place.UserId, place => place.In);
         return _board.Rows.Select(row => new Entry(row.Player == null ? new PlayerCard("") { HasLeft = true } : CardOf(row.Player), Mix)
         {
             Place = row.Place,
-            Mark = Whose.MarkIn(null, row),
+            Mark = Whose.MarkIn(null, row.UserId),
             Proof = row.IsImported ? ScoreProof.Imported : null,
             In = places[row.UserId].ToArray(),
             Score = new ScoreEntry(row.Score, row.IsBroken ? ScoreResult.Broken : row.Plate),
@@ -118,8 +141,8 @@
 
     private SignsOnIt SignsIn(PlayerGroup? group)
     {
-        var rows = Whose.BoardIn(group?.Id, Id).Rows;
-        var marks = rows.Select(row => Whose.MarkIn(group?.Id, row)).ToHashSet();
+        var (rows, before) = (Whose.BoardIn(group?.Id, Id).Rows, Whose.BoardIn(group?.Id, Id).Before);
+        var marks = rows.Select(row => row.UserId).Concat(before.Select(best => best.Player.Id)).Select(player => Whose.MarkIn(group?.Id, player)).ToHashSet();
         return new SignsOnIt(marks.Overlaps([PlayerMark.Rival, PlayerMark.Both]), marks.Overlaps([PlayerMark.Community, PlayerMark.Both]), marks.Contains(PlayerMark.Country), rows.Any(row => row.IsImported));
     }
 

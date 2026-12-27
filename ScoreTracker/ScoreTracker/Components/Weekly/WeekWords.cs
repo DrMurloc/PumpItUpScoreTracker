@@ -83,12 +83,32 @@ public static class WeekWords
 
     public static RenderFragment? NextPlaceInBold(WeekStanding? yours, IStringLocalizer<App> L)
     {
+        return InBold(points => Written(yours, points, L));
+    }
+
+    public static string? WhereYourBestWouldBe(BestStanding? best, IStringLocalizer<App> L)
+    {
+        return best is { ChartSuitsYou: true } ? L["Your best would be #{0}", best.Place] : null;
+    }
+
+    public static RenderFragment? YourBestInBold(BestStanding? best, IStringLocalizer<App> L)
+    {
+        return best == null ? null : InBold(points => L["Your best, {0}, would be #{1}", points(((int)best.Score).ToString("N0")), best.Place]);
+    }
+
+    public static string PlayersBefore(int many, IStringLocalizer<App> L)
+    {
+        return many == 1 ? L["1 player has a score on it from another week."] : L["{0} players have a score on it from another week.", many.ToString("N0")];
+    }
+
+    private static RenderFragment? InBold(Func<Func<string, string>, string?> write)
+    {
         var points = "";
-        var words = Written(yours, written =>
+        var words = write(written =>
         {
             points = written;
             return Here;
-        }, L);
+        });
         if (words?.Split(Here) is not [var before, var after]) return null;
         return builder =>
         {

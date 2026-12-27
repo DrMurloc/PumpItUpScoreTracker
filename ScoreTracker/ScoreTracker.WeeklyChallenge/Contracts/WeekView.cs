@@ -40,7 +40,14 @@ public sealed record TodaysStep(WeekBoard Board, bool IsLimbo, DateTimeOffset En
 public sealed record PastStep(Chart Chart, DailyStepHistoryRecord Placement);
 
 [ExcludeFromCodeCoverage]
-public sealed record WeekBoard(Chart Chart, IReadOnlyList<WeekRow> Rows, WeekStanding? Yours = null);
+public sealed record WeekBoard(Chart Chart, IReadOnlyList<WeekRow> Rows, WeekStanding? Yours = null)
+{
+    public BestStanding? YourBest { get; init; }
+
+    public IReadOnlyList<BestFromBefore> Before { get; init; } = [];
+
+    public int PlayersBefore { get; init; }
+}
 
 [ExcludeFromCodeCoverage]
 public sealed record WeekRow(int Place, Guid UserId, User? Player, PhoenixScore Score, PhoenixPlate? Plate, bool IsBroken,
@@ -51,3 +58,9 @@ public sealed record WeekStanding(int Place, NextPlace? Next = null, int? FirstB
 
 [ExcludeFromCodeCoverage]
 public sealed record NextPlace(int Place, int Points);
+
+[ExcludeFromCodeCoverage]
+public sealed record BestStanding(PhoenixScore Score, int Place, bool ChartSuitsYou);
+
+[ExcludeFromCodeCoverage]
+public sealed record BestFromBefore(User Player, PhoenixScore Score, DateTimeOffset SetAt);

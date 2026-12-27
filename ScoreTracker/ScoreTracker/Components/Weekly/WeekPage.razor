@@ -90,7 +90,7 @@
         var (board, closest) = (_whose.BoardIn(group, id), _whose.ClosestIn(group, id));
         return new DeckKey(id, board.Chart)
         {
-            Players = board.Rows.Count, YourPlace = board.Yours?.Place, Hint = WeekWords.NextPlace(board.Yours, L), Daily = id == WeekKeys.Daily, Off = group != null && board.Rows.Count == 0,
+            Players = board.Rows.Count, YourPlace = board.Yours?.Place, Hint = WeekWords.NextPlace(board.Yours, L) ?? WeekWords.WhereYourBestWouldBe(board.YourBest, L), Daily = id == WeekKeys.Daily, Off = group != null && board.Rows.Count == 0,
             Sign = closest == PlayerMark.Country ? PlayerMark.None : closest, Country = closest == PlayerMark.Country ? _whose.Country : null,
             Flag = closest == PlayerMark.Country && Reader?.Country is { } home ? Flags.GetValueOrDefault(home)?.ToString() : null
         };

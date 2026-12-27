@@ -10,6 +10,8 @@ internal sealed class ReadersGroups(PlayerAudience audience, IEnumerable<Guid> p
 
     private readonly HashSet<Guid> _countrymen = publicPlayersOfTheCountry.Where(player => player != audience.ViewerId).ToHashSet();
 
+    public IEnumerable<Guid> Everybody => audience.RivalTargetIds.Concat(audience.SharedCommunitiesByMember.Keys).Concat(_countrymen).Where(player => player != audience.ViewerId).Distinct();
+
     public WeekAcquaintance? Of(Guid player)
     {
         if (player == audience.ViewerId) return null;

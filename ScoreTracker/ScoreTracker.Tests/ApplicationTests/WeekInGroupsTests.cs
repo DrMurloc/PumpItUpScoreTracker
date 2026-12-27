@@ -136,7 +136,7 @@ public sealed class WeekInGroupsTests
 
         Assert.Empty(week.Groups);
         Assert.Empty(week.Known);
-        _users.Verify(users => users.GetPublicUserIdsFrom(It.IsAny<Name>(), It.IsAny<CancellationToken>()), Times.Never);
+        _users.Verify(users => users.GetUsersAndPublicOnesFrom(It.IsAny<Name>(), It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -299,6 +299,8 @@ public sealed class WeekInGroupsTests
         _users.Setup(users => users.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IEnumerable<Guid> ids, CancellationToken _) => ids.Select(id => new UserBuilder().WithId(id).Build()).ToArray());
         _users.Setup(users => users.GetPublicUserIdsFrom(Peru, It.IsAny<CancellationToken>())).ReturnsAsync(() => _publicInPeru.ToArray());
+        _users.Setup(users => users.GetUsersAndPublicOnesFrom(Peru, It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Name _, IReadOnlyCollection<Guid> ids, CancellationToken _) => ids.Union(_publicInPeru).Select(id => new UserBuilder().WithId(id).WithCountry(Peru).WithIsPublic(_publicInPeru.Contains(id)).Build()).ToArray());
         var steps = new Mock<IDailyStepRepository>();
         steps.Setup(each => each.GetCurrentChart(MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync(_today.Count == 0 ? null : new DailyStepBoard(Daily.Id, Thursday, true, Thursday.AddDays(1)));
         steps.Setup(each => each.GetEntries(MixEnum.Phoenix2, Daily.Id, It.IsAny<CancellationToken>())).ReturnsAsync(_today.ToArray());
@@ -307,7 +309,7 @@ public sealed class WeekInGroupsTests
         var charts = new Mock<IChartRepository>();
         charts.Setup(each => each.GetCharts(MixEnum.Phoenix2, It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((MixEnum _, DifficultyLevel? _, ChartType? _, IEnumerable<Guid>? ids, CancellationToken _) => new[] { S21, D20, S18, Daily }.Where(chart => ids!.Contains(chart.Id)).ToArray());
-        return new GetWeekHandler(_weeks.Object, steps.Object, charts.Object, _users.Object, stats.Object, _circle.BuildReader(), _finished)
+        return new GetWeekHandler(_weeks.Object, steps.Object, charts.Object, _users.Object, stats.Object, _circle.BuildReader(), Mock.Of<IScoreReader>(), _finished, new MemoryCache(new MemoryCacheOptions()))
             .Handle(new GetWeekQuery(MixEnum.Phoenix2, isSignedIn ? P.Me : null, isFinished ? DateOnly.FromDateTime(LastWeek.UtcDateTime) : null, isSignedIn ? Peru : null), CancellationToken.None);
     }
 }

@@ -241,6 +241,17 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
     }
 
 
+    public async Task<IReadOnlyList<User>> GetUsersAndPublicOnesFrom(Name country, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default)
+    {
+        string name = country;
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await database.User.Where(u => userIds.Contains(u.Id) || (u.IsPublic && u.CountryName == name))
+            .Select(u => new User(u.Id, u.Name, u.IsPublic, u.GameTag, new Uri(u.ProfileImage), u.CountryName,
+                u.IsContentLocked, u.ClaimsInvalidatedAt,
+                u.ImportedProfileImage == null ? null : new Uri(u.ImportedProfileImage), u.AvatarIsPinned))
+            .ToArrayAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<Guid>> GetPublicUserIdsFrom(Name country, CancellationToken cancellationToken = default)
     {
         string name = country;
