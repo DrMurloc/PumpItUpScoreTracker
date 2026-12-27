@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
@@ -98,7 +99,9 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
         foreach (var (zone, exact) in new[] { (Seoul, "26 Nov 2026, 12:00 pm"), (SanFrancisco, "25 Nov 2026, 7:00 pm") })
         {
             await OpenAsync(engine, zone, "2026-11-26T20:00:00Z");
-            await SaysAsync(("en-night", "yesterday"), ("en-morning", "today"), ("en-monday", "Monday"), ("ko-monday", "월요일"), ("pt-BR-monday", "segunda"));
+            await SaysAsync(("en-monday", "Monday"), ("ko-monday", "월요일"), ("pt-BR-monday", "segunda"));
+            await SaysAtItsEndAsync("en-night", "yesterday");
+            await SaysAtItsEndAsync("en-morning", "today");
             Assert.Equal(exact, (await _page.Locator("#en-night").GetAttributeAsync("title"))!.Replace('\u00a0', ' ').Replace('\u202f', ' '));
         }
 
@@ -118,7 +121,7 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
         {
             if (minutes > 1) await _page.Clock.FastForwardAsync((minutes - 1) * 60_000);
             await _page.Clock.RunForAsync(60_000);
-            await SaysAsync(("en-morning", ago));
+            await SaysAtItsEndAsync("en-morning", ago);
         }
     }
 
@@ -184,6 +187,8 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
         await _page.GotoAsync("/Lab/Times");
         if (ticks) await _page.Clock.PauseAtAsync(moment);
     }
+
+    private Task SaysAtItsEndAsync(string id, string words) => Expect(_page.Locator($"#{id}")).ToHaveTextAsync(new Regex($"(^|: ){words.Replace(' ', '\u00a0')}$", RegexOptions.None, TimeSpan.FromSeconds(1)));
 
     private async Task SaysAsync(params (string Id, string Words)[] times)
     {

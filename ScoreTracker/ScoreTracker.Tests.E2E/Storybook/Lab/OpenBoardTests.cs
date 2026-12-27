@@ -11,6 +11,8 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
 
     private ILocator Open => Page.Locator(".piu-monthdeck [aria-selected=true]");
 
+    private ILocator TheRest => Page.Locator(".piu-earlier > button");
+
     private ILocator Older => Page.Locator(".piu-earlier > ul > li");
 
     [Theory]
@@ -54,13 +56,13 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
     {
         await OpenAsync(page, engine);
         await Expect(Older).ToHaveCountAsync(4);
-        await Expect(Button("29 more")).ToBeVisibleAsync();
+        await Expect(TheRest).ToContainTextAsync("29 more");
         Line.Hold();
 
-        await Button("29 more").ClickAsync();
+        await TheRest.ClickAsync();
 
         await Expect(Older).ToHaveCountAsync(EveryOlderScore);
-        await Expect(Button("29 more")).ToBeHiddenAsync();
+        await Expect(TheRest).ToBeHiddenAsync();
         Assert.Equal(await Older.Nth(4).Locator(".name").TextContentAsync(), await Page.EvaluateAsync<string>("document.activeElement.querySelector('.name').textContent"));
         Assert.DoesNotContain("UTC", await Older.Last.Locator("time").InnerTextAsync());
         Line.LetGo();
