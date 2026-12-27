@@ -268,7 +268,7 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
         });
     }
 
-    private static IQueryable<ScoreEventJournalEntity> AsKept(IQueryable<ScoreEventJournalEntity> plays)
+    internal static IQueryable<ScoreEventJournalEntity> AsKept(IQueryable<ScoreEventJournalEntity> plays)
     {
         return plays.Select(e => new ScoreEventJournalEntity
         {
