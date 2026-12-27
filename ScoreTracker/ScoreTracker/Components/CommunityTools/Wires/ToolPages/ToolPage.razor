@@ -1,15 +1,19 @@
+@using Microsoft.AspNetCore.Components.Sections
+@using ScoreTracker.Web.Services.Localization
 @implements IAsyncDisposable
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IDateTimeOffsetAccessor Clock
 @inject IJSRuntime Browser
 @inject NavigationManager NavManager
+@inject Toasts Toasts
+@inject ILogger<ToolPage> Log
 
 <PageTitle>@(_standing?.Tool.Name ?? L["Your tools"])</PageTitle>
 <ToolPageStyles />
 
 <WiresPage>
-    <div id="@PageId">
+    <ChildContent><div id="@PageId">
         @if (_isGone)
         {
             <Gate Reason="GateReason.DeadLink" Title="@L["That tool doesn’t exist, or isn’t yours."]">
@@ -56,16 +60,23 @@
                 </LineMap>
             </CascadingValue>
         }
-    </div>
+    </div></ChildContent>
+    <Foot>@if (!_isLeaving) {<SectionOutlet SectionId="Foot" />}</Foot>
 </WiresPage>
 
 @code {
     private const string PageId = "tool-page";
 
+    private readonly SemaphoreSlim _turn = new(1, 1);
+
     private bool _isGone;
+    private bool _isLeaving;
+    private TimeZoneInfo _theirZone = TimeZoneInfo.Utc;
     private ToolStanding? _standing;
     private DotNetObjectReference<ToolPage>? _self;
     private IJSObjectReference? _script;
+
+    public object Foot { get; } = new();
 
     public ToolAddress Address { get; private set; } = null!;
 
@@ -122,7 +133,10 @@
         if (_self != null || _standing == null) return;
         _self = DotNetObjectReference.Create(this);
         _script = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/tool-page.js");
-        await _script.InvokeVoidAsync("start", _self, PageId, ToolInsides.AddressesOf(Address.ToolId));
+        var zone = await _script.InvokeAsync<string?>("start", _self, PageId, ToolInsides.AddressesOf(Address.ToolId));
+        if (zone == null || !TimeZoneInfo.TryFindSystemTimeZoneById(zone, out var theirs)) return;
+        _theirZone = theirs;
+        StateHasChanged();
     }
 
     [JSInvokable]
@@ -138,6 +152,50 @@
         _isGone = answers == null;
         if (answers != null) (Answers, _standing) = (answers, new ToolStanding(answers, answers.Tool.OwnerUserId == CurrentUser.User.Id, Clock.Now, L));
         StateHasChanged();
+    }
+
+    public async Task InTurnAsync(Func<Task> press)
+    {
+        await _turn.WaitAsync();
+        try
+        {
+            try
+            {
+                await press();
+            }
+            finally
+            {
+                await ReadAgainAsync();
+            }
+        }
+        finally
+        {
+            _turn.Release();
+        }
+    }
+
+    public async Task<bool> WorksAsync(Func<Task> press)
+    {
+        try
+        {
+            await InTurnAsync(press);
+            return true;
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A press on the page of the tool {ToolId} didn't get through", Address.ToolId);
+            Toasts.Fail(Refusal.InWords(problem, L));
+            return false;
+        }
+    }
+
+    public string DayOf(DateTimeOffset moment) => LongDate.Of(DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(moment, _theirZone).DateTime));
+
+    public async Task LetGoAsync()
+    {
+        _isLeaving = true;
+        StateHasChanged();
+        await Task.Yield();
     }
 
     public async ValueTask DisposeAsync()

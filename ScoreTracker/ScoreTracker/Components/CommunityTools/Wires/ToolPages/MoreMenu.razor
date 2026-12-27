@@ -60,6 +60,7 @@
             return;
         }
 
+        await Page.LetGoAsync();
         NavManager.NavigateTo(Page.Standing.IsMine ? ToolAddress.List : "/Admin/CommunityTools");
         Toasts.Say(L["{0} is gone", Tool.Name]);
     }

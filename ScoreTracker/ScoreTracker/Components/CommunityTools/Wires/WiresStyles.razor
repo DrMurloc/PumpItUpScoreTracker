@@ -13,7 +13,7 @@
     .ct-page .piu-lineboard .piu-listrow[data-roomy] { padding-block: .625rem; }
     .ct-page .piu-listrow:not([data-roomy]) .ct-text { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .ct-page .piu-listrow[data-unfolds=open] .ct-text { display: none; }
-    .ct-page :is(.piu-confirm > .piu-btn[data-ask], .piu-btn[data-connects]) { --fg: var(--mix-primary); }
+    .ct-page :is(.piu-confirm[data-tone=plain] > .piu-btn[data-ask], .piu-btn[data-connects]) { --fg: var(--mix-primary); }
     .ct-counts { display: contents; }
     .ct-page .piu-listrow .acts.acts:has(> .ct-counts) { margin-right: 0; }
     .ct-page .piu-btn > .label > .piu-icon { width: 1.25rem; height: 1.25rem; margin-inline: .25rem -.25rem; }
@@ -59,6 +59,12 @@
         .ct-page .piu-listrow[data-roomy] .end { flex: 1 1 auto; justify-content: flex-start; text-align: start; }
         .ct-page .piu-listrow[data-roomy] .piu-monogram { --face: 2rem !important; }
         .ct-page .piu-listrow[data-unfolds] > .under { grid-column: 1/-1; }
+    }
+
+    .ct-page .piu-savebar { --menu-h: var(--bottom-nav-h); --safe: 0px; }
+
+    @@container page (max-width: 59.99rem) {
+        html.nav-away .ct-page .piu-savebar { translate: 0 calc(var(--menu-h) - env(safe-area-inset-bottom, 0px)); }
     }
 
     @@container page (max-width: 43.74rem) {

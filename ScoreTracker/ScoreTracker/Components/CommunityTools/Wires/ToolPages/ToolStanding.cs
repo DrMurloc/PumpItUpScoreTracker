@@ -70,6 +70,16 @@ public sealed class ToolStanding
         ? new Uri(address).Authority
         : IsOnlyASite ? L["No link yet"] : null;
 
+    public string? StillOpen(string? description, string? link, string? source)
+    {
+        var missing = new List<string>();
+        if (string.IsNullOrWhiteSpace(description)) missing.Add(L["a description"]);
+        if (IsOnlyASite && string.IsNullOrWhiteSpace(link)) missing.Add(L["a link"]);
+        if (string.IsNullOrWhiteSpace(source)) missing.Add(L["a source link"]);
+        if (!Tool.CanTakePlayers) missing.Add(IsMine ? L["your Discord"] : L["its maker’s Discord"]);
+        return missing.Count > 0 ? And(missing) : null;
+    }
+
     public static (string Words, Tone Tone) ListingOf(ToolVisibility visibility, IStringLocalizer L) => visibility switch
     {
         ToolVisibility.Public => (L["Listed"], Tone.Good),
@@ -115,18 +125,8 @@ public sealed class ToolStanding
 
     private Said SinceItWasListed => new(_page.Clicks == 1 ? L["Since {0} · {1} click in all", "{0}", 1] : L["Since {0} · {1} clicks in all", "{0}", N(_page.Clicks)], Tool.ApprovedAt, TimeStyle.Date);
 
-    private string WhatAListingNeeds
-    {
-        get
-        {
-            var missing = new List<string>();
-            if (string.IsNullOrWhiteSpace(Tool.Description)) missing.Add(L["a description"]);
-            if (IsOnlyASite && Tool.Url == null) missing.Add(L["a link"]);
-            if (Tool.RepositoryUrl == null) missing.Add(L["a source link"]);
-            if (!Tool.CanTakePlayers) missing.Add(IsMine ? L["your Discord"] : L["its maker’s Discord"]);
-            return missing.Count > 0 ? L["Needs {0}", And(missing)] : IsMine ? L["Ready: message DrMurloc"] : L["Ready to be listed"];
-        }
-    }
+    private string WhatAListingNeeds => StillOpen(Tool.Description, Tool.Url, Tool.RepositoryUrl) is { } missing ? L["Needs {0}", missing]
+        : IsMine ? L["Ready: message DrMurloc"] : L["Ready to be listed"];
 
     private ToolLine SharingWithAll()
     {

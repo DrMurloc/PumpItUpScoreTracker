@@ -5,7 +5,10 @@ public static class ToolInsides
     private static readonly IReadOnlyDictionary<ToolPart, Type> Built = new Dictionary<ToolPart, Type>
     {
         [ToolPart.Overview] = typeof(WhatRanInside),
-        [ToolPart.WhatRan] = typeof(WhatRanInside)
+        [ToolPart.WhatRan] = typeof(WhatRanInside),
+        [ToolPart.Directory] = typeof(DirectoryInside),
+        [ToolPart.SharingWithAll] = typeof(PlayersInside),
+        [ToolPart.InviteLinks] = typeof(PlayersInside)
     };
 
     public static bool Has(string address) => ToolAddress.Read(address) is { } at && Built.ContainsKey(at.Part);

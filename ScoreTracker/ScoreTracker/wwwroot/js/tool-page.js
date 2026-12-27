@@ -4,7 +4,7 @@ let server, page, inside, shown, isDown = false;
 document.addEventListener('components-reconnect-state-changed', e => { isDown = e.detail.state !== 'hide'; }, true);
 
 const at = ({ pathname, hash }) => pathname + hash;
-const opensHere = to => inside.includes(at(to)) || inside.includes(to.pathname) && to.hash !== '#directory';
+const opensHere = to => inside.includes(at(to)) || inside.includes(to.pathname);
 
 const bringUp = (part, isAtOnce) => part.scrollIntoView({ block: 'start', behavior: isAtOnce || CALM.matches ? 'auto' : 'smooth' });
 
@@ -47,6 +47,7 @@ export function start(toolPage, pageId, addresses) {
   page.addEventListener('click', pressed);
   PIU.onBack(wentBack);
   settle(true);
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
 export function stop() {

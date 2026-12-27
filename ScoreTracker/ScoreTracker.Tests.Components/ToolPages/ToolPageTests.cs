@@ -209,24 +209,7 @@ public sealed class ToolPageTests : ToolPageTestBase
         Assert.Empty(page.FindAll("[aria-current=true]"));
         Mediator.Verify(m => m.Send(It.IsAny<GetToolPageQuery>(), It.IsAny<CancellationToken>()), Times.Once);
         var start = Script.VerifyInvoke("start");
-        Assert.Equal(new[] { Address, $"{Address}/insights" }, (string[])start.Arguments[2]!);
-    }
-
-    [Fact]
-    [Trait("Verifies", "CONSOLE-012")]
-    public void ALineWhoseInsideIsNotBuiltYetOpensTheSectionOfToday()
-    {
-        ThereIs(InTrouble());
-        Mediator.Setup(m => m.Send(It.IsAny<GetMyToolsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new[] { InTrouble().Page().Tool });
-
-        var page = Open<ConsoleTool>($"{Address}#directory");
-
-        Assert.Empty(page.FindAll(".ct-page"));
-        Assert.Single(page.FindAll(".ct-console-head"));
-
-        Nav.NavigateTo(Address);
-        page.WaitForAssertion(() => Assert.Single(page.FindAll(".ct-page")));
-        Assert.Empty(page.FindAll(".ct-console-head"));
+        Assert.Equal(new[] { Address, $"{Address}/insights", $"{Address}#directory", $"{Address}/players#all", $"{Address}/players" }, (string[])start.Arguments[2]!);
     }
 
     [Fact]

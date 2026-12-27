@@ -1,0 +1,76 @@
+@inject IMediator Mediator
+@inject Toasts Toasts
+
+@if (Tool.Visibility == ToolVisibility.Public)
+{
+    <ToolFact Label="@L["In the directory"]">
+        <ChildContent><SaidWords Said="@(new Said(L["Listed since {0}."], Tool.ApprovedAt, TimeStyle.Date))" /></ChildContent>
+        <Note>@HowOftenItWasPressed</Note>
+    </ToolFact>
+}
+else if (Tool.Visibility == ToolVisibility.PendingApproval && IsMine)
+{
+    <ToolFact Label="@L["Review"]">
+        <ChildContent><b>@L["Waiting on a human — give them a nudge"]</b></ChildContent>
+        <Note>@L["DrMurloc hears about it from you, on Discord. Until it’s approved it isn’t in the directory. Everything else keeps working, and you can still change what’s here."]</Note>
+    </ToolFact>
+    <Actions><Button Size="LibrarySize.Small" Icon="IconName.Discord" Href="@CommunityToolLinks.PiuScoresDiscord" target="_blank" rel="noopener">@L["Message DrMurloc on Discord"]</Button></Actions>
+}
+else if (Tool.Visibility == ToolVisibility.PendingApproval)
+{
+    <ToolFact Label="@L["Review"]">
+        <ChildContent><b>@L["It’s in your queue"]</b></ChildContent>
+        <Note><TextLink Href="/Admin/CommunityTools">@L["Tool Review"]</TextLink></Note>
+    </ToolFact>
+}
+else
+{
+    <ToolFact Label="@L["Review"]">@L["DrMurloc looks at every tool before it’s listed."]@if (IsMine) {@(" ")@L["This opens Discord and puts yours in the review queue."]}</ToolFact>
+    <div>
+        @if (IsMine)
+        {
+            <span class="tp-asks" @onclick="AskAsync"><Button Kind="@Looks" Icon="IconName.Discord" Href="@CommunityToolLinks.PiuScoresDiscord" target="_blank" rel="noopener" Busy="_isAsking" Disabled="IsOff" Why="@Why">@L["Message DrMurloc on Discord"]</Button></span>
+        }
+        else
+        {
+            <Button Kind="@Looks" Busy="_isAsking" Disabled="IsOff" Why="@Why" OnClick="AskAsync">@L["Put it in your queue"]</Button>
+        }
+    </div>
+}
+
+@code {
+    private bool _isAsking;
+
+    [CascadingParameter] public ToolPage Page { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string? StillOpen { get; set; }
+
+    [Parameter] [EditorRequired] public bool IsSaved { get; set; }
+
+    private ToolRecord Tool => Page.Standing.Tool;
+
+    private bool IsMine => Page.Standing.IsMine;
+
+    private bool IsOff => StillOpen != null || !IsSaved;
+
+    private string Why => StillOpen is { } missing ? L["Still open: {0}", missing] : L["Save first."];
+
+    private Kind Looks => IsSaved ? Kind.Primary : Kind.Secondary;
+
+    private string HowOftenItWasPressed => (Page.Standing.IsOnlyASite, Page.Answers.Clicks) switch
+    {
+        (true, 1) => L["Players have pressed Visit or its source code {0} time, counting every time it was listed.", 1],
+        (true, var clicks) => L["Players have pressed Visit or its source code {0} times, counting every time it was listed.", clicks.ToString("N0")],
+        (_, 1) => L["Players have pressed its source code {0} time, counting every time it was listed.", 1],
+        var (_, clicks) => L["Players have pressed its source code {0} times, counting every time it was listed.", clicks.ToString("N0")]
+    };
+
+    private async Task AskAsync()
+    {
+        if (IsOff || _isAsking) return;
+        _isAsking = true;
+        var isAsked = await Page.WorksAsync(() => Mediator.Send(new RequestToolListingCommand(Tool.Id)));
+        _isAsking = false;
+        if (isAsked) Toasts.Say(L["It’s in the review queue"]);
+    }
+}
