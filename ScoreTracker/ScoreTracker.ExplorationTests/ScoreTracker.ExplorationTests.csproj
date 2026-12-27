@@ -4,8 +4,8 @@
        feature suite. It exists so live pages can be crawled (read-only unless the owner asks
        for a mutation), files downloaded, and formulas tried against real data/images. It is
        named in NO azure-pipelines.yml `dotnet test` step, so it never runs in CI; it builds
-       with the solution and is excluded from Sonar analysis. No Testcontainers/Respawn — these
-       tests talk to real external sites, not an ephemeral DB. -->
+       with the solution. No Testcontainers/Respawn — these tests talk to real external sites,
+       not an ephemeral DB. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
