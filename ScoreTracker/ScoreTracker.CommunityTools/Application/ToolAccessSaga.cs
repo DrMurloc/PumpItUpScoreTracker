@@ -13,7 +13,7 @@ internal sealed class ToolAccessSaga :
     IRequestHandler<BlockToolCommand>,
     IRequestHandler<SetShareWithAllToolsCommand>,
     IRequestHandler<GetMyToolConnectionsQuery, IReadOnlyList<PlayerToolConnectionRecord>>,
-    IRequestHandler<GetToolsReadingMeQuery, IReadOnlyList<string>>,
+    IRequestHandler<GetToolsReadingMeQuery, ToolsReadingMe>,
     IRequestHandler<GetShareWithAllToolsQuery, bool>,
     IRequestHandler<GetPublicToolsQuery, IReadOnlyList<PublicToolRecord>>,
     IRequestHandler<GetToolReadablePlayersQuery, IReadOnlyList<Guid>>,
@@ -92,11 +92,14 @@ internal sealed class ToolAccessSaga :
         return result.OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
-    public async Task<IReadOnlyList<string>> Handle(GetToolsReadingMeQuery request,
-        CancellationToken cancellationToken)
+    public async Task<ToolsReadingMe> Handle(GetToolsReadingMeQuery request, CancellationToken cancellationToken)
     {
-        var toolIds = await _reach.ToolIdsReading(_currentUser.User.Id, cancellationToken);
-        return (await _tools.GetNames(toolIds, cancellationToken)).Order(StringComparer.OrdinalIgnoreCase).ToArray();
+        var reading = await _reach.ToolsReading(_currentUser.User.Id, cancellationToken);
+        var toolIds = reading.DirectToolIds.Union(reading.PooledTools.Select(t => t.ToolId)).ToArray();
+        return new ToolsReadingMe(reading.SharesWithAllTools, (await _tools.GetNames(toolIds, cancellationToken))
+            .Select(tool => new ToolReadingMe(tool.Value, reading.DirectToolIds.Contains(tool.Key)))
+            .OrderByDescending(tool => tool.IsConnectedByMe).ThenBy(tool => tool.Name, StringComparer.OrdinalIgnoreCase)
+            .ToArray());
     }
 
     public async Task<bool> Handle(GetShareWithAllToolsQuery request, CancellationToken cancellationToken)

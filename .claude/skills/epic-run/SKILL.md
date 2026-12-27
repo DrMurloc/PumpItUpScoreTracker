@@ -62,7 +62,7 @@ One builder makes every fix on the last ticket's pull request, and brings the sp
 
 **After a run in the cloud,** the last pull request stays a draft until a session on the owner's computer has gone through heading 3, once, on the local copy of production. What it finds gets the same question as any other line, and its fixes go on that pull request.
 
-**The report** opens with a numbered list of what the owner has to do: the pull requests, in the order to merge them, then what to run after the deploy. After that: what to try in production, once as the owner and once signed out, where nothing may look new; the calls the run made that a player would notice; how many lines were dropped; and any bug it came across that players already hit today. Those bugs stay on the wrap-up: nobody builds one, or offers to, unless the owner picks it. The questions come last, numbered, each with a recommendation. No ideas.
+**The report** opens with a numbered list of what the owner has to do: the pull requests, in the order to merge them, then what to run after the deploy. After that: what to try in production, once as the owner and once signed out, where nothing may look new; the calls the run made that a player would notice; how many lines were dropped; and any bug it came across that players already hit before the run, unless the run itself fixes it. Those bugs go on the wrap-up and nowhere else: nobody brings one up in the chat, builds one, or offers to, unless the owner picks it. The questions come last, numbered, each with a recommendation. No ideas.
 
 ## Going live
 

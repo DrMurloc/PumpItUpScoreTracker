@@ -33,7 +33,9 @@ public static class AccountSettings
         })
     };
 
-    private static readonly AccountSetting[] All = Groups.SelectMany(group => group.Settings).ToArray();
+    private static readonly AccountSetting[] BehindAnother = { UndoSetting.Setting };
+
+    private static readonly AccountSetting[] All = Groups.SelectMany(group => group.Settings).Concat(BehindAnother).ToArray();
 
     public static readonly AccountSetting First = All.First(setting => setting.Part != null);
 

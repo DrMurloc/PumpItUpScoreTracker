@@ -180,8 +180,8 @@ public sealed class AccountPageTests : AccountTestBase
         var ways = page.FindAll(".ac-list a.title").ToDictionary(a => a.Closest("li")!.GetAttribute("data-row")!, a => a.GetAttribute("href"));
         Assert.Equal(new Dictionary<string, string?>
         {
-            ["name"] = "/Account?tab=profile", ["visibility"] = "/Account?tab=profile", ["tools"] = "/Account?tab=profile", ["peers"] = "/Account?tab=peers", ["colors"] = "/Account?tab=peers",
-            ["hardmode"] = "/Account?tab=profile", ["rise"] = "/Account?tab=profile", ["data"] = "/Account?tab=profile", ["signin"] = "/Account?tab=signin"
+            ["peers"] = "/Account?tab=peers", ["colors"] = "/Account?tab=peers",
+            ["hardmode"] = "/Account?tab=profile", ["rise"] = "/Account?tab=profile", ["signin"] = "/Account?tab=signin"
         }, ways);
     }
 
@@ -191,7 +191,7 @@ public sealed class AccountPageTests : AccountTestBase
     public async Task PressingARowOpensItsSettingAndHandsTheBrowserItsAddress()
     {
         var page = Open();
-        Assert.Equal(new[] { "theme" }, OpenRows(page));
+        Assert.Equal(new[] { "name" }, OpenRows(page));
 
         await page.Find("[data-row=language] button.title").ClickAsync(new MouseEventArgs());
 
@@ -261,33 +261,43 @@ public sealed class AccountPageTests : AccountTestBase
         await page.InvokeAsync(() => account.Instance.Turned(false, false));
         Assert.Empty(OpenRows(page));
         await page.InvokeAsync(() => account.Instance.Turned(true, true));
-        Assert.Equal(new[] { "theme" }, OpenRows(page));
+        Assert.Equal(new[] { "name" }, OpenRows(page));
     }
 
-    [Theory]
+    [Fact]
     [Trait("Verifies", "ACCOUNT-021")]
-    [InlineData(MixEnum.Phoenix2, 112, "On the PUMBILITY leaderboard", "112|16,821")]
-    [InlineData(MixEnum.XX, 7, "On the Net Score leaderboard", "7|463,118,204")]
-    [InlineData(MixEnum.Phoenix2, null, "On the PUMBILITY leaderboard", "–|")]
-    public void OnANarrowPageYourRowOnTheLeaderboardStandsAboveTheList(MixEnum mix, int? place, string heading, string row)
+    public async Task OnANarrowPageYouStandOnTheLeaderboardAboveTheListAndChangeOpensYourName()
     {
-        UiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(mix);
-        var figures = mix == MixEnum.XX
-            ? new PlayerFigures { Legacy = new LegacyScoreTotals(MyId, 463_118_204, 400, 412, 390, 38, 104, 121, 88) }
-            : new PlayerFigures { Pumbility = 16_821.4, CompetitiveLevel = 21.63, ChartsPassed = 2198 };
-        IStandOnTheBoard(place, place == null ? null : figures);
-        Mediator.Setup(m => m.Send(It.IsAny<GetCountryImagesQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<Name, Uri> { [Name.From("Brazil")] = new("https://example.invalid/brazil.png") });
+        Board = Board with
+        {
+            Above = new[] { Row(111, "Tomas", new PlayerFigures { Pumbility = 17_764 }) }, Place = 112, Yours = new PlayerFigures { Pumbility = 17_738.4 },
+            Below = new[] { Row(113, "KESTREL9", new PlayerFigures { Pumbility = 17_709 }) }
+        };
         TheWindowIs(wide: false);
 
         var page = Open();
 
         var card = page.Find(".ac-mine");
-        Mediator.Verify(m => m.Send(new GetLeaderboardQuery(mix), It.IsAny<CancellationToken>()), Times.Once);
-        Assert.Equal(heading, card.QuerySelector("figcaption b")!.TextContent);
-        Assert.Equal(row, $"{card.QuerySelector(".place")!.TextContent}|{card.QuerySelectorAll(".cell")[^1].ChildNodes.OfType<IText>().LastOrDefault()?.TextContent.Trim()}");
-        Assert.Equal("https://example.invalid/brazil.png", card.QuerySelector(".flag")!.GetAttribute("src"));
-        Assert.Equal(("/Account?tab=profile", "Account: Change"), (card.QuerySelector("a")!.GetAttribute("href"), card.QuerySelector("a")!.TextContent.Trim()));
+        Assert.Equal("On the PUMBILITY leaderboard", card.QuerySelector("figcaption b")!.TextContent);
+        Assert.Equal(new[] { "111 Tomas", "112 NIGHTJAR", "113 KESTREL9" }, card.QuerySelectorAll(".row").Select(row => $"{row.QuerySelector(".place")!.TextContent} {row.QuerySelector(".name")!.TextContent}"));
+        Assert.Equal(("Your place is from the scores you uploaded.", "/UploadPhoenixScores"), (card.QuerySelector(".ac-from p")!.TextContent.Trim(), card.QuerySelector(".ac-from > a")!.GetAttribute("href")));
+        Assert.Empty(OpenRows(page));
+
+        var change = page.Find(".ac-cover");
+        Assert.Equal(("Change your name, picture and country", "Account: Change"), (change.GetAttribute("aria-label"), change.TextContent.Trim()));
+        await change.ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(new[] { "name" }, OpenRows(page));
+        Assert.Contains("/Account?open=name", Assert.Single(Script.Invocations["show"]).Arguments[0]!.ToString());
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-022")]
+    public void OnAWidePageNobodyAsksForTheCardOfANarrowOne()
+    {
+        Open("/Account?open=api");
+
+        Assert.DoesNotContain(Mediator.Invocations, call => call.Arguments[0] is GetBoardAroundYouQuery);
     }
 
     [Fact]
@@ -309,6 +319,21 @@ public sealed class AccountPageTests : AccountTestBase
         Assert.Empty(page.FindAll(".ac-notices"));
         Assert.Equal("Public, so everyone", Answer(page, "visibility"));
         Assert.Contains(JSInterop.Invocations, call => call.Identifier == "PIU.toast" && $"{call.Arguments[1]}".Contains("Your account will not be deleted"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-023")]
+    public async Task ADeletionThatCouldNotBeCancelledIsSaidAndItsNoticeStays()
+    {
+        Leaving = new PendingAccountDeletion(DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch.AddDays(9));
+        Mediator.Setup(m => m.Send(It.IsAny<CancelAccountDeletionCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException());
+        var page = Open();
+
+        await page.Find(".ac-notices button").ClickAsync(new MouseEventArgs());
+
+        Assert.Contains(JSInterop.Invocations, call => call.Identifier == "PIU.toast" && $"{call.Arguments[1]}".Contains("That didn’t work."));
+        Assert.DoesNotContain(JSInterop.Invocations, call => call.Identifier == "PIU.toast" && $"{call.Arguments[1]}".Contains("will not be deleted"));
+        Assert.Null(page.Find(".ac-notices button").GetAttribute("aria-busy"));
     }
 
     [Fact]
@@ -376,12 +401,11 @@ public sealed class AccountPageTests : AccountTestBase
     [Theory]
     [InlineData(FeatureState.Dark)]
     [InlineData(FeatureState.Live)]
-    public void MergingUndoingAndDeletingAreTodaysPagesUntilTheirSettingsHaveAWindow(FeatureState state)
+    public void MergingAndDeletingAreTodaysPagesUntilTheirSettingsHaveAWindow(FeatureState state)
     {
         Toggles.Set(FeatureToggle.AccountPage, state);
 
         Assert.Contains("Choose the account to merge with", RenderComponent<AccountMerge>().Markup);
-        Assert.Contains("Nothing to undo yet", RenderComponent<DataUndo>().Markup);
         Assert.Contains("No — I want to permanently delete data.", RenderComponent<DataDelete>().Markup);
     }
 }

@@ -1,8 +1,144 @@
+@using ScoreTracker.CommunityTools.Contracts.Commands
+@using ScoreTracker.CommunityTools.Contracts.Queries
+@using ScoreTracker.Leaderboards.Contracts
+@inject IMediator Mediator
+
+<p class="ac-lede">@L["Your scores, your page and your place on the boards."]</p>
+<SettingWindow Heading="@Heading" SaysWhoSees="false" Live="true" Follows="true">
+    <AroundYou You="Me" Mix="Account.Answers.Mix" Eyes="_eyes" IsPublic="Picked">
+        <Over Context="board">
+            <div class="ac-eyes">
+                <span aria-hidden="true">@L["Seen by"]</span>
+                <Segmented T="BorrowedEyes" aria-label="@L["Seen by"]" Size="LibrarySize.Small" Items="@EyesAmong(board?.Communities ?? [])" Value="_eyes" ValueChanged="eyes => _eyes = eyes" />
+            </div>
+        </Over>
+    </AroundYou>
+</SettingWindow>
+<div class="ac-cards">
+    <ChoiceCards T="bool" aria-label="@L["Who can see you"]" PerLine="2" Value="Picked" ValueChanged="Pick" Items="Cards" />
+</div>
+@if (Picked == Me.IsPublic)
+{
+    <p class="ac-note">@L["Pick the other one to see what would change. Nothing changes until you say so."]</p>
+}
+else
+{
+    <section class="ac-ask">
+        <h3>@(Picked ? L["Going public"] : L["Going private"])</h3>
+        <ul>
+            @foreach (var (icon, words) in WhatFollows)
+            {
+                <li><Icon Name="icon" /><span>@words</span></li>
+            }
+        </ul>
+        <div class="ac-acts">
+            <Button Kind="Kind.Primary" OnClick="GoAsync">@(Picked ? L["Make Public"] : L["Make Private"])</Button>
+            <Button Kind="Kind.Quiet" OnClick="() => Pick(Me.IsPublic)">@(Picked ? L["Stay private"] : L["Stay public"])</Button>
+        </div>
+    </section>
+}
+
+<style>
+    .ac-eyes { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .625rem; font-size: var(--type-note); color: var(--mix-ink-muted); }
+    .ac-cards .piu-card-choice { align-content: start; }
+    .ac-cards .piu-card-choice > b + span { display: none; }
+    .ac-cards .piu-card-choice > .picture { grid-area: 1 / 3; margin: 0; }
+</style>
+
 @code {
     public static readonly AccountSetting Setting = new("visibility", l => l["Who can see you"])
     {
+        Part = typeof(VisibilitySetting),
         Tab = "profile",
         Answer = (answers, l) => answers.User.IsPublic ? l["Public, so everyone"] : l["Account: Private"],
         Picture = answers => @<Icon Name="@(answers.User.IsPublic ? IconName.OfficialPlace : IconName.Private)" />
     };
+
+    private BorrowedEyes _eyes = BorrowedEyes.Anyone;
+    private bool? _draft;
+
+    [CascadingParameter] public AccountPage Page { get; set; } = null!;
+
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    [Parameter] public bool StartsPublic { get; set; }
+
+    private User Me => Account.Answers.User;
+
+    private bool Picked => _draft ?? Me.IsPublic;
+
+    private string Heading
+    {
+        get
+        {
+            var board = AroundYou.NameOf(Account.Answers.Mix, L);
+            return _eyes.Whose switch
+            {
+                WhoseEyes.Community => L["The {0} leaderboard, as {1} sees it", board, _eyes.Community!],
+                WhoseEyes.You => L["The {0} leaderboard, as you see it", board],
+                _ => L["The {0} leaderboard, as anyone sees it", board]
+            };
+        }
+    }
+
+    private IReadOnlyList<Choice<bool>> Cards =>
+    [
+        new(true, L["Public"]) { Note = L["Everyone, signed in or not."], Picture = Me.IsPublic ? Now : null },
+        new(false, L["Account: Private"]) { Note = L["Only you, members of your communities, and players who have you as a rival."], Picture = Me.IsPublic ? null : Now }
+    ];
+
+    private RenderFragment Now => @<text>@L["Now"]</text>;
+
+    private IEnumerable<(IconName Icon, string Words)> WhatFollows
+    {
+        get
+        {
+            if (Picked)
+                return
+                [
+                    (IconName.OfficialPlace, L["Anyone can open your page and see your scores and progress."]), (IconName.Communities, L["You join the World community."]),
+                    (IconName.CommunityTools, L["Community tools can read your scores. You can turn that off right after."]), (IconName.Sessions, L["If you were public before, whoever followed you sees your progress again."])
+                ];
+
+            var (stop, goOn) = (Account.Answers.Tools.Count(tool => !tool.IsConnectedByMe), Account.Answers.Tools.Count(tool => tool.IsConnectedByMe));
+            (IconName, string)[] tools = stop == 0 ? [] : [(IconName.CommunityTools, $"{(stop == 1 ? L["{0} tool stops reading your scores.", 1] : L["{0} tools stop reading your scores.", stop])} {goOn switch
+            {
+                0 => "",
+                1 => L["The one you connected yourself goes on."],
+                _ => L["The {0} you connected yourself go on.", goOn]
+            }}".TrimEnd())];
+            return
+            [
+                (IconName.Private, L["Your scores and progress stop showing to everyone else."]), (IconName.Rivals, L["Members of your communities and players who have you as a rival still see you."]),
+                (IconName.Communities, L["You leave the World community."]), .. tools
+            ];
+        }
+    }
+
+    protected override void OnInitialized() => _draft = StartsPublic ? true : null;
+
+    private IReadOnlyList<Choice<BorrowedEyes>> EyesAmong(IEnumerable<ScoreTracker.SharedKernel.ValueTypes.Name> communities) =>
+        [new(BorrowedEyes.Anyone, L["Anyone"]), .. communities.Select(community => new Choice<BorrowedEyes>(BorrowedEyes.Of(community), community)), new(BorrowedEyes.You, L["You"])];
+
+    private void Pick(bool isPublic) => (_draft, _eyes) = (isPublic == Me.IsPublic ? null : isPublic, BorrowedEyes.Anyone);
+
+    private async Task GoAsync()
+    {
+        var isPublic = Picked;
+        if (!await Account.SaveWithoutUndoAsync(Account.Answers with { User = Me with { IsPublic = isPublic } }, SaveWhoSeesAsync)) return;
+        _draft = null;
+        await Account.SaveWithoutUndoAsync(Account.Answers with { SharesWithAllTools = isPublic }, SaveSharingAsync, isPublic ? L["Account made Public"] : L["Account made Private"]);
+    }
+
+    private async Task<AccountAnswers> SaveWhoSeesAsync(AccountAnswers answers)
+    {
+        await Page.SaveAsync(answers.User);
+        return answers;
+    }
+
+    private async Task<AccountAnswers> SaveSharingAsync(AccountAnswers answers)
+    {
+        await Mediator.Send(new SetShareWithAllToolsCommand(answers.SharesWithAllTools));
+        return answers.With(await Mediator.Send(new GetToolsReadingMeQuery()));
+    }
 }

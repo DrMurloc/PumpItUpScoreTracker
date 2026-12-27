@@ -1,9 +1,15 @@
 const LIST = '/Account', wide = matchMedia('(min-width: 700px)');
-const CONTROL = '.ac-pane :is(input:checked, input, select, button:not([data-undo]))';
-let server, sheet, first, open, watches, isUndone = false;
+const CONTROL = '.ac-pane :is(input:checked, input, select, button:not([data-undo])):not([inert] *)';
+const CALM = matchMedia('(prefers-reduced-motion: reduce)');
+let server, sheet, first, open, watches, isUndone = false, isDeep = false;
 
 const write = address => history.replaceState(history.state, '', address);
+const isBehind = setting => !!setting && setting.row !== setting.name;
+const heading = () => sheet.querySelector('.head .piu-h2');
+const isNowhere = () => [document.body, sheet].includes(document.activeElement);
 const inTheSheet = () => sheet.contains(document.activeElement) ? document.activeElement : null;
+
+const wayTo = name => [...document.querySelectorAll(`[data-opens="${name}"], .ac-list [data-row="${name}"] .title`)].find(way => way.getClientRects().length > 0);
 
 function pullUp() {
   const at = inTheSheet();
@@ -38,9 +44,9 @@ function turned() {
 
 async function closed() {
   if (wide.matches || !open) return;
-  const { name } = open;
+  const { row } = open;
   open = null;
-  document.querySelector(`.ac-list [data-row="${name}"] .title`)?.focus({ preventScroll: true });
+  wayTo(row)?.focus({ preventScroll: true });
   await Promise.allSettled(sheet.getAnimations().map(fade => fade.finished));
   if (!open) server.invokeMethodAsync('Closed');
 }
@@ -59,6 +65,31 @@ function goOnAfterUndo() {
   sheet.querySelector(CONTROL)?.focus({ preventScroll: true });
 }
 
+function goOnWithoutWhatWasPressed(changes) {
+  const gone = part => changes.flatMap(({ removedNodes }) => [...removedNodes]).find(each => each.matches?.(part));
+  if (!open || !isNowhere()) return;
+  let next = null;
+  if (gone('.ac-pane')) next = wide.matches && !isDeep ? wayTo(open.name) : heading();
+  else if (gone('.ac-ask')) next = sheet.querySelector('.ac-cards input:checked') ?? heading();
+  else if (gone('[data-more]')) next = sheet.querySelectorAll('.ac-every .title')[gone('[data-more]').dataset.more];
+  next?.focus({ preventScroll: true });
+}
+
+function bringUp(question) {
+  const behavior = CALM.matches ? 'auto' : 'smooth';
+  if (!question.matches('[data-from-the-top]')) {
+    question.scrollIntoView({ block: 'nearest', behavior });
+    return;
+  }
+
+  (wide.matches ? window : sheet.querySelector(':scope > .body')).scrollTo({ top: 0, behavior });
+  if (document.activeElement.closest('.ac-every')) question.querySelector('h3').focus({ preventScroll: true });
+}
+
+function showTheQuestion(changes) {
+  for (const { addedNodes } of changes) for (const added of addedNodes) if (added.matches?.('.ac-ask')) bringUp(added);
+}
+
 export function start(account, pageId, sheetId, usual, asked) {
   server = account;
   first = usual;
@@ -66,15 +97,16 @@ export function start(account, pageId, sheetId, usual, asked) {
   sheet.addEventListener('close', closed);
   sheet.addEventListener('click', e => { isUndone ||= !!e.target.closest('[data-undo]'); });
   wide.addEventListener('change', turned);
-  watches = [new MutationObserver(dress), new MutationObserver(goOnAfterUndo)];
+  watches = [new MutationObserver(dress), new MutationObserver(goOnAfterUndo), new MutationObserver(goOnWithoutWhatWasPressed), new MutationObserver(showTheQuestion)];
   watches[0].observe(document.getElementById(pageId), { attributeFilter: ['data-mix'], attributeOldValue: true });
-  watches[1].observe(sheet, { subtree: true, childList: true });
+  for (const watch of watches.slice(1)) watch.observe(sheet, { subtree: true, childList: true });
   open = asked ? { ...asked, isAsked: true } : wide.matches ? first : null;
   if (asked && !wide.matches) pullUp();
   return wide.matches;
 }
 
 export function show(setting) {
+  isDeep = isBehind(open) || isBehind(setting);
   open = { ...setting, isAsked: true };
   if (wide.matches) {
     write(open.address);
@@ -83,6 +115,14 @@ export function show(setting) {
     pullUp();
     sheet.querySelector(':scope > .body').scrollTop = 0;
   }
+}
+
+export function wear(name) {
+  const menu = document.querySelector('.sh-bar [data-panel=own]'), face = document.querySelector('.sh-bar [data-panel=face]');
+  if (!menu || !face) return;
+  menu.setAttribute('aria-label', name);
+  face.setAttribute('aria-label', name);
+  for (const words of menu.querySelector('[data-own] > span:not(.piu-face)').childNodes) if (words.nodeType === Node.TEXT_NODE && words.nodeValue.trim()) words.nodeValue = name;
 }
 
 export function stop() {

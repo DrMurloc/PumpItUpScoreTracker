@@ -1,10 +1,131 @@
+@using System.Globalization
+@using ScoreTracker.ScoreLedger.Contracts
+@using ScoreTracker.ScoreLedger.Contracts.Queries
+@inject IMediator Mediator
+@inject IJSRuntime Browser
+
+<p class="ac-lede">@L["Take your scores with you, take one import back, or delete what’s here."]</p>
+<SettingWindow Heading="@L["Scores kept, by mix"]">
+    @if (_kept == null)
+    {
+        <Loading Skeleton="SkeletonShape.Text" Count="3" />
+    }
+    else if (_kept.Count == 0)
+    {
+        <div class="ac-none"><Icon Name="IconName.Table" /><p>@L["Nothing yet. Your first import fills this."]</p></div>
+    }
+    else
+    {
+        <dl class="ac-bars">
+            @foreach (var kept in _kept)
+            {
+                <div><dt><GameArt Art="ArtKind.Mix" Name="@kept.Mix.GetName()" /></dt><dd><i style="@LongAs(kept.ScoreCount)"></i><b>@kept.ScoreCount.ToString("N0")</b></dd></div>
+            }
+        </dl>
+    }
+</SettingWindow>
+<div class="ac-line">
+    <p><b>@L["Download your scores"]</b><small>@L["scores.csv, your best scores on {0}. Switch the mix in the top bar for another.", Account.Answers.Mix.GetName()]</small></p>
+    <Button Size="LibrarySize.Small" Icon="IconName.Download" Busy="_isDownloading" OnClick="DownloadAsync">@L["Download Scores"]</Button>
+</div>
+<div class="ac-line">
+    <p><b>@L["Scores from XX"]</b><small>@L["From a file: song, difficulty, letter grade."]</small></p>
+    <Button Size="LibrarySize.Small" Icon="IconName.Upload" Href="/UploadXXScores">@L["Upload XX Scores"]</Button>
+</div>
+<section class="ac-newest">
+    <h3 class="piu-eyebrow">@L["Undo an import"]</h3>
+    @if (_sessions == null)
+    {
+        <Loading Skeleton="SkeletonShape.Text" Count="Newest" />
+    }
+    else if (_sessions.Count == 0)
+    {
+        <p class="ac-note">@L["Nothing to undo yet. Every import and play session shows up here, and you can take any of them back."]</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var session in _sessions.Take(Newest))
+            {
+                <li class="ac-line" @key="session.Id">
+                    <p><b>@UndoSetting.NameOf(session, L)</b><small>@UndoSetting.WhatItBrought(session, L)</small></p>
+                    @if (session.CanUndo)
+                    {
+                        <Button Size="LibrarySize.Small" Icon="IconName.Undo" OnClick="() => UndoAsync(session.Id)">@L["Undo"]</Button>
+                    }
+                </li>
+            }
+        </ul>
+        <Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="() => UndoAsync()">@L["All {0} of them", _sessions.Count.ToString("N0")] <Icon Name="IconName.Next" /></Button>
+    }
+</section>
+<section class="ac-line ac-danger">
+    <p><b>@L["Delete"]</b><small>@L["Scores for one mix or all of them, or your whole account."]</small></p>
+    <Button Size="LibrarySize.Small" Tone="Tone.Danger" Icon="IconName.Delete" Href="/Account/Data/Delete">@L["Manage or delete my data"]</Button>
+</section>
+
+<style>
+    .ac-bars { display: grid; grid-template-columns: fit-content(9rem) minmax(0, 1fr); gap: .5rem .75rem; margin: 0; }
+    .ac-bars > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+    .ac-bars dt { display: grid; justify-items: center; min-width: 3.5rem; }
+    .ac-bars .piu-art { --art: 1.5rem; }
+    .ac-bars .piu-art[data-words] { height: auto; line-height: 1.2; white-space: normal; }
+    .ac-bars dd { display: flex; align-items: center; gap: .625rem; margin: 0; }
+    .ac-bars i { flex: none; width: calc(var(--share) * (100% - 4rem)); height: .75rem; border-radius: 2px; background: var(--mix-primary); }
+    .ac-bars b { font: 600 var(--type-lead)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+    .ac-newest { display: grid; gap: .25rem; justify-items: start; }
+    .ac-newest > .piu-loading { width: 100%; }
+    .ac-newest ul { width: 100%; margin: 0; padding: 0; list-style: none; }
+    .ac-newest li { padding: .5rem 0; }
+    .ac-newest li > p { flex-basis: 11rem; }
+    .ac-newest li + li { border-top: 1px solid var(--line); }
+    .ac-danger { padding: 1rem; border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); border-radius: var(--round-3); }
+</style>
+
 @code {
+    private const int Newest = 3;
+
     private static readonly int[] Bars = { 90, 70, 30 };
 
     public static readonly AccountSetting Setting = new("data", l => l["Account: Your data"])
     {
+        Part = typeof(DataSetting),
         Tab = "profile",
         Answer = (_, l) => l["Download, undo an import, delete"],
         Picture = _ => @<span class="ac-kept">@foreach (var bar in Bars) {<i style="width:@bar%"></i>}</span>
     };
+
+    private IReadOnlyList<MixScoreCount>? _kept;
+    private IReadOnlyList<ScoreSessionRecord>? _sessions;
+    private bool _isDownloading;
+
+    [CascadingParameter] public AccountPage Page { get; set; } = null!;
+
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    private Guid Me => Account.Answers.User.Id;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var keptRead = Mediator.Send(new GetMixesWithScoresQuery(Me));
+        _sessions = await Mediator.Send(new GetScoreSessionsQuery(Me));
+        _kept = (await keptRead).Where(mix => mix.ScoreCount > 0).OrderByDescending(mix => mix.ScoreCount).ToArray();
+    }
+
+    private string LongAs(int count) => string.Create(CultureInfo.InvariantCulture, $"--share:{(double)count / _kept![0].ScoreCount:0.####}");
+
+    private async Task DownloadAsync()
+    {
+        _isDownloading = true;
+        try
+        {
+            await OwnScoresFile.DownloadAsync(Mediator, Browser, Me, Account.Answers.Mix);
+        }
+        finally
+        {
+            _isDownloading = false;
+        }
+    }
+
+    private Task UndoAsync(Guid? import = null) => Page.OpenAsync(UndoSetting.Setting, import is { } id ? new Dictionary<string, object> { [nameof(UndoSetting.Import)] = id } : null);
 }

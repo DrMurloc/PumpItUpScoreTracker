@@ -30,7 +30,7 @@
         }
         <div class="ac-columns">
             <div class="ac-side">
-                <YourRow Me="Me" Mix="_mix" IsShown="@(_isWide == false && _account != null)" />
+                <YourCard Account="_account" Me="Me" IsNarrow="@(_isWide == false)" OnChange="() => OpenAsync(NameSetting.Setting)" />
                 <nav class="ac-list" aria-label="@L["Your settings"]">
                     @foreach (var group in AccountSettings.Groups)
                     {
@@ -48,17 +48,21 @@
                 <p class="ac-id"><span data-tip="@L["Used Primarily for debugging"]">@L["Id: {0}", Me.Id]</span><CopyButton IconOnly="true" Size="LibrarySize.Small" Label="@L["Copy your id"]" Text="@Me.Id.ToString()" Said="@L["Account: Copied to Clipboard!"]" /></p>
             </div>
             <div class="ac-stage">
-                <Dialog Id="@SheetId" Title="@(_open?.Title(L) ?? L["Account"])" Flush="true">
+                @if (_open?.Under is { } above)
+                {
+                    <button type="button" class="ac-up" @onclick="GoUpAsync"><Icon Name="IconName.Back" />@above.Title(L)</button>
+                }
+                <Dialog Id="@SheetId" Title="@(_open?.Title(L) ?? L["Account"])" Flush="true" OnBack="@(_open?.Under == null ? default : EventCallback.Factory.Create(this, GoUpAsync))" data-led="@(_open?.Under == null ? null : "")">
                     @if (_open is { } open)
                     {
-                        <section class="ac-pane" @key="open.Name">
-                            @if (_account == null)
+                        <section class="ac-pane" data-open="@open.Name" @key="open.Name">
+                            @if (_account == null || _isWide == null)
                             {
                                 <Loading Skeleton="SkeletonShape.Block" />
                             }
                             else
                             {
-                                <CascadingValue Value="_account"><DynamicComponent Type="open.Part!" /></CascadingValue>
+                                <CascadingValue Value="this" IsFixed="true"><CascadingValue Value="_account"><DynamicComponent Type="open.Part!" Parameters="_with" /></CascadingValue></CascadingValue>
                             }
                         </section>
                     }
@@ -74,6 +78,7 @@
 
     private AccountChanges? _account;
     private AccountSetting? _open;
+    private IDictionary<string, object>? _with;
     private MixEnum _mix;
     private bool? _isWide;
     private bool _isAsked;
@@ -108,14 +113,14 @@
     {
         _isWide = isWide;
         if (isWide) _open ??= AccountSettings.First;
-        else if (!isOpen) _open = null;
+        else if (!isOpen) (_open, _with) = (null, null);
         StateHasChanged();
     }
 
     [JSInvokable]
     public void Closed()
     {
-        _open = null;
+        (_open, _with) = (null, null);
         _account?.Leave();
         StateHasChanged();
     }
@@ -136,28 +141,39 @@
         }
     }
 
-    private async Task OpenAsync(AccountSetting setting)
+    public async Task OpenAsync(AccountSetting setting, IDictionary<string, object>? with = null)
     {
         if (setting != _open) _account!.Leave();
-        (_open, _isAsked) = (setting, true);
+        (_open, _isAsked, _with) = (setting, true, with);
         StateHasChanged();
         var script = await _script.Task;
         await script.InvokeVoidAsync("show", ForTheScript(setting));
     }
 
-    private static object ForTheScript(AccountSetting setting) => new { setting.Name, setting.Address };
+    private Task GoUpAsync() => OpenAsync(_open!.Under!);
+
+    public async Task SaveAsync(User me)
+    {
+        await Mediator.Send(new UpdateUserCommand(me.Name, me.IsPublic, me.Country));
+        await RefreshSignInAsync();
+        var script = await _script.Task;
+        await script.InvokeVoidAsync("wear", me.Name.ToString());
+    }
+
+    private async Task RefreshSignInAsync()
+    {
+        var login = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/helpers.js");
+        await login.InvokeVoidAsync("refreshLogin");
+    }
+
+    private static object ForTheScript(AccountSetting setting) => new { setting.Name, setting.Address, Row = setting.Row.Name };
 
     private async Task StayAsync()
     {
         _isStaying = true;
         try
         {
-            await Mediator.Send(new CancelAccountDeletionCommand(Me.Id));
-            var me = await Mediator.Send(new GetUserByIdQuery(Me.Id)) ?? Me;
-            _account!.Learn(await AccountAnswers.ReadAsync(me, _mix, Mediator));
-            Toasts.Say(L["Account: Your account will not be deleted"]);
-            var login = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/helpers.js");
-            await login.InvokeVoidAsync("refreshLogin");
+            if (await _account!.SaveWithoutUndoAsync(_account.Answers, CancelDeletionAsync)) Toasts.Say(L["Account: Your account will not be deleted"]);
         }
         finally
         {
@@ -165,10 +181,17 @@
         }
     }
 
+    private async Task<AccountAnswers> CancelDeletionAsync(AccountAnswers answers)
+    {
+        await Mediator.Send(new CancelAccountDeletionCommand(Me.Id));
+        await RefreshSignInAsync();
+        return await AccountAnswers.ReadAsync(await Mediator.Send(new GetUserByIdQuery(Me.Id)) ?? Me, _mix, Mediator);
+    }
+
     private RenderFragment RowOf(AccountSetting setting)
     {
         if (_account?.Answers is not { } answers) return @<ListRow @key="setting.Name" Title="" Load="Load.First" data-row="@setting.Name" />;
-        var isOpen = setting == _open;
+        var isOpen = setting == _open?.Row;
         return @<ListRow @key="setting.Name" Title="@setting.Title(L)" Load="Load.Ready" data-row="@setting.Name" data-open="@(isOpen ? "" : null)" aria-current="@(isOpen ? "true" : null)"
                          Href="@(setting.Part == null ? setting.Address : null)" OnClick="@(setting.Part == null ? default : EventCallback.Factory.Create(this, () => OpenAsync(setting)))">
             <Lead><span class="ac-pic">@setting.Picture(answers)</span></Lead>

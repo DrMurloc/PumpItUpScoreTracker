@@ -46,14 +46,14 @@ internal sealed class EFToolRepository : IToolRepository
         return await LoadTools(t => t.Visibility == name, cancellationToken);
     }
 
-    public async Task<IReadOnlyList<string>> GetNames(IReadOnlyCollection<Guid> toolIds,
+    public async Task<IReadOnlyDictionary<Guid, string>> GetNames(IReadOnlyCollection<Guid> toolIds,
         CancellationToken cancellationToken = default)
     {
-        if (toolIds.Count == 0) return Array.Empty<string>();
+        if (toolIds.Count == 0) return new Dictionary<Guid, string>();
 
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        return await database.Set<ToolEntity>().Where(t => toolIds.Contains(t.Id)).Select(t => t.Name)
-            .ToArrayAsync(cancellationToken);
+        return await database.Set<ToolEntity>().Where(t => toolIds.Contains(t.Id))
+            .ToDictionaryAsync(t => t.Id, t => t.Name, cancellationToken);
     }
 
     public async Task Save(Tool tool, CancellationToken cancellationToken = default)
@@ -262,7 +262,7 @@ internal sealed class EFToolRepository : IToolRepository
             .Where(t => !blocked.Contains(t.ToolId))
             .ToArray();
 
-        return new ToolsReaching(direct, pooled);
+        return new ToolsReaching(direct, pooled) { SharesWithAllTools = true };
     }
 
     public async Task<IReadOnlyList<Guid>> GetReadablePlayerIds(Guid toolId, bool takesPlayers,

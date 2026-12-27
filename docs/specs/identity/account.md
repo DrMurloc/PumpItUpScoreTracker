@@ -31,22 +31,22 @@ Logout button beside it that signs them out (see SIGNIN-011), and a visitor who 
 - **THEN** they are sent to `/Login`
 
 ### Requirement: ACCOUNT-003 The username is saved when it is changed
-The Username field MUST show the player's username and take up to 100 characters, and a change MUST be saved when the
-field is left, with the spaces at either end removed, saying "User Profile Up set to {name}". A username left blank or
-made only of spaces MUST NOT be saved, the page saying "Invalid Name". The field MUST be unavailable while an earlier
-save of the profile is still under way.
+The Username field MUST show the player's username, take up to 100 characters and carry the note "Most people use
+their game tag.". What is typed MUST show on the leaderboard in the window as it is typed (see ACCOUNT-024), and MUST
+be saved when the field is left, with the spaces at either end removed (see ACCOUNT-023). A username left blank or
+made only of spaces MUST NOT be saved: the field MUST go back to the saved one, the page saying "Enter a username".
 
 #### Scenario: a new username
 - **GIVEN** PlayerOne's username is "PlayerOne"
 - **WHEN** they change it to "  StepQueen " and leave the field
 - **THEN** their username is "StepQueen"
-- **AND** the page says "User Profile Up set to StepQueen"
+- **AND** the window's corner reads "Saved" with an "Undo"
 
 #### Scenario: a blank username
 - **GIVEN** PlayerOne's username is "PlayerOne"
 - **WHEN** they clear the field and leave it
-- **THEN** the page says "Invalid Name"
-- **AND** their username is still "PlayerOne"
+- **THEN** the page says "Enter a username"
+- **AND** their username is still "PlayerOne", in the field as well
 
 ### Requirement: ACCOUNT-004 A content-locked player cannot change their username
 For a content-locked account (see ACCOUNT-016) the Username field MUST be unavailable, captioned "Your account is
@@ -60,19 +60,19 @@ letter case MUST be refused; a save that changes only the country or Public MUST
 - **AND** their username is unchanged
 
 ### Requirement: ACCOUNT-005 The country is picked from the site's list
-The Country field MUST list the site's countries in name order, each with its flag, show the player's country or
-nothing, and save a pick, or a cleared field as no country, as soon as it is made.
+The Country field MUST list the site's countries in name order, each with its flag, and "No country", show the
+player's country or "No country", and save a pick as soon as it is made (see ACCOUNT-023).
 
 #### Scenario: clearing the country
 - **GIVEN** PlayerThree's country is set
-- **WHEN** they clear the Country field
+- **WHEN** they pick "No country"
 - **THEN** their account has no country
 
 ### Requirement: ACCOUNT-006 Each profile save announces the saved account
-Every save of the username, the country or Public - on the Profile tab or on `/Setup` - and every lock and unlock
-(see ACCOUNT-016) MUST publish `UserUpdatedEvent` carrying the account as it was just saved, as the table says; a
-merge and its undo publish it too (see MERGE-011, MERGE-015). World and the country communities answer it (see
-CMTY-012, CMTY-013).
+Every save of the username, the country or Public - on `/Account` or on `/Setup` - and every lock and unlock (see
+ACCOUNT-016) MUST publish `UserUpdatedEvent` carrying the account as it was just saved, as the table says; a merge and
+its undo publish it too (see MERGE-011, MERGE-015). World and the country communities answer it (see CMTY-012,
+CMTY-013).
 
 | `UserUpdatedEvent` field | Carries |
 |---|---|
@@ -82,7 +82,7 @@ CMTY-012, CMTY-013).
 
 #### Scenario: going public is announced
 - **GIVEN** PlayerFour's account is private
-- **WHEN** they make it public on the Profile tab
+- **WHEN** they make it public on `/Account`
 - **THEN** `UserUpdatedEvent` is published for PlayerFour with `IsPublic` true
 
 ### Requirement: ACCOUNT-007 The Profile tab carries the Hardmode switch
@@ -95,40 +95,53 @@ tab's number; how it saves is HARDMODE-014's, and what it shows and hides HARDMO
 - **THEN** it reads on and their Hardmode switch is saved on
 - **AND** the page does not reload
 
-### Requirement: ACCOUNT-008 The Public switch asks first
-The Public switch MUST show whether the account is public, and pressing it MUST open a dialog that changes nothing
-until confirmed, its text and button as the table says; Cancel MUST close it with the account as it was, and
-confirming MUST save the change and say "Account made Public" or "Account made Private". The switch decides who may
-see the player (see VISIBLE-002).
+### Requirement: ACCOUNT-008 Who can see you asks before it changes anything
+The setting MUST offer two cards, Public, "Everyone, signed in or not.", and Private, "Only you, members of your
+communities, and players who have you as a rival.", the one that holds marked "Now". Picking the other MUST change
+nothing yet: the window MUST show the leaderboard as it would be (see ACCOUNT-024), and under the cards the page MUST
+say what would follow, as the table says, with a button that does it and one that leaves the account as it is. Doing
+it MUST save the change and say "Account made Public" or "Account made Private". The setting decides who may see the
+player (see VISIBLE-002).
 
-| The account is | The dialog says | Its button |
+| Heading | What would follow | Its buttons |
 |---|---|---|
-| private | "Making your account public will make your scores and progress externally visible. You will be added to the World community as well.", then "If your account was previously public and you made it private, making it public again will make anyone following you able to see your progress again.", then "This also turns on sharing with community tools." | Make Public |
-| public | "Making your account private will make your scores and progress no longer be externally visible, even for anyone already following you. You will be removed from the World community." | Make Private |
-| public, sharing with all tools, with tools reading now | the line above, then "This also disconnects {n} community tools." with "Sharing with community tools needs a public profile, so it will be turned off. Tools you connected individually stay connected." | Make Private |
+| "Going public" | "Anyone can open your page and see your scores and progress.", "You join the World community.", "Community tools can read your scores. You can turn that off right after." and "If you were public before, whoever followed you sees your progress again." | "Make Public" and "Stay private" |
+| "Going private" | "Your scores and progress stop showing to everyone else.", "Members of your communities and players who have you as a rival still see you." and "You leave the World community."; while sharing with all tools lets tools read the player's scores, also "{n} tools stop reading your scores.", with "The {n} you connected yourself go on." when there are any | "Make Private" and "Stay public" |
 
 #### Scenario: changing your mind
-- **GIVEN** PlayerSix's account is private
-- **WHEN** they press the Public switch and then Cancel
-- **THEN** their account is still private
+- **GIVEN** PlayerSix's account is private, and they picked Public
+- **WHEN** they press "Stay private"
+- **THEN** their account is still private, and Private is the card marked "Now"
 
-### Requirement: ACCOUNT-009 Sharing with all tools follows the Public switch
-Making the profile public on `/Account` MUST turn sharing with all tools on, and making it private there MUST turn it
-off, which decides which tools may read the player (see SHARE-001). A public account's Profile tab MUST show the
-"Share my scores with community tools" switch, which saves at once and says "Community tools can read your scores" or
-"Community tools can no longer read your scores", with a chip "{n} tools reading now", n counting every tool that reads the player's scores, their own tools included
-(see SHARE-007), though the directory's strip leaves those out (see TOOLDIR-003), and a "See which" link to
-`/CommunityTools`; a private account's MUST show "Nothing is shared with tools" in its place, with a "Go public" button
-that opens the dialog of ACCOUNT-008 and a "Browse tools" link to `/CommunityTools`.
+#### Scenario: going private with tools reading
+- **GIVEN** PlayerSix is public and shares with all tools, which lets four tools read their scores, and connected two more themselves
+- **WHEN** they pick Private
+- **THEN** the page says "4 tools stop reading your scores." and "The 2 you connected yourself go on."
+
+### Requirement: ACCOUNT-009 Community tools, and sharing with all of them
+Going public on `/Account` MUST turn sharing with all tools on, and going private there MUST turn it off, which
+decides which tools may read the player (see SHARE-001). The setting's window, "Reading your scores now", MUST list
+every tool that reads the player's scores, their own tools included (see SHARE-007), though the directory's strip
+leaves those out (see TOOLDIR-003), each with "You connected it yourself" or "Through sharing with all tools", its
+corner reading "Tools, not players", and with none "No tool can read your scores.". For a public account the setting
+MUST offer the switch "Share my scores with community tools", saved at once (see ACCOUNT-023), and "See which", a link
+to `/CommunityTools`. For a private one it MUST say instead "Sharing with all tools needs a public profile" and "You
+can still connect to a single tool with an invite link from its maker. That works either way.", with "Go public",
+which opens Who can see you with Public picked (see ACCOUNT-008), and "Browse tools", a link to `/CommunityTools`.
 
 #### Scenario: going public turns sharing on
 - **GIVEN** PlayerSeven's account is private and not shared with all tools
-- **WHEN** they confirm Make Public
+- **WHEN** they go public
 - **THEN** their account is public and shared with all tools
-- **AND** the "Share my scores with community tools" switch shows on
+- **AND** the switch "Share my scores with community tools" is on
+
+#### Scenario: a private player presses Go public
+- **GIVEN** PlayerSeven's account is private and Community tools is open
+- **WHEN** they press "Go public"
+- **THEN** Who can see you opens with Public picked, and their account is still private
 
 ### Requirement: ACCOUNT-010 Download Scores writes the mix in view's records
-Under Your Data, Download Scores MUST download `scores.csv` for the mix in view, written as every CSV download is (see
+In Your data, Download Scores MUST download `scores.csv` for the mix in view, written as every CSV download is (see
 SHEET-016), with the rows and columns its scoring model gives, and an Upload XX Scores button MUST link to
 `/UploadXXScores` on every mix (see XXUP-001). The file holds the player's best scores on the mix in view only, never
 their play history and never another mix's: a player downloads each mix's records with that mix in view.
@@ -143,15 +156,6 @@ their play history and never another mix's: a player downloads each mix's record
 - **WHEN** they press Download Scores
 - **THEN** `scores.csv` downloads with the columns `Difficulty`, `Song`, `LetterGrade`, `IsBroken` and `Score`
 - **AND** the Gargoyle S17 row reads `S` and `False`, and the rows of charts they have no record on are blank
-
-### Requirement: ACCOUNT-011 The Danger Zone leads to Your Data: Delete
-The Profile tab MUST end in a "Danger Zone" card reading "Undo an import, delete scores for one mix or all of them, or
-delete your account." with a "Manage or delete my data" button to `/Account/Data/Delete`.
-
-#### Scenario: opening the delete page
-- **GIVEN** PlayerNine is on the Profile tab
-- **WHEN** they press "Manage or delete my data"
-- **THEN** `/Account/Data/Delete` opens
 
 ### Requirement: ACCOUNT-012 A scheduled deletion shows at the top of `/Account` with its Cancel
 While the player's account is scheduled for deletion (see DELDATA-013) the top of `/Account` MUST show "Your account
@@ -315,13 +319,18 @@ debugging", and a button that copies the id and says "Copied to Clipboard!".
 ### Requirement: ACCOUNT-020 The address that opens each setting
 `/Account` MUST open on the setting its address names, as the table says, a value read in any letter case, and
 pressing a row MUST put that setting's address in the browser's address bar. An address that names none, or a value
-the table does not list, MUST open the list, with the first setting that has no tab open beside it where there is room
-(see ACCOUNT-021). An address carrying a `linkResult` of `Linked`, `AlreadyLinked` or `Conflict` (see SIGNMETH-006)
-MUST open Ways to sign in whatever else it says.
+the table does not list, MUST open the list, with Your name and picture open beside it where there is room (see
+ACCOUNT-021). An address carrying a `linkResult` of `Linked`, `AlreadyLinked` or `Conflict` (see SIGNMETH-006) MUST
+open Ways to sign in whatever else it says.
 
 | Setting | Opened by | Stated by |
 |---|---|---|
-| Your name and picture, Who can see you, Community tools, Hardmode, RISE songs, Your data | `tab=profile`, the Profile tab | this spec, and AVATAR-004 |
+| Your name and picture | `open=name` | ACCOUNT-003, ACCOUNT-005, ACCOUNT-024 |
+| Who can see you | `open=visibility` | ACCOUNT-008, ACCOUNT-024 |
+| Community tools | `open=tools` | ACCOUNT-009 |
+| Hardmode, RISE songs | `tab=profile`, the Profile tab, which also holds the avatar | this spec, and AVATAR-004 |
+| Your data | `open=data` | ACCOUNT-010, ACCOUNT-025 |
+| Undo an import, in Your data | `open=undo`, `/Account/Data/Undo` | UNDO-005 |
 | Your peers, Score colors and glow | `tab=peers`, the Peers & score colors tab | PEERS-001 |
 | Site colors | `open=theme` | THEME-003 |
 | Language | `open=language` | LANG-007 |
@@ -389,3 +398,51 @@ not be saved MUST be said, and the setting MUST show what is saved. The changes 
 - **WHEN** they press "Undo"
 - **THEN** their Site colors read "Match Current Mix"
 - **AND** the corner reads "Put back"
+
+### Requirement: ACCOUNT-024 The leaderboard around you, as others see it
+The window of Your name and picture and of Who can see you MUST show the leaderboard the table names for the mix in
+view around the player: the two rows above theirs, their own, marked "You", and the two below, each with its place,
+name, flag, avatar and figures as that board has them. On Who can see you the player MUST be able to choose whose eyes
+it borrows: "Anyone", each community players made that they belong to, or "You". It MUST then show the players that
+viewer sees by VISIBLE-002, with the places that viewer would read; where the viewer does not see the player, their
+row MUST give way to "You aren't here for them". It MUST never name a player the signed-in player may not see
+themselves. Under the board Your name and picture MUST say where the place comes from, as the second table says, with
+"Import scores" to the mix's importer (see NAV-024).
+
+| The mix in view | The board |
+|---|---|
+| has PUMBILITY | PUMBILITY, with the playstyle, the charts passed and the competitive level where there is room |
+| scores by letter grades (see CATALOG-002) | Net Score, with the counts of SSS, SS, S and A where there is room |
+
+| The player | The line reads |
+|---|---|
+| is on the board through an official import | "Your place is from your last import, {date}." |
+| is on the board with no official import on the mix | "Your place is from the scores you uploaded." |
+| has scores, none on this mix | "You're not on this board yet. It starts with your first scores on {mix}.", their row standing without a place |
+| has no scores at all | "Your place and your PUMBILITY come with your first import.", with Net Score in its place on a mix that has that board |
+
+#### Scenario: a private player looks through a stranger's eyes
+- **GIVEN** PlayerTwenty is private and 112th on Phoenix 2's PUMBILITY board
+- **WHEN** they open Who can see you, which shows the board as "Anyone" sees it
+- **THEN** "You aren't here for them" stands where their row would be
+- **AND** the player under it has the 112th place
+
+#### Scenario: a community the player belongs to
+- **GIVEN** PlayerTwenty is private and a member of Example Crew, which players made
+- **WHEN** they choose Example Crew
+- **THEN** their own row is on the board
+
+### Requirement: ACCOUNT-025 Your data: what is kept, and the ways to take it, take it back or delete it
+The setting's window, "Scores kept, by mix", MUST show a bar for each mix the player holds records on, the most played
+first and as long as its count of records, with the count beside it, and with none "Nothing yet. Your first import
+fills this.". Under it the setting MUST offer, in this order, "Download Scores" and "Upload XX Scores" (see
+ACCOUNT-010), the player's three newest imports and play sessions as Undo an import lists them (see UNDO-005), each
+with an Undo that opens it there, "All {n} of them", which opens Undo an import, and "Manage or delete my data", which
+opens `/Account/Data/Delete`. With no stored session it MUST say "Nothing to undo yet. Every import and play session
+shows up here, and you can take any of them back." in their place.
+
+#### Scenario: undoing the newest import
+- **GIVEN** PlayerNine's newest stored session is an import on Phoenix 2
+- **WHEN** they press Undo beside it in Your data
+- **THEN** Undo an import opens with that import picked
+- **AND** nothing is undone yet
