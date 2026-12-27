@@ -3999,11 +3999,7 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .next .top{position:absolute;left:calc(var(--m) + 2.4rem);top:8.4rem;width:71rem;display:grid;grid-template-columns:minmax(0,1fr);gap:2.6rem}
 .next h2{max-height:24.6rem;font-size:14.2rem;line-height:.86}
 .next .tx{width:25rem;margin-left:.7rem;font-size:2.8rem;line-height:1.16}
-.next .v-count{color:var(--gold)}
 .next .lane{left:calc(var(--m) + 28.4rem);bottom:2.8rem;width:46rem}
-.next .who{position:absolute;left:var(--ex);bottom:var(--ey);width:7.6rem;translate:-50%}
-.next .who .fig{width:100%;color:var(--gold)}
-.next .who .num{position:absolute;left:50.5%;top:9%;height:26%;translate:-50%}
 @media (max-aspect-ratio:3/4){
 .next .top{left:1.6rem;right:1.4rem;top:7.8rem;width:auto;gap:calc(var(--screen) * .022)}
 .next h2{max-height:calc(var(--screen) - 53rem);font-size:12.4rem}
@@ -4016,13 +4012,10 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .next .top{left:calc(var(--m) + 4rem);width:calc(var(--w) - 8rem);gap:3rem}
 .next h2{max-height:27.6rem;font-size:16.4rem}
 .next .tx{width:calc(var(--w) * .4);font-size:3.6rem}
-.next .met h2:not(:lang(en-US)){width:calc(var(--w) * .97 - 36rem)}
 .next .lane{left:calc(var(--m) + var(--w) * .97 - 52rem);bottom:3rem;width:52rem}
-.next .who{width:8rem}
 }
-.next.wait .tx,.next.wait .who{opacity:0}
+.next.wait .tx{opacity:0}
 .next.in .tx{animation:rise .24s .3s both}
-.next.in .who{animation:rise .24s .6s both}
 
 .empty .top{position:absolute;left:calc(var(--m) + 2rem);top:8rem;width:71rem}
 .empty h2{font-size:17rem;line-height:.82;text-wrap:wrap}

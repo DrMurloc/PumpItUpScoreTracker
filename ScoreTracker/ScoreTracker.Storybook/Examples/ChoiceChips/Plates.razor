@@ -1,0 +1,8 @@
+<ChoiceChips Label="Plate" Items="_plates" Values="_picked" AllAndNone="true" />
+
+@code {
+    private static readonly Choice<PhoenixPlate>[] _plates = Enum.GetValues<PhoenixPlate>().OrderDescending()
+        .Select(plate => new Choice<PhoenixPlate>(plate, plate.GetName()) { Picture = @<GameArt Art="ArtKind.Plate" Name="@plate.GetName()" Mix="MixEnum.Phoenix2" Hidden="true" /> }).ToArray();
+
+    private static readonly IReadOnlySet<PhoenixPlate> _picked = new HashSet<PhoenixPlate> { PhoenixPlate.PerfectGame, PhoenixPlate.UltimateGame, PhoenixPlate.ExtremeGame };
+}

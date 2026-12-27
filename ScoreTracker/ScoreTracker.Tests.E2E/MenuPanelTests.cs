@@ -11,12 +11,6 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
 {
     private static readonly LocatorAssertionsToBeVisibleOptions OnceConnected = new() { Timeout = 60_000 };
 
-    private static readonly string[] OnlyOfThePanel =
-        { "shell-panel", "shell-recents", "shell-tally", "src=\"js/site-search", "_content/ScoreTracker.Components", "data-panel", "/Search/", "piu-" };
-
-    private static readonly string[] OnlyOfTodaysShell =
-        { "class=\"shell-appbar", "class=\"bottom-nav", "data-more-sheet", "data-search-sheet", "src=\"js/nav." };
-
     private IBrowserContext _browser = null!;
     private IPage _page = null!;
 
@@ -25,7 +19,6 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
         await fixture.ResetDatabaseAsync();
         await fixture.Seed.SeedPhoenixChartAsync("Conflict", 20, "Single");
         await fixture.Seed.SeedPhoenix2ChartAsync("Gargoyle", 22, "Double");
-        await fixture.Seed.SeedToggleAsync("MenuPanel", "SemiDark");
         _browser = await fixture.NewBrowserContextAsync();
         _page = await _browser.NewPageAsync();
     }
@@ -43,23 +36,6 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
             userId.ToString());
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    [Trait("Verifies", "TOGGLE-003")]
-    public async Task WhileItIsHiddenAnotherPlayersPageHasNothingOfIt(bool isSignedIn)
-    {
-        if (isSignedIn) await SignInAsync(await fixture.Seed.SeedUserAsync("PLAYERONE"));
-
-        foreach (var address in new[] { "/TierLists", "/About", "/nothing-here" })
-        {
-            var html = await (await _page.APIRequest.GetAsync($"{fixture.BaseUrl}{address}")).TextAsync();
-
-            Assert.All(OnlyOfTodaysShell, piece => Assert.Contains(piece, html));
-            Assert.All(OnlyOfThePanel, piece => Assert.DoesNotContain(piece, html));
-        }
-    }
-
     [Fact]
     [Trait("Verifies", "PAGE-001")]
     [Trait("Verifies", "NAV-001")]
@@ -71,7 +47,6 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
 
         Assert.All(new[] { "data-panel=\"menu\"", "data-entry=\"rivals\"", "data-panel=\"sheet\"", "data-panel=\"slots\"" },
             piece => Assert.Contains(piece, html));
-        Assert.All(OnlyOfTodaysShell, piece => Assert.DoesNotContain(piece, html));
         var scripts = new[] { "src=\"js/shell-panel.", "src=\"_content/ScoreTracker.Components/overlays.", "src=\"_framework/blazor.web", "src=\"js/reconnect." }
             .Select(script => html.IndexOf(script, StringComparison.Ordinal)).ToArray();
         Assert.Equal(scripts.Order(), scripts);
@@ -154,19 +129,6 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
 
         await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Login");
         Assert.Equal("[]", await _page.EvaluateAsync<string>(lists));
-    }
-
-    [Fact]
-    [Trait("Verifies", "TOGGLE-003")]
-    public async Task WhileItIsHiddenNothingIsKeptForAnotherPlayerAndSigningOutIsAsItWas()
-    {
-        await SignInAsync(await fixture.Seed.SeedUserAsync("PLAYERONE"));
-
-        await _page.GotoAsync("/Titles");
-        Assert.False(await _page.EvaluateAsync<bool>("Object.keys(localStorage).some(key => key.startsWith('recent-pages')) || 'recentPages' in window"));
-
-        var signedOut = await _page.APIRequest.GetAsync($"{fixture.BaseUrl}/Logout", new APIRequestContextOptions { MaxRedirects = 0 });
-        Assert.Equal((302, "/Login", ""), (signedOut.Status, signedOut.Headers["location"], await signedOut.TextAsync()));
     }
 
     [Fact]

@@ -20,14 +20,12 @@ public sealed class LogoutController : Controller
 {
     private readonly ICurrentUserAccessor _currentUser;
     private readonly IMediator _mediator;
-    private readonly IFeatureToggleReader _toggles;
 
     public LogoutController(IMediator mediator,
-        ICurrentUserAccessor currentUser, IFeatureToggleReader toggles)
+        ICurrentUserAccessor currentUser)
     {
         _mediator = mediator;
         _currentUser = currentUser;
-        _toggles = toggles;
     }
 
     [HttpGet("Refresh")]
@@ -49,7 +47,7 @@ public sealed class LogoutController : Controller
         HttpContext.Response.Cookies.Delete(
             CookieRequestCultureProvider.DefaultCookieName);
         await HttpContext.SignOutAsync();
-        if (leaves == null || !_toggles.IsOnFor(FeatureToggle.MenuPanel, leaves)) return Redirect("/Login");
+        if (leaves == null) return Redirect("/Login");
         Response.Headers.CacheControl = "no-store";
         return Content(PageThatForgetsWhere(leaves.Id), "text/html; charset=utf-8");
     }

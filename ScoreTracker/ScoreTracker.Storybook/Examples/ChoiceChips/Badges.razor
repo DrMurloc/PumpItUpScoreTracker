@@ -1,0 +1,11 @@
+<ChoiceChips Label="Badges" Items="_badges" Values="_picked" AllAndNone="true" />
+
+@code {
+    private static readonly Choice<string>[] _badges = new[]
+    {
+        ("Brackets", SkillKind.Brackets, new[] { "Brackets", "Bracket Runs", "Bracket Twists" }), ("Twists", SkillKind.Twists, ["Twists", "Over-90 Twists"]), ("Stamina and runs", SkillKind.StaminaAndRuns, ["Runs", "Drills", "Sustained"]),
+        ("Tech", SkillKind.Tech, ["Jacks", "Footswitches", "Doublesteps"]), ("Doubles tech", SkillKind.DoublesTech, ["Splits", "10-Stairs", "Mid-6 Doubles"])
+    }.SelectMany(kind => kind.Item3.Select(badge => new Choice<string>(badge, badge) { Dot = kind.Item2, Group = kind.Item1 })).ToArray();
+
+    private static readonly IReadOnlySet<string> _picked = new HashSet<string> { "Brackets", "Twists" };
+}

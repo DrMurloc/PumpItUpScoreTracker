@@ -4,8 +4,10 @@ namespace ScoreTracker.Components;
 
 public abstract class FieldBase : ComponentBase
 {
+    [CascadingParameter]
+    private protected NameBeside? Beside { get; set; }
+
     [Parameter]
-    [EditorRequired]
     [Says("The name, above the box. Checkbox and Switch put it beside theirs. Where a part doesn’t draw it, a screen reader still says it.")]
     public string Label { get; set; } = "";
 
@@ -32,6 +34,10 @@ public abstract class FieldBase : ComponentBase
     [Parameter]
     [Says("Why it’s disabled, in the Note’s place.")]
     public string? Why { get; set; }
+
+    internal string? OwnName => Label.Length > 0 ? Label : null;
+
+    internal string? NamedBy => Label.Length > 0 ? null : Beside?.Id;
 
     protected internal virtual string? Wrong => Error;
 

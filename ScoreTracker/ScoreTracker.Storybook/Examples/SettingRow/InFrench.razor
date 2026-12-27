@@ -1,0 +1,11 @@
+<div lang="fr"><Panel Title="Réglages" Flush="true">
+    <SettingRow Label="Langue"><Select Items="_languages" Value="@("Français")" /></SettingRow>
+    <SettingRow Label="Enregistrer les scores cassés comme votre meilleur"><Segmented Items="_ways" Value="@("mix")" /></SettingRow>
+    <SettingRow Label="Afficher la lueur de difficulté"><Switch Value="true" /></SettingRow>
+</Panel></div>
+
+@code {
+    private static readonly Choice<string>[] _languages = [new("Automatique", "Automatique"), new("Français", "Français")];
+
+    private static readonly Choice<string>[] _ways = [new("mix", "Selon le mix"), new("always", "Toujours"), new("never", "Jamais")];
+}

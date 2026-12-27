@@ -12,6 +12,10 @@
 .pg-site>.page[inert]{visibility:hidden}
 .pg-says{margin:0;min-height:3em;font-size:var(--type-body);line-height:1.5}
 .pg-says b{font-weight:500}
+.pg-touch{display:grid;gap:1.25rem;justify-items:start}
+.pg-touch>p{margin:0;line-height:1.5}
+.pg-reach:has(input:checked) .pg-touch .piu-link::after{background:color-mix(in srgb,var(--mix-primary) 20%,transparent);box-shadow:inset 0 0 0 1px var(--on-line);border-radius:var(--round-1)}
+.pg-reach:has(input:checked) .pg-touch p .piu-link{background:color-mix(in srgb,var(--mix-primary) 20%,transparent);box-shadow:0 0 0 1px var(--on-line)}
 .pg-slim{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;width:20rem;max-width:100%;margin-inline:auto}
 .pg-slim p{margin:0;line-height:1.5}
 .pg-pair>div{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
@@ -28,6 +32,10 @@
 <Section Title="Goes or does">
     <p>A link goes somewhere, a <a href="/Components/Button">button</a> does something. Press both.</p>
     <Example Of="typeof(Examples.TextLink.GoesSomewhere)" Narrow="true" NoCode="true" Live="true" />
+</Section>
+
+<Section Title="Under a thumb">
+    <Example Of="typeof(Examples.TextLink.UnderAThumb)" Title="A link on its own can be hit over 44 px." Phone="true" />
 </Section>
 
 <Section Title="Long and awkward">

@@ -17,7 +17,7 @@
         <div class="seg seg-mix" role="group" aria-label="Mix">
             @foreach (var (mix, name) in Mixes)
             {
-                <button type="button" data-set-mix="@Palettes.SlugFor(mix)" aria-pressed="@(mix == Mixes[0].Mix ? "true" : "false")">@name</button>
+                <button type="button" data-set-mix="@Palettes.SlugFor(mix)" value="@mix" aria-pressed="@(mix == Mixes[0].Mix ? "true" : "false")">@name</button>
             }
         </div>
         <div class="seg seg-view" role="group" aria-label="Width of the examples">

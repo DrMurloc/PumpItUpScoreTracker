@@ -1,0 +1,13 @@
+<div class="pg-stack">
+    <div class="piu-row"><Segmented Label="Sample" Items="_samples" @bind-Value="_sample" /><Segmented Label="Language" Items="_languages" @bind-Value="_language" /></div>
+    <CodeBlock Label="@(_sample == "Api" ? "Read your players’ scores" : "Receive a delivery")" Text="@ExampleFile.TextOf($"CodeBlock/{_sample}In{_language}")" />
+</div>
+
+@code {
+    private static readonly Choice<string>[] _samples = [new("Api", "API"), new("Webhook", "Webhook")];
+
+    private static readonly Choice<string>[] _languages = [new("CSharp", "C#"), new("Java", "Java"), new("Python", "Python"), new("TypeScript", "TypeScript")];
+
+    private string _sample = "Api";
+    private string _language = "CSharp";
+}

@@ -1,0 +1,32 @@
+@inherits MyCharts
+<div class="pg-bar"><Segmented T="int" Label="Folder" Items="_folders" Value="_level" ValueChanged="Show" /><Button Size="Size.Small" Icon="IconName.Refresh" OnClick="Refresh">Refresh</Button></div>
+<Loading Skeleton="SkeletonShape.ChartRow" Load="_load">
+    <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">@foreach (var chart in _charts) {<ChartRow @key="chart" Item="WithoutItsBorder(chart)" OnToDo="@Save(chart)" />}</div></div>
+</Loading>
+
+@code {
+    private static readonly Choice<int>[] _folders = [new(20, "S20"), new(21, "S21"), new(22, "S22")];
+
+    private static readonly IReadOnlyDictionary<int, string[]> _all = new Dictionary<int, string[]>
+    {
+        [20] = ["Spooky Macaron S20", "Curiosity Overdrive S20", "Dancing S20", "8 6 S20"], [21] = ["8 6 - FULL SONG - S21", "PRiMA MATERiA S21", "The Reverie S21", "Gargoyle - FULL SONG - S21"],
+        [22] = ["Cleaner - SHORT CUT - S22", "4NT S22", "See S22", "Rush-More S22"]
+    };
+
+    private int _level = 22;
+    private int _asked;
+    private Load _load;
+    private string[] _charts = _all[22];
+
+    private Task Show(int level) => AskAsync(level, Load.Replacing);
+
+    private Task Refresh() => AskAsync(_level, Load.Refreshing);
+
+    private async Task AskAsync(int level, Load load)
+    {
+        var mine = ++_asked;
+        (_level, _load) = (level, load);
+        await Task.Delay(1400);
+        if (mine == _asked) (_charts, _load) = (_all[level], Load.Ready);
+    }
+}

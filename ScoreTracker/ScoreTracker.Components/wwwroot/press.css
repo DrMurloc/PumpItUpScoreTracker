@@ -73,3 +73,4 @@ tr[data-asked] [data-through]>.ask{position:absolute;inset:0 0 auto;min-height:1
 .piu-btn[data-worded]>[data-end]{order:1}
 :is(.piu-btn,.piu-iconbtn)[data-working]>.piu-icon:not([data-end]){display:none}
 .piu-confirm>.ask:not([data-failed]) .again,.piu-confirm>.ask[data-failed] .yes{display:none}
+.piu-tabs>:not([aria-current],[aria-selected=true],:hover)>.piu-count{color:var(--ink-on-tint)}

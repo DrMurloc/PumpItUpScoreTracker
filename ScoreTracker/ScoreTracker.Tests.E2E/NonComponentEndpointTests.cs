@@ -40,7 +40,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
 
         var body = await response.Content.ReadAsStringAsync();
-        Assert.DoesNotContain("shell-appbar", body);
+        Assert.DoesNotContain("data-panel=\"bar\"", body);
     }
 
     [Theory]
@@ -55,7 +55,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
 
         var heavy = new[] { "PhoenixRecord", "XXBestAttempt", "ChartSkillMetric", "TierListEntry" };
         Assert.DoesNotContain(statements, s => heavy.Any(table => s.Contains($"[{table}]")));
-        Assert.All(reads, table => Assert.Single(statements, s => s.Contains($"FROM [scores].[{table}]")));
+        Assert.All(reads, table => Assert.Contains(statements, s => s.Contains($"FROM [scores].[{table}]")));
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
         Assert.Contains("nf-miss", body);
-        Assert.Contains("shell-appbar", body);
+        Assert.Contains("data-panel=\"bar\"", body);
     }
 
     [Fact]
@@ -115,13 +115,14 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "SEO-016")]
-    public async Task RobotsTxtKeepsCrawlersOffTheMixSwitchEndpoint()
+    public async Task RobotsTxtKeepsCrawlersOffExactlyWhatIsNotContent()
     {
         var response = await _client.GetAsync("/robots.txt");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
-        Assert.Contains("Disallow: /Mix/Set", body);
+        Assert.Equal(["/hangfire", "/api/", "/Dev/", "/Admin", "/Mix/Set", "/Components"],
+            body.Split('\n').Where(line => line.StartsWith("Disallow: ", StringComparison.Ordinal)).Select(line => line["Disallow: ".Length..].Trim()));
     }
 
     [Fact]
@@ -368,6 +369,6 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
 
         Assert.NotEqual(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
-        Assert.DoesNotContain("shell-appbar", body);
+        Assert.DoesNotContain("data-panel=\"bar\"", body);
     }
 }

@@ -202,6 +202,21 @@ public sealed class SearchEndpointsTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "GHOST-003")]
+    public async Task ASongWhoseOnlyChartIsAGhostIsInTheFileToo()
+    {
+        _mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.IncludeGhosts), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                ChartSlugsTests.BuildChart(song: "Midnight Sonata", mix: MixEnum.Rise, level: 23, type: ChartType.Single) with { IsGhost = true }
+            });
+
+        var song = JsonDocument.Parse((await Get(await SongsAddress(MixEnum.Rise))).Body).RootElement[0];
+
+        Assert.Equal(("Midnight Sonata", "~s23"), (song.GetProperty("name").GetString(), song.GetProperty("charts").GetString()));
+    }
+
+    [Fact]
     [Trait("Verifies", "SEARCH-012")]
     public async Task TheSongsAreReadOnceForTheirAddressAndEverybodyWhoAsksForTheFile()
     {

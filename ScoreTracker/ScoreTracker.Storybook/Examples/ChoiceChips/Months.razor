@@ -1,0 +1,10 @@
+<Panel Title="Sessions" Note="TWISTR">
+    <ChoiceChips Label="Month" Items="_months" Values="_picked" Rail="true" />
+</Panel>
+
+@code {
+    private static readonly Choice<string>[] _months = new[] { ("Jan", 14), ("Feb", 11), ("Mar", 0), ("Apr", 12), ("May", 15), ("Jun", 8), ("Jul", 17), ("Aug", 13), ("Sep", 10), ("Oct", 9) }
+        .Select(month => new Choice<string>(month.Item1, month.Item1) { Count = month.Item2 }).ToArray();
+
+    private static readonly IReadOnlySet<string> _picked = new HashSet<string> { "Jul", "Aug" };
+}

@@ -1,0 +1,17 @@
+<ChoiceCards Label="Border on the charts you’ve passed" PerLine="2" Items="Borders" Value="@("grade")" />
+
+@code {
+    private static readonly (string Chart, PhoenixLetterGrade Grade, PhoenixPlate Plate)[] _three =
+    [
+        ("The End of the World ft. Skizzo S20", PhoenixLetterGrade.SSSPlus, PhoenixPlate.PerfectGame), ("4NT S22", PhoenixLetterGrade.SPlus, PhoenixPlate.SuperbGame), ("What Happened D23", PhoenixLetterGrade.AAA, PhoenixPlate.FairGame)
+    ];
+
+    private static readonly Choice<string>[] Borders =
+    [
+        new("none", "None") { Picture = Three((_, _) => "transparent") }, new("one", "One color") { Picture = Three((_, _) => "var(--ok)") },
+        new("grade", "By letter grade") { Picture = Three((grade, _) => ThemeScales.GradeColor(grade), glows: true) }, new("plate", "By plate") { Picture = Three((_, plate) => ThemeScales.PlateColor(plate), glows: true) }
+    ];
+
+    private static RenderFragment Three(Func<PhoenixLetterGrade, PhoenixPlate, string> color, bool glows = false) =>
+        @<span class="pg-three">@foreach (var (chart, grade, plate) in _three) {<span style="--b:@color(grade, plate)" data-lit="@(glows && plate == PhoenixPlate.PerfectGame ? "" : null)"><Jacket Song="SampleScores.Of(chart).Chart.Song" Shape="JacketShape.Cover" /></span>}</span>;
+}

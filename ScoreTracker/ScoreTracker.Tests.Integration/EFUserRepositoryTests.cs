@@ -337,6 +337,35 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-013")]
+    public async Task ANewTokenReplacesEveryTokenThePlayerHad()
+    {
+        var userId = await _seed.SeedUserAsync(name: "TokenUser");
+        var another = await _seed.SeedUserAsync(name: "AnotherTokenUser");
+        var stored = new[] { Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid() };
+        var anothersToken = Guid.NewGuid();
+        await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            database.UserApiToken.AddRange(stored.Select(token => new UserApiTokenEntity
+                { Id = Guid.NewGuid(), UserId = userId, Token = token }));
+            await database.SaveChangesAsync();
+        }
+
+        await BuildRepository().SetUserApiToken(another, anothersToken);
+
+        var first = Guid.NewGuid();
+        await BuildRepository().SetUserApiToken(userId, first);
+        var second = Guid.NewGuid();
+        await BuildRepository().SetUserApiToken(userId, second);
+
+        foreach (var old in stored.Append(first))
+            Assert.Null(await BuildRepository().GetUserByApiToken(old));
+        Assert.Equal(userId, (await BuildRepository().GetUserByApiToken(second))!.Id);
+        Assert.Equal(second, await BuildRepository().GetUserApiToken(userId));
+        Assert.Equal(another, (await BuildRepository().GetUserByApiToken(anothersToken))!.Id);
+    }
+
+    [Fact]
     public async Task GetUserByApiTokenReturnsNullWhenTokenIsUnknown()
     {
         var retrieved = await BuildRepository().GetUserByApiToken(Guid.NewGuid());

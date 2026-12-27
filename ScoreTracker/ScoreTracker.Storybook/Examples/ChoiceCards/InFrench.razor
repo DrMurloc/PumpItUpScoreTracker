@@ -1,0 +1,10 @@
+<ChoiceCards lang="fr" Label="Être prévenu quand quelqu’un joue" Items="_ways" Value="@("push")" />
+
+@code {
+    private static readonly Choice<string>[] _ways =
+    [
+        new("none", "Rien") { Note = "Vous appelez l’API quand vous voulez." },
+        new("push", "Poussée de score") { Note = "Les scores eux-mêmes arrivent, 100 par livraison, avec un lien suivant s’il y en a davantage." },
+        new("ping", "Notification de joueur") { Note = "Le POST dit seulement «\u00a0ce joueur a importé\u00a0». Vous venez chercher ce dont vous avez besoin." }
+    ];
+}
