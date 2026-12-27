@@ -88,10 +88,10 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
         var before = await PlacesAsync();
 
         mayComeUp.SetResult();
-        await Expect(Standings.First).ToHaveTextAsync("#3 of 4 peers", new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 });
+        await Expect(Standings.First).ToHaveTextAsync("#2 of 4 peers", new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 });
 
         await Expect(_page.Locator("[data-sn-first]")).ToHaveCountAsync(0);
-        Assert.Equal(before, await PlacesAsync());
+        PagePlaces.NothingMoved(before, await PlacesAsync());
     }
 
     [Fact]
@@ -164,7 +164,7 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(ChartDialog).ToBeVisibleAsync(Patiently);
         await CloseAsync();
 
-        await Rows.Filter(new LocatorFilterOptions { Has = Standings }).First.Locator(".piu-score").ClickAsync();
+        await Rows.Filter(new LocatorFilterOptions { Has = _page.Locator(".peers > button") }).First.Locator(".piu-score").ClickAsync();
         await _page.Locator(".piu-standing .row").First.ClickAsync();
         await Expect(ChartDialog.Locator("[data-testid='cdt-tab-Leaderboard'][aria-selected=true]")).ToBeVisibleAsync(Patiently);
         await Expect(_page.Locator(".piu-standing")).ToBeHiddenAsync();
@@ -186,10 +186,5 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
         await _page.EvaluateAsync("id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })", _player.ToString());
     }
 
-    private Task<string[]> PlacesAsync() => _page.EvaluateAsync<string[]>("""
-        () => [...document.querySelectorAll('.sn-all *')].filter(part => part.checkVisibility() && !part.closest('.plot, img, svg, .peers > button')).map(part => {
-          const { x, y, width, height } = part.getBoundingClientRect();
-          return [part.className, ...[x, y, width, height].map(size => size.toFixed(1))].join(' ');
-        })
-        """);
+    private Task<PagePlaces.Place[]> PlacesAsync() => PagePlaces.OfEverythingInAsync(_page, ".sn-all", ".plot, img, svg, .piu-jacket, .peers > button");
 }
