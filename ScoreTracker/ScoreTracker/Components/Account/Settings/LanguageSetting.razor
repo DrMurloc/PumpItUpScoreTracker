@@ -50,15 +50,15 @@
 
     private async Task PickAsync(string language)
     {
-        var back = Uri.EscapeDataString(Setting.Address);
-        if (language == SupportedCultures.Automatic)
-        {
-            await UiSettings.ClearSetting(UserSettingRequestCultureProvider.SettingKey);
-            Nav.NavigateTo($"/Culture/Clear?redirectUrl={back}", true, true);
-            return;
-        }
+        var (back, isAutomatic) = (Uri.EscapeDataString(Setting.Address), language == SupportedCultures.Automatic);
+        if (!await Account.SaveWithoutUndoAsync(Account.Answers, SaveAsync)) return;
+        Nav.NavigateTo(isAutomatic ? $"/Culture/Clear?redirectUrl={back}" : $"/Culture/Set?culture={language}&redirectUrl={back}", true, true);
 
-        await UiSettings.SetSetting(UserSettingRequestCultureProvider.SettingKey, language);
-        Nav.NavigateTo($"/Culture/Set?culture={language}&redirectUrl={back}", true, true);
+        async Task<AccountAnswers> SaveAsync(AccountAnswers answers)
+        {
+            if (isAutomatic) await UiSettings.ClearSetting(UserSettingRequestCultureProvider.SettingKey);
+            else await UiSettings.SetSetting(UserSettingRequestCultureProvider.SettingKey, language);
+            return answers;
+        }
     }
 }

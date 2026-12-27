@@ -13,7 +13,7 @@ internal interface IToolRepository
     Task<IReadOnlyList<Tool>> GetToolsByVisibility(ToolVisibility visibility,
         CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<string>> GetNames(IReadOnlyCollection<Guid> toolIds,
+    Task<IReadOnlyDictionary<Guid, string>> GetNames(IReadOnlyCollection<Guid> toolIds,
         CancellationToken cancellationToken = default);
 
     Task Save(Tool tool, CancellationToken cancellationToken = default);
@@ -57,7 +57,10 @@ internal interface IToolRepository
 internal sealed record ToolShareRecord(Guid ToolId, Guid UserId, ShareSource Source, DateTimeOffset GrantedAt);
 
 [ExcludeFromCodeCoverage]
-internal sealed record ToolsReaching(IReadOnlyList<Guid> DirectToolIds, IReadOnlyList<PooledTool> PooledTools);
+internal sealed record ToolsReaching(IReadOnlyList<Guid> DirectToolIds, IReadOnlyList<PooledTool> PooledTools)
+{
+    public bool SharesWithAllTools { get; init; }
+}
 
 [ExcludeFromCodeCoverage]
 internal sealed record PooledTool(Guid ToolId, Guid OwnerUserId);
