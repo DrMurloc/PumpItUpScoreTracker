@@ -31,8 +31,11 @@
     .cm-wins > .said > b { font: 600 var(--type-body)/1.3 var(--font-display); }
     .cm-up { font: 600 var(--type-dense)/1 var(--font-display); color: var(--ok); font-variant-numeric: tabular-nums; }
 
+    .cm-one:not([data-cm-ready]) .piu-statpicks li + li:has(> [data-none]) { display: none; }
+    .cm-one > .piu-tabs { scroll-margin-top: 4.375rem; }
     .cm-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
     .cm-body > * { min-width: 0; }
+    .cm-body:not([data-on=ranking]) > [data-cm-part=ranking], .cm-body:not([data-on=latest]) > [data-cm-part=latest], .cm-body:not([data-on=members]) > [data-cm-part=members] { display: none; }
     .cm-boardbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .75rem; border-bottom: 1px solid var(--line); }
     .cm-boardbar:not(:has(*)) { display: none; }
     .cm-boardbar > .piu-seg { flex: 1 1 21rem; max-width: 26rem; }
@@ -98,6 +101,51 @@
     .cm-ties small { font-size: var(--type-small); line-height: 1.3; color: var(--mix-ink-muted); }
     .cm-ties a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
+    .cm-latedays { padding: 0 .75rem .75rem; border-bottom: 1px solid var(--line); }
+    .cm-feed { margin: 0; padding: 0 .75rem; list-style: none; }
+    .cm-feed > .day { padding: .875rem 0 .25rem; }
+    .cm-feed > .one { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .625rem; padding: .5rem 0 .75rem; border-bottom: 1px solid var(--line); }
+    .cm-feed > .one:is(:has(+ .day), :last-child) { border-bottom: 0; }
+    .cm-feed .in { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; min-width: 0; }
+    .cm-feed p { margin: 0; }
+    .cm-feed .who { display: flex; align-items: center; gap: .375rem; }
+    .cm-feed .who > .piu-player { min-width: 0; }
+    .cm-feed .who > [data-cm-ago] { flex: none; margin-inline-start: auto; font-size: var(--type-note); color: var(--mix-ink-muted); }
+    .cm-feed .piu-chartname .name { font-size: var(--type-note); color: var(--mix-ink-muted); }
+    .cm-feed .did { font-size: var(--type-note); color: var(--mix-ink-muted); }
+    :is(.cm-feed, .cm-roster) > li > .piu-face { --face: 2rem; }
+    :is(.cm-feed, .cm-roster) > [data-light="1"] > .piu-face { box-shadow: 0 0 0 1.5px var(--hue-3); }
+    :is(.cm-feed, .cm-roster) > [data-light="2"] > .piu-face { box-shadow: 0 0 0 1.5px var(--hue-6), 0 0 .75rem var(--hue-3); }
+    .cm-more:has(> [hidden]) { display: none; }
+    .cm-calm { margin: 0; font-size: var(--type-dense); line-height: 1.5; color: var(--mix-ink-muted); }
+
+    .cm-folk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .cm-folk > * { min-width: 0; }
+    .cm-tooling { display: grid; gap: .5rem; align-content: start; }
+    .cm-tooling:not(:has(> *)) { display: none; }
+    .cm-tooling > .piu-fold > .inside { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; justify-items: start; }
+    .cm-tooling > .piu-fold > .inside > * { max-width: 100%; }
+    .cm-tooling > .piu-fold > .inside > .piu-stack { width: 100%; }
+    .cm-hint { margin: 0; padding: .625rem .75rem; border-bottom: 1px solid var(--line); font-size: var(--type-note); line-height: 1.45; color: var(--mix-ink-muted); }
+    .cm-roster { margin: 0; padding: 0; list-style: none; }
+    .cm-roster > [data-cm-member] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 2rem; align-items: center; gap: .625rem; min-height: 3rem; padding: .375rem .75rem; border-bottom: 1px solid var(--line); }
+    .cm-roster > [data-cm-member][hidden] { display: none; }
+    .cm-roster .who p { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; margin: 0; }
+    .cm-roster .who small { display: block; font-size: var(--type-small); line-height: 1.4; color: var(--mix-ink-muted); }
+    .cm-roster .when { font-size: var(--type-note); color: var(--mix-ink-muted); }
+    .cm-bye { padding: .5rem .75rem; }
+    .cm-switches { display: grid; gap: .625rem; }
+    .cm-links { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+    .cm-links > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .25rem .75rem; }
+    .cm-links span { font-size: var(--type-note); color: var(--mix-ink-muted); }
+    .cm-links code { font: 500 var(--type-dense)/1 var(--font-code); }
+    .cm-newlink { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 .75rem; }
+    .cm-newlink > .piu-field { flex: 1 1 8rem; }
+    .cm-newlink > .piu-btn { margin-block-end: calc(var(--type-note) * 1.45 + .375rem); }
+    .cm-report { display: grid; gap: .375rem; justify-items: start; }
+    .cm-report p { margin: 0; font-size: var(--type-dense); color: var(--mix-ink-muted); }
+    .cm-report p b { color: var(--mix-ink); }
+
     [data-waits-for-the-community] > .cm-hearth > .piu-skel { display: block; height: 21rem; border-radius: var(--round-3); }
 
     @@container page (max-width: 43.74rem) {
@@ -105,6 +153,10 @@
         .cm-head .piu-pagehead[data-lead] .crumb { margin-bottom: .375rem; }
         .cm-head .piu-pagehead .piu-actions.piu-actions { position: absolute; grid-area: auto; right: 0; top: .125rem; margin: 0; }
         .cm-head[data-cm-long] .piu-pagehead .piu-actions.piu-actions { position: static; grid-area: 4 / 1 / 5 / -1; justify-self: start; margin-top: .5rem; }
+    }
+
+    @@container page (max-width: 59.99rem) {
+        .cm-tooling { order: -1; }
     }
 
     @@container page (min-width: 43.75rem) and (max-width: 59.99rem) {
@@ -123,7 +175,10 @@
         .cm-hearth .cm-tick > .steps { grid-area: 1 / 3; margin: 0; }
         .cm-hearth .cm-tick > .all { display: grid; grid-column: 1 / -1; gap: .75rem; padding-top: .5rem; }
         .cm-hearth .cm-tick > .all > p { margin: 0; font-size: var(--type-note); color: var(--mix-ink-muted); }
-        .cm-body { grid-template-columns: minmax(0, 1fr) 22rem; align-items: start; gap: 1.5rem; }
+        .cm-body:not([data-on=members]):has(> [data-cm-part=latest]) { grid-template-columns: minmax(0, 1fr) 22rem; align-items: start; gap: 1.5rem; }
+        .cm-body:not([data-on=members]) > :is([data-cm-part=ranking], [data-cm-part=latest]) { display: block; }
+        .cm-one > .piu-tabs > a[href$="&Tab=Latest"] { display: none; }
+        .cm-folk:has(> .cm-tooling > *) { grid-template-columns: minmax(0, 1fr) 22rem; align-items: start; }
         [data-waits-for-the-community] > .cm-hearth > .piu-skel { grid-column: 1 / -1; height: 17rem; }
     }
 
