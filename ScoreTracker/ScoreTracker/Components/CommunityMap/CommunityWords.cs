@@ -13,7 +13,19 @@ public static class CommunityWords
             ["showTheRow"] = l["{0} show the row"].Value,
             ["clock"] = l["{0} in {1}"].Value,
             ["reached"] = l["Communities: Reached {0}"].Value,
-            ["theLastBy"] = l["{0}, the last by {1}"].Value
+            ["theLastBy"] = l["{0}, the last by {1}"].Value,
+            ["covers"] = l["Last 7 days"].Value,
+            ["showMore"] = l["Show {0} more"].Value,
+            ["noSessionsYet"] = l["The next session here is the first on this page."].Value,
+            ["nobodyThatDay"] = new Dictionary<string, string>
+            {
+                [nameof(ActivityStat.Played)] = l["Nobody played that day."],
+                [nameof(ActivityStat.Titles)] = l["No titles that day."],
+                [nameof(ActivityStat.Pumbility)] = l["No PUMBILITY that day."],
+                [nameof(ActivityStat.Passes)] = l["No passes that day."],
+                [nameof(ActivityStat.Folders)] = l["No folders cleared that day."],
+                [nameof(ActivityStat.Levels)] = l["No levels reached that day."]
+            }
         };
     }
 }

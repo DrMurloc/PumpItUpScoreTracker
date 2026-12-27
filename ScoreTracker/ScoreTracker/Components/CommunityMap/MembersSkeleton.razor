@@ -1,0 +1,8 @@
+<Panel Title="@L["Members"]" Flush="true" aria-busy="true" data-waits-for-the-members>
+    <ul class="piu-list">
+        @for (var i = 0; i < 10; i++)
+        {
+            <ListRow @key="i" Title="" Load="Load.First" />
+        }
+    </ul>
+</Panel>

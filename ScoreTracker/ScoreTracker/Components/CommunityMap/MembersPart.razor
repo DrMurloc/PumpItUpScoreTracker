@@ -1,0 +1,278 @@
+@using ScoreTracker.ChartComments.Contracts.Commands
+@using ScoreTracker.ChartComments.Contracts.Queries
+@using ScoreTracker.Communities.Contracts.Commands
+@using ScoreTracker.Communities.Contracts.Queries
+@using ScoreTracker.Domain.Records
+@inject IMediator Mediator
+@inject NavigationManager Site
+@inject Toasts Toasts
+@inject ILogger<MembersPart> Log
+
+@if (_read == null)
+{
+    <MembersSkeleton />
+}
+else
+{
+    <div class="cm-folk">
+        <Panel Title="@L["Members"]" Flush="true">
+            <div class="cm-tools" data-local><TextField Label="@L["Find a member"]" InputType="TextType.Search" data-cm-find /></div>
+            @if (!Rights.Manages && !Answers.Group.IsPlace)
+            {
+                <p class="cm-hint">@L["The roster is visible to everyone; management controls appear based on your role."]</p>
+            }
+            @if (Rights.IsCreator)
+            {
+                <p class="cm-hint">@L["You are the Creator. Only you can transfer the community, delete it, change its privacy, set default admin permissions, and set the notification language."]</p>
+            }
+            <ul class="cm-roster" data-cm-roster>
+                @foreach (var member in _roster)
+                {
+                    <MemberRow @key="member.Here.User.Id" Member="member" Answers="Answers" OnAct="act => DoAsync(member, act)" />
+                }
+                <li class="cm-none" data-cm-nobody hidden="@(_roster.Count > 0)">@L["Nobody by that name."]</li>
+            </ul>
+            <div class="cm-more"><Button Kind="Kind.Quiet" hidden="true" data-local data-cm-more /></div>
+            @if (CanLeave)
+            {
+                <div class="cm-bye">
+                    <ConfirmButton Kind="Kind.Quiet" Size="LibrarySize.Small" Question="@L["Leave {0}?", Answers.Group.Name]" Yes="@L["Leave"]" No="@L["Stay"]" Error="@L["There was an error while leaving the community"]"
+                                   Note="@(Community.PrivacyType == CommunityPrivacyType.Public ? L["It’s open: you can join again whenever you like."] : L["You’ll need an invite link to come back."])"
+                                   OnConfirm="OnLeave">@L["Leave"]</ConfirmButton>
+                </div>
+            }
+        </Panel>
+        <div class="cm-tooling">
+            @if (_commentsIn is { } community)
+            {
+                <ReportedComments @key="community" CommunityId="community" />
+            }
+            @if (Community.RequiresCode && Rights.Can(CommunityPermission.ManageInviteLinks))
+            {
+                <InviteLinks Links="Links" OnCreate="CreateLinkAsync" OnRevoke="RevokeLinkAsync" />
+            }
+            @if (Rights.Can(CommunityPermission.ManageDiscord))
+            {
+                <Fold Boxed="true" Title="@L["Discord"]">
+                    <p class="cm-calm">@L["Give members a Discord role when they earn a Phoenix 2 title."]</p>
+                    <Button Icon="IconName.Discord" Href="@($"/Community/Discord?CommunityName={Uri.EscapeDataString(Community.Name)}")">@L["Manage Discord roles"]</Button>
+                </Fold>
+            }
+            @if (Rights.IsCreator)
+            {
+                <Fold Boxed="true" Title="@L["Community Settings"]">
+                    <div class="piu-stack">
+                        <Segmented T="CommunityPrivacyType" Label="@L["Privacy"]" Block="true" Items="Privacies" Value="Community.PrivacyType" ValueChanged="SetPrivacyAsync" data-cm-privacy />
+                        <Select T="string?" Label="@L["Default notification language"]" NoneWords="@L["Communities: None"]" Items="Languages" Value="Community.DefaultLanguage" ValueChanged="SetLanguageAsync" data-cm-language />
+                    </div>
+                </Fold>
+                <Fold Boxed="true" Title="@L["Default Admin Permissions"]">
+                    <p class="cm-calm">@L["Applied when a member is promoted; each admin's set can be tuned individually."]</p>
+                    <PermissionSwitches Value="Community.DefaultAdminPermissions" OnTurned="SetDefaultAsync" />
+                </Fold>
+                @if (!Answers.Group.IsPlace)
+                {
+                    <Fold Boxed="true" Title="@L["Delete Community"]">
+                        <Button Tone="Tone.Danger" Icon="IconName.Delete" Opens="@DeleteDialog">@L["Delete Community"]</Button>
+                    </Fold>
+                }
+            }
+        </div>
+    </div>
+    @if (Rights.Can(CommunityPermission.PromoteAdmins))
+    {
+        <Dialog Title="@(_about?.Here.User.Name.ToString() ?? "")" Size="LibrarySize.Small" Open="_asks == MemberAct.EditPermissions" OpenChanged="Asked" data-cm-dialog="permissions">
+            <ChildContent><PermissionSwitches Value="_permissions" OnTurned="turned => _permissions = PermissionSwitches.With(_permissions, turned)" /></ChildContent>
+            <Foot>
+                <Button ClosesDialog="true">@L["Close"]</Button>
+                <Button Kind="Kind.Primary" OnClick="() => AnswerAsync(MemberAct.EditPermissions, SetPermissionsAsync)">@L["Save"]</Button>
+            </Foot>
+        </Dialog>
+    }
+    @if (_commentsIn != null)
+    {
+        <Dialog Title="@L["Mute {0}", _about?.Here.User.Name.ToString() ?? ""]" Size="LibrarySize.Small" Open="_asks == MemberAct.Mute" OpenChanged="Asked" data-cm-dialog="mute">
+            <ChildContent>
+                <div class="piu-stack">
+                    <p class="piu-text">@L["They stay in the community and can read everything, but can't post, reply or edit comments here until the mute is lifted. Existing comments stay."]</p>
+                    <TextField Label="@L["Reason (optional)"]" Lines="6" MaxLength="LongestReason" @bind-Value="_reason" />
+                </div>
+            </ChildContent>
+            <Foot>
+                <Button ClosesDialog="true">@L["Cancel"]</Button>
+                <Button Kind="Kind.Primary" OnClick="() => AnswerAsync(MemberAct.Mute, MuteAsync)">@L["Mute"]</Button>
+            </Foot>
+        </Dialog>
+    }
+    @if (Rights.IsCreator)
+    {
+        <Dialog Title="@L["Make Creator"]" Size="LibrarySize.Small" Open="_asks == MemberAct.MakeCreator" OpenChanged="Asked" data-cm-dialog="creator">
+            <ChildContent><p class="piu-text">@L["{0} becomes the creator of this community and you become an admin. There is only one creator seat, so you can't take it back yourself.", _about?.Here.User.Name.ToString() ?? ""]</p></ChildContent>
+            <Foot>
+                <Button ClosesDialog="true">@L["Cancel"]</Button>
+                <Button Kind="Kind.Primary" OnClick="() => AnswerAsync(MemberAct.MakeCreator, MakeCreatorAsync)">@L["Make Creator"]</Button>
+            </Foot>
+        </Dialog>
+    }
+    @if (Rights.IsCreator && !Answers.Group.IsPlace)
+    {
+        <Dialog Id="@DeleteDialog" Title="@L["Delete Community"]" Size="LibrarySize.Small" @bind-Open="_asksToDelete" data-cm-dialog="delete">
+            <ChildContent><p class="piu-text">@L["Delete this community and everything in it? This cannot be undone."]</p></ChildContent>
+            <Foot>
+                <Button ClosesDialog="true">@L["Close"]</Button>
+                <Button Kind="Kind.Primary" Tone="Tone.Danger" OnClick="DeleteAsync">@L["Delete Community"]</Button>
+            </Foot>
+        </Dialog>
+    }
+}
+
+@code {
+    private const string DeleteDialog = "delete-community";
+    private const int LongestReason = 500;
+
+    private readonly SemaphoreSlim _oneAtATime = new(1);
+
+    private CommunityAnswers? _read;
+    private IReadOnlyList<MemberHere> _roster = [];
+    private Guid? _commentsIn;
+    private MemberHere? _about;
+    private MemberAct? _asks;
+    private CommunityPermission _permissions;
+    private string _reason = "";
+    private bool _asksToDelete;
+
+    [Parameter] [EditorRequired] public CommunityAnswers Answers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public EventCallback<MemberChange> OnChanged { get; set; }
+
+    [Parameter] [EditorRequired] public EventCallback OnLeave { get; set; }
+
+    private Community Community => Answers.Community;
+
+    private MemberRights Rights => Answers.Rights;
+
+    private bool CanLeave => Answers.IsYours && (Answers.Group.IsPlace ? Answers.Group.IsYourGuestPlace : !Rights.IsCreator);
+
+    private IReadOnlyList<(Guid Code, DateOnly? Until)> Links => Community.InviteCodes.OrderBy(link => link.Value ?? DateOnly.MaxValue).Select(link => (link.Key, link.Value)).ToArray();
+
+    private IReadOnlyList<Choice<CommunityPrivacyType>> Privacies =>
+        new[] { CommunityPrivacyType.Public, CommunityPrivacyType.PublicWithCode, CommunityPrivacyType.Private }.Select(privacy => new Choice<CommunityPrivacyType>(privacy, L.NameOf(privacy))).ToArray();
+
+    private static IReadOnlyList<Choice<string?>> Languages { get; } = SupportedCultures.All.Select(culture => new Choice<string?>(culture.Code, culture.NativeName)).ToArray();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (ReferenceEquals(_read, Answers)) return;
+        var answers = Answers;
+        var (commentsIn, muted) = await ReadMutesAsync(answers.Rights);
+        (_read, _commentsIn, _roster) = (answers, commentsIn, MemberHere.Of(answers, muted));
+    }
+
+    private async Task<(Guid? CommentsIn, IReadOnlySet<Guid>? Muted)> ReadMutesAsync(MemberRights rights)
+    {
+        if (!rights.Can(CommunityPermission.ModerateComments)) return (null, null);
+        var yours = (await Mediator.Send(new GetMyCommunityRolesQuery())).FirstOrDefault(role => role.CommunityName == Community.Name && role.Role == rights.Role && role.Permissions.HasFlag(CommunityPermission.ModerateComments));
+        if (yours == null) return (null, null);
+        return (yours.CommunityId, (await Mediator.Send(new GetCommunityCommentRestrictionsQuery(yours.CommunityId))).Select(mute => mute.UserId).ToHashSet());
+    }
+
+    private Task DoAsync(MemberHere member, MemberAct act)
+    {
+        var id = member.Here.User.Id;
+        switch (act)
+        {
+            case MemberAct.Promote:
+                return RunAsync(() => new PromoteMemberCommand(Community.Name, id, Community.DefaultAdminPermissions), L["Could not promote this member."]);
+            case MemberAct.Demote:
+                return RunAsync(() => new DemoteMemberCommand(Community.Name, id), L["Could not demote this admin."]);
+            case MemberAct.Unmute:
+                return RunAsync(() => new LiftCommentRestrictionCommand(_commentsIn!.Value, id), L["Could not lift the mute."]);
+            case MemberAct.Unban:
+                return RunAsync(() => new UnbanMemberCommand(Community.Name, id), L["Could not unban this member."], MemberChange.People);
+            case MemberAct.Ban:
+                return SendAsync(() => new BanMemberCommand(Community.Name, id), MemberChange.People);
+            default:
+                (_about, _asks, _permissions, _reason) = (member, act, member.Permissions, "");
+                return Task.CompletedTask;
+        }
+    }
+
+    private void Asked(bool isOpen)
+    {
+        if (!isOpen) _asks = null;
+    }
+
+    private Task AnswerAsync(MemberAct to, Func<Guid, Task> does)
+    {
+        if (_asks != to || _about == null || _reason.Length > LongestReason) return Task.CompletedTask;
+        _asks = null;
+        return does(_about.Here.User.Id);
+    }
+
+    private Task SetPermissionsAsync(Guid member)
+    {
+        var permissions = _permissions;
+        return RunAsync(() => new SetMemberPermissionsCommand(Community.Name, member, permissions), L["Could not update permissions."]);
+    }
+
+    private Task MuteAsync(Guid member)
+    {
+        var reason = string.IsNullOrWhiteSpace(_reason) ? null : _reason;
+        return RunAsync(() => new RestrictCommentingCommand(_commentsIn!.Value, member, reason), L["Could not mute this member."]);
+    }
+
+    private Task MakeCreatorAsync(Guid member) => RunAsync(() => new TransferCommunityOwnershipCommand(Community.Name, member), L["Could not transfer the community."]);
+
+    private Task SetPrivacyAsync(CommunityPrivacyType privacy) => RunAsync(() => new SetCommunityPrivacyCommand(Community.Name, privacy), L["Could not change privacy."]);
+
+    private Task SetLanguageAsync(string? culture) => RunAsync(() => new SetCommunityLanguageCommand(Community.Name, culture), L["Could not set the language."]);
+
+    private Task SetDefaultAsync((CommunityPermission Permission, bool IsOn) turned) =>
+        RunAsync(() => new SetDefaultAdminPermissionsCommand(Community.Name, PermissionSwitches.With(Community.DefaultAdminPermissions, turned)), L["Could not update default permissions."]);
+
+    private Task CreateLinkAsync(DateOnly? until) => RunAsync(() => Mediator.Send(new CreateInviteLinkCommand(Community.Name, until)), L["Could not create the invite link."]);
+
+    private Task RevokeLinkAsync(Guid code) => RunAsync(() => new RevokeInviteLinkCommand(Community.Name, code), L["Could not revoke the invite link."]);
+
+    private async Task DeleteAsync()
+    {
+        if (!_asksToDelete) return;
+        _asksToDelete = false;
+        if (await TryAsync(() => Mediator.Send(new DeleteCommunityCommand(Community.Name)), L["Could not delete the community."])) Site.NavigateTo("/Communities");
+    }
+
+    private Task RunAsync<T>(Func<T> command, string wrong, MemberChange change = MemberChange.Standing) where T : IRequest => TryAsync(() => SendAsync(command, change), wrong);
+
+    private Task RunAsync(Func<Task> send, string wrong) => TryAsync(() => InTurnAsync(send, MemberChange.Standing), wrong);
+
+    private Task SendAsync<T>(Func<T> command, MemberChange change) where T : IRequest => InTurnAsync(() => Mediator.Send(command()), change);
+
+    private async Task InTurnAsync(Func<Task> send, MemberChange change)
+    {
+        await _oneAtATime.WaitAsync();
+        try
+        {
+            await send();
+            await OnChanged.InvokeAsync(change);
+        }
+        finally
+        {
+            _oneAtATime.Release();
+        }
+    }
+
+    private async Task<bool> TryAsync(Func<Task> does, string wrong)
+    {
+        try
+        {
+            await does();
+            return true;
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "What was asked for a community’s members wasn’t done");
+            Toasts.Fail(wrong);
+            return false;
+        }
+    }
+}

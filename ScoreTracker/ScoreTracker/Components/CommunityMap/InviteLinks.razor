@@ -1,0 +1,52 @@
+@inject IDateTimeOffsetAccessor Clock
+
+<Fold Boxed="true" Title="@L["Invite Links"]">
+    <div class="piu-stack">
+        @if (Links.Count == 0)
+        {
+            <p class="cm-calm">@L["No invite links yet — create one to bring people in."]</p>
+        }
+        else
+        {
+            <ul class="cm-links">
+                @foreach (var (code, until) in Links)
+                {
+                    <li @key="code" data-cm-link>
+                        <code>@(code.ToString()[..Shown])…</code>
+                        <span>@(until is { } day ? L["Expires {0}", day.ToString("d")] : L["Never expires"])</span>
+                        <CopyButton IconOnly="true" Label="@L["Copy link"]" Text="@($"{Invites}{code}")" Said="@L["Copied to clipboard!"]" />
+                        <Button Kind="Kind.Quiet" Size="LibrarySize.Small" OnClick="() => OnRevoke.InvokeAsync(code)">@L["Communities: Revoke"]</Button>
+                    </li>
+                }
+            </ul>
+        }
+        <div class="cm-newlink">
+            <DateField Label="@L["Communities: Expires"]" Optional="true" Min="Today" @bind-Value="_until" />
+            <Button Icon="IconName.Add" Busy="_isCreating" OnClick="CreateAsync">@L["New invite link"]</Button>
+        </div>
+    </div>
+</Fold>
+
+@code {
+    private const string Invites = "https://piuscores.arroweclip.se/Communities/Invite/";
+    private const int Shown = 8;
+
+    private DateOnly? _until;
+    private bool _isCreating;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<(Guid Code, DateOnly? Until)> Links { get; set; } = [];
+
+    [Parameter] [EditorRequired] public EventCallback<DateOnly?> OnCreate { get; set; }
+
+    [Parameter] [EditorRequired] public EventCallback<Guid> OnRevoke { get; set; }
+
+    private DateOnly Today => DateOnly.FromDateTime(Clock.Now.UtcDateTime);
+
+    private async Task CreateAsync()
+    {
+        if (_isCreating || _until < Today) return;
+        _isCreating = true;
+        await OnCreate.InvokeAsync(_until);
+        (_until, _isCreating) = (null, false);
+    }
+}

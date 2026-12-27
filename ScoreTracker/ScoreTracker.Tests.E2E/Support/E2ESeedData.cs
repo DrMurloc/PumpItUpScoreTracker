@@ -374,6 +374,20 @@ public sealed class E2ESeedData
                 cancellationToken);
     }
 
+    public async Task SeedRoleAsync(string community, Guid player, string role, CommunityPermission permissions = CommunityPermission.None)
+    {
+        await using var context = await _factory.CreateDbContextAsync();
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE [scores].[CommunityMembership] SET [Role] = {role}, [Permissions] = {(int)permissions} WHERE [UserId] = {player} AND [CommunityId] = (SELECT [Id] FROM [scores].[Community] WHERE [Name] = {community})");
+    }
+
+    public async Task SeedInviteLinkAsync(string community, Guid code)
+    {
+        await using var context = await _factory.CreateDbContextAsync();
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[CommunityInviteCode] ([InviteCode], [CommunityId]) SELECT {code}, [Id] FROM [scores].[Community] WHERE [Name] = {community}");
+    }
+
     public Task SeedPlaceAsync(string name, IEnumerable<Guid> members, CancellationToken cancellationToken = default)
     {
         return SeedCommunityAsync(name, "Public", Guid.Empty, members, cancellationToken, isRegional: true);

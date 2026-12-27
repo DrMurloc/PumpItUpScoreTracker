@@ -148,8 +148,8 @@ public sealed class CommunityPageTests : CommunityPageTestBase
 
         Assert.Equal(manages ? ["/Community/Members?CommunityName=Example+Crew"] : [], page.FindAll(".piu-pagehead .piu-btn").Select(button => button.GetAttribute("href")));
         Assert.EndsWith(tag, About(page));
-        Assert.Equal(["Ranking>true", "Members>"], page.FindAll(".piu-tabs > a").Select(tab => $"{Words(tab)}>{(tab.HasAttribute("aria-current") ? "true" : "")}"));
-        Assert.Equal("/Community/Members?CommunityName=Example+Crew", page.FindAll(".piu-tabs > a")[1].GetAttribute("href"));
+        Assert.Equal(["Ranking>true", "Communities: Latest>", "Members>"], page.FindAll(".piu-tabs > a").Select(tab => $"{Words(tab)}>{(tab.HasAttribute("aria-current") ? "true" : "")}"));
+        Assert.Equal("/Community/Members?CommunityName=Example+Crew", page.FindAll(".piu-tabs > a")[2].GetAttribute("href"));
     }
 
     [Theory]
@@ -384,8 +384,6 @@ public sealed class CommunityPageTests : CommunityPageTestBase
         Assert.Equal(["Join"], Buttons(page));
         Assert.Contains("There was an error while joining the community", Said());
     }
-
-    private string Said() => string.Join(" ", JSInterop.Invocations["PIU.toast"].SelectMany(call => call.Arguments.OfType<object>()).Select(argument => argument.ToString()));
 
     [Theory]
     [InlineData(Crew, CommunityPrivacyType.Public, true, "Join")]
