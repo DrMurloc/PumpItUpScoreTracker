@@ -75,7 +75,7 @@ connected and readable.
 - **THEN** "Example Digger" reads PlayerFive and no longer reads PlayerFour
 
 #### Scenario: a connection pressed after the maker unlinked Discord
-- **GIVEN** PlayerSix opened the connect dialog for "Example Sheet", and its maker then disconnected their Discord sign-in method
+- **GIVEN** PlayerSix opened the invite page of "Example Sheet", and its maker then disconnected their Discord sign-in method
 - **WHEN** PlayerSix presses Connect
 - **THEN** nothing is shared and "Example Sheet" does not read PlayerSix
 
@@ -99,9 +99,9 @@ back.
 - **THEN** "Example Planner" reads PlayerNine and not PlayerEight
 
 ### Requirement: SHARE-006 What connecting does
-Connecting to a tool from its connect dialog (see TOOLDIR-010) MUST connect the player to it directly and MUST lift
-any block the player set on that tool; a player who disconnected from the tool or blocked it before MUST be connected
-again the same way. A connection that is refused (see SHARE-003, PGSESS-005) MUST share nothing.
+Connecting to a tool from the directory or an invite page (see TOOLDIR-010) MUST connect the player to it directly and
+MUST lift any block the player set on that tool; a player who disconnected from the tool or blocked it before MUST be
+connected again the same way. A connection that is refused (see SHARE-003, PGSESS-005) MUST share nothing.
 
 #### Scenario: connecting again after a disconnect
 - **GIVEN** PlayerTen connected to "Example Planner" directly and later disconnected from it, and does not share with all tools

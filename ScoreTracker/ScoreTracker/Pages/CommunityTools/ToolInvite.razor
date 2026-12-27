@@ -5,8 +5,17 @@
 @using ScoreTracker.CommunityTools.Contracts.Commands
 @using ScoreTracker.CommunityTools.Contracts.Queries
 @using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.Domain.Models
 @using ScoreTracker.Web.Components.CommunityTools
+@using ScoreTracker.Web.Components.CommunityTools.Wires
 @using ScoreTracker.Web.Services
+
+@if (_isNew)
+{
+    <Invitation Code="Code"></Invitation>
+    return;
+}
+
 <PageTitle>@(_preview?.Name ?? L["Community Tools"].Value)</PageTitle>
 
 @if (_loading)
@@ -134,9 +143,11 @@ else
 
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
+@inject FeatureGate Features
 @code {
     [Parameter] public Guid Code { get; set; }
 
+    private bool _isNew;
     private ToolInvitePreview? _preview;
     private bool _loading = true;
     private bool _connected;
@@ -148,6 +159,9 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        _isNew = Features.IsOn(FeatureToggle.CommunityToolsPages);
+        if (_isNew) return;
+
         _preview = await Mediator.Send(new GetToolInvitePreviewQuery(Code));
         if (_preview is not null)
             _asPublicRecord = new PublicToolRecord(_preview.ToolId, _preview.Name, _preview.Description,

@@ -2,11 +2,13 @@
 
 <WiresStyles />
 <div class="ct-page" data-mix="@(_colors is { } mix ? Palettes.SlugFor(mix) : null)">
-    <PageFrame>@ChildContent</PageFrame>
+    <PageFrame Width="Width">@ChildContent</PageFrame>
 </div>
 
 @code {
     private MixEnum? _colors;
+
+    [Parameter] public LibraryWidth Width { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
 

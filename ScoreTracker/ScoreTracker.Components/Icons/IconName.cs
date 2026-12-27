@@ -117,5 +117,6 @@ public enum IconName
     Translate,
     Merge,
     Sent,
-    Try
+    Try,
+    Visitor
 }
