@@ -1,4 +1,4 @@
-<OnDemand Context="asked"><NotYetFeaturedCharts Mix="Mix" /></OnDemand>
+<OnDemand Context="asked">@if (asked == Slot) {<NotYetFeaturedCharts Mix="Mix" />}</OnDemand>
 
 @code {
     public const string Slot = "wk-unseen";
