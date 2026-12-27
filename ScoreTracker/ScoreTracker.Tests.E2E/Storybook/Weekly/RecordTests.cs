@@ -63,6 +63,7 @@ public sealed class RecordTests(StorybookFixture storybook) : IClassFixture<Stor
         await _page.WaitForLoadStateAsync(LoadState.Load);
         await _page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
         Assert.Equal($"{place} in its place", await WhereItIsAsync());
+        Assert.Equal("one, round all it says", await RingAsync());
         await Expect(Now).ToHaveAttributeAsync("data-key", chart);
         await Expect(_page).ToHaveURLAsync(new Regex($"\\?knows=&connects=&chart={chart}{(group == "Everyone" ? "" : "&who=rivals")}$", RegexOptions.None, TimeSpan.FromSeconds(1)));
 
@@ -137,6 +138,15 @@ public sealed class RecordTests(StorybookFixture storybook) : IClassFixture<Stor
         await Expect(Form.Locator(".digits > input")).ToBeFocusedAsync();
         await _page.EvaluateAsync("window.wasThere = true");
     }
+
+    private Task<string> RingAsync() => _page.EvaluateAsync<string>("""
+        () => {
+            const row = lit.at(-1), under = [...row.querySelectorAll('.under')].find(each => each.checkVisibility()).getBoundingClientRect(), rings = [row, ...row.querySelectorAll('*')].filter(part => getComputedStyle(part).outlineStyle !== 'none' && part.checkVisibility());
+            if (rings.length !== 1 || !row.contains(document.activeElement)) return `${rings.length}, and the focus is on ${document.activeElement.outerHTML.slice(0, 80)}`;
+            const { outlineOffset } = getComputedStyle(rings[0]), by = Number.parseFloat(outlineOffset), { left, top, right, bottom } = rings[0].getBoundingClientRect();
+            return left - by <= under.left && right + by >= under.right && top - by <= under.top && bottom + by >= under.bottom ? 'one, round all it says' : `it ends at ${bottom + by}, and the second line goes from ${under.top} to ${under.bottom}`;
+        }
+        """);
 
     private Task<string> WhereItIsAsync() => _page.EvaluateAsync<string>("""
         () => {
