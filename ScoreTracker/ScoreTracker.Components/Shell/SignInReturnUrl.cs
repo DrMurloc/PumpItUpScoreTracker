@@ -1,4 +1,4 @@
-namespace ScoreTracker.Web.Services;
+namespace ScoreTracker.Components;
 
 public static class SignInReturnUrl
 {

@@ -1,0 +1,18 @@
+<div class="pg-two">
+    <Panel Eyebrow="8 6 S20"><ScoreForm Chart="SampleCharts.EightSix" Mix="MixEnum.Phoenix2" Before="_before" Error="@_error" OnSave="SaveAsync" /></Panel>
+    <div data-offline><Panel Eyebrow="8 6 S20"><ScoreForm Chart="SampleCharts.EightSix" Mix="MixEnum.Phoenix2" Before="_before" /></Panel></div>
+</div>
+
+@code {
+    private ScoreEntry _before = new(988_745, PhoenixPlate.MarvelousGame);
+    private int _tries;
+    private string? _error;
+
+    private async Task SaveAsync(ScoreEntry score)
+    {
+        _error = null;
+        await Task.Delay(700);
+        if (_tries++ == 0) _error = "That didn’t save. What you typed is still here.";
+        else _before = score;
+    }
+}

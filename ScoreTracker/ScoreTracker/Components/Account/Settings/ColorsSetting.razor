@@ -1,0 +1,43 @@
+@code {
+    private const int Players = 100;
+
+    public static readonly AccountSetting Setting = new("colors", l => l["Score colors and glow"])
+    {
+        Tab = "peers",
+        Answer = (answers, l) => InWords.ListOf(NameOf(answers.ScoreColors.System, l), NameOf(answers.ScoreColors, l)),
+        Picture = answers => @<span class="ac-inks">@foreach (var ink in InksOf(answers.ScoreColors.System)) {<i style="--ink:@ink"></i>}</span>
+    };
+
+    private static string NameOf(ScoreColorSystem system, IStringLocalizer<App> l) => system switch
+    {
+        ScoreColorSystem.JudgementSpectrum => l["Judgement spectrum"],
+        ScoreColorSystem.Classic => l["Classic"],
+        ScoreColorSystem.GradeMetals => l["Letter-grade metals"],
+        ScoreColorSystem.Podium => l["Podium"],
+        ScoreColorSystem.SingleHue => l["Single hue"],
+        ScoreColorSystem.ResultScreen => l["Result screen"],
+        ScoreColorSystem.ThreeSteps => l["Three steps"],
+        ScoreColorSystem.ActualGrade => l["Actual letter grade"],
+        _ => l["No color"]
+    };
+
+    private static string NameOf(ScoreColorSettings colors, IStringLocalizer<App> l) => colors.Glow switch
+    {
+        GlowRule.PerfectGames => l["Perfect Games glow"],
+        GlowRule.TopPlaces when colors.GlowThreshold == 1 => l["first place glows"],
+        GlowRule.TopPlaces => l["top {0} glow", colors.GlowThreshold],
+        GlowRule.TopPercent => l["top {0}% glows", colors.GlowThreshold],
+        GlowRule.UnderPointsToNextGrade => l["under {0} from the next grade glows", colors.GlowThreshold.ToString("N0")],
+        GlowRule.LastPercentOfGrade => l["last {0}% of a grade glows", colors.GlowThreshold],
+        _ => l["no glow"]
+    };
+
+    private static IEnumerable<string> InksOf(ScoreColorSystem system)
+    {
+        var colors = new ScoreColors(system, GlowRule.Off, 0);
+        return (system == ScoreColorSystem.ActualGrade
+                ? Enum.GetValues<PhoenixLetterGrade>().Select(ThemeScales.GradeColor)
+                : Enumerable.Range(1, Players).Reverse().Select(place => colors.InkOf(place, Players, null).Color))
+            .Select(color => color ?? "var(--mix-ink)").Distinct();
+    }
+}

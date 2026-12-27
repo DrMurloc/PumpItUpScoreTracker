@@ -1,0 +1,42 @@
+<div class="pg-account" data-trip @onopenchanged="Follow">
+    <Panel Title="Ways to sign in" Flush="true">
+        <Actions><Button Size="Size.Small" Href="#">Merge another account</Button></Actions>
+        <ChildContent><SignInChoices ReturnTo="/Account" Connected="_connected" OnDisconnect="Disconnect" PiuGameOpens="connect-piugame" /></ChildContent>
+    </Panel>
+</div>
+<Dialog Id="connect-piugame" Title="Connect PIUGAME" Size="Size.Small" @bind-Open="_open">
+    <ChildContent><LoginFields @bind-Value="_login" CanRemember="false" OnEnter="Connect" /></ChildContent>
+    <Foot>
+        <Button Kind="Kind.Quiet" ClosesDialog="true">Cancel</Button>
+        <Button Kind="Kind.Primary" Disabled="!IsFilled" Busy="_isConnecting" OnClick="Connect">Connect</Button>
+    </Foot>
+</Dialog>
+
+@code {
+    private HashSet<SignInWay> _connected = [SignInWay.Discord, SignInWay.PiuGame];
+    private PiuLogin _login = new();
+    private bool _isConnecting;
+    private bool _open;
+
+    private bool IsFilled => _login.Username.Length > 0 && _login.Password.Length > 0;
+
+    private async Task Disconnect(SignInWay way)
+    {
+        await Task.Delay(600);
+        _connected = [.. _connected.Where(other => other != way)];
+    }
+
+    private void Follow(OpenChangedEventArgs link)
+    {
+        foreach (var way in new[] { SignInWay.Discord, SignInWay.Google })
+            if (link.Id.StartsWith($"/Login/{way}/Link", StringComparison.Ordinal)) _connected = [.. _connected, way];
+    }
+
+    private async Task Connect()
+    {
+        if (!IsFilled || _isConnecting) return;
+        _isConnecting = true;
+        await Task.Delay(1100);
+        (_isConnecting, _login, _open, _connected) = (false, new PiuLogin(), false, [.. _connected, SignInWay.PiuGame]);
+    }
+}

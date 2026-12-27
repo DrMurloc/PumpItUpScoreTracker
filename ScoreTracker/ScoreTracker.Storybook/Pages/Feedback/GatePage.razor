@@ -1,7 +1,14 @@
 <style>
+.pg-frame{width:100%}
 .pg-bar{display:flex;align-items:center;gap:.5rem;min-height:3rem;padding:.5rem .75rem;border-bottom:1px solid var(--line)}
 .pg-bar>.where{flex:1 1 auto;min-width:0;height:2rem;padding:0 .875rem;border-radius:var(--round-full);background:var(--fill-2);font:400 var(--type-dense)/2rem var(--font-body);color:var(--mix-ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pg-bar>.where>b{font-weight:500;color:var(--mix-ink)}
+.pg-bar>.piu-btn{flex:none}
+@@container stage (max-width:32rem){.pg-bar>.where>i{display:none}}.pg-bar>.where>i{font-style:normal}
+.pg-page{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;min-height:28rem}.pg-page.pg-short{min-height:25.25rem}
+.pg-page:has(>.pg-in){align-content:start}
+.pg-page:has(>.piu-landing){padding:min(1.25rem,5cqi)}
+.pg-peek{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
 .pg-in{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;padding:1.5rem 1.25rem;align-self:start}
 .pg-why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));width:100%;border:1px solid var(--line);border-radius:var(--round-3);overflow:hidden}
 .pg-why>div{box-shadow:0 0 0 .5px var(--line)}
@@ -20,6 +27,8 @@
 .pg-miss>code{margin-top:.5rem;background:none;font:400 var(--type-note)/1.4 var(--font-code);color:var(--mix-ink-muted)}
 </style>
 
+<Example Of="typeof(Examples.Gate.SignedOut)" Title="Signed out, someone opens a link to /Pumbility. Pick a way in and see where they land." Flush="true" Live="true" />
+
 <Section Title="Why you can’t">
     <p>It names the reason and has one way on. A wrong address and a private player get the same words, so nobody can tell which it was.</p>
     <Example Of="typeof(Examples.Gate.SixReasons)" Plain="true" />
@@ -33,6 +42,7 @@
 
 <Section Title="An invite">
     <p>A LandingCard says who asks, what saying yes does, and has one button. Signing in brings you back to it with nothing done yet.</p>
+    <Example Of="typeof(Examples.Gate.AnInvite)" Title="Haneul sent you this link. Say yes, or say no." Flush="true" Live="true" />
     <Example Of="typeof(Examples.Gate.FourThatAsk)" Plain="true" />
 </Section>
 

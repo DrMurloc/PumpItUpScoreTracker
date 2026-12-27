@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using ScoreTracker.Components;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Web.Services;

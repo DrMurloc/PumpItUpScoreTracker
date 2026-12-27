@@ -1,0 +1,28 @@
+<Button Opens="odin">Open a chart</Button>
+<Dialog Id="odin" Eyebrow="Phoenix 2" Title="Odin" Size="Size.Small" @bind-Open="_isOpen">
+    <Lead><DifficultyBubble Chart="SampleCharts.Odin" Mix="MixEnum.Phoenix2" Size="ArtSize.Card" /></Lead>
+    <ChildContent>
+        <div class="piu-stack" data-gap="16">
+            <div class="piu-row"><Jacket Song="SampleCharts.Odin.Song" /><Score Value="_mine" Mix="MixEnum.Phoenix2" Size="Size.Large" /></div>
+            <FactRows PerLine="2" Items="_facts" />
+            <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0"><ChartRow Item="@(SampleScores.On("Altale D23", MixEnum.Phoenix2) with { Yours = [], Note = "Another D23 of yours" })" /></div></div>
+        </div>
+    </ChildContent>
+    <Foot>
+        <Button Kind="Kind.Quiet" ClosesDialog="true">Close</Button>
+        <Button Kind="Kind.Primary" Icon="IconName.Add" Opens="record-odin">Record a score</Button>
+    </Foot>
+</Dialog>
+<Dialog Id="record-odin" Eyebrow="Odin D23" Title="Record a score" Size="Size.Small" @bind-Open="_isRecording" OnBack="() => _isRecording = false">
+    <ScoreForm @key="_mine" Chart="SampleCharts.Odin" Mix="MixEnum.Phoenix2" Before="_mine" OnSave="Save" />
+</Dialog>
+
+@code {
+    private static readonly Fact[] _facts = [new("Artist", SampleCharts.Odin.Song.Artist), new("Length", SampleCharts.Odin.Song.Duration.ToString("m\\:ss"))];
+
+    private ScoreEntry _mine = SampleScores.Of("Odin D23").Entry!;
+    private bool _isOpen;
+    private bool _isRecording;
+
+    private void Save(ScoreEntry score) => (_mine, _isRecording, _isOpen) = (score, false, true);
+}

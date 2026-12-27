@@ -1,0 +1,94 @@
+using MediatR;
+using ScoreTracker.Communities.Contracts.Queries;
+using ScoreTracker.CommunityTools.Contracts.Queries;
+using ScoreTracker.Components;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
+using ScoreTracker.Identity.Contracts;
+using ScoreTracker.Identity.Contracts.Queries;
+using ScoreTracker.PlayerProgress.Contracts;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Web.Services;
+using ScoreTracker.Web.Services.Localization;
+using ScoreTracker.Web.Services.Theming;
+
+namespace ScoreTracker.Web.Components.Account.Settings;
+
+public sealed record AccountAnswers(User User, MixEnum Mix)
+{
+    private const string World = "World";
+
+    public MixEnum? PinnedColors { get; init; }
+
+    public MixEnum SiteColors => PinnedColors ?? Mix;
+
+    public string? Language { get; init; }
+
+    public PeerSourceSelection Peers { get; init; } = PeerSourceSelection.Default;
+
+    public IReadOnlyList<CommunityOverviewRecord> PeerCommunities { get; init; } = Array.Empty<CommunityOverviewRecord>();
+
+    public ScoreColorSettings ScoreColors { get; init; } = ScoreColorSettings.Default;
+
+    public bool ShowsHardmode { get; init; }
+
+    public bool IsRiseLinked { get; init; }
+
+    public IReadOnlyList<string> Tools { get; init; } = Array.Empty<string>();
+
+    public IReadOnlyList<SignInWay> WaysIn { get; init; } = Array.Empty<SignInWay>();
+
+    public Guid? Token { get; init; }
+
+    public PendingAccountDeletion? Leaving { get; init; }
+
+    public static async Task<AccountAnswers> ReadAsync(User me, MixEnum mix, IMediator mediator)
+    {
+        var settingsRead = mediator.Send(new GetUserUiSettingsQuery());
+        var toolsRead = mediator.Send(new GetToolsReadingMeQuery());
+        var loginsRead = mediator.Send(new GetExternalLoginsQuery());
+        var tokenRead = mediator.Send(new GetUserApiTokenQuery());
+        var leavingRead = mediator.Send(new GetPendingAccountDeletionQuery(me.Id));
+
+        var settings = await settingsRead;
+        var peers = PeerSourceSelection.Parse(Saved(PeerSourceSelection.SettingKey));
+        var communitiesRead = CommunitiesAmong(peers, mediator);
+        var isRiseLinkedRead = RiseLink.Choice(Saved(RiseLink.SettingKey)) is { } choice
+            ? Task.FromResult(choice)
+            : RiseLinkProof.IsInTheScoresOf(me.Id, mediator);
+
+        var communities = await communitiesRead;
+        return new AccountAnswers(me, mix)
+        {
+            PinnedColors = MixThemes.PinnedBy(Saved(MixThemes.OverrideSettingKey)),
+            Language = SupportedCultures.ResolveClosest(Saved(UserSettingRequestCultureProvider.SettingKey)),
+            Peers = peers with { CommunityIds = communities.Select(c => c.CommunityId).ToHashSet() },
+            PeerCommunities = communities,
+            ScoreColors = ScoreColorSettings.Parse(Saved(ScoreColorSettings.SettingKey)),
+            ShowsHardmode = HardmodeOptIn.IsOn(settings),
+            IsRiseLinked = await isRiseLinkedRead,
+            Tools = await toolsRead,
+            WaysIn = WaysOf(await loginsRead),
+            Token = await tokenRead,
+            Leaving = await leavingRead
+        };
+
+        string? Saved(string key) => settings.TryGetValue(key, out var value) ? value : null;
+    }
+
+    private static async Task<IReadOnlyList<CommunityOverviewRecord>> CommunitiesAmong(PeerSourceSelection peers, IMediator mediator)
+    {
+        if (peers.CommunityIds.Count == 0) return Array.Empty<CommunityOverviewRecord>();
+
+        return (await mediator.Send(new GetMyCommunitiesQuery()))
+            .Where(c => peers.CommunityIds.Contains(c.CommunityId))
+            .OrderBy(c => c.CommunityName == World ? 2 : c.IsRegional ? 1 : 0).ThenBy(c => c.CommunityName.ToString())
+            .ToArray();
+    }
+
+    private static SignInWay[] WaysOf(IEnumerable<ExternalLoginRecord> logins)
+    {
+        return logins.Select(login => Enum.TryParse<SignInWay>(login.LoginProviderName, true, out var way) ? way : (SignInWay?)null)
+            .OfType<SignInWay>().Distinct().Order().ToArray();
+    }
+}
