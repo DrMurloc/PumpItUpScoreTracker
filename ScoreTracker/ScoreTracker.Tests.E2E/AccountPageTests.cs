@@ -471,7 +471,7 @@ public sealed class AccountPageTests : IAsyncLifetime
         await _page.EvaluateAsync("() => { for (const at of [0, 1]) document.querySelectorAll('.ac-sources input')[at].click(); }");
 
         await Expect(tally).ToHaveTextAsync("1");
-        await Expect(_page.Locator(".ac-beat")).ToHaveTextAsync("None of your 1 peers have passed this yet.");
+        await Expect(_page.Locator(".ac-beat")).ToHaveTextAsync("None of your peers have passed this yet.");
         await Expect(_page.Locator("[data-row=peers] .note")).ToHaveTextAsync("Rivals");
         await PressAsync("colors");
         await Expect(_page.Locator(".ac-scores > li")).ToHaveCountAsync(5);
