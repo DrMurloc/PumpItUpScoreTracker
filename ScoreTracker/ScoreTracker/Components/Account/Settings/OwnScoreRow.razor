@@ -1,0 +1,16 @@
+@using ScoreTracker.Components.Theming
+<ScoreTracker.Components.DifficultyBubble Chart="Shown.Chart" Mix="Mix" Glow="@(Account.Answers.ShowsDifficultyGlow ? Shown.Glow : BubbleGlow.None)" />
+<Jacket Song="Shown.Chart.Song" Size="ArtSize.Row" />
+<span class="name" translate="no">@Shown.Chart.Song.Name</span>
+<OwnScore Plain="true" ShowPlace="true" Chart="Shown.Chart" Score="new ScoreEntry(Shown.Score, Shown.Plate)" Mix="Mix" Colors="Account.Answers.ScoreColors.Colors" Standing="Place" />
+
+@code {
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public ScoreShown Shown { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    private ScoreTracker.Components.PeerStanding? Place => !Account.Answers.Peers.Any || Shown.Standing is not { } standing ? null
+        : new(standing.PeerCount, standing.Passed, standing.Better, Array.Empty<PeerBoard>()) { Broke = standing.Broke, PerfectGames = standing.PerfectGames };
+}

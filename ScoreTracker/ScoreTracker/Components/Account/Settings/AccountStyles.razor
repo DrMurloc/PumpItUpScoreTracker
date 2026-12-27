@@ -70,12 +70,24 @@
     .ac-around:has(+ .ac-from) { padding: .375rem .5rem; }
     .ac-from { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .875rem; padding: .625rem .875rem; border-top: 1px solid var(--line); }
     .ac-from > p { flex: 1 1 12rem; margin: 0; font-size: var(--type-note); line-height: 1.4; text-wrap: pretty; color: var(--mix-ink-muted); }
+    .ac-example { margin: 0; }
+    .ac-one, .ac-scores li { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: .625rem; min-height: 2.625rem; }
+    :is(.ac-one, .ac-scores) .piu-jacket { width: 2.75rem; }
+    :is(.ac-one, .ac-scores) .name { font: 600 var(--type-body)/1.2 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :is(.ac-one, .ac-scores) .piu-score { flex-wrap: nowrap; }
+    :is(.ac-one, .ac-scores) .place { min-width: 5.75em; }
     .ac-none { display: grid; justify-items: center; gap: .375rem; padding: 1.25rem 1rem; text-align: center; color: var(--mix-ink-muted); }
     .ac-none p { margin: 0; font-size: var(--type-dense); }
 
     @@container (max-width: 28rem) {
         .ac-around .piu-board > .head { display: none; }
         .ac-around[data-above="2"] .piu-board { --over: linear-gradient(transparent, var(--mix-ink) 3.25rem); }
+    }
+
+    @@container (max-width: 27rem) {
+        .ac-one, .ac-scores li { grid-template-columns: auto auto auto; justify-content: space-between; }
+        :is(.ac-one, .ac-scores) .piu-jacket { width: 4.25rem; }
+        :is(.ac-one, .ac-scores) .name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
     }
 
     .ac-stage > dialog.piu-dialog:not(:modal) > .grab,
@@ -132,7 +144,7 @@
         .ac-window > .view { padding: 1rem 1.125rem; }
         .ac-up { display: inline-flex; }
         .ac-stage > dialog.piu-dialog:not(:modal) > .head > [data-back] { display: none; }
-        .ac-pane[data-open=undo] > .ac-window[data-follows] { position: sticky; top: calc(var(--shell-appbar-h) + .75rem); z-index: 2; box-shadow: 0 -.75rem 0 0 var(--mix-bg), 0 .75rem .75rem -.375rem var(--mix-bg); }
+        .ac-pane:is([data-open=peers], [data-open=colors], [data-open=undo]) > .ac-window[data-follows] { position: sticky; top: calc(var(--shell-appbar-h) + .75rem); z-index: 2; box-shadow: 0 -.75rem 0 0 var(--mix-bg), 0 .75rem .75rem -.375rem var(--mix-bg); }
         .ac-pane .piu-list { border: 1px solid var(--line); border-radius: var(--round-3); background: var(--ground); }
         .ac-stage > dialog.piu-dialog:not(:modal) { position: static; display: block; width: auto; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; opacity: 1; translate: none; transition: none; }
         .ac-stage > dialog.piu-dialog:not(:modal) > .head { padding: 0; border: 0; }

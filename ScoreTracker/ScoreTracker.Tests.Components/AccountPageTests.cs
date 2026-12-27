@@ -180,7 +180,6 @@ public sealed class AccountPageTests : AccountTestBase
         var ways = page.FindAll(".ac-list a.title").ToDictionary(a => a.Closest("li")!.GetAttribute("data-row")!, a => a.GetAttribute("href"));
         Assert.Equal(new Dictionary<string, string?>
         {
-            ["peers"] = "/Account?tab=peers", ["colors"] = "/Account?tab=peers",
             ["hardmode"] = "/Account?tab=profile", ["rise"] = "/Account?tab=profile", ["signin"] = "/Account?tab=signin"
         }, ways);
     }
@@ -206,6 +205,8 @@ public sealed class AccountPageTests : AccountTestBase
     [Trait("Verifies", "ACCOUNT-020")]
     [InlineData("/Account?tab=API", "api")]
     [InlineData("/Account?open=language", "language")]
+    [InlineData("/Account?tab=peers", "peers")]
+    [InlineData("/Account?open=colors", "colors")]
     public void AnAddressOpensItsSetting(string address, string setting)
     {
         TheWindowIs(wide: false);
@@ -389,7 +390,6 @@ public sealed class AccountPageTests : AccountTestBase
     [InlineData("/Account?tab=profile", 0)]
     [InlineData("/Account?tab=signin", 1)]
     [InlineData("/Account?linkResult=Linked", 1)]
-    [InlineData("/Account?tab=peers", 3)]
     public void ATabWhoseSettingsHaveNoWindowYetIsTodaysPageOnThatTab(string address, int tab)
     {
         var page = Open(address);

@@ -3,6 +3,7 @@ using ScoreTracker.Communities.Contracts.Queries;
 using ScoreTracker.CommunityTools.Contracts;
 using ScoreTracker.CommunityTools.Contracts.Queries;
 using ScoreTracker.Components;
+using ScoreTracker.Components.Theming;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Identity.Contracts;
@@ -27,9 +28,13 @@ public sealed record AccountAnswers(User User, MixEnum Mix)
 
     public PeerSourceSelection Peers { get; init; } = PeerSourceSelection.Default;
 
-    public IReadOnlyList<CommunityOverviewRecord> PeerCommunities { get; init; } = Array.Empty<CommunityOverviewRecord>();
+    public IReadOnlyList<string> PeerCommunities { get; init; } = Array.Empty<string>();
 
     public ScoreColorSettings ScoreColors { get; init; } = ScoreColorSettings.Default;
+
+    public IReadOnlyDictionary<GlowRule, int> GlowNumbers { get; init; } = new Dictionary<GlowRule, int>();
+
+    public bool ShowsDifficultyGlow { get; init; } = true;
 
     public bool ShowsHardmode { get; init; }
 
@@ -66,8 +71,9 @@ public sealed record AccountAnswers(User User, MixEnum Mix)
             PinnedColors = MixThemes.PinnedBy(Saved(MixThemes.OverrideSettingKey)),
             Language = SupportedCultures.ResolveClosest(Saved(UserSettingRequestCultureProvider.SettingKey)),
             Peers = peers with { CommunityIds = communities.Select(c => c.CommunityId).ToHashSet() },
-            PeerCommunities = communities,
+            PeerCommunities = communities.Select(c => c.CommunityName.ToString()).ToArray(),
             ScoreColors = ScoreColorSettings.Parse(Saved(ScoreColorSettings.SettingKey)),
+            ShowsDifficultyGlow = Saved(DifficultyGlow.SettingKey) == null,
             ShowsHardmode = HardmodeOptIn.IsOn(settings),
             IsRiseLinked = await isRiseLinkedRead,
             WaysIn = WaysOf(await loginsRead),

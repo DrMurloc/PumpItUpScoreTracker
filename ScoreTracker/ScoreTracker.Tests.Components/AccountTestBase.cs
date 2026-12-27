@@ -15,6 +15,7 @@ using ScoreTracker.Identity.Contracts;
 using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.Leaderboards.Contracts;
 using ScoreTracker.Leaderboards.Contracts.Queries;
+using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.Rivals.Contracts;
 using ScoreTracker.Rivals.Contracts.Queries;
 using ScoreTracker.ScoreLedger.Contracts;
@@ -91,6 +92,9 @@ public abstract class AccountTestBase : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetBoardAroundYouQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IRequest<BoardAroundYou> query, CancellationToken _) => Board with { SeesYou = ((GetBoardAroundYouQuery)query).IsPublic || ((GetBoardAroundYouQuery)query).Eyes.Whose != WhoseEyes.Anyone });
         Mediator.Setup(m => m.Send(It.IsAny<GetPeerSourceCatalogQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(PeerSourceCatalog.Empty);
+        Mediator.Setup(m => m.Send(It.IsAny<GetTop50ForPlayerQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
+        Mediator.Setup(m => m.Send(It.IsAny<GetMyPeersInCountsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(PeersInCounts.Empty);
+        Mediator.Setup(m => m.Send(It.IsAny<GetPeerStandingsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<Guid, PeerStanding>());
 
         Services.AddSingleton<TimeProvider>(Clock);
         Services.AddSingleton(Mock.Of<IUserRepository>(u => u.GetCountries(It.IsAny<CancellationToken>()) == Task.FromResult(Enumerable.Empty<CountryRecord>())));

@@ -10,14 +10,14 @@ public static class InWords
         return string.Join(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja" ? "、" : ", ", words);
     }
 
-    public static RenderFragment With(string words, RenderFragment part)
+    public static RenderFragment With(string words, params RenderFragment[] parts)
     {
-        var around = words.Split("{0}");
+        var pieces = words.Split('{', '}');
         return builder =>
         {
-            builder.AddContent(0, around[0]);
-            builder.AddContent(1, part);
-            builder.AddContent(2, around[1]);
+            for (var at = 0; at < pieces.Length; at++)
+                if (at % 2 == 0) builder.AddContent(0, pieces[at]);
+                else builder.AddContent(1, parts[int.Parse(pieces[at], CultureInfo.InvariantCulture)]);
         };
     }
 }
