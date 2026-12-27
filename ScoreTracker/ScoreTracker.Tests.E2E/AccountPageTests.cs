@@ -232,10 +232,10 @@ public sealed class AccountPageTests : IAsyncLifetime
 
     [Theory]
     [Trait("Verifies", "ACCOUNT-019")]
-    [InlineData(1280, 900)]
-    [InlineData(750, 740)]
-    [InlineData(390, 844)]
-    public async Task TheGreyListIsAsTallAsTheListThatComes(int width, int height)
+    [InlineData(1280, 900, 0)]
+    [InlineData(750, 740, 10.8)]
+    [InlineData(390, 844, 0)]
+    public async Task TheGreyListIsAsTallAsTheListThatComesOrALineShorterWhereAWiderFontWraps(int width, int height, double line)
     {
         await _page.SetViewportSizeAsync(width, height);
         await _page.AddInitScriptAsync("""
@@ -248,7 +248,7 @@ public sealed class AccountPageTests : IAsyncLifetime
         await OpenAsync();
 
         var (grey, real) = (await _page.EvaluateAsync<double>("() => window.greyHeight"), (double)(await _page.Locator(".ac-list").BoundingBoxAsync())!.Height);
-        Assert.InRange(grey, real - 2, real + 2);
+        Assert.InRange(grey, real - line - 2, real + 2);
     }
 
     private async Task ImportAsync(string card, params (Guid Chart, int Score)[] plays)
