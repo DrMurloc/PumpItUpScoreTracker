@@ -1,0 +1,9 @@
+<Example Of="typeof(Examples.SwipeBoards.UnderAThumb)" Title="A finger pulls the next board along, and more than a quarter of the way, or a flick, is enough. A short pull goes back. At both ends the board gives a little." Phone="true" Flush="true" />
+
+<Section Title="With a deck">
+    <p>With the same <code>Deck</code>, a <a href="/Components/WeekDeck">WeekDeck</a> moves along with the board. A chart that’s switched off is passed by.</p>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div style="width:100%;overflow-x:clip;padding-inline:1.5rem"><SwipeBoards Deck="picture-boards" Keys="SampleWeek.Keys.Skip(9).Take(3).ToArray()" Open="s21" Context="key"><Panel Title="@($"{key.Chart.Song.Name} {key.Chart.DifficultyString}")">@SampleWeek.BoardOf(key).Count players</Panel></SwipeBoards></div>;
+}

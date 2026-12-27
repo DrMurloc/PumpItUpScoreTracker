@@ -688,6 +688,9 @@
   <data name="A quarter of lost runs end with a walk-off." xml:space="preserve">
     <value>Un quart des parties perdues finit en sortie anticipée.</value>
   </data>
+  <data name="a rival is on it" xml:space="preserve">
+    <value>un de vos rivaux y est</value>
+  </data>
   <data name="A score is a number from 0 to 1,000,000." xml:space="preserve">
     <value>Un score est un nombre de 0 à 1 000 000.</value>
   </data>
@@ -11609,6 +11612,12 @@
   <data name="Some step artists are mislabeled in the wild — we report what the community knows." xml:space="preserve">
     <value>Certains step artists sont mal étiquetés — on affiche ce que la communauté sait.</value>
   </data>
+  <data name="somebody from your communities is on it" xml:space="preserve">
+    <value>quelqu'un de vos communautés y est</value>
+  </data>
+  <data name="somebody from {0} is on it" xml:space="preserve">
+    <value>quelqu'un de votre pays ({0}) y est</value>
+  </data>
   <data name="Someone who left" xml:space="preserve">
     <value>Quelqu'un qui est parti</value>
   </data>
@@ -12684,6 +12693,9 @@
   </data>
   <data name="The way Pass personalizes is being reworked, so this page waits for it rather than explaining the version being replaced." xml:space="preserve">
     <value>La façon dont Pass se personnalise est en cours de refonte, donc cette page attend plutôt que d'expliquer la version qui va être remplacée.</value>
+  </data>
+  <data name="The week’s charts" xml:space="preserve">
+    <value>Les charts de la semaine</value>
   </data>
   <data name="The Whole Buffet" xml:space="preserve">
     <value>Buffet à volonté</value>
@@ -13985,6 +13997,12 @@
   <data name="Weekly Charts — results and the new lineup" xml:space="preserve">
     <value>Charts hebdomadaires — résultats et nouvelle sélection</value>
   </data>
+  <data name="Weekly Charts: Daily" xml:space="preserve">
+    <value>du Jour</value>
+  </data>
+  <data name="Weekly Charts: H. Doubles" xml:space="preserve">
+    <value>H. Doubles</value>
+  </data>
   <data name="weeks" xml:space="preserve">
     <value>semaines</value>
   </data>
@@ -14574,6 +14592,9 @@
   </data>
   <data name="You" xml:space="preserve">
     <value>Vous</value>
+  </data>
+  <data name="You #{0}" xml:space="preserve">
+    <value>Vous #{0}</value>
   </data>
   <data name="You against your level" xml:space="preserve">
     <value>Toi face à ton niveau</value>
@@ -15492,6 +15513,9 @@
   </data>
   <data name="YouTube embeds on your session for anyone who wants to watch." xml:space="preserve">
     <value>YouTube s'intègre à votre session pour qui veut la regarder.</value>
+  </data>
+  <data name="you’re #{0}" xml:space="preserve">
+    <value>vous êtes #{0}</value>
   </data>
   <data name="\* = reclears" xml:space="preserve">
     <value>\* = reclears</value>
@@ -16971,6 +16995,9 @@
   </data>
   <data name="{0}: digits only, no commas." xml:space="preserve">
     <value>{0} : chiffres uniquement, sans espaces ni virgules.</value>
+  </data>
+  <data name="{0}: nobody yet" xml:space="preserve">
+    <value>{0} : personne pour l'instant</value>
   </data>
   <data name="{0}: PG Perfect Game · FC Full Combo · NM No Miss" xml:space="preserve">
     <value>{0} : PG Perfect Game · FC Full Combo · NM No Miss</value>

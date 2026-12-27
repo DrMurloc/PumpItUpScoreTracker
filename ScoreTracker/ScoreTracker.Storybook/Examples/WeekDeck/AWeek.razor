@@ -1,0 +1,18 @@
+<PageFrame>
+    <div class="pg-week">
+        <div class="pg-boards"><SwipeBoards Deck="week" Keys="SampleWeek.Keys" Open="@SampleWeek.Open" Context="key">
+            <Panel Title="@NameOf(key)" Flush="true"><Board Rows="SampleWeek.BoardOf(key)" Columns="_score" Count="key.Players" Empty="First place is open." aria-label="@NameOf(key)" /></Panel>
+        </SwipeBoards></div>
+        <WeekDeck Deck="week" Size="DeckSize.Ladder" Keys="SampleWeek.Keys" Open="@SampleWeek.Open" Mix="MixEnum.Phoenix2" />
+    </div>
+    <div class="pg-thumb">
+        <ActivityLine Deck="week" Keys="SampleWeek.Keys" Open="@SampleWeek.Open" />
+        <WeekDeck Deck="week" Keys="SampleWeek.Keys" Open="@SampleWeek.Open" Mix="MixEnum.Phoenix2" />
+    </div>
+</PageFrame>
+
+@code {
+    private static readonly Column<SampleEntry>[] _score = [new("Score", entry => @<Score Value="new ScoreEntry(entry.Score, entry.Plate!.Value)" Mix="entry.Mix" Size="Size.Small" />)];
+
+    private static string NameOf(DeckKey key) => key.Daily ? "Daily Step" : $"{key.Chart.Song.Name} {key.Chart.DifficultyString}";
+}

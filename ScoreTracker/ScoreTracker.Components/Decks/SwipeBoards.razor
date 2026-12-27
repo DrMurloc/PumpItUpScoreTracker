@@ -1,0 +1,36 @@
+@namespace ScoreTracker.Components
+@inherits DeckPart
+@attribute [Says("Every board is on the page from the start, so nothing has to load. The browser skips the ones that aren’t open, and a reader without scripts has them one under the other.")]
+@attribute [AnswersKey("← →", "The next board on that side.")]
+@attribute [ReadsVariable("--bar-h", "3rem", "How tall the top bar is. A board that opens while the page is scrolled starts right under it.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-swipeboards" data-deck="@Deck" data-open="@Shown" data-heard="@HeardOf" @onchartopened="Heard" @onchartopened:stopPropagation="true">
+    <div class="table">
+        @foreach (var key in Keys)
+        {
+            <div @key="key.Id" class="lies" role="tabpanel" id="@($"{Deck}-{key.Id}")" aria-label="@($"{key.NameIn(L)}, {Bubble.Of(key.Chart, key.Chart.Mix).Aloud(L)}")" data-key="@key.Id" data-is="@LooksOf(key)" data-pos="@PlaceOf(key)" data-bleeds="@((PlaceOf(key) is "before" or "after").When())">@ChildContent?.Invoke(key)</div>
+        }
+    </div>
+    <span class="piu-hide" role="status"></span>
+</div>
+
+@code {
+    private (string? Before, string? After) _beside;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("One chart’s board. Its context is the key.")]
+    public RenderFragment<DeckKey>? ChildContent { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var from = Keys.TakeWhile(key => key.Id != Shown).Count();
+        var dealt = Keys.All(key => key.Off) ? Keys : Keys.Where(key => !key.Off).ToArray();
+        var before = Keys.Take(from).Intersect(dealt).LastOrDefault();
+        var after = Keys.Skip(from + 1).Intersect(dealt).FirstOrDefault();
+        _beside = (before?.Id, after?.Id);
+    }
+
+    private string? PlaceOf(DeckKey key) => key.Id == Shown ? "now" : key.Id == _beside.Before ? "before" : key.Id == _beside.After ? "after" : null;
+}
