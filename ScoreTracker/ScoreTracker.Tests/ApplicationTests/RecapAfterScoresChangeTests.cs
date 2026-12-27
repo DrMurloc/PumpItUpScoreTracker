@@ -31,12 +31,10 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
     private static readonly DateTimeOffset LastYear = new(2025, 3, 1, 18, 0, 0, TimeSpan.Zero);
     private static readonly Guid Newcomer = Guid.NewGuid();
 
-    private readonly ScoresChangedConsumer _events;
     private readonly List<(DateTimeOffset At, RecapSaga.WorkOutOnceQuietCommand Message)> _wakeUps = new();
 
     public RecapAfterScoresChangeTests()
     {
-        _events = new ScoresChangedConsumer(_busyPlayers, _scheduler.Object, _clock.Object);
         _firstSeen[PlayerOne] = _firstSeen[PlayerTwo] = LastYear;
         _scheduler.Setup(s => s.SchedulePublish(It.IsAny<DateTime>(), It.IsAny<RecapSaga.WorkOutOnceQuietCommand>(),
                 It.IsAny<CancellationToken>()))

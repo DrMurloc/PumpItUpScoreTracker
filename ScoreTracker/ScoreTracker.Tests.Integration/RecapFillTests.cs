@@ -62,6 +62,7 @@ public sealed class RecapFillTests : IAsyncLifetime
         services.AddSingleton(_bus.Object);
         services.AddSingleton(Mock.Of<IMessageScheduler>());
         services.AddTransient<RecapSaga>();
+        services.AddTransient<ScoresChangedConsumer>();
         services.AddTransient<AccountPurgeConsumer>();
         also?.Invoke(services);
         return services.BuildServiceProvider();
@@ -287,22 +288,39 @@ public sealed class RecapFillTests : IAsyncLifetime
         Assert.Equal((_now, ofTheFill), (await WorkedOutAt(playerOne), await WorkedOutAt(playerTwo)));
     }
 
+    private async Task TheSiteStopsRightAfterItWasTold<T>() where T : class
+    {
+        var told = _bus.Invocations.Select(call => call.Arguments[0]).OfType<T>().Single();
+        await Assert.IsAssignableFrom<IConsumer<T>>(_site.GetRequiredService<ScoresChangedConsumer>())
+            .Consume(Mock.Of<ConsumeContext<T>>(c => c.Message == told));
+        await Restart();
+        _now = _now.AddMinutes(5);
+    }
+
     [Fact]
     [Trait("Verifies", "DECK-009")]
     [Trait("Verifies", "DECK-027")]
-    public async Task ADeletionTheSiteForgotIsWorkedOutAfterTheNextStartAndNobodyElseIs()
+    public async Task AnUndoAndADeletionTheSiteForgotAreWorkedOutAfterTheNextStartAndNobodyElseIs()
     {
         var (playerOne, playerTwo, _) = await TwoPlayersOnOneChart();
+        var another = await _seed.SeedPhoenixChartAsync(22);
+        await _seed.AddToMixAsync(another, TestDataSeeder.Phoenix2MixId, 22);
+        var import = await _site.GetRequiredService<IMediator>()
+            .Send(new BeginScoreSessionCommand(playerOne, MixEnum.Phoenix2, ScoreJournalEntry.OfficialImportSource));
+        await Score(playerOne, another, MixEnum.Phoenix2, sessionId: import);
         await Fill();
         var ofTheFill = await WorkedOutAt(playerTwo);
+        Assert.Equal(new[] { ("Phoenix2", 2, 2, (int?)null) }, (await Recaps())[playerOne]);
 
-        await _site.GetRequiredService<IScoreJournalRepository>().DeleteForUser(playerOne, MixEnum.Phoenix2, CancellationToken.None);
-        await _site.GetRequiredService<RecapSaga>().Consume(Mock.Of<ConsumeContext<PlayerScoreDataDeletedEvent>>(c =>
-            c.Message == new PlayerScoreDataDeletedEvent(playerOne, MixEnum.Phoenix2, false, true, false, false, false)));
-        await Restart();
-        _now = _now.AddMinutes(5);
+        await _site.GetRequiredService<IMediator>().Send(new UndoScoreSessionCommand(playerOne, import));
+        await TheSiteStopsRightAfterItWasTold<ScoreSessionUndoneEvent>();
         await Fill();
+        Assert.Equal(new[] { ("Phoenix2", 1, 1, (int?)null) }, (await Recaps())[playerOne]);
 
+        await _site.GetRequiredService<IMediator>()
+            .Send(new WipeUserScoresCommand(playerOne, new[] { MixEnum.Phoenix2 }, ScoreDeletionItems.PlayHistory));
+        await TheSiteStopsRightAfterItWasTold<PlayerScoreDataDeletedEvent>();
+        await Fill();
         Assert.Equal(new[] { ("Phoenix2", 0, 1, (int?)null) }, (await Recaps())[playerOne]);
         Assert.Equal((_now, ofTheFill), (await WorkedOutAt(playerOne), await WorkedOutAt(playerTwo)));
     }

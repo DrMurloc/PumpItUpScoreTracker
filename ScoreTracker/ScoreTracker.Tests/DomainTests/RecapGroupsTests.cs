@@ -140,6 +140,7 @@ public sealed class RecapGroupsTests
             Year = new YearSlide(new WhatHappened.TheMarathon([]), kinds, [fromTheHidden]),
             Type = new TypeSlide(PlayerType2026.Regular, [], types, [fromTheHidden, fromBoth]),
             Flag = new FlagSlide(Ours, [new(fromTheHidden, null), new(fromBoth, null), new(last, null), new(first, null)], 2),
+            InTheWorld = new InTheWorld([]) { InFirstToo = [fromTheHidden, fromBoth, last, first] },
             Community = new CommunitySlide(hidden, [new(fromTheHidden, PlayerType2026.Grinder), new(fromBoth, null)], 3)
         };
 
@@ -148,6 +149,7 @@ public sealed class RecapGroupsTests
         Assert.Same(deck, deck.ForSomebodyWhoMayRead([hidden, open]));
         Assert.Equal([[fromBoth], [], [fromBoth]], new[] { seen.Known, seen.Year!.Known, seen.Type!.Known });
         Assert.Equal([fromBoth, first, fromTheHidden, last], seen.Flag!.Others.Select(one => one.Id));
+        Assert.Equal([fromBoth, first, fromTheHidden, last], seen.InTheWorld!.InFirstToo);
         Assert.Equal([Somebody.Unnamed(PlayerType2026.Grinder), Somebody.Unnamed(null)], seen.Community!.Others);
         Assert.Equal(new[] { fromBoth, first, last, fromTheHidden }.ToHashSet(), seen.EverybodyInIt().ToHashSet());
     }

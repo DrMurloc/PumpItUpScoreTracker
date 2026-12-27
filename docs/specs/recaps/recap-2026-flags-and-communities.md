@@ -65,7 +65,7 @@ recap would name it, and on a board, where the player reads "A private community
 MUST read "A community". Whoever can't read its name MUST NOT find any of its people named, pictured or put in front
 of others because of it: they are counted, on its slide and on the page behind it by type, and somebody the player
 knows from it alone is not among those they know, wherever a recap shows them. Whoever is in the recap for another
-reason, such as a flag or songs together, stays there for that one.
+reason, such as a flag, a shared first place or songs together, stays there for that one.
 
 #### Scenario: a visitor
 - **GIVEN** public PlayerFive's recap shows Example Crew, a Private community

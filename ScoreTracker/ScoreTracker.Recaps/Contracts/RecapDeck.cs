@@ -85,10 +85,15 @@ public sealed record RecapDeck(IReadOnlyList<PlainFacts> Facts)
             Known = Known.Where(known.Contains).ToArray(),
             Year = Year == null ? null : Year with { Known = Year.Known.Where(known.Contains).ToArray() },
             Type = Type == null ? null : Type with { Known = Type.Known.Where(known.Contains).ToArray() },
-            Flag = Flag == null
-                ? null
-                : Flag with { Others = Flag.Others.OrderByDescending(one => known.Contains(one.Id)).ThenBy(one => known.Contains(one.Id) ? Guid.Empty : one.Id).ToArray() },
+            Flag = Flag == null ? null : Flag with { Others = KnownFirst(Flag.Others, one => one.Id) },
+            InTheWorld = InTheWorld == null ? null : InTheWorld with { InFirstToo = KnownFirst(InTheWorld.InFirstToo, one => one) },
             Community = mayReadTheirs ? Community : Community! with { Others = Community.Others.Select(one => Somebody.Unnamed(one.Type)).ToArray() }
         };
+
+        T[] KnownFirst<T>(IEnumerable<T> people, Func<T, Guid> idOf)
+        {
+            return people.OrderByDescending(one => known.Contains(idOf(one)))
+                .ThenBy(one => known.Contains(idOf(one)) ? Guid.Empty : idOf(one)).ToArray();
+        }
     }
 }

@@ -82,7 +82,6 @@ internal sealed class RecapSaga(
         var deleted = context.Message;
         if (!deleted.BestScores && !deleted.PlayHistory) return;
 
-        await recaps.MarkAsBehind(deleted.UserId, context.CancellationToken);
         using var turn = await gate.Enter(context.CancellationToken);
         foreach (var edition in RecapEditions.All.Where(e => e.IsFinalAt(dateTime.Now)
                                                              && (deleted.Mix is not { } mix || e.Mixes.Contains(mix))))

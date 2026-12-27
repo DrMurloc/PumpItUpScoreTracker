@@ -58,6 +58,7 @@ public abstract class RecapSagaTestBase
     private protected readonly List<OfficialImportRun> _imports = new();
     private protected readonly List<WeekOnBoards> _weeksOnBoards = new();
     private protected readonly List<TitleAchievedRecord> _titlesOnPhoenix = new();
+    private protected readonly ScoresChangedConsumer _events;
     private protected KeptPlayers _kept;
     private protected RecapSaga _saga;
 
@@ -119,6 +120,7 @@ public abstract class RecapSagaTestBase
                 .Where(saved => players == null || players.Contains(saved.Key))
                 .ToDictionary(saved => saved.Key, saved => saved.Value.Recap.Summary));
 
+        _events = new ScoresChangedConsumer(_busyPlayers, _recaps.Object, _scheduler.Object, _clock.Object);
         (_kept, _saga) = (null!, null!);
         TheSiteStarts();
         GivenAPass(PlayerOne);
@@ -276,8 +278,8 @@ public abstract class RecapSagaTestBase
 
     protected Task Delete(bool bestScores = true, bool playHistory = false, MixEnum mix = MixEnum.Phoenix2)
     {
-        return _saga.Consume(Message(new PlayerScoreDataDeletedEvent(PlayerOne, mix, bestScores, playHistory, true,
-            true, true)));
+        var deletion = Message(new PlayerScoreDataDeletedEvent(PlayerOne, mix, bestScores, playHistory, true, true, true));
+        return Task.WhenAll(_events.Consume(deletion), _saga.Consume(deletion));
     }
 
     protected Task Purge(Guid userId)

@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Moq;
+using ScoreTracker.Domain.Events;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Recaps.Application;
@@ -441,22 +442,41 @@ public sealed class RecapFillTests : RecapSagaTestBase
         Assert.All(_parts.Values, kept => Assert.Equal((true, RulesOf2026.MadeBy, true), (kept.Part != null, kept.MadeBy, kept.IsCompared)));
     }
 
-    [Fact]
+    private async Task<IReadOnlyList<Guid>> WhoTheNextStartFinds()
+    {
+        TheSiteStarts();
+        return (await _kept.Of(RecapEditions.Year2026, CancellationToken.None)).WhoIsBehind();
+    }
+
+    [Theory]
     [Trait("Verifies", "DECK-009")]
     [Trait("Verifies", "DECK-027")]
-    public async Task ADeletionIsWrittenDownBeforeItWaitsForItsTurnSoTheNextStartFindsIt()
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(false, false, false)]
+    public async Task ADeletionOfScoresOrPlaysIsWrittenDownWhileOthersStandInFrontOfItSoTheNextStartFindsIt(bool bestScores,
+        bool playHistory, bool isFound)
     {
         await WorkEverybodyOut();
-        _plays.Add(new PlayBuilder().By(PlayerTwo).On(_chart).At(Played.AddDays(8)));
         var turn = await _gate.Enter(CancellationToken.None);
 
-        var deleting = Delete(bestScores: false, playHistory: true);
+        var deleting = Delete(bestScores, playHistory);
+        Assert.Equal(isFound ? [PlayerOne] : [], await WhoTheNextStartFinds());
 
-        Assert.Equal((0, RulesOf2026.MadeBy, false), (_parts[PlayerOne].MadeBy, _parts[PlayerTwo].MadeBy, deleting.IsCompleted));
         turn.Dispose();
         await deleting;
-        TheSiteStarts();
-        Assert.Equal([PlayerOne], (await _kept.Of(RecapEditions.Year2026, CancellationToken.None)).WhoIsBehind());
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-027")]
+    public async Task AnUndoneImportIsWrittenDownWhileOthersStandInFrontOfItSoTheNextStartFindsIt()
+    {
+        await WorkEverybodyOut();
+        using var turn = await _gate.Enter(CancellationToken.None);
+
+        await _events.Consume(Message(new ScoreSessionUndoneEvent(PlayerOne, Guid.NewGuid(), MixEnum.Phoenix2)));
+
+        Assert.Equal([PlayerOne], await WhoTheNextStartFinds());
     }
 
     [Fact]

@@ -409,14 +409,14 @@ ask for a picture has a limit.
 Where recurring jobs are not parked (`PreventRecurringJobs`), every start of the site MUST look for the players whose
 recap is behind and work them out, a few at a time, each few saved before the next are read, until nobody is left.
 Behind MUST be whoever DECK-004 names and who hasn't been worked out yet; whoever has scores that were saved after
-they were worked out; whoever has deleted scores or plays since then (see DECK-009), which MUST be written down the
-moment they do; whoever DECK-004 no longer names, who MUST lose their recap; and, after a release that changes a
-recap's rules or its slides, everybody, with every type and kind of year chosen anew when the rules changed (see
-Y26TYPE-008, Y26TYPE-018). A restart MUST cost no more than the few at hand. A score on a legacy mix has no stored
-session (see UNDO-003), so it isn't found this way: it MUST come in with the player's next import or opening. Whoever
-imports or opens their own recap meanwhile (see DECK-021, DECK-029) MUST NOT wait for more than those few. It MUST
-read scores and official boards a little at a time and rest after each piece as long as the piece took, so that other
-work gets through, and nothing MUST work everybody out on a schedule.
+they were worked out; whoever has undone an import (see UNDO-010) or deleted scores or plays (see DECK-009) since
+then, which MUST be written down the moment they do; whoever DECK-004 no longer names, who MUST lose their recap; and,
+after a release that changes a recap's rules or its slides, everybody, with every type and kind of year chosen anew
+when the rules changed (see Y26TYPE-008, Y26TYPE-018). A restart MUST cost no more than the few at hand. A score on a
+legacy mix has no stored session (see UNDO-003), so it isn't found this way: it MUST come in with the player's next
+import or opening. Whoever imports or opens their own recap meanwhile (see DECK-021, DECK-029) MUST NOT wait for more
+than those few. It MUST read scores and official boards a little at a time and rest after each piece as long as the
+piece took, so that other work gets through, and nothing MUST work everybody out on a schedule.
 
 #### Scenario: a new slide
 - **GIVEN** 1,170 players have a 2026 recap, and a release brings a new slide
@@ -434,10 +434,10 @@ work gets through, and nothing MUST work everybody out on a schedule.
 - **WHEN** the site has started again
 - **THEN** it finds PlayerSeven by the time of that import and works them out, and nobody who is up to date
 
-#### Scenario: a deletion the site forgot
-- **GIVEN** PlayerEight deleted their "Play history" on Phoenix 2 at 20:10, and the site restarted before their recap had followed
+#### Scenario: an undo and a deletion the site forgot
+- **GIVEN** PlayerEight undid an import at 20:10 and PlayerNine deleted their "Play history" on Phoenix 2 at 20:11, and the site restarted before their recaps had followed
 - **WHEN** the site has started again
-- **THEN** it works PlayerEight out from what is left
+- **THEN** it works both out from what is left, and nobody who is up to date
 
 ### Requirement: DECK-028 Everybody is compared with what was kept of the others
 Whenever a player is worked out, what the others get compared with MUST be kept beside their recap, in place of what

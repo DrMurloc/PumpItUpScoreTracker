@@ -30,8 +30,8 @@ The first recap, Your Phoenix Story, was built for one mix and one moment, and n
 
 **D6. A recap is filled once, slowly, and events keep it up to date.** The first version worked everybody out in one daily run: it held everybody's plays at once, and a restart lost all of it.
 
-- **Who's behind is one question,** asked at each start: scores newer than the part, no part, or one that has to be made anew, because other rules made it or its player has deleted something since. The site takes five players, saves them, and publishes the next step. So a restart goes on where it was, and a release that raises `RulesOf2026.Making` has everybody worked out again without anybody setting it off.
-- **After that a player follows their own events:** an import, deleted scores, a purge, and opening their own recap when it's more than a day old. They go before whoever is left. Anybody else's visit works nothing out.
+- **Who's behind is one question,** asked at each start: scores newer than the part, no part, or one that has to be made anew, because other rules made it or its player has undone an import or deleted something since. The site takes five players, saves them, and publishes the next step. So a restart goes on where it was, and a release that raises `RulesOf2026.Making` has everybody worked out again without anybody setting it off.
+- **After that a player follows their own events:** an import, its undo, deleted scores, a purge, and opening their own recap when it's more than a day old. They go before whoever is left. Anybody else's visit works nothing out.
 - **Everybody is compared with the parts,** kept in memory and read back after a start. A new part takes the old one's place, and nobody else's plays are read for it.
 - **Nobody is compared with half of the players.** While more than one in fifty have no part that can be read, no recap is worked out.
 - **All of it stands in one line,** one after another. The page only reads.
