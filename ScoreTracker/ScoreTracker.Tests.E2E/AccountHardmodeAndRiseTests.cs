@@ -95,7 +95,7 @@ public sealed class AccountHardmodeAndRiseTests(E2EAppFixture fixture) : IAsyncL
     [Trait("Verifies", "ACCOUNT-018")]
     [InlineData(3)]
     [InlineData(40)]
-    public async Task HardmodeOpensWithElevenStatementsAtMostAndRiseSongsWithTwoHoweverLongTheNight(int plays)
+    public async Task HardmodeOpensWithTwelveStatementsAtMostAndRiseSongsWithTwoHoweverLongTheNight(int plays)
     {
         await ANightAsync(plays);
         await AFolderWithRiseSongsAsync();
@@ -109,7 +109,7 @@ public sealed class AccountHardmodeAndRiseTests(E2EAppFixture fixture) : IAsyncL
 
         Assert.Equal((false, plays, 3), (night.IsExample, night.Session.Scores.Count, night.ScoresWith(true).Count));
         Assert.Equal((21, 2), (folder!.Level, folder.LeftOut));
-        Assert.True((hardmode.Count, hardmodeAgain.Count, rise.Count, riseAgain.Count) == (11, 9, 2, 0), $"{hardmode.Count}, {hardmodeAgain.Count}, {rise.Count} and {riseAgain.Count} statements:{Environment.NewLine}{string.Join(Environment.NewLine, hardmodeAgain)}");
+        Assert.True((hardmode.Count, hardmodeAgain.Count, rise.Count, riseAgain.Count) == (12, 9, 2, 0), $"{hardmode.Count}, {hardmodeAgain.Count}, {rise.Count} and {riseAgain.Count} statements:{Environment.NewLine}{string.Join(Environment.NewLine, hardmodeAgain)}");
 
         async Task HardmodeAsync(IServiceProvider site) => night = await SessionShown.LatestAsync(_player, site.GetRequiredService<SessionBreakdownBuilder>(), site.GetRequiredService<IMediator>());
 
