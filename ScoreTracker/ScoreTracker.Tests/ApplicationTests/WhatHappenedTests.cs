@@ -102,8 +102,8 @@ public sealed class WhatHappenedTests
 
     [Theory]
     [Trait("Verifies", "WEEKPAGE-017")]
-    [InlineData(959_718, 4_128, 990_000, 963_846, 950_000)]
-    [InlineData(959_718, 4_128, 963_846, 959_718)]
+    [InlineData(959_706, 4_140, 990_000, 963_846, 950_000)]
+    [InlineData(959_706, 4_140, 963_846, 959_706)]
     public async Task TheNextOneBehindYouIsSaidByHowMuchAlsoWhenTwoShareThatPlace(int theirs, int points, params int[] others)
     {
         Enter(S21, P.Me, 963_846, Tuesday);
@@ -193,18 +193,18 @@ public sealed class WhatHappenedTests
         Enter(S21, P.Rival, 980_000, null);
         Enter(D20, P.Stranger, 990_000, null);
         Enter(D20, P.Me, 990_000, null);
-        Step(P.Rival, 612_048);
-        Step(P.Me, 624_910);
+        Step(P.Rival, 611_300);
+        Step(P.Me, 623_700);
 
         var week = await WeekAsync();
 
         Assert.Equal([(LeadsBy, P.Stranger, 10_000), (SharesFirstPlace, P.Me, 0)], week.Boards.Take(2).Select(Said));
-        Assert.Equal((LeadsBy, P.Rival, 12_862), Said(week.Daily!.Board));
+        Assert.Equal((LeadsBy, P.Rival, 12_400), Said(week.Daily!.Board));
         Assert.All(week.Boards.Take(2).Append(week.Daily.Board), board => Assert.Null(board.Story!.At));
         Assert.Null(week.Boards[2].Story);
 
         _today[0] = _today[0] with { Score = 640_000 };
-        Assert.Equal((LeadsBy, P.Me, 15_090), Said((await WeekAsync()).Daily!.Board));
+        Assert.Equal((LeadsBy, P.Me, 16_300), Said((await WeekAsync()).Daily!.Board));
     }
 
     [Fact]

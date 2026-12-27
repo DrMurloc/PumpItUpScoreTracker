@@ -199,12 +199,12 @@ public sealed class TheMonthTests : ComponentTestBase
     public void WhatCountsForYouListsYoursMostValuableFirstAndLeadsToTheirBoardOrToTheChart()
     {
         var (before, broken, coOp) = (Charts[1], Charts[2], Charts[^1]);
-        var month = Month(3, combined: [Standing(1, First), WeekOf.Standing(2, Me, 20, (before, 993_940, 347.2), (S21, 981_240, 330.4), (broken, 800_000, 0))], coOp: [WeekOf.Standing(1, Me, 20, (coOp, 986_755, 986_755))]);
+        var month = Month(3, combined: [Standing(1, First), WeekOf.Standing(2, Me, 20, (before, 992_860, 347.2), (S21, 980_150, 330.4), (broken, 800_000, 0))], coOp: [WeekOf.Standing(1, Me, 20, (coOp, 986_755, 986_755))]);
 
         var panel = Shown(Open(Week(month), "month").Find(".wk-side > [data-pane=month]"), ".piu-panel").Single();
 
         Assert.Equal(("What counts for you", "3 of 12"), (Words(panel.QuerySelector("h2")!), Words(panel.QuerySelector(".note")!)));
-        Assert.Equal([$"{before.CanonicalPath()}|Song 10|993,940|347", "/WeeklyCharts?chart=s21|Hi Bi|981,240|330", $"{broken.CanonicalPath()}|Song 11|800,000|0"],
+        Assert.Equal([$"{before.CanonicalPath()}|Song 10|992,860|347", "/WeeklyCharts?chart=s21|Hi Bi|980,150|330", $"{broken.CanonicalPath()}|Song 11|800,000|0"],
             panel.QuerySelectorAll(".wk-counts a").Select(entry => $"{entry.GetAttribute("href")}|{Words(entry.QuerySelector(".name")!)}|{Words(entry.QuerySelector(".piu-score > .n")!)}|{Words(entry.QuerySelector(".piu-value")!)}"));
         Assert.Empty(Shown(Open(Week(month), "month", "CoOp").Find(".wk-side > [data-pane=month]"), ".piu-value"));
         Assert.Empty(Shown(Open(Week(month), "month", "Single").Find(".wk-side > [data-pane=month]"), ".piu-panel"));
