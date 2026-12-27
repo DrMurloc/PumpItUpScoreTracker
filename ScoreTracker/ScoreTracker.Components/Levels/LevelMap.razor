@@ -170,7 +170,7 @@
     public string? Opens { get; set; }
 
     [Parameter]
-    [Says("Before the number.")]
+    [Says("Before the number: a line of its own, and from 832 px beside it, as wide as you make it.")]
     public RenderFragment? Start { get; set; }
 
     [Parameter]
@@ -315,7 +315,7 @@
         var aloud = string.Join(", ", new[] { new Bubble(folder.Type, folder.Level, null, null, Mix).Aloud(L), charts, percent, isOther && !isLit ? L["In another bucket"].Value : null }.OfType<string>());
         var name = folder.Type == ChartType.CoOp ? $"{folder.Level}" : folder.ToString();
         return @<span @key="folder" class="col" data-folder="@folder.Code" data-other="@isOther.When()" style="@FormattableString.Invariant($"--tall:{tall:0.####};--in:{full:0.####}")">
-            <button type="button" class="bar" tabindex="@(folder == _entry ? 0 : -1)" aria-pressed="@(isLit ? "true" : "false")" aria-label="@aloud" aria-describedby="@(OnEnter.HasDelegate ? _keys : null)" data-left="@count.Left" data-all="@count.All" data-name="@name" data-pic="@GamePictures.Bubble(Mix, folder.Type, folder.ToString())"><span class="n" data-none="@((count.Left == 0).When())">@(odds == null ? count.Left.ToString("N0") : percent)</span><span class="box"><i></i></span></button>
+            <button type="button" class="bar" tabindex="@(folder == _entry ? 0 : -1)" aria-pressed="@(isLit ? "true" : "false")" aria-describedby="@(OnEnter.HasDelegate ? _keys : null)" data-left="@count.Left" data-all="@count.All" data-name="@name" data-pic="@GamePictures.Bubble(Mix, folder.Type, folder.ToString())"><span class="piu-hide">@aloud</span><span class="n" aria-hidden="true" data-none="@((count.Left == 0).When())">@(odds == null ? count.Left.ToString("N0") : percent)</span><span class="box"><i></i></span></button>
             @if (Shown == CardSpread.OneEach)
             {
                 <span class="give" aria-hidden="true">1</span>

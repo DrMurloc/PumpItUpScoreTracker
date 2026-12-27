@@ -41,7 +41,7 @@ public sealed class LevelMapTests : ComponentTestBase
         Assert.Equal(["Singles", "Half-Doubles"], map.FindAll(".lane").Select(lane => lane.GetAttribute("aria-label")));
         Assert.Equal(["Singles", "Half-Doubles"], map.FindAll(".name > span:last-child").Select(name => name.TextContent));
         Assert.Equal("28", map.FindAll(".strip .spine > span")[^1].TextContent);
-        Assert.Equal("Half-Double 28, 1 chart", Bar(map, "hd28").GetAttribute("aria-label"));
+        Assert.Equal("Half-Double 28, 1 chart", Aloud(map, "hd28"));
         Assert.Empty(map.FindAll("[data-folder=s27], [data-folder=hd1]"));
     }
 
@@ -159,7 +159,7 @@ public sealed class LevelMapTests : ComponentTestBase
         Assert.Equal(["20%", "20%", "60%"], Shares(map));
         Assert.Equal(["--tall:0.3333", "--in:1"], Style(map, "s20"));
         Assert.Equal(["--tall:1", "--in:1"], Style(map, "s22"));
-        Assert.Equal("Single 22, 118 charts, 60%", Bar(map, "s22").GetAttribute("aria-label"));
+        Assert.Equal("Single 22, 118 charts, 60%", Aloud(map, "s22"));
         Assert.Equal(["S22: More", "S22: Less"], Column(map, "s22").QuerySelectorAll(".steps > button").Select(step => step.GetAttribute("aria-label")));
         Assert.Empty(_heard);
     }
@@ -186,8 +186,8 @@ public sealed class LevelMapTests : ComponentTestBase
         Assert.Equal(6, map.FindAll("[data-other]").Count);
         Assert.Equal(["s18 s19 s20 s21 s22", "d23"], map.FindAll(".other").Select(number => number.GetAttribute("data-levels")));
         Assert.All(map.FindAll(".other"), number => Assert.Equal("4", number.TextContent));
-        Assert.Equal("Single 18, 214 charts, In another bucket", Bar(map, "s18").GetAttribute("aria-label"));
-        Assert.Equal("Double 23, 136 charts", Bar(map, "d23").GetAttribute("aria-label"));
+        Assert.Equal("Single 18, 214 charts, In another bucket", Aloud(map, "s18"));
+        Assert.Equal("Double 23, 136 charts", Aloud(map, "d23"));
     }
 
     [Fact]
@@ -196,9 +196,9 @@ public sealed class LevelMapTests : ComponentTestBase
     {
         var map = Draw(p => p.Add(m => m.Lit, SampleLevels.D(21, 23)).Add(m => m.LeftOutBy, "Arcade only"), folders: SampleLevels.ArcadeOnly());
 
-        Assert.Equal(("Double 21, 121 of 137 charts", "true"), (Bar(map, "d21").GetAttribute("aria-label"), Bar(map, "d21").GetAttribute("aria-pressed")));
-        Assert.Equal(("Single 1, 19 charts", "false"), (Bar(map, "s1").GetAttribute("aria-label"), Bar(map, "s1").GetAttribute("aria-pressed")));
-        Assert.Equal("Co-op, 5 players, 0 of 1 charts", Bar(map, "coop5").GetAttribute("aria-label"));
+        Assert.Equal(("Double 21, 121 of 137 charts", "true"), (Aloud(map, "d21"), Bar(map, "d21").GetAttribute("aria-pressed")));
+        Assert.Equal(("Single 1, 19 charts", "false"), (Aloud(map, "s1"), Bar(map, "s1").GetAttribute("aria-pressed")));
+        Assert.Equal("Co-op, 5 players, 0 of 1 charts", Aloud(map, "coop5"));
         Assert.Equal("{0} of {1} left out: Arcade only", map.Find(".peek").GetAttribute("data-out"));
     }
 
@@ -272,6 +272,15 @@ public sealed class LevelMapTests : ComponentTestBase
         Assert.Empty(Draw(p => p.Add(m => m.Slim, true)).FindAll(".signs"));
     }
 
+    [Fact]
+    public void WhatThePageAddsStandsBeforeTheNumberAndAtTheEndOfItsLine()
+    {
+        var map = Draw(p => p.Add(m => m.Start, "<i>first</i>").Add(m => m.End, "<i>last</i>").Add(m => m.SpreadChanged, _ => { }));
+
+        Assert.Equal(["start", "says", "spread", "end"], map.FindAll(".top > div").Select(part => part.ClassName));
+        Assert.Equal(["says"], Draw().FindAll(".top > div").Select(part => part.ClassName));
+    }
+
     private IRenderedComponent<LevelMap> Odds(IReadOnlyDictionary<Folder, int> odds, Action<IReadOnlyDictionary<Folder, int>> changed) =>
         Draw(p => p.Add(m => m.Lit, SampleLevels.S(20, 22)).Add(m => m.Spread, CardSpread.Odds).Add(m => m.Odds, odds).Add(m => m.OddsChanged, changed));
 
@@ -286,6 +295,8 @@ public sealed class LevelMapTests : ComponentTestBase
     private static IElement Column(IRenderedFragment map, string folder) => map.Find($"[data-folder={folder}]");
 
     private static IElement Bar(IRenderedFragment map, string folder) => map.Find($"[data-folder={folder}] > .bar");
+
+    private static string Aloud(IRenderedFragment map, string folder) => map.Find($"[data-folder={folder}] > .bar > .piu-hide").TextContent;
 
     private static string[] Style(IRenderedFragment map, string folder) => Column(map, folder).GetAttribute("style")!.Split(';');
 
