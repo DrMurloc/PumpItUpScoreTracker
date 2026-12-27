@@ -1,0 +1,17 @@
+<Panel Title="World ranking" Note="As a member of Bay Area Pump sees it" Flush="true">
+    <Board Rows="_around" Columns="_pumbility" Count="SampleRanking.All.Count" Empty="No rankings yet." aria-label="World ranking, around your place">
+        <Between Context="above">@if (above == 2) {@:You aren’t here for them
+}</Between>
+    </Board>
+</Panel>
+
+@code {
+    private static readonly int _yours = SampleRanking.Nightjar.Place!.Value;
+
+    private static readonly SampleEntry[] _around = [.. SampleRanking.All.Skip(_yours - 3).Take(2), .. SampleRanking.All.Skip(_yours).Take(2).Select(entry => entry with { Place = entry.Place - 1 })];
+
+    private static readonly Column<SampleEntry>[] _pumbility =
+    [
+        new("Playstyle", entry => @<PlaystyleTag Playstyle="entry.Playstyle!.Value" />) { Drop = 1 }, new("PUMBILITY", entry => entry.Pumbility.ToString("N2"))
+    ];
+}

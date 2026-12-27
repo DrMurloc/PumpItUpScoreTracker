@@ -136,6 +136,25 @@ the place in words. Anyone else's score MUST be plain.
 - **WHEN** they press their score
 - **THEN** a box says that they are #9 of 94
 
+### Requirement: GAMELIB-017 A set of pictures says which one is picked
+A set of pictures to pick from MUST write the name of the picked one beside its label, MUST move with the arrow keys
+past the ones that can't be the answer, and MUST let go of the picked one when it is pressed again. One that can no
+longer be the answer MUST be let go. A mix without plates MUST show no set of plates.
+
+#### Scenario: a plate that can't be
+- **GIVEN** Perfect Game is picked for a score of 1,000,000
+- **WHEN** the score becomes 990,000, and Perfect Game can't be the answer any more
+- **THEN** no plate is picked, and Perfect Game is grey
+
+### Requirement: GAMELIB-018 A board can hold a line of words
+A line of words handed to a board MUST stand at its place among the rows. It MUST NOT carry a place, MUST NOT be
+counted as a player, and MUST be read aloud in its turn.
+
+#### Scenario: a player who isn't there
+- **GIVEN** a board of four rows, and the words "You aren't here for them" between the second and the third
+- **WHEN** the board is shown
+- **THEN** the words stand between them, and the four rows keep their places
+
 ### Requirement: GAMELIB-027 What opens a chart in a deck
 A deck holds a group of charts, one of them open, with their boards side by side. It MUST open a chart as the table
 says, and MUST show its board while the hand is still on it. A finger that dragged, swiped or ran along the bars MUST

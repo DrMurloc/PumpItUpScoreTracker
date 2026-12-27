@@ -39,6 +39,7 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
                      ("a dialog with boxes to tick", "SettingRow", ".live:not([inert]) [commandfor=pick-peers][command=show-modal]"),
                      ("every mix", "MixPicker", ".live:not([inert]) .piu-mix > .open:visible >> nth=0"),
                      ("what a login asks", "TextField", ".live:not([inert]) .piu-login input[type=checkbox]"),
+                     ("the login that connects PIUGAME", "SignInChoices", "main:has(.live:not([inert]) #connect-piugame) .piu-signin > [commandfor=connect-piugame]"),
                      ("a menu", "Popover", "[popovertarget][aria-label^=More]"),
                      ("a menu with one row picked", "Icon", ".pg-places [popovertarget]"),
                      ("what a play earned", "PlayMarks", ".ex button.piu-earned:visible >> nth=0"),

@@ -12,7 +12,7 @@ public static class LibraryFiles
 
     public static readonly IReadOnlyList<string> Scripts =
     [
-        "piu.js", "text.js", "layout.js", "press.js", "choices.js", "fields.js", "pickers.js", "overlays.js", "feedback.js", "lists.js", "game.js", "record.js", "charts.js", "chartlists.js", "folders.js",
-        "players.js", "progress.js", "events.js", "deck.js", "shell.js"
+        "piu.js", "text.js", "layout.js", "press.js", "choices.js", "fields.js", "pickers.js", "overlays.js", "feedback.js", "lists.js", "game.js", "charts.js", "chartlists.js", "folders.js",
+        "players.js", "record.js", "progress.js", "events.js", "deck.js", "shell.js"
     ];
 }

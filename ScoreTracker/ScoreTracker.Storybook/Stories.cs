@@ -193,6 +193,15 @@ public static class Stories
             WorksWith = WorksWith.TheBrowser,
             Picture = ChoiceCardsPage.Picture
         },
+        new("RadioList", "Radio list", typeof(RadioListPage), Components, "Choices")
+        {
+            Lede = "One of a few, as plain lines with a sentence under each. A line can hold a box.",
+            OtherWords = "radio group buttons options pick one number in a sentence settings",
+            Components = [typeof(RadioList<>)],
+            Records = [typeof(Choice<>)],
+            WorksWith = WorksWith.TheScript,
+            Picture = RadioListPage.Picture
+        },
         new("Checkbox", "Checkbox", typeof(CheckboxPage), Components, "Choices")
         {
             WorksWith = WorksWith.TheBrowser,
@@ -454,6 +463,13 @@ public static class Stories
             Picture = CodeBlockPage.Picture,
             PictureWidth = 440
         },
+        new("SignInChoices", "Sign-in choices", typeof(SignInChoicesPage), Components, "Shell")
+        {
+            Lede = "The buttons for signing in with Discord, Google or your PIUGAME account.",
+            OtherWords = "login log in oauth discord google piugame account connect ways to sign in",
+            Components = [typeof(SignInChoices)],
+            Picture = SignInChoicesPage.Picture
+        },
         new("Dock", "Dock", typeof(DockPage), Components, "Shell")
         {
             Lede = "A bar at the foot of a phone that holds this page’s main button within reach of your thumb.",
@@ -526,6 +542,15 @@ public static class Stories
             Components = [typeof(ValueTag)],
             Picture = ValueTagPage.Picture,
             PictureWidth = 260
+        },
+        new("PicturePick", "Picture pick", typeof(PicturePickPage), GameComponents, "Scores")
+        {
+            Lede = "Pick a grade, a plate or your avatar by pressing its picture.",
+            OtherWords = "plate picker grade picker broken passed result lamp select picture picker avatar score colors",
+            Components = [typeof(PicturePick)],
+            Records = [typeof(PictureChoice)],
+            WorksWith = WorksWith.TheScript,
+            Picture = PicturePickPage.Picture
         },
         new("DifficultyBubble", "Difficulty bubble", typeof(DifficultyBubblePage), GameComponents, "Charts")
         {

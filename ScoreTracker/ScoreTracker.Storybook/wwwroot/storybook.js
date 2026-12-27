@@ -35,7 +35,7 @@
   $('#hard').addEventListener('change', () => { pick('hard', new Set($$('[data-hard]:checked').map(box => box.dataset.hard))); hardCases(); });
   hardCases();
 
-  main.addEventListener('click', e => { const a = e.target.closest('a[href^="#"], a[href^="/Chart/"]'); if (!a) return; e.preventDefault(); const box = a.dataset.opens && document.getElementById(a.dataset.opens); if (box && !box.closest('[inert]')) box.showModal(); });
+  main.addEventListener('click', e => { const a = e.target.closest('a[href^="#"], a[href^="/Chart/"], a[href^="/Login"], a[href^="/PiuGameLogin"]'); if (!a) return; e.preventDefault(); const to = a.getAttribute('href'); if (to[0] === '/' && a.closest('[data-trip]')) PIU.tell(a, to, true); a.closest('.pg-front')?.querySelectorAll('[data-went] > *').forEach(words => { words.hidden = !to.startsWith(words.dataset.of); }); const box = a.dataset.opens && document.getElementById(a.dataset.opens); if (box && !box.closest('[inert]')) box.showModal(); });
 
   const drawer = open => { root.toggleAttribute('data-nav-open', open); $('#nav-btn').setAttribute('aria-expanded', open); };
   $('#nav-btn').onclick = () => drawer(!root.hasAttribute('data-nav-open'));

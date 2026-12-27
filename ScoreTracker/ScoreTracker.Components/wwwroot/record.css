@@ -1,3 +1,39 @@
+.piu-picks{width:100%}
+.piu-picks{container-type:inline-size}
+.piu-picks>.label{cursor:default;flex-wrap:wrap;row-gap:0}
+.piu-picks>.label>.said{margin-left:auto;font-weight:500;color:var(--mix-ink-muted);text-align:right}
+.piu-picks>.label>.said>b{font-weight:600;color:var(--mix-ink)}
+.piu-picks[data-art=own]:not([data-why])>.label>.said{display:none}
+@container (max-width:18rem){.piu-picks>.label>.said>span{display:none}}
+.piu-picks>.set{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.375rem}
+.piu-picks[data-few]>.set{grid-template-columns:repeat(auto-fit,minmax(5rem,1fr))}
+.piu-picks .pick{position:relative;display:grid;place-items:center;min-width:0;min-height:3rem;padding:.25rem;border-radius:var(--round-2);background:var(--fill-1);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:background-color var(--fast),box-shadow var(--fast)}
+.piu-picks .pick>input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit;appearance:none}
+.piu-picks .pick>.piu-art{--art:2rem;display:block;max-width:100%}
+.piu-picks[data-art=grade] .pick>.piu-art{--art:1.75rem}
+.piu-picks .pick:has(:checked){background:var(--on);box-shadow:inset 0 0 0 1px var(--on-line),inset 0 -2px 0 var(--mix-primary)}
+.piu-picks .pick:active:not(:has(:disabled)){background:var(--press)}
+.piu-picks .kinds{grid-column:1/-1;margin:0 0 -.125rem}.piu-picks hr.kinds{height:1px;margin:.25rem 0;border:0;background:var(--line)}
+.piu-picks[data-drawn] .pick:not(:hover,:has(:checked)){background:color-mix(in srgb,var(--mix-bg) 55%,transparent)}
+@media(hover:hover){.piu-picks .pick:hover:not(:has(:disabled,:checked)){background:var(--fill-3);box-shadow:inset 0 0 0 1px var(--line-strong)}}
+.piu-picks .pick:has(:focus-visible){outline:2px solid var(--ring);outline-offset:2px;z-index:1}
+.piu-picks:not([data-art=own])>.set:has(:checked) .pick:not(:has(:checked,:disabled))>.piu-art{opacity:.74}
+@media(hover:hover){.piu-picks:not([data-art=own])>.set:has(:checked) .pick:not(:has(:checked,:disabled)):hover>.piu-art{opacity:1}}
+.piu-picks .pick:has(:disabled){background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 60%,transparent);cursor:default}
+.piu-picks .pick:has(:disabled)>:is(.piu-art,img){filter:grayscale(1);opacity:.28}
+@container (min-width:26rem){.piu-picks:not([data-few],[data-art=own])>.set{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.piu-picks[data-art=own]>.set{grid-template-columns:repeat(auto-fill,minmax(min(6.5rem,(100% - .5rem)/2),1fr));gap:.5rem;grid-auto-rows:max-content}
+.piu-picks[data-art=own] .pick{align-content:start;place-items:start stretch;gap:.375rem;padding:.375rem .375rem .5rem}
+.piu-picks[data-art=own] .pick>img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:var(--round-1);background:var(--mix-surface-muted)}
+.piu-picks[data-drawn]>.set{grid-template-columns:repeat(3,minmax(0,1fr))}
+.piu-picks[data-drawn] .pick{padding:.5rem .25rem;gap:.5rem}
+.piu-picks[data-drawn] .pick>.pic{container-type:inline-size;width:100%}
+@container (max-width:15rem){.piu-picks[data-drawn]>.set{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.piu-picks .pick>.name{font:600 min(var(--type-body),9cqi)/1.15 var(--font-display);letter-spacing:.005em;text-align:center;color:var(--mix-ink);overflow-wrap:anywhere;text-wrap:balance}
+.piu-picks .pick>.mark{position:absolute;top:.625rem;right:.625rem;padding:0 6px;border-radius:var(--round-1);background:var(--chip-back);box-shadow:inset 0 0 0 1px var(--line-strong);font:600 var(--type-note)/1.25rem var(--font-display);color:var(--mix-ink)}.piu-picks .pick>.mark[data-n]{right:auto;left:.625rem}
+.piu-picks[data-scrolls]>.set{max-height:var(--tall,20rem);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;margin:-3px;padding:3px}
+.piu-picks .pick[hidden]{display:none}
+.piu-picks[data-art=own] .pick>img[data-lost]{display:block!important;visibility:hidden}
 .piu-scorefield,.piu-scoreform{width:100%;container-type:inline-size}
 .piu-scorefield{grid-template-columns:minmax(0,1fr)}
 .piu-scorefield>.label{flex-wrap:wrap;row-gap:0}
