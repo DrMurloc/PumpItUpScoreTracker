@@ -1,0 +1,111 @@
+<OpenBoard Title="@_name" Groups="Whose.All" Pictures="_pictures" PicturesIn="_picturesIn" Eyebrow="@WeekWords.WeekOfTheMonth(Month, L)" Lead="_place" Story="_story">
+    <ChildContent>
+        @if (_rows.Length > 0)
+        {
+            <Board @attributes="Whose.OnlyWhere(group => In(group).Rows.Count > 0)" Rows="_rows" Columns="_columns" Top="AtFirst" UnderYou="@UnderYouIn(null)" Count="_rows.Length" Empty="" aria-label="@L["The month, {0}", _name]" />
+        }
+        @foreach (var (isEmpty, whose) in Whose.All.Each(group => In(group).Rows.Count == 0))
+        {
+            @if (isEmpty)
+            {
+                <OpenPlace @attributes="whose" Title="@L["Weekly Charts: Nobody yet"]" />
+            }
+        }
+    </ChildContent>
+    <Foot>
+        @foreach (var all in _long.GroupBy(group => In(group).Rows.Count, group => group.Id))
+        {
+            <Button @attributes="Whose.All.Only(all, [])" Kind="Kind.Quiet" Block="true" data-rows>@L["Weekly Charts: Show all {0}", all.Key.ToString("N0")]</Button>
+        }
+        @if (_long.Length > 0)
+        {
+            <Button @attributes="Whose.All.Only([], _long.Select(group => group.Id))" Kind="Kind.Quiet" Block="true" data-rows>@L["Show the first 20"]</Button>
+        }
+        @foreach (var (signs, whose) in _signs)
+        {
+            <SignKey @attributes="whose" Marks="signs.Marks" Country="@Whose.Country" Flag="@Whose.FlagOf(Reader?.Country)" />
+        }
+    </Foot>
+</OpenBoard>
+
+@code {
+    private const int AtFirst = 20;
+    private const int MostPictures = 8;
+
+    private string _name = "";
+    private string? _unit;
+    private Entry[] _rows = [];
+    private ScoreTracker.Components.Column<Entry>[] _columns = [];
+    private PlayerGroup[] _long = [];
+    private (SignsOnIt Signs, IReadOnlyDictionary<string, object> Whose)[] _signs = [];
+    private IReadOnlyList<Chart> _pictures = [];
+    private IReadOnlyDictionary<string, IReadOnlyList<Chart>> _picturesIn = new Dictionary<string, IReadOnlyList<Chart>>();
+    private RenderFragment? _place;
+    private RenderFragment? _story;
+
+    [Parameter] [EditorRequired] public WeekInGroups Whose { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MonthView Month { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string Id { get; set; } = "";
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] public User? Reader { get; set; }
+
+    private MonthBoard In(PlayerGroup? group) => Whose.MonthIn(group?.Id, Id);
+
+    protected override void OnParametersSet()
+    {
+        var board = In(null);
+        _name = MonthKeys.NameOf(board.Type, L);
+        _unit = board.Type == ChartType.CoOp || !Mix.HasPumbility() ? null : "PUMBILITY";
+        _columns = [new(L["Level"], entry => entry.Level > 0 ? entry.Level.ToString("N2") : null) { Drop = 2, Brief = L["{0} lvl"], Quiet = true }, new(_unit ?? L["Score"], entry => entry.Total.ToString("N0"))];
+        _rows = Rows(board);
+        _long = Whose.All.All.Where(group => In(group).Rows.Count > AtFirst).ToArray();
+        _signs = Signs();
+        var yours = Whose.YoursIn(null, Id);
+        _pictures = PicturesOf(yours ?? board.Rows.FirstOrDefault());
+        _picturesIn = yours != null ? new Dictionary<string, IReadOnlyList<Chart>>() : Whose.All.All.Skip(1).ToDictionary(group => group.Id, group => PicturesOf(In(group).Rows.FirstOrDefault()));
+        _place = yours == null ? null : PlaceInEach();
+        _story = board.Rows.Count == 0 ? null : yours == null ? WhoLeadsInEach() : Told(yours.Player, WeekWords.WhatYoursCountFor(yours, Month, _unit, L));
+    }
+
+    private Entry[] Rows(MonthBoard board)
+    {
+        var places = Whose.All.All.Skip(1).SelectMany(group => In(group).Rows.Select(row => (row.UserId, In: new PlaceIn(group.Id, row.Place) { Mark = Whose.MarkIn(group.Id, row.UserId), Under = row.UserId == Reader?.Id ? UnderYouIn(group) : null }))).ToLookup(place => place.UserId, place => place.In);
+        return board.Rows.Select(row => new Entry(Whose.CardOf(row.Player), Mix) { Place = row.Place, Mark = Whose.MarkIn(null, row.UserId), In = places[row.UserId].ToArray(), Level = row.CompetitiveLevel, Total = row.Total }).ToArray();
+    }
+
+    private RenderFragment? UnderYouIn(PlayerGroup? group) => Month.IsRunning && Whose.YoursIn(group?.Id, Id) is { } yours ? WeekWords.WhatTheNextPlaceTakes(In(group), yours, L) : null;
+
+    private IReadOnlyList<Chart> PicturesOf(MonthRow? row) => row?.Counted.Take(MostPictures).Select(entry => Month.Charts[entry.ChartId]).ToArray() ?? [];
+
+    private (SignsOnIt, IReadOnlyDictionary<string, object>)[] Signs()
+    {
+        var each = Whose.All.All.Select(group => (group.Id, First: SignsIn(group, AtFirst), All: SignsIn(group, int.MaxValue))).ToArray();
+        return each.SelectMany(group => new[] { group.First, group.All }).Distinct()
+            .Select(signs => (signs, Whose.All.Only(each.Where(group => group.First == signs).Select(group => group.Id), each.Where(group => group.All == signs).Select(group => group.Id)))).ToArray();
+    }
+
+    private SignsOnIt SignsIn(PlayerGroup group, int many) => SignsOnIt.Of(In(group).Rows.Take(many).Select(row => Whose.MarkIn(group.Id, row.UserId)));
+
+    private RenderFragment PlaceInEach() => @<text>@foreach (var ((place, of), whose) in Whose.All.Each(group => (Whose.YoursIn(group?.Id, Id)!.Place, In(group).Rows.Count))) {<span @attributes="whose">@L["#{0}", place]</span><small @attributes="whose">@L["of {0}", of.ToString("N0")]</small>}</text>;
+
+    private RenderFragment WhoLeadsInEach() => @<text>@foreach (var (first, whose) in Whose.All.Each(group => In(group).Rows.FirstOrDefault()?.UserId))
+    {
+        @if (In(null).Rows.FirstOrDefault(row => row.UserId == first) is { } leader)
+        {
+            <span @attributes="whose" class="wk-told">@Told(leader.Player, WeekWords.WhoLeads(leader, _unit, L))</span>
+        }
+    }</text>;
+
+    private RenderFragment Told(User? player, RenderFragment? words) => @<text><PlayerFace Player="Whose.CardOf(player)" Hidden="true" /><span>@words</span></text>;
+
+    private sealed record Entry(PlayerCard Player, MixEnum Mix) : BoardEntry(Player, Mix)
+    {
+        public double Level { get; init; }
+
+        public double Total { get; init; }
+    }
+}

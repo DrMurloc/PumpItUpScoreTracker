@@ -32,7 +32,7 @@
     protected override void OnParametersSet()
     {
         _weeks = [new Choice<string>(Address(null), WeekWords.ThisWeek(Week.EndsAt, Now)), .. Week.FinishedWeeks.Select(finishedOn => new Choice<string>(Address(finishedOn), WeekWords.WeekOf(finishedOn)))];
-        _tabs = Whose.Boards.Count == 0 ? [] : [new TabItem(L["Weekly Charts: Week"], Whose.AddressOfTab(null)), .. Week.FinishedOn == null ? [TheLatest()] : Array.Empty<TabItem>()];
+        _tabs = Whose.Boards.Count == 0 ? [] : [new TabItem(L["Weekly Charts: Week"], Whose.AddressOfTab(null)), new TabItem(L["Month"], Whose.AddressOfTab(WeekInGroups.Month)), .. Week.FinishedOn == null ? [TheLatest()] : Array.Empty<TabItem>()];
     }
 
     private TabItem TheLatest() => new(L["Weekly Charts: Latest"], Whose.AddressOfTab(WeekInGroups.Latest)) { Count = Week.SinceYesterday, CountIn = Whose.SinceYesterday };

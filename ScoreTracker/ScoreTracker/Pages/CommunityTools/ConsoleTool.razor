@@ -1,6 +1,5 @@
 @page "/Developers/{ToolId:guid}"
 @rendermode RenderModes.Interactive
-@implements IDisposable
 @using MediatR
 @using ScoreTracker.CommunityTools.Contracts
 @using ScoreTracker.CommunityTools.Contracts.Commands
@@ -183,22 +182,9 @@
         "To use a different account, change it on your {0}.",
         CommunityToolLinks.InternalAnchor("/Account?tab=signin", L["Account page"].Value)].Value;
 
-    private bool ShowsTheNewPage => Features.IsOn(FeatureToggle.CommunityToolsPages) && ToolInsides.Has(NavManager.Uri);
-
-    protected override void OnInitialized() => NavManager.LocationChanged += GoBackToTheNewPage;
-
-    public void Dispose() => NavManager.LocationChanged -= GoBackToTheNewPage;
-
-    private void GoBackToTheNewPage(object? sender, LocationChangedEventArgs e)
-    {
-        if (_isNew || !ShowsTheNewPage) return;
-        _isNew = true;
-        InvokeAsync(StateHasChanged);
-    }
-
     protected override async Task OnParametersSetAsync()
     {
-        _isNew = ShowsTheNewPage;
+        _isNew = Features.IsOn(FeatureToggle.CommunityToolsPages);
         if (_isNew || _loaded || !CurrentUser.IsLoggedIn) return;
 
         var tool = await Mediator.Send(new GetToolQuery(ToolId));

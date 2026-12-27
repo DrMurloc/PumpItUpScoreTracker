@@ -1,0 +1,12 @@
+<p class="tk-help">
+    <TextLink Href="/swagger" NewTab="true">@L["Every endpoint, in Swagger"]</TextLink>
+    @if (Page.Address.Part != ToolPart.Code)
+    {
+        <TextLink Href="@Page.Address.At(ToolPart.Code).ToString()">@L["For your AI agent"]</TextLink>
+    }
+    <TextLink Href="@CommunityToolLinks.PiuScoresDiscord" NewTab="true">@L["Ask on Discord"]</TextLink>
+</p>
+
+@code {
+    [CascadingParameter] public ToolPage Page { get; set; } = null!;
+}

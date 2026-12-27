@@ -23,11 +23,15 @@
                 <div class="wk-boards" data-pane="week" hidden="@(_tab != null)">
                     <SwipeBoards Deck="@Deck" Keys="_keys" Groups="_whose.All" Open="@_open" Context="key"><BoardOfTheWeek Whose="_whose" Id="@key.Id" Mix="Mix" Now="Now" Daily="@(key.Daily ? Week.Daily : null)" IsFinished="IsFinished" Reader="Reader" /></SwipeBoards>
                 </div>
+                <section class="wk-month" data-pane="@WeekInGroups.Month" aria-label="@L["Month"]" hidden="@(!IsOnTheMonth)">@OnceOpened(@<TheMonth Whose="_whose" Month="Week.Month" Mix="Mix" Reader="Reader" />)</section>
                 @if (!IsFinished)
                 {
                     <Latest Whose="_whose" Days="Week.Latest" Now="Now" IsOpen="_tab == WeekInGroups.Latest" />
                 }
-                <aside class="wk-side" aria-label="@L["The week’s charts"]"><WeekDeck Deck="@Deck" Size="DeckSize.Ladder" Keys="_keys" Groups="_whose.All" Open="@_open" Mix="Mix"><Foot>@NotYetFeaturedOnes</Foot></WeekDeck></aside>
+                <aside class="wk-side" aria-label="@L["The week’s charts"]">
+                    <div data-pane="@NotTheMonth" hidden="@IsOnTheMonth"><WeekDeck Deck="@Deck" Size="DeckSize.Ladder" Keys="_keys" Groups="_whose.All" Open="@_open" Mix="Mix"><Foot>@NotYetFeaturedOnes</Foot></WeekDeck></div>
+                    <div data-pane="@WeekInGroups.Month" hidden="@(!IsOnTheMonth)"><MonthDeck Deck="@WeekInGroups.Month" Boards="_months" Groups="_whose.All" Open="@_whose.OpenOfTheMonth" Size="LibrarySize.Large" SignedOut="Reader == null" />@OnceOpened(@<WhatCounts Whose="_whose" Month="Week.Month" Mix="Mix" />)</div>
+                </aside>
             }
         </div>
         @if (IsMaintainer && !IsFinished)
@@ -45,9 +49,12 @@
         <div class="wk-dock">
             <div class="piu-page">
                 <div class="wk-bar" role="group" aria-label="@L["The week’s charts"]">
-                    <button type="button" class="wk-pull" commandfor="wk-all" command="show-modal" aria-label="@L["All charts by name"]"><Icon Name="IconName.Expand" /></button>
-                    <ActivityLine Deck="@Deck" Keys="_keys" Groups="_whose.All" Open="@_open" />
-                    <WeekDeck Deck="@Deck" Keys="_keys" Groups="_whose.All" Open="@_open" Mix="Mix" />
+                    <div data-pane="@NotTheMonth" hidden="@IsOnTheMonth">
+                        <button type="button" class="wk-pull" commandfor="wk-all" command="show-modal" aria-label="@L["All charts by name"]"><Icon Name="IconName.Expand" /></button>
+                        <ActivityLine Deck="@Deck" Keys="_keys" Groups="_whose.All" Open="@_open" />
+                        <WeekDeck Deck="@Deck" Keys="_keys" Groups="_whose.All" Open="@_open" Mix="Mix" />
+                    </div>
+                    <div class="wk-keys" data-pane="@WeekInGroups.Month" hidden="@(!IsOnTheMonth)"><MonthDeck Deck="@WeekInGroups.Month" Boards="_months" Groups="_whose.All" Open="@_whose.OpenOfTheMonth" SignedOut="Reader == null" /></div>
                 </div>
             </div>
         </div>
@@ -57,9 +64,11 @@
 
 @code {
     private const string Deck = "week";
+    private const string NotTheMonth = $"week {WeekInGroups.Latest}";
 
     private WeekInGroups _whose = null!;
     private IReadOnlyList<DeckKey> _keys = [];
+    private IReadOnlyList<MonthKey> _months = [];
     private string? _open;
     private string? _tab;
 
@@ -83,18 +92,31 @@
 
     [Parameter] public string? Tab { get; set; }
 
+    [Parameter] public string? OfTheMonth { get; set; }
+
     [Parameter] public IReadOnlyDictionary<Name, Uri> Flags { get; set; } = new Dictionary<Name, Uri>();
 
     private bool IsFinished => Week.FinishedOn != null;
+
+    private bool IsOnTheMonth => _tab == WeekInGroups.Month;
+
+    private RenderFragment OnceOpened(RenderFragment content) => IsOnTheMonth ? content : @<template>@content</template>;
 
     private RenderFragment NotYetFeaturedOnes => @<Button Kind="Kind.Quiet" Size="LibrarySize.Small" Icon="IconName.Charts" Opens="@NotYetFeatured.Slot" data-asks="@NotYetFeatured.Slot">@L["Weekly Charts: Charts not yet featured"]</Button>;
 
     protected override void OnParametersSet()
     {
-        _whose = new WeekInGroups(Week, Reader, Crowd, Community, Flags, L);
+        _whose = new WeekInGroups(Week, Reader, Crowd, Community, OfTheMonth, Flags, L);
         _keys = _whose.Boards.Keys.Select(id => KeyIn(null, id) with { InGroups = _whose.All.All.Skip(1).ToDictionary(group => group.Id, group => KeyIn(group.Id, id)) }).ToArray();
         _open = _whose.OpenOf(Asked);
-        _tab = !IsFinished && _whose.Boards.Count > 0 && WeekInGroups.Latest.Equals(Tab, StringComparison.OrdinalIgnoreCase) ? WeekInGroups.Latest : null;
+        _months = _whose.BoardsOfTheMonth.Keys.Select(id => KeyOfTheMonth(null, id) with { InGroups = _whose.All.All.Skip(1).ToDictionary(group => group.Id, group => KeyOfTheMonth(group.Id, id)) }).ToArray();
+        _tab = _whose.Boards.Count == 0 ? null : new[] { WeekInGroups.Month, WeekInGroups.Latest }.FirstOrDefault(tab => tab.Equals(Tab, StringComparison.OrdinalIgnoreCase) && (tab == WeekInGroups.Month || !IsFinished));
+    }
+
+    private MonthKey KeyOfTheMonth(string? group, string id)
+    {
+        var board = _whose.MonthIn(group, id);
+        return new MonthKey(id, MonthKeys.NameOf(board.Type, L)) { Players = board.Rows.Count, YourPlace = _whose.YoursIn(group, id)?.Place, Leader = board.Rows.Count == 0 ? null : board.Rows[0].Player?.Name.ToString() ?? L["Someone who left"] };
     }
 
     private DeckKey KeyIn(string? group, string id)

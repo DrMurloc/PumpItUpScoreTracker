@@ -26,6 +26,38 @@
     .tp-days td > a { position: relative; text-underline-offset: .2em; }
     .tp-days td > a::after { content: ""; position: absolute; inset: -.5rem -1rem; }
 
+    .tp-split { --side: 25rem; }
+    .tp-turned { margin-bottom: var(--space-4); }
+    .tp-turned .piu-notice { max-width: none; }
+    .tp-entry { min-width: 0; }
+    .tp-asks { display: contents; }
+    .tp-entry textarea { --rows: 2 !important; }
+    .tp-fact { display: grid; gap: .25rem; min-width: 0; }
+    .tp-fact > h3 { margin: 0; font: 600 var(--type-body)/1.25 var(--font-display); letter-spacing: .01em; }
+    .tp-fact > p { margin: 0; font-size: var(--type-dense); line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
+    .tp-fact > .quiet { font-size: var(--type-note); color: var(--mix-ink-muted); }
+
+    .tp-seen { position: sticky; top: calc(var(--bar-h) + 1rem); display: grid; gap: .5rem; min-width: 0; }
+    .tp-seen > [inert] { border: 1px solid var(--line-strong); border-radius: var(--round-3); background: var(--mix-bg); }
+    .tp-seen .piu-lineend > .tap { width: 1.5rem; }
+
+    .tp-ways { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+    .tp-ways .piu-sectionhead .piu-h2 { font-size: var(--type-lead); }
+    .tp-none { margin: 0; font-size: var(--type-dense); line-height: 1.5; color: var(--mix-ink-muted); }
+    .tp-links { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--round-3); }
+    .tp-link { display: grid; gap: .375rem .75rem; padding: .75rem; }
+    .tp-link + .tp-link { border-top: 1px solid var(--line); }
+    .tp-link:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; border-radius: var(--round-3); }
+    .tp-link > .address { display: grid; gap: .125rem; min-width: 0; margin: 0; }
+    .tp-link > .address > code { min-width: 0; font: 400 var(--type-dense)/1.45 var(--font-code); overflow-wrap: anywhere; }
+    .tp-link > .address > small { font-size: var(--type-small); line-height: 1.45; color: var(--mix-ink-muted); }
+    .tp-link > .shared { position: relative; min-width: 0; }
+    .tp-link .said { position: absolute; top: 0; right: 0; }
+    .tp-link .said > b { display: flex; align-items: center; gap: .25rem; font: 600 var(--type-dense)/1.25 var(--font-display); color: var(--ok); animation: tp-leaves .01s 2s forwards; }
+    .tp-link .said .piu-icon { width: 1rem; height: 1rem; }
+
+    @@keyframes tp-leaves { to { visibility: hidden; } }
+
     .tp-head-of-list { margin-bottom: .75rem; }
     .tp-minis { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
     .tp-mini { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .375rem .875rem; padding: .875rem 1rem; border: 1px solid var(--line); border-radius: var(--round-3); background: var(--mix-surface); color: var(--mix-ink); text-decoration: none; transition: border-color var(--fast); }
@@ -47,6 +79,15 @@
 
     @@container page (max-width: 43.74rem) {
         .piu-linemap:has(.stop > .act) .tp-needs [data-discord] { display: none; }
+    }
+
+    @@container inside (min-width: 34rem) {
+        .tp-link { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+        .tp-link > .shared { grid-column: 1 / -1; }
+    }
+
+    @@container inside (max-width: 47.99rem) {
+        .tp-split[data-first=all] > :last-child { order: -1; }
     }
 
     @@container page (min-width: 60rem) {

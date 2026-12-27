@@ -1,0 +1,24 @@
+@foreach (var id in Whose.BoardsOfTheMonth.Keys)
+{
+    @if (Whose.YoursIn(null, id) is { } yours)
+    {
+        <div data-board="@id" hidden="@(id != Whose.OpenOfTheMonth)">
+            <Panel Title="@L["What counts for you"]" Note="@L["{0} of {1}", yours.Counted.Count, Month.Counts]" Flush="true">
+                <ul class="wk-counts">
+                    @foreach (var (entry, chart) in yours.Counted.Select(entry => (entry, Month.Charts[entry.ChartId])))
+                    {
+                        <li><a href="@(Whose.AddressOfBoard(chart) ?? chart.CanonicalPath())" data-chart="@chart.Id"><span class="art"><Jacket Song="chart.Song" Shape="JacketShape.Cover" /></span><ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="Mix" Size="ArtSize.Tile" /><span class="name" translate="no">@chart.Song.Name</span><Score Value="new ScoreEntry(entry.Score, entry.IsBroken ? ScoreResult.Broken : entry.Plate)" Mix="Mix" Size="LibrarySize.Small" />@if (chart.Type != ChartType.CoOp && Mix.HasPumbility()) {<ValueTag Value="@entry.Points.ToString("N0")" />}</a></li>
+                    }
+                </ul>
+            </Panel>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] [EditorRequired] public WeekInGroups Whose { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MonthView Month { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+}

@@ -96,26 +96,26 @@ who accepted the session warning for a tool that has since left session mode MUS
 - **THEN** PlayerOne is not connected to "Example Tracker"
 
 ### Requirement: PGSESS-006 Entering session mode needs no connected players and a request header
-A tool MUST enter PIUGame session mode - from the setup wizard's "Get told when someone plays" screen or the Webhooks
-section (see HOOKS-003) - only while both checks in the table hold, the console and each refusal saying what the
-table gives, every refusal in English in every locale. A tool already in the mode MUST NOT be refused either check
+A tool MUST enter PIUGame session mode - from the setup wizard's "Get told when someone plays" screen or its
+deliveries (see HOOKS-003) - only while both checks in the table hold, the page and each refusal saying what the table
+gives, a refusal by the server in English in every locale. A tool already in the mode MUST NOT be refused either check
 when its maker saves it again, and leaving the mode MUST always be allowed.
 
 | Check on entering | Holds when | Otherwise |
 |---|---|---|
-| No connected players | no player but its maker is connected to the tool directly or reaches it through sharing with all tools (see SHARE-001) | the Webhooks section's `PIUGame session` button is off, its line reading "Locked: every connected player must agree to it individually, so this can only be turned on while no one is connected."; a save is refused with "Switching to PIUGame session mode needs no connected players — {n} already agreed to something else. They would each have to accept the new terms." |
-| A request header | the tool has a request header value saved, a value typed in the same save counting (see HOOKS-009) | while PIUGame session is selected with no value saved, the Request Header card says "Header required for PIUGame session, so your server knows it is you receiving user sessions."; a save is refused with a message beginning "PIUGame session mode needs an outbound header first. It is the only way your server can tell our call from anyone else's" |
+| No connected players | no player but its maker is connected to the tool directly or reaches it through sharing with all tools (see SHARE-001) | the `PIUGame session` card is off, saying "Locked: every connected player must agree to it individually, so this can only be turned on while no one is connected."; a save is refused with "Switching to PIUGame session mode needs no connected players — {n} already agreed to something else. They would each have to accept the new terms." |
+| A request header | the tool has a request header value saved, a value typed in the same save counting (see HOOKS-009) | a save is refused at the header's box with "Header required for PIUGame session, so your server can tell PIU Scores from anyone else."; one that reaches the server all the same, with a message beginning "PIUGame session mode needs an outbound header first. It is the only way your server can tell our call from anyone else's" |
 
 #### Scenario: a tool with connected players
 - **GIVEN** "Example Planner" is in Score Push mode and three players besides its maker are connected to it
-- **WHEN** its maker opens the tool's Webhooks section
-- **THEN** the `PIUGame session` button is off
-- **AND** its line reads "Locked: every connected player must agree to it individually, so this can only be turned on while no one is connected."
-
+- **WHEN** its maker opens the tool's deliveries
+- **THEN** the `PIUGame session` card is off
+- **AND** it says "Locked: every connected player must agree to it individually, so this can only be turned on while no one is connected."
 #### Scenario: no header saved
 - **GIVEN** "Example Tracker" is in Player ping mode with no connected players and no request header value saved
-- **WHEN** its maker selects PIUGame session and saves with the header box empty
-- **THEN** the save is refused with the message beginning "PIUGame session mode needs an outbound header first."
+- **WHEN** its maker selects PIUGame session and saves with the header's box empty
+- **THEN** the box says "Header required for PIUGame session, so your server can tell PIU Scores from anyone else."
+- **AND** nothing is saved
 
 ### Requirement: PGSESS-007 What the tool's server receives
 A session MUST arrive as one `POST` to the tool's verified webhook URL with a JSON body, carrying an `X-PIU-Delivery-Id`

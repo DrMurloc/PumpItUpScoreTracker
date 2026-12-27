@@ -38,10 +38,22 @@ internal static class WeekOf
         return week with
         {
             Groups = groups.Append((WeekCrowd.Known, null, everybody)).Select(group => new WeekGroup(group.Item1, group.Item2, week.Boards.Select(board => Among(board, group.Item3)).ToArray(),
-                week.Daily == null ? null : Among(week.Daily.Board, group.Item3), week.Boards.FirstOrDefault(board => board.Rows.Any(row => group.Item3.Any(player => player.Id == row.UserId)))?.Chart.Id)).ToArray(),
+                week.Daily == null ? null : Among(week.Daily.Board, group.Item3), week.Boards.FirstOrDefault(board => board.Rows.Any(row => group.Item3.Any(player => player.Id == row.UserId)))?.Chart.Id)
+            {
+                Month = week.Month.Boards.Select(board => board with { Rows = board.Rows.Where(row => row.UserId == reader.Id || group.Item3.Any(player => player.Id == row.UserId)).Select((row, at) => row with { Place = at + 1 }).ToArray() }).ToArray()
+            }).ToArray(),
             Known = everybody.ToDictionary(player => player.Id, player => new WeekAcquaintance(Holds(WeekCrowd.Rivals, player.Id), Holds(WeekCrowd.Community, player.Id), Holds(WeekCrowd.Country, player.Id)))
         };
     }
 
-    public static WeekView Boards(params WeekBoard[] boards) => new(boards, End, boards.FirstOrDefault()?.Chart.Id);
+    public static WeekView Boards(params WeekBoard[] boards) => new(boards, End, boards.FirstOrDefault()?.Chart.Id) { Month = Month(4) };
+
+    public static MonthRow Standing(int place, User? player, double level, params (Chart Chart, int Score, double Points)[] counted) =>
+        new(place, player?.Id ?? Guid.NewGuid(), player, counted.Sum(entry => entry.Points), level, counted.Select(entry => new MonthlyEntry(entry.Chart.Id, entry.Score, PhoenixPlate.SuperbGame, entry.Points == 0, entry.Points)).ToArray());
+
+    public static MonthView Month(int weeks, IReadOnlyList<Chart>? charts = null, MonthRow[]? combined = null, MonthRow[]? singles = null, MonthRow[]? doubles = null, MonthRow[]? coOp = null, bool isRunning = true, MixEnum mix = MixEnum.Phoenix2)
+    {
+        MonthBoard[] boards = [new MonthBoard(null, combined ?? []), new MonthBoard(ChartType.Single, singles ?? []), new MonthBoard(ChartTypeCategory.Double.TypeOn(mix), doubles ?? []), .. mix.HasOfficialSite() ? [new MonthBoard(ChartType.CoOp, coOp ?? [])] : Array.Empty<MonthBoard>()];
+        return new MonthView(weeks, 4 * weeks, isRunning, boards, (charts ?? []).ToDictionary(chart => chart.Id));
+    }
 }

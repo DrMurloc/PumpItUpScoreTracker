@@ -22,7 +22,7 @@ public static class SampleOpenBoard
 
     public static readonly IReadOnlyList<WeekEntry> Week =
     [
-        On(1, SamplePlayers.Zeromiss, 991_726, 3 * Day), On(2, SamplePlayers.Twistr, 988_314, 17 * Minutes, PlayerMark.Rival), On(3, SamplePlayers.Haneul, 985_602, 4 * Day), On(4, SamplePlayers.Solene, 981_953, 15),
+        On(1, SamplePlayers.Zeromiss, 991_726, 3 * Day), On(2, SamplePlayers.Twistr, 988_050, 17 * Minutes, PlayerMark.Rival), On(3, SamplePlayers.Haneul, 985_602, 4 * Day), On(4, SamplePlayers.Solene, 981_953, 15),
         On(5, SamplePlayers.Brackets, 976_238, Day + 9, PlayerMark.Both), On(6, SamplePlayers.Nightjar, 972_928, 2 * Day, PlayerMark.You), On(7, SamplePlayers.Otterpop, 966_481, 5.2, PlayerMark.Community),
         On(8, SamplePlayers.Pepperjack, 961_077, 2 * Day, PlayerMark.Country), On(9, SamplePlayers.Kaiju7, 957_340, 3 * Day), On(10, SamplePlayers.LongestName, 948_865, Day + 2, PlayerMark.Country),
         On(11, SamplePlayers.Padawan, 931_194, 4 * Day), On(12, SamplePlayers.Jonas, 902_416, 3 * Day) with { Score = new ScoreEntry(902_416, ScoreResult.Broken) }
@@ -42,6 +42,11 @@ public static class SampleOpenBoard
         new("combined", "Combined") { Players = 164, YourPlace = 6, Leader = "ZEROMISS" }, new("singles", "Singles") { Players = 117, YourPlace = 12, Leader = "TWISTR" },
         new("doubles", "Doubles") { Players = 91, YourPlace = 27, Leader = "ZEROMISS" }, new("coop", "Co-op") { Players = 14, Leader = "Luzia" }
     ];
+
+    public static readonly IReadOnlyList<MonthKey> MonthInGroups = Month.Select((key, at) => key with
+    {
+        InGroups = new Dictionary<string, MonthKey> { ["rivals"] = at == 3 ? new MonthKey(key.Id, key.Name) : key with { Players = 5, YourPlace = at + 1, Leader = at == 0 ? "NIGHTJAR" : "TWISTR" } }
+    }).ToArray();
 
     public static readonly IReadOnlyList<MonthEntry> OfTheMonth = Week.Take(10).Select((entry, at) => new MonthEntry(entry.Player, 24.16 - at * .47, 5_236 - at * 471) { Place = at + 1, Mark = entry.Mark }).ToArray();
 

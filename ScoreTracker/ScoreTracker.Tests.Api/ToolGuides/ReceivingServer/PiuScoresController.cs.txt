@@ -1,0 +1,43 @@
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
+
+namespace ScoreTracker.Tests.Api.ToolGuides.ReceivingServer;
+
+// ASP.NET Core. _config holds the header value and the secret set on the tool's page. _seen and _store are
+// yours: the delivery ids you've handled, and your storage with a job for the rest.
+[ApiController]
+[Route("hooks/piu")]
+public sealed class PiuScoresController : ControllerBase
+{
+    [HttpPost]
+    public async Task<IActionResult> Receive([FromBody] JsonElement body)
+    {
+        if (Request.Headers["X-PIU-Scores-Token"] != _config.Token)
+            return Unauthorized();
+
+        // The verification call. Answer with your secret, nothing else.
+        if (body.TryGetProperty("type", out var type)
+            && type.GetString() == "url_verification")
+            return Content(_config.VerificationSecret);
+
+        // X-PIU-Delivery-Id is stable across retries — dedupe on it.
+        var id = Request.Headers["X-PIU-Delivery-Id"].ToString();
+        if (await _seen.Has(id))
+            return Ok();
+
+        // A test carries made-up scores.
+        if (body.GetProperty("test").GetBoolean())
+            return Ok();
+
+        foreach (var change in body.GetProperty("changes").EnumerateArray())
+            await _store.Upsert(change);
+
+        // An import's first 100 scores arrive. If there are more, `next` is where to ask for them, with your key.
+        if (body.GetProperty("next").GetString() is { } next)
+            await _store.FetchLater(next);
+
+        // Last of all, so that one that failed halfway still counts as new when it comes again.
+        await _seen.Add(id);
+        return Ok();
+    }
+}

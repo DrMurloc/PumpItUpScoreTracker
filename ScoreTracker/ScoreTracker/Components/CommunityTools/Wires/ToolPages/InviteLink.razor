@@ -1,0 +1,57 @@
+@inject IMediator Mediator
+@inject NavigationManager NavManager
+
+<li class="tp-link" data-asks tabindex="-1" @ref="_line">
+    <p class="address"><code translate="no">@Address.Split("://", 2)[1]</code><small><Time At="Link.CreatedAt" As="TimeStyle.Date" Prefix="@L["Made {0}"]" /></small></p>
+    <Actions>
+        <CopyButton Size="LibrarySize.Small" Text="@Address" Label="@L["Copy link"]" />
+        <ConfirmButton Kind="Kind.Quiet" Size="LibrarySize.Small" Question="@WhichOne" Note="@L["Whoever still has it sees that it doesn’t work. Players who came in by it stay connected."]"
+                       Yes="@L["Revoke link"]" No="@L["Keep it"]" OnConfirm="RevokeAsync">@L["Revoke"]</ConfirmButton>
+    </Actions>
+    <div class="shared">
+        <TextField Label="@L["Where you shared it"]" Optional="true" MaxLength="MostLetters" Placeholder="@L["Players never see this"]" @bind-Value="_note.Typed" OnEnter="SaveNoteAsync" @onfocusout="SaveNoteAsync" />
+        <span class="said" role="status">@if (_timesSaved > 0) {<b @key="_timesSaved"><Icon Name="IconName.Done" />@L["Saved"]</b>}</span>
+    </div>
+</li>
+
+@code {
+    private const int MostLetters = 200;
+
+    private readonly TypedText _note = new();
+
+    private ElementReference _line;
+    private bool _hadFocus;
+    private int _timesSaved;
+
+    [CascadingParameter] public ToolPage Page { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public ToolInviteLinkRecord Link { get; set; } = null!;
+
+    [Parameter] public bool TakesFocus { get; set; }
+
+    private string Address => $"{NavManager.BaseUri}CommunityTools/Invite/{Link.Code}";
+
+    private string WhichOne => Link.Note is { Length: > 0 } note ? L["Revoke the link “{0}”?", note] : L["Revoke the link made {0}?", Page.DayOf(Link.CreatedAt)];
+
+    protected override void OnParametersSet() => _note.Learn(Link.Note);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var isAsked = TakesFocus && !_hadFocus;
+        _hadFocus = TakesFocus;
+        if (isAsked) await _line.FocusAsync();
+    }
+
+    private async Task SaveNoteAsync()
+    {
+        if (!_note.IsChanged || _note.Typed.Length > MostLetters) return;
+        var words = _note.Words;
+        if (await Page.WorksAsync(async () =>
+            {
+                await Mediator.Send(new SetToolInviteLinkNoteCommand(Page.Address.ToolId, Link.Code, words));
+                _note.WasSavedAs(words);
+            })) _timesSaved++;
+    }
+
+    private Task RevokeAsync() => Page.InTurnAsync(() => Mediator.Send(new RevokeToolInviteLinkCommand(Page.Address.ToolId, Link.Code)));
+}

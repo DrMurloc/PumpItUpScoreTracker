@@ -88,14 +88,14 @@ Registering a tool MUST connect its maker to it directly at once, so the tool re
 - **THEN** the page holds one row, PlayerSeven
 
 ### Requirement: SHARE-005 A tool accepts the all-tools share until its maker turns it off
-A tool MUST accept the all-tools share from the moment it is registered, until its maker turns its "Accept players
-who share with all tools" switch off (see CONSOLE-015). Turning it off MUST leave out every player who reaches the tool
+A tool MUST accept the all-tools share from the moment it is registered, until its maker turns its "Accept players who
+share with all tools" switch off (see CONSOLE-026). Turning it off MUST leave out every player who reaches the tool
 only by sharing with all tools and MUST keep its direct connections, and turning it on again MUST bring those players
 back.
 
 #### Scenario: the maker turns the share off
 - **GIVEN** PlayerEight shares with all tools and PlayerNine connected to "Example Planner" directly
-- **WHEN** the maker of "Example Planner" turns "Accept players who share with all tools" off and presses Save
+- **WHEN** the maker of "Example Planner" turns "Accept players who share with all tools" off
 - **THEN** "Example Planner" reads PlayerNine and not PlayerEight
 
 ### Requirement: SHARE-006 What connecting does

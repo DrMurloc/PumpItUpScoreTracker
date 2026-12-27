@@ -184,7 +184,7 @@ internal sealed class Tool
                                   && WebhookMode != Contracts.WebhookMode.PiuGameSession;
 
         if (enteringSessionMode && connectedPlayerCount > 0)
-            throw new ToolWebhookModeException(
+            throw new PlayersAreConnectedException(
                 $"Switching to PIUGame session mode needs no connected players — {connectedPlayerCount} " +
                 "already agreed to something else. They would each have to accept the new terms.");
 

@@ -44,6 +44,18 @@ public sealed class MonthDeckTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKPAGE-012")]
+    public void WithAGroupPickedEachKeySaysItForTheGroupAndNamesNobodyElse()
+    {
+        var deck = RenderComponent<MonthDeck>(p => p.Add(d => d.Deck, "month").Add(d => d.Boards, SampleOpenBoard.MonthInGroups).Add(d => d.Groups, SampleWeek.EveryoneOrRivals).Add(d => d.Size, Size.Large));
+
+        Assert.Equal(["You#1 of 5", "You#2 of 5", "You#3 of 5", "–"], deck.FindAll(".mine:not([hidden])").Select(yours => yours.TextContent));
+        Assert.Equal(["1NIGHTJAR", "1TWISTR", "1TWISTR", "Weekly Charts: Nobody yet"], deck.FindAll(".led:not([hidden])").Select(leader => leader.TextContent));
+        Assert.Equal("Combined, you’re #1 of 5, NIGHTJAR leads", deck.Find(".key > .piu-hide:not([hidden])").TextContent);
+        Assert.All(deck.FindAll(".led[hidden]"), leader => Assert.Equal("everyone", leader.GetAttribute("data-whose")));
+    }
+
+    [Fact]
     public async Task OneKeyIsOpenAndTakesTheKeyboardAndThePageHearsOfTheNext()
     {
         var heard = "";

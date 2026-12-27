@@ -182,6 +182,18 @@ public sealed class ToolStandingTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-020")]
+    public void ANewKeyWaitsUntilItIsSaved()
+    {
+        var page = new MadeUpTool().WithKey("nightly-sync", expires: Now.AddDays(182)).WithKey(lastUsed: Now).Page();
+
+        var lines = new ToolStanding(page, true, Now, Services.GetRequiredService<IStringLocalizer>(), page.Keys[0].Id).Out;
+
+        Says(lines[0], "Waiting Caution", "Not saved yet", "It’s shown until you say you have it");
+        Says(lines[1], "Picked", "Asked {0}", "Nothing in 14 days");
+    }
+
+    [Fact]
     [Trait("Verifies", "INSIGHT-006")]
     [Trait("Verifies", "INSIGHT-011")]
     public void DeliveriesSayWhenTheNewestWasSentAndWhatBecameOfThem()
