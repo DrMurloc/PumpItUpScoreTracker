@@ -91,7 +91,7 @@ else
 
     private static string Many(int towers) => $"--of:{towers}";
 
-    private static string Look(ChartType type, int at) => $"--c:var(--type-{type.Category() switch { ChartTypeCategory.CoOp => "coop", ChartTypeCategory.Double => "doubles", _ => "singles" }});--i:{at}";
+    private static string Look(ChartType type, int at) => $"--c:{TowerInk.Of(type)};--i:{at}";
 
     private static IEnumerable<TowerLight> InOrder(FolderTower tower) => tower.Lights.OrderBy(light => light.Session);
 

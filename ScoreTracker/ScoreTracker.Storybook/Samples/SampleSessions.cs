@@ -4,7 +4,7 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Storybook;
 
-public sealed record SampleSessions(IReadOnlyList<SkylineStreet> Streets, IReadOnlyList<string> Names)
+public sealed record SampleSessions(IReadOnlyList<SkylineStreet> Streets, int Count)
 {
     private static readonly DateOnly First = new(2026, 8, 23);
 
@@ -27,17 +27,15 @@ public sealed record SampleSessions(IReadOnlyList<SkylineStreet> Streets, IReadO
     public static readonly SampleSessions MostlyDoubles = Of([31, 2, 19, 24, 5, 9, 8, 11, 3],
         [], Doubles((14, 1), (16, 4), (17, 10), (18, 38), (19, 24), (20, 27), (21, 9), (22, 5), (23, 1), (24, 0)).Prepend(new Tower(ChartType.Single, null, "Singles", null, 6)).Append(CoOps(3)));
 
-    public int Last => Names.Count - 1;
+    public int Last => Count - 1;
 
-    public string NameOf(int session) => $"{Names[session]}: {(NewIn(session) == 1 ? "1 new pass" : $"{NewIn(session):N0} new passes")}";
+    public IReadOnlyList<SessionBar> Bars { get; } = BarsOf(Streets.SelectMany(street => street.Towers).SelectMany(tower => tower.Lights).ToArray(), Count);
 
-    public int NewIn(int session) => Lights.Count(light => light.Session == session);
+    public int NewIn(int session) => Bars[session].New;
 
-    public int BetterIn(int session) => Lights.Count(light => light.Better.Contains(session));
+    public IReadOnlyList<NightColumn> Night(int session) => Streets.SelectMany(street => street.Towers).Select(tower => new NightColumn(tower.Type, tower.Lights.Count(light => light.Session == session), tower.Lights.Count(light => light.Better.Contains(session)))).ToArray();
 
-    public int PassedBy(int session) => Lights.Count(light => light.Session <= session);
-
-    private IEnumerable<TowerLight> Lights => Streets.SelectMany(street => street.Towers).SelectMany(tower => tower.Lights);
+    public static string DayOf(int session) => First.AddDays(session * 7 / 3).ToString("d MMM", CultureInfo.InvariantCulture);
 
     public IReadOnlyList<SkylineStreet> WithOnly(int many, int session) => Streets.Select(street => street with { Towers = street.Towers.Select(tower => tower with { Lights = tower.Lights.Where(light => light.Session < session || light.Session == session && light.Turn < many).ToArray() }).ToArray() }).ToArray();
 
@@ -57,10 +55,14 @@ public sealed record SampleSessions(IReadOnlyList<SkylineStreet> Streets, IReadO
         }
 
         return new SampleSessions(towers.Select((each, at) => (each.Street, Tower: new FolderTower(each.Tower.Name, each.Tower.Type, lights[at]) { Level = each.Tower.Level, Sign = each.Tower.Sign })).GroupBy(each => each.Street, each => each.Tower)
-            .Select(street => new SkylineStreet(street.Key, street.ToArray())).ToArray(), sizes.Select((_, at) => $"Session {at + 1}, {DayOf(at).ToString("d MMM", CultureInfo.InvariantCulture)}").ToArray());
+            .Select(street => new SkylineStreet(street.Key, street.ToArray())).ToArray(), sizes.Length);
     }
 
-    public static DateOnly DayOf(int session) => First.AddDays(session * 7 / 3);
+    private static SessionBar[] BarsOf(TowerLight[] lights, int count)
+    {
+        var (fresh, better) = (lights.CountBy(light => light.Session).ToDictionary(), lights.SelectMany(light => light.Better).CountBy(session => session).ToDictionary());
+        return Enumerable.Range(0, count).Select(session => new SessionBar(fresh.GetValueOrDefault(session), better.GetValueOrDefault(session), $"Session {session + 1}, {DayOf(session)}: {(fresh.GetValueOrDefault(session) == 1 ? "1 new pass" : $"{fresh.GetValueOrDefault(session):N0} new passes")}")).ToArray();
+    }
 
     private static double Behind(Tower tower, int passed, double part) => tower.Many * Math.Pow(part, tower.Level is > 20 ? 1.6 : 1) - passed;
 

@@ -1,11 +1,12 @@
 .piu-skyline{--h:5.75rem;--air:1px;--say:.9375rem;container:sky/inline-size;min-width:0}
 .piu-skyline>.in{display:grid;gap:var(--space-1);min-width:0}
 .piu-skyline .street{display:grid;grid-template-columns:repeat(var(--of),minmax(0,5.5rem));min-width:0;padding-top:var(--say)}
-.piu-skyline .tower{display:grid;grid-template-columns:minmax(0,1fr);align-content:end;justify-items:center;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;border-radius:var(--round-1)}
+.piu-skyline .tower{display:block;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;border-radius:var(--round-1)}
 .piu-skyline button.tower{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .piu-skyline button.tower::after{content:"";position:absolute;inset:0 calc(50% - max(50%,.8125rem))}
-.piu-skyline .plot{position:relative;display:block;box-sizing:content-box;width:calc(100% - 4px);max-width:3.5rem;height:calc(var(--h)*var(--tall,1));contain:size layout style;padding-bottom:1px;border-bottom:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.piu-skyline .plot{position:relative;display:block;box-sizing:content-box;width:calc(100% - 4px);max-width:3.5rem;margin-inline:auto;height:calc(var(--h)*var(--tall,1));contain:size layout style;padding-bottom:1px;border-bottom:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
 .piu-skyline .plot>*{position:absolute;pointer-events:none}
+.piu-skyline :is(.glow,.up,.own>i){visibility:hidden}
 .piu-skyline .picture{inset:auto auto -5px -6px;width:calc(100% + 12px);height:calc(100% + 11px)}
 .piu-skyline .house{inset:auto 0 1px}
 .piu-skyline .glow{inset:auto -1rem 0;margin-bottom:-1rem;padding-bottom:2.25rem;box-sizing:content-box;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 46%,transparent),transparent)}
@@ -44,3 +45,24 @@
 }
 @keyframes piu-sky-waits{50%{opacity:.4}}
 @keyframes piu-sky-reads{0%,60%,100%{filter:none}25%{filter:brightness(2.1)}}
+
+.piu-strip{display:grid;gap:.1875rem;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.piu-strip>.track{position:relative;border-radius:var(--round-1)}
+.piu-strip .bars{display:grid;grid-template-columns:repeat(var(--of),minmax(0,1fr));align-items:end;height:1.875rem;border-bottom:1px solid var(--line)}
+.piu-strip .bars>i{height:max(2px,calc(var(--v)*100%));margin-inline:max(1px,14%);border-radius:1px 1px 0 0;background:linear-gradient(0deg,color-mix(in srgb,var(--mix-ink) 24%,transparent) calc(var(--w)*100%),color-mix(in srgb,var(--mix-ink) 11%,transparent) 0)}
+.piu-strip .bars>i[data-now]{position:relative;background:linear-gradient(0deg,var(--mix-ink) calc(var(--w)*100%),color-mix(in srgb,var(--mix-ink) 50%,transparent) 0)}
+.piu-strip .bars>i[data-now]:not([data-next])::before{content:"";position:absolute;inset:auto -1px 0;height:1.875rem;border-radius:2px 2px 0 0;background:color-mix(in srgb,var(--mix-ink) 20%,transparent)}
+.piu-strip .bars>i[data-next]:not([data-now]){height:100%;background:none;border:1px dashed var(--line-strong);border-bottom:0}
+.piu-strip .bars>i[data-next][data-now]{box-shadow:0 0 .5rem var(--mix-glow);transition:height var(--slow) var(--ease)}
+.piu-strip input{appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.piu-strip>.track:has(>input:focus-visible){outline:2px solid var(--ring);outline-offset:4px}
+.piu-strip>.ends{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.5rem;font:500 var(--type-small)/1.3 var(--font-display);letter-spacing:.01em;color:var(--mix-ink-muted)}
+.piu-strip .say{text-align:center;color:var(--mix-ink)}
+.piu-strip:has([data-waits]){cursor:default}
+.piu-strip:has([data-waits])>.track{opacity:.5}
+@media(hover:hover){.piu-strip:hover .bars>i:not([data-now],[data-next]){background:color-mix(in srgb,var(--mix-ink) 26%,transparent)}}
+
+.piu-nightsky{display:block;width:auto;max-width:100%;height:100%;margin-inline-start:auto;overflow:visible}
+.piu-nightsky path{fill:color-mix(in srgb,var(--c) 34%,var(--mix-ink))}
+.piu-nightsky path[data-better]{fill:color-mix(in srgb,var(--c) 82%,var(--mix-ink))}
+.piu-nightsky .ground{fill:none;stroke:var(--line-strong);stroke-width:.75}

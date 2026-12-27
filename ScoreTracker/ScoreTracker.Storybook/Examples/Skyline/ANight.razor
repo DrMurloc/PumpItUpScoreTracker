@@ -1,8 +1,12 @@
 <div class="piu-stack" data-gap="12">
-    <Skyline Streets="SampleSessions.Forty.Streets" Mix="MixEnum.Phoenix2" Label="Charts passed, folder by folder" At="SampleSessions.Forty.Last" Live="true" OnPick="tower => _picked = tower" />
+    <Skyline id="sky" Streets="_night.Streets" Mix="MixEnum.Phoenix2" Label="Charts passed, folder by folder" At="_at" Live="true" OnPick="tower => _picked = tower" />
+    <SessionStrip Bars="_night.Bars" @bind-Value="_at" Moves="sky" Label="Which session is shown" Note="Press or drag to go back" From="@SampleSessions.DayOf(0)" To="@SampleSessions.DayOf(_night.Last)" />
     <p class="piu-text" data-size="note" data-tone="muted">@(_picked == null ? "No tower is pressed." : $"{_picked.Name}: its story would open.")</p>
 </div>
 
 @code {
+    private readonly SampleSessions _night = SampleSessions.Forty;
+
+    private int _at = SampleSessions.Forty.Last;
     private FolderTower? _picked;
 }

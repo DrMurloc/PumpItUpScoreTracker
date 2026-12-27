@@ -1,0 +1,5 @@
+<SessionStrip Bars="_bars" @bind-Value="_at" Moves="sky" Label="Which session is shown" id="strip" />
+
+<script>
+    document.getElementById('strip').addEventListener('sessionshown', e => show(passedBy[e.detail.at]));
+</script>

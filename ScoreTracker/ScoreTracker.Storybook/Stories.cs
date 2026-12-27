@@ -954,6 +954,24 @@ public static class Stories
             Picture = SkylinePage.Picture,
             PictureWidth = 390
         },
+        new("SessionStrip", "Session strip", typeof(SessionStripPage), GameComponents, "Sessions")
+        {
+            Lede = "One bar for each session, and a slider over them: pull it back, and the towers go back in time with it.",
+            OtherWords = "timeline slider scrubber history bars histogram time travel sessions import",
+            Components = [typeof(SessionStrip)],
+            Records = [typeof(SessionBar)],
+            WorksWith = WorksWith.TheScript,
+            Picture = SessionStripPage.Picture
+        },
+        new("NightSky", "Night sky", typeof(NightSkyPage), GameComponents, "Sessions")
+        {
+            Lede = "One session by itself, small enough for a card: its new passes over a line, its better scores under it, folder by folder.",
+            OtherWords = "session card thumbnail sparkline miniature histogram passes upscores blocks",
+            Components = [typeof(NightSky)],
+            Records = [typeof(NightColumn)],
+            Picture = NightSkyPage.Picture,
+            PictureWidth = 220
+        },
         new("ProgressBar", "Progress bar", typeof(ProgressBarPage), GameComponents, "Progress")
         {
             Lede = "How far something is on its way to a goal.",
