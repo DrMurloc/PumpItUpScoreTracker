@@ -26,7 +26,10 @@ public enum FeatureToggle
     CommunityMap,
 
     [FeatureToggleInfo("Weekly Charts, one open board")]
-    OpenBoard
+    OpenBoard,
+
+    [FeatureToggleInfo("New Chart Randomizer", Adr = "ADR-007-pql.md")]
+    Randomizer
 }
 
 [AttributeUsage(AttributeTargets.Field)]

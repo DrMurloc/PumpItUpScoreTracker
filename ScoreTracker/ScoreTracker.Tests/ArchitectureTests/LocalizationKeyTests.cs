@@ -79,6 +79,15 @@ public sealed class LocalizationKeyTests
         [FeatureToggle.OpenBoard] = new[]
         {
             "ScoreTracker/ScoreTracker/Components/Weekly/"
+        },
+        [FeatureToggle.Randomizer] = new[]
+        {
+            "ScoreTracker/ScoreTracker.Components/Draws/",
+            "ScoreTracker/ScoreTracker.Components/Filters/",
+            "ScoreTracker/ScoreTracker.Components/Levels/",
+            "ScoreTracker/ScoreTracker/Components/Pql/",
+            "ScoreTracker/ScoreTracker/Components/Randomizer/",
+            "ScoreTracker/ScoreTracker/Pages/Randomizer/"
         }
     };
 
