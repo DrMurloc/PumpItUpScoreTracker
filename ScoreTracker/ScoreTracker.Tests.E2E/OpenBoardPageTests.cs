@@ -290,9 +290,9 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         var withNothing = await _fixture.Statements.During(() => ResponseAsync("/WeeklyCharts?tab=month"));
         var again = await _fixture.Statements.During(() => ResponseAsync("/WeeklyCharts?tab=month"));
 
-        Assert.Single(withNothing, IsTheMonthsEntries);
+        Assert.Single(withNothing, IsFinishedWeeksEntries);
         AssertAtMost(MostWithNothingInMemory, withNothing);
-        Assert.DoesNotContain(again, IsTheMonthsEntries);
+        Assert.DoesNotContain(again, IsFinishedWeeksEntries);
         AssertAtMost(MostForAReader - 2, again);
     }
 
@@ -315,7 +315,7 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
 
         Assert.Contains("Week 2 of the month · best 8 count", System.Net.WebUtility.HtmlDecode(page));
         Assert.Contains("999,001", page);
-        Assert.DoesNotContain(asked, IsTheMonthsEntries);
+        Assert.DoesNotContain(asked, IsFinishedWeeksEntries);
         Assert.Single(asked, each => each.Contains("[WeeklyUserEntry]", StringComparison.Ordinal));
         AssertAtMost(isSignedIn ? 2 + 3 : 2, asked);
     }
@@ -330,7 +330,9 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         foreach (var (player, score) in new[] { (_others[0], 990_000), (_player, 980_000), (_others[1], 970_000) }) await _fixture.Seed.SeedFinishedWeeklyEntryAsync(player, _napalm, ends.AddDays(-7), score);
         await KnowSomebodyAsync();
         await ShowTheNewPageAsync();
-        Assert.DoesNotContain("wk-last\"", await ResponseAsync());
+        var signedOut = "";
+        var visitor = await _fixture.Statements.During(async () => signedOut = await ResponseAsync());
+        Assert.DoesNotContain("wk-last\"", signedOut);
 
         await SignInAsync(_others[0]);
         var first = await _fixture.Statements.During(() => ResponseAsync());
@@ -339,15 +341,13 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         var mine = "";
         var next = await _fixture.Statements.During(async () => mine = await ResponseAsync());
 
-        Assert.Single(first, IsLastWeeksEntries);
-        Assert.DoesNotContain(next, IsLastWeeksEntries);
+        Assert.Single(visitor.Concat(first), IsFinishedWeeksEntries);
+        Assert.DoesNotContain(next, IsFinishedWeeksEntries);
         AssertAtMost(MostForAReader, next);
         var line = mine.Split("class=\"wk-last\"")[1].Split("</a>")[0];
         Assert.Contains($"href=\"/WeeklyCharts?week={ends.AddDays(-7):yyyy-MM-dd}\"", line);
         Assert.Contains("#2 of 3", line);
         Assert.Contains("Napalm", line);
-
-        static bool IsLastWeeksEntries(string asked) => asked.Contains("[UserWeeklyPlacing]", StringComparison.Ordinal) && asked.Contains("[Score]", StringComparison.Ordinal);
     }
 
     [Fact]
@@ -392,7 +392,7 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
 
     private static DateTimeOffset ThisMonthsFirst => new(DateTimeOffset.UtcNow.Year, DateTimeOffset.UtcNow.Month, 1, 5, 0, 0, TimeSpan.Zero);
 
-    private static bool IsTheMonthsEntries(string asked) => asked.Contains("[UserWeeklyPlacing]", StringComparison.Ordinal) && asked.Contains("[Score]", StringComparison.Ordinal);
+    private static bool IsFinishedWeeksEntries(string asked) => asked.Contains("[UserWeeklyPlacing]", StringComparison.Ordinal) && asked.Contains("[Score]", StringComparison.Ordinal);
 
     private static int RowsOfTheWeek(string html) => Regex.Count(html.Split("class=\"wk-month\"")[0], "<li class=\"row", RegexOptions.None, AMoment);
 
