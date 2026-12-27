@@ -9,12 +9,14 @@ using ScoreTracker.Communities.Contracts.Queries;
 using ScoreTracker.CommunityTools.Contracts;
 using ScoreTracker.CommunityTools.Contracts.Queries;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Models.Titles;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Contracts;
 using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.Leaderboards.Contracts;
 using ScoreTracker.Leaderboards.Contracts.Queries;
+using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.Rivals.Contracts;
 using ScoreTracker.Rivals.Contracts.Queries;
@@ -57,6 +59,8 @@ public abstract class AccountTestBase : ComponentTestBase
     protected User Me { get; set; } = new(MyId, Name.From("NIGHTJAR"), true, Name.From("NIGHTJAR #0001"),
         new Uri("https://example.invalid/nightjar.png"), Name.From("Brazil"));
 
+    protected User TheMaintainer => Me with { Id = Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713") };
+
     protected AccountTestBase()
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
@@ -96,6 +100,10 @@ public abstract class AccountTestBase : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetMyPeersInCountsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(PeersInCounts.Empty);
         Mediator.Setup(m => m.Send(It.IsAny<GetPeerStandingsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<Guid, PeerStanding>());
 
+        Answer<GetPlayerStatsQuery, PlayerStatsRecord>(query => new PlayerStatsRecord(MyId, 0, 1, 0, 0, 0, query.Mix == MixEnum.Phoenix2 ? 17_738.42 : 18_326, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1));
+        Answer<GetTitleProgressQuery, IEnumerable<TitleProgress>>(_ => Array.Empty<TitleProgress>());
+        Answer<GetPlayerFolderLevelsQuery, IEnumerable<FolderLevelRecord>>(_ => Array.Empty<FolderLevelRecord>());
+
         Services.AddSingleton<TimeProvider>(Clock);
         Services.AddSingleton(Mock.Of<IUserRepository>(u => u.GetCountries(It.IsAny<CancellationToken>()) == Task.FromResult(Enumerable.Empty<CountryRecord>())));
         Services.AddMemoryCache();
@@ -105,6 +113,11 @@ public abstract class AccountTestBase : ComponentTestBase
         Script.Mode = JSRuntimeMode.Loose;
         TheWindowIs(wide: true);
         Toggles.Set(FeatureToggle.AccountPage, FeatureState.Live);
+    }
+
+    protected void Answer<TAsked, TAnswer>(Func<TAsked, TAnswer> answer) where TAsked : IRequest<TAnswer>
+    {
+        Mediator.Setup(m => m.Send(It.IsAny<TAsked>(), It.IsAny<CancellationToken>())).ReturnsAsync((IRequest<TAnswer> asked, CancellationToken _) => answer((TAsked)asked));
     }
 
     protected static LeaderboardRow Row(int place, string name, PlayerFigures figures, string? country = null) => new(place,

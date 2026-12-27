@@ -1,7 +1,8 @@
 const LIST = '/Account', wide = matchMedia('(min-width: 700px)');
 const CONTROL = '.ac-pane :is(input:checked, input, select, button:not([data-undo])):not([inert] *)';
 const CALM = matchMedia('(prefers-reduced-motion: reduce)');
-let server, sheet, first, open, watches, isUndone = false, isDeep = false;
+const ONCE = '[data-for-good], [data-back], .ac-up', SOON = 400, NEAR = 40;
+let server, sheet, first, open, watches, isUndone = false, isDeep = false, last = { at: -SOON };
 
 const write = address => history.replaceState(history.state, '', address);
 const isBehind = setting => !!setting && setting.row !== setting.name;
@@ -71,6 +72,8 @@ function goOnWithoutWhatWasPressed(changes) {
   let next = null;
   if (gone('.ac-pane')) next = wide.matches && !isDeep ? wayTo(open.name) : heading();
   else if (gone('.ac-ask')) next = sheet.querySelector('.ac-cards input:checked') ?? heading();
+  else if (gone('.ac-seat, .piu-notice')) next = sheet.querySelector('.ac-seat :is(select, button)') ?? heading();
+  else if (gone('[data-for-good]')) next = sheet.querySelector('.ac-arm input') ?? heading();
   else if (gone('[data-more]')) next = sheet.querySelectorAll('.ac-every .title')[gone('[data-more]').dataset.more];
   next?.focus({ preventScroll: true });
 }
@@ -90,12 +93,22 @@ function showTheQuestion(changes) {
   for (const { addedNodes } of changes) for (const added of addedNodes) if (added.matches?.('.ac-ask')) bringUp(added);
 }
 
+function countOnce(press) {
+  const { timeStamp: at, clientX: x, clientY: y } = press, was = last;
+  last = { at, x, y };
+  const isTheSameHand = press.detail === 0 || Math.hypot(x - was.x, y - was.y) <= NEAR;
+  if (at - was.at >= SOON || !isTheSameHand || !press.target.closest?.(ONCE)) return;
+  press.preventDefault();
+  press.stopImmediatePropagation();
+}
+
 export function start(account, pageId, sheetId, usual, asked) {
   server = account;
   first = usual;
   sheet = document.getElementById(sheetId);
   sheet.addEventListener('close', closed);
   sheet.addEventListener('click', e => { isUndone ||= !!e.target.closest('[data-undo]'); });
+  document.addEventListener('click', countOnce, true);
   wide.addEventListener('change', turned);
   watches = [new MutationObserver(dress), new MutationObserver(goOnAfterUndo), new MutationObserver(goOnWithoutWhatWasPressed), new MutationObserver(showTheQuestion)];
   watches[0].observe(document.getElementById(pageId), { attributeFilter: ['data-mix'], attributeOldValue: true });
@@ -126,6 +139,7 @@ export function wear(name) {
 }
 
 export function stop() {
+  document.removeEventListener('click', countOnce, true);
   wide.removeEventListener('change', turned);
   for (const watch of watches) watch.disconnect();
 }

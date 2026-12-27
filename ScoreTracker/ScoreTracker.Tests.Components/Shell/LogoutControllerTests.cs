@@ -1,14 +1,19 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Identity.Contracts;
+using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.Web.Accessors;
+using ScoreTracker.Web.Components.Account;
 using ScoreTracker.Web.Controllers;
 using ScoreTracker.Web.Security;
 using Xunit;
@@ -66,6 +71,47 @@ public sealed class LogoutControllerTests
     public async Task ADeletionOrAMergeThatEndedTheSignInFirstStillSaysWhoLeaves()
     {
         AssertForgets(await LogOutAsync(null, PlayerSix), PlayerSix);
+    }
+
+    private async Task<ITempDataDictionary> LeaveAsync(FeatureState state, DateTimeOffset? purgeAfter, User? whoseSignInHasEnded)
+    {
+        _http.RequestServices = new ServiceCollection().AddSingleton(_signIns.Object).BuildServiceProvider();
+        if (whoseSignInHasEnded != null) _http.Features.Set(new EndedSignIn(whoseSignInHasEnded.GetClaimsPrincipal()));
+        var mediator = new Mock<IMediator>();
+        mediator.Setup(m => m.Send(new GetPendingAccountDeletionQuery(PlayerSix.Id), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(purgeAfter is { } day ? new PendingAccountDeletion(day.AddDays(-7), day) : null);
+        var toggles = new Mock<IFeatureToggleReader>();
+        toggles.Setup(t => t.IsOnFor(FeatureToggle.AccountPage, It.IsAny<User?>())).Returns(state == FeatureState.Live);
+        var kept = new TempDataDictionary(_http, Mock.Of<ITempDataProvider>());
+
+        var answer = await new LogoutController(mediator.Object, Mock.Of<ICurrentUserAccessor>())
+            { ControllerContext = new ControllerContext { HttpContext = _http }, TempData = kept }.Leave(toggles.Object);
+
+        if (whoseSignInHasEnded == null) Assert.Equal("/Login", Assert.IsType<RedirectResult>(answer).Url);
+        else AssertForgets(answer, whoseSignInHasEnded);
+        _signIns.Verify(s => s.SignOutAsync(_http, null, null), Times.Once);
+        return kept;
+    }
+
+    [Fact]
+    [Trait("Verifies", "DELDATA-013")]
+    public async Task WhoeverAskedToBeDeletedIsSignedOutAndTheSignInPageIsToldTheDayThatIsSaved()
+    {
+        var day = new DateTimeOffset(2027, 1, 1, 12, 0, 0, TimeSpan.Zero);
+
+        var kept = await LeaveAsync(FeatureState.Live, day, PlayerSix);
+
+        Assert.Equal(DateOnly.FromDateTime(day.LocalDateTime).ToString("O"), kept[LeavingLine.LastDay]);
+    }
+
+    [Theory]
+    [Trait("Verifies", "DELDATA-013")]
+    [InlineData(FeatureState.Dark, true, true)]
+    [InlineData(FeatureState.Live, false, true)]
+    [InlineData(FeatureState.Live, true, false)]
+    public async Task WithTheNewPageOffNothingScheduledOrNobodyThereTheSignInPageIsToldNothing(FeatureState state, bool isScheduled, bool isSomebody)
+    {
+        Assert.Empty(await LeaveAsync(state, isScheduled ? DateTimeOffset.UtcNow.AddDays(7) : null, isSomebody ? PlayerSix : null));
     }
 
     [Fact]

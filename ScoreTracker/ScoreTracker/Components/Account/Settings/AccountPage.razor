@@ -19,14 +19,9 @@
             <h1 class="piu-h1">@L["Account"]</h1>
             <Button Href="/Logout" Icon="IconName.SignOut" Kind="Kind.Quiet">@L["Logout"]</Button>
         </div>
-        @if (_account?.Answers.Leaving is { } leaving)
+        @if (_account?.Answers.Leaving != null && _open != LeaveSetting.Setting)
         {
-            <div class="ac-notices">
-                <Notice Tone="Tone.Danger" Title="@L["Account: Your account is scheduled for deletion on {0}.", LongDate.WithTheWeekday(DateOnly.FromDateTime(leaving.PurgeAfter.LocalDateTime))]">
-                    <ChildContent>@L["Account: Until then your profile is hidden and your game tag is cleared."]</ChildContent>
-                    <Actions><Button Kind="Kind.Primary" Size="LibrarySize.Small" Busy="_isStaying" OnClick="StayAsync">@L["Account: Cancel deletion"]</Button></Actions>
-                </Notice>
-            </div>
+            <div class="ac-notices">@LeavingNotice</div>
         }
         <div class="ac-columns">
             <div class="ac-side">
@@ -48,11 +43,12 @@
                 <p class="ac-id"><span data-tip="@L["Used Primarily for debugging"]">@L["Id: {0}", Me.Id]</span><CopyButton IconOnly="true" Size="LibrarySize.Small" Label="@L["Copy your id"]" Text="@Me.Id.ToString()" Said="@L["Account: Copied to Clipboard!"]" /></p>
             </div>
             <div class="ac-stage">
+                @{ var from = _open; }
                 @if (_open?.Under is { } above)
                 {
-                    <button type="button" class="ac-up" @onclick="GoUpAsync"><Icon Name="IconName.Back" />@above.Title(L)</button>
+                    <button type="button" class="ac-up" @onclick="() => GoUpAsync(from!)"><Icon Name="IconName.Back" />@above.Title(L)</button>
                 }
-                <Dialog Id="@SheetId" Title="@(_open?.Title(L) ?? L["Account"])" Flush="true" OnBack="@(_open?.Under == null ? default : EventCallback.Factory.Create(this, GoUpAsync))" data-led="@(_open?.Under == null ? null : "")">
+                <Dialog Id="@SheetId" Title="@(_open?.Title(L) ?? L["Account"])" Flush="true" OnBack="@(_open?.Under == null ? default : EventCallback.Factory.Create(this, () => GoUpAsync(from!)))" data-led="@(_open?.Under == null ? null : "")">
                     @if (_open is { } open)
                     {
                         <section class="ac-pane" data-open="@open.Name" @key="open.Name">
@@ -87,6 +83,12 @@
     private DotNetObjectReference<AccountPage>? _self;
 
     [Parameter] public AccountSetting? Opens { get; set; }
+
+    public RenderFragment? LeavingNotice => _account?.Answers.Leaving is not { } leaving ? null
+        : @<Notice Tone="Tone.Danger" Title="@L["Account: Your account is scheduled for deletion on {0}.", LongDate.WithTheWeekday(DateOnly.FromDateTime(leaving.PurgeAfter.LocalDateTime))]">
+            <ChildContent>@L["Account: Until then your profile is hidden and your game tag is cleared."]</ChildContent>
+            <Actions><Button Kind="Kind.Primary" Size="LibrarySize.Small" Busy="_isStaying" OnClick="StayAsync">@L["Account: Cancel deletion"]</Button></Actions>
+        </Notice>;
 
     private User Me => _account?.Answers.User ?? CurrentUser.User;
 
@@ -150,7 +152,7 @@
         await script.InvokeVoidAsync("show", ForTheScript(setting));
     }
 
-    private Task GoUpAsync() => OpenAsync(_open!.Under!);
+    private Task GoUpAsync(AccountSetting from) => from == _open && from.Under is { } above ? OpenAsync(above) : Task.CompletedTask;
 
     public async Task SaveAsync(User me)
     {

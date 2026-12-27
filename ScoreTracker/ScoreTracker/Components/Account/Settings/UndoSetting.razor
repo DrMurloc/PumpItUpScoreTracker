@@ -82,7 +82,7 @@
 {
     <div class="ac-line">
         <p><b>@L["Nothing to undo yet"]</b><small>@L["From now on, every import and play session shows up here and you can undo any of them. Scores you already had can still be deleted."]</small></p>
-        <Button Size="LibrarySize.Small" Href="/Account/Data/Delete">@L["Go to Delete"]</Button>
+        <Button Size="LibrarySize.Small" OnClick="GoToDeleteAsync">@L["Go to Delete"]</Button>
     </div>
 }
 else
@@ -114,7 +114,7 @@ else
             <Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="() => _showsEvery = true" data-more="@SessionsAtFirst">@L["Show {0} more", left]</Button>
         }
     </section>
-    <p class="ac-note">@InWords.With(L["Scores from before PIU Scores kept imports apart can’t be undone: only the day they were played is known. You can still {0}."], @<TextLink Href="/Account/Data/Delete">@L["delete them"]</TextLink>)</p>
+    <p class="ac-note">@InWords.With(L["Scores from before PIU Scores kept imports apart can’t be undone: only the day they were played is known. You can still {0}."], @<button type="button" class="piu-link" @onclick="GoToDeleteAsync">@L["delete them"]</button>)</p>
 }
 
 <style>
@@ -174,6 +174,8 @@ else
     private bool _isUndoing;
     private bool _isLeft;
 
+    [CascadingParameter] public AccountPage Page { get; set; } = null!;
+
     [CascadingParameter] public AccountChanges Account { get; set; } = null!;
 
     [Parameter] public Guid? Import { get; set; }
@@ -231,6 +233,8 @@ else
         var (back, gone, stays) = (all[ScoreAfterUndo.GoesBack].ToArray(), all[ScoreAfterUndo.GoesAway].ToArray(), all[ScoreAfterUndo.Stays].ToArray());
         return [.. back[..Math.Min(3, back.Length)], .. gone.Take(2), .. stays.Take(1), .. back.Skip(3), .. gone.Skip(2), .. stays.Skip(1)];
     }
+
+    private Task GoToDeleteAsync() => Page.OpenAsync(DeleteSetting.Setting);
 
     private void Unpick() => (_picked, _charts, _outcome, _showsAll) = (null, null, null, false);
 

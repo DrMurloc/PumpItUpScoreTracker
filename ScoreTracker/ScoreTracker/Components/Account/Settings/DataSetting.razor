@@ -61,7 +61,7 @@
 </section>
 <section class="ac-line ac-danger">
     <p><b>@L["Delete"]</b><small>@L["Scores for one mix or all of them, or your whole account."]</small></p>
-    <Button Size="LibrarySize.Small" Tone="Tone.Danger" Icon="IconName.Delete" Href="/Account/Data/Delete">@L["Manage or delete my data"]</Button>
+    <Button Size="LibrarySize.Small" Tone="Tone.Danger" Icon="IconName.Delete" OnClick="() => Page.OpenAsync(DeleteSetting.Setting)">@L["Manage or delete my data"]</Button>
 </section>
 
 <style>
@@ -79,7 +79,6 @@
     .ac-newest li { padding: .5rem 0; }
     .ac-newest li > p { flex-basis: 11rem; }
     .ac-newest li + li { border-top: 1px solid var(--line); }
-    .ac-danger { padding: 1rem; border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); border-radius: var(--round-3); }
 </style>
 
 @code {
