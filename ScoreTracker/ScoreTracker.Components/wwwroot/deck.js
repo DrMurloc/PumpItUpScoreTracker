@@ -64,7 +64,7 @@
     const lies = i => mid[i] - pos + aside[i], slide = was => {
       keys.forEach((key, i) => {
         const from = was[i], to = lies(i); if (Math.abs(from - to) <= 1 || Math.min(Math.abs(from), Math.abs(to)) > half + full) return;
-        key.animate([{ transform: `translateX(${Math.max(-innerWidth, Math.min(innerWidth, from - to))}px)` }, { transform: 'none' }], { duration: 260, easing: EASE });
+        key.querySelector('.pic').animate([{ transform: `translateX(${Math.max(-innerWidth, Math.min(innerWidth, from - to))}px)` }, { transform: 'none' }], { duration: 260, easing: EASE });
       });
     };
     const fit = () => {

@@ -162,6 +162,31 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
         await ExpectOpenInTheReelAsync("d21");
     }
 
+    [Theory]
+    [Trait("Verifies", "GAMELIB-019")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ChartsThatAreSwitchedOffInPlaceOpenOnlyTheOneThePageNamesAndCountAsNoHand(Engine engine)
+    {
+        await OpenAsync("Decks", engine, true, NotesAsync);
+        await Key("d17").ClickAsync();
+        await ExpectOpenInTheReelAsync("d17");
+
+        await Page.EvaluateAsync("""
+            () => {
+              window.opened = []; window.heard = []; document.addEventListener('chartopened', e => window.heard.push(e.detail.open));
+              for (const part of document.querySelectorAll('[data-deck] [data-is]')) if (!['s21', 's19'].includes(part.dataset.key)) part.dataset.is = 'off';
+              for (const deck of document.querySelectorAll('[data-deck]')) deck.dataset.open = 's19';
+            }
+            """);
+
+        await ExpectOpenInTheReelAsync("s19");
+        await Page.WaitForFunctionAsync("() => { const at = document.querySelector('#reel .rail').scrollLeft; if (at !== window.stoodAt) Object.assign(window, { stoodAt: at, since: performance.now() }); return performance.now() - since > 700; }");
+        await ExpectOpenInTheReelAsync("s19");
+        Assert.Equal(["s19"], await OpenedAsync());
+        Assert.Empty(await Page.EvaluateAsync<string[]>("window.heard"));
+    }
+
     [Fact]
     [Trait("Verifies", "GAMELIB-027")]
     [Trait("Verifies", "GAMELIB-019")]
