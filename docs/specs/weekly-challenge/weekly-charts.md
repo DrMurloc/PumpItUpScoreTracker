@@ -108,41 +108,6 @@ charts after all the rest - 3 to 5 players before 2 - and charts that tie on all
 - **WHEN** a visitor opens `/WeeklyCharts`
 - **THEN** the charts read D24, S22, D22, the 3-player co-op chart, then the 2-player co-op chart
 
-### Requirement: WEEKLY-005 A signed-in player records a score from the open board
-A signed-in player MUST find Record on the open board of the current week (see WEEKPAGE-001), and a visitor who is not
-signed in MUST NOT, nor anybody on a finished week; the record dialog MUST open filled in with the player's current
-entry on that chart, or with no score and Superb Game (NM on Rise) when there is none, and MUST take a score from 0 to
-1,000,000 - showing beside it the letter grade it earns on the mix (see PSCALC-002), Submit staying off until one is
-given - and a plate from the mix's list in the first table, then say "Recorded" and show the page again on the same
-board with the entry on it. A score recorded there MUST NOT be saved as the player's score anywhere else.
-
-| | On Phoenix and Phoenix 2 | On Rise and Rise Arcade |
-|---|---|---|
-| Above the score | "Importing with your PIUGAME login records scores automatically — manual entry is the fallback." | nothing |
-| The plate list | the eight plates by their shorthand, left empty ("Leave empty if broken.") to record a broken run with Rough Game as its plate | the Record Score form's (see RECORD-003): "Broken", then the mix's awards by their shorthand; "Broken" records a broken run with no plate, and left empty it records a pass with no plate |
-| A broken entry opens with | no plate | "Broken" |
-
-| Case | What happens |
-|---|---|
-| Recording fails | "There was an error while recording the score." |
-
-#### Scenario: recording a broken run
-- **GIVEN** PlayerOne is signed in, viewing Phoenix 2, with no entry on this week's D24
-- **WHEN** they record 912,345 with the plate left empty
-- **THEN** their D24 entry is 912,345, broken
-- **AND** it carries the Rough Game plate
-
-#### Scenario: the record dialog on Rise
-- **GIVEN** PlayerTwo is signed in, viewing Rise, with no entry on this week's HD21
-- **WHEN** they open the record dialog on HD21
-- **THEN** its plate list reads "Broken", NM, FC and PG, with NM picked
-- **AND** it says nothing about importing with PIUGAME
-
-#### Scenario: a pass with no mark on Rise
-- **GIVEN** PlayerTwo is signed in, viewing Rise, with no entry on this week's HD21
-- **WHEN** they record 905,000 with the plate cleared
-- **THEN** their HD21 entry is a 905,000 pass with no plate
-
 ### Requirement: WEEKLY-006 An official import enters the board on its own
 When an official import has read a player's recent plays - before it saves any score, so an import that fails
 afterwards still enters the board (see IMPMAP-013) - every imported score on a chart on that mix's current board
@@ -172,8 +137,8 @@ and any other entry MUST be dropped without an error.
 #### Scenario: a score submitted after the rotation
 - **GIVEN** PlayerThree opened Record on a D21 before the rotation, and that D21 is not on the new board
 - **WHEN** they submit 950,000 after it
-- **THEN** the dialog says "Recorded"
-- **AND** no entry is kept
+- **THEN** no entry is kept
+- **AND** the page doesn't say that it's on the board
 
 ### Requirement: WEEKLY-008 One entry per player per chart, improved by each submission
 A player MUST hold at most one entry per chart on the board, each new submission - recorded, imported or posted by a
@@ -327,7 +292,7 @@ one.
 The v1 API MUST answer from a mix's current board, taking `Mix` as `Phoenix` - the default when it is left out or
 blank - or `Phoenix2` in any letter case, and refusing any other value with 400 and "Mix is invalid, valid values:
 Phoenix, Phoenix2"; an entry's plate MUST be its stored one, written as its name in one word (`SuperbGame`), which is
-none on an imported broken entry and Rough Game on a broken run recorded by hand (see WEEKLY-005).
+none on an imported broken entry and Rough Game on a broken run recorded by hand (see WEEKPAGE-022).
 
 | Endpoint | Returns | Narrowed by |
 |---|---|---|

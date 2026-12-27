@@ -41,6 +41,7 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - SEARCH-010 Picking a row opens its page (removed 2026-12-24): there are more kinds of row. Replaced by SEARCH-026.
 - SEARCH-011 The search runs once typing pauses (removed 2026-12-24): only players wait for a pause. Replaced by SEARCH-022.
 - SPECTATE-009 The page's words are in English in every language (removed 2026-12-20): they are translated. Replaced by SPECTATE-010.
+- WEEKLY-005 A signed-in player records a score from the open board (removed 2026-12-27): the page records with the score form. Replaced by WEEKPAGE-022.
 - WEEKLY-010 What a chart's card and leaderboard show (removed 2026-12-27): the page shows one whole board in place of cards. Replaced by WEEKPAGE-001.
 - WEEKLY-011 Relevant players hides the entries outside a chart's band (removed 2026-12-27): every list shows everybody. Replaced by WEEKLY-027.
 - WEEKLY-013 Calibrated players open on their suggested charts (removed 2026-12-27): every chart is on the page, and one that suits the reader opens first. Replaced by WEEKPAGE-004.

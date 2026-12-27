@@ -387,3 +387,29 @@ that's open.
 - **GIVEN** PlayerSeven's most valuable entry on Combined is from last week's D23
 - **WHEN** they press it under "What counts for you" on this week's page
 - **THEN** the D23's details open
+
+### Requirement: WEEKPAGE-022 A player records a score on the open board
+A signed-in player MUST find Record on every board of the current week, the Daily Step's included, and nobody else
+MUST; a finished week MUST have none. It MUST open the score form for that chart on the mix in view (see GAMELIB-013),
+with the player's entry in it when they have one, and the form MUST take a score from 0 to 1,000,000 and one of the
+mix's plates, Broken or neither, and MUST say that the higher of the two scores stays, or on a Limbo Day the lower.
+Once saved, the same board MUST show with the player's row lit, and say once "963,846 is on the board, #7" when it is;
+when it can't be saved the form MUST say so and keep what was typed. What is stored MUST be as the table says. A score
+recorded there MUST NOT be saved as the player's score anywhere else.
+
+| Picked | Stored on Phoenix and Phoenix 2 | Stored on Rise and Rise Arcade |
+|---|---|---|
+| a plate | a pass with that plate | a pass with that plate |
+| Broken | a broken run with Rough Game, which no board shows (see GAMELIB-001) | a broken run with no plate |
+| neither | a pass with no plate | a pass with no plate |
+
+#### Scenario: a broken run
+- **GIVEN** PlayerOne is signed in, viewing Phoenix 2, with no entry on this week's D24
+- **WHEN** they record 912,345 as Broken
+- **THEN** the D24's board shows with their row lit, 912,345 and Broken
+- **AND** their entry is stored with the Rough Game plate
+
+#### Scenario: a lower score
+- **GIVEN** PlayerTwo's entry on this week's S22 is 971,200
+- **WHEN** they record 960,000 on it
+- **THEN** their entry stays 971,200
