@@ -128,8 +128,24 @@ public sealed class WeeklyChartsPageTests : ComponentTestBase
 
         Open("?chart=s21");
 
-        Assert.Equal(new object[] { new GetWeekQuery(MixEnum.Phoenix2, CurrentUser.Object.User.Id) }, Mediator.Invocations.Select(asked => asked.Arguments[0]).Where(asked => asked is not GetCountryImagesQuery));
+        Assert.Equal(new object[] { new GetWeekQuery(MixEnum.Phoenix2, CurrentUser.Object.User.Id, Country: "Peru") }, Mediator.Invocations.Select(asked => asked.Arguments[0]).Where(asked => asked is not GetCountryImagesQuery));
         Assert.Equal(new Name[] { "Brazil", "Peru" }, Mediator.Invocations.Select(asked => asked.Arguments[0]).OfType<GetCountryImagesQuery>().Single().Countries);
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-005")]
+    [InlineData("?who=rivals", "Rivals")]
+    [InlineData("?community=example%20crew&chart=s21", "Example Crew")]
+    [InlineData("?community=Second Crew", "Everyone")]
+    public void TheAddressOfAGroupReachesThePage(string query, string picked)
+    {
+        Toggles.Set(FeatureToggle.OpenBoard, FeatureState.Live);
+        var (me, friend) = (WeekOf.Player("PlayerSeven"), WeekOf.Player("PlayerSix"));
+        SignIn(me);
+        Answer<GetWeekQuery, WeekView>(WeekOf.InGroups(WeekOf.Boards(new WeekBoard(WeekOf.Chart(ChartType.Single, 21), [WeekOf.Row(1, friend, 990_000)])), me,
+            (WeekCrowd.Rivals, null, [friend]), (WeekCrowd.Community, "Example Crew", [friend])));
+
+        Assert.Equal(picked, Open(query).Find(".wk-who [aria-current]").TextContent.Trim());
     }
 
     private static void ExpectTheNewPage(IRenderedFragment page, bool isNew)

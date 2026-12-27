@@ -34,11 +34,19 @@ public static class WeekWords
         return finishedOn is { } date ? L["Leaderboards: Week of {0}", WeekOf(date)] : L["New charts Monday, midnight ET"];
     }
 
-    public static string Over(int players, TodaysStep? daily, DateTimeOffset now, IStringLocalizer<App> L)
+    public static string Over(int players, int everybody, TodaysStep? daily, DateTimeOffset now, IStringLocalizer<App> L)
     {
-        if (daily == null) return Players(players, L);
+        var howMany = players == everybody ? Players(players, L)
+            : everybody == 1 ? L["{0} of 1 player", players]
+            : L["{0} of {1} players", players.ToString("N0"), everybody.ToString("N0")];
+        if (daily == null) return howMany;
         string name = daily.IsLimbo ? L["Limbo Day, lowest pass wins"] : L["Daily Step"];
-        return string.Join(" · ", new[] { name, Players(players, L), Left(daily.EndsAt, now, L) }.OfType<string>());
+        return string.Join(" · ", new[] { name, howMany, Left(daily.EndsAt, now, L) }.OfType<string>());
+    }
+
+    public static string Everybody(int players, IStringLocalizer<App> L)
+    {
+        return players == 1 ? L["Everyone: 1 player"] : L["Everyone: {0} players", players.ToString("N0")];
     }
 
     public static string Players(int many, IStringLocalizer<App> L)
@@ -54,6 +62,11 @@ public static class WeekWords
     public static string Charts(int many, IStringLocalizer<App> L)
     {
         return many == 1 ? L["1 chart"] : L["{0} charts", many];
+    }
+
+    public static string ChartsOf(string group, int many, IStringLocalizer<App> L)
+    {
+        return many == 1 ? L["{0}, 1 chart", group] : L["{0}, {1} charts", group, many];
     }
 
     public static string Invitation(bool canImport, IStringLocalizer<App> L)

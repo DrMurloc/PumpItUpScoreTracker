@@ -154,7 +154,7 @@ public sealed class WeekPageTests : ComponentTestBase
 
         Assert.Equal("Sign in, and your place shows on every board." + (imports ? " Your scores enter by themselves when you import them." : ""), Words(line.QuerySelector("p")!));
         Assert.Equal("/Login?returnUrl=%2FWeeklyCharts%3Fchart%3Ds21", line.QuerySelector("a")!.GetAttribute("href"));
-        Assert.Empty(Open(week, Me, mix).FindAll(".wk-invite"));
+        Assert.DoesNotContain("Sign in", Open(week, Me, mix).Find(".piu-openboard").TextContent);
     }
 
     [Theory]

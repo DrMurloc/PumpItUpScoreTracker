@@ -1,22 +1,29 @@
-<OpenBoard Chart="Board.Chart" Eyebrow="@_eyebrow">
+@using Microsoft.AspNetCore.WebUtilities
+
+<OpenBoard Chart="_board.Chart" Groups="Whose.All" Eyebrow="@OverIn(null)" EyebrowIn="_eyebrows">
     <Actions>
         <span class="wk-walk" data-show="undocked">
             <IconButton Icon="IconName.Previous" Label="@L["Previous chart"]" Kind="Kind.Secondary" Size="LibrarySize.Small" data-walk="ArrowLeft" aria-keyshortcuts="ArrowLeft" />
             <IconButton Icon="IconName.Next" Label="@L["Next chart"]" Kind="Kind.Secondary" Size="LibrarySize.Small" data-walk="ArrowRight" aria-keyshortcuts="ArrowRight" />
         </span>
-        @if (Board.Rows.Count > 0)
+        @if (_board.Rows.Count > 0)
         {
             @Record(Kind.Secondary)
         }
     </Actions>
     <ChildContent>
-        @if (Board.Rows.Count > 0)
+        @if (_board.Rows.Count > 0)
         {
-            <Board Rows="_rows" Columns="_columns" You="_waiting" UnderYou="@_underYou" Count="_rows.Length" Empty="" aria-label="@($"{Board.Chart.Song.Name} {Board.Chart.DifficultyString}")" />
+            <Board @attributes="OnlySomebodyIn()" Rows="_rows" Columns="_columns" You="_waiting" UnderYou="@_underYou" Count="_rows.Length" Empty="" aria-label="@($"{_board.Chart.Song.Name} {_board.Chart.DifficultyString}")" />
         }
-        else
+        @foreach (var (nobody, whose) in Whose.All.Each(NobodyIn))
         {
-            <OpenPlace Title="@L["First place is open"]"><Actions>@Record(Kind.Primary)</Actions></OpenPlace>
+            @if (nobody is { } place)
+            {
+                <OpenPlace @attributes="whose" Title="@place.Title" ChildContent="_everybody">
+                    <Actions>@if (_everybody == null) {@Record(place.Kind)} else {<Button Size="LibrarySize.Small" Href="@QueryHelpers.AddQueryString(Whose.AddressOf(WeekInGroups.Everyone), "chart", Id)" data-everyone>@L["Show everyone"]</Button>}</Actions>
+                </OpenPlace>
+            }
         }
     </ChildContent>
     <Foot>
@@ -28,18 +35,27 @@
         {
             <div class="wk-invite"><p>@WeekWords.Invitation(Mix.HasOfficialSite(), L)</p><Button Size="LibrarySize.Small" Icon="IconName.SignIn" Href="@SignInReturnUrl.Append("/Login", $"/WeeklyCharts?chart={Id}")">@L["Sign in"]</Button></div>
         }
-        <SignKey Marks="[]" Imported="Board.Rows.Any(row => row.IsImported)" />
+        else if (!Whose.HasSome && !IsFinished)
+        {
+            <div class="wk-invite"><p>@L["Rivals and the players of your communities stand out on every board."]</p><Button Size="LibrarySize.Small" Icon="IconName.Rivals" Href="/Rivals">@L["Rivals"]</Button><Button Size="LibrarySize.Small" Icon="IconName.Communities" Href="/Communities">@L["Communities"]</Button></div>
+        }
+        @foreach (var (signs, whose) in Whose.All.Each(SignsIn))
+        {
+            <SignKey @attributes="whose" Marks="signs.Marks" Country="@Whose.Country" Flag="@FlagOf(Reader?.Country)" Imported="signs.Imported" />
+        }
     </Foot>
 </OpenBoard>
 
 @code {
+    private WeekBoard _board = null!;
     private Entry[] _rows = [];
     private ScoreTracker.Components.Column<Entry>[] _columns = [];
     private Entry? _waiting;
     private RenderFragment? _underYou;
-    private string _eyebrow = "";
+    private RenderFragment? _everybody;
+    private IReadOnlyDictionary<string, string> _eyebrows = new Dictionary<string, string>();
 
-    [Parameter] [EditorRequired] public WeekBoard Board { get; set; } = null!;
+    [Parameter] [EditorRequired] public WeekInGroups Whose { get; set; } = null!;
 
     [Parameter] [EditorRequired] public string Id { get; set; } = "";
 
@@ -55,43 +71,82 @@
 
     [Parameter] public IReadOnlyDictionary<Name, Uri> Flags { get; set; } = new Dictionary<Name, Uri>();
 
+    private IEnumerable<string> Groups => Whose.All.All.Skip(1).Select(group => group.Id);
+
     protected override void OnParametersSet()
     {
+        _board = Whose.BoardIn(null, Id);
+        ScoreTracker.Components.Column<Entry> overall = new(L["Overall"], entry => entry.Place is { } place ? L["{0} overall", L["#{0}", place]] : null) { Drop = 2, Brief = "{0}", Quiet = true, InAGroup = true };
         ScoreTracker.Components.Column<Entry> scores = new(L["Score"], entry => @<text>@if (entry.Score is { } score) {<Score Value="score" Mix="entry.Mix" />}</text>);
-        _columns = IsFinished || Daily != null ? [scores]
-            : [new(L["When"], entry => @<text>@if (entry.At is { } at) {<Time At="at" As="TimeStyle.InWeek" />}</text>) { Drop = 2, Brief = "{0}", Quiet = true }, scores];
-        _rows = Board.Rows.Select(EntryOf).ToArray();
-        _waiting = Reader == null || Board.Yours != null || IsFinished ? null : new Entry(CardOf(Reader), Mix) { Mark = PlayerMark.You };
-        _eyebrow = WeekWords.Over(Board.Rows.Count, Daily, Now, L);
-        _underYou = _waiting == null ? WeekWords.NextPlaceInBold(Board.Yours, L) : @<text>@L["You’re not on it yet"]</text>;
+        _columns = IsFinished || Daily != null ? [overall, scores]
+            : [overall, new(L["When"], entry => @<text>@if (entry.At is { } at) {<Time At="at" As="TimeStyle.InWeek" />}</text>) { Drop = 2, Brief = "{0}", Quiet = true }, scores];
+        _waiting = Reader == null || _board.Yours != null || IsFinished ? null : new Entry(CardOf(Reader), Mix) { Mark = PlayerMark.You };
+        _underYou = _waiting == null ? WeekWords.NextPlaceInBold(_board.Yours, L) : @<text>@L["You’re not on it yet"]</text>;
+        _everybody = _board.Rows.Count == 0 ? null : @<text>@WeekWords.Everybody(_board.Rows.Count, L)</text>;
+        _eyebrows = Groups.ToDictionary(group => group, group => OverIn(group));
+        _rows = Rows();
     }
 
-    private Entry EntryOf(WeekRow row) => new(row.Player == null ? new PlayerCard("") { HasLeft = true } : CardOf(row.Player), Mix)
+    private Entry[] Rows()
     {
-        Place = row.Place,
-        Mark = row.UserId == Reader?.Id ? PlayerMark.You : PlayerMark.None,
-        Proof = row.IsImported ? ScoreProof.Imported : null,
-        Score = new ScoreEntry(row.Score, row.IsBroken ? ScoreResult.Broken : row.Plate),
-        At = row.ScoreSetAt
-    };
+        var places = Groups.SelectMany(group =>
+        {
+            var theirs = Whose.BoardIn(group, Id);
+            var under = theirs.Yours == _board.Yours ? _underYou : WeekWords.NextPlaceInBold(theirs.Yours, L);
+            return theirs.Rows.Select(row => (row.UserId, In: new PlaceIn(group, row.Place) { Mark = Whose.MarkIn(group, row), Under = row.UserId == Reader?.Id ? under : null }));
+        }).ToLookup(place => place.UserId, place => place.In);
+        return _board.Rows.Select(row => new Entry(row.Player == null ? new PlayerCard("") { HasLeft = true } : CardOf(row.Player), Mix)
+        {
+            Place = row.Place,
+            Mark = Whose.MarkIn(null, row),
+            Proof = row.IsImported ? ScoreProof.Imported : null,
+            In = places[row.UserId].ToArray(),
+            Score = new ScoreEntry(row.Score, row.IsBroken ? ScoreResult.Broken : row.Plate),
+            At = row.ScoreSetAt
+        }).ToArray();
+    }
+
+    private string OverIn(string? group) => WeekWords.Over(Whose.BoardIn(group, Id).Rows.Count, _board.Rows.Count, Daily, Now, L);
+
+    private IReadOnlyDictionary<string, object>? OnlySomebodyIn() => Whose.All.Each(group => Whose.BoardIn(group?.Id, Id).Rows.Count > 0).Single(each => each.Look).Whose;
+
+    private (string Title, Kind Kind)? NobodyIn(PlayerGroup? group)
+    {
+        if (Whose.BoardIn(group?.Id, Id).Rows.Count > 0) return null;
+        return group == null || group.Id == WeekInGroups.Everyone ? (L["First place is open"], Kind.Primary) : (L["{0}: nobody yet", group.Name], Kind.Secondary);
+    }
+
+    private SignsOnIt SignsIn(PlayerGroup? group)
+    {
+        var rows = Whose.BoardIn(group?.Id, Id).Rows;
+        var marks = rows.Select(row => Whose.MarkIn(group?.Id, row)).ToHashSet();
+        return new SignsOnIt(marks.Overlaps([PlayerMark.Rival, PlayerMark.Both]), marks.Overlaps([PlayerMark.Community, PlayerMark.Both]), marks.Contains(PlayerMark.Country), rows.Any(row => row.IsImported));
+    }
 
     private PlayerCard CardOf(User player) => new(player.Name)
     {
         Picture = player.ProfileImage.ToString(),
-        Country = player.Country?.ToString(),
-        Flag = player.Country is { } country ? Flags.GetValueOrDefault(country)?.ToString() : null,
+        Country = player.Country is { } country ? LeaderboardBoard.ShortNameOf(country) : null,
+        Flag = FlagOf(player.Country),
         IsPrivate = !HasAPage(player),
         Href = HasAPage(player) ? $"/Player/{player.Id}" : null
     };
 
+    private string? FlagOf(Name? country) => country is { } home ? Flags.GetValueOrDefault(home)?.ToString() : null;
+
     private bool HasAPage(User player) => player.IsPublic || player.Id == Reader?.Id;
 
-    private RenderFragment Record(Kind kind) => @<text>@if (Reader != null && !IsFinished) {<Button Kind="kind" Size="LibrarySize.Small" Icon="IconName.Add" data-record="@Board.Chart.Id" data-daily="@(Daily != null ? "" : null)">@L["Record"]</Button>}</text>;
+    private RenderFragment Record(Kind kind) => @<text>@if (Reader != null && !IsFinished) {<Button Kind="kind" Size="LibrarySize.Small" Icon="IconName.Add" data-record="@_board.Chart.Id" data-daily="@(Daily != null ? "" : null)">@L["Record"]</Button>}</text>;
 
     private sealed record Entry(PlayerCard Player, MixEnum Mix) : BoardEntry(Player, Mix)
     {
         public ScoreEntry? Score { get; init; }
 
         public DateTimeOffset? At { get; init; }
+    }
+
+    private sealed record SignsOnIt(bool Rival, bool Community, bool Country, bool Imported)
+    {
+        public IEnumerable<PlayerMark> Marks => new[] { (Rival, PlayerMark.Rival), (Community, PlayerMark.Community), (Country, PlayerMark.Country) }.Where(each => each.Item1).Select(each => each.Item2);
     }
 }

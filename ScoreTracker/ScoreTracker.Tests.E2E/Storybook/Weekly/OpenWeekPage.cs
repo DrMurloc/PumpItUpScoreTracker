@@ -20,12 +20,18 @@ namespace ScoreTracker.Tests.E2E.Storybook.Weekly;
 [Route("/OpenWeek")]
 public sealed class OpenWeekPage : ComponentBase
 {
+    private const string Home = "United States";
+
     private const string WhatBlazorHears = """
         <script>window.stepsHeard = 0; addEventListener('popstate', () => { stepsHeard += 1; });</script>
         """;
 
     private static readonly DateTimeOffset Now = DateTimeOffset.UtcNow;
     private static readonly DateTimeOffset[] Finished = [.. Enumerable.Range(1, 9).Select(at => new DateTimeOffset(2026, 12, 21, 5, 0, 0, TimeSpan.Zero).AddDays(-7 * at))];
+
+    private static readonly string[] Crews = ["Example Crew", "Second Crew", "Third Crew", "Fourth Crew", "Fifth Crew", "Sixth Crew"];
+
+    private readonly Dictionary<Guid, (WeekAcquaintance As, string[] Crews)> _known = [];
 
     private PanelModel _model = null!;
 
@@ -54,23 +60,26 @@ public sealed class OpenWeekPage : ComponentBase
         builder.CloseComponent();
         builder.AddMarkupContent(3, """<main class="shell-main"><div class="mud-container mud-container-maxwidth-lg">""");
         builder.OpenComponent<WeekPage>(4);
-        builder.AddComponentParameter(5, nameof(WeekPage.Week), Asks("undrawn") ? new WeekView([]) : Asks("week") ? FinishedOn(mix) : WeekOn(mix));
+        builder.AddComponentParameter(5, nameof(WeekPage.Week), Asks("undrawn") ? new WeekView([]) : InGroups(Asks("week") ? FinishedOn(mix) : WeekOn(mix)));
         builder.AddComponentParameter(6, nameof(WeekPage.Mix), mix);
         builder.AddComponentParameter(7, nameof(WeekPage.Theme), mix);
         builder.AddComponentParameter(8, nameof(WeekPage.Now), Now);
-        builder.AddComponentParameter(9, nameof(WeekPage.Reader), CurrentUser.IsLoggedIn ? CurrentUser.User : null);
+        builder.AddComponentParameter(9, nameof(WeekPage.Reader), CurrentUser.IsLoggedIn ? CurrentUser.User with { Country = Home } : null);
         builder.AddComponentParameter(10, nameof(WeekPage.Asked), (string?)Http.Request.Query["chart"]);
+        builder.AddComponentParameter(11, nameof(WeekPage.Crowd), (string?)Http.Request.Query["who"]);
+        builder.AddComponentParameter(12, nameof(WeekPage.Community), (string?)Http.Request.Query["community"]);
+        builder.AddComponentParameter(13, nameof(WeekPage.Flags), new Dictionary<Name, Uri> { [Home] = new(SamplePlayers.FlagOf(Home)) });
         builder.CloseComponent();
-        builder.AddMarkupContent(11, "</div></main>");
+        builder.AddMarkupContent(14, "</div></main>");
         if (Asks("connects"))
         {
-            builder.OpenComponent<NotYetFeatured>(12);
-            builder.AddComponentParameter(13, nameof(NotYetFeatured.Mix), mix);
+            builder.OpenComponent<NotYetFeatured>(15);
+            builder.AddComponentParameter(16, nameof(NotYetFeatured.Mix), mix);
             builder.AddComponentRenderMode(new InteractiveServerRenderMode(prerender: false));
             builder.CloseComponent();
         }
 
-        builder.AddMarkupContent(14, SiteAround.Foot(Http, WhatBlazorHears));
+        builder.AddMarkupContent(17, SiteAround.Foot(Http, WhatBlazorHears));
     }
 
     private bool Asks(string what) => Http.Request.Query.ContainsKey(what);
@@ -103,8 +112,42 @@ public sealed class OpenWeekPage : ComponentBase
     {
         var rows = SampleWeek.BoardOf(key).Select((entry, at) => new WeekRow(at + 1, Guid.Empty, entry.Mark == PlayerMark.You ? CurrentUser.User : PlayerOf(entry.Player),
             entry.Score, entry.Plate, at == 3, at == 2 ? null : Now.AddHours(-9 * at - .5), at % 5 != 4)).Select(row => row with { UserId = row.Player!.Id }).ToArray();
+        foreach (var (row, at) in rows.Select((row, at) => (row, at)).Where(each => each.row.UserId != CurrentUser.User.Id)) Meet(row.UserId, key, at);
         var yours = CurrentUser.IsLoggedIn && key.YourPlace is { } place ? new WeekStanding(place, place == 1 ? null : new NextPlace(place - 1, rows[place - 2].Score - rows[place - 1].Score + 1), place == 1 ? rows[0].Score - rows[1].Score : null) : null;
         return new WeekBoard(key.Chart with { Mix = mix }, rows, yours);
+    }
+
+    private void Meet(Guid player, DeckKey key, int at)
+    {
+        var isKnown = at == 1 && key.Sign != PlayerMark.None;
+        var crews = Crews.Where((_, crew) => (isKnown && key.Sign == PlayerMark.Community && crew == 0) || (at + 1) % (crew + 4) == 0).ToArray();
+        var known = new WeekAcquaintance(isKnown && key.Sign == PlayerMark.Rival, crews.Length > 0, at % 5 == 2);
+        if (known.IsRival || known.SharesACommunity || known.IsFromYourCountry) _known[player] = (known, crews);
+    }
+
+    private WeekView InGroups(WeekView week)
+    {
+        if (!Asks("knows")) return week;
+        var groups = Crews.Select(crew => (WeekCrowd.Community, (Name?)crew, Has: (Func<Guid, bool>)(player => _known.TryGetValue(player, out var known) && known.Crews.Contains(crew))))
+            .Prepend((WeekCrowd.Rivals, null, player => _known.TryGetValue(player, out var known) && known.As.IsRival))
+            .Append((WeekCrowd.Country, null, player => _known.TryGetValue(player, out var known) && known.As.IsFromYourCountry)).Append((WeekCrowd.Known, null, _known.ContainsKey));
+        return week with
+        {
+            Known = _known.ToDictionary(known => known.Key, known => known.Value.As),
+            Groups = groups.Select(group =>
+            {
+                var boards = week.Boards.Select(board => Among(board, group.Has)).ToArray();
+                return new WeekGroup(group.Item1, group.Item2, boards, week.Daily == null ? null : Among(week.Daily.Board, group.Has), boards.FirstOrDefault(board => board.Rows.Any(row => row.UserId != CurrentUser.User.Id))?.Chart.Id);
+            }).ToArray()
+        };
+    }
+
+    private WeekBoard Among(WeekBoard board, Func<Guid, bool> has)
+    {
+        var rows = board.Rows.Where(row => row.UserId == CurrentUser.User.Id || has(row.UserId)).ToArray();
+        var placed = rows.Select(row => row with { Place = 1 + rows.Count(each => each.Place < row.Place) }).ToArray();
+        var yours = Array.FindIndex(placed, row => row.UserId == CurrentUser.User.Id);
+        return board with { Rows = placed, Yours = yours < 0 ? null : new WeekStanding(yours + 1, yours == 0 ? null : new NextPlace(yours, placed[yours - 1].Score - placed[yours].Score + 1)) };
     }
 
     private static User PlayerOf(PlayerCard player)

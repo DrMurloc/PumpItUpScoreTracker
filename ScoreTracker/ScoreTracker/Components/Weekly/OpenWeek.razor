@@ -9,7 +9,7 @@
 {
     @((MarkupString)$"<script type=\"application/ld+json\">{_forSearchEngines}</script>")
 }
-<WeekPage Week="_week" Mix="Mix" Theme="Shell.ThemeMix" Now="Clock.Now" Reader="_reader" IsMaintainer="CurrentUser.IsLoggedInAsAdmin" Asked="@Chart" Flags="_flags" />
+<WeekPage Week="_week" Mix="Mix" Theme="Shell.ThemeMix" Now="Clock.Now" Reader="_reader" IsMaintainer="CurrentUser.IsLoggedInAsAdmin" Asked="@Chart" Crowd="@Who" Community="@Community" Flags="_flags" />
 <ChallengeDialogHost @rendermode="RenderModes.Interactive" Mix="Mix" OnTheOpenBoard="true" />
 <NotYetFeatured @rendermode="RenderModes.Interactive" Mix="Mix" />
 
@@ -31,11 +31,15 @@
 
     [Parameter] public string? Week { get; set; }
 
+    [Parameter] public string? Who { get; set; }
+
+    [Parameter] public string? Community { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
         _reader = CurrentUser.IsLoggedIn ? CurrentUser.User : null;
         _week = await Mediator.Send(new GetWeekQuery(Mix, _reader?.Id,
-            DateTimeOffset.TryParse(Week, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var asked) ? DateOnly.FromDateTime(asked.DateTime) : null));
+            DateTimeOffset.TryParse(Week, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var asked) ? DateOnly.FromDateTime(asked.DateTime) : null, _reader?.Country));
         var countries = _week.Boards.Append(_week.Daily?.Board).OfType<WeekBoard>().SelectMany(board => board.Rows).Select(row => row.Player?.Country).Append(_reader?.Country).OfType<Name>().Distinct().ToArray();
         _flags = await Mediator.Send(new GetCountryImagesQuery(countries));
         if (_week.Boards.Count > 0) _forSearchEngines = ListOf(_week.Boards);

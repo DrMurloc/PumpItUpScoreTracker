@@ -20,7 +20,7 @@
 
 @if (_isOpenBoard)
 {
-    <OpenWeek Mix="_mix" Chart="@Chart" Week="@Week"></OpenWeek>
+    <OpenWeek Mix="_mix" Chart="@Chart" Week="@Week" Who="@Who" Community="@Community"></OpenWeek>
     return;
 }
 
@@ -159,6 +159,8 @@ else
     [SupplyParameterFromQuery] public string? Suggested { get; set; }
     [SupplyParameterFromQuery] public string? Pool { get; set; }
     [SupplyParameterFromQuery] public string? Chart { get; set; }
+    [SupplyParameterFromQuery] public string? Who { get; set; }
+    [SupplyParameterFromQuery] public string? Community { get; set; }
 
     private const string DensityKey = "Density__WeeklyCharts";
     private const string RelevantKey = "WeeklyCharts__RelevantPlayers";
