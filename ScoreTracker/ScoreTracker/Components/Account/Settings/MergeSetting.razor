@@ -89,7 +89,7 @@
                 <TextField Label="@L["Account: Type {0} to confirm", off.Name]" Value="@_typed" ValueChanged="words => _typed = words" Disabled="_isMerging" autocapitalize="none" spellcheck="false" />
                 <div class="ac-acts">
                     @MergeButton(on, off)
-                    <Button Kind="Kind.Quiet" Disabled="_isMerging" OnClick="Unkeep">@L["Cancel"]</Button>
+                    <Button Kind="Kind.Quiet" Disabled="_isMerging" OnClick="Unkeep">@L["Account: Cancel"]</Button>
                 </div>
             </section>
         }

@@ -74,7 +74,7 @@
         }
         <div class="ac-acts">
             <Button Kind="Kind.Primary" Tone="Tone.Danger" Busy="_isUndoing" OnClick="UndoAsync">@L["Account: Undo this import"]</Button>
-            <Button Kind="Kind.Quiet" Disabled="_isUndoing" OnClick="Unpick">@L["Cancel"]</Button>
+            <Button Kind="Kind.Quiet" Disabled="_isUndoing" OnClick="Unpick">@L["Account: Cancel"]</Button>
         </div>
     </section>
 }
@@ -272,7 +272,7 @@ else
 
     private static RenderFragment Counted(int count, string one, string more) => InWords.With(count == 1 ? one : more, @<b>@count.ToString("N0")</b>);
 
-    private string Said(RecordedPhoenixScore? score) => score == null ? L["No score"] : score.Score is { } number ? ((int)number).ToString("N0") : score.IsBroken ? L["Broken"] : L["Passed"];
+    private string Said(RecordedPhoenixScore? score) => score == null ? L["No score"] : score.Score is { } number ? ((int)number).ToString("N0") : score.IsBroken ? L["Broken"] : L["Account: Passed"];
 
     private static string WordFor(ScoreAfterUndo after) => after switch
     {

@@ -832,6 +832,9 @@
   <data name="Account Stats" xml:space="preserve">
     <value>Estatísticas da conta</value>
   </data>
+  <data name="Account: Actual letter grade" xml:space="preserve">
+    <value>Letra de nota real</value>
+  </data>
   <data name="Account: admin" xml:space="preserve">
     <value>admin</value>
   </data>
@@ -846,6 +849,9 @@
   </data>
   <data name="Account: Back to Auto" xml:space="preserve">
     <value>Voltar para Automático</value>
+  </data>
+  <data name="Account: Best scores" xml:space="preserve">
+    <value>Melhores pontuações</value>
   </data>
   <data name="Account: Broken personal bests" xml:space="preserve">
     <value>Recordes com break</value>
@@ -865,11 +871,26 @@
   <data name="Account: Change avatar" xml:space="preserve">
     <value>Alterar avatar</value>
   </data>
+  <data name="Account: Chart difficulty ratings" xml:space="preserve">
+    <value>Avaliações de dificuldade dos charts</value>
+  </data>
+  <data name="Account: Chart preference ratings" xml:space="preserve">
+    <value>Avaliações de preferência dos charts</value>
+  </data>
   <data name="Account: Choose a new creator" xml:space="preserve">
     <value>Escolher um novo criador</value>
   </data>
+  <data name="Account: Classic" xml:space="preserve">
+    <value>Clássico</value>
+  </data>
   <data name="Account: Clear" xml:space="preserve">
     <value>Limpar</value>
+  </data>
+  <data name="Account: Co-op ratings" xml:space="preserve">
+    <value>Avaliações de co-op</value>
+  </data>
+  <data name="Account: Community memberships" xml:space="preserve">
+    <value>Participação em comunidades</value>
   </data>
   <data name="Account: Community tools" xml:space="preserve">
     <value>Ferramentas da comunidade</value>
@@ -949,6 +970,9 @@
   <data name="Account: Match Current Mix" xml:space="preserve">
     <value>Acompanhar a versão atual</value>
   </data>
+  <data name="Account: Milestones" xml:space="preserve">
+    <value>Marcos</value>
+  </data>
   <data name="Account: New pass" xml:space="preserve">
     <value>Novo pass</value>
   </data>
@@ -961,8 +985,14 @@
   <data name="Account: Nobody yet" xml:space="preserve">
     <value>Ninguém ainda</value>
   </data>
+  <data name="Account: None of your peers have passed this yet." xml:space="preserve">
+    <value>Nenhum dos seus pares passou nisto ainda.</value>
+  </data>
   <data name="Account: None of your records are failed runs. Nothing to clean up here." xml:space="preserve">
     <value>Nenhum dos seus recordes é uma tentativa quebrada. Não há nada para limpar aqui.</value>
+  </data>
+  <data name="Account: None of your {0} peers have passed this yet." xml:space="preserve">
+    <value>Nenhum dos seus {0} pares passou nisto ainda.</value>
   </data>
   <data name="Account: nothing" xml:space="preserve">
     <value>nada</value>
@@ -985,11 +1015,17 @@
   <data name="Account: One glow" xml:space="preserve">
     <value>Um brilho</value>
   </data>
+  <data name="Account: Passed" xml:space="preserve">
+    <value>Com pass</value>
+  </data>
   <data name="Account: pick a mix first" xml:space="preserve">
     <value>escolha uma versão primeiro</value>
   </data>
   <data name="Account: places" xml:space="preserve">
     <value>posições</value>
+  </data>
+  <data name="Account: Play history" xml:space="preserve">
+    <value>Histórico de jogo</value>
   </data>
   <data name="Account: points" xml:space="preserve">
     <value>pontos</value>
@@ -999,6 +1035,9 @@
   </data>
   <data name="Account: Public" xml:space="preserve">
     <value>Público</value>
+  </data>
+  <data name="Account: Rating history" xml:space="preserve">
+    <value>Histórico de rating</value>
   </data>
   <data name="Account: Remove broken records" xml:space="preserve">
     <value>Remover recordes com break</value>
@@ -1024,6 +1063,9 @@
   <data name="Account: selected mixes only" xml:space="preserve">
     <value>somente as versões selecionadas</value>
   </data>
+  <data name="Account: Session roundups &amp; highlights" xml:space="preserve">
+    <value>Resumos de sessão e destaques</value>
+  </data>
   <data name="Account: Share my scores with community tools" xml:space="preserve">
     <value>Compartilhar minhas pontuações com ferramentas da comunidade</value>
   </data>
@@ -1038,6 +1080,9 @@
   </data>
   <data name="Account: This can’t be undone" xml:space="preserve">
     <value>Isso não pode ser desfeito</value>
+  </data>
+  <data name="Account: Tournament results" xml:space="preserve">
+    <value>Resultados de campeonatos</value>
   </data>
   <data name="Account: Two versions" xml:space="preserve">
     <value>Duas versões</value>
@@ -1062,6 +1107,9 @@
   </data>
   <data name="Account: Use this avatar" xml:space="preserve">
     <value>Usar este avatar</value>
+  </data>
+  <data name="Account: Weekly &amp; Daily Step entries" xml:space="preserve">
+    <value>Participações nos charts semanais e no Passo Diário</value>
   </data>
   <data name="Account: Who are your peers" xml:space="preserve">
     <value>Quem são seus pares</value>
@@ -2095,9 +2143,6 @@
   <data name="Best score here on a chart" xml:space="preserve">
     <value>Melhor pontuação do site no chart</value>
   </data>
-  <data name="Best scores" xml:space="preserve">
-    <value>Melhores pontuações</value>
-  </data>
   <data name="Best scores on the site" xml:space="preserve">
     <value>Melhores pontuações do site</value>
   </data>
@@ -2533,9 +2578,6 @@
   <data name="Chart Details" xml:space="preserve">
     <value>Detalhes do chart</value>
   </data>
-  <data name="Chart difficulty ratings" xml:space="preserve">
-    <value>Avaliações de dificuldade dos charts</value>
-  </data>
   <data name="Chart ending" xml:space="preserve">
     <value>Final do chart</value>
   </data>
@@ -2547,9 +2589,6 @@
   </data>
   <data name="Chart level" xml:space="preserve">
     <value>Nível do chart</value>
-  </data>
-  <data name="Chart preference ratings" xml:space="preserve">
-    <value>Avaliações de preferência dos charts</value>
   </data>
   <data name="Chart Randomizer" xml:space="preserve">
     <value>Sorteador de charts</value>
@@ -2836,9 +2875,6 @@
   <data name="CO-OP Rating" xml:space="preserve">
 	  <value>Rating CO-OP</value>
   </data>
-  <data name="Co-op ratings" xml:space="preserve">
-    <value>Avaliações de co-op</value>
-  </data>
   <data name="CO-OP was priced at a flat 2,000 base but never counted in the total." xml:space="preserve">
     <value>CO-OP era precificado numa base fixa de 2.000 mas nunca contou no total.</value>
   </data>
@@ -2970,9 +3006,6 @@
   </data>
   <data name="Community Invite" xml:space="preserve">
     <value>Convite da comunidade</value>
-  </data>
-  <data name="Community memberships" xml:space="preserve">
-    <value>Participação em comunidades</value>
   </data>
   <data name="Community name" xml:space="preserve">
     <value>Nome da comunidade</value>
@@ -7000,9 +7033,6 @@
   <data name="middle 80% {0}–{1}" xml:space="preserve">
     <value>80% central {0}–{1}</value>
   </data>
-  <data name="Milestones" xml:space="preserve">
-    <value>Marcos</value>
-  </data>
   <data name="Min" xml:space="preserve">
     <value>Mín.</value>
   </data>
@@ -9661,9 +9691,6 @@
   <data name="Play count" xml:space="preserve">
     <value>Contagem de plays</value>
   </data>
-  <data name="Play history" xml:space="preserve">
-    <value>Histórico de jogo</value>
-  </data>
   <data name="Play it twice and only your better score counts; the other never enters the session. The same song at another level is a different chart." xml:space="preserve">
     <value>Jogue duas vezes e só a sua melhor pontuação conta; a outra nunca entra na sessão. A mesma música em outro nível é um chart diferente.</value>
   </data>
@@ -10389,9 +10416,6 @@
   </data>
   <data name="Rating" xml:space="preserve">
     <value>Rating</value>
-  </data>
-  <data name="Rating history" xml:space="preserve">
-    <value>Histórico de rating</value>
   </data>
   <data name="Re-add the bot" xml:space="preserve">
     <value>Adicionar o bot de novo</value>
@@ -11940,9 +11964,6 @@
   </data>
   <data name="Session roundup — 3 highlights: new UG plate, 2 PBs. Weekly board: up to 2nd place." xml:space="preserve">
     <value>Resumo da sessão — 3 destaques: placa UG nova, 2 recordes pessoais. Quadro semanal: subiu para o 2.º lugar.</value>
-  </data>
-  <data name="Session roundups &amp; highlights" xml:space="preserve">
-    <value>Resumos de sessão e destaques</value>
   </data>
   <data name="Session Score" xml:space="preserve">
     <value>Pontuação da sessão</value>
@@ -14308,9 +14329,6 @@
   <data name="Tournament Name" xml:space="preserve">
     <value>Nome do campeonato</value>
   </data>
-  <data name="Tournament results" xml:space="preserve">
-    <value>Resultados de campeonatos</value>
-  </data>
   <data name="Tournament Settings" xml:space="preserve">
     <value>Configurações do campeonato</value>
   </data>
@@ -14937,9 +14955,6 @@
   </data>
   <data name="Weekly &amp; Daily" xml:space="preserve">
     <value>Semanal e diário</value>
-  </data>
-  <data name="Weekly &amp; Daily Step entries" xml:space="preserve">
-    <value>Participações nos charts semanais e no Passo Diário</value>
   </data>
   <data name="Weekly Charts" xml:space="preserve">
     <value>Charts semanais</value>

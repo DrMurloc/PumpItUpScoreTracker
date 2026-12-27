@@ -98,7 +98,7 @@ else if (IsRead)
     <TextField Label="@L["Account: Type {0} to confirm", Me.Name]" Value="@_typed" ValueChanged="words => _typed = words" Disabled="_isRunning" autocapitalize="none" spellcheck="false" />
     <div class="ac-acts">
         <Button Kind="Kind.Primary" Tone="Tone.Danger" Disabled="!IsTyped" Busy="_isRunning" OnClick="LeaveAsync" data-for-good>@L["Account: Delete my account"]</Button>
-        <Button Kind="Kind.Quiet" Disabled="_isRunning" OnClick="() => Page.OpenAsync(DataSetting.Setting)">@L["Cancel"]</Button>
+        <Button Kind="Kind.Quiet" Disabled="_isRunning" OnClick="() => Page.OpenAsync(DataSetting.Setting)">@L["Account: Cancel"]</Button>
     </div>
 }
 

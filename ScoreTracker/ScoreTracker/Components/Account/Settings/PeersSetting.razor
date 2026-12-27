@@ -151,7 +151,7 @@ else
         {
             if (Standing is not { } standing) return L["Nobody to measure it against, so it’s plain."];
             if (standing.HasCohort) return $"{L["You beat {0}%.", Math.Round(standing.Percentile!.Value * 100)]} {WhoHasNotPassed(standing)}";
-            string nobody = standing.PeerCount > 0 ? L["None of your {0} peers have passed this yet.", standing.PeerCount.ToString("N0")] : L["None of your peers have passed this yet."];
+            string nobody = standing.PeerCount > 0 ? L["Account: None of your {0} peers have passed this yet.", standing.PeerCount.ToString("N0")] : L["Account: None of your peers have passed this yet."];
             return standing.Broke > 0 ? $"{nobody} {L["{0} of them tried and broke.", standing.Broke.ToString("N0")]}" : nobody;
         }
     }

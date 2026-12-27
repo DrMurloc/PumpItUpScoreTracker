@@ -832,6 +832,9 @@
   <data name="Account Stats" xml:space="preserve">
     <value>Account Stats</value>
   </data>
+  <data name="Account: Actual letter grade" xml:space="preserve">
+    <value>Actual letter grade</value>
+  </data>
   <data name="Account: admin" xml:space="preserve">
     <value>admin</value>
   </data>
@@ -846,6 +849,9 @@
   </data>
   <data name="Account: Back to Auto" xml:space="preserve">
     <value>Back to Auto</value>
+  </data>
+  <data name="Account: Best scores" xml:space="preserve">
+    <value>Best scores</value>
   </data>
   <data name="Account: Broken personal bests" xml:space="preserve">
     <value>Broken personal bests</value>
@@ -865,11 +871,26 @@
   <data name="Account: Change avatar" xml:space="preserve">
     <value>Change avatar</value>
   </data>
+  <data name="Account: Chart difficulty ratings" xml:space="preserve">
+    <value>Chart difficulty ratings</value>
+  </data>
+  <data name="Account: Chart preference ratings" xml:space="preserve">
+    <value>Chart preference ratings</value>
+  </data>
   <data name="Account: Choose a new creator" xml:space="preserve">
     <value>Choose a new creator</value>
   </data>
+  <data name="Account: Classic" xml:space="preserve">
+    <value>Classic</value>
+  </data>
   <data name="Account: Clear" xml:space="preserve">
     <value>Clear</value>
+  </data>
+  <data name="Account: Co-op ratings" xml:space="preserve">
+    <value>Co-op ratings</value>
+  </data>
+  <data name="Account: Community memberships" xml:space="preserve">
+    <value>Community memberships</value>
   </data>
   <data name="Account: Community tools" xml:space="preserve">
     <value>Community tools</value>
@@ -949,6 +970,9 @@
   <data name="Account: Match Current Mix" xml:space="preserve">
     <value>Match Current Mix</value>
   </data>
+  <data name="Account: Milestones" xml:space="preserve">
+    <value>Milestones</value>
+  </data>
   <data name="Account: New pass" xml:space="preserve">
     <value>New pass</value>
   </data>
@@ -961,8 +985,14 @@
   <data name="Account: Nobody yet" xml:space="preserve">
     <value>Nobody yet</value>
   </data>
+  <data name="Account: None of your peers have passed this yet." xml:space="preserve">
+    <value>None of your peers have passed this yet.</value>
+  </data>
   <data name="Account: None of your records are failed runs. Nothing to clean up here." xml:space="preserve">
     <value>None of your records are failed runs. Nothing to clean up here.</value>
+  </data>
+  <data name="Account: None of your {0} peers have passed this yet." xml:space="preserve">
+    <value>None of your {0} peers have passed this yet.</value>
   </data>
   <data name="Account: nothing" xml:space="preserve">
     <value>nothing</value>
@@ -985,11 +1015,17 @@
   <data name="Account: One glow" xml:space="preserve">
     <value>One glow</value>
   </data>
+  <data name="Account: Passed" xml:space="preserve">
+    <value>Passed</value>
+  </data>
   <data name="Account: pick a mix first" xml:space="preserve">
     <value>pick a mix first</value>
   </data>
   <data name="Account: places" xml:space="preserve">
     <value>places</value>
+  </data>
+  <data name="Account: Play history" xml:space="preserve">
+    <value>Play history</value>
   </data>
   <data name="Account: points" xml:space="preserve">
     <value>points</value>
@@ -999,6 +1035,9 @@
   </data>
   <data name="Account: Public" xml:space="preserve">
     <value>Public</value>
+  </data>
+  <data name="Account: Rating history" xml:space="preserve">
+    <value>Rating history</value>
   </data>
   <data name="Account: Remove broken records" xml:space="preserve">
     <value>Remove broken records</value>
@@ -1024,6 +1063,9 @@
   <data name="Account: selected mixes only" xml:space="preserve">
     <value>selected mixes only</value>
   </data>
+  <data name="Account: Session roundups &amp; highlights" xml:space="preserve">
+    <value>Session roundups &amp; highlights</value>
+  </data>
   <data name="Account: Share my scores with community tools" xml:space="preserve">
     <value>Share my scores with community tools</value>
   </data>
@@ -1038,6 +1080,9 @@
   </data>
   <data name="Account: This can’t be undone" xml:space="preserve">
     <value>This can’t be undone</value>
+  </data>
+  <data name="Account: Tournament results" xml:space="preserve">
+    <value>Tournament results</value>
   </data>
   <data name="Account: Two versions" xml:space="preserve">
     <value>Two versions</value>
@@ -1062,6 +1107,9 @@
   </data>
   <data name="Account: Use this avatar" xml:space="preserve">
     <value>Use this avatar</value>
+  </data>
+  <data name="Account: Weekly &amp; Daily Step entries" xml:space="preserve">
+    <value>Weekly &amp; Daily Step entries</value>
   </data>
   <data name="Account: Who are your peers" xml:space="preserve">
     <value>Who are your peers</value>
@@ -2102,9 +2150,6 @@
   <data name="Best score here on a chart" xml:space="preserve">
     <value>Best score here on a chart</value>
   </data>
-  <data name="Best scores" xml:space="preserve">
-    <value>Best scores</value>
-  </data>
   <data name="Best scores on the site" xml:space="preserve">
     <value>Best scores on the site</value>
   </data>
@@ -2541,9 +2586,6 @@
   <data name="Chart Details" xml:space="preserve">
 	  <value>Chart Details</value>
   </data>
-  <data name="Chart difficulty ratings" xml:space="preserve">
-    <value>Chart difficulty ratings</value>
-  </data>
   <data name="Chart ending" xml:space="preserve">
     <value>Chart ending</value>
   </data>
@@ -2555,9 +2597,6 @@
   </data>
   <data name="Chart level" xml:space="preserve">
     <value>Chart level</value>
-  </data>
-  <data name="Chart preference ratings" xml:space="preserve">
-    <value>Chart preference ratings</value>
   </data>
   <data name="Chart Randomizer" xml:space="preserve">
     <value>Chart Randomizer</value>
@@ -2847,9 +2886,6 @@
   <data name="CO-OP Rating" xml:space="preserve">
 	  <value>CO-OP Rating</value>
   </data>
-  <data name="Co-op ratings" xml:space="preserve">
-    <value>Co-op ratings</value>
-  </data>
   <data name="CO-OP was priced at a flat 2,000 base but never counted in the total." xml:space="preserve">
     <value>CO-OP was priced at a flat 2,000 base but never counted in the total.</value>
   </data>
@@ -2981,9 +3017,6 @@
   </data>
   <data name="Community Invite" xml:space="preserve">
 	  <value>Community Invite</value>
-  </data>
-  <data name="Community memberships" xml:space="preserve">
-    <value>Community memberships</value>
   </data>
   <data name="Community name" xml:space="preserve">
     <value>Community name</value>
@@ -7025,9 +7058,6 @@
   <data name="middle 80% {0}–{1}" xml:space="preserve">
     <value>middle 80% {0}–{1}</value>
   </data>
-  <data name="Milestones" xml:space="preserve">
-    <value>Milestones</value>
-  </data>
   <data name="Min" xml:space="preserve">
 	  <value>Min</value>
   </data>
@@ -9697,9 +9727,6 @@
   <data name="Play count" xml:space="preserve">
     <value>Play count</value>
   </data>
-  <data name="Play history" xml:space="preserve">
-    <value>Play history</value>
-  </data>
   <data name="Play it twice and only your better score counts; the other never enters the session. The same song at another level is a different chart." xml:space="preserve">
     <value>Play it twice and only your better score counts; the other never enters the session. The same song at another level is a different chart.</value>
   </data>
@@ -10428,9 +10455,6 @@
   <data name="Rating" xml:space="preserve">
     <value>Rating</value>
     <comment>Rating</comment>
-  </data>
-  <data name="Rating history" xml:space="preserve">
-    <value>Rating history</value>
   </data>
   <data name="Re-add the bot" xml:space="preserve">
     <value>Re-add the bot</value>
@@ -11987,9 +12011,6 @@
   </data>
   <data name="Session roundup — 3 highlights: new UG plate, 2 PBs. Weekly board: up to 2nd place." xml:space="preserve">
     <value>Session roundup — 3 highlights: new UG plate, 2 PBs. Weekly board: up to 2nd place.</value>
-  </data>
-  <data name="Session roundups &amp; highlights" xml:space="preserve">
-    <value>Session roundups &amp; highlights</value>
   </data>
   <data name="Session Score" xml:space="preserve">
 	  <value>Session Score</value>
@@ -14367,9 +14388,6 @@
   <data name="Tournament Name" xml:space="preserve">
 	  <value>Tournament Name</value>
   </data>
-  <data name="Tournament results" xml:space="preserve">
-    <value>Tournament results</value>
-  </data>
   <data name="Tournament Settings" xml:space="preserve">
 	  <value>Tournament Settings</value>
   </data>
@@ -15000,9 +15018,6 @@
   </data>
   <data name="Weekly &amp; Daily" xml:space="preserve">
     <value>Weekly &amp; Daily</value>
-  </data>
-  <data name="Weekly &amp; Daily Step entries" xml:space="preserve">
-    <value>Weekly &amp; Daily Step entries</value>
   </data>
   <data name="Weekly Charts" xml:space="preserve">
 	  <value>Weekly Charts</value>

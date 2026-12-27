@@ -58,6 +58,15 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
         await SaysAsync(("en-midnight", "6 days ago"));
     }
 
+    [Fact]
+    [Trait("Verifies", "LIB-009")]
+    public async Task ASentenceThatEndsWithAShortenedMonthHasOneFullStop()
+    {
+        await OpenAsync(Engine.Chrome, SanFrancisco, "2026-12-10T12:00:00Z");
+
+        await SaysAsync(("fr-sentence", "It’s from 20 oct."), ("en-sentence", "It’s from 20 Oct."), ("ko-sentence", "It’s from 10월 20일."));
+    }
+
     [Theory]
     [Trait("Verifies", "LIB-009")]
     [MemberData(nameof(Engines))]

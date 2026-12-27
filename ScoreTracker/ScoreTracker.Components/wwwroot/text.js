@@ -44,7 +44,7 @@
       else if (gone < DAY) { text = ago(Math.floor(gone / HOUR), 'hour'); next = HOUR - gone % HOUR; }
       else text = ago(days, 'day');
     } else text = as === 'clock' ? date(clock) : as === 'date-time' ? exact : short();
-    return { text: prefix && state !== 'over' ? prefix.replace('{0}', text) : text, exact, due: now + next, state };
+    return { text: prefix && state !== 'over' ? prefix.replace(text.endsWith('.') ? /\{0\}\.?/ : '{0}', text) : text, exact, due: now + next, state };
   };
 
   const write = time => {

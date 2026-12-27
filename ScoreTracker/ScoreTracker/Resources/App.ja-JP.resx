@@ -832,6 +832,9 @@
   <data name="Account Stats" xml:space="preserve">
     <value>アカウント統計</value>
   </data>
+  <data name="Account: Actual letter grade" xml:space="preserve">
+    <value>実際のランク</value>
+  </data>
   <data name="Account: admin" xml:space="preserve">
     <value>管理者</value>
   </data>
@@ -846,6 +849,9 @@
   </data>
   <data name="Account: Back to Auto" xml:space="preserve">
     <value>自動に戻す</value>
+  </data>
+  <data name="Account: Best scores" xml:space="preserve">
+    <value>自己ベスト</value>
   </data>
   <data name="Account: Broken personal bests" xml:space="preserve">
     <value>Break Offの自己ベスト</value>
@@ -865,11 +871,26 @@
   <data name="Account: Change avatar" xml:space="preserve">
     <value>アバターを変更</value>
   </data>
+  <data name="Account: Chart difficulty ratings" xml:space="preserve">
+    <value>譜面の難易度評価</value>
+  </data>
+  <data name="Account: Chart preference ratings" xml:space="preserve">
+    <value>譜面の好み評価</value>
+  </data>
   <data name="Account: Choose a new creator" xml:space="preserve">
     <value>新しい作成者を選ぶ</value>
   </data>
+  <data name="Account: Classic" xml:space="preserve">
+    <value>クラシック</value>
+  </data>
   <data name="Account: Clear" xml:space="preserve">
     <value>選択解除</value>
+  </data>
+  <data name="Account: Co-op ratings" xml:space="preserve">
+    <value>CO-OPの難易度評価</value>
+  </data>
+  <data name="Account: Community memberships" xml:space="preserve">
+    <value>コミュニティへの参加</value>
   </data>
   <data name="Account: Community tools" xml:space="preserve">
     <value>コミュニティツール</value>
@@ -949,6 +970,9 @@
   <data name="Account: Match Current Mix" xml:space="preserve">
     <value>バージョンに合わせる</value>
   </data>
+  <data name="Account: Milestones" xml:space="preserve">
+    <value>マイルストーン</value>
+  </data>
   <data name="Account: New pass" xml:space="preserve">
     <value>新規クリア</value>
   </data>
@@ -961,8 +985,14 @@
   <data name="Account: Nobody yet" xml:space="preserve">
     <value>未選択</value>
   </data>
+  <data name="Account: None of your peers have passed this yet." xml:space="preserve">
+    <value>ピアの中でまだ誰もクリアしていません。</value>
+  </data>
   <data name="Account: None of your records are failed runs. Nothing to clean up here." xml:space="preserve">
     <value>Break Offの記録はありません。ここで整理するものはありません。</value>
+  </data>
+  <data name="Account: None of your {0} peers have passed this yet." xml:space="preserve">
+    <value>{0}人のピアのうち、まだ誰もクリアしていません。</value>
   </data>
   <data name="Account: nothing" xml:space="preserve">
     <value>なし</value>
@@ -985,11 +1015,17 @@
   <data name="Account: One glow" xml:space="preserve">
     <value>一定の明るさ</value>
   </data>
+  <data name="Account: Passed" xml:space="preserve">
+    <value>クリア済み</value>
+  </data>
   <data name="Account: pick a mix first" xml:space="preserve">
     <value>先にバージョンを選んでください</value>
   </data>
   <data name="Account: places" xml:space="preserve">
     <value>順位</value>
+  </data>
+  <data name="Account: Play history" xml:space="preserve">
+    <value>プレイ履歴</value>
   </data>
   <data name="Account: points" xml:space="preserve">
     <value>点数</value>
@@ -999,6 +1035,9 @@
   </data>
   <data name="Account: Public" xml:space="preserve">
     <value>公開</value>
+  </data>
+  <data name="Account: Rating history" xml:space="preserve">
+    <value>レーティング履歴</value>
   </data>
   <data name="Account: Remove broken records" xml:space="preserve">
     <value>Break Offの記録を削除</value>
@@ -1024,6 +1063,9 @@
   <data name="Account: selected mixes only" xml:space="preserve">
     <value>選んだバージョンのみ</value>
   </data>
+  <data name="Account: Session roundups &amp; highlights" xml:space="preserve">
+    <value>セッションまとめ・ハイライト</value>
+  </data>
   <data name="Account: Share my scores with community tools" xml:space="preserve">
     <value>コミュニティツールとスコアを共有する</value>
   </data>
@@ -1038,6 +1080,9 @@
   </data>
   <data name="Account: This can’t be undone" xml:space="preserve">
     <value>これは取り消せません</value>
+  </data>
+  <data name="Account: Tournament results" xml:space="preserve">
+    <value>大会結果</value>
   </data>
   <data name="Account: Two versions" xml:space="preserve">
     <value>2種類</value>
@@ -1062,6 +1107,9 @@
   </data>
   <data name="Account: Use this avatar" xml:space="preserve">
     <value>このアバターを使う</value>
+  </data>
+  <data name="Account: Weekly &amp; Daily Step entries" xml:space="preserve">
+    <value>週間・デイリーの記録</value>
   </data>
   <data name="Account: Who are your peers" xml:space="preserve">
     <value>あなたのピアは誰か</value>
@@ -2102,9 +2150,6 @@
   <data name="Best score here on a chart" xml:space="preserve">
     <value>サイト内最高スコアの譜面</value>
   </data>
-  <data name="Best scores" xml:space="preserve">
-    <value>自己ベスト</value>
-  </data>
   <data name="Best scores on the site" xml:space="preserve">
     <value>トップスコア</value>
   </data>
@@ -2541,9 +2586,6 @@
   <data name="Chart Details" xml:space="preserve">
 	  <value>譜面詳細</value>
   </data>
-  <data name="Chart difficulty ratings" xml:space="preserve">
-    <value>譜面の難易度評価</value>
-  </data>
   <data name="Chart ending" xml:space="preserve">
     <value>譜面の終盤</value>
   </data>
@@ -2555,9 +2597,6 @@
   </data>
   <data name="Chart level" xml:space="preserve">
     <value>譜面レベル</value>
-  </data>
-  <data name="Chart preference ratings" xml:space="preserve">
-    <value>譜面の好み評価</value>
   </data>
   <data name="Chart Randomizer" xml:space="preserve">
     <value>譜面抽選</value>
@@ -2847,9 +2886,6 @@
   <data name="CO-OP Rating" xml:space="preserve">
 	  <value>CO-OPレーティング</value>
   </data>
-  <data name="Co-op ratings" xml:space="preserve">
-    <value>CO-OPの難易度評価</value>
-  </data>
   <data name="CO-OP was priced at a flat 2,000 base but never counted in the total." xml:space="preserve">
     <value>CO-OPは固定ベース2,000で計算されましたが合計には数えられませんでした。</value>
   </data>
@@ -2981,9 +3017,6 @@
   </data>
   <data name="Community Invite" xml:space="preserve">
 	  <value>コミュニティ招待</value>
-  </data>
-  <data name="Community memberships" xml:space="preserve">
-    <value>コミュニティへの参加</value>
   </data>
   <data name="Community name" xml:space="preserve">
     <value>コミュニティ名</value>
@@ -7025,9 +7058,6 @@
   <data name="middle 80% {0}–{1}" xml:space="preserve">
     <value>中央80% {0}–{1}</value>
   </data>
-  <data name="Milestones" xml:space="preserve">
-    <value>マイルストーン</value>
-  </data>
   <data name="Min" xml:space="preserve">
 	  <value>最小</value>
   </data>
@@ -9697,9 +9727,6 @@
   <data name="Play count" xml:space="preserve">
     <value>プレイ数</value>
   </data>
-  <data name="Play history" xml:space="preserve">
-    <value>プレイ履歴</value>
-  </data>
   <data name="Play it twice and only your better score counts; the other never enters the session. The same song at another level is a different chart." xml:space="preserve">
     <value>2回プレイしても、数えるのは良い方のスコアだけ。もう一方はセッションに入りません。同じ曲でもレベルが違えば別の譜面です。</value>
   </data>
@@ -10429,9 +10456,6 @@
     <value>評定</value>
     
   <comment>レーティング</comment></data>
-  <data name="Rating history" xml:space="preserve">
-    <value>レーティング履歴</value>
-  </data>
   <data name="Re-add the bot" xml:space="preserve">
     <value>ボットを再追加</value>
   </data>
@@ -11987,9 +12011,6 @@
   </data>
   <data name="Session roundup — 3 highlights: new UG plate, 2 PBs. Weekly board: up to 2nd place." xml:space="preserve">
     <value>セッションまとめ — ハイライト3件：新しい UG プレート、自己ベスト2件。週間ボード：2位に浮上。</value>
-  </data>
-  <data name="Session roundups &amp; highlights" xml:space="preserve">
-    <value>セッションまとめ・ハイライト</value>
   </data>
   <data name="Session Score" xml:space="preserve">
 	  <value>セッションスコア</value>
@@ -14367,9 +14388,6 @@
   <data name="Tournament Name" xml:space="preserve">
 	  <value>大会名</value>
   </data>
-  <data name="Tournament results" xml:space="preserve">
-    <value>大会結果</value>
-  </data>
   <data name="Tournament Settings" xml:space="preserve">
 	  <value>大会設定</value>
   </data>
@@ -14999,9 +15017,6 @@
   </data>
   <data name="Weekly &amp; Daily" xml:space="preserve">
     <value>週間・デイリー</value>
-  </data>
-  <data name="Weekly &amp; Daily Step entries" xml:space="preserve">
-    <value>週間・デイリーの記録</value>
   </data>
   <data name="Weekly Charts" xml:space="preserve">
 	  <value>週間譜面</value>

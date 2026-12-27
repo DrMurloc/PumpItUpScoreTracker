@@ -14,12 +14,12 @@ public sealed class Times : ComponentBase
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        foreach (var language in new[] { "en", "ko" })
+        foreach (var language in new[] { "en", "ko", "fr" })
             builder.AddContent(0, Draw.Box($"section lang={language}", Draw.All(
                 One(language, "late", AlreadyTomorrowInSeoul, TimeStyle.Date), One(language, "exact", AlreadyTomorrowInSeoul, TimeStyle.DateTime), One(language, "clock", AlreadyTomorrowInSeoul, TimeStyle.Clock),
                 One(language, "midnight", JustBeforeMidnightInSeoul, TimeStyle.Ago), One(language, "new-year", NewYearInSeoul, TimeStyle.Date), One(language, "holidays", BeforeTheHolidays, TimeStyle.Ago),
                 One(language, "season", At("2026-10-01T00:00:00-05:00"), TimeStyle.Day), One(language, "range", At("2026-12-28T00:00:00Z"), TimeStyle.Day, ("Until", At("2027-01-03T00:00:00Z"))),
-                One(language, "closes", Closes, TimeStyle.Left, ("Ends", "Closed")), One(language, "updated", AlreadyTomorrowInSeoul, TimeStyle.Ago, ("Prefix", "Updated {0}")))));
+                One(language, "closes", Closes, TimeStyle.Left, ("Ends", "Closed")), One(language, "updated", AlreadyTomorrowInSeoul, TimeStyle.Ago, ("Prefix", "Updated {0}")), One(language, "sentence", AlreadyTomorrowInSeoul, TimeStyle.Date, ("Prefix", "It’s from {0}.")))));
     }
 
     private static DateTimeOffset At(string moment) => DateTimeOffset.Parse(moment);

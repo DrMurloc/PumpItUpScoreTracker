@@ -107,7 +107,7 @@
             <p><b>@L["Account: This can’t be undone"]</b><small>@_chosen.WhatIsReset(L)</small></p>
             <div class="ac-acts">
                 @DeleteButton(_chosen)
-                <Button Kind="Kind.Quiet" OnClick="() => Page.OpenAsync(DataSetting.Setting)">@L["Cancel"]</Button>
+                <Button Kind="Kind.Quiet" OnClick="() => Page.OpenAsync(DataSetting.Setting)">@L["Account: Cancel"]</Button>
             </div>
         </div>
     </div>
@@ -162,21 +162,21 @@
 
     private static readonly (ScoreDeletionItems Item, Func<IStringLocalizer<App>, string> Name)[] Scores =
     {
-        (ScoreDeletionItems.BestScores, l => l["Best scores"]),
-        (ScoreDeletionItems.PlayHistory, l => l["Play history"]),
-        (ScoreDeletionItems.RatingHistory, l => l["Rating history"]),
-        (ScoreDeletionItems.Highlights, l => l["Session roundups & highlights"]),
-        (ScoreDeletionItems.Milestones, l => l["Milestones"])
+        (ScoreDeletionItems.BestScores, l => l["Account: Best scores"]),
+        (ScoreDeletionItems.PlayHistory, l => l["Account: Play history"]),
+        (ScoreDeletionItems.RatingHistory, l => l["Account: Rating history"]),
+        (ScoreDeletionItems.Highlights, l => l["Account: Session roundups & highlights"]),
+        (ScoreDeletionItems.Milestones, l => l["Account: Milestones"])
     };
 
     private static readonly (ContributionDeletionItems Item, Func<IStringLocalizer<App>, string> Name)[] Contributions =
     {
-        (ContributionDeletionItems.ChartDifficultyRatings, l => l["Chart difficulty ratings"]),
-        (ContributionDeletionItems.ChartPreferenceRatings, l => l["Chart preference ratings"]),
-        (ContributionDeletionItems.CoOpRatings, l => l["Co-op ratings"]),
-        (ContributionDeletionItems.WeeklyAndDailyStep, l => l["Weekly & Daily Step entries"]),
-        (ContributionDeletionItems.TournamentResults, l => l["Tournament results"]),
-        (ContributionDeletionItems.CommunityMemberships, l => l["Community memberships"])
+        (ContributionDeletionItems.ChartDifficultyRatings, l => l["Account: Chart difficulty ratings"]),
+        (ContributionDeletionItems.ChartPreferenceRatings, l => l["Account: Chart preference ratings"]),
+        (ContributionDeletionItems.CoOpRatings, l => l["Account: Co-op ratings"]),
+        (ContributionDeletionItems.WeeklyAndDailyStep, l => l["Account: Weekly & Daily Step entries"]),
+        (ContributionDeletionItems.TournamentResults, l => l["Account: Tournament results"]),
+        (ContributionDeletionItems.CommunityMemberships, l => l["Account: Community memberships"])
     };
 
     public static readonly AccountSetting Setting = new("delete", l => l["Delete scores and other data"]) { Part = typeof(DeleteSetting), Under = DataSetting.Setting };
