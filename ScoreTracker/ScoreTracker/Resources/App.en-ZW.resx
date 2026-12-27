@@ -340,9 +340,6 @@
   <data name="1 hour 45 minutes. Bank as many points as you can." xml:space="preserve">
     <value>1 grogl 45 rglrglgrorp. Grubgrab gam mrrgl mrglublgl gam blub gab.</value>
   </data>
-  <data name="1 more digit" xml:space="preserve">
-    <value>1 mrrgl grumborp</value>
-  </data>
   <data name="1 more peer above" xml:space="preserve">
     <value>1 maglmurp mrrgl</value>
   </data>
@@ -697,9 +694,6 @@
   <data name="A score is a number from 0 to 1,000,000." xml:space="preserve">
     <value>Mrrgl ab morgab 0 malu 1,000,000.</value>
   </data>
-  <data name="A score is a number from 0 to {0}." xml:space="preserve">
-    <value>Mrrgl ab morgab 0 malu {0}.</value>
-  </data>
   <data name="A score only one in four of your peers beat." xml:space="preserve">
     <value>A mrglrgl ub mrp argl glurg ub morp maglmurp grrgl.</value>
   </data>
@@ -732,6 +726,9 @@
   </data>
   <data name="A tiebreaker." xml:space="preserve">
     <value>A grulmplub.</value>
+  </data>
+  <data name="A token lets a script you write read and save your own scores. If you don’t write any, you don’t need one." xml:space="preserve">
+    <value>A gurgmo pluba a blubblgrl blub morgurggl blurgl ro glmurp gromurp grrgl mgrlgmrg. Mr blub glorggrrgl morgurggl ro, blub glorggrrgl grolm argl.</value>
   </data>
   <data name="A video link is optional." xml:space="preserve">
     <value>Ogro blomorgmurgl gab mo murm.</value>
@@ -819,6 +816,57 @@
   </data>
   <data name="Account Stats" xml:space="preserve">
     <value>Grgl Grorpmrgl</value>
+  </data>
+  <data name="Account: Cancel" xml:space="preserve">
+    <value>Margl</value>
+  </data>
+  <data name="Account: Cancel deletion" xml:space="preserve">
+    <value>Margl lurggrglurg</value>
+  </data>
+  <data name="Account: Change" xml:space="preserve">
+    <value>Blgrlblub</value>
+  </data>
+  <data name="Account: Community tools" xml:space="preserve">
+    <value>Plglmurgblub rorgl</value>
+  </data>
+  <data name="Account: Copied to Clipboard!" xml:space="preserve">
+    <value>Murpmrp grgl Glgrrglmagl!</value>
+  </data>
+  <data name="Account: Keep" xml:space="preserve">
+    <value>Murgro</value>
+  </data>
+  <data name="Account: Match Current Mix" xml:space="preserve">
+    <value>Romagl Grglblargblarg Mrg</value>
+  </data>
+  <data name="Account: Nothing is shared with tools" xml:space="preserve">
+    <value>Blarggllurg urg murgblub glgrgl rorgl</value>
+  </data>
+  <data name="Account: Private" xml:space="preserve">
+    <value>Glblgrlmagl</value>
+  </data>
+  <data name="Account: Saved" xml:space="preserve">
+    <value>Murpmurm</value>
+  </data>
+  <data name="Account: That didn’t work." xml:space="preserve">
+    <value>Blubgrrgl mrglblgrl murmgl.</value>
+  </data>
+  <data name="Account: Until then your profile is hidden and your game tag is cleared." xml:space="preserve">
+    <value>Murlo mrplurg gromurp mrglarglrgl urg mrpmr ro gromurp glorgargl gro urg blarggrrglglorg.</value>
+  </data>
+  <data name="Account: Your account is scheduled for deletion on {0}." xml:space="preserve">
+    <value>Gromurp grgl urg gromurglo ro lurggrglurg ap {0}.</value>
+  </data>
+  <data name="Account: Your account will not be deleted" xml:space="preserve">
+    <value>Gromurp grgl murmurg murm glorg mrglmorggrorp</value>
+  </data>
+  <data name="Account: Your data" xml:space="preserve">
+    <value>Gromurp gromurm</value>
+  </data>
+  <data name="Account: Your peers" xml:space="preserve">
+    <value>Gromurp maglmurp</value>
+  </data>
+  <data name="Account: {0} tools reading now" xml:space="preserve">
+    <value>{0} rorgl blurglmurp magl</value>
   </data>
   <data name="Accounts merged" xml:space="preserve">
     <value>Grglrgl murpmrp</value>
@@ -1176,6 +1224,9 @@
   <data name="Always plays with the same person." xml:space="preserve">
     <value>Murmrgl lurg glgrgl mrp plom morp.</value>
   </data>
+  <data name="Always {0}" xml:space="preserve">
+    <value>Murmrgl {0}</value>
+  </data>
   <data name="Amazing" xml:space="preserve">
     <value>Maglglorgmr</value>
   </data>
@@ -1190,6 +1241,9 @@
   </data>
   <data name="An additive bonus, not a multiplier — at most {0} of a chart." xml:space="preserve">
     <value>A glarggroplgl roglubgl, bo a murmgrog — og mrrrgl {0} ba a murgl.</value>
+  </data>
+  <data name="An example until you have scores" xml:space="preserve">
+    <value>Blgrl bromgl murlo blub mrglro mgrlgmrg</value>
   </data>
   <data name="An import is already running" xml:space="preserve">
     <value>Blgrl glorggl urg glglgrrgl grorpgrglmrgl</value>
@@ -1294,6 +1348,9 @@
   <data name="API docs" xml:space="preserve">
     <value>API blargplgl</value>
   </data>
+  <data name="API Documentation" xml:space="preserve">
+    <value>API Blargmorgurg</value>
+  </data>
   <data name="API for tool makers" xml:space="preserve">
     <value>API ro grrglmurp lurgurg</value>
   </data>
@@ -1302,6 +1359,9 @@
   </data>
   <data name="API keys" xml:space="preserve">
     <value>API blarglurp</value>
+  </data>
+  <data name="API Token" xml:space="preserve">
+    <value>API Gurgmo</value>
   </data>
   <data name="Applied filters" xml:space="preserve">
     <value>Groglgl glrglmurg</value>
@@ -1447,6 +1507,9 @@
   <data name="Attempts before this clear" xml:space="preserve">
     <value>Blub arg palo</value>
   </data>
+  <data name="Authorization header" xml:space="preserve">
+    <value>Margmurgro grumba</value>
+  </data>
   <data name="Auto" xml:space="preserve">
 	  <value>Arglgl</value>
   </data>
@@ -1470,6 +1533,12 @@
   </data>
   <data name="Automatic" xml:space="preserve">
     <value>Blurgmorgl</value>
+  </data>
+  <data name="Automatic follows your browser." xml:space="preserve">
+    <value>Blurgmorgl plglurgurg gromurp blgrlglorgmrgl.</value>
+  </data>
+  <data name="Automatic, {0} now" xml:space="preserve">
+    <value>Blurgmorgl, {0} magl</value>
   </data>
   <data name="Available in" xml:space="preserve">
     <value>Blubmrgl Ro</value>
@@ -1890,9 +1959,6 @@
   <data name="Broken combo" xml:space="preserve">
     <value>Morgl grogrgl</value>
   </data>
-  <data name="Broken now at {0}" xml:space="preserve">
-    <value>Morgl magl og {0}</value>
-  </data>
   <data name="Broken personal bests" xml:space="preserve">
     <value>Morgl blurgmrp</value>
   </data>
@@ -2078,6 +2144,9 @@
   </data>
   <data name="Change the picture beside your name" xml:space="preserve">
     <value>Blgrlblub mrp blgrlmrpplgl bogl gromurp mrg</value>
+  </data>
+  <data name="Change your name, picture and country" xml:space="preserve">
+    <value>Blgrlblub gromurp mrg, blgrlmrpplgl ro arglgrorplurg</value>
   </data>
   <data name="Changing the URL or the secret clears this." xml:space="preserve">
     <value>Golba URL opa grumb, marogl alla.</value>
@@ -2815,6 +2884,9 @@
   <data name="Copy spectate link" xml:space="preserve">
     <value>Grabl blomorg grorpgl</value>
   </data>
+  <data name="Copy your id" xml:space="preserve">
+    <value>Grabl gromurp ID</value>
+  </data>
   <data name="Copy your key now" xml:space="preserve">
     <value>Murgblarg gromurp blarglurp blorm</value>
   </data>
@@ -3408,6 +3480,9 @@
   <data name="Download the chart list as a spreadsheet" xml:space="preserve">
     <value>Murlg mrp murgl grog lurg a blgrlgrrglmaglmorg</value>
   </data>
+  <data name="Download, undo an import, delete" xml:space="preserve">
+    <value>Murlg, glop blgrl glorggl, lurggrgl</value>
+  </data>
   <data name="Downtime" xml:space="preserve">
     <value>Morgglgrgl</value>
   </data>
@@ -3494,6 +3569,9 @@
   </data>
   <data name="Each day's chart, at its PUMBILITY. Limbo Days don't count." xml:space="preserve">
     <value>Blubmurp grgl murgl, mr argl PUMBILITY. Plglmurm Grrglmrgl glorggrrgl glorgmurp.</value>
+  </data>
+  <data name="Each mix has its own colors. The site follows the mix you’re in, or keeps to one." xml:space="preserve">
+    <value>Blubmurp mrg rgl argl grrgl grolor. Mrp plglmorg plglurgurg mrp mrg grglargl mrp, argl mrpmr grgl argl.</value>
   </data>
   <data name="Each Number" xml:space="preserve">
     <value>Blubmurp Gramb</value>
@@ -3724,6 +3802,9 @@
   </data>
   <data name="Every one of these was counted, but some plays never reach PIU Scores." xml:space="preserve">
     <value>Murgglorg argl mrgl blgrlmrp ro gramb, bum mrgrgl lurg glargl grab PIU Mgrlgmrg.</value>
+  </data>
+  <data name="Every page, this one too" xml:space="preserve">
+    <value>Murgglorg urggrgl, grglmrp argl plgl</value>
   </data>
   <data name="Every peer has passed it" xml:space="preserve">
     <value>Grolurg maglmurp gl rglplgl mrp</value>
@@ -4191,6 +4272,9 @@
   <data name="First passes on hard charts, with the grade left for later." xml:space="preserve">
     <value>Murpargl grgllurg ap mrglmrgl murgl, glgrgl mrp rorgl rolurg ro blubblub.</value>
   </data>
+  <data name="first place glows" xml:space="preserve">
+    <value>murpargl blgrlmagl roglurg</value>
+  </data>
   <data name="First place on an official world board." xml:space="preserve">
     <value>Murpargl blgrlmagl ap blgrl urgmrmurg grolurg mrglblarg.</value>
   </data>
@@ -4301,6 +4385,9 @@
   </data>
   <data name="For your community" xml:space="preserve">
     <value>Ro gromurp plglmurgblub</value>
+  </data>
+  <data name="For your own programs" xml:space="preserve">
+    <value>Ro gromurp grrgl glorgprgl</value>
   </data>
   <data name="For your scene" xml:space="preserve">
     <value>Ro gromurp grrglmurp</value>
@@ -4583,9 +4670,6 @@
   </data>
   <data name="greats allowed" xml:space="preserve">
     <value>blarggl grabgro</value>
-  </data>
-  <data name="Greats at worst" xml:space="preserve">
-    <value>Blarggl og plglgrgl</value>
   </data>
   <data name="Greats-only budgets — the most of that judgement a grade tolerates when everything else is perfect and the combo never breaks. Derived from the formula and this mix's cutoffs." xml:space="preserve">
     <value>Blarggl-blo grubgro — gro mrrgl blarg gro murmgrgl a rorgl gurgro plgl blub morg gro plglgrgl ro gro grogrgl bo morgl. Blogub blarg gro blargmurm ro ur mrg bloglrgl.</value>
@@ -5070,6 +5154,9 @@
   <data name="I've saved it" xml:space="preserve">
     <value>Murgm murgloo</value>
   </data>
+  <data name="Id: {0}" xml:space="preserve">
+    <value>ID: {0}</value>
+  </data>
   <data name="Identity" xml:space="preserve">
     <value>Mrg</value>
   </data>
@@ -5527,6 +5614,9 @@
   <data name="Judgement counts per chart, by level — the band is the middle 80% of charts, the line the median, the dots the extremes." xml:space="preserve">
     <value>Murmgrgl glorgmurp pa murgl, pa grorpmurm — gro grolgub gro gro blugro 80% blarg murgl, gro glarg gro blugrogl, gro glubrgl gro bralmogl.</value>
   </data>
+  <data name="Judgement spectrum" xml:space="preserve">
+    <value>Arglgrgarg glargmargmorg</value>
+  </data>
   <data name="Judgments, added up. Hold ticks count, as they do in the game." xml:space="preserve">
     <value>Murmgrgl, murpgrrgl morg. Gurg prgl glorgmurp, lurg maglgro urg mrp mrp glorgargl.</value>
   </data>
@@ -5701,6 +5791,9 @@
   <data name="Last year" xml:space="preserve">
     <value>Blgrlmrgl glmurp</value>
   </data>
+  <data name="last {0}% of a grade glows" xml:space="preserve">
+    <value>blgrlmrgl {0}% mrgl a rorgl roglurg</value>
+  </data>
   <data name="Latest" xml:space="preserve">
     <value>Murgm</value>
   </data>
@@ -5856,6 +5949,9 @@
   </data>
   <data name="Letter grades on {0}" xml:space="preserve">
     <value>Rorgl ur {0}</value>
+  </data>
+  <data name="Letter-grade metals" xml:space="preserve">
+    <value>Mrlurg-rorgl prglblurg</value>
   </data>
   <data name="letters follow Phoenix 2's cutoffs" xml:space="preserve">
     <value>rorgl gab Phoenix 2 grolpgrgl</value>
@@ -6790,6 +6886,9 @@
   <data name="New #1s" xml:space="preserve">
     <value>Grgl #1mrp</value>
   </data>
+  <data name="New API Token Generated!" xml:space="preserve">
+    <value>Grgl API Gurgmo Grglmurggro!</value>
+  </data>
   <data name="New board soon." xml:space="preserve">
     <value>Grgl mrglblarg blarggrorp.</value>
   </data>
@@ -6850,6 +6949,9 @@
   <data name="New this week" xml:space="preserve">
     <value>Grgl grglmrp plglmorg</value>
   </data>
+  <data name="New Token" xml:space="preserve">
+    <value>Grgl Gurgmo</value>
+  </data>
   <data name="New tool" xml:space="preserve">
     <value>Blorm Rorgl</value>
   </data>
@@ -6907,14 +7009,14 @@
   <data name="No account needed to look around" xml:space="preserve">
     <value>Mrp grgl mrgro grgl glmurp blubmurm</value>
   </data>
+  <data name="No API token" xml:space="preserve">
+    <value>Mrp API gurgmo</value>
+  </data>
   <data name="No Arrow Left Behind" xml:space="preserve">
     <value>Mrp Prglgl Rolurg Rorglglub</value>
   </data>
   <data name="No avatar by that name." xml:space="preserve">
     <value>Blub blargblgrl ro mo mrg.</value>
-  </data>
-  <data name="no bads or misses" xml:space="preserve">
-    <value>bo blubblgrl argl mrglargl</value>
   </data>
   <data name="No big wins yet" xml:space="preserve">
     <value>Mrp grgl blgrlblarg argl</value>
@@ -6978,6 +7080,9 @@
   </data>
   <data name="No expiry" xml:space="preserve">
     <value>Mo murgloo</value>
+  </data>
+  <data name="no glow" xml:space="preserve">
+    <value>mrp roglurg</value>
   </data>
   <data name="No glow anywhere, Perfect Games included." xml:space="preserve">
     <value>Mo roglurg glubmurgro, Lurggrrglargl Grorpgro glprglro.</value>
@@ -7300,6 +7405,9 @@
   <data name="Nobody you know. Yet." xml:space="preserve">
     <value>Bomorp blub blubplgl. Argl.</value>
   </data>
+  <data name="Nobody, so scores render plain" xml:space="preserve">
+    <value>Bomorp, ro mgrlgmrg romurm margblurg</value>
+  </data>
   <data name="None" xml:space="preserve">
 	  <value>Rglmagl</value>
   </data>
@@ -7399,6 +7507,9 @@
   <data name="Not linked" xml:space="preserve">
     <value>Bo grorpglgro</value>
   </data>
+  <data name="Not linked, so those songs are left out" xml:space="preserve">
+    <value>Murm grorpglgro, ro grglblarg mrgl mrp rolurg argl</value>
+  </data>
   <data name="Not listed" xml:space="preserve">
     <value>Bam grog</value>
   </data>
@@ -7452,6 +7563,9 @@
   </data>
   <data name="Not set" xml:space="preserve">
     <value>Marglu</value>
+  </data>
+  <data name="Not shown" xml:space="preserve">
+    <value>Murm blgrlargl</value>
   </data>
   <data name="not started" xml:space="preserve">
     <value>mo mrgloru</value>
@@ -7862,6 +7976,9 @@
   <data name="On the Weekly Charts {0} of {1} weeks." xml:space="preserve">
     <value>Ap mrp Murmmr Murgl {0} mrgl {1} grrglmurg.</value>
   </data>
+  <data name="On the {0} leaderboard" xml:space="preserve">
+    <value>Ap mrp {0} mrglrmrgl</value>
+  </data>
   <data name="on this device only. Useless on its own." xml:space="preserve">
     <value>lurg grglmrp grglgrgl mrpmurg. Mrglblargmurp lurg argl grrgl.</value>
   </data>
@@ -8057,6 +8174,9 @@
   <data name="Only songs with a changed chart are listed." xml:space="preserve">
     <value>Mrpmurg mrgl glgrgl gro maglrogrorp murgl mrp glorgmurg.</value>
   </data>
+  <data name="Only the colors change. The mix every page shows stays the one in the top bar." xml:space="preserve">
+    <value>Mrpmurg mrp grolor blgrlblub. Mrp mrg murgglorg urggrgl romorg murmo mrp argl mrp mrp ropgl mr.</value>
+  </data>
   <data name="Only the score and the chart matter." xml:space="preserve">
     <value>Ogro blu mrglrgl ap blu murgl gab.</value>
   </data>
@@ -8068,6 +8188,9 @@
   </data>
   <data name="Only you can use this tool right now." xml:space="preserve">
     <value>Bo murgm murp murgm rorgl argla.</value>
+  </data>
+  <data name="Only you see this" xml:space="preserve">
+    <value>Mrpmurg blub blarg grglmrp</value>
   </data>
   <data name="Only {0}" xml:space="preserve">
     <value>Argl {0}</value>
@@ -8092,9 +8215,6 @@
   </data>
   <data name="Only {0} players had this kind of year." xml:space="preserve">
     <value>Mrpmurg {0} morp urg grglmrp blubro mrgl murgloborg.</value>
-  </data>
-  <data name="Only ⁠{0}" xml:space="preserve">
-    <value>Mrpmurg {0}</value>
   </data>
   <data name="Open" xml:space="preserve">
 	  <value>Mrprgl</value>
@@ -8187,11 +8307,11 @@
   <data name="Others here had failed it. You passed it first." xml:space="preserve">
     <value>Lurgrgl blubmorg urg rglmurm gl. Blub rglplgl gl murpargl.</value>
   </data>
+  <data name="Others see this" xml:space="preserve">
+    <value>Lurgrgl blarg grglmrp</value>
+  </data>
   <data name="outscored {0}" xml:space="preserve">
     <value>blargmrpmurp {0}</value>
-  </data>
-  <data name="over 20 misses" xml:space="preserve">
-    <value>grglglorg 20 mrglargl</value>
   </data>
   <data name="Over half of every title in the game." xml:space="preserve">
     <value>Grglglorg blugro mrgl murgglorg mrgl mrp mrp glorgargl.</value>
@@ -8491,6 +8611,9 @@
   <data name="Perfect Games" xml:space="preserve">
     <value>Lurggrrglargl Grorpgro</value>
   </data>
+  <data name="Perfect Games glow" xml:space="preserve">
+    <value>Lurggrrglargl Grorpgro roglurg</value>
+  </data>
   <data name="Perfect Games only" xml:space="preserve">
     <value>Lurggrrglargl Grorpgro argl</value>
   </data>
@@ -8514,9 +8637,6 @@
   </data>
   <data name="perfects only" xml:space="preserve">
     <value>plglgrglurg blo</value>
-  </data>
-  <data name="Perfects ⁠only" xml:space="preserve">
-    <value>Plglgrglurg mrpmurg</value>
   </data>
   <data name="Permissions" xml:space="preserve">
 	  <value>Urgmurpmrpmagl</value>
@@ -8869,9 +8989,6 @@
   <data name="Plate Distribution" xml:space="preserve">
 	  <value>Murp Arglplglmrglblub</value>
   </data>
-  <data name="Plate or Broken" xml:space="preserve">
-    <value>Murp argl Morgl</value>
-  </data>
   <data name="Plates" xml:space="preserve">
 	  <value>Murp</value>
   </data>
@@ -9067,6 +9184,9 @@
   <data name="Playstyle" xml:space="preserve">
     <value>Murmblgro</value>
   </data>
+  <data name="Podium" xml:space="preserve">
+    <value>Brglblurg</value>
+  </data>
   <data name="podiums in range" xml:space="preserve">
     <value>roblargmrp mrp blubmrgl</value>
   </data>
@@ -9220,6 +9340,9 @@
   <data name="Profile" xml:space="preserve">
     <value>Mrglarglrgl</value>
   </data>
+  <data name="Programs that use this one stop working." xml:space="preserve">
+    <value>Glorgprgl blubgrrgl murg grglmrp argl roglorg grogrolg.</value>
+  </data>
   <data name="Progress" xml:space="preserve">
     <value>Mrglrlgl</value>
   </data>
@@ -9307,6 +9430,9 @@
   </data>
   <data name="Public tool" xml:space="preserve">
     <value>Mrglrgll Rorgl</value>
+  </data>
+  <data name="Public, so everyone" xml:space="preserve">
+    <value>Mrglrgll, ro lurgblargmurg</value>
   </data>
   <data name="Publish" xml:space="preserve">
     <value>Blomorg</value>
@@ -9406,6 +9532,9 @@
   </data>
   <data name="Pushing Title Charts" xml:space="preserve">
     <value>Lurgglorgmrp Mrgl Murgl</value>
+  </data>
+  <data name="Put back" xml:space="preserve">
+    <value>Murg arglblgrl</value>
   </data>
   <data name="Quadratic: a level is worth {0} at 20 and {1} at 27. Below level 10 a chart is worth 0. CO-OP charts were priced at a flat 2,000 but never counted in the total." xml:space="preserve">
     <value>Grulubgrulub: a grorpmurm lu gromb {0} og 20 ur {1} og 27. Bloblo grorpmurm 10 a murgl lu gromb 0. CO-OP murgl lu gogl og a plom 2,000 bum bo gramb lo a urgargl.</value>
@@ -10003,11 +10132,8 @@
   <data name="Repeats" xml:space="preserve">
     <value>Brob</value>
   </data>
-  <data name="Replace {0}" xml:space="preserve">
-    <value>Murgblargurg {0}</value>
-  </data>
-  <data name="Replace {0} with {1}" xml:space="preserve">
-    <value>Murgblargurg {0} glgrgl {1}</value>
+  <data name="Replace your token?" xml:space="preserve">
+    <value>Murgblargurg gromurp gurgmo?</value>
   </data>
   <data name="replaced {0}" xml:space="preserve">
     <value>blurbab {0}</value>
@@ -10103,6 +10229,9 @@
   <data name="Result" xml:space="preserve">
     <value>Glorgblub</value>
   </data>
+  <data name="Result screen" xml:space="preserve">
+    <value>Gurgmurp glarggrg</value>
+  </data>
   <data name="Results" xml:space="preserve">
     <value>Murglurgmorg</value>
   </data>
@@ -10165,6 +10294,9 @@
   </data>
   <data name="RISE linked" xml:space="preserve">
     <value>RISE grorpglgro</value>
+  </data>
+  <data name="RISE songs" xml:space="preserve">
+    <value>RISE mrgl</value>
   </data>
   <data name="Rival" xml:space="preserve">
     <value>Murgmorp</value>
@@ -10317,9 +10449,6 @@
   <data name="Save note" xml:space="preserve">
     <value>Marglub grogl</value>
   </data>
-  <data name="Save score" xml:space="preserve">
-    <value>Glmurp mrglrgl</value>
-  </data>
   <data name="Save Scores" xml:space="preserve">
     <value>Glmurp Mgrlgmrg</value>
   </data>
@@ -10328,9 +10457,6 @@
   </data>
   <data name="Save to my settings" xml:space="preserve">
     <value>Glmurp ro grum rogrrglgrrgl</value>
-  </data>
-  <data name="Save {0}" xml:space="preserve">
-    <value>Glmurp {0}</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Blorp mo</value>
@@ -10373,6 +10499,9 @@
   </data>
   <data name="Score check" xml:space="preserve">
     <value>Mrglrgl mrglurg</value>
+  </data>
+  <data name="Score colors and glow" xml:space="preserve">
+    <value>Mrglrgl grolor ro roglurg</value>
   </data>
   <data name="Score Completion" xml:space="preserve">
     <value>Mrglrgl Grglgrglblub</value>
@@ -11288,6 +11417,9 @@
   <data name="Shown in the tool directory. Players read this before they connect." xml:space="preserve">
     <value>Murgl blu Rorgl grog. Morp murp blurgl blorm murgargl galm.</value>
   </data>
+  <data name="Shown on your sessions, Discord cards and highlights" xml:space="preserve">
+    <value>Blgrlargl ap gromurp orgab, Discord gurbl ro murmmurmgro</value>
+  </data>
   <data name="Shown once." xml:space="preserve">
     <value>Marogl mo bo.</value>
   </data>
@@ -11387,6 +11519,9 @@
   <data name="Single" xml:space="preserve">
     <value>Mrglrlgl</value>
   </data>
+  <data name="Single hue" xml:space="preserve">
+    <value>Blubgrrgl glarg</value>
+  </data>
   <data name="Single Performance" xml:space="preserve">
     <value>Mrglrlgl Plglglorgmurgmrp</value>
   </data>
@@ -11425,6 +11560,12 @@
   </data>
   <data name="Sir, We're Closing" xml:space="preserve">
     <value>Glmr, Mrgl Grolmurgl</value>
+  </data>
+  <data name="Site and account" xml:space="preserve">
+    <value>Plglmorg ro grgl</value>
+  </data>
+  <data name="Site colors" xml:space="preserve">
+    <value>Plglmorg grolor</value>
   </data>
   <data name="Site constructed and maintained by DrMurloc" xml:space="preserve">
 	  <value>Plglmorg murpmurpmrprgl ro grglarglurg murm DrMurloc</value>
@@ -12356,6 +12497,9 @@
   <data name="the median holder" xml:space="preserve">
     <value>a blugrogl mrglorup</value>
   </data>
+  <data name="The menu" xml:space="preserve">
+    <value>Mrp murpblarg</value>
+  </data>
   <data name="the middle half of them" xml:space="preserve">
     <value>a mogrgl blugro ub grglblarg</value>
   </data>
@@ -12496,9 +12640,6 @@
   </data>
   <data name="The S17 pays Base(18) = {0} — a Single is priced one level up. Perfect Game is the plate bonus, not a grade: a 1,000,000 keeps SSS+’s ×{1} and adds +{2}." xml:space="preserve">
     <value>A S17 gogl Gogl(18) = {0} — a Mrglrlgl lu gogl mrp grorpmurm gro. Murgloo Gurgl lu a murp roglubgl, bo a rorgl: a 1,000,000 gab SSS+’a ×{1} ur roglub +{2}.</value>
-  </data>
-  <data name="The same as your score" xml:space="preserve">
-    <value>Mrp plom lurg gromurp mrglrgl</value>
   </data>
   <data name="The same formula, priced over the rarest slice of every folder — the charts almost nobody holds in a top 50. The list is rebuilt every Sunday." xml:space="preserve">
     <value>A plom blargmurm, gogl grglglorg a mrrrglmurp grop ub olga grogblub — a murgl mrrgl bomorp grogro gropmur a ropgl 50. A grog arg mrgrglmurm olga Murgromurm.</value>
@@ -12863,9 +13004,6 @@
   <data name="This recap hasn&apos;t been computed yet — check back soon." xml:space="preserve">
     <value>Grglmrp grrglmr grogrrgl murmmrp maglmrglplgl argl — urgmurp arglblgrl blarggrorp.</value>
   </data>
-  <data name="This replaces a pass" xml:space="preserve">
-    <value>Grglmrp murgblargurg a maglplgl</value>
-  </data>
   <data name="This role is above the bot, so it can't be handed out." xml:space="preserve">
     <value>Blu roglub grorpmurg murpgl, ba bo grabmurp.</value>
   </data>
@@ -12962,6 +13100,9 @@
   <data name="Those assume perfects in between. On greats the same three cost {0}, {1} and {2} notes." xml:space="preserve">
     <value>Grglblarg glplgl plglgrglurg mrp blgrlarglblgrl. Lurg blarggl mrp blubmurm morgmr lurgmagl {0}, {1} ro {2} roblub.</value>
   </data>
+  <data name="Those who can see you see this" xml:space="preserve">
+    <value>Grglblarg arg grorp blarg blub blarg grglmrp</value>
+  </data>
   <data name="Threats or harassment" xml:space="preserve">
     <value>Grrarg ap murglmrgl</value>
   </data>
@@ -12973,6 +13114,9 @@
   </data>
   <data name="Three minutes or more. The last chart only has to start inside the window, so the biggest one is worth starting with seconds left." xml:space="preserve">
     <value>Blorm rglrglgrorp mo murm. Blu grolm murgl brglgro gam grolab, orgo blu murm gab blorb gam blorm blurgab.</value>
+  </data>
+  <data name="Three steps" xml:space="preserve">
+    <value>Lurgglub grrglmorp</value>
   </data>
   <data name="Thresholds — each becomes a line" xml:space="preserve">
     <value>Glmrpblub — blubmurp blargmrglmrgl gro lurggrgl</value>
@@ -13223,11 +13367,17 @@
   <data name="Top {0}" xml:space="preserve">
     <value>Blarg {0}</value>
   </data>
+  <data name="top {0} glow" xml:space="preserve">
+    <value>ropgl {0} roglurg</value>
+  </data>
   <data name="top {0} of {1}" xml:space="preserve">
     <value>blarg {0} mrgl {1}</value>
   </data>
   <data name="Top {0}%" xml:space="preserve">
     <value>Blarg {0}%</value>
+  </data>
+  <data name="top {0}% glows" xml:space="preserve">
+    <value>ropgl {0}% roglurg</value>
   </data>
   <data name="top {0}% of peers" xml:space="preserve">
     <value>blarg {0}% mrgl maglmurp</value>
@@ -13383,9 +13533,6 @@
   <data name="Type + Level" xml:space="preserve">
     <value>Morg + Grorpmurm</value>
   </data>
-  <data name="Type a score first." xml:space="preserve">
-    <value>Morg a mrglrgl murpargl.</value>
-  </data>
   <data name="Type in one score by hand" xml:space="preserve">
     <value>Morg mrp argl mrglrgl murm mrurg</value>
   </data>
@@ -13439,6 +13586,9 @@
   </data>
   <data name="under {0}" xml:space="preserve">
     <value>bloblo {0}</value>
+  </data>
+  <data name="under {0} from the next grade glows" xml:space="preserve">
+    <value>glub {0} romurg mrp grorpglorg rorgl roglurg</value>
   </data>
   <data name="Underrated" xml:space="preserve">
     <value>Plglblgrllurg</value>
@@ -13533,15 +13683,6 @@
   </data>
   <data name="up to" xml:space="preserve">
     <value>ro grogl</value>
-  </data>
-  <data name="up to 10 misses" xml:space="preserve">
-    <value>morg grgl 10 mrglargl</value>
-  </data>
-  <data name="up to 20 misses" xml:space="preserve">
-    <value>morg grgl 20 mrglargl</value>
-  </data>
-  <data name="up to 5 misses" xml:space="preserve">
-    <value>morg grgl 5 mrglargl</value>
   </data>
   <data name="Up to you, and you can switch mid-session. Event mode rotates one song at a time and is slower. Standard mode stage breaks at 51 misses, and a stage break has no score." xml:space="preserve">
     <value>Urg ap blub, ap blub gab grobmurg murm-orgab. Argl murm grogrol ogro mrogl og ogro grglmrgl ap gab glubgro. Gruglo murm glubbrgl og 51 moglub, ap ogro glubbrgl gab mo mrglrgl.</value>
@@ -13836,6 +13977,9 @@
   <data name="Watch {0}" xml:space="preserve">
     <value>Grorplurg {0}</value>
   </data>
+  <data name="Ways to sign in" xml:space="preserve">
+    <value>Bam grgl mrpmurp mrp</value>
+  </data>
   <data name="We hold a sealed key" xml:space="preserve">
     <value>Mrgl rglmr gro urgrgl grrgl</value>
   </data>
@@ -13950,6 +14094,9 @@
   </data>
   <data name="What a player reads in the directory before deciding whether to connect." xml:space="preserve">
     <value>Murgm morp blurgl la golba grog blarg mo golba.</value>
+  </data>
+  <data name="What a script gets" xml:space="preserve">
+    <value>Rglmorg a blubblgrl rglblgrl</value>
   </data>
   <data name="What any score on any level is worth" xml:space="preserve">
     <value>Rglmorg ro mrglrgl ap ro grorpmurm urg gromb</value>
@@ -14239,6 +14386,9 @@
   <data name="Who can read your scores" xml:space="preserve">
     <value>Arg grorp blurgl gromurp mgrlgmrg</value>
   </data>
+  <data name="Who can see you" xml:space="preserve">
+    <value>Arg grorp blarg blub</value>
+  </data>
   <data name="Who climbed the official boards this week" xml:space="preserve">
     <value>Arg grogrglro mrp urgmrmurg grrglplgl grglmrp plglmorg</value>
   </data>
@@ -14307,6 +14457,9 @@
   </data>
   <data name="Who's Got Player 2?" xml:space="preserve">
     <value>Blorp Grab Morp 2?</value>
+  </data>
+  <data name="Whoever has the token" xml:space="preserve">
+    <value>Murpo rgl mrp gurgmo</value>
   </data>
   <data name="Why" xml:space="preserve">
     <value>Murgloo</value>
@@ -14502,6 +14655,9 @@
   <data name="You already had a better play of every one of those." xml:space="preserve">
     <value>Blub gab ogro mrrglgro lurg mrgl ulbog blu.</value>
   </data>
+  <data name="You and other players" xml:space="preserve">
+    <value>Blub ro ugmorg morp</value>
+  </data>
   <data name="You and your partner got the exact same score." xml:space="preserve">
     <value>Blub ro gromurp murpmorp grab mrp grglurg plom mrglrgl.</value>
   </data>
@@ -14588,6 +14744,9 @@
   </data>
   <data name="You had a few charts that were not able to be downloaded. You can download a CSV of the failures to make adjustments and try again." xml:space="preserve">
 	  <value>Blub urg gro rgl murgl blubgrrgl glmagl murm grorpmrgl grgl glorg murpmurgmurp. Blub grorp murlg gro CSV mrgl mrp rglgrglmr grgl glorggrorp blubglorgmaglurg ro lurg morgro.</value>
+  </data>
+  <data name="You have an API token" xml:space="preserve">
+    <value>Blub mrglro blgrl API gurgmo</value>
   </data>
   <data name="You have no peer groups selected." xml:space="preserve">
     <value>Murg mroglgrorp mo maglmurp murgmurgl prglgrrglurg.</value>
@@ -15123,6 +15282,9 @@
   <data name="Your most recent session, in full" xml:space="preserve">
     <value>Bulo orgab, al</value>
   </data>
+  <data name="Your name and picture" xml:space="preserve">
+    <value>Gromurp mrg ro blgrlmrpplgl</value>
+  </data>
   <data name="Your name went up on {0} of the world's boards." xml:space="preserve">
     <value>Gromurp mrg mrprgl morg ap {0} mrgl mrp grolurg grrglplgl.</value>
   </data>
@@ -15282,8 +15444,8 @@
   <data name="Your score spread per level, Singles against Doubles, the middle 50% shaded." xml:space="preserve">
     <value>Gromurp mrglrgl arglmurp morg grorpmurm, Mrglrlgl murmlurgmurp Groggl, mrp glgrgl 50% blubmrgl.</value>
   </data>
-  <data name="Your score {0}" xml:space="preserve">
-    <value>Gromurp mrglrgl {0}</value>
+  <data name="Your scores" xml:space="preserve">
+    <value>Gromurp mgrlgmrg</value>
   </data>
   <data name="Your scores are all in {0}." xml:space="preserve">
     <value>Golu blorgu molu {0}.</value>
@@ -15321,6 +15483,9 @@
   <data name="Your set" xml:space="preserve">
     <value>Blub grolp</value>
   </data>
+  <data name="Your settings" xml:space="preserve">
+    <value>Gromurp rogrrglgrrgl</value>
+  </data>
   <data name="your singles pool is {0}" xml:space="preserve">
     <value>morp mrglrlgl blubgro arg {0}</value>
   </data>
@@ -15356,6 +15521,9 @@
   </data>
   <data name="Your title roles in this server" xml:space="preserve">
     <value>Gromurp mrgl roglubrgl ur blu blubmurg</value>
+  </data>
+  <data name="your token" xml:space="preserve">
+    <value>gromurp gurgmo</value>
   </data>
   <data name="Your tools" xml:space="preserve">
     <value>Gromurp Rorgl</value>
@@ -15900,6 +16068,9 @@
   <data name="{0} is not in {1} — the whole song left." xml:space="preserve">
     <value>{0} urg murm mrp {1} — mrp grorpro mrgl rolurg.</value>
   </data>
+  <data name="{0} is your only way in" xml:space="preserve">
+    <value>{0} urg gromurp mrpmurg bam mrp</value>
+  </data>
   <data name="{0} isn't a thing in {1}." xml:space="preserve">
     <value>{0} mrgla ur blargl mo {1}.</value>
   </data>
@@ -15980,9 +16151,6 @@
   </data>
   <data name="{0} more Combo" xml:space="preserve">
     <value>{0} mrrgl Grogrgl</value>
-  </data>
-  <data name="{0} more digits" xml:space="preserve">
-    <value>{0} mrrgl grumborp</value>
   </data>
   <data name="{0} more downtime" xml:space="preserve">
     <value>{0} mrrgl morgglgrgl</value>
@@ -16280,9 +16448,6 @@
   </data>
   <data name="{0} over pad best" xml:space="preserve">
     <value>{0} grglglorg grorp mrpblarg</value>
-  </data>
-  <data name="{0} over your score, which stays" xml:space="preserve">
-    <value>{0} grglglorg gromurp mrglrgl, gromorg murmo</value>
   </data>
   <data name="{0} paragons" xml:space="preserve">
     <value>{0} urggrorprgl</value>
@@ -16689,6 +16854,9 @@
   <data name="{0} too early to call" xml:space="preserve">
     <value>{0} plgl gramp grgl romrgl</value>
   </data>
+  <data name="{0} tool reading now" xml:space="preserve">
+    <value>{0} rorgl blurglmurp magl</value>
+  </data>
   <data name="{0} tools can read your scores." xml:space="preserve">
     <value>{0} rorgl murp blurgl murgm Mgrlgmrg.</value>
   </data>
@@ -16715,12 +16883,6 @@
   </data>
   <data name="{0} types" xml:space="preserve">
     <value>{0} morg</value>
-  </data>
-  <data name="{0} under your score" xml:space="preserve">
-    <value>{0} murgblub gromurp mrglrgl</value>
-  </data>
-  <data name="{0} under your score, which stays" xml:space="preserve">
-    <value>{0} murgblub gromurp mrglrgl, gromorg murmo</value>
   </data>
   <data name="{0} viewers watching" xml:space="preserve">
     <value>{0} mrglgrorpblgrl lurgmrpgl</value>
@@ -16814,9 +16976,6 @@
   </data>
   <data name="{0}, after {1} fails." xml:space="preserve">
     <value>{0}, glmrp {1} morgl.</value>
-  </data>
-  <data name="{0}, change it" xml:space="preserve">
-    <value>{0}, blgrlblub gl</value>
   </data>
   <data name="{0}, first try. {1} of {2} others did that." xml:space="preserve">
     <value>{0}, murpargl lurg. {1} mrgl {2} lurgrgl gab blubgrrgl.</value>
@@ -16979,9 +17138,6 @@
   </data>
   <data name="{0}–{1} NPS" xml:space="preserve">
     <value>{0}–{1} NPS</value>
-  </data>
-  <data name="{0}⁠?" xml:space="preserve">
-    <value>{0}?</value>
   </data>
   <data name="~#{0} on the official board" xml:space="preserve">
     <value>~#{0} orb pum</value>
