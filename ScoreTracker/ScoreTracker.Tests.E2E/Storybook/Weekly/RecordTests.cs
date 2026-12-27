@@ -97,6 +97,30 @@ public sealed class RecordTests(StorybookFixture storybook) : IClassFixture<Stor
         Assert.Equal(0, await _page.EvaluateAsync<int>("lit.length"));
     }
 
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public async Task NothingIsCutInTheFormOnANarrowPhone(string language, Engine engine)
+    {
+        await OpenAsync(engine, 360, $"s21&language={language}");
+        await OpenTheFormAsync();
+        var result = Form.Locator("select");
+
+        foreach (var (typed, picked) in new[] { ("", 0), ("986", 0), ("98612", 0), ("986540", 1), ("900000", 1), ("1000001", 0) })
+        {
+            await Form.Locator(".digits > input").FillAsync(typed);
+            await result.SelectOptionAsync(new SelectOptionValue { Index = picked });
+            await Form.Locator("[type=submit]").FocusAsync();
+            await Expect(Form.Locator("select [data-on]")).ToHaveJSPropertyAsync("index", picked);
+            Assert.Equal((typed, ""), (typed, string.Join(", ", await _page.EvaluateAsync<string[]>("""
+                () => [...document.querySelectorAll('#wk-record :is(.piu-eyebrow, .piu-h2, label, .words, .line, .line *, .piu-tail, .piu-btn, .piu-btn > .label)')]
+                    .filter(part => part.checkVisibility() && getComputedStyle(part).display !== 'inline' && (part.scrollWidth > part.clientWidth + 1 || part.matches('.words') && part.getBoundingClientRect().height > part.closest('select').clientHeight)).map(part => `${part.className} ${part.textContent.trim()}: ${part.scrollWidth} in ${part.clientWidth}`)
+                    .concat(document.querySelector('#wk-record').scrollWidth > innerWidth ? ['the form is wider'] : [])
+                """))));
+        }
+    }
+
+    public static TheoryData<string, Engine> Languages() => OpenWeekTests.Languages();
+
     private async Task OpenAsync(Engine engine, int width, string chart)
     {
         _page = await storybook.BlankAsync(engine, new BrowserNewPageOptions { ViewportSize = new ViewportSize { Width = width, Height = 740 }, HasTouch = width < 960 }, _ => { });
@@ -109,7 +133,7 @@ public sealed class RecordTests(StorybookFixture storybook) : IClassFixture<Stor
     private async Task OpenTheFormAsync()
     {
         await _page.WaitForFunctionAsync("() => document.documentElement.hasAttribute('data-record-ready')");
-        await Now.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Record" }).ClickAsync();
+        await Now.Locator("[data-record]").ClickAsync();
         await Expect(Form.Locator(".digits > input")).ToBeFocusedAsync();
         await _page.EvaluateAsync("window.wasThere = true");
     }

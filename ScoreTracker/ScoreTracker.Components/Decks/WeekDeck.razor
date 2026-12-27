@@ -37,7 +37,7 @@ else
             {
                 var (at, isLeft) = _ladder.PlaceOf(key);
                 <button @key="key.Id" @attributes="Marks(key)" type="button" role="tab" class="key" data-key="@key.Id" data-t="@(isLeft ? "s" : "d")" aria-selected="@SelectedOf(key.Id)" tabindex="@StopOf(key.Id)" style="@($"--at:{at}")">
-                    @Aloud(key)@GameMarks.Slice(key.Chart.Song, false)<span class="name" aria-hidden="true"><span translate="no">@key.NameIn(L)</span>@UnderItsName(key)</span>@Yours(key)@Facts(key, facts => @<text>@facts.Number</text>)
+                    @Aloud(key)@GameMarks.Slice(key.Chart.Song, false)<span class="name" aria-hidden="true">@NameOf(key)@UnderItsName(key)</span>@Yours(key)@Facts(key, facts => @<text>@facts.Number</text>)
                 </button>
             }
             <i class="cursor" aria-hidden="true"></i>
@@ -99,6 +99,12 @@ else
     private static (int Players, PlayerMark Sign, string? Country, string? Flag) FactsOf(DeckKey key) => (key.Players, key.Sign, key.Country, key.Flag);
 
     private RenderFragment Sign(PlayerMark sign, string? country, string? flag) => @<text>@if (sign != PlayerMark.None) {@PlayerSigns.Of(sign, L)} else if (country != null) {<CountrySign Country="@country" Flag="@flag" Hidden="true" />}</text>;
+
+    private RenderFragment NameOf(DeckKey key)
+    {
+        string name = key.NameIn(L), brief = L["Weekly Charts: Daily"];
+        return key.Daily && name.StartsWith(brief, StringComparison.Ordinal) ? @<span translate="no" class="gives">@brief<wbr />@name[brief.Length..]</span> : @<span translate="no">@name</span>;
+    }
 
     private RenderFragment Daily
     {

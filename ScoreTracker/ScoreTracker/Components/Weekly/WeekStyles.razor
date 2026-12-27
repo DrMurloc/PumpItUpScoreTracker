@@ -2,8 +2,8 @@
     .mud-container:has(> .wk-page) { max-width: none; padding: 0; }
     .wk-page, .piu-toasts { --thumb: calc(min(3.5rem, 19vw) + min(1.375rem, 7vw) + .375rem + 1px); --dock: calc(var(--bottom-nav-h) + var(--thumb)); }
     .wk-page { --bar-h: var(--shell-appbar-h); padding-bottom: var(--thumb); }
-    .wk-page:lang(ja), .wk-page:lang(ja) .piu-dialog { word-break: auto-phrase; }
-    .wk-page:lang(ko), .wk-page:lang(ko) .piu-dialog { word-break: keep-all; }
+    .wk-page:lang(ja), .wk-page:lang(ja) .piu-dialog, :is(#wk-record, .piu-toasts):lang(ja) { word-break: auto-phrase; }
+    .wk-page:lang(ko), .wk-page:lang(ko) .piu-dialog, :is(#wk-record, .piu-toasts):lang(ko) { word-break: keep-all; }
 
     .wk-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: .625rem; align-items: start; margin-top: calc(var(--space-2) * -1); }
     .wk-layout > * { min-width: 0; }

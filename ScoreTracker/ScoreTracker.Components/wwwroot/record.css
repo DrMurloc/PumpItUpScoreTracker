@@ -95,4 +95,4 @@
 .piu-scorefield .line>.piu-icon[hidden]+span{flex:0 1 auto}
 .piu-scorefield .grade .piu-grade[data-instead]{font-size:max(.6875rem,calc(var(--art)*.9))}
 .piu-scorefield[data-guess] .grade .piu-grade[data-instead]{opacity:.62}
-.piu-scoreform .ask>[data-result]>.piu-box>.piu-select:has(.none:checked) .words{white-space:normal;text-align:start}
+.piu-scoreform .ask>[data-result]>.piu-box>.piu-select .words{white-space:normal;text-align:start}

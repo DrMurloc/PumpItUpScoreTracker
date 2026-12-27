@@ -499,9 +499,10 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
     {
         await OpenAsync(engine, 360, 740, $"?language={language}");
         await OpenTheListAsync();
+        await _page.EvaluateAsync("() => { for (const says of document.querySelectorAll('#wk-all .key small')) says.textContent = says.textContent.replace(/\\d(?=\\D\\d{3}(?!\\d))/, '87'); }");
 
         Assert.Empty(await _page.EvaluateAsync<string[]>("""
-            () => [...document.querySelectorAll('#wk-all :is(.piu-h2, .piu-eyebrow, .side, .side > .many, .level, .key small, .key .facts)')]
+            () => [...document.querySelectorAll('#wk-all :is(.piu-h2, .piu-eyebrow, .side, .side > .many, .level, .key small, .key .facts, [data-key=daily] > .name, [data-key=daily] > .name > .gives)')]
                 .filter(part => part.scrollWidth > part.clientWidth + 1 && getComputedStyle(part).display !== 'inline').map(part => `${part.textContent}: ${part.scrollWidth} in ${part.clientWidth}`)
             """));
         Assert.Equal(360, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
