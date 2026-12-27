@@ -23,7 +23,7 @@ namespace ScoreTracker.Tests.E2E;
 [Collection("E2E")]
 public sealed class AccountPageTests : IAsyncLifetime
 {
-    private const int StatementsForTheList = 11;
+    private const int StatementsForTheList = 12;
 
     private readonly E2EAppFixture _fixture;
     private IBrowserContext _browser = null!;
@@ -335,7 +335,7 @@ public sealed class AccountPageTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "ACCOUNT-022")]
-    public async Task TheListTakesElevenStatementsHoweverManyToolsReadThePlayer()
+    public async Task TheListTakesTwelveStatementsHoweverManyToolsReadThePlayer()
     {
         await _fixture.Seed.SeedToolsReadingEverybodyAsync(_player, "Arrow Count", "Chart Digger", "Combo Coach", "Set Planner");
         using var visit = _fixture.Site.CreateScope();

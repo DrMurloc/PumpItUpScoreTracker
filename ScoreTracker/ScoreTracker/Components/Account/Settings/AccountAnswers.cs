@@ -57,6 +57,7 @@ public sealed record AccountAnswers(User User, MixEnum Mix)
         var loginsRead = mediator.Send(new GetExternalLoginsQuery());
         var tokenRead = mediator.Send(new GetUserApiTokenQuery());
         var leavingRead = mediator.Send(new GetPendingAccountDeletionQuery(me.Id));
+        var accountRead = mediator.Send(new GetUserByIdQuery(me.Id));
 
         var settings = await settingsRead;
         var peers = PeerSourceSelection.Parse(Saved(PeerSourceSelection.SettingKey));
@@ -66,7 +67,7 @@ public sealed record AccountAnswers(User User, MixEnum Mix)
             : RiseLinkProof.IsInTheScoresOf(me.Id, mediator);
 
         var communities = await communitiesRead;
-        return new AccountAnswers(me, mix)
+        return new AccountAnswers(await accountRead ?? me, mix)
         {
             PinnedColors = MixThemes.PinnedBy(Saved(MixThemes.OverrideSettingKey)),
             Language = SupportedCultures.ResolveClosest(Saved(UserSettingRequestCultureProvider.SettingKey)),
