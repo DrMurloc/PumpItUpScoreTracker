@@ -305,6 +305,13 @@ stages:
         packageType: 'sdk'
         version: '10.0.x'
 
+    # These machines come nearly full, and the tests fill the rest: the one with both engines kept ending at 99% and ran
+    # out once. What builds Android apps is the biggest thing on them, and nothing here uses it.
+    - script: |
+        sudo rm -rf /usr/local/lib/android
+        df -h /
+      displayName: 'Make room on the disk'
+
     # The storybook never opens a database, so the migrations stay out: they're most of what this build compiles.
     # The analyzers have their say in the Windows job. The engines are fetched meanwhile, by the program playwright.ps1
     # starts too, because the last minute of the build leaves a core with nothing to do.
@@ -326,7 +333,7 @@ stages:
     # These machines have no graphics card. Safari's engine would draw through one made of software, which costs it more
     # than drawing by itself. And .NET doesn't measure what it compiles: that pays off after minutes, and until then the
     # browsers want the core.
-    - script: dotnet test ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj -c $(buildConfiguration) --no-build --filter "FullyQualifiedName~ScoreTracker.Tests.E2E.Storybook&$(tests)" --logger "console;verbosity=normal" --logger "trx;LogFileName=storybook.trx" --results-directory $(Agent.TempDirectory)
+    - script: dotnet test ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj -c $(buildConfiguration) --no-build --filter "FullyQualifiedName~ScoreTracker.Tests.E2E.Storybook&$(tests)" --blame-hang-timeout 10m --blame-hang-dump-type none --logger "console;verbosity=normal" --logger "trx;LogFileName=storybook.trx" --results-directory $(Agent.TempDirectory)
       displayName: 'Open every page of the storybook'
       env:
         WEBKIT_SKIA_ENABLE_CPU_RENDERING: 1

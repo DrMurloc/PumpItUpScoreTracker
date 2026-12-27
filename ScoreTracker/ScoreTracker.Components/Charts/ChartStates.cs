@@ -27,7 +27,7 @@ internal static class ChartStates
 
     public static string Words(this ChartState state, IStringLocalizer l) => state switch
     {
-        ChartState.ToDo => l["To Do"],
+        ChartState.ToDo => l["Library: To Do"],
         ChartState.Top50 => l["In your top 50"],
         ChartState.Top50OfItsType => l["In your top 50 of its type"],
         ChartState.Passed => l["Passed"],

@@ -241,11 +241,13 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         await PickAsync(id, pick);
         await ExpectShownAsync(id, shows);
         await Expect(says).ToHaveTextAsync("Saving");
+        await PressAsync("answer");
         await Expect(Box(id).GetByRole(AriaRole.Alert)).ToHaveTextAsync("That didn’t save. Try again");
         await ExpectShownAsync(id, back);
 
         await Box(id).GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Try again" }).ClickAsync();
         await ExpectShownAsync(id, shows);
+        await PressAsync("answer");
         await Expect(says).ToHaveTextAsync("Saved");
         await Expect(Box(id).Locator(".said")).ToBeHiddenAsync();
         await ExpectShownAsync(id, shows);

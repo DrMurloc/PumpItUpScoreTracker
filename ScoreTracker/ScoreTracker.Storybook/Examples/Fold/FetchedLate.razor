@@ -1,0 +1,32 @@
+<Fold @key="_turn" Title="Every play" Note="@($"{_plays.Length} plays")" OnOpened="Fetch">
+    <Table Label="Every play" Columns="_columns" Items="_plays" Load="_load" />
+</Fold>
+<div class="pg-again"><Button Size="Size.Small" Kind="Kind.Quiet" Icon="IconName.Restart" OnClick="StartOver">Start over</Button></div>
+
+@code {
+    private static readonly SamplePlay[] _plays =
+    [
+        new("18 Oct", PhoenixLetterGrade.SSPlus, PhoenixPlate.MarvelousGame, 986_593), new("11 Oct", PhoenixLetterGrade.SS, PhoenixPlate.TalentedGame, 982_210),
+        new("11 Oct", PhoenixLetterGrade.S, PhoenixPlate.TalentedGame, 974_107), new("2 Oct", PhoenixLetterGrade.AAAPlus, PhoenixPlate.FairGame, 969_295)
+    ];
+
+    private static readonly Column<SamplePlay>[] _columns =
+    [
+        new("Played", play => play.Played), new("Grade", play => @<GameArt Art="ArtKind.Grade" Name="@play.Grade.GetName()" Mix="MixEnum.Phoenix2" />),
+        new("Plate", play => @<GameArt Art="ArtKind.Plate" Name="@play.Plate.GetName()" Mix="MixEnum.Phoenix2" />), new("Score", play => @<b>@play.Score.ToString("N0")</b>) { Number = true }
+    ];
+
+    private Load _load = Load.First;
+    private int _turn;
+
+    private async Task Fetch()
+    {
+        var turn = _turn;
+        await Task.Delay(900);
+        if (turn == _turn) _load = Load.Ready;
+    }
+
+    private void StartOver() => (_turn, _load) = (_turn + 1, Load.First);
+
+    private sealed record SamplePlay(string Played, PhoenixLetterGrade Grade, PhoenixPlate Plate, int Score);
+}

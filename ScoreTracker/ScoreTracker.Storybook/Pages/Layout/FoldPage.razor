@@ -6,6 +6,7 @@
 .pg-pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr));gap:.75rem;max-width:15.75rem}
 .pg-folds{display:grid;gap:.75rem}
 .pg-older{width:100%;max-width:16rem}
+.pg-again{margin-top:.75rem}
 </style>
 
 <Example Of="typeof(Examples.Fold.Remembered)" Title="Open one, go to another page and come back. It’s still open." />
@@ -16,6 +17,11 @@
 
 <Section Title="One at a time">
     <Example Of="typeof(Examples.Fold.TakingTurns)" Title="Folds that share a name take turns: opening one shuts the other." />
+</Section>
+
+<Section Title="Fetched when it opens">
+    <p>What’s inside is asked for once, at the first press.</p>
+    <Example Of="typeof(Examples.Fold.FetchedLate)" Live="true" />
 </Section>
 
 <Section Title="A row that opens">

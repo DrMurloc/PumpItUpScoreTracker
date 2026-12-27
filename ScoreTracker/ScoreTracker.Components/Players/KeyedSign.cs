@@ -8,7 +8,7 @@ internal sealed record KeyedSign(string Mark, RenderFragment Picture, string Wor
     public static IEnumerable<KeyedSign> Of(IReadOnlyCollection<PlayerMark> marks, IStringLocalizer l)
     {
         if (marks.Any(mark => mark is PlayerMark.Rival or PlayerMark.Both)) yield return new KeyedSign("rival", Drawn(IconName.Rivals), l["Rival"]);
-        if (marks.Any(mark => mark is PlayerMark.Community or PlayerMark.Both)) yield return new KeyedSign("community", Drawn(IconName.Communities), l["In your communities"]);
+        if (marks.Any(mark => mark is PlayerMark.Community or PlayerMark.Both)) yield return new KeyedSign("community", Drawn(IconName.Communities), l["Library: In your communities"]);
     }
 
     public static KeyedSign ForImported(IStringLocalizer l) => new("imported", Drawn(IconName.Done), l["Imported"]);

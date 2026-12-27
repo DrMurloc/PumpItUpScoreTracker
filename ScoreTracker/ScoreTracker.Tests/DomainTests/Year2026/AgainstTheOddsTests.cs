@@ -111,6 +111,20 @@ public sealed class AgainstTheOddsTests
         Assert.Null(Achievement2026.HowIsThatAPass.DoneBy(Doing(ARun(_s21, 31)), Others(0, 99)));
     }
 
+    [Theory]
+    [Trait("Verifies", "Y26FEAT-005")]
+    [InlineData(999, true)]
+    [InlineData(1000, false)]
+    public void TheThousandPassesWithTheMostMissesAreLookedAtAndNoMore(int withMore, bool isHeld)
+    {
+        var easy = new ChartBuilder().WithLevel(12).WithNoteCount(1000).Build();
+        var others = Enumerable.Range(0, 100).Select(i => ARun(_s21, 5, score: 900_000 + i).Failed())
+            .Concat(Enumerable.Range(0, 100).Select(i => ARun(easy, 40, score: 900_000 + i)));
+        var own = Enumerable.Range(0, withMore).Select(i => ARun(easy, 40, score: 800_000 + i)).Prepend(ARun(_s21, 5));
+
+        Assert.Equal(isHeld, Achievement2026.HowIsThatAPass.DoneBy(Doing(own.ToArray()), Doing(others.ToArray())) != null);
+    }
+
     [Fact]
     [Trait("Verifies", "Y26FEAT-005")]
     public void TheUnlikeliestPassIsToldAndThenTheHigherLevel()
@@ -157,11 +171,11 @@ public sealed class AgainstTheOddsTests
         var differently = _s21 with { Id = Guid.NewGuid(), NoteCount = notes };
         var runs = new SimilarRuns(new[]
         {
-            (Guid.NewGuid(), ARun(aLevelHigher, misses, bads).Build()),
-            (Guid.NewGuid(), ARun(differently, otherMisses, otherBads).Failed().Build())
+            (Guid.NewGuid(), FinishedRun.Of(ARun(aLevelHigher, misses, bads))),
+            (Guid.NewGuid(), FinishedRun.Of(ARun(differently, otherMisses, otherBads).Failed()))
         });
 
-        Assert.Equal(isTheLevelNearer, runs.PassesAmongTheNearest(1, ARun(_s21, misses, bads), Guid.NewGuid()));
+        Assert.Equal(isTheLevelNearer, runs.PassesAmongTheNearest(1, FinishedRun.Of(ARun(_s21, misses, bads)), Guid.NewGuid()));
     }
 
     [Fact]
@@ -189,13 +203,13 @@ public sealed class AgainstTheOddsTests
         }
 
         var runs = Enumerable.Range(0, 4000).Select(i => (Person: people[i < 1500 ? 0 : chance.Next(6)], Run: Any())).ToArray();
-        var similar = new SimilarRuns(runs);
+        var similar = new SimilarRuns(runs.Select(run => (run.Person, FinishedRun.Of(run.Run))));
 
         for (var i = 0; i < 40; i++)
         {
             var (person, run) = runs[i * 97];
             Assert.Equal(runs.Where(other => other.Person != person).OrderBy(other => Apart(run, other.Run)).Take(100)
-                .Count(other => !other.Run.IsBroken), similar.PassesAmongTheNearest(100, run, person));
+                .Count(other => !other.Run.IsBroken), similar.PassesAmongTheNearest(100, FinishedRun.Of(run), person));
         }
     }
 

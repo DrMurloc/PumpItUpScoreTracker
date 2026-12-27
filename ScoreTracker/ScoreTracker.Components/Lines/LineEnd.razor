@@ -1,0 +1,50 @@
+@namespace ScoreTracker.Components
+@using Microsoft.AspNetCore.Components.Forms
+@attribute [Says("It stands in the `Lead` of a `ListRow`, with the row’s picture in it. With a `Label` it’s a switch, three quarters as large as a `Switch`. Without one it’s a dot, or a ring where nothing is connected yet.")]
+
+<span @attributes="More" class="piu-lineend" data-end="@Id" data-from="@From" data-wire="@Kind?.Name()" data-several="@Several.When()"><span class="tap" data-is="@Looks">@if (Label != null) {<label class="piu-check" data-bare @onpicked="@(Board?.Hearing ?? default)"><InputCheckbox role="switch" Value="IsOn" ValueChanged="@(Board?.Switching(Id) ?? default)" ValueExpression="() => IsOn" name="@(null)" data-on="@IsOn.When()" aria-label="@Label" /></label>}</span>@ChildContent</span>
+
+@code {
+    [CascadingParameter]
+    private LineBoard? Board { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The line’s name. It keeps its line as long as it has the same one, and the page is told it.")]
+    public string Id { get; set; } = "";
+
+    [Parameter]
+    [Says("The `Id` of the `LineStart` it comes from.")]
+    public string? From { get; set; }
+
+    [Parameter]
+    [Says("`Picked`, `Shared` or `Careful`: the line when it’s on. Without one there is none, and one is dotted in while the row’s `ConfirmButton` asks.")]
+    public LineKind? Kind { get; set; }
+
+    [Parameter]
+    [Says("Makes it a switch, and is what the switch says aloud: “Step Stats can read your scores”.")]
+    public string? Label { get; set; }
+
+    [Parameter]
+    [Says("The switch is off, and the line thin and faint.")]
+    public bool Off { get; set; }
+
+    [Parameter]
+    [Says("The row stands for several, such as “and 3 more”: one line, as thick as all of theirs.")]
+    public bool Several { get; set; }
+
+    [Parameter]
+    [Says("Nothing can be connected here. No ring is drawn, and its room is kept.")]
+    public bool Blank { get; set; }
+
+    [Parameter]
+    [Says("The row’s picture, where the line ends: a `Monogram`, a `PlayerFace`.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool IsOn => Board?.IsOn(Id, !Off) ?? !Off;
+
+    private string? Looks => Label != null || Blank ? null : Kind == null || Several ? "ring" : "dot";
+}

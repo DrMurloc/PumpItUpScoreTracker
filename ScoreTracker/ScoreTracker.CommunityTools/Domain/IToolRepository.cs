@@ -49,6 +49,9 @@ internal interface IToolRepository
     Task<IReadOnlyList<Guid>> GetReadablePlayerIds(Guid toolId, bool takesPlayers,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyDictionary<Guid, int>> CountPlayersOf(IReadOnlyCollection<Guid> toolIds,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyDictionary<Guid, int>> CountKeysFor(IReadOnlyCollection<Guid> toolIds,
         DateTimeOffset asOf, CancellationToken cancellationToken = default);
 }

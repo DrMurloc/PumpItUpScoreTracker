@@ -1,0 +1,78 @@
+<ListRow @ref="_row" Title="@Tool.Name" Aside="@L["by {0}", Tool.MakerName]" IsOpen="IsOpen" OnClick="OnPress" Off="@(Line.Standing == ToolStanding.Blocked)"
+         TagWords="@TagWords" Tone="@(IsASessionTool ? Tone.Danger : Tone.Plain)" ChildContent="Note" End="Players" Actions="Act" data-roomy="@(IsWide ? "" : null)">
+    <Lead>
+        <LineEnd Id="@Tool.Id.ToString()" From="@(Line.Standing is ToolStanding.Shared or ToolStanding.Blocked ? "all" : "own")" Kind="Kind" Off="@(!Line.IsOn)"
+                 Label="@(Line.HasSwitch ? L["{0} can read your scores", Tool.Name].Value : null)" Blank="@(Line.Standing == ToolStanding.Unconnected && (Line.IsOnlyASite || Tool.IsMine))">
+            <Monogram Name="@Tool.Name" Size="@(Line.Standing == ToolStanding.Unconnected ? ArtSize.Card : ArtSize.Tile)" />
+        </LineEnd>
+    </Lead>
+    <Under>
+        <ToolAbout Line="Line" SharesWithAllTools="SharesWithAllTools" IsBusy="IsBusy" OnSwitch="OnSwitch" OnClicked="OnClicked" />
+    </Under>
+</ListRow>
+
+@code {
+    private ListRow _row = null!;
+    private bool _hadFocus;
+
+    [Parameter] [EditorRequired] public ToolLine Line { get; set; } = null!;
+
+    [Parameter] public bool SharesWithAllTools { get; set; }
+
+    [Parameter] public bool IsOpen { get; set; }
+
+    [Parameter] public bool IsBusy { get; set; }
+
+    [Parameter] public bool TakesFocus { get; set; }
+
+    [Parameter] public EventCallback OnPress { get; set; }
+
+    [Parameter] public EventCallback OnSwitch { get; set; }
+
+    [Parameter] public EventCallback OnConnect { get; set; }
+
+    [Parameter] public EventCallback OnClicked { get; set; }
+
+    private ToolOnMyPage Tool => Line.Tool;
+
+    private bool IsWide => Line.Standing == ToolStanding.Unconnected || Tool.RequiresPiuGameSession;
+
+    private bool IsASessionTool => Tool.RequiresPiuGameSession && !Tool.IsMine;
+
+    private LineKind? Kind => Line.Standing switch
+    {
+        ToolStanding.Connected => Tool.RequiresPiuGameSession ? LineKind.Careful : LineKind.Picked,
+        ToolStanding.Shared or ToolStanding.Blocked => LineKind.Shared,
+        _ => null
+    };
+
+    private string? TagWords => Tool.IsMine ? L["Yours"].Value : Tool.RequiresPiuGameSession ? L["PIUGame session"].Value : Line.IsOnlyASite ? L["Site only"].Value : null;
+
+    private string? Now => Line.Standing switch
+    {
+        ToolStanding.Blocked => L["Blocked by you just now"].Value,
+        ToolStanding.Disconnected when Tool.RequiresPiuGameSession => L["Disconnected just now. A PIUGame key it already has works until piugame.com expires it."].Value,
+        ToolStanding.Disconnected => L["Disconnected just now"].Value,
+        _ => null
+    };
+
+    private RenderFragment? Note => Now is { } now ? @<text>@now</text> : Tool.Listing?.Description is { Length: > 0 } description ? @<span class="ct-text">@description</span> : null;
+
+    private RenderFragment? Players => Tool.Players is { } players && !Line.IsOnlyASite
+        ? @<span>@(players == 1 ? L["{0} player", players] : L["{0} players", players.ToString("N0")])</span>
+        : null;
+
+    private RenderFragment? Act => Line.HasSwitch ? null
+        : Line.Standing == ToolStanding.Unconnected && Tool.IsMine ? @<Button Size="LibrarySize.Small" Href="@($"/Developers/{Tool.Id}")">@L["Open its console"]</Button>
+        : Line.IsOnlyASite ? @<span class="ct-counts" @onclick="OnClicked"><Button Size="LibrarySize.Small" Href="@Tool.Listing!.Url" target="_blank" rel="noopener">@L["Visit"] <Icon Name="IconName.NewTab" /></Button></span>
+        : Tool.RequiresPiuGameSession ? @<Button Size="LibrarySize.Small" Opens="@SessionWarning.IdFor(Tool.Id)" data-connects>@L["Connect"]</Button>
+        : @<ConfirmButton Tone="Tone.Plain" Size="LibrarySize.Small" Question="@L["Let {0} read your scores?", Tool.Name]" Note="@L["Scores, plates and profile, on every mix. It can’t change anything, and you can end it any time."]"
+                          Yes="@L["Connect"]" No="@L["Not now"]" OnConfirm="OnConnect">@L["Connect"]</ConfirmButton>;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var isAsked = TakesFocus && !_hadFocus;
+        _hadFocus = TakesFocus;
+        if (isAsked) await _row.FocusAsync();
+    }
+}

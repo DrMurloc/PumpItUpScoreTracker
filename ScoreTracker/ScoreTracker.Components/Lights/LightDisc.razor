@@ -1,0 +1,34 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Hidden from screen readers: the community’s name and its numbers stand beside it. A script of the page changes `data-bright` and `data-lit` on it, and it draws itself again.")]
+
+<canvas @attributes="More" class="piu-lightdisc" data-size="@Size" data-lights="@Lights" data-bright="@Bright" data-lit="@Lit" data-earned="@Earned.When()" data-you="@HasYou.When()" style="width:@(Size)px;height:@(Size)px" aria-hidden="true"></canvas>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("How many players: a light for each. Two to five stand in a ring, so nobody is the middle.")]
+    public int Lights { get; set; }
+
+    [Parameter]
+    [Says("How many of them are bright: they played today, or that day.")]
+    public int Bright { get; set; }
+
+    [Parameter]
+    [Says("How many of the others are lit: they played in the last 7 days, or in the week before that day.")]
+    public int Lit { get; set; }
+
+    [Parameter]
+    [Says("Gold, for a stat somebody earned. Without it the lights have the mix’s own color, for who played.")]
+    public bool Earned { get; set; }
+
+    [Parameter]
+    [Says("One of them is the reader’s own, in blue.")]
+    public bool HasYou { get; set; }
+
+    [Parameter]
+    [Says("How wide and high it is, in pixels.")]
+    public int Size { get; set; } = 40;
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

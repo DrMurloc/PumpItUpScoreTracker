@@ -12,10 +12,15 @@ internal static class PiuGameLoginFlow
         await OpenFormAsync(page);
         await page.Locator("input[name='username']").FillAsync(Username);
         await page.Locator("input[name='password']").FillAsync(Password);
-        await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Log In" })
-            .ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
+        await PressLogInAsync(page);
         await page.WaitForURLAsync(u => new Uri(u).AbsolutePath == "/Setup",
             new PageWaitForURLOptions { Timeout = 60_000 });
+    }
+
+    public static Task PressLogInAsync(IPage page)
+    {
+        return page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Log In" })
+            .ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
     }
 
     public static async Task LogInAsNewUserAsync(IPage page, string mix = "Phoenix 2")

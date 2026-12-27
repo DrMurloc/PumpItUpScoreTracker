@@ -5,9 +5,18 @@
 @using ScoreTracker.CommunityTools.Contracts
 @using ScoreTracker.CommunityTools.Contracts.Commands
 @using ScoreTracker.CommunityTools.Contracts.Queries
+@using ScoreTracker.Domain.Models
 @using ScoreTracker.Domain.SecondaryPorts
 @using ScoreTracker.Web.Components.CommunityTools
+@using ScoreTracker.Web.Components.CommunityTools.Wires.Review
 @using ScoreTracker.Web.Services
+
+@if (_isNew)
+{
+    <ToolReview></ToolReview>
+    return;
+}
+
 <PageTitle>@L["Tool Review"]</PageTitle>
 
 @if (!_isAdmin)
@@ -212,10 +221,12 @@ else
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject ISnackbar Snackbar
+@inject FeatureGate Features
 @code {
     private readonly DialogOptions _dialogOptions = new() { MaxWidth = MaxWidth.False, FullWidth = true };
 
     private bool _isAdmin;
+    private bool _isNew;
     private IReadOnlyList<ToolRecord> _pending = Array.Empty<ToolRecord>();
     private IReadOnlyList<ToolRecord> _all = Array.Empty<ToolRecord>();
     private IReadOnlySet<Guid> _bannedMakers = new HashSet<Guid>();
@@ -229,7 +240,8 @@ else
     protected override async Task OnInitializedAsync()
     {
         _isAdmin = CurrentUser.IsLoggedIn && CurrentUser.User.IsAdmin;
-        if (_isAdmin) await Reload();
+        _isNew = _isAdmin && Features.IsOn(FeatureToggle.CommunityToolsPages);
+        if (_isAdmin && !_isNew) await Reload();
     }
 
     private async Task Reload()

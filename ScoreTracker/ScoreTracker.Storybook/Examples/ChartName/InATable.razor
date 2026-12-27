@@ -1,0 +1,16 @@
+<Table Label="Bay Area Pump, best charts" Columns="Columns" Items="_members" RowMark="@(member => member.Player == SamplePlayers.Nightjar ? RowMark.You : RowMark.None)" />
+
+@code {
+    private static readonly Member[] _members =
+    [
+        new(SamplePlayers.Otterpop, "Star Command D23", 688), new(SamplePlayers.Marisol, "Altale D23", 741), new(SamplePlayers.Nightjar, "Cleaner - SHORT CUT - S22", 754), new(SamplePlayers.Holdtight, "4NT S22", 779),
+        new(SamplePlayers.Jonas, "The End of the World ft. Skizzo S20", 1_204)
+    ];
+
+    private Column<Member>[] Columns =>
+    [
+        new("Player", member => @<PlayerName Player="member.Player" />), new("Best chart", member => @<ChartName Chart="SampleScores.Of(member.Best).Chart" Mix="Mix" />), new("World", member => $"#{member.Place:N0}") { Number = true }
+    ];
+
+    private sealed record Member(PlayerCard Player, string Best, int Place);
+}

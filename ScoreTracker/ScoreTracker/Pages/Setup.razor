@@ -4,10 +4,12 @@
 @using ScoreTracker.CommunityTools.Contracts.Commands
 @using ScoreTracker.Domain.Records
 @using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.Identity.Contracts
 @using ScoreTracker.Identity.Contracts.Commands
 @using ScoreTracker.Identity.Contracts.Queries
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.ValueTypes
+@using ScoreTracker.Web.Components.CommunityMap
 @using ScoreTracker.Web.Services.Contracts
 @using ScoreTracker.Web.Services.Theming
 
@@ -527,6 +529,7 @@
                         }
                     </select>
                 </div>
+                <StateOnSetup Country="@_country" State="_state" StateChanged="OnStateChanged" Disabled="_isSaving" />
             </div>
 
             <div class="setup-field">
@@ -612,6 +615,7 @@
 
     private string _name = string.Empty;
     private string _country = string.Empty;
+    private UsState? _state;
     private string _culture = SupportedCultures.Automatic;
     private bool _isPublic;
     private MixEnum _mix = IUiSettingsAccessor.DefaultMix;
@@ -642,6 +646,7 @@
 
         _name = CurrentUser.User.Name;
         _country = CurrentUser.User.Country?.ToString() ?? string.Empty;
+        _state = CurrentUser.User.State;
         _isPublic = CurrentUser.User.IsPublic;
         _culture = SupportedCultures.ResolveClosest(await UiSettings.GetSetting("Culture"))
                    ?? SupportedCultures.Automatic;
@@ -698,10 +703,17 @@
         if (value == _country) return;
 
         _country = value;
+        _state = null;
         await SaveProfile();
         Snackbar.Add(string.IsNullOrEmpty(_country)
             ? L["Country cleared"]
             : L["Country saved"], Severity.Success);
+    }
+
+    private Task OnStateChanged(UsState? state)
+    {
+        _state = state;
+        return SaveProfile(new StatePick(state));
     }
 
     private async Task TogglePublic()
@@ -714,13 +726,13 @@
             : L["Your profile is private"], Severity.Success);
     }
 
-    private async Task SaveProfile()
+    private async Task SaveProfile(StatePick? state = null)
     {
         _isSaving = true;
         try
         {
             await Mediator.Send(new UpdateUserCommand(_name, _isPublic,
-                string.IsNullOrWhiteSpace(_country) ? null : _country));
+                string.IsNullOrWhiteSpace(_country) ? null : _country, state));
 
             var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/helpers.js");
             await module.InvokeVoidAsync("refreshLogin");

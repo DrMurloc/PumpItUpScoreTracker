@@ -1,0 +1,5 @@
+<Button Kind="Kind.Primary" Size="LibrarySize.Small" Icon="IconName.Discord" Href="@SignInReturnUrl.Append("/Login/Discord/Link", Address.ToString())" data-discord>@L["Link Discord"]</Button>
+
+@code {
+    [Parameter] [EditorRequired] public ToolAddress Address { get; set; } = null!;
+}

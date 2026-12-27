@@ -1,0 +1,41 @@
+<FactRows Items="Facts" />
+
+@code {
+    [Parameter] [EditorRequired] public ReviewedTool Tool { get; set; } = null!;
+
+    [Parameter] public bool IsWaiting { get; set; }
+
+    private ToolRecord Its => Tool.Tool;
+
+    private IReadOnlyList<Fact> Facts
+    {
+        get
+        {
+            var facts = new List<Fact>();
+            if (!IsWaiting && Tool.BannedAt is { } bannedAt) facts.Add(new Fact(L["Banned"], On(bannedAt)));
+            if (!IsWaiting && !string.IsNullOrWhiteSpace(Its.RejectionReason)) facts.Add(new Fact(L["You said"], Its.RejectionReason));
+            facts.Add(new Fact(L["Link"], LinkTo(Its.Url, null, L["None given"])));
+            facts.Add(new Fact(L["Source"], LinkTo(Its.RepositoryUrl, Its.RepositoryOwner, L["No source published"])));
+            if (IsWaiting || !Tool.IsOnlyASite) facts.Add(new Fact(L["Delivery"], Delivery));
+            facts.Add(new Fact(L["Registered"], On(Its.CreatedAt)));
+            facts.Add(new Fact(L["Discord"], LinkTo(Its.MakerDiscordId == null ? null : $"https://discord.com/users/{Its.MakerDiscordId}", Its.MakerDiscordHandle == null ? L["View on Discord"] : $"@{Its.MakerDiscordHandle}", L["Not linked"])));
+            return facts;
+        }
+    }
+
+    private string Delivery => Its.WebhookMode switch
+    {
+        WebhookMode.ScorePush => L["Score Push"],
+        WebhookMode.PlayerPing => L["Player ping"],
+        WebhookMode.PiuGameSession => L["PIUGame session"],
+        _ => L["None"]
+    };
+
+    private static RenderFragment On(DateTimeOffset day) => @<Time At="day" As="TimeStyle.Date" />;
+
+    private static RenderFragment LinkTo(string? address, string? words, string none) =>
+        string.IsNullOrWhiteSpace(address) ? @<text>@none</text>
+        : Uri.TryCreate(address, UriKind.Absolute, out var site) && (site.Scheme == Uri.UriSchemeHttps || site.Scheme == Uri.UriSchemeHttp)
+            ? @<TextLink Href="@address" NewTab="true">@(words ?? site.Authority)</TextLink>
+            : @<text>@address</text>;
+}

@@ -1,0 +1,11 @@
+<div class="piu-stack" data-gap="12">
+    <StatPicks Label="What lights the faces" Items="SampleLights.On(_ago)" @bind-Value="_stat">
+        <Covers>@SampleLights.DayOf(_ago)</Covers>
+    </StatPicks>
+    <DayBars Days="SampleLights.Days(_stat)" Today="SampleLights.Today" Earned="_stat != SampleStat.Played" @bind-Value="_ago" />
+</div>
+
+@code {
+    private SampleStat _stat = SampleStat.Folders;
+    private int? _ago;
+}

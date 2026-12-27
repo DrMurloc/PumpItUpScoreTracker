@@ -1,0 +1,20 @@
+@namespace ScoreTracker.Web.Components.Account
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.Web.Services.Localization
+
+<div class="leaving" role="alert" style="--danger: @MixPalette.Error">
+    <b>@L["Your account is deleted on {0}", LongDate.WithTheWeekday(Until)]</b>
+    <p>@L["You’re signed out and hidden. Sign in before then to cancel."]</p>
+</div>
+<style>
+    .leaving { margin: 10px 0 16px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--danger) 60%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--danger) 14%, transparent); }
+    .leaving b { font: 600 18px/1.2 var(--font-display); }
+    .leaving p { margin: 4px 0 0; font-size: 14px; }
+</style>
+
+@code {
+    public const string WayOut = "/Logout/Leaving";
+    public const string LastDay = "AccountDeletedOn";
+
+    [Parameter] [EditorRequired] public DateOnly Until { get; set; }
+}

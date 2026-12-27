@@ -1,0 +1,35 @@
+<Play />
+
+<Section Title="Not now">
+    <p>It goes on the press, and the page hears of it. The page remembers it and never asks this way again.</p>
+    <Example Of="typeof(Examples.AskBar.NotNow)" Live="true" />
+</Section>
+
+<Section Title="In a column">
+    <p>It’s one line where there’s room. In a narrow column and on a phone the button goes under the words.</p>
+    <Example Of="typeof(Examples.AskBar.InAColumn)" Phone="true" />
+</Section>
+
+<Section Title="It stays">
+    <p>Where nothing else would stand in its place, it has no “Not now”.</p>
+    <Example Of="typeof(Examples.AskBar.ItStays)" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Say what comes of it" Note="The bold start says what’s missing, the rest what the press does."><AskBar Title="You’re not on the map yet."><ChildContent>Pick your country, and your light comes on.</ChildContent><Action><Button Kind="Kind.Primary" Size="Size.Small">Set your country</Button></Action></AskBar></Do>
+        <Dont Title="A message in it" Note="It’s for a question with one answer. What there is to know goes in a Notice."><AskBar Title="Rankings are being updated."><Action><Button Kind="Kind.Primary" Size="Size.Small">OK</Button></Action></AskBar></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly Playground Playground = new(typeof(AskBar),
+        new("Title") { Start = "You’re not on the map yet." }, new("CanWait") { Label = "Can wait", Start = "true" }, new("Width") { From = 260, To = 760, Start = "760" })
+    {
+        Wide = true,
+        Sets = _ => [("ChildContent", typeof(Examples.AskBar.TheRest)), ("Action", typeof(Examples.AskBar.TheButton)), ("OnNotNow", new Named("PutOff"))],
+        Around = (bar, turned) => @<div style="width:@(turned["Width"])px;max-width:min(100%,calc(100vw - 4.25rem));margin:auto">@bar</div>
+    };
+
+    internal static readonly RenderFragment Picture = @<AskBar Title="You’re not on the map yet." CanWait="true"><ChildContent>Pick your country.</ChildContent><Action><Button Kind="Kind.Primary" Size="Size.Small">Set your country</Button></Action></AskBar>;
+}

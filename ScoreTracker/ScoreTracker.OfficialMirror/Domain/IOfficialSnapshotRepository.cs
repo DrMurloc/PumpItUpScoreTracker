@@ -94,13 +94,13 @@ internal interface IOfficialSnapshotRepository
         CancellationToken ct);
 
     Task<IReadOnlyList<AccountPlacement>> GetAccountPlacements(MixEnum mix, DateTimeOffset from,
-        DateTimeOffset until, int minimumNames, Guid? userId, PlacementScope scope, CancellationToken ct);
+        DateTimeOffset until, int minimumNames, Guid userId, PlacementScope scope, CancellationToken ct);
 
     Task<IReadOnlyList<(int SnapshotId, Guid ChartId, int Place)>> GetPopularityHistory(MixEnum mix,
         int snapshots, CancellationToken ct);
 
     Task<IReadOnlyList<AccountOnBoard>> GetAccountsOnChartBoards(MixEnum mix, DateTimeOffset from, DateTimeOffset until,
-        Guid? userId, PlacementScope scope, CancellationToken ct);
+        Guid userId, PlacementScope scope, CancellationToken ct);
 
     Task<IReadOnlyList<WeekOnBoards>> GetWeeksOnBoards(MixEnum mix, IReadOnlyCollection<Guid> userIds,
         DateTimeOffset until, PlacementScope scope, CancellationToken ct);

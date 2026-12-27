@@ -16,10 +16,12 @@ using ScoreTracker.PlayerProgress.Wiring;
 using ScoreTracker.Randomizer.Wiring;
 using ScoreTracker.Recaps.Wiring;
 using ScoreTracker.ScoreLedger.Wiring;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Tests.Integration.Fixtures;
 using ScoreTracker.Tests.Integration.TestData;
 using ScoreTracker.WeeklyChallenge.Wiring;
 using CommunitiesPurge = ScoreTracker.Communities.Infrastructure.EFAccountPurgeRepository;
+using IdentityPurge = ScoreTracker.Identity.Infrastructure.EFAccountPurgeRepository;
 
 namespace ScoreTracker.Tests.Integration;
 
@@ -285,6 +287,20 @@ public sealed class AccountPurgeTests : IAsyncLifetime
         }
 
         return failures;
+    }
+
+    [Fact]
+    [Trait("Verifies", "PURGE-008")]
+    public async Task ADeletedAccountTakesItsStateAlong()
+    {
+        var seeder = new TestDataSeeder(_fixture.DbContextFactory);
+        var (leaver, stayer) = (await seeder.SeedUserAsync(), await seeder.SeedUserAsync());
+        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        await database.User.ExecuteUpdateAsync(u => u.SetProperty(x => x.CountryName, Places.UnitedStates).SetProperty(x => x.State, "OR"));
+
+        await new IdentityPurge(_fixture.DbContextFactory).DeleteUser(leaver);
+
+        Assert.Equal(stayer, Assert.Single(await database.User.AsNoTracking().Where(u => u.State != null).ToListAsync()).Id);
     }
 
     [Fact]

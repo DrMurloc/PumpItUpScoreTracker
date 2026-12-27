@@ -29,7 +29,7 @@ internal static class PlayerSigns
         }
 
         if (mark is PlayerMark.Rival or PlayerMark.Both) builder.AddContent(4, Sign("--m:var(--rival)", l["Rival"], IconName.Rivals, whose));
-        if (mark is PlayerMark.Community or PlayerMark.Both) builder.AddContent(5, Sign("--m:var(--community)", l["In your communities"], IconName.Communities, whose));
+        if (mark is PlayerMark.Community or PlayerMark.Both) builder.AddContent(5, Sign("--m:var(--community)", l["Library: In your communities"], IconName.Communities, whose));
         if (mark != PlayerMark.Country || player?.Country == null) return;
         builder.OpenComponent<CountrySign>(6);
         builder.AddComponentParameter(7, nameof(CountrySign.Country), player.Country);

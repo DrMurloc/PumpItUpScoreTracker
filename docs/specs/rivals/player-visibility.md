@@ -80,6 +80,7 @@ community's members or that rival there from the next time.
 | the boards of By the Numbers | everyone | the player themselves | NUMBERS-011 |
 | `In Numbers` on the player page | everyone | the player themselves | PLAYER-016 |
 | the leaderboard in the windows of `/Account` | the player whose page it is | that player, when they may see them by VISIBLE-002 and so may the viewer the board is drawn for | ACCOUNT-024 |
+| a community's rankings and its member list, a country's, a big region's or a state's among them | everyone who may read them | the player themselves and the community's members | CMTY-006 |
 | the site search's `Players` section | everyone | the viewers VISIBLE-002 names | SEARCH-007 |
 | the You vs comparison on a player page | every signed-in player but themselves | the signed-in viewers VISIBLE-002 names, but themselves | H2H-001 |
 | the player search under the add form on `/Rivals` | every signed-in player but themselves | the signed-in viewers VISIBLE-002 names, but themselves | RIVAL-006 |

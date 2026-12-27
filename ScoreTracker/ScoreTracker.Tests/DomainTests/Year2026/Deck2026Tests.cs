@@ -40,7 +40,7 @@ public sealed class Deck2026Tests
         Assert.Equal(new RecapDeck(deck.Facts)
         {
             Cover = deck.Cover, Numbers = deck.Numbers, Year = deck.Year, Type = deck.Type, Card = deck.Card, More = deck.More,
-            TheWholeSet = deck.TheWholeSet
+            TheWholeSet = deck.TheWholeSet, KnownFrom = deck.KnownFrom
         }, deck);
     }
 
@@ -198,6 +198,26 @@ public sealed class Deck2026Tests
         Assert.Equal(mixes.Order(), slide.Mixes.Select(mix => mix.Mix).Order());
         Assert.Equal((10, 10, OlderMixesForm.OlderPumps), (slide.Mixes.Count(mix => mix.Songs == 1), slide.Mixes.Sum(mix => mix.Songs), slide.Form()));
         Assert.Null(slide.TwoSongs);
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26-002")]
+    [Trait("Verifies", "Y26-009")]
+    [InlineData(false, 10)]
+    [InlineData(true, 12)]
+    public void AnOldCollectionOnPhoenixIsNoPartOfTheYearExceptForSomebodyNew(bool isNew, int mixesTold)
+    {
+        var songs = OlderMixes.CameOutIn.Keys.Where(mix => mix.DisplayOrder() < MixEnum.Phoenix.DisplayOrder()).Take(12)
+            .Select(mix => From(mix, $"Song of {mix}")).ToArray();
+        var player = new RecapPlayerBuilder().Played(songs.Take(10).Select(chart => new RecapPlayBuilder().On(chart).Build()))
+            .Played(songs.Select(chart => new RecapPlayBuilder().On(chart).WithoutADate().Build()), MixEnum.Phoenix);
+        if (isNew) player.FirstSeen(Evening).Importing(Evening);
+
+        var deck = DeckOf(player);
+
+        Assert.Equal(mixesTold, deck.OlderMixes!.Mixes.Count(mix => mix.Songs > 0));
+        Assert.Equal(isNew ? null : [MixEnum.Phoenix2], deck.Cover?.Mixes);
+        Assert.Equal([MixEnum.Phoenix], DeckOf(new RecapPlayerBuilder().Played([new RecapPlayBuilder().On(songs[0]).WithoutADate()], MixEnum.Phoenix)).Cover!.Mixes);
     }
 
     [Theory]

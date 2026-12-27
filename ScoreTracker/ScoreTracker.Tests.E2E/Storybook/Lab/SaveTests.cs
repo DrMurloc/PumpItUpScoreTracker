@@ -257,7 +257,11 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
         await Name.FillAsync("");
         await Page.Keyboard.PressAsync("Enter");
         await Expect(Bar.Locator("[data-fix]")).ToHaveTextAsync("1 thing to fix");
+        await Bar.Locator("[data-save]").ClickAsync();
+        await Expect(Name).ToBeFocusedAsync();
         await TicksAsync(3);
+        await Expect(Saved).ToHaveTextAsync("Bot, 8, True, saved 2");
+        await Expect(Bar.Locator("[data-fix]")).ToHaveTextAsync("1 thing to fix");
     }
 
     [Theory]

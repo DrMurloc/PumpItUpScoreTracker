@@ -1,0 +1,78 @@
+<style>
+.pg-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+@@container stage (max-width:34rem){.pg-row{grid-template-columns:minmax(0,1fr)}}
+.pg-looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17.5rem,100%),1fr));gap:1.25rem .75rem}
+.pg-looks>figure{display:grid;grid-row:span 2;grid-template-rows:subgrid;gap:.5rem;margin:0}
+.pg-looks figcaption{padding-inline:.8125rem;font:400 var(--type-dense)/1.4 var(--font-body);color:var(--mix-ink-muted)}
+.pg-looks figcaption>b{margin-inline-end:.375rem;font:600 var(--type-body)/1.2 var(--font-display);color:var(--mix-ink)}
+</style>
+
+<Play />
+
+<Section Title="Up is better">
+    <p>A place counts down, so its scale is turned over: @(FirstPlace) is above @(LastPlace).</p>
+    <Example Of="typeof(Examples.LineGraph.UpIsBetter)" />
+</Section>
+
+<Section Title="Five looks">
+    <p>A line is what you follow. The other four each say one thing more.</p>
+    <Example Of="typeof(Examples.LineGraph.FiveLooks)" />
+</Section>
+
+<Section Title="Nothing, one, or many">
+    <Duo>
+        <Do Title="A gap" Note="The board wasn’t read for three weeks.">@Weeks("PUMBILITY, by week, with three weeks missing", SampleGraphs.WithThreeWeeksMissing)</Do>
+        <Dont Title="A straight line across it" Note="Three weeks of numbers nobody has.">@Weeks("PUMBILITY, by week, with a straight line over three missing weeks", SampleGraphs.StraightAcross)</Dont>
+    </Duo>
+    <Example Of="typeof(Examples.LineGraph.OneOrMany)" Title="The first week is a dot with a line across. 85 days in 300 px still read one by one." />
+</Section>
+
+<Section Title="In a table">
+    <Example Of="typeof(Examples.LineGraph.InATable)" Title="Tiny is only the line, 72 by 20. The number beside it says how much." />
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.LineGraph.OnAPhone)" Phone="true" NoCode="true" />
+</Section>
+
+@code {
+    private const string FirstPlace = "#" + "740";
+    private const string LastPlace = "#" + "820";
+    private const string EachWeek = "Your PUMBILITY at the end of each week.";
+    private const string Gained = "Up 397 since 29 July.";
+
+    private static RenderFragment Weeks(string label, IReadOnlyList<double?> points) =>
+        @<GraphCard Title="PUMBILITY" Answer="@Gained" Size="Size.Small" Help="@EachWeek"><LineGraph Label="@label" Series="@([new("PUMBILITY", points)])" XAxis="SampleGraphs.Weeks" YAxis="SampleGraphs.Pumbility" /></GraphCard>;
+
+    private static readonly double?[] Marisol = [17702.4, 17702.4, 17711.3, 17711.3, 17728.9, 17741, 17741, 17741, 17748, 17748, 17750.2, 17752, 17752.9];
+
+    internal static readonly Playground Playground = new(typeof(LineGraph),
+        new("Look", "line", "step", "area", "dashed"), new("Points", "12 weeks", "a gap", "one"), new("Color", "mix-primary", "chart-singles", "chart-doubles"),
+        new("Rival") { Label = "With Marisol", Start = "false" }, new("Threshold") { Start = "true" }, new("Width") { From = 300, To = 860, Start = "620" })
+    {
+        Wide = true,
+        Sets = turned =>
+        [
+            ("Label", "PUMBILITY, by week"), ("XAxis", new Named("weeks", turned["Points"] == "one" ? SampleGraphs.LastWeek : SampleGraphs.Weeks)), ("YAxis", new Named("pumbility", SampleGraphs.Pumbility)),
+            ("Threshold", turned.Is("Threshold") ? new Named("@(new(17_800, \"DIAMOND LV.5\"))", new GraphMark(17_800, "DIAMOND LV.5")) : null),
+            ("Series", new Named($"@([new(\"You\", yours, LineLook.{LookOf(turned)}, \"{turned["Color"]}\"){(turned.Is("Rival") ? ", new(rival.Name, theirs, LineLook.Dashed, \"mix-ink-muted\")" : "")}])", SeriesOf(turned)))
+        ],
+        Around = (graph, turned) => @<div style="width:@(turned["Width"])px;max-width:100%"><GraphCard Title="PUMBILITY" Answer="@($"{(turned["Points"] == "one" ? "Your first week" : "Up 397 since 29 July")}. 62.45 to DIAMOND LV.5.")" Help="@EachWeek">@graph</GraphCard></div>
+    };
+
+    private static string LookOf(Turned turned) => char.ToUpperInvariant(turned["Look"][0]) + turned["Look"][1..];
+
+    private static GraphLine[] SeriesOf(Turned turned)
+    {
+        IReadOnlyList<double?> yours = turned["Points"] switch
+        {
+            "one" => [17737.55],
+            "a gap" => SampleGraphs.WithThreeWeeksMissing,
+            _ => SampleGraphs.Steady
+        };
+        var line = new GraphLine("You", yours, Enum.Parse<LineLook>(LookOf(turned)), turned["Color"]);
+        return turned.Is("Rival") ? [line, new("Marisol", Marisol[^yours.Count..], LineLook.Dashed, "mix-ink-muted")] : [line];
+    }
+
+    internal static readonly RenderFragment Picture = @<GraphCard Title="Place in the world" Answer="Up 55 places since July." Size="Size.Small" Help="@("Your place at the end of each week.")"><LineGraph Label="Place in the world, by week" Series="SampleGraphs.YourPlace" XAxis="SampleGraphs.WeeksSinceMidJuly" YAxis="SampleGraphs.Places" /></GraphCard>;
+}

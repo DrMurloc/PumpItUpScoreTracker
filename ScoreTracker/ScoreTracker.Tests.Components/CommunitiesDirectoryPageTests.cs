@@ -75,10 +75,26 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     private IRenderedComponent<CommunitiesPage> Render() => RenderComponent<CommunitiesPage>();
 
     [Theory]
+    [InlineData(FeatureState.Dark)]
+    [InlineData(FeatureState.SemiDark)]
+    public void WhoeverTheMapIsNotOnForGetsThisPageAndNothingOfTheMapIsRead(FeatureState state)
+    {
+        Toggles.Set(FeatureToggle.CommunityMap, state);
+        GivenLoggedIn();
+        GivenPublicCommunities(Overview("World"), Overview("Storm Crew"));
+        Services.GetRequiredService<FakeNavigationManager>().NavigateTo("/Communities?place=Europe");
+
+        var cut = Render();
+
+        Assert.Contains("Storm Crew", cut.Find(".communities-explore").TextContent);
+        Assert.Empty(cut.FindAll(".cm-page"));
+        _mediator.Verify(m => m.Send(It.IsAny<GetActivityEverywhereQuery>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
     [InlineData(FeatureState.Live, "/Leaderboards/Rankings", true)]
     [InlineData(FeatureState.SemiDark, "/Community/Leaderboard?CommunityName=World", false)]
     [InlineData(FeatureState.Dark, "/Community/Leaderboard?CommunityName=World", false)]
-    [Trait("Verifies", "CMTY-003")]
     public async Task WorldsRankingsAreTheSectionsForWhoeverItIsOnFor(FeatureState state, string address, bool fullLoad)
     {
         Toggles.Set(FeatureToggle.Leaderboards, state);
@@ -95,7 +111,6 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     [InlineData(".communities-explore button", "Storm Crew")]
     [InlineData(".communities-regions button", "Spain")]
     [InlineData(".communities-region-row .mud-link", "Korea")]
-    [Trait("Verifies", "CMTY-002")]
     public async Task EveryOtherCardKeepsItsCommunitysOwnRankings(string control, string community)
     {
         Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
@@ -111,7 +126,6 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CMTY-001")]
     public void RegionalCommunitiesLandInTheRailNotThePlayerLists()
     {
         GivenLoggedIn();
@@ -131,7 +145,6 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CMTY-001")]
     public void YourCommunitiesSplitFromExploreByMembership()
     {
         GivenLoggedIn();
@@ -146,7 +159,6 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CMTY-004")]
     public void ManageAndInviteLiveOnTheCommunityPageNotTheDirectory()
     {
         GivenLoggedIn();
@@ -162,8 +174,6 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CMTY-001")]
-    [Trait("Verifies", "CMTY-003")]
     public void LegacyWorldWithoutTheRegionalFlagStillLandsInTheRail()
     {
         GivenLoggedIn();
@@ -179,7 +189,6 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CMTY-002")]
     public void CompetitiveRangesRenderOnCards()
     {
         GivenLoggedIn();
@@ -197,7 +206,6 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CMTY-004")]
     public void CreatorGetsNoLeaveButtonButMembersDo()
     {
         GivenLoggedIn();

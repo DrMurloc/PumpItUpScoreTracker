@@ -25,19 +25,20 @@ public sealed class Toasts(IJSRuntime page, IStringLocalizer L, ILogger<Toasts> 
     [Says("The same, with Undo. `back` is what Undo runs. The button works while it runs, and then the message says what is back, in the words of `isBack` when you give them. When it throws, the message says so, with “Try again”. Without a connection the clock waits.")]
     public void Undo(string words, Func<Task> back, string? isBack = null) => Show(new Message(words, IconName.Done)
     {
-        Label = L["Undo"], Does = nameof(Presses.PutBack), Act = Keep(new Act(words, back, isBack))
+        Label = L["Undo"], Does = nameof(Presses.PutBack), Act = Keep(new Act(words, SaysNothing(back), isBack))
     });
 
     [Says("For something people do several times in a row. `many` makes the words for a number, and one Undo runs every `back`.")]
     public void Undo(string words, Func<int, string> many, Func<Task> back, string? isBack = null)
     {
-        var group = many(2);
-        var act = Keep(new Act(words, back, isBack, group));
-        Show(new Message(words, IconName.Done)
-        {
-            Label = L["Undo"], Does = nameof(Presses.PutBack), Act = act, Group = group,
-            Counts = Enumerable.Range(2, _acts.Values.Count(each => each.Group == group) - 1).Select(many).ToArray()
-        });
+        Undo(new Act(words, SaysNothing(back), isBack, many(2)), many);
+    }
+
+    [Says("The same for `count` things done in one go, as in a pull over several switches: they’re counted one by one, and `back` puts them all back. What `back` answers is said then, or the usual words when it answers nothing. Call what you get to take the message away, when they were put back on the page.")]
+    public Action Undo(string words, Func<int, string> many, int count, Func<Task<string?>> back)
+    {
+        var act = Undo(new Act(count > 1 ? many(count) : words, back, null, many(2), count), many);
+        return () => _saying = TakeAwayAsync(act, _saying);
     }
 
     [Says("The same, with a link.")]
@@ -52,9 +53,27 @@ public sealed class Toasts(IJSRuntime page, IStringLocalizer L, ILogger<Toasts> 
         _presses?.Dispose();
     }
 
+    private static Func<Task<string?>> SaysNothing(Func<Task> back) => async () =>
+    {
+        await back();
+        return null;
+    };
+
+    private int Undo(Act act, Func<int, string> many)
+    {
+        var id = Keep(act);
+        var counts = _acts.Where(each => each.Value.Group == act.Group).OrderByDescending(each => each.Key).Select(each => each.Value.Count).ToArray();
+        Show(new Message(act.Words, IconName.Done)
+        {
+            Label = L["Undo"], Does = nameof(Presses.PutBack), Act = id, Group = act.Group,
+            Counts = Enumerable.Range(2, counts.Length - 1).Select(last => many(counts.Take(last).Sum())).ToArray()
+        });
+        return id;
+    }
+
     private void Fail(string words, Func<Task>? again, int[] answers) => Show(new Message(words, IconName.Wrong, Tone.Danger)
     {
-        Lasts = 0, Label = again == null ? null : L["Try again"].Value, Does = nameof(Presses.TryAgain), Act = again == null ? 0 : Keep(new Act(words, again)), Answers = answers
+        Lasts = 0, Label = again == null ? null : L["Try again"].Value, Does = nameof(Presses.TryAgain), Act = again == null ? 0 : Keep(new Act(words, SaysNothing(again))), Answers = answers
     });
 
     private int Keep(Act act)
@@ -68,37 +87,58 @@ public sealed class Toasts(IJSRuntime page, IStringLocalizer L, ILogger<Toasts> 
     private async Task PutBackAsync(Act[] backs, int[] answers)
     {
         if (backs.Length == 0) return;
-        var stuck = new List<Act>();
+        var (stuck, said, count) = (new List<Act>(), new List<string>(), backs.Sum(back => back.Count));
         foreach (var back in backs)
-            if (!await WorksAsync(back)) stuck.Add(back);
+        {
+            var (works, says) = await RunAsync(back);
+            if (!works) stuck.Add(back);
+            else if (says != null) said.Add(says);
+        }
+
         if (stuck.Count == 0)
-            Show(new Message(backs.Length > 1 ? L["All {0} are back", backs.Length] : backs[0].IsBack ?? L["Put back"], IconName.Good, Tone.Good) { Answers = answers });
+            Show(new Message(said.Count > 0 ? string.Join(" ", said) : count > 1 ? L["All {0} are back", count] : backs[0].IsBack ?? L["Put back"], IconName.Good, Tone.Good) { Answers = answers });
         else
             Fail(stuck.Count == backs.Length ? L["Couldn’t put it back."] : L["Couldn’t undo: {0}", string.Join(" · ", stuck.Select(each => each.Words))], () => PutBackAsync([.. stuck], []), answers);
     }
 
     private async Task TryAgainAsync(int act)
     {
-        if (Take(act) is { } again && !await WorksAsync(again)) Fail(again.Words, again.Runs, [act]);
+        if (Take(act) is { } again && !(await RunAsync(again)).Works) Fail(again.Words, again.Runs, [act]);
     }
 
-    private async Task<bool> WorksAsync(Act act)
+    private async Task<(bool Works, string? Says)> RunAsync(Act act)
     {
         try
         {
-            await act.Runs();
-            return true;
+            return (true, await act.Runs());
         }
         catch (Exception problem)
         {
             log.LogError(problem, "What a message’s button asked for failed");
-            return false;
+            return (false, null);
+        }
+    }
+
+    private async Task TakeAwayAsync(int act, Task before)
+    {
+        await before;
+        if (_isGone || !_acts.ContainsKey(act)) return;
+        try
+        {
+            await page.InvokeVoidAsync("PIU.untoast", act);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (Exception problem)
+        {
+            log.LogError(problem, "A message didn’t go away");
         }
     }
 
     private Act? Take(int act) => _acts.Remove(act, out var taken) ? taken : null;
 
-    private void Show(Message message) => _saying = ShowAsync(message with { Id = Guid.NewGuid(), Dismiss = L["Dismiss"], Close = IconArt.Draw(IconName.Close).Value }, _saying);
+    private void Show(Message message) => _saying = ShowAsync(message with { Id = Guid.NewGuid(), Dismiss = L["Library: Dismiss"], Close = IconArt.Draw(IconName.Close).Value }, _saying);
 
     private async Task ShowAsync(Message message, Task before)
     {
@@ -126,7 +166,7 @@ public sealed class Toasts(IJSRuntime page, IStringLocalizer L, ILogger<Toasts> 
         }
     }
 
-    private sealed record Act(string Words, Func<Task> Runs, string? IsBack = null, string? Group = null);
+    private sealed record Act(string Words, Func<Task<string?>> Runs, string? IsBack = null, string? Group = null, int Count = 1);
 
     private sealed record Message(string Words, string Picture, string? Tone)
     {

@@ -1,8 +1,10 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using ScoreTracker.Components;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Storybook;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components.Library;
@@ -23,7 +25,7 @@ public sealed class PickTests : ComponentTestBase
         get
         {
             var data = new TheoryData<string, bool>();
-            foreach (var part in new[] { "Segmented", "ChoiceChips", "All", "ChoiceCards", "Switch", "Checkbox", "Select", "MixPicker", "RangeSlider", "Tabs", "PicturePick", "RadioList" })
+            foreach (var part in new[] { "Segmented", "ChoiceChips", "All", "ChoiceCards", "Switch", "Checkbox", "Select", "MixPicker", "RangeSlider", "Tabs", "PicturePick", "RadioList", "LineBoard", "A pull", "StatPicks", "DayBars", "FaceField", "LightMap", "LightMapInside" })
                 foreach (var atOnce in new[] { true, false }) data.Add(part, atOnce);
             return data;
         }
@@ -51,6 +53,10 @@ public sealed class PickTests : ComponentTestBase
         "Tabs" => page.FindAll("[role=tab]")[1].ClickAsync(new MouseEventArgs()),
         "PicturePick" => page.FindAll("input")[1].ChangeAsync(new ChangeEventArgs { Value = "Fair Game" }),
         "RadioList" => page.FindAll("input")[1].ChangeAsync(new ChangeEventArgs { Value = "1" }),
+        "A pull" => page.Find(".ends").TriggerEventAsync("onswitched", new SwitchedEventArgs { Ids = ["d", "w"], On = false }),
+        "LightMap" => page.Find("[data-hears]").TriggerEventAsync("onlightpicked", new LightPickedEventArgs { Number = 1, To = "ca" }),
+        "LightMapInside" => page.Find("[data-hears]").TriggerEventAsync("onlightpicked", new LightPickedEventArgs { Number = 1, Inside = "europe" }),
+        "StatPicks" or "DayBars" or "FaceField" => page.Find("[data-hears]").TriggerEventAsync("onlightpicked", new LightPickedEventArgs { Number = 1, To = part == "StatPicks" ? "w" : "0" }),
         _ => page.Find("input").ChangeAsync(new ChangeEventArgs { Value = true })
     };
 
@@ -67,8 +73,26 @@ public sealed class PickTests : ComponentTestBase
         "RangeSlider" => Drawn<RangeSlider>(("Min", 0.0), ("Max", 100.0), ("Value", new NumberSpan(60)), ("ValueChanged", Breaks<NumberSpan>(atOnce))),
         "PicturePick" => Drawn<PicturePick>(("Art", ArtKind.Plate), ("Mix", MixEnum.Phoenix2), ("ValueChanged", Breaks<string?>(atOnce))),
         "RadioList" => Drawn<RadioList<string>>(("Items", Periods), ("Value", "d"), ("ValueChanged", Breaks<string>(atOnce))),
+        "LineBoard" or "A pull" => Drawn<LineBoard>(("ChildContent", (RenderFragment)Ends), ("OnSwitch", Breaks<SwitchedLines>(atOnce))),
+        "StatPicks" => Drawn<StatPicks<string>>(("Items", Periods), ("Value", "d"), ("ValueChanged", Breaks<string>(atOnce))),
+        "DayBars" => Drawn<DayBars>(("Days", SampleLights.Days()), ("ValueChanged", Breaks<int?>(atOnce))),
+        "FaceField" => Drawn<FaceField<SampleMember>>(("Players", SampleLights.FourFriends), ("OnPick", Breaks<SampleMember>(atOnce))),
+        "LightMap" => Drawn<LightMap>(("Places", SampleMap.Week), ("World", SampleMap.Everybody), ("Legend", SampleMap.Legend), ("ValueChanged", Breaks<string?>(atOnce))),
+        "LightMapInside" => Drawn<LightMap>(("Places", SampleMap.Week), ("World", SampleMap.Everybody), ("Legend", SampleMap.Legend), ("InsideChanged", Breaks<string?>(atOnce))),
         _ => Drawn<Tabs>(("Items", new TabItem[] { new("Scores", "scores"), new("Comments", "comments") }), ("ChildContent", (RenderFragment<string>)(key => builder => builder.AddContent(0, key))), ("ValueChanged", Breaks<string>(atOnce)))
     };
+
+    private static void Ends(RenderTreeBuilder builder)
+    {
+        foreach (var period in Periods)
+        {
+            builder.OpenComponent<LineEnd>(0);
+            builder.AddComponentParameter(1, "Id", period.Value);
+            builder.AddComponentParameter(2, "Label", period.Words);
+            builder.AddComponentParameter(3, "Off", true);
+            builder.CloseComponent();
+        }
+    }
 
     private static RenderFragment Drawn<T>(params (string Setting, object Value)[] settings) where T : IComponent => builder =>
     {

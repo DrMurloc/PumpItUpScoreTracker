@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using MassTransit;
 using Moq;
+using ScoreTracker.Identity.Contracts;
 using ScoreTracker.Identity.Contracts.Commands;
 using ScoreTracker.Identity.Contracts.Events;
 using ScoreTracker.Identity.Contracts.Queries;
@@ -119,6 +120,82 @@ public sealed class UpdateUserHandlerTests
         bus.Verify(b => b.Publish(
             It.Is<UserUpdatedEvent>(e => !e.IsPublic && e.Country == null),
             It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    private static async Task<(User Saved, UserUpdatedEvent Announced)> Save(User account, UpdateUserCommand command)
+    {
+        var users = new Mock<IUserRepository>();
+        users.Setup(u => u.GetUser(account.Id, It.IsAny<CancellationToken>())).ReturnsAsync(account);
+        User? saved = null;
+        users.Setup(u => u.SaveUser(It.IsAny<User>(), It.IsAny<CancellationToken>()))
+            .Callback((User user, CancellationToken _) => saved = user);
+        var currentUser = new Mock<ICurrentUserAccessor>();
+        currentUser.SetupGet(c => c.User).Returns(account with { State = null });
+        var bus = new Mock<IBus>();
+        UserUpdatedEvent? announced = null;
+        bus.Setup(b => b.Publish(It.IsAny<UserUpdatedEvent>(), It.IsAny<CancellationToken>()))
+            .Callback((UserUpdatedEvent e, CancellationToken _) => announced = e);
+
+        await new UpdateUserHandler(users.Object, currentUser.Object, bus.Object).Handle(command, CancellationToken.None);
+
+        return (saved!, announced!);
+    }
+
+    [Theory]
+    [InlineData("OR")]
+    [InlineData(null)]
+    [Trait("Verifies", "ACCOUNT-006")]
+    [Trait("Verifies", "ACCOUNT-026")]
+    public async Task APickedStateIsSavedAndAnnouncedWithWhereTheAccountWasBefore(string? picked)
+    {
+        var account = new UserBuilder().FromState("TX").Build();
+
+        var (saved, announced) = await Save(account, new UpdateUserCommand(account.Name, true, account.Country,
+            new StatePick(picked == null ? null : UsState.From(picked))));
+
+        Assert.Equal(picked, saved.State?.Code);
+        Assert.Equal(new UserUpdatedEvent(account.Id, Places.UnitedStates, true, picked, Places.UnitedStates, "TX"),
+            announced);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-026")]
+    public async Task ACountryAndItsStateAreSavedInOneStep()
+    {
+        var account = new UserBuilder().WithCountry("Canada").Build();
+
+        var (saved, announced) = await Save(account, new UpdateUserCommand(account.Name, true, Places.UnitedStates,
+            new StatePick(UsState.From("OR"))));
+
+        Assert.Equal((Places.UnitedStates, "OR"), (saved.Country?.ToString(), saved.State?.Code));
+        Assert.Equal(new UserUpdatedEvent(account.Id, Places.UnitedStates, true, "OR", "Canada"), announced);
+    }
+
+    [Theory]
+    [InlineData("Canada")]
+    [InlineData(null)]
+    [Trait("Verifies", "ACCOUNT-006")]
+    [Trait("Verifies", "ACCOUNT-026")]
+    public async Task AnotherCountryOrNoneTakesTheStateAlong(string? country)
+    {
+        var account = new UserBuilder().FromState("OR").Build();
+
+        var (saved, announced) = await Save(account, new UpdateUserCommand(account.Name, true, country));
+
+        Assert.Equal((country, null), (saved.Country?.ToString(), saved.State));
+        Assert.Equal(new UserUpdatedEvent(account.Id, country, true, null, Places.UnitedStates, "OR"), announced);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-026")]
+    public async Task SavingTheNameOrPublicKeepsAStateTheSignInDoesNotKnowOf()
+    {
+        var account = new UserBuilder().WithName("Original").WithIsPublic(true).FromState("OR").Build();
+
+        var (saved, announced) = await Save(account, new UpdateUserCommand("Renamed", false, account.Country));
+
+        Assert.Equal(account with { Name = "Renamed", IsPublic = false }, saved);
+        Assert.Equal("OR", announced.State);
     }
 
     [Fact]

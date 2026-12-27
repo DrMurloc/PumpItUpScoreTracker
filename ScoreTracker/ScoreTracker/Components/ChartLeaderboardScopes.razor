@@ -253,7 +253,8 @@ else
             _myCommunities = communities
                 .Where(c => !c.IsRegional && c.CommunityName != WorldCommunity)
                 .Select(c => c.CommunityName).ToArray();
-            _regionalCommunities = communities.Where(c => c.IsRegional).Select(c => c.CommunityName).ToHashSet();
+            _regionalCommunities = communities.Where(c => c.IsRegional && !c.IsBigRegionOrState)
+                .Select(c => c.CommunityName).ToHashSet();
             _community = InitialCommunity is { } asked && _myCommunities.Contains(asked)
                 ? asked
                 : _myCommunities.FirstOrDefault();

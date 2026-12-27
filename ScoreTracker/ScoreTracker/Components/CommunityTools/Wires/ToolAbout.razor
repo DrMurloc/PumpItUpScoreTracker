@@ -1,0 +1,73 @@
+<div class="ct-about">
+    <p>@Why</p>
+    @if (Listing?.Description is { Length: > 0 } description)
+    {
+        <p>@description</p>
+    }
+    @if (What is { } what)
+    {
+        <p class="quiet">@what</p>
+    }
+    @if (Act != null || Listing?.Url != null || Listing?.RepositoryUrl != null)
+    {
+        <div class="ct-acts">
+            @if (Act is { } act)
+            {
+                <Button Size="LibrarySize.Small" Busy="IsBusy" OnClick="OnSwitch">@act</Button>
+            }
+            @if (Listing?.Url is { } site)
+            {
+                <TextLink Href="@site" NewTab="true">@L["Visit site"]</TextLink>
+            }
+            @if (Listing?.RepositoryUrl is { } source)
+            {
+                <TextLink Href="@source" NewTab="true" @onclick="OnClicked">@L["Its source code"]</TextLink>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] [EditorRequired] public ToolLine Line { get; set; } = null!;
+
+    [Parameter] public bool SharesWithAllTools { get; set; }
+
+    [Parameter] public bool IsBusy { get; set; }
+
+    [Parameter] public EventCallback OnSwitch { get; set; }
+
+    [Parameter] public EventCallback OnClicked { get; set; }
+
+    private ToolOnMyPage Tool => Line.Tool;
+
+    private ToolListing? Listing => Tool.Listing;
+
+    private string? Act => Line.Standing switch
+    {
+        ToolStanding.Connected => L["Disconnect {0}", Tool.Name].Value,
+        ToolStanding.Shared => L["Block {0}", Tool.Name].Value,
+        ToolStanding.Blocked => L["Let it read them again"].Value,
+        _ => null
+    };
+
+    private string? What => Line.IsOnlyASite || Line.Standing is ToolStanding.Blocked or ToolStanding.Disconnected or ToolStanding.LostWithTheSwitch ? null
+        : Tool.RequiresPiuGameSession ? L["On PIU Scores it gets your scores, plates and profile, like any tool, and can’t change anything. On piugame.com it can act as you."].Value
+        : L["Your scores, your plates and your player profile, on every mix you’ve played. It cannot record scores, change anything, or act as you."].Value;
+
+    private RenderFragment Why => Line.Standing switch
+    {
+        ToolStanding.Connected when Tool.RequiresPiuGameSession => @<text><Line Kind="LineKind.Careful" /> @Since @L["Every time you import, it also gets your PIUGame session."]</text>,
+        ToolStanding.Connected => @<text><Line Kind="LineKind.Picked" /> @Since</text>,
+        ToolStanding.Shared => @<text><Line Kind="LineKind.Shared" /> @L["You didn’t connect this one. It reads your scores because you share with all tools."]</text>,
+        ToolStanding.Blocked => @<text>@L["Blocked. It can’t read your scores, and sharing with all tools leaves it out."]</text>,
+        ToolStanding.Disconnected => @<text>@L["You disconnected it just now."]</text>,
+        ToolStanding.LostWithTheSwitch => @<text>@L["It read your scores through the switch you just turned off. You can still connect it by itself."]</text>,
+        _ when Line.IsOnlyASite => @<text>@L["It’s only a site. Nothing of yours goes there."]</text>,
+        _ when Tool.IsMine => @<text>@L["It’s your own tool."]</text>,
+        _ when Tool.RequiresPiuGameSession => @<text><Line Kind="LineKind.Careful" /> @L["It would get your PIUGame session, not just your scores. You see the full warning first."]</text>,
+        _ when SharesWithAllTools => @<text>@L["You share with all tools, but this one is left out: its maker only takes players who connect themselves, or you blocked it before."]</text>,
+        _ => @<text>@L["Nothing goes there until you connect it."]</text>
+    };
+
+    private RenderFragment Since => @<Time At="Tool.ConnectedAt!.Value" As="TimeStyle.Date" Prefix="@L["You connected it yourself on {0}."]" />;
+}

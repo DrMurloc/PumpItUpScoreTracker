@@ -241,7 +241,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await In("note").FillAsync(pasted[..47]);
         await Expect(count).ToBeHiddenAsync();
         await Page.Keyboard.TypeAsync("x");
-        await Expect(count).ToHaveTextAsync("12 \u2060left");
+        await Expect(count).ToHaveTextAsync("12 left");
         await In("note").FillAsync(pasted);
         await Expect(count).ToHaveTextAsync("18 over");
         await Expect(count).ToHaveAttributeAsync("data-over", "");

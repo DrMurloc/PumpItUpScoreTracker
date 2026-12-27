@@ -1,0 +1,6 @@
+<ul class="piu-list" aria-label="Communities">
+    @foreach (var community in SampleMap.Communities.Take(4))
+    {
+        <ListRow Title="@community.Name" Note="@community.About"><Lead><LightDisc Lights="community.Lights" Bright="community.Bright" Lit="community.Lit" HasYou="@(community.Yours != null)" Size="44" /></Lead></ListRow>
+    }
+</ul>

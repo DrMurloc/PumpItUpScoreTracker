@@ -1,0 +1,64 @@
+@using DayColumn = ScoreTracker.Components.Column<ScoreTracker.Web.Components.CommunityTools.Wires.ToolPages.DayRow>
+
+@if (!Together.HoldsNothing)
+{
+    <div class="tp-days">
+        <Fold Title="@L["Day by day"]" Note="@(Days.Count == 1 ? L["Today"] : L["The last {0} days", Days.Count])">
+            <Table Label="@L["What ran, day by day"]" Columns="_columns" Items="_rows" />
+        </Fold>
+    </div>
+}
+
+@code {
+    private const string Nothing = "–";
+
+    private ToolStanding? _of;
+    private IReadOnlyList<DayRow> _rows = Array.Empty<DayRow>();
+    private IReadOnlyList<DayColumn> _columns = Array.Empty<DayColumn>();
+
+    [CascadingParameter] public ToolPage Page { get; set; } = null!;
+
+    private IReadOnlyList<DayThatRan> Days => Page.Standing.Ran.WholeDays;
+
+    private DayThatRan Together { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        if (_of == Page.Standing) return;
+        _of = Page.Standing;
+        Together = DayThatRan.Together(Days);
+        _rows = Days.Reverse().Select((day, ago) => new DayRow(day, NameOf(day, ago))).Prepend(new DayRow(Together, @<b>@L["Together"]</b>)).ToArray();
+        _columns = Columns().ToArray();
+    }
+
+    private RenderFragment NameOf(DayThatRan day, int ago) => ago switch
+    {
+        0 => @<text>@L["Today"]</text>,
+        1 => @<text>@L["Yesterday"]</text>,
+        _ => @<Time At="new DateTimeOffset(day.Day.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero)" As="TimeStyle.Day" />
+    };
+
+    private IEnumerable<DayColumn> Columns()
+    {
+        yield return new DayColumn(L["Day"], row => row.Name);
+        var keys = Together.Calls.Keys.ToArray();
+        if (keys.Length == 1) yield return Count(L["Calls"], day => day.Calls.GetValueOrDefault(keys[0]));
+        else
+            foreach (var key in keys)
+                yield return Count(key, day => day.Calls.GetValueOrDefault(key)) with { Drop = key == keys[0] ? 0 : 1 };
+        if (Together.TurnedAway > 0) yield return Bad(L["Turned away"], day => day.TurnedAway, number => @<b>@number</b>);
+        if (Together.Delivered > 0) yield return Count(L["Delivered"], day => day.Delivered);
+        if (Together.Failed > 0) yield return Bad(L["Failed"], day => day.Failed, number => @<a href="@Page.Address.At(ToolPart.Deliveries, ToolAddress.Failed)">@number</a>);
+        if (Together.Clicks > 0) yield return Count(L["Clicks"], day => day.Clicks);
+    }
+
+    private static DayColumn Count(string title, Func<DayThatRan, int> of) => new(title, row => of(row.Day) is > 0 and var count ? count : null)
+    {
+        Number = true, QuietWhen = row => of(row.Day) == 0
+    };
+
+    private static DayColumn Bad(string title, Func<DayThatRan, int> of, RenderFragment<string> drawn) => new(title, row => of(row.Day) is > 0 and var count ? drawn(count.ToString("N0")) : @<text>@Nothing</text>)
+    {
+        Number = true, QuietWhen = row => of(row.Day) == 0
+    };
+}
