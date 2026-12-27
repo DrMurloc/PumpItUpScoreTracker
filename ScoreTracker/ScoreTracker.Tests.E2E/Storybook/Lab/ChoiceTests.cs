@@ -59,6 +59,25 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [InlineData(Engine.Chrome, "list")]
+    [InlineData(Engine.Safari, "list")]
+    [InlineData(Engine.Chrome, "inline")]
+    [InlineData(Engine.Safari, "inline")]
+    public async Task APhonesOwnListShowsThePickedWordsWhileItIsShut(Engine engine, string id)
+    {
+        await OpenAsync("Choices", engine, phone: true);
+        var list = Box(id).Locator("select");
+        await Expect(list).ToHaveValueAsync("Daily");
+        await Expect(list).ToHaveCSSAsync("appearance", "none");
+
+        var shown = await list.ScreenshotAsync();
+        await list.EvaluateAsync("list => { list.style.color = 'transparent'; }");
+
+        Assert.NotEqual(shown, await list.ScreenshotAsync());
+        Assert.InRange((await list.BoundingBoxAsync())!.Width, 60, 390);
+    }
+
+    [Theory]
     [Trait("Verifies", "LIB-016")]
     [MemberData(nameof(EveryRefusal))]
     public async Task OneThatIsRefusedGoesBackAndWhereThePageSaysWhyItStandsThere(Engine engine, string id, string pick, string shows, string back)
