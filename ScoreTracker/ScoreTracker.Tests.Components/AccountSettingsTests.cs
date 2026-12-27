@@ -28,6 +28,15 @@ public sealed class AccountSettingsTests
     [InlineData("?open=undo", "undo")]
     [InlineData("?open=delete", "delete")]
     [InlineData("?open=leave", "leave")]
+    [InlineData("?open=signin", "signin")]
+    [InlineData("?open=Merge", "merge")]
+    [InlineData("?open=merged", "merged")]
+    [InlineData("?tab=SignIn", "signin")]
+    [InlineData("?linkResult=Linked", "signin")]
+    [InlineData("?linkResult=AlreadyLinked&open=theme", "signin")]
+    [InlineData("?tab=api&linkResult=Conflict&mergeWith=4b0c7a1e-59d2-4f7e-9b1a-c2d60e8f3a75", "signin")]
+    [InlineData("?mergeWith=4b0c7a1e-59d2-4f7e-9b1a-c2d60e8f3a75", "signin")]
+    [InlineData("?linkResult=linked", null)]
     [InlineData("?tab=api", "api")]
     [InlineData("?tab=API", "api")]
     [InlineData("?tab=peers", "peers")]
@@ -45,11 +54,7 @@ public sealed class AccountSettingsTests
     [Theory]
     [Trait("Verifies", "ACCOUNT-020")]
     [InlineData("?tab=profile")]
-    [InlineData("?tab=SignIn")]
-    [InlineData("?linkResult=Linked")]
-    [InlineData("?linkResult=AlreadyLinked&open=theme")]
-    [InlineData("?tab=api&linkResult=Conflict&mergeWith=4b0c7a1e-59d2-4f7e-9b1a-c2d60e8f3a75")]
-    [InlineData("?mergeWith=4b0c7a1e-59d2-4f7e-9b1a-c2d60e8f3a75")]
+    [InlineData("?tab=Profile&open=nonsense")]
     public void AnAddressOfASettingWithoutAWindowKeepsItsTab(string query)
     {
         Assert.True(AccountSettings.HasPageOfToday(query, out var setting));

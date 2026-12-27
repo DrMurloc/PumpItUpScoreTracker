@@ -51,8 +51,7 @@ public sealed record DataToDelete(IReadOnlyList<MixEnum> Mixes, ScoreDeletionIte
         if (IsNothing) return l["Pick what should go, and it’s crossed out above before you press."];
         if (!HasBestScores) return l["What you picked goes, and nothing else does."];
         if (IsEveryMix) return l["Your PUMBILITY, your titles and your folder progress are reset everywhere."];
-        var mixes = Names.Length == 1 ? Names[0] : l["{0} and {1}", InWords.ListOf(Names[..^1]), Names[^1]];
-        return $"{l["Your PUMBILITY, your titles and your folder progress are reset on {0}.", mixes]} {l["Other mixes are untouched."]}";
+        return $"{l["Your PUMBILITY, your titles and your folder progress are reset on {0}.", InWords.AllOf(l, Names)]} {l["Other mixes are untouched."]}";
     }
 
     private string[] Names => Mixes.Select(mix => mix.GetName()).ToArray();

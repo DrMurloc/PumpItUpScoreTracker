@@ -71,6 +71,7 @@ function goOnWithoutWhatWasPressed(changes) {
   if (!open || !isNowhere()) return;
   let next = null;
   if (gone('.ac-pane')) next = wide.matches && !isDeep ? wayTo(open.name) : heading();
+  else if (gone('.ac-step')) next = sheet.querySelector('.ac-step h3[data-starts], .ac-step [data-starts] input') ?? heading();
   else if (gone('.ac-ask')) next = sheet.querySelector('.ac-cards input:checked') ?? heading();
   else if (gone('.ac-seat, .piu-notice')) next = sheet.querySelector('.ac-seat :is(select, button)') ?? heading();
   else if (gone('[data-for-good]')) next = sheet.querySelector('.ac-arm input') ?? heading();
@@ -90,7 +91,7 @@ function bringUp(question) {
 }
 
 function showTheQuestion(changes) {
-  for (const { addedNodes } of changes) for (const added of addedNodes) if (added.matches?.('.ac-ask')) bringUp(added);
+  for (const { addedNodes } of changes) for (const added of addedNodes) if (added.matches?.('.ac-ask, .ac-step[data-from-the-top]')) bringUp(added);
 }
 
 function countOnce(press) {

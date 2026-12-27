@@ -56,6 +56,8 @@ public abstract class AccountTestBase : ComponentTestBase
 
     protected PendingAccountDeletion? Leaving { get; set; }
 
+    protected List<AccountMergeRecord> Merges { get; } = new();
+
     protected User Me { get; set; } = new(MyId, Name.From("NIGHTJAR"), true, Name.From("NIGHTJAR #0001"),
         new Uri("https://example.invalid/nightjar.png"), Name.From("Brazil"));
 
@@ -81,6 +83,7 @@ public abstract class AccountTestBase : ComponentTestBase
             .ReturnsAsync(() => Logins.Select(login => new ExternalLoginRecord(login, "made-up")).ToArray());
         Mediator.Setup(m => m.Send(It.IsAny<GetUserApiTokenQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => Token);
         Mediator.Setup(m => m.Send(It.IsAny<GetPendingAccountDeletionQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => Leaving);
+        Mediator.Setup(m => m.Send(It.IsAny<GetActiveAccountMergesQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => Merges.ToArray());
         Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<ScoreTracker.SharedKernel.Models.Chart>());
         Mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
@@ -108,6 +111,7 @@ public abstract class AccountTestBase : ComponentTestBase
         Services.AddSingleton(Mock.Of<IUserRepository>(u => u.GetCountries(It.IsAny<CancellationToken>()) == Task.FromResult(Enumerable.Empty<CountryRecord>())));
         Services.AddMemoryCache();
         Services.AddSingleton<AccountProofService>();
+        Services.AddSingleton<LeftForThePlayer>();
         this.RenderInteractive();
         Script = JSInterop.SetupModule("./js/account.js");
         Script.Mode = JSRuntimeMode.Loose;

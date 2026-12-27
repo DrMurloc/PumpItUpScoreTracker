@@ -1,0 +1,380 @@
+@using ScoreTracker.Domain.Exceptions
+@using ScoreTracker.Identity.Contracts
+@using ScoreTracker.Identity.Contracts.Commands
+@using ScoreTracker.Identity.Contracts.Queries
+@using ScoreTracker.OfficialMirror.Contracts
+@implements IDisposable
+@inject IMediator Mediator
+@inject AccountProofService Proofs
+@inject LeftForThePlayer Left
+@inject NavigationManager Nav
+@inject TimeProvider Clock
+
+<p class="ac-lede">@L["For when you ended up with two. Every way to sign in opens the one you keep. Scores don’t move: the other one’s go with it."]</p>
+<SettingWindow Heading="@(_kept == null ? L["Your two accounts"] : L["Your two accounts, afterwards"])" Live="true">
+    @if (_mine is not { } mine || _isReading)
+    {
+        <Loading Skeleton="SkeletonShape.Text" Count="8" />
+    }
+    else if (_theirs is { } theirs)
+    {
+        <TwoAccounts>
+            @SideOf(mine, theirs, L["This account"])
+            @SideOf(theirs, mine, L["The other one"])
+        </TwoAccounts>
+    }
+    else
+    {
+        <TwoAccounts>
+            <AccountCard Whose="Me" Account="mine" Ways="mine.Ways" Mixes="AccountInAMerge.MixesOf(mine)" Role="@L["This account"]" />
+            @if (_seen != null)
+            {
+                <AccountCard Whose="_seen" Role="@L["The other one"]" />
+            }
+            else
+            {
+                <article class="ac-acc" data-fate="none"><Icon Name="IconName.Players" /><p>@L["Your other account"]</p></article>
+            }
+        </TwoAccounts>
+    }
+</SettingWindow>
+@if (_mine == null || _isReading)
+{
+}
+else if (_theirs is { } other)
+{
+    @if (_held.Count > 0)
+    {
+        <Notice Tone="Tone.Danger" Title="@L["These two can’t be merged yet"]">
+            @foreach (var (name, until) in _held)
+            {
+                @InWords.With($"{L["{0} is part of an earlier merge that can still be undone, until {1}.", "{0}", StandingMerge.DayOf(until)]} ", InWords.AName(name))
+            }
+            @L["Nothing has changed on either account."]
+        </Notice>
+        <div class="ac-acts"><Button Size="LibrarySize.Small" OnClick="() => Page.OpenAsync(SignInSetting.Setting)">@L["Back to Ways to sign in"]</Button></div>
+    }
+    else if (_kept == null)
+    {
+        <section class="ac-step" data-from-the-top @key="@("choose")"><p>@L["Keep the one with the scores you want. You type a name before anything happens."]</p></section>
+    }
+    else
+    {
+        var (on, off) = _kept == _mine ? (_mine, other) : (other, _mine);
+        <section class="ac-step" data-from-the-top @key="on.User.Id">
+            <div class="ac-lists">
+                <div>
+                    <h3 class="piu-eyebrow">@InWords.With(L["Moves to {0}", "{0}"], InWords.AName(on.Name))</h3>
+                    <ul>
+                        @if (off.Ways.Count > 0)
+                        {
+                            <li><Icon Name="IconName.SignIn" /><span>@InWords.AllOf(L, off.Ways.Select(SignInChoices.NameOf).ToArray())</span></li>
+                        }
+                        <li><Icon Name="IconName.CommunityTools" /><span>@L["Community tools it made"]</span></li>
+                        <li><Icon Name="IconName.OfficialPlace" /><span>@L["Its place on the official boards"]</span></li>
+                    </ul>
+                </div>
+                <div data-goes>
+                    <h3 class="piu-eyebrow">@InWords.With(L["Goes with {0}", "{0}"], InWords.AName(off.Name))</h3>
+                    <ul>
+                        <li><Icon Name="IconName.Close" /><span>@(off.Records == 0 ? L["Its scores"] : L["Its scores: {0}", InWords.AllOf(L, AccountInAMerge.MixesOf(off).Select(mix => L["{0} on {1}", off.Kept[mix].ToString("N0"), mix.GetName()].Value).ToArray())])</span></li>
+                        <li><Icon Name="IconName.Close" /><span>@L["Its play history, ratings, titles and lists"]</span></li>
+                        <li><Icon Name="IconName.Close" /><span>@L["Its communities"]</span></li>
+                    </ul>
+                </div>
+            </div>
+            @if (off == _mine)
+            {
+                <Notice Tone="Tone.Caution">@InWords.With(L["You’re signed in to {0}, so you’re signed out. Sign in again to go on as {1}.", "{0}", "{1}"], InWords.AName(off.Name), InWords.AName(on.Name))</Notice>
+            }
+            <TextField Label="@L["Type {0} to confirm", off.Name]" Value="@_typed" ValueChanged="words => _typed = words" Disabled="_isMerging" autocapitalize="none" spellcheck="false" />
+            <div class="ac-acts">
+                @MergeButton(on, off)
+                <Button Kind="Kind.Quiet" Disabled="_isMerging" OnClick="Unkeep">@L["Cancel"]</Button>
+            </div>
+        </section>
+    }
+}
+else if (_other != null)
+{
+    <section class="ac-step" data-from-the-top @key="@("prove")">
+        <div>
+            @if (_seen != null)
+            {
+                <h3 tabindex="-1" data-starts>@InWords.With(L["Show that {0} is yours", "{0}"], InWords.AName(AccountInAMerge.NameOf(_seen)))</h3>
+            }
+            <p>@InWords.With(L["Sign in to it one of its own ways. You stay signed in as {0}.", "{0}"], InWords.AName(Me.Name))</p>
+        </div>
+        @if (_triedInVain is { } way)
+        {
+            <Notice Tone="Tone.Danger" Live="true">@(_seen == null ? L["That {0} account isn’t connected to the other account.", SignInChoices.NameOf(way)] : L["That {0} account isn’t connected to {1}.", SignInChoices.NameOf(way), AccountInAMerge.NameOf(_seen)])</Notice>
+        }
+        <div class="ac-prove"><SignInChoices Proves="EveryWay" ReturnTo="@BackHere" PiuGameOpens="@BoxId" /></div>
+        <div class="ac-acts"><Button Size="LibrarySize.Small" Kind="Kind.Quiet" Icon="IconName.Back" OnClick="PickAnother">@L["Another account"]</Button></div>
+    </section>
+}
+else
+{
+    <section class="ac-step" @key="@("pick")">
+        <div data-starts>
+            <p class="ac-its" aria-hidden="true">@L["Its username"]</p>
+            <TextField InputType="TextType.Search" Label="@L["Its username"]" Placeholder=" " Value="@_looked" ValueChanged="LookAsync" />
+        </div>
+        @if (_found is { Count: > 0 })
+        {
+            <ul class="piu-list" aria-label="@L["Players"]">
+                @foreach (var player in _found)
+                {
+                    <ListRow @key="player.Id" Title="@player.Name" OnClick="() => TurnToAsync(player.Id, player)"><Lead><PlayerFace Player="NameSetting.CardOf(player)" Size="ArtSize.Tile" Hidden="true" /></Lead></ListRow>
+                }
+            </ul>
+        }
+        else if (_found != null)
+        {
+            <p class="ac-note" role="status">@L["No public account has that in its name."]</p>
+        }
+        <p class="ac-note">@InWords.With(L["A private account isn’t listed. Connect one of its ways to sign in under {0} instead, and you’re asked to merge the two.", "{0}"], @<button type="button" class="piu-link" @onclick="() => Page.OpenAsync(SignInSetting.Setting)">@L["Ways to sign in"]</button>)</p>
+    </section>
+}
+<PiuGameBox Id="@BoxId" Title="@L["Sign in with {0}", SignInChoices.NameOf(SignInWay.PiuGame)]" Yes="@L["Sign in"]" OnSignedIn="ProveAsync" />
+
+<style>
+    .ac-step { display: grid; gap: 1rem; min-width: 0; }
+    .ac-step h3 { margin: 0; }
+    .ac-step h3:not(.piu-eyebrow) { margin-bottom: .5rem; font: 600 var(--type-lead)/1.2 var(--font-display); overflow-wrap: anywhere; }
+    .ac-step h3:focus { outline: 0; }
+    .ac-step p { margin: 0; font-size: var(--type-dense); line-height: 1.5; text-wrap: pretty; }
+    .ac-step .ac-its { margin-bottom: .375rem; font-weight: 600; font-size: var(--type-dense); line-height: 1.3; }
+    .ac-step .ac-note { font-size: var(--type-note); line-height: 1.45; color: var(--mix-ink-muted); }
+    .ac-prove { max-width: 24rem; }
+    .ac-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem 1.5rem; }
+    .ac-lists > div { display: grid; align-content: start; gap: .5rem; }
+    .ac-lists ul { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; font-size: var(--type-dense); line-height: 1.45; }
+    .ac-lists li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .625rem; }
+    .ac-lists .piu-icon { width: 1.25rem; height: 1.25rem; color: var(--mix-ink-muted); }
+    .ac-lists [data-goes] .piu-icon { color: var(--danger); }
+</style>
+
+@code {
+    private const string BoxId = "account-proof";
+    private const int MostFound = 10;
+
+    private static readonly TimeSpan Often = TimeSpan.FromSeconds(5);
+    private static readonly MergeInvitation Uninvited = new(null);
+    private static readonly IReadOnlySet<SignInWay> EveryWay = Enum.GetValues<SignInWay>().ToHashSet();
+
+    public static readonly AccountSetting Setting = new("merge", l => l["Merge another account"]) { Part = typeof(MergeSetting), Under = SignInSetting.Setting };
+
+    private AccountInAMerge? _mine;
+    private AccountInAMerge? _theirs;
+    private AccountInAMerge? _kept;
+    private MergeInvitation? _answered;
+    private Guid? _other;
+    private User? _seen;
+    private SignInWay? _triedInVain;
+    private IReadOnlyList<User>? _found;
+    private IReadOnlyList<(string Name, DateTimeOffset Until)> _held = [];
+    private ITimer? _watch;
+    private string _looked = string.Empty;
+    private string _typed = string.Empty;
+    private int _looks;
+    private bool _isReading;
+    private bool _isMerging;
+
+    [CascadingParameter] public AccountPage Page { get; set; } = null!;
+
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    [Parameter] public MergeInvitation? Invitation { get; set; }
+
+    private User Me => Account.Answers.User;
+
+    private string BackHere => (Invitation ?? Uninvited).AddressOf(_other);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Account.Answers.MyMerge is { } merge && (Invitation?.With is not { } with || with == merge.Record.RetiredUserId))
+        {
+            await Page.OpenAsync(MergedSetting.Setting);
+            return;
+        }
+
+        _mine = await AccountInAMerge.ReadAsync(Me, Account.Answers.WaysIn, Mediator);
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Invitation == _answered) return;
+        _answered = Invitation;
+        if (Invitation?.With is { } other && other != Me.Id) await TurnToAsync(other);
+    }
+
+    public void Dispose() => _watch?.Dispose();
+
+    private RenderFragment SideOf(AccountInAMerge account, AccountInAMerge other, string role)
+    {
+        var mixes = AccountInAMerge.MixesOf(account, other);
+        if (_kept == null)
+            return @<AccountCard @key="(account.User.Id, _kept?.User.Id)" Whose="account.User" Account="account" Ways="account.Ways" Mixes="mixes" Role="@role" HasMostHistory="account.Records > other.Records">@if (_held.Count == 0) {<Button Size="LibrarySize.Small" Block="true" OnClick="() => Keep(account)">@L["Keep this account"]</Button>}</AccountCard>;
+        if (_kept == account)
+            return @<AccountCard @key="(account.User.Id, _kept?.User.Id)" Whose="account.User" Account="account" Ways="account.Ways.Union(other.Ways).Order().ToArray()" Mixes="mixes" Role="@L["You keep this one"]" Fate="keep" />;
+        return @<AccountCard @key="(account.User.Id, _kept?.User.Id)" Whose="account.User" Account="account" Mixes="mixes" Role="@L["This account will be deleted"]" Fate="go"><p class="end"><Icon Name="IconName.Delete" /><span>@L["Hidden at once, and deleted on {0} with everything still in it.", StandingMerge.DayOf(Clock.GetUtcNow() + AccountMergeRecord.GracePeriod)]</span></p></AccountCard>;
+    }
+
+    private RenderFragment MergeButton(AccountInAMerge on, AccountInAMerge off) =>
+        @<Button @key="(on.User.Id, off.User.Id)" Kind="Kind.Primary" Tone="Tone.Danger" Disabled="!IsTyped(off)" Busy="_isMerging" OnClick="() => MergeAsync(on, off)" data-for-good>@L["Merge Accounts"]</Button>;
+
+    private bool IsTyped(AccountInAMerge off) => string.Equals(_typed.Trim(), off.Name, StringComparison.OrdinalIgnoreCase);
+
+    private async Task LookAsync(string words)
+    {
+        var mine = ++_looks;
+        _looked = words;
+        if (string.IsNullOrWhiteSpace(words))
+        {
+            _found = null;
+            return;
+        }
+
+        var found = (await Mediator.Send(new SearchForUsersQuery(words.Trim(), 1, MostFound + 1))).Results.Where(player => player.Id != Me.Id).Take(MostFound).ToArray();
+        if (mine == _looks) _found = found;
+    }
+
+    private void PickAnother()
+    {
+        _looks++;
+        (_other, _seen, _found, _looked, _triedInVain) = (null, null, null, string.Empty, null);
+    }
+
+    private async Task TurnToAsync(Guid other, User? picked = null)
+    {
+        if (_isMerging) return;
+        var tried = Left.Take<SignInTriedAsProof>(Me.Id)?.ProviderName;
+        (_other, _seen, _theirs, _kept, _held, _typed) = (other, picked, null, null, [], string.Empty);
+        _triedInVain = Enum.TryParse<SignInWay>(tried, true, out var way) ? way : null;
+        if (await ShowBothAsync(other) || picked != null) return;
+        if (await Mediator.Send(new GetUserByIdQuery(other)) is { IsPublic: true } them && _other == other) _seen = them;
+    }
+
+    private async Task<bool> ProveAsync(PiuGameAccountIdentity identity)
+    {
+        if (_other is not { } other) return true;
+        foreach (var alias in identity.GetLoginAliases())
+        {
+            if ((await Mediator.Send(new GetUserByExternalLoginQuery(alias, nameof(SignInWay.PiuGame))))?.Id != other) continue;
+            Proofs.RecordProof(Me.Id, other);
+            break;
+        }
+
+        if (!await ShowBothAsync(other) && _other == other) _triedInVain = SignInWay.PiuGame;
+        StateHasChanged();
+        return true;
+    }
+
+    private async Task<bool> ShowBothAsync(Guid other)
+    {
+        if (!Proofs.HasProof(Me.Id, other)) return false;
+        _isReading = true;
+        StateHasChanged();
+        try
+        {
+            var waysRead = Mediator.Send(new GetUserSignInProvidersQuery(other));
+            var heldRead = HeldAsync(other);
+            if (await Mediator.Send(new GetUserByIdQuery(other)) is not { } them) return false;
+            var theirs = await AccountInAMerge.ReadAsync(them, AccountAnswers.WaysOf(await waysRead), Mediator);
+            var held = await heldRead;
+            if (_other != other || !Proofs.HasProof(Me.Id, other)) return false;
+            (_theirs, _seen, _triedInVain) = (theirs, null, null);
+            _held = held.Select(each => (each.Account == other ? theirs.Name : AccountInAMerge.NameOf(Me), each.Until)).ToArray();
+            WatchTheProof();
+            return true;
+        }
+        finally
+        {
+            _isReading = false;
+        }
+    }
+
+    private async Task<IReadOnlyList<(Guid Account, DateTimeOffset Until)>> HeldAsync(Guid other)
+    {
+        var held = await Task.WhenAll(new[] { Me.Id, other }.Select(async account => (Account: account, Until: await Mediator.Send(new GetUndoableMergeEndQuery(account)))));
+        return held.Where(each => each.Until != null).Select(each => (each.Account, each.Until!.Value)).ToArray();
+    }
+
+    private void WatchTheProof()
+    {
+        _watch?.Dispose();
+        _watch = Clock.CreateTimer(_ => _ = InvokeAsync(() =>
+        {
+            if (IsStillProved()) WatchTheProof();
+            StateHasChanged();
+        }), null, Often, Timeout.InfiniteTimeSpan);
+    }
+
+    private bool IsStillProved()
+    {
+        if (_theirs is not { } theirs) return false;
+        if (_isMerging || Proofs.HasProof(Me.Id, theirs.User.Id)) return true;
+        (_theirs, _kept, _held, _typed, _seen) = (null, null, [], string.Empty, theirs.User.IsPublic ? theirs.User : null);
+        return false;
+    }
+
+    private void Keep(AccountInAMerge account)
+    {
+        if (!_isMerging && _held.Count == 0 && IsStillProved()) (_kept, _typed) = (account, string.Empty);
+    }
+
+    private void Unkeep()
+    {
+        if (!_isMerging) (_kept, _typed) = (null, string.Empty);
+    }
+
+    private async Task MergeAsync(AccountInAMerge on, AccountInAMerge off)
+    {
+        if (_isMerging || _kept != on || !IsTyped(off) || !IsStillProved()) return;
+        _isMerging = true;
+        var (isMerged, isRefused) = (false, false);
+        await Account.SaveWithoutUndoAsync(Account.Answers, async answers =>
+        {
+            try
+            {
+                await Mediator.Send(new ExecuteAccountMergeCommand(on.User.Id, off.User.Id));
+                isMerged = true;
+            }
+            catch (InvalidAccountMergeException)
+            {
+                isRefused = true;
+            }
+
+            return answers;
+        });
+        if (isMerged)
+        {
+            await GoOnAsync(on);
+            return;
+        }
+
+        _isMerging = false;
+        if (!isRefused) return;
+        _kept = null;
+        await ShowBothAsync(_theirs!.User.Id);
+    }
+
+    private async Task GoOnAsync(AccountInAMerge kept)
+    {
+        if (kept != _mine)
+        {
+            Left.Leave(Me.Id, new AccountKeptInstead(kept.Name));
+            Nav.NavigateTo(KeptLine.WayOut, true);
+        }
+        else if (Invitation?.ReturnUrl is { } back)
+        {
+            Account.Say(L["Accounts merged"]);
+            Nav.NavigateTo(back, true);
+        }
+        else
+        {
+            await Page.StartAgainAsync(MergedSetting.Setting, L["Accounts merged"]);
+        }
+    }
+}

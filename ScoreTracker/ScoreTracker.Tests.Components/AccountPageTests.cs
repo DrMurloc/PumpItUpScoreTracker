@@ -166,7 +166,7 @@ public sealed class AccountPageTests : AccountTestBase
 
         Assert.Equal(new[]
         {
-            nameof(GetExternalLoginsQuery), nameof(GetPendingAccountDeletionQuery), nameof(GetToolsReadingMeQuery), nameof(GetUserApiTokenQuery), nameof(GetUserUiSettingsQuery)
+            nameof(GetActiveAccountMergesQuery), nameof(GetExternalLoginsQuery), nameof(GetPendingAccountDeletionQuery), nameof(GetToolsReadingMeQuery), nameof(GetUserApiTokenQuery), nameof(GetUserUiSettingsQuery)
         }, Mediator.Invocations.Select(call => call.Arguments[0].GetType().Name).Order());
     }
 
@@ -179,7 +179,7 @@ public sealed class AccountPageTests : AccountTestBase
         var ways = page.FindAll(".ac-list a.title").ToDictionary(a => a.Closest("li")!.GetAttribute("data-row")!, a => a.GetAttribute("href"));
         Assert.Equal(new Dictionary<string, string?>
         {
-            ["hardmode"] = "/Account?tab=profile", ["rise"] = "/Account?tab=profile", ["signin"] = "/Account?tab=signin"
+            ["hardmode"] = "/Account?tab=profile", ["rise"] = "/Account?tab=profile"
         }, ways);
     }
 
@@ -386,23 +386,24 @@ public sealed class AccountPageTests : AccountTestBase
 
     [Theory]
     [Trait("Verifies", "ACCOUNT-020")]
-    [InlineData("/Account?tab=profile", 0)]
-    [InlineData("/Account?tab=signin", 1)]
-    [InlineData("/Account?linkResult=Linked", 1)]
-    public void ATabWhoseSettingsHaveNoWindowYetIsTodaysPageOnThatTab(string address, int tab)
+    [InlineData("/Account?tab=profile", 0, FeatureState.Live)]
+    [InlineData("/Account?tab=signin", 1, FeatureState.Dark)]
+    [InlineData("/Account?linkResult=Linked", 1, FeatureState.Dark)]
+    [InlineData("/Account?linkResult=Conflict&mergeWith=66666666-6666-6666-6666-666666666666", 1, FeatureState.Dark)]
+    public void WithTheToggleOffOrAWindowMissingTheAddressIsTodaysPageOnThatTab(string address, int tab, FeatureState state)
     {
+        Toggles.Set(FeatureToggle.AccountPage, state);
+
         var page = Open(address);
 
         Assert.Empty(page.FindAll(".ac-page"));
         Assert.Contains("mud-tab-active", page.FindAll(".mud-tab")[tab].ClassName);
     }
 
-    [Theory]
-    [InlineData(FeatureState.Dark)]
-    [InlineData(FeatureState.Live)]
-    public void MergingIsTodaysPageUntilItsSettingHasAWindow(FeatureState state)
+    [Fact]
+    public void WithTheToggleOffMergingIsTodaysPage()
     {
-        Toggles.Set(FeatureToggle.AccountPage, state);
+        Toggles.Set(FeatureToggle.AccountPage, FeatureState.Dark);
 
         Assert.Contains("Choose the account to merge with", RenderComponent<AccountMerge>().Markup);
     }

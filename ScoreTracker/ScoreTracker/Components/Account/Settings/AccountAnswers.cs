@@ -50,6 +50,10 @@ public sealed record AccountAnswers(User User, MixEnum Mix)
 
     public PendingAccountDeletion? Leaving { get; init; }
 
+    public IReadOnlyList<StandingMerge> Merges { get; init; } = Array.Empty<StandingMerge>();
+
+    public StandingMerge? MyMerge => Merges.FirstOrDefault(merge => merge.Retired != null);
+
     public static async Task<AccountAnswers> ReadAsync(User me, MixEnum mix, IMediator mediator)
     {
         var settingsRead = mediator.Send(new GetUserUiSettingsQuery());
@@ -57,6 +61,7 @@ public sealed record AccountAnswers(User User, MixEnum Mix)
         var loginsRead = mediator.Send(new GetExternalLoginsQuery());
         var tokenRead = mediator.Send(new GetUserApiTokenQuery());
         var leavingRead = mediator.Send(new GetPendingAccountDeletionQuery(me.Id));
+        var mergesRead = StandingMerge.OfAsync(me.Id, mediator);
 
         var settings = await settingsRead;
         var peers = PeerSourceSelection.Parse(Saved(PeerSourceSelection.SettingKey));
@@ -76,9 +81,10 @@ public sealed record AccountAnswers(User User, MixEnum Mix)
             ShowsDifficultyGlow = Saved(DifficultyGlow.SettingKey) == null,
             ShowsHardmode = HardmodeOptIn.IsOn(settings),
             IsRiseLinked = await isRiseLinkedRead,
-            WaysIn = WaysOf(await loginsRead),
+            WaysIn = WaysOf((await loginsRead).Select(login => login.LoginProviderName)),
             Token = await tokenRead,
-            Leaving = await leavingRead
+            Leaving = await leavingRead,
+            Merges = await mergesRead
         }.With(await toolsRead);
 
         string? Saved(string key) => settings.TryGetValue(key, out var value) ? value : null;
@@ -89,6 +95,17 @@ public sealed record AccountAnswers(User User, MixEnum Mix)
         return this with { SharesWithAllTools = tools.SharesWithAllTools, Tools = tools.Tools };
     }
 
+    public async Task<AccountAnswers> WithWaysInAsync(IMediator mediator)
+    {
+        return this with { WaysIn = WaysOf((await mediator.Send(new GetExternalLoginsQuery())).Select(login => login.LoginProviderName)) };
+    }
+
+    public static SignInWay[] WaysOf(IEnumerable<string> providers)
+    {
+        return providers.Select(provider => Enum.TryParse<SignInWay>(provider, true, out var way) ? way : (SignInWay?)null)
+            .OfType<SignInWay>().Distinct().Order().ToArray();
+    }
+
     private static async Task<IReadOnlyList<CommunityOverviewRecord>> CommunitiesAmong(PeerSourceSelection peers, IMediator mediator)
     {
         if (peers.CommunityIds.Count == 0) return Array.Empty<CommunityOverviewRecord>();
@@ -97,11 +114,5 @@ public sealed record AccountAnswers(User User, MixEnum Mix)
             .Where(c => peers.CommunityIds.Contains(c.CommunityId))
             .OrderBy(c => c.CommunityName == World ? 2 : c.IsRegional ? 1 : 0).ThenBy(c => c.CommunityName.ToString())
             .ToArray();
-    }
-
-    private static SignInWay[] WaysOf(IEnumerable<ExternalLoginRecord> logins)
-    {
-        return logins.Select(login => Enum.TryParse<SignInWay>(login.LoginProviderName, true, out var way) ? way : (SignInWay?)null)
-            .OfType<SignInWay>().Distinct().Order().ToArray();
     }
 }

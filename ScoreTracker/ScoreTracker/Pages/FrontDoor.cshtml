@@ -86,6 +86,10 @@
             {
                 @(await Html.RenderComponentAsync<LeavingLine>(RenderMode.Static, new { Until = DateOnly.FromDayNumber(lastDay) }))
             }
+            else if (Request.Cookies.ContainsKey(CookieTempDataProvider.CookieName) && TempData[KeptLine.Name] is string[] { Length: 1 } kept)
+            {
+                @(await Html.RenderComponentAsync<KeptLine>(RenderMode.Static, new { Account = kept[0] }))
+            }
             <p class="new-here">@L["New here? Signing in creates your account automatically — no forms, no site password."]</p>
 
             <div class="provider-stack">

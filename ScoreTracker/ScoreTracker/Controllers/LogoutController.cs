@@ -11,6 +11,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Web.Accessors;
 using ScoreTracker.Web.Components.Account;
 using ScoreTracker.Web.Security;
+using ScoreTracker.Web.Services;
 using System.Text.RegularExpressions;
 
 namespace ScoreTracker.Web.Controllers;
@@ -61,6 +62,15 @@ public sealed class LogoutController : Controller
             TempData[LeavingLine.LastDay] = DateOnly.FromDateTime(pending.PurgeAfter.LocalDateTime).DayNumber;
 
         return await LogOut();
+    }
+
+    [HttpGet("Merged")]
+    public Task<IActionResult> LeaveForTheAccountKept([FromServices] LeftForThePlayer left)
+    {
+        if (WhoLeaves() is { } leaves && left.Take<AccountKeptInstead>(leaves.Id) is { } kept)
+            TempData[KeptLine.Name] = new[] { kept.Name };
+
+        return LogOut();
     }
 
     private User? WhoLeaves()
