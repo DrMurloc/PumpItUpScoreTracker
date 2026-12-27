@@ -13,15 +13,16 @@ internal sealed class PumbilityHabit
     private readonly double[] _onOneOfItsCharts = new double[LastOfEachStretch.Length];
     private readonly double[] _wasted = new double[LastOfEachStretch.Length];
 
-    public PumbilityHabit(IEnumerable<IReadOnlyList<PoolPlay>> people)
+    public PumbilityHabit(IEnumerable<PoolStretch[]> people)
     {
         var plays = new int[LastOfEachStretch.Length];
-        foreach (var play in people.SelectMany(InStretches))
-        {
-            plays[play.Stretch]++;
-            if (!play.Play.CouldRaiseIt) _wasted[play.Stretch]++;
-            if (play.Play.IsOnOneOfItsCharts) _onOneOfItsCharts[play.Stretch]++;
-        }
+        foreach (var pool in people)
+            for (var i = 0; i < pool.Length; i++)
+            {
+                plays[i] += pool[i].Plays;
+                _wasted[i] += pool[i].Wasted;
+                _onOneOfItsCharts[i] += pool[i].OnOneOfItsCharts;
+            }
 
         for (var i = 0; i < plays.Length; i++)
         {
@@ -32,27 +33,36 @@ internal sealed class PumbilityHabit
 
     public bool IsClearFor(PlayersYear year)
     {
-        return IsClear(PumbilityPool.PlaysOnceItIsFull(year.Phoenix2));
+        return IsClear(InStretches(PumbilityPool.PlaysOnceItIsFull(year.Phoenix2)));
     }
 
-    public bool IsClear(IReadOnlyList<PoolPlay> own)
+    public bool IsClear(PoolStretch[] own)
     {
-        var plays = InStretches(own).ToArray();
-        var usualWaste = plays.Sum(play => _wasted[play.Stretch]);
-        var usualReturns = plays.Sum(play => _onOneOfItsCharts[play.Stretch]);
-        var returns = plays.Count(play => play.Play.IsOnOneOfItsCharts);
-        return Against(plays.Count(play => !play.Play.CouldRaiseIt), usualWaste) <= HalfTheUsual
+        var usualWaste = own.Select((stretch, i) => stretch.Plays * _wasted[i]).Sum();
+        var usualReturns = own.Select((stretch, i) => stretch.Plays * _onOneOfItsCharts[i]).Sum();
+        var returns = own.Sum(stretch => stretch.OnOneOfItsCharts);
+        return Against(own.Sum(stretch => stretch.Wasted), usualWaste) <= HalfTheUsual
             && Against(returns, usualReturns) >= WellAboveTheUsual
             && returns - usualReturns >= TimesItsSquareRoot * Math.Sqrt(Math.Max(usualReturns, SmallestUsual));
+    }
+
+    public static PoolStretch[] InStretches(IReadOnlyList<PoolPlay> plays)
+    {
+        var stretches = new PoolStretch[LastOfEachStretch.Length];
+        for (var i = 0; i < plays.Count; i++)
+        {
+            ref var stretch = ref stretches[Array.FindIndex(LastOfEachStretch, last => i <= last)];
+            stretch = new PoolStretch(stretch.Plays + 1, stretch.Wasted + (plays[i].CouldRaiseIt ? 0 : 1),
+                stretch.OnOneOfItsCharts + (plays[i].IsOnOneOfItsCharts ? 1 : 0));
+        }
+
+        return stretches;
     }
 
     private static double Against(int own, double usual)
     {
         return (own + AddedBeforeDividing) / (usual + AddedBeforeDividing);
     }
-
-    private static IEnumerable<(PoolPlay Play, int Stretch)> InStretches(IReadOnlyList<PoolPlay> plays)
-    {
-        return plays.Select((play, i) => (play, Array.FindIndex(LastOfEachStretch, last => i <= last)));
-    }
 }
+
+internal readonly record struct PoolStretch(int Plays, int Wasted, int OnOneOfItsCharts);

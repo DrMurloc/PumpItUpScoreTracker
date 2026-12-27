@@ -12,12 +12,20 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 
 - ACCOUNT-002 Four tabs, and the address that opens each (removed 2026-12-26): the page lists its settings. Replaced by ACCOUNT-020.
 - ACCOUNT-011 The Danger Zone leads to Your Data: Delete (removed 2026-12-26): deleting is reached from Your data. Replaced by ACCOUNT-025.
+- CMTY-001 The directory is open to everyone, in four blocks (removed 2026-12-26): the directory became a map. Replaced by CMAP-001.
+- CMTY-002 What a community's card shows (removed 2026-12-26): the cards went with the four blocks, and the competitive ranges with them. Replaced by CMAP-008.
+- CMTY-003 The World card (removed 2026-12-26): World is picked at the foot of the map. Replaced by CMAP-009.
+- CMTY-004 What each viewer may do from the directory (removed 2026-12-26): joining and leaving moved to the cards of the map. Replaced by CMAP-008.
 - COMMENT-005 The maintainer is told the tab is a preview (removed 2026-12-20): chart comments have no switch any more.
 - CONSOLE-006 The setup wizard's screens (removed 2026-12-26): making a tool ends with its name, and the rest is done on the tool's own page. Replaced by CONSOLE-028.
 - CONSOLE-009 The wizard's key is shown once, and is the way out (removed 2026-12-26): a first key is made where every key is. Replaced by CONSOLE-020.
 - CONSOLE-010 The wizard's optional screens (removed 2026-12-26): each of them is a line on the tool's page. Replaced by CONSOLE-028.
 - CONSOLE-015 The all-tools switch saves with the Tool section (removed 2026-12-26): the switch stands with the other ways players come in, and saves at once. Replaced by CONSOLE-026.
 - CPAGE-016 Where chart comments are off, only the maintainer sees them (removed 2026-12-20): chart comments have no switch any more.
+- DAILY-009 The Daily Step card on /WeeklyCharts (removed 2026-12-27): it is one of the page's boards. Replaced by WEEKPAGE-008.
+- DAILY-012 Your Daily Step History (removed 2026-12-27): it stands under the Daily Step's board. Replaced by WEEKPAGE-008.
+- DECK-005 `rebuild-recaps` works everybody out every day (removed 2026-12-26): each recap is worked out once and follows its player after that. Replaced by DECK-027.
+- DECK-006 One run at a time, and never an older recap over a newer one (removed 2026-12-26): no run works everybody out any more. Replaced by DECK-028.
 - DETAILS-009 Comments for the maintainer alone when comments are switched off (removed 2026-12-20): chart comments have no switch any more.
 - HARDMODE-005 The PIU Scores leaderboard lists the players the viewer may see (removed 2026-12-23): Hardmode is ranked with the other PIU Scores boards. Replaced by BOARDS-002.
 - HARDMODE-007 The Official Boards tab lists board players (removed 2026-12-23): the list moved with the board. Replaced by BOARDS-013.
@@ -46,3 +54,8 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - SPECTATE-009 The page's words are in English in every language (removed 2026-12-20): they are translated. Replaced by SPECTATE-010.
 - TOOLDIR-008 The connect dialog for a tool that reads scores (removed 2026-12-26): an invite page says what the tool gets and connects at one press, and a row in the directory asks on the spot. Replaced by TOOLDIR-019.
 - TOOLDIR-012 Review access lists who can read your scores (removed 2026-12-26): the page itself lists them, with nothing to open. Replaced by TOOLDIR-003.
+- WEEKLY-010 What a chart's card and leaderboard show (removed 2026-12-27): the page shows one whole board in place of cards. Replaced by WEEKPAGE-001.
+- WEEKLY-011 Relevant players hides the entries outside a chart's band (removed 2026-12-27): every list shows everybody. Replaced by WEEKLY-027.
+- WEEKLY-013 Calibrated players open on their suggested charts (removed 2026-12-27): every chart is on the page, and one that suits the reader opens first. Replaced by WEEKPAGE-004.
+- WEEKLY-020 The week is in the page's first response (removed 2026-12-27): there is one view and it holds every row. Replaced by WEEKPAGE-003.
+- WEEKLY-024 On a phone the page docks its jump links (removed 2026-12-27): the week's charts lie in the bar. Replaced by WEEKPAGE-002.

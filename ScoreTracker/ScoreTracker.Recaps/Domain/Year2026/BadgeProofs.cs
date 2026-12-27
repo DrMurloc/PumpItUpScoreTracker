@@ -14,17 +14,16 @@ internal static class BadgeProofs
     private static readonly IReadOnlyDictionary<Badge2026, Func<PlayersYear, MostPeople, BadgeProof?>> All =
         new Dictionary<Badge2026, Func<PlayersYear, MostPeople, BadgeProof?>>
         {
-            [Badge2026.PumpMashter] = (year, _) => HowTheyHit.TimesTheUsual(year) is var (bads, misses)
+            [Badge2026.PumpMashter] = (year, _) => HowTheyHit.TimesTheUsual(year.InTheCrowd) is var (bads, misses)
                 ? new BadgeProof.PumpMashter(bads, misses)
                 : null,
-            [Badge2026.LeftItOnRead] = (year, _) => HowTheyHit.MissesAmongTheSlips(year) is var (own, others)
+            [Badge2026.LeftItOnRead] = (year, _) => HowTheyHit.MissesAmongTheSlips(year.InTheCrowd) is var (own, others)
                 ? new BadgeProof.LeftItOnRead(own, others)
                 : null,
-            [Badge2026.ItsCalledGreatForAReason] = (year, _) => HowTheyHit.GreatsAmongTheSlips(year) is var (own, others)
+            [Badge2026.ItsCalledGreatForAReason] = (year, _) => HowTheyHit.GreatsAmongTheSlips(year.InTheCrowd) is var (own, others)
                 ? new BadgeProof.ItsCalledGreatForAReason(own, others)
                 : null,
-            [Badge2026.SightreadOrSecretPractice] = (year, _) => HowTheyHit
-                .PointsAboveOthers(year.Phoenix2, year.Person, year.Crowd.HardFirstPasses) is { } points
+            [Badge2026.SightreadOrSecretPractice] = (year, _) => HowTheyHit.PointsAboveOthers(year.InTheCrowd) is { } points
                 ? new BadgeProof.SightreadOrSecretPractice((int)Math.Round(points))
                 : null,
             [Badge2026.RoughGameGoodTime] = (year, _) => TheUsualGradeOfAHardPass(year) is { } grade

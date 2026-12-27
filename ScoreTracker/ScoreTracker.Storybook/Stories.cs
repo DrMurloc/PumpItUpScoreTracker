@@ -11,6 +11,7 @@ using ScoreTracker.Storybook.Pages.Fields;
 using ScoreTracker.Storybook.Pages.GettingStarted;
 using ScoreTracker.Storybook.Pages.Graphs;
 using ScoreTracker.Storybook.Pages.Layout;
+using ScoreTracker.Storybook.Pages.Lights;
 using ScoreTracker.Storybook.Pages.Lines;
 using ScoreTracker.Storybook.Pages.Overlays;
 using ScoreTracker.Storybook.Pages.Players;
@@ -172,7 +173,7 @@ public static class Stories
             Lede = "The names of the parts of a page, with a line under the one you are on.",
             OtherWords = "navigation section nav subpages underline panels",
             Components = [typeof(Tabs)],
-            Records = [typeof(TabItem)],
+            Records = [typeof(TabItem), typeof(PlayerGroups), typeof(PlayerGroup)],
             WorksWith = WorksWith.TheBrowser,
             Picture = TabsPage.Picture,
             PictureWidth = 260
@@ -520,6 +521,35 @@ public static class Stories
             Picture = BarGraphPage.Picture,
             PictureWidth = 420
         },
+        new("StatPicks", "Stat picks", typeof(StatPicksPage), Components, "Lights")
+        {
+            Lede = "A row of numbers to press: one of them is on, and lights up the rest of the page.",
+            OtherWords = "stats metric switch toggle filter pills chips kpi tabs swipe row of stats",
+            Components = [typeof(StatPicks<>)],
+            Records = [typeof(Choice<>)],
+            WorksWith = WorksWith.TheScript,
+            Picture = StatPicksPage.Picture,
+            PictureWidth = 330
+        },
+        new("DayBars", "Day bars", typeof(DayBarsPage), Components, "Lights")
+        {
+            Lede = "Four weeks as 28 bars. Drag them, press one or play them to see any of those days.",
+            OtherWords = "timeline slider scrubber histogram bar chart sparkline play days weeks activity",
+            Components = [typeof(DayBars)],
+            Records = [typeof(DayBar)],
+            WorksWith = WorksWith.TheScript,
+            Picture = DayBarsPage.Picture
+        },
+        new("AskBar", "Ask bar", typeof(AskBarPage), Components, "Lights")
+        {
+            Lede = "One question at the top of a page, with the one button that answers it, and often “Not now”.",
+            OtherWords = "banner prompt nudge invite onboarding dismiss call to action not now later",
+            Components = [typeof(AskBar)],
+            WorksWith = WorksWith.TheScript,
+            Playground = AskBarPage.Playground,
+            Picture = AskBarPage.Picture,
+            PictureWidth = 340
+        },
         new("SignInChoices", "Sign-in choices", typeof(SignInChoicesPage), Components, "Shell")
         {
             Lede = "The buttons for signing in with Discord, Google or your PIUGAME account.",
@@ -756,6 +786,13 @@ public static class Stories
             Playground = PlayerNamePage.Playground,
             Picture = PlayerNamePage.Picture
         },
+        new("CountrySign", "Country sign", typeof(CountrySignPage), GameComponents, "Players")
+        {
+            Lede = "Your country’s flag, small and whole after a name, and the key that says what the signs mean.",
+            OtherWords = "flag country nation region sign mark legend key",
+            Components = [typeof(CountrySign), typeof(SignKey)],
+            Picture = CountrySignPage.Picture
+        },
         new("Monogram", "Monogram", typeof(MonogramPage), GameComponents, "Players")
         {
             Lede = "The square with letters that stands for a community or a tool.",
@@ -771,6 +808,35 @@ public static class Stories
             Components = [typeof(PlaystyleTag)],
             Playground = PlaystyleTagPage.Playground,
             Picture = PlaystyleTagPage.Picture
+        },
+        new("FaceField", "Face field", typeof(FaceFieldPage), GameComponents, "Lights")
+        {
+            Lede = "The faces of one community: the last to play in the middle, and the further out, the longer ago.",
+            OtherWords = "members avatars activity cluster bubble cloud who played presence community people streak",
+            Components = [typeof(FaceField<>)],
+            Records = [typeof(FieldPlayer)],
+            WorksWith = WorksWith.TheScript,
+            Picture = FaceFieldPage.Picture,
+            PictureWidth = 390
+        },
+        new("LightMap", "Light map", typeof(LightMapPage), GameComponents, "Lights")
+        {
+            Lede = "Where everybody plays, on a night map: one light for each player, and closer on a press.",
+            OtherWords = "world map globe countries regions states night lights zoom activity communities who played heat map dots",
+            Components = [typeof(LightMap)],
+            Records = [typeof(LightPlace), typeof(LightCommunity), typeof(LightLegend), typeof(WaitingLight)],
+            WorksWith = WorksWith.TheScript,
+            Picture = LightMapPage.Picture,
+            PictureWidth = 390
+        },
+        new("LightDisc", "Light disc", typeof(LightDiscPage), GameComponents, "Lights")
+        {
+            Lede = "One community as a small round heap of lights.",
+            OtherWords = "community icon activity dots cluster circle sparkline who played",
+            Components = [typeof(LightDisc)],
+            WorksWith = WorksWith.TheScript,
+            Playground = LightDiscPage.Playground,
+            Picture = LightDiscPage.Picture
         },
         new("Board", "Board", typeof(BoardPage), GameComponents, "Boards")
         {
@@ -792,12 +858,48 @@ public static class Stories
             Picture = BoardRowPage.Picture,
             PictureWidth = 420
         },
+        new("OpenBoard", "Open board", typeof(OpenBoardPage), GameComponents, "Boards")
+        {
+            Lede = "The one board that’s open: a chart’s picture lights it from above, its name leads to the chart, and what just happened stands over the rows.",
+            OtherWords = "leaderboard weekly chart of the week hero ranking picture light story month",
+            Components = [typeof(OpenBoard)],
+            Records = [typeof(PlayerGroups), typeof(PlayerGroup), typeof(PlaceIn)],
+            Picture = OpenBoardPage.Picture,
+            PictureWidth = 420
+        },
+        new("OpenPlace", "Open place", typeof(OpenPlacePage), GameComponents, "Boards")
+        {
+            Lede = "A board with nobody on it is a first place that’s open.",
+            OtherWords = "empty nobody yet no entries first place invitation leaderboard",
+            Components = [typeof(OpenPlace)],
+            Picture = OpenPlacePage.Picture,
+            PictureWidth = 420
+        },
+        new("EarlierScores", "Earlier scores", typeof(EarlierScoresPage), GameComponents, "Boards")
+        {
+            Lede = "Best scores from before a board began, under it and never in it.",
+            OtherWords = "older past best scores history previous personal best company",
+            Components = [typeof(EarlierScores)],
+            Records = [typeof(EarlierScore), typeof(PlayerGroups), typeof(PlayerGroup)],
+            WorksWith = WorksWith.TheScript,
+            Picture = EarlierScoresPage.Picture,
+            PictureWidth = 420
+        },
+        new("NewsRow", "News row", typeof(NewsRowPage), GameComponents, "Boards")
+        {
+            Lede = "What one player did: a chart, a score, their place, and when.",
+            OtherWords = "feed activity latest recent news event import passed you",
+            Components = [typeof(NewsRow)],
+            Records = [typeof(NewsEntry), typeof(PlayerCard), typeof(PlayerGroups), typeof(PlayerGroup)],
+            Picture = NewsRowPage.Picture,
+            PictureWidth = 420
+        },
         new("WeekDeck", "Week deck", typeof(WeekDeckPage), GameComponents, "Decks")
         {
             Lede = "A week’s charts, one of them open: a reel of jackets under your thumb on a phone, a ladder of levels beside the board with more room.",
             OtherWords = "song select carousel reel ladder weekly charts picker slider swipe tabs levels",
             Components = [typeof(WeekDeck)],
-            Records = [typeof(DeckKey)],
+            Records = [typeof(DeckKey), typeof(PlayerGroups), typeof(PlayerGroup)],
             WorksWith = WorksWith.TheScript,
             Picture = WeekDeckPage.Picture,
             PictureWidth = 390
@@ -806,7 +908,7 @@ public static class Stories
         {
             Lede = "One chart in a deck: its jacket, how many players, your place, and the sign of whoever you know on it.",
             OtherWords = "jacket tile song button players place sign rival",
-            Records = [typeof(DeckKey)],
+            Records = [typeof(DeckKey), typeof(PlayerGroups), typeof(PlayerGroup)],
             WorksWith = WorksWith.TheScript,
             Picture = DeckKeyPage.Picture,
             PictureWidth = 420
@@ -816,7 +918,7 @@ public static class Stories
             Lede = "A deck as thin bars, one for each chart and as tall as its players.",
             OtherWords = "bars spark line players busy histogram scrubber thumb",
             Components = [typeof(ActivityLine)],
-            Records = [typeof(DeckKey)],
+            Records = [typeof(DeckKey), typeof(PlayerGroups), typeof(PlayerGroup)],
             WorksWith = WorksWith.TheScript,
             Picture = ActivityLinePage.Picture,
             PictureWidth = 390
@@ -826,10 +928,20 @@ public static class Stories
             Lede = "The boards of a deck, side by side. One is open, and the next one comes along with a swipe.",
             OtherWords = "swipe carousel table boards cards slides pages gesture flick",
             Components = [typeof(SwipeBoards)],
-            Records = [typeof(DeckKey)],
+            Records = [typeof(DeckKey), typeof(PlayerGroups), typeof(PlayerGroup)],
             WorksWith = WorksWith.TheScript,
             Picture = SwipeBoardsPage.Picture,
             PictureWidth = 390
+        },
+        new("MonthDeck", "Month deck", typeof(MonthDeckPage), GameComponents, "Decks")
+        {
+            Lede = "The month’s boards as keys, each with your place on it and who leads.",
+            OtherWords = "monthly combined singles doubles co-op tabs switch boards place leader",
+            Components = [typeof(MonthDeck)],
+            Records = [typeof(MonthKey)],
+            WorksWith = WorksWith.TheScript,
+            Picture = MonthDeckPage.Picture,
+            PictureWidth = 420
         },
         new("ProgressBar", "Progress bar", typeof(ProgressBarPage), GameComponents, "Progress")
         {

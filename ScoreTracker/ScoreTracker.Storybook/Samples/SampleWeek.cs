@@ -27,6 +27,12 @@ public static class SampleWeek
     public static readonly IReadOnlyList<DeckKey> KeysOfRivals = Keys.Select(key => OfTheRivals.Contains(key.Id)
         ? key with { Players = Math.Min(key.Players, 3), YourPlace = key.YourPlace == null ? null : 1, Hint = null } : key with { Players = 0, Sign = PlayerMark.None, Country = null, YourPlace = null, Hint = null, Off = true }).ToArray();
 
+    public static readonly PlayerGroups OnlyRivals = new([new PlayerGroup("rivals", Rivals)], "rivals");
+
+    public static readonly PlayerGroups EveryoneOrRivals = new([new PlayerGroup("everyone", "Everyone"), .. OnlyRivals.All], "rivals");
+
+    public static readonly IReadOnlyList<DeckKey> KeysInGroups = Keys.Zip(KeysOfRivals, (key, ofRivals) => key with { InGroups = new Dictionary<string, DeckKey> { ["rivals"] = ofRivals } }).ToArray();
+
     public static readonly IReadOnlyList<DeckKey> KeysOnRise = Keys.Where(key => key.Chart.Type != ChartType.CoOp && !key.Daily)
         .Select(key => key with { Chart = key.Chart with { Mix = MixEnum.Rise, Type = key.Chart.Type == ChartType.Double ? ChartType.HalfDouble : key.Chart.Type } }).ToArray();
 

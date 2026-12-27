@@ -32,7 +32,7 @@
   .piu-chips[data-rail]{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding-inline:2.75rem;padding:.5rem .25rem;margin:-.5rem -.25rem;
     mask-image:linear-gradient(90deg,transparent,#000 var(--fade-l,0px),#000 calc(100% - var(--fade-r,28px)),transparent)}
   .piu-chips[data-rail]>.piu-chip{flex:none}
-  @supports (animation-timeline:scroll()){.piu-chips[data-rail]{animation:piu-rail-fade linear both;animation-timeline:scroll(self inline)}}
+  @supports (animation-timeline:scroll()){.piu-chips[data-rail]{animation:piu-rail-fade linear both;animation-timeline:scroll(self inline);animation-range-end:calc(100% + .125px)}}
 }
 .piu-check:not(:has(>.tail),[data-side=end],[data-bare]){grid-template-columns:auto minmax(0,1fr)}
 .piu-check>input:hover:not(:disabled,:checked,[data-mixed]){border-color:color-mix(in srgb,var(--mix-ink) 80%,transparent)}

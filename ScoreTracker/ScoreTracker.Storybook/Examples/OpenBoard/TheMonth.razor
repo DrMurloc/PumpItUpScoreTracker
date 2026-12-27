@@ -1,0 +1,16 @@
+<OpenBoard Title="Combined" Pictures="SampleOpenBoard.Counted" Eyebrow="Week 4 of the month · best 16 count">
+    <Lead>#6<small>of 164</small></Lead>
+    <Story><PlayerFace Player="SamplePlayers.Nightjar" Hidden="true" /><span>Your <b>5</b> entries count for <b>2,881</b> PUMBILITY. Room for 11 more</span></Story>
+    <ChildContent>
+        <Board Rows="SampleOpenBoard.OfTheMonth" Columns="_columns" Count="164" Empty="" aria-label="The month, Combined"><UnderYou><b>472</b> to #5</UnderYou></Board>
+    </ChildContent>
+    <Foot><SignKey Marks="SampleOpenBoard.Marks" Country="@SampleOpenBoard.Country" Flag="@SampleOpenBoard.Flag" /></Foot>
+</OpenBoard>
+
+@code {
+    private static readonly Column<MonthEntry>[] _columns =
+    [
+        new("Level", entry => entry.Level.ToString("N2")) { Drop = 2, Brief = "{0} lvl", Quiet = true },
+        new("PUMBILITY", entry => entry.Points)
+    ];
+}

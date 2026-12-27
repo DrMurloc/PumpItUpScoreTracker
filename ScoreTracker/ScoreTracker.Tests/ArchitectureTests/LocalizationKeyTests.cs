@@ -69,6 +69,15 @@ public sealed class LocalizationKeyTests
         [FeatureToggle.AccountPage] = new[]
         {
             "ScoreTracker/ScoreTracker/Components/Account/"
+        },
+        [FeatureToggle.CommunityMap] = new[]
+        {
+            "ScoreTracker/ScoreTracker/Components/CommunityMap/",
+            "ScoreTracker/ScoreTracker/Pages/CommunityMap/"
+        },
+        [FeatureToggle.OpenBoard] = new[]
+        {
+            "ScoreTracker/ScoreTracker/Components/Weekly/"
         }
     };
 

@@ -1,8 +1,9 @@
 using Microsoft.Extensions.Caching.Memory;
+using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.Web.Services;
 
-public sealed class AccountProofService
+public sealed class AccountProofService : IAccountProofReader
 {
     private static readonly TimeSpan Ttl = TimeSpan.FromMinutes(10);
     private readonly IMemoryCache _cache;

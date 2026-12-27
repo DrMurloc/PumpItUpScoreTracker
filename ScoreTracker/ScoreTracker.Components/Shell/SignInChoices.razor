@@ -94,7 +94,7 @@ else
         : way == SignInWay.Facebook ? L["Connected. New accounts can’t use it"]
         : L["Library: Connected"];
 
-    private static string NameOf(SignInWay way) => way == SignInWay.PiuGame ? "PIUGAME" : way.ToString();
+    public static string NameOf(SignInWay way) => way == SignInWay.PiuGame ? "PIUGAME" : way.ToString();
 
     private RenderFragment? Said => Note == null ? null : @<p class="note">@Note</p>;
 
@@ -102,7 +102,7 @@ else
 
     private static RenderFragment Named(string words, SignInWay way) => @<text>@words<span class="piu-hide">@($" {NameOf(way)}")</span></text>;
 
-    private static RenderFragment Badge(SignInWay way) => @<span class="piu-way" data-way="@way.ToString().ToLowerInvariant()" aria-hidden="true">@(way == SignInWay.PiuGame ? PiuGame : IconArt.Draw(Enum.Parse<IconName>(way.ToString())))</span>;
+    public static RenderFragment Badge(SignInWay way) => @<span class="piu-way" data-way="@way.ToString().ToLowerInvariant()" aria-hidden="true">@(way == SignInWay.PiuGame ? PiuGame : IconArt.Draw(Enum.Parse<IconName>(way.ToString())))</span>;
 
     private static readonly MarkupString PiuGame = new("""<svg class="piu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5 7h-3v6h-4v-6H7z"/><rect x="7" y="18" width="10" height="3" rx="1"/></svg>""");
 }

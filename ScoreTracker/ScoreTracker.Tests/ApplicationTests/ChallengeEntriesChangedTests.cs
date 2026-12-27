@@ -77,7 +77,7 @@ public sealed class ChallengeEntriesChangedTests
 
         _weekly = new WeeklyTournamentSaga(charts.Object, _weeklyBoard.Object, ratings.Object,
             NullLogger<WeeklyTournamentSaga>.Instance, Mock.Of<IUserReader>(), _bus.Object, FakeDateTime.At(Now).Object,
-            Mock.Of<IRandomNumberGenerator>(), new MemoryCache(new MemoryCacheOptions()));
+            Mock.Of<IRandomNumberGenerator>(), new MemoryCache(new MemoryCacheOptions()), new FinishedWeeks(new MemoryCache(new MemoryCacheOptions())));
         _daily = new DailyStepSaga(_dailyBoard.Object, charts.Object, ratings.Object, currentUser.Object,
             FakeDateTime.At(Now).Object, Mock.Of<IRandomNumberGenerator>(), Mock.Of<IUserReader>(), _bus.Object,
             NullLogger<DailyStepSaga>.Instance);
@@ -187,7 +187,7 @@ public sealed class ChallengeEntriesChangedTests
     {
         _deletions.Setup(d => d.Delete(PlayerOne, It.IsAny<ContributionDeletionItems>(), It.IsAny<CancellationToken>()))
             .Callback(() => _log.Add("deleted")).Returns(Task.CompletedTask);
-        var consumer = new ContributionsDeletionConsumer(_deletions.Object, _bus.Object);
+        var consumer = new ContributionsDeletionConsumer(_deletions.Object, _bus.Object, new FinishedWeeks(new MemoryCache(new MemoryCacheOptions())));
 
         await consumer.Consume(Message(new ContributionsDeletionRequestedEvent(PlayerOne,
             ContributionDeletionItems.WeeklyAndDailyStep)));
@@ -204,7 +204,7 @@ public sealed class ChallengeEntriesChangedTests
     {
         var others = Enum.GetValues<ContributionDeletionItems>().Where(i => i != ContributionDeletionItems.WeeklyAndDailyStep
                 && !i.HasFlag(ContributionDeletionItems.WeeklyAndDailyStep)).ToArray();
-        var consumer = new ContributionsDeletionConsumer(_deletions.Object, _bus.Object);
+        var consumer = new ContributionsDeletionConsumer(_deletions.Object, _bus.Object, new FinishedWeeks(new MemoryCache(new MemoryCacheOptions())));
 
         foreach (var item in others)
             await consumer.Consume(Message(new ContributionsDeletionRequestedEvent(PlayerOne, item)));

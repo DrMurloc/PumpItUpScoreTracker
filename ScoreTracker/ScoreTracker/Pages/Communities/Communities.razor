@@ -11,12 +11,20 @@
 @using ScoreTracker.PlayerProgress.Contracts.Queries
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.ValueTypes
+@using ScoreTracker.Web.Components.CommunityMap
 @using ScoreTracker.Web.Components.Leaderboards
 @using ScoreTracker.Web.Services.Contracts
 @using System.Web
 @using Microsoft.Extensions.Options
 @using ScoreTracker.Data.Configuration
 @inject IOptions<DiscordConfiguration> DiscordConfig
+
+@if (_isNew)
+{
+    <CommunityMapPage Place="@_place"></CommunityMapPage>
+    return;
+}
+
 <PageTitle>@L["Communities"]</PageTitle>
 
 <style>
@@ -508,6 +516,9 @@
 @inject FeatureGate Features;
 @code {
 
+    private bool _isNew;
+    private string? _place;
+
     private string BotInviteUrl => DiscordBotInvite.UrlFor(DiscordConfig.Value.ClientId);
 
     private IEnumerable<CommunityOverviewRecord> _communities = Array.Empty<CommunityOverviewRecord>();
@@ -663,6 +674,13 @@
 
     protected override async Task OnInitializedAsync()
     {
+        _isNew = Features.IsOn(FeatureToggle.CommunityMap);
+        if (_isNew)
+        {
+            _place = HttpUtility.ParseQueryString(new Uri(NavManager.Uri).Query)["place"];
+            return;
+        }
+
         _currentUser = CurrentUser.IsLoggedIn ? CurrentUser.User : null;
         _communities = (await Mediator.Send(new GetPublicCommunitiesQuery())).ToArray();
         _countryImages = (await Users.GetCountries()).ToDictionary(c => c.Name, c => c.ImagePath);

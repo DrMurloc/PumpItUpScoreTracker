@@ -19,6 +19,9 @@ internal sealed class TheirYear
         Year = year;
         Phoenix = year.Player.Scores.Mixes.GetValueOrDefault(MixEnum.Phoenix) ?? NothingOnPhoenix;
         OnPhoenixAlone = new YearOnPhoenix(year, Phoenix);
+        PhoenixThisYear = TheStart.IsNew(year.Player) || OnPhoenixAlone.PlaysOfThisYear.Count == Phoenix.Plays.Count
+            ? Phoenix
+            : new PlayerOnMix(MixEnum.Phoenix, OnPhoenixAlone.PlaysOfThisYear, Phoenix.PassedCharts);
         DaysOnPhoenix2 = Clock.DaysOf(Phoenix2.DatedPlays);
         DaysOnEither = Clock.DaysOf(Phoenix2.DatedPlays.Concat(Phoenix.DatedPlays));
         OldCharts = Share.Of(Phoenix2.PassedCharts.Values.ToArray(), passed => Phoenix.HasPassed(passed.Chart));
@@ -43,6 +46,8 @@ internal sealed class TheirYear
     public PlayerOnMix Phoenix2 => Year.Phoenix2;
 
     public PlayerOnMix Phoenix { get; }
+
+    public PlayerOnMix PhoenixThisYear { get; }
 
     public IReadOnlyList<PlayerOnMix> OnAKeyboard { get; }
 
@@ -78,7 +83,7 @@ internal sealed class TheirYear
 
     public bool IsOnPhoenix2 => ChartsThisYearOn(Phoenix2) > 0;
 
-    public int ChartsOnAPad => ChartsThisYearOn(Phoenix2) + ChartsThisYearOn(Phoenix);
+    public int ChartsOnAPad => ChartsThisYearOn(Phoenix2) + ChartsThisYearOn(PhoenixThisYear);
 
     public bool IsOnRiseAlone => ChartsOnAPad == 0 && OnAKeyboard.Count > 0;
 

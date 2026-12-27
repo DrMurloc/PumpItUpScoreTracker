@@ -13,30 +13,25 @@ public abstract class DeckPart : ComponentBase
 
     [Parameter]
     [EditorRequired]
-    [Says("The charts, in the order they lie in. The parts of a deck take the same list.")]
-    public IReadOnlyList<DeckKey> Keys { get; set; } = [];
-
-    [Parameter]
-    [EditorRequired]
-    [Says("The `Id` of the chart that’s open. Without one it’s the first.")]
+    [Says("The `Id` of the one that’s open. Without one it’s the first.")]
     public string? Open { get; set; }
 
     [Parameter]
-    [Says("Another chart has come to rest. A page without a connection hears it as the event `chartopened`, with `detail.open`.")]
+    [Says("Another one has come to rest. A page without a connection hears it as the event `chartopened`, with `detail.open`.")]
     public EventCallback<string> OpenChanged { get; set; }
 
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
-    protected string? Shown => Keys.FirstOrDefault(key => key.Id == Open)?.Id ?? Keys.FirstOrDefault()?.Id;
+    protected abstract IEnumerable<string> Ids { get; }
+
+    protected string? Shown => Ids.FirstOrDefault(id => id == Open) ?? Ids.FirstOrDefault();
 
     protected int? HeardOf => RendererInfo.IsInteractive ? _heard : null;
 
-    protected string SelectedOf(DeckKey key) => key.Id == Shown ? "true" : "false";
+    protected string SelectedOf(string id) => id == Shown ? "true" : "false";
 
-    protected int StopOf(DeckKey key) => key.Id == Shown ? 0 : -1;
-
-    protected static string LooksOf(DeckKey key) => key.Off ? "off" : key.Players == 0 ? "none" : "some";
+    protected int StopOf(string id) => id == Shown ? 0 : -1;
 
     protected Task Heard(ChartOpenedEventArgs e)
     {

@@ -2214,6 +2214,10 @@ namespace ScoreTracker.Data.Migrations
                         .HasColumnType("nvarchar(max)")
                         .HasDefaultValue("https://piuimages.arroweclip.se/avatars/4f617606e7751b2dc2559d80f09c40bf.png");
 
+                    b.Property<string>("State")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
                     b.HasKey("Id");
 
                     b.ToTable("User", "scores");
@@ -4140,18 +4144,32 @@ namespace ScoreTracker.Data.Migrations
                     b.ToTable("Recap", "scores");
                 });
 
-            modelBuilder.Entity("ScoreTracker.Recaps.Infrastructure.Entities.RecapMorningEntity", b =>
+            modelBuilder.Entity("ScoreTracker.Recaps.Infrastructure.Entities.RecapPartEntity", b =>
                 {
                     b.Property<string>("Edition")
                         .HasMaxLength(32)
                         .HasColumnType("nvarchar(32)");
 
-                    b.Property<byte[]>("Morning")
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsCompared")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MadeBy")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("Part")
                         .HasColumnType("varbinary(max)");
 
-                    b.HasKey("Edition");
+                    b.Property<DateTimeOffset>("WorkedOutAt")
+                        .HasColumnType("datetimeoffset");
 
-                    b.ToTable("RecapEdition", "scores");
+                    b.HasKey("Edition", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RecapPart", "scores");
                 });
 
             modelBuilder.Entity("ScoreTracker.Rivals.Infrastructure.Entities.RivalBlockEntity", b =>
@@ -5217,15 +5235,6 @@ namespace ScoreTracker.Data.Migrations
                     b.HasOne("ScoreTracker.Randomizer.Infrastructure.Entities.RandomizerDrawEntity", null)
                         .WithMany()
                         .HasForeignKey("DrawId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("ScoreTracker.Recaps.Infrastructure.Entities.RecapMorningEntity", b =>
-                {
-                    b.HasOne("ScoreTracker.Recaps.Infrastructure.Entities.RecapEditionEntity", null)
-                        .WithOne()
-                        .HasForeignKey("ScoreTracker.Recaps.Infrastructure.Entities.RecapMorningEntity", "Edition")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

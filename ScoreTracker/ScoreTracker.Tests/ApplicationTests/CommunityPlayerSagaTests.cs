@@ -13,6 +13,7 @@ using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.TestData;
+using ScoreTracker.Tests.TestHelpers;
 using Xunit;
 using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
@@ -32,7 +33,8 @@ public sealed class CommunityPlayerSagaTests
     {
         _currentUser.SetupGet(u => u.IsLoggedIn).Returns(true);
         _currentUser.SetupGet(u => u.User).Returns(new UserBuilder().WithId(Caller).Build());
-        return new CommunityPlayerSaga(_communities.Object, _currentUser.Object, _scores.Object, _charts.Object);
+        return new CommunityPlayerSaga(ACommunityMap.FinderOver(_communities, _currentUser), _currentUser.Object,
+            _scores.Object, _charts.Object);
     }
 
     private void GivenCommunity(CommunityPrivacyType privacy, params Guid[] members)

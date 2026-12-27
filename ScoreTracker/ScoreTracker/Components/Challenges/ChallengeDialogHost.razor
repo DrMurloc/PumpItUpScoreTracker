@@ -68,7 +68,7 @@
                     </MudSelect>
                 }
             </div>
-            @if (!_recordIsDaily)
+            @if (!_recordIsDaily && !OnTheOpenBoard)
             {
                 <div class="mt-3">
                     @if (_recordPhoto == null)
@@ -152,6 +152,8 @@
 @code {
     [Parameter] public MixEnum Mix { get; set; } = MixEnum.Phoenix;
 
+    [Parameter] public bool OnTheOpenBoard { get; set; }
+
     private static readonly DialogOptions _dialogOptions = new()
         { FullWidth = true, MaxWidth = MaxWidth.ExtraSmall, CloseOnEscapeKey = true };
 
@@ -210,8 +212,8 @@
     {
         if (!firstRender) return;
         _selfRef = DotNetObjectReference.Create(this);
-        await JS.InvokeVoidAsync("challengeBoard.register", _selfRef);
-        if (CurrentUser.IsLoggedIn)
+        await JS.InvokeVoidAsync(OnTheOpenBoard ? "weeklyCharts.register" : "challengeBoard.register", _selfRef);
+        if (CurrentUser.IsLoggedIn && !OnTheOpenBoard)
         {
             _communityIds = await CommunityGlow.GetMyCommunityMemberIds();
             _rivalIds = await CommunityGlow.GetMyRivalIds(Mix);

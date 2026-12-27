@@ -119,7 +119,7 @@ public sealed class CountedBoardsHandlerTests
         var monthly = new WeeklyTournamentSaga(_charts.Object, weekly.Object, Mock.Of<IPlayerStatsReader>(),
             NullLogger<WeeklyTournamentSaga>.Instance, Mock.Of<IUserReader>(), Mock.Of<MassTransit.IBus>(),
             FakeDateTime.At(new DateTimeOffset(2026, 12, 22, 20, 0, 0, TimeSpan.Zero)).Object,
-            Mock.Of<IRandomNumberGenerator>(), new MemoryCache(new MemoryCacheOptions()));
+            Mock.Of<IRandomNumberGenerator>(), new MemoryCache(new MemoryCacheOptions()), new FinishedWeeks(new MemoryCache(new MemoryCacheOptions())));
 
         var row = Assert.Single((await monthly.Handle(new GetMonthlyLeaderboardQuery(mix), CancellationToken.None)).Rows);
         var week = Assert.Single(await _handler.Handle(new GetCountedWeeksQuery(mix, _player.Id), CancellationToken.None));

@@ -55,9 +55,9 @@ several songs, charts, artists or types and two fit it alike, it MUST be the fir
 
 ### Requirement: Y26-002 The cover names the player and every game of their year
 The cover MUST read "PIU Scores presents", "2026" and the player's name, then every mix they have a score on this
-year, older ones included, the one with the most charts first, and a button that leads on: "Step on", on a dance pad.
-For a player who only played Rise this year, and for one whose year is The Crossover, it MUST be a keyboard with
-"Press on".
+year, older ones included, the one with the most charts this year first, where an old collection on Phoenix (see
+Y26-023) counts only when there is nothing else, and a button that leads on: "Step on", on a dance pad. For a player
+who only played Rise this year, and for one whose year is The Crossover, it MUST be a keyboard with "Press on".
 
 #### Scenario: two games
 - **GIVEN** PlayerTwo has scores on 210 charts on Phoenix 2 and 64 on Phoenix this year
@@ -69,7 +69,7 @@ The slide MUST be shown to a player of Phoenix 2 with 50 or more charts passed o
 more dated plays on Phoenix 2 since their last one on Phoenix. Where one of the two games has no dated play of theirs,
 the passes MUST be enough. It MUST say how many passed charts they left behind and "Phoenix 2 started you at zero.",
 and MUST name the day and the chart of their last dated play on Phoenix when there is one and Phoenix 2 still has the
-chart, with the year when it wasn't 2026.
+chart, with the year when it was before 2026.
 
 #### Scenario: a last song that's gone
 - **GIVEN** PlayerThree has passed 415 charts on Phoenix, and their last dated play there was on a chart Phoenix 2 doesn't have
@@ -102,7 +102,7 @@ tell them from older ones and they are ten or more, unless its other lines have 
 | The Comeback | how many days they were away from both Phoenixes, the day they were back, and their plays on both since |
 | The Climb | the level they started at and the one they finished at; for a year on Phoenix alone, their competitive level then and now, to one decimal |
 | The Marathon | "You were on a pad {0} days." |
-| The Debut | "Your story here starts this year.", with their first dated play on Phoenix 2 and its day, unless they have a dated play from before it on Phoenix or on Rise; or "This is the year you really got going." |
+| The Debut | "Your story here starts this year.", with their first dated play on Phoenix 2 and its day, unless they have a dated play from before it on Phoenix or on Rise; or "This is the year you really got going."; and for a year on Rise alone which player they were to bring Rise scores (see Y26OTHER-008) |
 | The Cameo | how many songs they stopped by Phoenix 2 for, in how many sessions when any is dated; and from 20 Phoenix passes on, how many of those say they know their way around |
 | The Holdout | "Phoenix 2 came out. You stayed.", and their plays on Phoenix since and over how many days, or the day they were last seen there |
 | The Last Dance | the month they were last seen on Phoenix, "before Phoenix 2 came out" for a day before 25 June 2026 and "just as Phoenix 2 came out" from then on; and from ten charts on, "{0} passed charts, right where you left them." |
@@ -168,10 +168,11 @@ Perfect, a Great or a Good. Of more than 1,000 tries on it the last 1,000 MUST b
 
 ### Requirement: Y26-009 The older mixes, in one of three forms
 The slide MUST take the first form in the table that fits. The older mixes are those before Phoenix that Phoenix 2
-still has a song from, The 1st Dance Floor to XX, and a song MUST count for the mix it first appeared in. The pair of
-songs MUST come from one day on Phoenix 2: the day's first song from the oldest mix and its first from the newest,
-on the day where those lie most years apart, then where they were played closest together. The first and the last form
-MUST tell such a pair too, from eight years apart; how many minutes lay between MUST be told when it was 90 or fewer.
+still has a song from, The 1st Dance Floor to XX, and a song MUST count for the mix it first appeared in. An old
+collection on Phoenix (see Y26-023) MUST NOT count, except a new player's. The pair of songs MUST come from one day on
+Phoenix 2: the day's first song from the oldest mix and its first from the newest, on the day where those lie most
+years apart, then where they were played closest together. The first and the last form MUST tell such a pair too, from
+eight years apart; how many minutes lay between MUST be told when it was 90 or fewer.
 
 | Form | When | It says |
 |---|---|---|
@@ -195,7 +196,8 @@ or more there. With a title it MUST name the highest, how many of the mix's co-o
 players with a [CO-OP] title got that far, or how many there are when it's the first. Without one it MUST say how many
 co-ops they've passed, how many there are, and how many points of CO-OP Rating the first title is away (see
 RATING-006). It MUST show every rung of the ladder with how many players reached it, and how many co-ops for two,
-three, four and five people the player has passed.
+three, four and five people the player has passed. The title and the CO-OP Rating MUST be those they have when the
+recap is worked out.
 
 #### Scenario: before the first title
 - **GIVEN** PlayerThirteen has passed five co-ops on Phoenix 2, holds no [CO-OP] title, and their CO-OP Rating is 640
@@ -233,8 +235,8 @@ Perfect Games and the hardest chart. Each list MUST show up to 24 charts and say
 
 ### Requirement: Y26-013 What backs up the card
 The card MUST take three lines from the table, going down it in order and adding what each row gives for as long as it
-says, skipping what Y26-014 keeps off. How many people have an achievement MUST be read as of the last daily run (see
-DECK-005).
+says, skipping what Y26-014 keeps off. How many people have an achievement MUST be counted when the recap is worked out
+(see DECK-028).
 
 | Order | The line | Taken |
 |---|---|---|
@@ -399,14 +401,15 @@ The slide MUST read "{0} of 115 are yours." from three up and "115 things to fin
 type, kind of year, badges and achievements. It MUST show all 115, 16 types, 13 kinds of year, 43 badges and 43
 achievements, from the one most people have to the one fewest do, the player's lit, each with how many have it, out of
 how many, and who has it among the people the player knows, as far as the viewer may see them (see DECK-014). Choosing
-one MUST open its page (see Y26-022). How many it's out of MUST be as the table says. A player whose recap was worked
-out after the daily run (see DECK-021) MUST count with what they have by then, and a second account (see DECK-010) in
-place of the first. Its pictures MUST NOT load before the viewer gets near it.
+one MUST open its page (see Y26-022). How many it's out of MUST be as the table says. The player MUST count with what
+their own recap says they have, and a second account (see DECK-010) in place of the first. Its pictures MUST NOT load
+before the viewer gets near it.
 
 One of them MUST be open at a time. A swipe, the wheel, the arrow keys, Page Up, Page Down and a press on the scale
-beside them MUST lead through them, and the deck MUST go on only at either end. One of the four kinds alone MUST be
-there to choose. Folding, unfolding and turning the screen MUST keep the open one, and closing a page MUST lead back to
-it, also when the page was reloaded in between.
+beside them MUST lead through them, and the deck MUST go on only at either end. One notch of the wheel at the title
+MUST open the first of them, and one at the first MUST lead back to the title. One of the four kinds alone MUST be
+there to choose. Folding, unfolding and turning the screen MUST keep the open one, and closing a page MUST lead back
+to it, also when the page was reloaded in between.
 
 | Things | Out of |
 |---|---|
@@ -457,12 +460,13 @@ They MUST be counted like this, on the slide and on the page behind it:
 | plates | every pass with one, which leaves out Rise's marks; for a player who only played Rise, its three marks alone: Perfect Game, Full Combo and No Miss |
 
 An old collection isn't this year's. When nobody can tell a player's scores of this year on Phoenix from older ones
-(see Y26TYPE-017), their plays there without a date that came in on the first such day of the year MUST NOT count; what
-came in later MUST. A new player (see Y26OTHER-001) keeps them all, but "More than {0} of players." MUST go by
-everybody's steps without them, the new player's own too.
+(see Y26TYPE-017), what came in there without a date on the first such day of the year MUST NOT count, and neither
+MUST what came in on a later one that brought more than 50 for each day since the one before, more than anybody
+passes; what came in on any other day MUST. A new player (see Y26OTHER-001) keeps them all, but "More than {0} of
+players." MUST go by everybody's steps without them, the new player's own too.
 
 #### Scenario: a collection from years before
-- **GIVEN** PlayerThirty was last rated on Phoenix in May 2024, saved 2,000 passes there without a date on 3 February 2026 and 40 more on 20 June, and has 12 plays on Phoenix 2
+- **GIVEN** PlayerThirty was last rated on Phoenix in May 2024, saved one pass there without a date on 19 January 2026, 2,000 on 3 February and 40 more on 20 June, and has 12 plays on Phoenix 2
 - **WHEN** their year is counted
 - **THEN** it has 52 plays
 

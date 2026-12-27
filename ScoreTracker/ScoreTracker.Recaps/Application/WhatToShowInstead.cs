@@ -5,7 +5,7 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Recaps.Application;
 
-internal sealed class WhatToShowInstead(EverybodyReader reader, IRecapRepository recaps, IDateTimeOffsetAccessor dateTime)
+internal sealed class WhatToShowInstead(RecapReader reader, IRecapRepository recaps, IDateTimeOffsetAccessor dateTime)
 {
     public async Task<InPlaceOfARecap> OfTheRecapOf(Guid userId, RecapEdition edition, CancellationToken cancellationToken)
     {

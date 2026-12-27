@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Communities.Contracts;
@@ -189,14 +191,14 @@ namespace ScoreTracker.Communities.Infrastructure
         public async Task RemoveMembership(Name communityName, Guid userId, CancellationToken cancellationToken)
         {
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-            var communityId = await FindCommunityId(database, communityName, cancellationToken);
-            if (communityId == null) return;
+            var name = communityName.ToString();
+            var community = await database.Set<CommunityEntity>().Where(c => c.Name == name)
+                .Select(c => new { c.Id, c.OwningUserId }).FirstOrDefaultAsync(cancellationToken);
+            if (community == null || community.OwningUserId == userId) return;
 
             var banned = nameof(CommunityRole.Banned);
-            var creator = nameof(CommunityRole.Creator);
             var rows = await database.Set<CommunityMembershipEntity>()
-                .Where(m => m.CommunityId == communityId.Value && m.UserId == userId
-                                                              && m.Role != banned && m.Role != creator)
+                .Where(m => m.CommunityId == community.Id && m.UserId == userId && m.Role != banned)
                 .ToArrayAsync(cancellationToken);
             if (rows.Length == 0) return;
 
@@ -256,7 +258,7 @@ namespace ScoreTracker.Communities.Infrastructure
         async Task<IEnumerable<CommunityOverviewRecord>> ICommunityReader.GetUserCommunities(Guid userId,
             CancellationToken cancellationToken)
         {
-            return await GetCommunities(userId, cancellationToken);
+            return (await GetCommunities(userId, cancellationToken)).Where(c => !c.IsBigRegionOrState).ToArray();
         }
 
         async Task<IEnumerable<OwnedCommunityRecord>> ICommunityReader.GetOwnedCommunities(Guid userId,
@@ -273,19 +275,15 @@ namespace ScoreTracker.Communities.Infrastructure
                         .Count(m => m.CommunityId == c.Id && m.Role == adminRole))).ToArrayAsync(cancellationToken);
         }
 
-        async Task<IReadOnlyList<PlayerMadeCommunity>> ICommunityReader.GetPlayerMadeCommunities(Guid? userId,
+        async Task<IReadOnlyList<PlayerMadeCommunity>> ICommunityReader.GetPlayerMadeCommunities(
             CancellationToken cancellationToken)
         {
             var banned = nameof(CommunityRole.Banned);
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-            var members = database.Set<CommunityMembershipEntity>().Where(m => m.Role != banned);
-            var communities = database.Set<CommunityEntity>()
-                .Where(c => !c.IsRegional && c.Name != SystemCommunityName);
-            if (userId != null)
-                communities = communities.Where(c => members.Any(m => m.CommunityId == c.Id && m.UserId == userId));
-
-            var rows = await (from c in communities
-                join m in members on c.Id equals m.CommunityId
+            var rows = await (from c in database.Set<CommunityEntity>()
+                where !c.IsRegional && c.Name != SystemCommunityName
+                join m in database.Set<CommunityMembershipEntity>() on c.Id equals m.CommunityId
+                where m.Role != banned
                 select new { c.Id, m.UserId }).ToArrayAsync(cancellationToken);
             return rows.GroupBy(r => r.Id)
                 .Select(c => new PlayerMadeCommunity(c.Key, c.Select(r => r.UserId).ToArray()))
@@ -408,6 +406,115 @@ namespace ScoreTracker.Communities.Infrastructure
                 .Select(c => (Guid?)c.Id).FirstOrDefaultAsync(cancellationToken);
         }
 
+        public async Task<Name?> FindPlace(string place, CancellationToken cancellationToken)
+        {
+            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+            var untilLive = Places.NameUntilLive(place);
+            return await database.Set<CommunityEntity>()
+                .Where(c => c.IsRegional && (c.Name == place || c.Name == untilLive))
+                .Select(c => c.Name).FirstOrDefaultAsync(cancellationToken);
+        }
+
+        public async Task FillBigRegions(CancellationToken cancellationToken)
+        {
+            var lies = JsonSerializer.Serialize(Places.All.Where(place => place.BigRegion != null).Select(place => new
+            {
+                Country = place.Name, Region = place.BigRegion, UntilLive = Places.NameUntilLive(place.BigRegion!)
+            }));
+            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+            await database.Database.ExecuteSqlAsync($"""
+                DECLARE @lies TABLE (Country nvarchar(450), Region nvarchar(450), UntilLive nvarchar(450));
+                INSERT INTO @lies SELECT Country, Region, UntilLive FROM OPENJSON({lies})
+                    WITH (Country nvarchar(450), Region nvarchar(450), UntilLive nvarchar(450));
+
+                INSERT INTO [scores].[Community]
+                    ([Id], [Name], [OwningUserId], [PrivacyType], [IsRegional], [DefaultAdminPermissions])
+                SELECT NEWID(), region.UntilLive, {Guid.Empty}, N'Public', 1, {(int)Community.DefaultAdminPermissionsSeed}
+                FROM (SELECT DISTINCT Region, UntilLive FROM @lies) AS region
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM [scores].[Community] AS taken
+                    WHERE taken.[Name] = region.UntilLive OR (taken.[IsRegional] = 1 AND taken.[Name] = region.Region));
+
+                INSERT INTO [scores].[CommunityMembership]
+                    ([Id], [CommunityId], [UserId], [Role], [Permissions], [JoinedAt])
+                SELECT NEWID(), region.[Id], player.[Id], N'Member', 0, {_dateTime.Now}
+                FROM [scores].[User] AS player
+                JOIN @lies AS lies ON lies.Country = player.[CountryName]
+                JOIN [scores].[Community] AS region
+                    ON region.[IsRegional] = 1 AND region.[Name] IN (lies.Region, lies.UntilLive)
+                WHERE EXISTS (
+                    SELECT 1 FROM [scores].[CommunityMembership] AS at_home
+                    JOIN [scores].[Community] AS country ON country.[Id] = at_home.[CommunityId]
+                    WHERE at_home.[UserId] = player.[Id] AND country.[Name] = player.[CountryName]
+                      AND at_home.[Role] <> N'Banned')
+                  AND NOT EXISTS (
+                    SELECT 1 FROM [scores].[CommunityMembership] AS already
+                    WHERE already.[CommunityId] = region.[Id] AND already.[UserId] = player.[Id]);
+                """, cancellationToken);
+        }
+
+        public async Task GivePlacesTheirNames(CancellationToken cancellationToken)
+        {
+            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+            await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+            var communities = await database.Set<CommunityEntity>().ToArrayAsync(cancellationToken);
+            var taken = communities.Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var renamed = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var community in communities.Where(c => !c.IsRegional && Places.Named(c.Name) != null))
+                Rename(community, Enumerable.Range(1, communities.Length + 1)
+                    .Select(again => PlayersCommunity.NamedLike(community.Name, again))
+                    .First(name => !taken.Contains(name)));
+            foreach (var community in communities)
+                if (Places.Of(community.Name, community.IsRegional) is { } place && !taken.Contains(place.Name))
+                    Rename(community, place.Name);
+            if (renamed.Count == 0) return;
+
+            await database.SaveChangesAsync(cancellationToken);
+            await RenameInTheWinsWidgets(database, renamed, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return;
+
+            void Rename(CommunityEntity community, string name)
+            {
+                renamed[community.Name] = name;
+                taken.Remove(community.Name);
+                taken.Add(name);
+                community.Name = name;
+            }
+        }
+
+        private static async Task RenameInTheWinsWidgets(ChartAttemptDbContext database,
+            IReadOnlyDictionary<string, string> renamed, CancellationToken cancellationToken)
+        {
+            var widgets = await database.Database.SqlQuery<WinsWidget>($"""
+                SELECT [Id], [ConfigJson] FROM [scores].[HomePageWidget]
+                WHERE [WidgetType] = 'community-highlights' AND ISJSON([ConfigJson]) = 1
+                """).ToArrayAsync(cancellationToken);
+            foreach (var widget in widgets)
+            {
+                if (JsonNode.Parse(widget.ConfigJson) is not JsonObject config ||
+                    config["communities"] is not JsonArray picked) continue;
+
+                var changed = false;
+                for (var at = 0; at < picked.Count; at++)
+                {
+                    if (picked[at] is not JsonValue pick || !pick.TryGetValue<string>(out var name) ||
+                        !renamed.TryGetValue(name, out var newName)) continue;
+                    picked[at] = newName;
+                    changed = true;
+                }
+
+                if (!changed) continue;
+                var json = config.ToJsonString();
+                await database.Database.ExecuteSqlAsync(
+                    $"UPDATE [scores].[HomePageWidget] SET [ConfigJson] = {json} WHERE [Id] = {widget.Id}",
+                    cancellationToken);
+            }
+        }
+
+        private sealed record WinsWidget(Guid Id, string ConfigJson);
+
         public async Task<Community?> GetCommunityByName(Name communityName, CancellationToken cancellationToken)
         {
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
@@ -518,6 +625,31 @@ namespace ScoreTracker.Communities.Infrastructure
                     (CommunityPermission)r.Permissions);
                 return new MyCommunityRoleRecord(r.Id, r.Name, role, permissions);
             }).ToArray();
+        }
+
+        public async Task<IReadOnlyList<CommunityOnRecord>> GetEverybody(CancellationToken cancellationToken)
+        {
+            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+            var banned = nameof(CommunityRole.Banned);
+            var rows = await (from member in database.Set<CommunityMembershipEntity>()
+                    where member.Role != banned
+                    join community in database.Set<CommunityEntity>() on member.CommunityId equals community.Id
+                    join user in database.User on member.UserId equals user.Id
+                    select new
+                    {
+                        community.Id, community.Name, community.PrivacyType, community.IsRegional,
+                        community.OwningUserId, member.UserId, member.Role, user.IsPublic, user.CountryName, user.State
+                    })
+                .ToArrayAsync(cancellationToken);
+
+            return rows.GroupBy(r => (r.Id, r.Name, r.PrivacyType, r.IsRegional))
+                .Select(c => new CommunityOnRecord(c.Key.Id, Enum.Parse<CommunityPrivacyType>(c.Key.PrivacyType),
+                    new CommunityPeople(c.Key.Name, c.Key.IsRegional, c.Select(r => new CommunityPerson(r.UserId,
+                        Standing(r.UserId, r.OwningUserId,
+                            Enum.TryParse<CommunityRole>(r.Role, out var role) ? role : CommunityRole.Member,
+                            CommunityPermission.None).Role,
+                        r.IsPublic, r.CountryName, r.State == null ? null : UsState.From(r.State))).ToArray())))
+                .ToArray();
         }
 
         private static (CommunityRole Role, CommunityPermission Permissions) Standing(Guid userId,

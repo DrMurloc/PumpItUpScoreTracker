@@ -8,13 +8,13 @@ internal sealed class PeopleTheyKnow
     public PeopleTheyKnow(PlayersYear year, Others others)
     {
         _songsWith = year.Crowd.Together.SongsWithEachOther(year.Person, year.Phoenix2.DatedPlays);
-        Communities = others.EverybodyInTheCommunitiesOf(year).ToArray();
-        _communitiesWith = Communities.SelectMany(community => community.Others).CountBy(member => member.Id)
+        Communities = others.InTheirCommunities().ToArray();
+        _communitiesWith = Communities.SelectMany(community => community.Others).CountBy(member => member.Person)
             .ToDictionary(member => member.Key, member => member.Value);
         ClosestFirst = InOrder(_communitiesWith.Keys);
     }
 
-    public IReadOnlyList<(Guid Id, IReadOnlyList<Member> Others)> Communities { get; }
+    public IReadOnlyList<(Guid Id, IReadOnlyList<YearForOthers> Others)> Communities { get; }
 
     public IReadOnlyList<Guid> ClosestFirst { get; }
 

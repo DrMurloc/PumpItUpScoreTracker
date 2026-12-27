@@ -109,13 +109,14 @@ public sealed class InTheSameSecondTests
     public void SomebodyFinishesASongOnceInASecond()
     {
         var (me, one, other) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
-        var finishes = new FinishedTogether(new[]
-        {
-            (me, A(_airplaneS17, 900_001)), (one, A(_airplaneS17, 900_002, .1)), (one, A(_airplaneD18, 900_003, .2)),
-            (other, A(_airplaneD18, 900_004, .3)), (me, A(_airplaneS17, 900_005, .4)), (one, A(_airplaneS17, 900_006, 1))
-        }.Select(finish => (finish.Item1, finish.Item2.Build())));
+        RecapPlayer Finishing(Guid player, params RecapPlayBuilder[] plays) =>
+            new RecapPlayerBuilder().WithId(player).Played(plays.Select(play => play.Build()));
+        var together = new EverybodyBuilder().With(
+            Finishing(me, A(_airplaneS17, 900_001), A(_airplaneS17, 900_005, .4)),
+            Finishing(one, A(_airplaneS17, 900_002, .1), A(_airplaneD18, 900_003, .2), A(_airplaneS17, 900_006, 1)),
+            Finishing(other, A(_airplaneD18, 900_004, .3))).Build().Crowd.Together;
 
         Assert.Equal(new int?[] { 900_002, 900_004, 900_006 },
-            finishes.OthersAtTheSameMoment(me, A(_airplaneS17, 900_001)).Select(finish => finish.Score));
+            together.OthersAtTheSameMoment(me, A(_airplaneS17, 900_001)).Select(song => song.Finish.Score));
     }
 }

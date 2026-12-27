@@ -28,7 +28,11 @@ public sealed class AccountChanges(
 
     public AccountAnswers Answers { get; private set; } = answers;
 
+    public AccountAnswers Saved => _saved;
+
     public WhatWasSaid? Said { get; private set; }
+
+    public Task EverySaveAsync() => _saving;
 
     public Task ChangeAsync(AccountAnswers to, Func<AccountAnswers, Task> save) => ChangeAsync(to, async answers =>
     {

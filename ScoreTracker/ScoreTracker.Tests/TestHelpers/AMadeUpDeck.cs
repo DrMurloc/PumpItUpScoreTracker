@@ -44,19 +44,18 @@ internal sealed class AMadeUpDeck(params Chart[] chartsOfTheGame)
     {
         var strangers = Enumerable.Range(0, _holders.Values.Concat(_badges.Select(badge => badge.Behind)).DefaultIfEmpty(0).Max())
             .Select(_ => new RecapPlayerBuilder().Played(AMadeUpYear.Charts(1, 1)[0], AMadeUpYear.AMondayEvening).Build()).ToArray();
-        var all = _everybody.WithCharts(chartsOfTheGame).With(strangers).With(player).Build();
-        var crowd = new Crowd(all);
-        var others = new Others(all, crowd, all.Players.ToDictionary(one => one.Id,
-            _ => (IReadOnlyDictionary<Badge2026, MeasuredBadge>)new Dictionary<Badge2026, MeasuredBadge>()), AMadeUpYear.InDecember);
-        var counted = strangers.Select((stranger, i) => (
-            Person: new PlayersNumbers(stranger.Holding(crowd, _badges.Where(badge => i < badge.Behind)
-                .Select(badge => (badge.Badge, WorseThan(badge.Value, badge.Badge))).ToArray()), others, all.BestPasses[MixEnum.Phoenix2]),
-            Achievements: (IReadOnlyDictionary<Achievement2026, Deed>)_holders.Where(held => i < held.Value)
-                .ToDictionary(held => held.Key, _ => new Deed()),
-            Who: new WhoTheyAre(null, Marathon))).ToArray();
-        var morning = new Morning(all, new Compared(all, others, counted.Select(one => one.Person).ToArray()), counted);
-        return new Lines(new TheirYear(player.Holding(crowd, _badges.Select(badge => (badge.Badge, badge.Value)).ToArray())),
-            _type, _what, _achievements, morning);
+        var all = _everybody.WithCharts(chartsOfTheGame).With(strangers).With(player).Build(strangers
+            .Select((stranger, i) => (stranger.Id, Summary: new RecapSummary(false)
+            {
+                Achievements = _holders.Where(held => i < held.Value).ToDictionary(held => held.Key, _ => new Achieved(null, null, null, null))
+            })).ToDictionary(stranger => stranger.Id, stranger => stranger.Summary));
+        var crowd = new Crowd(all.Crowd.Charts, all.Crowd.People)
+        {
+            Ranks = new BadgeRanks(key => _badges.Where(badge => badge.Badge == key).SelectMany(badge => strangers.Take(badge.Behind)
+                .Select(stranger => (stranger.Id, new MeasuredBadge(WorseThan(badge.Value, key), true)))))
+        };
+        var year = player.Holding(crowd, _badges.Select(badge => (badge.Badge, badge.Value)).ToArray());
+        return new Lines(new TheirYear(year), _type, _what, _achievements, new Others(all, year));
     }
 
     public IReadOnlyList<Proof> CardOf(RecapPlayer player, Told? told = null)

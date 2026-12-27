@@ -15,7 +15,7 @@ namespace ScoreTracker.Tests.DomainTests.Year2026;
 
 public sealed class TypesTests
 {
-    private static readonly PumbilityHabit NobodysHabit = new(Array.Empty<IReadOnlyList<PoolPlay>>());
+    private static readonly PumbilityHabit NobodysHabit = new(Array.Empty<PoolStretch[]>());
     private static readonly Chart Single = AMadeUpYear.Charts(1, 17)[0];
     private static readonly Chart CoOp = AMadeUpYear.Charts(1, 2, ChartType.CoOp)[0];
 
@@ -40,18 +40,23 @@ public sealed class TypesTests
 
     private static PlayersYear Holding(RecapPlayer player, EverybodyBuilder everybody, params Badge2026[] badges)
     {
-        return player.Holding(new Crowd(everybody.With(player).Build()), badges.Select(badge => (badge, .5)).ToArray());
+        return player.Holding(everybody.With(player).Build().Crowd, badges.Select(badge => (badge, .5)).ToArray());
     }
 
-    private static BadgeRanks Among(PlayersYear year, params (Badge2026 Badge, int Ahead, int Behind)[] others)
+    private static BadgeRanks Among(params (Badge2026 Badge, int Ahead, int Behind)[] others)
     {
-        return new BadgeRanks(others.SelectMany(badge => Enumerable.Range(0, badge.Ahead + badge.Behind)
-            .Select(i => new RecapPlayerBuilder().Build().Holding(year.Crowd, (badge.Badge, i < badge.Ahead ? .6 : .4)))));
+        return new BadgeRanks(key => others.Where(badge => badge.Badge == key).SelectMany(badge => PeopleWith(.6, badge.Ahead)
+            .Concat(PeopleWith(.4, badge.Behind))));
+    }
+
+    private static IEnumerable<(Guid Person, MeasuredBadge Measured)> PeopleWith(double value, int people)
+    {
+        return Enumerable.Range(0, people).Select(_ => (Guid.NewGuid(), new MeasuredBadge(value, true)));
     }
 
     private static ChosenType? TypeOf(PlayersYear year, params (Badge2026 Badge, int Ahead, int Behind)[] others)
     {
-        return Types.Of(year, Among(year, others), NobodysHabit);
+        return Types.Of(year, Among(others), NobodysHabit);
     }
 
     [Fact]
@@ -203,7 +208,7 @@ public sealed class TypesTests
     public void AnAnthemOpensAQuarterOfTheSessions(double share, bool isBigEnough)
     {
         var player = Playing(60);
-        var year = player.Holding(new Crowd(new EverybodyBuilder().With(player).Build()), (Badge2026.TheNationalAnthem, share));
+        var year = player.Holding(new EverybodyBuilder().With(player).Build().Crowd, (Badge2026.TheNationalAnthem, share));
 
         Assert.Equal(isBigEnough, TypeOf(year)!.Behind != null);
     }
@@ -233,7 +238,7 @@ public sealed class TypesTests
     {
         var year = Holding(Playing(50), Badge2026.WhatsTheOtherPadFor);
 
-        Assert.Equal(worth, Among(year, (Badge2026.WhatsTheOtherPadFor, ahead, behind))
+        Assert.Equal(worth, Among((Badge2026.WhatsTheOtherPadFor, ahead, behind))
             .Of(year, Badge2026.WhatsTheOtherPadFor).Worth, 9);
     }
 
@@ -242,17 +247,17 @@ public sealed class TypesTests
     public void WhoTiesSharesTheBetterPlaceAndWhereLessIsMoreTheLowestIsFirst()
     {
         var year = Holding(Playing(50), Badge2026.WhatsTheOtherPadFor, Badge2026.JustOneCredit);
-        var alike = Enumerable.Range(0, 2).Select(_ => Holding(new RecapPlayerBuilder(), Badge2026.WhatsTheOtherPadFor))
-            .Concat(Enumerable.Range(0, 97).Select(_ => new RecapPlayerBuilder().Build()
-                .Holding(year.Crowd, (Badge2026.WhatsTheOtherPadFor, .4))));
+        var alike = new BadgeRanks(_ => PeopleWith(.5, 2).Concat(PeopleWith(.4, 97)));
 
-        Assert.Equal(new BadgeRank(1, 100), new BadgeRanks(alike).Of(year, Badge2026.WhatsTheOtherPadFor));
-        Assert.Equal(new BadgeRank(4, 10), Among(year, (Badge2026.JustOneCredit, 6, 3)).Of(year, Badge2026.JustOneCredit));
+        Assert.Equal(new BadgeRank(1, 100), alike.Of(year, Badge2026.WhatsTheOtherPadFor));
+        Assert.Equal(new BadgeRank(4, 10), Among((Badge2026.JustOneCredit, 6, 3)).Of(year, Badge2026.JustOneCredit));
     }
 
-    private static PoolPlay[] PoolOf(int plays, int wasted, int onItsCharts)
+    private static PoolStretch[] PoolOf(int plays, int wasted, int onItsCharts, int playsAfter = 0, int wastedAfter = 0, int onItsChartsAfter = 0)
     {
-        return Enumerable.Range(0, plays).Select(i => new PoolPlay(i >= wasted, i < onItsCharts)).ToArray();
+        PoolPlay[] Plays(int all, int wasted, int onItsCharts) =>
+            Enumerable.Range(0, all).Select(i => new PoolPlay(i >= wasted, i < onItsCharts)).ToArray();
+        return PumbilityHabit.InStretches([.. Plays(plays, wasted, onItsCharts), .. Plays(playsAfter, wastedAfter, onItsChartsAfter)]);
     }
 
     [Theory]
@@ -274,10 +279,10 @@ public sealed class TypesTests
     [Trait("Verifies", "Y26TYPE-005")]
     public void EachPlayIsHeldAgainstEverybodysAtTheSamePoint()
     {
-        var everybody = new[] { PoolOf(26, 0, 13).Concat(PoolOf(25, 25, 0)).ToArray() };
+        var everybody = new[] { PoolOf(26, 0, 13, 25, 25, 0) };
 
         Assert.False(new PumbilityHabit(everybody).IsClear(PoolOf(26, 0, 20)));
-        Assert.True(new PumbilityHabit(everybody).IsClear(PoolOf(26, 0, 26).Concat(PoolOf(25, 0, 3)).ToArray()));
+        Assert.True(new PumbilityHabit(everybody).IsClear(PoolOf(26, 0, 26, 25, 0, 3)));
     }
 
     [Fact]
@@ -293,9 +298,9 @@ public sealed class TypesTests
 
         Assert.True(usual.IsClearFor(year));
         Assert.Equal(new ChosenType(PlayerType2026.Collector, Badge2026.ButDoesItCount),
-            Types.Of(year, Among(year), usual));
+            Types.Of(year, Among(), usual));
         Assert.Equal(new ChosenType(PlayerType2026.WildCard, null),
-            Types.Of(year, Among(year), new PumbilityHabit([PumbilityPool.PlaysOnceItIsFull(year.Phoenix2)])));
+            Types.Of(year, Among(), new PumbilityHabit([PumbilityHabit.InStretches(PumbilityPool.PlaysOnceItIsFull(year.Phoenix2))])));
     }
 
     [Fact]
@@ -371,7 +376,7 @@ public sealed class TypesTests
         var lines = new AMadeUpDeck().Lines(player);
 
         var slide = TheirType.Slide(lines.Year, new ChosenType(PlayerType2026.WildCard, null),
-            new PeopleTheyKnow(lines.Year.Year, lines.Morning.Compared.Others), lines.Morning);
+            new PeopleTheyKnow(lines.Year.Year, lines.Others), lines.Others.Everybody);
 
         Assert.Equal(new WhatTheyPlayed(43, 42, 7, 21), slide.WithoutAHabit);
     }
@@ -384,7 +389,7 @@ public sealed class TypesTests
         ChosenType? Now(params Badge2026[] badges)
         {
             var year = Holding(Playing(60), badges);
-            return Types.Of(year, Among(year, (Badge2026.ThisIsntOver, 90, 9), (Badge2026.BeforeItWasCool, 0, 99)),
+            return Types.Of(year, Among((Badge2026.ThisIsntOver, 90, 9), (Badge2026.BeforeItWasCool, 0, 99)),
                 NobodysHabit, wasAGrinder);
         }
 
@@ -400,6 +405,6 @@ public sealed class TypesTests
         var year = Holding(Playing(60), Badge2026.WhatsTheOtherPadFor);
 
         Assert.Equal(PlayerType2026.Specialist,
-            Types.Of(year, Among(year), NobodysHabit, new ChosenType(PlayerType2026.WildCard, null))!.Type);
+            Types.Of(year, Among(), NobodysHabit, new ChosenType(PlayerType2026.WildCard, null))!.Type);
     }
 }

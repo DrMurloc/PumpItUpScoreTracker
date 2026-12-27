@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
@@ -91,6 +92,40 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
     }
 
     [Theory]
+    [Trait("Verifies", "LIB-009")]
+    [MemberData(nameof(Engines))]
+    public async Task OnABoardTheDaysAreItsOwnWhereverItsReaderIs(Engine engine)
+    {
+        foreach (var (zone, exact) in new[] { (Seoul, "26 Nov 2026, 12:00 pm"), (SanFrancisco, "25 Nov 2026, 7:00 pm") })
+        {
+            await OpenAsync(engine, zone, "2026-11-26T20:00:00Z");
+            await SaysAsync(("en-monday", "Monday"), ("ko-monday", "월요일"), ("pt-BR-monday", "segunda"));
+            await SaysAtItsEndAsync("en-night", "yesterday");
+            await SaysAtItsEndAsync("en-morning", "today");
+            Assert.Equal(exact, (await _page.Locator("#en-night").GetAttributeAsync("title"))!.Replace('\u00a0', ' ').Replace('\u202f', ' '));
+        }
+
+        await OpenAsync(engine, Seoul, "2026-12-01T05:10:00Z");
+        await SaysAsync(("en-monday", "24 Nov"), ("en-night", "Wednesday"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-009")]
+    [MemberData(nameof(Engines))]
+    public async Task OnABoardAMomentGoesFromMinutesToHoursToItsDayWhileThePageIsOpen(Engine engine)
+    {
+        await OpenAsync(engine, SanFrancisco, "2026-11-26T05:00:10Z", ticks: true);
+        await SaysAsync(("en-morning", "now"), ("en-night", "2 h ago"));
+
+        foreach (var (minutes, ago) in new[] { (17, "17 min ago"), (43, "1 h ago"), (11 * 60 - 1, "11 h ago"), (1, "today"), (12 * 60, "yesterday"), (24 * 60, "Thursday") })
+        {
+            if (minutes > 1) await _page.Clock.FastForwardAsync((minutes - 1) * 60_000);
+            await _page.Clock.RunForAsync(60_000);
+            await SaysAtItsEndAsync("en-morning", ago);
+        }
+    }
+
+    [Theory]
     [MemberData(nameof(Engines))]
     public async Task ACountdownTicksInItsLastTwoHoursAndSaysWhenItIsOver(Engine engine)
     {
@@ -152,6 +187,8 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
         await _page.GotoAsync("/Lab/Times");
         if (ticks) await _page.Clock.PauseAtAsync(moment);
     }
+
+    private Task SaysAtItsEndAsync(string id, string words) => Expect(_page.Locator($"#{id}")).ToHaveTextAsync(new Regex($"(^|: ){words.Replace(' ', '\u00a0')}$", RegexOptions.None, TimeSpan.FromSeconds(1)));
 
     private async Task SaysAsync(params (string Id, string Words)[] times)
     {

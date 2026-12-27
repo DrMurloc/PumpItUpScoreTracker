@@ -1,0 +1,78 @@
+<style>
+.pg-phone{container:page/inline-size}
+.pg-map{width:100%}
+.pg-map .places{height:13rem!important}
+</style>
+
+<Example Of="typeof(Examples.LightMap.TheWorld)" Title="Every light is a player. Press Europe and come closer, press a community and see where its members live." />
+
+<Section Title="Inside a place">
+    <p>The same lights stand where the countries lie. “World” at the top left, World at the foot and Escape lead back.</p>
+    <Example Of="typeof(Examples.LightMap.InsideAPlace)" />
+</Section>
+
+<Section Title="The states">
+    <p>A state without players is two faint letters, so the country keeps its shape. Whoever hasn’t picked one stands on the mat in the corner.</p>
+    <Example Of="typeof(Examples.LightMap.TheStates)" />
+</Section>
+
+<Section Title="A state with players in each">
+    <p>All 51 of them. Where a name has no room, its letters stand for it, and a screen reader still says the name.</p>
+    <Example Of="typeof(Examples.LightMap.EveryState)" />
+    <Example Of="typeof(Examples.LightMap.EveryStateOnAPhone)" Phone="true" />
+</Section>
+
+<Section Title="With the stats and the days">
+    <p>All three on one page. Another stat or day lights other players, and nobody moves.</p>
+    <Example Of="typeof(Examples.LightMap.Together)" Live="true" />
+</Section>
+
+<Section Title="A community">
+    <p>A line runs to every place its members live in, and there its number is how many. World’s lines go wherever somebody is lit.</p>
+    <Example Of="typeof(Examples.LightMap.ACommunity)" />
+</Section>
+
+<Section Title="A light that waits">
+    <p>Whoever has no place yet finds their light here. Pick one, and it flies there while the map comes as close as that takes.</p>
+    <Example Of="typeof(Examples.LightMap.TheWaitingLight)" Live="true" />
+</Section>
+
+<Section Title="On a phone">
+    <p>A thumb needn’t hit a small place: the nearest one answers.</p>
+    <Example Of="typeof(Examples.LightMap.OnAPhone)" Phone="true" />
+    <Example Of="typeof(Examples.LightMap.TheFirstDay)" Title="Before anybody has picked a state" />
+</Section>
+
+<Section Title="Every state of a place">
+    <States Min="300">
+        <State Label="At rest">@One()</State>
+        <State Label="Under a mouse">@One(held: "hover")</State>
+        <State Label="Reached by keyboard">@One(held: "focus")</State>
+        <State Label="Picked" Note="the other lights step back">@One("ca")</State>
+        <State Label="A day, and a stat">@One(stat: SampleStat.Titles, ago: 14)</State>
+        <State Label="No connection" Note="when the page needs it"><div class="pg-map" data-offline><LightMap Label="Where people play" Places="Two" World="SampleMap.Everybody" Legend="SampleMap.Legend" ValueChanged="Nothing" /></div></State>
+    </States>
+</Section>
+
+<Section Title="Without the server">
+    <p>Leave <code>InsideChanged</code> and <code>ValueChanged</code> out. A script of the page hears where the reader is and what they picked, hands over the counts of another stat or day, goes to a place, and lets a face come up beside its light. What a page hands over is counts and a face the reader may see, never whose the other lights are.</p>
+    <Snippet Of="LightMap/FromAScript" />
+</Section>
+
+<Section Title="Less motion">
+    <p>Whoever asked for less motion sees every change at once.</p>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div class="pg-map" style="width:390px"><LightMap Label="Where people play" Places="SampleMap.Week" World="SampleMap.Everybody" Communities="SampleMap.Communities" Legend="SampleMap.Legend" /></div>;
+
+    private static IReadOnlyList<LightPlace> Two => Of(SampleStat.Played, null);
+
+    private static IReadOnlyList<LightPlace> Of(SampleStat stat, int? ago) => SampleMap.Places(stat, ago).Where(place => place.Key is "ca" or "oceania").Select(place => place with { Across = place.Key == "ca" ? .25 : .75, Down = .5 }).ToArray();
+
+    private static RenderFragment One(string? picked = null, SampleStat stat = SampleStat.Played, int? ago = null, string? held = null) => @<div class="pg-map" data-held="@held" data-held-part="@(held == null ? null : ".places button")"><LightMap Label="Where people play" Places="@Of(stat, ago)" World="@SampleMap.Everywhere(stat, ago)" Legend="SampleMap.Legend" Value="@picked" Earned="@(stat != SampleStat.Played)" OnADay="@(ago != null)" /></div>;
+
+    private static void Nothing()
+    {
+    }
+}

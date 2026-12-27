@@ -48,7 +48,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
         await Highlights().AddForUserCommunities(eventId, winner, MixEnum.Phoenix, Now, CancellationToken.None);
 
         var visible = await Highlights()
-            .GetVisibleEventIds(requester, new Name[] { "Crew" }, MixEnum.Phoenix, 20, CancellationToken.None);
+            .GetVisibleEventIds(requester, new Name[] { "Crew" }, false, MixEnum.Phoenix, 20, CancellationToken.None);
 
         Assert.Equal(eventId, Assert.Single(visible));
     }
@@ -65,7 +65,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
             CancellationToken.None);
 
         var visible = await Highlights()
-            .GetVisibleEventIds(stranger, new Name[] { "Crew" }, MixEnum.Phoenix, 20, CancellationToken.None);
+            .GetVisibleEventIds(stranger, new Name[] { "Crew" }, false, MixEnum.Phoenix, 20, CancellationToken.None);
 
         Assert.Empty(visible);
     }
@@ -83,7 +83,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
             CancellationToken.None);
 
         var visible = await Highlights()
-            .GetVisibleEventIds(requester, new Name[] { "Alpha", "Beta" }, MixEnum.Phoenix, 20,
+            .GetVisibleEventIds(requester, new Name[] { "Alpha", "Beta" }, false, MixEnum.Phoenix, 20,
                 CancellationToken.None);
 
         Assert.Single(visible);
@@ -102,7 +102,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
         await Highlights().AddForUserCommunities(eventId, winner, MixEnum.Phoenix, Now, CancellationToken.None);
 
         var visible = await Highlights()
-            .GetVisibleEventIds(requester, new Name[] { "Crew" }, MixEnum.Phoenix, 20, CancellationToken.None);
+            .GetVisibleEventIds(requester, new Name[] { "Crew" }, false, MixEnum.Phoenix, 20, CancellationToken.None);
 
         Assert.Single(visible);
     }
@@ -123,7 +123,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
 
         Assert.Equal(1, removed);
         var visible = await Highlights()
-            .GetVisibleEventIds(requester, new Name[] { "Crew" }, MixEnum.Phoenix, 20, CancellationToken.None);
+            .GetVisibleEventIds(requester, new Name[] { "Crew" }, false, MixEnum.Phoenix, 20, CancellationToken.None);
         Assert.Equal(fresh, Assert.Single(visible));
     }
 
@@ -138,7 +138,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
             CancellationToken.None);
 
         var otherMix = await Highlights()
-            .GetVisibleEventIds(requester, new Name[] { "Crew" }, MixEnum.Phoenix2, 20, CancellationToken.None);
+            .GetVisibleEventIds(requester, new Name[] { "Crew" }, false, MixEnum.Phoenix2, 20, CancellationToken.None);
 
         Assert.Empty(otherMix);
     }

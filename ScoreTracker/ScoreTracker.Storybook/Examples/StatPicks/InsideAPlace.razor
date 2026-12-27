@@ -1,0 +1,12 @@
+<StatPicks Label="What lights the map" Items="_europe" Value="SampleStat.Played">
+    <Covers><b>Europe</b>, last 7 days</Covers>
+    <End><TextLink Href="#" Arrow="Arrow.On">Ranking</TextLink></End>
+</StatPicks>
+
+@code {
+    private readonly Choice<SampleStat>[] _europe =
+    [
+        new(SampleStat.Played, "played") { Figure = "99" }, new(SampleStat.Titles, "titles") { Figure = "+100" }, new(SampleStat.Pumbility, "PUMBILITY") { Figure = "+8,709" },
+        new(SampleStat.Passes, "passes") { Figure = "+2,947" }, new(SampleStat.Folders, "folders cleared") { Figure = "+6" }, new(SampleStat.Levels, "levels reached") { Figure = "+22" }
+    ];
+}

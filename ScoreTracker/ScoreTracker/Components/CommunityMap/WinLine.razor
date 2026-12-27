@@ -1,0 +1,31 @@
+@if (Chart != null)
+{
+    <ScoreTracker.Components.DifficultyBubble Chart="Chart" Mix="Mix" />
+    <span><b>@Words</b> · @Chart.Song.Name</span>
+}
+else if (Win.Level(Mix) is { } level)
+{
+    <TitleBadge Name="@level" Mix="Mix" Size="LibrarySize.Small" />
+    <span>@Before<b>@level</b>@After</span>
+}
+else
+{
+    <Icon Name="Win.Picture()" />
+    <span><b>@Words</b></span>
+}
+
+@code {
+    [Parameter] [EditorRequired] public SignificantWin Win { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] public Chart? Chart { get; set; }
+
+    private string Words => Win.InWords(L) is { Length: > 0 } words ? $"{char.ToUpper(words[0])}{words[1..]}" : "";
+
+    private string Reached => L["Communities: Reached {0}"];
+
+    private string Before => Reached.Split("{0}")[0];
+
+    private string After => Reached.Split("{0}") is [_, var after, ..] ? after : "";
+}

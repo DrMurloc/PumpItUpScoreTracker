@@ -292,8 +292,7 @@ Limbo Days don't count, because a low pass wins those.".
 
 ### Requirement: BOARDS-018 What today and this week still offer you
 Above the board a signed-in viewer MUST read the line the table gives, whichever chip is picked, beside when the board
-turns, worded as its own page words it (see WEEKLY-002, DAILY-009), and a link to `/WeeklyCharts`, "Play this week →"
-or "Today's board →".
+turns, worded as WEEKLY-002 and DAILY-017 say, and a link to `/WeeklyCharts`, "Play this week →" or "Today's board →".
 
 | Board | The viewer | The line |
 |---|---|---|

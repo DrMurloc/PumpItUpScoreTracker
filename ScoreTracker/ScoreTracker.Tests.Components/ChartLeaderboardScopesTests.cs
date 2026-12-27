@@ -577,6 +577,29 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         Assert.DoesNotContain("c.png", cut.Markup);
     }
 
+    [Theory]
+    [InlineData("Latin America")]
+    [InlineData("Latin America (Region)")]
+    [Trait("Verifies", "PLACE-009")]
+    [Trait("Verifies", "CHARTLB-001")]
+    public void TheRegionRankingIsOfTheCountryAndNeverOfABigRegion(string bigRegion)
+    {
+        CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
+        CurrentUser.SetupGet(c => c.User).Returns(new User(Guid.NewGuid(), Name.From("ME"), true, null,
+            new Uri("https://example.invalid/me.png"), "Peru"));
+        _mediator.Setup(m => m.Send(It.IsAny<GetMyCommunitiesQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { bigRegion, "Peru" }.Select(name =>
+                new CommunityOverviewRecord(name, CommunityPrivacyType.Public, 50, true, Guid.NewGuid())).ToArray());
+
+        var dialog = RenderDialog(MixEnum.Phoenix2, ChartLeaderboardScopes.LeaderboardScope.Region);
+
+        dialog.WaitForAssertion(() => _mediator.Verify(m => m.Send(
+            It.Is<GetPhoenixRecordsForCommunityQuery>(q => q.CommuityName == "Peru"), It.IsAny<CancellationToken>()),
+            Times.Once));
+        _mediator.Verify(m => m.Send(It.Is<GetPhoenixRecordsForCommunityQuery>(q => q.CommuityName == bigRegion),
+            It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     [Fact]
     [Trait("Verifies", "CHARTLB-001")]
     public void AnUnflaggedChartShowsNoLimboChipAtAll()

@@ -31,7 +31,7 @@ public sealed class LoveLifeTests
                 return (play.Item2 ? run : run.Failed()).Build();
             }));
         var player = new RecapPlayerBuilder().Played(plays).Build();
-        return LoveLife.Of(new PlayersYear(player, new Crowd(new EverybodyBuilder().With(player).Build())), told).Select(song => $"{song.Part}: {song.Song.Name}").ToArray();
+        return LoveLife.Of(new PlayersYear(player, new EverybodyBuilder().With(player).Build().Crowd), told).Select(song => $"{song.Part}: {song.Song.Name}").ToArray();
     }
 
     [Fact]

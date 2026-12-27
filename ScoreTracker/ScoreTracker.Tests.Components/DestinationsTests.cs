@@ -181,8 +181,8 @@ public sealed class DestinationsTests
 
         Assert.Equal(new[]
         {
-            "/Account", "/Account?open=language", "/Account?open=theme", "/Account?open=visibility", "/Account?tab=profile",
-            "/Account?open=data", "/Account?tab=profile", "/Account?tab=signin", "/Account?open=api", "/Account?tab=peers",
+            "/Account", "/Account?open=language", "/Account?open=theme", "/Account?open=visibility", "/Account?open=name",
+            "/Account?open=data", "/Account?tab=profile", "/Account?open=signin", "/Account?open=api", "/Account?open=peers",
             "/Account/Merge"
         }, Addresses(Player));
         Assert.Equal(new[]
