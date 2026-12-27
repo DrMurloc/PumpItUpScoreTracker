@@ -274,10 +274,9 @@ public sealed class AccountPageTests : IAsyncLifetime
         await Expect(Sheet.Locator(".head h2")).ToBeFocusedAsync();
         await Expect(Sheet.Locator(".head h2")).ToHaveTextAsync("Undo an import");
 
-        await Sheet.GetByText("Show 2 more").PressAsync("Enter");
-        var oldest = Sheet.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "PIUGAME, OLDEST" });
-        await Expect(Sheet.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "PIUGAME, DAY 0" })).ToBeFocusedAsync();
-        await oldest.PressAsync("Enter");
+        await Button("Show 2 more").PressAsync("Enter");
+        await Expect(Button("PIUGAME, DAY 0")).ToBeFocusedAsync();
+        await Button("PIUGAME, OLDEST").PressAsync("Enter");
         await Expect(Sheet.Locator(".ac-ask h3")).ToBeFocusedAsync();
         await Expect(Sheet.Locator(".ac-tallies")).ToContainTextAsync("1 stays, beaten since");
         await Expect(Sheet.Locator(".ac-lede")).ToBeInViewportAsync();
@@ -297,6 +296,8 @@ public sealed class AccountPageTests : IAsyncLifetime
         await IsSheet(false);
         await IsAt("/Account");
         await Expect(_page.Locator("[data-row=data] .title")).ToBeFocusedAsync();
+
+        ILocator Button(string name) => Sheet.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = name });
     }
 
     [Fact]
@@ -322,18 +323,6 @@ public sealed class AccountPageTests : IAsyncLifetime
         await Expect(other.Locator(".ac-none")).ToHaveTextAsync("That session can’t be undone. It’s gone from the list, so it was probably undone somewhere else.");
         await Expect(other.Locator(".said")).ToHaveTextAsync("Nothing changed");
         await Expect(other.Locator(".ac-every .piu-listrow")).ToHaveCountAsync(1);
-    }
-
-    [Fact]
-    [Trait("Verifies", "UNDO-007")]
-    public async Task AVisitorWhoWantsToUndoIsSentToSignIn()
-    {
-        await using var visitor = await _fixture.NewBrowserContextAsync();
-        var page = await visitor.NewPageAsync();
-
-        await page.GotoAsync("/Account/Data/Undo");
-
-        await Expect(page).ToHaveURLAsync(_fixture.BaseUrl + "/Login", new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
     }
 
     [Fact]

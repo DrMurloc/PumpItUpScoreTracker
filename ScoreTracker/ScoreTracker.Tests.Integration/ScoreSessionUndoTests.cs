@@ -1,8 +1,10 @@
 using MassTransit;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.CompositionRoot;
 using ScoreTracker.Data.Configuration;
 using ScoreTracker.Data.Persistence;
@@ -12,6 +14,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.ScoreLedger.Contracts;
 using ScoreTracker.ScoreLedger.Contracts.Commands;
 using ScoreTracker.ScoreLedger.Contracts.Queries;
+using ScoreTracker.ScoreLedger.Infrastructure;
 using ScoreTracker.ScoreLedger.Infrastructure.Entities;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -269,7 +272,7 @@ public sealed class ScoreSessionUndoTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "ACCOUNT-022")]
-    public async Task YourDataTakesFourStatementsUndoAnImportOneAndAPickFourHoweverManyChartsItHas()
+    public async Task OpeningYourDataTakesFourStatementsUndoAnImportOneAndAPickFourHoweverManyChartsItHas()
     {
         await Import("small", MixEnum.Phoenix2, "raised 910000");
         await Import("large", MixEnum.Phoenix2, Enumerable.Range(0, 66).Select(i => $"chart-{i} {900_000 + i}").ToArray());
@@ -278,11 +281,13 @@ public sealed class ScoreSessionUndoTests : IAsyncLifetime
         Assert.Equal(1, await StatementsOf(new GetScoreSessionsQuery(_me)));
         Assert.Equal(4, await StatementsOf(new GetScoreSessionUndoChangesQuery(_me, _sessions["small"])));
         Assert.Equal(4, await StatementsOf(new GetScoreSessionUndoChangesQuery(_me, _sessions["large"])));
+        await Mediator.Send(new GetChartsQuery(MixEnum.Phoenix2, IncludeGhosts: true));
+        Assert.Equal(0, await StatementsOf(new GetChartsQuery(MixEnum.Phoenix2, IncludeGhosts: true)));
     }
 
     private async Task<int> StatementsOf<T>(IRequest<T> query)
     {
-        _site.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>().Remove(ScoreLedger.Infrastructure.EFPhoenixRecordsRepository.ScoreCache(_me, MixEnum.Phoenix2, SeasonId.AllTime));
+        _site.GetRequiredService<IMemoryCache>().Remove(EFPhoenixRecordsRepository.ScoreCache(_me, MixEnum.Phoenix2, SeasonId.AllTime));
         _watch.Reads.Clear();
         await Mediator.Send(query);
         return _watch.Reads.Count;
