@@ -63,11 +63,15 @@ function goOnAfterUndo() {
   sheet.querySelector(CONTROL)?.focus({ preventScroll: true });
 }
 
-function askOrAnswer(changes) {
-  for (const { addedNodes, removedNodes } of changes) {
-    for (const added of addedNodes) if (added.matches?.('.ac-ask')) added.scrollIntoView({ block: 'nearest', behavior: CALM.matches ? 'auto' : 'smooth' });
-    for (const gone of removedNodes) if (gone.matches?.('.ac-ask') && isNowhere()) sheet.querySelector('.ac-cards input:checked')?.focus({ preventScroll: true });
-  }
+function goOnWithoutWhatWasPressed(changes) {
+  const isGone = part => changes.some(({ removedNodes }) => [...removedNodes].some(gone => gone.matches?.(part)));
+  if (!open || !isNowhere()) return;
+  if (isGone('.ac-pane')) (wide.matches ? wayTo(open.name) : sheet.querySelector('.head .piu-h2'))?.focus({ preventScroll: true });
+  else if (isGone('.ac-ask')) sheet.querySelector('.ac-cards input:checked')?.focus({ preventScroll: true });
+}
+
+function showTheQuestion(changes) {
+  for (const { addedNodes } of changes) for (const added of addedNodes) if (added.matches?.('.ac-ask')) added.scrollIntoView({ block: 'nearest', behavior: CALM.matches ? 'auto' : 'smooth' });
 }
 
 export function start(account, pageId, sheetId, usual, asked) {
@@ -77,7 +81,7 @@ export function start(account, pageId, sheetId, usual, asked) {
   sheet.addEventListener('close', closed);
   sheet.addEventListener('click', e => { isUndone ||= !!e.target.closest('[data-undo]'); });
   wide.addEventListener('change', turned);
-  watches = [new MutationObserver(dress), new MutationObserver(goOnAfterUndo), new MutationObserver(askOrAnswer)];
+  watches = [new MutationObserver(dress), new MutationObserver(goOnAfterUndo), new MutationObserver(goOnWithoutWhatWasPressed), new MutationObserver(showTheQuestion)];
   watches[0].observe(document.getElementById(pageId), { attributeFilter: ['data-mix'], attributeOldValue: true });
   for (const watch of watches.slice(1)) watch.observe(sheet, { subtree: true, childList: true });
   open = asked ? { ...asked, isAsked: true } : wide.matches ? first : null;
@@ -94,7 +98,6 @@ export function show(setting) {
     pullUp();
     sheet.querySelector(':scope > .body').scrollTop = 0;
   }
-  if (isNowhere()) (wide.matches ? wayTo(open.name) : sheet.querySelector('.head .piu-h2'))?.focus({ preventScroll: true });
 }
 
 export function wear(name) {
