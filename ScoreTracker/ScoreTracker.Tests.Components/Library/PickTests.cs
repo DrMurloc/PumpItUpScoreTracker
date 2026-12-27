@@ -25,7 +25,7 @@ public sealed class PickTests : ComponentTestBase
         get
         {
             var data = new TheoryData<string, bool>();
-            foreach (var part in new[] { "Segmented", "ChoiceChips", "All", "ChoiceCards", "Switch", "Checkbox", "Select", "MixPicker", "RangeSlider", "Tabs", "PicturePick", "RadioList", "LineBoard", "A pull", "StatPicks", "DayBars", "FaceField", "LightMap", "LightMapInside" })
+            foreach (var part in new[] { "Segmented", "ChoiceChips", "All", "ChoiceCards", "Switch", "Checkbox", "Select", "MixPicker", "RangeSlider", "Tabs", "PicturePick", "RadioList", "LineBoard", "A pull", "StatPicks", "DayBars", "FaceField", "LightMap", "LightMapInside", "SessionStrip" })
                 foreach (var atOnce in new[] { true, false }) data.Add(part, atOnce);
             return data;
         }
@@ -56,7 +56,7 @@ public sealed class PickTests : ComponentTestBase
         "A pull" => page.Find(".ends").TriggerEventAsync("onswitched", new SwitchedEventArgs { Ids = ["d", "w"], On = false }),
         "LightMap" => page.Find("[data-hears]").TriggerEventAsync("onlightpicked", new LightPickedEventArgs { Number = 1, To = "ca" }),
         "LightMapInside" => page.Find("[data-hears]").TriggerEventAsync("onlightpicked", new LightPickedEventArgs { Number = 1, Inside = "europe" }),
-        "StatPicks" or "DayBars" or "FaceField" => page.Find("[data-hears]").TriggerEventAsync("onlightpicked", new LightPickedEventArgs { Number = 1, To = part == "StatPicks" ? "w" : "0" }),
+        "StatPicks" or "DayBars" or "FaceField" or "SessionStrip" => page.Find("[data-hears]").TriggerEventAsync("onlightpicked", new LightPickedEventArgs { Number = 1, To = part == "StatPicks" ? "w" : "0" }),
         _ => page.Find("input").ChangeAsync(new ChangeEventArgs { Value = true })
     };
 
@@ -77,6 +77,7 @@ public sealed class PickTests : ComponentTestBase
         "StatPicks" => Drawn<StatPicks<string>>(("Items", Periods), ("Value", "d"), ("ValueChanged", Breaks<string>(atOnce))),
         "DayBars" => Drawn<DayBars>(("Days", SampleLights.Days()), ("ValueChanged", Breaks<int?>(atOnce))),
         "FaceField" => Drawn<FaceField<SampleMember>>(("Players", SampleLights.FourFriends), ("OnPick", Breaks<SampleMember>(atOnce))),
+        "SessionStrip" => Drawn<SessionStrip>(("Bars", SampleSessions.Forty.Bars), ("Value", 39), ("ValueChanged", Breaks<int>(atOnce))),
         "LightMap" => Drawn<LightMap>(("Places", SampleMap.Week), ("World", SampleMap.Everybody), ("Legend", SampleMap.Legend), ("ValueChanged", Breaks<string?>(atOnce))),
         "LightMapInside" => Drawn<LightMap>(("Places", SampleMap.Week), ("World", SampleMap.Everybody), ("Legend", SampleMap.Legend), ("InsideChanged", Breaks<string?>(atOnce))),
         _ => Drawn<Tabs>(("Items", new TabItem[] { new("Scores", "scores"), new("Comments", "comments") }), ("ChildContent", (RenderFragment<string>)(key => builder => builder.AddContent(0, key))), ("ValueChanged", Breaks<string>(atOnce)))

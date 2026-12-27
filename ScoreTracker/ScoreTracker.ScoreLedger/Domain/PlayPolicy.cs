@@ -34,7 +34,8 @@ internal static class PlayPolicy
                 continue;
             }
 
-            if (hasOwnTime && kept.Judgements != null) earlierJudgedPlays.Add(kept);
+            if (hasOwnTime && kept.Judgements != null && kept.OccurredAt >= JudgmentsKeptSince)
+                earlierJudgedPlays.Add(kept);
             if (!kept.IsBroken)
                 passesOutsidePlays.Add(new PassOutsidePlays(kept.ChartId, kept.Score, kept.OccurredAt));
         }
