@@ -5,6 +5,7 @@ using ScoreTracker.Storybook.Pages.Buttons;
 using ScoreTracker.Storybook.Pages.Charts;
 using ScoreTracker.Storybook.Pages.Choices;
 using ScoreTracker.Storybook.Pages.Data;
+using ScoreTracker.Storybook.Pages.Decks;
 using ScoreTracker.Storybook.Pages.Feedback;
 using ScoreTracker.Storybook.Pages.Fields;
 using ScoreTracker.Storybook.Pages.GettingStarted;
@@ -663,6 +664,45 @@ public static class Stories
             Playground = BoardRowPage.Playground,
             Picture = BoardRowPage.Picture,
             PictureWidth = 420
+        },
+        new("WeekDeck", "Week deck", typeof(WeekDeckPage), GameComponents, "Decks")
+        {
+            Lede = "A week’s charts, one of them open: a reel of jackets under your thumb on a phone, a ladder of levels beside the board with more room.",
+            OtherWords = "song select carousel reel ladder weekly charts picker slider swipe tabs levels",
+            Components = [typeof(WeekDeck)],
+            Records = [typeof(DeckKey)],
+            WorksWith = WorksWith.TheScript,
+            Picture = WeekDeckPage.Picture,
+            PictureWidth = 390
+        },
+        new("DeckKey", "Deck key", typeof(DeckKeyPage), GameComponents, "Decks")
+        {
+            Lede = "One chart in a deck: its jacket, how many players, your place, and the sign of whoever you know on it.",
+            OtherWords = "jacket tile song button players place sign rival",
+            Records = [typeof(DeckKey)],
+            WorksWith = WorksWith.TheScript,
+            Picture = DeckKeyPage.Picture,
+            PictureWidth = 420
+        },
+        new("ActivityLine", "Activity line", typeof(ActivityLinePage), GameComponents, "Decks")
+        {
+            Lede = "A deck as thin bars, one for each chart and as tall as its players.",
+            OtherWords = "bars spark line players busy histogram scrubber thumb",
+            Components = [typeof(ActivityLine)],
+            Records = [typeof(DeckKey)],
+            WorksWith = WorksWith.TheScript,
+            Picture = ActivityLinePage.Picture,
+            PictureWidth = 390
+        },
+        new("SwipeBoards", "Swipe boards", typeof(SwipeBoardsPage), GameComponents, "Decks")
+        {
+            Lede = "The boards of a deck, side by side. One is open, and the next one comes along with a swipe.",
+            OtherWords = "swipe carousel table boards cards slides pages gesture flick",
+            Components = [typeof(SwipeBoards)],
+            Records = [typeof(DeckKey)],
+            WorksWith = WorksWith.TheScript,
+            Picture = SwipeBoardsPage.Picture,
+            PictureWidth = 390
         },
         new("ProgressBar", "Progress bar", typeof(ProgressBarPage), GameComponents, "Progress")
         {

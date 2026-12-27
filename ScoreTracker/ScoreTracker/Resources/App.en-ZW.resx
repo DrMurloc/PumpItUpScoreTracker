@@ -691,6 +691,9 @@
   <data name="A quarter of lost runs end with a walk-off." xml:space="preserve">
     <value>A grgrogl mrgl murggrorp morgplgl lurgblub glgrgl a marggro-morg.</value>
   </data>
+  <data name="a rival is on it" xml:space="preserve">
+    <value>a murgmorp urg ap gl</value>
+  </data>
   <data name="A score is a number from 0 to 1,000,000." xml:space="preserve">
     <value>Mrrgl ab morgab 0 malu 1,000,000.</value>
   </data>
@@ -11505,6 +11508,12 @@
   <data name="Some step artists are mislabeled in the wild — we report what the community knows." xml:space="preserve">
     <value>Mrgrgl glorgmagl mrarglmagl mrp plglrglblarg mrp mrp plglgrorp — mrgl mrglmurp rglmorg mrp plglmurgblub mrpgrorp.</value>
   </data>
+  <data name="somebody from your communities is on it" xml:space="preserve">
+    <value>grogmurgl romurg gromurp grglrglplglblub urg ap gl</value>
+  </data>
+  <data name="somebody from {0} is on it" xml:space="preserve">
+    <value>grogmurgl romurg {0} urg ap gl</value>
+  </data>
   <data name="Someone who left" xml:space="preserve">
     <value>Bloop arg rolurg</value>
   </data>
@@ -12568,6 +12577,9 @@
   </data>
   <data name="The way Pass personalizes is being reworked, so this page waits for it rather than explaining the version being replaced." xml:space="preserve">
     <value>Maglplgl urgblargmurmmorg blarg maglmr, mrogl gaal grog blublurg mrp murgablar gaal orlo.</value>
+  </data>
+  <data name="The week’s charts" xml:space="preserve">
+    <value>Mrp grrglmurg murgl</value>
   </data>
   <data name="The Whole Buffet" xml:space="preserve">
     <value>Mrp Grorpro Glorgmrgl</value>
@@ -13879,6 +13891,12 @@
   <data name="Weekly Charts — results and the new lineup" xml:space="preserve">
     <value>Murmmr Murgl — murglurgmorg ro mrp grgl mrglglorg</value>
   </data>
+  <data name="Weekly Charts: Daily" xml:space="preserve">
+    <value>Grgl</value>
+  </data>
+  <data name="Weekly Charts: H. Doubles" xml:space="preserve">
+    <value>M. Groggl</value>
+  </data>
   <data name="weeks" xml:space="preserve">
     <value>grrglmurg</value>
   </data>
@@ -14468,6 +14486,9 @@
   </data>
   <data name="You" xml:space="preserve">
     <value>Blub</value>
+  </data>
+  <data name="You #{0}" xml:space="preserve">
+    <value>Blub #{0}</value>
   </data>
   <data name="You against your level" xml:space="preserve">
     <value>Blub urg gromurp grorpmurm</value>
@@ -15389,6 +15410,9 @@
   </data>
   <data name="YouTube embeds on your session for anyone who wants to watch." xml:space="preserve">
     <value>YouTube grolp ap blub orgab ap ulbog morp murm blomorg.</value>
+  </data>
+  <data name="you’re #{0}" xml:space="preserve">
+    <value>grglargl #{0}</value>
   </data>
   <data name="\* = reclears" xml:space="preserve">
     <value>\* = grrglblubgrgl</value>
@@ -16859,6 +16883,9 @@
   </data>
   <data name="{0}: digits only, no commas." xml:space="preserve">
     <value>{0}: grumborp ub, bo plurgmo.</value>
+  </data>
+  <data name="{0}: nobody yet" xml:space="preserve">
+    <value>{0}: bomorp argl</value>
   </data>
   <data name="{0}: PG Perfect Game · FC Full Combo · NM No Miss" xml:space="preserve">
     <value>{0}: PG Ulboglurg · FC Mrglmr Grombal · NM Bo Glubmar</value>

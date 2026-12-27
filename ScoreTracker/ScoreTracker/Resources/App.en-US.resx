@@ -691,6 +691,9 @@
   <data name="A quarter of lost runs end with a walk-off." xml:space="preserve">
     <value>A quarter of lost runs end with a walk-off.</value>
   </data>
+  <data name="a rival is on it" xml:space="preserve">
+    <value>a rival is on it</value>
+  </data>
   <data name="A score is a number from 0 to 1,000,000." xml:space="preserve">
     <value>A score is a number from 0 to 1,000,000.</value>
   </data>
@@ -11505,6 +11508,12 @@
   <data name="Some step artists are mislabeled in the wild — we report what the community knows." xml:space="preserve">
     <value>Some step artists are mislabeled in the wild — we report what the community knows.</value>
   </data>
+  <data name="somebody from your communities is on it" xml:space="preserve">
+    <value>somebody from your communities is on it</value>
+  </data>
+  <data name="somebody from {0} is on it" xml:space="preserve">
+    <value>somebody from {0} is on it</value>
+  </data>
   <data name="Someone who left" xml:space="preserve">
     <value>Someone who left</value>
   </data>
@@ -12568,6 +12577,9 @@
   </data>
   <data name="The way Pass personalizes is being reworked, so this page waits for it rather than explaining the version being replaced." xml:space="preserve">
     <value>The way Pass personalizes is being reworked, so this page waits for it rather than explaining the version being replaced.</value>
+  </data>
+  <data name="The week’s charts" xml:space="preserve">
+    <value>The week’s charts</value>
   </data>
   <data name="The Whole Buffet" xml:space="preserve">
     <value>The Whole Buffet</value>
@@ -13879,6 +13891,12 @@
   <data name="Weekly Charts — results and the new lineup" xml:space="preserve">
     <value>Weekly Charts — results and the new lineup</value>
   </data>
+  <data name="Weekly Charts: Daily" xml:space="preserve">
+    <value>Daily</value>
+  </data>
+  <data name="Weekly Charts: H. Doubles" xml:space="preserve">
+    <value>H. Doubles</value>
+  </data>
   <data name="weeks" xml:space="preserve">
     <value>weeks</value>
   </data>
@@ -14468,6 +14486,9 @@
   </data>
   <data name="You" xml:space="preserve">
     <value>You</value>
+  </data>
+  <data name="You #{0}" xml:space="preserve">
+    <value>You #{0}</value>
   </data>
   <data name="You against your level" xml:space="preserve">
     <value>You against your level</value>
@@ -15389,6 +15410,9 @@
   </data>
   <data name="YouTube embeds on your session for anyone who wants to watch." xml:space="preserve">
     <value>YouTube embeds on your session for anyone who wants to watch.</value>
+  </data>
+  <data name="you’re #{0}" xml:space="preserve">
+    <value>you’re #{0}</value>
   </data>
   <data name="\* = reclears" xml:space="preserve">
     <value>\* = reclears</value>
@@ -16859,6 +16883,9 @@
   </data>
   <data name="{0}: digits only, no commas." xml:space="preserve">
     <value>{0}: digits only, no commas.</value>
+  </data>
+  <data name="{0}: nobody yet" xml:space="preserve">
+    <value>{0}: nobody yet</value>
   </data>
   <data name="{0}: PG Perfect Game · FC Full Combo · NM No Miss" xml:space="preserve">
     <value>{0}: PG Perfect Game · FC Full Combo · NM No Miss</value>
