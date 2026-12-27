@@ -72,10 +72,11 @@ public sealed class TheYearInNumbersTests
         Assert.Equal(TimeSpan.FromSeconds(seconds), play.Build().TimeWithTheSongOn);
     }
 
-    private static RecapPlayerBuilder WithACollectionOf(int older)
+    private static RecapPlayerBuilder WithACollectionOf(int older, int before = 0)
     {
         RecapPlay Saved(int i, int month, int day) => On(A($"Song {i}")).At(new DateTimeOffset(2026, month, day, 12, 0, 0, TimeSpan.Zero)).WithoutADate();
-        return new RecapPlayerBuilder().Played([.. Enumerable.Range(0, older).Select(i => Saved(i, 7, 20)), Saved(older, 8, 14), On(Slam)], MixEnum.Phoenix);
+        return new RecapPlayerBuilder().Played([.. Enumerable.Range(0, before).Select(i => Saved(100 + i, 2, 1 + i)),
+            .. Enumerable.Range(0, older).Select(i => Saved(i, 7, 20)), Saved(older, 8, 14), On(Slam)], MixEnum.Phoenix);
     }
 
     [Theory]
@@ -93,6 +94,14 @@ public sealed class TheYearInNumbersTests
         Assert.Equal((plays, plays, plays * 1_000, plays), (numbers.Plays(), numbers.Songs, numbers.Steps(), numbers.Grades.Values.Sum()));
         Assert.Equal(50, numbers.PercentOfPlayersWithFewerSteps);
         Assert.Null(DeckOf(new RecapPlayerBuilder().Played([On(Slam).WithoutADate()], MixEnum.Phoenix)).Numbers);
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-023")]
+    public void TheCollectionIsWhatCameInUpToTheDayThatBroughtTheMostAndTheEarlierOfTwoAlike()
+    {
+        Assert.Equal(2, NumbersOf(WithACollectionOf(7, before: 3)).Plays());
+        Assert.Equal(4, NumbersOf(WithACollectionOf(1, before: 2)).Plays());
     }
 
     [Fact]

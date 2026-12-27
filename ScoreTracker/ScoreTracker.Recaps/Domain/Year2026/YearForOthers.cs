@@ -99,7 +99,7 @@ internal sealed record YearForOthers
             PerfectGames = passed.Count(chart => chart.BestScore == RecapPlay.PerfectScore),
             HardPasses = passed.Count(chart => chart.Chart.IsASingleOrDouble() && chart.Chart.Level >= HardLevel),
             Charts = ChartsOf(phoenix2),
-            Finishes = phoenix2.DatedPlays.Select(Finish.Of).ToArray(),
+            Finishes = phoenix2.DatedPlays.Where(play => play.IsFromAnImport).Select(Finish.Of).ToArray(),
             HardFirstPasses = JudgedRuns.HardFirstPassesOf(phoenix2).Select(JudgedRun.Of).ToArray(),
             LostRuns = JudgedRuns.LostRunsOf(phoenix2).Select(JudgedRun.Of).ToArray(),
             FinishedRuns = JudgedRuns.FinishedOf(phoenix2).Select(FinishedRun.Of).ToArray(),

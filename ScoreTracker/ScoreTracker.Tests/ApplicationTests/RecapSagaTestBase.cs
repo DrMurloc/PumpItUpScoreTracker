@@ -38,6 +38,7 @@ public abstract class RecapSagaTestBase
     private protected readonly Mock<IAccountPurgeRepository> _purge = new();
     private protected readonly List<ScoreJournalEntry> _plays = new();
     private protected readonly List<KeptRecord> _records = new();
+    private protected readonly Dictionary<Guid, int> _playsOnRecord = new();
     private protected readonly Dictionary<Guid, (DateTimeOffset At, Recap Recap)> _saved = new();
     private protected readonly Dictionary<Guid, KnownPlayer> _parts = new();
     private protected readonly Dictionary<Guid, DateTimeOffset> _lastSaves = new();
@@ -86,12 +87,21 @@ public abstract class RecapSagaTestBase
         _scores.Setup(s => s.GetPassesBefore(It.IsAny<IReadOnlyCollection<Guid>>(), MixEnum.Phoenix, RecapEditions.Year2026.From,
                 It.IsAny<CancellationToken>()))
             .Returns(() => Streamed(Array.Empty<EarlierPass>()));
+        _scores.Setup(s => s.CountPlays(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IReadOnlyCollection<Guid> players, CancellationToken _) => players.ToDictionary(player => player,
+                player => _playsOnRecord.GetValueOrDefault(player, _plays.Count(play => play.UserId == player))));
         _scores.Setup(s => s.GetOfficialImports(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyCollection<Guid> players, MixEnum _, CancellationToken _) =>
                 _imports.Where(import => players.Contains(import.UserId)).ToArray());
         SavesAreKept();
         _recaps.Setup(r => r.GetPlayers("2026", It.IsAny<CancellationToken>())).ReturnsAsync(() => _parts.Keys.Union(_saved.Keys)
             .ToDictionary(player => player, player => _parts.GetValueOrDefault(player, NoPartYet) with { Summary = SummaryOf(player) }));
+        _recaps.Setup(r => r.MarkAsBehind(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .Callback((Guid player, CancellationToken _) =>
+            {
+                if (_parts.TryGetValue(player, out var part)) _parts[player] = part with { MadeBy = 0 };
+            })
+            .Returns(Task.CompletedTask);
         _recaps.Setup(r => r.Delete("2026", It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .Callback((string _, Guid player, CancellationToken _) =>
             {
@@ -145,7 +155,7 @@ public abstract class RecapSagaTestBase
     private protected void TheSiteStarts(ILogger<RecapSaga>? log = null)
     {
         _kept = new KeptPlayers(_recaps.Object, _scores.Object, _purged);
-        _saga = new RecapSaga(Reader(), new RecapMaker(NullLogger<RecapMaker>.Instance), _kept, _recaps.Object, _scores.Object, _gate,
+        _saga = new RecapSaga(Reader(), new RecapMaker(NullLogger<RecapMaker>.Instance), _kept, _recaps.Object, _gate,
             _busyPlayers, _scheduler.Object, _clock.Object, log ?? NullLogger<RecapSaga>.Instance);
     }
 

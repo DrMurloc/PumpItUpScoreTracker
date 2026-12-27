@@ -63,6 +63,19 @@ public sealed class InPlaceOfARecapTests : RecapSagaTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DECK-004")]
+    [Trait("Verifies", "Y26OTHER-013")]
+    public async Task AnAccountWithMorePlaysThanAnybodyMakesFindsTheSamePageAndNothingOfItIsRead()
+    {
+        _plays.Add(new PlayBuilder().By(Somebody).On(_chart).At(Played));
+        _playsOnRecord[Somebody] = 20_001;
+
+        Assert.Equal(new InPlaceOfARecap.NothingOnRecord(null), await Open());
+
+        VerifyRead(Somebody, Times.Never());
+    }
+
+    [Fact]
     [Trait("Verifies", "Y26OTHER-013")]
     public async Task BeforeTheFirstRunNobodyKnowsWhatAnImportUsuallyBrings()
     {

@@ -109,6 +109,13 @@ internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext>
             : null;
     }
 
+    public async Task MarkAsBehind(Guid userId, CancellationToken cancellationToken)
+    {
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        await database.Set<RecapPartEntity>().Where(p => p.UserId == userId)
+            .ExecuteUpdateAsync(part => part.SetProperty(p => p.MadeBy, 0), cancellationToken);
+    }
+
     public async Task Delete(string edition, Guid userId, CancellationToken cancellationToken)
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);

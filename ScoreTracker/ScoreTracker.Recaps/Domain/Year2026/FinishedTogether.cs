@@ -35,7 +35,7 @@ internal sealed class FinishedTogether
 
     public IReadOnlyList<(Guid Person, Finish Finish)> OthersAtTheSameMoment(Guid person, RecapPlay play)
     {
-        return OthersAtTheSameMoment(person, Finish.Of(play));
+        return play.IsFromAnImport ? OthersAtTheSameMoment(person, Finish.Of(play)) : [];
     }
 
     public IEnumerable<((Guid Person, Finish Finish) One, (Guid Person, Finish Finish) Other)> AtTheVerySameMoment()

@@ -205,10 +205,13 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
         foreach (var ((userId, chartId), score) in best) yield return new EarlierPass(userId, chartId, score);
     }
 
-    public async Task<int> CountPlays(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyDictionary<Guid, int>> CountPlays(IReadOnlyCollection<Guid> userIds,
+        CancellationToken cancellationToken = default)
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
-        return await database.Set<ScoreEventJournalEntity>().CountAsync(e => e.UserId == userId, cancellationToken);
+        return await database.Set<ScoreEventJournalEntity>().Where(e => userIds.Contains(e.UserId)).GroupBy(e => e.UserId)
+            .Select(player => new { player.Key, Plays = player.Count() })
+            .ToDictionaryAsync(player => player.Key, player => player.Plays, cancellationToken);
     }
 
     public async Task<IReadOnlyList<OfficialImportRun>> GetOfficialImports(IReadOnlyCollection<Guid> userIds, MixEnum mix,

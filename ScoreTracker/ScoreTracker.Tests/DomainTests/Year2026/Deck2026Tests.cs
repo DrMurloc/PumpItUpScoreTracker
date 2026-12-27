@@ -40,7 +40,7 @@ public sealed class Deck2026Tests
         Assert.Equal(new RecapDeck(deck.Facts)
         {
             Cover = deck.Cover, Numbers = deck.Numbers, Year = deck.Year, Type = deck.Type, Card = deck.Card, More = deck.More,
-            TheWholeSet = deck.TheWholeSet
+            TheWholeSet = deck.TheWholeSet, KnownFrom = deck.KnownFrom
         }, deck);
     }
 

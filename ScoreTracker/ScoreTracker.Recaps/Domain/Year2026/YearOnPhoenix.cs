@@ -29,10 +29,11 @@ internal sealed class YearOnPhoenix
         SincePhoenix2 = since.Length > 0 ? new PlaysSince(since.Length, year.Clock.DaysOf(since).Count) : null;
         DaysWithAScore = year.Clock.DaysOf(phoenix.Plays);
 
-        var collectionOn = CanTellThisYearFromBefore
+        var withoutADate = phoenix.Plays.Where(play => !play.HasADate).CountBy(play => year.Clock.DayOf(play.At)).ToArray();
+        DateOnly? theCollectionIsIn = CanTellThisYearFromBefore || withoutADate.Length == 0
             ? null
-            : phoenix.Plays.Where(play => !play.HasADate).Select(play => (DateOnly?)year.Clock.DayOf(play.At)).Min();
-        PlaysOfThisYear = phoenix.Plays.Where(play => play.HasADate || year.Clock.DayOf(play.At) != collectionOn).ToArray();
+            : withoutADate.OrderByDescending(day => day.Value).ThenBy(day => day.Key).First().Key;
+        PlaysOfThisYear = phoenix.Plays.Where(play => play.HasADate || !(year.Clock.DayOf(play.At) <= theCollectionIsIn)).ToArray();
     }
 
     public Share OldCharts { get; }

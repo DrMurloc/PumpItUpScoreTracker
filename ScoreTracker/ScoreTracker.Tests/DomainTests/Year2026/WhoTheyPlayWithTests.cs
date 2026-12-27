@@ -91,6 +91,20 @@ public sealed class WhoTheyPlayWithTests
 
     [Fact]
     [Trait("Verifies", "Y26BADGE-022")]
+    [Trait("Verifies", "Y26FEAT-010")]
+    public void OnlyPlaysFromOfficialImportsAreTogetherOnEitherSide()
+    {
+        var play = new RecapPlayBuilder().On(Charts[0]).At(Evening).Build();
+        var sent = play with { IsFromAnImport = false };
+        var (importing, sending) = (new RecapPlayerBuilder().Played([play]).Build(), new RecapPlayerBuilder().Played([sent]).Build());
+        var together = new EverybodyBuilder().WithCharts(Charts).With(importing, sending).Build().Crowd.Together;
+
+        Assert.Equal([importing.Id], together.OthersAtTheSameMoment(Guid.NewGuid(), play).Select(other => other.Person));
+        Assert.Empty(together.OthersAtTheSameMoment(sending.Id, sent));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26BADGE-022")]
     public void ItTakesFiftyDatedPlays()
     {
         var typed = AMadeUpYear.Plays(20, i => Charts[i]).Select(play => play.WithoutADate()).InSessionsOf(100);

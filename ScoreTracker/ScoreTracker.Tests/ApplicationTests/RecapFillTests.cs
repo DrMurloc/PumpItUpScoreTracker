@@ -11,6 +11,7 @@ using ScoreTracker.Recaps.Application;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Contracts.Messages;
 using ScoreTracker.Recaps.Domain;
+using ScoreTracker.Recaps.Domain.Year2026;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.ArchitectureTests;
@@ -415,6 +416,24 @@ public sealed class RecapFillTests : RecapSagaTestBase
         await Delete();
 
         VerifyDeleted(Times.Never());
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-009")]
+    [Trait("Verifies", "DECK-027")]
+    public async Task ADeletionIsWrittenDownBeforeItWaitsForItsTurnSoTheNextStartFindsIt()
+    {
+        await WorkEverybodyOut();
+        _plays.Add(new PlayBuilder().By(PlayerTwo).On(_chart).At(Played.AddDays(8)));
+        var turn = await _gate.Enter(CancellationToken.None);
+
+        var deleting = Delete(bestScores: false, playHistory: true);
+
+        Assert.Equal((0, RulesOf2026.MadeBy, false), (_parts[PlayerOne].MadeBy, _parts[PlayerTwo].MadeBy, deleting.IsCompleted));
+        turn.Dispose();
+        await deleting;
+        TheSiteStarts();
+        Assert.Equal([PlayerOne], (await _kept.Of(RecapEditions.Year2026, CancellationToken.None)).WhoIsBehind());
     }
 
     [Fact]

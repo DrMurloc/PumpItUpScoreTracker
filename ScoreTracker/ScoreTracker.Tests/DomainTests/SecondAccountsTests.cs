@@ -21,7 +21,7 @@ public sealed class SecondAccountsTests
     private static RecapPlay APlay(int minute, int? score = 950_000, int? perfects = 900, bool hasADate = true)
     {
         return new RecapPlay(Chart, Evening.AddMinutes(minute), hasADate, score, null, score == null, score == null,
-            false, false, perfects == null ? null : new JudgementCounts(perfects.Value, 40, 5, 2, 3));
+            false, false, perfects == null ? null : new JudgementCounts(perfects.Value, 40, 5, 2, 3)) { IsFromAnImport = true };
     }
 
     private static IReadOnlyDictionary<Guid, Guid> Among(IEnumerable<RecapPlay> old, IEnumerable<RecapPlay> renewed,
@@ -110,6 +110,17 @@ public sealed class SecondAccountsTests
 
         Assert.Single(Among(stageBreaks.Append(APlay(60)), stageBreaks));
         Assert.Empty(Among(stageBreaks.Append(APlay(60)), others));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-010")]
+    public void OnlyPlaysFromOfficialImportsSayWhoIsOnePerson()
+    {
+        var sent = Plays(14).Select(play => play with { IsFromAnImport = false }).ToArray();
+
+        Assert.Empty(Among(sent, Plays(10)));
+        Assert.Empty(Among(Plays(10), sent));
+        Assert.Empty(Among(sent, sent));
     }
 
     [Fact]

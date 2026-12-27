@@ -89,7 +89,7 @@ These MUST be earned as the table says, on plays with judgments.
 | Achievement | What it takes | Told with |
 |---|---|---|
 | Ten Notes From Home | the lifebar ran out on a single or double with ten notes or fewer to go, on a run with 8 Misses and Bads or more together | the fewest notes left, then the earlier run |
-| How Is That a Pass? | a pass with five Misses or more on a single or double at level 10 and up, when 10 or fewer of the 100 most similar runs by others were passes (see Y26FEAT-006) | the fewest passes among the 100 |
+| How Is That a Pass? | a pass with five Misses or more on a single or double at level 10 and up, when 10 or fewer of the 100 most similar runs by others were passes (see Y26FEAT-006); only the 1,000 such passes with the most Misses are looked at | the fewest passes among the 100 |
 | What's Everyone Complaining About? | a single or double passed on the first try, when a third or fewer of the others did, ten others or more; a walk-off and a stopped run on a first try count as not passing | the smallest share of the others |
 | First Through the Wall | the first pass by anybody here of a chart that three or more others had failed before it, a dated one; when the first pass here has no date or no judgments, nobody gets that chart | the most who had failed it, then the earlier pass |
 

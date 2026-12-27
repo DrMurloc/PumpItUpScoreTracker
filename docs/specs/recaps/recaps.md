@@ -62,11 +62,12 @@ can be higher than the same number on the player's page, which starts later (see
 - **AND** the S24 counts as a fail
 
 ### Requirement: DECK-003 A session ends after eight hours without a play
-A session MUST be a player's dated plays, in the order they were played, until more than eight hours pass between one
-and the next. A play without a date MUST belong to no session. A recap goes by when a play was made, so its sessions
-can differ from the Sessions page's, which go by when scores arrived (see UNDO-004). A day MUST be the player's own
-(see Y26BADGE-009), and a month the one that day is in, except where a rule says otherwise. What the site did MUST have
-the date in UTC: when it first saw a player, rated them or ran an import for them, and when it worked out a recap.
+A session MUST be a player's dated plays on one mix, in the order they were played, until more than eight hours pass
+between one and the next; in the year's numbers (see Y26-025) it's their plays on all of them. A play without a date
+MUST belong to no session. A recap goes by when a play was made, so its sessions can differ from the Sessions page's,
+which go by when scores arrived (see UNDO-004). A day MUST be the player's own (see Y26BADGE-009), and a month the one
+that day is in, except where a rule says otherwise. What the site did MUST have the date in UTC: when it first saw a
+player, rated them or ran an import for them, and when it worked out a recap.
 
 #### Scenario: a long night
 - **GIVEN** PlayerFour's dated plays are at 19:00 and 23:30 UTC on 2026-10-03, at 06:45 UTC the next morning, and at 15:00 UTC that afternoon
@@ -78,7 +79,9 @@ the date in UTC: when it first saw a player, rated them or ran an import for the
 ### Requirement: DECK-004 Who has a recap
 A recap MUST be worked out for every player who has passed a chart on any mix and has a score on one of the recap's
 mixes from the time it covers: a dated play made in it, or a score without a date that was saved in it. No other
-player SHALL have one, and each player MUST have at most one of each recap, which every working-out replaces whole.
+player SHALL have one, and each player MUST have at most one of each recap, which every working-out replaces whole. An
+account with more than 20,000 plays on record MUST have none and MUST count in nobody else's, and whoever opens their
+own there MUST find the page of Y26OTHER-013.
 
 #### Scenario: not one pass
 - **GIVEN** PlayerFive has twelve plays on Phoenix 2 this year, every one a fail, and has never passed a chart on any mix
@@ -89,6 +92,12 @@ player SHALL have one, and each player MUST have at most one of each recap, whic
 - **GIVEN** PlayerSix uploaded their old XX scores in March 2026 and holds nothing else
 - **WHEN** the 2026 recaps are worked out
 - **THEN** PlayerSix has none
+
+#### Scenario: more plays than anybody makes
+- **GIVEN** PlayerSeven's account holds 20,001 plays
+- **WHEN** their next import has ended
+- **THEN** they have no recap
+- **AND** nobody who is worked out after that is compared with them
 
 ### Requirement: DECK-007 A recap that can't be worked out keeps the one before
 A player's recap that can't be worked out MUST stay as it was, and MUST NOT stop anybody else's, nor the import, the
@@ -133,11 +142,11 @@ counts or names them.
 - **THEN** they have no 2026 recap
 
 ### Requirement: DECK-010 A second account on the same card counts in nobody else's recap
-Two accounts MUST be read as one player's when ten or more of their dated plays on Phoenix 2 are the same: the same
-chart, moment, score and Perfects. Where one of the two plays has no judgments, the same score MUST be enough. A
-Perfect Game MUST NOT count here, because friends who play together can both have one on the same song. The one with
-fewer plays MUST get a recap of its own like any other, and MUST NOT be counted, compared with or named in anybody
-else's: no average, place, partner, board or count takes it in.
+Two accounts MUST be read as one player's when ten or more of their dated plays on Phoenix 2 from official imports are
+the same: the same chart, moment, score and Perfects. Where one of the two plays has no judgments, the same score MUST
+be enough. A Perfect Game MUST NOT count here, because friends who play together can both have one on the same song.
+The one with fewer plays MUST get a recap of its own like any other, and MUST NOT be counted, compared with or named
+in anybody else's: no average, place, partner, board or count takes it in.
 
 #### Scenario: an old account that still gets imports
 - **GIVEN** PlayerTwelve's old and new account both hold the same 300 plays from one card, and the new one 200 more
@@ -155,7 +164,7 @@ A player's place in the world MUST be their best place on an official chart boar
 account (see IMPMAP-005), in any finished weekly import of the time the recap covers (see SWEEP-011), on a board that
 had 100 names or more that week. A row PIU Scores added itself (see SUPPL-007) and the PUMBILITY boards MUST NOT
 count. Of several first places it MUST be the one the fewest players share, then the one on the board with the most
-names, both as they were in the last week the player held it.
+names, both as they were in the last week the player held it, and then the first by its chart's name.
 
 #### Scenario: two first places
 - **GIVEN** PlayerThirteen shared first place on Skybound D20 with 23 others in September, and in October held it alone on Slam S18, a board of 300 names
@@ -169,7 +178,7 @@ names, both as they were in the last week the player held it.
 
 ### Requirement: DECK-012 How many people a player is ahead of
 The people a player is ahead of on a chart MUST be the other players whose best pass on it, on the same mix, scores
-below the player's. A recap MUST tell the number for the chart where it's highest.
+below the player's. A recap MUST tell the number for the chart where it's highest, the first by name of several alike.
 
 #### Scenario: the chart that says most
 - **GIVEN** PlayerFifteen's best pass beats 12 players' on Napalm D23 and 85 players' on Conflict S17
@@ -199,9 +208,10 @@ such as `2031`, MUST answer as PAGE-012 says.
 - **THEN** the recap is shown
 
 ### Requirement: DECK-014 Whose names a recap shows
-A recap MUST name another player, with their picture, only to a viewer who may see them (see VISIBLE-002), asked again
-each time the page is opened, once it's final too. Everybody else MUST be counted and never named, as in "and 12
-more", and the page MUST NOT say why. The name and the picture MUST be the ones the player has now.
+A recap MUST name another player, with their picture, only to a viewer who may see them (see VISIBLE-002) and who may
+know why they're in it (see Y26FLAG-005), asked again each time the page is opened, once it's final too. Everybody
+else MUST be counted and never named, as in "and 12 more", and the page MUST NOT say why. The name and the picture
+MUST be the ones the player has now.
 
 #### Scenario: a partner goes private
 - **GIVEN** PlayerNineteen's recap names public PlayerTwenty, whom they share no community with and don't hold as a rival
@@ -249,9 +259,11 @@ ask search engines to leave it out of their results.
 ### Requirement: DECK-017 One slide at a time, on any screen
 The page MUST come to rest on one slide at a time. A swipe, the wheel, the arrow keys, the space bar, Page Up and Page
 Down MUST go to the next or the one before, and Home and End to the first and the last; a slide taller than the screen
-MUST be read to its end first. Folding, unfolding and turning the screen MUST keep the slide. The slides MUST fit
-every screen from a phone 360 pixels wide to a big monitor, a phone on its side included, and a title too long for its
-place in the page's language MUST get smaller and MUST NOT be cut.
+MUST be read to its end first. While the keyboard is on a choice a slide offers, such as the boards the flag's
+sentence names (see Y26FLAG-001), the arrow keys and the space bar MUST choose there instead. Folding, unfolding and
+turning the screen MUST keep the slide. The slides MUST fit every screen from a phone 360 pixels wide to a big
+monitor, a phone on its side included, and a title too long for its place in the page's language MUST get smaller and
+MUST NOT be cut.
 
 #### Scenario: unfolding a phone
 - **GIVEN** PlayerTwentySix reads the fifth slide on a folded phone
@@ -290,9 +302,8 @@ The last slide MUST say, in small print, when the recap was last worked out: "Up
 When a player's plays or scores have changed, their own recap MUST be worked out again, theirs alone, once their
 ratings and titles are saved (see HILITE-001), and MUST show within a minute of that: after an import, a first one and
 one that raised no record (see BATCH-008) included, after typed scores are announced (see BATCH-003), and after an
-undo or a deletion. While DECK-028 has every recap stand still, theirs MUST follow as soon as that is over. An account
-with far more plays than any player makes MUST NOT be worked out more than once a day for this. Working the same
-scores out twice MUST give the same recap.
+undo or a deletion. While DECK-028 has every recap stand still, theirs MUST follow as soon as that is over. Working
+the same scores out twice MUST give the same recap.
 
 #### Scenario: a first import
 - **GIVEN** PlayerTwentyNine has never imported
@@ -396,9 +407,10 @@ ask for a picture has a limit.
 Where recurring jobs are not parked (`PreventRecurringJobs`), every start of the site MUST look for the players whose
 recap is behind and work them out, a few at a time, each few saved before the next are read, until nobody is left.
 Behind MUST be whoever DECK-004 names and who hasn't been worked out yet; whoever has scores that were saved after
-they were worked out; whoever DECK-004 no longer names, who MUST lose their recap; and, after a release that changes a
+they were worked out; whoever has deleted scores or plays since then (see DECK-009), which MUST be written down the
+moment they do; whoever DECK-004 no longer names, who MUST lose their recap; and, after a release that changes a
 recap's rules or its slides, everybody, with every type and kind of year chosen anew when the rules changed (see
-Y26TYPE-008, Y26TYPE-018). A restart MUST cost no more than the few at hand. Whoever imports or has their recap opened
+Y26TYPE-008, Y26TYPE-018). A restart MUST cost no more than the few at hand. Whoever imports or opens their own recap
 meanwhile (see DECK-021, DECK-029) MUST NOT wait for more than those few. It MUST read scores and official boards a
 little at a time and rest after each piece as long as the piece took, so that other work gets through, and nothing
 MUST work everybody out on a schedule.
@@ -419,6 +431,11 @@ MUST work everybody out on a schedule.
 - **WHEN** the site has started again
 - **THEN** it finds PlayerSeven by the time of that import and works them out, and nobody who is up to date
 
+#### Scenario: a deletion the site forgot
+- **GIVEN** PlayerEight deleted their "Play history" on Phoenix 2 at 20:10, and the site restarted before their recap had followed
+- **WHEN** the site has started again
+- **THEN** it works PlayerEight out from what is left
+
 ### Requirement: DECK-028 Everybody is compared with what was kept of the others
 Whenever a player is worked out, what the others get compared with MUST be kept beside their recap, in place of what
 was kept before, and what a recap says about other players MUST come from that alone: no score of theirs is read for
@@ -435,7 +452,7 @@ with, it MUST be left out until that player is worked out again, and MUST NOT st
 
 #### Scenario: half of the players
 - **GIVEN** a release changed what is kept, and 900 of 1,914 players with scores have been through since
-- **WHEN** somebody opens PlayerTen's recap
+- **WHEN** PlayerTen opens their recap
 - **THEN** it reads as it did before the release
 
 #### Scenario: one account nobody can be compared with
@@ -444,14 +461,15 @@ with, it MUST be left out until that player is worked out again, and MUST NOT st
 - **THEN** PlayerThirteen's recap holds it, compared with everybody but PlayerTwelve
 - **AND** the log names PlayerTwelve's account
 
-### Requirement: DECK-029 Opening a recap that's more than a day old brings it up to date
-Whoever opens a recap that isn't final MUST see it at once, as it is. When it was worked out more than a day ago, or
-before a release that everybody is worked out again for (see DECK-027), it MUST be worked out again right after that,
-ahead of whoever is left, so that it takes in what has no event of its own: a world board, a title, a community, a
-corrected level, or somebody else who does more of something by now.
+### Requirement: DECK-029 Opening your own recap when it's more than a day old brings it up to date
+Whoever opens a recap MUST see it at once, as it is. When it's the player themself, it isn't final, and it was worked
+out more than a day ago, or before a release that everybody is worked out again for (see DECK-027), it MUST be worked
+out again right after that, ahead of whoever is left, so that it takes in what has no event of its own: a world board,
+a title, a community, a corrected level, or somebody else who does more of something by now. When anybody else opens
+it, signed in or not, nothing MUST be worked out for it.
 
 #### Scenario: a corrected level
 - **GIVEN** PlayerEleven's recap was worked out on Monday, and on Tuesday the level of a chart they passed was corrected from 21 to 22
-- **WHEN** a visitor opens the recap on Wednesday
+- **WHEN** PlayerEleven opens it on Wednesday
 - **THEN** it's there at once, with the pass at level 21
 - **AND** whoever opens it a minute later reads it at level 22

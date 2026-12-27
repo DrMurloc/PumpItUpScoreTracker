@@ -26,7 +26,7 @@ public interface IStoredScoreReader
     IAsyncEnumerable<EarlierPass> GetPassesBefore(IReadOnlyCollection<Guid> userIds, MixEnum mix, DateTimeOffset moment,
         CancellationToken cancellationToken = default);
 
-    Task<int> CountPlays(Guid userId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyDictionary<Guid, int>> CountPlays(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<OfficialImportRun>> GetOfficialImports(IReadOnlyCollection<Guid> userIds, MixEnum mix,
         CancellationToken cancellationToken = default);

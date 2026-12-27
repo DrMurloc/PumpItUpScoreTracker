@@ -27,9 +27,11 @@ internal sealed class RecapReader(
     PurgedAccounts purged)
 {
     private const int NamesOnAWorldBoard = 100;
+    private const int MostPlaysOfAPlayer = 20_000;
 
-    public async Task<PlayersRead> Read(RecapEdition edition, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken)
+    public async Task<PlayersRead> Read(RecapEdition edition, IReadOnlyCollection<Guid> players, CancellationToken cancellationToken)
     {
+        var userIds = await WithoutThoseWithMorePlaysThanAnybodyMakes(players, cancellationToken);
         var there = await ReadWhatThereWas(edition, cancellationToken);
         var arrivals = await ReadArrivals(userIds, cancellationToken);
         var onRecord = await ReadScores(edition, there.Charts, arrivals, userIds, cancellationToken);
@@ -39,6 +41,8 @@ internal sealed class RecapReader(
 
     public async Task<PlayerScores?> ReadScoresOf(RecapEdition edition, Guid userId, CancellationToken cancellationToken)
     {
+        if ((await WithoutThoseWithMorePlaysThanAnybodyMakes([userId], cancellationToken)).Count == 0) return null;
+
         var onRecord = await ReadScores(edition, await ReadCharts(edition.Mixes, cancellationToken),
             await ReadArrivals([userId], cancellationToken), [userId], cancellationToken);
         return onRecord.TryGetValue(userId, out var player) ? player.Scores : null;
@@ -47,6 +51,13 @@ internal sealed class RecapReader(
     public async Task<bool> HasBeenRated(Guid userId, CancellationToken cancellationToken)
     {
         return (await ratingHistory.GetFirstSeen(cancellationToken)).ContainsKey(userId);
+    }
+
+    private async Task<IReadOnlyCollection<Guid>> WithoutThoseWithMorePlaysThanAnybodyMakes(IReadOnlyCollection<Guid> players,
+        CancellationToken cancellationToken)
+    {
+        var plays = await scores.CountPlays(players, cancellationToken);
+        return players.Where(player => plays.GetValueOrDefault(player) <= MostPlaysOfAPlayer).ToArray();
     }
 
     private async Task<WhatThereWas> ReadWhatThereWas(RecapEdition edition, CancellationToken cancellationToken)

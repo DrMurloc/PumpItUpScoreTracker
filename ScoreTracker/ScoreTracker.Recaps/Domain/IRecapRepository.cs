@@ -14,6 +14,8 @@ internal interface IRecapRepository
 
     Task<RecapShared?> GetShared(string edition, CancellationToken cancellationToken);
 
+    Task MarkAsBehind(Guid userId, CancellationToken cancellationToken);
+
     Task Delete(string edition, Guid userId, CancellationToken cancellationToken);
 
     Task DeleteParts(string edition, CancellationToken cancellationToken);

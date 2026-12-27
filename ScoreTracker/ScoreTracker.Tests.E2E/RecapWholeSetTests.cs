@@ -18,6 +18,7 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
     {
         _companion = await Fixture.Seed.SeedUserAsync("COMPANION");
         _stranger = await Fixture.Seed.SeedUserAsync("STRANGER", false);
+        var crew = await Fixture.Seed.SeedCommunityAsync("Example Crew", "Public", _companion);
         await Fixture.Seed.SeedWhatRecapsShareAsync("""
             {
               "players": 40, "playersOnPhoenix2": 30, "playersOnRise": 4, "playersOfEachType": { "Regular": 6, "Hipster": 5 },
@@ -38,7 +39,7 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
                   "stepArtists": [{ "artist": "EXC", "sessions": 7 }], "songArtists": [{ "artist": "BanYa", "sessions": 5 }] }
               ] },
               "theWholeSet": { "yours": 4 },
-              "known": ["{{_stranger}}", "{{_companion}}"]
+              "known": ["{{_stranger}}", "{{_companion}}"], "knownFrom": { "{{crew}}": ["{{_stranger}}", "{{_companion}}"] }
             }
             """);
         var player = Guid.Parse(_recap.Split('/')[2]);

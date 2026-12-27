@@ -66,7 +66,7 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
     private static string DeckOf(int plays)
     {
         return $"{{\"facts\":[{{\"mix\":\"Phoenix2\",\"plays\":{plays},\"chartsPassed\":0,\"sessions\":0,\"days\":0,"
-               + $"\"hoursInSessions\":0,\"hoursOfSongs\":0,\"hardestPass\":{{\"chartId\":\"{Chart}\",\"level\":21}}}}],\"known\":[]}}";
+               + $"\"hoursInSessions\":0,\"hoursOfSongs\":0,\"hardestPass\":{{\"chartId\":\"{Chart}\",\"level\":21}}}}],\"known\":[],\"knownFrom\":{{}}}}";
     }
 
     [Fact]
@@ -84,6 +84,21 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
             ("winter-2027", PlayerOne, DeckOf(9), Monday.AddMinutes(-1)), ("2026", PlayerOne, DeckOf(442), Tuesday),
             ("2026", PlayerTwo, DeckOf(7), Tuesday)
         }.ToHashSet(), (await Kept()).ToHashSet());
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-009")]
+    [Trait("Verifies", "DECK-027")]
+    public async Task WhoeverIsMarkedAsBehindIsMadeAnewByTheNextStartAndNobodyElseIs()
+    {
+        await Save(Monday, (PlayerOne, 1), (PlayerTwo, 1));
+
+        await _recaps.MarkAsBehind(PlayerOne, CancellationToken.None);
+
+        var players = await _recaps.GetPlayers("2026", CancellationToken.None);
+        Assert.Equal((0, RulesOf2026.MadeBy), (players[PlayerOne].MadeBy, players[PlayerTwo].MadeBy));
+        Assert.Equal((Monday, true), (players[PlayerOne].WorkedOutAt, players[PlayerOne].Part != null));
+        Assert.False((await _recaps.Get("2026", PlayerOne, CancellationToken.None))!.IsUpToDate);
     }
 
     [Fact]
@@ -256,7 +271,8 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
                 Plays = 1, Since = new DateOnly(2026, 9, 21), IsUndefeated = true, ChartsByName = new[] { new ScoreOnAMix(MixEnum.Phoenix2, Chart, 931_000) }
             },
             Ahead = new AheadSlide(24, new ScoreOnAMix(MixEnum.Phoenix2, Chart, 931_000), true),
-            HardestPass = new ScoreOnAMix(MixEnum.Rise, Chart, 984_849), Next = WhatComesNext.KeepTheWatcherOpen,
+            HardestPass = new ScoreOnAMix(MixEnum.Rise, Chart, 984_849), Next = WhatComesNext.KeepTheWatcherOpen, Known = new[] { PlayerThree },
+            KnownFrom = new Dictionary<Guid, IReadOnlyList<Guid>> { [Crew] = new[] { PlayerThree } },
             Numbers = new NumbersSlide(new[] { new MixInNumbers(MixEnum.Phoenix2, 442, 452_671, 817), new MixInNumbers(MixEnum.XX, 4, 0, 8) }, true)
             {
                 PercentOfPlayersWithFewerSteps = 66, Judged = new JudgedPlays(430, 473_212, 16_510, 8_316, 3_437, 5_923),
@@ -284,7 +300,8 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
         Assert.Equal(saved.Goodbye, read.Deck.Goodbye);
         Assert.Equal(new[] { false, true }, Assert.IsType<WhatHappened.TheGrudgeMatch>(read.Deck.Year!.What).Passes);
         Assert.Equal(53, read.Deck.Year.Players[KindOfYear2026.TheGrudgeMatch]);
-        Assert.Equal(new[] { PlayerTwo, PlayerThree, PlayerThree }, read.Deck.EverybodyInIt());
+        Assert.Equal(new[] { PlayerThree, PlayerTwo, PlayerThree, PlayerThree }, read.Deck.EverybodyInIt());
+        Assert.Equal(new[] { PlayerThree }, read.Deck.KnownFrom[Crew]);
         Assert.Equal(new SetDay(8, 11, DayOfWeek.Saturday),
             Assert.Single(Assert.IsType<BadgeProof.CantItsThursday>(Assert.Single(read.Deck.Type!.Habits).Proof).Days));
         Assert.Equal(saved.Grudge.Passes, read.Deck.Grudge!.Passes);

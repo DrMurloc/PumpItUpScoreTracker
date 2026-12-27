@@ -111,6 +111,20 @@ public sealed class AgainstTheOddsTests
         Assert.Null(Achievement2026.HowIsThatAPass.DoneBy(Doing(ARun(_s21, 31)), Others(0, 99)));
     }
 
+    [Theory]
+    [Trait("Verifies", "Y26FEAT-005")]
+    [InlineData(999, true)]
+    [InlineData(1000, false)]
+    public void TheThousandPassesWithTheMostMissesAreLookedAtAndNoMore(int withMore, bool isHeld)
+    {
+        var easy = new ChartBuilder().WithLevel(12).WithNoteCount(1000).Build();
+        var others = Enumerable.Range(0, 100).Select(i => ARun(_s21, 5, score: 900_000 + i).Failed())
+            .Concat(Enumerable.Range(0, 100).Select(i => ARun(easy, 40, score: 900_000 + i)));
+        var own = Enumerable.Range(0, withMore).Select(i => ARun(easy, 40, score: 800_000 + i)).Prepend(ARun(_s21, 5));
+
+        Assert.Equal(isHeld, Achievement2026.HowIsThatAPass.DoneBy(Doing(own.ToArray()), Doing(others.ToArray())) != null);
+    }
+
     [Fact]
     [Trait("Verifies", "Y26FEAT-005")]
     public void TheUnlikeliestPassIsToldAndThenTheHigherLevel()

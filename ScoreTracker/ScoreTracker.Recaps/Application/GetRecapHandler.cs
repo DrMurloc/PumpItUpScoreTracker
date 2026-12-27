@@ -40,13 +40,14 @@ internal sealed class GetRecapHandler(
                     : new InPlaceOfARecap.SatThisOneOut()
             };
 
-        if (!isFinal && (!kept.IsUpToDate || dateTime.Now - kept.WorkedOutAt > ADay))
+        if (isYours && !isFinal && (!kept.IsUpToDate || dateTime.Now - kept.WorkedOutAt > ADay))
             await bus.Publish(new RecapSaga.WorkOutWhoWasOpenedCommand(player.Id), cancellationToken);
 
-        var seen = await SeenBy(viewer, kept.Deck.EverybodyInIt().Where(id => id != player.Id).Distinct().ToArray(),
-            cancellationToken);
+        var names = await CommunitiesNamedTo(viewer, kept, cancellationToken);
+        var deck = kept.Deck.ForSomebodyWhoMayRead(names.Keys.ToArray());
+        var seen = await SeenBy(viewer, deck.EverybodyInIt().Where(id => id != player.Id).Distinct().ToArray(), cancellationToken);
         var summaries = await everybodysSummaries.Of(request.Edition, seen, cancellationToken);
-        return new SeenRecap(player.Id, isYours, seen.Values.Append(you).ToDictionary(person => person.Id), kept.Deck)
+        return new SeenRecap(player.Id, isYours, seen.Values.Append(you).ToDictionary(person => person.Id), deck)
         {
             IsPrivate = !player.IsPublic,
             IsSeenBySomebodySignedIn = viewer != null,
@@ -54,7 +55,7 @@ internal sealed class GetRecapHandler(
             IsFinal = isFinal,
             Shared = kept.Shared,
             Summaries = summaries.Append(new KeyValuePair<Guid, RecapSummary>(player.Id, kept.Summary)).ToDictionary(),
-            Communities = await CommunitiesNamedTo(viewer, kept, cancellationToken)
+            Communities = names
         };
     }
 
@@ -72,11 +73,13 @@ internal sealed class GetRecapHandler(
     private async Task<IReadOnlyDictionary<Guid, string>> CommunitiesNamedTo(Guid? viewer, KeptRecap kept,
         CancellationToken cancellationToken)
     {
-        if (kept.Deck.Community is not { } community) return new Dictionary<Guid, string>();
-
-        var onTheBoards = kept.Shared.Communities.Boards.Values.SelectMany(standings => standings)
-            .Select(standing => standing.Group);
-        return (await communities.GetNamesReadBy(viewer, onTheBoards.Append(community.CommunityId).Distinct().ToArray(),
-            cancellationToken)).ToDictionary(name => name.Key, name => name.Value.ToString());
+        var inTheDeck = kept.Deck.KnownFrom.Keys.ToHashSet();
+        if (kept.Deck.Community is { } community)
+            inTheDeck.UnionWith(kept.Shared.Communities.Boards.Values.SelectMany(standings => standings)
+                .Select(standing => standing.Group).Append(community.CommunityId));
+        return inTheDeck.Count == 0
+            ? new Dictionary<Guid, string>()
+            : (await communities.GetNamesReadBy(viewer, inTheDeck, cancellationToken))
+            .ToDictionary(name => name.Key, name => name.Value.ToString());
     }
 }

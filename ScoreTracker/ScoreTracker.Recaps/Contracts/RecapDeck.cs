@@ -51,6 +51,8 @@ public sealed record RecapDeck(IReadOnlyList<PlainFacts> Facts)
 
     public IReadOnlyList<Guid> Known { get; init; } = Array.Empty<Guid>();
 
+    public IReadOnlyDictionary<Guid, IReadOnlyList<Guid>> KnownFrom { get; init; } = new Dictionary<Guid, IReadOnlyList<Guid>>();
+
     public IReadOnlyList<MixEnum> MixesOfItsCharts()
     {
         return (Card?.Proofs ?? []).OfType<PlainProof>().Select(proof => proof.Mix).Concat(Rise?.MixesOfItsCharts() ?? [])
@@ -69,6 +71,24 @@ public sealed record RecapDeck(IReadOnlyList<PlainFacts> Facts)
         {
             Known, Year?.Known, Type?.Known, Flag?.Others.Select(one => one.Id), Community?.Others.Select(one => one.Id),
             More?.Doors.OfType<MoreDoor.DancePartner>().Select(partner => partner.PersonId), InTheWorld?.InFirstToo
-        }.OfType<IEnumerable<Guid>>().SelectMany(people => people);
+        }.OfType<IEnumerable<Guid>>().SelectMany(people => people).Where(person => person != Guid.Empty);
+    }
+
+    public RecapDeck ForSomebodyWhoMayRead(IReadOnlyCollection<Guid> communities)
+    {
+        var known = KnownFrom.Where(community => communities.Contains(community.Key)).SelectMany(community => community.Value).ToHashSet();
+        var mayReadTheirs = Community == null || communities.Contains(Community.CommunityId);
+        if (mayReadTheirs && Known.All(known.Contains)) return this;
+
+        return this with
+        {
+            Known = Known.Where(known.Contains).ToArray(),
+            Year = Year == null ? null : Year with { Known = Year.Known.Where(known.Contains).ToArray() },
+            Type = Type == null ? null : Type with { Known = Type.Known.Where(known.Contains).ToArray() },
+            Flag = Flag == null
+                ? null
+                : Flag with { Others = Flag.Others.OrderByDescending(one => known.Contains(one.Id)).ThenBy(one => known.Contains(one.Id) ? Guid.Empty : one.Id).ToArray() },
+            Community = mayReadTheirs ? Community : Community! with { Others = Community.Others.Select(one => Somebody.Unnamed(one.Type)).ToArray() }
+        };
     }
 }

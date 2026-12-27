@@ -23,15 +23,15 @@ The first recap, Your Phoenix Story, was built for one mix and one moment, and n
 | Table | Holds |
 |---|---|
 | `Recap`, one row per recap and player | `Summary`: what other people's pages show of them (type, year, things held, one story). `Deck`: their slides as numbers and ids. `WorkedOutAt` |
-| `RecapPart`, one row per recap and player with scores | what everybody else is compared with: their best passes, their year's runs, and how much they stand out, compressed, about 22 KB. It comes from their own plays alone. `MadeBy`: which rules made it. It's saved with the recap in one save, and no page reads it. Once the recap is final the rows are deleted |
+| `RecapPart`, one row per recap and player with scores | what everybody else is compared with: their best passes, their year's runs, and how much they stand out, compressed, about 22 KB. It comes from their own plays alone. `MadeBy`: which rules made it, or 0 when it has to be made anew. It's saved with the recap in one save, and no page reads it. Once the recap is final the rows are deleted |
 | `RecapEdition`, one row per recap | what every deck shows alike: the flag and community boards, how many hold each thing |
 
-**D5. Names and sentences are never stored.** People are ids, and the page names whoever this viewer may see today (VISIBLE-002). The words are in the slides, through `L[...]`, where the language test finds them.
+**D5. Names and sentences are never stored.** People are ids, and the page names whoever this viewer may see today (VISIBLE-002). Whoever stands in a deck because of a community is named only to somebody who can read its name today (CMTY-006), so a deck keeps who its player knows from which. The words are in the slides, through `L[...]`, where the language test finds them.
 
 **D6. A recap is filled once, slowly, and events keep it up to date.** The first version worked everybody out in one daily run: it held everybody's plays at once, and a restart lost all of it.
 
-- **Who's behind is one question,** asked at each start: scores newer than the part, no part, or one other rules made. The site takes five players, saves them, and publishes the next step. So a restart goes on where it was, and a release that raises `RulesOf2026.Making` has everybody worked out again without anybody setting it off.
-- **After that a player follows their own events:** an import, deleted scores, a purge, and somebody opening a recap that's more than a day old. They go before whoever is left.
+- **Who's behind is one question,** asked at each start: scores newer than the part, no part, or one that has to be made anew, because other rules made it or its player has deleted something since. The site takes five players, saves them, and publishes the next step. So a restart goes on where it was, and a release that raises `RulesOf2026.Making` has everybody worked out again without anybody setting it off.
+- **After that a player follows their own events:** an import, deleted scores, a purge, and opening their own recap when it's more than a day old. They go before whoever is left. Anybody else's visit works nothing out.
 - **Everybody is compared with the parts,** kept in memory and read back after a start. A new part takes the old one's place, and nobody else's plays are read for it.
 - **Nobody is compared with half of the players.** While more than one in fifty have no part that can be read, no recap is worked out.
 - **All of it stands in one line,** one after another. The page only reads.
@@ -40,7 +40,7 @@ The first recap, Your Phoenix Story, was built for one mix and one moment, and n
 
 **D8. From noon UTC on 1 February it's final.** Everybody is worked out one last time, the parts are deleted, and after that only deletions reach a recap. Its slides, records and pictures stay in the code, so it keeps opening; its rules can go. A test draws saved decks with made-up ids.
 
-**D9. A second account on the same card gets a recap, but isn't counted in anybody else's.** There are 24 such pairs. Otherwise people dance with themselves.
+**D9. A second account on the same card gets a recap, but isn't counted in anybody else's.** There are 24 such pairs. Otherwise people dance with themselves. Who is the same person, and who danced together, is read from official imports alone.
 
 **D10. The page arrives finished,** outside the app's shell, like `/Welcome`: one static page per recap and a small script for motion, sheets and title sizes. On a slow phone the first slide showed after 2.5 seconds; as a live page, after 8.2.
 

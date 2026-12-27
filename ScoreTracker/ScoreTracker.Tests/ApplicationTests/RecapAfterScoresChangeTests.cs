@@ -284,20 +284,21 @@ public sealed class RecapAfterScoresChangeTests : RecapSagaTestBase
     }
 
     [Theory]
-    [Trait("Verifies", "DECK-021")]
+    [Trait("Verifies", "DECK-004")]
     [InlineData(20_000, true)]
     [InlineData(20_001, false)]
-    public async Task AnAccountWithFarMorePlaysThanAnyPlayerMakesIsWorkedOutNoMoreThanOnceADay(int plays, bool isWorkedOutAtOnce)
+    public async Task AnAccountWithMorePlaysThanAnybodyMakesHasNoRecapAndCountsForNobody(int plays, bool hasOne)
     {
-        _scores.Setup(s => s.CountPlays(PlayerOne, It.IsAny<CancellationToken>())).ReturnsAsync(plays);
+        _plays.Add(new PlayBuilder().By(PlayerTwo).On(_chart).Scoring(990_000).At(Played.AddDays(8)));
         await WorkEverybodyOut();
+        _playsOnRecord[PlayerOne] = plays;
 
         await Import(PlayerOne, new PlayBuilder().On(_chart).At(Played.AddDays(9)));
-        Assert.Equal(isWorkedOutAtOnce ? 2 : 1, FactsOf(PlayerOne).Plays);
+        await Import(PlayerTwo);
 
-        await Save(16 * 60 * 60);
-        await LetTheTimePass();
-        Assert.Equal(2, FactsOf(PlayerOne).Plays);
+        Assert.Equal((hasOne, hasOne, hasOne ? 1 : (int?)null, hasOne ? 2 : 1),
+            (_saved.ContainsKey(PlayerOne), _parts.ContainsKey(PlayerOne), FactsOf(PlayerTwo).AheadOf?.People, _shared!.Players));
+        VerifyRead(PlayerOne, Times.Exactly(hasOne ? 2 : 1));
     }
 
     [Fact]

@@ -354,13 +354,13 @@ public sealed class E2ESeedData
         return SeedCommunityAsync("World", "Public", Guid.Empty, members, cancellationToken);
     }
 
-    public Task SeedCommunityAsync(string name, string privacy, Guid owner,
+    public Task<Guid> SeedCommunityAsync(string name, string privacy, Guid owner,
         CancellationToken cancellationToken = default)
     {
         return SeedCommunityAsync(name, privacy, owner, new[] { owner }, cancellationToken);
     }
 
-    private async Task SeedCommunityAsync(string name, string privacy, Guid owner, IEnumerable<Guid> members,
+    private async Task<Guid> SeedCommunityAsync(string name, string privacy, Guid owner, IEnumerable<Guid> members,
         CancellationToken cancellationToken)
     {
         var community = Guid.NewGuid();
@@ -372,6 +372,8 @@ public sealed class E2ESeedData
             await context.Database.ExecuteSqlInterpolatedAsync(
                 $"INSERT INTO [scores].[CommunityMembership] ([Id], [CommunityId], [UserId], [Role], [Permissions]) VALUES ({Guid.NewGuid()}, {community}, {member}, {"Member"}, {0})",
                 cancellationToken);
+
+        return community;
     }
 
     public async Task LinkBoardPlayersAsync(Guid userId, CancellationToken cancellationToken = default)

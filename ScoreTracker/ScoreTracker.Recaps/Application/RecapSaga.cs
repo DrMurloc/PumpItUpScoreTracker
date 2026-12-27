@@ -13,7 +13,6 @@ internal sealed class RecapSaga(
         RecapMaker maker,
         KeptPlayers kept,
         IRecapRepository recaps,
-        IStoredScoreReader scores,
         RecapGate gate,
         BusyPlayers busyPlayers,
         IMessageScheduler scheduler,
@@ -25,7 +24,6 @@ internal sealed class RecapSaga(
         IConsumer<PlayerScoreDataDeletedEvent>
 {
     private const int PlayersAtOnce = 5;
-    private const int MostPlaysWorkedOutTwiceADay = 20_000;
 
     private static readonly TimeSpan ADay = TimeSpan.FromDays(1);
     private static readonly TimeSpan AfterAFailure = TimeSpan.FromMinutes(5);
@@ -61,10 +59,8 @@ internal sealed class RecapSaga(
 
         foreach (var edition in RecapEditions.All.Where(e => !e.IsFinalAt(dateTime.Now)))
         {
-            var known = (await kept.Of(edition, context.CancellationToken)).All.GetValueOrDefault(userId);
-            if (known == null
-                    ? await reader.HasBeenRated(userId, context.CancellationToken)
-                    : IsOlderThanADay(known) || await scores.CountPlays(userId, context.CancellationToken) <= MostPlaysWorkedOutTwiceADay)
+            var known = await kept.Of(edition, context.CancellationToken);
+            if (known.All.ContainsKey(userId) || await reader.HasBeenRated(userId, context.CancellationToken))
                 await WorkOut(edition, [userId], context.CancellationToken);
         }
     }
@@ -86,6 +82,7 @@ internal sealed class RecapSaga(
         var deleted = context.Message;
         if (!deleted.BestScores && !deleted.PlayHistory) return;
 
+        await recaps.MarkAsBehind(deleted.UserId, context.CancellationToken);
         using var turn = await gate.Enter(context.CancellationToken);
         foreach (var edition in RecapEditions.All.Where(e => e.IsFinalAt(dateTime.Now)
                                                              && (deleted.Mix is not { } mix || e.Mixes.Contains(mix))))

@@ -69,7 +69,7 @@ The slide MUST be shown to a player of Phoenix 2 with 50 or more charts passed o
 more dated plays on Phoenix 2 since their last one on Phoenix. Where one of the two games has no dated play of theirs,
 the passes MUST be enough. It MUST say how many passed charts they left behind and "Phoenix 2 started you at zero.",
 and MUST name the day and the chart of their last dated play on Phoenix when there is one and Phoenix 2 still has the
-chart, with the year when it wasn't 2026.
+chart, with the year when it was before 2026.
 
 #### Scenario: a last song that's gone
 - **GIVEN** PlayerThree has passed 415 charts on Phoenix, and their last dated play there was on a chart Phoenix 2 doesn't have
@@ -102,7 +102,7 @@ tell them from older ones and they are ten or more, unless its other lines have 
 | The Comeback | how many days they were away from both Phoenixes, the day they were back, and their plays on both since |
 | The Climb | the level they started at and the one they finished at; for a year on Phoenix alone, their competitive level then and now, to one decimal |
 | The Marathon | "You were on a pad {0} days." |
-| The Debut | "Your story here starts this year.", with their first dated play on Phoenix 2 and its day, unless they have a dated play from before it on Phoenix or on Rise; or "This is the year you really got going." |
+| The Debut | "Your story here starts this year.", with their first dated play on Phoenix 2 and its day, unless they have a dated play from before it on Phoenix or on Rise; or "This is the year you really got going."; and for a year on Rise alone which player they were to bring Rise scores (see Y26OTHER-008) |
 | The Cameo | how many songs they stopped by Phoenix 2 for, in how many sessions when any is dated; and from 20 Phoenix passes on, how many of those say they know their way around |
 | The Holdout | "Phoenix 2 came out. You stayed.", and their plays on Phoenix since and over how many days, or the day they were last seen there |
 | The Last Dance | the month they were last seen on Phoenix, "before Phoenix 2 came out" for a day before 25 June 2026 and "just as Phoenix 2 came out" from then on; and from ten charts on, "{0} passed charts, right where you left them." |
@@ -457,12 +457,12 @@ They MUST be counted like this, on the slide and on the page behind it:
 | plates | every pass with one, which leaves out Rise's marks; for a player who only played Rise, its three marks alone: Perfect Game, Full Combo and No Miss |
 
 An old collection isn't this year's. When nobody can tell a player's scores of this year on Phoenix from older ones
-(see Y26TYPE-017), their plays there without a date that came in on the first such day of the year MUST NOT count; what
-came in later MUST. A new player (see Y26OTHER-001) keeps them all, but "More than {0} of players." MUST go by
-everybody's steps without them, the new player's own too.
+(see Y26TYPE-017), what came in there without a date up to the day that brought the most of it, that day included,
+MUST NOT count; what came in later MUST. A new player (see Y26OTHER-001) keeps them all, but "More than {0} of
+players." MUST go by everybody's steps without them, the new player's own too.
 
 #### Scenario: a collection from years before
-- **GIVEN** PlayerThirty was last rated on Phoenix in May 2024, saved 2,000 passes there without a date on 3 February 2026 and 40 more on 20 June, and has 12 plays on Phoenix 2
+- **GIVEN** PlayerThirty was last rated on Phoenix in May 2024, saved one pass there without a date on 19 January 2026, 2,000 on 3 February and 40 more on 20 June, and has 12 plays on Phoenix 2
 - **WHEN** their year is counted
 - **THEN** it has 52 plays
 

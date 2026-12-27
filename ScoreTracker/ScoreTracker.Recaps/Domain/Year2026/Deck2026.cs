@@ -27,7 +27,9 @@ internal static class Deck2026
             OlderMixes = OlderPumps.Of(year),
             Flag = TheirGroups.Flag(year.Year, people, others),
             Community = TheirGroups.Community(year, people, who.Type, everybody),
-            Known = people.ClosestFirst
+            Known = people.ClosestFirst,
+            KnownFrom = people.Communities.ToDictionary(community => community.Id,
+                community => (IReadOnlyList<Guid>)community.Others.Select(member => member.Person).ToArray())
         };
         if (!year.IsOnPhoenix2) return OneGameAlone.Of(deck, year, isNew, others);
 

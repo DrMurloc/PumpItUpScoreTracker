@@ -67,9 +67,10 @@ public sealed class RecapFillTests : IAsyncLifetime
         return services.BuildServiceProvider();
     }
 
-    private static void OnABusOfItsOwn(IServiceCollection services)
+    private static void OnABusOfItsOwn(IServiceCollection services, Guid whoeverLooks)
     {
-        services.RemoveAll<IBus>().RemoveAll<IMessageScheduler>().AddSingleton(Mock.Of<ICurrentUserAccessor>()).AddMassTransit(bus =>
+        services.RemoveAll<IBus>().RemoveAll<IMessageScheduler>().AddSingleton(Mock.Of<ICurrentUserAccessor>(user => user.IsLoggedIn
+            && user.User == new User(whoeverLooks, "PLAYERTWO", true, null, new Uri("https://example.invalid/avatar.png"), null))).AddMassTransit(bus =>
         {
             bus.AddRecapsConsumers();
             bus.AddDelayedMessageScheduler();
@@ -287,6 +288,26 @@ public sealed class RecapFillTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "DECK-009")]
+    [Trait("Verifies", "DECK-027")]
+    public async Task ADeletionTheSiteForgotIsWorkedOutAfterTheNextStartAndNobodyElseIs()
+    {
+        var (playerOne, playerTwo, _) = await TwoPlayersOnOneChart();
+        await Fill();
+        var ofTheFill = await WorkedOutAt(playerTwo);
+
+        await _site.GetRequiredService<IScoreJournalRepository>().DeleteForUser(playerOne, MixEnum.Phoenix2, CancellationToken.None);
+        await _site.GetRequiredService<RecapSaga>().Consume(Mock.Of<ConsumeContext<PlayerScoreDataDeletedEvent>>(c =>
+            c.Message == new PlayerScoreDataDeletedEvent(playerOne, MixEnum.Phoenix2, false, true, false, false, false)));
+        await Restart();
+        _now = _now.AddMinutes(5);
+        await Fill();
+
+        Assert.Equal(new[] { ("Phoenix2", 0, 1, (int?)null) }, (await Recaps())[playerOne]);
+        Assert.Equal((_now, ofTheFill), (await WorkedOutAt(playerOne), await WorkedOutAt(playerTwo)));
+    }
+
+    [Fact]
     [Trait("Verifies", "DECK-021")]
     [Trait("Verifies", "DECK-027")]
     [Trait("Verifies", "DECK-029")]
@@ -294,7 +315,7 @@ public sealed class RecapFillTests : IAsyncLifetime
     {
         var (imports, isOpened, chart) = await TwoPlayersOnOneChart();
         for (var i = 0; i < 10; i++) await Score(await _seed.SeedUserAsync(), chart, MixEnum.Phoenix2, 900_000 + i);
-        await using var site = AfterAStart(OnABusOfItsOwn);
+        await using var site = AfterAStart(services => OnABusOfItsOwn(services, isOpened));
         var bus = site.GetRequiredService<IBusControl>();
         await bus.StartAsync();
 

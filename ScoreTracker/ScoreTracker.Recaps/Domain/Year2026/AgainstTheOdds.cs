@@ -7,6 +7,7 @@ internal static class AgainstTheOdds
     private const int MissesOfAnUnlikelyPass = 5;
     private const int SimilarRunsCompared = 100;
     private const int PassesAmongThem = 10;
+    private const int MostPassesCompared = 1_000;
     private const int OthersWhoTriedIt = 10;
     private const int OthersWhoFailedAWall = 3;
 
@@ -26,10 +27,11 @@ internal static class AgainstTheOdds
     {
         return JudgedRuns.FinishedOf(year.Phoenix2)
             .Where(run => !run.IsBroken && run.Judgements!.Misses >= MissesOfAnUnlikelyPass)
+            .OrderByDescending(pass => pass.Judgements!.Misses).Take(MostPassesCompared)
             .Select(pass => (Pass: pass,
                 Similar: others.PassesAmongTheNearest(SimilarRunsCompared, pass)))
             .Where(pass => pass.Similar <= PassesAmongThem)
-            .OrderBy(pass => pass.Similar).ThenByDescending(pass => (int)pass.Pass.Chart.Level)
+            .OrderBy(pass => pass.Similar).ThenByDescending(pass => (int)pass.Pass.Chart.Level).ThenBy(pass => pass.Pass.At)
             .Select(pass => Deed.With(year, pass.Pass) with { Number = pass.Pass.Judgements!.Misses })
             .FirstOrDefault();
     }
