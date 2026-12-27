@@ -23,7 +23,8 @@ Object.assign(window.look, (() => {
       const kind = kindOf(element);
       if (!kinds.has(kind) && shown(element)) kinds.set(kind, element);
     }
-    const parts = [...kinds.values()], worn = () => parts.map(element => { const style = getComputedStyle(element); return LOOKS.map(look => style.getPropertyValue(look)); });
+    const lookOf = (element, style) => look => look.startsWith('margin') ? `${element.computedStyleMap().get(look)}` : style.getPropertyValue(look);
+    const parts = [...kinds.values()], worn = () => parts.map(element => LOOKS.map(lookOf(element, getComputedStyle(element))));
     const without = worn();
     wear(true);
     const found = worn().flatMap((looks, i) => {
