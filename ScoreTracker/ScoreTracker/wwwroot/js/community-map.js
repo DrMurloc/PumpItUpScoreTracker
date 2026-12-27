@@ -1,22 +1,16 @@
-const HOME = '[data-cm]', WORLD = 'world', NOT_SET = 'not-set', PLAYED = 'Played', PASSES = 'Passes', PUMBILITY = 'Pumbility';
+import { atTheStart, either, filled, inTheirWords, inWords, make, PASSES, PLAYED, PUMBILITY } from './community-words.js';
+
+const HOME = '[data-cm]', WORLD = 'world', NOT_SET = 'not-set';
 const EACH = 4200, EACH_DAY_AT_FIRST = 150, DAYS_AT_FIRST = 6, MOST_TOLD = 24, MOST_NEXT = 8, MOST_FACES = 6, MOST_HOMES = 7;
-const MINUTE = 60, HOUR = 60 * MINUTE, DAY = 24 * HOUR, WEEK = 7 * DAY, FOUR_WEEKS = 4 * WEEK;
+const MINUTE = 60, DAY = 24 * 60 * MINUTE, WEEK = 7 * DAY, FOUR_WEEKS = 4 * WEEK;
 const NARROW = 960, ABOVE_THE_MENU = 8, UNDER_THE_BAR = 60;
 
-const make = (tag, ...inside) => {
-  const el = document.createElement(tag);
-  el.append(...inside);
-  return el;
-};
-const filled = (words, ...given) => words.split(/(\{\d\})/).filter(Boolean).map(part => /^\{\d\}$/.test(part) ? given[+part[1]] : part);
-const inWords = (words, ...given) => filled(words, ...given).join('');
-const either = ([one, many], n) => n === 1 ? one : many;
-const atTheStart = words => words.charAt(0).toLocaleUpperCase() + words.slice(1);
 const smoothly = () => PIU.calm() ? 'instant' : 'smooth';
 
 function start(home) {
   const $ = what => home.querySelector(what), all = what => home.querySelectorAll(what), of = key => `[data-of="${CSS.escape(key)}"]`, cardOf = key => $(`[data-cm-card="${CSS.escape(key)}"]`);
   const map = $('[data-cm-map]'), stats = $('[data-cm-stats]'), days = $('[data-cm-days]'), now = $('[data-cm-now]'), tick = $('[data-cm-tick]'), words = JSON.parse(home.dataset.cmWords), isDark = !days;
+  const { back, count, faceFrom, figure, formOf, inBold, passed, phrase, players, short } = inTheirWords(words);
   let numbers, groups, ahead, stat = PLAYED, ago = null, inside = home.dataset.cmInside ?? '', picked = '', at = 0, isHeld = PIU.calm(), isOpening = false;
 
   const read = () => {
@@ -29,15 +23,9 @@ function start(home) {
     ahead = Date.now() / 1000 - now;
   };
   const scope = () => groups.get(inside || WORLD);
-  const count = n => n.toLocaleString(numbers.culture, { useGrouping: true });
   const dayName = isLong => PIU.lights.dayName(days, ago, isLong);
 
   const since = moment => Math.max(0, Date.now() / 1000 - ahead - moment);
-  const short = seconds => {
-    const [size, unit] = seconds < HOUR ? [words.minutes, MINUTE] : seconds < DAY ? [words.hours, HOUR] : seconds < WEEK ? [words.days, DAY] : [words.weeks, WEEK];
-    return seconds < MINUTE ? words.justNow : inWords(size, Math.floor(seconds / unit));
-  };
-  const back = seconds => seconds < MINUTE ? words.justNow : inWords(words.ago, short(seconds));
 
   const sumsOf = (group, which = stat, when = ago) => {
     const moment = when === null ? group.now : group.days[when], [sum = 0, bright = 0, lit = 0, seen = 0, gained = 0] = moment && moment[numbers.stats.indexOf(which)] || [];
@@ -47,11 +35,6 @@ function start(home) {
     const sum = session.sums[numbers.stats.indexOf(which)];
     return which === PUMBILITY ? { sum: sum ? 2 : 0, gained: sum } : { sum, gained: 0 };
   };
-  const figure = (which, { sum, gained }) => which === PLAYED ? count(sum) : `+${gained || count(sum)}`;
-  const formOf = (which, { sum }) => sum === 1 ? words.stats[which].one : words.stats[which].many;
-  const phrase = (which, sums) => inWords(formOf(which, sums), figure(which, sums));
-  const inBold = (which, sums) => make('span', ...filled(formOf(which, sums), make('b', figure(which, sums))));
-  const players = n => inWords(either(words.players, n), count(n));
 
   const isShining = key => {
     const { bright, lit } = sumsOf(groups.get(key));
@@ -129,14 +112,7 @@ function start(home) {
     copy.removeAttribute('data-cm-pattern');
     return copy;
   };
-  const faceOf = session => {
-    const { name, picture } = session.who, face = copyOf('face');
-    face.removeAttribute('style');
-    face.dataset.letter = [...name].find(letter => /[\p{L}\p{N}]/u.test(letter))?.toUpperCase() ?? '?';
-    face.setAttribute('aria-label', name);
-    face.append(Object.assign(new Image(), { alt: '', src: picture }));
-    return face;
-  };
+  const faceOf = ({ who }) => faceFrom(copyOf('face'), who);
 
   function lineOf(group) {
     const { card, lede: { today, yesterday, onADay } } = words, { sum, bright } = sumsOf(group, PLAYED), number = make('b', count(sum));
@@ -185,12 +161,11 @@ function start(home) {
     }) : []);
   }
 
-  const passed = ({ isFirst, sums, upscores }) => isFirst ? words.firstImport
-    : [[words.newPasses, sums[numbers.stats.indexOf(PASSES)]], [words.upscores, upscores]].filter(([, n]) => n).map(([forms, n]) => inWords(either(forms, n), count(n))).join(' · ');
+  const didIn = ({ isFirst, sums, upscores }) => passed(isFirst, sums[numbers.stats.indexOf(PASSES)], upscores);
   const didOf = session => {
     const line = session.lines?.[stat], which = stat === PLAYED ? numbers.stats.find(each => each !== PLAYED && earnedIn(session, each).sum) : stat;
     if (line !== undefined) return copyOf(`line-${line}`).childNodes;
-    if (stat === PLAYED && passed(session)) return [copyOf(PASSES), make('span', passed(session))];
+    if (stat === PLAYED && didIn(session)) return [copyOf(PASSES), make('span', didIn(session))];
     return which ? [copyOf([PUMBILITY, PASSES].includes(which) ? which : 'Titles'), make('span', make('b', phrase(which, earnedIn(session, which))))] : [];
   };
 

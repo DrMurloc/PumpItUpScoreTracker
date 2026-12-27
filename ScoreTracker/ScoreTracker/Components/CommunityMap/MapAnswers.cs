@@ -18,16 +18,14 @@ public sealed record MapAnswers(MixEnum Mix, User? Reader, DateOnly Today, MapGr
     private static readonly ActivityMoment NothingHappened =
         new(Enum.GetValues<ActivityStat>().Select(_ => new ActivityCount(0, 0, 0)).ToArray());
 
-    private static readonly CountedPlayersRecord Nobody =
+    internal static readonly CountedPlayersRecord Nobody =
         new(0, new ActivityRecord(NothingHappened, Enumerable.Repeat(NothingHappened, 28).ToArray()));
 
     public PlayerPlace? YourPlaceInWorld { get; init; }
 
     public IReadOnlyDictionary<Guid, Chart> Charts { get; init; } = new Dictionary<Guid, Chart>();
 
-    public IReadOnlyList<ActivityStat> Stats { get; } = Mix.HasPumbility()
-        ? Enum.GetValues<ActivityStat>()
-        : [ActivityStat.Played, ActivityStat.Passes, ActivityStat.Folders];
+    public IReadOnlyList<ActivityStat> Stats { get; } = StatsOf(Mix);
 
     public bool IsDark { get; } = Communities.Prepend(World)
         .All(group => group.Counted.Activity.Days.All(day => day[ActivityStat.Played] is { Bright: 0, Lit: 0 }));
@@ -52,6 +50,13 @@ public sealed record MapAnswers(MixEnum Mix, User? Reader, DateOnly Today, MapGr
             : YourPlaceInWorld is { Place: { } place, Players: var players }
                 ? new BoardPlaceRecord(place, players)
                 : null;
+    }
+
+    internal static IReadOnlyList<ActivityStat> StatsOf(MixEnum mix)
+    {
+        return mix.HasPumbility()
+            ? Enum.GetValues<ActivityStat>()
+            : [ActivityStat.Played, ActivityStat.Passes, ActivityStat.Folders];
     }
 
     public static async Task<MapAnswers> ReadAsync(MixEnum mix, User? reader, IMediator mediator,
@@ -105,7 +110,7 @@ public sealed record MapAnswers(MixEnum Mix, User? Reader, DateOnly Today, MapGr
             .ThenBy(place => place.Name).ToArray();
     }
 
-    private static async Task<IReadOnlyDictionary<Guid, Chart>> ChartsOf(IEnumerable<LatestSessionRecord> latest, MixEnum mix,
+    internal static async Task<IReadOnlyDictionary<Guid, Chart>> ChartsOf(IEnumerable<LatestSessionRecord> latest, MixEnum mix,
         IMediator mediator)
     {
         var ids = latest.SelectMany(session => session.Wins).Select(win => win.ChartId).OfType<Guid>().Distinct().ToArray();

@@ -1,0 +1,95 @@
+@using System.Web
+
+<div class="cm-head" data-cm-head>
+    <PageHead Size="LibrarySize.Small" Title="@Name" Crumbs="Crumbs" Lead="@(Group.IsPlace ? Mark : null)" Actions="@(Joins || SignsInToJoin || Manages ? Buttons : null)">
+        <div class="cm-about">
+            <span>@L.Members(Answers.Living)</span>
+            @if (Answers.Guests > 0)
+            {
+                <span>@L.Guests(Answers.Guests)</span>
+            }
+            @if (Group.Kind == GroupKind.Community)
+            {
+                <Tag Icon="@(Privacy switch { CommunityPrivacyType.Private => IconName.Private, CommunityPrivacyType.PublicWithCode => IconName.Key, _ => IconName.OfficialPlace })" Words="@L.NameOf(Privacy)" />
+                @if (Answers.YourRole is { } role)
+                {
+                    <Tag Words="@(L.NameOf(role) ?? L["Member"].Value)" data-cm-you />
+                }
+            }
+            else if (Group.IsYourGuestPlace)
+            {
+                <Tag Words="@L["Guest"]" data-cm-you />
+            }
+            else if (Group.IsYourHome)
+            {
+                <Tag Words="@(Group.Kind switch { GroupKind.State => L["Communities: Your state"], GroupKind.BigRegion => L["Communities: Your region (small)"], _ => L["Communities: Your country"] })" />
+            }
+            @if (Group.Kind == GroupKind.BigRegion && Answers.PlayedFrom.Count > 0)
+            {
+                <span>@L.Countries(Answers.Others.Count(place => place.Place?.BigRegion == Group.Key && place.Counted.Players > 0))</span>
+            }
+            @if (Clock is { } clock)
+            {
+                <span data-cm-clock data-cm-zone="@clock.Zone" data-cm-city="@clock.City"></span>
+            }
+            @if (Group.Kind == GroupKind.Community && !Answers.IsYours && Privacy == CommunityPrivacyType.PublicWithCode)
+            {
+                <span>@L["A member’s invite link gets you in."]</span>
+            }
+        </div>
+    </PageHead>
+</div>
+
+@code {
+    [Parameter] [EditorRequired] public CommunityAnswers Answers { get; set; } = null!;
+
+    [Parameter] public bool IsJoining { get; set; }
+
+    [Parameter] public EventCallback OnJoin { get; set; }
+
+    private MapGroup Group => Answers.Group;
+
+    private string Name => Answers.Community.Place?.Name ?? Answers.Community.Name.ToString();
+
+    private CommunityPrivacyType Privacy => Answers.Community.PrivacyType;
+
+    private bool Joins => Answers.Reader != null && !Answers.IsYours && Group.CanBeJoined;
+
+    private bool SignsInToJoin => Answers.Reader == null && Group.Kind == GroupKind.Community && Privacy == CommunityPrivacyType.Public;
+
+    private bool Manages => Answers.YourRole is CommunityRole.Creator or CommunityRole.Admin;
+
+    private CityClock? Clock => Group is { Kind: GroupKind.Country, IsWhereYouLive: false, Place: { } place } ? PlaceSigns.ClockOf(place) : null;
+
+    private IReadOnlyList<Crumb> Crumbs
+    {
+        get
+        {
+            var around = Answers.Others.FirstOrDefault(place => place.Key == ParentOf(Group.Place));
+            var level = Group.Place is { Kind: PlaceKind.BigRegion } or { Name: Places.UnitedStates } ? Group.Key : around?.Key;
+            var map = new Crumb(L["Communities"], level == null ? "/Communities" : $"/Communities?place={HttpUtility.UrlEncode(level)}");
+            return around == null ? [map] : [map, new Crumb(around.Name, around.Ranking!)];
+        }
+    }
+
+    private RenderFragment Mark => @<PlaceMark Group="Group" />;
+
+    private RenderFragment Buttons => @<text>
+        @if (Joins)
+        {
+            <Button Kind="@(Group.IsPlace ? Kind.Secondary : Kind.Primary)" Icon="IconName.Add" Busy="IsJoining" OnClick="OnJoin">@(Group.IsPlace ? L["Join as guest"] : L["Join"])</Button>
+        }
+        @if (SignsInToJoin)
+        {
+            <Button Icon="IconName.SignIn" Href="@SignInReturnUrl.Append("/Login", Group.Ranking)">@L["Sign in to join"]</Button>
+        }
+        @if (Manages)
+        {
+            <Button Icon="IconName.Admin" Href="@MembersOf(Answers.Community.Name)">@L["Manage"]</Button>
+        }
+    </text>;
+
+    public static string MembersOf(string community) => $"/Community/Members?CommunityName={HttpUtility.UrlEncode(community)}";
+
+    private static string? ParentOf(Place? place) => place?.Kind == PlaceKind.State ? Places.UnitedStates : place?.BigRegion;
+}
