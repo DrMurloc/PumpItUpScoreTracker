@@ -2,6 +2,7 @@ using ScoreTracker.Communities.Domain;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 
@@ -35,6 +36,14 @@ internal sealed class CommunityFinder(
     public bool Shows(Name name, bool isRegional)
     {
         return Places.Of(name, isRegional) is not { IsCountry: false } || ShowsPlaces;
+    }
+
+    public CommunityOnRecord[] ReadBy(Guid? reader, IEnumerable<CommunityOnRecord> all)
+    {
+        return all.Where(community => (community.People.Place != null || !community.People.IsRegional) &&
+                                      Shows(community.People.Name, community.People.IsRegional) &&
+                                      (community.Privacy != CommunityPrivacyType.Private ||
+                                       community.People.Find(reader) != null)).ToArray();
     }
 
     public CommunityOverviewRecord[] Shown(IEnumerable<CommunityOverviewRecord> all)

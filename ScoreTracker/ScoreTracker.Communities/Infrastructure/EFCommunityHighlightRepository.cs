@@ -72,6 +72,23 @@ internal sealed class EFCommunityHighlightRepository : ICommunityHighlightReposi
         return fetched.Distinct().Take(take).ToArray();
     }
 
+    public async Task<IReadOnlyList<Guid>> GetEventsSharedWith(Guid reader, IReadOnlyCollection<Guid> winners,
+        MixEnum mix, DateTimeOffset since, CancellationToken cancellationToken)
+    {
+        if (winners.Count == 0) return Array.Empty<Guid>();
+        var mixId = MixIds.For(mix);
+        var banned = nameof(CommunityRole.Banned);
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        var members = database.Set<CommunityMembershipEntity>().Where(m => m.Role != banned);
+        return await database.Set<CommunityHighlightEntity>()
+            .Where(h => h.MixId == mixId && h.OccurredAt >= since && EF.Parameter(winners).Contains(h.UserId)
+                        && members.Any(m => m.CommunityId == h.CommunityId && m.UserId == reader)
+                        && members.Any(m => m.CommunityId == h.CommunityId && m.UserId == h.UserId))
+            .Select(h => h.EventId)
+            .Distinct()
+            .ToArrayAsync(cancellationToken);
+    }
+
     public async Task<int> PurgeBefore(DateTimeOffset cutoff, CancellationToken cancellationToken)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);

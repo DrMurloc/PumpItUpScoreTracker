@@ -52,5 +52,7 @@ namespace ScoreTracker.Communities.Domain
             CancellationToken cancellationToken);
 
         Task<int> CountNonRegionalCommunities(CancellationToken cancellationToken);
+
+        Task<IReadOnlyList<CommunityOnRecord>> GetEverybody(CancellationToken cancellationToken);
     }
 }

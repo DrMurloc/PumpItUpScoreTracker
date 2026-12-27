@@ -15,6 +15,7 @@ public static class CommunitiesRegistrationExtensions
         services.AddTransient<ICommunityRepository, EFCommunitiesRepository>();
         services.AddTransient<ICommunityReader, EFCommunitiesRepository>();
         services.AddTransient<CommunityFinder>();
+        services.AddTransient<ActivityPictures>();
         services.AddTransient<IDiscordFeedSubscriptionRepository, EFDiscordFeedSubscriptionRepository>();
         services.AddTransient<IDiscordFeedReader, EFDiscordFeedSubscriptionRepository>();
         services.AddTransient<IAccountPurgeRepository, EFAccountPurgeRepository>();

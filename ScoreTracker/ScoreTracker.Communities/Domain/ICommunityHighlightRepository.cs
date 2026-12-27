@@ -11,6 +11,9 @@ internal interface ICommunityHighlightRepository
     Task<IReadOnlyList<Guid>> GetVisibleEventIds(Guid requestingUserId,
         IReadOnlyCollection<Name> communityNames, bool showsPlaces, MixEnum mix, int take, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<Guid>> GetEventsSharedWith(Guid reader, IReadOnlyCollection<Guid> winners, MixEnum mix,
+        DateTimeOffset since, CancellationToken cancellationToken);
+
     Task<int> PurgeBefore(DateTimeOffset cutoff, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<LegacyHighlightPayload>> GetLegacyPayloads(CancellationToken cancellationToken);

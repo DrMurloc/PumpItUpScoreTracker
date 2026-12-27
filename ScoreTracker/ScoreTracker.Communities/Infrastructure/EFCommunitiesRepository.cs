@@ -631,6 +631,31 @@ namespace ScoreTracker.Communities.Infrastructure
             }).ToArray();
         }
 
+        public async Task<IReadOnlyList<CommunityOnRecord>> GetEverybody(CancellationToken cancellationToken)
+        {
+            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+            var banned = nameof(CommunityRole.Banned);
+            var rows = await (from member in database.Set<CommunityMembershipEntity>()
+                    where member.Role != banned
+                    join community in database.Set<CommunityEntity>() on member.CommunityId equals community.Id
+                    join user in database.User on member.UserId equals user.Id
+                    select new
+                    {
+                        community.Id, community.Name, community.PrivacyType, community.IsRegional,
+                        community.OwningUserId, member.UserId, member.Role, user.IsPublic, user.CountryName, user.State
+                    })
+                .ToArrayAsync(cancellationToken);
+
+            return rows.GroupBy(r => (r.Id, r.Name, r.PrivacyType, r.IsRegional))
+                .Select(c => new CommunityOnRecord(c.Key.Id, Enum.Parse<CommunityPrivacyType>(c.Key.PrivacyType),
+                    new CommunityPeople(c.Key.Name, c.Key.IsRegional, c.Select(r => new CommunityPerson(r.UserId,
+                        Standing(r.UserId, r.OwningUserId,
+                            Enum.TryParse<CommunityRole>(r.Role, out var role) ? role : CommunityRole.Member,
+                            CommunityPermission.None).Role,
+                        r.IsPublic, r.CountryName, r.State == null ? null : UsState.From(r.State))).ToArray())))
+                .ToArray();
+        }
+
         private static (CommunityRole Role, CommunityPermission Permissions) Standing(Guid userId,
             Guid owningUserId, CommunityRole stored, CommunityPermission storedPermissions)
         {
