@@ -702,6 +702,7 @@ public static class Stories
             Lede = "The one board that’s open: a chart’s picture lights it from above, its name leads to the chart, and what just happened stands over the rows.",
             OtherWords = "leaderboard weekly chart of the week hero ranking picture light story month",
             Components = [typeof(OpenBoard)],
+            Records = [typeof(PlayerGroups), typeof(PlayerGroup), typeof(PlaceIn)],
             Picture = OpenBoardPage.Picture,
             PictureWidth = 420
         },
@@ -737,7 +738,7 @@ public static class Stories
             Lede = "A week’s charts, one of them open: a reel of jackets under your thumb on a phone, a ladder of levels beside the board with more room.",
             OtherWords = "song select carousel reel ladder weekly charts picker slider swipe tabs levels",
             Components = [typeof(WeekDeck)],
-            Records = [typeof(DeckKey)],
+            Records = [typeof(DeckKey), typeof(PlayerGroups), typeof(PlayerGroup)],
             WorksWith = WorksWith.TheScript,
             Picture = WeekDeckPage.Picture,
             PictureWidth = 390
@@ -746,7 +747,7 @@ public static class Stories
         {
             Lede = "One chart in a deck: its jacket, how many players, your place, and the sign of whoever you know on it.",
             OtherWords = "jacket tile song button players place sign rival",
-            Records = [typeof(DeckKey)],
+            Records = [typeof(DeckKey), typeof(PlayerGroups), typeof(PlayerGroup)],
             WorksWith = WorksWith.TheScript,
             Picture = DeckKeyPage.Picture,
             PictureWidth = 420
@@ -756,7 +757,7 @@ public static class Stories
             Lede = "A deck as thin bars, one for each chart and as tall as its players.",
             OtherWords = "bars spark line players busy histogram scrubber thumb",
             Components = [typeof(ActivityLine)],
-            Records = [typeof(DeckKey)],
+            Records = [typeof(DeckKey), typeof(PlayerGroups), typeof(PlayerGroup)],
             WorksWith = WorksWith.TheScript,
             Picture = ActivityLinePage.Picture,
             PictureWidth = 390
@@ -766,7 +767,7 @@ public static class Stories
             Lede = "The boards of a deck, side by side. One is open, and the next one comes along with a swipe.",
             OtherWords = "swipe carousel table boards cards slides pages gesture flick",
             Components = [typeof(SwipeBoards)],
-            Records = [typeof(DeckKey)],
+            Records = [typeof(DeckKey), typeof(PlayerGroups), typeof(PlayerGroup)],
             WorksWith = WorksWith.TheScript,
             Picture = SwipeBoardsPage.Picture,
             PictureWidth = 390

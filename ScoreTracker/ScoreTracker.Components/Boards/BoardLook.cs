@@ -8,14 +8,20 @@ internal sealed class BoardLook<T> where T : BoardEntry
 
     private readonly IReadOnlyList<CellKind> _kinds;
 
-    public BoardLook(IReadOnlyList<Column<T>> columns, IReadOnlyCollection<T> rows)
+    private readonly IReadOnlyCollection<T> _rows;
+
+    public BoardLook(IReadOnlyList<Column<T>> columns, IReadOnlyCollection<T> rows, PlayerGroups? groups = null)
     {
+        _rows = rows;
+        Groups = groups;
         Columns = columns;
         Steps = columns.Any(column => column.Drop == ThirdStep) ? columns.Select(column => column.Drop).ToArray() : columns.Select(column => column.Drop == 2 ? ThirdStep : column.Drop).ToArray();
         _kinds = columns.Select(column => KindOf(column, rows)).ToArray();
         IsStill = rows.All(row => row.Was == null);
         HasProof = rows.Any(row => row.Proof != null);
     }
+
+    public PlayerGroups? Groups { get; }
 
     public IReadOnlyList<Column<T>> Columns { get; }
 
@@ -37,8 +43,20 @@ internal sealed class BoardLook<T> where T : BoardEntry
 
     public bool LeadsLarge { get; init; }
 
-    public string Tracks => $"--cols:{Math.Max(Columns.Count, 1) + (HasEnds ? 1 : 0) + (HasProof ? 1 : 0)}" + string.Concat(new[] { (Name: "d1", Step: 1), (Name: "dm", Step: 2), (Name: "d2", Step: ThirdStep) }
-        .Select(each => (each.Name, Count: Steps.Count(step => step == each.Step))).Where(each => each.Count > 0).Select(each => $";--{each.Name}:{each.Count}"));
+    public string TracksIn(PlayerGroup? group)
+    {
+        var steps = ColumnsIn(IsNarrowed(group)).Select(at => Steps[at]).ToArray();
+        return $"--cols:{Math.Max(steps.Length, 1) + (HasEnds ? 1 : 0) + (HasProofIn(group) ? 1 : 0)}" + string.Concat(new[] { (Name: "d1", Step: 1), (Name: "dm", Step: 2), (Name: "d2", Step: ThirdStep) }
+            .Select(each => (each.Name, Count: steps.Count(step => step == each.Step))).Where(each => each.Count > 0).Select(each => $";--{each.Name}:{each.Count}"));
+    }
+
+    public bool IsNarrowed(PlayerGroup? group) => group != null && group != Groups?.Everybody;
+
+    public IEnumerable<int> ColumnsIn(bool isNarrowed) => Enumerable.Range(0, Columns.Count).Where(at => isNarrowed || !Columns[at].InAGroup);
+
+    public bool HasProofIn(PlayerGroup? group) => _rows.Any(row => row.Proof != null && IsIn(row, group));
+
+    public bool IsIn(T row, PlayerGroup? group) => !IsNarrowed(group) || row.In.Any(place => place.Group == group!.Id);
 
     public CellKind Kind(int at) => _kinds[at];
 

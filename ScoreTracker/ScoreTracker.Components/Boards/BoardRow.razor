@@ -8,7 +8,7 @@
 
 @if (InABoard == null)
 {
-    <div class="piu-boardbox"><ol class="piu-board" data-still="@_look.IsStill.When()" data-size="@(Size == Size.Small ? "small" : null)" style="@_look.Tracks">@Row</ol></div>
+    <div class="piu-boardbox"><ol class="piu-board" data-still="@_look.IsStill.When()" data-size="@(Size == Size.Small ? "small" : null)" style="@_look.TracksIn(null)">@Row</ol></div>
 }
 else
 {
@@ -21,7 +21,10 @@ else
 
     private readonly string _more = $"row-{Guid.NewGuid():N}"[..12];
 
+    private static readonly PlayerMark[] Signs = [PlayerMark.You, PlayerMark.Rival, PlayerMark.Community, PlayerMark.Country];
+
     private BoardLook<T> _look = null!;
+    private PlayerGroups? _groups;
 
     [CascadingParameter]
     private BoardLook<T>? InABoard { get; set; }
@@ -62,9 +65,15 @@ else
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
-    private string Look => Held ? "row pinned" : _look.LeadsLarge && Entry.Place == 1 ? "row first" : "row";
+    private string LookIn(PlayerGroup? group) => Held ? "row pinned" : _look.LeadsLarge && PlaceIn(group) == 1 ? "row first" : "row";
 
-    private bool IsFromYourCountry => Entry.Mark == PlayerMark.Country;
+    private PlaceIn? StandingIn(PlayerGroup? group) => _look.IsNarrowed(group) ? Entry.In.FirstOrDefault(place => place.Group == group!.Id) : null;
+
+    private int? PlaceIn(PlayerGroup? group) => _look.IsNarrowed(group) ? StandingIn(group)?.Place : Entry.Place;
+
+    private PlayerMark MarkIn(PlayerGroup? group) => _look.IsNarrowed(group) ? StandingIn(group)?.Mark ?? PlayerMark.None : Entry.Mark;
+
+    private RenderFragment? UnderIn(PlayerGroup? group) => _look.IsNarrowed(group) ? StandingIn(group)?.Under : Under;
 
     private bool Opens => !Held && (OnOpen.HasDelegate || _look.OpensByItself);
 
@@ -74,42 +83,65 @@ else
 
     private bool HasEnd => InABoard == null ? Opens : _look.HasEnds;
 
-    protected override void OnParametersSet() => _look = InABoard ?? new BoardLook<T>(Columns, [Entry]) { HasEnds = !Held && OnOpen.HasDelegate };
+    protected override void OnParametersSet()
+    {
+        _look = InABoard ?? new BoardLook<T>(Columns, [Entry]) { HasEnds = !Held && OnOpen.HasDelegate };
+        _groups = Held || _look.Groups is not { } groups ? null : groups with { All = groups.All.Where(group => _look.IsIn(Entry, group)).ToArray() };
+    }
 
-    private RenderFragment Row => @<li @attributes="More" class="@Look" data-mark="@(IsFromYourCountry ? null : Entry.Mark.Word())" data-land="@IsFromYourCountry.When()" data-press="@((Opens || Way != null || Goes).When())">
-        <span class="place" data-top="@((Entry.Place <= First).When())">@(Entry.Place?.ToString("N0") ?? Figure.Dash)</span>
+    private IReadOnlyDictionary<string, object> Marks => _groups.Marked(group => [("class", LookIn(group)), ("data-mark", MarkIn(group) == PlayerMark.Country ? null : MarkIn(group).Word()), ("data-land", (MarkIn(group) == PlayerMark.Country).When())],
+        _groups?.All.Count < _look.Groups?.All.Count ? More.With(_groups.Only(_groups.All.Select(group => group.Id)).Select(mark => (mark.Key, (object?)mark.Value)).ToArray()) : More);
+
+    private IReadOnlyDictionary<string, object>? OnlyWhere(Func<PlayerGroup, bool> holds)
+    {
+        var whose = _groups?.All.Where(holds).Select(group => group.Id).ToArray();
+        return whose == null || whose.Length == _groups!.All.Count ? null : _groups.Only(whose);
+    }
+
+    private bool HasColumn(int at) => !_look.Columns[at].InAGroup || _groups?.All.Any(_look.IsNarrowed) == true;
+
+    private bool HasSign(PlayerMark sign, PlayerGroup? group) => MarkIn(group) == sign || (MarkIn(group) == PlayerMark.Both && sign is PlayerMark.Rival or PlayerMark.Community);
+
+    private IEnumerable<(PlayerMark Sign, IReadOnlyDictionary<string, object>? Whose)> SignsHere => Signs.Where(sign => _groups?.All.Any(group => HasSign(sign, group)) ?? HasSign(sign, null)).Select(sign => (sign, OnlyWhere(group => HasSign(sign, group))));
+
+    private RenderFragment Row => @<li @attributes="Marks" data-press="@((Opens || Way != null || Goes).When())">
+        @PlacesHere
         <span class="change">@if (!_look.IsStill && Entry.Place is { } place) {<Change By="@(Entry.Was - place)" Of="ChangeKind.Places" />}</span>
-        <span class="who"><PlayerName Player="Entry.Player" Plain="Goes" Face="Size != Size.Small" Flag="Size != Size.Small" />@PlayerSigns.Of(Entry.Mark, L, "piu-sign gives", Entry.Player)@if (Entry.Tag != null) {<Tag Words="@Entry.Tag" />}</span>
+        <span class="who"><PlayerName Player="Entry.Player" Plain="Goes" Face="Size != Size.Small" Flag="Size != Size.Small" />@foreach (var (sign, whose) in SignsHere) {@PlayerSigns.Of(sign, L, "piu-sign gives", Entry.Player, whose)}@if (Entry.Tag != null) {<Tag Words="@Entry.Tag" />}</span>
         @if (CellContent != null)
         {
             @CellContent
         }
         else
         {
-            @for (var i = 0; i < _look.Columns.Count; i++)
+            @foreach (var at in Enumerable.Range(0, _look.Columns.Count).Where(HasColumn))
             {
-                var at = i;
-                <span class="cell" data-drop="@_look.Drop(at)" data-quiet="@_look.Columns[at].Quiet.When()" data-words="@((_look.Kind(at) == CellKind.Playstyle).When())">@Cell(at)</span>
+                <span @attributes="@(_look.Columns[at].InAGroup ? OnlyWhere(_look.IsNarrowed) : null)" class="cell" data-drop="@_look.Drop(at)" data-quiet="@_look.Columns[at].Quiet.When()" data-words="@((_look.Kind(at) == CellKind.Playstyle).When())">@Cell(at)</span>
             }
         }
         @if (_look.HasProof)
         {
-            <span class="proof">@ProofOf(Entry.Proof)</span>
+            <span @attributes="OnlyWhere(_look.HasProofIn)" class="proof">@ProofOf(Entry.Proof)</span>
         }
         @if (HasEnd)
         {
             <span class="end">@End</span>
         }
         @Briefly
-        @if (Under != null && !Opens || Goes)
+        @foreach (var (under, whose) in _groups.Each(UnderIn))
         {
-            <span class="under"><span>@Under</span>@if (Goes) {@GoToYourPlace}</span>
+            @if (under != null && !Opens || Goes)
+            {
+                <span @attributes="whose" class="under"><span>@under</span>@if (Goes) {@GoToYourPlace}</span>
+            }
         }
         @if (Opens && Under != null && (Open || _look.OpensByItself))
         {
             <div class="more" id="@_more" hidden="@(!Open)">@Gone@Under</div>
         }
     </li>;
+
+    private RenderFragment PlacesHere => @<text>@foreach (var (at, whose) in _groups.Each(PlaceIn)) {<span @attributes="whose" class="place" data-top="@((at <= First).When())">@(at?.ToString("N0") ?? Figure.Dash)</span>}</text>;
 
     private RenderFragment End => @<text>@if (Opens) {<button type="button" class="open" aria-expanded="@(Open ? "true" : "false")" aria-controls="@(Open || _look.OpensByItself ? _more : null)" aria-label="@L["More about {0}", Entry.Player.Name]" @onclick="OnOpen">@IconArt.Draw(IconName.Expand)</button>} else if (Way != null && !Held) {<a class="go" href="@Way" data-way-to="@Entry.Player.Name" aria-label="@L["Show {0} in the list", Entry.Player.Name]" @onclick="_look.Left">@IconArt.Draw(IconName.On)</a>}</text>;
 
@@ -132,17 +164,17 @@ else
         return @<text><span class="to2">@Figure.WithQuietCents(words)</span><span class="to0" aria-hidden="true">@Math.Round(amount, MidpointRounding.AwayFromZero).ToString("N0")</span></text>;
     }
 
-    private IEnumerable<int> Dropped => Enumerable.Range(0, _look.Columns.Count).Where(at => _look.Steps[at] > 0 && !_look.Columns[at].IsEmptyFor(Entry));
+    private IEnumerable<int> DroppedIn(bool isNarrowed) => _look.ColumnsIn(isNarrowed).Where(at => _look.Steps[at] > 0 && !_look.Columns[at].IsEmptyFor(Entry));
 
-    private RenderFragment Gone => @<text>@if (Dropped.Where(at => _look.Columns[at].Brief == null && _look.Kind(at) != CellKind.Picture).ToArray() is { Length: > 0 } gone)
+    private RenderFragment Gone => @<text>@if (DroppedIn(false).Where(at => _look.Columns[at].Brief == null && _look.Kind(at) != CellKind.Picture).ToArray() is { Length: > 0 } gone)
     {
         <dl>@foreach (var at in gone) {<div class="col" data-in="@_look.Steps[at]"><dt>@_look.Columns[at].Title</dt><dd>@(_look.Columns[at].WordsOf(Entry) is { } words ? Figure.WithQuietCents(words) : _look.Columns[at].Cell(Entry))</dd></div>}</dl>
     }</text>;
 
-    private RenderFragment Briefly => @<text>@if (Dropped.Where(at => _look.Columns[at].Brief != null).ToArray() is { Length: > 0 } brief)
+    private RenderFragment Briefly => @<text>@foreach (var (isNarrowed, whose) in _groups.Each(_look.IsNarrowed)) {@if (DroppedIn(isNarrowed).Where(at => _look.Columns[at].Brief != null).ToArray() is { Length: > 0 } brief)
     {
-        <span class="under brief" data-in="@brief.Min(at => _look.Steps[at])">@foreach (var (at, i) in brief.Select((at, i) => (at, i))) {@if (i > 0) {<span class="brief" data-in="@Math.Max(_look.Steps[at], _look.Steps[brief[i - 1]])"> · </span>}<span class="brief" data-in="@_look.Steps[at]">@InBrief(_look.Columns[at])</span>}</span>
-    }</text>;
+        <span @attributes="whose" class="under brief" data-in="@brief.Min(at => _look.Steps[at])">@foreach (var (at, i) in brief.Select((at, i) => (at, i))) {@if (i > 0) {<span class="brief" data-in="@Math.Max(_look.Steps[at], _look.Steps[brief[i - 1]])"> · </span>}<span class="brief" data-in="@_look.Steps[at]">@InBrief(_look.Columns[at])</span>}</span>
+    }}</text>;
 
     private RenderFragment InBrief(Column<T> column)
     {

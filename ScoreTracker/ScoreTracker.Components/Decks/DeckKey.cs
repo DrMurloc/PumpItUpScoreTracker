@@ -34,6 +34,11 @@ public sealed record DeckKey(
     [Says("The Daily Step. It’s called that in place of its song, and has the last line of the ladder.")]
     public bool Daily { get; init; }
 
+    [Says("The same key as each group has it, by the group’s `Id`: other numbers, another sign, or off. See `Groups` on WeekDeck.")]
+    public IReadOnlyDictionary<string, DeckKey> InGroups { get; init; } = new Dictionary<string, DeckKey>();
+
+    internal DeckKey In(PlayerGroup? group) => group == null ? this : InGroups.GetValueOrDefault(group.Id, this);
+
     internal string NameIn(IStringLocalizer l) => Daily ? l["Daily Step"] : Chart.Song.Name;
 
     internal string PlayersIn(IStringLocalizer l) => Players == 1 ? l["Leaderboards: 1 player"] : l["Leaderboards: {0} players", Number];

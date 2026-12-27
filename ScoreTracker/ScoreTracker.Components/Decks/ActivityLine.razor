@@ -2,15 +2,19 @@
 @inherits ChartDeckPart
 @attribute [Says("It stands right over the reel, and goes with it from 600 pixels. A bar says how many players a chart has, and nothing else. The keyboard and a screen reader have the reel.")]
 
-<div @attributes="More" class="piu-activity" data-deck="@Deck" data-open="@Shown" data-heard="@HeardOf" aria-hidden="true" style="@($"--most:{Busiest}")" @onchartopened="Heard" @onchartopened:stopPropagation="true">
+<div @attributes="Scale" class="piu-activity" data-deck="@Deck" data-open="@Shown" data-heard="@HeardOf" aria-hidden="true" @onchartopened="Heard" @onchartopened:stopPropagation="true">
     @foreach (var key in Keys)
     {
-        <i @key="key.Id" data-key="@key.Id" data-is="@LooksOf(key)" data-chosen="@((key.Id == Shown).When())" style="@($"--n:{key.Players}")"></i>
+        <i @key="key.Id" @attributes="Marks(key)" data-key="@key.Id" data-chosen="@((key.Id == Shown).When())"></i>
     }
 </div>
 
 @code {
     private const int LeastForAFullBar = 6;
 
-    private int Busiest => Keys.Select(key => key.Players).Append(LeastForAFullBar).Max();
+    private IReadOnlyDictionary<string, object> Scale => Groups.Marked(group => [("style", $"--most:{Busiest(group)}")], More);
+
+    private IReadOnlyDictionary<string, object> Marks(DeckKey key) => Groups.Marked(group => [("data-is", LooksOf(key.In(group))), ("style", $"--n:{key.In(group).Players}")]);
+
+    private int Busiest(PlayerGroup? group) => Keys.Select(key => key.In(group).Players).Append(LeastForAFullBar).Max();
 }

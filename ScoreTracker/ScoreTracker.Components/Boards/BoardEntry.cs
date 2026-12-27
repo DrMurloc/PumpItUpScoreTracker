@@ -24,6 +24,9 @@ public record BoardEntry(
 
     [Says("Where a week’s score comes from: an official import, or a photo and its address. A small sign after the number, in words in the key at the foot.")]
     public ScoreProof? Proof { get; init; }
+
+    [Says("Where they stand in each group they’re in, on a board in an `OpenBoard` that has `Groups`. While another group is picked, their row is hidden.")]
+    public IReadOnlyList<PlaceIn> In { get; init; } = [];
 }
 
 [Says("Where a week’s score comes from: `ScoreProof.Imported`, or a photo.")]

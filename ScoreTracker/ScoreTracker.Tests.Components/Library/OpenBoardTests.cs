@@ -110,10 +110,41 @@ public sealed class OpenBoardTests : ComponentTestBase
         Assert.Null(without.QuerySelector(".under.brief"));
     }
 
-    private IRenderedFragment Holding(Chart? chart, IEnumerable<WeekEntry>? rows = null, Action<ComponentParameterCollectionBuilder<Board<WeekEntry>>>? more = null)
+    [Fact]
+    [Trait("Verifies", "WEEKPAGE-013")]
+    public void WhereEverybodyIsInYourCommunitiesTheirSignStaysOnlyWhenThePageHasGroupsToPick()
+    {
+        var rows = SampleOpenBoard.Week.Where(entry => entry.Mark is PlayerMark.You or PlayerMark.Community or PlayerMark.Both).ToArray();
+
+        Assert.Equal(["rival", "you", null], MarksOn(Holding(SampleOpenBoard.Chart, rows)));
+        Assert.Equal(["both", "you", "community"], MarksOn(Holding(SampleOpenBoard.Chart, rows, groups: Groups("everyone"))));
+    }
+
+    [Theory]
+    [InlineData("everyone", "12 players", 12, "--cols:3;--d2:1")]
+    [InlineData("owls", "3 of 12 players", 3, "--cols:4;--d2:2")]
+    public void OneGroupOfThoseInThePageShowsAndWhatTheOthersHaveIsHidden(string picked, string line, int rows, string tracks)
+    {
+        var board = Draw(SampleOpenBoard.Chart, p => p.Add(b => b.Groups, Groups(picked)).Add(b => b.Eyebrow, "12 players").Add(b => b.EyebrowIn, new Dictionary<string, string> { ["owls"] = "3 of 12 players" })
+            .Add<Board<WeekEntry>>(b => b.ChildContent!, each => each.Add(b => b.Rows, InTheOwls()).Add(b => b.Columns, [new("Overall", entry => $"#{entry.Place}") { Drop = 2, Brief = "{0} overall", InAGroup = true }, .. Columns]).Add(b => b.Count, 12)));
+
+        Assert.Equal(line, board.Find(".piu-eyebrow:not([hidden])").TextContent);
+        Assert.Equal(rows, board.FindAll(".row:not([hidden])").Count);
+        Assert.Equal(Enumerable.Range(1, rows).Select(place => $"{place}"), board.FindAll(".row:not([hidden]) > .place:not([hidden])").Select(place => place.TextContent));
+        Assert.Equal(tracks, board.Find(".piu-board").GetAttribute("style"));
+        Assert.Equal(picked == "owls" ? 3 : 0, board.FindAll(".row:not([hidden]) > .brief:not([hidden])").Count(under => under.TextContent.Contains("overall", StringComparison.Ordinal)));
+    }
+
+    private static WeekEntry[] InTheOwls() => SampleOpenBoard.Week.Select(entry => entry.Place is 5 or 6 or 7 ? entry with { In = [new PlaceIn("owls", entry.Place.Value - 4)] } : entry).ToArray();
+
+    private static PlayerGroups Groups(string picked) => new([new PlayerGroup("everyone", "Everyone"), new PlayerGroup("owls", "Example Crew")], picked);
+
+    private static IEnumerable<string?> MarksOn(IRenderedFragment board) => board.FindAll(".row").Select(row => row.GetAttribute("data-mark"));
+
+    private IRenderedFragment Holding(Chart? chart, IEnumerable<WeekEntry>? rows = null, Action<ComponentParameterCollectionBuilder<Board<WeekEntry>>>? more = null, PlayerGroups? groups = null)
     {
         var shown = (rows ?? SampleOpenBoard.Week).ToArray();
-        return Draw(chart, p => p.Add(b => b.Title, "Combined").Add<Board<WeekEntry>>(b => b.ChildContent!, board =>
+        return Draw(chart, p => p.Add(b => b.Title, "Combined").Add(b => b.Groups, groups).Add<Board<WeekEntry>>(b => b.ChildContent!, board =>
         {
             board.Add(b => b.Rows, shown).Add(b => b.Columns, Columns).Add(b => b.Count, shown.Length);
             more?.Invoke(board);

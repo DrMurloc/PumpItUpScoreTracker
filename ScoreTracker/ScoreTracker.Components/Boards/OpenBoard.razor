@@ -30,9 +30,12 @@
                 <p class="lead">@Lead</p>
             }
             <div class="titles">
-                @if (Eyebrow != null)
+                @foreach (var (words, whose) in Groups.Each(group => group == null ? Eyebrow : EyebrowIn?.GetValueOrDefault(group.Id) ?? Eyebrow))
                 {
-                    <p class="piu-eyebrow">@Eyebrow</p>
+                    @if (words != null)
+                    {
+                        <p @attributes="whose" class="piu-eyebrow">@words</p>
+                    }
                 }
                 <h2 data-long="@Long">@if (Chart != null) {<a class="name" href="@($"/Chart/{Chart.Id}")"><span translate="no">@Name</span>@IconArt.Draw(IconName.Next)<span class="piu-hide">, @Bubble.Of(Chart, Chart.Mix).Aloud(L), @L["about this chart"]</span></a>} else {@Name}</h2>
             </div>
@@ -73,6 +76,14 @@
     [Parameter]
     [Says("The small line over the name: “19 players, 7 since yesterday”.")]
     public string? Eyebrow { get; set; }
+
+    [Parameter]
+    [Says("The groups its page can narrow to, and the one that’s picked. A `Board` in it then shows only that group, placed among themselves. What else only some of them have carries `Groups.Only(ids)`.")]
+    public PlayerGroups? Groups { get; set; }
+
+    [Parameter]
+    [Says("What the small line says in a group, by the group’s `Id`: “2 of 19 players”.")]
+    public IReadOnlyDictionary<string, string>? EyebrowIn { get; set; }
 
     [Parameter]
     [Says("One line about what just happened on it: a face, and in a `<span>` what that player did and when. A name in it is a `<b>`, and what steps back is a `<small>`.")]

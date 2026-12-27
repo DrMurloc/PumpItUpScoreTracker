@@ -9,7 +9,7 @@
     <div class="table">
         @foreach (var key in Keys)
         {
-            <div @key="key.Id" class="lies" role="tabpanel" id="@($"{Deck}-{key.Id}")" aria-label="@($"{key.NameIn(L)}, {Bubble.Of(key.Chart, key.Chart.Mix).Aloud(L)}")" data-key="@key.Id" data-is="@LooksOf(key)" data-pos="@PlaceOf(key)" data-bleeds="@((PlaceOf(key) is "before" or "after").When())">@ChildContent?.Invoke(key)</div>
+            <div @key="key.Id" @attributes="Marks(key)" class="lies" role="tabpanel" id="@($"{Deck}-{key.Id}")" aria-label="@($"{key.NameIn(L)}, {Bubble.Of(key.Chart, key.Chart.Mix).Aloud(L)}")" data-key="@key.Id" data-pos="@PlaceOf(key)" data-bleeds="@((PlaceOf(key) is "before" or "after").When())">@ChildContent?.Invoke(key)</div>
         }
     </div>
     <span class="piu-hide" role="status"></span>
@@ -26,11 +26,15 @@
     protected override void OnParametersSet()
     {
         var from = Keys.TakeWhile(key => key.Id != Shown).Count();
-        var dealt = Keys.All(key => key.Off) ? Keys : Keys.Where(key => !key.Off).ToArray();
+        var dealt = Keys.All(IsOff) ? Keys : Keys.Where(key => !IsOff(key)).ToArray();
         var before = Keys.Take(from).Intersect(dealt).LastOrDefault();
         var after = Keys.Skip(from + 1).Intersect(dealt).FirstOrDefault();
         _beside = (before?.Id, after?.Id);
     }
+
+    private IReadOnlyDictionary<string, object> Marks(DeckKey key) => Groups.Marked(group => [("data-is", LooksOf(key.In(group)))]);
+
+    private bool IsOff(DeckKey key) => key.In(Picked).Off;
 
     private string? PlaceOf(DeckKey key) => key.Id == Shown ? "now" : key.Id == _beside.Before ? "before" : key.Id == _beside.After ? "after" : null;
 }

@@ -4,7 +4,7 @@
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
 @implements IDisposable
-@attribute [Says("It draws its rows with BoardRow and decides who is marked: you, a rival, someone in your communities. Where everyone is in your communities, that sign is left out. The key at its foot has only the signs that are on the page. In an `OpenBoard` it has no head and no key, your row holds from the first line on, and on a chart’s board first place is a little larger.")]
+@attribute [Says("It draws its rows with BoardRow and decides who is marked: you, a rival, someone in your communities. Where everyone is in your communities, that sign is left out, unless the page has groups to pick. The key at its foot has only the signs that are on the page. In an `OpenBoard` it has no head and no key, your row holds from the first line on, and on a chart’s board first place is a little larger.")]
 @attribute [AnswersKey("Tab", "Player, then the row’s own button.")]
 @attribute [AnswersKey("Enter", "In “Find a player”: goes to the first one found.")]
 @attribute [AnswersKey("Esc", "Empties it.")]
@@ -20,7 +20,7 @@
         </div>
     }
     <CascadingValue Value="_look">
-        <ol class="piu-board" aria-label="@Name" data-holds="@_isHere.When()" data-wide="@Columns.Any(column => column.Wide).When()" data-still="@_look.IsStill.When()" data-size="@(IsSmall ? "small" : null)" style="@_look.Tracks">
+        <ol class="piu-board" aria-label="@Name" data-holds="@_isHere.When()" data-wide="@Columns.Any(column => column.Wide).When()" data-still="@_look.IsStill.When()" data-size="@(IsSmall ? "small" : null)" @attributes="Tracks">
             @if (HasHead)
             {
                 @Head
@@ -208,7 +208,7 @@
         _isHere = InAnOpenBoard != null ? _held != null || all.Any(IsYou) : !IsAWidget && all.Length > Short && all.Any(IsYou);
         _between = _held == null || !IsAWidget || all.Length == 0 ? 0 : Math.Max(0, (_held.Row ?? _held.Place ?? Count + 1) - 1 - all.Length);
         _signs = InAnOpenBoard == null ? SignsOf(all).ToArray() : [];
-        _look = new BoardLook<T>(Columns, _held == null ? all : [.. all, _held])
+        _look = new BoardLook<T>(Columns, _held == null ? all : [.. all, _held], InAnOpenBoard?.Groups)
         {
             HasEnds = IsSearched || Under != null, OpensByItself = !IsSearched && Under != null, IsAbove = YourPage < At, LeadsLarge = InAnOpenBoard?.Chart != null, Left = IsSearched ? EventCallback.Factory.Create(this, Clear) : default,
             WayTo = entry => IsAWidget || entry.Place is not { } place ? null
@@ -217,6 +217,8 @@
                 : null
         };
     }
+
+    private IReadOnlyDictionary<string, object> Tracks => _look.Groups.Marked(group => [("style", _look.TracksIn(group))]);
 
     private int YourPage => _held?.Row is { } row ? PageOf(row) : (_held?.Place, _shown.FirstOrDefault()?.Place, _shown.LastOrDefault()?.Place) switch
     {
@@ -235,7 +237,7 @@
     {
         var rows = given.ToArray();
         var others = rows.Where(row => !IsYou(row)).ToArray();
-        var isACommunitysOwn = others.Length > 1 && others.All(row => row.Mark is PlayerMark.Community or PlayerMark.Both);
+        var isACommunitysOwn = InAnOpenBoard?.Groups == null && others.Length > 1 && others.All(row => row.Mark is PlayerMark.Community or PlayerMark.Both);
         return rows.Select(row => IsYou(row) ? row with { Mark = PlayerMark.You }
             : isACommunitysOwn ? row with { Mark = row.Mark == PlayerMark.Both ? PlayerMark.Rival : PlayerMark.None }
             : row).ToArray();

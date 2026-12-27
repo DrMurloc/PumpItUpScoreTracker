@@ -16,7 +16,7 @@
     const beside = (by, among = lying()) => { const from = at(open, among), there = among.filter((el, i) => (i - from) * by > 0 && isDealt(el, among)).at(by > 0 ? 0 : -1); return there && idOf(there); };
     const show = (id, how) => { const among = lying(), by = Math.sign(at(id, among) - at(open, among)) || 1; open = id; for (const [, part] of live()) part.show(how, by); };
     const rest = el => {
-      soon = 0; told++; const says = live().flatMap(([each]) => all(KEYED, each)).find(key => idOf(key) === open)?.querySelector('.piu-hide').textContent; for (const [, part] of live()) part.rests?.(says);
+      soon = 0; told++; const says = live().flatMap(([each]) => all(KEYED, each)).find(key => idOf(key) === open)?.querySelector('.piu-hide:not([hidden])').textContent; for (const [, part] of live()) part.rests?.(says);
       (el.isConnected ? el : live()[0]?.[0])?.dispatchEvent(new CustomEvent('chartopened', { bubbles: true, detail: { open, number: told } }));
     };
     const go = (id, how, el) => {
@@ -40,13 +40,13 @@
 
   const reels = new WeakMap(), reelOf = (el, deck) => {
     const rail = el.querySelector(':scope > .rail'), frame = el.querySelector(':scope > .frame'), found = () => all(':scope > .key', rail);
-    let keys = [], mid = [], base = [], drawn = [], half = 0, full = 0, raf = 0, drag = null, set = Number.NaN, pos = 0, measured = '';
+    let keys = [], mid = [], base = [], drawn = [], aside = [], half = 0, full = 0, raf = 0, drag = null, set = Number.NaN, pos = 0, measured = '';
     const find = id => keys.findIndex(key => idOf(key) === id), clamp = x => Math.max(mid[0], Math.min(mid.at(-1), x));
     const fan = at => {
       if (!half || !mid.length) return; at = clamp(at); const b = Math.max(0, mid.findIndex(m => m >= at)), a = b && mid[b] > at ? b - 1 : b, t = a === b ? 0 : (at - mid[a]) / (mid[b] - mid[a]), ea = full - base[a], eb = full - base[b], room = (ea * (1 - t) + eb * t) / 2;
       keys.forEach((key, i) => {
         const o = i === a ? 1 - t : i === b ? t : 0, by = a === b ? Math.sign(i - a) * room : i < a ? -room : i > b ? room : i === a ? -eb * t / 2 : ea * (1 - t) / 2, now = `${o.toFixed(3)} ${by.toFixed(1)}`;
-        if (drawn[i] !== now) { drawn[i] = now; key.style.setProperty('--o', o.toFixed(3)); key.style.translate = `${by.toFixed(1)}px`; key.style.scrollMargin = `0 ${(-by).toFixed(1)}px 0 ${by.toFixed(1)}px`; }
+        aside[i] = by; if (drawn[i] !== now) { drawn[i] = now; key.style.setProperty('--o', o.toFixed(3)); key.style.translate = `${by.toFixed(1)}px`; key.style.scrollMargin = `0 ${(-by).toFixed(1)}px 0 ${by.toFixed(1)}px`; }
       });
     };
     const move = x => { pos = x; rail.scrollLeft = x - half; set = rail.scrollLeft; fan(x); }, still = () => { cancelAnimationFrame(raf); raf = 0; delete rail.dataset.slides; };
@@ -61,11 +61,18 @@
       };
       raf = requestAnimationFrame(step);
     };
+    const lies = i => mid[i] - pos + aside[i], slide = was => {
+      keys.forEach((key, i) => {
+        const from = was[i], to = lies(i); if (Math.abs(from - to) <= 1 || Math.min(Math.abs(from), Math.abs(to)) > half + full) return;
+        key.animate([{ transform: `translateX(${Math.max(-innerWidth, Math.min(innerWidth, from - to))}px)` }, { transform: 'none' }], { duration: 260, easing: EASE });
+      });
+    };
     const fit = () => {
       const now = found(), sizes = [rail.clientWidth, frame.offsetWidth, ...now.flatMap(key => [key.offsetLeft, key.offsetWidth])].join(); mark(el, now, deck.open());
       if (sizes === measured && now.every((key, i) => key === keys[i])) return;
+      const isSwitched = half > 0 && half === rail.clientWidth / 2 && now.length === keys.length && now.every((key, i) => key === keys[i]), was = isSwitched && !PIU.calm() ? keys.map((key, i) => lies(i)) : null;
       still(); measured = sizes; keys = now; drawn = []; half = rail.clientWidth / 2; full = frame.offsetWidth; base = keys.map(key => key.offsetWidth); mid = keys.map((key, i) => key.offsetLeft + base[i] / 2);
-      const i = find(deck.open()); if (half && i >= 0) move(mid[i]);
+      const i = find(deck.open()); if (half && i >= 0) move(mid[i]); if (was && half) slide(was);
     };
     const moved = () => {
       if (raf || drag?.on || !half || Math.abs(rail.clientWidth / 2 - half) > .5 || Math.abs(rail.scrollLeft - set) < 1) return;

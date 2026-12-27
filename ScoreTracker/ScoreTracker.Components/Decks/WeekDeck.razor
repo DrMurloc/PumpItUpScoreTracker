@@ -15,8 +15,8 @@
         <div class="rail" role="tablist" aria-label="@L["The week’s charts"]">
             @foreach (var key in Keys)
             {
-                <button @key="key.Id" type="button" role="tab" class="key" data-key="@key.Id" data-is="@LooksOf(key)" data-you="@((key.YourPlace != null).When())" aria-selected="@SelectedOf(key.Id)" tabindex="@StopOf(key.Id)">
-                    <span class="piu-hide">@key.Aloud(Mix, Group, L)</span><span class="pic" aria-hidden="true">@GameMarks.Slice(key.Chart.Song, true)@Bubble.Of(key.Chart, Mix).Drawn(L)<span class="top">@if (key.Daily) {<b class="day">@Daily</b>}@Yours(key)</span><span class="facts">@Sign(key)<span class="n">@Around(key.PlayersIn(L), key.Number)</span></span></span>
+                <button @key="key.Id" @attributes="Marks(key)" type="button" role="tab" class="key" data-key="@key.Id" aria-selected="@SelectedOf(key.Id)" tabindex="@StopOf(key.Id)">
+                    @Aloud(key)<span class="pic" aria-hidden="true">@GameMarks.Slice(key.Chart.Song, true)@Bubble.Of(key.Chart, Mix).Drawn(L)<span class="top">@if (key.Daily) {<b class="day">@Daily</b>}@Yours(key)</span>@Facts(key, facts => Around(facts.PlayersIn(L), facts.Number))</span>
                 </button>
             }
         </div>
@@ -36,8 +36,8 @@ else
             @foreach (var key in Keys)
             {
                 var (at, isLeft) = _ladder.PlaceOf(key);
-                <button @key="key.Id" type="button" role="tab" class="key" data-key="@key.Id" data-t="@(isLeft ? "s" : "d")" data-is="@LooksOf(key)" data-you="@((key.YourPlace != null).When())" aria-selected="@SelectedOf(key.Id)" tabindex="@StopOf(key.Id)" data-tip="@TipOf(key)" style="@($"--at:{at}")">
-                    <span class="piu-hide">@key.Aloud(Mix, Group, L)</span>@GameMarks.Slice(key.Chart.Song, false)<span class="name" aria-hidden="true"><span translate="no">@key.NameIn(L)</span>@if (UnderItsName(key) is { Length: > 0 } under) {<small>@under</small>}</span>@Yours(key)<span class="facts" aria-hidden="true">@Sign(key)<span class="n">@key.Number</span></span>
+                <button @key="key.Id" @attributes="Marks(key)" type="button" role="tab" class="key" data-key="@key.Id" data-t="@(isLeft ? "s" : "d")" aria-selected="@SelectedOf(key.Id)" tabindex="@StopOf(key.Id)" style="@($"--at:{at}")">
+                    @Aloud(key)@GameMarks.Slice(key.Chart.Song, false)<span class="name" aria-hidden="true"><span translate="no">@key.NameIn(L)</span>@UnderItsName(key)</span>@Yours(key)@Facts(key, facts => @<text>@facts.Number</text>)
                 </button>
             }
             <i class="cursor" aria-hidden="true"></i>
@@ -64,10 +64,6 @@ else
     public MixEnum Mix { get; set; }
 
     [Parameter]
-    [Says("The group that’s picked, such as Rivals. A chart that’s switched off is read aloud as “Rivals: nobody yet”.")]
-    public string? Group { get; set; }
-
-    [Parameter]
     [Says("Under the ladder, such as a button to the charts that aren’t in it.")]
     public RenderFragment? Foot { get; set; }
 
@@ -84,11 +80,25 @@ else
 
     private string TipOf(DeckKey key) => string.Join(" · ", new[] { Letters.WithBreaks(key.Chart.Song.Name.ToString()), key.Hint }.OfType<string>());
 
-    private string UnderItsName(DeckKey key) => string.Join(" · ", new[] { key.YourPlace is { } place ? L["You #{0}", place].Value : null, key.Hint }.OfType<string>());
+    private IReadOnlyDictionary<string, object> Marks(DeckKey key) => Groups.Marked(group =>
+    {
+        var seen = key.In(group);
+        return [("data-is", LooksOf(seen)), ("data-you", (seen.YourPlace != null).When()), .. Size == DeckSize.Ladder ? new[] { ("data-tip", (string?)TipOf(seen)) } : []];
+    });
 
-    private RenderFragment? Yours(DeckKey key) => key.YourPlace is { } place ? @<b class="you" aria-hidden="true">@Around(L["You #{0}", place], L["#{0}", place])</b> : null;
+    private RenderFragment Aloud(DeckKey key) => @<text>@foreach (var (words, whose) in Groups.Each(group => key.In(group).Aloud(Mix, group?.Name, L))) {<span @attributes="whose" class="piu-hide">@words</span>}</text>;
 
-    private RenderFragment Sign(DeckKey key) => @<text>@if (key.Sign != PlayerMark.None) {@PlayerSigns.Of(key.Sign, L)} else if (key.Country != null) {<CountrySign Country="@key.Country" Flag="@key.Flag" Hidden="true" />}</text>;
+    private RenderFragment UnderItsName(DeckKey key) => @<text>@foreach (var (words, whose) in Groups.Each(group => WordsUnder(key.In(group)))) {@if (words.Length > 0) {<small @attributes="whose">@words</small>}}</text>;
+
+    private string WordsUnder(DeckKey key) => string.Join(" · ", new[] { key.YourPlace is { } place ? L["You #{0}", place].Value : null, key.Hint }.OfType<string>());
+
+    private RenderFragment Yours(DeckKey key) => @<text>@foreach (var (yours, whose) in Groups.Each(group => key.In(group).YourPlace)) {@if (yours is { } place) {<b @attributes="whose" class="you" aria-hidden="true">@Around(L["You #{0}", place], L["#{0}", place])</b>}}</text>;
+
+    private RenderFragment Facts(DeckKey key, RenderFragment<DeckKey> number) => @<text>@foreach (var ((players, sign, country, flag), whose) in Groups.Each(group => FactsOf(key.In(group)))) {<span @attributes="whose" class="facts" aria-hidden="true">@Sign(sign, country, flag)<span class="n">@number(key with { Players = players })</span></span>}</text>;
+
+    private static (int Players, PlayerMark Sign, string? Country, string? Flag) FactsOf(DeckKey key) => (key.Players, key.Sign, key.Country, key.Flag);
+
+    private RenderFragment Sign(PlayerMark sign, string? country, string? flag) => @<text>@if (sign != PlayerMark.None) {@PlayerSigns.Of(sign, L)} else if (country != null) {<CountrySign Country="@country" Flag="@flag" Hidden="true" />}</text>;
 
     private RenderFragment Daily
     {
