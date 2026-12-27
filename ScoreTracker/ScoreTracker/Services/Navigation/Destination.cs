@@ -23,7 +23,10 @@ public enum DestinationSection
     YourData
 }
 
-public sealed record DestinationTexts(string Label, string Line, string SearchWords);
+public sealed record DestinationTexts(string Label, string Line, string SearchWords)
+{
+    public string? OldLabel { get; init; }
+}
 
 public sealed record DestinationMove(FeatureToggle Toggle, string Address, Func<IStringLocalizer<App>, string> Name)
 {
@@ -78,8 +81,10 @@ public sealed record Destination(
     {
         var before = Texts(l, mix);
         var name = move.Name(l);
-        return new DestinationTexts(name, move.Line?.Invoke(l) ?? before.Line,
-            name == before.Label ? before.SearchWords : $"{before.Label}, {before.SearchWords}");
+        return new DestinationTexts(name, move.Line?.Invoke(l) ?? before.Line, before.SearchWords)
+        {
+            OldLabel = name == before.Label ? null : before.Label
+        };
     }
 
     public string AddressFor(Guid me)

@@ -213,6 +213,7 @@ the name. A page that needs an account MUST be found for a visitor too, with "Si
 | What is typed | Counts as (see SEARCH-016) |
 |---|---|
 | its name | the line it matches on |
+| the name a setting of `/Account` had on that page before, such as "site theme" for Site colors, with that name shown beside it | the line it matches on |
 | the name of the page it belongs to, then its own, such as "tier lists pg" | line 4 |
 | one of its search words, such as "upload" for Import Scores | line 2 |
 | the start of a search word, three letters or more | line 3 |

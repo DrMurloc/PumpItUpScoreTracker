@@ -89,9 +89,11 @@ public sealed class SearchDestinationsBuilderTests
 
             Assert.Equal(before, was?.English?.Name ?? was?.Name);
             Assert.Equal(now, page.English?.Name ?? page.Name);
+            Assert.Null(was?.OldNames);
             if (was == null || was.Name == page.Name) continue;
-            Assert.Equal(was.Words.Prepend(was.Name), page.Words);
-            if (was.English != null) Assert.Equal(was.English.Words.Prepend(was.English.Name), page.English!.Words);
+            Assert.Equal(was.Words, page.Words);
+            Assert.Equal(was.English?.Words, page.English?.Words);
+            Assert.Equal(new[] { was.Name, was.English?.Name }.OfType<string>().Distinct(), page.OldNames);
         }
     }
 
