@@ -26,6 +26,7 @@ public sealed class Choices : ComponentBase, IDisposable
     private readonly Dictionary<string, int> _tries = [];
 
     private Timer? _timer;
+    private TaskCompletionSource _answer = new();
     private int _ticks;
     private bool _isWrong;
     private int _comments;
@@ -68,8 +69,8 @@ public sealed class Choices : ComponentBase, IDisposable
         builder.AddContent(13, One("some", Tick("some", _ => { }, ("Mixed", true))));
         builder.AddContent(14, One("tab", Parts("tab", key => _holds["tab"] = key)));
         builder.AddContent(15, One("kept", Parts("kept", _ => { })));
-        builder.AddContent(16, One("row", Draw.Part<SettingRow>(("Label", "Record broken scores"), ("Saved", _saved["row"]), ("ChildContent", Segments("row", picked => SaveAsync("row", picked), ("Label", ""))))));
-        builder.AddContent(17, One("rowed", Draw.Part<SettingRow>(("Label", "Difficulty glow"), ("Saved", _saved["rowed"]), ("ChildContent", Flip("rowed", on => SaveAsync("rowed", on), ("Label", ""))))));
+        builder.AddContent(16, One("row", Draw.Part<SettingRow>(("Label", "Record broken scores"), ("Saved", _saved["row"]), ("ChildContent", Segments("row", picked => SaveAsync("row", picked, _answer.Task), ("Label", ""))))));
+        builder.AddContent(17, One("rowed", Draw.Part<SettingRow>(("Label", "Difficulty glow"), ("Saved", _saved["rowed"]), ("ChildContent", Flip("rowed", on => SaveAsync("rowed", on, _answer.Task), ("Label", ""))))));
         builder.AddContent(18, One("density", Draw.Part<DensitySwitch>(("RememberAs", "Lab"), ("Value", _holds["density"]), ("ValueChanged", Hears<UiDensity>(look => _holds["density"] = look)))));
         builder.AddContent(19, One("list", List("list", picked => _holds["list"] = picked)));
         builder.AddContent(20, One("shut", List("shut", _ => _isWrong = true, ("Error", _isWrong ? Failed : null))));
@@ -80,6 +81,7 @@ public sealed class Choices : ComponentBase, IDisposable
         builder.AddContent(24, One("held", Mix("held", ScoreTracker.Components.Mixes.All, _ => { })));
         builder.AddContent(25, One("cells", Mix("cells", [MixEnum.Phoenix2, MixEnum.Phoenix], mix => _holds["cells"] = mix)));
         builder.AddMarkupContent(26, "<button id=\"after\">After</button>");
+        builder.AddContent(35, Draw.Part<Button>(("OnClick", EventCallback.Factory.Create(this, Answer)), ("id", "answer"), ("ChildContent", Draw.Words("Let it answer"))));
         builder.AddContent(34, Draw.Part<Button>(("OnClick", EventCallback.Factory.Create(this, () => _comments = _comments * 1000 + 234)), ("id", "count"), ("ChildContent", Draw.Words("Count the comments"))));
         builder.AddContent(28, One("noted", Segments("noted", picked => _holds["noted"] = picked, ("Note", Equals(_holds["noted"], "Weekly") ? "It starts again on Monday." : null))));
         builder.AddContent(29, One("reasoned", Segments("reasoned", picked => _holds["reasoned"] = picked, ("Items", WithoutMonthlyOnceWeekly))));
@@ -138,11 +140,18 @@ public sealed class Choices : ComponentBase, IDisposable
         return Task.CompletedTask;
     };
 
-    private async Task SaveAsync(string row, object to)
+    private void Answer()
+    {
+        var answer = _answer;
+        _answer = new TaskCompletionSource();
+        answer.SetResult();
+    }
+
+    private async Task SaveAsync(string row, object to, Task? answer = null)
     {
         var was = _holds[row];
         (_holds[row], _saved[row]) = (to, SaveState.Saving);
-        await Task.Delay(TakesLong);
+        await (answer ?? Task.Delay(TakesLong));
         _tries[row] = _tries.GetValueOrDefault(row) + 1;
         if (_tries[row] == 1) (_holds[row], _saved[row]) = (was, SaveState.Failed);
         else _saved[row] = SaveState.Saved;
