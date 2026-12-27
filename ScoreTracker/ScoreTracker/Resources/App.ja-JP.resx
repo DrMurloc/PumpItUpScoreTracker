@@ -340,6 +340,9 @@
   <data name="1 hour 45 minutes. Bank as many points as you can." xml:space="preserve">
     <value>1時間45分。できるだけ多くのポイントを稼ごう。</value>
   </data>
+  <data name="1 more digit" xml:space="preserve">
+    <value>あと1桁</value>
+  </data>
   <data name="1 more peer above" xml:space="preserve">
     <value>上に 1 人</value>
   </data>
@@ -690,6 +693,9 @@
   </data>
   <data name="A score is a number from 0 to 1,000,000." xml:space="preserve">
     <value>スコアは 0 から 1,000,000 までの数字です。</value>
+  </data>
+  <data name="A score is a number from 0 to {0}." xml:space="preserve">
+    <value>スコアは 0 から {0} までの数字です。</value>
   </data>
   <data name="A score only one in four of your peers beat." xml:space="preserve">
     <value>ピアの4人に1人しか上回らないスコアです。</value>
@@ -1880,6 +1886,9 @@
   </data>
   <data name="Broken combo" xml:space="preserve">
     <value>途切れたコンボ</value>
+  </data>
+  <data name="Broken now at {0}" xml:space="preserve">
+    <value>現在Break Off {0}</value>
   </data>
   <data name="Broken personal bests" xml:space="preserve">
     <value>Break Offの自己ベスト</value>
@@ -4572,6 +4581,9 @@
   <data name="greats allowed" xml:space="preserve">
     <value>許容Great数</value>
   </data>
+  <data name="Greats at worst" xml:space="preserve">
+    <value>Great以上のみ</value>
+  </data>
   <data name="Greats-only budgets — the most of that judgement a grade tolerates when everything else is perfect and the combo never breaks. Derived from the formula and this mix's cutoffs." xml:space="preserve">
     <value>Greatのみの許容数です。残りがすべてPerfectでコンボが切れない場合に各ランクが許すその判定の最大数で、式とこのバージョンの基準から導出しています。</value>
   </data>
@@ -6898,6 +6910,9 @@
   <data name="No avatar by that name." xml:space="preserve">
     <value>その名前のアバターはありません。</value>
   </data>
+  <data name="no bads or misses" xml:space="preserve">
+    <value>Bad・Missなし</value>
+  </data>
   <data name="No big wins yet" xml:space="preserve">
     <value>まだ大きな記録はありません</value>
   </data>
@@ -8075,6 +8090,9 @@
   <data name="Only {0} players had this kind of year." xml:space="preserve">
     <value>こんな1年だったのは、{0}人だけです。</value>
   </data>
+  <data name="Only ⁠{0}" xml:space="preserve">
+    <value>{0}のまま</value>
+  </data>
   <data name="Open" xml:space="preserve">
 	  <value>開く</value>
 	  
@@ -8168,6 +8186,9 @@
   </data>
   <data name="outscored {0}" xml:space="preserve">
     <value>{0}を上回った</value>
+  </data>
+  <data name="over 20 misses" xml:space="preserve">
+    <value>Miss 21以上</value>
   </data>
   <data name="Over half of every title in the game." xml:space="preserve">
     <value>全称号の半分以上を持っています。</value>
@@ -8489,6 +8510,9 @@
     <value>Perfect + Great</value>
   </data>
   <data name="perfects only" xml:space="preserve">
+    <value>Perfectのみ</value>
+  </data>
+  <data name="Perfects ⁠only" xml:space="preserve">
     <value>Perfectのみ</value>
   </data>
   <data name="Permissions" xml:space="preserve">
@@ -8841,6 +8865,9 @@
   </data>
   <data name="Plate Distribution" xml:space="preserve">
 	  <value>プレート分布</value>
+  </data>
+  <data name="Plate or Broken" xml:space="preserve">
+    <value>プレートかBreak Off</value>
   </data>
   <data name="Plates" xml:space="preserve">
 	  <value>プレート</value>
@@ -9973,6 +10000,12 @@
   <data name="Repeats" xml:space="preserve">
     <value>重複あり</value>
   </data>
+  <data name="Replace {0}" xml:space="preserve">
+    <value>{0}を置き換える</value>
+  </data>
+  <data name="Replace {0} with {1}" xml:space="preserve">
+    <value>{0}を{1}に置き換える</value>
+  </data>
   <data name="replaced {0}" xml:space="preserve">
     <value>{0} を置き換え</value>
   </data>
@@ -10281,6 +10314,9 @@
   <data name="Save note" xml:space="preserve">
     <value>メモを保存</value>
   </data>
+  <data name="Save score" xml:space="preserve">
+    <value>スコアを保存</value>
+  </data>
   <data name="Save Scores" xml:space="preserve">
     <value>スコア保存</value>
   </data>
@@ -10289,6 +10325,9 @@
   </data>
   <data name="Save to my settings" xml:space="preserve">
     <value>自分の設定に保存</value>
+  </data>
+  <data name="Save {0}" xml:space="preserve">
+    <value>{0}を保存</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>保存しました</value>
@@ -12449,6 +12488,9 @@
   <data name="The S17 pays Base(18) = {0} — a Single is priced one level up. Perfect Game is the plate bonus, not a grade: a 1,000,000 keeps SSS+’s ×{1} and adds +{2}." xml:space="preserve">
     <value>S17はBase(18) = {0}で払われます — Singlesは1レベル上で計算されます。Perfect Gameはランクではなくプレートボーナスです。1,000,000でもSSS+の×{1}のまま、+{2}が足されます。</value>
   </data>
+  <data name="The same as your score" xml:space="preserve">
+    <value>あなたのスコアと同じです</value>
+  </data>
   <data name="The same formula, priced over the rarest slice of every folder — the charts almost nobody holds in a top 50. The list is rebuilt every Sunday." xml:space="preserve">
     <value>同じ計算式を、各フォルダで最もレアな譜面に当てはめます — トップ50 にほとんど誰も入れていない譜面です。リストは毎週日曜に作り直されます。</value>
   </data>
@@ -12808,6 +12850,9 @@
   </data>
   <data name="This recap hasn&apos;t been computed yet — check back soon." xml:space="preserve">
     <value>このリキャップはまだ計算されていません。後でもう一度お試しください。</value>
+  </data>
+  <data name="This replaces a pass" xml:space="preserve">
+    <value>クリアの記録を置き換えます</value>
   </data>
   <data name="This role is above the bot, so it can't be handed out." xml:space="preserve">
     <value>このロールはボットより上にあるため、付与できません。</value>
@@ -13326,6 +13371,9 @@
   <data name="Type + Level" xml:space="preserve">
     <value>タイプ+Lv</value>
   </data>
+  <data name="Type a score first." xml:space="preserve">
+    <value>先にスコアを入力してください。</value>
+  </data>
   <data name="Type in one score by hand" xml:space="preserve">
     <value>スコアを1つ手入力で記録します</value>
   </data>
@@ -13472,6 +13520,15 @@
   </data>
   <data name="up to" xml:space="preserve">
     <value>上限</value>
+  </data>
+  <data name="up to 10 misses" xml:space="preserve">
+    <value>Miss 10以下</value>
+  </data>
+  <data name="up to 20 misses" xml:space="preserve">
+    <value>Miss 20以下</value>
+  </data>
+  <data name="up to 5 misses" xml:space="preserve">
+    <value>Miss 5以下</value>
   </data>
   <data name="Up to you, and you can switch mid-session. Event mode rotates one song at a time and is slower. Standard mode stage breaks at 51 misses, and a stage break has no score." xml:space="preserve">
     <value>お好みで、途中で切り替えてもかまいません。イベントモードは1曲ずつ回すので遅め。通常モードはミス51で ステージブレイクになり、ステージブレイクにはスコアがありません。</value>
@@ -15203,6 +15260,9 @@
   <data name="Your score spread per level, Singles against Doubles, the middle 50% shaded." xml:space="preserve">
     <value>レベルごとのスコア分布、シングル対ダブル、中央50%を網掛け。</value>
   </data>
+  <data name="Your score {0}" xml:space="preserve">
+    <value>あなたのスコア {0}</value>
+  </data>
   <data name="Your scores are all in {0}." xml:space="preserve">
     <value>スコアはすべて {0} にあります。</value>
   </data>
@@ -15896,6 +15956,9 @@
   <data name="{0} more Combo" xml:space="preserve">
     <value>コンボあと{0}</value>
   </data>
+  <data name="{0} more digits" xml:space="preserve">
+    <value>あと{0}桁</value>
+  </data>
   <data name="{0} more downtime" xml:space="preserve">
     <value>休憩 +{0}</value>
   </data>
@@ -16192,6 +16255,9 @@
   </data>
   <data name="{0} over pad best" xml:space="preserve">
     <value>{0} パッド比</value>
+  </data>
+  <data name="{0} over your score, which stays" xml:space="preserve">
+    <value>あなたのスコアより{0}高いため、今のスコアが残ります</value>
   </data>
   <data name="{0} paragons" xml:space="preserve">
     <value>パラゴン {0} 件</value>
@@ -16589,6 +16655,9 @@
   <data name="{0} to PG" xml:space="preserve">
     <value>PGまで{0}</value>
   </data>
+  <data name="{0} to {1}" xml:space="preserve">
+    <value>{1}まで{0}</value>
+  </data>
   <data name="{0} to {1} (next grade)" xml:space="preserve">
     <value>{1}まで{0}</value>
   </data>
@@ -16624,6 +16693,12 @@
   </data>
   <data name="{0} types" xml:space="preserve">
     <value>プレイスタイル{0}種</value>
+  </data>
+  <data name="{0} under your score" xml:space="preserve">
+    <value>あなたのスコアより{0}低いです</value>
+  </data>
+  <data name="{0} under your score, which stays" xml:space="preserve">
+    <value>あなたのスコアより{0}低いため、今のスコアが残ります</value>
   </data>
   <data name="{0} viewers watching" xml:space="preserve">
     <value>{0} 人が視聴中</value>
@@ -16717,6 +16792,9 @@
   </data>
   <data name="{0}, after {1} fails." xml:space="preserve">
     <value>{0}を、{1}回失敗してからクリア</value>
+  </data>
+  <data name="{0}, change it" xml:space="preserve">
+    <value>{0}、変更する</value>
   </data>
   <data name="{0}, first try. {1} of {2} others did that." xml:space="preserve">
     <value>{0}を初見でクリア。ほかの{2}人中、できたのは{1}人です。</value>
@@ -16876,6 +16954,9 @@
   </data>
   <data name="{0}–{1} NPS" xml:space="preserve">
     <value>{0}–{1} NPS</value>
+  </data>
+  <data name="{0}⁠?" xml:space="preserve">
+    <value>{0}？</value>
   </data>
   <data name="~#{0} on the official board" xml:space="preserve">
     <value>公式ランキングで ~#{0}</value>

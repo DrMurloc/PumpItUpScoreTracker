@@ -340,6 +340,9 @@
   <data name="1 hour 45 minutes. Bank as many points as you can." xml:space="preserve">
     <value>1 heure 45 minutes. Engrangez autant de points que possible.</value>
   </data>
+  <data name="1 more digit" xml:space="preserve">
+    <value>Encore 1 chiffre</value>
+  </data>
   <data name="1 more peer above" xml:space="preserve">
     <value>1 pair de plus au-dessus</value>
   </data>
@@ -690,6 +693,9 @@
   </data>
   <data name="A score is a number from 0 to 1,000,000." xml:space="preserve">
     <value>Un score est un nombre de 0 à 1 000 000.</value>
+  </data>
+  <data name="A score is a number from 0 to {0}." xml:space="preserve">
+    <value>Un score est un nombre de 0 à {0}.</value>
   </data>
   <data name="A score only one in four of your peers beat." xml:space="preserve">
     <value>Un score que seul un de vos pairs sur quatre dépasse.</value>
@@ -1880,6 +1886,9 @@
   </data>
   <data name="Broken combo" xml:space="preserve">
     <value>Combo brisé</value>
+  </data>
+  <data name="Broken now at {0}" xml:space="preserve">
+    <value>Actuellement cassé à {0}</value>
   </data>
   <data name="Broken personal bests" xml:space="preserve">
     <value>Records cassés</value>
@@ -4571,6 +4580,9 @@
   <data name="greats allowed" xml:space="preserve">
     <value>greats permis</value>
   </data>
+  <data name="Greats at worst" xml:space="preserve">
+    <value>des greats au pire</value>
+  </data>
   <data name="Greats-only budgets — the most of that judgement a grade tolerates when everything else is perfect and the combo never breaks. Derived from the formula and this mix's cutoffs." xml:space="preserve">
     <value>Budgets greats seuls — le maximum de ce jugement qu'un grade tolère quand tout le reste est perfect et que le combo ne casse jamais. Dérivé de la formule et des seuils de ce Mix.</value>
   </data>
@@ -6897,6 +6909,9 @@
   <data name="No avatar by that name." xml:space="preserve">
     <value>Aucun avatar de ce nom.</value>
   </data>
+  <data name="no bads or misses" xml:space="preserve">
+    <value>aucun bad ni miss</value>
+  </data>
   <data name="No big wins yet" xml:space="preserve">
     <value>Pas encore de grandes réussites</value>
   </data>
@@ -8074,6 +8089,9 @@
   <data name="Only {0} players had this kind of year." xml:space="preserve">
     <value>Seuls {0} joueurs ont eu ce genre d'année.</value>
   </data>
+  <data name="Only ⁠{0}" xml:space="preserve">
+    <value>Seulement {0}</value>
+  </data>
   <data name="Open" xml:space="preserve">
 	  <value>Ouvert</value>
 	  <comment>Ouvert</comment>
@@ -8167,6 +8185,9 @@
   </data>
   <data name="outscored {0}" xml:space="preserve">
     <value>a battu {0}</value>
+  </data>
+  <data name="over 20 misses" xml:space="preserve">
+    <value>plus de 20 misses</value>
   </data>
   <data name="Over half of every title in the game." xml:space="preserve">
     <value>Plus de la moitié des titres du jeu.</value>
@@ -8488,6 +8509,9 @@
     <value>perfects + greats</value>
   </data>
   <data name="perfects only" xml:space="preserve">
+    <value>perfects seulement</value>
+  </data>
+  <data name="Perfects ⁠only" xml:space="preserve">
     <value>perfects seulement</value>
   </data>
   <data name="Permissions" xml:space="preserve">
@@ -8840,6 +8864,9 @@
   </data>
   <data name="Plate Distribution" xml:space="preserve">
     <value>Distribution des plaques</value>
+  </data>
+  <data name="Plate or Broken" xml:space="preserve">
+    <value>Plaque ou Cassé</value>
   </data>
   <data name="Plates" xml:space="preserve">
     <value>Plaques</value>
@@ -9972,6 +9999,12 @@
   <data name="Repeats" xml:space="preserve">
     <value>Répétitions</value>
   </data>
+  <data name="Replace {0}" xml:space="preserve">
+    <value>Remplacer {0}</value>
+  </data>
+  <data name="Replace {0} with {1}" xml:space="preserve">
+    <value>Remplacer {0} par {1}</value>
+  </data>
   <data name="replaced {0}" xml:space="preserve">
     <value>remplace {0}</value>
   </data>
@@ -10280,6 +10313,9 @@
   <data name="Save note" xml:space="preserve">
     <value>Enregistrer la note</value>
   </data>
+  <data name="Save score" xml:space="preserve">
+    <value>Enregistrer le score</value>
+  </data>
   <data name="Save Scores" xml:space="preserve">
     <value>Sauvegarder les Scores</value>
   </data>
@@ -10288,6 +10324,9 @@
   </data>
   <data name="Save to my settings" xml:space="preserve">
     <value>Ajouter à mes réglages</value>
+  </data>
+  <data name="Save {0}" xml:space="preserve">
+    <value>Enregistrer {0}</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Enregistré</value>
@@ -12448,6 +12487,9 @@
   <data name="The S17 pays Base(18) = {0} — a Single is priced one level up. Perfect Game is the plate bonus, not a grade: a 1,000,000 keeps SSS+’s ×{1} and adds +{2}." xml:space="preserve">
     <value>Le S17 paie Base(18) = {0} — un Single est valorisé un niveau plus haut. Perfect Game est le bonus de plaque, pas un grade : un 1 000 000 garde le ×{1} de SSS+ et ajoute +{2}.</value>
   </data>
+  <data name="The same as your score" xml:space="preserve">
+    <value>Identique à votre score</value>
+  </data>
   <data name="The same formula, priced over the rarest slice of every folder — the charts almost nobody holds in a top 50. The list is rebuilt every Sunday." xml:space="preserve">
     <value>La même formule, calculée sur la part la plus rare de chaque dossier — les charts que presque personne ne tient dans un top 50. La liste est reconstruite chaque dimanche.</value>
   </data>
@@ -12807,6 +12849,9 @@
   </data>
   <data name="This recap hasn&apos;t been computed yet — check back soon." xml:space="preserve">
     <value>Ce récap n&apos;a pas encore été calculé — reviens bientôt.</value>
+  </data>
+  <data name="This replaces a pass" xml:space="preserve">
+    <value>Remplace un pass</value>
   </data>
   <data name="This role is above the bot, so it can't be handed out." xml:space="preserve">
     <value>Ce rôle est au-dessus du bot, il ne peut donc pas être attribué.</value>
@@ -13325,6 +13370,9 @@
   <data name="Type + Level" xml:space="preserve">
     <value>Type + niveau</value>
   </data>
+  <data name="Type a score first." xml:space="preserve">
+    <value>Saisissez d'abord un score.</value>
+  </data>
   <data name="Type in one score by hand" xml:space="preserve">
     <value>Entrez un score à la main</value>
   </data>
@@ -13471,6 +13519,15 @@
   </data>
   <data name="up to" xml:space="preserve">
     <value>jusqu'à</value>
+  </data>
+  <data name="up to 10 misses" xml:space="preserve">
+    <value>jusqu'à 10 misses</value>
+  </data>
+  <data name="up to 20 misses" xml:space="preserve">
+    <value>jusqu'à 20 misses</value>
+  </data>
+  <data name="up to 5 misses" xml:space="preserve">
+    <value>jusqu'à 5 misses</value>
   </data>
   <data name="Up to you, and you can switch mid-session. Event mode rotates one song at a time and is slower. Standard mode stage breaks at 51 misses, and a stage break has no score." xml:space="preserve">
     <value>À vous de voir, et vous pouvez changer en cours de session. Le mode event enchaîne une chanson à la fois et va plus lentement. Le mode standard fait un stage break à 51 miss, et un stage break n'a pas de score.</value>
@@ -15202,6 +15259,9 @@
   <data name="Your score spread per level, Singles against Doubles, the middle 50% shaded." xml:space="preserve">
     <value>Votre répartition des scores par niveau, Singles contre Doubles, les 50 % du milieu ombrés.</value>
   </data>
+  <data name="Your score {0}" xml:space="preserve">
+    <value>Votre score {0}</value>
+  </data>
   <data name="Your scores are all in {0}." xml:space="preserve">
     <value>Tous vos scores sont dans {0}.</value>
   </data>
@@ -15895,6 +15955,9 @@
   <data name="{0} more Combo" xml:space="preserve">
     <value>{0} de Combo en plus</value>
   </data>
+  <data name="{0} more digits" xml:space="preserve">
+    <value>Encore {0} chiffres</value>
+  </data>
   <data name="{0} more downtime" xml:space="preserve">
     <value>{0} de temps mort en plus</value>
   </data>
@@ -16191,6 +16254,9 @@
   </data>
   <data name="{0} over pad best" xml:space="preserve">
     <value>{0} par rapport au pad</value>
+  </data>
+  <data name="{0} over your score, which stays" xml:space="preserve">
+    <value>{0} au-dessus de votre score, qui reste</value>
   </data>
   <data name="{0} paragons" xml:space="preserve">
     <value>{0} paragons</value>
@@ -16588,6 +16654,9 @@
   <data name="{0} to PG" xml:space="preserve">
     <value>{0} avant le PG</value>
   </data>
+  <data name="{0} to {1}" xml:space="preserve">
+    <value>{0} avant {1}</value>
+  </data>
   <data name="{0} to {1} (next grade)" xml:space="preserve">
     <value>{0} avant {1}</value>
   </data>
@@ -16623,6 +16692,12 @@
   </data>
   <data name="{0} types" xml:space="preserve">
     <value>{0} types</value>
+  </data>
+  <data name="{0} under your score" xml:space="preserve">
+    <value>{0} sous votre score</value>
+  </data>
+  <data name="{0} under your score, which stays" xml:space="preserve">
+    <value>{0} sous votre score, qui reste</value>
   </data>
   <data name="{0} viewers watching" xml:space="preserve">
     <value>{0} spectateurs connectés</value>
@@ -16716,6 +16791,9 @@
   </data>
   <data name="{0}, after {1} fails." xml:space="preserve">
     <value>{0}, après {1} breaks.</value>
+  </data>
+  <data name="{0}, change it" xml:space="preserve">
+    <value>{0}, modifier</value>
   </data>
   <data name="{0}, first try. {1} of {2} others did that." xml:space="preserve">
     <value>{0}, du premier coup. Chez les autres : {1} sur {2}.</value>
@@ -16875,6 +16953,9 @@
   </data>
   <data name="{0}–{1} NPS" xml:space="preserve">
     <value>{0}–{1} NPS</value>
+  </data>
+  <data name="{0}⁠?" xml:space="preserve">
+    <value>{0} ?</value>
   </data>
   <data name="~#{0} on the official board" xml:space="preserve">
     <value>~#{0} au classement officiel</value>
