@@ -171,6 +171,31 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [Trait("Verifies", "LIB-030")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ADragTheBrowserTakesForAScrollGoesBackAndTheStripStillFollowsThePage(Engine engine)
+    {
+        await OpenAsync("LiveLights", engine);
+        await Page.EvaluateAsync("() => { document.addEventListener('pointerdown', e => { window.finger = e.pointerId; }, true); }");
+        foreach (var id in new[] { "own-days", "days" })
+        {
+            await PressBarAsync(id, 14);
+            await Page.Mouse.DownAsync();
+            await MoveToBarAsync(id, 9);
+            await Expect(Says(id)).ToHaveTextAsync("Thu 17 Dec · 3 players");
+            await Page.EvaluateAsync("() => { document.dispatchEvent(new PointerEvent('pointercancel', { pointerId: finger })); }");
+            await Expect(Says(id)).ToHaveTextAsync("Sat 12 Dec · 16 players");
+            await Page.Mouse.UpAsync();
+        }
+
+        await PressAsync("back");
+
+        await Expect(Says("days")).ToHaveTextAsync("Today · 8 players");
+        await Expect(Says("own-days")).ToHaveTextAsync("Sat 12 Dec · 16 players");
+    }
+
+    [Theory]
     [Trait("Verifies", "LIB-014")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
