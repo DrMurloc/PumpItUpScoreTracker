@@ -40,7 +40,7 @@
 
   const reels = new WeakMap(), reelOf = (el, deck) => {
     const rail = el.querySelector(':scope > .rail'), frame = el.querySelector(':scope > .frame'), found = () => all(':scope > .key', rail);
-    let keys = [], mid = [], base = [], drawn = [], half = 0, full = 0, raf = 0, drag = null, set = NaN, pos = 0, measured = '';
+    let keys = [], mid = [], base = [], drawn = [], half = 0, full = 0, raf = 0, drag = null, set = Number.NaN, pos = 0, measured = '';
     const find = id => keys.findIndex(key => idOf(key) === id), clamp = x => Math.max(mid[0], Math.min(mid.at(-1), x));
     const fan = at => {
       if (!half || !mid.length) return; at = clamp(at); const b = Math.max(0, mid.findIndex(m => m >= at)), a = b && mid[b] > at ? b - 1 : b, t = a === b ? 0 : (at - mid[a]) / (mid[b] - mid[a]), ea = full - base[a], eb = full - base[b], room = (ea * (1 - t) + eb * t) / 2;
@@ -50,8 +50,8 @@
       });
     };
     const move = x => { pos = x; rail.scrollLeft = x - half; set = rail.scrollLeft; fan(x); }, still = () => { cancelAnimationFrame(raf); raf = 0; delete rail.dataset.slides; };
-    const closest = x => keys.map((key, i) => i).filter(i => isDealt(keys[i], keys) || idOf(keys[i]) === deck.open()).reduce((a, i) => Math.abs(mid[i] - x) < Math.abs(mid[a] - x) ? i : a);
-    const pick = x => { if (keys.length) deck.go(idOf(keys[closest(x)]), 'reel', el); };
+    const closest = x => keys.map((key, i) => i).filter(i => isDealt(keys[i], keys) || idOf(keys[i]) === deck.open()).reduce((a, i) => a < 0 || Math.abs(mid[i] - x) < Math.abs(mid[a] - x) ? i : a, -1);
+    const pick = x => { const i = closest(x); if (i >= 0) deck.go(idOf(keys[i]), 'reel', el); };
     const glide = (i, pace, picks) => {
       still(); if (i < 0 || !half) return; const goal = mid[i]; if (PIU.calm()) { move(goal); if (picks) pick(goal); return; }
       let x = pos, last = 0; rail.dataset.slides = '';
@@ -69,7 +69,7 @@
     };
     const moved = () => {
       if (raf || drag?.on || !half || Math.abs(rail.clientWidth / 2 - half) > .5 || Math.abs(rail.scrollLeft - set) < 1) return;
-      set = NaN; pos = rail.scrollLeft + half; fan(pos); pick(pos);
+      set = Number.NaN; pos = rail.scrollLeft + half; fan(pos); pick(pos);
     };
     reels.set(rail, moved); new ResizeObserver(fit).observe(rail);
 
@@ -125,7 +125,7 @@
   const boardsOf = (el, deck) => {
     const table = el.querySelector(':scope > .table'), voice = el.querySelector(':scope > [role=status]'), found = () => all(':scope > .lies', table);
     let shut = 0, due = 0, last = 0, swipe = null, settling = null, push = 0, quiet = 0;
-    const now = () => table.querySelector(':scope > [data-pos=now]'), over = () => boxOf(el).top - parseFloat(getComputedStyle(el).scrollMarginTop);
+    const now = () => table.querySelector(':scope > [data-pos=now]'), over = () => boxOf(el).top - Number.parseFloat(getComputedStyle(el).scrollMarginTop);
     const seat = () => {
       const boards = found(), next = [[deck.open(), 'now'], [deck.beside(-1), 'before'], [deck.beside(1), 'after']].map(([id, pos]) => [named(id, boards), pos]).filter(([board]) => board);
       for (const board of boards) if (board.dataset.pos !== undefined && !next.some(([each]) => each === board)) board.removeAttribute('data-pos');
