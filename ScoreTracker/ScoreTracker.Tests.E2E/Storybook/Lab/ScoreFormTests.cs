@@ -56,8 +56,8 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
 
         foreach (var (key, text, grade, line) in new[]
                  {
-                     ("9", "9", null, ""), ("8", "98", null, ""), ("6", "986", "SS+", "986,000\u2060?Only \u2060986"), ("5", "986,5", "SS+", ""), ("4", "986,54", "SS+", ""), ("0", "986,540", "SS+", "3,460 to SSS (next grade)"),
-                     ("1", "9,865,401", null, "A score is a number from 0 to 1,000,000."), ("Backspace", "986,540", "SS+", "3,460 to SSS (next grade)")
+                     ("9", "9", null, ""), ("8", "98", null, ""), ("6", "986", "SS+", "986,000?Only 986"), ("5", "986,5", "SS+", ""), ("4", "986,54", "SS+", ""), ("0", "986,540", "SS+", "3,460 to SSS"),
+                     ("1", "9,865,401", null, "A score is a number from 0 to 1,000,000."), ("Backspace", "986,540", "SS+", "3,460 to SSS")
                  })
         {
             await Page.Keyboard.PressAsync(key);
@@ -85,7 +85,7 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await Expect(Box("number")).ToHaveTextAsync("[986540]");
         await TicksAsync(3);
         await Expect(In("free")).ToHaveValueAsync("986,540");
-        await Expect(Says("free")).ToHaveTextAsync("3,460 to SSS (next grade)");
+        await Expect(Says("free")).ToHaveTextAsync("3,460 to SSS");
 
         await In("form").ClickAsync();
         await Page.Keyboard.TypeAsync("980", new KeyboardTypeOptions { Delay = TwelveASecond });
@@ -94,7 +94,7 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await Expect(Page.Locator("#form .piu-scorefield")).ToHaveAttributeAsync("data-broken", "");
         await TicksAsync(3);
         await Expect(In("form")).ToHaveValueAsync("980");
-        await Expect(Says("form")).ToHaveTextAsync("980,000\u2060?Only \u2060980");
+        await Expect(Says("form")).ToHaveTextAsync("980,000?Only 980");
     }
 
     [Theory]
@@ -139,11 +139,11 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await Expect(Box("number")).ToHaveTextAsync("[]");
         await Says("free").GetByText("Only").ClickAsync();
         await Expect(Box("number")).ToHaveTextAsync("[986]");
-        await Expect(Says("free")).ToHaveTextAsync("499,014 to D (next grade)");
+        await Expect(Says("free")).ToHaveTextAsync("499,014 to D");
         await Expect(In("free")).ToBeFocusedAsync();
         await TicksAsync(2);
         await Expect(In("free")).ToHaveValueAsync("986");
-        await Expect(Says("free")).ToHaveTextAsync("499,014 to D (next grade)");
+        await Expect(Says("free")).ToHaveTextAsync("499,014 to D");
     }
 
     [Theory]
@@ -185,7 +185,7 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await Expect(Says("form")).ToHaveTextAsync("");
         await Expect(In("form")).Not.ToHaveAttributeAsync("aria-invalid", "true");
         await Page.Keyboard.PressAsync("Enter");
-        await Expect(Says("form")).ToHaveTextAsync("1 more digitOnly \u206098,612");
+        await Expect(Says("form")).ToHaveTextAsync("1 more digitOnly 98,612");
         await Page.Keyboard.TypeAsync("0");
         await Page.Keyboard.PressAsync("Enter");
         await Expect(Box("saved")).ToHaveTextAsync("986,120 passed.");
@@ -201,13 +201,13 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await Page.Keyboard.TypeAsync("871820");
         await Expect(Box("judgement")).ToHaveTextAsync("[871820]");
         await TicksAsync(2);
-        await Expect(Says("judged")).ToHaveTextAsync("28,180 to A+ (next grade)");
+        await Expect(Says("judged")).ToHaveTextAsync("28,180 to A+");
 
         await In("free").ClickAsync();
         await Expect(Says("judged")).ToHaveTextAsync(Scores.TooLow);
         await In("judged").FillAsync("971820");
         await Expect(Box("judgement")).ToHaveTextAsync("[971820]");
-        await Expect(Says("judged")).ToHaveTextAsync("3,180 to S+ (next grade)");
+        await Expect(Says("judged")).ToHaveTextAsync("3,180 to S+");
     }
 
     [Theory]
@@ -261,7 +261,7 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await Expect(Save).ToContainTextAsync("Waiting for the connection");
 
         await Page.Keyboard.TypeAsync("540");
-        await Expect(Says("form")).ToHaveTextAsync("3,460 to SSS (next grade)");
+        await Expect(Says("form")).ToHaveTextAsync("3,460 to SSS");
         await Page.Keyboard.PressAsync("Enter");
 
         await BringTheLineBackAsync();
