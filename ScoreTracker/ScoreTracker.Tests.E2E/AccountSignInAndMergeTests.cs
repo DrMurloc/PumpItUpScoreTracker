@@ -23,8 +23,6 @@ public sealed class AccountSignInAndMergeTests(E2EAppFixture fixture) : IAsyncLi
     private static readonly TimeSpan Slow = TimeSpan.FromMilliseconds(100);
 
     private Relay _line = null!;
-    private static readonly LocatorAssertionsToHaveTextOptions OncePiugameHasAnswered = new() { Timeout = 60_000 };
-
     private IBrowserContext _browser = null!;
     private IPage _page = null!;
     private Guid _player;
@@ -114,7 +112,7 @@ public sealed class AccountSignInAndMergeTests(E2EAppFixture fixture) : IAsyncLi
         await Sheet.Locator("[data-connect=PIUGAME]").ClickAsync();
         await Expect(_page.Locator("#account-piugame:modal")).ToBeVisibleAsync();
         await SignInWithPiugameAsync(box, "wrong-horse");
-        await Expect(box.Locator(".error")).ToHaveTextAsync("piugame.com didn’t take that username and password.", OncePiugameHasAnswered);
+        await Expect(box.Locator(".error")).ToHaveTextAsync("piugame.com didn’t take that username and password.");
         await Expect(box.Locator("input[name=password]")).ToHaveValueAsync("");
         await Expect(box.Locator("input[name=username]")).ToHaveValueAsync(PiuGameLoginFlow.Username);
         await Expect(box.Locator("[data-do=piugame]")).ToBeDisabledAsync();
@@ -122,7 +120,7 @@ public sealed class AccountSignInAndMergeTests(E2EAppFixture fixture) : IAsyncLi
         fixture.PiuGame.Reset();
         fixture.PiuGame.MapPiuGameSite();
         await SignInWithPiugameAsync(box);
-        await Expect(Said).ToHaveTextAsync("Sign-in method connected", OncePiugameHasAnswered);
+        await Expect(Said).ToHaveTextAsync("Sign-in method connected");
         await Expect(box).ToBeHiddenAsync();
         await Expect(Heading).ToHaveTextAsync("Ways to sign in");
         await Expect(Sheet.Locator("[data-disconnect=PIUGAME]")).ToBeVisibleAsync();
@@ -253,7 +251,7 @@ public sealed class AccountSignInAndMergeTests(E2EAppFixture fixture) : IAsyncLi
         await Sheet.GetByText("Sign in with PIUGAME").First.ClickAsync();
         await SignInWithPiugameAsync(_page.Locator("#account-proof"));
 
-        await Expect(Cards.Nth(1).Locator("header b")).ToHaveTextAsync(Other, OncePiugameHasAnswered);
+        await Expect(Cards.Nth(1).Locator("header b")).ToHaveTextAsync(Other);
         await Expect(Cards.Nth(1).Locator("dl > div").First).ToHaveTextAsync("Phoenix 23");
         await Expect(Cards.Nth(1).Locator(".piu-tag")).ToHaveTextAsync("Most history");
         await Expect(_page.Locator("#account-proof")).ToBeHiddenAsync();
