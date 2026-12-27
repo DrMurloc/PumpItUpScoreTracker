@@ -25,7 +25,7 @@ tr[data-asked] [data-through]>.ask{position:absolute;inset:0 0 auto;min-height:1
 @media(pointer:coarse){.piu-confirm>.ask>.answers{--control-small:var(--touch);--control:var(--touch)}}
 @media(prefers-reduced-motion:no-preference){
   .piu-confirm[data-live]>.ask{animation:piu-ask var(--base) var(--ease)}
-  .piu-confirm[data-live]>.ask>.answers{animation:piu-ask-ready .4s linear}
+  .piu-confirm[data-live]>.ask>.answers{animation:piu-ask-ready .5s linear}
   @keyframes piu-ask{from{opacity:0;clip-path:inset(0 0 0 50%)}to{clip-path:inset(0)}}
   @keyframes piu-ask-ready{0%,50%{opacity:.35}}
 }

@@ -68,7 +68,7 @@
   Object.assign(PIU, { byHand, handBox });
 })();
 (() => {
-  const SOON = 400, BOX = '.piu-confirm', LINE = '[data-asks]:not(button), li, tr', ROW = '.piu-actions, .piu-row, .foot', MARKS = ['asking', 'asked', 'through', 'live', 'wide'];
+  const SOON = 500, BOX = '.piu-confirm', LINE = '[data-asks]:not(button), li, tr', ROW = '.piu-actions, .piu-row, .foot', MARKS = ['asking', 'asked', 'through', 'live', 'wide'];
   const all = (what, within) => [...within.querySelectorAll(what)], tall = el => el.getBoundingClientRect().height;
   let at = null;
   const lineOf = c => c.closest(LINE) ?? c.closest(ROW) ?? c;
@@ -141,4 +141,27 @@
 
   const asks = (c, isStill) => { if (isStill) dress(c, lineOf(c), 0); else open(c, c.querySelector('[data-ask]'), true); };
   Object.assign(PIU, { asks, standing, placeBy, goOn });
+})();
+(() => {
+  const HALF_A_SECOND = 500, NEAR = 24, STEP = 12, REACH = [-2, -1, 0, 1, 2], HOLDS = '[data-settles]', PRESSED = 'button, a, label, input, select, textarea, summary', BAR = '.piu-dock', IN_A_BAR = `${BAR}, ${BAR} > .in, ${BAR} > .in > :is(.main, .side)`;
+  const came = new WeakMap(); let first = null, isLost = false;
+  const pressed = el => { const by = el?.closest?.(PRESSED) ?? null; return by?.closest('label')?.control ?? by; };
+  const around = (x, y) => REACH.flatMap(down => REACH.map(across => pressed(document.elementFromPoint(x + across * STEP, y + down * STEP)))), stepsTo = far => Math.round(far / STEP) + REACH.at(-1);
+  const isSomethingElse = ({ target, clientX, clientY }) => { const to = pressed(target); return to !== null && to !== first.on && to !== first.around[stepsTo(clientY - first.y) * REACH.length + stepsTo(clientX - first.x)]; };
+  const isSecond = e => first !== null && e.timeStamp - first.at < HALF_A_SECOND && Math.hypot(e.clientX - first.x, e.clientY - first.y) < NEAR && isSomethingElse(e);
+  const justCame = e => { for (let el = e.target; el; el = el.parentElement) if (e.timeStamp - came.get(el) < HALF_A_SECOND) return el; return null; };
+  const settle = e => {
+    if (!e.isTrusted || !e.target.closest?.(HOLDS)) return; const isPress = e.type === 'click', hasAPlace = !isPress || e.detail > 0; if (e.type === 'pointerdown') isLost = false;
+    const box = justCame(e); if (box || hasAPlace && (isLost || isSecond(e))) { isLost = !isPress; if (e.type !== 'pointerdown') e.preventDefault(); e.stopImmediatePropagation(); if (box) came.set(box, e.timeStamp); else if (first) first.at = e.timeStamp; return; }
+    if (isPress && hasAPlace) first = { at: e.timeStamp, x: e.clientX, y: e.clientY, on: pressed(e.target), around: around(e.clientX, e.clientY) };
+  };
+  const holdsAButton = node => node.nodeType === 1 && (node.matches('button, a') || node.querySelector('button, a') !== null);
+  const watch = new MutationObserver(seen => {
+    for (const { type, target, addedNodes } of seen) if (type === 'attributes' ? target.matches('dialog[open]') : target.matches(IN_A_BAR) && [...addedNodes].some(holdsAButton)) came.set(target.closest(`dialog, ${BAR}`), performance.now());
+  });
+  let isListening = false;
+  PIU.arrives(HOLDS, place => {
+    watch.observe(place, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] }); if (isListening) return; isListening = true;
+    for (const type of ['pointerdown', 'mousedown', 'click']) addEventListener(type, settle, true);
+  });
 })();

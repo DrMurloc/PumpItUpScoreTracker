@@ -1,6 +1,6 @@
 @namespace ScoreTracker.Components
 @using Microsoft.Extensions.Logging
-@attribute [Says("A Button, or an IconButton when it has an `Icon` and no words. The question takes over the line it’s on: the nearest list row, row of buttons or foot, or anything marked `data-asks`. One question is open at a time. A press within 400 ms of the last one doesn’t count. With no connection the way out still works. A `MenuItem` or another button names its `id` in `Opens`: then leave out the words and the icon, and it has no button of its own.")]
+@attribute [Says("A Button, or an IconButton when it has an `Icon` and no words. The question takes over the line it’s on: the nearest list row, row of buttons or foot, or anything marked `data-asks`. One question is open at a time. A press within half a second of the last one doesn’t count. With no connection the way out still works. A `MenuItem` or another button names its `id` in `Opens`: then leave out the words and the icon, and it has no button of its own.")]
 @attribute [AnswersKey("Enter, Space", "Opens the question, with the focus on the way out.")]
 @attribute [AnswersKey("Tab", "To the act.")]
 @attribute [AnswersKey("Escape", "Closes it and goes back to the button. A dialog around it stays open.")]
