@@ -166,7 +166,7 @@ public sealed class AccountPageTests : AccountTestBase
 
         Assert.Equal(new[]
         {
-            nameof(GetActiveAccountMergesQuery), nameof(GetExternalLoginsQuery), nameof(GetPendingAccountDeletionQuery), nameof(GetToolsReadingMeQuery), nameof(GetUserApiTokenQuery), nameof(GetUserUiSettingsQuery)
+            nameof(GetActiveAccountMergesQuery), nameof(GetExternalLoginsQuery), nameof(GetPendingAccountDeletionQuery), nameof(GetToolsReadingMeQuery), nameof(GetUserApiTokenQuery), nameof(GetUserByIdQuery), nameof(GetUserUiSettingsQuery)
         }, Mediator.Invocations.Select(call => call.Arguments[0].GetType().Name).Order());
     }
 

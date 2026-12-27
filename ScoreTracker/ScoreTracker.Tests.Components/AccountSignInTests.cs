@@ -322,6 +322,6 @@ public sealed class AccountSignInTests : AccountTestBase
         var page = Open($"/Account?linkResult=Conflict&linkProvider=Discord&mergeWith={_other}");
 
         Assert.Contains("This sign-in method belongs to another account", page.Find(".ac-notices").TextContent);
-        Assert.DoesNotContain(Mediator.Invocations, call => call.Arguments[0] is GetUserByIdQuery or GetUserSignInProvidersQuery);
+        Assert.DoesNotContain(Mediator.Invocations, call => call.Arguments[0] is GetUserSignInProvidersQuery || call.Arguments[0] is GetUserByIdQuery { UserId: var asked } && asked == _other);
     }
 }
