@@ -1,9 +1,13 @@
 using Bunit;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using Moq;
 using ScoreTracker.Components;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Storybook;
+using ScoreTracker.Web;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components.Library;
@@ -21,6 +25,15 @@ public sealed class FolderBarTests : ComponentTestBase
         Assert.Equal("10 charts. 2 SSS, 3 AAA, 1 A, 4 not passed yet.", bar.Find(".strip").GetAttribute("aria-label"));
         Assert.Equal("4\u00a0left", bar.Find(".end").TextContent);
         Assert.Null(bar.Find(".piu-folderbar").GetAttribute("data-lamp"));
+    }
+
+    [Fact]
+    public void TheLastChartIsCountedAsOne()
+    {
+        var bar = Draw(4, [(PhoenixLetterGrade.SSS, 3)]);
+
+        Assert.Equal("1\u00a0left", bar.Find(".end").TextContent);
+        Mock.Get(Services.GetRequiredService<IStringLocalizer<App>>()).Verify(words => words["Folder: 1\u00a0left"]);
     }
 
     [Fact]

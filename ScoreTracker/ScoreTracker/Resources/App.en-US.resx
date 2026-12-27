@@ -4569,6 +4569,12 @@
   <data name="Folder Stats" xml:space="preserve">
     <value>Folder Stats</value>
   </data>
+  <data name="Folder: 1 left" xml:space="preserve">
+    <value>1 left</value>
+  </data>
+  <data name="Folder: {0} left" xml:space="preserve">
+    <value>{0} left</value>
+  </data>
   <data name="Follow current mix" xml:space="preserve">
     <value>Follow current mix</value>
   </data>

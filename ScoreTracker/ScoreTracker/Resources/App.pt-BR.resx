@@ -4552,6 +4552,12 @@
   <data name="Folder Stats" xml:space="preserve">
     <value>Estatísticas da pasta</value>
   </data>
+  <data name="Folder: 1 left" xml:space="preserve">
+    <value>Falta 1</value>
+  </data>
+  <data name="Folder: {0} left" xml:space="preserve">
+    <value>Faltam {0}</value>
+  </data>
   <data name="Follow current mix" xml:space="preserve">
     <value>Seguir a versão atual</value>
   </data>

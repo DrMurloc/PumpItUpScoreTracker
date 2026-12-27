@@ -140,7 +140,7 @@
         }
     </span>;
 
-    private string StillLeft => L["{0}\u00a0left", Left.ToString("N0")];
+    private string StillLeft => Left == 1 ? L["Folder: 1\u00a0left"] : L["Folder: {0}\u00a0left", Left.ToString("N0")];
 
     private sealed record Part(int Count, string Name, string Color, Func<string, RenderFragment> Draw);
 }

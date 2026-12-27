@@ -4569,6 +4569,12 @@
   <data name="Folder Stats" xml:space="preserve">
     <value>フォルダ統計</value>
   </data>
+  <data name="Folder: 1 left" xml:space="preserve">
+    <value>残り1</value>
+  </data>
+  <data name="Folder: {0} left" xml:space="preserve">
+    <value>残り{0}</value>
+  </data>
   <data name="Follow current mix" xml:space="preserve">
     <value>現在のバージョンに従う</value>
   </data>
@@ -8926,7 +8932,7 @@
     <value>ページが見つかりません</value>
   </data>
   <data name="Page {0}" xml:space="preserve">
-    <value>{0}ページ</value>
+    <value>{0} ページ</value>
   </data>
   <data name="Pages" xml:space="preserve">
     <value>ページ</value>

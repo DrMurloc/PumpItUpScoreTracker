@@ -4552,6 +4552,12 @@
   <data name="Folder Stats" xml:space="preserve">
     <value>폴더 통계</value>
   </data>
+  <data name="Folder: 1 left" xml:space="preserve">
+    <value>1개 남음</value>
+  </data>
+  <data name="Folder: {0} left" xml:space="preserve">
+    <value>{0}개 남음</value>
+  </data>
   <data name="Follow current mix" xml:space="preserve">
     <value>현재 시리즈 따르기</value>
   </data>
@@ -8894,7 +8900,7 @@
     <value>페이지를 찾을 수 없습니다</value>
   </data>
   <data name="Page {0}" xml:space="preserve">
-    <value>{0}페이지</value>
+    <value>{0} 페이지</value>
   </data>
   <data name="Pages" xml:space="preserve">
     <value>페이지</value>
