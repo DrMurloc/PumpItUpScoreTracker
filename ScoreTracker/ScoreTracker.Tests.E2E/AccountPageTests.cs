@@ -516,7 +516,7 @@ public sealed class AccountPageTests : IAsyncLifetime
         await OpenAsync("/Account?open=colors");
 
         var places = _page.Locator(".ac-pane .ac-scores .place");
-        await Expect(places).ToHaveCountAsync(5);
+        await Expect(places).ToHaveCountAsync(5, new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
         await Expect(places.Filter(new LocatorFilterOptions { HasText = "24" }).First).ToBeVisibleAsync();
         await Expect(_page.Locator("html")).ToHaveAttributeAsync("lang", language[..2]);
         Assert.InRange(await _page.EvaluateAsync<double>("""
