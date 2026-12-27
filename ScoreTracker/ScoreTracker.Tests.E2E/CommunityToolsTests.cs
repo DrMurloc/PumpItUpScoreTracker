@@ -179,6 +179,8 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
         await OpenAsync(1280, 820, reading: 6);
         await _page.PressAsync(Row("Stream Overlay").Locator(".piu-lineend input"));
         await Expect(Message).ToContainTextAsync("Stream Overlay can no longer read your scores");
+        await Undo.FocusAsync();
+        await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync("5 tools can read your scores");
         await Undo.ClickAsync();
         await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync("6 tools can read your scores");
         Assert.Equal((0, 1), await InTheDatabase());
@@ -267,6 +269,7 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
 
         await Expect(Message).ToContainTextAsync("3 tools can no longer read your scores");
         await Expect(Message).ToHaveCountAsync(1);
+        await Undo.FocusAsync();
         await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync("2 tools can read your scores");
         foreach (var tool in new[] { "Combo Coach", "Rival Tally", "Set Planner" }) await Expect(Row(tool)).ToContainTextAsync("Blocked by you just now");
         Assert.Equal((3, 0), await InTheDatabase());
