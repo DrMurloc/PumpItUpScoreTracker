@@ -28,12 +28,13 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
 
     public static TheoryData<Engine, string, string, string, string> EveryKind => Both([
         ("taken", "Weekly", "Weekly", "Weekly"), ("chips", "Remix", "Arcade, Remix", "Arcade, Remix"), ("card", "Weekly", "Weekly", "Weekly"), ("switch", "", "on", "True"), ("box", "", "on", "True"),
-        ("list", "Weekly", "Weekly", "Weekly"), ("span", "ArrowRight", "20 to 65", "20 to 65"), ("mix", "XX", "XX", "XX"), ("cells", "Phoenix", "Phoenix", "Phoenix"), ("tab", "Comments", "Comments", "comments")
+        ("list", "Weekly", "Weekly", "Weekly"), ("span", "ArrowRight", "20 to 65", "20 to 65"), ("mix", "XX", "XX", "XX"), ("cells", "Phoenix", "Phoenix", "Phoenix"), ("tab", "Comments", "Comments", "comments"),
+        ("picture", "Superb Game", "Superb Game", "Superb Game"), ("line", "Weekly", "1", "Weekly")
     ]);
 
     public static TheoryData<Engine, string, string, string, string> EveryRefusal => Both([
         ("refused", "Weekly", "Weekly", "Daily"), ("stubborn", "Remix", "Arcade, Remix", "Arcade"), ("broken", "", "on", ""), ("shut", "Weekly", "Weekly", "Daily"), ("fixed", "ArrowRight", "20 to 65", "20 to 60"),
-        ("held", "XX", "XX", "Phoenix2"), ("kept", "Comments", "Comments", "Scores")
+        ("held", "XX", "XX", "Phoenix2"), ("kept", "Comments", "Comments", "Scores"), ("stuck", "Superb Game", "Superb Game", "Fair Game"), ("kept-line", "Weekly", "1", "0")
     ]);
 
     public static TheoryData<Engine, string, string, string, string> EveryFolderThatIsNotSaved => Both([
@@ -541,8 +542,8 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
             case "tab" or "kept":
                 await set.GetByRole(AriaRole.Tab, new LocatorGetByRoleOptions { Name = pick }).ClickAsync();
                 break;
-            case "cells":
-                await set.Locator($"label:has([value={pick}])").ClickAsync();
+            case "cells" or "picture" or "stuck":
+                await set.Locator($"label:has([value='{pick}'])").ClickAsync();
                 break;
             default:
                 await set.Locator(pick.Length == 0 ? "label:has(input)" : $"label:has-text('{pick}')").ClickAsync();

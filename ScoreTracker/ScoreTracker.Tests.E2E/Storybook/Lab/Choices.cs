@@ -19,7 +19,8 @@ public sealed class Choices : ComponentBase, IDisposable
         ["card"] = "Daily", ["switch"] = false, ["broken"] = false, ["box"] = false, ["some"] = false, ["tab"] = "scores", ["kept"] = "scores", ["row"] = "Daily", ["rowed"] = false, ["density"] = UiDensity.Comfortable,
         ["list"] = "Daily", ["shut"] = "Daily", ["inline"] = "Daily", ["span"] = new NumberSpan(20, 60), ["fixed"] = new NumberSpan(20, 60), ["mix"] = MixEnum.Phoenix2, ["held"] = MixEnum.Phoenix2, ["cells"] = MixEnum.Phoenix2,
         ["noted"] = "Daily", ["reasoned"] = "Daily", ["folder"] = new Folder(ChartType.Single, 20), ["folders"] = new Folder[] { new(ChartType.Single, 21), new(ChartType.Single, 22) },
-        ["in-span"] = new NumberSpan(20, 60), ["in-last"] = Set("Remix"), ["in-list"] = "Daily", ["in-mix"] = MixEnum.Phoenix2
+        ["in-span"] = new NumberSpan(20, 60), ["in-last"] = Set("Remix"), ["in-list"] = "Daily", ["in-mix"] = MixEnum.Phoenix2,
+        ["picture"] = "Fair Game", ["stuck"] = "Fair Game", ["line"] = "Daily", ["kept-line"] = "Daily"
     };
 
     private readonly Dictionary<string, SaveState> _saved = new() { ["row"] = SaveState.None, ["rowed"] = SaveState.None, ["folder"] = SaveState.None, ["folders"] = SaveState.None };
@@ -80,6 +81,10 @@ public sealed class Choices : ComponentBase, IDisposable
         builder.AddContent(23, One("mix", Mix("mix", ScoreTracker.Components.Mixes.All, mix => _holds["mix"] = mix)));
         builder.AddContent(24, One("held", Mix("held", ScoreTracker.Components.Mixes.All, _ => { })));
         builder.AddContent(25, One("cells", Mix("cells", [MixEnum.Phoenix2, MixEnum.Phoenix], mix => _holds["cells"] = mix)));
+        builder.AddContent(35, One("picture", Plates("picture", picked => _holds["picture"] = picked)));
+        builder.AddContent(36, One("stuck", Plates("stuck", _ => { })));
+        builder.AddContent(37, One("line", Radios("line", picked => _holds["line"] = picked)));
+        builder.AddContent(38, One("kept-line", Radios("kept-line", _ => { })));
         builder.AddMarkupContent(26, "<button id=\"after\">After</button>");
         builder.AddContent(35, Draw.Part<Button>(("OnClick", EventCallback.Factory.Create(this, Answer)), ("id", "answer"), ("ChildContent", Draw.Words("Let it answer"))));
         builder.AddContent(34, Draw.Part<Button>(("OnClick", EventCallback.Factory.Create(this, () => _comments = _comments * 1000 + 234)), ("id", "count"), ("ChildContent", Draw.Words("Count the comments"))));
@@ -116,6 +121,11 @@ public sealed class Choices : ComponentBase, IDisposable
 
     private RenderFragment List(string name, Action<string> hear, params (string, object?)[] more) =>
         Draw.Part<Select<string>>([("Label", name), ("Items", Named(Periods)), ("Value", _holds[name]), ("ValueChanged", Hears(hear)), .. more]);
+
+    private RenderFragment Plates(string name, Action<string?> hear) =>
+        Draw.Part<PicturePick>(("Label", name), ("Art", ArtKind.Plate), ("Mix", (MixEnum?)MixEnum.Phoenix2), ("Value", _holds[name]), ("ValueChanged", Hears(hear)));
+
+    private RenderFragment Radios(string name, Action<string> hear) => Draw.Part<RadioList<string>>(("Label", name), ("Items", Named(Periods)), ("Value", _holds[name]), ("ValueChanged", Hears(hear)));
 
     private RenderFragment Slide(string name, Action<NumberSpan> hear) => Draw.Part<RangeSlider>(("Label", name), ("Min", 0.0), ("Max", 100.0), ("Step", 5.0), ("Value", _holds[name]), ("ValueChanged", Hears(hear)));
 

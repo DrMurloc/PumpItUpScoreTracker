@@ -23,6 +23,22 @@ what isn't known. A broken one MUST say Broken, MUST NOT show a plate, and MUST 
 - **THEN** it says A, 897,482 and Broken
 - **AND** there is no plate
 
+### Requirement: GAMELIB-013 A typed score has one result
+The form for a score MUST have one box for its result, which holds Broken or a plate of the mix and never both. Left
+alone, the score is a pass without a plate. A score that can't be MUST be said at the box, and Save MUST say what is
+missing.
+
+#### Scenario: broken, after a plate
+- **GIVEN** the form holds 945,672 and Marvelous Game
+- **WHEN** the reader picks Broken
+- **THEN** the plate is gone
+- **AND** what is saved is 945,672, broken, with no plate
+
+#### Scenario: more than there is
+- **GIVEN** a form for Phoenix 2
+- **WHEN** someone types 1,000,001 and presses Save
+- **THEN** nothing is saved, and the box says that 1,000,000 is the most
+
 ### Requirement: GAMELIB-002 A picture that doesn't load is said in words
 Where a grade, a plate, a difficulty bubble, a jacket or a player's picture doesn't load, or the mix has none, its words
 MUST stand in the same room.
@@ -119,6 +135,25 @@ the place in words. Anyone else's score MUST be plain.
 - **GIVEN** PlayerTwo is #9 of 94 peers on Odin D23
 - **WHEN** they press their score
 - **THEN** a box says that they are #9 of 94
+
+### Requirement: GAMELIB-017 A set of pictures says which one is picked
+A set of pictures to pick from MUST write the name of the picked one beside its label, MUST move with the arrow keys
+past the ones that can't be the answer, and MUST let go of the picked one when it is pressed again. One that can no
+longer be the answer MUST be let go. A mix without plates MUST show no set of plates.
+
+#### Scenario: a plate that can't be
+- **GIVEN** Perfect Game is picked for a score of 1,000,000
+- **WHEN** the score becomes 990,000, and Perfect Game can't be the answer any more
+- **THEN** no plate is picked, and Perfect Game is grey
+
+### Requirement: GAMELIB-018 A board can hold a line of words
+A line of words handed to a board MUST stand at its place among the rows. It MUST NOT carry a place, MUST NOT be
+counted as a player, and MUST be read aloud in its turn.
+
+#### Scenario: a player who isn't there
+- **GIVEN** a board of four rows, and the words "You aren't here for them" between the second and the third
+- **WHEN** the board is shown
+- **THEN** the words stand between them, and the four rows keep their places
 
 ### Requirement: GAMELIB-027 What opens a chart in a deck
 A deck holds a group of charts, one of them open, with their boards side by side. It MUST open a chart as the table

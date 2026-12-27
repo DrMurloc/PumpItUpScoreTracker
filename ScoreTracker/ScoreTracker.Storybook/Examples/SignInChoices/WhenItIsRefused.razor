@@ -1,0 +1,17 @@
+<div class="pg-wrong">
+    <div>
+        <Notice Tone="Tone.Caution" Title="Discord didn’t sign you in">Try again, or use another way.</Notice>
+        <SignInChoices ReturnTo="/Pumbility" />
+    </div>
+    <div>
+        <Notice Tone="Tone.Caution" Title="That Google account is taken">
+            <ChildContent>It already signs in to another account here.</ChildContent>
+            <Actions><Button Size="Size.Small" Href="#">Merge the two</Button></Actions>
+        </Notice>
+        <Panel Flush="true"><SignInChoices ReturnTo="/Account" Connected="_connected" OnDisconnect="way => _connected = [.. _connected.Where(other => other != way)]" PiuGameOpens="connect-piugame" /></Panel>
+    </div>
+</div>
+
+@code {
+    private HashSet<SignInWay> _connected = [SignInWay.Discord, SignInWay.PiuGame];
+}

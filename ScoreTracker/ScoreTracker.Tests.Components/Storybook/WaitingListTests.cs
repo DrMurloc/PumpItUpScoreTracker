@@ -14,22 +14,16 @@ public sealed class WaitingListTests : StorybookTestBase
         new("Fold", "5 imports", "Table"),
         new("Fold", "What’s inside is asked for once, at the first press.", "Table"),
         new("TextLink", "The least important one shouts.", "Table"),
-        new("Icon", "These keep their own colors.", "SignInChoices"),
         new("HelpTip", "The word sorts, the mark explains.", "Table", "ChartName"),
         new("HelpTip", "The mark is 18 pixels wide", "Table", "PageHead", "ChartCard", "ChoiceChips"),
         new("IconButton", "See how far each one reaches", "Phones and desktops"),
         new("IconButton", "On a picture", "ChartVideo"),
         new("Dialog", "Every dialog comes up from the bottom, where the thumb is.", "FilterPanel", "PageHead", "ChartCard", "CommentBox"),
-        new("Dialog", "Only the body scrolls.", "DifficultyBubble", "Board", "ScoreForm"),
         new("Dialog", "Typed words aren’t lost to a stray press.", "DifficultyBubble", "CommentBox"),
-        new("Dialog", "The first dialog makes way and waits", "DifficultyBubble", "Jacket", "Score", "FactRows", "ChartRow", "ScoreForm"),
-        new("Popover", "Record a score", "ScoreForm"),
         new("Menu", "What you rarely do, out of the way.", "Comment", "ConfirmButton"),
         new("Menu", "A short menu stays small, beside the finger.", "Comment", "ChartHead", "PageHead", "ChartCard", "ListBar"),
         new("ConfirmButton", "The other buttons step aside while it asks.", "DrawBoard"),
         new("ConfirmButton", "Open the three dots and press Delete.", "Comment"),
-        new("Gate", "Signed out, someone opens a link to /Pumbility.", "SignInChoices"),
-        new("Gate", "Haneul sent you this link.", "SignInChoices"),
         new("PatienceCard", "so one row is enough.", "Widget", "WidgetGrid"),
         new("Dock", "What a press on a chart does", "DrawBoard"),
         new("Score", "On a tile the grade is enough.", "ChartTile", "Table"),
@@ -41,8 +35,7 @@ public sealed class WaitingListTests : StorybookTestBase
         new("Segmented", "Which one to use", "Tabs or segments"),
         new("Tabs", "Bar or no bar for this one?", "CommentThread"),
         new("Tabs", "has the whole answer.", "Tabs or segments"),
-        new("OwnScore", "A line in it opens that board.", "ChartDetails"),
-        new("OwnScore", "Press another one, and these six scores take it.", "PicturePick")
+        new("OwnScore", "A line in it opens that board.", "ChartDetails")
     ];
 
     private readonly Dictionary<string, string> _pages = new();

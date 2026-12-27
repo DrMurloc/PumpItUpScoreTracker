@@ -2,7 +2,7 @@
 
 Reviewers read and report; the tester uses the site and reports. They change no code, post nothing, and never run a whole slow suite: CI does. Give each one its section, "Working software" in [SKILL.md](SKILL.md), the tickets, the mocks, the specs, the ADR, the toggle's name and the commits to read.
 
-**A finding is one line:** who hits it, doing what, with what data, and the smallest fix. "Might" isn't a finding. No ideas, polish, wording or docs. How a language looks on the page is the tester's, nobody else's. Finding nothing is a good answer.
+**A finding is one line:** who hits it, doing what, with what data, and the smallest fix. "Might" isn't a finding. No ideas, polish, wording or docs. How a language looks on the page is the tester's, nobody else's, and a text with no languages yet isn't a finding before the last ticket. Finding nothing is a good answer.
 
 ## Mid-run: one reviewer, one pull request
 

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace ScoreTracker.Components;
 
-[Says("One answer. `Segmented`, `ChoiceChips`, `ChoiceCards` and `Select` take a list of them, a `ListBar` its orders, and each draws what it has a place for.")]
+[Says("One answer. `Segmented`, `ChoiceChips`, `ChoiceCards`, `RadioList` and `Select` take a list of them, a `ListBar` its orders, and each draws what it has a place for.")]
 public sealed record Choice<T>([property: Says("What’s picked.")] T Value, [property: Says("Its words.")] string Words)
 {
     [Says("What it means, in one sentence: under a card’s words, and a quiet second line in a list.")]

@@ -1,0 +1,72 @@
+<style>
+.pg-lines{display:grid;gap:1.5rem}
+.pg-how{display:grid;gap:1rem}
+.pg-avbox{container-type:inline-size}
+.pg-av{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:1.5rem;align-items:start}
+.pg-av>.big{display:grid;gap:.625rem;text-align:center}
+.pg-av>.big>.pic{display:block;aspect-ratio:4/3;overflow:hidden;border-radius:var(--round-2);background:var(--mix-surface-muted)}
+.pg-av .pic>img{display:block;width:100%;height:100%;object-fit:cover}
+.pg-av>.big>b{font:600 var(--type-title)/1.15 var(--font-display);overflow-wrap:anywhere;text-wrap:balance}
+.pg-av>.big>small{font-size:var(--type-note);color:var(--mix-ink-muted);min-height:1.4em}
+.pg-av>.big>.in{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem}
+.pg-av>.big>.two{display:grid;grid-template-columns:repeat(2,3.5rem);justify-content:center;gap:.5rem}.pg-av>.big>.two>.piu-eyebrow{grid-column:1/-1}
+.pg-av .two>button{all:unset;overflow:hidden;aspect-ratio:4/3;border-radius:var(--round-1);outline:1px solid var(--line-strong);cursor:pointer}.pg-av .two>button[aria-pressed=true]{outline:2px solid var(--on-line)}.pg-av .two>button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.pg-av .two img{display:block;width:100%;height:100%;object-fit:cover}
+.pg-av>.all{display:grid;gap:.75rem;min-width:0}
+.pg-av .many{margin:0;font-size:var(--type-note);color:var(--mix-ink-muted);font-variant-numeric:tabular-nums}
+.pg-av .piu-picks>.label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@@container (max-width:34rem){
+  .pg-av{grid-template-columns:minmax(0,1fr);gap:.875rem}
+  .pg-av>.big{grid-template-columns:5.5rem minmax(0,1fr);gap:0 .75rem;text-align:left}
+  .pg-av>.big>.pic{grid-row:span 3}.pg-av>.big>b{align-self:end}.pg-av>.big>small:empty{display:none}.pg-av>.big>.in{justify-content:start}.pg-av>.big>.two{grid-column:1/-1;justify-content:start;margin-top:.625rem}
+}
+@@container (max-width:14rem){.pg-av>.big{grid-template-columns:minmax(0,1fr)}.pg-av>.big>.pic{grid-row:auto}}
+.pg-wide{width:100%}.pg-tall{width:100%;min-height:9.625rem}
+.live:has(dialog[data-inline]){display:grid}
+.ex-stage dialog[data-inline]{position:static;justify-self:center;margin:0;opacity:1;translate:none}
+</style>
+
+<Section Title="Plates">
+    <Example Of="typeof(Examples.PicturePick.Plates)" Title="Press a plate and its name is above it. Press it again to let go." Narrow="true" />
+</Section>
+
+<Section Title="What a score can’t have">
+    <Example Of="typeof(Examples.PicturePick.WhatAScoreCannotHave)" Title="Press the two. A 1,000,000 is always a Perfect Game, and nothing else is." Narrow="true" Live="true" />
+</Section>
+
+<Section Title="Each mix has its own">
+    <Example Of="typeof(Examples.PicturePick.EachMixHasItsOwn)" Title="XX has eight letters and no plates. RISE has three awards, with pictures of its own." />
+</Section>
+
+<Section Title="Any other set">
+    <p>Hand it a list and it draws bigger pictures with their names. A long one scrolls in its own box.</p>
+    <Example Of="typeof(Examples.PicturePick.YourAvatar)" Title="Press an avatar, or type part of its name. Azura and Devit’s Hope have two pictures." Live="true" />
+    <Example Of="typeof(Examples.PicturePick.ScoreColorSets)" Title="A picture can be drawn, too. These are the nine ways to color your scores, at eight places among 94." Narrow="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="232">
+        <State Label="None picked"><PicturePick Label="Plate" Optional="true" Art="ArtKind.Plate" Mix="MixEnum.Phoenix2" /></State>
+        <State Label="Picked"><PicturePick Label="Plate" Optional="true" Art="ArtKind.Plate" Mix="MixEnum.Phoenix2" Value="Superb Game" /></State>
+        <State Label="Under a mouse"><div class="pg-wide" data-held="hover" data-held-part=".pick:nth-child(6)"><PicturePick Label="Plate" Optional="true" Art="ArtKind.Plate" Mix="MixEnum.Phoenix2" /></div></State>
+        <State Label="Under a finger"><div class="pg-wide" data-held="active" data-held-part=".pick:nth-child(6)"><PicturePick Label="Plate" Optional="true" Art="ArtKind.Plate" Mix="MixEnum.Phoenix2" /></div></State>
+        <State Label="Reached by keyboard"><div class="pg-wide" data-held="focus" data-held-part=".pick:nth-child(3)"><PicturePick Label="Plate" Optional="true" Art="ArtKind.Plate" Mix="MixEnum.Phoenix2" Value="Talented Game" /></div></State>
+        <State Label="One it can’t be"><PicturePick Label="Plate" Optional="true" Art="ArtKind.Plate" Mix="MixEnum.Phoenix2" Value="Ultimate Game" IsOff="@(plate => plate == "Perfect Game")" /></State>
+        <State Label="Off"><div class="pg-tall"><PicturePick Label="Plate" Art="ArtKind.Plate" Mix="MixEnum.Phoenix2" Disabled="true" Why="Type a score first" /></div></State>
+        <State Label="Needed and missing"><div class="pg-tall"><PicturePick Label="Plate" Art="ArtKind.Plate" Mix="MixEnum.Phoenix2" Error="Pick the plate you got." /></div></State>
+    </States>
+</Section>
+
+<Section Title="Where not to use it">
+    <Duo>
+        <Do Title="One answer" Note="A play has one plate, so picking another moves the choice."><PicturePick Label="Plate" Art="ArtKind.Plate" Mix="MixEnum.Phoenix2" Value="Marvelous Game" /></Do>
+        <Dont Title="A filter">
+            <Says>People want several at once there, so use <a href="/Components/ChoiceChips">ChoiceChips</a> with the same pictures.</Says>
+            <ChildContent><PicturePick Label="Show scores with" Art="ArtKind.Plate" Mix="MixEnum.Phoenix2" Value="Perfect Game" /></ChildContent>
+        </Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div style="width:15rem"><PicturePick Label="Plate" Art="ArtKind.Plate" Mix="MixEnum.Phoenix2" Value="Marvelous Game" /></div>;
+}

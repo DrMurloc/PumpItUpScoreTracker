@@ -5,6 +5,7 @@ using ScoreTracker.Domain.Models;
 using ScoreTracker.Leaderboards.Contracts;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Web.Components.Account.Settings;
 using ScoreTracker.Web.Components.Leaderboards;
 
 namespace ScoreTracker.Web.Services.Navigation;
@@ -584,47 +585,50 @@ public static class Destinations
             Icons.Material.Filled.Translate,
             (l, _) => new(l["Language"], l["Read the site in another language"],
                 l["Search words: account-language"]))
-            { Under = "account", NeedsAccount = true },
+            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("language")) },
         new("account-site-theme", "/Account", DestinationGroup.Account,
             Icons.Material.Filled.LightMode,
             (l, _) => new(l["Site Theme"], l["Keep one mix's colors on every mix"],
                 l["Search words: account-site-theme"]))
-            { Under = "account", NeedsAccount = true },
+            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("theme")) },
         new("account-public-profile", "/Account", DestinationGroup.Account,
             Icons.Material.Filled.Visibility,
             (l, _) => new(l["Public profile"], l["Choose who can see you and your scores"],
                 l["Search words: account-public-profile"]))
-            { Under = "account", NeedsAccount = true },
+            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("visibility")) },
         new("account-choose-an-avatar", "/Account", DestinationGroup.Account,
             Icons.Material.Filled.AccountCircle,
             (l, _) => new(l["Choose an avatar"], l["Change the picture beside your name"],
                 l["Search words: account-choose-an-avatar"]))
-            { Under = "account", NeedsAccount = true },
+            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, "/Account?tab=profile") },
         new("account-download-scores", "/Account", DestinationGroup.Account,
             Icons.Material.Filled.Download,
             (l, _) => new(l["Download Scores"], l["Your scores on this mix as a spreadsheet"],
                 l["Search words: account-download-scores"]))
-            { Under = "account", NeedsAccount = true },
+            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("data")) },
         new("account-rise-linked", "/Account", DestinationGroup.Account,
             Icons.Material.Filled.AccountCircle,
             (l, _) => new(l["RISE linked"], l["Include the songs a linked RISE account opens"],
                 l["Search words: account-rise-linked"]))
-            { Under = "account", IsOn = mix => mix.HasRiseLink(), NeedsAccount = true },
+            {
+                Under = "account", IsOn = mix => mix.HasRiseLink(), NeedsAccount = true,
+                MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("rise"))
+            },
         new("account-sign-in-methods", "/Account?tab=signin", DestinationGroup.Account,
             Icons.Material.Filled.Login,
             (l, _) => new(l["Sign-In Methods"], l["Connect Discord, Google or PIUGAME"],
                 l["Search words: account-sign-in-methods"]))
-            { Under = "account", NeedsAccount = true },
+            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("signin")) },
         new("account-api", "/Account?tab=api", DestinationGroup.Account,
             Icons.Material.Filled.Key,
             (l, _) => new(l["API"], l["Your personal token for scripts"],
                 l["Search words: account-api"]))
-            { Under = "account", NeedsAccount = true },
+            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("api")) },
         new("account-peers-score-colors", "/Account?tab=peers", DestinationGroup.Account,
             Icons.Material.Filled.Group,
             (l, _) => new(l["Peers & score colors"], l["Who your scores are compared with, and their colors"],
                 l["Search words: account-peers-score-colors"]))
-            { Under = "account", NeedsAccount = true },
+            { Under = "account", NeedsAccount = true, MovesTo = (FeatureToggle.AccountPage, AccountSettings.AddressOf("peers")) },
         new("account-merge-accounts", "/Account/Merge", DestinationGroup.Account,
             Icons.Material.Filled.MergeType,
             (l, _) => new(l["Merge Accounts"], l["Turn two accounts into one"],

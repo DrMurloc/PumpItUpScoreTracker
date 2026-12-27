@@ -11,7 +11,7 @@ namespace ScoreTracker.Tests.Components.Library;
 
 public sealed class NextRowTests : ComponentTestBase
 {
-    private static readonly Regex EachDrawingsOwn = new("(?<=[\" ])(pop|help|own|folder|row|name|why|ask|field|login|seg|set|tick|flip|tabs|search|file|sort|filters)-[0-9a-f]+(?=(-[a-zA-Z0-9-]+)?[\" ])|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
+    private static readonly Regex EachDrawingsOwn = new("(?<=[\" ])(pop|help|own|folder|row|name|why|ask|field|login|seg|set|tick|flip|tabs|search|file|pick|sort|filters)-[0-9a-f]+(?=(-[a-zA-Z0-9-]+)?[\" ])|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.None, TimeSpan.FromSeconds(1));
 
     private static readonly Func<string, CancellationToken, Task<IReadOnlyList<Found<string>>>> NothingYet = (_, _) => Task.FromResult<IReadOnlyList<Found<string>>>([]);
 
@@ -58,10 +58,15 @@ public sealed class NextRowTests : ComponentTestBase
         [typeof(Tabs)] = [("Label", "Pages", "Parts"), ("Items", new TabItem[] { new("Rankings", "/a"), new("Members", "/b") { Count = 2 } }, new TabItem[] { new("Scores", "/c"), new("Stats", "/d"), new("History", "/e") }), ("Value", "/b", "/c")],
         [typeof(ChoiceChips<string>)] = [("Label", "Song type", "Channels"), ("Items", Answers("Arcade", "Remix"), Answers("K-Pop", "Xross", "Original")), ("Values", new HashSet<string> { "Remix" }, new HashSet<string> { "K-Pop", "Original" }), ("AllAndNone", true, false), ("Note", null, "Draws from two."), ("OneStays", false, true)],
         [typeof(ChoiceCards<string>)] = [("Label", "Glow", "Who can join"), ("Items", Answers("On", "Off"), Answers("Public", "Private", "Invite")), ("Value", "Off", "Invite"), ("PerLine", 2, 1)],
+        [typeof(RadioList<string>)] = [("Label", "Glow", "Who may invite"), ("Items", Answers("On", "Off"), Answers("Everyone", "Admins", "Nobody")), ("Value", "Off", "Nobody"), ("Error", null, "Pick one to go on.")],
+        [typeof(PicturePick)] = [("Label", "Plate", "Grade"), ("Art", ArtKind.Plate, ArtKind.Grade), ("Mix", MixEnum.Phoenix2, MixEnum.XX), ("Value", "Marvelous Game", "S"), ("Optional", true, false), ("Error", null, "Pick the grade you got.")],
+        [typeof(SignInChoices)] = [("ReturnTo", "/", "/Account"), ("Connected", null, new HashSet<SignInWay> { SignInWay.Discord, SignInWay.PiuGame }), ("Note", "Your password is never stored.", null)],
         [typeof(Switch)] = [("Label", "My rivals", "Public profile"), ("Value", true, false), ("Busy", true, false), ("Error", null, "That didn’t save.")],
         [typeof(SettingRow)] = [("Label", "Scores", "PUMBILITY"), ("Note", null, "What the chart is worth to you."), ("Saved", SaveState.Failed, SaveState.Saved), ("Child", false, true)],
         [typeof(Select<string>)] = [("Label", "Board", "Reason"), ("Items", Answers("World", "Rivals"), Answers("Other", "Not relevant")), ("Value", "Rivals", "Gone since"), ("NoneWords", "Any", null)],
         [typeof(RangeSlider)] = [("Label", "BPM", "Song length"), ("Min", 80d, 60d), ("Max", 260d, 380d), ("Step", 1d, 5d), ("Value", new NumberSpan(120, 180), new NumberSpan(60, 60)), ("NoneWords", "Any", null), ("Ticks", new double[] { 80, 260 }, null)],
+        [typeof(ScoreField)] = [("Label", "Score", "Your score"), ("Mix", MixEnum.Phoenix2, MixEnum.Rise), ("Value", 1_000_001, 986_540), ("Error", null, "That chart has no such score."), ("Optional", true, false)],
+        [typeof(ScoreForm)] = [("Chart", First.Chart, Next.Chart), ("Mix", MixEnum.Phoenix2, MixEnum.Rise), ("Before", First.Score, new ScoreEntry(855_091, ScoreResult.Broken)), ("Keep", ScoreKeep.Higher, ScoreKeep.Typed), ("SaveWords", "Record", "Send"), ("Busy", true, false), ("Error", "That didn’t save.", null)],
         [typeof(MixPicker)] = [("Label", "Mix", "Record to"), ("Mixes", Mixes.Primary, new[] { MixEnum.Phoenix, MixEnum.Phoenix2 }), ("Value", MixEnum.XX, MixEnum.Phoenix), ("NoneWords", "All mixes", null)],
         [typeof(ListBar)] =
         [

@@ -45,3 +45,16 @@
 }
 [data-keys] .piu-dock:not([data-inline]){visibility:hidden}
 [data-keys] .piu-dock:not([data-inline]):has(.main [type=submit]){visibility:visible;bottom:var(--keys,0px);translate:none}
+.piu-signin{container:ways/inline-size;display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;width:100%}
+.piu-signin[data-rows]{max-width:none;gap:0}
+.piu-signin>.piu-btn{justify-content:flex-start;gap:.75rem;padding-inline:.625rem;text-align:start}
+.piu-signin>.note{margin:.125rem 0 0;font-size:var(--type-note);line-height:1.45;color:var(--mix-ink-muted);text-wrap:pretty}
+.piu-signin[data-rows]>.note{margin:0;padding:.75rem 1rem;border-top:1px solid var(--line);text-align:start}
+@container ways (max-width:26rem){.piu-signin[data-rows]>.note{padding-inline:.75rem}}
+.piu-way{flex:none;display:grid;place-items:center;width:1.875rem;height:1.875rem;border-radius:var(--round-2);background:var(--mix-ink-muted);color:var(--white)}
+.piu-way>.piu-icon{width:1.375rem;height:1.375rem}
+.piu-way[data-way=discord]{background:var(--brand-discord)}
+.piu-way[data-way=google]{background:var(--white);color:var(--brand-google)}
+.piu-way[data-way=facebook]{background:var(--brand-facebook)}
+.piu-way[data-way=piugame]{background:var(--brand-piugame)}
+@container ways (max-width:15rem){.piu-signin>.piu-btn{gap:.5rem}.piu-signin>.piu-btn>.piu-way{width:1.5rem;height:1.5rem}.piu-signin>.piu-btn>.piu-way>.piu-icon{width:1.125rem;height:1.125rem}}

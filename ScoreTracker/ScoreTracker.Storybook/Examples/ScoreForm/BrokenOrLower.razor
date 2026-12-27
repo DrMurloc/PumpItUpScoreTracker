@@ -1,0 +1,10 @@
+<div class="pg-two">
+    @foreach (var mine in _mine)
+    {
+        <Panel Eyebrow="@mine.Name"><ScoreForm Chart="mine.Chart" Mix="MixEnum.Phoenix2" Before="mine.Entry" /></Panel>
+    }
+</div>
+
+@code {
+    private readonly SampleScore[] _mine = [SampleScores.Of("Scorpion King D23"), SampleScores.Of("Gargoyle - FULL SONG - S21")];
+}

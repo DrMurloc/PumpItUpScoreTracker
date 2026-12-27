@@ -67,6 +67,8 @@
     <Example Of="typeof(Examples.Dialog.WhileItFills)" Drawn="true" />
     <p>A corner message can still be pressed while a dialog is open. On a phone it’s above the buttons.</p>
     <Example Of="typeof(Examples.Dialog.ACornerMessage)" Flush="true" NoCode="true" />
+    <p>One is open at a time. The first dialog makes way and waits, and the arrow leads back to it.</p>
+    <Example Of="typeof(Examples.Dialog.OneAfterTheOther)" Live="true" Center="true" />
 </Section>
 
 <Section Title="Ways out">
@@ -103,6 +105,7 @@
 
 <div lang="@Reader.Language">
     <LiveExample Name="@typeof(KeyDialog).FullName" @rendermode="RenderMode.InteractiveServer" />
+    <LiveExample Name="@typeof(RecordDialog).FullName" @rendermode="RenderMode.InteractiveServer" />
     <Dialog Id="going" Title="This account is scheduled for deletion" Size="Size.Small">
         <ChildContent><div class="piu-stack"><HeroNumber Label="" Value="2 days, 5 hours" Note="until everything is deleted" /><div class="piu-text">Your account is hidden right away and permanently deleted on Friday, 23 October 2026. Sign in before then to cancel.</div></div></ChildContent>
         <Foot><Button Kind="Kind.Quiet" ClosesDialog="true">Not now</Button><Button Kind="Kind.Primary" ClosesDialog="true">Go to account page</Button></Foot>

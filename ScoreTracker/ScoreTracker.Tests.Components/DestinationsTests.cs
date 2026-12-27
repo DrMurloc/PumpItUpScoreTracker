@@ -173,6 +173,26 @@ public sealed class DestinationsTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-020")]
+    public void WhereTheNewAccountPageIsOnASettingIsFoundAtItsOwnAddress()
+    {
+        static string[] Addresses(DestinationViewer viewer) => Destinations.Offered(MixEnum.Phoenix2, viewer)
+            .Where(d => d.Under == "account" || d.Id == "account").Select(d => d.WhereItIsFor(viewer).Address).ToArray();
+
+        Assert.Equal(new[]
+        {
+            "/Account", "/Account?open=language", "/Account?open=theme", "/Account?tab=profile", "/Account?tab=profile",
+            "/Account?tab=profile", "/Account?tab=profile", "/Account?tab=signin", "/Account?open=api", "/Account?tab=peers",
+            "/Account/Merge"
+        }, Addresses(Player));
+        Assert.Equal(new[]
+        {
+            "/Account", "/Account", "/Account", "/Account", "/Account", "/Account", "/Account", "/Account?tab=signin",
+            "/Account?tab=api", "/Account?tab=peers", "/Account/Merge"
+        }, Addresses(Player with { Sees = toggle => toggle != FeatureToggle.AccountPage }));
+    }
+
+    [Fact]
     public void WhatNeedsAnAccountIsMarkedAndStillOfferedToAVisitor()
     {
         Assert.True(Destinations.Offered(MixEnum.Phoenix2, Visitor).Single(d => d.Id == "import-scores").NeedsAccount);

@@ -13,6 +13,9 @@ internal interface IToolRepository
     Task<IReadOnlyList<Tool>> GetToolsByVisibility(ToolVisibility visibility,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<string>> GetNames(IReadOnlyCollection<Guid> toolIds,
+        CancellationToken cancellationToken = default);
+
     Task Save(Tool tool, CancellationToken cancellationToken = default);
 
     Task DeleteTool(Guid toolId, CancellationToken cancellationToken = default);
