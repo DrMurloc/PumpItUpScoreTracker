@@ -6,7 +6,20 @@ using ScoreTracker.SharedKernel.ValueTypes;
 namespace ScoreTracker.WeeklyChallenge.Contracts;
 
 [ExcludeFromCodeCoverage]
-public sealed record WeekView(IReadOnlyList<WeekBoard> Boards, DateTimeOffset? EndsAt = null, Guid? OpensOn = null);
+public sealed record WeekView(IReadOnlyList<WeekBoard> Boards, DateTimeOffset? EndsAt = null, Guid? OpensOn = null)
+{
+    public IReadOnlyList<DateTimeOffset> FinishedWeeks { get; init; } = [];
+
+    public DateTimeOffset? FinishedOn { get; init; }
+
+    public TodaysStep? Daily { get; init; }
+}
+
+[ExcludeFromCodeCoverage]
+public sealed record TodaysStep(WeekBoard Board, bool IsLimbo, DateTimeOffset EndsAt, IReadOnlyList<PastStep> YourLast);
+
+[ExcludeFromCodeCoverage]
+public sealed record PastStep(Chart Chart, DailyStepHistoryRecord Placement);
 
 [ExcludeFromCodeCoverage]
 public sealed record WeekBoard(Chart Chart, IReadOnlyList<WeekRow> Rows, WeekStanding? Yours = null);

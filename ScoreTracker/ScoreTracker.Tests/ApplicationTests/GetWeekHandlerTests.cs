@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
@@ -14,6 +15,7 @@ using ScoreTracker.Tests.TestData;
 using ScoreTracker.WeeklyChallenge.Application;
 using ScoreTracker.WeeklyChallenge.Contracts;
 using ScoreTracker.WeeklyChallenge.Contracts.Queries;
+using ScoreTracker.WeeklyChallenge.Domain;
 using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
@@ -31,6 +33,7 @@ public sealed class GetWeekHandlerTests
 
     private readonly List<(WeeklyTournamentEntry Entry, ChallengeEntrySource Source)> _entries = [];
     private readonly Mock<IWeeklyTournamentRepository> _weeks = new();
+    private readonly Mock<IDailyStepRepository> _steps = new();
     private readonly Mock<IChartRepository> _charts = new();
     private readonly Mock<IUserReader> _users = new();
     private readonly Mock<IPlayerStatsReader> _stats = new();
@@ -192,16 +195,23 @@ public sealed class GetWeekHandlerTests
 
     [Fact]
     [Trait("Verifies", "WEEKPAGE-010")]
-    public async Task BeforeTheFirstDrawThereIsNoBoardAndNothingElseIsAsked()
+    public async Task BeforeTheFirstDrawThereIsNoBoardNothingElseIsAskedAndTheFinishedWeeksAreStillThere()
     {
+        var (first, second) = (WeekEnd.AddDays(-14), WeekEnd.AddDays(-7));
+        _weeks.Setup(weeks => weeks.GetPastDates(MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync([first, second]);
+
         var week = await WeekAsync(Me);
 
         Assert.Empty(week.Boards);
         Assert.Null(week.EndsAt);
         Assert.Null(week.OpensOn);
+        Assert.Null(week.Daily);
+        Assert.Equal(new[] { second, first }, week.FinishedWeeks);
+        _weeks.Verify(weeks => weeks.GetPastDates(MixEnum.Phoenix2, It.IsAny<CancellationToken>()), Times.Once);
         _weeks.Verify(weeks => weeks.GetWeeklyCharts(MixEnum.Phoenix2, It.IsAny<CancellationToken>()), Times.Once);
         _weeks.VerifyNoOtherCalls();
         _users.VerifyNoOtherCalls();
+        _steps.VerifyNoOtherCalls();
     }
 
     private static Chart On(ChartType type, int level)
@@ -236,6 +246,6 @@ public sealed class GetWeekHandlerTests
         _weeks.Setup(weeks => weeks.GetEntriesWithSources(MixEnum.Phoenix2, null, It.IsAny<CancellationToken>())).ReturnsAsync(_entries.ToArray());
         _charts.Setup(charts => charts.GetCharts(MixEnum.Phoenix2, It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((MixEnum _, DifficultyLevel? _, ChartType? _, IEnumerable<Guid>? ids, CancellationToken _) => drawn.Where(chart => ids!.Contains(chart.Id)).ToArray());
-        return new GetWeekHandler(_weeks.Object, _charts.Object, _users.Object, _stats.Object).Handle(new GetWeekQuery(MixEnum.Phoenix2, reader), CancellationToken.None);
+        return new GetWeekHandler(_weeks.Object, _steps.Object, _charts.Object, _users.Object, _stats.Object, new FinishedWeeks(new MemoryCache(new MemoryCacheOptions()))).Handle(new GetWeekQuery(MixEnum.Phoenix2, reader), CancellationToken.None);
     }
 }

@@ -22,7 +22,7 @@ namespace ScoreTracker.WeeklyChallenge.Application
     internal sealed class WeeklyTournamentSaga
     (IChartRepository charts, IWeeklyTournamentRepository weeklyTournies, IPlayerStatsReader playerStats,
         ILogger<WeeklyTournamentSaga> logger, IUserReader users, IBus bus,
-        IDateTimeOffsetAccessor dateTime, IRandomNumberGenerator random, IMemoryCache cache) :
+        IDateTimeOffsetAccessor dateTime, IRandomNumberGenerator random, IMemoryCache cache, FinishedWeeks finishedWeeks) :
         IConsumer<RotateWeeklyChartsCommand>,
         IConsumer<ScoreImportCompletedEvent>,
         IConsumer<PostedPlaysRecordedEvent>,
@@ -32,11 +32,14 @@ namespace ScoreTracker.WeeklyChallenge.Application
         IRequestHandler<GetPastWeeklyEntriesQuery, IEnumerable<WeeklyTournamentEntry>>,
         IRequestHandler<GetPastWeeklyDatesQuery, IEnumerable<DateTimeOffset>>,
         IRequestHandler<GetAlreadyPlayedWeeklyChartsQuery, IEnumerable<Guid>>,
+        IRequestHandler<GetChartsNotYetFeaturedQuery, IReadOnlyList<Chart>>,
         IRequestHandler<GetUserWeeklyPlacementsQuery, IEnumerable<WeeklyPlacementRecord>>,
         IRequestHandler<GetWeeklyBoardQuery, WeeklyBoardView>,
         IRequestHandler<GetMonthlyLeaderboardQuery, MonthlyLeaderboardView>,
         IRequestHandler<GetWeeklyChartBoardQuery, IReadOnlyList<WeeklyBoardRow>>
     {
+        private const int LowestLevelDrawn = 10;
+
         public async Task<IReadOnlyList<WeeklyBoardRow>> Handle(GetWeeklyChartBoardQuery request,
             CancellationToken cancellationToken)
         {
@@ -311,6 +314,19 @@ namespace ScoreTracker.WeeklyChallenge.Application
             return await weeklyTournies.GetAlreadyPlayedCharts(request.Mix, cancellationToken);
         }
 
+        public async Task<IReadOnlyList<Chart>> Handle(GetChartsNotYetFeaturedQuery request, CancellationToken cancellationToken)
+        {
+            var featured = (await weeklyTournies.GetAlreadyPlayedCharts(request.Mix, cancellationToken)).ToHashSet();
+            return (await charts.GetCharts(request.Mix, cancellationToken: cancellationToken)).Where(chart => CanBeDrawn(chart) && !featured.Contains(chart.Id))
+                .OrderBy(chart => chart.Type == ChartType.CoOp).ThenByDescending(chart => (int)chart.Level).ThenBy(chart => chart.Type)
+                .ThenBy(chart => chart.Song.Name.ToString()).ToArray();
+        }
+
+        private static bool CanBeDrawn(Chart chart)
+        {
+            return chart.Type == ChartType.CoOp || chart.Level >= LowestLevelDrawn;
+        }
+
         public async Task Consume(ConsumeContext<RotateWeeklyChartsCommand> context)
         {
             var mix = context.Message.Mix;
@@ -349,13 +365,14 @@ namespace ScoreTracker.WeeklyChallenge.Application
             }
 
             await weeklyTournies.ClearTheBoard(mix, context.CancellationToken);
+            finishedWeeks.LetGo();
 
             var alreadyPlayed = (await weeklyTournies.GetAlreadyPlayedCharts(mix, context.CancellationToken))
                 .Distinct()
                 .ToHashSet();
             var newCharts = new HashSet<Guid>();
             var buckets = chartDict.Values
-                .Where(c => c.Type == ChartType.CoOp || c.Level >= 10)
+                .Where(CanBeDrawn)
                 .GroupBy(c => (c.Level, c.Type))
                 .ToDictionary(g => g.Key, g => g.Select(c => c.Id).Distinct().ToHashSet());
             for (var players = 4; players <= 5; players++)
