@@ -234,12 +234,12 @@ public sealed partial class RecapCast(string folder)
         return string.Concat(name.Where(letter => letter is (>= 'a' and <= 'z') or (>= '0' and <= '9') or >= '\u3040'));
     }
 
-    [GeneratedRegex(@" \(?(?:feat|ft)\.? .*?(?=\)| - |$)\)?", RegexOptions.IgnoreCase, 1_000)]
+    [GeneratedRegex(@" \(?(?:feat|ft)\.? .*?(?=\)| - |$)\)?", RegexOptions.IgnoreCase, 10_000)]
     private static partial Regex Guests();
 
-    [GeneratedRegex(@"^(?<song>.*?) (?:(?<type>S|HD|D)(?<level>\d{1,2})|Co-?op [×x](?<players>\d))$", RegexOptions.IgnoreCase, 1_000)]
+    [GeneratedRegex(@"^(?<song>.*?) (?:(?<type>S|HD|D)(?<level>\d{1,2})|Co-?op [×x](?<players>\d))$", RegexOptions.IgnoreCase, 10_000)]
     private static partial Regex Label();
 
-    [GeneratedRegex(" - (short cut|full song|remix) -", RegexOptions.None, 1_000)]
+    [GeneratedRegex(" - (short cut|full song|remix) -", RegexOptions.None, 10_000)]
     private static partial Regex KindOfCut();
 }

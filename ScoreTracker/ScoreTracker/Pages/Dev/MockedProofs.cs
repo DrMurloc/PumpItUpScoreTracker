@@ -104,6 +104,6 @@ public sealed partial class MockedProofs(Func<string, Guid> chartCalled)
         return value.GetProperty("v").GetDouble() / (value.GetProperty("as").GetString() == "percent" ? 100 : 1);
     }
 
-    [GeneratedRegex("[^A-Za-z0-9]", RegexOptions.None, 1_000)]
+    [GeneratedRegex("[^A-Za-z0-9]", RegexOptions.None, 10_000)]
     private static partial Regex NoLetterOrNumber();
 }
