@@ -1,0 +1,143 @@
+@namespace ScoreTracker.Components
+@using Microsoft.AspNetCore.Components.Forms
+@using ScoreTracker.SharedKernel.Enums
+@inherits ChoiceBase
+@attribute [Says("Also takes the seven words every field has: `Label`, `Note`, `Help`, `Error`, `Optional`, `Disabled` and `Why`. They’re on the Field page.")]
+@attribute [AnswersKey("Arrow keys", "Move along the row and between the rows, past greyed ones, and pick.")]
+@attribute [AnswersKey("Home, End", "The lowest and the best.")]
+@attribute [AnswersKey("Space, Backspace", "Let go of the picked one.")]
+@attribute [ReadsVariable("--tall", "20rem", "How high a long set gets before it scrolls.")]
+@inject IStringLocalizer L
+
+@if (_all.Count > 0)
+{
+    @Field.Around(this, _id, More.With(("data-picks", Heard), ("data-drawings", Drawings), ("onpicked", Hearing), ("data-art", Items == null ? Art!.Value.Name() : "own"), ("data-drawn", IsDrawn.When()), ("data-few", (_all.Count < Few).When()), ("data-scrolls", IsLong.When()), ("data-why", SaysWhyBesideItsName ? Why : null)), L, Set, role: "radiogroup", look: "piu-picks", drawsLabel: OwnName != null, besideLabel: Said)
+}
+
+@code {
+    private const int Few = 5;
+    private const int Long = 13;
+    private const string LetGo = "";
+    private const string Versions = "2";
+
+    private readonly string _id = $"pick-{Guid.NewGuid():N}"[..13];
+    private readonly Pick<string?> _pick = new();
+
+    private IReadOnlyList<One> _all = [];
+    private string? _toldThatItCannotBe;
+
+    [Parameter]
+    [Says("`Plate` or `Grade`, lowest to best.")]
+    public ArtKind? Art { get; set; }
+
+    [Parameter]
+    [Says("Which ones exist. Required with `Art`. In a mix that has no plates, nothing is drawn.")]
+    public MixEnum? Mix { get; set; }
+
+    [Parameter]
+    [Says("Any other set, in your order: an id, a name, a picture or something drawn, and if there is one a mark such as “Now” and a second version of the picture.")]
+    public IReadOnlyList<PictureChoice>? Items { get; set; }
+
+    [Parameter]
+    [Says("The picked one: its id in a set of your own, else the name of the grade or the plate, “SSS+” or “Marvelous Game”. A plate has the same name in every mix, also where it’s printed as “No Miss”.")]
+    public string? Value { get; set; }
+
+    [Parameter]
+    [Says("True greys one that can’t be the answer. If it was picked, it’s let go.")]
+    public Func<string, bool>? IsOff { get; set; }
+
+    [Parameter]
+    [Says("A picture was pressed. Pressing the picked one again gives null.")]
+    public EventCallback<string?> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private MixEnum Its => Mix ?? throw new InvalidOperationException($"A set of {Art}s needs its mix: every mix has a set of its own.");
+
+    private string? Picked => _pick.Or(Value) is { } picked && !CannotBe(picked) ? picked : null;
+
+    private bool IsDrawn => Items?.Any(item => item.Drawn != null) == true;
+
+    private bool IsLong => Items?.Count >= Long;
+
+    private bool SaysWhyBesideItsName => Disabled && Why != null;
+
+    internal override string? Under => SaysWhyBesideItsName ? null : Note;
+
+    internal override string? SaidBy(string id) => SaysWhyBesideItsName && Wrong == null ? $"{id}-n" : base.SaidBy(id);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _all = Items?.Select(item => new One(item.Id, item.Name, Own: item)).ToArray() ?? Art switch
+        {
+            ArtKind.Grade => GradesOf(Its).Select(grade => new One(grade.GetName(), grade.GetName())).ToArray(),
+            ArtKind.Plate => Its.AwardsOf().Select(plate => new One(plate.GetName(), plate.GetName(Its), TakesOf(plate))).ToArray(),
+            _ => throw new InvalidOperationException("A PicturePick needs plates, grades or Items of your own.")
+        };
+        var cannotBe = Value is { } value && CannotBe(value) ? value : null;
+        if (cannotBe == _toldThatItCannotBe) return;
+        _toldThatItCannotBe = cannotBe;
+        if (cannotBe != null) await TellAsync(_pick, null, ValueChanged);
+    }
+
+    private static IEnumerable<PhoenixLetterGrade> GradesOf(MixEnum mix) => mix.UsesLegacyScoring() ? Enum.GetNames<XXLetterGrade>().Select(Enum.Parse<PhoenixLetterGrade>) : PhoenixLetterGradeHelperMethods.LadderFor(mix);
+
+    private string TakesOf(PhoenixPlate plate)
+    {
+        var most = PhoenixPlateHelperMethods.Tolerances.Where(each => each.Plate == plate).Select(each => (PlateTolerance?)each).FirstOrDefault();
+        return most switch
+        {
+            null => L["over {0} misses", PhoenixPlateHelperMethods.Tolerances.Max(each => each.MaxAllowed)],
+            { Axis: PlateAxis.NonPerfects } => L["Perfects only"],
+            { Axis: PlateAxis.GoodsBadsAndMisses } => L["Greats at worst"],
+            { Axis: PlateAxis.BadsAndMisses } => L["no bads or misses"],
+            { MaxAllowed: 0 } => L["no misses"],
+            { MaxAllowed: var misses } => L["up to {0} misses", misses]
+        };
+    }
+
+    private bool CannotBe(string id) => IsOff?.Invoke(id) == true;
+
+    private Task PickAsync(string? id) => TellAsync(_pick, id == LetGo ? null : id, ValueChanged);
+
+    private RenderFragment Said => @<span class="said" id="@(SaysWhyBesideItsName ? $"{_id}-n" : null)">
+        @if (SaysWhyBesideItsName)
+        {
+            @Why
+        }
+        else if (Items == null)
+        {
+            @foreach (var one in _all)
+            {
+                <b data-of="@one.Id" hidden="@(one.Id != Picked)">@one.Name</b>@if (one.Takes != null) {<span data-of="@one.Id" hidden="@(one.Id != Picked)">, @one.Takes</span>}
+            }
+        }
+    </span>;
+
+    private RenderFragment Set => @<div class="set" tabindex="@(IsLong ? 0 : null)" role="@(IsLong ? "group" : null)" aria-label="@(IsLong ? L["Every picture"] : null)">
+        <InputRadioGroup TValue="string" Name="@_id" Value="@Picked" ValueChanged="PickAsync" ValueExpression="() => Label">
+            @foreach (var (one, at) in _all.Select((one, at) => (one, at)))
+            {
+                if (one.Own?.Group is { } group && group != (at == 0 ? null : _all[at - 1].Own!.Group))
+                {
+                    <p @key="@($"over {one.Id}")" class="piu-eyebrow kinds">@group</p>
+                }
+                else if (at > 0 && one.Own is { Group: null } && _all[at - 1].Own!.Group != null)
+                {
+                    <hr @key="@($"over {one.Id}")" class="kinds" />
+                }
+                <label @key="one.Id" class="pick"><InputRadio TValue="string" Value="one.Id" disabled="@(Disabled || CannotBe(one.Id))" aria-label="@NameOf(one)" data-on="@((one.Id == Picked).When())" />@Inside(one)</label>
+            }
+            <InputRadio TValue="string" Value="LetGo" disabled="@Disabled" hidden data-none />
+        </InputRadioGroup>
+    </div>;
+
+    private static string NameOf(One one) => string.Join(", ", new[] { one.Name, one.Takes, one.Own?.Mark, one.Own?.Second == null ? null : Versions }.OfType<string>());
+
+    private RenderFragment Inside(One one) => one.Own is not { } own
+        ? @<GameArt Art="Art!.Value" Name="@one.Name" Mix="Its" Hidden="true" />
+        : @<text>@if (own.Drawn != null) {<span class="pic" aria-hidden="true">@own.Drawn</span>} else {<img src="@own.Picture" alt="" loading="lazy" decoding="async" />}<span class="name" translate="no">@own.Name</span>@if (own.Second != null) {<span class="mark" data-n>@Versions</span>}@if (own.Mark != null) {<span class="mark">@own.Mark</span>}</text>;
+
+    private sealed record One(string Id, string Name, string? Takes = null, PictureChoice? Own = null);
+}

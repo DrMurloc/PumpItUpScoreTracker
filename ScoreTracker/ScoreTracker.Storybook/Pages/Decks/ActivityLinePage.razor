@@ -1,0 +1,10 @@
+<Example Of="typeof(Examples.ActivityLine.OverTheReel)" Title="Draw a thumb along the bars: every chart it passes opens, and the last one stays open." Phone="true" Flush="true" />
+
+<Section Title="How tall a bar is">
+    <p>The busiest chart has a full bar, and every other one its share of that. A full bar is never less than six players, so two of a small group don’t look like a crowd.</p>
+    <Example Of="typeof(Examples.ActivityLine.ASmallGroup)" Title="Only rivals. The thumb passes by the charts none of them is on." Phone="true" Flush="true" />
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<ActivityLine Deck="picture-bars" Keys="SampleWeek.Keys" Open="@SampleWeek.Open" />;
+}

@@ -75,6 +75,6 @@
         GateReason.NotBuiltYet => ("construction", L["This page isn’t ready for this mix yet"], L["See it in Phoenix 2"], null, InPhoenix2),
         GateReason.NoScores => ("cloud-upload", L["This page starts with your first scores"], L["Import your scores"], null, "/UploadPhoenixScores"),
         GateReason.Broken => ("error", L["This page broke"], L["Try again"], IconName.Refresh, Here),
-        _ => ("login", L["Sign in to see this page"], L["Sign in"], IconName.SignIn, SignIn.ThenBackTo(Address))
+        _ => ("login", L["Sign in to see this page"], L["Sign in"], IconName.SignIn, SignInReturnUrl.Append("/Login", Address))
     };
 }

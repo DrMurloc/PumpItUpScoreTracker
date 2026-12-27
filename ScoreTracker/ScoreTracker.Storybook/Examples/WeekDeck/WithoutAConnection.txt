@@ -1,0 +1,5 @@
+document.addEventListener('chartopened', e => {
+  history.replaceState(null, '', `?chart=${e.detail.open}`);
+});
+
+document.querySelector('[data-deck=week]').dataset.open = 'd23';

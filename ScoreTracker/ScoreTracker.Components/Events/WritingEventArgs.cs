@@ -13,4 +13,6 @@ public sealed class WritingEventArgs : EventArgs
     public bool IsTakenBack { get; set; }
 
     public int? Pick { get; set; }
+
+    public bool ThatIsAll { get; set; }
 }

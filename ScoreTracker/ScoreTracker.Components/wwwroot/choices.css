@@ -139,3 +139,10 @@ a.piu-chip::after{content:"";position:absolute;inset:-7px -3px}
 .piu-setting[data-live][data-saved=saved] .said{animation:piu-leave .01s 2s forwards}
 @media(prefers-reduced-motion:no-preference){.piu-setting[data-live][data-saved=saved] .said{animation:piu-said var(--fast) var(--ease),piu-leave var(--fast) 2s forwards}}
 :is(.piu-tabs,.piu-tabline)~[role=tabpanel][data-load=replacing]{opacity:.6;transition:opacity var(--base) .15s}
+.piu-radios{gap:.375rem}
+.piu-radios>.label{min-height:0;font:600 var(--type-small)/1.25 var(--font-display);letter-spacing:.16em;text-transform:uppercase;color:var(--mix-ink-muted)}
+.piu-radios .line{padding-bottom:.25rem}
+.piu-radios .line>.more{display:grid;height:0;overflow:hidden;visibility:hidden}
+.piu-radios .line:has(>label>input:checked)>.more{height:auto;visibility:visible}
+.piu-radios .line>.more>.in{display:grid;justify-items:start;gap:.5rem;min-width:0;padding:.25rem 0 .5rem calc(1.25rem + 11px)}
+@supports (interpolate-size:allow-keywords){.piu-radios .line>.more{interpolate-size:allow-keywords;transition:height var(--base) var(--ease),visibility var(--base)}}

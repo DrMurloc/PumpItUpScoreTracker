@@ -1,4 +1,4 @@
-using ScoreTracker.Web.Services;
+using ScoreTracker.Components;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components;

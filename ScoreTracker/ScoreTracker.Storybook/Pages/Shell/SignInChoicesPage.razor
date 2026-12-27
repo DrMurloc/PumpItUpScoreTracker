@@ -1,0 +1,68 @@
+<style>
+.pg-front{display:grid;grid-template-columns:minmax(0,24rem) minmax(0,1fr);gap:1.25rem 1.75rem;align-items:center;width:100%}
+.pg-went{min-width:0;font-size:var(--type-dense);line-height:1.5;color:var(--mix-ink-muted)}
+.pg-went>div:not([hidden]){display:grid;align-content:start;gap:.375rem}
+.pg-went b{font:600 var(--type-lead)/1.3 var(--font-display);color:var(--mix-ink);text-wrap:balance}
+.pg-went code{justify-self:start;overflow-wrap:anywhere;font-size:.8125rem;line-height:1.5;color:var(--mix-ink)}
+@@container stage (max-width:38rem){.pg-front{grid-template-columns:minmax(0,1fr)}.pg-front>.piu-panel{max-width:24rem;width:100%;margin-inline:auto}.pg-went{min-height:5.5rem}}
+.pg-wrong{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1.5rem;align-items:start;width:100%}
+.pg-wrong>div{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+.pg-account{width:100%}
+.pg-small{width:100%;max-width:20rem;text-align:start}
+</style>
+
+<Example Of="typeof(Examples.SignInChoices.FrontPage)" Title="On the front page. Press one, and it says where it goes." />
+
+<Section Title="On the account page">
+    <p>The same three, as rows. Disconnect asks in the row itself and says what’s left; the last way in can’t be disconnected.</p>
+    <Example Of="typeof(Examples.SignInChoices.YourAccount)" Title="Disconnect PIUGAME, then connect it again." Live="true" />
+</Section>
+
+<Section Title="In a gate">
+    <p>They are the <a href="/Components/Gate">gate</a>’s way on, in place of one “Sign in” button. That saves the stop at the front page.</p>
+    <Example Of="typeof(Examples.SignInChoices.InAGate)" />
+</Section>
+
+<Section Title="Where you come back to">
+    <p>Every link carries the page you’re on, so an invite is still open after you sign in.</p>
+    <div class="scroll"><table class="map">
+        <thead><tr><th>You sign in from</th><th>You come back to</th></tr></thead>
+        <tbody>
+        <tr><td>A page that needs you signed in</td><td>That page</td></tr>
+        <tr><td>An invite from a rival or a community</td><td>The invite, with its button ready</td></tr>
+        <tr><td>A chart’s comments</td><td>The same chart, to write yours</td></tr>
+        <tr><td>The front page</td><td>Home</td></tr>
+        <tr><td>The account page, with Connect</td><td>The account page, with that row connected</td></tr>
+        <tr><td>Anywhere, the first time</td><td>The setup page, and from there the same place</td></tr>
+        </tbody>
+    </table></div>
+</Section>
+
+<Section Title="When it’s refused">
+    <p>You come back to where you pressed, with one notice above the three. They still carry the page.</p>
+    <Example Of="typeof(Examples.SignInChoices.WhenItIsRefused)" NoCode="true" Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="290">
+        <State Label="Under a mouse"><div class="pg-account" data-held="hover" data-held-part=".piu-btn:nth-child(2)"><SignInChoices /></div></State>
+        <State Label="Reached by keyboard"><div class="pg-account" data-held="focus" data-held-part=".piu-btn:nth-child(2)"><SignInChoices /></div></State>
+        <State Label="Asking first"><div class="pg-account" inert data-held="asking" data-held-part=".piu-confirm[data-disconnect=PIUGAME]"><Panel Flush="true"><SignInChoices Connected="With(SignInWay.Discord, SignInWay.PiuGame)" /></Panel></div></State>
+        <State Label="The last one left"><div class="pg-account" inert><Panel Flush="true"><SignInChoices Connected="With(SignInWay.PiuGame)" /></Panel></div></State>
+        <State Label="An old Facebook sign-in"><div class="pg-account" inert><Panel Flush="true"><SignInChoices Connected="With(SignInWay.Discord, SignInWay.Facebook)" PiuGameOpens="connect-piugame" /></Panel></div></State>
+        <State Label="Merging two accounts" Note="Only the other one’s ways, to show it’s yours. You stay signed in as you are"><div class="pg-account"><SignInChoices Proves="With(SignInWay.Google, SignInWay.PiuGame)" ReturnTo="/Account/Merge" PiuGameOpens="connect-piugame" /></div></State>
+    </States>
+</Section>
+
+<Section Title="Tight places">
+    <States Min="290">
+        <State Label="On a phone of 320 px"><div class="pg-small"><SignInChoices /></div></State>
+        <State Label="On the account page" Note="The question takes the whole row."><div class="pg-small" inert data-held="asking" data-held-part=".piu-confirm[data-disconnect=Google]"><Panel Flush="true"><SignInChoices Connected="With(SignInWay.Discord, SignInWay.Google)" PiuGameOpens="connect-piugame" /></Panel></div></State>
+    </States>
+</Section>
+
+@code {
+    private static HashSet<SignInWay> With(params SignInWay[] ways) => [.. ways];
+
+    internal static readonly RenderFragment Picture = @<div style="width:18rem"><SignInChoices ReturnTo="/" /></div>;
+}

@@ -13,6 +13,7 @@ using ScoreTracker.Storybook;
 using ScoreTracker.Storybook.Frame;
 using ScoreTracker.Tests.E2E.Storybook.Lab;
 using ScoreTracker.Tests.E2E.Storybook.Panel;
+using ScoreTracker.Web;
 
 namespace ScoreTracker.Tests.E2E.Storybook;
 
@@ -36,7 +37,7 @@ public static class StorybookHost
         builder.Logging.ClearProviders();
         builder.Services.AddRazorComponents().AddInteractiveServerComponents(kept => kept.DisconnectedCircuitMaxRetained = MoreThanTheTestsLeaveBehind)
             .AddHubOptions(line => (line.HandshakeTimeout, line.ClientTimeoutInterval) = (OutlastsABusyMachine, OutlastsABusyMachine));
-        builder.Services.AddSingleton<IStringLocalizer, WordsAsWritten>();
+        builder.Services.AddScoped<IStringLocalizer>(services => services.GetRequiredService<IStringLocalizer<App>>());
         builder.Services.AddScoped<Toasts>();
         builder.Services.AddMadeUpSite();
 
@@ -49,15 +50,6 @@ public static class StorybookHost
         app.MapRazorComponents<WhateverIsAsked>().AddInteractiveServerRenderMode().WithStaticAssets(Assets);
         app.MapFallback(() => Results.Text("Nobody made up this page.", statusCode: StatusCodes.Status404NotFound));
         return app;
-    }
-
-    private sealed class WordsAsWritten : IStringLocalizer
-    {
-        public LocalizedString this[string name] => new(name, name);
-
-        public LocalizedString this[string name, params object[] arguments] => new(name, string.Format(name, arguments));
-
-        public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) => [];
     }
 }
 

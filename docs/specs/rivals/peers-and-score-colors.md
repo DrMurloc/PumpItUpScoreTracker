@@ -19,7 +19,7 @@ official PIU site's weekly boards; the official site's own behavior is not descr
 ## Requirements
 
 ### Requirement: PEERS-001 The Peers & score colors tab
-The Peers & score colors tab of `/Account` (`tab=peers`, see ACCOUNT-002) MUST hold the sections the table lists, in
+The Peers & score colors tab of `/Account` (`tab=peers`, see ACCOUNT-020) MUST hold the sections the table lists, in
 that order, open on the player's saved choices, and MUST write nothing until Save is pressed: Save MUST write the peer
 sources, the color system with its glow rule and the difficulty glow switch together, and say "Peers and score colors
 saved"; leaving the tab without saving MUST discard every change made on it.

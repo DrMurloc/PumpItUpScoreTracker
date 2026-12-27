@@ -1,0 +1,13 @@
+@code {
+    public static readonly AccountSetting Setting = new("tools", l => l["Account: Community tools"])
+    {
+        Tab = "profile",
+        Answer = (answers, l) => answers.Tools.Count switch
+        {
+            0 => l["Account: Nothing is shared with tools"],
+            1 => l["{0} tool reading now", 1],
+            var many => l["Account: {0} tools reading now", many]
+        },
+        Picture = answers => @<text>@if (answers.Tools.Count > 0) {<Monogram Name="@answers.Tools[0]" Size="ArtSize.Tile" />} else {<Icon Name="IconName.CommunityTools" />}</text>
+    };
+}

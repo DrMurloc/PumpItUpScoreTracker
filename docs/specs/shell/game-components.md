@@ -23,6 +23,22 @@ what isn't known. A broken one MUST say Broken, MUST NOT show a plate, and MUST 
 - **THEN** it says A, 897,482 and Broken
 - **AND** there is no plate
 
+### Requirement: GAMELIB-013 A typed score has one result
+The form for a score MUST have one box for its result, which holds Broken or a plate of the mix and never both. Left
+alone, the score is a pass without a plate. A score that can't be MUST be said at the box, and Save MUST say what is
+missing.
+
+#### Scenario: broken, after a plate
+- **GIVEN** the form holds 945,672 and Marvelous Game
+- **WHEN** the reader picks Broken
+- **THEN** the plate is gone
+- **AND** what is saved is 945,672, broken, with no plate
+
+#### Scenario: more than there is
+- **GIVEN** a form for Phoenix 2
+- **WHEN** someone types 1,000,001 and presses Save
+- **THEN** nothing is saved, and the box says that 1,000,000 is the most
+
 ### Requirement: GAMELIB-002 A picture that doesn't load is said in words
 Where a grade, a plate, a difficulty bubble, a jacket or a player's picture doesn't load, or the mix has none, its words
 MUST stand in the same room.
@@ -119,3 +135,67 @@ the place in words. Anyone else's score MUST be plain.
 - **GIVEN** PlayerTwo is #9 of 94 peers on Odin D23
 - **WHEN** they press their score
 - **THEN** a box says that they are #9 of 94
+
+### Requirement: GAMELIB-017 A set of pictures says which one is picked
+A set of pictures to pick from MUST write the name of the picked one beside its label, MUST move with the arrow keys
+past the ones that can't be the answer, and MUST let go of the picked one when it is pressed again. One that can no
+longer be the answer MUST be let go. A mix without plates MUST show no set of plates.
+
+#### Scenario: a plate that can't be
+- **GIVEN** Perfect Game is picked for a score of 1,000,000
+- **WHEN** the score becomes 990,000, and Perfect Game can't be the answer any more
+- **THEN** no plate is picked, and Perfect Game is grey
+
+### Requirement: GAMELIB-018 A board can hold a line of words
+A line of words handed to a board MUST stand at its place among the rows. It MUST NOT carry a place, MUST NOT be
+counted as a player, and MUST be read aloud in its turn.
+
+#### Scenario: a player who isn't there
+- **GIVEN** a board of four rows, and the words "You aren't here for them" between the second and the third
+- **WHEN** the board is shown
+- **THEN** the words stand between them, and the four rows keep their places
+
+### Requirement: GAMELIB-027 What opens a chart in a deck
+A deck holds a group of charts, one of them open, with their boards side by side. It MUST open a chart as the table
+says, and MUST show its board while the hand is still on it. A finger that dragged, swiped or ran along the bars MUST
+NOT press what it lies on when it lifts.
+
+| What somebody does | What opens |
+|---|---|
+| drags the reel, or lets it roll | each chart as it comes to the middle, and it comes to rest on one |
+| presses a chart | that chart |
+| draws a thumb along the bars | each chart it passes, and the last one stays open |
+| swipes the open board | the next chart on that side, once the board is more than a quarter of the way or is flicked, and otherwise it goes back |
+| presses Left or Right | the next chart on that side |
+| presses Up or Down in the ladder | the chart of the next level on the same side of it |
+
+#### Scenario: a swipe that was too short
+- **GIVEN** a deck open on Mental Rider S21, whose board is 390 pixels wide
+- **WHEN** somebody pulls the board 60 pixels to the left, slowly, and lets go
+- **THEN** Mental Rider S21 is still open
+
+#### Scenario: a thumb along the bars
+- **GIVEN** a deck of 37 charts, open on its first
+- **WHEN** somebody draws a thumb along the bars to the twentieth and lifts it
+- **THEN** the twentieth chart is open
+- **AND** the chart under the thumb was not pressed
+
+### Requirement: GAMELIB-028 A deck is a reel or a ladder by its width alone
+A deck MUST be a reel, with bars over it, on a page under 600 pixels wide, and from 600 a ladder with a line for each
+level. Both MUST say the same about every chart. A change of width MUST keep the open chart and MUST NOT load
+anything.
+
+#### Scenario: a phone is unfolded
+- **GIVEN** Mental Rider S21 is open in the reel on a screen 390 pixels wide
+- **WHEN** the phone is unfolded to 750 pixels
+- **THEN** the ladder shows, with Mental Rider S21 marked and its board open
+- **AND** nothing was loaded
+
+### Requirement: GAMELIB-019 A chart that is switched off steps back and stays
+A chart its page switches off MUST stay in the deck, as a narrow spine in the reel and dark in the ladder. The bars, a
+swipe and the arrow keys MUST pass it by, and a press MUST still open it.
+
+#### Scenario: swiping past it
+- **GIVEN** Stardream D16 is switched off, between Tropicanic S16 and Ghost Bloody Train S15
+- **WHEN** somebody swipes on from Tropicanic S16
+- **THEN** Ghost Bloody Train S15 opens

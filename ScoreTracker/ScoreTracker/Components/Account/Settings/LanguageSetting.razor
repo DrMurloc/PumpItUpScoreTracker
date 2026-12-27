@@ -1,0 +1,64 @@
+@using System.Globalization
+@using ScoreTracker.Web.Services.Localization
+@inject IUiSettingsAccessor UiSettings
+@inject NavigationManager Nav
+
+<p class="ac-lede">@L["Automatic follows your browser."]</p>
+<SettingWindow Heading="@L["The menu"]">
+    <ul class="ac-menu">
+        @foreach (var (icon, words) in Menu)
+        {
+            <li><Icon Name="icon" />@words</li>
+        }
+    </ul>
+</SettingWindow>
+<Select T="string" Label="@L["Language"]" Items="Languages" Value="@(Account.Answers.Language ?? SupportedCultures.Automatic)" ValueChanged="PickAsync" />
+
+<style>
+    .ac-menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); gap: 0 1rem; margin: 0; padding: 0; list-style: none; }
+    .ac-menu li { display: flex; align-items: center; gap: .625rem; min-height: 2.25rem; font-size: var(--type-dense); }
+    .ac-menu .piu-icon { flex: none; width: 1.25rem; height: 1.25rem; color: var(--mix-ink-muted); }
+</style>
+
+@code {
+    private static readonly IReadOnlyDictionary<string, string> Letters = new Dictionary<string, string>
+    {
+        ["en-US"] = "En", ["es-MX"] = "Es", ["es-ES"] = "Es", ["pt-BR"] = "Pt", ["ko-KR"] = "한", ["ja-JP"] = "あ",
+        ["fr-FR"] = "Fr", ["it-IT"] = "It", ["en-ZW"] = "Mr"
+    };
+
+    public static readonly AccountSetting Setting = new("language", l => l["Language"])
+    {
+        Part = typeof(LanguageSetting),
+        Answer = (answers, l) => answers.Language is { } language
+            ? SupportedCultures.NativeNameFor(language)
+            : l["Automatic, {0} now", SupportedCultures.NativeNameFor(CultureInfo.CurrentUICulture.Name)],
+        Picture = answers => @<text>@if (answers.Language is { } language) {<b class="ac-glyph" translate="no">@Letters[language]</b>} else {<Icon Name="IconName.Translate" />}</text>
+    };
+
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    private IReadOnlyList<Choice<string>> Languages => SupportedCultures.All
+        .Select(culture => new Choice<string>(culture.Code, culture.NativeName))
+        .Prepend(new Choice<string>(SupportedCultures.Automatic, L["Automatic"])).ToArray();
+
+    private IEnumerable<(IconName Icon, string Words)> Menu =>
+    [
+        (IconName.TierLists, L["Tier Lists"]), (IconName.Upload, L["Import Scores"]), (IconName.Sessions, L["My Sessions"]),
+        (IconName.WeeklyCharts, L["Weekly Charts"]), (IconName.Rivals, L["Rivals"]), (IconName.Titles, L["Titles"])
+    ];
+
+    private async Task PickAsync(string language)
+    {
+        var back = Uri.EscapeDataString(Setting.Address);
+        if (language == SupportedCultures.Automatic)
+        {
+            await UiSettings.ClearSetting(UserSettingRequestCultureProvider.SettingKey);
+            Nav.NavigateTo($"/Culture/Clear?redirectUrl={back}", true, true);
+            return;
+        }
+
+        await UiSettings.SetSetting(UserSettingRequestCultureProvider.SettingKey, language);
+        Nav.NavigateTo($"/Culture/Set?culture={language}&redirectUrl={back}", true, true);
+    }
+}
