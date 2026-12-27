@@ -130,14 +130,19 @@ else
     private async Task GoAsync()
     {
         var isPublic = Picked;
-        var going = Account.Answers with { User = Me with { IsPublic = isPublic }, SharesWithAllTools = isPublic };
-        if (await Account.DoAsync(going, SaveAsync, isPublic ? L["Account made Public"] : L["Account made Private"])) _draft = null;
-        else await Page.ReadAgainAsync();
+        if (!await Account.SaveWithoutUndoAsync(Account.Answers with { User = Me with { IsPublic = isPublic } }, SaveWhoSeesAsync)) return;
+        _draft = null;
+        await Account.SaveWithoutUndoAsync(Account.Answers with { SharesWithAllTools = isPublic }, SaveSharingAsync, isPublic ? L["Account made Public"] : L["Account made Private"]);
     }
 
-    private async Task<AccountAnswers> SaveAsync(AccountAnswers answers)
+    private async Task<AccountAnswers> SaveWhoSeesAsync(AccountAnswers answers)
     {
         await Page.SaveAsync(answers.User);
+        return answers;
+    }
+
+    private async Task<AccountAnswers> SaveSharingAsync(AccountAnswers answers)
+    {
         await Mediator.Send(new SetShareWithAllToolsCommand(answers.SharesWithAllTools));
         return answers.With(await Mediator.Send(new GetToolsReadingMeQuery()));
     }

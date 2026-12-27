@@ -382,14 +382,30 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
     {
         Me = Me with { IsPublic = false };
         Mediator.Setup(m => m.Send(It.IsAny<SetShareWithAllToolsCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException());
-        Mediator.Setup(m => m.Send(It.Is<GetUserByIdQuery>(q => q.UserId == MyId), It.IsAny<CancellationToken>())).ReturnsAsync(() => Me with { IsPublic = true });
         var page = Open("/Account?open=visibility");
         await Pick(page, true);
 
         await Press(page, "Make Public");
 
         Assert.True(Says("That didn’t work."));
-        Assert.Equal(("Public, so everyone", ""), (Answer(page, "visibility"), Corner(page)));
+        Assert.Equal(("Public, so everyone", "Account: Nothing is shared with tools", ""), (Answer(page, "visibility"), Answer(page, "tools"), Corner(page)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-023")]
+    public async Task GoingPublicThatCouldNotBeSavedIsSaidAndThePlayerStaysPrivate()
+    {
+        Me = Me with { IsPublic = false };
+        Mediator.Setup(m => m.Send(It.IsAny<UpdateUserCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException());
+        var page = Open("/Account?open=visibility");
+        await Pick(page, true);
+
+        await Press(page, "Make Public");
+
+        Assert.True(Says("That didn’t work."));
+        Assert.Equal(("Account: Private", ""), (Answer(page, "visibility"), Corner(page)));
+        Assert.Equal("Going public", page.Find(".ac-ask h3").TextContent);
+        Mediator.Verify(m => m.Send(It.IsAny<SetShareWithAllToolsCommand>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]

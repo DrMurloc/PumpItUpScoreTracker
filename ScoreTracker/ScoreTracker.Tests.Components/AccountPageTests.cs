@@ -322,6 +322,21 @@ public sealed class AccountPageTests : AccountTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-023")]
+    public async Task ADeletionThatCouldNotBeCancelledIsSaidAndItsNoticeStays()
+    {
+        Leaving = new PendingAccountDeletion(DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch.AddDays(9));
+        Mediator.Setup(m => m.Send(It.IsAny<CancelAccountDeletionCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException());
+        var page = Open();
+
+        await page.Find(".ac-notices button").ClickAsync(new MouseEventArgs());
+
+        Assert.Contains(JSInterop.Invocations, call => call.Identifier == "PIU.toast" && $"{call.Arguments[1]}".Contains("That didn’t work."));
+        Assert.DoesNotContain(JSInterop.Invocations, call => call.Identifier == "PIU.toast" && $"{call.Arguments[1]}".Contains("will not be deleted"));
+        Assert.Null(page.Find(".ac-notices button").GetAttribute("aria-busy"));
+    }
+
+    [Fact]
     [Trait("Verifies", "ACCOUNT-012")]
     public void AnAccountThatStaysHasNoNotice()
     {

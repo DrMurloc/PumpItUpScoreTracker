@@ -154,12 +154,6 @@
         await script.InvokeVoidAsync("wear", me.Name.ToString());
     }
 
-    public async Task ReadAgainAsync()
-    {
-        var me = await Mediator.Send(new GetUserByIdQuery(Me.Id)) ?? Me;
-        _account!.Learn(await AccountAnswers.ReadAsync(me, _mix, Mediator));
-    }
-
     private async Task RefreshSignInAsync()
     {
         var login = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/helpers.js");
@@ -173,15 +167,19 @@
         _isStaying = true;
         try
         {
-            await Mediator.Send(new CancelAccountDeletionCommand(Me.Id));
-            await ReadAgainAsync();
-            Toasts.Say(L["Account: Your account will not be deleted"]);
-            await RefreshSignInAsync();
+            if (await _account!.SaveWithoutUndoAsync(_account.Answers, CancelDeletionAsync)) Toasts.Say(L["Account: Your account will not be deleted"]);
         }
         finally
         {
             _isStaying = false;
         }
+    }
+
+    private async Task<AccountAnswers> CancelDeletionAsync(AccountAnswers answers)
+    {
+        await Mediator.Send(new CancelAccountDeletionCommand(Me.Id));
+        await RefreshSignInAsync();
+        return await AccountAnswers.ReadAsync(await Mediator.Send(new GetUserByIdQuery(Me.Id)) ?? Me, _mix, Mediator);
     }
 
     private RenderFragment RowOf(AccountSetting setting)

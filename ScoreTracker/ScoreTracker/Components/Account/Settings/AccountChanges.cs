@@ -53,13 +53,13 @@ public sealed class AccountChanges(
         Say(l["Put back"]);
     }
 
-    public async Task<bool> DoAsync(AccountAnswers to, Func<AccountAnswers, Task<AccountAnswers>> save, string said)
+    public async Task<bool> SaveWithoutUndoAsync(AccountAnswers to, Func<AccountAnswers, Task<AccountAnswers>> save, string? said = null)
     {
         Settle();
         var setting = _setting;
-        var isDone = await IsSavedAsync(to, save);
-        if (isDone && setting == _setting) Say(said);
-        return isDone;
+        var isSaved = await IsSavedAsync(to, save);
+        if (isSaved && said != null && setting == _setting) Say(said);
+        return isSaved;
     }
 
     public void Leave()

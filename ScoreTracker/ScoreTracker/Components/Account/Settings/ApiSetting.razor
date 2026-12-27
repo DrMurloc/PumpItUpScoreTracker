@@ -18,13 +18,13 @@
     <div class="ac-acts">
         @Documentation(Kind.Secondary, LibrarySize.Small)
         <ConfirmButton Kind="Kind.Quiet" Size="LibrarySize.Small" Tone="Tone.Caution" Question="@L["Replace your token?"]" Note="@L["Programs that use this one stop working."]"
-                       Yes="@L["New Token"]" No="@L["Account: Keep"]" OnConfirm="MakeAsync">@L["New Token"]</ConfirmButton>
+                       Yes="@L["New Token"]" No="@L["Account: Keep"]" OnConfirm="ReplaceAsync">@L["New Token"]</ConfirmButton>
     </div>
 }
 else
 {
     <div class="ac-acts">
-        <Button Kind="Kind.Primary" Icon="IconName.Key" Busy="_isMaking" OnClick="MakeAsync">@L["New Token"]</Button>
+        <Button Kind="Kind.Primary" Icon="IconName.Key" Busy="_isMaking" OnClick="MakeTheFirstAsync">@L["New Token"]</Button>
         @Documentation(Kind.Quiet, LibrarySize.Medium)
     </div>
 }
@@ -56,20 +56,20 @@ else
 
     private static string HeaderOf(Guid token) => $"Basic {Convert.ToBase64String(Encoding.UTF8.GetBytes($":{token}"))}";
 
-    private async Task MakeAsync()
+    private async Task MakeTheFirstAsync()
     {
         _isMaking = true;
-        try
-        {
-            var token = await Mediator.Send(new SetApiTokenCommand());
-            Account.Learn(Account.Answers with { Token = token });
-            Account.Say(L["New API Token Generated!"]);
-        }
-        finally
-        {
-            _isMaking = false;
-        }
+        await Account.SaveWithoutUndoAsync(Account.Answers, MakeAsync, L["New API Token Generated!"]);
+        _isMaking = false;
     }
+
+    private async Task ReplaceAsync()
+    {
+        Account.Learn(await MakeAsync(Account.Answers));
+        Account.Say(L["New API Token Generated!"]);
+    }
+
+    private async Task<AccountAnswers> MakeAsync(AccountAnswers answers) => answers with { Token = await Mediator.Send(new SetApiTokenCommand()) };
 
     private RenderFragment Documentation(Kind kind, LibrarySize size) => @<Button Kind="kind" Size="size" Href="/swagger" target="_blank" rel="noopener">@L["API Documentation"] <Icon Name="IconName.NewTab" /></Button>;
 }
