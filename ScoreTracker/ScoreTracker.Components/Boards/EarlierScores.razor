@@ -1,0 +1,103 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.SharedKernel.Enums
+@attribute [Says("They have a day where an entry has its place, thinner numbers and dashed lines, so nobody takes one for an entry. The first four show, and a button brings the rest without the server.")]
+@attribute [AnswersKey("Tab", "The players, then the button for the rest.")]
+@inject IStringLocalizer L
+
+@if (_whose.All.Count > 0)
+{
+    <section @attributes="OnlyWhereThereAreAny" class="piu-earlier" data-narrowed="@Groups?.Picked">
+        <h3 class="piu-eyebrow">@IconArt.Draw(IconName.Sessions)@Title</h3>
+        @foreach (var (note, whose) in _whose.Each(group => NoteIn?.GetValueOrDefault(group!.Id) ?? Note))
+        {
+            @if (note != null)
+            {
+                <p @attributes="whose" class="note">@note</p>
+            }
+        }
+        <ul>@foreach (var line in _lines.Where(line => line.AtFirst.Length > 0)) {@Drawn(line)}</ul>
+        @if (_lines.Any(line => line.AtFirst.Length == 0))
+        {
+            <template>@foreach (var line in _lines.Where(line => line.AtFirst.Length == 0)) {@Drawn(line)}</template>
+        }
+        @foreach (var (more, whose) in _whose.Each(group => _lines.Count(line => line.Later.Contains(group!.Id))))
+        {
+            @if (more > 0)
+            {
+                <Button @attributes="whose" Kind="Kind.Quiet" Size="Size.Small" data-rest="">@L["Weekly Charts: {0} more", more.ToString("N0")]</Button>
+            }
+        }
+    </section>
+}
+
+@code {
+    private const int AtFirst = 4;
+
+    private static readonly PlayerGroups Everybody = new([new PlayerGroup("", "")], "");
+
+    private PlayerGroups _whose = Everybody;
+    private Line[] _lines = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The scores, in the order they stand in.")]
+    public IReadOnlyList<EarlierScore> Scores { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Whose grades.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("“Best scores from before”.")]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    [Says("Whose they are: “Night Owls, not on this week’s board”.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("The groups its page can narrow to, as on OpenBoard, and the one that’s picked. Each score says in `In` which of them it shows in, and each group has its own first four. A group without any has none of it.")]
+    public PlayerGroups? Groups { get; set; }
+
+    [Parameter]
+    [Says("The same line in a group, by the group’s `Id`.")]
+    public IReadOnlyDictionary<string, string>? NoteIn { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private IReadOnlyDictionary<string, object>? OnlyWhereThereAreAny => Groups == null || _whose.All.Count == Groups.All.Count ? More
+        : More.With(Groups.Only(_whose.All.Select(group => group.Id)).Select(mark => (mark.Key, (object?)mark.Value)).ToArray());
+
+    protected override void OnParametersSet()
+    {
+        _whose = Groups is not { } groups ? Everybody : groups with { All = groups.All.Where(group => Scores.Any(score => score.In.ContainsKey(group.Id))).ToArray() };
+        var before = _whose.All.ToDictionary(group => group.Id, _ => 0);
+        _lines = Scores.Select((score, at) =>
+        {
+            var (first, later) = (new List<string>(), new List<string>());
+            foreach (var group in _whose.All.Select(group => group.Id).Where(group => Groups == null || score.In.ContainsKey(group))) (before[group]++ < AtFirst ? first : later).Add(group);
+            return new Line(score, at, first.ToArray(), later.ToArray());
+        }).ToArray();
+    }
+
+    private IReadOnlyDictionary<string, object>? OnlyIn(IReadOnlyCollection<string> groups, int of) => groups.Count == of ? null : _whose.Only(groups);
+
+    private RenderFragment Drawn(Line line) => @<li @attributes="OnlyIn(line.Shown, _whose.All.Count)" data-at="@(Groups == null ? null : line.At)" data-later="@line.ThenAlsoIn">
+        <span class="who"><PlayerName Player="line.Score.Player" Flag="false" />@SignsOf(line)</span><Time At="line.Score.On" As="TimeStyle.Date" /><Score Value="new ScoreEntry(line.Score.Score)" Mix="Mix" Size="Size.Small" />
+    </li>;
+
+    private RenderFragment SignsOf(Line line) => Groups == null ? PlayerSigns.In(null, _ => line.Score.Mark, L, line.Score.Player)
+        : PlayerSigns.In(_whose with { All = _whose.All.Where(group => line.In.Contains(group.Id)).ToArray() }, group => line.Score.In[group!.Id], L, line.Score.Player);
+
+    private sealed record Line(EarlierScore Score, int At, string[] AtFirst, string[] Later)
+    {
+        public string[] In => [.. AtFirst, .. Later];
+
+        public string[] Shown => AtFirst.Length > 0 ? AtFirst : Later;
+
+        public string? ThenAlsoIn => AtFirst.Length > 0 && Later.Length > 0 ? string.Join(' ', Later) : null;
+    }
+}

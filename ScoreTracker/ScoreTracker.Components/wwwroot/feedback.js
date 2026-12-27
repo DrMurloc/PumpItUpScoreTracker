@@ -128,6 +128,7 @@
     while (up.length >= MOST) go(up.find(({ stays }) => !stays) ?? up[0]);
     up.push(each); home(true); setTimeout(() => host.append(el), IS_HEARD_AFTER); if (!beat) { last = performance.now(); beat = setInterval(tick, BEAT); }
   };
+  PIU.untoast = act => up.filter(({ acts, works }) => !works && acts.includes(act)).forEach(go);
 })();
 (() => {
   const TURNS = 5000, LINES = '.piu-patience [data-lines]'; let turn = 0;

@@ -78,6 +78,57 @@ public sealed class ToastsTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "LIB-011")]
+    public async Task ThreeInOneGoCountAsThreeAndSoDoTheyWithWhatComesAfterThem()
+    {
+        var back = new List<string>();
+        PullOver("one", "two", "three");
+        PullOver("four");
+        PullOver("five", "six");
+
+        Assert.Equal(["Switched off 3", "Switched off four", "Switched off 2"], Shown.Select(said => said.Words));
+        Assert.Equal(["", "Switched off 4", "Switched off 3, Switched off 6"], Shown.Select(said => string.Join(", ", said.Counts)));
+        await PressAsync("PutBack", Shown.Select(said => said.Act).ToArray());
+
+        Assert.Equal(["five", "six", "four", "one", "two", "three"], back);
+        Assert.Equal("All 6 are back", Shown[^1].Words);
+        return;
+
+        void PullOver(params string[] names) => Toasts.Undo($"Switched off {names[0]}", count => $"Switched off {count}", names.Length, () =>
+        {
+            back.AddRange(names);
+            return Task.FromResult<string?>(null);
+        });
+    }
+
+    [Fact]
+    [Trait("Verifies", "LIB-011")]
+    public async Task WhatUndoAnswersIsSaidInPlaceOfTheUsualWords()
+    {
+        Toasts.Undo("Switched off one", count => $"Switched off {count}", 1, () => Task.FromResult<string?>("One waits for its switch."));
+
+        await PressAsync("PutBack", Shown[0].Act);
+
+        Assert.Equal(("One waits for its switch.", "ok"), (Shown[1].Words, Shown[1].Tone));
+    }
+
+    [Fact]
+    [Trait("Verifies", "LIB-011")]
+    public async Task AMessageIsTakenAwayWhenThePageItselfPutItBackAndOnlyWhileItStands()
+    {
+        const string goes = "PIU.untoast";
+        JSInterop.SetupVoid(goes, _ => true).SetVoidResult();
+        var takeAway = Toasts.Undo("Switched off one", count => $"Switched off {count}", 1, () => Task.FromResult<string?>(null));
+
+        takeAway();
+        Assert.Equal([Shown[0].Act], JSInterop.Invocations[goes].Select(call => (int)call.Arguments[0]!));
+        await PressAsync("Forget", Shown[0].Act);
+        takeAway();
+
+        Assert.Single(JSInterop.Invocations[goes]);
+    }
+
+    [Fact]
+    [Trait("Verifies", "LIB-011")]
     public async Task OneWhoseMessageHasGoneIsNotCountedWithTheNext()
     {
         var back = 0;

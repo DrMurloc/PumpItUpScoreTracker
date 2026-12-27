@@ -23,6 +23,7 @@
         <State Label="Saved" Note="for two seconds"><Panel Flush="true"><SettingRow Label="Difficulty glow" Saved="SaveState.Saved"><Switch Value="true" /></SettingRow></Panel></State>
         <State Label="Couldn’t be saved"><Panel Flush="true"><SettingRow Label="Difficulty glow" Saved="SaveState.Failed"><Switch /></SettingRow></Panel></State>
         <State Label="Reached by keyboard"><Panel Flush="true"><SettingRow Label="Difficulty glow" Saved="SaveState.None"><Switch Value="true" data-force="focus" /></SettingRow></Panel></State>
+        <State Label="With more to explain"><Panel Flush="true"><SettingRow Label="Difficulty glow" Note="Marks the charts everybody holds, and the ones nobody does." Help="@("The most held charts of a folder glow green, the least held ones red. It’s worked out anew every Sunday.")"><Switch Value="true" /></SettingRow></Panel></State>
         <State Label="Its control is off"><Panel Flush="true"><SettingRow Label="Show Hardmode charts" Note="Only Phoenix 2 has them."><Switch Disabled="true" /></SettingRow></Panel></State>
     </States>
     <Example Of="typeof(Examples.SettingRow.ASaveThatFails)" Title="A save that fails puts the old answer back. Try again picks yours once more, and works here." Narrow="true" Live="true" />

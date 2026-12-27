@@ -14,8 +14,8 @@ spec says which tools receive a delivery, the request and body a tool's server r
 server's answer is read, the retries that follow a failure and the job that makes them, what a restart does to a
 delivery, how many times one delivery can arrive, and how long deliveries are kept. When scores are announced, which
 players a tool may read, how a maker sets up a webhook and verifies its URL, the session sent to a tool in PIUGame
-session mode, and what Insights shows of each delivery have their own specs. What a tool's server does with a delivery
-is the tool's own and is not described here.
+session mode, and what the tool's page shows of each delivery have their own specs. What a tool's server does with a
+delivery is the tool's own and is not described here.
 
 ## Requirements
 
@@ -29,7 +29,7 @@ and one tool's delivery failing MUST NOT stop another tool's.
 | Condition | A tool that fails it |
 |---|---|
 | its webhook mode is Player ping or Score Push | Nothing: no delivery. PIUGame session: no delivery from an announcement; its session goes out during the official import instead (see PGSESS-001) |
-| its webhook URL (Your API) is verified (see HOOKS-013) | no delivery, and nothing is recorded |
+| its webhook URL is verified (see HOOKS-013) | no delivery, and nothing is recorded |
 | its Mixes name the announcement's mix, or name no mix (see HOOKS-014) | no delivery |
 
 #### Scenario: a tool that picked another mix
@@ -119,10 +119,10 @@ mix are announced (see BATCH-001).
 - **THEN** the delivery's change for that chart has `isNewPass` false, `oldScore` 912000, `newScore` 951300 and `plate` `SuperbGame`
 
 ### Requirement: DELIVERY-006 A test delivery is marked and carries the maker's own account
-When a tool's maker sends a test from the Webhooks section (see HOOKS-015), PIU Scores MUST make, send, record and
-retry the delivery like any other, with the differences in the table. A test MUST NOT be sent to a tool in PIUGame
-session mode, and MUST be refused with "A test delivery needs a webhook mode that carries a body. Session mode has none
-— we never write that body down, so there is nothing to send you out of band.", in English in every locale.
+When a tool's maker sends a test (see HOOKS-015), PIU Scores MUST make, send, record and retry the delivery like any
+other, with the differences in the table. A test MUST NOT be sent to a tool in PIUGame session mode, and MUST be
+refused with "A test delivery needs a webhook mode that carries a body. Session mode has none — we never write that
+body down, so there is nothing to send you out of band.", in English in every locale.
 
 | Field | A test delivery's value |
 |---|---|

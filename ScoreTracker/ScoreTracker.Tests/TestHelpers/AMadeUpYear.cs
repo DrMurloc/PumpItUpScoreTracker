@@ -24,8 +24,7 @@ internal static class AMadeUpYear
 
     public static MeasuredBadge? Measured(this Badge2026 badge, RecapPlayer player, EverybodyBuilder everybody)
     {
-        var crowd = new Crowd(everybody.With(player).Build());
-        return Badges.Of(player, crowd).TryGetValue(badge, out var measured) ? measured : null;
+        return new PlayersYear(player, everybody.With(player).Build().Crowd).Measured(badge);
     }
 
     public static bool IsHeldBy(this Badge2026 badge, RecapPlayer player, params RecapPlayer[] others)
@@ -47,25 +46,16 @@ internal static class AMadeUpYear
     public static IReadOnlyDictionary<Achievement2026, Deed> AchievementsOf(RecapPlayer player,
         EverybodyBuilder? everybody = null, DateTimeOffset? now = null)
     {
-        var all = (everybody ?? new EverybodyBuilder()).With(player).Build();
-        var crowd = new Crowd(all);
-        var badges = all.Players.ToDictionary(other => other.Id, other => Badges.Of(other, crowd));
-        return Achievements.Of(player, badges[player.Id], new Others(all, crowd, badges, now ?? InDecember));
+        var all = (everybody ?? new EverybodyBuilder()).With(player).Build(now: now);
+        var year = new PlayersYear(player, all.Crowd);
+        return Achievements.Of(year, new Others(all, year));
     }
 
     public static (RecapShared Shared, IReadOnlyDictionary<Guid, Recap> Recaps) WorkedOut(this EverybodyBuilder everybody,
         IReadOnlyDictionary<Guid, RecapSummary>? before = null)
     {
-        var (morning, recaps) = new RecapMaker(NullLogger<RecapMaker>.Instance).Make(everybody.Build(),
-            before ?? new Dictionary<Guid, RecapSummary>(), InDecember);
-        return (morning.InEveryDeck(), recaps.ToDictionary(recap => recap.UserId));
-    }
-
-    public static RecapDeck DeckAfterTheMorningOf(this RecapPlayer player, EverybodyBuilder everybody)
-    {
-        var maker = new RecapMaker(NullLogger<RecapMaker>.Instance);
-        var (morning, _) = maker.Make(everybody.Build(), new Dictionary<Guid, RecapSummary>(), InDecember);
-        return maker.MakeOne(player, null, morning)!.Deck;
+        var (after, recaps) = new RecapMaker(NullLogger<RecapMaker>.Instance).RecapsOf(everybody.Players, everybody.Build(before));
+        return (after.InEveryDeck(), recaps);
     }
 
     public static RecapDeck DeckOf(RecapPlayer player, params RecapPlayer[] others)

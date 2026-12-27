@@ -40,7 +40,7 @@
 
     private static bool IsLong(Fact fact) => (fact.Value is string words ? words.Length : InContent.LettersOf(fact.Value as RenderFragment)) > LongerThan;
 
-    private RenderFragment ValueOf(Fact fact) => @<text>@if (fact.Value is null or "") {<span class="none">@L["Unknown"]</span>} else if (fact.Href != null) {<TextLink Href="@fact.Href">@Written(fact.Value)</TextLink>} else if (fact.Copy != null) {<code>@Written(fact.Value)</code>} else {@Written(fact.Value)}@if (fact.Copy != null) {@Copies(fact)}</text>;
+    private RenderFragment ValueOf(Fact fact) => @<text>@if (fact.Value is null or "") {<span class="none">@L["Library: Unknown"]</span>} else if (fact.Href != null) {<TextLink Href="@fact.Href">@Written(fact.Value)</TextLink>} else if (fact.Copy != null) {<code>@Written(fact.Value)</code>} else {@Written(fact.Value)}@if (fact.Copy != null) {@Copies(fact)}</text>;
 
     private RenderFragment Copies(Fact fact)
     {

@@ -1,0 +1,12 @@
+<ListBar CountWords="83 charts" Sorts="_orders" @bind-Sort="_sort" aria-label="Charts">
+    <View><Select Inline="true" Label="Group by" Items="_groupings" @bind-Value="_grouping" /></View>
+</ListBar>
+
+@code {
+    private static readonly Choice<string>[] _orders = SampleOrder.Of("Score", "Level", "Chart");
+
+    private static readonly Choice<string>[] _groupings = new[] { "Tier", "Score", "Age", "Score ranking", "Scoring level", "Speed" }.Select(grouping => new Choice<string>(grouping, grouping)).ToArray();
+
+    private SortBy? _sort = new("Score", Down: true);
+    private string _grouping = "Tier";
+}

@@ -1,0 +1,12 @@
+<div class="pg-invite">
+    <Line Large="true" Kind="@(_isConnected ? LineKind.Picked : LineKind.CouldBe)" Fresh="_isConnected">
+        <From><PlayerFace Player="SamplePlayers.Nightjar" Size="ArtSize.Page" Hidden="true" /><b>NIGHTJAR</b></From>
+        <ChildContent>scores, plates, profile</ChildContent>
+        <To><Monogram Name="@SampleTool.SetPlanner.Name" Size="ArtSize.Page" /><b>Set Planner</b></To>
+    </Line>
+    <Button Kind="@(_isConnected ? Kind.Secondary : Kind.Primary)" Size="Size.Large" Block="true" OnClick="() => _isConnected = !_isConnected">@(_isConnected ? "Disconnect Set Planner" : "Connect Set Planner")</Button>
+</div>
+
+@code {
+    private bool _isConnected;
+}

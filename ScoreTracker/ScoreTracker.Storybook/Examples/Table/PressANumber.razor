@@ -1,0 +1,17 @@
+<div style="--bubble:1.625rem" data-presses="td[data-v='367.5'] > button">
+    <Table Label="PUMBILITY for a Singles chart, by level and grade" Columns="Columns" Items="SampleWorth.Levels" FindsEqual="the closest value on each other level" />
+</div>
+
+@code {
+    private IReadOnlyList<Column<int>> Columns =>
+    [
+        new("Level", level => @<DifficultyBubble Type="ChartType.Single" Level="level" Mix="Mix" />) { Head = @<text></text> },
+        .. SampleWorth.Grades.Select(grade => new Column<int>(grade.GetName(), level => SampleWorth.Of(level, grade).ToString("N0"))
+        {
+            Head = @<GameArt Art="ArtKind.Grade" Name="@grade.GetName()" Mix="MixEnum.Phoenix2" Size="Size.Small" />,
+            Number = true,
+            Step = level => SampleWorth.StepOf(SampleWorth.Of(level, grade)),
+            Exact = level => SampleWorth.Of(level, grade)
+        })
+    ];
+}

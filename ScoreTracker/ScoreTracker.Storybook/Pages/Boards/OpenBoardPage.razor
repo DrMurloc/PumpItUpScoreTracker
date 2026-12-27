@@ -1,0 +1,42 @@
+<Example Of="typeof(Examples.OpenBoard.AChartOfTheWeek)" Title="A chart’s board. Press the name, or the picture, and the chart opens." Plain="true" />
+
+<Section Title="A thin board">
+    <p>What follows the rows says that it’s older, and the key comes last, because it also names the signs in there. When you aren’t on the board, your row waits at its foot.</p>
+    <Example Of="typeof(Examples.OpenBoard.OnlyOneSoFar)" Title="On a phone the time stands under the name. A first place has columns of its own there, so it takes no room from the names under it." Phone="true" />
+</Section>
+
+<Section Title="A board that isn’t a chart’s">
+    <p>It has a title, your place before it, and up to eight jackets side by side.</p>
+    <Example Of="typeof(Examples.OpenBoard.TheMonth)" Plain="true" />
+</Section>
+
+<Section Title="A long board">
+    <p>With <code>Top</code> on its <code>Board</code> only the first few show, then you, and how many are between. A button brings the others at once, without the server. Each group has its own first few, and a page without groups hands over one: everybody.</p>
+    <Example Of="typeof(Examples.OpenBoard.TheFirstFew)" Plain="true" />
+</Section>
+
+<Section Title="Only a group">
+    <p>Each row is in the page once, with its place in every group it’s in. Whoever isn’t in the one that’s picked is hidden, and the others say where they stand among everybody. The group’s own sign is left out.</p>
+    <Example Of="typeof(Examples.OpenBoard.OneCommunity)" Plain="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="300">
+        <State Label="Nobody on it" Note="With an OpenPlace"><div class="pg-board"><OpenBoard Chart="SampleCharts.Dancing" Eyebrow="Nobody yet"><OpenPlace Title="First place is open" /></OpenBoard></div></State>
+        <State Label="A long name"><div class="pg-board"><OpenBoard Chart="SampleCharts.LongestName" Eyebrow="Nobody yet"><OpenPlace Title="First place is open" /></OpenBoard></div></State>
+        <State Label="No picture came"><div class="pg-board"><OpenBoard Chart="SampleCharts.WithoutAPicture" Eyebrow="Nobody yet"><OpenPlace Title="First place is open" /></OpenBoard></div></State>
+        <State Label="Name reached by keyboard"><div class="pg-board" data-held="focus" data-held-part="h2 > .name"><OpenBoard Chart="SampleCharts.EightSix" Eyebrow="Nobody yet"><OpenPlace Title="First place is open" /></OpenBoard></div></State>
+        <State Label="Without a chart or pictures"><div class="pg-board"><OpenBoard Title="Co-op" Eyebrow="Week 1 of the month · best 16 count"><OpenPlace Title="Nobody yet" /></OpenBoard></div></State>
+        <State Label="A half-double" Note="On RISE"><div class="pg-board"><OpenBoard Chart="@(SampleCharts.IoliteSky with { Mix = MixEnum.Rise, Type = ChartType.HalfDouble })" Eyebrow="Nobody yet"><OpenPlace Title="First place is open" /></OpenBoard></div></State>
+    </States>
+</Section>
+
+<style>
+.pg-board{width:100%;text-align:start}
+</style>
+
+@code {
+    internal static readonly RenderFragment Picture = @<OpenBoard Chart="SampleOpenBoard.Chart" Eyebrow="12 players"><Board Rows="SampleOpenBoard.Week.Take(3).ToArray()" Columns="Score" Count="3" Empty="" aria-label="Digitalis" /></OpenBoard>;
+
+    private static readonly Column<WeekEntry>[] Score = [new("Score", entry => @<Score Value="entry.Score" Mix="entry.Mix" />)];
+}

@@ -1,0 +1,20 @@
+@inject NavigationManager NavManager
+
+<div class="ct-invite">
+    <TextField Label="@L["Have an invite link?"]" Note="@L["Paste the whole link, or just the code at the end of it."]" Placeholder="https://…/CommunityTools/Invite/…" @bind-Value="_entry" OnEnter="Follow"
+               Error="@(_entry.Trim().Length > 0 && !HasCode ? L["That isn’t an invite link. One ends in a long code, like {0}.", ACodeLooksLike].Value : null)" />
+    <Button Disabled="!HasCode" OnClick="Follow">@L["Continue"]</Button>
+</div>
+
+@code {
+    private const string ACodeLooksLike = "7c0e1d52-4004-4b8a-9c1f-5d6e7f8a9b14";
+
+    private string _entry = "";
+
+    private bool HasCode => InviteCode.TryRead(_entry, out _);
+
+    private void Follow()
+    {
+        if (InviteCode.TryRead(_entry, out var code)) NavManager.NavigateTo($"/CommunityTools/Invite/{code}");
+    }
+}

@@ -67,6 +67,25 @@ public sealed class ListRowTests : ComponentTestBase
         Assert.Single(row.FindAll(".go > .piu-pad"));
     }
 
+    [Fact]
+    public async Task OneThatOpensInItsPlaceTurnsItsArrowAndKeepsWhatIsFoldedAwayFromReaders()
+    {
+        var pressed = 0;
+        var row = RenderComponent<ListRow>(p => p.Add(r => r.Title, "Step Stats").Add(r => r.Aside, "by Kiri").Add(r => r.IsOpen, false).Add(r => r.Under, "<b>What it gets</b>")
+            .Add(r => r.OnClick, EventCallback.Factory.Create(this, () => pressed++)));
+        Assert.Equal(("Step Stats by Kiri", "false"), (row.Find("button.title").TextContent, row.Find("button.title").GetAttribute("aria-expanded")));
+        Assert.Equal(("shut", true), (row.Find("li").GetAttribute("data-unfolds"), row.Find(".under > .fold").HasAttribute("inert")));
+
+        await row.Find("button.title").ClickAsync(new MouseEventArgs());
+        row.SetParametersAndRender(p => p.Add(r => r.IsOpen, true));
+
+        Assert.Equal(1, pressed);
+        Assert.Equal(("open", false, "true"), (row.Find("li").GetAttribute("data-unfolds"), row.Find(".under > .fold").HasAttribute("inert"), row.Find("button.title").GetAttribute("aria-expanded")));
+        Assert.Equal("What it gets", row.Find(".under > .fold > div").TextContent);
+        await row.InvokeAsync(async () => await row.Instance.FocusAsync());
+        JSInterop.VerifyFocusAsyncInvoke();
+    }
+
     [Theory]
     [InlineData(Tone.Good, "ok", "Good")]
     [InlineData(Tone.Danger, "danger", "Not good")]

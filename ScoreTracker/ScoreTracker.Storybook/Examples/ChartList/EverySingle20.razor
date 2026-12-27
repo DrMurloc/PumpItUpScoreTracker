@@ -1,8 +1,16 @@
 @inherits MyCharts
-<ChartList Groups="Tiers" Sort="_sort" OnToDo="SaveToDo" Empty="No charts match these filters" aria-label="Every Single 20" />
+<div class="pg-gap">
+    <ListBar CountWords="12 charts" Sorts="_orders" @bind-Sort="_sort" aria-label="Every Single 20">
+        <View><DensitySwitch RememberAs="StorybookEverySingle20" @bind-Value="_density" /></View>
+    </ListBar>
+    <ChartList Groups="Tiers" Density="_density" @bind-Sort="_sort" OnToDo="SaveToDo" Empty="No charts match these filters" aria-label="Every Single 20" />
+</div>
 
 @code {
-    private static readonly SortBy _sort = new("PUMBILITY", Down: true);
+    private static readonly Choice<string>[] _orders = SampleOrder.Of("PUMBILITY", "Score", "Chart");
+
+    private SortBy? _sort = new("PUMBILITY", Down: true);
+    private UiDensity _density;
 
     private ChartGroup[] Tiers =>
     [
@@ -14,5 +22,5 @@
         }
     ];
 
-    private ChartItem[] All(params string[] charts) => charts.Select(chart => Mine(chart, toDo: chart == "Solve My Hurt - SHORT CUT - S20")).ToArray();
+    private ChartItem[] All(params string[] charts) => charts.Select(chart => Mine(chart, toDo: chart == "Solve My Hurt - SHORT CUT - S20")).By(_sort!, []);
 }

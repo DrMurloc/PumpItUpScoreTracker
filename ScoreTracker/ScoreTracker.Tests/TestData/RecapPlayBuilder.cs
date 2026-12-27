@@ -10,6 +10,7 @@ internal sealed class RecapPlayBuilder
     private Chart _chart = new ChartBuilder().Build();
     private DateTimeOffset _at = new(2026, 10, 3, 19, 0, 0, TimeSpan.Zero);
     private bool _hasADate = true;
+    private bool _isFromAnImport = true;
     private int? _score = 950_000;
     private PhoenixPlate? _plate;
     private bool _isBroken;
@@ -23,6 +24,7 @@ internal sealed class RecapPlayBuilder
     public RecapPlayBuilder On(Chart chart) { _chart = chart; return this; }
     public RecapPlayBuilder At(DateTimeOffset at) { _at = at; return this; }
     public RecapPlayBuilder WithoutADate() { _hasADate = false; return this; }
+    public RecapPlayBuilder SentByATool() { _isFromAnImport = false; return this; }
     public RecapPlayBuilder Scoring(int score) { _score = score; return this; }
     public RecapPlayBuilder WithNoScore() { _score = null; return this; }
     public RecapPlayBuilder WithPlate(PhoenixPlate plate) { _plate = plate; return this; }
@@ -50,7 +52,7 @@ internal sealed class RecapPlayBuilder
         return new RecapPlay(_chart, _at, _hasADate, _score, _plate, _isBroken, _isStageBroken, _isWalkOff,
             _isNonLifebarBreak, _judgements)
         {
-            StoppedForGrade = _stoppedForGrade, StoppedForPlate = _stoppedForPlate
+            IsFromAnImport = _isFromAnImport, StoppedForGrade = _stoppedForGrade, StoppedForPlate = _stoppedForPlate
         };
     }
 

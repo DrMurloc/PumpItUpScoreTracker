@@ -1,0 +1,18 @@
+<div class="pg-half">
+    <div class="piu-tiles" style="--tile:5rem">
+        @foreach (var chart in _tiles) {<ChartTile Item="@(SampleScores.On(chart, Mix) with { Value = null })" />}
+    </div>
+    <Table Label="Close to the next grade" Columns="Columns" Items="_close" />
+</div>
+
+@code {
+    private static readonly string[] _tiles = ["Cleaner - SHORT CUT - S22", "Odin D23", "4NT S22"];
+
+    private static readonly (string Chart, int Short)[] _close = [("Odin D23", 2_724), ("4NT S22", 2_573)];
+
+    private Column<(string Chart, int Short)>[] Columns =>
+    [
+        new("Chart", close => @<span translate="no">@close.Chart</span>), new("Score", close => @<Score Value="SampleScores.Of(close.Chart).Entry!" Mix="Mix" Show="ScoreParts.NumberOnly" Size="Size.Small" />) { Number = true },
+        new("Next grade", close => close.Short) { Number = true }
+    ];
+}

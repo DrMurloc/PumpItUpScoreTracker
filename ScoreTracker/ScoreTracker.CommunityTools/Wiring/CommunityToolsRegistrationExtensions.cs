@@ -13,6 +13,7 @@ public static class CommunityToolsRegistrationExtensions
     public static IServiceCollection AddCommunityTools(this IServiceCollection services)
     {
         services.AddTransient<IToolRepository, EFToolRepository>();
+        services.AddTransient<IToolPageRepository, EFToolPageRepository>();
         services.AddTransient<ToolReach>();
         services.AddTransient<DiscordNames>();
         services.AddTransient<IToolKeyRepository, EFToolKeyRepository>();

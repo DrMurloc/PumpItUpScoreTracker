@@ -29,7 +29,10 @@ public sealed record ToolActivityRecord(
     int? RemoteStatusCode,
     string? DeliveryId,
     Guid? DeliveryRowId,
-    bool CanReplay);
+    bool CanReplay)
+{
+    public bool IsWaiting { get; init; }
+}
 
 [ExcludeFromCodeCoverage]
 public sealed record ToolActivitySummary(

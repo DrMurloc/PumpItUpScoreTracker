@@ -32,10 +32,16 @@
         <Do Title="Say that it’s empty" Note="And how the first one gets there."><div class="piu-stack" data-gap="8"><SectionHead Title="To Do" Count="0" /><p class="piu-text" data-tone="muted">The bookmark on a chart puts it here.</p></div></Do>
         <Dont Title="No heading over nothing" Note="It looks like something didn’t load."><SectionHead Title="To Do" /></Dont>
     </Duo>
+    <Duo Class="pg-heads">
+        <Do Title="Filters are under it" Note="The list bar has them, with the count."><div class="piu-stack" data-gap="8"><SectionHead Title="Top 50" /><ListBar CountWords="50 charts" Sorts="@SampleOrder.Of("Score", "Level")" aria-label="Your top 50"><FilterPanel CountWords="Show 50 charts"><Fields><ChoiceChips Label="Type" Items="Types" /></Fields></FilterPanel></ListBar></div></Do>
+        <Dont Title="Not in it" Note="There’s no room to say what’s on, or how to clear it."><SectionHead Title="Top 50"><Actions><Button Size="Size.Small">Score</Button><Button Size="Size.Small" Icon="IconName.Filter">Filters</Button></Actions></SectionHead></Dont>
+    </Duo>
 </Section>
 
 @code {
     private const string Gain = "What each chart would add if you scored on it what your peers do.";
+
+    private static readonly Choice<string>[] Types = [new("Singles", "Singles") { Count = 36 }, new("Doubles", "Doubles") { Count = 14 }];
 
     private static readonly ChartItem[] Gains =
     [

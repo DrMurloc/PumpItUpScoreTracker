@@ -1,10 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.Extensions.Logging.Abstractions;
 using ScoreTracker.Domain.Records;
+using ScoreTracker.Recaps.Application;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Domain;
+using ScoreTracker.Recaps.Domain.Year2026;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.Tests.TestHelpers;
 
 namespace ScoreTracker.Tests.TestData;
 
@@ -63,18 +67,27 @@ internal sealed class EverybodyBuilder
         return this;
     }
 
-    public Everybody Build()
+    public IReadOnlyList<RecapPlayer> Players => _players;
+
+    public WhatThereWas WhatThereWas()
     {
         var charts = _charts.Concat(_players.SelectMany(player => player.Scores.Mixes.Values)
                 .SelectMany(mix => mix.Plays.Select(play => play.Chart)
                     .Concat(mix.PassedCharts.Values.Select(passed => passed.Chart))))
             .DistinctBy(chart => chart.Id).ToDictionary(chart => chart.Id);
-        var mixes = RecapEditions.Year2026.Mixes;
-        return new Everybody(RecapEditions.Year2026, _players,
-            mixes.ToDictionary(mix => mix, _ => (IReadOnlyDictionary<Guid, Chart>)charts),
-            mixes.ToDictionary(mix => mix, mix => new BestPasses(_players
-                .Where(player => !player.IsSecondAccount && player.Scores.Mixes.ContainsKey(mix))
-                .Select(player => (player.Id, player.Scores.Mixes[mix])))),
+        return new WhatThereWas(RecapEditions.Year2026,
+            RecapEditions.Year2026.Mixes.ToDictionary(mix => mix, _ => (IReadOnlyDictionary<Guid, Chart>)charts),
             _communities, _popularity, _hardmodeCharts, _weeklyCharts, _brackets);
+    }
+
+    public Everybody Build(IReadOnlyDictionary<Guid, RecapSummary>? recaps = null, DateTimeOffset? now = null)
+    {
+        var there = WhatThereWas();
+        var charts = new ChartsOfTheYear(there);
+        var maker = new RecapMaker(NullLogger<RecapMaker>.Instance);
+        return new Everybody(there, charts, _players.Select(player => (player.Id, Part: maker.PartOf(player, charts)))
+                .Where(player => player.Part != null).ToDictionary(player => player.Id, player => player.Part!),
+            _players.Where(player => player.IsSecondAccount).ToDictionary(player => player.Id, player => player.SecondAccountOf!.Value),
+            now ?? AMadeUpYear.InDecember) { Recaps = recaps ?? new Dictionary<Guid, RecapSummary>() };
     }
 }

@@ -207,7 +207,7 @@ public sealed class LoginController : Controller
     }
 
     [HttpGet("{providerName}/Link/Callback")]
-    public async Task<IActionResult> LinkCallback([FromRoute] string providerName)
+    public async Task<IActionResult> LinkCallback([FromRoute] string providerName, [FromServices] LeftForThePlayer left)
     {
         if (!AllowedProviders.Contains(providerName)) return BadRequest("Invalid provider name");
         if (!_currentUser.IsLoggedIn) return LocalRedirect("/Login");
@@ -238,10 +238,12 @@ public sealed class LoginController : Controller
         else
         {
             _proofs.RecordProof(_currentUser.User.Id, owner.Id);
+            left.Leave(_currentUser.User.Id, new SignInMethodConnected("Conflict"));
             return LocalRedirect(
                 $"/Account?linkResult=Conflict&linkProvider={providerName}&mergeWith={owner.Id}");
         }
 
+        left.Leave(_currentUser.User.Id, new SignInMethodConnected(result));
         return LocalRedirect(returnUrl ?? $"/Account?linkResult={result}&linkProvider={providerName}");
     }
 
@@ -260,7 +262,7 @@ public sealed class LoginController : Controller
     }
 
     [HttpGet("{providerName}/Verify/Callback")]
-    public async Task<IActionResult> VerifyCallback([FromRoute] string providerName)
+    public async Task<IActionResult> VerifyCallback([FromRoute] string providerName, [FromServices] LeftForThePlayer left)
     {
         if (!AllowedProviders.Contains(providerName)) return BadRequest("Invalid provider name");
         if (!_currentUser.IsLoggedIn) return LocalRedirect("/Login");
@@ -279,6 +281,7 @@ public sealed class LoginController : Controller
         var owner = await _mediator.Send(new GetUserByExternalLoginQuery(id, providerName),
             HttpContext.RequestAborted);
         if (owner != null) _proofs.RecordProof(_currentUser.User.Id, owner.Id);
+        left.Leave(_currentUser.User.Id, new SignInTriedAsProof(providerName));
 
         return LocalRedirect(string.IsNullOrWhiteSpace(returnUrl) ? "/Account" : returnUrl);
     }

@@ -1,0 +1,25 @@
+<LineMap Label="The lines of Arrow Almanac" Start="_players" Middle="_site" End="_tool" In="_in" Out="_out" InLabel="How players come in" OutLabel="Between PIU Scores and the tool">
+    <Panel Title="What ran">
+        <p class="piu-text" data-size="dense">9,870 calls and 93 deliveries in 14 days.</p>
+    </Panel>
+</LineMap>
+
+@code {
+    private static readonly MapStop _players = new("players") { Figure = "1,116", Note = "share with it", Href = "#", Opens = "Ways in" };
+    private static readonly MapStop _site = new("PIU Scores") { Href = "#", Opens = "What ran", Current = true };
+    private static readonly MapStop _tool = new("Your tool") { Picture = @<Monogram Name="Arrow Almanac" Size="ArtSize.Tile" />, Note = "almanac.example", Href = "#", Opens = "Code for it" };
+
+    private static readonly MapLine[] _in =
+    [
+        new("directory", "Directory", LineKind.CouldBe, "#") { State = @<text>Not listed</text>, Note = @<text>Needs a source link</text> },
+        new("all", "Sharing with all tools", LineKind.Picked, "#") { State = @<text>On</text>, Note = @<text>They come in by themselves</text> },
+        new("links", "Invite links", LineKind.Picked, "#") { State = @<text>2 open</text>, Note = @<text>Whoever has one can connect</text> }
+    ];
+
+    private static readonly MapLine[] _out =
+    [
+        new("key-1", "my laptop", LineKind.Waiting, "#") { Icon = IconName.Key, IconLabel = "Key", Code = "…41ab", Back = true, Tone = Tone.Caution, State = @<text>Not saved yet</text>, Note = @<text>It’s shown until you have it</text> },
+        new("key-2", "production", LineKind.Picked, "#") { Icon = IconName.Key, IconLabel = "Key", Code = "…9f3e", Back = true, State = @<Time At="DateTimeOffset.UtcNow.AddMinutes(-4)" Prefix="Asked {0}" />, Note = @<text>9,870 times in 14 days</text>, Bars = SampleRuns.Calls },
+        new("hooks", "Score Push", LineKind.Picked, "#") { State = @<Time At="DateTimeOffset.UtcNow.AddHours(-2)" Prefix="Sent {0}" />, Note = @<text>90 delivered, 3 failed in 14 days</text>, Bars = SampleRuns.Deliveries }
+    ];
+}

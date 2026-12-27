@@ -19,6 +19,8 @@ internal sealed record RecapPlay(
 
     private const double MostHitByNobody = .05;
 
+    public bool IsFromAnImport { get; init; }
+
     public PhoenixLetterGrade? StoppedForGrade { get; init; }
 
     public PhoenixPlate? StoppedForPlate { get; init; }

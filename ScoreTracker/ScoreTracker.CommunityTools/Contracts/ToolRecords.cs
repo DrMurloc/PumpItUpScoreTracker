@@ -66,6 +66,36 @@ public sealed record ToolsReadingMe(bool SharesWithAllTools, IReadOnlyList<ToolR
 public sealed record ToolReadingMe(string Name, bool IsConnectedByMe);
 
 [ExcludeFromCodeCoverage]
+public sealed record MyCommunityTools(
+    bool SharesWithAllTools,
+    IReadOnlyList<ToolOnMyPage> ReadingMe,
+    IReadOnlyList<ToolOnMyPage> Others,
+    int MadeByMe,
+    int AwaitingReview);
+
+[ExcludeFromCodeCoverage]
+public sealed record ToolOnMyPage(
+    Guid Id,
+    string Name,
+    string MakerName,
+    bool RequiresPiuGameSession,
+    ToolListing? Listing)
+{
+    public DateTimeOffset? ConnectedAt { get; init; }
+
+    public int? Players { get; init; }
+
+    public bool IsMine { get; init; }
+}
+
+[ExcludeFromCodeCoverage]
+public sealed record ToolListing(
+    ToolKind Kind,
+    string? Description,
+    string? Url,
+    string? RepositoryUrl);
+
+[ExcludeFromCodeCoverage]
 public sealed record ApiKeyRecord(
     Guid Id,
     string Name,

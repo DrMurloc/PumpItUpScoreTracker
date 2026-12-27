@@ -1,0 +1,25 @@
+<div class="pg-phone">
+    <PageFrame>
+        <ChildContent>
+            <ListBar CountWords="3 charts" Filters="_fourteen" ClearHref="#" Sorts="@SampleOrder.Of("PUMBILITY", "Score", "Level", "Chart")" aria-label="Charts">
+                <View><DensitySwitch RememberAs="StorybookListBarPhone" /></View>
+                <ChildContent><FilterPanel CountWords="Show 3 charts"><Fields><ChoiceChips Label="Length" Items="_lengths" Values="_short" /></Fields></FilterPanel></ChildContent>
+            </ListBar>
+            <ChartList Items="@(new[] { "Escape S21", "Vacuum S21", "HTTP S21" }.Select(chart => SampleScores.On(chart, Mix) with { Yours = [] }).ToArray())" Empty="No charts match these filters" aria-label="Charts" />
+        </ChildContent>
+        <Foot><Dock data-inline /></Foot>
+    </PageFrame>
+</div>
+
+@code {
+    private static readonly AppliedFilter[] _fourteen =
+    [
+        new("Level") { Value = "S21" }, new("Grade") { Value = "AAA+" }, new("Not in your top 50"), new("Length") { Value = "under 2:00" }, new("Plate") { Value = "Talented Game and Fair Game" }, new("Step artist") { Value = "SUNNY, EXC and 3 more" },
+        new("Artist") { Value = "D_AAN, Doin and Quree" }, new("Score") { Value = "960,000 to 969,999" }, new("PUMBILITY") { Value = "340 to 350" }, new("Song type") { Value = "Arcade" }, new("Played") { Value = "this year" }, new("Not in To Do"),
+        new("Not in Favorites"), new("No video of yours")
+    ];
+
+    private static readonly Choice<string>[] _lengths = [new("Under 2:00", "Under 2:00") { Count = 3 }, new("2:00 to 2:30", "2:00 to 2:30") { Count = 5 }, new("Over 2:30", "Over 2:30") { Count = 0 }];
+
+    private static readonly HashSet<string> _short = ["Under 2:00"];
+}

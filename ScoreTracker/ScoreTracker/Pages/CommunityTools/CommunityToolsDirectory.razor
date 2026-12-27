@@ -5,8 +5,17 @@
 @using ScoreTracker.CommunityTools.Contracts.Commands
 @using ScoreTracker.CommunityTools.Contracts.Queries
 @using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.Domain.Models
 @using ScoreTracker.Web.Components.CommunityTools
+@using ScoreTracker.Web.Components.CommunityTools.Wires
 @using ScoreTracker.Web.Services
+
+@if (_isNew)
+{
+    <WhoReadsYou></WhoReadsYou>
+    return;
+}
+
 <PageTitle>@L["Community Tools"]</PageTitle>
 
 <div class="d-flex align-start gap-3 flex-wrap mt-2 mb-3">
@@ -191,7 +200,10 @@ else
 @inject ISnackbar Snackbar
 @inject NavigationManager NavManager
 @inject ICurrentUserAccessor CurrentUser
+@inject FeatureGate Features
 @code {
+    private bool _isNew;
+
     private readonly DialogOptions _dialogOptions = new() { MaxWidth = MaxWidth.False, FullWidth = true };
 
     private IReadOnlyList<PlayerToolConnectionRecord> _connections = Array.Empty<PlayerToolConnectionRecord>();
@@ -203,7 +215,7 @@ else
     private bool _showAccess;
     private string _inviteEntry = string.Empty;
 
-    private bool HasInviteCode => TryReadInviteCode(_inviteEntry, out _);
+    private bool HasInviteCode => InviteCode.TryRead(_inviteEntry, out _);
 
     private IReadOnlyList<PlayerToolConnectionRecord> Connected =>
         _connections.Where(c => _myTools.All(m => m.Id != c.ToolId)).ToArray();
@@ -215,6 +227,9 @@ else
             NavManager.NavigateTo(SignInReturnUrl.Append("/Login", "/CommunityTools"), true);
             return;
         }
+
+        _isNew = Features.IsOn(FeatureToggle.CommunityToolsPages);
+        if (_isNew) return;
 
         await Reload();
     }
@@ -248,20 +263,9 @@ else
         await Reload();
     }
 
-    private static bool TryReadInviteCode(string entry, out Guid code)
-    {
-        code = Guid.Empty;
-        if (string.IsNullOrWhiteSpace(entry)) return false;
-
-        var tail = entry.Trim().TrimEnd('/');
-        var slash = tail.LastIndexOf('/');
-        if (slash >= 0) tail = tail[(slash + 1)..];
-        return Guid.TryParse(tail, out code);
-    }
-
     private void FollowInvite()
     {
-        if (!TryReadInviteCode(_inviteEntry, out var code)) return;
+        if (!InviteCode.TryRead(_inviteEntry, out var code)) return;
 
         _showInviteEntry = false;
         NavManager.NavigateTo($"/CommunityTools/Invite/{code}");

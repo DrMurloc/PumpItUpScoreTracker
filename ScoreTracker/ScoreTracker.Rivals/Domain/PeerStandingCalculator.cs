@@ -20,13 +20,7 @@ internal static class PeerStandingCalculator
         IReadOnlySet<PeerVoice> brokenKeys, IReadOnlyList<SourceMembers> sources, IReadOnlySet<PeerVoice> union,
         DateTimeOffset? officialAsOf)
     {
-        var best = new Dictionary<PeerVoice, PeerPass>();
-        foreach (var pass in passes)
-        {
-            if (!union.Contains(pass.PlayerKey)) continue;
-            if (!best.TryGetValue(pass.PlayerKey, out var existing) || pass.Score > existing.Score)
-                best[pass.PlayerKey] = pass;
-        }
+        var best = BestOf(passes, union);
 
         var passed = best.Count;
         var better = best.Values.Count(p => p.Score > subjectScore);
@@ -55,5 +49,19 @@ internal static class PeerStandingCalculator
             ? PeerStanding.NoCohort(union.Count, broke, lines)
             : new PeerStanding(union.Count, passed, better, perfectGames, broke, lines,
                 boardRows ? officialAsOf : null);
+    }
+
+    public static Dictionary<PeerVoice, PeerPass> BestOf(IReadOnlyCollection<PeerPass> passes,
+        IReadOnlySet<PeerVoice> union)
+    {
+        var best = new Dictionary<PeerVoice, PeerPass>();
+        foreach (var pass in passes)
+        {
+            if (!union.Contains(pass.PlayerKey)) continue;
+            if (!best.TryGetValue(pass.PlayerKey, out var existing) || pass.Score > existing.Score)
+                best[pass.PlayerKey] = pass;
+        }
+
+        return best;
     }
 }

@@ -121,12 +121,20 @@ somewhere MUST be a real link, so it works before the live connection is up and 
 
 ### Requirement: LIB-009 A moment is written the reader's way
 A date or a time MUST be written in the reader's language and time zone. One that says how long ago something was MUST
-say so in minutes, hours or days for a week and be a date after that, with the year when it isn't this year.
+say so in minutes, hours or days for a week and be a date after that, with the year when it isn't this year. On a
+board whose days turn at an hour of their own it MUST say minutes or hours for twelve hours, and then "today",
+"yesterday" or the name of the day, by the board's days. A day's name MUST be the one people say: in Portuguese
+"segunda", not "segunda-feira".
 
 #### Scenario: two readers of one moment
 - **GIVEN** a comment was written at 23:30 UTC on 20 October
 - **WHEN** a reader in Seoul and one in San Francisco look at its date in December
 - **THEN** the first reads 21 October and the second 20 October, each in their own language
+
+#### Scenario: a night before the board's day turns
+- **GIVEN** a board's days turn at 05:00 UTC, and a score came in at 03:00 UTC on Thursday 2026-11-26
+- **WHEN** somebody looks at it at 20:00 UTC on 2026-11-26
+- **THEN** it reads "yesterday"
 
 ### Requirement: LIB-010 Nothing there and nothing loaded are two different things
 A list with nothing in it MUST say why it is empty. One that couldn't be loaded MUST say that instead, with a way to try
@@ -276,13 +284,20 @@ one to later letters.
 
 ### Requirement: LIB-021 What others will see waits for one Save
 Changes that other people will see MUST wait for a single Save, which says how many there are. Leaving the page or the tab
-with some unsaved MUST ask first, also right after a change that the server hasn't heard of yet. When someone else saved
-in the meantime, the reader MUST see both and pick before anything is saved.
+with some unsaved MUST ask first, also right after a change that the server hasn't heard of yet. While something in the
+form is wrong, Save MUST save nothing and lead to the first of it. When someone else saved in the meantime, the reader
+MUST see both and pick before anything is saved.
 
 #### Scenario: back to how it was
 - **GIVEN** a form with one change
 - **WHEN** the reader sets it back to what is saved
 - **THEN** the Save bar goes away
+
+#### Scenario: a name that was emptied
+- **GIVEN** a form that needs a name, with a change waiting
+- **WHEN** the reader empties the name and presses Enter
+- **THEN** nothing is saved, and the cursor is in the name
+- **AND** the bar says that there is 1 thing to fix
 
 ### Requirement: LIB-022 Deleting a lot takes more than one press
 A form that deletes a lot MUST say what goes and what stays before it can be sent, and MUST take a tick, or a typed word
@@ -292,6 +307,37 @@ for the biggest. Picking something else MUST take the tick back, and the button 
 - **GIVEN** XX is picked, with 388 scores, and the tick is set
 - **WHEN** the reader picks Phoenix as well
 - **THEN** the tick is gone and the button is off
+
+### Requirement: LIB-023 A table gives up columns, never digits
+A table that has no room for all its columns MUST drop them in the order it was given and keep the one the page is about.
+A number MUST NOT be cut. A press on a head MUST sort by it, a second one MUST turn it around, and a row without a value
+MUST stay last both ways.
+
+#### Scenario: a chart without a length
+- **GIVEN** a table of ten charts, one of which has no length
+- **WHEN** someone presses Length, and then presses it again
+- **THEN** the longest is first after the first press, and the shortest after the second
+- **AND** the one without a length is last both times
+
+### Requirement: LIB-024 A graph has its answer in words and its numbers in a table
+A graph MUST say in one sentence what it shows, unless a number beside it already does, and MUST offer the same numbers as
+a table. Where a number is missing, the line MUST have a gap. With too few numbers it MUST say what is missing in place of
+a drawing.
+
+#### Scenario: three weeks nobody read
+- **GIVEN** a graph of PlayerSix's PUMBILITY by week, with three weeks missing
+- **WHEN** it is drawn
+- **THEN** the line stops before them and starts again after them
+
+### Requirement: LIB-025 A filter says what it would leave
+A list's bar MUST say how many entries there are, how they are sorted and every filter that is on, each with a way to
+take it off. A choice in a filter MUST say how many it would leave. When nothing is left, the list MUST name the filter
+that brings back the most.
+
+#### Scenario: nothing left
+- **GIVEN** no chart matches Not passed and Remix together, and 12 match Remix alone
+- **WHEN** the list shows that it is empty
+- **THEN** it says that there are 12 without Not passed, and one press takes it off
 
 ### Requirement: LIB-027 The ways to sign in come in one order and bring you back
 The ways to sign in MUST stand in the order Discord, Google, PIUGAME, with an old Facebook sign-in after Discord while

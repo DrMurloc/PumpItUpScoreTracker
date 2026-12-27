@@ -1,0 +1,29 @@
+@namespace ScoreTracker.Components
+@attribute [Says("It takes the place of a `Board` that has nobody on it, in an `OpenBoard`. A board that couldn’t be loaded is a `Notice`.")]
+
+<div @attributes="More" class="piu-openplace">
+    <span class="place" aria-hidden="true">1</span><span class="ring" aria-hidden="true"></span>
+    <div class="say"><b>@Title</b>@if (ChildContent != null) {<p>@ChildContent</p>}</div>
+    @if (Actions != null)
+    {
+        <div class="acts">@Actions</div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("“First place is open”, or “Night Owls: nobody yet”.")]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    [Says("A line under it, such as how many are on it from outside the group.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("One small button: the thing to do about it. `Primary` when it takes the place.")]
+    public RenderFragment? Actions { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

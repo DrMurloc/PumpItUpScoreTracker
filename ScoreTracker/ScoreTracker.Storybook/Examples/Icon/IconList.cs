@@ -97,6 +97,7 @@ internal static class IconList
             new(IconName.CommunityTools, "Tools other players made", "puzzle plugin"),
             new(IconName.Rules, "How it works", "book help"),
             new(IconName.Account, "Your account", "profile me", "Person Face ManageAccounts NoAccounts"),
+            new(IconName.Visitor, "Somebody who isn’t signed in", "you guest nobody"),
             new(IconName.SignIn, "Into your account", "log in"),
             new(IconName.SignOut, "Out of your account", "log out"),
             new(IconName.Privacy, "The privacy policy")
@@ -161,7 +162,9 @@ internal static class IconList
             new(IconName.Review, "Waiting to be checked", "approve", "Checklist"),
             new(IconName.Admin, "Only admins see it"),
             new(IconName.Translate, "Translations", "language"),
-            new(IconName.Merge, "Two accounts into one", "join")
+            new(IconName.Merge, "Two accounts into one", "join"),
+            new(IconName.Sent, "Something that was sent", "delivered webhook out"),
+            new(IconName.Try, "Try it once", "test run play")
         ])
     ];
 }

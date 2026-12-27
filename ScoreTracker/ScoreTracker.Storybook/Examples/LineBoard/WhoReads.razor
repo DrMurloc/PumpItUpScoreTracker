@@ -1,0 +1,79 @@
+<LineBoard Label="Who can read your scores" OnSwitch="Switched">
+    <Hub>
+        <LineStart Id="own" Kind="@(_own.Any(tool => !_off.Contains(tool)) ? LineKind.Picked : null)" Name="NIGHTJAR" Figure="@Reading.ToString()" Words="tools can read your scores">
+            <Lead><PlayerFace Player="SamplePlayers.Nightjar" Size="ArtSize.Page" Hidden="true" /></Lead>
+        </LineStart>
+        <LineStart Id="all" Kind="@(_shares ? LineKind.Shared : null)">
+            <SettingRow Label="Share with all tools" Note="@(_shares ? "Many tools read your scores through this one switch." : "Only tools you connect yourself can read your scores.")"><Switch @bind-Value="_shares" /></SettingRow>
+        </LineStart>
+        <p>A tool that reads them gets your scores, plates and profile. It can’t change anything.</p>
+    </Hub>
+    <ChildContent>
+        <Panel Title="You connected" Flush="true">
+            <ul class="piu-list">@foreach (var tool in _own) {@Row(tool, "own", tool == SampleTool.SessionMirror ? LineKind.Careful : LineKind.Picked)}</ul>
+        </Panel>
+        @if (_shares)
+        {
+            <Panel Title="Through sharing with all tools" Flush="true">
+                <ul class="piu-list">
+                    @foreach (var tool in SampleTool.ThroughSharing) {@Row(tool, "all", LineKind.Shared)}
+                    <ListRow Title="and 3 more"><Lead><LineEnd Id="rest" From="all" Kind="LineKind.Shared" Several="true" /></Lead></ListRow>
+                </ul>
+            </Panel>
+        }
+        <Panel Title="More tools" Flush="true">
+            <ul class="piu-list">
+                @if (!_own.Contains(SampleTool.StreamOverlay))
+                {
+                    <ListRow Title="@SampleTool.StreamOverlay.Name" Note="@SampleTool.StreamOverlay.Note">
+                        <Lead><LineEnd Id="@SampleTool.StreamOverlay.Name" From="own"><Monogram Name="@SampleTool.StreamOverlay.Name" Size="ArtSize.Card" /></LineEnd></Lead>
+                        <Actions>
+                            <ConfirmButton Tone="Tone.Plain" Size="Size.Small" Question="Let Stream Overlay read your scores?" Yes="Connect" No="Not now" OnConfirm="Connect">Connect</ConfirmButton>
+                        </Actions>
+                    </ListRow>
+                }
+                <ListRow Title="@SampleTool.CabinetAtlas.Name" Note="@SampleTool.CabinetAtlas.Note" TagWords="Site only">
+                    <Lead><LineEnd Id="@SampleTool.CabinetAtlas.Name" Blank="true"><Monogram Name="@SampleTool.CabinetAtlas.Name" Size="ArtSize.Card" /></LineEnd></Lead>
+                </ListRow>
+            </ul>
+        </Panel>
+    </ChildContent>
+</LineBoard>
+
+@code {
+    private const int NotShownByName = 3;
+
+    private readonly HashSet<SampleTool> _off = [];
+    private readonly List<SampleTool> _own = [SampleTool.StepStats, SampleTool.SessionMirror];
+
+    private bool _shares = true;
+    private SampleTool? _open;
+
+    private int Reading => _own.Count(tool => !_off.Contains(tool)) + (_shares ? SampleTool.ThroughSharing.Count(tool => !_off.Contains(tool)) + NotShownByName : 0);
+
+    private RenderFragment Row(SampleTool tool, string from, LineKind kind) => @<ListRow @key="tool" Title="@tool.Name" Aside="@($"by {tool.Maker}")" Note="@(_off.Contains(tool) ? "Switched off just now" : null)" Off="_off.Contains(tool)"
+                                                                                      IsOpen="_open == tool" OnClick="() => Open(tool)" Under="About(tool)">
+        <Lead><LineEnd Id="@tool.Name" From="@from" Kind="kind" Off="_off.Contains(tool)" Label="@tool.CanRead"><Monogram Name="@tool.Name" Size="ArtSize.Tile" /></LineEnd></Lead>
+    </ListRow>;
+
+    private static RenderFragment About(SampleTool tool) => @<p class="piu-text" data-size="dense">@tool.Note</p>;
+
+    private void Open(SampleTool tool)
+    {
+        _open = _open == tool ? null : tool;
+        StateHasChanged();
+    }
+
+    private void Switched(SwitchedLines lines)
+    {
+        foreach (var tool in _own.Concat(SampleTool.ThroughSharing).Where(tool => lines.Ids.Contains(tool.Name)).ToArray())
+            if (lines.On) _off.Remove(tool);
+            else _off.Add(tool);
+    }
+
+    private async Task Connect()
+    {
+        await Task.Delay(600);
+        _own.Add(SampleTool.StreamOverlay);
+    }
+}

@@ -1,0 +1,42 @@
+<style>
+.pg-dock{padding:.375rem .5rem}
+.pg-heard{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}
+.pg-heard>p{margin:0}
+.pg-one{width:100%}
+</style>
+
+<Example Of="typeof(Examples.MonthDeck.BesideTheBoard)" Title="Beside the board: your place, of how many, and who leads. Press one, or use the arrow keys." />
+
+<Section Title="In the dock">
+    <p>On a phone they’re one line, where the week has its reel. With the same <code>Deck</code> both sizes have the same key open.</p>
+    <Example Of="typeof(Examples.MonthDeck.InTheDock)" Phone="true" />
+</Section>
+
+<Section Title="A group is picked">
+    <p>Every key says it for the group: your place in it, and who leads it.</p>
+    <Example Of="typeof(Examples.MonthDeck.OnlyRivals)" />
+</Section>
+
+<Section Title="What the page hears">
+    <p>The keys say which board, and the page shows it. A page without a connection hears it as the event <code>chartopened</code>.</p>
+    <Example Of="typeof(Examples.MonthDeck.ThePageHears)" Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="230">
+        <State Label="You’re on it, and it’s open"><div class="pg-one"><MonthDeck Deck="open" Boards="[SampleOpenBoard.Month[0]]" Open="combined" Size="Size.Large" /></div></State>
+        <State Label="You aren’t on it"><div class="pg-one"><MonthDeck Deck="not" Boards="[Other, SampleOpenBoard.Month[3]]" Open="other" Size="Size.Large" /></div></State>
+        <State Label="Nobody is on it"><div class="pg-one"><MonthDeck Deck="nobody" Boards="[Other, Empty]" Open="other" Size="Size.Large" /></div></State>
+        <State Label="Nobody is signed in"><div class="pg-one"><MonthDeck Deck="out" Boards="[Other, SampleOpenBoard.Month[0] with { YourPlace = null }]" Open="other" Size="Size.Large" SignedOut="true" /></div></State>
+        <State Label="Under a mouse"><div class="pg-one" data-held="hover" data-held-part="[data-key=singles]"><MonthDeck Deck="hover" Boards="[Other, SampleOpenBoard.Month[1]]" Open="other" Size="Size.Large" /></div></State>
+        <State Label="Reached by keyboard"><div class="pg-one" data-held="focus" data-held-part="[data-key=singles]"><MonthDeck Deck="focus" Boards="[Other, SampleOpenBoard.Month[1]]" Open="singles" Size="Size.Large" /></div></State>
+    </States>
+</Section>
+
+@code {
+    private static readonly MonthKey Other = new("other", "Doubles") { Players = 98, YourPlace = 25, Leader = "ZEROMISS" };
+
+    private static readonly MonthKey Empty = new("empty", "Co-op");
+
+    internal static readonly RenderFragment Picture = @<MonthDeck Deck="picture-month" Boards="SampleOpenBoard.Month" Open="combined" Size="Size.Large" />;
+}

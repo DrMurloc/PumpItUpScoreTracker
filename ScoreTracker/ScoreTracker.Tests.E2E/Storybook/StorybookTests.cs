@@ -105,7 +105,7 @@ public sealed class StorybookTests(StorybookFixture storybook) : IClassFixture<S
 
         await Expect(example.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Copied" })).ToBeVisibleAsync();
         Assert.Equal(ExampleFile.TextOf(typeof(Working)),
-            (await page.EvaluateAsync<string>("navigator.clipboard.readText()")).ReplaceLineEndings("\n"));
+            (await page.EvaluateAsync<string>("navigator.clipboard.readText()").WaitAsync(StorybookFixture.LongerThanItEverTakes)).ReplaceLineEndings("\n"));
     }
 
     [Fact]
@@ -126,16 +126,16 @@ public sealed class StorybookTests(StorybookFixture storybook) : IClassFixture<S
         const string look = "async b => { await Promise.all(b.getAnimations().map(fade => fade.finished)); return getComputedStyle(b).backgroundColor; }";
         var page = await storybook.OpenAsync("/Components/Button");
         var underAMouse = page.Locator(".state [data-force=hover]").First;
-        var held = await underAMouse.EvaluateAsync<string>(look);
-        Assert.NotEqual(await page.Locator(".state .piu-btn").First.EvaluateAsync<string>(look), held);
+        var held = await underAMouse.EvaluateAsync<string>(look).WaitAsync(StorybookFixture.LongerThanItEverTakes);
+        Assert.NotEqual(await page.Locator(".state .piu-btn").First.EvaluateAsync<string>(look).WaitAsync(StorybookFixture.LongerThanItEverTakes), held);
 
         await page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "API" }).ClickAsync();
         await Expect(page.Locator("#api")).ToBeVisibleAsync();
         await page.GoBackAsync();
         await Expect(page.Locator("#examples")).ToBeVisibleAsync();
-        await page.EvaluateAsync("fetch(location.href).then(r => r.text()).then(() => new Promise(done => setTimeout(done, 300)))");
+        await page.EvaluateAsync("fetch(location.href).then(r => r.text()).then(() => new Promise(done => setTimeout(done, 300)))").WaitAsync(StorybookFixture.LongerThanItEverTakes);
 
-        Assert.Equal(held, await underAMouse.EvaluateAsync<string>(look));
+        Assert.Equal(held, await underAMouse.EvaluateAsync<string>(look).WaitAsync(StorybookFixture.LongerThanItEverTakes));
     }
 
     [Theory]

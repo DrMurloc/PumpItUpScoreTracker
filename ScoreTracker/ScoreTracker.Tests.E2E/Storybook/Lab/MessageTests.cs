@@ -115,6 +115,23 @@ public sealed class MessageTests(StorybookFixture storybook) : LabTest(storybook
     [Trait("Verifies", "LIB-011")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
+    public async Task ThreeInOneGoAreOneMessageAndItGoesWhenThePageTakesItAway(Engine engine)
+    {
+        await OpenAsync("LiveAnswers", engine, before: page => page.Clock.InstallAsync());
+        await StopTheClockAsync();
+
+        await PressAsync("pull");
+        for (var wait = 0; wait < 300 && await Messages.CountAsync() < 1; wait++) await Page.Clock.RunForAsync(100);
+        await Expect(Messages).ToHaveTextAsync(["Switched off 3Undo"]);
+        await PressAsync("take-away");
+
+        await Expect(Messages).ToHaveCountAsync(0);
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-011")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
     public async Task ThreeStayAtMostAndAFailureIsTheLastToMakeRoom(Engine engine)
     {
         await OpenOnASlowMachineAsync(engine);

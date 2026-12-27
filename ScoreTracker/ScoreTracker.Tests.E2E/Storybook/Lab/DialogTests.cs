@@ -47,7 +47,7 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
                 await wait();
                 return dialog.open;
             }
-            """);
+            """).WaitAsync(LongerThanItEverTakes);
 
         Assert.True(stays);
     }

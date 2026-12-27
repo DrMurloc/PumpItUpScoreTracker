@@ -1,3 +1,5 @@
+@using ScoreTracker.Catalog.Contracts
+@using ScoreTracker.Catalog.Contracts.Queries
 @using ScoreTracker.Domain.Exceptions
 @using ScoreTracker.Identity.Contracts.Queries
 @using ScoreTracker.SharedKernel.ValueTypes
@@ -6,22 +8,47 @@
 @inject Toasts Toasts
 
 <p class="ac-lede">@L["How you turn up in front of other players: on leaderboards, in communities, in search."]</p>
-<SettingWindow Heading="@L["On the {0} leaderboard", AroundYou.NameOf(Mix, L)]" OthersSeeIt="true" Live="true" Follows="true">
+<SettingWindow Heading="@L["On the {0} leaderboard", AroundYou.NameOf(Mix, L)]" OthersSeeIt="true" Live="true" Follows="true" OnUndo="ClosePicker">
     <AroundYou You="Shown" Mix="Mix" IsPublic="Me.IsPublic">
         <Under Context="board"><PlaceComesFrom Player="Me.Id" Mix="Mix" Board="board" /></Under>
     </AroundYou>
 </SettingWindow>
-<div class="ac-you">
-    <div class="ac-fields">
-        <TextField Label="@L["Username"]" Value="@(_typed ?? Me.Name)" ValueChanged="words => _typed = words" MaxLength="LongestName" OnEnter="KeepAsync" @onfocusout="KeepAsync"
-                   Disabled="Me.IsContentLocked" Note="@(Me.IsContentLocked ? null : L["Most people use their game tag."])" Why="@(Me.IsContentLocked ? L["Your account is content-locked. Message an admin if you have questions."] : null)" />
-        <Select T="string?" Label="@L["Country"]" NoneWords="@L["No country"]" Items="Countries" Value="@Me.Country?.ToString()" ValueChanged="PickAsync" />
-        <StateOnAccount Country="@Me.Country?.ToString()" State="Me.State" StateChanged="state => ChangeAsync(Me.LivingIn(Me.Country, state))" />
+@if (_isPicking)
+{
+    <AvatarPicker Avatars="_avatars!" Worn="Worn" Picked="Picked" PickedChanged="picked => _touched = picked" OnUse="UseAsync" OnCancel="ClosePicker" />
+}
+else
+{
+    <div class="ac-you">
+        <div class="ac-avatar">
+            <img src="@Me.ProfileImage" alt="@L["Your avatar"]" />
+            <div>
+                <Tag Words="@(Me.AvatarIsPinned ? L["Pinned"] : L["Auto"])" Icon="@(Me.AvatarIsPinned ? IconName.Pin : IconName.Refresh)" />
+                <p class="ac-note">@(Me.AvatarIsPinned ? L["Imports refresh your scores and game tag but leave this avatar alone."] : L["Follows your PIUGAME profile. Every import picks up whatever it wears."])</p>
+                <div class="ac-acts">
+                    <Button Size="LibrarySize.Small" Icon="IconName.Account" Busy="_isReading" OnClick="OpenPickerAsync">@L["Change avatar"]</Button>
+                    @if (Me.AvatarIsPinned)
+                    {
+                        <Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="GoBackToAutoAsync" data-auto>@L["Back to Auto"]</Button>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="ac-fields">
+            <TextField Label="@L["Username"]" Value="@(_typed ?? Me.Name)" ValueChanged="words => _typed = words" MaxLength="LongestName" OnEnter="KeepAsync" @onfocusout="KeepAsync"
+                       Disabled="Me.IsContentLocked" Note="@(Me.IsContentLocked ? null : L["Most people use their game tag."])" Why="@(Me.IsContentLocked ? L["Your account is content-locked. Message an admin if you have questions."] : null)" />
+            <Select T="string?" Label="@L["Country"]" NoneWords="@L["No country"]" Items="Countries" Value="@Me.Country?.ToString()" ValueChanged="PickAsync" />
+            <StateOnAccount Country="@Me.Country?.ToString()" State="Me.State" StateChanged="state => ChangeAsync(Me.LivingIn(Me.Country, state))" />
+        </div>
     </div>
-</div>
+}
 
 <style>
     .ac-you { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.25rem 1.5rem; align-items: start; }
+    .ac-avatar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; }
+    .ac-avatar > img { display: block; width: 8.5rem; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--round-3); }
+    .ac-avatar > div { display: grid; gap: .5rem; align-content: start; justify-items: start; min-width: 0; }
+    :is(.ac-avatar, .ac-picker) .ac-note { margin: 0; font-size: var(--type-note); line-height: 1.45; text-wrap: pretty; color: var(--mix-ink-muted); }
     .ac-fields { display: grid; gap: 1rem; }
     .ac-fields .pic img { display: block; width: 1.375rem; height: auto; border-radius: 2px; }
 </style>
@@ -39,6 +66,10 @@
 
     private IReadOnlyList<CountryRecord>? _countries;
     private string? _typed;
+    private IReadOnlyList<AvatarRecord>? _avatars;
+    private bool _isReading;
+    private bool _isPicking;
+    private AvatarPicture? _touched;
 
     [CascadingParameter] public AccountPage Page { get; set; } = null!;
 
@@ -48,7 +79,15 @@
 
     private MixEnum Mix => Account.Answers.Mix;
 
-    private User Shown => string.IsNullOrWhiteSpace(_typed) ? Me : Me with { Name = _typed };
+    private AvatarPicture? Worn => AvatarPicture.At(Me.ProfileImage, _avatars!);
+
+    private AvatarPicture Picked => _touched ?? Worn ?? new AvatarPicture(_avatars![0], 0);
+
+    private User Shown => Me with
+    {
+        Name = string.IsNullOrWhiteSpace(_typed) ? Me.Name : _typed,
+        ProfileImage = _isPicking && Picked != Worn ? Picked.Address : Me.ProfileImage
+    };
 
     private IReadOnlyList<Choice<string?>> Countries => _countries?.Select(country => new Choice<string?>(country.Name, country.Name) { Picture = @<img src="@country.ImagePath" alt="" loading="lazy" /> }).ToArray()
         ?? (Me.Country is { } mine ? [new Choice<string?>(mine, mine)] : []);
@@ -67,5 +106,22 @@
 
     private Task PickAsync(string? country) => ChangeAsync(Me.LivingIn(country, Me.State));
 
-    private Task ChangeAsync(User me) => Account.ChangeAsync(Account.Answers with { User = me }, answers => Page.SaveAsync(answers.User));
+    private async Task OpenPickerAsync()
+    {
+        _isReading = true;
+        _avatars ??= await Mediator.Send(new GetAvatarCatalogQuery());
+        (_isReading, _isPicking, _touched) = (false, true, null);
+    }
+
+    private void ClosePicker() => _isPicking = false;
+
+    private Task UseAsync()
+    {
+        ClosePicker();
+        return ChangeAsync(Me with { ProfileImage = Picked.Address, AvatarIsPinned = true });
+    }
+
+    private Task GoBackToAutoAsync() => ChangeAsync(Me with { ProfileImage = Me.ImportedProfileImage ?? Me.ProfileImage, AvatarIsPinned = false });
+
+    private Task ChangeAsync(User me) => Account.ChangeAsync(Account.Answers with { User = me }, async answers => answers with { User = await Page.SaveAsync(answers.User) });
 }

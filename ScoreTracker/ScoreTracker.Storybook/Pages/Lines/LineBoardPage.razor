@@ -1,0 +1,55 @@
+<style>
+.pg-ends .state-part>.piu-lineend{justify-self:center}
+.pg-short{width:100%;padding-left:.75rem}
+</style>
+
+<Example Of="typeof(Examples.LineBoard.WhoReads)" Title="Press a switch, or pull a finger over several. Then open a row: the lines under it move along." Plain="true" Live="true" />
+
+<Section Title="Three in one pull">
+    <p>While a finger is down, only the page moves. The server hears once, when it’s lifted, and of all of them. Pull back, and a switch goes back too.</p>
+    <Example Of="typeof(Examples.LineBoard.OneThatStays)" Title="The server says no to one of them. Pull over all five: Rival Tally goes back by itself." Plain="true" Live="true" />
+</Section>
+
+<Section Title="Without switches">
+    <Example Of="typeof(Examples.LineBoard.WithoutSwitches)" Title="A dot where a line ends, and a ring where none does." Plain="true" />
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.LineBoard.OnAPhone)" Title="The hub stands above, and the lines run down the side." Phone="true" />
+</Section>
+
+<Section Title="Every state">
+    <div class="pg-ends"><States>
+        <State Label="On">@End(LineKind.Picked)</State>
+        <State Label="Through a shared switch">@End(LineKind.Shared)</State>
+        <State Label="To be careful with">@End(LineKind.Careful)</State>
+        <State Label="Off">@End(LineKind.Shared, off: true)</State>
+        <State Label="Under a finger"><div data-held-part="input" data-held="active">@End(LineKind.Shared)</div></State>
+        <State Label="Reached by keyboard"><div data-held-part="input" data-held="focus">@End(LineKind.Shared)</div></State>
+        <State Label="Without a switch"><LineEnd Id="dot" Kind="LineKind.Shared"><Monogram Name="@SampleTool.SetPlanner.Name" Size="ArtSize.Tile" /></LineEnd></State>
+        <State Label="Nothing connected"><LineEnd Id="ring"><Monogram Name="@SampleTool.SetPlanner.Name" Size="ArtSize.Tile" /></LineEnd></State>
+        <State Label="No connection"><div data-offline>@End(LineKind.Shared)</div></State>
+    </States></div>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="One line for each row" Note="Two kinds at most, each from its own place in the hub.">@Short(LineKind.Picked, LineKind.Shared, LineKind.Shared)</Do>
+        <Dont Title="A line where nothing runs" Note="A ring says that something could be connected. A line says it is.">@Short(LineKind.Picked, LineKind.CouldBe, LineKind.CouldBe)</Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly SampleTool[] Three = [SampleTool.StepStats, SampleTool.ComboCoach, SampleTool.SetPlanner];
+
+    private static RenderFragment End(LineKind kind, bool off = false) => @<LineEnd Id="@kind.ToString()" Kind="kind" Off="off" Label="@SampleTool.SetPlanner.CanRead"><Monogram Name="@SampleTool.SetPlanner.Name" Size="ArtSize.Tile" /></LineEnd>;
+
+    private static RenderFragment Short(params LineKind[] kinds) => @<div class="pg-short"><LineBoard Label="Who can read your scores">
+        <Hub><LineStart Id="own" Kind="LineKind.Picked" Name="NIGHTJAR" /><LineStart Id="all" Kind="LineKind.Shared" Name="Share with all tools" /></Hub>
+        <ChildContent>
+            <Panel Flush="true"><ul class="piu-list">@foreach (var (tool, kind) in Three.Zip(kinds)) {<ListRow Title="@tool.Name"><Lead><LineEnd Id="@tool.Name" From="@(kind == LineKind.Picked ? "own" : "all")" Kind="kind"><Monogram Name="@tool.Name" Size="ArtSize.Tile" /></LineEnd></Lead></ListRow>}</ul></Panel>
+        </ChildContent>
+    </LineBoard></div>;
+
+    internal static readonly RenderFragment Picture = @<div style="width:21rem">@Short(LineKind.Picked, LineKind.Shared, LineKind.Shared)</div>;
+}

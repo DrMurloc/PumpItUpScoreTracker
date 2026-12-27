@@ -5,6 +5,8 @@ namespace ScoreTracker.Tests.E2E.Storybook;
 
 internal sealed class Window : IAsyncDisposable
 {
+    public static readonly TimeSpan LongerThanALookEverTakes = TimeSpan.FromMinutes(5);
+
     private readonly Engine _engine;
     private readonly int _width;
     private ConcurrentQueue<string> _wrong = new();
@@ -56,12 +58,12 @@ internal sealed class Window : IAsyncDisposable
 
     public async Task CheckAsync(string script, object? given = null)
     {
-        Add(await Page.EvaluateAsync<string[]>(script, given));
+        Add(await Page.EvaluateAsync<string[]>(script, given).WaitAsync(LongerThanALookEverTakes));
     }
 
     public async Task LookAsync(string script, object? given, string foundNothing)
     {
-        var seen = await Page.EvaluateAsync<Seen>(script, given);
+        var seen = await Page.EvaluateAsync<Seen>(script, given).WaitAsync(LongerThanALookEverTakes);
         Add(seen.Looked > 0 ? seen.Found : [foundNothing]);
     }
 

@@ -10,6 +10,7 @@
 .pg-sizes{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1.25rem 2.5rem}
 .pg-sizes>div{display:grid;gap:.625rem;justify-items:start}
 .pg-sizes small{font:500 var(--type-note)/1.2 var(--font-display);color:var(--mix-ink-muted)}
+.pg-half{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem 2rem;align-items:start}
 .pg-tight{display:flex;flex-wrap:wrap;gap:1.25rem 2rem;align-items:flex-end}
 .pg-tight>div{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;min-width:0;max-width:100%}
 .pg-tight .box{width:var(--w);max-width:100%;padding:.5rem 0;border-inline:1px solid var(--on-line);display:grid;justify-items:center}
@@ -45,6 +46,7 @@
 
 <Section Title="Three sizes">
     <Example Of="typeof(Examples.Score.ThreeSizes)" />
+    <Example Of="typeof(Examples.Score.OnATileAndInAColumn)" Title="On a tile the grade is enough. In a column of scores the number is." />
 </Section>
 
 <Section Title="Tight places">

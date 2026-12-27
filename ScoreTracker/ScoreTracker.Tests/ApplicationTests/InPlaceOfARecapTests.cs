@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using MassTransit;
 using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using ScoreTracker.Domain.Records;
@@ -37,7 +38,7 @@ public sealed class InPlaceOfARecapTests : RecapSagaTestBase
         var signedIn = Mock.Of<ICurrentUserAccessor>(c => c.IsLoggedIn && c.User == new UserBuilder().WithId(Somebody).Build());
         var seen = await new GetRecapHandler(users.Object, Mock.Of<IPlayerVisibilityReader>(), Mock.Of<ICommunityReader>(), signedIn, _recaps.Object,
                 new EverybodysSummaries(_recaps.Object, new MemoryCache(new MemoryCacheOptions())),
-                new WhatToShowInstead(Reader(), _recaps.Object, _clock.Object), _clock.Object)
+                new WhatToShowInstead(Reader(), _recaps.Object, _clock.Object), Mock.Of<IBus>(), _clock.Object)
             .Handle(new GetRecapQuery("2026", Somebody), CancellationToken.None);
         Assert.True(seen!.IsYours);
         return seen.InItsPlace;
@@ -59,6 +60,19 @@ public sealed class InPlaceOfARecapTests : RecapSagaTestBase
             .ReturnsAsync(new RecapShared(720) { UsualImport = new UsualImport(89, 72, 15) });
 
         Assert.Equal(new InPlaceOfARecap.NothingOnRecord(new UsualImport(89, 72, 15)), await Open());
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-004")]
+    [Trait("Verifies", "Y26OTHER-013")]
+    public async Task AnAccountWithMorePlaysThanAnybodyMakesFindsTheSamePageAndNothingOfItIsRead()
+    {
+        _plays.Add(new PlayBuilder().By(Somebody).On(_chart).At(Played));
+        _playsOnRecord[Somebody] = 20_001;
+
+        Assert.Equal(new InPlaceOfARecap.NothingOnRecord(null), await Open());
+
+        VerifyRead(Somebody, Times.Never());
     }
 
     [Fact]

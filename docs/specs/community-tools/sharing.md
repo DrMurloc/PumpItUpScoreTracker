@@ -48,7 +48,7 @@ and lifting the ban MUST give it back every player the table allows, since the b
 A player MUST NOT share with all tools until it is turned on for them, so a new account, which starts private (see
 VISIBLE-001), shares with no tool. Sharing with all tools MUST be turned on and off as ACCOUNT-009 and SETUP-007
 state: making the profile public on `/Account` or `/Setup` turns it on, making it private there turns it off, and the
-"Share my scores with community tools" switch a public profile carries on `/Account` sets it either way. A direct
+switch a public profile carries on `/Account` and on `/CommunityTools` (see TOOLDIR-018) sets it either way. A direct
 connection MUST hold whatever the player's profile, and a tool that reads a player MUST be told of the profile as the
 table says.
 
@@ -75,7 +75,7 @@ connected and readable.
 - **THEN** "Example Digger" reads PlayerFive and no longer reads PlayerFour
 
 #### Scenario: a connection pressed after the maker unlinked Discord
-- **GIVEN** PlayerSix opened the connect dialog for "Example Sheet", and its maker then disconnected their Discord sign-in method
+- **GIVEN** PlayerSix opened the invite page of "Example Sheet", and its maker then disconnected their Discord sign-in method
 - **WHEN** PlayerSix presses Connect
 - **THEN** nothing is shared and "Example Sheet" does not read PlayerSix
 
@@ -88,20 +88,20 @@ Registering a tool MUST connect its maker to it directly at once, so the tool re
 - **THEN** the page holds one row, PlayerSeven
 
 ### Requirement: SHARE-005 A tool accepts the all-tools share until its maker turns it off
-A tool MUST accept the all-tools share from the moment it is registered, until its maker turns its "Accept players
-who share with all tools" switch off (see CONSOLE-015). Turning it off MUST leave out every player who reaches the tool
+A tool MUST accept the all-tools share from the moment it is registered, until its maker turns its "Accept players who
+share with all tools" switch off (see CONSOLE-026). Turning it off MUST leave out every player who reaches the tool
 only by sharing with all tools and MUST keep its direct connections, and turning it on again MUST bring those players
 back.
 
 #### Scenario: the maker turns the share off
 - **GIVEN** PlayerEight shares with all tools and PlayerNine connected to "Example Planner" directly
-- **WHEN** the maker of "Example Planner" turns "Accept players who share with all tools" off and presses Save
+- **WHEN** the maker of "Example Planner" turns "Accept players who share with all tools" off
 - **THEN** "Example Planner" reads PlayerNine and not PlayerEight
 
 ### Requirement: SHARE-006 What connecting does
-Connecting to a tool from its connect dialog (see TOOLDIR-010) MUST connect the player to it directly and MUST lift
-any block the player set on that tool; a player who disconnected from the tool or blocked it before MUST be connected
-again the same way. A connection that is refused (see SHARE-003, PGSESS-005) MUST share nothing.
+Connecting to a tool from the directory or an invite page (see TOOLDIR-010) MUST connect the player to it directly and
+MUST lift any block the player set on that tool; a player who disconnected from the tool or blocked it before MUST be
+connected again the same way. A connection that is refused (see SHARE-003, PGSESS-005) MUST share nothing.
 
 #### Scenario: connecting again after a disconnect
 - **GIVEN** PlayerTen connected to "Example Planner" directly and later disconnected from it, and does not share with all tools
@@ -111,12 +111,12 @@ again the same way. A connection that is refused (see SHARE-003, PGSESS-005) MUS
 ### Requirement: SHARE-007 Which tools can read a player
 The tools that can read a player MUST be every tool the player is connected to directly and every tool their sharing
 with all tools reaches under SHARE-001's table, each counted once, and as connected directly when it is reached both
-ways. This set is what the Community Tools directory's strip and Review access show (see TOOLDIR-003, TOOLDIR-012) and
-what the Account page counts (see ACCOUNT-009).
+ways. This set is what the Community Tools directory lists (see TOOLDIR-003) and what the Account page counts (see
+ACCOUNT-009).
 
 #### Scenario: one tool reached both ways
 - **GIVEN** PlayerEleven connected to "Example Tracker" directly and shares with all tools, which reaches "Example Tracker" and "Example Planner"
-- **WHEN** they open Review access on `/CommunityTools`
+- **WHEN** they open `/CommunityTools`
 - **THEN** "Example Planner" is listed through sharing with all tools
 - **AND** "Example Tracker" is listed a single time, as connected directly
 

@@ -1,0 +1,30 @@
+@using ScoreTracker.Web.Services.ToolCode
+@inject NavigationManager NavManager
+
+<div class="tk-sample" data-clarity-mask="true">
+    <SectionHead HeadingLevel="3" Title="@Title" />
+    <Segmented T="SampleLanguage" Size="LibrarySize.Small" Label="@L["Language"]" Items="Languages" Value="Page.Language" ValueChanged="Page.ShowIn" />
+    @if (Receives)
+    {
+        <CodeBlock Label="@L["The handler on your server"]" Lines="Lines" Text="@CodeSamples.ThatReceives(Page.Language, Values)" />
+    }
+    else
+    {
+        <CodeBlock Label="@L["Your players, then their best scores"]" Lines="Lines" Text="@CodeSamples.ThatAsks(Page.Language, Values)" />
+        <p class="quiet">@L["The key in it is cut short: put your whole one there."]</p>
+    }
+</div>
+
+@code {
+    private static readonly Choice<SampleLanguage>[] Languages = SampleLanguages.All.Select(language => new Choice<SampleLanguage>(language, language.Name())).ToArray();
+
+    [CascadingParameter] public ToolPage Page { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter] public bool Receives { get; set; }
+
+    [Parameter] public int Lines { get; set; } = 15;
+
+    private CodeValues Values => CodeValues.Of(Page.Answers.Tool, Page.Answers.Keys, NavManager.BaseUri.TrimEnd('/'));
+}
